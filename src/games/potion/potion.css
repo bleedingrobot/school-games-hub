@@ -212,3 +212,4 @@
   .ps-coins__n--bump { animation: none; }
   @keyframes ps-fade { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 }
+.ps-dayfull { color: #ffe27a; }

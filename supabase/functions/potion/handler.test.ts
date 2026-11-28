@@ -57,6 +57,26 @@ it('marks answers on the server, gives coins only for right, unhurried ones, and
   expect(log.answers).toHaveLength(13); // every answer goes to the maths records, wrong and too-quick ones too
 });
 
+it('stops at 100 right answers a day, and opens again the next NZ day', async () => {
+  const { send, rightAnswer, wait } = setup();
+  let v = (await send('pupil-a', { type: 'load' })).body;
+  for (let i = 0; i < 100; i++) {
+    wait(3);
+    v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;
+  }
+  expect(v.rightToday).toBe(100);
+  wait(3);
+  const full = await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } });
+  expect(full).toMatchObject({ status: 429, body: { code: 'day-full' } });
+  // Buying still works, and tomorrow the bubbles are back.
+  expect((await send('pupil-a', { type: 'act', version: v.version, actions: [] })).status).toBe(200);
+  wait(24 * 3600);
+  v = (await send('pupil-a', { type: 'load' })).body;
+  expect(v.rightToday).toBe(0);
+  wait(3);
+  expect((await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body.marked).toMatchObject({ correct: true });
+});
+
 it('does buys in order and refuses what it can’t afford, keeps the shop working while closed, and stops a stale tab', async () => {
   const { send, rightAnswer, wait, log } = setup();
   let v = (await send('pupil-a', { type: 'load' })).body;

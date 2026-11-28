@@ -69,6 +69,9 @@ export const STONE_BONUS = 0.1;
 /** Opening a new shop must add at least this many moonstones, and at least as many as you have. */
 export const NEW_SHOP_MIN = 10;
 
+/** Right answers a pupil can make in a day (James, 29 Nov 2026); the shop keeps selling after that. */
+export const RIGHT_PER_DAY = 100;
+
 /** An answer faster than this (from when the server sent the question) is marked but brings no coins. */
 export const TOO_QUICK_MS = 800;
 

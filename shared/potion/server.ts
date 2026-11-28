@@ -6,7 +6,7 @@
  */
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
-import { MAKERS, POINTS, TOO_QUICK_MS } from './config';
+import { RIGHT_PER_DAY, MAKERS, POINTS, TOO_QUICK_MS } from './config';
 import { advance, applyActions, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
@@ -48,7 +48,7 @@ export interface Award {
 }
 
 export type TurnResult =
-  | { ok: false; why: 'wrong-slot' | 'no-question' }
+  | { ok: false; why: 'wrong-slot' | 'no-question' | 'day-full' }
   | {
       ok: true;
       kept: Kept;
@@ -85,6 +85,7 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
 
   if (input.answer) {
     if (input.answer.slot !== kept.slot) return { ok: false, why: 'wrong-slot' };
+    if (rightToday >= RIGHT_PER_DAY) return { ok: false, why: 'day-full' };
     const q = kept.batch?.list[kept.slot];
     const mark = markQuestion(q);
     if (!kept.batch || !mark) return { ok: false, why: 'no-question' };
