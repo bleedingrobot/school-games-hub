@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'goblinstorm-evolve4-2026-11-29',
+    date: '2026-11-29',
+    emoji: '🌟',
+    title: 'New Goblin Storm trophy',
+    text: 'Evolve all 4 weapons in one run to win the Four Storms Star and Full Power!',
+    game: 'goblinstorm',
+  },
+  {
     id: 'potion-new-game-2026-11-29',
     date: '2026-11-29',
     emoji: '🧪',

@@ -4,7 +4,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh goblinstorm, then scripts/scratch-test.sh goblinstorm supabase/tests/database/goblinstorm.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(98);
+select plan(102);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -259,6 +259,23 @@ select is((select gold from public.goblinstorm_saves where player = pg_temp.id('
 select is((select array[hero_rounds_paid::text, cardinality(hero_round)::text] from public.goblinstorm_saves where player = pg_temp.id('0c')), array['1', '0'],
   '... paid, and the next hero round starts empty');
 select is((select (hero_wins ->> 'cleric')::integer from public.goblinstorm_saves where player = pg_temp.id('0c')), 1, '... and the Cleric''s win is counted');
+
+-- ---- Four evolutions in one run (migration 20261129105435): Full Power and the Four Storms Star ----
+select pg_temp.act_as_server();
+select ok(public.goblinstorm_store_questions(pg_temp.id('0c'), 73, 'knight', 0, '2026-11-19', false, '[]', '{}') and
+          public.record_goblinstorm_run(pg_temp.id('0c'), 73, '4x60', '[]', pg_temp.summary(0, false, array['blades', 'fireball', 'lightning']::text[])),
+  'a run with 3 evolutions');
+select pg_temp.reset();
+select is((select count(*)::integer from public.trophies t where t.player = pg_temp.id('0c') and t.trophy = 'goblinstorm-evolve4'), 0,
+  '... wins no Four Storms Star');
+select pg_temp.act_as_server();
+select ok(public.goblinstorm_store_questions(pg_temp.id('0c'), 74, 'knight', 0, '2026-11-19', false, '[]', '{}') and
+          public.record_goblinstorm_run(pg_temp.id('0c'), 74, '4x60', '[]', pg_temp.summary(0, false, array['blades', 'fireball', 'lightning', 'aura']::text[])),
+  'a run with 4 evolutions');
+select pg_temp.reset();
+select is((select array[(select count(*) from public.trophies t where t.player = pg_temp.id('0c') and t.trophy = 'goblinstorm-evolve4'),
+                        (select count(*) from public.achievements a where a.player = pg_temp.id('0c') and a.achievement = 'goblinstorm-evolve4')]::integer[]),
+  array[1, 1], '... wins the Four Storms Star and Full Power');
 
 select * from finish();
 rollback;
