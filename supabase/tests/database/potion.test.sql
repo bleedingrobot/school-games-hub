@@ -58,7 +58,7 @@ select pg_temp.act_as_server();
 select ok(public.potion_save(pg_temp.id('0a'), 2, jsonb_set(pg_temp.row(5, 1, 2500000), '{shop}',
   '{"coins": 10, "owned": [25, 1, 0, 0, 0, 0, 0, 0], "stones": 1, "allTime": 900}')), 'a shop with 25 cauldrons, a herb garden and a moonstone');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
-select is(public.potion_board('school') -> 0 - 'avatar' - 'name', '{"place": 1, "speed": 19.8, "made": 900, "is_me": true}'::jsonb,
+select is((public.potion_board('school') -> 0) - 'avatar' - 'name', '{"place": 1, "speed": 19.8, "made": 900, "is_me": true}'::jsonb,
   'the board ranks coins a second at full speed (25 doubles the cauldrons, the moonstone adds 10%)');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
 select is(jsonb_array_length(public.potion_board('school')), 1, '... pupils only');
