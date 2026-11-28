@@ -28,6 +28,19 @@ type View =
   | { at: 'fight'; loaded: LoadReply; current: AdventureView }
   | { at: 'results'; loaded: LoadReply; before: Progress; result: FinishReply; current: AdventureView };
 
+/** Reloads the page, once for each adventure (never a loop). False when it already did. */
+function reloadOnce(seed: string): boolean {
+  const key = `bq-reloaded-${seed}`;
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, '1');
+  } catch {
+    return false;
+  }
+  window.location.reload();
+  return true;
+}
+
 const words = (e: unknown) => (e instanceof BonkersError || e instanceof Error ? e.message : 'Something went wrong. Please try again soon.');
 
 export function BonkersGame({ backend, extra }: { backend: BonkersBackend; extra?: (h: { reload: () => void }) => React.ReactNode }) {
@@ -116,6 +129,9 @@ export function BonkersGame({ backend, extra }: { backend: BonkersBackend; extra
         void load();
         return;
       }
+      // The server's rules say the adventure isn't over: this page is an older copy of the game than the server's
+      // (James, 29 Nov 2026: stuck on "Open the chest!" after the rules changed). Reload once to get the new game.
+      if (e instanceof BonkersError && e.code === 'not-done' && reloadOnce(current.seed)) return;
       throw e;
     }
   };
