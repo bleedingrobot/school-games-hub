@@ -23,7 +23,7 @@ function setup(over: MemoryOptions = {}) {
   return { send, log, rightAnswer, wait: (s: number) => { clock += s * 1000; } };
 }
 
-it('marks answers on the server, gives coins only for right, unhurried ones, and points once per 3 right a day', async () => {
+it('marks answers on the server, gives coins only for right, unhurried ones, points once per 3 right, and 100 right a day at most', async () => {
   const { send, log, rightAnswer, wait } = setup();
   expect((await send(null, { type: 'load' })).status).toBe(401);
   let v = (await send('pupil-a', { type: 'load' })).body;
@@ -55,26 +55,24 @@ it('marks answers on the server, gives coins only for right, unhurried ones, and
   r = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;
   expect(r.marked).toMatchObject({ correct: true, quick: true });
   expect(log.answers).toHaveLength(13); // every answer goes to the maths records, wrong and too-quick ones too
-});
 
-it('stops at 100 right answers a day, and opens again the next NZ day', async () => {
-  const { send, rightAnswer, wait } = setup();
-  let v = (await send('pupil-a', { type: 'load' })).body;
+  // At most 100 right answers a day (another pupil); buying goes on, and the next NZ day opens again.
+  v = (await send('pupil-b', { type: 'load' })).body;
   for (let i = 0; i < 100; i++) {
     wait(3);
-    v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;
+    v = (await send('pupil-b', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-b') } })).body;
   }
   expect(v.rightToday).toBe(100);
   wait(3);
-  const full = await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } });
+  const full = await send('pupil-b', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-b') } });
   expect(full).toMatchObject({ status: 429, body: { code: 'day-full' } });
   // Buying still works, and tomorrow the bubbles are back.
-  expect((await send('pupil-a', { type: 'act', version: v.version, actions: [] })).status).toBe(200);
+  expect((await send('pupil-b', { type: 'act', version: v.version, actions: [] })).status).toBe(200);
   wait(24 * 3600);
-  v = (await send('pupil-a', { type: 'load' })).body;
+  v = (await send('pupil-b', { type: 'load' })).body;
   expect(v.rightToday).toBe(0);
   wait(3);
-  expect((await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body.marked).toMatchObject({ correct: true });
+  expect((await send('pupil-b', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-b') } })).body.marked).toMatchObject({ correct: true });
 });
 
 it('does buys in order and refuses what it can’t afford, keeps the shop working while closed, and stops a stale tab', async () => {
