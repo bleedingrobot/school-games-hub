@@ -60,7 +60,7 @@
 .ps-magic__line { margin: 0; font-weight: 800; }
 .ps-magic[data-slow] .ps-magic__line { color: #ffc7a0; }
 
-.ps-scene { margin: 0.8rem 0; min-height: 110px; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; padding: 0.7rem; border-radius: 14px;
+.ps-scene { margin: 0.8rem 0; min-height: 170px; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; padding: 0.7rem; border-radius: 14px;
   background: linear-gradient(180deg, rgba(90, 60, 40, 0.25), rgba(90, 60, 40, 0.55)); border-bottom: 6px solid #6b4a3a; }
 .ps-scene__kind { position: relative; display: inline-flex; }
 .ps-scene__kind[data-busy] { animation: ps-bob 1.6s ease-in-out infinite alternate; }
@@ -162,7 +162,7 @@
   .ps-title { font-size: 1.25rem; }
   .ps-top { padding-bottom: 0.2rem; flex-wrap: nowrap; gap: 0.35rem; }
   .ps-top .ps-btn { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
-  .ps-scene { min-height: 64px; margin: 0.5rem 0; }
+  .ps-scene { min-height: 150px; margin: 0.5rem 0; }
   .ps-magic__bottle { width: 26px; height: 40px; }
   .ps-coins__n { font-size: 2rem; }
 }
@@ -171,6 +171,8 @@
 .ps-stage { position: relative; overflow: hidden; }
 .ps-stage > :not(.ps-floaters) { position: relative; z-index: 1; }
 .ps-floaters { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ps-floaters--maker { overflow: visible; z-index: 3; }
+.ps-stage > .ps-scene { z-index: 2; }
 .ps-float {
   position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-weight: 900; color: #ffe27a;
   text-shadow: 0 2px 0 #6b3a00, 0 0 10px rgba(255, 210, 90, 0.7); font-variant-numeric: tabular-nums;

@@ -240,13 +240,21 @@ export type NextStep =
 export function nextStep(shop: Shop): NextStep {
   if (canOpenNewShop(shop)) return { kind: 'new-shop', gain: newShopGain(shop) };
   const options = MAKERS.map((_, i) => i).filter((i) => kindOpen(shop, i) && shop.owned[i] < MAX_OWNED);
-  const best = [...options].sort((a, b) => paybackSeconds(shop, a) - paybackSeconds(shop, b));
   const brew = nextBrew(shop);
   if (brew && brew.cost <= shop.coins && speed(shop) * burstSeconds(shop.brew) >= BURST_MIN) return { kind: 'brew' };
-  const affordable = best.find((i) => costOf(i, shop.owned[i]) <= shop.coins);
-  if (affordable !== undefined) return { kind: 'buy', maker: affordable, payback: paybackSeconds(shop, affordable) };
-  if (best.length) return { kind: 'save', maker: best[0], short: costOf(best[0], shop.owned[best[0]]) - shop.coins };
-  return { kind: 'answer' };
+  // Best = soonest paid back counting the wait to afford it (at full speed), so a much better kind a few seconds away
+  // beats a cheap one you can buy now (James, 29 Nov 2026: it kept saying "Little cauldron" with herb gardens near).
+  const rate = speed(shop);
+  const wait = (i: number) => {
+    const short = costOf(i, shop.owned[i]) - shop.coins;
+    return short <= 0 ? 0 : rate > 0 ? short / rate : Infinity;
+  };
+  const score = (i: number) => wait(i) + paybackSeconds(shop, i);
+  const best = [...options].sort((a, b) => score(a) - score(b) || paybackSeconds(shop, a) - paybackSeconds(shop, b));
+  const top = best[0];
+  if (top === undefined) return { kind: 'answer' };
+  if (wait(top) === 0) return { kind: 'buy', maker: top, payback: paybackSeconds(shop, top) };
+  return { kind: 'save', maker: top, short: costOf(top, shop.owned[top]) - shop.coins };
 }
 
 const NAMES: readonly [number, string][] = [
