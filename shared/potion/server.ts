@@ -35,6 +35,11 @@ export interface TurnInput {
   answer?: { slot: number; value: number };
   /** The pupil took the wizard's challenge: counts only while the wizard is really there (by the server's clock). */
   wizard?: boolean;
+  /**
+   * The pupil popped a bubble and the question is on screen now (sent with no answer): its clock starts here, so the
+   * time spent looking round the shop first doesn't count as thinking time in their maths records.
+   */
+  open?: boolean;
 }
 
 export interface Award {
@@ -106,6 +111,8 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
       }
     }
     slot = kept.slot + 1;
+    askedAt = now;
+  } else if (input.open) {
     askedAt = now;
   }
 

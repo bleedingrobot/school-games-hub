@@ -5,7 +5,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MAGIC_CAP, MAKERS, MAX_OWNED, STONE_BONUS } from '../../../shared/potion/config';
+import { MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -36,6 +36,7 @@ import { speak } from '../../speech';
 import { playSound } from '../sounds';
 import { MakerArt, MoonstoneArt, PipArt, SHOP_BACK } from './art';
 import { PotionError, type ActReply, type PotionBackend, type ShopView } from './backend';
+import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
 import { HubButtons } from './HubButtons';
 import { factText } from './factText';
@@ -45,6 +46,15 @@ import './potion.css';
 
 /** Buys wait this long for an answer to travel with, then go on their own. */
 const BUY_SEND_MS = 1500;
+
+/** The bubbles rising from the cauldron: where each starts, how big, and how long it takes to float up. */
+const BUBBLES = [
+  { x: 22, size: 58, secs: 6.5, delay: 0, hue: 0 },
+  { x: 58, size: 70, secs: 7.5, delay: -2.4, hue: 170 },
+  { x: 38, size: 50, secs: 6, delay: -4.1, hue: 260 },
+  { x: 70, size: 54, secs: 7, delay: -5.6, hue: 300 },
+  { x: 12, size: 46, secs: 8, delay: -3.2, hue: 60 },
+];
 
 export interface PotionGameProps {
   backend: PotionBackend;
@@ -76,6 +86,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const [questionKey, setQuestionKey] = useState(0);
   /** The pupil took the wizard's challenge: the question on screen is his. */
   const [wizardOn, setWizardOn] = useState(false);
+  /** A bubble was popped: its question is up (James, 29 Nov 2026: pop bubbles from the cauldron for questions). */
+  const [asking, setAsking] = useState(false);
   const [, setTick] = useState(0);
 
   // The server's shop at its reply, and how far the server's clock is from this one.
@@ -114,7 +126,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   useEffect(() => { void load(); }, [load]);
 
   /** Sends the queued buys (and an answer, if given), after any request already on its way. */
-  const send = useCallback((answer?: { slot: number; value: number; wizard?: boolean }): Promise<ActReply> => {
+  const send = useCallback((answer?: { slot: number; value: number; wizard?: boolean }, open = false): Promise<ActReply> => {
     if (sendTimer.current !== null) {
       window.clearTimeout(sendTimer.current);
       sendTimer.current = null;
@@ -122,7 +134,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     const run = chain.current.catch(() => undefined).then(async () => {
       const actions = [...queued.current];
       try {
-        const reply = await backend.act(version.current, actions, answer);
+        const reply = await backend.act(version.current, actions, answer, open);
         take(reply, actions.length);
         setView((v) => (v ? { ...reply, question: answer ? v.question : reply.question } : reply));
         return reply;
@@ -153,6 +165,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   }, []);
 
   const shop = base.current ? applyActions(advance(base.current, Date.now() + offset.current), queued.current).shop : null;
+  const { floaters, burst } = useFloaters(shop, asking);
+  /** A right answer's coins, shown as a burst when its question closes. */
+  const pendingBurst = useRef(0);
+  const [bump, setBump] = useState(0);
 
   // Celebrations when a new kind or a new shop arrives.
   const seen = useRef<{ kinds: number; shops: number } | null>(null);
@@ -233,13 +249,36 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     return send({ slot: q.slot, value, wizard: wizardOn }).then((r) => {
       nextQuestion.current = r.question;
       const m = r.marked!;
-      if (m.correct && !m.quick) playSound(m.wizard ? 'win' : 'item');
+      if (m.correct && !m.quick) {
+        playSound(m.wizard ? 'win' : 'item');
+        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0);
+      }
       const fromWizard = m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '';
-      const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${15} s of magic${fromWizard}`) : undefined;
+      const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${MAGIC_PER_RIGHT} s of magic${fromWizard}`) : undefined;
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
+  /** Pops a bubble: the question comes up, and the server starts its clock now (with any buys waiting). */
+  const popBubble = (wizard: boolean) => {
+    playSound('blip');
+    setWizardOn(wizard);
+    setAsking(true);
+    send(undefined, true).catch(() => setProblem('Your shop couldn’t be saved just now. It will try again with your next answer.'));
+  };
+  const showBurst = () => {
+    if (pendingBurst.current <= 0) return;
+    burst(pendingBurst.current);
+    setBump((n) => n + 1);
+    pendingBurst.current = 0;
+  };
+  const closeQuestion = () => {
+    showBurst();
+    setAsking(false);
+    setWizardOn(false);
+  };
   const onDone = () => {
+    showBurst();
+    setAsking(false);
     setWizardOn(false);
     const q = nextQuestion.current;
     nextQuestion.current = null;
@@ -315,8 +354,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 
       <div className="ps-main">
         <section className="ps-stage" aria-label="Your shop" data-painted={SHOP_BACK ? true : undefined} style={SHOP_BACK ? { backgroundImage: `linear-gradient(rgba(20, 12, 36, 0.55), rgba(20, 12, 36, 0.7)), url(${SHOP_BACK})` } : undefined}>
+          <FloaterLayer floaters={floaters} />
           <div className="ps-coins">
-            <span className="ps-coins__n" aria-live="off">{coinWords(shop.coins)}</span>
+            <span key={bump} className={`ps-coins__n${bump ? ' ps-coins__n--bump' : ''}`} aria-live="off">{coinWords(shop.coins)}</span>
             <span className="ps-coins__w">coins</span>
           </div>
           <p className="ps-rate">{rateWords(shown)} coins a second{shop.magic > 0 || perSecond === 0 ? '' : ' (slow speed)'}</p>
@@ -333,8 +373,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             ) : null))}
             {shop.kinds === 0 && <span className="ps-scene__empty">An empty shop, ready for its first cauldron.</span>}
           </div>
-          {wizardIn && !wizardOn && (
-            <button type="button" className="ps-wizard" onClick={() => setWizardOn(true)}>
+          {wizardIn && !asking && (
+            <button type="button" className="ps-wizard" onClick={() => popBubble(true)}>
               <span className="ps-wizard__hat" aria-hidden="true">🧙</span>
               <span><b>The wizard is here!</b> Tap for his challenge: +{coinWords(wizardPrize(shop))} coins. He leaves in {Math.ceil(wizardLeft(shop, now))} s.</span>
             </button>
@@ -344,18 +384,37 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         </section>
 
         <section className={`ps-ask${lit('question')}`} aria-label="Brew with maths">
-          <QuestionModal
-            key={questionKey}
-            inline
-            question={{ ...view.question, id: view.question.slot }}
-            title={wizardOn ? 'Wizard’s challenge' : 'Brew with maths'}
-            note={wizardOn
-              ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
-              : `A right answer: +${coinWords(burstOf(shop))} coins and 15 seconds of full speed.`}
-            onSubmit={onSubmit}
-            onDone={onDone}
-            spot="Potion Shop"
-          />
+          <h2 className="ps-h2 ps-cauldron__title">Brew with maths</h2>
+          <p className="ps-cauldron__note">Pop a bubble for a question. A right answer: +{coinWords(burstOf(shop))} coins and {MAGIC_PER_RIGHT} seconds of full speed.</p>
+          <div className="ps-cauldron">
+            {BUBBLES.map((b, i) => (
+              <button
+                key={i} type="button" className="ps-bubble" style={{ left: `${b.x}%`, animationDelay: `${b.delay}s`, animationDuration: `${b.secs}s`, width: b.size, height: b.size, filter: `hue-rotate(${b.hue}deg) saturate(1.6)` }}
+                aria-label="Pop a bubble for a maths question" onClick={() => popBubble(false)} disabled={asking}
+              />
+            ))}
+            {wizardIn && (
+              <button type="button" className="ps-bubble ps-bubble--wizard" aria-label="The wizard's bubble: take his challenge" onClick={() => popBubble(true)} disabled={asking}>
+                <span aria-hidden="true">🧙</span>
+              </button>
+            )}
+            <span className="ps-cauldron__pot"><MakerArt kind={0} size={190} /></span>
+          </div>
+          {asking && (
+            <QuestionModal
+              key={questionKey}
+              question={{ ...view.question, id: view.question.slot }}
+              title={wizardOn ? 'Wizard’s challenge' : 'Brew with maths'}
+              note={wizardOn
+                ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
+                : `A right answer: +${coinWords(burstOf(shop))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`}
+              onSubmit={onSubmit}
+              onDone={onDone}
+              onClose={closeQuestion}
+              closeLabel="Back to the shop"
+              spot="Potion Shop"
+            />
+          )}
           <p className="ps-today">Right answers today: {view.rightToday}</p>
           {/* Achievements and the trophy come from what the server saved: ask only when a count they use moves. */}
           <AchievementPop games={['potion']} watch={earnKey} off={trial} />

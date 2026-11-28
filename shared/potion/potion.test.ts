@@ -41,14 +41,14 @@ describe('Potion Shop rules', () => {
 
   it('answers drive the shop: a burst, then full speed while magic lasts, then 1% for at most 8 hours', () => {
     let shop = rightAnswer(withCoins(0));
-    expect(shop.coins).toBe(3); // the smallest burst
-    expect(shop.magic).toBe(15);
+    expect(shop.coins).toBe(6); // the smallest burst
+    expect(shop.magic).toBe(30);
     shop = applyActions({ ...shop, coins: 15 }, [{ buy: 0, n: 1 }]).shop;
     expect(shop.owned[0]).toBe(1);
     expect(shop.kinds).toBe(1);
     const rate = speed(shop);
     const later = advance(shop, T0 + 3 * 24 * 3600 * 1000); // a long weekend away
-    expect(later.coins).toBeCloseTo(rate * (15 + SLOW_SPEED * SLOW_CAP));
+    expect(later.coins).toBeCloseTo(rate * (30 + SLOW_SPEED * SLOW_CAP));
     expect(later.magic).toBe(0);
     // Too-quick answers count but bring nothing; magic never passes its cap.
     expect(rightAnswer(shop, true).coins).toBe(shop.coins);

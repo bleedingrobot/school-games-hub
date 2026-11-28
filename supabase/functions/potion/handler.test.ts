@@ -23,7 +23,7 @@ function setup(over: MemoryOptions = {}) {
   return { send, log, rightAnswer, wait: (s: number) => { clock += s * 1000; } };
 }
 
-it('marks answers on the server, gives coins only for right, unhurried ones, and points once per 5 right a day', async () => {
+it('marks answers on the server, gives coins only for right, unhurried ones, and points once per 3 right a day', async () => {
   const { send, log, rightAnswer, wait } = setup();
   expect((await send(null, { type: 'load' })).status).toBe(401);
   let v = (await send('pupil-a', { type: 'load' })).body;
@@ -45,30 +45,33 @@ it('marks answers on the server, gives coins only for right, unhurried ones, and
     wait(3);
     v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;
   }
-  expect(v.shop.coins).toBe(30); // 10 right × the smallest burst of 3
+  expect(v.shop.coins).toBe(60); // 10 right × the smallest burst of 6
   expect(v.rightToday).toBe(10);
-  expect(log.points).toEqual([
-    { player: 'pupil-a', points: 1, once: 'potion-right:2026-11-30:1' },
-    { player: 'pupil-a', points: 1, once: 'potion-right:2026-11-30:2' },
-  ]);
-  expect(log.answers).toHaveLength(12); // every answer goes to the maths records, wrong and too-quick ones too
+  expect(log.points.map((p) => p.once)).toEqual(['potion-right:2026-11-30:1', 'potion-right:2026-11-30:2', 'potion-right:2026-11-30:3']);
+  // Popping a bubble restarts the question's clock: looking round the shop first isn't thinking time.
+  wait(30);
+  v = (await send('pupil-a', { type: 'act', version: v.version, open: true })).body;
+  wait(0.5);
+  r = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;
+  expect(r.marked).toMatchObject({ correct: true, quick: true });
+  expect(log.answers).toHaveLength(13); // every answer goes to the maths records, wrong and too-quick ones too
 });
 
 it('does buys in order and refuses what it can’t afford, keeps the shop working while closed, and stops a stale tab', async () => {
   const { send, rightAnswer, wait, log } = setup();
   let v = (await send('pupil-a', { type: 'load' })).body;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     wait(2);
     v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;
   }
-  expect(v.shop.coins).toBe(15);
-  // A cauldron (15) can be bought, a second one (17.25) can't, and a herb garden isn't open until a cauldron is owned.
+  expect(v.shop.coins).toBe(18);
+  // A cauldron (15) can be bought, a second one (17.25) can't (3 coins left), and a herb garden isn't open until a cauldron is owned.
   const bought = (await send('pupil-a', { type: 'act', version: v.version, actions: [{ buy: 0, n: 1 }, { buy: 0, n: 1 }] })).body;
   expect(bought).toMatchObject({ done: 1, shop: { owned: [1, 0, 0, 0, 0, 0, 0, 0], kinds: 1 } });
-  // Closed for the night: full speed while the magic lasts (5 × 15 s less the 8 s between answers), then 1% speed for at most 8 hours.
+  // Closed for the night: full speed while the magic lasts (3 × 30 s less the 4 s between answers), then 1% speed for at most 8 hours.
   wait(24 * 3600);
   const morning = (await send('pupil-a', { type: 'load' })).body;
-  expect(morning.shop.coins).toBeCloseTo(bought.shop.coins + 0.3 * (67 + 0.01 * 8 * 3600), 5);
+  expect(morning.shop.coins).toBeCloseTo(bought.shop.coins + 0.3 * (86 + 0.01 * 8 * 3600), 5);
   // The first tab is now behind: its next request is refused and it reloads.
   expect((await send('pupil-a', { type: 'act', version: bought.version, actions: [] })).body.code).toBe('moved');
   expect(log.points.every((p) => p.once.startsWith('potion-right'))).toBe(true); // a first cauldron earns no points

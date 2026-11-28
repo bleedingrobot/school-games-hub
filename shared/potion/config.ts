@@ -34,18 +34,18 @@ export const MILESTONES: readonly number[] = [25, 50, 100, 150, 200];
 export const MAX_OWNED = 500;
 
 /** A right answer gives this many seconds of the shop's coins at once ... */
-export const BURST_SECONDS = 10;
+export const BURST_SECONDS = 20; // doubled 29 Nov 2026 (James: half the questions for the same reward)
 /** ... but never fewer than this many coins (so the first answers buy the first cauldron). */
-export const BURST_MIN = 3;
+export const BURST_MIN = 6;
 /** Quick brew upgrades, bought with coins: each makes every right answer's burst longer. */
 export const QUICK_BREWS: readonly { cost: number; seconds: number }[] = [
-  { cost: 2000, seconds: 15 },
-  { cost: 200_000, seconds: 20 },
-  { cost: 20_000_000, seconds: 30 },
+  { cost: 2000, seconds: 30 },
+  { cost: 200_000, seconds: 40 },
+  { cost: 20_000_000, seconds: 60 },
 ];
 
 /** A right answer gives the shop this many seconds of magic (full speed) ... */
-export const MAGIC_PER_RIGHT = 15;
+export const MAGIC_PER_RIGHT = 30;
 /** ... and it holds at most this many seconds (10 minutes). */
 export const MAGIC_CAP = 10 * 60;
 /**
@@ -75,7 +75,7 @@ export const TOO_QUICK_MS = 800;
 /** Hub points (inside the shared 40-a-day cap). */
 export const POINTS = {
   /** One point for every this many right answers in a day ... */
-  rightPerPoint: 5,
+  rightPerPoint: 3,
   /** ... up to this many points a day from answers. */
   answerPointsPerDay: 10,
   /** The first time a pupil ever grows a kind (after the first). */

@@ -22,7 +22,8 @@ export interface LoadReply extends ShopView {
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;
-  act(version: number, actions: ShopAction[], answer?: { slot: number; value: number; wizard?: boolean }): Promise<ActReply>;
+  /** `open`: no answer, but a question was just put on screen (its clock starts now). */
+  act(version: number, actions: ShopAction[], answer?: { slot: number; value: number; wizard?: boolean }, open?: boolean): Promise<ActReply>;
   guideSeen(): Promise<ShopView>;
 }
 
@@ -49,8 +50,8 @@ export function fromServer(send: Send): PotionBackend {
   }
   return {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
-    act: async (version, actions, answer) =>
-      (await ask({ type: 'act', version, actions, ...(answer ? { answer: { slot: answer.slot, value: answer.value }, ...(answer.wizard ? { wizard: true } : {}) } : {}) })) as unknown as ActReply,
+    act: async (version, actions, answer, open) =>
+      (await ask({ type: 'act', version, actions, ...(answer ? { answer: { slot: answer.slot, value: answer.value }, ...(answer.wizard ? { wizard: true } : {}) } : open ? { open: true } : {}) })) as unknown as ActReply,
     guideSeen: async () => (await ask({ type: 'guide-seen' })) as unknown as ShopView,
   };
 }

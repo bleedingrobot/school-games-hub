@@ -13,12 +13,12 @@ const CONFIG = {
     { name: 'Floating tower',    cost: 1.2e9,  rate: 4e5 },
   ],
   milestones: [25, 50, 100, 150, 200],   // owning this many of one kind doubles that kind (free, automatic)
-  burstSeconds: 10,                // a right answer = 20 s of the shop's coins ...
-  burstMin: 3,                     // ... but never less than 5 coins
+  burstSeconds: 20,                // a right answer = 20 s of the shop's coins ...
+  burstMin: 6,                     // ... but never less than 5 coins
   burstUpgrades: [                 // "Quick brew" upgrades bought with coins: burst seconds go up
-    { cost: 2000, seconds: 15 }, { cost: 2e5, seconds: 20 }, { cost: 2e7, seconds: 30 },
+    { cost: 2000, seconds: 30 }, { cost: 2e5, seconds: 40 }, { cost: 2e7, seconds: 60 },
   ],
-  tankPerRight: 15,               // a right answer keeps the shop working 15 s more ...
+  tankPerRight: 30,               // a right answer keeps the shop working 15 s more ...
   awaySpeed: 0.01,                 // closed or out of magic: the shop still sells at 1% speed ...
   awayCapHours: 8,                 // ... for at most 8 hours (a night or a weekend counts once)
   tankCap: 10 * 60,                // ... up to 10 minutes stored (works on after you leave, then stops)
