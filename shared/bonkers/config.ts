@@ -72,16 +72,21 @@ export const BOOSTS = [
 /**
  * Tougher fights (James, 29 Nov 2026 NZ: "fights are a bit easy, never really lose, aim to lose about 1 in 5"). New
  * adventures (`rules: 2`) are a real race: a right answer only finishes the monster when its boost is big enough for that
- * question (usually only ×10 or a special move, sometimes ×3), else the monster is left standing and smashes back. Every answer that
+ * question, else the monster is left standing and smashes back. Every answer that
  * leaves it standing costs `counter` hearts (more when wrong), and that CAN take the last heart. So wrong answers lose
  * fights, and even a pupil who gets everything right loses one now and then when the boosts are unkind.
- * Sim (special move on each fight's first question): fights won 93% at 90% right, 80% at 75%, 62% at 55%.
+ * Sim (special move on each fight's first question): fights won 90% when every answer is right, 82% at 90% right, 68%
+ * at 75%, 51% at 55%.
  */
 export const TOUGH = {
-  /** The boost a question needs to finish the monster (one of these, seeded): 2 any boost, 3 a ×3 or ×10, 4 only ×10. */
-  finish: [3, 4, 4, 4],
+  /**
+   * The smash a question needs to finish the monster (one of these, seeded), as a multiple of the hero's power: the boost
+   * times any special move. 3: a ×3 or more; 4 and 6: a ×10 or a special move; 8: a ×10 or the Kitchen Knight's ×3 on a ×3.
+   * Harder ones (James, 29 Nov 2026: "make monsters hit harder") so even a special move doesn't always finish it.
+   */
+  finish: [3, 4, 6, 8],
   /** Hearts the monster smashes back when left standing after an answer (one of these, seeded). */
-  counter: [2, 2, 3, 3],
+  counter: [3, 3, 4, 4],
   /** Hearts at the start of a fight, and against a trainer. */
   hearts: 6,
   trainerHearts: 8,

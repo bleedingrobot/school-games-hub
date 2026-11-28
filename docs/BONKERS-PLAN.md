@@ -6,6 +6,8 @@
 
 **The monster hits back (James, 28 Nov 2026: "they never seem to get hit", "hearts"):** while the hero smashes before each question the monster swings back once and knocks off a heart (never the last; not while tied up by Wool Whirlwind), shown one blow at a time. Hearts 5 (trainers 7), so 3 wrong answers still lose a fight (4 against a trainer).
 
+**Monsters hit harder (James, 29 Nov 2026 NZ: "make monsters hit harder", after hearing perfect play never lost):** TOUGH.finish is now [3, 4, 6, 8] (the smash needed as a multiple of power, boost times special, so a special move doesn't always finish) and counter [3, 3, 4, 4]. Sim: 90% of fights won when every answer is right, 82% at 90% right, 68% at 75%, 51% at 55%.
+
 **Tougher fights (James, 29 Nov 2026 NZ: "fights are a bit easy, never really lose, aim to lose about 1 in 5"):** new adventures carry `rules: 2` (config `TOUGH`). Each question's moment also says the boost it needs to finish (×3 a quarter of the time, else only ×10 or a special move) and how hard the monster hits back (2 or 3 hearts). A right answer with too small a boost leaves the monster standing, and a monster left standing smashes back after every answer (2 more after a wrong one). That can take the last heart. Hearts 6 (trainers 8). Sim with the special used on every fight's first question: 93% of fights won at 90% right, 80% at 75% right, 62% at 55% right. Adventures already under way keep the older rules.
 
 **One question a fight, monsters with double HP (James, 27 Nov 2026 evening):** the hero's own smashes wear the monster down until the question's boosted smash finishes it (`autoSmash` in engine.ts), so a right answer always wins; a wrong one brings another question. Sim: 1.1 to 1.7 questions a fight, same level pace.
