@@ -73,6 +73,10 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('toonflap-total', 'Frequent Flyer', 'toonflap', 'Toon Flap', 'easy', 'total', 15, 'Finish 15 runs', 'run', 'runs', '🪶'),
   k('goblinstorm-daily', 'Daily Storm', 'goblinstorm', 'Goblin Storm', 'easy', 'days', 2, 'Finish 2 runs', 'run', 'runs', '⚔️'),
   k('goblinstorm-total', 'Storm Chaser', 'goblinstorm', 'Goblin Storm', 'easy', 'total', 12, 'Finish 12 runs', 'run', 'runs', '🌪️'),
+  k('potion-daily', 'Daily Brew', 'potion', 'Potion Shop', 'easy', 'days', 10, 'Answer 10 questions', 'question', 'questions', '🧪'),
+  k('potion-total', 'Master Brewer', 'potion', 'Potion Shop', 'easy', 'total', 40, 'Answer 40 questions', 'question', 'questions', '⚗️'),
+  k('bonkers-daily', 'Daily Smash', 'bonkers', 'Smash Quest', 'easy', 'days', 1, 'Finish 1 adventure (win or lose)', 'adventure', 'adventures', '💥'),
+  k('bonkers-total', 'Smash Week', 'bonkers', 'Smash Quest', 'easy', 'total', 4, 'Finish 4 adventures (win or lose)', 'adventure', 'adventures', '🔨'),
 ];
 
 export const questKind = (id: string | null | undefined): QuestKindInfo | undefined => QUEST_KINDS.find((q) => q.id === id);

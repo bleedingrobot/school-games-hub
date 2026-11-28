@@ -196,3 +196,18 @@ own days and a class count. Teachers see their own class. Nothing about maths re
 James asked for one daily and one weekly quest at the same time. A class can now run one daily quest (turns or days rules)
 and one weekly quest (total or distinct rules) together, but never two of one kind. Pupils see both bars on the home page,
 daily first; the teacher sees a table for each and stops them one at a time. Migration 20261121000200_class_quests_two.sql.
+
+## Potion Shop and Smash Quest (29 Nov 2026 NZ)
+
+James asked for a daily and a weekly quest for each. Migration 20261129114517_potion_bonkers_quests.sql, test
+supabase/tests/database/potion_bonkers_quests.test.sql. Paintings in docs/quests-art/config.json (gradient until painted).
+
+| Game | Quest | Kind | To finish | Counted by |
+|---|---|---|---|---|
+| Potion Shop | **Daily Brew** | days | Answer **10 questions** (any result), 5 of 7 days | `potion_shops` save moving `slot` on |
+| Potion Shop | **Master Brewer** | total | Answer **40 questions** this week | same |
+| Smash Quest | **Daily Smash** | days | Finish **1 adventure** (win or lose), 5 of 7 days | `bonkers_adventures` closed with a result |
+| Smash Quest | **Smash Week** | total | Finish **4 adventures** this week | same |
+
+Smash Quest gives 1 adventure a day (up to 3 saved up), so the weekly 4 leaves catch-up room. Neither game fits the Bonus
+Turns Day or Game Coins rewards yet (not in TURNS_GAMES / COINS_GAMES).

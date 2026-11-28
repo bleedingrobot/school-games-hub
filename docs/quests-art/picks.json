@@ -41,5 +41,9 @@
   "frame-laurel": 4,
   "frame-glow-worm": 4,
   "quest-goblinstorm-daily": 3,
-  "quest-goblinstorm-total": 2
+  "quest-goblinstorm-total": 2,
+  "quest-potion-daily": 1,
+  "quest-potion-total": 3,
+  "quest-bonkers-daily": 5,
+  "quest-bonkers-total": 4
 }
