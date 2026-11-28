@@ -327,10 +327,15 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
       </header>
 
+      {/* On a phone the shop sits below the cauldron, so its coins also show in a bar that stays at the top (James, 29 Nov 2026). */}
+      <div className="ps-coinbar" aria-hidden="true">
+        <b key={bump} className={bump ? 'ps-coins__n--bump' : undefined}>{coinWords(shop.coins)}</b> coins
+        <span>{rateWords(shown)} a second</span>
+      </div>
       {problem && <p className="ps-problem" role="alert">{problem} <button type="button" className="ps-link" onClick={() => setProblem('')}>OK</button></p>}
       {awayCoins >= 1 && (
         <p className="ps-away" role="status">
-          While you were away your shop sold <b>{coinWords(awayCoins)} coins</b>. <button type="button" className="ps-link" onClick={() => setAwayCoins(0)}>Nice!</button>
+          While you were away your shop made <b>{coinWords(awayCoins)} coins</b>. <button type="button" className="ps-link" onClick={() => setAwayCoins(0)}>Nice!</button>
         </p>
       )}
 
