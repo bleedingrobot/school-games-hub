@@ -12,7 +12,7 @@ const hero = (over: Partial<Progress> = {}): Progress => ({ ...emptyProgress(), 
 const rights = (n: number, special = false): Mark[] => Array.from({ length: n }, (_, i) => ({ right: true, special: special && i === 0 }));
 
 describe('Smash Quest rules', () => {
-  it('the older rules (adventures already under way): the hero smashes on their own, one right answer wins, wrong ones lose a heart, and a special move works once a fight', () => {
+  it('the hero smashes on their own, boosts smash hard, the older rules (one right answer wins) and the tougher rules 2 (the monster can win), and a special move works once a fight', () => {
     const quest = parseQuest('laundry:wins:4:0')!;
     expect(makeAdventure(123, quest, hero())).toEqual(makeAdventure(123, quest, hero())); // the same seed, the same fights
     const older = (a: ReturnType<typeof makeAdventure>) => ({ ...a, rules: undefined, moments: a.moments?.map(({ autos, boost }) => ({ autos, boost })) });
@@ -48,31 +48,28 @@ describe('Smash Quest rules', () => {
     expect(calm.blows.map((b) => b.swung)).toEqual([2, 0, 2]);
     expect(calm.hearts).toBe(HEARTS - 6);
     expect(first.hp).toBeGreaterThan(power); // never a one-hit fight without a special
-  });
 
-  it('tougher fights (rules 2): a boost too small leaves the monster standing to smash back, and that can lose the fight', () => {
-    const quest = parseQuest('laundry:wins:4:0')!;
-    const adv = makeAdventure(123, quest, hero());
-    expect(adv.rules).toBe(2);
-    expect(adv.moments?.every((m) => (TOUGH.finish as readonly number[]).includes(m.finish!) && (TOUGH.counter as readonly number[]).includes(m.counter!))).toBe(true);
-    const power = heroPower(hero());
+    // Tougher fights (rules 2, new adventures): a boost too small leaves the monster standing to smash back, and that can lose the fight.
+    const tough = makeAdventure(123, quest, hero());
+    expect(tough.rules).toBe(2);
+    expect(tough.moments?.every((m) => (TOUGH.finish as readonly number[]).includes(m.finish!) && (TOUGH.counter as readonly number[]).includes(m.counter!))).toBe(true);
     // Find a question whose boost is too small to finish: a right answer hits, the monster stands and smashes back.
-    const slot = adv.moments!.findIndex((m) => m.boost < m.finish!);
+    const slot = tough.moments!.findIndex((m) => m.boost < m.finish!);
     const marks: Mark[] = Array.from({ length: slot + 1 }, () => ({ right: true, special: false }));
-    const r = replay(adv, marks);
+    const r = replay(tough, marks);
     const short = r.blows.find((b) => b.slot === slot)!;
     if (short.ended === null) {
-      expect(short).toMatchObject({ right: true, hit: power * adv.moments![slot].boost, ouch: true, hurt: adv.moments![slot].counter });
+      expect(short).toMatchObject({ right: true, hit: power * tough.moments![slot].boost, ouch: true, hurt: tough.moments![slot].counter });
     }
     // A boost big enough finishes it: no smash back.
-    const big = adv.moments!.findIndex((m) => m.boost >= m.finish!);
-    const won = replay(adv, Array.from({ length: big + 1 }, () => ({ right: true, special: false }))).blows.find((b) => b.slot === big);
+    const big = tough.moments!.findIndex((m) => m.boost >= m.finish!);
+    const won = replay(tough, Array.from({ length: big + 1 }, () => ({ right: true, special: false }))).blows.find((b) => b.slot === big);
     if (won && won.foeHp === 0) expect(won).toMatchObject({ ended: 'won', ouch: false, hurt: 0 });
     // Wrong answers smash back harder and lose the fight fast.
-    const lost = replay(adv, [{ right: false, special: false }, { right: false, special: false }]);
+    const lost = replay(tough, [{ right: false, special: false }, { right: false, special: false }]);
     expect(lost.results[0]).toMatchObject({ outcome: 'bonked' });
-    expect(lost.blows[0].hurt).toBe(adv.moments![0].counter! + 2);
-    expect(startHearts(adv, false)).toBe(TOUGH.hearts);
+    expect(lost.blows[0].hurt).toBe(tough.moments![0].counter! + 2);
+    expect(startHearts(tough, false)).toBe(TOUGH.hearts);
   });
 
   it('two quests a day, the same all day; adventures wait for missed school days but never more than 3', () => {
