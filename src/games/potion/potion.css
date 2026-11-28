@@ -87,7 +87,7 @@
   box-shadow: 0 0 18px rgba(125, 240, 168, 0.7); animation: ps-rise 7s linear infinite; }
 .ps-bubble:hover:not(:disabled), .ps-bubble:focus-visible { transform: scale(1.15); outline: 3px solid #ffe27a; outline-offset: 2px; }
 .ps-bubble:disabled { opacity: 0.35; cursor: default; }
-.ps-bubble--wizard { left: 44%; width: 84px; height: 84px; font-size: 2.6rem; border-color: #ffe27a; animation-duration: 9s;
+.ps-bubble--wizard { left: 44%; width: 84px; height: 84px; font-size: 2.6rem; border-color: #ffe27a; animation-duration: 24s;
   background: radial-gradient(circle at 32% 30%, #fff 0 10%, rgba(255, 226, 122, 0.8) 11% 50%, rgba(201, 166, 255, 0.7)); box-shadow: 0 0 28px rgba(255, 226, 122, 0.9); }
 @keyframes ps-rise {
   0% { translate: 0 0; opacity: 0; }
@@ -212,3 +212,4 @@
   .ps-coins__n--bump { animation: none; }
   @keyframes ps-fade { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 }
+.ps-dayfull { color: #ffe27a; }
