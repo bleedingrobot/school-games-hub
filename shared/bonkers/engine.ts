@@ -5,7 +5,7 @@
  */
 import {
   ADVENTURES_A_DAY, BIG_MONSTER_HITS, BOSS_HITS, HEARTS, MAX_LEVEL, MAX_SAVED_ADVENTURES, MONSTER_HITS, POINTS, SPECIAL, STARS, STARS_TO_TRAINER,
-  STICKERS_A_WIN, TRAINER_HEARTS, MONSTER_SWINGS, WRONG_HEARTS, TRAINER_HITS, AUTO_BONKS, AUTO_SHARE, BOOSTS, basePower, expectedGear, FIGHTS,
+  STICKERS_A_WIN, TRAINER_HEARTS, TOUGH, MONSTER_SWINGS, WRONG_HEARTS, TRAINER_HITS, AUTO_BONKS, AUTO_SHARE, BOOSTS, basePower, expectedGear, FIGHTS,
   QUESTIONS_AN_ADVENTURE,
 } from './config';
 import { ALL_BOSSES } from './season';
@@ -208,6 +208,9 @@ export interface Foe {
 export interface Moment {
   autos: number;
   boost: number;
+  /** Rules 2: the boost this question needs to finish the monster (2 or 3), and the hearts it smashes back if left standing. */
+  finish?: number;
+  counter?: number;
 }
 
 export interface Adventure {
@@ -217,6 +220,8 @@ export interface Adventure {
   /** The hero as they set out (the fights are sized for this). */
   start: { cls: HeroClass; level: number; power: number; stars: number };
   foes: Foe[];
+  /** 2: tougher fights (config TOUGH, 29 Nov 2026). Missing: the older one-right-answer-wins rules, kept for adventures already under way. */
+  rules?: 2;
 }
 
 /** A monster's health at a level: this many ordinary right hits (`hits`), so better gear makes fights shorter. */
@@ -230,7 +235,7 @@ export function makeAdventure(seed: number, quest: Quest, p: Pick<Progress, 'her
   if (quest.kind === 'boss') {
     const b = ALL_BOSSES[quest.monster];
     const foes: Foe[] = [{ id: `boss-${quest.monster}`, name: b.name, hp: foeHp(p.level, BOSS_HITS), big: true }];
-    return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r) };
+    return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r), rules: 2 };
   }
   const picks: number[] = [];
   for (let i = 0; i < quest.fights; i++) picks.push(Math.floor(r() * 3));
@@ -245,7 +250,7 @@ export function makeAdventure(seed: number, quest: Quest, p: Pick<Progress, 'her
     return { id: mon.id, name: mon.name, hp: foeHp(p.level, MONSTER_HITS[v]), big: false };
   });
   if (quest.kind === 'big') foes[foes.length - 1] = { id: zone.big.id, name: zone.big.name, hp: foeHp(p.level, BIG_MONSTER_HITS), big: true };
-  return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r) };
+  return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r), rules: 2 };
 }
 
 /** Before each question slot: the hero's own smashes and the surprise boost. */
@@ -255,7 +260,9 @@ function makeMoments(r: () => number): Moment[] {
     const autos = AUTO_BONKS.min + Math.floor(r() * (AUTO_BONKS.max - AUTO_BONKS.min + 1));
     let roll = r() * total;
     const boost = BOOSTS.find((b) => (roll -= b.weight) < 0) ?? BOOSTS[0];
-    return { autos, boost: boost.times };
+    const finish = TOUGH.finish[Math.floor(r() * TOUGH.finish.length)];
+    const counter = TOUGH.counter[Math.floor(r() * TOUGH.counter.length)];
+    return { autos, boost: boost.times, finish, counter };
   });
 }
 
@@ -280,8 +287,9 @@ export interface Blow {
   hit: number;
   /** Hearts the monster knocked off while the hero smashed before the question (never the last one). */
   swung: number;
-  /** The monster bonked you back (lost a heart). */
+  /** The monster bonked you back after the answer, and how many hearts that cost. */
   ouch: boolean;
+  hurt: number;
   foeHp: number;
   hearts: number;
   /** The fight ended on this answer. */
@@ -352,14 +360,21 @@ export function monsterSwings(hearts: number, moment: Moment, tiedUp: boolean): 
 export function autoSmash(power: number, foeHp: number, moment: Moment): number {
   if (!moment.autos) return 0;
   const own = Math.max(1, Math.round(power * AUTO_SHARE)) * moment.autos;
-  const toFinish = foeHp - Math.round(power * moment.boost);
+  // Rules 2: set up for the boost this question needs (a smaller boost leaves the monster standing).
+  const toFinish = foeHp - Math.round(power * (moment.finish ?? moment.boost));
   return Math.max(0, Math.min(Math.max(own, toFinish), foeHp - 1));
 }
+
+/** Hearts at the start of a fight (or a trainer fight) in this adventure. */
+export const startHearts = (adv: Pick<Adventure, 'rules'>, trainer: boolean) =>
+  adv.rules === 2 ? (trainer ? TOUGH.trainerHearts : TOUGH.hearts) : trainer ? TRAINER_HEARTS : HEARTS;
 
 /** Plays the adventure through the server's marks, in order. The fight screen and the server both use it. */
 export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
   const { power, cls, level, stars: startStars } = adv.start;
-  const fresh = (foe: Foe, trainer: boolean) => ({ foe, foeHp: foe.hp, hearts: trainer ? TRAINER_HEARTS : HEARTS, maxHearts: trainer ? TRAINER_HEARTS : HEARTS, specialUsed: false, calm: 0, questions: 0, rights: 0 });
+  const tough = adv.rules === 2;
+  const heartsFor = (trainer: boolean) => startHearts(adv, trainer);
+  const fresh = (foe: Foe, trainer: boolean) => ({ foe, foeHp: foe.hp, hearts: heartsFor(trainer), maxHearts: heartsFor(trainer), specialUsed: false, calm: 0, questions: 0, rights: 0 });
   let phase: Phase = adv.foes.length ? 'fight' : 'done';
   let fight = 0;
   let cur = adv.foes.length ? fresh(adv.foes[0], false) : null;
@@ -407,15 +422,18 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
     const autoHit = autoSmash(power, cur.foeHp, moment);
     cur.foeHp -= autoHit;
     const hit = mark.right ? Math.round(power * moment.boost * times) : 0;
-    const ouch = !mark.right && !shield;
     cur.foeHp = Math.max(0, cur.foeHp - hit);
-    if (ouch) cur.hearts = Math.max(0, cur.hearts - WRONG_HEARTS);
+    // Rules 2: a monster left standing smashes back (more after a wrong answer), and that can take the last heart.
+    // The older rules: only a wrong answer smashes back.
+    const hurt = shield ? 0 : tough ? (cur.foeHp > 0 ? (moment.counter ?? 1) + (mark.right ? 0 : WRONG_HEARTS) : 0) : mark.right ? 0 : WRONG_HEARTS;
+    const ouch = hurt > 0;
+    cur.hearts = Math.max(0, cur.hearts - hurt);
     if (cur.calm > 0) cur.calm -= 1;
     cur.questions += 1;
     if (mark.right) cur.rights += 1;
     if (useSpecial && cls === 'ninja' && mark.right) stickers += SPECIAL.ninja.stickers;
     const ended: Outcome | null = cur.foeHp <= 0 ? 'won' : cur.hearts <= 0 ? 'bonked' : null;
-    blows.push({ slot, right: mark.right, special: useSpecial, auto: autoHit, boost: moment.boost, hit, swung, ouch, foeHp: cur.foeHp, hearts: cur.hearts, ended });
+    blows.push({ slot, right: mark.right, special: useSpecial, auto: autoHit, boost: moment.boost, hit, swung, ouch, hurt, foeHp: cur.foeHp, hearts: cur.hearts, ended });
     if (!ended) continue;
     const trainer = (phase as Phase) === 'trainer';
     results.push({ foe: cur.foe, trainer, outcome: ended, questions: cur.questions, rights: cur.rights });
@@ -440,7 +458,7 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
     foe: cur?.foe ?? null,
     foeHp: cur?.foeHp ?? 0,
     hearts: cur?.hearts ?? 0,
-    maxHearts: cur?.maxHearts ?? HEARTS,
+    maxHearts: cur?.maxHearts ?? heartsFor(false),
     specialUsed: cur?.specialUsed ?? false,
     calm: cur?.calm ?? 0,
     results,
