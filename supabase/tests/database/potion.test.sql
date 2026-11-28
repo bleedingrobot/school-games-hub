@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh potion, then scripts/scratch-test.sh potion supabase/tests/database/potion.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -53,6 +53,16 @@ select throws_ok($$ select public.potion_save(pg_temp.id('0a'), 2, '{"nope": 1}'
 select pg_temp.reset();
 select is(public.potion_counts(pg_temp.id('0a')), '{"potion_kinds": 5, "potion_shops": 1, "potion_best": 2500000}'::jsonb, 'the achievements count kinds, new shops and the best shop');
 
+-- ---- The coins-a-second board ----
+select pg_temp.act_as_server();
+select ok(public.potion_save(pg_temp.id('0a'), 2, jsonb_set(pg_temp.row(5, 1, 2500000), '{shop}',
+  '{"coins": 10, "owned": [25, 1, 0, 0, 0, 0, 0, 0], "stones": 1, "allTime": 900}')), 'a shop with 25 cauldrons, a herb garden and a moonstone');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is(public.potion_board('school') -> 0 - 'avatar' - 'name', '{"place": 1, "speed": 19.8, "made": 900, "is_me": true}'::jsonb,
+  'the board ranks coins a second at full speed (25 doubles the cauldrons, the moonstone adds 10%)');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
+select is(jsonb_array_length(public.potion_board('school')), 1, '... pupils only');
+select pg_temp.reset();
 -- ---- The teacher ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
 select is(public.teacher_potion_class(current_setting('test.cls')::uuid) - 'players' - 'kinds' - 'newShops',

@@ -11,6 +11,8 @@ import { HallOfFame } from '../trophies/HallOfFame';
 import { fetchStarsBoard, type StarsRow } from '../data/gemKeep';
 import { fetchMonstersBoard, type MonstersRow } from '../data/monsters';
 import { fetchGoblinStormBoard, type GoblinStormRow } from '../data/goblinstorm';
+import { fetchPotionBoard, type PotionBoardRow } from '../data/potionBoard';
+import { coinWords, rateWords } from '../../shared/potion/engine';
 import { useClassSwitches } from '../data/classSwitches';
 import { fetchLeaderboard, type Board, type BoardRow } from '../data/progress';
 import { GAMES, gameLabel } from '../games/registry';
@@ -197,6 +199,8 @@ function GameBoards({ scope, scopeRow }: { scope: BoardScope; scopeRow: ReactNod
         <MonstersBoard />
       ) : game === 'goblinstorm' ? (
         <GoblinStormBoard scope={scope} />
+      ) : game === 'potion' ? (
+        <PotionBoard scope={scope} />
       ) : special ? (
         <RankedBoard game={game} />
       ) : (
@@ -937,6 +941,97 @@ function MonstersBoard() {
         </ol>
       )}
       {rows && !me && <p className="leaderboard__me-off">Start a game of Maths Monsters to get on this board!</p>}
+    </>
+  );
+}
+
+/**
+ * Potion Shop: coins a second (James, 29 Nov 2026), with the usual achievements board one tap away. Coins a second is
+ * the shop's own measure, made by answering and buying well.
+ */
+function PotionBoard({ scope }: { scope: BoardScope }) {
+  const [which, setWhich] = useState<'speed' | 'achievements'>('speed');
+  const [rows, setRows] = useState<PotionBoardRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (which !== 'speed') return;
+    let current = true;
+    setRows(null);
+    setFailed(false);
+    fetchPotionBoard(scope)
+      .then((r) => current && setRows(r))
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [scope, which]);
+
+  const top = rows?.slice(0, 10) ?? [];
+  const meBelow = rows?.slice(10).find((r) => r.is_me);
+  const me = rows?.find((r) => r.is_me);
+  const shelves = useTrophyShelves([...top, meBelow].map((r) => r?.name));
+  const line = (row: PotionBoardRow) => (
+    <li key={row.name} className={row.is_me ? 'is-me' : undefined} value={row.place}>
+      <span className="board-list__place" aria-label={`Place ${row.place}`}>
+        {row.place <= 3 ? MEDALS[row.place - 1] : row.place}
+      </span>
+      <AvatarImage avatar={row.avatar} size={40} />
+      <span className="board-list__name">
+        {row.name}
+        {row.is_me && <span className="board-list__you"> (you)</span>}
+        <HeroTitleLine avatar={row.avatar} />
+        <FavouriteTrophies shelf={shelves[row.name]} />
+      </span>
+      <span className="board-list__points">
+        🪙 {rateWords(row.speed)} a second
+        <small className="board-list__sub">{coinWords(row.made)} made in all</small>
+      </span>
+    </li>
+  );
+
+  return (
+    <>
+      <fieldset className="choice-group">
+        <legend>Board</legend>
+        <div className="choice-group__chips">
+          <label className="chip">
+            <input type="radio" name="potion-board" checked={which === 'speed'} onChange={() => setWhich('speed')} />
+            <span>Coins a second</span>
+          </label>
+          <label className="chip">
+            <input type="radio" name="potion-board" checked={which === 'achievements'} onChange={() => setWhich('achievements')} />
+            <span>Achievements</span>
+          </label>
+        </div>
+      </fieldset>
+      {which === 'achievements' ? (
+        <OneGameBoard game="potion" scope={scope} />
+      ) : (
+        <>
+          <p className="leaderboard__about">The fastest potion shops: coins a second at full speed, then coins made in all.</p>
+          {failed ? (
+            <p className="panel__empty">We couldn’t load the leaderboard just now. Please try again soon.</p>
+          ) : !rows ? (
+            <p className="panel__empty">Loading…</p>
+          ) : top.length === 0 ? (
+            <p className="panel__empty">{emptyText(scope, 'bought a potion-maker')}</p>
+          ) : (
+            <ol className="board-list" aria-label="Potion Shop leaderboard">
+              {top.map(line)}
+              {meBelow && (
+                <>
+                  <li className="board-list__gap" aria-hidden="true">
+                    ⋯
+                  </li>
+                  {line(meBelow)}
+                </>
+              )}
+            </ol>
+          )}
+          {rows && !me && <p className="leaderboard__me-off">Buy a potion-maker in Potion Shop to get on this board!</p>}
+        </>
+      )}
     </>
   );
 }
