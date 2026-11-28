@@ -2,7 +2,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh quests, then scripts/scratch-test.sh quests supabase/tests/database/potion_bonkers_quests.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(8);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select set_config('test.cls', (select default_class::text from public.schools where id = 1), true);
