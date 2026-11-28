@@ -13,6 +13,9 @@ import { MonsterBook, Shop } from './Shop';
 import type { ShopKind } from '../../../shared/bonkers/content';
 import { HubButtons } from './HubButtons';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
+import { useSound } from '../../sound';
+import { useMusic, type Track } from '../classlive/music';
+import { playBq } from './sfx';
 import './bonkers.css';
 
 type View =
@@ -31,6 +34,11 @@ export function BonkersGame({ backend, extra }: { backend: BonkersBackend; extra
   const [view, setView] = useState<View>({ at: 'loading' });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const { soundOn } = useSound();
+  const sfx = (...a: Parameters<typeof playBq>) => { if (soundOn) playBq(...a); };
+  // Music (made on James's PC, src/games/classlive/music/game-bonkers*.mp3): home, fights, and the class boss.
+  const track: Track = view.at === 'fight' ? (view.current.adventure.quest.kind === 'boss' ? 'game-bonkers-boss' : 'game-bonkers-fight') : 'game-bonkers';
+  useMusic(track, true);
 
   const load = useCallback(async () => {
     setView({ at: 'loading' });
@@ -56,6 +64,7 @@ export function BonkersGame({ backend, extra }: { backend: BonkersBackend; extra
     setBusy(true);
     try {
       const progress = await backend.hero(cls, look);
+      sfx('pick');
       setView({ at: 'inn', loaded: { ...loaded, progress } });
     } catch (e) {
       setNote(words(e));
@@ -64,11 +73,12 @@ export function BonkersGame({ backend, extra }: { backend: BonkersBackend; extra
     }
   };
 
-  const shopping = async (loaded: LoadReply, act: () => Promise<Progress>) => {
+  const shopping = async (loaded: LoadReply, act: () => Promise<Progress>, sound: 'buy' | 'wear') => {
     setBusy(true);
     setNote(null);
     try {
       const progress = await act();
+      sfx(sound);
       setView({ at: 'shop', loaded: { ...loaded, progress } });
     } catch (e) {
       setNote(words(e));
@@ -76,8 +86,8 @@ export function BonkersGame({ backend, extra }: { backend: BonkersBackend; extra
       setBusy(false);
     }
   };
-  const buy = (loaded: LoadReply, id: string) => shopping(loaded, () => backend.buy(id));
-  const wear = (loaded: LoadReply, kind: ShopKind, id: string | null) => shopping(loaded, () => backend.wear(kind, id));
+  const buy = (loaded: LoadReply, id: string) => shopping(loaded, () => backend.buy(id), 'buy');
+  const wear = (loaded: LoadReply, kind: ShopKind, id: string | null) => shopping(loaded, () => backend.wear(kind, id), 'wear');
 
   const startQuest = async (loaded: LoadReply, quest: string) => {
     setBusy(true);
@@ -114,7 +124,11 @@ export function BonkersGame({ backend, extra }: { backend: BonkersBackend; extra
     setView({ at: 'inn', loaded: { ...loaded, progress: result.progress, waiting: result.waiting, quests: result.quests, current: null, boss: result.boss ?? loaded.boss } });
 
   return (
-    <div className="bq-layer" data-testid="bonkers">
+    <div
+      className="bq-layer" data-testid="bonkers"
+      // A little pop on every button (the fight's big buttons have their own sounds on top).
+      onPointerDown={(e) => { if ((e.target as Element).closest?.('.bq-btn:not(:disabled), .bq-quest:not(:disabled)')) sfx('tap'); }}
+    >
       <header className="bq-top">
         <span className="bq-title"><span aria-hidden="true">🥄</span> Smash Quest</span>
         <HubButtons />

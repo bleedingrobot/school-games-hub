@@ -1,5 +1,7 @@
 /** Smash Quest's calm screens: picking a hero, home, and what an adventure earned. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSound } from '../../sound';
+import { playBq } from './sfx';
 import { useEnterGoes } from './keys';
 import { HeroFigure } from './Shop';
 import { AchievementPop } from '../../achievements/AchievementPop';
@@ -283,6 +285,17 @@ export function Results({ before, result, current, onInn, offline }: {
   const won = fights.filter((x) => x.outcome === 'won').length;
   const trainer = trainerFor(before.level);
   const w = questWords(current.adventure.quest);
+  // The chest creaks open and spills coins; a new level or a beaten class boss gets its fanfare after.
+  const { soundOn } = useSound();
+  useEffect(() => {
+    if (!soundOn) return;
+    playBq('chest');
+    const big = !!result.levelUp || (current.adventure.quest.kind === 'boss' && !!result.boss?.beaten);
+    if (!big) return;
+    const t = setTimeout(() => playBq(result.levelUp ? 'levelup' : 'win-big'), 1100);
+    return () => clearTimeout(t);
+    // once, as the screen opens
+  }, []);
   return (
     <Screen label="Adventure done" pic={homeArt()} className="bq-results-screen">
       <div className="bq-rays bq-rays--gold" aria-hidden="true" />

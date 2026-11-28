@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useSound } from '../../sound';
-import { playSound, type GameSound } from '../sounds';
+import { playBq, type BqCue } from './sfx';
 import { useEnterGoes } from './keys';
 import { HeroFigure } from './Shop';
 import { Pic, bossArt, chestArt, monsterArt, trainerArt, zoneBigArt } from './art';
@@ -146,6 +146,28 @@ export function Fight({ backend, progress, start, onDone }: {
   // The first adventure explains each step as it comes, in Granny Jetpack's words (plan: guide for new players).
   const firstTime = progress.stats.adventures === 0;
   const tip = (line: string) => (firstTime ? <Granny line={line} className="bq-granny--tip" /> : null);
+
+  // The fight's own sounds (sfx.ts): a monster's growl as it turns up, the trainer's drum roll, and at the end of a
+  // fight the winning (or missing) blow, then a victory fanfare or a sad trombone.
+  const { soundOn } = useSound();
+  const foeNow = r.foe;
+  const foeCue: BqCue = { foe: foeNow?.name, big: foeNow?.big || foeNow?.id.startsWith('trainer-') };
+  useEffect(() => {
+    if (!soundOn || pause || !foeNow || r.phase === 'done') return;
+    playBq('appear', foeCue);
+    // only when a new foe turns up
+  }, [foeNow?.id, r.fight, pause?.kind, soundOn]);
+  useEffect(() => {
+    if (!soundOn || !pause) return;
+    if (pause.kind === 'trainer') { playBq('trainer', foeCue); return; }
+    const b = pause.blow;
+    const big = pause.foe.big || pause.foe.id.startsWith('trainer-');
+    if (b.right) playBq(b.special ? 'special' : b.boost >= 10 ? 'mega' : 'big', { hero: cls, times: b.boost });
+    else playBq('ouch', { foe: pause.foe.name, big: pause.foe.big });
+    const t = setTimeout(() => playBq(b.ended === 'won' ? (big ? 'win-big' : 'win') : 'lose'), 450);
+    return () => clearTimeout(t);
+    // once per pause
+  }, [pause, soundOn]);
 
   const finish = async () => {
     setSaving(true);
@@ -316,7 +338,7 @@ export function Fight({ backend, progress, start, onDone }: {
   };
 
   return (
-    <FightStage fx={fx} fxKey={fxKey} label={`Fight: ${foe.name}`} bg={bg} header={header} splash={ready && q ? `${slotNow}` : null} boostTimes={moment.boost}
+    <FightStage fx={fx} fxKey={fxKey} cue={{ hero: cls, foe: foe.name, big: foe.big, times: hitByAnswer ? blow.boost : moment.boost, special: hitByAnswer && blow.special, swing: swingingNow }} label={`Fight: ${foe.name}`} bg={bg} header={header} splash={ready && q ? `${slotNow}` : null} boostTimes={moment.boost}
       after={asking && q && (
         <QuestionModal
           question={shown(q)}
@@ -396,19 +418,23 @@ export function Fight({ backend, progress, start, onDone }: {
   );
 }
 
-const FX_SOUND: Record<string, GameSound> = { hit: 'capture', big: 'boom', mega: 'boom', ouch: 'knock', miss: 'end' };
-
-/** The fight's stage, with a flash and a screen shake on every smash and a sound to go with it. */
-function FightStage({ fx, fxKey, label, bg, header, splash, boostTimes, after, children }: {
-  fx: string | undefined; fxKey: string; label: string; bg: string | undefined; header: React.ReactNode; splash: string | null; boostTimes: number;
-  after?: React.ReactNode; children: React.ReactNode;
+/** The fight's stage, with a flash and a screen shake on every smash and a sound to go with it (sfx.ts). */
+function FightStage({ fx, fxKey, cue, label, bg, header, splash, boostTimes, after, children }: {
+  fx: string | undefined; fxKey: string; cue: BqCue & { special: boolean; swing: boolean }; label: string; bg: string | undefined; header: React.ReactNode;
+  splash: string | null; boostTimes: number; after?: React.ReactNode; children: React.ReactNode;
 }) {
   const { soundOn } = useSound();
   useEffect(() => {
-    if (soundOn && fx) playSound(FX_SOUND[fx]);
+    if (!soundOn || !fx) return;
+    if (fx === 'hit') playBq('smash', cue);
+    else if (fx === 'big') playBq('big', cue);
+    else if (fx === 'mega') playBq(cue.special ? 'special' : 'mega', cue);
+    else if (fx === 'ouch') playBq(cue.swing ? 'swing' : 'ouch', cue);
+    else if (fx === 'miss') playBq('miss', cue);
+    // once per blow
   }, [fxKey, fx, soundOn]);
   useEffect(() => {
-    if (soundOn && splash !== null) playSound(boostTimes >= 10 ? 'shiny' : 'flash');
+    if (soundOn && splash !== null) playBq('boost', { times: boostTimes });
   }, [splash, boostTimes, soundOn]);
   return (
     <Stage label={label} bg={bg} top={header} className={splash !== null && boostTimes >= 10 ? 'bq-stage--absurd' : undefined}>
