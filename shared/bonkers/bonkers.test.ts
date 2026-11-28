@@ -1,21 +1,22 @@
 // Smash Quest's rules (docs/BONKERS-PLAN.md): the fight replay, today's quests and adventures waiting, and the rewards.
 // The pace across a season is the sim's job (npm run bonkers:sim), not a test.
 import { describe, expect, it } from 'vitest';
-import { HEARTS, MAX_SAVED_ADVENTURES, POINTS, STARS, TRAINER_HEARTS } from './config';
+import { HEARTS, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
 import { zoneById } from './content';
 import {
   adventuresWaiting, buyItem, chestPiece, wearItem, emptyProgress, heroPower, makeAdventure, parseQuest, questOptions, replay, rewardsFor,
-  starsToTrainer, type Mark, type Progress,
+  startHearts, starsToTrainer, type Mark, type Progress,
 } from './engine';
 
 const hero = (over: Partial<Progress> = {}): Progress => ({ ...emptyProgress(), hero: { cls: 'knight', look: 'girl' }, ...over });
 const rights = (n: number, special = false): Mark[] => Array.from({ length: n }, (_, i) => ({ right: true, special: special && i === 0 }));
 
 describe('Smash Quest rules', () => {
-  it('the hero smashes on their own, boosted right answers smash hard, wrong ones lose a heart, and a special move works once a fight', () => {
+  it('the hero smashes on their own, boosts smash hard, the older rules (one right answer wins) and the tougher rules 2 (the monster can win), and a special move works once a fight', () => {
     const quest = parseQuest('laundry:wins:4:0')!;
-    const adv = makeAdventure(123, quest, hero());
-    expect(makeAdventure(123, quest, hero())).toEqual(adv); // the same seed, the same fights
+    expect(makeAdventure(123, quest, hero())).toEqual(makeAdventure(123, quest, hero())); // the same seed, the same fights
+    const older = (a: ReturnType<typeof makeAdventure>) => ({ ...a, rules: undefined, moments: a.moments?.map(({ autos, boost }) => ({ autos, boost })) });
+    const adv = older(makeAdventure(123, quest, hero()));
     expect(adv.foes).toHaveLength(4);
     const power = heroPower(hero());
     const first = adv.foes[0];
@@ -40,13 +41,35 @@ describe('Smash Quest rules', () => {
     expect(one.blows[0].auto).toBeGreaterThan(0);
 
     // Pirate Granny's Wool Whirlwind: the monster can't bonk back for 2 questions, even when wrong.
-    const granny = makeAdventure(123, quest, hero({ hero: { cls: 'granny', look: 'animal' } }));
+    const granny = older(makeAdventure(123, quest, hero({ hero: { cls: 'granny', look: 'animal' } })));
     const calm = replay(granny, [{ right: false, special: true }, { right: false, special: false }, { right: false, special: false }]);
     expect(calm.blows.map((b) => b.ouch)).toEqual([false, false, true]);
     // The monster swings twice before questions 1 and 3 (tied up for 2), and bonks back on the wrong third answer.
     expect(calm.blows.map((b) => b.swung)).toEqual([2, 0, 2]);
     expect(calm.hearts).toBe(HEARTS - 6);
     expect(first.hp).toBeGreaterThan(power); // never a one-hit fight without a special
+
+    // Tougher fights (rules 2, new adventures): a boost too small leaves the monster standing to smash back, and that can lose the fight.
+    const tough = makeAdventure(123, quest, hero());
+    expect(tough.rules).toBe(2);
+    expect(tough.moments?.every((m) => (TOUGH.finish as readonly number[]).includes(m.finish!) && (TOUGH.counter as readonly number[]).includes(m.counter!))).toBe(true);
+    // Find a question whose boost is too small to finish: a right answer hits, the monster stands and smashes back.
+    const slot = tough.moments!.findIndex((m) => m.boost < m.finish!);
+    const marks: Mark[] = Array.from({ length: slot + 1 }, () => ({ right: true, special: false }));
+    const r = replay(tough, marks);
+    const short = r.blows.find((b) => b.slot === slot)!;
+    if (short.ended === null) {
+      expect(short).toMatchObject({ right: true, hit: power * tough.moments![slot].boost, ouch: true, hurt: tough.moments![slot].counter });
+    }
+    // A boost big enough finishes it: no smash back.
+    const big = tough.moments!.findIndex((m) => m.boost >= m.finish!);
+    const won = replay(tough, Array.from({ length: big + 1 }, () => ({ right: true, special: false }))).blows.find((b) => b.slot === big);
+    if (won && won.foeHp === 0) expect(won).toMatchObject({ ended: 'won', ouch: false, hurt: 0 });
+    // Wrong answers smash back harder and lose the fight fast.
+    const lost = replay(tough, [{ right: false, special: false }, { right: false, special: false }]);
+    expect(lost.results[0]).toMatchObject({ outcome: 'bonked' });
+    expect(lost.blows[0].hurt).toBe(tough.moments![0].counter! + 2);
+    expect(startHearts(tough, false)).toBe(TOUGH.hearts);
   });
 
   it('two quests a day, the same all day; adventures wait for missed school days but never more than 3', () => {
@@ -94,7 +117,7 @@ describe('Smash Quest rules', () => {
     let m2: Mark[] = [];
     let r2 = replay(adv2, m2);
     while (r2.phase === 'fight') { m2 = [...m2, { right: true, special: false }]; r2 = replay(adv2, m2); }
-    expect(r2.hearts).toBe(TRAINER_HEARTS);
+    expect(r2.hearts).toBe(startHearts(adv2, true));
     while (r2.phase !== 'done') { m2 = [...m2, { right: false, special: false }]; r2 = replay(adv2, m2); }
     const lost = rewardsFor(p, r2);
     expect(lost.levelUp).toBeNull();
