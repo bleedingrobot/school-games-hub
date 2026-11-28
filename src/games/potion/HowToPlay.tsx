@@ -28,7 +28,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
           {MAKERS.map((m) => <li key={m.id}><b>{m.name}</b>: costs {coinWords(m.cost)} coins</li>)}
         </ol>
         <p>A new kind opens once you own one of the kind before it. <b>Quick brews</b> ({QUICK_BREWS.map((b) => coinWords(b.cost)).join(', ')} coins) make every right answer bring more.</p>
-        <p><b>The wizard</b> pops in about every {WIZARD_EVERY / 60} minutes and waits {WIZARD_STAY} seconds. Tap him to make your next question his challenge: get it right and your shop makes 7 times as much for 30 seconds, all at once. A miss costs nothing.</p>
+        <p><b>The wizard</b> pops in about every {WIZARD_EVERY / 60} minutes and waits {WIZARD_STAY} seconds. Tap him (or his gold bubble) for his challenge question: get it right and your shop makes 7 times as much for 30 seconds, all at once. A miss costs nothing.</p>
       </section>
       <section>
         <h2 className="ps-h2">Moonstones and a new shop</h2>

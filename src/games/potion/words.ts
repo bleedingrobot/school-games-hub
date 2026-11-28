@@ -7,8 +7,8 @@ import { coinWords, timeWords, type NextStep } from '../../../shared/potion/engi
 
 /** Pip the shop cat's guided first go: one thing lit up at a time. `until` is checked against the shop. */
 export const GUIDE = [
-  { id: 'answer', spot: 'question', say: 'Hello! I’m Pip, the shop cat. Answer the question to brew your first coins.' },
-  { id: 'save', spot: 'question', say: 'Well done! Keep answering. A little cauldron costs 15 coins.' },
+  { id: 'answer', spot: 'question', say: 'Hello! I’m Pip, the shop cat. Pop a bubble from the cauldron and answer its question to brew your first coins.' },
+  { id: 'save', spot: 'question', say: 'Well done! Keep popping bubbles. A little cauldron costs 15 coins.' },
   { id: 'buy', spot: 'shop', say: 'You have enough! Buy a little cauldron.' },
   { id: 'magic', spot: 'magic', say: `Your cauldron makes coins by itself. Each right answer gives it ${MAGIC_PER_RIGHT} seconds of magic, so it works at full speed.` },
 ] as const;
@@ -33,7 +33,7 @@ export function nextStepLine(step: NextStep): string {
     case 'save':
       return `Save up for a ${MAKERS[step.maker].name.toLowerCase()}: ${coinWords(Math.ceil(step.short))} more coins.`;
     default:
-      return 'Answer the question to earn coins.';
+      return 'Pop a bubble and answer its question to earn coins.';
   }
 }
 

@@ -9,7 +9,8 @@ Simulator: `node scripts/potion-sim.mjs` (try `accuracy=0.6`, `answersPerMin=2`,
 - An **incremental (idle) game** for Years 3 to 6: grow a wizard's potion shop from one little cauldron to a floating potion tower, selling for coins. Numbers climb from tens to
   billions, so pupils meet **thousand, million, billion, trillion** in a place they care about.
 - **Maths is the engine, not tapping.** There is no big tap-the-cauldron button (James, 28 Nov: "endless clicking won't be a big part").
-  Each right answer gives a **burst of coins** (10 seconds of the shop's coins) and **15 seconds of magic**. With magic the
+  Pupils pop a **bubble** rising from the cauldron to get a question (James, 29 Nov). Each right answer gives a **burst of coins**
+  (20 seconds of the shop's coins) and **30 seconds of magic** (both doubled 29 Nov: "half the questions for the same reward"). With magic the
   shop works at full speed; without it, and while the game is closed, it keeps selling at **slow speed** (1% of full speed,
   for at most 8 hours away). James, 28 Nov: "It should keep working when game is not open." Coming back always finds new
   coins, but answering is still what grows the shop.
@@ -79,8 +80,10 @@ pay back more slowly and the milestones matter):
 - Buying n costs `b × 1.15^k × (1.15^n − 1) / 0.15` (the "Buy 10" button).
 - Most you can afford: `floor( log( h × 0.15 / (b × 1.15^k) + 1 ) / log 1.15 )` (the "Buy max" button).
 - Coins a second = sum over kinds of `rate × owned × 2^(milestones passed)`, times `1 + 0.1 × moonstones`.
-- A right answer: coins `+ max(3, burst seconds × coins a second)` and magic `+ 15 s` (magic holds at most 10 minutes).
-  Burst seconds start at 10; the three Quick brew upgrades (2,000 / 200,000 / 20 million coins) make it 15, 20, 30.
+- A right answer: coins `+ max(6, burst seconds × coins a second)` and magic `+ 30 s` (magic holds at most 10 minutes).
+  Burst seconds start at 20; the three Quick brew upgrades (2,000 / 200,000 / 20 million coins) make it 30, 40, 60.
+- Floating "+coins" (29 Nov): each owned kind sends up a "+N" of what it sold, more often the more it owns (`src/games/potion/Floaters.tsx`);
+  a right answer sends up a big burst number and a shower of coins. Looks only.
 - With magic above 0 the shop sells at full speed and uses 1 second of magic per second. Without magic (or with the game
   closed) it sells at 1% of full speed, for at most 8 hours after the magic ran out, so a weekend counts as one night.
 - New shop: total moonstones = `floor( cube root( all-time coins / 100,000 ) )`; a new shop gives the difference from the moonstones you

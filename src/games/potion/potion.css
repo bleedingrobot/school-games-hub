@@ -75,12 +75,34 @@
 @media (prefers-reduced-motion: reduce) { .ps-wizard { animation: none; } }
 .ps-today { margin: 0.6rem 0 0; color: #cdbfe6; font-size: 0.95rem; text-align: center; }
 
-/* The shared question card sits inside the middle column. */
-.ps-ask { color: #1d1430; background: rgba(255, 255, 255, 0.92); grid-area: ask; }
+/* The middle column: the big cauldron. Bubbles float up out of it; popping one brings up a question (James, 29 Nov 2026). */
+.ps-ask { grid-area: ask; text-align: center; }
+.ps-cauldron__title { margin: 0; }
+.ps-cauldron__note { margin: 0.3rem 0 0; color: #e7d9ff; font-weight: 700; }
+.ps-cauldron { position: relative; height: clamp(300px, 52vh, 460px); margin-top: 0.4rem; overflow: hidden; border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(125, 240, 168, 0.35), transparent 60%); }
+.ps-cauldron__pot { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 0 24px rgba(125, 240, 168, 0.55)); }
+.ps-bubble { position: absolute; bottom: 120px; padding: 0; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95) 0 12%, rgba(190, 255, 215, 0.55) 13% 45%, rgba(125, 240, 168, 0.35) 70%, rgba(80, 200, 140, 0.25));
+  box-shadow: 0 0 18px rgba(125, 240, 168, 0.7); animation: ps-rise 7s linear infinite; }
+.ps-bubble:hover:not(:disabled), .ps-bubble:focus-visible { transform: scale(1.15); outline: 3px solid #ffe27a; outline-offset: 2px; }
+.ps-bubble:disabled { opacity: 0.35; cursor: default; }
+.ps-bubble--wizard { left: 44%; width: 84px; height: 84px; font-size: 2.6rem; border-color: #ffe27a; animation-duration: 9s;
+  background: radial-gradient(circle at 32% 30%, #fff 0 10%, rgba(255, 226, 122, 0.8) 11% 50%, rgba(201, 166, 255, 0.7)); box-shadow: 0 0 28px rgba(255, 226, 122, 0.9); }
+@keyframes ps-rise {
+  0% { translate: 0 0; opacity: 0; }
+  8% { opacity: 1; }
+  50% { translate: 14px -120px; }
+  90% { opacity: 1; }
+  100% { translate: -6px -260px; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-bubble { animation: none; }
+  .ps-bubble:nth-child(2n) { bottom: 220px; }
+}
 .ps-stage { grid-area: stage; }
 .ps-stage[data-painted] { background-size: cover; background-position: center; }
 .ps-list { grid-area: list; }
-.ps-ask .ps-today { color: #4c3a6a; }
 
 .ps-makers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .ps-maker { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 0.6rem; align-items: center; padding: 0.5rem; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
@@ -133,11 +155,50 @@
 }
 /* Phones: one column: coins, the question, then the shop and things to buy. */
 @media (max-width: 700px) {
-  .ps-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'stage' 'ask' 'list'; grid-template-rows: auto; }
+  .ps-cauldron { height: 250px; }
+  .ps-cauldron__pot svg, .ps-cauldron__pot img { width: 130px; height: 130px; }
+  .ps-bubble { bottom: 80px; }
+  .ps-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'ask' 'stage' 'list'; grid-template-rows: auto; }
   .ps-title { font-size: 1.25rem; }
   .ps-top { padding-bottom: 0.2rem; flex-wrap: nowrap; gap: 0.35rem; }
   .ps-top .ps-btn { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
   .ps-scene { min-height: 64px; margin: 0.5rem 0; }
   .ps-magic__bottle { width: 26px; height: 40px; }
   .ps-coins__n { font-size: 2rem; }
+}
+
+/* Floating "+coins" (James, 29 Nov 2026): each kind sends up what it sells; a right answer sends a big burst and coins. */
+.ps-stage { position: relative; overflow: hidden; }
+.ps-stage > :not(.ps-floaters) { position: relative; z-index: 1; }
+.ps-floaters { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ps-float {
+  position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-weight: 900; color: #ffe27a;
+  text-shadow: 0 2px 0 #6b3a00, 0 0 10px rgba(255, 210, 90, 0.7); font-variant-numeric: tabular-nums;
+  animation: ps-float-up 1.6s ease-out forwards; will-change: translate, opacity;
+}
+.ps-float--burst { color: #fff3b0; text-shadow: 0 3px 0 #8a4b00, 0 0 24px rgba(255, 226, 122, 0.95); animation-name: ps-float-burst; }
+.ps-float--coin { text-shadow: none; animation-name: ps-float-coin; }
+@keyframes ps-float-up {
+  0% { translate: 0 0; opacity: 0; scale: 0.7; }
+  15% { opacity: 1; scale: 1.05; }
+  100% { translate: var(--drift, 0) -110px; opacity: 0; scale: 1; }
+}
+@keyframes ps-float-burst {
+  0% { translate: 0 20px; opacity: 0; scale: 0.4; }
+  20% { opacity: 1; scale: 1.25; }
+  35% { scale: 1; }
+  100% { translate: 0 -120px; opacity: 0; }
+}
+@keyframes ps-float-coin {
+  0% { translate: 0 0; opacity: 0; rotate: 0deg; }
+  15% { opacity: 1; }
+  100% { translate: var(--drift, 0) -160px; opacity: 0; rotate: 360deg; }
+}
+.ps-coins__n--bump { animation: ps-bump 0.6s ease-out; display: inline-block; }
+@keyframes ps-bump { 0% { scale: 1; } 30% { scale: 1.25; color: #fff8d0; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ps-float { animation: ps-fade 1.4s ease-out forwards; }
+  .ps-float--coin { display: none; }
+  .ps-coins__n--bump { animation: none; }
+  @keyframes ps-fade { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 }
