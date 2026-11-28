@@ -1,0 +1,5 @@
+html, body { margin: 0; min-height: 100%; }
+body { background: #1a0f30; }
+.psp-tools { margin: 12px auto 0; max-width: 460px; background: #fff; border: 2px solid #6b3fb0; border-radius: 12px; padding: 4px 10px; font: 14px system-ui, sans-serif; color: #0f172a; }
+.psp-tools summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.psp-tools button { margin: 3px; min-height: 44px; padding: 2px 12px; border-radius: 8px; border: 1px solid #6b3fb0; background: #f1e8ff; cursor: pointer; font: inherit; color: #0f172a; }

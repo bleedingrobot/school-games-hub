@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { MAGIC_CAP, MAKERS, SLOW_CAP, SLOW_SPEED } from './config';
+import {
+  advance,
+  applyActions,
+  bulkCost,
+  canOpenNewShop,
+  coinWords,
+  costOf,
+  maxAfford,
+  newShop,
+  nextStep,
+  openNewShop,
+  parseActions,
+  parseShop,
+  rightAnswer,
+  speed,
+  stonesFor,
+  type Shop,
+} from './engine';
+
+const T0 = 1_800_000_000_000;
+const withCoins = (coins: number, extra: Partial<Shop> = {}): Shop => ({ ...newShop(T0), coins, ...extra });
+
+describe('Potion Shop rules', () => {
+  it('prices: next, bulk and the most you can afford agree with each other', () => {
+    expect(costOf(0, 0)).toBe(15);
+    expect(costOf(0, 1)).toBeCloseTo(17.25);
+    expect(bulkCost(0, 0, 3)).toBeCloseTo(15 + 17.25 + 19.8375);
+    for (const coins of [0, 14, 15, 52.0875, 1e6, 3.3e9]) {
+      for (const owned of [0, 7, 120]) {
+        const n = maxAfford(1, owned, coins);
+        expect(bulkCost(1, owned, n)).toBeLessThanOrEqual(coins);
+        expect(bulkCost(1, owned, n + 1)).toBeGreaterThan(coins);
+      }
+    }
+  });
+
+  it('answers drive the shop: a burst, then full speed while magic lasts, then 1% for at most 8 hours', () => {
+    let shop = rightAnswer(withCoins(0));
+    expect(shop.coins).toBe(3); // the smallest burst
+    expect(shop.magic).toBe(15);
+    shop = applyActions({ ...shop, coins: 15 }, [{ buy: 0, n: 1 }]).shop;
+    expect(shop.owned[0]).toBe(1);
+    expect(shop.kinds).toBe(1);
+    const rate = speed(shop);
+    const later = advance(shop, T0 + 3 * 24 * 3600 * 1000); // a long weekend away
+    expect(later.coins).toBeCloseTo(rate * (15 + SLOW_SPEED * SLOW_CAP));
+    expect(later.magic).toBe(0);
+    // Too-quick answers count but bring nothing; magic never passes its cap.
+    expect(rightAnswer(shop, true).coins).toBe(shop.coins);
+    let full = shop;
+    for (let i = 0; i < 100; i++) full = rightAnswer(full);
+    expect(full.magic).toBe(MAGIC_CAP);
+  });
+
+  it('a kind opens only after the one before, and dear or odd buys are refused', () => {
+    const rich = withCoins(1e12);
+    expect(applyActions(rich, [{ buy: 2, n: 1 }]).done).toBe(0);
+    const { shop, done } = applyActions(rich, [{ buy: 0, n: 1 }, { buy: 1, n: 1 }, { buy: 2, n: 1 }, { buy: 7, n: 1 }]);
+    expect(done).toBe(3);
+    expect(shop.kinds).toBe(3);
+    expect(parseActions([{ buy: 0, n: 0 }])).toBeNull();
+    expect(parseActions([{ buy: 'x' }])).toBeNull();
+    expect(parseActions([{ brew: true }, { newShop: true }, { buy: 3, n: 10 }])).toHaveLength(3);
+  });
+
+  it('a new shop doubles moonstones at least, keeps kinds and best, and the saved shop reads back safely', () => {
+    const allTime = 1e8; // cube root of 1000 = 10 moonstones
+    expect(stonesFor(allTime)).toBe(10);
+    const shop: Shop = { ...withCoins(5e7, { allTime, earned: allTime, best: allTime, kinds: 5 }), owned: MAKERS.map(() => 9) };
+    expect(canOpenNewShop(shop)).toBe(true);
+    const fresh = openNewShop(shop) as Shop;
+    expect(fresh).toMatchObject({ coins: 0, stones: 10, shops: 1, kinds: 5, best: allTime });
+    expect(fresh.owned.every((n) => n === 0)).toBe(true);
+    expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
+    expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
+    expect(parseShop({ coins: -5, owned: [3, 'x', 1e9], brew: 99 }, T0)).toMatchObject({ coins: 0, owned: [3, 0, 500, 0, 0, 0, 0, 0], brew: 3 });
+    expect(coinWords(950)).toBe('950');
+    expect(coinWords(12_400)).toBe('12,400');
+    expect(coinWords(3_400_000)).toBe('3.4 million');
+    expect(coinWords(1_250_000_000)).toBe('1.25 billion');
+  });
+});

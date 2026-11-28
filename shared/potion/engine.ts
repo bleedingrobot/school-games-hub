@@ -1,0 +1,316 @@
+/**
+ * Potion Shop's rules (docs/POTION-PLAN.md section 3) as pure functions, shared by the browser (to animate and to show
+ * prices) and the `potion` server function (which is the boss: it works out every coin itself from the time and the
+ * answers it marked). Formulas from the genre's published balance maths (Pecorella, "The Math of Idle Games"); no code
+ * from any other game.
+ */
+import {
+  BURST_MIN,
+  BURST_SECONDS,
+  COST_GROWTH,
+  MAGIC_CAP,
+  MAGIC_PER_RIGHT,
+  MAKERS,
+  MAX_OWNED,
+  MILESTONES,
+  NEW_SHOP_MIN,
+  QUICK_BREWS,
+  SLOW_CAP,
+  SLOW_SPEED,
+  STONE_BONUS,
+  STONE_DIVISOR,
+} from './config';
+
+/** One pupil's shop, as the server saves it (`potion_shops.shop`). */
+export interface Shop {
+  /** Coins to spend now. */
+  coins: number;
+  /** Coins made in this shop (since the last new shop). */
+  earned: number;
+  /** Coins made in every shop ever: moonstones come from this. */
+  allTime: number;
+  /** How many of each maker kind (same order as MAKERS). */
+  owned: number[];
+  /** Quick brew upgrades bought (0 to QUICK_BREWS.length). */
+  brew: number;
+  /** Seconds of full speed left. */
+  magic: number;
+  /** Seconds of slow speed used since the magic last ran out (stops at SLOW_CAP). */
+  slowUsed: number;
+  /** Moonstones (kept through new shops). */
+  stones: number;
+  /** New shops opened. */
+  shops: number;
+  /** The most maker kinds ever grown (1 = a little cauldron ... 8 = a floating tower). Kept through new shops. */
+  kinds: number;
+  /** Right answers ever. */
+  right: number;
+  /** The most coins earned in one shop. */
+  best: number;
+  /** When this was worked out to (milliseconds since 1970, server time). */
+  at: number;
+}
+
+export function newShop(at: number): Shop {
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, magic: 0, slowUsed: SLOW_CAP, stones: 0, shops: 0, kinds: 0, right: 0, best: 0, at };
+}
+
+const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
+const whole = (v: unknown, max: number): number => Math.min(max, Math.floor(finite(v)));
+
+/** Reads a saved shop safely: anything odd becomes its starting value. */
+export function parseShop(raw: unknown, at: number): Shop {
+  if (!raw || typeof raw !== 'object') return newShop(at);
+  const r = raw as Record<string, unknown>;
+  const owned = Array.isArray(r.owned) ? r.owned : [];
+  return {
+    coins: finite(r.coins),
+    earned: finite(r.earned),
+    allTime: finite(r.allTime),
+    owned: MAKERS.map((_, i) => whole(owned[i], MAX_OWNED)),
+    brew: whole(r.brew, QUICK_BREWS.length),
+    magic: Math.min(MAGIC_CAP, finite(r.magic)),
+    slowUsed: Math.min(SLOW_CAP, finite(r.slowUsed, 0)),
+    stones: whole(r.stones, 1_000_000),
+    shops: whole(r.shops, 100_000),
+    kinds: whole(r.kinds, MAKERS.length),
+    right: whole(r.right, 100_000_000),
+    best: finite(r.best),
+    at: typeof r.at === 'number' && Number.isFinite(r.at) ? r.at : at,
+  };
+}
+
+/** The price of the next one of a kind when you own `owned`: first cost × 1.15^owned. */
+export const costOf = (kind: number, owned: number): number => MAKERS[kind].cost * COST_GROWTH ** owned;
+
+/** The price of the next `n` together: first cost × 1.15^owned × (1.15^n − 1) / 0.15. */
+export const bulkCost = (kind: number, owned: number, n: number): number =>
+  n <= 0 ? 0 : (costOf(kind, owned) * (COST_GROWTH ** n - 1)) / (COST_GROWTH - 1);
+
+/** The most of a kind `coins` can buy: floor(log(coins × 0.15 / next price + 1) / log 1.15), never past MAX_OWNED. */
+export function maxAfford(kind: number, owned: number, coins: number): number {
+  if (coins <= 0 || owned >= MAX_OWNED) return 0;
+  let n = Math.floor(Math.log((coins * (COST_GROWTH - 1)) / costOf(kind, owned) + 1) / Math.log(COST_GROWTH));
+  // Rounding can be one out either way: settle on the exact answer.
+  while (n > 0 && bulkCost(kind, owned, n) > coins) n--;
+  while (bulkCost(kind, owned, n + 1) <= coins) n++;
+  return Math.min(n, MAX_OWNED - owned);
+}
+
+/** How many times a kind's coins double: once for each milestone its count has passed. */
+export const doublings = (owned: number): number => MILESTONES.filter((m) => owned >= m).length;
+
+/** What moonstones multiply everything by. */
+export const stoneBoost = (stones: number): number => 1 + STONE_BONUS * stones;
+
+/** Coins a second one kind makes at full speed. */
+export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones'>, kind: number): number =>
+  MAKERS[kind].rate * shop.owned[kind] * 2 ** doublings(shop.owned[kind]) * stoneBoost(shop.stones);
+
+/** Coins a second the whole shop makes at full speed. */
+export const speed = (shop: Pick<Shop, 'owned' | 'stones'>): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);
+
+/** Seconds of coins a right answer brings now. */
+export const burstSeconds = (brew: number): number => (brew > 0 ? QUICK_BREWS[Math.min(brew, QUICK_BREWS.length) - 1].seconds : BURST_SECONDS);
+
+/** Coins a right answer brings now. */
+export const burstOf = (shop: Pick<Shop, 'owned' | 'stones' | 'brew'>): number =>
+  Math.max(BURST_MIN * stoneBoost(shop.stones), burstSeconds(shop.brew) * speed(shop));
+
+function earn(shop: Shop, coins: number): void {
+  shop.coins += coins;
+  shop.earned += coins;
+  shop.allTime += coins;
+  if (shop.earned > shop.best) shop.best = shop.earned;
+}
+
+/**
+ * The shop worked out to `to` (ms): full speed while it has magic, then slow speed (1%) for at most 8 hours, then
+ * nothing more until the next right answer. Time never goes backwards.
+ */
+export function advance(shop: Shop, to: number): Shop {
+  const next = { ...shop, owned: [...shop.owned] };
+  const seconds = Math.max(0, (to - shop.at) / 1000);
+  next.at = Math.max(shop.at, to);
+  if (seconds === 0) return next;
+  const fast = Math.min(seconds, next.magic);
+  const slow = Math.min(seconds - fast, SLOW_CAP - next.slowUsed);
+  const perSecond = speed(next);
+  earn(next, perSecond * (fast + SLOW_SPEED * Math.max(0, slow)));
+  next.magic -= fast;
+  if (seconds > fast) next.slowUsed = Math.min(SLOW_CAP, next.slowUsed + (seconds - fast));
+  return next;
+}
+
+/** What one right answer does: a burst of coins and 15 seconds more magic (a too-quick one brings nothing but counts). */
+export function rightAnswer(shop: Shop, quick = false): Shop {
+  const next = { ...shop, owned: [...shop.owned], right: shop.right + 1 };
+  if (quick) return next;
+  earn(next, burstOf(next));
+  next.magic = Math.min(MAGIC_CAP, next.magic + MAGIC_PER_RIGHT);
+  next.slowUsed = 0;
+  return next;
+}
+
+/** Buys `n` of a kind. Null if it can't be afforded, or the kind isn't open yet (the one before must be owned). */
+export function buyMakers(shop: Shop, kind: number, n: number): Shop | null {
+  if (!Number.isInteger(kind) || kind < 0 || kind >= MAKERS.length || !Number.isInteger(n) || n < 1) return null;
+  if (!kindOpen(shop, kind) || shop.owned[kind] + n > MAX_OWNED) return null;
+  const price = bulkCost(kind, shop.owned[kind], n);
+  if (price > shop.coins * (1 + 1e-9)) return null;
+  const owned = [...shop.owned];
+  owned[kind] += n;
+  return { ...shop, owned, coins: Math.max(0, shop.coins - price), kinds: Math.max(shop.kinds, kind + 1) };
+}
+
+/** A kind can be bought once the kind before it is owned (the first always). */
+export const kindOpen = (shop: Pick<Shop, 'owned'>, kind: number): boolean => kind === 0 || shop.owned[kind - 1] > 0;
+
+/** The next Quick brew upgrade, or null when all are bought. */
+export const nextBrew = (shop: Pick<Shop, 'brew'>) => QUICK_BREWS[shop.brew] ?? null;
+
+/** Buys the next Quick brew upgrade. Null if there is none left or it can't be afforded. */
+export function buyBrew(shop: Shop): Shop | null {
+  const up = nextBrew(shop);
+  if (!up || up.cost > shop.coins * (1 + 1e-9)) return null;
+  return { ...shop, owned: [...shop.owned], coins: Math.max(0, shop.coins - up.cost), brew: shop.brew + 1 };
+}
+
+/** Moonstones in all for coins made ever: floor(cube root(all-time coins / 100,000)). */
+export const stonesFor = (allTime: number): number => Math.floor(Math.cbrt(Math.max(0, allTime) / STONE_DIVISOR) + 1e-9);
+
+/** Moonstones a new shop would add now. */
+export const newShopGain = (shop: Pick<Shop, 'allTime' | 'stones'>): number => Math.max(0, stonesFor(shop.allTime) - shop.stones);
+
+/** A new shop is allowed once it adds at least 10 moonstones and at least as many as you have (so it at least doubles them). */
+export const canOpenNewShop = (shop: Pick<Shop, 'allTime' | 'stones'>): boolean => {
+  const gain = newShopGain(shop);
+  return gain >= NEW_SHOP_MIN && gain >= shop.stones;
+};
+
+/** All-time coins needed before a new shop is allowed (for the "next new shop" bar). */
+export function coinsForNewShop(shop: Pick<Shop, 'stones'>): number {
+  const total = shop.stones + Math.max(NEW_SHOP_MIN, shop.stones);
+  return total ** 3 * STONE_DIVISOR;
+}
+
+/** Starts again with more moonstones: coins, makers and Quick brews go; moonstones, kinds, right answers and best stay. Null if not allowed. */
+export function openNewShop(shop: Shop): Shop | null {
+  if (!canOpenNewShop(shop)) return null;
+  return {
+    ...shop,
+    coins: 0,
+    earned: 0,
+    owned: MAKERS.map(() => 0),
+    brew: 0,
+    stones: shop.stones + newShopGain(shop),
+    shops: shop.shops + 1,
+  };
+}
+
+/** Seconds a kind's next one takes to pay for itself at full speed. Infinity if it makes nothing. */
+export function paybackSeconds(shop: Pick<Shop, 'owned' | 'stones'>, kind: number): number {
+  const before = kindSpeed(shop, kind);
+  const owned = [...shop.owned];
+  owned[kind] += 1;
+  const gain = kindSpeed({ owned, stones: shop.stones }, kind) - before;
+  return gain > 0 ? costOf(kind, shop.owned[kind]) / gain : Infinity;
+}
+
+/** One thing to buy or do next, for the next-step line. */
+export type NextStep =
+  | { kind: 'answer' }
+  | { kind: 'buy'; maker: number; payback: number }
+  | { kind: 'brew' }
+  | { kind: 'save'; maker: number; short: number }
+  | { kind: 'new-shop'; gain: number };
+
+/**
+ * The next-step line (plan section 5, question 7). Never decides for the pupil; it says what pays back fastest:
+ * a new shop when one is allowed, else the open thing that pays for itself fastest and can be bought now,
+ * else what to save for and how much is still needed, else "answer to earn coins".
+ */
+export function nextStep(shop: Shop): NextStep {
+  if (canOpenNewShop(shop)) return { kind: 'new-shop', gain: newShopGain(shop) };
+  const options = MAKERS.map((_, i) => i).filter((i) => kindOpen(shop, i) && shop.owned[i] < MAX_OWNED);
+  const best = [...options].sort((a, b) => paybackSeconds(shop, a) - paybackSeconds(shop, b));
+  const brew = nextBrew(shop);
+  if (brew && brew.cost <= shop.coins && speed(shop) * burstSeconds(shop.brew) >= BURST_MIN) return { kind: 'brew' };
+  const affordable = best.find((i) => costOf(i, shop.owned[i]) <= shop.coins);
+  if (affordable !== undefined) return { kind: 'buy', maker: affordable, payback: paybackSeconds(shop, affordable) };
+  if (best.length) return { kind: 'save', maker: best[0], short: costOf(best[0], shop.owned[best[0]]) - shop.coins };
+  return { kind: 'answer' };
+}
+
+const NAMES: readonly [number, string][] = [
+  [1e15, 'quadrillion'],
+  [1e12, 'trillion'],
+  [1e9, 'billion'],
+  [1e6, 'million'],
+];
+
+/** A number of coins in words a pupil reads: 950, 12,400, 3.4 million, 1.25 billion. */
+export function coinWords(n: number): string {
+  const v = Math.floor(Math.max(0, n));
+  for (const [size, name] of NAMES) {
+    if (v >= size) {
+      const x = v / size;
+      const digits = x >= 100 ? 0 : x >= 10 ? 1 : 2;
+      return `${Number(x.toFixed(digits)).toLocaleString('en-NZ')} ${name}`;
+    }
+  }
+  return v.toLocaleString('en-NZ');
+}
+
+/** A coins-a-second rate in words (shows tenths below 10). */
+export const rateWords = (n: number): string => (n > 0 && n < 10 ? n.toFixed(1) : coinWords(n));
+
+/** A length of time in words, for "pays for itself in about ...". */
+export function timeWords(seconds: number): string {
+  if (!Number.isFinite(seconds)) return 'a long time';
+  if (seconds < 90) return `${Math.max(1, Math.round(seconds))} seconds`;
+  if (seconds < 90 * 60) return `${Math.round(seconds / 60)} minutes`;
+  if (seconds < 36 * 3600) return `${Math.round(seconds / 3600)} hours`;
+  return `${Math.round(seconds / 86400)} days`;
+}
+
+/** Something the pupil did between two answers, sent with the next one. */
+export type ShopAction = { buy: number; n: number } | { brew: true } | { newShop: true };
+
+/** At most this many actions travel with one request. */
+export const MAX_ACTIONS = 60;
+
+/** Reads the actions a request sent: null if any is odd or there are too many. */
+export function parseActions(raw: unknown): ShopAction[] | null {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_ACTIONS) return null;
+  const out: ShopAction[] = [];
+  for (const a of raw) {
+    if (!a || typeof a !== 'object') return null;
+    const r = a as Record<string, unknown>;
+    if (r.brew === true) out.push({ brew: true });
+    else if (r.newShop === true) out.push({ newShop: true });
+    else if (Number.isInteger(r.buy) && Number.isInteger(r.n) && (r.n as number) >= 1 && (r.n as number) <= MAX_OWNED) {
+      out.push({ buy: r.buy as number, n: r.n as number });
+    } else return null;
+  }
+  return out;
+}
+
+/** Does one action. Null if it can't be done (too dear, not open, not allowed). */
+export function applyAction(shop: Shop, action: ShopAction): Shop | null {
+  if ('brew' in action) return buyBrew(shop);
+  if ('newShop' in action) return openNewShop(shop);
+  return buyMakers(shop, action.buy, action.n);
+}
+
+/** Does the actions in order, stopping at the first that can't be done. `done` is how many were. */
+export function applyActions(shop: Shop, actions: readonly ShopAction[]): { shop: Shop; done: number } {
+  let now = shop;
+  for (let i = 0; i < actions.length; i++) {
+    const next = applyAction(now, actions[i]);
+    if (!next) return { shop: now, done: i };
+    now = next;
+  }
+  return { shop: now, done: actions.length };
+}

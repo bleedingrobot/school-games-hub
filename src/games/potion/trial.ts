@@ -1,0 +1,46 @@
+/**
+ * Potion Shop without the school's server: the shared server rules (shared/potion/handle.ts) run in this browser, with the
+ * pretend pupil kept in localStorage. Used by the preview (preview/potion/) so the game can be tried with no sign-in.
+ */
+import { handlePotion } from '../../../shared/potion/handle';
+import { emptyData, memoryServices, type MemoryData } from '../../../shared/potion/memoryServices';
+import { fromServer, type PotionBackend } from './backend';
+
+const PLAYER = 'trial-pupil';
+
+export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void } } {
+  let data: MemoryData = emptyData();
+  try {
+    const kept = localStorage.getItem(o.storageKey);
+    if (kept) data = JSON.parse(kept) as MemoryData;
+  } catch {
+    // A private window: start fresh each time.
+  }
+  const keep = (d: MemoryData) => {
+    try {
+      localStorage.setItem(o.storageKey, JSON.stringify(d));
+    } catch {
+      // Nothing to do: the preview just won't remember.
+    }
+  };
+  const services = memoryServices({ data, changed: keep });
+  const backend = fromServer(async (body) => handlePotion(services, PLAYER, body));
+  return {
+    backend,
+    tools: {
+      restart() {
+        delete services.data.players[PLAYER];
+        keep(services.data);
+      },
+      addCoins(n) {
+        const p = services.data.players[PLAYER];
+        if (!p) return;
+        p.row.shop.coins += n;
+        p.row.shop.earned += n;
+        p.row.shop.allTime += n;
+        p.row.shop.best = Math.max(p.row.shop.best, p.row.shop.earned);
+        keep(services.data);
+      },
+    },
+  };
+}

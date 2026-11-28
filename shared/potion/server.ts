@@ -1,0 +1,124 @@
+/**
+ * Potion Shop on the server (docs/POTION-PLAN.md section 6): one pure function, `takeTurn`, that the `potion` server
+ * function runs for every request. The server is the boss: it works the shop out to its own clock, does the pupil's
+ * buys in order (refusing any it can't afford), marks the answer against the question it made and kept, and says which
+ * hub points are due. The browser only animates the same rules between replies.
+ */
+import { markQuestion, sameAnswer } from '../maths/serverQuestions';
+import type { Question } from '../maths/skillPack';
+import { MAKERS, POINTS, TOO_QUICK_MS } from './config';
+import { advance, applyActions, rightAnswer, type Shop, type ShopAction } from './engine';
+
+/** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
+export interface Batch {
+  seed: string;
+  list: Question[];
+}
+
+/** Everything the server keeps for one pupil (one `potion_shops` row). */
+export interface Kept {
+  shop: Shop;
+  /** Saves land only if this still matches (0 = never saved). */
+  version: number;
+  batch: Batch | null;
+  /** The question being asked now (an index into batch.list). */
+  slot: number;
+  /** When that question was sent (ms, server time). */
+  askedAt: number;
+  /** The NZ day rightToday counts. */
+  day: string;
+  rightToday: number;
+}
+
+export interface TurnInput {
+  actions: ShopAction[];
+  answer?: { slot: number; value: number };
+}
+
+export interface Award {
+  points: number;
+  once: string;
+}
+
+export type TurnResult =
+  | { ok: false; why: 'wrong-slot' | 'no-question' }
+  | {
+      ok: true;
+      kept: Kept;
+      /** How many of the actions were done (the rest were refused, in order). */
+      done: number;
+      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number };
+      awards: Award[];
+      /** The pupil's achievement counts may have changed (kinds, new shops, best shop). */
+      countsChanged: boolean;
+      /** The questions are used up: the caller makes a new batch. */
+      needsBatch: boolean;
+    };
+
+/** Most time one answer is kept at (the shared records keep at most two minutes too). */
+const MAX_MS = 120_000;
+/** The "make a million in one shop" achievement measure crosses here. */
+const MILLION = 1_000_000;
+
+/**
+ * One request. `now` is the server's clock (ms) and `day` its NZ day. The shop is worked out to now first, then the
+ * actions are done, then the answer (if any) is marked: a right one brings its burst and magic, unless it came back
+ * quicker than TOO_QUICK_MS after the question was sent (counted, but no coins).
+ */
+export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string): TurnResult {
+  const before = kept.shop;
+  let shop = advance(before, now);
+  const acted = applyActions(shop, input.actions);
+  shop = acted.shop;
+  let rightToday = kept.day === day ? kept.rightToday : 0;
+  let slot = kept.slot;
+  let askedAt = kept.askedAt;
+  const awards: Award[] = [];
+  let marked: Extract<TurnResult, { ok: true }>['marked'];
+
+  if (input.answer) {
+    if (input.answer.slot !== kept.slot) return { ok: false, why: 'wrong-slot' };
+    const q = kept.batch?.list[kept.slot];
+    const mark = markQuestion(q);
+    if (!kept.batch || !mark) return { ok: false, why: 'no-question' };
+    const correct = sameAnswer(input.answer.value, mark.answer);
+    const quick = now - kept.askedAt < TOO_QUICK_MS;
+    // Timed by the server's own clock, from when it sent the question (never the browser's).
+    const ms = Math.round(Math.min(MAX_MS, Math.max(0, now - kept.askedAt)));
+    marked = { correct, answer: mark.answer, key: mark.key, quick, given: input.answer.value, ms };
+    if (correct) {
+      shop = rightAnswer(shop, quick);
+      if (!quick) {
+        rightToday += 1;
+        const earnedPoints = rightToday / POINTS.rightPerPoint;
+        if (Number.isInteger(earnedPoints) && earnedPoints <= POINTS.answerPointsPerDay) {
+          awards.push({ points: 1, once: `potion-right:${day}:${earnedPoints}` });
+        }
+      }
+    }
+    slot = kept.slot + 1;
+    askedAt = now;
+  }
+
+  // A new kind the first time it's ever grown (the little cauldron is free of points: it comes in the first minute).
+  for (let k = Math.max(2, before.kinds + 1); k <= shop.kinds; k++) awards.push({ points: POINTS.newKind, once: `potion-kind:${k}` });
+  for (let s = before.shops + 1; s <= shop.shops; s++) awards.push({ points: POINTS.newShop, once: `potion-shop:${s}` });
+
+  const countsChanged = shop.kinds !== before.kinds || shop.shops !== before.shops || (before.best < MILLION && shop.best >= MILLION);
+  const needsBatch = !kept.batch || slot >= kept.batch.list.length;
+  return {
+    ok: true,
+    kept: { ...kept, shop, slot, askedAt, day, rightToday },
+    done: acted.done,
+    marked,
+    awards,
+    countsChanged,
+    needsBatch,
+  };
+}
+
+/** A pupil's achievement measures, from their shop (the same as `potion_counts` in the migration works them out). */
+export const countsOf = (shop: Shop) => ({ potion_kinds: shop.kinds, potion_shops: shop.shops, potion_best: Math.floor(shop.best) });
+
+/** A short line for logs and tests: which kinds a shop has. */
+export const ownedLine = (shop: Shop): string => MAKERS.map((m, i) => `${m.id}:${shop.owned[i]}`).join(' ');
