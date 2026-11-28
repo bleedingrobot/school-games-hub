@@ -29,6 +29,8 @@ import {
   type ShopAction,
 } from '../../../shared/potion/engine';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
+import { AchievementPop } from '../../achievements/AchievementPop';
+import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { useSound } from '../../sound';
 import { useMusic } from '../classlive/music';
 import { speak } from '../../speech';
@@ -49,6 +51,8 @@ export interface PotionGameProps {
   backend: PotionBackend;
   /** Extra tools under the shop (the preview's). */
   extra?: (h: { reload(): void }) => ReactNode;
+  /** The preview: no school server, so no achievements or trophies to ask about. */
+  trial?: boolean;
 }
 
 /** Which guide step the pupil is on, from their shop. */
@@ -59,7 +63,7 @@ function guideStepOf(shop: Shop): GuideStep {
   return 'answer';
 }
 
-export function PotionGame({ backend, extra }: PotionGameProps) {
+export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const { soundOn } = useSound();
   // Music (made on James's PC, src/games/classlive/music/game-potion.mp3); nothing plays until the track is there.
   useMusic('game-potion', soundOn);
@@ -177,6 +181,8 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
 
   // The guided first go: one thing lit up at a time, read aloud.
   const guideOn = !!view && !!shop && ((!view.guideSeen && !guideSkipped) || replayGuide !== null);
+  /** Changes only when a saved count an achievement or the trophy uses moves (kinds, new shops, a million in one shop). */
+  const earnKey = view ? `${view.shop.kinds}|${view.shop.shops}|${view.shop.best >= 1e6}` : null;
   // The wizard's challenge: he pops in now and then (by the server's clock) and waits a little while.
   const now = Date.now() + offset.current;
   const wizardIn = !!shop && !guideOn && wizardHere(shop, now);
@@ -353,6 +359,9 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
             spot="Potion Shop"
           />
           <p className="ps-today">Right answers today: {view.rightToday}</p>
+          {/* Achievements and the trophy come from what the server saved: ask only when a count they use moves. */}
+          <AchievementPop games={['potion']} watch={earnKey} off={trial} />
+          <TrophyWonLine games={['potion']} watch={earnKey} off={trial} />
         </section>
 
         <section className={`ps-list${lit('shop')}`} aria-label="Buy potion-makers">
