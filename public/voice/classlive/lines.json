@@ -1628,6 +1628,46 @@
   "text": "Well done, everyone! Fantastic maths!"
  },
  {
+  "slug": "got-it",
+  "text": "Got it!"
+ },
+ {
+  "slug": "yes-another-one",
+  "text": "Yes! Another one!"
+ },
+ {
+  "slug": "brilliant-guessing",
+  "text": "Brilliant guessing!"
+ },
+ {
+  "slug": "nice-one",
+  "text": "Nice one!"
+ },
+ {
+  "slug": "time-to-pass-the-ipad-on",
+  "text": "Time to pass the iPad on!"
+ },
+ {
+  "slug": "time-is-up-pass-it-on",
+  "text": "Time is up! Pass it on!"
+ },
+ {
+  "slug": "pass-the-ipad-to-the-next-person",
+  "text": "Pass the iPad to the next person!"
+ },
+ {
+  "slug": "what-a-game-great-clues-and-great-guessing",
+  "text": "What a game! Great clues and great guessing!"
+ },
+ {
+  "slug": "brilliant-teamwork-everyone",
+  "text": "Brilliant teamwork, everyone!"
+ },
+ {
+  "slug": "well-done-you-are-number-mind-readers",
+  "text": "Well done! You are number mind readers!"
+ },
+ {
   "slug": "what-a-mingle-great-maths-everyone",
   "text": "What a mingle! Great maths, everyone!"
  },
@@ -1986,6 +2026,26 @@
  {
   "slug": "stand-up-if-your-answer-is-less-than-or-equal-to-your-number",
   "text": "Stand up if your answer is less than or equal to your number!"
+ },
+ {
+  "slug": "heads-up-numbers-get-into-your-team-each-team-has-one-ipad",
+  "text": "Heads Up Numbers! Get into your team. Each team has one iPad."
+ },
+ {
+  "slug": "the-ipad-says-who-holds-it-hold-it-on-your-forehead-or-your-chest-with-the-screen-facing-your-team-no-peeking",
+  "text": "The iPad says who holds it. Hold it on your forehead or your chest, with the screen facing your team. No peeking!"
+ },
+ {
+  "slug": "your-team-can-see-your-number-they-give-you-maths-clues-like-six-squared-until-you-say-the-number",
+  "text": "Your team can see your number. They give you maths clues, like six squared, until you say the number."
+ },
+ {
+  "slug": "got-it-a-teammate-taps-got-it-stuck-tap-pass-for-a-new-number",
+  "text": "Got it? A teammate taps Got it. Stuck? Tap Pass for a new number."
+ },
+ {
+  "slug": "when-your-time-is-up-pass-the-ipad-to-the-next-person-the-team-that-guesses-the-most-numbers-wins",
+  "text": "When your time is up, pass the iPad to the next person. The team that guesses the most numbers wins!"
  },
  {
   "slug": "here-we-go-the-floor-is-lava-watch-for-the-glowing-tiles",

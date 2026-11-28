@@ -14,7 +14,7 @@ type Calm = 'stars' | 'serpent' | 'boss' | 'goldrush' | 'skyclimb' | 'island' | 
  * Each game and arena has a calm track and a "-hot" one: the same tune made more dramatic and high-energy, for the
  * last 30 seconds and the big moments (James, 25 Nov 2026 NZ). Mystery Mural's hot one is its guessing music.
  */
-export type Track = 'picker' | 'win' | 'mural' | 'guess' | Calm | `${Calm}-hot` | `game-${string}` | `corners-${string}` | `shark-${string}` | `ghost-${string}` | `clash-${string}` | `thrones-${string}` | `lava-${string}` | `crew-${string}` | `relay-${string}` | `jail-${string}` | 'rocket' | 'rocket-hot' | 'stand' | 'stand-hot';
+export type Track = 'picker' | 'win' | 'mural' | 'guess' | Calm | `${Calm}-hot` | `game-${string}` | `corners-${string}` | `shark-${string}` | `ghost-${string}` | `clash-${string}` | `thrones-${string}` | `lava-${string}` | `crew-${string}` | `relay-${string}` | `jail-${string}` | 'rocket' | 'rocket-hot' | 'stand' | 'stand-hot' | 'headsup' | 'headsup-hot';
 
 const FILES = import.meta.glob('./music/*.mp3', { eager: true, import: 'default' }) as Record<string, string>;
 const file = (t: string): string | undefined => FILES[`./music/${t}.mp3`];
@@ -192,7 +192,7 @@ const SHARK_BORROWS: Record<string, string> = { lagoon: 'jungle', reef: 'space',
  */
 const THRONE_TRACKS: Record<string, Calm> = { castle: 'boss', ice: 'skyclimb', jungle: 'serpent', pirate: 'island' };
 
-export function classLiveTrack(state: 'lobby' | 'live' | 'over' | null, kind: 'stars' | 'serpent' | 'mural' | 'corners' | 'ghost' | 'clash' | 'thrones' | 'lava' | 'crew' | 'relay' | 'jail' | 'rocket' | 'stand' | null, o: { guessing?: boolean; hot?: boolean; /** A Four Corners, Ghost Tag or Colour Clash map, or (with `shark`) a Shark Bay bay. */ map?: string; /** Shark Bay: `map` is a bay. */ shark?: boolean } = {}): Track {
+export function classLiveTrack(state: 'lobby' | 'live' | 'over' | null, kind: 'stars' | 'serpent' | 'mural' | 'corners' | 'ghost' | 'clash' | 'thrones' | 'lava' | 'crew' | 'relay' | 'jail' | 'rocket' | 'stand' | 'headsup' | null, o: { guessing?: boolean; hot?: boolean; /** A Four Corners, Ghost Tag or Colour Clash map, or (with `shark`) a Shark Bay bay. */ map?: string; /** Shark Bay: `map` is a bay. */ shark?: boolean } = {}): Track {
   if (state === 'over') return 'win';
   if (!state || !kind || state !== 'live') return 'picker';
   if (kind === 'thrones') {
@@ -216,6 +216,12 @@ export function classLiveTrack(state: 'lobby' | 'live' | 'over' | null, kind: 's
   }
   // Rocket Relay (docs/ROCKET-PLAN.md): its own track once made (rocket[-hot].mp3), else Sky Climb's.
   // Stand Up If (docs/STAND-PLAN.md): its own track once made (stand[-hot].mp3), else Hill Climb's.
+  // Heads Up Numbers (docs/HEADSUP-PLAN.md): its own track once made (headsup[-hot].mp3), else Stand Up If's (or Hill Climb's).
+  if (kind === 'headsup') {
+    const own: Track = o.hot ? 'headsup-hot' : 'headsup';
+    if (trackUrl(own)) return own;
+    return trackUrl(o.hot ? 'stand-hot' : 'stand') ? (o.hot ? 'stand-hot' : 'stand') : o.hot ? 'hill-hot' : 'hill';
+  }
   if (kind === 'stand') return trackUrl(o.hot ? 'stand-hot' : 'stand') ? (o.hot ? 'stand-hot' : 'stand') : o.hot ? 'hill-hot' : 'hill';
   if (kind === 'rocket') return trackUrl(o.hot ? 'rocket-hot' : 'rocket') ? (o.hot ? 'rocket-hot' : 'rocket') : o.hot ? 'skyclimb-hot' : 'skyclimb';
   if (kind === 'relay') {

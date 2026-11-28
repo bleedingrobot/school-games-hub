@@ -16,6 +16,7 @@ import { RelayPad } from './RelayPad';
 import { ThronesPad } from './ThronesPad';
 import { JailPad } from './JailPad';
 import { RocketPad } from './RocketPad';
+import { HeadsUpPad } from './HeadsUpPad';
 import { StandPad } from './StandPad';
 import { useMusicOn } from './thronesMusic';
 import { ClashPad } from './ClashPad';
@@ -226,6 +227,14 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
     return (
       <Sky tint="corners" back={painted('stand', 'back')}>
         <PadGuard><StandPad link={link} room={room} view={view} me={mine} setMe={setMine} setView={setView} clock={clock} /></PadGuard>
+      </Sky>
+    );
+  }
+  if (view.game.kind === 'headsup') {
+    // Heads Up Numbers: this iPad is a team's (docs/HEADSUP-PLAN.md).
+    return (
+      <Sky tint="corners" back={painted('headsup', 'back') ?? painted('stand', 'back')}>
+        <PadGuard><HeadsUpPad link={link} room={room} view={view} setView={setView} clock={clock} /></PadGuard>
       </Sky>
     );
   }
