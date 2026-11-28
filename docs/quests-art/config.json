@@ -525,6 +525,50 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-goblinstorm-total"
+    },
+    {
+      "name": "quest-potion-daily",
+      "prompt": "A cosy cartoon potion shop counter with a bubbling purple cauldron, a young apprentice wizard pouring a glowing green potion into a little bottle, shelves of colourful sparkling bottles, floating bubbles and soft candle light, warm and magical, bright and fun.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-potion-daily"
+    },
+    {
+      "name": "quest-potion-total",
+      "prompt": "A wide cartoon picture of a busy magical potion shop street at dusk, a happy young wizard shopkeeper behind a long counter of hundreds of glowing potion bottles, cauldrons steaming, a floating tower in the distance, moonstones and gold coins sparkling, bright and fun.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-potion-total"
+    },
+    {
+      "name": "quest-bonkers-daily",
+      "prompt": "A wacky cartoon young hero with a giant squeaky hammer leaping at a silly grumpy laundry-basket monster, a big comic POW burst, flying socks, a granny with a jetpack cheering in the sky, bright bold colours, silly and fun, not scary.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-bonkers-daily"
+    },
+    {
+      "name": "quest-bonkers-total",
+      "prompt": "A wide wacky cartoon adventure road through silly lands, a candy hill, a laundry mountain and a bouncy castle, a young hero with a giant hammer marching along, a line of goofy monsters waiting to be smashed, comic POW bursts, bright bold colours, silly and fun, not scary.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-bonkers-total"
     }
   ]
 }
