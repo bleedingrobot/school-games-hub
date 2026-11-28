@@ -1,7 +1,7 @@
 # Potion Shop: art plan
 
-**Status:** written 29 Nov 2026 NZ, painting on JamesGaming next. Until then the drawn SVG stand-ins in
-`src/games/potion/art.tsx` show, and they stay as the fallback for any picture that's missing.
+**Status:** all 12 painted 29 Nov 2026 NZ on JamesGaming (2 tries each, picks in `docs/potion-art/picks.json`). The drawn SVG stand-ins in
+`src/games/potion/art.tsx` stay as the fallback for any picture that is missing.
 
 **Style `p`:** a warm storybook digital painting. Soft painterly brushwork, jewel colours with a gentle magic glow, rounded friendly shapes, no text.
 
