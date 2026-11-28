@@ -150,6 +150,10 @@ export const LINES = {
   standCount: ['Three, two, one... stand up or sit down!', 'Ready? Three, two, one... go!', 'Three, two, one... show me!'],
   standReveal: ['Check your iPad! Were you right?', 'How did you go? Look at your iPad!', 'Sit down, everyone, and check your iPad!'],
   standEnd: ['What a game! Great thinking about those signs!', 'Brilliant! You are sign experts now!', 'Well done, everyone! Fantastic maths!'],
+  // Heads Up Numbers (docs/HEADSUP-PLAN.md).
+  huGot: ['Got it!', 'Yes! Another one!', 'Brilliant guessing!', 'Nice one!'],
+  huPass: ['Time to pass the iPad on!', 'Time is up! Pass it on!', 'Pass the iPad to the next person!'],
+  huEnd: ['What a game! Great clues and great guessing!', 'Brilliant teamwork, everyone!', 'Well done! You are number mind readers!'],
   mingleEnd: ['What a mingle! Great maths, everyone!', 'Brilliant moving and great maths!', 'That was fantastic. Well done, everyone!'],
 } as const;
 
@@ -237,6 +241,14 @@ export const HOWTO = {
     'When the big screen counts down, everyone stands up or sits down for real, all at once!',
     'Then check your iPad. Get it right to keep your streak going. How many can you get in a row?',
   ],
+  // Heads Up Numbers (docs/HEADSUP-PLAN.md).
+  headsup: [
+    'Heads Up Numbers! Get into your team. Each team has one iPad.',
+    'The iPad says who holds it. Hold it on your forehead or your chest, with the screen facing your team. No peeking!',
+    'Your team can see your number. They give you maths clues, like six squared, until you say the number.',
+    'Got it? A teammate taps Got it. Stuck? Tap Pass for a new number.',
+    'When your time is up, pass the iPad to the next person. The team that guesses the most numbers wins!',
+  ],
   // Rocket Relay (docs/ROCKET-PLAN.md).
   rocket: [
     'Rocket Relay! Line up in your team at one end of the room.',
@@ -268,7 +280,7 @@ export function next(key: LineKey): string {
 
 export const allVoiceLines = (): string[] => [
   ...Object.values(LINES).flat(),
-  ...HOWTO.stars, ...HOWTO.serpent, ...Object.values(HOWTO.serpentLevel), ...HOWTO.mural, ...HOWTO.corners, ...HOWTO.shark, ...GHOST_HOWTO, ...CREW_HOWTO, ...HOWTO.clash, ...HOWTO.thrones, ...HOWTO.jail, ...HOWTO.mingle, ...Object.values(MINGLE_SIZE_LINES), ...HOWTO.rocket, ...ROCKET_MOON_LINES, ...HOWTO.stand, ...Object.values(STAND_SIGN_LINES),
+  ...HOWTO.stars, ...HOWTO.serpent, ...Object.values(HOWTO.serpentLevel), ...HOWTO.mural, ...HOWTO.corners, ...HOWTO.shark, ...GHOST_HOWTO, ...CREW_HOWTO, ...HOWTO.clash, ...HOWTO.thrones, ...HOWTO.jail, ...HOWTO.mingle, ...Object.values(MINGLE_SIZE_LINES), ...HOWTO.rocket, ...ROCKET_MOON_LINES, ...HOWTO.stand, ...Object.values(STAND_SIGN_LINES), ...HOWTO.headsup,
   ...allLavaLines(),
   ...allRelayLines(),
 ];

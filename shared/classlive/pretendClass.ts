@@ -17,6 +17,7 @@ import { lavaBot } from './lavaPretend';
 import { clashBot } from './clashMemory';
 import { relayBot } from './relayBot';
 import { holds, standPhase } from './stand';
+import type { HeadsUpGame } from './headsup';
 
 export const PRETEND_TEACHER = '00000000-0000-4000-8000-00000000feed';
 export const PRETEND_CLASS = '00000000-0000-4000-8000-00000000c1a5';
@@ -67,6 +68,7 @@ export function pretendClass(opts: { size: number; seed: number; clock: { now():
       if (g.kind === 'jail') return jailBot(room, id, skill);
       if (g.kind === 'rocket') return rocketBot(room, id, skill);
       if (g.kind === 'stand') return standBot(room, id, skill);
+      if (g.kind === 'headsup') return headsUpBot(room, id, skill);
       if (g.kind === 'relay') return relayBot({ db, services, later: opts.later, now: opts.clock.now, rand }, room, id, skill);
       if (g.kind === 'ghost') return ghostBot({ db, services, later: opts.later, now: opts.clock.now, rand }, room, id, skill);
       if (g.kind === 'mural') {
@@ -133,6 +135,39 @@ export function pretendClass(opts: { size: number; seed: number; clock: { now():
       const mine = (t.active ?? t.order[t.turn % t.order.length]) === id && g.winner === null;
       if (!mine) return void opts.later(wait, 1000);
       opts.later(() => void step({ action: 'play', do: 'here' }).then((r) => answerOne(r.body.question as { slot: number } | undefined)), 3000 + rand() * 3000);
+    };
+    wait();
+  };
+
+  /**
+   * A pretend Heads Up Numbers holder (docs/HEADSUP-PLAN.md): when they're up, their team "taps Start" a few seconds
+   * later; then every few seconds the team taps Got it (usually) or Pass, until the turn's time is up.
+   */
+  const headsUpBot = (room: number, id: string, skill: number) => {
+    const live = () => { const r = db.rooms.get(room); return r && r.session.state === 'live' && r.session.game.kind === 'headsup' ? r : null; };
+    const team = () => { const r = live(); return r ? (r.session.game as HeadsUpGame).teams.findIndex((t) => t.order.includes(id)) : -1; };
+    const step = (body: Record<string, unknown>) => classLiveStep(services, id, { room, as: id, team: team(), ...body });
+    const guess = async (): Promise<void> => {
+      const r = live();
+      if (!r) return;
+      const t = (r.session.game as HeadsUpGame).teams[team()];
+      const st = r.startedAt === null ? 0 : opts.clock.now() - r.startedAt;
+      if (t.holder !== id || (t.turnEnd !== null && st >= t.turnEnd)) { await step({ action: 'ask' }); return void opts.later(wait, 1000); }
+      if (!t.card) { await step({ action: 'ask' }); return void opts.later(() => void guess(), 1000); }
+      await step({ action: 'play', do: rand() < skill ? 'got' : 'pass', card: t.card.n });
+      opts.later(() => void guess(), 3000 + rand() * 6000);
+    };
+    const wait = () => {
+      const r = live();
+      const i = team();
+      if (!r || i < 0) { const row = db.rooms.get(room); if (row && row.session.state !== 'over') opts.later(wait, 2000); return; }
+      const t = (r.session.game as HeadsUpGame).teams[i];
+      const st = r.startedAt === null ? 0 : opts.clock.now() - r.startedAt;
+      const over = t.holder !== null && t.turnEnd !== null && st >= t.turnEnd;
+      const up = over ? t.order[(t.turn + 1) % t.order.length] : t.holder ?? t.order[t.turn % t.order.length];
+      if (up !== id) return void opts.later(wait, 1000);
+      if (t.holder === id && !over) return void opts.later(() => void guess(), 4000);
+      opts.later(() => void step({ action: 'play', do: 'start' }).then(() => opts.later(() => void guess(), 4000 + rand() * 3000)), 2500 + rand() * 2500);
     };
     wait();
   };

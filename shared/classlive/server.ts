@@ -55,11 +55,13 @@ import { rocketPublic, rocketStep, type RocketPlayer, type RocketPublic } from '
 import { jailPublic, jailStep, type JailPlayer, type JailPublic } from './jailServer';
 import { advanceStand, joinStand, newStand, standDeadline, standDone, standGo, standLevelOf, thinkOf, type StandEvent, type StandGame } from './stand';
 import { standPlayer, standPublic, standStep, type StandPlayer, type StandPublic } from './standServer';
+import { cluesOnOf, headsUpDeadline, huLevelOf, huTeamsOf, newHeadsUp, settleHeadsUp, turnOf, type HeadsUpEvent, type HeadsUpGame } from './headsup';
+import { headsUpPublic, headsUpStep, type HeadsUpPlayer, type HeadsUpPublic } from './headsupServer';
 
-export const ACTIVITIES = ['stars', 'serpent', 'mural', 'corners', 'shark', 'ghost', 'clash', 'thrones', 'lava', 'crew', 'relay', 'jail', 'mingle', 'rocket', 'stand'] as const;
+export const ACTIVITIES = ['stars', 'serpent', 'mural', 'corners', 'shark', 'ghost', 'clash', 'thrones', 'lava', 'crew', 'relay', 'jail', 'mingle', 'rocket', 'stand', 'headsup'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 export const LENGTHS = [0, 2, 3, 5, 10, 15] as const;
-export const ACTIVITY_NAMES: Record<Activity, string> = { stars: 'Star Web', serpent: 'Serpent Chain', mural: 'Mystery Mural', corners: 'Four Corners', shark: 'Shark Bay', ghost: 'Ghost Tag', clash: 'Colour Clash', thrones: 'Musical Thrones', lava: 'Floor is Lava', crew: 'Glitches', relay: 'Toon Flap Relay', jail: 'Real-life Four Corners', mingle: 'Maths Mingle', rocket: 'Rocket Relay', stand: 'Stand Up If' };
+export const ACTIVITY_NAMES: Record<Activity, string> = { stars: 'Star Web', serpent: 'Serpent Chain', mural: 'Mystery Mural', corners: 'Four Corners', shark: 'Shark Bay', ghost: 'Ghost Tag', clash: 'Colour Clash', thrones: 'Musical Thrones', lava: 'Floor is Lava', crew: 'Glitches', relay: 'Toon Flap Relay', jail: 'Real-life Four Corners', mingle: 'Maths Mingle', rocket: 'Rocket Relay', stand: 'Stand Up If', headsup: 'Heads Up Numbers' };
 
 export interface LivePlayer {
   id: string;
@@ -69,8 +71,8 @@ export interface LivePlayer {
   colour: number;
 }
 
-export type Game = StarsGame | SerpentGame | MuralGame | CornersGame | GhostGame | ClashGame | ThronesGame | LavaGame | CrewGame | RelayGame | JailGame | RocketGame | StandGame;
-export type GameEvent = StarsEvent | SerpentEvent | MuralEvent | CornersEvent | GhostEvent | ClashEvent | ThronesEvent | LavaEvent | CrewEvent | RelayEvent | JailEvent | RocketEvent | StandEvent;
+export type Game = StarsGame | SerpentGame | MuralGame | CornersGame | GhostGame | ClashGame | ThronesGame | LavaGame | CrewGame | RelayGame | JailGame | RocketGame | StandGame | HeadsUpGame;
+export type GameEvent = StarsEvent | SerpentEvent | MuralEvent | CornersEvent | GhostEvent | ClashEvent | ThronesEvent | LavaEvent | CrewEvent | RelayEvent | JailEvent | RocketEvent | StandEvent | HeadsUpEvent;
 
 export interface Session {
   seed: number;
@@ -171,7 +173,8 @@ export type PublicGame =
   | RelayPublic
   | JailPublic
   | RocketPublic
-  | StandPublic;
+  | StandPublic
+  | HeadsUpPublic;
 
 export type PublicRound = Omit<Round, 'rolled' | 'caught' | 'saved' | 'items'> & {
   rolled: Corner[] | null;
@@ -223,7 +226,8 @@ export interface PlayerView {
     | RelayPlayer
     | JailPlayer
     | RocketPlayer
-    | StandPlayer;
+    | StandPlayer
+    | HeadsUpPlayer;
 }
 
 export interface RoomRow {
@@ -340,6 +344,7 @@ export function publicGame(g: Game, players: number, t = 0, order: string[] = []
   if (g.kind === 'jail') return jailPublic(g);
   if (g.kind === 'rocket') return rocketPublic(g);
   if (g.kind === 'stand') return standPublic(g);
+  if (g.kind === 'headsup') return headsUpPublic(g);
   if (g.kind === 'clash') return clashPublic(g);
   if (g.kind === 'lava') return lavaPublic(g, players);
   if (g.kind === 'thrones') return thronesPublic(g, players);
@@ -397,6 +402,7 @@ export function playerView(s: Session, id: string): PlayerView {
   if (s.game.kind === 'relay') return { player: id, name, colour: p.colour, game: relayPlayer(s, s.game, id) };
   if (s.game.kind === 'jail') return { player: id, name, colour: p.colour, game: { kind: 'jail' } };
   if (s.game.kind === 'rocket') return { player: id, name, colour: p.colour, game: { kind: 'rocket' } };
+  if (s.game.kind === 'headsup') return { player: id, name, colour: p.colour, game: { kind: 'headsup' } };
   if (s.game.kind === 'stand') return { player: id, name, colour: p.colour, game: standPlayer(s.game, id) };
   if (s.game.kind === 'lava') {
     const w = s.game.w ?? 1;
@@ -588,6 +594,16 @@ export async function mutate<T>(sv: ClassLiveServices, room: number, step: Step<
           events.push({ type: 'over', t, why: 'time' });
         }
       }
+    } else if (g0.kind === 'headsup') {
+      // Heads Up Numbers: turns end on the clock (docs/HEADSUP-PLAN.md); at the time up, every turn ends with the game.
+      if (s.state === 'live') {
+        const last = timeUp(s, row, now);
+        events.push(...settleHeadsUp(g0, t, last));
+        if (last) {
+          s.state = 'over';
+          events.push({ type: 'over', t, why: 'time' });
+        }
+      }
     } else if (g0.kind === 'stand') {
       // Stand Up If runs on the clock too: the first round, the reveal, the next round (docs/STAND-PLAN.md).
       if (s.state === 'live') {
@@ -769,6 +785,9 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
   } else if (activity === 'rocket') {
     // Rocket Relay (docs/ROCKET-PLAN.md): teams are dealt from the class list when the room opens.
     game = newRocket([], teamCountOf(body.teams), perRunOf(body.perRun), random);
+  } else if (activity === 'headsup') {
+    // Heads Up Numbers (docs/HEADSUP-PLAN.md): teams are dealt from the class list when the room opens.
+    game = newHeadsUp([], huTeamsOf(body.teams), huLevelOf(body.level), turnOf(body.turn), cluesOnOf(body.cluesOn), random);
   } else if (activity === 'stand') {
     // Stand Up If (docs/STAND-PLAN.md): every pupil on their own iPad.
     game = newStand(standLevelOf(body.level), thinkOf(body.think));
@@ -844,6 +863,16 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
       const roster = pupils.slice(0, ROSTER_MAX).map((p) => ({ id: p.id, name: p.name.slice(0, 40) }));
       if (roster.length < 2) return no(400, 'Rocket Relay needs at least 2 pupils in the class.');
       session.game = newRocket(roster, teamCountOf(body.teams), perRunOf(body.perRun), () => sv.random());
+    }
+    if (session.game.kind === 'headsup') {
+      // Heads Up Numbers: teams from the whole class list (one iPad a team).
+      if (body.where === 'lobby') return no(400, 'Heads Up Numbers is for your own class.');
+      const pupils = sv.classPupils ? await sv.classPupils(classId) : [];
+      if (pupils === 'busy') return busy();
+      const roster = pupils.slice(0, ROSTER_MAX).map((p) => ({ id: p.id, name: p.name.slice(0, 40) }));
+      if (roster.length < 2) return no(400, 'Heads Up Numbers needs at least 2 pupils in the class.');
+      const g = session.game;
+      session.game = newHeadsUp(roster, huTeamsOf(body.teams), g.level, g.turnSec, g.cluesOn, () => sv.random());
     }
     // James can still pick the school server for a game, to compare (body.edge false).
     if (body.edge !== false && sv.edge?.allowed(who, session.activity)) session.edge = true;
@@ -1041,7 +1070,7 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
     if (action === 'look') {
       // Four Corners runs on the clock: if the big screen hasn't moved a round on (closed, asleep), a pupil's look does.
       const cg = cur.session.game;
-      const due = cur.session.state !== 'live' ? null : cg.kind === 'corners' ? nextDeadline(cg, cur.startedAt) : cg.kind === 'ghost' ? ghostDeadline(cg, cur.startedAt) : cg.kind === 'crew' ? crewDeadline(cg, cur.startedAt) : cg.kind === 'clash' ? clashDeadline(cg, cur.startedAt) : cg.kind === 'thrones' ? thronesDeadline(cg, cur.startedAt) : cg.kind === 'lava' ? lavaDeadline(cg, cur.startedAt) : cg.kind === 'relay' ? relayDeadline(cg, cur.startedAt) : cg.kind === 'stand' ? standDeadline(cg, cur.startedAt) : null;
+      const due = cur.session.state !== 'live' ? null : cg.kind === 'corners' ? nextDeadline(cg, cur.startedAt) : cg.kind === 'ghost' ? ghostDeadline(cg, cur.startedAt) : cg.kind === 'crew' ? crewDeadline(cg, cur.startedAt) : cg.kind === 'clash' ? clashDeadline(cg, cur.startedAt) : cg.kind === 'thrones' ? thronesDeadline(cg, cur.startedAt) : cg.kind === 'lava' ? lavaDeadline(cg, cur.startedAt) : cg.kind === 'relay' ? relayDeadline(cg, cur.startedAt) : cg.kind === 'stand' ? standDeadline(cg, cur.startedAt) : cg.kind === 'headsup' ? headsUpDeadline(cg, cur.startedAt) : null;
       // Also anything else due with no big screen to move it on (a set-time game): its start, the time up, Mural's guessing.
       const n = sv.now(), tt = timeOf(cur, n), cs = cur.session;
       const otherDue = cs.auto && cs.state === 'lobby' ? n >= cs.auto.startsAt
@@ -1054,6 +1083,10 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
     }
     if (cur.session.game.kind === 'stand' && (action === 'ask' || action === 'answer' || action === 'play')) {
       const out = await standStep({ sv, mutate, nextQuestion, roomView, playerView, ok, no, busy, maxAnswerMs: MAX_ANSWER_MS, maxPlayers: MAX_PLAYERS }, cur, who, body, timeOf(cur, sv.now()));
+      return cur.session.state === 'live' ? out : withRoom(out);
+    }
+    if (cur.session.game.kind === 'headsup' && (action === 'ask' || action === 'play')) {
+      const out = await headsUpStep({ sv, mutate, nextQuestion, roomView, ok, no, busy, maxAnswerMs: MAX_ANSWER_MS, maxPlayers: MAX_PLAYERS }, cur, body);
       return cur.session.state === 'live' ? out : withRoom(out);
     }
     if (cur.session.game.kind === 'rocket' && (action === 'ask' || action === 'answer' || action === 'play')) {
@@ -1124,7 +1157,7 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
         }
         return { reply: out.reply, events: out.events, players: [who] };
       }
-      if (s.game.kind === 'corners' || s.game.kind === 'ghost' || s.game.kind === 'crew' || s.game.kind === 'clash' || s.game.kind === 'thrones' || s.game.kind === 'lava' || s.game.kind === 'relay' || s.game.kind === 'jail' || s.game.kind === 'rocket' || s.game.kind === 'stand') return { refuse: no(409, 'Use the joystick!', 'not_now') };
+      if (s.game.kind === 'corners' || s.game.kind === 'ghost' || s.game.kind === 'crew' || s.game.kind === 'clash' || s.game.kind === 'thrones' || s.game.kind === 'lava' || s.game.kind === 'relay' || s.game.kind === 'jail' || s.game.kind === 'rocket' || s.game.kind === 'stand' || s.game.kind === 'headsup') return { refuse: no(409, 'Use the joystick!', 'not_now') };
       const out = tryFact(s.game, who, body.fact, t);
       if (!out.ok) return { refuse: no(409, 'One at a time!', out.reason) };
       return { reply: out.reply, events: out.events, players: [who] };
@@ -1165,7 +1198,7 @@ export async function nextQuestion(sv: ClassLiveServices, row: RoomRow, who: str
   const ctx = await sv.mathsContext(who);
   if (!ctx) return null;
   const g = row.session.game;
-  const m = g.kind === 'mural' || g.kind === 'corners' || g.kind === 'ghost' || g.kind === 'crew' || g.kind === 'clash' || g.kind === 'thrones' || g.kind === 'lava' || g.kind === 'relay' || g.kind === 'jail' || g.kind === 'rocket' || g.kind === 'stand' ? g.mine[who] : undefined;
+  const m = g.kind === 'mural' || g.kind === 'corners' || g.kind === 'ghost' || g.kind === 'crew' || g.kind === 'clash' || g.kind === 'thrones' || g.kind === 'lava' || g.kind === 'relay' || g.kind === 'jail' || g.kind === 'rocket' || g.kind === 'stand' || g.kind === 'headsup' ? g.mine[who] : undefined;
   const q = makeQuestion(ctx, `${row.session.seed}:${who}:${m?.answered ?? 0}`);
   if (!q) return null;
   const kept = await sv.keepQuestion(row.id, who, q);
