@@ -11,7 +11,7 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select coalesce(sum(r.rate * o.n * power(2, (select count(*) from unnest(array[25, 50, 100, 150, 200]) m where o.n >= m))), 0)
+  select coalesce(sum(r.rate * o.n * power(2::numeric, (select count(*) from unnest(array[25, 50, 100, 150, 200]) m where o.n >= m))), 0)
          * (1 + 0.1 * greatest(coalesce((shop ->> 'stones')::numeric, 0), 0))
   from unnest(array[0.3, 3, 24, 160, 1100, 8000, 55000, 400000]::numeric[]) with ordinality r(rate, i)
   join lateral (
