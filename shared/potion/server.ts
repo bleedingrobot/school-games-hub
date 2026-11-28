@@ -7,7 +7,7 @@
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { MAKERS, POINTS, TOO_QUICK_MS } from './config';
-import { advance, applyActions, rightAnswer, type Shop, type ShopAction } from './engine';
+import { advance, applyActions, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -33,6 +33,8 @@ export interface Kept {
 export interface TurnInput {
   actions: ShopAction[];
   answer?: { slot: number; value: number };
+  /** The pupil took the wizard's challenge: counts only while the wizard is really there (by the server's clock). */
+  wizard?: boolean;
 }
 
 export interface Award {
@@ -47,7 +49,7 @@ export type TurnResult =
       kept: Kept;
       /** How many of the actions were done (the rest were refused, in order). */
       done: number;
-      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number };
+      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number };
       awards: Award[];
       /** The pupil's achievement counts may have changed (kinds, new shops, best shop). */
       countsChanged: boolean;
@@ -86,6 +88,13 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
     // Timed by the server's own clock, from when it sent the question (never the browser's).
     const ms = Math.round(Math.min(MAX_MS, Math.max(0, now - kept.askedAt)));
     marked = { correct, answer: mark.answer, key: mark.key, quick, given: input.answer.value, ms };
+    // The wizard's challenge (taken while he's here): his prize on top of the usual answer, unless it was too quick.
+    const wizard = input.wizard && wizardHere(shop, now);
+    if (wizard) {
+      const w = wizardAnswer(shop, now, correct && !quick);
+      shop = w.shop;
+      marked.wizard = w.prize;
+    }
     if (correct) {
       shop = rightAnswer(shop, quick);
       if (!quick) {

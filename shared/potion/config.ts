@@ -48,6 +48,15 @@ export const QUICK_BREWS: readonly { cost: number; seconds: number }[] = [
 export const MAGIC_PER_RIGHT = 15;
 /** ... and it holds at most this many seconds (10 minutes). */
 export const MAGIC_CAP = 10 * 60;
+/**
+ * The wizard's challenge (stage H.5): the old wizard pops in every WIZARD_EVERY seconds of play time and waits WIZARD_STAY
+ * seconds. Answering the question while he's there makes it his challenge: right = WIZARD_SECONDS of full-speed coins at
+ * once (on top of the usual burst), the same as the shop working 7 times as fast for 30 seconds. Wrong costs nothing.
+ */
+export const WIZARD_EVERY = 4 * 60;
+export const WIZARD_STAY = 45;
+export const WIZARD_FIRST = 2 * 60;
+export const WIZARD_SECONDS = 7 * 30;
 /** Without magic, or while the game is closed, the shop sells at this share of full speed (James, 28 Nov 2026) ... */
 export const SLOW_SPEED = 0.01;
 /** ... for at most this many seconds after its magic ran out (8 hours: a weekend counts as one night). */

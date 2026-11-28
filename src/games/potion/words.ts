@@ -18,6 +18,8 @@ export const GUIDE_DONE = 'Now grow your shop! Answer, buy, and see what you can
 export const SAY_SLOW = 'Your shop is on slow speed. Answer a question to speed it up!';
 export const SAY_NEW_SHOP = 'A new shop! Your moonstones make it grow faster.';
 export const SAY_NEW_KIND = 'Something new for your shop!';
+/** Said when the wizard pops in (the wizard's challenge). */
+export const SAY_WIZARD = 'The wizard is here! Take his challenge for a big pile of coins.';
 
 /** The next-step line: one sentence, one action, real names and numbers. */
 export function nextStepLine(step: NextStep): string {

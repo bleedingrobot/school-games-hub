@@ -22,6 +22,9 @@ import {
   nextStep,
   rateWords,
   speed,
+  wizardHere,
+  wizardLeft,
+  wizardPrize,
   type Shop,
   type ShopAction,
 } from '../../../shared/potion/engine';
@@ -36,7 +39,7 @@ import { HowToPlay } from './HowToPlay';
 import { HubButtons } from './HubButtons';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
-import { GUIDE, GUIDE_DONE, magicLine, nextStepLine, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, type GuideStep } from './words';
+import { GUIDE, GUIDE_DONE, magicLine, nextStepLine, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
 import './potion.css';
 
 /** Buys wait this long for an answer to travel with, then go on their own. */
@@ -69,6 +72,8 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
   const [replayGuide, setReplayGuide] = useState<number | null>(null);
   const [guideSkipped, setGuideSkipped] = useState(false);
   const [questionKey, setQuestionKey] = useState(0);
+  /** The pupil took the wizard's challenge: the question on screen is his. */
+  const [wizardOn, setWizardOn] = useState(false);
   const [, setTick] = useState(0);
 
   // The server's shop at its reply, and how far the server's clock is from this one.
@@ -107,7 +112,7 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
   useEffect(() => { void load(); }, [load]);
 
   /** Sends the queued buys (and an answer, if given), after any request already on its way. */
-  const send = useCallback((answer?: { slot: number; value: number }): Promise<ActReply> => {
+  const send = useCallback((answer?: { slot: number; value: number; wizard?: boolean }): Promise<ActReply> => {
     if (sendTimer.current !== null) {
       window.clearTimeout(sendTimer.current);
       sendTimer.current = null;
@@ -172,6 +177,15 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
 
   // The guided first go: one thing lit up at a time, read aloud.
   const guideOn = !!view && !!shop && ((!view.guideSeen && !guideSkipped) || replayGuide !== null);
+  // The wizard's challenge: he pops in now and then (by the server's clock) and waits a little while.
+  const now = Date.now() + offset.current;
+  const wizardIn = !!shop && !guideOn && wizardHere(shop, now);
+  const saidWizard = useRef(0);
+  useEffect(() => {
+    if (!wizardIn || !shop || saidWizard.current === shop.wizardAt) return;
+    saidWizard.current = shop.wizardAt;
+    say(SAY_WIZARD);
+  }, [wizardIn, shop?.wizardAt, say]);
   const guideStep: GuideStep | null = !guideOn || !shop ? null : replayGuide !== null ? GUIDE[replayGuide].id : guideStepOf(shop);
   const guideLine = guideStep ? GUIDE.find((g) => g.id === guideStep)!.say : '';
   useEffect(() => { if (guideLine) say(guideLine); }, [guideLine, say]);
@@ -212,15 +226,17 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
 
   const onSubmit = (value: number): Promise<MarkedAnswer> => {
     const q = view!.question;
-    return send({ slot: q.slot, value }).then((r) => {
+    return send({ slot: q.slot, value, wizard: wizardOn }).then((r) => {
       nextQuestion.current = r.question;
       const m = r.marked!;
-      if (m.correct && !m.quick) playSound('item');
-      const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${15} s of magic`) : undefined;
+      if (m.correct && !m.quick) playSound(m.wizard ? 'win' : 'item');
+      const fromWizard = m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '';
+      const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${15} s of magic${fromWizard}`) : undefined;
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
   const onDone = () => {
+    setWizardOn(false);
     const q = nextQuestion.current;
     nextQuestion.current = null;
     if (q) setView((v) => (v ? { ...v, question: q } : v));
@@ -313,6 +329,12 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
             ) : null))}
             {shop.kinds === 0 && <span className="ps-scene__empty">An empty shop, ready for its first cauldron.</span>}
           </div>
+          {wizardIn && !wizardOn && (
+            <button type="button" className="ps-wizard" onClick={() => setWizardOn(true)}>
+              <span className="ps-wizard__hat" aria-hidden="true">🧙</span>
+              <span><b>The wizard is here!</b> Tap for his challenge: +{coinWords(wizardPrize(shop))} coins. He leaves in {Math.ceil(wizardLeft(shop, now))} s.</span>
+            </button>
+          )}
           {step && <p className="ps-next">{nextStepLine(step)}</p>}
           {toast && <p className="ps-toast" role="status">{toast}</p>}
         </section>
@@ -322,8 +344,10 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
             key={questionKey}
             inline
             question={{ ...view.question, id: view.question.slot }}
-            title="Brew with maths"
-            note={`A right answer: +${coinWords(burstOf(shop))} coins and 15 seconds of full speed.`}
+            title={wizardOn ? 'Wizard’s challenge' : 'Brew with maths'}
+            note={wizardOn
+              ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
+              : `A right answer: +${coinWords(burstOf(shop))} coins and 15 seconds of full speed.`}
             onSubmit={onSubmit}
             onDone={onDone}
             spot="Potion Shop"

@@ -11,7 +11,8 @@ export type { ShopView };
 /** A reply to `act`: the new view, how many actions were done, and the answer's mark if one was sent. */
 export interface ActReply extends ShopView {
   done: number;
-  marked?: { correct: boolean; answer: number; quick: boolean };
+  /** `wizard`: the wizard's prize in coins (0 for a miss) when the answer was his challenge. */
+  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number };
 }
 
 /** A reply to `load`: the view and what the shop sold since the last visit. */
@@ -21,7 +22,7 @@ export interface LoadReply extends ShopView {
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;
-  act(version: number, actions: ShopAction[], answer?: { slot: number; value: number }): Promise<ActReply>;
+  act(version: number, actions: ShopAction[], answer?: { slot: number; value: number; wizard?: boolean }): Promise<ActReply>;
   guideSeen(): Promise<ShopView>;
 }
 
@@ -49,7 +50,7 @@ export function fromServer(send: Send): PotionBackend {
   return {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
     act: async (version, actions, answer) =>
-      (await ask({ type: 'act', version, actions, ...(answer ? { answer } : {}) })) as unknown as ActReply,
+      (await ask({ type: 'act', version, actions, ...(answer ? { answer: { slot: answer.slot, value: answer.value }, ...(answer.wizard ? { wizard: true } : {}) } : {}) })) as unknown as ActReply,
     guideSeen: async () => (await ask({ type: 'guide-seen' })) as unknown as ShopView,
   };
 }

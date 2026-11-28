@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAGIC_CAP, MAKERS, SLOW_CAP, SLOW_SPEED } from './config';
+import { MAGIC_CAP, MAKERS, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
   advance,
   applyActions,
@@ -16,6 +16,9 @@ import {
   rightAnswer,
   speed,
   stonesFor,
+  wizardAnswer,
+  wizardHere,
+  wizardPrize,
   type Shop,
 } from './engine';
 
@@ -80,5 +83,21 @@ describe('Potion Shop rules', () => {
     expect(coinWords(12_400)).toBe('12,400');
     expect(coinWords(3_400_000)).toBe('3.4 million');
     expect(coinWords(1_250_000_000)).toBe('1.25 billion');
+  });
+
+  it('the wizard visits now and then; his challenge pays 7x speed for 30 s at once, and a miss costs nothing', () => {
+    const shop = { ...withCoins(0), owned: [10, 0, 0, 0, 0, 0, 0, 0] };
+    const first = T0 + WIZARD_FIRST * 1000;
+    expect(wizardHere(shop, first - 1)).toBe(false);
+    expect(wizardHere(shop, first + (WIZARD_STAY - 1) * 1000)).toBe(true);
+    expect(wizardHere(shop, first + WIZARD_STAY * 1000)).toBe(false);
+    expect(wizardHere(shop, first + WIZARD_EVERY * 1000)).toBe(true); // missed him: he comes back
+    expect(wizardPrize(shop)).toBeCloseTo(Math.max(speed(shop) * WIZARD_SECONDS, 90));
+    const won = wizardAnswer(shop, first, true);
+    expect(won.prize).toBe(wizardPrize(shop));
+    expect(won.shop.coins).toBeCloseTo(won.prize);
+    expect(wizardHere(won.shop, first + 1000)).toBe(false); // he leaves once asked
+    const missed = wizardAnswer(shop, first, false);
+    expect(missed).toMatchObject({ prize: 0, shop: { coins: 0 } });
   });
 });
