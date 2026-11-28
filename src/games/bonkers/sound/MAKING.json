@@ -1,0 +1,44 @@
+[
+  {
+    "name": "bq-fight",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "prompt": "wacky cartoon battle music, bouncy and silly, tuba bass, xylophone, pizzicato, punchy drums, brass stabs, energetic, 150 bpm, continuous driving beat, no stops, no breaks, loopable, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cartoon, high quality, steady tempo",
+    "seed": 11117,
+    "seconds": 84.44
+  },
+  {
+    "name": "bq-boss",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "prompt": "epic but silly cartoon boss battle, pipe organ, big brass, timpani, choir-like synth pads, dramatic, fast, 140 bpm, continuous driving beat, no stops, no breaks, loopable, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cartoon, high quality, steady tempo",
+    "seed": 11117,
+    "seconds": 86.86
+  },
+  {
+    "name": "bq-home",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "prompt": "cheerful cosy village theme, ukulele, glockenspiel, light hand percussion, playful woodwinds, 105 bpm, gentle, loopable, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cartoon, high quality, steady tempo",
+    "seed": 11117,
+    "seconds": 85.15
+  },
+  {
+    "name": "bq-victory",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "prompt": "short triumphant cartoon victory fanfare, brass fanfare, timpani roll, cymbal crash, xylophone run, jubilant, 130 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cartoon, high quality, steady tempo",
+    "seed": 21001,
+    "seconds": 6.0
+  },
+  {
+    "name": "bq-victory-big",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "prompt": "huge triumphant victory fanfare after beating a giant boss, full orchestra, brass, choir pad, timpani, cymbals, bells, heroic, 120 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cartoon, high quality, steady tempo",
+    "seed": 11117,
+    "seconds": 9.0
+  },
+  {
+    "name": "bq-defeat",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "prompt": "comic sad trombone wah wah wah, cartoon failure jingle, tuba, slide whistle down, silly, 90 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cartoon, high quality, steady tempo",
+    "seed": 11117,
+    "seconds": 4.0
+  }
+]
