@@ -27,6 +27,7 @@ import {
 } from '../../../shared/potion/engine';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
+import { useMusic } from '../classlive/music';
 import { speak } from '../../speech';
 import { playSound } from '../sounds';
 import { MakerArt, MoonstoneArt, PipArt, SHOP_BACK } from './art';
@@ -57,6 +58,8 @@ function guideStepOf(shop: Shop): GuideStep {
 
 export function PotionGame({ backend, extra }: PotionGameProps) {
   const { soundOn } = useSound();
+  // Music (made on James's PC, src/games/classlive/music/game-potion.mp3); nothing plays until the track is there.
+  useMusic('game-potion', soundOn);
   const [view, setView] = useState<ShopView | null>(null);
   const [problem, setProblem] = useState('');
   const [awayCoins, setAwayCoins] = useState(0);

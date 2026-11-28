@@ -11,8 +11,8 @@ import { HeroFigure } from './Shop';
 import { Pic, bossArt, chestArt, monsterArt, trainerArt, zoneBigArt } from './art';
 import { ALL_BOSSES } from '../../../shared/bonkers/season';
 import { CLASS_INFO, trainerFor, zoneById, type MonsterInfo } from '../../../shared/bonkers/content';
-import { autoSmash, monsterSwings, replay, type Blow, type Foe, type Progress } from '../../../shared/bonkers/engine';
-import { BOOSTS, FOE_HEARTS, HEARTS, POINTS, STARS, STICKERS_A_WIN, TRAINER_HEARTS } from '../../../shared/bonkers/config';
+import { autoSmash, monsterSwings, replay, startHearts, type Blow, type Foe, type Progress } from '../../../shared/bonkers/engine';
+import { BOOSTS, FOE_HEARTS, POINTS, STARS, STICKERS_A_WIN } from '../../../shared/bonkers/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import type { AdventureView, AnswerReply, BonkersBackend } from './backend';
@@ -230,7 +230,7 @@ export function Fight({ backend, progress, start, onDone }: {
           <ul className="bq-victory__loot">
             {!trainer && <li className="bq-pop" style={{ animationDelay: '0.5s' }}>✨ <b>+{xp(STARS.win)}</b> XP</li>}
             {!trainer && <li className="bq-pop" style={{ animationDelay: '0.7s' }}>🏷️ <b>+{STICKERS_A_WIN}</b> sticker</li>}
-            <li className="bq-pop" style={{ animationDelay: '0.9s' }}>❤️ <b>{pause.blow.hearts}</b> of {trainer ? TRAINER_HEARTS : HEARTS} hearts left</li>
+            <li className="bq-pop" style={{ animationDelay: '0.9s' }}>❤️ <b>{pause.blow.hearts}</b> of {startHearts(adv, trainer)} hearts left</li>
             <li className="bq-pop" style={{ animationDelay: '1.1s' }}>🪙 <b>+{trainer ? POINTS.trainer : POINTS.fightWon}</b> hub points</li>
           </ul>
           {r.results.filter((x) => x.outcome === 'won').length === 1 && tip(GRANNY.tipWon)}
@@ -338,12 +338,12 @@ export function Fight({ backend, progress, start, onDone }: {
   };
 
   return (
-    <FightStage fx={fx} fxKey={fxKey} cue={{ hero: cls, foe: foe.name, big: foe.big, times: hitByAnswer ? blow.boost : moment.boost, special: hitByAnswer && blow.special, swing: swingingNow }} label={`Fight: ${foe.name}`} bg={bg} header={header} splash={ready && q ? `${slotNow}` : null} boostTimes={moment.boost}
+    <FightStage fx={fx} fxKey={fxKey} cue={{ hero: cls, foe: foe.name, big: foe.big, times: hitByAnswer ? blow.boost : moment.boost, special: hitByAnswer && blow.special, swing: swingingNow, back: hitByAnswer && blow.ouch }} label={`Fight: ${foe.name}`} bg={bg} header={header} splash={ready && q ? `${slotNow}` : null} boostTimes={moment.boost}
       after={asking && q && (
         <QuestionModal
           question={shown(q)}
           title={asking.special ? `${ci.move.name}! ×${moment.boost}` : (boost?.name ?? 'Smash it!')}
-          note={asking.special ? ci.move.does : `Right: a ×${moment.boost} smash. Wrong: no smash, and it may smash you back.`}
+          note={asking.special ? ci.move.does : `Right: a ×${moment.boost} smash. Wrong: no smash, and it smashes you back hard!`}
           spot="Smash Quest"
           onSubmit={answer}
           onDone={landed}
@@ -364,7 +364,7 @@ export function Fight({ backend, progress, start, onDone }: {
           </div>
           <span className="bq-fighter__body" aria-hidden="true">{heroPic}</span>
           {heroHurt && <Burst word="OUCH!" tone="ouch" />}
-          {heroHurt && <span className="bq-dmg bq-dmg--ouch" aria-hidden="true">−1 ❤️</span>}
+          {heroHurt && <span className="bq-dmg bq-dmg--ouch" aria-hidden="true">−{ouchByAnswer ? blow.hurt ?? 2 : 1} ❤️</span>}
         </div>
         <div className={`bq-fighter bq-fighter--foe${foe.big ? ' bq-fighter--big' : ''}${foeHurt ? ' bq-wobble' : ''}${swingingNow ? ' bq-lunge bq-lunge--back' : ''}`} key={`f${fxKey}`}>
           <div className="bq-plate">
@@ -384,7 +384,7 @@ export function Fight({ backend, progress, start, onDone }: {
         {answerShown && (
           <p className={`bq-blow-line${blow.right ? '' : ' bq-smash-line--ouch'}`} aria-live="polite">
             {blow.right
-              ? (blow.special ? `${ci.move.name}! ×${blow.boost} MEGA SMASH!` : `SMASH! ×${blow.boost} damage!`)
+              ? `${blow.special ? `${ci.move.name}! ×${blow.boost} MEGA SMASH!` : `SMASH! ×${blow.boost} damage!`}${blow.ouch ? ` …but ${foe.name} is still standing and smashes back!` : ''}`
               : blow.ouch ? 'Missed… and it smashed you back!' : 'Missed… but it couldn’t smash you back!'}
           </p>
         )}
@@ -420,7 +420,7 @@ export function Fight({ backend, progress, start, onDone }: {
 
 /** The fight's stage, with a flash and a screen shake on every smash and a sound to go with it (sfx.ts). */
 function FightStage({ fx, fxKey, cue, label, bg, header, splash, boostTimes, after, children }: {
-  fx: string | undefined; fxKey: string; cue: BqCue & { special: boolean; swing: boolean }; label: string; bg: string | undefined; header: React.ReactNode;
+  fx: string | undefined; fxKey: string; cue: BqCue & { special: boolean; swing: boolean; back: boolean }; label: string; bg: string | undefined; header: React.ReactNode;
   splash: string | null; boostTimes: number; after?: React.ReactNode; children: React.ReactNode;
 }) {
   const { soundOn } = useSound();
@@ -431,6 +431,11 @@ function FightStage({ fx, fxKey, cue, label, bg, header, splash, boostTimes, aft
     else if (fx === 'mega') playBq(cue.special ? 'special' : 'mega', cue);
     else if (fx === 'ouch') playBq(cue.swing ? 'swing' : 'ouch', cue);
     else if (fx === 'miss') playBq('miss', cue);
+    // A right answer that didn't finish it: the monster smashes straight back.
+    if (cue.back) {
+      const t = setTimeout(() => playBq('swing', cue), 450);
+      return () => clearTimeout(t);
+    }
     // once per blow
   }, [fxKey, fx, soundOn]);
   useEffect(() => {

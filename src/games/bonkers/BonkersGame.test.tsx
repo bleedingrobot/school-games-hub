@@ -24,7 +24,7 @@ describe('Smash Quest screens', () => {
     expect(await screen.findByRole('button', { name: /Answer it!/ }, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/DAMAGE!/);
     expect(screen.getByRole('button', { name: /Wool Whirlwind/ })).toBeEnabled();
-    expect(screen.getByLabelText('8 of 10 hearts')).toBeInTheDocument(); // the monster swung back twice while the hero smashed
+    expect(screen.getByLabelText('4 of 6 hearts')).toBeInTheDocument(); // the monster swung back twice while the hero smashed
   });
 
   it('the hero smashes on their own, a surprise boost question pops up, and the server’s mark decides the smash (a wrong one costs a heart)', async () => {
@@ -38,9 +38,9 @@ describe('Smash Quest screens', () => {
     const choices = dialog.querySelectorAll('button');
     fireEvent.click(choices[choices.length - 1]);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 8000 });
-    // Right: one question a fight, so the monster is smashed. Wrong: missed, and the big smash back costs 2 more hearts.
-    if (screen.queryByText(/You smashed/)) return;
-    expect(screen.getByText(/Missed/)).toBeInTheDocument();
-    expect(screen.getByLabelText('6 of 10 hearts')).toBeInTheDocument();
+    // Right with a big enough boost: smashed. Right with a small one: it smashes back. Wrong: missed, and it smashes back
+    // harder, which can end the fight.
+    if (screen.queryByText(/You smashed|Smashed!/)) return;
+    expect(screen.getByText(/still standing and smashes back|Missed… and it smashed you back/)).toBeInTheDocument();
   }, 15_000);
 });

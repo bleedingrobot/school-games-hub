@@ -41,7 +41,7 @@ export const GRANNY = {
   tipSmash: 'Your hero smashes all by themselves! Now answer the question for a giant boosted smash.',
   tipSpecial: 'See your special move? Use it once a fight for an extra big smash!',
   tipWon: 'You won! Every win gives you XP. Fill the bar and a trainer comes to test you.',
-  tipLost: 'Oof! A wrong answer lets the monster smash back. Never mind, on to the next one!',
+  tipLost: 'Oof! Wrong answers and small boosts let the monster smash back. Never mind, on to the next one!',
   tipChest: 'Adventure over! Open the chest to see what you got.',
   tipResults: 'Spend your stickers on hats and pets in the shop. See you next school day!',
 };
