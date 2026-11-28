@@ -19,6 +19,8 @@ export interface Floater {
   /** Seconds it takes to float away. */
   secs: number;
   kind: 'sell' | 'burst' | 'coin';
+  /** A shop "+N" rises from its own maker in the scene (James, 29 Nov 2026: "so you can see what upgrades are contributing"). */
+  maker?: number;
   /** Sideways drift in px. */
   drift: number;
 }
@@ -66,14 +68,14 @@ export function useFloaters(shop: Shop | null, paused: boolean) {
       const factor = s.magic > 0 ? 1 : SLOW_SPEED;
       const owned = MAKERS.map((_, i) => i).filter((i) => s.owned[i] > 0);
       const out: Omit<Floater, 'id'>[] = [];
-      owned.forEach((kind, place) => {
+      owned.forEach((kind) => {
         sold.current[kind] += kindSpeed(s, kind) * factor * (TICK_MS / 1000);
         const n = Math.floor(sold.current[kind]);
         if (n < 1 || pausedRef.current || selling.current + out.length >= MAX_SELLING || Math.random() > emitChance(s.owned[kind])) return;
         sold.current[kind] -= n;
         // Above that kind's spot in the scene, spread a little.
-        const x = Math.min(80, Math.max(16, ((place + 0.5) / owned.length) * 84 + 8 + (Math.random() - 0.5) * 10));
-        out.push({ text: `+${coinWords(n)}`, x, y: 45 + Math.random() * 35, size: floatSize(n), secs: 1.5 + Math.random() * 0.6, kind: 'sell', drift: (Math.random() - 0.5) * 40 });
+        // From the top of that maker's picture, wobbling a little so a busy one sends up a fountain.
+        out.push({ text: `+${coinWords(n)}`, x: 50 + (Math.random() - 0.5) * 30, y: 15 + Math.random() * 15, size: floatSize(n), secs: 1.5 + Math.random() * 0.6, kind: 'sell', drift: (Math.random() - 0.5) * 30, maker: kind });
       });
       add(out);
     }, TICK_MS);
@@ -96,10 +98,12 @@ export function useFloaters(shop: Shop | null, paused: boolean) {
   return { floaters, burst };
 }
 
-export function FloaterLayer({ floaters }: { floaters: Floater[] }) {
+/** The floaters over the whole shop, or (with `maker`) only those rising from that maker. */
+export function FloaterLayer({ floaters, maker }: { floaters: Floater[]; maker?: number }) {
+  const mine = floaters.filter((f) => f.maker === maker);
   return (
-    <div className="ps-floaters" aria-hidden="true">
-      {floaters.map((f) => (
+    <div className={maker === undefined ? 'ps-floaters' : 'ps-floaters ps-floaters--maker'} aria-hidden="true">
+      {mine.map((f) => (
         <span
           key={f.id}
           className={`ps-float ps-float--${f.kind}`}

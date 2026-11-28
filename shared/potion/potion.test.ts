@@ -78,6 +78,8 @@ describe('Potion Shop rules', () => {
     expect(fresh.owned.every((n) => n === 0)).toBe(true);
     expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
+    // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.
+    expect(nextStep({ ...withCoins(208, { kinds: 2 }), owned: [9, 3, 0, 0, 0, 0, 0, 0], magic: 60 })).toMatchObject({ kind: 'save', maker: 1 });
     expect(parseShop({ coins: -5, owned: [3, 'x', 1e9], brew: 99 }, T0)).toMatchObject({ coins: 0, owned: [3, 0, 500, 0, 0, 0, 0, 0], brew: 3 });
     expect(coinWords(950)).toBe('950');
     expect(coinWords(12_400)).toBe('12,400');

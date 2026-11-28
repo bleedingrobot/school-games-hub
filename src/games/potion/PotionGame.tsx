@@ -368,6 +368,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             {MAKERS.map((m, i) => (shop.owned[i] > 0 ? (
               <span key={m.id} className="ps-scene__kind" data-busy={shop.magic > 0 || undefined}>
                 <MakerArt kind={i} size={48} />
+                <FloaterLayer floaters={floaters} maker={i} />
                 <span className="ps-scene__count">{shop.owned[i]}</span>
               </span>
             ) : null))}
