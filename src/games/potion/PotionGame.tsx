@@ -5,7 +5,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, STONE_BONUS } from '../../../shared/potion/config';
+import { MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -199,7 +199,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const earnKey = view ? `${view.shop.kinds}|${view.shop.shops}|${view.shop.best >= 1e6}` : null;
   // The wizard's challenge: he pops in now and then (by the server's clock) and waits a little while.
   const now = Date.now() + offset.current;
-  const wizardIn = !!shop && !guideOn && wizardHere(shop, now);
+  /** 100 right answers today: no more bubbles until tomorrow (James, 29 Nov 2026). The shop keeps selling. */
+  const dayFull = !!view && view.rightToday >= RIGHT_PER_DAY;
+  const wizardIn = !!shop && !guideOn && !dayFull && wizardHere(shop, now);
   const saidWizard = useRef(0);
   useEffect(() => {
     if (!wizardIn || !shop || saidWizard.current === shop.wizardAt) return;
@@ -391,9 +393,11 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 
         <section className={`ps-ask${lit('question')}`} aria-label="Brew with maths">
           <h2 className="ps-h2 ps-cauldron__title">Brew with maths</h2>
-          <p className="ps-cauldron__note">Pop a bubble for a question. A right answer: +{coinWords(burstOf(shop))} coins and {MAGIC_PER_RIGHT} seconds of full speed.</p>
+          {dayFull ? (
+            <p className="ps-cauldron__note ps-dayfull">That’s {RIGHT_PER_DAY} right answers today, the most for one day! Your shop keeps selling. New bubbles come tomorrow.</p>
+          ) : <p className="ps-cauldron__note">Pop a bubble for a question. A right answer: +{coinWords(burstOf(shop))} coins and {MAGIC_PER_RIGHT} seconds of full speed.</p>}
           <div className="ps-cauldron">
-            {BUBBLES.map((b, i) => (
+            {!dayFull && BUBBLES.map((b, i) => (
               <button
                 key={i} type="button" className="ps-bubble" style={{ left: `${b.x}%`, animationDelay: `${b.delay}s`, animationDuration: `${b.secs}s`, width: b.size, height: b.size, filter: `hue-rotate(${b.hue}deg) saturate(1.6)` }}
                 aria-label="Pop a bubble for a maths question" onClick={() => popBubble(false)} disabled={asking}
@@ -421,7 +425,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
               spot="Potion Shop"
             />
           )}
-          <p className="ps-today">Right answers today: {view.rightToday}</p>
+          <p className="ps-today">Right answers today: {view.rightToday} of {RIGHT_PER_DAY}</p>
           {/* Achievements and the trophy come from what the server saved: ask only when a count they use moves. */}
           <AchievementPop games={['potion']} watch={earnKey} off={trial} />
           <TrophyWonLine games={['potion']} watch={earnKey} off={trial} />

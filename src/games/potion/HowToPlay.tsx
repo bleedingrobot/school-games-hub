@@ -4,6 +4,7 @@ import {
   BURST_SECONDS, COST_GROWTH, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MILESTONES, NEW_SHOP_MIN, POINTS, QUICK_BREWS, SLOW_CAP, SLOW_SPEED, STONE_BONUS,
   WIZARD_EVERY,
   WIZARD_STAY,
+  RIGHT_PER_DAY,
 } from '../../../shared/potion/config';
 import { coinWords, timeWords } from '../../../shared/potion/engine';
 
@@ -19,7 +20,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
       <section>
         <h2 className="ps-h2">Maths makes the magic</h2>
         <p>Every right answer brings a burst of coins ({BURST_SECONDS} seconds of everything your shop makes) and <b>{MAGIC_PER_RIGHT} seconds of magic</b>. With magic your shop works at full speed. It can hold up to {timeWords(MAGIC_CAP)} of magic.</p>
-        <p>With no magic left, your shop still sells slowly ({Math.round(SLOW_SPEED * 100)}% speed), even when the game is closed, for up to {SLOW_CAP / 3600} hours. Come back to see what it made! There is no clock on the questions: take your time and think.</p>
+        <p>With no magic left, your shop still sells slowly ({Math.round(SLOW_SPEED * 100)}% speed), even when the game is closed, for up to {SLOW_CAP / 3600} hours. Come back to see what it made! There is no clock on the questions: take your time and think. You can get up to {RIGHT_PER_DAY} right answers a day.</p>
       </section>
       <section>
         <h2 className="ps-h2">Grow your shop</h2>
