@@ -268,8 +268,9 @@ export function cluesFor(n: number, level: HeadsUpLevel, random: () => number, c
     return null;
   });
   kinds.push(() => { const b = whole ? between(1, senior ? 25 : 9, random) : 0.5; return `${say(n + b)} − ${say(b)}`; });
-  if (whole && n >= 0 && n <= 1000) kinds.push(() => (random() < 0.5 ? `1 more than ${n - 1}` : `1 less than ${n + 1}`));
-  if (whole && n >= 10 && n <= 990) kinds.push(() => (random() < 0.5 && n >= 20 ? `10 more than ${n - 10}` : `10 less than ${n + 10}`));
+  // 1 more / 1 less and 10 more / 10 less are junior clues only: too easy for seniors (James, 29 Nov 2026).
+  if (!senior && whole && n >= 0 && n <= 1000) kinds.push(() => (random() < 0.5 ? `1 more than ${n - 1}` : `1 less than ${n + 1}`));
+  if (!senior && whole && n >= 10 && n <= 990) kinds.push(() => (random() < 0.5 && n >= 20 ? `10 more than ${n - 10}` : `10 less than ${n + 10}`));
   // Doubles and halves.
   if (n > 0 && whole && n % 2 === 0) kinds.push(() => `double ${n / 2}`);
   if (n > 0 && (senior || n <= 20)) kinds.push(() => `half of ${say(n * 2)}`);

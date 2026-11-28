@@ -14,6 +14,7 @@ describe('Heads Up Numbers', () => {
     expect(senior).toContain('6 squared');
     expect(senior.some((c) => /^(four nines|nine fours|9 × 4|4 × 9|6 × 6|three twelves|12 × 3|3 × 12|two eighteens)$/.test(c) || / × /.test(c))).toBe(true);
     expect(senior.every((c) => c !== '36')).toBe(true);
+    expect(senior.some((c) => /^1 (more|less) than/.test(c))).toBe(false);
     expect(cluesFor(14, 'junior', fixed, 12).some((c) => /squared|×|÷/.test(c))).toBe(false);
     expect([ladderClue({ parts: ['7', '×', '8', '=', '?'] }), ladderClue({ parts: ['?', '×', '8', '=', '56'] }), ladderClue({ parts: ['1', '+', '1'], choices: [1, 2] })]).toEqual(['7 × 8', '? × 8 = 56', null]);
 
