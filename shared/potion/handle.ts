@@ -1,0 +1,185 @@
+/**
+ * What the `potion` server function does with each request (docs/POTION-PLAN.md section 6), apart from checking who is
+ * asking and how often (supabase/functions/potion/handler.ts). The preview runs this too, with memoryServices.ts.
+ *
+ *   load        the pupil's shop worked out to now, and the question being asked (a batch is made if there is none)
+ *   act         buys done between answers, then (if sent) one answer marked here; the next question comes back
+ *   guide-seen  the guided first go is done (it follows the pupil to any device)
+ *
+ * Questions come from the pupil's maths focus, made and kept on the server (way A); only what to show is sent.
+ */
+import type { FactAnswer } from '../maths/leitner';
+import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
+import { nzDate } from '../kit/dayArc';
+import { QUESTION_BATCH } from './config';
+import { advance, newShop, parseActions, parseShop, type Shop } from './engine';
+import { takeTurn, type Batch, type Kept } from './server';
+
+/** What is saved for a pupil: the kept turn state plus the guide flag. */
+export interface Saved extends Kept {
+  guideSeen: boolean;
+}
+
+export interface PotionServices {
+  now(): number;
+  /** Random bytes as hex text (a batch's seed). */
+  randomHex(bytes: number): string;
+  /** Is the game on for this pupil's class? Null if it can't be read. */
+  settings(player: string): Promise<{ enabled: boolean } | null>;
+  /** The pupil's saved shop, null if they've never played, 'busy' if the database can't be reached. */
+  load(player: string): Promise<Saved | null | 'busy'>;
+  /** Saves only if `version` still matches (0 = first save). False if it moved on; 'busy' if it couldn't be reached. */
+  save(player: string, version: number, saved: Saved): Promise<boolean | 'busy'>;
+  /** The pupil's maths records, the class's question settings and their focus (null if they can't be read). */
+  maths(player: string): Promise<MathsContext | null>;
+  /** Adds answers to the pupil's maths records (sent twice, counted once, by `once`). Never throws. */
+  recordAnswers(player: string, once: string, answers: FactAnswer[]): Promise<void>;
+  /** Gives hub points (once per `once`, inside the daily cap). A failure is only logged. */
+  awardPoints(player: string, points: number, once: string): Promise<void>;
+  /** The pupil's achievement counts changed. A failure is only logged. */
+  progressChanged(player: string): Promise<void>;
+}
+
+/** The pupil's view of their shop: everything but the questions' answers. */
+export interface ShopView {
+  shop: Shop;
+  version: number;
+  question: PublicQuestion;
+  /** Server time when this was worked out (the browser animates from it). */
+  serverNow: number;
+  rightToday: number;
+  guideSeen: boolean;
+}
+
+export interface Result {
+  status: number;
+  body: Record<string, unknown>;
+}
+
+const BUSY: Result = { status: 503, body: { error: 'The potion shop is busy just now. Try again in a moment.' } };
+
+export const unplayed = (at: number): Saved => ({
+  shop: newShop(at),
+  version: 0,
+  batch: null,
+  slot: 0,
+  askedAt: at,
+  day: nzDate(new Date(at)),
+  rightToday: 0,
+  guideSeen: false,
+});
+
+/** Reads a saved row safely (the database keeps it as jsonb). */
+export function parseSaved(raw: unknown, version: number, at: number): Saved {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const b = r.batch as Batch | null | undefined;
+  const batch = b && typeof b.seed === 'string' && Array.isArray(b.list) ? { seed: b.seed, list: b.list } : null;
+  return {
+    shop: parseShop(r.shop, at),
+    version,
+    batch,
+    slot: Number.isInteger(r.slot) && (r.slot as number) >= 0 ? (r.slot as number) : 0,
+    askedAt: typeof r.askedAt === 'number' && Number.isFinite(r.askedAt) ? r.askedAt : at,
+    day: typeof r.day === 'string' ? r.day : nzDate(new Date(at)),
+    rightToday: Number.isInteger(r.rightToday) && (r.rightToday as number) >= 0 ? (r.rightToday as number) : 0,
+    guideSeen: r.guideSeen === true,
+  };
+}
+
+/** The saved row without its version (what goes in the jsonb column). */
+export const toRow = (s: Saved) => ({
+  shop: s.shop, batch: s.batch, slot: s.slot, askedAt: s.askedAt, day: s.day, rightToday: s.rightToday, guideSeen: s.guideSeen,
+});
+
+async function newBatch(services: PotionServices, player: string): Promise<Batch | null> {
+  const context = await services.maths(player);
+  if (!context) return null;
+  const seed = services.randomHex(12);
+  const list = makeRunQuestions(context, QUESTION_BATCH, seededRandom(seed));
+  return list.length ? { seed, list } : null;
+}
+
+const view = (saved: Saved, version: number, now: number): ShopView => ({
+  shop: saved.shop,
+  version,
+  question: publicQuestion((saved.batch as Batch).list[saved.slot], saved.slot),
+  serverNow: now,
+  rightToday: saved.day === nzDate(new Date(now)) ? saved.rightToday : 0,
+  guideSeen: saved.guideSeen,
+});
+
+export async function handlePotion(services: PotionServices, player: string, body: Record<string, unknown>): Promise<Result> {
+  const settings = await services.settings(player);
+  if (!settings) return BUSY;
+  if (!settings.enabled) return { status: 403, body: { error: 'Potion Shop is not switched on for your class.', code: 'game-off' } };
+
+  const now = services.now();
+  const loaded = await services.load(player);
+  if (loaded === 'busy') return BUSY;
+  const had = loaded ?? unplayed(now);
+
+  /** Saves and replies with the pupil's view, or says the shop moved on (another tab) with the fresh one. */
+  const saveAndView = async (next: Saved, extra: Record<string, unknown> = {}): Promise<Result | 'moved'> => {
+    const ok = await services.save(player, had.version, next);
+    if (ok === 'busy') return BUSY;
+    if (!ok) return 'moved';
+    return { status: 200, body: { ...view(next, had.version + 1, now), ...extra } };
+  };
+  const moved = (): Result => ({ status: 409, body: { error: 'Your shop is open somewhere else too. Showing the newest.', code: 'moved' } });
+
+  if (body.type === 'load' || body.type === 'guide-seen') {
+    let next: Saved = { ...had, shop: advance(had.shop, now), guideSeen: had.guideSeen || body.type === 'guide-seen' };
+    if (!next.batch || next.slot >= next.batch.list.length) {
+      const batch = await newBatch(services, player);
+      if (!batch) return BUSY;
+      next = { ...next, batch, slot: 0, askedAt: now };
+    }
+    // What the shop sold while the pupil was away (shown as "While you were away ...").
+    const awayCoins = had.version > 0 ? Math.max(0, next.shop.coins - had.shop.coins) : 0;
+    const r = await saveAndView(next, { awayCoins });
+    // Two loads at once (a second tab opening, or a page drawn twice): the other one saved first, so show what it saved.
+    if (r === 'moved' && !body.again) return handlePotion(services, player, { ...body, again: true });
+    return r === 'moved' ? moved() : r;
+  }
+
+  if (body.type === 'act') {
+    if (body.version !== had.version) return { status: 409, body: { error: 'Your shop changed somewhere else. Showing the newest.', code: 'moved' } };
+    const actions = parseActions(body.actions);
+    const a = body.answer as Record<string, unknown> | undefined;
+    const answer =
+      a === undefined
+        ? undefined
+        : Number.isInteger(a?.slot) && typeof a?.value === 'number' && Number.isFinite(a.value) && Math.abs(a.value) <= 1e9
+          ? { slot: a.slot as number, value: a.value as number }
+          : null;
+    if (!actions || answer === null) return { status: 400, body: { error: "That couldn't be read." } };
+
+    const turn = takeTurn(had, { actions, answer }, now, nzDate(new Date(now)));
+    if (!turn.ok) return { status: 409, body: { error: 'That question has already been answered. Here is the next one.', code: 'moved' } };
+    let next: Saved = { ...had, ...turn.kept };
+    const batchSeed = had.batch?.seed;
+    if (turn.needsBatch) {
+      const batch = await newBatch(services, player);
+      if (!batch) return BUSY;
+      next = { ...next, batch, slot: 0, askedAt: now };
+    }
+    const r = await saveAndView(next, {
+      done: turn.done,
+      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick } } : {}),
+    });
+    if (r === 'moved') return moved();
+    if (r.status !== 200) return r;
+
+    // Saved: now the extras, which never undo the save.
+    if (turn.marked && batchSeed) {
+      const m = turn.marked;
+      const fact: FactAnswer = { key: m.key, correct: m.correct, ms: m.ms, at: now, ...(m.correct ? {} : { given: m.given }) };
+      await services.recordAnswers(player, `${batchSeed}:${had.slot}`, [fact]);
+    }
+    for (const award of turn.awards) await services.awardPoints(player, award.points, award.once);
+    if (turn.countsChanged || turn.awards.length) await services.progressChanged(player);
+    return r;
+  }
+
+  return { status: 400, body: { error: "That couldn't be read." } };
+}

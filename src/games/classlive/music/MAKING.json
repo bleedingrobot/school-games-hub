@@ -886,5 +886,16 @@
     "take_kept": 8,
     "lufs_target": -16,
     "note": "27 Nov 2026, JamesGaming. Measured bpm. Take 8 kept: loud from the first second, steady ~173 bpm (faster than the 156 asked)."
+  },
+  {
+    "name": "game-potion",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "cosy magical potion shop theme, gentle whimsical fantasy, celesta, harp, pizzicato strings, soft woodwinds, light hand percussion, 96 bpm, instrumental, no vocals, kids game music, warm, curious, calm, steady unbroken groove, continuous beat, no stops, no breaks, loopable, steady tempo",
+    "seed": 42424,
+    "bpm": 96,
+    "seconds": 88.0,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "29 Nov 2026, JamesGaming. 4 seeds (11117, 42424, 80808, 21001); no mid-track dropouts in any. Seed 42424 kept: the most even level from start to end. 11117 opened about 5 dB quieter for 16 s; 80808 and 21001 had a short silence at 0 s. bpm is the asked tempo, not measured."
   }
 ]

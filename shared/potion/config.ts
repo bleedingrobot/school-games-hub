@@ -1,0 +1,79 @@
+/**
+ * Potion Shop's tuning numbers (docs/POTION-PLAN.md section 3). Every number the economy uses is here, read by the rules
+ * (engine.ts), the server, the screens, How to play and the simulator (scripts/potion-sim.mjs keeps a copy to try changes).
+ */
+
+export interface MakerKind {
+  id: string;
+  name: string;
+  /** The first one costs this many coins. */
+  cost: number;
+  /** Coins a second each one makes at full speed. */
+  rate: number;
+  /** One short line for the shop list. */
+  blurb: string;
+}
+
+/** The 8 kinds of potion-makers, cheapest first. Our own numbers: each costs about 13 to 15 times the last, makes about 7 times as much. */
+export const MAKERS: readonly MakerKind[] = [
+  { id: 'cauldron', name: 'Little cauldron', cost: 15, rate: 0.3, blurb: 'Bubbles away on the counter.' },
+  { id: 'herbs', name: 'Herb garden', cost: 200, rate: 3, blurb: 'Mint, sage and glow-leaf for every brew.' },
+  { id: 'mushrooms', name: 'Mushroom cellar', cost: 3000, rate: 24, blurb: 'Spotty mushrooms make fizzy potions.' },
+  { id: 'crystals', name: 'Crystal well', cost: 40_000, rate: 160, blurb: 'Sparkling water from deep underground.' },
+  { id: 'still', name: 'Bubbling still', cost: 600_000, rate: 1100, blurb: 'Brews a hundred bottles at once.' },
+  { id: 'library', name: 'Spell library', cost: 9_000_000, rate: 8000, blurb: 'Old spell books full of recipes.' },
+  { id: 'furnace', name: 'Dragon furnace', cost: 100_000_000, rate: 55_000, blurb: 'A sleepy dragon keeps the fire hot.' },
+  { id: 'tower', name: 'Floating tower', cost: 1_200_000_000, rate: 400_000, blurb: 'A whole tower of potions in the clouds.' },
+];
+
+/** Each one you own makes the next this many times dearer (15% more). */
+export const COST_GROWTH = 1.15;
+/** Owning this many of one kind doubles what that kind makes (each one passed doubles again). */
+export const MILESTONES: readonly number[] = [25, 50, 100, 150, 200];
+/** The most of one kind a shop can hold (keeps numbers sensible). */
+export const MAX_OWNED = 500;
+
+/** A right answer gives this many seconds of the shop's coins at once ... */
+export const BURST_SECONDS = 10;
+/** ... but never fewer than this many coins (so the first answers buy the first cauldron). */
+export const BURST_MIN = 3;
+/** Quick brew upgrades, bought with coins: each makes every right answer's burst longer. */
+export const QUICK_BREWS: readonly { cost: number; seconds: number }[] = [
+  { cost: 2000, seconds: 15 },
+  { cost: 200_000, seconds: 20 },
+  { cost: 20_000_000, seconds: 30 },
+];
+
+/** A right answer gives the shop this many seconds of magic (full speed) ... */
+export const MAGIC_PER_RIGHT = 15;
+/** ... and it holds at most this many seconds (10 minutes). */
+export const MAGIC_CAP = 10 * 60;
+/** Without magic, or while the game is closed, the shop sells at this share of full speed (James, 28 Nov 2026) ... */
+export const SLOW_SPEED = 0.01;
+/** ... for at most this many seconds after its magic ran out (8 hours: a weekend counts as one night). */
+export const SLOW_CAP = 8 * 3600;
+
+/** Moonstones in all = floor(cube root(all-time coins / this)). */
+export const STONE_DIVISOR = 100_000;
+/** Each moonstone makes every shop this much faster (10%). */
+export const STONE_BONUS = 0.1;
+/** Opening a new shop must add at least this many moonstones, and at least as many as you have. */
+export const NEW_SHOP_MIN = 10;
+
+/** An answer faster than this (from when the server sent the question) is marked but brings no coins. */
+export const TOO_QUICK_MS = 800;
+
+/** Hub points (inside the shared 40-a-day cap). */
+export const POINTS = {
+  /** One point for every this many right answers in a day ... */
+  rightPerPoint: 5,
+  /** ... up to this many points a day from answers. */
+  answerPointsPerDay: 10,
+  /** The first time a pupil ever grows a kind (after the first). */
+  newKind: 3,
+  /** Each new shop opened. */
+  newShop: 5,
+} as const;
+
+/** Questions the server makes and keeps at a time (a new batch when they are used up). */
+export const QUESTION_BATCH = 20;

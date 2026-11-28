@@ -1,0 +1,55 @@
+/**
+ * What Potion Shop's screens ask of the server: the calls of the `potion` function (shared/potion/handle.ts). The school's
+ * server is reached through src/data/potion.ts; the trial backend (./trial.ts) runs the same rules in the browser for the
+ * preview.
+ */
+import type { ShopAction } from '../../../shared/potion/engine';
+import type { ShopView } from '../../../shared/potion/handle';
+
+export type { ShopView };
+
+/** A reply to `act`: the new view, how many actions were done, and the answer's mark if one was sent. */
+export interface ActReply extends ShopView {
+  done: number;
+  marked?: { correct: boolean; answer: number; quick: boolean };
+}
+
+/** A reply to `load`: the view and what the shop sold since the last visit. */
+export interface LoadReply extends ShopView {
+  awayCoins: number;
+}
+
+export interface PotionBackend {
+  load(): Promise<LoadReply>;
+  act(version: number, actions: ShopAction[], answer?: { slot: number; value: number }): Promise<ActReply>;
+  guideSeen(): Promise<ShopView>;
+}
+
+export class PotionError extends Error {
+  constructor(message: string, readonly code?: string) {
+    super(message);
+  }
+}
+
+export interface Reply {
+  status: number;
+  body: Record<string, unknown>;
+}
+export type Send = (body: Record<string, unknown>) => Promise<Reply>;
+
+export function fromServer(send: Send): PotionBackend {
+  async function ask(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const r = await send(body);
+    if (r.status === 200) return r.body;
+    throw new PotionError(
+      typeof r.body.error === 'string' ? r.body.error : 'Something went wrong. Please try again soon.',
+      typeof r.body.code === 'string' ? r.body.code : undefined,
+    );
+  }
+  return {
+    load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
+    act: async (version, actions, answer) =>
+      (await ask({ type: 'act', version, actions, ...(answer ? { answer } : {}) })) as unknown as ActReply,
+    guideSeen: async () => (await ask({ type: 'guide-seen' })) as unknown as ShopView,
+  };
+}

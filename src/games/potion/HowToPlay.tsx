@@ -1,0 +1,41 @@
+/** How to play, on its own page. Every number is read from the game's settings (shared/potion/config.ts). */
+import { useEffect, useRef } from 'react';
+import {
+  BURST_SECONDS, COST_GROWTH, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MILESTONES, NEW_SHOP_MIN, POINTS, QUICK_BREWS, SLOW_CAP, SLOW_SPEED, STONE_BONUS,
+} from '../../../shared/potion/config';
+import { coinWords, timeWords } from '../../../shared/potion/engine';
+
+export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onReplayGuide: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  return (
+    <section className="ps-howto" aria-labelledby="ps-how-h">
+      <header className="ps-howto__top">
+        <h1 id="ps-how-h" className="ps-title" tabIndex={-1} ref={heading}>How to play</h1>
+        <button type="button" className="ps-btn" onClick={onBack}>Back to the shop</button>
+      </header>
+      <section>
+        <h2 className="ps-h2">Maths makes the magic</h2>
+        <p>Every right answer brings a burst of coins ({BURST_SECONDS} seconds of everything your shop makes) and <b>{MAGIC_PER_RIGHT} seconds of magic</b>. With magic your shop works at full speed. It can hold up to {timeWords(MAGIC_CAP)} of magic.</p>
+        <p>With no magic left, your shop still sells slowly ({Math.round(SLOW_SPEED * 100)}% speed), even when the game is closed, for up to {SLOW_CAP / 3600} hours. Come back to see what it sold! There is no clock on the questions: take your time and think.</p>
+      </section>
+      <section>
+        <h2 className="ps-h2">Grow your shop</h2>
+        <p>Spend coins on potion-makers. Each one makes coins by itself. Every one you own makes the next one {Math.round((COST_GROWTH - 1) * 100)}% dearer. Owning {MILESTONES.join(', ')} of one kind doubles what that kind makes each time.</p>
+        <ol className="ps-howto__kinds">
+          {MAKERS.map((m) => <li key={m.id}><b>{m.name}</b>: costs {coinWords(m.cost)} coins</li>)}
+        </ol>
+        <p>A new kind opens once you own one of the kind before it. <b>Quick brews</b> ({QUICK_BREWS.map((b) => coinWords(b.cost)).join(', ')} coins) make every right answer bring more.</p>
+      </section>
+      <section>
+        <h2 className="ps-h2">Moonstones and a new shop</h2>
+        <p>The more coins you make, the more moonstones you can earn. When a new shop would give you at least {NEW_SHOP_MIN} moonstones (and at least as many as you have), you can open one. You start again with no coins or makers, but every moonstone makes everything {Math.round(STONE_BONUS * 100)}% faster, for ever.</p>
+      </section>
+      <section>
+        <h2 className="ps-h2">Points</h2>
+        <p>1 point for every {POINTS.rightPerPoint} right answers (up to {POINTS.answerPointsPerDay} a day), {POINTS.newKind} the first time you grow each new kind, and {POINTS.newShop} for each new shop. Your shop is kept for good.</p>
+        <p><button type="button" className="ps-btn" onClick={onReplayGuide}>Show me again with Pip</button></p>
+      </section>
+    </section>
+  );
+}

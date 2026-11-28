@@ -1,0 +1,33 @@
+/**
+ * The Potion Shop preview: the whole game with no sign-in. The rules are the shared server rules, run by the trial backend
+ * in this page, and the pretend pupil's shop is kept in this browser.
+ * Run it: npx vite --config vite.potion-preview.config.ts
+ */
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { SoundProvider } from '../../src/sound';
+import { PotionGame } from '../../src/games/potion/PotionGame';
+import { trialBackend } from '../../src/games/potion/trial';
+import '../../src/styles.css';
+import './preview.css';
+
+const trial = trialBackend({ storageKey: 'potion-preview' });
+
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <StrictMode>
+    <SoundProvider>
+      <PotionGame
+        backend={trial.backend}
+        extra={(h) => (
+          <details className="psp-tools">
+            <summary>Preview tools</summary>
+            <p>Only in this preview. Nothing is saved to the school.</p>
+            <button type="button" onClick={() => { trial.tools.addCoins(1e4); h.reload(); }}>+10,000 coins</button>
+            <button type="button" onClick={() => { trial.tools.addCoins(1e8); h.reload(); }}>+100 million coins</button>
+            <button type="button" onClick={() => { trial.tools.restart(); h.reload(); }}>Start again as a new pupil</button>
+          </details>
+        )}
+      />
+    </SoundProvider>
+  </StrictMode>,
+);
