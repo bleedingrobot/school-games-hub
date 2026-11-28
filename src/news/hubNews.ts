@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-11-29',
     emoji: '🌟',
     title: 'New Goblin Storm trophy',
-    text: 'Evolve all 4 weapons in one run to win the Four Storms Star and the Full Power achievement!',
+    text: 'Evolve all 4 weapons in one run to win the Four Storms Star and Full Power!',
     game: 'goblinstorm',
   },
   {
