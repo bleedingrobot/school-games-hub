@@ -69,6 +69,10 @@
 .ps-scene__empty { color: #cdbfe6; font-style: italic; }
 .ps-next { margin: 0.4rem 0 0; padding: 0.5rem 0.7rem; border-radius: 12px; background: rgba(143, 227, 168, 0.14); border: 1px solid rgba(143, 227, 168, 0.5); font-weight: 700; }
 .ps-toast { margin: 0.6rem 0 0; padding: 0.5rem 0.8rem; border-radius: 12px; background: #ffe27a; color: #2a1600; font-weight: 900; animation: ps-pop 0.35s ease-out; }
+.ps-wizard { display: flex; align-items: center; gap: 0.6rem; width: 100%; margin: 0.5rem 0 0; padding: 0.55rem 0.8rem; border: 2px solid #c9a6ff; border-radius: 14px; background: linear-gradient(135deg, #5b2ea6, #2c1a5c); color: #fff; font: inherit; text-align: left; cursor: pointer; animation: ps-pop 0.35s ease-out, ps-glow 1.6s ease-in-out infinite; }
+.ps-wizard__hat { font-size: 1.8rem; }
+@keyframes ps-glow { 50% { box-shadow: 0 0 18px rgba(201, 166, 255, 0.8); } }
+@media (prefers-reduced-motion: reduce) { .ps-wizard { animation: none; } }
 .ps-today { margin: 0.6rem 0 0; color: #cdbfe6; font-size: 0.95rem; text-align: center; }
 
 /* The shared question card sits inside the middle column. */

@@ -19,6 +19,10 @@ import {
   SLOW_SPEED,
   STONE_BONUS,
   STONE_DIVISOR,
+  WIZARD_EVERY,
+  WIZARD_FIRST,
+  WIZARD_SECONDS,
+  WIZARD_STAY,
 } from './config';
 
 /** One pupil's shop, as the server saves it (`potion_shops.shop`). */
@@ -49,10 +53,12 @@ export interface Shop {
   best: number;
   /** When this was worked out to (milliseconds since 1970, server time). */
   at: number;
+  /** When the wizard next pops in (ms, server time); he visits every WIZARD_EVERY seconds from then. */
+  wizardAt: number;
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, magic: 0, slowUsed: SLOW_CAP, stones: 0, shops: 0, kinds: 0, right: 0, best: 0, at };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, magic: 0, slowUsed: SLOW_CAP, stones: 0, shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000 };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -77,6 +83,7 @@ export function parseShop(raw: unknown, at: number): Shop {
     right: whole(r.right, 100_000_000),
     best: finite(r.best),
     at: typeof r.at === 'number' && Number.isFinite(r.at) ? r.at : at,
+    wizardAt: typeof r.wizardAt === 'number' && Number.isFinite(r.wizardAt) ? r.wizardAt : at + WIZARD_FIRST * 1000,
   };
 }
 
@@ -313,4 +320,27 @@ export function applyActions(shop: Shop, actions: readonly ShopAction[]): { shop
     now = next;
   }
   return { shop: now, done: actions.length };
+}
+
+/** Is the wizard in the shop at `now`? (He comes every WIZARD_EVERY seconds from wizardAt and stays WIZARD_STAY.) */
+export function wizardHere(shop: Shop, now: number): boolean {
+  if (now < shop.wizardAt) return false;
+  return ((now - shop.wizardAt) / 1000) % WIZARD_EVERY < WIZARD_STAY;
+}
+
+/** Seconds until the wizard leaves (0 if he isn't here). */
+export function wizardLeft(shop: Shop, now: number): number {
+  if (!wizardHere(shop, now)) return 0;
+  return WIZARD_STAY - (((now - shop.wizardAt) / 1000) % WIZARD_EVERY);
+}
+
+/** Coins the wizard's challenge brings: WIZARD_SECONDS of full speed (at least 30 bursts' worth, so day one feels it). */
+export const wizardPrize = (shop: Shop): number => Math.max(speed(shop) * WIZARD_SECONDS, 30 * BURST_MIN * stoneBoost(shop.stones));
+
+/** The wizard's challenge was answered at `now`: a right one brings his prize; either way he leaves and comes back later. */
+export function wizardAnswer(shop: Shop, now: number, right: boolean): { shop: Shop; prize: number } {
+  const prize = right ? wizardPrize(shop) : 0;
+  const next = { ...shop, owned: [...shop.owned], wizardAt: now + WIZARD_EVERY * 1000 };
+  if (prize) earn(next, prize);
+  return { shop: next, prize };
 }

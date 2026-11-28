@@ -18,6 +18,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     <SoundProvider>
       <PotionGame
         backend={trial.backend}
+        trial
         extra={(h) => (
           <details className="psp-tools">
             <summary>Preview tools</summary>

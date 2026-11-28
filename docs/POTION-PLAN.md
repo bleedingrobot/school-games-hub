@@ -1,6 +1,6 @@
 # Potion Shop: plan (working title)
 
-**Status: H.1 to H.4 and H.5's art, voice and music LIVE and on for pupils 29 Nov 2026 NZ (PR #999 + switch-on). Wizard's challenge and moonstone decorations still to build.** Id `potion` (free), CSS prefix `.ps-`, function `potion`, migration number
+**Status: H.1 to H.4 and H.5's art, voice and music LIVE and on for pupils 29 Nov 2026 NZ (PR #999 + switch-on). Wizard's challenge LIVE 29 Nov 2026 NZ. Moonstone decorations not built.** Id `potion` (free), CSS prefix `.ps-`, function `potion`, migration number
 `20261129093319` (re-run `node scripts/migration-numbers.mjs` before the first migration; it will be stale by then).
 Simulator: `node scripts/potion-sim.mjs` (try `accuracy=0.6`, `answersPerMin=2`, `sessionsPerWeek=2`).
 

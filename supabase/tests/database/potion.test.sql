@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh potion, then scripts/scratch-test.sh potion supabase/tests/database/potion.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -47,6 +47,8 @@ select ok(not public.potion_save(pg_temp.id('0a'), 0, pg_temp.row(1, 0, 20)), '.
 select ok(public.potion_save(pg_temp.id('0a'), 1, pg_temp.row(5, 1, 2500000)), 'a save while the version matches');
 select ok(not public.potion_save(pg_temp.id('0a'), 1, pg_temp.row(8, 9, 1)), '... but not from a stale tab');
 select is(public.potion_load(pg_temp.id('0a')) -> 'version', '2'::jsonb, 'the version moved on');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'potion-shops'), 1, 'a first new shop wins the Potion Shop Trophy');
+select is((select count(*)::int from public.trophy_types where game = 'potion'), 1, 'Potion Shop has 1 trophy');
 select throws_ok($$ select public.potion_save(pg_temp.id('0a'), 2, '{"nope": 1}') $$, '22023', null, 'a row with no shop is refused');
 select pg_temp.reset();
 select is(public.potion_counts(pg_temp.id('0a')), '{"potion_kinds": 5, "potion_shops": 1, "potion_best": 2500000}'::jsonb, 'the achievements count kinds, new shops and the best shop');

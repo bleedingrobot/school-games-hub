@@ -154,7 +154,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
           : null;
     if (!actions || answer === null) return { status: 400, body: { error: "That couldn't be read." } };
 
-    const turn = takeTurn(had, { actions, answer }, now, nzDate(new Date(now)));
+    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined }, now, nzDate(new Date(now)));
     if (!turn.ok) return { status: 409, body: { error: 'That question has already been answered. Here is the next one.', code: 'moved' } };
     let next: Saved = { ...had, ...turn.kept };
     const batchSeed = had.batch?.seed;
@@ -165,7 +165,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
     }
     const r = await saveAndView(next, {
       done: turn.done,
-      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick } } : {}),
+      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick, ...(turn.marked.wizard !== undefined ? { wizard: turn.marked.wizard } : {}) } } : {}),
     });
     if (r === 'moved') return moved();
     if (r.status !== 200) return r;
