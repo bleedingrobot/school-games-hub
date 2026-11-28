@@ -29,7 +29,7 @@ import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
 import { playSound } from '../sounds';
-import { MakerArt, MoonstoneArt, PipArt } from './art';
+import { MakerArt, MoonstoneArt, PipArt, SHOP_BACK } from './art';
 import { PotionError, type ActReply, type PotionBackend, type ShopView } from './backend';
 import { HowToPlay } from './HowToPlay';
 import { HubButtons } from './HubButtons';
@@ -291,7 +291,7 @@ export function PotionGame({ backend, extra }: PotionGameProps) {
       )}
 
       <div className="ps-main">
-        <section className="ps-stage" aria-label="Your shop">
+        <section className="ps-stage" aria-label="Your shop" data-painted={SHOP_BACK ? true : undefined} style={SHOP_BACK ? { backgroundImage: `linear-gradient(rgba(20, 12, 36, 0.55), rgba(20, 12, 36, 0.7)), url(${SHOP_BACK})` } : undefined}>
           <div className="ps-coins">
             <span className="ps-coins__n" aria-live="off">{coinWords(shop.coins)}</span>
             <span className="ps-coins__w">coins</span>

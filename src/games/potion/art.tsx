@@ -1,9 +1,19 @@
 import type { ReactElement } from 'react';
+import { MAKERS } from '../../../shared/potion/config';
 
 /**
- * Potion Shop's drawn stand-ins (docs/POTION-ART-PLAN.md has the paintings that replace them): one small picture for
- * each maker kind, the moonstone and Pip the shop cat. Plain SVG shapes, so they scale and need no files.
+ * Potion Shop's pictures (docs/POTION-ART-PLAN.md): one for each maker kind, the moonstone, Pip the shop cat and the shop
+ * backdrop. A painting is used when there is one in art/paint/; otherwise the drawn SVG stand-in below shows.
  */
+const FILES = import.meta.glob('./art/paint/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const painted = (path: string): string | undefined => FILES[`./art/paint/${path}.webp`];
+
+/** The shop backdrop painting, if painted. */
+export const SHOP_BACK = painted('back/shop');
+
+const Img = ({ src, size }: { src: string; size: number }) => (
+  <img src={src} width={size} height={size} alt="" aria-hidden="true" draggable={false} style={{ objectFit: 'contain' }} />
+);
 
 const glass = '#d9e6f2';
 
@@ -96,10 +106,13 @@ const KINDS: ((s: number) => ReactElement)[] = [
 ];
 
 export function MakerArt({ kind, size = 40 }: { kind: number; size?: number }) {
-  return KINDS[kind]?.(size) ?? null;
+  const src = MAKERS[kind] && painted(`makers/${MAKERS[kind].id}`);
+  return src ? <Img src={src} size={size} /> : (KINDS[kind]?.(size) ?? null);
 }
 
 export function MoonstoneArt({ size = 22 }: { size?: number }) {
+  const src = painted('ui/moonstone');
+  if (src) return <Img src={src} size={size} />;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 2 L20 9 L12 22 L4 9 Z" fill="#cfe0ff" />
@@ -109,6 +122,8 @@ export function MoonstoneArt({ size = 22 }: { size?: number }) {
 }
 
 export function PipArt({ size = 64 }: { size?: number }) {
+  const src = painted('ui/pip');
+  if (src) return <Img src={src} size={size} />;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <path d="M14 20 L20 6 L28 18 Z" fill="#2c2433" />

@@ -1,0 +1,157 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. docs/POTION-ART-PLAN.md",
+  "game": "potion",
+  "filename_prefix": "potion/img",
+  "style": "p",
+  "styles": {
+    "p": "Warm storybook digital painting, soft painterly brushwork, rich jewel colours with gentle glowing magical light, rounded friendly shapes, cosy whimsical fantasy, children's picture book look, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters, real people, ugly",
+  "inbox": "~/dragon-art-inbox/potion-art",
+  "picks": "docs/potion-art/picks.json",
+  "art_dir": "src/games/potion/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "maker-cauldron",
+      "prompt": "A cosy magical potion-shop maker, a small round black iron cauldron on three stubby legs, bubbling bright mint-green potion with little floating bubbles and a soft green glow. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "cauldron",
+      "max": 384
+    },
+    {
+      "name": "maker-herbs",
+      "prompt": "A cosy magical potion-shop maker, a wooden window-box planter overflowing with magical herbs, curly green leaves, tiny glowing yellow flowers, a little watering can leaning on it. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "herbs",
+      "max": 384
+    },
+    {
+      "name": "maker-mushrooms",
+      "prompt": "A cosy magical potion-shop maker, a cluster of big red-capped toadstools with white spots growing from a mossy log, softly glowing, tiny lantern beside them. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "mushrooms",
+      "max": 384
+    },
+    {
+      "name": "maker-crystals",
+      "prompt": "A cosy magical potion-shop maker, a round stone wishing well with tall glowing blue and violet crystals growing up out of it, sparkles in the air. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "crystals",
+      "max": 384
+    },
+    {
+      "name": "maker-still",
+      "prompt": "A cosy magical potion-shop maker, a copper alchemy still: a round copper pot with a curly copper pipe dripping pink potion into a tall glass bottle, steam puffs. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "still",
+      "max": 384
+    },
+    {
+      "name": "maker-library",
+      "prompt": "A cosy magical potion-shop maker, a tall wooden bookcase crammed with colourful old spell books, a few books floating out by themselves with glowing pages. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "library",
+      "max": 384
+    },
+    {
+      "name": "maker-furnace",
+      "prompt": "A cosy magical potion-shop maker, a stone furnace with a fiery orange glow inside and a small friendly green dragon curled on top breathing a little flame into it. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "furnace",
+      "max": 384
+    },
+    {
+      "name": "maker-tower",
+      "prompt": "A cosy magical potion-shop maker, a slim purple wizard tower with a pointy roof and glowing yellow windows, floating on a fluffy white cloud. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "tower",
+      "max": 384
+    },
+    {
+      "name": "moonstone",
+      "prompt": "A single smooth glowing moonstone gem, pale blue and silver with a soft inner shimmer, a faceted diamond shape, a few tiny sparkles. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "ui",
+      "file": "moonstone",
+      "max": 256
+    },
+    {
+      "name": "pip",
+      "prompt": "Pip, a cute round fluffy black shop cat with big bright golden eyes, a small pink nose and a tiny purple wizard hat, sitting up and looking friendly and helpful, slightly facing right. Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        896,
+        1152
+      ],
+      "kind": "cut",
+      "folder": "ui",
+      "file": "pip",
+      "max": 512
+    },
+    {
+      "name": "back-shop",
+      "prompt": "The inside of a cosy little magic potion shop seen from the front: wooden shelves of colourful glowing potion bottles along the back wall, a wooden counter along the bottom, hanging dried herbs, warm candle light, a round window showing a starry evening sky, an empty calm middle area. Empty background scenery for a children's game, soft gentle colours so things placed on top stand out. Wide landscape. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "shop"
+    },
+    {
+      "name": "card",
+      "prompt": "A cosy little magic potion shop on a cobbled village street at dusk, a round wooden shop front with a big bay window full of glowing colourful potion bottles, a bubbling cauldron by the door with mint-green steam, a fluffy black cat in a tiny purple wizard hat sitting on the step, a small floating wizard tower on a cloud in the calm purple sky, warm lantern light, wide landscape picture for a game title card. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "potion"
+    }
+  ]
+}

@@ -74,6 +74,7 @@
 /* The shared question card sits inside the middle column. */
 .ps-ask { color: #1d1430; background: rgba(255, 255, 255, 0.92); grid-area: ask; }
 .ps-stage { grid-area: stage; }
+.ps-stage[data-painted] { background-size: cover; background-position: center; }
 .ps-list { grid-area: list; }
 .ps-ask .ps-today { color: #4c3a6a; }
 
