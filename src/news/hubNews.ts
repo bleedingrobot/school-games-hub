@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'potion-new-game-2026-11-29',
+    date: '2026-11-29',
+    emoji: '🧪',
+    title: 'New game: Potion Shop',
+    text: 'Brew potions with maths! Your shop keeps selling even while you are away.',
+    game: 'potion',
+  },
+  {
     id: 'bonkers-new-game-2026-11-29',
     date: '2026-11-29',
     emoji: '🥄',
