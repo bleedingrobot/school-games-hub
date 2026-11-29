@@ -86,7 +86,8 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onWorkshop, onHowT
       <header className="nj-top">
         <div className="nj-top__title">
           <h2 id="nj-map-h" className="nj-logo">Neon <span>Jump</span></h2>
-          <p className="nj-next" role="status">{step}</p>
+          <p className="nj-next" role="status">{loaded.goesLeft === 0 ? `That’s your goes for today. Come back tomorrow!` : step}</p>
+          {loaded.goesLeft !== null && loaded.goesLeft > 0 && <p className="nj-goes">{loaded.goesLeft} {loaded.goesLeft === 1 ? 'go' : 'goes'} left today</p>}
         </div>
         <div className="nj-top__buttons">
           <span className="nj-wallet" aria-label={`${progress.bits} bits, ${progress.gears} golden gears, ${chipsFound(progress)} of 30 data chips`}>

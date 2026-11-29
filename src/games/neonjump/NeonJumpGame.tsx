@@ -103,6 +103,7 @@ export function NeonJumpGame({ backend, extra, onServer = false, autoplay }: {
       setGuide(n === 1 && (replayGuide || (!p?.guideDone && finishes === 0)));
       setFirstTime(finishes === 0);
       setRun(r);
+      setLoaded((l) => (l && l.goesLeft !== null ? { ...l, goesLeft: Math.max(0, l.goesLeft - 1) } : l));
       setLevel(n);
       setScreen('play');
     } catch (e) {

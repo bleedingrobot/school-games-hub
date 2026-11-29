@@ -656,16 +656,40 @@ export class Scene {
       const feet = v.y(r + 1);
       const colour = state === 'done' ? '#62ff9a' : state === 'pad' ? '#ff3fd8' : state === 'cool' ? '#ff4d6d' : '#3ef0ff';
       const beat = inp.reduced ? 0.6 : 0.5 + 0.5 * Math.sin(time * 4);
+      const sh = T * 1.7;
       if (state === 'new' || state === 'pad') {
-        // The tall charging beam that can't be jumped over.
-        const g = ctx.createLinearGradient(0, feet - T * 5, 0, feet);
-        g.addColorStop(0, 'rgba(62, 240, 255, 0)');
-        g.addColorStop(1, state === 'pad' ? 'rgba(255, 63, 216, 0.28)' : 'rgba(62, 240, 255, 0.28)');
+        // A beam of streaming particles from the top of the station to the top of the map: crossing it anywhere asks.
+        const top = v.y(0);
+        const base = feet - sh;
+        const len = Math.max(0, base - top);
+        const rgb = state === 'pad' ? '255, 63, 216' : '62, 240, 255';
+        const g = ctx.createLinearGradient(0, top, 0, base);
+        g.addColorStop(0, `rgba(${rgb}, 0.06)`);
+        g.addColorStop(1, `rgba(${rgb}, 0.32)`);
         ctx.fillStyle = g;
-        ctx.fillRect(x - T * 0.45, feet - T * 5, T * 0.9, T * 5);
+        ctx.fillRect(x - T * 0.3, top, T * 0.6, len);
+        ctx.fillStyle = `rgba(${rgb}, ${0.5 + 0.3 * beat})`;
+        ctx.fillRect(x - T * 0.05, top, T * 0.1, len);
+        if (len > 0) {
+          const count = Math.max(6, Math.round(len / (T * (inp.reduced ? 1.6 : 0.55))));
+          const speed = inp.reduced ? 0 : T * 4.5;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let k = 0; k < count; k++) {
+            const seed = Math.sin(k * 12.9898 + c * 78.233) * 43758.5453;
+            const f = seed - Math.floor(seed);
+            const y = base - ((f * len + time * speed * (0.7 + 0.6 * f)) % len);
+            const sway = inp.reduced ? 0 : Math.sin(time * 3 + k * 1.7) * T * 0.16 * f;
+            const size = T * (0.05 + 0.07 * f);
+            ctx.fillStyle = k % 3 === 0 ? 'rgba(255, 255, 255, 0.9)' : `rgba(${rgb}, 0.85)`;
+            ctx.beginPath();
+            ctx.arc(x + sway + (f - 0.5) * T * 0.3, y, size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
       }
       glow(ctx, colour, x, feet - T * 0.8, T * 1.1, 0.35 + 0.3 * beat);
-      const sh = T * 1.7;
       if (stationArt) ctx.drawImage(stationArt, x - (sh * 209) / 320 / 2, feet - sh, (sh * 209) / 320, sh);
       else {
         ctx.fillStyle = 'rgba(30, 8, 50, 0.95)';
