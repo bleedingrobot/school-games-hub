@@ -2,7 +2,7 @@
  * The Neon Jump preview: the whole game with no sign-in. It never talks to the school's server: the rules are the shared
  * ones (shared/neonjump/server.ts), run by the trial backend in this page, and the pretend pupil is kept in this browser
  * so a reload carries on. Preview tools (not in the real game): open every level, extra bits, maths on or off, start again.
- * Run it: npx vite --config vite.neonjump-preview.config.ts
+ * Run it: PREVIEW=neonjump npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

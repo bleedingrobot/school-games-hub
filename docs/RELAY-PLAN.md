@@ -9,7 +9,7 @@
 - The finish shows races won by colour, a podium of pupils who won the most races, and shout-outs (far flyer, team helper, trouble maker, spark maker, hot streak).
 - Lanes use Toon Flap world 1 with bunting until the Stadium Sky is painted; music borrows Sky Climb's track.
 
-Try it: `npx vite --config vite.classlive-preview.config.ts`, open `?pick=relay`, "Be a pupil" to fly or answer.
+Try it: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts`, open `?pick=relay`, "Be a pupil" to fly or answer.
 
 James's idea (25 Nov 2026 NZ): "a flappy toon relay? They take turns flying. When one is flying, the others answer questions to grant benefits to their team and detriments to others, where kids get put in groups and groups compete against each other." A team Class Live game built on Toon Flap (docs/TOON-FLAP-PLAN.md: `shared/toonflap/` physics, levels, painted worlds and flyers) and the Class Live room (docs/CLASSLIVE-PLAN.md: lobby codes, big screen, pads, timers, Bella, rewards).
 
@@ -124,4 +124,4 @@ Bella as a sports commentator, team colours only: "And they're off!", "Red team 
 
 ## Files
 
-`shared/classlive/relay.ts`, `relayServer.ts`, `relayBot.ts`, `relay.test.ts`; `src/games/classlive/RelayScene.tsx` (big screen), `RelayPad.tsx` (iPad), `RelayCard.tsx` (setup card, lobby, How to play, How it works), `relayDraw.ts` (a lane, and `LanePlayer` that plays saved flaps), `relay.css`, `relayLines.ts` (Bella); `supabase/migrations/20261126000700_classlive_relay.sql`, `supabase/tests/database/classlive_relay.test.sql`. Try it (once built): `npx vite --config vite.classlive-preview.config.ts` (Toon Flap Relay card, "Be a pupil").
+`shared/classlive/relay.ts`, `relayServer.ts`, `relayBot.ts`, `relay.test.ts`; `src/games/classlive/RelayScene.tsx` (big screen), `RelayPad.tsx` (iPad), `RelayCard.tsx` (setup card, lobby, How to play, How it works), `relayDraw.ts` (a lane, and `LanePlayer` that plays saved flaps), `relay.css`, `relayLines.ts` (Bella); `supabase/migrations/20261126000700_classlive_relay.sql`, `supabase/tests/database/classlive_relay.test.sql`. Try it (once built): `PREVIEW=classlive npx vite --config vite.game-preview.config.ts` (Toon Flap Relay card, "Be a pupil").

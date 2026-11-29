@@ -54,4 +54,4 @@ As Four Corners: 1 point for joining, 3 for a right answer, a crown or a catch, 
 
 ## Files
 
-`shared/classlive/ghost.ts` (rules), `ghostServer.ts` (pupil steps), `ghostBot.ts` (memory `classlive_ghost_move` and pretend pupils), hooks in `server.ts` (`mutate`, `newSession`, join, look, routing), `rewards.ts`. Try it: `npx vite --config vite.classlive-preview.config.ts` (Ghost Tag card; "Be a pupil" to run with the arrow keys, Space for a question).
+`shared/classlive/ghost.ts` (rules), `ghostServer.ts` (pupil steps), `ghostBot.ts` (memory `classlive_ghost_move` and pretend pupils), hooks in `server.ts` (`mutate`, `newSession`, join, look, routing), `rewards.ts`. Try it: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts` (Ghost Tag card; "Be a pupil" to run with the arrow keys, Space for a question).

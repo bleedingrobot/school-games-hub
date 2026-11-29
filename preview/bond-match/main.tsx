@@ -1,7 +1,7 @@
 /**
  * A stand-alone copy of Bond Match, for trying it without signing in. Nothing is sent anywhere;
  * bests are kept in this browser only.
- * Build: npm run bond-match:preview. Or run it: npx vite --config vite.bond-match-preview.config.ts
+ * Build: npm run bond-match:preview. Or run it: PREVIEW=bond-match npx vite --config vite.game-preview.config.ts
  *
  * Add ?server=ok|cap|offline|none for the stand-in server, ?bests=1 for some saved stars.
  * Add ?suggest=teacher|own|auto|none for a made-up maths focus (teacher: Bonds to 100 for the class, the default; own: the

@@ -7,10 +7,10 @@ Bond Match is not in the live app. You try it in the stand-alone preview. Nothin
 From `~/projects/school-games-hub-bond-match` (branch `bond-match`):
 
 ```
-npx vite --config vite.bond-match-preview.config.ts
+PREVIEW=bond-match npx vite --config vite.game-preview.config.ts
 ```
 
-Open the address it prints. Open the same address on a phone on the same Wi-Fi with `npx vite --config vite.bond-match-preview.config.ts --host`.
+Open the address it prints. Open the same address on a phone on the same Wi-Fi with `PREVIEW=bond-match npx vite --config vite.game-preview.config.ts --host`.
 
 Handy extras on the address: `?seed=7` gives the same shuffle every game; `?mismatchMs=60000` keeps a wrong pair on show.
 

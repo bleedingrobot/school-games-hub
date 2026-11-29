@@ -6,7 +6,7 @@ Recon and decisions: [RECON.md](RECON.md).
 ## Phase 1: playable prototype (16 October 2026)
 
 **Where:** `/#/gem-keep` (signed in; not on the dashboard yet). Stand-alone copy without sign-in:
-`npx vite --config vite.gem-keep-preview.config.ts`, or build it with `npm run gem-keep:preview`.
+`PREVIEW=gem-keep npx vite --config vite.game-preview.config.ts`, or build it with `npm run gem-keep:preview`.
 
 **Built**
 

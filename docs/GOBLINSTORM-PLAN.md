@@ -203,7 +203,7 @@ After **every** merge: the Status line here, project memory, and the next prompt
   - `renderer.ts`, `fx.ts` and `look.ts` are the drawn stand-in art, pooled particles, glow, shake and the evolution flash.
   - `backend.ts` is the server shape stage 3 must meet (start, answer, finish), plus `standInBackend`, which marks in the browser and replays with `replayRun`.
   - `HubButtons.tsx` and `goblinstorm.css` (all `.gs-`).
-- **Preview:** `preview/goblinstorm/`, using a pretend focus of the times tables. Add `?mc=1` for pick-an-answer questions. To run it: `npx vite --config vite.goblinstorm-preview.config.ts`. To build it: `npm run goblinstorm:preview`.
+- **Preview:** `preview/goblinstorm/`, using a pretend focus of the times tables. Add `?mc=1` for pick-an-answer questions. To run it: `PREVIEW=goblinstorm npx vite --config vite.game-preview.config.ts`. To build it: `npm run goblinstorm:preview`.
 - **Recording:** steering is recorded only for real steps, in the order `replayRun` uses (end check, then waiting check, then step). Runs played in the preview, by keyboard and by touch, came back valid from the replay.
 - **Determinism:** `shared/goblinstorm/determinism.ts` plays every hero on every map with random steering and picks (540 state lines). `npm run goblinstorm:determinism` gives fingerprint `ba14927f` in Node, WebKit and Chromium (set `PLAYWRIGHT_DIR` to a folder with Playwright to include the browsers).
 - **Browser check** (Playwright on the Mac's GPU, at 1366×640, 1024×768, 820×1180, 844×390 and 390×844):

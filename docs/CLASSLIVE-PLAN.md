@@ -117,7 +117,7 @@ After the database stalled twice in one morning (Ghost Tag plus Showdown, then S
 - **Rules** `shared/classlive/stars.ts`: facts are read in many forms (`12 x 7 = 84`, `84 = 12×7`, decimals to 2 places), checked exactly in hundredths, and linked to the known fact: turn around, divide (any division whose multiplication links), double / halve (factors × or ÷ 2, 4, 8; "double one, halve the other" goes on Halve), tens (any × or ÷ 10, 100, 1000), near (a factor ± 1 or 2, or the answer ± one group), wild (any other true fact using the answer, or 2×, ½×, 10× it; not by adding 0 or × 1). Duplicates count as the same fact either way round (12 × 7 and 7 × 12), and make the star glow. One try per pupil every 1.5 s; 120 stars at most.
 - **Server** `shared/classlive/server.ts` (`classLiveStep`), Showdown's compare-and-swap pattern. Instead of a feed table, the projector listens to **one screen row** holding the whole picture and the last 40 numbered events, so a refresh never replays or loses anything. A timed session ends itself on the first step after time.
 - **Screens**: `Projector.tsx` + `StarSky.tsx` (setup, lobby with names flying in, the sky with seven arms, shooting stars, lit-arm lines, sky whale, supernova, spotlight with "how we know", finish with shout-outs), `Controller.tsx` (keypad and keyboard typing, feedback with the link and a nudge to the emptiest arm). Sounds are Web Audio (`audio.ts`), projector only.
-- **Test page**: `npx vite --config vite.classlive-preview.config.ts` (`?pretend=30`).
+- **Test page**: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts` (`?pretend=30`).
 - Tests: 4 (budget 8), plus `supabase/tests/database/classlive.test.sql`.
 
 ## Stage 2 results (24 Nov 2026 NZ)

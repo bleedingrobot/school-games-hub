@@ -26,4 +26,4 @@ James's second pick from the real-life games idea page (https://claude.ai/artifa
 - Bella: `LINES.rocketBoost/rocketEnd`, `ROCKET_MOON_LINES`, `HOWTO.rocket` (clips recorded).
 - Test `shared/classlive/rocket.test.ts`; pretend runners in `pretendClass.ts` (`rocketBot`).
 - Art: picker tile `pick/rocket` (`docs/rocket-art/config.json`); the big screen falls back to `back/star-sky`. Music falls back to Sky Climb's track until `rocket` and `rocket-hot` are made.
-- Preview: `npx vite --config vite.classlive-preview.config.ts`, `?pretend=20&pick=rocket`.
+- Preview: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts`, `?pretend=20&pick=rocket`.

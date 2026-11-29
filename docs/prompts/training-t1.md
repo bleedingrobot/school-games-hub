@@ -5,7 +5,7 @@ Where things are:
 - The plan is docs/TRAINING-PLAN.md. It is only in the main checkout (~/projects/school-games-hub/docs/TRAINING-PLAN.md) and isn't committed yet. Copy it into your worktree and make it your first commit, together with this prompt (docs/prompts/training-t1.md). Read the whole plan first. It is the source of truth, especially section 2 (the research ideas and what we do differently), sections 3–5 (what a student sees, the activities, the speed colours), section 12 (my answers) and section 13 (stages, T.1 is first).
 - Also read docs/MATHS-FOCUS-PLAN.md sections 3 and 12 for the ladder and the NZC times-table families (×2, ×5, ×10; then ×3, ×4, ×8; then ×6, ×9; then ×7; then ×11, ×12, each with division).
 - **Keep training separate.** Training has its own code and its own records (plan section 12, answer 1). Put the shared logic in a new `shared/training/` and the screens in a new `src/training/`. Don't change `shared/maths/`, any game, `record_fact_answers` or the database. The maths-focus branch is rebuilding `shared/maths/` right now, so writing your own small times-table and division fact list in `shared/training/config.ts` (in the NZC family order) is better than depending on it. Use the same key style (`mul:6x7`, `div:42/6`) so the two can be joined up later if I want.
-- Look at how the existing previews work (the `preview/` folders and `vite.preview.config.ts`, for example the Gem Keep and lord previews) and make `preview/training` the same way.
+- Look at how the existing previews work (the `preview/` folders and `vite.game-preview.config.ts` (PREVIEW=space), for example the Gem Keep and lord previews) and make `preview/training` the same way.
 
 Build T.1:
 

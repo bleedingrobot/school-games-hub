@@ -9,7 +9,7 @@ Build Stage 3 of **Class Showdown** (game id `showdown`) for School Games Hub (G
 **Read first**
 - `docs/SHOWDOWN-PLAN.md`: Decisions, sections 1, 3, 7 and "Stage 1 results" and "Stage 2 results".
 - `docs/game-guide/README.md`, then 3-files-and-clashes.md ("Full window"), 6-art-voice-cards.md, 7-testing.md.
-- What you build on: `shared/showdown/server.ts` (`RoomView`, `PlayerView`, `FeedEvent`), `src/games/showdown/link.ts` (`ShowdownLink`, `pretendLink`) and `liveLink.ts`, `TestScreens.tsx` (the bare test screens to replace), the preview (`vite.showdown-preview.config.ts`, `?pretend=30`).
+- What you build on: `shared/showdown/server.ts` (`RoomView`, `PlayerView`, `FeedEvent`), `src/games/showdown/link.ts` (`ShowdownLink`, `pretendLink`) and `liveLink.ts`, `TestScreens.tsx` (the bare test screens to replace), the preview (`vite.game-preview.config.ts` (PREVIEW=showdown), `?pretend=30`).
 
 **What to build**
 1. **Projector** `src/pages/TeacherShowdown.tsx` (route `/teacher/showdown` or the game's own page for teachers): full window, a slim teacher bar that folds away (class, mode, length, Start, Enrage, Pause, Mute, End), the lobby ("Join now!" with names flying in), 3-2-1 countdown, the battle, the final 30 seconds and the recap. Reloads straight back into a running round (`view`). Never shows a question or a wrong answer.

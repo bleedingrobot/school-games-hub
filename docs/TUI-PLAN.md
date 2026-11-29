@@ -254,7 +254,7 @@ Stages 1–4 are built on branch `tui`.
 - `src/games/tui`: `TuiGame`, `Goes`, `art.tsx`, `tui.css`, words, `voiceLines`, and 162 Kokoro `af_bella` clips in
   `public/voice/tui`.
 - `src/pages/TeacherTui.tsx`: the teacher page.
-- `preview/tui`: the preview. Run it with `npx vite --config vite.tui-preview.config.ts`.
+- `preview/tui`: the preview. Run it with `PREVIEW=tui npx vite --config vite.game-preview.config.ts`.
 
 Two small choices made while building:
 

@@ -1,7 +1,7 @@
 /**
  * The Potion Shop preview: the whole game with no sign-in. The rules are the shared server rules, run by the trial backend
  * in this page, and the pretend pupil's shop is kept in this browser.
- * Run it: npx vite --config vite.potion-preview.config.ts
+ * Run it: PREVIEW=potion npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

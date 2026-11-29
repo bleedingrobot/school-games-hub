@@ -27,7 +27,7 @@ Questions to James are on cards in the thread; the build follows my recommended 
 - Migration `20261127205117_classlive_mingle.sql`: activity row, trophy.
 - Bella: `LINES.mingleStop/mingleDance/mingleLeft/mingleEnd`, `MINGLE_SIZE_LINES`, `HOWTO.mingle` (clips recorded).
 - Test: second test in `shared/classlive/jail.test.ts`.
-- Preview: `npx vite --config vite.classlive-preview.config.ts`, `?pick=mingle`.
+- Preview: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts`, `?pick=mingle`.
 
 ## Art
 

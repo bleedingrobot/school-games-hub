@@ -43,10 +43,10 @@ Pure TypeScript functions only. The same seed and the same inputs must give exac
 **Not in this stage:** drawing, art, the worlds' twists (Stage 2), bots (Stage 2), the other arrows' behaviours (Stage 3), the server, migrations and points (Stage 4 onwards).
 
 ## A quick way to try it
-Make a very plain test page in `preview/archery/` (plus `vite.archery-preview.config.ts`) that draws the land as cells and the two archers as boxes. It has angle and power as **numbers** (buttons, sliders and keyboard), a wind number, a Fire button, and a "New land" button. Use plain shapes, with no art yet. Show **no aiming line**. It must never call the server. If it's easy, build it into a single file and publish it as a private Artifact so James can fire some arrows on his phone. Give him the link.
+Make a very plain test page in `preview/archery/` (plus `vite.game-preview.config.ts` (PREVIEW=archery)) that draws the land as cells and the two archers as boxes. It has angle and power as **numbers** (buttons, sliders and keyboard), a wind number, a Fire button, and a "New land" button. Use plain shapes, with no art yet. Show **no aiming line**. It must never call the server. If it's easy, build it into a single file and publish it as a private Artifact so James can fire some arrows on his phone. Give him the link.
 
 ## Going quickly
-James wants this to move fast. Once `config.ts` and `types.ts` are written and committed, you may use helper agents in parallel, each on its own files: for example one on `land.ts`, one on `shot.ts` and `damage.ts`, and one on `aim.ts` and the determinism script. Fit their work together and check it yourself. Helpers must not touch files outside `shared/archery/`, `preview/archery/`, `scripts/archery-*` and `vite.archery-preview.config.ts`.
+James wants this to move fast. Once `config.ts` and `types.ts` are written and committed, you may use helper agents in parallel, each on its own files: for example one on `land.ts`, one on `shot.ts` and `damage.ts`, and one on `aim.ts` and the determinism script. Fit their work together and check it yourself. Helpers must not touch files outside `shared/archery/`, `preview/archery/`, `scripts/archery-*` and `vite.game-preview.config.ts` (PREVIEW=archery).
 
 ## Before you say it's done
 - Run `npx vitest run shared/archery` while you work. Then run `npm run typecheck`, `npm run test:all` and `npm run build`. Say plainly if anything fails, with the output.

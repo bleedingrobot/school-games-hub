@@ -13,7 +13,7 @@
 ## Trying it
 
 - **Locally in the real site:** code switch on only on your computer: `const ON = false; export const myGameOn = () => ON || import.meta.env.VITE_<ID>_ON === 'true'` (copy `src/games/weka/switch.ts`), and `VITE_<ID>_ON=true` in `.env.local`. It talks to the **live** project, so save no test data there.
-- **Preview without sign-in:** `preview/<id>/main.tsx` with a fake pupil and a trial backend that runs your `shared/` rules in the browser (copy `preview/toonflap/`), built with `npx vite build --config vite.<id>-preview.config.ts`. It must never call the live server: give it a fixed fake focus and facts. Publishing it as a private Artifact works well for James to try on his phone.
+- **Preview without sign-in:** `preview/<id>/main.tsx` with a fake pupil and a trial backend that runs your `shared/` rules in the browser (copy `preview/toonflap/`), built with `PREVIEW=<id> npx vite build --config vite.game-preview.config.ts` (no config file of your own; an unusual one goes in `SPECIAL` there). It must never call the live server: give it a fixed fake focus and facts. Publishing it as a private Artifact works well for James to try on his phone.
 - **Simulator** (balance games): `scripts/<id>-sim.mjs` plays thousands of games with the shared rules.
 
 ## Screen checks: phone, iPad and laptop

@@ -25,7 +25,7 @@ src/pages/Teacher<Game>.tsx         your teacher panel (only if you need setting
 supabase/functions/<id>/            handler.ts, entry.ts, handler.test.ts (index.ts is built by the publish, not in git)
 supabase/migrations/<number>_<id>.sql      new files only
 supabase/tests/database/<id>.test.sql
-preview/<id>/ + vite.<id>-preview.config.ts
+preview/<id>/ (built by vite.game-preview.config.ts with PREVIEW=<id>; nothing to add)
 scripts/<id>-sim.mjs
 docs/<ID>-PLAN.md, docs/<ID>-ART-PLAN.md, docs/<id>-art/, docs/prompts/<id>-*.md
 public/voice/<id>/

@@ -43,7 +43,7 @@ Since the brief was written the hub also has **Wormholes & Black Holes** (Stage 
 | Deleting a student | `teacher_delete_student` deletes the profile; everything else cascades | New tables reference `profiles (id) on delete cascade` |
 | Tests | Vitest 5 + jsdom + Testing Library (`npm test`); pgTAP database tests in `supabase/tests/database/` (`npm run test:db`). `security.test.sql` lists every function and table **by hand** and must be updated | Same, plus engine tests that don't need a canvas (jsdom has none) |
 | Deploy | `.github/workflows/deploy.yml` runs typecheck, tests and build on every push to `main`. Migrations and functions are applied to the live project by hand (`supabase db query --linked -f …`, `functions deploy --no-verify-jwt --use-api`), only with James's yes | Same. Known flaky test: chess bot "medium beats easy" sometimes fails CI; rerun the failed job |
-| Phone preview | `vite.101-preview.config.ts` builds a stand-alone page that can be shown to James as a private claude.ai page | Same for Gem Keep (offered after Phase 1) |
+| Phone preview | `vite.game-preview.config.ts` (PREVIEW=101) builds a stand-alone page that can be shown to James as a private claude.ai page | Same for Gem Keep (offered after Phase 1) |
 | Docs | Brief in `docs/prompts/`, plan + results in `docs/`, a line in the Stages list in [PLAN.md](../PLAN.md) | Brief copied to `docs/prompts/gem-keep.md`; this file; Stage 11 line in PLAN.md |
 
 Nothing in the hub uses `<canvas>` yet. Gem Keep will be the first.

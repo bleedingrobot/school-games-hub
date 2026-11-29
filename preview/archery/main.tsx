@@ -6,7 +6,7 @@
  * "Two players on this screen": two pretend classmates (Ana and Ben) on one shared pretend server, with a switch at
  * the top to swap between them, so a classmate fight can be played from both sides (standIn.ts), and the pretend
  * teacher's Classmate fights switch for their class.
- * Run it: npx vite --config vite.archery-preview.config.ts. One file: see vite.archery-preview.config.ts.
+ * Run it: PREVIEW=archery npx vite --config vite.game-preview.config.ts. One file: see vite.game-preview.config.ts (PREVIEW=archery).
  */
 import { StrictMode, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
