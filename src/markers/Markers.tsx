@@ -21,6 +21,7 @@ export function ProgressMarkers() {
   const [search, setSearch] = useState('');
   const [data, setData] = useState<ReportPupil | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [otherYears, setOtherYears] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -76,6 +77,9 @@ export function ProgressMarkers() {
             </option>
           ))}
         </select>
+        <label className="markers__other">
+          <input type="checkbox" checked={otherYears} onChange={(e) => setOtherYears(e.target.checked)} /> Show other years
+        </label>
         {report && (
           <button type="button" className="button" onClick={() => window.print()}>
             Print
@@ -92,7 +96,7 @@ export function ProgressMarkers() {
           Loading…
         </p>
       )}
-      {report && <MarkerReportView report={report} today={nzToday()} />}
+      {report && <MarkerReportView report={report} today={nzToday()} otherYears={otherYears} />}
     </section>
   );
 }

@@ -35,7 +35,9 @@ it('lets a teacher pick any pupil in the school and shows the evidence for each 
   expect(within(tables).getByText(/18 of 18 facts secure · 54 answers, 100% right · last 20 Nov/)).toBeInTheDocument();
   expect(within(within(own).getByRole('article', { name: 'Y4.5' })).getByText('No evidence yet')).toBeInTheDocument();
   expect(within(within(own).getByRole('article', { name: 'Y4.14' })).getByText('The maths ladder has no step for this marker')).toBeInTheDocument();
-  // Another year's marker shows only because there is evidence for it.
+  // Other years are left off until the box is ticked, and then show only where there is evidence.
+  expect(screen.queryByRole('region', { name: 'Year 5' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Show other years' }));
   expect(within(screen.getByRole('region', { name: 'Year 5' })).getAllByRole('article')).toHaveLength(1);
   expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument();
 });

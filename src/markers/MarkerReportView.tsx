@@ -1,7 +1,8 @@
 /**
  * One pupil's progress marker report, as a page that also prints (the rules are in shared/report/markerEvidence.ts).
  * Every marker of the pupil's own year is shown, with the ladder steps that count towards it and the numbers behind
- * each; markers with nothing yet say so. Markers of other years show only where there is evidence.
+ * each; markers with nothing yet say so. Markers of other years are left off unless asked for, and then show only where
+ * there is evidence.
  */
 import { evidenceText, EVIDENCE, LEVEL_WORDS, markerSummary, type MarkerEvidence, type MarkerReport, type StepEvidence } from '../../shared/report/markerEvidence';
 import type { MarkerYear } from '../../shared/report/ladderMarkers';
@@ -58,13 +59,14 @@ function Marker({ m }: { m: MarkerEvidence }) {
   );
 }
 
-export function MarkerReportView({ report, today }: { report: MarkerReport; today?: string }) {
+/** `otherYears` adds the markers of other years that have evidence (James, 29 Nov 2026: own year only unless a box is ticked). */
+export function MarkerReportView({ report, today, otherYears: showOther = false }: { report: MarkerReport; today?: string; otherYears?: boolean }) {
   const { pupil, own } = report;
   const withEvidence = own.filter((m) => m.best !== 'none').length;
   const cannot = own.filter((m) => m.noStep).length;
   const yearName = pupil.year === null ? 'Year not set' : pupil.year === 0 ? 'New entrant' : `Year ${pupil.year}`;
   const yearWords = pupil.year !== null && pupil.yearBy === 'pupil' ? `Says ${yearName}` : yearName;
-  const otherYears = [...new Set(report.other.map((m) => m.marker.year))];
+  const otherYears = showOther ? [...new Set(report.other.map((m) => m.marker.year))] : [];
   return (
     <div className="mk-report">
       <header className="mk-head">
@@ -104,7 +106,7 @@ export function MarkerReportView({ report, today }: { report: MarkerReport; toda
           </div>
         </section>
       ) : (
-        <p className="mk-window">This pupil’s year isn’t set, so there are no own-year markers to list. Set it on the Students tab.</p>
+        <p className="mk-window">This pupil’s year isn’t set, so there are no own-year markers to list. Set it on the Students tab, or tick “Show other years”.</p>
       )}
 
       {otherYears.map((y) => (
