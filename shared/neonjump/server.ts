@@ -14,6 +14,7 @@
  *             than real time allows), counts the items, doors and stations itself, works out the time and medal, saves
  *             the run with the new progress, records the door answers, gives points for the day's first point runs
  *   workshop  {buy} | {wear: {slot, id}} -> WorkshopReply   buys or wears a look
+ *   guide     -> WorkshopReply   the guided first go is done (progress.guideDone = true), saved like a Workshop change
  *
  * Nothing that counts comes from the browser: not the time, the items, the lanes, the answers or the boss hits.
  *
@@ -268,6 +269,17 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
   if (!settings) return busy();
   if (!settings.enabled) return { status: 403, body: { error: 'Neon Jump isn’t switched on for your class yet.', code: 'off' } };
   const unlimited = settings.unlimited === true;
+
+  if (action === 'guide') {
+    const saved = await services.load(player);
+    if (saved === 'busy') return busy();
+    const next: Progress = { ...saved.progress, guideDone: true };
+    const done = await services.saveWorkshop(player, saved.version, next);
+    if (done === 'busy') return busy();
+    if (!done) return { status: 409, body: { error: 'Try again.', code: 'again' } };
+    const reply: WorkshopReply = { progress: next };
+    return ok(reply);
+  }
 
   if (action === 'workshop') {
     const saved = await services.load(player);

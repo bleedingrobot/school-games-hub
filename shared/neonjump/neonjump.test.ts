@@ -188,5 +188,8 @@ describe('Neon Jump server', () => {
     expect((await call('amy', { type: 'workshop', buy: 'shell-neon' })).body.code).toBe('bits');
     expect((await call('amy', { type: 'workshop', buy: 'visor-magenta' })).status).toBe(200);
     expect(services.data.players.amy.progress.owned).toContain('visor-magenta');
+    // The guided first go is saved as done.
+    expect((await call('amy', { type: 'guide' })).body).toMatchObject({ progress: { guideDone: true } });
+    expect(services.data.players.amy.progress.guideDone).toBe(true);
   });
 });
