@@ -6,8 +6,8 @@ import { tuiOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const TuiPlay = lazy(() => import('./TuiPlay').then((m) => ({ default: m.TuiPlay })));
-const TuiStudentPanel = lazy(() => import('../../pages/TeacherTui').then((m) => ({ default: m.TuiStudentPanel })));
-const TuiTeacherSettings = lazy(() => import('../../pages/TeacherTui').then((m) => ({ default: m.TuiTeacherSettings })));
+const TuiStudentPanel = lazy(() => import('../../teacher/junior/tui').then((m) => ({ default: m.TuiStudentPanel })));
+const TuiTeacherSettings = lazy(() => import('../../teacher/junior/tui').then((m) => ({ default: m.TuiTeacherSettings })));
 
 /** A blue-green tūī with a yellow scarf beside a kete tagged 10. */
 function TuiIcon({ size = 64 }: { size?: number }) {
@@ -57,7 +57,7 @@ export const tuisTenTree: GameDefinition = {
     useSummary: useTuiSummary,
     Settings: TuiTeacherSettings,
     StudentPanel: TuiStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherTui').then((m) => m.tuiStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/tui').then((m) => m.tuiStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('tui', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('tui', classId)),
