@@ -190,6 +190,19 @@
 .st-map { position: relative; width: min(100%, 460px, calc(100vh - 230px)); min-width: 260px; aspect-ratio: 1; flex: 0 0 auto; }
 .st-mapsvg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .st-mapinfo { flex: 1; min-width: 250px; }
+/* Wide screens: the Jump to… column on the left, the chart as big as the rest of the screen allows on the right. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .st-main--map { width: 100%; padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  .st-panel--map {
+    display: grid; grid-template-columns: minmax(300px, 360px) 1fr; column-gap: 18px; align-items: start;
+    grid-template-areas: 'head map' 'sub map' 'info map'; grid-template-rows: auto auto 1fr;
+  }
+  .st-panel--map > .st-h { grid-area: head; }
+  .st-panel--map > .st-sub { grid-area: sub; font-size: 0.9rem; }
+  .st-panel--map .st-mapwrap { display: contents; }
+  .st-panel--map .st-mapinfo { grid-area: info; min-width: 0; }
+  .st-panel--map .st-map { grid-area: map; justify-self: center; width: min(100%, calc(100dvh - var(--st-top, 60px) - 116px)); min-width: 420px; }
+}
 .st-planet {
   position: absolute; transform: translate(-50%, -50%); width: 46px; height: 46px; padding: 0;
   background: none; border: 2px solid transparent; border-radius: 50%; cursor: pointer; color: var(--st-ink);
