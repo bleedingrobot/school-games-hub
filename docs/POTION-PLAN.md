@@ -166,6 +166,13 @@ pay back more slowly and the milestones matter):
 **Teacher:** `progressColumns`: shop kind reached (1 to 8), new shops, right answers this week. `hardest` and `alerts` from the
 shared answers. Reset a pupil's shop from the teacher panel (asks first).
 
+**Screen (James, 29 Nov 2026, "Room A").** The whole game is one painting of the wizard's workshop
+(`art/paint/back/workshop.webp`, kept 16:9 so spots line up; blurred copy fills the rest of the window). Every kind owned
+stands on its own spot (`SPOTS` in PotionGame.tsx: wide x/y/h and upright px/py/ph), with its count, its rising "+coins"
+and a Buy button under it; the next kind shows as a grey shadow with its name and price. The big cauldron in the middle
+sends up the question bubbles. Coins, rate, magic and "Pop a bubble" sit in the top-left panel; the best buy and an
+"All makers" panel (the full list, ×10, Max, Quick brew, moonstones) sit at the bottom. Upright screens use their own spots.
+
 ## 6. Server, data and cost
 
 - **Server is the boss.** The shop's state is `{ coins, allTime, owned[8], busy, magic, stones, savedAt }`. Coins only come

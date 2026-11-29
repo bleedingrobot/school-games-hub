@@ -8,8 +8,9 @@ import { MAKERS } from '../../../shared/potion/config';
 const FILES = import.meta.glob('./art/paint/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const painted = (path: string): string | undefined => FILES[`./art/paint/${path}.webp`];
 
-/** The shop backdrop painting, if painted. */
-export const SHOP_BACK = painted('back/shop');
+/** The workshop the whole game happens in (Room A, James's pick, 29 Nov 2026), big and small, if painted. */
+export const WORKSHOP_BACK = painted('back/workshop');
+export const WORKSHOP_BACK_SMALL = painted('back/workshop-800');
 
 const Img = ({ src, size }: { src: string; size: number }) => (
   <img src={src} width={size} height={size} alt="" aria-hidden="true" draggable={false} style={{ objectFit: 'contain' }} />

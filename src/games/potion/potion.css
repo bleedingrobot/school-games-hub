@@ -37,72 +37,113 @@
 .ps-problem { background: rgba(255, 120, 120, 0.15); border-color: rgba(255, 140, 140, 0.6); }
 .ps-loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1rem; }
 
-/* ---------- three columns: the shop, the question, things to buy ---------- */
-.ps-main {
-  flex: 1; display: grid; gap: clamp(0.6rem, 1.5vw, 1.2rem); padding: 0 clamp(0.6rem, 2vw, 1.4rem) 1rem;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: start;
-  grid-template-areas: 'stage ask list';
+/* ---------- the workshop: one painting fills the window (James, 29 Nov 2026, Room A) ----------
+   .ps-room keeps the painting's 16:9 shape so each maker stands on its spot; the rest of the window shows the same
+   painting, blurred. On an upright screen the room fills the window and the makers use their upright spots. */
+.ps-window--workshop { overflow: hidden; }
+.ps-workshop { position: absolute; inset: 0; container-type: size; overflow: hidden; }
+.ps-workshop[data-painted]::before { content: ''; position: absolute; inset: -30px; background: var(--back-small) center / cover; filter: blur(18px) brightness(0.55); }
+.ps-room {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; container-type: size;
+  width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9;
 }
-.ps-stage, .ps-ask, .ps-list {
-  background: rgba(18, 10, 34, 0.6); border: 2px solid rgba(255, 255, 255, 0.14); border-radius: 20px; padding: clamp(0.7rem, 1.6vw, 1.1rem);
-  min-width: 0;
-}
-.ps-lit { border-color: #ffe27a; box-shadow: 0 0 0 4px rgba(255, 226, 122, 0.35), 0 0 30px rgba(255, 226, 122, 0.35); }
+.ps-workshop[data-painted] .ps-room { background: var(--back) center / cover; }
+.ps-workshop:not([data-painted]) .ps-room { background: radial-gradient(ellipse at 50% 100%, rgba(125, 240, 168, 0.25), transparent 60%); }
+.ps-room::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 5, 25, 0.4), rgba(10, 5, 25, 0) 30%, rgba(10, 5, 25, 0) 75%, rgba(10, 5, 25, 0.4)); }
 
-.ps-coins { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
-.ps-coins__n { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; color: #ffe27a; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255, 226, 122, 0.5); }
-.ps-coins__w { font-size: 1.2rem; font-weight: 800; color: #f3e6ff; }
-.ps-rate { margin: 0.1rem 0 0.6rem; color: #e7d9ff; font-variant-numeric: tabular-nums; }
+/* A maker in the room: feet on its spot, its count in a badge, its "+coins" rising from it. */
+.ps-spot { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -100%; z-index: 3; display: inline-flex;
+  filter: drop-shadow(0 0.6cqw 0.7cqw rgba(0, 0, 0, 0.45)); }
+.ps-spot__art img, .ps-spot__art svg { display: block; height: calc(var(--h) * 1cqw); width: auto; }
+.ps-spot[data-busy] .ps-spot__art { animation: ps-bob 1.6s ease-in-out infinite alternate; }
+.ps-spot:nth-child(2n)[data-busy] .ps-spot__art { animation-delay: -0.7s; }
+.ps-spot__count { position: absolute; right: -0.6cqw; top: -0.4cqw; min-width: 2.4em; padding: 0.05em 0.4em; border-radius: 999px; background: #6b3fb0;
+  border: 2px solid #fff; font-size: clamp(0.75rem, 1.4cqw, 1.4rem); font-weight: 900; text-align: center; z-index: 4; }
+/* Each maker's Buy button sits under it; the next kind to buy is a grey shadow whose button names it. */
+.ps-spot--ghost { filter: none; }
+.ps-spot--ghost .ps-spot__art { opacity: 0.55; filter: grayscale(1) brightness(0.5); }
+.ps-spot__buy { position: absolute; left: 50%; top: 100%; translate: -50% 0.2rem; z-index: 6; white-space: nowrap; cursor: pointer;
+  min-height: 32px; padding: 0.15em 0.7em; border-radius: 999px; font: inherit; font-size: clamp(0.75rem, 1.05cqw, 1.05rem); font-weight: 800;
+  background: linear-gradient(180deg, #8fe3a8, #3fae6a); color: #08240f; border: 2px solid #c8f5d4; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); }
+.ps-spot__buy:hover:not(:disabled) { border-color: #ffe27a; scale: 1.06; }
+.ps-spot__buy:disabled { cursor: default; background: rgba(25, 12, 45, 0.85); color: #cdbfe6; border-color: rgba(255, 255, 255, 0.35); }
+.ps-spot--ghost .ps-spot__buy:disabled { border-style: dashed; color: #ffe27a; }
 
-.ps-magic { display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem; border-radius: 14px; border: 2px solid transparent; }
-.ps-magic__bottle { position: relative; width: 34px; height: 52px; border-radius: 8px 8px 16px 16px; border: 3px solid #d9e6f2; overflow: hidden; background: rgba(255, 255, 255, 0.08); flex: none; }
-.ps-magic__bottle span { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #e3b5ff, #9b4dff); transition: height 0.25s linear; }
-.ps-magic__line { margin: 0; font-weight: 800; }
-.ps-magic[data-slow] .ps-magic__line { color: #ffc7a0; }
-
-.ps-scene { margin: 0.8rem 0; min-height: 170px; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; padding: 0.7rem; border-radius: 14px;
-  background: linear-gradient(180deg, rgba(90, 60, 40, 0.25), rgba(90, 60, 40, 0.55)); border-bottom: 6px solid #6b4a3a; }
-.ps-scene__kind { position: relative; display: inline-flex; }
-.ps-scene__kind[data-busy] { animation: ps-bob 1.6s ease-in-out infinite alternate; }
-.ps-scene__kind:nth-child(2n)[data-busy] { animation-delay: -0.7s; }
-.ps-scene__count { position: absolute; right: -6px; top: -6px; min-width: 24px; padding: 0 5px; border-radius: 999px; background: #6b3fb0; border: 2px solid #fff; font-size: 0.8rem; font-weight: 900; text-align: center; }
-.ps-scene__empty { color: #cdbfe6; font-style: italic; }
-.ps-next { margin: 0.4rem 0 0; padding: 0.5rem 0.7rem; border-radius: 12px; background: rgba(143, 227, 168, 0.14); border: 1px solid rgba(143, 227, 168, 0.5); font-weight: 700; }
-.ps-toast { margin: 0.6rem 0 0; padding: 0.5rem 0.8rem; border-radius: 12px; background: #ffe27a; color: #2a1600; font-weight: 900; animation: ps-pop 0.35s ease-out; }
-.ps-wizard { display: flex; align-items: center; gap: 0.6rem; width: 100%; margin: 0.5rem 0 0; padding: 0.55rem 0.8rem; border: 2px solid #c9a6ff; border-radius: 14px; background: linear-gradient(135deg, #5b2ea6, #2c1a5c); color: #fff; font: inherit; text-align: left; cursor: pointer; animation: ps-pop 0.35s ease-out, ps-glow 1.6s ease-in-out infinite; }
-.ps-wizard__hat { font-size: 1.8rem; }
-@keyframes ps-glow { 50% { box-shadow: 0 0 18px rgba(201, 166, 255, 0.8); } }
-@media (prefers-reduced-motion: reduce) { .ps-wizard { animation: none; } }
-.ps-today { margin: 0.6rem 0 0; color: #cdbfe6; font-size: 0.95rem; text-align: center; }
-
-/* The middle column: the big cauldron. Bubbles float up out of it; popping one brings up a question (James, 29 Nov 2026). */
-.ps-ask { grid-area: ask; text-align: center; }
-.ps-cauldron__title { margin: 0; }
-.ps-cauldron__note { margin: 0.3rem 0 0; color: #e7d9ff; font-weight: 700; }
-.ps-cauldron { position: relative; height: clamp(300px, 52vh, 460px); margin-top: 0.4rem; overflow: hidden; border-radius: 16px;
-  background: radial-gradient(ellipse at 50% 100%, rgba(125, 240, 168, 0.35), transparent 60%); }
-.ps-cauldron__pot { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 0 24px rgba(125, 240, 168, 0.55)); }
-.ps-bubble { position: absolute; bottom: 120px; padding: 0; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255, 255, 255, 0.85);
+/* The big cauldron in the middle; bubbles float up out of it, and popping one brings up a question. */
+.ps-bigpot { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 2.5cqw rgba(125, 240, 168, 0.6)); }
+.ps-bigpot img, .ps-bigpot svg { display: block; height: 30cqh; width: auto; }
+.ps-brewzone { position: absolute; left: 50%; translate: -50% 0; bottom: 30%; width: 22cqw; height: 58cqh; z-index: 4; border-radius: 30px; border: 3px solid transparent; }
+.ps-bubble { position: absolute; bottom: 0; padding: 0; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255, 255, 255, 0.85);
+  width: max(44px, calc(var(--s) * 1cqw)); aspect-ratio: 1;
   background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95) 0 12%, rgba(190, 255, 215, 0.55) 13% 45%, rgba(125, 240, 168, 0.35) 70%, rgba(80, 200, 140, 0.25));
   box-shadow: 0 0 18px rgba(125, 240, 168, 0.7); animation: ps-rise 7s linear infinite; }
-.ps-bubble:hover:not(:disabled), .ps-bubble:focus-visible { transform: scale(1.15); outline: 3px solid #ffe27a; outline-offset: 2px; }
+.ps-bubble:hover:not(:disabled), .ps-bubble:focus-visible { scale: 1.15; outline: 3px solid #ffe27a; outline-offset: 2px; }
 .ps-bubble:disabled { opacity: 0.35; cursor: default; }
-.ps-bubble--wizard { left: 44%; width: 84px; height: 84px; font-size: 2.6rem; border-color: #ffe27a; animation-duration: 24s;
+.ps-bubble--wizard { left: 38%; width: max(64px, 6cqw); display: grid; place-items: center; font-size: max(2rem, 3cqw); border-color: #ffe27a; animation-duration: 24s;
   background: radial-gradient(circle at 32% 30%, #fff 0 10%, rgba(255, 226, 122, 0.8) 11% 50%, rgba(201, 166, 255, 0.7)); box-shadow: 0 0 28px rgba(255, 226, 122, 0.9); }
 @keyframes ps-rise {
   0% { translate: 0 0; opacity: 0; }
   8% { opacity: 1; }
-  50% { translate: 14px -120px; }
+  50% { translate: 1cqw -26cqh; }
   90% { opacity: 1; }
-  100% { translate: -6px -260px; opacity: 0; }
+  100% { translate: -0.5cqw -50cqh; opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ps-bubble { animation: none; }
-  .ps-bubble:nth-child(2n) { bottom: 220px; }
+  .ps-bubble:nth-child(2n) { bottom: 30%; }
+  .ps-bubble:nth-child(3n) { bottom: 60%; }
 }
-.ps-stage { grid-area: stage; }
-.ps-stage[data-painted] { background-size: cover; background-position: center; }
-.ps-list { grid-area: list; }
+
+/* ---------- over the workshop: the bar, coins, notes, the bottom bar ---------- */
+.ps-window--workshop .ps-top { position: absolute; left: 0; right: 0; top: 0; z-index: 10; }
+.ps-hud { position: absolute; left: clamp(0.6rem, 1.5vw, 1.4rem); top: 4.2rem; z-index: 10; padding: 0.6rem 1rem 0.7rem; border-radius: 20px;
+  background: rgba(25, 12, 45, 0.75); border: 2px solid rgba(255, 226, 122, 0.45); backdrop-filter: blur(4px); max-width: min(26rem, 40vw); }
+.ps-lit { border-color: #ffe27a !important; box-shadow: 0 0 0 4px rgba(255, 226, 122, 0.35), 0 0 30px rgba(255, 226, 122, 0.35); }
+.ps-coins { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.ps-coins__n { font-size: clamp(1.8rem, 4vw, 3.4rem); font-weight: 900; color: #ffe27a; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255, 226, 122, 0.5); }
+.ps-coins__w { font-size: 1.2rem; font-weight: 800; color: #f3e6ff; }
+.ps-rate__stones { display: none; }
+.ps-rate { margin: 0.2rem 0 0.3rem; color: #e7d9ff; font-variant-numeric: tabular-nums; }
+.ps-magic { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem; border-radius: 14px; border: 2px solid transparent; }
+.ps-magic__bottle { position: relative; width: 26px; height: 40px; border-radius: 6px 6px 12px 12px; border: 3px solid #d9e6f2; overflow: hidden; background: rgba(255, 255, 255, 0.08); flex: none; }
+.ps-magic__bottle span { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #e3b5ff, #9b4dff); transition: height 0.25s linear; }
+.ps-magic__line { margin: 0; font-weight: 800; }
+.ps-magic[data-slow] .ps-magic__line { color: #ffc7a0; }
+.ps-stonebadge { position: absolute; right: clamp(0.6rem, 1.5vw, 1.4rem); top: 4.2rem; z-index: 10; margin: 0; display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.35rem 0.8rem; border-radius: 16px; background: rgba(25, 12, 45, 0.75); font-weight: 800; }
+
+.ps-notes { position: absolute; left: 50%; translate: -50% 0; top: 4.2rem; z-index: 9; width: min(34rem, calc(100% - 2 * min(26rem, 40vw) - 3rem));
+  min-width: min(22rem, calc(100% - 1.2rem));
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; pointer-events: none; }
+.ps-notes > * { pointer-events: auto; }
+.ps-hudhint { margin: 0.4rem 0 0; font-weight: 800; font-size: 0.95rem; color: #f3e6ff; }
+.ps-hint { margin: 0; padding: 0.4rem 0.9rem; border-radius: 14px; background: rgba(25, 12, 45, 0.75); font-weight: 800; }
+.ps-hint--wizard { border: 2px solid #c9a6ff; background: linear-gradient(135deg, rgba(91, 46, 166, 0.92), rgba(44, 26, 92, 0.92)); animation: ps-glow 1.6s ease-in-out infinite; }
+.ps-today { color: #cdbfe6; font-weight: 700; white-space: nowrap; }
+.ps-dayfull { color: #ffe27a; }
+@keyframes ps-glow { 50% { box-shadow: 0 0 18px rgba(201, 166, 255, 0.8); } }
+.ps-problem, .ps-away { margin: 0; padding: 0.4rem 0.8rem; border-radius: 12px; background: rgba(60, 40, 20, 0.92); border: 1px solid rgba(255, 226, 122, 0.6); }
+.ps-problem { background: rgba(80, 20, 30, 0.92); border-color: rgba(255, 140, 140, 0.7); }
+.ps-toast { margin: 0; padding: 0.5rem 0.8rem; border-radius: 12px; background: #ffe27a; color: #2a1600; font-weight: 900; animation: ps-pop 0.35s ease-out; }
+.ps-loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1rem; }
+
+.ps-bottom { position: absolute; left: 50%; translate: -50% 0; bottom: max(0.8rem, env(safe-area-inset-bottom)); z-index: 10; width: max-content; max-width: calc(100% - 1.2rem);
+  display: flex; gap: 0.6rem; align-items: center; justify-content: center; }
+.ps-next { margin: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.5rem 0.35rem 0.9rem; border-radius: 16px; min-height: 52px;
+  background: rgba(25, 12, 45, 0.86); border: 2px solid rgba(143, 227, 168, 0.6); font-weight: 800; }
+.ps-btn--makers { min-height: 52px; border-radius: 16px; background: linear-gradient(180deg, #7a4fd0, #4b2a8f); border-color: #c9a6ff; font-size: 1.05rem; white-space: nowrap; }
+
+/* The "All makers" list: a panel down the right (a sheet from the bottom on a phone). */
+.ps-drawer { position: absolute; right: 0; top: 0; bottom: 0; z-index: 30; width: min(440px, 100%); overflow-y: auto; overscroll-behavior: contain;
+  padding: 0.8rem 0.9rem 1.2rem; background: rgba(22, 12, 40, 0.96); border-left: 2px solid rgba(201, 166, 255, 0.5); box-shadow: -10px 0 30px rgba(0, 0, 0, 0.45);
+  animation: ps-slide 0.25s ease-out; }
+.ps-drawer__top { position: sticky; top: -0.8rem; z-index: 1; display: flex; align-items: center; gap: 0.6rem; margin: -0.8rem -0.9rem 0.6rem; padding: 0.6rem 0.9rem; background: rgba(22, 12, 40, 0.98); }
+.ps-drawer__top .ps-h2 { margin: 0; }
+.ps-drawer__coins { margin-left: auto; font-weight: 800; color: #f3e6ff; }
+.ps-drawer__coins b { color: #ffe27a; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+@keyframes ps-slide { from { translate: 30px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ps-drawer, .ps-hint--wizard { animation: none; } }
 
 .ps-makers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .ps-maker { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 0.6rem; align-items: center; padding: 0.5rem; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
@@ -123,9 +164,13 @@
 
 /* ---------- Pip's guide ---------- */
 .ps-guide {
-  position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 41;
+  position: absolute; left: 50%; bottom: calc(max(0.8rem, env(safe-area-inset-bottom)) + 64px); translate: -50% 0; z-index: 20;
   width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.8rem;
   border-radius: 18px; background: #fff7e0; color: #2a1747; border: 3px solid #ffe27a; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+/* Laptops: Pip sits bottom left, clear of the bubbles. */
+@media (min-width: 1101px) and (min-aspect-ratio: 1/1) {
+  .ps-guide { left: clamp(0.6rem, 1.5vw, 1.4rem); translate: none; width: min(440px, 30vw); }
 }
 .ps-guide p { margin: 0; flex: 1; font-weight: 700; }
 .ps-guide .ps-link { color: #6b3fb0; }
@@ -140,47 +185,53 @@
 @keyframes ps-bob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
 @keyframes ps-pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .ps-scene__kind[data-busy], .ps-toast { animation: none; }
+  .ps-spot[data-busy] .ps-spot__art, .ps-toast { animation: none; }
   .ps-magic__bottle span { transition: none; }
 }
 
-/* Laptops: Pip sits under the shop, clear of the keypad. */
-@media (min-width: 1101px) {
-  .ps-guide { left: clamp(0.6rem, 2vw, 1.4rem); transform: none; width: min(440px, 31vw); }
+/* Smaller landscape screens: notes sit right of the coins, not squeezed between them and the moonstones. */
+@media (max-width: 1200px) and (min-aspect-ratio: 1/1) {
+  .ps-notes { left: auto; right: clamp(0.6rem, 1.5vw, 1.4rem); translate: none; top: 7rem; width: min(30rem, calc(100% - min(26rem, 40vw) - 3rem)); min-width: 0; }
 }
-/* iPad: the question and the shop on the left, things to buy on the right; Pip in the page, above them. */
-@media (max-width: 1100px) {
-  .ps-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'ask list' 'stage list'; grid-template-rows: auto 1fr; }
-  .ps-guide { position: static; transform: none; width: auto; margin: 0 clamp(0.6rem, 2vw, 1.4rem) 0.6rem; box-shadow: none; }
+/* Upright screens (phones, an upright iPad): the room fills the window and the makers stand on their upright spots. */
+@media (max-aspect-ratio: 1/1) {
+  .ps-room { width: 100cqw; height: 100cqh; aspect-ratio: auto; }
+  .ps-workshop[data-painted] .ps-room { background: var(--back) 50% 100% / cover; }
+  .ps-spot { left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); }
+  .ps-spot__art img, .ps-spot__art svg { height: calc(var(--ph) * 1cqw); }
+  .ps-spot__count { font-size: 0.8rem; }
+  .ps-spot__buy { font-size: 0.72rem; min-height: 28px; padding: 0.1em 0.5em; }
+  .ps-bigpot { bottom: 9%; }
+  .ps-bigpot img, .ps-bigpot svg { height: min(24cqh, 46cqw); }
+  .ps-brewzone { width: 46cqw; height: 50cqh; bottom: calc(9% + min(18cqh, 34cqw)); }
+  .ps-bubble { width: max(44px, calc(var(--s) * 2.4cqw)); }
+  .ps-hud { max-width: none; right: auto; }
+  .ps-notes { top: 14rem; width: calc(100% - 1.2rem); min-width: 0; }
+  .ps-spot__buy { white-space: normal; width: max-content; max-width: 30cqw; line-height: 1.1; text-align: center; }
+  .ps-stonebadge { top: 4.2rem; }
 }
-/* Phones: one column: coins, the question, then the shop and things to buy. */
-.ps-coinbar { display: none; }
 @media (max-width: 700px) {
-  .ps-coinbar {
-    display: flex; align-items: baseline; gap: 0.4rem; position: sticky; top: 0; z-index: 20; margin: 0 0 0.5rem; padding: 0.4rem 0.9rem;
-    border-radius: 0 0 16px 16px; background: rgba(28, 14, 50, 0.92); border: 2px solid rgba(255, 226, 122, 0.45); color: #f3e6ff; font-weight: 800;
-    backdrop-filter: blur(6px);
-  }
-  .ps-coinbar b { display: inline-block; font-size: 1.5rem; font-weight: 900; color: #ffe27a; font-variant-numeric: tabular-nums; }
-  .ps-coinbar span { margin-left: auto; font-size: 0.85rem; color: #e7d9ff; }
-  .ps-cauldron { height: 250px; }
-  .ps-cauldron__pot svg, .ps-cauldron__pot img { width: 130px; height: 130px; }
-  .ps-bubble { bottom: 80px; }
-  .ps-main { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'ask' 'stage' 'list'; grid-template-rows: auto; }
   .ps-title { font-size: 1.25rem; }
-  .ps-top { padding-bottom: 0.2rem; flex-wrap: nowrap; gap: 0.35rem; }
+  .ps-top { flex-wrap: nowrap; gap: 0.35rem; }
   .ps-top .ps-btn { padding: 0.4rem 0.6rem; font-size: 0.85rem; }
-  .ps-scene { min-height: 150px; margin: 0.5rem 0; }
-  .ps-magic__bottle { width: 26px; height: 40px; }
-  .ps-coins__n { font-size: 2rem; }
+  .ps-hud { top: 3.6rem; right: 0.6rem; padding: 0.4rem 0.7rem 0.5rem; }
+  .ps-hudhint { font-size: 0.8rem; margin-top: 0.2rem; }
+  .ps-notes { top: 15.5rem; }
+  .ps-stonebadge { display: none; }
+  .ps-rate__stones { display: inline; }
+  .ps-coins__n { font-size: 1.9rem; }
+  .ps-rate, .ps-magic__line { font-size: 0.9rem; }
+  .ps-hint { font-size: 0.9rem; }
+  .ps-bottom { width: calc(100% - 1.2rem); }
+  .ps-next { flex: 1; min-width: 0; font-size: 0.85rem; padding-left: 0.6rem; }
+  .ps-btn--makers { padding: 0.4rem 0.7rem; font-size: 0.9rem; }
+  .ps-drawer { top: auto; height: 78%; width: 100%; border-left: 0; border-top: 2px solid rgba(201, 166, 255, 0.5); border-radius: 20px 20px 0 0; }
+  @keyframes ps-slide { from { translate: 0 40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 }
 
 /* Floating "+coins" (James, 29 Nov 2026): each kind sends up what it sells; a right answer sends a big burst and coins. */
-.ps-stage { position: relative; overflow: hidden; }
-.ps-stage > :not(.ps-floaters) { position: relative; z-index: 1; }
-.ps-floaters { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.ps-floaters--maker { overflow: visible; z-index: 3; }
-.ps-stage > .ps-scene { z-index: 2; }
+.ps-floaters { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.ps-floaters--maker { overflow: visible; z-index: 5; }
 .ps-float {
   position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-weight: 900; color: #ffe27a;
   text-shadow: 0 2px 0 #6b3a00, 0 0 10px rgba(255, 210, 90, 0.7); font-variant-numeric: tabular-nums;
@@ -212,4 +263,3 @@
   .ps-coins__n--bump { animation: none; }
   @keyframes ps-fade { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 }
-.ps-dayfull { color: #ffe27a; }

@@ -1,6 +1,7 @@
 /**
- * Potion Shop's screen (docs/POTION-PLAN.md sections 4 and 5). Full window: the shop's coins and magic, the question card
- * (always there), and the list of things to buy. The server is the boss: every reply replaces the shop; between replies
+ * Potion Shop's screen (docs/POTION-PLAN.md sections 4 and 5). Full window: one painting of the wizard's workshop, where
+ * every kind the pupil owns stands and sends up its coins, the big cauldron whose bubbles bring questions, the coins and
+ * magic in a corner, and the "All makers" list over the top. The server is the boss: every reply replaces the shop; between replies
  * the same rules (shared/potion/engine.ts) animate it from the server's clock. Buys go with the next answer, or on their
  * own a moment later.
  */
@@ -34,7 +35,7 @@ import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
 import { playSound } from '../sounds';
-import { MakerArt, MoonstoneArt, PipArt, SHOP_BACK } from './art';
+import { MakerArt, MoonstoneArt, PipArt, WORKSHOP_BACK, WORKSHOP_BACK_SMALL } from './art';
 import { PotionError, type ActReply, type PotionBackend, type ShopView } from './backend';
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
@@ -47,13 +48,29 @@ import './potion.css';
 /** Buys wait this long for an answer to travel with, then go on their own. */
 const BUY_SEND_MS = 1500;
 
-/** The bubbles rising from the cauldron: where each starts, how big, and how long it takes to float up. */
+/** The bubbles rising from the cauldron: where each starts (% across), how big (% of the room's width), and how long it takes to float up. */
 const BUBBLES = [
-  { x: 22, size: 58, secs: 6.5, delay: 0, hue: 0 },
-  { x: 58, size: 70, secs: 7.5, delay: -2.4, hue: 170 },
-  { x: 38, size: 50, secs: 6, delay: -4.1, hue: 260 },
-  { x: 70, size: 54, secs: 7, delay: -5.6, hue: 300 },
-  { x: 12, size: 46, secs: 8, delay: -3.2, hue: 60 },
+  { x: 22, size: 4.2, secs: 6.5, delay: 0, hue: 0 },
+  { x: 58, size: 5, secs: 7.5, delay: -2.4, hue: 170 },
+  { x: 38, size: 3.6, secs: 6, delay: -4.1, hue: 260 },
+  { x: 70, size: 3.9, secs: 7, delay: -5.6, hue: 300 },
+  { x: 12, size: 3.4, secs: 8, delay: -3.2, hue: 60 },
+];
+
+/**
+ * Where each maker stands in the workshop painting, in MAKERS order: x and y (its feet) as % of the room, h its height as
+ * % of the room's width. x/y/h for a wide screen (the painting as it is); px/py/ph for an upright phone or iPad, where only
+ * the middle of the painting shows.
+ */
+const SPOTS = [
+  { x: 34, y: 82, h: 5.8, px: 16, py: 86, ph: 13 }, // little cauldron
+  { x: 10, y: 56, h: 6.3, px: 16, py: 44, ph: 15 }, // herb garden
+  { x: 13, y: 92, h: 8.1, px: 16, py: 72, ph: 16 }, // mushroom cellar
+  { x: 24, y: 72, h: 7.5, px: 16, py: 58, ph: 15 }, // crystal well
+  { x: 86, y: 60, h: 9.4, px: 84, py: 72, ph: 17 }, // bubbling still
+  { x: 73, y: 74, h: 13.1, px: 84, py: 58, ph: 17 }, // spell library
+  { x: 88, y: 86, h: 10.6, px: 84, py: 86, ph: 16 }, // dragon furnace
+  { x: 18, y: 40, h: 9.4, px: 84, py: 44, ph: 16 }, // floating tower
 ];
 
 export interface PotionGameProps {
@@ -88,6 +105,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const [wizardOn, setWizardOn] = useState(false);
   /** A bubble was popped: its question is up (James, 29 Nov 2026: pop bubbles from the cauldron for questions). */
   const [asking, setAsking] = useState(false);
+  /** The "All makers" list, over the workshop. */
+  const [drawer, setDrawer] = useState(false);
   const [, setTick] = useState(0);
 
   // The server's shop at its reply, and how far the server's clock is from this one.
@@ -321,25 +340,113 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const stonesNext = coinsForNewShop(shop);
   const lit = (spot: string) => (guideStep && GUIDE.find((g) => g.id === guideStep)?.spot === spot ? ' ps-lit' : '');
 
+  const nextKind = shop.kinds < MAKERS.length && kindOpen(shop, shop.kinds) ? shop.kinds : -1;
+  /** The bottom bar's Buy button: only for a step that is one tap. */
+  const stepBuy: ShopAction | null = step?.kind === 'buy' ? { buy: step.maker, n: 1 } : step?.kind === 'brew' ? { brew: true } : null;
+  const backs = WORKSHOP_BACK ? { ['--back' as string]: `url(${WORKSHOP_BACK})`, ['--back-small' as string]: `url(${WORKSHOP_BACK_SMALL ?? WORKSHOP_BACK})` } : undefined;
+
   return (
-    <div className="ps-window">
+    <div className="ps-window ps-window--workshop" style={backs}>
+      {/* One big picture of the wizard's workshop (James, 29 Nov 2026): what the pupil builds stands in the room, and each
+          maker sends up its own "+coins". The cauldron in the middle bubbles with questions. */}
+      <div className="ps-workshop" data-painted={WORKSHOP_BACK ? true : undefined}>
+        <section className="ps-room" aria-label="Your workshop">
+          <FloaterLayer floaters={floaters} />
+          {MAKERS.map((m, i) => {
+            const s = SPOTS[i];
+            const spot = { ['--x' as string]: s.x, ['--y' as string]: s.y, ['--h' as string]: s.h, ['--px' as string]: s.px, ['--py' as string]: s.py, ['--ph' as string]: s.ph };
+            const owned = shop.owned[i];
+            if (owned === 0 && i !== nextKind) return null;
+            const price = costOf(i, owned);
+            // Each maker has its Buy button right under it in the room (James, 29 Nov 2026: "get this onto the picture").
+            const buyIt = (
+              <button
+                type="button" className="ps-spot__buy" disabled={price > shop.coins || owned >= MAX_OWNED} onClick={() => buy({ buy: i, n: 1 })}
+                aria-label={`Buy a ${m.name.toLowerCase()} for ${coinWords(Math.ceil(price))} coins`}
+              >
+                {owned === 0 ? `${m.name} · ` : 'Buy · '}{coinWords(Math.ceil(price))}
+              </button>
+            );
+            return (
+              <span key={m.id} className={owned > 0 ? 'ps-spot' : 'ps-spot ps-spot--ghost'} style={spot} data-busy={(owned > 0 && shop.magic > 0) || undefined}>
+                <span className="ps-spot__art" role="img" aria-label={owned > 0 ? `${m.name}: ${owned}` : `${m.name}, not bought yet`}><MakerArt kind={i} size={96} /></span>
+                {owned > 0 && <FloaterLayer floaters={floaters} maker={i} />}
+                {owned > 0 && <span className="ps-spot__count" aria-hidden="true">{owned}</span>}
+                {buyIt}
+              </span>
+            );
+          })}
+
+          <div className={`ps-brewzone${lit('question')}`}>
+            {!dayFull && BUBBLES.map((b, i) => (
+              <button
+                key={i} type="button" className="ps-bubble"
+                style={{ left: `${b.x}%`, animationDelay: `${b.delay}s`, animationDuration: `${b.secs}s`, ['--s' as string]: b.size, filter: `hue-rotate(${b.hue}deg) saturate(1.6)` }}
+                aria-label="Pop a bubble for a maths question" onClick={() => popBubble(false)} disabled={asking}
+              />
+            ))}
+            {wizardIn && (
+              <button type="button" className="ps-bubble ps-bubble--wizard" aria-label="The wizard's bubble: take his challenge" onClick={() => popBubble(true)} disabled={asking}>
+                <span aria-hidden="true">🧙</span>
+              </button>
+            )}
+          </div>
+          <span className="ps-bigpot" aria-hidden="true"><MakerArt kind={0} size={260} /></span>
+        </section>
+      </div>
+
       <header className="ps-top">
         <HubButtons />
         <h1 className="ps-title">Potion Shop</h1>
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
       </header>
 
-      {/* On a phone the shop sits below the cauldron, so its coins also show in a bar that stays at the top (James, 29 Nov 2026). */}
-      <div className="ps-coinbar" aria-hidden="true">
-        <b key={bump} className={bump ? 'ps-coins__n--bump' : undefined}>{coinWords(shop.coins)}</b> coins
-        <span>{rateWords(shown)} a second</span>
+      <div className="ps-hud">
+        <div className="ps-coins">
+          <span key={bump} className={`ps-coins__n${bump ? ' ps-coins__n--bump' : ''}`} aria-live="off">{coinWords(shop.coins)}</span>
+          <span className="ps-coins__w">coins</span>
+        </div>
+        <p className="ps-rate">{rateWords(shown)} coins a second{shop.magic > 0 || perSecond === 0 ? '' : ' (slow speed)'}{shop.stones > 0 && <span className="ps-rate__stones"> · {shop.stones} moonstones</span>}</p>
+        <div className={`ps-magic${lit('magic')}`} data-slow={(shop.magic <= 0 && perSecond > 0) || undefined}>
+          <div className="ps-magic__bottle" aria-hidden="true"><span style={{ height: `${(shop.magic / MAGIC_CAP) * 100}%` }} /></div>
+          <p className="ps-magic__line">{perSecond === 0 ? 'Right answers fill this with magic.' : magicLine(shop.magic)}</p>
+        </div>
+        {!dayFull && <p className="ps-hudhint">Pop a bubble: +{coinWords(burstOf(shop))} coins and {MAGIC_PER_RIGHT} s of full speed. <span className="ps-today">{view.rightToday} of {RIGHT_PER_DAY} right today</span></p>}
       </div>
-      {problem && <p className="ps-problem" role="alert">{problem} <button type="button" className="ps-link" onClick={() => setProblem('')}>OK</button></p>}
-      {awayCoins >= 1 && (
-        <p className="ps-away" role="status">
-          While you were away your shop made <b>{coinWords(awayCoins)} coins</b>. <button type="button" className="ps-link" onClick={() => setAwayCoins(0)}>Nice!</button>
-        </p>
+      {shop.stones > 0 && (
+        <p className="ps-stonebadge" data-stones={shop.stones}><MoonstoneArt size={30} /> {shop.stones} moonstones</p>
       )}
+
+      <div className="ps-notes">
+        {dayFull ? (
+          <p className="ps-hint ps-dayfull">That’s {RIGHT_PER_DAY} right answers today, the most for one day! Your shop keeps selling. New bubbles come tomorrow.</p>
+        ) : wizardIn && !asking ? (
+          <p className="ps-hint ps-hint--wizard"><b>The wizard is here!</b> Pop his gold bubble: +{coinWords(wizardPrize(shop))} coins. He leaves in {Math.ceil(wizardLeft(shop, now))} s.</p>
+        ) : null}
+        {problem && <p className="ps-problem" role="alert">{problem} <button type="button" className="ps-link" onClick={() => setProblem('')}>OK</button></p>}
+        {awayCoins >= 1 && (
+          <p className="ps-away" role="status">
+            While you were away your shop made <b>{coinWords(awayCoins)} coins</b>. <button type="button" className="ps-link" onClick={() => setAwayCoins(0)}>Nice!</button>
+          </p>
+        )}
+        {toast && <p className="ps-toast" role="status">{toast}</p>}
+        {/* Achievements and the trophy come from what the server saved: ask only when a count they use moves. */}
+        <AchievementPop games={['potion']} watch={earnKey} off={trial} />
+        <TrophyWonLine games={['potion']} watch={earnKey} off={trial} />
+      </div>
+
+      <div className="ps-bottom">
+        {step && (
+          <p className={`ps-next${lit('shop')}`}>
+            <span>{nextStepLine(step)}</span>
+            {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
+            {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => { setDrawer(true); setConfirmShop(true); }}>Open it</button>}
+          </p>
+        )}
+        <button type="button" className={`ps-btn ps-btn--makers${lit('shop')}`} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}>
+          <span aria-hidden="true">🧪</span> All makers
+        </button>
+      </div>
 
       {guideStep && (
         <aside className="ps-guide" aria-live="polite">
@@ -359,80 +466,29 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         </aside>
       )}
 
-      <div className="ps-main">
-        <section className="ps-stage" aria-label="Your shop" data-painted={SHOP_BACK ? true : undefined} style={SHOP_BACK ? { backgroundImage: `linear-gradient(rgba(20, 12, 36, 0.55), rgba(20, 12, 36, 0.7)), url(${SHOP_BACK})` } : undefined}>
-          <FloaterLayer floaters={floaters} />
-          <div className="ps-coins">
-            <span key={bump} className={`ps-coins__n${bump ? ' ps-coins__n--bump' : ''}`} aria-live="off">{coinWords(shop.coins)}</span>
-            <span className="ps-coins__w">coins</span>
-          </div>
-          <p className="ps-rate">{rateWords(shown)} coins a second{shop.magic > 0 || perSecond === 0 ? '' : ' (slow speed)'}</p>
-          <div className={`ps-magic${lit('magic')}`} data-slow={(shop.magic <= 0 && perSecond > 0) || undefined}>
-            <div className="ps-magic__bottle" aria-hidden="true"><span style={{ height: `${(shop.magic / MAGIC_CAP) * 100}%` }} /></div>
-            <p className="ps-magic__line">{perSecond === 0 ? 'Right answers fill this with magic.' : magicLine(shop.magic)}</p>
-          </div>
-          <div className="ps-scene" aria-hidden="true">
-            {MAKERS.map((m, i) => (shop.owned[i] > 0 ? (
-              <span key={m.id} className="ps-scene__kind" data-busy={shop.magic > 0 || undefined}>
-                <MakerArt kind={i} size={48} />
-                <FloaterLayer floaters={floaters} maker={i} />
-                <span className="ps-scene__count">{shop.owned[i]}</span>
-              </span>
-            ) : null))}
-            {shop.kinds === 0 && <span className="ps-scene__empty">An empty shop, ready for its first cauldron.</span>}
-          </div>
-          {wizardIn && !asking && (
-            <button type="button" className="ps-wizard" onClick={() => popBubble(true)}>
-              <span className="ps-wizard__hat" aria-hidden="true">🧙</span>
-              <span><b>The wizard is here!</b> Tap for his challenge: +{coinWords(wizardPrize(shop))} coins. He leaves in {Math.ceil(wizardLeft(shop, now))} s.</span>
-            </button>
-          )}
-          {step && <p className="ps-next">{nextStepLine(step)}</p>}
-          {toast && <p className="ps-toast" role="status">{toast}</p>}
-        </section>
+      {asking && (
+        <QuestionModal
+          key={questionKey}
+          question={{ ...view.question, id: view.question.slot }}
+          title={wizardOn ? 'Wizard’s challenge' : 'Brew with maths'}
+          note={wizardOn
+            ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
+            : `A right answer: +${coinWords(burstOf(shop))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`}
+          onSubmit={onSubmit}
+          onDone={onDone}
+          onClose={closeQuestion}
+          closeLabel="Back to the shop"
+          spot="Potion Shop"
+        />
+      )}
 
-        <section className={`ps-ask${lit('question')}`} aria-label="Brew with maths">
-          <h2 className="ps-h2 ps-cauldron__title">Brew with maths</h2>
-          {dayFull ? (
-            <p className="ps-cauldron__note ps-dayfull">That’s {RIGHT_PER_DAY} right answers today, the most for one day! Your shop keeps selling. New bubbles come tomorrow.</p>
-          ) : <p className="ps-cauldron__note">Pop a bubble for a question. A right answer: +{coinWords(burstOf(shop))} coins and {MAGIC_PER_RIGHT} seconds of full speed.</p>}
-          <div className="ps-cauldron">
-            {!dayFull && BUBBLES.map((b, i) => (
-              <button
-                key={i} type="button" className="ps-bubble" style={{ left: `${b.x}%`, animationDelay: `${b.delay}s`, animationDuration: `${b.secs}s`, width: b.size, height: b.size, filter: `hue-rotate(${b.hue}deg) saturate(1.6)` }}
-                aria-label="Pop a bubble for a maths question" onClick={() => popBubble(false)} disabled={asking}
-              />
-            ))}
-            {wizardIn && (
-              <button type="button" className="ps-bubble ps-bubble--wizard" aria-label="The wizard's bubble: take his challenge" onClick={() => popBubble(true)} disabled={asking}>
-                <span aria-hidden="true">🧙</span>
-              </button>
-            )}
-            <span className="ps-cauldron__pot"><MakerArt kind={0} size={190} /></span>
+      {drawer && (
+        <section className="ps-drawer" aria-label="Potion-makers">
+          <div className="ps-drawer__top">
+            <h2 className="ps-h2">Potion-makers</h2>
+            <span className="ps-drawer__coins"><b>{coinWords(shop.coins)}</b> coins</span>
+            <button type="button" className="ps-btn ps-btn--small" onClick={() => setDrawer(false)}>Close</button>
           </div>
-          {asking && (
-            <QuestionModal
-              key={questionKey}
-              question={{ ...view.question, id: view.question.slot }}
-              title={wizardOn ? 'Wizard’s challenge' : 'Brew with maths'}
-              note={wizardOn
-                ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
-                : `A right answer: +${coinWords(burstOf(shop))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`}
-              onSubmit={onSubmit}
-              onDone={onDone}
-              onClose={closeQuestion}
-              closeLabel="Back to the shop"
-              spot="Potion Shop"
-            />
-          )}
-          <p className="ps-today">Right answers today: {view.rightToday} of {RIGHT_PER_DAY}</p>
-          {/* Achievements and the trophy come from what the server saved: ask only when a count they use moves. */}
-          <AchievementPop games={['potion']} watch={earnKey} off={trial} />
-          <TrophyWonLine games={['potion']} watch={earnKey} off={trial} />
-        </section>
-
-        <section className={`ps-list${lit('shop')}`} aria-label="Buy potion-makers">
-          <h2 className="ps-h2">Potion-makers</h2>
           <ul className="ps-makers">
             {MAKERS.map((m, i) => {
               const open = kindOpen(shop, i);
@@ -496,8 +552,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           </div>
           {extra?.({ reload: () => void load() })}
         </section>
-      </div>
-
+      )}
     </div>
   );
 }
