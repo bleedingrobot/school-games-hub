@@ -160,7 +160,7 @@ export function evidenceText(e: StepEvidence): string {
 
 /** A marker in a line: "Strong evidence on 3 of 11 steps", "Started only", "No evidence yet". */
 export function markerSummary(m: MarkerEvidence): string {
-  if (m.noStep) return 'The maths ladder has no step for this marker';
+  if (m.noStep) return m.related.some((e) => e.level !== 'none') ? 'No step counts as direct evidence. Related steps are below.' : 'No step counts as direct evidence';
   const count = (level: EvidenceLevel) => m.steps.filter((e) => e.level === level).length;
   const of = `of ${m.steps.length} ${m.steps.length === 1 ? 'step' : 'steps'}`;
   if (m.best === 'none') return 'No evidence yet';
