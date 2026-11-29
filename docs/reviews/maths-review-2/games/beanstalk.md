@@ -1,6 +1,6 @@
 # Kiwi's Beanstalk: second review (8 Nov 2026)
 
-Blind evaluation. Played in the preview (`vite.beanstalk-preview.config.ts`, port 5301) in the Browser pane, plus all code read. Each evidence line is marked **(play)** seen in the preview or **(code)** read in code. The preview runs the same server rules as the live function (`shared/beanstalk/memoryServices.ts`), so play and code agree. Not tested: the real server, the teacher pages in a browser, and the real recorded voice (the preview voice could not be heard).
+Blind evaluation. Played in the preview (`vite.game-preview.config.ts` (PREVIEW=beanstalk), port 5301) in the Browser pane, plus all code read. Each evidence line is marked **(play)** seen in the preview or **(code)** read in code. The preview runs the same server rules as the live function (`shared/beanstalk/memoryServices.ts`), so play and code agree. Not tested: the real server, the teacher pages in a browser, and the real recorded voice (the preview voice could not be heard).
 
 ## How it works
 

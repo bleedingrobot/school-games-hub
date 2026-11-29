@@ -2,7 +2,7 @@
  * The Robin’s Berry Basket preview: the whole game with no sign-in. It never talks to the school's server: the rules are the
  * shared ones, run by the trial backend in this page, and the pretend pupil is kept in this browser so a reload carries
  * on. Preview tools (not in the real game): pretend tomorrow, jump to a day, pick a step and help level, the teacher's
- * help setting, start again. Run it: npx vite --config vite.robin-preview.config.ts
+ * help setting, start again. Run it: PREVIEW=robin npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

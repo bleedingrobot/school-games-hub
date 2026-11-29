@@ -1,7 +1,7 @@
 /**
  * The Goblin Storm preview: the whole game with no sign-in. It never talks to the school's server: the stand-in
  * backend makes questions from a fixed pretend focus (the times tables) and replays each run in this page.
- * Run it: npx vite --config vite.goblinstorm-preview.config.ts
+ * Run it: PREVIEW=goblinstorm npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

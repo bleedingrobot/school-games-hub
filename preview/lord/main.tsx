@@ -1,7 +1,7 @@
 /**
  * A stand-alone copy of Dragon Maths for trying it without signing in (and for browser test scripts). It runs the
  * same rules as the school's server (shared/lord/server.ts), against a little save kept in this browser only, and
- * has the test tools. The live game has neither. Build: npm run lord:preview. Or run it: npx vite --config vite.lord-preview.config.ts
+ * has the test tools. The live game has neither. Build: npm run lord:preview. Or run it: PREVIEW=lord npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

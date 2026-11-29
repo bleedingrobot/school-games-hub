@@ -62,7 +62,7 @@ Replace Stage 1's plain test page in `preview/archery/` with the real fight scre
 **Not in this stage:** the other arrows' behaviours, shields, helpers, bows and the Glass Arrow's shards (Stage 3), the server, migrations, coins and points (Stage 4 onwards), the home screen, Armory and speed round screens (Stage 5), classmate fights (Stage 6).
 
 ## Going quickly
-James wants this to move fast. Once the worlds' cell kinds and setup shape are in `types.ts`/`config.ts` and committed, you may use helper agents in parallel, each on its own files: for example one on the worlds' twists in the engine, one on the bots and the simulator, and one on the fight screen's art. Fit their work together and check it yourself (the determinism fingerprint must be re-pinned once, at the end, by you). Helpers must not touch files outside `shared/archery/`, `src/games/archery/`, `preview/archery/`, `scripts/archery-*` and `vite.archery-preview.config.ts`.
+James wants this to move fast. Once the worlds' cell kinds and setup shape are in `types.ts`/`config.ts` and committed, you may use helper agents in parallel, each on its own files: for example one on the worlds' twists in the engine, one on the bots and the simulator, and one on the fight screen's art. Fit their work together and check it yourself (the determinism fingerprint must be re-pinned once, at the end, by you). Helpers must not touch files outside `shared/archery/`, `src/games/archery/`, `preview/archery/`, `scripts/archery-*` and `vite.game-preview.config.ts` (PREVIEW=archery).
 
 ## Before you say it's done
 - Run `npx vitest run shared/archery src/games/archery` while you work. Then run `npm run typecheck`, `npm run test:all` and `npm run build`. Say plainly if anything fails, with the output.

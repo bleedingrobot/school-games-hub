@@ -1,7 +1,7 @@
 /**
  * The Glyph Gates preview: the whole game with no sign-in. The rules are the shared ones, run by the trial backend in this
  * page, and the pretend pupil is kept in this browser. Preview tools: open every temple, start again.
- * Run it: npx vite --config vite.glyph-preview.config.ts
+ * Run it: PREVIEW=glyph npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

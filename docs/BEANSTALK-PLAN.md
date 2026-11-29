@@ -156,7 +156,7 @@ facts and follows each child's own focus. So the server makes the round itself, 
 ## Stage 2 results (4 Nov)
 
 **What was built:** `src/games/beanstalk/`, plus the preview `preview/beanstalk/` (run it with
-`npx vite --config vite.beanstalk-preview.config.ts`):
+`PREVIEW=beanstalk npx vite --config vite.game-preview.config.ts`):
 - **Choose:** be Jack or Jill (James, 4 Nov). Jill was painted to match Jack, in four poses.
 - **Home:**
   - The farm, with the CSS stalk and the 10 magic leaves in their colours.

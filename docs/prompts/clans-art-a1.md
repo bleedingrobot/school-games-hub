@@ -17,7 +17,7 @@ Do these, in order:
 
 **A.1 The picking page.** A page (an artifact, like the review page at https://claude.ai/artifact/SweErGomm5oGatEVg4NPHV, which saved my choices in its database for you to read back) showing both copies of every non-member picture side by side: 130 pairs (38 monsters, 34 items, 20 scenes, 12 banners, 10 quests, 7 buildings, 6 kingdoms, 3 troops), grouped, with the name the game uses under each pair. I tap the one I want; a count shows how many are left. Pick a sensible default for each pair yourself and mark it, so I only have to change the ones I disagree with, and say which ones you think are clearly wrong (for example `item-moon-blade-1` shows a man, not a blade). Use small copies of the pictures so the page loads quickly. Members don't need picking: all 4 looks are used.
 
-**A.2 The frame.** A try-out page (build on the existing Clans preview: `npm run clans:preview`, `vite.clans-preview.config.ts` and `preview/clans/`) showing the **market screen** and the **clan home screen** in the dark painted frame, using real pictures from the inbox, plus one alternative frame so I can compare. Laptop and phone width. Send me screenshots and tell me how to open it.
+**A.2 The frame.** A try-out page (build on the existing Clans preview: `npm run clans:preview`, `vite.game-preview.config.ts` (PREVIEW=clans) and `preview/clans/`) showing the **market screen** and the **clan home screen** in the dark painted frame, using real pictures from the inbox, plus one alternative frame so I can compare. Laptop and phone width. Send me screenshots and tell me how to open it.
 
 Then **stop and wait** for me to say I've picked the pictures and the frame.
 

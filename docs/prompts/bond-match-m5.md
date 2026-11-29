@@ -42,7 +42,7 @@ Read only, never writing anything maths-related.
 2. **Auto.** With no focus, if the class has Auto on, highlight the bond for the student's current ladder place, read from what the pupil can already read (`my_ladder`). The picker shows it first or marks it "Good for you now". It never starts a game by itself.
 3. Kids can always pick any bond. No focus and no Auto: the picker works exactly as now.
 4. Nothing here changes saving, points, stars or the server function. If you find you need to change the server, stop and ask.
-5. Screens follow the new look (`src/games/bond-match/bond-match.css`, 20 Oct): one small badge on the tile, no extra rows of text. Check phone width (390 px) and laptop width (1366 px), and rebuild the preview (`npx vite build --config vite.bond-match-preview.config.ts`) with a fixed fake focus. Give James the private preview page (the existing one is https://claude.ai/artifact/C9trZSY7R9RC1EfEmExaX3; republish it).
+5. Screens follow the new look (`src/games/bond-match/bond-match.css`, 20 Oct): one small badge on the tile, no extra rows of text. Check phone width (390 px) and laptop width (1366 px), and rebuild the preview (`PREVIEW=bond-match npx vite build --config vite.game-preview.config.ts`) with a fixed fake focus. Give James the private preview page (the existing one is https://claude.ai/artifact/C9trZSY7R9RC1EfEmExaX3; republish it).
 6. Tests: focus opens the right bond; Auto marks the right bond; no focus means no change; and Bond Match still makes no maths-record call.
 
 ## Order

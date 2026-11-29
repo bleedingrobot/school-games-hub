@@ -145,7 +145,7 @@ src/pages/TeacherMine.tsx         teacher panel (switch + maths + daily cap if n
 supabase/functions/mine/          handler.ts, entry.ts, handler.test.ts, index.ts (generated)
 supabase/migrations/<next free>_mine.sql              tables, functions, hub_games registration, achievements, app_settings columns
 supabase/tests/database/mine.test.sql
-preview/mine/ + vite.mine-preview.config.ts           phone preview, fake pupil, no live server
+preview/mine/ + vite.game-preview.config.ts (PREVIEW=mine)           phone preview, fake pupil, no live server
 scripts/mine-sim.mjs, scripts/mine-determinism.mjs
 docs/MINE-PLAN.md (this), docs/prompts/mine-golive.md
 ```

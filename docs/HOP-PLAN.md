@@ -137,7 +137,7 @@ questions are a separate `shared/maths` branch (section 2).
 
 ## Stage 2 results (4 Nov)
 
-**What was built:** `src/games/hop/` and the preview `preview/hop/` (`npx vite --config vite.hop-preview.config.ts`, or
+**What was built:** `src/games/hop/` and the preview `preview/hop/` (`PREVIEW=hop npx vite --config vite.game-preview.config.ts`, or
 `npm run hop:single` for one HTML file; also published as a private try-out page, https://claude.ai/artifact/Pgag3omCMSV8rYnuNt7E33).
 - **Home:** the night pond with the 10 magic pads curving to the Glow-worm Party, Hop waving on the near bank, "Day N of
   30", "Counting in tens/fives/twos", Play, and the shelf of jars.

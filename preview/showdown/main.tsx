@@ -3,7 +3,7 @@
  * pretend class (shared/showdown/server.ts, memoryServices.ts). Nothing is saved. ?pretend=N pupils (default 30),
  * ?mode=class|teams2|teams4|solo, ?view=ipad to start on the controller, ?view=test for the bare stage 2 screens.
  * The floating button swaps between the big screen and "your" iPad (both keep running).
- * Run it: npx vite --config vite.showdown-preview.config.ts
+ * Run it: PREVIEW=showdown npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';

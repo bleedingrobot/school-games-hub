@@ -1,7 +1,7 @@
 /**
  * A stand-alone copy of Mine Runner, for trying it without signing in. It never talks to the school's server: a fake
  * pupil is signed in, the question doors and pads use trial questions made in this browser, and best times stay on this
- * device. Build: npm run mine:preview. Or run it: npx vite --config vite.mine-preview.config.ts
+ * device. Build: npm run mine:preview. Or run it: PREVIEW=mine npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

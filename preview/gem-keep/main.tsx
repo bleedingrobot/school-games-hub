@@ -2,7 +2,7 @@
  * A stand-alone copy of Gem Keep, for trying it without signing in (and for browser test
  * scripts, which get the engine as window.gemKeep), plus a maths practice tab for the
  * question box and number pad. Nothing is saved.
- * Build: npm run gem-keep:preview. Or run it: npx vite --config vite.gem-keep-preview.config.ts
+ * Build: npm run gem-keep:preview. Or run it: PREVIEW=gem-keep npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';

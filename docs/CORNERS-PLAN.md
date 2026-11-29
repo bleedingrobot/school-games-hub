@@ -68,4 +68,4 @@ Way A from the pupil's focus (`makeQuestion`, the same as Mystery Mural), in the
 
 ## Files
 
-`shared/classlive/corners.ts` (rules), `shared/classlive/server.ts` (`cornersStep`, rounds in `mutate`), `src/games/classlive/CornersBoard.tsx` (board for both screens), `CornersScene.tsx` (big screen, dice, jail, podium), `CornersPad.tsx` (joystick, questions, jail), `corners.css`, `link.ts`/`liveLink.ts` (`move`, `positions`, `avatars`). Try it: `npx vite --config vite.classlive-preview.config.ts` (Four Corners card; "Be a pupil" to run with the arrow keys).
+`shared/classlive/corners.ts` (rules), `shared/classlive/server.ts` (`cornersStep`, rounds in `mutate`), `src/games/classlive/CornersBoard.tsx` (board for both screens), `CornersScene.tsx` (big screen, dice, jail, podium), `CornersPad.tsx` (joystick, questions, jail), `corners.css`, `link.ts`/`liveLink.ts` (`move`, `positions`, `avatars`). Try it: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts` (Four Corners card; "Be a pupil" to run with the arrow keys).

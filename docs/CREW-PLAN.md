@@ -84,4 +84,4 @@ Bella is the factory computer ("Beep! Machine down in the Paint Shop.", "Meeting
 
 ## Files (planned)
 
-`shared/classlive/crew.ts`, `crewServer.ts`, `crewBot.ts`, `crew.test.ts`; `src/games/classlive/CrewScene.tsx`, `CrewPad.tsx`, `CrewBoard.tsx`, `CrewCard.tsx`, `crew.css`, `crewLines.ts`. Try it (once built): `npx vite --config vite.classlive-preview.config.ts` (Saboteur Crew card, "Be a pupil").
+`shared/classlive/crew.ts`, `crewServer.ts`, `crewBot.ts`, `crew.test.ts`; `src/games/classlive/CrewScene.tsx`, `CrewPad.tsx`, `CrewBoard.tsx`, `CrewCard.tsx`, `crew.css`, `crewLines.ts`. Try it (once built): `PREVIEW=classlive npx vite --config vite.game-preview.config.ts` (Saboteur Crew card, "Be a pupil").

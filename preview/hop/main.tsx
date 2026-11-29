@@ -2,7 +2,7 @@
  * The Hop's Glow-worm Pond preview (Stage 2): the whole game with no sign-in. It never talks to the school's server: the
  * rules are the shared ones, run by the trial backend in this page, and the pretend pupil is kept in this browser so a
  * reload carries on. Preview tools (not in the real game): pretend tomorrow, jump to a day, count in 10s, 5s or 2s, start again.
- * Run it: npx vite --config vite.hop-preview.config.ts
+ * Run it: PREVIEW=hop npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

@@ -53,4 +53,4 @@ Points as Four Corners (podium +2). Trophies from `PupilReward.extra` (kept out 
 
 ## Files
 
-`shared/classlive/shark.ts`, `src/games/classlive/SharkBoard.tsx`, `SharkScene.tsx`, `SharkPad.tsx`, `SharkGuide.tsx`, `shark.css`. Try it: `npx vite --config vite.classlive-preview.config.ts` (Shark Bay card).
+`shared/classlive/shark.ts`, `src/games/classlive/SharkBoard.tsx`, `SharkScene.tsx`, `SharkPad.tsx`, `SharkGuide.tsx`, `shark.css`. Try it: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts` (Shark Bay card).

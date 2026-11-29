@@ -2,7 +2,7 @@
  * The Class Live test page: the real projector and one pupil's controller, wired to the real server steps on a pretend
  * class (shared/classlive/server.ts, memoryServices.ts). Nothing is saved. ?pretend=N pupils (default 30), ?view=ipad to
  * start on the controller. The floating button swaps between the big screen and "your" device (both keep running).
- * Run it: npx vite --config vite.classlive-preview.config.ts
+ * Run it: PREVIEW=classlive npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';

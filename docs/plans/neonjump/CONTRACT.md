@@ -14,7 +14,7 @@ Id `neonjump`, name **Neon Jump**, robot hero **Bit Bot**, CSS prefix `.nj-`, ca
 |---|---|---|
 | Rules | `shared/neonjump/` config.ts, levels.ts (ASCII maps), engine.ts, bot.ts, collection.ts (progress, opening, workshop), maths.ts, medals.ts, server.ts, memoryServices.ts, neonjump.test.ts; `scripts/neonjump-sim.mjs` | helper A |
 | Server + DB | `supabase/functions/neonjump/` handler.ts, entry.ts, handler.test.ts; `supabase/migrations/<number>_neonjump.sql`; `supabase/tests/database/neonjump.test.sql`; `src/games/neonjump/backend.ts` | helper B |
-| Screens | `src/games/neonjump/` (everything but backend.ts), `preview/neonjump/`, `vite.neonjump-preview.config.ts` | helper C |
+| Screens | `src/games/neonjump/` (everything but backend.ts), `preview/neonjump/`, `vite.game-preview.config.ts` (PREVIEW=neonjump) | helper C |
 | Shared one-liners, art tidy, voice clips, docs, merge | registry, FUNCTIONS, package.json, unlimited, pulse, news, etc. | main thread |
 
 Never touch shared code from a helper (`shared/maths/`, `src/maths/`, `src/components/`, `src/styles.css`, other games).

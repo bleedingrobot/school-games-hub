@@ -1,6 +1,6 @@
 /**
  * A stand-alone copy of Marble Rush, for trying it without signing in (nothing is saved to a server;
- * best times stay in this browser). Build: npm run marble:preview. Or run it: npx vite --config vite.marble-preview.config.ts
+ * best times stay in this browser). Build: npm run marble:preview. Or run it: PREVIEW=marble npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

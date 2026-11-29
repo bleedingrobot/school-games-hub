@@ -1,0 +1,44 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+/**
+ * Builds one game's stand-alone preview (preview/<name>: the game on a pretend server in the browser) into
+ * dist-preview-<name>/. Pick the game with PREVIEW:
+ *
+ *   PREVIEW=weka npx vite --config vite.game-preview.config.ts         (try it locally)
+ *   PREVIEW=weka npx vite build --config vite.game-preview.config.ts   (build it)
+ *
+ * With PREVIEW_INLINE=1 every picture goes inside the script and the script stays in one piece, so
+ * scripts/inline-monsters-preview.mjs can wrap the page into one HTML file (`npm run <name>:single`).
+ *
+ * Previews that need their own plugins (stand-in files, smaller pictures) keep their own vite.<name>-preview.config.ts.
+ * A new game's preview needs nothing here unless it is unusual: add it to SPECIAL below.
+ */
+const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?: boolean; inlineKeepsParts?: boolean }> = {
+  space: { outDir: 'dist-preview' }, // the first preview, before the -<name> folders
+  beanstalk: { voice: true }, // the recorded voice clips (public/voice/beanstalk)
+  subitising: { voice: true }, // the recorded voice clips (public/voice/quick-looks)
+  clans: { inlineAlways: true }, // every painting built in
+  monsters: { inlineKeepsParts: true }, // its one-file wrapper loads the parts itself
+};
+
+const name = process.env.PREVIEW ?? '';
+if (!/^[a-z0-9-]+$/.test(name)) {
+  throw new Error('Say which preview to build: PREVIEW=<name> (a folder in preview/), e.g. PREVIEW=weka npx vite --config vite.game-preview.config.ts');
+}
+const special = SPECIAL[name] ?? {};
+const inline = !!process.env.PREVIEW_INLINE;
+
+export default defineConfig({
+  root: `preview/${name}`,
+  ...(special.voice ? { publicDir: '../../public' } : {}),
+  base: './',
+  plugins: [react()],
+  build: {
+    outDir: `../../${special.outDir ?? `dist-preview-${name}`}`,
+    emptyOutDir: true,
+    assetsInlineLimit: special.inlineAlways || inline ? 100_000_000 : 4096,
+    // One file can't load parts of itself later, so the inline build keeps every part in the one script.
+    ...(inline && !special.inlineKeepsParts ? { rolldownOptions: { output: { codeSplitting: false } } } : {}),
+  },
+});

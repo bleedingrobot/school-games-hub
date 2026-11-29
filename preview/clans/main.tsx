@@ -1,6 +1,6 @@
 /**
  * A stand-alone copy of Clan Quest's screens, for trying them without signing in. Nothing is saved.
- * Build: npm run clans:preview. Or run it: npx vite --config vite.clans-preview.config.ts
+ * Build: npm run clans:preview. Or run it: PREVIEW=clans npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

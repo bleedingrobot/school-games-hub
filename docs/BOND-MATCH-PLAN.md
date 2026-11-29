@@ -70,7 +70,7 @@ Follows the hub's existing pattern ("make a folder next to chess/, then add it i
 - `src/games/bond-match/` — screens: `index.tsx` (the `GameDefinition`), `BondPicker.tsx`, `Board.tsx`, `Card.tsx`, `Finish.tsx`, `bond-match.css`, strings, sounds.
 - `src/games/registry.ts` — one line, behind a `BOND_MATCH_ON` switch like the other new games.
 - `supabase/functions/bond-match/` — only from M.4 (saving).
-- A `vite.bond-match-preview.config.ts` + preview page, like the other games, to look at the game and screenshot it without logging in.
+- A `vite.game-preview.config.ts` (PREVIEW=bond-match) + preview page, like the other games, to look at the game and screenshot it without logging in.
 
 ## 6. Saving and cheating
 

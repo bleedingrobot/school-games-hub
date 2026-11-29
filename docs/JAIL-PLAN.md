@@ -24,7 +24,7 @@ James's idea (27 Nov 2026 NZ): the class plays Four Corners for real in the room
 - Migration `20261127173309_classlive_jail.sql`: the activity row, `classlive_class_pupils(class)` (server only), trophy Jailbreak (10 comebacks, measure `classlive_jail_backs`).
 - Bella: `LINES.backIn` and `HOWTO.jail` in `voiceLines.ts` (clips recorded).
 - Test: `shared/classlive/jail.test.ts` (one server test).
-- Preview: `npx vite --config vite.classlive-preview.config.ts`, pick Real-life Four Corners; pretend pupils go to jail and answer their way out.
+- Preview: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts`, pick Real-life Four Corners; pretend pupils go to jail and answer their way out.
 
 ## Art
 

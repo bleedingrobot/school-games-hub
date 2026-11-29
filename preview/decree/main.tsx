@@ -1,7 +1,7 @@
 /**
  * A stand-alone Royal Decree for trying it without signing in. It runs the same rules as the school's server
  * (shared/decree/server.ts) against reigns kept in this browser, with a pretend pupil's questions. Nothing is sent anywhere.
- * Run it: npx vite --config vite.decree-preview.config.ts. Build: npx vite build --config vite.decree-preview.config.ts
+ * Run it: PREVIEW=decree npx vite --config vite.game-preview.config.ts. Build: PREVIEW=decree npx vite build --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

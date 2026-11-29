@@ -28,4 +28,4 @@ James's fourth pick from the real-life games idea page (https://claude.ai/artifa
 - Bella: `LINES.huGot/huPass/huEnd`, `HOWTO.headsup` (clips recorded).
 - Test `shared/classlive/headsup.test.ts`; pretend teams in `pretendClass.ts` (`headsUpBot`).
 - Art: picker tile `pick/headsup` and game-show backdrop `headsup/back`, painted 29 Nov 2026 (`docs/headsup-art/config.json`, picks in `picks.json`). Music falls back to Stand Up If's (then Hill's) track until `headsup` and `headsup-hot` are made.
-- Preview: `npx vite --config vite.classlive-preview.config.ts`, `?pretend=20&pick=headsup`.
+- Preview: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts`, `?pretend=20&pick=headsup`.

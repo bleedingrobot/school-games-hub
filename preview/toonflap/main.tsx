@@ -2,7 +2,7 @@
  * The Toon Flap preview: the whole game with no sign-in. It never talks to the school's server: the rules are the shared
  * ones, run by the trial backend in this page, and the pretend pupil is kept in this browser so a reload carries on.
  * Preview tools (not in the real game): open every level, unlock every flyer and trail, maths on or off, start again.
- * Run it: npx vite --config vite.toonflap-preview.config.ts
+ * Run it: PREVIEW=toonflap npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

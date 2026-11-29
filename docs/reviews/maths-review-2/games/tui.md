@@ -1,6 +1,6 @@
 # Tūī's Ten Tree: second review (blind)
 
-Maths idea: teen numbers as a full ten and some more. Folder `tui`. Played in the preview (`vite.tui-preview.config.ts`, port 5305) with the trial backend, 8 Nov 2026. Marked "seen" where I saw it in play, "code" where I only read it.
+Maths idea: teen numbers as a full ten and some more. Folder `tui`. Played in the preview (`vite.game-preview.config.ts` (PREVIEW=tui), port 5305) with the trial backend, 8 Nov 2026. Marked "seen" where I saw it in play, "code" where I only read it.
 
 ## How it works
 

@@ -44,7 +44,7 @@ You are working for James, a Year 4–6 teacher. Reply to him in plain, simple w
 2. In `SKILL_BONDS` (`src/games/bond-match/suggest.ts`), add:
    - `decimal-bonds`: To 1 (hundredths), moving on once `bondd1:hundredths` is secure, then To 10 (tenths).
    - `fraction-bonds`: Quarters, moving on once `bondf1:small` is secure, then Eighths.
-3. Add tests: a focus on each skill opens the right bond, the move to the harder set works, and Auto at each skill marks it. Run typecheck, `test:all` and build. Rebuild the preview (`npx vite build --config vite.bond-match-preview.config.ts`) and republish James's private preview page (https://claude.ai/artifact/C9trZSY7R9RC1EfEmExaX3) with the new files. Remove the old asset files.
+3. Add tests: a focus on each skill opens the right bond, the move to the harder set works, and Auto at each skill marks it. Run typecheck, `test:all` and build. Rebuild the preview (`PREVIEW=bond-match npx vite build --config vite.game-preview.config.ts`) and republish James's private preview page (https://claude.ai/artifact/C9trZSY7R9RC1EfEmExaX3) with the new files. Remove the old asset files.
 4. Ask James, then `git push origin bond-match:main` and watch it go green.
 
 ## After each step

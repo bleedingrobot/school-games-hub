@@ -5,13 +5,13 @@ Audience: James, a Year 4–6 teacher at Douglas Park School (NZ). Pupils of the
 Games in scope (group 'foundational'), confirmed by James 7 Nov 2026:
 | Game | Folder | Maths idea | Plan doc | Preview |
 |---|---|---|---|---|
-| Kiwi's Beanstalk | src/games/beanstalk, shared/beanstalk | bonds to 10/100/1000 | docs/BEANSTALK-PLAN.md | vite.beanstalk-preview.config.ts |
-| Hop's Glow-worm Pond | src/games/hop, shared/hop | skip counting 10s, 5s, 2s | docs/HOP-PLAN.md | vite.hop-preview.config.ts |
-| Penguin Pairs | src/games/korora, shared/korora | doubles and halves | docs/KORORA-PLAN.md | vite.korora-preview.config.ts |
-| Pipi's Hidden Shells | src/games/pipi, shared/pipi | hidden amounts, part-whole | docs/PIPI-PLAN.md | vite.pipi-preview.config.ts |
-| Tūī's Ten Tree | src/games/tui, shared/tui | teen numbers, ten and some more | (look in docs/) | vite.tui-preview.config.ts |
-| Weka's Stepping Stones | src/games/weka, shared/weka | make ten to add (bridging ten) | (look in docs/) | vite.weka-preview.config.ts |
-| Quick looks | find it (subitising) | subitising | docs/SUBITISING-PLAN.md, docs/SUBITISING-REVIEW-PLAN.md | vite.subitising-preview.config.ts |
+| Kiwi's Beanstalk | src/games/beanstalk, shared/beanstalk | bonds to 10/100/1000 | docs/BEANSTALK-PLAN.md | vite.game-preview.config.ts (PREVIEW=beanstalk) |
+| Hop's Glow-worm Pond | src/games/hop, shared/hop | skip counting 10s, 5s, 2s | docs/HOP-PLAN.md | vite.game-preview.config.ts (PREVIEW=hop) |
+| Penguin Pairs | src/games/korora, shared/korora | doubles and halves | docs/KORORA-PLAN.md | vite.game-preview.config.ts (PREVIEW=korora) |
+| Pipi's Hidden Shells | src/games/pipi, shared/pipi | hidden amounts, part-whole | docs/PIPI-PLAN.md | vite.game-preview.config.ts (PREVIEW=pipi) |
+| Tūī's Ten Tree | src/games/tui, shared/tui | teen numbers, ten and some more | (look in docs/) | vite.game-preview.config.ts (PREVIEW=tui) |
+| Weka's Stepping Stones | src/games/weka, shared/weka | make ten to add (bridging ten) | (look in docs/) | vite.game-preview.config.ts (PREVIEW=weka) |
+| Quick looks | find it (subitising) | subitising | docs/SUBITISING-PLAN.md, docs/SUBITISING-REVIEW-PLAN.md | vite.game-preview.config.ts (PREVIEW=subitising) |
 Also: docs/EARLY-GAMES-PLAN.md (why these games exist).
 
 ## Scoring: each criterion 1–4

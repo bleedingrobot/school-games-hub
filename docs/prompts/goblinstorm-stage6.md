@@ -37,7 +37,7 @@ Database tests: `scripts/scratch-db.sh` fails on this Mac. Use the clean-copy me
 
 Run typecheck, test:changed and build. On this Mac the Glyph errors are a filename-case clash that isn't ours. Rebuild the function after any change to shared code it uses (`npm run build:functions -- goblinstorm`). Check the screens with Playwright from the scratchpad, not the hidden Browser pane:
 - install `playwright-core` in the scratchpad and set `CHROMIUM_PATH` to the "Google Chrome for Testing" binary in ~/Library/Caches/ms-playwright/chromium-1255; launch with `--use-angle=metal`
-- run the preview on its own port (`npx vite --config vite.goblinstorm-preview.config.ts --port 5193`)
+- run the preview on its own port (`PREVIEW=goblinstorm npx vite --config vite.game-preview.config.ts --port 5193`)
 - `window.__goblinstorm.skip(n)` jumps ahead, but its 3-card picks don't match the replay, so a skipped run "doesn't check out"; for a run that must check out, skip only a few seconds and leave
 - check the frame rate with effects on high, at 1366×640 and 390×844
 

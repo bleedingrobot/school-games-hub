@@ -42,4 +42,4 @@ Rewards: Class Live points (1 / 3 / +2 podium, at most 10). Trophies from `Pupil
 2. Big screen (`ThronesScene.tsx`), pad (`ThronesPad.tsx`), board (`ThronesBoard.tsx`, `thrones.css`), guide, picker card and lobby (`ThronesCard.tsx`), How to play, sounds (`stop`, `sit`, `steal` in audio.ts), Bella lines, music cut on the stop (`thronesMusic.ts`), art plan.
 3. Painted art (docs/THRONES-ART-PLAN.md), hall dance tracks (`thrones-<hall>.mp3`, `-hot`) and Bella clips made on James's PC.
 
-Try it: `npx vite --config vite.classlive-preview.config.ts` (Musical Thrones card; "Be a pupil" to run with the arrow keys).
+Try it: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts` (Musical Thrones card; "Be a pupil" to run with the arrow keys).

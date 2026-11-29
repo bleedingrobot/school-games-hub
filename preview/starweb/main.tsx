@@ -1,7 +1,7 @@
 /**
  * The Star Web preview: the whole game with no sign-in. The rules are the shared server rules, run by the trial backend in
  * this page, and the pretend pupil (who knows a handful of times-table facts) is kept in this browser.
- * Run it: npx vite --config vite.starweb-preview.config.ts
+ * Run it: PREVIEW=starweb npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

@@ -2,7 +2,7 @@
  * A stand-alone copy of Kingdom Keeper for trying it without signing in (and for browser test scripts). It runs the
  * same rules as the school's server (shared/kingdom/server.ts), against reigns kept in this browser only, with a
  * pretend pupil's times-table questions. Nothing is sent anywhere.
- * Run it: npx vite --config vite.kingdom-preview.config.ts. Build: npx vite build --config vite.kingdom-preview.config.ts
+ * Run it: PREVIEW=kingdom npx vite --config vite.game-preview.config.ts. Build: PREVIEW=kingdom npx vite build --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
