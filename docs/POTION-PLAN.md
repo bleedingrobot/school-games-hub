@@ -170,8 +170,10 @@ shared answers. Reset a pupil's shop from the teacher panel (asks first).
 (`art/paint/back/workshop.webp`, kept 16:9 so spots line up; blurred copy fills the rest of the window). Every kind owned
 stands on its own spot (`SPOTS` in PotionGame.tsx: wide x/y/h and upright px/py/ph), with its count, its rising "+coins"
 and a Buy button under it; the next kind shows as a grey shadow with its name and price. The big cauldron in the middle
-sends up the question bubbles. Coins, rate, magic and "Pop a bubble" sit in the top-left panel; the best buy and an
-"All makers" panel (the full list, ×10, Max, Quick brew, moonstones) sit at the bottom. Upright screens use their own spots.
+sends up the question bubbles. Coins, rate, magic and "Pop a bubble" sit in the top-left panel. The title, How to play and
+moonstones sit inside the painting, not in the blurred edges. On a wide screen (3:2 or wider) the makers list stays open
+down the right of the room, over the round window, with the best buy at its top; on squarer and upright screens the best
+buy and an "All makers" button sit at the bottom. Upright screens use their own spots.
 
 ## 6. Server, data and cost
 

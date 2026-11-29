@@ -59,19 +59,34 @@ const BUBBLES = [
 
 /**
  * Where each maker stands in the workshop painting, in MAKERS order: x and y (its feet) as % of the room, h its height as
- * % of the room's width. x/y/h for a wide screen (the painting as it is); px/py/ph for an upright phone or iPad, where only
+ * % of the room's width. x/y/h for a wide screen (the painting as it is, left of the makers list, which covers the right quarter); px/py/ph for an upright phone or iPad, where only
  * the middle of the painting shows.
  */
 const SPOTS = [
-  { x: 34, y: 82, h: 5.8, px: 16, py: 86, ph: 13 }, // little cauldron
+  { x: 36, y: 84, h: 5.8, px: 16, py: 86, ph: 13 }, // little cauldron
   { x: 10, y: 56, h: 6.3, px: 16, py: 44, ph: 15 }, // herb garden
-  { x: 13, y: 92, h: 8.1, px: 16, py: 72, ph: 16 }, // mushroom cellar
-  { x: 24, y: 72, h: 7.5, px: 16, py: 58, ph: 15 }, // crystal well
-  { x: 86, y: 60, h: 9.4, px: 84, py: 72, ph: 17 }, // bubbling still
-  { x: 73, y: 74, h: 13.1, px: 84, py: 58, ph: 17 }, // spell library
-  { x: 88, y: 86, h: 10.6, px: 84, py: 86, ph: 16 }, // dragon furnace
-  { x: 18, y: 40, h: 9.4, px: 84, py: 44, ph: 16 }, // floating tower
+  { x: 12, y: 92, h: 8.1, px: 16, py: 72, ph: 16 }, // mushroom cellar
+  { x: 26, y: 68, h: 7.5, px: 16, py: 58, ph: 15 }, // crystal well
+  { x: 67, y: 50, h: 8.5, px: 84, py: 72, ph: 17 }, // bubbling still
+  { x: 68, y: 82, h: 12, px: 84, py: 58, ph: 17 }, // spell library
+  { x: 25, y: 94, h: 10, px: 84, py: 86, ph: 16 }, // dragon furnace
+  { x: 34, y: 46, h: 9.4, px: 84, py: 44, ph: 16 }, // floating tower
 ];
+
+/** A landscape screen big enough to keep the makers list open beside the room. */
+const WIDE = '(min-aspect-ratio: 3/2) and (min-width: 900px)';
+function useWide(): boolean {
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(WIDE).matches);
+  useEffect(() => {
+    const m = window.matchMedia?.(WIDE);
+    if (!m) return;
+    const on = () => setWide(m.matches);
+    on();
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
 
 export interface PotionGameProps {
   backend: PotionBackend;
@@ -105,8 +120,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const [wizardOn, setWizardOn] = useState(false);
   /** A bubble was popped: its question is up (James, 29 Nov 2026: pop bubbles from the cauldron for questions). */
   const [asking, setAsking] = useState(false);
-  /** The "All makers" list, over the workshop. */
+  /** The "All makers" list, over the workshop. On a wide screen it is always open down the right (James, 29 Nov 2026). */
   const [drawer, setDrawer] = useState(false);
+  const wide = useWide();
   const [, setTick] = useState(0);
 
   // The server's shop at its reply, and how far the server's clock is from this one.
@@ -392,8 +408,6 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             )}
           </div>
           <span className="ps-bigpot" aria-hidden="true"><MakerArt kind={0} size={260} /></span>
-        </section>
-      </div>
 
       <header className="ps-top">
         <HubButtons />
@@ -413,7 +427,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         </div>
         {!dayFull && <p className="ps-hudhint">Pop a bubble: +{coinWords(burstOf(shop))} coins and {MAGIC_PER_RIGHT} s of full speed. <span className="ps-today">{view.rightToday} of {RIGHT_PER_DAY} right today</span></p>}
       </div>
-      {shop.stones > 0 && (
+      {shop.stones > 0 && !wide && (
         <p className="ps-stonebadge" data-stones={shop.stones}><MoonstoneArt size={30} /> {shop.stones} moonstones</p>
       )}
 
@@ -435,60 +449,22 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <TrophyWonLine games={['potion']} watch={earnKey} off={trial} />
       </div>
 
-      <div className="ps-bottom">
-        {step && (
-          <p className={`ps-next${lit('shop')}`}>
-            <span>{nextStepLine(step)}</span>
-            {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
-            {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => { setDrawer(true); setConfirmShop(true); }}>Open it</button>}
-          </p>
-        )}
-        <button type="button" className={`ps-btn ps-btn--makers${lit('shop')}`} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}>
-          <span aria-hidden="true">🧪</span> All makers
-        </button>
-      </div>
 
-      {guideStep && (
-        <aside className="ps-guide" aria-live="polite">
-          <PipArt size={56} />
-          <p>{guideLine}</p>
-          <span className="ps-guide__buttons">
-            {replayGuide !== null ? (
-              replayGuide < GUIDE.length - 1
-                ? <button type="button" className="ps-btn" onClick={() => setReplayGuide(replayGuide + 1)}>Next</button>
-                : <button type="button" className="ps-btn ps-btn--buy" onClick={finishGuide}>Got it</button>
-            ) : guideStep === 'magic' ? (
-              <button type="button" className="ps-btn ps-btn--buy" onClick={finishGuide}>Got it</button>
-            ) : (
-              <button type="button" className="ps-link" onClick={finishGuide}>Skip the guide</button>
-            )}
-          </span>
-        </aside>
-      )}
-
-      {asking && (
-        <QuestionModal
-          key={questionKey}
-          question={{ ...view.question, id: view.question.slot }}
-          title={wizardOn ? 'Wizard’s challenge' : 'Brew with maths'}
-          note={wizardOn
-            ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
-            : `A right answer: +${coinWords(burstOf(shop))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`}
-          onSubmit={onSubmit}
-          onDone={onDone}
-          onClose={closeQuestion}
-          closeLabel="Back to the shop"
-          spot="Potion Shop"
-        />
-      )}
-
-      {drawer && (
+      {(drawer || wide) && (
         <section className="ps-drawer" aria-label="Potion-makers">
           <div className="ps-drawer__top">
             <h2 className="ps-h2">Potion-makers</h2>
             <span className="ps-drawer__coins"><b>{coinWords(shop.coins)}</b> coins</span>
-            <button type="button" className="ps-btn ps-btn--small" onClick={() => setDrawer(false)}>Close</button>
+            {shop.stones > 0 && <span className="ps-drawer__stones"><MoonstoneArt size={22} /> {shop.stones}</span>}
+            {!wide && <button type="button" className="ps-btn ps-btn--small" onClick={() => setDrawer(false)}>Close</button>}
           </div>
+          {wide && step && (
+            <p className={`ps-next ps-next--panel${lit('shop')}`}>
+              <span>{nextStepLine(step)}</span>
+              {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
+              {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => setConfirmShop(true)}>Open it</button>}
+            </p>
+          )}
           <ul className="ps-makers">
             {MAKERS.map((m, i) => {
               const open = kindOpen(shop, i);
@@ -553,6 +529,57 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           {extra?.({ reload: () => void load() })}
         </section>
       )}
+        </section>
+      </div>
+
+      {/* Outside the room, so on a squarer screen it sits below the painting rather than over the makers. */}
+      {!wide && <div className="ps-bottom">
+        {step && (
+          <p className={`ps-next${lit('shop')}`}>
+            <span>{nextStepLine(step)}</span>
+            {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
+            {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => { setDrawer(true); setConfirmShop(true); }}>Open it</button>}
+          </p>
+        )}
+        <button type="button" className={`ps-btn ps-btn--makers${lit('shop')}`} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}>
+          <span aria-hidden="true">🧪</span> All makers
+        </button>
+      </div>}
+
+      {guideStep && (
+        <aside className="ps-guide" aria-live="polite">
+          <PipArt size={56} />
+          <p>{guideLine}</p>
+          <span className="ps-guide__buttons">
+            {replayGuide !== null ? (
+              replayGuide < GUIDE.length - 1
+                ? <button type="button" className="ps-btn" onClick={() => setReplayGuide(replayGuide + 1)}>Next</button>
+                : <button type="button" className="ps-btn ps-btn--buy" onClick={finishGuide}>Got it</button>
+            ) : guideStep === 'magic' ? (
+              <button type="button" className="ps-btn ps-btn--buy" onClick={finishGuide}>Got it</button>
+            ) : (
+              <button type="button" className="ps-link" onClick={finishGuide}>Skip the guide</button>
+            )}
+          </span>
+        </aside>
+      )}
+
+      {asking && (
+        <QuestionModal
+          key={questionKey}
+          question={{ ...view.question, id: view.question.slot }}
+          title={wizardOn ? 'Wizard’s challenge' : 'Brew with maths'}
+          note={wizardOn
+            ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
+            : `A right answer: +${coinWords(burstOf(shop))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`}
+          onSubmit={onSubmit}
+          onDone={onDone}
+          onClose={closeQuestion}
+          closeLabel="Back to the shop"
+          spot="Potion Shop"
+        />
+      )}
+
     </div>
   );
 }
