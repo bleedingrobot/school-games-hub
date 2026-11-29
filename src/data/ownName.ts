@@ -38,6 +38,8 @@ export interface MyNameStatus {
   typed: boolean;
   /** When their typed name goes back to a made-up one (3 weeks after the teacher's Yes); null when it isn't typed. */
   typedUntil: string | null;
+  /** A teacher: a typed name goes in straight away, with no scroll and no Yes. */
+  teacher?: boolean;
 }
 
 export async function fetchMyNameStatus(): Promise<MyNameStatus> {
@@ -46,7 +48,7 @@ export async function fetchMyNameStatus(): Promise<MyNameStatus> {
   return data as MyNameStatus;
 }
 
-/** Sends a typed name to the teacher. Returns it tidied ("te ahi" → "Te Ahi"). */
+/** Sends a typed name to the teacher (a teacher's own goes in straight away). Returns it tidied ("te ahi" → "Te Ahi"). */
 export async function askForMyName(typed: string): Promise<string> {
   const { data, error } = await supabase.rpc("ask_for_my_name", { typed });
   if (error) fail(error, "We couldn’t send that name. Please try again.");
