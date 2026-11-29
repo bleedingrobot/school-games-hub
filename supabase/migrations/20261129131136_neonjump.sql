@@ -496,6 +496,27 @@ begin
 end;
 $$;
 
-revoke execute on function public.neonjump_run_trophies(), public.neonjump_quest_tally(), public.neonjump_board(text)
+-- ---------------------------------------------------------------------------
+-- The teacher's read of one pupil (copy of teacher_toonflap_student, 20261111000200): their progress, when they last played and
+-- how many levels they have finished; or null if they haven't played. Refused (42501) unless the caller is a teacher of the pupil.
+-- ---------------------------------------------------------------------------
+
+create function public.teacher_neonjump_student(student uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_teacher_of(student);
+  return (select jsonb_build_object('progress', t.progress, 'lastPlayed', t.updated_at,
+                                    'runs', (select count(*) from public.neonjump_runs r where r.player = student and r.finished_at is not null))
+          from public.neonjump_saves t where t.player = student);
+end;
+$$;
+
+revoke execute on function public.neonjump_run_trophies(), public.neonjump_quest_tally(), public.neonjump_board(text),
+  public.teacher_neonjump_student(uuid)
 from public, anon, authenticated;
-grant execute on function public.neonjump_board(text) to authenticated;
+grant execute on function public.neonjump_board(text), public.teacher_neonjump_student(uuid) to authenticated;

@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh neonjump, then scripts/scratch-test.sh neonjump supabase/tests/database/neonjump.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(52);
+select plan(54);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -115,6 +115,13 @@ select is((select coalesce(sum(n), 0)::int from public.quest_tallies where playe
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select is((public.neonjump_board('school') -> 0 ->> 'levels')::int, 2, 'the Fastest robots board shows Ana with 2 levels');
 select is((public.neonjump_board('school') -> 0 ->> 'seconds')::numeric, 100.0, '... and the total of her best times');
+select pg_temp.reset();
+
+-- ---- The teacher's read of one pupil ----
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
+select throws_ok($$ select public.teacher_neonjump_student('00000000-0000-0000-0000-00000000000a') $$, '42501', null, 'a pupil cannot read another pupil''s Neon Jump through the teacher read');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
+select throws_ok($$ select public.teacher_neonjump_student('00000000-0000-0000-0000-000000000099') $$, '42501', null, 'a teacher cannot read someone who is not their pupil');
 select pg_temp.reset();
 
 -- ---- The shared functions kept what they had ----
