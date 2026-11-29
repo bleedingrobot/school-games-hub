@@ -74,8 +74,8 @@ export const HERO_TITLES: readonly HeroTitle[] = [
 
 /**
  * Special titles: won by a feat (the server adds the owned_titles row) or given by hand, never picked from a quest reward.
- * Mirrored in special_title_ids() in supabase/migrations/20261122000200_gem_lord.sql (latest version; a test checks they match).
- * Before that: 20261122000100_clan_famous.sql, 20261121000300_tess_title.sql, 20261120001600_special_titles.sql.
+ * Mirrored in special_title_ids() in supabase/migrations/20261130091451_sky_isle_queen.sql (latest version; a test checks they match).
+ * Before that: 20261122000200_gem_lord.sql, 20261122000100_clan_famous.sql, 20261121000300_tess_title.sql, 20261120001600_special_titles.sql.
  */
 export const SPECIAL_TITLES: readonly HeroTitle[] = [
   // Won with the Dragon Slayer's Crown (20261120001700_ultimate_dragon_slayer.sql).
@@ -86,6 +86,8 @@ export const SPECIAL_TITLES: readonly HeroTitle[] = [
   { id: 'the-famous', name: 'The Famous', emoji: '🌟', special: true, how: 'Finish a Clan Quest season in the top 5 for fame.' },
   // Won by finishing the Gem Book's Rare Gem Collection (20261122000200_gem_lord.sql).
   { id: 'the-gem-lord', name: 'The Gem Lord', emoji: '👑', special: true, how: 'Find all 7 rare gems for your Gem Book in Diamond Drop.' },
+  // Given by hand to Zappy Bear 22 (20261130091451_sky_isle_queen.sql).
+  { id: 'sky-isle-queen', name: 'Sky Isle Queen', emoji: '👸', special: true, how: 'Given by Mr Riley.' },
 ];
 
 const BY_ID = new Map([...HERO_TITLES, ...SPECIAL_TITLES].map((t) => [t.id, t]));
