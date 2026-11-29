@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { saveTraderEnabled, saveTraderMaths, TRADER_ABOUT, TRADER_MATHS_ABOUT, useTraderClassMaths, useTraderClassSwitch } from './teacher';
+import { traderOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const TraderPlay = lazy(() => import('./TraderPlay').then((m) => ({ default: m.TraderPlay })));
@@ -26,6 +27,8 @@ function TraderIcon({ size = 64 }: { size?: number }) {
  * switched it on for the pupil's class. Added to src/games/registry.ts behind that switch.
  */
 export const starTrader: GameDefinition = {
+  order: 150,
+  on: traderOn,
   id: 'trader',
   name: 'Star Trader',
   tagline: 'Buy low, sell high, and save up for a moon of your own',
@@ -44,3 +47,5 @@ export const starTrader: GameDefinition = {
     StudentPanel: TraderStudentPanel,
   },
 };
+
+export default starTrader;

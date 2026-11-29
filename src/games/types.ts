@@ -15,9 +15,13 @@ export function isBotLevel(value: string | null): value is BotLevel {
   return BOT_LEVELS.some((level) => level.id === value);
 }
 
-/** Everything the hub needs to know about one game. Add a folder + one line in registry.ts. */
+/** Everything the hub needs to know about one game. The registry finds it: `src/games/<id>/index.tsx` default-exports it. */
 export interface GameDefinition {
   id: string;
+  /** Its place on the home page and in game lists, lower first (gaps of 10; see src/games/registry.ts). Unique. */
+  order: number;
+  /** The code switch: false keeps its card off the home page (James flips it when the game is ready). Leave out for always on. */
+  on?: () => boolean;
   name: string;
   tagline: string;
   /** Card colours: a two-stop gradient that keeps white text readable. */

@@ -28,6 +28,7 @@ function MonstersIcon({ size = 64 }: { size?: number }) {
  * with one "Power up!" maths question and every catch is one. Never ranked. Hidden from the dashboard until a teacher switches it on.
  */
 export const monsters: GameDefinition = {
+  order: 70,
   id: 'monsters',
   name: 'Maths Monsters',
   tagline: 'Walk, battle and catch monsters with maths!',
@@ -50,3 +51,5 @@ export const monsters: GameDefinition = {
     alerts: (classId) => import('../../pages/TeacherMonsters').then((m) => m.monstersAlerts(classId)),
   },
 };
+
+export default monsters;

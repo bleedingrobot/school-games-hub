@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { BONKERS_ABOUT, saveBonkersClassSwitch, useBonkersCells, useBonkersClassSwitch, useBonkersSummary } from './teacher';
+import { bonkersOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const BonkersPlay = lazy(() => import('./BonkersPlay').then((m) => ({ default: m.BonkersPlay })));
@@ -25,6 +26,8 @@ function BonkersIcon({ size = 64 }: { size?: number }) {
  * question. Pupils see it only once `bonkersOn()` is true (stage B.5); until then teachers open `/#/bonkers` to test it.
  */
 export const bonkersQuest: GameDefinition = {
+  order: 380,
+  on: bonkersOn,
   id: 'bonkers',
   name: 'Smash Quest',
   tagline: 'Smash monsters with maths',
@@ -44,3 +47,5 @@ export const bonkersQuest: GameDefinition = {
 };
 
 export { bonkersOn } from './switch';
+
+export default bonkersQuest;

@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { LIZARD_ABOUT, saveLizardEnabled, useLizardClassSwitch, useLizardSummary } from './teacher';
+import { lizardOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const LizardPlay = lazy(() => import('./LizardPlay').then((m) => ({ default: m.LizardPlay })));
@@ -28,6 +29,8 @@ function LizardIcon({ size = 64 }: { size?: number }) {
  * no points. On the dashboard only while `lizardOn()` is true and the teacher has the game on for the pupil's class.
  */
 export const lizardBundles: GameDefinition = {
+  order: 270,
+  on: lizardOn,
   id: 'lizard',
   name: 'Lizard’s Bundles',
   tagline: 'Tie sticks into bundles with Lizard',
@@ -54,3 +57,5 @@ export const lizardBundles: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('lizard', classId)),
   },
 };
+
+export default lizardBundles;

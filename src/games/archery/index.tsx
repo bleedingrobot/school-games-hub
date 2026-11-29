@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveArcheryEnabled } from '../../data/archerySwitch';
 import type { GameDefinition } from '../types';
 import { ARCHERY_ABOUT, useArcheryClassSwitch, useArcherySummary } from './teacher';
+import { archeryOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const ArcheryPlay = lazy(() => import('./ArcheryPlay').then((m) => ({ default: m.ArcheryPlay })));
@@ -27,6 +28,8 @@ function ArcheryIcon({ size = 64 }: { size?: number }) {
  * src/games/registry.ts at the merge step.
  */
 export const archeryChallenge: GameDefinition = {
+  order: 130,
+  on: archeryOn,
   id: 'archery',
   name: 'Archery Challenge',
   tagline: 'Earn coins with maths, fill your quiver, and out-shoot the bots',
@@ -45,3 +48,5 @@ export const archeryChallenge: GameDefinition = {
     Settings: ArcherySettings,
   },
 };
+
+export default archeryChallenge;

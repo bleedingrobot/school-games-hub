@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { TEXT } from './text';
+import { POWER_CLASH_ON } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const PowerClashPage = lazy(() => import('./PowerClashPage').then((m) => ({ default: m.PowerClashPage })));
@@ -18,6 +19,8 @@ function PowerClashIcon({ size = 64 }: { size?: number }) {
 
 /** Tic-Tac-Toe: Power Clash. Two players on one screen, or against a bot (saved for taking-part points); never ranked. */
 export const powerClash: GameDefinition = {
+  order: 60,
+  on: () => POWER_CLASH_ON,
   id: 'power-clash',
   name: TEXT.name,
   tagline: TEXT.tagline,
@@ -28,3 +31,5 @@ export const powerClash: GameDefinition = {
   noBots: true,
   group: 'no-maths',
 };
+
+export default powerClash;

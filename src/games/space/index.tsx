@@ -21,6 +21,7 @@ function SpaceIcon({ size = 64 }: { size?: number }) {
 }
 
 export const space: GameDefinition = {
+  order: 30,
   id: 'space',
   name: 'Wormholes & Black Holes',
   tagline: 'Race to the space station!',
@@ -35,3 +36,5 @@ export const space: GameDefinition = {
     Settings: SpaceTeacherSettings,
   },
 };
+
+export default space;

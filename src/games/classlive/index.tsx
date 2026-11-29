@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveClassLiveEnabled } from '../../data/classlive';
 import type { GameDefinition } from '../types';
 import { CLASSLIVE_ABOUT, useClassLiveClassSwitch } from './teacher';
+import { classliveOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const ClassLiveSettings = lazy(() => import('./Settings').then((m) => ({ default: m.ClassLiveSettings })));
@@ -29,6 +30,8 @@ function ClassLiveIcon({ size = 64 }: { size?: number }) {
  * from the pop-up, so it has no home card. In the hub only while `classliveOn()` (./switch.ts) is true.
  */
 export const classLive: GameDefinition = {
+  order: 360,
+  on: classliveOn,
   id: 'classlive',
   name: 'Class Live',
   tagline: 'Whole-class games on the big screen',
@@ -44,3 +47,5 @@ export const classLive: GameDefinition = {
     Settings: ClassLiveSettings,
   },
 };
+
+export default classLive;

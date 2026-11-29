@@ -6,7 +6,7 @@ import { Activities } from './ActivitiesPage';
 
 vi.mock('../data/classSwitches', () => ({ useClassSwitches: () => new Set(['on-one']) }));
 
-const make = (id: string, teacherSwitch: boolean): GameDefinition => ({
+const make = (id: string, teacherSwitch: boolean): GameDefinition => ({ order: 0,
   id,
   name: `Activity ${id}`,
   tagline: 'Practise a skill',

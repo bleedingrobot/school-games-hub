@@ -17,6 +17,7 @@ function Card101Icon({ size = 64 }: { size?: number }) {
 }
 
 export const card101: GameDefinition = {
+  order: 40,
   id: '101',
   name: '101',
   tagline: 'Lowest hand wins!',
@@ -26,3 +27,5 @@ export const card101: GameDefinition = {
   ranked: false,
   group: 'no-maths',
 };
+
+export default card101;

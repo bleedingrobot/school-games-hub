@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { PIGEON_ABOUT, savePigeonEnabled, usePigeonClassSwitch, usePigeonSummary } from './teacher';
+import { pigeonOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const PigeonPlay = lazy(() => import('./PigeonPlay').then((m) => ({ default: m.PigeonPlay })));
@@ -32,6 +33,8 @@ function PigeonIcon({ size = 64 }: { size?: number }) {
  * no points. On the dashboard only while `pigeonOn()` is true and the teacher has the game on for the pupil's class.
  */
 export const pigeonNumberLine: GameDefinition = {
+  order: 280,
+  on: pigeonOn,
   id: 'pigeon',
   name: 'Pigeon’s Number Line',
   tagline: 'Find the number on the branch with Pigeon',
@@ -58,3 +61,5 @@ export const pigeonNumberLine: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('pigeon', classId)),
   },
 };
+
+export default pigeonNumberLine;

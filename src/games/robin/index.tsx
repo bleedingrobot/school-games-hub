@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { ROBIN_ABOUT, saveRobinEnabled, useRobinClassSwitch, useRobinSummary } from './teacher';
+import { robinOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const RobinPlay = lazy(() => import('./RobinPlay').then((m) => ({ default: m.RobinPlay })));
@@ -36,6 +37,8 @@ function RobinIcon({ size = 64 }: { size?: number }) {
  * game on for the pupil's class.
  */
 export const robinsBerryBasket: GameDefinition = {
+  order: 190,
+  on: robinOn,
   id: 'robin',
   name: 'Robin’s Berry Basket',
   tagline: 'Count out the berries',
@@ -62,3 +65,5 @@ export const robinsBerryBasket: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('robin', classId)),
   },
 };
+
+export default robinsBerryBasket;

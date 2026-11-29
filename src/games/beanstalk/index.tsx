@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { BEANSTALK_ABOUT, saveBeanstalkEnabled, useBeanstalkClassSwitch, useBeanstalkSummary } from './teacher';
+import { beanstalkOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const BeanstalkPlay = lazy(() => import('./BeanstalkPlay').then((m) => ({ default: m.BeanstalkPlay })));
@@ -29,6 +30,8 @@ function BeanstalkIcon({ size = 64 }: { size?: number }) {
  * teacher has switched it on for the pupil's class.
  */
 export const kiwisBeanstalk: GameDefinition = {
+  order: 210,
+  on: beanstalkOn,
   id: 'beanstalk',
   name: 'Kiwi’s Beanstalk',
   tagline: 'Make pairs that add to 10 and help Kiwi climb down',
@@ -54,3 +57,5 @@ export const kiwisBeanstalk: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('beanstalk', classId)),
   },
 };
+
+export default kiwisBeanstalk;

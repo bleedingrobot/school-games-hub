@@ -3,7 +3,7 @@
 // The built index.ts files are NOT kept in git (25 Nov 2026): "Test and publish" builds every function, compares each with
 // the build of the last green publish, and deploys the ones that differ. Run it yourself only to try a function locally:
 // npm run build:functions   or, for just some: npm run build:functions -- lord clans
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 
@@ -13,7 +13,12 @@ const versionOf = (name) => (pkg.dependencies[name] ?? '').replace(/^[\^~]/, '')
 // Libraries come from npm when the function runs, at the same versions the website uses.
 const LIBRARIES = ['chess.js', '@supabase/supabase-js'];
 
-export const FUNCTIONS = ['save-bot-game', 'multiplayer', 'space-game', 'card-game', 'gem-keep', 'power-clash', 'monster', 'lord', 'clans', 'training', 'marble', 'bond-match', 'mine', 'archery', 'kingdom', 'trader', 'isles', 'diamond', 'beanstalk', 'hop', 'badge', 'pipi', 'korora', 'weka', 'tui', 'decree', 'pigeon', 'parrot', 'lizard', 'swamphen', 'robin', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'pupils', 'bonkers', 'potion', 'neonjump'];
+// Every server function, found by folder: each `supabase/functions/<name>/` with an `entry.ts` (so a new game never edits this
+// list). `_shared` has none.
+export const FUNCTIONS = readdirSync('supabase/functions', { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(`supabase/functions/${d.name}/entry.ts`))
+  .map((d) => d.name)
+  .sort();
 
 export async function buildFunction(name) {
   const bundle = await rolldown({

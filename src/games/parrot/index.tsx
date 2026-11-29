@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { PARROT_ABOUT, saveParrotEnabled, useParrotClassSwitch, useParrotSummary } from './teacher';
+import { parrotOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const ParrotPlay = lazy(() => import('./ParrotPlay').then((m) => ({ default: m.ParrotPlay })));
@@ -32,6 +33,8 @@ function ParrotIcon({ size = 64 }: { size?: number }) {
  * and the teacher has the game on for the pupil's class.
  */
 export const parrotsSeesaw: GameDefinition = {
+  order: 250,
+  on: parrotOn,
   id: 'parrot',
   name: 'Parrot’s See-saw',
   tagline: 'Keep the see-saw level',
@@ -58,3 +61,5 @@ export const parrotsSeesaw: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('parrot', classId)),
   },
 };
+
+export default parrotsSeesaw;

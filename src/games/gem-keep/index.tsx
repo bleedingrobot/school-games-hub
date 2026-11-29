@@ -24,6 +24,7 @@ function GemKeepIcon({ size = 64 }: { size?: number }) {
  * kept on each device and it earns no points until Phase 5. Never ranked.
  */
 export const gemKeep: GameDefinition = {
+  order: 50,
   id: 'gem-keep',
   name: TEXT.name,
   tagline: TEXT.tagline,
@@ -44,3 +45,5 @@ export const gemKeep: GameDefinition = {
     hardest: (classId) => import('../../pages/TeacherGemKeep').then((m) => m.gemKeepHardest(classId)),
   },
 };
+
+export default gemKeep;

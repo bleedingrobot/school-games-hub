@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveKingdomEnabled } from '../../data/kingdom';
 import type { GameDefinition } from '../types';
 import { KINGDOM_ABOUT, kingdomSummary, useKingdomClassSwitch } from './teacher';
+import { kingdomOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const KingdomPlay = lazy(() => import('./KingdomPlay').then((m) => ({ default: m.KingdomPlay })));
@@ -32,6 +33,8 @@ function CrownIcon({ size = 64 }: { size?: number }) {
  * (./switch.ts) is true and the teacher has switched it on for the pupil's class.
  */
 export const kingdomKeeper: GameDefinition = {
+  order: 140,
+  on: kingdomOn,
   id: 'kingdom',
   name: 'Kingdom Keeper',
   tagline: 'Rule Riverstone for ten years: feed your people, grow your city!',
@@ -49,3 +52,5 @@ export const kingdomKeeper: GameDefinition = {
     useSummary: kingdomSummary,
   },
 };
+
+export default kingdomKeeper;

@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveCircuitEnabled, saveCircuitMaths } from '../../data/circuit';
 import type { GameDefinition } from '../types';
 import { CIRCUIT_ABOUT, CIRCUIT_MATHS_ABOUT, useCircuitCells, useCircuitClassSwitch, useCircuitMaths } from './teacher';
+import { circuitOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick (three.js loads later still, when a race opens).
 const CircuitStudentPanel = lazy(() => import('../../pages/TeacherCircuit').then((m) => ({ default: m.CircuitStudentPanel })));
@@ -27,6 +28,8 @@ function CircuitIcon({ size = 64 }: { size?: number }) {
  * and the teacher has the game on for the pupil's class (on for every class by default).
  */
 export const circuitRacer: GameDefinition = {
+  order: 340,
+  on: circuitOn,
   id: 'circuit',
   name: 'Circuit Racer',
   tagline: 'Race a spark along glowing circuit-board roads',
@@ -44,3 +47,5 @@ export const circuitRacer: GameDefinition = {
     StudentPanel: CircuitStudentPanel,
   },
 };
+
+export default circuitRacer;

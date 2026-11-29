@@ -33,10 +33,10 @@ public/voice/<id>/
 
 ## Shared: one small edit each, at the end, after merging `main`
 
-- `src/games/registry.ts`: import and **append** to the end of `GAMES` behind your code switch: `...(myGameOn() ? [myGame] : [])`. A Foundational game instead goes where its maths fits in the learning order (comment above `GAMES`), and also in `GAME_IDS` (`src/data/foundational.ts`).
+- `src/games/registry.ts`: **don't edit it.** It finds every `src/games/<id>/index.tsx` by itself. Your `index.tsx` ends with `export default myGame;`, and the definition has `order` (10 more than the highest now; a Foundational game picks a number between the two games its maths sits between, see the comment above `GAMES`) and `on: myGameOn` (your code switch). A Foundational game also goes in `GAME_IDS` (`src/data/foundational.ts`).
 - `src/games/registry.test.ts` lists every game's id and group: the PR that turns your code switch on adds your id.
 - Your home card picture: two files dropped into `src/assets/home/`, found by name, no code ([6-art-voice-cards.md](6-art-voice-cards.md)).
-- `scripts/build-functions.mjs`: add your name to the end of `FUNCTIONS`. Never commit a built `index.ts` (it is in .gitignore).
+- `scripts/build-functions.mjs`: nothing to add; `FUNCTIONS` is every `supabase/functions/<name>/` with an `entry.ts`. Never commit a built `index.ts` (it is in .gitignore).
 - `package.json`: your scripts at the end of `scripts`. No new dependencies without James (check the licence, pin the version).
 - `src/App.tsx`: only for a second page; every game already gets `/#/<id>`.
 - `shared/README.md`, `docs/PRIVACY-SUMMARY.md`, `docs/PLAN.md` (migration note), `.gitignore` (`dist-preview-<id>/`): your lines at the end of the right section.

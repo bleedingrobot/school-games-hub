@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { POTION_ABOUT, savePotionClassSwitch, usePotionCells, usePotionClassSwitch, usePotionSummary } from './teacher';
+import { potionOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const PotionPlay = lazy(() => import('./PotionPlay').then((m) => ({ default: m.PotionPlay })));
@@ -27,6 +28,8 @@ function PotionIcon({ size = 64 }: { size?: number }) {
  * dashboard only while `potionOn()` is true and the teacher has the game on for the pupil's class.
  */
 export const potionShop: GameDefinition = {
+  order: 390,
+  on: potionOn,
   id: 'potion',
   name: 'Potion Shop',
   tagline: 'Brew your way to a floating tower',
@@ -46,3 +49,5 @@ export const potionShop: GameDefinition = {
 };
 
 export { potionOn } from './switch';
+
+export default potionShop;

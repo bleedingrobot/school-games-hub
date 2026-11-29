@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { saveStarWebClassSwitch, STARWEB_ABOUT, starwebHardest, useStarWebCells, useStarWebClassSwitch, useStarWebSummary } from './teacher';
+import { starwebOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const StarWebPlay = lazy(() => import('./StarWebPlay').then((m) => ({ default: m.StarWebPlay })));
@@ -35,6 +36,8 @@ function StarWebIcon({ size = 64 }: { size?: number }) {
  * is true and the teacher has the game on for the pupil's class.
  */
 export const starWeb: GameDefinition = {
+  order: 370,
+  on: starwebOn,
   id: 'starweb',
   name: 'Star Web',
   tagline: 'Light up your Star Map',
@@ -55,3 +58,5 @@ export const starWeb: GameDefinition = {
 };
 
 export { starwebOn } from './switch';
+
+export default starWeb;

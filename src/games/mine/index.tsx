@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveMineEnabled, saveMineMaths } from '../../data/mine';
 import type { GameDefinition } from '../types';
 import { MINE_ABOUT, MINE_MATHS_ABOUT, useMineClassMaths, useMineClassSwitch } from './teacher';
+import { mineOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const MinePlay = lazy(() => import('./MinePlay').then((m) => ({ default: m.MinePlay })));
@@ -26,6 +27,8 @@ function MineIcon({ size = 64 }: { size?: number }) {
  * dashboard only while `mineOn()` (./switch.ts) is true and the teacher has switched it on for the pupil's class.
  */
 export const mineRunner: GameDefinition = {
+  order: 120,
+  on: mineOn,
   id: 'mine',
   name: 'Mine Runner',
   tagline: 'Fly through the mine, blow up the reactor and race to the exit',
@@ -42,3 +45,5 @@ export const mineRunner: GameDefinition = {
     maths: { useValue: useMineClassMaths, save: (mode, classId) => saveMineMaths(mode, classId), about: MINE_MATHS_ABOUT },
   },
 };
+
+export default mineRunner;

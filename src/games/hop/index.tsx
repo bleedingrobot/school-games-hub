@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { HOP_ABOUT, saveHopEnabled, useHopClassSwitch, useHopSummary } from './teacher';
+import { hopOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const HopPlay = lazy(() => import('./HopPlay').then((m) => ({ default: m.HopPlay })));
@@ -34,6 +35,8 @@ function HopIcon({ size = 64 }: { size?: number }) {
  * true and the teacher has switched it on for the pupil's class.
  */
 export const hopsGlowwormPond: GameDefinition = {
+  order: 260,
+  on: hopOn,
   id: 'hop',
   name: 'Hop’s Glow-worm Pond',
   tagline: 'Count in tens, fives and twos to help Hop hop across the pond',
@@ -59,3 +62,5 @@ export const hopsGlowwormPond: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('hop', classId)),
   },
 };
+
+export default hopsGlowwormPond;
