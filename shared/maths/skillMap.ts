@@ -168,7 +168,7 @@ export function studentMap(stats: Iterable<FactStats>, info: LadderInfo, setting
     const base: CellLevel = p.skill.built ? levelOf(keys.length, asked, share, fluentShare) : 'not-started';
     return {
       skill: p.skill,
-      level: base === 'not-started' && p.passedOver ? 'skipped' : base,
+      level: p.checked ? (base === 'fluent' ? 'fluent' : 'secure') : base === 'not-started' && p.passedOver ? 'skipped' : base,
       share,
       fluentShare,
       keys: keys.length,
