@@ -897,5 +897,27 @@
     "take_kept": 2,
     "lufs_target": -18,
     "note": "29 Nov 2026, JamesGaming. 4 seeds (11117, 42424, 80808, 21001); no mid-track dropouts in any. Seed 42424 kept: the most even level from start to end. 11117 opened about 5 dB quieter for 16 s; 80808 and 21001 had a short silence at 0 s. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-neonjump",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "upbeat synthwave video game theme, retro 80s synths, arpeggiated bass, punchy electronic drums, bright lead melody, 120 bpm, instrumental, no vocals, kids game music, energetic, fun, steady unbroken groove, continuous driving beat, no stops, no breaks, loopable, steady tempo",
+    "seed": 42424,
+    "bpm": 120,
+    "seconds": 88.0,
+    "take_kept": 2,
+    "lufs_target": -18,
+    "note": "29 Nov 2026, JamesGaming. 4 seeds (11117, 42424, 80808, 21001); no mid-track dropouts in any. Seed 42424 kept: the most even level from start to end (LRA 1.6, every 4 s within 2 dB). bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-neonjump-boss",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "intense synthwave boss battle music, driving bass, fast arpeggios, big electronic drums, dramatic, 140 bpm, instrumental, no vocals, kids game music, exciting not scary, steady unbroken groove, continuous driving beat, no stops, no breaks, loopable, steady tempo",
+    "seed": 21001,
+    "bpm": 140,
+    "seconds": 88.0,
+    "take_kept": 4,
+    "lufs_target": -18,
+    "note": "29 Nov 2026, JamesGaming. 4 seeds (11117, 42424, 80808, 21001); no mid-track dropouts in any. Seed 21001 kept: the most even level (LRA 1.7). 11117 and 42424 swelled and dipped by about 4 dB; 80808 grew steadily louder. bpm is the asked tempo, not measured."
   }
 ]

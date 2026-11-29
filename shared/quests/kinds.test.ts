@@ -9,7 +9,7 @@ it('has two quests for every complex and easy maths game, each with a painting a
   const perGame = new Map<string, number>();
   for (const k of QUEST_KINDS) perGame.set(k.card, (perGame.get(k.card) ?? 0) + 1);
   expect([...perGame.values()].every((n) => n === 2)).toBe(true);
-  expect(perGame.size).toBe(18);
+  expect(perGame.size).toBe(19);
 
   const art = JSON.parse(readFileSync(join(__dirname, '../../docs/quests-art/config.json'), 'utf8')) as { pictures: { name: string }[] };
   const painted = new Set(art.pictures.map((p) => p.name));

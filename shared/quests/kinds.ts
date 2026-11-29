@@ -77,6 +77,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('potion-total', 'Master Brewer', 'potion', 'Potion Shop', 'easy', 'total', 40, 'Answer 40 questions', 'question', 'questions', '⚗️'),
   k('bonkers-daily', 'Daily Smash', 'bonkers', 'Smash Quest', 'easy', 'days', 1, 'Finish 1 adventure (win or lose)', 'adventure', 'adventures', '💥'),
   k('bonkers-total', 'Smash Week', 'bonkers', 'Smash Quest', 'easy', 'total', 4, 'Finish 4 adventures (win or lose)', 'adventure', 'adventures', '🔨'),
+  k('neonjump-daily', 'Daily Jump', 'neonjump', 'Neon Jump', 'easy', 'days', 2, 'Finish 2 levels (replays count)', 'level', 'levels', '⚡'),
+  k('neonjump-total', 'Neon Week', 'neonjump', 'Neon Jump', 'easy', 'total', 10, 'Finish 10 levels (replays count)', 'level', 'levels', '🤖'),
 ];
 
 export const questKind = (id: string | null | undefined): QuestKindInfo | undefined => QUEST_KINDS.find((q) => q.id === id);

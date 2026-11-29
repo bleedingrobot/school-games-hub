@@ -19,6 +19,7 @@ export const UNLIMITED_GAMES = [
   { id: 'marble', name: 'Marble Rush', lifts: 'runs' },
   { id: 'circuit', name: 'Circuit Racer', lifts: 'finished roads' },
   { id: 'bonkers', name: 'Smash Quest', lifts: 'adventures' },
+  { id: 'neonjump', name: 'Neon Jump', lifts: 'new levels' },
 ] as const;
 
 export type UnlimitedGame = (typeof UNLIMITED_GAMES)[number]['id'];

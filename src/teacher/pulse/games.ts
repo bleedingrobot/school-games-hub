@@ -44,6 +44,7 @@ const UNITS: Record<string, string> = {
   decree: 'reigns',
   marble: 'runs',
   toonflap: 'runs',
+  neonjump: 'runs',
   goblinstorm: 'runs',
   circuit: 'races',
   mine: 'runs',

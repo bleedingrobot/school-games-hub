@@ -569,6 +569,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-bonkers-total"
+    },
+    {
+      "name": "quest-neonjump-daily",
+      "prompt": "A friendly cartoon robot with a glowing cyan visor leaping between floating neon circuit platforms, golden gears and batteries floating around, a dark neon skyline behind, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-neonjump-daily"
+    },
+    {
+      "name": "quest-neonjump-total",
+      "prompt": "A wide cartoon picture of a small friendly robot running along a long glowing neon circuit track through a neon city at night, data chips and golden gears sparkling, a big glowing portal ahead, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-neonjump-total"
     }
   ]
 }

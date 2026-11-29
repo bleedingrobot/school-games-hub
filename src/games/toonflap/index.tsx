@@ -41,7 +41,6 @@ export const toonFlap: GameDefinition = {
   ranked: false,
   noBots: true,
   group: 'easy-maths',
-  inDevelopment: true,
   teacherSwitch: true,
   // The teacher's Games table: the on/off switch in the row, the class's levels and golds in the Maths column, and a drawer
   // with the maths and read-time settings.

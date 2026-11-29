@@ -41,6 +41,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   swamphen: 'swamphen_enabled',
   toonflap: 'toonflap_enabled',
   bonkers: 'bonkers_enabled',
+  neonjump: 'neonjump_enabled',
   potion: 'potion_enabled',
   glyph: 'glyph_enabled',
   orderup: 'orderup_enabled',
