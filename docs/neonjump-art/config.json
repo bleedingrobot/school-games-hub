@@ -1,0 +1,302 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. docs/NEONJUMP-ART-PLAN.md",
+  "game": "neonjump",
+  "filename_prefix": "neonjump/img",
+  "style": "n",
+  "styles": {
+    "n": "Neon synthwave cyber video game art, glowing magenta and cyan neon outlines, geometric low-poly shapes built from glowing light lines, deep black and navy darkness, glowing circuit-board traces, soft bloom, crisp clean edges, vivid high contrast, friendly and cool for children, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters, real people, ugly, white background",
+  "inbox": "~/dragon-art-inbox/neonjump-art",
+  "picks": "docs/neonjump-art/picks.json",
+  "art_dir": "src/games/neonjump/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "back-boot-up",
+      "prompt": "Level 1 Boot Up: a calm neon circuit city at night, distant glowing skyline towers, soft cyan grid on the ground, a few floating chips of light. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "boot-up"
+    },
+    {
+      "name": "back-data-stream",
+      "prompt": "Level 2 Data Stream: rivers of flowing cyan light data streams running through the dark, glowing binary rain far away as tiny dots, tall pylons. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "data-stream"
+    },
+    {
+      "name": "back-byte-bridges",
+      "prompt": "Level 3 Byte Bridges: huge glowing suspension bridges made of light lines over a deep dark chasm, magenta cables, distant city lights. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "byte-bridges"
+    },
+    {
+      "name": "back-laser-lanes",
+      "prompt": "Level 4 Laser Lanes: a long dark corridor with criss-crossing red and magenta laser beams far in the distance, glowing pillars. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "laser-lanes"
+    },
+    {
+      "name": "back-glitch-factory",
+      "prompt": "Level 5 Glitch Factory: a robot factory inside a giant computer, conveyor belts, glowing pistons, robotic arms, hanging cables, cyan and magenta neon. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "glitch-factory"
+    },
+    {
+      "name": "back-firewall-falls",
+      "prompt": "Level 6 Firewall Falls: tall glowing walls of orange and magenta neon flame-like light falling like waterfalls, dark cliffs of circuit board. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "firewall-falls"
+    },
+    {
+      "name": "back-magnet-mines",
+      "prompt": "Level 7 Magnet Mines: an underground mine of dark crystal rock with glowing cyan magnet rails, mine carts made of light, hanging lamps. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "magnet-mines"
+    },
+    {
+      "name": "back-cloud-server",
+      "prompt": "Level 8 Cloud Server: floating server towers on glowing clouds of light high in a dark sky, giant spinning fans, blinking lights. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "cloud-server"
+    },
+    {
+      "name": "back-virus-maze",
+      "prompt": "Level 9 Virus Maze: a dark green and magenta maze of circuit walls, glitchy pixel smoke, eerie but friendly, a faint glow ahead. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "virus-maze"
+    },
+    {
+      "name": "back-the-core",
+      "prompt": "Level 10 The Core: the heart of a giant computer, a huge pulsing magenta crystal processor in the far distance, floating hexagon shapes, electric arcs. Side-scrolling platform game background, wide view, a clear open dark band across the lower middle where the game draws its own platforms, distant scenery at the back, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "the-core"
+    },
+    {
+      "name": "back-map",
+      "prompt": "A wide view looking down on a giant glowing circuit board seen from above at a slight angle, ten glowing chip sockets linked by a winding bright circuit trace from left to right, neon city glow at the edges, a dark empty sky at the top. Wide landscape. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "map"
+    },
+    {
+      "name": "back-workshop",
+      "prompt": "A cosy empty neon robot workshop at night, tool racks of glowing lines, an empty round lit-up platform in the middle of the floor with nothing standing on it, monitors on the walls, boxes of spare bolts and wires on shelves, magenta and cyan light. Empty room, no robots, nobody there. Wide landscape, no characters. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "workshop"
+    },
+    {
+      "name": "bitbot",
+      "prompt": "Bit Bot, a small friendly hero robot for a platform game, side view facing right, running pose, rounded cube head with a glowing cyan visor face with two bright eye dots, a small antenna with a glowing tip, a compact magenta body made of neon line panels, springy legs with little glowing jump boosters. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "bitbot",
+      "max": 384
+    },
+    {
+      "name": "bitbot-jump",
+      "prompt": "Bit Bot, a small friendly hero robot for a video game, side view facing right, leaping up high with knees tucked and arms up, floating alone in empty black space, nothing below its feet, rounded cube head with a glowing cyan visor face with two bright eye dots, a small antenna with a glowing tip, a compact magenta body made of neon line panels, cyan jet flames from its feet. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "bitbot-jump",
+      "max": 384
+    },
+    {
+      "name": "drone",
+      "prompt": "A small mischievous enemy robot drone, side view, a round body with one big glowing red-magenta eye, two little spinning propellers, cute but naughty. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "drone",
+      "max": 256
+    },
+    {
+      "name": "crawler",
+      "prompt": "A small enemy robot bug that crawls along the ground, side view facing left, six little legs, a shiny dark shell with glowing orange stripes, two feelers, cute but naughty. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "crawler",
+      "max": 256
+    },
+    {
+      "name": "glitch-king",
+      "prompt": "The Glitch King, a big boss robot drone wearing a crown made of glowing pixels, a wide round body with one huge magenta eye, four propellers, pixel shards floating around it, cheeky not scary. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "glitch-king",
+      "max": 512
+    },
+    {
+      "name": "mega-core",
+      "prompt": "Mega Core, a giant boss robot made of floating glowing cubes held together by light, huge arms of stacked cubes, a bright glowing magenta core in its chest, small cube shards orbiting it, epic but friendly video game boss. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "mega-core",
+      "max": 640
+    },
+    {
+      "name": "bit",
+      "prompt": "A glowing cyan energy battery cell, small, bright and simple, soft glow around it. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "glow",
+      "folder": "items",
+      "file": "bit",
+      "max": 128
+    },
+    {
+      "name": "chip",
+      "prompt": "A shiny glowing magenta microchip data card with gold contacts, small, bright, simple, soft glow. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "glow",
+      "folder": "items",
+      "file": "chip",
+      "max": 160
+    },
+    {
+      "name": "gear",
+      "prompt": "A shiny glowing golden gear cog, small, bright and simple, soft golden glow. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "glow",
+      "folder": "items",
+      "file": "gear",
+      "max": 160
+    },
+    {
+      "name": "core",
+      "prompt": "A glowing star-shaped power core crystal, light blue and white, small, bright, simple, sparkling. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "glow",
+      "folder": "items",
+      "file": "core",
+      "max": 160
+    },
+    {
+      "name": "station",
+      "prompt": "A robot charging station for a platform game, a short glowing pillar with a round charging pad on top and a ring of cyan light, lightning bolt shape made of light, side view. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "things",
+      "file": "station",
+      "max": 320
+    },
+    {
+      "name": "portal",
+      "prompt": "A round glowing exit portal ring made of cyan and magenta light, swirling energy inside, side view, standing upright. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "glow",
+      "folder": "things",
+      "file": "portal",
+      "max": 384
+    },
+    {
+      "name": "card",
+      "prompt": "Bit Bot, a small friendly robot with a rounded cube head and a glowing cyan visor face, leaping happily between floating neon circuit-board platforms, glowing batteries and golden gears floating in the air, a neon city skyline behind, subject in the middle, calm dark sky at the top, wide landscape picture for a game title card. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "neonjump"
+    }
+  ]
+}

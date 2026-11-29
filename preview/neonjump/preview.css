@@ -1,0 +1,6 @@
+html, body { margin: 0; min-height: 100%; }
+body { background: #05030f; }
+.njp-tools { position: relative; margin: 12px auto 16px; max-width: 520px; background: #fff; border: 2px solid #ff3fd8; border-radius: 12px; padding: 4px 10px; font: 14px system-ui, sans-serif; color: #0f172a; }
+.njp-tools summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.njp-tools p { margin: 4px 0; }
+.njp-tools button { margin: 3px; min-height: 44px; padding: 2px 12px; border-radius: 8px; border: 1px solid #8f3dff; background: #f6e8ff; cursor: pointer; font: inherit; color: #0f172a; }

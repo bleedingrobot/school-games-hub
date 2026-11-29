@@ -2,7 +2,9 @@
 
 *Name **Neon Jump** (James picked it on a question card, 29 Nov 2026; id `neonjump`, CSS prefix `.nj-`). The robot hero is **Bit Bot**. James, 29 Nov 2026 NZ: "Plan a side scrolling platformer game. This style of art. Robot theme. Plan only at this stage, show me some art, use gaming pc etc. 10 levels that get harder, items to collect on the levels." Then: "Follow the full screen, flash animations etc rules, read the new game guide." Style: his two pictures (glowing magenta and cyan circuit lines on black, geometric neon robots made of glowing cubes).*
 
-**Status: plan only (this PR). Nothing built. Concept art painted on the gaming PC 29 Nov 2026, in [neonjump-art/concept/](neonjump-art/concept/).**
+**Status: R1 to R6 built 29 Nov 2026 NZ in one PR (James: "Build it"), on for pupils (code switch on, class switch on for every class to start). Build contract: [plans/neonjump/CONTRACT.md](plans/neonjump/CONTRACT.md). Final art (25 paintings, home card, 2 quest paintings) and music (game-neonjump.mp3, game-neonjump-boss.mp3) painted on the gaming PC the same day. James added: more achievements (15), the Neon Jump Trophy (beat Mega Core), a "Fastest robots" board and the class quests Daily Jump / Neon Week.**
+
+**Built differently from this plan:** doors give the time bonus only (all lanes the same shape, no geometric shortcut); when the boss questions run out or maths is off, the boss pad drops the shield with no question so nobody gets stuck; level 5 has no pistons, level 7's magnet rails are moving platforms, Mega Core's phases are movement, falling bolts and a lit floor; the first fall in level 1 still costs 3 s; levels were tuned by the bot, not yet by children.
 
 ## The short version
 
@@ -151,12 +153,12 @@ Items picked up count only when the server replays the run and finds the robot r
 
 | Stage | What | Live? |
 |---|---|---|
-| R1 | Rules: physics, collisions, level file format, levels 1 to 3, replay check, simulator; preview page with drawn neon stand-ins | |
-| R2 | Server + database + maths: stations and doors, marking, saving, medals, hub points, achievements | |
-| R3 | Levels 4 to 10, the Glitch King and Mega Core, gentle mode, touch controls | |
-| R4 | Items and Workshop: bits, chips, gears, power cores, looks, Glitch Bot and Gold Bot | |
-| R5 | Flash pass: particles, glow, shake, trails, boss intro, level-clear show; guided first go with Pixel; Bella voice lines | |
-| R6 | Paintings (backdrops for 10 levels, robot looks, enemies, bosses, home card) on the gaming PC + music; teacher column and settings; switch on | |
+| R1 | Rules: physics, collisions, level file format, levels 1 to 3, replay check, simulator; preview page with drawn neon stand-ins | built 29 Nov |
+| R2 | Server + database + maths: stations and doors, marking, saving, medals, hub points, achievements | built 29 Nov |
+| R3 | Levels 4 to 10, the Glitch King and Mega Core, gentle mode, touch controls | built 29 Nov |
+| R4 | Items and Workshop: bits, chips, gears, power cores, looks, Glitch Bot and Gold Bot | built 29 Nov |
+| R5 | Flash pass: particles, glow, shake, trails, boss intro, level-clear show; guided first go with Pixel; Bella voice lines | built 29 Nov |
+| R6 | Paintings (backdrops for 10 levels, robot looks, enemies, bosses, home card) on the gaming PC + music; teacher column and settings; switch on | built 29 Nov |
 
 Art for R6 is listed in a `docs/NEONJUMP-ART-PLAN.md` written in R1, from the concept pictures below.
 
