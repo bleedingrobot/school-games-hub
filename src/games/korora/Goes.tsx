@@ -27,6 +27,7 @@
  *  - "Hear it again" reads the question again.
  * None of this changes what counts: the taps are replayed by the server, which records the first pick of each fact.
  */
+import { noteQuestion } from '../../maths/questionLog';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Tap } from '../../../shared/korora/play';
 import type { Friend as FriendName, Help } from '../../../shared/korora/progress';
@@ -143,6 +144,8 @@ export function Goes({ round, help, setting = 'fade', scenery, friend, guide = f
   /** The guided first go's hand: on the rock's fish, then the water's, then the right number. */
   const [guideStep, setGuideStep] = useState<0 | 1 | 2>(0);
   const since = useRef(Date.now());
+  /** When this go appeared, for the note the teacher's Students tab counts. */
+  const goShown = useRef(Date.now());
   /** Set by the first tap on this question, so the end of its read-aloud no longer restarts the clock. */
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
@@ -194,6 +197,7 @@ export function Goes({ round, help, setting = 'fade', scenery, friend, guide = f
     let live = true;
     tappedYet.current = false;
     since.current = Date.now();
+    goShown.current = Date.now();
     // A kind not yet seen is shown first; its question is read when the demo is over.
     if (!(DEMO_KINDS.includes(go.kind) && !kinds.has(go.kind))) readGo(() => live);
     setGuideStep(0);
@@ -341,6 +345,8 @@ export function Goes({ round, help, setting = 'fade', scenery, friend, guide = f
   function rightTap(next: Tap[], n: number) {
     // A go of a kind finished: that kind is known (a safety net; its demo marks it too).
     if (DEMO_KINDS.includes(go.kind) && !kinds.has(go.kind)) kinds.mark([go.kind]);
+    // One question answered, so the teacher's Students tab counts it.
+    noteQuestion({ spot: 'Penguin pairs', skipped: false, ms: Date.now() - goShown.current });
     setFlow(stepGo(flow, 'right'));
     setWhy(null);
     clearTimers();

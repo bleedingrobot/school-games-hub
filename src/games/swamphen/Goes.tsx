@@ -26,6 +26,7 @@ import { STRUGGLE_GOES } from '../../../shared/kit/help';
 import type { Tap } from '../../../shared/swamphen/play';
 import type { Friend as FriendName } from '../../../shared/swamphen/progress';
 import { GOES_PER_ROUND, fairShare, pictureFor, pictureOf, rowLengths, showRound, sisterGo, viewFor, type Go, type HelpLevel, type Round } from '../../../shared/swamphen/round';
+import { noteQuestion } from '../../maths/questionLog';
 import { playSound } from '../sounds';
 import { DealLanes, Friend, Garden, Pile, sceneStyle, type Pose, type Scenery } from './art';
 import { SLIP_LINES, askLine, lookLine } from './voiceLines';
@@ -75,6 +76,8 @@ export function Goes({ guided = false, round, seenKinds, markSeen, scenery, frie
   const [struggle, setStruggle] = useState(false);
   const run = useRef(0);
   const since = useRef(Date.now());
+  /** When this go appeared, for the question note. */
+  const goAt = useRef(Date.now());
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -131,6 +134,7 @@ export function Goes({ guided = false, round, seenKinds, markSeen, scenery, frie
     let live = true;
     tappedYet.current = false;
     since.current = Date.now();
+    goAt.current = Date.now();
     setPose('sit');
     setPeek(false);
     setPlanted(0);
@@ -188,6 +192,8 @@ export function Goes({ guided = false, round, seenKinds, markSeen, scenery, frie
 
   function nextGo(all: Tap[]) {
     clearTimers();
+    // One go answered: note it so the teacher's Students tab counts it (the right-answer pause is not the child's time).
+    noteQuestion({ spot: 'Swamphen go', skipped: false, ms: Math.max(0, Date.now() - goAt.current - RIGHT_MS) });
     if (at + 1 < goes.length) {
       setAt(at + 1);
       setPhase('ask');

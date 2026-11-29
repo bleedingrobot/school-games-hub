@@ -19,6 +19,7 @@ import { DemoBar } from '../../kit/DemoBar';
 import { useKindDemo } from '../../kit/useKindDemo';
 import { useSeenKinds } from '../../kit/useSeenKinds';
 import { LookTogether, NowYouTry, ShowWhy, useLookTogether } from '../../kit/ShowWhy';
+import { noteQuestion } from '../../maths/questionLog';
 import { playSound } from '../sounds';
 import type { Child } from './backend';
 import { demoLeaf, demoSteps, MISSING_KIND } from './demo';
@@ -104,6 +105,8 @@ export function Round({ round, dots, dotsMissing = dots, canBoost = true, stalkL
   /** After "Let's look together": the leaf the child now finds the partner of. It stays picked. */
   const [redo, setRedo] = useState<number | null>(null);
   const since = useRef(Date.now());
+  /** When the current go (one pair to find) appeared, for the question note. */
+  const goSince = useRef(Date.now());
   /** Set by the first tap, so the end of the opening line no longer restarts the clock. */
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
@@ -228,6 +231,9 @@ export function Round({ round, dots, dotsMissing = dots, canBoost = true, stalkL
       return;
     }
     go.current = stepGo(go.current, 'right');
+    // One go answered (a right pair): note it so the teacher's Students tab counts it.
+    noteQuestion({ spot: missing !== null ? 'Missing leaf' : 'Leaf pair', skipped: false, ms: now - goSince.current });
+    goSince.current = now;
     setWhy(null);
     setRedo(null);
     setPicked(null);

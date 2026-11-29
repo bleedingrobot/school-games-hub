@@ -31,6 +31,7 @@ import { LookTogether, NowYouTry, ShowWhy, useLookTogether } from '../../kit/Sho
 import { useGuidedFirstGo } from '../../kit/useGuidedFirstGo';
 import { useKindDemo } from '../../kit/useKindDemo';
 import { useSeenKinds } from '../../kit/useSeenKinds';
+import { noteQuestion } from '../../maths/questionLog';
 import { playSound } from '../sounds';
 import { Friend, PAN_ROOM, rowWidth, SeeSaw, StoneHeap, TipGlyph, sceneStyle, type Item, type Pose, type Tilt } from './art';
 import { DEMOS, DEMO_KINDS, type DemoKind } from './demo';
@@ -265,6 +266,8 @@ export function Goes({ round, friend, guide = false, seen, onSeen, sound, say, o
   const run = useRef(0);
   const [pose, setPose] = useState<Pose>('sit');
   const since = useRef(Date.now());
+  /** When this go appeared, for the question note. */
+  const goAt = useRef(Date.now());
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -301,6 +304,7 @@ export function Goes({ round, friend, guide = false, seen, onSeen, sound, say, o
     let live_ = true;
     tappedYet.current = false;
     since.current = Date.now();
+    goAt.current = Date.now();
     setPose('sit');
     setPeek(false);
     // A kind not yet seen is shown first; its question is read when the demo is over.
@@ -335,6 +339,8 @@ export function Goes({ round, friend, guide = false, seen, onSeen, sound, say, o
 
   function nextGo(all: Tap[]) {
     clearTimers();
+    // One go answered: note it so the teacher's Students tab counts it (the right-answer pause is not the child's time).
+    noteQuestion({ spot: 'Parrot go', skipped: false, ms: Math.max(0, Date.now() - goAt.current - RIGHT_MS) });
     guideHand.stop();
     if (at + 1 < goes.length) {
       setAt(at + 1);
