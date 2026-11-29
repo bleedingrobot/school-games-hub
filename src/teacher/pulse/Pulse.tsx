@@ -11,6 +11,7 @@ import { LIVE_GAMES } from '../../games/classlive/gameList';
 import { useTeacherClass } from '../TeacherClass';
 import { PULSE_GROUPS, pulseRows, type PulseRow } from './games';
 import './pulse.css';
+import { pollEvery } from '../../lib/calls';
 
 const REFRESH_MS = 120_000;
 const fmt = (n: number) => n.toLocaleString('en-NZ');
@@ -32,11 +33,8 @@ function usePulse() {
     }
   }, []);
   useEffect(() => {
-    void load();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void load();
-    }, REFRESH_MS);
-    return () => window.clearInterval(timer);
+    // Asks again only once the last answer is back, and not while the page is hidden (src/lib/calls.ts).
+    return pollEvery(REFRESH_MS, load);
   }, [load]);
   return { pulse, failed, loading, reload: load };
 }

@@ -14,6 +14,7 @@ For a Claude thread building one game, from an empty branch to live, while other
 - Let the browser decide anything that counts (an answer, a time, a score, a reward): the server marks or replays it ([5-server-and-saving.md](5-server-and-saving.md)).
 - Make your own maths questions for an older-pupil game, or work out a pupil's focus yourself ([4-maths.md](4-maths.md)).
 - `supabase db reset`, or save test data in the live project.
+- Call the server from a bare `setInterval`: repeat calls go through `pollEvery` or `gated` (`src/lib/calls.ts`), so one device never has two of the same call out at once (the 26 Nov 2026 database crash). `scripts/network-timers.test.ts` checks.
 - Show a pupil's maths results or year level to classmates, or rank pupils by maths.
 - Wait for art, voice clips or James's approval of screenshots.
 

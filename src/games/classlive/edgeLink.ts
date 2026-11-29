@@ -60,6 +60,7 @@ class EdgeSocket {
     };
     ws.onclose = () => { if (this.ws === ws) { this.ws = null; this.retry(); } };
     window.clearInterval(this.ping);
+    // gated: a keep-alive ping on the open socket, not a server call.
     this.ping = window.setInterval(() => { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send('ping'); }, 20_000);
   }
 

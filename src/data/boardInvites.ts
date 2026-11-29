@@ -8,6 +8,7 @@
  */
 import { supabase } from '../lib/supabase';
 import type { InviteGame } from './hubAsks';
+import { pollEvery } from '../lib/calls';
 
 /** An invite I sent, as I see it change. */
 export interface SentInvite {
@@ -77,17 +78,18 @@ export function watchSentInvite(id: number, onChange: (invite: SentInvite) => vo
     if (!stopped && isSent(row)) onChange({ id: row.id, status: row.status, path: typeof row.path === 'string' ? row.path : null });
   };
   const look = async () => {
-    const { data } = await supabase.from('board_invites').select('id, status, path').eq('id', id).maybeSingle();
+    const { data, error } = await supabase.from('board_invites').select('id, status, path').eq('id', id).maybeSingle();
     tell(data);
+    return !error;
   };
   const channel = supabase
     .channel(`board-invite:${id}`)
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'board_invites', filter: `id=eq.${id}` }, (payload: { new?: unknown }) => tell(payload.new))
     .subscribe();
-  const timer = setInterval(() => void look().catch(() => {}), SENT_CHECK_MS);
+  const stopLooking = pollEvery(SENT_CHECK_MS, look, { now: false });
   return () => {
     stopped = true;
-    clearInterval(timer);
+    stopLooking();
     void supabase.removeChannel(channel);
   };
 }

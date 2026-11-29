@@ -26,6 +26,7 @@ import { SharkPad } from './SharkPad';
 import { painted } from './paintedArt';
 import type { ClassLiveLink } from './link';
 import './controller.css';
+import { pollEvery } from '../../lib/calls';
 
 const MAX_LEN = 30;
 /** How often a device asks for the room (ms). */
@@ -84,7 +85,7 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
   /** The pupil's own hub avatar (Four Corners). */
   avatar?: unknown;
   /** While nothing is on here, looks for another class game (Class Showdown) every few seconds and goes to it. */
-  lookElsewhere?: () => void;
+  lookElsewhere?: () => Promise<unknown> | unknown;
 }) {
   const [phase, setPhase] = useState<Phase>('joining');
   const [error, setError] = useState('');
@@ -143,34 +144,23 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
     if (phase !== 'playing' || room === null) return;
     const b = link.watchMe(room, me, setMine);
     let stop = false;
-    // One look at a time, and a rest (with a random extra so a class doesn't come back together) after a failed one: a
-    // slow database got a new look from every iPad before the last finished, and the pile-up crashed it (26 Nov 2026).
-    let waiting = false;
-    let restTo = 0;
-    const look = () => {
-      if (waiting || Date.now() < restTo) return Promise.resolve();
-      waiting = true;
-      return link.send({ action: 'look', room }).then(
-        (out) => {
-          if (out.status >= 500 || out.status === 429) restTo = Date.now() + 4000 + Math.random() * 4000;
-          if (stop || out.status !== 200) return;
-          if (typeof out.body.now === 'number') offset.current = out.body.now - Date.now();
-          if (out.body.view) setView(out.body.view as RoomView);
-          if (out.body.me) setMine(out.body.me as PlayerView);
-        },
-        () => { restTo = Date.now() + 4000 + Math.random() * 4000; },
-      ).finally(() => { waiting = false; });
-    };
-    const timer = window.setInterval(() => void look(), over ? 6000 : LOOK_MS);
-    return () => { stop = true; window.clearInterval(timer); b(); };
+    // One look at a time, and a longer rest (with a random extra so a class doesn't come back together) after a failed one:
+    // a slow database got a new look from every iPad before the last finished, and the pile-up crashed it (26 Nov 2026).
+    const look = () => link.send({ action: 'look', room }).then((out) => {
+      if (out.status >= 500 || out.status === 429) return false;
+      if (stop || out.status !== 200) return;
+      if (typeof out.body.now === 'number') offset.current = out.body.now - Date.now();
+      if (out.body.view) setView(out.body.view as RoomView);
+      if (out.body.me) setMine(out.body.me as PlayerView);
+    });
+    const stopLooking = pollEvery(over ? 6000 : LOOK_MS, look, { now: false });
+    return () => { stop = true; stopLooking(); b(); };
   }, [link, me, room, phase, over]);
 
   // Class Showdown is on the same Class Live page (James, 24 Nov 2026): a pupil waiting here is taken to it.
   useEffect(() => {
     if (phase !== 'none' || !lookElsewhere) return;
-    lookElsewhere();
-    const id = window.setInterval(lookElsewhere, 5000);
-    return () => window.clearInterval(id);
+    return pollEvery(5000, lookElsewhere);
   }, [phase, lookElsewhere]);
 
   // The big screen's music on this device too, when the teacher switched that on (James, 25 Nov 2026 NZ).

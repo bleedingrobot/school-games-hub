@@ -2,6 +2,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { PlayerView, RoomView, ScreenView } from '../../../shared/classlive/server';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../../config';
+import { gated } from '../../lib/calls';
 import { supabase } from '../../lib/supabase';
 import type { ClassLiveLink } from './link';
 
@@ -17,30 +18,7 @@ function listen<T>(name: string, table: string, filter: string, pick: (row: Reco
   return () => void supabase.removeChannel(channel);
 }
 
-/**
- * Fast position calls (spots, paint, board reads) go one at a time per kind, and pause after a failure. Pads ask every
- * 0.25-0.4 s; without this, a slow database got a fresh call from every iPad before the last one finished and the pile-up
- * crashed it (26 Nov 2026, Ghost Tag with 28 pupils). A skipped call answers null, which every caller already treats as
- * "nothing new this time".
- */
-const busy = new Set<string>();
-const restUntil = new Map<string, number>();
-const REST_MS = 2000;
-export async function gated<T>(kind: string, call: () => Promise<T | null>): Promise<T | null> {
-  if (busy.has(kind) || (restUntil.get(kind) ?? 0) > Date.now()) return null;
-  busy.add(kind);
-  try {
-    const out = await call();
-    if (out === null) restUntil.set(kind, Date.now() + REST_MS);
-    return out;
-  } catch {
-    restUntil.set(kind, Date.now() + REST_MS);
-    return null;
-  } finally {
-    busy.delete(kind);
-  }
-}
-
+// Fast position calls (spots, paint, board reads) go one at a time per kind through `gated` (src/lib/calls.ts).
 export const liveClassLiveLink: ClassLiveLink = {
   async send(body) {
     const { data } = await supabase.auth.getSession();

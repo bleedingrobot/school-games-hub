@@ -18,6 +18,7 @@ import { TREASURE } from './treasures';
 import { ARENA_CALLS, NARRATION } from './voiceLines';
 import { howToLines, howToPlay } from './howToPlay';
 import './projector.css';
+import { pollEvery } from '../../lib/calls';
 
 const ART = import.meta.glob('./art/paint/**/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
 const art = (folder: string, file: string): string | undefined => ART[`./art/paint/${folder}/${file}.webp`];
@@ -228,8 +229,9 @@ export function Projector({ link, classId, className, sound, onMute, start, onLe
     });
     // The tick's reply carries the room (and the recap once it's over), so a change Realtime dropped is caught up within a
     // second: the boss still falls and the recap still comes even if those feed rows never arrived (24 Nov 2026).
-    const tick = setInterval(() => {
-      void link.send({ action: 'tick', room }).then((out) => {
+    // The projector drives the boss, so it keeps ticking even when its tab is behind another window.
+    const stopTick = pollEvery(1000, () => link.send({ action: 'tick', room }).then((out) => {
+        if (out.status >= 500 || out.status === 429) return false;
         if (out.status !== 200 || !out.body.view) return;
         const v = out.body.view as RoomView;
         dispatch({ kind: 'view', view: v });
@@ -240,12 +242,11 @@ export function Projector({ link, classId, className, sound, onMute, start, onLe
           snd?.play('cheer');
         }
         if (v.state === 'over' && out.body.recap && !now.recap) dispatch({ kind: 'feed', event: { type: 'recap', t: v.t, recap: out.body.recap as never } });
-      }, () => undefined);
-    }, 1000);
+      }), { now: false, restMs: 1000, onlyWhenShowing: false });
     return () => {
       stopRoom();
       stopFeed();
-      clearInterval(tick);
+      stopTick();
     };
   }, [link, room]);
 

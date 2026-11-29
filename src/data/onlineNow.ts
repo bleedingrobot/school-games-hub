@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { pollEvery } from '../lib/calls';
 
 export interface OnlineNow {
   school: number;
@@ -43,19 +44,14 @@ export function useOnlineNow(classId?: string, enabled = true, fetcher: typeof f
     setOnline(null);
     if (!enabled) return;
     let stopped = false;
-    const read = async () => {
-      if (document.visibilityState === 'hidden') return;
+    const stop = pollEvery(ONLINE_NOW_EVERY_MS, async () => {
       const got = await fetcher(classId);
       if (!stopped && got) setOnline(got);
-    };
-    void read();
-    const timer = setInterval(() => void read(), ONLINE_NOW_EVERY_MS);
-    const again = () => document.visibilityState === 'visible' && void read();
-    document.addEventListener('visibilitychange', again);
+      return got !== null;
+    });
     return () => {
       stopped = true;
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', again);
+      stop();
     };
   }, [classId, enabled, fetcher]);
   return online;

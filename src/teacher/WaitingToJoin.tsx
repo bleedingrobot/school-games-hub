@@ -16,6 +16,7 @@ import { FriendlyError } from '../data/profile';
 import type { TeacherAlert } from '../games/types';
 import { ago, LIVE_MS } from '../data/ago';
 import '../pages/teacher-page.css';
+import { pollEvery } from '../lib/calls';
 
 interface WaitingValue {
   requests: WarpRequest[];
@@ -42,18 +43,8 @@ function usePolledRequests(enabled: boolean): WaitingValue {
       setNames([]);
       return;
     }
-    void refresh();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== 'hidden') void refresh();
-    }, LIVE_MS);
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void refresh();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+    // Asks again only once the last answer is back, and not while the page is hidden (src/lib/calls.ts).
+    return pollEvery(LIVE_MS, refresh);
   }, [enabled, refresh]);
 
   return { requests, names, refresh };

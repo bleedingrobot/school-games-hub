@@ -40,6 +40,7 @@ import { SkillPicker } from "../maths/SkillPicker";
 import { useTeacherClass } from "../teacher/TeacherClass";
 import "../maths/focus.css";
 import "./classes.css";
+import { pollEvery } from "../lib/calls";
 
 const errorText = (error: unknown) =>
   error instanceof FriendlyError
@@ -136,10 +137,7 @@ function ClassFocus({
 
   // The running list looks again by itself, so "ends in 40 minutes" stays true and a focus that has run out drops off.
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== "hidden") void refresh();
-    }, REFRESH_MS);
-    return () => window.clearInterval(timer);
+    return pollEvery(REFRESH_MS, refresh, { now: false });
   }, [refresh]);
 
   async function changeChoose(on: boolean) {

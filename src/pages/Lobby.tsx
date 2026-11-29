@@ -25,6 +25,7 @@ import { useNonMathsGamesOpen } from '../data/nonMathsGames';
 import type { DesignedBoardId } from '../../shared/space/boards';
 import type { Mode } from '../../shared/space/engine';
 import { boardLabel, BOARD_NAMES, DESIGNED_BOARD_ORDER } from '../../shared/space/names';
+import { pollEvery } from '../lib/calls';
 
 /**
  * How often the list of open games refreshes while the lobby is open. Each refresh used to be
@@ -158,18 +159,8 @@ export function Lobby() {
   }, [profile?.id]);
 
   useEffect(() => {
-    void refresh();
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void refresh();
-    }, LOBBY_REFRESH_MS);
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void refresh();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+    // Asks again only once the last answer is back, and not while the page is hidden (src/lib/calls.ts).
+    return pollEvery(LOBBY_REFRESH_MS, refresh);
   }, [refresh]);
 
   async function go(where: 'create' | 'join' | 'list', request: () => Promise<string>) {

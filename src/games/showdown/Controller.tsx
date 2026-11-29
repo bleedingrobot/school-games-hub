@@ -14,6 +14,7 @@ import { arenaWords } from './arenaWords';
 import { actFrom, ControllerStage, type StageAct } from './ControllerStage';
 import { PayMeter, SEAM_NAME, SeamPicker, seamPay, seamRoom } from './SeamPicker';
 import './controller.css';
+import { pollEvery } from '../../lib/calls';
 
 type Q = { slot: number; parts: string[]; spoken: string; prompt?: string; choices?: number[]; choiceLabels?: string[]; input?: 'whole' | 'decimal'; maxLength?: number; golden: boolean };
 
@@ -76,27 +77,18 @@ export function Controller({ link, me, room: roomProp }: { link: ShowdownLink; m
     if (room === null) return;
     const b = link.watchMe(room, me, setMine);
     let stop = false;
-    // One look at a time, and a rest (with a random extra so a class doesn't come back together) after a failed one: a
-    // slow database got a new look from every iPad before the last finished, and the pile-up crashed it (26 Nov 2026).
-    let waiting = false;
-    let restTo = 0;
-    const look = () => {
-      if (waiting || Date.now() < restTo) return Promise.resolve();
-      waiting = true;
-      return link.send({ action: 'look', room }).then(
-        (out) => {
-          if (out.status >= 500 || out.status === 429) restTo = Date.now() + 4000 + Math.random() * 4000;
-          if (stop || out.status !== 200) return;
-          if (out.body.view) setView(out.body.view as RoomView);
-          if (out.body.me) setMine(out.body.me as PlayerView);
-        },
-        () => { restTo = Date.now() + 4000 + Math.random() * 4000; },
-      ).finally(() => { waiting = false; });
-    };
-    const timer = window.setInterval(() => void look(), 2000);
+    // One look at a time, and a longer rest (with a random extra so a class doesn't come back together) after a failed one:
+    // a slow database got a new look from every iPad before the last finished, and the pile-up crashed it (26 Nov 2026).
+    const look = () => link.send({ action: 'look', room }).then((out) => {
+      if (out.status >= 500 || out.status === 429) return false;
+      if (stop || out.status !== 200) return;
+      if (out.body.view) setView(out.body.view as RoomView);
+      if (out.body.me) setMine(out.body.me as PlayerView);
+    });
+    const stopLooking = pollEvery(2000, look, { now: false });
     return () => {
       stop = true;
-      window.clearInterval(timer);
+      stopLooking();
       b();
     };
   }, [link, room, me]);

@@ -77,6 +77,7 @@ export function ThronesScene({ screen, game, link: baseLink, room, clock, sound,
     let live = true;
     const read = () => void link.positions(room).then((p) => { if (live && p) targets.current = p; }, () => undefined);
     read();
+    // gated: one projector, and its position reads go one at a time (gated in liveLink.ts).
     const id = window.setInterval(read, running ? (link.readMs ?? 300) : 2000);
     return () => { live = false; window.clearInterval(id); };
   }, [room, running, over, link]);

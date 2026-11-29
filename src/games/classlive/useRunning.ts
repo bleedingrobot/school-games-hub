@@ -6,21 +6,19 @@
 import { useEffect, useState } from 'react';
 import { readOpenGames, type OpenGame } from '../../../shared/classlive/limits';
 import { supabase } from '../../lib/supabase';
+import { pollEvery } from '../../lib/calls';
 
 export function useRunningGames(on: boolean): OpenGame[] {
   const [games, setGames] = useState<OpenGame[]>([]);
   useEffect(() => {
     if (!on) return;
     let stop = false;
-    const read = () => {
-      void supabase.rpc('classlive_games_running').then(
-        ({ data, error }) => { if (!stop) setGames(error ? [] : readOpenGames(data)); },
-        () => undefined,
-      );
-    };
-    read();
-    const id = window.setInterval(read, 15_000);
-    return () => { stop = true; window.clearInterval(id); };
+    const stopReading = pollEvery(15_000, async () => {
+      const { data, error } = await supabase.rpc('classlive_games_running');
+      if (!stop) setGames(error ? [] : readOpenGames(data));
+      return !error;
+    });
+    return () => { stop = true; stopReading(); };
   }, [on]);
   return games;
 }
