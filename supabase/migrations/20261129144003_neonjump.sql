@@ -347,7 +347,7 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 -- Shared functions: one more line each, by exact edit of the newest body
 -- ---------------------------------------------------------------------------
 
-create function pg_temp.edit_function(sig text, edits text[][])
+create or replace function pg_temp.edit_function(sig text, edits text[][])
 returns void
 language plpgsql
 as $$
