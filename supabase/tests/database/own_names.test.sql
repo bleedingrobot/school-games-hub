@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(48);
+select plan(51);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -157,6 +157,13 @@ select ok(public.choose_my_name('Speedy', 'Otter') like 'Speedy Otter %', 'a pup
 select throws_ok($$ select public.choose_my_name('Happy', 'Kiwi') $$, '22023', 'You can pick a new name once a day. Come back tomorrow!',
   '... but only once a day');
 select is((public.my_name_status() ->> 'canPickToday')::boolean, false, '... and their status says so');
+select pg_temp.reset();
+
+-- ---- A teacher's own name goes in straight away (migration 20261129143958) ----
+select pg_temp.teacher();
+select is(public.ask_for_my_name('mr wizard'), 'Mr Wizard', 'a teacher with no scroll types their own name');
+select is(pg_temp.name_of('e'), 'Mr Wizard', '... and it changes straight away, with no Yes');
+select is((public.my_name_status() ->> 'teacher')::boolean, true, '... and their status says they are a teacher');
 select pg_temp.reset();
 
 -- ---- The name rule on the table itself ----

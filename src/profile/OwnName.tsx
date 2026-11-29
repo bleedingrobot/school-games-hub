@@ -1,6 +1,7 @@
 /**
  * Earn your own name, the pupil's half (docs/plans/profile/PLAN.md card P11). With a Name Scroll a pupil types a name; it waits
- * for their teacher's Yes and their old name stays until then. The server does every check: the hints here only save a trip.
+ * for their teacher's Yes and their old name stays until then. A teacher's typed name goes in straight away (no scroll, no Yes).
+ * The server does every check: the hints here only save a trip.
  */
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
@@ -48,7 +49,7 @@ export function useMyNameStatus() {
 /** One line on the profile's top card when there's a scroll to use or a name waiting. */
 export function ScrollNote() {
   const { status } = useMyNameStatus();
-  if (!status) return null;
+  if (!status || status.teacher) return null;
   if (status.typedUntil && !status.waiting && status.scrolls === 0)
     return (
       <p className="own-name__note">
@@ -72,7 +73,7 @@ export function ScrollNote() {
 }
 
 /** In "My player name": the scroll, the typed name waiting, or how to earn one. */
-export function OwnNamePanel() {
+export function OwnNamePanel({ onNameChanged }: { onNameChanged?: () => unknown } = {}) {
   const { status, reload } = useMyNameStatus();
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -91,9 +92,12 @@ export function OwnNamePanel() {
       const name = await askForMyName(typed);
       setTyped("");
       setMessage(
-        `“${name}” is with your teacher. Your name stays the same until they say Yes.`,
+        status?.teacher
+          ? `You're now ${name}!`
+          : `“${name}” is with your teacher. Your name stays the same until they say Yes.`,
       );
       await reload();
+      if (status?.teacher) await onNameChanged?.();
     } catch (error) {
       setMessage(errorText(error));
     }
@@ -154,6 +158,26 @@ export function OwnNamePanel() {
             Take it back
           </button>
         </div>
+      ) : status.teacher ? (
+        <form className="own-name__scroll" onSubmit={(e) => void send(e)}>
+          <p>
+            ✏️ <strong>Make up your own player name:</strong> 2 to 14 letters,
+            one space is fine. As a teacher it changes straight away.
+          </p>
+          <label className="own-name__field">
+            <span>My own name</span>
+            <input
+              value={typed}
+              maxLength={14}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => setTyped(e.target.value)}
+            />
+          </label>
+          <button type="submit" className="button button--primary">
+            Use my own name
+          </button>
+        </form>
       ) : status.scrolls > 0 ? (
         <form className="own-name__scroll" onSubmit={(e) => void send(e)}>
           <p>
