@@ -1,0 +1,346 @@
+[
+ {
+  "slug": "hi-i-m-pixel-press-the-right-arrow-to-run-press-space-to-jump",
+  "text": "Hi, I’m Pixel! Press the right arrow to run. Press Space to jump."
+ },
+ {
+  "slug": "hi-i-m-pixel-hold-the-right-button-to-run-tap-the-big-button-to-jump",
+  "text": "Hi, I’m Pixel! Hold the right button to run. Tap the big button to jump."
+ },
+ {
+  "slug": "a-gap-jump-when-you-reach-the-glowing-arrow",
+  "text": "A gap! Jump when you reach the glowing arrow."
+ },
+ {
+  "slug": "oops-just-3-seconds-you-beam-back-and-keep-going",
+  "text": "Oops! Just 3 seconds. You beam back and keep going."
+ },
+ {
+  "slug": "the-clock-is-stopped-take-your-time",
+  "text": "The clock is stopped. Take your time."
+ },
+ {
+  "slug": "press-jump-to-run-on",
+  "text": "Press jump to run on."
+ },
+ {
+  "slug": "grab-the-bits-spend-them-in-the-workshop",
+  "text": "Grab the bits! Spend them in the Workshop."
+ },
+ {
+  "slug": "a-data-chip-there-are-3-hidden-on-every-level",
+  "text": "A data chip! There are 3 hidden on every level."
+ },
+ {
+  "slug": "run-into-the-portal-to-finish",
+  "text": "Run into the portal to finish!"
+ },
+ {
+  "slug": "run-into-the-door-with-the-answer",
+  "text": "Run into the door with the answer!"
+ },
+ {
+  "slug": "jump-on-top-of-it",
+  "text": "Jump on top of it!"
+ },
+ {
+  "slug": "answer-at-the-pad-to-drop-the-shield-then-jump-on-the-glowing-core",
+  "text": "Answer at the pad to drop the shield. Then jump on the glowing core!"
+ },
+ {
+  "slug": "guide-skipped-you-can-replay-it-from-how-to-play",
+  "text": "Guide skipped. You can replay it from How to play."
+ },
+ {
+  "slug": "charged-3-seconds-off",
+  "text": "Charged! 3 seconds off."
+ },
+ {
+  "slug": "shortcut",
+  "text": "Shortcut!"
+ },
+ {
+  "slug": "overload-the-shield-is-down",
+  "text": "Overload! The shield is down."
+ },
+ {
+  "slug": "shield-down-jump-on-the-core",
+  "text": "Shield down! Jump on the core!"
+ },
+ {
+  "slug": "you-beat-the-boss",
+  "text": "You beat the boss!"
+ },
+ {
+  "slug": "the-portal-is-open",
+  "text": "The portal is open!"
+ },
+ {
+  "slug": "the-glitch-king",
+  "text": "The Glitch King"
+ },
+ {
+  "slug": "mega-core",
+  "text": "Mega Core"
+ },
+ {
+  "slug": "boot-up",
+  "text": "Boot Up"
+ },
+ {
+  "slug": "data-stream",
+  "text": "Data Stream"
+ },
+ {
+  "slug": "byte-bridges",
+  "text": "Byte Bridges"
+ },
+ {
+  "slug": "laser-lanes",
+  "text": "Laser Lanes"
+ },
+ {
+  "slug": "glitch-factory",
+  "text": "Glitch Factory"
+ },
+ {
+  "slug": "firewall-falls",
+  "text": "Firewall Falls"
+ },
+ {
+  "slug": "magnet-mines",
+  "text": "Magnet Mines"
+ },
+ {
+  "slug": "cloud-server",
+  "text": "Cloud Server"
+ },
+ {
+  "slug": "virus-maze",
+  "text": "Virus Maze"
+ },
+ {
+  "slug": "the-core",
+  "text": "The Core"
+ },
+ {
+  "slug": "run-with-or-a-and-d-jump-with-space",
+  "text": "Run with ◀ ▶ (or A and D). Jump with Space."
+ },
+ {
+  "slug": "press-jump-again-in-the-air-for-a-double-jump-jump-on-drones-to-pop-them",
+  "text": "Press jump again in the air for a double jump. Jump on drones to pop them!"
+ },
+ {
+  "slug": "ride-the-moving-platforms-run-into-the-door-with-the-answer",
+  "text": "Ride the moving platforms. Run into the door with the answer!"
+ },
+ {
+  "slug": "laser-gates-blink-on-and-off-wait-for-the-beat-then-run-through",
+  "text": "Laser gates blink on and off. Wait for the beat, then run through."
+ },
+ {
+  "slug": "conveyor-belts-carry-you-beat-the-glitch-king-answer-at-the-pad-then-jump-on-him",
+  "text": "Conveyor belts carry you. Beat the Glitch King: answer at the pad, then jump on him!"
+ },
+ {
+  "slug": "jump-at-a-wall-then-jump-again-to-kick-off-it-springs-throw-you-high",
+  "text": "Jump at a wall, then jump again to kick off it. Springs throw you high!"
+ },
+ {
+  "slug": "blocks-with-arrows-fall-when-you-stand-on-them-keep-moving-magnet-rails-carry-you",
+  "text": "Blocks with arrows fall when you stand on them. Keep moving! Magnet rails carry you."
+ },
+ {
+  "slug": "fans-blow-you-up-cracked-platforms-crumble-so-don-t-stand-still",
+  "text": "Fans blow you up. Cracked platforms crumble, so don’t stand still!"
+ },
+ {
+  "slug": "it-s-dark-your-visor-lights-the-way-keep-ahead-of-the-glitch-wall",
+  "text": "It’s dark! Your visor lights the way. Keep ahead of the glitch wall."
+ },
+ {
+  "slug": "everything-is-here-then-beat-mega-core-5-hits",
+  "text": "Everything is here! Then beat Mega Core: 5 hits."
+ },
+ {
+  "slug": "gold-medal",
+  "text": "Gold medal!"
+ },
+ {
+  "slug": "silver-medal",
+  "text": "Silver medal!"
+ },
+ {
+  "slug": "bronze-medal",
+  "text": "Bronze medal!"
+ },
+ {
+  "slug": "a-new-gold-medal",
+  "text": "A new gold medal!"
+ },
+ {
+  "slug": "new-best-time",
+  "text": "New best time!"
+ },
+ {
+  "slug": "a-new-level-is-open",
+  "text": "A new level is open!"
+ },
+ {
+  "slug": "well-done-the-next-level-opens-tomorrow-one-new-level-opens-each-day",
+  "text": "Well done! The next level opens tomorrow. One new level opens each day."
+ },
+ {
+  "slug": "all-3-data-chips",
+  "text": "All 3 data chips!"
+ },
+ {
+  "slug": "you-found-the-golden-gear",
+  "text": "You found the golden gear!"
+ },
+ {
+  "slug": "you-unlocked-a-new-look-in-the-workshop",
+  "text": "You unlocked a new look in the Workshop!"
+ },
+ {
+  "slug": "that-run-couldn-t-be-checked-so-it-wasn-t-saved",
+  "text": "That run couldn’t be checked, so it wasn’t saved."
+ },
+ {
+  "slug": "run-with-the-arrow-keys-or-a-and-d-jump-with-space-w-or-the-up-arrow-on-a-tablet-hold-the-arrow-buttons-and-tap-the-big-jump-button-from-level-2-press-jump-again-in-the-air-for-a-double-jump",
+  "text": "Run with the arrow keys, or A and D. Jump with Space, W or the up arrow. On a tablet, hold the arrow buttons and tap the big jump button. From level 2, press jump again in the air for a double jump."
+ },
+ {
+  "slug": "fall-in-a-gap-or-touch-a-laser-spikes-or-an-enemy-and-bit-bot-beams-back-to-the-last-station-it-is-just-3-seconds-added-there-is-no-game-over",
+  "text": "Fall in a gap or touch a laser, spikes or an enemy, and Bit Bot beams back to the last station. It is just 3 seconds added. There is no game over."
+ },
+ {
+  "slug": "jump-on-top-of-a-drone-to-pop-it-each-one-gives-5-bits",
+  "text": "Jump on top of a drone to pop it. Each one gives 5 bits."
+ },
+ {
+  "slug": "at-a-station-the-clock-stops-and-a-maths-question-pops-up-take-your-time-a-right-answer-takes-3-seconds-off-a-wrong-one-loses-nothing-you-see-the-right-answer",
+  "text": "At a station the clock stops and a maths question pops up. Take your time. A right answer takes 3 seconds off. A wrong one loses nothing: you see the right answer."
+ },
+ {
+  "slug": "from-level-3-a-sign-shows-a-quick-question-then-come-doors-with-numbers-run-into-the-door-with-the-answer-for-a-shortcut-2-seconds-off-and-10-bits",
+  "text": "From level 3 a sign shows a quick question. Then come doors with numbers. Run into the door with the answer for a shortcut: 2 seconds off and 10 bits."
+ },
+ {
+  "slug": "grab-energy-bits-on-the-way-every-level-hides-3-data-chips-and-1-golden-gear-a-power-core-gives-you-a-shield-for-8-seconds",
+  "text": "Grab energy bits on the way. Every level hides 3 data chips and 1 golden gear. A power core gives you a shield for 8 seconds."
+ },
+ {
+  "slug": "level-5-has-the-glitch-king-and-level-10-has-mega-core-answer-at-the-pad-and-the-shield-drops-for-6-seconds-then-jump-on-the-glowing-core-the-glitch-king-needs-3-hits-and-mega-core-needs-5",
+  "text": "Level 5 has the Glitch King and level 10 has Mega Core. Answer at the pad and the shield drops for 6 seconds. Then jump on the glowing core. The Glitch King needs 3 hits and Mega Core needs 5."
+ },
+ {
+  "slug": "every-finish-earns-a-medal-from-your-time-bronze-silver-or-gold-few-bumps-and-right-answers-are-the-way-to-gold",
+  "text": "Every finish earns a medal from your time: bronze, silver or gold. Few bumps and right answers are the way to gold."
+ },
+ {
+  "slug": "everything-moves-at-80-percent-speed-and-you-get-more-time-to-jump-off-an-edge-finishing-still-opens-the-next-level-gold-needs-normal-mode",
+  "text": "Everything moves at 80 percent speed and you get more time to jump off an edge. Finishing still opens the next level. Gold needs normal mode."
+ },
+ {
+  "slug": "spend-bits-and-golden-gears-on-new-looks-for-bit-bot-looks-never-change-how-bit-bot-plays-replays-can-earn-up-to-300-bits-a-day",
+  "text": "Spend bits and golden gears on new looks for Bit Bot. Looks never change how Bit Bot plays. Replays can earn up to 300 bits a day."
+ },
+ {
+  "slug": "finish-a-level-to-open-the-next-one-one-new-level-opens-each-day-you-can-play-any-open-level-as-often-as-you-like",
+  "text": "Finish a level to open the next one. One new level opens each day. You can play any open level as often as you like."
+ },
+ {
+  "slug": "tap-boot-up-to-start",
+  "text": "Tap Boot Up to start."
+ },
+ {
+  "slug": "play-data-stream-next-level-2",
+  "text": "Play Data Stream next (level 2)."
+ },
+ {
+  "slug": "play-byte-bridges-next-level-3",
+  "text": "Play Byte Bridges next (level 3)."
+ },
+ {
+  "slug": "play-laser-lanes-next-level-4",
+  "text": "Play Laser Lanes next (level 4)."
+ },
+ {
+  "slug": "play-glitch-factory-next-level-5",
+  "text": "Play Glitch Factory next (level 5)."
+ },
+ {
+  "slug": "play-firewall-falls-next-level-6",
+  "text": "Play Firewall Falls next (level 6)."
+ },
+ {
+  "slug": "play-magnet-mines-next-level-7",
+  "text": "Play Magnet Mines next (level 7)."
+ },
+ {
+  "slug": "play-cloud-server-next-level-8",
+  "text": "Play Cloud Server next (level 8)."
+ },
+ {
+  "slug": "play-virus-maze-next-level-9",
+  "text": "Play Virus Maze next (level 9)."
+ },
+ {
+  "slug": "play-the-core-next-level-10",
+  "text": "Play The Core next (level 10)."
+ },
+ {
+  "slug": "a-new-level-opens-tomorrow-try-for-a-better-medal-today",
+  "text": "A new level opens tomorrow. Try for a better medal today!"
+ },
+ {
+  "slug": "gold-on-boot-up-needs-37-s",
+  "text": "Gold on Boot Up needs 37 s."
+ },
+ {
+  "slug": "gold-on-data-stream-needs-40-s",
+  "text": "Gold on Data Stream needs 40 s."
+ },
+ {
+  "slug": "gold-on-byte-bridges-needs-39-s",
+  "text": "Gold on Byte Bridges needs 39 s."
+ },
+ {
+  "slug": "gold-on-laser-lanes-needs-43-s",
+  "text": "Gold on Laser Lanes needs 43 s."
+ },
+ {
+  "slug": "gold-on-glitch-factory-needs-44-s",
+  "text": "Gold on Glitch Factory needs 44 s."
+ },
+ {
+  "slug": "gold-on-firewall-falls-needs-59-s",
+  "text": "Gold on Firewall Falls needs 59 s."
+ },
+ {
+  "slug": "gold-on-magnet-mines-needs-46-s",
+  "text": "Gold on Magnet Mines needs 46 s."
+ },
+ {
+  "slug": "gold-on-cloud-server-needs-44-s",
+  "text": "Gold on Cloud Server needs 44 s."
+ },
+ {
+  "slug": "gold-on-virus-maze-needs-43-s",
+  "text": "Gold on Virus Maze needs 43 s."
+ },
+ {
+  "slug": "gold-on-the-core-needs-85-s",
+  "text": "Gold on The Core needs 85 s."
+ },
+ {
+  "slug": "find-every-data-chip-to-build-glitch-bot",
+  "text": "Find every data chip to build Glitch Bot."
+ },
+ {
+  "slug": "every-level-done-with-gold-you-beat-the-core",
+  "text": "Every level done with gold! You beat the Core."
+ }
+]
