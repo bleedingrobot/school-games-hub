@@ -96,7 +96,7 @@ export function MarkerReportView({ report, today, otherYears: showOther = false 
             {report.ownYears.map((y) => YEAR_NAMES[y]).join(' and ')} markers
             <span className="mk-section__count">
               evidence towards {withEvidence} of {own.length}
-              {cannot ? ` · ${cannot} the ladder cannot show` : ''}
+              {cannot ? ` · ${cannot} with no ladder step that counts` : ''}
             </span>
           </h3>
           <div className="mk-markers">

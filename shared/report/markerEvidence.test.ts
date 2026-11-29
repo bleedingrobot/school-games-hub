@@ -35,7 +35,7 @@ it('shows every marker of the pupil\'s own year, and other years only where ther
   expect(r.own.map((m) => m.marker.id)).toHaveLength(11);
   expect(r.own.every((m) => m.best === 'none')).toBe(true);
   expect(markerSummary(marker(r, 'MA.Y6.4')!)).toBe('No evidence yet');
-  expect(markerSummary(marker(r, 'MA.Y6.3')!)).toBe('The maths ladder has no step for this marker');
+  expect(markerSummary(marker(r, 'MA.Y6.3')!)).toBe('No ladder step counts as evidence for this marker');
   // ×6 counts for the Year 4 and Year 5 facts markers, and nothing else.
   expect(r.other.map((m) => m.marker.id)).toEqual(['MA.Y4.3', 'MA.Y5.5']);
   expect(markerYearsOf(0)).toEqual(['6M', 'Y1']);
