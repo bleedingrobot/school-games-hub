@@ -11,7 +11,7 @@ import { HallOfFame } from '../trophies/HallOfFame';
 import { fetchStarsBoard, type StarsRow } from '../data/gemKeep';
 import { fetchMonstersBoard, type MonstersRow } from '../data/monsters';
 import { fetchGoblinStormBoard, type GoblinStormRow } from '../data/goblinstorm';
-import { fetchPotionBoard, type PotionBoardRow } from '../data/potionBoard';
+import { fetchPotionBoard, fetchPotionStonesBoard, type PotionBoardRow, type PotionStonesRow } from '../data/potionBoard';
 import { fetchNeonJumpBoard, type NeonJumpBoardRow } from '../data/neonjumpBoard';
 import { coinWords, rateWords } from '../../shared/potion/engine';
 import { useClassSwitches } from '../data/classSwitches';
@@ -953,16 +953,16 @@ function MonstersBoard() {
  * the shop's own measure, made by answering and buying well.
  */
 function PotionBoard({ scope }: { scope: BoardScope }) {
-  const [which, setWhich] = useState<'speed' | 'achievements'>('speed');
-  const [rows, setRows] = useState<PotionBoardRow[] | null>(null);
+  const [which, setWhich] = useState<'speed' | 'stones' | 'achievements'>('speed');
+  const [rows, setRows] = useState<(PotionBoardRow | PotionStonesRow)[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (which !== 'speed') return;
+    if (which === 'achievements') return;
     let current = true;
     setRows(null);
     setFailed(false);
-    fetchPotionBoard(scope)
+    (which === 'speed' ? fetchPotionBoard(scope) : fetchPotionStonesBoard(scope))
       .then((r) => current && setRows(r))
       .catch(() => current && setFailed(true));
     return () => {
@@ -974,7 +974,7 @@ function PotionBoard({ scope }: { scope: BoardScope }) {
   const meBelow = rows?.slice(10).find((r) => r.is_me);
   const me = rows?.find((r) => r.is_me);
   const shelves = useTrophyShelves([...top, meBelow].map((r) => r?.name));
-  const line = (row: PotionBoardRow) => (
+  const line = (row: PotionBoardRow | PotionStonesRow) => (
     <li key={row.name} className={row.is_me ? 'is-me' : undefined} value={row.place}>
       <span className="board-list__place" aria-label={`Place ${row.place}`}>
         {row.place <= 3 ? MEDALS[row.place - 1] : row.place}
@@ -987,8 +987,17 @@ function PotionBoard({ scope }: { scope: BoardScope }) {
         <FavouriteTrophies shelf={shelves[row.name]} />
       </span>
       <span className="board-list__points">
-        🪙 {rateWords(row.speed)} a second
-        <small className="board-list__sub">{coinWords(row.made)} made in all</small>
+        {'speed' in row ? (
+          <>
+            🪙 {rateWords(row.speed)} a second
+            <small className="board-list__sub">{coinWords(row.made)} made in all</small>
+          </>
+        ) : (
+          <>
+            🌙 {row.stones} {row.stones === 1 ? 'moonstone' : 'moonstones'}
+            <small className="board-list__sub">{row.shops === 1 ? '1 new shop' : `${row.shops} new shops`}</small>
+          </>
+        )}
       </span>
     </li>
   );
@@ -1003,6 +1012,10 @@ function PotionBoard({ scope }: { scope: BoardScope }) {
             <span>Coins a second</span>
           </label>
           <label className="chip">
+            <input type="radio" name="potion-board" checked={which === 'stones'} onChange={() => setWhich('stones')} />
+            <span>Most moonstones</span>
+          </label>
+          <label className="chip">
             <input type="radio" name="potion-board" checked={which === 'achievements'} onChange={() => setWhich('achievements')} />
             <span>Achievements</span>
           </label>
@@ -1012,13 +1025,17 @@ function PotionBoard({ scope }: { scope: BoardScope }) {
         <OneGameBoard game="potion" scope={scope} />
       ) : (
         <>
-          <p className="leaderboard__about">The fastest potion shops: coins a second at full speed, then coins made in all.</p>
+          <p className="leaderboard__about">
+            {which === 'speed'
+              ? 'The fastest potion shops: coins a second at full speed, then coins made in all.'
+              : 'Most moonstones, won by opening new shops, then the most new shops.'}
+          </p>
           {failed ? (
             <p className="panel__empty">We couldn’t load the leaderboard just now. Please try again soon.</p>
           ) : !rows ? (
             <p className="panel__empty">Loading…</p>
           ) : top.length === 0 ? (
-            <p className="panel__empty">{emptyText(scope, 'bought a potion-maker')}</p>
+            <p className="panel__empty">{emptyText(scope, which === 'speed' ? 'bought a potion-maker' : 'won a moonstone')}</p>
           ) : (
             <ol className="board-list" aria-label="Potion Shop leaderboard">
               {top.map(line)}
@@ -1032,7 +1049,11 @@ function PotionBoard({ scope }: { scope: BoardScope }) {
               )}
             </ol>
           )}
-          {rows && !me && <p className="leaderboard__me-off">Buy a potion-maker in Potion Shop to get on this board!</p>}
+          {rows && !me && (
+            <p className="leaderboard__me-off">
+              {which === 'speed' ? 'Buy a potion-maker in Potion Shop to get on this board!' : 'Open a new shop in Potion Shop to win moonstones and get on this board!'}
+            </p>
+          )}
         </>
       )}
     </>

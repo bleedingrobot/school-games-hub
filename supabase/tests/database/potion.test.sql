@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh potion, then scripts/scratch-test.sh potion supabase/tests/database/potion.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -60,6 +60,8 @@ select ok(public.potion_save(pg_temp.id('0a'), 2, jsonb_set(pg_temp.row(5, 1, 25
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select is((public.potion_board('school') -> 0) - 'avatar' - 'name', '{"place": 1, "speed": 19.8, "made": 900, "is_me": true}'::jsonb,
   'the board ranks coins a second at full speed (25 doubles the cauldrons, the moonstone adds 10%)');
+select is((public.potion_stones_board('school') -> 0) - 'avatar' - 'name', '{"place": 1, "stones": 1, "shops": 0, "is_me": true}'::jsonb,
+  'the moonstones board ranks moonstones');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
 select is(jsonb_array_length(public.potion_board('school')), 1, '... pupils only');
 select pg_temp.reset();

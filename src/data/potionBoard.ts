@@ -23,3 +23,20 @@ export async function fetchPotionBoard(scope: BoardScope): Promise<PotionBoardRo
   if (error || !data) throw new FriendlyError('We couldn’t load the leaderboard.');
   return data as PotionBoardRow[];
 }
+
+export interface PotionStonesRow {
+  place: number;
+  name: string;
+  avatar: unknown;
+  stones: number;
+  /** New shops opened. */
+  shops: number;
+  is_me: boolean;
+}
+
+/** Most moonstones (then new shops opened): the top 10, and the caller if they are further down. */
+export async function fetchPotionStonesBoard(scope: BoardScope): Promise<PotionStonesRow[]> {
+  const { data, error } = await supabase.rpc('potion_stones_board', { scope });
+  if (error || !data) throw new FriendlyError('We couldn’t load the leaderboard.');
+  return data as PotionStonesRow[];
+}
