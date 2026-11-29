@@ -12,6 +12,7 @@ import { HELP_SETTINGS } from '../../shared/pigeon/server';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const livePigeon: PigeonBackend = fromServer(async (body) => {
@@ -66,9 +67,9 @@ export async function savePigeonSetting(change: Partial<PigeonSettings>, classId
 
 /** The teacher's Games table line for a class. */
 export async function fetchPigeonClass(classId: string): Promise<{ players: number; prizes: number }> {
-  const { data, error } = await supabase.rpc('teacher_pigeon_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Pigeon’s Number Line for this class.');
-  return data as { players: number; prizes: number };
+  const data = await juniorClass<{ players: number; prizes: number }>(classId, 'pigeon');
+  if (!data) throw new FriendlyError('We couldn’t load Pigeon’s Number Line for this class.');
+  return data;
 }
 
 export interface PigeonStudent {

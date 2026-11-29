@@ -11,6 +11,7 @@ import { HELP_SETTINGS } from '../../shared/tui/server';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveTui: TuiBackend = fromServer(async (body) => {
@@ -65,9 +66,9 @@ export async function saveTuiSetting(change: Partial<TuiSettings>, classId: stri
 
 /** The teacher's Games table line for a class. */
 export async function fetchTuiClass(classId: string): Promise<{ players: number; nests: number }> {
-  const { data, error } = await supabase.rpc('teacher_tui_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Tūī’s Ten Tree for this class.');
-  return data as { players: number; nests: number };
+  const data = await juniorClass<{ players: number; nests: number }>(classId, 'tui');
+  if (!data) throw new FriendlyError('We couldn’t load Tūī’s Ten Tree for this class.');
+  return data;
 }
 
 export interface TuiStudent {

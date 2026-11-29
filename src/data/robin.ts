@@ -13,6 +13,7 @@ import { HELP_SETTINGS } from '../../shared/robin/server';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveRobin: RobinBackend = fromServer(async (body) => {
@@ -67,9 +68,9 @@ export async function saveRobinSetting(change: Partial<RobinSettings>, classId: 
 
 /** The teacher's Games table line for a class. */
 export async function fetchRobinClass(classId: string): Promise<{ players: number; feasts: number }> {
-  const { data, error } = await supabase.rpc('teacher_robin_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Robin’s Berry Basket for this class.');
-  return data as { players: number; feasts: number };
+  const data = await juniorClass<{ players: number; feasts: number }>(classId, 'robin');
+  if (!data) throw new FriendlyError('We couldn’t load Robin’s Berry Basket for this class.');
+  return data;
 }
 
 export interface RobinStudent {
