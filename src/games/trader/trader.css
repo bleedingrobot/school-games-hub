@@ -201,7 +201,16 @@
   .st-panel--map > .st-sub { grid-area: sub; font-size: 0.9rem; }
   .st-panel--map .st-mapwrap { display: contents; }
   .st-panel--map .st-mapinfo { grid-area: info; min-width: 0; }
-  .st-panel--map .st-map { grid-area: map; justify-self: center; width: min(100%, calc(100dvh - var(--st-top, 60px) - 116px)); min-width: 420px; }
+  .st-panel--map .st-map { grid-area: map; justify-self: end; width: min(100%, calc(100dvh - var(--st-top, 60px) - 116px)); min-width: 420px; }
+  /*
+   * James, 29 Nov 2026: "shift the star chart to the right so we can see some of the planet again". The chart sits on the
+   * right edge and only the left column keeps the panel's backing, so the painted planet shows in the gap between them.
+   */
+  .st-main--map .st-panel--map { position: relative; isolation: isolate; background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; }
+  .st-main--map .st-panel--map::before {
+    content: ''; grid-column: 1; grid-row: 1 / -1; align-self: stretch; z-index: -1; margin: -14px -9px -16px -16px;
+    background: var(--st-panel); border: 1px solid var(--st-line); border-radius: 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); backdrop-filter: blur(5px);
+  }
 }
 .st-planet {
   position: absolute; transform: translate(-50%, -50%); width: 46px; height: 46px; padding: 0;
