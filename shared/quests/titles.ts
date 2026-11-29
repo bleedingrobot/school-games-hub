@@ -2,7 +2,8 @@
  * Hero Titles (docs/QUEST-REWARDS-PLAN.md, stage 2): a fixed list of friendly titles a pupil can win from a class quest and
  * show under their name. No rank words and nothing that compares pupils, so teachers never need to check them.
  *
- * The ids are mirrored in hero_title_ids() in supabase/migrations/20261119000500_hero_titles.sql (a test checks they match).
+ * The ids are mirrored in hero_title_ids() in supabase/migrations/20261130060949_silly_titles.sql (latest version; a test checks they match;
+ * first in 20261119000500_hero_titles.sql).
  * Ids are worn in the avatar's `title` key, so each must be lower-case letters and dashes, 24 characters at most.
  */
 export interface HeroTitle {
@@ -48,6 +49,27 @@ export const HERO_TITLES: readonly HeroTitle[] = [
   { id: 'river-runner', name: 'River Runner', emoji: '🏞️' },
   { id: 'mountain-climber', name: 'Mountain Climber', emoji: '🧗' },
   { id: 'light-bringer', name: 'Light Bringer', emoji: '🔦' },
+  // Silly ones (James, 30 Nov 2026 NZ): 20261130060949_silly_titles.sql.
+  { id: 'the-wobbly', name: 'the Wobbly', emoji: '🍮' },
+  { id: 'captain-noodle', name: 'Captain Noodle', emoji: '🍜' },
+  { id: 'the-sneezy', name: 'the Sneezy', emoji: '🤧' },
+  { id: 'sir-snacks-a-lot', name: 'Sir Snacks-a-lot', emoji: '🍪' },
+  { id: 'sock-wizard', name: 'Sock Wizard', emoji: '🧦' },
+  { id: 'banana-boss', name: 'Banana Boss', emoji: '🍌' },
+  { id: 'the-giggly', name: 'the Giggly', emoji: '🤭' },
+  { id: 'professor-wiggles', name: 'Professor Wiggles', emoji: '🐛' },
+  { id: 'pickle-pirate', name: 'Pickle Pirate', emoji: '🥒' },
+  { id: 'duck-whisperer', name: 'Duck Whisperer', emoji: '🦆' },
+  { id: 'the-fluffy', name: 'the Fluffy', emoji: '🐑' },
+  { id: 'toast-knight', name: 'Toast Knight', emoji: '🍞' },
+  { id: 'jelly-legs', name: 'Jelly Legs', emoji: '🦵' },
+  { id: 'cheese-goblin', name: 'Cheese Goblin', emoji: '🧀' },
+  { id: 'llama-drama', name: 'Llama Drama', emoji: '🦙' },
+  { id: 'the-upside-down', name: 'the Upside-Down', emoji: '🙃' },
+  { id: 'potato-prince', name: 'Potato Prince', emoji: '🥔' },
+  { id: 'chicken-dancer', name: 'Chicken Dancer', emoji: '🐔' },
+  { id: 'disco-penguin', name: 'Disco Penguin', emoji: '🐧' },
+  { id: 'bubble-blower', name: 'Bubble Blower', emoji: '🧼' },
 ];
 
 /**
