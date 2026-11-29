@@ -1852,12 +1852,14 @@ main:focus {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  /* Phones: the menu items share the row equally, emoji above the word, so nothing runs off the side. */
+  /* Phones: the menu items sit in a grid, 3 across, emoji above the word, so long words like
+     "Achievements" never run into the next one. */
   .topnav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
   .topnav__link {
-    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -1881,7 +1883,7 @@ main:focus {
 @media (max-width: 360px) {
   .topnav__link {
     padding: 6px 2px;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
   }
 }
 
