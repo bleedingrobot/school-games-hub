@@ -135,7 +135,7 @@
     },
     {
       "name": "back-workshop",
-      "prompt": "A cosy neon robot workshop at night, tool racks of glowing lines, a round lit-up platform in the middle where a small robot would stand, monitors and spare robot parts on shelves, magenta and cyan light. Wide landscape, no characters. Suitable for children aged 7 to 12.",
+      "prompt": "A cosy empty neon robot workshop at night, tool racks of glowing lines, an empty round lit-up platform in the middle of the floor with nothing standing on it, monitors on the walls, boxes of spare bolts and wires on shelves, magenta and cyan light. Empty room, no robots, nobody there. Wide landscape, no characters. Suitable for children aged 7 to 12.",
       "size": [
         1536,
         864
@@ -158,7 +158,7 @@
     },
     {
       "name": "bitbot-jump",
-      "prompt": "Bit Bot, a small friendly hero robot for a platform game, side view facing right, leaping up high with knees tucked and arms up, rounded cube head with a glowing cyan visor face with two bright eye dots, a small antenna with a glowing tip, a compact magenta body made of neon line panels, cyan jet flames from its feet. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
+      "prompt": "Bit Bot, a small friendly hero robot for a video game, side view facing right, leaping up high with knees tucked and arms up, floating alone in empty black space, nothing below its feet, rounded cube head with a glowing cyan visor face with two bright eye dots, a small antenna with a glowing tip, a compact magenta body made of neon line panels, cyan jet flames from its feet. Single object, centred, the whole thing visible with space around it, on a plain solid pure black background, empty black all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
