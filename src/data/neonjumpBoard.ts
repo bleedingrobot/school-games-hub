@@ -1,5 +1,5 @@
 /**
- * Neon Jump's Fastest robots board on the 🎮 Game boards tab (migration 20261129131136_neonjump.sql): own school, pupils
+ * Neon Jump's Fastest robots board on the 🎮 Game boards tab (migration 20261129144003_neonjump.sql): own school, pupils
  * only, ranked by levels finished, then the total of their best times. Times only, never maths.
  */
 import { supabase } from '../lib/supabase';

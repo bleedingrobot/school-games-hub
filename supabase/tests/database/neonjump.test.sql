@@ -1,4 +1,4 @@
--- Neon Jump (migration 20261129131136, id neonjump): progress, runs, the switches and the hub hooks.
+-- Neon Jump (migration 20261129144003, id neonjump): progress, runs, the switches and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh neonjump, then scripts/scratch-test.sh neonjump supabase/tests/database/neonjump.test.sql
 begin;
