@@ -1,7 +1,7 @@
 /**
  * Every row on the Pulse's games table: the hub's games (registry), the two that live outside it (Quick looks, Basic facts
  * training), grouped like the dashboard, with Activities on their own. The server counts the same ids
- * (pulse_plays, migration 20261127074205_teacher_pulse.sql): a new game must be added there too, or it shows 0 goes.
+ * (pulse_plays, newest in migration 20261129142114_pulse_new_games.sql): a new game must be added there too, or it shows 0 goes.
  */
 import { ALL_GAMES, GAMES } from '../../games/registry';
 import type { GameDefinition } from '../../games/types';
@@ -32,6 +32,8 @@ export interface PulseRow {
 /** What one counted go is, where it isn't "a finished game". */
 const UNITS: Record<string, string> = {
   trader: 'days played',
+  potion: 'days played',
+  bonkers: 'adventures',
   classlive: 'pupils joining a session',
   showdown: 'pupils joining a battle',
   glyph: 'temple goes started',
