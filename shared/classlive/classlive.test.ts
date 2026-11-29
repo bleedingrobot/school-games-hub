@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { markQuestion } from '../maths/serverQuestions';
-import { classLiveStep, cleanHost } from './server';
+import { classLiveStep, cleanHost, makeQuestion } from './server';
+import { isUntimed } from '../maths/untimed';
 import { lockedBecause, type OpenGame } from './limits';
 import { liveName } from '../liveNames';
 import { memoryAutoRoom, memoryDb, memoryServices } from './memoryServices';
@@ -218,6 +219,12 @@ describe('Class Live server', () => {
     expect(done.screen.events.at(-1)).toMatchObject({ type: 'over', why: 'guessed' });
     const view = done.view.game;
     expect(view.kind === 'mural' && view.picture).toBe(g.picture);
+    // A pupil whose ladder skills are all worked out (untimed) still gets a timed question (30 Nov 2026: stuck all game).
+    const focus = { source: 'teacher-student' as const, skills: ['round-10-100', 'factor-pairs'], onlyThese: true, endsAt: null, canChoose: false, own: null };
+    for (let i = 0; i < 20; i++) {
+      const q = makeQuestion({ facts: [], focus, settings: { enabledTables: [2, 5, 10] } }, `seed:${i}:0`);
+      expect(q && !isUntimed(q.factKey) && markQuestion(q)).toBeTruthy();
+    }
   });
 
   it('Mystery Mural: a 2 minute game flips until the time, then guesses for its own time, then shows the picture', async () => {
@@ -518,3 +525,4 @@ describe('Class Live server', () => {
     expect((await classLiveStep(sv, 'bo', { action: 'vote', room: ballot, pick: a1 })).status).toBe(409);
   });
 });
+

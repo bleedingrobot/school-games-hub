@@ -101,7 +101,10 @@ export function JailPad({ link, room, view, setView }: {
     const out = await send({ action: 'answer', as: step.kid.id, slot: q.slot, answer: value, ms });
     const b = out.body as { right?: boolean; answer?: number; kid?: JailKid; question?: PublicQuestion; back?: boolean; error?: string; reason?: string };
     if (out.status !== 200) {
-      if (b.reason === 'answered' || b.reason === 'not_in') pending.current = { kid: b.kid };
+      // Already marked (an earlier try saved but its reply was lost): fetch the next question with the pupil's new count,
+      // instead of leaving them on one they can never answer again.
+      if (b.reason === 'answered') { pending.current = null; setStep({ at: 'asking', kid: b.kid ?? step.kid, question: null }); }
+      else if (b.reason === 'not_in') pending.current = { kid: b.kid };
       throw new Error(String(b.error ?? 'Try again.'));
     }
     pending.current = { kid: b.kid, question: b.question, back: b.back === true };
