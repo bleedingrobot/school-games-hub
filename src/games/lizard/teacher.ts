@@ -6,7 +6,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Lizard’s Bundles on the teacher's Games table, for the header's class: the on/off switch in the On column, the class's
- * Golden Rafts in the Maths column, and a drawer (src/pages/TeacherLizard.tsx) with the help setting. The server checks
+ * Golden Rafts in the Maths column, and a drawer (src/teacher/junior/lizard.tsx) with the help setting. The server checks
  * the switch on every request.
  */
 export function useLizardClassSwitch(classId: string) {

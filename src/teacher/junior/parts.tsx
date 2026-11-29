@@ -55,9 +55,9 @@ export function JuniorPupil<P>({ name, student, load, children }: {
   return <>{children(loaded.value.progress)}</>;
 }
 
-/** Counts of each metal, in METALS order, skipping none: "2 gold, 1 silver". */
-export const metalCounts = <M extends string>(metals: readonly M[], have: readonly M[]): string =>
+/** Counts of each metal, in METALS order, skipping none: "2 gold, 1 silver" (`label` renames a metal, e.g. 'twine' → 'unchanged'). */
+export const metalCounts = <M extends string>(metals: readonly M[], have: readonly M[], label: (metal: M) => string = (m) => m): string =>
   metals.map((metal) => [metal, have.filter((m) => m === metal).length] as const)
     .filter(([, n]) => n > 0)
-    .map(([metal, n]) => `${n} ${metal}`)
+    .map(([metal, n]) => `${n} ${label(metal)}`)
     .join(', ');

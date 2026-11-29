@@ -5,7 +5,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Penguin Pairs on the teacher's Games table, for the header's class: the on/off switch in the On column, the class's
- * gold dancing shoes in the Maths column, and a drawer (src/pages/TeacherKorora.tsx) with the help setting. The server checks
+ * gold dancing shoes in the Maths column, and a drawer (src/teacher/junior/korora.tsx) with the help setting. The server checks
  * the switch on every request.
  */
 export function useKororaClassSwitch(classId: string) {

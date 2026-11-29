@@ -6,8 +6,8 @@ import { swamphenOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const SwamphenPlay = lazy(() => import('./SwamphenPlay').then((m) => ({ default: m.SwamphenPlay })));
-const SwamphenStudentPanel = lazy(() => import('../../pages/TeacherSwamphen').then((m) => ({ default: m.SwamphenStudentPanel })));
-const SwamphenTeacherSettings = lazy(() => import('../../pages/TeacherSwamphen').then((m) => ({ default: m.SwamphenTeacherSettings })));
+const SwamphenStudentPanel = lazy(() => import('../../teacher/junior/swamphen').then((m) => ({ default: m.SwamphenStudentPanel })));
+const SwamphenTeacherSettings = lazy(() => import('../../teacher/junior/swamphen').then((m) => ({ default: m.SwamphenTeacherSettings })));
 
 /** A dark blue hen with a red shield, standing in a reed garden of shoots. */
 function SwamphenIcon({ size = 64 }: { size?: number }) {
@@ -50,7 +50,7 @@ export const swamphenReedRows: GameDefinition = {
     useSummary: useSwamphenSummary,
     Settings: SwamphenTeacherSettings,
     StudentPanel: SwamphenStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherSwamphen').then((m) => m.swamphenStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/swamphen').then((m) => m.swamphenStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('swamphen', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('swamphen', classId)),

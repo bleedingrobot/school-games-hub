@@ -6,8 +6,8 @@ import { beanstalkOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const BeanstalkPlay = lazy(() => import('./BeanstalkPlay').then((m) => ({ default: m.BeanstalkPlay })));
-const BeanstalkStudentPanel = lazy(() => import('../../pages/TeacherBeanstalk').then((m) => ({ default: m.BeanstalkStudentPanel })));
-const BeanstalkTeacherSettings = lazy(() => import('../../pages/TeacherBeanstalk').then((m) => ({ default: m.BeanstalkTeacherSettings })));
+const BeanstalkStudentPanel = lazy(() => import('../../teacher/junior/beanstalk').then((m) => ({ default: m.BeanstalkStudentPanel })));
+const BeanstalkTeacherSettings = lazy(() => import('../../teacher/junior/beanstalk').then((m) => ({ default: m.BeanstalkTeacherSettings })));
 
 /** A beanstalk with heart-shaped leaves and a golden egg on a cloud. */
 function BeanstalkIcon({ size = 64 }: { size?: number }) {
@@ -51,7 +51,7 @@ export const kiwisBeanstalk: GameDefinition = {
     useSummary: useBeanstalkSummary,
     Settings: BeanstalkTeacherSettings,
     StudentPanel: BeanstalkStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherBeanstalk').then((m) => m.beanstalkStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/beanstalk').then((m) => m.beanstalkStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('beanstalk', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('beanstalk', classId)),

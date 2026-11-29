@@ -5,7 +5,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Kiwi's Beanstalk on the teacher's Games table (docs/BEANSTALK-PLAN.md, Stage 4), for the header's class: the on/off
- * switch in the On column, the class's Golden Eggs in the Maths column, and a drawer (src/pages/TeacherBeanstalk.tsx)
+ * switch in the On column, the class's Golden Eggs in the Maths column, and a drawer (src/teacher/junior/beanstalk.tsx)
  * with the leaves' dots on or off. The server checks the switch on every request.
  */
 export function useBeanstalkClassSwitch(classId: string) {

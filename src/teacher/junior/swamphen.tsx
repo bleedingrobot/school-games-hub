@@ -1,0 +1,93 @@
+/**
+ * Swamp Hen’s Reed Rows on the teacher pages (docs/SWAMPHEN-PLAN.md): the Games table's drawer with the help setting for the
+ * header's class, and one line on a student's page that opens to show their garden, the keys they find hardest and the slip
+ * they make most. Loaded only when opened. The on/off switch is in the Games table row (src/games/swamphen/teacher.ts).
+ * Shared parts: ./parts.
+ */
+import { pictureHelp, stepWords } from '../foundational/config';
+import { DAYS_PER_GARDEN, FRIEND_NAMES, METALS, gardenAfter } from '../../../shared/swamphen/progress';
+import { SLIP_WORDS, usualSlip } from '../../../shared/swamphen/teacher';
+import { type HelpSetting } from '../../../shared/swamphen/round';
+import { fetchSwamphenSettings, fetchSwamphenStudent, saveSwamphenSetting } from '../../data/swamphen';
+import { SettingChoice } from '../Settings';
+import { HardestLine, JuniorDrawer, JuniorPupil, metalCounts, when, whenDay } from './parts';
+
+const NAME = 'Swamp Hen’s Reed Rows';
+
+const HELP_CHOICES = [
+  { value: 'fade', label: 'Fades', detail: 'The help follows each child’s own challenges: it starts with the rows shaded and the total counted (level 5) and comes down a level after two good challenges, comes back one after a hard one, and two when a new step starts.' },
+  { value: 'always', label: 'Always on', detail: 'Every go keeps help level 4: the rows drawn, without the total counted.' },
+  { value: 'off', label: 'Off', detail: 'Only the sum is shown, and there is no Peek button. A wrong answer still brings the picture back for that go.' },
+] as const;
+
+/** The drawer on the Games table, for the header's class. */
+export function SwamphenTeacherSettings({ classId }: { classId: string }) {
+  return (
+    <JuniorDrawer name={NAME} classId={classId} load={fetchSwamphenSettings}>
+      {(settings) => (
+        <SettingChoice<HelpSetting>
+          label="Help"
+          about="How much of the picture is drawn for each go."
+          options={HELP_CHOICES}
+          value={settings.value?.help ?? null}
+          loadFailed={settings.failed}
+          save={(help) => saveSwamphenSetting({ help }, classId)}
+        />
+      )}
+    </JuniorDrawer>
+  );
+}
+
+/** "rows:4x6" → "4 rows of 6", "share:24/4" → "Share 24 into 4 rows". */
+export const keyWords = (key: string): string => {
+  const [family, rest = ''] = key.split(':');
+  const m = /^(\d+)[x/](\d+)$/.exec(rest);
+  if (!m) return key;
+  const [, a, b] = m;
+  switch (family) {
+    case 'rows': return `Plant ${a} rows of ${b}`;
+    case 'turn': return `Turn ${a} rows of ${b}`;
+    case 'which': return `Which garden is ${a} rows of ${b}`;
+    case 'share': return `Share ${a} into ${b} rows`;
+    case 'cut': return `Cut ${a} rows of ${b}`;
+    default: return key;
+  }
+};
+
+/** "Step 3 of 6: Give 6 to 10 · 12 of 30 days done · picture help 2 of 5 · 1 Golden Reed Garden · hardest: ...", or null if they haven't played. */
+export async function swamphenStudentSummary(student: string): Promise<string | null> {
+  const s = await fetchSwamphenStudent(student);
+  if (!s) return null;
+  const garden = gardenAfter(s.daysDone);
+  const parts = [stepWords('swamphen', s.step), `${garden.day} of ${DAYS_PER_GARDEN} days done`, pictureHelp(s.level)];
+  if (garden.prizes) parts.push(`${garden.prizes} Golden Reed Garden${garden.prizes === 1 ? '' : 's'}`);
+  const slip = usualSlip(s.slip, s.recent ?? []);
+  if (slip) parts.push(`usual slip: ${SLIP_WORDS[slip]}`);
+  if (s.hardest?.length) parts.push(`hardest: ${s.hardest.slice(0, 3).map(keyWords).join(', ')}`);
+  return parts.join(' · ');
+}
+
+/** What a student's garden looks like now (the line on their page opens to this). */
+export function SwamphenStudentPanel({ student }: { student: string }) {
+  return (
+    <JuniorPupil name={NAME} student={student} load={fetchSwamphenStudent}>
+      {({ daysDone, lastDay, step, level, lastPlayed, hardest, recent, slip }) => {
+        const garden = gardenAfter(daysDone);
+        const usual = usualSlip(slip, recent ?? []);
+        return (
+          <section aria-label={NAME}>
+            <p>
+              In {FRIEND_NAMES[garden.friend]}’s garden. Rows: {metalCounts(METALS, garden.rows, (metal) => (metal === 'mud' ? 'unchanged' : metal))}. On {stepWords('swamphen', step)}, with {pictureHelp(level)} (5 is the rows shaded and counted, 0 is the sum alone).
+              {lastDay && <> Last row changed {whenDay(lastDay)}.</>}
+            </p>
+            <p>
+              Last played {when(lastPlayed)}. Golden Reed Gardens so far: {garden.prizes}.
+            </p>
+            {usual ? <p>Usual slip: they {SLIP_WORDS[usual]}.</p> : <p>No single slip stands out yet.</p>}
+            <HardestLine hardest={hardest} words={keyWords} none="Nothing is giving trouble right now." />
+          </section>
+        );
+      }}
+    </JuniorPupil>
+  );
+}

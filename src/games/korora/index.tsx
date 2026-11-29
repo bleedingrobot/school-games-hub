@@ -6,8 +6,8 @@ import { kororaOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const KororaPlay = lazy(() => import('./KororaPlay').then((m) => ({ default: m.KororaPlay })));
-const KororaStudentPanel = lazy(() => import('../../pages/TeacherKorora').then((m) => ({ default: m.KororaStudentPanel })));
-const KororaTeacherSettings = lazy(() => import('../../pages/TeacherKorora').then((m) => ({ default: m.KororaTeacherSettings })));
+const KororaStudentPanel = lazy(() => import('../../teacher/junior/korora').then((m) => ({ default: m.KororaStudentPanel })));
+const KororaTeacherSettings = lazy(() => import('../../teacher/junior/korora').then((m) => ({ default: m.KororaTeacherSettings })));
 
 /** A little blue penguin on a rock, with a fish and its reflection. */
 function KororaIcon({ size = 64 }: { size?: number }) {
@@ -57,7 +57,7 @@ export const penguinPairs: GameDefinition = {
     useSummary: useKororaSummary,
     Settings: KororaTeacherSettings,
     StudentPanel: KororaStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherKorora').then((m) => m.kororaStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/korora').then((m) => m.kororaStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('korora', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('korora', classId)),
