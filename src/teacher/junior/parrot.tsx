@@ -1,0 +1,85 @@
+/**
+ * Parrot’s See-saw on the teacher pages (docs/PARROT-PLAN.md): the Games table's drawer with the help setting for the
+ * header's class, and one line on a student's page that opens to show their rope, step and commonest slip.
+ * Loaded only when opened. The on/off switch is in the Games table row (src/games/parrot/teacher.ts). Shared parts: ./parts.
+ */
+import { pictureHelp, stepWords } from '../foundational/config';
+import type { HelpSetting } from '../../../shared/kit/help';
+import type { ParrotKind } from '../../../shared/parrot/round';
+import { DAYS_PER_BELL, METALS, ropeAfter } from '../../../shared/parrot/progress';
+import { FRIEND_NAMES } from '../../../shared/parrot/config';
+import { fetchParrotSettings, fetchParrotStudent, saveParrotSetting } from '../../data/parrot';
+import { SettingChoice } from '../Settings';
+import { HardestLine, JuniorDrawer, JuniorPupil, metalCounts, when, whenDay } from './parts';
+
+const NAME = 'Parrot’s See-saw';
+
+const HELP_CHOICES = [
+  { value: 'fade', label: 'Fades', detail: 'The picture help follows each child’s own challenges: it starts at stones with a live see-saw (level 5) and comes down a level after two good challenges, comes back one after a hard one, and two when a new step starts.' },
+  { value: 'always', label: 'Always on', detail: 'Every go keeps help level 4: stones, and the see-saw tips when the child checks.' },
+  { value: 'off', label: 'Off', detail: 'The equation alone, and no Peek button. A wrong tap still brings the picture back for that go.' },
+] as const;
+
+/** The drawer on the Games table, for the header's class. */
+export function ParrotTeacherSettings({ classId }: { classId: string }) {
+  return (
+    <JuniorDrawer name={NAME} classId={classId} load={fetchParrotSettings}>
+      {(settings) => (
+        <SettingChoice<HelpSetting>
+          label="Help"
+          about="How much the stones and the see-saw help with each go."
+          options={HELP_CHOICES}
+          value={settings.value?.help ?? null}
+          loadFailed={settings.failed}
+          save={(help) => saveParrotSetting({ help }, classId)}
+        />
+      )}
+    </JuniorDrawer>
+  );
+}
+
+/** "eqmiss:8=5+?" → "8 = 5 + ?". */
+export const factWords = (key: string): string =>
+  key.replace(/^eq[a-z]+:/, '').replace(/[=+−-]/g, (c) => ` ${c === '-' ? '−' : c} `).replace(/\s+/g, ' ').trim();
+
+export const SLIP_WORDS: Record<ParrotKind, string> = {
+  copy: 'copying a number from the sum', total: 'giving the total', all: 'adding everything', off1: 'being one away', dbl: 'doubling a number',
+  near: 'picking a number close to the answer', both: 'saying a see-saw is level when it is not', first: 'saying one side is heavier when it is level',
+  side: 'picking the lighter side as the heavier one', more: 'giving too many', less: 'giving too few',
+};
+
+/** "Step 3 of 6: Give 6 to 10 · 12 of 30 days done · picture help 2 of 5 · 1 Golden Bell · usual slip: copying a number from the sum", or null if they haven't played. */
+export async function parrotStudentSummary(student: string): Promise<string | null> {
+  const s = await fetchParrotStudent(student);
+  if (!s) return null;
+  const rope = ropeAfter(s.daysDone);
+  const parts = [stepWords('parrot', s.step), `${rope.day} of ${DAYS_PER_BELL} days done`, pictureHelp(s.level)];
+  if (rope.bells) parts.push(`${rope.bells} Golden Bell${rope.bells === 1 ? '' : 's'}`);
+  if (s.slip && SLIP_WORDS[s.slip]) parts.push(`usual slip: ${SLIP_WORDS[s.slip]}`);
+  if (s.hardest?.length) parts.push(`hardest: ${s.hardest.map(factWords).join(', ')}`);
+  return parts.join(' · ');
+}
+
+/** What a student's rope looks like now (the line on their page opens to this). */
+export function ParrotStudentPanel({ student }: { student: string }) {
+  return (
+    <JuniorPupil name={NAME} student={student} load={fetchParrotStudent}>
+      {({ daysDone, lastDay, step, level, lastPlayed, hardest, slip }) => {
+        const rope = ropeAfter(daysDone);
+        return (
+          <section aria-label={NAME}>
+            <p>
+              At {FRIEND_NAMES[rope.friend]}’s see-saw. Shiny things: {metalCounts(METALS, rope.things)}. On {stepWords('parrot', step)}, with {pictureHelp(level)} (5 is stones with a live see-saw, 0 is the equation alone).
+              {lastDay && <> Last shiny thing changed {whenDay(lastDay)}.</>}
+            </p>
+            <p>
+              Last played {when(lastPlayed)}. Golden Bells so far: {rope.bells}.
+            </p>
+            {slip ? <p>Usual slip: {SLIP_WORDS[slip]}.</p> : <p>No single slip stands out yet.</p>}
+            <HardestLine hardest={hardest} words={factWords} />
+          </section>
+        );
+      }}
+    </JuniorPupil>
+  );
+}

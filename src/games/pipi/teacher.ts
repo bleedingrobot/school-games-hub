@@ -5,7 +5,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Pipi's Hidden Shells on the teacher's Games table (docs/PIPI-PLAN.md): the on/off switch in the On column, the class's
- * Golden Pearls in the Maths column, and a drawer (src/pages/TeacherPipi.tsx) with the help in the sand on or off. The
+ * Golden Pearls in the Maths column, and a drawer (src/teacher/junior/pipi.tsx) with the help in the sand on or off. The
  * server checks the switch on every request.
  */
 export function usePipiClassSwitch(classId: string) {

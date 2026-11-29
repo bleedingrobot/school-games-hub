@@ -6,7 +6,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Parrot’s See-saw on the teacher's Games table, for the header's class: the on/off switch in the On column, the class's
- * Golden Bells in the Maths column, and a drawer (src/pages/TeacherParrot.tsx) with the help setting. The server checks
+ * Golden Bells in the Maths column, and a drawer (src/teacher/junior/parrot.tsx) with the help setting. The server checks
  * the switch on every request.
  */
 export function useParrotClassSwitch(classId: string) {

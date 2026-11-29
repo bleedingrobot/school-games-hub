@@ -6,8 +6,8 @@ import { pigeonOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const PigeonPlay = lazy(() => import('./PigeonPlay').then((m) => ({ default: m.PigeonPlay })));
-const PigeonStudentPanel = lazy(() => import('../../pages/TeacherPigeon').then((m) => ({ default: m.PigeonStudentPanel })));
-const PigeonTeacherSettings = lazy(() => import('../../pages/TeacherPigeon').then((m) => ({ default: m.PigeonTeacherSettings })));
+const PigeonStudentPanel = lazy(() => import('../../teacher/junior/pigeon').then((m) => ({ default: m.PigeonStudentPanel })));
+const PigeonTeacherSettings = lazy(() => import('../../teacher/junior/pigeon').then((m) => ({ default: m.PigeonTeacherSettings })));
 
 /** A green pigeon on a branch with a number line under it. */
 function PigeonIcon({ size = 64 }: { size?: number }) {
@@ -55,7 +55,7 @@ export const pigeonNumberLine: GameDefinition = {
     useSummary: usePigeonSummary,
     Settings: PigeonTeacherSettings,
     StudentPanel: PigeonStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherPigeon').then((m) => m.pigeonStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/pigeon').then((m) => m.pigeonStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('pigeon', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('pigeon', classId)),

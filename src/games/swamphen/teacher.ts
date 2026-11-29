@@ -6,7 +6,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Swamp Hen’s Reed Rows on the teacher's Games table, for the header's class: the on/off switch in the On column, the class's
- * Golden Reed Gardens in the Maths column, and a drawer (src/pages/TeacherSwamphen.tsx) with the help setting. The server checks
+ * Golden Reed Gardens in the Maths column, and a drawer (src/teacher/junior/swamphen.tsx) with the help setting. The server checks
  * the switch on every request.
  */
 export function useSwamphenClassSwitch(classId: string) {

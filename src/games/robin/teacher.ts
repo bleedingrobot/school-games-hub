@@ -6,7 +6,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Robin’s Berry Basket on the teacher's Games table, for the header's class: the on/off switch in the On column, the class's
- * Golden Berry Feasts in the Maths column, and a drawer (src/pages/TeacherRobin.tsx) with the help setting. The server checks
+ * Golden Berry Feasts in the Maths column, and a drawer (src/teacher/junior/robin.tsx) with the help setting. The server checks
  * the switch on every request.
  */
 export function useRobinClassSwitch(classId: string) {

@@ -6,8 +6,8 @@ import { parrotOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const ParrotPlay = lazy(() => import('./ParrotPlay').then((m) => ({ default: m.ParrotPlay })));
-const ParrotStudentPanel = lazy(() => import('../../pages/TeacherParrot').then((m) => ({ default: m.ParrotStudentPanel })));
-const ParrotTeacherSettings = lazy(() => import('../../pages/TeacherParrot').then((m) => ({ default: m.ParrotTeacherSettings })));
+const ParrotStudentPanel = lazy(() => import('../../teacher/junior/parrot').then((m) => ({ default: m.ParrotStudentPanel })));
+const ParrotTeacherSettings = lazy(() => import('../../teacher/junior/parrot').then((m) => ({ default: m.ParrotTeacherSettings })));
 
 /** A green parrot on one end of a see-saw, a golden bell on the other. */
 function ParrotIcon({ size = 64 }: { size?: number }) {
@@ -55,7 +55,7 @@ export const parrotsSeesaw: GameDefinition = {
     useSummary: useParrotSummary,
     Settings: ParrotTeacherSettings,
     StudentPanel: ParrotStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherParrot').then((m) => m.parrotStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/parrot').then((m) => m.parrotStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('parrot', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('parrot', classId)),

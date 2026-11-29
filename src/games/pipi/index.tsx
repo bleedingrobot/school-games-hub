@@ -6,8 +6,8 @@ import { pipiOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const PipiPlay = lazy(() => import('./PipiPlay').then((m) => ({ default: m.PipiPlay })));
-const PipiStudentPanel = lazy(() => import('../../pages/TeacherPipi').then((m) => ({ default: m.PipiStudentPanel })));
-const PipiTeacherSettings = lazy(() => import('../../pages/TeacherPipi').then((m) => ({ default: m.PipiTeacherSettings })));
+const PipiStudentPanel = lazy(() => import('../../teacher/junior/pipi').then((m) => ({ default: m.PipiStudentPanel })));
+const PipiTeacherSettings = lazy(() => import('../../teacher/junior/pipi').then((m) => ({ default: m.PipiTeacherSettings })));
 
 /** A paper pipi shell on the sand, with one peeking out beside it. */
 function PipiIcon({ size = 64 }: { size?: number }) {
@@ -53,7 +53,7 @@ export const pipisHiddenShells: GameDefinition = {
     useSummary: usePipiSummary,
     Settings: PipiTeacherSettings,
     StudentPanel: PipiStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherPipi').then((m) => m.pipiStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/pipi').then((m) => m.pipiStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('pipi', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('pipi', classId)),

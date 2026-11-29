@@ -6,8 +6,8 @@ import { hopOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const HopPlay = lazy(() => import('./HopPlay').then((m) => ({ default: m.HopPlay })));
-const HopStudentPanel = lazy(() => import('../../pages/TeacherHop').then((m) => ({ default: m.HopStudentPanel })));
-const HopTeacherSettings = lazy(() => import('../../pages/TeacherHop').then((m) => ({ default: m.HopTeacherSettings })));
+const HopStudentPanel = lazy(() => import('../../teacher/junior/hop').then((m) => ({ default: m.HopStudentPanel })));
+const HopTeacherSettings = lazy(() => import('../../teacher/junior/hop').then((m) => ({ default: m.HopTeacherSettings })));
 
 /** A frog on a lily pad, with a glow-worm over it. */
 function HopIcon({ size = 64 }: { size?: number }) {
@@ -56,7 +56,7 @@ export const hopsGlowwormPond: GameDefinition = {
     useSummary: useHopSummary,
     Settings: HopTeacherSettings,
     StudentPanel: HopStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherHop').then((m) => m.hopStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/hop').then((m) => m.hopStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('hop', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('hop', classId)),

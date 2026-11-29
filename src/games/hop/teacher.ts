@@ -5,7 +5,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Hop's Glow-worm Pond on the teacher's Games table (docs/HOP-PLAN.md, Stage 4), for the header's class: the on/off
- * switch in the On column, the class's Golden Glow Jars in the Maths column, and a drawer (src/pages/TeacherHop.tsx)
+ * switch in the On column, the class's Golden Glow Jars in the Maths column, and a drawer (src/teacher/junior/hop.tsx)
  * with the hops' step labels on or off. The server checks the switch on every request.
  */
 export function useHopClassSwitch(classId: string) {

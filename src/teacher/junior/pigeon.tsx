@@ -2,13 +2,17 @@
  * Pigeon’s Number Line on the teacher pages (docs/PIGEON-PLAN.md): the Games table's drawer with the help setting for the
  * header's class, and one line on a student's page that opens to show their branch, the keys they find hardest and how they
  * place numbers on the line. Loaded only when opened. The on/off switch is in the Games table row (src/games/pigeon/teacher.ts).
+ * Shared parts: ./parts.
  */
-import { pictureHelp, stepWords } from '../teacher/foundational/config';
-import { DAYS_PER_BRANCH, FRIEND_NAMES, METALS, branchAfter } from '../../shared/pigeon/progress';
-import { placingSummary } from '../../shared/pigeon/teacher';
-import { type HelpSetting, type Slip } from '../../shared/pigeon/round';
-import { fetchPigeonSettings, fetchPigeonStudent, savePigeonSetting } from '../data/pigeon';
-import { SettingChoice, useSetting } from '../teacher/Settings';
+import { pictureHelp, stepWords } from '../foundational/config';
+import { DAYS_PER_BRANCH, FRIEND_NAMES, METALS, branchAfter } from '../../../shared/pigeon/progress';
+import { placingSummary } from '../../../shared/pigeon/teacher';
+import { type HelpSetting, type Slip } from '../../../shared/pigeon/round';
+import { fetchPigeonSettings, fetchPigeonStudent, savePigeonSetting } from '../../data/pigeon';
+import { SettingChoice } from '../Settings';
+import { HardestLine, JuniorDrawer, JuniorPupil, metalCounts, when, whenDay } from './parts';
+
+const NAME = 'Pigeon’s Number Line';
 
 const HELP_CHOICES = [
   { value: 'fade', label: 'Fades', detail: 'The help follows each child’s own challenges: it starts with every number marked on the branch (level 5) and comes down a level after two good challenges, comes back one after a hard one, and two when a new step starts.' },
@@ -18,19 +22,19 @@ const HELP_CHOICES = [
 
 /** The drawer on the Games table, for the header's class. */
 export function PigeonTeacherSettings({ classId }: { classId: string }) {
-  const settings = useSetting(() => fetchPigeonSettings(classId), [classId]);
   return (
-    <div className="panel teacher__switch">
-      <SettingChoice<HelpSetting>
-        label="Help"
-        about="How many numbers are marked on the branch for each go."
-        options={HELP_CHOICES}
-        value={settings.value?.help ?? null}
-        loadFailed={settings.failed}
-        save={(help) => savePigeonSetting({ help }, classId)}
-      />
-      {settings.value?.enabled === false && <p className="panel__empty">Pigeon’s Number Line is off for this class, so this only matters once it’s on.</p>}
-    </div>
+    <JuniorDrawer name={NAME} classId={classId} load={fetchPigeonSettings}>
+      {(settings) => (
+        <SettingChoice<HelpSetting>
+          label="Help"
+          about="How many numbers are marked on the branch for each go."
+          options={HELP_CHOICES}
+          value={settings.value?.help ?? null}
+          loadFailed={settings.failed}
+          save={(help) => savePigeonSetting({ help }, classId)}
+        />
+      )}
+    </JuniorDrawer>
   );
 }
 
@@ -72,39 +76,33 @@ export async function pigeonStudentSummary(student: string): Promise<string | nu
   return parts.join(' · ');
 }
 
-const when = (iso: string, options: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleDateString('en-NZ', options);
-
 /** What a student's branch looks like now (the line on their page opens to this). */
 export function PigeonStudentPanel({ student }: { student: string }) {
-  // Wrapped, because useSetting's null means "still loading" and the server's null means "not played".
-  const loaded = useSetting(async () => ({ progress: await fetchPigeonStudent(student) }), [student]);
-  if (loaded.failed) return <p className="panel__empty">We couldn’t load Pigeon’s Number Line for this student.</p>;
-  if (!loaded.value) return <p className="panel__empty">Loading…</p>;
-  if (!loaded.value.progress) return <p className="panel__empty">Not played yet.</p>;
-  const { daysDone, lastDay, step, level, lastPlayed, hardest, recent, slip } = loaded.value.progress;
-  const branch = branchAfter(daysDone);
-  const clusters = METALS.map((metal) => [metal, branch.clusters.filter((m) => m === metal).length] as const)
-    .filter(([, n]) => n > 0)
-    .map(([metal, n]) => `${n} ${metal === 'green' ? 'unchanged' : metal}`)
-    .join(', ');
-  const placing = placingSummary(recent ?? []);
   return (
-    <section aria-label="Pigeon’s Number Line">
-      <p>
-        On {FRIEND_NAMES[branch.friend]}’s branch. Clusters: {clusters}. On {stepWords('pigeon', step)}, with {pictureHelp(level)} (5 is every number marked, 0 is the two ends only).
-        {lastDay && <> Last cluster changed {when(`${lastDay}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long' })}.</>}
-      </p>
-      <p>
-        Last played {when(lastPlayed, { weekday: 'long', day: 'numeric', month: 'long' })}. Golden Berry Branches so far: {branch.prizes}.
-      </p>
-      {placing.averageOff !== null && (
-        <p>
-          Placing numbers (last {placing.taps} first taps): on average {placing.averageOff.toFixed(1)}% of the line away.
-          {placing.squashed && <> Big numbers are put too far back (about {Math.abs(placing.bigOff!).toFixed(0)}% short): the line may look squashed to them.</>}
-        </p>
-      )}
-      {slip ? <p>Usual slip: {SLIP_WORDS[slip]}.</p> : <p>No single slip stands out yet.</p>}
-      {hardest?.length ? <p>Finding these hardest: {hardest.map(keyWords).join(', ')}.</p> : <p>Nothing is giving trouble right now.</p>}
-    </section>
+    <JuniorPupil name={NAME} student={student} load={fetchPigeonStudent}>
+      {({ daysDone, lastDay, step, level, lastPlayed, hardest, recent, slip }) => {
+        const branch = branchAfter(daysDone);
+        const placing = placingSummary(recent ?? []);
+        return (
+          <section aria-label={NAME}>
+            <p>
+              On {FRIEND_NAMES[branch.friend]}’s branch. Clusters: {metalCounts(METALS, branch.clusters, (metal) => (metal === 'green' ? 'unchanged' : metal))}. On {stepWords('pigeon', step)}, with {pictureHelp(level)} (5 is every number marked, 0 is the two ends only).
+              {lastDay && <> Last cluster changed {whenDay(lastDay)}.</>}
+            </p>
+            <p>
+              Last played {when(lastPlayed)}. Golden Berry Branches so far: {branch.prizes}.
+            </p>
+            {placing.averageOff !== null && (
+              <p>
+                Placing numbers (last {placing.taps} first taps): on average {placing.averageOff.toFixed(1)}% of the line away.
+                {placing.squashed && <> Big numbers are put too far back (about {Math.abs(placing.bigOff!).toFixed(0)}% short): the line may look squashed to them.</>}
+              </p>
+            )}
+            {slip ? <p>Usual slip: {SLIP_WORDS[slip]}.</p> : <p>No single slip stands out yet.</p>}
+            <HardestLine hardest={hardest} words={keyWords} none="Nothing is giving trouble right now." />
+          </section>
+        );
+      }}
+    </JuniorPupil>
   );
 }

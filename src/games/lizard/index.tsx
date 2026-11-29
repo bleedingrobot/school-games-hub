@@ -6,8 +6,8 @@ import { lizardOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const LizardPlay = lazy(() => import('./LizardPlay').then((m) => ({ default: m.LizardPlay })));
-const LizardStudentPanel = lazy(() => import('../../pages/TeacherLizard').then((m) => ({ default: m.LizardStudentPanel })));
-const LizardTeacherSettings = lazy(() => import('../../pages/TeacherLizard').then((m) => ({ default: m.LizardTeacherSettings })));
+const LizardStudentPanel = lazy(() => import('../../teacher/junior/lizard').then((m) => ({ default: m.LizardStudentPanel })));
+const LizardTeacherSettings = lazy(() => import('../../teacher/junior/lizard').then((m) => ({ default: m.LizardTeacherSettings })));
 
 /** A green lizard with a bundle of sticks. */
 function LizardIcon({ size = 64 }: { size?: number }) {
@@ -51,7 +51,7 @@ export const lizardBundles: GameDefinition = {
     useSummary: useLizardSummary,
     Settings: LizardTeacherSettings,
     StudentPanel: LizardStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherLizard').then((m) => m.lizardStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/lizard').then((m) => m.lizardStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('lizard', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('lizard', classId)),

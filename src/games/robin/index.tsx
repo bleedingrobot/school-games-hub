@@ -6,8 +6,8 @@ import { robinOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const RobinPlay = lazy(() => import('./RobinPlay').then((m) => ({ default: m.RobinPlay })));
-const RobinStudentPanel = lazy(() => import('../../pages/TeacherRobin').then((m) => ({ default: m.RobinStudentPanel })));
-const RobinTeacherSettings = lazy(() => import('../../pages/TeacherRobin').then((m) => ({ default: m.RobinTeacherSettings })));
+const RobinStudentPanel = lazy(() => import('../../teacher/junior/robin').then((m) => ({ default: m.RobinStudentPanel })));
+const RobinTeacherSettings = lazy(() => import('../../teacher/junior/robin').then((m) => ({ default: m.RobinTeacherSettings })));
 
 /** A round robin beside a basket of red berries. */
 function RobinIcon({ size = 64 }: { size?: number }) {
@@ -59,7 +59,7 @@ export const robinsBerryBasket: GameDefinition = {
     useSummary: useRobinSummary,
     Settings: RobinTeacherSettings,
     StudentPanel: RobinStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherRobin').then((m) => m.robinStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/robin').then((m) => m.robinStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('robin', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('robin', classId)),

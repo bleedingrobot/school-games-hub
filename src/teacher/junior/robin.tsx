@@ -1,15 +1,18 @@
 /**
  * Robin’s Berry Basket on the teacher pages (docs/ROBIN-PLAN.md): the Games table's drawer with the help setting for the
  * header's class, and one line on a student's page that opens to show their baskets, step and commonest slip.
- * Loaded only when opened. The on/off switch is in the Games table row (src/games/robin/teacher.ts).
+ * Loaded only when opened. The on/off switch is in the Games table row (src/games/robin/teacher.ts). Shared parts: ./parts.
  */
-import { pictureHelp, stepWords } from '../teacher/foundational/config';
-import type { HelpSetting } from '../../shared/kit/help';
-import type { Slip } from '../../shared/robin/round';
-import { DAYS_PER_FEAST, METALS, basketsAfter } from '../../shared/robin/progress';
-import { FRIEND_NAMES } from '../../shared/robin/config';
-import { fetchRobinSettings, fetchRobinStudent, saveRobinSetting } from '../data/robin';
-import { SettingChoice, useSetting } from '../teacher/Settings';
+import { pictureHelp, stepWords } from '../foundational/config';
+import type { HelpSetting } from '../../../shared/kit/help';
+import type { Slip } from '../../../shared/robin/round';
+import { DAYS_PER_FEAST, METALS, basketsAfter } from '../../../shared/robin/progress';
+import { FRIEND_NAMES } from '../../../shared/robin/config';
+import { fetchRobinSettings, fetchRobinStudent, saveRobinSetting } from '../../data/robin';
+import { SettingChoice } from '../Settings';
+import { HardestLine, JuniorDrawer, JuniorPupil, metalCounts, when, whenDay } from './parts';
+
+const NAME = 'Robin’s Berry Basket';
 
 const HELP_CHOICES = [
   { value: 'fade', label: 'Fades', detail: 'The help follows each child’s own challenges: it starts with numbered spaces in the basket, a spoken count and the number shown (level 5), comes down a level after two good challenges, comes back one after a hard one, and two when a new step starts.' },
@@ -19,19 +22,19 @@ const HELP_CHOICES = [
 
 /** The drawer on the Games table, for the header's class. */
 export function RobinTeacherSettings({ classId }: { classId: string }) {
-  const settings = useSetting(() => fetchRobinSettings(classId), [classId]);
   return (
-    <div className="panel teacher__switch">
-      <SettingChoice<HelpSetting>
-        label="Help"
-        about="How much the numbered spaces and spoken count help with each go."
-        options={HELP_CHOICES}
-        value={settings.value?.help ?? null}
-        loadFailed={settings.failed}
-        save={(help) => saveRobinSetting({ help }, classId)}
-      />
-      {settings.value?.enabled === false && <p className="panel__empty">Robin’s Berry Basket is off for this class, so this only matters once it’s on.</p>}
-    </div>
+    <JuniorDrawer name={NAME} classId={classId} load={fetchRobinSettings}>
+      {(settings) => (
+        <SettingChoice<HelpSetting>
+          label="Help"
+          about="How much the numbered spaces and spoken count help with each go."
+          options={HELP_CHOICES}
+          value={settings.value?.help ?? null}
+          loadFailed={settings.failed}
+          save={(help) => saveRobinSetting({ help }, classId)}
+        />
+      )}
+    </JuniorDrawer>
   );
 }
 
@@ -62,32 +65,26 @@ export async function robinStudentSummary(student: string): Promise<string | nul
   return parts.join(' · ');
 }
 
-const when = (iso: string, options: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleDateString('en-NZ', options);
-
 /** What a student's baskets look like now (the line on their page opens to this). */
 export function RobinStudentPanel({ student }: { student: string }) {
-  // Wrapped, because useSetting's null means "still loading" and the server's null means "not played".
-  const loaded = useSetting(async () => ({ progress: await fetchRobinStudent(student) }), [student]);
-  if (loaded.failed) return <p className="panel__empty">We couldn’t load Robin’s Berry Basket for this student.</p>;
-  if (!loaded.value) return <p className="panel__empty">Loading…</p>;
-  if (!loaded.value.progress) return <p className="panel__empty">Not played yet.</p>;
-  const { daysDone, lastDay, step, level, lastPlayed, hardest, slip } = loaded.value.progress;
-  const row = basketsAfter(daysDone);
-  const things = METALS.map((metal) => [metal, row.baskets.filter((m) => m === metal).length] as const)
-    .filter(([, n]) => n > 0)
-    .map(([metal, n]) => `${n} ${metal}`)
-    .join(', ');
   return (
-    <section aria-label="Robin’s Berry Basket">
-      <p>
-        With {FRIEND_NAMES[row.friend]}’s baskets: {things}. On {stepWords('robin', step)}, with {pictureHelp(level)} (5 is the most help, 0 is none).
-        {lastDay && <> Last basket changed {when(`${lastDay}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long' })}.</>}
-      </p>
-      <p>
-        Last played {when(lastPlayed, { weekday: 'long', day: 'numeric', month: 'long' })}. Golden Berry Feasts so far: {row.feasts}.
-      </p>
-      {slip ? <p>Usual slip: {SLIP_WORDS[slip]}.</p> : <p>No single slip stands out yet.</p>}
-      {hardest?.length ? <p>Finding these hardest: {hardest.map(factWords).join(', ')}.</p> : <p>Nothing is giving trouble right now.</p>}
-    </section>
+    <JuniorPupil name={NAME} student={student} load={fetchRobinStudent}>
+      {({ daysDone, lastDay, step, level, lastPlayed, hardest, slip }) => {
+        const row = basketsAfter(daysDone);
+        return (
+          <section aria-label={NAME}>
+            <p>
+              With {FRIEND_NAMES[row.friend]}’s baskets: {metalCounts(METALS, row.baskets)}. On {stepWords('robin', step)}, with {pictureHelp(level)} (5 is the most help, 0 is none).
+              {lastDay && <> Last basket changed {whenDay(lastDay)}.</>}
+            </p>
+            <p>
+              Last played {when(lastPlayed)}. Golden Berry Feasts so far: {row.feasts}.
+            </p>
+            {slip ? <p>Usual slip: {SLIP_WORDS[slip]}.</p> : <p>No single slip stands out yet.</p>}
+            <HardestLine hardest={hardest} words={factWords} none="Nothing is giving trouble right now." />
+          </section>
+        );
+      }}
+    </JuniorPupil>
   );
 }

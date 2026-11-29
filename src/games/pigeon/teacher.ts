@@ -6,7 +6,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Pigeon’s Number Line on the teacher's Games table, for the header's class: the on/off switch in the On column, the class's
- * Golden Berry Branches in the Maths column, and a drawer (src/pages/TeacherPigeon.tsx) with the help setting. The server checks
+ * Golden Berry Branches in the Maths column, and a drawer (src/teacher/junior/pigeon.tsx) with the help setting. The server checks
  * the switch on every request.
  */
 export function usePigeonClassSwitch(classId: string) {
