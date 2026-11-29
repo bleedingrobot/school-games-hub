@@ -1,7 +1,7 @@
 /** The planet's three desks: Trade (the market), Ship (the shipyard) and Bank. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  GOODS, LOAN_MAX, LOAN_WEEKLY_PCT, LOAN_WEEK_DAYS, LOAN_REPAY_SHARE_PCT, MAX_PODS, MOON_PRICE, POD_HOLDS, POD_PRICE, SHIELDS, SHIPS, WEAPONS,
+  GOODS, LOAN_MAX, LOAN_WEEKLY_PCT, LOAN_WEEK_DAYS, LOAN_REPAY_SHARE_PCT, MAX_PODS, MOON_PRICE, POD_HOLDS, POD_PRICE, SHIELDS, SHIPS, TANKS, WEAPONS,
 } from '../../../shared/trader/config';
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import { marketFor } from '../../../shared/trader/market';
@@ -11,8 +11,8 @@ import { newsAbout, type NewsItem } from '../../../shared/trader/news';
 import { bestSales } from '../../../shared/trader/priceGuide';
 import { CaptainCard } from './Captain';
 import type { Pushes } from '../../../shared/trader/schoolMarket';
-import { fuelCost, hasShipyard, holdsOf, tradeInValue, usedHolds, type Trader } from '../../../shared/trader/state';
-import { shipArt } from './art/paint';
+import { fuelCost, hasShipyard, holdsOf, tankOf, tankStep, tradeInValue, usedHolds, type Trader } from '../../../shared/trader/state';
+import { shipArt, tankArt } from './art/paint';
 import { drawShip } from './art/ships';
 import { goodIcon } from './text';
 import { HoldView } from './HoldView';
@@ -329,7 +329,7 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
   const yard = hasShipyard(galaxy, t);
   const planet = galaxy.planets[t.location];
   const rule = SHIPS[t.ship];
-  const tank = rule.fuelTank - t.fuel;
+  const tank = tankOf(t) - t.fuel;
   const mend = rule.hull - t.hull;
   const [asked, setAsked] = useState(false);
   const shown = suggest && (!askFirst || asked) ? suggest : null;
@@ -345,7 +345,7 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
         )}
         <ul className="st-stats">
           {stat('Holds', `${usedHolds(t)} / ${holdsOf(t)}`)}
-          {stat('Fuel', `${t.fuel} / ${rule.fuelTank}`)}
+          {stat('Fuel', `${t.fuel} / ${tankOf(t)}`)}
           {stat('Hull', `${t.hull} / ${rule.hull}`)}
           {stat('Lasers', `${t.weapons.length} / ${rule.weaponSlots}`)}
           {stat('Shields', `${t.shields.length} / ${rule.shieldSlots}`)}
@@ -441,6 +441,21 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
               {t.pods >= MAX_PODS && <span className="st-soft st-why">Full</span>}
               {shown?.target === 'ship-pod' && <Suggests s={shown!} />}
             </li>
+            {TANKS.map((k, i) => {
+              const fitted = tankStep(t) > i;
+              const next = tankStep(t) === i;
+              const why = fitted ? 'Fitted' : !next ? `Fit the +${TANKS[i - 1].extra} tank first` : planet.tech < k.minTech ? `Tech level ${k.minTech} needed` : k.price > t.credits ? 'Not enough credits' : '';
+              const art = tankArt(k.extra);
+              return (
+                <li key={`tank-${k.extra}`} className={fitted ? 'st-gear--fitted' : undefined}>
+                  <span>
+                    {art ? <img className="st-gearicon" src={art} alt="" width={28} height={28} loading="lazy" decoding="async" /> : '⛽'} <strong>Fuel tank +{k.extra}</strong> (holds {rule.fuelTank + k.extra}) {cr(k.price)}
+                  </span>
+                  <button type="button" className="st-btn" disabled={busy || !!why} onClick={() => onAct({ type: 'buyTank' }, `Fuel tank +${k.extra} fitted. Your tank now holds ${rule.fuelTank + k.extra}.`)} data-coach={`gear-tank-${i}`}>Buy</button>
+                  {why && <span className="st-soft st-why">{fitted ? '✓ Fitted' : why}</span>}
+                </li>
+              );
+            })}
           </ul>
           {forge ? (
             <>

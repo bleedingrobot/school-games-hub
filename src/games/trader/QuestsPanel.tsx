@@ -3,7 +3,7 @@
  * quest's steps as a checklist that says exactly where to go. The server decides everything; this only shows it.
  */
 import { useState } from 'react';
-import { GOODS, SHIPS } from '../../../shared/trader/config';
+import { GOODS } from '../../../shared/trader/config';
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
 import { allQuestsDone, FIRST_SET, hasSmallOrder, isSmallShip, jobId, jobIndex, NAVY_LASER, nearestSellers, nextQuest, openQuestView, questReward, FIRST_QUESTS, QUESTS, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
 import type { Action } from '../../../shared/trader/server';

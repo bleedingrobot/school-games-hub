@@ -3,7 +3,6 @@
  * words and choices for showing: every rule comes from shared/trader/quests.ts, and the server checks every move.
  */
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
-import { SHIPS } from '../../../shared/trader/config';
 import { jobIndex, nearestSellers, openQuestOf, openQuestView, questFightHere, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
 import { applyBatch, type Action, type Game, type Settings } from '../../../shared/trader/server';
 import { tankOf, type Trader } from '../../../shared/trader/state';

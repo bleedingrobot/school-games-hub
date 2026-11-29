@@ -170,7 +170,6 @@ function sellAll(t: Trader, random: () => number, options: BotOptions): Trader {
 
 function plan(galaxy: Galaxy, t: Trader, options: BotOptions, random: () => number): Plan | null {
   const plans: Plan[] = [];
-  const ship = SHIPS[t.ship];
   for (const dest of galaxy.planets) {
     if (dest.id === t.location) continue;
     const need = fuelNeeded(galaxy, t, dest.id);

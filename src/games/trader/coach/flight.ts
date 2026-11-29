@@ -4,7 +4,7 @@
  * does things in another order (buys their own choice, opens the chart early, lands somewhere else) is never left
  * waiting for a button they have already pressed.
  */
-import { GOODS, MOON_PRICE, SHIPS } from '../../../../shared/trader/config';
+import { GOODS, MOON_PRICE } from '../../../../shared/trader/config';
 import { chartPoint, coordText, type Galaxy } from '../../../../shared/trader/galaxy';
 import { bestSales, pricesAt } from '../../../../shared/trader/priceGuide';
 import type { Pushes } from '../../../../shared/trader/schoolMarket';

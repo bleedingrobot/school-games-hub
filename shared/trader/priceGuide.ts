@@ -6,7 +6,6 @@
  * These are today's prices with the school's market as it is now. They can still change before you land (other
  * pupils trade), and your own prices are fixed when you land.
  */
-import { SHIPS } from './config';
 import type { Galaxy } from './galaxy';
 import { distance } from './galaxy';
 import { marketFor, type MarketLine } from './market';

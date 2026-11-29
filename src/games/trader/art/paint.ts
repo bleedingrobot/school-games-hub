@@ -24,6 +24,9 @@ export const MOON = 'Your moon';
  */
 export const planetMap = (name: string, small?: boolean) => (small && file('planets', `${slug(name)}-small`)) || file('planets', slug(name));
 
+/** A fuel tank expander's icon by how much it adds (5 ... 30), cut out (128 px), for the Gear shop. */
+export const tankArt = (extra: number) => file('tanks', `tank-${extra}`);
+
 /** A trader ship by its name in SHIPS ("Beetle"), side-on facing right and cut out. `card` is the 160 px copy for the shipyard. */
 export const shipArt = (name: string, card?: boolean) => (card && file('ships', `${slug(name)}-card`)) || file('ships', slug(name));
 
