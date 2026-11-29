@@ -10,7 +10,7 @@ import { eventLine, newsAbout, type NewsItem } from '../../../shared/trader/news
 import { pricesAt } from '../../../shared/trader/priceGuide';
 import { UNLIMITED_LABEL } from '../../../shared/unlimited';
 import type { Pushes } from '../../../shared/trader/schoolMarket';
-import { GOODS, GOVERNMENTS, GRID_HALF, GRID_SIZE, RESOURCES, SIZE_NAMES, SHIPS } from '../../../shared/trader/config';
+import { GOODS, GOVERNMENTS, GRID_HALF, GRID_SIZE, RESOURCES, SIZE_NAMES } from '../../../shared/trader/config';
 import { chartPoint, coordText, distance, signed, type Galaxy, type Planet } from '../../../shared/trader/galaxy';
 import { isBanned } from '../../../shared/trader/market';
 import { fuelCost, fuelNeeded, tankOf, type Trader } from '../../../shared/trader/state';

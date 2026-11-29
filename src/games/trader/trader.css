@@ -177,6 +177,8 @@
 .st-ships, .st-gear { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .st-shipoffer { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: rgba(27, 38, 80, 0.55); border-radius: 12px; padding: 8px; }
 .st-why { grid-column: 1 / -1; font-size: 0.85rem; }
+.st-gearicon { width: 28px; height: 28px; object-fit: contain; vertical-align: middle; }
+.st-gear li.st-gear--fitted { opacity: 0.7; }
 .st-gear li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: rgba(27, 38, 80, 0.55); border-radius: 12px; padding: 6px 10px; }
 .st-moon { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: linear-gradient(90deg, rgba(76, 29, 149, 0.55), rgba(27, 38, 80, 0.55)); border-radius: 12px; padding: 10px 12px; }
 .st-moon > span { font-size: 2rem; }

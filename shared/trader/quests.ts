@@ -7,7 +7,7 @@
  * and `questPlanets` picks them from the galaxy in a set way. The same galaxy always gives the same planets, so a quest is
  * the same for every pupil in a school and they can help each other.
  */
-import { FOOD, GOODS, GOVERNMENTS, LOLLIES, MEDICINE, SHIPS, WATER, GOOD_RULES } from './config';
+import { FOOD, GOODS, GOVERNMENTS, LOLLIES, MEDICINE, WATER, GOOD_RULES } from './config';
 import { seededRandom } from '../maths/serverQuestions';
 import { chartPoint, coordText, distance, startPlanet, type Galaxy, type Planet } from './galaxy';
 import { isBanned, marketFor, type MarketLine } from './market';
