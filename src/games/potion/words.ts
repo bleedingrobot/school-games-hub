@@ -25,7 +25,7 @@ export const SAY_WIZARD = 'The wizard is here! Take his challenge for a big pile
 export function nextStepLine(step: NextStep): string {
   switch (step.kind) {
     case 'new-shop':
-      return `You can open a new shop with ${step.gain} moonstones. It grows faster than this one.`;
+      return `You can open a new shop and get ${step.gain} more moonstones. It grows faster than this one.`;
     case 'brew':
       return 'Buy the Quick brew: every right answer will bring more coins.';
     case 'buy':
