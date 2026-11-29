@@ -508,15 +508,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           <div className="ps-stones">
             <p><MoonstoneArt /> <b>{shop.stones}</b> moonstones{shop.stones > 0 ? `: everything ${Math.round(shop.stones * STONE_BONUS * 100)}% faster` : ''}</p>
             {canOpenNewShop(shop) ? (
-              confirmShop ? (
-                <div className="ps-confirm">
-                  <p>Open a new shop with <b>{newShopGain(shop)} more moonstones</b>? Your coins, makers and quick brews go. Your moonstones stay, and the new shop grows faster.</p>
-                  <button type="button" className="ps-btn ps-btn--buy" onClick={() => { setConfirmShop(false); buy({ newShop: true }); }}>Yes, open it</button>
-                  <button type="button" className="ps-btn" onClick={() => setConfirmShop(false)}>Not yet</button>
-                </div>
-              ) : (
-                <button type="button" className="ps-btn ps-btn--buy" onClick={() => setConfirmShop(true)}>Open a new shop (+{newShopGain(shop)} moonstones)</button>
-              )
+              <button type="button" className="ps-btn ps-btn--buy" onClick={() => setConfirmShop(true)}>Open a new shop (+{newShopGain(shop)} moonstones)</button>
             ) : (
               <>
                 <div className="ps-bar" role="progressbar" aria-label="Towards a new shop" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(Math.min(100, (shop.allTime / stonesNext) * 100))}>
@@ -538,13 +530,26 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           <p className={`ps-next${lit('shop')}`}>
             <span>{nextStepLine(step)}</span>
             {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
-            {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => { setDrawer(true); setConfirmShop(true); }}>Open it</button>}
+            {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => setConfirmShop(true)}>Open it</button>}
           </p>
         )}
         <button type="button" className={`ps-btn ps-btn--makers${lit('shop')}`} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}>
           <span aria-hidden="true">🧪</span> All makers
         </button>
       </div>}
+
+      {/* The new-shop question pops up in the middle, wherever "Open it" was tapped (James, 30 Nov 2026: on a phone it was
+          at the bottom of the list, out of sight, so the button seemed to do nothing). */}
+      {confirmShop && canOpenNewShop(shop) && (
+        <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-label="Open a new shop">
+          <div className="ps-confirm">
+            <MoonstoneArt size={48} />
+            <p>Open a new shop with <b>{newShopGain(shop)} more moonstones</b>? Your coins, makers and quick brews go. Your moonstones stay, and the new shop grows faster.</p>
+            <button type="button" className="ps-btn ps-btn--buy" onClick={() => { setConfirmShop(false); setDrawer(false); buy({ newShop: true }); }}>Yes, open it</button>
+            <button type="button" className="ps-btn" onClick={() => setConfirmShop(false)}>Not yet</button>
+          </div>
+        </div>
+      )}
 
       {guideStep && (
         <aside className="ps-guide" aria-live="polite">
