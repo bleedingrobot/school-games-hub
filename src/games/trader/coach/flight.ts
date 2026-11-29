@@ -4,11 +4,11 @@
  * does things in another order (buys their own choice, opens the chart early, lands somewhere else) is never left
  * waiting for a button they have already pressed.
  */
-import { GOODS, MOON_PRICE, SHIPS } from '../../../../shared/trader/config';
+import { GOODS, MOON_PRICE } from '../../../../shared/trader/config';
 import { chartPoint, coordText, type Galaxy } from '../../../../shared/trader/galaxy';
 import { bestSales, pricesAt } from '../../../../shared/trader/priceGuide';
 import type { Pushes } from '../../../../shared/trader/schoolMarket';
-import { fuelCost, fuelNeeded, holdsOf, type Trader } from '../../../../shared/trader/state';
+import { fuelCost, fuelNeeded, holdsOf, tankOf, type Trader } from '../../../../shared/trader/state';
 import { COACH_NAME } from '../text';
 import type { FlightRun } from './memory';
 import type { CoachTab } from './nextStep';
@@ -153,7 +153,7 @@ export function flightStep(v: FlightView): FlightStep {
 function jumpStep(galaxy: Galaxy, t: Trader, aimed: number, dest: number): FlightStep {
   const there = galaxy.planets[aimed];
   const need = fuelNeeded(galaxy, t, aimed);
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
   const yours = aimed === dest ? '' : ` That's not ${galaxy.planets[dest].name}, but it's your choice!`;
   if (t.jumpsLeft < 1) return { n: 7, id: 'jump', say: "That's all your jumps for today. Your cargo is safe in the hold: we'll fly it tomorrow." };
   if (need > tank) return { n: 7, id: 'jump', target: `planet-${dest}`, guide: dest, say: `${there.name} is ${need} squares away, but your tank only holds ${tank}. Pick a nearer planet.` };

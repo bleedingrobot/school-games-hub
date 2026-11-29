@@ -5,7 +5,7 @@ import {
 import { makeGalaxy } from './galaxy';
 import { acceptDeal, settleCustoms } from './encounter';
 import { settleFight } from './fight';
-import { buy, newTrader, paidEach, sell, type Trader } from './state';
+import { buy, buyShip, buyTank, newTrader, paidEach, refuel, sell, tankOf, tradeInValue, type Trader } from './state';
 
 const galaxy = makeGalaxy('test-season');
 
@@ -48,6 +48,20 @@ describe('trading', () => {
     const after = ok(sell(ok(buy(old, g, 1)), g, 4));
     expect([paidEach(after, g), after.paid?.[g]]).toEqual([null, 0]);
     expect(paidEach(ok(buy(after, g, 2)), g)).toBe(10);
+
+    // Fuel tank expanders: bought in order (+5 ... +30), the new room starts empty, they count in the trade-in, and
+    // they come off with the ship (a new ship or the escape pod).
+    const yard = galaxy.planets.find((p) => p.tech >= 7)!;
+    let k: Trader = { ...start, location: yard.id, credits: 100_000 };
+    for (let i = 1; i <= 6; i++) k = ok(buyTank(galaxy, k));
+    expect([k.tank, tankOf(k), k.fuel, k.credits]).toEqual([6, 50, 20, 100_000 - 4750]);
+    expect(buyTank(galaxy, k).ok).toBe(false);
+    expect(ok(refuel(k, 100)).fuel).toBe(50);
+    expect(tradeInValue(k)).toBe(tradeInValue(start) + Math.floor(4750 * 0.6));
+    expect(tankOf(ok(buyShip(galaxy, k, 2)))).toBe(17);
+    expect(tankOf(settleFight(k, { ...fight, outcome: 'destroyed' }))).toBe(20);
+    const low = galaxy.planets.find((p) => p.tech === 4 || p.tech === 5)!;
+    expect(buyTank(galaxy, { ...start, location: low.id, credits: 100_000, tank: 3 }).ok).toBe(false);
   });
 });
 

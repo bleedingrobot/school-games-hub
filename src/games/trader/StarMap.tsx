@@ -10,10 +10,10 @@ import { eventLine, newsAbout, type NewsItem } from '../../../shared/trader/news
 import { pricesAt } from '../../../shared/trader/priceGuide';
 import { UNLIMITED_LABEL } from '../../../shared/unlimited';
 import type { Pushes } from '../../../shared/trader/schoolMarket';
-import { GOODS, GOVERNMENTS, GRID_HALF, GRID_SIZE, RESOURCES, SIZE_NAMES, SHIPS } from '../../../shared/trader/config';
+import { GOODS, GOVERNMENTS, GRID_HALF, GRID_SIZE, RESOURCES, SIZE_NAMES } from '../../../shared/trader/config';
 import { chartPoint, coordText, distance, signed, type Galaxy, type Planet } from '../../../shared/trader/galaxy';
 import { isBanned } from '../../../shared/trader/market';
-import { fuelCost, fuelNeeded, type Trader } from '../../../shared/trader/state';
+import { fuelCost, fuelNeeded, tankOf, type Trader } from '../../../shared/trader/state';
 import { drawPlanet, loadSmallPlanetMaps, lookOf, planetPainted } from './art/planets';
 import { allPrices, chartIdeas, customsWarning, pirateWarning, tradeIdeas, type ChartIdea } from './coach/advice';
 import type { HelpLevel } from './coach/level';
@@ -101,7 +101,7 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
   const showXY = level !== 'off';
   const dest = target ?? null;
   const need = dest ? fuelNeeded(galaxy, t, dest.id) : 0;
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
   const short = Math.max(0, need - t.fuel);
   const tooFar = need > tank;
   const here0 = chartPoint(here);
@@ -184,11 +184,13 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
           {galaxy.planets.map((p) => {
             const d = distance(here, p);
             const far = p.id !== t.location && d > t.fuel;
+            // The next stop is the one the quest box names: a green "Next" ring, so a lower step number elsewhere isn't read as next.
+            const next = !!quest?.stop && !quest.stop.clue && quest.stop.planet === p.id && p.id !== t.location;
             return (
               <button
                 key={p.id}
                 type="button"
-                className={`st-planet ${p.id === t.location ? 'st-planet--here' : ''} ${picked === p.id ? 'st-planet--picked' : ''} ${dest?.id === p.id ? 'st-planet--aimed' : ''} ${pulse === p.id ? 'st-planet--pulse' : ''} ${far ? 'st-planet--far' : ''} ${quest?.marks.has(p.id) ? 'st-planet--quest' : ''} ${(quest?.marks.get(p.id)?.n.length ?? 0) > 1 ? 'st-planet--quest2' : ''}`}
+                className={`st-planet ${p.id === t.location ? 'st-planet--here' : ''} ${picked === p.id ? 'st-planet--picked' : ''} ${dest?.id === p.id ? 'st-planet--aimed' : ''} ${pulse === p.id ? 'st-planet--pulse' : ''} ${far ? 'st-planet--far' : ''} ${quest?.marks.has(p.id) ? 'st-planet--quest' : ''} ${(quest?.marks.get(p.id)?.n.length ?? 0) > 1 ? 'st-planet--quest2' : ''} ${next ? 'st-planet--next' : ''}`}
                 style={{ left: `${pos(p.x)}%`, top: `${pos(p.y)}%` }}
                 onClick={() => pick(p.id)}
                 data-coach={`planet-${p.id}`}
@@ -196,7 +198,8 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
                 aria-label={`${p.name}${showXY ? `, x ${chartPoint(p).x}, y ${chartPoint(p).y}` : ''}${p.id === t.location ? ', you are here' : ''}${quest?.marks.has(p.id) ? `, quest step ${quest.marks.get(p.id)?.n.join(' and ')}` : ''}. Tap to read about it.`}
               >
                 <img src={planetIcon(p.name)} alt="" draggable={false} />
-                {quest?.marks.has(p.id) && <span className="st-planet__quest" aria-hidden="true">{quest.marks.get(p.id)?.n.join(',')}</span>}
+                {quest?.marks.has(p.id) && <span className="st-planet__quest" aria-hidden="true">★</span>}
+                {next && <span className="st-planet__next" aria-hidden="true">Next</span>}
                 <span className="st-planet__name">{p.name}{showXY && <span className="st-planet__xy">{coordText(p)}</span>}</span>
               </button>
             );

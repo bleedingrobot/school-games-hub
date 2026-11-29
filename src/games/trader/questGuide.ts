@@ -3,10 +3,9 @@
  * words and choices for showing: every rule comes from shared/trader/quests.ts, and the server checks every move.
  */
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
-import { SHIPS } from '../../../shared/trader/config';
 import { jobIndex, nearestSellers, openQuestOf, openQuestView, questFightHere, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
 import { applyBatch, type Action, type Game, type Settings } from '../../../shared/trader/server';
-import type { Trader } from '../../../shared/trader/state';
+import { tankOf, type Trader } from '../../../shared/trader/state';
 
 const FILES = import.meta.glob(['./art/quests/giver-*.webp', './art/quests/quest-board*.webp'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
@@ -168,7 +167,7 @@ export const doneOf = (steps: readonly StepView[]): number[] => steps.filter((s)
  */
 export function raceFuel(galaxy: Galaxy, t: Trader, quest: QuestConfig, steps: readonly StepView[]): { started: boolean; legs: number[]; toFly: number; left: number; tank: number; total: number } | null {
   if (!quest.race || !steps.length) return null;
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
   const at = (s: StepView) => galaxy.planets[s.planet];
   const race = steps.slice(1).map((s, i) => distance(at(steps[i]), at(s)));
   const total = race.reduce((a, b) => a + b, 0);

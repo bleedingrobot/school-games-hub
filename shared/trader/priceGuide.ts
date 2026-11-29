@@ -6,12 +6,11 @@
  * These are today's prices with the school's market as it is now. They can still change before you land (other
  * pupils trade), and your own prices are fixed when you land.
  */
-import { SHIPS } from './config';
 import type { Galaxy } from './galaxy';
 import { distance } from './galaxy';
 import { marketFor, type MarketLine } from './market';
 import { pushesFrom, type Pushes } from './schoolMarket';
-import type { Trader } from './state';
+import { tankOf, type Trader } from './state';
 
 /** The school's pushes as the server sends them ([planet, good, push]), as landing-price moves (with the quiet zone). */
 export const schoolPushes = (prices: readonly [number, number, number][] | undefined): Pushes =>
@@ -34,7 +33,7 @@ export interface BestSale {
  */
 export function topSales(galaxy: Galaxy, t: Trader, pushes: Pushes | undefined, n: number): BestSale[][] {
   const here = galaxy.planets[t.location];
-  const range = SHIPS[t.ship].fuelTank;
+  const range = tankOf(t);
   const all: BestSale[][] = t.market.map(() => []);
   for (const p of galaxy.planets) {
     if (p.id === t.location) continue;

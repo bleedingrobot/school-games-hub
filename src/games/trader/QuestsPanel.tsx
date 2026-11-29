@@ -3,11 +3,11 @@
  * quest's steps as a checklist that says exactly where to go. The server decides everything; this only shows it.
  */
 import { useState } from 'react';
-import { GOODS, SHIPS } from '../../../shared/trader/config';
+import { GOODS } from '../../../shared/trader/config';
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
 import { allQuestsDone, FIRST_SET, hasSmallOrder, isSmallShip, jobId, jobIndex, NAVY_LASER, nearestSellers, nextQuest, openQuestView, questReward, FIRST_QUESTS, QUESTS, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
 import type { Action } from '../../../shared/trader/server';
-import type { Trader } from '../../../shared/trader/state';
+import { tankOf, type Trader } from '../../../shared/trader/state';
 import { boardArt, doneOf, giverArt, isHidden, isTrail, isWaiting, KEEPSAKES, landingLine, LEGEND_ART, MASTER_ART, pirateWords, raceFuel, stepWords, trailName, type Shown } from './questGuide';
 import type { StoryPage } from '../../../shared/kit/stories';
 import { pageReader, QUEST_STORIES } from './stories';
@@ -263,7 +263,7 @@ function Checklist({ galaxy, t, quest, reward, steps, busy, showXY, shown, onQue
   onTab: (tab: 'trade' | 'ship') => void;
   onShowMap: (planet: number) => void;
 }) {
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
   const race = raceFuel(galaxy, t, quest, steps);
   const trail = isTrail(quest) ? trailName(quest) : null;
   const done = doneOf(steps);

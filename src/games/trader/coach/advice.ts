@@ -10,7 +10,7 @@ import { distance, type Galaxy, type Planet } from '../../../../shared/trader/ga
 import { isBanned, type MarketLine } from '../../../../shared/trader/market';
 import { bestSales, pricesAt, type BestSale } from '../../../../shared/trader/priceGuide';
 import type { Pushes } from '../../../../shared/trader/schoolMarket';
-import { freeHolds, hasShipyard, holdsOf, tradeInValue, usedHolds, type Trader } from '../../../../shared/trader/state';
+import { freeHolds, hasShipyard, holdsOf, tankOf, tradeInValue, usedHolds, type Trader } from '../../../../shared/trader/state';
 
 /** A trip: buy a good here, sell it on another planet. */
 export interface Trip {
@@ -42,7 +42,7 @@ export function allPrices(galaxy: Galaxy, day: number, pushes?: Pushes): MarketL
  */
 export function tradeIdeas(galaxy: Galaxy, t: Trader, prices: MarketLine[][]): Trip[] {
   const here = galaxy.planets[t.location];
-  const range = SHIPS[t.ship].fuelTank;
+  const range = tankOf(t);
   const room = freeHolds(t);
   const trips: Trip[] = [];
   for (const line of t.market) {
@@ -109,7 +109,7 @@ export function bannedCargo(planet: Planet, t: Trader): number[] {
 export function stopOnTheWay(galaxy: Galaxy, t: Trader, to: number): Planet | null {
   const here = galaxy.planets[t.location];
   const there = galaxy.planets[to];
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
   let pick: Planet | null = null;
   for (const p of galaxy.planets) {
     if (p.id === here.id || p.id === there.id) continue;
@@ -253,7 +253,7 @@ export interface ChartIdea {
  */
 export function chartIdeas(galaxy: Galaxy, t: Trader, prices: MarketLine[][], trips: readonly Trip[]): ChartIdea[] {
   const here = galaxy.planets[t.location];
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
   const ideas: ChartIdea[] = [];
   if (usedHolds(t) > 0) {
     t.cargo.forEach((qty, good) => {

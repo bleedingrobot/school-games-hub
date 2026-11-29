@@ -30,6 +30,7 @@ import {
   travel,
   tradeInValue,
   type Trader,
+  tankOf,
 } from './state';
 
 export interface BotOptions {
@@ -169,11 +170,10 @@ function sellAll(t: Trader, random: () => number, options: BotOptions): Trader {
 
 function plan(galaxy: Galaxy, t: Trader, options: BotOptions, random: () => number): Plan | null {
   const plans: Plan[] = [];
-  const ship = SHIPS[t.ship];
   for (const dest of galaxy.planets) {
     if (dest.id === t.location) continue;
     const need = fuelNeeded(galaxy, t, dest.id);
-    if (need > ship.fuelTank) continue;
+    if (need > tankOf(t)) continue;
     const topUp = Math.max(0, need - t.fuel);
     let budget = t.credits - fuelCost(t.ship, topUp);
     if (budget < 0) continue;
@@ -258,7 +258,7 @@ export function botJump(galaxy: Galaxy, t: Trader, seed: string, options: BotOpt
     // Nothing to gain: go somewhere close and cheap to keep the day moving.
     const near = reachable(galaxy, state).sort((a, b) => fuelNeeded(galaxy, state, a) - fuelNeeded(galaxy, state, b));
     if (!near.length) {
-      const r = refuel(state, SHIPS[state.ship].fuelTank);
+      const r = refuel(state, tankOf(state));
       if (r.ok) state = r.state;
       return { ...state, jumpsLeft: 0 };
     }
