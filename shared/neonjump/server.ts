@@ -10,6 +10,10 @@
  *             one per station, one short confidence fact per door group (with its door labels; the right lane comes from
  *             the seed) and the boss questions. The questions are kept with the run; the browser gets only what to show.
  *   answer    {seed, slot, value, ms} -> AnswerReply   marks a station or boss answer once and records it (boss answers in order)
+ *   door      {seed, group, lane} -> DoorReply   marks a door group once as the robot goes through a door (for the
+ *             "Shortcut!" banner): right when `lane` is the seed's right lane. A second call for the same group, with any lane,
+ *             gets 200 with the first mark and `again: true`, so probing every lane tells a pupil nothing new. The answer
+ *             is recorded here (once `${seed}:${slot}`); finish records only the door groups never marked here.
  *   finish    {seed, inputs} -> FinishReply   replays the inputs with the kept boss marks (it must reach the portal, no faster
  *             than real time allows), counts the items, doors and stations itself, works out the time and medal, saves
  *             the run with the new progress, records the door answers, gives points for the day's first point runs
@@ -20,7 +24,7 @@
  *
  * Exports (keep stable): handleNeonJump, NeonJumpServices, Settings, MathsContext, Saved, unplayed, KeptRun,
  * FinishedRun, RunsToday, Reply, DoorSign, LoadReply, StartReply, AnswerReply, FinishReply, WorkshopReply,
- * makeRunQuestions, fitsSign.
+ * DoorReply, makeRunQuestions, fitsSign.
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
@@ -170,6 +174,9 @@ export interface AnswerReply {
   /** Sent again: the first mark stands. */
   again?: boolean;
 }
+
+/** The `door` reply: `{correct, answer}`, plus `again: true` when the group was already marked (the first mark stands). */
+export type DoorReply = AnswerReply;
 
 export interface FinishReply {
   valid: true;
@@ -377,6 +384,36 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
     return ok(reply);
   }
 
+  if (action === 'door') {
+    const { seed, group, lane } = body;
+    if (!isSeed(seed) || !Number.isInteger(group) || !Number.isInteger(lane)) return bad();
+    const run = await services.run(player, seed);
+    if (run === 'busy') return busy();
+    if (!run) return { status: 404, body: { error: 'That run isn’t yours.', code: 'not-yours' } };
+    const def = levelById(run.level);
+    if (!def || !run.maths) return bad();
+    if (!run.open) return { status: 409, body: { error: 'That run is already saved.', code: 'ended' } };
+    const course = buildCourse(def, run.gentle);
+    const g = group as number;
+    const l = lane as number;
+    const door = course.doors[g];
+    if (!door || l < 0 || l >= door.lanes.length) return bad();
+    const marked = markQuestion(run.questions[door.slot]);
+    if (!marked) return bad();
+    const right = l === rightLanes(course, seed)[g];
+    const claimed = await services.claim(player, seed, door.slot, right);
+    if (claimed === 'busy') return busy();
+    if (!claimed) {
+      const again: DoorReply = { correct: run.marks[String(door.slot)] ?? false, answer: marked.answer, again: true };
+      return ok(again);
+    }
+    await services.recordAnswers(player, `${seed}:${door.slot}`, [
+      { key: marked.key, correct: right, ms: SIGN_SECONDS * 1000, at: services.now(), ...(right ? {} : { given: run.labels[g]?.[l] }) },
+    ]);
+    const reply: DoorReply = { correct: right, answer: marked.answer };
+    return ok(reply);
+  }
+
   if (action === 'finish') {
     const { seed } = body;
     if (!isSeed(seed) || typeof body.inputs !== 'string') return bad();
@@ -401,7 +438,9 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
     const right = rightLanes(course, seed);
     const stations = course.stations.filter((st) => s.docked[st.i]).map((st) => run.maths && run.marks[String(st.i)] === true);
     const stationsRight = stations.filter(Boolean).length;
-    const doorsOk = run.maths ? doorsRight(s.doors, right) : 0;
+    // A door counts only if the replay crossed it in the right lane and, when the door action marked it, that mark was right.
+    const doorMark = (i: number): boolean | undefined => run.marks[String(course.doors[i].slot)];
+    const doorsOk = run.maths ? doorsRight(s.doors.map((p, i) => (doorMark(i) === false ? null : p)), right) : 0;
     const score = scoreRun(s, { stationsRight, doorsRight: doorsOk });
     const medal = medalFor(course, score.seconds, run.maths, run.gentle);
     const day = today();
@@ -416,13 +455,14 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
     });
     if (done === 'busy') return busy();
     if (!done) return { status: 409, body: { error: 'That run is already saved.', code: 'ended' } };
-    // The doors count as maths answers too (picked while running, so counted as steady, not quick).
+    // The doors count as maths answers too (picked while running, so counted as steady, not quick), unless the door
+    // action already recorded them.
     if (run.maths) {
       const answers: FactAnswer[] = [];
       course.doors.forEach((d, i) => {
         const marked = markQuestion(run.questions[d.slot]);
         const picked = s.doors[i];
-        if (marked && picked !== null) {
+        if (marked && picked !== null && doorMark(i) === undefined) {
           const good = picked === right[i];
           answers.push({ key: marked.key, correct: good, ms: SIGN_SECONDS * 1000, at: services.now(), ...(good ? {} : { given: run.labels[i]?.[picked] }) });
         }

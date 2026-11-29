@@ -184,6 +184,12 @@ describe('Neon Jump server', () => {
     expect([boss.bossBase, boss.bossCount, boss.boss.length, boss.doors.map((d) => d.labels.length)]).toEqual([5, 8, 8, [2, 3]]);
     expect((await call('amy', { type: 'answer', seed: boss.seed, slot: 6, value: 1, ms: 1 })).body.code).toBe('order');
     expect((await call('amy', { type: 'answer', seed: boss.seed, slot: 3, value: 1, ms: 1 })).status).toBe(400);
+    // Doors are marked by the door action once (slot 3 here); a second lane for the same group gets the first mark.
+    const lane0 = rightLanes(buildCourse(LEVELS[4]), boss.seed)[0];
+    expect((await call('amy', { type: 'door', seed: boss.seed, group: 0, lane: lane0 })).body).toEqual({ correct: true, answer: expect.any(Number) });
+    expect((await call('amy', { type: 'door', seed: boss.seed, group: 0, lane: 1 - lane0 })).body).toMatchObject({ correct: true, again: true });
+    expect((await call('amy', { type: 'door', seed: boss.seed, group: 9, lane: 0 })).status).toBe(400);
+    expect(log.answers.filter((a) => a.once === `${boss.seed}:3`).map((a) => a.answers[0].correct)).toEqual([true]);
     // Workshop: buys are checked and saved with the version.
     expect((await call('amy', { type: 'workshop', buy: 'shell-neon' })).body.code).toBe('bits');
     expect((await call('amy', { type: 'workshop', buy: 'visor-magenta' })).status).toBe(200);
