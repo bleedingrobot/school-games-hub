@@ -11,6 +11,7 @@ import { fromServer, type BeanstalkBackend } from '../games/beanstalk/backend';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveBeanstalk: BeanstalkBackend = fromServer(async (body) => {
@@ -64,9 +65,9 @@ export async function saveBeanstalkSetting(change: Partial<BeanstalkSettings>, c
 
 /** The teacher's Games table line for a class. */
 export async function fetchBeanstalkClass(classId: string): Promise<{ players: number; eggs: number }> {
-  const { data, error } = await supabase.rpc('teacher_beanstalk_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Kiwi’s Beanstalk for this class.');
-  return data as { players: number; eggs: number };
+  const data = await juniorClass<{ players: number; eggs: number }>(classId, 'beanstalk');
+  if (!data) throw new FriendlyError('We couldn’t load Kiwi’s Beanstalk for this class.');
+  return data;
 }
 
 /** One student's finished days, dots help (0 full, 1 small, 2 none) and stage (the sum they are on), or null if they haven't played. */

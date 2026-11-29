@@ -12,6 +12,7 @@ import { HELP_SETTINGS } from '../../shared/swamphen/server';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveSwamphen: SwamphenBackend = fromServer(async (body) => {
@@ -66,9 +67,9 @@ export async function saveSwamphenSetting(change: Partial<SwamphenSettings>, cla
 
 /** The teacher's Games table line for a class. */
 export async function fetchSwamphenClass(classId: string): Promise<{ players: number; prizes: number }> {
-  const { data, error } = await supabase.rpc('teacher_swamphen_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Swamp Hen’s Reed Rows for this class.');
-  return data as { players: number; prizes: number };
+  const data = await juniorClass<{ players: number; prizes: number }>(classId, 'swamphen');
+  if (!data) throw new FriendlyError('We couldn’t load Swamp Hen’s Reed Rows for this class.');
+  return data;
 }
 
 export interface SwamphenStudent {

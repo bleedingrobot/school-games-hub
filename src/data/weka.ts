@@ -11,6 +11,7 @@ import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
 import type { LandKind } from '../../shared/weka/round';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveWeka: WekaBackend = fromServer(async (body) => {
@@ -65,9 +66,9 @@ export async function saveWekaSetting(change: Partial<WekaSettings>, classId: st
 
 /** The teacher's Games table line for a class. */
 export async function fetchWekaClass(classId: string): Promise<{ players: number; baskets: number }> {
-  const { data, error } = await supabase.rpc('teacher_weka_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Weka’s Stepping Stones for this class.');
-  return data as { players: number; baskets: number };
+  const data = await juniorClass<{ players: number; baskets: number }>(classId, 'weka');
+  if (!data) throw new FriendlyError('We couldn’t load Weka’s Stepping Stones for this class.');
+  return data;
 }
 
 export interface WekaStudent {

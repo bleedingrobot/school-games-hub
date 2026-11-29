@@ -48,7 +48,7 @@ const BUDGET: Record<string, number> = {
   maths: 35, // 33 plus 1 for skipped skills on the skill map and 1 for the skipped-skill quick check (29 Nov 2026); before that 27, plus 1 for Help me cards and 1 for question pictures on every ladder question (26 Nov 2026), plus 2 for the Year 7-8 notation and question pictures, plus 2 for the Year 7-8 skills and the Stop at Year 6 switch (24 Nov 2026)
   'src/pages': 29, // 25, plus 4 for the profile page (docs/TESTING.md, 12 Nov 2026)
   'src/teacher': 29, // 25, plus 1 for the question feedback tweak list (26 Nov 2026), plus 1 for the Help me panel (26 Nov 2026), plus 1 for the basic facts check panel (15 Nov 2026), plus 1 for the Year 7-8 Taught switches (25 Nov 2026)
-  'src/data': 20,
+  'src/data': 21, // +1 for the junior games' one class call (30 Nov 2026)
   'src/App': 6,
   'site parts': 8,
   'src/kit': 4,

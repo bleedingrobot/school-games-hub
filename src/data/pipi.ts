@@ -10,6 +10,7 @@ import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
 import type { WrongKind } from '../../shared/pipi/round';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const livePipi: PipiBackend = fromServer(async (body) => {
@@ -63,9 +64,9 @@ export async function savePipiSetting(change: Partial<PipiSettings>, classId: st
 
 /** The teacher's Games table line for a class. */
 export async function fetchPipiClass(classId: string): Promise<{ players: number; pearls: number }> {
-  const { data, error } = await supabase.rpc('teacher_pipi_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Pipi’s Hidden Shells for this class.');
-  return data as { players: number; pearls: number };
+  const data = await juniorClass<{ players: number; pearls: number }>(classId, 'pipi');
+  if (!data) throw new FriendlyError('We couldn’t load Pipi’s Hidden Shells for this class.');
+  return data;
 }
 
 export interface PipiStudent {

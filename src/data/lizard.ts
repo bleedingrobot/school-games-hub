@@ -12,6 +12,7 @@ import { HELP_SETTINGS } from '../../shared/lizard/server';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveLizard: LizardBackend = fromServer(async (body) => {
@@ -66,9 +67,9 @@ export async function saveLizardSetting(change: Partial<LizardSettings>, classId
 
 /** The teacher's Games table line for a class. */
 export async function fetchLizardClass(classId: string): Promise<{ players: number; prizes: number }> {
-  const { data, error } = await supabase.rpc('teacher_lizard_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Lizard’s Bundles for this class.');
-  return data as { players: number; prizes: number };
+  const data = await juniorClass<{ players: number; prizes: number }>(classId, 'lizard');
+  if (!data) throw new FriendlyError('We couldn’t load Lizard’s Bundles for this class.');
+  return data;
 }
 
 export interface LizardStudent {

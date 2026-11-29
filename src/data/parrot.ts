@@ -13,6 +13,7 @@ import { HELP_SETTINGS } from '../../shared/parrot/server';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveParrot: ParrotBackend = fromServer(async (body) => {
@@ -67,9 +68,9 @@ export async function saveParrotSetting(change: Partial<ParrotSettings>, classId
 
 /** The teacher's Games table line for a class. */
 export async function fetchParrotClass(classId: string): Promise<{ players: number; bells: number }> {
-  const { data, error } = await supabase.rpc('teacher_parrot_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Parrot’s See-saw for this class.');
-  return data as { players: number; bells: number };
+  const data = await juniorClass<{ players: number; bells: number }>(classId, 'parrot');
+  if (!data) throw new FriendlyError('We couldn’t load Parrot’s See-saw for this class.');
+  return data;
 }
 
 export interface ParrotStudent {

@@ -44,4 +44,5 @@ panel instead of 11 page files.
 
 ## Status
 
-- T1: PR open (migration 20261130081530_teacher_junior_classes.sql, test teacher_junior_classes.test.sql). T2-T4 not started.
+- T1: LIVE 30 Nov 2026 NZ (PR #1039: migration 20261130081530_teacher_junior_classes.sql, test teacher_junior_classes.test.sql).
+- T2: PR open (src/data/juniorClasses.ts; each fetch<Game>Class reads it). T3-T4 not started.

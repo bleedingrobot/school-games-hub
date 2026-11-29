@@ -10,6 +10,7 @@ import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
 import type { HopMistake } from '../../shared/hop/round';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveHop: HopBackend = fromServer(async (body) => {
@@ -63,9 +64,9 @@ export async function saveHopSetting(change: Partial<HopSettings>, classId: stri
 
 /** The teacher's Games table line for a class. */
 export async function fetchHopClass(classId: string): Promise<{ players: number; jars: number }> {
-  const { data, error } = await supabase.rpc('teacher_hop_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Hop’s Glow-worm Pond for this class.');
-  return data as { players: number; jars: number };
+  const data = await juniorClass<{ players: number; jars: number }>(classId, 'hop');
+  if (!data) throw new FriendlyError('We couldn’t load Hop’s Glow-worm Pond for this class.');
+  return data;
 }
 
 export interface HopStudent {

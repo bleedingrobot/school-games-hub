@@ -11,6 +11,7 @@ import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
 import { forgetSettings } from './settingsMemory';
 import type { WrongKind } from '../../shared/korora/round';
+import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveKorora: KororaBackend = fromServer(async (body) => {
@@ -65,9 +66,9 @@ export async function saveKororaSetting(change: Partial<KororaSettings>, classId
 
 /** The teacher's Games table line for a class. */
 export async function fetchKororaClass(classId: string): Promise<{ players: number; fish: number }> {
-  const { data, error } = await supabase.rpc('teacher_korora_class', { target_class: classId });
-  if (error || !data) throw new FriendlyError('We couldn’t load Penguin Pairs for this class.');
-  return data as { players: number; fish: number };
+  const data = await juniorClass<{ players: number; fish: number }>(classId, 'korora');
+  if (!data) throw new FriendlyError('We couldn’t load Penguin Pairs for this class.');
+  return data;
 }
 
 export interface KororaStudent {
