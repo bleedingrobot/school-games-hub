@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { ORDERUP_ABOUT, orderUpAlerts, saveOrderUpEnabled, useOrderUpCells, useOrderUpClassSwitch, useOrderUpSummary } from './teacher';
+import { orderupOn } from './switch';
 
 // Loaded only when someone opens it.
 const OrderUpPlay = lazy(() => import('./OrderUpPlay').then((m) => ({ default: m.OrderUpPlay })));
@@ -24,6 +25,8 @@ function OrderUpIcon({ size = 64 }: { size?: number }) {
  * bags. It has no `group`, so no home card: it is listed on the Activities page. Achievements only, no points.
  */
 export const orderUp: GameDefinition = {
+  order: 320,
+  on: orderupOn,
   id: 'orderup',
   name: 'Order Up!',
   tagline: 'Work out each take-away order in the right order',
@@ -42,3 +45,5 @@ export const orderUp: GameDefinition = {
     progressColumns: { note: 'level passed', useCells: useOrderUpCells },
   },
 };
+
+export default orderUp;

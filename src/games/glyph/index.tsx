@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { GLYPH_ABOUT, glyphAlerts, glyphHardest, glyphStudentSummary, saveGlyphClassSwitch, useGlyphCells, useGlyphClassSwitch } from './teacher';
+import { glyphOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const GlyphPlay = lazy(() => import('./GlyphPlay').then((m) => ({ default: m.GlyphPlay })));
@@ -26,6 +27,8 @@ function GlyphIcon({ size = 64 }: { size?: number }) {
  * no `group`, so no home card; it is listed on the Activities page while `glyphOn()` is true and the teacher has it on.
  */
 export const glyph: GameDefinition = {
+  order: 310,
+  on: glyphOn,
   id: 'glyph',
   name: 'Glyph Gates',
   tagline: 'Light the tiles that match the gold stone and open the temple walls',
@@ -47,3 +50,5 @@ export const glyph: GameDefinition = {
 };
 
 export { glyphOn } from './switch';
+
+export default glyph;

@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { ISLES_ABOUT, islesSummary, saveIslesEnabled, useIslesClassSwitch } from './teacher';
+import { islesOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const IslesPlay = lazy(() => import('./IslesPlay').then((m) => ({ default: m.IslesPlay })));
@@ -28,6 +29,8 @@ function IslandIcon({ size = 64 }: { size?: number }) {
  * registry.ts behind `islesOn()` (./switch.ts) at go-live (docs/prompts/isles-golive.md).
  */
 export const skyIsles: GameDefinition = {
+  order: 170,
+  on: islesOn,
   id: 'isles',
   name: 'Sky Isles',
   tagline: 'Grow a floating island in your class’s sky!',
@@ -49,3 +52,5 @@ export const skyIsles: GameDefinition = {
   },
   SeasonPanels: IslesSeasonPanel,
 };
+
+export default skyIsles;

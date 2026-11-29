@@ -17,6 +17,7 @@ function ChessIcon({ size = 64 }: { size?: number }) {
 }
 
 export const chess: GameDefinition = {
+  order: 10,
   id: 'chess',
   name: 'Chess',
   tagline: 'Outsmart the king!',
@@ -26,3 +27,5 @@ export const chess: GameDefinition = {
   Live: ChessFriendGame,
   group: 'no-maths',
 };
+
+export default chess;

@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { saveToonFlapEnabled, TOONFLAP_ABOUT, useToonFlapCells, useToonFlapClassSwitch, useToonFlapSummary } from './teacher';
+import { toonflapOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const ToonFlapPlay = lazy(() => import('./ToonFlapPlay').then((m) => ({ default: m.ToonFlapPlay })));
@@ -32,6 +33,8 @@ function ToonFlapIcon({ size = 64 }: { size?: number }) {
  * pupil's class (on for every class since 11 Nov 2026).
  */
 export const toonFlap: GameDefinition = {
+  order: 300,
+  on: toonflapOn,
   id: 'toonflap',
   name: 'Toon Flap',
   tagline: 'Flap through ten cartoon worlds',
@@ -53,3 +56,5 @@ export const toonFlap: GameDefinition = {
     studentSummary: (student) => import('../../pages/TeacherToonFlap').then((m) => m.toonFlapStudentSummary(student)),
   },
 };
+
+export default toonFlap;

@@ -4,6 +4,7 @@ import { TEXT } from './strings';
 import { saveBondMatchEnabled } from '../../data/bondMatch';
 import { useBondMatchClassSwitch } from './switch';
 import { useBondMatchCells } from './teacher';
+import { BOND_MATCH_ON } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const BondMatchHub = lazy(() => import('./BondMatchHub').then((m) => ({ default: m.BondMatchHub })));
@@ -24,6 +25,8 @@ function BondMatchIcon({ size = 64 }: { size?: number }) {
  * switched it on for the pupil's class. Never ranked: it is practice, and points are small and capped.
  */
 export const bondMatch: GameDefinition = {
+  order: 110,
+  on: () => BOND_MATCH_ON,
   id: 'bond-match',
   name: TEXT.name,
   tagline: TEXT.tagline,
@@ -47,3 +50,5 @@ export const bondMatch: GameDefinition = {
     studentSummary: (student) => import('../../pages/TeacherBondMatch').then((m) => m.bondMatchSummary(student)),
   },
 };
+
+export default bondMatch;

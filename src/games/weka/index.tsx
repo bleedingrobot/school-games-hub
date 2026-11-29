@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { WEKA_ABOUT, saveWekaEnabled, useWekaClassSwitch, useWekaSummary } from './teacher';
+import { wekaOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const WekaPlay = lazy(() => import('./WekaPlay').then((m) => ({ default: m.WekaPlay })));
@@ -34,6 +35,8 @@ function WekaIcon({ size = 64 }: { size?: number }) {
  * game on for the pupil's class.
  */
 export const wekasSteppingStones: GameDefinition = {
+  order: 240,
+  on: wekaOn,
   id: 'weka',
   name: 'Weka’s Stepping Stones',
   tagline: 'Make ten to add: hop with Weka across the stream',
@@ -59,3 +62,5 @@ export const wekasSteppingStones: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('weka', classId)),
   },
 };
+
+export default wekasSteppingStones;

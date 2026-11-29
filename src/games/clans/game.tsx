@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { saveClansEnabled } from '../../data/clansSwitch';
 import { CLANS_ABOUT, useClansClassSwitch, useClansSummary } from './teacher';
+import { CLAN_QUEST_ON } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const ClanPlay = lazy(() => import('./ClanPlay').then((m) => ({ default: m.ClanPlay })));
@@ -23,6 +24,8 @@ function ClanIcon({ size = 64 }: { size?: number }) {
  * the school's `clans` server function. Hidden from the dashboard until a teacher switches it on.
  */
 export const clanQuest: GameDefinition = {
+  order: 90,
+  on: () => CLAN_QUEST_ON,
   id: 'clan-quest',
   name: 'Clan Quest',
   tagline: 'Build a clan, fight in the Mines and grow your empire!',
@@ -52,3 +55,5 @@ export const clanQuest: GameDefinition = {
   },
   SeasonPanels: ClansSeasonPanel,
 };
+
+export default clanQuest;

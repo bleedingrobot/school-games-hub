@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { NEONJUMP_ABOUT, saveNeonJumpEnabled, useNeonJumpCells, useNeonJumpClassSwitch, useNeonJumpSummary } from './teacher';
+import { neonjumpOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const NeonJumpPlay = lazy(() => import('./NeonJumpPlay').then((m) => ({ default: m.NeonJumpPlay })));
@@ -34,6 +35,8 @@ function NeonJumpIcon({ size = 64 }: { size?: number }) {
  * game on for the pupil's class.
  */
 export const neonJump: GameDefinition = {
+  order: 400,
+  on: neonjumpOn,
   id: 'neonjump',
   name: 'Neon Jump',
   tagline: 'Jump a neon robot through ten circuit worlds',
@@ -54,3 +57,5 @@ export const neonJump: GameDefinition = {
     studentSummary: (student) => import('../../pages/TeacherNeonJump').then((m) => m.neonJumpStudentSummary(student)),
   },
 };
+
+export default neonJump;

@@ -18,6 +18,7 @@ function CheckersIcon({ size = 64 }: { size?: number }) {
 }
 
 export const checkers: GameDefinition = {
+  order: 20,
   id: 'checkers',
   name: 'Checkers',
   tagline: 'Jump, capture, get crowned!',
@@ -27,3 +28,5 @@ export const checkers: GameDefinition = {
   Live: CheckersFriendGame,
   group: 'no-maths',
 };
+
+export default checkers;

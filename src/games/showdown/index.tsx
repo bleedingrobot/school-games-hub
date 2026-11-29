@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveShowdownEnabled } from '../../data/showdown';
 import type { GameDefinition } from '../types';
 import { SHOWDOWN_ABOUT, useShowdownClassSwitch } from './teacher';
+import { showdownOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const ShowdownSettings = lazy(() => import('./Settings').then((m) => ({ default: m.ShowdownSettings })));
@@ -29,6 +30,8 @@ function ShowdownIcon({ size = 64 }: { size?: number }) {
  * (./switch.ts) is true and the teacher has the game on for the class.
  */
 export const showdown: GameDefinition = {
+  order: 350,
+  on: showdownOn,
   id: 'showdown',
   name: 'Class Showdown',
   tagline: 'A live maths battle with the whole class',
@@ -44,3 +47,5 @@ export const showdown: GameDefinition = {
     Settings: ShowdownSettings,
   },
 };
+
+export default showdown;

@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { KORORA_ABOUT, saveKororaEnabled, useKororaClassSwitch, useKororaSummary } from './teacher';
+import { kororaOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const KororaPlay = lazy(() => import('./KororaPlay').then((m) => ({ default: m.KororaPlay })));
@@ -35,6 +36,8 @@ function KororaIcon({ size = 64 }: { size?: number }) {
  * no points. On the dashboard only while `kororaOn()` is true and the teacher has the game on for the pupil's class.
  */
 export const penguinPairs: GameDefinition = {
+  order: 220,
+  on: kororaOn,
   id: 'korora',
   name: 'Penguin Pairs',
   tagline: 'Doubles and halves with Two-Shoes the penguin',
@@ -60,3 +63,5 @@ export const penguinPairs: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('korora', classId)),
   },
 };
+
+export default penguinPairs;

@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveGoblinStormEnabled } from '../../data/goblinstorm';
 import type { GameDefinition } from '../types';
 import { GOBLINSTORM_ABOUT, useGoblinStormCells, useGoblinStormClassSwitch, useGoblinStormSummary } from './teacher';
+import { goblinstormOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const GoblinStormPlay = lazy(() => import('./GoblinStormPlay').then((m) => ({ default: m.GoblinStormPlay })));
@@ -28,6 +29,8 @@ function GoblinStormIcon({ size = 64 }: { size?: number }) {
  * pupil's class (on for every class by default).
  */
 export const goblinStorm: GameDefinition = {
+  order: 330,
+  on: goblinstormOn,
   id: 'goblinstorm',
   name: 'Goblin Storm',
   tagline: 'Survive the goblin swarm: level up, evolve, wipe the screen',
@@ -46,3 +49,5 @@ export const goblinStorm: GameDefinition = {
     progressColumns: { note: 'bosses beaten', useCells: useGoblinStormCells },
   },
 };
+
+export default goblinStorm;

@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { SWAMPHEN_ABOUT, saveSwamphenEnabled, useSwamphenClassSwitch, useSwamphenSummary } from './teacher';
+import { swamphenOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const SwamphenPlay = lazy(() => import('./SwamphenPlay').then((m) => ({ default: m.SwamphenPlay })));
@@ -30,6 +31,8 @@ function SwamphenIcon({ size = 64 }: { size?: number }) {
  * days. Not ranked, no points. On the dashboard only while `swamphenOn()` is true and the teacher has the game on for the class.
  */
 export const swamphenReedRows: GameDefinition = {
+  order: 290,
+  on: swamphenOn,
   id: 'swamphen',
   name: 'Swamp Hen’s Reed Rows',
   tagline: 'Count the shoots in equal rows with Swamp Hen',
@@ -53,3 +56,5 @@ export const swamphenReedRows: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('swamphen', classId)),
   },
 };
+
+export default swamphenReedRows;

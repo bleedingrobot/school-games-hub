@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveMarbleMaths } from '../../data/marble';
 import type { GameDefinition } from '../types';
 import { MARBLE_MATHS_ABOUT, useMarbleMaths } from './teacher';
+import { marbleOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const MarblePlay = lazy(() => import('./MarblePlay').then((m) => ({ default: m.MarblePlay })));
@@ -23,6 +24,8 @@ function MarbleIcon({ size = 64 }: { size?: number }) {
  * it is on the dashboard only while `marbleOn()` (./switch.ts) is true.
  */
 export const marbleRush: GameDefinition = {
+  order: 100,
+  on: marbleOn,
   id: 'marble',
   name: 'Marble Rush',
   tagline: 'Roll your marble down the track against the clock',
@@ -38,3 +41,5 @@ export const marbleRush: GameDefinition = {
     Settings: MarbleTeacherSettings,
   },
 };
+
+export default marbleRush;

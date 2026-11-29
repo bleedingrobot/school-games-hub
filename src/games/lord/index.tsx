@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { saveLordEnabled } from '../../data/lord';
 import { LORD_ABOUT, useLordCells, useLordClassSwitch, useLordSummary } from './teacher';
+import { DRAGON_MATHS_ON } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const LordPlay = lazy(() => import('./LordPlay').then((m) => ({ default: m.LordPlay })));
@@ -47,6 +48,8 @@ function DragonIcon({ size = 64 }: { size?: number }) {
  * switch and stage L.5 are ready, though the page at /#/dragon-maths opens for teachers.
  */
 export const dragonMaths: GameDefinition = {
+  order: 80,
+  on: () => DRAGON_MATHS_ON,
   id: 'dragon-maths',
   name: 'Dragon Maths',
   tagline: 'Fight monsters, beat your masters and face the Red Dragon!',
@@ -70,3 +73,5 @@ export const dragonMaths: GameDefinition = {
     alerts: (classId) => import('../../pages/TeacherLord').then((m) => m.lordAlerts(classId)),
   },
 };
+
+export default dragonMaths;

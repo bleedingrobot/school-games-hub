@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveDiamondEnabled } from '../../data/diamond';
 import type { GameDefinition } from '../types';
 import { DIAMOND_ABOUT, useDiamondCells, useDiamondClassSwitch, useDiamondSummary } from './teacher';
+import { diamondOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const DiamondPlay = lazy(() => import('./DiamondPlay').then((m) => ({ default: m.DiamondPlay })));
@@ -25,6 +26,8 @@ function DiamondIcon({ size = 64 }: { size?: number }) {
  * On the dashboard only while `diamondOn()` is true and the teacher has switched it on for the pupil's class.
  */
 export const diamondDrop: GameDefinition = {
+  order: 160,
+  on: diamondOn,
   id: 'diamond',
   name: 'Diamond Drop',
   tagline: 'Drop the claw, grab the gems, and dig down to the Heart Diamond',
@@ -45,3 +48,5 @@ export const diamondDrop: GameDefinition = {
     studentSummary: (student) => import('../../pages/TeacherDiamond').then((m) => m.diamondStudentSummary(student)),
   },
 };
+
+export default diamondDrop;

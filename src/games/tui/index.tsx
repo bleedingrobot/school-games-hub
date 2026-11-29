@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { TUI_ABOUT, saveTuiEnabled, useTuiClassSwitch, useTuiSummary } from './teacher';
+import { tuiOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const TuiPlay = lazy(() => import('./TuiPlay').then((m) => ({ default: m.TuiPlay })));
@@ -35,6 +36,8 @@ function TuiIcon({ size = 64 }: { size?: number }) {
  * On the dashboard only while `tuiOn()` is true and the teacher has the game on for the pupil's class.
  */
 export const tuisTenTree: GameDefinition = {
+  order: 230,
+  on: tuiOn,
   id: 'tui',
   name: 'Tūī’s Ten Tree',
   tagline: 'Ten and some more: help Tūī fill up for winter',
@@ -60,3 +63,5 @@ export const tuisTenTree: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('tui', classId)),
   },
 };
+
+export default tuisTenTree;

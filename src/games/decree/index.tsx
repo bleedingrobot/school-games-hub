@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { saveDecreeEnabled } from '../../data/decree';
 import type { GameDefinition } from '../types';
 import { DECREE_ABOUT, decreeSummary, useDecreeClassSwitch } from './teacher';
+import { decreeOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const DecreePlay = lazy(() => import('./DecreePlay').then((m) => ({ default: m.DecreePlay })));
@@ -30,6 +31,8 @@ function ScrollIcon({ size = 64 }: { size?: number }) {
  * teacher has the game switched on for the pupil's class.
  */
 export const royalDecree: GameDefinition = {
+  order: 180,
+  on: decreeOn,
   id: 'decree',
   name: 'Royal Decree',
   tagline: 'Say yes or no to your villagers. Keep Riverstone happy!',
@@ -45,3 +48,5 @@ export const royalDecree: GameDefinition = {
     useSummary: decreeSummary,
   },
 };
+
+export default royalDecree;

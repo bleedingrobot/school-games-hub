@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { GameDefinition } from '../types';
 import { WORDS } from './words';
 import { PIPI_ABOUT, savePipiEnabled, usePipiClassSwitch, usePipiSummary } from './teacher';
+import { pipiOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const PipiPlay = lazy(() => import('./PipiPlay').then((m) => ({ default: m.PipiPlay })));
@@ -31,6 +32,8 @@ function PipiIcon({ size = 64 }: { size?: number }) {
  * game on for the pupil's class.
  */
 export const pipisHiddenShells: GameDefinition = {
+  order: 200,
+  on: pipiOn,
   id: 'pipi',
   name: 'Pipi’s Hidden Shells',
   tagline: 'Find how many pipi are hiding under the sand',
@@ -56,3 +59,5 @@ export const pipisHiddenShells: GameDefinition = {
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('pipi', classId)),
   },
 };
+
+export default pipisHiddenShells;
