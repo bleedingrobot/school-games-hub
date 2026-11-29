@@ -81,6 +81,7 @@
     "robin:preview": "ROBIN_INLINE=1 vite build --config vite.robin-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-robin robins-berry-basket-test-page.html",
     "toonflap:sim": "node scripts/toonflap-sim.mjs",
     "neonjump:sim": "node scripts/neonjump-sim.mjs",
+    "neonjump:preview": "NEONJUMP_INLINE=1 vite build --config vite.neonjump-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-neonjump neon-jump-test-page.html",
     "bonkers:sim": "node scripts/bonkers-sim.mjs",
     "bonkers:preview": "BONKERS_INLINE=1 vite build --config vite.bonkers-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-bonkers bonkers-quest-test-page.html",
     "toonflap:preview": "TOONFLAP_INLINE=1 vite build --config vite.toonflap-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-toonflap toon-flap-test-page.html",
