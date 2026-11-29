@@ -43,7 +43,7 @@ describe('the skill map', () => {
       for (const p of progress.skills) {
         const cell = cellFor(map, p.skill.id)!;
         expect(cell.share).toBe(p.share);
-        expect(cell.level === 'secure' || cell.level === 'fluent').toBe(p.share >= STEP_SECURE_SHARE);
+        expect(cell.level === 'secure' || cell.level === 'fluent').toBe(p.share >= STEP_SECURE_SHARE || !!p.checked);
       }
       expect(map.progress.current?.id).toBe(progress.current?.id);
       expect(map.progress.secureCount).toBe(progress.secureCount);

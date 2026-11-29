@@ -267,6 +267,8 @@ export interface SkillProgress {
    * secure in their records. It counts as behind them (never the current skill) but not as secure, so the numbers stay honest.
    */
   passedOver?: boolean;
+  /** A skipped skill the student passed the quick check on (`checkState`): it counts as secure. */
+  checked?: boolean;
 }
 
 export interface LadderProgress {
@@ -349,6 +351,27 @@ export function tablesJumpFloor(byKey: ReadonlyMap<string, FactStats>, enabled: 
 }
 
 /**
+ * The quick check for a skipped skill (James, 29 Nov 2026). A skill the student was moved past (placement or the times-table
+ * jump) gets a few questions in the games: `CHECK_QUESTIONS` different facts, every one right and quick, ticks it off. A wrong or
+ * slow answer fails the check and the skill stays in review like before. Worked out from the records alone, so the games, the
+ * skill map and the teacher views all agree without anything new being saved:
+ *   'passed' = at least CHECK_QUESTIONS facts asked, and every asked fact was always right and at least once quick (box 1 or more
+ *              with no wrong answer: a quick right answer is the only way a fact with no wrong answers leaves box 0);
+ *   'open'   = fewer asked, and none of them wrong or slow so far (still checking);
+ *   'failed' = anything else.
+ */
+export const CHECK_QUESTIONS = 3;
+/** Share of auto's questions that go to a skipped skill's quick check while one is open. */
+export const CHECK_SHARE = 0.25;
+export type CheckState = 'passed' | 'open' | 'failed';
+export function checkState(keys: readonly string[], byKey: ReadonlyMap<string, FactStats>): CheckState {
+  const asked = keys.map((k) => byKey.get(k)).filter((f): f is FactStats => !!f && f.attempts > 0);
+  const clean = asked.every((f) => f.correct === f.attempts && f.box >= 1);
+  if (!clean) return 'failed';
+  return asked.length >= Math.min(CHECK_QUESTIONS, keys.length) && asked.length > 0 ? 'passed' : 'open';
+}
+
+/**
  * Where a student is on the ladder, worked out from their records: the first built skill that
  * isn't secure yet (70% of its facts in box 2 or higher, the same rule as the times-table
  * campaign) is the one they're on. A skill with all its tables switched off is left out: it never becomes the
@@ -373,8 +396,9 @@ export function ladderProgress(stats: Iterable<FactStats>, opts: LadderOptions =
     builtCount++;
     if (index < floor) {
       const real = share >= STEP_SECURE_SHARE;
-      if (real) secureCount++;
-      return { skill, status: 'secure' as const, share, passedOver: !real };
+      const checked = !real && checkState(keys, byKey) === 'passed';
+      if (real || checked) secureCount++;
+      return { skill, status: 'secure' as const, share, passedOver: !real && !checked, ...(checked ? { checked } : {}) };
     }
     if (current === null && share < STEP_SECURE_SHARE) {
       current = skill;
@@ -558,7 +582,15 @@ export class AutoPack implements SkillPack {
     const skillSize = reviewSkillSizes(pools.review, this.opts);
     const weight = (key: string) => (focus.has(key) ? 1 : (hardTable(key) ? HARD_TABLE_WEIGHT : 1) / (skillSize.get(key) ?? 1));
     const byKey = new Map(this.stats().map((s) => [s.key, s]));
-    const picked = pickFromPools(pools, ctx, byKey, this.memory, this.random, weight);
+    // A skipped skill's quick check (CHECK_QUESTIONS right and quick ticks it): on auto, a share of questions go to the first
+    // skipped skill still being checked, a fact of it not asked yet.
+    const folded = new Map(foldBondPairs(this.stats()).map((st) => [st.key, st]));
+    const checking = !focusSpec && !ctx.onlyFocus ? progress.skills.find((p) => p.passedOver && p.skill.inAuto !== false && checkState(activeKeys(p.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false), folded) === 'open') : undefined;
+    const unasked = checking ? activeKeys(checking.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false).filter((k) => !(folded.get(k)?.attempts)) : [];
+    const picked =
+      unasked.length && this.random() < CHECK_SHARE
+        ? { key: unasked[Math.floor(this.random() * unasked.length)], band: 'review' as const }
+        : pickFromPools(pools, ctx, byKey, this.memory, this.random, weight);
     if (!picked) return null;
     const pack = this.ownerOf(picked.key);
     // Missing-factor questions come in once ×2, ×5 and ×10 (the first campaign step) are behind the student.
