@@ -19,6 +19,8 @@ import { allPicked, answered, canGuess, colsOf, flipped, guess, guessingDone, GU
 import type { FactAnswer } from '../maths/leitner';
 import { markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
+import { AUTO_FOCUS } from '../maths/focus';
+import { TimesTables } from '../maths/skillPacks/timesTables';
 import { isUntimed } from '../maths/untimed';
 import { makeSpacePack, pickSpaceQuestion } from '../space/mathsQuestion';
 import { answerBox, boxOf, newSerpent, SERPENT_LEVELS, wakeAt, type SerpentBox, type SerpentEvent, type SerpentGame, type SerpentLevel, type SerpentReply } from './serpent';
@@ -1188,7 +1190,15 @@ export function makeQuestion(context: MathsContext, seed: string): Question | nu
     const q = pickSpaceQuestion(pack, context.settings);
     if (q && !isUntimed(q.factKey) && markQuestion(q)) return q;
   }
-  return null;
+  // A pupil whose ladder skills are all worked out (rounding, factor pairs) would otherwise get no question for the whole
+  // game (the seed doesn't change until they answer): their own times tables instead, then any times table.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const pack = makeSpacePack(context.facts, AUTO_FOCUS, context.settings, seededRandom(`${seed}:auto:${attempt}`));
+    const q = pickSpaceQuestion(pack, context.settings);
+    if (q && !isUntimed(q.factKey) && markQuestion(q)) return q;
+  }
+  const q = new TimesTables([], seededRandom(`${seed}:tt`)).nextQuestion({ level: 1 });
+  return q && markQuestion(q) ? q : null;
 }
 
 export async function nextQuestion(sv: ClassLiveServices, row: RoomRow, who: string): Promise<PublicQuestion | null | Busy> {

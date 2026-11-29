@@ -518,3 +518,17 @@ describe('Class Live server', () => {
     expect((await classLiveStep(sv, 'bo', { action: 'vote', room: ballot, pick: a1 })).status).toBe(409);
   });
 });
+
+describe('Class Live questions', () => {
+  it('still asks a pupil whose ladder skills are all worked out (untimed) a timed question', async () => {
+    const { makeQuestion } = await import('./server');
+    const { isUntimed } = await import('../maths/untimed');
+    const focus = { source: 'teacher-student' as const, skills: ['round-10-100', 'factor-pairs'], onlyThese: true, endsAt: null, canChoose: false, own: null };
+    for (let i = 0; i < 20; i++) {
+      const q = makeQuestion({ facts: [], focus, settings: { enabledTables: [2, 5, 10] } }, `seed:${i}:0`);
+      expect(q).not.toBeNull();
+      expect(isUntimed(q!.factKey)).toBe(false);
+      expect(markQuestion(q!)).toBeTruthy();
+    }
+  });
+});
