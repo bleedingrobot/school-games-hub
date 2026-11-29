@@ -7,6 +7,7 @@ import { newVersus, versusFlip, winnerOf, type Player, type VersusState } from '
 import { sumText } from '../../../shared/bond-match/exact';
 import { scoreGame, type Score } from '../../../shared/bond-match/score';
 import { useSound } from '../../sound';
+import { noteQuestion } from '../../maths/questionLog';
 import { playSound } from '../sounds';
 import { Board } from './Board';
 import { loadHideStats, loadShowPictures, saveHideStats, saveShowPictures } from './bests';
@@ -88,6 +89,8 @@ export function BondMatchGame({
   const [pictures, setPictures] = useState(loadShowPictures);
   const startedAt = useRef<number | null>(null);
   const finishedAt = useRef<number | null>(null);
+  /** When the last bond was found (or the board began), for the question note. */
+  const lastBond = useRef<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const seconds = (at: number) => (startedAt.current === null ? 0 : Math.max(0, Math.floor((at - startedAt.current) / 1000)));
@@ -154,6 +157,7 @@ export function BondMatchGame({
     if (players.mode === 'bot') memory.current = rememberFlip(memory.current, result.state.game, result.events, players.level);
     const at = Date.now();
     if (startedAt.current === null) startedAt.current = at;
+    lastBond.current ??= at;
     setNow(at);
     setVs(result.state);
     // Every accepted flip starts by clearing the line; a mismatch or a match then puts a new one up.
@@ -161,7 +165,12 @@ export function BondMatchGame({
     let finished = false;
     for (const event of result.events) {
       if (event.type === 'first') play('flick');
-      if (event.type === 'match') { next = event; play('item'); setCheer((n) => n + 1); }
+      if (event.type === 'match') {
+        next = event; play('item'); setCheer((n) => n + 1);
+        // One bond found by a person (not the computer): note it so the teacher's Students tab counts it.
+        if (!botTurn) noteQuestion({ spot: 'Bond match', skipped: false, ms: at - (lastBond.current ?? at) });
+        lastBond.current = at;
+      }
       if (event.type === 'mismatch') { next = event; play('tap'); }
       if (event.type === 'finish') { finishedAt.current = at; play('win'); finished = true; }
     }

@@ -12,6 +12,7 @@
  * then the first hop comes back with its right glow-worm pointed at. Only the first glow-worm of a hop is scored (shared/hop/play.ts), so a hop found after looking is not a clean right.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { noteQuestion } from '../../maths/questionLog';
 import { replay, wrongFirstRun, type Tap } from '../../../shared/hop/play';
 import type { Friend as FriendName, Help, Metal } from '../../../shared/hop/progress';
 import { HOPS_PER_ROUND, kindOfKey, showRound, sisterHop, type Hop, type HopMistake, type Round } from '../../../shared/hop/round';
@@ -95,6 +96,11 @@ export function Hops({ round, help, labels = true, padMetal, scenery, friend, gu
   const [redoCount, setRedoCount] = useState(0);
   const { look, start: startLook, skip: skipLook } = useLookTogether(say);
   const since = useRef(Date.now());
+  /** When this go appeared, for the note the teacher's Students tab counts. */
+  const goShown = useRef(Date.now());
+  useEffect(() => {
+    goShown.current = Date.now();
+  }, [at]);
   /** Set by the first tap on this question, so the end of its read-aloud no longer restarts the clock. */
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
@@ -209,6 +215,8 @@ export function Hops({ round, help, labels = true, padMetal, scenery, friend, gu
 
   /** The hop is found: Hop jumps onto the pad, then the next hop (or the end). */
   function rightTap(next: Tap[], n: number) {
+    // One question answered, so the teacher's Students tab counts it.
+    noteQuestion({ spot: 'Glow-worm pond', skipped: false, ms: Date.now() - goShown.current });
     go.current = stepGo(go.current, 'right');
     if (thisKind) kinds.mark([thisKind]);
     setWhy(null);

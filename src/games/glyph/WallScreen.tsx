@@ -8,6 +8,7 @@ import { GOES_PER_WALL, GRID, WALLS_PER_TEMPLE } from '../../../shared/glyph/con
 import { arrowsBetween, equal, fracText } from '../../../shared/glyph/fractions';
 import { glyphOfLit, judgeGo, rightCells, type Go, type Judged, type WallPlay } from '../../../shared/glyph/play';
 import type { PublicWall } from '../../../shared/glyph/walls';
+import { noteQuestion } from '../../maths/questionLog';
 import { PointingHand } from '../../kit/PointingHand';
 import { ShowWhy } from '../../kit/ShowWhy';
 import type { Say } from './voice';
@@ -112,7 +113,10 @@ export function WallScreen({ wall, index, templeName, help, guide = false, marks
     const all = [...goes, go];
     setGoes(all);
     const play = (): WallPlay => ({ goes: all, help: used.current });
+    // The wall is done when it opens or the goes run out: one question, noted so the teacher's Students tab counts it.
+    const noteWall = () => noteQuestion({ spot: 'Glyph wall', skipped: false, ms: Math.round(performance.now() - t0.current) });
     if (judged.outcome === 'open') {
+      noteWall();
       setWhy(null);
       setPhase('open');
       later(OPEN_MS, () => onDone(play()));
@@ -120,6 +124,7 @@ export function WallScreen({ wall, index, templeName, help, guide = false, marks
     }
     setShake((s) => s + 1);
     if (all.length >= GOES_PER_WALL) {
+      noteWall();
       setWhy(null);
       setPhase('reveal');
       setLit([]);
