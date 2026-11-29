@@ -5,7 +5,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Tūī’s Ten Tree on the teacher's Games table, for the header's class: the on/off switch in the On column, the class's
- * Golden Nests in the Maths column, and a drawer (src/pages/TeacherTui.tsx) with the help setting. The server checks
+ * Golden Nests in the Maths column, and a drawer (src/teacher/junior/tui.tsx) with the help setting. The server checks
  * the switch on every request.
  */
 export function useTuiClassSwitch(classId: string) {

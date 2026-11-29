@@ -5,7 +5,7 @@ import { useSetting } from '../../teacher/useSetting';
 
 /**
  * Weka’s Stepping Stones on the teacher's Games table, for the header's class: the on/off switch in the On column, the class's
- * Golden Picnic Baskets in the Maths column, and a drawer (src/pages/TeacherWeka.tsx) with the help setting. The server checks
+ * Golden Picnic Baskets in the Maths column, and a drawer (src/teacher/junior/weka.tsx) with the help setting. The server checks
  * the switch on every request.
  */
 export function useWekaClassSwitch(classId: string) {

@@ -45,4 +45,8 @@ panel instead of 11 page files.
 ## Status
 
 - T1: LIVE 30 Nov 2026 NZ (PR #1039: migration 20261130081530_teacher_junior_classes.sql, test teacher_junior_classes.test.sql).
-- T2: PR open (src/data/juniorClasses.ts; each fetch<Game>Class reads it). T3-T4 not started.
+- T2: LIVE 30 Nov 2026 NZ (PR #1040: src/data/juniorClasses.ts; each fetch<Game>Class reads it).
+- T3a: Weka and Tūī moved to src/teacher/junior/ (shared parts in parts.tsx: JuniorDrawer, JuniorPupil, HardestLine,
+  slipLine, when/whenDay, metalCounts). Checked by rendering both games' drawer, pupil panel and summary for every slip kind,
+  before and after: the HTML is identical.
+- T3b (the other nine) and T4 not started.

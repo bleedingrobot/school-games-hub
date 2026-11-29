@@ -6,8 +6,8 @@ import { wekaOn } from './switch';
 
 // Loaded only when someone opens the game, so the dashboard stays quick.
 const WekaPlay = lazy(() => import('./WekaPlay').then((m) => ({ default: m.WekaPlay })));
-const WekaStudentPanel = lazy(() => import('../../pages/TeacherWeka').then((m) => ({ default: m.WekaStudentPanel })));
-const WekaTeacherSettings = lazy(() => import('../../pages/TeacherWeka').then((m) => ({ default: m.WekaTeacherSettings })));
+const WekaStudentPanel = lazy(() => import('../../teacher/junior/weka').then((m) => ({ default: m.WekaStudentPanel })));
+const WekaTeacherSettings = lazy(() => import('../../teacher/junior/weka').then((m) => ({ default: m.WekaTeacherSettings })));
 
 /** A weka on a stepping stone, with the big rock ahead. */
 function WekaIcon({ size = 64 }: { size?: number }) {
@@ -56,7 +56,7 @@ export const wekasSteppingStones: GameDefinition = {
     useSummary: useWekaSummary,
     Settings: WekaTeacherSettings,
     StudentPanel: WekaStudentPanel,
-    studentSummary: (student) => import('../../pages/TeacherWeka').then((m) => m.wekaStudentSummary(student)),
+    studentSummary: (student) => import('../../teacher/junior/weka').then((m) => m.wekaStudentSummary(student)),
     // Today's "Needs you" line and "Hardest right now", from the Foundational view's cached class data (src/teacher/foundational).
     alerts: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalAlerts('weka', classId)),
     hardest: (classId) => import('../../teacher/foundational/alerts').then((m) => m.foundationalHardest('weka', classId)),
