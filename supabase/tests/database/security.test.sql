@@ -105,7 +105,7 @@ $$, array[
   'admin_trophy_season', 'admin_set_trophy_season', 'teacher_pupil_trophies', 'teacher_reset_avatar', 'teacher_new_trophies',
   'teacher_game_sets', 'teacher_save_game_set', 'teacher_use_game_set', 'teacher_delete_game_set',
   'teacher_set_decree',
-  'teacher_foundational_class', 'teacher_quick_looks_class',
+  'teacher_foundational_class', 'teacher_quick_looks_class', 'teacher_junior_classes',
   'teacher_class_badges', 'teacher_renew_badge', 'teacher_add_pupils_by_email', 'teacher_find_pupils',
   'teacher_set_space_reactions', 'teacher_set_training_first', 'teacher_set_warp_mode', 'teacher_marker_report', 'teacher_school_pupils', 'teacher_student_card', 'teacher_student_detail', 'teacher_student_ladder', 'teacher_students',
   'teacher_training_student', 'trophies_of', 'teacher_unassigned_students', 'teacher_update_class', 'teacher_villages',
