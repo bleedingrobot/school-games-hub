@@ -138,7 +138,6 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
       <h2 id="st-map-h" className="st-h">Star chart</h2>
       <p className="st-sub">Every planet has a place on the grid: <strong>x</strong> says how far across and <strong>y</strong> says how far up, with (0, 0) in the middle. To jump, type the coordinates of where you want to go. You are ringed in blue and the glowing diamond shows how far your fuel can take you. The planets sit in made-up places on our map.</p>
       <div className="st-mapwrap">
-        <div className="st-mapcol">
         <div className="st-map">
           <svg viewBox={`-1.5 -1.5 ${VIEW} ${VIEW}`} className="st-mapsvg" aria-hidden="true">
             <rect x="0" y="0" width={GRID_SIZE - 1} height={GRID_SIZE - 1} fill="rgba(8,14,34,0.72)" stroke="#5b6aa8" strokeWidth="0.06" />
@@ -205,7 +204,6 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
               </button>
             );
           })}
-        </div>
         </div>
         <div className="st-mapinfo">
           {quest?.stop?.clue && quest.stop.planet !== t.location && (
