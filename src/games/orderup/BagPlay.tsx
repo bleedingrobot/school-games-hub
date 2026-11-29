@@ -13,6 +13,7 @@ import { answerHint, answerMistake, checkPick, pickHint } from '../../../shared/
 import { autoStep, type BagEvent } from '../../../shared/orderup/play';
 import type { Help } from '../../../shared/orderup/progress';
 import { dotGroups, lookLines, stepNumbers, stepRule, workedStep } from './look';
+import { noteQuestion } from '../../maths/questionLog';
 import { RULES, WORDS } from './words';
 
 interface Props {
@@ -45,6 +46,7 @@ export function BagPlay({ text, help, guided = false, say, onDone }: Props) {
   const events = useRef<BagEvent[]>([]);
   const last = useRef(Date.now());
   const finished = useRef(false);
+  const bagSince = useRef(Date.now());
 
   const stamp = () => {
     const now = Date.now();
@@ -115,6 +117,8 @@ export function BagPlay({ text, help, guided = false, say, onDone }: Props) {
     setWrongAnswers(0);
     if (done) {
       finished.current = true;
+      // One order (bag) answered: note it so the teacher's Students tab counts it.
+      noteQuestion({ spot: 'Order of operations', skipped: false, ms: Date.now() - bagSince.current });
       setStep(null);
       onDone(events.current);
       return;

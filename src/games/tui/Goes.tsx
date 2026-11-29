@@ -30,6 +30,7 @@ import type { Friend as FriendName } from '../../../shared/tui/progress';
 import { STRUGGLE_GOES } from '../../../shared/kit/help';
 import { NEW_GO, stepGo } from '../../../shared/kit/mistakes';
 import { GOES_PER_ROUND, KIND_OF_WAY, pictureFor, showRound, sisterGo, type Go, type HelpLevel, type Round, type TuiKind } from '../../../shared/tui/round';
+import { noteQuestion } from '../../maths/questionLog';
 import { DemoBar } from '../../kit/DemoBar';
 import { HearAgain } from '../../kit/HearAgain';
 import { useKindDemo } from '../../kit/useKindDemo';
@@ -111,6 +112,8 @@ export function Goes({ round, scenery, friend, guide = false, finale = false, se
   const [eating, setEating] = useState(false);
   const [countOff, setCountOff] = useState<number[]>([]);
   const since = useRef(Date.now());
+  /** When this go appeared, for the note the teacher's Students tab counts. */
+  const goShown = useRef(Date.now());
   /** Set by the first tap on this question, so the end of its read-aloud no longer restarts the clock. */
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
@@ -160,6 +163,7 @@ export function Goes({ round, scenery, friend, guide = false, finale = false, se
     let live = true;
     tappedYet.current = false;
     since.current = Date.now();
+    goShown.current = Date.now();
     setPose('sit');
     setPeek(false);
     // A way not yet seen is shown first; its question is read when the demo is over.
@@ -290,6 +294,8 @@ export function Goes({ round, scenery, friend, guide = false, finale = false, se
     clearTimers();
     setPointAt(null);
     setWhy(null);
+    // One question answered, so the teacher's Students tab counts it.
+    noteQuestion({ spot: 'Ten tree', skipped: false, ms: Date.now() - goShown.current });
     kinds.mark([KIND_OF_WAY[go.v]]);
     setPhase('right');
     setPose('eat');

@@ -14,6 +14,7 @@ import { addTry, allLit, armCounts, countedStars, emptiestArm, medalOf, nextStep
 import { NightBackdrop, StarSky } from '../classlive/StarSky';
 import { ARM_COLOURS, lagHint } from '../classlive/arms';
 import { useMusic } from '../classlive/music';
+import { noteQuestion } from '../../maths/questionLog';
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
 import type { FinishReply, PublicSky, StarWebBackend } from './backend';
@@ -78,6 +79,7 @@ export function SkyScreen({ sky, backend, guided, onGuideDone, onFinished, onLea
   const savedHints = useRef(sky.hints);
   const saving = useRef(false);
   const lastStarAt = useRef(Date.now());
+  const askedAt = useRef(Date.now());
   const wrongs = useRef(new Map<string, number>());
 
   const counted = countedStars(stars);
@@ -146,6 +148,9 @@ export function SkyScreen({ sky, backend, guided, onGuideDone, onFinished, onLea
     react(reply);
     if (reply.result === 'new') {
       pending.current.push(t);
+      // One new star (fact) found: note it so the teacher's Students tab counts it.
+      noteQuestion({ spot: 'Star fact', skipped: false, ms: Date.now() - askedAt.current });
+      askedAt.current = Date.now();
       const id = next.stars.length;
       setStars(next.stars);
       setText('');

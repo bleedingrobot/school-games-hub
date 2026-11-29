@@ -31,6 +31,7 @@
  * None of this changes what counts: only the final picks are sent, and the server replays them and records the first
  * pick of each fact. The first step is help only and is never sent.
  */
+import { noteQuestion } from '../../maths/questionLog';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { helpWithSetting, STRUGGLE_GOES } from '../../../shared/kit/help';
 import { NEW_GO, stepGo } from '../../../shared/kit/mistakes';
@@ -135,6 +136,8 @@ export function Goes({ round, setting, scenery, friend, guide = false, seen, onS
   const [splitSaid, setSplitSaid] = useState('');
   const [splitGone, setSplitGone] = useState<number[]>([]);
   const since = useRef(Date.now());
+  /** When this go appeared, for the note the teacher's Students tab counts. */
+  const goShown = useRef(Date.now());
   /** Goes up with each clock start (and when a go ends), so the end of an older line can't restart a newer clock. */
   const asking = useRef(0);
   /** Set by the first tap after a clock start, so the end of its read-aloud no longer restarts the clock. */
@@ -419,6 +422,8 @@ export function Goes({ round, setting, scenery, friend, guide = false, seen, onS
     if (!firstWrong) setStreak(0);
     clearTimers();
     setWhy(null);
+    // One question answered (the pebbles and split after it are practice), so the teacher's Students tab counts it.
+    noteQuestion({ spot: 'Stepping stones', skipped: false, ms: Date.now() - goShown.current });
     kinds.mark([go.kind]);
     setPhase('right');
     say(rightLine(go, shown));
@@ -536,6 +541,7 @@ export function Goes({ round, setting, scenery, friend, guide = false, seen, onS
       later(600, () => onDone(all));
     } else {
       setAt(at + 1);
+      goShown.current = Date.now();
       setPhase('ask');
       setWrongs(0);
       setFirstWrong(false);

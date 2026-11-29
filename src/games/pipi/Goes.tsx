@@ -24,6 +24,7 @@ import { NEW_GO, stepGo } from '../../../shared/kit/mistakes';
 import { replay, wrongFirstRun, type Tap } from '../../../shared/pipi/play';
 import type { Friend as FriendName, Help } from '../../../shared/pipi/progress';
 import { GOES_PER_ROUND, showRound, sisterGo, type Go, type Round, type WrongKind } from '../../../shared/pipi/round';
+import { noteQuestion } from '../../maths/questionLog';
 import { DemoBar } from '../../kit/DemoBar';
 import { HearAgain } from '../../kit/HearAgain';
 import { LookTogether, NowYouTry, ShowWhy, useLookTogether } from '../../kit/ShowWhy';
@@ -198,6 +199,8 @@ export function Goes({ round, help, helpOn = true, scenery, friend, guide = fals
   const kinds = useSeenKinds(seen, onSeen);
   const demoWas = useRef(false);
   const since = useRef(Date.now());
+  /** When this go appeared, for the note the teacher's Students tab counts. */
+  const goShown = useRef(Date.now());
   /** Set by the first tap on this question, so the end of its read-aloud no longer restarts the clock. */
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
@@ -211,6 +214,7 @@ export function Goes({ round, help, helpOn = true, scenery, friend, guide = fals
   // Each go: the wave washes in, then the question is read aloud and the shells can be tapped.
   useEffect(() => {
     if (at === 0) heading.current?.focus();
+    goShown.current = Date.now();
     // A kind not yet seen is shown first (no tide): its question is read when the demo is over.
     if (DEMO_KINDS.includes(goes[at].kind) && !kinds.has(goes[at].kind)) {
       setPhase('ask');
@@ -348,6 +352,8 @@ export function Goes({ round, help, helpOn = true, scenery, friend, guide = fals
   /** The go is right: the shell lifts the sand, then the next go (or the end). */
   function rightTap(next: Tap[], n: number) {
     flow.current = stepGo(flow.current, 'right');
+    // One question answered, so the teacher's Students tab counts it.
+    noteQuestion({ spot: 'Hidden shells', skipped: false, ms: Date.now() - goShown.current });
     kinds.mark([go.kind]);
     setWhy(null);
     setPhase('right');

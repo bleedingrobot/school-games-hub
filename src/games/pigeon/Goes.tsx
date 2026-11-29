@@ -25,6 +25,7 @@ import { stepGo, NEW_GO, type GoState } from '../../../shared/kit/mistakes';
 import { tapRight, type Tap } from '../../../shared/pigeon/play';
 import type { Friend as FriendName } from '../../../shared/pigeon/progress';
 import { GOES_PER_ROUND, kindOfKey, marksFor, pictureFor, showRound, sisterGo, tapValue, type Go, type HelpLevel, type Round } from '../../../shared/pigeon/round';
+import { noteQuestion } from '../../maths/questionLog';
 import { playSound } from '../sounds';
 import { Friend, paint, sceneStyle, type Pose, type Scenery } from './art';
 import { DEMO_KIND, DEMO_STEPS, DemoScene, hasDemo } from './demo';
@@ -126,6 +127,8 @@ export function Goes({ guided = false, round, scenery, friend, sound, say, onDon
   const [struggle, setStruggle] = useState(false);
   const run = useRef(0);
   const since = useRef(Date.now());
+  /** When this go appeared, for the question note. */
+  const goAt = useRef(Date.now());
   /** Set by the first tap on this question, so the end of its read-aloud no longer restarts the clock. */
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
@@ -158,6 +161,7 @@ export function Goes({ guided = false, round, scenery, friend, sound, say, onDon
     let live = true;
     tappedYet.current = false;
     since.current = Date.now();
+    goAt.current = Date.now();
     setPose('sit');
     setPeek(false);
     guideHand.start();
@@ -183,6 +187,8 @@ export function Goes({ guided = false, round, scenery, friend, sound, say, onDon
 
   function nextGo(all: Tap[]) {
     clearTimers();
+    // One go answered: note it so the teacher's Students tab counts it (the right-answer pause is not the child's time).
+    noteQuestion({ spot: 'Pigeon number line', skipped: false, ms: Math.max(0, Date.now() - goAt.current - RIGHT_MS) });
     setSis(null);
     setStuck(false);
     if (at + 1 < goes.length) {

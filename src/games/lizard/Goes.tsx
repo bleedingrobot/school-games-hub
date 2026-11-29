@@ -27,6 +27,7 @@ import { MAX_ONES } from '../../../shared/lizard/config';
 import { tapRight, type Tap } from '../../../shared/lizard/play';
 import type { Friend as FriendName } from '../../../shared/lizard/progress';
 import { GOES_PER_ROUND, matOf, matValue, pictureFor, showRound, sisterGo, type Go, type Mat, type Round } from '../../../shared/lizard/round';
+import { noteQuestion } from '../../maths/questionLog';
 import { playSound } from '../sounds';
 import { Bundle, Friend, Raft, Stick, sceneStyle, type Pose, type Scenery } from './art';
 import { DEMO_STEPS, countIntro, countParts, countSteps, countsLook, demoMat, togetherLine, type DemoKind, WHY_LINES, askLine, lookLine, placesWords, tryLine, type LineKey } from './voiceLines';
@@ -225,6 +226,8 @@ export function Goes({ guided = false, seen, onMarkSeen, onSeen, round, scenery,
   const [struggle, setStruggle] = useState(false);
   const run = useRef(0);
   const since = useRef(Date.now());
+  /** When this go appeared, for the question note. */
+  const goAt = useRef(Date.now());
   /** Set by the first move on this question, so the end of its read-aloud no longer restarts the clock. */
   const tappedYet = useRef(false);
   const timers = useRef<number[]>([]);
@@ -276,6 +279,7 @@ export function Goes({ guided = false, seen, onMarkSeen, onSeen, round, scenery,
     let live = true;
     tappedYet.current = false;
     since.current = Date.now();
+    goAt.current = Date.now();
     setPose('sit');
     setPeek(false);
     setMat(go.from);
@@ -314,6 +318,8 @@ export function Goes({ guided = false, seen, onMarkSeen, onSeen, round, scenery,
 
   function nextGo(all: Tap[]) {
     clearTimers();
+    // One go answered: note it so the teacher's Students tab counts it (the right-answer pause is not the child's time).
+    noteQuestion({ spot: 'Lizard bundles', skipped: false, ms: Math.max(0, Date.now() - goAt.current - RIGHT_MS) });
     if (at + 1 < goes.length) {
       setAt(at + 1);
       setPhase('ask');

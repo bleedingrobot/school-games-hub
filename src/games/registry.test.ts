@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_GAMES, GAMES, POWER_CLASH_ON, findGame } from './registry';
 import { BOT_LEVELS, isBotLevel, isRanked } from './types';
@@ -23,10 +25,27 @@ describe('game registry', () => {
     expect(findGame('bond-match')?.ranked).toBe(false);
   });
 
-  it('gives every game a unique, URL-safe id', () => {
+  it('gives every game a unique, URL-safe id, and every maths game notes its questions', () => {
     const ids = GAMES.map((g) => g.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z0-9][a-z0-9-]*$/);
+
+    // Every maths game notes the questions it shows (src/maths/questionLog.ts), so the teacher's Students tab ("Today: games
+    // (questions)") and the skips page include it (James, 29 Nov 2026). The shared question box (QuestionModal, PracticalAsk)
+    // notes by itself; a game with its own question screens calls noteQuestion once per question answered.
+    const NO_MATHS = ['card101', 'checkers', 'chess', 'power-clash'];
+    const source = (dir: string): string =>
+      readdirSync(dir)
+        .map((name) => {
+          const path = join(dir, name);
+          if (statSync(path).isDirectory()) return source(path);
+          return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) ? readFileSync(path, 'utf8') : '';
+        })
+        .join('');
+    const silent = readdirSync(__dirname)
+      .filter((n) => statSync(join(__dirname, n)).isDirectory() && !NO_MATHS.includes(n))
+      .filter((n) => !/noteQuestion|QuestionModal|PracticalAsk|questionOpened/.test(source(join(__dirname, n))));
+    expect(silent).toEqual([]);
   });
 
   it('puts every game in a dashboard group, with the Foundational games in learning order', () => {
