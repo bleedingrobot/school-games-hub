@@ -9,7 +9,7 @@ describe('Hero Titles', () => {
       const body = sql.slice(sql.indexOf('select array['), sql.indexOf(']::text[]'));
       return [...body.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
     };
-    expect(idsIn('20261119000500_hero_titles.sql')).toEqual(HERO_TITLES.map((t) => t.id));
+    expect(idsIn('20261130060949_silly_titles.sql')).toEqual(HERO_TITLES.map((t) => t.id));
     expect(idsIn('20261122000200_gem_lord.sql')).toEqual(SPECIAL_TITLES.map((t) => t.id));
   });
 
