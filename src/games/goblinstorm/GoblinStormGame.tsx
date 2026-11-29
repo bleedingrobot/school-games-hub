@@ -237,7 +237,7 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
                   icon: h.secret && !open ? <span className="gs-wins__secret">❔</span> : <Pic path={`portraits/${h.id}`} small fallback={HERO_ICON[h.id]} className="gs-pic--portrait" />,
                   name: h.secret && !open ? 'Secret hero' : h.name,
                   wins: save.heroWins[h.id] ?? 0,
-                  green: inRound ? (save.heroWins[h.id] ?? 0) : 0,
+                  done: open && inRound ? `✅ Done for hero round ${heroNext.round}` : null,
                   // Only the heroes furthest behind (fewest boss wins among those still needed) ask to be played.
                   need: open && !inRound && (save.heroWins[h.id] ?? 0) === heroNext.behind ? `🔁 Win with me for +${heroNext.gold} bonus gold` : null,
                   onPick: () => { setHero(h); storyFirst(heroStory(h.id), () => setScreen('map')); },
@@ -293,8 +293,8 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
                   key: m.id, open, wins,
                   icon: <span className="gs-wins__emoji">{MAP_ICON[m.id]}</span>,
                   name: m.name,
-                  // The win that counts for this round: the round-th box, once filled.
-                  green: wins >= next.round ? next.round : 0,
+                  // Already beaten enough times for this round (James, 29 Nov 2026: a green box was too hard to read).
+                  done: open && wins >= next.round ? `✅ Done for round ${next.round}` : null,
                   need: open && next.toBeat.includes(i) ? `🔁 ${wins ? 'Beat me again' : 'Beat my boss'} for +${next.gold} bonus gold` : null,
                   onPick: () => storyFirst(mapStory(i), () => void play(i)),
                 };
@@ -447,11 +447,12 @@ function RoundStrip({ save, group }: { save: MySave; group: RoundGroup }) {
 /** Boxes shown per row on the wins boards (James, 28 Nov 2026: "cap at 10"); the number beside shows the real count. */
 const WINS_BOXES = 10;
 
-interface WinsRow { key: string; open: boolean; icon: ReactNode; name: string; wins: number; green: number; need: string | null; onPick: () => void }
+interface WinsRow { key: string; open: boolean; icon: ReactNode; name: string; wins: number; done: string | null; need: string | null; onPick: () => void }
 
 /**
  * Boss wins as a bar of boxes, one row per hero or map (James, 28 Nov 2026), so it's easy to see down the list which
- * ones are played least. A green box is the win that counts for this round. Tap a row to play it, as with the cards.
+ * ones are played least. Under each row, a gold line asks for another win (bonus gold) or a green line says it's done
+ * for this round. Tap a row to play it, as with the cards.
  */
 function WinsBoard({ title, rows, disabled = false }: { title: string; rows: WinsRow[]; disabled?: boolean }) {
   return (
@@ -459,19 +460,20 @@ function WinsBoard({ title, rows, disabled = false }: { title: string; rows: Win
       <div className="gs-wins__head"><span>{title}</span><span>tap to play</span></div>
       {rows.map((r) => (
         <button key={r.key} type="button" className={`gs-wins__row${r.open ? '' : ' gs-wins__row--locked'}`} disabled={!r.open || disabled} onClick={r.onPick}
-          aria-label={`${r.name}: ${r.wins} boss ${r.wins === 1 ? 'win' : 'wins'}${r.need ? `. ${r.need.replace('🔁 ', '')}` : ''}`}>
+          aria-label={`${r.name}: ${r.wins} boss ${r.wins === 1 ? 'win' : 'wins'}${r.need ? `. ${r.need.replace('🔁 ', '')}` : ''}${r.done ? `. ${r.done.replace('✅ ', '')}` : ''}`}>
           <span className="gs-wins__icon" aria-hidden="true">{r.icon}</span>
           <span className="gs-wins__name">{r.name}</span>
           <span className="gs-wins__bar" aria-hidden="true">
             {Array.from({ length: WINS_BOXES }, (_, i) => (
-              <i key={i} className={i < r.wins ? (i + 1 === Math.min(r.green, WINS_BOXES) ? 'on new' : 'on') : ''} />
+              <i key={i} className={i < r.wins ? 'on' : ''} />
             ))}
           </span>
           <span className="gs-wins__n">{r.open ? r.wins : '🔒'}</span>
           {r.need && <span className="gs-wins__need">{r.need}</span>}
+          {r.done && <span className="gs-wins__need gs-wins__need--done">{r.done}</span>}
         </button>
       ))}
-      <div className="gs-wins__key"><span><i className="on" />boss win</span><span><i className="on new" />counts for this round</span></div>
+      <div className="gs-wins__key"><span><i className="on" />= 1 boss win</span><span>✅ done for this round</span></div>
     </div>
   );
 }
