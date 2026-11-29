@@ -41,7 +41,7 @@ select is((select count(*)::integer from public.hub_games h
            where not public.unlimited_today(pg_temp.id('f'), h.id)), 0, 'every hub game is unlimited for the teacher today');
 select ok(public.unlimited_today(pg_temp.id('f'), 'monsters') and public.unlimited_today(pg_temp.id('f'), 'dragon-maths'),
           '... and the older games too');
-select is(public.record_mine_run(pg_temp.id('f'), 'seed-reset-21', 'l1', 'steady', false, 100, 0, 0, null, 20), 'first',
+select is(public.record_mine_run(pg_temp.id('f'), 'seed-reset-21', 'l1', 'steady', false, 100, 0, 0, 'abc', 20), 'first',
           'Mine Runner lets a run past the daily limit through on an Unlimited day');
 select is(public.unlimited_today(pg_temp.id('a'), 'potion'), false, 'pupils are untouched');
 
