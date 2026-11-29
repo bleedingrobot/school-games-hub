@@ -1,0 +1,63 @@
+/* Progress marker report (Maths > Progress markers). The same page is the printed A4 report. */
+.markers__intro { margin: 0 0 12px; max-width: 70ch; color: var(--ink-soft); }
+.markers__pick { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 16px; }
+.markers__pick label { font-weight: 800; }
+.markers__pick input, .markers__pick select { padding: 7px 10px; border: 2px solid var(--line); border-radius: 10px; font: inherit; background: var(--surface); max-width: 100%; }
+.markers__error { color: var(--lost); font-weight: 700; }
+.markers__loading { font-weight: 700; color: var(--ink-soft); }
+
+.mk-report { background: var(--surface); border-radius: 14px; padding: 18px 20px; color: var(--ink); display: flex; flex-direction: column; gap: 12px; }
+.mk-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; border-bottom: 3px solid var(--ink); padding-bottom: 8px; }
+.mk-head__name { margin: 0; font-size: 1.6rem; }
+.mk-head__facts { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-soft); font-weight: 600; }
+.mk-head__right { display: flex; flex-direction: column; align-items: flex-end; color: var(--ink-soft); }
+.mk-head__right strong { color: var(--ink); font-size: 1.05rem; }
+.mk-window { margin: 0; color: var(--ink-soft); }
+.mk-section { margin: 8px 0; font-size: 1.15rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.mk-section__count { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
+.mk-markers { display: flex; flex-direction: column; gap: 8px; }
+
+.mk-marker { border: 1px solid var(--line); border-left: 6px solid #94a3b8; border-radius: 8px; padding: 8px 12px; break-inside: avoid; }
+.mk-marker--strong { border-left-color: #15803d; }
+.mk-marker--some { border-left-color: #ca8a04; }
+.mk-marker--started { border-left-color: #2563eb; }
+.mk-marker--none { background: #f8fafc; }
+.mk-marker--nostep { border-left-color: #cbd5e1; border-style: dashed; border-left-style: solid; background: #f8fafc; }
+.mk-marker__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.mk-marker__id { font-weight: 800; }
+.mk-marker__strand { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); font-weight: 700; }
+.mk-marker__sum { margin-left: auto; font-weight: 700; font-size: 0.92rem; }
+.mk-marker__sum--none, .mk-marker__sum--nostep { color: var(--ink-soft); font-weight: 600; }
+.mk-marker__text { margin: 2px 0 0; }
+
+.mk-steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.mk-steps--related { border-top: 1px dashed var(--line); padding-top: 6px; opacity: 0.85; }
+.mk-step { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; }
+.mk-step--none .mk-step__body { color: var(--ink-soft); }
+.mk-step--none .mk-step__why { display: none; }
+.mk-level { font-size: 0.8rem; font-weight: 800; text-align: center; padding: 2px 6px; border-radius: 6px; border: 1.5px solid currentColor; }
+.mk-level--strong { color: #166534; background: #dcfce7; }
+.mk-level--some { color: #854d0e; background: #fef9c3; }
+.mk-level--started { color: #1e40af; background: #dbeafe; }
+.mk-level--none { color: #64748b; background: transparent; border-style: dashed; }
+.mk-step__body { display: flex; flex-direction: column; min-width: 0; }
+.mk-step__name { font-weight: 700; }
+.mk-step__link { margin-left: 8px; font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); }
+.mk-step__numbers { font-variant-numeric: tabular-nums; }
+.mk-step__why { font-size: 0.88rem; color: var(--ink-soft); }
+.mk-foot { border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.85rem; color: var(--ink-soft); }
+.mk-foot p { margin: 0 0 4px; }
+
+@media (max-width: 520px) {
+  .mk-step { grid-template-columns: 1fr; gap: 2px; }
+  .mk-level { justify-self: start; }
+  .mk-marker__sum { margin-left: 0; width: 100%; }
+}
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body:has(.mk-report) * { visibility: hidden; }
+  body:has(.mk-report) .mk-report, body:has(.mk-report) .mk-report * { visibility: visible; }
+  body:has(.mk-report) .mk-report { position: absolute; top: 0; left: 0; width: 100%; padding: 0; font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .mk-steps--related { display: none; }
+}
