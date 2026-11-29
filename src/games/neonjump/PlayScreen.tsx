@@ -448,10 +448,8 @@ export function PlayScreen({ backend, start, progress, guide = false, firstTime 
               );
             sendRef.current = send;
             void send();
-            if (guidingRef.current) {
-              guidingRef.current = false;
-              onGuideDone?.(false);
-            }
+            // The finish itself marks the guided first go done on the server (a separate save here raced it).
+            guidingRef.current = false;
           }
           break;
         default:

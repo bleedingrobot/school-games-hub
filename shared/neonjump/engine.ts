@@ -705,10 +705,11 @@ export function stepRun(course: Course, s: RunState, mask: number, ctx: StepCont
     }
   }
 
-  // Stations: a tall charging beam, so it can't be jumped over.
+  // Stations: crossing the station's column at any height docks (jumping over it still pulls Bit Bot onto the pad),
+  // so the maths can't be skipped.
   for (const st of course.stations) {
     if (s.docked[st.i]) continue;
-    if (s.x < st.c || s.x > st.c + 1 || !overlaps(st.c, st.top, st.c + 1, st.r + 1, s)) continue;
+    if (s.x < st.c + 0.5) continue;
     s.docked[st.i] = true;
     s.respawn = st.i;
     if (ctx.maths) {

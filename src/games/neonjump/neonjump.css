@@ -81,6 +81,7 @@
   display: inline-block; margin: 8px 0 0; padding: 6px 12px; border-radius: 999px;
   background: rgba(5, 3, 15, 0.75); border: 1px solid rgba(62, 240, 255, 0.6); font-weight: 700;
 }
+.nj-goes { margin: 6px 0 0; font-size: 0.9rem; font-weight: 700; color: #a9f6ff; }
 .nj-wallet { display: inline-flex; gap: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(5, 3, 15, 0.75); border: 1px solid rgba(255, 255, 255, 0.25); font-weight: 800; font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------------------------------------------------- map -- */

@@ -106,6 +106,8 @@ export const GENTLE_SPEED = 0.8;
 /** Points (copy Toon Flap): only the first point runs of a day earn points. */
 export const POINTS = { finish: 2, firstFinish: 5, newGold: 3 } as const;
 export const POINT_RUNS_A_DAY = 10;
+/** Goes a day (James, 29 Nov 2026: "max 10 replays"); a teacher's Unlimited today lifts it. */
+export const RUNS_A_DAY = 10;
 /** Bits banked a day from replays (first finishes always pay in full). */
 export const BITS_A_DAY = 300;
 

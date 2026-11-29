@@ -161,8 +161,20 @@ describe('Neon Jump server', () => {
     expect((await call('amy', { type: 'finish', seed: s.seed, inputs })).body.code).toBe('too-fast');
     clock += 120_000;
     expect((await call('amy', { type: 'finish', seed: s.seed, inputs: encodeInputs(run('1', 'normal').slice(0, -5)) })).body.code).toBe('not-done');
+    // The guided first go saving at the same moment (a version clash) doesn't lose the run.
+    const realFinish = services.finish;
+    let clash = true;
+    services.finish = async (...args: Parameters<typeof realFinish>) => {
+      if (clash) {
+        clash = false;
+        expect((await call('amy', { type: 'guide' })).status).toBe(200);
+      }
+      return realFinish(...args);
+    };
     const done = await call('amy', { type: 'finish', seed: s.seed, inputs });
+    services.finish = realFinish;
     expect(done.status).toBe(200);
+    expect((done.body as unknown as FinishReply).progress.guideDone).toBe(true);
     const f = done.body as unknown as FinishReply;
     expect(f.stations).toEqual([true, false]);
     expect(f.score.stationBonus).toBe(180);
@@ -171,7 +183,14 @@ describe('Neon Jump server', () => {
     expect(f.unlocks).toMatchObject({ firstFinish: true, levelTomorrow: true });
     expect(log.points).toEqual([{ player: 'amy', points: 2 + 5 + (f.medal === 'gold' ? 3 : 0), once: `neonjump:${s.seed}` }]);
     expect((await call('amy', { type: 'finish', seed: s.seed, inputs })).body.code).toBe('ended');
-    expect(services.data.players.amy.version).toBe(1);
+    expect(services.data.players.amy.version).toBe(2);
+
+    // Ten goes a day; Unlimited today lifts it.
+    for (let k = services.data.runs.filter((r) => r.player === 'cat').length; k < 10; k++) {
+      expect((await call('cat', { type: 'start', level: '1' })).status).toBe(200);
+    }
+    expect((await call('cat', { type: 'load' })).body.goesLeft).toBe(0);
+    expect((await call('cat', { type: 'start', level: '1' })).body.code).toBe('turns');
 
     // Level 2 opens the next NZ day. A boss level asks its boss questions in order only, and doors aren't answered here.
     expect((await call('amy', { type: 'start', level: '2' })).status).toBe(409);
