@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh neonjump, then scripts/scratch-test.sh neonjump supabase/tests/database/neonjump.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(52);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -29,7 +29,7 @@ create function pg_temp.progress(finishes integer, medal text) returns jsonb lan
   select jsonb_build_object('levels', jsonb_build_object(
       '1', jsonb_build_object('finishes', finishes, 'best', 30, 'medal', medal, 'chips', jsonb_build_array(true, true, false), 'gear', true, 'bestBits', 40),
       '5', jsonb_build_object('finishes', 1, 'best', 70, 'medal', 'bronze', 'chips', jsonb_build_array(true, false, false), 'gear', false, 'bestBits', 10)),
-    'bits', 50, 'gears', 1, 'owned', jsonb_build_array(), 'stomps', 7, 'clean', 2, 'doorsRight', 0)
+    'bits', 50, 'bitsTotal', 120, 'gears', 1, 'owned', jsonb_build_array('visor-red', 'trail-blue'), 'stomps', 7, 'clean', 2, 'doorsRight', 4)
 $$;
 
 -- ---- Off to start, with maths on ----
@@ -85,11 +85,37 @@ select ok(exists (select 1 from public.hub_games where id = 'neonjump' and switc
   and rules_fn is not null and players_fn is not null and season_fn is null and last_played_fn is not null and keep_achievements),
   'Neon Jump is registered with its hooks and keeps its achievements through New Season');
 select is(public.neonjump_counts(pg_temp.id('0a')),
-  '{"neonjump_levels": 2, "neonjump_stomps": 7, "neonjump_glitch": 1, "neonjump_core": 0, "neonjump_chips": 3, "neonjump_gears": 1, "neonjump_clean": 2, "neonjump_golds": 1}'::jsonb,
-  'two levels finished, the Glitch King beaten, 3 chips, a gear, a gold');
+  '{"neonjump_levels": 2, "neonjump_stomps": 7, "neonjump_glitch": 1, "neonjump_core": 0, "neonjump_chips": 3, "neonjump_gears": 1, "neonjump_clean": 2, "neonjump_golds": 1,
+    "neonjump_bits_total": 120, "neonjump_doors_maths_right": 4, "neonjump_owned": 1, "neonjump_days": 1}'::jsonb,
+  'two levels finished, the Glitch King beaten, 3 chips, a gear, a gold, bits, doors, looks and days played');
 select public.game_progress_changed(pg_temp.id('0a'), 'neonjump');
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'neonjump-first')
   and exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'neonjump-glitch'), '... and Powered Up and Glitch Fixer with it');
+
+-- ---- Trophy, class quests and the board ----
+select pg_temp.act_as_server();
+select ok(public.neonjump_start(pg_temp.id('0a'), '900001', '10', false, true, '[]', '[]'), 'a run on level 10 starts');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'neonjump-core'), 0, 'no trophy for starting it');
+select ok(public.neonjump_finish(pg_temp.id('0a'), '900001', (public.neonjump_load(pg_temp.id('0a')) ->> 'version')::int, pg_temp.progress(2, 'gold'), '0:2', 90, 'bronze', 1, 3, 0, 10, 0, false), '... finishing it');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'neonjump-core'), 1, 'beating Mega Core gives the Neon Jump Trophy');
+select is((select count(*)::int from public.quest_kinds where id like 'neonjump-%'), 2, 'Neon Jump has its two class quests');
+select pg_temp.reset();
+select is((select count(*)::int from public.quest_tallies where player = pg_temp.id('0a') and measure = 'neonjump_finishes'), 0, 'no quest tally without a running quest');
+insert into public.class_quests (class_id, kind, starts_on, ends_on)
+  values (current_setting('test.cls')::uuid, 'neonjump-total', public.nz_day(now()), public.nz_day(now()) + 6);
+select pg_temp.act_as_server();
+select ok(public.neonjump_start(pg_temp.id('0a'), '900002', '2', false, true, '[]', '[]'), 'another run starts (closing no finished one)');
+select ok(public.neonjump_finish(pg_temp.id('0a'), '900002', (public.neonjump_load(pg_temp.id('0a')) ->> 'version')::int, pg_temp.progress(2, 'gold'), '0:2', 50, 'silver', 0, 1, 0, 5, 0, false), '... and finishes');
+select ok(public.neonjump_start(pg_temp.id('0a'), '900003', '3', false, true, '[]', '[]'), 'a third starts');
+select ok(public.neonjump_start(pg_temp.id('0a'), '900004', '3', false, true, '[]', '[]'), '... and is left unfinished when a fourth starts');
+select pg_temp.reset();
+select is((select coalesce(sum(n), 0)::int from public.quest_tallies where player = pg_temp.id('0a') and measure = 'neonjump_finishes'), 1, 'only the finished level counts for the class quest');
+
+-- The board: levels finished, then the total of best times
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is((public.neonjump_board('school') -> 0 ->> 'levels')::int, 2, 'the Fastest robots board shows Ana with 2 levels');
+select is((public.neonjump_board('school') -> 0 ->> 'seconds')::numeric, 100.0, '... and the total of her best times');
+select pg_temp.reset();
 
 -- ---- The shared functions kept what they had ----
 select ok(pg_get_functiondef('public.teacher_progress_other_games(uuid)'::regprocedure) like '%neonjump_saves%'

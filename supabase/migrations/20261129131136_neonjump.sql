@@ -253,7 +253,8 @@ $$;
 -- ---------------------------------------------------------------------------
 
 -- Levels finished, drones stomped, the two bosses beaten (levels 5 and 10; level ids are "1" to "10"), data chips and golden
--- gears found, clean finishes, and golds.
+-- gears found, clean finishes, golds, bits banked all-time (progress.bitsTotal), right answer doors (progress.doorsRight; the
+-- measure ends maths_right so the boards leave it out), looks owned (progress.owned) and days with a finished level.
 create function public.neonjump_counts(who uuid)
 returns jsonb
 language sql
@@ -275,7 +276,12 @@ as $$
                                 where t.player = who and l.v -> 'gear' = 'true'::jsonb), 0),
     'neonjump_clean', coalesce((select (t.progress ->> 'clean')::int from public.neonjump_saves t where t.player = who), 0),
     'neonjump_golds', coalesce((select count(*) from public.neonjump_saves t, jsonb_each(t.progress -> 'levels') l(id, v)
-                                where t.player = who and l.v ->> 'medal' = 'gold'), 0))
+                                where t.player = who and l.v ->> 'medal' = 'gold'), 0),
+    'neonjump_bits_total', coalesce((select floor((t.progress ->> 'bitsTotal')::numeric)::int from public.neonjump_saves t where t.player = who), 0),
+    'neonjump_doors_maths_right', coalesce((select (t.progress ->> 'doorsRight')::int from public.neonjump_saves t where t.player = who), 0),
+    'neonjump_owned', coalesce((select jsonb_array_length(t.progress -> 'owned') from public.neonjump_saves t
+                                where t.player = who and jsonb_typeof(t.progress -> 'owned') = 'array'), 0),
+    'neonjump_days', (select count(distinct r.finished_day) from public.neonjump_runs r where r.player = who and r.finished_day is not null))
 $$;
 
 -- The lines on How points work.
@@ -316,7 +322,8 @@ values ('neonjump', 'neonjump_enabled', 'public.neonjump_counts(uuid)', 'public.
 
 insert into public.achievement_measures (measure)
 values ('neonjump_levels'), ('neonjump_stomps'), ('neonjump_glitch'), ('neonjump_core'), ('neonjump_chips'),
-       ('neonjump_gears'), ('neonjump_clean'), ('neonjump_golds');
+       ('neonjump_gears'), ('neonjump_clean'), ('neonjump_golds'), ('neonjump_bits_total'), ('neonjump_doors_maths_right'),
+       ('neonjump_owned'), ('neonjump_days');
 
 -- how: one plain sentence a pupil can follow. tier: 1 easy, 2 medium, 3 hard.
 insert into public.achievement_types (id, game, name, emoji, measure, goal, sort, how, tier) values
@@ -328,7 +335,13 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
   ('neonjump-gears5', 'neonjump', 'Gear Head', '⚙️', 'neonjump_gears', 5, 6, 'Find 5 golden gears.', 2),
   ('neonjump-core', 'neonjump', 'Core Crusher', '💥', 'neonjump_core', 1, 7, 'Beat Mega Core on level 10.', 3),
   ('neonjump-chips30', 'neonjump', 'Full Memory', '🧠', 'neonjump_chips', 30, 8, 'Find all 30 data chips.', 3),
-  ('neonjump-gold10', 'neonjump', 'Gold Circuit', '🏅', 'neonjump_golds', 10, 9, 'Win a gold medal on all 10 levels.', 3);
+  ('neonjump-gold10', 'neonjump', 'Gold Circuit', '🏅', 'neonjump_golds', 10, 9, 'Win a gold medal on all 10 levels.', 3),
+  ('neonjump-gold5', 'neonjump', 'Speed Runner', '⚡', 'neonjump_golds', 5, 10, 'Win a gold medal on 5 levels.', 2),
+  ('neonjump-bits1000', 'neonjump', 'Bit Collector', '🪙', 'neonjump_bits_total', 1000, 11, 'Collect 1,000 bits in all.', 2),
+  ('neonjump-doors25', 'neonjump', 'Door Master', '🚪', 'neonjump_doors_maths_right', 25, 12, 'Run through 25 right answer doors.', 2),
+  ('neonjump-clean5', 'neonjump', 'Flawless', '💎', 'neonjump_clean', 5, 13, 'Finish 5 levels with no bumps.', 2),
+  ('neonjump-looks5', 'neonjump', 'Workshop Fan', '🎨', 'neonjump_owned', 5, 14, 'Get 5 looks from the Workshop.', 1),
+  ('neonjump-days10', 'neonjump', 'Daily Runner', '📅', 'neonjump_days', 10, 15, 'Finish a level on 10 different days.', 3);
 
 -- ---------------------------------------------------------------------------
 -- Shared functions: one more line each, by exact edit of the newest body
@@ -389,3 +402,100 @@ grant execute on function
   public.neonjump_finish(uuid, text, integer, jsonb, text, numeric, text, integer, integer, integer, integer, integer, boolean),
   public.neonjump_save_workshop(uuid, integer, jsonb)
 to service_role;
+
+-- ---------------------------------------------------------------------------
+-- The Neon Jump Trophy: beating Mega Core (level 10). Same pattern as Goblin Storm's Four Storms Star (20261129105435): a small
+-- watcher on neonjump_runs, so the server function's save doesn't change; a trophy that fails never stops a save. Never for maths.
+-- ---------------------------------------------------------------------------
+
+insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
+  ('neonjump-core', 'neonjump', 'Neon Jump Trophy', 'Beat Mega Core on level 10 of Neon Jump.', 'trophy', 'once', null, 372);
+
+create function public.neonjump_run_trophies()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not new.open and new.finished_at is not null and new.level = '10' and (tg_op = 'INSERT' or old.open) then
+    perform public.award_trophy(new.player, 'neonjump-core', '{}'::jsonb);
+  end if;
+  return null;
+exception when others then
+  raise warning 'a Neon Jump trophy failed (%)', sqlstate;
+  return null;
+end;
+$$;
+
+create trigger trophies_when_run_saved
+after insert or update of open on public.neonjump_runs
+for each row
+execute function public.neonjump_run_trophies();
+
+-- ---------------------------------------------------------------------------
+-- Class quests (same pattern as 20261129114517_potion_bonkers_quests.sql; shared/quests/kinds.ts has the same list):
+--   neonjump-daily  finish 2 levels on 5 of 7 days      neonjump-total  finish 10 levels in the week
+-- A level counts when neonjump_finish closes a run with a result (replays count); starting a new run closes the old one with
+-- no finish time, which doesn't count. Quests reward playing, never right answers.
+-- ---------------------------------------------------------------------------
+
+insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
+  ('neonjump-daily', 'neonjump_enabled', 190, 'days', 'neonjump_finishes', 2),
+  ('neonjump-total', 'neonjump_enabled', 191, 'total', 'neonjump_finishes', 10);
+
+create function public.neonjump_quest_tally()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if old.open and not new.open and new.finished_at is not null then
+    perform public.quest_add(new.player, 'neonjump_finishes', 1);
+  end if;
+  return null;
+exception when others then
+  raise warning 'a Neon Jump quest tally failed (%)', sqlstate;
+  return null;
+end;
+$$;
+create trigger quest_tally_when_saved after update of open on public.neonjump_runs
+for each row execute function public.neonjump_quest_tally();
+
+-- ---------------------------------------------------------------------------
+-- The Fastest robots board on the Game boards tab (like potion_board, 20261129114126): pupils only, own school
+-- (board_pupils), ranked by levels finished, then the total of their best times. Times only, never maths.
+-- ---------------------------------------------------------------------------
+
+-- [{ place, name, avatar, levels, seconds, is_me }], the top 10 and the caller.
+create function public.neonjump_board(scope text default 'school')
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_school_user();
+  return coalesce((
+    with pupils as (select * from public.board_pupils(scope)),
+    placed as (
+      select p.id, p.display_name, p.avatar, t.n as levels, round(t.total, 1) as seconds
+      from pupils p
+      join public.neonjump_saves s on s.player = p.id
+      cross join lateral (
+        select count(*)::integer as n, sum((l.v ->> 'best')::numeric) as total
+        from jsonb_each(case when jsonb_typeof(s.progress -> 'levels') = 'object' then s.progress -> 'levels' else '{}'::jsonb end) l(id, v)
+        where coalesce((l.v ->> 'finishes')::int, 0) > 0 and (l.v ->> 'best') ~ '^[0-9.]+$'
+      ) t
+      where t.n > 0),
+    ranked as (
+      select r.*, rank() over (order by r.levels desc, r.seconds asc)::integer as place,
+             row_number() over (order by r.levels desc, r.seconds asc, r.display_name)::integer as n
+      from placed r)
+    select jsonb_agg(jsonb_build_object('place', r.place, 'name', r.display_name, 'avatar', r.avatar, 'levels', r.levels,
+                                        'seconds', r.seconds, 'is_me', r.id = auth.uid()) order by r.n)
+    from ranked r where r.n <= 10 or r.id = auth.uid()), '[]'::jsonb);
+end;
+$$;
+
+revoke execute on function public.neonjump_run_trophies(), public.neonjump_quest_tally(), public.neonjump_board(text)
+from public, anon, authenticated;
+grant execute on function public.neonjump_board(text) to authenticated;
