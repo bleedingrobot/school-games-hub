@@ -21,12 +21,12 @@
 | Question | Recommendation | James chose |
 |---|---|---|
 | Name | Bit Bot | Neon Jump (game); the robot stays Bit Bot |
-| How levels open | Finish one to open the next, no daily lock (replays always free) | |
+| How levels open | Finish one to open the next, no daily lock (replays always free) | One new level a day (like Toon Flap); replays free |
 | Boss fights | Answer to drop the boss's shield, then jump on its glowing core (3 hits) | |
 
 ## 1. How a level plays
 
-1. Pick a level on the **map**: a glowing circuit trace with 10 chips along it (level 1 open, each finish opens the next).
+1. Pick a level on the **map**: a glowing circuit trace with 10 chips along it (level 1 open; finishing a level opens the next one **from the next NZ day**, at most one new level a day, like Toon Flap's `opensTomorrow`; replays always free).
 2. "Press a key to start." Bit Bot powers up with a flash; the clock starts on the first move, so nobody loses time reading.
 3. Run right. Platforms, gaps, enemies and items. The camera leads a little ahead of the robot.
 4. **Bump** (fall into a gap, touch an enemy or a laser): Bit Bot breaks into pixels, +3 s, and beams back in at the last station. Items already picked up stay picked up.
@@ -86,9 +86,9 @@ Items picked up count only when the server replays the run and finds the robot r
 
 ## 5. Design answers (docs/game-guide/1-design.md)
 
-1. **Big goal:** beat Mega Core (level 10), then gold everywhere, all 30 chips, Overclock. About 3 to 4 weeks at 3 to 4 days a week (simulator to check).
+1. **Big goal:** beat Mega Core (level 10, two weeks at the earliest with one new level a day), then gold everywhere, all 30 chips, Overclock. About 3 to 4 weeks at 3 to 4 days a week (simulator to check).
 2. **Season game?** No: nothing piles up into power; looks only.
-3. **Play a day:** no daily lock recommended (card), replays unlimited; hub points stop at 40 a day as usual; Workshop bits from replays capped at 300 a day so it can't be farmed. Not added to `UNLIMITED_GAMES` (nothing to unlock).
+3. **Play a day:** **one new level a day** (James, 29 Nov 2026): the server opens the next level on the NZ day after the last one was first finished (copy `opensTomorrow` in `shared/toonflap/collection.ts`); the map shows "Opens tomorrow" on it. Replays unlimited; hub points stop at 40 a day as usual; Workshop bits from replays capped at 300 a day so it can't be farmed. Added to `UNLIMITED_GAMES` and `teacher_set_unlimited_today()`: on an "Unlimited today" day the next level opens straight away. The 10 levels take at least 10 school days.
 4. **Progress bars:** the circuit-trace map lights up as levels are finished; a `LevelBar` for chips found (x/30).
 5. **Achievements:**
 
