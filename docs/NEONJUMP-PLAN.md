@@ -1,8 +1,8 @@
-# Bit Bot: plan
+# Neon Jump: plan
 
-*Working name **Bit Bot** (id `bitbot`, CSS prefix `.bit-`; the name is on a question card). James, 29 Nov 2026 NZ: "Plan a side scrolling platformer game. This style of art. Robot theme. Plan only at this stage, show me some art, use gaming pc etc. 10 levels that get harder, items to collect on the levels." Then: "Follow the full screen, flash animations etc rules, read the new game guide." Style: his two pictures (glowing magenta and cyan circuit lines on black, geometric neon robots made of glowing cubes).*
+*Name **Neon Jump** (James picked it on a question card, 29 Nov 2026; id `neonjump`, CSS prefix `.nj-`). The robot hero is **Bit Bot**. James, 29 Nov 2026 NZ: "Plan a side scrolling platformer game. This style of art. Robot theme. Plan only at this stage, show me some art, use gaming pc etc. 10 levels that get harder, items to collect on the levels." Then: "Follow the full screen, flash animations etc rules, read the new game guide." Style: his two pictures (glowing magenta and cyan circuit lines on black, geometric neon robots made of glowing cubes).*
 
-**Status: plan only (this PR). Nothing built. Concept art painted on the gaming PC 29 Nov 2026, in [bitbot-art/concept/](bitbot-art/concept/).**
+**Status: plan only (this PR). Nothing built. Concept art painted on the gaming PC 29 Nov 2026, in [neonjump-art/concept/](neonjump-art/concept/).**
 
 ## The short version
 
@@ -13,14 +13,14 @@
 - **Items to collect** on every level: energy bits (lots), 3 hidden data chips, and 1 golden gear in the hardest spot. Bits and gears buy looks for Bit Bot in the **Workshop** (visor colours, antennas, light trails). Looks only, no power, so nothing piles up into an unfair edge.
 - **10 levels that get harder**, each with one new thing (moving platforms, lasers, conveyors, fans, a dark maze), a mini boss on level 5 and the big boss on level 10. The **platforming** gets harder; the **maths doesn't**, because it always comes from the pupil's own focus.
 - **Full window and flashy from the first screen:** neon glow, 3-layer parallax, particles on every pickup, screen shake on boss hits, a light trail on double jumps, a big level-clear burst (section 6).
-- **Server in charge** (older route, way A): physics is pure and replayable in `shared/bitbot/`; the server makes and marks every question and replays the run's inputs before saving a time.
+- **Server in charge** (older route, way A): physics is pure and replayable in `shared/neonjump/`; the server makes and marks every question and replays the run's inputs before saving a time.
 - **Easy maths group** (`group: 'easy-maths'`), for Years 3 to 6.
 
 ## Decisions (question cards)
 
 | Question | Recommendation | James chose |
 |---|---|---|
-| Name | Bit Bot | |
+| Name | Bit Bot | Neon Jump (game); the robot stays Bit Bot |
 | How levels open | Finish one to open the next, no daily lock (replays always free) | |
 | Boss fights | Answer to drop the boss's shield, then jump on its glowing core (3 hits) | |
 
@@ -39,11 +39,11 @@
 
 **Gentle mode** (per pupil, any level): 80% speed, wider landing edges (coyote time doubled). Finishing counts and opens the next level; gold needs normal mode.
 
-**Physics** (all numbers in `shared/bitbot/config.ts`): fixed step 1/60 s; a run is a list of input changes (step number + which buttons are down), so a 90-second level is a few hundred numbers. Coyote time and jump buffering (a jump pressed just before landing still counts) so it feels fair. Tile-based levels (a 32 px grid in level files), Canvas 2D (no three.js) so it loads fast on Chromebooks; drawing never changes the physics.
+**Physics** (all numbers in `shared/neonjump/config.ts`): fixed step 1/60 s; a run is a list of input changes (step number + which buttons are down), so a 90-second level is a few hundred numbers. Coyote time and jump buffering (a jump pressed just before landing still counts) so it feels fair. Tile-based levels (a 32 px grid in level files), Canvas 2D (no three.js) so it loads fast on Chromebooks; drawing never changes the physics.
 
 ## 2. The 10 levels
 
-Numbers are starting values for the simulator (`scripts/bitbot-sim.mjs`) to tune. "Stations" are the maths checkpoints.
+Numbers are starting values for the simulator (`scripts/neonjump-sim.mjs`) to tune. "Stations" are the maths checkpoints.
 
 | # | Name | Length | Stations | Doors | New thing |
 |---|---|---|---|---|---|
@@ -77,12 +77,12 @@ Items picked up count only when the server replays the run and finds the robot r
 
 ## 4. Maths (docs/game-guide/4-maths.md, way A)
 
-- Questions come only from `makeFocusPack` on the server, read through `space_maths_context(player)`, stored in `bitbot_questions` (pupils can't read it), sent with `publicQuestion()`, marked by the server, claimed once, recorded with `recordMathsAnswers(…, 'bitbot')`. Copy Toon Flap and Marble Rush.
+- Questions come only from `makeFocusPack` on the server, read through `space_maths_context(player)`, stored in `neonjump_questions` (pupils can't read it), sent with `publicQuestion()`, marked by the server, claimed once, recorded with `recordMathsAnswers(…, 'neonjump')`. Copy Toon Flap and Marble Rush.
 - **The maths is the move:** stations give the time bonus, doors give the shortcut, the boss shield only drops on a right answer. No give-away choices; only the first answer counts.
 - Answer doors use multiple choice (2 or 3 numbers); stations follow the class's multiple-choice switch. Every ladder kind shows in `QuestionModal` (fractions, decimals, words, `choiceLabels`); doors fall back to a station-style pop-up for any question that can't fit on a door (labels too long), so every ladder skill works.
 - A wrong answer always shows the right one with its reason (and Help me where the ladder has it).
 - One test runs every `LADDER` skill through the game and checks the server can mark it (copy `shared/archery/server.test.ts`).
-- Add "Bit Bot" to `LADDER_GAMES` in `src/pages/SkillMap.tsx`.
+- Add "Neon Jump" to `LADDER_GAMES` in `src/pages/SkillMap.tsx`.
 
 ## 5. Design answers (docs/game-guide/1-design.md)
 
@@ -104,7 +104,7 @@ Items picked up count only when the server replays the run and finds the robot r
    | Clean Code | Finish a level with no bumps | clean finishes | 1 | many | yes |
    | Gold Circuit | Gold on all 10 levels | golds | 10 | a few | yes |
 
-6. **Home card:** a small friendly robot with a cyan visor leaping between floating neon circuit platforms, batteries and gears floating, neon skyline behind; dark calm sky at the top, no text. (Painted as concept: [bitbot-art/concept/concept-8-home-card.webp](bitbot-art/concept/concept-8-home-card.webp).) Note: the home card house style is a bright storybook landscape; this game's card stays neon to match the game (James's style pictures).
+6. **Home card:** a small friendly robot with a cyan visor leaping between floating neon circuit platforms, batteries and gears floating, neon skyline behind; dark calm sky at the top, no text. (Painted as concept: [neonjump-art/concept/concept-8-home-card.webp](neonjump-art/concept/concept-8-home-card.webp).) Note: the home card house style is a bright storybook landscape; this game's card stays neon to match the game (James's style pictures).
 7. **Guide for new players:** a small hologram helper, **Pixel**, talks in a speech bubble (Bella's voice).
 
    | Moment | What the game does | Why a child gets stuck | Fix |
@@ -127,7 +127,7 @@ Items picked up count only when the server replays the run and finds the robot r
 
 ## 6. Full window and flashy (docs/game-guide/3-files-and-clashes.md "Full window")
 
-- **One full-window layer** (`.bit-window`, copy `.cq-window`): fixed, inset 0, z-index 40, the game's black as background. Canvas fills `100dvh` edge to edge on every screen: map, level, boss, finish, Workshop. ⌂ Hub and sound buttons on the painting (copy `src/games/lord/HubButtons.tsx`).
+- **One full-window layer** (`.nj-window`, copy `.cq-window`): fixed, inset 0, z-index 40, the game's black as background. Canvas fills `100dvh` edge to edge on every screen: map, level, boss, finish, Workshop. ⌂ Hub and sound buttons on the painting (copy `src/games/lord/HubButtons.tsx`).
 - **Touch controls** on iPads and phones: big ◀ ▶ on the left, jump on the right, see-through, never covering the robot. Phones play sideways; upright shows "Turn me sideways" with a spinning-phone animation.
 - **Flashy (James wants flashy, immersive games):**
   - Neon glow on everything (canvas `shadowBlur` on line art, a cheap bloom on the painted layers); circuit lines on the ground pulse in time with the music.
@@ -143,8 +143,8 @@ Items picked up count only when the server replays the run and finds the robot r
 
 ## 7. Server, data and cost
 
-- Function `bitbot`: `start` (level, fresh seed, store questions, send public ones), `answer` (mark, claim once, record), `finish` (replay inputs with `shared/bitbot/` physics, check the time, items, stations and doors match, save the best, add hub points and Workshop bits).
-- Tables (new migration, number from `node scripts/migration-numbers.mjs` at build time): `bitbot_progress` (per pupil: levels, best times, medals, chips/gears found, Workshop items, guide seen), `bitbot_runs` (per finished go: level, time, bumps, right/wrong, items), `bitbot_questions` (no grant). Uses `scored_games` through `add_game_points`, so Hard workers and Pulse count it.
+- Function `neonjump`: `start` (level, fresh seed, store questions, send public ones), `answer` (mark, claim once, record), `finish` (replay inputs with `shared/neonjump/` physics, check the time, items, stations and doors match, save the best, add hub points and Workshop bits).
+- Tables (new migration, number from `node scripts/migration-numbers.mjs` at build time): `neonjump_progress` (per pupil: levels, best times, medals, chips/gears found, Workshop items, guide seen), `neonjump_runs` (per finished go: level, time, bumps, right/wrong, items), `neonjump_questions` (no grant). Uses `scored_games` through `add_game_points`, so Hard workers and Pulse count it.
 - About 6 calls per level (start, ~4 answers, finish). A class of 28 playing for 15 minutes is ~1,500 small calls: fine for the Micro database (memory note `db-crash-26nov`: no polling, no calls in a loop).
 
 ## 8. Stages
@@ -158,8 +158,8 @@ Items picked up count only when the server replays the run and finds the robot r
 | R5 | Flash pass: particles, glow, shake, trails, boss intro, level-clear show; guided first go with Pixel; Bella voice lines | |
 | R6 | Paintings (backdrops for 10 levels, robot looks, enemies, bosses, home card) on the gaming PC + music; teacher column and settings; switch on | |
 
-Art for R6 is listed in a `docs/BITBOT-ART-PLAN.md` written in R1, from the concept pictures below.
+Art for R6 is listed in a `docs/NEONJUMP-ART-PLAN.md` written in R1, from the concept pictures below.
 
 ## 9. Concept art (painted 29 Nov 2026 on the gaming PC)
 
-Mood pieces only, not final game art. Files in [bitbot-art/concept/](bitbot-art/concept/): hero, three level backdrops (level 1, 5 and 10), the items, an enemy drone, the boss and a home card. Full-size tries (2 of each) are in the project files folder `bitbot-concept/`. The boss came out as a blocky robot built from cubes rather than floating cubes; reword its prompt in the art plan if James wants it looser.
+Mood pieces only, not final game art. Files in [neonjump-art/concept/](neonjump-art/concept/): hero, three level backdrops (level 1, 5 and 10), the items, an enemy drone, the boss and a home card. Full-size tries (2 of each) are in the project files folder `bitbot-concept/`. The boss came out as a blocky robot built from cubes rather than floating cubes; reword its prompt in the art plan if James wants it looser.
