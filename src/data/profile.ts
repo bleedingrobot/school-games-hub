@@ -58,7 +58,7 @@ export async function saveMyAvatar(avatar: object): Promise<void> {
 
 /**
  * Teachers only: gives back today's turns, fights, runs and jumps in every game with a daily limit, for the teacher's own
- * account (migration 20261123000300_teacher_reset_my_turns.sql). Returns the names of the games that were reset.
+ * account (migrations 20261123000300_teacher_reset_my_turns.sql, 20261129142003_reset_my_turns_every_game.sql). Returns the names of the games that were reset.
  */
 export async function resetMyTurns(): Promise<string[]> {
   const { data, error } = await supabase.rpc('teacher_reset_my_turns');

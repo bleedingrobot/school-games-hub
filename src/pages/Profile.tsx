@@ -329,7 +329,11 @@ function ResetTurns() {
     setStatus('Resetting…');
     try {
       const games = await resetMyTurns();
-      setStatus(games.length ? `Done! Fresh turns in ${games.join(', ')}.` : 'Done! You had no turns to reset yet.');
+      setStatus(
+        games.length
+          ? `Done! Fresh turns in ${games.join(', ')}, and every game is unlimited for you until midnight.`
+          : 'Done! Every game is unlimited for you until midnight.',
+      );
     } catch (error) {
       setStatus(errorText(error));
     } finally {
