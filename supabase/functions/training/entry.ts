@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { studentTyping } from '../../../shared/training/save';
 import { CHECK_FACTS, scoreCheck, thinkMsOf } from '../../../shared/training/check';
 import { syncLadderPlace } from '../_shared/recordAnswers';
+import { copyToLadder } from './ladderCopy';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler, SAVE_LIMITS, SESSION_MIN_ANSWERS, type Outcome } from './handler';
 
@@ -48,8 +49,12 @@ Deno.serve(
         keep_per_fact: SAVE_LIMITS.keepPerFact,
         daily_limit: SAVE_LIMITS.dailyLimit,
       });
-      // Training answers move the student's place on the ladder forward too.
-      if (saved.ok) await syncLadderPlace((name, args) => admin.rpc(name, args), player);
+      if (saved.ok) {
+        // Training answers count on the ladder too (James, 29 Nov 2026): copied into the games' records, once per batch.
+        await copyToLadder((name, args) => admin.rpc(name, args), player, item.batchId, item.answers);
+        // And they move the student's place on the ladder forward.
+        await syncLadderPlace((name, args) => admin.rpc(name, args), player);
+      }
       return saved;
     },
     recordStudent: (player, item) =>

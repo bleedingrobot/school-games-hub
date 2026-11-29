@@ -45,7 +45,7 @@ const BUDGET: Record<string, number> = {
   monsters: 10,
   classlive: 25, // 8, plus 1 for Real-life Four Corners and 1 for Maths Mingle (shared/classlive/jail.test.ts), plus 1 for Rocket Relay (shared/classlive/rocket.test.ts), plus 1 for Stand Up If (shared/classlive/stand.test.ts), plus 1 for Heads Up Numbers (shared/classlive/headsup.test.ts), plus 2 (a rules test and a server test) for each map game: Floor is Lava, Musical Thrones, Colour Clash, Ghost Tag, Shark Bay (James, 25 Nov 2026 NZ), Saboteur Crew (docs/CREW-PLAN.md)
   'chess+checkers': 16,
-  maths: 33, // 27, plus 1 for Help me cards and 1 for question pictures on every ladder question (26 Nov 2026), plus 2 for the Year 7-8 notation and question pictures, plus 2 for the Year 7-8 skills and the Stop at Year 6 switch (24 Nov 2026)
+  maths: 34, // 33 plus 1 for skipped skills on the skill map (29 Nov 2026); before that 27, plus 1 for Help me cards and 1 for question pictures on every ladder question (26 Nov 2026), plus 2 for the Year 7-8 notation and question pictures, plus 2 for the Year 7-8 skills and the Stop at Year 6 switch (24 Nov 2026)
   'src/pages': 29, // 25, plus 4 for the profile page (docs/TESTING.md, 12 Nov 2026)
   'src/teacher': 29, // 25, plus 1 for the question feedback tweak list (26 Nov 2026), plus 1 for the Help me panel (26 Nov 2026), plus 1 for the basic facts check panel (15 Nov 2026), plus 1 for the Year 7-8 Taught switches (25 Nov 2026)
   'src/data': 20,
@@ -58,7 +58,7 @@ const BUDGET: Record<string, number> = {
   'src/games top level': 10,
   kit: 14, // shared/kit: the junior games' shared rules
   badge: 8,
-  training: 10, // 8, plus 2 for the basic facts check (15 Nov 2026)
+  training: 11, // 10 plus 1 for Training answers counting on the ladder (29 Nov 2026); before that 8, plus 2 for the basic facts check (15 Nov 2026)
   showdown: 18, // live whole-class game, 4 modes: 4 rules, 4 server, 4 screens (stage 1, 23 Nov 2026); +1 rewards and roster (stage 5); +1 Gold Rush rules (stage 6); +1 Sky Climb rules, +1 Shrinking Island rules, +1 King of the Hill rules, +1 Auction House rules (stage 7)
   bonkers: 10, // 5 rules, 2 screens, 2 server (B.2, 28 Nov 2026); +1 class boss server (B.3)
 };

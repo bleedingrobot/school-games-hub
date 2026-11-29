@@ -503,7 +503,7 @@ function ClassMapPanel({ classId, name }: { classId: string; name: string }) {
 function Legend() {
   return (
     <ul className="skill-map__legend" aria-label="Key">
-      {(['not-started', 'learning', 'secure', 'fluent'] as CellLevel[]).map((level) => (
+      {(['not-started', 'skipped', 'learning', 'secure', 'fluent'] as CellLevel[]).map((level) => (
         <li key={level}>
           <span className="skill-map__swatch" data-level={level} aria-hidden="true">
             {LEVELS[level].mark}
@@ -663,7 +663,7 @@ function MapRow({
   picked: Picked | null;
   onPick: (p: Picked | null) => void;
 }) {
-  const started = map.stages.some((s) => s.cells.some((c) => c.level !== 'not-started' && c.level !== 'off'));
+  const started = map.stages.some((s) => s.cells.some((c) => c.level !== 'not-started' && c.level !== 'skipped' && c.level !== 'off'));
   const isPicked = (skill: string) => picked?.student === student.id && picked.skill === skill;
   return (
     <tr data-picked={picked?.student === student.id || undefined} data-marked={marked || undefined} data-pupil={student.id}>
@@ -829,7 +829,7 @@ function CellDetail({
   const tables = cell.skill.stage === 'times-tables';
   const times = cell.skill.keys.filter((k) => parseFactKey(k));
   const others = cell.skill.keys.filter((k) => !parseFactKey(k));
-  const started = map.stages.some((s) => s.cells.some((c) => c.level !== 'not-started' && c.level !== 'off'));
+  const started = map.stages.some((s) => s.cells.some((c) => c.level !== 'not-started' && c.level !== 'skipped' && c.level !== 'off'));
   const { now, notes } = placeNotes(student, map, started);
   const since = onItSince(map, student.facts);
   if (since) notes.unshift(since);
