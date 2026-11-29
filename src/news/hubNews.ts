@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'goblinstorm',
   },
   {
+    id: 'neonjump-new-game-2026-11-29',
+    date: '2026-11-29',
+    emoji: '🤖',
+    title: 'New game: Neon Jump',
+    text: 'Run and jump Bit Bot through 10 neon levels. Beat the bosses with maths!',
+    game: 'neonjump',
+  },
+  {
     id: 'potion-new-game-2026-11-29',
     date: '2026-11-29',
     emoji: '🧪',

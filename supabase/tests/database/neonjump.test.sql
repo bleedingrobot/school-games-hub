@@ -33,7 +33,7 @@ create function pg_temp.progress(finishes integer, medal text) returns jsonb lan
 $$;
 
 -- ---- Off to start, with maths on ----
-select is((select count(*)::int from public.app_settings where neonjump_enabled), 0, 'the game is off for every class to start');
+select is((select count(*)::int from public.app_settings where not neonjump_enabled), 0, 'the game is on for every class to start');
 select is((select bool_and(neonjump_maths = 'on') from public.app_settings), true, '... with maths on');
 
 -- ---- Pupils can't reach anything directly ----

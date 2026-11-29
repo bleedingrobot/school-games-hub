@@ -63,6 +63,7 @@ export default function SkillMap() {
 const LADDER_GAMES = [
   'Marble Rush',
   'Toon Flap',
+  'Neon Jump',
   'Gem Keep',
   'Clan Quest',
   'Star Trader',

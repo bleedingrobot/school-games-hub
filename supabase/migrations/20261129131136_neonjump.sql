@@ -10,7 +10,7 @@
 --    (way A: pupils never see the answers), with the door labels; the answers marked so far (each once); once finished, the
 --    inputs, the time the server worked out by replaying them, the medal and what it earned. A seed is used once per pupil
 --    and a run finishes once. Runs over 60 days old go.
--- 3. The switches (per class): app_settings.neonjump_enabled (OFF to start; the code switch holds it back too),
+-- 3. The switches (per class): app_settings.neonjump_enabled (on to start, like Potion Shop; the code switch holds the game back),
 --    neonjump_maths ('off', 'choose' or 'on'; 'on' to start), and teacher_set_neonjump().
 -- 4. The hub: hub_games hooks, achievements and points from the function (add_game_points). Not a season game: New Season
 --    keeps levels, medals and Workshop items.
@@ -225,7 +225,7 @@ $$;
 -- The switches
 -- ---------------------------------------------------------------------------
 
-alter table public.app_settings add column neonjump_enabled boolean not null default false;
+alter table public.app_settings add column neonjump_enabled boolean not null default true;
 alter table public.app_settings add column neonjump_maths text not null default 'on' check (neonjump_maths in ('off', 'choose', 'on'));
 
 -- Either setting (a null one is left as it is).
