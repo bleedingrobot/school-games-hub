@@ -44,4 +44,4 @@ panel instead of 11 page files.
 
 ## Status
 
-- T1-T4 not started.
+- T1: PR open (migration 20261130081530_teacher_junior_classes.sql, test teacher_junior_classes.test.sql). T2-T4 not started.
