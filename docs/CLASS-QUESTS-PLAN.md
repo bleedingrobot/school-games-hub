@@ -205,7 +205,7 @@ supabase/tests/database/potion_bonkers_quests.test.sql. Paintings in docs/quests
 | Game | Quest | Kind | To finish | Counted by |
 |---|---|---|---|---|
 | Potion Shop | **Daily Brew** | days | Answer **10 questions** (any result), 5 of 7 days | `potion_shops` save moving `slot` on |
-| Potion Shop | **Master Brewer** | total | Answer **40 questions** this week | same |
+| Potion Shop | **Master Brewer** | total | Answer **101 questions** this week (40 until 30 Nov 2026) | same |
 | Smash Quest | **Daily Smash** | days | Finish **1 adventure** (win or lose), 5 of 7 days | `bonkers_adventures` closed with a result |
 | Smash Quest | **Smash Week** | total | Finish **4 adventures** this week | same |
 
