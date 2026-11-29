@@ -9,6 +9,7 @@ import type { FeedEvent, PlayerView, RoomView } from '../../../shared/showdown/s
 import type { Mode, Role } from '../../../shared/showdown/types';
 import type { ShowdownLink } from './link';
 import './showdown.css';
+import { pollEvery } from '../../lib/calls';
 
 /** One line of words for a feed event, for the test list. */
 export function feedLine(e: FeedEvent): string {
@@ -58,11 +59,11 @@ export function TestProjector({ link, classId }: { link: ShowdownLink; classId: 
       if (e.names) setNames((m) => ({ ...m, ...e.names }));
     });
     // The projector's tick: once a second, it only asks "is it time yet?".
-    const tick = setInterval(() => void link.send({ action: 'tick', room }), 1000);
+    const stopTick = pollEvery(1000, () => link.send({ action: 'tick', room }), { now: false, onlyWhenShowing: false });
     return () => {
       stopRoom();
       stopFeed();
-      clearInterval(tick);
+      stopTick();
     };
   }, [link, room]);
 

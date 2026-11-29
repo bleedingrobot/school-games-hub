@@ -88,6 +88,7 @@ export function ClashScene({ screen, game, link: baseLink, room, clock, sound, s
       }, () => undefined);
     };
     read();
+    // gated: one projector, and its position reads go one at a time (gated in liveLink.ts).
     const id = window.setInterval(read, paintingNow ? (link.readMs ?? 300) : 1500);
     return () => { live = false; window.clearInterval(id); };
   }, [room, paintingNow, over, link, bw]);

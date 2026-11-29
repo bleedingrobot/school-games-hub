@@ -41,6 +41,7 @@ import { RecentChanges } from '../teacher/RecentChanges';
 import { useTeacherClass } from '../teacher/TeacherClass';
 import './classes.css';
 import { ago, LIVE_MS } from '../data/ago';
+import { pollEvery } from '../lib/calls';
 
 function errorText(error: unknown) {
   return error instanceof FriendlyError ? error.message : 'Something went wrong. Please try again.';
@@ -414,17 +415,7 @@ function ClassPanel({
   // The "joined" list and the requests are live: look again every 30 seconds while the page is showing,
   // and straight away when the tab comes back.
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (document.visibilityState !== 'hidden') void refresh();
-    }, LIVE_MS);
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') void refresh();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+    return pollEvery(LIVE_MS, refresh, { now: false });
   }, [refresh]);
 
   async function act(work: () => Promise<string>) {

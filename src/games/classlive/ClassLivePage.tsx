@@ -12,11 +12,11 @@ export function ClassLivePage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   // A Class Showdown waiting for this pupil: go to it (both games live on the one Class Live card).
-  const lookElsewhere = useCallback(() => {
-    void Promise.resolve(supabase.rpc('showdown_here')).then(({ data }) => {
-      const room = Array.isArray(data) ? Number((data[0] as { room?: unknown } | undefined)?.room) : NaN;
-      if (Number.isSafeInteger(room) && room > 0) navigate(`/showdown?room=${room}`);
-    }, () => undefined);
+  const lookElsewhere = useCallback(async () => {
+    const { data, error } = await supabase.rpc('showdown_here');
+    const room = Array.isArray(data) ? Number((data[0] as { room?: unknown } | undefined)?.room) : NaN;
+    if (Number.isSafeInteger(room) && room > 0) navigate(`/showdown?room=${room}`);
+    return !error;
   }, [navigate]);
   if (!profile) return null;
   if (profile.role === 'teacher') {

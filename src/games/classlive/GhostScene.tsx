@@ -78,6 +78,7 @@ export function GhostScene({ screen, game, link: baseLink, room, clock, sound, s
       }, () => { if (running) netStats.current?.call(performance.now() - t0, false, false); });
     };
     read();
+    // gated: one projector, and its position reads go one at a time (gated in liveLink.ts).
     const id = window.setInterval(read, running ? (link.readMs ?? 300) : 2000);
     return () => { live = false; window.clearInterval(id); };
   }, [room, running, over, link]);

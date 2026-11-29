@@ -10,6 +10,7 @@ import {
 } from '../data/classes';
 import { FriendlyError } from '../data/profile';
 import './classes.css';
+import { pollEvery } from '../lib/calls';
 
 type Found = Extract<WarpPreview, { status: 'found' }>;
 
@@ -58,8 +59,7 @@ export function ClassWarp() {
   const waitingFor = mine?.waitingFor ?? null;
   useEffect(() => {
     if (!waitingFor) return;
-    const timer = window.setInterval(() => void reload(), 8000);
-    return () => window.clearInterval(timer);
+    return pollEvery(8000, reload, { now: false });
   }, [waitingFor, reload]);
 
   // Move focus to the new step's heading so a keyboard or screen-reader user lands on it.
