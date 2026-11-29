@@ -24,11 +24,11 @@ function state(p: SkillProgress): "secure" | "past" | "here" | "next" {
 
 const STATE_TEXT = {
   secure: "Secure",
-  past: "Moved past",
+  past: "Skipped",
   here: "You are here",
   next: "Coming up",
 } as const;
-const SYMBOL = { secure: "✓", past: "→", here: "▶", next: "" } as const;
+const SYMBOL = { secure: "✓", past: "↷", here: "▶", next: "" } as const;
 
 /** The tables a skill covers (×3, ×4, ×8), with whether each one is secure (the same 70% rule as the skill). */
 function tablesOf(

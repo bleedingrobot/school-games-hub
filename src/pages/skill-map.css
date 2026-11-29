@@ -277,6 +277,14 @@
 }
 
 /* Levels: a colour, a letter (in the cell) and a pattern. */
+:is(.skill-map__cell, .skill-map__swatch)[data-level='skipped'] {
+  background: repeating-linear-gradient(45deg, var(--surface, #fff) 0 3px, var(--line, #ccd) 3px 5px);
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+.skill-map__swatch[data-level='skipped'] {
+  box-shadow: inset 0 0 0 1px var(--line, #ddd);
+}
 :is(.skill-map__cell, .skill-map__swatch)[data-level='off'] {
   background: repeating-linear-gradient(135deg, var(--surface, #fff) 0 4px, var(--line, #ddd) 4px 5px);
   color: var(--ink-soft);

@@ -3,7 +3,7 @@ import { LADDER, } from './ladder';
 import { newStats, type FactStats } from './leitner';
 import { NO_LADDER, placeProgress, type LadderInfo } from './place';
 import { STEP_SECURE_SHARE } from './selector';
-import { cellFor, classMiddle, pupilLooks, skillsInUse, studentMap } from './skillMap';
+import { cellFor, classCounts, classMiddle, pupilLooks, skillsInUse, studentMap } from './skillMap';
 
 // The built skills on the ladder (the part-whole skills sit beside it: see `inAuto`).
 const built = LADDER.filter((s) => s.built && s.inAuto !== false);
@@ -79,3 +79,16 @@ describe('the skill map', () => {
   });
 });
 
+describe('skipped skills', () => {
+  it('shows a passed-over, never-asked skill as skipped and does not count it secure', () => {
+    const later = built[Math.min(5, built.length - 1)];
+    const map = studentMap([], info({ placed: 'done', placement: later.id }));
+    const skipped = map.stages.flatMap((s) => s.cells).filter((c) => c.passedOver && c.asked === 0);
+    expect(skipped.length).toBeGreaterThan(0);
+    for (const c of skipped) expect(c.level).toBe('skipped');
+    const stage = map.stages.find((s) => s.cells.some((c) => c.level === 'skipped'))!;
+    expect(stage.secure).toBe(0);
+    expect(stage.level).not.toBe('secure');
+    expect(classCounts([map], skipped[0].skill.id).skipped).toBe(1);
+  });
+});

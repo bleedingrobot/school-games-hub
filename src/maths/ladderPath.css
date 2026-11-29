@@ -41,8 +41,10 @@
   color: #fff;
 }
 [data-state='past'] > .ladder-path__dot {
-  border-color: var(--won);
-  color: var(--won);
+  border-style: dashed;
+  border-color: var(--ink-soft);
+  background: repeating-linear-gradient(45deg, var(--surface) 0 3px, var(--line, #ccd) 3px 5px);
+  color: var(--ink-soft);
 }
 [data-state='here'] > .ladder-path__dot {
   border-color: var(--focus);

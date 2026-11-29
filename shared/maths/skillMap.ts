@@ -42,7 +42,7 @@ export const stageSkills = (stage: LadderStage): LadderSkill[] => LADDER.filter(
 export const stageOfSkill = (skillId: string): LadderStage | null => LADDER.find((s) => s.id === skillId)?.stage ?? null;
 
 /** 'off' = every table the skill uses is switched off for the class, so it is skipped and not counted. */
-export type CellLevel = 'off' | 'not-started' | 'learning' | 'secure' | 'fluent';
+export type CellLevel = 'off' | 'skipped' | 'not-started' | 'learning' | 'secure' | 'fluent';
 
 /** Words and a one-letter mark for each level, so a colour is never the only clue. */
 export const LEVELS: Record<CellLevel, { label: string; mark: string; about: string }> = {
@@ -50,6 +50,11 @@ export const LEVELS: Record<CellLevel, { label: string; mark: string; about: str
     label: 'Switched off',
     mark: '–',
     about: 'its tables are switched off for this class',
+  },
+  skipped: {
+    label: 'Skipped',
+    mark: '↷',
+    about: 'behind their starting point and not asked yet, so not counted as secure',
   },
   'not-started': { label: 'Not started', mark: '', about: 'not asked yet' },
   learning: {
@@ -128,7 +133,7 @@ function stageLevel(cells: readonly SkillCell[]): CellLevel {
   if (counted.length === 0) return 'off';
   if (counted.every((c) => c.level === 'fluent')) return 'fluent';
   if (counted.every((c) => c.level === 'secure' || c.level === 'fluent')) return 'secure';
-  return counted.some((c) => c.level !== 'not-started') ? 'learning' : 'not-started';
+  return counted.some((c) => c.level !== 'not-started' && c.level !== 'skipped') ? 'learning' : 'not-started';
 }
 
 /**
@@ -160,9 +165,10 @@ export function studentMap(stats: Iterable<FactStats>, info: LadderInfo, setting
     const top = keys.filter((k) => (byKey.get(k)?.box ?? 0) >= TOP_BOX).length;
     const share = keys.length ? p.share : 0;
     const fluentShare = keys.length ? top / keys.length : 0;
+    const base: CellLevel = p.skill.built ? levelOf(keys.length, asked, share, fluentShare) : 'not-started';
     return {
       skill: p.skill,
-      level: p.skill.built ? levelOf(keys.length, asked, share, fluentShare) : 'not-started',
+      level: base === 'not-started' && p.passedOver ? 'skipped' : base,
       share,
       fluentShare,
       keys: keys.length,
@@ -196,6 +202,7 @@ export function studentMap(stats: Iterable<FactStats>, info: LadderInfo, setting
 export function classCounts(maps: readonly StudentMap[], skillId: string): Record<CellLevel, number> {
   const counts: Record<CellLevel, number> = {
     off: 0,
+    skipped: 0,
     'not-started': 0,
     learning: 0,
     secure: 0,
