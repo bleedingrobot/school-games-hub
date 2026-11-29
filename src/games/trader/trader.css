@@ -190,6 +190,21 @@
 .st-map { position: relative; width: min(100%, 460px, calc(100vh - 230px)); min-width: 260px; aspect-ratio: 1; flex: 0 0 auto; }
 .st-mapsvg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .st-mapinfo { flex: 1; min-width: 250px; }
+/*
+ * Wide screens (James, 29 Nov 2026): the "Jump to" column sits on the left and the star chart fills the rest of the
+ * screen, as big as the height allows. Narrow screens keep chart on top, jump box under it.
+ */
+.st-mapcol { display: contents; }
+.st-main--map { width: 100%; padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 760px) {
+  .st-main--map .st-panel--map { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .st-main--map .st-mapwrap { flex-wrap: nowrap; flex: 1; align-items: stretch; }
+  .st-main--map .st-mapinfo { order: -1; flex: 0 0 clamp(270px, 30%, 360px); min-width: 0; }
+  .st-main--map .st-mapcol { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; align-items: flex-start; }
+  .st-main--map .st-map { width: min(100%, calc(100dvh - var(--st-top, 60px) - 110px)); max-width: none; min-width: 300px; }
+  .st-main--map .st-planet { width: clamp(46px, 5.2vmin, 64px); height: clamp(46px, 5.2vmin, 64px); }
+  .st-main--map .st-planet__name { font-size: clamp(0.7rem, 1.4vmin, 0.9rem); }
+}
 .st-planet {
   position: absolute; transform: translate(-50%, -50%); width: 46px; height: 46px; padding: 0;
   background: none; border: 2px solid transparent; border-radius: 50%; cursor: pointer; color: var(--st-ink);
@@ -937,3 +952,13 @@
 @keyframes stq-legend-star { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(calc(var(--i) * 22.5deg)) translateY(0) scale(0.4); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--i) * 22.5deg)) translateY(-44vmin) scale(1.2); } }
 .stq-fx--still .stq-legend-fx__burst { display: none; }
 @media (prefers-reduced-motion: reduce) { .stq-legend-fx__burst { display: none; } }
+
+/* The quest's next stop (James, 29 Nov 2026: "the quest says Ceres is next but the map shows 2 next to Venus"). */
+.st-planet.st-planet--next { border-color: #4ade80; box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.5), 0 0 22px #4ade80; animation: st-next-pulse 1.1s ease-in-out infinite alternate; z-index: 3; }
+.st-planet__next {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px;
+  background: #4ade80; color: #052e16; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.03em; pointer-events: none; white-space: nowrap;
+}
+.st-planet--quest:not(.st-planet--next) { opacity: 0.85; }
+@keyframes st-next-pulse { from { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.45), 0 0 12px #4ade80; } to { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0.25), 0 0 26px #4ade80; } }
+@media (prefers-reduced-motion: reduce) { .st-planet.st-planet--next { animation: none; } }

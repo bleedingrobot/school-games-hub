@@ -749,7 +749,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
               <HoldView t={t} after={marketAfter} galaxy={galaxy} pushes={pushes} onShowMap={showOnMap} want={marketWant} quest={questCargoNames(galaxy, game.quests, t)} />
             </div>
           )}
-          <div className={`st-main ${phase.k === 'planet' && !pending && (tab === 'map' || tab === 'forge' || tab === 'gallery') ? 'st-main--wide' : ''} ${phase.k === 'planet' && !pending && tab === 'forge' ? 'st-main--forge' : ''}`}>
+          <div className={`st-main ${phase.k === 'planet' && !pending && (tab === 'map' || tab === 'forge' || tab === 'gallery') ? 'st-main--wide' : ''} ${phase.k === 'planet' && !pending && tab === 'forge' ? 'st-main--forge' : ''} ${phase.k === 'planet' && !pending && tab === 'map' ? 'st-main--map' : ''}`}>
             {phase.k === 'planet' && !pending && (
               <>
                 <div role="tablist" aria-label="Where to go on the planet" className="st-tabs">

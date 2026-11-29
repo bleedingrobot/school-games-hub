@@ -138,6 +138,7 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
       <h2 id="st-map-h" className="st-h">Star chart</h2>
       <p className="st-sub">Every planet has a place on the grid: <strong>x</strong> says how far across and <strong>y</strong> says how far up, with (0, 0) in the middle. To jump, type the coordinates of where you want to go. You are ringed in blue and the glowing diamond shows how far your fuel can take you. The planets sit in made-up places on our map.</p>
       <div className="st-mapwrap">
+        <div className="st-mapcol">
         <div className="st-map">
           <svg viewBox={`-1.5 -1.5 ${VIEW} ${VIEW}`} className="st-mapsvg" aria-hidden="true">
             <rect x="0" y="0" width={GRID_SIZE - 1} height={GRID_SIZE - 1} fill="rgba(8,14,34,0.72)" stroke="#5b6aa8" strokeWidth="0.06" />
@@ -184,11 +185,13 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
           {galaxy.planets.map((p) => {
             const d = distance(here, p);
             const far = p.id !== t.location && d > t.fuel;
+            // The next stop is the one the quest box names: a green "Next" ring, so a lower step number elsewhere isn't read as next.
+            const next = !!quest?.stop && !quest.stop.clue && quest.stop.planet === p.id && p.id !== t.location;
             return (
               <button
                 key={p.id}
                 type="button"
-                className={`st-planet ${p.id === t.location ? 'st-planet--here' : ''} ${picked === p.id ? 'st-planet--picked' : ''} ${dest?.id === p.id ? 'st-planet--aimed' : ''} ${pulse === p.id ? 'st-planet--pulse' : ''} ${far ? 'st-planet--far' : ''} ${quest?.marks.has(p.id) ? 'st-planet--quest' : ''} ${(quest?.marks.get(p.id)?.n.length ?? 0) > 1 ? 'st-planet--quest2' : ''}`}
+                className={`st-planet ${p.id === t.location ? 'st-planet--here' : ''} ${picked === p.id ? 'st-planet--picked' : ''} ${dest?.id === p.id ? 'st-planet--aimed' : ''} ${pulse === p.id ? 'st-planet--pulse' : ''} ${far ? 'st-planet--far' : ''} ${quest?.marks.has(p.id) ? 'st-planet--quest' : ''} ${(quest?.marks.get(p.id)?.n.length ?? 0) > 1 ? 'st-planet--quest2' : ''} ${next ? 'st-planet--next' : ''}`}
                 style={{ left: `${pos(p.x)}%`, top: `${pos(p.y)}%` }}
                 onClick={() => pick(p.id)}
                 data-coach={`planet-${p.id}`}
@@ -196,11 +199,13 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
                 aria-label={`${p.name}${showXY ? `, x ${chartPoint(p).x}, y ${chartPoint(p).y}` : ''}${p.id === t.location ? ', you are here' : ''}${quest?.marks.has(p.id) ? `, quest step ${quest.marks.get(p.id)?.n.join(' and ')}` : ''}. Tap to read about it.`}
               >
                 <img src={planetIcon(p.name)} alt="" draggable={false} />
-                {quest?.marks.has(p.id) && <span className="st-planet__quest" aria-hidden="true">{quest.marks.get(p.id)?.n.join(',')}</span>}
+                {quest?.marks.has(p.id) && <span className="st-planet__quest" aria-hidden="true">★</span>}
+                {next && <span className="st-planet__next" aria-hidden="true">Next</span>}
                 <span className="st-planet__name">{p.name}{showXY && <span className="st-planet__xy">{coordText(p)}</span>}</span>
               </button>
             );
           })}
+        </div>
         </div>
         <div className="st-mapinfo">
           {quest?.stop?.clue && quest.stop.planet !== t.location && (
