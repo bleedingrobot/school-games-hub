@@ -62,6 +62,28 @@ describe("earn your own name", () => {
     expect(screen.getByText(/is waiting for your teacher/)).toBeInTheDocument();
   });
 
+  it("lets a teacher change to their own name straight away, with no scroll", async () => {
+    names.fetchMyNameStatus.mockResolvedValue({
+      scrolls: 0,
+      waiting: null,
+      last: null,
+      canPickToday: true,
+      typed: false,
+      typedUntil: null,
+      teacher: true,
+    });
+    const changed = vi.fn();
+    render(<OwnNamePanel onNameChanged={changed} />);
+
+    await userEvent.type(await screen.findByLabelText("My own name"), "te ahi");
+    await userEvent.click(screen.getByRole("button", { name: "Use my own name" }));
+
+    expect(names.askForMyName).toHaveBeenCalledWith("te ahi");
+    expect(await screen.findByText("You're now Te Ahi!")).toBeInTheDocument();
+    expect(changed).toHaveBeenCalled();
+    expect(screen.queryByText(/Send to my teacher/)).not.toBeInTheDocument();
+  });
+
   it("tells a pupil how long their own name has left", async () => {
     names.fetchMyNameStatus.mockResolvedValue({
       scrolls: 0,

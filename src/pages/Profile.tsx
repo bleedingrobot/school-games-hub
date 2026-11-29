@@ -582,7 +582,7 @@ function NamePicker({ onClose }: { onClose: () => void }) {
       <p className="name-picker__status" role="status">
         {status}
       </p>
-      <OwnNamePanel />
+      <OwnNamePanel onNameChanged={refreshProfile} />
     </section>
   );
 }
