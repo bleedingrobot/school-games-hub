@@ -62,8 +62,7 @@ export const STORY_VOICE_FOLDER = 'voice/stories/';
 /** What the narrator says for blanks: the clips are recorded once, so a pupil's own clan name is "your clan". */
 const SPOKEN_BLANKS: Record<string, string> = { clan: 'your clan' };
 
-/** The line the narrator reads for a page (its clip is named from it): title, then words. */
-export function storyVoiceLine(page: Pick<StoryPage, 'title' | 'text'>): string {
-  const title = fillStory(page.title, SPOKEN_BLANKS);
-  return `${title}${/[.!?…]$/.test(title) ? '' : '.'} ${fillStory(page.text, SPOKEN_BLANKS)}`;
+/** The line the narrator reads for a page (its clip is named from it): the page's words only, never its title (James, 29 Nov 2026). */
+export function storyVoiceLine(page: Pick<StoryPage, 'text'>): string {
+  return fillStory(page.text, SPOKEN_BLANKS);
 }
