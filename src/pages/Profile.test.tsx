@@ -110,7 +110,7 @@ describe('my profile', () => {
     await renderAt('/profile', auth({}, { profile: { id: 't1', display_name: 'Mr Riley', avatar: {}, role: 'teacher' } }));
     await user.click(screen.getByRole('button', { name: /Reset my turns in every game/ }));
     expect(resetMyTurns).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText('Done! Fresh turns in Clan Quest, Sky Isles.')).toBeInTheDocument();
+    expect(await screen.findByText('Done! Fresh turns in Clan Quest, Sky Isles, and every game is unlimited for you until midnight.')).toBeInTheDocument();
   });
 
   it('saves a new look together with the theme, and a new theme together with the look', async () => {
