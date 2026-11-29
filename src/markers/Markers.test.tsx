@@ -34,7 +34,7 @@ it('lets a teacher pick any pupil in the school and shows the evidence for each 
   expect(within(tables).getByText('Evidence towards: strong on 1 of 9 steps')).toBeInTheDocument();
   expect(within(tables).getByText(/18 of 18 facts secure · 54 answers, 100% right · last 20 Nov/)).toBeInTheDocument();
   expect(within(within(own).getByRole('article', { name: 'Y4.5' })).getByText('No evidence yet')).toBeInTheDocument();
-  expect(within(within(own).getByRole('article', { name: 'Y4.14' })).getByText('No ladder step counts as evidence for this marker')).toBeInTheDocument();
+  expect(within(within(own).getByRole('article', { name: 'Y4.14' })).getByText('No step counts as direct evidence')).toBeInTheDocument();
   // Other years are left off until the box is ticked, and then show only where there is evidence.
   expect(screen.queryByRole('region', { name: 'Year 5' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('checkbox', { name: 'Show other years' }));
