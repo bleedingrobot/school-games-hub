@@ -185,6 +185,24 @@ export const POD_HOLDS = 5;
 export const POD_PRICE = 100;
 export const MAX_PODS = 2;
 export const POD_MIN_TECH = 4;
+/**
+ * Fuel tank expanders, a ladder bought in order: each step makes the tank hold `extra` more than the ship's own tank
+ * (+5 up to +30), costs `price` on top of the step before, and is sold at planets of `minTech` or higher. Like pods,
+ * they come off with the ship when you change ships (counted in the trade-in) and when the ship is lost.
+ */
+export interface TankRule {
+  extra: number;
+  price: number;
+  minTech: number;
+}
+export const TANKS: readonly TankRule[] = [
+  { extra: 5, price: 150, minTech: 4 },
+  { extra: 10, price: 300, minTech: 5 },
+  { extra: 15, price: 500, minTech: 5 },
+  { extra: 20, price: 800, minTech: 6 },
+  { extra: 25, price: 1200, minTech: 6 },
+  { extra: 30, price: 1800, minTech: 7 },
+];
 /** A ship you hand in is worth this percent of its price. */
 export const TRADE_IN_PCT = 60;
 

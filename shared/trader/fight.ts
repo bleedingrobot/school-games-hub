@@ -142,6 +142,7 @@ export function settleFight(t: Trader, fight: Fight): Trader {
       state.weapons = [];
       state.shields = [];
       state.pods = 0;
+      state.tank = 0;
       state.fuel = SHIPS[0].fuelTank;
       state.credits = Math.max(state.credits, START_CREDITS);
       break;

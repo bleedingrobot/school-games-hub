@@ -19,6 +19,7 @@ import {
   SHIPS,
   SHIPYARD_TECH,
   START_CREDITS,
+  TANKS,
   TRADE_IN_PCT,
   WEAPONS,
 } from './config';
@@ -53,6 +54,8 @@ export interface Trader {
   weapons: number[];
   shields: number[];
   pods: number;
+  /** Fuel tank expanders fitted: 0 none, 1 = +5 ... 6 = +30 (TANKS). Missing in games saved before them. */
+  tank?: number;
   loan: Loan;
   jumpsLeft: number;
   /** Counts jumps ever, so every jump has its own seed. */
@@ -98,6 +101,10 @@ export function setCargo(t: Trader, good: number, qty: number, cost = 0): void {
 export const holdsOf = (t: Trader): number => SHIPS[t.ship].holds + t.pods * POD_HOLDS;
 export const usedHolds = (t: Trader): number => t.cargo.reduce((a, b) => a + b, 0) + (t.questCargo ?? 0);
 export const freeHolds = (t: Trader): number => holdsOf(t) - usedHolds(t);
+/** How many tank expander steps are fitted (0 to TANKS.length). */
+export const tankStep = (t: Trader): number => Math.max(0, Math.min(TANKS.length, Math.floor(t.tank ?? 0)));
+/** The most fuel this trader's tank holds: the ship's own tank plus any expander. */
+export const tankOf = (t: Trader): number => SHIPS[t.ship].fuelTank + (tankStep(t) ? TANKS[tankStep(t) - 1].extra : 0);
 export const fuelCost = (ship: number, units: number): number => Math.ceil((units * SHIPS[ship].fuelTenths) / 10);
 
 /** A new trader at the start of a season. `pushes` is the school's market today (none in the simulator's solo games). */
@@ -190,7 +197,7 @@ export const defaultDiscount = DISCOUNT_BP;
 
 /** Fill the tank (or put in some fuel). */
 export function refuel(t: Trader, units: number): Result<Trader> {
-  const room = SHIPS[t.ship].fuelTank - t.fuel;
+  const room = tankOf(t) - t.fuel;
   const add = Math.min(units, room);
   if (add < 1) return no('The tank is full.');
   const cost = fuelCost(t.ship, add);
@@ -220,7 +227,7 @@ export const hasShipyard = (galaxy: Galaxy, t: Trader): boolean => galaxy.planet
 export const tradeInValue = (t: Trader): number => Math.floor((SHIPS[t.ship].price * TRADE_IN_PCT) / 100) + gearValue(t);
 const gearValue = (t: Trader): number =>
   Math.floor(
-    ((t.weapons.reduce((a, w) => a + WEAPONS[w].price, 0) + t.shields.reduce((a, s) => a + SHIELDS[s].price, 0) + t.pods * POD_PRICE) * TRADE_IN_PCT) / 100,
+    ((t.weapons.reduce((a, w) => a + WEAPONS[w].price, 0) + t.shields.reduce((a, s) => a + SHIELDS[s].price, 0) + t.pods * POD_PRICE + TANKS.slice(0, tankStep(t)).reduce((a, k) => a + k.price, 0)) * TRADE_IN_PCT) / 100,
   );
 
 /** Change ships. Your old ship and its gear are taken in part payment; the cargo must fit; gear that doesn't fit is sold. */
@@ -238,6 +245,7 @@ export function buyShip(galaxy: Galaxy, t: Trader, ship: number): Result<Trader>
   next.weapons = [];
   next.shields = [];
   next.pods = 0;
+  next.tank = 0;
   next.fuel = Math.min(next.fuel, rule.fuelTank);
   return { ok: true, state: next, info: cost };
 }
@@ -272,6 +280,19 @@ export function buyPod(galaxy: Galaxy, t: Trader): Result<Trader> {
   next.credits -= POD_PRICE;
   next.pods += 1;
   return { ok: true, state: next, info: POD_PRICE };
+}
+
+/** Fit the next fuel tank expander (they go in order: +5, then +10 ...). The new room starts empty. */
+export function buyTank(galaxy: Galaxy, t: Trader): Result<Trader> {
+  const step = tankStep(t);
+  const rule = TANKS[step];
+  if (!rule) return no('Your tank is as big as it gets.');
+  if (!hasShipyard(galaxy, t) || galaxy.planets[t.location].tech < rule.minTech) return no('This planet does not sell that.');
+  if (rule.price > t.credits) return no('You cannot afford that.');
+  const next = clone(t);
+  next.credits -= rule.price;
+  next.tank = step + 1;
+  return { ok: true, state: next, info: rule.price };
 }
 
 /** The moon. Bought at any shipyard with money in hand; you keep your ship. */

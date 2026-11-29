@@ -13,7 +13,7 @@ import type { Pushes } from '../../../shared/trader/schoolMarket';
 import { GOODS, GOVERNMENTS, GRID_HALF, GRID_SIZE, RESOURCES, SIZE_NAMES, SHIPS } from '../../../shared/trader/config';
 import { chartPoint, coordText, distance, signed, type Galaxy, type Planet } from '../../../shared/trader/galaxy';
 import { isBanned } from '../../../shared/trader/market';
-import { fuelCost, fuelNeeded, type Trader } from '../../../shared/trader/state';
+import { fuelCost, fuelNeeded, tankOf, type Trader } from '../../../shared/trader/state';
 import { drawPlanet, loadSmallPlanetMaps, lookOf, planetPainted } from './art/planets';
 import { allPrices, chartIdeas, customsWarning, pirateWarning, tradeIdeas, type ChartIdea } from './coach/advice';
 import type { HelpLevel } from './coach/level';
@@ -101,7 +101,7 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
   const showXY = level !== 'off';
   const dest = target ?? null;
   const need = dest ? fuelNeeded(galaxy, t, dest.id) : 0;
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
   const short = Math.max(0, need - t.fuel);
   const tooFar = need > tank;
   const here0 = chartPoint(here);

@@ -18,6 +18,7 @@ import {
   borrow,
   buyMoon,
   buyPod,
+  buyTank,
   buyShield,
   buyShip,
   buyWeapon,
@@ -145,6 +146,7 @@ export type Action =
   | { type: 'buyWeapon'; index: number }
   | { type: 'buyShield'; index: number }
   | { type: 'buyPod' }
+  | { type: 'buyTank' }
   | { type: 'borrow'; amount: number }
   | { type: 'repay'; amount: number }
   | { type: 'moon' }
@@ -312,6 +314,9 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       return;
     case 'buyPod':
       g.t = must(buyPod(galaxy, t));
+      return;
+    case 'buyTank':
+      g.t = must(buyTank(galaxy, t));
       return;
     case 'borrow':
       if (!settings.loans) refuse('The bank is closed.');

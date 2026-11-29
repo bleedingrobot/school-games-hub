@@ -1,0 +1,88 @@
+{
+ "_from": "Star Trader fuel tank expanders (+5 to +30), Gear shop icons, 29 Nov 2026.",
+ "game": "trader-tank",
+ "filename_prefix": "tradertank/img",
+ "style": "tank",
+ "seed_by": "name",
+ "styles": {
+  "tank": "Game UI icon, painterly sci-fi trading game style, one spaceship fuel tank part alone on a plain pure white background, seen from slightly above at a three-quarter angle, centred, bright friendly colours, made for children aged 8 to 11, crisp edges, soft studio light, no shadow, no text, no letters, no numbers. "
+ },
+ "inbox": "~/dragon-art-inbox/trader-tank",
+ "picks": "docs/trader-tank-art/picks.json",
+ "art_dir": "src/games/trader/art/paint",
+ "home_dir": "src/games/trader/art/paint",
+ "pictures": [
+  {
+   "name": "tank-5",
+   "prompt": "A small stubby metal fuel canister for a spaceship, one short rounded cylinder in white and orange with a little round glass window showing glowing blue fuel inside, a chunky screw cap and a clamp bracket underneath.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "tanks",
+   "file": "tank-5",
+   "max": 128
+  },
+  {
+   "name": "tank-10",
+   "prompt": "A medium sized metal spaceship fuel tank, one long rounded capsule in white and orange with a long glass stripe down its side showing glowing blue fuel, a pipe nozzle at one end and two clamp brackets.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "tanks",
+   "file": "tank-10",
+   "max": 128
+  },
+  {
+   "name": "tank-15",
+   "prompt": "Two medium spaceship fuel tanks side by side strapped together with orange metal bands, rounded white capsules with glass windows showing glowing blue fuel, joined by a short copper pipe.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "tanks",
+   "file": "tank-15",
+   "max": 128
+  },
+  {
+   "name": "tank-20",
+   "prompt": "Three spaceship fuel tanks bundled together in a triangle stack with orange metal bands, rounded white capsules with glowing blue fuel windows, copper pipes joining them to one valve wheel.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "tanks",
+   "file": "tank-20",
+   "max": 128
+  },
+  {
+   "name": "tank-25",
+   "prompt": "A big round ball-shaped spaceship fuel tank in white and orange panels on a sturdy metal frame, a wide glass window band round its middle showing swirling glowing blue fuel, pipes and a pressure gauge dial.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "tanks",
+   "file": "tank-25",
+   "max": 128
+  },
+  {
+   "name": "tank-30",
+   "prompt": "A huge gleaming spaceship fuel tank rack, four tall rounded white and gold capsules in a heavy orange frame, bright glowing blue fuel shining through glass windows, chunky copper pipes, little warning lights, the biggest and most impressive tank.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "tanks",
+   "file": "tank-30",
+   "max": 128
+  }
+ ]
+}

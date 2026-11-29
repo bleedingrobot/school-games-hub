@@ -198,6 +198,9 @@ export function parseActions(raw: unknown): Action[] | null {
       case 'buyPod':
         out.push({ type: 'buyPod' });
         break;
+      case 'buyTank':
+        out.push({ type: 'buyTank' });
+        break;
       case 'borrow':
         out.push({ type: 'borrow', amount: a.amount as number });
         break;

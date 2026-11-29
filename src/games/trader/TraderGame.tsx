@@ -25,7 +25,7 @@ import { StoryBook, useStoryOnce } from '../../kit';
 import { OPENING, questClips, questStoryPart } from './stories';
 import { DealPanel, FightPanel, JunkPanel, SummaryPanel } from './Encounter';
 import { fightPower, laserPower } from '../../../shared/trader/fight';
-import { hasShipyard, holdsOf, usedHolds } from '../../../shared/trader/state';
+import { hasShipyard, holdsOf, tankOf, usedHolds } from '../../../shared/trader/state';
 import { allPrices, borrowSure, fightAdvice, loanNotNeeded, nextUpgrade, starterTrade, tradeIdeas, tripSummary, upgradeGain } from './coach/advice';
 import { BoltFace, CoachBar, lightUp } from './coach/CoachBar';
 import { flightStep } from './coach/flight';
@@ -932,7 +932,7 @@ function Hud({ goal, t, holdAfter, jumpsPerDay, unlimited, planet, government, o
       ) : null}
       <div className="st-hud__place"><strong>{planet}</strong><span className="st-soft">{government}</span></div>
       <div className="st-hud__item" title="Your credits" data-coach="hud-credits"><span aria-hidden="true">💰</span><strong>{t.credits.toLocaleString('en-NZ')}</strong><span className="st-sr">credits</span></div>
-      <div className="st-hud__item" title="Fuel: each square you fly uses 1"><span aria-hidden="true">⛽</span><strong>{t.fuel}/{ship.fuelTank}</strong><span className="st-sr">fuel</span></div>
+      <div className="st-hud__item" title="Fuel: each square you fly uses 1"><span aria-hidden="true">⛽</span><strong>{t.fuel}/{tankOf(t)}</strong><span className="st-sr">fuel</span></div>
       <div className="st-hud__item" title="Hull: your ship's health"><span aria-hidden="true">🛠️</span><strong>{t.hull}/{ship.hull}</strong><span className="st-sr">hull</span></div>
       <div className="st-hud__item" title="Your hold: holds full of all your holds" data-coach="hud-hold">
         <span aria-hidden="true">📦</span>

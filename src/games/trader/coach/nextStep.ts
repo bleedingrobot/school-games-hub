@@ -6,7 +6,7 @@
 import { GOODS, MOON_PRICE, SHIPS } from '../../../../shared/trader/config';
 import { coordText, type Galaxy } from '../../../../shared/trader/galaxy';
 import type { Pushes } from '../../../../shared/trader/schoolMarket';
-import { fuelCost, fuelNeeded, hasShipyard, holdsOf, usedHolds, type Trader } from '../../../../shared/trader/state';
+import { fuelCost, fuelNeeded, hasShipyard, holdsOf, tankOf, usedHolds, type Trader } from '../../../../shared/trader/state';
 import { jobIndex, openQuestView, type QuestState } from '../../../../shared/trader/quests';
 import { nextStop, raceFuel, stepWords, trailName, type Shown } from '../questGuide';
 import { allPrices, bannedCargo, cargoPlan, nearestPlanet, nearestShipyard, nextUpgrade, stopOnTheWay, tradeIdeas } from './advice';
@@ -43,7 +43,7 @@ const tabTarget = (tab: CoachTab, here: CoachTab, target: string): NextStep['tar
 
 export function nextStep(v: CoachView): NextStep {
   const { galaxy, t, pushes, tab } = v;
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
 
   // The goal: the moon.
   if (!v.forge && !t.moon && t.credits >= MOON_PRICE) {

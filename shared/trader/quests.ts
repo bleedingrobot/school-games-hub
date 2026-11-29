@@ -11,7 +11,7 @@ import { FOOD, GOODS, GOVERNMENTS, LOLLIES, MEDICINE, SHIPS, WATER, GOOD_RULES }
 import { seededRandom } from '../maths/serverQuestions';
 import { chartPoint, coordText, distance, startPlanet, type Galaxy, type Planet } from './galaxy';
 import { isBanned, marketFor, type MarketLine } from './market';
-import { freeHolds, holdsOf, type Trader } from './state';
+import { freeHolds, holdsOf, tankOf, type Trader } from './state';
 import { startFight, type Fight } from './fight';
 
 /** Every stop is at most this far (fuel) from the one before, so any ship (the smallest tank is 13) does it in one jump. */
@@ -473,7 +473,7 @@ export function stepProblem(galaxy: Galaxy, t: Trader, q: QuestState | undefined
   if (quest.ordered && quest.steps.some((_, i) => i < index && !q.done.includes(i))) return 'Do the steps in order.';
   const planet = galaxy.planets[open.planets[index]];
   if (t.location !== planet.id) return `Fly to ${planet.name} first.`;
-  if (step.fullTank && t.fuel < SHIPS[t.ship].fuelTank) return `Fill your tank to the top first (${t.fuel} of ${SHIPS[t.ship].fuelTank}).`;
+  if (step.fullTank && t.fuel < tankOf(t)) return `Fill your tank to the top first (${t.fuel} of ${tankOf(t)}).`;
   const holds = step.holds ?? 1;
   if (step.kind === 'pickup' && freeHolds(t) < holds) return `Make room: ${holds} free hold${holds === 1 ? '' : 's'} needed.`;
   if (step.kind === 'buy-deliver') {
@@ -638,7 +638,7 @@ const roundUp5 = (n: number): number => Math.ceil(n / 5) * 5;
  */
 export function makeJobs(galaxy: Galaxy, seed: string, day: number, t: Trader): Job[] {
   const random = seededRandom(`trader-jobs:${seed}:${day}`);
-  const tank = SHIPS[t.ship].fuelTank;
+  const tank = tankOf(t);
   const base = galaxy.planets[t.location];
   const markets = new Map<number, MarketLine[]>();
   const market = (id: number): MarketLine[] => {
