@@ -164,7 +164,8 @@ jobs:
             names="$all"
           else
             git worktree add -q --detach "$RUNNER_TEMP/base" "$BASE"
-            ln -s "$PWD/node_modules" "$RUNNER_TEMP/base/node_modules"
+            # A base commit may hold a stray node_modules link (#1034), so replace whatever is there.
+            ln -sfn "$PWD/node_modules" "$RUNNER_TEMP/base/node_modules"
             (cd "$RUNNER_TEMP/base" && node scripts/build-functions.mjs > /dev/null)
             names="$EXTRA"
             for n in $all; do
