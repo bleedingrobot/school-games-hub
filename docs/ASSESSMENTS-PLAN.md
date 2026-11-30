@@ -1,6 +1,6 @@
 # Maths Assessments plan
 
-**Status:** stage 1 (content + preview) in review, 1 Dec 2026. Stages 2–4 wait for James to check the mode list below.
+**Status:** stage 1 (content + preview) in PR #1080, 1 Dec 2026. James answered the main review questions the same day (below).
 
 A teacher runs James's Year 5 or Year 6 progress-marker maths assessment live with the class. Pupils join with a code from the
 Class Live lobby and type or pick answers; paper parts go on a printed sheet. The app marks what it can, the teacher marks the
@@ -30,7 +30,7 @@ Progress markers. The full brief is James's prompt (kept outside the repo); its 
 - Tests (4): content shape and choices (`shared/assessments/assessments.test.ts`, 3), every picture drawn
   (`src/assessments/diagrams.test.tsx`, 1).
 
-## Proposed cut-offs (for James to agree in stage 1)
+## Cut-offs (agreed by James, 1 Dec 2026)
 
 - **Part mark from its boxes:** every box right = Correct; some right = Partly; none right = Not yet; all blank = Not answered.
   Parts with 5 or more boxes (Y5 Q7, Q18a; Y6 Q9, Q21a): Correct with at most one box wrong, Partly with half or more right.
@@ -39,7 +39,10 @@ Progress markers. The full brief is James's prompt (kept outside the repo); its 
   half or more are Correct or Partly; otherwise **Not yet**. While any of its parts wait for the teacher, the marker shows
   "waiting for teacher marking". A marker whose parts were all left out shows "not assessed this time".
 
-## Judgement calls for James to review
+## Judgement calls
+
+James, 1 Dec 2026: keep Q28a as multiple choice, Q5a as picking a shaded shape, the cut-offs as proposed, and let the
+app check the "make your own" parts by rule. The rest of this list stands unless he changes it.
 
 Year 5
 - Q1b (ordering): multiple choice. Wrong options: compares first digits like words; ignores the thousands digit.
@@ -47,7 +50,7 @@ Year 5
   The teacher can switch it to paper.
 - Q5b (circle 3/4): typed number, worded "How many counters are 3/4 of them?". Switchable to paper (booklet wording).
 - Q11a: the "rule" box is auto-marked (add 1.5 / up by 1.5…), teacher can override.
-- Q12c (make your own pattern): teacher, though it could be auto-checked (each number 3 more).
+- Q12c (make your own pattern): auto, by rule (each number 3 more), teacher can override (James, 1 Dec 2026).
 - Q17a (angle types): a multiple-choice picker per angle.
 - Q19a/b, Q20a/b: multiple choice. 20b shows "a and b" as the right option; typing also accepts "b and c".
 - Q21a (nets): multiple choice per shape, 3 options. The distractors are the weakest in the set: please check.
@@ -64,7 +67,7 @@ Year 6
 - Q4b (empty number line): paper, because the jumps are the point.
 - Q10b: the order is a multiple-choice box inside a teacher-marked part (the explanation).
 - Q12a (plot), Q15a (protractor), Q18a (draw a graph): paper.
-- Q14c: teacher, though it could be auto-checked (length + width = 13, not 8 × 5).
+- Q14c: auto, by rule (length + width = 13, not 8 × 5, area = length × width), teacher can override (James, 1 Dec 2026).
 - Q19a (sample space): typed list, auto-marked; some outcomes = Partly.
 - Q20d: teacher, with a "more likely" choice box.
 - Q21a: the key accepts the fraction row alone for this marker, so the decimal row could count towards MA.Y6.2 instead.

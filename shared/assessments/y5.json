@@ -690,7 +690,7 @@
           "id": "Y5.Q12c",
           "letter": "c",
           "text": "Make up your own growing pattern that goes up by 3 each time. Write the first four numbers.",
-          "mode": "teacher",
+          "mode": "auto",
           "key": "Any four numbers going up by 3, e.g. 2, 5, 8, 11.",
           "boxes": [
             {"id": "p1", "label": "1st", "kind": "number"},
@@ -698,7 +698,8 @@
             {"id": "p3", "label": "3rd", "kind": "number"},
             {"id": "p4", "label": "4th", "kind": "number"}
           ],
-          "notes": "Any start number. Right when each number is 3 more than the one before."
+          "notes": "Any start number. The app marks it right when each number is 3 more than the one before; the teacher can override (James, 1 Dec 2026).",
+          "check": {"kind": "sequence", "step": 3}
         }
       ]
     },

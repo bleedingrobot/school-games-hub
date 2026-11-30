@@ -101,6 +101,13 @@ export interface PaperSpace {
   blank?: number;
 }
 
+/**
+ * A rule for a part whose answer the pupil makes up (James, 1 Dec 2026: the app checks these, the teacher can override).
+ * `sequence`: every box is `step` more than the one before. `rectangle`: boxes len + wid = halfPerimeter, not the pair in
+ * `not` (either way round), and the area box = len × wid.
+ */
+export type PartCheck = { kind: 'sequence'; step: number } | { kind: 'rectangle'; halfPerimeter: number; not: [number, number] };
+
 export interface Part {
   /** e.g. "Y5.Q3b"; "Y5.Q7" for a question with no letters. */
   id: string;
@@ -117,6 +124,8 @@ export interface Part {
   boxes: AnswerBox[];
   /** The boxes may be answered in any order (two division facts, two capital letters). */
   anyOrder?: boolean;
+  /** "Make your own" parts with many right answers, marked by a rule instead of a list (the teacher can override). */
+  check?: PartCheck;
   /** A picture for this part only (the ruler in Y5 Q13a). */
   diagram?: DiagramRef;
   /** The key's marking notes for this part. */

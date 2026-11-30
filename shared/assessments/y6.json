@@ -735,14 +735,15 @@
           "id": "Y6.Q14c",
           "letter": "c",
           "text": "Draw or describe a different rectangle with the same perimeter as the vege garden but a different area. Give its area.",
-          "mode": "teacher",
+          "mode": "auto",
           "key": "Any rectangle with length + width = 13 m except 8 × 5, e.g. 10 m × 3 m = 30 m², 7 m × 6 m = 42 m², 12 m × 1 m = 12 m².",
           "boxes": [
             {"id": "len", "label": "Length", "kind": "measure", "unit": "m"},
             {"id": "wid", "label": "Width", "kind": "measure", "unit": "m"},
             {"id": "area", "label": "Area", "kind": "measure", "unit": "m²"}
           ],
-          "notes": "Shows understanding that shapes with the same perimeter can have different areas. Right when length + width = 13, it isn't 8 × 5, and the area is length × width."
+          "notes": "Shows understanding that shapes with the same perimeter can have different areas. The app marks it right when length + width = 13, it isn't 8 × 5, and the area is length × width; the teacher can override (James, 1 Dec 2026).",
+          "check": {"kind": "rectangle", "halfPerimeter": 13, "not": [8, 5]}
         }
       ]
     },

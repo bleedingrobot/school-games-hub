@@ -30,7 +30,7 @@ describe('maths assessments content', () => {
           expect(['auto', 'choice', 'teacher', 'paper']).toContain(p.mode);
           expect(p.key.length, p.id).toBeGreaterThan(0);
           expect(new Set(p.boxes.map((b) => b.id)).size, p.id).toBe(p.boxes.length);
-          if (p.mode === 'auto')
+          if (p.mode === 'auto' && !p.check)
             for (const b of p.boxes) expect(b.accept?.length || b.anyOf?.length || b.range, `${p.id}:${b.id}`).toBeTruthy();
           // A typed answer flagged as a misconception must never be one the key accepts.
           for (const b of p.boxes)

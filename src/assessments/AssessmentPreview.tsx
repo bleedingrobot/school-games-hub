@@ -229,6 +229,15 @@ function QuestionCard({
             <p className="asmt-part__key">
               <span>Key:</span> {part.key}
             </p>
+            {part.check && (
+              <p className="asmt-part__key">
+                <span>Marked by rule:</span>{' '}
+                {part.check.kind === 'sequence'
+                  ? `each number is ${part.check.step} more than the one before (any start)`
+                  : `length + width = ${part.check.halfPerimeter}, not ${part.check.not.join(' × ')}, and area = length × width`}
+                . You can change the mark.
+              </p>
+            )}
             <Boxes part={part} />
             {part.notes && (
               <p className="asmt-part__notes">
