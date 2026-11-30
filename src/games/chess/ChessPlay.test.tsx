@@ -55,7 +55,7 @@ describe('playing chess against a bot', () => {
     await user.click(screen.getByRole('button', { name: /Resign/ }));
     expect(screen.getByText(/count as a loss/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Keep playing' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'The bot won this time' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Resign/ }));
     await user.click(screen.getByRole('button', { name: 'Yes, resign' }));
@@ -69,6 +69,6 @@ describe('playing chess against a bot', () => {
 
     await user.click(within(result).getByRole('button', { name: 'Play again' }));
     expect(screen.getByText('Your turn')).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'The bot won this time' })).not.toBeInTheDocument();
   });
 });

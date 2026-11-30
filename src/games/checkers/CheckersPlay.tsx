@@ -29,6 +29,7 @@ import { BOT_DESCRIPTIONS } from './bot';
 import { CHECKERS_BOTS } from './botPictures';
 import { startCheckersBot, type CheckersBot } from './botThread';
 import { Board } from './Board';
+import { CheckersWindow } from './CheckersWindow';
 import { Captured, pretty } from './moveText';
 
 /** The bot always waits at least this long, so its moves don't appear instantly. */
@@ -239,237 +240,242 @@ export function CheckersPlay({ level }: { level: BotLevel }) {
   // ---------- Before a game: pick the bot and a colour ----------
   if (!game) {
     return (
-      <section className="chess-setup" aria-labelledby="setup-title" ref={rootRef}>
-        <h1 id="setup-title" className="page-title">
-          🔴 Checkers vs bot
-        </h1>
-        <div className="chess-setup__card">
-          <BotLevelPicker
-            name="checkers-level"
-            legend="Pick your bot"
-            value={level}
-            onChange={(next) => setParams({ bot: next }, { replace: true })}
+      <CheckersWindow>
+          <section className="chess-setup" aria-labelledby="setup-title" ref={rootRef}>
+            <h1 id="setup-title" className="page-title">
+              🔴 Checkers vs bot
+            </h1>
+            <div className="chess-setup__card">
+              <BotLevelPicker
+                name="checkers-level"
+                legend="Pick your bot"
+                value={level}
+                onChange={(next) => setParams({ bot: next }, { replace: true })}
+              />
+              <div className="chess-setup__bot has-pic">
+                <BotPortrait key={level} pictures={CHECKERS_BOTS} level={level} big />
+                <p>
+                  <strong>{levelInfo.label} bot:</strong> {BOT_DESCRIPTIONS[level]}
+                </p>
+              </div>
+              <fieldset className="level-picker">
+                <legend>Your pieces</legend>
+                <div className="level-picker__options">
+                  {(
+                    [
+                      ['red', 'Red (you go first)'],
+                      ['white', 'White'],
+                      ['random', 'Surprise me'],
+                    ] as const
+                  ).map(([value, text]) => (
+                    <label key={value} className="level-picker__option">
+                      <input
+                        type="radio"
+                        name="checkers-colour"
+                        value={value}
+                        checked={colourChoice === value}
+                        onChange={() => setColourChoice(value)}
+                      />
+                      <span>{text}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <button type="button" className="button button--play chess-setup__start" data-key="enter" onClick={start}>
+                <span aria-hidden="true">▶</span> Start game
+              </button>
+              <div className="chess-setup__help">
+                <p>
+                  <strong>How to play:</strong> tap one of your pieces, then tap a dot to move it there. Pieces move
+                  diagonally forwards. Jump over the bot’s pieces to capture them.
+                </p>
+                <p>
+                  <strong>The big rule:</strong> if you can jump, you must! Reach the far side to get a crowned king, which
+                  can move backwards too.{' '}
+                  <span className="kb-hint">With a keyboard, use the arrow keys and press Enter.</span>
+                </p>
+              </div>
+            </div>
+          </section>
+        </CheckersWindow>
+      );
+    }
+
+    // ---------- During and after a game ----------
+    const judged = game.judged;
+    const studentTurn = !judged && !botsTurn;
+    const jumpRequired = studentTurn && mustCapture(position);
+    const rows: { number: number; red?: string; white?: string }[] = [];
+    played.forEach((move, i) => {
+      const row = Math.floor(i / 2);
+      rows[row] ??= { number: row + 1 };
+      rows[row][i % 2 === 0 ? 'red' : 'white'] = pretty(move.notation) + (move.crowns ? ' ♛' : '');
+    });
+    // Red moves first, so Red's moves are the even-numbered ones (counting from 0).
+    const capturedBy = (colour: Colour) =>
+      played.filter((_, i) => (i % 2 === 0 ? 'red' : 'white') === colour).reduce((n, m) => n + m.captures.length, 0);
+    const botColour: Colour = game.studentColour === 'red' ? 'white' : 'red';
+    const lastPlayed = played[played.length - 1];
+
+    let status: string;
+    if (judged) status = RESULT_HEADLINE[judged.outcome].title;
+    else if (thinking || botsTurn) status = `${levelInfo.label} bot is thinking…`;
+    else if (jumpRequired) status = 'Your turn: you must jump!';
+    else status = 'Your turn';
+
+    const headline = judged && RESULT_HEADLINE[judged.outcome];
+    const explanation = judged && ENDING_TEXT[judged.reason]?.[judged.outcome];
+
+    return (
+      <CheckersWindow>
+      <div className="chess-game" ref={rootRef}>
+        <div className="chess-game__board">
+          <Board
+            position={position}
+            orientation={game.studentColour}
+            canMove={studentTurn}
+            lastMove={lastPlayed?.path ?? null}
+            onMove={(move) => addMove(game, move.notation)}
+            onHint={setHint}
           />
-          <div className="chess-setup__bot has-pic">
-            <BotPortrait key={level} pictures={CHECKERS_BOTS} level={level} big />
-            <p>
-              <strong>{levelInfo.label} bot:</strong> {BOT_DESCRIPTIONS[level]}
-            </p>
-          </div>
-          <fieldset className="level-picker">
-            <legend>Your pieces</legend>
-            <div className="level-picker__options">
-              {(
-                [
-                  ['red', 'Red (you go first)'],
-                  ['white', 'White'],
-                  ['random', 'Surprise me'],
-                ] as const
-              ).map(([value, text]) => (
-                <label key={value} className="level-picker__option">
-                  <input
-                    type="radio"
-                    name="checkers-colour"
-                    value={value}
-                    checked={colourChoice === value}
-                    onChange={() => setColourChoice(value)}
-                  />
-                  <span>{text}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <button type="button" className="button button--play chess-setup__start" data-key="enter" onClick={start}>
-            <span aria-hidden="true">▶</span> Start game
-          </button>
-          <div className="chess-setup__help">
-            <p>
-              <strong>How to play:</strong> tap one of your pieces, then tap a dot to move it there. Pieces move
-              diagonally forwards. Jump over the bot’s pieces to capture them.
-            </p>
-            <p>
-              <strong>The big rule:</strong> if you can jump, you must! Reach the far side to get a crowned king, which
-              can move backwards too. With a keyboard, use the arrow keys and press Enter.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
-  // ---------- During and after a game ----------
-  const judged = game.judged;
-  const studentTurn = !judged && !botsTurn;
-  const jumpRequired = studentTurn && mustCapture(position);
-  const rows: { number: number; red?: string; white?: string }[] = [];
-  played.forEach((move, i) => {
-    const row = Math.floor(i / 2);
-    rows[row] ??= { number: row + 1 };
-    rows[row][i % 2 === 0 ? 'red' : 'white'] = pretty(move.notation) + (move.crowns ? ' ♛' : '');
-  });
-  // Red moves first, so Red's moves are the even-numbered ones (counting from 0).
-  const capturedBy = (colour: Colour) =>
-    played.filter((_, i) => (i % 2 === 0 ? 'red' : 'white') === colour).reduce((n, m) => n + m.captures.length, 0);
-  const botColour: Colour = game.studentColour === 'red' ? 'white' : 'red';
-  const lastPlayed = played[played.length - 1];
-
-  let status: string;
-  if (judged) status = RESULT_HEADLINE[judged.outcome].title;
-  else if (thinking || botsTurn) status = `${levelInfo.label} bot is thinking…`;
-  else if (jumpRequired) status = 'Your turn: you must jump!';
-  else status = 'Your turn';
-
-  const headline = judged && RESULT_HEADLINE[judged.outcome];
-  const explanation = judged && ENDING_TEXT[judged.reason]?.[judged.outcome];
-
-  return (
-    <div className="chess-game" ref={rootRef}>
-      <div className="chess-game__board">
-        <Board
-          position={position}
-          orientation={game.studentColour}
-          canMove={studentTurn}
-          lastMove={lastPlayed?.path ?? null}
-          onMove={(move) => addMove(game, move.notation)}
-          onHint={setHint}
-        />
-
-        <AchievementPop games={['checkers']} watch={saveStatus === 'saved' && showResult ? game?.id ?? null : null} />
-        {judged && showResult && headline && (
-          <div className="chess-result" role="dialog" aria-modal="true" aria-labelledby="result-title">
-            <div className={`chess-result__card chess-result__card--${judged.outcome}`}>
-              <div className="chess-result__emoji" aria-hidden="true">
-                {headline.emoji}
-              </div>
-              <h2 id="result-title">{headline.title}</h2>
-              {explanation && <p>{explanation}</p>}
-              <p className="chess-result__save" role="status">
-                {saveStatus === 'saving' && 'Saving your game…'}
-                {saveStatus === 'saved' && '✓ Saved to your games'}
-                {saveStatus === 'left' && 'This game was already recorded as unfinished.'}
-                {saveStatus === 'error' && (
-                  <>
-                    {saveMessage}{' '}
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => void save(game, judged.reason === 'resigned' ? 'resigned' : 'finished')}
-                    >
-                      Try again
-                    </button>
-                  </>
-                )}
-              </p>
-              <div className="chess-result__buttons">
-                <button type="button" className="button button--primary" data-key="enter" onClick={rematch} autoFocus>
-                  Rematch
-                </button>
-                <button type="button" className="button button--light" data-key="esc" onClick={() => setShowResult(false)}>
-                  Look at the board
-                </button>
-                <button type="button" className="link-button" onClick={() => setGame(null)}>
-                  Change bot or colour
-                </button>
+          <AchievementPop games={['checkers']} watch={saveStatus === 'saved' && showResult ? game?.id ?? null : null} />
+          {judged && showResult && headline && (
+            <div className="chess-result" role="dialog" aria-modal="true" aria-labelledby="result-title">
+              <div className={`chess-result__card chess-result__card--${judged.outcome}`}>
+                <div className="chess-result__emoji" aria-hidden="true">
+                  {headline.emoji}
+                </div>
+                <h2 id="result-title">{headline.title}</h2>
+                {explanation && <p>{explanation}</p>}
+                <p className="chess-result__save" role="status">
+                  {saveStatus === 'saving' && 'Saving your game…'}
+                  {saveStatus === 'saved' && '✓ Saved to your games'}
+                  {saveStatus === 'left' && 'This game was already recorded as unfinished.'}
+                  {saveStatus === 'error' && (
+                    <>
+                      {saveMessage}{' '}
+                      <button
+                        type="button"
+                        className="link-button"
+                        onClick={() => void save(game, judged.reason === 'resigned' ? 'resigned' : 'finished')}
+                      >
+                        Try again
+                      </button>
+                    </>
+                  )}
+                </p>
+                <div className="chess-result__buttons">
+                  <button type="button" className="button button--primary" data-key="enter" onClick={rematch} autoFocus>
+                    Rematch
+                  </button>
+                  <button type="button" className="button button--light" data-key="esc" onClick={() => setShowResult(false)}>
+                    Look at the board
+                  </button>
+                  <button type="button" className="link-button" onClick={() => setGame(null)}>
+                    Change bot or colour
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
-
-      <aside className="chess-game__side" aria-label="Game information">
-        <div className={`player-card${botsTurn ? ' is-turn' : ''}`}>
-          <span className="player-card__bot has-pic" aria-hidden="true">
-            <BotPortrait pictures={CHECKERS_BOTS} level={game.level} thinking={botsTurn && !judged} />
-          </span>
-          <div title={BOT_DESCRIPTIONS[game.level]}>
-            <strong>{levelInfo.label} bot</strong>
-            <span className="player-card__colour">{NAME[botColour]}</span>
-          </div>
-          <Captured count={capturedBy(botColour)} colour={game.studentColour} who="The bot" />
-        </div>
-
-        <div className={`player-card${studentTurn ? ' is-turn' : ''}`}>
-          <AvatarImage avatar={profile?.avatar} size={48} />
-          <div>
-            <strong>{profile?.display_name ?? 'You'}</strong>
-            <span className="player-card__colour">{NAME[game.studentColour]} (you)</span>
-          </div>
-          <Captured count={capturedBy(game.studentColour)} colour={botColour} who="You" />
-        </div>
-
-        <p className={`turn-status${jumpRequired ? ' is-check' : ''}`} role="status" aria-live="polite">
-          {status}
-        </p>
-        {jumpRequired && !hint && (
-          <p className="chess-note">When you can jump, you have to. The pieces that can jump are glowing.</p>
-        )}
-        {hint && !judged && (
-          <p className="chess-note" role="alert">
-            {hint}
-          </p>
-        )}
-
-        {judged ? (
-          <div className="chess-actions">
-            <button type="button" className="button button--primary" data-key="enter" onClick={rematch}>
-              Rematch
-            </button>
-            {!showResult && (
-              <button type="button" className="button button--light" onClick={() => setShowResult(true)}>
-                Show result
-              </button>
-            )}
-          </div>
-        ) : confirming ? (
-          <div className="chess-confirm" role="group" aria-label="Are you sure?">
-            <p>
-              {confirming === 'resign'
-                ? 'Give up this game? It will count as a loss.'
-                : 'Start a new game? This one will count as unfinished.'}
-            </p>
-            <div className="chess-actions">
-              <button
-                type="button"
-                className="button button--danger"
-                onClick={() => (confirming === 'resign' ? finish(game, 'resigned') : start())}
-              >
-                {confirming === 'resign' ? 'Yes, resign' : 'Yes, start again'}
-              </button>
-              <button type="button" className="button button--light" data-key="esc" onClick={() => setConfirming(null)} autoFocus>
-                Keep playing
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="chess-actions">
-            <button type="button" className="button button--light" onClick={() => setConfirming('new')}>
-              New game
-            </button>
-            <button type="button" className="button button--light" onClick={() => setConfirming('resign')}>
-              🏳️ Resign
-            </button>
-          </div>
-        )}
-
-        <section className="move-list" aria-labelledby="moves-title">
-          <h2 id="moves-title">Moves</h2>
-          {rows.length === 0 ? (
-            <p className="move-list__empty">
-              {game.studentColour === 'red' ? 'You go first. Red always starts!' : 'The bot goes first. Red always starts!'}
-            </p>
-          ) : (
-            <ol>
-              {rows.map((row) => (
-                <li key={row.number}>
-                  <span className="move-list__number">{row.number}.</span>
-                  <span>{row.red}</span>
-                  <span>{row.white ?? ''}</span>
-                </li>
-              ))}
-            </ol>
           )}
-        </section>
-      </aside>
-    </div>
+        </div>
+
+        <aside className="chess-game__side" aria-label="Game information">
+          <div className={`player-card${botsTurn ? ' is-turn' : ''}`}>
+            <span className="player-card__bot has-pic" aria-hidden="true">
+              <BotPortrait pictures={CHECKERS_BOTS} level={game.level} thinking={botsTurn && !judged} />
+            </span>
+            <div title={BOT_DESCRIPTIONS[game.level]}>
+              <strong>{levelInfo.label} bot</strong>
+              <span className="player-card__colour">{NAME[botColour]}</span>
+            </div>
+            <Captured count={capturedBy(botColour)} colour={game.studentColour} who="The bot" />
+          </div>
+
+          <div className={`player-card${studentTurn ? ' is-turn' : ''}`}>
+            <AvatarImage avatar={profile?.avatar} size={48} />
+            <div>
+              <strong>{profile?.display_name ?? 'You'}</strong>
+              <span className="player-card__colour">{NAME[game.studentColour]} (you)</span>
+            </div>
+            <Captured count={capturedBy(game.studentColour)} colour={botColour} who="You" />
+          </div>
+
+          <p className={`turn-status${jumpRequired ? ' is-check' : ''}`} role="status" aria-live="polite">
+            {status}
+          </p>
+          {jumpRequired && !hint && (
+            <p className="chess-note">When you can jump, you have to. The pieces that can jump are glowing.</p>
+          )}
+          {hint && !judged && (
+            <p className="chess-note" role="alert">
+              {hint}
+            </p>
+          )}
+
+          {judged ? (
+            <div className="chess-actions">
+              <button type="button" className="button button--primary" data-key="enter" onClick={rematch}>
+                Rematch
+              </button>
+              {!showResult && (
+                <button type="button" className="button button--light" onClick={() => setShowResult(true)}>
+                  Show result
+                </button>
+              )}
+            </div>
+          ) : confirming ? (
+            <div className="chess-confirm" role="group" aria-label="Are you sure?">
+              <p>
+                {confirming === 'resign'
+                  ? 'Give up this game? It will count as a loss.'
+                  : 'Start a new game? This one will count as unfinished.'}
+              </p>
+              <div className="chess-actions">
+                <button
+                  type="button"
+                  className="button button--danger"
+                  onClick={() => (confirming === 'resign' ? finish(game, 'resigned') : start())}
+                >
+                  {confirming === 'resign' ? 'Yes, resign' : 'Yes, start again'}
+                </button>
+                <button type="button" className="button button--light" data-key="esc" onClick={() => setConfirming(null)} autoFocus>
+                  Keep playing
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="chess-actions">
+              <button type="button" className="button button--light" onClick={() => setConfirming('new')}>
+                New game
+              </button>
+              <button type="button" className="button button--light" onClick={() => setConfirming('resign')}>
+                🏳️ Resign
+              </button>
+            </div>
+          )}
+
+          <section className="move-list" aria-labelledby="moves-title">
+            <h2 id="moves-title">Moves</h2>
+            {rows.length === 0 ? (
+              <p className="move-list__empty">
+                {game.studentColour === 'red' ? 'You go first. Red always starts!' : 'The bot goes first. Red always starts!'}
+              </p>
+            ) : (
+              <ol>
+                {rows.map((row) => (
+                  <li key={row.number}>
+                    <span className="move-list__number">{row.number}.</span>
+                    <span>{row.red}</span>
+                    <span>{row.white ?? ''}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </aside>
+      </div>
+    </CheckersWindow>
   );
 }

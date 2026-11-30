@@ -4,6 +4,7 @@ import { mustCapture, replay, startPosition, type CheckersMove, type Colour } fr
 import { FriendGameScreen, type EndingText, type MoveRow } from '../../multiplayer/FriendGameScreen';
 import type { FriendSession } from '../../multiplayer/useFriendGame';
 import { Board } from './Board';
+import { CheckersWindow } from './CheckersWindow';
 import { Captured, pretty } from './moveText';
 
 const ENDINGS: EndingText = {
@@ -56,40 +57,42 @@ export function CheckersFriendGame({ session }: { session: FriendSession }) {
   }
 
   return (
-    <FriendGameScreen
-      session={session}
-      board={
-        <Board
-          position={position}
-          orientation={myColour}
-          canMove={canMove}
-          lastMove={last?.path ?? null}
-          onMove={(m) => void move(m.notation)}
-          onHint={setHint}
-        />
-      }
-      rows={rows}
-      alert={jumpRequired ? 'Your turn: you must jump!' : null}
-      note={
-        hint ? (
-          <p className="chess-note" role="alert">
-            {hint}
-          </p>
-        ) : jumpRequired ? (
-          <p className="chess-note">When you can jump, you have to. The pieces that can jump are glowing.</p>
-        ) : null
-      }
-      endings={ENDINGS}
-      lastMoveSound={!last ? null : last.crowns ? 'alert' : last.captures.length > 0 ? 'capture' : 'move'}
-      captured={[
-        <Captured
-          key="them"
-          count={capturedBy(theirColour)}
-          colour={myColour}
-          who={session.opponent?.display_name ?? 'Your opponent'}
-        />,
-        <Captured key="me" count={capturedBy(myColour)} colour={theirColour} who="You" />,
-      ]}
-    />
+    <CheckersWindow>
+      <FriendGameScreen
+        session={session}
+        board={
+          <Board
+            position={position}
+            orientation={myColour}
+            canMove={canMove}
+            lastMove={last?.path ?? null}
+            onMove={(m) => void move(m.notation)}
+            onHint={setHint}
+          />
+        }
+        rows={rows}
+        alert={jumpRequired ? 'Your turn: you must jump!' : null}
+        note={
+          hint ? (
+            <p className="chess-note" role="alert">
+              {hint}
+            </p>
+          ) : jumpRequired ? (
+            <p className="chess-note">When you can jump, you have to. The pieces that can jump are glowing.</p>
+          ) : null
+        }
+        endings={ENDINGS}
+        lastMoveSound={!last ? null : last.crowns ? 'alert' : last.captures.length > 0 ? 'capture' : 'move'}
+        captured={[
+          <Captured
+            key="them"
+            count={capturedBy(theirColour)}
+            colour={myColour}
+            who={session.opponent?.display_name ?? 'Your opponent'}
+          />,
+          <Captured key="me" count={capturedBy(myColour)} colour={theirColour} who="You" />,
+        ]}
+      />
+    </CheckersWindow>
   );
 }
