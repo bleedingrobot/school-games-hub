@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -32,7 +32,7 @@ insert into kept select 'open', public.assessment_open((select id from made), 'y
 
 select pg_temp.ana();
 select public.assessment_join((select v ->> 'code' from kept where k = 'open'));
-select public.assessment_save(pg_temp.sit(), 'Y5.Q4a', '{"boxes": {"n": "7/16"}}', null);
+select is(public.assessment_save(pg_temp.sit(), 'Y5.Q4a', '{"boxes": {"n": "7/16"}}', null), 'ok', 'a made-up pupil saves an answer');
 
 -- ---- The review screen ----
 select pg_temp.teacher();
