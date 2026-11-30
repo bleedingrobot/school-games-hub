@@ -13,8 +13,9 @@ import { useParams, useSearchParams } from 'react-router';
 import { ASSESSMENTS, allParts, canBePaper, markerInfo, modeIn, modesFor, paperSheetParts, partLabel, strandOf, type Selection } from '../../shared/assessments';
 import { effectiveSelection, leftOut, pickSummary, type LeaveOut } from '../../shared/assessments/sitting';
 import type { AnswerBox, Assessment, Part, PartMode, Question, Strand } from '../../shared/assessments/types';
-import { deletePick, fetchClassSittings, fetchSavedPicks, openSitting, savePick, type SavedPick, type SittingRow } from './data';
+import { deletePick, fetchClassMarking, fetchClassSittings, fetchSavedPicks, openSitting, savePick, type MarkingRow, type SavedPick, type SittingRow } from './data';
 import { TeacherRun } from './TeacherRun';
+import { MarkingScreen } from './MarkingScreen';
 import { Diagram } from './diagrams';
 import { PaperSheet, PRINT_NOTE } from './PaperSheet';
 import { boxAnswer, MODE_LABEL, ModeBadge, TableView } from './parts';
@@ -33,9 +34,12 @@ const sittingTime = (iso: string) =>
 export function AssessmentPreview() {
   const { classId = '' } = useParams<{ classId: string }>();
   const [params, setParams] = useSearchParams();
+  const back = () => setParams({ a: params.get('a') ?? 'y5' }, { replace: true });
+  const mark = Number(params.get('mark'));
+  if (Number.isSafeInteger(mark) && mark > 0) return <MarkingScreen sitting={mark} onBack={back} />;
   const run = Number(params.get('run'));
   if (Number.isSafeInteger(run) && run > 0) {
-    return <TeacherRun sitting={run} onBack={() => setParams({ a: params.get('a') ?? 'y5' }, { replace: true })} />;
+    return <TeacherRun sitting={run} onBack={back} onMark={() => setParams({ a: params.get('a') ?? 'y5', mark: String(run) })} />;
   }
   return <AssessmentPicker classId={classId} />;
 }
@@ -164,9 +168,11 @@ function AssessmentPicker({ classId }: { classId: string }) {
 
   // ---- Running it ----
   const [sittings, setSittings] = useState<SittingRow[]>([]);
+  const [toMark, setToMark] = useState<MarkingRow[]>([]);
   useEffect(() => {
     if (!classId) return;
     fetchClassSittings(classId).then(setSittings, () => setSittings([]));
+    fetchClassMarking(classId).then(setToMark, () => setToMark([]));
   }, [classId]);
   const [starting, setStarting] = useState(false);
   const [startProblem, setStartProblem] = useState('');
@@ -220,6 +226,21 @@ function AssessmentPicker({ classId }: { classId: string }) {
               {s.assessment === 'y6' ? 'Year 6' : 'Year 5'}, started {sittingTime(s.openedAt)}, {s.pupils} joined.{' '}
               <button type="button" className="button" onClick={() => setParams({ a: s.assessment, run: String(s.id) })}>
                 Open
+              </button>
+            </p>
+          ))}
+        </details>
+      )}
+
+      {toMark.length > 0 && (
+        <details className="asmt-marking" open={toMark.some((s) => !s.open && s.pupils > 0)}>
+          <summary>Mark answers ({toMark.length} {toMark.length === 1 ? 'sitting' : 'sittings'})</summary>
+          {toMark.map((s) => (
+            <p key={s.id}>
+              {s.assessment === 'y6' ? 'Year 6' : 'Year 5'}, {sittingTime(s.openedAt)}, {s.pupils} {s.pupils === 1 ? 'pupil' : 'pupils'}
+              {s.open ? ' (still running)' : ''}.{' '}
+              <button type="button" className="button button--primary" onClick={() => setParams({ a: s.assessment, mark: String(s.id) })}>
+                Mark
               </button>
             </p>
           ))}

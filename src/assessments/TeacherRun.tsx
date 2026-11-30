@@ -18,7 +18,7 @@ const QUIET_MS = 90_000;
 
 const PRINTING = 'asmt-printing';
 
-export function TeacherRun({ sitting, onBack }: { sitting: number; onBack: () => void }) {
+export function TeacherRun({ sitting, onBack, onMark }: { sitting: number; onBack: () => void; onMark?: () => void }) {
   const [view, setView] = useState<TeacherView | null>(null);
   const [problem, setProblem] = useState('');
   const [ending, setEnding] = useState(false);
@@ -102,6 +102,11 @@ export function TeacherRun({ sitting, onBack }: { sitting: number; onBack: () =>
         <strong>
           {view.pupils.length} joined · {finished} finished · {parts.length} parts
         </strong>
+        {onMark && view.pupils.length > 0 && (
+          <button type="button" className="button button--primary" onClick={onMark}>
+            Mark answers
+          </button>
+        )}
         <button type="button" className="button button--light" onClick={print} disabled={sheet.length === 0}>
           Print paper sheet ({sheet.length})
         </button>

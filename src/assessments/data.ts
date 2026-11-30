@@ -4,6 +4,7 @@
  * who is asking; no table is read directly.
  */
 import type { PartMode } from '../../shared/assessments/types';
+import { MARKS, type AutoMark, type Flag, type Mark } from '../../shared/assessments/marking';
 import { readAnswers, type PartAnswer } from '../../shared/assessments/sitting';
 import { supabase } from '../lib/supabase';
 import { FriendlyError } from '../data/profile';
@@ -204,4 +205,105 @@ export async function handIn(sitting: number): Promise<SaveResult> {
   const { data, error } = await supabase.rpc('assessment_hand_in', { target: sitting });
   if (error) fail(error, 'We couldn’t hand it in. Try again.');
   return result(data);
+}
+
+// ---- Marking (stage 3) ----
+
+export interface MarkingRow {
+  id: number;
+  assessment: 'y5' | 'y6';
+  open: boolean;
+  openedAt: string;
+  parts: number;
+  pupils: number;
+  teacherMarks: number;
+  waiting: number;
+}
+
+/** The class's sittings to mark, the last 120 days. */
+export async function fetchClassMarking(classId: string): Promise<MarkingRow[]> {
+  const { data, error } = await supabase.rpc('assessment_class_marking', { target_class: classId });
+  if (error || !Array.isArray(data)) fail(error, 'We couldn’t load this class’s assessments.');
+  return (data as Record<string, unknown>[]).map((s) => ({
+    id: Number(s.id),
+    assessment: assessmentOf(s.assessment),
+    open: s.open === true,
+    openedAt: text(s.openedAt),
+    parts: Number(s.parts) || 0,
+    pupils: Number(s.pupils) || 0,
+    teacherMarks: Number(s.teacherMarks) || 0,
+    waiting: Number(s.waiting) || 0,
+  }));
+}
+
+export interface StoredMark {
+  auto: AutoMark | null;
+  flags: Flag[];
+  mark: Mark | null;
+}
+
+export interface Review {
+  id: number;
+  assessment: 'y5' | 'y6';
+  code: string;
+  open: boolean;
+  openedAt: string;
+  chosen: string[];
+  modes: Record<string, PartMode>;
+  pupils: { id: string; name: string; realName: string; handedInAt: string | null }[];
+  answers: Record<string, Record<string, PartAnswer>>;
+  marks: Record<string, Record<string, StoredMark>>;
+}
+
+const markOf = (v: unknown): Mark | null => (typeof v === 'string' && (MARKS as readonly string[]).includes(v) ? (v as Mark) : null);
+const flagsOf = (v: unknown): Flag[] =>
+  Array.isArray(v)
+    ? v.flatMap((f) => (f && typeof f === 'object' && typeof (f as Flag).why === 'string' ? [{ box: text((f as Flag).box), answer: text((f as Flag).answer), why: (f as Flag).why }] : []))
+    : [];
+
+/** Everything the review screen needs for one sitting. */
+export async function fetchReview(sitting: number): Promise<Review> {
+  const { data, error } = await supabase.rpc('assessment_review', { target: sitting });
+  if (error || !data || typeof data !== 'object') fail(error, 'We couldn’t load the answers.');
+  const d = data as Record<string, unknown>;
+  const answers: Review['answers'] = {};
+  for (const [pupil, a] of Object.entries((d.answers as Record<string, unknown>) ?? {})) answers[pupil] = readAnswers(a);
+  const marks: Review['marks'] = {};
+  for (const [pupil, parts] of Object.entries((d.marks as Record<string, Record<string, Record<string, unknown>>>) ?? {})) {
+    marks[pupil] = {};
+    for (const [part, m] of Object.entries(parts ?? {})) {
+      const auto = m?.auto === 'waiting' ? 'waiting' : markOf(m?.auto);
+      marks[pupil][part] = { auto, flags: flagsOf(m?.flags), mark: markOf(m?.mark) };
+    }
+  }
+  return {
+    id: Number(d.id),
+    assessment: assessmentOf(d.assessment),
+    code: text(d.code),
+    open: d.open === true,
+    openedAt: text(d.openedAt),
+    chosen: ids(d.chosen),
+    modes: modesOf(d.modes),
+    pupils: (Array.isArray(d.pupils) ? (d.pupils as Record<string, unknown>[]) : []).map((p) => ({
+      id: text(p.id),
+      name: text(p.name) || 'A pupil',
+      realName: text(p.realName),
+      handedInAt: typeof p.handedInAt === 'string' ? p.handedInAt : null,
+    })),
+    answers,
+    marks,
+  };
+}
+
+/** Keep the app's marks and the misconceptions they found (only rows that changed are sent). */
+export async function recordAutoMarks(sitting: number, rows: { pupil: string; part: string; auto: AutoMark; flags: Flag[] }[]): Promise<void> {
+  if (!rows.length) return;
+  const { error } = await supabase.rpc('assessment_record_auto', { target: sitting, auto_rows: rows });
+  if (error) fail(error, 'The app’s marks weren’t saved.');
+}
+
+/** The teacher's mark for one part of one pupil; null goes back to the app's mark. */
+export async function setTeacherMark(sitting: number, pupil: string, part: string, mark: Mark | null): Promise<void> {
+  const { error } = await supabase.rpc('assessment_set_mark', { target: sitting, who: pupil, part_id: part, new_mark: mark });
+  if (error) fail(error, 'That mark wasn’t saved. Try again.');
 }

@@ -107,6 +107,9 @@
 .asmt-sheet__foot { font-size: 8.5pt; color: #444; text-align: right; padding-top: 2mm !important; }
 
 /* Stage 2: the picker's saved choices, switches and Start; the teacher screen while it runs. */
+.asmt-marking { background: #eff6ff; border: 2px solid #2563eb; border-radius: 12px; padding: 6px 14px; margin-bottom: 12px; }
+.asmt-marking > summary { cursor: pointer; font-weight: 800; }
+.asmt-marking .button { width: auto; padding: 4px 14px; min-height: 0; }
 .asmt-running { background: #ecfdf5; border: 2px solid #16a34a; border-radius: 12px; padding: 4px 14px; margin-bottom: 12px; }
 .asmt-running .button { width: auto; padding: 4px 14px; min-height: 0; }
 .asmt-saved, .asmt-switches, .asmt-strands { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }

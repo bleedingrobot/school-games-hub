@@ -212,6 +212,23 @@ const assessmentAnswers: Record<string, (a: Row) => unknown> = {
     return asmtSitting.open ? 'ok' : 'closed';
   },
   assessment_hand_in: () => 'ok',
+  assessment_class_marking: () => [{ id: 41, assessment: 'y5', open: false, openedAt: asmtAgo(3600), parts: 8, pupils: 3, teacherMarks: 1, waiting: 4 }],
+  assessment_review: () => ({
+    ...asmtSitting, open: false, openedAt: asmtAgo(3600),
+    pupils: [
+      { id: 'a', name: 'Speedy Otter 27', realName: 'ana.m', handedInAt: asmtAgo(100) },
+      { id: 'b', name: 'Brave Kea 4', realName: 'ben.t', handedInAt: asmtAgo(90) },
+      { id: 'c', name: 'Clever Tui 12', realName: 'cara.w', handedInAt: null },
+    ],
+    answers: {
+      a: { 'Y5.Q1a': { boxes: { n: '406 250' } }, 'Y5.Q1b': { boxes: { order: '98 760, 99 999, 100 950, 109 500' } }, 'Y5.Q2d': { boxes: { decimal: '.47', fraction: '47/100' } }, 'Y5.Q5a': { paper: true }, 'Y5.Q13a': { paper: true }, 'Y5.Q27a': { boxes: { pick: 'certain' } } },
+      b: { 'Y5.Q1a': { boxes: { n: '4006250' } }, 'Y5.Q2d': { boxes: { decimal: '4.7', fraction: '47/100' } }, 'Y5.Q5a': { paper: true }, 'Y5.Q27a': { boxes: { pick: 'likely' } } },
+      c: { 'Y5.Q1a': { boxes: { n: '406,250' } } },
+    },
+    marks: { a: { 'Y5.Q5a': { auto: 'waiting', flags: [], mark: 'correct' } } },
+  }),
+  assessment_record_auto: (a) => (Array.isArray(a.auto_rows) ? a.auto_rows.length : 0),
+  assessment_set_mark: () => null,
 };
 function asmtPupil() {
   return { id: 41, assessment: asmtSitting.assessment, chosen: asmtSitting.chosen, modes: asmtSitting.modes, open: asmtSitting.open, handedIn: false, atPart: null, answers: Object.fromEntries(Object.entries(asmtAnswers).filter(([, v]) => v)) };
