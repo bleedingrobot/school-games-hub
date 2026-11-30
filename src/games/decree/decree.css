@@ -227,3 +227,92 @@ img.rd-portrait--big { height: 170px; }
   .rd--play .rd-hall { margin: 0 -10px; padding: 10px 10px 18px; }
   .rd--art .rd-hero { flex-basis: 140px; }
 }
+
+/* ---------------------------------------------------------------- a phone on its side (James, 30 Nov 2026)
+   Royal Decree plays sideways on a phone (the throne room is a wide painting). Everything fits the screen with no
+   scrolling: the Hub row, the year road and the meters sit in a slim strip on the painting's top, and the villager's
+   card stands beside the two choices, so the choice buttons are always on screen. The start and ending screens keep
+   the painting on the left and their panel on the right, with its main button pinned at the panel's foot. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .rd { padding: 6px 10px 8px; gap: 4px; }
+  .rd-head { position: static; }
+  .rd-head h1:not(.question__title) { display: none; }
+  .rd-hubbtns .rd-btn { min-height: 44px; padding: 2px 10px; }
+  .rd-trial { font-size: 0.72rem; padding: 1px 8px; }
+
+  /* the throne room */
+  .rd--play {
+    overflow: hidden; padding: 6px 10px 0; gap: 4px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch;
+  }
+  .rd--play > .rd-head { grid-column: 1; grid-row: 1; width: auto; margin: 0; }
+  .rd--play > .rd-head .rd-trial { display: none; }
+  .rd--play > .rd-road { grid-column: 2; grid-row: 1; width: auto; margin: 0; flex-wrap: nowrap; font-size: 0.9rem; }
+  .rd--play > .rd-meters { grid-column: 1 / -1; grid-row: 2; padding: 2px 8px; gap: 0 10px; grid-template-columns: repeat(4, 1fr); }
+  .rd--play > .rd-hall { grid-column: 1 / -1; grid-row: 3; }
+  .rd--play > :not(.rd-head, .rd-road, .rd-meters, .rd-hall) { grid-column: 1 / -1; }
+  .rd-road__dots { flex-wrap: nowrap; overflow: hidden; }
+  .rd-dot { width: 8px; height: 8px; }
+  .rd-meter { grid-template-columns: 20px 1fr auto; padding: 0 2px; }
+  .rd-meter svg { width: 20px; height: 20px; }
+  .rd-meter__name { font-size: 0.78rem; }
+  .rd-meter__track { height: 7px; }
+  .rd--play .rd-hall {
+    min-height: 0; margin: 0 -10px; padding: 6px 10px 8px; overflow: hidden;
+    flex-direction: row; align-items: center; justify-content: center; gap: 10px;
+  }
+  .rd--play .rd-ruler { left: 0; height: 92%; max-height: none; }
+  .rd-hall > .rd-tip { flex: 0 1 290px; align-self: center; max-height: 100%; overflow-y: auto; padding: 6px 10px; font-size: 0.86rem; line-height: 1.3; }
+  .rd-hall > .rd-tip .rd-tip__face { display: none; }
+  .rd-hall > .rd-tip .rd-tour__buttons { flex-wrap: nowrap; }
+  .rd-hall > .rd-tip .rd-btn { padding: 4px 10px; font-size: 0.88rem; }
+  .rd--play .rd-deal { flex: 0 1 620px; width: auto; min-width: 0; max-height: 100%; flex-direction: row; align-items: stretch; gap: 10px; }
+  .rd-deal .rd-card {
+    flex: 1 1 0; min-width: 0; padding: 6px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'face who' 'face text'; align-content: center; column-gap: 10px; text-align: left; overflow-y: auto;
+  }
+  .rd-deal .rd-card > .rd-portrait { grid-area: face; align-self: center; }
+  .rd-deal .rd-card > .rd-card__who { grid-area: who; margin: 0 0 2px !important; }
+  .rd-deal .rd-card > .rd-card__text { grid-area: text; }
+  .rd-deal .rd-card > .rd-soft { grid-column: 1 / -1; margin: 4px 0 0; }
+  .rd-card__text { font-size: 1rem; line-height: 1.35; }
+  .rd-card__lean { top: 6px; }
+  .rd--play img.rd-portrait--big { height: min(150px, 34vh); }
+  .rd--play .rd-portrait--big { width: auto; }
+  .rd--play .rd-portrait--badge.rd-portrait--big { width: 64px; height: 64px; }
+  .rd-deal .rd-choices { flex: 0 0 clamp(150px, 26vw, 210px); flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+  .rd-deal .rd-choices .rd-btn { flex: 1 1 0; max-width: none; min-height: 56px; }
+  .rd--play .rd-after { width: min(460px, 100%); padding: 8px 14px; max-height: 100%; overflow-y: auto; }
+  .rd--play .rd-after .rd-portrait { height: 64px; }
+  .rd-bubble { margin: 4px 0 8px !important; font-size: 1rem; }
+
+  /* the start and the endings: painting left, panel right, its main button always in view */
+  .rd--art:not(.rd--play) {
+    overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(330px, 52%); grid-template-rows: auto minmax(0, 1fr);
+    padding: 6px 10px 8px; column-gap: 12px;
+  }
+  .rd--art:not(.rd--play) > .rd-head { grid-column: 1 / -1; }
+  .rd--art:not(.rd--play) > .rd-hero { grid-column: 1; grid-row: 2; min-height: 0; }
+  .rd--art:not(.rd--play) > .rd-panel { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; padding: 8px 12px 0; }
+  .rd--art:not(.rd--play) > :not(.rd-head, .rd-hero, .rd-panel) { grid-column: 1 / -1; }
+  .rd--art .rd-panel > p:first-child { font-size: 0.86rem; line-height: 1.3; margin-bottom: 4px; }
+  .rd--art .rd-panel h3 { margin-top: 2px; font-size: 1rem; }
+  .rd--art .rd-looks { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .rd--art .rd-look { flex: 0 0 58px; height: 72px; }
+  .rd--art .rd-actions { gap: 6px; }
+  .rd--art .rd-actions .rd-btn { padding: 6px 12px; font-size: 0.95rem; }
+  .rd--art .rd-actions { position: sticky; bottom: 0; z-index: 1; margin: 6px -12px 0; padding: 6px 12px 8px; background: rgba(255, 255, 255, 0.97); }
+  .rd--art .rd-btn--big { font-size: 1.05rem; }
+  .rd-ending { font-size: 1rem; }
+  /* text screens: their Back button stays on screen */
+  .rd:not(.rd--art) .rd-panel > .rd-btn--hot:last-child { position: sticky; bottom: 6px; }
+}
+/* An upright phone: Hale's tutorial box stays short, so the choices below it stay on screen. */
+@media (max-width: 480px) {
+  .rd-hall > .rd-tip { padding: 6px 10px; font-size: 0.88rem; }
+  .rd-hall > .rd-tip .rd-tip__face { width: 34px; height: 34px; }
+  .rd--play img.rd-portrait--big { height: 90px; }
+  .rd--play .rd-head h1:not(.question__title) { display: none; }
+  .rd--play .rd-hall { padding-top: 8px; gap: 8px; }
+  .rd--play .rd-card { padding: 8px 12px; }
+}
