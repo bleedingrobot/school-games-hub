@@ -1,6 +1,7 @@
 import { useSound } from '../../sound';
 import { useReadAloud } from '../../speech';
 import { VOICE_ON_BY_DEFAULT } from './voice';
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
 /**
  * Bond Match fills the whole window, over the hub's bar (game guide "Full window"), so the way back to the hub, Bella's
@@ -28,6 +29,7 @@ export function HubButtons({ hub = true }: { hub?: boolean }) {
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="sr-only">Sound</span>
       </button>
+      <PhoneFullScreenButton className="bm-hubbtn bm-hubbtn--round" />
     </span>
   );
 }

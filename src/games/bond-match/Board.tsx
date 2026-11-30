@@ -1,11 +1,25 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import type { Card as DeckCard } from '../../../shared/bond-match/deck';
 import { Card, type CardArt } from './Card';
 import { cardBack, cardStone, fx, type Glass } from './art';
 import { TEXT } from './strings';
 
 /** Four cards across (two for a board of four), so Small is 3 rows, Medium 4 and Large 5, and a card stays big on a phone. */
-export const columnsFor = (cards: number): number => (cards <= 4 ? 2 : 4);
+export const columnsFor = (cards: number, sideways = false): number => (cards <= 4 ? 2 : sideways && cards > 16 ? 5 : 4);
+
+/** A phone held sideways (short and wide): the Large board goes five across so it fits the height. */
+const SIDEWAYS = '(max-height: 520px) and (orientation: landscape)';
+function useSideways(): boolean {
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(SIDEWAYS).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(SIDEWAYS);
+    const change = () => setOn(mq.matches);
+    mq.addEventListener?.('change', change);
+    return () => mq.removeEventListener?.('change', change);
+  }, []);
+  return on;
+}
 
 interface Props {
   cards: readonly DeckCard[];
@@ -43,7 +57,7 @@ export function Board({ cards, matched, pairedWith, matchNo, shown, reducedMotio
   };
   // Two cards up that aren't a pair: the mismatch on show. They give a little wobble.
   const missing = shown.length === 2;
-  const cols = columnsFor(cards.length);
+  const cols = columnsFor(cards.length, useSideways());
   const rows = Math.ceil(cards.length / cols);
   const [focus, setFocus] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
