@@ -341,7 +341,7 @@ begin
     raise exception 'This assessment is full.' using errcode = '55000';
   end if;
   insert into public.assessment_takers (sitting, pupil) values (s.id, auth.uid())
-  on conflict (sitting, pupil) do update set seen_at = now();
+  on conflict on constraint assessment_takers_pkey do update set seen_at = now();
   return public.assessment_pupil_state(s.id);
 end;
 $$;
@@ -387,7 +387,7 @@ begin
       raise exception 'That answer is too long.' using errcode = '22023';
     end if;
     insert into public.assessment_answers (sitting, pupil, part, answer) values (target, auth.uid(), assessment_save.part, answer)
-    on conflict (sitting, pupil, part) do update set answer = excluded.answer, saved_at = now();
+    on conflict on constraint assessment_answers_pkey do update set answer = excluded.answer, saved_at = now();
   end if;
   return 'ok';
 end;
