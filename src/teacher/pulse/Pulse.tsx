@@ -166,9 +166,9 @@ function GamesTable({ pulse, switches }: { pulse: Pulse; switches: Record<string
     </thead>
   );
   return (
-    <section className="panel pulse-panel" aria-labelledby="pulse-games">
+    <details className="panel pulse-panel pulse-fold">
+      <summary className="pulse-fold__summary"><h2 id="pulse-games" className="panel__title">Every game and activity ({rows.length})</h2></summary>
       <div className="pulse-panel__head">
-        <h2 id="pulse-games" className="panel__title">Every game and activity ({rows.length})</h2>
         <label className="pulse-sort">
           Order{' '}
           <select value={sort} onChange={(e) => setSort(e.target.value as 'group' | 'week')}>
@@ -202,7 +202,7 @@ function GamesTable({ pulse, switches }: { pulse: Pulse; switches: Record<string
           )}
         </table>
       </div>
-    </section>
+    </details>
   );
 }
 
@@ -211,8 +211,8 @@ function LiveTable({ pulse }: { pulse: Pulse }) {
   const rows = LIVE_GAMES.map((g) => ({ g, s: byId.get(g.id) }));
   rows.sort((a, b) => (b.s?.sessions ?? 0) - (a.s?.sessions ?? 0));
   return (
-    <section className="panel pulse-panel" aria-labelledby="pulse-live">
-      <h2 id="pulse-live" className="panel__title">Class Live games ({LIVE_GAMES.length})</h2>
+    <details className="panel pulse-panel pulse-fold">
+      <summary className="pulse-fold__summary"><h2 id="pulse-live" className="panel__title">Class Live games ({LIVE_GAMES.length})</h2></summary>
       <p className="pulse-note">Whole-class games run from a teacher’s big screen. A session is one game opened for a class; pupils are those who joined.</p>
       <div className="pulse-scroll">
         <table className="pulse-table">
@@ -244,15 +244,15 @@ function LiveTable({ pulse }: { pulse: Pulse }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </details>
   );
 }
 
 function AnswersPanel({ pulse }: { pulse: Pulse }) {
   const total = pulse.answers.reduce((n, a) => n + a.answered, 0);
   return (
-    <section className="panel pulse-panel" aria-labelledby="pulse-answers">
-      <h2 id="pulse-answers" className="panel__title">Maths answers by kind</h2>
+    <details className="panel pulse-panel pulse-fold">
+      <summary className="pulse-fold__summary"><h2 id="pulse-answers" className="panel__title">Maths answers by kind</h2></summary>
       <div className="pulse-scroll">
         <table className="pulse-table">
           <thead>
@@ -277,15 +277,15 @@ function AnswersPanel({ pulse }: { pulse: Pulse }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </details>
   );
 }
 
 function ClassesPanel({ pulse, mine }: { pulse: Pulse; mine: string | null }) {
   const classes = pulse.classes.filter((c) => c.students > 0);
   return (
-    <section className="panel pulse-panel" aria-labelledby="pulse-classes">
-      <h2 id="pulse-classes" className="panel__title">Classes this week</h2>
+    <details className="panel pulse-panel pulse-fold">
+      <summary className="pulse-fold__summary"><h2 id="pulse-classes" className="panel__title">Classes this week</h2></summary>
       <div className="pulse-scroll">
         <table className="pulse-table">
           <thead>
@@ -314,7 +314,7 @@ function ClassesPanel({ pulse, mine }: { pulse: Pulse; mine: string | null }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </details>
   );
 }
 
@@ -382,17 +382,18 @@ export function TeacherPulse() {
         <DailyChart days={pulse.daily} />
       </section>
 
+      {/* The long tables start folded (UI review): the tiles and the daily chart are what most teachers look at. */}
       <GamesTable pulse={pulse} switches={switches} />
       <LiveTable pulse={pulse} />
       <AnswersPanel pulse={pulse} />
       <ClassesPanel pulse={pulse} mine={classId} />
-      <section className="panel pulse-panel" aria-labelledby="pulse-hours">
-        <h2 id="pulse-hours" className="panel__title">When pupils play (last four weeks)</h2>
+      <details className="panel pulse-panel pulse-fold">
+        <summary className="pulse-fold__summary"><h2 id="pulse-hours" className="panel__title">When pupils play (last four weeks)</h2></summary>
         <p className="pulse-note">
           <span className="pulse-key pulse-key--weekday" /> school days <span className="pulse-key pulse-key--weekend" /> weekends
         </p>
         <HoursChart hours={pulse.hours} />
-      </section>
+      </details>
     </div>
   );
 }

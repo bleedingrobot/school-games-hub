@@ -60,7 +60,7 @@
 /* Who changed it last: quiet, under the control. */
 .setting__changed {
   color: var(--ink-soft);
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
 }
 p.setting__changed {
   margin: 0 0 8px;

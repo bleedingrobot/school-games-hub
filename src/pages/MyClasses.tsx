@@ -975,7 +975,7 @@ function ModePicker({
             <input type="radio" name={name} checked={value === m.value} onChange={() => onChange(m.value)} />
             <span>
               <strong>{m.label}</strong>
-              {!compact && <>: {m.detail}</>}
+              {!compact && <small className="level-picker__detail">{m.detail}</small>}
             </span>
           </label>
         ))}

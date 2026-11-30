@@ -43,7 +43,7 @@
 .pulse-tile__note {
   margin-top: 2px;
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
 }
 .pulse-panel {
   min-width: 0;
@@ -64,7 +64,7 @@
 }
 .pulse-change {
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   white-space: nowrap;
 }
 .pulse-change--up {
@@ -89,13 +89,13 @@
 }
 .pulse-table thead th {
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   white-space: nowrap;
 }
 .pulse-table__group th {
   padding-top: 16px;
   color: var(--ink-soft);
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -114,7 +114,7 @@
 .pulse-game__tag,
 .pulse-sub {
   color: var(--ink-soft);
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   font-weight: 400;
 }
 .pulse-tag {
@@ -123,7 +123,7 @@
   border-radius: 999px;
   background: #fef3c7;
   color: #92400e;
-  font-size: 0.7rem;
+  font-size: max(12.5px, 0.7rem);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -131,7 +131,7 @@
 .pulse-off {
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   font-weight: 600;
 }
 .pulse-on {
@@ -161,7 +161,7 @@
   justify-content: space-between;
   gap: 8px;
   color: var(--ink-soft);
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
 }
 .pulse-hours {
   display: flex;
@@ -190,7 +190,7 @@
 }
 .pulse-hours__label {
   color: var(--ink-soft);
-  font-size: 0.7rem;
+  font-size: max(12.5px, 0.7rem);
 }
 .pulse-key {
   display: inline-block;
@@ -224,4 +224,27 @@
 }
 .pulse-refresh:hover {
   background: var(--tint-hover);
+}
+
+/* Folded tables: the heading is the button. */
+.pulse-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.pulse-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.pulse-fold > summary::before {
+  content: '▸';
+  color: var(--ink-soft);
+  transition: transform 0.15s;
+}
+.pulse-fold[open] > summary::before {
+  transform: rotate(90deg);
+}
+.pulse-panel__head .pulse-fold__summary {
+  flex: 1;
 }

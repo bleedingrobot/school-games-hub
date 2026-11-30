@@ -416,6 +416,7 @@ function ClassMapPanel({ classId, name }: { classId: string; name: string }) {
                   type="button"
                   className="progress__look"
                   data-look={l}
+                  data-zero={lookCounts[l] === 0 || undefined}
                   aria-pressed={look === l}
                   onClick={() => setLook(look === l ? null : l)}
                 >

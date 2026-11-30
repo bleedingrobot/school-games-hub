@@ -3,8 +3,8 @@
 
 .teacher-head {
   display: grid;
-  gap: 10px;
-  padding: 16px 20px 0;
+  gap: 6px;
+  padding: 10px 16px 0;
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
@@ -17,15 +17,18 @@
 }
 .teacher-head__name {
   margin: 0;
-  font-size: 1.8rem;
+  font-size: 1.45rem;
   color: var(--ink);
 }
 .teacher-head__not-mine {
   font-size: 1rem;
   color: var(--ink-soft);
 }
+.teacher-head__switch {
+  margin-left: auto;
+}
 .teacher-head__switch select {
-  min-height: 44px;
+  min-height: 38px;
   padding: 6px 10px;
   border: 2px solid var(--line);
   border-radius: 10px;
@@ -37,10 +40,18 @@
 .teacher-head__facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 4px 14px;
   margin: 0;
   color: var(--ink-soft);
+  font-size: 0.9rem;
   font-weight: 600;
+}
+.teacher-head__back {
+  margin-left: auto;
+  font-weight: 700;
+}
+.teacher-head--admin {
+  padding-bottom: 10px;
 }
 
 /* The tabs sit on the header's bottom edge; on a phone they wrap onto a second line, so every tab stays in sight. */
@@ -48,17 +59,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 4px;
-  margin: 0 -20px;
-  padding: 0 20px;
+  margin: 0 -16px;
+  padding: 0 12px;
   border-top: 1px solid var(--line);
 }
 .teacher-tabs__tab,
 .teacher-subtabs__tab {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 14px;
-  border-bottom: 4px solid transparent;
+  min-height: 40px;
+  padding: 0 11px;
+  border-bottom: 3px solid transparent;
   color: var(--ink-soft);
   font-weight: 700;
   text-decoration: none;
@@ -79,9 +90,11 @@
 
 .teacher-subtabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 4px;
+  flex-wrap: nowrap;
+  gap: 0 2px;
   padding: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
   border-radius: var(--radius);
   background: var(--card);
 }
@@ -154,4 +167,172 @@
   background: #2fb35a;
   opacity: 1;
   box-shadow: 0 0 0 3px rgba(47, 179, 90, 0.2);
+}
+
+/* ---------- Teacher type scale and layout (UI review, 1 Dec 2026) ----------
+   TeacherShell puts .teacher-ui on <html> on every teacher page but Class Live, so everything sized in rem gets smaller:
+   14.5px body text, ~16px panel headings, ~21px class name. Pupils' pages keep 17px. */
+html.teacher-ui {
+  font-size: 14.5px;
+}
+html.teacher-ui main {
+  max-width: 1290px;
+}
+html.teacher-ui .teacher {
+  max-width: 1240px;
+  gap: 14px;
+}
+html.teacher-ui .teacher .panel {
+  padding: 14px 16px;
+  border-radius: 16px;
+  gap: 10px;
+}
+html.teacher-ui .teacher h2 {
+  font-size: 1.15rem;
+}
+html.teacher-ui .teacher h3 {
+  font-size: 1.02rem;
+}
+html.teacher-ui .teacher-subtabs__tab {
+  min-height: 36px;
+  font-size: 0.93rem;
+}
+/* Notes that used to sit as bold white text on the red page: now a quiet line on a card, like the panels. */
+.teacher-shell .teacher__classes-link {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.teacher-shell .teacher__classes-link a {
+  color: var(--brand-dark);
+}
+/* Tables in the teacher area: slimmer rows. */
+html.teacher-ui .teacher td,
+html.teacher-ui .teacher th {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+/* Big forms and lists use two columns on a laptop. */
+.teacher-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .teacher-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.teacher-cols > * {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+/* With a mouse (laptops), switches and buttons can be smaller; iPads keep 44px targets. */
+@media (pointer: fine) {
+  html.teacher-ui .teacher .setting-switch {
+    min-height: 32px;
+  }
+  html.teacher-ui .teacher .setting-switch__track {
+    width: 40px;
+    height: 22px;
+  }
+  html.teacher-ui .teacher .setting-switch__knob {
+    width: 16px;
+    height: 16px;
+  }
+  html.teacher-ui .teacher .setting__about-button {
+    width: 32px;
+    height: 32px;
+    margin: -4px 0;
+  }
+  html.teacher-ui .teacher .button {
+    min-height: 36px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+@media (pointer: fine) {
+  html.teacher-ui .teacher .setting-switch[aria-checked='true'] .setting-switch__knob {
+    transform: translateX(18px);
+  }
+}
+/* Game switches on Today: tighter gaps between games. */
+html.teacher-ui .game-switches__game + .game-switches__game {
+  margin-top: 10px;
+  padding-top: 8px;
+}
+html.teacher-ui .game-switches__name {
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+}
+/* The Class Live card on Today: one slim row. */
+html.teacher-ui .panel.cl-today .cl-today__title {
+  font-size: 1.25rem;
+}
+html.teacher-ui .panel.cl-today a.cl-today__go {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+/* Class set-up: the class's sections flow into two columns on a laptop, so the page is half as long. */
+@media (min-width: 1100px) {
+  .teacher-shell .class-panel {
+    display: block;
+    columns: 2;
+    column-gap: 28px;
+  }
+  .teacher-shell .class-panel__section {
+    break-inside: avoid;
+    margin-bottom: 16px;
+  }
+  .teacher-shell .class-panel__section:first-child {
+    padding-top: 12px;
+  }
+}
+html.teacher-ui .class-panel h3 {
+  font-size: 1.02rem;
+}
+/* A count chip with nobody in it steps back (UI review: a row of "0 …" chips). */
+.progress__look[data-zero]:not([aria-pressed='true']) {
+  opacity: 0.5;
+}
+
+/* The Warp code's "What the code does" on a white card (its picker was made for dark cards: white on white). */
+.teacher .level-picker__option span {
+  min-height: 40px;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.teacher .level-picker__option:hover span {
+  background: var(--tint-hover, rgba(0, 0, 0, 0.04));
+}
+.teacher .level-picker__option input:checked + span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.level-picker__detail {
+  display: block;
+  font-size: max(12.5px, 0.8rem);
+  font-weight: 500;
+}
+
+/* Link buttons in a bar or a card head keep their own width (they stretched across the whole card). */
+.students-bar > .button,
+.badges__actions .button,
+.badges__head > .button {
+  width: auto;
+}
+.badges__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

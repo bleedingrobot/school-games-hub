@@ -285,6 +285,8 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
                 <th role="columnheader" scope="colgroup" colSpan={school ? 2 : 5}>
                   <div className="games-table__group-head">
                     <span>{title}</span>
+                    {/* Said once here, not under every game (UI review). */}
+                    {group === 'no-maths' && !school && <span className="games-table__quiet">one switch for all four (Non-maths games on Today)</span>}
                     <span className="games-table__group-count">{loadedAll ? `${onCount} of ${games.length} on` : '…'}</span>
                     {switchable.length > 0 && confirming !== group && (
                       <span className="games-table__group-buttons">
@@ -432,7 +434,6 @@ function GameRow({
               save={(on) => saveNonMathsGames(on, classId)}
               onSaved={nonMaths.onSaved}
             />
-            <span className="games-table__quiet">On with Non-maths games</span>
           </>
         ) : (
           <span className="games-table__quiet">always</span>

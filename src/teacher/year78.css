@@ -61,7 +61,7 @@
   font-weight: 700;
 }
 .y78__year {
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   font-weight: 700;
   opacity: 0.7;
   margin-left: 6px;
@@ -69,4 +69,20 @@
 .y78__eg {
   font-size: 0.88rem;
   opacity: 0.75;
+}
+
+/* UI review: one line per skill (examples cut short, in full on hover), two columns on a laptop, strand switch by its name. */
+.y78__group-head {
+  justify-content: flex-start;
+}
+.y78__list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+}
+.y78__row label {
+  padding: 6px 10px;
+}
+.y78__eg {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

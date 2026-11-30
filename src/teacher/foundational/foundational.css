@@ -6,7 +6,7 @@
   margin: 0 0 10px;
   padding: 0;
   list-style: none;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
 }
 .fg__legend li {
   display: flex;
@@ -26,7 +26,7 @@
 .fg__table {
   border-collapse: separate;
   border-spacing: 2px;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   width: max-content;
   min-width: 100%;
 }
@@ -39,7 +39,7 @@
   font-weight: 700;
   text-align: center;
   padding: 4px 6px;
-  font-size: 0.78rem;
+  font-size: max(12.5px, 0.78rem);
   line-height: 1.2;
   max-width: 110px;
 }
@@ -71,7 +71,7 @@
   border-radius: 8px;
   background: #f1f5f9;
   color: var(--ink);
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   cursor: pointer;
 }
 .fg__nudge button:hover:not(:disabled) {
@@ -100,7 +100,7 @@
 .fg__real {
   display: block;
   color: var(--ink-soft);
-  font-size: 0.75rem;
+  font-size: max(12.5px, 0.75rem);
   overflow-wrap: anywhere;
 }
 .fg__cell {
@@ -127,7 +127,7 @@
   height: 24px;
 }
 .fg__part {
-  font-size: 0.65rem;
+  font-size: max(12.5px, 0.65rem);
   font-weight: 600;
 }
 :is(.fg__mark, .fg__swatch)[data-level='off'] {
@@ -161,7 +161,7 @@
   background: #fde68a;
   color: #713f12;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   font-weight: 800;
   cursor: pointer;
 }
@@ -186,7 +186,7 @@
   display: flex;
   gap: 6px;
   align-items: baseline;
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
 }
 .fg__bang {
   flex: none;
@@ -197,7 +197,7 @@
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 0.75rem;
+  font-size: max(12.5px, 0.75rem);
   background: #fde68a;
   color: #713f12;
 }

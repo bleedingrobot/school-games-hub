@@ -99,7 +99,7 @@ export function Year78Taught() {
                       <span className="y78__name">
                         {s.label} <span className="y78__year">Year {s.year}</span>
                       </span>
-                      <span className="y78__eg">{examples(s.id)}</span>
+                      <span className="y78__eg" title={examples(s.id)}>{examples(s.id)}</span>
                     </label>
                   </li>
                 ))}

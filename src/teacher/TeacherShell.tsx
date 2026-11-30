@@ -88,11 +88,44 @@ function ShellBody({ inAddress, mode, isAdmin }: { inAddress: string | null; mod
   if (inAddress && inAddress !== classId) return <Navigate to={`${pathFor(classId!, sectionOf(pathname))}${search}`} replace />;
   return (
     <div className="teacher teacher-shell">
-      <TeacherHeader isAdmin={isAdmin} />
+      <TeacherUiScale />
+      {mode === 'admin' ? <AdminHeader /> : <TeacherHeader isAdmin={isAdmin} />}
       <Suspense fallback={<div className="loading" role="status" data-page-loading>Loading…</div>}>
         <Outlet />
       </Suspense>
     </div>
+  );
+}
+
+/**
+ * Teacher pages use a smaller type scale than the pupils' hub (teacher-shell.css: html.teacher-ui), so more fits on a laptop.
+ * Class Live is left out: it is the projector's big-screen page.
+ */
+function TeacherUiScale() {
+  const { pathname } = useLocation();
+  const on = !/\/classlive\/?$/.test(pathname);
+  useEffect(() => {
+    if (!on) return;
+    document.documentElement.classList.add('teacher-ui');
+    return () => document.documentElement.classList.remove('teacher-ui');
+  }, [on]);
+  return null;
+}
+
+/** /teacher/admin is about the whole school, so it has its own header (not a class's), with a way back to the class. */
+function AdminHeader() {
+  const { current, classId } = useTeacherClass();
+  return (
+    <header className="teacher-head teacher-head--admin">
+      <div className="teacher-head__top">
+        <h1 className="teacher-head__name">School admin</h1>
+        {current && classId && (
+          <NavLink to={pathFor(classId)} className="teacher-head__back">
+            ← Back to {current.name}
+          </NavLink>
+        )}
+      </div>
+    </header>
   );
 }
 
@@ -137,18 +170,19 @@ function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
             </>
           )}
         </h1>
+        {/* One row: the class, its facts, then the class picker on the right (the review asked for a slimmer header). */}
+        <p className="teacher-head__facts">
+          <span>
+            {current.members} student{current.members === 1 ? '' : 's'}
+          </span>
+          <span>
+            Code {prettyCode(current.warp_code)}
+            {current.warp_mode === 'off' ? ' (off)' : current.warp_mode === 'ask' ? ' (asks you first)' : ''}
+          </span>
+          <OnlineNowFact classId={classId} members={current.members} />
+        </p>
         <TeacherClassPicker />
       </div>
-      <p className="teacher-head__facts">
-        <span>
-          {current.members} student{current.members === 1 ? '' : 's'}
-        </span>
-        <span>
-          Code {prettyCode(current.warp_code)}
-          {current.warp_mode === 'off' ? ' (off)' : current.warp_mode === 'ask' ? ' (asks you first)' : ''}
-        </span>
-        <OnlineNowFact classId={classId} members={current.members} />
-      </p>
       <nav className="teacher-tabs" aria-label="Teacher pages">
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.end} className="teacher-tabs__tab">
