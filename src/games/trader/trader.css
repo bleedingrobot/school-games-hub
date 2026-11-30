@@ -969,3 +969,49 @@
 .st-planet--quest:not(.st-planet--next) { opacity: 0.85; }
 @keyframes st-next-pulse { from { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.45), 0 0 12px #4ade80; } to { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0.25), 0 0 26px #4ade80; } }
 @media (prefers-reduced-motion: reduce) { .st-planet.st-planet--next { animation: none; } }
+
+/* ——— A phone on its side (James, 30 Nov 2026) ———
+   The top strip and the tabs took two thirds of a 330 px tall screen. Sideways on a phone the strip becomes a slim
+   column down the left (two stats to a row), the tabs sit in one row along the panel's top, and the panels get the
+   whole height. First Flight's bubble sits over the panel side, not the stats. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .st-root { --st-rail: clamp(196px, 28vw, 240px); }
+  .st-hud {
+    top: 0; bottom: 0; right: auto; width: var(--st-rail);
+    display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 5px;
+    padding: max(6px, env(safe-area-inset-top, 0px)) 6px 6px max(6px, env(safe-area-inset-left, 0px));
+    overflow-y: auto; overscroll-behavior: contain;
+    background: linear-gradient(90deg, rgba(6, 10, 24, 0.94), rgba(6, 10, 24, 0.8));
+    border-right: 1px solid var(--st-line);
+  }
+  .st-hud > .st-btn--small { min-height: 44px; padding: 2px 8px; justify-content: center; }
+  .st-hud__cap { justify-self: start; }
+  .st-hud__place, .st-hud > .st-btn--small:has(+ .st-hud__place) { grid-column: 1 / -1; }
+  .st-hud__moon { min-width: 0; overflow: hidden; }
+  .st-hud__place { margin: 0; }
+  .st-hud__place strong { font-size: 0.98rem; }
+  .st-hud__place .st-soft { font-size: 0.78rem; }
+  .st-hud__item { min-height: 32px; padding: 2px 8px; font-size: 0.82rem; gap: 4px; justify-content: center; }
+  .st-hud__item[data-coach='hud-jumps'] { padding: 2px 4px; }
+  .st-hud__item .st-soft { display: none; }
+  .st-dots { gap: 2px; }
+  .st-dots i { width: 5px; height: 12px; }
+  .st-hud__help { justify-content: center; }
+  .stf-goal__text { display: none; }
+  .st-main, .st-main--wide, .st-main--forge {
+    top: 0 !important; left: var(--st-rail); right: 0; width: auto;
+    padding: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) 8px 8px; gap: 6px;
+  }
+  .st-root[data-phase='fight'] .st-main { top: auto !important; max-height: 64%; }
+  .st-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 4px; scrollbar-width: none; flex: none; }
+  .st-main > .st-tabs { position: sticky; top: -6px; z-index: 6; margin: -6px -8px 0; padding: 6px 8px 4px; background: linear-gradient(180deg, rgba(6, 10, 24, 0.96) 70%, rgba(6, 10, 24, 0)); }
+  .st-main .st-coach { top: 48px; }
+  .st-main .st-hold__ship { max-height: 30vh; width: auto; margin: 0 auto; }
+  .st-tab { flex: none; min-height: 44px; padding: 4px 8px; font-size: 0.8rem; }
+  .st-panel { padding: 8px 12px 10px; }
+  .st-h { font-size: 1.15rem; }
+  .st-flight { left: calc(var(--st-rail) + 8px); right: 8px; width: auto; transform: none; }
+  .st-flight.st-flight--small { left: auto; }
+  .st-help { left: calc(var(--st-rail) + 6px); }
+  .st-title { left: 0; }
+}

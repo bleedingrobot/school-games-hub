@@ -5,6 +5,7 @@
  * maths check), and send them together with the next trade that has a check, the next jump, or when the pupil leaves.
  * Maths questions come from the pupil's own focus, in order, and the server marks each answer.
  */
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTraderKeys } from './keys';
 import { useSound } from '../../sound';
@@ -923,6 +924,7 @@ function Hud({ goal, t, holdAfter, jumpsPerDay, unlimited, planet, government, o
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="st-sr">Sound</span>
       </button>
+      <PhoneFullScreenButton className="st-btn st-btn--small" />
       {captain ? (
         <button type="button" className="st-hud__cap" onClick={onCaptain} disabled={!onCaptain} aria-label="Your captain: change captain">
           <CaptainFace id={captain} size={40} />
