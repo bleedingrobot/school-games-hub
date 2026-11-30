@@ -21,6 +21,7 @@ import {
 } from '../../data/monsters';
 import { useGameKeys } from '../../kit';
 import { HubButtons } from './HubButtons';
+import { useAutoFullScreen } from './fullScreen';
 import { StartScreen } from './StartScreen';
 import { loadWorldSettings, saveWorldSettings, type WorldSettings } from './world/settings';
 import { WorldGame } from './world/WorldGame';
@@ -65,6 +66,8 @@ export function MonstersPlay() {
   const packs = useRef(new Map<TopicId, ReturnType<typeof makePack>>());
   // The student's maths ladder: every question comes from it, as in the other games (James, 26 Nov 2026).
   const [ladder, setLadder] = useState<MyLadder | null>(null);
+  // On a phone the first tap hides the status bar (full screen); leaving the game leaves it.
+  useAutoFullScreen();
 
   useEffect(() => {
     let current = true;
