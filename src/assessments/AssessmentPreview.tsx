@@ -27,6 +27,9 @@ function everyPart(a: Assessment): Set<string> {
   return new Set(allParts(a).map((r) => r.part.id));
 }
 
+const sittingTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-NZ', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+
 export function AssessmentPreview() {
   const { classId = '' } = useParams<{ classId: string }>();
   const [params, setParams] = useSearchParams();
@@ -181,6 +184,7 @@ function AssessmentPicker({ classId }: { classId: string }) {
 
   const noPaper = sheet.length === 0;
   const running = sittings.filter((s) => s.open);
+  const ended = sittings.filter((s) => !s.open);
   const markerName = (id: string) => {
     const strand = markerInfo(id)?.strand;
     return strand ? `${id} (${strand})` : id;
@@ -207,6 +211,19 @@ function AssessmentPicker({ classId }: { classId: string }) {
             </p>
           ))}
         </div>
+      )}
+      {ended.length > 0 && (
+        <details className="asmt-ended">
+          <summary>Ended in the last 2 days ({ended.length})</summary>
+          {ended.map((s) => (
+            <p key={s.id}>
+              {s.assessment === 'y6' ? 'Year 6' : 'Year 5'}, started {sittingTime(s.openedAt)}, {s.pupils} joined.{' '}
+              <button type="button" className="button" onClick={() => setParams({ a: s.assessment, run: String(s.id) })}>
+                Open
+              </button>
+            </p>
+          ))}
+        </details>
       )}
 
       <div className="asmt__years" role="tablist" aria-label="Assessment">
