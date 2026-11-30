@@ -19,8 +19,10 @@ import {
   wizardAnswer,
   wizardHere,
   wizardPrize,
+  shopStopped,
   type Shop,
 } from './engine';
+import { freeUntilOf, nzDayEnd } from './server';
 
 const T0 = 1_800_000_000_000;
 const withCoins = (coins: number, extra: Partial<Shop> = {}): Shop => ({ ...newShop(T0), coins, ...extra });
@@ -55,6 +57,21 @@ describe('Potion Shop rules', () => {
     let full = shop;
     for (let i = 0; i < 100; i++) full = rightAnswer(full);
     expect(full.magic).toBe(MAGIC_CAP);
+    // A day with all 100 right answers done: no bubble can wake the shop, so slow speed goes on to the end of that NZ day
+    // (even with the 8 hours used up), and only the time after that counts towards the 8 hours.
+    const dayEnd = nzDayEnd('2026-11-30');
+    expect(new Date(dayEnd).toISOString()).toBe('2026-11-30T11:00:00.000Z');
+    expect(nzDayEnd('2026-06-30')).toBe(Date.UTC(2026, 5, 30, 12));
+    expect(freeUntilOf({ day: '2026-11-30', rightToday: 99 })).toBe(0);
+    const stuck: Shop = { ...shop, magic: 0, slowUsed: SLOW_CAP, at: dayEnd - 3600_000 };
+    expect(advance(stuck, dayEnd - 1800_000).coins).toBe(stuck.coins);
+    expect(shopStopped(stuck)).toBe(true);
+    const free = freeUntilOf({ day: '2026-11-30', rightToday: 100 });
+    expect(shopStopped(stuck, free)).toBe(false);
+    expect(advance(stuck, dayEnd - 1800_000, free).coins).toBeCloseTo(stuck.coins + rate * SLOW_SPEED * 1800);
+    const nextDay = advance({ ...stuck, slowUsed: 0 }, dayEnd + 24 * 3600_000, free);
+    expect(nextDay.coins).toBeCloseTo(stuck.coins + rate * SLOW_SPEED * (3600 + SLOW_CAP));
+    expect(shopStopped(nextDay, free)).toBe(true);
   });
 
   it('a kind opens only after the one before, and dear or odd buys are refused', () => {

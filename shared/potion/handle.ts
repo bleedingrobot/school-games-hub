@@ -13,7 +13,7 @@ import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type
 import { nzDate } from '../kit/dayArc';
 import { QUESTION_BATCH } from './config';
 import { advance, newShop, parseActions, parseShop, type Shop } from './engine';
-import { takeTurn, type Batch, type Kept } from './server';
+import { freeUntilOf, takeTurn, type Batch, type Kept } from './server';
 
 /** What is saved for a pupil: the kept turn state plus the guide flag. */
 export interface Saved extends Kept {
@@ -48,6 +48,8 @@ export interface ShopView {
   /** Server time when this was worked out (the browser animates from it). */
   serverNow: number;
   rightToday: number;
+  /** Slow speed doesn't stop before this (ms, server time): the end of a day with all its right answers done. 0 if none. */
+  freeUntil: number;
   guideSeen: boolean;
 }
 
@@ -105,6 +107,7 @@ const view = (saved: Saved, version: number, now: number): ShopView => ({
   question: publicQuestion((saved.batch as Batch).list[saved.slot], saved.slot),
   serverNow: now,
   rightToday: saved.day === nzDate(new Date(now)) ? saved.rightToday : 0,
+  freeUntil: freeUntilOf(saved),
   guideSeen: saved.guideSeen,
 });
 
@@ -128,7 +131,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
   const moved = (): Result => ({ status: 409, body: { error: 'Your shop is open somewhere else too. Showing the newest.', code: 'moved' } });
 
   if (body.type === 'load' || body.type === 'guide-seen') {
-    let next: Saved = { ...had, shop: advance(had.shop, now), guideSeen: had.guideSeen || body.type === 'guide-seen' };
+    let next: Saved = { ...had, shop: advance(had.shop, now, freeUntilOf(had)), guideSeen: had.guideSeen || body.type === 'guide-seen' };
     if (!next.batch || next.slot >= next.batch.list.length) {
       const batch = await newBatch(services, player);
       if (!batch) return BUSY;
