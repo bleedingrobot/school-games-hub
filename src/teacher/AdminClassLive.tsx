@@ -43,11 +43,6 @@ function daysText(days: number[]): string {
   return runs.join(', ');
 }
 
-function summary(t: ClassLiveTime): string {
-  const level = t.level ? ` · ${cap(t.level)}` : '';
-  return `${daysText(t.days)} ${t.at} · ${GAMES[t.activity]}${level} · ${t.length} min · needs ${t.min} players · pop-up ${t.open} min before · ${t.on ? 'On' : 'Off'}`;
-}
-
 const blank = (): ClassLiveTime => ({
   id: null, days: [1, 2, 3, 4, 5], at: '12:40', activity: 'serpent', length: 5, min: 6, open: 3, host: 'Games Hub', level: 'gold', on: true,
 });
@@ -192,40 +187,68 @@ export function AdminClassLive() {
       ) : times.length === 0 ? (
         <p className="panel__empty">No times yet.</p>
       ) : (
-        <ul className="acl-list">
-          {times.map((t) => (
-            <li key={t.id} className="acl-row">
-              <span>{summary(t)}</span>
-              <span className="acl-row__actions">
-                {removing === t.id ? (
-                  <span role="alertdialog" aria-label="Remove this time">
-                    Remove this time?{' '}
-                    <button
-                      type="button"
-                      className="button button--primary"
-                      autoFocus
-                      onClick={() => {
-                        setRemoving(null);
-                        void run(() => removeClassLiveTime(t.id as number), 'Removed.');
-                      }}
-                    >
-                      Remove
-                    </button>{' '}
-                    <button type="button" className="button button--light-outline" onClick={() => setRemoving(null)}>Cancel</button>
-                  </span>
-                ) : (
-                  <>
-                    <button type="button" className="button button--light-outline" disabled={busy} onClick={() => setEditing(t)}>Edit</button>
-                    <button type="button" className="button button--light-outline" disabled={busy} aria-pressed={t.on} onClick={() => void save({ ...t, on: !t.on })}>
-                      {t.on ? 'Turn off' : 'Turn on'}
-                    </button>
-                    <button type="button" className="button button--light-outline" disabled={busy} onClick={() => setRemoving(t.id)}>Remove</button>
-                  </>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+        // A table, one time a row (UI review: a long line of "·"s was hard to scan).
+        <div className="acl-scroll">
+          <table className="acl-table">
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Game</th>
+                <th scope="col">Length</th>
+                <th scope="col">Players</th>
+                <th scope="col">Pop-up</th>
+                <th scope="col">On</th>
+                <th scope="col">
+                  <span className="sr-only">Change</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {times.map((t) => (
+                <tr key={t.id} className={t.on ? undefined : 'acl-row--off'}>
+                  <th scope="row">
+                    {daysText(t.days)} {t.at}
+                  </th>
+                  <td>
+                    {GAMES[t.activity]}
+                    {t.level && <span className="acl-level"> · {cap(t.level)}</span>}
+                  </td>
+                  <td>{t.length} min</td>
+                  <td>{t.min}+</td>
+                  <td>{t.open} min before</td>
+                  <td>{t.on ? 'On' : 'Off'}</td>
+                  <td className="acl-row__actions">
+                    {removing === t.id ? (
+                      <span role="alertdialog" aria-label="Remove this time">
+                        Remove this time?{' '}
+                        <button
+                          type="button"
+                          className="button button--primary"
+                          autoFocus
+                          onClick={() => {
+                            setRemoving(null);
+                            void run(() => removeClassLiveTime(t.id as number), 'Removed.');
+                          }}
+                        >
+                          Remove
+                        </button>{' '}
+                        <button type="button" className="button button--light-outline" onClick={() => setRemoving(null)}>Cancel</button>
+                      </span>
+                    ) : (
+                      <>
+                        <button type="button" className="button button--light-outline" disabled={busy} onClick={() => setEditing(t)}>Edit</button>
+                        <button type="button" className="button button--light-outline" disabled={busy} aria-pressed={t.on} onClick={() => void save({ ...t, on: !t.on })}>
+                          {t.on ? 'Turn off' : 'Turn on'}
+                        </button>
+                        <button type="button" className="button button--light-outline" disabled={busy} onClick={() => setRemoving(t.id)}>Remove</button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {editing ? (
         <TimeForm key={editing.id ?? 'new'} start={editing} busy={busy} onSave={(t) => void save(t)} onCancel={() => setEditing(null)} />

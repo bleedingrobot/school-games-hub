@@ -22,12 +22,13 @@
   background: var(--surface);
 }
 /* Words read better on the left and in plain weight; the numbers stay centred. */
-.hardest__table th:nth-child(-n + 3),
-.hardest__table td:nth-child(-n + 3) {
+.hardest__table th:nth-child(1),
+.hardest__table td:nth-child(1),
+.hardest__table th:nth-child(5),
+.hardest__table td:nth-child(5) {
   text-align: left;
 }
-.hardest__table td:nth-child(2),
-.hardest__table td:nth-child(3) {
+.hardest__table td:nth-child(5) {
   font-weight: 600;
 }
 .hardest__wrong { display: block; font-weight: 400; font-size: 0.85em; }
@@ -35,4 +36,13 @@
 .hardest__table tbody th {
   font-size: 1rem;
   font-weight: 600;
+}
+.hardest__topic {
+  display: block;
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: max(12.5px, 0.85em);
+}
+.hardest__table td:nth-child(2) {
+  font-weight: 800;
 }

@@ -233,3 +233,14 @@
 .admin-feedback__done {
   font-weight: 700;
 }
+
+.admin__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.admin__title-row .panel__title {
+  flex: 1;
+}

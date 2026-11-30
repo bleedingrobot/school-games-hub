@@ -6,3 +6,11 @@
 .acl-days { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; }
 .acl-days legend { padding: 0; margin-bottom: 0.25rem; }
 .acl-day { display: inline-flex; flex-direction: row; align-items: center; gap: 0.25rem; }
+.acl-scroll { overflow-x: auto; margin: 1rem 0; }
+.acl-table { width: 100%; min-width: 640px; border-collapse: collapse; }
+.acl-table th, .acl-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; }
+.acl-table thead th { color: var(--ink-soft); font-size: max(12.5px, 0.85rem); }
+.acl-table td.acl-row__actions { display: table-cell; text-align: right; }
+.acl-table td.acl-row__actions .button { margin-left: 4px; }
+.acl-level { color: var(--ink-soft); }
+.acl-row--off { color: var(--ink-soft); }

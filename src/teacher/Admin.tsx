@@ -555,18 +555,18 @@ export function AdminTeachers() {
 
   return (
     <>
-      <div className="students-bar">
-        <span />
-        <label className="students-hide">
-          <input type="checkbox" checked={hideReal} onChange={(e) => setHideReal(e.target.checked)} />
-          Hide real names
-        </label>
-      </div>
       <section className="panel" aria-labelledby="admin-teachers-title">
-        <h2 id="admin-teachers-title" className="panel__title">
-          Teachers
-          {data && <span className="panel__count">{data.length}</span>}
-        </h2>
+        {/* The checkbox sits on the heading's row, not in a panel of its own (UI review). */}
+        <div className="admin__title-row">
+          <h2 id="admin-teachers-title" className="panel__title">
+            Teachers
+            {data && <span className="panel__count">{data.length}</span>}
+          </h2>
+          <label className="students-hide">
+            <input type="checkbox" checked={hideReal} onChange={(e) => setHideReal(e.target.checked)} />
+            Hide real names
+          </label>
+        </div>
         {failed ? (
           <p className="panel__empty">{failed}</p>
         ) : !data ? (

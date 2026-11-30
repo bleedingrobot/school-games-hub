@@ -239,6 +239,8 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
       <div className="games-summary">
         <p className="games-summary__count" aria-live="polite">
           On for {className}: <strong>{counts.ready ? `${counts.on} of ${counts.total} games` : '…'}</strong>
+          {/* Each switch still has its own ?, but it only shows on the row under the mouse (UI review: a column of ?s). */}
+          <span className="games-summary__help"> · Point at a game for its <strong>?</strong></span>
         </p>
         <div className="games-summary__show" role="group" aria-label="Show games">
           <span className="games-summary__show-label" aria-hidden="true">

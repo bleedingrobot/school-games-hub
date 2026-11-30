@@ -97,6 +97,8 @@ export function teacherRoutes() {
           <Route path="classes" element={<AdminClasses />} />
           <Route path="students" element={<AdminStudents />} />
           <Route path="teachers" element={<AdminTeachers />} />
+          {/* Pulse is about the whole school, so a school admin finds it here (UI review); other teachers keep the class tab. */}
+          <Route path="pulse" element={<Suspense fallback={loading}><TeacherPulse /></Suspense>} />
           <Route path="defaults" element={<AdminDefaults />} />
           {classliveOn() && <Route path="classlive" element={<AdminClassLive />} />}
           <Route path="year" element={<AdminYear />} />
