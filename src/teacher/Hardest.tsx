@@ -102,12 +102,12 @@ function HardestTable({ classId, className, games }: { classId: string; classNam
                 <caption className="sr-only">Hardest questions in {className}</caption>
                 <thead>
                   <tr>
+                    {/* UI review: the numbers sit next to the question; the topic is under the game. */}
                     <th scope="col">Question</th>
-                    <th scope="col">Game</th>
-                    <th scope="col">Topic</th>
                     <th scope="col">Right</th>
                     <th scope="col">Asked</th>
                     <th scope="col">Students</th>
+                    <th scope="col">Game</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -117,11 +117,13 @@ function HardestTable({ classId, className, games }: { classId: string; classNam
                         {r.question}
                         {r.commonWrong && <span className="hardest__wrong"> Class often answers {r.commonWrong}</span>}
                       </th>
-                      <td>{r.gameName}</td>
-                      <td>{r.topic ?? '–'}</td>
                       <td>{percentRight(r)}</td>
                       <td>{r.attempts}</td>
                       <td>{r.students}</td>
+                      <td>
+                        {r.gameName}
+                        {r.topic && <span className="hardest__topic">{r.topic}</span>}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

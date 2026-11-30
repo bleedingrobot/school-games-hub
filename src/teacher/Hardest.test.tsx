@@ -39,8 +39,8 @@ describe('HardestQuestions', () => {
     expect(await screen.findByRole('heading', { name: 'Hardest questions in Room 12' })).toBeInTheDocument();
     const rows = (await screen.findAllByRole('row')).slice(1);
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent('7 × 8Maths MonstersTimes tables20%103');
-    expect(rows[1]).toHaveTextContent('6 × 6Gem Keep–60%103');
+    expect(rows[0]).toHaveTextContent('7 × 820%103Maths MonstersTimes tables');
+    expect(rows[1]).toHaveTextContent('6 × 660%103Gem Keep');
   });
 
 });

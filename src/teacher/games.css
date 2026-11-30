@@ -387,3 +387,19 @@
   text-transform: none;
   font-weight: 600;
 }
+
+/* With a mouse, each row's "?" shows when you point at the row (or tab to it), so the table isn't a column of question
+   marks. Touch screens keep them all showing, and so does the help line's hint. */
+.games-summary__help {
+  display: none;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+@media (pointer: fine) {
+  .games-summary__help {
+    display: inline;
+  }
+  .games-table__table tbody tr:not(:hover):not(:focus-within) .setting__about-button:not([aria-expanded='true']) {
+    opacity: 0;
+  }
+}

@@ -8,7 +8,7 @@
  *   /teacher/:classId/maths      Maths: Focus, Skill map, Skipped questions
  *   /teacher/:classId/quests     Quests (weekly class quests: start one, every pupil's days)
  *   /teacher/:classId/games      Games (the Games table; /games/:gameId is a game's settings on a narrow screen)
- *   /teacher/:classId/pulse      Pulse (the whole school's use of the hub, live: every game, counts only)
+ *   /teacher/:classId/pulse      Pulse (the whole school's use of the hub, live: every game, counts only); an admin's is under Admin
  *   /teacher/:classId/setup      Class set-up (the class's My classes panel)
  *   /teacher/admin               Admin (school admins only: Overview, Classes, Students, Teachers, New class settings, Class Live times, End of year)
  *
@@ -103,7 +103,8 @@ function ShellBody({ inAddress, mode, isAdmin }: { inAddress: string | null; mod
  */
 function TeacherUiScale() {
   const { pathname } = useLocation();
-  const on = !/\/classlive\/?$/.test(pathname);
+  // Only a class's Class Live page (the projector); Admin's Class Live times is an ordinary teacher page.
+  const on = !/^\/teacher\/(?!admin\/)[^/]+\/classlive\/?$/.test(pathname);
   useEffect(() => {
     if (!on) return;
     document.documentElement.classList.add('teacher-ui');
@@ -155,7 +156,8 @@ function TeacherHeader({ isAdmin }: { isAdmin: boolean }) {
     // Class Showdown is part of the Class Live page when that is on (James, 24 Nov 2026).
     ...(showdownOn() && !classliveOn() ? [{ to: pathFor(classId, 'showdown'), label: 'Class Showdown' }] : []),
     ...(classliveOn() ? [{ to: pathFor(classId, 'classlive'), label: 'Class Live' }] : []),
-    { to: pathFor(classId, 'pulse'), label: 'Pulse' },
+    // A school admin finds Pulse under Admin (it is about the whole school); other teachers keep it here.
+    ...(isAdmin ? [] : [{ to: pathFor(classId, 'pulse'), label: 'Pulse' }]),
     { to: pathFor(classId, 'setup'), label: 'Class set-up' },
   ];
   return (
@@ -301,7 +303,7 @@ export function TeacherMaths() {
   );
 }
 
-/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), End of year, Question feedback. */
+/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Pulse, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), End of year, Question feedback. */
 export function TeacherAdmin() {
   const { profile } = useAuth();
   if (profile?.school_admin !== true) {
@@ -317,6 +319,9 @@ export function TeacherAdmin() {
       <nav className="teacher-subtabs" aria-label="Admin">
         <NavLink to="/teacher/admin" end className="teacher-subtabs__tab">
           Overview
+        </NavLink>
+        <NavLink to="/teacher/admin/pulse" className="teacher-subtabs__tab">
+          Pulse
         </NavLink>
         <NavLink to="/teacher/admin/classes" className="teacher-subtabs__tab">
           Classes
