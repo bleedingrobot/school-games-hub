@@ -145,34 +145,36 @@ export function Victory({ phase, before, after, caught, questions, loot = [], on
           ))}
         </div>
       )}
-      <h2 className="mv-title" data-text={title}>{title}</h2>
-      {phase === 'lost' && <p className="mv-note">Your monsters are tired, so you hurry back to rest. They’re healed, and you keep everything.</p>}
-      {caught && (
-        <div className="mv-caught">
-          <MonsterArt species={caught} size={130} />
-          <strong>{nameOf(caught)} is yours!</strong>
-        </div>
-      )}
-      {earners.length > 0 && (
-        <ul className="mv-cards">
-          {earners.map(({ b, a }, i) => (
-            <ExpCard key={i} before={b} after={a} delay={500 + i * 350} timeScale={timeScale} onLevelUp={onLevelUp} />
-          ))}
-        </ul>
-      )}
-      {loot.length > 0 && (
-        <ul className="mv-loot" aria-label="You won">
-          {loot.map((line, i) => (
-            <li key={i} className="mv-prize" style={{ '--d': `${(lootFrom + i * 250) * timeScale}ms` } as CSSProperties}>
-              <span className="mv-prize__icon" aria-hidden="true">{lootIcon(line)}</span>
-              {line}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mv-questions">
-        <span aria-hidden="true">★</span> {questions} question{questions === 1 ? '' : 's'} answered
-      </p>
+      <div className="mv-body">
+        <h2 className="mv-title" data-text={title}>{title}</h2>
+        {phase === 'lost' && <p className="mv-note">Your monsters are tired, so you hurry back to rest. They’re healed, and you keep everything.</p>}
+        {caught && (
+          <div className="mv-caught">
+            <MonsterArt species={caught} size={130} />
+            <strong>{nameOf(caught)} is yours!</strong>
+          </div>
+        )}
+        {earners.length > 0 && (
+          <ul className="mv-cards">
+            {earners.map(({ b, a }, i) => (
+              <ExpCard key={i} before={b} after={a} delay={500 + i * 350} timeScale={timeScale} onLevelUp={onLevelUp} />
+            ))}
+          </ul>
+        )}
+        {loot.length > 0 && (
+          <ul className="mv-loot" aria-label="You won">
+            {loot.map((line, i) => (
+              <li key={i} className="mv-prize" style={{ '--d': `${(lootFrom + i * 250) * timeScale}ms` } as CSSProperties}>
+                <span className="mv-prize__icon" aria-hidden="true">{lootIcon(line)}</span>
+                {line}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mv-questions">
+          <span aria-hidden="true">★</span> {questions} question{questions === 1 ? '' : 's'} answered
+        </p>
+      </div>
       <button ref={button} type="button" className="mb-btn mb-btn--primary mv-go" onClick={onContinue} aria-keyshortcuts="Enter Space">
         Continue <kbd aria-hidden="true">Enter</kbd>
       </button>
