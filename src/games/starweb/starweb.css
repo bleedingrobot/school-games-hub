@@ -141,3 +141,46 @@
   .sw-sky__top .sw-btn { padding: 0.4rem 0.7rem; font-size: 0.9rem; }
   .sw-count { font-size: 0.85rem; padding: 0.3rem 0.6rem; }
 }
+
+/* ---------- phones (James, 30 Nov 2026) ----------
+   Star Web plays sideways on a phone (a wide night sky), and works upright too. The keypad is always on screen:
+   sideways it stands in its own column on the right, upright it stays pinned to the bottom while the rest scrolls. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .sw-sky { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34vw) max(214px, 31vw); height: 100%; min-height: 0; }
+  .sw-sky__stage { grid-column: 1; height: 100%; min-height: 0; }
+  .sw-pad { grid-column: 2; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 0.6rem 0.8rem; gap: 0.4rem; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+  .sw-keys {
+    position: fixed; top: 0; right: 0; bottom: 0; width: max(214px, 31vw); z-index: 3; padding: 8px 6px;
+    grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 5px; background: rgba(6, 6, 30, 0.92); border-left: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .sw-key, .sw-send { min-height: 44px; }
+  .sw-known__fact { font-size: 1.35rem; }
+  .sw-known__ask { font-size: 0.9rem; }
+  .sw-arm { font-size: 0.72rem; }
+  .sw-guide { padding: 0.5rem 0.7rem; font-size: 0.9rem; }
+  .sw-display { min-height: 48px; font-size: 1.35rem; }
+  .sw-fb { min-height: 0; }
+  .sw-sky__top { padding: 0.4rem; flex-wrap: wrap; row-gap: 0.3rem; }
+  .sw-sky__top > .sw-btn { order: 1; }
+  .sw-sky__icons { order: 2; }
+  .sw-sky__top > .sw-count { order: 3; flex-basis: 100%; text-align: left; background: none; padding: 0 0.2rem; }
+  .sw-sky__top .sw-btn { padding: 0.3rem 0.7rem; font-size: 0.9rem; }
+  .sw-count { font-size: 0.82rem; padding: 0.25rem 0.6rem; }
+  /* The Star Map: the map shrinks to leave room for New sky. */
+  .sw-map { min-height: 100%; padding: 0.5rem 0.8rem 0.6rem; gap: 0.3rem; }
+  .sw-map .sw-title { font-size: 1.4rem; }
+  .sw-map__svg { max-height: 40vh; }
+  .sw-map__panel { gap: 0.4rem; }
+  .sw-map__panel .sw-btn { min-height: 44px; padding: 0.3rem 0.9rem; }
+  .sw-map__foot { font-size: 0.85rem; }
+  .sw-middle, .sw-end, .sw-howto { min-height: 100%; }
+}
+@media (max-width: 480px) {
+  .sw-sky__stage { height: 26vh; min-height: 150px; }
+  .sw-pad { gap: 0.4rem; padding-top: 0.4rem; }
+  .sw-known__fact { font-size: 1.4rem; }
+  .sw-key, .sw-send { min-height: 44px; }
+  .sw-keys { gap: 0.3rem; }
+  .sw-pad { padding-bottom: 0; }
+  .sw-keys { position: sticky; bottom: 0; z-index: 3; margin: 0 calc(-1 * clamp(0.8rem, 3vw, 1.2rem)); padding: 6px clamp(0.8rem, 3vw, 1.2rem) 8px; background: rgba(6, 6, 30, 0.96); }
+}
