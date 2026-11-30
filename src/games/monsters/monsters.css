@@ -474,3 +474,18 @@
 @media (prefers-reduced-motion: reduce) {
   .mb-callout span, .mb-callout::before, .mb-arena.is-shaking, .mb-move.is-best, .mb-next__timer { animation: none !important; }
 }
+
+/* ---------- A phone on its side (James, 30 Nov 2026): the battle picture fills the left at full height,
+   the message and buttons stack in a column on the right, so the monsters are twice the size. ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .mb { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) clamp(230px, 36%, 330px); }
+  .mb-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; padding: 6px; border-top: 0; border-left: 4px solid #0f172a; overflow-y: auto; }
+  .mb-msg { min-height: 52px; font-size: 0.92rem; line-height: 1.25; }
+  .mb-actions { align-content: end; }
+  .mb-actions--moves { grid-template-columns: minmax(0, 1fr); }
+  .mb-actions--next { grid-template-columns: minmax(0, 1fr); }
+  .mb-move { min-height: 42px; padding: 2px 10px; }
+  .mb-menu-row > .mb-btn { min-height: 40px; }
+  .mb-foe, .mb-me { width: min(56cqh, 38cqw); }
+  .mb-card { width: clamp(140px, 44cqw, 220px); }
+}

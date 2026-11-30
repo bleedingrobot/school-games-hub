@@ -181,3 +181,31 @@
   .mv, .mv::before, .mv *, .mv *::before { animation: none !important; transition: none !important; }
   .mv-confetti, .mv-rays { display: none; }
 }
+
+/* Continue always on screen (James, 30 Nov 2026: a big win pushed it off the bottom). The middle scrolls if it has to;
+   the button keeps its own row at the bottom. Short content still sits in the middle. */
+.mv { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.mv-body { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: inherit; width: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 4px 0 8px; }
+.mv-body::-webkit-scrollbar { display: none; }
+.mv-body > :first-child { margin-top: auto; }
+.mv-body > :last-child { margin-bottom: auto; }
+.mv-go { margin-top: 4px; }
+/* A phone on its side: smaller cards, so six monsters fit in one row. */
+@media (max-height: 520px) {
+  .mv { padding: 6px 12px 8px; }
+  .mv-title { font-size: clamp(1.8rem, 10vh, 3.4rem); -webkit-text-stroke-width: 2px; }
+  .mv-cards { gap: 8px; }
+  .mv-card { width: 112px; gap: 2px; border-radius: 14px; }
+  .mv-card { padding: 4px 8px 6px; }
+  .mv-card__art { height: 48px; }
+  .mv-card__art .mon-art { width: 48px !important; height: 48px !important; }
+  .mv-card__name { font-size: 0.85rem; }
+  .mv-card__level { font-size: 0.85rem; }
+  .mv-gain { font-size: 1rem; }
+  .mv-evo { font-size: 0.8rem; }
+  .mv-bar { height: 10px; }
+  .mv-caught { font-size: 1.1rem; }
+  .mv-caught .mon-art { width: 80px !important; height: 80px !important; }
+  .mv-questions { font-size: 0.95rem; }
+  .mv-go { min-height: 46px; }
+}

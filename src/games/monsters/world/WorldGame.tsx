@@ -565,7 +565,7 @@ export function WorldGame({
           />
         )}
       </div>
-      <div className={`mw-talk${!talk && !settings.tips ? ' is-quiet' : ''}`} onClick={talk ? advance : undefined}>
+      <div className={`mw-talk${!talk && !settings.tips ? ' is-quiet' : ''}${!talk ? ' is-idle' : ''}`} onClick={talk ? advance : undefined}>
         {/* Decorative: the name is in the words beside it. */}
         {portrait && <img className="mw-talk__face" src={portrait} alt="" decoding="async" draggable={false} />}
         <div className="mw-talk__text" role="status" aria-live="polite" aria-atomic="true">
