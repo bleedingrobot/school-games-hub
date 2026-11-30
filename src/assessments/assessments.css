@@ -169,3 +169,6 @@
   body.asmt-printing #asmt-print-root { display: block; }
   body.asmt-printing { background: #fff !important; margin: 0; }
 }
+.asmt-ended { border: 2px solid var(--line); border-radius: 12px; padding: 4px 14px; margin-bottom: 12px; }
+.asmt-ended summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.asmt-ended .button { width: auto; padding: 4px 14px; min-height: 0; }
