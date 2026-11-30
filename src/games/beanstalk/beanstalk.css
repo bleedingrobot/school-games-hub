@@ -358,3 +358,24 @@
 .bs-demo-sum { margin: 0; font-size: 1.4rem; font-weight: 800; }
 .bs-demo { display: flex; justify-content: center; gap: 10px; min-height: 52px; }
 .bs-button { min-height: 48px; padding: 0 20px; border-radius: 14px; border: 3px solid var(--bs-gold); background: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Phones (James, 30 Nov 2026: Kiwi's Beanstalk plays upright on a phone; sideways plays fine too). */
+.bs-voice--round { min-width: 56px; padding: 0; }
+/* Upright: round icon buttons in the top corner, and a shorter painting so Play is on the first screen. */
+@media (max-width: 480px) {
+  .bs-bar { gap: 6px; }
+  .bs-voice { min-width: 56px; padding: 0 12px; }
+  .bs-voice__words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .bs-home .bs-scene { min-height: 46dvh; }
+  .bs-panel { margin: 10px; padding: 14px 16px; }
+  .bs-panel p { margin: 6px 0; }
+  .bs-play-button { min-height: 68px; }
+}
+/* Sideways: the panel sits a little higher and Play is a little slimmer, so it is never under the screen's edge. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .bs-home { flex-direction: row; }
+  .bs-home .bs-scene { min-height: var(--bs-room, 100dvh); }
+  .bs-panel { width: min(340px, 46vw); margin-top: 64px; margin-bottom: 8px; }
+  .bs-panel h2 { font-size: 1.1rem; }
+  .bs-play-button { min-height: 64px; margin-top: 2px; }
+}
