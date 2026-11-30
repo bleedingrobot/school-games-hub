@@ -1,7 +1,8 @@
 /**
- * Full screen for Maths Monsters (James, 30 Nov 2026: "can it cover the status bar too?"). A web page can only hide the
- * phone's status bar by going full screen, and only straight after a tap. Android phones and iPads can; iPhones can't,
- * so there the button is not shown. On a phone the first tap in the game goes full screen by itself.
+ * Full screen on phones, for every game (James, 30 Nov 2026, first for Maths Monsters: "can it cover the status bar
+ * too?"). A web page can only hide the phone's status bar by going full screen, and only straight after a tap. Android
+ * phones and iPads can; iPhones can't, so there the button is not shown. On a phone the first tap in a game goes full
+ * screen by itself (GamePage turns that on for every game); each game's button row carries a PhoneFullScreenButton.
  */
 import { useEffect, useState } from 'react';
 
@@ -49,7 +50,7 @@ export function useFullScreen(): boolean {
 }
 
 /** A phone (a touch screen that is short on its side or narrow upright), not an iPad or a computer. */
-const isPhone = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse) and (max-height: 520px), (pointer: coarse) and (max-width: 520px)').matches;
+export const isPhone = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse) and (max-height: 520px), (pointer: coarse) and (max-width: 520px)').matches;
 
 /**
  * While the game is open on a phone, the first tap goes full screen (once: if the player leaves full screen, the button

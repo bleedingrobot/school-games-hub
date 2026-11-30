@@ -1,0 +1,41 @@
+/* Shared phone parts (PhoneKit.tsx). Phone-only rules sit behind the phone screen sizes, never pointer queries. */
+
+/* The full-screen switch: games give it their own button class too, so it matches their row. */
+.phone-fullbtn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+
+/* Keyboard hints hide on touch screens. A game marks its hints .kb-hint (key badges, "press Space"). */
+html.is-touch .kb-hint,
+html.is-touch kbd.kb-hint { display: none !important; }
+
+/* Turn-your-phone card: hidden everywhere except a phone held the wrong way for the game. */
+.turn-phone { display: none; }
+@media (max-width: 480px) and (orientation: portrait) {
+  .turn-phone--want-landscape { display: grid; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .turn-phone--want-portrait { display: grid; }
+}
+.turn-phone {
+  position: fixed; inset: 0; z-index: 1000; place-items: center; padding: 20px;
+  background: rgb(10 14 30 / 0.78); backdrop-filter: blur(6px);
+}
+.turn-phone__card {
+  max-width: 320px; padding: 22px 20px 18px; border-radius: 22px; text-align: center;
+  background: #fffaf0; color: #23203a; box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+}
+.turn-phone__title { margin: 10px 0 4px; font-size: 1.35rem; font-weight: 800; }
+.turn-phone__why { margin: 0 0 14px; font-size: 0.95rem; opacity: 0.8; }
+.turn-phone__anyway {
+  min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font: inherit; font-weight: 700;
+  background: #e8e2f6; color: #3b2a7a; cursor: pointer;
+}
+/* A little phone that turns to show which way. */
+.turn-phone__phone {
+  display: inline-block; width: 44px; height: 74px; border: 5px solid #3b2a7a; border-radius: 10px; position: relative;
+  animation: turn-phone-spin 2.2s ease-in-out infinite;
+}
+.turn-phone__phone span { position: absolute; left: 50%; bottom: 4px; width: 10px; height: 4px; margin-left: -5px; border-radius: 2px; background: #3b2a7a; }
+.turn-phone--want-portrait .turn-phone__phone { animation-name: turn-phone-unspin; }
+@keyframes turn-phone-spin { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@keyframes turn-phone-unspin { 0%, 25% { transform: rotate(-90deg); } 55%, 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .turn-phone__phone { animation: none; } }
