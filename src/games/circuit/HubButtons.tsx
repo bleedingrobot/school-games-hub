@@ -1,4 +1,5 @@
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
 /**
  * Circuit Racer fills the whole window, over the hub's bar (docs/game-guide/3-files-and-clashes.md, "Full window"), so the
@@ -15,6 +16,7 @@ export function HubButtons() {
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="cr-sr">Sound</span>
       </button>
+      <PhoneFullScreenButton className="cr-glass" />
     </span>
   );
 }
