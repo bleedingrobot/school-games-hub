@@ -49,6 +49,7 @@ import { botPlay, botQuestion, decideBot, isStudentsTurn, newSeed, startPassRun,
 import { ANSWER_FIRST, ANSWER_FIRST_BUTTON, choiceQuestion, itemName, ORDINAL, SEAT_COLOURS, SEAT_SHAPES, squareInfo, type SquareInfo } from './text';
 import { useEventPlayer, type Batch } from './useEventPlayer';
 import './space.css';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 
 export interface SpacePlayer {
   name: string;
@@ -568,6 +569,7 @@ export function SpaceSolo({
         focusNote={focusNote(packFocus)}
       />
       {guide && <SpaceGuide tab={guide} onClose={() => setGuide(null)} />}
+      <TurnPhoneCard want="portrait" />
       </>
     );
   }
