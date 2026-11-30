@@ -102,7 +102,7 @@ export function Creator({ seed, typedNames = false, onDone }: { seed: number; ty
           </MemberCard>
         ))}
       </div>
-      <div className="cq-actions">
+      <div className="cq-actions cq-actions--start">
         <label>
           Clan name
           <select value={adj} onChange={(e) => setAdj(Number(e.target.value))}>

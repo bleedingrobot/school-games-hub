@@ -1637,3 +1637,24 @@ span.cq-rowbanner { display: inline-block; width: 25px; }
 .cq .question-backdrop :is(h2, h3):not(.question__title) { margin: 0; font-family: inherit; font-size: 1.05rem; font-weight: 700; letter-spacing: normal; color: inherit; }
 /* The pop-up covers the screen itself, so the fight's own panel around it shows nothing. */
 .cq-fightwrap.is-pop .cq-panel:has(.question-backdrop) { border: 0; background: none; box-shadow: none; animation: none; }
+
+/* ------------------------------------------------------------------ phones (James, 30 Nov 2026) */
+/* Clan Quest plays sideways on a phone (the town map and the fights are wide). The Hub row's buttons are full-size
+   taps, "Start the adventure" stays on screen while the new clan's long form scrolls, and on a sideways phone the
+   whole town painting fits the screen (every sign, Training and Today's Quest included). */
+.cq-hubbtns .cq-btn { min-height: 44px; min-width: 44px; justify-content: center; }
+.cq-window .cq-actions--start { position: sticky; bottom: 0; z-index: 5; padding: 8px 0; background: linear-gradient(transparent, rgba(16, 17, 19, 0.96) 30%); }
+@media (max-height: 520px) and (orientation: landscape) {
+  .cq-window .cq-town { height: 100dvh; container-type: size; }
+  .cq-window .cq-town__blur { display: block; }
+  .cq-window .cq-town__paper { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100cqw, 100cqh * 16 / 9); }
+  .cq-hubbtns .cq-btn { min-height: 44px; padding: 2px 10px; font-size: 0.95rem; }
+  /* A question in a fight pops over the whole screen, so its keypad, answer and No thanks all show at once. */
+  .cq-window .cq-panel:has(> .question--inline) {
+    position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; margin: 0; padding: 6px;
+    border: 0; border-radius: 0; background: rgba(4, 3, 8, 0.6); box-shadow: none; overflow-y: auto; animation: none;
+  }
+  .cq-window .cq-panel > .question--inline { max-width: 720px; justify-self: center; }
+}
+/* Key badges ("Enter") inside buttons are for keyboards: hidden on touch screens. */
+html.is-touch .cq-btn > kbd { display: none; }

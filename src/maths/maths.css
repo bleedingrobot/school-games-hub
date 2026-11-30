@@ -402,7 +402,9 @@
     grid-column: 1;
   }
   .question__main > .numpad,
-  .question__main > .question__choices {
+  .question__main > .question__choices,
+  .question--practical > .numpad,
+  .question--practical > .question__choices {
     grid-column: 2;
     grid-row: 1 / span 6;
   }
@@ -1055,3 +1057,17 @@ body:has(.question-backdrop) .game-music {
 .turn-help__face { fill: color-mix(in srgb, currentColor 8%, transparent); stroke: currentColor; stroke-width: 2; }
 .question__story { margin: 2px 0 6px; }
 .question__story-line { display: block; }
+
+/* A phone on its side (James, 30 Nov 2026): the answer keys stay full-size taps, even in a card beside a game. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .question--inline .numpad__key { min-height: 44px; }
+  /* Word problems: smaller words so the answer and No thanks fit beside the keypad. */
+  .question--practical { row-gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+  .question--practical .question__note { margin: 0; font-size: 0.78rem; line-height: 1.25; }
+  .question--practical .question__text { margin: 0; font-size: 1rem; line-height: 1.3; }
+  .question--practical .question__close { min-height: 44px; padding-top: 4px; padding-bottom: 4px; grid-column: 2; grid-row: 7; justify-self: end; }
+  .question--practical > .numpad { grid-row: 1 / span 6; align-self: start; }
+}
+
+/* Answer key numbers are for keyboards: hidden on touch screens (PhoneKit marks the page is-touch). */
+html.is-touch .question__choice-key { display: none; }
