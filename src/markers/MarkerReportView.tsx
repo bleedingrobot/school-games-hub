@@ -7,6 +7,13 @@
 import { evidenceText, EVIDENCE, LEVEL_WORDS, markerSummary, type MarkerEvidence, type MarkerReport, type StepEvidence } from '../../shared/report/markerEvidence';
 import type { MarkerYear } from '../../shared/report/ladderMarkers';
 
+/**
+ * The maths assessment column (docs/ASSESSMENTS-PLAN.md stage 4), kept apart from the game evidence: marker id to the
+ * newest assessment's level for it, in words. Null while it loads.
+ */
+export type AssessmentColumn = Record<string, { level: string; label: string; title: string; when: string; parts: { label: string; mark: string }[] }>;
+const whenOf = (iso: string) => new Date(iso).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
+
 const YEAR_NAMES: Record<MarkerYear, string> = { '6M': 'First 6 months', Y1: 'Year 1', Y2: 'Year 2', Y3: 'Year 3', Y4: 'Year 4', Y5: 'Year 5', Y6: 'Year 6', Y7: 'Year 7', Y8: 'Year 8' };
 const day = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' }) : '');
 const shortId = (id: string) => id.replace('MA.', '');
@@ -30,11 +37,32 @@ function StepRow({ e, related }: { e: StepEvidence; related?: boolean }) {
   );
 }
 
-function Marker({ m }: { m: MarkerEvidence }) {
+function AssessmentCellView({ cell }: { cell: AssessmentColumn[string] | undefined }) {
+  if (!cell) return <p className="mk-assess mk-assess--none">Not assessed</p>;
+  return (
+    <div className={`mk-assess mk-assess--${cell.level}`}>
+      <span className="mk-assess__level">{cell.label}</span>
+      <span className="mk-assess__when">
+        {cell.title.replace(' Maths Assessment', '')}, {whenOf(cell.when)}
+      </span>
+      <ul className="mk-assess__parts">
+        {cell.parts.map((p) => (
+          <li key={p.label}>
+            {p.label.replace('Question ', 'Q')}: {p.mark}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Marker({ m, assessments }: { m: MarkerEvidence; assessments?: AssessmentColumn | null }) {
   const tone = m.noStep ? 'nostep' : m.best;
   const related = m.related.filter((e) => e.level !== 'none');
+  const withColumn = assessments !== undefined;
   return (
-    <article className={`mk-marker mk-marker--${tone}`} aria-label={shortId(m.marker.id)}>
+    <article className={`mk-marker mk-marker--${tone}${withColumn ? ' mk-marker--cols' : ''}`} aria-label={shortId(m.marker.id)}>
+      <div className="mk-marker__games">
       <header className="mk-marker__head">
         <span className="mk-marker__id">{shortId(m.marker.id)}</span>
         <span className="mk-marker__strand">{m.marker.strand}</span>
@@ -55,12 +83,30 @@ function Marker({ m }: { m: MarkerEvidence }) {
           ))}
         </ul>
       )}
+      </div>
+      {withColumn && (
+        <aside className="mk-marker__assess" aria-label="Assessment">
+          <span className="mk-marker__assess-head">Assessment</span>
+          {assessments === null ? <p className="mk-assess mk-assess--none">Loading…</p> : <AssessmentCellView cell={assessments[m.marker.id]} />}
+        </aside>
+      )}
     </article>
   );
 }
 
 /** `otherYears` adds the markers of other years that have evidence (James, 29 Nov 2026: own year only unless a box is ticked). */
-export function MarkerReportView({ report, today, otherYears: showOther = false }: { report: MarkerReport; today?: string; otherYears?: boolean }) {
+export function MarkerReportView({
+  report,
+  today,
+  otherYears: showOther = false,
+  assessments,
+}: {
+  report: MarkerReport;
+  today?: string;
+  otherYears?: boolean;
+  /** The maths assessment column; leave it out for no column. */
+  assessments?: AssessmentColumn | null;
+}) {
   const { pupil, own } = report;
   const withEvidence = own.filter((m) => m.best !== 'none').length;
   const cannot = own.filter((m) => m.noStep).length;
@@ -101,7 +147,7 @@ export function MarkerReportView({ report, today, otherYears: showOther = false 
           </h3>
           <div className="mk-markers">
             {own.map((m) => (
-              <Marker key={m.marker.id} m={m} />
+              <Marker key={m.marker.id} m={m} assessments={assessments} />
             ))}
           </div>
         </section>
@@ -118,7 +164,7 @@ export function MarkerReportView({ report, today, otherYears: showOther = false 
             {report.other
               .filter((m) => m.marker.year === y)
               .map((m) => (
-                <Marker key={m.marker.id} m={m} />
+                <Marker key={m.marker.id} m={m} assessments={assessments} />
               ))}
           </div>
         </section>
@@ -128,6 +174,10 @@ export function MarkerReportView({ report, today, otherYears: showOther = false 
         <p>
           <b>Strong</b>: {Math.round(EVIDENCE.secureShare * 100)}% of the step’s facts are secure (right at least twice in a row). <b>Some</b>: at least{' '}
           {EVIDENCE.someAnswers} answers and {Math.round(EVIDENCE.someRight * 100)}% right. <b>Started</b>: fewer answers or less right.
+        </p>
+        <p>
+          The Assessment column is the newest Year 5 or 6 maths assessment, kept apart from the game evidence: Strong when at least 80% of the marker’s
+          parts were Correct, Some when half or more were Correct or Partly.
         </p>
         <p>
           This is evidence towards a marker, not proof it is met: markers also ask pupils to explain, use materials and solve problems, which game answers can’t

@@ -229,6 +229,17 @@ const assessmentAnswers: Record<string, (a: Row) => unknown> = {
   }),
   assessment_record_auto: (a) => (Array.isArray(a.auto_rows) ? a.auto_rows.length : 0),
   assessment_set_mark: () => null,
+  teacher_school_pupils: () => [{ id: 'a', name: 'Speedy Otter 27', realName: 'ana.m', year: 5, classes: ['Room 12'] }],
+  teacher_marker_report: () => [{ id: 'a', name: 'Speedy Otter 27', realName: 'ana.m', year: 5, yearBy: null, classes: ['Room 12'], facts: [] }],
+  assessment_school_sittings: () => [{ id: 41, assessment: 'y5', openedAt: asmtAgo(3600), open: false, className: 'Room 12', classId: CLASS_ID, mine: true, pupils: 3 }],
+  assessment_report: () => {
+    const r = assessmentAnswers.assessment_review({}) as Row & { pupils: Row[] };
+    return { ...r, className: 'Room 12', pupils: r.pupils.map((p) => ({ ...p, classes: ['Room 12'] })), teacher: { a: { 'Y5.Q5a': 'correct', 'Y5.Q13a': 'partly' }, b: { 'Y5.Q5a': 'not-yet' } } };
+  },
+  teacher_assessment_results: () => {
+    const r = assessmentAnswers.assessment_review({}) as Row & { answers: Record<string, unknown> };
+    return [{ id: 41, assessment: 'y5', openedAt: asmtAgo(3600), chosen: asmtSitting.chosen, modes: asmtSitting.modes, handedInAt: asmtAgo(100), answers: r.answers.a, teacher: { 'Y5.Q5a': 'correct' } }];
+  },
 };
 function asmtPupil() {
   return { id: 41, assessment: asmtSitting.assessment, chosen: asmtSitting.chosen, modes: asmtSitting.modes, open: asmtSitting.open, handedIn: false, atPart: null, answers: Object.fromEntries(Object.entries(asmtAnswers).filter(([, v]) => v)) };

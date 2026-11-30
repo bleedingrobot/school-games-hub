@@ -1,7 +1,7 @@
 # Maths Assessments plan
 
 **Status:** stage 1 (content + preview) live, PR #1080, 1 Dec 2026; James answered the main review questions the same day (below).
-Stage 2 (picker + live run) live 1 Dec 2026, PR #1081. Stage 3 (marking) 1 Dec 2026. Reports are stage 4.
+Stage 2 (picker + live run) live 1 Dec 2026, PR #1081. Stage 3 (marking) live 1 Dec 2026, PR #1083. Stage 4 (reports) 1 Dec 2026.
 
 A teacher runs James's Year 5 or Year 6 progress-marker maths assessment live with the class. Pupils join with a code from the
 Class Live lobby and type or pick answers; paper parts go on a printed sheet. The app marks what it can, the teacher marks the
@@ -79,6 +79,26 @@ Progress markers. The full brief is James's prompt (kept outside the repo); its 
 - DB: migration `20261201090001_assessments_marking.sql` (`assessment_marks`; `assessment_class_marking`,
   `assessment_review`, `assessment_record_auto`, `assessment_set_mark`), test `assessments_marking.test.sql`.
 - Tests: `shared/assessments/marking.test.ts` (2), `src/assessments/MarkingScreen.test.tsx` (1).
+
+## Stage 4: reports (1 Dec 2026)
+
+- **Rules** (`shared/assessments/report.ts`, fixed): a part's mark is the teacher's, otherwise the app's (worked out from
+  the answers). Marker level from its parts in the sitting: Strong 80%+ Correct, Some half or more Correct or Partly, else
+  Not yet; "Waiting for teacher marking" while any part waits; "Not assessed this time" when none was used. Misconceptions
+  count only where the final mark isn't Correct, grouped by marker and wording.
+- **Report screen** (Maths > Progress markers `?assessment=<sitting>`, `ReportScreen.tsx`, full window, prints on A4):
+  Class (children down, markers across; then each part with Correct / Partly / Not yet / Not answered / to mark and a
+  score, weakest first), Misconceptions ("2 children …: names"), Each child (real name big, every marker with its parts,
+  answers and marks, level as evidence towards; every child prints one a page).
+- **Opening it:** "Maths assessment reports" on Progress markers (every sitting at the school in the last year, the
+  teacher's own classes first) and "Report" beside each sitting under "Mark answers" on Maths > Assessments.
+- **Pupil column:** the Progress markers pupil report has an Assessment column on each marker: the newest assessment that
+  used it, its level and the part marks, apart from the game evidence. Loaded only when a pupil is picked.
+- **Viewing rules:** any teacher at the school (`assessment_report`, `assessment_school_sittings`,
+  `teacher_assessment_results`); a view of a pupil the teacher doesn't teach is logged ('report'); pupils never see it.
+  Migration `20261201090002_assessments_reports.sql`, test `assessments_reports.test.sql`.
+- Tests: `shared/assessments/report.test.ts` (1), `src/assessments/ReportScreen.test.tsx` (1); the Progress markers test
+  checks the column.
 
 ## Cut-offs (agreed by James, 1 Dec 2026)
 

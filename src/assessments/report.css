@@ -1,0 +1,89 @@
+/* Maths assessment reports: one full-window layer (game guide rule); prints as clean black-on-white pages. */
+.arep { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #eef2f7; color: #0f172a; }
+.arep__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; background: #1e3a5f; color: #fff; }
+.arep__back, .arep__print { font: inherit; font-weight: 800; border: 2px solid rgb(255 255 255 / 0.5); background: none; color: #fff; border-radius: 10px; padding: 6px 12px; cursor: pointer; }
+.arep__print { background: #fff; color: #1e3a5f; }
+.arep__title { font-weight: 800; font-size: 1.05rem; flex: 1 1 auto; }
+.arep__tabs { display: inline-flex; border-radius: 10px; overflow: hidden; border: 2px solid rgb(255 255 255 / 0.5); }
+.arep__tab { font: inherit; font-weight: 700; border: 0; background: none; color: #fff; padding: 6px 14px; cursor: pointer; }
+.arep__tab--on { background: #fff; color: #1e3a5f; }
+.arep__pick { font: inherit; padding: 5px 8px; border-radius: 8px; border: 0; max-width: 16em; }
+.arep__main { flex: 1; overflow-y: auto; padding: 16px; }
+.arep__empty { margin: 30vh auto 0; text-align: center; font-weight: 700; }
+.arep__waiting { max-width: 1100px; margin: 0 auto 12px; padding: 8px 12px; border-radius: 10px; background: #fef3c7; color: #78350f; font-weight: 700; }
+
+.arep-sheet { max-width: 1100px; margin: 0 auto 16px; background: #fff; border-radius: 14px; padding: 18px 22px; box-shadow: 0 1px 6px rgb(15 23 42 / 0.08); }
+.arep-sheet__title { margin: 0 0 12px; font-size: 1.4rem; }
+.arep-sheet__title small { font-size: 0.9rem; color: #475569; font-weight: 600; margin-left: 8px; }
+.arep-sheet__h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+.arep-key { color: #475569; font-size: 0.9rem; }
+
+.arep-grid-wrap { overflow-x: auto; }
+.arep-grid, .arep-parts, .arep-marker__parts { border-collapse: collapse; width: 100%; }
+.arep-grid th, .arep-grid td, .arep-parts th, .arep-parts td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: center; }
+.arep-grid thead th { background: #f1f5f9; font-size: 0.85rem; }
+.arep-grid thead th small { display: block; font-weight: 600; color: #475569; font-size: 0.72rem; }
+.arep-grid tbody th { text-align: left; white-space: nowrap; }
+.arep-grid tbody th strong { display: block; font-size: 1.05rem; }
+.arep-grid tbody th small { color: #475569; font-weight: 500; }
+.arep-parts th, .arep-parts td { font-size: 0.92rem; }
+.arep-parts tbody th { text-align: left; white-space: nowrap; }
+.arep-score { display: inline-flex; align-items: center; gap: 6px; min-width: 7em; position: relative; }
+.arep-score__bar { display: inline-block; height: 8px; background: #2563eb; border-radius: 4px; max-width: 4em; }
+
+.arep-level { display: inline-block; font-weight: 800; font-size: 0.82rem; border-radius: 999px; padding: 2px 9px; white-space: nowrap; border: 1.5px solid currentColor; }
+.arep-level--strong { background: #dcfce7; color: #166534; }
+.arep-level--some { background: #fef9c3; color: #854d0e; }
+.arep-level--not-yet { background: #fee2e2; color: #991b1b; }
+.arep-level--waiting { background: #fef3c7; color: #78350f; border-style: dashed; }
+.arep-level--not-assessed { color: #94a3b8; border-color: transparent; }
+.arep-mark { font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
+.arep-mark--correct { color: #166534; }
+.arep-mark--partly { color: #854d0e; }
+.arep-mark--not-yet { color: #991b1b; }
+.arep-mark--not-answered { color: #475569; }
+.arep-mark--waiting { color: #78350f; font-style: italic; }
+.arep-by { color: #475569; }
+
+.arep-groups { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.arep-groups li { border-left: 5px solid #dc2626; padding: 6px 12px; background: #fff7f7; border-radius: 6px; break-inside: avoid; }
+.arep-groups p { margin: 2px 0; }
+.arep-groups__head { font-size: 1.1rem; }
+.arep-groups__where { color: #475569; font-size: 0.9rem; }
+.arep-groups__who { font-weight: 700; }
+
+.arep-child__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; border-bottom: 3px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
+.arep-child__name { margin: 0; font-size: 2rem; }
+.arep-child__facts { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: #475569; font-weight: 600; }
+.arep-child__right { display: flex; flex-direction: column; text-align: right; }
+.arep-marker { border: 1px solid #cbd5e1; border-left-width: 6px; border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; break-inside: avoid; }
+.arep-marker--strong { border-left-color: #16a34a; }
+.arep-marker--some { border-left-color: #ca8a04; }
+.arep-marker--not-yet { border-left-color: #dc2626; }
+.arep-marker--waiting { border-left-color: #f59e0b; }
+.arep-marker__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.arep-marker__id { font-weight: 800; font-size: 1.05rem; }
+.arep-marker__strand { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; font-weight: 700; flex: 1; }
+.arep-marker__text { margin: 4px 0 6px; font-size: 0.95rem; }
+.arep-marker__parts th, .arep-marker__parts td { padding: 3px 8px 3px 0; text-align: left; vertical-align: top; border-top: 1px dashed #e2e8f0; font-size: 0.92rem; }
+.arep-marker__parts th { white-space: nowrap; width: 9em; }
+.arep-marker__parts td:last-child { width: 12em; }
+.arep-answer { white-space: pre-wrap; }
+.arep-child__none { color: #475569; }
+.arep-child__flags { margin-top: 8px; padding: 8px 12px; background: #fef2f2; border-radius: 8px; color: #7f1d1d; }
+.arep-child__flags ul { margin: 4px 0 0; padding-left: 18px; }
+.arep-foot { max-width: 1100px; margin: 0 auto; color: #475569; font-size: 0.85rem; }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html { overflow: visible !important; }
+  body.arep-open * { visibility: hidden; }
+  body.arep-open .arep, body.arep-open .arep * { visibility: visible; }
+  body.arep-open .arep { position: absolute; inset: 0 auto auto 0; width: 100%; display: block; background: #fff; }
+  .arep__top, .arep__waiting { display: none !important; }
+  .arep__main { overflow: visible; padding: 0; }
+  .arep-sheet { box-shadow: none; border-radius: 0; padding: 0; max-width: none; margin: 0 0 6mm; }
+  .arep-child { break-after: page; }
+  .arep-grid-wrap { overflow: visible; }
+  .arep-level, .arep-mark, .arep-groups li, .arep-child__flags, .arep-score__bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
