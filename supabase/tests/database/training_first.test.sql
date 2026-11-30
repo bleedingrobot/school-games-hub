@@ -5,7 +5,7 @@
 --   scripts/scratch-test.sh training supabase/tests/database/training_first.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -111,6 +111,21 @@ select pg_temp.reset();
 select pg_temp.cat();
 select ok((public.my_training_lock() ->> 'lastFinishedAt')::bigint > (extract(epoch from now() - interval '1 minute') * 1000)::bigint,
   'the student sees when they last finished a session');
+select pg_temp.reset();
+
+-- ---- Excused from Training (migration 20261130141317) ----
+select pg_temp.cat();
+select throws_ok(format('select public.teacher_set_training_excused(%L, true)', pg_temp.id('0c')), '42501', null, 'a student cannot excuse themselves');
+select pg_temp.fin();
+select throws_ok(format('select public.teacher_set_training_excused(%L, true)', pg_temp.id('0a')), '42501', null, 'a teacher cannot excuse a pupil they don''t teach');
+select lives_ok(format('select public.teacher_set_training_excused(%L, true)', pg_temp.id('0c')), 'a teacher excuses their pupil');
+select is(public.teacher_training_excused(current_setting('test.room_two')::uuid), jsonb_build_array(pg_temp.id('0c')), '... and sees them on the list');
+select pg_temp.cat();
+select is(public.my_training_lock() -> 'on', 'false'::jsonb, 'an excused pupil is not locked, even with the class''s switch on');
+select pg_temp.fin();
+select lives_ok(format('select public.teacher_set_training_excused(%L, false)', pg_temp.id('0c')), 'the teacher takes it off again');
+select pg_temp.cat();
+select is(public.my_training_lock() -> 'on', 'true'::jsonb, '... and the pupil is locked again');
 select pg_temp.reset();
 
 select * from finish();

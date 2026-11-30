@@ -13,10 +13,11 @@ import { whenPlayed } from '../components/MyGames';
 import { fetchClassOverview, type RosterStudent } from '../data/classOverview';
 import { FriendlyError } from '../data/profile';
 import { fetchPeople, type Person } from '../data/teacher';
-import { fetchLadderCaps, fetchStudentYears, setLadderCap, setStudentYear, TEACHER_YEARS, yearName, type StudentYear } from '../data/years';
+import { fetchLadderCaps, fetchStudentYears, fetchTrainingExcused, setLadderCap, setStudentYear, setTrainingExcused, TEACHER_YEARS, yearName, type StudentYear } from '../data/years';
 import { ALL_GAMES } from '../games/registry';
 import { gameName, share } from '../pages/TeacherQuestionSkips';
 import { isTeacherFocus, skillList, skillShortLabel, type MathsFocus } from '../../shared/maths/focus';
+import { trainingOn } from '../training/switch';
 import { useTeacherClass } from './TeacherClass';
 import '../pages/teacher-page.css';
 import './students.css';
@@ -183,6 +184,7 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
   const [years, setYears] = useState<Years>({});
   const [yearNote, setYearNote] = useState<string | null>(null);
   const [caps, setCaps] = useState<Set<string>>(new Set());
+  const [excused, setExcused] = useState<Set<string>>(new Set());
   const [failed, setFailed] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
   const [params, setParams] = useSearchParams();
@@ -204,6 +206,10 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
     );
     fetchLadderCaps(classId).then(
       (list) => current && setCaps(list),
+      () => {},
+    );
+    fetchTrainingExcused(classId).then(
+      (list) => current && setExcused(list),
       () => {},
     );
     return () => {
@@ -242,6 +248,23 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
       setYearNote(capped ? `${student.name} stops at Year 6: no Year 7 or 8 maths on their path.` : `${student.name} can go on to Year 7 and 8 maths.`);
     } catch (error) {
       setCaps(before);
+      setYearNote(errorText(error));
+    }
+  }
+
+  async function changeExcused(student: RosterStudent, on: boolean) {
+    const before = excused;
+    setExcused((c) => {
+      const next = new Set(c);
+      if (on) next.add(student.id);
+      else next.delete(student.id);
+      return next;
+    });
+    try {
+      await setTrainingExcused(student.id, on);
+      setYearNote(on ? `${student.name} doesn’t have to do Training before the games.` : `${student.name} does Training before the games when the class does.`);
+    } catch (error) {
+      setExcused(before);
       setYearNote(errorText(error));
     }
   }
@@ -303,7 +326,7 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
       ) : (
         <>
           <p className="roster__year-hint" role="status">
-            {yearNote ?? 'Each student picks their year the first time they sign in. Change it here if it’s wrong. It moves up by itself each new school year. Tick “Stop at Y6” to keep Year 7 and 8 maths off a pupil’s path.'}
+            {yearNote ?? 'Each student picks their year the first time they sign in. Change it here if it’s wrong. It moves up by itself each new school year. Tick “Stop at Y6” to keep Year 7 and 8 maths off a pupil’s path, or “No Training” so a pupil never has to do Training before the games.'}
           </p>
           <div className="roster__scroll">
           <table className="stats-table roster">
@@ -353,6 +376,12 @@ function ClassRoster({ classId, name, hideReal }: { classId: string; name: strin
                       <input type="checkbox" aria-label={`Stop ${s.name} at Year 6`} checked={caps.has(s.id)} onChange={(e) => void changeCap(s, e.target.checked)} />
                       Stop at Y6
                     </label>
+                    {trainingOn() && (
+                      <label className="roster__cap" title="The games open without a Training session first, even when the class has Training before games on">
+                        <input type="checkbox" aria-label={`Excuse ${s.name} from Training`} checked={excused.has(s.id)} onChange={(e) => void changeExcused(s, e.target.checked)} />
+                        No Training
+                      </label>
+                    )}
                   </td>
                   <td className="roster__nowrap">{s.lastActive ? whenPlayed(s.lastActive) : 'Not yet'}</td>
                   <td className="roster__today">
