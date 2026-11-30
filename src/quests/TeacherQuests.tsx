@@ -109,6 +109,8 @@ function QuestsPage({ classId }: { classId: string }) {
           {GROUPS.map((group) => (
             <div key={group.id} className="tquests__group">
               <h3 className="tquests__group-title">{group.title}</h3>
+              {/* Games side by side (one quest each, mostly), so the picker fits on a laptop screen. */}
+              <div className="tquests__games">
               {gamesIn(startable, group.id).map((game) => (
                 <div key={game} className="tquests__game">
                   <h4 className="tquests__game-title">{game}</h4>
@@ -137,6 +139,7 @@ function QuestsPage({ classId }: { classId: string }) {
                   </div>
                 </div>
               ))}
+              </div>
             </div>
           ))}
           <div className="tquests__group" role="radiogroup" aria-labelledby="tq-reward">

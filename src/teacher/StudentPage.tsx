@@ -112,6 +112,14 @@ export function StudentPage() {
             )}
           </p>
         </div>
+        {/* Rename, hide, Name Scroll and delete live at the bottom; this takes you there (UI review). */}
+        <button
+          type="button"
+          className="button button--light-outline student-page__to-manage"
+          onClick={() => document.getElementById('manage-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          Manage ↓
+        </button>
       </header>
       <StudentDetail key={card.id} card={card} classId={classId} />
       {card.role === 'student' && (

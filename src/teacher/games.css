@@ -30,7 +30,7 @@
 .games-table__group th {
   padding-top: 18px;
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -267,7 +267,7 @@
     content: attr(data-label);
     flex: 0 0 6.5em;
     color: var(--ink-soft);
-    font-size: 0.85rem;
+    font-size: max(12.5px, 0.85rem);
     font-weight: 700;
   }
   .games-summary {
@@ -375,4 +375,15 @@
   .games-drawer__backdrop {
     animation: none;
   }
+}
+
+/* The 3-way maths switch's words stay on one line each (UI review: it read "Stude choos every"). */
+.games-table__maths .setting__chip,
+.games-table__maths label,
+.games-table__maths button {
+  white-space: nowrap;
+}
+.games-table__group .games-table__quiet {
+  text-transform: none;
+  font-weight: 600;
 }

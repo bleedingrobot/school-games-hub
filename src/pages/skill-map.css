@@ -9,7 +9,7 @@
 .skill-map__all {
   min-height: 0;
   padding: 4px 12px;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
 }
 .skill-map__legend {
   display: flex;
@@ -18,7 +18,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
 }
 .skill-map__legend li {
   display: flex;
@@ -46,7 +46,7 @@
 .skill-map {
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   width: max-content;
   min-width: 100%;
 }
@@ -123,7 +123,7 @@
   max-width: 72px;
   padding: 4px 3px;
   vertical-align: bottom;
-  font-size: 0.72rem;
+  font-size: max(12.5px, 0.72rem);
   border-bottom: 1px solid var(--line, #ddd);
 }
 .skill-map__skill-name {
@@ -152,7 +152,7 @@
 .skill-map__secure {
   display: block;
   margin-top: 2px;
-  font-size: 0.68rem;
+  font-size: max(12.5px, 0.68rem);
   color: var(--ink-soft);
   font-weight: 700;
   white-space: nowrap;
@@ -196,12 +196,12 @@
 .skill-map__real {
   margin-left: 5px;
   color: var(--ink-soft);
-  font-size: 0.72rem;
+  font-size: max(12.5px, 0.72rem);
 }
 /* Real name beside the game name in a focus's "How they did" table. */
 .focus-results__real {
   margin-left: 8px;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   font-weight: 500;
 }
 .skill-map tbody td.skill-map__place {
@@ -217,7 +217,7 @@
   border-radius: 6px;
   padding: 1px 6px;
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: max(12.5px, 0.75rem);
   background: #e0e7ff;
   color: #1e3a8a;
 }
@@ -272,7 +272,7 @@
   margin-right: 4px;
 }
 .skill-map__count {
-  font-size: 0.75rem;
+  font-size: max(12.5px, 0.75rem);
   white-space: nowrap;
 }
 
@@ -375,7 +375,7 @@
 .skill-map__rest button {
   all: unset;
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: max(12.5px, 0.72rem);
   font-weight: 600;
   color: var(--ink-soft);
   line-height: 1.25;
@@ -438,7 +438,7 @@
 }
 .skill-map__detail-place {
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: max(12.5px, 0.82rem);
 }
 .skill-map__detail-facts {
   overflow-x: auto;
@@ -446,7 +446,7 @@
   overflow-y: auto;
 }
 .skill-map__detail-class {
-  font-size: 0.82rem;
+  font-size: max(12.5px, 0.82rem);
   color: var(--ink-soft);
 }
 .skill-map__detail-actions {
@@ -457,7 +457,7 @@
 .skill-map__detail-actions .button {
   min-height: 0;
   padding: 6px 12px;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
 }
 @media (min-width: 900px) {
   .skill-map__body--detail {
@@ -495,7 +495,7 @@
 }
 .skill-map__detail table.stats-table,
 .skill-map__detail table.stats-table :is(th, td, caption) {
-  font-size: 0.78rem;
+  font-size: max(12.5px, 0.78rem);
   padding: 4px 5px;
 }
 
@@ -503,7 +503,7 @@
 .skill-map__looks .progress__look {
   min-height: 36px;
   padding: 0 12px;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
 }
 .skill-map__most {
   border-color: #93c5fd;
@@ -525,7 +525,7 @@
 }
 .skill-map__days {
   margin-left: 4px;
-  font-size: 0.72rem;
+  font-size: max(12.5px, 0.72rem);
   font-weight: 800;
   color: #b91c1c;
 }
@@ -542,7 +542,7 @@
   cursor: pointer;
   padding: 5px 14px;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
 }
 .skill-map__views button[aria-pressed='true'] {
   background: var(--ink, #1f2933);
@@ -576,7 +576,7 @@
   gap: 2px 10px;
 }
 .skill-cards__meta {
-  font-size: 0.78rem;
+  font-size: max(12.5px, 0.78rem);
   color: var(--ink-soft);
   font-weight: 700;
 }
@@ -589,7 +589,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
 }
 .skill-cards__group ul {
   display: contents;
@@ -610,7 +610,7 @@ details.skill-cards__group ul {
 }
 .skill-cards__label {
   min-width: 90px;
-  font-size: 0.72rem;
+  font-size: max(12.5px, 0.72rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -625,7 +625,7 @@ details.skill-cards__group ul {
   border-radius: 999px;
   padding: 3px 10px;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   background: var(--tint, #f2f5f9);
 }
 .skill-cards__kid:focus-visible {
@@ -677,7 +677,7 @@ details.skill-cards__group ul {
 /* Focus results: percentage with the plain count under it, and who needs help. */
 .focus-results__count {
   display: block;
-  font-size: 0.72rem;
+  font-size: max(12.5px, 0.72rem);
   font-weight: 500;
   color: var(--ink-soft);
 }

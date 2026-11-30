@@ -1,8 +1,9 @@
 /**
- * A list of the maths skills a focus can name, grouped by stage, as tick boxes. Used by the teacher's Set focus screen and by a
+ * The maths skills a focus can name, as tick boxes: one strand at a time (a row of strand buttons, each with how many are
+ * ticked), or every match for a search. Ticked skills show as chips at the top, so nothing picked is ever out of sight. Used by the teacher's Set focus screen and by a
  * student choosing their own focus. Only skills the games can ask today are listed (the rest come as the ladder is built).
  */
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { LADDER, type LadderStage } from '../../shared/maths/ladder';
 
 export const STAGE_NAMES: Record<LadderStage, string> = {
@@ -34,25 +35,73 @@ export function SkillPicker({
 }) {
   const id = useId();
   const stages = [...new Set(OFFERED_SKILLS.map((s) => s.stage))];
+  const firstPicked = OFFERED_SKILLS.find((s) => value.includes(s.id))?.stage;
+  const [stage, setStage] = useState<LadderStage>(firstPicked ?? stages[0]);
+  const [find, setFind] = useState('');
   const toggle = (skill: string) =>
     onChange(OFFERED_SKILLS.map((s) => s.id).filter((s) => (s === skill ? !value.includes(s) : value.includes(s))));
+  const words = find.trim().toLowerCase();
+  const shown = words
+    ? OFFERED_SKILLS.filter((s) => `${s.label} ${STAGE_NAMES[s.stage]}`.toLowerCase().includes(words))
+    : OFFERED_SKILLS.filter((s) => s.stage === stage);
+  const picked = OFFERED_SKILLS.filter((s) => value.includes(s.id));
   return (
     <fieldset className="skill-picker" disabled={disabled}>
       <legend>{legend}</legend>
-      {stages.map((stage) => (
-        <div key={stage} className="skill-picker__stage" role="group" aria-labelledby={`${id}-${stage}`}>
-          <h3 id={`${id}-${stage}`}>{STAGE_NAMES[stage]}</h3>
+      <div className="skill-picker__bar">
+        <label className="skill-picker__find">
+          <span className="sr-only">Find a skill</span>
+          <input type="search" value={find} placeholder="Find a skill (halves, ×7, angles…)" onChange={(e) => setFind(e.target.value)} />
+        </label>
+        {picked.length > 0 && (
+          <button type="button" className="skill-picker__clear" onClick={() => onChange([])}>
+            Clear {picked.length} picked
+          </button>
+        )}
+      </div>
+      {picked.length > 0 && (
+        <ul className="skill-picker__picked" aria-label="Picked skills">
+          {picked.map((s) => (
+            <li key={s.id}>
+              <button type="button" onClick={() => toggle(s.id)} aria-label={`Take off ${s.label}`}>
+                {s.label} <span aria-hidden="true">×</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!words && (
+        <div className="skill-picker__stages" role="group" aria-label="Strand">
+          {stages.map((st) => {
+            const n = picked.filter((s) => s.stage === st).length;
+            return (
+              <button key={st} type="button" aria-pressed={st === stage} onClick={() => setStage(st)}>
+                {STAGE_NAMES[st]}
+                {n > 0 && <span className="skill-picker__count">{n}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="skill-picker__stage" role="group" aria-labelledby={`${id}-shown`}>
+        <h3 id={`${id}-shown`} className="sr-only">
+          {words ? `Skills matching ${find.trim()}` : STAGE_NAMES[stage]}
+        </h3>
+        {shown.length === 0 ? (
+          <p className="skill-picker__none">No skill matches “{find.trim()}”.</p>
+        ) : (
           <ul>
-            {OFFERED_SKILLS.filter((s) => s.stage === stage).map((skill) => (
+            {shown.map((skill) => (
               <li key={skill.id}>
                 <label>
                   <input type="checkbox" checked={value.includes(skill.id)} onChange={() => toggle(skill.id)} /> {skill.label}
+                  {words && <span className="skill-picker__strand">{STAGE_NAMES[skill.stage]}</span>}
                 </label>
               </li>
             ))}
           </ul>
-        </div>
-      ))}
+        )}
+      </div>
     </fieldset>
   );
 }

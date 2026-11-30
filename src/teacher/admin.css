@@ -155,7 +155,7 @@
 }
 .admin-feedback__meta {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   opacity: 0.8;
   overflow-wrap: anywhere;
 }
@@ -175,7 +175,7 @@
   border-radius: 999px;
   background: #ede9fe;
   color: #3b2a8a;
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   font-weight: 700;
 }
 .admin-feedback__shown {

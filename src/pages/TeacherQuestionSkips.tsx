@@ -110,7 +110,7 @@ export function QuestionSkipsPanel() {
       ) : !data ? (
         <p className="panel__empty">Loading…</p>
       ) : data.students.length === 0 ? (
-        <p className="panel__empty">No questions shown in this time yet.</p>
+        <p className="panel__empty">No questions shown in this time yet.{days < 30 && " Try Last 30 days."}</p>
       ) : (
         <>
           <p className="qs-teacher__summary">

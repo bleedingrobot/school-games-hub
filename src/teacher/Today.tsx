@@ -47,15 +47,22 @@ export function Today() {
   if (!classId || !current) return null;
   return (
     <div className="today">
-      <ClassNeedsYou key={`needs-${classId}`} classId={classId} />
-      <ClassLiveCard classId={classId} />
-      <GameSets key={`sets-${classId}`} classId={classId} name={current.name} onChanged={() => setSetsUsed((n) => n + 1)} />
-      <LessonControls key={`controls-${classId}-${setsUsed}`} target={{ kind: 'class', classId }} name={current.name} />
-      <GameSwitches key={`switches-${classId}`} classId={classId} />
-      <UnlimitedTurns key={`unlimited-${classId}`} classId={classId} />
-      <DiscountDay key={`discount-${classId}`} classId={classId} />
-      <ThisWeek key={`week-${classId}`} classId={classId} name={current.name} members={current.members} />
-      <NewTrophiesThisWeek key={`trophies-${classId}`} classId={classId} />
+      {/* Two columns on a laptop (UI review): what needs you and how the week is going on top, the switches below. */}
+      <div className="teacher-cols">
+        <div>
+          <ClassNeedsYou key={`needs-${classId}`} classId={classId} />
+          <ClassLiveCard classId={classId} />
+          <GameSets key={`sets-${classId}`} classId={classId} name={current.name} onChanged={() => setSetsUsed((n) => n + 1)} />
+          <LessonControls key={`controls-${classId}-${setsUsed}`} target={{ kind: 'class', classId }} name={current.name} />
+        </div>
+        <div>
+          <ThisWeek key={`week-${classId}`} classId={classId} name={current.name} members={current.members} />
+          <NewTrophiesThisWeek key={`trophies-${classId}`} classId={classId} />
+          <GameSwitches key={`switches-${classId}`} classId={classId} />
+          <UnlimitedTurns key={`unlimited-${classId}`} classId={classId} />
+          <DiscountDay key={`discount-${classId}`} classId={classId} />
+        </div>
+      </div>
     </div>
   );
 }

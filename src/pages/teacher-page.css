@@ -38,7 +38,7 @@
   border-radius: 999px;
   background: #ffd23f;
   color: #1f1300;
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   font-weight: 800;
   text-align: center;
 }

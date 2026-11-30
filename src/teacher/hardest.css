@@ -31,3 +31,8 @@
   font-weight: 600;
 }
 .hardest__wrong { display: block; font-weight: 400; font-size: 0.85em; }
+/* UI review: the question was 20px and wrapped on every row; plain body size reads as a list. */
+.hardest__table tbody th {
+  font-size: 1rem;
+  font-weight: 600;
+}

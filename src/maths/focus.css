@@ -63,6 +63,75 @@
   align-items: baseline;
   padding: 4px 0;
 }
+.skill-picker__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+.skill-picker__find input {
+  width: min(100%, 340px);
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+.skill-picker__clear,
+.skill-picker__stages button,
+.skill-picker__picked button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.skill-picker__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.skill-picker__stages button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.skill-picker__count {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--brand, #9b1528);
+  color: #fff;
+  font-size: max(12.5px, 0.8rem);
+  text-align: center;
+}
+.skill-picker__picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill-picker__picked button {
+  background: var(--tint-hover, #fbeff1);
+  font-weight: 600;
+}
+.skill-picker__strand {
+  margin-left: 6px;
+  color: var(--ink-soft);
+  font-size: max(12.5px, 0.82rem);
+}
+.skill-picker__none {
+  margin: 0;
+  color: var(--ink-soft);
+}
 .skill-picker input[type="checkbox"] {
   width: 20px;
   height: 20px;

@@ -33,12 +33,18 @@
 .tquests__group { margin-top: 0.75rem; }
 .tquests__group-title { margin: 0.5rem 0; font-size: 1.15rem; }
 .tquests__game { margin-bottom: 0.75rem; }
+.tquests__games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0 0.75rem;
+}
+.tquests__games .tquests__cards { grid-template-columns: minmax(0, 1fr); }
 .tquests__game-title { margin: 0 0 0.35rem; font-size: 0.95rem; opacity: 0.8; }
 .tquests__card-kind {
   justify-self: start;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: max(12.5px, 0.75rem);
   font-weight: 800;
   text-transform: uppercase;
   color: #1b1036;
@@ -57,15 +63,15 @@
   padding: 0.6rem 0.9rem;
   border-radius: 0.8rem;
   color: #fff;
-  background: rgb(27 16 54 / 0.92);
+  background: rgb(27 16 54);
   box-shadow: 0 0.4rem 1.2rem rgb(20 10 50 / 0.35);
 }
 .tquests__startbar .button { min-height: 0; padding: 0.45rem 1.1rem; font-size: 1rem; }
 .tquests__card-name { font-size: 1.05rem; text-shadow: 0 1px 4px rgb(0 0 0 / 0.8); }
 .tquests__card-name strong { color: #ffd45c; }
-.tquests__card-rule { font-size: 0.85rem; opacity: 0.9; text-shadow: 0 1px 4px rgb(0 0 0 / 0.8); }
+.tquests__card-rule { font-size: max(12.5px, 0.85rem); opacity: 0.9; text-shadow: 0 1px 4px rgb(0 0 0 / 0.8); }
 .tquests__card-off {
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   font-weight: 700;
   padding: 0.2rem 0.4rem;
   border-radius: 0.4rem;
@@ -95,13 +101,13 @@
 .tquests__reward.is-picked { border-color: #ffd45c; box-shadow: 0 0 0 3px rgb(255 212 92 / 0.45); }
 .tquests__reward:disabled { cursor: default; opacity: 0.55; filter: grayscale(0.6); }
 .tquests__reward-emoji { font-size: 1.8rem; line-height: 1; }
-.tquests__reward-what { font-size: 0.85rem; }
+.tquests__reward-what { font-size: max(12.5px, 0.85rem); }
 .tquests__reward-why {
   justify-self: start;
   margin-top: 0.15rem;
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: max(12.5px, 0.75rem);
   font-weight: 800;
   background: #e3dcf5;
 }
@@ -131,7 +137,7 @@
 .tquests__dot.is-today { border: 2px dashed #f5b301; }
 .tquests__dot.is-missed { background: rgb(127 127 127 / 0.35); border-color: transparent; }
 .tquests__dot.is-later { opacity: 0.5; }
-.tquests__key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.85rem; opacity: 0.8; }
+.tquests__key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: max(12.5px, 0.85rem); opacity: 0.8; }
 .tquests__key .tquests__dot { margin-left: 0.5rem; }
 
 .tquests__past { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }

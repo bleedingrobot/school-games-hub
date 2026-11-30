@@ -24,7 +24,7 @@
 }
 .qs-teacher__real {
   display: block;
-  font-size: 0.8rem;
+  font-size: max(12.5px, 0.8rem);
   font-weight: 400;
   color: var(--ink-soft);
 }
@@ -42,7 +42,7 @@
   background: #fde2e2;
 }
 .qs-teacher__key {
-  font-size: 0.85rem;
+  font-size: max(12.5px, 0.85rem);
   color: var(--ink-soft);
 }
 .qs-teacher__switch-note {

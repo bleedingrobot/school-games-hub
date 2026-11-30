@@ -242,3 +242,7 @@
     background: #fff !important;
   }
 }
+/* UI review: a big box to paste a column of emails into. */
+.add-pupils__emails {
+  min-height: 14rem;
+}
