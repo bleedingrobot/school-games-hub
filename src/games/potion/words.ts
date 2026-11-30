@@ -38,7 +38,9 @@ export function nextStepLine(step: NextStep): string {
 }
 
 /** The magic meter's line. */
-export function magicLine(magic: number): string {
+export function magicLine(magic: number, stopped = false, dayFull = false): string {
+  if (magic <= 0 && stopped) return 'Your shop has stopped. Pop a bubble to start it again!';
+  if (magic <= 0 && dayFull) return 'Slow speed until tomorrow’s bubbles.';
   if (magic <= 0) return 'Slow speed. Answer to speed up!';
   return `Full speed for ${timeWords(magic)}`;
 }

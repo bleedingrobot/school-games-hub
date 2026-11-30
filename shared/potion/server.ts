@@ -6,6 +6,7 @@
  */
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
+import { nzDate } from '../kit/dayArc';
 import { RIGHT_PER_DAY, MAKERS, POINTS, TOO_QUICK_MS } from './config';
 import { advance, applyActions, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
@@ -62,6 +63,21 @@ export type TurnResult =
       needsBatch: boolean;
     };
 
+/** When an NZ day ('2026-11-30') ends, in ms: the first moment of the next day (NZ is 12 or 13 hours ahead of UTC). */
+export function nzDayEnd(day: string): number {
+  const [y, m, d] = day.split('-').map(Number);
+  const next = Date.UTC(y, m - 1, d + 1);
+  if (!Number.isFinite(next)) return 0;
+  const early = next - 13 * 3600_000;
+  return nzDate(new Date(early)) === day ? next - 12 * 3600_000 : early;
+}
+
+/**
+ * Until when the shop keeps selling at slow speed without using up its 8 hours: the end of a day the pupil got all their
+ * right answers in (they can't answer to wake it until tomorrow). 0 on any other day.
+ */
+export const freeUntilOf = (kept: Pick<Kept, 'day' | 'rightToday'>): number => (kept.rightToday >= RIGHT_PER_DAY ? nzDayEnd(kept.day) : 0);
+
 /** Most time one answer is kept at (the shared records keep at most two minutes too). */
 const MAX_MS = 120_000;
 /** The "make a million in one shop" achievement measure crosses here. */
@@ -74,7 +90,7 @@ const MILLION = 1_000_000;
  */
 export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string): TurnResult {
   const before = kept.shop;
-  let shop = advance(before, now);
+  let shop = advance(before, now, freeUntilOf(kept));
   const acted = applyActions(shop, input.actions);
   shop = acted.shop;
   let rightToday = kept.day === day ? kept.rightToday : 0;

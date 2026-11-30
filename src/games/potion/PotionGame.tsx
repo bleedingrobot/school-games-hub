@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, STONE_BONUS } from '../../../shared/potion/config';
+import { MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -22,6 +22,7 @@ import {
   nextBrew,
   nextStep,
   rateWords,
+  shopStopped,
   speed,
   wizardHere,
   wizardLeft,
@@ -128,6 +129,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   // The server's shop at its reply, and how far the server's clock is from this one.
   const base = useRef<Shop | null>(null);
   const offset = useRef(0);
+  /** Slow speed doesn't stop before this (the server's clock): the end of a day with all its right answers done. */
+  const freeUntil = useRef(0);
   // Buys not yet sent, and the one request that may be on its way (requests go one at a time, in order).
   const queued = useRef<ShopAction[]>([]);
   const chain = useRef<Promise<unknown>>(Promise.resolve());
@@ -140,6 +143,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const take = useCallback((reply: ShopView, sent: number) => {
     base.current = reply.shop;
     offset.current = reply.serverNow - Date.now();
+    freeUntil.current = reply.freeUntil ?? 0;
     version.current = reply.version;
     queued.current = queued.current.slice(sent);
   }, []);
@@ -199,8 +203,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     return () => window.clearInterval(t);
   }, []);
 
-  const shop = base.current ? applyActions(advance(base.current, Date.now() + offset.current), queued.current).shop : null;
-  const { floaters, burst } = useFloaters(shop, asking);
+  const shop = base.current ? applyActions(advance(base.current, Date.now() + offset.current, freeUntil.current), queued.current).shop : null;
+  /** No magic and the slow hours are used up: nothing sells until the next right answer. */
+  const stopped = !!shop && shopStopped(shop, freeUntil.current);
+  const { floaters, burst } = useFloaters(shop, asking, stopped);
   /** A right answer's coins, shown as a burst when its question closes. */
   const pendingBurst = useRef(0);
   const [bump, setBump] = useState(0);
@@ -352,7 +358,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   }
 
   const perSecond = speed(shop);
-  const shown = perSecond * (shop.magic > 0 ? 1 : 0.01);
+  const shown = perSecond * (shop.magic > 0 ? 1 : stopped ? 0 : SLOW_SPEED);
   const stonesNext = coinsForNewShop(shop);
   const lit = (spot: string) => (guideStep && GUIDE.find((g) => g.id === guideStep)?.spot === spot ? ' ps-lit' : '');
 
@@ -420,10 +426,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           <span key={bump} className={`ps-coins__n${bump ? ' ps-coins__n--bump' : ''}`} aria-live="off">{coinWords(shop.coins)}</span>
           <span className="ps-coins__w">coins</span>
         </div>
-        <p className="ps-rate">{rateWords(shown)} coins a second{shop.magic > 0 || perSecond === 0 ? '' : ' (slow speed)'}{shop.stones > 0 && <span className="ps-rate__stones"> · {shop.stones} moonstones</span>}</p>
+        <p className="ps-rate">{rateWords(shown)} coins a second{shop.magic > 0 || perSecond === 0 ? '' : stopped ? ' (stopped)' : ' (slow speed)'}{shop.stones > 0 && <span className="ps-rate__stones"> · {shop.stones} moonstones</span>}</p>
         <div className={`ps-magic${lit('magic')}`} data-slow={(shop.magic <= 0 && perSecond > 0) || undefined}>
           <div className="ps-magic__bottle" aria-hidden="true"><span style={{ height: `${(shop.magic / MAGIC_CAP) * 100}%` }} /></div>
-          <p className="ps-magic__line">{perSecond === 0 ? 'Right answers fill this with magic.' : magicLine(shop.magic)}</p>
+          <p className="ps-magic__line">{perSecond === 0 ? 'Right answers fill this with magic.' : magicLine(shop.magic, stopped, dayFull)}</p>
         </div>
         {!dayFull && <p className="ps-hudhint">Pop a bubble: +{coinWords(burstOf(shop))} coins and {MAGIC_PER_RIGHT} s of full speed. <span className="ps-today">{view.rightToday} of {RIGHT_PER_DAY} right today</span></p>}
       </div>

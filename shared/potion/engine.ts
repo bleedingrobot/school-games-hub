@@ -134,20 +134,32 @@ function earn(shop: Shop, coins: number): void {
 /**
  * The shop worked out to `to` (ms): full speed while it has magic, then slow speed (1%) for at most 8 hours, then
  * nothing more until the next right answer. Time never goes backwards.
+ *
+ * `freeUntil` (ms): slow speed before then doesn't stop and doesn't use up the 8 hours. It is the end of a day the pupil
+ * got all their right answers in: they can't answer again to wake the shop, so it keeps selling until bubbles are back
+ * (James, 30 Nov 2026: his coins sat still at 97 with the day's 100 done).
  */
-export function advance(shop: Shop, to: number): Shop {
+export function advance(shop: Shop, to: number, freeUntil = 0): Shop {
   const next = { ...shop, owned: [...shop.owned] };
   const seconds = Math.max(0, (to - shop.at) / 1000);
   next.at = Math.max(shop.at, to);
   if (seconds === 0) return next;
   const fast = Math.min(seconds, next.magic);
-  const slow = Math.min(seconds - fast, SLOW_CAP - next.slowUsed);
+  // Slow speed starts when the magic runs out: first the part before `freeUntil` (not counted), then up to the 8 hours.
+  const slowAll = seconds - fast;
+  const free = Math.min(slowAll, Math.max(0, (freeUntil - shop.at) / 1000 - fast));
+  const counted = slowAll - free;
+  const slow = free + Math.min(counted, SLOW_CAP - next.slowUsed);
   const perSecond = speed(next);
   earn(next, perSecond * (fast + SLOW_SPEED * Math.max(0, slow)));
   next.magic -= fast;
-  if (seconds > fast) next.slowUsed = Math.min(SLOW_CAP, next.slowUsed + (seconds - fast));
+  if (counted > 0) next.slowUsed = Math.min(SLOW_CAP, next.slowUsed + counted);
   return next;
 }
+
+/** Has the shop stopped selling (no magic, its slow hours used up, and no full day keeping it open)? `shop` is worked out to now. */
+export const shopStopped = (shop: Pick<Shop, 'magic' | 'slowUsed' | 'at'>, freeUntil = 0): boolean =>
+  shop.magic <= 0 && shop.slowUsed >= SLOW_CAP && shop.at >= freeUntil;
 
 /** What one right answer does: a burst of coins and 15 seconds more magic (a too-quick one brings nothing but counts). */
 export function rightAnswer(shop: Shop, quick = false): Shop {

@@ -37,13 +37,15 @@ export const floatSize = (n: number): number => Math.min(1.7, 0.9 + 0.11 * Math.
 /** The chance a kind sends up its "+N" this tick: one cauldron now and then, a hundred of them nearly every tick. */
 export const emitChance = (owned: number): number => Math.min(0.5, 0.1 + 0.07 * Math.log2(1 + owned));
 
-export function useFloaters(shop: Shop | null, paused: boolean) {
+export function useFloaters(shop: Shop | null, paused: boolean, stopped = false) {
   const [floaters, setFloaters] = useState<Floater[]>([]);
   const nextId = useRef(1);
   const shopRef = useRef(shop);
   shopRef.current = shop;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
+  const stoppedRef = useRef(stopped);
+  stoppedRef.current = stopped;
   /** Coins each kind has sold since its last "+N". */
   const sold = useRef<number[]>(MAKERS.map(() => 0));
 
@@ -65,7 +67,7 @@ export function useFloaters(shop: Shop | null, paused: boolean) {
     const t = window.setInterval(() => {
       const s = shopRef.current;
       if (!s || document.hidden) return;
-      const factor = s.magic > 0 ? 1 : SLOW_SPEED;
+      const factor = s.magic > 0 ? 1 : stoppedRef.current ? 0 : SLOW_SPEED;
       const owned = MAKERS.map((_, i) => i).filter((i) => s.owned[i] > 0);
       const out: Omit<Floater, 'id'>[] = [];
       owned.forEach((kind) => {
