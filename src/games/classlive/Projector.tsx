@@ -62,10 +62,12 @@ import { MAPS, MAP_WORDS, RUN_DEFAULT_S, RUN_MAX_S, RUN_MIN_S, type CornerMap } 
 
 const RUN_CHOICES = Array.from({ length: RUN_MAX_S - RUN_MIN_S + 1 }, (_, i) => RUN_MIN_S + i);
 import { speak } from '../../speech';
-import { next, VOICE_FOLDER } from './voiceLines';
+import { next, VOICE_FOLDER, type LineKey } from './voiceLines';
 
 const ROOM_KEY = 'classlive-room';
 type Ev = Event & { seq: number };
+/** The projector's own start line, only for the games without a scene that speaks for itself. */
+const START_LINE: Partial<Record<string, LineKey>> = { stars: 'startStars', serpent: 'startSerpent', mural: 'startMural' };
 type LevelPick = 'small' | 'middle' | 'big' | 'pick';
 const LEVEL_WORDS: { id: LevelPick; label: string }[] = [
   { id: 'small', label: 'Up to 5s' },
@@ -173,8 +175,10 @@ export function Projector({ link, classId, className, sound, onShowdown }: {
       if (e.type === 'join') sound.play('join');
       else if (e.type === 'start') {
         sound.play('start');
-        // Four Corners' scene says its own start, with the first round.
-        if (s.game.kind !== 'corners' && s.game.kind !== 'ghost' && s.game.kind !== 'crew' && s.game.kind !== 'thrones' && s.game.kind !== 'lava' && s.game.kind !== 'relay') say(s.game.kind === 'serpent' ? next('startSerpent') : s.game.kind === 'mural' ? next('startMural') : next('startStars'), 900);
+        // Only Star Web, Serpent Chain and Mystery Mural have a start line here; every other game's scene says its own
+        // (or none). A fall-through to Star Web's line made Colour Clash and others say "If we know this fact...".
+        const startLine = START_LINE[s.game.kind];
+        if (startLine) say(next(startLine), 900);
       }
       else if (e.type === 'climb') {
         const id = e.pupil;
