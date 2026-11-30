@@ -32,7 +32,7 @@ describe('Penguin Pairs help', () => {
     // together" (taps off); then a sister go (a neighbouring number), and a wrong stone on it brings the first go back with the hand on its right stone.
     trial.tools.jumpTo(3);
     render(<SoundProvider><KororaGame backend={trial.backend} /></SoundProvider>);
-    await userEvent.click(await screen.findByRole('button', { name: /Play/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Play(?! anyway)/ }));
     const group = await screen.findByRole('group');
     expect(hand()).toBeNull();
     const ask = document.querySelector('.kr-ask')!.textContent!;

@@ -23,7 +23,7 @@ describe("Hop's guided first go", () => {
     // A pupil who has finished a day gets no hand.
     trial.tools.jumpTo(3);
     render(<SoundProvider><HopGame backend={trial.backend} /></SoundProvider>);
-    await userEvent.click(await screen.findByRole('button', { name: /Play/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Play(?! anyway)/ }));
     await screen.findByRole('group');
     expect(hand()).toBeNull();
   });

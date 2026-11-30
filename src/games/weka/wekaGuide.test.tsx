@@ -61,7 +61,7 @@ describe('Weka’s Stepping Stones help', () => {
     trial.tools.setHelp('off');
     trial.tools.jumpTo(3);
     render(<SoundProvider><WekaGame backend={trial.backend} /></SoundProvider>);
-    await userEvent.click(await screen.findByRole('button', { name: /Play/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Play(?! anyway)/ }));
     const group = await screen.findByRole('group');
     expect(hand()).toBeNull();
     expect(document.querySelector('.wk-path')).toBeNull();
