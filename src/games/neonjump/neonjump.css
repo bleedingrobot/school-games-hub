@@ -332,3 +332,14 @@
 }
 .nj-root [tabindex='-1']:focus { outline: none; }
 .nj-board--tall .nj-tapplay { position: static; transform: none; margin-top: 0; }
+
+/* Phones (James, 30 Nov 2026): Neon Jump plays sideways. On a sideways phone the title and its buttons share one
+   slim row, so the first level is on screen without scrolling; the little buttons are full-size taps. */
+.nj-hubbtns .nj-btn, .nj-top__buttons .nj-btn { min-height: 44px; min-width: 44px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .nj-top { flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+  .nj-top__title h2, .nj-top__title h1 { font-size: 1.4rem; margin: 0; }
+  .nj-top__title p { margin: 2px 0 0; font-size: 0.8rem; }
+  .nj-top__buttons { gap: 4px; justify-content: flex-end; }
+  .nj-top__buttons .nj-btn { padding: 4px 10px; font-size: 0.85rem; }
+}
