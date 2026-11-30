@@ -331,3 +331,6 @@
 }
 /* The hub's corner music switch moves off the on-screen arrows when they are on. */
 body:has(.mw-controls) .game-music { left: 50%; translate: -50% 0; }
+/* The full screen button: upright on a narrow phone there is no room for it beside six monsters (the first tap still goes full screen). */
+.mw-fullbtn { justify-content: center; min-width: 44px; padding-inline: 8px; }
+@media (max-width: 480px) { .mw-fullbtn { display: none !important; } }
