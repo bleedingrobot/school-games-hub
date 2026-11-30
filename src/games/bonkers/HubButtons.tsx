@@ -1,4 +1,5 @@
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { useReadAloud } from '../../speech';
 import { VOICE_ON_BY_DEFAULT } from './voice';
 import { setMusic, trackUrl, useMusicSettings } from '../classlive/music';
@@ -40,6 +41,7 @@ export function HubButtons() {
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="bq-sr">Sound</span>
       </button>
+      <PhoneFullScreenButton className="bq-btn bq-btn--ghost" />
     </span>
   );
 }

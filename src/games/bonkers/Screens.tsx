@@ -59,7 +59,7 @@ export function HeroPick({ hero, busy, onPick }: { hero: Hero | null; busy: bool
           </button>
         ))}
       </div>
-      <button type="button" className="bq-btn bq-btn--big bq-btn--go" disabled={!cls || busy} onClick={() => cls && onPick(cls, look)}>
+      <button type="button" className="bq-btn bq-btn--big bq-btn--go bq-pickgo" disabled={!cls || busy} onClick={() => cls && onPick(cls, look)}>
         {info ? `Be the ${info.names[look]}!` : 'Pick a hero'}
       </button>
     </Screen>
