@@ -41,6 +41,7 @@ import { PotionError, type ActReply, type PotionBackend, type ShopView } from '.
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
 import { HubButtons } from './HubButtons';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
 import { GUIDE, GUIDE_DONE, magicLine, nextStepLine, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
@@ -369,6 +370,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 
   return (
     <div className="ps-window ps-window--workshop" style={backs}>
+      {/* The cauldron is tall and the bubbles rise: on a phone it plays best upright (James, 30 Nov 2026). */}
+      <TurnPhoneCard want="portrait" game="potion" />
       {/* One big picture of the wizard's workshop (James, 29 Nov 2026): what the pupil builds stands in the room, and each
           maker sends up its own "+coins". The cauldron in the middle bubbles with questions. */}
       <div className="ps-workshop" data-painted={WORKSHOP_BACK ? true : undefined}>

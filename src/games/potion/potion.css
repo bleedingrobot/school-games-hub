@@ -289,3 +289,22 @@
   .ps-coins__n--bump { animation: none; }
   @keyframes ps-fade { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 }
+
+/* A phone on its side (James, 30 Nov 2026): Potion Shop plays best upright, but sideways still works: the coins
+   panel shrinks to one small box in the corner so it no longer covers a third of the workshop. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ps-hud { top: 3.2rem; padding: 0.3rem 0.6rem; border-radius: 12px; max-width: 30cqw; }
+  .ps-coins__n { font-size: 1.5rem; }
+  .ps-coins__w { font-size: 0.9rem; }
+  .ps-rate { font-size: 0.78rem; margin: 0; }
+  .ps-hud .ps-magic { gap: 0.4rem; }
+  .ps-magic__bottle { width: 16px; height: 24px; border-width: 2px; }
+  .ps-magic__line { font-size: 0.75rem; }
+  .ps-hudhint { display: none; }
+  .ps-top { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+  .ps-bottom { bottom: 0.4rem; }
+  .ps-next { min-height: 44px; font-size: 0.85rem; }
+  .ps-btn--makers { min-height: 44px; }
+  .ps-top .ps-btn { min-height: 44px; }
+  .ps-spot__buy { min-height: 44px; }
+}
