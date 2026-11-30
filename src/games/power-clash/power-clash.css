@@ -225,3 +225,51 @@
 @keyframes pc-reveal { from { opacity: 0; transform: scale(0.6); } }
 .pc--calm .pc__wheel-spin { display: none; }
 @media (prefers-reduced-motion: reduce) { .pc__wheel-spin { display: none; } }
+
+/* ---- Phones (James, 30 Nov 2026: Power Clash plays upright on a phone) ---- */
+/* "Start the clash" stays on screen while the powers are picked, on every size. */
+.pc__start { position: sticky; bottom: 10px; z-index: 3; box-shadow: 0 0 0 4px #9f1239, 0 10px 24px rgba(0, 0, 0, 0.4); }
+/* Upright: the board on top sized to leave room, powers as slim tiles below it (the chosen one shows its words). */
+@media (max-width: 480px) {
+  .pc { padding: 8px 10px 16px; }
+  .pc .pc__top h1 { font-size: 1rem; }
+  .pc__top { gap: 4px 8px; }
+  .pc .pc__help { min-height: 44px; padding: 4px 12px; font-size: 0.85rem; }
+  .pc__prompt { font-size: 0.95rem; }
+  .pc__score { font-size: 1rem; gap: 8px; }
+  .pc__table { gap: 8px; margin-top: 4px; }
+  .pc__middle { gap: 4px; }
+  .pc__board { width: min(100%, 34dvh); gap: 6px; padding: 8px; }
+  .pc__start { min-height: 52px; padding: 6px 18px; font-size: 1.2rem; }
+  .pc__cell { font-size: 2.6rem; }
+  .pc__panel { padding: 8px; }
+  .pc__panel h2 { margin-bottom: 6px; font-size: 0.95rem; }
+  .pc__panel ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pc__power { grid-template-columns: 1fr; justify-items: center; gap: 2px; min-height: 56px; padding: 6px 4px; text-align: center; }
+  .pc__power-icon { grid-row: auto; }
+  .pc__power-name { font-size: 0.8rem; line-height: 1.15; }
+  .pc__power-blurb { display: none; }
+  .pc__power--on .pc__power-blurb { display: block; }
+  .pc__power--on { grid-column: 1 / -1; }
+  .pc--setup .pc__panel ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pc__modes { margin: 4px auto; }
+  .pc__lead { margin: 4px auto 8px; font-size: 0.92rem; }
+  .pc__mode { min-height: 44px; }
+}
+/* Sideways: board in the middle, a power list each side, so nothing needs scrolling to play. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pc { padding: 4px 10px 10px; }
+  .pc__table { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; margin-top: 2px; }
+  .pc__middle { order: 0; gap: 2px; }
+  .pc__board { width: max(160px, calc(100dvh - 170px)); gap: 5px; padding: 6px; }
+  .pc .pc__help { min-height: 44px; padding: 4px 12px; font-size: 0.85rem; }
+  .pc__prompt { font-size: 0.9rem; }
+  .pc__cell { font-size: 2.2rem; }
+  .pc__panel { padding: 6px; }
+  .pc__panel h2 { margin-bottom: 4px; font-size: 0.9rem; }
+  .pc__panel ul { grid-template-columns: 1fr; gap: 4px; }
+  .pc__power { padding: 4px 8px; min-height: 44px; }
+  .pc__power-blurb { display: none; }
+  .pc__power--on .pc__power-blurb { display: block; }
+  .pc__mode { min-height: 44px; }
+}

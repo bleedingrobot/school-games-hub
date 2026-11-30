@@ -306,7 +306,7 @@ export function PowerClashLive({ session, tick = 1000 }: { session: PowerSession
       <header className="pc__top">
         <h1>{TEXT.name}</h1>
         <button type="button" className="button button--light pc__help" ref={helpButton} onClick={() => setHelpOpen(true)}>
-          How to play <kbd>?</kbd>
+          How to play <kbd className="kb-hint">?</kbd>
         </button>
         <p className="pc__score" aria-label="Score">
           <span className="pc__x pcl__who">

@@ -18,6 +18,7 @@ import {
   ChaosBanner, WildWheel, boardClasses, cellFx, cellLabel, chaosCountdown, describe, makeFx, particles, shoutKindFor, soundFor, swapVars, type Fx,
 } from './fx';
 import { PowerClashGuide } from './Guide';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { BOT_NAMES, POWERS, TEXT, botLine, powerInfo, shout } from './text';
 import './power-clash.css';
 
@@ -241,7 +242,7 @@ export function PowerClashPlay({ level: levelProp = 'easy', onLevelChange, savin
   const help = helpOpen ? <PowerClashGuide onClose={() => setHelpOpen(false)} returnTo={helpButton} /> : null;
   const helpBtn = (
     <button type="button" className="button button--light pc__help" ref={helpButton} onClick={() => setHelpOpen(true)}>
-      How to play <kbd>?</kbd>
+      How to play <kbd className="kb-hint">?</kbd>
     </button>
   );
 
@@ -763,10 +764,11 @@ function Setup({
           {players.map((player) => panel(player, `Player ${player}: pick ${LOADOUT_SIZE}`, `pc__panel--${player}`, loadouts[player], (id) => toggle(player, id)))}
         </div>
       )}
-      <button data-key="enter" type="button" className="button button--play" disabled={!ready || starting} onClick={onStart}>
+      <button data-key="enter" type="button" className="button button--play pc__start" disabled={!ready || starting} onClick={onStart}>
         {starting ? 'Getting ready…' : 'Start the clash'}
       </button>
       {vsBot && !saves ? <p className="pc__lead">This is a practice copy: bot games aren’t saved here.</p> : null}
+      <TurnPhoneCard want="portrait" />
     </section>
   );
 }
