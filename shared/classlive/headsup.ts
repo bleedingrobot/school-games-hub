@@ -7,7 +7,8 @@
  * The number is the answer to the holder's own ladder question (that question is the first clue), so the holder works
  * at their own level; the other clues are made from the number here. Pure rules: headsupServer.ts loads, calls, saves.
  */
-import type { RosterPupil } from './jail';
+import { ROSTER_MAX, type RosterPupil } from './jail';
+import { ontoSmallest } from './rocket';
 
 export const HEADSUP_LEVELS = ['junior', 'senior'] as const;
 export type HeadsUpLevel = (typeof HEADSUP_LEVELS)[number];
@@ -110,6 +111,24 @@ export function newHeadsUp(roster: RosterPupil[], teamCount: number, level: Head
   const teams: HeadsUpTeam[] = Array.from({ length: n }, () => ({ order: [], turn: 0, score: 0, holder: null, turnEnd: null, got: 0, card: null, cards: 0, last: null }));
   ids.forEach((id, i) => teams[i % n].order.push(id));
   return { kind: 'headsup', roster: roster.slice(), level, turnSec: turnOf(turnSec), cluesOn, teams, mine: {} };
+}
+
+/** A lobby game (any class, joined with the code): no class list. The teams start empty and fill as pupils join. */
+export function openHeadsUp(teamCount: number, level: HeadsUpLevel, turnSec: number, cluesOn: CluesOn): HeadsUpGame {
+  const teams: HeadsUpTeam[] = Array.from({ length: teamCount }, () => ({ order: [], turn: 0, score: 0, holder: null, turnEnd: null, got: 0, card: null, cards: 0, last: null }));
+  return { kind: 'headsup', roster: [], level, turnSec: turnOf(turnSec), cluesOn, teams, mine: {} };
+}
+
+/** A pupil joined a lobby game with the code: onto the list and the smallest team. */
+export function addHolder(g: HeadsUpGame, p: RosterPupil) {
+  if (g.roster.some((x) => x.id === p.id) || g.roster.length >= ROSTER_MAX) return;
+  g.roster.push(p);
+  ontoSmallest(g.teams, p.id);
+}
+
+/** A lobby game's start: a team needs a holder and a clue giver, so with a team under 2 the teams are dealt again (fewer of them). */
+export function settleHeadsUpTeams(g: HeadsUpGame, random: () => number) {
+  if (g.teams.some((t) => t.order.length < 2)) g.teams = newHeadsUp(g.roster, g.teams.length, g.level, g.turnSec, g.cluesOn, random).teams;
 }
 
 /** Who holds next (or now). */

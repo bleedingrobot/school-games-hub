@@ -491,6 +491,27 @@ describe('Class Live server', () => {
     now += 1000;
     expect((await classLiveStep(sv, 'bo', { action: 'join', code: lob.screen.lobby.code })).body.reason).toBe('bad-code');
 
+    // A real-life game open in the lobby (James, 30 Nov 2026 NZ): nobody is put in automatically, the teacher's class
+    // too. In only with the code; the teams are whoever typed it, and a team game waits for 2 pupils.
+    const rk = (await classLiveStep(sv, T, { action: 'open', classId: A, activity: 'rocket', where: 'lobby', host: 'Mr Riley', teams: 2 })).body as { room: number; screen: { lobby: { code: string } } };
+    const rocket = () => db.rooms.get(rk.room)!.session.game as { roster: { id: string }[]; teams: { order: string[] }[]; moon: number };
+    expect([rocket().roster, rocket().teams.map((t) => t.order)]).toEqual([[], [[], []]]);
+    expect((await classLiveStep(sv, 'ana', { action: 'join' })).body.reason).toBe('code');
+    expect((await classLiveStep(sv, 'bo', { action: 'join', room: rk.room })).body.reason).toBe('code');
+    expect((await classLiveStep(sv, 'ana', { action: 'join', code: rk.screen.lobby.code })).status).toBe(200);
+    expect((await classLiveStep(sv, 'ana', { action: 'join', room: rk.room })).status).toBe(200); // already in: a reload
+    expect((await classLiveStep(sv, T, { action: 'start', room: rk.room })).body.reason).toBe('few');
+    for (const id of ['bo', 'cy']) await classLiveStep(sv, id, { action: 'join', code: rk.screen.lobby.code });
+    expect(rocket().teams.map((t) => t.order)).toEqual([['ana', 'cy'], ['bo']]);
+    expect((await classLiveStep(sv, T, { action: 'start', room: rk.room })).status).toBe(200);
+    expect([rocket().roster.map((p) => p.id), rocket().moon]).toEqual([['ana', 'bo', 'cy'], 12]);
+    await classLiveStep(sv, T, { action: 'end', room: rk.room });
+    const jl = (await classLiveStep(sv, T, { action: 'open', classId: A, activity: 'jail', where: 'lobby', host: 'Mr Riley' })).body as { room: number; screen: { lobby: { code: string } } };
+    await classLiveStep(sv, 'cy', { action: 'join', code: jl.screen.lobby.code });
+    expect((db.rooms.get(jl.room)!.session.game as { roster: unknown[] }).roster).toEqual([{ id: 'cy', name: 'Bob Lee' }]);
+    await classLiveStep(sv, T, { action: 'end', room: jl.room });
+    now += 1000;
+
     // A game the server opened at a set time (docs/plans/classlive-auto/PLAN.md): the school joins, it starts at its time
     // with enough players, ends on its clock and pays; with too few it is called off; no teacher can run it.
     const auto = memoryAutoRoom(db, now, { activity: 'serpent', lengthMin: 2, min: 2, startsAt: now + 60_000, code: '4321' });

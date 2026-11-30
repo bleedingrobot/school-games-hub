@@ -22,7 +22,8 @@ describe('Heads Up Numbers', () => {
     const pc = pretendClass({ size: 6, seed: 11, clock, later: clock.later });
     const [station] = pc.ids;
     const step = (who: string, body: Record<string, unknown>) => classLiveStep(pc.services, who, body);
-    expect((await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'headsup', where: 'lobby', host: 'Mr Riley' })).status).toBe(400);
+    // A lobby game needs the name pupils call the teacher.
+    expect((await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'headsup', where: 'lobby' })).status).toBe(400);
     const room = (await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'headsup', teams: 2, turn: 45, level: 'senior', length: 5 })).body.room as number;
     await step(station, { action: 'join', room });
     await step(PRETEND_TEACHER, { action: 'start', room });

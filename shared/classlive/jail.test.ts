@@ -12,8 +12,6 @@ describe('Real-life Four Corners', () => {
     const pc = pretendClass({ size: 6, seed: 5, clock, later: clock.later });
     const [station, b, , , notJoined, kid] = pc.ids;
     const step = (who: string, body: Record<string, unknown>) => classLiveStep(pc.services, who, body);
-    // Lobby games aren't allowed (the class list is the class's).
-    expect((await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'jail', where: 'lobby', host: 'Mr Riley' })).status).toBe(400);
     const room = (await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'jail', need: 3, map: 'space' })).body.room as number;
     await step(station, { action: 'join' });
     await step(b, { action: 'join' });

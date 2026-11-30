@@ -53,13 +53,13 @@ export function JailCard({ busy, hostOk, onOpen, Timer, Art }: {
   );
 }
 
-export function JailLobbyHead({ need }: { need: Need }) {
+export function JailLobbyHead({ need, byCode }: { need: Need; byCode?: boolean }) {
   return (
     <>
       <h1 className="cl-lobby__title">Real-life Four Corners</h1>
       <div className="cl-lobby__fact">{need} right answers to get out of jail</div>
       <div className="jl-lobby-icons" aria-hidden="true">{['🏃', '🎲', '📱', '🎉'].map((x, i) => <i key={i} style={{ animationDelay: `${i * 0.18}s` }}>{x}</i>)}</div>
-      <p className="cl-lobby__ask">Join on an iPad, then put it in the jail. Everyone's name is on every jail station.</p>
+      <p className="cl-lobby__ask">{byCode ? 'Type the code and your name goes on every jail station. Then put a few iPads in the jail.' : "Join on an iPad, then put it in the jail. Everyone's name is on every jail station."}</p>
     </>
   );
 }

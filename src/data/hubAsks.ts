@@ -13,6 +13,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { fetchClockOffset } from './multiplayer';
+import { isCodeOnly } from '../../shared/classlive/limits';
 
 /** The live games whose challenges can pop up anywhere in the hub, by their page id. */
 export const LIVE_GAMES = ['archery', 'dragon-maths', 'clan-quest'] as const;
@@ -107,8 +108,9 @@ export const serverHubAskLink: HubAskLink = {
     if (isClassGame(game)) {
       const { data, error } = await supabase.rpc(game === 'classlive' ? 'classlive_here' : 'showdown_here');
       if (error || !Array.isArray(data)) return null;
-      return data.flatMap((r: { room?: unknown; class?: unknown; until?: unknown }) =>
-        Number.isSafeInteger(Number(r?.room)) && typeof r.until === 'string'
+      // A real-life game open in the lobby asks nobody: pupils type its code in the Lobby (CODE_ONLY).
+      return data.flatMap((r: { room?: unknown; class?: unknown; until?: unknown; lobby?: unknown; activity?: unknown }) =>
+        Number.isSafeInteger(Number(r?.room)) && typeof r.until === 'string' && !(r.lobby === true && isCodeOnly(r.activity))
           ? [{ game, id: Number(r.room), from: typeof r.class === 'string' ? r.class : 'your class', deadline: r.until }]
           : [],
       );
@@ -161,9 +163,11 @@ export const serverHubAskLink: HubAskLink = {
     // Class Showdown and Class Live rooms in my class (the table's rule limits which rows reach me).
     for (const game of CLASS_GAMES) {
       channel = channel.on('postgres_changes', { event: '*', schema: 'public', table: `${game}_rooms` }, (payload: { new?: unknown }) => {
-        const r = payload.new as { id?: unknown; state?: unknown; host?: unknown; activity?: unknown } | undefined;
+        const r = payload.new as { id?: unknown; state?: unknown; host?: unknown; activity?: unknown; code?: unknown } | undefined;
         const id = Number(r?.id);
         if (!r || !Number.isSafeInteger(id)) return;
+        // A real-life game open in the lobby asks nobody: pupils type its code in the Lobby (CODE_ONLY).
+        if (game === 'classlive' && typeof r.code === 'string' && isCodeOnly(r.activity)) return;
         // A Class Live lobby game names its teacher and game (the button reads "Mr Riley is starting Mystery Mural").
         const from = game === 'classlive' && typeof r.host === 'string' && r.host ? `${r.host} is starting ${LIVE_NAMES[String(r.activity)] ?? 'a game'}` : 'your class';
         if (r.state === 'lobby' || r.state === 'live') onHeard({ ask: { game, id, from, deadline: new Date(Date.now() + 3 * 3600_000).toISOString() } });
