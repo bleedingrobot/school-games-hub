@@ -15,6 +15,7 @@ import { DAYS_PER_GARDEN, FRIEND_NAMES, gardenAfter, type Friend as FriendName, 
 import { isBigGarden, type Round } from '../../../shared/swamphen/round';
 import { BIG_GARDEN_STEP } from '../../../shared/swamphen/config';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { playSound } from '../sounds';
 import { BigGate, ReedRow, Friend, GoldenGarden, sceneStyle, type Pose, type Scenery } from './art';
@@ -116,7 +117,7 @@ export function SwamphenGame({ backend, onExit, extra }: Props) {
 
   return (
     <div className="sh-root sh-root--cover" ref={rootRef}>
-      <div className="sh-bar">
+      <div className="sh-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="sh-button" data-key="esc" onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -133,7 +134,9 @@ export function SwamphenGame({ backend, onExit, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="sh-button" />
       </div>
+      <TurnPhoneCard want="portrait" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -179,9 +182,9 @@ function Home({ state, say, onPlay }: { state: SwamphenState; say: (t: string) =
     say(tipAt !== null ? WORDS.tip[tipAt] : homeLine(title, doneToday));
   }, [say, doneToday, title, tipAt]);
   return (
-    <div className="sh-home">
+    <div className="sh-home kit-ph-home">
       <Branch scenery={branch.today} rows={branch.rows.map((metal) => ({ metal }))} friend={branch.friend} pose="sit" />
-      <div className="sh-panel">
+      <div className="sh-panel kit-ph-panel">
         {tipAt !== null && (
           <FirstTimeTip
             prefix="sh"
@@ -203,7 +206,7 @@ function Home({ state, say, onPlay }: { state: SwamphenState; say: (t: string) =
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="sh-chip">{WORDS.step(state.step)}</p>
         {doneToday && <p>{WORDS.doneToday}</p>}
-        <button type="button" className="button button--play sh-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play sh-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         <button type="button" className="sh-button sh-hear-home" onClick={() => say(homeLine(title, doneToday))}>
@@ -234,7 +237,7 @@ function Finish({ result, say, onNext }: { result: SwamphenFinish; say: (t: stri
   const how = WORDS.how[finishBand(result.firstRight)];
   const line = finishLine(main, how, up);
   return (
-    <div className={`sh-home${result.goldenGarden ? ' sh-home--prize' : ''}`}>
+    <div className={`sh-home kit-ph-home${result.goldenGarden ? ' sh-home--prize' : ''}`}>
       <Branch scenery={result.goldenGarden ? 'gold' : branch.today} rows={rowList} friend={branch.friend} pose="cheer" />
       <WhatsNext prefix="sh" game="swamphen" wearMe={result.goldenGarden} title={main} spoken={line} buttonLabel="OK" say={say} onNext={onNext}>
         <p className="sh-chip">{how}</p>

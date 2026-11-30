@@ -234,3 +234,13 @@
   100% { opacity: 0; transform: rotate(var(--a)) translateY(-150px) scale(1.1); }
 }
 @media (prefers-reduced-motion: reduce) { .sh-gate__door { display: none; } }
+
+/* Phones (James, 30 Nov 2026: Swamp Hen plays upright on a phone; sideways shows "Turn your phone upright"). The top
+   buttons are one slim row now, so the go sits higher, and the four answer cards fit one row. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .sh-play { gap: 4px; padding-bottom: 10px; }
+  .sh-top { padding-top: 56px; gap: 6px 10px; }
+  .sh-stage { gap: 8px; }
+  .sh-cards { gap: 10px; }
+  .sh-root { --sh-card: 72px; }
+}

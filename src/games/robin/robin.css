@@ -246,3 +246,16 @@
 /* "Show me first": the demo's plate, and the Skip bar under it (in line, never over a card). */
 .rb-demo { display: flex; justify-content: center; min-height: 64px; padding: 4px 0; }
 .rb-demo__plate { position: relative; }
+
+/* Phones (James, 30 Nov 2026: Robin plays upright on a phone; sideways shows "Turn your phone upright"). The top buttons
+   are one slim row now, so the go sits higher, the basket is a little smaller, and Put one back and That's all share a row. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .rb-play { gap: 4px; padding-bottom: 10px; }
+  .rb-top { padding-top: 56px; gap: 6px 10px; }
+  .rb-ask { margin: 0; }
+  .rb-give { gap: 6px; }
+  .rb-basket { width: min(86%, 320px); }
+  .rb-give__row { flex-wrap: nowrap; gap: 10px; }
+  .rb-takeback { white-space: nowrap; padding: 0 12px; }
+  .rb-give__row .rb-thatsall { width: auto; min-width: 0; min-height: 56px; padding: 0 20px; font-size: 1.4rem; white-space: nowrap; }
+}

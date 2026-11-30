@@ -14,6 +14,7 @@ import type { Tap } from '../../../shared/lizard/play';
 import { DAYS_PER_RAFT, FRIEND_NAMES, denAfter, type Friend as FriendName, type Metal } from '../../../shared/lizard/progress';
 import { GOES_PER_ROUND, type Round } from '../../../shared/lizard/round';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { playSound } from '../sounds';
 import { Bundle, Friend, GoldenRaft, sceneStyle, type Pose, type Scenery } from './art';
@@ -102,7 +103,7 @@ export function LizardGame({ backend, onExit, extra }: Props) {
 
   return (
     <div className="lz-root lz-root--cover" ref={rootRef}>
-      <div className="lz-bar">
+      <div className="lz-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="lz-button" data-key="esc" onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -119,7 +120,9 @@ export function LizardGame({ backend, onExit, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="lz-button" />
       </div>
+      <TurnPhoneCard want="portrait" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -155,15 +158,15 @@ function Home({ state, say, onPlay }: { state: LizardState; say: (t: string) => 
     say(homeLine(title, doneToday));
   }, [say, doneToday, title]);
   return (
-    <div className="lz-home">
+    <div className="lz-home kit-ph-home">
       <Den scenery={den.today} bundles={den.bundles.map((metal) => ({ metal }))} friend={den.friend} pose="sit" />
-      <div className="lz-panel">
+      <div className="lz-panel kit-ph-panel">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
         <p className="lz-day">{WORDS.dayCount(Math.min(den.day + 1, DAYS_PER_RAFT))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="lz-chip">{WORDS.step(state.step)}</p>
         {doneToday && <p>{WORDS.doneToday}</p>}
-        <button type="button" className="button button--play lz-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play lz-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         {den.prizes > 0 && (
@@ -190,7 +193,7 @@ function Finish({ result, say, onNext }: { result: LizardFinish; say: (t: string
   const how = WORDS.how[finishBand(result.firstRight)];
   const line = finishLine(main, how, up);
   return (
-    <div className={`lz-home${result.goldenRaft ? ' lz-home--prize' : ''}`}>
+    <div className={`lz-home kit-ph-home${result.goldenRaft ? ' lz-home--prize' : ''}`}>
       <Den scenery={result.goldenRaft ? 'gold' : den.today} bundles={bundles} friend={den.friend} pose="cheer" />
       <WhatsNext prefix="lz" game="lizard" wearMe={result.goldenRaft} title={main} spoken={line} buttonLabel="OK" say={say} onNext={onNext}>
         <p className="lz-chip">{how}</p>

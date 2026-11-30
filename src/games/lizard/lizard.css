@@ -218,3 +218,10 @@
 .lz-count--now { transform: scale(1.18); filter: drop-shadow(0 0 8px var(--lz-gold)); }
 .lz-counting__total { margin: 0; min-height: 1.2em; font: 900 clamp(2rem, 6vw, 3rem) system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--lz-ink); }
 @media (prefers-reduced-motion: reduce) { .lz-count { transition: none; } }
+
+/* Phones (James, 30 Nov 2026: Lizard plays upright on a phone; sideways shows "Turn your phone upright"). The top buttons
+   are one slim row now, so the go sits higher. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .lz-play { gap: 4px; padding-bottom: 10px; }
+  .lz-top { padding-top: 56px; gap: 6px 10px; }
+}

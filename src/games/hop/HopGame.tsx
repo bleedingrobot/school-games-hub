@@ -11,6 +11,7 @@ import { DAYS_PER_JAR, METALS, PADS, pondAfter } from '../../../shared/hop/progr
 import type { Round } from '../../../shared/hop/round';
 import { WhatsNext } from '../../kit/WhatsNext';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { finishBand } from '../../../shared/kit/finishBand';
 import { finishLine, homeLine, PART_BREAK, VOICE_FOLDER } from './voiceLines';
@@ -135,7 +136,7 @@ export function HopGame({ backend, onExit, nextGame, extra }: Props) {
 
   return (
     <div className="hp-root hp-root--cover" ref={rootRef}>
-      <div className="hp-bar">
+      <div className="hp-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="hp-button" data-key={screen.kind === 'play' ? undefined : 'esc'} onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -152,7 +153,9 @@ export function HopGame({ backend, onExit, nextGame, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="hp-button" />
       </div>
+      <TurnPhoneCard want="landscape" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -171,15 +174,15 @@ function Home({ state, say, onPlay }: { state: HopState; say: (t: string) => voi
   }, [say, doneToday, title]);
   const jar = paint('things/jar');
   return (
-    <div className="hp-home">
+    <div className="hp-home kit-ph-home">
       <Pond scenery={pond.today} pads={pond.pads.map((metal) => ({ metal }))} friend={pond.friend} pose="wave" />
-      <div className="hp-panel">
+      <div className="hp-panel kit-ph-panel">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
         <p className="hp-day">{WORDS.dayCount(Math.min(pond.day + 1, DAYS_PER_JAR))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="hp-chip">{WORDS.counting(state.step)}</p>
         {doneToday && <p>{WORDS.doneToday}</p>}
-        <button type="button" className="button button--play hp-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play hp-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         {pond.jars > 0 && (
@@ -213,7 +216,7 @@ function Finish({ result, say, nextGame, onNext }: { result: HopFinish; say: (t:
   const line = finishLine(tail === null ? [main, opening] : [opening, tail], band === 'tricky', result.step !== result.stepBefore ? result.step : null, !!signpost);
   const cushion = paint('things/jar-cushion');
   return (
-    <div className={`hp-home${result.jar ? ' hp-home--jar' : ''}`}>
+    <div className={`hp-home kit-ph-home${result.jar ? ' hp-home--jar' : ''}`}>
       <Pond
         scenery={result.jar ? 'gold' : pond.today}
         pads={pads}

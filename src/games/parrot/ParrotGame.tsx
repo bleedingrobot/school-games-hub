@@ -15,6 +15,7 @@ import { finishBand } from '../../../shared/kit/finishBand';
 import { WhatsNext } from '../../kit/WhatsNext';
 import { useGameKeys } from '../../kit';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { playSound } from '../sounds';
 import { BellRope, Bird, Friend, GoldenBell, sceneStyle } from './art';
@@ -125,7 +126,7 @@ export function ParrotGame({ backend, onExit, extra }: Props) {
 
   return (
     <div className="pr-root pr-root--cover" ref={rootRef}>
-      <div className="pr-bar">
+      <div className="pr-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="pr-button" data-key="esc" onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -142,7 +143,9 @@ export function ParrotGame({ backend, onExit, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="pr-button" />
       </div>
+      <TurnPhoneCard want="landscape" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -191,9 +194,9 @@ function Home({ state, say, onPlay }: { state: ParrotState; say: (t: string) => 
     say(tipAt !== null ? WORDS.tip[tipAt] : homeLine(title, doneToday));
   }, [say, doneToday, title, tipAt]);
   return (
-    <div className="pr-home">
+    <div className="pr-home kit-ph-home">
       <Rope things={rope.things.map((metal) => ({ metal }))} friend={rope.friend} pose="sit" />
-      <div className="pr-panel">
+      <div className="pr-panel kit-ph-panel">
         {tipAt !== null && (
           <FirstTimeTip
             prefix="pr"
@@ -214,7 +217,7 @@ function Home({ state, say, onPlay }: { state: ParrotState; say: (t: string) => 
         <p className="pr-day">{WORDS.dayCount(Math.min(rope.day + 1, DAYS_PER_BELL))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="pr-chip">{WORDS.step(state.step)}</p>
-        <button type="button" className="button button--play pr-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play pr-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         <button type="button" className="pr-button pr-hear-home" onClick={() => say(homeLine(title, doneToday))}>
@@ -246,7 +249,7 @@ function Finish({ result, say, onNext }: { result: ParrotFinish; say: (t: string
     : result.level > result.levelBefore ? WORDS.moreHelp
     : WORDS.sameAgain;
   return (
-    <div className={`pr-home${result.goldenBell ? ' pr-home--prize' : ''}`}>
+    <div className={`pr-home kit-ph-home${result.goldenBell ? ' pr-home--prize' : ''}`}>
       <Rope things={things} friend={rope.friend} glowAt={result.changed} pose="cheer" />
       <WhatsNext prefix="pr" game="parrot" wearMe={result.goldenBell} title={main} spoken={finishLine(main, how, next)} buttonLabel={WORDS.ok} say={say} onNext={onNext}>
         <p className="pr-chip">{how}</p>

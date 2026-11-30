@@ -15,6 +15,7 @@ import { FirstTimeTip } from '../../kit/FirstTimeTip';
 import { WhatsNext } from '../../kit/WhatsNext';
 import { useGameKeys } from '../../kit';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { playSound } from '../sounds';
 import { BasketLog, Bird, Friend, GoldenFeast, sceneStyle } from './art';
@@ -126,7 +127,7 @@ export function RobinGame({ backend, onExit, extra }: Props) {
 
   return (
     <div className="rb-root rb-root--cover" ref={rootRef}>
-      <div className="rb-bar">
+      <div className="rb-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="rb-button" data-key="esc" onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -143,7 +144,9 @@ export function RobinGame({ backend, onExit, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="rb-button" />
       </div>
+      <TurnPhoneCard want="portrait" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -192,9 +195,9 @@ function Home({ state, say, onPlay }: { state: RobinState; say: (t: string) => v
     say(tipAt !== null ? WORDS.tip[tipAt] : homeLine(title, doneToday));
   }, [say, doneToday, title, tipAt]);
   return (
-    <div className="rb-home">
+    <div className="rb-home kit-ph-home">
       <Log baskets={row.baskets.map((metal) => ({ metal }))} friend={row.friend} pose="sit" />
-      <div className="rb-panel">
+      <div className="rb-panel kit-ph-panel">
         {tipAt !== null && (
           <FirstTimeTip
             prefix="rb"
@@ -215,7 +218,7 @@ function Home({ state, say, onPlay }: { state: RobinState; say: (t: string) => v
         <p className="rb-day">{WORDS.dayCount(Math.min(row.day + 1, DAYS_PER_FEAST))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="rb-chip">{WORDS.step(state.step)}</p>
-        <button type="button" className="button button--play rb-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play rb-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         <button type="button" className="rb-button rb-hear-home" onClick={() => say(homeLine(title, doneToday))}>
@@ -252,7 +255,7 @@ function Finish({ result, say, onNext }: { result: RobinFinish; say: (t: string,
   // "Show me" lights the button that moves on (the next-step line is always there, and never chooses for the child).
   const [showing, setShowing] = useState(false);
   return (
-    <div className={`rb-home${result.feast ? ' rb-home--prize' : ''}${showing ? ' rb-showing' : ''}`}>
+    <div className={`rb-home kit-ph-home${result.feast ? ' rb-home--prize' : ''}${showing ? ' rb-showing' : ''}`}>
       <Log baskets={things} friend={row.friend} glowAt={result.changed} pose="cheer" />
       <WhatsNext prefix="rb" game="robin" wearMe={result.feast} title={main} spoken={finishLine(main, how, next)} buttonLabel={WORDS.ok} say={say} onNext={onNext}>
         <p className="rb-chip">{how}</p>

@@ -259,3 +259,23 @@
 /* Show me first: the Skip bar under a demo go. */
 .pp-demo { display: flex; justify-content: center; gap: 0.75rem; padding: 0.5rem; min-height: 3rem; }
 .pp-shellbtn--pointed { outline: 4px solid #f6c453; border-radius: 50%; }
+
+/* Phones (James, 30 Nov 2026: Pipi plays sideways on a phone). Slim top row beside the top buttons and a smaller sign,
+   so the frame and the number shells fit with no scrolling. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pp-play { min-height: 0; height: 100%; padding: 6px 8px 0; box-sizing: border-box; }
+  .pp-top { padding-right: 200px; gap: 6px 10px; }
+  .pp-progress { padding-top: 4px; gap: 4px; }
+  .pp-pip { width: 14px; height: 14px; }
+  .pp-top .pp-button { min-height: 44px; padding: 0 12px; font-size: 1rem; }
+  .pp-sign { margin-top: 2px; padding: 2px 16px 4px; }
+  .pp-sign__whole { font-size: 1.9rem; }
+  .pp-sign__words { font-size: 0.95rem; }
+  .pp-sign__ask { font-size: 1rem; }
+  .pp-stage { min-height: 0; padding-bottom: 1vh; }
+}
+/* Upright the progress dots sit under the top buttons, not behind them. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .pp-top { padding-top: 48px; }
+  .pp-sign { margin-top: 8px; }
+}

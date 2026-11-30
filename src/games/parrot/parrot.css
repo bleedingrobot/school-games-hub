@@ -216,3 +216,33 @@
 @media (prefers-reduced-motion: reduce) {
   .pr-root *, .pr-root *::before, .pr-root *::after { animation: none !important; transition: none !important; }
 }
+
+/* Phones (James, 30 Nov 2026: Parrot plays sideways on a phone). The whole go fits a sideways phone with no scrolling:
+   slim progress row beside the top buttons, a shorter see-saw, and the stones, Take one back and Check in one row. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pr-play { min-height: 0; height: 100%; padding: 6px 8px 8px; gap: 4px; }
+  .pr-top { padding-right: 200px; gap: 6px 10px; }
+  .pr-progress { padding-top: 4px; gap: 4px; }
+  .pr-pip { width: 14px; height: 14px; }
+  .pr-top .pr-button { min-height: 44px; padding: 0 12px; font-size: 1rem; }
+  .pr-stage { gap: 4px; min-height: 0; }
+  .pr-saw { max-height: 38vh; }
+  .pr-eq { font-size: 1.5rem; padding: 2px 16px; }
+  .pr-eq--big { font-size: 2.2rem; padding: 2px 20px; }
+  .pr-stones { flex-wrap: nowrap; gap: 10px; }
+  .pr-takeback { white-space: nowrap; min-height: 48px; }
+  .pr-heapbtn { min-height: 60px; min-width: 84px; }
+  .pr-heap { width: 66px; }
+  .pr-stones .pr-check { width: auto; min-height: 56px; padding: 0 26px; font-size: 1.5rem; border-radius: 18px; }
+  .pr-cards { gap: 10px 14px; }
+  .pr-choice { min-width: 64px; min-height: 64px; }
+  .pr-choice__value { font-size: 1.9rem; }
+  .pr-why, .pr-why--look { padding: 4px 10px; font-size: 1rem; }
+  .pr-whypic .pr-saw, .pr-why .pr-saw { max-height: 18vh; }
+  .pr-why .pr-saw--look { max-height: 34vh; }
+  .pr-looktotals { font-size: 1.4rem; }
+}
+/* Upright the progress dots sit under the top buttons, not behind them. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .pr-top { padding-top: 56px; }
+}

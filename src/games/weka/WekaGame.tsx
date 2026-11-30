@@ -12,6 +12,7 @@ import { DAYS_PER_BASKET, STONES, streamAfter } from '../../../shared/weka/progr
 import type { Round } from '../../../shared/weka/round';
 import { WhatsNext } from '../../kit/WhatsNext';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { finishBand } from '../../../shared/kit/finishBand';
 import { finishLine, homeLine, PART_BREAK, VOICE_FOLDER } from './voiceLines';
@@ -124,7 +125,7 @@ export function WekaGame({ backend, onExit, extra }: Props) {
 
   return (
     <div className="wk-root wk-root--cover" ref={rootRef}>
-      <div className="wk-bar">
+      <div className="wk-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="wk-button" data-key={screen.kind === 'play' ? undefined : 'esc'} onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -141,7 +142,9 @@ export function WekaGame({ backend, onExit, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="wk-button" />
       </div>
+      <TurnPhoneCard want="landscape" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -159,15 +162,15 @@ function Home({ state, say, onPlay }: { state: WekaState; say: (t: string) => vo
     say(homeLine(title, doneToday));
   }, [say, doneToday, title]);
   return (
-    <div className="wk-home">
+    <div className="wk-home kit-ph-home">
       <Stream scenery={stream.today} stones={stream.stones.map((metal) => ({ metal }))} friend={stream.friend} pose="wait" />
-      <div className="wk-panel">
+      <div className="wk-panel kit-ph-panel">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
         <p className="wk-day">{WORDS.dayCount(Math.min(stream.day + 1, DAYS_PER_BASKET))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="wk-chip">{WORDS.level(state.level)}</p>
         {doneToday && <p>{WORDS.doneToday}</p>}
-        <button type="button" className="button button--play wk-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play wk-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         {stream.baskets > 0 && (
@@ -199,7 +202,7 @@ function Finish({ result, say, onNext }: { result: WekaFinish; say: (t: string, 
   const line = finishLine(tail === null ? [main, opening] : [opening, tail], band === 'tricky', up);
   const cushion = paint('things/golden-basket-cushion');
   return (
-    <div className={`wk-home${result.goldenBasket ? ' wk-home--prize' : ''}`}>
+    <div className={`wk-home kit-ph-home${result.goldenBasket ? ' wk-home--prize' : ''}`}>
       <Stream scenery={result.goldenBasket ? 'gold' : stream.today} stones={stones} friend={stream.friend} pose="cheer" />
       <WhatsNext prefix="wk" game="weka" wearMe={result.goldenBasket} title={main} spoken={line} note={up ? WORDS.levelUp(up) : null} buttonLabel="OK" say={say} onNext={onNext}>
         {result.goldenBasket && <p className="wk-chip">{opening}</p>}

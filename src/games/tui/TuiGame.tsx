@@ -11,6 +11,7 @@ import type { Tap } from '../../../shared/tui/play';
 import { DAYS_PER_NEST, FLOWERS, FRIEND_NAMES, treeAfter, type Friend as FriendName, type Metal } from '../../../shared/tui/progress';
 import type { Round } from '../../../shared/tui/round';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { playSound } from '../sounds';
 import { WhatsNext } from '../../kit/WhatsNext';
@@ -125,7 +126,7 @@ export function TuiGame({ backend, onExit, onOpenWeka, extra }: Props) {
 
   return (
     <div className="tui-root tui-root--cover" ref={rootRef}>
-      <div className="tui-bar">
+      <div className="tui-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="tui-button" data-key={screen.kind === 'play' ? undefined : 'esc'} onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -142,7 +143,9 @@ export function TuiGame({ backend, onExit, onOpenWeka, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="tui-button" />
       </div>
+      <TurnPhoneCard want="landscape" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -178,15 +181,15 @@ function Home({ state, say, onPlay }: { state: TuiState; say: (t: string) => voi
     say(homeLine(title, doneToday));
   }, [say, doneToday, title]);
   return (
-    <div className="tui-home">
+    <div className="tui-home kit-ph-home">
       <Tree scenery={tree.today} flowers={tree.flowers.map((metal) => ({ metal }))} friend={tree.friend} pose="sit" />
-      <div className="tui-panel">
+      <div className="tui-panel kit-ph-panel">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
         <p className="tui-day">{WORDS.dayCount(Math.min(tree.day + 1, DAYS_PER_NEST))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="tui-chip">{WORDS.step(state.step)}</p>
         {doneToday && <p>{WORDS.doneToday}</p>}
-        <button type="button" className="button button--play tui-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play tui-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         {tree.nests > 0 && (
@@ -232,7 +235,7 @@ export function Finish({ result, say, onOpenWeka, onNext }: { result: TuiFinish;
   const card = wekaOn === true;
   const sayThen = useCallback((text: string, onEnd?: () => void) => say(text, onEnd ?? (card ? () => say(WORDS.whatsNext) : undefined)), [say, card]);
   return (
-    <div className={`tui-home${result.goldenNest ? ' tui-home--prize' : ''}`}>
+    <div className={`tui-home kit-ph-home${result.goldenNest ? ' tui-home--prize' : ''}`}>
       <Tree scenery={result.goldenNest ? 'gold' : tree.today} flowers={flowers} friend={tree.friend} pose="cheer" />
       {wekaOn !== null && (
         <WhatsNext prefix="tui" game="tui" wearMe={result.goldenNest} title={main} spoken={line} note={up ? WORDS.nextStep(up) : null} buttonLabel="OK" say={sayThen} onNext={onNext}>

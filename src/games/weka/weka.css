@@ -339,3 +339,26 @@
 .wk-why .wk-bond { width: 130px; height: 100px; }
 .wk-still { --wk-cell: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
 .wk-still .wk-frame__label { font-size: 1rem; min-height: 1.2rem; }
+
+/* Phones (James, 30 Nov 2026: Weka plays sideways on a phone). Slim top row beside the top buttons and smaller stones, so
+   the question, the stepping stones and the answers all fit with no scrolling. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .wk-root { --wk-step: clamp(20px, 7vh, 40px); --wk-choice: 64px; }
+  .wk-play { min-height: 0; height: 100%; padding: 6px 8px 8px; gap: 2px; }
+  .wk-top { padding-right: 200px; gap: 6px 10px; }
+  .wk-progress { padding-top: 4px; gap: 4px; }
+  .wk-pip { width: 14px; height: 14px; }
+  .wk-top .wk-button { min-height: 44px; padding: 0 12px; font-size: 1rem; }
+  .wk-ask { font-size: 1.05rem; padding: 2px 16px; }
+  .wk-stem { font-size: 0.95rem; min-height: 0; }
+  .wk-demo { min-height: 44px; }
+  .wk-hops { padding: 2px 10px; }
+  .wk-hops__label { font-size: 1.1rem; }
+  .wk-scene { min-height: 0; }
+  .wk-path { padding-top: calc(var(--wk-step) * 1.8); }
+  .wk-choices { gap: 8px 14px; }
+}
+/* Upright the progress dots sit under the top buttons, not behind them. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .wk-top { padding-top: 56px; }
+}
