@@ -33,6 +33,7 @@ export const showdown: GameDefinition = {
   order: 350,
   on: showdownOn,
   id: 'showdown',
+  inDevelopment: true,
   name: 'Class Showdown',
   tagline: 'A live maths battle with the whole class',
   colours: ['#1e4f8f', '#5b2a86'],

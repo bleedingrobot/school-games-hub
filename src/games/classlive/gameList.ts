@@ -20,6 +20,8 @@ export type LiveGame = {
   /** The tile's colour when no picture is painted yet. */
   tint: string;
   pic: () => string | null;
+  /** Still being worked on: its picker tile wears the hub's "In development" sticker (James, 30 Nov 2026 NZ: on every live game). Leave it out for a finished game. */
+  inDevelopment?: boolean;
   /** A Class Showdown arena: its own tile, and its options page opens that arena (James, 26 Nov 2026 NZ). */
   arena?: Arena;
 };
@@ -49,23 +51,23 @@ const ARENAS: { arena: Arena; name: string; emoji: string; back: string; tint: s
 export const showdownPick = (arena: Arena) => `showdown-${arena}`;
 
 export const LIVE_GAMES: LiveGame[] = [
-  { id: 'stars', name: 'Star Web', emoji: '★', group: 'think', tint: '#3b3fb8', blurb: 'One fact glows. What else can we work out?', pic: () => painted('pick', 'stars', true) ?? painted('back', 'star-sky', true) },
-  { id: 'serpent', name: 'Serpent Chain', emoji: '🐍', group: 'think', tint: '#1f8f63', blurb: 'A chain of sums. Wake the serpent!', pic: () => painted('pick', 'serpent', true) ?? painted('back', 'jungle-temple', true) },
-  { id: 'mural', name: 'Mystery Mural', emoji: '🖼️', group: 'think', tint: '#b8487f', blurb: 'Maths uncovers a hidden painting.', pic: () => painted('pick', 'mural', true) ?? painted('back', 'gallery', true) },
-  { id: 'corners', name: 'Four Corners', emoji: '🎲', group: 'run', tint: '#3d78c4', blurb: 'Run to a corner. The dice picks who goes to jail!', pic: () => painted('pick', 'corners', true) ?? painted('corners', 'map-snow', true) },
-  { id: 'clash', name: 'Colour Clash', emoji: '🎨', group: 'run', tint: '#c2551f', blurb: 'Teams paint the floor. Biggest colour wins!', pic: () => painted('pick', 'clash', true) ?? painted('clash', 'map-park', true) },
-  { id: 'ghost', name: 'Ghost Tag', emoji: '👻', group: 'run', tint: '#4b3d8f', blurb: 'Run from the ghosts, or become one!', pic: () => painted('pick', 'ghost', true) ?? painted('ghost', 'map-graveyard', true) },
-  { id: 'shark', name: 'Shark Bay', emoji: '🦈', group: 'run', tint: '#167a9c', blurb: 'Swim to safety before Simon the shark strikes!', pic: () => painted('pick', 'shark', true) ?? painted('shark', 'map-lagoon', true) },
-  { id: 'lava', name: 'Floor is Lava', emoji: '🌋', group: 'run', tint: '#c2410c', blurb: 'Get off the glowing tiles before they crack!', pic: () => painted('pick', 'lava', true) ?? painted('lava', 'lake-volcano', true) },
-  { id: 'crew', name: 'Glitches', emoji: '🤖', group: 'run', tint: '#0f766e', blurb: 'Fix the factory with maths. Who are the secret Glitches?', pic: () => painted('pick', 'crew', true) ?? painted('crew', 'map-factory', true) },
-  { id: 'thrones', name: 'Musical Thrones', emoji: '👑', group: 'run', tint: '#8a3fc4', blurb: 'Dance, then race to a throne when the music stops!', pic: () => painted('pick', 'thrones', true) ?? painted('thrones', 'hall-castle', true) },
-  { id: 'headsup', name: 'Heads Up Numbers', emoji: '🤔', group: 'room', tint: '#8a3fa8', blurb: 'Hold the iPad on your head. Your team gives maths clues until you guess the number!', pic: () => painted('pick', 'headsup', true) ?? painted('pick', 'stand', true) },
-  { id: 'stand', name: 'Stand Up If', emoji: '🧍', group: 'room', tint: '#1f8a5b', blurb: 'Stand up if your answer > your number! Everyone answers on their own iPad, then shows it for real.', pic: () => painted('pick', 'stand', true) ?? painted('pick', 'mingle', true) },
-  { id: 'rocket', name: 'Rocket Relay', emoji: '🚀', group: 'room', tint: '#2f4fb3', blurb: 'A real running relay. Right answers boost your team rocket to the Moon!', pic: () => painted('pick', 'rocket', true) ?? painted('pick', 'relay', true) },
-  { id: 'mingle', name: 'Maths Mingle', emoji: '🕺', group: 'room', tint: '#7a3fb8', blurb: 'Music stops: get into groups of the answer! Left over? Answer your way back in.', pic: () => painted('pick', 'mingle', true) ?? painted('pick', 'thrones', true) },
-  { id: 'jail', name: 'Real-life Four Corners', emoji: '🏫', group: 'room', tint: '#b8442f', blurb: 'Play it for real in the room. Out? Answer your way back in on an iPad!', pic: () => painted('pick', 'jail', true) ?? painted('corners', 'jail-jungle', true) },
-  { id: 'relay', name: 'Toon Flap Relay', emoji: '🐦', group: 'team', tint: '#0e8fd0', blurb: 'Teams take turns flying. Answer to help your flyer!', pic: () => painted('pick', 'relay', true) ?? painted('relay', 'card', true) },
-  ...ARENAS.map((a): LiveGame => ({ id: showdownPick(a.arena), name: a.name, emoji: a.emoji, group: 'battle', tint: a.tint, blurb: a.blurb, pic: showdownPic(a.back), arena: a.arena })),
+  { id: 'stars', name: 'Star Web', emoji: '★', group: 'think', inDevelopment: true, tint: '#3b3fb8', blurb: 'One fact glows. What else can we work out?', pic: () => painted('pick', 'stars', true) ?? painted('back', 'star-sky', true) },
+  { id: 'serpent', name: 'Serpent Chain', emoji: '🐍', group: 'think', inDevelopment: true, tint: '#1f8f63', blurb: 'A chain of sums. Wake the serpent!', pic: () => painted('pick', 'serpent', true) ?? painted('back', 'jungle-temple', true) },
+  { id: 'mural', name: 'Mystery Mural', emoji: '🖼️', group: 'think', inDevelopment: true, tint: '#b8487f', blurb: 'Maths uncovers a hidden painting.', pic: () => painted('pick', 'mural', true) ?? painted('back', 'gallery', true) },
+  { id: 'corners', name: 'Four Corners', emoji: '🎲', group: 'run', inDevelopment: true, tint: '#3d78c4', blurb: 'Run to a corner. The dice picks who goes to jail!', pic: () => painted('pick', 'corners', true) ?? painted('corners', 'map-snow', true) },
+  { id: 'clash', name: 'Colour Clash', emoji: '🎨', group: 'run', inDevelopment: true, tint: '#c2551f', blurb: 'Teams paint the floor. Biggest colour wins!', pic: () => painted('pick', 'clash', true) ?? painted('clash', 'map-park', true) },
+  { id: 'ghost', name: 'Ghost Tag', emoji: '👻', group: 'run', inDevelopment: true, tint: '#4b3d8f', blurb: 'Run from the ghosts, or become one!', pic: () => painted('pick', 'ghost', true) ?? painted('ghost', 'map-graveyard', true) },
+  { id: 'shark', name: 'Shark Bay', emoji: '🦈', group: 'run', inDevelopment: true, tint: '#167a9c', blurb: 'Swim to safety before Simon the shark strikes!', pic: () => painted('pick', 'shark', true) ?? painted('shark', 'map-lagoon', true) },
+  { id: 'lava', name: 'Floor is Lava', emoji: '🌋', group: 'run', inDevelopment: true, tint: '#c2410c', blurb: 'Get off the glowing tiles before they crack!', pic: () => painted('pick', 'lava', true) ?? painted('lava', 'lake-volcano', true) },
+  { id: 'crew', name: 'Glitches', emoji: '🤖', group: 'run', inDevelopment: true, tint: '#0f766e', blurb: 'Fix the factory with maths. Who are the secret Glitches?', pic: () => painted('pick', 'crew', true) ?? painted('crew', 'map-factory', true) },
+  { id: 'thrones', name: 'Musical Thrones', emoji: '👑', group: 'run', inDevelopment: true, tint: '#8a3fc4', blurb: 'Dance, then race to a throne when the music stops!', pic: () => painted('pick', 'thrones', true) ?? painted('thrones', 'hall-castle', true) },
+  { id: 'headsup', name: 'Heads Up Numbers', emoji: '🤔', group: 'room', inDevelopment: true, tint: '#8a3fa8', blurb: 'Hold the iPad on your head. Your team gives maths clues until you guess the number!', pic: () => painted('pick', 'headsup', true) ?? painted('pick', 'stand', true) },
+  { id: 'stand', name: 'Stand Up If', emoji: '🧍', group: 'room', inDevelopment: true, tint: '#1f8a5b', blurb: 'Stand up if your answer > your number! Everyone answers on their own iPad, then shows it for real.', pic: () => painted('pick', 'stand', true) ?? painted('pick', 'mingle', true) },
+  { id: 'rocket', name: 'Rocket Relay', emoji: '🚀', group: 'room', inDevelopment: true, tint: '#2f4fb3', blurb: 'A real running relay. Right answers boost your team rocket to the Moon!', pic: () => painted('pick', 'rocket', true) ?? painted('pick', 'relay', true) },
+  { id: 'mingle', name: 'Maths Mingle', emoji: '🕺', group: 'room', inDevelopment: true, tint: '#7a3fb8', blurb: 'Music stops: get into groups of the answer! Left over? Answer your way back in.', pic: () => painted('pick', 'mingle', true) ?? painted('pick', 'thrones', true) },
+  { id: 'jail', name: 'Real-life Four Corners', emoji: '🏫', group: 'room', inDevelopment: true, tint: '#b8442f', blurb: 'Play it for real in the room. Out? Answer your way back in on an iPad!', pic: () => painted('pick', 'jail', true) ?? painted('corners', 'jail-jungle', true) },
+  { id: 'relay', name: 'Toon Flap Relay', emoji: '🐦', group: 'team', inDevelopment: true, tint: '#0e8fd0', blurb: 'Teams take turns flying. Answer to help your flyer!', pic: () => painted('pick', 'relay', true) ?? painted('relay', 'card', true) },
+  ...ARENAS.map((a): LiveGame => ({ id: showdownPick(a.arena), name: a.name, emoji: a.emoji, group: 'battle', inDevelopment: true, tint: a.tint, blurb: a.blurb, pic: showdownPic(a.back), arena: a.arena })),
 ];
 
 export const liveGame = (id: string | null | undefined): LiveGame | null => LIVE_GAMES.find((g) => g.id === id) ?? null;
