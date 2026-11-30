@@ -318,3 +318,20 @@
 .gs-wins__key { display: flex; gap: 0.9rem; font-size: 0.78rem; color: #cbbcf2; margin: 0.45rem 0.2rem 0.15rem; }
 .gs-wins__key span { display: inline-flex; align-items: center; gap: 0.3rem; }
 .gs-wins__key i { flex: none; width: 0.7rem; height: 0.95rem; display: inline-block; }
+
+/* ---- phones (James, 30 Nov 2026): Goblin Storm plays sideways (an arena you steer round) ----
+   On a sideways phone the menus are compact, so the boss-wins list (tap a row to play) starts on the first screen:
+   the heroes and maps then sit two to a row as small cards, with the row of buttons at their foot. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .gs-menu { padding: 0.4rem 0.8rem 1rem; }
+  .gs-title { font-size: 1.4rem; }
+  .gs-menu__title { margin: 0.3rem 0; font-size: 1.1rem; }
+  .gs-menu__sub { margin: 0 0 0.4rem; font-size: 0.82rem; line-height: 1.3; }
+  .gs-runs { margin: 0 0 0.4rem; font-size: 0.9rem; }
+  .gs-round { margin: 0 0 0.4rem; padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+  .gs-wins { margin: 0 0 0.5rem; }
+  .gs-wins__row { min-height: 44px; padding: 0.15rem; }
+  .gs-wins__need { font-size: 0.72rem; }
+  .gs-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.5rem; }
+  .gs-pick { padding: 0.5rem 0.7rem; gap: 0.15rem; }
+}
