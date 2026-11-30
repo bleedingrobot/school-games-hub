@@ -231,6 +231,7 @@ function LiveTable({ pulse }: { pulse: Pulse }) {
                 <td>
                   <div className="pulse-game__name">
                     <span aria-hidden="true">{g.emoji}</span> {g.name}
+                    {g.inDevelopment && <span className="pulse-tag">In development</span>}
                   </div>
                   <div className="pulse-game__tag">{g.blurb}</div>
                 </td>

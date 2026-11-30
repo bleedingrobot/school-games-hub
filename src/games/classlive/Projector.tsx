@@ -969,6 +969,7 @@ function GamePicker({ games, onPick, lockOf }: { games: LiveGame[]; onPick: (id:
               const lock = lockOf(game);
               return (
                 <button key={game.id} type="button" className={`cl-tile cl-tile--${game.id}${lock ? ' cl-tile--locked' : ''}`} style={{ ['--tint' as string]: game.tint, animationDelay: `${0.05 * n++}s` }} onClick={() => onPick(game.id)} title={lock ?? undefined}>
+                  {game.inDevelopment && <span className="cl-tile__dev">In development</span>}
                   <span className="cl-tile__art" aria-hidden="true">{pic ? <img src={pic} alt="" loading="eager" /> : <i className="cl-tile__emoji">{game.emoji}</i>}</span>
                   <b className="cl-tile__name"><span aria-hidden="true">{game.emoji}</span> {game.name}</b>
                   <span className="cl-tile__blurb">{lock ? <b className="cl-tile__lock">🔒 Locked for now</b> : game.blurb}</span>
