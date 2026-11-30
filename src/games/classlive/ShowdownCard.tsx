@@ -60,7 +60,7 @@ export function ShowdownCard({ arena, busy, locked = false, onOpen }: { arena: A
         </div>
       </div>
       <button type="button" className="cl-btn cl-btn--go" disabled={busy || locked} onClick={go}>{busy ? 'Opening…' : 'Open the battle'}</button>
-      <p className="cl-sd__note">For your class only.</p>
+      <p className="cl-sd__note">For your class only. Only pupils in your class get the "Join now" pop-up. A pupil who is late or missed it goes to the Lobby and types the code on the big screen.</p>
     </section>
   );
 }

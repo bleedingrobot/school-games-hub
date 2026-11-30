@@ -11,9 +11,10 @@ export const MOVING: readonly Activity[] = ['corners', 'shark', 'lava', 'thrones
 export const isMoving = (a: string) => (MOVING as readonly string[]).includes(a);
 
 /**
- * The real-life games (played in the room, a few iPads helping). Opened "in the lobby", nobody is put in automatically
- * and no "Join now?" pop-up goes out: every pupil, the teacher's own class too, goes to the hub's Lobby and types the
- * code on the big screen (James, 30 Nov 2026 NZ).
+ * The real-life games (played in the room, a few iPads helping). A game opened "in the lobby" asks nobody and puts
+ * nobody in automatically: every pupil, the teacher's own class too, goes to the hub's Lobby and types the code on the
+ * big screen (James, 30 Nov 2026 NZ; every Class Live game, see the join step in server.ts). For these games that also
+ * empties the class list their stations and teams are made from, so their picker always starts on "My class".
  */
 export const CODE_ONLY: readonly Activity[] = ['jail', 'mingle', 'rocket', 'stand', 'headsup'];
 export const isCodeOnly = (a: unknown) => typeof a === 'string' && (CODE_ONLY as readonly string[]).includes(a);

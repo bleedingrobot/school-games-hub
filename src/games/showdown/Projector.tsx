@@ -6,7 +6,7 @@
 import { arenaTrack, useMusic } from '../classlive/music';
 import { MusicControl } from '../classlive/MusicControl';
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { SHOWDOWN } from '../../../shared/showdown/config';
+import { lateCode, SHOWDOWN } from '../../../shared/showdown/config';
 import { BOSSES, bossInfo, pickBoss, type BossId, type RosterRow } from '../../../shared/showdown/bosses';
 import type { FeedEvent, RoomView } from '../../../shared/showdown/server';
 import type { Arena, Mode, Role, TeamId } from '../../../shared/showdown/types';
@@ -383,7 +383,7 @@ export function Projector({ link, classId, className, sound, onMute, start, onLe
       <Backdrop state={state} boss={view?.bossId} arena={arenaNow} />
       {state === 'live' || state === 'over' ? <Battle ps={ps} roundNow={roundNow} flinch={flinch} /> : null}
       {state === 'lobby' && briefing && room && <HowToScreen arena={arenaNow} mode={ps.view?.mode ?? mode} say={(line) => soundRef.current?.say(line, true)} onStart={() => { setBriefing(false); void send({ action: 'start', room }); }} onBack={() => setBriefing(false)} />}
-      {state === 'lobby' && <Lobby ps={ps} className={className} roster={arenaNow === 'boss' ? rosterRows : null} onMove={(pupil, team) => void send({ action: 'teams', room, pupil, team })} />}
+      {state === 'lobby' && <Lobby ps={ps} className={className} code={room ? lateCode(room) : null} roster={arenaNow === 'boss' ? rosterRows : null} onMove={(pupil, team) => void send({ action: 'teams', room, pupil, team })} />}
       {!state && <div className="sd-p-idle"><h2>Class Showdown</h2><p>{start ? 'Opening the room…' : 'Pick how long, then press Open to bring in the class.'}</p>{onLeave && <button type="button" className="sd-p-btn" onClick={onLeave}>← All Class Live games</button>}</div>}
 
       {live && ps.banner && roundNow < ps.banner.until && <div key={`${ps.banner.text}${ps.banner.until}`} className={`sd-p-banner sd-p-banner--${ps.banner.kind}`} role="status">{ps.banner.text}</div>}
@@ -396,6 +396,7 @@ export function Projector({ link, classId, className, sound, onMute, start, onLe
 
       <div ref={barRef} className={`sd-p-bar${barOpen ? ' sd-p-bar--open' : ''}`}>
         <button type="button" className="sd-p-bar__tab" aria-expanded={barOpen} onClick={() => setBarOpen((o) => !o)}>{barOpen ? 'Hide controls' : 'Teacher controls'}</button>
+        {room && state === 'live' && <span className="sd-p-late sd-p-late--bar" aria-label={`Late? Go to the Lobby and type the code ${lateCode(room).split('').join(' ')}`}>Late? Lobby code <b>{lateCode(room)}</b></span>}
         {barOpen && (
           <div className="sd-p-bar__row">
             <a className="sd-p-btn sd-p-btn--hub" href="#/">⌂ Back to hub</a>
@@ -517,7 +518,7 @@ function Entrance({ boss, seq }: { boss: BossId; seq: number }) {
   );
 }
 
-function Lobby({ ps, className, roster, onMove }: { ps: ProjectorState; className?: string; roster: RosterRow[] | null; onMove: (pupil: string, team: TeamId) => void }) {
+function Lobby({ ps, className, code, roster, onMove }: { ps: ProjectorState; className?: string; code: string | null; roster: RosterRow[] | null; onMove: (pupil: string, team: TeamId) => void }) {
   const show = ps.view?.showNames ?? false;
   const teamMode = ps.view && isTeamMode(ps.view) ? ps.view.teams : null;
   const [sel, setSel] = useState<string | null>(null);
@@ -536,6 +537,7 @@ function Lobby({ ps, className, roster, onMove }: { ps: ProjectorState; classNam
       {ps.view && (isGoldRush(ps.view) ? <GoldEntrance seq={ps.againSeq} /> : ps.view.arena === 'skyclimb' ? <SkyEntrance seq={ps.againSeq} /> : ps.view.arena === 'island' ? <IsleEntrance seq={ps.againSeq} /> : ps.view.arena === 'hill' ? <HillEntrance seq={ps.againSeq} /> : ps.view.arena === 'auction' ? <AuctionEntrance seq={ps.againSeq} /> : <Entrance boss={ps.view.bossId} seq={ps.againSeq} />)}
       <div className="sd-p-lobby__join">Join now!</div>
       {className && <div className="sd-p-lobby__class">{className}</div>}
+      {code && <p className="sd-p-lobby__hint sd-p-late" aria-label={`No pop-up? Go to the Lobby and type the code ${code.split('').join(' ')}`}>No pop-up? Go to the Lobby and type the code <b>{code}</b></p>}
       <p className="sd-p-lobby__hint">{teamMode ? 'Tap a name, then tap a team (or drag it) to move it' : arenaWords(ps.view?.arena).lobbyHint ?? 'Open Class Showdown on your iPad'}</p>
       <div className="sd-p-lobby__count">{ps.order.length} {ps.order.length === 1 ? 'hero' : 'heroes'} ready</div>
       {teamMode ? (

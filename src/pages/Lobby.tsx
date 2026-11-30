@@ -26,6 +26,21 @@ import type { DesignedBoardId } from '../../shared/space/boards';
 import type { Mode } from '../../shared/space/engine';
 import { boardLabel, BOARD_NAMES, DESIGNED_BOARD_ORDER } from '../../shared/space/names';
 import { pollEvery } from '../lib/calls';
+import { supabase } from '../lib/supabase';
+import { showdownOn } from '../games/showdown/switch';
+import { lateCode } from '../../shared/showdown/config';
+
+/** The pupil's class's open Class Showdown room with this late code, or null (also when it can't be read). */
+async function showdownRoomFor(code: string): Promise<number | null> {
+  if (!showdownOn()) return null;
+  try {
+    const { data } = await supabase.rpc('showdown_here');
+    const rooms = (Array.isArray(data) ? data : []).map((r: { room?: unknown }) => Number(r?.room)).filter((n) => Number.isSafeInteger(n) && n > 0);
+    return rooms.find((n) => lateCode(n) === code) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * How often the list of open games refreshes while the lobby is open. Each refresh used to be
@@ -181,7 +196,8 @@ export function Lobby() {
     // A 4-digit code is a Class Live game on the big screen (joining late, or a lobby game): Class Live joins it.
     const digits = code.replace(/\s/g, '');
     if (/^\d{4}$/.test(digits)) {
-      navigate(`/classlive?code=${digits}`);
+      // ... or their class's Class Showdown battle, for a pupil who missed its pop-up (the code on its big screen).
+      void showdownRoomFor(digits).then((room) => navigate(room ? `/showdown?room=${room}` : `/classlive?code=${digits}`));
       return;
     }
     const tidy = normaliseCode(code);

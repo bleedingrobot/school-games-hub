@@ -12,7 +12,7 @@
  *
  * Teacher steps: open, view, start, end, spotlight. Pupil steps: join, play.
  */
-import { isCodeOnly, isMoving, lockedBecause, type OpenGame } from './limits';
+import { isMoving, lockedBecause, type OpenGame } from './limits';
 import { ARMS, anchorOf, armCount, newStars, pickAnchor, spotlight, tryFact, type Arm, type Star, type StarLevel, type StarsEvent, type StarsGame, type StarsReply } from './stars';
 import { LEVELS } from './stars';
 import { allPicked, answered, canGuess, colsOf, flipped, guess, guessingDone, GUESS_MS, newMural, reveal, rowsOf, sizeMural, startGuessing, tilesOf, TILES, ANSWER_GAP_MS, type MuralEvent, type MuralGame, type Picture } from './mural';
@@ -1052,8 +1052,9 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
     const cur = await sv.loadRoom(room);
     if (cur === 'busy') return busy();
     if (!cur || !canUse(cur, me)) return no(403, "That game isn't open to you.", 'not-yours');
-    // A real-life game open in the lobby: in only with the code (no pop-up, nobody joined automatically).
-    if (action === 'join' && body.code === undefined && cur.session.lobby && isCodeOnly(cur.session.activity) && !cur.session.players[who]) {
+    // A game a teacher opened in the lobby: in only with the code (no pop-up, nobody joined automatically; James,
+    // 30 Nov 2026 NZ). A set-time game has no big screen to show a code, so its pop-up still lets pupils in.
+    if (action === 'join' && body.code === undefined && cur.session.lobby && !cur.session.auto && !cur.session.players[who]) {
       return no(403, 'Type the code on the big screen to join.', 'code');
     }
 
