@@ -49,6 +49,8 @@ const TeacherQuests = lazy(() => import('./quests/TeacherQuests').then((m) => ({
 const Year78Taught = lazy(() => import('./teacher/Year78').then((m) => ({ default: m.Year78Taught })));
 const ProgressMarkers = lazy(() => import('./markers/Markers').then((m) => ({ default: m.ProgressMarkers })));
 const AssessmentPreview = lazy(() => import('./assessments/AssessmentPreview').then((m) => ({ default: m.AssessmentPreview })));
+const AssessmentCodeBox = lazy(() => import('./assessments/CodeBox').then((m) => ({ default: m.AssessmentCodeBox })));
+const PupilSitting = lazy(() => import('./assessments/PupilSitting').then((m) => ({ default: m.PupilSitting })));
 const TeacherGames = lazy(() => import('./teacher/Games').then((m) => ({ default: m.TeacherGames })));
 const AdminFeedback = lazy(() => import('./teacher/AdminFeedback').then((m) => ({ default: m.AdminFeedback })));
 const AdminYear = lazy(() => import('./teacher/AdminYear').then((m) => ({ default: m.AdminYear })));
@@ -161,7 +163,7 @@ export function AppRoutes() {
           <Route
             path="lobby"
             element={
-              <GameGate>
+              <GameGate whileClosed={<Suspense fallback={null}><AssessmentCodeBox /></Suspense>}>
                 <Lobby />
               </GameGate>
             }
@@ -171,6 +173,8 @@ export function AppRoutes() {
           <Route path="space-game/:id" element={<SpaceGamePage />} />
           <Route path="card-game/:id" element={<NonMathsGate><CardGamePage /></NonMathsGate>} />
           <Route path="power-game/:id" element={<NonMathsGate><PowerGamePage /></NonMathsGate>} />
+          {/* A maths assessment, joined with its code in the Lobby (docs/ASSESSMENTS-PLAN.md). Never behind Training first. */}
+          <Route path="assessment/:sitting" element={<Suspense fallback={<div className="loading" role="status">Loading…</div>}><PupilSitting /></Suspense>} />
           <Route path="leaderboard" element={<Leaderboard />} />
           {activitiesOn() && <Route path="activities" element={<Activities />} />}
           {/* Basic facts training: no address at all until it is switched on (training/switch.ts). */}

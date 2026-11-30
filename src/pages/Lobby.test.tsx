@@ -150,7 +150,7 @@ describe('the lobby', () => {
     vi.mocked(power.askPower).mockRejectedValue(new data.MultiplayerError(NOT_FOUND, 'not-found'));
     const user = userEvent.setup();
     renderLobby();
-    await user.type(screen.getByLabelText('Type the code your friend gives you'), 'CCCCC');
+    await user.type(screen.getByLabelText('Type the code your friend or your teacher gives you'), 'CCCCC');
     await user.click(screen.getByRole('button', { name: 'Join game' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('We couldn’t find a game with that code');
     expect(screen.queryByText('Game page')).not.toBeInTheDocument();

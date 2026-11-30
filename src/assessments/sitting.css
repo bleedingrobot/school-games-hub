@@ -1,0 +1,102 @@
+/* A pupil doing a maths assessment: one full-window layer (game guide rule), calm and readable, big targets for iPads. */
+.asit-window {
+  position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain;
+  background: #e8eef7; color: #0f172a; display: flex; flex-direction: column;
+}
+.asit-top {
+  position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;
+  padding: 10px 20px; background: #1e3a5f; color: #fff; font-weight: 800;
+}
+.asit-top__title { flex: 1 1 auto; font-size: 1.05rem; }
+.asit-top__where { font-size: 1rem; }
+.asit-save { font-size: 0.9rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.15); }
+.asit-save--offline { background: #fde68a; color: #78350f; }
+.asit-bar { height: 6px; background: #cbd5e1; }
+.asit-bar span { display: block; height: 100%; background: #2563eb; transition: width 0.3s; }
+.asit-main { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; box-sizing: border-box; }
+.asit-note { text-align: center; font-weight: 700; margin-top: 30vh; }
+
+.asit-card { background: #fff; border-radius: 16px; padding: 22px 24px; box-shadow: 0 2px 12px rgb(15 23 42 / 0.1); }
+.asit-card--centre { text-align: center; max-width: 640px; margin: 6vh auto 0; }
+.asit-card h1 { margin: 0 0 10px; font-size: 1.6rem; }
+.asit-who { font-weight: 800; font-size: 1.2rem; margin: 0 0 8px; color: #1d4ed8; }
+.asit-lead { font-size: 1.15rem; line-height: 1.5; margin: 8px 0; }
+.asit-rules { text-align: left; display: inline-block; font-size: 1.1rem; line-height: 1.7; margin: 8px 0 18px; }
+.asit-closed, .asit-problem { font-weight: 800; color: #9a3412; background: #ffedd5; padding: 10px 14px; border-radius: 10px; }
+
+.asit-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; min-width: 140px;
+  padding: 10px 24px; border-radius: 14px; border: 3px solid transparent; font: inherit; font-size: 1.2rem; font-weight: 800;
+  cursor: pointer; text-decoration: none; touch-action: manipulation;
+}
+.asit-btn:disabled { opacity: 0.45; cursor: default; }
+.asit-btn--go { background: #2563eb; color: #fff; }
+.asit-btn--light { background: #fff; color: #1e3a5f; border-color: #94a3b8; }
+.asit-btn--done { background: #dcfce7; color: #166534; border-color: #16a34a; }
+.asit-btn:focus-visible, .asit-pick:focus-visible, .asit-option:focus-visible { outline: 4px solid #f59e0b; outline-offset: 2px; }
+
+.asit-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+
+.asit-part__label { font-size: 1.35rem; color: #1e3a5f; }
+.asit-stem { font-size: 1.15rem; line-height: 1.5; margin: 6px 0 10px; }
+.asit-text-q { font-size: 1.3rem; line-height: 1.5; margin: 14px 0 10px; }
+.asit-part .asmt-diagram { margin: 10px 0; }
+.asit-part .asmt-table { font-size: 1.1rem; }
+.asit-part .asmt-table__box { background: #fff; padding: 4px; }
+.asit-part .asmt-table__box .asit-input { width: 100%; min-width: 80px; }
+
+.asit-boxes { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 14px; }
+.asit-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.asit-box__label { font-weight: 800; font-size: 1.1rem; min-width: 6em; }
+.asit-box__unit { font-weight: 700; font-size: 1.1rem; color: #475569; }
+.asit-input, .asit-text {
+  font: inherit; font-size: 1.35rem; padding: 10px 14px; border: 3px solid #94a3b8; border-radius: 12px; background: #fff; color: #0f172a;
+  min-height: 56px; box-sizing: border-box;
+}
+.asit-input { width: min(100%, 320px); }
+.asit-text { width: 100%; font-size: 1.2rem; resize: vertical; }
+.asit-input:focus, .asit-text:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 4px rgb(37 99 235 / 0.2); }
+
+.asit-pick {
+  font: inherit; font-size: 1.25rem; font-weight: 800; min-height: 60px; min-width: 220px; padding: 10px 20px; border-radius: 14px;
+  border: 3px dashed #2563eb; background: #eff6ff; color: #1d4ed8; cursor: pointer; text-align: left; touch-action: manipulation;
+}
+.asit-pick--set { border-style: solid; background: #fff; color: #0f172a; }
+.asit-face { display: inline-flex; align-items: center; gap: 12px; }
+.asit-face .asmt-diagram { margin: 0; }
+.asit-face .asmt-svg { max-height: 80px; width: auto; }
+
+.asit-paper { margin-top: 16px; padding: 18px 20px; border-radius: 14px; background: #f3e8ff; border: 3px solid #a855f7; display: grid; gap: 14px; justify-items: start; }
+.asit-paper__say { margin: 0; font-size: 1.35rem; font-weight: 800; color: #581c87; }
+
+.asit-blanks { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.asit-handin { list-style: none; padding: 0; margin: 10px auto 20px; display: inline-grid; gap: 8px; font-size: 1.3rem; font-weight: 800; text-align: left; }
+.asit-handin li::before { content: '☐ '; }
+
+.asit-modal { position: fixed; inset: 0; z-index: 60; background: rgb(15 23 42 / 0.55); display: grid; place-items: center; padding: 16px; }
+.asit-modal__card {
+  background: #fff; border-radius: 20px; padding: 22px; width: min(720px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.35); animation: asit-pop 0.18s ease-out;
+}
+@keyframes asit-pop { from { transform: scale(0.94); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .asit-modal__card { animation: none; } }
+.asit-modal__card h2 { margin: 0; font-size: 1.4rem; color: #1e3a5f; }
+.asit-modal__ask { margin: 4px 0 14px; font-weight: 700; color: #475569; }
+.asit-options { display: grid; gap: 12px; }
+.asit-options--pics { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.asit-option {
+  display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px; border-radius: 14px; border: 3px solid #cbd5e1;
+  background: #f8fafc; color: #0f172a; font: inherit; font-size: 1.3rem; font-weight: 700; text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.asit-options--pics .asit-option { flex-direction: column; justify-content: center; text-align: center; }
+.asit-option .asmt-diagram { margin: 0; }
+.asit-option .asmt-svg { max-height: 120px; width: auto; }
+.asit-option--picked { border-color: #2563eb; background: #eff6ff; }
+.asit-option__key { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #1e3a5f; color: #fff; font-size: 1rem; }
+.asit-modal__close { margin-top: 14px; }
+.asit-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (max-width: 700px) {
+  .asit-card { padding: 16px; }
+  .asit-btn { min-width: 0; flex: 1; }
+}

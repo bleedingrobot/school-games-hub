@@ -3,7 +3,7 @@
  * games. The rule is in shared/training/gate.ts and the server's answer in src/data/trainingGate.ts.
  *
  * - GameGate wraps a game page (and the Lobby): it decides once, when the page opens, so a game that is already going is
- *   never closed by the lock.
+ *   never closed by the lock. `whileClosed` shows under the lock (the Lobby's: a maths assessment's code box).
  * - TrainingGateBanner is the home page's line: locked, or open until when.
  * - GamesGateNote is the line on the Training screens.
  */
@@ -56,7 +56,7 @@ const hoursText = () => `${TRAINING_CONFIG.gate.gamesOpenHours} hours`;
  * Shows the page only if the games are open for this student: the maths warm-up done (in a class whose games pick the maths),
  * then Training before games.
  */
-export function GameGate({ children }: { children: ReactNode }) {
+export function GameGate({ children, whileClosed }: { children: ReactNode; whileClosed?: ReactNode }) {
   const gate = useTrainingGate({ live: false });
   const placement = usePlacementGate();
   const location = useLocation();
@@ -67,7 +67,13 @@ export function GameGate({ children }: { children: ReactNode }) {
       </p>
     );
   }
-  if (placement.needed) return <PlacementFirstScreen back={location.pathname + location.search} />;
+  if (placement.needed)
+    return (
+      <>
+        <PlacementFirstScreen back={location.pathname + location.search} />
+        {whileClosed}
+      </>
+    );
   if (!trainingOn()) return <>{children}</>;
   if (!gate.ready) {
     return (
@@ -76,7 +82,14 @@ export function GameGate({ children }: { children: ReactNode }) {
       </p>
     );
   }
-  return gate.locked ? <TrainFirstScreen /> : <>{children}</>;
+  return gate.locked ? (
+    <>
+      <TrainFirstScreen />
+      {whileClosed}
+    </>
+  ) : (
+    <>{children}</>
+  );
 }
 
 /** The home page's line. Nothing at all when the lock doesn't apply. */

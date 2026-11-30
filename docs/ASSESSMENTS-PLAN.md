@@ -1,6 +1,7 @@
 # Maths Assessments plan
 
-**Status:** stage 1 (content + preview) in PR #1080, 1 Dec 2026. James answered the main review questions the same day (below).
+**Status:** stage 1 (content + preview) live, PR #1080, 1 Dec 2026; James answered the main review questions the same day (below).
+Stage 2 (picker + live run), 1 Dec 2026: migration `20261201072712_assessments_live.sql`. Marking is stage 3.
 
 A teacher runs James's Year 5 or Year 6 progress-marker maths assessment live with the class. Pupils join with a code from the
 Class Live lobby and type or pick answers; paper parts go on a printed sheet. The app marks what it can, the teacher marks the
@@ -29,6 +30,32 @@ Progress markers. The full brief is James's prompt (kept outside the repo); its 
   pages). `AssessmentPreview.tsx`: Maths > Assessments, the stage 1 preview.
 - Tests (4): content shape and choices (`shared/assessments/assessments.test.ts`, 3), every picture drawn
   (`src/assessments/diagrams.test.tsx`, 1).
+
+## Stage 2: choosing and running it (1 Dec 2026)
+
+- **Picker** (Maths > Assessments): tick parts, whole questions, markers or strands; switch a part's mode where the content
+  allows; "Leave out questions I'd have to mark" (teacher and paper parts) and "Leave out the paper questions". The summary
+  counts parts by mode and names markers left with no evidence. Saved choices (`assessment_selections`, 50 a teacher) save
+  the pick as it will run (switches applied). The paper sheet prints from that same pick.
+- **Running it:** Start gives a 4-digit code (no clash with an open Class Live code of the school). Pupils type it in the
+  Lobby's code box, the same box as Class Live (order: Class Showdown late code, then an assessment, then Class Live). The
+  box now shows even with friend games off. A pupil held by "Training first" or the placement check gets the same code box
+  under that screen (assessment codes only), because an assessment isn't a game.
+- **One sitting:** open until the teacher ends it, and never more than 12 hours (no carrying on another day). Typing the
+  code again carries on with the saved answers. Handing in is final.
+- **Teacher screen** (`?run=<sitting>`, `TeacherRun.tsx`): the code big, every pupil who joined (real name big), how many
+  parts answered, which part they're on, Finished / Working / Not seen lately, End for everyone, and the sitting's paper sheet.
+- **Pupil screen** (`/assessment/:sitting`, `PupilSitting.tsx`, full window): the booklet's instructions, then one part at a
+  time with its question's words and picture; typed boxes (table gaps typed in the table), multiple choice as pop-up question
+  cards (options shuffled per pupil, keys 1-4), paper parts as "Do this one on your paper sheet, Question 5(a)." with Done on
+  paper; Back/Next. Answers save 0.7 s after typing (and on Next/Back or leaving the tab); "Saved ✓" or "Not saved yet"
+  shows at the top. No feedback, timer or rewards. Check screen lists blank parts; the last screen lists the paper questions
+  to hand in.
+- **Saved per pupil:** `assessment_takers` (joined, last seen, part they're on, handed in) and `assessment_answers` (one row
+  per part: `{boxes: {boxId: text}, paper: true}`; a choice saves its option's text). Pupils never read results; teachers
+  only see progress here (answers come in stage 3).
+- Tests: `shared/assessments/sitting.test.ts` (rules, 1), `src/assessments/PupilSitting.test.tsx` (pupil screen, 1),
+  `supabase/tests/database/assessments_live.test.sql`.
 
 ## Cut-offs (agreed by James, 1 Dec 2026)
 
