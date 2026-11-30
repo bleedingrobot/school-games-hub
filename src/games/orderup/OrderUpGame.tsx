@@ -14,6 +14,7 @@ import { EXAMPLES, exampleLines } from './look';
 import { BADGES, LEVEL_NAMES, VOICE_FOLDER, WORDS } from './words';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import './orderup.css';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 
 type Screen =
   | { kind: 'loading' }
@@ -153,6 +154,7 @@ function Road({ state, onStart, onShow }: { state: OrderUpState; onStart: (level
           );
         })}
       </ol>
+      <TurnPhoneCard want="portrait" />
     </div>
   );
 }
