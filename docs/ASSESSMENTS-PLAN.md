@@ -1,0 +1,82 @@
+# Maths Assessments plan
+
+**Status:** stage 1 (content + preview) in PR #1080, 1 Dec 2026. James answered the main review questions the same day (below).
+
+A teacher runs James's Year 5 or Year 6 progress-marker maths assessment live with the class. Pupils join with a code from the
+Class Live lobby and type or pick answers; paper parts go on a printed sheet. The app marks what it can, the teacher marks the
+rest, and results are reported against the NZ progress markers (MA.Y5.x / MA.Y6.x), also as their own column in Maths >
+Progress markers. The full brief is James's prompt (kept outside the repo); its rules are summed up here.
+
+## Decisions (James, 1 Dec 2026)
+
+- The **part** ((a), (b)…) is the unit for showing, typing, marking and choosing. A part can hold several answer boxes (area
+  **and** perimeter, table gaps); each box is marked on its own.
+- Modes: `auto` (typed, checked), `choice` (multiple choice; every wrong option names the misconception it catches), `teacher`
+  (typed, teacher marks), `paper` (on the printed sheet). Protractor and ruler parts are paper. Table gaps are typed boxes.
+- Mark per part: Correct / Partly / Not yet / Not answered. Marker level: Strong / Some / Not yet, worded "evidence towards",
+  never "achieved". Pupils never see results. One sitting only. Only these two assessments, as JSON.
+- **The paper sheet is made from the teacher's choices** (James, 1 Dec 2026): only the parts ticked for this sitting that are
+  done on paper, so switching a part to paper adds it and ticking it off removes it (`paperSheetParts` in
+  `shared/assessments/index.ts`).
+
+## Files
+
+- `shared/assessments/y5.json`, `y6.json`: the content. `types.ts` explains every field; `index.ts` loads it and works out a
+  sitting's paper sheet. Marker wording and strands come from `shared/report/ladder-markers.json`.
+- `src/assessments/diagrams.tsx`: every picture as SVG in millimetres, at the booklet's printed width, so the sheet prints
+  true at 100% (the ruler's centimetres and the 16(b) grid squares are real centimetres; angles are exact).
+- `src/assessments/PaperSheet.tsx`: the A4 sheet (Name/Date and title on every page, booklet numbers, no part split across
+  pages). `AssessmentPreview.tsx`: Maths > Assessments, the stage 1 preview.
+- Tests (4): content shape and choices (`shared/assessments/assessments.test.ts`, 3), every picture drawn
+  (`src/assessments/diagrams.test.tsx`, 1).
+
+## Cut-offs (agreed by James, 1 Dec 2026)
+
+- **Part mark from its boxes:** every box right = Correct; some right = Partly; none right = Not yet; all blank = Not answered.
+  Parts with 5 or more boxes (Y5 Q7, Q18a; Y6 Q9, Q21a): Correct with at most one box wrong, Partly with half or more right.
+  The teacher can change any mark.
+- **Marker level** from the marker's parts used in the sitting: **Strong** when at least 80% of them are Correct; **Some** when
+  half or more are Correct or Partly; otherwise **Not yet**. While any of its parts wait for the teacher, the marker shows
+  "waiting for teacher marking". A marker whose parts were all left out shows "not assessed this time".
+
+## Judgement calls
+
+James, 1 Dec 2026: keep Q28a as multiple choice, Q5a as picking a shaded shape, the cut-offs as proposed, and let the
+app check the "make your own" parts by rule. The rest of this list stands unless he changes it.
+
+Year 5
+- Q1b (ordering): multiple choice. Wrong options: compares first digits like words; ignores the thousands digit.
+- Q5a (shade 2/3): multiple choice of four shaded shapes (8 ✓; 2 = numerator only; 3 = denominator only; 4 = one third only).
+  The teacher can switch it to paper.
+- Q5b (circle 3/4): typed number, worded "How many counters are 3/4 of them?". Switchable to paper (booklet wording).
+- Q11a: the "rule" box is auto-marked (add 1.5 / up by 1.5…), teacher can override.
+- Q12c (make your own pattern): auto, by rule (each number 3 more), teacher can override (James, 1 Dec 2026).
+- Q17a (angle types): a multiple-choice picker per angle.
+- Q19a/b, Q20a/b: multiple choice. 20b shows "a and b" as the right option; typing also accepts "b and c".
+- Q21a (nets): multiple choice per shape, 3 options. The distractors are the weakest in the set: please check.
+- Q23a: only the "Number of plants" column is typed; the tally column is working.
+- Q26b, Q27a–e: multiple choice of probability words. "Even chance" is used as the 50-50 misconception (every event
+  happens or it doesn't).
+- Q28a (probability line): multiple choice per event with three places on the line each; switchable to paper. Choice can't
+  check that D and E sit "close to the ends". A tap-on-the-line answer could come in stage 2 if you'd prefer it.
+- Parts that ask "Do you agree? Explain" or "Which… explain" are teacher-marked; their yes/no box is checked automatically
+  to help.
+
+Year 6
+- Q1b (ordering decimals): multiple choice with 4 options from the key's "longer is bigger" misconception.
+- Q4b (empty number line): paper, because the jumps are the point.
+- Q10b: the order is a multiple-choice box inside a teacher-marked part (the explanation).
+- Q12a (plot), Q15a (protractor), Q18a (draw a graph): paper.
+- Q14c: auto, by rule (length + width = 13, not 8 × 5, area = length × width), teacher can override (James, 1 Dec 2026).
+- Q19a (sample space): typed list, auto-marked; some outcomes = Partly.
+- Q20d: teacher, with a "more likely" choice box.
+- Q21a: the key accepts the fraction row alone for this marker, so the decimal row could count towards MA.Y6.2 instead.
+
+## Stages
+
+1. **Content** (this PR): both assessments as JSON, SVG pictures, the preview page with the paper sheet.
+2. **Selection + live run:** teacher picker (parts, questions, markers, strands; "Leave out questions I'd have to mark";
+   saved selections), join code through the Class Live lobby (code only), pupil screens one part at a time with pop-up
+   question cards for choices, paper cards, saving and resume, the check and hand-in screens.
+3. **Marking:** the lenient auto-marker, the teacher review screen (by question or by child), paper marks and overrides.
+4. **Reports:** per child and per class, misconception groups, and the column in Maths > Progress markers.

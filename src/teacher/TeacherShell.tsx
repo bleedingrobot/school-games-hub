@@ -295,6 +295,9 @@ export function TeacherMaths() {
         <NavLink to={pathFor(classId, 'maths/markers')} className="teacher-subtabs__tab">
           Progress markers
         </NavLink>
+        <NavLink to={pathFor(classId, 'maths/assessments')} className="teacher-subtabs__tab">
+          Assessments
+        </NavLink>
       </nav>
       <Suspense fallback={<div className="loading" role="status" data-page-loading>Loading…</div>}>
         <Outlet />

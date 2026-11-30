@@ -1,0 +1,1851 @@
+{
+  "id": "y5",
+  "title": "Year 5 Maths Assessment",
+  "year": 5,
+  "instructions": "Answer every question. Show your working, because it helps your teacher see your thinking. You will need a pencil, a ruler and a protractor. You may not use a calculator.",
+  "markers": [
+    {"id": "MA.Y5.2", "questions": [1, 2]},
+    {"id": "MA.Y5.3", "questions": [3, 4]},
+    {"id": "MA.Y5.4", "questions": [5, 6]},
+    {"id": "MA.Y5.5", "questions": [7, 8]},
+    {"id": "MA.Y5.6", "questions": [9, 10]},
+    {"id": "MA.Y5.7", "questions": [11, 12]},
+    {"id": "MA.Y5.15", "questions": [13, 14]},
+    {"id": "MA.Y5.11", "questions": [15, 16]},
+    {"id": "MA.Y5.8", "questions": [17, 18]},
+    {"id": "MA.Y5.12", "questions": [19, 20]},
+    {"id": "MA.Y5.13", "questions": [21, 22]},
+    {"id": "MA.Y5.9", "questions": [23, 24]},
+    {"id": "MA.Y5.10", "questions": [25, 26]},
+    {"id": "MA.Y5.14", "questions": [27, 28]}
+  ],
+  "questions": [
+    {
+      "n": 1,
+      "marker": "MA.Y5.2",
+      "curriculum": ["MS.Y5.NUM.NS.P1", "MS.Y5.NUM.NS.P3", "MS.Y5.NUM.NS.K1"],
+      "parts": [
+        {
+          "id": "Y5.Q1a",
+          "letter": "a",
+          "text": "Write this number in numerals: four hundred and six thousand, two hundred and fifty",
+          "mode": "auto",
+          "key": "406 250",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["406250"],
+              "misconceptions": {"4006250": "writes the parts as they are heard (400 6250 or 4 006 250)", "40006250": "writes the parts as they are heard (400 0 6250)"}
+            }
+          ],
+          "notes": "Watch for 400 6250 or 4 006 250 (writing the parts as heard)."
+        },
+        {
+          "id": "Y5.Q1b",
+          "letter": "b",
+          "text": "Put these numbers in order from smallest to largest: 98 760, 109 500, 100 950, 99 999",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "98 760, 99 999, 100 950, 109 500",
+          "boxes": [
+            {
+              "id": "order",
+              "kind": "choice",
+              "accept": ["98760, 99999, 100950, 109500"],
+              "ordered": true,
+              "options": [
+                {"text": "98 760, 99 999, 100 950, 109 500", "correct": true},
+                {"text": "100 950, 109 500, 98 760, 99 999", "misconception": "compares the first digit only, as if sorting words (1 comes before 9)"},
+                {
+                  "text": "98 760, 99 999, 109 500, 100 950",
+                  "misconception": "knows six digits beat five, but doesn't compare the thousands digits (looks at 500 and 950 at the end)"
+                }
+              ]
+            }
+          ],
+          "notes": "Checks reasoning about the hundred-thousands and ten-thousands places, not just the number of digits."
+        },
+        {
+          "id": "Y5.Q1c",
+          "letter": "c",
+          "text": "Round 406 250 to the nearest ten thousand.",
+          "mode": "auto",
+          "key": "410 000",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["410000"],
+              "misconceptions": {
+                "400000": "rounds down, or rounds to the nearest hundred thousand",
+                "406000": "rounds to the nearest thousand",
+                "410250": "changes the ten-thousands digit but keeps the digits after it"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "marker": "MA.Y5.2",
+      "stem": "The number line goes from 0 to 1.",
+      "diagrams": [{"id": "y5-numberline-tenths"}],
+      "curriculum": ["MS.Y5.NUM.RN.P1", "MS.Y5.NUM.RN.P3", "MS.Y5.NUM.RN.P6", "MS.Y5.NUM.RN.K1"],
+      "parts": [
+        {
+          "id": "Y5.Q2a",
+          "letter": "a",
+          "text": "What number is arrow A pointing to?",
+          "mode": "auto",
+          "key": "0.7",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "decimal",
+              "accept": ["0.7", "7/10"],
+              "misconceptions": {"7": "counts the marks but doesn't see they are tenths", "0.07": "writes tenths in the hundredths place"}
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q2b",
+          "letter": "b",
+          "text": "Arrow B is exactly halfway between two marks. What number is it pointing to?",
+          "mode": "auto",
+          "key": "0.45 (halfway between 0.4 and 0.5)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "decimal",
+              "accept": ["0.45", "45/100"],
+              "misconceptions": {
+                "0.4": "reads the nearest mark, not halfway",
+                "0.5": "reads the nearest mark, not halfway",
+                "4.5": "halves like whole numbers (between 4 and 5)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q2c",
+          "letter": "c",
+          "text": "Which is bigger, 0.4 or 0.38? Explain how you know.",
+          "mode": "teacher",
+          "key": "0.4. It is 4 tenths (or 40 hundredths), and 0.38 is only 3 tenths and 8 hundredths. Accept any place-value explanation.",
+          "boxes": [
+            {
+              "id": "bigger",
+              "label": "Bigger",
+              "kind": "decimal",
+              "accept": ["0.4"],
+              "misconceptions": {"0.38": "thinks 0.38 is bigger because 38 is more than 4"}
+            },
+            {"id": "why", "label": "How I know", "kind": "text"}
+          ],
+          "notes": "\"0.38 is bigger because 38 is more than 4\" is the key misconception to look for."
+        },
+        {
+          "id": "Y5.Q2d",
+          "letter": "d",
+          "text": "Write 47 ÷ 100 as a decimal and as a fraction.",
+          "mode": "auto",
+          "key": "0.47 and 47/100",
+          "boxes": [
+            {
+              "id": "decimal",
+              "label": "Decimal",
+              "kind": "decimal",
+              "accept": ["0.47"],
+              "misconceptions": {"4.7": "divides by 10, not 100", "0.047": "divides by 1000, not 100"}
+            },
+            {
+              "id": "fraction",
+              "label": "Fraction",
+              "kind": "fraction",
+              "accept": ["47/100"],
+              "misconceptions": {"47/10": "divides by 10, not 100", "100/47": "writes the fraction upside down"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "marker": "MA.Y5.3",
+      "stem": "Work these out. Show your working.",
+      "curriculum": ["MS.Y5.NUM.OP.P1", "MS.Y5.NUM.OP.K2", "MS.Y5.NUM.RN.P12"],
+      "parts": [
+        {
+          "id": "Y5.Q3a",
+          "letter": "a",
+          "text": "4 628 + 3 795",
+          "mode": "auto",
+          "key": "8 423",
+          "boxes": [{"id": "n", "kind": "number", "accept": ["8423"], "misconceptions": {"7313": "writes the ones digit of each column but doesn't carry"}}]
+        },
+        {
+          "id": "Y5.Q3b",
+          "letter": "b",
+          "text": "7 003 − 2 456",
+          "mode": "auto",
+          "key": "4 547",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["4547"],
+              "misconceptions": {
+                "5453": "takes the smaller digit from the larger in each column instead of renaming",
+                "4657": "doesn't rename across the zeros correctly",
+                "5557": "doesn't rename across the zeros correctly"
+              }
+            }
+          ],
+          "notes": "Needs renaming across zeros."
+        },
+        {
+          "id": "Y5.Q3c",
+          "letter": "c",
+          "text": "5.46 + 2.38",
+          "mode": "auto",
+          "key": "7.84",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "decimal",
+              "accept": ["7.84"],
+              "misconceptions": {
+                "7.74": "doesn't carry the ten hundredths into the tenths",
+                "7.714": "adds each place without regrouping (6 + 8 = 14 written in full)",
+                "784": "loses the decimal point"
+              }
+            }
+          ],
+          "notes": "Checks lining up the decimal places."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "marker": "MA.Y5.3",
+      "stem": "This strip is split into eighths.",
+      "diagrams": [{"id": "y5-strip-eighths"}],
+      "curriculum": ["MS.Y5.NUM.RN.P11", "MS.Y5.NUM.RN.K4", "MS.Y5.NUM.RN.P12", "MS.Y5.NUM.FM.P1"],
+      "parts": [
+        {
+          "id": "Y5.Q4a",
+          "letter": "a",
+          "text": "Use the strip to work out 3/8 + 4/8.",
+          "mode": "auto",
+          "key": "7/8",
+          "boxes": [{"id": "n", "kind": "fraction", "accept": ["7/8"], "misconceptions": {"7/16": "adds the denominators too"}}],
+          "notes": "Watch for adding the denominators too (7/16)."
+        },
+        {
+          "id": "Y5.Q4b",
+          "letter": "b",
+          "text": "9/10 − 3/10 =",
+          "mode": "auto",
+          "key": "6/10 (or 3/5)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "fraction",
+              "accept": ["6/10", "3/5"],
+              "misconceptions": {"6/0": "subtracts the denominators too", "6": "drops the denominator"}
+            }
+          ],
+          "notes": "Watch for doing the same to the denominators (adding or subtracting them too)."
+        },
+        {
+          "id": "Y5.Q4c",
+          "letter": "c",
+          "text": "Aroha buys a book for $12.45 and a pen for $3.80. She pays with a $20 note. How much do the two things cost altogether? How much change does she get?",
+          "mode": "auto",
+          "key": "Total $16.25; change $3.75",
+          "boxes": [
+            {
+              "id": "total",
+              "label": "Altogether",
+              "kind": "money",
+              "accept": ["16.25"],
+              "misconceptions": {
+                "15.25": "doesn't carry the dollar from the cents (45c + 80c)",
+                "16.125": "adds the cents as whole numbers (45 + 80 = 125)",
+                "13.25": "reads $3.80 as 80c"
+              }
+            },
+            {
+              "id": "change",
+              "label": "Change",
+              "kind": "money",
+              "accept": ["3.75"],
+              "misconceptions": {"4.75": "slips a dollar when counting up from $16.25 to $20"}
+            }
+          ],
+          "notes": "Decimal addition and subtraction in a money context."
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "marker": "MA.Y5.4",
+      "curriculum": ["MS.Y5.NUM.RN.P13"],
+      "parts": [
+        {
+          "id": "Y5.Q5a",
+          "letter": "a",
+          "text": "Shade 2/3 of this shape.",
+          "mode": "choice",
+          "alt": ["paper"],
+          "diagram": {"id": "y5-grid12"},
+          "key": "8 of the 12 squares shaded (in any arrangement)",
+          "boxes": [
+            {
+              "id": "pick",
+              "label": "Which shape has 2/3 shaded?",
+              "kind": "choice",
+              "options": [
+                {"text": "8 squares shaded", "diagram": {"id": "y5-grid12", "props": {"shaded": 8}}, "correct": true},
+                {
+                  "text": "2 squares shaded",
+                  "diagram": {"id": "y5-grid12", "props": {"shaded": 2}},
+                  "misconception": "reads the numerator only (shades 2)"
+                },
+                {
+                  "text": "3 squares shaded",
+                  "diagram": {"id": "y5-grid12", "props": {"shaded": 3}},
+                  "misconception": "reads the denominator only (shades 3)"
+                },
+                {
+                  "text": "4 squares shaded",
+                  "diagram": {"id": "y5-grid12", "props": {"shaded": 4}},
+                  "misconception": "finds one third, then stops (4 not 8)"
+                }
+              ]
+            }
+          ],
+          "notes": "Accept any 8 squares; students who shade 2 or 3 squares are reading the numerator or denominator only. On paper: covers the \"shape\" part of the marker.",
+          "paper": {"lines": 0}
+        },
+        {
+          "id": "Y5.Q5b",
+          "letter": "b",
+          "text": "Here are 20 counters. How many counters are 3/4 of them?",
+          "mode": "auto",
+          "alt": ["paper"],
+          "diagram": {"id": "y5-counters20"},
+          "key": "15 counters (20 ÷ 4 = 5, 5 × 3 = 15)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["15"],
+              "misconceptions": {
+                "5": "finds one quarter, then stops",
+                "3": "reads the numerator only",
+                "4": "reads the denominator only",
+                "16": "counts on in fours, not groups of five"
+              }
+            }
+          ],
+          "notes": "Covers the \"set\" part of the marker. On paper the booklet asks pupils to circle 3/4 of the counters.",
+          "paper": {"lines": 1},
+          "paperText": "Circle 3/4 of these counters. How many counters did you circle?"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "marker": "MA.Y5.4",
+      "curriculum": ["MS.Y5.NUM.RN.P13", "MS.Y5.NUM.RN.P14"],
+      "parts": [
+        {
+          "id": "Y5.Q6a",
+          "letter": "a",
+          "text": "What is 2/5 of 35?",
+          "mode": "auto",
+          "key": "14 (35 ÷ 5 = 7, 7 × 2 = 14)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["14"],
+              "misconceptions": {"7": "finds one fifth, then stops", "70": "multiplies by 2 without dividing by 5", "17.5": "halves 35 (treats 2/5 like 1/2)"}
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q6b",
+          "letter": "b",
+          "text": "There are 24 students in Room 7. 3/8 of them have a pet dog. How many students have a pet dog?",
+          "mode": "auto",
+          "key": "9 (24 ÷ 8 = 3, 3 × 3 = 9)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["9"],
+              "misconceptions": {"3": "finds one eighth, then stops", "8": "divides by 3 instead of 8", "72": "multiplies by 3 without dividing by 8"}
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q6c",
+          "letter": "c",
+          "text": "8 is 2/5 of a set of shells. How many shells are in the whole set?",
+          "mode": "auto",
+          "key": "20 (8 ÷ 2 = 4 in each fifth, 4 × 5 = 20)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["20"],
+              "misconceptions": {
+                "4": "finds one fifth, then stops",
+                "40": "multiplies by 5 without dividing by 2",
+                "16": "doubles (treats 2/5 like a half)",
+                "3.2": "finds 2/5 of 8 instead of the whole"
+              }
+            }
+          ],
+          "notes": "This is the inverse (finding the whole), a stretch item linked at medium confidence."
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "marker": "MA.Y5.5",
+      "stem": "Write the answers as quickly as you can.",
+      "table": {
+        "rows": [
+          ["7 × 8 =", "9 × 6 =", "12 × 4 =", "11 × 7 =", "8 × 8 ="],
+          [{"box": "m1"}, {"box": "m2"}, {"box": "m3"}, {"box": "m4"}, {"box": "m5"}],
+          ["56 ÷ 7 =", "72 ÷ 9 =", "132 ÷ 11 =", "45 ÷ 5 =", "84 ÷ 12 ="],
+          [{"box": "d1"}, {"box": "d2"}, {"box": "d3"}, {"box": "d4"}, {"box": "d5"}]
+        ]
+      },
+      "curriculum": ["MS.Y5.NUM.OP.P2"],
+      "parts": [
+        {
+          "id": "Y5.Q7",
+          "letter": "",
+          "text": "Fill in all ten answers.",
+          "mode": "auto",
+          "key": "56, 54, 48, 77, 64; 8, 8, 12, 9, 7",
+          "boxes": [
+            {
+              "id": "m1",
+              "label": "7 × 8",
+              "kind": "number",
+              "accept": ["56"],
+              "misconceptions": {"54": "mixes up 7 × 8 with 9 × 6", "48": "mixes up 7 × 8 with 6 × 8"}
+            },
+            {"id": "m2", "label": "9 × 6", "kind": "number", "accept": ["54"], "misconceptions": {"56": "mixes up 9 × 6 with 7 × 8"}},
+            {"id": "m3", "label": "12 × 4", "kind": "number", "accept": ["48"]},
+            {"id": "m4", "label": "11 × 7", "kind": "number", "accept": ["77"]},
+            {"id": "m5", "label": "8 × 8", "kind": "number", "accept": ["64"], "misconceptions": {"16": "adds instead of multiplying"}},
+            {"id": "d1", "label": "56 ÷ 7", "kind": "number", "accept": ["8"]},
+            {"id": "d2", "label": "72 ÷ 9", "kind": "number", "accept": ["8"]},
+            {"id": "d3", "label": "132 ÷ 11", "kind": "number", "accept": ["12"]},
+            {"id": "d4", "label": "45 ÷ 5", "kind": "number", "accept": ["9"]},
+            {"id": "d5", "label": "84 ÷ 12", "kind": "number", "accept": ["7"]}
+          ],
+          "notes": "This is a recall check: note facts that are slow or counted out, as well as wrong answers. Consider timing it (about 1 minute)."
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "marker": "MA.Y5.5",
+      "curriculum": ["MS.Y5.NUM.OP.P2", "MS.Y5.NUM.NS.P2", "MS.Y5.NUM.NS.K3"],
+      "parts": [
+        {
+          "id": "Y5.Q8a",
+          "letter": "a",
+          "text": "Write all the factor pairs of 24.",
+          "mode": "auto",
+          "key": "1 and 24, 2 and 12, 3 and 8, 4 and 6",
+          "boxes": [{"id": "pairs", "kind": "pairs", "accept": ["1 and 24, 2 and 12, 3 and 8, 4 and 6"], "count": 4}],
+          "notes": "Look for a systematic search (starting at 1 and working up). Some pairs but not all = Partly."
+        },
+        {
+          "id": "Y5.Q8b",
+          "letter": "b",
+          "text": "Fill in the missing numbers: 7 × ___ = 84 and ___ ÷ 6 = 9",
+          "mode": "auto",
+          "key": "12; 54",
+          "boxes": [
+            {
+              "id": "x",
+              "label": "7 × ___ = 84",
+              "kind": "number",
+              "accept": ["12"],
+              "misconceptions": {"77": "subtracts 7 from 84 instead of dividing"}
+            },
+            {"id": "y", "label": "___ ÷ 6 = 9", "kind": "number", "accept": ["54"], "misconceptions": {"15": "adds 6 and 9 instead of multiplying"}}
+          ]
+        },
+        {
+          "id": "Y5.Q8c",
+          "letter": "c",
+          "text": "6 × 8 = 48. Use this fact to write two division facts.",
+          "mode": "auto",
+          "key": "48 ÷ 6 = 8 and 48 ÷ 8 = 6",
+          "anyOrder": true,
+          "boxes": [
+            {
+              "id": "f1",
+              "label": "Fact 1",
+              "kind": "equation",
+              "accept": ["48 ÷ 6 = 8", "48 ÷ 8 = 6"],
+              "misconceptions": {"6 ÷ 48 = 8": "writes the numbers in the wrong order", "8 ÷ 6 = 48": "writes the numbers in the wrong order"}
+            },
+            {"id": "f2", "label": "Fact 2", "kind": "equation", "accept": ["48 ÷ 6 = 8", "48 ÷ 8 = 6"]}
+          ],
+          "notes": "The two facts must be different."
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "marker": "MA.Y5.6",
+      "curriculum": ["MS.Y5.NUM.OP.P4", "MS.Y5.NUM.OP.K5", "MS.Y5.NUM.OP.K4"],
+      "parts": [
+        {
+          "id": "Y5.Q9a",
+          "letter": "a",
+          "text": "Work out 326 × 4. Show your working.",
+          "mode": "auto",
+          "key": "1 304",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["1304"],
+              "misconceptions": {"12824": "writes each column's product without regrouping", "1284": "forgets to add the carried 2 tens"}
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q9b",
+          "letter": "b",
+          "text": "Fill in the area model to work out 23 × 15.",
+          "mode": "auto",
+          "diagram": {"id": "y5-area-model"},
+          "key": "20 × 10 = 200, 3 × 10 = 30, 20 × 5 = 100, 3 × 5 = 15; total 345",
+          "boxes": [
+            {
+              "id": "tl",
+              "label": "20 × 10",
+              "kind": "number",
+              "accept": ["200"],
+              "misconceptions": {"2000": "adds a zero for each ten twice", "30": "adds instead of multiplying"}
+            },
+            {"id": "tr", "label": "3 × 10", "kind": "number", "accept": ["30"]},
+            {
+              "id": "bl",
+              "label": "20 × 5",
+              "kind": "number",
+              "accept": ["100"],
+              "misconceptions": {"25": "adds instead of multiplying", "1000": "puts in an extra zero"}
+            },
+            {"id": "br", "label": "3 × 5", "kind": "number", "accept": ["15"]},
+            {
+              "id": "total",
+              "label": "23 × 15 =",
+              "kind": "number",
+              "accept": ["345"],
+              "misconceptions": {"215": "multiplies tens by tens and ones by ones only, missing two parts"}
+            }
+          ],
+          "notes": "Shows whether students connect the partial products to place value."
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "marker": "MA.Y5.6",
+      "curriculum": ["MS.Y5.NUM.OP.P5", "MS.Y5.NUM.OP.P3", "MS.Y5.NUM.OP.K3"],
+      "parts": [
+        {
+          "id": "Y5.Q10a",
+          "letter": "a",
+          "text": "593 stickers are shared equally between 4 classes. How many stickers does each class get? How many are left over?",
+          "mode": "auto",
+          "key": "148 stickers each, 1 left over (593 ÷ 4 = 148 r 1)",
+          "boxes": [
+            {
+              "id": "each",
+              "label": "Each class gets",
+              "kind": "number",
+              "accept": ["148"],
+              "misconceptions": {"148.25": "gives a decimal, not stickers and a remainder", "149": "rounds up", "1481": "writes the remainder on the end of the answer"}
+            },
+            {"id": "left", "label": "Left over", "kind": "number", "accept": ["1"]}
+          ]
+        },
+        {
+          "id": "Y5.Q10b",
+          "letter": "b",
+          "text": "Use 25 × 4 = 100 to help you work out 25 × 36. Explain your strategy.",
+          "mode": "teacher",
+          "key": "900. 36 = 9 × 4, so 25 × 36 = 25 × 4 × 9 = 100 × 9 = 900.",
+          "boxes": [
+            {"id": "n", "label": "25 × 36 =", "kind": "number", "accept": ["900"], "misconceptions": {"750": "uses 30 lots of 25 and forgets the 6"}},
+            {"id": "how", "label": "My strategy", "kind": "text"}
+          ],
+          "notes": "Checks using a known fact and factors as a mental strategy. Accept other correct strategies, but note whether they used the hint."
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "marker": "MA.Y5.7",
+      "curriculum": ["MS.Y5.ALG.ER.P3", "MS.Y5.ALG.ER.K2", "MS.Y5.NUM.NS.P7"],
+      "parts": [
+        {
+          "id": "Y5.Q11a",
+          "letter": "a",
+          "text": "Continue this pattern for two more numbers. What is the rule? 3, 4.5, 6, 7.5, ___, ___",
+          "mode": "auto",
+          "key": "9, 10.5. Rule: add 1.5 each time.",
+          "boxes": [
+            {
+              "id": "n1",
+              "label": "Next",
+              "kind": "decimal",
+              "accept": ["9"],
+              "misconceptions": {"8.10": "treats the decimal part like a whole number (5 + 5 = 10)", "8": "adds 0.5 instead of 1.5", "8.5": "adds 1 each time"}
+            },
+            {
+              "id": "n2",
+              "label": "Then",
+              "kind": "decimal",
+              "accept": ["10.5"],
+              "misconceptions": {"9.15": "treats the decimal part like a whole number"}
+            },
+            {
+              "id": "rule",
+              "label": "Rule",
+              "kind": "word",
+              "accept": ["add 1.5", "+1.5", "plus 1.5", "add 1 1/2", "add one and a half", "goes up by 1.5", "up 1.5"]
+            }
+          ],
+          "notes": "The rule box is right when it says the pattern adds (goes up by) 1.5. The teacher can override it."
+        },
+        {
+          "id": "Y5.Q11b",
+          "letter": "b",
+          "text": "Here is another pattern: 100, 92, 84, 76, … Will the number 0 be in this pattern? Explain your thinking.",
+          "mode": "teacher",
+          "key": "No. The pattern goes down by 8 each time: … 20, 12, 4, then −4. It jumps over 0 (100 is not a multiple of 8).",
+          "boxes": [{"id": "yesno", "label": "Yes or no", "kind": "word", "accept": ["no"]}, {"id": "why", "label": "My thinking", "kind": "text"}],
+          "notes": "Needs a justified answer: listing on to 4 and −4 is a fine justification."
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "marker": "MA.Y5.7",
+      "stem": "Here is a growing pattern made with tiles.",
+      "diagrams": [{"id": "y5-tiles-cross"}],
+      "table": {"sideways": true, "rows": [["Step", "1", "2", "3", "4", "10"], ["Number of tiles", "5", "9", "13", {"box": "step4"}, {"box": "step10"}]]},
+      "curriculum": ["MS.Y5.ALG.ER.P3", "MS.Y5.ALG.ER.K2"],
+      "parts": [
+        {
+          "id": "Y5.Q12a",
+          "letter": "a",
+          "text": "Fill in the table for step 4 and step 10.",
+          "mode": "auto",
+          "key": "Step 4: 17, step 10: 41",
+          "boxes": [
+            {"id": "step4", "label": "Step 4", "kind": "number", "accept": ["17"]},
+            {
+              "id": "step10",
+              "label": "Step 10",
+              "kind": "number",
+              "accept": ["41"],
+              "misconceptions": {
+                "40": "multiplies by 4 but forgets the middle tile",
+                "42": "doubles step 5 (21) instead of using the rule",
+                "34": "doubles step 4 (17) instead of counting on"
+              }
+            }
+          ],
+          "notes": "Counting on in 4s to step 10 is acceptable for this marker; linking to the step number (4 × step + 1) is a strong response."
+        },
+        {
+          "id": "Y5.Q12b",
+          "letter": "b",
+          "text": "Explain how the pattern grows and how you worked out step 10.",
+          "mode": "teacher",
+          "key": "Each step adds 4 tiles, one on the end of each arm. Step 10 has 10 tiles on each of the 4 arms plus the middle tile: 4 × 10 + 1 = 41.",
+          "boxes": [{"id": "why", "kind": "text"}],
+          "notes": "Counting on in 4s to step 10 is acceptable for this marker; linking to the step number (4 × step + 1) is a strong response."
+        },
+        {
+          "id": "Y5.Q12c",
+          "letter": "c",
+          "text": "Make up your own growing pattern that goes up by 3 each time. Write the first four numbers.",
+          "mode": "auto",
+          "key": "Any four numbers going up by 3, e.g. 2, 5, 8, 11.",
+          "boxes": [
+            {"id": "p1", "label": "1st", "kind": "number"},
+            {"id": "p2", "label": "2nd", "kind": "number"},
+            {"id": "p3", "label": "3rd", "kind": "number"},
+            {"id": "p4", "label": "4th", "kind": "number"}
+          ],
+          "notes": "Any start number. The app marks it right when each number is 3 more than the one before; the teacher can override (James, 1 Dec 2026).",
+          "check": {"kind": "sequence", "step": 3}
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "marker": "MA.Y5.15",
+      "curriculum": ["MS.Y5.MEA.ME.P1", "MS.Y5.MEA.ME.P2", "MS.Y5.MEA.ME.K1", "MS.Y5.MEA.ME.K3"],
+      "parts": [
+        {
+          "id": "Y5.Q13a",
+          "letter": "a",
+          "text": "How long is the pencil? Give your answer in centimetres and in millimetres.",
+          "mode": "paper",
+          "diagram": {"id": "y5-ruler-pencil"},
+          "key": "7.5 cm (7 cm 5 mm) = 75 mm",
+          "boxes": [
+            {
+              "id": "cm",
+              "label": "Centimetres",
+              "kind": "measure",
+              "unit": "cm",
+              "accept": ["7.5", "7 cm 5 mm"],
+              "misconceptions": {"9.5": "reads the end of the ruler only: the pencil starts at 2 cm, not 0"}
+            },
+            {
+              "id": "mm",
+              "label": "Millimetres",
+              "kind": "measure",
+              "unit": "mm",
+              "accept": ["75"],
+              "misconceptions": {"95": "reads the end of the ruler only", "7.5": "doesn't convert to millimetres"}
+            }
+          ],
+          "notes": "The pencil starts at 2 cm, not 0: the answer 9.5 cm shows the student reads the end only. The ruler prints at true size, so a real ruler gives the same answer.",
+          "paper": {"lines": 2}
+        },
+        {
+          "id": "Y5.Q13b",
+          "letter": "b",
+          "text": "How much water is in the jug?",
+          "mode": "auto",
+          "diagram": {"id": "y5-jug"},
+          "key": "650 mL",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "measure",
+              "unit": "mL",
+              "accept": ["650"],
+              "misconceptions": {
+                "610": "counts each small mark as 10 mL, not 50 mL",
+                "600": "reads the nearest label below",
+                "700": "reads the nearest label above",
+                "6.5": "reads the labels as hundreds without the unit"
+              }
+            }
+          ],
+          "notes": "The scale has 50 mL marks between the labels."
+        },
+        {
+          "id": "Y5.Q13c",
+          "letter": "c",
+          "text": "Write 345 cm in metres.",
+          "mode": "auto",
+          "key": "3.45 m",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "measure",
+              "unit": "m",
+              "accept": ["3.45"],
+              "misconceptions": {"34.5": "divides by 10, not 100", "0.345": "divides by 1000, not 100", "34500": "multiplies instead of dividing"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 14,
+      "marker": "MA.Y5.15",
+      "curriculum": ["MS.Y5.MEA.ME.P1", "MS.Y5.MEA.ME.P10", "MS.Y5.MEA.ME.P11", "MS.Y5.MEA.ME.K2"],
+      "parts": [
+        {
+          "id": "Y5.Q14a",
+          "letter": "a",
+          "text": "What temperature does the thermometer show?",
+          "mode": "auto",
+          "diagram": {"id": "y5-thermometer"},
+          "key": "18°C",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "measure",
+              "unit": "°C",
+              "accept": ["18"],
+              "misconceptions": {"14": "counts each small mark as 1°C, not 2°C", "20": "reads the nearest label"}
+            }
+          ],
+          "notes": "Each small mark is 2°C."
+        },
+        {
+          "id": "Y5.Q14b",
+          "letter": "b",
+          "text": "What mass do the kitchen scales show? Write it in kilograms and grams.",
+          "mode": "auto",
+          "diagram": {"id": "y5-scales"},
+          "key": "1 kg 750 g (1.75 kg)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "measure",
+              "unit": "kg",
+              "accept": ["1 kg 750 g", "1.75 kg", "1750 g"],
+              "misconceptions": {
+                "1 kg 3 g": "counts the small marks, not what each is worth",
+                "1.3 kg": "counts each small mark as 100 g, not 250 g",
+                "1 kg 75 g": "writes 0.75 kg as 75 g",
+                "1.7 kg": "reads the pointer to the nearest tenth only"
+              }
+            }
+          ],
+          "notes": "Each small mark is 250 g."
+        },
+        {
+          "id": "Y5.Q14c",
+          "letter": "c",
+          "text": "The clock shows when a movie started. It finished at 12:10 pm. How long was the movie?",
+          "mode": "auto",
+          "diagram": {"id": "y5-clock"},
+          "key": "It started at 10:35 am, so it lasted 1 hour 35 minutes.",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "duration",
+              "accept": ["1 h 35 min", "95 min"],
+              "misconceptions": {"1 h 75 min": "treats time as base 10 (1210 − 1035 = 175)", "1 h 25 min": "forgets the 10 minutes after noon"}
+            }
+          ],
+          "notes": "Reads an analogue clock and finds a duration across noon."
+        }
+      ]
+    },
+    {
+      "n": 15,
+      "marker": "MA.Y5.11",
+      "stem": "These shapes are not drawn to scale.",
+      "diagrams": [{"id": "y5-rects-ab"}],
+      "curriculum": ["MS.Y5.MEA.ME.P4", "MS.Y5.MEA.ME.P6", "MS.Y5.MEA.ME.P7", "MS.Y5.MEA.ME.K5"],
+      "parts": [
+        {
+          "id": "Y5.Q15a",
+          "letter": "a",
+          "text": "Find the area and the perimeter of Shape A.",
+          "mode": "auto",
+          "key": "Area 36 cm²; perimeter 26 cm",
+          "boxes": [
+            {
+              "id": "area",
+              "label": "Area",
+              "kind": "measure",
+              "unit": "cm²",
+              "accept": ["36"],
+              "misconceptions": {"26": "swaps area and perimeter", "13": "adds the two sides shown"}
+            },
+            {
+              "id": "perimeter",
+              "label": "Perimeter",
+              "kind": "measure",
+              "unit": "cm",
+              "accept": ["26"],
+              "misconceptions": {"13": "adds only the two sides shown", "36": "swaps area and perimeter"}
+            }
+          ],
+          "notes": "Check units: cm² for area and cm for perimeter."
+        },
+        {
+          "id": "Y5.Q15b",
+          "letter": "b",
+          "text": "Find the area and the perimeter of Shape B.",
+          "mode": "auto",
+          "key": "Area 36 cm²; perimeter 24 cm",
+          "boxes": [
+            {
+              "id": "area",
+              "label": "Area",
+              "kind": "measure",
+              "unit": "cm²",
+              "accept": ["36"],
+              "misconceptions": {"24": "swaps area and perimeter", "12": "adds the two sides shown"}
+            },
+            {
+              "id": "perimeter",
+              "label": "Perimeter",
+              "kind": "measure",
+              "unit": "cm",
+              "accept": ["24"],
+              "misconceptions": {"12": "adds only the two sides shown", "36": "swaps area and perimeter"}
+            }
+          ],
+          "notes": "Check units: cm² for area and cm for perimeter."
+        },
+        {
+          "id": "Y5.Q15c",
+          "letter": "c",
+          "text": "What do you notice about the two shapes? Explain.",
+          "mode": "teacher",
+          "key": "They have the same area but different perimeters, so the same area does not mean the same perimeter.",
+          "boxes": [{"id": "why", "kind": "text"}],
+          "notes": "Links to recognising same area, different perimeter."
+        }
+      ]
+    },
+    {
+      "n": 16,
+      "marker": "MA.Y5.11",
+      "curriculum": ["MS.Y5.MEA.ME.P4", "MS.Y5.MEA.ME.P6", "MS.Y5.MEA.ME.P7"],
+      "parts": [
+        {
+          "id": "Y5.Q16a",
+          "letter": "a",
+          "text": "A school playground is a rectangle 15 m long and 8 m wide. How much fencing is needed to go all the way around it? What is its area?",
+          "mode": "auto",
+          "key": "Fencing (perimeter) 46 m; area 120 m²",
+          "boxes": [
+            {
+              "id": "fence",
+              "label": "Fencing",
+              "kind": "measure",
+              "unit": "m",
+              "accept": ["46"],
+              "misconceptions": {"23": "adds only two sides (15 + 8)", "120": "finds the area instead of the perimeter"}
+            },
+            {
+              "id": "area",
+              "label": "Area",
+              "kind": "measure",
+              "unit": "m²",
+              "accept": ["120"],
+              "misconceptions": {"46": "finds the perimeter instead of the area", "23": "adds the sides instead of multiplying"}
+            }
+          ],
+          "notes": "A common error is 15 + 8 = 23 m (two sides only)."
+        },
+        {
+          "id": "Y5.Q16b",
+          "letter": "b",
+          "text": "On the grid, draw two different rectangles that each have a perimeter of 20 cm. Each square is 1 cm. Write the area inside each one.",
+          "mode": "paper",
+          "diagram": {"id": "grid-cm", "props": {"cols": 14, "rows": 8}},
+          "key": "Any two of: 9 × 1 (9 cm²), 8 × 2 (16 cm²), 7 × 3 (21 cm²), 6 × 4 (24 cm²), 5 × 5 (25 cm²)",
+          "boxes": [{"id": "drawn", "kind": "text"}],
+          "notes": "Check the areas match the drawn rectangles. The grid prints at true size: each square is 1 cm.",
+          "paper": {"lines": 0}
+        }
+      ]
+    },
+    {
+      "n": 17,
+      "marker": "MA.Y5.8",
+      "stem": "Here are four angles.",
+      "diagrams": [{"id": "y5-angles"}],
+      "table": {"sideways": true, "rows": [["Angle", "A", "B", "C", "D"], ["Type of angle", {"box": "A"}, {"box": "B"}, {"box": "C"}, {"box": "D"}]]},
+      "curriculum": ["MS.Y5.MEA.ME.P8", "MS.Y5.MEA.ME.P9", "MS.Y5.MEA.ME.K7"],
+      "parts": [
+        {
+          "id": "Y5.Q17a",
+          "letter": "a",
+          "text": "Write the type of each angle in the table: acute, right, obtuse, straight or reflex.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "A acute, B right, C obtuse, D reflex",
+          "boxes": [
+            {
+              "id": "A",
+              "label": "Angle A",
+              "kind": "choice",
+              "accept": ["acute"],
+              "options": [
+                {"text": "acute", "correct": true},
+                {"text": "obtuse", "misconception": "mixes up the names acute and obtuse"},
+                {"text": "right", "misconception": "calls any corner a right angle without comparing it with 90°"},
+                {"text": "reflex", "misconception": "looks at the turn outside the arms, not the marked angle"}
+              ]
+            },
+            {
+              "id": "B",
+              "label": "Angle B",
+              "kind": "choice",
+              "accept": ["right"],
+              "options": [
+                {"text": "right", "correct": true},
+                {"text": "straight", "misconception": "mixes up a right angle (90°) and a straight angle (180°)"},
+                {"text": "acute", "misconception": "doesn't use the square corner mark that means exactly 90°"},
+                {"text": "obtuse", "misconception": "mixes up the angle names"}
+              ]
+            },
+            {
+              "id": "C",
+              "label": "Angle C",
+              "kind": "choice",
+              "accept": ["obtuse"],
+              "options": [
+                {"text": "obtuse", "correct": true},
+                {"text": "acute", "misconception": "mixes up the names acute and obtuse"},
+                {"text": "reflex", "misconception": "thinks every angle bigger than 90° is reflex"},
+                {"text": "straight", "misconception": "thinks an angle that looks nearly flat is straight"}
+              ]
+            },
+            {
+              "id": "D",
+              "label": "Angle D",
+              "kind": "choice",
+              "accept": ["reflex"],
+              "options": [
+                {"text": "reflex", "correct": true},
+                {"text": "obtuse", "misconception": "looks at the smaller angle between the arms, not the one marked"},
+                {"text": "straight", "misconception": "thinks every angle bigger than 180° is straight"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q17b",
+          "letter": "b",
+          "text": "Use a protractor to measure angle C.",
+          "mode": "paper",
+          "key": "130° (accept 128°–132°)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "measure",
+              "unit": "°",
+              "range": [128, 132],
+              "accept": ["130"],
+              "misconceptions": {"50": "reads the wrong scale on the protractor (inner and outer numbers)"}
+            }
+          ],
+          "notes": "The angles are drawn to scale, so (b) works at any print size. Reading 50° means the wrong protractor scale.",
+          "paper": {"lines": 1}
+        }
+      ]
+    },
+    {
+      "n": 18,
+      "marker": "MA.Y5.8",
+      "diagrams": [{"id": "y5-shapes-pqr"}],
+      "table": {
+        "head": ["", "Shape P", "Shape Q", "Shape R"],
+        "rows": [
+          ["Name of shape", {"box": "nameP"}, {"box": "nameQ"}, {"box": "nameR"}],
+          ["Number of sides", {"box": "sidesP"}, {"box": "sidesQ"}, {"box": "sidesR"}],
+          ["Number of right angles", {"box": "rightP"}, {"box": "rightQ"}, {"box": "rightR"}],
+          ["Pairs of parallel sides", {"box": "parP"}, {"box": "parQ"}, {"box": "parR"}]
+        ]
+      },
+      "curriculum": ["MS.Y5.GEO.SH.P2", "MS.Y5.MEA.ME.P8", "MS.Y5.GEO.SH.K1"],
+      "parts": [
+        {
+          "id": "Y5.Q18a",
+          "letter": "a",
+          "text": "Fill in the table.",
+          "mode": "auto",
+          "key": "P: hexagon (regular), 6 sides, 0 right angles, 3 pairs of parallel sides. Q: parallelogram, 4 sides, 0 right angles, 2 pairs. R: right-angled triangle, 3 sides, 1 right angle, 0 pairs.",
+          "boxes": [
+            {
+              "id": "nameP",
+              "label": "P: name",
+              "kind": "word",
+              "accept": ["hexagon", "regular hexagon"],
+              "misconceptions": {"octagon": "mixes up hexagon and octagon", "pentagon": "mixes up hexagon and pentagon"}
+            },
+            {"id": "sidesP", "label": "P: sides", "kind": "number", "accept": ["6"]},
+            {
+              "id": "rightP",
+              "label": "P: right angles",
+              "kind": "number",
+              "accept": ["0"],
+              "misconceptions": {"6": "counts corners, not right angles"}
+            },
+            {
+              "id": "parP",
+              "label": "P: parallel pairs",
+              "kind": "number",
+              "accept": ["3"],
+              "misconceptions": {"6": "counts parallel sides, not pairs", "1": "sees only the top and bottom pair"}
+            },
+            {
+              "id": "nameQ",
+              "label": "Q: name",
+              "kind": "word",
+              "accept": ["parallelogram"],
+              "misconceptions": {
+                "rectangle": "thinks a slanted rectangle is still a rectangle",
+                "trapezium": "names any slanted four-sided shape a trapezium",
+                "rhombus": "thinks any slanted four-sided shape is a rhombus"
+              }
+            },
+            {"id": "sidesQ", "label": "Q: sides", "kind": "number", "accept": ["4"]},
+            {
+              "id": "rightQ",
+              "label": "Q: right angles",
+              "kind": "number",
+              "accept": ["0"],
+              "misconceptions": {"4": "thinks every four-sided shape has four right angles"}
+            },
+            {
+              "id": "parQ",
+              "label": "Q: parallel pairs",
+              "kind": "number",
+              "accept": ["2"],
+              "misconceptions": {"4": "counts parallel sides, not pairs", "1": "sees only the top and bottom pair"}
+            },
+            {
+              "id": "nameR",
+              "label": "R: name",
+              "kind": "word",
+              "accept": ["right-angled triangle", "right angled triangle", "right triangle", "triangle"]
+            },
+            {"id": "sidesR", "label": "R: sides", "kind": "number", "accept": ["3"]},
+            {"id": "rightR", "label": "R: right angles", "kind": "number", "accept": ["1"]},
+            {
+              "id": "parR",
+              "label": "R: parallel pairs",
+              "kind": "number",
+              "accept": ["0"],
+              "misconceptions": {"1": "thinks sides that meet at a right angle are parallel"}
+            }
+          ],
+          "notes": "No Year 5 practice covers 2D shape features directly (the mapping flags this clause as unevidenced); this question draws on the lines and angles items it is classified with. \"Triangle\" alone is accepted for R; \"right-angled\" is better."
+        },
+        {
+          "id": "Y5.Q18b",
+          "letter": "b",
+          "text": "Choose one shape. Describe one more feature of it.",
+          "mode": "teacher",
+          "key": "e.g. P has all sides equal and all angles equal; Q has opposite sides equal; R has two acute angles.",
+          "boxes": [{"id": "why", "kind": "text"}]
+        }
+      ]
+    },
+    {
+      "n": 19,
+      "marker": "MA.Y5.12",
+      "diagrams": [{"id": "y5-line-pairs"}],
+      "curriculum": ["MS.Y5.GEO.SH.P2", "MS.Y5.GEO.SH.K1", "MS.Y5.GEO.SH.K2"],
+      "parts": [
+        {
+          "id": "Y5.Q19a",
+          "letter": "a",
+          "text": "Which pair of lines is parallel?",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "A",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["A"],
+              "options": [
+                {"text": "A", "correct": true},
+                {"text": "B", "misconception": "mixes up parallel and perpendicular"},
+                {"text": "C", "misconception": "thinks lines that cross can be parallel"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q19b",
+          "letter": "b",
+          "text": "Which two pairs of lines are perpendicular?",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "B and D",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["B and D"],
+              "options": [
+                {"text": "B and D", "correct": true},
+                {"text": "B and C", "misconception": "thinks any lines that cross are perpendicular, and misses D because it isn't upright"},
+                {"text": "A and B", "misconception": "mixes up parallel and perpendicular"}
+              ]
+            }
+          ],
+          "notes": "D is the check: perpendicular lines do not have to cross or be upright."
+        },
+        {
+          "id": "Y5.Q19c",
+          "letter": "c",
+          "text": "Why are the lines in C not perpendicular?",
+          "mode": "teacher",
+          "key": "They cross, but not at a right angle (90°).",
+          "boxes": [{"id": "why", "kind": "text"}]
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "marker": "MA.Y5.12",
+      "stem": "Look at this shape. Its sides are labelled a, b, c and d.",
+      "diagrams": [{"id": "y5-trapezium"}],
+      "curriculum": ["MS.Y5.GEO.SH.P2", "MS.Y5.GEO.SH.K1", "MS.Y5.GEO.SH.K2"],
+      "parts": [
+        {
+          "id": "Y5.Q20a",
+          "letter": "a",
+          "text": "Name a pair of sides that are parallel.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "a and c",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["a and c"],
+              "options": [
+                {"text": "a and c", "correct": true},
+                {"text": "b and d", "misconception": "thinks sides opposite each other are always parallel"},
+                {"text": "a and b", "misconception": "mixes up parallel and perpendicular"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q20b",
+          "letter": "b",
+          "text": "Name a pair of sides that are perpendicular.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "a and b, or b and c",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["a and b", "b and c"],
+              "options": [
+                {"text": "a and b", "correct": true},
+                {"text": "a and d", "misconception": "thinks any two sides that meet are perpendicular"},
+                {"text": "a and c", "misconception": "mixes up parallel and perpendicular"}
+              ]
+            }
+          ],
+          "notes": "Typed: a and b, or b and c, are both right. Multiple choice shows only one right pair."
+        },
+        {
+          "id": "Y5.Q20c",
+          "letter": "c",
+          "text": "Write two capital letters of the alphabet that have perpendicular lines.",
+          "mode": "auto",
+          "key": "e.g. L, T, H, E, F",
+          "anyOrder": true,
+          "boxes": [
+            {
+              "id": "l1",
+              "label": "Letter 1",
+              "kind": "word",
+              "anyOf": ["E", "F", "H", "L", "T"],
+              "misconceptions": {
+                "A": "thinks lines that meet at any angle are perpendicular",
+                "V": "thinks lines that meet at any angle are perpendicular",
+                "X": "thinks lines that cross at any angle are perpendicular",
+                "K": "thinks lines that meet at any angle are perpendicular",
+                "N": "thinks lines that meet at any angle are perpendicular",
+                "Z": "mixes up parallel and perpendicular"
+              }
+            },
+            {
+              "id": "l2",
+              "label": "Letter 2",
+              "kind": "word",
+              "anyOf": ["E", "F", "H", "L", "T"],
+              "misconceptions": {
+                "A": "thinks lines that meet at any angle are perpendicular",
+                "V": "thinks lines that meet at any angle are perpendicular",
+                "X": "thinks lines that cross at any angle are perpendicular",
+                "K": "thinks lines that meet at any angle are perpendicular",
+                "N": "thinks lines that meet at any angle are perpendicular",
+                "Z": "mixes up parallel and perpendicular"
+              }
+            }
+          ],
+          "notes": "Any two different letters from E, F, H, L, T (I and J count only if written with bars across; the teacher can override)."
+        }
+      ]
+    },
+    {
+      "n": 21,
+      "marker": "MA.Y5.13",
+      "stem": "Here are three nets.",
+      "diagrams": [{"id": "y5-nets"}],
+      "curriculum": ["MS.Y5.GEO.SR.P1", "MS.Y5.GEO.SR.K1", "MS.Y5.GEO.SH.P1"],
+      "parts": [
+        {
+          "id": "Y5.Q21a",
+          "letter": "a",
+          "text": "Which net folds to make each 3D shape?",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "Cube A; triangular prism B; square-based pyramid C",
+          "boxes": [
+            {
+              "id": "cube",
+              "label": "Cube",
+              "kind": "choice",
+              "accept": ["A"],
+              "options": [
+                {"text": "Net A", "correct": true},
+                {"text": "Net B", "misconception": "sees four faces in a row and misses that a cube has no triangles"},
+                {"text": "Net C", "misconception": "matches by the square in the middle, not by all the faces"}
+              ]
+            },
+            {
+              "id": "prism",
+              "label": "Triangular prism",
+              "kind": "choice",
+              "accept": ["B"],
+              "options": [
+                {"text": "Net B", "correct": true},
+                {"text": "Net C", "misconception": "thinks any net with triangles makes a triangular prism"},
+                {"text": "Net A", "misconception": "doesn't link the faces of the net to the faces of the shape"}
+              ]
+            },
+            {
+              "id": "pyramid",
+              "label": "Square-based pyramid",
+              "kind": "choice",
+              "accept": ["C"],
+              "options": [
+                {"text": "Net C", "correct": true},
+                {"text": "Net B", "misconception": "thinks any net with triangles makes a pyramid"},
+                {"text": "Net A", "misconception": "thinks a net made of squares has a square base, so it's the pyramid"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q21b",
+          "letter": "b",
+          "text": "How many faces, edges and vertices does a triangular prism have?",
+          "mode": "auto",
+          "key": "5 faces, 9 edges, 6 vertices",
+          "boxes": [
+            {
+              "id": "faces",
+              "label": "Faces",
+              "kind": "number",
+              "accept": ["5"],
+              "misconceptions": {"6": "thinks every prism has 6 faces like a box", "2": "counts only the triangle ends"}
+            },
+            {
+              "id": "edges",
+              "label": "Edges",
+              "kind": "number",
+              "accept": ["9"],
+              "misconceptions": {"6": "counts only the edges of the two triangles", "12": "uses the number for a box (cuboid)"}
+            },
+            {
+              "id": "vertices",
+              "label": "Vertices",
+              "kind": "number",
+              "accept": ["6"],
+              "misconceptions": {"8": "uses the number for a box (cuboid)", "3": "counts the corners of one triangle"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 22,
+      "marker": "MA.Y5.13",
+      "diagrams": [{"id": "y5-prism-pyramid"}],
+      "curriculum": ["MS.Y5.GEO.SH.P1", "MS.Y5.GEO.SH.K3"],
+      "parts": [
+        {
+          "id": "Y5.Q22a",
+          "letter": "a",
+          "text": "Shape X is a prism. Its end is shaded. If you cut straight through Shape X, parallel to the end, what 2D shape is the cross section?",
+          "mode": "auto",
+          "key": "A hexagon (the same shape as the end)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "word",
+              "accept": ["hexagon", "regular hexagon"],
+              "misconceptions": {
+                "rectangle": "pictures cutting along the length, not across",
+                "octagon": "mixes up hexagon and octagon",
+                "pentagon": "mixes up hexagon and pentagon"
+              }
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q22b",
+          "letter": "b",
+          "text": "Kiri says Shape Y is a prism too. Is she right? Explain.",
+          "mode": "teacher",
+          "key": "No. Shape Y is a (square-based) pyramid. A prism has two identical, parallel ends with the same cross section all the way along; a pyramid comes to a point.",
+          "boxes": [{"id": "yesno", "label": "Is she right?", "kind": "word", "accept": ["no"]}, {"id": "why", "label": "Explain", "kind": "text"}]
+        }
+      ]
+    },
+    {
+      "n": 23,
+      "marker": "MA.Y5.9",
+      "stem": "Room 9 measured the height of their bean plants, in centimetres: 12.4, 9.8, 15.1, 11.0, 13.7, 10.5, 14.2, 12.9, 8.6, 11.8, 13.3, 12.0",
+      "table": {
+        "head": ["Height (cm)", "Tally (on your working paper)", "Number of plants"],
+        "rows": [["8 – 9.99", "", {"box": "g8"}], ["10 – 11.99", "", {"box": "g10"}], ["12 – 13.99", "", {"box": "g12"}], ["14 – 15.99", "", {"box": "g14"}]]
+      },
+      "curriculum": ["MS.Y5.STA.VD.P1", "MS.Y5.STA.ID.P1", "MS.Y5.STA.DK.P1", "MS.Y5.STA.VD.K1"],
+      "parts": [
+        {
+          "id": "Y5.Q23a",
+          "letter": "a",
+          "text": "Complete the table.",
+          "mode": "auto",
+          "key": "8–9.99: 2; 10–11.99: 3; 12–13.99: 5; 14–15.99: 2 (total 12)",
+          "boxes": [
+            {"id": "g8", "label": "8 – 9.99", "kind": "number", "accept": ["2"]},
+            {"id": "g10", "label": "10 – 11.99", "kind": "number", "accept": ["3"], "misconceptions": {"4": "puts 12.0 in the 10 – 11.99 group"}},
+            {"id": "g12", "label": "12 – 13.99", "kind": "number", "accept": ["5"], "misconceptions": {"4": "puts 12.0 in the 10 – 11.99 group"}},
+            {"id": "g14", "label": "14 – 15.99", "kind": "number", "accept": ["2"]}
+          ],
+          "notes": "Check the counts total 12. Common slip: putting 12.0 in the 10–11.99 group. The tally column is working only: it isn't typed."
+        },
+        {
+          "id": "Y5.Q23b",
+          "letter": "b",
+          "text": "Which group has the most plants?",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "12–13.99 cm",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["12 - 13.99"],
+              "options": [
+                {"text": "12 – 13.99 cm", "correct": true},
+                {"text": "14 – 15.99 cm", "misconception": "picks the group with the tallest plants, not the most plants"},
+                {"text": "10 – 11.99 cm", "misconception": "puts 12.0 in the 10 – 11.99 group, so it looks biggest"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q23c",
+          "letter": "c",
+          "text": "How many plants were shorter than 12 cm?",
+          "mode": "auto",
+          "key": "5",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["5"],
+              "misconceptions": {"6": "counts 12.0 as shorter than 12 cm", "3": "counts only the 10 – 11.99 group", "7": "counts the plants taller than 12 cm"}
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q23d",
+          "letter": "d",
+          "text": "Round the tallest plant to the nearest centimetre.",
+          "mode": "auto",
+          "key": "15 cm (15.1 cm)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "measure",
+              "unit": "cm",
+              "accept": ["15"],
+              "misconceptions": {"16": "rounds up whatever the tenths digit", "15.1": "gives the height without rounding"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "marker": "MA.Y5.9",
+      "diagrams": [{"id": "y5-bar-lunch"}],
+      "curriculum": ["MS.Y5.STA.ID.P2", "MS.Y5.STA.ID.P3", "MS.Y5.STA.VD.P2", "MS.Y5.STA.DK.P2"],
+      "parts": [
+        {
+          "id": "Y5.Q24a",
+          "letter": "a",
+          "text": "Which activity is the most popular in Room 6?",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "Playground (8 students)",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["playground"],
+              "options": [
+                {"text": "Playground", "correct": true},
+                {"text": "Sport", "misconception": "reads the tallest bar on the graph, which is Room 5's, not Room 6's"},
+                {"text": "Art", "misconception": "compares the two rooms instead of finding Room 6's tallest bar"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q24b",
+          "letter": "b",
+          "text": "How many more Room 5 students chose sport than Room 6 students?",
+          "mode": "auto",
+          "key": "2 more (9 − 7)",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["2"],
+              "misconceptions": {"16": "adds the two bars instead of finding the difference", "9": "reads only the Room 5 bar", "7": "reads only the Room 6 bar"}
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q24c",
+          "letter": "c",
+          "text": "Ben says, \"More Room 6 students like art than Room 5 students, so Room 6 is better at art.\" Do you agree? Explain.",
+          "mode": "teacher",
+          "key": "No. The graph only shows which activity students like best, not how good they are at it. It is true that 6 Room 6 students chose art compared with 5 in Room 5.",
+          "boxes": [{"id": "yesno", "label": "Do you agree?", "kind": "word", "accept": ["no"]}, {"id": "why", "label": "Explain", "kind": "text"}],
+          "notes": "Assesses drawing a conclusion the data supports."
+        },
+        {
+          "id": "Y5.Q24d",
+          "letter": "d",
+          "text": "Write an investigative question you could ask about lunchtime activities next.",
+          "mode": "teacher",
+          "key": "Any question that could be answered with data, e.g. \"What lunchtime activity do Year 5 and Year 6 students prefer?\" or \"How long do students in our class spend on their lunchtime activity?\"",
+          "boxes": [{"id": "q", "kind": "text"}],
+          "notes": "Covers the \"collect meaningful data\" part of the marker."
+        }
+      ]
+    },
+    {
+      "n": 25,
+      "marker": "MA.Y5.10",
+      "stem": "Tama rolled a dice 30 times. Here are his results.",
+      "table": {"sideways": true, "rows": [["Number rolled", "1", "2", "3", "4", "5", "6"], ["How many times", "4", "6", "5", "3", "7", "5"]]},
+      "curriculum": ["MS.Y5.PRO.EP.P1", "MS.Y5.PRO.EP.K2", "MS.Y5.PRO.EP.K4"],
+      "parts": [
+        {
+          "id": "Y5.Q25a",
+          "letter": "a",
+          "text": "List all the possible outcomes when you roll a dice.",
+          "mode": "auto",
+          "key": "1, 2, 3, 4, 5, 6",
+          "boxes": [
+            {
+              "id": "list",
+              "kind": "list",
+              "accept": ["1, 2, 3, 4, 5, 6"],
+              "count": 6,
+              "misconceptions": {"4, 6, 5, 3, 7, 5": "lists Tama's results, not the outcomes", "1, 2, 3, 4, 5": "misses an outcome"}
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q25b",
+          "letter": "b",
+          "text": "Which number came up most often in Tama's experiment?",
+          "mode": "auto",
+          "key": "5",
+          "boxes": [
+            {
+              "id": "n",
+              "kind": "number",
+              "accept": ["5"],
+              "misconceptions": {"7": "gives how many times, not the number rolled", "6": "picks the biggest number on the dice"}
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q25c",
+          "letter": "c",
+          "text": "Tama says, \"5 is the luckiest number. It is more likely than the others.\" Do you agree? Explain.",
+          "mode": "teacher",
+          "key": "No. Each number is equally likely on a fair dice. The results are different because of chance; if he rolled many more times the numbers would come up about the same amount.",
+          "boxes": [{"id": "yesno", "label": "Do you agree?", "kind": "word", "accept": ["no"]}, {"id": "why", "label": "Explain", "kind": "text"}],
+          "notes": "Assesses using likelihood language to compare outcomes (\"equally likely\")."
+        }
+      ]
+    },
+    {
+      "n": 26,
+      "marker": "MA.Y5.10",
+      "stem": "Hine is going to spin this spinner.",
+      "diagrams": [{"id": "y5-spinner-quarter"}],
+      "curriculum": ["MS.Y5.PRO.EP.P1", "MS.Y5.PRO.EP.K5"],
+      "parts": [
+        {
+          "id": "Y5.Q26a",
+          "letter": "a",
+          "text": "What are the possible outcomes?",
+          "mode": "auto",
+          "key": "Blue, Red",
+          "boxes": [{"id": "list", "kind": "list", "accept": ["blue, red"], "count": 2, "misconceptions": {"blue": "names only the most likely outcome"}}]
+        },
+        {
+          "id": "Y5.Q26b",
+          "letter": "b",
+          "text": "Use a probability word (impossible, unlikely, even chance, likely, certain) to describe each outcome.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "Blue: likely. Red: unlikely.",
+          "boxes": [
+            {
+              "id": "blue",
+              "label": "Blue",
+              "kind": "choice",
+              "accept": ["likely", "very likely"],
+              "options": [
+                {"text": "likely", "correct": true},
+                {"text": "certain", "misconception": "thinks the bigger part is sure to win"},
+                {"text": "even chance", "misconception": "thinks two colours means a 50-50 chance, whatever their size"}
+              ]
+            },
+            {
+              "id": "red",
+              "label": "Red",
+              "kind": "choice",
+              "accept": ["unlikely", "very unlikely"],
+              "options": [
+                {"text": "unlikely", "correct": true},
+                {"text": "impossible", "misconception": "thinks a small part can't happen at all"},
+                {"text": "even chance", "misconception": "thinks two colours means a 50-50 chance, whatever their size"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q26c",
+          "letter": "c",
+          "text": "Hine spins it 20 times. Do you think she will get more blue or more red? Explain.",
+          "mode": "teacher",
+          "key": "More blue, because blue covers three-quarters of the spinner. (She might expect about 15 blue and 5 red, but the exact results will vary.)",
+          "boxes": [{"id": "more", "label": "More of", "kind": "word", "accept": ["blue"]}, {"id": "why", "label": "Explain", "kind": "text"}]
+        }
+      ]
+    },
+    {
+      "n": 27,
+      "marker": "MA.Y5.14",
+      "stem": "Write impossible, unlikely, even chance, likely or certain for each event.",
+      "curriculum": ["MS.Y5.PRO.EP.P2", "MS.Y5.PRO.EP.K5"],
+      "parts": [
+        {
+          "id": "Y5.Q27a",
+          "letter": "a",
+          "text": "The sun will rise tomorrow.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "certain",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["certain"],
+              "options": [
+                {"text": "certain", "correct": true},
+                {"text": "likely", "misconception": "thinks nothing in the future can be certain"},
+                {"text": "even chance", "misconception": "thinks every event is 50-50: it either happens or it doesn't"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q27b",
+          "letter": "b",
+          "text": "A coin will land on heads.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "even chance",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["even chance", "even", "50-50", "equally likely"],
+              "options": [
+                {"text": "even chance", "correct": true},
+                {"text": "likely", "misconception": "thinks luck or a favourite side makes heads more likely"},
+                {"text": "unlikely", "misconception": "thinks one outcome of a single throw is hard to get"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q27c",
+          "letter": "c",
+          "text": "A week will have 8 days next week.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "impossible",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["impossible"],
+              "options": [
+                {"text": "impossible", "correct": true},
+                {"text": "unlikely", "misconception": "mixes up impossible with very unlikely"},
+                {"text": "even chance", "misconception": "thinks every event is 50-50: it either happens or it doesn't"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q27d",
+          "letter": "d",
+          "text": "It will snow in Auckland on Christmas Day.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "unlikely (accept very unlikely)",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["unlikely", "very unlikely"],
+              "options": [
+                {"text": "unlikely", "correct": true},
+                {"text": "impossible", "misconception": "thinks very unlikely means impossible"},
+                {"text": "even chance", "misconception": "thinks every event is 50-50: it either happens or it doesn't"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Y5.Q27e",
+          "letter": "e",
+          "text": "You will roll a number less than 6 on a dice.",
+          "mode": "choice",
+          "alt": ["auto"],
+          "key": "likely (5 of the 6 numbers)",
+          "boxes": [
+            {
+              "id": "pick",
+              "kind": "choice",
+              "accept": ["likely", "very likely"],
+              "options": [
+                {"text": "likely", "correct": true},
+                {"text": "certain", "misconception": "counts 6 as less than 6, so thinks every roll works"},
+                {"text": "even chance", "misconception": "thinks it's either less than 6 or not, so 50-50"},
+                {"text": "unlikely", "misconception": "thinks about rolling one exact number, not any of five"}
+              ]
+            }
+          ],
+          "notes": "A justified \"very likely\" is fine."
+        }
+      ]
+    },
+    {
+      "n": 28,
+      "marker": "MA.Y5.14",
+      "stem": "Mark the letter of each event on the probability line.",
+      "table": {
+        "wide": true,
+        "rows": [
+          ["A", "You pick a red marble from a bag of only red marbles."],
+          ["B", "You roll a 7 on a normal dice."],
+          ["C", "A baby born tomorrow will be a girl."],
+          ["D", "You pick a blue counter from a bag with 9 blue counters and 1 yellow counter."],
+          ["E", "You pick a yellow counter from that same bag."]
+        ]
+      },
+      "diagrams": [{"id": "y5-prob-line"}],
+      "curriculum": ["MS.Y5.PRO.EP.P3", "MS.Y5.PRO.EP.K6", "MS.Y5.PRO.EP.K5"],
+      "parts": [
+        {
+          "id": "Y5.Q28a",
+          "letter": "a",
+          "text": "Where on the probability line does each event go?",
+          "mode": "choice",
+          "alt": ["paper"],
+          "key": "A at 1 (certain); B at 0 (impossible); C at 1/2 (even chance); D near 1 (likely); E near 0 (unlikely)",
+          "boxes": [
+            {
+              "id": "A",
+              "label": "A: a red marble from a bag of only red marbles",
+              "kind": "choice",
+              "options": [
+                {"text": "At 1: certain", "correct": true},
+                {"text": "Between 1/2 and 1: likely", "misconception": "thinks nothing can be certain, so stops short of 1"},
+                {"text": "At 1/2: even chance", "misconception": "thinks every event is 50-50: it either happens or it doesn't"}
+              ]
+            },
+            {
+              "id": "B",
+              "label": "B: a 7 on a normal dice",
+              "kind": "choice",
+              "options": [
+                {"text": "At 0: impossible", "correct": true},
+                {"text": "Between 0 and 1/2: unlikely", "misconception": "thinks a 7 is just rare, not impossible"},
+                {"text": "At 1/2: even chance", "misconception": "thinks every event is 50-50: it either happens or it doesn't"}
+              ]
+            },
+            {
+              "id": "C",
+              "label": "C: a baby born tomorrow will be a girl",
+              "kind": "choice",
+              "options": [
+                {"text": "At 1/2: even chance", "correct": true},
+                {"text": "Between 1/2 and 1: likely", "misconception": "goes by a feeling or what they'd like, not two equal outcomes"},
+                {"text": "Between 0 and 1/2: unlikely", "misconception": "thinks one of two outcomes is less than an even chance"}
+              ]
+            },
+            {
+              "id": "D",
+              "label": "D: blue from 9 blue and 1 yellow",
+              "kind": "choice",
+              "options": [
+                {"text": "Between 1/2 and 1: likely", "correct": true},
+                {"text": "At 1: certain", "misconception": "thinks very likely means certain"},
+                {"text": "At 1/2: even chance", "misconception": "thinks two colours means a 50-50 chance, whatever the counts"}
+              ]
+            },
+            {
+              "id": "E",
+              "label": "E: yellow from that same bag",
+              "kind": "choice",
+              "options": [
+                {"text": "Between 0 and 1/2: unlikely", "correct": true},
+                {"text": "At 0: impossible", "misconception": "thinks very unlikely means impossible"},
+                {"text": "At 1/2: even chance", "misconception": "thinks two colours means a 50-50 chance, whatever the counts"}
+              ]
+            }
+          ],
+          "notes": "Accept D and E anywhere in the correct half, close to the ends. On paper the pupil writes each letter on the line.",
+          "paper": {"lines": 0},
+          "paperText": "Write each letter, A to E, in its place on the probability line."
+        },
+        {
+          "id": "Y5.Q28b",
+          "letter": "b",
+          "text": "Explain where you put D and E.",
+          "mode": "teacher",
+          "key": "D is likely because 9 of the 10 counters are blue; E is unlikely because only 1 of the 10 is yellow.",
+          "boxes": [{"id": "why", "kind": "text"}]
+        }
+      ]
+    }
+  ]
+}
