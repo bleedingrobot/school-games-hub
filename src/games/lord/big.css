@@ -394,3 +394,19 @@
   .lord-bigplace__card .lord-shop li > :nth-child(4) { grid-column: 3; grid-row: 2; }
   .lord-bigplace__card .lord-shop li > :nth-child(5) { grid-column: 2 / -1; grid-row: 3; justify-self: start; }
 }
+
+/* ---------------------------------------------------------------- phones (James, 30 Nov 2026)
+   Dragon Maths plays sideways on a phone (the town map and the battles are wide). The whole town painting fits a
+   sideways phone, so Healer, Training, News and You are on screen too; each place's sign is a full-size tap; the
+   letter keys (for keyboards) hide on touch screens. */
+.lord-hubbtns .lord-btn { min-height: 44px; min-width: 44px; justify-content: center; }
+html.is-touch .lord-map__spot kbd, html.is-touch .lord-map__hero kbd { display: none; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .lord-map__scroll { height: 100dvh; overflow: hidden; container-type: size; }
+  .lord-map__blur { display: block; }
+  .lord-map__paper { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 0; width: min(100cqw, 100cqh * 16 / 9); box-shadow: 0 0 60px rgba(0, 0, 0, 0.8); }
+  .lord-map > .lord-map__notes { position: absolute; top: 96px; width: min(360px, 46%); padding: 0; }
+  .lord-map__spot { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .lord-map__spot > span { font-size: 0.88rem; padding: 4px 10px; }
+  .lord-map__hero .lord-art { height: clamp(60px, 26cqh, 120px) !important; }
+}
