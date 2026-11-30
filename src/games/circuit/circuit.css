@@ -372,3 +372,17 @@
 @media (prefers-reduced-motion: reduce) {
   .cr-volt--point .cr-volt__face--art, .cr-volt__point, .cr-key, .cr-pad--lit, .cr-lever--lit, .cr-teach, .cr-volt--talking .cr-volt__line { animation: none; }
 }
+
+/* Phones (James, 30 Nov 2026): Circuit Racer plays sideways. The painted dashboard is smaller on a sideways phone so
+   the road shows under it, Volt's words sit above the touch pads, and the world map fits the screen under the title. */
+.cr-hubbtns .cr-glass { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .cr-panel { width: min(100%, 360px); }
+  .cr-dash { padding: 0.3rem 0.6rem 0.3rem; gap: 0.2rem; }
+  .cr-volt { max-width: min(22rem, 46vw); font-size: 0.85rem; }
+  .cr-volt__face--art { width: 44px; height: 44px; }
+  .cr-title { font-size: 1.3rem; margin: 0.2rem 0; }
+  .cr-picker__title { position: absolute; top: 0.5rem; left: 50%; transform: translateX(-50%); margin: 0; font-size: 1.3rem; padding: 0.1rem 0.8rem; z-index: 2; }
+  .cr-map { width: min(100%, (100dvh - 3.6rem) * 16 / 9); margin: 3.2rem auto 0.4rem; }
+  .cr-pin { padding: 0.15rem 0.45rem; font-size: 0.78rem; gap: 0.05rem; }
+}
