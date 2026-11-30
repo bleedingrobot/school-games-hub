@@ -2,6 +2,13 @@
  * Every Class Showdown tuning number (docs/SHOWDOWN-PLAN.md). Times are in milliseconds from the start of the round.
  * Boss health per class size and round length is tuned by the simulator and lives in `bossHealth.ts`.
  */
+/**
+ * The code a late pupil types in the hub's Lobby to get into their class's battle (James, 30 Nov 2026 NZ). Class Showdown
+ * invites only the class, with a pop-up; the code is for a pupil who missed it. It is worked out from the room's number,
+ * and the server still lets in only pupils of the class, so it opens nothing by itself.
+ */
+export const lateCode = (room: number) => String(1000 + ((Math.abs(Math.trunc(room)) * 7919) % 9000));
+
 export const SHOWDOWN = {
   /** Round lengths the teacher can pick, in minutes (plan: 5, 10 or 15; default 10). */
   lengths: [5, 10, 15] as const,

@@ -433,7 +433,7 @@ describe('Class Live server', () => {
     }
   });
 
-  it('a lobby game: any pupil of the school joins by its room or code; a class game and other schools stay closed', async () => {
+  it('a lobby game: any pupil of the school joins by its code, and only by its code; a class game and other schools stay closed', async () => {
     const T = 'teacher-1', A = '00000000-0000-4000-8000-00000000000a', B = '00000000-0000-4000-8000-00000000000b', FAR = '00000000-0000-4000-8000-0000000000ff';
     const db = memoryDb({
       pupils: [{ id: 'ana', name: 'Brave Kiwi 7', classId: A }, { id: 'bo', name: 'Brave Tui 7', classId: B }, { id: 'cy', name: 'Bob Lee', classId: B }, { id: 'di', name: 'Di', classId: FAR }],
@@ -470,8 +470,11 @@ describe('Class Live server', () => {
     const lob = (await classLiveStep(sv, T, { action: 'open', classId: A, activity: 'serpent', where: 'lobby', host: 'Mr Riley' })).body as { room: number; screen: { lobby: { code: string; host: string } } };
     expect(lob.screen.lobby.host).toBe('Mr Riley');
     expect(lob.screen.lobby.code).toMatch(/^\d{4}$/);
-    expect((await classLiveStep(sv, 'ana', { action: 'join' })).body.room).toBe(lob.room); // the class finds it as before
-    expect((await classLiveStep(sv, 'bo', { action: 'join', room: lob.room })).status).toBe(200); // the home page's button
+    // In only with the code (James, 30 Nov 2026 NZ): no pop-up, and the teacher's own class isn't let in without it.
+    expect((await classLiveStep(sv, 'ana', { action: 'join' })).body.reason).toBe('code');
+    expect((await classLiveStep(sv, 'bo', { action: 'join', room: lob.room })).body.reason).toBe('code');
+    for (const id of ['ana', 'bo']) expect((await classLiveStep(sv, id, { action: 'join', code: lob.screen.lobby.code })).body.room).toBe(lob.room);
+    expect((await classLiveStep(sv, 'bo', { action: 'join', room: lob.room })).status).toBe(200); // already in: a reload
     const byCode = await classLiveStep(sv, 'cy', { action: 'join', code: lob.screen.lobby.code });
     expect(byCode.body.room).toBe(lob.room);
     expect((byCode.body.view as { lobby: { host: string } }).lobby.host).toBe('Mr Riley');
@@ -497,9 +500,7 @@ describe('Class Live server', () => {
     const rocket = () => db.rooms.get(rk.room)!.session.game as { roster: { id: string }[]; teams: { order: string[] }[]; moon: number };
     expect([rocket().roster, rocket().teams.map((t) => t.order)]).toEqual([[], [[], []]]);
     expect((await classLiveStep(sv, 'ana', { action: 'join' })).body.reason).toBe('code');
-    expect((await classLiveStep(sv, 'bo', { action: 'join', room: rk.room })).body.reason).toBe('code');
     expect((await classLiveStep(sv, 'ana', { action: 'join', code: rk.screen.lobby.code })).status).toBe(200);
-    expect((await classLiveStep(sv, 'ana', { action: 'join', room: rk.room })).status).toBe(200); // already in: a reload
     expect((await classLiveStep(sv, T, { action: 'start', room: rk.room })).body.reason).toBe('few');
     for (const id of ['bo', 'cy']) await classLiveStep(sv, id, { action: 'join', code: rk.screen.lobby.code });
     expect(rocket().teams.map((t) => t.order)).toEqual([['ana', 'cy'], ['bo']]);

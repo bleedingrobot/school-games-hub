@@ -778,14 +778,11 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boo
         <button type="button" className={`cl-choice ${where === 'lobby' ? 'cl-choice--on' : ''}`} aria-pressed={where === 'lobby'} onClick={() => setWhere('lobby')}>🌏 Open in the lobby</button>
         {where === 'lobby' && (
           <label className="cl-where__host">
-            <span>{codeOnly ? 'The name pupils call you:' : 'Pupils see:'}</span>
+            <span>The name pupils call you:</span>
             <input className="cl-where__input" value={host} maxLength={30} placeholder="Mr Riley" onChange={(e) => setHost(e.target.value)} aria-label="Your name for pupils" />
-            {!codeOnly && <span>is starting a game. Join now?</span>}
           </label>
         )}
-        {where === 'lobby' && (codeOnly
-          ? <p className="cl-where__note">Any pupil in the school can join, but only by going to the Lobby and typing the code on the big screen. Nobody is put in automatically, your own class too.</p>
-          : <p className="cl-where__note">Any pupil in the school can join, from their home page or with the code on the big screen.</p>)}
+        {where === 'lobby' && <p className="cl-where__note">Any pupil in the school can join, but only by going to the Lobby and typing the code on the big screen. No pop-up goes out and nobody is put in automatically, your own class too.</p>}
       </div>}
       {chosenLock && <p className="cl-locked" role="alert">🔒 {chosenLock}</p>}
       <div className="cl-cards cl-cards--one">
@@ -997,15 +994,15 @@ function Chip({ p, i }: { p: ScreenView['people'][number]; i: number }) {
 
 function Lobby({ screen, game, className, onStart }: { screen: ScreenView; game: ScreenView['game']; className?: string; onStart: () => void }) {
   const n = screen.people.length;
-  // A real-life game open in the lobby: everyone types the code (no pop-up), and team games need 2 pupils to start.
-  const byCode = !!screen.lobby && (game.kind === 'jail' || game.kind === 'rocket' || game.kind === 'stand' || game.kind === 'headsup');
+  // Open in the lobby: everyone types the code (no pop-up), and the real-life team games need 2 pupils to start.
+  const byCode = !!screen.lobby;
   const tooFew = byCode && (game.kind === 'rocket' || game.kind === 'headsup') && n < 2;
   const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} />) : <MuralLobbyHead />;
   return (
     <div className={`cl-lobby ${game.kind === 'serpent' ? 'cl-lobby--serpent' : ''}`}>
       {head}
       {screen.lobby
-        ? <div className="cl-lobby__join cl-lobby__join--code">Any class can join! <span className="cl-lobby__class">{byCode ? <>Go to the <b>Lobby</b> and type the code</> : <>Tap <b>Join now</b> on your home page, or type the code</>}</span> <b className="cl-lobby__code" aria-label={`Join code ${screen.lobby.code.split('').join(' ')}`}>{screen.lobby.code}</b></div>
+        ? <div className="cl-lobby__join cl-lobby__join--code">Any class can join! <span className="cl-lobby__class">Go to the <b>Lobby</b> and type the code</span> <b className="cl-lobby__code" aria-label={`Join code ${screen.lobby.code.split('').join(' ')}`}>{screen.lobby.code}</b></div>
         : <div className="cl-lobby__join">Join now!{className ? <span className="cl-lobby__class"> {className}</span> : null}</div>}
       <div className="cl-lobby__count" aria-live="polite">{n === 0 ? (screen.game.kind === 'stars' ? 'Waiting for the first star…' : 'Waiting for the first pupil…') : `${n} ${n === 1 ? 'pupil' : 'pupils'} joined`}</div>
       <div className="cl-crowd" style={{ ['--k' as string]: Math.max(1.9, Math.min(3.6, 4 - n * 0.06)) }}>

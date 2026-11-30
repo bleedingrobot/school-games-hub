@@ -40,6 +40,8 @@
 .sd-p-lobby__join { font-size: clamp(2.4rem, min(14vw, 13vh), 9rem); font-weight: 900; line-height: 1; flex: none; color: var(--sd-gold); text-shadow: 0 6px 0 #a06500, 0 0 50px rgba(255,210,63,0.7); animation: sd-p-pulse 1.4s ease-in-out infinite; }
 .sd-p-lobby__class { flex: none; font-size: clamp(1.1rem, min(4vw, 5vh), 3rem); font-weight: 800; margin-top: 6px; }
 .sd-p-lobby__hint { flex: none; margin: 2px 0; font-size: clamp(0.85rem, min(2.4vw, 3vh), 1.7rem); color: #cfe6f5; }
+.sd-p-late b { font-size: 1.3em; letter-spacing: 0.12em; color: var(--sd-gold, #ffd23f); margin-left: 4px; }
+.sd-p-late--bar { position: absolute; top: 6px; right: 12px; padding: 3px 12px; border-radius: 999px; background: rgba(7, 19, 29, 0.72); color: #fff; font-weight: 800; font-size: 0.95rem; pointer-events: none; }
 .sd-p-lobby__count { flex: none; font-size: clamp(1rem, min(3vw, 4vh), 2.2rem); font-weight: 800; margin-bottom: 8px; color: #9be7ff; }
 .sd-p-lobby__names { position: relative; flex: 1 1 0; min-height: 0; width: 100%; max-width: 1400px; list-style: none; margin: 0; padding: 4px; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 0.4em; overflow: hidden; font-size: 24px; }
 .sd-p-lobby__names li { padding: 0.3em 0.9em; border-radius: 999px; background: rgba(255,255,255,0.16); border: 0.12em solid rgba(255,255,255,0.4); font-size: 1em; line-height: 1.2; font-weight: 800; white-space: nowrap; }

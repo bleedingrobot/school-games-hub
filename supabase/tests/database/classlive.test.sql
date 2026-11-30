@@ -112,8 +112,8 @@ select is(public.classlive_code_room(1, '4821') ->> 'school_id', '1', '... with 
 select is(public.classlive_code_room(2, '4821'), null, '... but not from another school');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select is((select count(*)::int from public.classlive_rooms where code = '4821'), 1, 'Ana (another class) sees the lobby game');
-select ok(public.classlive_here() @> jsonb_build_array(jsonb_build_object('class', 'Mrs Fay is starting Mystery Mural', 'lobby', true)),
-  '... and her pop-up says who is starting which game');
+select ok(not (public.classlive_here() @> jsonb_build_array(jsonb_build_object('lobby', true))),
+  '... but no pop-up asks her: a lobby game is joined by typing its code (20261130180049_classlive_code_only.sql)');
 select pg_temp.act_as_server();
 select is(public.classlive_finish(current_setting('test.lobby')::bigint, jsonb_build_object('seed', 9, 'activity', 'mural',
   'players', jsonb_build_array(jsonb_build_object('player', pg_temp.id('0a'), 'points', 3)))), 'ok', 'a finished lobby game is paid');
