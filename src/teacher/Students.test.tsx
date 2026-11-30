@@ -20,6 +20,8 @@ const data = vi.hoisted(() => ({
   setStudentYear: vi.fn(),
   fetchLadderCaps: vi.fn(),
   setLadderCap: vi.fn(),
+  fetchTrainingExcused: vi.fn(),
+  setTrainingExcused: vi.fn(),
   /** Each game's own student panel, and its one-line summary (see the registry mock below). */
   panelShown: vi.fn(),
   summary: vi.fn(),
@@ -47,6 +49,8 @@ vi.mock('../data/years', async (original) => ({
   setStudentYear: data.setStudentYear,
   fetchLadderCaps: data.fetchLadderCaps,
   setLadderCap: data.setLadderCap,
+  fetchTrainingExcused: data.fetchTrainingExcused,
+  setTrainingExcused: data.setTrainingExcused,
 }));
 vi.mock('../data/skillMap', async (original) => ({
   ...(await original<typeof import('../data/skillMap')>()),
@@ -160,6 +164,8 @@ beforeEach(async () => {
   data.setStudentYear.mockResolvedValue(undefined);
   data.fetchLadderCaps.mockResolvedValue(new Set(['s2']));
   data.setLadderCap.mockResolvedValue(undefined);
+  data.fetchTrainingExcused.mockResolvedValue(new Set(['s3']));
+  data.setTrainingExcused.mockResolvedValue(undefined);
   data.fetchStudentLadder.mockResolvedValue({ on: true, placed: 'done', placement: 'tables-6-9', furthest: 'tables-6-9' });
   // Maths Monsters hasn't been played; every other game has.
   data.summary.mockImplementation(async (game: string) => (game === 'monsters' ? null : `${game} so far`));
@@ -199,6 +205,11 @@ describe('the class roster', () => {
     expect(await screen.findByText('Brave Kiwi 7 stops at Year 6: no Year 7 or 8 maths on their path.')).toBeInTheDocument();
     await user.click(within(table).getByRole('checkbox', { name: 'Stop Lucky Tui 12 at Year 6' }));
     expect(data.setLadderCap).toHaveBeenCalledWith('s2', false);
+    // "No Training": Calm Fox is excused already; the teacher excuses Brave Kiwi.
+    expect(within(table).getByRole('checkbox', { name: 'Excuse Calm Fox 9 from Training' })).toBeChecked();
+    await user.click(within(table).getByRole('checkbox', { name: 'Excuse Brave Kiwi 7 from Training' }));
+    expect(data.setTrainingExcused).toHaveBeenCalledWith('s1', true);
+    expect(await screen.findByText('Brave Kiwi 7 doesn’t have to do Training before the games.')).toBeInTheDocument();
   });
 
 });

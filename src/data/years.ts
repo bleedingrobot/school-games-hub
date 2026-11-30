@@ -125,6 +125,21 @@ export async function setLadderCap(student: string, capped: boolean): Promise<vo
 }
 
 /**
+ * "Excused from Training" (migration 20261130141317_training_excused.sql): pupils who never have to do Training before the
+ * games, even when their class has "Training before games" on. The ids of the class's excused pupils.
+ */
+export async function fetchTrainingExcused(classId: string): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc('teacher_training_excused', { target_class: classId });
+  if (error) fail(error, 'We couldn’t load who is excused from Training.');
+  return new Set(Array.isArray(data) ? data.filter((v): v is string => typeof v === 'string') : []);
+}
+
+export async function setTrainingExcused(student: string, excused: boolean): Promise<void> {
+  const { error } = await supabase.rpc('teacher_set_training_excused', { student, excused });
+  if (error) fail(error, 'We couldn’t save that. Please try again.');
+}
+
+/**
  * "Taught" switches for the Year 7 and 8 skills (migration 20261125000100_ladder_taught.sql): the skill ids a class has been
  * taught. Pupils only get a Year 7-8 skill on auto once it is here.
  */

@@ -227,6 +227,7 @@ How it works:
 - The training function saves a `session` item after the session's answers; `record_training_session()` only counts it when enough of its answers are saved (`gate.minAnswers`: 2 for facts, 12 for Quick looks) and it finished in the last 12 hours.
 - Migration `20261022000300_training_first.sql`: `training_sessions`, `app_settings.training_first`, `teacher_set_training_first()`, `my_training_lock()`.
 - To turn it off fast: the Teacher page switch, or `update public.app_settings set training_first = false;`
+- **Excused pupils** (James, 30 Nov 2026): a teacher ticks “No Training” beside a pupil on the Students tab (under their year). That pupil is never locked, whatever the class switch says; they can still open Training themselves. Table `training_excused` (function-only), `teacher_training_excused(class)` / `teacher_set_training_excused(student, excused)`, and `my_training_lock()` says `on: false` for them. Migration `20261130141317_training_excused.sql`. Excused on 30 Nov 2026: Tuisuva Stills, Cyprus Murray.
 
 ## 15. Ladder fixes (James, 22 Oct 2026)
 
