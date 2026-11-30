@@ -424,7 +424,7 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
           <div className="tf-tap tf-tap--start">
             {def.n === 1 && <span className="tf-tap__hand" aria-hidden="true">👆</span>}
             <span className="tf-tap__text">Tap to start</span>
-            <span className="tf-tap__sub">Tap, click or press Space</span>
+            <span className="tf-tap__sub">Tap<span className="kb-hint">, click or press Space</span></span>
           </div>
         )}
         {hud.hover === 'perch' && !card && !confirm && (

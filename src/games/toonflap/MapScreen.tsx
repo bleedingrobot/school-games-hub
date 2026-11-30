@@ -7,6 +7,7 @@ import { KeyBadge } from '../../kit';
 import { DASH_LINES, HELP_SETTINGS, type HelpSetting } from './guide';
 import { screenArt } from './art/art';
 import { HubButtons } from './HubButtons';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 
 /** A painted picture as a soft page background (the list stays easy to read over it). */
 export const paintedBackground = (url: string | undefined) =>
@@ -72,6 +73,8 @@ export function MapScreen({ progress, today, winsLeft, dashesLeft, maths, gentle
   const next = LEVELS.find((l) => (progress.levels[l.id]?.finishes ?? 0) === 0 && levelOpen(progress, l.n, today));
   return (
     <section className="tf-map" aria-labelledby="tf-map-h" style={paintedBackground(screenArt('map'))}>
+      {/* A side-scrolling flyer: on a phone it plays best sideways (James, 30 Nov 2026). */}
+      <TurnPhoneCard want="landscape" game="toonflap" />
       <header className="tf-map__top">
         <div>
           <h2 id="tf-map-h" className="tf-h">Toon Flap</h2>

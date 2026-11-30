@@ -291,7 +291,7 @@
 .tf-window { position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; background: #0b1020; }
 .tf-window > .tf-root { --tf-pad: 14px; max-width: none; min-height: 100%; margin: 0; padding: var(--tf-pad); border-radius: 0; }
 .tf-window > .tf-root[data-screen='play'], .tf-window > .tf-root[data-screen='dash'] { padding: 0; }
-.tf-window .tf-play { height: 100dvh; }
+.tf-window .tf-play { position: absolute; inset: 0; height: auto; } /* the whole fixed layer: 100dvh left a dark strip on Android */
 /* the painted screens: the painting edge to edge and at least the window's height, the trail in a centred column */
 .tf-window .tf-map, .tf-window .tf-hangar {
   min-height: 100dvh;
@@ -317,3 +317,26 @@
 .tf-xmasbar { position: relative; display: inline-flex; align-items: center; width: 140px; height: 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.75); border: 2px solid #b3122b; overflow: hidden; }
 .tf-xmasbar > span { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(45deg, #d7263d 0 8px, #fff 8px 16px); }
 .tf-xmasbar > small { position: relative; width: 100%; text-align: center; font-weight: 800; font-size: 0.72rem; color: #3a0710; text-shadow: 0 0 3px #fff; }
+
+/* A phone on its side (James, 30 Nov 2026): the map's settings take one slim row so the levels start on screen, and
+   in flight the tip bubble moves up under the clock so it never covers "Tap to start". */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tf-window > .tf-root { --tf-pad: 8px; }
+  .tf-map__top { flex-wrap: nowrap; gap: 8px; align-items: flex-start; }
+  .tf-map__top .tf-h { font-size: 1.3rem; margin: 0; }
+  .tf-map__top .tf-next { font-size: 0.85rem; margin: 0; }
+  .tf-map__buttons { gap: 4px; justify-content: flex-end; }
+  .tf-map__buttons .tf-btn { min-height: 44px; padding: 4px 10px; font-size: 0.85rem; }
+  .tf-map__buttons .tf-chip { font-size: 0.8rem; }
+  .tf-gentle { display: inline-flex; vertical-align: middle; margin: 6px 8px 0 0; padding: 4px 10px; align-items: center; }
+  .tf-gentle small { display: none; }
+  .tf-help { display: inline-flex; vertical-align: middle; margin: 6px 0 0; }
+  .tf-trail { margin-top: 6px; }
+  .tf-festive .tf-stop__btn { flex-direction: row; min-height: 0; padding: 4px 12px; gap: 10px; text-align: left; justify-content: flex-start; }
+  .tf-festive .tf-stop__body { justify-items: start; }
+  .tf-festive .tf-stop__node { width: 44px; height: 44px; }
+  .tf-festive .tf-stop__line { justify-content: flex-start; }
+  .tf-festive .tf-stop__line + .tf-stop__line, .tf-festive .tf-stop__flyer { display: none; }
+  .tf-festive__kids { font-size: 0.75rem; margin: 2px 0 0; }
+  .tf-bubble { bottom: auto; top: 80px; font-size: 0.95rem; padding: 6px 14px; max-width: min(480px, 70%); }
+}
