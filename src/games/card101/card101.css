@@ -1662,3 +1662,109 @@ button.c101-slot:disabled {
   mix-blend-mode: screen;
   animation: c101-sparkle 1.2s ease-out both;
 }
+
+/* ---------- Phones (James, 30 Nov 2026: 101 plays upright on a phone) ---------- */
+/* "Deal the cards" stays on the screen while you scroll the settings, on every size. */
+.c101-window--setup .c101-setup__start {
+  position: sticky;
+  bottom: 12px;
+  z-index: 3;
+  box-shadow: 0 0 0 4px #fdf1dc, 0 10px 24px rgba(40, 18, 4, 0.4);
+}
+/* Upright phone: the setup is slimmer, and your buttons stay on screen under your cards. */
+@media (max-width: 480px) {
+  .c101-window--setup .c101-setup {
+    padding: 58px 10px 16px;
+  }
+  .c101-setup__title {
+    font-size: 2.4rem;
+  }
+  .c101-window--setup .chess-setup__card {
+    gap: 14px;
+    padding: 18px 16px;
+  }
+  .c101-window--setup .c101-setup__start {
+    min-height: 56px;
+    padding: 8px 18px;
+    font-size: 1.3rem;
+  }
+  .c101-window--play .c101-table {
+    --card-w: clamp(44px, min(16cqi, 6.6dvh), 80px);
+    gap: 6px;
+  }
+  .c101-window--play .c101-status {
+    padding: 4px 10px;
+    font-size: 0.92rem;
+  }
+  .c101-window--play .c101-controls {
+    gap: 6px;
+  }
+  .c101-window--play .c101-seat--top {
+    grid-auto-flow: row;
+    gap: 4px;
+  }
+  .c101-window--play .c101-controls {
+    position: sticky;
+    bottom: 8px;
+    z-index: 4;
+  }
+}
+/* Sideways phone: smaller cards so the whole table fits the height; your buttons sit beside your cards. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .c101-window--setup .c101-setup {
+    padding: 8px 120px 12px 12px;
+  }
+  .c101-setup__title {
+    font-size: 2rem;
+  }
+  .c101-setup__title span {
+    display: inline;
+    margin-left: 8px;
+  }
+  .c101-window--setup .chess-setup__card {
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .c101-window--play .c101-game {
+    padding: 8px 120px 8px 8px;
+  }
+  .c101-window--setup .c101-setup__start {
+    min-height: 52px;
+    padding: 6px 18px;
+    font-size: 1.2rem;
+  }
+  .c101-window--play .c101-table {
+    --card-w: clamp(40px, 12dvh, 56px);
+    min-height: 0;
+    gap: 4px 10px;
+    padding: 6px 10px;
+    border-width: 5px;
+  }
+  .c101-window--play .c101-seat__info {
+    font-size: 0.75rem;
+  }
+  .c101-window--play .c101-seat__name small {
+    display: none;
+  }
+  .c101-window--play .c101-seat--me {
+    grid-template-columns: auto minmax(0, 260px);
+    grid-template-areas: 'row info' 'row controls';
+    justify-items: start;
+  }
+  .c101-window--play .c101-controls .button {
+    min-height: 46px;
+    font-size: 1rem;
+  }
+  .c101-window--play .c101-status {
+    padding: 4px 10px;
+    font-size: 0.85rem;
+  }
+  .c101-window__corner {
+    top: 6px;
+    right: 6px;
+  }
+  .c101-window__corner .c101-hubbtns {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}

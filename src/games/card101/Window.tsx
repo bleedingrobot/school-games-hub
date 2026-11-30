@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { CardBackSvg } from './CardBack';
 import { backInfo, BACKS, CardBackContext, progressFor, type BackId } from './backs';
 import { scene, texture } from './art';
@@ -27,6 +28,7 @@ export function HubButtons() {
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span>
         <span className="sr-only">Sound</span>
       </button>
+      <PhoneFullScreenButton className="c101-hubbtn c101-hubbtn--round" />
     </span>
   );
 }
