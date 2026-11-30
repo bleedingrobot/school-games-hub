@@ -1,4 +1,5 @@
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
 /**
  * Diamond Drop covers the whole window, over the hub's bar (James, 18 Nov 2026: like Star Trader), so the way back to
@@ -25,5 +26,5 @@ export function SoundButton() {
 }
 
 export function HubButtons() {
-  return <span className="dd-hubbtns"><HubLink /><SoundButton /></span>;
+  return <span className="dd-hubbtns"><HubLink /><SoundButton /><PhoneFullScreenButton className="button button--light-outline dd-btn dd-btn--small dd-hubbtn dd-hubbtn--round" /></span>;
 }

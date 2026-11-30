@@ -14,6 +14,7 @@ import { paintFile } from './art/paint';
 import { drawRig, type Worn } from './art/items';
 import type { DiamondPrefs } from './prefs';
 import { HubLink, SoundButton } from './HubButtons';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { Sprite } from './Sprite';
 import { KeyBadge } from '../../kit';
 
@@ -198,7 +199,10 @@ export function LevelMap({
           </div>
         </details>
         <SoundButton />
+        <PhoneFullScreenButton className="button button--light-outline dd-btn dd-btn--small dd-hubbtn dd-hubbtn--round" />
       </header>
+      {/* An upright phone: the dig field is wide, so it plays bigger sideways (it still works upright). */}
+      <TurnPhoneCard want="landscape" game="diamond" />
 
       <div className="dd-map__side">
         <div className="dd-nugget">
