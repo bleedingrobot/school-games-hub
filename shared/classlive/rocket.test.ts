@@ -11,7 +11,6 @@ describe('Rocket Relay', () => {
     const pc = pretendClass({ size: 6, seed: 7, clock, later: clock.later });
     const [station] = pc.ids;
     const step = (who: string, body: Record<string, unknown>) => classLiveStep(pc.services, who, body);
-    expect((await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'rocket', where: 'lobby', host: 'Mr Riley' })).status).toBe(400);
     const room = (await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'rocket', teams: 2, perRun: 1 })).body.room as number;
     await step(station, { action: 'join' });
     await step(PRETEND_TEACHER, { action: 'start', room });

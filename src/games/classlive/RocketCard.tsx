@@ -52,7 +52,7 @@ export function RocketCard({ busy, hostOk, onOpen, Timer, Art }: {
   );
 }
 
-export function RocketLobbyHead({ game, showNames }: { game: RocketPublic; showNames: boolean }) {
+export function RocketLobbyHead({ game, showNames, byCode }: { game: RocketPublic; showNames: boolean; byCode?: boolean }) {
   return (
     <>
       <h1 className="cl-lobby__title">Rocket Relay</h1>
@@ -65,7 +65,7 @@ export function RocketLobbyHead({ game, showNames }: { game: RocketPublic; showN
           </div>
         ))}
       </div>
-      <p className="cl-lobby__ask">Line up in your team. Join on an iPad, pick your team on it, and put it at the far end.</p>
+      <p className="cl-lobby__ask">{byCode ? 'Type the code to get on a team. Then line up in your team, pick it on one iPad, and put that iPad at the far end.' : 'Line up in your team. Join on an iPad, pick your team on it, and put it at the far end.'}</p>
     </>
   );
 }

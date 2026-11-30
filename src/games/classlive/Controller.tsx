@@ -97,6 +97,8 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
   const [code, setCode] = useState<string | null>(codeProp ?? null);
   const [typed, setTyped] = useState('');
   const [codeProblem, setCodeProblem] = useState('');
+  /** A real-life game open in the lobby turned this pupil away: it takes the code. */
+  const [needCode, setNeedCode] = useState(false);
   /** The server's clock minus this device's (from every reply's `now`). */
   const offset = useRef(0);
   const clock = useCallback(() => Date.now() + offset.current, []);
@@ -120,6 +122,9 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
         setRoom(b.room); setView(b.view); setMine(b.me); setPhase('playing');
       } else if (r.status === 404 && b.reason === 'bad-code') {
         setCodeProblem(b.error ?? "That code didn't work."); setCode(null); setPhase('none');
+      } else if (r.status === 403 && b.reason === 'code') {
+        // A real-life game open in the lobby: in only with the code on the big screen.
+        setNeedCode(true); setPhase('none');
       } else if (r.status === 404 && b.reason === 'none') {
         setPhase('none'); timer = setTimeout(go, 5000);
       } else if (r.status === 409 && b.reason === 'over') {
@@ -175,8 +180,8 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
       <Sky>
         <div className="cl-c-center">
           <div className="cl-c-bigstar" aria-hidden="true">🌙</div>
-          <h1 className="cl-c-title">Nothing is on in your class right now.</h1>
-          <p className="cl-c-say">Your teacher will start it.</p>
+          <h1 className="cl-c-title">{needCode ? 'This game needs a code.' : 'Nothing is on in your class right now.'}</h1>
+          <p className="cl-c-say">{needCode ? 'Type the code on the big screen.' : 'Your teacher will start it.'}</p>
           <form className="cl-c-code" onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(typed)) { setCodeProblem(''); setPhase('joining'); setCode(typed); } }}>
             <label htmlFor="cl-code">Got a code from the big screen?</label>
             <span className="cl-c-code__row">

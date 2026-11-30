@@ -6,7 +6,7 @@
  *
  * Pure rules: the server (rocketServer.ts) loads the room, calls these and saves.
  */
-import type { RosterPupil } from './jail';
+import { ROSTER_MAX, type RosterPupil } from './jail';
 
 export const TEAM_COUNTS = [2, 3, 4, 5, 6] as const;
 export const DEFAULT_TEAMS = 4;
@@ -92,6 +92,33 @@ export function newRocket(roster: RosterPupil[], teamCount: number, perRun: PerR
   const teams: RocketTeam[] = Array.from({ length: n }, () => ({ order: [], turn: 0, height: 0, active: null, runRight: 0, secondTry: false }));
   ids.forEach((id, i) => teams[i % n].order.push(id));
   return { kind: 'rocket', roster: roster.slice(), teams, perRun, moon: moonFor(teams, perRun), mine: {}, winner: null };
+}
+
+/** A lobby game (any class, joined with the code): no class list. The teams start empty and fill as pupils join. */
+export function openRocket(teamCount: number, perRun: PerRun): RocketGame {
+  const teams: RocketTeam[] = Array.from({ length: teamCount }, () => ({ order: [], turn: 0, height: 0, active: null, runRight: 0, secondTry: false }));
+  return { kind: 'rocket', roster: [], teams, perRun, moon: moonFor(teams, perRun), mine: {}, winner: null };
+}
+
+/** Onto the smallest team, last in its order (whoever is up next stays up next). */
+export function ontoSmallest<T extends { order: string[]; turn: number }>(teams: T[], id: string) {
+  if (!teams.length || teams.some((t) => t.order.includes(id))) return;
+  const t = teams.reduce((a, b) => (b.order.length < a.order.length ? b : a));
+  if (t.order.length) t.turn %= t.order.length;
+  t.order.push(id);
+}
+
+/** A pupil joined a lobby game with the code: onto the list and the smallest team. */
+export function addRunner(g: RocketGame, p: RosterPupil) {
+  if (g.roster.some((x) => x.id === p.id) || g.roster.length >= ROSTER_MAX) return;
+  g.roster.push(p);
+  ontoSmallest(g.teams, p.id);
+}
+
+/** A lobby game's start: with an empty team the teams are dealt again (fewer of them); the Moon fits the teams. */
+export function settleRocket(g: RocketGame, random: () => number) {
+  if (g.teams.some((t) => !t.order.length)) g.teams = newRocket(g.roster, g.teams.length, g.perRun, random).teams;
+  g.moon = moonFor(g.teams, g.perRun);
 }
 
 /** Who runs next for a team (or is at the iPad now). */

@@ -12,7 +12,7 @@
  *
  * Teacher steps: open, view, start, end, spotlight. Pupil steps: join, play.
  */
-import { isMoving, lockedBecause, type OpenGame } from './limits';
+import { isCodeOnly, isMoving, lockedBecause, type OpenGame } from './limits';
 import { ARMS, anchorOf, armCount, newStars, pickAnchor, spotlight, tryFact, type Arm, type Star, type StarLevel, type StarsEvent, type StarsGame, type StarsReply } from './stars';
 import { LEVELS } from './stars';
 import { allPicked, answered, canGuess, colsOf, flipped, guess, guessingDone, GUESS_MS, newMural, reveal, rowsOf, sizeMural, startGuessing, tilesOf, TILES, ANSWER_GAP_MS, type MuralEvent, type MuralGame, type Picture } from './mural';
@@ -52,12 +52,12 @@ import { advance as crewAdvance, callMeeting, crewDone, crewNick, crewPlayer, fr
 import { crewStep } from './crewServer';
 import { mapOf, needOf, newJail, release as jailRelease, ROSTER_MAX, type JailEvent, type JailGame, type RosterPupil } from './jail';
 import { mingleLevelOf } from './mingle';
-import { newRocket, perRunOf, teamCountOf, type RocketEvent, type RocketGame } from './rocket';
+import { addRunner, newRocket, openRocket, perRunOf, settleRocket, teamCountOf, type RocketEvent, type RocketGame } from './rocket';
 import { rocketPublic, rocketStep, type RocketPlayer, type RocketPublic } from './rocketServer';
 import { jailPublic, jailStep, type JailPlayer, type JailPublic } from './jailServer';
 import { advanceStand, joinStand, newStand, standDeadline, standDone, standGo, standLevelOf, thinkOf, type StandEvent, type StandGame } from './stand';
 import { standPlayer, standPublic, standStep, type StandPlayer, type StandPublic } from './standServer';
-import { cluesOnOf, headsUpDeadline, huLevelOf, huTeamsOf, newHeadsUp, settleHeadsUp, turnOf, type HeadsUpEvent, type HeadsUpGame } from './headsup';
+import { addHolder, cluesOnOf, headsUpDeadline, huLevelOf, huTeamsOf, newHeadsUp, openHeadsUp, settleHeadsUp, settleHeadsUpTeams, turnOf, type HeadsUpEvent, type HeadsUpGame } from './headsup';
 import { headsUpPublic, headsUpStep, type HeadsUpPlayer, type HeadsUpPublic } from './headsupServer';
 
 export const ACTIVITIES = ['stars', 'serpent', 'mural', 'corners', 'shark', 'ghost', 'clash', 'thrones', 'lava', 'crew', 'relay', 'jail', 'mingle', 'rocket', 'stand', 'headsup'] as const;
@@ -826,6 +826,13 @@ function joinGame(g: Game, who: string, index: number) {
   if (g.kind === 'stand') joinStand(g, who);
 }
 
+/** A lobby game of the real-life games: a pupil who typed the code goes on the list (and a team). */
+function listPupil(g: Game, p: RosterPupil) {
+  if (g.kind === 'jail' && !g.roster.some((x) => x.id === p.id) && g.roster.length < ROSTER_MAX) g.roster.push(p);
+  if (g.kind === 'rocket') addRunner(g, p);
+  if (g.kind === 'headsup') addHolder(g, p);
+}
+
 /** Lobby to live (the teacher's Start, or a set-time game's start). */
 function startGame(s: Session, now: number) {
   s.state = 'live';
@@ -852,23 +859,27 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
     if (typeof session === 'string') return no(400, session);
     if (session.game.kind === 'jail') {
       // Every pupil of the class can tap their name on a station, joined or not (James, 27 Nov 2026 NZ).
-      if (body.where === 'lobby') return no(400, `${ACTIVITY_NAMES[session.activity]} is for your own class.`);
-      const pupils = sv.classPupils ? await sv.classPupils(classId) : [];
+      // A lobby game's list is whoever typed the code (CODE_ONLY in limits.ts): nobody is put on it automatically.
+      const pupils = body.where === 'lobby' ? [] : sv.classPupils ? await sv.classPupils(classId) : [];
       if (pupils === 'busy') return busy();
       session.game.roster = pupils.slice(0, ROSTER_MAX).map((p) => ({ id: p.id, name: p.name.slice(0, 40) }));
     }
-    if (session.game.kind === 'rocket') {
+    if (session.game.kind === 'rocket' && body.where === 'lobby') {
+      // A lobby game: teams fill as pupils join with the code.
+      session.game = openRocket(teamCountOf(body.teams), perRunOf(body.perRun));
+    } else if (session.game.kind === 'rocket') {
       // Rocket Relay: teams from the whole class list (a runner needn't have a device).
-      if (body.where === 'lobby') return no(400, 'Rocket Relay is for your own class.');
       const pupils = sv.classPupils ? await sv.classPupils(classId) : [];
       if (pupils === 'busy') return busy();
       const roster = pupils.slice(0, ROSTER_MAX).map((p) => ({ id: p.id, name: p.name.slice(0, 40) }));
       if (roster.length < 2) return no(400, 'Rocket Relay needs at least 2 pupils in the class.');
       session.game = newRocket(roster, teamCountOf(body.teams), perRunOf(body.perRun), () => sv.random());
     }
-    if (session.game.kind === 'headsup') {
+    if (session.game.kind === 'headsup' && body.where === 'lobby') {
+      const g = session.game;
+      session.game = openHeadsUp(huTeamsOf(body.teams), g.level, g.turnSec, g.cluesOn);
+    } else if (session.game.kind === 'headsup') {
       // Heads Up Numbers: teams from the whole class list (one iPad a team).
-      if (body.where === 'lobby') return no(400, 'Heads Up Numbers is for your own class.');
       const pupils = sv.classPupils ? await sv.classPupils(classId) : [];
       if (pupils === 'busy') return busy();
       const roster = pupils.slice(0, ROSTER_MAX).map((p) => ({ id: p.id, name: p.name.slice(0, 40) }));
@@ -921,6 +932,12 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
       if (action === 'view') return { reply: null, events: [] };
       if (action === 'start') {
         if (s.state !== 'lobby') return { refuse: no(409, 'It has already started.', 'not-now') };
+        // A lobby game of teams: the teams are whoever typed the code.
+        if (s.lobby && (s.game.kind === 'rocket' || s.game.kind === 'headsup')) {
+          if (s.game.roster.length < 2) return { refuse: no(409, `${ACTIVITY_NAMES[s.activity]} needs at least 2 pupils. They join with the code.`, 'few') };
+          if (s.game.kind === 'rocket') settleRocket(s.game, () => sv.random());
+          else settleHeadsUpTeams(s.game, () => sv.random());
+        }
         startGame(s, sv.now());
         return { reply: null, events: [{ type: 'start', t: 0 }], startedAt: sv.now() };
       }
@@ -1035,6 +1052,10 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
     const cur = await sv.loadRoom(room);
     if (cur === 'busy') return busy();
     if (!cur || !canUse(cur, me)) return no(403, "That game isn't open to you.", 'not-yours');
+    // A real-life game open in the lobby: in only with the code (no pop-up, nobody joined automatically).
+    if (action === 'join' && body.code === undefined && cur.session.lobby && isCodeOnly(cur.session.activity) && !cur.session.players[who]) {
+      return no(403, 'Type the code on the big screen to join.', 'code');
+    }
 
     if (action === 'join') {
       const done = await mutate(sv, room, (s, t) => {
@@ -1044,6 +1065,7 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
         s.players[who] = { id: who, name: me.name, joinedAt: t, colour: s.order.length % 12 };
         joinGame(s.game, who, s.order.length);
         s.order.push(who);
+        if (s.lobby) listPupil(s.game, { id: who, name: me.name.slice(0, 40) });
         return { reply: null, events: [{ type: 'join', t, pupil: who }] };
       });
       if ('refuse' in done) return done.refuse;

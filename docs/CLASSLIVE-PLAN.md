@@ -32,6 +32,7 @@
 ## 1. A session, start to finish
 
 1. **Teacher opens it.** The projector goes full window: a lobby painting for the chosen game, the class name, "Join now!". A slim teacher bar (game, level, Start, names on/off, end) folds away.
+   - **Who can join (James, 25 and 30 Nov 2026):** "My class", or "Open in the lobby" for any pupil of the school. Every Class Live game has both. A lobby game of the screen games sends a "Join now?" pop-up and shows a code. A lobby game of the real-life games (`CODE_ONLY` in `shared/classlive/limits.ts`: Heads Up Numbers, Stand Up If, Rocket Relay, Maths Mingle, Real-life Four Corners) sends no pop-up and puts nobody in automatically, the teacher's own class too: every pupil types the code in the hub's Lobby, and the name lists and teams are whoever typed it. Class Showdown battles are still own class only.
 2. **Pupils join** from the pop-up; names fly onto the screen.
 3. **Start.** A short "how to play" on the projector and each device, then go.
 4. **Play** (sections 2 to 4). No clock by default; the teacher ends it (a 5, 10 or 15 minute timer is optional).

@@ -52,7 +52,7 @@ export function HeadsUpCard({ busy, hostOk, onOpen, Timer, Art }: {
   );
 }
 
-export function HeadsUpLobbyHead({ game, showNames }: { game: HeadsUpPublic; showNames: boolean }) {
+export function HeadsUpLobbyHead({ game, showNames, byCode }: { game: HeadsUpPublic; showNames: boolean; byCode?: boolean }) {
   return (
     <>
       <h1 className="cl-lobby__title">Heads Up Numbers</h1>
@@ -65,7 +65,7 @@ export function HeadsUpLobbyHead({ game, showNames }: { game: HeadsUpPublic; sho
           </div>
         ))}
       </div>
-      <p className="cl-lobby__ask">Sit with your team. One of you joins on an iPad and picks your team on it.</p>
+      <p className="cl-lobby__ask">{byCode ? 'Type the code to get on a team. Then sit with your team and pick it on one iPad.' : 'Sit with your team. One of you joins on an iPad and picks your team on it.'}</p>
     </>
   );
 }

@@ -10,6 +10,14 @@ import type { Activity } from './server';
 export const MOVING: readonly Activity[] = ['corners', 'shark', 'lava', 'thrones', 'clash', 'ghost', 'crew'];
 export const isMoving = (a: string) => (MOVING as readonly string[]).includes(a);
 
+/**
+ * The real-life games (played in the room, a few iPads helping). Opened "in the lobby", nobody is put in automatically
+ * and no "Join now?" pop-up goes out: every pupil, the teacher's own class too, goes to the hub's Lobby and types the
+ * code on the big screen (James, 30 Nov 2026 NZ).
+ */
+export const CODE_ONLY: readonly Activity[] = ['jail', 'mingle', 'rocket', 'stand', 'headsup'];
+export const isCodeOnly = (a: unknown) => typeof a === 'string' && (CODE_ONLY as readonly string[]).includes(a);
+
 /** Most Class Live and Showdown games running at the same time, across the school (James, 26 Nov 2026 NZ: one). */
 export const MAX_GAMES = 1;
 

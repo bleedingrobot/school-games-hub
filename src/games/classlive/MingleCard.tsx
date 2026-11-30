@@ -62,13 +62,13 @@ export function MingleCard({ busy, hostOk, onOpen, Timer, Art }: {
   );
 }
 
-export function MingleLobbyHead({ need, level }: { need: Need; level: MingleLevel }) {
+export function MingleLobbyHead({ need, level, byCode }: { need: Need; level: MingleLevel; byCode?: boolean }) {
   return (
     <>
       <h1 className="cl-lobby__title">Maths Mingle</h1>
       <div className="cl-lobby__fact">Groups of 2 to {level === 'junior' ? 5 : 8}</div>
       <div className="jl-lobby-icons" aria-hidden="true">{['🎵', '🕺', '👥', '📱'].map((x, i) => <i key={i} style={{ animationDelay: `${i * 0.18}s` }}>{x}</i>)}</div>
-      <p className="cl-lobby__ask">Join on an iPad, then put it at the side as a station. Left over? Tap your name there and get {need} right.</p>
+      <p className="cl-lobby__ask">{byCode ? 'Type the code and your name goes on every station. Then put a few iPads at the side.' : 'Join on an iPad, then put it at the side as a station.'} Left over? Tap your name there and get {need} right.</p>
     </>
   );
 }
