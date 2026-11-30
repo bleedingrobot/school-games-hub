@@ -1,7 +1,7 @@
 # Maths Assessments plan
 
 **Status:** stage 1 (content + preview) live, PR #1080, 1 Dec 2026; James answered the main review questions the same day (below).
-Stage 2 (picker + live run), 1 Dec 2026: migration `20261201072712_assessments_live.sql`. Marking is stage 3.
+Stage 2 (picker + live run) live 1 Dec 2026, PR #1081. Stage 3 (marking) 1 Dec 2026. Reports are stage 4.
 
 A teacher runs James's Year 5 or Year 6 progress-marker maths assessment live with the class. Pupils join with a code from the
 Class Live lobby and type or pick answers; paper parts go on a printed sheet. The app marks what it can, the teacher marks the
@@ -56,6 +56,29 @@ Progress markers. The full brief is James's prompt (kept outside the repo); its 
   only see progress here (answers come in stage 3).
 - Tests: `shared/assessments/sitting.test.ts` (rules, 1), `src/assessments/PupilSitting.test.tsx` (pupil screen, 1),
   `supabase/tests/database/assessments_live.test.sql`.
+
+## Stage 3: marking (1 Dec 2026)
+
+- **Auto-marker** (`shared/assessments/marking.ts`, fixed rules): numbers with spaces or commas, ".45", "$16.25", units
+  optional unless the key needs them and converted within length, mass and volume (75 mm = 7.5 cm, 1750 g = 1.75 kg),
+  degree/area/volume units in any spelling, × and x, ÷ and /, number sentences either way round, equivalent fractions only
+  where the key says so (whole-number fractions only: "3.5/10" is a known slip), probabilities as fraction, decimal or %,
+  angle ranges, times (am/pm needed when the key has it) and durations in any common form, words and yes/no without case,
+  spaces or hyphens, lists and pairs in any order (repeats count). Every key answer marks right and every known wrong answer
+  is flagged (a test checks the whole content).
+- **Part marks**: James's cut-offs (`markFromBoxes`); any-order parts count a repeated answer once; make-your-own parts by
+  rule. Teacher and paper parts, and any box with nothing to check against, are "Waiting for teacher marking", never wrong.
+  A blank teacher part is Not answered.
+- **When it marks**: the review screen marks every answer as it loads (the same rules every time) and keeps the app's marks
+  and the misconceptions found (`assessment_marks.auto`, `.flags`, written only when they change), for the reports.
+- **Review screen** (`?mark=<sitting>`, `MarkingScreen.tsx`, full window): by question across the class or by child; each card
+  has the pupil's answer box by box (✓ ✗ ?), the key, the marking notes, misconceptions flagged, and Correct / Partly / Not yet
+  / Not answered. A teacher mark overrides the app's ("Use the app's mark" takes it back); paper parts are marked here from
+  the sheets. "Only ones to mark" filters to what's waiting. Reached from "Mark answers" on Maths > Assessments (the class's
+  sittings from the last 120 days) and from the teacher screen while it runs.
+- DB: migration `20261201090001_assessments_marking.sql` (`assessment_marks`; `assessment_class_marking`,
+  `assessment_review`, `assessment_record_auto`, `assessment_set_mark`), test `assessments_marking.test.sql`.
+- Tests: `shared/assessments/marking.test.ts` (2), `src/assessments/MarkingScreen.test.tsx` (1).
 
 ## Cut-offs (agreed by James, 1 Dec 2026)
 
