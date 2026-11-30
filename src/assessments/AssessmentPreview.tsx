@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { ASSESSMENTS, allParts, canBePaper, markerInfo, modeIn, modesFor, paperSheetParts, partLabel, strandOf, type Selection } from '../../shared/assessments';
 import { effectiveSelection, leftOut, pickSummary, type LeaveOut } from '../../shared/assessments/sitting';
 import type { AnswerBox, Assessment, Part, PartMode, Question, Strand } from '../../shared/assessments/types';
@@ -241,7 +241,12 @@ function AssessmentPicker({ classId }: { classId: string }) {
               {s.open ? ' (still running)' : ''}.{' '}
               <button type="button" className="button button--primary" onClick={() => setParams({ a: s.assessment, mark: String(s.id) })}>
                 Mark
-              </button>
+              </button>{' '}
+              {s.pupils > 0 && (
+                <Link className="button" to={`../markers?assessment=${s.id}`} relative="path">
+                  Report
+                </Link>
+              )}
             </p>
           ))}
         </details>

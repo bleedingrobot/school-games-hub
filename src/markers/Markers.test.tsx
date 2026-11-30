@@ -8,6 +8,11 @@ import { ProgressMarkers } from './Markers';
 
 const data = vi.hoisted(() => ({ fetchSchoolPupils: vi.fn(), fetchMarkerReport: vi.fn() }));
 vi.mock('../data/markerReport', () => data);
+// The maths assessment column and report list (stage 4): one made-up assessment result.
+vi.mock('../assessments/markerColumn', () => ({
+  loadAssessmentColumn: vi.fn(async () => ({ 'MA.Y4.3': { level: 'some', label: 'Some evidence towards', title: 'Year 4 check', when: '2026-12-01T00:00:00Z', parts: [{ label: 'Question 3(a)', mark: 'Correct' }] } })),
+}));
+vi.mock('../assessments/data', () => ({ fetchSchoolSittings: vi.fn(async () => []) }));
 vi.mock('../teacher/TeacherClass', () => ({ useTeacherClass: () => ({ classId: 'class-1', ready: true }) }));
 
 it('lets a teacher pick any pupil in the school and shows the evidence for each marker, and the markers with none', async () => {
@@ -33,6 +38,9 @@ it('lets a teacher pick any pupil in the school and shows the evidence for each 
   const tables = within(own).getByRole('article', { name: 'Y4.3' });
   expect(within(tables).getByText('Evidence towards: strong on 1 of 9 steps')).toBeInTheDocument();
   expect(within(tables).getByText(/18 of 18 facts secure · 54 answers, 100% right · last 20 Nov/)).toBeInTheDocument();
+  // The assessment column sits beside the game evidence, in its own words.
+  expect(await within(tables).findByText('Some evidence towards')).toBeInTheDocument();
+  expect(within(within(own).getByRole('article', { name: 'Y4.5' })).getByText('Not assessed')).toBeInTheDocument();
   expect(within(within(own).getByRole('article', { name: 'Y4.5' })).getByText('No evidence yet')).toBeInTheDocument();
   expect(within(within(own).getByRole('article', { name: 'Y4.14' })).getByText('No step counts as direct evidence')).toBeInTheDocument();
   // Other years are left off until the box is ticked, and then show only where there is evidence.

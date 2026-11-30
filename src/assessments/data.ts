@@ -5,6 +5,7 @@
  */
 import type { PartMode } from '../../shared/assessments/types';
 import { MARKS, type AutoMark, type Flag, type Mark } from '../../shared/assessments/marking';
+import type { SittingData } from '../../shared/assessments/report';
 import { readAnswers, type PartAnswer } from '../../shared/assessments/sitting';
 import { supabase } from '../lib/supabase';
 import { FriendlyError } from '../data/profile';
@@ -306,4 +307,87 @@ export async function recordAutoMarks(sitting: number, rows: { pupil: string; pa
 export async function setTeacherMark(sitting: number, pupil: string, part: string, mark: Mark | null): Promise<void> {
   const { error } = await supabase.rpc('assessment_set_mark', { target: sitting, who: pupil, part_id: part, new_mark: mark });
   if (error) fail(error, 'That mark wasn’t saved. Try again.');
+}
+
+// ---- Reports (stage 4) ----
+
+const teacherMarks = (v: unknown): Record<string, Mark> => {
+  const out: Record<string, Mark> = {};
+  if (v && typeof v === 'object') for (const [part, m] of Object.entries(v as Record<string, unknown>)) if (markOf(m)) out[part] = markOf(m)!;
+  return out;
+};
+
+export interface ReportData extends SittingData {
+  open: boolean;
+  className: string | null;
+}
+
+/** One sitting's report. Any teacher at the school; a view of a pupil they don't teach is logged. */
+export async function fetchReport(sitting: number): Promise<ReportData> {
+  const { data, error } = await supabase.rpc('assessment_report', { target: sitting });
+  if (error || !data || typeof data !== 'object') fail(error, 'We couldn’t load the report.');
+  const d = data as Record<string, unknown>;
+  const answers: Record<string, Record<string, PartAnswer>> = {};
+  for (const [pupil, a] of Object.entries((d.answers as Record<string, unknown>) ?? {})) answers[pupil] = readAnswers(a);
+  const teacher: Record<string, Record<string, Mark>> = {};
+  for (const [pupil, m] of Object.entries((d.teacher as Record<string, unknown>) ?? {})) teacher[pupil] = teacherMarks(m);
+  return {
+    id: Number(d.id),
+    assessment: assessmentOf(d.assessment),
+    openedAt: text(d.openedAt),
+    open: d.open === true,
+    className: typeof d.className === 'string' ? d.className : null,
+    chosen: ids(d.chosen),
+    modes: modesOf(d.modes),
+    pupils: (Array.isArray(d.pupils) ? (d.pupils as Record<string, unknown>[]) : []).map((p) => ({
+      id: text(p.id),
+      name: text(p.name) || 'A pupil',
+      realName: text(p.realName),
+      handedInAt: typeof p.handedInAt === 'string' ? p.handedInAt : null,
+      classes: ids(p.classes),
+    })),
+    answers,
+    teacher,
+  };
+}
+
+export interface SchoolSitting {
+  id: number;
+  assessment: 'y5' | 'y6';
+  openedAt: string;
+  open: boolean;
+  className: string | null;
+  mine: boolean;
+  pupils: number;
+}
+
+/** Every sitting at the school with pupils in it, the last year, newest first. */
+export async function fetchSchoolSittings(): Promise<SchoolSitting[]> {
+  const { data, error } = await supabase.rpc('assessment_school_sittings');
+  if (error || !Array.isArray(data)) fail(error, 'We couldn’t load the assessments.');
+  return (data as Record<string, unknown>[]).map((s) => ({
+    id: Number(s.id),
+    assessment: assessmentOf(s.assessment),
+    openedAt: text(s.openedAt),
+    open: s.open === true,
+    className: typeof s.className === 'string' ? s.className : null,
+    mine: s.mine === true,
+    pupils: Number(s.pupils) || 0,
+  }));
+}
+
+/** A pupil's assessments for their column in the progress marker report (only their own answers and marks). */
+export async function fetchPupilAssessments(pupil: string): Promise<SittingData[]> {
+  const { data, error } = await supabase.rpc('teacher_assessment_results', { student: pupil });
+  if (error || !Array.isArray(data)) fail(error, 'We couldn’t load this pupil’s assessments.');
+  return (data as Record<string, unknown>[]).map((s) => ({
+    id: Number(s.id),
+    assessment: assessmentOf(s.assessment),
+    openedAt: text(s.openedAt),
+    chosen: ids(s.chosen),
+    modes: modesOf(s.modes),
+    pupils: [{ id: pupil, name: '', realName: '', handedInAt: typeof s.handedInAt === 'string' ? s.handedInAt : null }],
+    answers: { [pupil]: readAnswers(s.answers) },
+    teacher: { [pupil]: teacherMarks(s.teacher) },
+  }));
 }
