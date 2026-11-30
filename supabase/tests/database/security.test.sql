@@ -113,7 +113,8 @@ $$, array[
   'my_year', 'set_my_year', 'teacher_student_years', 'teacher_set_student_year', 'class_years',
   'maths_help_opened', 'maths_help_cancel', 'teacher_help_uses',
   'maths_feedback_add', 'maths_feedback_list', 'maths_feedback_set_status',
-  'teacher_pulse'
+  'teacher_pulse',
+  'assessment_selections_mine', 'assessment_selection_save', 'assessment_selection_delete', 'assessment_open', 'assessment_class_sittings', 'assessment_teacher_view', 'assessment_end', 'assessment_join', 'assessment_mine', 'assessment_save', 'assessment_hand_in'
 ], 'signed-in users can call only this list of functions (each checks who is asking)');
 
 select is_empty($$

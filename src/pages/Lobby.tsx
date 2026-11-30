@@ -42,6 +42,16 @@ async function showdownRoomFor(code: string): Promise<number | null> {
   }
 }
 
+/** The open maths assessment of the pupil's school with this code (joining it), or null (also when it can't be read). */
+async function assessmentFor(code: string): Promise<number | null> {
+  try {
+    const { joinAssessment } = await import('../assessments/data');
+    return (await joinAssessment(code))?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * How often the list of open games refreshes while the lobby is open. Each refresh used to be
  * about ten requests, so with a whole class in the lobby 5 seconds was too much for the database
@@ -196,8 +206,13 @@ export function Lobby() {
     // A 4-digit code is a Class Live game on the big screen (joining late, or a lobby game): Class Live joins it.
     const digits = code.replace(/\s/g, '');
     if (/^\d{4}$/.test(digits)) {
-      // ... or their class's Class Showdown battle, for a pupil who missed its pop-up (the code on its big screen).
-      void showdownRoomFor(digits).then((room) => navigate(room ? `/showdown?room=${room}` : `/classlive?code=${digits}`));
+      // ... or their class's Class Showdown battle, for a pupil who missed its pop-up (the code on its big screen), or a
+      // maths assessment their teacher started (docs/ASSESSMENTS-PLAN.md: same code box, code only).
+      void showdownRoomFor(digits).then(async (room) => {
+        if (room) return navigate(`/showdown?room=${room}`);
+        const sitting = await assessmentFor(digits);
+        navigate(sitting ? `/assessment/${sitting}` : `/classlive?code=${digits}`);
+      });
       return;
     }
     const tidy = normaliseCode(code);
@@ -931,13 +946,14 @@ export function Lobby() {
         />
       )}
 
-      {boardsOpen && (
+      {/* Always here: a teacher's 4-digit code (Class Live, an assessment) works even with friend games off. */}
+      {(
         <section className="panel lobby-code" aria-labelledby="join-title">
           <h2 id="join-title" className="panel__title">
             Join with a code
           </h2>
               <form className="code-form" onSubmit={joinWithCode}>
-                <label htmlFor="game-code">Type the code your friend gives you</label>
+                <label htmlFor="game-code">Type the code your friend or your teacher gives you</label>
                 <input
                   id="game-code"
                   className="code-form__input"

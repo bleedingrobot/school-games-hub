@@ -1,4 +1,5 @@
 /** Pieces shared by the assessment screens: mode badges and a question's table. */
+import type { ReactNode } from 'react';
 import type { AnswerBox, PartMode, Question, QuestionTable } from '../../shared/assessments/types';
 
 export const MODE_LABEL: Record<PartMode, string> = {
@@ -23,10 +24,10 @@ export function boxAnswer(b: AnswerBox): string {
 }
 
 /**
- * A question's table. A cell that is a box shows `fill(boxId)`: the key's answer on the preview, an input in stage 2, or
+ * A question's table. A cell that is a box shows `fill(boxId)`: the key's answer on the preview, an input on the pupil's screen, or
  * nothing on the paper sheet.
  */
-export function TableView({ question, table, fill }: { question: Question; table: QuestionTable; fill: (boxId: string) => string }) {
+export function TableView({ question, table, fill }: { question: Question; table: QuestionTable; fill: (boxId: string) => ReactNode }) {
   const known = new Set(question.parts.flatMap((p) => p.boxes.map((b) => b.id)));
   const cell = (c: QuestionTable['rows'][number][number], key: number, head: boolean) => {
     if (typeof c === 'string') {

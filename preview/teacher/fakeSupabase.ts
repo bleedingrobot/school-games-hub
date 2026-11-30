@@ -167,7 +167,58 @@ const myQuest = () => {
 };
 world.jobs.my_class_quest = myQuest();
 
+// ---- Maths Assessments (docs/ASSESSMENTS-PLAN.md stage 2): made-up picks, one sitting and made-up pupils ---------------------
+const asmtPicks: Row[] = [{ id: 1, assessment: 'y5', name: 'Number check', chosen: ['Y5.Q1a', 'Y5.Q1b', 'Y5.Q3a', 'Y5.Q5a', 'Y5.Q13a'], modes: { 'Y5.Q5a': 'paper' }, updatedAt: new Date().toISOString() }];
+const asmtSitting: Row = { id: 41, assessment: 'y5', code: '4821', open: true, chosen: ['Y5.Q1a', 'Y5.Q1b', 'Y5.Q2d', 'Y5.Q5a', 'Y5.Q13a', 'Y5.Q16b', 'Y5.Q18a', 'Y5.Q27a'], modes: { 'Y5.Q5a': 'paper' } };
+const asmtAnswers: Record<string, unknown> = {};
+const asmtAgo = (s: number) => new Date(Date.now() - s * 1000).toISOString();
+const assessmentAnswers: Record<string, (a: Row) => unknown> = {
+  assessment_selections_mine: () => asmtPicks,
+  assessment_selection_save: (a) => {
+    const id = a.sel ?? asmtPicks.length + 1;
+    const row = { id, assessment: a.assessment, name: a.sel_name, chosen: a.chosen, modes: a.modes, updatedAt: new Date().toISOString() };
+    const i = asmtPicks.findIndex((p) => p.id === id);
+    if (i >= 0) asmtPicks[i] = row;
+    else asmtPicks.unshift(row);
+    return id;
+  },
+  assessment_selection_delete: (a) => {
+    const i = asmtPicks.findIndex((p) => p.id === a.sel);
+    if (i >= 0) asmtPicks.splice(i, 1);
+    return null;
+  },
+  assessment_open: (a) => {
+    Object.assign(asmtSitting, { assessment: a.assessment, chosen: a.chosen, modes: a.modes, open: true });
+    return { id: 41, code: '4821' };
+  },
+  assessment_class_sittings: () => [{ id: 41, assessment: asmtSitting.assessment, code: '4821', open: asmtSitting.open, openedAt: asmtAgo(600), parts: (asmtSitting.chosen as string[]).length, pupils: 4, mine: true }],
+  assessment_teacher_view: () => ({
+    ...asmtSitting, openedAt: asmtAgo(600),
+    pupils: [
+      { id: 'a', name: 'Speedy Otter 27', realName: 'ana.m', answered: 8, atPart: 'Y5.Q27a', seenAt: asmtAgo(20), handedInAt: asmtAgo(10) },
+      { id: 'b', name: 'Brave Kea 4', realName: 'ben.t', answered: 5, atPart: 'Y5.Q13a', seenAt: asmtAgo(5), handedInAt: null },
+      { id: 'c', name: 'Clever Tui 12', realName: 'cara.w', answered: 2, atPart: 'Y5.Q2d', seenAt: asmtAgo(200), handedInAt: null },
+      { id: 'd', name: 'Happy Weta 9', realName: 'dev.p', answered: 0, atPart: null, seenAt: asmtAgo(3), handedInAt: null },
+    ],
+  }),
+  assessment_end: () => {
+    asmtSitting.open = false;
+    return null;
+  },
+  assessment_join: (a) => (a.join_code === '4821' ? asmtPupil() : null),
+  assessment_mine: () => asmtPupil(),
+  assessment_save: (a) => {
+    if (a.part) asmtAnswers[String(a.part)] = a.answer ?? undefined;
+    return asmtSitting.open ? 'ok' : 'closed';
+  },
+  assessment_hand_in: () => 'ok',
+};
+function asmtPupil() {
+  return { id: 41, assessment: asmtSitting.assessment, chosen: asmtSitting.chosen, modes: asmtSitting.modes, open: asmtSitting.open, handedIn: false, atPart: null, answers: Object.fromEntries(Object.entries(asmtAnswers).filter(([, v]) => v)) };
+}
+
 const answers: Record<string, (a: Row) => unknown> = {
+  ...assessmentAnswers,
   my_class_quest: () => myQuest(),
   teacher_class_quests: (a) => teacherQuests(a.which ? String(a.which) : undefined),
   teacher_start_class_quest: (a) => {

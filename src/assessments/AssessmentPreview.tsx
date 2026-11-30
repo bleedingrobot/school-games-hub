@@ -1,29 +1,49 @@
 /**
- * Maths > Assessments (/teacher/:classId/maths/assessments): stage 1 of the maths assessments (docs/ASSESSMENTS-PLAN.md).
- * A teacher-only look at both assessments: every part with its mode, marker, answer, accepted answers, the misconception
- * each wrong choice catches, and the marking notes. Parts can be ticked on or off and switched mode, and the paper sheet is
- * made from exactly those choices. Nothing is saved yet and nothing runs live: that is stage 2.
+ * Maths > Assessments (/teacher/:classId/maths/assessments; docs/ASSESSMENTS-PLAN.md). Stage 1: every part of both
+ * assessments with its mode, marker, answer, accepted answers, the misconception each wrong choice catches and the
+ * marking notes. Stage 2: the teacher's pick (parts, questions, markers, strands; modes; "leave out" switches; saved
+ * choices), the paper sheet made from it, and Start, which runs it live (?run=<sitting>, TeacherRun.tsx).
  *
  * ?a=y5|y6 picks the assessment. ?print=1 opens straight into print mode (the sheet only), ?print=all with every part that
  * can go on paper switched to paper: used to make the sample PDF.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { ASSESSMENTS, allParts, canBePaper, markerInfo, modeIn, modesFor, paperSheetParts, partLabel, strandOf, type Selection } from '../../shared/assessments';
-import type { AnswerBox, Assessment, Part, PartMode, Question } from '../../shared/assessments/types';
+import { effectiveSelection, leftOut, pickSummary, type LeaveOut } from '../../shared/assessments/sitting';
+import type { AnswerBox, Assessment, Part, PartMode, Question, Strand } from '../../shared/assessments/types';
+import { deletePick, fetchClassSittings, fetchSavedPicks, openSitting, savePick, type SavedPick, type SittingRow } from './data';
+import { TeacherRun } from './TeacherRun';
 import { Diagram } from './diagrams';
 import { PaperSheet, PRINT_NOTE } from './PaperSheet';
 import { boxAnswer, MODE_LABEL, ModeBadge, TableView } from './parts';
 import './assessments.css';
 
 const PRINTING = 'asmt-printing';
+const STRANDS: Strand[] = ['Number', 'Algebra', 'Measurement', 'Geometry', 'Statistics', 'Probability'];
 
 function everyPart(a: Assessment): Set<string> {
   return new Set(allParts(a).map((r) => r.part.id));
 }
 
 export function AssessmentPreview() {
+  const { classId = '' } = useParams<{ classId: string }>();
+  const [params, setParams] = useSearchParams();
+  const run = Number(params.get('run'));
+  if (Number.isSafeInteger(run) && run > 0) {
+    return <TeacherRun sitting={run} onBack={() => setParams({ a: params.get('a') ?? 'y5' }, { replace: true })} />;
+  }
+  return <AssessmentPicker classId={classId} />;
+}
+
+const NO_LEAVE: LeaveOut = { marking: false, paper: false };
+
+/**
+ * The picker: tick parts, whole questions, markers or strands; switch modes; the two "leave out" switches; the running
+ * summary; saved choices; the paper sheet; and Start, which gives the class a join code.
+ */
+function AssessmentPicker({ classId }: { classId: string }) {
   const [params, setParams] = useSearchParams();
   const assessment = ASSESSMENTS.find((a) => a.id === params.get('a')) ?? ASSESSMENTS[0];
   const printParam = params.get('print');
@@ -31,18 +51,28 @@ export function AssessmentPreview() {
   const [modes, setModes] = useState<Record<string, PartMode>>(() =>
     printParam === 'all' ? Object.fromEntries(allParts(assessment).filter((r) => canBePaper(r.part)).map((r) => [r.part.id, 'paper' as PartMode])) : {},
   );
+  const [leave, setLeave] = useState<LeaveOut>(NO_LEAVE);
+  // A saved choice for the other year: applied once that year has loaded.
+  const waiting = useRef<SavedPick | null>(null);
+  const [usingPick, setUsingPick] = useState<SavedPick | null>(null);
   useEffect(() => {
+    const pick = waiting.current;
+    waiting.current = null;
+    if (pick && pick.assessment === assessment.id) {
+      setChosen(new Set(pick.chosen));
+      setModes(pick.modes);
+      setLeave(NO_LEAVE);
+      return;
+    }
     setChosen(everyPart(assessment));
+    setUsingPick(null);
     if (printParam !== 'all') setModes({});
   }, [assessment, printParam]);
 
   const selection: Selection = useMemo(() => ({ chosen, modes }), [chosen, modes]);
-  const sheet = useMemo(() => paperSheetParts(assessment, selection), [assessment, selection]);
-  const counts = useMemo(() => {
-    const c: Record<PartMode, number> = { auto: 0, choice: 0, teacher: 0, paper: 0 };
-    for (const { part } of allParts(assessment)) if (chosen.has(part.id)) c[modeIn(selection, part)]++;
-    return c;
-  }, [assessment, chosen, selection]);
+  const effective = useMemo(() => effectiveSelection(assessment, selection, leave), [assessment, selection, leave]);
+  const sheet = useMemo(() => paperSheetParts(assessment, effective), [assessment, effective]);
+  const summary = useMemo(() => pickSummary(assessment, effective), [assessment, effective]);
 
   // Print mode: only the sheet prints (see assessments.css).
   useEffect(() => {
@@ -69,19 +99,115 @@ export function AssessmentPreview() {
     });
   const setMode = (part: Part, mode: PartMode) => setModes((old) => ({ ...old, [part.id]: mode }));
 
-  const total = chosen.size;
+  // ---- Saved choices ----
+  const [saved, setSaved] = useState<SavedPick[] | null>(null);
+  const [name, setName] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const loadSaved = useCallback(() => {
+    fetchSavedPicks().then(setSaved, () => setSaved([]));
+  }, []);
+  useEffect(loadSaved, [loadSaved]);
+  const pickNow = (): Omit<SavedPick, 'id'> => ({
+    assessment: assessment.id,
+    name: name.trim(),
+    chosen: [...effective.chosen],
+    modes: { ...(effective.modes ?? {}) },
+  });
+  const use = (pick: SavedPick) => {
+    setUsingPick(pick);
+    setName(pick.name);
+    setNote(`Using “${pick.name}”.`);
+    if (pick.assessment === assessment.id) {
+      setChosen(new Set(pick.chosen));
+      setModes(pick.modes);
+      setLeave(NO_LEAVE);
+    } else {
+      waiting.current = pick;
+      setParams({ a: pick.assessment }, { replace: true });
+    }
+  };
+  const store = async (asNew: boolean) => {
+    if (!name.trim()) {
+      setNote('Type a name for it first.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const now = pickNow();
+      const id = await savePick(asNew ? null : (usingPick?.id ?? null), now);
+      setUsingPick({ id, ...now });
+      setNote(`Saved “${now.name}”.`);
+      loadSaved();
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : 'We couldn’t save that.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async (pick: SavedPick) => {
+    setBusy(true);
+    try {
+      await deletePick(pick.id);
+      if (usingPick?.id === pick.id) setUsingPick(null);
+      setNote(`Deleted “${pick.name}”.`);
+      loadSaved();
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : 'We couldn’t delete that.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // ---- Running it ----
+  const [sittings, setSittings] = useState<SittingRow[]>([]);
+  useEffect(() => {
+    if (!classId) return;
+    fetchClassSittings(classId).then(setSittings, () => setSittings([]));
+  }, [classId]);
+  const [starting, setStarting] = useState(false);
+  const [startProblem, setStartProblem] = useState('');
+  const start = async () => {
+    setStarting(true);
+    setStartProblem('');
+    try {
+      const { id } = await openSitting(classId, assessment.id, [...effective.chosen], { ...(effective.modes ?? {}) });
+      setParams({ a: assessment.id, run: String(id) });
+    } catch (e) {
+      setStartProblem(e instanceof Error ? e.message : 'We couldn’t start it. Try again.');
+      setStarting(false);
+    }
+  };
+
   const noPaper = sheet.length === 0;
+  const running = sittings.filter((s) => s.open);
+  const markerName = (id: string) => {
+    const strand = markerInfo(id)?.strand;
+    return strand ? `${id} (${strand})` : id;
+  };
 
   return (
     <section className="panel asmt" aria-labelledby="asmt-title">
       <h2 id="asmt-title" className="panel__title">
-        Assessments <span className="asmt__stage">preview</span>
+        Assessments
       </h2>
       <p className="asmt__intro">
-        The Year 5 and Year 6 maths assessments, part by part: how each part is answered, its progress marker, the answer, and for multiple choice the misconception
-        each wrong option catches. Tick parts on or off to see the paper sheet change. Running an assessment with a class comes next; nothing here is saved or
-        shown to pupils.
+        Pick the parts of the Year 5 or Year 6 maths assessment to use, then start it: pupils type the code in the Lobby and answer on their iPads or
+        Chromebooks. They never see marks. Each part below shows how it is answered, its answer and, for multiple choice, the misconception each wrong option catches.
       </p>
+
+      {running.length > 0 && (
+        <div className="asmt-running" role="status">
+          {running.map((s) => (
+            <p key={s.id}>
+              <strong>Running now:</strong> {s.assessment === 'y6' ? 'Year 6' : 'Year 5'}, code <strong>{s.code}</strong>, {s.pupils} joined.{' '}
+              <button type="button" className="button button--primary" onClick={() => setParams({ a: s.assessment, run: String(s.id) })}>
+                Open the teacher screen
+              </button>
+            </p>
+          ))}
+        </div>
+      )}
 
       <div className="asmt__years" role="tablist" aria-label="Assessment">
         {ASSESSMENTS.map((a) => (
@@ -98,13 +224,88 @@ export function AssessmentPreview() {
         ))}
       </div>
 
-      <div className="asmt__summary" aria-live="polite">
-        <strong>{total} parts chosen:</strong>
-        {(Object.keys(MODE_LABEL) as PartMode[]).map((m) => (
-          <span key={m}>
-            <ModeBadge mode={m} /> {counts[m]}
+      <div className="asmt-saved">
+        <span className="asmt-saved__label">Saved choices:</span>
+        {saved === null ? (
+          <span>Loading…</span>
+        ) : saved.length === 0 ? (
+          <span className="asmt-saved__none">none yet</span>
+        ) : (
+          <ul className="asmt-saved__list">
+            {saved.map((p) => (
+              <li key={p.id} className={usingPick?.id === p.id ? 'asmt-saved__item asmt-saved__item--on' : 'asmt-saved__item'}>
+                <button type="button" className="asmt-saved__use" onClick={() => use(p)} disabled={busy}>
+                  {p.name}{' '}
+                  <small>
+                    {p.assessment === 'y6' ? 'Y6' : 'Y5'} · {p.chosen.length} parts
+                  </small>
+                </button>
+                <button type="button" className="asmt-saved__delete" onClick={() => void remove(p)} disabled={busy} aria-label={`Delete ${p.name}`}>
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <label className="asmt-saved__name">
+          Name <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. Term 4 number check" />
+        </label>
+        {usingPick && usingPick.assessment === assessment.id && (
+          <button type="button" className="button button--light" disabled={busy} onClick={() => void store(false)}>
+            Save changes
+          </button>
+        )}
+        <button type="button" className="button button--light" disabled={busy || summary.parts === 0} onClick={() => void store(true)}>
+          Save as new
+        </button>
+        {note && (
+          <span className="asmt-saved__note" role="status">
+            {note}
           </span>
-        ))}
+        )}
+      </div>
+
+      <div className="asmt-switches">
+        <label className="asmt-check">
+          <input type="checkbox" checked={leave.marking} onChange={(e) => setLeave((l) => ({ ...l, marking: e.target.checked }))} />
+          Leave out questions I’d have to mark
+        </label>
+        <label className="asmt-check">
+          <input type="checkbox" checked={leave.paper} onChange={(e) => setLeave((l) => ({ ...l, paper: e.target.checked }))} />
+          Leave out the paper questions
+        </label>
+      </div>
+
+      <div className="asmt-strands" aria-label="Whole strands">
+        <span className="asmt-saved__label">Strands:</span>
+        {STRANDS.map((strand) => {
+          const ids = allParts(assessment)
+            .filter((r) => strandOf(r.question) === strand)
+            .map((r) => r.part.id);
+          if (!ids.length) return null;
+          return (
+            <label key={strand} className="asmt-check asmt-strand">
+              <input type="checkbox" checked={ids.every((id) => chosen.has(id))} onChange={(e) => toggle(ids, e.target.checked)} />
+              {strand}
+            </label>
+          );
+        })}
+      </div>
+
+      <div className="asmt__summary" aria-live="polite">
+        <strong>{summary.parts} parts chosen:</strong>
+        <span>
+          <ModeBadge mode="auto" /> {summary.auto}
+        </span>
+        <span>
+          <ModeBadge mode="choice" /> {summary.choice}
+        </span>
+        <span>
+          <ModeBadge mode="teacher" /> {summary.teacher}
+        </span>
+        <span>
+          <ModeBadge mode="paper" /> {summary.paper}
+        </span>
         <button type="button" className="button button--light" onClick={() => setChosen(everyPart(assessment))}>
           All on
         </button>
@@ -112,6 +313,15 @@ export function AssessmentPreview() {
           All off
         </button>
       </div>
+      <p className="asmt__summary-line">
+        Marked by the app: <strong>{summary.auto + summary.choice}</strong>. For you to mark: <strong>{summary.teacher}</strong> typed and{' '}
+        <strong>{summary.paper}</strong> on paper.
+      </p>
+      {summary.noEvidence.length > 0 && (
+        <p className="asmt__gaps">
+          <strong>No evidence this time for:</strong> {summary.noEvidence.map(markerName).join(', ')}
+        </p>
+      )}
 
       <div className="asmt__print">
         <button type="button" className="button button--primary" onClick={print} disabled={noPaper} aria-describedby="asmt-print-why">
@@ -120,6 +330,18 @@ export function AssessmentPreview() {
         <span id="asmt-print-why" className="asmt__print-why">
           {noPaper ? 'No paper parts are chosen, so there is nothing to print.' : PRINT_NOTE}
         </span>
+      </div>
+
+      <div className="asmt-start">
+        <button type="button" className="button button--primary asmt-start__go" disabled={starting || summary.parts === 0 || !classId} onClick={() => void start()}>
+          {starting ? 'Starting…' : `Start with the class (${summary.parts} parts)`}
+        </button>
+        <span className="asmt__print-why">You get a code; pupils type it in the Lobby. One sitting: it ends when you end it.</span>
+        {startProblem && (
+          <p className="asmt-run__problem" role="alert">
+            {startProblem}
+          </p>
+        )}
       </div>
 
       {!noPaper && (
@@ -144,7 +366,7 @@ export function AssessmentPreview() {
               <span className="asmt-marker__text">{info?.text}</span>
             </header>
             {questions.map((q) => (
-              <QuestionCard key={q.n} assessment={assessment} question={q} chosen={chosen} selection={selection} toggle={toggle} setMode={setMode} />
+              <QuestionCard key={q.n} assessment={assessment} question={q} chosen={chosen} selection={selection} leave={leave} toggle={toggle} setMode={setMode} />
             ))}
           </section>
         );
@@ -165,6 +387,7 @@ function QuestionCard({
   question,
   chosen,
   selection,
+  leave,
   toggle,
   setMode,
 }: {
@@ -172,6 +395,7 @@ function QuestionCard({
   question: Question;
   chosen: Set<string>;
   selection: Selection;
+  leave: LeaveOut;
   toggle: (ids: string[], on: boolean) => void;
   setMode: (part: Part, mode: PartMode) => void;
 }) {
@@ -195,12 +419,13 @@ function QuestionCard({
       {question.table && <TableView question={question} table={question.table} fill={key} />}
       {question.parts.map((part) => {
         const mode = modeIn(selection, part);
-        const on = chosen.has(part.id);
+        const out = chosen.has(part.id) && leftOut(selection, part, leave);
+        const on = chosen.has(part.id) && !out;
         return (
           <div key={part.id} className={`asmt-part${on ? '' : ' asmt-part--off'}`}>
             <div className="asmt-part__head">
               <label className="asmt-check">
-                <input type="checkbox" checked={on} onChange={(e) => toggle([part.id], e.target.checked)} aria-label={`Use ${partLabel(question, part)}`} />
+                <input type="checkbox" checked={chosen.has(part.id)} onChange={(e) => toggle([part.id], e.target.checked)} aria-label={`Use ${partLabel(question, part)}`} />
                 <strong>{part.id}</strong>
               </label>
               <ModeBadge mode={mode} />
@@ -217,6 +442,7 @@ function QuestionCard({
                   </select>
                 </label>
               )}
+              {out && <span className="asmt-part__out">Left out by a switch above</span>}
               <span className="asmt-part__marker">{question.marker}</span>
             </div>
             <p className="asmt-part__text">
