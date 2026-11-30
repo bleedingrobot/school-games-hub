@@ -1,4 +1,5 @@
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
 /**
  * Toon Flap covers the whole window, over the hub's bar (James, 18 Nov 2026: like Star Trader), so the way back to
@@ -15,6 +16,7 @@ export function HubButtons() {
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="tf-sr">Sound</span>
       </button>
+      <PhoneFullScreenButton className="tf-btn tf-btn--ghost tf-hubbtn" />
     </span>
   );
 }
