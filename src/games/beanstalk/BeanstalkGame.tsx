@@ -22,6 +22,7 @@ import { finishBand } from '../../../shared/kit/finishBand';
 import { finishLine, homeLine, PART_BREAK, VOICE_FOLDER } from './voiceLines';
 import { WORDS } from './words';
 import './beanstalk.css';
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
 /** This game talks unless it's turned off (James, 4 Nov 2026): most of its players can't read yet. Remembered on this device. */
 const VOICE_KEY = 'beanstalk-voice';
@@ -158,7 +159,7 @@ export function BeanstalkGame({ backend, onExit, signpost, extra }: Props) {
       <div className="bs-bar">
         {onExit && (
           <button type="button" className="bs-voice" data-key={screen.kind === 'play' ? undefined : 'esc'} onClick={onExit}>
-            <span aria-hidden="true">🏠</span> {WORDS.home}
+            <span aria-hidden="true">🏠</span> <span className="bs-voice__words">{WORDS.home}</span>
           </button>
         )}
         <button
@@ -169,9 +170,10 @@ export function BeanstalkGame({ backend, onExit, signpost, extra }: Props) {
         </button>
         {voice.available && (
           <button type="button" className="bs-voice" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)}>
-            <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
+            <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> <span className="bs-voice__words">{voice.on ? WORDS.voiceOn : WORDS.voiceOff}</span>
           </button>
         )}
+        <PhoneFullScreenButton className="bs-voice bs-voice--round" />
       </div>
       {body}
       {extra?.({ reload })}
