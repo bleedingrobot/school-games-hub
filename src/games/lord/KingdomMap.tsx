@@ -1,3 +1,4 @@
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import type { ReactNode } from 'react';
 import { HeroSprite } from './Sprite';
 import { sceneArt } from './art';
@@ -35,6 +36,8 @@ export function KingdomMap({ onGo, dragonReady, forestOpen, heroClass, look, bus
   if (!art.wide) return null;
   return (
     <div className="lord-map">
+      {/* The town and the battles are wide: on a phone Dragon Maths plays best sideways (James, 30 Nov 2026). */}
+      <TurnPhoneCard want="landscape" game="lord" />
       <div className="lord-map__frame">
       <div className="lord-map__scroll">
         {/* The same painting, blurred, behind the map: fills the window's edges when its shape isn't the map's. */}
