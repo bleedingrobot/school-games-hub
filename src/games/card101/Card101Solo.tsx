@@ -40,6 +40,7 @@ import { useCardBacks, type LoadAchievements } from './useCardBacks';
 
 const BIRD_PICTURES = ['kea', 'tui', 'weka'] as const;
 import { Card101Window, NewBacks } from './Window';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import './card101.css';
 
 export interface Card101Player {
@@ -419,6 +420,7 @@ export function Card101Solo({
           backs={backs}
         />
         {help && <Card101Guide onClose={() => setHelp(false)} />}
+        <TurnPhoneCard want="portrait" />
       </Card101Window>
     );
   }
