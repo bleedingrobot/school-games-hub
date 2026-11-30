@@ -377,6 +377,8 @@
     display: flex; align-items: flex-end; gap: 8px; padding: 8px;
   }
   .hp-board__grid { height: 100%; aspect-ratio: 1; }
+  /* The pads and glow-worms move over to make room for it. */
+  .hp-play:has(.hp-board) { padding-left: calc(100vh - 66px + 32px); }
   .hp-board__cell { font-size: 0.7rem; }
   .hp-board__clear { margin-top: 0; }
 }
