@@ -1741,3 +1741,46 @@
   .bm-player--1 { order: 0; }
   .bm-turn__now { grid-column: 1 / -1; order: 3; }
 }
+
+/* ---------- Phones, upright and sideways (James, 30 Nov 2026: Bond Match plays upright on a phone) ---------- */
+/* Upright: the picker is slimmer so the first bonds show on the first screen. */
+@media (max-width: 480px) {
+  .bm-top { flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; }
+  .bm-top .bm-title { padding: 4px 10px 5px; font-size: 1.05rem; white-space: nowrap; }
+  .bm-top .bm-hubbtns { gap: 5px; }
+  .bm-hero { gap: 6px 10px; padding: 10px 12px; }
+  .bm-hero__help { font-size: 0.92rem; line-height: 1.35; }
+  .bm-hero__pip { --bm-pip: 50px; margin: -6px 0 -6px auto; }
+  .bm-setup { gap: 8px; padding: 10px; }
+  .bm-seg__opt { min-height: 58px; padding: 4px; }
+  .bm-seg__icon { font-size: 1.3rem; }
+  .bm-seg__pip { --bm-pip: 2.1rem; }
+}
+/* Sideways: the board fills the left and goes five across for 20 cards; the bar, players and sums sit on the right. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .bm-window--play .bm { padding: 6px 8px; }
+  .bm-window--play .bm-game {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 36%);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+  .bm-window--play .bm-bar { grid-column: 2; grid-row: 1; margin: 0; padding: 5px 6px; gap: 5px; }
+  .bm-window--play .bm-turn { grid-column: 2; grid-row: 2; grid-template-columns: 1fr 1fr; margin: 0; padding: 4px; }
+  .bm-window--play .bm-turn .bm-player--1 { order: 0; }
+  .bm-window--play .bm-turn__now { grid-column: 1 / -1; order: 3; font-size: 0.92rem; }
+  .bm-window--play .bm-board-wrap { grid-column: 1; grid-row: 1 / span 3; min-height: 0; }
+  .bm-window--play .bm-line-row { grid-column: 2; grid-row: 3; align-self: end; width: 100%; --bm-pip-corner: 44px; grid-template-columns: var(--bm-pip-corner) minmax(0, 1fr); }
+  .bm-window--play .bm-line { min-height: 0; }
+  .bm-window--play .bm-line__sum { font-size: 1.2rem; }
+  .bm-window--play .bm-board {
+    --bm-gap: 6px;
+    --bm-card: clamp(44px,
+      min(calc((100cqw - 16px - (var(--bm-cols) - 1) * var(--bm-gap)) / var(--bm-cols)),
+          calc((100cqh - 16px - (var(--bm-rows) - 1) * var(--bm-gap)) / var(--bm-rows))),
+      150px);
+    padding: 8px;
+  }
+  .bm-hero { padding: 8px 14px; }
+  .bm-hero__pip { --bm-pip: 56px; }
+}

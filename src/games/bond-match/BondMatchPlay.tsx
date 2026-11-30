@@ -13,6 +13,7 @@ import { Finish, VersusFinish, type SaveState } from './Finish';
 import { TEXT, type Players } from './strings';
 import type { BondSuggestion } from './suggest';
 import { HubButtons } from './HubButtons';
+import { TurnPhoneCard } from '../../components/PhoneKit';
 import { scene } from './art';
 import './bond-match.css';
 
@@ -106,6 +107,7 @@ export function BondMatchPlay({ makeSeed = randomSeed, mismatchMs, finishMs, sav
         <h1 className="bm-title">{TEXT.name}</h1>
         {screen.name !== 'play' && <HubButtons />}
       </header>
+      {screen.name === 'pick' && <TurnPhoneCard want="portrait" />}
       {screen.name === 'pick' && <BondPicker initialSize={lastSize} onPick={start} stars={saver ? stars : undefined} players={players} onPlayers={setPlayers} suggested={suggested} />}
       {screen.name === 'play' && (
         <BondMatchGame
