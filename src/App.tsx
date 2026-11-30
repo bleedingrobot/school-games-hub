@@ -48,6 +48,7 @@ const TeacherClassLive = lazy(() => import('./pages/TeacherClassLive').then((m) 
 const TeacherQuests = lazy(() => import('./quests/TeacherQuests').then((m) => ({ default: m.TeacherQuests })));
 const Year78Taught = lazy(() => import('./teacher/Year78').then((m) => ({ default: m.Year78Taught })));
 const ProgressMarkers = lazy(() => import('./markers/Markers').then((m) => ({ default: m.ProgressMarkers })));
+const AssessmentPreview = lazy(() => import('./assessments/AssessmentPreview').then((m) => ({ default: m.AssessmentPreview })));
 const TeacherGames = lazy(() => import('./teacher/Games').then((m) => ({ default: m.TeacherGames })));
 const AdminFeedback = lazy(() => import('./teacher/AdminFeedback').then((m) => ({ default: m.AdminFeedback })));
 const AdminYear = lazy(() => import('./teacher/AdminYear').then((m) => ({ default: m.AdminYear })));
@@ -120,6 +121,7 @@ export function teacherRoutes() {
           <Route path="foundational" element={<Suspense fallback={loading}><FoundationalSkills /></Suspense>} />
           <Route path="year78" element={<Suspense fallback={loading}><Year78Taught /></Suspense>} />
           <Route path="markers" element={<Suspense fallback={loading}><ProgressMarkers /></Suspense>} />
+          <Route path="assessments" element={<Suspense fallback={loading}><AssessmentPreview /></Suspense>} />
         </Route>
         <Route path="games" element={<TeacherGames />}>
           {/* A game's settings: a drawer over the table on a wide screen, its own page on a narrow one. */}
