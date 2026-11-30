@@ -13,6 +13,7 @@ import type { Tap } from '../../../shared/korora/play';
 import { DAYS_PER_FISH, PEBBLES, poolAfter } from '../../../shared/korora/progress';
 import type { Round } from '../../../shared/korora/round';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { finishBand } from '../../../shared/kit/finishBand';
 import { finishLine, homeLine, PART_BREAK, VOICE_FOLDER } from './voiceLines';
@@ -128,7 +129,7 @@ export function KororaGame({ backend, onExit, onOpenWeka, extra }: Props) {
 
   return (
     <div className="kr-root kr-root--cover" ref={rootRef}>
-      <div className="kr-bar">
+      <div className="kr-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="kr-button" data-key={screen.kind === 'play' ? undefined : 'esc'} onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -145,7 +146,9 @@ export function KororaGame({ backend, onExit, onOpenWeka, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="kr-button" />
       </div>
+      <TurnPhoneCard want="landscape" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -163,7 +166,7 @@ function Home({ state, say, onPlay }: { state: KororaState; say: (t: string) => 
     say(homeLine(title, doneToday));
   }, [say, doneToday, title]);
   return (
-    <div className="kr-home">
+    <div className="kr-home kit-ph-home">
       <Pool
         scenery={pool.today}
         pebbles={pool.pebbles.map((metal) => ({ metal }))}
@@ -172,13 +175,13 @@ function Home({ state, say, onPlay }: { state: KororaState; say: (t: string) => 
         at={(pool.day % PEBBLES) - 1}
         shoes={pool.today}
       />
-      <div className="kr-panel">
+      <div className="kr-panel kit-ph-panel">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
         <p className="kr-day">{WORDS.dayCount(Math.min(pool.day + 1, DAYS_PER_FISH))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="kr-chip">{WORDS.level(state.level)}</p>
         {doneToday && <p>{WORDS.doneToday}</p>}
-        <button type="button" className="button button--play kr-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play kr-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         <Shelf gold={pool.fish} best={pool.shoes} />
@@ -237,7 +240,7 @@ export function Finish({ result, say, onOpenWeka, onNext }: { result: KororaFini
   const at = won ? PEBBLES : result.pebbleChanged ?? (pool.day % PEBBLES) - 1;
   const scenery = result.goldenFish ? 'gold' : won ? (won as 'bronze' | 'silver') : pool.today;
   return (
-    <div className={`kr-home${won ? ' kr-home--prize' : ''}`}>
+    <div className={`kr-home kit-ph-home${won ? ' kr-home--prize' : ''}`}>
       <Pool scenery={scenery} pebbles={pebbles} friend={pool.friend} pose="cheer" at={at} shoes={won ? null : pool.today} />
       {wekaOn !== null && (
         <WhatsNext prefix="kr" game="korora" wearMe={result.goldenFish} title={main} spoken={line} note={up ? WORDS.levelUp(up) : null} buttonLabel="OK" say={sayThen} onNext={onNext}>

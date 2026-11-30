@@ -13,6 +13,7 @@ import type { Tap } from '../../../shared/pigeon/play';
 import { DAYS_PER_BRANCH, FRIEND_NAMES, branchAfter, type Friend as FriendName, type Metal } from '../../../shared/pigeon/progress';
 import type { Round } from '../../../shared/pigeon/round';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { playSound } from '../sounds';
 import { Cluster, Friend, GoldenBranch, sceneStyle, type Pose, type Scenery } from './art';
@@ -108,7 +109,7 @@ export function PigeonGame({ backend, onExit, extra }: Props) {
 
   return (
     <div className="pg-root pg-root--cover" ref={rootRef}>
-      <div className="pg-bar">
+      <div className="pg-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="pg-button" data-key="esc" onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -125,7 +126,9 @@ export function PigeonGame({ backend, onExit, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="pg-button" />
       </div>
+      <TurnPhoneCard want="landscape" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -161,15 +164,15 @@ function Home({ state, say, onPlay }: { state: PigeonState; say: (t: string) => 
     say(homeLine(title, doneToday));
   }, [say, doneToday, title]);
   return (
-    <div className="pg-home">
+    <div className="pg-home kit-ph-home">
       <Branch scenery={branch.today} clusters={branch.clusters.map((metal) => ({ metal }))} friend={branch.friend} pose="sit" />
-      <div className="pg-panel">
+      <div className="pg-panel kit-ph-panel">
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
         <p className="pg-day">{WORDS.dayCount(Math.min(branch.day + 1, DAYS_PER_BRANCH))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="pg-chip">{WORDS.step(state.step)}</p>
         {doneToday && <p>{WORDS.doneToday}</p>}
-        <button type="button" className="button button--play pg-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play pg-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         {branch.prizes > 0 && (
@@ -196,7 +199,7 @@ function Finish({ result, say, onNext }: { result: PigeonFinish; say: (t: string
   const how = WORDS.how[finishBand(result.firstRight)];
   const line = finishLine(main, how, up);
   return (
-    <div className={`pg-home${result.goldenBranch ? ' pg-home--prize' : ''}`}>
+    <div className={`pg-home kit-ph-home${result.goldenBranch ? ' pg-home--prize' : ''}`}>
       <Branch scenery={result.goldenBranch ? 'gold' : branch.today} clusters={clusters} friend={branch.friend} pose="cheer" />
       <WhatsNext prefix="pg" game="pigeon" wearMe={result.goldenBranch} title={main} spoken={line} buttonLabel="OK" say={say} onNext={onNext}>
         <p className="pg-chip">{how}</p>

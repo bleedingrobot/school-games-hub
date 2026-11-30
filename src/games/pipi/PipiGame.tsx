@@ -13,6 +13,7 @@ import type { Tap } from '../../../shared/pipi/play';
 import { beachAfter, DAYS_PER_PEARL, SHELLS } from '../../../shared/pipi/progress';
 import type { Round } from '../../../shared/pipi/round';
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { canReadAloud, speak, stopSpeaking } from '../../speech';
 import { playSound } from '../sounds';
 import { FRIEND_NAMES } from './art';
@@ -128,7 +129,7 @@ export function PipiGame({ backend, onExit, onOpenBeanstalk, extra }: Props) {
 
   return (
     <div className="pp-root pp-root--cover" ref={rootRef}>
-      <div className="pp-bar">
+      <div className="pp-bar kit-ph-bar">
         {onExit && (
           <button type="button" className="pp-button" data-key={screen.kind === 'play' ? undefined : 'esc'} onClick={onExit}>
             <span aria-hidden="true">🏠</span> {WORDS.home}
@@ -145,7 +146,9 @@ export function PipiGame({ backend, onExit, onOpenBeanstalk, extra }: Props) {
             <span aria-hidden="true">{voice.on ? '🗣️' : '🤫'}</span> {voice.on ? WORDS.voiceOn : WORDS.voiceOff}
           </button>
         )}
+        <PhoneFullScreenButton className="pp-button" />
       </div>
+      <TurnPhoneCard want="landscape" />
       {body}
       {extra?.({ reload })}
     </div>
@@ -163,16 +166,16 @@ function Home({ state, say, onPlay }: { state: PipiState; say: (t: string) => vo
     say(homeLine(title, doneToday));
   }, [say, doneToday, title]);
   return (
-    <div className="pp-home">
+    <div className="pp-home kit-ph-home">
       <Beach scenery={beach.today} shells={beach.shells.map((metal) => ({ metal }))} friend={beach.friend} pose="wave" />
-      <div className="pp-panel">
+      <div className="pp-panel kit-ph-panel">
         <p className="pp-title">{WORDS.title}</p>
         <h2 tabIndex={-1} ref={heading}>{title}</h2>
         <p className="pp-day">{WORDS.dayCount(Math.min(beach.day + 1, DAYS_PER_PEARL))}</p>
         <NextPartChip noun={WORDS.part} done={doneToday} onHear={say} />
         <p className="pp-chip">{WORDS.level(state.level)}</p>
         {doneToday && <p>{WORDS.doneToday}</p>}
-        <button type="button" className="button button--play pp-play-button" data-key="enter" onClick={onPlay}>
+        <button type="button" className="button button--play pp-play-button kit-ph-go" data-key="enter" onClick={onPlay}>
           {doneToday ? WORDS.playAgain : WORDS.play}
         </button>
         {beach.pearls > 0 && (
@@ -221,7 +224,7 @@ export function Finish({ result, say, onOpenBeanstalk, onNext }: { result: PipiF
   const card = beanstalkOn === true;
   const sayThen = useCallback((text: string, onEnd?: () => void) => say(text, onEnd ?? (card ? () => say(WORDS.whatsNext) : undefined)), [say, card]);
   return (
-    <div className={`pp-home${result.pearl ? ' pp-home--pearl' : ''}`}>
+    <div className={`pp-home kit-ph-home${result.pearl ? ' pp-home--pearl' : ''}`}>
       <Beach scenery={result.pearl ? 'gold' : beach.today} shells={shells} friend={beach.friend} pose="cheer" />
       {beanstalkOn !== null && (
         <WhatsNext prefix="pp" game="pipi" wearMe={result.pearl} title={main} spoken={line} note={levelUp} buttonLabel="OK" say={sayThen} onNext={onNext}>

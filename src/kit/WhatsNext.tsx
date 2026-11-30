@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { AchievementPop } from '../achievements/AchievementPop';
+import './phoneHome.css';
 
 /**
  * Said by the friend on a golden-prize day (profile card P9): the server has just given the child that friend's painting to
@@ -40,13 +41,13 @@ export function WhatsNext({ prefix, title, spoken = title, note, buttonLabel, sa
     else say(spoken);
   }, [say, spoken, wearMe]);
   return (
-    <div className={`${prefix}-panel`}>
+    <div className={`${prefix}-panel kit-ph-panel`}>
       <h2 tabIndex={-1} ref={heading}>{title}</h2>
       {note && <p className={`${prefix}-chip`}>{note}</p>}
       {children}
       {wearMe && <p className={`${prefix}-chip ${prefix}-wear-me`}>{WEAR_ME_LINE}</p>}
       {game && <AchievementPop games={[game]} watch atOpen />}
-      <button type="button" className={`button button--play ${prefix}-play-button`} onClick={onNext} data-key="enter">
+      <button type="button" className={`button button--play ${prefix}-play-button kit-ph-go`} onClick={onNext} data-key="enter">
         {buttonLabel}
       </button>
     </div>

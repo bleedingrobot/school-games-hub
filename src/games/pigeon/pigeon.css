@@ -155,3 +155,31 @@
 @media (prefers-reduced-motion: reduce) {
   .pg-root *, .pg-root *::before, .pg-root *::after { animation: none !important; transition: none !important; }
 }
+
+/* Phones (James, 30 Nov 2026: Pigeon plays sideways on a phone). The whole go fits a sideways phone with no scrolling:
+   slim progress row beside the top buttons, a shorter branch, and the why/look line beside the cards instead of above them. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .pg-play {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; align-items: center;
+    min-height: 0; height: 100%; padding: 6px 8px 8px; gap: 4px 10px;
+  }
+  .pg-top { grid-column: 1 / -1; padding-right: 200px; gap: 6px 10px; }
+  .pg-progress { padding-top: 4px; gap: 4px; }
+  .pg-pip { width: 14px; height: 14px; }
+  .pg-top .pg-button { min-height: 44px; padding: 0 12px; font-size: 1rem; }
+  .pg-stage { grid-column: 1 / -1; justify-self: center; height: 100%; min-height: 0; gap: 4px; padding-left: 70px; box-sizing: border-box; }
+  .pg-stage__friend { width: 70px; }
+  .pg-ask { font-size: 1.15rem; padding: 2px 16px; }
+  .pg-branch { flex: 0 1 auto; min-height: 0; padding: 6px 12px 4px; display: flex; justify-content: center; }
+  .pg-line { width: auto; max-width: 100%; height: max(80px, calc(100vh - 180px)); }
+  .pg-reason { grid-column: 1; grid-row: 3; min-height: 56px; }
+  .pg-why { padding: 4px 12px; font-size: 1rem; }
+  .pg-why__title { font-size: 1.05rem; }
+  .pg-cards { grid-column: 2; grid-row: 3; flex-wrap: nowrap; gap: 10px; }
+  .pg-choice { min-height: 60px; padding: 4px 12px; font-size: 1.8rem; }
+  .pg-demo { min-height: 48px; padding: 0; }
+}
+/* Upright the progress dots sit under the top buttons, not behind them. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .pg-top { padding-top: 56px; }
+}
