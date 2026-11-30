@@ -754,8 +754,8 @@ export function RunScreen({
               {twoPlayer
                 ? 'Player 1 (blue) uses the arrow keys. Player 2 (orange) uses W A S D. First over the line wins!'
                 : ghost
-                  ? `A see-through ghost of ${ghost.name} will race you. Press an arrow key or W A S D, or drag, to start rolling.`
-                  : 'Press an arrow key or W A S D, or drag, to start rolling.'}
+                  ? <>A see-through ghost of {ghost.name} will race you. <span className="kb-hint">Press an arrow key or W A S D, or drag</span><span className="touch-hint">Drag</span> to start rolling.</>
+                  : <><span className="kb-hint">Press an arrow key or W A S D, or drag</span><span className="touch-hint">Drag</span> to start rolling.</>}
             </p>
             {setup.maths && !twoPlayer && (
               <label className="marble-guess">
