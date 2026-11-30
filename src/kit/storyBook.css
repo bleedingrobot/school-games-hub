@@ -77,6 +77,26 @@
   .kit-story__pic { max-height: 48vh; }
   .kit-story .kit-story__words p { font-size: 1rem; }
 }
+/* A phone on its side (James, 30 Nov 2026: big art on phones): the painting fills the screen and the words and buttons
+   sit on it, over a dark fade at the bottom, instead of a thin strip of painting above them. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .kit-story { padding: 0; grid-template-rows: minmax(0, 1fr); }
+  .kit-story__top { position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: 8px 12px 0; }
+  .kit-story__name { text-shadow: 0 1px 3px #000; }
+  .kit-story__top .kit-story__btn { background: rgba(0, 0, 0, 0.55); }
+  .kit-story__book { width: 100%; height: 100%; max-height: none; display: block; position: relative; }
+  .kit-story__pic { position: absolute; inset: 0; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+  .kit-story__words, .kit-story__nav { position: absolute; left: 0; right: 0; z-index: 2; }
+  .kit-story__words { bottom: 54px; padding: 40px 16px 4px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.78) 45%); }
+  .kit-story__words h2 { font-size: 1.3rem; margin: 0 0 2px; }
+  .kit-story .kit-story__words p { font-size: 0.98rem; line-height: 1.35; text-shadow: 0 1px 3px #000; }
+  .kit-story__count { display: none; }
+  .kit-story__nav { bottom: 0; padding: 4px 0 6px; background: rgba(0, 0, 0, 0.78); }
+}
+/* An upright phone: a taller painting (trimmed a little at the sides), so the page isn't a small strip of picture. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .kit-story__pic { aspect-ratio: 4 / 3; max-height: 50vh; }
+}
 
 /* The story shelf */
 .kit-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
