@@ -56,7 +56,7 @@ describe('playing checkers against a bot', () => {
     expect(vi.mocked(saveBotGame).mock.lastCall![0].moves).toHaveLength(1);
 
     await user.click(within(result).getByRole('button', { name: 'Rematch' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'The bot won this time' })).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: /You are white/ })).toBeInTheDocument();
   });
 });

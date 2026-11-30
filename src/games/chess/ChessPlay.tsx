@@ -306,8 +306,8 @@ export function ChessPlay({ level }: { level: BotLevel }) {
               <span aria-hidden="true">▶</span> Start game
             </button>
             <p className="chess-setup__help">
-              How to move: tap one of your pieces, then tap a dot to move it there. With a keyboard, use the arrow keys
-              and press Enter.
+              How to move: tap one of your pieces, then tap a dot to move it there.{' '}
+              <span className="kb-hint">With a keyboard, use the arrow keys and press Enter.</span>
             </p>
           </div>
         </section>

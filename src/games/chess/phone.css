@@ -1,0 +1,486 @@
+/* Chess and checkers on a phone (James, 30 Nov 2026). Both play upright: a square board as wide as the phone, the two
+   players side by side under it, then the turn, the buttons and the moves. Held sideways (after "Play anyway" on the
+   turn card) the board is as tall as the screen with everything else beside it. Everything here sits behind the phone
+   screen sizes, so computers, Chromebooks and iPads keep their layout. Chess is .cw (ChessWindow), checkers .ckw
+   (CheckersWindow, which only fills the window on a phone). */
+
+/* Checkers' own top row only shows on a phone; elsewhere the hub's bar is above the game as before. */
+.ckw__top {
+  display: none;
+}
+.ckw .cw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 480px), (max-height: 520px) and (orientation: landscape) {
+  /* ---------- Checkers fills the window, like chess ---------- */
+  .ckw {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 8px;
+    padding: 6px 8px 14px;
+    background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--page) 70%, #fff) 0%, var(--page) 70%);
+    background-color: var(--page);
+  }
+  .ckw__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ckw__right {
+    display: flex;
+    gap: 8px;
+  }
+  .ckw__title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+  .ckw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ckw .chess-setup {
+    width: 100%;
+  }
+  .ckw .chess-setup .page-title {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  /* ---------- Slim top row ---------- */
+  .cw__inner {
+    padding: 6px 8px 14px;
+    gap: 8px;
+  }
+  .cw-btn {
+    padding: 6px 12px;
+  }
+  .cw__right {
+    display: flex;
+    gap: 8px;
+  }
+  .cw-btn--locker .cw__locker-word {
+    display: none;
+  }
+  .cw__title {
+    font-size: 1.15rem;
+  }
+
+  /* ---------- Players, turn, buttons and moves: compact ---------- */
+  :is(.cw, .ckw) .chess-game {
+    gap: 10px;
+    align-content: start;
+  }
+  :is(.cw, .ckw) .chess-game__side {
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    padding: 0;
+    max-height: none;
+    overflow: visible;
+  }
+  /* The two players share a row; everything else takes the whole width. */
+  :is(.cw, .ckw) .chess-game__side > :not(.player-card) {
+    grid-column: 1 / -1;
+  }
+  :is(.cw, .ckw) .player-card {
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 14px;
+  }
+  :is(.cw, .ckw) .player-card.is-turn {
+    transform: none;
+  }
+  :is(.cw, .ckw) .player-card > div {
+    min-width: 0;
+    flex: 1;
+  }
+  :is(.cw, .ckw) .player-card strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.95rem;
+  }
+  :is(.cw, .ckw) .player-card__colour {
+    font-size: 0.8rem;
+  }
+  :is(.cw, .ckw) .player-card > .avatar,
+  :is(.cw, .ckw) .player-card__bot {
+    flex: none;
+    width: 38px;
+    height: 38px;
+  }
+  :is(.cw, .ckw) .player-card__bot.has-pic .bot-pic {
+    width: 42px;
+    height: 50px;
+    margin-top: -14px;
+  }
+  /* Taken pieces: a small stack in the card's corner. */
+  :is(.cw, .ckw) .player-card .captured {
+    position: absolute;
+    right: 6px;
+    bottom: 2px;
+    width: auto;
+    max-width: 60%;
+    justify-content: flex-end;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  :is(.cw, .ckw) .player-card {
+    position: relative;
+  }
+  :is(.cw, .ckw) .player-card .captured img {
+    width: 16px;
+    height: 16px;
+    margin-right: -5px;
+  }
+  :is(.cw, .ckw) .turn-status {
+    padding: 8px 12px;
+    font-size: 1.02rem;
+    border-radius: 14px;
+  }
+  :is(.cw, .ckw) .chess-note,
+  :is(.cw, .ckw) .friend-note {
+    padding: 8px 12px;
+    font-size: 0.92rem;
+  }
+  :is(.cw, .ckw) .chess-actions {
+    gap: 8px;
+  }
+  :is(.cw, .ckw) .chess-actions .button {
+    min-height: 46px;
+    padding: 8px 10px;
+  }
+  :is(.cw, .ckw) .chess-confirm {
+    padding: 10px;
+  }
+  :is(.cw, .ckw) .move-list {
+    padding: 8px 12px;
+  }
+  :is(.cw, .ckw) .move-list h2 {
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+  }
+  :is(.cw, .ckw) .move-list ol {
+    max-height: 110px;
+  }
+
+  /* ---------- Pop-ups cover the whole screen, not just the board ---------- */
+  :is(.cw, .ckw) :is(.promotion, .chess-result) {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    border-radius: 0;
+    padding: 12px;
+  }
+  :is(.cw, .ckw) .chess-result__buttons .button {
+    min-height: 46px;
+  }
+  :is(.cw, .ckw) .chess-result__buttons .link-button {
+    min-height: 44px;
+  }
+  :is(.cw, .ckw) .promotion__choice {
+    min-height: 64px;
+  }
+  :is(.cw, .ckw) .promotion__cancel {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Upright phone ---------- */
+@media (max-width: 480px) {
+  :is(.cw, .ckw) .chess-game {
+    --board-size: min(100%, max(260px, calc(100dvh - 330px)));
+  }
+  :is(.cw, .ckw) .board {
+    border-width: 6px;
+  }
+  .ckw .chess-setup__card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 12px;
+  }
+  .ckw .chess-setup .level-picker__options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ckw .chess-setup .level-picker__option span {
+    font-size: 0.9rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* ---------- Sideways phone: board as tall as the screen, everything else beside it ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .cw__inner:has(> .chess-game),
+  .ckw:has(> .chess-game) {
+    --bs: calc(100dvh - 16px);
+    height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+    grid-template-columns: var(--bs) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 8px;
+    padding: 8px 12px 8px 8px;
+    overflow: hidden;
+  }
+  :is(.cw__inner, .ckw):has(> .chess-game) > :is(.cw__top, .ckw__top) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  :is(.cw__inner, .ckw) > .chess-game {
+    --board-size: var(--bs);
+    display: contents;
+  }
+  :is(.cw, .ckw) .chess-game__board {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: var(--bs);
+    align-self: center;
+  }
+  :is(.cw, .ckw) .chess-game__side {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    padding: 2px;
+  }
+  :is(.cw, .ckw) .board {
+    border-width: 6px;
+  }
+  .cw .board {
+    box-shadow: inset 0 0 0 2px #e8b65a, 0 0 0 2px #e8b65a, 0 0 24px rgba(255, 196, 90, 0.4);
+  }
+  .cw__title,
+  .ckw__title {
+    display: none;
+  }
+  .cw-btn,
+  .ckw-btn {
+    padding: 6px 10px;
+  }
+
+  /* The start screen: two columns, so Start is on screen without scrolling. */
+  :is(.cw, .ckw) .chess-setup {
+    width: min(100%, 760px);
+    max-width: none;
+    align-self: start;
+  }
+  :is(.cw, .ckw) .chess-setup .page-title {
+    display: none;
+  }
+  :is(.cw, .ckw) .chess-setup__card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 14px;
+    padding: 12px 14px;
+    border-radius: 20px;
+  }
+  :is(.cw, .ckw) .chess-setup__card > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :is(.cw, .ckw) .chess-setup__card > :nth-child(2) {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    align-self: start;
+    padding: 6px 10px 6px 6px;
+    font-size: 0.9rem;
+  }
+  :is(.cw, .ckw) .chess-setup__card > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  :is(.cw, .ckw) .chess-setup__card > :nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  :is(.cw, .ckw) .chess-setup__card > :nth-child(5) {
+    grid-column: 2;
+    grid-row: 3;
+    font-size: 0.85rem;
+  }
+  :is(.cw, .ckw) .chess-setup .level-picker__option span {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 0.88rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+  :is(.cw, .ckw) .chess-setup__start {
+    min-height: 56px;
+    font-size: 1.5rem;
+    white-space: nowrap;
+  }
+  :is(.cw, .ckw) .chess-setup .bot-pic--big {
+    width: 72px;
+    height: 88px;
+  }
+
+  /* Pop-ups: short and wide. */
+  :is(.cw, .ckw) .chess-result__card,
+  :is(.cw, .ckw) .promotion__card {
+    width: min(100%, 560px);
+    padding: 12px 18px;
+    gap: 6px;
+  }
+  :is(.cw, .ckw) .chess-result__emoji {
+    font-size: 2.6rem;
+  }
+  :is(.cw, .ckw) .chess-result__card h2 {
+    font-size: 1.5rem;
+  }
+  :is(.cw, .ckw) .chess-result__buttons {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  :is(.cw, .ckw) .chess-result__buttons > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  :is(.cw, .ckw) .promotion__choice img {
+    max-width: 56px;
+  }
+}
+
+/* The treasure chest on a sideways phone: chest on the left, words and buttons on the right. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .cw .cr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .cw .cr__show {
+    width: min(38vw, 64dvh);
+  }
+  .cw .cr__words h2 {
+    font-size: 1.7rem;
+  }
+  .cw .cr__name {
+    font-size: 1.1rem;
+  }
+  .cw .cr__buttons .button {
+    min-width: 140px;
+  }
+  .cw .cr__buttons .button--play {
+    min-height: 50px;
+    font-size: 1.2rem;
+    padding: 8px 22px;
+  }
+}
+/* "Try again" after a save that didn't reach the server: big enough to tap. */
+@media (max-width: 480px), (max-height: 520px) and (orientation: landscape) {
+  :is(.cw, .ckw) .chess-result__save .link-button {
+    min-height: 44px;
+    padding: 0 6px;
+  }
+}
+
+/* The Locker on a sideways phone: the look and its card on the left, the shelf of looks on the right. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .cw .cl__inner {
+    height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 14px;
+    padding: 8px 12px;
+  }
+  .cw .cl__top {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cw .cl__title {
+    font-size: 1.2rem;
+  }
+  .cw .cl__spacer,
+  .cw .cl__note {
+    display: none;
+  }
+  .cw .cl__tabs {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 6px;
+  }
+  .cw .cl__tab {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+  .cw .cl__stage {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .cw .cl__plinth {
+    width: min(30vh, 140px);
+  }
+  .cw .cl__plinth--board {
+    width: min(42vh, 180px);
+  }
+  .cw .cl__plinth--set {
+    width: min(64vh, 240px);
+  }
+  .cw .cl__card {
+    padding: 8px 14px;
+  }
+  .cw .cl__name {
+    font-size: 1.15rem;
+    margin-bottom: 2px;
+  }
+  .cw .cl .cl__use {
+    min-height: 46px;
+    font-size: 1.05rem;
+    padding: 6px 20px;
+  }
+  .cw .cl__shelf {
+    grid-column: 2;
+    grid-row: 2;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: none;
+    gap: 8px;
+    padding: 12px 4px 8px;
+  }
+  .cw .cl__thumb {
+    width: 112px;
+  }
+}
