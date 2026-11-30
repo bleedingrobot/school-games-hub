@@ -1239,3 +1239,25 @@
 .gk-tale-shelf { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgb(0 0 0 / 0.7); padding: 1rem; overflow: auto; }
 .gk-tale-shelf__box { background: #121a2c; color: #eef2fa; border-radius: 16px; padding: 1.2rem; max-width: 1000px; width: 100%; max-height: 92vh; overflow: auto; }
 .gk-tale-shelf__box h2 { margin: 0 0 0.3rem; }
+
+/* Phones on their side (James, 30 Nov 2026): Gem Keep plays sideways. The board fills the left of the screen, as tall
+   as it can be, and the level's name, the Keep and mana, the wave buttons and your gems sit in a column on the right
+   (it scrolls if the gems need more room), so the board is never pushed below the screen. */
+.gk-hubbtns .gk-glass { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .gk-window > .gk {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 34%); grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 6px 10px; min-height: 100%; padding: 6px 8px; align-content: start;
+  }
+  .gk-window > .gk > .gk-main { display: contents; }
+  .gk-window > .gk .gk-board { grid-column: 1; grid-row: 1 / -1; align-self: start; justify-self: center; position: sticky; top: 6px; width: min(100%, (100dvh - 14px) * 1.6); margin: 0; }
+  .gk-window > .gk > .gk-title, .gk-window > .gk > .gk-hud { grid-column: 2; margin: 0; }
+  .gk-window > .gk .gk-panel { grid-column: 2; grid-row: 3; min-height: 0; max-height: none; overflow: visible; margin: 0; }
+  .gk-window > .gk .gk-start { min-height: 44px; padding: 4px 12px; font-size: 0.95rem; }
+  .gk-window > .gk .gk-well { min-height: 44px; padding: 2px 10px; font-size: 0.85rem; }
+  .gk-window > .gk > .gk-title { gap: 6px; flex-wrap: wrap; }
+  .gk-window > .gk .gk-title__name { font-size: 1rem; }
+  .gk-window > .gk .gk-title__tale { font-size: 0.75rem; padding: 2px 8px; }
+  .gk-window > .gk .gk-hud { padding: 4px 8px; gap: 4px; }
+  .gk-window > .gk .gk-controls { gap: 4px; }
+}
