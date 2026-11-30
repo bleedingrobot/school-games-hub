@@ -1,4 +1,5 @@
 import { useSound } from '../../sound';
+import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
 /**
  * Goblin Storm fills the whole window, over the hub's bar (as Dragon Maths and Toon Flap do), so the way back to the hub
@@ -15,6 +16,7 @@ export function HubButtons() {
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="gs-sr">Sound</span>
       </button>
+      <PhoneFullScreenButton className="gs-btn gs-btn--glass" />
     </span>
   );
 }
