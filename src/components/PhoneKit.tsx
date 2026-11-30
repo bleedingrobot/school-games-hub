@@ -34,10 +34,14 @@ export type PhoneWay = 'landscape' | 'portrait';
 
 /**
  * Shown over the game only on a phone held the wrong way: a landscape game on a narrow upright phone (max-width 480px),
- * or a portrait game on a short sideways phone (max-height 520px). "Play anyway" hides it until the game is opened again.
+ * or a portrait game on a short sideways phone (max-height 520px). "Play anyway" hides it until the game is opened again;
+ * with `game` set it stays hidden for that game until the browser tab closes (so a menu shown again and again asks once).
  */
-export function TurnPhoneCard({ want }: { want: PhoneWay }) {
-  const [shut, setShut] = useState(false);
+export function TurnPhoneCard({ want, game }: { want: PhoneWay; game?: string }) {
+  const key = game ? `turn-phone-shut:${game}` : '';
+  const [shut, setShut] = useState(() => {
+    try { return !!key && sessionStorage.getItem(key) === '1'; } catch { return false; }
+  });
   if (shut) return null;
   return (
     <div className={`turn-phone turn-phone--want-${want}`} role="dialog" aria-label={want === 'landscape' ? 'Turn your phone sideways' : 'Turn your phone upright'}>
@@ -45,7 +49,10 @@ export function TurnPhoneCard({ want }: { want: PhoneWay }) {
         <span className="turn-phone__phone" aria-hidden="true"><span /></span>
         <p className="turn-phone__title">{want === 'landscape' ? 'Turn your phone sideways' : 'Turn your phone upright'}</p>
         <p className="turn-phone__why">This game fits your screen best that way round.</p>
-        <button type="button" className="turn-phone__anyway" onClick={() => setShut(true)}>Play anyway</button>
+        <button type="button" className="turn-phone__anyway" onClick={() => {
+          setShut(true);
+          try { if (key) sessionStorage.setItem(key, '1'); } catch { /* private mode: it just asks again next time */ }
+        }}>Play anyway</button>
       </div>
     </div>
   );

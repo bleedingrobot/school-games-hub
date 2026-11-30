@@ -407,7 +407,7 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
 .dd-hubbtns { display: inline-flex; gap: 6px; }
 .dd-root .dd-hubbtn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .dd-root--play { padding: 0; overflow: hidden; }
-.dd-play { max-width: none; height: 100dvh; min-height: 0; gap: 0; padding: max(6px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+.dd-play { max-width: none; height: 100%; min-height: 0; gap: 0; padding: max(6px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
 .dd-play__blur { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; filter: blur(24px) brightness(0.55); transform: scale(1.08); pointer-events: none; }
 .dd-play__hud { flex: none; min-height: 44px; padding-bottom: 6px; }
 .dd-play__title, .dd-hud__item { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
@@ -612,3 +612,13 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
 .dd-chamber.is-cavern .dd-chamber__gem { border-radius: 50%; }
 .dd-dig-gate__art { display: block; margin: 4px auto 0; width: 64px; height: 64px; object-fit: contain; }
 img.dd-mb__cover { width: 96px; height: auto; }
+
+/* An upright phone (James, 30 Nov 2026): the field sits in the middle and a big Drop button fills the foot of the
+   screen, where a thumb reaches, instead of a small field over an empty half screen. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .dd-play { justify-content: space-between; }
+  .dd-field { margin: auto 0; }
+  .dd-play__controls { padding: 10px 0 max(10px, env(safe-area-inset-bottom, 0px)); }
+  .dd-drop { flex: 1; min-height: 96px; font-size: 2rem; }
+  .dd-play__controls .dd-btn { min-height: 96px; }
+}
