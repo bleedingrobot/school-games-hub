@@ -54,6 +54,7 @@ const QUANTITY = /^[\d.,/½]+ (?:[a-z]{4,12}|[a-zA-Z]{1,3})[²³]?( [\d.,/½]+ (
 const UNIT_WORDS: Record<string, [string, string]> = {
   h: ['hour', 'hours'],
   min: ['minute', 'minutes'],
+  s: ['second', 'seconds'],
   km: ['kilometre', 'kilometres'],
   m: ['metre', 'metres'],
   cm: ['centimetre', 'centimetres'],
@@ -66,11 +67,11 @@ const UNIT_WORDS: Record<string, [string, string]> = {
 
 /**
  * Units as words (James, 26 Nov 2026: "3 h = ? min" should read "3 hours = ? minutes", "8 km = ? m" "8 kilometres = ?
- * metres"): a unit after a number becomes its word, and a lone unit right after the blank becomes the plural.
+ * metres"; "2 min = ? s" is "2 minutes = ? seconds"): a unit after a number becomes its word, and a lone unit right after the blank becomes the plural.
  */
 export function unitWords(text: string, unit?: boolean): string {
   if (unit && UNIT_WORDS[text]) return UNIT_WORDS[text][1];
-  return text.replace(/(^|\s)([\d.,/½]+) (h|min|km|m|cm|mm|kg|g|L|mL)(?=\s|$)/g, (_m, pre: string, n: string, u: string) => {
+  return text.replace(/(^|\s)([\d.,/½]+) (h|min|s|km|m|cm|mm|kg|g|L|mL)(?=\s|$)/g, (_m, pre: string, n: string, u: string) => {
     const one = n === '1' || n === '½' || /^\d+\/\d+$/.test(n);
     return `${pre}${n} ${UNIT_WORDS[u][one ? 0 : 1]}`;
   });
@@ -530,7 +531,10 @@ export function QuestionModal({
     const fit = () => {
       el.style.fontSize = '';
       delete el.dataset.wrap;
-      const holder = el.parentElement;
+      // The nearest box that has a width: .question__main is display: contents when nothing sits beside the question,
+      // and measuring it gave 0 room, so "6 × 5 ? 6 × 4" and "999 999 − ? = 999 599" wrapped (teachers, 28 Nov 2026).
+      let holder = el.parentElement;
+      while (holder && getComputedStyle(holder).display === 'contents') holder = holder.parentElement;
       if (!holder) return;
       // The room the box gives the sum, measured while it may wrap, so the one long line can't stretch the box first.
       el.dataset.wrap = '';

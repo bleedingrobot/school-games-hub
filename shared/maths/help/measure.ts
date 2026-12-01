@@ -41,6 +41,9 @@ const WHY: Record<string, string[]> = {
   'L-cm³': ['A 1 litre box is 10 cm long, 10 cm wide and 10 cm high.', 'Count the 1 cm cubes inside: 10 × 10 × 10 = ?'],
   'm³-L': ['A 1 m cube is 10 cm boxes stacked 10 long, 10 wide and 10 high.', 'Each 10 cm box holds 1 litre.', '10 × 10 × 10 = ?'],
 };
+/** Time units as words in the steps (a teacher, 29 Nov 2026: "the s should be the full word seconds"). */
+const TIME_WORDS: Record<string, [string, string]> = { h: ['hour', 'hours'], min: ['minute', 'minutes'], s: ['second', 'seconds'] };
+const timeWord = (u: string, many: 0 | 1 = 1) => TIME_WORDS[u]?.[many] ?? u;
 const fact = (big: string, small: string, f: number) => FACTS[`${big}-${small}`] ?? `1 ${big} = ${show(f)} ${small}.`;
 const UNIT = '[A-Za-z²³]+';
 
@@ -98,7 +101,7 @@ function convertOne(q: Qty, to: string): HelpCard | null {
   // Dividing a whole unit ("1000 mL = ? L"): the fact would be the answer, so ask for it another way.
   if (!times && n === f) {
     if (q.unit === 'min') return card('units', 'Once round the clock', 'The long hand takes 60 min to go once round the clock.', 'One trip round the clock is how many hours? ?');
-    if (q.unit === 's') return card('units', 'Once round the clock', 'The second hand takes 60 s to go once round the clock.', 'One trip round the clock is how many minutes? ?');
+    if (q.unit === 's') return card('units', 'Once round the clock', 'The second hand takes 60 seconds to go once round the clock.', 'One trip round the clock is how many minutes? ?');
     return card('units', `Divide by ${show(f)}`, `${q.unit} is the smaller unit, so you need fewer of them: divide.`, `How many lots of ${show(f)} ${q.unit} are in ${show(f)} ${q.unit}?`, `${show(f)} ÷ ${show(f)} = ?`);
   }
   // Minutes to hours: 240 min is 24 tens and 60 is 6 tens, so 24 ÷ 6.
@@ -115,7 +118,7 @@ function convertOne(q: Qty, to: string): HelpCard | null {
   }
   const step1 = FACTS[`${big}-${small}`]
     ? `${fact(big, small, f)} ${times ? `${to} is the smaller unit, so multiply.` : `${to} is the bigger unit, so divide.`}`
-    : `1 ${big} = ${show(f)} ${small}, so you need ${times ? 'more' : 'fewer'} ${to} than ${q.unit}: ${times ? 'multiply' : 'divide'}.`;
+    : `1 ${timeWord(big, 0)} = ${show(f)} ${timeWord(small)}, so you need ${times ? 'more' : 'fewer'} ${timeWord(to)} than ${timeWord(q.unit)}: ${times ? 'multiply' : 'divide'}.`;
   const sum = times ? `${q.text} × ${show(f)} = ?` : `${q.text} ÷ ${show(f)} = ?`;
   return card('units', times ? `Multiply by ${show(f)}` : `Divide by ${show(f)}`, step1, ...tip, sum);
 }
@@ -314,8 +317,12 @@ const shapes: Helper = (q) => {
   if (p0 === 'area') {
     const n = numbersIn(prompt(q));
     if (/triangle/i.test(prompt(q)) && n.length >= 2) {
-      return card('area', 'A triangle is half a rectangle', 'Draw a rectangle with the same base and height.',
+      const half = card('area', 'A triangle is half a rectangle', 'Draw a rectangle with the same base and height.',
         `Its area is ${show(n[0])} × ${show(n[1])} = ${show(n[0] * n[1])}.`, `A triangle is half of that: half of ${show(n[0] * n[1])} = ?`);
+      // Then the formula that idea gives (a teacher, 28 Nov 2026: "it should also cover the formula").
+      const formula = card('area-formula', 'Use the formula', 'Area of a triangle = ½ × base × height.',
+        `Base × height: ${show(n[0])} × ${show(n[1])} = ${show(n[0] * n[1])}.`, `½ × ${show(n[0] * n[1])} = ?`);
+      return { ...half, also: formula };
     }
     if (/rectangle/i.test(prompt(q)) && n.length >= 2) {
       // A side over 10: split it into tens and the rest, so the pupil uses the 10 times table.

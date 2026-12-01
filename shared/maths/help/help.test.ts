@@ -164,6 +164,8 @@ it('gives every ladder question a help card that teaches without giving the answ
     expect(steps(['60 min', '=', '?', 'h'])).not.toContain('1 h = 60 min');
     expect(steps(['1000 mL', '=', '?', 'L'])).not.toContain('1 L = 1000 mL');
     expect(steps(['240 min', '=', '?', 'h'])).toContain('24 ÷ 6 = ?');
+    expect(steps(['2 min', '=', '?', 's'])).toContain('1 minute = 60 seconds');
+    expect(helpCardFor({ parts: ['Area', '=', '?', 'cm²'], prompt: 'A right-angled triangle: base 2 cm, height 4 cm' })?.also?.steps[0]).toBe('Area of a triangle = ½ × base × height.');
     const turn = steps(['Face west, half turn', ':', '?'], 'Which way are you now facing?');
     expect(turn).toContain('straight across the middle');
     // The new plain wording (27 Nov 2026) gets the same help.
