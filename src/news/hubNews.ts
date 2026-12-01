@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'potion-decorate-2026-12-01',
+    date: '2026-12-01',
+    emoji: '🌙',
+    title: 'Decorate your Potion Shop',
+    text: 'Spend moonstones on decorations and grand new shops. It never slows your shop!',
+    game: 'potion',
+  },
+  {
     id: 'goblinstorm-evolve4-2026-11-29',
     date: '2026-11-29',
     emoji: '🌟',

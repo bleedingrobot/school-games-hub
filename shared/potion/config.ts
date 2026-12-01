@@ -99,6 +99,22 @@ export const DECOR: readonly Decoration[] = [
   { id: 'goldcauldron', name: 'Golden cauldron', cost: 1500 },
 ];
 
+/**
+ * Shop fronts: the whole painting the shop is played in (docs/POTION-DECOR-PLAN.md section 3), bought with moonstones and
+ * each grander than the last. The workshop is free and always owned. Every painting keeps the workshop's layout, so the
+ * makers and decorations stand in the same places in all of them. Prices doubled from the first draft (James, 1 Dec 2026).
+ */
+export const FRONTS: readonly Decoration[] = [
+  { id: 'workshop', name: "Wizard's workshop", cost: 0 },
+  { id: 'cottage', name: 'Mushroom cottage', cost: 120 },
+  { id: 'lighthouse', name: 'Lighthouse shop', cost: 300 },
+  { id: 'lodge', name: 'Snowy mountain lodge', cost: 600 },
+  { id: 'bazaar', name: 'Crystal bazaar', cost: 1000 },
+  { id: 'reef', name: 'Bubble reef shop', cost: 1600 },
+  { id: 'castle', name: 'Cloud castle', cost: 2400 },
+  { id: 'observatory', name: 'Star observatory', cost: 4000 },
+];
+
 /** Right answers a pupil can make in a day (James, 29 Nov 2026); the shop keeps selling after that. */
 export const RIGHT_PER_DAY = 100;
 

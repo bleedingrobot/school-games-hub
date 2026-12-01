@@ -7,6 +7,7 @@
 import {
   BURST_MIN,
   DECOR,
+  FRONTS,
   BURST_SECONDS,
   COST_GROWTH,
   MAGIC_CAP,
@@ -53,6 +54,10 @@ export interface Shop {
   decor: string[];
   /** Owned decoration ids the pupil has hidden (can be shown again). */
   hidden: string[];
+  /** Shop fronts bought (FRONTS ids; the free workshop isn't stored). Kept through new shops. */
+  fronts: string[];
+  /** The shop front showing now ('workshop' or one bought). */
+  front: string;
   /** New shops opened. */
   shops: number;
   /** The most maker kinds ever grown (1 = a little cauldron ... 8 = a floating tower). Kept through new shops. */
@@ -68,7 +73,7 @@ export interface Shop {
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000 };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000 };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -99,13 +104,16 @@ export function parseShop(raw: unknown, at: number): Shop {
 }
 
 const DECOR_IDS = new Set(DECOR.map((d) => d.id));
+const FRONT_IDS = new Set(FRONTS.map((f) => f.id));
 
 /** A saved shop's decorations, read safely: known ids only, no repeats, hidden only if owned, never more spent than earned. */
-function decorOf(r: Record<string, unknown>): Pick<Shop, 'spent' | 'decor' | 'hidden'> {
-  const ids = (v: unknown) => [...new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && DECOR_IDS.has(x)) : [])];
-  const decor = ids(r.decor);
+function decorOf(r: Record<string, unknown>): Pick<Shop, 'spent' | 'decor' | 'hidden' | 'fronts' | 'front'> {
+  const ids = (v: unknown, known: Set<string>) => [...new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && known.has(x)) : [])];
+  const decor = ids(r.decor, DECOR_IDS);
+  const fronts = ids(r.fronts, FRONT_IDS).filter((id) => id !== 'workshop');
+  const front = typeof r.front === 'string' && fronts.includes(r.front) ? r.front : 'workshop';
   const stones = whole(r.stones, 1_000_000);
-  return { spent: Math.min(stones, whole(r.spent, 1_000_000)), decor, hidden: ids(r.hidden).filter((id) => decor.includes(id)) };
+  return { spent: Math.min(stones, whole(r.spent, 1_000_000)), decor, hidden: ids(r.hidden, DECOR_IDS).filter((id) => decor.includes(id)), fronts, front };
 }
 
 /** Moonstones the pupil can spend now: earned minus spent. Spending never changes speed. */
@@ -116,6 +124,19 @@ export function buyDecor(shop: Shop, id: string): Shop | null {
   const d = DECOR.find((x) => x.id === id);
   if (!d || shop.decor.includes(id) || stonesToSpend(shop) < d.cost) return null;
   return { ...shop, owned: [...shop.owned], spent: shop.spent + d.cost, decor: [...shop.decor, id] };
+}
+
+/** Buys a shop front with moonstones and moves into it. Null for an unknown id, the workshop, one owned, or one too dear. */
+export function buyFront(shop: Shop, id: string): Shop | null {
+  const f = FRONTS.find((x) => x.id === id);
+  if (!f || f.cost <= 0 || shop.fronts.includes(id) || stonesToSpend(shop) < f.cost) return null;
+  return { ...shop, owned: [...shop.owned], spent: shop.spent + f.cost, fronts: [...shop.fronts, id], front: id };
+}
+
+/** Moves into a shop front the pupil owns (the workshop is always owned). Null if it isn't owned. */
+export function showFront(shop: Shop, id: string): Shop | null {
+  if (id !== 'workshop' && !shop.fronts.includes(id)) return null;
+  return { ...shop, owned: [...shop.owned], front: id };
 }
 
 /** Hides (on = true) or shows an owned decoration. Null if it isn't owned. */
@@ -340,7 +361,14 @@ export function timeWords(seconds: number): string {
 }
 
 /** Something the pupil did between two answers, sent with the next one. */
-export type ShopAction = { buy: number; n: number } | { brew: true } | { newShop: true } | { decor: string } | { hide: string; on: boolean };
+export type ShopAction =
+  | { buy: number; n: number }
+  | { brew: true }
+  | { newShop: true }
+  | { decor: string }
+  | { hide: string; on: boolean }
+  | { front: string }
+  | { show: string };
 
 /** At most this many actions travel with one request. */
 export const MAX_ACTIONS = 60;
@@ -357,6 +385,8 @@ export function parseActions(raw: unknown): ShopAction[] | null {
     else if (r.newShop === true) out.push({ newShop: true });
     else if (typeof r.decor === 'string' && DECOR_IDS.has(r.decor)) out.push({ decor: r.decor });
     else if (typeof r.hide === 'string' && DECOR_IDS.has(r.hide) && typeof r.on === 'boolean') out.push({ hide: r.hide, on: r.on });
+    else if (typeof r.front === 'string' && FRONT_IDS.has(r.front)) out.push({ front: r.front });
+    else if (typeof r.show === 'string' && FRONT_IDS.has(r.show)) out.push({ show: r.show });
     else if (Number.isInteger(r.buy) && Number.isInteger(r.n) && (r.n as number) >= 1 && (r.n as number) <= MAX_OWNED) {
       out.push({ buy: r.buy as number, n: r.n as number });
     } else return null;
@@ -370,6 +400,8 @@ export function applyAction(shop: Shop, action: ShopAction): Shop | null {
   if ('newShop' in action) return openNewShop(shop);
   if ('decor' in action) return buyDecor(shop, action.decor);
   if ('hide' in action) return hideDecor(shop, action.hide, action.on);
+  if ('front' in action) return buyFront(shop, action.front);
+  if ('show' in action) return showFront(shop, action.show);
   return buyMakers(shop, action.buy, action.n);
 }
 

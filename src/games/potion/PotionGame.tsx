@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DECOR, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { DECOR, FRONTS, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -37,7 +37,7 @@ import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
 import { playSound } from '../sounds';
-import { GOLD_CAULDRON, MakerArt, MoonstoneArt, PipArt, WORKSHOP_BACK, WORKSHOP_BACK_SMALL } from './art';
+import { frontBack, GOLD_CAULDRON, MakerArt, MoonstoneArt, PipArt } from './art';
 import { canDecorate, DecoratePanel, RoomDecor } from './Decorate';
 import { PotionError, type ActReply, type PotionBackend, type ShopView } from './backend';
 import { FloaterLayer, useFloaters } from './Floaters';
@@ -46,7 +46,7 @@ import { HubButtons } from './HubButtons';
 import { TurnPhoneCard } from '../../components/PhoneKit';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
-import { GUIDE, GUIDE_DONE, magicLine, nextStepLine, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
+import { GUIDE, GUIDE_DONE, magicLine, nextStepLine, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
 import './potion.css';
 
 /** Buys wait this long for an answer to travel with, then go on their own. */
@@ -129,6 +129,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   /** The Decorate panel (moonstone decorations, docs/POTION-DECOR-PLAN.md), and the one that just moved in (it sparkles). */
   const [decorating, setDecorating] = useState(false);
   const [freshDecor, setFreshDecor] = useState<string | null>(null);
+  /** Moving into a new shop front: the room fades in and everything hops into place. */
+  const [movingIn, setMovingIn] = useState(0);
+  /** Pip's Decorate tip, put away for this visit. */
+  const [decorTipOff, setDecorTipOff] = useState(false);
   const wide = useWide();
   const [, setTick] = useState(0);
 
@@ -242,8 +246,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 
   // The guided first go: one thing lit up at a time, read aloud.
   const guideOn = !!view && !!shop && ((!view.guideSeen && !guideSkipped) || replayGuide !== null);
-  /** Changes only when a saved count an achievement or the trophy uses moves (kinds, new shops, a million in one shop). */
-  const earnKey = view ? `${view.shop.kinds}|${view.shop.shops}|${view.shop.best >= 1e6}` : null;
+  /** Changes only when a saved count an achievement or the trophy uses moves (kinds, new shops, a million in one shop, decorations, shop fronts). */
+  const earnKey = view ? `${view.shop.kinds}|${view.shop.shops}|${view.shop.best >= 1e6}|${view.shop.decor.length}|${view.shop.fronts.length}` : null;
   // The wizard's challenge: he pops in now and then (by the server's clock) and waits a little while.
   const now = Date.now() + offset.current;
   /** 100 right answers today: no more bubbles until tomorrow (James, 29 Nov 2026). The shop keeps selling. */
@@ -275,6 +279,16 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     say(GUIDE_DONE);
   };
 
+  // Pip's tip: moonstones to spend and nothing bought with them yet (said once a visit).
+  const decorTip = !!shop && !guideOn && !decorTipOff && !decorating && !asking && shop.stones > 0 && shop.decor.length === 0 && shop.fronts.length === 0;
+  const saidDecorTip = useRef(false);
+  useEffect(() => {
+    if (decorTip && !saidDecorTip.current) {
+      saidDecorTip.current = true;
+      say(SAY_DECORATE);
+    }
+  }, [decorTip, say]);
+
   // Slow speed: say so once each time the magic runs out.
   const slow = !!shop && shop.magic <= 0 && shop.kinds > 0;
   const saidSlow = useRef(false);
@@ -301,6 +315,15 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     setFreshDecor(id);
     window.setTimeout(() => setFreshDecor((f) => (f === id ? null : f)), 2200);
     setToast(`The ${DECOR.find((d) => d.id === id)!.name.toLowerCase()} has moved in!`);
+  };
+
+  const moveIn = (action: ShopAction, id: string) => {
+    if (!shop || !applyActions(shop, [action]).done) return;
+    buy(action);
+    playSound('win');
+    setMovingIn((n) => n + 1);
+    setDecorating(false);
+    setToast(`Welcome to your ${FRONTS.find((f) => f.id === id)!.name.toLowerCase()}!`);
   };
 
   const onSubmit = (value: number): Promise<MarkedAnswer> => {
@@ -383,7 +406,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const stepBuy: ShopAction | null = step?.kind === 'buy' ? { buy: step.maker, n: 1 } : step?.kind === 'brew' ? { brew: true } : null;
   /** The golden cauldron decoration turns the big cauldron gold. */
   const goldPot = !!GOLD_CAULDRON && shop.decor.includes('goldcauldron') && !shop.hidden.includes('goldcauldron');
-  const backs = WORKSHOP_BACK ? { ['--back' as string]: `url(${WORKSHOP_BACK})`, ['--back-small' as string]: `url(${WORKSHOP_BACK_SMALL ?? WORKSHOP_BACK})` } : undefined;
+  /** The shop front showing (docs/POTION-DECOR-PLAN.md section 3): every one keeps the workshop's layout. */
+  const back = frontBack(shop.front);
+  const backs = back.big ? { ['--back' as string]: `url(${back.big})`, ['--back-small' as string]: `url(${back.small ?? back.big})` } : undefined;
 
   return (
     <div className="ps-window ps-window--workshop" style={backs}>
@@ -391,8 +416,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       <TurnPhoneCard want="portrait" game="potion" />
       {/* One big picture of the wizard's workshop (James, 29 Nov 2026): what the pupil builds stands in the room, and each
           maker sends up its own "+coins". The cauldron in the middle bubbles with questions. */}
-      <div className="ps-workshop" data-painted={WORKSHOP_BACK ? true : undefined}>
-        <section className="ps-room" aria-label="Your workshop">
+      <div className="ps-workshop" data-painted={back.big ? true : undefined} data-front={shop.front}>
+        {movingIn > 0 && <span key={movingIn} className="ps-movein" aria-hidden="true" />}
+        <section key={`room-${movingIn}`} className="ps-room" data-moving={movingIn > 0 || undefined} aria-label="Your workshop">
           <FloaterLayer floaters={floaters} />
           <RoomDecor shop={shop} fresh={freshDecor} />
           {MAKERS.map((m, i) => {
@@ -607,8 +633,21 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           shop={shop}
           onBuy={buyDecor}
           onHide={(id, on) => buy({ hide: id, on })}
+          onBuyFront={(id) => moveIn({ front: id }, id)}
+          onShowFront={(id) => moveIn({ show: id }, id)}
           onClose={() => setDecorating(false)}
         />
+      )}
+
+      {decorTip && !guideStep && (
+        <aside className="ps-guide ps-guide--decor" aria-live="polite">
+          <PipArt size={56} />
+          <p>{SAY_DECORATE}</p>
+          <span className="ps-guide__buttons">
+            <button type="button" className="ps-btn ps-btn--buy" onClick={() => { setDecorTipOff(true); setDecorating(true); }}>Decorate</button>
+            <button type="button" className="ps-link" onClick={() => setDecorTipOff(true)}>Not now</button>
+          </span>
+        </aside>
       )}
 
       {guideStep && (

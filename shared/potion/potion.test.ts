@@ -114,7 +114,17 @@ describe('Potion Shop rules', () => {
     expect(parseShop({ stones: 5, spent: 99, decor: ['rug', 'rug', 'nope'], hidden: ['owl', 'rug'] }, T0)).toMatchObject({
       stones: 5, spent: 5, decor: ['rug'], hidden: ['rug'],
     });
-    expect(parseShop({ stones: 5 }, T0)).toMatchObject({ spent: 0, decor: [], hidden: [] }); // saves from before decorations
+    expect(parseShop({ stones: 5 }, T0)).toMatchObject({ spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop' }); // older saves
+    // Shop fronts share the moonstones to spend, never slow the shop either, and the pupil moves into one they buy.
+    const rich = { ...busy, stones: 400 };
+    const moved = applyActions(rich, [{ front: 'cottage' }, { front: 'cottage' }]);
+    expect(moved.done).toBe(1);
+    expect(moved.shop).toMatchObject({ spent: 120, fronts: ['cottage'], front: 'cottage' });
+    expect(speed(moved.shop)).toBe(speed(rich));
+    expect(applyActions(moved.shop, [{ front: 'lighthouse' }]).done).toBe(0); // 280 to spend, needs 300
+    expect(applyActions(moved.shop, [{ front: 'workshop' }]).done).toBe(0); // free, never bought
+    expect(applyActions(moved.shop, [{ show: 'workshop' }, { show: 'cottage' }, { show: 'reef' }]).done).toBe(2);
+    expect(parseShop({ stones: 9, fronts: ['reef', 'workshop', 'x'], front: 'castle' }, T0)).toMatchObject({ fronts: ['reef'], front: 'workshop' });
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
     // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.
     expect(nextStep({ ...withCoins(208, { kinds: 2 }), owned: [9, 3, 0, 0, 0, 0, 0, 0], magic: 60 })).toMatchObject({ kind: 'save', maker: 1 });
