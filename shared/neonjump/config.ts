@@ -31,14 +31,14 @@ export const GROUND_DECEL = 70;
 export const AIR_ACCEL = 40;
 export const AIR_DECEL = 18;
 
-/** Jumping: a full jump rises about 3.3 tiles (a little under JUMP_V² / 2·GRAVITY, step by step). Letting go early falls faster, so it's lower. */
+/** Jumping: a full jump rises about 4.1 tiles (a little under JUMP_V² / 2·GRAVITY, step by step), so the 3-tile ledges kids climb all the time have room to spare (James, 1 Dec 2026: some were too high at 3.3). Letting go early falls faster, so it's lower. */
 export const GRAVITY = 62;
-export const JUMP_V = 20.8;
-export const JUMP_HEIGHT = 3.3;
+export const JUMP_V = 23;
+export const JUMP_HEIGHT = 4.1;
 /** Gravity is this much stronger while rising with the jump button let go (a short hop). */
 export const RELEASE_GRAVITY = 2.6;
-/** The double jump (level 2 on): about 2.2 tiles more. */
-export const DOUBLE_V = 17;
+/** The double jump (level 2 on): about 2.6 tiles more. */
+export const DOUBLE_V = 18.5;
 export const MAX_FALL = 20;
 /** Wall jumps (level 6 on): sliding down a wall you push into is slow, and a jump kicks you off it. */
 export const WALL_SLIDE = 4.5;

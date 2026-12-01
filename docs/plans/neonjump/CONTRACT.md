@@ -24,7 +24,7 @@ Never touch shared code from a helper (`shared/maths/`, `src/maths/`, `src/compo
 - Fixed step 1/60 s. World units are **tiles** (1 tile = 1 unit). Level height 14 tiles. y grows **down** (row 0 at top).
 - Input each step: a bitmask `LEFT=1, RIGHT=2, JUMP=4`. A run's inputs are kept as changes: `encodeInputs(masks: number[]) -> string`
   of `step:mask` pairs, `decodeInputs(text) -> number[] | null` (bounded by `MAX_RUN_STEPS`, 6 min).
-- Feel: run speed ~7.5 tiles/s with quick accel, jump to ~3.2 tiles high (variable: releasing jump early cuts it), double jump
+- Feel: run speed ~7.5 tiles/s with quick accel, jump to ~4.1 tiles high (was 3.2; raised 1 Dec 2026 so kids clear 3-tile ledges easily; variable: releasing jump early cuts it), double jump
   from level 2 (`def.doubleJump`), wall jump from level 6 (`def.wallJump`), coyote time 6 steps, jump buffer 6 steps. All
   numbers in `config.ts`. Gentle mode: 0.8x speed for hazards/enemies/moving things and doubled coyote time.
 - `newRun(course) -> RunState`, `stepRun(course, s, mask, ctx) -> StepEvent[]` where events include

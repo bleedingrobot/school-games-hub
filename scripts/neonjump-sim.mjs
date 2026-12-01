@@ -41,7 +41,8 @@ const runs = {};
 function play(def, label, gentle, opts, row) {
   const course = mod.buildCourse(def, gentle);
   const started = Date.now();
-  const run = mod.botRun(course, opts);
+  // A narrow search can miss a way a wider one finds (level 7 at the 1 Dec 2026 jump height), so try wider before giving up.
+  const run = mod.botRun(course, opts) ?? mod.botRun(course, { ...opts, width: 80 });
   const ms = Date.now() - started;
   if (!run) {
     bad++;
