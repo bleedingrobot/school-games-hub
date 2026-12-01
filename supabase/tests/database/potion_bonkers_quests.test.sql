@@ -1,4 +1,4 @@
--- Potion Shop's and Smash Quest's class quests (migration 20261129114517): what the watchers count.
+-- Potion Shop's and Smash Quest's class quests (migrations 20261129114517, 20261201145250): what the watchers count.
 -- Run on a throw-away copy: scripts/scratch-db.sh quests, then scripts/scratch-test.sh quests supabase/tests/database/potion_bonkers_quests.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -15,26 +15,25 @@ create function pg_temp.ana() returns uuid language sql as $$ select '00000000-0
 create function pg_temp.tally(what text) returns integer language sql as $$
   select coalesce(sum(n), 0)::integer from public.quest_tallies q where q.player = pg_temp.ana() and q.measure = what
 $$;
-create function pg_temp.shop(seed text, slot integer, len integer) returns jsonb language sql as $$
-  select jsonb_build_object('shop', jsonb_build_object('coins', 1),
-    'batch', jsonb_build_object('seed', seed, 'list', (select jsonb_agg(jsonb_build_object('answer', i)) from generate_series(1, len) i)),
-    'slot', slot)
+create function pg_temp.shop(day text, right_today integer) returns jsonb language sql as $$
+  select jsonb_build_object('shop', jsonb_build_object('coins', 1), 'day', day, 'rightToday', right_today,
+    'batch', jsonb_build_object('seed', 'aaa'), 'slot', right_today)
 $$;
 
 select is((select count(*)::integer from public.quest_kinds where id like 'potion-%' or id like 'bonkers-%'), 4, 'two quests each');
 
--- ---- Potion Shop: answers move the slot on ----
-insert into public.potion_shops (player, data) values (pg_temp.ana(), pg_temp.shop('aaa', 0, 3));
+-- ---- Potion Shop: right answers (the game's own rightToday going up) ----
+insert into public.potion_shops (player, data) values (pg_temp.ana(), pg_temp.shop('2026-12-01', 0));
 select is(pg_temp.tally('potion_answers'), 0, 'opening a shop is not an answer');
-update public.potion_shops set data = pg_temp.shop('aaa', 1, 3);
-update public.potion_shops set data = pg_temp.shop('aaa', 2, 3);
-select is(pg_temp.tally('potion_answers'), 2, 'each answer counts');
-update public.potion_shops set data = pg_temp.shop('aaa', 2, 3) || '{"askedAt": 5}';
-select is(pg_temp.tally('potion_answers'), 2, 'a save that answers nothing (a load, a bubble popped) doesn''t');
-update public.potion_shops set data = pg_temp.shop('bbb', 0, 3);
-select is(pg_temp.tally('potion_answers'), 3, 'the batch''s last answer counts as the new batch comes in');
-update public.potion_shops set data = pg_temp.shop('ccc', 0, 3);
-select is(pg_temp.tally('potion_answers'), 3, 'a new batch without an answer doesn''t');
+update public.potion_shops set data = pg_temp.shop('2026-12-01', 1);
+update public.potion_shops set data = pg_temp.shop('2026-12-01', 2);
+select is(pg_temp.tally('potion_answers'), 2, 'each right answer counts');
+update public.potion_shops set data = pg_temp.shop('2026-12-01', 2) || '{"slot": 3}';
+select is(pg_temp.tally('potion_answers'), 2, 'a wrong answer (the slot moves on, rightToday doesn''t) doesn''t');
+update public.potion_shops set data = pg_temp.shop('2026-12-02', 1);
+select is(pg_temp.tally('potion_answers'), 3, 'the first right answer of a new day counts');
+update public.potion_shops set data = pg_temp.shop('2026-12-02', 0);
+select is(pg_temp.tally('potion_answers'), 3, 'a teacher''s reset back to 0 doesn''t');
 
 -- ---- Smash Quest: finished adventures (won or lost) ----
 insert into public.bonkers_adventures (player, seed, quest, adventure, questions)
