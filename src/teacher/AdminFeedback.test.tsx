@@ -61,6 +61,16 @@ it('lists question feedback with what the pop-up showed, and ticks a note off', 
   expect(item.querySelector('svg')).not.toBeNull();
   expect(data.fetchFeedback).toHaveBeenCalledWith('open');
 
+  // Copy for Claude: every open note as one prompt, with what was shown and how to tick it off.
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  await user.click(screen.getByRole('button', { name: 'Copy for Claude' }));
+  const prompt = String((writeText.mock.calls[0] as unknown[])[0]);
+  for (const bit of ['Note 4: Pit stop', '"Box should say 20 and 3"', '23 × 4 = ?', 'Answer: 92', '20 × 4 = 80', 'mul:23x4', 'where id = <id>', 'Note ids: 4']) {
+    expect(prompt).toContain(bit);
+  }
+  expect(screen.getByRole('status').textContent).toContain('Copied 1 note');
+
   await user.type(within(item).getByRole('textbox'), 'Fixed in #920');
   await user.click(within(item).getByRole('button', { name: 'Fixed' }));
   expect(data.setFeedbackStatus).toHaveBeenCalledWith(4, 'fixed', 'Fixed in #920');

@@ -132,6 +132,12 @@
 .admin-feedback__intro {
   margin: 0 0 10px;
 }
+.admin-feedback__copy {
+  width: 100%;
+  margin-top: 10px;
+  font: 13px/1.4 ui-monospace, Consolas, monospace;
+  box-sizing: border-box;
+}
 .admin-feedback__list {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,8 @@
 /**
  * Admin → Question feedback (/teacher/admin/feedback; James, 26 Nov 2026): the tweak list. Every note a teacher saved with
  * "Feedback on this question" in a game (src/maths/FeedbackPanel.tsx), with the question, picture and Help me card exactly
- * as the pop-up showed them. Tick a note off as fixed, or not needed, once it's been looked at.
+ * as the pop-up showed them. Tick a note off as fixed, or not needed, once it's been looked at. "Copy for Claude" (1 Dec 2026)
+ * copies every open note as one prompt for Claude Code to fix them and tick them off.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { fetchFeedback, setFeedbackStatus, type FeedbackNote, type FeedbackStatus } from '../data/questionFeedback';
@@ -27,6 +28,45 @@ export function questionLine(note: FeedbackNote): string {
 
 /** The Help me cards saved with a note: a list now, one card in the first notes. */
 const helpList = (note: FeedbackNote) => (Array.isArray(note.help) ? note.help : note.help ? [note.help] : []);
+
+/** Every open note as one prompt for Claude Code: what was shown, what the teacher said, and how to tick each one off. */
+export function claudePrompt(notes: FeedbackNote[]): string {
+  const ids = notes.map((n) => n.id).join(', ');
+  const blocks = notes.map((note) => {
+    const q = note.question;
+    const answer = q.answer === undefined ? null : q.choiceLabels?.[q.answer] ?? String(q.answer);
+    const lines = [
+      `## Note ${note.id}: ${q.title || 'Question'}`,
+      `Teacher said: "${note.feedback}"`,
+      note.tags.length ? `Tags: ${note.tags.map(tagLabel).join(', ')}` : '',
+      `Where: ${[note.game && `game ${note.game}`, note.key && `fact key ${note.key}`, q.skill && `ladder skill ${q.skill}`].filter(Boolean).join(' · ') || 'not recorded'}`,
+      q.prompt ? `Prompt: ${q.prompt}` : '',
+      `Question: ${questionLine(note)}`,
+      q.choiceLabels?.length ? `Choices: ${q.choiceLabels.join(' · ')}` : '',
+      answer !== null ? `Answer: ${answer}` : '',
+      q.helpBox ? `Help box: ${q.helpBox}` : '',
+      q.figure ? `Figure: ${JSON.stringify(q.figure)}` : '',
+      note.picture ? `Picture: ${JSON.stringify(note.picture)}` : '',
+      ...helpList(note).map((c) => `Help me card "${c.title}":\n${c.steps.map((step, i) => `  ${i + 1}. ${step}`).join('\n')}`),
+      helpList(note).length ? '' : 'Help me: none shown',
+    ];
+    return lines.filter(Boolean).join('\n');
+  });
+  return [
+    `Please fix these ${notes.length} question feedback note${notes.length === 1 ? '' : 's'} from Admin > Question feedback`,
+    '(https://bleedingrobot.github.io/school-games-hub/#/teacher/admin/feedback) in the school-games-hub repo.',
+    'Each note is a teacher saying what was wrong with a maths question, its picture or its Help me card, with a copy of exactly',
+    'what the pop-up showed. Find where each question, picture or Help me card is made (the fact key and ladder skill point the',
+    'way: shared/maths, src/maths), fix it at the source so every game gets the fix, and put all the fixes in one PR.',
+    '',
+    'When the PR is live, clear the notes with the Supabase connector (execute_sql). Mark each fixed note with what was done:',
+    `  update public.maths_question_feedback set status = 'fixed', note = 'Fixed in #<PR>: <what changed>', done_at = now() where id = <id>;`,
+    "If a note needs no change, use status = 'skip' with a note saying why. Leave a note open, and tell me, if you're not sure.",
+    `Note ids: ${ids}`,
+    '',
+    ...blocks.flatMap((b) => [b, '']),
+  ].join('\n').trim();
+}
 
 function NoteCard({ note, onChange }: { note: FeedbackNote; onChange: () => void }) {
   const [reply, setReply] = useState(note.note);
@@ -133,12 +173,28 @@ export function AdminFeedback() {
   const [which, setWhich] = useState<'open' | 'done'>('open');
   const [notes, setNotes] = useState<FeedbackNote[] | null>(null);
   const [failed, setFailed] = useState('');
+  const [copied, setCopied] = useState('');
+  const [copyText, setCopyText] = useState('');
+  const copyForClaude = async () => {
+    if (!notes?.length) return;
+    const text = claudePrompt(notes);
+    setCopyText('');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(`Copied ${notes.length} note${notes.length === 1 ? '' : 's'} as a prompt. Paste it into Claude.`);
+    } catch {
+      setCopied('Couldn’t reach the clipboard. Copy the prompt from the box below.');
+      setCopyText(text);
+    }
+  };
   const load = useCallback(() => {
     setFailed('');
     fetchFeedback(which).then(setNotes, (error) => setFailed(errorText(error)));
   }, [which]);
   useEffect(() => {
     setNotes(null);
+    setCopied('');
+    setCopyText('');
     load();
   }, [load]);
 
@@ -159,7 +215,16 @@ export function AdminFeedback() {
           <button type="button" className="button button--light-outline admin__small" aria-pressed={which === 'done'} onClick={() => setWhich('done')}>
             Done
           </button>
+          {which === 'open' && (
+            <button type="button" className="button button--light-outline admin__small" disabled={!notes?.length} onClick={copyForClaude}>
+              Copy for Claude
+            </button>
+          )}
         </div>
+        {copied && <p role="status" className="teacher__status">{copied}</p>}
+        {copyText && (
+          <textarea className="admin-feedback__copy" readOnly value={copyText} rows={12} onFocus={(e) => e.currentTarget.select()} />
+        )}
       </section>
       {failed ? (
         <p className="panel panel__empty">{failed}</p>
