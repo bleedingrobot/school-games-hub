@@ -296,16 +296,16 @@
   "text": "A new level opens tomorrow. Try for a better medal today!"
  },
  {
-  "slug": "gold-on-boot-up-needs-37-s",
-  "text": "Gold on Boot Up needs 37 s."
+  "slug": "gold-on-boot-up-needs-33-s",
+  "text": "Gold on Boot Up needs 33 s."
  },
  {
   "slug": "gold-on-data-stream-needs-40-s",
   "text": "Gold on Data Stream needs 40 s."
  },
  {
-  "slug": "gold-on-byte-bridges-needs-39-s",
-  "text": "Gold on Byte Bridges needs 39 s."
+  "slug": "gold-on-byte-bridges-needs-42-s",
+  "text": "Gold on Byte Bridges needs 42 s."
  },
  {
   "slug": "gold-on-laser-lanes-needs-43-s",
@@ -316,24 +316,24 @@
   "text": "Gold on Glitch Factory needs 45 s."
  },
  {
-  "slug": "gold-on-firewall-falls-needs-60-s",
-  "text": "Gold on Firewall Falls needs 60 s."
+  "slug": "gold-on-firewall-falls-needs-58-s",
+  "text": "Gold on Firewall Falls needs 58 s."
  },
  {
   "slug": "gold-on-magnet-mines-needs-46-s",
   "text": "Gold on Magnet Mines needs 46 s."
  },
  {
-  "slug": "gold-on-cloud-server-needs-43-s",
-  "text": "Gold on Cloud Server needs 43 s."
+  "slug": "gold-on-cloud-server-needs-45-s",
+  "text": "Gold on Cloud Server needs 45 s."
  },
  {
-  "slug": "gold-on-virus-maze-needs-43-s",
-  "text": "Gold on Virus Maze needs 43 s."
+  "slug": "gold-on-virus-maze-needs-44-s",
+  "text": "Gold on Virus Maze needs 44 s."
  },
  {
-  "slug": "gold-on-the-core-needs-91-s",
-  "text": "Gold on The Core needs 91 s."
+  "slug": "gold-on-the-core-needs-85-s",
+  "text": "Gold on The Core needs 85 s."
  },
  {
   "slug": "find-every-data-chip-to-build-glitch-bot",
