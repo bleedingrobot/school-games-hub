@@ -1,10 +1,10 @@
--- Iron Thunder (migration 20261202051952_iron.sql, id iron): progress, races, kept questions, marked answers, the switch, the
+-- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, id iron): progress, races, kept questions, marked answers, the switch, the
 -- hub row, the 8 races a day and Reset my turns. Pupils can't read or change any of it directly except my_iron(); the server
 -- function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh iron, then scripts/scratch-test.sh iron supabase/tests/database/iron.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(56);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -29,6 +29,12 @@ returns text language sql as $$
          (public.record_iron_finish(pg_temp.id(who), seed, place, steps, 900, 10 + case place when 1 then 8 when 2 then 5 when 3 then 3 else 0 end,
            case when place <= 3 then 4 else 2 end, '0.0.4', unlimited) ->> 'status')
 $$;
+-- Starts a race (seed) and saves it through record_iron_race with the given extras: the reply.
+create function pg_temp.mode_race(who text, seed integer, extras jsonb, steps integer default 5000, lap integer default 900)
+returns jsonb language sql as $$
+  select case when public.iron_store_race(pg_temp.id(who), seed, '{"track":"testyard"}'::jsonb, '[]'::jsonb)
+    then public.record_iron_race(pg_temp.id(who), seed, 2, steps, lap, 10, 2, '0.0.4', false, extras) end
+$$;
 
 -- ---- On for every class, and in the hub's list ----
 select is((select bool_and(iron_enabled) from public.app_settings), true, 'the game is on everywhere (the code switch holds it back)');
@@ -49,6 +55,11 @@ select throws_ok($$ select public.iron_store_race(auth.uid(), 5, '{}', '[]') $$,
 select throws_ok($$ select public.record_iron_finish(auth.uid(), 5, 1, 100, 30, 18, 4, '', true) $$, '42501', null, '... or save a finish');
 select throws_ok($$ select public.iron_reset_turns(auth.uid()) $$, '42501', null, '... or reset their races');
 select throws_ok($$ select public.teacher_set_iron(false) $$, null, null, 'a pupil cannot switch the game off');
+select throws_ok($$ select * from public.iron_trials $$, '42501', null, '... or the Time Trial ghosts');
+select throws_ok($$ select public.iron_trial_ghost(auth.uid(), 'testyard') $$, '42501', null, '... or load a ghost');
+select throws_ok($$ select public.iron_guide_done(auth.uid()) $$, '42501', null, '... or mark Chief''s guided go');
+select throws_ok($$ select public.record_iron_race(auth.uid(), 5, 1, 100, 30, 18, 4, '', true, '{"mode":"cup"}') $$, '42501', null,
+  '... or save a race in any mode');
 select is(public.my_iron() ->> 'races', '0', 'a pupil can read their own Iron Thunder');
 select pg_temp.reset();
 set local role anon;
@@ -82,12 +93,38 @@ select is(pg_temp.race('0a', 101, 5, 5000) || pg_temp.race('0a', 102, 2, 4500) |
   'truesavedtruesavedtruesavedtruesavedtruesavedtruesavedtruesaved', 'races 2 to 8 are saved');
 select is(pg_temp.race('0a', 108, 1), 'truedone-today', 'the 9th race today is refused');
 select is(pg_temp.race('0a', 109, 1, 3900, true), 'truebest', '... unless the class has Unlimited today');
-select is(public.iron_load(pg_temp.id('0a')) - 'best', '{"coins": 111, "races": 9, "wins": 2, "podiums": 3, "today": 9}'::jsonb,
+select is(public.iron_load(pg_temp.id('0a')) - array['best', 'cups', 'run', 'guide', 'laps'], '{"coins": 111, "races": 9, "wins": 2, "podiums": 3, "today": 9}'::jsonb,
   'coins, races, wins, podiums and today add up');
 select is((select sum(points_raw)::integer from public.game_points where player = pg_temp.id('0a') and game = 'iron'), 4 + 2 + 4 + 2 * 5 + 0,
   'points for the day''s 8 (4 a podium, 2 a race), none for the extra one');
 select is(public.iron_reset_turns(pg_temp.id('0a')), 'Iron Thunder', 'Reset my turns names the game');
 select is(public.iron_load(pg_temp.id('0a')) ->> 'today', '0', '... and today''s races go back to 0');
+
+-- ---- Stage 4: Chief, Grand Prix, Time Trial and Eliminator ----
+select is(public.iron_load(pg_temp.id('0b')) - array['coins', 'races', 'wins', 'podiums', 'best', 'today'],
+  '{"cups": {}, "run": null, "guide": false, "laps": {}}'::jsonb, 'a new pupil has no cups, no cup run, no guide and no laps');
+select is(public.iron_guide_done(pg_temp.id('0b')), true, 'Chief''s guided go can be marked done');
+select is(pg_temp.mode_race('0b', 201, '{"mode":"cup","expect":{"cup":"scrap","tier":0,"race":0},"run":{"cup":"scrap","tier":0,"race":1}}') ->> 'status',
+  'best', 'race 1 of a cup is saved');
+select is(public.iron_load(pg_temp.id('0b')) -> 'run', '{"cup":"scrap","tier":0,"race":1}'::jsonb, '... and the cup run is kept');
+select is(pg_temp.mode_race('0b', 202, '{"mode":"cup","expect":{"cup":"scrap","tier":0,"race":3},"run":null}') ->> 'status',
+  'stale', 'a cup race that is not the next one is stale');
+select is(public.iron_load(pg_temp.id('0b')) ->> 'races', '1', '... and nothing is saved');
+select is(pg_temp.mode_race('0b', 203, '{"mode":"cup","expect":{"cup":"scrap","tier":0,"race":1},"run":null,"cups":{"scrap":1}}') ->> 'status',
+  'saved', 'the next cup race is saved');
+select is(public.iron_load(pg_temp.id('0b')) -> 'cups', '{"scrap":1}'::jsonb, '... the cup won is kept and the run ends');
+select is(public.iron_counts(pg_temp.id('0b')) ->> 'iron_cups_won', '1', 'cups won reach the hub counts');
+select is(pg_temp.mode_race('0b', 204, '{"mode":"trial","trial":{"track":"testyard","lap":800,"setup":{"track":"testyard"},"inputs":"abc"}}', 2000, 800) ->> 'status',
+  'best', 'a first Time Trial lap is the best');
+select is(pg_temp.mode_race('0b', 205, '{"mode":"trial","trial":{"track":"testyard","lap":850,"setup":{"track":"testyard"},"inputs":"xyz"}}', 2000, 850) ->> 'status',
+  'saved', 'a slower lap is only saved');
+select is(public.iron_trial_ghost(pg_temp.id('0b'), 'testyard'), '{"lap":800,"setup":{"track":"testyard"},"inputs":"abc"}'::jsonb,
+  '... and the ghost stays the best lap');
+select is(pg_temp.mode_race('0b', 206, '{"mode":"elim"}', 1000) ->> 'status', 'saved', 'an Eliminator race is saved');
+select is(jsonb_build_object('laps', public.iron_load(pg_temp.id('0b')) -> 'laps', 'guide', public.iron_load(pg_temp.id('0b')) -> 'guide'),
+  '{"laps": {"testyard": 800}, "guide": true}'::jsonb, 'the best lap per track loads, and Chief''s go stays done');
+select is(public.iron_load(pg_temp.id('0b')) ->> 'best', '5000', 'Time Trial and Eliminator races don''t change the best race time');
+select throws_ok($$ select pg_temp.mode_race('0b', 207, '{"mode":"drag"}') $$, '22023', null, 'an unknown mode is refused');
 
 select * from finish();
 rollback;

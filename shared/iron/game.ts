@@ -3,6 +3,7 @@
  * a day, coins and points, how a crate's question becomes a weapon, and what a finish sends.
  */
 import { nzDate } from '../kit/dayArc';
+import type { CupRun, CupsWon } from './cups';
 import type { ArmKind } from './items';
 import { decodeLog, type InputLog } from './inputs';
 
@@ -42,9 +43,20 @@ export interface IronSave {
   races: number;
   wins: number;
   podiums: number;
-  /** Best Quick Race time in steps (0 = none yet). */
+  /** Best race time in steps (Quick Race and Grand Prix; 0 = none yet). */
   best: number;
+  /** Grand Prix: the highest tier won per cup (1 Bronze, 2 Silver, 3 Gold), and the cup in progress. */
+  cups: CupsWon;
+  run: CupRun | null;
+  /** Chief's guided first go seen (or skipped). */
+  guide: boolean;
+  /** Time Trial: best lap per track, in steps. */
+  laps: Record<string, number>;
 }
+
+/** Time Trial coins and points: a finish, no podium (you race alone). */
+export const TRIAL_COINS = RACE_COINS;
+export const TRIAL_POINTS = RACE_POINTS;
 
 /** A crate the browser opened: its question slot, the step the weapon landed, and whether it was a plain roll. */
 export type ArmReport = [slot: number, step: number, plain: 0 | 1];

@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
-import { botInput } from './bot';
-import { CARS, COUNTDOWN_STEPS, NITRO_ADD, SLIDE_BOOSTS, SLIP_CHARGE_STEPS, TOW_STEPS, carById } from './config';
+import { botInput, makeBrain, racingLine, rubberBand } from './bot';
+import { BOT_LEVELS, BOT_LEVEL_IDS, CARS, COUNTDOWN_STEPS, NITRO_ADD, SLIDE_BOOSTS, SLIP_CHARGE_STEPS, TOW_STEPS, carById } from './config';
 import { NEUTRAL_INPUT, decodeInput, decodeLog, encodeLog, inputCode, makeRecorder, type Input } from './inputs';
 import { boostNow, newCar, step, topSpeed, type RaceEvent, type World } from './physics';
 import { freshItems } from './items';
-import { newRace } from './race';
+import { newRace, trackById } from './race';
+import { seeded } from '../seededRandom';
 import { inputsFor, replayRace } from './replay';
 import { buildTrack, type TrackDef } from './track';
 
@@ -114,12 +115,37 @@ it('drives like a heavy kart racer and replays a 3-minute 8-car race in well und
   expect(decodeLog('5.99')).toBeNull();
   expect(carById('nope').id).toBe(CARS[0].id);
 
-  // The server's replay: a 3-minute 8-car race in well under 300 ms, exactly as it was driven.
+  // Computer car levels (SuperTuxKart's numbers): false starts 8% Easy, never Expert; rubber-banding eases a car far ahead
+  // of the nearest person and pushes one far behind; the racing line cuts the inside of bends.
+  const early = (lvl: (typeof BOT_LEVEL_IDS)[number]) => {
+    let n = 0;
+    for (let i = 0; i < 2000; i++) if (makeBrain(seeded(i + 1), 0.8, lvl).early) n++;
+    return n / 2000;
+  };
+  expect(early('easy')).toBeGreaterThan(0.06);
+  expect(early('easy')).toBeLessThan(0.1);
+  expect(early('expert')).toBe(0);
+  expect(rubberBand(1, BOT_LEVELS.expert, 300)).toBeLessThan(1);
+  expect(rubberBand(0.6, BOT_LEVELS.easy, 300)).toBeLessThan(0.6 * 0.8);
+  expect(rubberBand(0.6, BOT_LEVELS.easy, -300)).toBeGreaterThan(0.6);
+  expect(rubberBand(0.6, BOT_LEVELS.easy, null)).toBe(0.6);
+  expect(Math.max(...racingLine(trackById('testyard')).map(Math.abs))).toBeGreaterThan(2);
+  {
+    // Two cars of each level on one grid, nobody to rubber-band against: Expert first, Easy last.
+    const cars = BOT_LEVEL_IDS.flatMap((lvl, i) => [0, 1].map((j) => ({ carId: CARS[i * 2 + j].id, bot: BOT_LEVELS[lvl].speed, lvl })));
+    const r = replayRace({ track: 'testyard', laps: 2, seed: 77, cars }, [], { allCars: true });
+    const mean = (i: number) => (r.cars[i * 2].place + r.cars[i * 2 + 1].place) / 2;
+    expect(mean(3)).toBeLessThan(mean(2));
+    expect(mean(2)).toBeLessThan(mean(1));
+    expect(mean(1)).toBeLessThan(mean(0));
+  }
+
+  // The server's replay: a 3-minute 8-car Grand Prix race against Expert cars in well under 300 ms, exactly as it was driven.
   {
     // Drive a race "live": car 3 is a person (here a computer driver at the keys), recorded step by step.
-    const setup = { track: 'testyard', laps: 4, seed: 2026, cars: CARS.slice(0, 8).map((c, k) => ({ carId: c.id, bot: k === 3 ? undefined : 0.85 + k * 0.015 })) };
+    const setup = { track: 'testyard', laps: 4, seed: 2026, mode: 'cup' as const, cars: CARS.slice(0, 8).map((c, k) => (k === 3 ? { carId: c.id } : { carId: c.id, bot: 1, lvl: 'expert' as const })) };
     const live = newRace(setup);
-    const driver = newRace({ ...setup, cars: setup.cars.map((c) => ({ ...c, bot: c.bot ?? 0.93 })) }).brains[3];
+    const driver = makeBrain(seeded(5), 0.93, 'hard');
     const recorder = makeRecorder();
     const w = live.world;
     while (w.cars[3].finished < 0 && w.step < 30 * 300) {

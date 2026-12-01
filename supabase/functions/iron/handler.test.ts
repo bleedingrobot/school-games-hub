@@ -5,19 +5,50 @@ import { decodeInput, encodeLog, inputCode, makeRecorder } from '../../../shared
 import type { ArmKind } from '../../../shared/iron/items';
 import { memoryServices } from '../../../shared/iron/memoryServices';
 import { step } from '../../../shared/iron/physics';
+import { COUNTDOWN_STEPS } from '../../../shared/iron/config';
 import { newRace, placings, type RaceSetup } from '../../../shared/iron/race';
 import { inputsFor } from '../../../shared/iron/replay';
 import { parseFocus } from '../../../shared/maths/focus';
 import { LADDER } from '../../../shared/maths/ladder';
 import { markQuestion } from '../../../shared/maths/serverQuestions';
 import { seeded } from '../../../shared/seededRandom';
-import { makeHandler } from './handler';
+import { ghostLap } from '../../../src/games/iron/ghost';
+import { makeHandler, type Ghost } from './handler';
 
 type Db = ReturnType<typeof memoryServices>;
 const post = (handler: ReturnType<typeof makeHandler>, who: string, body: object) =>
   handler(new Request('http://test/iron', { method: 'POST', headers: { Authorization: `Bearer pupil:${who}` }, body: JSON.stringify(body) }))
     .then(async (r) => ({ status: r.status, body: (await r.json()) as Record<string, unknown> }));
 const answerOf = (db: Db, who: string, seed: number, slot: number) => markQuestion(db.races[`${who}:${seed}`].questions[slot])!.answer;
+
+/** Starts a race, drives it as the browser does (a computer driver at the keys, every crate answered right) and sends it. */
+async function drive(handler: ReturnType<typeof makeHandler>, db: Db, who: string, start: object, skill = 0.95) {
+  const begun = await post(handler, who, { action: 'start', car: 'inferno', ...start });
+  expect(begun.status, JSON.stringify(begun.body)).toBe(200);
+  const seed = begun.body.seed as number;
+  const race = newRace(begun.body.setup as RaceSetup);
+  const w = race.world;
+  const you = race.brains.findIndex((b) => b === null);
+  const brain = makeBrain(seeded(seed + 99), skill);
+  const recorder = makeRecorder();
+  const arms: ArmReport[] = [];
+  for (let guard = 0; guard < 20_000 && w.cars[you].finished < 0; guard++) {
+    const code = inputCode(botInput(w, you, brain));
+    recorder.record(w.step, code);
+    const inputs = inputsFor(race, race.brains.map(() => null));
+    inputs[you] = decodeInput(code);
+    for (const e of step(w, inputs)) {
+      if (e.car !== you || e.kind !== 'ask') continue;
+      const slot = e.power ?? 0;
+      const kind: ArmKind = slot < 20 ? ((await post(handler, who, { action: 'answer', seed, slot, answer: answerOf(db, who, seed, slot), ms: 900 })).body.kind as ArmKind) : 'plain';
+      (w.arms[you] ??= []).push({ step: w.step, kind });
+      arms.push([slot, w.step, slot < 20 ? 0 : 1]);
+    }
+  }
+  const report = { action: 'finish', seed, inputs: encodeLog(recorder.log), arms, queued: [] };
+  const done = await post(handler, who, report);
+  return { begun: begun.body, done, report, place: placings(w).indexOf(you) + 1, w, you };
+}
 
 it('asks and marks a question from every skill on the maths ladder', async () => {
   for (const skill of LADDER) {
@@ -115,4 +146,67 @@ it('marks crates once, replays the race with its weapons, refuses other pupilsâ€
   db.switches.enabled = false;
   expect((await post(handler, 'ana', { action: 'load' })).body.code).toBe('off');
   expect((await handler(new Request('http://test/iron', { method: 'POST', body: '{}' }))).status).toBe(401);
+
+  // ---- Stage 4's modes ----
+  const gp = memoryServices({ now: () => Date.UTC(2026, 11, 2, 0) });
+  const h = makeHandler(gp);
+  // Silver and Gold stay locked until the tier before is won.
+  expect((await post(h, 'cy', { action: 'start', car: 'inferno', mode: 'cup', cup: 'dust', tier: 1 })).body.code).toBe('locked');
+
+  // Chief's guided go: 2 laps, 3 Easy cars that wait for you; never one of the 8; marks the guide done.
+  const guide = await drive(h, gp, 'cy', { mode: 'guide' });
+  expect(guide.begun.setup).toMatchObject({ mode: 'guide', laps: 2 });
+  expect([guide.done.status, guide.done.body.result, guide.done.body.coins, guide.done.body.left]).toEqual([200, 'guide', 0, RACES_A_DAY]);
+  expect(guide.place).toBe(1);
+  expect((await post(h, 'cy', { action: 'load' })).body.guide).toBe(true);
+
+  // A whole Bronze cup: 4 races against Easy cars (the Scrap Cup's grid is all heavies), points from the server's places.
+  let cup: Record<string, unknown> = {};
+  const firstSeed: number[] = [];
+  for (let n = 0; n < 4; n++) {
+    // Race 4 is past the day's 8: a cup already started can always be finished.
+    if (n === 3) gp.progress.cy.today = RACES_A_DAY;
+    const r = await drive(h, gp, 'cy', { mode: 'cup', cup: 'scrap', tier: 0 });
+    firstSeed.push(r.begun.seed as number);
+    expect(r.begun.setup).toMatchObject({ mode: 'cup', cup: { id: 'scrap', tier: 0, race: n }, twist: 'heavy' });
+    expect((r.begun.setup as RaceSetup).cars.filter((c) => c.lvl === 'easy')).toHaveLength(7);
+    expect(r.done.status).toBe(200);
+    cup = r.done.body.cup as Record<string, unknown>;
+    expect([cup.race, cup.done, r.done.body.place]).toEqual([n, n === 3, r.place]);
+    expect((cup.points as number[]).reduce((a, b) => a + b, 0)).toBe((n + 1) * (15 + 12 + 10 + 8 + 6 + 4 + 2 + 1));
+    if (n === 0) {
+      // Sent twice: counted once, and the cup doesn't move.
+      const twice = await post(h, 'cy', r.report);
+      expect([twice.status, twice.body.result, twice.body.coins]).toEqual([200, 'duplicate', 0]);
+      expect(gp.progress.cy.run?.race).toBe(1);
+    }
+  }
+  expect(cup).toMatchObject({ done: true, won: true, place: 1, bonus: 5 });
+  expect(gp.progress.cy).toMatchObject({ run: null, cups: { scrap: 1 } });
+  // The 4th race (past the 8) earned coins but no hub points.
+  expect(gp.points.filter((p) => p.player === 'cy')).toHaveLength(3);
+  // Now Silver is open, but today's 8 are used: a new cup can't start.
+  expect((await post(h, 'cy', { action: 'start', car: 'inferno', mode: 'cup', cup: 'scrap', tier: 1 })).body.code).toBe('done-today');
+  gp.progress.cy.today = 0;
+
+  // Time Trial: no crates (so no questions), the best lap kept as a ghost and handed back next time.
+  const trial = await drive(h, gp, 'cy', { mode: 'trial' });
+  expect([trial.begun.questions, trial.begun.ghost, trial.w.cars.length]).toEqual([[], null, 1]);
+  expect(trial.done.body.result).toBe('best');
+  const lap = trial.done.body.bestLap as number;
+  expect(gp.progress.cy.laps.testyard).toBe(lap);
+  const next = await post(h, 'cy', { action: 'start', car: 'mudlark', mode: 'trial' });
+  const ghost = ghostLap(next.body.ghost as Ghost);
+  expect([ghost?.carId, ghost?.steps, ghost?.at.length]).toEqual(['inferno', lap, lap]);
+
+  // Eliminator: knock-outs at 30 s, 50 s, 70 s, then every 10 s; the server's replay ends when you're out and places
+  // every car by when it went (cars still in ahead of anyone out).
+  const elim = await drive(h, gp, 'cy', { mode: 'elim' });
+  const order = elim.done.body.order as { place: number; finished: number }[];
+  const outs = order.filter((c) => c.finished >= 0).map((c) => (c.finished - COUNTDOWN_STEPS) / 30).sort((a, b) => a - b);
+  expect(outs.length).toBeGreaterThan(0);
+  expect(outs.slice(0, 7)).toEqual([30, 50, 70, 80, 90, 100, 110].slice(0, Math.min(7, outs.length)));
+  expect(elim.done.body.place).toBe(elim.place);
+  const still = (c: { finished: number }) => c.finished < 0 ? Infinity : c.finished;
+  for (const a of order) for (const b of order) if (still(a) > still(b)) expect(a.place).toBeLessThan(b.place);
 });

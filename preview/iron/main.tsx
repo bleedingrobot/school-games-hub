@@ -6,6 +6,7 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { CUPS, cupById } from '../../shared/iron/cups';
 import { IronGame } from '../../src/games/iron/IronGame';
 import { pretendIron } from '../../src/games/iron/pretend';
 import { SoundProvider } from '../../src/sound';
@@ -14,8 +15,16 @@ import '../../src/styles.css';
 const params = new URLSearchParams(location.search);
 // ?races=7: that many of today's 8 races already used. ?unlimited=1: Unlimited today. ?slow=1: a slow network (answers
 // take 2 s, so crates give plain rolls). ?auto=1: a computer driver steers your car.
+// ?cups=scrap:3,dust:1: cups already won (1 Bronze, 2 Silver, 3 Gold; ?cups=all = the Iron Crown). ?guide=1: start with
+// Chief's guided first go (otherwise the preview counts it as seen).
 const today = Math.max(0, Math.floor(Number(params.get('races')) || 0));
-const backend = pretendIron({ today, unlimited: params.get('unlimited') === '1', delayMs: params.get('slow') === '1' ? 2000 : 0 });
+const cupsParam = params.get('cups') ?? '';
+const cups: Record<string, number> = cupsParam === 'all'
+  ? Object.fromEntries(CUPS.map((c) => [c.id, 3]))
+  : Object.fromEntries(cupsParam.split(',').map((x) => x.split(':')).filter(([id, n]) => cupById(id) && Number(n) >= 1 && Number(n) <= 3).map(([id, n]) => [id, Number(n)]));
+const backend = pretendIron({
+  today, unlimited: params.get('unlimited') === '1', delayMs: params.get('slow') === '1' ? 2000 : 0, cups, guide: params.get('guide') !== '1',
+});
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
@@ -24,7 +33,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
         backend={backend}
         trial
         autoDrive={params.get('auto') === '1'}
-        extra={<p>Preview only: nothing is saved to the school. Add ?races=7 to start with one race left today, ?unlimited=1 for Unlimited today, ?slow=1 for a slow network, ?auto=1 to watch a computer drive your car. The maths uses a pretend focus (7 times table, fractions, decimals).</p>}
+        extra={<p>Preview only: nothing is saved to the school. Add ?races=7 to start with one race left today, ?unlimited=1 for Unlimited today, ?slow=1 for a slow network, ?auto=1 to watch a computer drive your car, ?cups=scrap:1 (or ?cups=all) for cups already won, ?guide=1 for Chief's guided first go. The maths uses a pretend focus (7 times table, fractions, decimals).</p>}
       />
     </SoundProvider>
   </StrictMode>,

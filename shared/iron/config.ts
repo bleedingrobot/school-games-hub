@@ -99,6 +99,10 @@ export const SLIDE_MIN_SPEED = 10;
 /** Slide this long for blue flames, this long for orange. */
 export const SLIDE_LEVEL_1 = steps(1);
 export const SLIDE_LEVEL_2 = steps(3);
+/** Chief's guided first go: blue flames from a slide this short (so the first try works). */
+export const GUIDE_SLIDE_STEPS = steps(0.4);
+/** Rain (the Harbour Cup's twist): turning grip × this. */
+export const WET_GRIP = 0.88;
 /** While sliding, steering turns between these shares of the slide's own turn (steer out = wide, steer in = tight). */
 export const SLIDE_TURN_MIN = 0.2;
 export const SLIDE_TURN_MAX = 0.8;
@@ -240,6 +244,48 @@ export const EMP_SLOW = 0.6;
 export const GIRDER_WARN_STEPS = steps(0.8);
 export const GIRDER_SLOW = 0.2;
 export const GIRDER_SLOW_STEPS = steps(2);
+
+// ---- Computer cars (section 7; SuperTuxKart's AI levels, numbers only) ----
+
+export type BotLevel = 'easy' | 'medium' | 'hard' | 'expert';
+export const BOT_LEVEL_IDS: readonly BotLevel[] = ['easy', 'medium', 'hard', 'expert'];
+export interface BotLevelStats {
+  name: string;
+  /** × top speed. */
+  speed: number;
+  nitro: boolean;
+  /** Tucks in behind cars to charge a slipstream, then pulls out. */
+  slip: boolean;
+  /** Share of races it holds the throttle too early and stalls. */
+  falseStart: number;
+  /** Weapons: 0 fires blind after a while, 1 waits for a target, 2 fires the moment one is there (and wears oil as armour). */
+  aim: 0 | 1 | 2;
+  /** Powerslides bends sharper than this (dot of the road's direction now and 30 m on; 0 = never slides). */
+  slideBend: number;
+  /** Steps after GO before it presses the throttle: from this, plus up to `launchSpread`. */
+  launch: number;
+  launchSpread: number;
+  /** Rubber-banding: at most this much slower when far ahead of the nearest person. */
+  ease: number;
+}
+export const BOT_LEVELS: Record<BotLevel, BotLevelStats> = {
+  easy: { name: 'Easy', speed: 0.6, nitro: false, slip: false, falseStart: 0.08, aim: 0, slideBend: 0, launch: 6, launchSpread: 20, ease: 0.25 },
+  medium: { name: 'Medium', speed: 0.8, nitro: true, slip: false, falseStart: 0.04, aim: 1, slideBend: 0.7, launch: 2, launchSpread: 14, ease: 0.18 },
+  hard: { name: 'Hard', speed: 0.92, nitro: true, slip: true, falseStart: 0.01, aim: 1, slideBend: 0.8, launch: 0, launchSpread: 8, ease: 0.1 },
+  expert: { name: 'Expert', speed: 1, nitro: true, slip: true, falseStart: 0, aim: 2, slideBend: 0.82, launch: 0, launchSpread: 3, ease: 0.05 },
+};
+/** Rubber-banding by distance to the nearest person: ahead by more than this (m), the speed cap starts to ease off... */
+export const RUBBER_AHEAD = 25;
+/** ...reaching the level's full ease this much further ahead. */
+export const RUBBER_AHEAD_SPAN = 250;
+/** Behind by more than this (m): up to RUBBER_PUSH more of top speed (never past it) and more powerslides. */
+export const RUBBER_BEHIND = 35;
+export const RUBBER_PUSH = 0.1;
+
+// ---- Eliminator (section 6) ----
+
+/** Seconds after GO when the last car is knocked out: 30 s, then every 20 s, then every 10 s. */
+export const ELIMINATIONS = [30, 50, 70, 80, 90, 100, 110] as const;
 
 // ---- Laps ----
 
