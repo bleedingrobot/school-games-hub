@@ -32,6 +32,32 @@ export const FEEDBACK_MS = { right: 800, wrong: 2000 };
 const MAX_DIGITS = 3;
 
 const PAD_KEY = 'sgh-scribble-open';
+
+/**
+ * Untimed ladder skills (shared/maths/untimed.ts) say so under the question (James, 1 Dec 2026): "Speed doesn't matter for
+ * this question, take your time." The list is loaded on first use, so the ladder isn't pulled into every game's bundle.
+ */
+let untimedCheck: ((key: string) => boolean) | null = null;
+let untimedLoad: Promise<void> | null = null;
+const loadUntimed = () =>
+  (untimedLoad ??= import('../../shared/maths/untimed')
+    .then((m) => {
+      untimedCheck = (key) => m.isUntimed(key);
+    })
+    .catch(() => undefined));
+const useUntimed = (key: string | undefined) => {
+  const [, loaded] = useState(0);
+  useEffect(() => {
+    if (!key || untimedCheck) return;
+    let live = true;
+    void loadUntimed().then(() => live && loaded((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return !!key && !!untimedCheck?.(key);
+};
+
 const FEEDBACK_KEY = 'sgh-feedback-open';
 const readOpen = (key: string) => {
   try {
@@ -470,6 +496,7 @@ export function QuestionModal({
   const [trouble, setTrouble] = useState('');
   const [hint, setHint] = useState<ReturnType<typeof hintFor> | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const untimed = useUntimed((question as ShownQuestion & { factKey?: string }).factKey);
   const help = helpKind(question);
   // "Less than 90° is ?": the picture names must not come with the same words as the clue.
   const clueQuestion = /^(Between|Less|More|Exactly)/.test(question.parts[0] ?? '') && /kind of angle/i.test(question.prompt ?? '');
@@ -812,6 +839,7 @@ export function QuestionModal({
             </p>
           </>
         )}
+        {untimed && secondsLeft === null && !result && <p className="question__untimed">🐢 Speed doesn't matter for this question, take your time.</p>}
         {secondsLeft !== null && !result && (
           <p className="question__timer" role="timer" aria-label={`${secondsLeft} seconds left`}>
             ⏱ {secondsLeft}

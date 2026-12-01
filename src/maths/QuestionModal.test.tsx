@@ -36,6 +36,12 @@ describe('question box', () => {
     const user = userEvent.setup();
     const { onSubmit, onDone } = setup();
     expect(screen.getByRole('button', { name: 'Check my answer' })).toBeDisabled();
+    // Timed facts say nothing about speed; an untimed skill (bedmas) says take your time (James, 1 Dec 2026).
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText(/take your time/)).toBeNull();
+    const untimedBox = render(<QuestionModal question={question({ id: 2, factKey: 'bedmas:mul-first' })} title="Untimed" onSubmit={onSubmit} onDone={onDone} />);
+    expect(await screen.findByText(/Speed doesn't matter for this question, take your time/)).toBeInTheDocument();
+    untimedBox.unmount();
     await user.click(screen.getByRole('button', { name: '5' }));
     await user.click(screen.getByRole('button', { name: '9' }));
     await user.click(screen.getByRole('button', { name: 'Delete' }));
