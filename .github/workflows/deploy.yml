@@ -226,7 +226,7 @@ jobs:
           fi
           known=$(npx supabase secrets list --project-ref zqzhetlzvtptnkmeiumi | grep -c CLASSLIVE_EDGE_URL || true)
           if [ "$EVENT" != "workflow_dispatch" ] && [ "$known" != "0" ] && [ -n "$BASE" ] && \
-            git diff --quiet "$BASE" HEAD -- cloudflare shared/classlive/edge.ts shared/classlive/ghost.ts shared/classlive/corners.ts; then
+            git diff --quiet "$BASE" HEAD -- cloudflare shared/classlive/edge.ts shared/classlive/ghost.ts shared/classlive/corners.ts shared/iron shared/seededRandom.ts; then
             echo "The Cloudflare rooms didn't change."; exit 0
           fi
           secret=$(printf 'classlive-edge:%s' "$SUPABASE_ACCESS_TOKEN" | sha256sum | cut -d' ' -f1)
