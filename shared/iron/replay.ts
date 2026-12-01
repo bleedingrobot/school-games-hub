@@ -7,7 +7,8 @@ import { botInput } from './bot';
 import { MAX_RACE_STEPS } from './config';
 import { NEUTRAL, decodeInput, inputPlayer, type Input, type InputLog } from './inputs';
 import { step, type RaceEvent } from './physics';
-import { newRace, placings, type Race, type RaceSetup } from './race';
+import { placings } from './places';
+import { newRace, type Race, type RaceSetup } from './race';
 
 export interface CarResult {
   carId: string;

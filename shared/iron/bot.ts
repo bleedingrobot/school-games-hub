@@ -118,5 +118,7 @@ export function botInput(w: World, k: number, brain: Brain): Input {
   }
 
   const nitro = c.nitro >= 2 && bend > 0.97 && c.speed > 14 && !jumpAhead;
-  return { steer, throttle, slide: brain.slide !== 0, nitro, fire: false };
+  // A weapon: fired 1.5 to 3.5 s after it lands (each driver waits its own time).
+  const fire = c.item >= 0 && w.step - c.itemAt >= 45 + ((k * 17) % 60) && !c.prevFire;
+  return { steer, throttle, slide: brain.slide !== 0, nitro, fire };
 }

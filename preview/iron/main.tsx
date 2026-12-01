@@ -1,21 +1,30 @@
 /**
- * The Iron Thunder preview (Stage 2, docs/IRON-PLAN.md): the car engine on Test Yard with no sign-in and no server. Pick
- * a car, race 7 computer cars over 3 laps; at the finish the race is replayed from the seed and your keys, as the server
- * will in Stage 3. ?auto=1 lets a computer driver steer your car. Run it: npx vite --config vite.iron-preview.config.ts
+ * The Iron Thunder preview (docs/IRON-PLAN.md): the whole game with no sign-in. The real `iron` server handler runs in
+ * this page on a pretend database (src/games/iron/pretend.ts), so it asks and marks every crate's question, replays every
+ * finish and counts the 8 races a day exactly as live, and never talks to the school's server.
+ * Run it: npx vite --config vite.iron-preview.config.ts
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IronGame } from '../../src/games/iron/IronGame';
+import { pretendIron } from '../../src/games/iron/pretend';
 import { SoundProvider } from '../../src/sound';
 import '../../src/styles.css';
+
+const params = new URLSearchParams(location.search);
+// ?races=7: that many of today's 8 races already used. ?unlimited=1: Unlimited today. ?slow=1: a slow network (answers
+// take 2 s, so crates give plain rolls). ?auto=1: a computer driver steers your car.
+const today = Math.max(0, Math.floor(Number(params.get('races')) || 0));
+const backend = pretendIron({ today, unlimited: params.get('unlimited') === '1', delayMs: params.get('slow') === '1' ? 2000 : 0 });
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <SoundProvider>
       <IronGame
+        backend={backend}
         trial
-        autoDrive={new URLSearchParams(location.search).get('auto') === '1'}
-        extra={<p>Preview of the engine (Stage 2): nothing is saved. Weapons, crates and maths come next; the paintings, music and the four real tracks after that.</p>}
+        autoDrive={params.get('auto') === '1'}
+        extra={<p>Preview only: nothing is saved to the school. Add ?races=7 to start with one race left today, ?unlimited=1 for Unlimited today, ?slow=1 for a slow network, ?auto=1 to watch a computer drive your car. The maths uses a pretend focus (7 times table, fractions, decimals).</p>}
       />
     </SoundProvider>
   </StrictMode>,

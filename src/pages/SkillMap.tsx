@@ -80,6 +80,7 @@ const LADDER_GAMES = [
   'Class Showdown',
   'Class Live (Mystery Mural)',
   'Potion Shop',
+  'Iron Thunder',
 ];
 
 /** The Maths tab's Skill map page, for the class in the teacher header (src/teacher/TeacherShell.tsx). */

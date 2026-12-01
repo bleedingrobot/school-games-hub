@@ -177,3 +177,53 @@
 @media (prefers-reduced-motion: reduce) {
   .ir-bigbtn, .ir-title span, .ir-speedo.is-boost b, .ir-confetti i { animation: none; }
 }
+
+/* Stage 3: garage wallet, weapon slot, fire pad, mud, scramble, all-done screen */
+.ir-wallet { grid-column: 1 / -1; justify-self: center; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin: -0.4rem 0 0; font-weight: 800; }
+.ir-wallet span { padding: 0.2rem 0.7rem; border-radius: 999px; background: rgba(20, 8, 8, 0.66); border: 1px solid rgba(255, 196, 120, 0.35); backdrop-filter: blur(4px); }
+.ir-wallet__left { color: #ffd43b; }
+.ir-problem { margin: 0; padding: 0.4rem 0.8rem; border-radius: 10px; background: rgba(120, 10, 10, 0.8); font-weight: 800; }
+.ir-podium__coins { margin: 0; font-weight: 800; font-size: 1.15rem; min-height: 1.4em; text-align: center; }
+.ir-podium__coins b { font-size: 1.6rem; color: #ffd43b; text-shadow: 0 0 14px rgba(255, 200, 40, 0.8); }
+.ir-weapon { position: relative; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 0.5rem; min-width: 9.5rem; padding: 0.3rem 0.8rem 0.3rem 0.4rem; border-radius: 14px; background: rgba(20, 8, 8, 0.6); border: 2px solid rgba(255, 220, 170, 0.25); backdrop-filter: blur(4px); }
+.ir-weapon__icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 10px; background: rgba(255, 255, 255, 0.08); font-size: 2rem; line-height: 1; }
+.ir-weapon__name { font-weight: 900; font-size: 0.95rem; }
+.ir-weapon__key { font-size: 0.7rem; opacity: 0.85; }
+.ir-weapon__key kbd { padding: 0 0.25rem; border-radius: 4px; background: rgba(255, 255, 255, 0.15); font: 700 0.7rem/1.3 system-ui, sans-serif; }
+.ir-weapon__count { position: absolute; left: 2.4rem; top: -0.3rem; padding: 0 0.35rem; border-radius: 999px; background: #ff4d4d; color: #fff; font-size: 0.85rem; box-shadow: 0 0 10px rgba(255, 60, 60, 0.8); }
+.ir-weapon.is-spinning { border-color: #ffd43b; }
+.ir-weapon.is-spinning .ir-weapon__icon { animation: ir-roll 0.08s linear both; background: rgba(255, 212, 59, 0.25); }
+.ir-weapon.is-armed { border-color: #ff8c1a; box-shadow: 0 0 18px rgba(255, 140, 26, 0.55); }
+.ir-weapon.is-armed .ir-weapon__icon { animation: ir-armed 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+@keyframes ir-roll { from { transform: translateY(-40%) scale(0.8); opacity: 0.3; } }
+@keyframes ir-armed { 0% { transform: scale(0.3) rotate(-30deg); } 100% { transform: scale(1) rotate(0); } }
+.ir-shout.is-bad { color: #ffd0d0; text-shadow: 0 3px 0 #500, 0 0 24px rgba(255, 30, 30, 0.95); }
+.ir-shout.is-arm { color: #fff3a0; text-shadow: 0 3px 0 #4a3000, 0 0 26px rgba(255, 220, 40, 0.95); }
+.ir-speedo.is-slowed b { color: #8fd3ff; }
+.ir-mud { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.4s; background: radial-gradient(circle at 25% 35%, rgba(70, 45, 20, 0.92) 0 9%, transparent 10%), radial-gradient(circle at 68% 28%, rgba(80, 52, 24, 0.9) 0 12%, transparent 13%), radial-gradient(circle at 52% 62%, rgba(60, 40, 18, 0.88) 0 8%, transparent 9%), radial-gradient(circle at 82% 70%, rgba(75, 50, 22, 0.9) 0 10%, transparent 11%), radial-gradient(circle at 15% 78%, rgba(70, 46, 20, 0.85) 0 7%, transparent 8%); }
+.is-mud .ir-mud { opacity: 1; }
+.ir-scrambled { position: absolute; left: 50%; top: 4.5rem; transform: translateX(-50%); padding: 0.2rem 0.8rem; border-radius: 8px; background: rgba(90, 20, 140, 0.8); color: #f3d9ff; font: 900 1rem/1.2 system-ui, sans-serif; letter-spacing: 0.2em; pointer-events: none; animation: ir-glitch 0.25s steps(2) infinite; }
+@keyframes ir-glitch { 50% { transform: translateX(calc(-50% + 3px)) skewX(-8deg); } }
+.ir-pad--fire { width: 104px; height: 72px; font-size: 1.15rem; border-color: #ff4d4d; opacity: 0.6; }
+.ir-pad--fire.is-armed { opacity: 1; background: rgba(200, 30, 20, 0.6); box-shadow: 0 0 18px rgba(255, 60, 40, 0.8); animation: ir-ready 0.9s ease-in-out infinite; }
+@keyframes ir-ready { 50% { box-shadow: 0 0 30px rgba(255, 120, 40, 1); } }
+.ir-done { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 4rem 1rem 1rem; background: radial-gradient(ellipse at center, rgba(20, 6, 6, 0.3), rgba(10, 2, 6, 0.8)); }
+.ir-done__card { max-width: 30rem; padding: 1.2rem 1.6rem; border-radius: 18px; text-align: center; background: rgba(20, 8, 8, 0.75); border: 2px solid #ffd43b; box-shadow: 0 0 30px rgba(255, 200, 40, 0.4); animation: ir-pop-in 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.ir-done__card h2 { margin: 0.2rem 0 0.5rem; font: 900 1.8rem/1.1 Impact, 'Arial Black', system-ui, sans-serif; color: #ffd43b; }
+.ir-done__card p { margin: 0; }
+.ir-done__flag { font-size: 3rem; }
+@media (max-width: 600px) {
+  .ir-weapon { min-width: 0; padding-right: 0.4rem; }
+  .ir-weapon__name, .ir-weapon__key { display: none; }
+  .ir-weapon__icon { width: 2.6rem; height: 2.6rem; font-size: 1.7rem; }
+}
+@media (max-height: 560px) {
+  /* Short screens: the four right pads go two by two. */
+  .ir-touch__right { display: grid; grid-template-columns: 1fr 1fr; align-items: end; }
+  .ir-pad--fire { height: 56px; width: 88px; }
+  .ir-pad--nitro, .ir-pad--slide, .ir-pad--brake { width: 88px; }
+  .ir-weapon__key { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ir-pad--fire.is-armed, .ir-scrambled, .ir-weapon.is-armed .ir-weapon__icon { animation: none; }
+}

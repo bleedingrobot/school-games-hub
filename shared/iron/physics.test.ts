@@ -3,6 +3,7 @@ import { botInput } from './bot';
 import { CARS, COUNTDOWN_STEPS, NITRO_ADD, SLIDE_BOOSTS, SLIP_CHARGE_STEPS, TOW_STEPS, carById } from './config';
 import { NEUTRAL_INPUT, decodeInput, decodeLog, encodeLog, inputCode, makeRecorder, type Input } from './inputs';
 import { boostNow, newCar, step, topSpeed, type RaceEvent, type World } from './physics';
+import { freshItems } from './items';
 import { newRace } from './race';
 import { inputsFor, replayRace } from './replay';
 import { buildTrack, type TrackDef } from './track';
@@ -20,7 +21,7 @@ const go: Input = { ...NEUTRAL_INPUT, throttle: 1 };
 function world(cars: { id: string; at?: number; d?: number }[]): World {
   // From control point 1, the long straight, already rolling (no launch boost).
   const list = cars.map((c) => ({ ...newCar(c.id, T, T.cpIndex[1] + (c.at ?? 0), c.d ?? 0), launched: true }));
-  return { track: T, step: COUNTDOWN_STEPS, laps: 3, cars: list, cans: [] };
+  return { track: T, step: COUNTDOWN_STEPS, laps: 3, cars: list, cans: [], ...freshItems(T) };
 }
 function run(w: World, n: number, input: (k: number, i: number) => Input) {
   const events: RaceEvent[] = [];

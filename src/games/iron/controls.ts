@@ -13,7 +13,7 @@ const KEYS: Record<string, Key> = {
 
 export class Controls {
   private held = new Set<Key>();
-  touch: Record<'left' | 'right' | 'brake' | 'slide' | 'nitro', boolean> = { left: false, right: false, brake: false, slide: false, nitro: false };
+  touch: Record<'left' | 'right' | 'brake' | 'slide' | 'nitro' | 'fire', boolean> = { left: false, right: false, brake: false, slide: false, nitro: false, fire: false };
   /** A touch screen is being used: the throttle is on unless braking. */
   autoGas = false;
 
@@ -33,7 +33,7 @@ export class Controls {
 
   clear(): void {
     this.held.clear();
-    this.touch = { left: false, right: false, brake: false, slide: false, nitro: false };
+    this.touch = { left: false, right: false, brake: false, slide: false, nitro: false, fire: false };
   }
 
   /** `countdown`: before GO the automatic throttle waits (holding it then would stall the engine). */
@@ -47,7 +47,7 @@ export class Controls {
       throttle: brake ? -1 : gas ? 1 : 0,
       slide: this.held.has('slide') || this.touch.slide,
       nitro: this.held.has('nitro') || this.touch.nitro,
-      fire: this.held.has('fire'),
+      fire: this.held.has('fire') || this.touch.fire,
     };
   }
 }

@@ -15,11 +15,15 @@ import {
   NITRO_MAX, NITRO_SMALL, OFF_TRACK_MARGIN, PAD_ADD, PAD_STEPS, PICKUP_RADIUS, PICKUP_RESPAWN_STEPS, REVERSE_SPEED,
   ROLL_MAX, ROLL_PER_G, ROUGH_FACTOR, SCRAPE_SLOW, SLIDE_BOOSTS, SLIDE_LEVEL_1, SLIDE_LEVEL_2, SLIDE_MIN_SPEED,
   SLIDE_TURN_MAX, SLIDE_TURN_MIN, SLIDE_TURN_RATE, SLIP_ADD, SLIP_CHARGE_STEPS, SLIP_FADE_STEPS, SLIP_LENGTH,
-  SLIP_MIN_CHARGE, SLIP_MIN_SPEED, SLIP_WIDTH, SPIN_STEPS, SPRING, SPRING_DAMP, STALL_STEPS, TOP_SPEED, TOW_STEPS, TURN_RADIUS,
+  SLIP_MIN_CHARGE, SLIP_MIN_SPEED, SLIP_WIDTH, SPRING, SPRING_DAMP, STALL_STEPS, TOP_SPEED, TOW_STEPS, TURBO_ADD, TURN_RADIUS, HOOK_ADD,
   carById, cos, sin, type CarClass,
 } from './config';
 import type { Input } from './inputs';
+import { stepItems, type Arm, type Shot } from './items';
 import { VERGE, headingOf, locate, spotAt, type Track } from './track';
+
+export { spinOut } from './items';
+export { progressOf } from './places';
 
 export interface Car {
   carId: string;
@@ -78,6 +82,25 @@ export interface Car {
   bounceV: number;
   roll: number;
   rollV: number;
+  /** A computer car (it picks from a crate straight away; a person answers a question). */
+  bot: boolean;
+  /** Weapons (items.ts): what is held (−1 none) and how many, when it came; crates smashed; the step a question opened (−1 none). */
+  item: number;
+  itemCount: number;
+  itemAt: number;
+  crates: number;
+  waiting: number;
+  prevFire: boolean;
+  /** Steps left of: oil armour, being slowed (to slowBy × the cap), turbo, tow hook, crusher, mud, squashed flat. */
+  armour: number;
+  slowBy: number;
+  slowLeft: number;
+  turboLeft: number;
+  hookLeft: number;
+  hookTarget: number;
+  crush: number;
+  mud: number;
+  flat: number;
 }
 
 export interface World {
@@ -87,20 +110,33 @@ export interface World {
   cars: Car[];
   /** Per nitro can: the step it comes back (0 = there now). */
   cans: number[];
+  /** The race seed (weapon picks), per crate the step it comes back, everything fired, when a Scrambler ends. */
+  seed: number;
+  crates: number[];
+  shots: Shot[];
+  scramble: number;
+  /** Per car, per crate question: when the weapon lands and how the answer went (people only). */
+  arms: Arm[][];
+  /** An arena (Stage 7): its own weapon odds. */
+  arena?: boolean;
 }
 
 export type EventKind =
   | 'go' | 'launch-big' | 'launch-small' | 'stall' | 'slide-blue' | 'slide-orange' | 'boost-blue' | 'boost-orange'
   | 'pad' | 'nitro' | 'can' | 'slip-ready' | 'slip-boost' | 'bump' | 'scrape' | 'crash' | 'jump' | 'land' | 'tow'
-  | 'towed' | 'lap' | 'finish';
+  | 'towed' | 'lap' | 'finish'
+  | 'crate' | 'ask' | 'arm' | 'fire' | 'hit' | 'slowed' | 'armour' | 'armour-pop' | 'boom' | 'bounce' | 'scramble' | 'mud'
+  | 'hook' | 'girder-warn' | 'girder';
 
 export interface RaceEvent {
   kind: EventKind;
   car: number;
   x: number;
   z: number;
-  /** How hard (bumps, landings, crashes), or the can number. */
+  /** How hard (bumps, landings, crashes), the can or crate number, or the weapon. */
   power?: number;
+  /** How many (a weapon from a crate). */
+  n?: number;
 }
 
 const fade = (add: number, left: number, over: number) => (left <= 0 ? 0 : left >= over ? add : (add * left) / over);
@@ -129,14 +165,16 @@ export function boostNow(c: Car): number {
     fade(c.slideAdd, c.slideLeft, BOOST_FADE_STEPS) +
     fade(c.launchAdd, c.launchLeft, BOOST_FADE_STEPS) +
     fade(c.slipAdd, c.slipLeft, SLIP_FADE_STEPS) +
-    fade(NITRO_ADD, c.nitroLeft, NITRO_LINGER_STEPS)
+    fade(NITRO_ADD, c.nitroLeft, NITRO_LINGER_STEPS) +
+    fade(TURBO_ADD, c.turboLeft, BOOST_FADE_STEPS) +
+    (c.hookLeft > 0 ? HOOK_ADD : 0)
   );
 }
 
 /** The flames out of the exhaust: 0 none, 1 blue (slide), 2 orange (big slide), 3 purple (nitro), 4 white (launch / pad). */
 export function flameOf(c: Car): number {
-  if (c.nitroLeft > 0) return 3;
-  if (c.launchLeft > 0 || c.padLeft > 0) return 4;
+  if (c.nitroLeft > 0 || c.turboLeft > 0) return 3;
+  if (c.launchLeft > 0 || c.padLeft > 0 || c.hookLeft > 0) return 4;
   if (c.slideLeft > 0) return c.slideAdd > SLIDE_BOOSTS[0].add ? 2 : 1;
   return 0;
 }
@@ -151,14 +189,9 @@ export function newCar(carId: string, T: Track, i: number, d: number): Car {
     finished: -1, slide: 0, slideSteps: 0, padAdd: 0, padLeft: 0, slideAdd: 0, slideLeft: 0, launchAdd: 0, launchLeft: 0,
     slipAdd: 0, slipLeft: 0, slipCharge: 0, nitro: 0, nitroLeft: 0, launched: false, early: false, stall: 0, tow: 0,
     spin: 0, safe: 0, goodSeg: at.i, scrapeWait: 0, bounce: 0, bounceV: 0, roll: 0, rollV: 0,
+    bot: false, item: -1, itemCount: 0, itemAt: 0, crates: 0, waiting: -1, prevFire: false, armour: 0, slowBy: 1, slowLeft: 0,
+    turboLeft: 0, hookLeft: 0, hookTarget: -1, crush: 0, mud: 0, flat: 0,
   };
-}
-
-/** How far round the race a car is (for places): laps done × lap length + distance into this lap. */
-export function progressOf(c: Car, T: Track): number {
-  // Just behind the line without this lap's checkpoints (the grid, or reversing over it): still the lap before.
-  const behind = c.cps === 0 && c.s > T.length * 0.75;
-  return c.lap * T.length + (behind ? c.s - T.length : c.s);
 }
 
 function startTow(c: Car, ev: RaceEvent[], k: number) {
@@ -248,7 +281,8 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
 
   // ---- Speed ----
   const rough = c.grounded && (c.d > T.w[c.seg] || -c.d > T.w[c.seg]) ? ROUGH_FACTOR : 1;
-  const cap = topSpeed(c) * rough + boostNow(c);
+  const slowed = c.slowLeft > 0;
+  const cap = (topSpeed(c) * rough + boostNow(c)) * (slowed ? c.slowBy : 1);
   if (c.grounded) {
     if (throttle > 0) {
       if (c.speed < 0) c.speed += BRAKE_DECEL * DT;
@@ -259,7 +293,7 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
     } else if (c.speed > 0) c.speed = Math.max(0, c.speed - COAST_DECEL * DT);
     else if (c.speed < 0) c.speed = Math.min(0, c.speed + COAST_DECEL * DT);
     // Above the cap (a boost fading, or onto the rough): ease back down.
-    if (c.speed > cap) c.speed -= (c.speed - cap) * 2.5 * DT + 0.02;
+    if (c.speed > cap) c.speed -= (c.speed - cap) * (slowed ? 8 : 2.5) * DT + 0.02;
     if (spun) c.speed *= 0.93;
   }
 
@@ -632,6 +666,7 @@ export function step(w: World, inputs: readonly Input[]): RaceEvent[] {
   if (w.step >= COUNTDOWN_STEPS) {
     bumpCars(w, ev);
     slipstream(w, ev);
+    stepItems(w, inputs, ev);
     // A bump can shove a car across a sample: find it again.
     for (const c of w.cars) {
       const at = locate(w.track, c.x, c.z, c.seg);
@@ -641,14 +676,4 @@ export function step(w: World, inputs: readonly Input[]): RaceEvent[] {
   }
   w.step++;
   return ev;
-}
-
-/** Spins a car out (weapons, Stage 3): 1.5 s × the class's knock factor, then 7 s it can't be hit. */
-export function spinOut(c: Car, safeSteps: number): boolean {
-  if (c.safe > 0 || c.tow > 0) return false;
-  c.spin = Math.round(SPIN_STEPS * CLASSES[c.cls].knock);
-  c.safe = c.spin + safeSteps;
-  c.slide = 0;
-  c.slideSteps = 0;
-  return true;
 }

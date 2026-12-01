@@ -187,6 +187,60 @@ export const ROLL_MAX = 0.16;
 /** Airborne this long before landing makes a "land" (bounce, dust, shake). */
 export const AIR_STEPS = steps(0.2);
 
+// ---- Crates and weapons (section 3; the odds tables are in items.ts) ----
+
+/** A crate is smashed within this of its centre, and is back after 2 s (like a nitro can). */
+export const CRATE_RADIUS = 1.8;
+/** The weapon roulette spins this long after a crate before the weapon lands (the answer is marked meanwhile). */
+export const ROULETTE_STEPS = steps(1);
+/** No Homing Missiles or Hunter Drones from crates in the first 15 s of a race. */
+export const NO_HOMING_STEPS = steps(15);
+/** A dropped item can't hit the car that dropped it for this long. */
+export const OWN_SAFE_STEPS = steps(1);
+/** Oil Slick: the car that hits it slows to 30% for 1 s; worn as armour it lasts 10 s and stops one hit. */
+export const OIL_SLOW = 0.3;
+export const OIL_SLOW_STEPS = steps(1);
+export const OIL_RADIUS = 1.7;
+export const OIL_LIFE_STEPS = steps(40);
+export const ARMOUR_STEPS = steps(10);
+/** Homing Missile: chases the nearest car ahead within 90 m. */
+export const MISSILE_RANGE = 90;
+export const MISSILE_SPEED = 38;
+export const MISSILE_TURN = 3.2;
+export const MISSILE_LIFE_STEPS = steps(5);
+/** Wrecking Ball: rolls straight, bouncing off walls. */
+export const BALL_SPEED = 25;
+export const BALL_LIFE_STEPS = steps(4);
+/** A missile, ball or drone hits a car this close. */
+export const HIT_RADIUS = 2;
+/** Turbo Charge: up to +15 m/s over top speed for 3.5 s. */
+export const TURBO_ADD = 15;
+export const TURBO_STEPS = steps(3.5);
+/** Tow Hook: drags you to the car ahead if it is within this far; a miss muds its windscreen for 3 to 4.5 s. */
+export const HOOK_RANGE = 60;
+export const HOOK_ADD = 14;
+export const HOOK_STEPS = steps(1.5);
+export const MUD_MIN_STEPS = steps(3);
+export const MUD_MAX_STEPS = steps(4.5);
+/** Scrambler: crates and oil slicks swap for 5 s. */
+export const SCRAMBLE_STEPS = steps(5);
+/** Crusher: 10 s of a press on your roof; cars within 3 m are flattened to half speed for 5 s. */
+export const CRUSHER_STEPS = steps(10);
+export const CRUSH_RADIUS = 3;
+export const CRUSH_SLOW = 0.5;
+export const CRUSH_SLOW_STEPS = steps(5);
+/** Hunter Drone: hunts 1st place from anywhere and flattens it for 2 s. */
+export const DRONE_SPEED = 48;
+export const DRONE_SLOW = 0.5;
+export const DRONE_SLOW_STEPS = steps(2);
+export const DRONE_LIFE_STEPS = steps(25);
+/** EMP Pulse: every car ahead slows to 60%, for 1 s plus up to 2 s more the further ahead and up to 1 s more the faster. */
+export const EMP_SLOW = 0.6;
+/** Falling Girder: its shadow warns the leader first, then it drops: 0.2× speed for 2 s. */
+export const GIRDER_WARN_STEPS = steps(0.8);
+export const GIRDER_SLOW = 0.2;
+export const GIRDER_SLOW_STEPS = steps(2);
+
 // ---- Laps ----
 
 export const DEFAULT_LAPS = 3;

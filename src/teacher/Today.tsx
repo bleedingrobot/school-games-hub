@@ -17,6 +17,7 @@ import { fetchNonMathsGames, saveNonMathsGames } from '../data/nonMathsGames';
 import { useChangedLine } from '../data/settingsChanges';
 import { fetchUnlimitedToday, saveUnlimitedToday } from '../data/unlimitedTurns';
 import { UNLIMITED_GAMES } from '../../shared/unlimited';
+import { ironOn } from '../games/iron/switch';
 import { fetchDiscountToday, saveDiscountToday } from '../data/discountDay';
 import { DISCOUNT_GAMES } from '../../shared/discountDay';
 import { endFocus, extendFocus, fetchFocuses, type FocusBatch, type FocusLength } from '../data/focus';
@@ -186,7 +187,7 @@ function UnlimitedTurns({ classId }: { classId: string }) {
       </p>
       {changed && <p className="setting__changed">{changed}</p>}
       <div className="lesson-controls__grid">
-        {UNLIMITED_GAMES.map((g) => (
+        {UNLIMITED_GAMES.filter((g) => g.id !== 'iron' || ironOn()).map((g) => (
           <SettingToggle
             key={g.id}
             label={g.name}
