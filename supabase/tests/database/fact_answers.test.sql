@@ -25,16 +25,16 @@ select throws_ok($$ select set_config('role', 'authenticated', true); select pg_
 select set_config('role', 'postgres', true);
 
 select is(pg_temp.answer('1', false, 4000, 1792101600000), 1, 'an answer is added');
-select is(pg_temp.record(), '1/0/4000/1/{}', 'wrong: box 1');
+select is(pg_temp.record(), '1/0/4000/0/{}', 'wrong on a new fact: stays in box 0');
 select is(pg_temp.answer('1', true, 1000, 1792101600001), 0, 'the same batch again is not counted twice');
 select is(pg_temp.answer('2', true, 3000, 1792101600001), 1, '... but a new batch is');
-select is(pg_temp.record(), '2/1/3500/2/{2026-10-16}', 'right and quick: up a box, the day kept');
+select is(pg_temp.record(), '2/1/3500/1/{2026-10-16}', 'right and quick: up a box, the day kept');
 select pg_temp.answer('3', true, 6000, 1792101600002);
-select is(pg_temp.record(), '3/2/4333/2/{2026-10-16}', 'right but slow: same box');
+select is(pg_temp.record(), '3/2/4333/1/{2026-10-16}', 'right but slow: same box');
 select pg_temp.answer('4', true, 2000, 1792101600003);
-select is(pg_temp.record(), '4/3/3750/3/{2026-10-16}', 'box 3 is as high as one day goes');
+select is(pg_temp.record(), '4/3/3750/2/{2026-10-16}', 'a second quick right the same day: box 2');
 select pg_temp.answer('5', true, 1500, 1792188000000);
-select is(pg_temp.record(), '5/4/3300/4/{2026-10-16,2026-10-17}', 'a second quick day: fluent');
+select is(pg_temp.record(), '5/4/3300/3/{2026-10-16,2026-10-17}', 'a second quick day: up to box 3');
 select pg_temp.answer('6', true, 1200, 1792188000001);
 select pg_temp.answer('7', true, 1000, 1792274400000);
 select is(pg_temp.record(), '7/6/2671/4/{2026-10-17,2026-10-18}', 'only the last two quick days are kept');
@@ -47,7 +47,7 @@ select is(public.record_fact_answers('00000000-0000-0000-0000-00000000000a', 'ti
     {"key":"mul:2x5","correct":true,"ms":2000,"at":1792101600001},{"key":"mul:3x3","correct":true,"ms":900,"at":1792101600002}]',
   5000, 2, 4), 3, 'a batch adds every answer in it');
 select is((select box from public.gem_keep_facts where player = '00000000-0000-0000-0000-00000000000a' and fact_key = 'mul:2x5'),
-  2, 'in order: wrong (box 1), then right (box 2)');
+  1, 'in order: wrong on a new fact (box 0), then right (box 1)');
 
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000e',
   'email', 'mr.teacher@douglaspark.school.nz', 'role', 'authenticated')::text, true);

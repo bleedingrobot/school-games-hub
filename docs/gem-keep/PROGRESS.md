@@ -60,7 +60,7 @@ The full test suite is 628 tests, all passing.
     "quick" = under 5 seconds, box weights, repeat gap, missing factor from level 4.
   - `facts.ts`: `7 × 8` and `8 × 7` are one fact (`mul:7x8`); both orders get asked.
   - `leitner.ts`: mastery boxes 0–4 (quick and right = up one, right but slow = stay,
-    wrong = box 1). Box 4 ("fluent") needs quick right answers on two different New Zealand
+    wrong = box 1, or stays 0 if never right). Box 4 ("fluent") needs quick right answers on two different New Zealand
     days. Keeps attempts, right answers, average time, box and when last seen.
     `mastery()` turns a box into the teacher grid's words: not tried, learning, secure, fluent.
   - `selector.ts`: picks the next fact. About 60% focus tables, 30% review of earlier tables
