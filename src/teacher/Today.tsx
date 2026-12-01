@@ -30,6 +30,7 @@ import { PUPILS_SEE_IT, SettingChoice, SettingToggle, useSetting } from './Setti
 import type { SettingsTarget } from './Games';
 import { useTeacherClass } from './TeacherClass';
 import { ClassLiveCard } from './ClassLiveCard';
+import { FactsCheckReminder } from '../factscheck/FactsCheckReminder';
 import { GameSets } from './GameSets';
 import { GameSwitches } from './GameSwitches';
 import { NeedsYou } from './WaitingToJoin';
@@ -47,6 +48,8 @@ export function Today() {
   if (!classId || !current) return null;
   return (
     <div className="today">
+      {/* Week 5 and week 10 of each term: time for the basic facts check (1 Dec 2026). */}
+      <FactsCheckReminder key={`check-${classId}`} classId={classId} />
       {/* Two columns on a laptop (UI review): what needs you and how the week is going on top, the switches below. */}
       <div className="teacher-cols">
         <div>

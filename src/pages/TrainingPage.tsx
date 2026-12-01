@@ -13,7 +13,7 @@ import { NO_LADDER, type LadderInfo } from '../../shared/maths/place';
 import { needsPlacement, trainingPassedSteps } from '../../shared/training/start';
 import { PlacementFirstCard } from '../training/PlacementFirst';
 import { fetchMyFactsCheck, type MyFactsCheck } from '../data/factsCheck';
-import { checkDueNow } from '../../shared/training/check';
+import { fetchPupilCheckState, type PupilCheckState } from '../factscheck/data';
 import { addAnswer, enqueueCheck, enqueueSession, enqueueStudent, flushQueue, loadTraining, type QuickLoad } from '../data/training';
 import { GamesGateNote } from '../training/TrainFirst';
 import type { QuickAnswerEvent } from '../subitising/SubitisingApp';
@@ -34,24 +34,29 @@ export default function TrainingPage() {
 const ladderInfo = (): Promise<LadderInfo> => fetchMyLadder().then((d) => d.focus.ladder ?? NO_LADDER, () => NO_LADDER);
 
 function StudentTraining({ player, role }: { player: string; role: string }) {
-  const [loaded, setLoaded] = useState<{ state: TrainingState; offline: boolean; quick?: QuickLoad; placeFirst: boolean; check: MyFactsCheck } | null>(null);
+  const [loaded, setLoaded] = useState<{ state: TrainingState; offline: boolean; quick?: QuickLoad; placeFirst: boolean; check: MyFactsCheck; sitting: PupilCheckState | null } | null>(null);
+  const [search] = useSearchParams();
+  // The Lobby's code box opens Training with ?check=<sitting>: a facts check the teacher started (1 Dec 2026).
+  const [sittingId] = useState(() => Number(search.get('check')) || null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let current = true;
     // The starting place (the maths warm-up) decides which steps are already behind the student (22 Oct 2026).
-    // The facts check never stops Training opening: if it can't be asked, none is due.
+    // The facts check never stops Training opening: if it can't be read, there is no check. Only the teacher's code starts
+    // one now (James, 1 Dec 2026); the pupil's last check is still read for the kind line at the end.
     const check = fetchMyFactsCheck().catch((): MyFactsCheck => ({ due: false, count: 0, last: null }));
-    Promise.all([loadTraining(player), ladderInfo(), check])
-      .then(([result, ladder, factsCheck]) => {
+    const sitting = sittingId ? fetchPupilCheckState(sittingId).catch(() => null) : Promise.resolve(null);
+    Promise.all([loadTraining(player), ladderInfo(), check, sitting])
+      .then(([result, ladder, factsCheck, sittingState]) => {
         if (!current) return;
-        setLoaded({ ...result, state: { ...result.state, passedSteps: trainingPassedSteps(ladder) }, placeFirst: needsPlacement(ladder, role), check: factsCheck });
+        setLoaded({ ...result, state: { ...result.state, passedSteps: trainingPassedSteps(ladder) }, placeFirst: needsPlacement(ladder, role), check: factsCheck, sitting: sittingState });
       })
       .catch(() => current && setFailed(true));
     return () => {
       current = false;
     };
-  }, [player, role]);
+  }, [player, role, sittingId]);
 
   if (failed) return <p role="alert" className="panel__empty">We couldn’t open Training just now. Please try again in a moment.</p>;
   if (!loaded) {
@@ -61,7 +66,7 @@ function StudentTraining({ player, role }: { player: string; role: string }) {
       </div>
     );
   }
-  return <Loaded player={player} start={loaded.state} offline={loaded.offline} quickStart={loaded.quick} placeFirst={loaded.placeFirst} check={loaded.check} />;
+  return <Loaded player={player} start={loaded.state} offline={loaded.offline} quickStart={loaded.quick} placeFirst={loaded.placeFirst} check={loaded.check} sitting={sittingId ? loaded.sitting ?? { id: sittingId, open: false, done: false } : null} />;
 }
 
 /** Quick looks as the page keeps it: the saved answers and settings, with the session count worked out from the answers. */
@@ -79,7 +84,7 @@ function subStateFrom(quick: QuickLoad | undefined): SubState {
   };
 }
 
-function Loaded({ player, start, offline, quickStart, placeFirst, check }: { player: string; start: TrainingState; offline: boolean; quickStart?: QuickLoad; placeFirst: boolean; check: MyFactsCheck }) {
+function Loaded({ player, start, offline, quickStart, placeFirst, check, sitting }: { player: string; start: TrainingState; offline: boolean; quickStart?: QuickLoad; placeFirst: boolean; check: MyFactsCheck; sitting: PupilCheckState | null }) {
   const [state, setState] = useState(start);
   const stateRef = useRef(start);
   const [quick, setQuick] = useState(() => subStateFrom(quickStart));
@@ -167,6 +172,16 @@ function Loaded({ player, start, offline, quickStart, placeFirst, check }: { pla
           We can’t reach the internet right now. You can still practise: your answers will be saved when it’s back.
         </p>
       )}
+      {sitting && sitting.done && (
+        <p className="tr-note" role="status">
+          You’ve done this facts check already. Thanks! Your teacher can see it.
+        </p>
+      )}
+      {sitting && !sitting.done && !sitting.open && (
+        <p className="tr-note" role="status">
+          That facts check has ended. Ask your teacher for a new code.
+        </p>
+      )}
       <TrainingApp
         state={state}
         onState={onState}
@@ -182,10 +197,11 @@ function Loaded({ player, start, offline, quickStart, placeFirst, check }: { pla
         gateNote={<GamesGateNote />}
         placementFirst={placeFirst ? <PlacementFirstCard back="/training" /> : undefined}
         check={{
-          due: checkDueNow(check.due, check.count, state.sessionsDone),
+          due: !!sitting && sitting.open && !sitting.done,
+          autoStart: true,
           last: check.last,
           onDone: (item) => {
-            enqueueCheck(player, item);
+            enqueueCheck(player, sitting ? { ...item, sitting: sitting.id } : item);
             sinceSend.current = 0;
             void flushQueue(player).then((ok) => ok && setSent((n) => n + 1));
           },

@@ -1,11 +1,12 @@
 /**
  * The Lobby's code box for a pupil who can't open the Lobby yet ("Training first", or the placement check first): an
  * assessment is not a game, so its code still works. Same code, same join as the Lobby (assessment_join); only
- * assessment codes, so the games stay closed.
+ * assessment and basic facts check codes, so the games stay closed.
  */
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { joinAssessment } from './data';
+import { joinFactsCheck } from '../factscheck/data';
 
 export function AssessmentCodeBox() {
   const navigate = useNavigate();
@@ -23,7 +24,9 @@ export function AssessmentCodeBox() {
     setProblem('');
     try {
       const joined = await joinAssessment(digits);
+      const check = joined ? null : await joinFactsCheck(digits);
       if (joined) navigate(`/assessment/${joined.id}`);
+      else if (check) navigate(`/training?check=${check.id}`);
       else setProblem('That code didn’t work. Check your teacher’s screen.');
     } catch (err) {
       setProblem(err instanceof Error ? err.message : 'That didn’t work. Try again.');
@@ -34,7 +37,7 @@ export function AssessmentCodeBox() {
   return (
     <section className="panel lobby-code" aria-labelledby="assess-code-title">
       <h2 id="assess-code-title" className="panel__title">
-        Doing a maths assessment?
+        Got a code from your teacher?
       </h2>
       <form className="code-form" onSubmit={(e) => void go(e)}>
         <label htmlFor="assess-code">Type the code on your teacher’s screen</label>

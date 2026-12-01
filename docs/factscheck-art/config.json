@@ -1,0 +1,41 @@
+{
+  "_from": "docs/showdown-art/config.json. Projector backdrop for the teacher-run basic facts check (1 Dec 2026).",
+  "game": "factscheck",
+  "filename_prefix": "factscheck/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "styles": {
+    "s": "Bold storybook fantasy, rich colour, dramatic light, painterly digital art, no text. "
+  },
+  "negative": "text, letters, words, numbers, digits, writing, watermark, logo, signature, blurry, low quality, deformed, photo, people, faces, existing game characters, copyrighted characters, ugly",
+  "inbox": "~/dragon-art-inbox/factscheck-art/set",
+  "picks": "docs/factscheck-art/picks.json",
+  "art_dir": "src/factscheck/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "focus-hall",
+      "prompt": "A calm, magical wizard training hall at dusk seen from the far end, a long wooden floor leading to a huge round stained-glass window glowing gold and teal, rows of small empty wooden desks each with a softly glowing blue crystal on it, floating lanterns, gentle sparkles drifting in the air, tall stone arches, a hushed focused mood, deep blue and warm gold colours, lots of calm empty space in the upper middle of the picture, wide cinematic view.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "focus-hall",
+      "max": 1920
+    },
+    {
+      "name": "focus-done",
+      "prompt": "The same kind of magical wizard training hall bursting with celebration, golden light pouring through a huge round stained-glass window, hundreds of glowing golden stars and sparkles swirling upward, floating lanterns, confetti of light, joyful triumphant mood, rich gold, teal and purple colours, lots of open space in the middle of the picture, wide cinematic view.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "focus-done",
+      "max": 1920
+    }
+  ]
+}

@@ -84,6 +84,7 @@ Deno.serve(
         middle_ms: score.middleMs,
         marks: score.marks,
         answers: item.answers.map((a, i) => ({ q: CHECK_FACTS[i].prompt, given: a.given, ms: a.ms, think: thinkMsOf(a) })),
+        ...(item.sitting ? { sitting: item.sitting } : {}),
       });
     },
   }),
