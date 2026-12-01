@@ -5,7 +5,7 @@
 --   scripts/scratch-test.sh check supabase/tests/database/facts_check.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -71,6 +71,42 @@ select is((select jsonb_array_length(c -> 'checks') from jsonb_array_elements(pu
            where c ->> 'id' = pg_temp.id('0c')::text), 1, 'the teacher sees Cat''s check');
 select throws_ok(format($$ select public.teacher_facts_checks(%L, 1) $$, current_setting('test.ana_class')), '42501', null,
   'a teacher cannot read a class they don''t teach');
+select pg_temp.reset();
+
+-- ---- Teacher-run checks (migration 20261201160000) ----
+select pg_temp.fin();
+select set_config('test.sitting', (public.facts_check_open(current_setting('test.room_two')::uuid) ->> 'id'), true);
+select is((public.facts_check_open(current_setting('test.room_two')::uuid) ->> 'id'), current_setting('test.sitting'),
+  'starting again gives back the class''s open check');
+select set_config('test.code', (public.facts_check_teacher_view(current_setting('test.sitting')::bigint) ->> 'code'), true);
+select throws_ok(format($$ select public.facts_check_open(%L) $$, current_setting('test.ana_class')), '42501', null,
+  'a teacher cannot start a check for a class they don''t teach');
+select pg_temp.reset();
+
+select pg_temp.cat();
+select is((public.facts_check_join(current_setting('test.code')) ->> 'done')::boolean, false, 'a pupil of the class joins with the code');
+select throws_ok(format($$ select public.facts_check_end(%L) $$, current_setting('test.sitting')), '42501', null,
+  'a pupil cannot end it');
+select pg_temp.reset();
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is(public.facts_check_join(current_setting('test.code')), null, 'a pupil of another class cannot join');
+select pg_temp.reset();
+
+select is(public.record_facts_check(pg_temp.id('0c'), gen_random_uuid(), 1, (extract(epoch from now()) * 1000)::bigint, 20, 10, 2000,
+            (select array_agg(case when i <= 10 then 2 when i <= 20 then 1 else 0 end) from generate_series(1, 24) i),
+            (select jsonb_agg(jsonb_build_object('q', 'x', 'given', 1, 'ms', 3000, 'think', 2000)) from generate_series(1, 24)),
+            current_setting('test.sitting')::bigint), true, 'a check from the code is saved');
+select is(public.record_facts_check(pg_temp.id('0c'), gen_random_uuid(), 1, (extract(epoch from now()) * 1000)::bigint, 24, 24, 2000,
+            (select array_agg(2) from generate_series(1, 24)),
+            (select jsonb_agg(jsonb_build_object('q', 'x', 'given', 1, 'ms', 3000, 'think', 2000)) from generate_series(1, 24)),
+            current_setting('test.sitting')::bigint), false, 'a second check in the same sitting is not');
+
+select pg_temp.fin();
+select is((select p ->> 'doneAt' is not null from jsonb_array_elements(public.facts_check_teacher_view(current_setting('test.sitting')::bigint) -> 'pupils') p
+           where p ->> 'id' = pg_temp.id('0c')::text), true, 'the teacher screen ticks Cat off');
+select pg_temp.reset();
+select pg_temp.cat();
+select is((public.facts_check_pupil_state(current_setting('test.sitting')::bigint) ->> 'done')::boolean, true, 'Cat sees it is done');
 select pg_temp.reset();
 
 select * from finish();

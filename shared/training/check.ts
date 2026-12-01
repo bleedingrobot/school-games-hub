@@ -93,6 +93,8 @@ export interface CheckItem {
   /** When it finished on the device, ms since 1970. */
   at: number;
   answers: CheckAnswer[];
+  /** The teacher-run check (Lobby code) this was done in, if any (1 Dec 2026). */
+  sitting?: number;
 }
 
 /** What the server saves: the answers marked, and the three numbers. */
@@ -146,7 +148,9 @@ export function checkCheckItem(raw: Record<string, unknown>, now: number): { ok:
     if (!isInt(a.typingMs, 0, typingCeilingMs(digitsOf(CHECK_FACTS[i].answer)))) return { ok: false, problem: 'typing' };
     answers.push({ given: a.given as number | null, ms: a.ms, typingMs: a.typingMs });
   }
-  return { ok: true, item: { type: 'check', id: raw.id.toLowerCase(), version: CHECK_VERSION, at: raw.at, answers } };
+  if (raw.sitting !== undefined && raw.sitting !== null && !isInt(raw.sitting, 1, Number.MAX_SAFE_INTEGER)) return { ok: false, problem: 'sitting' };
+  const sitting = typeof raw.sitting === 'number' ? { sitting: raw.sitting } : {};
+  return { ok: true, item: { type: 'check', id: raw.id.toLowerCase(), version: CHECK_VERSION, at: raw.at, answers, ...sitting } };
 }
 
 /** Shuffled order for showing the facts (the facts and how each is shown stay the same). */

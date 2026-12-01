@@ -44,8 +44,11 @@ interface Props {
   gateNote?: ReactNode;
   /** The maths warm-up comes first (the class uses the ladder and it isn't done): shown instead of Today's session. */
   placementFirst?: ReactNode;
-  /** The basic facts check (every 4 weeks). While it is due it comes before Today's session. Without it there is no check. */
-  check?: { due: boolean; last: { right: number; quick: number } | null; onDone: (item: CheckItem) => void };
+  /**
+   * The basic facts check, run by the teacher with a Lobby code (1 Dec 2026). While it is due it comes before Today's session;
+   * `autoStart` opens straight onto it (the pupil just typed the code). Without it there is no check.
+   */
+  check?: { due: boolean; last: { right: number; quick: number } | null; onDone: (item: CheckItem) => void; autoStart?: boolean };
 }
 
 function seedFor(today: string, n: number): number {
@@ -55,7 +58,7 @@ function seedFor(today: string, n: number): number {
 }
 
 export function TrainingApp({ state, onState, today, onAnswered, tools, quick, openQuick, onSessionFinished, savedCount, gateNote, placementFirst, check }: Props) {
-  const [screen, setScreen] = useState<Screen>(openQuick && quick ? 'quick' : 'home');
+  const [screen, setScreen] = useState<Screen>(check?.due && check.autoStart ? 'check' : openQuick && quick ? 'quick' : 'home');
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [sessionState, setSessionState] = useState<TrainingState>(state);
   const [seed, setSeed] = useState(1);

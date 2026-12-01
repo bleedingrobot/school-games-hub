@@ -171,6 +171,7 @@ world.jobs.my_class_quest = myQuest();
 const asmtPicks: Row[] = [{ id: 1, assessment: 'y5', name: 'Number check', chosen: ['Y5.Q1a', 'Y5.Q1b', 'Y5.Q3a', 'Y5.Q5a', 'Y5.Q13a'], modes: { 'Y5.Q5a': 'paper' }, updatedAt: new Date().toISOString() }];
 const asmtSitting: Row = { id: 41, assessment: 'y5', code: '4821', open: true, chosen: ['Y5.Q1a', 'Y5.Q1b', 'Y5.Q2d', 'Y5.Q5a', 'Y5.Q13a', 'Y5.Q16b', 'Y5.Q18a', 'Y5.Q27a'], modes: { 'Y5.Q5a': 'paper' } };
 const asmtAnswers: Record<string, unknown> = {};
+let factsOpen = false;
 const asmtAgo = (s: number) => new Date(Date.now() - s * 1000).toISOString();
 const assessmentAnswers: Record<string, (a: Row) => unknown> = {
   assessment_selections_mine: () => asmtPicks,
@@ -323,6 +324,20 @@ const answers: Record<string, (a: Row) => unknown> = {
   teacher_game_sets: () => [],
   teacher_settings_changes: () => [],
   teacher_facts_checks: () => [],
+  // Teacher-run facts checks (1 Dec 2026): today is in week 5 of a made-up term, and check 7 is half done.
+  school_terms: () => [{ starts: '2026-11-02', ends: '2026-12-18' }],
+  admin_school_terms: () => [{ starts: '2026-11-02', ends: '2026-12-18' }],
+  admin_set_school_terms: () => null,
+  facts_check_class_sittings: () => (factsOpen ? [{ id: 7, code: '3958', open: true, openedAt: ago(5), endedAt: null, joined: 9, done: 6 }] : []),
+  facts_check_open: () => {
+    factsOpen = true;
+    return { id: 7, code: '3958' };
+  },
+  facts_check_end: () => null,
+  facts_check_teacher_view: () => ({
+    id: 7, code: '3958', open: true, openedAt: ago(5), endedAt: null, classId: CLASS_ID, className: 'Room 12',
+    pupils: PEOPLE.slice(0, 12).map(([id, name], i) => ({ id, name, realName: '', joinedAt: i < 9 ? ago(4) : null, doneAt: i < 6 ? ago(1) : null })),
+  }),
   teacher_page_away: () => [],
   teacher_create_class: () => CLASS_ID,
   teacher_reset_warp_code: () => 'KM4TP',

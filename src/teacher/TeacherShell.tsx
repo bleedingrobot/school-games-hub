@@ -298,6 +298,9 @@ export function TeacherMaths() {
         <NavLink to={pathFor(classId, 'maths/assessments')} className="teacher-subtabs__tab">
           Assessments
         </NavLink>
+        <NavLink to={pathFor(classId, 'maths/facts-check')} className="teacher-subtabs__tab">
+          Facts check
+        </NavLink>
       </nav>
       <Suspense fallback={<div className="loading" role="status" data-page-loading>Loading…</div>}>
         <Outlet />
@@ -306,7 +309,7 @@ export function TeacherMaths() {
   );
 }
 
-/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Pulse, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), End of year, Question feedback. */
+/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Pulse, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), Term dates, End of year, Question feedback. */
 export function TeacherAdmin() {
   const { profile } = useAuth();
   if (profile?.school_admin !== true) {
@@ -343,6 +346,9 @@ export function TeacherAdmin() {
             Class Live times
           </NavLink>
         )}
+        <NavLink to="/teacher/admin/terms" className="teacher-subtabs__tab">
+          Term dates
+        </NavLink>
         <NavLink to="/teacher/admin/year" className="teacher-subtabs__tab">
           End of year
         </NavLink>

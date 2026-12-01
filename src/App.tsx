@@ -53,6 +53,8 @@ const AssessmentCodeBox = lazy(() => import('./assessments/CodeBox').then((m) =>
 const PupilSitting = lazy(() => import('./assessments/PupilSitting').then((m) => ({ default: m.PupilSitting })));
 const TeacherGames = lazy(() => import('./teacher/Games').then((m) => ({ default: m.TeacherGames })));
 const AdminFeedback = lazy(() => import('./teacher/AdminFeedback').then((m) => ({ default: m.AdminFeedback })));
+const FactsCheckPage = lazy(() => import('./factscheck/FactsCheckPage').then((m) => ({ default: m.FactsCheckPage })));
+const AdminTerms = lazy(() => import('./factscheck/AdminTerms').then((m) => ({ default: m.AdminTerms })));
 const AdminYear = lazy(() => import('./teacher/AdminYear').then((m) => ({ default: m.AdminYear })));
 const TeacherPulse = lazy(() => import('./teacher/pulse/Pulse').then((m) => ({ default: m.TeacherPulse })));
 const Today = lazy(() => import('./teacher/Today').then((m) => ({ default: m.Today })));
@@ -104,6 +106,7 @@ export function teacherRoutes() {
           <Route path="pulse" element={<Suspense fallback={loading}><TeacherPulse /></Suspense>} />
           <Route path="defaults" element={<AdminDefaults />} />
           {classliveOn() && <Route path="classlive" element={<AdminClassLive />} />}
+          <Route path="terms" element={<AdminTerms />} />
           <Route path="year" element={<AdminYear />} />
           <Route path="feedback" element={<AdminFeedback />} />
         </Route>
@@ -124,6 +127,7 @@ export function teacherRoutes() {
           <Route path="year78" element={<Suspense fallback={loading}><Year78Taught /></Suspense>} />
           <Route path="markers" element={<Suspense fallback={loading}><ProgressMarkers /></Suspense>} />
           <Route path="assessments" element={<Suspense fallback={loading}><AssessmentPreview /></Suspense>} />
+          <Route path="facts-check" element={<Suspense fallback={loading}><FactsCheckPage /></Suspense>} />
         </Route>
         <Route path="games" element={<TeacherGames />}>
           {/* A game's settings: a drawer over the table on a wide screen, its own page on a narrow one. */}

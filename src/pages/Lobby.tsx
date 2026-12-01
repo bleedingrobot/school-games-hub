@@ -52,6 +52,16 @@ async function assessmentFor(code: string): Promise<number | null> {
   }
 }
 
+/** A basic facts check of the pupil's class with this code (the teacher started it, 1 Dec 2026), or null. */
+async function factsCheckFor(code: string): Promise<number | null> {
+  try {
+    const { joinFactsCheck } = await import('../factscheck/data');
+    return (await joinFactsCheck(code))?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * How often the list of open games refreshes while the lobby is open. Each refresh used to be
  * about ten requests, so with a whole class in the lobby 5 seconds was too much for the database
@@ -207,11 +217,13 @@ export function Lobby() {
     const digits = code.replace(/\s/g, '');
     if (/^\d{4}$/.test(digits)) {
       // ... or their class's Class Showdown battle, for a pupil who missed its pop-up (the code on its big screen), or a
-      // maths assessment their teacher started (docs/ASSESSMENTS-PLAN.md: same code box, code only).
+      // maths assessment their teacher started (docs/ASSESSMENTS-PLAN.md: same code box, code only), or a basic facts check.
       void showdownRoomFor(digits).then(async (room) => {
         if (room) return navigate(`/showdown?room=${room}`);
         const sitting = await assessmentFor(digits);
-        navigate(sitting ? `/assessment/${sitting}` : `/classlive?code=${digits}`);
+        if (sitting) return navigate(`/assessment/${sitting}`);
+        const check = await factsCheckFor(digits);
+        navigate(check ? `/training?check=${check}` : `/classlive?code=${digits}`);
       });
       return;
     }
