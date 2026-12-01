@@ -25,9 +25,9 @@ create function pg_temp.id(who text) returns uuid language sql as $$ select ('00
 -- Starts a race (seed) and finishes it in a place: the status.
 create function pg_temp.race(who text, seed integer, place integer, steps integer default 5000, unlimited boolean default false)
 returns text language sql as $$
-  select public.iron_store_race(pg_temp.id(who), seed, '{"track":"testyard"}'::jsonb, '[{"slot":0},{"slot":1}]'::jsonb)::text || '',
-         public.record_iron_finish(pg_temp.id(who), seed, place, steps, 900, 10 + case place when 1 then 8 when 2 then 5 when 3 then 3 else 0 end,
-           case when place <= 3 then 4 else 2 end, '0.0.4', unlimited) ->> 'status'
+  select public.iron_store_race(pg_temp.id(who), seed, '{"track":"testyard"}'::jsonb, '[{"slot":0},{"slot":1}]'::jsonb)::text ||
+         (public.record_iron_finish(pg_temp.id(who), seed, place, steps, 900, 10 + case place when 1 then 8 when 2 then 5 when 3 then 3 else 0 end,
+           case when place <= 3 then 4 else 2 end, '0.0.4', unlimited) ->> 'status')
 $$;
 
 -- ---- On for every class, and in the hub's list ----
