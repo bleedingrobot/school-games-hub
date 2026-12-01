@@ -4,7 +4,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh iron, then scripts/scratch-test.sh iron supabase/tests/database/iron.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(35);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -86,7 +86,8 @@ select is(public.iron_load(pg_temp.id('0a')) - 'best', '{"coins": 111, "races": 
   'coins, races, wins, podiums and today add up');
 select is((select sum(points_raw)::integer from public.game_points where player = pg_temp.id('0a') and game = 'iron'), 4 + 2 + 4 + 2 * 5 + 0,
   'points for the day''s 8 (4 a podium, 2 a race), none for the extra one');
-select is(public.iron_reset_turns(pg_temp.id('0a')) || (public.iron_load(pg_temp.id('0a')) ->> 'today'), 'Iron Thunder0', 'Reset my turns: today''s races go back to 0');
+select is(public.iron_reset_turns(pg_temp.id('0a')), 'Iron Thunder', 'Reset my turns names the game');
+select is(public.iron_load(pg_temp.id('0a')) ->> 'today', '0', '... and today''s races go back to 0');
 
 select * from finish();
 rollback;
