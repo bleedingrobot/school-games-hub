@@ -1,0 +1,209 @@
+{
+ "_from": "docs/game-guide/templates/art-config.json. docs/POTION-ART-PLAN.md",
+ "game": "potion",
+ "filename_prefix": "potion/img",
+ "style": "p",
+ "styles": {
+  "p": "Warm storybook digital painting, soft painterly brushwork, rich jewel colours with gentle glowing magical light, rounded friendly shapes, cosy whimsical fantasy, children's picture book look, no text. "
+ },
+ "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters, real people, ugly",
+ "inbox": "~/dragon-art-inbox/potion-art",
+ "picks": "docs/potion-art/picks.json",
+ "art_dir": "src/games/potion/art/paint",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "decor-cushion",
+   "prompt": "A cosy magical potion-shop decoration, a fat round plum-purple velvet floor cushion with golden tassels at the corners and a little embroidered moon, soft and squashy. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "cushion",
+   "max": 384
+  },
+  {
+   "name": "decor-lanterns",
+   "prompt": "A cosy magical potion-shop decoration, a string of little glowing star-shaped paper lanterns in gold, pink and blue hanging along a curved rope, warm glow. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "lanterns",
+   "max": 384
+  },
+  {
+   "name": "decor-rug",
+   "prompt": "A cosy magical potion-shop decoration, a round woven rug seen from slightly above, deep blue with a golden crescent moon and little stars around the edge, soft tassels. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "rug",
+   "max": 384
+  },
+  {
+   "name": "decor-jelly",
+   "prompt": "A cosy magical potion-shop decoration, a tall glass jar with a cork lid holding two softly glowing pink and blue jellyfish floating in water, magical light. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "jelly",
+   "max": 384
+  },
+  {
+   "name": "decor-owl",
+   "prompt": "A cosy magical potion-shop decoration, a sleepy fluffy brown and cream owl with big half-closed eyes perched on a twisty wooden perch stand, cute and round. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "owl",
+   "max": 384
+  },
+  {
+   "name": "decor-chandelier",
+   "prompt": "A sparkling crystal chandelier hanging from a short gold chain: a round gold ring frame holding eight white candles with small flames, many clear glowing crystal drops hanging down, nothing else. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "chandelier",
+   "max": 384
+  },
+  {
+   "name": "decor-clock",
+   "prompt": "A small curved mantel clock in dark wood and brass, its plain round face shows only a golden crescent moon and a few little stars and two golden hands, a blank clock face with no numbers and no marks. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "clock",
+   "max": 384
+  },
+  {
+   "name": "decor-fountain",
+   "prompt": "A cosy magical potion-shop decoration, a little stone potion fountain with three tiers, bubbling bright turquoise potion and floating sparkles, moss at the base. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "fountain",
+   "max": 384
+  },
+  {
+   "name": "decor-fireflies",
+   "prompt": "Four tiny magical glowing fireflies, each just a small bright glowing yellow-green ball of light with two tiny see-through wings, like little floating sparks of light, scattered loosely, nothing else. Single object group, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "fireflies",
+   "max": 384
+  },
+  {
+   "name": "decor-starmap",
+   "prompt": "A cosy magical potion-shop decoration, a framed parchment star map with golden constellations, planets and a compass rose on deep blue, hanging on a nail, no writing. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "starmap",
+   "max": 384
+  },
+  {
+   "name": "decor-dragon",
+   "prompt": "A cosy magical potion-shop decoration, a cute small baby dragon curled up asleep, round and chubby, teal scales, little wings folded, a tiny puff of smoke from its nose. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "dragon",
+   "max": 384
+  },
+  {
+   "name": "decor-broom",
+   "prompt": "A cosy magical potion-shop decoration, an enchanted wooden broom with a straw brush standing up by itself, a few sparkles around it, sweeping a little puff of dust. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "broom",
+   "max": 384
+  },
+  {
+   "name": "decor-books",
+   "prompt": "A cosy magical potion-shop decoration, a stack of three old spell books floating in the air with glowing pages and gentle sparkles, rich leather covers, one open. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "books",
+   "max": 384
+  },
+  {
+   "name": "decor-rainbowfire",
+   "prompt": "A magical fire on three logs made of six separate flames side by side, each flame a different bright colour: one red flame, one orange flame, one yellow flame, one green flame, one blue flame and one purple flame, glowing, sparkles. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "rainbowfire",
+   "max": 384
+  },
+  {
+   "name": "decor-nightsky",
+   "prompt": "A cosy magical potion-shop decoration, a round painted ceiling panel of a deep blue night sky full of twinkling stars, a crescent moon and a swirl of galaxy, seen from below. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "nightsky",
+   "max": 384
+  },
+  {
+   "name": "decor-goldcauldron",
+   "prompt": "A cosy magical potion-shop decoration, a big round shining golden cauldron on three legs, bubbling sparkling gold potion with golden bubbles rising, magical glow. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "decor",
+   "file": "goldcauldron",
+   "max": 384
+  }
+ ],
+ "comfy": "http://127.0.0.1:8188"
+}
