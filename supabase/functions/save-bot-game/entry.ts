@@ -2,10 +2,9 @@
 // `npm run build:functions` to rebuild index.ts, the single file that actually gets deployed.
 import { createClient } from '@supabase/supabase-js';
 import { userIdFromToken } from '../_shared/signIn';
-import { FLUENT_DAYS, quickMsForPack, TOP_BOX } from '../../../shared/maths/config';
 import { makePlaceSyncer } from '../../../shared/maths/syncPlace';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
-import { countForFocuses } from '../_shared/focusResults';
+import { recordPackAnswers } from '../_shared/recordAnswers';
 import { stamper } from '../_shared/stamp';
 import { handleSaveBotGame } from './handler';
 
@@ -87,12 +86,9 @@ Deno.serve((request) =>
       return (data as { non_maths_games?: boolean } | null)?.non_maths_games !== false;
     },
     async recordAnswers(player, batchId, answers, pack = 'times-tables') {
-      const { data, error } = await admin.rpc('record_fact_answers', {
-        player, pack, batch_id: batchId, answers, quick_ms: quickMsForPack(pack), fluent_days: FLUENT_DAYS, top_box: TOP_BOX,
-      });
-      if (error) throw new Error(error.code ?? 'unknown');
-      // Only a batch the records took for the first time counts for a focus, so a retry never counts twice.
-      if (typeof data === 'number' && data > 0) await countForFocuses((name, args) => admin.rpc(name, args), player, pack, answers, 'save-bot-game');
+      // Saved the shared way, so untimed skills and two-step types are timed as in every other game (and focus results counted).
+      const { error } = await recordPackAnswers((name, args) => admin.rpc(name, args), player, pack, batchId, answers, 'save-bot-game');
+      if (error) throw new Error(error);
       await syncPlace(player);
     },
     // One key for all the seeded games; the stamped text says which game (and student) it's for.

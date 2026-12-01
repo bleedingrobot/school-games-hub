@@ -6,6 +6,8 @@
 import { quickMsForPack } from './config';
 import type { FactAnswer } from './leitner';
 import { formerIdsOf, LADDER } from './ladder';
+import { quickMsForKey } from './slow';
+import { isUntimed, UNTIMED_MS } from './untimed';
 
 /** One answer, as add_maths_focus_results takes it. */
 export interface FocusResultAnswer {
@@ -13,7 +15,7 @@ export interface FocusResultAnswer {
   /** Milliseconds since 1970. */
   at: number;
   correct: boolean;
-  /** Right, and within the pack's quick time. */
+  /** Right, and quick by the records' rules (untimed skills, 12 s for two-step types, else the pack's quick time). */
   quick: boolean;
 }
 
@@ -33,11 +35,13 @@ export function skillsOfKey(key: string): string[] {
 
 /** The answers worth sending: those on a ladder skill. */
 export function focusResultAnswers(answers: readonly FactAnswer[], pack: string): FocusResultAnswer[] {
-  const quickMs = quickMsForPack(pack);
+  const packMs = quickMsForPack(pack);
+  // Quick by the same rules as the records: untimed skills any time, two-step types 12 seconds, the rest the pack's time.
+  const quickMs = (key: string) => (isUntimed(key, pack) ? UNTIMED_MS : quickMsForKey(key, packMs));
   const out: FocusResultAnswer[] = [];
   for (const a of answers) {
     const skills = skillsOfKey(a.key);
-    if (skills.length > 0) out.push({ skills, at: a.at, correct: a.correct, quick: a.correct && a.ms <= quickMs });
+    if (skills.length > 0) out.push({ skills, at: a.at, correct: a.correct, quick: a.correct && a.ms <= quickMs(a.key) });
   }
   return out;
 }

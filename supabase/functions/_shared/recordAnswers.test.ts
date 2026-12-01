@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { batchIdFor, recordMathsAnswers, type RpcWithData } from './recordAnswers';
+import { batchIdFor, recordMathsAnswers, recordPackAnswers, type RpcWithData } from './recordAnswers';
 
 vi.mock('../../../shared/maths/slow', () => ({ SLOW_KEYS: new Set(['square:of']), quickMsForKey: (_k: string, base: number) => Math.max(12000, base) }));
 
@@ -42,5 +42,18 @@ describe('saving marked maths answers', () => {
     const slowSaves = db.mock.calls.filter(([name]) => name === 'record_fact_answers').map(([, a]) => a);
     expect(slowSaves.map((a) => a.quick_ms)).toEqual([5000, 12000]);
     expect(new Set(slowSaves.map((a) => a.batch_id)).size).toBe(2);
+    // A game with its own batch ids (Gem Keep, Monsters, Space, the bot games) gets the same split: its id stays on the timed part.
+    const own = fakeDb();
+    const packed = await recordPackAnswers(own, 'student-1', 'generated', 'gem-batch-1', [
+      { key: 'times:tens', correct: true, ms: 7000, at: 5 },
+      { key: 'bedmas:mixed', correct: true, ms: 40000, at: 5 },
+      { key: 'square:of', correct: true, ms: 11000, at: 5 },
+    ], 'gem-keep');
+    const ownSaves = own.mock.calls.filter(([name]) => name === 'record_fact_answers').map(([, a]) => a);
+    expect(ownSaves.map((a) => a.quick_ms)).toEqual([8000, 120000, 12000]);
+    expect(ownSaves[0].batch_id).toBe('gem-batch-1');
+    expect(new Set(ownSaves.map((a) => a.batch_id)).size).toBe(3);
+    expect(packed).toEqual({ saved: 3, error: null });
+    expect(await recordPackAnswers(fakeDb(() => ({ code: '40001' })), 'student-1', 'times-tables', 'b', [tables], 'gem-keep')).toEqual({ saved: 0, error: '40001' });
   });
 });
