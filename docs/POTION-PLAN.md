@@ -1,6 +1,6 @@
 # Potion Shop: plan (working title)
 
-**Status: H.1 to H.4 and H.5's art, voice and music LIVE and on for pupils 29 Nov 2026 NZ (PR #999 + switch-on). Wizard's challenge LIVE 29 Nov 2026 NZ. Moonstone decorations not built.** Id `potion` (free), CSS prefix `.ps-`, function `potion`, migration number
+**Status (1 Dec 2026): LIVE and on for every class since 29 Nov 2026 NZ. Every stage is live except two pieces never built: moonstone decorations and the teacher's "reset a pupil's shop" button. Section 7 lists what went live and in which PR.** Id `potion` (free), CSS prefix `.ps-`, function `potion`, migration number
 `20261129093319` (re-run `node scripts/migration-numbers.mjs` before the first migration; it will be stale by then).
 Simulator: `node scripts/potion-sim.mjs` (try `accuracy=0.6`, `answersPerMin=2`, `sessionsPerWeek=2`).
 
@@ -50,7 +50,7 @@ Searched GitHub and the web, 28 Nov 2026. Licences from each repo's licence fiel
 | Universal Paperclips, Derivative Clicker | No open licence | Do not copy code. |
 | Cookie Clicker and its clones on GitHub | Not open / copy its art and names | Avoid completely. |
 
-**Decision: write our own small engine** in `shared/shop/` (about 100 lines of pure functions) from the published formulas
+**Decision: write our own small engine** in `shared/potion/` (planned as `shared/shop/`) (about 100 lines of pure functions) from the published formulas
 below. Ideas and formulas can't be copyrighted; code, art, names and wording can. Nothing is copied, so there is no licence
 to carry. The balance theory comes from Anthony Pecorella's "The Math of Idle Games" (Kongregate, 2016):
 [part I](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i),
@@ -59,7 +59,7 @@ to carry. The balance theory comes from Anthony Pecorella's "The Math of Idle Ga
 
 ## 3. The economy maths
 
-All numbers live in `shared/shop/config.ts` (today in `CONFIG` at the top of `scripts/potion-sim.mjs`).
+All numbers live in `shared/potion/config.ts`; the simulator reads them.
 
 **Potion-makers** (our own numbers; each tier costs about 13 to 15 times the last and makes about 7 times as much, so later kinds
 pay back more slowly and the milestones matter):
@@ -105,7 +105,7 @@ pay back more slowly and the milestones matter):
 - First little cauldron after 6 right answers. Something new to buy every few answers in the first session.
 - **Answering matters most.** Earlier tries let the shop run for 20 minutes per answer, or at 5% speed while closed: then
   60% right progressed almost as fast as 80% right, so maths didn't count. At 1% speed, 8 hours closed is worth about 5
-  minutes of full speed: nice to come back to, never the main way to grow. With 15 s of magic per right answer, effort and accuracy both show, but a pupil at
+  minutes of full speed: nice to come back to, never the main way to grow. With 30 s of magic per right answer (15 s before 29 Nov), effort and accuracy both show, but a pupil at
   60% still gets on (the focus keeps questions at their level, so most pupils are near 80%).
 - Largest number in a typical term: about 11 trillion coins; keen pupils about 300 trillion. Plain numbers are fine.
 - **To tune before building:** the keen pupil snowballs (over 900 moonstones in a term). If that looks too fast in playtesting, give
@@ -118,7 +118,9 @@ pay back more slowly and the milestones matter):
 - Questions come from the pupil's focus (way A, `makeFocusPack`), shown in the shared `QuestionModal` style (ready to type, 1 to
   4 keys). A wrong answer gives no coins, shows the right answer with its "why", and the next question comes. Only the first
   answer counts.
-- **Wizard's challenge (stage 5):** now and then the old wizard visits; tap him for one more question from the pack: right = the shop
+- **Wizard's challenge (live, PR #1001):** the old wizard pops in every 4 minutes (first visit 2 minutes into a new shop) and waits
+  45 seconds in his own gold bubble. A right answer to his question pays the usual burst plus 7 times full speed for 30 seconds
+  (at least 90 coins); the server checks his visit by its own clock. As first planned: right = the shop
   works 7 times as fast for 30 seconds. It's optional and a wrong answer costs nothing.
 - **Number sense on screen:** totals in words ("1.4 billion"), a "pays for itself in about 40 s" line on each maker, and the
   next-step line ("Best buy: Herb garden. It pays for itself fastest."). Never needed to play, always there to notice.
@@ -127,7 +129,7 @@ pay back more slowly and the milestones matter):
 ## 5. Design (docs/game-guide/1-design.md)
 
 1. **Big goal:** build a Floating tower (about 6 weeks for a typical pupil). After that: more new shops for the Grand wizard badges and
-   shop decorations bought with moonstones (stage 5).
+   shop decorations bought with moonstones (**not built**). Live since: Coins a second and Most moonstones boards, the Potion Shop Trophy and class quests (section 7).
 2. **Season game?** No. Power piles up, but nobody is compared on it (no coins board), so late joiners don't fall behind anyone.
    The shop is kept for good; opening a new shop is the game's own reset (James chose this, 28 Nov).
 3. **Play a day:** no limit (it's maths practice). Hub points are capped (below). No Unlimited turns switch needed.
@@ -145,11 +147,11 @@ pay back more slowly and the milestones matter):
    | Sky high | Build a Floating tower | `kinds` | 8 | some, weeks 3 to 10 | yes |
    | Grand wizard | New shop 5 times | `new shops` | 5 | few | yes |
 
-   **Hub points** through `add_game_points`: 1 point for every 5 right answers, at most 10 a day from this game; 3 for each new
+   **Hub points** through `add_game_points`: 1 point for every 3 right answers (was 5 until 29 Nov), at most 10 a day from this game; 3 for each new
    kind the first time; 5 for a new shop. All inside the shared 40-a-day cap. A finished session (on leaving or 10 answers) writes a
    `scored_games` row so it counts as effort.
 6. **Home card:** a crooked little potion shop in a misty forest, cauldrons bubbling with glowing colours, bottles on every shelf, a cat on the counter, painted in
-   the hub's card style. Prompt in `docs/POTION-ART-PLAN.md` (stage 5).
+   the hub's card style. Prompt in `docs/POTION-ART-PLAN.md` (live, PR #999).
 7. **Guide for new players:** the shop cat, "Pip", copying Star Trader's Bolt.
 
    | Moment | What the game does | Why a child gets stuck | Fix |
@@ -164,7 +166,7 @@ pay back more slowly and the milestones matter):
 
 **Lesson fit:** first 5 minutes: guided first go, 5 little cauldrons, first herb garden. Every visit saves. Solo, own shop.
 **Teacher:** `progressColumns`: shop kind reached (1 to 8), new shops, right answers this week. `hardest` and `alerts` from the
-shared answers. Reset a pupil's shop from the teacher panel (asks first).
+shared answers. Reset a pupil's shop from the teacher panel (asks first): **not built**.
 
 **Screen (James, 29 Nov 2026, "Room A").** The whole game is one painting of the wizard's workshop
 (`art/paint/back/workshop.webp`, kept 16:9 so spots line up; blurred copy fills the rest of the window). Every kind owned
@@ -179,12 +181,15 @@ buy and an "All makers" button sit at the bottom. Upright screens use their own 
 
 - **Server is the boss.** The shop's state is `{ coins, allTime, owned[8], busy, magic, stones, savedAt }`. Coins only come
   from server-marked answers, magic time and slow-speed time, all of which the server can count, so the server works out the coins
-  itself from `savedAt` to now (`advance(state, seconds)` in `shared/shop/`, the same function the browser uses to animate).
+  itself from `savedAt` to now (`advance(shop, to, freeUntil)` in `shared/potion/engine.ts`, the same function the browser uses to animate).
 - **One request per answer** (way A, like Marble): `answer { slot, value, ms, buys[] }`. The server advances the shop to now,
   applies the buys in order (refusing any it can't afford), marks the answer, adds burst and magic, records it with
   `recordMathsAnswers`, saves, and sends back the new state and the next question. Buying between answers waits for the next
   answer (shown straight away in the browser, confirmed by the server); a "Save" also goes on leaving.
-- Tables: `shop_state` (one row per pupil), `shop_questions` (stored questions, pupils can't read), `shop_new shops` (log).
+- Table as built: `potion_shops` (one row per pupil, holding the shop and its stored questions; pupils can't read it). Saves check a version
+  number, so a second tab gets "moved" instead of overwriting.
+- **At most 100 right answers a day** (`RIGHT_PER_DAY`, PR #1009, James 29 Nov): after that the function says `day-full`, buying still works,
+  and slow speed runs on to the end of that NZ day without using up the 8 hours (PR #1051).
 - **Cost:** 4 requests a minute a pupil. A class of 28 for 15 minutes is about 1,700 requests; 4 classes, 4 days a week is
   about 110,000 a month against the 500,000 allowance. Each request is small (one row read and written). If that's too many,
   send answers in fives (way B, browser marks then server checks), which cuts it to a fifth.
@@ -193,8 +198,21 @@ buy and an "All makers" button sit at the bottom. Upright screens use their own 
 
 | Stage | What | Live? |
 |---|---|---|
-| H.1 | `shared/shop/` rules and config (costs, bulk buy, advance, new shop), tests, simulator moved to read the config | no |
-| H.2 | Migration, server function, way A questions, saving, points, achievements | no |
-| H.3 | Screens: full-window shop scene, shop, pop-up, numbers in words, How to play; drawn stand-ins | no |
-| H.4 | Guide for new players (Pip the cat), next-step line, first-time tips, teacher column; switch on for one class | no |
-| H.5 | Wizard's challenge, moonstone decorations, painted art (ComfyUI on JamesGaming), Bella voice, music; switch on for all | no |
+| H.1 | `shared/potion/` rules and config (costs, bulk buy, advance, new shop), tests, simulator reads the config | LIVE 29 Nov (PR #999; plan + simulator #995) |
+| H.2 | Migration, server function, way A questions, saving, points, achievements | LIVE 29 Nov (PR #999) |
+| H.3 | Screens: full-window shop scene, shop, pop-up, numbers in words, How to play | LIVE 29 Nov (PR #999) |
+| H.4 | Guide for new players (Pip the cat), next-step line, first-time tips, teacher column; switch on | LIVE 29 Nov (PR #999, switched on for every class in #1000) |
+| H.5 | Wizard's challenge | LIVE 29 Nov (PR #1001) |
+| H.5 | Painted art (ComfyUI on JamesGaming), Bella voice, music | LIVE 29 Nov (PR #999) |
+| H.5 | Moonstone decorations | **not built** |
+| H.4 | Teacher "reset a pupil's shop" button | **not built** |
+
+**Added after the plan (all live):**
+- Bubbles from the big cauldron to get a question; doubled reward (20 s burst, 30 s magic); floating "+coins" (#1004, #1006).
+- Smarter best buy: soonest paid back, counting the wait to afford it (#1006).
+- Potion Shop Trophy for a 1st, 3rd and 6th new shop, and achievement pop-ups (#1001).
+- Game boards: Coins a second (#1007) and Most moonstones (#1017).
+- At most 100 right answers a day (#1009); the shop keeps selling to the end of that day (#1051).
+- Class quests for Potion Shop (#1008); Master Brewer needs 101 questions a week (#1032).
+- One full-screen wizard's workshop, "Room A" (#1020, #1021, #1022).
+- Phones: coins bar (#1007), "Open it" fix (#1030), upright play and a smaller sideways coins box (#1060).
