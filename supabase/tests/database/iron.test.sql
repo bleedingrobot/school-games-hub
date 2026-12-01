@@ -32,8 +32,8 @@ $$;
 -- Starts a race (seed) and saves it through record_iron_race with the given extras: the reply.
 create function pg_temp.mode_race(who text, seed integer, extras jsonb, steps integer default 5000, lap integer default 900)
 returns jsonb language sql as $$
-  select public.iron_store_race(pg_temp.id(who), seed, '{"track":"testyard"}'::jsonb, '[]'::jsonb),
-         public.record_iron_race(pg_temp.id(who), seed, 2, steps, lap, 10, 2, '0.0.4', false, extras)
+  select case when public.iron_store_race(pg_temp.id(who), seed, '{"track":"testyard"}'::jsonb, '[]'::jsonb)
+    then public.record_iron_race(pg_temp.id(who), seed, 2, steps, lap, 10, 2, '0.0.4', false, extras) end
 $$;
 
 -- ---- On for every class, and in the hub's list ----
