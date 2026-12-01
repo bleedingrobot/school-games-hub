@@ -58,7 +58,8 @@ function noise(seconds: number, volume: number, fromHz: number, toHz: number, de
 
 export type IronSound =
   | 'beep' | 'go' | 'launch' | 'stall' | 'boost-blue' | 'boost-orange' | 'pad' | 'can' | 'slip' | 'bump' | 'scrape'
-  | 'crash' | 'land' | 'tow' | 'lap' | 'finish' | 'click';
+  | 'crash' | 'land' | 'tow' | 'lap' | 'finish' | 'click' | 'crate' | 'tick' | 'arm' | 'oops' | 'fire' | 'boom' | 'zap' | 'clang'
+  | 'splat';
 
 export function ironSound(s: IronSound): void {
   switch (s) {
@@ -79,6 +80,15 @@ export function ironSound(s: IronSound): void {
     case 'lap': note(660, 660, 0.12, 0.12, 'square'); return note(990, 990, 0.2, 0.12, 'square', 0.12);
     case 'finish': [523, 659, 784, 1047].forEach((f, i) => note(f, f, 0.35, 0.14, 'square', i * 0.12)); return;
     case 'click': return note(700, 900, 0.06, 0.08, 'triangle');
+    case 'crate': note(500, 1200, 0.15, 0.12, 'square'); return noise(0.2, 0.25, 2500, 800);
+    case 'tick': return note(1400, 1400, 0.03, 0.05, 'square');
+    case 'arm': [660, 880, 1320].forEach((f, i) => note(f, f, 0.12, 0.1, 'triangle', i * 0.06)); return;
+    case 'oops': note(300, 160, 0.3, 0.12, 'sawtooth'); return;
+    case 'fire': note(900, 200, 0.25, 0.14, 'sawtooth'); return noise(0.3, 0.3, 3000, 600);
+    case 'boom': note(60, 25, 0.7, 0.5, 'sine'); noise(0.8, 0.5, 2000, 120); return noise(0.4, 0.25, 6000, 2500, 0.03, 'highpass');
+    case 'zap': note(1800, 200, 0.5, 0.12, 'square'); return noise(0.5, 0.2, 5000, 1500);
+    case 'clang': note(320, 300, 0.8, 0.2, 'triangle'); note(470, 440, 0.7, 0.12, 'triangle'); return noise(0.25, 0.4, 4000, 800);
+    case 'splat': return noise(0.35, 0.35, 700, 200);
   }
 }
 

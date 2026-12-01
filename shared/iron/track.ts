@@ -32,6 +32,8 @@ export interface TrackDef {
   jumps?: readonly (Place & { rise: number; height: number; gap: number })[];
   pads?: readonly (Place & { length: number; half: number })[];
   cans?: readonly (Place & { big?: boolean })[];
+  /** Weapon crates: rows across the road (`count` crates spread evenly over the tarmac), back 2 s after each is smashed. */
+  crates?: readonly (Place & { count: number })[];
   boxes?: readonly (Place & { halfWidth: number; halfLength: number; height: number; kind: 'container' | 'crusher' | 'crate' })[];
   circles?: readonly (Place & { r: number; kind: 'tyres' | 'barrel' | 'rock' })[];
   /** Spans with no wall (the edge drops away: further out = tow crane). */
@@ -60,6 +62,11 @@ export interface Can {
   z: number;
   y: number;
   big: boolean;
+}
+export interface Crate {
+  x: number;
+  z: number;
+  y: number;
 }
 export interface Pad {
   /** Sample range [from, to) and lateral range. */
@@ -95,6 +102,7 @@ export interface Track {
   boxes: Box[];
   circles: Circle[];
   cans: Can[];
+  crates: Crate[];
   pads: Pad[];
 }
 
@@ -149,6 +157,7 @@ export function buildTrack(def: TrackDef): Track {
     boxes: [],
     circles: [],
     cans: [],
+    crates: [],
     pads: [],
   };
   let s = 0;
@@ -205,6 +214,15 @@ export function buildTrack(def: TrackDef): Track {
   for (const c of def.cans ?? []) {
     const w = worldAt(sOf(c), c.lat ?? 0);
     T.cans.push({ x: w.x, z: w.z, y: T.h[w.i] + (c.lat ?? 0) * T.bank[w.i], big: !!c.big });
+  }
+  for (const row of def.crates ?? []) {
+    const at = sOf(row);
+    const half = T.w[sampleAt(at)] - 1.5;
+    for (let q = 0; q < row.count; q++) {
+      const lat = (row.lat ?? 0) + (row.count === 1 ? 0 : -half + (2 * half * q) / (row.count - 1));
+      const w = worldAt(at, lat);
+      T.crates.push({ x: w.x, z: w.z, y: T.h[w.i] + lat * T.bank[w.i] });
+    }
   }
   for (const b of def.boxes ?? []) {
     const w = worldAt(sOf(b), b.lat ?? 0);

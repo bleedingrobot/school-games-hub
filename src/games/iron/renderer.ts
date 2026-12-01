@@ -18,6 +18,7 @@ import { flameOf, type RaceEvent, type World } from '../../../shared/iron/physic
 import { VERGE, type Track } from '../../../shared/iron/track';
 import { seeded } from '../../../shared/seededRandom';
 import { buildCar, type CarModel } from './cars';
+import { createWeaponFx, type FxKit } from './weaponFx';
 
 export type Quality = 'auto' | 'pretty' | 'smooth';
 
@@ -691,6 +692,10 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
     return g;
   });
 
+  // Crates and weapons.
+  const weaponFx = createWeaponFx(scene, T, w.cars.length);
+  const carPos = w.cars.map(() => new THREE.Vector3());
+
   // Cars.
   const shadowMat = new THREE.MeshBasicMaterial({ map: tex.shadow, transparent: true, depthWrite: false });
   const models: { m: CarModel; shadow: THREE.Mesh; spin: number }[] = w.cars.map((c) => {
@@ -755,6 +760,25 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
   const sparkCol = new THREE.Color('#ffcf5a');
   const dustCol = new THREE.Color('#b99572');
   const smokeCol = new THREE.Color('#d8d2cc');
+  const kit: FxKit = {
+    burst(x, y, z, n, col, speed, life, size, isSmoke) {
+      const sys = isSmoke ? smoke : glow;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = speed * (0.4 + Math.random() * 0.8);
+        sys.spawn(x, y, z, Math.cos(a) * v, Math.random() * speed * 0.6, Math.sin(a) * v, life * (0.6 + Math.random() * 0.6), size, col, 1);
+      }
+    },
+    trail(x, y, z, col, size, life, isSmoke) {
+      (isSmoke ? smoke : glow).spawn(x, y, z, (Math.random() - 0.5) * 0.6, 0.3, (Math.random() - 0.5) * 0.6, life, size, col, isSmoke ? 1.5 : 0);
+    },
+    shake(a) {
+      shake = Math.max(shake, a);
+    },
+    kick(a) {
+      fovKick = Math.max(fovKick, a);
+    },
+  };
 
   const view: RaceView = {
     get running() {
@@ -784,6 +808,7 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
             sys.spawn(e.x, y, e.z, Math.cos(a) * v, Math.random() * speed * 0.6, Math.sin(a) * v, life * (0.6 + Math.random() * 0.6), size, col, 1);
           }
         };
+        weaponFx.event(e, world, kit, mine);
         switch (e.kind) {
           case 'bump':
             burst(14, sparkCol, 8, 0.45, 0.35);
@@ -870,6 +895,9 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
         const pitch = c.grounded ? Math.atan2(c.vy, Math.max(4, Math.abs(c.speed))) : Math.max(-0.35, Math.min(0.35, c.vy * 0.03));
         const bank = T.bank[c.seg] ?? 0;
         m.body.position.y = c.bounce;
+        const flat = weaponFx.squash(k);
+        m.body.scale.set(1 + (1 - flat) * 0.3, flat, 1 + (1 - flat) * 0.2);
+        carPos[k].set(x, y + lift, z);
         m.body.rotation.set(-c.roll + bank * 0.8, 0, pitch);
         models[k].spin += (c.speed * seconds) / m.wheelR;
         const steerAngle = k === followK ? steer * 0.45 : 0;
@@ -905,6 +933,7 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
         const rough = c.grounded && Math.abs(c.d) > T.w[c.seg] && Math.abs(c.speed) > 6;
         if (rough && Math.random() < 0.5) smoke.spawn(x - fx * 1.5, y + 0.3, z - fz * 1.5, -fx * 2, 1.2, -fz * 2, 0.8, 1.3, dustCol, 1.5);
       });
+      weaponFx.draw(world, clockT, seconds, (k) => carPos[k], kit, followK);
       glow.update(seconds);
       smoke.update(seconds);
 

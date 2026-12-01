@@ -50,6 +50,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   showdown: 'showdown_enabled',
   classlive: 'classlive_enabled',
   starweb: 'starweb_enabled',
+  iron: 'iron_enabled',
 };
 
 /**

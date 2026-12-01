@@ -44,6 +44,12 @@ export const TEST_YARD: TrackDef = {
     { cp: 14, at: 12, lat: -4.5, big: true },
     { cp: 15, at: 20, lat: 0 },
   ],
+  crates: [
+    { cp: 1, at: 40, count: 4 },
+    { cp: 6, at: 4, count: 4 },
+    { cp: 9, at: 30, count: 3 },
+    { cp: 14, at: 30, count: 4 },
+  ],
   boxes: [
     { cp: 12, at: 14, lat: 0, halfWidth: 1.4, halfLength: 6, height: 5.2, kind: 'container' },
     { cp: 6, at: 18, lat: -5, halfWidth: 1, halfLength: 1, height: 1.6, kind: 'crate' },
