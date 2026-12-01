@@ -25,7 +25,7 @@ export const SAY_WIZARD = 'The wizard is here! Take his challenge for a big pile
 export const SAY_DECORATE = 'You have moonstones to spend! Tap Decorate to make the shop your own. It never slows your shop.';
 
 /** The next-step line: one sentence, one action, real names and numbers. */
-export function nextStepLine(step: NextStep): string {
+export function nextStepLine(step: NextStep, dayFull = false): string {
   switch (step.kind) {
     case 'new-shop':
       return `You can open a new shop and get ${step.gain} more moonstones. It grows faster than this one.`;
@@ -36,14 +36,14 @@ export function nextStepLine(step: NextStep): string {
     case 'save':
       return `Save up for a ${MAKERS[step.maker].name.toLowerCase()}: ${coinWords(Math.ceil(step.short))} more coins.`;
     default:
-      return 'Pop a bubble and answer its question to earn coins.';
+      return dayFull ? 'New bubbles come tomorrow. Your shop keeps selling.' : 'Pop a bubble and answer its question to earn coins.';
   }
 }
 
-/** The magic meter's line. */
+/** The magic meter's line. On a full day there are no bubbles, so it never asks for an answer. */
 export function magicLine(magic: number, stopped = false, dayFull = false): string {
+  if (magic <= 0 && dayFull) return stopped ? 'Your shop has stopped until tomorrow’s bubbles.' : 'Slow speed until tomorrow’s bubbles.';
   if (magic <= 0 && stopped) return 'Your shop has stopped. Pop a bubble to start it again!';
-  if (magic <= 0 && dayFull) return 'Slow speed until tomorrow’s bubbles.';
   if (magic <= 0) return 'Slow speed. Answer to speed up!';
   return `Full speed for ${timeWords(magic)}`;
 }
