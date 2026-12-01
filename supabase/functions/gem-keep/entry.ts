@@ -2,9 +2,8 @@
 // `npm run build:functions` to rebuild index.ts, the single file that actually gets deployed.
 import { createClient } from '@supabase/supabase-js';
 import { userIdFromToken } from '../_shared/signIn';
-import { FLUENT_DAYS, quickMsForPack, TOP_BOX } from '../../../shared/maths/config';
 import { makePlaceSyncer, savePlacement, type PlacePorts } from '../../../shared/maths/syncPlace';
-import { countForFocuses } from '../_shared/focusResults';
+import { recordPackAnswers } from '../_shared/recordAnswers';
 import { makeHandler, type Outcome } from './handler';
 
 declare const Deno: {
@@ -28,10 +27,15 @@ const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', serverKey(), {
 async function call<T>(name: string, args: Record<string, unknown>): Promise<Outcome<T>> {
   const { data, error } = await admin.rpc(name, args);
   if (!error) return { ok: true, value: data as T };
-  console.error(`gem-keep: ${name} failed (${error.code ?? 'unknown'})`);
-  if (error.code === '54000') return { ok: false, why: 'too-many' };
+  return failure(name, error.code);
+}
+
+/** What a failed database call means for the game: retry later, or drop the item. */
+function failure(name: string, code: string | undefined): Outcome<never> {
+  console.error(`gem-keep: ${name} failed (${code ?? 'unknown'})`);
+  if (code === '54000') return { ok: false, why: 'too-many' };
   // Bad data (22xxx) or a broken rule (23xxx): that item will never save, so it's dropped.
-  if (error.code && /^2[23]/.test(error.code)) return { ok: false, why: 'refused' };
+  if (code && /^2[23]/.test(code)) return { ok: false, why: 'refused' };
   return { ok: false, why: 'busy' };
 }
 
@@ -63,14 +67,10 @@ Deno.serve(
     recordKey: (player, levelId, right) =>
       call('record_gem_keep_key', { player, level_id: levelId, right_answers: right }),
     recordFacts: (player, pack, facts) => call('record_gem_keep_facts', { player, pack, facts }),
-    // The rules' numbers come from the shared maths settings, so they live in one place.
+    // Saved the shared way, so untimed skills and two-step types are timed as in every other game (and focus results counted).
     recordAnswers: async (player, pack, batchId, answers) => {
-      const saved = await call<number>('record_fact_answers', {
-        player, pack, batch_id: batchId, answers, quick_ms: quickMsForPack(pack), fluent_days: FLUENT_DAYS, top_box: TOP_BOX,
-      });
-      // Only a batch the records took for the first time counts for a focus, so a retry never counts twice.
-      if (saved.ok && saved.value > 0) await countForFocuses((name, args) => admin.rpc(name, args), player, pack, answers, 'gem-keep');
-      return saved;
+      const { saved, error } = await recordPackAnswers((name, args) => admin.rpc(name, args), player, pack, batchId, answers, 'gem-keep');
+      return error === null ? { ok: true, value: saved } : failure('record_fact_answers', error);
     },
     importProgress: (player, levels) => call('import_gem_keep_progress', { player, levels }),
   }),

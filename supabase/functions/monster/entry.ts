@@ -2,9 +2,8 @@
 // `npm run build:functions` to rebuild index.ts, the single file that actually gets deployed.
 import { createClient } from '@supabase/supabase-js';
 import { userIdFromToken } from '../_shared/signIn';
-import { FLUENT_DAYS, quickMsForSave, TOP_BOX } from '../../../shared/maths/config';
 import { makePlaceSyncer, type PlacePorts } from '../../../shared/maths/syncPlace';
-import { countForFocuses } from '../_shared/focusResults';
+import { recordPackAnswers } from '../_shared/recordAnswers';
 import { makeHandler, type Outcome } from './handler';
 
 declare const Deno: {
@@ -28,10 +27,15 @@ const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', serverKey(), {
 async function call<T>(name: string, args: Record<string, unknown>): Promise<Outcome<T>> {
   const { data, error } = await admin.rpc(name, args);
   if (!error) return { ok: true, value: data as T };
-  console.error(`monster: ${name} failed (${error.code ?? 'unknown'})`);
-  if (error.code === '54000') return { ok: false, why: 'too-many' };
+  return failure(name, error.code);
+}
+
+/** What a failed database call means for the game: retry later, or drop the item. */
+function failure(name: string, code: string | undefined): Outcome<never> {
+  console.error(`monster: ${name} failed (${code ?? 'unknown'})`);
+  if (code === '54000') return { ok: false, why: 'too-many' };
   // Bad data (22xxx) or a broken rule (23xxx): that item will never save, so it's dropped.
-  if (error.code && /^2[23]/.test(error.code)) return { ok: false, why: 'refused' };
+  if (code && /^2[23]/.test(code)) return { ok: false, why: 'refused' };
   return { ok: false, why: 'busy' };
 }
 
@@ -70,15 +74,11 @@ Deno.serve(
       return { ok: true, value: v ? { world: v.world, at: Number(v.clientAt), version: v.version, playDays: v.playDays ?? 0, playDay: v.playDay ?? null } : null };
     },
     knownSaves: (player, ids) => call('known_monster_saves', { player, ids }),
-    // The rules' numbers come from the shared maths settings, so they live in one place.
+    // Saved the shared way, so untimed topics and skills and two-step types are timed as in every other game. Times tables,
+    // adding and division answers count for a running maths focus too (other topics aren't on the ladder and are skipped).
     recordAnswers: async (player, pack, batchId, answers) => {
-      const saved = await call<number>('record_fact_answers', {
-        player, pack, batch_id: batchId, answers, quick_ms: quickMsForSave(pack), fluent_days: FLUENT_DAYS, top_box: TOP_BOX,
-      });
-      // Times tables, adding and division answers count for a running maths focus too (other topics aren't on the
-      // ladder and are skipped). Only a batch the records took for the first time, so a retry never counts twice.
-      if (saved.ok && saved.value > 0) await countForFocuses((name, args) => admin.rpc(name, args), player, pack, answers, 'monster');
-      return saved;
+      const { saved, error } = await recordPackAnswers((name, args) => admin.rpc(name, args), player, pack, batchId, answers, 'monster');
+      return error === null ? { ok: true, value: saved } : failure('record_fact_answers', error);
     },
     recordSave: (player, save) => call('record_monster_save', { player, save }),
     recordRefusal: (player, reason, seq) => call('record_monster_refusal', { player, reason, seq }),

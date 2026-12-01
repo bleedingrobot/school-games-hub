@@ -3,12 +3,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { userIdFromToken } from '../_shared/signIn';
 import { inviteServices } from '../_shared/invites';
-import { FLUENT_DAYS, quickMsForPack, TOP_BOX } from '../../../shared/maths/config';
 import type { FactStats } from '../../../shared/maths/leitner';
 import { packIdOfKey, parseFocus } from '../../../shared/maths/focus';
 import { makePlaceSyncer } from '../../../shared/maths/syncPlace';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
-import { countForFocuses } from '../_shared/focusResults';
+import { recordPackAnswers } from '../_shared/recordAnswers';
 import { spaceGameHandler, type SpaceGameRow } from './handler';
 
 declare const Deno: {
@@ -203,22 +202,11 @@ Deno.serve(
     },
     async recordAnswer(player, once, answer) {
       const pack = packIdOfKey(answer.key) ?? 'times-tables';
-      const { data, error } = await admin.rpc('record_fact_answers', {
-        player,
-        pack,
-        batch_id: await batchIdFor(once),
-        answers: [answer],
-        quick_ms: quickMsForPack(pack),
-        fluent_days: FLUENT_DAYS,
-        top_box: TOP_BOX,
-      });
+      // Saved the shared way, so untimed skills and two-step types are timed as in every other game (and focus results counted).
+      const { error } = await recordPackAnswers((name, args) => admin.rpc(name, args), player, pack, await batchIdFor(once), [answer], 'space-game');
       // The game goes on if the records can't be updated.
-      if (error) logProblem('record answer', error.code);
-      else {
-        // Only an answer the records took for the first time counts for a focus, so a retry never counts twice.
-        if (typeof data === 'number' && data > 0) await countForFocuses((name, args) => admin.rpc(name, args), player, pack, [answer], 'space-game');
-        await syncPlace(player);
-      }
+      if (error) logProblem('record answer', error);
+      else await syncPlace(player);
     },
   }),
 );

@@ -30,6 +30,67 @@ export interface Recorded {
   failed: number;
 }
 
+/** How one batch of a pack's answers is judged quick: by the pack's time, untimed, or as a two-step type. */
+export type QuickKind = 'timed' | 'untimed' | 'slow';
+
+/**
+ * One pack's answers split by how quick is judged, each part with its quick time (only parts that have answers):
+ * untimed skills (shared/maths/untimed.ts) where any right answer is quick, two-step types (shared/maths/slow.ts) with 12
+ * seconds, and the rest with the pack's own time (or `quickMs`, a junior game's own). Every game that saves answers goes
+ * through this, so a skill is timed the same way in every game.
+ */
+export function quickGroups(pack: string, answers: readonly FactAnswer[], quickMs?: number): { kind: QuickKind; answers: FactAnswer[]; quickMs: number }[] {
+  const base = quickMs ?? quickMsForPack(pack);
+  const untimed = answers.filter((a) => isUntimed(a.key, pack));
+  const slow = answers.filter((a) => !isUntimed(a.key, pack) && SLOW_KEYS.has(a.key));
+  const timed = answers.filter((a) => !isUntimed(a.key, pack) && !SLOW_KEYS.has(a.key));
+  const parts: { kind: QuickKind; answers: FactAnswer[]; quickMs: number }[] = [
+    { kind: 'timed', answers: timed, quickMs: base },
+    { kind: 'untimed', answers: untimed, quickMs: UNTIMED_MS },
+    { kind: 'slow', answers: slow, quickMs: slow.length ? quickMsForKey(slow[0].key, base) : base },
+  ];
+  return parts.filter((p) => p.answers.length > 0);
+}
+
+/**
+ * Saves one pack's answers under a batch id the game already made (Gem Keep, Monsters, Space and the bot games, which keep
+ * their own ids and replies), with the same quick rules as `recordMathsAnswers`. The timed part keeps `batchId`, so a save
+ * sent again still counts once; untimed and two-step parts get ids of their own made from it. Focus results are counted for
+ * each part the records took for the first time. Returns how many answers were taken, and the error code of a part that
+ * failed (the other parts are still saved; a retry is safe, as every part has a fixed id).
+ */
+export async function recordPackAnswers(
+  rpc: RpcWithData,
+  player: string,
+  pack: string,
+  batchId: string,
+  answers: readonly FactAnswer[],
+  from: string,
+): Promise<{ saved: number; error: string | null }> {
+  let saved = 0;
+  let failed: string | null = null;
+  for (const { kind, answers: group, quickMs } of quickGroups(pack, answers)) {
+    const { data, error } = await rpc('record_fact_answers', {
+      player,
+      pack,
+      batch_id: kind === 'timed' ? batchId : await batchIdFor(`${from}:${batchId}:${kind}`),
+      answers: group.map((a) => ({ ...cleanGiven(a), ms: keptMs(a.ms) })),
+      quick_ms: quickMs,
+      fluent_days: FLUENT_DAYS,
+      top_box: TOP_BOX,
+    });
+    if (error) {
+      failed ??= error.code ?? 'unknown';
+      continue;
+    }
+    const n = typeof data === 'number' ? data : 0;
+    saved += n;
+    // Only a batch the records took for the first time counts for a focus, so a retry never counts twice.
+    if (n > 0) await countForFocuses(rpc, player, pack, group, from);
+  }
+  return { saved, error: failed };
+}
+
 /**
  * Saves answers the server has marked, the one approved way (docs/GAME_DEVELOPMENT_GUIDE.md, section 4.1 rule 6):
  * split by the pack that keeps each record, one batch per pack with an id made from `once` (something unique to this
@@ -54,16 +115,7 @@ export async function recordMathsAnswers(
 ): Promise<Recorded> {
   const result: Recorded = { saved: 0, failed: 0 };
   for (const [pack, all] of groupByPack(answers)) {
-    // Untimed skills (shared/maths/untimed.ts) go in their own batch, where any right answer is quick.
-    const untimed = all.filter((a) => isUntimed(a.key, pack));
-    // Two-step types (shared/maths/slow.ts) go in a batch of their own too, with 12 seconds to be quick.
-    const slow = all.filter((a) => !isUntimed(a.key, pack) && SLOW_KEYS.has(a.key));
-    const timed = all.filter((a) => !isUntimed(a.key, pack) && !SLOW_KEYS.has(a.key));
-    const groups = [[timed, 'timed'], [untimed, 'untimed'], [slow, 'slow']] as const;
-    for (const [group, kind] of groups) {
-      if (group.length === 0) continue;
-      const untimedGroup = kind === 'untimed';
-      const baseQuick = quickMs ?? quickMsForPack(pack);
+    for (const { kind, answers: group, quickMs: groupQuick } of quickGroups(pack, all, quickMs)) {
       try {
         const { data, error } = await rpc('record_fact_answers', {
           player,
@@ -73,7 +125,7 @@ export async function recordMathsAnswers(
           batch_id: kind === 'timed' ? await batchId(once, pack) : await batchIdFor(`${from}:${once}:${pack}:${kind}`),
           // Times as they are kept: at most two minutes (a pupil who wandered off isn't slow at the fact).
           answers: group.map((a) => ({ ...cleanGiven(a), ms: keptMs(a.ms) })),
-          quick_ms: untimedGroup ? UNTIMED_MS : kind === 'slow' ? quickMsForKey(group[0].key, baseQuick) : baseQuick,
+          quick_ms: groupQuick,
           fluent_days: FLUENT_DAYS,
           top_box: TOP_BOX,
           min_ms: minMs ?? 0,

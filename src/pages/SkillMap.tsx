@@ -856,7 +856,7 @@ function CellDetail({
           ? 'All of this skill’s tables are switched off for the class.'
           : `${Math.round(cell.share * 100)}% of its ${tables ? 'facts' : 'question types'} are secure (${cell.asked} of ${cell.keys} asked).`}{' '}
         {cell.status === 'current' && 'This is where they are now.'}
-        {cell.passedOver && ' It is behind their starting point, so the games don’t ask it unless they come back to it.'}
+        {cell.passedOver && ' It is behind their starting point but not secure in their records. The games still ask it now and then as review, and a quick check can tick it off: 3 different facts, each right and quick, with no wrong answers.'}
       </p>
       <p className="skill-map__detail-place">
         Now: {now}
