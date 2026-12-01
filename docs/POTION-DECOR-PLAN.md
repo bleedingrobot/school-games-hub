@@ -1,6 +1,6 @@
 # Potion Shop: moonstone decorations and shop fronts (plan)
 
-**Status (1 Dec 2026): plan only, nothing built. James answered section 9 on 1 Dec: looks only, fixed spots, dearer prices (doubled), his list for now.** This is the last missing piece of stage H.5 in
+**Status (1 Dec 2026): D.1 and D.2 live; D.3 and D.4 built (section 8). Spots are shared by every shop front, so in fronts without a mantel (lighthouse, observatory) the mantel things float a little. James answered section 9 on 1 Dec: looks only, fixed spots, dearer prices (doubled), his list for now.** This is the last missing piece of stage H.5 in
 [POTION-PLAN.md](POTION-PLAN.md). Read that plan and [game-guide/README.md](game-guide/README.md) before building.
 
 ## The short version
@@ -174,9 +174,9 @@ across a whole year.
 | Stage | What | Live? |
 |---|---|---|
 | D.1 | `spent`, `decor`, `hidden`, `DECOR` config, `decor` and `hide` actions, server checks, rules tests | LIVE 1 Dec (PR #1090) |
-| D.2 | Decorate button and panel, earned / to spend wording, decorations in the room (with the paintings, cut out), How to play | built 1 Dec |
-| D.3 | Paintings and spots, motion, Pip's tip and Bella clip, achievements migration, What's new line | no |
-| D.4 | Shop fronts: `fronts`/`front`, `front` and `show` actions, Shop fronts tab, moving-in moment, 7 paintings, 2 achievements | no |
+| D.2 | Decorate button and panel, earned / to spend wording, decorations in the room (with the paintings, cut out), How to play | LIVE 1 Dec (PR #1092) |
+| D.3 | Paintings and spots, motion, Pip's tip and Bella clip, achievements migration, What's new line | built 1 Dec |
+| D.4 | Shop fronts: `fronts`/`front`, `front` and `show` actions, Shop fronts tab, moving-in moment, 7 paintings, 2 achievements | built 1 Dec |
 
 ## 9. James's answers (1 Dec 2026)
 

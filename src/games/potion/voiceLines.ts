@@ -3,11 +3,11 @@
  * scripts/voice-clips.py) in Bella's voice. Only fixed lines: Pip's guided first go and the status lines. Nothing with
  * numbers that change. Built from words.ts so text and clips can't drift.
  */
-import { GUIDE, GUIDE_DONE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD } from './words';
+import { GUIDE, GUIDE_DONE, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD } from './words';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/potion/';
 
 export function allVoiceLines(): string[] {
-  return [...new Set<string>([...GUIDE.map((g) => g.say), GUIDE_DONE, SAY_SLOW, SAY_NEW_SHOP, SAY_NEW_KIND, SAY_WIZARD])];
+  return [...new Set<string>([...GUIDE.map((g) => g.say), GUIDE_DONE, SAY_SLOW, SAY_NEW_SHOP, SAY_NEW_KIND, SAY_WIZARD, SAY_DECORATE])];
 }

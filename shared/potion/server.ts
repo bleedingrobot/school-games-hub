@@ -151,7 +151,13 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
 }
 
 /** A pupil's achievement measures, from their shop (the same as `potion_counts` in the migration works them out). */
-export const countsOf = (shop: Shop) => ({ potion_kinds: shop.kinds, potion_shops: shop.shops, potion_best: Math.floor(shop.best) });
+export const countsOf = (shop: Shop) => ({
+  potion_kinds: shop.kinds,
+  potion_shops: shop.shops,
+  potion_best: Math.floor(shop.best),
+  potion_decor: shop.decor.length,
+  potion_fronts: shop.fronts.length,
+});
 
 /** A short line for logs and tests: which kinds a shop has. */
 export const ownedLine = (shop: Shop): string => MAKERS.map((m, i) => `${m.id}:${shop.owned[i]}`).join(' ');

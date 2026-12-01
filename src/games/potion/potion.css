@@ -113,7 +113,7 @@
 .ps-stonebadge { position: absolute; right: clamp(0.6rem, 1.5vw, 1.4rem); top: 4.2rem; z-index: 10; margin: 0; display: flex; align-items: center; gap: 0.4rem;
   padding: 0.35rem 0.8rem; border-radius: 16px; background: rgba(25, 12, 45, 0.75); font-weight: 800; }
 
-.ps-notes { position: absolute; left: 50%; translate: -50% 0; top: 4.2rem; z-index: 9; width: min(34rem, calc(100% - 2 * min(26rem, 34cqw) - 3rem));
+.ps-notes { position: absolute; left: 50%; translate: -50% 0; top: 4.2rem; z-index: 11; width: min(34rem, calc(100% - 2 * min(26rem, 34cqw) - 3rem));
   min-width: min(22rem, calc(100% - 1.2rem));
   display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; pointer-events: none; }
 .ps-notes > * { pointer-events: auto; }
@@ -375,4 +375,35 @@
   .ps-top .ps-btn--decor { display: none; }
   .ps-btn--decor-low { display: inline-flex; min-width: 48px; padding: 0.3rem 0.6rem; }
   .ps-decorate__grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- shop fronts (docs/POTION-DECOR-PLAN.md section 3, D.4) ---------- */
+.ps-decorate__tabs { display: flex; gap: 0.4rem; margin: 0 0 0.7rem; }
+.ps-tab { position: relative; min-height: 44px; padding: 0.4rem 1rem; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.3);
+  background: transparent; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.ps-tab[aria-selected='true'] { background: #ffe27a; border-color: #ffe27a; color: #2a1747; }
+.ps-decorate__grid--fronts { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+.ps-fcard__art { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #2a1747 center / cover; }
+.ps-fcard[data-here] { border-color: #ffe27a; box-shadow: 0 0 0 2px #ffe27a inset; }
+.ps-fcard__here { color: #ffe27a; font-weight: 800; }
+/* Moving in: a soft flash, the room fades in, and makers and decorations hop into their places. */
+.ps-movein { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: radial-gradient(circle, rgba(255, 246, 210, 0.95), rgba(201, 166, 255, 0.6));
+  animation: ps-movein 1.4s ease-out forwards; }
+.ps-room[data-moving] { animation: ps-room-in 1.2s ease-out; }
+.ps-room[data-moving] .ps-spot__art, .ps-room[data-moving] .ps-decor > img { animation: ps-hop 0.7s ease-out 0.5s backwards; }
+@keyframes ps-movein { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ps-room-in { from { opacity: 0.2; scale: 1.04; } to { opacity: 1; scale: 1; } }
+@keyframes ps-hop { from { translate: 0 -30%; opacity: 0; } 60% { translate: 0 4%; opacity: 1; } to { translate: 0 0; } }
+@media (max-width: 700px) { .ps-decorate__grid--fronts { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .ps-movein, .ps-room[data-moving], .ps-room[data-moving] .ps-spot__art, .ps-room[data-moving] .ps-decor > img { animation: none; }
+  .ps-movein { display: none; }
+}
+
+/* Pip's Decorate tip: on narrow screens the buttons go under the words. */
+.ps-guide--decor { flex-wrap: wrap; }
+.ps-guide--decor .ps-guide__buttons { display: flex; align-items: center; gap: 0.6rem; }
+@media (max-width: 700px) {
+  .ps-guide--decor p { flex-basis: calc(100% - 70px); }
+  .ps-guide--decor .ps-guide__buttons { flex-basis: 100%; justify-content: flex-end; }
 }

@@ -12,6 +12,12 @@ const painted = (path: string): string | undefined => FILES[`./art/paint/${path}
 export const WORKSHOP_BACK = painted('back/workshop');
 export const WORKSHOP_BACK_SMALL = painted('back/workshop-800');
 
+/** A shop front's painting (back/<id>.webp, docs/POTION-DECOR-PLAN.md section 3), big and small; the workshop if not painted. */
+export function frontBack(id: string): { big?: string; small?: string } {
+  const big = painted(`back/${id}`);
+  return big ? { big, small: painted(`back/${id}-800`) ?? big } : { big: WORKSHOP_BACK, small: WORKSHOP_BACK_SMALL };
+}
+
 const Img = ({ src, size }: { src: string; size: number }) => (
   <img src={src} width={size} height={size} alt="" aria-hidden="true" draggable={false} style={{ objectFit: 'contain' }} />
 );

@@ -3,10 +3,10 @@
  * Decorate panel to buy, hide and show them. Spending moonstones never slows the shop (James, 1 Dec 2026): speed comes from
  * moonstones EARNED (shop.stones), and buying only lowers moonstones TO SPEND (stonesToSpend).
  */
-import { useEffect, useRef } from 'react';
-import { DECOR, STONE_BONUS } from '../../../shared/potion/config';
+import { useEffect, useRef, useState } from 'react';
+import { DECOR, FRONTS, STONE_BONUS } from '../../../shared/potion/config';
 import { coinWords, stonesToSpend, type Shop } from '../../../shared/potion/engine';
-import { DecorArt, MoonstoneArt } from './art';
+import { DecorArt, frontBack, MoonstoneArt } from './art';
 
 /**
  * Where each decoration stands in the workshop painting: x and y (its feet) as % of the painting, h its height as % of the
@@ -54,12 +54,17 @@ export interface DecoratePanelProps {
   shop: Shop;
   onBuy: (id: string) => void;
   onHide: (id: string, on: boolean) => void;
+  /** Buy a shop front (and move in). */
+  onBuyFront: (id: string) => void;
+  /** Move into a shop front already owned. */
+  onShowFront: (id: string) => void;
   onClose: () => void;
 }
 
 /** The Decorate panel: moonstones earned and to spend, and a card for each decoration. */
-export function DecoratePanel({ shop, onBuy, onHide, onClose }: DecoratePanelProps) {
+export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onClose }: DecoratePanelProps) {
   const spend = stonesToSpend(shop);
+  const [tab, setTab] = useState<'decor' | 'fronts'>('decor');
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
   useEffect(() => {
@@ -80,6 +85,41 @@ export function DecoratePanel({ shop, onBuy, onHide, onClose }: DecoratePanelPro
           <span className="ps-decorate__spend"><b>{spend}</b> to spend</span>
         </p>
         <p className="ps-decorate__note">Spending moonstones never slows your shop. Your speed comes from every moonstone you’ve earned.</p>
+        <div className="ps-decorate__tabs" role="tablist" aria-label="What to buy">
+          <button type="button" role="tab" aria-selected={tab === 'decor'} className="ps-tab" onClick={() => setTab('decor')}>Decorations</button>
+          <button type="button" role="tab" aria-selected={tab === 'fronts'} className="ps-tab" onClick={() => setTab('fronts')}>
+            Shop fronts{canBuyFront(shop) && <span className="ps-dot" aria-hidden="true" />}
+          </button>
+        </div>
+        {tab === 'fronts' ? (
+          <ul className="ps-decorate__grid ps-decorate__grid--fronts">
+            {FRONTS.map((f) => {
+              const owned = f.cost === 0 || shop.fronts.includes(f.id);
+              const here = shop.front === f.id;
+              const short = f.cost - spend;
+              const pic = frontBack(f.id).small;
+              return (
+                <li key={f.id} className="ps-dcard ps-fcard" data-owned={owned || undefined} data-here={here || undefined}>
+                  <span className="ps-fcard__art" style={pic ? { backgroundImage: `url(${pic})` } : undefined} aria-hidden="true" />
+                  <b className="ps-dcard__name">{f.name}</b>
+                  {here ? (
+                    <small className="ps-fcard__here">Your shop now</small>
+                  ) : owned ? (
+                    <button type="button" className="ps-btn ps-btn--small" onClick={() => onShowFront(f.id)}>Move in</button>
+                  ) : short > 0 ? (
+                    <button type="button" className="ps-btn ps-btn--small" disabled aria-label={`${f.name}: ${f.cost} moonstones, you need ${short} more`}>
+                      <MoonstoneArt size={16} /> {coinWords(f.cost)} · need {coinWords(short)} more
+                    </button>
+                  ) : (
+                    <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => onBuyFront(f.id)} aria-label={`Buy the ${f.name.toLowerCase()} for ${f.cost} moonstones`}>
+                      <MoonstoneArt size={16} /> Buy · {coinWords(f.cost)}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
         <ul className="ps-decorate__grid">
           {DECOR.map((d) => {
             const owned = shop.decor.includes(d.id);
@@ -109,10 +149,15 @@ export function DecoratePanel({ shop, onBuy, onHide, onClose }: DecoratePanelPro
             );
           })}
         </ul>
+        )}
       </section>
     </div>
   );
 }
 
-/** Is there a decoration the pupil can buy now? (For the dot on the Decorate button.) */
-export const canDecorate = (shop: Shop): boolean => DECOR.some((d) => !shop.decor.includes(d.id) && d.cost <= stonesToSpend(shop));
+/** Is there a shop front the pupil can buy now? */
+export const canBuyFront = (shop: Shop): boolean => FRONTS.some((f) => f.cost > 0 && !shop.fronts.includes(f.id) && f.cost <= stonesToSpend(shop));
+
+/** Is there a decoration or shop front the pupil can buy now? (For the dot on the Decorate button.) */
+export const canDecorate = (shop: Shop): boolean =>
+  DECOR.some((d) => !shop.decor.includes(d.id) && d.cost <= stonesToSpend(shop)) || canBuyFront(shop);

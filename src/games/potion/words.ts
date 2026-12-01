@@ -21,6 +21,9 @@ export const SAY_NEW_KIND = 'Something new for your shop!';
 /** Said when the wizard pops in (the wizard's challenge). */
 export const SAY_WIZARD = 'The wizard is here! Take his challenge for a big pile of coins.';
 
+/** Pip's tip once a pupil has moonstones and hasn't decorated yet (docs/POTION-DECOR-PLAN.md, D.3). */
+export const SAY_DECORATE = 'You have moonstones to spend! Tap Decorate to make the shop your own. It never slows your shop.';
+
 /** The next-step line: one sentence, one action, real names and numbers. */
 export function nextStepLine(step: NextStep): string {
   switch (step.kind) {
