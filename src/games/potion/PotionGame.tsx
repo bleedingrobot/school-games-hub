@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { DECOR, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -24,6 +24,7 @@ import {
   rateWords,
   shopStopped,
   speed,
+  stonesToSpend,
   wizardHere,
   wizardLeft,
   wizardPrize,
@@ -36,7 +37,8 @@ import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
 import { playSound } from '../sounds';
-import { MakerArt, MoonstoneArt, PipArt, WORKSHOP_BACK, WORKSHOP_BACK_SMALL } from './art';
+import { GOLD_CAULDRON, MakerArt, MoonstoneArt, PipArt, WORKSHOP_BACK, WORKSHOP_BACK_SMALL } from './art';
+import { canDecorate, DecoratePanel, RoomDecor } from './Decorate';
 import { PotionError, type ActReply, type PotionBackend, type ShopView } from './backend';
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
@@ -124,6 +126,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const [asking, setAsking] = useState(false);
   /** The "All makers" list, over the workshop. On a wide screen it is always open down the right (James, 29 Nov 2026). */
   const [drawer, setDrawer] = useState(false);
+  /** The Decorate panel (moonstone decorations, docs/POTION-DECOR-PLAN.md), and the one that just moved in (it sparkles). */
+  const [decorating, setDecorating] = useState(false);
+  const [freshDecor, setFreshDecor] = useState<string | null>(null);
   const wide = useWide();
   const [, setTick] = useState(0);
 
@@ -288,6 +293,16 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     sendSoon();
   };
 
+  const buyDecor = (id: string) => {
+    if (!shop) return;
+    if (!applyActions(shop, [{ decor: id }]).done) return;
+    buy({ decor: id });
+    playSound('badge');
+    setFreshDecor(id);
+    window.setTimeout(() => setFreshDecor((f) => (f === id ? null : f)), 2200);
+    setToast(`The ${DECOR.find((d) => d.id === id)!.name.toLowerCase()} has moved in!`);
+  };
+
   const onSubmit = (value: number): Promise<MarkedAnswer> => {
     const q = view!.question;
     return send({ slot: q.slot, value, wizard: wizardOn }).then((r) => {
@@ -366,6 +381,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const nextKind = shop.kinds < MAKERS.length && kindOpen(shop, shop.kinds) ? shop.kinds : -1;
   /** The bottom bar's Buy button: only for a step that is one tap. */
   const stepBuy: ShopAction | null = step?.kind === 'buy' ? { buy: step.maker, n: 1 } : step?.kind === 'brew' ? { brew: true } : null;
+  /** The golden cauldron decoration turns the big cauldron gold. */
+  const goldPot = !!GOLD_CAULDRON && shop.decor.includes('goldcauldron') && !shop.hidden.includes('goldcauldron');
   const backs = WORKSHOP_BACK ? { ['--back' as string]: `url(${WORKSHOP_BACK})`, ['--back-small' as string]: `url(${WORKSHOP_BACK_SMALL ?? WORKSHOP_BACK})` } : undefined;
 
   return (
@@ -377,6 +394,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       <div className="ps-workshop" data-painted={WORKSHOP_BACK ? true : undefined}>
         <section className="ps-room" aria-label="Your workshop">
           <FloaterLayer floaters={floaters} />
+          <RoomDecor shop={shop} fresh={freshDecor} />
           {MAKERS.map((m, i) => {
             const s = SPOTS[i];
             const spot = { ['--x' as string]: s.x, ['--y' as string]: s.y, ['--h' as string]: s.h, ['--px' as string]: s.px, ['--py' as string]: s.py, ['--ph' as string]: s.ph };
@@ -416,11 +434,18 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
               </button>
             )}
           </div>
-          <span className="ps-bigpot" aria-hidden="true"><MakerArt kind={0} size={260} /></span>
+          <span className="ps-bigpot" data-gold={goldPot || undefined} aria-hidden="true">
+            {goldPot ? <img src={GOLD_CAULDRON} height={260} alt="" draggable={false} /> : <MakerArt kind={0} size={260} />}
+          </span>
 
       <header className="ps-top">
         <HubButtons />
         <h1 className="ps-title">Potion Shop</h1>
+        {shop.stones > 0 && (
+          <button type="button" className="ps-btn ps-btn--glass ps-btn--decor" onClick={() => setDecorating(true)} aria-label={`Decorate: ${stonesToSpend(shop)} moonstones to spend`}>
+            <MoonstoneArt size={20} /> <span className="ps-btn__word">Decorate</span>{canDecorate(shop) && <span className="ps-dot" aria-hidden="true" />}
+          </button>
+        )}
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
       </header>
 
@@ -521,7 +546,13 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           )}
 
           <div className="ps-stones">
-            <p><MoonstoneArt /> <b>{shop.stones}</b> moonstones{shop.stones > 0 ? `: everything ${Math.round(shop.stones * STONE_BONUS * 100)}% faster` : ''}</p>
+            <p><MoonstoneArt /> <b>{shop.stones}</b> moonstones{shop.stones > 0 ? ` earned: everything ${Math.round(shop.stones * STONE_BONUS * 100)}% faster` : ''}</p>
+            {shop.stones > 0 && (
+              <p className="ps-stones__spend">
+                <span><b>{stonesToSpend(shop)}</b> to spend on decorations</span>
+                <button type="button" className="ps-btn ps-btn--small" onClick={() => setDecorating(true)}>Decorate</button>
+              </p>
+            )}
             {canOpenNewShop(shop) ? (
               <button type="button" className="ps-btn ps-btn--buy" onClick={() => setConfirmShop(true)}>Open a new shop (+{newShopGain(shop)} moonstones)</button>
             ) : (
@@ -551,6 +582,11 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <button type="button" className={`ps-btn ps-btn--makers${lit('shop')}`} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}>
           <span aria-hidden="true">🧪</span> All makers
         </button>
+        {shop.stones > 0 && (
+          <button type="button" className="ps-btn ps-btn--decor ps-btn--decor-low" onClick={() => setDecorating(true)} aria-label={`Decorate: ${stonesToSpend(shop)} moonstones to spend`}>
+            <MoonstoneArt size={22} />{canDecorate(shop) && <span className="ps-dot" aria-hidden="true" />}
+          </button>
+        )}
       </div>}
 
       {/* The new-shop question pops up in the middle, wherever "Open it" was tapped (James, 30 Nov 2026: on a phone it was
@@ -564,6 +600,15 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             <button type="button" className="ps-btn" onClick={() => setConfirmShop(false)}>Not yet</button>
           </div>
         </div>
+      )}
+
+      {decorating && (
+        <DecoratePanel
+          shop={shop}
+          onBuy={buyDecor}
+          onHide={(id, on) => buy({ hide: id, on })}
+          onClose={() => setDecorating(false)}
+        />
       )}
 
       {guideStep && (

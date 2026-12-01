@@ -173,8 +173,8 @@ across a whole year.
 
 | Stage | What | Live? |
 |---|---|---|
-| D.1 | `spent`, `decor`, `hidden`, `DECOR` config, `decor` and `hide` actions, server checks, rules tests | built 1 Dec (nothing on screen yet) |
-| D.2 | Decorate button and panel, earned / to spend wording, decorations in the room with drawn stand-ins, How to play | no |
+| D.1 | `spent`, `decor`, `hidden`, `DECOR` config, `decor` and `hide` actions, server checks, rules tests | LIVE 1 Dec (PR #1090) |
+| D.2 | Decorate button and panel, earned / to spend wording, decorations in the room (with the paintings, cut out), How to play | built 1 Dec |
 | D.3 | Paintings and spots, motion, Pip's tip and Bella clip, achievements migration, What's new line | no |
 | D.4 | Shop fronts: `fronts`/`front`, `front` and `show` actions, Shop fronts tab, moving-in moment, 7 paintings, 2 achievements | no |
 

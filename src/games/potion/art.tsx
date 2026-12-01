@@ -111,6 +111,20 @@ export function MakerArt({ kind, size = 40 }: { kind: number; size?: number }) {
   return src ? <Img src={src} size={size} /> : (KINDS[kind]?.(size) ?? null);
 }
 
+/** A decoration's painting (docs/POTION-DECOR-PLAN.md), sized by height; a simple sparkle if it isn't painted. */
+export function DecorArt({ id, size = 64 }: { id: string; size?: number }) {
+  const src = painted(`decor/${id}`);
+  if (src) return <img src={src} height={size} alt="" aria-hidden="true" draggable={false} />;
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" fill="#ffe27a" />
+    </svg>
+  );
+}
+
+/** The golden cauldron decoration, painted, for the big cauldron (undefined until painted). */
+export const GOLD_CAULDRON = painted('decor/goldcauldron');
+
 export function MoonstoneArt({ size = 22 }: { size?: number }) {
   const src = painted('ui/moonstone');
   if (src) return <Img src={src} size={size} />;

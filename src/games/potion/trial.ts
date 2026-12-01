@@ -8,7 +8,7 @@ import { fromServer, type PotionBackend } from './backend';
 
 const PLAYER = 'trial-pupil';
 
-export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void } } {
+export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void; addStones(n: number): void } } {
   let data: MemoryData = emptyData();
   try {
     const kept = localStorage.getItem(o.storageKey);
@@ -39,6 +39,13 @@ export function trialBackend(o: { storageKey: string }): { backend: PotionBacken
         p.row.shop.earned += n;
         p.row.shop.allTime += n;
         p.row.shop.best = Math.max(p.row.shop.best, p.row.shop.earned);
+        keep(services.data);
+      },
+      /** Preview only: moonstones earned, to try decorating. */
+      addStones(n) {
+        const p = services.data.players[PLAYER];
+        if (!p) return;
+        p.row.shop.stones += n;
         keep(services.data);
       },
     },

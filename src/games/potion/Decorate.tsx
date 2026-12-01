@@ -1,0 +1,118 @@
+/**
+ * Moonstone decorations (docs/POTION-DECOR-PLAN.md, stage D.2): what the pupil has bought, standing in the workshop, and the
+ * Decorate panel to buy, hide and show them. Spending moonstones never slows the shop (James, 1 Dec 2026): speed comes from
+ * moonstones EARNED (shop.stones), and buying only lowers moonstones TO SPEND (stonesToSpend).
+ */
+import { useEffect, useRef } from 'react';
+import { DECOR, STONE_BONUS } from '../../../shared/potion/config';
+import { coinWords, stonesToSpend, type Shop } from '../../../shared/potion/engine';
+import { DecorArt, MoonstoneArt } from './art';
+
+/**
+ * Where each decoration stands in the workshop painting: x and y (its feet) as % of the painting, h its height as % of the
+ * painting's width. The same numbers work on upright screens (CSS places them by the painting's own width there), so the
+ * room only needs one table. `flat` lies on the floor; `drift` floats about; `burn` cycles its colours (rainbow fire).
+ * The golden cauldron isn't here: it turns the big cauldron gold.
+ */
+const DECOR_SPOTS: Record<string, { x: number; y: number; h: number; look?: 'flat' | 'drift' | 'burn' | 'sky' }> = {
+  nightsky: { x: 50, y: 15, h: 30, look: 'sky' },
+  lanterns: { x: 50, y: 21, h: 9 },
+  chandelier: { x: 50, y: 31, h: 6 },
+  owl: { x: 41.5, y: 38, h: 3.6 },
+  jelly: { x: 17, y: 53, h: 3 },
+  books: { x: 41, y: 33, h: 4.5, look: 'drift' },
+  starmap: { x: 60, y: 31, h: 4.6 },
+  clock: { x: 50, y: 37.5, h: 3.4 },
+  rainbowfire: { x: 50, y: 59, h: 5.5, look: 'burn' },
+  dragon: { x: 41, y: 65, h: 5.5 },
+  cushion: { x: 38.5, y: 70, h: 4 },
+  fountain: { x: 61, y: 74, h: 6 },
+  broom: { x: 73, y: 70, h: 8 },
+  rug: { x: 50, y: 100, h: 20, look: 'flat' },
+  fireflies: { x: 32, y: 42, h: 4, look: 'drift' },
+};
+
+/** The decorations the pupil owns and hasn't hidden, in the room. `fresh` sparkles as it moves in. */
+export function RoomDecor({ shop, fresh }: { shop: Shop; fresh: string | null }) {
+  return (
+    <>
+      {shop.decor.filter((id) => !shop.hidden.includes(id) && DECOR_SPOTS[id]).map((id) => {
+        const s = DECOR_SPOTS[id];
+        const style = { ['--x' as string]: s.x, ['--y' as string]: s.y, ['--h' as string]: s.h };
+        return (
+          <span key={id} className={`ps-decor${fresh === id ? ' ps-decor--new' : ''}`} data-look={s.look} style={style} aria-hidden="true">
+            <DecorArt id={id} size={160} />
+            {id === 'fireflies' && <span className="ps-decor__twin"><DecorArt id={id} size={160} /></span>}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+export interface DecoratePanelProps {
+  shop: Shop;
+  onBuy: (id: string) => void;
+  onHide: (id: string, on: boolean) => void;
+  onClose: () => void;
+}
+
+/** The Decorate panel: moonstones earned and to spend, and a card for each decoration. */
+export function DecoratePanel({ shop, onBuy, onHide, onClose }: DecoratePanelProps) {
+  const spend = stonesToSpend(shop);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => closeRef.current?.focus(), []);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [onClose]);
+  return (
+    <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-labelledby="ps-decor-h" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <section className="ps-decorate">
+        <header className="ps-decorate__top">
+          <h2 id="ps-decor-h" className="ps-h2">Decorate your shop</h2>
+          <button type="button" className="ps-btn ps-btn--small" ref={closeRef} onClick={onClose}>Done</button>
+        </header>
+        <p className="ps-decorate__stones">
+          <MoonstoneArt size={28} />
+          <span><b>{shop.stones}</b> moonstones earned: everything {Math.round(shop.stones * STONE_BONUS * 100)}% faster</span>
+          <span className="ps-decorate__spend"><b>{spend}</b> to spend</span>
+        </p>
+        <p className="ps-decorate__note">Spending moonstones never slows your shop. Your speed comes from every moonstone you’ve earned.</p>
+        <ul className="ps-decorate__grid">
+          {DECOR.map((d) => {
+            const owned = shop.decor.includes(d.id);
+            const hidden = shop.hidden.includes(d.id);
+            const short = d.cost - spend;
+            return (
+              <li key={d.id} className="ps-dcard" data-owned={owned || undefined}>
+                <span className="ps-dcard__art"><DecorArt id={d.id} size={72} /></span>
+                <b className="ps-dcard__name">{d.name}</b>
+                {owned ? (
+                  <span className="ps-dcard__owned">
+                    <small>{hidden ? 'Hidden' : 'In your shop'}</small>
+                    <button type="button" className="ps-btn ps-btn--small" onClick={() => onHide(d.id, !hidden)} aria-label={`${hidden ? 'Show' : 'Hide'} the ${d.name.toLowerCase()}`}>
+                      {hidden ? 'Show' : 'Hide'}
+                    </button>
+                  </span>
+                ) : short > 0 ? (
+                  <button type="button" className="ps-btn ps-btn--small" disabled aria-label={`${d.name}: ${d.cost} moonstones, you need ${short} more`}>
+                    <MoonstoneArt size={16} /> {coinWords(d.cost)} · need {coinWords(short)} more
+                  </button>
+                ) : (
+                  <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => onBuy(d.id)} aria-label={`Buy the ${d.name.toLowerCase()} for ${d.cost} moonstones`}>
+                    <MoonstoneArt size={16} /> Buy · {coinWords(d.cost)}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** Is there a decoration the pupil can buy now? (For the dot on the Decorate button.) */
+export const canDecorate = (shop: Shop): boolean => DECOR.some((d) => !shop.decor.includes(d.id) && d.cost <= stonesToSpend(shop));
