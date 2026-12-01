@@ -57,7 +57,7 @@ export interface CupRun {
   points: number[];
 }
 
-/** The track for race n of a cup: the cup's own once it exists (Stage 5), Test Yard until then. */
+/** The track for race n of a cup (Test Yard if a cup ever names one that doesn't exist). */
 export function cupTrack(cup: CupDef, n: number, known: (id: string) => boolean): string {
   const id = cup.tracks[n % cup.tracks.length];
   return known(id) ? id : 'testyard';

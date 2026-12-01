@@ -4,7 +4,7 @@ import { BOT_LEVELS, BOT_LEVEL_IDS, CARS, COUNTDOWN_STEPS, NITRO_ADD, SLIDE_BOOS
 import { NEUTRAL_INPUT, decodeInput, decodeLog, encodeLog, inputCode, makeRecorder, type Input } from './inputs';
 import { boostNow, newCar, step, topSpeed, type RaceEvent, type World } from './physics';
 import { freshItems } from './items';
-import { newRace, trackById } from './race';
+import { RACE_TRACKS, newRace, trackById } from './race';
 import { seeded } from '../seededRandom';
 import { inputsFor, replayRace } from './replay';
 import { buildTrack, type TrackDef } from './track';
@@ -104,8 +104,9 @@ it('drives like a heavy kart racer and replays a 3-minute 8-car race in well und
   const lift = towed.findIndex((e) => e.kind === 'tow');
   const back = towed.findIndex((e) => e.kind === 'towed');
   expect(back).toBeGreaterThan(lift);
-  // Put back on the road before the ramp (the back straight runs towards smaller x; the pit starts near x = 120).
-  expect(towed[back].x).toBeGreaterThan(120);
+  // Put down past the pit (the back straight runs towards smaller x; the pit runs from about x = 119 to 89), or a car
+  // put back before the ramp at a standstill could never clear it.
+  expect(towed[back].x).toBeLessThan(89);
   expect(TOW_STEPS).toBe(36);
 
   // Inputs pack into one small code each and logs survive the trip to the server.
@@ -140,10 +141,11 @@ it('drives like a heavy kart racer and replays a 3-minute 8-car race in well und
     expect(mean(1)).toBeLessThan(mean(0));
   }
 
-  // The server's replay: a 3-minute 8-car Grand Prix race against Expert cars in well under 300 ms, exactly as it was driven.
-  {
+  // The server's replay, on each of the four tracks (crushers, pours, rockfalls and the swinging container all run from the
+  // seed): a 3-minute 8-car Grand Prix race against Expert cars in well under 300 ms, exactly as it was driven.
+  for (const track of RACE_TRACKS) {
     // Drive a race "live": car 3 is a person (here a computer driver at the keys), recorded step by step.
-    const setup = { track: 'testyard', laps: 4, seed: 2026, mode: 'cup' as const, cars: CARS.slice(0, 8).map((c, k) => (k === 3 ? { carId: c.id } : { carId: c.id, bot: 1, lvl: 'expert' as const })) };
+    const setup = { track, laps: 4, seed: 2026, mode: 'cup' as const, cars: CARS.slice(0, 8).map((c, k) => (k === 3 ? { carId: c.id } : { carId: c.id, bot: 1, lvl: 'expert' as const })) };
     const live = newRace(setup);
     const driver = makeBrain(seeded(5), 0.93, 'hard');
     const recorder = makeRecorder();
@@ -176,7 +178,7 @@ it('drives like a heavy kart racer and replays a 3-minute 8-car race in well und
     expect(again.cars.every((c) => c.finished > 0)).toBe(true);
     expect(replays[1]).toEqual(again);
     expect(replays[2]).toEqual(again);
-    console.log(`Iron Thunder replay: ${(again.steps / 30).toFixed(0)} s race, 8 cars, fastest of 3 ${ms.toFixed(0)} ms`);
+    console.log(`Iron Thunder replay on ${track}: ${(again.steps / 30).toFixed(0)} s race, 8 cars, fastest of 3 ${ms.toFixed(0)} ms`);
     expect(ms).toBeLessThan(300);
   }
 });

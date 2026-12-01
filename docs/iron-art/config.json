@@ -1,0 +1,530 @@
+{
+ "_from": "docs/game-guide/templates/art-config.json. Iron Thunder (docs/IRON-ART-PLAN.md). Check with: python3 scripts/game_art.py iron paint OUT --dry-run. Cars, tracks and effects stay drawn in three.js; these paintings set the mood.",
+ "game": "iron",
+ "filename_prefix": "iron/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "scene",
+ "styles": {
+  "scene": "Bold, loud industrial racing world, rust, chrome and fire, sunset orange and floodlight colours, sparks and dust, dramatic lighting, painterly digital art, rich vivid colour, cinematic, exciting, for a children's racing game, no text, no letters, no numbers, no logos, no writing. ",
+  "sky": "Painterly digital art, dramatic panoramic sky backdrop for a racing game, rich vivid colour, sunset and floodlight colours, no cars, no text, no letters, no numbers, no logos. ",
+  "portrait": "Bold game character portrait, painterly digital art, cartoon style with clean shapes and dramatic lighting, chrome, rust and fire colours, sunset and floodlight colours, friendly and exciting, for a children's racing game, no text, no letters, no numbers, no logos, no writing. ",
+  "icon": "Bold game icon, painterly digital art, chunky clean shapes, chrome, rust and fire colours, dramatic glow, for a children's racing game, no text, no letters, no numbers, no logos. ",
+  "cutout": "Friendly cartoon game character, painterly digital art with clean shapes and soft shading, bold colours, single character, centred, upper body visible with space around it, on a plain pure white background, clean empty white all around, no shadow, no text, no letters, no numbers. ",
+  "card": "Wide game title picture, bright flat storybook style with bold clean shapes, bold loud industrial racing, rust, chrome and fire, glowing sunset colours, lively and exciting, no text, no letters, no numbers, no logos. "
+ },
+ "inbox": "~/dragon-art-inbox/iron-art",
+ "picks": "docs/iron-art/picks.json",
+ "art_dir": "src/games/iron/art/paint",
+ "home_dir": "src/assets/home",
+ "pictures": [
+  {
+   "name": "card",
+   "kind": "card",
+   "file": "iron",
+   "size": [
+    1536,
+    864
+   ],
+   "style": "card",
+   "prompt": "A big orange big-rig truck cab, a blue monster truck with huge tyres and a red flame-painted muscle car roaring side by side off a dirt ramp in a sunset scrapyard, all three cars in the air at once, sparks and dust flying, stacks of crushed cars and a giant crane behind, glowing orange sunset sky at the top, the three cars in the middle of the picture, wide landscape picture for a game title card."
+  },
+  {
+   "name": "landing",
+   "prompt": "A huge wide view of a roaring racing start line in an industrial scrapyard at sunset: a grid of chunky heavy race cars, a monster truck, a big rig, a muscle car and a rally hatch, revving with flames out of their exhausts, a giant steel start gantry with glowing red lights above, floodlight towers, cranes and stacks of crushed cars, sparks and smoke, an orange and purple sunset sky. Calm darker sky at the top so buttons on top stand out. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "landing",
+   "file": "landing"
+  },
+  {
+   "name": "car-mudlark",
+   "prompt": "Game character portrait: a small mud-splattered green rally hatchback with a roof rack of spotlights and chunky gravel tyres, parked at a three-quarter front view, big and filling most of the picture, with its driver Rosa, a cheerful young Latina rally driver with a green helmet under her arm and a ponytail, grinning, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "mudlark",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "car-sandflea",
+   "prompt": "Game character portrait: a yellow open dune buggy with a roll cage, big balloon tyres and a whip aerial with a flag, parked at a three-quarter front view, big and filling most of the picture, with its driver Kip, a lanky sunburnt young man with goggles on his forehead and a dusty scarf, laughing, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "sandflea",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "car-barebones",
+   "prompt": "Game character portrait: a stripped-down white street racer with red racing stripes, no bonnet, its engine showing, a big rear wing, parked at a three-quarter front view, big and filling most of the picture, with its driver Nova, a cool teenage girl with short silver hair and a red racing jacket, arms folded, smiling, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "barebones",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "car-inferno",
+   "prompt": "Game character portrait: a red V8 muscle coupe painted with orange and yellow flames, chrome exhaust pipes out of the sides, parked at a three-quarter front view, big and filling most of the picture, with its driver Blaze, a confident man with a big red quiff and a leather jacket, thumbs up, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "inferno",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "car-chromedome",
+   "prompt": "Game character portrait: a gleaming polished chrome hot rod with a big shiny engine sticking out of the bonnet and blue pinstripes, parked at a three-quarter front view, big and filling most of the picture, with its driver Dee, a stylish Nigerian woman with a blue headwrap and round sunglasses, smiling proudly, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "chromedome",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "car-nighthawk",
+   "prompt": "Game character portrait: a sleek matte-black pursuit car with glowing purple lights, angular armour panels and a spoiler, parked at a three-quarter front view, big and filling most of the picture, with its driver Agent Vex, a mysterious driver in a black jacket and a purple visor helmet, leaning coolly, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "nighthawk",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "car-bigstomp",
+   "prompt": "Game character portrait: a blue monster truck with enormous tyres, yellow stripes and a huge suspension, towering high, parked at a three-quarter front view, big and filling most of the picture, with its driver Tank, a big friendly Samoan man with a broad smile and a yellow work vest, waving, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "bigstomp",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "car-roadtitan",
+   "prompt": "Game character portrait: a huge orange big-rig truck cab with tall chrome exhaust stacks and a giant grille, parked at a three-quarter front view, big and filling most of the picture, with its driver Ma Haulberg, a tough grandmother trucker with grey curls, a denim jacket and a cheeky grin, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "roadtitan",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "car-hookjaw",
+   "prompt": "Game character portrait: a green armoured tow truck with a big steel tow hook and crane arm on the back and a heavy bull bar, parked at a three-quarter front view, big and filling most of the picture, with its driver Rusty, a cheerful Maori mechanic with a beard, overalls and a big spanner on his shoulder, standing beside it. A blurred sunset scrapyard garage behind with orange floodlight glow, sparks in the air.",
+   "size": [
+    1152,
+    896
+   ],
+   "kind": "icon",
+   "folder": "cars",
+   "file": "hookjaw",
+   "max": 800,
+   "style": "portrait",
+   "small": 400
+  },
+  {
+   "name": "track-scrapyard",
+   "prompt": "Wide action view of a winding dirt and tarmac race track through a giant scrapyard at sunset, towers of crushed cars, a car crusher machine slamming down, a big magnet crane swinging over the track, a car-carrier truck used as a jump ramp, sparks and dust, heavy race cars racing through it. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "tracks",
+   "file": "scrapyard"
+  },
+  {
+   "name": "sky-scrapyard",
+   "prompt": "A very wide empty panoramic backdrop: orange and purple sunset sky over a skyline of scrap heaps, cranes and floodlight towers. The whole bottom quarter is a flat dark silhouette skyline, the top is open sky, no cars, no road, no people. Wide landscape.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "scrapyard",
+   "style": "sky"
+  },
+  {
+   "name": "loading-scrapyard",
+   "prompt": "A dramatic close-up of heavy race cars lined up ready to race in a winding dirt and tarmac race track through a giant scrapyard at sunset, towers of crushed cars, a car crusher machine slamming down, a big magnet crane swinging over the track, a car-carrier truck used as a jump ramp, sparks and dust. The camera is low to the ground, headlights glowing, exhausts smoking, the middle of the picture calm. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "loading",
+   "file": "scrapyard"
+  },
+  {
+   "name": "track-foundry",
+   "prompt": "Wide action view of a race track through a giant steel foundry, rivers of glowing molten metal pouring from huge buckets, conveyor belts, a catwalk over a blazing furnace, a jump across a glowing slag pit, chains and girders, intense orange heat glow, heavy race cars racing through it. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "tracks",
+   "file": "foundry"
+  },
+  {
+   "name": "sky-foundry",
+   "prompt": "A very wide empty panoramic backdrop: smoky dark red sky glowing with furnace fire above huge chimneys and smokestacks. The whole bottom quarter is a flat dark silhouette skyline, the top is open sky, no cars, no road, no people. Wide landscape.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "foundry",
+   "style": "sky"
+  },
+  {
+   "name": "loading-foundry",
+   "prompt": "A dramatic close-up of heavy race cars lined up ready to race in a race track through a giant steel foundry, rivers of glowing molten metal pouring from huge buckets, conveyor belts, a catwalk over a blazing furnace, a jump across a glowing slag pit, chains and girders, intense orange heat glow. The camera is low to the ground, headlights glowing, exhausts smoking, the middle of the picture calm. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "loading",
+   "file": "foundry"
+  },
+  {
+   "name": "track-canyon",
+   "prompt": "Wide action view of a race track winding through a red rock desert canyon, a narrow slot canyon, a broken rope bridge used as a jump, falling rocks with shadows, swirling dust storm on the horizon, cactus and old mine carts, heavy race cars racing through it. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "tracks",
+   "file": "canyon"
+  },
+  {
+   "name": "sky-canyon",
+   "prompt": "A very wide empty panoramic backdrop: hot golden desert sky with towering red mesas and a distant dust storm. The whole bottom quarter is a flat dark silhouette skyline, the top is open sky, no cars, no road, no people. Wide landscape.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "canyon",
+   "style": "sky"
+  },
+  {
+   "name": "loading-canyon",
+   "prompt": "A dramatic close-up of heavy race cars lined up ready to race in a race track winding through a red rock desert canyon, a narrow slot canyon, a broken rope bridge used as a jump, falling rocks with shadows, swirling dust storm on the horizon, cactus and old mine carts. The camera is low to the ground, headlights glowing, exhausts smoking, the middle of the picture calm. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "loading",
+   "file": "canyon"
+  },
+  {
+   "name": "track-docks",
+   "prompt": "Wide action view of a race track through a busy harbour at night in the rain, stacks of colourful shipping containers, a swinging container on a giant crane, a loading ramp jump, a huge cargo ship, wet shiny ground reflecting bright floodlights, heavy race cars racing through it. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "tracks",
+   "file": "docks"
+  },
+  {
+   "name": "sky-docks",
+   "prompt": "A very wide empty panoramic backdrop: rainy night sky over a harbour, giant cranes lit by floodlights, glowing city lights across the water. The whole bottom quarter is a flat dark silhouette skyline, the top is open sky, no cars, no road, no people. Wide landscape.",
+   "size": [
+    1536,
+    640
+   ],
+   "kind": "scene",
+   "folder": "skies",
+   "file": "docks",
+   "style": "sky"
+  },
+  {
+   "name": "loading-docks",
+   "prompt": "A dramatic close-up of heavy race cars lined up ready to race in a race track through a busy harbour at night in the rain, stacks of colourful shipping containers, a swinging container on a giant crane, a loading ramp jump, a huge cargo ship, wet shiny ground reflecting bright floodlights. The camera is low to the ground, headlights glowing, exhausts smoking, the middle of the picture calm. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "loading",
+   "file": "docks"
+  },
+  {
+   "name": "podium",
+   "prompt": "A grand winners' podium on a stage in an industrial racing arena at night: three stepped steel podium blocks with gold, silver and bronze trim, fireworks bursting in the sky, confetti and sparks raining down, floodlights beaming, cheering crowd silhouettes, a big chrome trophy glinting, the podium steps empty and waiting, centred. Wide landscape.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "podium",
+   "file": "podium"
+  },
+  {
+   "name": "chief",
+   "kind": "cut",
+   "style": "cutout",
+   "folder": "chief",
+   "file": "chief",
+   "max": 640,
+   "size": [
+    896,
+    1152
+   ],
+   "biggest_only": true,
+   "prompt": "Chief, a gruff but kind big pit-crew boss with a bushy grey moustache, a yellow hard hat, goggles pushed up, a radio headset with a microphone, oil-stained orange overalls, holding a big chrome wrench, giving a big thumbs up and a warm grin, upper body and arms, facing the viewer."
+  },
+  {
+   "name": "weapon-oil",
+   "prompt": "Game power-up icon: a black oil barrel tipping over with a shiny black oil slick splashing out, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "oil",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-missile",
+   "prompt": "Game power-up icon: a chunky red homing missile with fins and a fiery orange exhaust trail, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "missile",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-ball",
+   "prompt": "Game power-up icon: a huge heavy black iron wrecking ball on a broken chain, glinting, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "ball",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-turbo",
+   "prompt": "Game power-up icon: a glowing chrome turbo charger with bright white and blue lightning bolts crackling around it, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "turbo",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-hook",
+   "prompt": "Game power-up icon: a big steel tow hook on a thick chain, swinging, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "hook",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-scrambler",
+   "prompt": "Game power-up icon: a yellow and black hazard box with two swirling arrows chasing each other, sparks, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "scrambler",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-crusher",
+   "prompt": "Game power-up icon: a heavy hydraulic steel press crusher slamming down, yellow and black stripes, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "crusher",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-drone",
+   "prompt": "Game power-up icon: a mean little flying hunter drone with four spinning rotors and a red glowing eye, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "drone",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-emp",
+   "prompt": "Game power-up icon: a satellite dish blasting out bright blue electric rings of energy, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "emp",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "weapon-girder",
+   "prompt": "Game power-up icon: a falling red steel girder beam with rivets, motion lines, one object, centred, big, on a dark round steel badge background with an orange glow.",
+   "size": [
+    768,
+    768
+   ],
+   "kind": "icon",
+   "folder": "weapons",
+   "file": "girder",
+   "max": 256,
+   "style": "icon"
+  },
+  {
+   "name": "cup-scrap",
+   "prompt": "Game trophy icon: a trophy cup made of welded scrap metal bolts, nuts and gears, on a stand, glowing orange, one object, centred, big, on a dark background with dramatic light.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "cups",
+   "file": "scrap",
+   "max": 512,
+   "style": "icon",
+   "small": 256
+  },
+  {
+   "name": "cup-furnace",
+   "prompt": "Game trophy icon: a trophy cup glowing red-hot like molten metal with flames rising out of it, one object, centred, big, on a dark background with dramatic light.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "cups",
+   "file": "furnace",
+   "max": 512,
+   "style": "icon",
+   "small": 256
+  },
+  {
+   "name": "cup-dust",
+   "prompt": "Game trophy icon: a sandstone trophy cup with a swirling dust tornado spiralling around it, golden desert light, one object, centred, big, on a dark background with dramatic light.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "cups",
+   "file": "dust",
+   "max": 512,
+   "style": "icon",
+   "small": 256
+  },
+  {
+   "name": "cup-harbour",
+   "prompt": "Game trophy icon: a trophy cup shaped like a ship anchor in blue steel, rain drops and harbour lights glinting, one object, centred, big, on a dark background with dramatic light.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "cups",
+   "file": "harbour",
+   "max": 512,
+   "style": "icon",
+   "small": 256
+  },
+  {
+   "name": "cup-crown",
+   "prompt": "Game trophy icon: the Iron Crown, a magnificent gold crown made of a steering wheel and pistons, with golden flames around it, glowing, one object, centred, big, on a dark background with dramatic light.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "cups",
+   "file": "crown",
+   "max": 512,
+   "style": "icon",
+   "small": 256
+  }
+ ]
+}

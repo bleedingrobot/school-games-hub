@@ -30,7 +30,7 @@ import {
   type IronSave,
 } from '../../../shared/iron/game';
 import type { Arm } from '../../../shared/iron/items';
-import { cupRace, elimRace, guideRace, quickRace, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
+import { cupRace, elimRace, guideRace, pickableTrack, quickRace, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
 import { replayRace } from '../../../shared/iron/replay';
 import { quickMsForSave } from '../../../shared/maths/config';
 import { packIdOfKey } from '../../../shared/maths/focus';
@@ -149,6 +149,9 @@ export function makeHandler(services: Services) {
       if (!car) return reply(400, { error: "That car couldn't be found." });
       const mode: RaceMode = body.mode === undefined ? 'quick' : (body.mode as RaceMode);
       if (!['quick', 'cup', 'trial', 'elim', 'guide'].includes(mode)) return reply(400, { error: "That race couldn't be found." });
+      // Quick Race, Time Trial and Eliminator: the track the pupil picked (Scrapyard if none). Cups bring their own.
+      const track = body.track === undefined ? 'scrapyard' : body.track;
+      if (!pickableTrack(track)) return reply(400, { error: "That track couldn't be found." });
       const saved = await services.load(player);
       if (saved === 'busy') return reply(503, { error: "We couldn't start the race just now." });
       const left = racesLeft(saved.today, settings.unlimited);
@@ -163,10 +166,10 @@ export function makeHandler(services: Services) {
         // The cup in progress (same cup and tier) carries on with its own grid, even past the day's 8.
         carryOn = !!run && run.cup === cup.id && run.tier === tier;
         setup = carryOn && run ? cupRace(cup, run.tier, run.race, run.grid, seed) : cupRace(cup, tier as number, 0, cupGrid(cup, car.id, seed), seed);
-      } else if (mode === 'trial') setup = trialRace(car.id, seed);
-      else if (mode === 'elim') setup = elimRace(car.id, seed);
+      } else if (mode === 'trial') setup = trialRace(car.id, seed, track);
+      else if (mode === 'elim') setup = elimRace(car.id, seed, track);
       else if (mode === 'guide') setup = guideRace(car.id, seed);
-      else setup = quickRace(car.id, seed);
+      else setup = quickRace(car.id, seed, track);
       // Chief's guided go is never one of the 8; a cup in progress can always be finished.
       if (left === 0 && mode !== 'guide' && !carryOn) return reply(409, { error: DONE_TODAY, code: 'done-today' });
       // Time Trial has no crates, so no questions. No maths records (or no questions): every crate a plain roll.

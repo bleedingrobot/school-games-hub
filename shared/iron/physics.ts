@@ -19,6 +19,7 @@ import {
   ELIMINATIONS, GUIDE_SLIDE_STEPS, WET_GRIP, carById, cos, sin, steps, type CarClass,
 } from './config';
 import type { Input } from './inputs';
+import { stepHazards } from './hazards';
 import { stepItems, type Arm, type Shot } from './items';
 import { placings } from './places';
 import { VERGE, headingOf, locate, spotAt, type Track } from './track';
@@ -135,7 +136,7 @@ export type EventKind =
   | 'pad' | 'nitro' | 'can' | 'slip-ready' | 'slip-boost' | 'bump' | 'scrape' | 'crash' | 'jump' | 'land' | 'tow'
   | 'towed' | 'lap' | 'finish'
   | 'crate' | 'ask' | 'arm' | 'fire' | 'hit' | 'slowed' | 'armour' | 'armour-pop' | 'boom' | 'bounce' | 'scramble' | 'mud'
-  | 'hook' | 'girder-warn' | 'girder' | 'out';
+  | 'hook' | 'girder-warn' | 'girder' | 'out' | 'hazard';
 
 export interface RaceEvent {
   kind: EventKind;
@@ -203,7 +204,14 @@ export function newCar(carId: string, T: Track, i: number, d: number): Car {
   };
 }
 
-function startTow(c: Car, ev: RaceEvent[], k: number) {
+function startTow(c: Car, ev: RaceEvent[], k: number, T?: Track) {
+  // Fell into a jump's pit: the crane puts you down on the far side (put back before the ramp at a standstill, a car
+  // could never clear it, and fall in again and again).
+  if (T && T.pit[c.seg]) {
+    let i = c.seg;
+    for (let n = 0; n < T.n && T.pit[i]; n++) i = (i + 1) % T.n;
+    c.goodSeg = (i + 2) % T.n;
+  }
   c.tow = TOW_STEPS;
   c.speed = 0;
   c.slide = 0;
@@ -339,7 +347,7 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
     let share: number = steer;
     if (c.slide !== 0) share = c.slide * (SLIDE_TURN_MIN + ((SLIDE_TURN_MAX - SLIDE_TURN_MIN) * (steer * c.slide + 1)) / 2) * SLIDE_TURN_RATE;
     else if (c.cls === 'heavy' && steer !== 0 && c.speed > topSpeed(c) * 0.9) share *= HEAVY_GRIP_LOSS;
-    if (w.wet) share *= WET_GRIP;
+    if (w.wet || T.wet) share *= WET_GRIP;
     turn = share * rate * DT;
   } else turn = steer * 0.6 * DT;
   c.heading += turn;
@@ -388,7 +396,7 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
       }
       c.airSteps = 0;
     } else if (at.ground === null && c.y < T.h[at.i] - FALL_DEPTH) {
-      startTow(c, ev, k);
+      startTow(c, ev, k, T);
       return;
     }
   }
@@ -676,6 +684,7 @@ export function step(w: World, inputs: readonly Input[]): RaceEvent[] {
   if (w.step === COUNTDOWN_STEPS) ev.push({ kind: 'go', car: -1, x: 0, z: 0 });
   for (let k = 0; k < w.cars.length; k++) driveCar(w, k, inputs[k], ev);
   if (w.step >= COUNTDOWN_STEPS) {
+    stepHazards(w, ev);
     bumpCars(w, ev);
     slipstream(w, ev);
     stepItems(w, inputs, ev);

@@ -919,5 +919,65 @@
     "take_kept": 4,
     "lufs_target": -18,
     "note": "29 Nov 2026, JamesGaming. 4 seeds (11117, 42424, 80808, 21001); no mid-track dropouts in any. Seed 21001 kept: the most even level (LRA 1.7). 11117 and 42424 swelled and dipped by about 4 dB; 80808 grew steadily louder. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-iron",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "heavy rock, instrumental, driving drums, distorted electric guitar riffs, roaring engine energy, racing game soundtrack, high energy, loud, powerful bass, anthem, garage rock, stomping beat, 130 bpm",
+    "seed": 11117,
+    "bpm": 130,
+    "seconds": 60.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "bitrate": "96k",
+    "note": "2 Dec 2026, Iron Thunder Stage 5. 2 seeds (11117, 42424); every 42424 take had a near-silent gap, so 11117 kept. Trimmed, 0.3 s fade in, 2 s fade out, 96 kbps."
+  },
+  {
+    "name": "game-iron-scrapyard",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "heavy rock, instrumental, driving drums, distorted electric guitar riffs, roaring engine energy, racing game soundtrack, high energy, loud, powerful bass, gritty stoner rock, clanking metal percussion, 140 bpm",
+    "seed": 11117,
+    "bpm": 140,
+    "seconds": 120.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "bitrate": "96k",
+    "note": "2 Dec 2026, Iron Thunder Stage 5. 2 seeds (11117, 42424); every 42424 take had a near-silent gap, so 11117 kept. Trimmed, 0.3 s fade in, 2 s fade out, 96 kbps."
+  },
+  {
+    "name": "game-iron-foundry",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "heavy rock, instrumental, driving drums, distorted electric guitar riffs, roaring engine energy, racing game soundtrack, high energy, loud, powerful bass, industrial metal, hammering anvils, heavy chugging riffs, 135 bpm",
+    "seed": 11117,
+    "bpm": 135,
+    "seconds": 120.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "bitrate": "96k",
+    "note": "2 Dec 2026, Iron Thunder Stage 5. 2 seeds (11117, 42424); every 42424 take had a near-silent gap, so 11117 kept. Trimmed, 0.3 s fade in, 2 s fade out, 96 kbps."
+  },
+  {
+    "name": "game-iron-canyon",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "heavy rock, instrumental, driving drums, distorted electric guitar riffs, roaring engine energy, racing game soundtrack, high energy, loud, powerful bass, desert rock, twangy slide guitar, galloping drums, 145 bpm",
+    "seed": 11117,
+    "bpm": 145,
+    "seconds": 120.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "bitrate": "96k",
+    "note": "2 Dec 2026, Iron Thunder Stage 5. 2 seeds (11117, 42424); every 42424 take had a near-silent gap, so 11117 kept. Trimmed, 0.3 s fade in, 2 s fade out, 96 kbps."
+  },
+  {
+    "name": "game-iron-docks",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "heavy rock, instrumental, driving drums, distorted electric guitar riffs, roaring engine energy, racing game soundtrack, high energy, loud, powerful bass, dark synth rock, night drive, pulsing bass, 150 bpm",
+    "seed": 11117,
+    "bpm": 150,
+    "seconds": 120.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "bitrate": "96k",
+    "note": "2 Dec 2026, Iron Thunder Stage 5. 2 seeds (11117, 42424); every 42424 take had a near-silent gap, so 11117 kept. Trimmed, 0.3 s fade in, 2 s fade out, 96 kbps."
   }
 ]

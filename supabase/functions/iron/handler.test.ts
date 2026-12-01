@@ -71,9 +71,11 @@ it('marks crates once, replays the race with its weapons, refuses other pupilsâ€
   const db = memoryServices({ now: () => Date.UTC(2026, 11, 2, 0) });
   const handler = makeHandler(db);
   expect((await post(handler, 'ana', { action: 'load' })).body.left).toBe(RACES_A_DAY);
-  const start = await post(handler, 'ana', { action: 'start', car: 'bigstomp' });
+  expect((await post(handler, 'ana', { action: 'start', car: 'bigstomp', track: 'testyard' })).status).toBe(400);
+  const start = await post(handler, 'ana', { action: 'start', car: 'bigstomp', track: 'docks' });
   const seed = start.body.seed as number;
   const setup = start.body.setup as RaceSetup;
+  expect(setup.track).toBe('docks');
   expect(start.body.questions).toHaveLength(20);
 
   // Drive the race as the browser does: a computer driver steers, every crate is answered (right, then wrong, then right...).
@@ -194,7 +196,7 @@ it('marks crates once, replays the race with its weapons, refuses other pupilsâ€
   expect([trial.begun.questions, trial.begun.ghost, trial.w.cars.length]).toEqual([[], null, 1]);
   expect(trial.done.body.result).toBe('best');
   const lap = trial.done.body.bestLap as number;
-  expect(gp.progress.cy.laps.testyard).toBe(lap);
+  expect(gp.progress.cy.laps.scrapyard).toBe(lap);
   const next = await post(h, 'cy', { action: 'start', car: 'mudlark', mode: 'trial' });
   const ghost = ghostLap(next.body.ghost as Ghost);
   expect([ghost?.carId, ghost?.steps, ghost?.at.length]).toEqual(['inferno', lap, lap]);

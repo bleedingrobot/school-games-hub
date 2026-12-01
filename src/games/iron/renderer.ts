@@ -1,7 +1,8 @@
 /**
  * Draws an Iron Thunder race with three.js (docs/IRON-PLAN.md, sections 5 and 9.3): the track from its simple shape
- * (tarmac, kerbs, gravel, walls, the jump ramp and pit, boost pads, nitro cans, obstacles), scrapyard scenery round it, a
- * sunset sky, the 9 code-built cars, and a pool of 200 particles reused for flames, sparks, tyre smoke and dust.
+ * (tarmac, kerbs, gravel, walls, the jump ramp and pit, boost pads, nitro cans, obstacles), the track's own scenery and
+ * painted sky (looks.ts, scenery.ts), its timed hazards (hazardFx.ts), rain on wet tracks and dust storms in the canyon,
+ * the 9 code-built cars, and a pool of 200 particles reused for flames, sparks, tyre smoke and dust.
  * Loaded only when the game opens. It never changes the race: it reads the world and draws `alpha` of the way between
  * the last two steps.
  *
@@ -14,10 +15,14 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { carById } from '../../../shared/iron/config';
+import type { Twist } from '../../../shared/iron/cups';
 import { flameOf, type RaceEvent, type World } from '../../../shared/iron/physics';
 import { VERGE, type Track } from '../../../shared/iron/track';
 import { seeded } from '../../../shared/seededRandom';
 import { buildCar, type CarModel } from './cars';
+import { createHazardFx } from './hazardFx';
+import type { LoadedLook } from './looks';
+import { buildScenery, trackMiddle } from './scenery';
 import { createWeaponFx, type FxKit } from './weaponFx';
 
 export type Quality = 'auto' | 'pretty' | 'smooth';
@@ -66,10 +71,6 @@ export interface GhostAt {
 }
 
 const PARTICLES = 200;
-const SKY_TOP = new THREE.Color('#2b1055');
-const SKY_MID = new THREE.Color('#d9467a');
-const SKY_LOW = new THREE.Color('#ffb04a');
-const FOG = '#e9795a';
 /** Flame colours by flameOf(): blue, orange, purple nitro, white-hot. */
 const FLAMES = ['#000000', '#3ba7ff', '#ff7a1a', '#c04bff', '#fff3c4'].map((c) => new THREE.Color(c));
 
@@ -99,7 +100,7 @@ function speckle(g: CanvasRenderingContext2D, w: number, h: number, base: string
   g.globalAlpha = 1;
 }
 
-function textures() {
+function textures(ground: string, dots: string[]) {
   const rand = seeded(42);
   const road = canvasTexture(256, 256, (g) => {
     speckle(g, 256, 256, '#3a3a40', ['#55555c', '#2a2a2e', '#6a6a70'], 2200, rand);
@@ -116,7 +117,7 @@ function textures() {
   });
   const gravel = canvasTexture(128, 128, (g) => speckle(g, 128, 128, '#8a6a48', ['#a7845c', '#6b5036', '#b99a70'], 1400, rand));
   const dirt = canvasTexture(256, 256, (g) => {
-    speckle(g, 256, 256, '#7b5a3c', ['#946c48', '#5e4430', '#a27a52', '#6d7040'], 3000, rand);
+    speckle(g, 256, 256, ground, dots, 3000, rand);
   });
   const kerb = canvasTexture(64, 64, (g) => {
     g.fillStyle = '#e8e8e8';
@@ -243,12 +244,13 @@ function walls(T: Track): THREE.BufferGeometry {
   return g;
 }
 
-function buildTrack(scene: THREE.Scene, T: Track, tex: ReturnType<typeof textures>) {
+function buildTrack(scene: THREE.Scene, T: Track, tex: ReturnType<typeof textures>, wet: boolean) {
   const noPit = (i: number) => T.pit[i] === 1;
   const mat = (map: THREE.Texture, extra: THREE.MeshStandardMaterialParameters = {}) =>
     new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0, ...extra });
   tex.road.repeat.set(1, 1);
-  scene.add(new THREE.Mesh(strip(T, -Infinity, Infinity, 0.02, 12, noPit), mat(tex.road)));
+  // A wet road shines.
+  scene.add(new THREE.Mesh(strip(T, -Infinity, Infinity, 0.02, 12, noPit), mat(tex.road, wet ? { roughness: 0.32, metalness: 0.25 } : {})));
   // Gravel verges and kerbs each side.
   const vergeMat = mat(tex.gravel);
   const kerbMat = mat(tex.kerb);
@@ -423,155 +425,83 @@ function groundAt(T: Track, x: number, z: number): number {
   return T.h[best];
 }
 
-/** Scrapyard scenery outside the walls: crushed-car stacks, containers, cranes, floodlights, scrap heaps, far hills. */
-function buildScenery(scene: THREE.Scene, T: Track, tex: ReturnType<typeof textures>) {
-  const rand = seeded(7);
-  const rust = ['#7a3b1f', '#8e5a2b', '#5b4a3a', '#6b2f2f', '#4a5a5f', '#7f6a3a'];
-  const crushed = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.3, flatShading: true });
-  const crushedGeos: THREE.BufferGeometry[] = [];
-  const colourGeo = (g: THREE.BufferGeometry, col: string) => {
-    const c = new THREE.Color(col);
-    const arr = new Float32Array(g.attributes.position.count * 3);
-    for (let i = 0; i < arr.length; i += 3) [arr[i], arr[i + 1], arr[i + 2]] = [c.r, c.g, c.b];
-    g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-    g.deleteAttribute('uv');
-    return g;
-  };
-  // Keep scenery clear of the track: nothing within this of any sample.
-  const clear = (x: number, z: number, r: number) => {
-    for (let i = 0; i < T.n; i += 3) {
-      const lim = T.w[i] + VERGE + r + 2;
-      if ((T.x[i] - x) ** 2 + (T.z[i] - z) ** 2 < lim * lim) return false;
-    }
-    return true;
-  };
-  const steel = new THREE.MeshStandardMaterial({ color: '#d9a400', metalness: 0.6, roughness: 0.45 });
-  const lampMat = new THREE.MeshBasicMaterial({ color: '#fff4cf', toneMapped: false });
-  let placed = 0;
-  for (let tries = 0; tries < 900 && placed < 140; tries++) {
-    const i = Math.floor(rand() * T.n);
-    const side = rand() < 0.5 ? -1 : 1;
-    const out = T.w[i] + VERGE + 5 + rand() * 30;
-    const x = T.x[i] - T.dz[i] * side * out;
-    const z = T.z[i] + T.dx[i] * side * out;
-    const kind = rand();
-    if (kind < 0.55) {
-      if (!clear(x, z, 3)) continue;
-      // A stack of crushed cars.
-      const levels = 2 + Math.floor(rand() * 4);
-      for (let l = 0; l < levels; l++) {
-        const g = new THREE.BoxGeometry(3.6, 1.0, 1.9);
-        g.rotateY(rand() * 0.4 - 0.2 + (rand() < 0.5 ? 0 : Math.PI / 2));
-        g.rotateZ(rand() * 0.08 - 0.04);
-        g.translate(x + rand() * 0.6 - 0.3, 0.5 + l * 1.0, z + rand() * 0.6 - 0.3);
-        crushedGeos.push(colourGeo(g, rust[Math.floor(rand() * rust.length)]));
-      }
-    } else if (kind < 0.75) {
-      if (!clear(x, z, 7)) continue;
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(12, 2.6, 2.5),
-        new THREE.MeshStandardMaterial({ color: ['#c0392b', '#1f6fb2', '#2e8b57', '#e67e22'][Math.floor(rand() * 4)], map: tex.container, roughness: 0.6 }),
-      );
-      m.position.set(x, 1.3 + (rand() < 0.3 ? 2.6 : 0), z);
-      m.rotation.y = rand() * Math.PI;
-      scene.add(m);
-    } else if (kind < 0.85) {
-      if (!clear(x, z, 4)) continue;
-      // A floodlight tower.
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 16, 6), steel);
-      pole.position.set(x, 8, z);
-      scene.add(pole);
-      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 1.2), lampMat);
-      lamp.position.set(x, 16.3, z);
-      scene.add(lamp);
-    } else if (kind < 0.92) {
-      if (!clear(x, z, 10)) continue;
-      // A crane: tower, jib and a hanging magnet.
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(1.4, 26, 1.4), steel);
-      tower.position.set(x, 13, z);
-      scene.add(tower);
-      const a = rand() * Math.PI * 2;
-      const jib = new THREE.Mesh(new THREE.BoxGeometry(22, 1.1, 1.1), steel);
-      jib.position.set(x + Math.cos(a) * 7, 26, z + Math.sin(a) * 7);
-      jib.rotation.y = -a;
-      scene.add(jib);
-      const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 12, 4), steel);
-      cable.position.set(x + Math.cos(a) * 15, 20, z + Math.sin(a) * 15);
-      scene.add(cable);
-      const magnet = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.8, 12), new THREE.MeshStandardMaterial({ color: '#333', metalness: 0.8, roughness: 0.4 }));
-      magnet.position.set(x + Math.cos(a) * 15, 13.6, z + Math.sin(a) * 15);
-      scene.add(magnet);
-    } else {
-      if (!clear(x, z, 6)) continue;
-      const g = new THREE.ConeGeometry(4 + rand() * 4, 3 + rand() * 4, 7);
-      g.translate(x, 1.5, z);
-      crushedGeos.push(colourGeo(g, rust[Math.floor(rand() * rust.length)]));
-    }
-    placed++;
-  }
-  if (crushedGeos.length) {
-    // Merged into one mesh: one draw call for every stack.
-    const merged = mergeAll(crushedGeos);
-    scene.add(new THREE.Mesh(merged, crushed));
-  }
-  // Far hills: a ring of low dark cones round the yard.
-  let cx = 0;
-  let cz = 0;
-  for (let i = 0; i < T.n; i++) {
-    cx += T.x[i] / T.n;
-    cz += T.z[i] / T.n;
-  }
-  const hill = new THREE.MeshBasicMaterial({ color: '#5a2a4a', fog: true });
-  for (let k = 0; k < 28; k++) {
-    const a = (k / 28) * Math.PI * 2 + rand() * 0.1;
-    const r = 380 + rand() * 80;
-    const m = new THREE.Mesh(new THREE.ConeGeometry(60 + rand() * 70, 30 + rand() * 60, 5), hill);
-    m.position.set(cx + Math.cos(a) * r, 10, cz + Math.sin(a) * r);
-    scene.add(m);
-  }
-  return { cx, cz };
-}
-
-function mergeAll(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  let count = 0;
-  for (const g of geos) count += g.index ? g.index.count : g.attributes.position.count;
-  const pos = new Float32Array(count * 3);
-  const col = new Float32Array(count * 3);
-  let o = 0;
-  for (const g0 of geos) {
-    const g = g0.index ? g0.toNonIndexed() : g0;
-    pos.set(g.attributes.position.array as Float32Array, o * 3);
-    col.set(g.attributes.color.array as Float32Array, o * 3);
-    o += g.attributes.position.count;
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  out.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  out.computeVertexNormals();
-  return out;
-}
-
-function buildSky(scene: THREE.Scene) {
+/**
+ * The sky: the track's painting wrapped round the world on a wide band (mirrored so it has no seam), its horizon on the
+ * ground's edge, and above it a dome fading to the painting's top colour.
+ */
+function buildSky(scene: THREE.Scene, loaded: LoadedLook, cx: number, cz: number) {
+  const R = 850;
+  const top = new THREE.Color(loaded.top);
+  const low = new THREE.Color(loaded.look.fog);
   const g = new THREE.SphereGeometry(900, 24, 12);
   const colours: number[] = [];
   const pos = g.attributes.position;
   const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i) / 900;
-    if (y < 0.05) c.copy(SKY_LOW);
-    else if (y < 0.3) c.copy(SKY_LOW).lerp(SKY_MID, (y - 0.05) / 0.25);
-    else c.copy(SKY_MID).lerp(SKY_TOP, Math.min(1, (y - 0.3) / 0.5));
+    c.copy(low).lerp(top, Math.min(1, Math.max(0, (y + 0.05) / 0.5)));
     colours.push(c.r, c.g, c.b);
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
-  const sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-  scene.add(sky);
-  // The low sun: a glowing disc (bloom makes it shine).
-  const sun = new THREE.Mesh(new THREE.CircleGeometry(45, 32), new THREE.MeshBasicMaterial({ color: '#fff0b0', fog: false, toneMapped: false }));
-  sun.position.set(-600, 70, -500);
-  sun.lookAt(0, 0, 0);
-  scene.add(sun);
-  return sky;
+  const dome = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  dome.position.set(cx, 0, cz);
+  dome.renderOrder = -2;
+  scene.add(dome);
+  if (!loaded.sky) return;
+  const tex = new THREE.Texture(loaded.sky);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.MirroredRepeatWrapping;
+  tex.repeat.set(4, 1);
+  tex.needsUpdate = true;
+  // Four copies round the circle; the band is as tall as one copy is wide over the painting's shape.
+  const H = (2 * Math.PI * R) / 4 / (loaded.sky.naturalWidth / loaded.sky.naturalHeight);
+  const band = new THREE.Mesh(
+    new THREE.CylinderGeometry(R, R, H, 64, 1, true),
+    new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }),
+  );
+  band.position.set(cx, H / 2 - (1 - loaded.look.horizon) * H, cz);
+  band.renderOrder = -1;
+  scene.add(band);
+}
+
+/**
+ * Rain (wet tracks and the Harbour Cup's twist): streaks falling round the camera. Dust (Desert Canyon): a light haze
+ * always, and on the Dust Cup's storm twist a storm rolls through every 45 s for 12 s, closing the fog right in (only
+ * the picture: the race is the same).
+ */
+function makeWeather(scene: THREE.Scene, rain: boolean) {
+  const DROPS = 500;
+  const pos = new Float32Array(DROPS * 6);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#b8c8e8', transparent: true, opacity: 0.45, fog: false }));
+  lines.frustumCulled = false;
+  if (rain) scene.add(lines);
+  for (let i = 0; i < DROPS; i++) {
+    pos[i * 6] = (Math.random() - 0.5) * 70;
+    pos[i * 6 + 1] = Math.random() * 30;
+    pos[i * 6 + 2] = (Math.random() - 0.5) * 70;
+  }
+  return {
+    update(cam: THREE.Vector3, seconds: number, wind: number) {
+      if (!rain) return;
+      for (let i = 0; i < DROPS; i++) {
+        const o = i * 6;
+        pos[o + 1] -= seconds * 38;
+        pos[o] += seconds * wind;
+        if (pos[o + 1] < -2) {
+          pos[o + 1] += 30;
+          pos[o] = (Math.random() - 0.5) * 70;
+          pos[o + 2] = (Math.random() - 0.5) * 70;
+        }
+        pos[o + 3] = pos[o] + wind * 0.03;
+        pos[o + 4] = pos[o + 1] + 1.1;
+        pos[o + 5] = pos[o + 2];
+      }
+      lines.position.set(cam.x, cam.y - 8, cam.z);
+      g.attributes.position.needsUpdate = true;
+    },
+  };
 }
 
 // ---- Particles ----
@@ -664,29 +594,59 @@ function makeParticles(count: number, additive: boolean): Particles {
 
 // ---- The view ----
 
-export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Quality): RaceView {
+export interface ViewOptions {
+  /** The track's look with its sky painting loaded (looks.ts). */
+  look: LoadedLook;
+  /** A cup's twist: 'storm' rolls dust storms through the canyon, 'rain' brings the rain. */
+  twist?: Twist;
+}
+
+export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Quality, opts: ViewOptions): RaceView {
+  const L = opts.look.look;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = L.exposure;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(FOG, 120, 620);
+  const fog = new THREE.Fog(L.fog, L.fogNear, L.fogFar);
+  scene.fog = fog;
+  const fogCol = new THREE.Color(L.fog);
+  const stormCol = new THREE.Color('#c08a5a');
   const camera = new THREE.PerspectiveCamera(70, 1, 0.3, 2000);
-  scene.add(new THREE.HemisphereLight('#ffd0a0', '#4a2d3a', 1.3));
-  const sunLight = new THREE.DirectionalLight('#ffd9a0', 2.2);
+  scene.add(new THREE.HemisphereLight(L.hemi[0], L.hemi[1], L.hemi[2]));
+  const sunLight = new THREE.DirectionalLight(L.sun[0], L.sun[1]);
   sunLight.position.set(-300, 120, -250);
   scene.add(sunLight);
 
   const T = w.track;
-  const tex = textures();
-  buildSky(scene);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ map: tex.dirt, roughness: 1 }));
-  tex.dirt.repeat.set(160, 160);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.05;
-  scene.add(ground);
-  const { lights, padTex } = buildTrack(scene, T, tex);
-  buildScenery(scene, T, tex);
+  const tex = textures(L.ground, L.dots);
+  const { cx, cz, reach } = trackMiddle(T);
+  buildSky(scene, opts.look, cx, cz);
+  if (L.theme === 'docks') {
+    // The quay: a concrete pad round the track, and the harbour's dark water out to the sky.
+    const quay = new THREE.Mesh(new THREE.CircleGeometry(reach + 70, 48), new THREE.MeshStandardMaterial({ map: tex.dirt, roughness: 0.6 }));
+    tex.dirt.repeat.set(40, 40);
+    quay.rotation.x = -Math.PI / 2;
+    quay.position.set(cx, -0.05, cz);
+    scene.add(quay);
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: '#141a2a', roughness: 0.15, metalness: 0.6 }));
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(cx, -1.2, cz);
+    scene.add(water);
+  } else {
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ map: tex.dirt, roughness: 1 }));
+    tex.dirt.repeat.set(160, 160);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.05;
+    scene.add(ground);
+  }
+  const wet = T.wet || !!w.wet;
+  const { lights, padTex } = buildTrack(scene, T, tex, wet);
+  buildScenery(scene, T, L.theme, tex.container, !!L.night);
+  const hazards = createHazardFx(scene, T, offsetPatch, tex.pad);
+  const weather = makeWeather(scene, wet);
+  const dusty = T.dust;
+  const storms = dusty && opts.twist === 'storm';
 
   // Nitro cans: purple canisters that spin and bob.
   const canMat = new THREE.MeshBasicMaterial({ color: '#b44bff', toneMapped: false });
@@ -979,6 +939,23 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
         if (rough && Math.random() < 0.5) smoke.spawn(x - fx * 1.5, y + 0.3, z - fz * 1.5, -fx * 2, 1.2, -fz * 2, 0.8, 1.3, dustCol, 1.5);
       });
       weaponFx.draw(world, clockT, seconds, (k) => carPos[k], kit, followK);
+      hazards.draw(world, clockT, kit, followK);
+      // Dust: a haze always in the canyon; on the storm twist, storms roll through (45 s apart, 12 s long).
+      if (dusty) {
+        const t = Math.max(0, (world.step - 90) / 30);
+        const inStorm = storms ? t % 45 : 99;
+        const s = inStorm > 30 && inStorm < 42 ? Math.min(1, (inStorm - 30) / 2, (42 - inStorm) / 2) : 0;
+        fog.far = L.fogFar - (L.fogFar - 70) * s;
+        fog.near = L.fogNear - (L.fogNear - 8) * s;
+        fog.color.copy(fogCol).lerp(stormCol, s);
+        const me = world.cars[followK];
+        if (me && Math.random() < 0.25 + s * 0.75) {
+          const n = s > 0 ? 3 : 1;
+          for (let q = 0; q < n; q++) {
+            smoke.spawn(me.x + (Math.random() - 0.5) * 40, me.y + Math.random() * 4, me.z + (Math.random() - 0.5) * 40, 6 + s * 10, 0.2, 2, 1.6, 3 + s * 3, dustCol, 1);
+          }
+        }
+      }
       glow.update(seconds);
       smoke.update(seconds);
 
@@ -1011,6 +988,7 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
           camPos.y = Math.max(camPos.y, y + 1.2);
           camLook.lerp(new THREE.Vector3(x + Math.cos(h) * 6, y + 1.2, z + Math.sin(h) * 6), 1 - Math.exp(-seconds * 12));
           camera.position.copy(camPos);
+          weather.update(camPos, seconds, 4);
           if (shake > 0) {
             camera.position.x += (Math.random() - 0.5) * shake * 0.6;
             camera.position.y += (Math.random() - 0.5) * shake * 0.6;
