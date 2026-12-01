@@ -112,6 +112,8 @@ export interface Arm {
   /** The step the weapon lands (never before ROULETTE_STEPS after the crate). */
   step: number;
   kind: ArmKind;
+  /** A live race: your place when it landed (the finish check replays your car alone, so it can't work it out). */
+  place?: number;
 }
 
 export type ShotKind = 'oil' | 'missile' | 'ball' | 'drone' | 'girder';
@@ -136,11 +138,11 @@ export function freshItems(T: Track, seed = 0) {
 }
 
 /** A weapon for a crate: from the odds (wrong = one oil slick; triple = 3 of a triple-able weapon). */
-export function rollFor(w: World, k: number, kind: ArmKind): { item: number; count: number } {
+export function rollFor(w: World, k: number, kind: ArmKind, place?: number): { item: number; count: number } {
   if (kind === 'wrong') return { item: OIL, count: 1 };
   const c = w.cars[k];
-  const odds = oddsFor(w.cars.length, placeOf(w, k), w.step - COUNTDOWN_STEPS, w.arena);
-  const item = pick(odds, crateRandom(w.seed, k, c.crates));
+  const odds = oddsFor(w.size ?? w.cars.length, place ?? placeOf(w, k), w.step - COUNTDOWN_STEPS, w.arena);
+  const item = pick(odds, crateRandom(w.seed, c.grid ?? k, c.crates));
   return { item, count: kind === 'triple' && WEAPONS[item].triple ? 3 : 1 };
 }
 
@@ -163,23 +165,24 @@ function armoured(c: Car, k: number, ev: RaceEvent[]): boolean {
 }
 
 /** A missile or wrecking ball: spun out (unless armoured, safe or towed). */
-function blast(w: World, k: number, cause: number, ev: RaceEvent[]): void {
+function blast(w: World, k: number, cause: number, ev: RaceEvent[], from: number): void {
   const c = w.cars[k];
   if (c.tow > 0 || armoured(c, k, ev)) return;
   if (spinOut(c, SAFE_STEPS)) {
     c.speed *= 0.4;
-    ev.push({ kind: 'hit', car: k, x: c.x, z: c.z, power: cause });
+    ev.push({ kind: 'hit', car: k, x: c.x, z: c.z, power: cause, by: from });
   }
 }
 
 /** Slowed to `by` × top speed for `n` steps (oil, crusher, drone, EMP, girder); `flat` squashes the car in the drawing. */
-function slow(w: World, k: number, by: number, n: number, cause: number, ev: RaceEvent[], flat = false): void {
+function slow(w: World, k: number, by: number, n: number, cause: number, ev: RaceEvent[], flat: boolean, from: number): boolean {
   const c = w.cars[k];
-  if (c.tow > 0 || c.finished >= 0 || armoured(c, k, ev)) return;
+  if (c.tow > 0 || c.finished >= 0 || armoured(c, k, ev)) return false;
   c.slowBy = c.slowLeft > 0 ? Math.min(c.slowBy, by) : by;
   c.slowLeft = Math.max(c.slowLeft, n);
   if (flat) c.flat = Math.max(c.flat, n);
-  ev.push({ kind: 'slowed', car: k, x: c.x, z: c.z, power: cause });
+  ev.push({ kind: 'slowed', car: k, x: c.x, z: c.z, power: cause, n, by: from });
+  return true;
 }
 
 /** The sample about `metres` ahead of sample i. */
@@ -255,8 +258,8 @@ function fire(w: World, k: number, input: Input, ev: RaceEvent[]): void {
       ev.push({ kind: 'hook', car: k, x: c.x, z: c.z, power: next.car });
     } else if (next.car >= 0) {
       const t = w.cars[next.car];
-      t.mud = MUD_MIN_STEPS + Math.floor(crateRandom(w.seed, k, c.crates, w.step) * (MUD_MAX_STEPS - MUD_MIN_STEPS + 1));
-      ev.push({ kind: 'mud', car: next.car, x: t.x, z: t.z });
+      t.mud = MUD_MIN_STEPS + Math.floor(crateRandom(w.seed, c.grid ?? k, c.crates, w.step) * (MUD_MAX_STEPS - MUD_MIN_STEPS + 1));
+      ev.push({ kind: 'mud', car: next.car, x: t.x, z: t.z, n: t.mud, by: k });
     }
   } else if (item === SCRAMBLER) {
     w.scramble = w.step + SCRAMBLE_STEPS;
@@ -273,7 +276,7 @@ function fire(w: World, k: number, input: Input, ev: RaceEvent[]): void {
       if (j === k || o.finished >= 0 || !isAhead(w, j, k)) continue;
       const gap = progressOf(o, w.track) - me;
       const n = steps(1 + 2 * Math.min(1, gap / 200) + Math.min(1, Math.max(0, o.speed) / 25));
-      slow(w, j, EMP_SLOW, n, EMP, ev);
+      slow(w, j, EMP_SLOW, n, EMP, ev, false, k);
     }
   } else if (item === GIRDER) {
     const t = leaderBut(w, k);
@@ -290,12 +293,13 @@ function fire(w: World, k: number, input: Input, ev: RaceEvent[]): void {
 }
 
 /** Gives car k a crate: a question (a person) or a quick pick (a computer car) opens, if its hands are empty. */
-function smash(w: World, k: number, ev: RaceEvent[]): void {
+function smash(w: World, k: number, ev: RaceEvent[], from = -1): boolean {
   const c = w.cars[k];
-  if (c.item >= 0 || c.waiting >= 0) return;
+  if (c.item >= 0 || c.waiting >= 0) return false;
   c.waiting = w.step;
-  ev.push({ kind: 'ask', car: k, x: c.x, z: c.z, power: c.crates });
+  ev.push({ kind: 'ask', car: k, x: c.x, z: c.z, power: c.crates, ...(from >= 0 ? { by: from } : {}) });
   c.crates++;
+  return true;
 }
 
 /** Moves a missile, ball or drone; true when it is spent. */
@@ -344,7 +348,7 @@ function fly(w: World, s: Shot, ev: RaceEvent[]): boolean {
   } else if (s.kind === 'missile') s.y += ((at.ground ?? s.y) + 0.9 - s.y) * 0.2;
   // Hits: any car but the owner in its first second (a missile or drone only ever hits; the ball rolls on through).
   for (let j = 0; j < w.cars.length; j++) {
-    if (j === s.owner && w.step - s.born < OWN_SAFE_STEPS * 2) continue;
+    if (j === s.owner && (w.live || w.step - s.born < OWN_SAFE_STEPS * 2)) continue;
     if (s.kind === 'drone' && j !== s.target) continue;
     const c = w.cars[j];
     const dx = c.x - s.x;
@@ -352,8 +356,8 @@ function fly(w: World, s: Shot, ev: RaceEvent[]): boolean {
     const dy = c.y - s.y;
     const r = s.kind === 'drone' ? HIT_RADIUS + 0.6 : HIT_RADIUS;
     if (dx * dx + dz * dz > r * r || dy > 2.5 || dy < -2.5 || c.tow > 0) continue;
-    if (s.kind === 'drone') slow(w, j, DRONE_SLOW, DRONE_SLOW_STEPS, DRONE, ev, true);
-    else blast(w, j, s.kind === 'missile' ? MISSILE : BALL, ev);
+    if (s.kind === 'drone') slow(w, j, DRONE_SLOW, DRONE_SLOW_STEPS, DRONE, ev, true, s.owner);
+    else blast(w, j, s.kind === 'missile' ? MISSILE : BALL, ev, s.owner);
     ev.push({ kind: 'boom', car: j, x: s.x, z: s.z, power: s.kind === 'missile' ? MISSILE : s.kind === 'ball' ? BALL : DRONE });
     return true;
   }
@@ -380,7 +384,7 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
     if (c.turboLeft > 0) c.turboLeft--;
     if (c.mud > 0) c.mud--;
     if (c.hookLeft > 0) {
-      const t = cars[c.hookTarget];
+      const t = cars[c.hookTarget] ?? c;
       const dx = t.x - c.x;
       const dz = t.z - c.z;
       c.hookLeft = dx * dx + dz * dz < 25 || c.tow > 0 || c.spin > 0 ? 0 : c.hookLeft - 1;
@@ -392,25 +396,27 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
         if (j === k || o.flat > 0 || o.safe > 0) continue;
         const dx = o.x - c.x;
         const dz = o.z - c.z;
-        if (dx * dx + dz * dz < CRUSH_RADIUS * CRUSH_RADIUS + 4 && (o.y - c.y) * (o.y - c.y) < 4) slow(w, j, CRUSH_SLOW, CRUSH_SLOW_STEPS, CRUSHER, ev, true);
+        if (dx * dx + dz * dz < CRUSH_RADIUS * CRUSH_RADIUS + 4 && (o.y - c.y) * (o.y - c.y) < 4) slow(w, j, CRUSH_SLOW, CRUSH_SLOW_STEPS, CRUSHER, ev, true, k);
       }
     }
-    if (c.tow > 0 || c.finished >= 0) {
+    // A live race's network-driven car: its crates and weapons happen on its own device (net.ts).
+    if (c.tow > 0 || c.finished >= 0 || w.live?.remote[k]) {
       c.prevFire = inputs[k].fire;
       continue;
     }
 
-    // Crates (under a Scrambler they act like oil slicks).
+    // Crates (under a Scrambler they act like oil slicks); each car its own in a live race.
     const T = w.track;
+    const crates = w.live ? w.live.crates[k] : w.crates;
     for (let n = 0; n < T.crates.length; n++) {
-      if (w.crates[n] > now) continue;
+      if (crates[n] > now) continue;
       const box = T.crates[n];
       const ex = c.x - box.x;
       const ez = c.z - box.z;
       if (ex * ex + ez * ez >= CRATE_RADIUS * CRATE_RADIUS || c.y > box.y + 2.5) continue;
-      w.crates[n] = now + PICKUP_RESPAWN_STEPS;
+      crates[n] = now + PICKUP_RESPAWN_STEPS;
       ev.push({ kind: 'crate', car: k, x: box.x, z: box.z, power: n });
-      if (scrambled) slow(w, k, OIL_SLOW, OIL_SLOW_STEPS, OIL, ev);
+      if (scrambled) slow(w, k, OIL_SLOW, OIL_SLOW_STEPS, OIL, ev, false, -1);
       else smash(w, k, ev);
     }
 
@@ -418,7 +424,7 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
     if (c.waiting >= 0 && now >= c.waiting + ROULETTE_STEPS) {
       const arm = c.bot ? { step: now, kind: 'right' as const } : w.arms[k]?.[c.crates - 1];
       if (arm && arm.step <= now) {
-        const got = rollFor(w, k, arm.kind);
+        const got = rollFor(w, k, arm.kind, (arm as Arm).place);
         c.item = got.item;
         c.itemCount = got.count;
         c.itemAt = now;
@@ -439,17 +445,15 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
     if (s.kind === 'oil') {
       let gone = now >= s.until;
       for (let j = 0; j < cars.length && !gone; j++) {
-        if (j === s.owner && now - s.born < OWN_SAFE_STEPS) continue;
+        if (j === s.owner && (w.live || now - s.born < OWN_SAFE_STEPS)) continue;
         const c = cars[j];
         const dx = c.x - s.x;
         const dz = c.z - s.z;
         if (dx * dx + dz * dz >= OIL_RADIUS * OIL_RADIUS || !c.grounded || c.tow > 0 || c.finished >= 0) continue;
         gone = true;
-        if (scrambled) smash(w, j, ev);
-        else {
-          slow(w, j, OIL_SLOW, OIL_SLOW_STEPS, OIL, ev);
-          c.speed *= 0.75;
-        }
+        if (scrambled) {
+          smash(w, j, ev, s.owner);
+        } else if (slow(w, j, OIL_SLOW, OIL_SLOW_STEPS, OIL, ev, false, s.owner)) c.speed *= 0.75;
       }
       if (!gone) keep.push(s);
     } else if (s.kind === 'girder') {
@@ -458,8 +462,7 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
       s.z = t.z;
       if (now >= s.until) {
         if (t.safe === 0) {
-          slow(w, s.target, GIRDER_SLOW, GIRDER_SLOW_STEPS, GIRDER, ev, true);
-          t.speed *= GIRDER_SLOW;
+          if (slow(w, s.target, GIRDER_SLOW, GIRDER_SLOW_STEPS, GIRDER, ev, true, s.owner)) t.speed *= GIRDER_SLOW;
         }
         ev.push({ kind: 'girder', car: s.target, x: t.x, z: t.z });
       } else keep.push(s);
@@ -468,4 +471,38 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
   // At most 60 things out at once: the oldest oil slicks go first.
   while (keep.length > 60) keep.splice(keep.findIndex((s) => s.kind === 'oil'), 1);
   w.shots = keep;
+}
+
+/**
+ * A live race: another device's car fires (its weapon came from its own crate and question there). The shot is made here
+ * from where that car is on this device; any hit on this device's own car is this device's to apply and report.
+ */
+export function fireAs(w: World, k: number, item: number, brake: boolean, ev: RaceEvent[]): void {
+  const c = w.cars[k];
+  if (!c || item < 0 || item >= WEAPONS.length || c.finished >= 0 || c.tow > 0) return;
+  c.item = item;
+  c.itemCount = 1;
+  fire(w, k, { steer: 0, throttle: brake ? -1 : 1, slide: false, nitro: false, fire: true }, ev);
+}
+
+/** The longest each weapon can slow a car (EMP: up to 4 s), for the live finish check's caps. */
+const SLOW_CAP: Record<number, number> = { [OIL]: OIL_SLOW_STEPS, [CRUSHER]: CRUSH_SLOW_STEPS, [DRONE]: DRONE_SLOW_STEPS, [EMP]: steps(4), [GIRDER]: GIRDER_SLOW_STEPS };
+
+/**
+ * The live finish check: a hit another car's weapon gave car k, as its device reported it (net.ts ExtHit), applied the way
+ * that weapon does it, every number capped. `n` is how long (slows and mud).
+ */
+export function takeHit(w: World, k: number, kind: 'hit' | 'slowed' | 'mud' | 'ask', cause: number, n: number, ev: RaceEvent[]): void {
+  const c = w.cars[k];
+  if (kind === 'ask') smash(w, k, ev, 0);
+  else if (kind === 'hit') blast(w, k, cause === BALL ? BALL : MISSILE, ev, -1);
+  else if (kind === 'mud') c.mud = Math.max(c.mud, Math.min(MUD_MAX_STEPS, Math.max(0, n)));
+  else {
+    const at = cause in SLOW_CAP ? cause : OIL;
+    const by = at === OIL ? OIL_SLOW : at === CRUSHER ? CRUSH_SLOW : at === DRONE ? DRONE_SLOW : at === EMP ? EMP_SLOW : GIRDER_SLOW;
+    if (slow(w, k, by, Math.min(SLOW_CAP[at], Math.max(0, n)), at, ev, at === CRUSHER || at === DRONE || at === GIRDER, -1)) {
+      if (at === OIL) c.speed *= 0.75;
+      if (at === GIRDER) c.speed *= GIRDER_SLOW;
+    }
+  }
 }

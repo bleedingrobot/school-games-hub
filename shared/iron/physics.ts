@@ -105,6 +105,21 @@ export interface Car {
   flat: number;
   /** Knocked out of an Eliminator (its `finished` is the step it went). */
   out: boolean;
+  /** A live race's finish check replays one car alone: its number on the grid (weapon picks use it). Missing = its index. */
+  grid?: number;
+}
+
+/**
+ * A live race (net.ts, docs/IRON-PLAN.md section 8) on one device. Each car has its own crates and nitro cans, so what one
+ * car picks up never changes what another finds (and the server can replay one car alone). `remote` cars are driven from
+ * the network: their crates are skipped and their weapons fire when their device says so. Bumps between a person's car
+ * and any other are soft pushes (net.ts softPush), not the hard bump.
+ */
+export interface LiveWorld {
+  remote: boolean[];
+  soft: boolean[];
+  crates: number[][];
+  cans: number[][];
 }
 
 export interface World {
@@ -129,6 +144,10 @@ export interface World {
   wet?: boolean;
   /** An Eliminator: which knock-out comes next (config.ts ELIMINATIONS). Missing = not an Eliminator. */
   elim?: number;
+  /** A live race (net.ts). */
+  live?: LiveWorld;
+  /** The race's size for the weapon odds when fewer cars are simulated (the live finish check). Missing = every car. */
+  size?: number;
 }
 
 export type EventKind =
@@ -145,8 +164,10 @@ export interface RaceEvent {
   z: number;
   /** How hard (bumps, landings, crashes), the can or crate number, or the weapon. */
   power?: number;
-  /** How many (a weapon from a crate). */
+  /** How many (a weapon from a crate), or how long a car is slowed (steps). */
   n?: number;
+  /** Whose weapon did it (hits, slows, mud), or −1 (a crate under a Scrambler). */
+  by?: number;
 }
 
 const fade = (add: number, left: number, over: number) => (left <= 0 ? 0 : left >= over ? add : (add * left) / over);
@@ -431,15 +452,16 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
   // ---- Obstacles: boxes and circles (cars are two circles, front and back) ----
   hitObstacles(c, T, k, ev);
 
-  // ---- Nitro cans ----
+  // ---- Nitro cans (each car its own in a live race) ----
+  const cans = w.live ? w.live.cans[k] : w.cans;
   for (let n = 0; n < T.cans.length; n++) {
-    if (w.cans[n] > now) continue;
+    if (cans[n] > now) continue;
     const can = T.cans[n];
     const ex = c.x - can.x;
     const ez = c.z - can.z;
     if (ex * ex + ez * ez < PICKUP_RADIUS * PICKUP_RADIUS && c.y < can.y + 2.5) {
       c.nitro = Math.min(NITRO_MAX, c.nitro + (can.big ? NITRO_BIG : NITRO_SMALL));
-      w.cans[n] = now + PICKUP_RESPAWN_STEPS;
+      cans[n] = now + PICKUP_RESPAWN_STEPS;
       ev.push({ kind: 'can', car: k, x: can.x, z: can.z, power: n });
     }
   }
@@ -579,6 +601,8 @@ function bumpCars(w: World, ev: RaceEvent[]): void {
     for (let b = a + 1; b < cars.length; b++) {
       const B = cars[b];
       if (B.tow > 0 || B.out) continue;
+      // A live race: a person's car is pushed softly (net.ts softPush), never by the hard bump.
+      if (w.live && (w.live.soft[a] || w.live.soft[b])) continue;
       const ex = B.x - A.x;
       const ez = B.z - A.z;
       if (ex * ex + ez * ez > reach * reach) continue;

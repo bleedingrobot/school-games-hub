@@ -44,7 +44,7 @@ function withExtraPads(def: TrackDef): TrackDef {
   return { ...def, pads: [...(def.pads ?? []), ...extra] };
 }
 
-export type RaceMode = 'quick' | 'cup' | 'trial' | 'elim' | 'guide';
+export type RaceMode = 'quick' | 'cup' | 'trial' | 'elim' | 'guide' | 'live';
 
 export interface RaceCar {
   carId: string;
@@ -67,6 +67,8 @@ export interface RaceSetup {
   twist?: Twist;
   /** A Grand Prix race: which cup, tier (0 Bronze, 1 Silver, 2 Gold) and race (0 to 3). */
   cup?: { id: string; tier: number; race: number };
+  /** A live race (net.ts): its number, and (as kept for one pupil) which car is theirs. */
+  live?: { race: number; car: number };
 }
 
 export interface Race {
@@ -149,6 +151,19 @@ export function guideRace(carId: string, seed: number): RaceSetup {
     track: 'scrapyard', laps: 2, seed, mode: 'guide',
     cars: [...others.map((id, i): RaceCar => ({ carId: id, bot: levelShare('easy', i), lvl: 'easy' })), { carId }],
   };
+}
+
+/**
+ * A live race (net.ts): 2 to 4 people on the front rows (in the order they joined), filled with Medium computer cars up
+ * to 8 (picked by the seed from the cars nobody chose), 3 laps.
+ */
+export function liveRace(seed: number, track: string, people: readonly string[], race: number): RaceSetup {
+  let s = seed;
+  const rand = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const free = CARS.filter((c) => !people.includes(c.id)).map((c) => ({ c, r: rand() })).sort((a, b) => a.r - b.r).map((x) => x.c.id);
+  const bots = Array.from({ length: Math.max(0, 8 - people.length) }, (_, i) => free[i % Math.max(1, free.length)] ?? 'mudlark');
+  const cars: RaceCar[] = [...people.map((carId) => ({ carId })), ...bots.map((carId, i) => ({ carId, bot: levelShare('medium', i), lvl: 'medium' as BotLevel }))];
+  return { track, laps: 3, seed, cars, mode: 'live', live: { race, car: -1 } };
 }
 
 /** A race time in seconds from GO. */
