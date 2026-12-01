@@ -1,16 +1,18 @@
 /**
  * Chief, the yard's pit boss, and the guided first go on Test Yard (docs/IRON-PLAN.md, section 11). One step at a time:
  * launch, powerslide, nitro, a crate's question and firing. Each step moves on when the race shows you've done it.
- * Chief is a drawn stand-in until Stage 5 brings the painting and voice.
+ * Chief is painted (paintings.ts) and Bella reads his lines (voiceLines.ts); the drawn face stays as the fallback if the
+ * painting can't load.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { CHIEF } from './paintings';
 import type { RaceEvent } from '../../../shared/iron/physics';
 
 export type GuideStep = 'launch' | 'slide' | 'nitro' | 'crate' | 'fire' | 'finish';
 export const GUIDE_STEPS: readonly GuideStep[] = ['launch', 'slide', 'nitro', 'crate', 'fire', 'finish'];
 
 /** What Chief says at each step, for keys and for touch. */
-const SAYS: Record<GuideStep, { title: string; keys: string; touch: string }> = {
+export const SAYS: Record<GuideStep, { title: string; keys: string; touch: string }> = {
   launch: { title: 'Launch', keys: 'Wait for GREEN, then hold ↑. Too early and you stall!', touch: 'Wait for GREEN. Your car goes by itself!' },
   slide: { title: 'Powerslide', keys: 'In a bend, hold Shift while you steer. Let go when the sparks turn blue: BOOST!', touch: 'In a bend, hold SLIDE while you steer. Let go when the sparks turn blue: BOOST!' },
   nitro: { title: 'Nitro', keys: 'Purple cans fill your nitro. Press B on a straight!', touch: 'Purple cans fill your nitro. Press NITRO on a straight!' },
@@ -31,8 +33,20 @@ export function guideNext(at: GuideStep, events: readonly RaceEvent[], you: numb
   return at;
 }
 
-/** Chief's face: a stand-in drawing (hard hat, goggles, big moustache, wrench). */
+/** Chief's welcome on the first visit. */
+export const WELCOME = 'Welcome to the yard, rookie! Before you race for real, take one practice go with me. I’ll show you launches, slides, nitro and weapons. It doesn’t use one of your races.';
+
+/** Chief's painted portrait; the drawing below if the painting can't load. */
 export function ChiefFace({ size = 72 }: { size?: number }) {
+  const [failed, setFailed] = useState(false);
+  if (!failed) {
+    return <img className="ir-chief__face ir-chief__art" src={CHIEF} width={Math.round(size * 0.76)} height={size} alt="" onError={() => setFailed(true)} />;
+  }
+  return <ChiefDrawn size={size} />;
+}
+
+/** Chief drawn (hard hat, goggles, big moustache, wrench): the stand-in from before the painting. */
+function ChiefDrawn({ size }: { size: number }) {
   return (
     <svg className="ir-chief__face" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
       <defs>
@@ -93,7 +107,7 @@ export function ChiefWelcome({ onGo, onSkip, busy }: { onGo(): void; onSkip(): v
         <ChiefFace size={110} />
         <div className="ir-chief__bubble">
           <b>Chief</b>
-          <span>Welcome to the yard, rookie! Before you race for real, take one practice go with me. I’ll show you launches, slides, nitro and weapons. It doesn’t use one of your races.</span>
+          <span>{WELCOME}</span>
         </div>
       </div>
       <div className="ir-chief-welcome__btns">

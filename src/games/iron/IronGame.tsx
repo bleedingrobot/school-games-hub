@@ -1,7 +1,8 @@
 /**
- * Iron Thunder's screens (docs/IRON-PLAN.md; Stage 3: crates, weapons and the server): the garage (pick a car while the
- * 3D scene circles it), a Quick Race on Test Yard against 7 computer cars, and the podium. The 3D view stays mounted the
- * whole time, full window. Stage 4 adds Grand Prix and Chief; Stage 5 the paintings.
+ * Iron Thunder's screens (docs/IRON-PLAN.md): the garage on the landing painting (pick a car by its portrait, a race and
+ * a track by its painting), the track's painted loading screen while its sky and the 3D code load, the race full window,
+ * and the podium painting. The 3D view only exists during a race. Bella reads the race calls and Chief's tips
+ * (voiceLines.ts) and each track has its own music, all behind the sound switch.
  *
  * The physics runs at a fixed 30 steps a second whatever the screen does; a page more than 3 steps behind drops the time
  * instead of racing to catch up, and the picture draws between the last two steps. Every step's input goes to the
@@ -21,13 +22,15 @@ import { ANSWER_WAIT_MS, DONE_TODAY, MAX_QUEUED, type ArmReport, type IronSave, 
 import { decodeInput, encodeLog, inputCode, makeRecorder, type InputLog } from '../../../shared/iron/inputs';
 import { WEAPONS, type ArmKind } from '../../../shared/iron/items';
 import { boostNow, step, type RaceEvent, type World } from '../../../shared/iron/physics';
-import { clock, newRace, placings, raceSeconds, trackById, type Race, type RaceMode } from '../../../shared/iron/race';
+import { clock, newRace, pickableTrack, placings, raceSeconds, RACE_TRACKS, TRACKS, type Race, type RaceMode, type RaceTrackId } from '../../../shared/iron/race';
 import { inputsFor, replayRace } from '../../../shared/iron/replay';
 import { botInput, makeBrain } from '../../../shared/iron/bot';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { seeded } from '../../../shared/seededRandom';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
+import { speak, stopSpeaking } from '../../speech';
+import { useMusic } from '../classlive/music';
 import { useTouchScreen } from '../../components/PhoneKit';
 import { factText } from '../archery/factText';
 import { ironSound, makeEngine, type Engine, type IronSound } from './audio';
@@ -36,7 +39,10 @@ import { ChiefFace, ChiefTip, ChiefWelcome, guideNext, type GuideStep } from './
 import { Controls } from './controls';
 import { ghostLap, type GhostLap } from './ghost';
 import { HubButtons } from './HubButtons';
+import { loadLook, lookFor } from './looks';
+import { carArt, cupArt, LANDING, PODIUM, weaponArt, wideSet, type Wide } from './paintings';
 import type { Quality, RaceView, Snapshot } from './renderer';
+import { CALLS, chiefLine, countCall, VOICE_FOLDER, welcomeLine } from './voiceLines';
 import './iron.css';
 
 const MAX_CATCH_UP = 3;
@@ -47,6 +53,25 @@ const ASK_LIMIT_MS = 20_000;
 const QUALITY_KEY = 'iron-quality';
 const CAR_KEY = 'iron-car';
 const MODE_KEY = 'iron-mode';
+const TRACK_KEY = 'iron-track';
+/** The loading painting shows at least this long, so it's seen and not just flashed. */
+const LOADING_MS = 1400;
+const trackName = (id: string) => TRACKS.find((t) => t.id === id)?.name ?? 'Scrapyard';
+const readTrack = (): RaceTrackId => {
+  try {
+    const t = localStorage.getItem(TRACK_KEY);
+    return pickableTrack(t) ? t : 'scrapyard';
+  } catch {
+    return 'scrapyard';
+  }
+};
+/** A timed hazard that got you: its sound and shout. */
+const HAZARD_HIT: Record<string, { sound: IronSound; text: string }> = {
+  crusher: { sound: 'crash', text: 'CRUSHED!' },
+  pour: { sound: 'splat', text: 'MOLTEN METAL!' },
+  rock: { sound: 'crash', text: 'ROCKFALL!' },
+  swing: { sound: 'clang', text: 'CONTAINER SMASH!' },
+};
 
 /** The modes on the menu (Chief's guided go has its own button). */
 type MenuMode = Exclude<RaceMode, 'guide'>;
@@ -187,7 +212,10 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     }
   });
   const [quality, setQuality] = useState<Quality>(readQuality);
-  const [race, setRace] = useState<Race>(() => newRace({ track: 'testyard', seed: 1, cars: [{ carId }] }));
+  const [trackId, setTrackId] = useState<RaceTrackId>(readTrack);
+  const [race, setRace] = useState<Race>(() => newRace({ track: 'scrapyard', seed: 1, cars: [{ carId }] }));
+  /** The race's 3D view is drawn (the loading painting is gone). */
+  const [ready, setReady] = useState(false);
   const [save, setSave] = useState<IronSave | null>(null);
   const [problem, setProblem] = useState<{ text: string; code: string | null } | null>(null);
   const [starting, setStarting] = useState(false);
@@ -221,6 +249,15 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     if (soundRef.current) ironSound(s);
   }, []);
   const say = useCallback((text: string, kind?: string) => setShout({ text, key: performance.now(), kind }), []);
+  /** Bella says a line (only with the sound on). */
+  const voice = useCallback((text: string) => {
+    if (soundRef.current) speak(text, VOICE_FOLDER);
+  }, []);
+  useEffect(() => () => stopSpeaking(), []);
+  // The menu's loop plays from the hub's game page; each track has its own loop in the race.
+  useMusic(screen === 'race' && ready ? `game-iron-${race.setup.track}` : null, soundOn);
+  /** Your best lap on this race's track before it started (steps), for the "New best lap!" call. */
+  const bestRef = useRef(0);
 
   /** Sends a finished race; kept on the device until the server has it (or refuses it for good). */
   const sendFinish = useCallback((race: FinishSend) => {
@@ -266,11 +303,6 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     };
   }, [backend]);
 
-  // In the garage, the scene circles the car you're looking at.
-  useEffect(() => {
-    if (screen === 'menu' || screen === 'done') setRace(newRace({ track: 'testyard', seed: 1, cars: [{ carId }] }));
-  }, [carId, screen]);
-
   /** Lands crate `slot`'s weapon (once): from the answer, a plain roll, or one oil slick for a skip. */
   const arm = useCallback((slot: number, kind: ArmKind) => {
     const w = worldRef.current;
@@ -294,7 +326,12 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
   // The 3D view, and the loop that runs the race.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (screen !== 'race' || !canvas) {
+      worldRef.current = null;
+      return;
+    }
+    setReady(false);
+    const shownAt = performance.now();
     let alive = true;
     let raf = 0;
     let view: RaceView | null = null;
@@ -345,11 +382,12 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       }, ASK_LIMIT_MS);
     };
 
-    void import('./renderer')
-      .then((mod) => {
+    // The track's sky painting and the 3D code load behind the track's loading painting.
+    void Promise.all([import('./renderer'), loadLook(race.setup.track)])
+      .then(([mod, look]) => {
         if (!alive) return;
         snap = mod.snapshot;
-        view = mod.createRaceView(canvas, w, qualityRef.current);
+        view = mod.createRaceView(canvas, w, qualityRef.current, { look, twist: race.setup.twist });
         viewRef.current = view;
         view.follow(Math.max(0, you), !racing);
         prev = mod.snapshot(w);
@@ -360,6 +398,13 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           engine = makeEngine(cls === 'heavy', cls === 'muscle');
         }
         let lastSpin = -1;
+        view.draw(w, prev, 1, 0, 0);
+        const begin = () => {
+          if (!alive) return;
+          setReady(true);
+          last = performance.now();
+          raf = requestAnimationFrame(frame);
+        };
         const frame = (now: number) => {
           if (!alive || !view || !prev || !snap) return;
           const seconds = Math.min(0.25, (now - last) / 1000);
@@ -384,6 +429,9 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
               if (cd > 0 && cd % STEPS_PER_SECOND === 0 && cd !== lastBeep) {
                 lastBeep = cd;
                 play('beep');
+                // Chief's launch tip is said instead of the count in his guided go.
+                const call = countCall(cd / STEPS_PER_SECOND);
+                if (call && !w.guide) voice(call);
               }
               const events = step(w, inputs);
               view.events(events, w);
@@ -397,11 +445,15 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 }
               }
               for (const e of events) {
-                if (e.kind === 'go') play('go');
+                if (e.kind === 'go') {
+                  play('go');
+                  if (!w.guide) voice(CALLS.go);
+                }
                 if (e.kind === 'out') {
                   play('crash');
                   if (e.car === you) {
                     say(`KNOCKED OUT! ${ordinal(e.power ?? 8)}`, 'bad');
+                    voice(CALLS.out);
                     finishedAt = w.step;
                   } else say(`${carById(w.cars[e.car].carId).name} is OUT!`, 'arm');
                   continue;
@@ -415,6 +467,14 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                   continue;
                 }
                 if (e.kind === 'ask') onAsk(e.power ?? 0);
+                if (e.kind === 'hazard') {
+                  const hit = HAZARD_HIT[w.track.hazards[e.power ?? 0]?.kind ?? ''];
+                  if (hit) {
+                    play(hit.sound);
+                    say(hit.text, 'bad');
+                  }
+                  continue;
+                }
                 if (e.kind === 'arm') {
                   const wp = WEAPONS[e.power ?? 0];
                   play(e.n === 3 ? 'arm' : wp.id === 'oil' && e.n === 1 ? 'tick' : 'arm');
@@ -425,7 +485,16 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 const s = SOUNDS[e.kind];
                 if (s && !(e.kind === 'scrape' && Math.random() < 0.5)) play(s);
                 let text = SHOUTS[e.kind];
-                if (e.kind === 'lap') text = e.power === w.laps - 1 ? 'FINAL LAP!' : `Lap ${(e.power ?? 0) + 1}`;
+                if (e.kind === 'lap') {
+                  text = e.power === w.laps - 1 ? 'FINAL LAP!' : `Lap ${(e.power ?? 0) + 1}`;
+                  if (e.power === w.laps - 1) voice(CALLS.finalLap);
+                  // Faster than your best lap on this track before the race (and than any lap since).
+                  else if (me.bestLap > 0 && bestRef.current > 0 && me.bestLap < bestRef.current) {
+                    bestRef.current = me.bestLap;
+                    text = 'NEW BEST LAP!';
+                    voice(CALLS.bestLap);
+                  }
+                }
                 if (e.kind === 'land' && (e.power ?? 0) > 7) text = 'BIG AIR!';
                 if (e.kind === 'bump' && (e.power ?? 0) > 6) text = 'SMASH!';
                 if (text) say(text, e.kind === 'hit' || e.kind === 'girder' || e.kind === 'mud' ? 'bad' : undefined);
@@ -483,7 +552,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           }
           raf = requestAnimationFrame(frame);
         };
-        raf = requestAnimationFrame(frame);
+        window.setTimeout(begin, Math.max(0, LOADING_MS - (performance.now() - shownAt)));
       })
       .catch(() => setLoadFailed(true));
 
@@ -538,6 +607,11 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [race, screen]);
 
+  // Chief reads each tip of his guided go aloud as it appears.
+  useEffect(() => {
+    if (screen === 'race' && ready && race.setup.mode === 'guide') voice(chiefLine(guideAt, document.documentElement.classList.contains('is-touch')));
+  }, [screen, ready, race, guideAt, voice]);
+
   useEffect(() => {
     viewRef.current?.setQuality(quality);
     try {
@@ -551,7 +625,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
   const won = save?.cups ?? {};
   const run = save?.run ?? null;
   const pick = cupPick ?? firstCupPick(won, run);
-  const menuStart = (): StartOptions => (mode === 'cup' ? { mode, cup: pick.cup, tier: pick.tier } : { mode });
+  const menuStart = (): StartOptions => (mode === 'cup' ? { mode, cup: pick.cup, tier: pick.tier } : { mode, track: trackId });
 
   const start = async (opts: StartOptions = menuStart()) => {
     if (starting) return;
@@ -559,6 +633,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     try {
       localStorage.setItem(CAR_KEY, carId);
       if (opts.mode && opts.mode !== 'guide') localStorage.setItem(MODE_KEY, opts.mode);
+      if (opts.track) localStorage.setItem(TRACK_KEY, opts.track);
     } catch {
       /* not saved */
     }
@@ -577,6 +652,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       setResult(null);
       closeAsk();
       setSave((s) => (s ? { ...s, left: go.left } : s));
+      bestRef.current = save?.laps?.[go.setup.track] ?? 0;
       setRace(newRace(go.setup));
       setScreen('race');
     } catch (e) {
@@ -642,6 +718,17 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     backend.guide().catch(() => undefined);
   };
   const showWelcome = screen === 'menu' && !!save && !save.guide && !welcomeShut;
+  useEffect(() => {
+    if (showWelcome) voice(welcomeLine());
+  }, [showWelcome, voice]);
+  // A cup won: Bella calls it (and the Iron Crown with the last Gold).
+  const cupDone = result?.saved?.cup?.done && result.saved.cup.won ? result.saved.cup : null;
+  useEffect(() => {
+    if (!cupDone) return;
+    voice(cupDone.tier === 2 && hasCrown({ ...(save?.cups ?? {}), [cupDone.cup]: 3 }) ? CALLS.crown : CALLS.cupWon);
+    // Said once, when the cup's result arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cupDone, voice]);
 
   /** The podium's big button: the next race of the cup, or the same again. */
   const again = () => {
@@ -654,17 +741,31 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       return setScreen(save?.left === 0 ? 'done' : 'menu');
     }
     if (save?.left === 0) return setScreen('done');
-    void start(r ? { mode: r.mode, ...(r.mode === 'cup' ? { cup: race.setup.cup?.id, tier: race.setup.cup?.tier } : {}) } : menuStart());
+    void start(r ? { mode: r.mode, ...(r.mode === 'cup' ? { cup: race.setup.cup?.id, tier: race.setup.cup?.tier } : { track: race.setup.track }) } : menuStart());
   };
 
   const car = carById(carId);
-  const track = trackById('testyard');
+  const look = lookFor(race.setup.track);
   const you = race.brains.findIndex((b) => b === null);
   const raceMode: RaceMode = race.setup.mode ?? 'quick';
 
   return (
     <div className={`ir-window ir-window--${screen}${hud?.mud && screen === 'race' ? ' is-mud' : ''}`}>
-      <canvas ref={canvasRef} className="ir-canvas" aria-label="The race track" />
+      {screen === 'race' ? (
+        <canvas ref={canvasRef} className="ir-canvas" aria-label="The race track" />
+      ) : (
+        <Painting wide={screen === 'results' ? PODIUM : LANDING} key={screen === 'results' ? 'podium' : 'landing'} />
+      )}
+      {screen === 'race' && !ready && (
+        <div className="ir-loading" role="status">
+          <img className="ir-loading__art" src={look.loading} alt="" />
+          <div className="ir-loading__text">
+            <b>{trackName(race.setup.track)}</b>
+            <span>{look.about}</span>
+            <i className="ir-loading__bar" aria-hidden="true"><i /></i>
+          </div>
+        </div>
+      )}
       {loadFailed && <p className="ir-error">The 3D track couldn’t load on this device. Try another browser.</p>}
 
       <div className="ir-top">
@@ -679,7 +780,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       {screen === 'menu' && !showWelcome && (
         <Garage
           carId={carId} setCarId={(id) => { play('click'); setCarId(id); }} car={car} onStart={() => void start()} quality={quality} setQuality={setQuality}
-          running={running} trackName={track.name} trial={trial} extra={extra} save={save} starting={starting} problem={problem?.text ?? ''}
+          running={running} trackId={trackId} setTrackId={(t) => { play('click'); setTrackId(t); }} trial={trial} extra={extra} save={save} starting={starting} problem={problem?.text ?? ''}
           mode={mode} setMode={(m) => { play('click'); setMode(m); }} pick={pick} setPick={(p) => { play('click'); setCupPick(p); }}
           onGuide={() => void start({ mode: 'guide' })}
         />
@@ -690,10 +791,10 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
         <AllDone coins={save?.coins ?? 0} run={save?.run ?? null} starting={starting} onCup={(r) => void start({ mode: 'cup', cup: r.cup, tier: r.tier })} />
       )}
 
-      {screen === 'race' && hud && (
+      {screen === 'race' && ready && hud && (
         <RaceHud hud={hud} shout={shout} race={race} you={you} controls={controls} mode={raceMode} ghost={ghostRef.current} />
       )}
-      {screen === 'race' && raceMode === 'guide' && hud && !ask && (
+      {screen === 'race' && ready && raceMode === 'guide' && hud && !ask && (
         <ChiefTip at={guideAt} touch={document.documentElement.classList.contains('is-touch')} />
       )}
       {screen === 'race' && <div className="ir-mud" aria-hidden="true" />}
@@ -722,6 +823,11 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
   );
 }
 
+/** A painting filling the window behind a menu, drifting slowly. */
+function Painting({ wide }: { wide: Wide }) {
+  return <img className="ir-bg" src={wide.big} srcSet={wideSet(wide)} sizes="100vw" alt="" />;
+}
+
 function StatBar({ label, value }: { label: string; value: number }) {
   return (
     <div className="ir-stat">
@@ -739,7 +845,8 @@ function Garage(props: {
   quality: Quality;
   setQuality(q: Quality): void;
   running: 'pretty' | 'smooth';
-  trackName: string;
+  trackId: RaceTrackId;
+  setTrackId(t: RaceTrackId): void;
   trial: boolean;
   extra?: ReactNode;
   save: IronSave | null;
@@ -751,7 +858,8 @@ function Garage(props: {
   setPick(p: { cup: string; tier: number }): void;
   onGuide(): void;
 }) {
-  const { car, save, mode, pick } = props;
+  const { car, save, mode, pick, trackId } = props;
+  const best = save?.laps?.[trackId] ?? 0;
   const st = CLASSES[car.cls];
   const won = save?.cups ?? {};
   const run = save?.run ?? null;
@@ -767,6 +875,10 @@ function Garage(props: {
       const i = CARS.findIndex((c) => c.id === props.carId);
       if (e.code === 'ArrowRight') props.setCarId(CARS[(i + 1) % CARS.length].id);
       if (e.code === 'ArrowLeft') props.setCarId(CARS[(i - 1 + CARS.length) % CARS.length].id);
+      if (e.code === 'KeyT' && props.mode !== 'cup') {
+        const t = RACE_TRACKS.indexOf(props.trackId);
+        props.setTrackId(RACE_TRACKS[(t + 1) % RACE_TRACKS.length]);
+      }
       const m = MODES.findIndex((x) => x.id === props.mode);
       if (e.code === 'ArrowDown') {
         e.preventDefault();
@@ -793,6 +905,7 @@ function Garage(props: {
           <span className="ir-wallet__left">{save.left === null ? 'Unlimited races today' : racesWord(save.left)}</span>
         </p>
       )}
+      <img key={car.id} className="ir-hero" src={carArt(car.id)} alt="" />
       <div className="ir-carinfo">
         <p className="ir-carinfo__class" style={{ background: car.paint, color: car.paint === '#1a1b1e' ? '#fff' : undefined }}>{st.name}</p>
         <h2>{car.name}</h2>
@@ -811,7 +924,7 @@ function Garage(props: {
                 key={c.id} type="button" role="radio" aria-checked={c.id === props.carId}
                 className={`ir-carbtn${c.id === props.carId ? ' is-on' : ''}`} onClick={() => props.setCarId(c.id)}
               >
-                <span className="ir-carbtn__swatch" style={{ background: `linear-gradient(135deg, ${c.paint} 60%, ${c.trim} 60%)` }} />
+                <img className="ir-carbtn__art" src={carArt(c.id, true)} alt="" style={{ borderColor: c.paint }} />
                 {c.name}
               </button>
             ))}
@@ -831,10 +944,24 @@ function Garage(props: {
           ))}
         </div>
         {mode === 'cup' && <CupRoad won={won} run={run} pick={pick} setPick={props.setPick} />}
+        {mode !== 'cup' && (
+          <div className="ir-tracks" role="radiogroup" aria-label="Choose a track">
+            {RACE_TRACKS.map((t, i) => (
+              <button
+                key={t} type="button" role="radio" aria-checked={t === trackId} className={`ir-track${t === trackId ? ' is-on' : ''}`}
+                onClick={() => props.setTrackId(t)} style={{ animationDelay: `${i * 0.06}s` }}
+              >
+                <img src={lookFor(t).picture} alt="" />
+                <span>{trackName(t)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {mode !== 'cup' && <p className="ir-modeinfo">{lookFor(trackId).about}</p>}
         {mode === 'trial' && (
           <p className="ir-modeinfo">
-            ⏱️ Best lap on {props.trackName}: <b>{save?.laps?.testyard ? clock(save.laps.testyard / STEPS_PER_SECOND) : 'none yet'}</b>
-            {save?.laps?.testyard ? ' · race your ghost!' : ' · set one and your ghost races you next time'}
+            ⏱️ Best lap on {trackName(trackId)}: <b>{best ? clock(best / STEPS_PER_SECOND) : 'none yet'}</b>
+            {best ? ' · race your ghost!' : ' · set one and your ghost races you next time'}
           </p>
         )}
         {mode === 'elim' && <p className="ir-modeinfo">💥 The last car is knocked out at 30 s, then every 20 s, then every 10 s. Be the last car running!</p>}
@@ -846,7 +973,7 @@ function Garage(props: {
               ? DONE_TODAY
               : mode === 'cup'
                 ? `${carryOn ? 'Carry on' : 'Race'}: ${cupById(pick.cup)?.name ?? 'Cup'} · ${TIERS[pick.tier].name}`
-                : `${MODES.find((m) => m.id === mode)?.name ?? 'Race'} · ${props.trackName}`}
+                : `${MODES.find((m) => m.id === mode)?.name ?? 'Race'} · ${trackName(trackId)}`}
           <small>
             {mode === 'cup' && carryOn && run
               ? `Race ${run.race + 1} of ${RACES_A_CUP} · ${carById(run.grid[CUP_YOU] ?? props.carId).name}`
@@ -854,7 +981,7 @@ function Garage(props: {
           </small>
         </button>
         <p className="ir-keys kb-hint">
-          <kbd>↑</kbd> <kbd>↓</kbd> race · <kbd>←</kbd> <kbd>→</kbd> car · <kbd>Enter</kbd> go · in the race: <kbd>Shift</kbd> slide · <kbd>B</kbd> nitro · <kbd>Space</kbd> fire
+          <kbd>↑</kbd> <kbd>↓</kbd> race · <kbd>←</kbd> <kbd>→</kbd> car · <kbd>T</kbd> track · <kbd>Enter</kbd> go · in the race: <kbd>Shift</kbd> slide · <kbd>B</kbd> nitro · <kbd>Space</kbd> fire
         </p>
         <button type="button" className="ir-glass ir-guidebtn" onClick={props.onGuide} disabled={props.starting || !save}>
           <ChiefFace size={28} /> Practise with Chief
@@ -884,7 +1011,8 @@ function CupRoad({ won, run, pick, setPick }: { won: CupsWon; run: CupRun | null
       <div className="ir-cuproad__cups">
         {CUPS.map((c, ci) => (
           <div key={c.id} className={`ir-cup${pick.cup === c.id ? ' is-picked' : ''}`} style={{ animationDelay: `${ci * 0.07}s` }}>
-            <span className="ir-cup__name"><span aria-hidden="true">{c.icon}</span> {c.name}</span>
+            <img className="ir-cup__art" src={cupArt(c.id, true)} alt="" />
+            <span className="ir-cup__name">{c.name}</span>
             <span className="ir-cup__tiers">
               {TIERS.map((t, ti) => {
                 const got = (won[c.id] ?? 0) > ti;
@@ -909,7 +1037,7 @@ function CupRoad({ won, run, pick, setPick }: { won: CupsWon; run: CupRun | null
           </div>
         ))}
         <div className={`ir-crown${crown ? ' is-won' : ''}`} title="Gold in all 4 cups: the Iron Crown">
-          <span aria-hidden="true">👑</span>
+          <img className="ir-crown__art" src={cupArt('crown', true)} alt="" />
           <small>Iron Crown</small>
         </div>
       </div>
@@ -960,13 +1088,18 @@ function WeaponSlot({ hud }: { hud: Hud }) {
   return (
     <div className={`ir-weapon${hud.spinning ? ' is-spinning' : ''}${wp ? ' is-armed' : ''}`} aria-live="polite">
       <span className="ir-weapon__icon" key={hud.spinning ? spinAt : (wp?.id ?? 'none')}>
-        {hud.spinning ? WEAPONS[spinAt % WEAPONS.length].icon : wp ? wp.icon : '·'}
+        {hud.spinning ? <WeaponIcon id={WEAPONS[spinAt % WEAPONS.length].id} /> : wp ? <WeaponIcon id={wp.id} /> : '·'}
       </span>
       {wp && hud.count > 1 && <b className="ir-weapon__count">×{hud.count}</b>}
       <span className="ir-weapon__name">{hud.spinning ? 'Rolling…' : wp ? wp.name : 'Smash a ? crate'}</span>
       {wp && <span className="ir-weapon__key kb-hint"><kbd>Space</kbd>{wp.id === 'oil' && <> · <kbd>↓</kbd>+<kbd>Space</kbd> armour</>}</span>}
     </div>
   );
+}
+
+function WeaponIcon({ id }: { id: string }) {
+  const src = weaponArt(id);
+  return src ? <img src={src} alt="" /> : <>{WEAPONS.find((w) => w.id === id)?.icon}</>;
 }
 
 function RaceHud({ hud, shout, race, you, controls, mode, ghost }: {
@@ -1192,7 +1325,11 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
           {Array.from({ length: cupWon ? 70 : 40 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 10) * 0.12}s`, background: ['#ff4d4d', '#ffd43b', '#4dabf7', '#69db7c', '#e599f7'][i % 5] }} />)}
         </div>
       )}
-      {cupWon && cup && <div className="ir-trophy" aria-hidden="true" style={{ '--medal': TIERS[cup.tier].colour } as React.CSSProperties}>🏆</div>}
+      {cupWon && cup && (
+        <div className="ir-trophy" aria-hidden="true" style={{ '--medal': TIERS[cup.tier].colour } as React.CSSProperties}>
+          <img src={cupArt(cup.cup)} alt="" />
+        </div>
+      )}
       {mode === 'guide' ? (
         <div className="ir-chief ir-chief--big"><ChiefFace size={96} /></div>
       ) : mode === 'trial' ? (
