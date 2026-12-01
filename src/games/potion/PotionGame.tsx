@@ -289,13 +289,14 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     }
   }, [decorTip, say]);
 
-  // Slow speed: say so once each time the magic runs out.
+  // Slow speed: say so once each time the magic runs out. Not on a full day: there are no bubbles left to answer
+  // (James, 1 Dec 2026).
   const slow = !!shop && shop.magic <= 0 && shop.kinds > 0;
   const saidSlow = useRef(false);
   useEffect(() => {
-    if (slow && !saidSlow.current && !guideOn) say(SAY_SLOW);
+    if (slow && !saidSlow.current && !guideOn && !dayFull) say(SAY_SLOW);
     saidSlow.current = slow;
-  }, [slow, guideOn, say]);
+  }, [slow, guideOn, dayFull, say]);
 
   const buy = (action: ShopAction) => {
     if (!shop) return;
@@ -526,7 +527,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           </div>
           {wide && step && (
             <p className={`ps-next ps-next--panel${lit('shop')}`}>
-              <span>{nextStepLine(step)}</span>
+              <span>{nextStepLine(step, dayFull)}</span>
               {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
               {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => setConfirmShop(true)}>Open it</button>}
             </p>
@@ -600,7 +601,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       {!wide && <div className="ps-bottom">
         {step && (
           <p className={`ps-next${lit('shop')}`}>
-            <span>{nextStepLine(step)}</span>
+            <span>{nextStepLine(step, dayFull)}</span>
             {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
             {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => setConfirmShop(true)}>Open it</button>}
           </p>
