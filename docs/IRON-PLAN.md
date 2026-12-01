@@ -1,6 +1,6 @@
 # Iron Thunder: plan
 
-**Status: Stage 1 (this plan) written 1 Dec 2026, branch `claude/iron-plan`; nothing built yet.** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
+**Status: Stage 1 (this plan) merged 1 Dec 2026 (PR #1104); nothing built yet. Next: Stage 2, the engine (prompt `docs/prompts/iron-s2.md`).** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
 
 **Iron Thunder** is a loud kart-style racing game with heavy cars: rally hatches, muscle cars, monster trucks and big rigs smashing round industrial tracks. Powerslide for flame boosts, nail the launch start, draft behind rivals, grab weapon crates and answer a maths question to arm a weapon.
 
