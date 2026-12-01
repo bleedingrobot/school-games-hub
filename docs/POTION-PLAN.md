@@ -129,7 +129,7 @@ pay back more slowly and the milestones matter):
 ## 5. Design (docs/game-guide/1-design.md)
 
 1. **Big goal:** build a Floating tower (about 6 weeks for a typical pupil). After that: more new shops for the Grand wizard badges and
-   shop decorations bought with moonstones (**not built**). Live since: Coins a second and Most moonstones boards, the Potion Shop Trophy and class quests (section 7).
+   shop decorations and shop fronts bought with moonstones (**not built**, planned in POTION-DECOR-PLAN.md; spending never slows the shop because speed comes from moonstones earned). Live since: Coins a second and Most moonstones boards, the Potion Shop Trophy and class quests (section 7).
 2. **Season game?** No. Power piles up, but nobody is compared on it (no coins board), so late joiners don't fall behind anyone.
    The shop is kept for good; opening a new shop is the game's own reset (James chose this, 28 Nov).
 3. **Play a day:** no limit (it's maths practice). Hub points are capped (below). No Unlimited turns switch needed.
@@ -204,7 +204,7 @@ buy and an "All makers" button sit at the bottom. Upright screens use their own 
 | H.4 | Guide for new players (Pip the cat), next-step line, first-time tips, teacher column; switch on | LIVE 29 Nov (PR #999, switched on for every class in #1000) |
 | H.5 | Wizard's challenge | LIVE 29 Nov (PR #1001) |
 | H.5 | Painted art (ComfyUI on JamesGaming), Bella voice, music | LIVE 29 Nov (PR #999) |
-| H.5 | Moonstone decorations | **not built** |
+| H.5 | Moonstone decorations, and shop fronts to buy with moonstones | **not built**: planned in [POTION-DECOR-PLAN.md](POTION-DECOR-PLAN.md) |
 | H.4 | Teacher "reset a pupil's shop" button | **not built** |
 
 **Added after the plan (all live):**
