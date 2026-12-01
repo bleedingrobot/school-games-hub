@@ -45,6 +45,10 @@ describe('question box', () => {
     expect(screen.getByRole('img', { name: 'Timed question' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Not timed' })).toBeInTheDocument();
     expect(screen.getByText('No clock on these. Take your time!')).toBeInTheDocument();
+    // A server-marked game (Archery) sends the ladder skill, not the key, and still gets the clock.
+    const served = render(<QuestionModal question={{ ...question({ id: 4, factKey: undefined }), ladderSkill: 'bedmas' } as Question} title="Served" onSubmit={onSubmit} onDone={onDone} />);
+    expect(await served.findAllByRole('img', { name: 'Not timed' })).toHaveLength(2);
+    served.unmount();
     untimedBox.unmount();
     await user.click(screen.getByRole('button', { name: '5' }));
     await user.click(screen.getByRole('button', { name: '9' }));

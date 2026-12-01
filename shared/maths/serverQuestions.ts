@@ -14,6 +14,7 @@ import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '..
 import { isFocusKey, solveParts, type MathsFocus } from './focus';
 import type { FactStats } from './leitner';
 import type { Question } from './skillPack';
+import { ladderSkillOf } from './untimed';
 
 function hashSeed(text: string): number {
   let h = 0x811c9dc5;
@@ -47,6 +48,8 @@ export interface PublicQuestion {
   input?: 'whole' | 'decimal';
   maxLength?: number;
   figure?: Figure;
+  /** The ladder skill (not the key, which could give the answer away), so the question box shows timed or untimed. */
+  ladderSkill?: string;
 }
 
 export function publicQuestion(q: Question, slot: number): PublicQuestion {
@@ -60,6 +63,7 @@ export function publicQuestion(q: Question, slot: number): PublicQuestion {
     ...(q.input ? { input: q.input } : {}),
     ...(q.maxLength ? { maxLength: q.maxLength } : {}),
     ...(q.figure ? { figure: q.figure } : {}),
+    ...(ladderSkillOf(q.factKey) ? { ladderSkill: ladderSkillOf(q.factKey) } : {}),
   };
 }
 

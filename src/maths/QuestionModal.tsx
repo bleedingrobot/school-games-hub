@@ -52,12 +52,16 @@ const refreshSwitches = () =>
   import('../lib/supabase')
     .then(({ supabase }) => timingModule?.refreshTiming(() => supabase.rpc('ladder_timing_list')))
     .catch(() => undefined);
-const timingOf = (key: string | undefined): Timing | null =>
-  !key || !timingModule?.isLadderKey(key) ? null : timingModule.isUntimed(key) ? 'untimed' : 'timed';
-const useTiming = (key: string | undefined): Timing | null => {
+const timingOf = (key: string | undefined, skill: string | undefined): Timing | null => {
+  if (!timingModule) return null;
+  // A server-marked game sends the ladder skill instead of the key (the key could give the answer away).
+  if (skill) return timingModule.isSkillUntimed(skill) ? 'untimed' : 'timed';
+  return !key || !timingModule.isLadderKey(key) ? null : timingModule.isUntimed(key) ? 'untimed' : 'timed';
+};
+const useTiming = (key: string | undefined, skill: string | undefined): Timing | null => {
   const [, loaded] = useState(0);
   useEffect(() => {
-    if (!key) return;
+    if (!key && !skill) return;
     let live = true;
     void loadTimingModule()
       .then(() => {
@@ -68,8 +72,8 @@ const useTiming = (key: string | undefined): Timing | null => {
     return () => {
       live = false;
     };
-  }, [key]);
-  return timingOf(key);
+  }, [key, skill]);
+  return timingOf(key, skill);
 };
 
 /** The timing of the last ladder question shown, so the first one after a change can say so. */
@@ -514,7 +518,8 @@ export function QuestionModal({
   const [trouble, setTrouble] = useState('');
   const [hint, setHint] = useState<ReturnType<typeof hintFor> | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
-  const timing = useTiming((question as ShownQuestion & { factKey?: string }).factKey);
+  const shownKeys = question as ShownQuestion & { factKey?: string; ladderSkill?: string };
+  const timing = useTiming(shownKeys.factKey, shownKeys.ladderSkill);
   const untimed = timing === 'untimed';
   // The first ladder question after a change between timed and untimed says so, for a few seconds.
   const [cue, setCue] = useState<Timing | null>(null);
