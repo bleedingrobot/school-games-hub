@@ -112,6 +112,15 @@ describe('question box', () => {
     expect(panel).toBeTruthy();
     // Typing the note never types into the answer.
     expect(screen.getByRole('dialog').querySelector('.question__blank')?.textContent).toBe('?');
+    // With the scribble pad open too, the next question still shows one feedback panel, not one more each time (1 Dec 2026).
+    cleanup();
+    localStorage.setItem('sgh-scribble-open', '1');
+    const modal = (id: number) => (
+      <QuestionModal question={question({ id })} title="Mana Well" onSubmit={() => ({ correct: true, fact: '', boxBefore: 0, boxAfter: 1 })} onDone={() => {}} scribble />
+    );
+    const both = render(modal(8));
+    for (const id of [9, 10]) both.rerender(modal(id));
+    expect(screen.getAllByRole('region', { name: 'Feedback on this question' })).toHaveLength(1);
     setFeedbackSink(null);
     localStorage.clear();
     // A ? inside words (a coordinate, "Now at (7, ?)") is the answer box too.
