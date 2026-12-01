@@ -1,0 +1,12 @@
+{
+ "card": 1, "landing": 1,
+ "car-mudlark": 1, "car-sandflea": 2, "car-barebones": 1, "car-inferno": 2, "car-chromedome": 2, "car-nighthawk": 1,
+ "car-bigstomp": 1, "car-roadtitan": 1, "car-hookjaw": 1,
+ "track-scrapyard": 2, "track-foundry": 2, "track-canyon": 1, "track-docks": 2,
+ "sky-scrapyard": 1, "sky-foundry": 2, "sky-canyon": 2, "sky-docks": 1,
+ "loading-scrapyard": 2, "loading-foundry": 1, "loading-canyon": 1, "loading-docks": 2,
+ "podium": 1, "chief": 2,
+ "weapon-oil": 2, "weapon-missile": 2, "weapon-ball": 2, "weapon-turbo": 2, "weapon-hook": 2,
+ "weapon-scrambler": 1, "weapon-crusher": 2, "weapon-drone": 2, "weapon-emp": 1, "weapon-girder": 2,
+ "cup-scrap": 1, "cup-furnace": 1, "cup-dust": 2, "cup-harbour": 1, "cup-crown": 1
+}
