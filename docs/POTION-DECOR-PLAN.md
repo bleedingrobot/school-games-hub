@@ -1,6 +1,6 @@
 # Potion Shop: moonstone decorations and shop fronts (plan)
 
-**Status (1 Dec 2026): plan only, nothing built.** This is the last missing piece of stage H.5 in
+**Status (1 Dec 2026): plan only, nothing built. James answered section 9 on 1 Dec: looks only, fixed spots, dearer prices (doubled), his list for now.** This is the last missing piece of stage H.5 in
 [POTION-PLAN.md](POTION-PLAN.md). Read that plan and [game-guide/README.md](game-guide/README.md) before building.
 
 ## The short version
@@ -46,35 +46,36 @@ Pip's words: "Spending moonstones never slows your shop. Your speed comes from e
 
 ## 2. The decorations
 
-Prices go up so the first new shop (at least 10 moonstones) buys one or two, and something new is always a few shops away.
+Prices go up so the first new shop (at least 10 moonstones) buys the first one, and something new is always a few shops away.
+Prices are doubled from the first draft (James, 1 Dec: dearer), so the full set is a whole-year goal.
 Simulator (`node scripts/potion-sim.mjs`, 35 sessions in a term), moonstones earned by the end of term:
 
 | Pupil | Earned in a term | Decorations they could own (cheapest first) |
 |---|---|---|
-| Typical: 4 a minute, 80% right | about 1,600 | 14 of 16 |
-| 2 a minute, 60% right | about 370 | 9 of 16 |
-| Keen | several thousand | all 16 |
+| Typical: 4 a minute, 80% right | about 1,600 | 11 of 16 |
+| 2 a minute, 60% right | about 370 | 7 of 16 |
+| Keen | several thousand | most or all |
 
-All 16 together cost 2,670 moonstones, so a typical pupil finishes the set early in their second term.
+All 16 together cost 5,340 moonstones, so a typical pupil finishes the set during the year (moonstones about double with each new shop).
 
 | # | Id | Decoration | Costs | Where in the room | Moves? |
 |---|---|---|---|---|---|
-| 1 | `cushion` | Pip's cushion: a fat purple cushion; Pip naps on it between tips | 5 | floor by the hearth, left | Pip breathes |
-| 2 | `lanterns` | Star lanterns strung along the beams | 10 | top, across the beams | gentle glow |
-| 3 | `rug` | Moon-and-stars rug | 15 | middle of the floor, in front | no |
-| 4 | `jelly` | Glowing jellyfish jar | 20 | top of the left cabinet | slow pulse |
-| 5 | `owl` | Sleepy owl on a perch | 30 | left wall, above the door | blinks |
-| 6 | `chandelier` | Crystal chandelier | 40 | top middle, in front of the chimney | sparkle |
-| 7 | `clock` | Moon clock with turning moons | 50 | middle of the mantelpiece | moons turn |
-| 8 | `fountain` | Little potion fountain | 75 | floor, right of the hearth | bubbles |
-| 9 | `fireflies` | Fireflies (whole room) | 100 | drifting over the floor | drift |
-| 10 | `starmap` | Star map on the wall | 125 | chimney wall, right | twinkle |
-| 11 | `dragon` | Snoozing baby dragon | 150 | on the hearth stones | snores smoke |
-| 12 | `broom` | Enchanted broom | 200 | floor, sweeping slowly | sweeps |
-| 13 | `books` | Floating spell books | 250 | above the right shelves | bob |
-| 14 | `rainbowfire` | Rainbow fire (the fireplace burns in colours) | 350 | the fireplace | colours shift |
-| 15 | `nightsky` | Night-sky ceiling | 500 | the ceiling, behind the beams | twinkle |
-| 16 | `goldcauldron` | Golden cauldron (the big bubble cauldron turns gold) | 750 | the big cauldron | gold bubbles |
+| 1 | `cushion` | Pip's cushion: a fat purple cushion; Pip naps on it between tips | 10 | floor by the hearth, left | Pip breathes |
+| 2 | `lanterns` | Star lanterns strung along the beams | 20 | top, across the beams | gentle glow |
+| 3 | `rug` | Moon-and-stars rug | 30 | middle of the floor, in front | no |
+| 4 | `jelly` | Glowing jellyfish jar | 40 | top of the left cabinet | slow pulse |
+| 5 | `owl` | Sleepy owl on a perch | 60 | left wall, above the door | blinks |
+| 6 | `chandelier` | Crystal chandelier | 80 | top middle, in front of the chimney | sparkle |
+| 7 | `clock` | Moon clock with turning moons | 100 | middle of the mantelpiece | moons turn |
+| 8 | `fountain` | Little potion fountain | 150 | floor, right of the hearth | bubbles |
+| 9 | `fireflies` | Fireflies (whole room) | 200 | drifting over the floor | drift |
+| 10 | `starmap` | Star map on the wall | 250 | chimney wall, right | twinkle |
+| 11 | `dragon` | Snoozing baby dragon | 300 | on the hearth stones | snores smoke |
+| 12 | `broom` | Enchanted broom | 400 | floor, sweeping slowly | sweeps |
+| 13 | `books` | Floating spell books | 500 | above the right shelves | bob |
+| 14 | `rainbowfire` | Rainbow fire (the fireplace burns in colours) | 700 | the fireplace | colours shift |
+| 15 | `nightsky` | Night-sky ceiling | 1000 | the ceiling, behind the beams | twinkle |
+| 16 | `goldcauldron` | Golden cauldron (the big bubble cauldron turns gold) | 1500 | the big cauldron | gold bubbles |
 
 - **Fixed places, no dragging.** Each decoration has one spot, like the makers' `SPOTS`: wide `x/y/h` and upright
   `px/py/ph`. The spots above avoid the makers' spots in `PotionGame.tsx` and the makers list that covers the right
@@ -94,20 +95,20 @@ across a whole year.
 | # | Id | Shop front | Costs | The idea |
 |---|---|---|---|---|
 | 1 | `workshop` | Wizard's workshop | free | today's room: wooden floor, stone fireplace, two potion shelves |
-| 2 | `cottage` | Mushroom cottage | 60 | a cosy shop inside a giant toadstool in the forest, round windows, glowing mushrooms |
-| 3 | `lighthouse` | Lighthouse shop | 150 | a round room at the top of a seaside lighthouse, the lamp turning, waves through the windows |
-| 4 | `lodge` | Snowy mountain lodge | 300 | a log lodge high in the mountains, snow falling outside, a roaring fire |
-| 5 | `bazaar` | Crystal bazaar | 500 | a desert market hall of glowing crystals and silk awnings, sunset through arches |
-| 6 | `reef` | Bubble reef shop | 800 | a glass dome on the sea floor, fish and whales swimming past, coral shelves |
-| 7 | `castle` | Cloud castle | 1,200 | a grand hall in a castle on the clouds, golden pillars, a rainbow through tall windows |
-| 8 | `observatory` | Star observatory | 2,000 | a crystal-domed shop floating in space, planets and a galaxy wheeling overhead |
+| 2 | `cottage` | Mushroom cottage | 120 | a cosy shop inside a giant toadstool in the forest, round windows, glowing mushrooms |
+| 3 | `lighthouse` | Lighthouse shop | 300 | a round room at the top of a seaside lighthouse, the lamp turning, waves through the windows |
+| 4 | `lodge` | Snowy mountain lodge | 600 | a log lodge high in the mountains, snow falling outside, a roaring fire |
+| 5 | `bazaar` | Crystal bazaar | 1000 | a desert market hall of glowing crystals and silk awnings, sunset through arches |
+| 6 | `reef` | Bubble reef shop | 1600 | a glass dome on the sea floor, fish and whales swimming past, coral shelves |
+| 7 | `castle` | Cloud castle | 2,400 | a grand hall in a castle on the clouds, golden pillars, a rainbow through tall windows |
+| 8 | `observatory` | Star observatory | 4,000 | a crystal-domed shop floating in space, planets and a galaxy wheeling overhead |
 
 - **Progressively more impressive:** each step adds size, light and magic: snug and wooden (1, 2), then big views (3, 4),
   then glowing and rare places (5, 6), then grand (7, 8). The two dearest get extra motion (clouds drifting, stars wheeling),
   done with CSS layers like the decorations.
-- **Prices** sit alongside the decorations: 4,950 for all 7 to buy. A typical pupil (about 1,600 earned in their first term,
-  more each term after because moonstones double with each new shop) can have the cottage and lighthouse plus most
-  decorations in term 1, and reaches the observatory during the year. A keen pupil gets there in a term or two.
+- **Prices** sit alongside the decorations: 10,020 for all 7 to buy (doubled, James 1 Dec). A typical pupil (about 1,600
+  earned in their first term, more each term after because moonstones double with each new shop) can have the cottage and
+  some decorations in term 1, and the observatory is a whole-year goal. A keen pupil gets there in about two terms.
 - **One layout for every front.** Every painting keeps the workshop's layout: the floor where the makers stand, a back wall
   with a hearth or centre-piece in the middle, shelves or alcoves left and right, a ceiling at the top. Then the makers'
   `SPOTS` and the decoration spots work in every front without a new table for each. Paint them with img2img or a depth
@@ -177,11 +178,10 @@ across a whole year.
 | D.3 | Paintings and spots, motion, Pip's tip and Bella clip, achievements migration, What's new line | no |
 | D.4 | Shop fronts: `fronts`/`front`, `front` and `show` actions, Shop fronts tab, moving-in moment, 7 paintings, 2 achievements | no |
 
-## 9. For James to check
+## 9. James's answers (1 Dec 2026)
 
-1. **Looks only?** Recommended yes. The other choice is small perks (for example the dragon makes the fire warmer: +5%
-   magic), but that brings back "spending changes speed" in a new way.
-2. **Fixed spots?** Recommended yes (no dragging): simpler on iPads and phones, and every room still looks good.
-3. **Prices** (5 to 750, 2,670 for all): a typical pupil owns 14 of 16 by the end of term. Cheaper or dearer?
-4. **Shop front prices** (60 to 2,000, 4,950 for all 7): a typical pupil reaches the observatory during the year. Right pace?
-5. **The 16 decorations and 8 shop fronts**: swap any for pupils' own ideas? (A design-challenge sheet could collect them.)
+1. **Looks only.** No perks: decorations and shop fronts never change speed or coins.
+2. **Fixed spots.** No dragging.
+3. **Dearer.** Every price doubled from the first draft: decorations 10 to 1,500 (5,340 for all 16), shop fronts 120 to
+   4,000 (10,020 for all 7).
+4. **His list for now.** Build the 16 decorations and 8 shop fronts above; pupils' ideas can come later.
