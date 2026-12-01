@@ -739,7 +739,8 @@ export function QuestionModal({
       >
       {showFeedback &&
         (feedbackOpen ? (
-          <FeedbackPanel key={question.id} sink={feedbackSink} item={feedbackItem} onCollapse={() => setFeedback(false)} />
+          // Its own key, never the pad's: two siblings with one key left the old panel behind on every question (1 Dec 2026).
+          <FeedbackPanel key={`feedback-${question.id}`} sink={feedbackSink} item={feedbackItem} onCollapse={() => setFeedback(false)} />
         ) : (
           <button type="button" className="feedback-tab" onPointerDown={(e) => e.preventDefault()} onClick={() => setFeedback(true)}>
             <span aria-hidden="true">💬</span> Feedback
@@ -880,7 +881,7 @@ export function QuestionModal({
       </div>
       {showPad &&
         (padOpen ? (
-          <ScribblePad key={question.id} onCollapse={() => setPad(false)} />
+          <ScribblePad key={`pad-${question.id}`} onCollapse={() => setPad(false)} />
         ) : (
           <button type="button" className="scribble-tab" onPointerDown={(e) => e.preventDefault()} onClick={() => setPad(true)}>
             <span aria-hidden="true">✏️</span> Scribble
