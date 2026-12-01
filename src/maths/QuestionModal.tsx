@@ -24,6 +24,7 @@ import { choiceForKey, useQuestionKeys } from './questionKeys';
 import { countAnswer, helpCancelled, helpKnownFacts, helpOpened, noteQuestion, questionOpened, spendSkip, spotFromTitle, STREAK_FROM, useSkipRule } from './questionLog';
 import { ScribblePad } from './ScribblePad';
 import { FeedbackPanel } from './FeedbackPanel';
+import { TimingClock, type Timing } from './TimingClock';
 import { useFeedbackSink } from './questionFeedback';
 import './maths.css';
 
@@ -34,29 +35,46 @@ const MAX_DIGITS = 3;
 const PAD_KEY = 'sgh-scribble-open';
 
 /**
- * Untimed ladder skills (shared/maths/untimed.ts) say so under the question (James, 1 Dec 2026): "Speed doesn't matter for
- * this question, take your time." The list is loaded on first use, so the ladder isn't pulled into every game's bundle.
+ * Timed or not (James, 2 Dec 2026): every ladder question shows a clock badge, a clock for timed and a crossed-out clock for
+ * untimed, and the first question after a change between the two says so. Untimed skills also say "take your time" under the
+ * question (1 Dec 2026). The defaults are in shared/maths/untimed.ts and a school admin switches skills on Admin -> Ladder
+ * timing; the list is loaded on first use (so the ladder isn't pulled into every game's bundle), the switches at most once a minute.
  */
-let untimedCheck: ((key: string) => boolean) | null = null;
-let untimedLoad: Promise<void> | null = null;
-const loadUntimed = () =>
-  (untimedLoad ??= import('../../shared/maths/untimed')
+let timingModule: typeof import('../../shared/maths/untimed') | null = null;
+let timingLoad: Promise<void> | null = null;
+const loadTimingModule = () =>
+  (timingLoad ??= import('../../shared/maths/untimed')
     .then((m) => {
-      untimedCheck = (key) => m.isUntimed(key);
+      timingModule = m;
     })
     .catch(() => undefined));
-const useUntimed = (key: string | undefined) => {
+const refreshSwitches = () =>
+  import('../lib/supabase')
+    .then(({ supabase }) => timingModule?.refreshTiming(() => supabase.rpc('ladder_timing_list')))
+    .catch(() => undefined);
+const timingOf = (key: string | undefined): Timing | null =>
+  !key || !timingModule?.isLadderKey(key) ? null : timingModule.isUntimed(key) ? 'untimed' : 'timed';
+const useTiming = (key: string | undefined): Timing | null => {
   const [, loaded] = useState(0);
   useEffect(() => {
-    if (!key || untimedCheck) return;
+    if (!key) return;
     let live = true;
-    void loadUntimed().then(() => live && loaded((n) => n + 1));
+    void loadTimingModule()
+      .then(() => {
+        if (live) loaded((n) => n + 1);
+        return refreshSwitches();
+      })
+      .then(() => live && loaded((n) => n + 1));
     return () => {
       live = false;
     };
   }, [key]);
-  return !!key && !!untimedCheck?.(key);
+  return timingOf(key);
 };
+
+/** The timing of the last ladder question shown, so the first one after a change can say so. */
+let lastTiming: Timing | null = null;
+const CUE_MS = 4000;
 
 const FEEDBACK_KEY = 'sgh-feedback-open';
 const readOpen = (key: string) => {
@@ -496,7 +514,19 @@ export function QuestionModal({
   const [trouble, setTrouble] = useState('');
   const [hint, setHint] = useState<ReturnType<typeof hintFor> | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
-  const untimed = useUntimed((question as ShownQuestion & { factKey?: string }).factKey);
+  const timing = useTiming((question as ShownQuestion & { factKey?: string }).factKey);
+  const untimed = timing === 'untimed';
+  // The first ladder question after a change between timed and untimed says so, for a few seconds.
+  const [cue, setCue] = useState<Timing | null>(null);
+  useEffect(() => {
+    if (!timing) return;
+    const changed = lastTiming !== null && lastTiming !== timing;
+    lastTiming = timing;
+    if (!changed) return;
+    setCue(timing);
+    const t = window.setTimeout(() => setCue(null), CUE_MS);
+    return () => window.clearTimeout(t);
+  }, [timing, question.id]);
   const help = helpKind(question);
   // "Less than 90° is ?": the picture names must not come with the same words as the clue.
   const clueQuestion = /^(Between|Less|More|Exactly)/.test(question.parts[0] ?? '') && /kind of angle/i.test(question.prompt ?? '');
@@ -786,6 +816,26 @@ export function QuestionModal({
         <h2 id={titleId} className="question__title">
           {title}
         </h2>
+        {timing && (
+          <div className="qclock" data-timing={timing} data-cue={cue ? true : undefined} key={`clock-${question.id}`}>
+            <span
+              className="qclock__badge"
+              role="img"
+              aria-label={timing === 'timed' ? 'Timed question' : 'Not timed'}
+              title={timing === 'timed' ? 'Timed: quick answers count' : 'Not timed: take your time'}
+            >
+              <TimingClock timing={timing} />
+              <span className="qclock__word" aria-hidden="true">
+                {timing === 'timed' ? 'Timed' : 'No timer'}
+              </span>
+            </span>
+            {cue && (
+              <span className="qclock__cue" role="status">
+                {cue === 'timed' ? 'These ones are timed. Quick answers count!' : 'No clock on these. Take your time!'}
+              </span>
+            )}
+          </div>
+        )}
         {note && <p className="question__note">{note}</p>}
         {/* The picture and Help me: above the question on phones, beside it on wide screens (James, 26 Nov 2026: "a little
             wider, rather than longer"), so the answer stays in view. Both wrappers are display: contents when stacked. */}

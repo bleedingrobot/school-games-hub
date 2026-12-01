@@ -309,7 +309,7 @@ export function TeacherMaths() {
   );
 }
 
-/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Pulse, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), Term dates, End of year, Question feedback. */
+/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Pulse, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), Term dates, End of year, Question feedback, Ladder timing. */
 export function TeacherAdmin() {
   const { profile } = useAuth();
   if (profile?.school_admin !== true) {
@@ -354,6 +354,9 @@ export function TeacherAdmin() {
         </NavLink>
         <NavLink to="/teacher/admin/feedback" className="teacher-subtabs__tab">
           Question feedback
+        </NavLink>
+        <NavLink to="/teacher/admin/timing" className="teacher-subtabs__tab">
+          Ladder timing
         </NavLink>
       </nav>
       <Suspense fallback={<div className="loading" role="status" data-page-loading>Loading…</div>}>

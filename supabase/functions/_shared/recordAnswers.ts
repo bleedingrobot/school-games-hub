@@ -3,11 +3,14 @@ import { groupByPack } from '../../../shared/maths/focus';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import { makePlaceSyncer } from '../../../shared/maths/syncPlace';
 import { quickMsForKey, SLOW_KEYS } from '../../../shared/maths/slow';
-import { isUntimed, UNTIMED_MS } from '../../../shared/maths/untimed';
+import { isUntimed, refreshTiming, UNTIMED_MS } from '../../../shared/maths/untimed';
 import { countForFocuses } from './focusResults';
 
 /** The one thing of the database client this needs, so a test can stand in for it. */
 export type RpcWithData = (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { code?: string } | null }>;
+
+/** Loads the skills switched on Admin → Ladder timing (at most once a minute), so every game times a skill the same way. */
+export const loadTiming = (rpc: RpcWithData) => refreshTiming(() => rpc('ladder_timing_list', {}));
 
 /** A UUID made from text: the same text always gives the same id, so a save sent twice is one batch. */
 export async function batchIdFor(text: string): Promise<string> {
@@ -67,6 +70,7 @@ export async function recordPackAnswers(
   answers: readonly FactAnswer[],
   from: string,
 ): Promise<{ saved: number; error: string | null }> {
+  await loadTiming(rpc);
   let saved = 0;
   let failed: string | null = null;
   for (const { kind, answers: group, quickMs } of quickGroups(pack, answers)) {
@@ -113,6 +117,7 @@ export async function recordMathsAnswers(
   // A right answer faster than this is saved but is not quick (S14, shared/juniorQuick.ts). Left out: no floor.
   minMs?: number,
 ): Promise<Recorded> {
+  await loadTiming(rpc);
   const result: Recorded = { saved: 0, failed: 0 };
   for (const [pack, all] of groupByPack(answers)) {
     for (const { kind, answers: group, quickMs: groupQuick } of quickGroups(pack, all, quickMs)) {

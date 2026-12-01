@@ -41,6 +41,156 @@
   font-size: 1.15rem;
   text-align: center;
 }
+/* Timed or not (James, 2 Dec 2026): a clock badge in the box's top corner, amber with a sweeping hand when timed, a teal
+   crossed-out clock when it isn't, and a bubble on the first question after a change between the two. */
+.question {
+  position: relative;
+}
+.qclock {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.qclock__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  pointer-events: auto;
+  animation: qclock-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.qclock[data-timing='timed'] .qclock__badge {
+  background: #fef3c7;
+  color: #92400e;
+  box-shadow: 0 0 0 2px #f59e0b inset;
+}
+.qclock[data-timing='untimed'] .qclock__badge {
+  background: #ccfbf1;
+  color: #115e59;
+  box-shadow: 0 0 0 2px #14b8a6 inset;
+}
+.qclock__icon {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+.qclock__face {
+  fill: #fff;
+  stroke: currentColor;
+  stroke-width: 2.6;
+}
+.qclock__knob,
+.qclock__pin {
+  fill: currentColor;
+}
+.qclock__hour,
+.qclock__hand {
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.qclock__cross {
+  stroke: #dc2626;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.qclock__icon[data-timing='timed'] .qclock__hand {
+  transform-origin: 16px 18px;
+  animation: qclock-sweep 2s steps(12) infinite;
+}
+.qclock__icon[data-timing='untimed'] .qclock__cross {
+  stroke-dasharray: 32;
+  animation: qclock-cross 500ms 200ms ease-out both;
+}
+/* The first question after a change: the badge bounces bigger and a bubble says what changed. */
+.qclock[data-cue] .qclock__badge {
+  animation:
+    qclock-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    qclock-pulse 900ms 380ms ease-in-out 3;
+}
+.qclock__cue {
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: #1e293b;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3);
+  animation: qclock-cue 4s ease-out both;
+}
+@keyframes qclock-in {
+  from {
+    transform: scale(0.3) rotate(-20deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes qclock-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes qclock-cross {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes qclock-pulse {
+  50% {
+    transform: scale(1.25);
+  }
+}
+@keyframes qclock-cue {
+  0% {
+    transform: translateX(-12px) scale(0.6);
+    opacity: 0;
+  }
+  10% {
+    transform: none;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qclock__badge,
+  .qclock__cue,
+  .qclock__hand,
+  .qclock__cross {
+    animation: none !important;
+  }
+}
+/* Room for the badge above the title. */
+.question:has(> .qclock) > .question__title {
+  margin-top: 26px;
+}
+@media (max-width: 420px) {
+  .qclock__cue {
+    white-space: normal;
+    max-width: 190px;
+  }
+}
+
 .question__untimed {
   margin: 0;
   color: var(--q-soft);
