@@ -64,6 +64,8 @@ export interface StartOptions {
   mode?: RaceMode;
   cup?: string;
   tier?: number;
+  /** Quick Race, Time Trial and Eliminator: which track (race.ts RACE_TRACKS). */
+  track?: string;
 }
 
 /** A refusal the screens show: 'done-today' (all 8 used), 'off' (the teacher's switch), 'busy' (the server couldn't be reached

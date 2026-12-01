@@ -12,9 +12,18 @@ import { freshItems, type Arm } from './items';
 import { newCar, type World } from './physics';
 import { placings } from './places';
 import { buildTrack, type Track, type TrackDef } from './track';
+import { CANYON } from './tracks/canyon';
+import { DOCKS } from './tracks/docks';
+import { FOUNDRY } from './tracks/foundry';
+import { SCRAPYARD } from './tracks/scrapyard';
 import { TEST_YARD } from './tracks/testYard';
 
-export const TRACKS: readonly TrackDef[] = [TEST_YARD];
+/** Every track (the Test Yard is kept for tests and old saves; pupils pick from RACE_TRACKS). */
+export const TRACKS: readonly TrackDef[] = [SCRAPYARD, FOUNDRY, CANYON, DOCKS, TEST_YARD];
+/** The four tracks a pupil can pick, in picker order. */
+export const RACE_TRACKS = ['scrapyard', 'foundry', 'canyon', 'docks'] as const;
+export type RaceTrackId = (typeof RACE_TRACKS)[number];
+export const pickableTrack = (id: unknown): id is RaceTrackId => typeof id === 'string' && (RACE_TRACKS as readonly string[]).includes(id);
 
 export const knownTrack = (id: string): boolean => TRACKS.some((d) => d.id === id);
 
@@ -110,8 +119,8 @@ function pack(carId: string, seed: number, level: BotLevel): RaceCar[] {
 }
 
 /** A Quick Race: 3 laps against 7 Medium computer cars. */
-export function quickRace(carId: string, seed: number): RaceSetup {
-  return { track: 'testyard', laps: 3, seed, cars: pack(carId, seed, 'medium') };
+export function quickRace(carId: string, seed: number, track: string = 'scrapyard'): RaceSetup {
+  return { track, laps: 3, seed, cars: pack(carId, seed, 'medium') };
 }
 /** Your car number in a Quick Race, an Eliminator and a cup race. */
 export const QUICK_YOU = 4;
@@ -124,20 +133,20 @@ export function cupRace(cup: CupDef, tier: number, n: number, grid: readonly str
 }
 
 /** Time Trial: you alone, 3 laps, no crates. */
-export function trialRace(carId: string, seed: number, track = 'testyard'): RaceSetup {
+export function trialRace(carId: string, seed: number, track: string = 'scrapyard'): RaceSetup {
   return { track, laps: 3, seed, cars: [{ carId }], mode: 'trial' };
 }
 
 /** Eliminator: you and 7 Medium computer cars; no laps, the last car is out at each knock-out. */
-export function elimRace(carId: string, seed: number): RaceSetup {
-  return { track: 'testyard', seed, cars: pack(carId, seed, 'medium'), mode: 'elim' };
+export function elimRace(carId: string, seed: number, track: string = 'scrapyard'): RaceSetup {
+  return { track, seed, cars: pack(carId, seed, 'medium'), mode: 'elim' };
 }
 
 /** Chief's guided first go: 2 laps, you at the back of 3 Easy computer cars that wait for you. */
 export function guideRace(carId: string, seed: number): RaceSetup {
   const others = ['mudlark', 'inferno', 'bigstomp', 'chromedome'].filter((id) => id !== carId).slice(0, 3);
   return {
-    track: 'testyard', laps: 2, seed, mode: 'guide',
+    track: 'scrapyard', laps: 2, seed, mode: 'guide',
     cars: [...others.map((id, i): RaceCar => ({ carId: id, bot: levelShare('easy', i), lvl: 'easy' })), { carId }],
   };
 }

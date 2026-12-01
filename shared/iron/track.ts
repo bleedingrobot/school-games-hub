@@ -38,6 +38,43 @@ export interface TrackDef {
   circles?: readonly (Place & { r: number; kind: 'tyres' | 'barrel' | 'rock' })[];
   /** Spans with no wall (the edge drops away: further out = tow crane). */
   open?: readonly (Place & { length: number })[];
+  /** Timed hazards (hazards.ts), run from the race clock and seed so every device and the server agree. */
+  hazards?: readonly (Place & { kind: HazardKind; length: number; half: number; period: number; on: number; power?: number })[];
+  /** Always raining here (less grip in the bends). */
+  wet?: boolean;
+  /** Dust storms roll across now and then (they only cut sight: drawn, never in the physics). */
+  dust?: boolean;
+  /** The shortcut: where it is, for the minimap and Chief (drawn; the physics is the split lane itself). */
+  shortcut?: Place & { length: number };
+}
+
+/**
+ * Hazard kinds: crusher (slams down on a beat, squashes cars under it), magnet (a crane magnet drags cars sideways while
+ * it is on), pour (molten metal pours on a timer: drive in and you spin), belt (a conveyor: always on, + speeds you up,
+ * − slows you), rock (a rockfall: a shadow warns, then a rock lands across the zone), swing (a container swinging across
+ * the road on a crane).
+ */
+export type HazardKind = 'crusher' | 'magnet' | 'pour' | 'belt' | 'rock' | 'swing';
+
+export interface Hazard {
+  kind: HazardKind;
+  /** Sample range [from, to) and lateral range (m right of centre). */
+  from: number;
+  to: number;
+  dMin: number;
+  dMax: number;
+  /** The zone's middle on the ground and the road's direction there. */
+  x: number;
+  z: number;
+  y: number;
+  ax: number;
+  az: number;
+  /** Steps a cycle, and the step in the cycle it acts from (before that it warns). */
+  period: number;
+  on: number;
+  power: number;
+  /** Along the road, m. */
+  length: number;
 }
 
 export interface Box {
@@ -104,6 +141,12 @@ export interface Track {
   cans: Can[];
   crates: Crate[];
   pads: Pad[];
+  hazards: Hazard[];
+  wet: boolean;
+  dust: boolean;
+  /** The shortcut's sample range (−1 none). */
+  shortFrom: number;
+  shortTo: number;
 }
 
 /** Catmull-Rom between b and c. */
@@ -159,6 +202,11 @@ export function buildTrack(def: TrackDef): Track {
     cans: [],
     crates: [],
     pads: [],
+    hazards: [],
+    wet: !!def.wet,
+    dust: !!def.dust,
+    shortFrom: -1,
+    shortTo: -1,
   };
   let s = 0;
   for (let i = 0; i < n; i++) {
@@ -231,6 +279,20 @@ export function buildTrack(def: TrackDef): Track {
   for (const c of def.circles ?? []) {
     const w = worldAt(sOf(c), c.lat ?? 0);
     T.circles.push({ x: w.x, z: w.z, r: c.r, kind: c.kind });
+  }
+  for (const h of def.hazards ?? []) {
+    const s0 = sOf(h);
+    const from = sampleAt(s0);
+    const to = Math.max(from + 1, sampleAt((s0 + h.length) % s));
+    const mid = worldAt((s0 + h.length / 2) % s, h.lat ?? 0);
+    T.hazards.push({
+      kind: h.kind, from, to, dMin: (h.lat ?? 0) - h.half, dMax: (h.lat ?? 0) + h.half, x: mid.x, z: mid.z, y: T.h[mid.i],
+      ax: mid.ax, az: mid.az, period: h.period, on: h.on, power: h.power ?? 0, length: h.length,
+    });
+  }
+  if (def.shortcut) {
+    T.shortFrom = sampleAt(sOf(def.shortcut));
+    T.shortTo = sampleAt((sOf(def.shortcut) + def.shortcut.length) % s);
   }
   return T;
 }
