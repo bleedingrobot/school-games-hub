@@ -75,6 +75,12 @@ for (const s of LADDER) for (const k of s.keys) if (!skillOfKey.has(k)) skillOfK
 /** True when this key is on the ladder, so a question for it is timed or untimed (other questions are neither). */
 export const isLadderKey = (key: string) => skillOfKey.has(key);
 
+/**
+ * The ladder skill of a key (undefined off the ladder). Server-marked games send this with a question instead of its key,
+ * which could give the answer away, so the question box can still show the clock (James, 2 Dec 2026).
+ */
+export const ladderSkillOf = (key: string | undefined) => (key ? skillOfKey.get(key) : undefined);
+
 /** The switched skills from `ladder_timing_list()`; anything that isn't a list of { skill, untimed } is left out. */
 export function parseTiming(raw: unknown): TimingChoice[] {
   if (!Array.isArray(raw)) return [];
