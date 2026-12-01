@@ -1,7 +1,8 @@
 /**
  * Mastery boxes (the Leitner system). Every fact sits in box 0–4:
  * correct and quick moves it up one box, correct but slow keeps it where it is, and wrong
- * drops it to box 1. A fact only reaches box 4 ("fluent") once it has been answered
+ * drops it to box 1 (a fact still in box 0 stays there: a wrong answer never moves a fact up, James 1 Dec 2026).
+ * A fact only reaches box 4 ("fluent") once it has been answered
  * quickly and correctly on at least two different days, so one lucky lesson isn't enough.
  */
 import { FLUENT_DAYS, keptMs, QUICK_MS, TOP_BOX } from './config';
@@ -76,7 +77,7 @@ export function afterAnswer(stats: FactStats, correct: boolean, rawMs: number, a
     quickDays: [...stats.quickDays],
   };
   if (!correct) {
-    next.box = 1;
+    next.box = Math.min(stats.box, 1);
     return next;
   }
   if (ms > quickMs) return next;

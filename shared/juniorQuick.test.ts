@@ -11,6 +11,8 @@ describe('the think floor (S14)', () => {
     expect(fast).toMatchObject({ box: 1, attempts: 1, correct: 1, avgMs: 9, quickDays: [] });
     expect(juniorAfterAnswer(start, true, 700, at)).toMatchObject({ box: 2, attempts: 1, correct: 1, avgMs: 700 });
     expect(juniorAfterAnswer({ ...start, box: 3 }, false, 9, at)).toMatchObject({ box: 1, attempts: 1, correct: 0, avgMs: 9 });
+    // A wrong answer never moves a fact up: a new fact stays in box 0.
+    expect(juniorAfterAnswer(newStats('add:3+4'), false, 700, at)).toMatchObject({ box: 0, attempts: 1, correct: 0 });
     expect(thoughtOf(JUNIOR_MIN_THINK_MS - 1)).toBe(false);
     expect(thoughtOf(JUNIOR_MIN_THINK_MS)).toBe(true);
   });
