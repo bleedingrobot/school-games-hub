@@ -69,6 +69,36 @@ export const STONE_BONUS = 0.1;
 /** Opening a new shop must add at least this many moonstones, and at least as many as you have. */
 export const NEW_SHOP_MIN = 10;
 
+export interface Decoration {
+  id: string;
+  name: string;
+  /** Moonstones it costs. Spending never slows the shop: speed comes from moonstones earned (James, 1 Dec 2026). */
+  cost: number;
+}
+
+/**
+ * Decorations bought with moonstones (docs/POTION-DECOR-PLAN.md section 2). Looks only, kept for good, cheapest first.
+ * Prices doubled from the first draft (James, 1 Dec 2026: dearer).
+ */
+export const DECOR: readonly Decoration[] = [
+  { id: 'cushion', name: "Pip's cushion", cost: 10 },
+  { id: 'lanterns', name: 'Star lanterns', cost: 20 },
+  { id: 'rug', name: 'Moon rug', cost: 30 },
+  { id: 'jelly', name: 'Jellyfish jar', cost: 40 },
+  { id: 'owl', name: 'Sleepy owl', cost: 60 },
+  { id: 'chandelier', name: 'Crystal chandelier', cost: 80 },
+  { id: 'clock', name: 'Moon clock', cost: 100 },
+  { id: 'fountain', name: 'Potion fountain', cost: 150 },
+  { id: 'fireflies', name: 'Fireflies', cost: 200 },
+  { id: 'starmap', name: 'Star map', cost: 250 },
+  { id: 'dragon', name: 'Baby dragon', cost: 300 },
+  { id: 'broom', name: 'Enchanted broom', cost: 400 },
+  { id: 'books', name: 'Floating spell books', cost: 500 },
+  { id: 'rainbowfire', name: 'Rainbow fire', cost: 700 },
+  { id: 'nightsky', name: 'Night-sky ceiling', cost: 1000 },
+  { id: 'goldcauldron', name: 'Golden cauldron', cost: 1500 },
+];
+
 /** Right answers a pupil can make in a day (James, 29 Nov 2026); the shop keeps selling after that. */
 export const RIGHT_PER_DAY = 100;
 

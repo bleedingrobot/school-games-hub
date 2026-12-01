@@ -16,6 +16,7 @@ import {
   rightAnswer,
   speed,
   stonesFor,
+  stonesToSpend,
   wizardAnswer,
   wizardHere,
   wizardPrize,
@@ -85,7 +86,7 @@ describe('Potion Shop rules', () => {
     expect(parseActions([{ brew: true }, { newShop: true }, { buy: 3, n: 10 }])).toHaveLength(3);
   });
 
-  it('a new shop doubles moonstones at least, keeps kinds and best, and the saved shop reads back safely', () => {
+  it('a new shop doubles moonstones at least, keeps kinds, best and decorations, and the saved shop reads back safely', () => {
     const allTime = 1e8; // cube root of 1000 = 10 moonstones
     expect(stonesFor(allTime)).toBe(10);
     const shop: Shop = { ...withCoins(5e7, { allTime, earned: allTime, best: allTime, kinds: 5 }), owned: MAKERS.map(() => 9) };
@@ -94,6 +95,26 @@ describe('Potion Shop rules', () => {
     expect(fresh).toMatchObject({ coins: 0, stones: 10, shops: 1, kinds: 5, best: allTime });
     expect(fresh.owned.every((n) => n === 0)).toBe(true);
     expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
+    // Decorations: spending moonstones NEVER slows the shop (James, 1 Dec 2026). Speed uses moonstones earned.
+    const busy = { ...fresh, owned: [12, 3, 0, 0, 0, 0, 0, 0] };
+    const before = speed(busy);
+    const decorated = applyActions(busy, [{ decor: 'cushion' }, { decor: 'cushion' }]);
+    expect(decorated.done).toBe(1); // owned already: refused
+    expect(decorated.shop).toMatchObject({ stones: 10, spent: 10, decor: ['cushion'] });
+    expect(stonesToSpend(decorated.shop)).toBe(0);
+    expect(speed(decorated.shop)).toBe(before);
+    expect(applyActions(decorated.shop, [{ decor: 'lanterns' }]).done).toBe(0); // can't afford
+    const hidden = applyActions(decorated.shop, [{ hide: 'cushion', on: true }]).shop;
+    expect(hidden.hidden).toEqual(['cushion']);
+    expect(applyActions(hidden, [{ hide: 'owl', on: true }]).done).toBe(0); // not owned
+    const again = openNewShop({ ...hidden, allTime: 8e8, earned: 8e8 }) as Shop; // 20 earned in all
+    expect(again).toMatchObject({ stones: 20, spent: 10, decor: ['cushion'], hidden: ['cushion'] });
+    expect(stonesToSpend(again)).toBe(10);
+    expect(parseActions([{ decor: 'castle' }])).toBeNull();
+    expect(parseShop({ stones: 5, spent: 99, decor: ['rug', 'rug', 'nope'], hidden: ['owl', 'rug'] }, T0)).toMatchObject({
+      stones: 5, spent: 5, decor: ['rug'], hidden: ['rug'],
+    });
+    expect(parseShop({ stones: 5 }, T0)).toMatchObject({ spent: 0, decor: [], hidden: [] }); // saves from before decorations
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
     // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.
     expect(nextStep({ ...withCoins(208, { kinds: 2 }), owned: [9, 3, 0, 0, 0, 0, 0, 0], magic: 60 })).toMatchObject({ kind: 'save', maker: 1 });
