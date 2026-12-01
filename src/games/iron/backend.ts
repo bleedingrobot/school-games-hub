@@ -5,8 +5,11 @@
  */
 import type { ArmReport, IronSave, QueuedAnswer } from '../../../shared/iron/game';
 import type { ArmKind } from '../../../shared/iron/items';
-import type { RaceSetup } from '../../../shared/iron/race';
+import type { RaceMode, RaceSetup } from '../../../shared/iron/race';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import type { Ghost } from '../../../supabase/functions/iron/handler';
+
+export type { Ghost };
 
 export interface StartReply {
   seed: number;
@@ -15,6 +18,24 @@ export interface StartReply {
   questions: PublicQuestion[];
   /** Races left today, this one included; null on an Unlimited day. */
   left: number | null;
+  /** Time Trial: the ghost of your best lap on this track (null if none yet). */
+  ghost?: Ghost | null;
+}
+
+/** A Grand Prix race's result, from the server's places only. */
+export interface CupReply {
+  cup: string;
+  tier: number;
+  /** Which race this was (0 to 3). */
+  race: number;
+  /** Points per grid slot after this race, and the standings (grid slots, first to last). */
+  points: number[];
+  table: number[];
+  done: boolean;
+  /** Once done: your place in the cup and whether you won it (bonus = the cup-win coins). */
+  place: number;
+  won: boolean;
+  bonus: number;
 }
 
 /** A crate's answer, marked by the server. */
@@ -26,13 +47,23 @@ export interface AnswerReply {
 }
 
 export interface FinishReply {
-  result: 'best' | 'saved' | 'duplicate';
+  result: 'best' | 'saved' | 'duplicate' | 'guide';
   place: number;
   steps: number;
   bestLap: number;
   coins: number;
   totalCoins: number;
   left: number | null;
+  /** Every car's place and finish step (grid order), as the server's replay had them. */
+  order?: { carId: string; place: number; finished: number }[];
+  cup?: CupReply | null;
+}
+
+/** What to race: a mode, and for the Grand Prix which cup and tier. */
+export interface StartOptions {
+  mode?: RaceMode;
+  cup?: string;
+  tier?: number;
 }
 
 /** A refusal the screens show: 'done-today' (all 8 used), 'off' (the teacher's switch), 'busy' (the server couldn't be reached
@@ -45,7 +76,9 @@ export class IronError extends Error {
 
 export interface IronBackend {
   load(): Promise<IronSave>;
-  start(car: string): Promise<StartReply>;
+  start(car: string, opts?: StartOptions): Promise<StartReply>;
+  /** Chief's guided go: seen or skipped. */
+  guide(): Promise<void>;
   answer(a: { seed: number; slot: number; answer: number; ms: number }): Promise<AnswerReply>;
   finish(race: { seed: number; inputs: string; arms: ArmReport[]; queued: QueuedAnswer[] }): Promise<FinishReply>;
 }
@@ -61,7 +94,10 @@ export function fromPost(post: Post): IronBackend {
   };
   return {
     load: () => ask({ action: 'load' }),
-    start: (car) => ask({ action: 'start', car }),
+    start: (car, opts = {}) => ask({ action: 'start', car, ...opts }),
+    guide: async () => {
+      await ask({ action: 'guide' });
+    },
     answer: (a) => ask({ action: 'answer', ...a }),
     finish: (race) => ask({ action: 'finish', ...race }),
   };

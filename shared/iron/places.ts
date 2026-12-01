@@ -16,6 +16,12 @@ export function progressOf(c: Car, T: Track): number {
 export function isAhead(w: World, a: number, b: number): boolean {
   const A = w.cars[a];
   const B = w.cars[b];
+  // An Eliminator: anyone still in is ahead of anyone out; of two knocked out, the one that lasted longer.
+  if (A.out || B.out) {
+    if (!B.out) return false;
+    if (!A.out) return true;
+    return A.finished > B.finished || (A.finished === B.finished && a < b);
+  }
   if (A.finished >= 0 || B.finished >= 0) {
     if (A.finished < 0) return false;
     if (B.finished < 0) return true;

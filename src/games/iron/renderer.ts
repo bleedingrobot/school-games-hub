@@ -48,11 +48,21 @@ export interface RaceView {
   events(events: readonly RaceEvent[], w: World): void;
   /** Showroom: the camera circles car `k` (the menu), or follows it (the race). */
   follow(k: number, showroom: boolean): void;
+  /** Time Trial: the see-through ghost of your best lap, in car `carId`'s shape, at a place (null = hidden). */
+  ghost(carId: string, at: GhostAt | null): void;
   setQuality(q: Quality): void;
   /** What auto quality has settled on. */
   readonly running: 'pretty' | 'smooth';
   resize(): void;
   dispose(): void;
+}
+
+/** Where the Time Trial ghost is drawn. */
+export interface GhostAt {
+  x: number;
+  y: number;
+  z: number;
+  h: number;
 }
 
 const PARTICLES = 200;
@@ -707,6 +717,24 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
     return { m, shadow, spin: 0 };
   });
 
+  // Time Trial: the ghost of your best lap, see-through and blue-white.
+  let ghostCar: { id: string; m: CarModel } | null = null;
+  const ghostMats: THREE.Material[] = [];
+  const makeGhost = (carId: string) => {
+    if (ghostCar?.id === carId) return ghostCar.m;
+    if (ghostCar) scene.remove(ghostCar.m.group);
+    const m = buildCar(carById(carId));
+    m.group.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const mat = new THREE.MeshBasicMaterial({ color: '#9fe3ff', transparent: true, opacity: 0.32, depthWrite: false, toneMapped: false });
+      ghostMats.push(mat);
+      o.material = mat;
+    });
+    scene.add(m.group);
+    ghostCar = { id: carId, m };
+    return m;
+  };
+
   const headings = new Float64Array(w.cars.length);
   const glow = makeParticles(PARTICLES / 2, true);
   const smoke = makeParticles(PARTICLES / 2, false);
@@ -796,6 +824,16 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
       applyQuality();
     },
     resize,
+    ghost(carId, at) {
+      if (!at) {
+        if (ghostCar) ghostCar.m.group.visible = false;
+        return;
+      }
+      const m = makeGhost(carId);
+      m.group.visible = true;
+      m.group.position.set(at.x, at.y, at.z);
+      m.group.rotation.set(0, -at.h, 0);
+    },
     events(events, world) {
       for (const e of events) {
         const c = e.car >= 0 ? world.cars[e.car] : null;
@@ -845,6 +883,11 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
           case 'towed':
             burst(20, new THREE.Color('#ffe066'), 4, 0.6, 0.4);
             break;
+          case 'out':
+            burst(30, new THREE.Color('#ff4d4d'), 8, 0.9, 0.5);
+            burst(14, smokeCol, 3, 1.4, 2, smoke);
+            if (mine) shake = 1;
+            break;
           case 'finish':
             if (mine) for (let i = 0; i < 3; i++) burst(20, new THREE.Color(['#ff4d4d', '#ffd43b', '#4dabf7'][i]), 9, 1.2, 0.45);
             break;
@@ -884,9 +927,11 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
         else if (dh < -Math.PI) dh += Math.PI * 2;
         const h = prev.h[k] + dh * alpha;
         const towing = c.tow > 0;
-        // The tow crane lifts the car up and away.
-        const lift = towing ? (1 - c.tow / 36) * 6 : 0;
-        m.group.visible = !(towing && c.tow < 6);
+        // The tow crane lifts the car up and away; a car out of the Eliminator rises and goes.
+        const outFor = c.out ? world.step - c.finished : -1;
+        const lift = towing ? (1 - c.tow / 36) * 6 : outFor >= 0 ? Math.min(1, outFor / 40) * 9 : 0;
+        m.group.visible = !(towing && c.tow < 6) && !(outFor > 45);
+        shadow.visible = outFor < 0;
         // A slide swings the tail out.
         const drift = c.slide * (0.32 + Math.min(0.18, c.slideSteps / 300));
         m.group.position.set(x, y + lift, z);
@@ -906,7 +951,7 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
         shadow.position.set(x, (c.grounded ? y : T.pit[c.seg] ? T.h[c.seg] - 6 : T.h[c.seg] + c.d * T.bank[c.seg]) + 0.06, z);
         headings[k] = h;
         shadow.rotation.z = -h;
-        shadow.visible = !towing;
+        if (towing) shadow.visible = false;
 
         // Exhaust flames by boost level; tyre smoke while sliding; dust on the rough.
         const level = flameOf(c);
@@ -986,6 +1031,7 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
       else renderer.render(scene, camera);
     },
     dispose() {
+      for (const m of ghostMats) m.dispose();
       renderer.dispose();
       composer.dispose();
       scene.traverse((o) => {

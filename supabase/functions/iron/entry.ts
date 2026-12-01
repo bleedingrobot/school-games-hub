@@ -1,6 +1,7 @@
 // Connects the Iron Thunder handler to Supabase. Edit handler.ts (or shared/iron/) for the logic, then run
 // `npm run build:functions -- iron` to rebuild index.ts, the single file that actually gets deployed.
 import { createClient } from '@supabase/supabase-js';
+import { readRun } from '../../../shared/iron/cups';
 import type { RaceSetup } from '../../../shared/iron/race';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
@@ -8,7 +9,7 @@ import type { Question } from '../../../shared/maths/skillPack';
 import { isUnlimitedFor } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
-import { makeHandler, type SaveStatus, type StoredRace } from './handler';
+import { makeHandler, type Ghost, type SaveStatus, type StoredRace } from './handler';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -36,6 +37,12 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<T |
 }
 
 const num = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
+/** A { key: number } object from the database (cups won, best laps); anything odd is left out. */
+function numbers(x: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (x && typeof x === 'object' && !Array.isArray(x)) for (const [k, v] of Object.entries(x)) if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+  return out;
+}
 
 Deno.serve(
   makeHandler({
@@ -92,12 +99,24 @@ Deno.serve(
     async load(player) {
       const saved = await call<Record<string, unknown> | null>('iron_load', { player });
       if (saved === 'busy') return 'busy';
-      return { coins: num(saved?.coins), races: num(saved?.races), wins: num(saved?.wins), podiums: num(saved?.podiums), best: num(saved?.best), today: num(saved?.today) };
+      return {
+        coins: num(saved?.coins), races: num(saved?.races), wins: num(saved?.wins), podiums: num(saved?.podiums), best: num(saved?.best), today: num(saved?.today),
+        cups: numbers(saved?.cups), run: readRun(saved?.run), guide: saved?.guide === true, laps: numbers(saved?.laps),
+      };
     },
     async record(player, r) {
-      return call<{ status: SaveStatus; today: number; coins: number }>('record_iron_finish', {
+      return call<{ status: SaveStatus; today: number; coins: number }>('record_iron_race', {
         player, seed: r.seed, place: r.place, steps: r.steps, best_lap: r.bestLap, coins: r.coins, points: r.points, inputs: r.inputs, unlimited: r.unlimited,
+        extras: r.extras,
       });
+    },
+    async ghost(player, track) {
+      const g = await call<Ghost | null>('iron_trial_ghost', { player, track });
+      if (g === 'busy' || !g) return g;
+      return typeof g.lap === 'number' && g.setup && typeof g.inputs === 'string' ? g : null;
+    },
+    async guideDone(player) {
+      return (await call<boolean>('iron_guide_done', { player })) === true;
     },
   }),
 );

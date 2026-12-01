@@ -1,15 +1,21 @@
 /**
- * The Iron Thunder server function (docs/IRON-PLAN.md, section 6). Four jobs:
+ * The Iron Thunder server function (docs/IRON-PLAN.md, sections 6, 10 and 11). Five jobs:
  *
- *   load    the pupil's coins, races, wins and podiums, best time, and how many of today's 8 races are left;
- *   start   a Quick Race for the chosen car: a seed made here, the grid from it (shared/iron/race.ts `quickRace`), and 20
- *           questions from the pupil's focus and records (way A), kept where pupils can't read them. Only what to show is
- *           sent. Refused once today's 8 are done, unless the class has "Unlimited today";
+ *   load    the pupil's coins, races, wins and podiums, best time, how many of today's 8 races are left, cups won, the cup
+ *           in progress, whether Chief's guided go is done, and best Time Trial laps;
+ *   start   a race in a mode (shared/iron/race.ts): Quick Race, a Grand Prix cup race (a new cup on a tier that is open, or
+ *           the next race of the cup in progress, which can always be finished even past the day's 8), Time Trial (no
+ *           crates, with the ghost of your best lap), Eliminator, or Chief's guided go (never one of the 8). A seed made
+ *           here, the grid from it, and 20 questions from the pupil's focus and records (way A), kept where pupils can't
+ *           read them. Only what to show is sent. Refused once today's 8 are done, unless the class has "Unlimited today";
  *   answer  marks a crate's answer against the kept question, once (`iron_claim_answer`), records it, and says how it went:
  *           right (quick right = the triple) or wrong (one Oil Slick) with the right answer;
  *   finish  replays the whole race itself (`replayRace`) from the seed, the pupil's keys and each crate's weapon as the
  *           server marked it (an answer that came too late for its crate is a plain roll, at most 3 a race, marked now),
- *           and saves only what the replay says: place, time, coins (10 + 8/5/3) and hub points (2, or 4 for a podium).
+ *           and saves only what the replay says: place, time, coins (10 + 8/5/3) and hub points (2, or 4 for a podium);
+ *           a cup race adds its points (15-12-10-8-6-4-2-1, from the server's places only) and the 4th race settles the
+ *           cup (+5 coins for a win, ×1.5 on Gold; the next tier opens); a Time Trial keeps its best lap as the ghost;
+ *   guide   Chief's guided go seen or skipped (also saved when the guided race finishes).
  *
  * Every job checks sign-in and the teacher's switch (`iron_enabled` through `settings_of`): while it is off, nothing is
  * handed out or saved. Logic only, with the database passed in (`Services`), so handler.test.ts and the preview run it
@@ -17,10 +23,14 @@
  */
 import { CARS } from '../../../shared/iron/config';
 import {
-  armKind, coinsFor, DONE_TODAY, MAX_QUEUED, parseFinish, pointsFor, QUESTIONS_PER_RACE, racesLeft, type IronSave,
+  afterCupRace, cupById, cupGrid, cupWinCoins, tierOpen, type CupAfter, type CupRun, type CupsWon,
+} from '../../../shared/iron/cups';
+import {
+  armKind, coinsFor, DONE_TODAY, MAX_QUEUED, parseFinish, pointsFor, QUESTIONS_PER_RACE, racesLeft, TRIAL_COINS, TRIAL_POINTS,
+  type IronSave,
 } from '../../../shared/iron/game';
 import type { Arm } from '../../../shared/iron/items';
-import { quickRace, type RaceSetup } from '../../../shared/iron/race';
+import { cupRace, elimRace, guideRace, quickRace, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
 import { replayRace } from '../../../shared/iron/replay';
 import { quickMsForSave } from '../../../shared/maths/config';
 import { packIdOfKey } from '../../../shared/maths/focus';
@@ -30,7 +40,27 @@ import type { Question } from '../../../shared/maths/skillPack';
 import { bearerToken, corsHeaders, readJsonBody } from '../_shared/http';
 import { RateLimiter } from '../_shared/limits';
 
-export type SaveStatus = 'best' | 'saved' | 'duplicate' | 'done-today';
+export type SaveStatus = 'best' | 'saved' | 'duplicate' | 'done-today' | 'stale';
+
+/** What a finish saves beside the race itself (record_iron_race in the migration). */
+export interface RaceExtras {
+  mode: RaceMode;
+  /** A cup race: the cup run it was raced in (race 0 = a new cup, which replaces any other), the run to keep and the cups won. */
+  expect?: { cup: string; tier: number; race: number };
+  run?: CupRun | null;
+  cups?: CupsWon;
+  /** A Time Trial: its best lap, kept as the ghost if it beats the last one. */
+  trial?: { track: string; lap: number; setup: RaceSetup; inputs: string };
+}
+
+/** The ghost of a pupil's best Time Trial lap: the race it came from (setup and keys) and the lap's length in steps. */
+export interface Ghost {
+  lap: number;
+  setup: RaceSetup;
+  inputs: string;
+}
+
+type Loaded = Omit<IronSave, 'left'> & { today: number };
 
 /** A race's kept grid and questions, and the answers marked so far ({ "<slot>": { value, right, quick } }). */
 export interface StoredRace {
@@ -55,12 +85,17 @@ export interface Services {
   /** Adds answers to the pupil's maths records (counted once by `once`). Never stops a race if it fails. */
   recordAnswers(player: string, once: string, answers: FactAnswer[]): Promise<void>;
   /** The pupil's Iron Thunder and races finished today (NZ day). */
-  load(player: string): Promise<Omit<IronSave, 'left'> & { today: number } | 'busy'>;
+  load(player: string): Promise<Loaded | 'busy'>;
   /**
    * Saves a replayed race in one locked step: counts a seed once, refuses a 9th race today unless `unlimited`, adds the
-   * coins and keeps the best time, and gives the hub points (none for races past the day's 8).
+   * coins and keeps the best time, and gives the hub points (none for races past the day's 8); then the cup run, cups won
+   * or Time Trial ghost (`extras`). 'stale' = the cup run has moved on since this race started (nothing saved).
    */
-  record(player: string, race: { seed: number; place: number; steps: number; bestLap: number; coins: number; points: number; inputs: string; unlimited: boolean }): Promise<{ status: SaveStatus; today: number; coins: number } | 'busy'>;
+  record(player: string, race: { seed: number; place: number; steps: number; bestLap: number; coins: number; points: number; inputs: string; unlimited: boolean; extras: RaceExtras }): Promise<{ status: SaveStatus; today: number; coins: number } | 'busy'>;
+  /** The ghost of the pupil's best Time Trial lap on a track (null if none yet). */
+  ghost(player: string, track: string): Promise<Ghost | null | 'busy'>;
+  /** Chief's guided go: seen. */
+  guideDone(player: string): Promise<boolean>;
   random(): number;
   now(): number;
 }
@@ -104,20 +139,42 @@ export function makeHandler(services: Services) {
       return reply(200, save);
     }
 
+    if (body.action === 'guide') {
+      if (!(await services.guideDone(player))) return reply(503, { error: "We couldn't save that just now." });
+      return reply(200, { guide: true });
+    }
+
     if (body.action === 'start') {
       const car = CARS.find((c) => c.id === body.car);
       if (!car) return reply(400, { error: "That car couldn't be found." });
+      const mode: RaceMode = body.mode === undefined ? 'quick' : (body.mode as RaceMode);
+      if (!['quick', 'cup', 'trial', 'elim', 'guide'].includes(mode)) return reply(400, { error: "That race couldn't be found." });
       const saved = await services.load(player);
       if (saved === 'busy') return reply(503, { error: "We couldn't start the race just now." });
       const left = racesLeft(saved.today, settings.unlimited);
-      if (left === 0) return reply(409, { error: DONE_TODAY, code: 'done-today' });
       const seed = 1 + Math.floor(services.random() * 0x7ffffffe);
-      const setup = quickRace(car.id, seed);
-      // No maths records (or no questions): the race still goes, every crate a plain roll.
-      const context = await services.mathsContext(player);
+      let setup: RaceSetup;
+      let carryOn = false;
+      if (mode === 'cup') {
+        const cup = cupById(body.cup);
+        const tier = body.tier;
+        if (!cup || !Number.isInteger(tier) || !tierOpen(saved.cups, cup.id, tier as number)) return reply(409, { error: 'Win the tier before to open that one.', code: 'locked' });
+        const run = saved.run;
+        // The cup in progress (same cup and tier) carries on with its own grid, even past the day's 8.
+        carryOn = !!run && run.cup === cup.id && run.tier === tier;
+        setup = carryOn && run ? cupRace(cup, run.tier, run.race, run.grid, seed) : cupRace(cup, tier as number, 0, cupGrid(cup, car.id, seed), seed);
+      } else if (mode === 'trial') setup = trialRace(car.id, seed);
+      else if (mode === 'elim') setup = elimRace(car.id, seed);
+      else if (mode === 'guide') setup = guideRace(car.id, seed);
+      else setup = quickRace(car.id, seed);
+      // Chief's guided go is never one of the 8; a cup in progress can always be finished.
+      if (left === 0 && mode !== 'guide' && !carryOn) return reply(409, { error: DONE_TODAY, code: 'done-today' });
+      // Time Trial has no crates, so no questions. No maths records (or no questions): every crate a plain roll.
+      const context = mode === 'trial' ? null : await services.mathsContext(player);
       const questions = context ? makeRunQuestions(context, QUESTIONS_PER_RACE, () => services.random()) : [];
       if (!(await services.storeRace(player, seed, setup, questions))) return reply(503, { error: "We couldn't start the race just now." });
-      return reply(200, { seed, setup, questions: questions.map((q, i) => publicQuestion(q, i)), left });
+      const ghost = mode === 'trial' ? await services.ghost(player, setup.track) : null;
+      return reply(200, { seed, setup, questions: questions.map((q, i) => publicQuestion(q, i)), left, ghost: ghost === 'busy' ? null : ghost });
     }
 
     if (body.action === 'answer') {
@@ -174,16 +231,68 @@ export function makeHandler(services: Services) {
         console.warn('iron: refused a finish (the replay did not finish)');
         return reply(400, { error: "That race couldn't be saved." });
       }
-      const coins = coinsFor(me.place);
+      const order = replay.cars.map((c) => ({ carId: c.carId, place: c.place, finished: c.finished }));
+      const mode: RaceMode = stored.setup.mode ?? 'quick';
+
+      // Chief's guided go: nothing to win, never one of the 8; it only says the guide is done.
+      if (mode === 'guide') {
+        await services.guideDone(player);
+        const now = await services.load(player);
+        return reply(200, {
+          result: 'guide', place: me.place, steps: me.finished, bestLap: me.bestLap, coins: 0, totalCoins: now === 'busy' ? 0 : now.coins,
+          left: now === 'busy' ? null : racesLeft(now.today, settings.unlimited), order,
+        });
+      }
+
+      let coins = mode === 'trial' ? TRIAL_COINS : coinsFor(me.place);
+      const points = mode === 'trial' ? TRIAL_POINTS : pointsFor(me.place);
+      const extras: RaceExtras = { mode };
+      let cup: (CupAfter & { cup: string; tier: number; race: number; bonus: number }) | null = null;
+      let unlimited = settings.unlimited;
+      if (mode === 'cup' && stored.setup.cup) {
+        const { id, tier, race } = stored.setup.cup;
+        const loaded = await services.load(player);
+        if (loaded === 'busy') return reply(503, { error: "We couldn't save your race just now." });
+        // Race 0 starts the cup afresh; later races must be the next race of the cup in progress.
+        const run: CupRun | null = race === 0
+          ? { cup: id, tier, grid: stored.setup.cars.map((c) => c.carId), race: 0, points: stored.setup.cars.map(() => 0) }
+          : loaded.run && loaded.run.cup === id && loaded.run.tier === tier && loaded.run.race === race ? loaded.run : null;
+        if (!run) {
+          // The cup has moved on: this race was saved already (sent twice: 'duplicate') or is out of date ('stale').
+          const again = await services.record(player, {
+            seed: report.seed, place: me.place, steps: me.finished, bestLap: me.bestLap, coins: 0, points: 0, inputs: report.inputs, unlimited: true,
+            extras: { mode, expect: { cup: id, tier, race } },
+          });
+          if (again === 'busy') return reply(503, { error: "We couldn't save your race just now." });
+          if (again.status !== 'duplicate') return reply(409, { error: 'That cup has moved on since this race started.', code: 'stale' });
+          return reply(200, {
+            result: 'duplicate', place: me.place, steps: me.finished, bestLap: me.bestLap, coins: 0, totalCoins: again.coins,
+            left: racesLeft(again.today, settings.unlimited), order, cup: null,
+          });
+        }
+        const after = afterCupRace(run, replay.cars.map((c) => c.place));
+        const bonus = after.won ? cupWinCoins(tier) : 0;
+        coins += bonus;
+        extras.expect = { cup: id, tier, race };
+        extras.run = after.run;
+        if (after.won) extras.cups = { ...loaded.cups, [id]: Math.max(loaded.cups[id] ?? 0, tier + 1) };
+        cup = { ...after, cup: id, tier, race, bonus };
+        // A cup already started can always be finished, even past the day's 8 (those races earn no hub points).
+        if (race > 0) unlimited = true;
+      }
+      if (mode === 'trial') extras.trial = { track: stored.setup.track, lap: me.bestLap, setup: stored.setup, inputs: report.inputs };
+
       const saved = await services.record(player, {
-        seed: report.seed, place: me.place, steps: me.finished, bestLap: me.bestLap, coins, points: pointsFor(me.place), inputs: report.inputs, unlimited: settings.unlimited,
+        seed: report.seed, place: me.place, steps: me.finished, bestLap: me.bestLap, coins, points, inputs: report.inputs, unlimited, extras,
       });
       if (saved === 'busy') return reply(503, { error: "We couldn't save your race just now." });
       if (saved.status === 'done-today') return reply(409, { error: DONE_TODAY, code: 'done-today' });
+      if (saved.status === 'stale') return reply(409, { error: 'That cup has moved on since this race started.', code: 'stale' });
+      const duplicate = saved.status === 'duplicate';
       return reply(200, {
-        result: saved.status, place: me.place, steps: me.finished, bestLap: me.bestLap, coins: saved.status === 'duplicate' ? 0 : coins,
-        totalCoins: saved.coins, left: racesLeft(saved.today, settings.unlimited),
-        order: replay.cars.map((c) => ({ carId: c.carId, place: c.place, finished: c.finished })),
+        result: saved.status, place: me.place, steps: me.finished, bestLap: me.bestLap, coins: duplicate ? 0 : coins,
+        totalCoins: saved.coins, left: racesLeft(saved.today, settings.unlimited), order,
+        cup: duplicate || !cup ? null : { cup: cup.cup, tier: cup.tier, race: cup.race, points: cup.points, table: cup.table, done: cup.done, place: cup.place, won: cup.won, bonus: cup.bonus },
       });
     }
 

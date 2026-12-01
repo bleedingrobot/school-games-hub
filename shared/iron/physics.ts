@@ -16,10 +16,11 @@ import {
   ROLL_MAX, ROLL_PER_G, ROUGH_FACTOR, SCRAPE_SLOW, SLIDE_BOOSTS, SLIDE_LEVEL_1, SLIDE_LEVEL_2, SLIDE_MIN_SPEED,
   SLIDE_TURN_MAX, SLIDE_TURN_MIN, SLIDE_TURN_RATE, SLIP_ADD, SLIP_CHARGE_STEPS, SLIP_FADE_STEPS, SLIP_LENGTH,
   SLIP_MIN_CHARGE, SLIP_MIN_SPEED, SLIP_WIDTH, SPRING, SPRING_DAMP, STALL_STEPS, TOP_SPEED, TOW_STEPS, TURBO_ADD, TURN_RADIUS, HOOK_ADD,
-  carById, cos, sin, type CarClass,
+  ELIMINATIONS, GUIDE_SLIDE_STEPS, WET_GRIP, carById, cos, sin, steps, type CarClass,
 } from './config';
 import type { Input } from './inputs';
 import { stepItems, type Arm, type Shot } from './items';
+import { placings } from './places';
 import { VERGE, headingOf, locate, spotAt, type Track } from './track';
 
 export { spinOut } from './items';
@@ -101,6 +102,8 @@ export interface Car {
   crush: number;
   mud: number;
   flat: number;
+  /** Knocked out of an Eliminator (its `finished` is the step it went). */
+  out: boolean;
 }
 
 export interface World {
@@ -119,6 +122,12 @@ export interface World {
   arms: Arm[][];
   /** An arena (Stage 7): its own weapon odds. */
   arena?: boolean;
+  /** Chief's guided first go: a short slide is enough for a boost, and the computer cars wait for you (bot.ts). */
+  guide?: boolean;
+  /** Rain (the Harbour Cup): less grip in the bends. */
+  wet?: boolean;
+  /** An Eliminator: which knock-out comes next (config.ts ELIMINATIONS). Missing = not an Eliminator. */
+  elim?: number;
 }
 
 export type EventKind =
@@ -126,7 +135,7 @@ export type EventKind =
   | 'pad' | 'nitro' | 'can' | 'slip-ready' | 'slip-boost' | 'bump' | 'scrape' | 'crash' | 'jump' | 'land' | 'tow'
   | 'towed' | 'lap' | 'finish'
   | 'crate' | 'ask' | 'arm' | 'fire' | 'hit' | 'slowed' | 'armour' | 'armour-pop' | 'boom' | 'bounce' | 'scramble' | 'mud'
-  | 'hook' | 'girder-warn' | 'girder';
+  | 'hook' | 'girder-warn' | 'girder' | 'out';
 
 export interface RaceEvent {
   kind: EventKind;
@@ -190,7 +199,7 @@ export function newCar(carId: string, T: Track, i: number, d: number): Car {
     slipAdd: 0, slipLeft: 0, slipCharge: 0, nitro: 0, nitroLeft: 0, launched: false, early: false, stall: 0, tow: 0,
     spin: 0, safe: 0, goodSeg: at.i, scrapeWait: 0, bounce: 0, bounceV: 0, roll: 0, rollV: 0,
     bot: false, item: -1, itemCount: 0, itemAt: 0, crates: 0, waiting: -1, prevFire: false, armour: 0, slowBy: 1, slowLeft: 0,
-    turboLeft: 0, hookLeft: 0, hookTarget: -1, crush: 0, mud: 0, flat: 0,
+    turboLeft: 0, hookLeft: 0, hookTarget: -1, crush: 0, mud: 0, flat: 0, out: false,
   };
 }
 
@@ -210,6 +219,7 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
   const T = w.track;
   const st = CLASSES[c.cls];
   const now = w.step;
+  if (c.out) return;
 
   // ---- Countdown and launch ----
   if (now < COUNTDOWN_STEPS) {
@@ -297,7 +307,8 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
     if (spun) c.speed *= 0.93;
   }
 
-  // ---- Powerslide ----
+  // ---- Powerslide (Chief's guided go: a short slide is enough for blue) ----
+  const blueAt = w.guide ? GUIDE_SLIDE_STEPS : SLIDE_LEVEL_1;
   if (c.slide === 0) {
     if (!done && !spun && input.slide && steer !== 0 && c.grounded && c.speed >= SLIDE_MIN_SPEED) {
       c.slide = steer;
@@ -305,10 +316,10 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
     }
   } else {
     c.slideSteps++;
-    if (c.slideSteps === SLIDE_LEVEL_1) ev.push({ kind: 'slide-blue', car: k, x: c.x, z: c.z });
+    if (c.slideSteps === blueAt) ev.push({ kind: 'slide-blue', car: k, x: c.x, z: c.z });
     if (c.slideSteps === SLIDE_LEVEL_2) ev.push({ kind: 'slide-orange', car: k, x: c.x, z: c.z });
     if (!input.slide || done || spun || c.speed < SLIDE_MIN_SPEED * 0.7) {
-      if (!spun && c.slideSteps >= SLIDE_LEVEL_1) {
+      if (!spun && c.slideSteps >= blueAt) {
         const b = SLIDE_BOOSTS[c.slideSteps >= SLIDE_LEVEL_2 ? 1 : 0];
         c.slideAdd = b.add;
         c.slideLeft = b.steps + BOOST_FADE_STEPS;
@@ -328,6 +339,7 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
     let share: number = steer;
     if (c.slide !== 0) share = c.slide * (SLIDE_TURN_MIN + ((SLIDE_TURN_MAX - SLIDE_TURN_MIN) * (steer * c.slide + 1)) / 2) * SLIDE_TURN_RATE;
     else if (c.cls === 'heavy' && steer !== 0 && c.speed > topSpeed(c) * 0.9) share *= HEAVY_GRIP_LOSS;
+    if (w.wet) share *= WET_GRIP;
     turn = share * rate * DT;
   } else turn = steer * 0.6 * DT;
   c.heading += turn;
@@ -555,10 +567,10 @@ function bumpCars(w: World, ev: RaceEvent[]): void {
   const reach = 2 * (CAR_RADIUS + CAR_HALF_LENGTH);
   for (let a = 0; a < cars.length; a++) {
     const A = cars[a];
-    if (A.tow > 0) continue;
+    if (A.tow > 0 || A.out) continue;
     for (let b = a + 1; b < cars.length; b++) {
       const B = cars[b];
-      if (B.tow > 0) continue;
+      if (B.tow > 0 || B.out) continue;
       const ex = B.x - A.x;
       const ez = B.z - A.z;
       if (ex * ex + ez * ez > reach * reach) continue;
@@ -631,7 +643,7 @@ function slipstream(w: World, ev: RaceEvent[]): void {
       for (let b = 0; b < cars.length && !inside; b++) {
         if (b === a) continue;
         const B = cars[b];
-        if (B.tow > 0 || B.speed < SLIP_MIN_SPEED) continue;
+        if (B.tow > 0 || B.out || B.speed < SLIP_MIN_SPEED) continue;
         const bfx = cos(B.heading);
         const bfz = sin(B.heading);
         const rx = A.x - B.x;
@@ -667,6 +679,7 @@ export function step(w: World, inputs: readonly Input[]): RaceEvent[] {
     bumpCars(w, ev);
     slipstream(w, ev);
     stepItems(w, inputs, ev);
+    if (w.elim !== undefined && w.elim < ELIMINATIONS.length && w.step - COUNTDOWN_STEPS === steps(ELIMINATIONS[w.elim])) eliminate(w, ev);
     // A bump can shove a car across a sample: find it again.
     for (const c of w.cars) {
       const at = locate(w.track, c.x, c.z, c.seg);
@@ -676,4 +689,28 @@ export function step(w: World, inputs: readonly Input[]): RaceEvent[] {
   }
   w.step++;
   return ev;
+}
+
+/**
+ * An Eliminator's knock-out: the last car still racing is out (pulled off by the tow crane), and when only one is left
+ * it has won. Knocked-out cars place by when they went (later = better).
+ */
+function eliminate(w: World, ev: RaceEvent[]): void {
+  if (w.elim === undefined) return;
+  w.elim++;
+  const order = placings(w).filter((k) => !w.cars[k].out);
+  const last = order[order.length - 1];
+  if (last === undefined || order.length < 2) return;
+  const c = w.cars[last];
+  c.out = true;
+  c.finished = w.step;
+  c.slide = 0;
+  c.speed = 0;
+  ev.push({ kind: 'out', car: last, x: c.x, z: c.z, power: order.length });
+  if (order.length === 2) {
+    const winner = w.cars[order[0]];
+    winner.finished = w.step + 1;
+    w.elim = ELIMINATIONS.length;
+    ev.push({ kind: 'finish', car: order[0], x: winner.x, z: winner.z });
+  }
 }
