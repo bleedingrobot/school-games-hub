@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'iron-new-game-2026-12-02',
+    date: '2026-12-02',
+    emoji: '🏎️',
+    title: 'New game: Iron Thunder',
+    text: 'Race 3D battle cars on 4 wild tracks. Smash crates, answer maths, fire weapons!',
+    game: 'iron',
+  },
+  {
     id: 'potion-decorate-2026-12-01',
     date: '2026-12-01',
     emoji: '🌙',

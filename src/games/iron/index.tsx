@@ -4,7 +4,7 @@ import type { GameDefinition } from '../types';
 import { ironOn } from './switch';
 import { IRON_ABOUT, useIronClassSwitch } from './teacher';
 
-// Loaded only when someone opens the game, so the dashboard stays quick (three.js loads later still, when the garage opens).
+// Loaded only when someone opens the game, so the dashboard stays quick (three.js and a track's paintings load later still, when a race starts).
 const IronPlay = lazy(() => import('./IronPlay').then((m) => ({ default: m.IronPlay })));
 
 /** A chunky race car's nose with a lightning bolt across it. */
