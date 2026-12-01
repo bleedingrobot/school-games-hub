@@ -1,0 +1,287 @@
+# Iron Thunder: plan
+
+**Status: Stage 1 (this plan) written 1 Dec 2026, branch `claude/iron-plan`; nothing built yet.** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
+
+**Iron Thunder** is a loud kart-style racing game with heavy cars: rally hatches, muscle cars, monster trucks and big rigs smashing round industrial tracks. Powerslide for flame boosts, nail the launch start, draft behind rivals, grab weapon crates and answer a maths question to arm a weapon.
+
+## The short version
+
+- **Our own game with SuperTuxKart's game feel.** We read SuperTuxKart (GPL v3, github.com/supertuxkart/stk-code) for its driving numbers and ideas only (section 1). We copy no code, names, characters, tracks, art or sounds. The credit goes in `src/games/iron/art/CREDITS.md` and the header of `shared/iron/physics.ts`, as Circuit Racer credits OpenRoads.
+- **One pure car engine in `shared/iron/`**: 30 steps a second, same seed and inputs = same race on every device and on the server. It is new code. It is not built on Circuit Racer's lane engine; it borrows only its ideas (three.js drawing, fixed-step replay, layout).
+- **Heavy, crunchy driving:** 3 weight classes, body roll, suspension bounce, powerslide boosts with blue then orange flames, launch starts, slipstream, nitro, tow-crane rescues.
+- **Maths is the weapon crate.** Drive through a crate and a question from your own focus pops up in the shared `QuestionModal`, while the car steers itself along the racing line. Right = a weapon from the odds table. Wrong = an oil slick, and the right answer is shown with a reason. Questions are made and marked on the server (way A).
+- **Modes:** Grand Prix cups, Quick Race, Time Trial with your own ghost, Eliminator and Salvage Hunt solo; live 2 to 4 player races with computer cars up to 8; Demolition Derby, Free-for-all and Flag Raid in arenas.
+- **Runs well on Games Hub:** live races send only steering changes, at most about 1 message a second per device. The server replays every finish in well under 300 ms. Chromebooks get auto quality. The first race is under 5 MB to download (section 9).
+- **What the teacher sees:** an on/off switch, "Cups won" on the Progress tab, the maths on the Skill map, and Reset my turns / Unlimited today for the 8-a-day limit.
+
+## Decisions (question cards for James, with my recommendations)
+
+| Question | Recommendation | James chose |
+|---|---|---|
+| Name | **Iron Thunder** (others: Heavy Metal Rally, Steel Storm, Gridlock Grand Prix) | Iron Thunder (1 Dec) |
+| Play a day | No limit, coins only from the first 10 races | **8 finished solo races a day**, then the game stops ("All done for today. See you tomorrow!"). Teacher's Unlimited today and Reset my turns lift it |
+| Cars | his 9 ideas | his 9 ideas (section 5) |
+| Big goal | **gold in all 4 cups** wins the Iron Crown | gold in all 4 cups |
+| Live races and the limit | live races don't use one of the 8 (you can only race classmates who are on); coins from at most 8 live races a day | (my pick, not asked) |
+| Tests | stay within 8 (section 11) | (James's rule in the prompt) |
+
+## 1. What we read (SuperTuxKart, GPL v3)
+
+From `data/kart_characteristics.xml` and `data/stk_config.xml` (master, read 1 Dec 2026). These are **starting values** we then tune; the code is ours.
+
+| Idea | SuperTuxKart | Ours |
+|---|---|---|
+| Base kart | max speed 25 m/s, engine 950, mass 350 | same top speed; our own force units |
+| Classes | light ×0.95 speed, ×0.8 engine, ×0.6 mass; medium ×1, ×0.875, ×0.75, turn ×1.15; heavy ×1.05, ×1, ×1, turn ×1.3 | Sprint / Muscle / Heavy, same factors |
+| Turning | turn radius by speed: 0 m/s → 2 m, 10 → 7.5, 25 → 15, 45 → 30 | same curve × class factor |
+| Start boost | within 0.3 s → +8, within 0.5 s → +4; false start penalty 1 s; class ×1 / ×0.8 / ×0.6 | same |
+| Skid (powerslide) | min speed 10; boost after 1 s / 3 s; +4.5 m/s for 3 s / +6.5 m/s for 4 s; turn kept 20 to 80% | same; boosts fade over 1 s |
+| Slipstream | 8 m × 4 m box, 2.5 s to charge, up to +3 m/s, fades over 2 s | same |
+| Nitro | small 1, big 3, max 20; engine ×1.2, +5 m/s; lingers 1 s | same |
+| Rescue | 1.2 s | tow crane 1.2 s |
+| Explosion | 1.5 s, then 7 s you can't be hit; class ×1 / ×0.8 / ×0.6 | spun out 1.5 s × class; 7 s safe |
+| Items | boxes and nitro back after 2 s; switch 5 s; bubblegum 30% for 1 s, 10 s shield | crates/nitro 2 s; Scrambler 5 s; oil slick 30% for 1 s, 10 s armour |
+| Bumps | impulse 3000 over 0.1 s; heavier karts move lighter ones | a push shared by mass (section 2) |
+| Suspension | stiffness 280, rest 0.3, travel 0.29, damping 35 / 15 | a spring-damper on the body only (drawing + jump landings) |
+| AI | easy ×0.6 speed, no nitro, 8% false starts; medium ×0.8; hard ×0.92, slipstream, skids when behind, 1% false starts; best ×1, no false starts; speed caps by distance to the player | 4 levels, same numbers (section 7) |
+
+## 2. The car engine (`shared/iron/`)
+
+Pure functions, every tuning number in `shared/iron/config.ts`:
+
+| File | What |
+|---|---|
+| `config.ts` | every number above, the 3 classes, 9 cars, weapon odds tables, AI levels, coin prices |
+| `track.ts` | the track as a simple shape (below), lookup "where am I on the centre line" |
+| `physics.ts` | `step(world, inputs) → world + events` for every car, 30 a second |
+| `items.ts` | crates, nitro, the 10 weapons, odds by position |
+| `bot.ts` | computer drivers |
+| `race.ts` | modes, laps, checkpoints, places, finishing |
+| `replay.ts` | replay a solo race / one racer's live run for the server |
+| `inputs.ts` | packed input log (a few bytes per change) |
+| `net.ts` | live message packing, soft bumps, take-over (Stage 6) |
+
+**The track for physics is a simple shape:** a centre line of points (x, y, z) with a width each side, banking and height; marked spans for jump ramps, boost pads, shortcuts and off-track; plus a handful of box and circle obstacles (crushers, containers, rocks). Cars are boxes; crashes are only ever checked against these, never the 3D scenery. Finding "where am I" walks forward from the last known segment, so each step is a few dozen sums per car.
+
+**Each step per car:** read inputs → engine force (class × nitro × boosts) → speed capped at top speed + boosts → turn by the speed-dependent radius (powerslide changes it) → move along the ground (height and banking from the track) or fly (gravity on jumps) → suspension spring for landings and body roll → walls and obstacles (scrape: slow + sparks) → car-against-car (heavier shoves lighter: each car's share of the push is the other car's mass ÷ both masses) → off-track check (tow crane) → slipstream, items, checkpoints.
+
+**Heavy feel:** weight shifts to the outside wheels in corners (drawn body roll, slight grip loss for Heavy at full speed), 0.3 s of suspension bounce after jumps, dented panels and screen shake on big bumps. Bumps between two real players in live races are soft pushes (section 8).
+
+Numbers in `config.ts` exactly as James gave them: top speed 25 m/s; Sprint 0.95× speed, 0.8× engine, 1.0× turning, start boost 1.0, pushed most; Muscle 1.0×, 0.875×, 1.15×, 0.8 start boost and knock-out time; Heavy 1.05×, 1.0×, 1.3×, 0.6, barely moved. Powerslide from 10 m/s, steering 20 to 80%; 1 to 3 s = +4.5 m/s for 3 s (blue flames), over 3 s = +6.5 m/s for 4 s (orange), 1 s fade. Launch: 0.3 s big, 0.5 s small, early press stalls 1 s. Slipstream 2.5 s in 8 × 4 m → up to +3 m/s, 2 s fade. Nitro 1 / 3 / 20, 1.2× engine, +5 m/s, 1 s linger. Tow crane 1.2 s. Spun out 1.5 s then 7 s safe. Crates and nitro back in 2 s; your own dropped item can't hit you for 1 s.
+
+## 3. Weapons: 10 of our own, one per SuperTuxKart item role
+
+| Ours | Does | Its role |
+|---|---|---|
+| **Oil Slick** | drop it: the car that hits it slows to 30% for 1 s. Or wear it as 10 s armour | bubble gum |
+| **Homing Missile** | chases the nearest car ahead within 90 m | cake |
+| **Wrecking Ball** | rolls straight up to 25 m, bounces off walls | bowling ball |
+| **Turbo Charge** | up to +15 m/s over top speed for 3.5 s | zipper |
+| **Tow Hook** | drags you to the car ahead; a miss smears mud on that racer's windscreen for 3 to 4.5 s | plunger |
+| **Scrambler** | crates and oil slicks swap for 5 s | switch |
+| **Crusher** | 10 s of a hydraulic press on your roof; cars within 3 m flattened to half speed for 5 s | swatter |
+| **Hunter Drone** | hunts 1st place from anywhere, flattens it for 2 s | rubber ball |
+| **EMP Pulse** | slows every car ahead; further ahead and faster = longer | parachute |
+| **Falling Girder** | the leader drops to 0.2× speed for 2 s | anvil |
+
+**Odds tables** (data in `config.ts`): one table per race size (2 to 8 cars), rows by place, blended smoothly between places by the fraction of the way from 1st to last. The leader gets mostly Wrecking Ball, Tow Hook, Crusher and Oil Slick, never Turbo or Hunter Drone. Last place gets mostly Turbos (and triples), Hunter Drone and EMP. No missiles or drones in the first 15 s. **Arena odds:** missiles and wrecking balls, no turbos. Rolls come from the race's server seed and the crate's number, so the server replays them exactly.
+
+**Weapon roulette:** a 1 s spinning icon strip while the answer is marked, landing on the weapon with a clunk.
+
+## 4. Maths (way A, docs/game-guide/4-maths.md)
+
+- **Start:** the browser asks `iron` to start a race. The function reads `space_maths_context`, makes `makeFocusPack` from a fresh seed, makes **20 questions**, stores them in `iron_questions` (no pupil access) and sends only `publicQuestion()`s. A crate never waits on the network for its question.
+- **A crate:** `QuestionModal` opens (takes the keyboard; 1 to 4 pick a choice); the game's keys pause; **the car auto-steers on the racing line at its current speed** (the bot driver with no throttle change, recorded in the input log, so the server replays it), so maths never causes a crash.
+- **Each answer is sent and marked as it's given** (`answer`: seed, slot, value, ms). Right = a weapon from the odds table. Wrong = one Oil Slick and the right answer with a reason (the modal's show-why). `iron_claim_answer` claims each slot once; `recordMathsAnswers(…, 'iron')`, `once` = `seed:slot`.
+- **Solo:** a right answer in under the pack's quick time gives the **triple** version. **Live:** no speed bonus (Showdown's rule), at most one marked answer every 4 s (crates you hit sooner give a plain nitro can, no question), and untimed ladder skills are left out (`onlyTimed`-style filter in the context).
+- **No signal mid-race (solo):** an answer that can't be marked within 1.5 s gives a plain roll (no triple, no oil slick) and is queued; the finish sends it and the server marks it then. The server allows at most 3 such crates a race.
+- **Nitro cans need no maths.** Pupils' maths results are never shown to classmates; race places are fine to show.
+- **Skill map:** add `Iron Thunder` to `LADDER_GAMES`. A test runs every `LADDER` skill through the server's marking (copy `shared/archery/server.test.ts`).
+
+## 5. Cars, tracks and look
+
+**9 cars, 3 a class** (bold names and drivers are ours; portraits painted):
+
+| Class | Car | Name | Driver |
+|---|---|---|---|
+| Sprint | mud-splattered rally hatch | **Mudlark** | Rosa "Gravel" Reyes |
+| Sprint | dune buggy | **Sandflea** | Kip Dusty |
+| Sprint | stripped-down street racer | **Bare Bones** | Nova Quick |
+| Muscle | flame-painted V8 coupe | **Inferno** | Blaze Marlowe |
+| Muscle | chrome hot rod | **Chromedome** | Dee "Shine" Okafor |
+| Muscle | matte-black pursuit car | **Night Hawk** | Agent Vex |
+| Heavy | monster truck | **Big Stomp** | Tank Tavita |
+| Heavy | big rig cab | **Road Titan** | Ma Haulberg |
+| Heavy | armoured tow truck | **Hookjaw** | Rusty Ngata |
+
+Cars are low-poly (about 2,000 triangles each), built in code from boxes and bevels, one shared material set, painted decals as a texture atlas. Three unlocked at the start (one per class); the rest unlock by cups and coins.
+
+**4 tracks** (each with a shortcut, a big jump, boost pads and a hazard), plus 2 arenas:
+
+| Track | Hazard | Shortcut | Big jump |
+|---|---|---|---|
+| **Scrapyard** | car crushers that slam on a beat; magnet cranes that drag cars sideways | through a stack of crushed cars | off a car-carrier ramp |
+| **Steel Foundry** | molten metal pours (timed); conveyor belts speed you up or slow you down | catwalk over the furnace | across the slag pit |
+| **Desert Canyon** | rockfalls (shadows warn first); dust storms cut sight | narrow slot canyon | the broken bridge |
+| **Night Docks** | swinging containers; rain (less grip, wet shine) | through a container ship hold | off the loading ramp |
+| **Quarry Pit** (arena) | crumbling edges | | ramps round the pit |
+| **Stadium Bowl** (arena) | flame jets | | centre kicker |
+
+Hazards run from the race clock and seed, so every device and the server agree.
+
+**Look:** full window from the first screen (`.ir-window`, part 3 "Full window"), own ⌂ Hub and sound buttons copied from `src/games/lord/HubButtons.tsx`, own `.ir-` CSS, 44 px targets. Exhaust flames per boost level (none / blue / orange / nitro purple / turbo white), sparks on scrapes, tyre smoke on slides, dents, screen shake, weapon roulette, explosions, and a podium with fireworks and confetti.
+
+**Controls:** arrows or WASD, Shift powerslide, Space weapon, B nitro. iPad: big on-screen steer (left/right halves), slide, weapon and nitro buttons.
+
+## 6. Modes
+
+| Mode | Who | Rules |
+|---|---|---|
+| **Grand Prix** | solo + 7 computer cars | 4 cups of 4 races; points 15-12-10-8-6-4-2-1; cup at Bronze (Easy), Silver (Medium) or Gold (Hard) |
+| **Quick Race** | solo + computer cars | one track, 3 laps, weapons on |
+| **Time Trial** | solo | no weapons, no crates (so no maths), ghost of your own best lap |
+| **Eliminator** | solo + 7 | last car out at 30 s, then every 20 s, then every 10 s; finish behind the pace truck |
+| **Salvage Hunt** | solo | find every gold bolt on the track before the timer runs out |
+| **Live race** | 2 to 4 pupils + computer cars up to 8 | section 8 |
+| **Demolition Derby** | live or solo vs computer cars | 3 lives; last car running wins; ranked by lives then survival time |
+| **Free-for-all** | live or solo | +1 a hit, −1 for hitting yourself |
+| **Flag Raid** | live or solo, 2 teams | carry their flag within 2 m of your base while yours is home |
+
+**The 4 cups** (each 4 races, about 10 to 12 minutes): Scrap Cup, Furnace Cup, Dust Cup, Harbour Cup. Each starts on its home track and plays all 4 in its own order, with its own twist (Scrap: Heavy grid; Furnace: extra boost pads; Dust: storms; Harbour: rain on every track).
+
+**Solo saves** copy Marble Rush / Toon Flap: the browser sends seed + inputs; the server replays the whole race (all 8 cars, bots included) with the shared rules and works out place, time, coins and medals. A save sent twice counts once (unique seed).
+
+## 7. Computer cars
+
+Easy 0.6× top speed, no nitro, poor weapon use, 8% false starts. Medium 0.8×. Hard 0.92×, slipstreams, 1% false starts. Expert full speed, best weapon use, never false starts. **Rubber-banding by distance to the nearest human:** speed caps from SuperTuxKart's tables (easing off when far ahead), powerslide more when behind. They follow the racing line (precomputed per track), pick slides on long corners and aim weapons at the right target. Deterministic: their only random comes from the race seed.
+
+## 8. Live races (Stage 6 and 7)
+
+- **Join** by the hub's challenge pop-up (own class, `hubAsks.ts`) or a **Lobby code** (any pupil of the school, as Class Live does: 4 digits, 3 hours).
+- **Server calls only** for `live-open`, `live-join`, `live-start`, each crate `answer` and `live-finish`. Everything else is broadcast on a private Realtime channel `iron-race:<id>` (a new `realtime.messages` policy for `extension = 'broadcast'` on those topics, players of that race only).
+- **What each device sends:** only its own steering changes (steer, throttle, slide, weapon, nitro), packed into a few bytes, collected and sent **at most once every 0.5 s and only when something changed**, with a **budget of 10 messages in any 10 s** (so at most 1 a second on average). A position check rides on the next message every 2 s (and is sent alone if nothing changed). Hit confirmations and "I picked a crate" ride along. **The host's message also carries its computer cars' inputs**, so computer cars cost no extra messages.
+- **Other cars** are moved by the shared engine from their last inputs and smoothed toward each position check (0.3 s blend), never snapped.
+- **Bumps:** each device drives its own car and has the final say. Two real cars bumping = a soft push on each device (spring, capped). A weapon hit on a real player counts when the hit car's device confirms it. Computer cars are run by the race host.
+- **Wi-fi:** a player silent for 5 s is taken over by a computer car (the host runs it from that car's last checked position). If they come back they watch as a spectator. The race never waits for a slow device. The host dropping hands the computer cars to the next player.
+- **Finish check:** the server replays that racer's own inputs, plus the hits it confirmed and its soft pushes (each capped), against the shared seed. Anything impossible (too fast, skipped checkpoints, too many pushes) is refused.
+- **Site guard:** the server allows at most **7 live races at once across the site** (28 devices); the 8th gets "The race track is full: try a solo race!". This is what keeps the sums in section 9 true for any number of classes.
+
+## 9. Runs well on Games Hub: the sums
+
+**1. Live messages.** Supabase counts a broadcast as 1 sent + 1 for every device that hears it ([docs](https://supabase.com/docs/guides/platform/manage-your-usage/realtime-messages)). In a race of 4, one message heard by the other 3 counts as **4**.
+
+- Per device, at most 1 message a second (the 10-in-10-s budget). A race of 4: 4 × 1 × 4 = **16 counted a second**.
+- A whole class of 28 in 7 races of 4: 7 × 16 = **112 a second** = 22% of 500. ✅ under a quarter (125).
+- The site guard (7 races) means this is also the most the whole site can use, whatever other classes do.
+- Connected devices: 28 of about 500 = 6%. ✅
+- A month, 3 lessons a week (13 lessons), 10 minutes of live racing a lesson, everyone at the full budget: 112 × 600 s × 13 = **873,600** = 17% of 5 million. ✅ under a quarter (1.25 M).
+- Real numbers are lower (cars on a straight change nothing; questions open = no inputs). Stage 6 measures it with a class-sized test (28 pretend devices) and writes the real number here.
+- Not sent: positions 10+ times a second, presence (silence is the drop-out signal), database changes.
+
+**2. Server checking time.** A full 3-minute race with 8 cars = 180 s × 30 steps × 8 cars = **43,200 car-steps**. Budget 300 ms → 7 µs a car-step. Each car-step is: a segment lookup (a few points), forces, 7 car-pair box checks, a handful of obstacle checks, item checks. Expected 1 to 2 µs in V8, so about 50 to 90 ms. The Stage 2 test replays a 3-minute 8-car race and fails above 300 ms; measured in Node (the same V8 engine as the Deno edge function) and the time goes in the PR. Solo finishes replay all 8 cars; live finishes replay one car (about 8× less).
+
+**3. Chromebook speed.** About 2,000 triangles a car × 8 = 16,000, track about 40,000, one shared material set, no live shadows (baked blob shadows), a pool of 200 particles reused (smoke, sparks, flames). Auto quality: under 45 fps for 3 s → glow off, particles halved, render at 0.75 resolution. "Smooth / Pretty" switch in settings. Checked with CPU slowed 4× at 1366 × 640: 30 fps with 8 cars.
+
+**4. Bumps:** section 8.
+
+**5. Download size** (gzip / file sizes, estimated; real sizes in each PR):
+
+| Piece | Size |
+|---|---|
+| three.js (shared chunk, only when the game opens) | ~170 KB |
+| Iron Thunder code | ~200 KB |
+| Landing painting (1600 px webp; 800 px on phones) | ~250 KB |
+| 9 car portraits (800 px) | ~350 KB |
+| 4 track picker paintings | ~400 KB |
+| Menu music (60 s loop, 96 kbps) | ~720 KB |
+| **Before the first race** | **~2.1 MB** |
+| First track: sky + loading painting (~350 KB), textures (~250 KB), 2-minute music loop at 96 kbps (~1.45 MB) | ~2.05 MB |
+| **To the first race** | **~4.15 MB** ✅ under 5 MB |
+| **Each new track** | **~2.05 MB** ✅ under 3 MB |
+
+Cars are built in code, so they download nothing. Each track's files load only when it's picked, behind its painted loading screen.
+
+**6. School wifi:** section 8. Solo races need only the start call (the 20 questions and the seed); the race itself works with no connection, and the save is sent at the end and retried (kept in local storage until it lands).
+
+**Server calls per class per lesson (solo):** start + about 6 answers + finish ≈ 8 a race; 28 pupils × 5 races = about 1,100 calls a lesson, spread over 15 minutes (about 1 a second).
+
+## 10. Design (docs/game-guide/1-design.md)
+
+1. **Big goal:** gold in all 4 cups wins the **Iron Crown** (a gold steering-wheel trophy and gold flames). Cups at Bronze, then Silver, then Gold, at 8 races a day (2 cups a day): at least 6 days, about 3 to 4 weeks at 3 lessons a week with retries (checked by `scripts/iron-sim.mjs`). After that: every car, Garage sets, Time Trial best laps on the boards, Expert cups.
+2. **Season game?** No. Nothing piles up that late joiners can't catch.
+3. **Play a day:** **8 finished solo races a day** (James). A cup is 4. Quitting, crashing and the guided first go don't use one; a cup already started can always be finished. Live races don't use one (coins from at most 8 live races a day). The server counts and refuses (`nzDate`), reading the limit through `settings_of` so Reset my turns lifts it, and `unlimited_today(player, 'iron')`; add `iron` to `UNLIMITED_GAMES` and `teacher_set_unlimited_today()`. The count lives in `iron_progress`, so `hub_games.turns_reset_fn = iron_reset_turns`. Extra races on an Unlimited day earn coins but no hub points. "5 races left today" on the menu.
+4. **Progress bars:** a cup road on the Grand Prix screen (Bronze → Silver → Gold per cup, the Crown at the end), `LevelBar` for cups won, a Garage bar.
+5. **Achievements** (through `hub_games`, all kept at New Season):
+
+   | Name | For (pupil words) | Measure | Number | Tier | Who gets it |
+   |---|---|---|---|---|---|
+   | Green Light | Finish your first race. | races_finished | 1 | 1 | almost all, day one |
+   | Chequered Flag | Win a race. | race_wins | 1 | 1 | most |
+   | Cup Crusher | Win a Grand Prix cup. | cups_won | 1 | 2 | many |
+   | Orange Fury | Do 10 orange-flame powerslide boosts. | orange_boosts | 10 | 1 | most |
+   | Last Car Standing | Win a Demolition Derby with all 3 lives left. | derby_flawless | 1 | 3 | some |
+   | Crate Brain | Open 10 crates right in one race. | crates_maths_right | 10 | 2 | some (ends in `maths_right`, so boards leave it out) |
+   | Gold Rush | Win a cup on Gold. | gold_cups | 1 | 2 | some |
+   | Iron Crown | Win every cup on Gold. | gold_cups | 4 | 3 | few |
+
+   **Trophies:** *Iron Crown* (gold in all 4 cups) and *Wrecking Crew* (win a live race against 3 classmates). Shown with `AchievementPop` + `TrophyWonLine` on the results screen.
+6. **Home card:** a big rig, a monster truck and a flame-painted muscle car roaring side by side off a ramp in a sunset scrapyard, sparks and dust flying, flat bright storybook style, no text (prompt in `docs/iron-art/config.json`, Stage 5).
+7. **Guide for new players:** **"Chief"**, a gruff but kind pit-crew boss with a headset (copy Circuit Racer's Volt / Star Trader's Bolt).
+
+   | Moment | What the game does | Why a child gets stuck | Fix |
+   |---|---|---|---|
+   | First go | guided race on Scrapyard: throttle, steer, then slide, then nitro, one lit button at a time | doesn't know the keys | Chief shows one key; the computer cars wait until you've done it |
+   | First powerslide | slow-motion on the first long bend, Shift lit | slide feels strange | the boost fires even for a short slide on the guided go |
+   | First crate | Chief: "Crate! Answer to arm it." | thinks the question crashes them | the car drives itself; Chief says so once |
+   | First weapon | Space lit, target marked | doesn't know to fire | aim line shows on the first 3 weapons |
+   | Off the track | tow crane, tip "Brake before sharp bends" | thinks it's unfair | tip shows once, then fades |
+   | Finish | can't fail: guided go always ends on the podium | | the computer cars ease off |
+
+   Saved per pupil on the server (`iron_progress.guide_done`), skippable, "Replay the guide" on the menu. Next-step line on the menu from a pure function ("Win the Scrap Cup on Bronze to open Silver", with "Show me"). `FirstTimeTip` for slide, slipstream, nitro and the Garage.
+8. **Learning design:** maths is a side part (it nudges, never decides): a right answer arms you, a wrong one still gives an oil slick and shows the right answer with its reason. The car drives itself while the question is open, so slow thinkers aren't punished. Questions only from the focus pack, one at a time, at most one every 4 s live. No speed bonus live. Evidence: every answer through `recordMathsAnswers`, each round saves crates opened and right.
+
+**Lesson fit:** first 5 minutes = the guided go and one Quick Race; a cup fills 10 to 12 minutes; saves after each race. **Who plays with whom:** solo, or 2 to 4 classmates live (own class by pop-up, school by Lobby code); odd numbers are filled with computer cars. **Teacher:** the on/off switch, Unlimited today, Reset my turns, "Cups won" column, `hardest` (the slowest crate question kind) and `alerts` (none for now). **Coins:** section 12.
+
+## 11. Server, data and tests
+
+**Function `iron`:** `load`, `start`, `answer`, `finish`, `guide`, `buy` (Garage), and `live-open`, `live-join`, `live-start`, `live-finish`. Checks `iron_enabled` (through `settings_of`) on every call.
+
+**Tables** (migration `20261201220900_iron.sql`, re-checked before Stage 2): `iron_progress` (pupil: cups and medals, cars and Garage items, coins, races today + NZ date, guide done, best laps), `iron_races` (finished races: seed, mode, track, inputs, place, time, coins; unique seed), `iron_questions` (server only), `iron_answers` (claimed slots), `iron_live` (live races: host, players, seed, code, state, started, ended). RLS on, pupils read through `my_iron()`. `hub_games` row with `switch_column = 'iron_enabled'`, `counts_fn`, `rules_fn`, `turns_reset_fn`. Column `app_settings.iron_enabled boolean not null default true`, a line in `GAME_SWITCH_COLUMNS`. Points through `add_game_points` (40-a-day cap): 2 a race, 4 for a podium. Board: best lap per track on 🎮 Game boards (own school, pupils only). Teacher: `teacher.ts` with an about line and `progressColumns` "cups won" (+ a block in `teacher_progress_other_games`).
+
+**Tests (8, the older-game budget; database test extra):**
+
+| # | Test | Stage |
+|---|---|---|
+| 1 | physics feel: classes, slide boosts, launch, slipstream, nitro, tow crane | 2 |
+| 2 | replay a 3-minute 8-car race under 300 ms, same result twice | 2 |
+| 3 | weapons and odds tables (leader never gets turbo/drone, 15 s rule, arena odds) | 3 |
+| 4 | every LADDER skill through the server's marking | 3 |
+| 5 | handler: right, wrong, sent twice, other pupil's seed, 9th race refused | 3/4 |
+| 6 | voice lines (kit suite) | 5 |
+| 7 | live: soft bumps, take-over on silence, finish check refuses the impossible | 6 |
+| 8 | arena modes scoring | 7 |
+
+Stage 4's computer cars and modes fold into test 5 / test 2's race; Stage 8's Garage into test 5.
+
+## 12. Coins and the Garage
+
+Coins per solo race: 10 to finish, +8 / +5 / +3 for 1st / 2nd / 3rd, +5 for a cup win (×1.5 on Gold). About 120 a day at 8 races. Garage: paint jobs 60 to 200, decals 40 to 120, wheels 80 to 150, exhaust flames 120 to 250, horns 50, cars 300 to 600 (6 to unlock). About 7,000 coins for everything, roughly 12 to 15 weeks of steady play, so the Garage outlasts the big goal. `scripts/iron-sim.mjs` checks nothing piles up unused and how long the Crown takes.
+
+## 13. Art, music and voice (Stage 5, unasked, on the gaming PC)
+
+`docs/IRON-ART-PLAN.md` and `docs/iron-art/config.json` (style: *bold, loud industrial racing, rust, chrome and fire, sunset and floodlight colours, painterly digital art, no text*). Pictures: home card, landing, 9 car + driver portraits, 4 track picker paintings, 4 track skies, 6 loading screens, 2 arenas, 10 weapon icons, podium, Chief. Drawn stand-ins stay as the fallback. Music: heavy rock / engine-roar loops through `GameMusic` (ACE-Step), menu 60 s and one 2-minute loop per track, mp3 96 kbps. Bella reads every line: `voiceLines.ts`, the voice-lines test and clips in the same PR.
+
+## 14. Stages (one PR each)
+
+| Stage | What | Live? |
+|---|---|---|
+| 1 | This plan (message, replay-time and download sums) | docs |
+| 2 | Engine: classes, heavy handling, powerslide, launch, slipstream, nitro, tow crane; one test track as a simple shape; server replay under 300 ms; auto quality; preview | code switch off |
+| 3 | Weapon crates with maths, the 10 weapons, odds tables; migration + function | off |
+| 4 | Computer cars, Grand Prix, Time Trial, Eliminator; guided first go with Chief | off |
+| 5 | Art, music, voice; 4 tracks loaded one at a time; home card | **switch on** (solo game complete) |
+| 6 | Live 2 to 4 player races; class-sized message test | on |
+| 7 | Demolition Derby, Free-for-all, Flag Raid | on |
+| 8 | Garage, Salvage Hunt, achievements, trophies, boards | on |
+
+Each stage checks the six "Runs well" rules (section 9) and writes the real numbers in its PR. Going live (Stage 5): Site Pulse (`iron_races` is its own table, so `pulse_plays` + the `UNITS` word "races"), the Games Hub Pulse dashboard row, Reset my turns, Students tab question counts (the shared modal notes them), a "What's new" line.
