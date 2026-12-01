@@ -41,6 +41,10 @@ describe('question box', () => {
     expect(screen.queryByText(/take your time/)).toBeNull();
     const untimedBox = render(<QuestionModal question={question({ id: 2, factKey: 'bedmas:mul-first' })} title="Untimed" onSubmit={onSubmit} onDone={onDone} />);
     expect(await screen.findByText(/Speed doesn't matter for this question, take your time/)).toBeInTheDocument();
+    // Every ladder question has a clock badge: timed, or crossed out (James, 2 Dec 2026); the change between them says so.
+    expect(screen.getByRole('img', { name: 'Timed question' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Not timed' })).toBeInTheDocument();
+    expect(screen.getByText('No clock on these. Take your time!')).toBeInTheDocument();
     untimedBox.unmount();
     await user.click(screen.getByRole('button', { name: '5' }));
     await user.click(screen.getByRole('button', { name: '9' }));

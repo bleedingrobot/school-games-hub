@@ -250,3 +250,192 @@
 .admin__title-row .panel__title {
   flex: 1;
 }
+
+/* Admin > Ladder timing (James, 2 Dec 2026): a row per skill with a clock, the skill and one switch. */
+.ladder-timing__intro {
+  max-width: 70ch;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.ladder-timing__clock {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.ladder-timing__clock[data-timing='timed'] {
+  color: #b45309;
+}
+.ladder-timing__clock[data-timing='untimed'] {
+  color: #0f766e;
+}
+.ladder-timing__clock .qclock__icon {
+  width: 24px;
+  height: 24px;
+}
+.ladder-timing__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 14px 0 4px;
+}
+.ladder-timing__find {
+  flex: 1 1 200px;
+  max-width: 320px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+.ladder-timing__shows {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ladder-timing__show {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ladder-timing__show[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.ladder-timing__count {
+  margin: 0;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.ladder-timing__status {
+  min-height: 1.4em;
+  margin: 4px 0;
+  font-weight: 600;
+}
+.ladder-timing__strand {
+  margin-top: 18px;
+}
+.ladder-timing__strandhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--line);
+}
+.ladder-timing__strandhead h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.ladder-timing__bulk {
+  display: inline-flex;
+  gap: 6px;
+}
+.ladder-timing__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ladder-timing__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--tint-hover);
+}
+.ladder-timing__row[data-changed] {
+  background: #fffbeb;
+}
+.ladder-timing__skill {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ladder-timing__label {
+  font-weight: 600;
+}
+.ladder-timing__example {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.ladder-timing__changed {
+  color: #92400e;
+  font-size: 0.82rem;
+}
+.ladder-timing__reset {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--focus);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ladder-timing__switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 108px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #14b8a6;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 180ms;
+}
+.ladder-timing__switch[aria-checked='true'] {
+  justify-content: flex-start;
+  background: #f59e0b;
+  color: #451a03;
+}
+.ladder-timing__switch[aria-checked='false'] {
+  justify-content: flex-end;
+}
+.ladder-timing__knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 180ms ease;
+}
+.ladder-timing__switch[aria-checked='true'] .ladder-timing__knob {
+  transform: translateX(72px);
+}
+.ladder-timing__switch:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.ladder-timing__switch:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .ladder-timing__row {
+    gap: 8px;
+  }
+  .ladder-timing__switch {
+    width: 96px;
+  }
+  .ladder-timing__switch[aria-checked='true'] .ladder-timing__knob {
+    transform: translateX(60px);
+  }
+}

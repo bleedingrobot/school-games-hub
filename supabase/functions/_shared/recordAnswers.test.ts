@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { batchIdFor, recordMathsAnswers, recordPackAnswers, type RpcWithData } from './recordAnswers';
+import { batchIdFor, quickGroups, recordMathsAnswers, recordPackAnswers, type RpcWithData } from './recordAnswers';
+import { setTiming } from '../../../shared/maths/untimed';
 
 vi.mock('../../../shared/maths/slow', () => ({ SLOW_KEYS: new Set(['square:of']), quickMsForKey: (_k: string, base: number) => Math.max(12000, base) }));
 
@@ -24,7 +25,16 @@ describe('saving marked maths answers', () => {
     const again = fakeDb(() => 0);
     const result = await recordMathsAnswers(again, 'student-1', [tables], 'seed-1:0', 'marble');
     expect(result.saved).toBe(0);
-    expect(again.mock.calls[0][1].batch_id).toBe(first.mock.calls[0][1].batch_id);
+    const saveOf = (db: typeof first) => db.mock.calls.find(([name]) => name === 'record_fact_answers')![1];
+    expect(saveOf(again).batch_id).toBe(saveOf(first).batch_id);
+    // The skills switched on Admin > Ladder timing are loaded before saving, at most once a minute.
+    expect(first.mock.calls[0][0]).toBe('ladder_timing_list');
+    expect(again.mock.calls.some(([name]) => name === 'ladder_timing_list')).toBe(false);
+    // A switched skill is timed (or untimed) in every game: bedmas switched to timed goes with the pack's quick time.
+    setTiming([{ skill: 'bedmas', untimed: false }]);
+    expect(quickGroups('generated', [{ key: 'bedmas:mul-first', correct: true, ms: 9000, at: 5 }]).map((g) => g.kind)).toEqual(['timed']);
+    setTiming([]);
+    expect(quickGroups('generated', [{ key: 'bedmas:mul-first', correct: true, ms: 9000, at: 5 }]).map((g) => g.kind)).toEqual(['untimed']);
     expect(again.mock.calls.some(([name]) => name === 'add_maths_focus_results')).toBe(false);
     // Saved answers also move the student's place on the ladder (it reads their records first); a save that took nothing new doesn't.
     expect(first.mock.calls.some(([name]) => name === 'space_maths_context')).toBe(true);

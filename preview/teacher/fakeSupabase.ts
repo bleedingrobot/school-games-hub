@@ -407,7 +407,21 @@ function pulseSample() {
   };
 }
 
+// Admin > Ladder timing: the skills switched away from their defaults (made-up: bedmas made timed, facts-20 untimed).
+let ladderTiming: { skill: string; untimed: boolean; changedAt: string; changedBy: string }[] = [
+  { skill: 'bedmas', untimed: false, changedAt: '2026-12-01T21:00:00Z', changedBy: 'Sneaky Dragon 28' },
+  { skill: 'facts-20', untimed: true, changedAt: '2026-12-02T01:30:00Z', changedBy: 'Sneaky Dragon 28' },
+];
+
 function rpc(name: string, args: Row = {}) {
+  if (name === 'ladder_timing_list') return ok(ladderTiming.map(({ skill, untimed }) => ({ skill, untimed })));
+  if (name === 'admin_ladder_timing') return ok(ladderTiming);
+  if (name === 'set_ladder_timing') {
+    const skills = args.skills as string[];
+    ladderTiming = ladderTiming.filter((r) => !skills.includes(r.skill));
+    if (args.make_untimed !== null) ladderTiming.push(...skills.map((skill) => ({ skill, untimed: args.make_untimed as boolean, changedAt: new Date().toISOString(), changedBy: 'Sneaky Dragon 28' })));
+    return ok(null);
+  }
   if (name in answers && !(SCENE === 'student' && name === 'my_class' && false)) return ok(answers[name](args));
   if (name.startsWith('teacher_answer_warp')) {
     requests = requests.filter((r) => r.id !== args.request);
