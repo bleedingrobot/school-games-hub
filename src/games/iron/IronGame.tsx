@@ -983,6 +983,7 @@ function Garage(props: {
         <p className="ir-keys kb-hint">
           <kbd>↑</kbd> <kbd>↓</kbd> race · <kbd>←</kbd> <kbd>→</kbd> car · <kbd>T</kbd> track · <kbd>Enter</kbd> go · in the race: <kbd>Shift</kbd> slide · <kbd>B</kbd> nitro · <kbd>Space</kbd> fire
         </p>
+        <div className="ir-go__row">
         <button type="button" className="ir-glass ir-guidebtn" onClick={props.onGuide} disabled={props.starting || !save}>
           <ChiefFace size={28} /> Practise with Chief
         </button>
@@ -992,6 +993,7 @@ function Garage(props: {
               {q === 'auto' ? `Auto (${props.running === 'smooth' ? 'Smooth' : 'Pretty'})` : q === 'smooth' ? 'Smooth' : 'Pretty'}
             </button>
           ))}
+        </div>
         </div>
         {props.trial && props.extra}
       </div>
