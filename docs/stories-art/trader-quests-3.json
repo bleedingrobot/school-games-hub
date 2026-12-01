@@ -1,0 +1,380 @@
+{
+  "_from": "docs/plans/trader-quests-3/PLAN.md. Star Trader quests 11 to 15: 5 quest-giver portraits, 5 story pages a quest, the Star Quest Hero trophy and the Golden Comet for the Star Forge.",
+  "game": "trader-quests-3",
+  "filename_prefix": "trader-quests-3/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "a",
+  "styles": {
+    "a": "Painterly sci-fi storybook illustration, deep space blues and purples with glowing planets and warm light, cinematic, hopeful and friendly, suitable for children aged 8 to 12, no writing, no letters, no numbers, no logos anywhere. "
+  },
+  "inbox": "~/stories-art-inbox/trader-quests-3",
+  "picks": "docs/stories-art/trader-quests-3-picks.json",
+  "art_dir": "src/games/trader/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "giver-burrow",
+      "prompt": "A plump friendly space mole mother with soft grey-brown fur, a pink nose, tiny round spectacles, a patchwork yellow apron and big digging paws. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-burrow",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "giver-marlo",
+      "prompt": "A tall thin blue-skinned alien merchant with a long friendly face, a gold monocle, a curly white moustache and a deep purple coat covered in little pockets. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-marlo",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "giver-hoot",
+      "prompt": "A small round owl detective with fluffy silver-grey feathers, big amber eyes, a little navy blue beret and a brass magnifying glass. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-hoot",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "giver-ember",
+      "prompt": "A cheerful young woman star-smith with bright orange hair that glows like embers at the tips, freckles, a brown leather apron and a big forge hammer. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-ember",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "giver-coralia",
+      "prompt": "A kind sea-alien queen with soft pink-and-turquoise skin, flowing hair like waving sea anemones and a delicate crown of pink coral and pearls. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-coralia",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "burrow-1",
+      "prompt": "A plump friendly space mole mother with soft grey-brown fur, a pink nose, tiny round spectacles, a patchwork yellow apron and big digging paws standing worried in an underground burrow home of round tunnels, sea water flooding in and rising around little furniture, three small mole children clinging to her apron. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "burrow-1"
+    },
+    {
+      "name": "burrow-2",
+      "prompt": "A plump friendly space mole mother with soft grey-brown fur, a pink nose, tiny round spectacles, a patchwork yellow apron and big digging paws beside a huge tall pile of wooden crates, bundles, a rocking chair and a cot outside a burrow on a small blue ocean planet, a little spaceship parked nearby with its cargo door open, far too small for the pile. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "burrow-2"
+    },
+    {
+      "name": "burrow-3",
+      "prompt": "A small friendly spaceship flying between two planets in space, its open cargo hold full of wooden crates, a blue water planet on the left and a green grassy planet on the right, a glowing dotted flight path looping between them. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "burrow-3"
+    },
+    {
+      "name": "burrow-4",
+      "prompt": "A plump friendly space mole mother with soft grey-brown fur, a pink nose, tiny round spectacles, a patchwork yellow apron and big digging paws and three small mole children happily digging new round tunnels into a sunny green hillside full of flowers, unpacked crates around them, a warm golden glow. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "burrow-4"
+    },
+    {
+      "name": "burrow-5",
+      "prompt": "A small shiny golden digging spade with a red ribbon tied on the handle, resting on a soft cushion in a cosy burrow, warm lamplight, sparkles. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "burrow-5"
+    },
+    {
+      "name": "marlo-1",
+      "prompt": "A tall thin blue-skinned alien merchant with a long friendly face, a gold monocle, a curly white moustache and a deep purple coat covered in little pockets bowing grandly in a busy colourful space bazaar full of market stalls, lanterns, crates and alien shoppers, a starry sky above. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "marlo-1"
+    },
+    {
+      "name": "marlo-2",
+      "prompt": "A tall thin blue-skinned alien merchant with a long friendly face, a gold monocle, a curly white moustache and a deep purple coat covered in little pockets holding up a large old-fashioned brass balance scale, one pan piled with gold coins and the other with crates, standing at his market stall, sparkling light. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "marlo-2"
+    },
+    {
+      "name": "marlo-3",
+      "prompt": "A tall thin blue-skinned alien merchant with a long friendly face, a gold monocle, a curly white moustache and a deep purple coat covered in little pockets pointing at a large glowing holographic screen showing simple pictures of a raincloud, a dry cracked desert and a water drop, a busy space market behind him. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "marlo-3"
+    },
+    {
+      "name": "marlo-4",
+      "prompt": "A tall thin blue-skinned alien merchant with a long friendly face, a gold monocle, a curly white moustache and a deep purple coat covered in little pockets laughing with joy as a fountain of gold coins bursts up from a treasure chest, confetti and sparkles everywhere, in his space bazaar. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "marlo-4"
+    },
+    {
+      "name": "marlo-5",
+      "prompt": "A beautiful small golden balance scale with tiny star decorations, resting on deep purple velvet, warm sparkling light. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "marlo-5"
+    },
+    {
+      "name": "hoot-1",
+      "prompt": "A small round owl detective with fluffy silver-grey feathers, big amber eyes, a little navy blue beret and a brass magnifying glass examining an empty velvet cushion on a pedestal in a grand pink coral palace hall, a broken glass case, tiny shiny bird footprints across the marble floor. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "hoot-1"
+    },
+    {
+      "name": "hoot-2",
+      "prompt": "A small round owl detective with fluffy silver-grey feathers, big amber eyes, a little navy blue beret and a brass magnifying glass pointing with a wing at a huge glowing blue square grid like graph paper floating in space, one bright horizontal line and one bright vertical line crossing in the middle, little glowing planets sitting on the grid crossings. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "hoot-2"
+    },
+    {
+      "name": "hoot-3",
+      "prompt": "A small friendly spaceship flying past glowing grid lines in space, a trail of shiny glittering feathers and dropped sparkly trinkets leading towards a distant planet. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "hoot-3"
+    },
+    {
+      "name": "hoot-4",
+      "prompt": "A small round owl detective with fluffy silver-grey feathers, big amber eyes, a little navy blue beret and a brass magnifying glass catching a sheepish small silver robot magpie with blue glowing eyes in a nest piled with shiny spoons, buttons and trinkets; the magpie is handing back a pink coral crown with pearls. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "hoot-4"
+    },
+    {
+      "name": "hoot-5",
+      "prompt": "A shiny silver magnifying glass with a carved handle lying beside a feather on a velvet cloth, soft warm lamplight, sparkles. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "hoot-5"
+    },
+    {
+      "name": "ember-1",
+      "prompt": "A cheerful young woman star-smith with bright orange hair that glows like embers at the tips, freckles, a brown leather apron and a big forge hammer standing in a huge dark forge built inside a hollow asteroid, a giant cold empty furnace behind her, anvils and tongs, glowing stars visible through a round window. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ember-1"
+    },
+    {
+      "name": "ember-2",
+      "prompt": "A cheerful young woman star-smith with bright orange hair that glows like embers at the tips, freckles, a brown leather apron and a big forge hammer holding up a grey lump of rock ore in one hand and a glass bottle of sparkling blue water in the other, three rock lumps and one water bottle on the workbench in front of her. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ember-2"
+    },
+    {
+      "name": "ember-3",
+      "prompt": "A forge workbench seen close up with a neat row of rough grey ore crates and one blue water crate, tools hanging on the wall, warm orange light. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ember-3"
+    },
+    {
+      "name": "ember-4",
+      "prompt": "A cheerful young woman star-smith with bright orange hair that glows like embers at the tips, freckles, a brown leather apron and a big forge hammer pouring glowing molten star-glass from a big crucible, brilliant orange and turquoise light, sparks flying everywhere, the giant furnace roaring. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ember-4"
+    },
+    {
+      "name": "ember-5",
+      "prompt": "A glowing turquoise star-shaped glass gem on a small anvil, still warm with a faint orange glow at its edges, sparks drifting, dark forge background. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ember-5"
+    },
+    {
+      "name": "coralia-1",
+      "prompt": "A kind sea-alien queen with soft pink-and-turquoise skin, flowing hair like waving sea anemones and a delicate crown of pink coral and pearls smiling on the balcony of a pink coral palace floating in space, a colourful parade float shaped like a giant seashell decorated with lanterns waiting below. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "coralia-1"
+    },
+    {
+      "name": "coralia-2",
+      "prompt": "A big slow colourful parade float shaped like a giant seashell with lanterns and streamers, drifting in space beside a small friendly spaceship escorting it, a string of planets ahead close together. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "coralia-2"
+    },
+    {
+      "name": "coralia-3",
+      "prompt": "Dark rusty pirate spaceships with patched red sails lurking in the shadow of an asteroid, watching a distant glowing parade of lights, menacing but not scary, glowing eyes in the cockpit windows. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "coralia-3"
+    },
+    {
+      "name": "coralia-4",
+      "prompt": "A huge joyful parade in space, the seashell float glowing with lanterns, fireworks bursting in every colour, crowds of friendly aliens cheering from floating balconies. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "coralia-4"
+    },
+    {
+      "name": "coralia-5",
+      "prompt": "A pink coral star medal on a turquoise ribbon resting on a satin cushion, sparkling with pearls, soft glowing light. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "coralia-5"
+    },
+    {
+      "name": "trophy-quest-hero",
+      "prompt": "A grand golden trophy of a comet with a long sweeping golden tail curling around a deep blue glass orb full of stars, on a turquoise and gold stand, glowing, sparkles. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "trophy-quest-hero",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "forge-golden-comet",
+      "prompt": "A single golden comet streaking through deep space, a bright glowing gold head and a long shimmering tail of gold and pale turquoise sparkles, black starry background. Landscape, wide.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "forge-golden-comet"
+    }
+  ]
+}

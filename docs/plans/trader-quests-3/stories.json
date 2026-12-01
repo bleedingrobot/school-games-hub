@@ -1,0 +1,77 @@
+[
+ {
+  "id": "burrow",
+  "title": "Ma Burrow's Big Move",
+  "giver": "Ma Burrow",
+  "voice": "af_sarah",
+  "lang": "en-us",
+  "kind": "Moving loads",
+  "pages": [
+   ["Water up to our whiskers", "Oh, captain, thank goodness! I'm Ma Burrow. The sea is creeping into our tunnels, and my little ones can't swim!"],
+   ["Everything we own", "We've found a lovely dry new home, one jump away. But all our crates will never fit in your hold at once. How many trips will it take?"],
+   ["Load by load", "Fill your hold, fly them over, then come back for more. Work out your trips first, captain. Clever captains never waste fuel!"],
+   ["Home, dry home", "The last crate is in! The children are digging new tunnels already, and nobody has wet paws. What a move!"],
+   ["A shiny thank you", "Here's your reward, captain, and my lucky digging spade. Every good home starts with a good helper."]
+  ]
+ },
+ {
+  "id": "marlo",
+  "title": "Merchant Marlo's Trading Test",
+  "giver": "Merchant Marlo",
+  "voice": "bm_lewis",
+  "lang": "en-gb",
+  "kind": "Profit",
+  "pages": [
+   ["The great Marlo", "Good day, captain! I am Merchant Marlo, the finest trader in the galaxy. I am looking for an apprentice. Are you clever enough?"],
+   ["The test", "Make five hundred credits of profit. Buy cheap, sell dear. Every sale counts: what you sell it for, take away what you paid."],
+   ["Watch the news", "My counter will keep score. A tip from an old trader: read the news. A drought makes water dear, and dear means profit!"],
+   ["A true trader", "Five hundred credits of profit! You bought cheap, you sold dear, and you never panicked. Splendid, simply splendid!"],
+   ["Apprentice no more", "You keep your profit, and here is my reward on top. And my golden scales, for the finest new trader I know."]
+  ]
+ },
+ {
+  "id": "hoot",
+  "title": "Inspector Hoot and the Missing Crown",
+  "giver": "Inspector Hoot",
+  "voice": "bm_fable",
+  "lang": "en-gb",
+  "kind": "Coordinates",
+  "pages": [
+   ["A royal mystery", "Hoo! Inspector Hoot of the Star Police. Queen Coralia's crown has vanished from her palace, and the thief left clues!"],
+   ["Numbers on the map", "Each clue is a place on the star chart, like minus four, seven. Across first, then up. Minus means left or down!"],
+   ["To the chart", "Find each place, fly there and look for the next clue. The thief is sneaky, captain, but numbers never lie."],
+   ["Caught!", "There's the thief: a magpie-bot with a taste for shiny things! It hands back the crown and says sorry. Case closed!"],
+   ["A fine detective", "Splendid work, captain. Here's your reward, and my silver magnifying glass. The Queen will want to thank you herself."]
+  ]
+ },
+ {
+  "id": "ember",
+  "title": "Ember the Star-smith",
+  "giver": "Ember",
+  "voice": "af_kore",
+  "lang": "en-us",
+  "kind": "Ratio",
+  "pages": [
+   ["The star forge", "Hey there, captain! I'm Ember, the star-smith. I make star-glass, the shiny stuff spaceship windows are made of. But my forge is empty!"],
+   ["The secret mix", "Star-glass needs Ore and Water, three crates of Ore for every one of Water. Get the mix wrong and the glass cracks!"],
+   ["How many of each?", "I need twelve crates in all. So how many Ore, and how many Water? Work it out, then buy them at any market."],
+   ["It's glowing!", "Into the forge it goes! Whoosh! Look at that glass glow. Three to one, perfect. You've got a smith's head for numbers!"],
+   ["Hot off the anvil", "Here's your pay, captain, and a star-glass gem, still warm. Mind your fingers!"]
+  ]
+ },
+ {
+  "id": "coralia",
+  "title": "Queen Coralia's Star Parade",
+  "giver": "Queen Coralia",
+  "voice": "bf_alice",
+  "lang": "en-gb",
+  "kind": "Escort and boss",
+  "pages": [
+   ["My crown, safe and sound", "Captain! Thanks to you my crown is home. Now my Star Parade can go ahead, and I want you to guard my parade float."],
+   ["Short hops only", "My float is beautiful but slow. It can only jump eight squares at a time. Plan short hops, and don't leave it behind!"],
+   ["Someone is watching", "There are whispers that Rust-Beard is back, with friends. Stay close to my float, captain. The whole galaxy is watching."],
+   ["Hooray for the parade!", "You beat Rust-Beard and both his raiders! The fireworks are bursting, the bands are playing, and the crowd is cheering your name!"],
+   ["Hero of the stars", "Here's your reward, captain, and my coral star medal. From today, you are a hero of the whole galaxy!"]
+  ]
+ }
+]
