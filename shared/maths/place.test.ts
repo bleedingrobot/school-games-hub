@@ -108,6 +108,8 @@ describe('checking a placement on the server', () => {
     expect(checkPlacement(swapped)).toBeNull();
     expect(checkPlacement(answers.map((a, i) => (i === 3 ? { ...a, parts: ['9', '+', '9', '=', '?'] } : a)))).toBeNull(); // not a question of that skill
     expect(checkPlacement(answers.map((a, i) => (i === 3 ? { ...a, parts: ['nonsense'] } : a)))).toBeNull();
+    // Every answer right and quick places a pupil at the first times table, never past it (1 Dec 2026).
+    expect(checkPlacement(answers)).toBe('tables-2');
   });
 });
 

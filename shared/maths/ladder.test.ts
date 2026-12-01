@@ -111,6 +111,11 @@ describe('ladder progress', () => {
     expect(p.current?.id).toBe(built[1].id);
     expect(p.secureCount).toBe(1);
     expect(p.percent).toBe(Math.round(100 / built.length));
+    // No jumping ahead on the tables (1 Dec 2026): knowing ×2, ×5, ×10, ×11 and ×12 still stops a pupil at ×3.
+    const tables = (ids: string[]) => LADDER.filter((s) => ids.includes(s.id)).flatMap((s) => s.keys);
+    const before = LADDER.slice(0, LADDER.findIndex((s) => s.id === 'tables-2')).filter((s) => s.built).flatMap((s) => s.keys);
+    const known = ladderProgress(secure([...new Set([...before, ...tables(['tables-2', 'tables-5', 'tables-10', 'bonds-100', 'tables-11', 'tables-12'])])]));
+    expect(known.current?.id).toBe('tables-3');
   });
 
   it('ticks a skipped skill after a quick check: every asked fact right and quick, wrong or slow keeps it skipped', () => {
