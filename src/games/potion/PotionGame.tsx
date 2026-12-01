@@ -447,17 +447,23 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           <p className="ps-hint ps-hint--wizard"><b>The wizard is here!</b> Pop his gold bubble: +{coinWords(wizardPrize(shop))} coins. He leaves in {Math.ceil(wizardLeft(shop, now))} s.</p>
         ) : null}
         {problem && <p className="ps-problem" role="alert">{problem} <button type="button" className="ps-link" onClick={() => setProblem('')}>OK</button></p>}
-        {awayCoins >= 1 && (
-          <p className="ps-away" role="status">
-            While you were away your shop made <b>{coinWords(awayCoins)} coins</b>. <button type="button" className="ps-link" onClick={() => setAwayCoins(0)}>Nice!</button>
-          </p>
-        )}
         {toast && <p className="ps-toast" role="status">{toast}</p>}
         {/* Achievements and the trophy come from what the server saved: ask only when a count they use moves. */}
         <AchievementPop games={['potion']} watch={earnKey} off={trial} />
         <TrophyWonLine games={['potion']} watch={earnKey} off={trial} />
       </div>
 
+
+      {awayCoins >= 1 && (
+        <div className="ps-awaybox" role="dialog" aria-modal="true" aria-label="While you were away" onClick={(e) => { if (e.target === e.currentTarget) setAwayCoins(0); }}>
+          <div className="ps-away">
+            <p className="ps-away__title">While you were away</p>
+            <p>your shop made</p>
+            <p className="ps-away__coins">{coinWords(awayCoins)} coins</p>
+            <button type="button" className="ps-btn ps-away__ok" autoFocus onClick={() => setAwayCoins(0)}>Nice!</button>
+          </div>
+        </div>
+      )}
 
       {(drawer || wide) && (
         <section className="ps-drawer" aria-label="Potion-makers">

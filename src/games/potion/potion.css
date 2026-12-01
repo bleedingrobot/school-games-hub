@@ -33,7 +33,7 @@
 
 /* ---------- top bar and notices ---------- */
 .ps-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.6rem clamp(0.6rem, 2vw, 1.4rem); flex-wrap: wrap; }
-.ps-problem, .ps-away { margin: 0 clamp(0.6rem, 2vw, 1.4rem) 0.5rem; padding: 0.4rem 0.8rem; border-radius: 12px; background: rgba(255, 226, 122, 0.15); border: 1px solid rgba(255, 226, 122, 0.5); }
+.ps-problem { margin: 0 clamp(0.6rem, 2vw, 1.4rem) 0.5rem; padding: 0.4rem 0.8rem; border-radius: 12px; background: rgba(255, 226, 122, 0.15); border: 1px solid rgba(255, 226, 122, 0.5); }
 .ps-problem { background: rgba(255, 120, 120, 0.15); border-color: rgba(255, 140, 140, 0.6); }
 .ps-loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1rem; }
 
@@ -123,7 +123,7 @@
 .ps-today { color: #cdbfe6; font-weight: 700; white-space: nowrap; }
 .ps-dayfull { color: #ffe27a; }
 @keyframes ps-glow { 50% { box-shadow: 0 0 18px rgba(201, 166, 255, 0.8); } }
-.ps-problem, .ps-away { margin: 0; padding: 0.4rem 0.8rem; border-radius: 12px; background: rgba(60, 40, 20, 0.92); border: 1px solid rgba(255, 226, 122, 0.6); }
+.ps-problem { margin: 0; padding: 0.4rem 0.8rem; border-radius: 12px; background: rgba(60, 40, 20, 0.92); border: 1px solid rgba(255, 226, 122, 0.6); }
 .ps-problem { background: rgba(80, 20, 30, 0.92); border-color: rgba(255, 140, 140, 0.7); }
 .ps-toast { margin: 0; padding: 0.5rem 0.8rem; border-radius: 12px; background: #ffe27a; color: #2a1600; font-weight: 900; animation: ps-pop 0.35s ease-out; }
 .ps-loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 1rem; }
@@ -165,6 +165,15 @@
 .ps-confirm { width: min(26rem, 100%); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; padding: 1.1rem; border-radius: 20px; text-align: center;
   background: #241440; border: 3px solid #cfe0ff; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); animation: ps-pop 0.25s ease-out; }
 .ps-confirm p { flex-basis: 100%; margin: 0; line-height: 1.45; }
+
+/* "While you were away": a big pop-up in the middle of the screen, above the coin box and everything else. */
+.ps-awaybox { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgba(10, 5, 25, 0.65); }
+.ps-away { width: min(30rem, 100%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: clamp(1.2rem, 4vw, 2.2rem); border-radius: 24px; text-align: center;
+  background: #241440; border: 3px solid #ffe27a; box-shadow: 0 0 40px rgba(255, 226, 122, 0.35), 0 12px 40px rgba(0, 0, 0, 0.55); animation: ps-pop 0.3s ease-out; }
+.ps-away p { margin: 0; font-size: clamp(1.1rem, 2.6vw, 1.4rem); font-weight: 800; color: #f3e6ff; }
+.ps-away .ps-away__title { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 900; color: #fff; }
+.ps-away .ps-away__coins { font-size: clamp(2.2rem, 7vw, 3.6rem); font-weight: 900; color: #ffe27a; line-height: 1.1; text-shadow: 0 0 18px rgba(255, 226, 122, 0.5); }
+.ps-away__ok { margin-top: 0.6rem; min-width: 9rem; font-size: 1.3rem; }
 
 /* ---------- Pip's guide ---------- */
 .ps-guide {
