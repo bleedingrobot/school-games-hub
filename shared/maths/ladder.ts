@@ -86,7 +86,7 @@ const divKeys = (divisors: number[]) =>
  * Times tables, one skill per table (James, 19 Nov 2026: "split them apart"), in the order of `CAMPAIGN_STEPS`: ×2, ×5, ×10,
  * ×3, ×4, ×8, ×6, ×9, ×7, ×11, ×12. The multiplication and division facts of a table go together. A fact like 3 × 4 sits in
  * the first table that uses it, so a later table is only its new facts. `tablesStep` says which campaign step a table came
- * from: jumping ahead, Training and missing-factor questions still go by the old steps.
+ * from: Training and missing-factor questions still go by the old steps.
  */
 function tablesSkills(): LadderSkill[] {
   const tags = ['MS.Y2.NUM.OP.P9', 'MS.Y3.NUM.OP.P6', 'MS.Y4.NUM.OP.P2', 'MS.Y4.NUM.OP.P2', 'MS.Y5.NUM.OP.P2'];
@@ -330,29 +330,13 @@ export function activeKeys(skill: LadderSkill, enabledTables: readonly number[],
   });
 }
 
-/**
- * Jumping ahead (James, 22 Oct 2026): a student whose records show a times-table skill secure (70% of its times facts in box 2
- * or higher) is past every easier skill below it, even ones they have never been asked: someone who knows ×3, ×4 and ×8 isn't
- * kept on bonds to 10. Only times-table skills count, as they are big (30 to 60 facts) so a lucky run can't do it, and only their
- * times facts, so a class with division off (or a student who hasn't met it yet) jumps all the same. Returns the index just
- * after the highest such skill, or 0.
- */
-export function tablesJumpFloor(byKey: ReadonlyMap<string, FactStats>, enabled: readonly number[] = TABLES): number {
-  let jump = 0;
-  // The tables of a campaign step count together (30 to 60 facts), as they did before each table was its own skill.
-  CAMPAIGN_STEPS.forEach((_, step) => {
-    const skills = LADDER.filter((s) => s.built && s.tablesStep === step);
-    const times = skills.flatMap((s) => activeKeys(s, enabled, false)).filter((k) => k.startsWith('mul:'));
-    if (times.length === 0) return;
-    const share = times.filter((k) => (byKey.get(k)?.box ?? 0) >= 2).length / times.length;
-    if (share >= STEP_SECURE_SHARE) jump = Math.max(jump, ...skills.map((s) => LADDER.indexOf(s) + 1));
-  });
-  return jump;
-}
+// No jumping ahead on the times tables (James, 1 Dec 2026: the tables come first). A secure later table used to count every
+// rung before it as passed, and the ×11/×12 step was mostly ×2, ×5 and ×10 facts, so a pupil who knew those skipped ×3 to ×9.
+// Now the tables go in order: tables a pupil knows are walked past at once, and they stop at the first one they don't.
 
 /**
- * The quick check for a skipped skill (James, 29 Nov 2026). A skill the student was moved past (placement or the times-table
- * jump) gets a few questions in the games: `CHECK_QUESTIONS` different facts, every one right and quick, ticks it off. A wrong or
+ * The quick check for a skipped skill (James, 29 Nov 2026). A skill the student was moved past (placement or their furthest
+ * place) gets a few questions in the games: `CHECK_QUESTIONS` different facts, every one right and quick, ticks it off. A wrong or
  * slow answer fails the check and the skill stays in review like before. Worked out from the records alone, so the games, the
  * skill map and the teacher views all agree without anything new being saved:
  *   'passed' = at least CHECK_QUESTIONS facts asked, and every asked fact was always right and at least once quick (box 1 or more
@@ -385,7 +369,7 @@ export function ladderProgress(stats: Iterable<FactStats>, opts: LadderOptions =
   let current: LadderSkill | null = null;
   let secureCount = 0;
   let builtCount = 0;
-  const floor = Math.max(opts.floor ?? 0, tablesJumpFloor(byKey, enabled));
+  const floor = opts.floor ?? 0;
   const skills: SkillProgress[] = LADDER.map((skill, index) => {
     if (!skill.built || offY78(skill, opts)) return { skill, status: 'later' as const, share: 0 };
     const keys = activeKeys(skill, enabled, opts.division !== false);

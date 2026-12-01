@@ -82,8 +82,16 @@ export function parseLadderInfo(raw: unknown): LadderInfo {
 }
 
 const builtSkills = () => LADDER.filter((s) => s.built);
-/** The skills the placement warm-up walks over. */
-const warmUpSkills = () => builtSkills().filter((s) => s.inWarmUp !== false);
+/**
+ * The skills the placement warm-up walks over: up to one past the first times table, and no further (James, 1 Dec 2026: the
+ * tables come first). A pupil is placed just below the highest skill they get right, so the furthest the warm-up can place
+ * anyone is the first times table; every table is then proven in the games, in order.
+ */
+const warmUpSkills = () => {
+  const walk = builtSkills().filter((s) => s.inWarmUp !== false);
+  const firstTable = walk.findIndex((s) => s.stage === "times-tables");
+  return firstTable < 0 ? walk : walk.slice(0, firstTable + 2);
+};
 const indexOfSkill = (id: string | null) =>
   id ? LADDER.findIndex((s) => s.id === id) : -1;
 
