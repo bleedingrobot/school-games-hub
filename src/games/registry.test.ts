@@ -33,7 +33,8 @@ describe('game registry', () => {
     // Every maths game notes the questions it shows (src/maths/questionLog.ts), so the teacher's Students tab ("Today: games
     // (questions)") and the skips page include it (James, 29 Nov 2026). The shared question box (QuestionModal, PracticalAsk)
     // notes by itself; a game with its own question screens calls noteQuestion once per question answered.
-    const NO_MATHS = ['card101', 'checkers', 'chess', 'power-clash'];
+    // 'iron' only until its Stage 3 adds the maths crates (docs/prompts/iron-s3.md says to take it out then).
+    const NO_MATHS = ['card101', 'checkers', 'chess', 'power-clash', 'iron'];
     const source = (dir: string): string =>
       readdirSync(dir)
         .map((name) => {
