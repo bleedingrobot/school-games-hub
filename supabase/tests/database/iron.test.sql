@@ -103,8 +103,7 @@ select is(public.iron_load(pg_temp.id('0a')) ->> 'today', '0', '... and today''s
 -- ---- Stage 4: Chief, Grand Prix, Time Trial and Eliminator ----
 select is(public.iron_load(pg_temp.id('0b')) - array['coins', 'races', 'wins', 'podiums', 'best', 'today'],
   '{"cups": {}, "run": null, "guide": false, "laps": {}}'::jsonb, 'a new pupil has no cups, no cup run, no guide and no laps');
-select is(public.iron_guide_done(pg_temp.id('0b')) and (public.iron_load(pg_temp.id('0b')) ->> 'guide')::boolean, true,
-  'Chief''s guided go is kept once done');
+select is(public.iron_guide_done(pg_temp.id('0b')), true, 'Chief''s guided go can be marked done');
 select is(pg_temp.mode_race('0b', 201, '{"mode":"cup","expect":{"cup":"scrap","tier":0,"race":0},"run":{"cup":"scrap","tier":0,"race":1}}') ->> 'status',
   'best', 'race 1 of a cup is saved');
 select is(public.iron_load(pg_temp.id('0b')) -> 'run', '{"cup":"scrap","tier":0,"race":1}'::jsonb, '... and the cup run is kept');
@@ -122,7 +121,8 @@ select is(pg_temp.mode_race('0b', 205, '{"mode":"trial","trial":{"track":"testya
 select is(public.iron_trial_ghost(pg_temp.id('0b'), 'testyard'), '{"lap":800,"setup":{"track":"testyard"},"inputs":"abc"}'::jsonb,
   '... and the ghost stays the best lap');
 select is(pg_temp.mode_race('0b', 206, '{"mode":"elim"}', 1000) ->> 'status', 'saved', 'an Eliminator race is saved');
-select is(public.iron_load(pg_temp.id('0b')) -> 'laps', '{"testyard":800}'::jsonb, 'the best lap per track loads');
+select is(jsonb_build_object('laps', public.iron_load(pg_temp.id('0b')) -> 'laps', 'guide', public.iron_load(pg_temp.id('0b')) -> 'guide'),
+  '{"laps": {"testyard": 800}, "guide": true}'::jsonb, 'the best lap per track loads, and Chief''s go stays done');
 select is(public.iron_load(pg_temp.id('0b')) ->> 'best', '5000', 'Time Trial and Eliminator races don''t change the best race time');
 select throws_ok($$ select pg_temp.mode_race('0b', 207, '{"mode":"drag"}') $$, '22023', null, 'an unknown mode is refused');
 
