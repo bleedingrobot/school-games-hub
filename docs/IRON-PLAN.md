@@ -1,6 +1,6 @@
 # Iron Thunder: plan
 
-**Status: Stage 1 (this plan) merged 1 Dec 2026 (PR #1104); nothing built yet. Next: Stage 2, the engine (prompt `docs/prompts/iron-s2.md`).** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
+**Status: Stage 2 (the engine) built 2 Dec 2026: shared/iron/ + the three.js race in src/games/iron/, code switch OFF, preview at preview/iron (see "Stage 2 results" at the end). Next: Stage 3, crates, weapons, maths and the server (prompt `docs/prompts/iron-s3.md`). Live races will run on Cloudflare (section 8, James 2 Dec 2026).** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
 
 **Iron Thunder** is a loud kart-style racing game with heavy cars: rally hatches, muscle cars, monster trucks and big rigs smashing round industrial tracks. Powerslide for flame boosts, nail the launch start, draft behind rivals, grab weapon crates and answer a maths question to arm a weapon.
 
@@ -11,7 +11,7 @@
 - **Heavy, crunchy driving:** 3 weight classes, body roll, suspension bounce, powerslide boosts with blue then orange flames, launch starts, slipstream, nitro, tow-crane rescues.
 - **Maths is the weapon crate.** Drive through a crate and a question from your own focus pops up in the shared `QuestionModal`, while the car steers itself along the racing line. Right = a weapon from the odds table. Wrong = an oil slick, and the right answer is shown with a reason. Questions are made and marked on the server (way A).
 - **Modes:** Grand Prix cups, Quick Race, Time Trial with your own ghost, Eliminator and Salvage Hunt solo; live 2 to 4 player races with computer cars up to 8; Demolition Derby, Free-for-all and Flag Raid in arenas.
-- **Runs well on Games Hub:** live races send only steering changes, at most about 1 message a second per device. The server replays every finish in well under 300 ms. Chromebooks get auto quality. The first race is under 5 MB to download (section 9).
+- **Runs well on Games Hub:** live races run in a Cloudflare room (the same Worker as Class Live's moving games), so they never touch the school database or Supabase's realtime limits; the database sees only start, crate answers and finish. The server replays every finish in well under 300 ms. Chromebooks get auto quality. The first race is under 5 MB to download (section 9).
 - **What the teacher sees:** an on/off switch, "Cups won" on the Progress tab, the maths on the Skill map, and Reset my turns / Unlimited today for the 8-a-day limit.
 
 ## Decisions (question cards for James, with my recommendations)
@@ -158,25 +158,25 @@ Easy 0.6× top speed, no nitro, poor weapon use, 8% false starts. Medium 0.8×. 
 ## 8. Live races (Stage 6 and 7)
 
 - **Join** by the hub's challenge pop-up (own class, `hubAsks.ts`) or a **Lobby code** (any pupil of the school, as Class Live does: 4 digits, 3 hours).
-- **Server calls only** for `live-open`, `live-join`, `live-start`, each crate `answer` and `live-finish`. Everything else is broadcast on a private Realtime channel `iron-race:<id>` (a new `realtime.messages` policy for `extension = 'broadcast'` on those topics, players of that race only).
-- **What each device sends:** only its own steering changes (steer, throttle, slide, weapon, nitro), packed into a few bytes, collected and sent **at most once every 0.5 s and only when something changed**, with a **budget of 10 messages in any 10 s** (so at most 1 a second on average). A position check rides on the next message every 2 s (and is sent alone if nothing changed). Hit confirmations and "I picked a crate" ride along. **The host's message also carries its computer cars' inputs**, so computer cars cost no extra messages.
+- **Runs on Cloudflare** (James, 2 Dec 2026: "Class Live movement games already use it"). Each live race is one Durable Object `IronRace` in the existing Worker `cloudflare/classlive-edge/` (location hint `oc`, WebSocket Hibernation), deployed by the same "edge" publish job. The `iron` function hands each device a signed ticket (the same `readTicket` scheme as Class Live), so the room trusts Supabase's sign-in without calling it. The rules for a room are a pure `IronRoom` class in `shared/iron/net.ts` (tested in Node, like `EdgeRoom`).
+- **Server calls only** for `live-open`, `live-join`, `live-start`, each crate `answer` and `live-finish`. Everything else goes through the room: no Supabase Realtime channel and nothing written to the database mid-race.
+- **What each device sends:** its own steering changes (steer, throttle, slide, weapon, nitro), packed into a few bytes, **as they happen (at most 10 a second)**, and a position check every 0.5 s. The room sends every device one frame every 0.1 s with what changed. (On Supabase this had to be 1 message a second; on Cloudflare it can be ten times smoother.) Hit confirmations and "I picked a crate" ride along. **The host's message also carries its computer cars' inputs**, so computer cars cost no extra messages.
 - **Other cars** are moved by the shared engine from their last inputs and smoothed toward each position check (0.3 s blend), never snapped.
 - **Bumps:** each device drives its own car and has the final say. Two real cars bumping = a soft push on each device (spring, capped). A weapon hit on a real player counts when the hit car's device confirms it. Computer cars are run by the race host.
 - **Wi-fi:** a player silent for 5 s is taken over by a computer car (the host runs it from that car's last checked position). If they come back they watch as a spectator. The race never waits for a slow device. The host dropping hands the computer cars to the next player.
 - **Finish check:** the server replays that racer's own inputs, plus the hits it confirmed and its soft pushes (each capped), against the shared seed. Anything impossible (too fast, skipped checkpoints, too many pushes) is refused.
-- **Site guard:** the server allows at most **7 live races at once across the site** (28 devices); the 8th gets "The race track is full: try a solo race!". This is what keeps the sums in section 9 true for any number of classes.
+- **Site guard:** no longer needed for Supabase's sake. A soft cap of **40 live races at once** (160 devices) stays as a cost guard; the 41st gets "The race track is full: try a solo race!".
+- **Turn it off:** an `IRON_EDGE` switch in `shared/iron/net.ts`; off = the Live button hides (solo is unaffected).
 
 ## 9. Runs well on Games Hub: the sums
 
-**1. Live messages.** Supabase counts a broadcast as 1 sent + 1 for every device that hears it ([docs](https://supabase.com/docs/guides/platform/manage-your-usage/realtime-messages)). In a race of 4, one message heard by the other 3 counts as **4**.
+**1. Live messages (Cloudflare).** Live races never use Supabase Realtime, so they can't slow anyone else's games or use up the realtime quota. Cloudflare Workers Paid (US$5 a month, already paid for Class Live) counts incoming WebSocket messages 20 to 1 and includes 1 million requests a month.
 
-- Per device, at most 1 message a second (the 10-in-10-s budget). A race of 4: 4 × 1 × 4 = **16 counted a second**.
-- A whole class of 28 in 7 races of 4: 7 × 16 = **112 a second** = 22% of 500. ✅ under a quarter (125).
-- The site guard (7 races) means this is also the most the whole site can use, whatever other classes do.
-- Connected devices: 28 of about 500 = 6%. ✅
-- A month, 3 lessons a week (13 lessons), 10 minutes of live racing a lesson, everyone at the full budget: 112 × 600 s × 13 = **873,600** = 17% of 5 million. ✅ under a quarter (1.25 M).
-- Real numbers are lower (cars on a straight change nothing; questions open = no inputs). Stage 6 measures it with a class-sized test (28 pretend devices) and writes the real number here.
-- Not sent: positions 10+ times a second, presence (silence is the drop-out signal), database changes.
+- Per device up to 10 messages a second in, 10 frames a second out. A race of 4: 40 in a second = **2 counted requests a second**.
+- A whole class of 28 in 7 races: 280 in a second = **14 counted a second** (the same as one Class Live game of 28 at 10 a second, which runs today).
+- A month, 3 lessons a week (13 lessons), 10 minutes of live racing a lesson, every device flat out: 14 × 600 s × 13 = **109,200** counted requests = 11% of the 1 million included. ✅ Room awake time is the other cost: 7 rooms × 10 min × 13 lessons ≈ 15 room-hours a month, far inside the included amount.
+- The database sees only the server calls in section 8 (about 8 a racer a race), the same as a solo race.
+- Stage 6 measures it with a class-sized test (28 pretend devices against a local room) and writes the real number here.
 
 **2. Server checking time.** A full 3-minute race with 8 cars = 180 s × 30 steps × 8 cars = **43,200 car-steps**. Budget 300 ms → 7 µs a car-step. Each car-step is: a segment lookup (a few points), forces, 7 car-pair box checks, a handful of obstacle checks, item checks. Expected 1 to 2 µs in V8, so about 50 to 90 ms. The Stage 2 test replays a 3-minute 8-car race and fails above 300 ms; measured in Node (the same V8 engine as the Deno edge function) and the time goes in the PR. Solo finishes replay all 8 cars; live finishes replay one car (about 8× less).
 
@@ -280,8 +280,22 @@ Coins per solo race: 10 to finish, +8 / +5 / +3 for 1st / 2nd / 3rd, +5 for a cu
 | 3 | Weapon crates with maths, the 10 weapons, odds tables; migration + function | off |
 | 4 | Computer cars, Grand Prix, Time Trial, Eliminator; guided first go with Chief | off |
 | 5 | Art, music, voice; 4 tracks loaded one at a time; home card | **switch on** (solo game complete) |
-| 6 | Live 2 to 4 player races; class-sized message test | on |
+| 6 | Live 2 to 4 player races in a Cloudflare room (`IronRace` in the classlive-edge Worker); class-sized message test | on |
 | 7 | Demolition Derby, Free-for-all, Flag Raid | on |
 | 8 | Garage, Salvage Hunt, achievements, trophies, boards | on |
 
 Each stage checks the six "Runs well" rules (section 9) and writes the real numbers in its PR. Going live (Stage 5): Site Pulse (`iron_races` is its own table, so `pulse_plays` + the `UNITS` word "races"), the Games Hub Pulse dashboard row, Reset my turns, Students tab question counts (the shared modal notes them), a "What's new" line.
+
+## Stage 2 results (2 Dec 2026)
+
+- **Engine** `shared/iron/`: `config.ts` (every number above; own `sin`/`cos`, and `atan2` in `track.ts`, so every browser and the server agree), `track.ts` (closed Catmull-Rom centre line sampled every ~2 m, widths, banking, heights, jump ramp + pit, pads, nitro cans, box/circle obstacles; `locate` walks from the last sample), `physics.ts` (`step(world, inputs)` for every car: launch / stall, engine and brakes, rough verge, powerslide with blue / orange boosts, speed-dependent turning, nitro, ramps and pits, walls, obstacles, mass-shared bumps, slipstream, laps through 3 checkpoints, suspension bounce and body roll), `inputs.ts` (one code 0 to 71 a step, logs as `step.code` changes), `bot.ts` (one simple computer driver: lanes, dodging obstacles, corner speeds, slides, nitro; Stage 4 adds levels), `race.ts` (grid, places), `replay.ts` (the server's replay), `tracks/testYard.ts` (1,037 m a lap).
+- **Measured:** a 224-second 8-car race (4 laps) replays in **73 ms** in Node (budget 300 ms), the same every time and the same as the race driven live from its recorded log. A 3-lap race driven by the computer driver at the keys is about 2,100 key changes (14.5 KB to send); a person steers in fewer, longer presses.
+- **Look** `src/games/iron/`: full window `.ir-window`; the 3D scene behind the garage (the camera circles the chosen car); 9 cars built in code (two merged meshes + wheels each, one shared material set); sunset sky; scrapyard scenery (crushed-car stacks merged into one mesh, containers, cranes, floodlights); countdown lights on the start gantry; scrolling boost pads; spinning nitro cans; 200 pooled particles (exhaust flames by boost level, slide sparks, tyre smoke, dust, crash sparks); screen shake and a speed FOV kick; minimap; place / lap / speed / nitro / slide / draft HUD; shouts ("PERFECT LAUNCH!", "ORANGE BOOST!"); podium with confetti. Sounds made in the browser (a V8 by class, beeps, whooshes, crunches). Touch: the car accelerates by itself; steer, brake, slide and nitro buttons.
+- **Quality:** Auto / Smooth / Pretty (saved on the device). Pretty = bloom and every particle; Smooth = no bloom, half the particles, 0.75 resolution; Auto drops to Smooth after 3 s under 45 fps.
+- **Preview:** `npx vite --config vite.iron-preview.config.ts` (`?auto=1`: a computer driver steers your car); the podium shows the replay check ("Server check: your race replayed exactly").
+- **Tests:** one so far (feel + replay in one test, test 1 and 2 of section 11), and Circuit Racer's two physics tests were merged into one, to stay under the suite's 650 cap. Iron has 7 of its 8 left.
+- **In the browser:** a whole 3-lap race in the preview (computer driver at the keys) finished 3rd and its replay from the seed and the log matched exactly. Checked at phone upright and on its side, iPad and laptop sizes (garage, race HUD, touch pads, podium).
+- **Download:** three.js + the renderer is one 149 KB (gzip) chunk loaded when the game opens; the rest of the game is a few tens of KB. No paintings or music yet (Stage 5).
+- **Not checked here:** the 4x-slowed Chromebook frame rate (the test browser can't slow its CPU). Auto quality is the safety net; check on a real Chromebook in Stage 5.
+- Not in the hub yet (Stage 3 registers it, still switched off).
+

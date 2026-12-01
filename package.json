@@ -89,6 +89,7 @@
     "circuit:sim": "node scripts/circuit-sim.mjs",
     "showdown:sim": "node scripts/showdown-sim.mjs",
     "circuit:preview": "vite build --config vite.circuit-preview.config.ts",
+    "iron:preview": "vite build --config vite.iron-preview.config.ts",
     "showdown:preview": "PREVIEW=showdown vite build --config vite.game-preview.config.ts",
     "potion:sim": "node scripts/potion-sim.mjs",
     "potion:preview": "PREVIEW=potion vite build --config vite.game-preview.config.ts"
