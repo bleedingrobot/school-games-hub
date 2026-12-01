@@ -317,3 +317,62 @@
   .ps-top .ps-btn { min-height: 44px; }
   .ps-spot__buy { min-height: 44px; }
 }
+
+/* ---------- moonstone decorations (docs/POTION-DECOR-PLAN.md, D.2) ----------
+   Each stands on its spot in the painting (x, y = its feet, h = its height, all in % of the painting), behind the makers.
+   On upright screens the painting is as tall as the room and centred, so a spot is placed by the painting's own width
+   (16/9 of the room's height): the same table works everywhere, and anything off the sides is simply cut off. */
+.ps-decor { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); translate: -50% -100%; z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 0.4cqw 0.6cqw rgba(0, 0, 0, 0.4)); }
+.ps-decor img, .ps-decor svg { display: block; height: calc(var(--h) * 1cqw); width: auto; }
+.ps-decor[data-look='flat'] { z-index: 1; filter: none; opacity: 0.92; }
+.ps-decor[data-look='flat'] img { transform: scaleY(0.38); transform-origin: 50% 100%; }
+.ps-decor[data-look='sky'] { z-index: 1; filter: none; opacity: 0.85; }
+.ps-decor[data-look='drift'] { animation: ps-decor-drift 7s ease-in-out infinite alternate; }
+.ps-decor[data-look='burn'] img { animation: ps-decor-burn 4s linear infinite; }
+.ps-decor__twin { position: absolute; left: 160%; top: -40%; animation: ps-decor-drift 9s ease-in-out -3s infinite alternate-reverse; }
+.ps-decor--new { animation: ps-decor-in 1.2s ease-out; }
+.ps-decor--new::after { content: '✨'; position: absolute; left: 50%; top: 0; translate: -50% -60%; font-size: calc(var(--h) * 0.6cqw + 12px);
+  animation: ps-decor-spark 2s ease-out forwards; }
+.ps-bigpot[data-gold] { filter: drop-shadow(0 0 2.5cqw rgba(255, 210, 90, 0.75)); }
+@keyframes ps-decor-drift { from { translate: -50% -100%; } to { translate: -42% -112%; } }
+@keyframes ps-decor-burn { from { filter: hue-rotate(0deg) saturate(1.4); } to { filter: hue-rotate(360deg) saturate(1.4); } }
+@keyframes ps-decor-in { from { scale: 0.3; opacity: 0; } 60% { scale: 1.15; opacity: 1; } to { scale: 1; } }
+@keyframes ps-decor-spark { from { opacity: 1; scale: 0.6; } to { opacity: 0; scale: 1.8; } }
+@media (max-aspect-ratio: 1/1) {
+  .ps-decor { left: calc(50% + (var(--x) - 50) * 1.7778cqh); }
+  .ps-decor img, .ps-decor svg { height: calc(var(--h) * 1.7778cqh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-decor, .ps-decor__twin, .ps-decor img, .ps-decor--new, .ps-decor--new::after { animation: none !important; }
+  .ps-decor--new::after { display: none; }
+}
+
+/* The Decorate button (with a dot when something can be bought) and its panel. */
+.ps-btn--decor { position: relative; }
+.ps-btn--decor-low { display: none; }
+.ps-dot { position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 6px #ffe27a; }
+.ps-stones__spend { justify-content: space-between; width: 100%; }
+.ps-decorate { width: min(46rem, 100%); max-height: calc(100% - 1rem); overflow-y: auto; overscroll-behavior: contain; padding: 1rem;
+  border-radius: 20px; background: rgba(42, 23, 71, 0.97); border: 2px solid rgba(201, 166, 255, 0.5); color: #fff; }
+.ps-decorate__top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.ps-decorate__top .ps-h2 { margin: 0; }
+.ps-decorate__stones { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 0.2rem; }
+.ps-decorate__spend { margin-left: auto; padding: 0.2rem 0.7rem; border-radius: 999px; background: rgba(255, 226, 122, 0.18); border: 1px solid rgba(255, 226, 122, 0.6); }
+.ps-decorate__note { margin: 0 0 0.8rem; color: #cdbfe6; font-size: 0.92rem; }
+.ps-decorate__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.6rem; }
+.ps-dcard { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.6rem 0.4rem; border-radius: 14px; text-align: center;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); }
+.ps-dcard[data-owned] { background: rgba(125, 240, 168, 0.12); border-color: rgba(125, 240, 168, 0.5); }
+.ps-dcard__art { height: 72px; display: grid; place-items: center; }
+.ps-dcard__art img, .ps-dcard__art svg { max-height: 72px; max-width: 100%; width: auto; }
+.ps-dcard__name { font-size: 0.92rem; }
+.ps-dcard__owned { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.ps-dcard__owned small { color: #a9f5c4; }
+.ps-dcard .ps-btn:disabled { opacity: 0.75; font-size: 0.8rem; }
+@media (max-width: 700px) {
+  /* Phones: the header is full, so Decorate sits beside All makers at the bottom. */
+  .ps-top .ps-btn--decor { display: none; }
+  .ps-btn--decor-low { display: inline-flex; min-width: 48px; padding: 0.3rem 0.6rem; }
+  .ps-decorate__grid { grid-template-columns: repeat(2, 1fr); }
+}

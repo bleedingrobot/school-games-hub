@@ -1,7 +1,7 @@
 /** How to play, on its own page. Every number is read from the game's settings (shared/potion/config.ts). */
 import { useEffect, useRef } from 'react';
 import {
-  BURST_SECONDS, COST_GROWTH, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MILESTONES, NEW_SHOP_MIN, POINTS, QUICK_BREWS, SLOW_CAP, SLOW_SPEED, STONE_BONUS,
+  BURST_SECONDS, COST_GROWTH, DECOR, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MILESTONES, NEW_SHOP_MIN, POINTS, QUICK_BREWS, SLOW_CAP, SLOW_SPEED, STONE_BONUS,
   WIZARD_EVERY,
   WIZARD_STAY,
   RIGHT_PER_DAY,
@@ -34,6 +34,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
       <section>
         <h2 className="ps-h2">Moonstones and a new shop</h2>
         <p>The more coins you make, the more moonstones you can earn. When a new shop would give you at least {NEW_SHOP_MIN} moonstones (and at least as many as you have), you can open one. You start again with no coins or makers, but every moonstone makes everything {Math.round(STONE_BONUS * 100)}% faster, for ever.</p>
+        <p><b>Decorate</b> your shop with moonstones: {DECOR.length} things to buy, from {DECOR[0].cost} to {coinWords(DECOR[DECOR.length - 1].cost)} moonstones. <b>Spending moonstones never slows your shop.</b> Your speed comes from every moonstone you have <b>earned</b>, so buying a decoration only changes how many you have <b>to spend</b>. Decorations stay for good, even in a new shop, and you can hide or show them.</p>
       </section>
       <section>
         <h2 className="ps-h2">Points</h2>

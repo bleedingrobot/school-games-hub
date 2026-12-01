@@ -25,6 +25,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
             <p>Only in this preview. Nothing is saved to the school.</p>
             <button type="button" onClick={() => { trial.tools.addCoins(1e4); h.reload(); }}>+10,000 coins</button>
             <button type="button" onClick={() => { trial.tools.addCoins(1e8); h.reload(); }}>+100 million coins</button>
+            <button type="button" onClick={() => { trial.tools.addStones(500); h.reload(); }}>+500 moonstones</button>
             <button type="button" onClick={() => { trial.tools.restart(); h.reload(); }}>Start again as a new pupil</button>
           </details>
         )}
