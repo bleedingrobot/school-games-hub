@@ -55,6 +55,9 @@ Never touch shared code from a helper (`shared/maths/`, `src/maths/`, `src/compo
   every answer wrong; tests fail if any level can't be finished. Medal times: `scripts/neonjump-sim.mjs --write-medals` writes
   `medals.ts` from the bot's times (gold ≈ bot time + 15%, silver + 40%; bronze = finish). Lengths and counts per level are in
   the plan's level table.
+- Levels must be kid-reachable too: `reach.ts` (`kidReach`) checks every item, floating `=` platform and the portal with
+  ordinary jumps (rise 3 / 5 with double jump, gaps 5 / 7 empty tiles, springs, fans, wall climbs), and the tests fail on
+  anything out of reach. The bot can do frame-perfect jumps, so passing the bot is not enough (level 4's gear ledge, 3 Dec 2026).
 - Items: `bitsGot`, `chips: boolean[3]`, `gear: boolean`, `coresUsed`. The server counts them from the replay, never from the browser.
 
 ## Progress and opening (collection.ts)
