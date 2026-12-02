@@ -8,7 +8,7 @@
  *
  * Speed only asks timed skills (recall facts); Chill asks any skill.
  */
-import { activeKeys, ladderProgress, LADDER, type LadderProgress } from '../maths/ladder';
+import { activeKeys, ladderProgress, LADDER, type LadderProgress, type SkillProgress } from '../maths/ladder';
 import { hasFocus, isTeacherFocus, ladderOf, type MathsFocus } from '../maths/focus';
 import type { FactStats } from '../maths/leitner';
 import { floorRank, y78Options } from '../maths/place';
@@ -73,11 +73,14 @@ export function centuryView(facts: readonly FactStats[], focus: MathsFocus | nul
     : progress.current
       ? [choice(progress.current.id, shareOf.get(progress.current.id) ?? 0)]
       : [];
-  const past = progress.skills
-    .filter((p) => p.status === 'secure' && p.skill.built && p.skill.inAuto !== false && asks(p.skill.id))
-    .map((p) => choice(p.skill.id, p.share, p.passedOver === true))
-    .sort((a, b) => a.share - b.share);
   const at = progress.skills.findIndex((p) => p.status === 'current');
+  // A skill beside the ladder (inAuto false) never counts towards the place, but it can be practised once the pupil is past
+  // it (James, 3 Dec 2026): it isn't "skipped", just not asked by auto.
+  const beside = (p: SkillProgress, i: number) => p.skill.inAuto === false && (at < 0 || i < at);
+  const past = progress.skills
+    .filter((p, i) => p.status === 'secure' && p.skill.built && (p.skill.inAuto !== false || beside(p, i)) && asks(p.skill.id))
+    .map((p) => choice(p.skill.id, p.share, p.passedOver === true && p.skill.inAuto !== false))
+    .sort((a, b) => a.share - b.share);
   const next =
     at < 0
       ? []

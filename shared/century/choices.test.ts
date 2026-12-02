@@ -19,12 +19,14 @@ describe('Century Club choices', () => {
   it('works out My step, Past steps and the next steps, and allows only those', () => {
     const fresh = centuryView([], auto, settings);
     expect(fresh.step).toHaveLength(1);
-    expect(fresh.past).toEqual([]);
+    expect(fresh.past.every((p) => LADDER.find((s) => s.id === p.id)?.inAuto === false && !p.skipped)).toBe(true);
     expect(fresh.next.length).toBeGreaterThan(0);
     const placed = centuryView([], { ...auto, ladder: { ...ladder, placed: 'done', placement: 'tables-7' } }, settings);
     expect(placed.step[0].id).toBe('tables-7');
     expect(placed.past.length).toBeGreaterThan(3);
-    expect(placed.past.every((p) => p.skipped)).toBe(true);
+    expect(placed.past.filter((p) => LADDER.find((s) => s.id === p.id)?.inAuto !== false).every((p) => p.skipped)).toBe(true);
+    // Skills beside the ladder behind the pupil can be practised too, and aren't called skipped.
+    expect(placed.past.some((p) => LADDER.find((s) => s.id === p.id)?.inAuto === false && !p.skipped)).toBe(true);
     // Only what is behind or just ahead of them can be picked, and Speed only timed skills.
     const view = centuryView([], { ...auto, ladder: { ...ladder, placed: 'done', placement: 'tables-7' } }, settings);
     expect(skillsFor(view, 'chill', 'past', view.past[0].id)).toEqual([view.past[0].id]);
