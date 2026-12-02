@@ -166,7 +166,7 @@ select is((select string_agg(pg_temp.mode_race('0e', s, x) ->> 'status', ',') fr
     (310, '{"mode":"derby","feats":{"orange":4,"crates":3,"flawless":true}}'::jsonb),
     (311, '{"mode":"ffa","feats":{"orange":7,"crates":5,"flawless":true}}'::jsonb)) v(s, x)),
   'saved,saved', 'races with feats save');
-select is(public.iron_counts(pg_temp.id('0e')) - 'iron_races' - 'iron_wins' - 'iron_podiums' - 'iron_cups' - 'iron_gold_cups',
+select is(public.iron_counts(pg_temp.id('0e')) - 'iron_races' - 'iron_wins' - 'iron_podiums' - 'iron_cups_won' - 'iron_gold_cups',
   '{"iron_orange": 11, "iron_derby_flawless": 1, "iron_crates_maths_right": 5}'::jsonb,
   'orange boosts add up, crates keep the best race, and only a Derby counts as flawless');
 select is((select array_agg(a.achievement order by a.achievement) from public.achievements a where a.player = pg_temp.id('0e') and a.achievement like 'iron-%'),
@@ -177,7 +177,7 @@ select is((public.iron_counts(pg_temp.id('0b')) ->> 'iron_gold_cups'), '4', '...
 select ok(exists (select 1 from public.hub_games where id = 'iron' and players_fn = 'public.iron_players()'::regprocedure), 'a rebuild re-awards from iron_players');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select is((select jsonb_agg(r - 'avatar') from jsonb_array_elements(public.iron_board('school', 'testyard')) r),
-  '[{"lap": 800, "name": "' || (select display_name from public.profiles where id = pg_temp.id('0b')) || '", "place": 1, "is_me": false}]'::jsonb,
+  jsonb_build_array(jsonb_build_object('lap', 800, 'name', (select display_name from public.profiles where id = pg_temp.id('0b')), 'place', 1, 'is_me', false)),
   'the best-lap board shows the fastest Time Trial lap on the track');
 select pg_temp.reset();
 select * from finish();

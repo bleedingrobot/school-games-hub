@@ -122,7 +122,7 @@ as $$
     'iron_races', coalesce(p.races, 0),
     'iron_wins', coalesce(p.wins, 0),
     'iron_podiums', coalesce(p.podiums, 0),
-    'iron_cups', coalesce(p.cups_won, 0),
+    'iron_cups_won', coalesce(p.cups_won, 0),
     'iron_gold_cups', coalesce((select count(*)::integer from jsonb_each_text(p.cups) v where v.value ~ '^[0-9]+$' and v.value::integer >= 3), 0),
     'iron_orange', coalesce(p.orange_boosts, 0),
     'iron_derby_flawless', coalesce(p.derby_flawless, 0),
@@ -144,7 +144,7 @@ $$;
 update public.hub_games set players_fn = 'public.iron_players()'::regprocedure where id = 'iron';
 
 insert into public.achievement_measures (measure) values
-  ('iron_races'), ('iron_wins'), ('iron_cups'), ('iron_gold_cups'), ('iron_orange'), ('iron_derby_flawless'), ('iron_crates_maths_right')
+  ('iron_races'), ('iron_wins'), ('iron_cups_won'), ('iron_gold_cups'), ('iron_orange'), ('iron_derby_flawless'), ('iron_crates_maths_right')
 on conflict do nothing;
 
 -- Crate Brain ends in maths_right, so the boards leave it out (game guide). 5 in one race: a race has about 6 crates.
@@ -152,7 +152,7 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
   ('iron-green-light', 'iron', 'Green Light', '🚦', 'iron_races', 1, 1, 'Finish your first race in Iron Thunder.', 1),
   ('iron-chequered-flag', 'iron', 'Chequered Flag', '🏁', 'iron_wins', 1, 2, 'Win a race in Iron Thunder.', 1),
   ('iron-orange-fury', 'iron', 'Orange Fury', '🔥', 'iron_orange', 10, 3, 'Do 10 orange-flame powerslide boosts.', 1),
-  ('iron-cup-crusher', 'iron', 'Cup Crusher', '🏆', 'iron_cups', 1, 4, 'Win a Grand Prix cup in Iron Thunder.', 2),
+  ('iron-cup-crusher', 'iron', 'Cup Crusher', '🏆', 'iron_cups_won', 1, 4, 'Win a Grand Prix cup in Iron Thunder.', 2),
   ('iron-crate-brain', 'iron', 'Crate Brain', '🧠', 'iron_crates_maths_right', 5, 5, 'Answer 5 weapon crates right in one race.', 2),
   ('iron-gold-rush', 'iron', 'Gold Rush', '🥇', 'iron_gold_cups', 1, 6, 'Win a Grand Prix cup on Gold.', 2),
   ('iron-last-standing', 'iron', 'Last Car Standing', '💥', 'iron_derby_flawless', 1, 7, 'Win a Demolition Derby with all 3 lives left.', 3),
@@ -270,76 +270,32 @@ from public, anon, authenticated;
 grant execute on function public.iron_board(text, text) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- 5. The Progress tab's "cups won" column: teacher_progress_other_games from its newest body (20261129094442_potion.sql)
---    plus an iron block (cup tiers won, of 12).
+-- 5. The Progress tab's "cups won" column: one more block in teacher_progress_other_games, by exact edit of its newest
+--    body (copy of 20261129144003_neonjump.sql's helper), so nothing another game added is undone.
 -- ---------------------------------------------------------------------------
 
-create or replace function public.teacher_progress_other_games(target_class uuid)
-returns jsonb
+create or replace function pg_temp.edit_function(sig text, edits text[][])
+returns void
 language plpgsql
-stable
-security definer
-set search_path = ''
 as $$
+declare
+  def text := pg_get_functiondef(sig::regprocedure);
+  i integer;
 begin
-  perform public.require_teacher();
-  if target_class is null or not public.teaches_class(target_class) then
-    raise exception 'That isn''t one of your classes.' using errcode = '42501';
-  end if;
-  return (
-    with students as (
-      select s.id from public.my_students() s(id)
-      where exists (select 1 from public.class_members m where m.student_id = s.id and m.class_id = target_class)
-    ),
-    rows as (
-      select g.player as student, 'gem-keep' as game,
-             coalesce(max(g.level_number) filter (where g.result = 'won'), 0) as value, max(g.finished_at) as at
-        from public.gem_keep_runs g join students s on s.id = g.player group by g.player
-      union all
-      select d.player, 'diamond', coalesce((d.state ->> 'deepest')::integer, 0), d.updated_at
-        from public.diamond_players d join students s on s.id = d.player
-      union all
-      select h.player, 'dragon-maths', coalesce((h.hero ->> 'level')::integer, 0), h.saved_at
-        from public.lord_heroes h join students s on s.id = h.player
-      union all
-      select b.player, 'bond-match', sum(b.best_stars)::integer, max(b.updated_at)
-        from public.bond_match_bests b join students s on s.id = b.player group by b.player
-      union all
-      select t.player, 'toonflap',
-             (select count(*) from jsonb_each(t.progress -> 'levels') l(id, rec) where (l.rec ->> 'finishes')::int > 0)::integer, t.updated_at
-        from public.toonflap_progress t join students s on s.id = t.player
-      union all
-      select o.player, 'orderup', o.passed, o.updated_at
-        from public.orderup_progress o join students s on s.id = o.player
-      union all
-      select p.player, 'glyph', coalesce((p.progress ->> 'passed')::integer, 0),
-             (select max(g.started_at) from public.glyph_goes g where g.player = p.player)
-        from public.glyph_progress p join students s on s.id = p.player
-      union all
-      select gs.player, 'goblinstorm', cardinality(gs.bosses),
-             (select max(r.started_at) from public.goblinstorm_runs r where r.player = gs.player)
-        from public.goblinstorm_saves gs join students s on s.id = gs.player
-      union all
-      select c.player, 'circuit', (count(*) filter (where c.finishes > 0))::integer, max(c.updated_at)
-        from public.circuit_progress c join students s on s.id = c.player group by c.player
-      union all
-      select w.player, 'starweb',
-             (select count(*) from jsonb_each_text(coalesce(w.progress -> 'tables', '{}'::jsonb)) t(k, m) where t.m::int >= 1)::integer,
-             (select max(k.saved_at) from public.starweb_skies k where k.player = w.player)
-        from public.starweb_progress w join students s on s.id = w.player
-      union all
-      select bq.player, 'bonkers', coalesce((bq.progress ->> 'level')::integer, 1), bq.updated_at
-        from public.bonkers_progress bq join students s on s.id = bq.player
-      union all
-      select ps.player, 'potion', coalesce(floor((ps.data -> 'shop' ->> 'kinds')::numeric)::integer, 0), ps.updated_at
-        from public.potion_shops ps join students s on s.id = ps.player
-      union all
-      select ip.player, 'iron', ip.cups_won, ip.updated_at
-        from public.iron_progress ip join students s on s.id = ip.player
-    )
-    select coalesce(jsonb_agg(jsonb_build_object('student', r.student, 'game', r.game, 'value', r.value, 'at', r.at)
-                              order by r.game, r.student), '[]'::jsonb)
-    from rows r
-  );
+  for i in 1 .. array_length(edits, 1) loop
+    if (length(def) - length(replace(def, edits[i][1], ''))) / length(edits[i][1]) <> 1 then
+      raise exception '% edit % did not match exactly once; nothing was changed', sig, i;
+    end if;
+    def := replace(def, edits[i][1], edits[i][2]);
+  end loop;
+  execute def;
 end;
 $$;
+
+select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[array[
+  E'        from public.potion_shops ps join students s on s.id = ps.player\n',
+  E'        from public.potion_shops ps join students s on s.id = ps.player\n'
+  || E'      union all\n'
+  || E'      select ip.player, ''iron'', ip.cups_won, ip.updated_at\n'
+  || E'        from public.iron_progress ip join students s on s.id = ip.player\n'
+]]);
