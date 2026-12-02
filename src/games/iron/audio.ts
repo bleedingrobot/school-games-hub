@@ -92,6 +92,15 @@ export function ironSound(s: IronSound): void {
   }
 }
 
+/** A Garage horn (garage.ts): its notes one after another, two voices each so it sounds like a horn, not a beep. */
+export function horn(notes: readonly number[]): void {
+  const each = notes.length > 2 ? 0.16 : 0.32;
+  notes.forEach((f, i) => {
+    note(f, f, each, 0.12, 'sawtooth', i * each);
+    note(f * 1.26, f * 1.26, each, 0.06, 'square', i * each);
+  });
+}
+
 /** The player's engine: a growl from two detuned saws through a low-pass, pitched by speed. */
 export interface Engine {
   update(speed: number, throttle: number, boost: number): void;

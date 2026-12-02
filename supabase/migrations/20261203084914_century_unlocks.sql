@@ -36,7 +36,8 @@ begin
       where q.player = who and q.source = 'century' and q.reward = 'chest' and q.used_at is null) < 3 then
     insert into public.quest_rewards (player, quest, kind, reward, source, detail)
     values (who, null, null, 'chest', 'century', jsonb_build_object('day', to_char(public.century_today(), 'YYYY-MM-DD')));
-    select count(*) into given from public.quest_rewards q where q.player = who and q.source = 'century' and q.reward = 'chest';
+    -- An opened chest becomes its pick (coins, turns), so every century row but a scroll is a chest given.
+    select count(*) into given from public.quest_rewards q where q.player = who and q.source = 'century' and q.reward <> 'scroll';
     if given % 10 = 0 then
       insert into public.name_scrolls (player, how) values (who, 'century') returning id into scroll;
       insert into public.quest_rewards (player, quest, kind, reward, source, detail)

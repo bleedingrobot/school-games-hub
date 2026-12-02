@@ -13,6 +13,7 @@ import { fetchMonstersBoard, type MonstersRow } from '../data/monsters';
 import { fetchGoblinStormBoard, type GoblinStormRow } from '../data/goblinstorm';
 import { fetchPotionBoard, fetchPotionStonesBoard, type PotionBoardRow, type PotionStonesRow } from '../data/potionBoard';
 import { fetchNeonJumpBoard, type NeonJumpBoardRow } from '../data/neonjumpBoard';
+import { fetchIronBoard, IRON_BOARD_TRACKS, lapWords, type IronBoardRow } from '../data/ironBoard';
 import { coinWords, rateWords } from '../../shared/potion/engine';
 import { useClassSwitches } from '../data/classSwitches';
 import { fetchLeaderboard, type Board, type BoardRow } from '../data/progress';
@@ -204,6 +205,8 @@ function GameBoards({ scope, scopeRow }: { scope: BoardScope; scopeRow: ReactNod
         <PotionBoard scope={scope} />
       ) : game === 'neonjump' ? (
         <NeonJumpBoard scope={scope} />
+      ) : game === 'iron' ? (
+        <IronBoard scope={scope} />
       ) : special ? (
         <RankedBoard game={game} />
       ) : (
@@ -1142,6 +1145,94 @@ function NeonJumpBoard({ scope }: { scope: BoardScope }) {
             </ol>
           )}
           {rows && !me && <p className="leaderboard__me-off">Finish a level in Neon Jump to get on this board!</p>}
+        </>
+      )}
+    </>
+  );
+}
+
+/** Iron Thunder: the fastest Time Trial lap on each track (or the game's achievements). Never maths. */
+function IronBoard({ scope }: { scope: BoardScope }) {
+  const [which, setWhich] = useState<string>(IRON_BOARD_TRACKS[0].id);
+  const [rows, setRows] = useState<IronBoardRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (which === 'achievements') return;
+    let current = true;
+    setRows(null);
+    setFailed(false);
+    fetchIronBoard(scope, which)
+      .then((r) => current && setRows(r))
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [scope, which]);
+
+  const top = rows?.slice(0, 10) ?? [];
+  const meBelow = rows?.slice(10).find((r) => r.is_me);
+  const me = rows?.find((r) => r.is_me);
+  const shelves = useTrophyShelves([...top, meBelow].map((r) => r?.name));
+  const trackName = IRON_BOARD_TRACKS.find((t) => t.id === which)?.name ?? '';
+  const line = (row: IronBoardRow) => (
+    <li key={row.name} className={row.is_me ? 'is-me' : undefined} value={row.place}>
+      <span className="board-list__place" aria-label={`Place ${row.place}`}>
+        {row.place <= 3 ? MEDALS[row.place - 1] : row.place}
+      </span>
+      <AvatarImage avatar={row.avatar} size={40} />
+      <span className="board-list__name">
+        {row.name}
+        {row.is_me && <span className="board-list__you"> (you)</span>}
+        <HeroTitleLine avatar={row.avatar} />
+        <FavouriteTrophies shelf={shelves[row.name]} />
+      </span>
+      <span className="board-list__points">⏱️ {lapWords(row.lap)}</span>
+    </li>
+  );
+
+  return (
+    <>
+      <fieldset className="choice-group">
+        <legend>Board</legend>
+        <div className="choice-group__chips">
+          {IRON_BOARD_TRACKS.map((t) => (
+            <label key={t.id} className="chip">
+              <input type="radio" name="iron-board" checked={which === t.id} onChange={() => setWhich(t.id)} />
+              <span>{t.name}</span>
+            </label>
+          ))}
+          <label className="chip">
+            <input type="radio" name="iron-board" checked={which === 'achievements'} onChange={() => setWhich('achievements')} />
+            <span>Achievements</span>
+          </label>
+        </div>
+      </fieldset>
+      {which === 'achievements' ? (
+        <OneGameBoard game="iron" scope={scope} />
+      ) : (
+        <>
+          <p className="leaderboard__about">The fastest Time Trial lap on {trackName}.</p>
+          {failed ? (
+            <p className="panel__empty">We couldn’t load the leaderboard just now. Please try again soon.</p>
+          ) : !rows ? (
+            <p className="panel__empty">Loading…</p>
+          ) : top.length === 0 ? (
+            <p className="panel__empty">{emptyText(scope, `set a Time Trial lap on ${trackName}`)}</p>
+          ) : (
+            <ol className="board-list" aria-label={`Iron Thunder best laps on ${trackName}`}>
+              {top.map(line)}
+              {meBelow && (
+                <>
+                  <li className="board-list__gap" aria-hidden="true">
+                    ⋯
+                  </li>
+                  {line(meBelow)}
+                </>
+              )}
+            </ol>
+          )}
+          {rows && !me && <p className="leaderboard__me-off">Drive a Time Trial on {trackName} in Iron Thunder to get on this board!</p>}
         </>
       )}
     </>

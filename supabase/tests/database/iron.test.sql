@@ -1,10 +1,10 @@
--- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, 20261203070802_iron_live.sql, 20261203083045_iron_arena.sql, id iron): progress, races, kept questions, marked answers, the switch, the
+-- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, 20261203070802_iron_live.sql, 20261203083045_iron_arena.sql, 20261203083727_iron_rewards.sql, 20261203085729_iron_garage_salvage.sql, id iron): progress, races, kept questions, marked answers, the switch, the
 -- hub row, the 8 races a day and Reset my turns. Pupils can't read or change any of it directly except my_iron(); the server
 -- function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh iron, then scripts/scratch-test.sh iron supabase/tests/database/iron.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(74);
+select plan(86);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -101,7 +101,7 @@ select is(pg_temp.race('0a', 101, 5, 5000) || pg_temp.race('0a', 102, 2, 4500) |
   'truesavedtruesavedtruesavedtruesavedtruesavedtruesavedtruesaved', 'races 2 to 8 are saved');
 select is(pg_temp.race('0a', 108, 1), 'truedone-today', 'the 9th race today is refused');
 select is(pg_temp.race('0a', 109, 1, 3900, true), 'truebest', '... unless the class has Unlimited today');
-select is(public.iron_load(pg_temp.id('0a')) - array['best', 'cups', 'run', 'guide', 'laps'], '{"coins": 111, "races": 9, "wins": 2, "podiums": 3, "today": 9}'::jsonb,
+select is(public.iron_load(pg_temp.id('0a')) - array['best', 'cups', 'run', 'guide', 'laps', 'garage'], '{"coins": 111, "races": 9, "wins": 2, "podiums": 3, "today": 9}'::jsonb,
   'coins, races, wins, podiums and today add up');
 select is((select sum(points_raw)::integer from public.game_points where player = pg_temp.id('0a') and game = 'iron'), 4 + 2 + 4 + 2 * 5 + 0,
   'points for the day''s 8 (4 a podium, 2 a race), none for the extra one');
@@ -109,7 +109,7 @@ select is(public.iron_reset_turns(pg_temp.id('0a')), 'Iron Thunder', 'Reset my t
 select is(public.iron_load(pg_temp.id('0a')) ->> 'today', '0', '... and today''s races go back to 0');
 
 -- ---- Stage 4: Chief, Grand Prix, Time Trial and Eliminator ----
-select is(public.iron_load(pg_temp.id('0b')) - array['coins', 'races', 'wins', 'podiums', 'best', 'today'],
+select is(public.iron_load(pg_temp.id('0b')) - array['coins', 'races', 'wins', 'podiums', 'best', 'today', 'garage'],
   '{"cups": {}, "run": null, "guide": false, "laps": {}}'::jsonb, 'a new pupil has no cups, no cup run, no guide and no laps');
 select is(public.iron_guide_done(pg_temp.id('0b')), true, 'Chief''s guided go can be marked done');
 select is(pg_temp.mode_race('0b', 201, '{"mode":"cup","expect":{"cup":"scrap","tier":0,"race":0},"run":{"cup":"scrap","tier":0,"race":1}}') ->> 'status',
@@ -160,5 +160,36 @@ select is((select jsonb_build_object('j', public.iron_live_join(pg_temp.id('0b')
     's', public.iron_live_start(pg_temp.id('0b'), current_setting('test.arena')::bigint, '{"mode":"ffa"}') ->> 'mode',
     'r', public.record_iron_live_arena(pg_temp.id('0b'), current_setting('test.arena')::bigint, 2, 5400, '') - 'total')),
   '{"j":"1","s":"ffa","r":{"status":"saved","place":2,"racers":2,"coins":15}}'::jsonb, 'a live arena game saves the place it is given: 2nd, 10 + 5 coins');
+
+-- ---- Stage 8a (20261203083727_iron_rewards.sql): feats, achievements, trophies, the best-lap board ----
+select is((select string_agg(pg_temp.mode_race('0e', s, x) ->> 'status', ',') from (values
+    (310, '{"mode":"derby","feats":{"orange":4,"crates":3,"flawless":true}}'::jsonb),
+    (311, '{"mode":"ffa","feats":{"orange":7,"crates":5,"flawless":true}}'::jsonb)) v(s, x)),
+  'saved,saved', 'races with feats save');
+select is(public.iron_counts(pg_temp.id('0e')) - 'iron_races' - 'iron_wins' - 'iron_podiums' - 'iron_cups_won' - 'iron_gold_cups',
+  '{"iron_orange": 11, "iron_derby_flawless": 1, "iron_crates_maths_right": 5}'::jsonb,
+  'orange boosts add up, crates keep the best race, and only a Derby counts as flawless');
+select is((select array_agg(a.achievement order by a.achievement) from public.achievements a where a.player = pg_temp.id('0e') and a.achievement like 'iron-%'),
+  array['iron-crate-brain', 'iron-green-light', 'iron-last-standing', 'iron-orange-fury'], 'the achievements are given straight away');
+update public.iron_progress set cups = '{"scrap":3,"steel":3,"desert":3,"night":3}' where player = pg_temp.id('0b');
+select is((select count(*)::integer from public.trophies t where t.player = pg_temp.id('0b') and t.trophy = 'iron-crown'), 1, 'gold in all 4 cups wins the Iron Crown');
+select is((public.iron_counts(pg_temp.id('0b')) ->> 'iron_gold_cups'), '4', '... and counts 4 gold cups');
+select ok(exists (select 1 from public.hub_games where id = 'iron' and players_fn = 'public.iron_players()'::regprocedure), 'a rebuild re-awards from iron_players');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is((select jsonb_agg(r - 'avatar') from jsonb_array_elements(public.iron_board('school', 'testyard')) r),
+  jsonb_build_array(jsonb_build_object('lap', 800, 'name', (select display_name from public.profiles where id = pg_temp.id('0b')), 'place', 1, 'is_me', false)),
+  'the best-lap board shows the fastest Time Trial lap on the track');
+select pg_temp.reset();
+
+-- ---- Stages 8b and 8c (20261203085729_iron_garage_salvage.sql): the Garage, and Salvage Hunt ----
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select throws_ok($$ select public.iron_garage_save(auth.uid(), '{}', '{"owned":["paint-gold"]}', 0) $$, '42501', null, 'a pupil cannot fill their own Garage');
+select pg_temp.reset();
+update public.iron_progress set coins = 100 where player = pg_temp.id('0a');
+select is(public.iron_garage_save(pg_temp.id('0a'), '{}', '{"owned":["paint-gold"],"wear":{}}', 200), null, 'a look costing more than the coins is refused');
+select is(public.iron_garage_save(pg_temp.id('0a'), '{}', '{"owned":["paint-lava"],"wear":{}}', 60), 40, 'buying takes the coins and keeps the look');
+select is(public.iron_garage_save(pg_temp.id('0a'), '{}', '{"owned":["paint-ice"],"wear":{}}', 60), null, '... and a save from an out-of-date garage is refused (no spending twice)');
+select is((select jsonb_build_object('s', pg_temp.mode_race('0e', 320, '{"mode":"salvage"}', 2800) ->> 'status', 'g', public.iron_load(pg_temp.id('0a')) -> 'garage')),
+  '{"s":"saved","g":{"owned":["paint-lava"],"wear":{}}}'::jsonb, 'a Salvage Hunt saves, and the garage loads');
 select * from finish();
 rollback;

@@ -494,9 +494,22 @@
   .ir-live__racers img { max-width: 3.5rem; }
 }
 
-/* Century Club: Ladder Stripe paint switch */
-.ir-paint { display: flex; justify-content: center; margin: 0.4rem 0; }
-.ir-paint .ir-chip, .ir-paint__locked { display: inline-flex; align-items: center; gap: 0.4rem; }
-.ir-paint__locked { color: #fff; opacity: 0.9; flex-wrap: wrap; justify-content: center; }
-.ir-paint__swatch { width: 1.6rem; height: 1rem; border-radius: 0.2rem; border: 1px solid #0006; background: repeating-linear-gradient(90deg, #ffd23f 0 4px, #2a2d33 4px 10px); }
-.ir-paint__art { width: 1.6rem; height: 1.6rem; object-fit: contain; }
+/* The Garage shop (Stage 8b): turntable, tabs and the looks list. */
+.ir-shop { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 0.6rem 1rem; padding: 4rem 1.2rem 1rem; overflow-y: auto; background: radial-gradient(circle at 30% 40%, rgba(60, 20, 70, 0.55), rgba(10, 6, 14, 0.92)); }
+.ir-shop__head { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.ir-shop__head h2 { margin: 0; font-size: 1.4rem; text-shadow: 0 2px 4px #000; }
+.ir-shop__car { grid-row: 2 / 5; width: 100%; height: 100%; min-height: 14rem; border-radius: 1rem; background: rgba(0, 0, 0, 0.25); }
+.ir-shop__tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.ir-shop__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; align-content: start; }
+.ir-shop__item { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.6rem; border-radius: 0.7rem; background: rgba(30, 14, 10, 0.7); border: 2px solid transparent; }
+.ir-shop__item.is-worn { border-color: #ffd43b; }
+.ir-shop__swatch { width: 2rem; height: 2rem; border-radius: 0.5rem; flex: none; display: grid; place-items: center; border: 2px solid rgba(255, 255, 255, 0.5); }
+.ir-shop__name { flex: 1; font-weight: 800; }
+.ir-shop__buy:not(:disabled) { background: #ffd43b; color: #2a1200; border-color: #ffd43b; }
+.ir-garagebtn { pointer-events: auto; }
+@media (max-width: 760px) {
+  .ir-shop { grid-template-columns: 1fr; grid-template-rows: auto 13rem auto auto auto; padding-top: 4.4rem; }
+  .ir-shop__car { grid-row: auto; min-height: 0; }
+}
+/* Century Club Ladder Stripe swatch (the painted one replaces it): gold rails with rungs. */
+.ir-shop__swatch--ladder { background: repeating-linear-gradient(90deg, #ffd23f 0 3px, transparent 3px 8px), linear-gradient(#ffd23f 0 4px, transparent 4px calc(100% - 4px), #ffd23f calc(100% - 4px)), #3a2a10; object-fit: cover; }
