@@ -36,6 +36,8 @@ import { factText } from '../archery/factText';
 import { ironSound, makeEngine, type Engine, type IronSound } from './audio';
 import { IronError, type CupReply, type FinishReply, type IronBackend, type LiveFinishReply, type StartOptions } from './backend';
 import { IRON_EDGE } from '../../../shared/iron/live';
+import { AchievementPop } from '../../achievements/AchievementPop';
+import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { ARENA_LIVES, arenaLeft, isArenaMode, TEAM_NAMES, type ArenaMode } from '../../../shared/iron/arena';
 import { LiveLobby, type LiveRun } from './LiveLobby';
 import { ChiefFace, ChiefTip, ChiefWelcome, guideNext, type GuideStep } from './Chief';
@@ -1545,6 +1547,8 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
   }, [onAgain]);
   const { mode } = result;
   const s = result.saved;
+  // Live: the big place is among the racers (as the coins are), not among all 8 cars.
+  const headPlace = mode === 'live' && result.live?.reply?.place ? result.live.reply.place : result.place;
   const cup = s?.cup ?? null;
   const cupWon = !!cup?.done && cup.won;
   const party = cupWon || (mode === 'trial' ? s?.result === 'best' : result.place <= 3);
@@ -1577,7 +1581,7 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
       ) : mode === 'trial' ? (
         <h2 className="ir-podium__place is-1">{result.best > 0 ? clock(result.best) : '—'}</h2>
       ) : (
-        <h2 className={`ir-podium__place is-${Math.min(4, result.place)}`}>{ordinal(result.place)}!</h2>
+        <h2 className={`ir-podium__place is-${Math.min(4, headPlace)}`}>{ordinal(headPlace)}!</h2>
       )}
       <p className="ir-podium__line">
         {podiumLine(result)}
@@ -1598,6 +1602,12 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
                 : 'Already saved.'
               : result.error}
         </p>
+      )}
+      {mode !== 'guide' && (
+        <>
+          <AchievementPop games={['iron']} watch={s ?? result.live?.reply ?? null} off={trial} />
+          <TrophyWonLine games={['iron']} watch={s ?? result.live?.reply ?? null} off={trial} />
+        </>
       )}
       {cup ? (
         <CupTable cup={cup} grid={grid} you={you} />

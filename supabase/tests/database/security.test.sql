@@ -98,7 +98,7 @@ $$, array[
   'teacher_set_starweb', 'teacher_starweb_class',
   'teacher_set_bonkers',
   'teacher_set_potion', 'teacher_potion_class', 'potion_board', 'potion_stones_board',
-  'teacher_set_neonjump', 'neonjump_board', 'teacher_neonjump_student',
+  'teacher_set_neonjump', 'neonjump_board', 'teacher_neonjump_student', 'iron_board',
   'teacher_set_iron', 'my_iron',
   'teacher_set_century', 'my_century', 'my_century_days',
   'teacher_progress_other_games', 'teacher_page_away', 'teacher_facts_checks', 'my_facts_check',

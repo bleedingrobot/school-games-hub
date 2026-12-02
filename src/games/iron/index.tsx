@@ -2,7 +2,7 @@ import { lazy } from 'react';
 import { saveIronEnabled } from '../../data/iron';
 import type { GameDefinition } from '../types';
 import { ironOn } from './switch';
-import { IRON_ABOUT, useIronClassSwitch } from './teacher';
+import { IRON_ABOUT, useIronCells, useIronClassSwitch } from './teacher';
 
 // Loaded only when someone opens the game, so the dashboard stays quick (three.js and a track's paintings load later still, when a race starts).
 const IronPlay = lazy(() => import('./IronPlay').then((m) => ({ default: m.IronPlay })));
@@ -48,6 +48,7 @@ export const ironThunder: GameDefinition = {
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useIronClassSwitch, save: saveIronEnabled, about: IRON_ABOUT },
+    progressColumns: { note: 'cups won', useCells: useIronCells },
   },
 };
 
