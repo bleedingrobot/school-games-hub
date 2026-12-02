@@ -370,3 +370,19 @@
   margin: 0.5rem 0;
   font-size: 1.05rem;
 }
+
+/* Century Club column: five dots for Mon to Fri and the week's questions */
+.progress__century {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.progress__century-dots {
+  display: inline-flex;
+  gap: 0.15rem;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.progress__century-dot--done {
+  font-weight: 700;
+}

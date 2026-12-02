@@ -20,6 +20,7 @@ const CONTROLS: Record<string, string> = {
   discount_days: 'Discount day',
   students_choose_focus: 'Students choose their focus',
   maths_auto: 'Auto maths',
+  century_enabled: 'Century Club',
 };
 
 const WORDS: Record<string, string> = { limited: 'limited', choose: 'Students choose', on: 'On', off: 'Off', true: 'on', false: 'off' };
