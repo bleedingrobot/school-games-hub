@@ -601,7 +601,7 @@ export interface ViewOptions {
   look: LoadedLook;
   /** A cup's twist: 'storm' rolls dust storms through the canyon, 'rain' brings the rain. */
   twist?: Twist;
-  /** Garage looks per car (garage.ts lookOf): your car's paint, decal, rims, flames. Others drive as they come. */
+  /** Garage looks per car (garage.ts lookOf): your car's paint, decal, rims, flames. Live races: classmates' looks from the room (lookOfWorn); computer cars drive as they come. */
   looks?: readonly (CarLook | undefined)[];
 }
 

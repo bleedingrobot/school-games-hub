@@ -17,6 +17,7 @@ import { markQuestion } from '../maths/serverQuestions';
 import { makeHandler } from '../../supabase/functions/iron/handler';
 import { LiveSession } from '../../src/games/iron/liveSession';
 import { IronRoom } from './room';
+import { lookOfWorn } from './garage';
 
 /**
  * Drives a whole live race as the host's device would (every car decided here: the racer at `me` and 7 computer cars that
@@ -148,8 +149,18 @@ it('weapons by place; live races: open, join, pit crew, an exact replay of one r
   expect(opened.status, JSON.stringify(opened.body)).toBe(200);
   expect((opened.body.questions as unknown[]).length).toBe(5);
   expect(String((opened.body.room as { url: string }).url)).toContain('pretend');
+  // Ben's Mudlark wears Lava Red: the room's ticket carries it so the others see it (looks only).
+  await post('ben', { action: 'load' });
+  db.progress.ben.garage = { owned: ['paint-lava'], wear: { mudlark: { paint: 'paint-lava' } } };
   const joined = await post('ben', { action: 'live-join', code: opened.body.code, car: 'mudlark' });
   expect(joined.body.racer).toBe(1);
+  const benTicket = JSON.parse((joined.body.room as { ticket: string }).ticket) as { w: string[] };
+  expect(benTicket.w).toEqual(['paint-lava']);
+  const lobby = new IronRoom();
+  const hello = JSON.parse(lobby.join(1, 'mudlark', 'Ben', 0, false, [...benTicket.w, 7, 'x'.repeat(40)])[0]) as { l: unknown[][] };
+  expect(hello.l[0][5]).toEqual(['paint-lava']);
+  expect(lookOfWorn(hello.l[0][5])?.paint).toEqual(['#d6261c', '#ffb000']);
+  expect([lookOfWorn('junk'), lookOfWorn(['nope'])?.paint]).toEqual([undefined, undefined]);
   expect((await post('cat', { action: 'live-join', code: '0000', car: 'mudlark' })).status).toBe(404);
   const seed = opened.body.seed as number;
   // Ana's pit crew: 3 right, 1 wrong, 1 not answered.

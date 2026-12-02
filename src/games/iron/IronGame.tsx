@@ -34,7 +34,7 @@ import { useMusic } from '../classlive/music';
 import { useTouchScreen } from '../../components/PhoneKit';
 import { factText } from '../archery/factText';
 import { horn, ironSound, makeEngine, type Engine, type IronSound } from './audio';
-import { emptyGarage, lookOf } from '../../../shared/iron/garage';
+import { emptyGarage, lookOf, lookOfWorn } from '../../../shared/iron/garage';
 import { GarageShop } from './GarageShop';
 import { IronError, type CupReply, type FinishReply, type IronBackend, type LiveFinishReply, type StartOptions } from './backend';
 import { IRON_EDGE } from '../../../shared/iron/live';
@@ -428,8 +428,12 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       .then(([mod, look]) => {
         if (!alive) return;
         snap = mod.snapshot;
-        // Your Garage looks on your car (others race as they come).
-        const looks = w.cars.map((c, k) => (k === you ? lookOf(saveRef.current?.garage, c.carId) : undefined));
+        // Garage looks: yours from your save; in a live race the other racers' from the room (computer cars race plain).
+        const looks = w.cars.map((c, k) => {
+          if (k === you) return lookOf(saveRef.current?.garage, c.carId);
+          const r = race.setup.cars[k]?.racer;
+          return L && r !== undefined ? lookOfWorn(L.wear[r]) : undefined;
+        });
         view = mod.createRaceView(canvas, w, qualityRef.current, { look, twist: race.setup.twist, looks });
         viewRef.current = view;
         view.follow(Math.max(0, you), !racing);

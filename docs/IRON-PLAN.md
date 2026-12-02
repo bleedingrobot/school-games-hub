@@ -372,7 +372,7 @@ Each stage checks the six "Runs well" rules (section 9) and writes the real numb
 ## Stage 8b results (3 Dec 2026 NZ)
 
 - **Garage shop** (`shared/iron/garage.ts`, `src/games/iron/GarageShop.tsx`): 🛠️ Garage on the menu. 8 paint jobs (60 to 200 coins), 5 decals (40 to 120), 4 rims (80 to 150), 4 exhaust flames (120 to 250) and 4 horns (50): 2,700 coins for everything, about 3 weeks of 8 races a day. Each look is bought once and worn on any car; each car keeps its own set. A turntable (`garagePreview.ts`, three.js loaded only when the shop opens) shows the car as it races.
-- **In the race:** your car wears its looks (paint, decal on both sides, rims, flame colours); your horn honks on GO. Other cars, and classmates in live races, race as they come (not sent through the room).
+- **In the race:** your car wears its looks (paint, decal on both sides, rims, flame colours); your horn honks on GO. Computer cars race as they come. In live races each classmate's car wears their looks too: the `iron` function puts the worn item ids in the room ticket, the room passes them on in the waiting-room list, and `lookOfWorn` rebuilds the look (looks only, never handling).
 - **Server:** `buy` and `wear` actions (garage.ts `buyItem` / `wearItem`), saved by `iron_garage_save` only if the garage is unchanged since it was read and the coins are there (two taps can't spend twice). Migration `iron_garage_salvage` (`iron_progress.garage`, `iron_load` returns it). Checks folded into test 5. The preview takes `?coins=900`.
 
 ## Stage 8c results (3 Dec 2026 NZ)

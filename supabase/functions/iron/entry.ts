@@ -86,8 +86,8 @@ function liveServices(): LiveServices | undefined {
       if (!t || t.u !== 'result' || !Array.isArray(t.p) || !t.p.every(Number.isInteger)) return null;
       return t.p;
     },
-    async ticket(id, player, racer, car, name) {
-      const ticket = await makeTicket(secret, { r: id, u: player, k: 'p', e: Date.now() + TICKET_MS, g: 'iron', s: racer, c: car, n: name.slice(0, 30) });
+    async ticket(id, player, racer, car, name, wear) {
+      const ticket = await makeTicket(secret, { r: id, u: player, k: 'p', e: Date.now() + TICKET_MS, g: 'iron', s: racer, c: car, n: name.slice(0, 30), w: wear });
       return { url: `${base.replace(/^https:/, 'wss:')}/iron/${id}/ws`, ticket };
     },
   };
