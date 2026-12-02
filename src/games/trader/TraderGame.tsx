@@ -5,6 +5,7 @@
  * maths check), and send them together with the next trade that has a check, the next jump, or when the pupil leaves.
  * Maths questions come from the pupil's own focus, in order, and the server marks each answer.
  */
+import { MusicButton } from '../GameMusic';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTraderKeys } from './keys';
@@ -918,6 +919,7 @@ function Hud({ goal, t, holdAfter, jumpsPerDay, unlimited, planet, government, o
   return (
     <header className="st-hud" data-coach="hud">
       {onExit && <button type="button" className="st-btn st-btn--small" onClick={onExit}>← Hub</button>}
+      <MusicButton className="st-btn st-btn--small" />
       <button
         type="button" className="st-btn st-btn--small" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}
         title={soundOn ? 'Sound is on: click to mute' : 'Sound is off: click to turn on'}

@@ -2,10 +2,13 @@
 .cl-music { display: inline-flex; align-items: center; gap: 6px; }
 .cl-music__vol { width: 90px; accent-color: #ffd54a; }
 
-/* The music button in the corner of the maths games. */
-.game-music { position: fixed; left: 10px; bottom: 10px; z-index: 900; display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 999px; background: rgba(20, 16, 60, 0.55); }
-.game-music.is-open { padding: 4px 10px 4px 4px; background: rgba(20, 16, 60, 0.85); }
-.game-music__btn, .game-music__close { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 1.1rem; cursor: pointer; }
-.game-music__close { width: 28px; height: 28px; font-size: 0.9rem; }
-.game-music:not(.is-open) { opacity: 0.6; }
-.game-music:hover { opacity: 1; }
+/* The maths games' 🎵 switch, in each game's own top row (src/games/GameMusic.tsx), and its little volume panel under it. */
+.game-music-btn { position: relative; display: inline-flex; }
+.game-music-btn--off { opacity: 0.6; }
+.game-music-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 1000; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(20, 16, 60, 0.94); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); white-space: nowrap; }
+.game-music-pop--right { left: auto; right: 0; }
+.game-music-pop__switch { min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: #fff; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+.game-music-pop .cl-music__vol { width: 140px; }
+/* Upright narrow phones: the 🎵 takes the full-screen button's place in the row (the first tap on a phone already goes
+   full screen, src/components/phoneFullScreen.ts), so the row is no wider than before. */
+@media (max-width: 430px) { .game-music-btn ~ .phone-fullbtn { display: none !important; } }
