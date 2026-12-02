@@ -5,10 +5,12 @@
  *
  * The switch sits in each game's own top row of buttons, beside Hub and Sound (<MusicButton>), never floating over the
  * game (James, 2 Dec 2026: the old corner button sat at the bottom and covered game buttons). Where the device lets a
- * page set the volume, tapping 🎵 opens a small panel under it with the on/off switch and a volume slider; elsewhere
- * (iPhones) the tap just turns it on or off.
+ * page set the volume, tapping 🎵 while it plays opens a small panel under it with an off switch and a volume slider;
+ * while off, one tap turns it on. Elsewhere (iPhones) a tap just turns it on or off. Off shows the 🎵 crossed out,
+ * so it never looks like a second sound button.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { canSetVolume, setMusic, trackUrl, useMusic, useMusicSettings, type Track } from './classlive/music';
 import './classlive/music.css';
 
@@ -41,33 +43,49 @@ export function MusicButton({ className, track }: { className: string; track?: T
   const { on, volume } = useMusicSettings();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
+  const pop = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!open) return;
-    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const away = (e: PointerEvent) => {
+      const n = e.target as Node;
+      if (!box.current?.contains(n) && !pop.current?.contains(n)) setOpen(false);
+    };
+    const shut = () => setOpen(false);
     document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
+    window.addEventListener('resize', shut);
+    return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('resize', shut); };
   }, [open]);
   if (!t || !trackUrl(t)) return null;
-  // The panel opens towards the middle of the screen, so it never runs off the edge.
-  const rightSide = () => { const r = box.current?.getBoundingClientRect(); return !!r && r.left + r.width / 2 > window.innerWidth / 2; };
   const toggle = () => setMusic(on ? { on: false } : { on: true, volume: volume > 0 ? volume : 0.35 });
+  // Off: one tap turns it on. On: a tap opens the panel (off switch + volume) where the device lets a page set the volume.
+  const tap = () => {
+    if (!on) { toggle(); return; }
+    if (canSetVolume) setOpen(!open); else toggle();
+  };
+  // The panel goes on the page itself (not inside the game's top row), so no game panel can sit over it
+  // (James, 3 Dec 2026: in Potion Shop it opened behind the coins panel). It opens under the button, towards the middle.
+  const place = (): React.CSSProperties => {
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return {};
+    const right = r.left + r.width / 2 > window.innerWidth / 2;
+    return right ? { top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) } : { top: r.bottom + 6, left: Math.max(8, r.left) };
+  };
   return (
     <span className="game-music-btn" ref={box}>
       <button
         type="button" className={`${className}${on ? '' : ' game-music-btn--off'}`} aria-pressed={on} aria-label="Music"
-        aria-expanded={canSetVolume ? open : undefined} onClick={canSetVolume ? () => setOpen(!open) : toggle}
-        title={on ? 'Music is on' : 'Music is off'}
+        aria-expanded={canSetVolume && on ? open : undefined} onClick={tap}
+        title={on ? 'Music is on: tap for the volume' : 'Music is off: tap to turn it on'}
       >
-        <span aria-hidden="true">{on ? '🎵' : '🔇'}</span>
+        <span className="game-music-btn__note" aria-hidden="true">🎵</span>
       </button>
-      {open && (
-        <span className={`game-music-pop${rightSide() ? ' game-music-pop--right' : ''}`} role="group" aria-label="Music">
-          <button type="button" className="game-music-pop__switch" aria-pressed={on} onClick={toggle}>{on ? '🎵 Music on' : '🔇 Music off'}</button>
-          {on && (
-            <input type="range" className="cl-music__vol" min={0} max={100} step={5} value={Math.round(volume * 100)} aria-label="Music volume"
-              onChange={(e) => setMusic({ volume: Number(e.target.value) / 100 })} />
-          )}
-        </span>
+      {open && on && createPortal(
+        <span ref={pop} className="game-music-pop" style={place()} role="group" aria-label="Music">
+          <button type="button" className="game-music-pop__switch" aria-pressed={on} onClick={() => { toggle(); setOpen(false); }}>🔇 Turn music off</button>
+          <input type="range" className="cl-music__vol" min={0} max={100} step={5} value={Math.round(volume * 100)} aria-label="Music volume"
+            onChange={(e) => setMusic({ volume: Number(e.target.value) / 100 })} />
+        </span>,
+        document.body,
       )}
     </span>
   );
