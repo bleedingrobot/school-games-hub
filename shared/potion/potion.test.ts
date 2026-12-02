@@ -13,6 +13,7 @@ import {
   openNewShop,
   parseActions,
   parseShop,
+  recipeCost,
   rightAnswer,
   speed,
   stonesFor,
@@ -83,7 +84,21 @@ describe('Potion Shop rules', () => {
     expect(shop.kinds).toBe(3);
     expect(parseActions([{ buy: 0, n: 0 }])).toBeNull();
     expect(parseActions([{ buy: 'x' }])).toBeNull();
-    expect(parseActions([{ brew: true }, { newShop: true }, { buy: 3, n: 10 }])).toHaveLength(3);
+    expect(parseActions([{ brew: true }, { newShop: true }, { buy: 3, n: 10 }, { recipe: 0 }])).toHaveLength(4);
+    expect(parseActions([{ recipe: 8 }])).toBeNull();
+    // Recipes (James, 2 Dec 2026): unlock at 10 owned, cost 10,000 x the 11th cauldron's price (2 figures), make it 8x.
+    const nine = { ...withCoins(1e9), owned: [9, 0, 0, 0, 0, 0, 0, 0] };
+    expect(applyActions(nine, [{ recipe: 0 }]).done).toBe(0); // not unlocked yet
+    const ten = { ...nine, owned: [10, 0, 0, 0, 0, 0, 0, 0] };
+    expect(recipeCost(0, 0)).toBe(610_000);
+    const cooked = applyActions(ten, [{ recipe: 0 }, { recipe: 0 }]);
+    expect(cooked.done).toBe(1); // Recipe 2 needs 25
+    expect(cooked.shop).toMatchObject({ coins: 1e9 - 610_000, recipes: [1, 0, 0, 0, 0, 0, 0, 0] });
+    expect(speed(cooked.shop)).toBeCloseTo(speed(ten) * 8);
+    expect(applyActions({ ...ten, coins: 600_000 }, [{ recipe: 0 }]).done).toBe(0); // too dear
+    expect(nextStep({ ...cooked.shop, owned: [100, 60, 60, 60, 60, 60, 60, 60], coins: 5e6, brew: 3 })).toEqual({ kind: 'recipe', maker: 0 });
+    expect(parseShop({ owned: [12, 3], recipes: [4, 1, 'x'] }, T0).recipes).toEqual([1, 0, 0, 0, 0, 0, 0, 0]); // never more than unlocked
+    expect(parseShop({}, T0).recipes).toEqual([0, 0, 0, 0, 0, 0, 0, 0]); // older saves
   });
 
   it('a new shop doubles moonstones at least, keeps kinds, best and decorations, and the saved shop reads back safely', () => {
@@ -94,6 +109,7 @@ describe('Potion Shop rules', () => {
     const fresh = openNewShop(shop) as Shop;
     expect(fresh).toMatchObject({ coins: 0, stones: 10, shops: 1, kinds: 5, best: allTime });
     expect(fresh.owned.every((n) => n === 0)).toBe(true);
+    expect(openNewShop({ ...shop, recipes: [1, 0, 0, 0, 0, 0, 0, 0] })!.recipes.every((n) => n === 0)).toBe(true); // Recipes go too
     expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
     // Decorations: spending moonstones NEVER slows the shop (James, 1 Dec 2026). Speed uses moonstones earned.
     const busy = { ...fresh, owned: [12, 3, 0, 0, 0, 0, 0, 0] };

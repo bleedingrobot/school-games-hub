@@ -15,7 +15,8 @@ Simulator: `node scripts/potion-sim.mjs` (try `accuracy=0.6`, `answersPerMin=2`,
   for at most 8 hours away). James, 28 Nov: "It should keep working when game is not open." Coming back always finds new
   coins, but answering is still what grows the shop.
 - **Buy to grow:** 8 kinds of potion-makers, each dearer than the last; every one you own makes the next 15% dearer. Owning
-  25, 50, 100, 150, 200 of a kind doubles that kind. "Quick brew" upgrades make each answer's burst bigger.
+  25, 50, 100, 150, 200 of a kind doubles that kind. "Quick brew" upgrades make each answer's burst bigger. **Recipes**
+  (3 Dec 2026, docs/plans/potion-upgrades/PLAN.md): coin upgrades per kind at 10/25/50/100/200 owned, 8x for cauldrons down to 2x for towers.
 - **New shop (the prestige reset):** start a new shop and earn **moonstones**, each one making every future shop 10% faster.
   A typical pupil opens a new shop about every week.
 - **The big goal:** grow a **Floating tower** (the 8th kind). A typical pupil (4 answers a minute, 80% right, 15 minutes on 3 or 4

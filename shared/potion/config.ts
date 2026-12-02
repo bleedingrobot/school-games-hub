@@ -30,6 +30,16 @@ export const MAKERS: readonly MakerKind[] = [
 export const COST_GROWTH = 1.15;
 /** Owning this many of one kind doubles what that kind makes (each one passed doubles again). */
 export const MILESTONES: readonly number[] = [25, 50, 100, 150, 200];
+/**
+ * Recipes (docs/plans/potion-upgrades/PLAN.md, James 2 Dec 2026): coin-only upgrades for one kind of maker. Recipe j
+ * unlocks once you own RECIPE_AT[j] of that kind, and each one bought multiplies what that kind makes by RECIPE_X[kind].
+ * Cheaper kinds get bigger Recipes, so they keep mattering next to the floating towers. They go with a new shop.
+ */
+export const RECIPE_AT: readonly number[] = [10, 25, 50, 100, 200];
+/** Each Recipe multiplies its kind by this (same order as MAKERS). */
+export const RECIPE_X: readonly number[] = [8, 6, 5, 4, 3, 2, 2, 2];
+/** A Recipe costs this many times the price of that kind's next maker at the unlock count (rounded to 2 figures). */
+export const RECIPE_COST = 10_000;
 /** The most of one kind a shop can hold (keeps numbers sensible). */
 export const MAX_OWNED = 500;
 

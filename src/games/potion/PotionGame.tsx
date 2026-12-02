@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { DECOR, FRONTS, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { DECOR, FRONTS, MAGIC_CAP, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -17,9 +17,11 @@ import {
   coinWords,
   costOf,
   kindOpen,
+  kindSpeed,
   maxAfford,
   newShopGain,
   nextBrew,
+  nextRecipe,
   rateWords,
   shopStopped,
   speed,
@@ -45,7 +47,7 @@ import { HubButtons } from './HubButtons';
 import { TurnPhoneCard } from '../../components/PhoneKit';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
-import { GUIDE, GUIDE_DONE, magicLine, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
+import { GUIDE, GUIDE_DONE, magicLine, makersWord, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_RECIPE, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
 import './potion.css';
 
 /** Buys wait this long for an answer to travel with, then go on their own. */
@@ -302,7 +304,11 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     const next = applyActions(shop, [action]);
     if (!next.done) return;
     queued.current = [...queued.current, action];
-    playSound('chest');
+    if ('recipe' in action) {
+      setToast(`Recipe ${shop.recipes[action.recipe] + 1}! Your ${makersWord(action.recipe)} now make ${nextRecipe(shop, action.recipe)!.times} times as much.`);
+      say(SAY_RECIPE);
+      playSound('badge');
+    } else playSound('chest');
     setTick((n) => n + 1);
     sendSoon();
   };
@@ -432,11 +438,19 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                 {owned === 0 ? `${m.name} · ` : 'Buy · '}{coinWords(Math.ceil(price))}
               </button>
             );
+            const rec = nextRecipe(shop, i);
+            const recipeReady = !!rec && rec.open && rec.cost <= shop.coins;
             return (
-              <span key={m.id} className={owned > 0 ? 'ps-spot' : 'ps-spot ps-spot--ghost'} style={spot} data-busy={(owned > 0 && shop.magic > 0) || undefined}>
+              <span key={m.id} className={owned > 0 ? 'ps-spot' : 'ps-spot ps-spot--ghost'} style={spot} data-busy={(owned > 0 && shop.magic > 0) || undefined} data-recipe={recipeReady || undefined}>
                 <span className="ps-spot__art" role="img" aria-label={owned > 0 ? `${m.name}: ${owned}` : `${m.name}, not bought yet`}><MakerArt kind={i} size={96} /></span>
                 {owned > 0 && <FloaterLayer floaters={floaters} maker={i} />}
                 {owned > 0 && <span className="ps-spot__count" aria-hidden="true">{owned}</span>}
+                {shop.recipes[i] > 0 && <span className="ps-spot__recipes" title={`${shop.recipes[i]} Recipes`} aria-label={`${shop.recipes[i]} Recipes`}>📜{shop.recipes[i]}</span>}
+                {recipeReady && (
+                  <button type="button" className="ps-spot__recipe" onClick={() => buy({ recipe: i })} aria-label={`Buy Recipe ${rec!.j + 1} for ${makersWord(i)}: ${rec!.times} times as much, ${coinWords(rec!.cost)} coins`}>
+                    📜 Recipe · {rec!.times}×
+                  </button>
+                )}
                 {buyIt}
               </span>
             );
@@ -533,7 +547,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                   <span className="ps-maker__art"><MakerArt kind={i} size={40} /></span>
                   <span className="ps-maker__text">
                     <b>{open ? m.name : 'A new kind'}</b> {open && <span className="ps-maker__owned">× {owned}</span>}
-                    <small>{open ? `${m.blurb} Each makes ${rateWords(m.rate * (1 + shop.stones * STONE_BONUS))} a second.` : `Own a ${MAKERS[i - 1].name.toLowerCase()} first.`}</small>
+                    <small>{open ? `${m.blurb} Each makes ${rateWords(owned > 0 ? kindSpeed(shop, i) / owned : m.rate * (1 + shop.stones * STONE_BONUS))} a second.` : `Own a ${MAKERS[i - 1].name.toLowerCase()} first.`}</small>
+                    {open && owned > 0 && <RecipeRow shop={shop} kind={i} onBuy={() => buy({ recipe: i })} />}
                   </span>
                   {open && (
                     <span className="ps-maker__buy">
@@ -603,7 +618,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-label="Open a new shop">
           <div className="ps-confirm">
             <MoonstoneArt size={48} />
-            <p>Open a new shop with <b>{newShopGain(shop)} more moonstones</b>? Your coins, makers and quick brews go. Your moonstones stay, and the new shop grows faster.</p>
+            <p>Open a new shop with <b>{newShopGain(shop)} more moonstones</b>? Your coins, makers, quick brews and recipes go. Your moonstones stay, and the new shop grows faster.</p>
             <button type="button" className="ps-btn ps-btn--buy" onClick={() => { setConfirmShop(false); setDrawer(false); buy({ newShop: true }); }}>Yes, open it</button>
             <button type="button" className="ps-btn" onClick={() => setConfirmShop(false)}>Not yet</button>
           </div>
@@ -667,5 +682,32 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       )}
 
     </div>
+  );
+}
+
+/** A maker row's Recipe part: a bar to the next Recipe's count, then its Buy button (sparkles when it can be bought). */
+function RecipeRow({ shop, kind, onBuy }: { shop: Shop; kind: number; onBuy: () => void }) {
+  const rec = nextRecipe(shop, kind);
+  const owned = shop.owned[kind];
+  if (!rec) return <span className="ps-recipe"><small>📜 All {shop.recipes[kind]} Recipes ✓</small></span>;
+  const from = rec.j > 0 ? RECIPE_AT[rec.j - 1] : 0;
+  const share = Math.min(1, (owned - from) / (rec.at - from));
+  const ready = rec.open && rec.cost <= shop.coins;
+  return (
+    <span className="ps-recipe" data-ready={ready || undefined}>
+      {!rec.open ? (
+        <>
+          <small>📜 {owned} / {rec.at} to Recipe {rec.j + 1} ({rec.times}× as much)</small>
+          <span className="ps-bar ps-bar--recipe" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></span>
+        </>
+      ) : (
+        <>
+          <button type="button" className="ps-btn ps-btn--buy ps-btn--recipe" disabled={!ready} onClick={onBuy}>
+            📜 Recipe {rec.j + 1} · {rec.times}× · {coinWords(rec.cost)}
+          </button>
+          {!ready && <small className="ps-need">Need {coinWords(Math.ceil(rec.cost - shop.coins))} more</small>}
+        </>
+      )}
+    </span>
   );
 }

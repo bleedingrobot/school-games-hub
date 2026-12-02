@@ -2,7 +2,7 @@
  * Potion Shop's words for pupils (docs/POTION-PLAN.md section 5): the guided first go, the next-step line and the
  * status lines. Fixed lines here are read aloud by Bella (voiceLines.ts); lines with numbers in them are only shown.
  */
-import { MAKERS, MAGIC_PER_RIGHT } from '../../../shared/potion/config';
+import { MAKERS, MAGIC_PER_RIGHT, RECIPE_X } from '../../../shared/potion/config';
 import { coinWords, timeWords, type NextStep } from '../../../shared/potion/engine';
 
 /** Pip the shop cat's guided first go: one thing lit up at a time. `until` is checked against the shop. */
@@ -21,6 +21,15 @@ export const SAY_NEW_KIND = 'Something new for your shop!';
 /** Said when the wizard pops in (the wizard's challenge). */
 export const SAY_WIZARD = 'The wizard is here! Take his challenge for a big pile of coins.';
 
+/** A maker kind's name for many of them, lower case: "little cauldrons", "spell libraries". */
+export const makersWord = (kind: number): string => {
+  const n = MAKERS[kind].name.toLowerCase();
+  return n.endsWith('y') ? `${n.slice(0, -1)}ies` : `${n}s`;
+};
+
+/** Said when a Recipe is bought. */
+export const SAY_RECIPE = 'Your recipe worked! Those makers are much faster now.';
+
 /** Pip's tip once a pupil has moonstones and hasn't decorated yet (docs/POTION-DECOR-PLAN.md, D.3). */
 export const SAY_DECORATE = 'You have moonstones to spend! Tap Decorate to make the shop your own. It never slows your shop.';
 
@@ -31,6 +40,8 @@ export function nextStepLine(step: NextStep, dayFull = false): string {
       return `You can open a new shop and get ${step.gain} more moonstones. It grows faster than this one.`;
     case 'brew':
       return 'Buy the Quick brew: every right answer will bring more coins.';
+    case 'recipe':
+      return `Buy the next Recipe for your ${makersWord(step.maker)}: they will make ${RECIPE_X[step.maker]} times as much.`;
     case 'buy':
       return `Best buy: ${MAKERS[step.maker].name}. It pays for itself in about ${timeWords(step.payback)}.`;
     case 'save':
