@@ -417,6 +417,13 @@
   font-weight: 800;
   font-size: 1.25rem;
 }
+.cc-pick__note {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #b4486b;
+}
+
 .cc-pick__what {
   color: #5a4c8c;
   font-weight: 700;

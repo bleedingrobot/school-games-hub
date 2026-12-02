@@ -145,7 +145,8 @@ export function makeHandler(services: Services) {
         if (marked.some((m) => m.slot === slot)) continue;
         const ms = cleanMs(item?.ms);
         const right = sameAnswer(value, q.answer);
-        marked.push({ slot: slot as number, value, right, counts: right || ms >= GUESS_MS, key: q.key, answer: q.answer, ms });
+        // Past steps are practice only (James, 3 Dec 2026): they never count to the 100, so no checkpoints, chest or game rewards.
+        marked.push({ slot: slot as number, value, right, counts: set.pick !== 'past' && (right || ms >= GUESS_MS), key: q.key, answer: q.answer, ms });
       }
       const saved = await services.record(
         player,
