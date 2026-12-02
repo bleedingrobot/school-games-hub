@@ -8,8 +8,8 @@
   "kind": "Moving loads",
   "pages": [
    ["Water up to our whiskers", "Oh, captain, thank goodness! I'm Ma Burrow. The sea is creeping into our tunnels, and my little ones can't swim!"],
-   ["Everything we own", "We've found a lovely dry new home, one jump away. But all our crates will never fit in your hold at once. How many trips will it take?"],
-   ["Load by load", "Fill your hold, fly them over, then come back for more. Work out your trips first, captain. Clever captains never waste fuel!"],
+   ["Everything we own", "We've found a lovely dry new home, one jump away. But all our crates will never fit in your hold at once. It will take a few trips!"],
+   ["Load by load", "Fill your hold, fly them over, then come back for more. I'll keep count of every crate. Thank you, captain!"],
    ["Home, dry home", "The last crate is in! The children are digging new tunnels already, and nobody has wet paws. What a move!"],
    ["A shiny thank you", "Here's your reward, captain, and my lucky digging spade. Every good home starts with a good helper."]
   ]
@@ -20,11 +20,11 @@
   "giver": "Merchant Marlo",
   "voice": "bm_lewis",
   "lang": "en-gb",
-  "kind": "Profit",
+  "kind": "Trading challenge",
   "pages": [
    ["The great Marlo", "Good day, captain! I am Merchant Marlo, the finest trader in the galaxy. I am looking for an apprentice. Are you clever enough?"],
-   ["The test", "Make five hundred credits of profit. Buy cheap, sell dear. Every sale counts: what you sell it for, take away what you paid."],
-   ["Watch the news", "My counter will keep score. A tip from an old trader: read the news. A drought makes water dear, and dear means profit!"],
+   ["The test", "Make five hundred credits of profit. Buy cheap, sell dear, just like any good trader. My counter will keep score for you."],
+   ["Watch the news", "A tip from an old trader: read the news. A drought makes water dear, and dear means profit! Off you go, apprentice!"],
    ["A true trader", "Five hundred credits of profit! You bought cheap, you sold dear, and you never panicked. Splendid, simply splendid!"],
    ["Apprentice no more", "You keep your profit, and here is my reward on top. And my golden scales, for the finest new trader I know."]
   ]
@@ -35,11 +35,11 @@
   "giver": "Inspector Hoot",
   "voice": "bm_fable",
   "lang": "en-gb",
-  "kind": "Coordinates",
+  "kind": "Witness trail",
   "pages": [
    ["A royal mystery", "Hoo! Inspector Hoot of the Star Police. Queen Coralia's crown has vanished from her palace, and the thief left clues!"],
-   ["Numbers on the map", "Each clue is a place on the star chart, like minus four, seven. Across first, then up. Minus means left or down!"],
-   ["To the chart", "Find each place, fly there and look for the next clue. The thief is sneaky, captain, but numbers never lie."],
+   ["Ask around", "Someone must have seen the thief. Fly to the first planet on my list and ask around. Every witness will tell you where it went next."],
+   ["Follow the trail", "Follow the trail from planet to planet. The thief is sneaky, captain, but somebody always notices a shiny crown!"],
    ["Caught!", "There's the thief: a magpie-bot with a taste for shiny things! It hands back the crown and says sorry. Case closed!"],
    ["A fine detective", "Splendid work, captain. Here's your reward, and my silver magnifying glass. The Queen will want to thank you herself."]
   ]
@@ -50,12 +50,12 @@
   "giver": "Ember",
   "voice": "af_kore",
   "lang": "en-us",
-  "kind": "Ratio",
+  "kind": "Forge order",
   "pages": [
    ["The star forge", "Hey there, captain! I'm Ember, the star-smith. I make star-glass, the shiny stuff spaceship windows are made of. But my forge is empty!"],
-   ["The secret mix", "Star-glass needs Ore and Water, three crates of Ore for every one of Water. Get the mix wrong and the glass cracks!"],
-   ["How many of each?", "I need twelve crates in all. So how many Ore, and how many Water? Work it out, then buy them at any market."],
-   ["It's glowing!", "Into the forge it goes! Whoosh! Look at that glass glow. Three to one, perfect. You've got a smith's head for numbers!"],
+   ["The secret mix", "Star-glass needs Ore and Water. Nine crates of Ore and three crates of Water. Get the mix wrong and the glass cracks!"],
+   ["Off to market", "Buy them at any market you like, then bring them to my forge. Quick as you can, captain. The fire is waiting!"],
+   ["It's glowing!", "Into the forge it goes! Whoosh! Look at that glass glow. Just the right mix. You'd make a fine star-smith!"],
    ["Hot off the anvil", "Here's your pay, captain, and a star-glass gem, still warm. Mind your fingers!"]
   ]
  },
