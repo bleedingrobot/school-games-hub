@@ -210,6 +210,24 @@ function Drawn({ id }: { id: BackId }) {
           ))}
         </Frame>
       );
+    case 'century':
+      // Golden "100" card back (Century Club): gold gradient, rungs, a big 100.
+      return (
+        <Frame id={id} fill={`url(#${g})`}>
+          <defs>{grad(g, ['#fde047', '#b45309'], 0.3, 1)}</defs>
+          {[24, 44, 96, 116].map((y) => (
+            <rect key={y} x="14" y={y} width="72" height="4" rx="2" fill="rgba(120,53,15,0.35)" />
+          ))}
+          <rect x="22" y="14" width="5" height="112" rx="2.5" fill="rgba(120,53,15,0.3)" />
+          <rect x="73" y="14" width="5" height="112" rx="2.5" fill="rgba(120,53,15,0.3)" />
+          <circle cx="50" cy="70" r="30" fill="#fff7c2" stroke="#92400e" strokeWidth="2" />
+          <text x="50" y="79" textAnchor="middle" fill="#92400e" stroke="#fff7c2" strokeWidth="0.8" fontSize="26" fontWeight="900" fontFamily="inherit">
+            100
+          </text>
+          <Star x={50} y={30} r={6} fill="#fff7c2" />
+          <Star x={50} y={110} r={6} fill="#fff7c2" />
+        </Frame>
+      );
     case 'golden':
       return (
         <Frame id={id} fill={`url(#${g})`}>
@@ -227,7 +245,7 @@ function Drawn({ id }: { id: BackId }) {
 
 /** One card back, painted if its picture is in, else drawn. Classic always keeps its "101". */
 export function CardBackArt({ id }: { id: BackId }) {
-  const painted = backPicture(id);
+  const painted = backPicture(id === 'century' ? 'century-100' : id);
   return (
     <>
       {painted ? (

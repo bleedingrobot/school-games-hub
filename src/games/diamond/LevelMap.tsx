@@ -62,6 +62,7 @@ export function LevelMap({
   onShowMe,
   still,
   prefs,
+  worn,
   onPrefs,
 }: {
   player: Player;
@@ -77,6 +78,8 @@ export function LevelMap({
   onShowMe: () => void;
   still: boolean;
   prefs: DiamondPrefs;
+  /** What's worn, with the Century Club looks on top. */
+  worn: Worn;
   onPrefs: (p: DiamondPrefs) => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -110,7 +113,6 @@ export function LevelMap({
   const sel = levelState(player, now, unlimited, selected);
   const canPlay = sel.passed || (sel.isNext && sel.nextOpen);
   const why = sel.isNext && !sel.nextOpen ? `${levelName(selected)} opens tomorrow.` : !canPlay ? `${levelName(selected)} is still locked.` : '';
-  const worn: Worn = player.worn;
 
   const pick = levelSpec(selected);
   const pickPassed = sel.passed;
@@ -206,7 +208,7 @@ export function LevelMap({
 
       <div className="dd-map__side">
         <div className="dd-nugget">
-          <Sprite size={150} className="dd-nugget__kiwi" draw={(c, t) => drawNugget(c, 46, 96, 82, player.worn.hat, glow ? 'point' : 'wave', t, still)} animate={!still} />
+          <Sprite size={150} className="dd-nugget__kiwi" draw={(c, t) => drawNugget(c, 46, 96, 82, worn.hat, glow ? 'point' : 'wave', t, still)} animate={!still} />
           <div className="dd-bubble">
             <p className="dd-bubble__text" aria-live="polite">{step.text}</p>
             <button type="button" className="button button--light dd-btn dd-btn--small" onClick={onShowMe}>Show me</button>

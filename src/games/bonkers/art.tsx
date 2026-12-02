@@ -23,6 +23,8 @@ export const monsterArt = (id: string) => paint(`monsters/${id}`);
 export const zoneArt = (id: string) => paint(`zones/${id}-800`) ?? paint(`zones/${id}`);
 /** The full-size painting, for a fight filling the window. */
 export const zoneBigArt = (id: string) => paint(`zones/${id}`) ?? paint(`zones/${id}-800`);
+/** The Ladder Legend sticker, the Monster Book's Century Club slot (painted: monsters/century-sticker.webp). */
+export const centuryStickerArt = () => paint('monsters/century-sticker');
 export const gearArt = (id: string) => paint(`gear/${id}`);
 
 const BOSS_FILES: Record<string, string> = {

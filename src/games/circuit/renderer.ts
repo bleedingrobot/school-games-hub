@@ -73,7 +73,7 @@ const CHIP_COLOURS = { '1': '#22d3ee', '2': '#e879f9', '3': '#facc15' } as const
  * `gates`: with maths on, what each gate lane's sign shows (as `road.gates[g].lanes`; null: no sign); gate lanes then look like
  * plain trace until the split. Null with maths off: every gate lane is overclock and looks it.
  */
-export function createView(canvas: HTMLCanvasElement, road: Road, opts: { reduced: boolean; low?: boolean; gates?: readonly (readonly (string | null)[])[] | null; hard?: boolean; colour?: string; guide?: boolean }): RaceView {
+export function createView(canvas: HTMLCanvasElement, road: Road, opts: { reduced: boolean; low?: boolean; gates?: readonly (readonly (string | null)[])[] | null; hard?: boolean; colour?: string; guide?: boolean; rung?: boolean }): RaceView {
   const disposables: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(thing: T): T => (disposables.push(thing), thing);
   let low = opts.low ?? false;
@@ -340,7 +340,7 @@ export function createView(canvas: HTMLCanvasElement, road: Road, opts: { reduce
   // ——— The racer: a sleek hover-racer in shiny metal (racer.ts), lit by a soft studio light ———
   scene.environment = own(racerEnvironment(renderer));
   const racerColour = new THREE.Color(opts.colour ?? '#22e3ff');
-  const ship = createRacer(opts.colour ?? '#22e3ff', own);
+  const ship = createRacer(opts.colour ?? '#22e3ff', own, opts.rung);
   const racer = ship.group;
   scene.add(racer);
   const RIDE = 0.12;

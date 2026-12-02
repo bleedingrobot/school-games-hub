@@ -21,7 +21,7 @@ import { useMusic } from '../classlive/music';
 import { preload } from './art';
 import type { FinishReply, NeonJumpBackend, StartReply } from './backend';
 import { Fx } from './effects';
-import { TRAIL, rainbow } from './look';
+import { TRAIL, abacusWorn, rainbow } from './look';
 import { PixelFace, PixelSays } from './Pixel';
 import { Scene } from './renderer';
 import { BOSS_NAMES, PIXEL, SHORT } from './words';
@@ -246,7 +246,7 @@ export function PlayScreen({ backend, start, progress, guide = false, firstTime 
     const upright = typeof matchMedia === 'function' ? matchMedia('(orientation: portrait) and (max-width: 760px)') : null;
     const scene = new Scene(course);
     const fx = new Fx(reduced);
-    const look = { wearing: progress.wearing, time: 0 };
+    const look = { wearing: progress.wearing, time: 0, abacus: abacusWorn() };
     preload(['hero/bitbot', 'hero/bitbot-jump', 'items/bit', 'items/chip', 'items/gear', 'items/core', 'things/station', 'things/portal',
       ...(course.enemies.some((e) => e.kind === 'drone') ? ['enemies/drone'] : []), ...(course.enemies.some((e) => e.kind === 'crawler') ? ['enemies/crawler'] : []),
       ...(course.boss ? [course.boss.kind === 'glitch-king' ? 'enemies/glitch-king' : 'enemies/mega-core'] : [])]);

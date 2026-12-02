@@ -183,7 +183,7 @@ function popScale(t: number): number {
   return 1 + (c + 1) * u * u * u + c * u * u;
 }
 
-export function createView(canvas: HTMLCanvasElement, course: Course, world: World, palette: Palette, reducedMotion: boolean, otherKinds: OtherKind[] = [], signs: GateSign[] = [], gems: GemSprite[] = [], stopSigns = false, startQuality: Quality = 'normal'): MarbleView {
+export function createView(canvas: HTMLCanvasElement, course: Course, world: World, palette: Palette, reducedMotion: boolean, otherKinds: OtherKind[] = [], signs: GateSign[] = [], gems: GemSprite[] = [], stopSigns = false, startQuality: Quality = 'normal', hundred = false): MarbleView {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
   renderer.setClearColor(palette.sky);
   const scene = new THREE.Scene();
@@ -270,7 +270,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
 
   // ---- the marble (its shadow and the rest of its set-up come below) ----
   // The diorama look has the glassy marble; every other course keeps the striped ball.
-  const marbleObj: MarbleObject | null = dio ? makeMarble('player') : null;
+  const marbleObj: MarbleObject | null = dio || hundred ? makeMarble('player', hundred) : null; // the Century Club look is on every course
   let marble: THREE.Object3D;
   let roller: THREE.Object3D; // the part that rolls (the highlight of the glassy marble stays put)
   if (marbleObj) {

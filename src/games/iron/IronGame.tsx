@@ -48,6 +48,8 @@ import { Controls } from './controls';
 import { ghostLap, type GhostLap } from './ghost';
 import { HubButtons } from './HubButtons';
 import { loadLook, lookFor } from './looks';
+import { useCenturyDays } from '../../century/unlocks';
+import { ladderWorn, withLadder } from './ladderStripe';
 import { carArt, cupArt, LANDING, PODIUM, weaponArt, wideSet, type Wide } from './paintings';
 import type { Quality, RaceView, Snapshot } from './renderer';
 import { CALLS, chiefLine, countCall, VOICE_FOLDER, welcomeLine } from './voiceLines';
@@ -248,6 +250,9 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
   const [ready, setReady] = useState(false);
   const [save, setSave] = useState<IronSave | null>(null);
   const saveRef = useRef(save);
+  const centuryDays = useCenturyDays();
+  const daysRef = useRef(centuryDays);
+  daysRef.current = centuryDays;
   saveRef.current = save;
   const [problem, setProblem] = useState<{ text: string; code: string | null } | null>(null);
   const [starting, setStarting] = useState(false);
@@ -429,7 +434,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
         if (!alive) return;
         snap = mod.snapshot;
         // Your Garage looks on your car (others race as they come).
-        const looks = w.cars.map((c, k) => (k === you ? lookOf(saveRef.current?.garage, c.carId) : undefined));
+        const looks = w.cars.map((c, k) => (k === you ? withLadder(lookOf(saveRef.current?.garage, c.carId), ladderWorn(daysRef.current)) : undefined));
         view = mod.createRaceView(canvas, w, qualityRef.current, { look, twist: race.setup.twist, looks });
         viewRef.current = view;
         view.follow(Math.max(0, you), !racing);

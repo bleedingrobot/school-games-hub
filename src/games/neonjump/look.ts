@@ -137,6 +137,46 @@ export interface BotLook {
   wearing: Wearing;
   /** Seconds, for the rainbow visor and the glitch flicker. */
   time: number;
+  /** The Century Club Abacus Bot look (a local choice, never sent to the server). */
+  abacus?: boolean;
+}
+
+/** Abacus Bot is kept in this browser only; it is a look, not something the server checks. */
+const ABACUS_KEY = 'neonjump-abacus';
+export const abacusWorn = (): boolean => {
+  try { return localStorage.getItem(ABACUS_KEY) === '1'; } catch { return false; }
+};
+export const setAbacusWorn = (on: boolean): void => {
+  try { localStorage.setItem(ABACUS_KEY, on ? '1' : '0'); } catch { /* private mode: not kept */ }
+};
+
+const BEAD_ROWS = ['#ff3fd8', '#3ef0ff', '#ffd23e'];
+/** Stand-in Abacus Bot trim: a wooden frame over his middle with three rows of sliding beads. Origin at his feet. */
+function drawAbacusBeads(ctx: CanvasRenderingContext2D, h: number, time: number): void {
+  const s = h / 10;
+  const x0 = -2 * s, w = 4 * s, y0 = -5.4 * s;
+  ctx.save();
+  ctx.fillStyle = 'rgba(80, 40, 10, 0.55)';
+  ctx.strokeStyle = '#ffd89a';
+  ctx.lineWidth = Math.max(1.2, s * 0.25);
+  ctx.fillRect(x0, y0, w, 2.6 * s);
+  ctx.strokeRect(x0, y0, w, 2.6 * s);
+  BEAD_ROWS.forEach((c, r) => {
+    const y = y0 + (0.5 + r * 0.8) * s;
+    ctx.beginPath();
+    ctx.moveTo(x0, y);
+    ctx.lineTo(x0 + w, y);
+    ctx.stroke();
+    ctx.fillStyle = c;
+    for (let i = 0; i < 4; i++) {
+      // Beads slide a little, each row at its own pace.
+      const slide = Math.sin(time * (1 + r * 0.4) + i) * 0.15 * s;
+      ctx.beginPath();
+      ctx.arc(x0 + (0.6 + i * 0.9) * s + slide, y, s * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  ctx.restore();
 }
 
 function visorColour(look: BotLook): string {
@@ -152,8 +192,11 @@ export function drawBot(ctx: CanvasRenderingContext2D, x: number, feet: number, 
   const shell = SHELL[o.look.wearing.shell] ?? null;
   const visorId = o.look.wearing.visor;
   const visor = visorId === 'visor-cyan' ? null : visorColour(o.look);
-  const art = dressedBot(o.pose, shell, visor);
-  const w = (h * p.sw) / p.sh;
+  // Abacus Bot: his own painting if there is one, else Bit Bot tinted like wood with beads laid over him.
+  const abacus = !!o.look.abacus;
+  const paintedAbacus = abacus ? picture(o.pose === 'jump' ? 'hero/century-abacus-jump' : 'hero/century-abacus') : null;
+  const art = paintedAbacus ?? dressedBot(o.pose, abacus ? '#d9a35a' : shell, visor);
+  const w = paintedAbacus ? (h * paintedAbacus.naturalWidth) / paintedAbacus.naturalHeight : (h * p.sw) / p.sh;
   ctx.save();
   ctx.globalAlpha *= o.alpha ?? 1;
   ctx.translate(x, feet);
@@ -162,7 +205,8 @@ export function drawBot(ctx: CanvasRenderingContext2D, x: number, feet: number, 
   if (o.look.wearing.shell === 'shell-glitch' && Math.floor(o.look.time * 7) % 9 === 0) ctx.translate(h * 0.05, 0);
   glow(ctx, visor ?? VISOR['visor-cyan'], (p.visor[0] + p.visor[2] / 2) / p.sw * w - w / 2, -h + (p.visor[1] + p.visor[3] / 2) / p.sh * h, h * 0.45, 0.35);
   if (art) ctx.drawImage(art, -w / 2, -h, w, h);
-  else drawStandInBot(ctx, h, o.pose, visor ?? VISOR['visor-cyan'], shell);
+  else drawStandInBot(ctx, h, o.pose, visor ?? VISOR['visor-cyan'], abacus ? '#d9a35a' : shell);
+  if (abacus && !paintedAbacus) drawAbacusBeads(ctx, h, o.look.time);
   if (o.flash && art) {
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha *= o.flash;

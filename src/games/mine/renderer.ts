@@ -11,7 +11,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { rockArt } from './art/art';
+import { goldLampArt, rockArt } from './art/art';
 import { decorFor } from './decor';
 import { PAD_ANSWERS, REACTOR_RADIUS, ROBOTS, type RobotType } from '../../../shared/mine/config';
 import { KEY_COLOURS } from '../../../shared/mine/level';
@@ -45,6 +45,8 @@ export interface ViewOptions {
   lessMotion: boolean;
   /** Where the camera sits, read every frame so a change in Settings shows at once. Cockpit when left out. */
   view?: () => 'behind' | 'cockpit';
+  /** Century Club golden lamp: a look only (gold glow colour and a gold lamp on the ship), read every frame. */
+  goldLamp?: () => boolean;
 }
 
 /** The chase camera (docs/plans/mine-flight/PLAN.md, M1): this far behind the ship and this far above it, in blocks. */
@@ -142,6 +144,31 @@ export function createView(canvas: HTMLCanvasElement, session: MineSession, opti
     canopy.position.set(0, 0.09, -0.02);
     canopy.scale.set(1, 0.7, 1.6);
     ship.add(canopy);
+  }
+  // The golden helmet lamp (looks only): a gold lamp on the nose, the painted picture when there is one.
+  const goldColour = new THREE.Color(0xffc233);
+  const normalColour = headlamp.color.clone();
+  const goldLamp = new THREE.Group();
+  {
+    const art = goldLampArt();
+    if (art) {
+      new THREE.TextureLoader().load(art, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const spr = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: tex, transparent: true })));
+        spr.scale.setScalar(0.34);
+        goldLamp.add(spr);
+        owned.push(tex);
+        goldLamp.children.forEach((c) => c !== spr && (c.visible = false));
+      });
+    }
+    const cup = new THREE.Mesh(own(new THREE.CylinderGeometry(0.07, 0.04, 0.09, 10)), own(basic(0xffc233)));
+    cup.rotation.x = Math.PI / 2;
+    const bulb = new THREE.Mesh(own(new THREE.SphereGeometry(0.055, 8, 6)), own(basic(0xfff1b0)));
+    bulb.position.z = -0.06;
+    goldLamp.add(cup, bulb);
+    goldLamp.position.set(0, 0.13, -0.28);
+    goldLamp.visible = false;
+    ship.add(goldLamp);
   }
   ship.scale.setScalar(0.8);
   scene.add(ship);
@@ -553,6 +580,9 @@ export function createView(canvas: HTMLCanvasElement, session: MineSession, opti
         dustGeo.attributes.position.needsUpdate = true;
       }
       if (wormMat && !less) wormMat.opacity = 0.8 + 0.15 * Math.sin(t * 1.3);
+      const gold = options.goldLamp?.() === true;
+      goldLamp.visible = gold;
+      headlamp.color.copy(gold ? goldColour : normalColour); // colour only: the same strength and reach
       headlamp.position.copy(shipPos);
       headlamp.target.position.copy(shipPos).addScaledVector(f, 6);
 

@@ -1,6 +1,6 @@
 # Century Club (was "Century Club"): plan
 
-**Status: plan OKed by James ("push on", 3 Dec 2026 NZ). Building L1 to L8. Built so far: L1, L2, L3 (34 achievements, 4 trophies, 10 titles, 4 frames: 20261203062940_century_awards.sql), L4 chests (Bonus Turns Day in the 13 turn games, coin pouches in the 6 money games, max 3 waiting, 2 pouches a week a game: 20261203063340_century_chests.sql). Rename Scroll every 10th chest and pouches for more games come with L5/L6.**
+**Status: plan OKed by James ("push on", 3 Dec 2026 NZ). Building L1 to L8. Built so far: L1, L2, L3 (34 achievements, 4 trophies, 10 titles, 4 frames: 20261203062940_century_awards.sql), L4 chests (Bonus Turns Day in the 13 turn games, coin pouches in the 6 money games, max 3 waiting, 2 pouches a week a game: 20261203063340_century_chests.sql). L5 + L6 ladder-only looks in 17 games (shared/century/unlocks.ts, my_century_days(), `<CenturyLock>`, picks kept on the device; Rungo is a den buddy in the Monster Book, not a battle monster) and a Rename Scroll with every 10th chest: 20261203084914_century_unlocks.sql. Paintings: docs/century-looks-art/config.json.**
 
 Name **Century Club** (James, 3 Dec 2026), id `century`. Migration numbers come from `node scripts/migration-numbers.mjs` at build time (it gave `20261203060131` while writing this).
 

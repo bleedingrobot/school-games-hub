@@ -1624,6 +1624,50 @@ function fantail(c: Ctx, rainbow: boolean, pose: FlyerPose, time: number) {
   c.restore();
 }
 
+/** Century Club's Ladder Lark: a golden lark with a little ladder for a tail. Looks only; the hit box is the same square. */
+function ladderLark(c: Ctx, pose: FlyerPose, time: number) {
+  // tail: two rails and three rungs
+  c.save();
+  c.translate(-0.62, 0.12);
+  c.rotate(pose === 'up' ? -0.25 : 0.1);
+  for (const y of [-0.16, 0.16]) {
+    c.beginPath();
+    c.moveTo(0.25, y);
+    c.lineTo(-0.5, y * 1.5);
+    c.lineWidth = 0.07;
+    c.strokeStyle = '#8a5a14';
+    c.stroke();
+  }
+  ['#ef476f', '#ffd166', '#06d6a0'].forEach((col, i) => {
+    const x = 0.12 - i * 0.2;
+    c.beginPath();
+    c.moveTo(x, -0.16 - i * 0.03);
+    c.lineTo(x, 0.16 + i * 0.03);
+    c.lineWidth = 0.08;
+    c.strokeStyle = col;
+    c.stroke();
+  });
+  c.restore();
+  ell(c, 0.05, 0.1, 0.52, 0.38);
+  paint(c, '#ffc531', '#222', 0.06);
+  ell(c, 0.18, 0.24, 0.34, 0.17);
+  paint(c, '#fff3c4');
+  circ(c, 0.5, -0.14, 0.27);
+  paint(c, '#ffd75e', '#222', 0.06);
+  // a little crest
+  poly(c, [0.4, -0.38, 0.38, -0.62, 0.52, -0.42]);
+  paint(c, '#ef476f', '#222', 0.04);
+  poly(c, [0.72, -0.2, 0.98, -0.1, 0.72, -0.04]);
+  paint(c, '#ff9f1c', '#222', 0.04);
+  eyeDot(c, 0.56, -0.17, 0.09);
+  c.save();
+  c.translate(-0.05, 0.02);
+  c.rotate(wingAngle(pose, time));
+  ell(c, -0.15, 0, 0.38, 0.17);
+  paint(c, '#e8a317', '#222', 0.05);
+  c.restore();
+}
+
 function puppyPlane(c: Ctx, pose: FlyerPose, time: number) {
   poly(c, [-0.95, -0.15, 0.95, 0.15, -0.55, 0.5]);
   paint(c, '#ffffff', '#445', 0.05);
@@ -2005,6 +2049,7 @@ export function drawFlyer(c: Ctx, flyerId: string, x: number, y: number, size: n
       case 'jet-bot': jetBot(c, pose, time); break;
       case 'saucer-kid': saucerKid(c, pose, time); break;
       case 'rainbow': fantail(c, true, pose, time); break;
+      case 'century-lark': ladderLark(c, pose, time); break;
       default: fantail(c, false, pose, time);
     }
     c.scale(1 / u, 1 / u);
@@ -2116,6 +2161,13 @@ function drawParticle(c: Ctx, id: string, x: number, y: number, r: number, k: nu
       c.quadraticCurveTo(r * 0.4, r * 0.8, r, 0);
       c.stroke();
       break;
+    case 'century-trail': {
+      // a rainbow rung, like a ladder step
+      const hue = Math.floor((k * 360 + time * 60) % 360);
+      poly(c, [-r * 0.9, -r * 0.25, r * 0.9, -r * 0.25, r * 0.9, r * 0.25, -r * 0.9, r * 0.25]);
+      paint(c, `hsl(${hue} 90% 58%)`, '#fff', 1.5);
+      break;
+    }
     default:
       star(c, 0, 0, r * 0.9, 5, 0.45);
       paint(c, `hsl(${Math.floor((k * 360 + time * 120) % 360)} 95% 60%)`, '#fff', 1);

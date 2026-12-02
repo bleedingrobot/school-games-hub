@@ -57,6 +57,8 @@ export const GARDEN_ASPECT = 1175 / 767;
 export const gardenArt = () => file('base-garden');
 
 export const decorArt = (id: DecorationId) => file(`dec-${id}`);
+/** The Century Club's Ladder Lookout (a look only, kept on the device: lookout.tsx). */
+export const lookoutArt = () => file('century-lookout');
 /** The islanders who stroll the paths (six painted walkers, used in turn). */
 export const WALKERS = 6;
 export const walkerArt = (i: number) => file(`walker-${(i % WALKERS) + 1}`);

@@ -5,8 +5,9 @@
  */
 import { DECORATIONS, type DecorationId } from '../../../shared/isles/config';
 import { decoration, placeCount, problemWith, type Island } from '../../../shared/isles/engine';
-import { decorArt } from './art';
+import { DECOR_PLACES, baseFor, decorArt } from './art';
 import { Art } from './Island';
+import { LookoutCard } from './lookout';
 import { DECOR_EMOJI, n, priceWords, whyNot } from './words';
 
 /** The decoration places with nothing on them, in order. */
@@ -86,6 +87,7 @@ export function Shelf({
             </li>
           );
         })}
+        <LookoutCard free={freePlaces(island).filter((p) => p < DECOR_PLACES[baseFor(island.spots.length)].length)} />
       </ul>
       {onMove && island.decorations.length > 0 && (
         <>

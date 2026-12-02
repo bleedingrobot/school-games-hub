@@ -3,6 +3,7 @@
  * (the server keeps the best scores from Stage 4). Storage can be blocked: everything still works,
  * it just isn't remembered.
  */
+import { hasUnlock } from '../../../shared/century/unlocks';
 import { BOT_LEVELS, type BotLevel } from '../../../shared/archery/bot';
 import { WORLD_IDS, type PlayerSetup, type WorldId } from '../../../shared/archery/types';
 
@@ -102,4 +103,28 @@ export function saveChoices(c: Choices): void {
   } catch {
     // Storage blocked: not remembered, that's all.
   }
+}
+
+const CENTURY_BOW_KEY = 'archery-century-bow-v1';
+
+/** Did the pupil pick the Century Bow look (Century Club, looks only, this device)? */
+export function loadCenturyBow(): boolean {
+  try {
+    return localStorage.getItem(CENTURY_BOW_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveCenturyBow(on: boolean): void {
+  try {
+    localStorage.setItem(CENTURY_BOW_KEY, on ? '1' : '0');
+  } catch {
+    // Storage blocked: not remembered, that's all.
+  }
+}
+
+/** Is the Century Bow look worn? Only once it is open; a pick that is not open falls back to the plain look. */
+export function wearsCenturyBow(days: number | null): boolean {
+  return loadCenturyBow() && hasUnlock('archery-bow', days ?? 0);
 }

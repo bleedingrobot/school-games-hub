@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { CarDef } from '../../../shared/iron/config';
-import type { CarLook } from '../../../shared/iron/garage';
+import type { LocalLook } from './ladderStripe';
 
 export interface CarModel {
   group: THREE.Group;
@@ -242,7 +242,7 @@ const wheelGeo = new THREE.CylinderGeometry(1, 1, 1, 12).rotateX(Math.PI / 2);
 const hubGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.04, 6).rotateX(Math.PI / 2);
 
 /** A Garage decal (garage.ts) on both sides of the car's biggest painted box: flat strips in the side's plane. */
-function decalParts(parts: Part[], paint: string, d: NonNullable<CarLook['decal']>): Part[] {
+function decalParts(parts: Part[], paint: string, d: NonNullable<LocalLook['decal']>): Part[] {
   const body = parts.filter((p) => p.colour === paint).sort((a, b) => b.size[0] * b.size[1] * b.size[2] - a.size[0] * a.size[1] * a.size[2])[0];
   if (!body) return [];
   const [len, h, wide] = body.size;
@@ -266,6 +266,16 @@ function decalParts(parts: Part[], paint: string, d: NonNullable<CarLook['decal'
       const seg = len * 0.18;
       return [-1, 0, 1].flatMap((i) => strip(x0 + i * seg, y0 + (i === 0 ? -0.04 : 0.04), seg * 1.1, 0.07, i === 0 ? 0.5 : -0.5));
     }
+    case 'ladder': {
+      // Century Club: two gold rails along the top of the side, with rungs between them.
+      const rail = Math.min(0.06, h * 0.08);
+      const gap = Math.min(0.34, h * 0.4);
+      const l = len * 0.86;
+      const out = [...strip(x0, y0 + gap / 2, l, rail), ...strip(x0, y0 - gap / 2, l, rail)];
+      const n = 9;
+      for (let i = 0; i < n; i++) out.push(...pair({ size: [rail, gap, 0.02], at: [x0 - l / 2 + (l * (i + 0.5)) / n, y0, z], colour: d.colour }));
+      return out;
+    }
     case 'stars':
       return [-1, 0, 1].flatMap((i) => [...strip(x0 + i * len * 0.25, y0, 0.18, 0.18, Math.PI / 4), ...strip(x0 + i * len * 0.25, y0, 0.06, 0.26)]);
   }
@@ -279,7 +289,7 @@ const hubMatOf = (c: string | undefined) => {
   return m;
 };
 
-export function buildCar(base: CarDef, look: CarLook = {}): CarModel {
+export function buildCar(base: CarDef, look: LocalLook = {}): CarModel {
   const def = look.paint ? { ...base, paint: look.paint[0], trim: look.paint[1] ?? base.trim } : base;
   const s = shape(def);
   if (look.decal) s.parts.push(...decalParts(s.parts, def.paint, look.decal));

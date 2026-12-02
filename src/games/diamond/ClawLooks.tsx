@@ -9,7 +9,11 @@ import type { Player } from '../../../shared/diamond/progress';
 import { canBuy, priceOf, weekNumber, weeklySpecial } from '../../../shared/diamond/workshop';
 import { WORKSHOP_ITEMS } from '../../../shared/diamond/workshopItems';
 import { nzDate } from '../../../shared/diamond/progress';
+import { drawClaw, drawNugget, drawRope } from './art/draw';
 import { drawItem, drawRig } from './art/items';
+import { useCenturyDays, CenturyLock } from '../../century/unlocks';
+import { centuryUnlock, hasUnlock } from '../../../shared/century/unlocks';
+import { CENTURY_LOOKS, centuryWorn } from './centuryLooks';
 import { Sprite } from './Sprite';
 
 const SLOT_NAME: Record<Slot, string> = { head: 'Claw heads', rope: 'Ropes', trail: 'Trails', catch: 'Catch effects', winch: 'Winches', hat: 'Hats for Nugget' };
@@ -27,19 +31,26 @@ export function ClawLooks({
   still,
   onBuy,
   onWear,
+  century,
+  onCentury,
 }: {
   player: Player;
   now: Date;
   still: boolean;
   onBuy: (id: string) => void;
   onWear: (slot: Slot, id: string | null) => void;
+  /** Century Club looks worn (kept on this device) and the way to change them. */
+  century: string[];
+  onCentury: (ids: string[]) => void;
 }) {
+  const days = useCenturyDays();
   const week = weekNumber(nzDate(now));
   const special = weeklySpecial(week);
   const [slot, setSlot] = useState<Slot>(special.slot);
   const [trying, setTrying] = useState<WorkshopItem | null>(null);
   const trail = useRef<[number, number][]>([]);
-  const worn = trying ? { ...player.worn, [trying.slot]: trying.id } : player.worn;
+  const base = centuryWorn(player.worn, century, days);
+  const worn = trying ? { ...base, [trying.slot]: trying.id } : base;
   const items = WORKSHOP_ITEMS.filter((it) => it.slot === slot).sort((a, b) => (a.id === special.id ? -1 : b.id === special.id ? 1 : 0));
 
   const card = (it: WorkshopItem, isSpecial: boolean) => {
@@ -86,6 +97,35 @@ export function ClawLooks({
   return (
     <>
       <p className="dd-soft">Silly looks for your claw. They only change how it looks, never how it digs. Kept for good, even after New Season.</p>
+      <section className="dd-century" aria-label="Century Club looks">
+        <h3 className="dd-item__name">Century Club looks</h3>
+        <p className="dd-soft dd-small">Free, never sold. Win them by doing your daily 100.</p>
+        <ul className="dd-list">
+          {CENTURY_LOOKS.map((id) => {
+            const u = centuryUnlock(id);
+            if (!u) return null;
+            const open = hasUnlock(id, days ?? 0);
+            const on = open && century.includes(id);
+            return (
+              <li key={id} className="dd-item dd-item--legendary">
+                <Sprite size={64} className="dd-item__icon" draw={(c, t) => centuryIcon(c, id, t)} />
+                <div className="dd-item__body">
+                  <h3 className="dd-item__name">{u.name}</h3>
+                  {open ? (
+                    <div className="dd-row">
+                      <button type="button" className={`button ${on ? 'button--light' : 'button--primary'} dd-btn dd-btn--small`} aria-pressed={on} onClick={() => onCentury(on ? century.filter((x) => x !== id) : [...century, id])}>
+                        {on ? 'Take off' : 'Wear it'}
+                      </button>
+                    </div>
+                  ) : (
+                    <CenturyLock unlock={id} />
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
       <div className="dd-ws">
         <div className="dd-ws__try">
           <Sprite size={190} box={200} draw={(c, t) => drawRig(c, worn, t, still, trail.current)} animate label={trying ? `Trying on ${trying.name}` : 'Your claw as it is now'} />
@@ -105,4 +145,14 @@ export function ClawLooks({
       </div>
     </>
   );
+}
+
+/** A Century Club look's icon in a 100-unit box: its painting if there is one, else drawn. */
+function centuryIcon(ctx: CanvasRenderingContext2D, id: string, time: number) {
+  if (id === 'diamond-party-hat') {
+    drawNugget(ctx, 44, 94, 80, 'century-party-hat', 'stand', time, true);
+    return;
+  }
+  drawRope(ctx, 50, 0, 50, 72, 'century-ladder-rope', time, true);
+  drawClaw(ctx, 50, 72, 0, false, undefined, 26);
 }

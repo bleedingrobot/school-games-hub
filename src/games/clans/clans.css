@@ -1658,3 +1658,10 @@ span.cq-rowbanner { display: inline-block; width: 25px; }
 }
 /* Key badges ("Enter") inside buttons are for keyboards: hidden on touch screens. */
 html.is-touch .cq-btn > kbd { display: none; }
+
+/* Century Club Ladder banner: hangs in the village's top-left corner, a look only. */
+.cq-cbanner { position: absolute; top: 56px; left: 14px; z-index: 5; width: 52px; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.6)); }
+.cq-cbanner img { display: block; width: 100%; height: auto; }
+.cq-cbanner::before { content: ''; display: block; height: 5px; margin: 0 -4px; border-radius: 3px; background: linear-gradient(#b98a3e, #6b4a1c); }
+.cq-cbanner__cloth { display: grid; place-items: center; height: 80px; background: linear-gradient(160deg, #ffd75e, #d99a1c 55%, #a8650f); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); border: 0; color: #5a3200; font-weight: 800; font-size: 1.05rem; padding-bottom: 12px; box-sizing: border-box; }
+.cq-cbanner-pick { margin: 6px 0; }

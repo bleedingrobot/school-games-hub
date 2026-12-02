@@ -36,6 +36,8 @@ export interface FightViewOptions {
   names: [string, string];
   /** How each archer looks: you, a bot (the right archer by default), or a classmate drawn like you in other colours. */
   looks?: [Figure['kind'], Figure['kind']];
+  /** Your bow wears the Century Bow look (looks only; it is drawn over whatever bow you packed). */
+  century?: boolean;
 }
 
 export interface ShotShow {
@@ -1601,6 +1603,7 @@ function makeView(canvas: HTMLCanvasElement, g: CanvasRenderingContext2D, option
         a.shards = false;
         a.umbrella = false;
         a.fig.bow = src.bow ?? 'starter';
+        a.fig.century = opts.century && lookOf(i) === 'hero';
         a.path = null;
         a.pendingPop = false;
         const f = a.fig;
@@ -1691,6 +1694,10 @@ function makeView(canvas: HTMLCanvasElement, g: CanvasRenderingContext2D, option
       const was = simpleNow();
       if (o.lessMotion !== undefined) opts.lessMotion = o.lessMotion;
       if (o.simple !== undefined) opts.simple = o.simple;
+      if (o.century !== undefined) {
+        opts.century = o.century;
+        for (let i = 0; i < 2; i++) archers[i].fig.century = o.century && lookOf(i) === 'hero';
+      }
       if (o.names) opts.names = [...o.names] as [string, string];
       fx.gentle = opts.lessMotion;
       if (opts.lessMotion) {

@@ -4,11 +4,11 @@
  */
 import * as THREE from 'three';
 import { carById } from '../../../shared/iron/config';
-import type { CarLook } from '../../../shared/iron/garage';
+import type { LocalLook } from './ladderStripe';
 import { buildCar } from './cars';
 
 export interface Turntable {
-  set(carId: string, look: CarLook): void;
+  set(carId: string, look: LocalLook): void;
   stop(): void;
 }
 

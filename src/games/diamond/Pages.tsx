@@ -160,7 +160,7 @@ function GemLordWon() {
 export type ShopTab = 'boosts' | 'looks';
 
 /** One shop with two tabs: boosts for the next level, and claw looks that are kept for good. */
-export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, canStart, why, advice, now, still, onBuy, onWear, onBack }: {
+export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, canStart, why, advice, now, still, onBuy, onWear, century, onCentury, onBack }: {
   player: Player;
   level: number;
   tab: ShopTab;
@@ -176,6 +176,8 @@ export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, can
   still: boolean;
   onBuy: (id: string) => void;
   onWear: (slot: Slot, id: string | null) => void;
+  century: string[];
+  onCentury: (ids: string[]) => void;
   onBack: () => void;
 }) {
   const cost = basket.reduce((sum, id) => sum + (id === player.freeBoost ? 0 : boostPrice(id, level)), 0);
@@ -193,7 +195,7 @@ export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, can
         ))}
       </div>
       <div id="dd-shoptab-panel" role="tabpanel" aria-labelledby={`dd-shoptab-${tab}`}>
-        {tab === 'looks' ? <ClawLooks player={player} now={now} still={still} onBuy={onBuy} onWear={onWear} /> : (
+        {tab === 'looks' ? <ClawLooks player={player} now={now} still={still} onBuy={onBuy} onWear={onWear} century={century} onCentury={onCentury} /> : (
           <>
             {paintFile('field', 'stall') && <img className="dd-stall" src={paintFile('field', 'stall')} alt="" width={110} height={110} />}
             <p className="dd-soft">Boosts help on your next level only. One of each at most.</p>

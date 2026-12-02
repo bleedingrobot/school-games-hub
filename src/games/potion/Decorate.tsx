@@ -6,7 +6,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { DECOR, FRONTS, STONE_BONUS } from '../../../shared/potion/config';
 import { coinWords, stonesToSpend, type Shop } from '../../../shared/potion/engine';
-import { DecorArt, frontBack, MoonstoneArt } from './art';
+import { CenturyLock } from '../../century/unlocks';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { DecorArt, frontBack, LanternArt, MoonstoneArt, TOWER_BACK_SMALL } from './art';
+import { LANTERN, TOWER } from './looks';
 
 /**
  * Where each decoration stands in the workshop painting: x and y (its feet) as % of the painting, h its height as % of the
@@ -33,9 +36,15 @@ const DECOR_SPOTS: Record<string, { x: number; y: number; h: number; look?: 'fla
 };
 
 /** The decorations the pupil owns and hasn't hidden, in the room. `fresh` sparkles as it moves in. */
-export function RoomDecor({ shop, fresh }: { shop: Shop; fresh: string | null }) {
+export function RoomDecor({ shop, fresh, lantern }: { shop: Shop; fresh: string | null; lantern?: boolean }) {
   return (
     <>
+      {/* The Century Club Hundred Lantern: a look, so it isn't in the shop save. */}
+      {lantern && (
+        <span className="ps-decor ps-decor--century" data-look="drift" style={{ ['--x' as string]: 29, ['--y' as string]: 27, ['--h' as string]: 6 }} aria-hidden="true">
+          <LanternArt size={160} />
+        </span>
+      )}
       {shop.decor.filter((id) => !shop.hidden.includes(id) && DECOR_SPOTS[id]).map((id) => {
         const s = DECOR_SPOTS[id];
         const style = { ['--x' as string]: s.x, ['--y' as string]: s.y, ['--h' as string]: s.h };
@@ -59,10 +68,14 @@ export interface DecoratePanelProps {
   /** Move into a shop front already owned. */
   onShowFront: (id: string) => void;
   onClose: () => void;
+  /** Century Club looks (free, local): the pupil's daily-100 days, which are switched on, and a switch. */
+  days: number | null;
+  worn: (id: string) => boolean;
+  onLook: (id: string) => void;
 }
 
 /** The Decorate panel: moonstones earned and to spend, and a card for each decoration. */
-export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onClose }: DecoratePanelProps) {
+export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onClose, days, worn, onLook }: DecoratePanelProps) {
   const spend = stonesToSpend(shop);
   const [tab, setTab] = useState<'decor' | 'fronts'>('decor');
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -118,6 +131,16 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
                 </li>
               );
             })}
+            {/* Century Club shop front: free, never sold, locked until the daily-100 days are done. */}
+            <li className="ps-dcard ps-fcard" data-here={worn(TOWER) || undefined}>
+              <span className="ps-fcard__art ps-fcard__art--tower" style={TOWER_BACK_SMALL ? { backgroundImage: `url(${TOWER_BACK_SMALL})` } : undefined} aria-hidden="true" />
+              <b className="ps-dcard__name">Ladder Tower</b>
+              {hasUnlock(TOWER, days ?? 0) ? (
+                <button type="button" className="ps-btn ps-btn--small" aria-pressed={worn(TOWER)} onClick={() => onLook(TOWER)}>
+                  {worn(TOWER) ? 'Move out' : 'Move in'}
+                </button>
+              ) : <CenturyLock unlock={TOWER} />}
+            </li>
           </ul>
         ) : (
         <ul className="ps-decorate__grid">
@@ -148,6 +171,15 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
               </li>
             );
           })}
+          <li className="ps-dcard" data-owned={worn(LANTERN) || undefined}>
+            <span className="ps-dcard__art"><LanternArt size={72} /></span>
+            <b className="ps-dcard__name">Hundred Lantern</b>
+            {hasUnlock(LANTERN, days ?? 0) ? (
+              <button type="button" className="ps-btn ps-btn--small" aria-pressed={worn(LANTERN)} onClick={() => onLook(LANTERN)}>
+                {worn(LANTERN) ? 'Hide' : 'Show'}
+              </button>
+            ) : <CenturyLock unlock={LANTERN} />}
+          </li>
         </ul>
         )}
       </section>

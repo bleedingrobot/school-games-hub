@@ -1,0 +1,17 @@
+.century-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  background: #fff6d6;
+  color: #6b4a00;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  border: 1px solid #f0c44a;
+}
+.century-lock:hover {
+  background: #ffeeb0;
+}

@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSound } from '../../sound';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
+import { CenturyLock } from '../../century/unlocks';
 import { CardBackSvg } from './CardBack';
 import { backInfo, BACKS, CardBackContext, progressFor, type BackId } from './backs';
 import { scene, texture } from './art';
@@ -106,6 +107,8 @@ export function BackPicker({ backs, onClose }: { backs: CardBacks; onClose: () =
                     <strong>{b.name}</strong>
                     {open ? (
                       <small>{on ? '✓ Using' : 'Tap to use'}</small>
+                    ) : b.century ? (
+                      <CenturyLock unlock={b.century} />
                     ) : (
                       <small>
                         {b.needs!.emoji} {b.needs!.how}

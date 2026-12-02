@@ -386,3 +386,9 @@
   .cr-map { width: min(100%, (100dvh - 3.6rem) * 16 / 9); margin: 3.2rem auto 0.4rem; }
   .cr-pin { padding: 0.15rem 0.45rem; font-size: 0.78rem; gap: 0.05rem; }
 }
+
+/* Rung Racer (Century Club): a gold ladder look, drawn in CSS until a painted picture exists */
+.cr-racer--rung { width: 112px; }
+.cr-racer__stand { width: 88px; height: 88px; border-radius: 14px; display: grid; place-items: center; font-size: 2.6rem; background: linear-gradient(135deg, #fde68a, #f5b301 55%, #92400e); }
+.cr-racer--rung:disabled { cursor: not-allowed; }
+.cr-racer--locked .cr-racer__stand { filter: grayscale(0.85) brightness(0.45); }

@@ -18,6 +18,8 @@ import { MineMap } from './MineMap';
 import { SettingsPanel } from './Settings';
 import { TouchControls } from './TouchControls';
 import { MEDALS, medalFor } from '../../../shared/mine/medals';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { useCenturyDays } from '../../century/unlocks';
 import { loadBests, saveBests, showTouchControls, withFinish, wantsLessMotion, type MinePrefs } from './prefs';
 import type { MineView } from './renderer';
 import { MineSession, type MineEvent, type UseTarget } from './session';
@@ -171,6 +173,9 @@ export function MineRun({
   const [needsStart, setNeedsStart] = useState(true);
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
+  const centuryDays = useCenturyDays();
+  const goldLampRef = useRef(false);
+  goldLampRef.current = prefs.lamp === 'gold' && hasUnlock('mine-lamp', centuryDays ?? 0); // locked: the normal lamp
   const blocked = useRef(true);
   blocked.current = paused || mapOpen || question !== null || finished !== null || needsStart;
   // A number gate is being checked by the server: the mine waits, like when a question shows.
@@ -346,7 +351,7 @@ export function MineRun({
     void import('./renderer')
       .then((m) => {
         if (gone) return;
-        view = m.createView(el, session, { lessMotion, view: () => prefsRef.current.view });
+        view = m.createView(el, session, { lessMotion, view: () => prefsRef.current.view, goldLamp: () => goldLampRef.current });
         viewRef.current = view;
         if (new URLSearchParams(window.location.search).has('debug')) (window as unknown as { __mineStats?: () => unknown }).__mineStats = () => view?.stats();
         ratioNow = view.stats().pixelRatio;
