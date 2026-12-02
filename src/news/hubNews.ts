@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'iron-rewards-2026-12-03',
+    date: '2026-12-03',
+    emoji: '👑',
+    title: 'Iron Thunder achievements',
+    text: '8 achievements, the Iron Crown trophy and a best-lap board for every track!',
+    game: 'iron',
+  },
+  {
     id: 'century-club-2026-12-03',
     date: '2026-12-03',
     emoji: '💯',

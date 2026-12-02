@@ -1,6 +1,6 @@
 # Iron Thunder: plan
 
-**Status: LIVE for pupils since 2 Dec 2026 (Stage 5, PR #1112). Live races with the pit crew (Stage 6, PR #1128) and the solo arena games (Stage 7) and the arena games, solo and live (Stages 7 and 7b), followed on 3 Dec 2026 NZ: see the results sections at the end. Next: Stage 8 (prompt `docs/prompts/iron-s8.md`).** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
+**Status: LIVE for pupils since 2 Dec 2026 (Stage 5, PR #1112). Live races with the pit crew (Stage 6, PR #1128) and the arena games, solo and live (Stages 7 and 7b, PR #1129), followed on 3 Dec 2026 NZ: see the results sections at the end. Next: Stage 8 (prompt `docs/prompts/iron-s8.md`).** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
 
 **Iron Thunder** is a loud kart-style racing game with heavy cars: rally hatches, muscle cars, monster trucks and big rigs smashing round industrial tracks. Powerslide for flame boosts, nail the launch start, draft behind rivals, grab weapon crates and answer a maths question to arm a weapon.
 
@@ -287,7 +287,9 @@ Coins per solo race: 10 to finish, +8 / +5 / +3 for 1st / 2nd / 3rd, +5 for a cu
 | 6 | Live 2 to 4 player races in a Cloudflare room (`IronRace` in the classlive-edge Worker); class-sized message test | on |
 | 7 | Demolition Derby, Free-for-all, Flag Raid (solo, vs computer cars) | on |
 | 7b | The arena games live with friends (the room keeps the score) | on |
-| 8 | Garage, Salvage Hunt, achievements, trophies, boards | on |
+| 8a | Achievements, trophies, best-lap boards, teacher "cups won" | on |
+| 8b | Garage shop (looks only: all 9 cars stay free, as they have been since Stage 5) | on |
+| 8c | Salvage Hunt | on |
 
 Each stage checks the six "Runs well" rules (section 9) and writes the real numbers in its PR. Going live (Stage 5): Site Pulse (`iron_races` is its own table, so `pulse_plays` + the `UNITS` word "races"), the Games Hub Pulse dashboard row, Reset my turns, Students tab question counts (the shared modal notes them), a "What's new" line.
 
@@ -358,3 +360,11 @@ Each stage checks the six "Runs well" rules (section 9) and writes the real numb
 - **Built:** claims in `arena.ts` (`arenaClaim`, `applyEffects`; solo applies them in the step, live sends them), the room's score and final order (`room.ts`: `x` claims, `d.x`, `as` on join, `final` 1.5 s past the whistle or when one Derby car is left), the Worker signs the order (`{"fin":ticket}`, ticket `p`) and saves the score at most every 5 s, `live-start` takes `mode`, `live-finish` for an arena game checks the signed order instead of a replay, migration `iron_arena` adds `record_iron_live_arena` (service role only), the waiting room's game picker for the host.
 - **Checked:** a two-tab preview Free-for-all ran to the whistle and saved 1st of 2 racers, +18 coins. Test 7 runs each mode through a room and 4 devices: every scoreboard equals the room's, a claim for someone else's car changes nothing; the server refuses a missing or bad order.
 - **Known limits:** a device could claim false hits for its own cars (the room only checks it drives them); a room that restarts between score saves loses up to 5 s of claims.
+
+## Stage 8a results (3 Dec 2026 NZ)
+
+- **Achievements** (section 10's table; `iron_counts` through `hub_games`, `iron_players` for a rebuild): Green Light, Chequered Flag, Orange Fury, Cup Crusher, Crate Brain (**5** right in one race, not 10: a race has about 6 crates), Gold Rush, Last Car Standing, Iron Crown. The server's replay counts orange boosts, crates right and a flawless Derby win (`extras.feats`); `record_iron_race` adds them to `iron_progress` and asks the hub to check achievements.
+- **Trophies:** Iron Crown (gold in all 4 cups, once) and Wrecking Crew (win a live race against 3 classmates, once a season), from watchers on `iron_progress` and `iron_live_racers`. Shown on the results screen with `AchievementPop` + `TrophyWonLine`. Trophy paintings: placeholder for now.
+- **Boards:** 🎮 Game boards → Iron Thunder: fastest Time Trial lap per track (`iron_board`), and the achievements board. Teacher Progress tab: "cups won" of 12.
+- **Also:** a live race's big place on the results screen is now among the racers (it showed the place among all 8 cars).
+- **Changed from the plan:** the 6 non-starter cars stay free. They have been free to pupils since Stage 5, and taking them away now would feel like a loss; the Garage (8b) sells looks only.
