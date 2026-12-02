@@ -6,7 +6,7 @@
   "style": "epic",
   "seed_by": "name+style",
   "styles": {
-    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. "
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
   },
   "inbox": "~/dragon-art-inbox/iron-trophies",
   "picks": "docs/iron-trophies-art/picks.json",
@@ -15,7 +15,7 @@
   "pictures": [
     {
       "name": "iron-crown-bronze",
-      "prompt": "A magnificent royal crown built from a chunky racing steering wheel, chrome pistons and gear teeth for its points, with small flames licking around its base, made of warm polished bronze metal, ornate engraving, a soft warm glow. Nothing else in the picture.",
+      "prompt": "A magnificent royal crown built from a chunky racing steering wheel, chrome pistons and gear teeth for its points, with small flames licking around its base, made of warm polished bronze metal, ornate engraving, a soft warm glow. The crown stands on its own, hollow and empty inside, nobody wearing it. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -29,7 +29,7 @@
     },
     {
       "name": "iron-crown-silver",
-      "prompt": "A magnificent royal crown built from a chunky racing steering wheel, chrome pistons and gear teeth for its points, with small flames licking around its base, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Nothing else in the picture.",
+      "prompt": "A magnificent royal crown built from a chunky racing steering wheel, chrome pistons and gear teeth for its points, with small flames licking around its base, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The crown stands on its own, hollow and empty inside, nobody wearing it. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -43,7 +43,7 @@
     },
     {
       "name": "iron-crown-gold",
-      "prompt": "A magnificent royal crown built from a chunky racing steering wheel, chrome pistons and gear teeth for its points, with small flames licking around its base, made of shining polished gold metal, ornate engraving, a rich golden glow. Nothing else in the picture.",
+      "prompt": "A magnificent royal crown built from a chunky racing steering wheel, chrome pistons and gear teeth for its points, with small flames licking around its base, made of shining polished gold metal, ornate engraving, a rich golden glow. The crown stands on its own, hollow and empty inside, nobody wearing it. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -57,7 +57,7 @@
     },
     {
       "name": "wrecking-crew-bronze",
-      "prompt": "A heavy wrecking ball on a short chain crossed in front of a big monster-truck tyre, with flying sparks and little bolts around it, like a trophy emblem, made of warm polished bronze metal, ornate engraving, a soft warm glow. Nothing else in the picture.",
+      "prompt": "A giant heavy wrecking ball, big and round, filling the centre of the picture and covering the middle of the sunburst, its short thick chain curling over the top, a chunky monster-truck tyre leaning behind it on one side, flying sparks and little bolts, a trophy emblem, made of warm polished bronze metal, ornate engraving, a soft warm glow. Only objects, no person anywhere. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -71,7 +71,7 @@
     },
     {
       "name": "wrecking-crew-silver",
-      "prompt": "A heavy wrecking ball on a short chain crossed in front of a big monster-truck tyre, with flying sparks and little bolts around it, like a trophy emblem, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Nothing else in the picture.",
+      "prompt": "A giant heavy wrecking ball, big and round, filling the centre of the picture and covering the middle of the sunburst, its short thick chain curling over the top, a chunky monster-truck tyre leaning behind it on one side, flying sparks and little bolts, a trophy emblem, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Only objects, no person anywhere. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -85,7 +85,7 @@
     },
     {
       "name": "wrecking-crew-gold",
-      "prompt": "A heavy wrecking ball on a short chain crossed in front of a big monster-truck tyre, with flying sparks and little bolts around it, like a trophy emblem, made of shining polished gold metal, ornate engraving, a rich golden glow. Nothing else in the picture.",
+      "prompt": "A giant heavy wrecking ball, big and round, filling the centre of the picture and covering the middle of the sunburst, its short thick chain curling over the top, a chunky monster-truck tyre leaning behind it on one side, flying sparks and little bolts, a trophy emblem, made of shining polished gold metal, ornate engraving, a rich golden glow. Only objects, no person anywhere. Nothing else in the picture.",
       "size": [
         1024,
         1024
