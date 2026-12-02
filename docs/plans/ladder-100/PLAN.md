@@ -1,6 +1,6 @@
 # Century Club (was "Century Club"): plan
 
-**Status: plan OKed by James ("push on", 3 Dec 2026 NZ). Building L1 to L8.**
+**Status: plan OKed by James ("push on", 3 Dec 2026 NZ). Building L1 to L8. Built so far: L1, L2, L3 (34 achievements, 4 trophies, 10 titles, 4 frames: 20261203062940_century_awards.sql), L4 chests (Bonus Turns Day in the 13 turn games, coin pouches in the 6 money games, max 3 waiting, 2 pouches a week a game: 20261203063340_century_chests.sql). Rename Scroll every 10th chest and pouches for more games come with L5/L6.**
 
 Name **Century Club** (James, 3 Dec 2026), id `century`. Migration numbers come from `node scripts/migration-numbers.mjs` at build time (it gave `20261203060131` while writing this).
 

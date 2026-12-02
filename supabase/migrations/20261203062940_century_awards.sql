@@ -143,6 +143,8 @@ begin
   end loop;
 
   if new_100 then
+    -- A Century Chest (20261203063340_century_chests.sql).
+    perform public.century_give_chest(who);
     this_season := public.season_count_add(who, 'century', 'days-100');
     this_year := public.season_count_add(who, 'century', 'days-100', 1, true);
     if this_season >= 20 then

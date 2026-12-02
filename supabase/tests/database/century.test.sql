@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh century, then scripts/scratch-test.sh century supabase/tests/database/century.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -53,6 +53,19 @@ select is((select count(*)::int from public.game_points p where p.player = pg_te
 select is((select days_100 from public.century_stats where player = pg_temp.id('0a')), 1, 'a daily 100 is counted');
 select ok((select done from public.century_sets where player = pg_temp.id('0a')), 'answering every slot finishes the set');
 select is(public.century_counts(pg_temp.id('0a')) -> 'century_days', '1'::jsonb, 'the achievements see the day');
+
+-- ---- The first 100 gives the Hundred Hero title and a Century Chest (20261203062940, 20261203063340) ----
+select ok(exists (select 1 from public.owned_titles where player = pg_temp.id('0a') and title = 'century-hero'), 'the first 100 gives Hundred Hero');
+select is((select count(*)::int from public.quest_rewards where player = pg_temp.id('0a') and reward = 'chest' and source = 'century'), 1, '... and a chest');
+create temp table t_chest as select id from public.quest_rewards where player = pg_temp.id('0a') and reward = 'chest';
+grant select on t_chest to authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select throws_ok($$ select public.use_quest_reward((select id from t_chest), '{"game":"chess","pick":"turns"}') $$, '22023', null, 'a chest gives turns only in a game with daily turns');
+select lives_ok($$ select public.use_quest_reward((select id from t_chest), '{"game":"diamond","pick":"coins"}') $$, 'a chest can become a Diamond Drop pouch');
+select is((select detail ->> 'amount' from public.quest_rewards where id = (select id from t_chest)), '75', '... of 75 coins, waiting for the game to open it');
+reset role;
+select is(public.century_turns_games(), array['dragon-maths', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles', 'goblinstorm', 'toonflap', 'marble', 'circuit', 'bonkers', 'neonjump', 'iron'],
+  'the chest turns games are listed');
 
 select * from finish();
 rollback;
