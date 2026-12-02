@@ -28,7 +28,7 @@ function setup(over: MemoryOptions = {}) {
   /** The right answer to a Hold on! question, read from the server's own store (as only the server can). */
   const rightAnswer = (seed: number, slot: number) => markQuestion(services.data.levels.find((l) => l.seed === seed)!.questions[slot])!.answer;
   /** A good level's drops for this seed, from a bot playing the same engine. */
-  const goodDrops = (level: number, seed: number, starter: boolean) => botLevel(level, seed, [], STEADY, makeRandom(7), starter);
+  const goodDrops = (level: number, seed: number, starter: boolean, field = seed) => botLevel(level, seed, [], STEADY, makeRandom(7), starter, field);
   return { send, log, services, rightAnswer, goodDrops, nextDay: () => (clock += 86_400_000) };
 }
 
@@ -55,7 +55,7 @@ it('marks Hold on! answers itself, once each, and says nothing of the answers fi
 });
 
 it('refuses another pupil’s level, and ends a level only once', async () => {
-  const { send, rightAnswer, goodDrops, log } = setup();
+  const { send, rightAnswer, goodDrops, log, services } = setup();
   const start = (await send('pupil-a', { action: 'levelStart', level: 1, boosts: [] })).body;
   const { drops } = goodDrops(1, start.seed, start.starter);
   // Pupil b can neither answer pupil a's questions nor end pupil a's level.
@@ -68,7 +68,8 @@ it('refuses another pupil’s level, and ends a level only once', async () => {
   const again = await send('pupil-a', { action: 'levelEnd', seed: start.seed, drops, finish: null });
   expect(again.body).toMatchObject({ code: 'ended' });
   expect(log.points).toEqual([{ player: 'pupil-a', points: first.body.points, once: `diamond:${start.seed}` }]);
-  // Leaving a go unfinished and coming back digs the same field (no rerolling rare gems); ending a go digs a new one.
+  // Leaving a go unfinished, or pressing Leave (a go run out without a pass), digs the same field again: no rerolling
+  // rare gems. Only a passed go (or one that caught its rare gem or a monster) digs a new one.
   expect(start.field).toBe(start.seed);
   const left = (await send('pupil-a', { action: 'levelStart', level: 1, boosts: [] })).body;
   const back = (await send('pupil-a', { action: 'levelStart', level: 1, boosts: [] })).body;
@@ -76,9 +77,18 @@ it('refuses another pupil’s level, and ends a level only once', async () => {
   expect(back.field).toBe(left.field);
   const timedOut = await send('pupil-a', { action: 'levelEnd', seed: back.seed, drops: [], finish: null });
   expect(timedOut.body.result).toEqual(playLevel({ level: 1, seed: back.seed, field: left.field, drops: [], finish: null, marks: [] }));
+  const afterLeave = (await send('pupil-a', { action: 'levelStart', level: 1, boosts: [] })).body;
+  expect(afterLeave.field).toBe(left.field);
+  const passedGo = goodDrops(1, afterLeave.seed, afterLeave.starter, afterLeave.field);
+  expect((await send('pupil-a', { action: 'levelEnd', seed: afterLeave.seed, drops: passedGo.drops, finish: null })).body.result.passed).toBe(true);
   expect((await send('pupil-a', { action: 'levelStart', level: 1, boosts: [] })).body.field).not.toBe(left.field);
   // Level 2 is a new level: it waits for tomorrow (New Zealand date), then opens.
   expect((await send('pupil-a', { action: 'levelStart', level: 2, boosts: [] })).body).toMatchObject({ code: 'not-open' });
+  // The Gem Book's one-time note (a Fablet Rose taken back): noteSeen clears it.
+  services.data.players['pupil-c'] = { player: { ...newPlayer(), note: { kind: 'roseRemoved', resets: 12 } }, version: 1 };
+  expect((await send('pupil-c', { action: 'load' })).body.player.note).toEqual({ kind: 'roseRemoved', resets: 12 });
+  expect((await send('pupil-c', { action: 'noteSeen' })).body.player.note).toBeUndefined();
+  expect((await send('pupil-c', { action: 'load' })).body.player.note).toBeUndefined();
 });
 
 it('saves what its own replay says, never a total the browser sends', async () => {
@@ -140,3 +150,4 @@ it('saves what its own replay says, never a total the browser sends', async () =
     expect(calls[1]).toEqual(['pupil-a', 4]);
   }
 });
+

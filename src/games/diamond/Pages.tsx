@@ -238,8 +238,11 @@ export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, can
 
 const prettyDate = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export function GemBook({ player, onBack }: { player: Player; onBack: () => void }) {
-  const [monsters, setMonsters] = useState(digOpen(player));
+export function GemBook({ player, onBack, onNoteSeen }: { player: Player; onBack: () => void; onNoteSeen?: () => void }) {
+  // A one-time note (e.g. a rare gem taken back): kept on screen while the book is open, cleared on the server straight away.
+  const [note] = useState(player.note ?? null);
+  useEffect(() => { if (note) onNoteSeen?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [monsters, setMonsters] = useState(digOpen(player) && !note);
   const tabs = digOpen(player) || Object.keys(player.lifetime.monsters ?? {}).length > 0;
   if (tabs && monsters) {
     return (
@@ -249,7 +252,7 @@ export function GemBook({ player, onBack }: { player: Player; onBack: () => void
       </Page>
     );
   }
-  return <GemPages player={player} onBack={onBack} tabs={tabs ? <BookTabs monsters={false} onPick={setMonsters} /> : null} />;
+  return <GemPages player={player} onBack={onBack} note={note} tabs={tabs ? <BookTabs monsters={false} onPick={setMonsters} /> : null} />;
 }
 
 function BookTabs({ monsters, onPick }: { monsters: boolean; onPick: (m: boolean) => void }) {
@@ -266,7 +269,7 @@ function BookTabs({ monsters, onPick }: { monsters: boolean; onPick: (m: boolean
   );
 }
 
-function GemPages({ player, onBack, tabs }: { player: Player; onBack: () => void; tabs: ReactNode }) {
+function GemPages({ player, onBack, tabs, note }: { player: Player; onBack: () => void; tabs: ReactNode; note: Player['note'] | null }) {
   const found = GEMS.filter((g) => player.gemBook[g.id]).length;
   const rare = player.lifetime.rare ?? {};
   const rareFound = RARE_GEMS.filter((g) => rare[g.id]).length;
@@ -275,6 +278,11 @@ function GemPages({ player, onBack, tabs }: { player: Player; onBack: () => void
   return (
     <Page id="dd-book-title" title="Gem Book" onBack={onBack}>
       {tabs}
+      {note?.kind === 'roseRemoved' && (
+        <p className="dd-booknote" role="alert">
+          🌹 Fablet Rose removed for the level reset exploit. You reset {note.resets} {note.resets === 1 ? 'time' : 'times'}.
+        </p>
+      )}
       <section className={`dd-rarebook${rareFound === RARE_GEMS.length ? ' is-complete' : ''}`} aria-labelledby="dd-rarebook-title">
         {vault && <img className="dd-rarebook__vault" src={vault} alt="" aria-hidden="true" />}
         <div className="dd-rarebook__head">

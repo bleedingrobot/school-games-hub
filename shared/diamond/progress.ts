@@ -46,9 +46,15 @@ export interface Player {
   /**
    * The field seed of each level (by level number) whose last go was left unfinished. The next go of that level digs
    * the same field, so leaving and coming in again never rerolls the rare gem or the monsters (James, 26 Nov 2026).
-   * A level's entry goes when one of its goes ends.
+   * A level's entry goes when one of its goes passes, or catches its rare gem or a monster; a go left (Leave this level)
+   * or run out without that keeps it, so Leave can't reroll either (James, 2 Dec 2026).
    */
   fields?: Partial<Record<string, number>>;
+  /**
+   * A note shown once at the top of the Gem Book, then cleared by `noteSeen`. Set by hand in the database: on 2 Dec 2026
+   * James took the Fablet Rose from pupils who pressed Leave over and over to reroll it; `resets` is how many times.
+   */
+  note?: { kind: 'roseRemoved'; resets: number };
   // ---- Kept for good ----
   /** Workshop upgrades bought or earned. */
   owned: string[];
