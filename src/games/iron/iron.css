@@ -228,7 +228,7 @@
 }
 
 /* Stage 4: mode picker, cup road, Chief, Eliminator HUD, ghost, cup podium */
-.ir-modes { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+.ir-modes { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; max-width: min(100%, 760px); margin-inline: auto; }
 .ir-mode { min-height: 48px; padding: 0.4rem 0.9rem; border-radius: 14px; border: 2px solid rgba(255, 220, 170, 0.35); background: rgba(25, 10, 8, 0.72); color: #fff7ec; font: 900 0.95rem/1 system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; backdrop-filter: blur(4px); transition: transform 0.15s, border-color 0.15s, background 0.15s; }
 .ir-mode:hover { transform: translateY(-2px); }
 .ir-mode.is-on { border-color: #ffd43b; background: linear-gradient(180deg, rgba(255, 160, 40, 0.55), rgba(140, 30, 10, 0.75)); box-shadow: 0 0 18px rgba(255, 170, 40, 0.6); transform: translateY(-2px) scale(1.05); }
@@ -278,6 +278,15 @@
 .ir-hud__elim b { color: #ffd43b; }
 .ir-hud__elim.is-close { animation: ir-ready 0.5s ease-in-out infinite; border: 2px solid #ff4d4d; }
 .ir-hud__elim.is-close b { color: #ff6b6b; }
+/* Arena games (Stage 7): the clock and the score that matters. */
+.ir-hud__arena span { font-size: 1.15rem; }
+.ir-hud__arena b small { font-size: 0.7rem; opacity: 0.85; }
+.ir-hud__arena.is-close { animation: ir-ready 0.5s ease-in-out infinite; border: 2px solid #ff4d4d; }
+.ir-hud__teams { display: flex; gap: 0.25rem; align-items: baseline; }
+.ir-hud__teams .is-red { color: #ff5a4d; font-size: 1.5rem; }
+.ir-hud__teams .is-blue { color: #5ab4ff; font-size: 1.5rem; }
+.ir-hud__flag { margin-top: 0.15rem; color: #ffd43b; font-weight: 900; font-size: 0.8rem; }
+.ir-hud__flag.is-bad { color: #ff8a8a; }
 .ir-hud__ghost { font-weight: 800; font-size: 0.75rem; color: #9fe3ff; }
 .ir-danger { position: absolute; left: 0; right: 0; top: 30%; text-align: center; z-index: 3; pointer-events: none; font: 900 clamp(1.3rem, 4vw, 2.2rem)/1 Impact, 'Arial Black', system-ui, sans-serif; font-style: italic; color: #ff6b6b; text-shadow: 0 3px 0 #400, 0 0 24px rgba(255, 30, 30, 0.95); animation: ir-ready 0.4s ease-in-out infinite; }
 

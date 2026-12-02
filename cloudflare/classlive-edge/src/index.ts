@@ -15,7 +15,7 @@
  * `{"p":{id:[x,y]}}` every 100 ms while something changed (at least every second). With the WebSocket Hibernation API
  * the object can sleep once every socket has closed and wake on the next one.
  */
-import { EDGE_IDLE_MS, EDGE_TICK_MS, EdgeRoom, readTicket, type EdgeSync } from '../../../shared/classlive/edge';
+import { EDGE_IDLE_MS, EDGE_TICK_MS, EdgeRoom, makeTicket, readTicket, type EdgeSync } from '../../../shared/classlive/edge';
 import { IronRoom, type RoomSaved } from '../../../shared/iron/room';
 
 /** Colour Clash: the board is saved this often while it changes, so a restarted room keeps the paint. */
@@ -52,7 +52,7 @@ export default {
       const id = Number(iron[1]);
       const t = await readTicket(env.EDGE_SECRET, url.searchParams.get('ticket') ?? '', id, Date.now(), 'iron');
       if (!t || typeof t.s !== 'number' || typeof t.c !== 'string') return new Response('Bad ticket', { status: 403 });
-      const headers = new Headers({ Upgrade: 'websocket', 'x-racer': String(t.s), 'x-car': t.c, 'x-name': encodeURIComponent(t.n ?? '') });
+      const headers = new Headers({ Upgrade: 'websocket', 'x-racer': String(t.s), 'x-car': t.c, 'x-name': encodeURIComponent(t.n ?? ''), 'x-live': String(id) });
       const stub = env.IRON.get(env.IRON.idFromName(`iron-${id}`), { locationHint: 'oc' });
       return stub.fetch(new Request('https://race/ws', { headers }));
     }
@@ -229,7 +229,9 @@ export class GhostRoom {
   }
 }
 
-type IronTag = { racer: number; car: string; name: string; ready?: boolean };
+type IronTag = { racer: number; car: string; name: string; ready?: boolean; live?: number };
+/** An arena game's signed result lasts this long (the finish is sent at once, or retried soon after). */
+const FIN_MS = 3 * 3600_000;
 
 /**
  * An Iron Thunder live race (docs/IRON-PLAN.md, section 8): the rules are shared/iron/room.ts (`IronRoom`); this is only
@@ -239,18 +241,26 @@ export class IronRace {
   private room = new IronRoom();
   private timer: ReturnType<typeof setInterval> | null = null;
   private savedRace = false;
+  /** An arena game: the live race's number, the signed final order once settled, and the score version last saved. */
+  private live = 0;
+  private fin: string | null = null;
+  private signing = false;
+  private savedScore = 0;
+  private scoreSavedAt = 0;
 
-  constructor(private ctx: DurableObjectState, _env: Env) {
+  constructor(private ctx: DurableObjectState, private env: Env) {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     // Woken from sleep: the race (if it started) from storage, the racers from their sockets.
     void ctx.blockConcurrencyWhile(async () => {
       const s = await ctx.storage.get<RoomSaved>('race');
       this.room.restore(s);
       this.savedRace = !!s;
+      this.fin = (await ctx.storage.get<string>('fin')) ?? null;
       const now = Date.now();
       for (const ws of ctx.getWebSockets()) {
         const t = ws.deserializeAttachment() as IronTag | null;
         if (t) this.room.join(t.racer, t.car, t.name, now, !!t.ready);
+        if (t?.live) this.live = t.live;
       }
     });
   }
@@ -263,12 +273,15 @@ export class IronRace {
       name = decodeURIComponent(req.headers.get('x-name') ?? '').slice(0, 30);
     } catch { /* no name */ }
     if (!Number.isInteger(racer) || racer < 0 || racer > 3 || !car) return new Response('No', { status: 403 });
+    const live = Number(req.headers.get('x-live'));
+    if (Number.isInteger(live) && live > 0) this.live = live;
     for (const old of this.ctx.getWebSockets(String(racer))) try { old.close(4000, 'replaced'); } catch { /* already gone */ }
     const pair = new WebSocketPair();
     const server = pair[1];
     this.ctx.acceptWebSocket(server, [String(racer)]);
-    server.serializeAttachment({ racer, car, name } satisfies IronTag);
+    server.serializeAttachment({ racer, car, name, live: this.live } satisfies IronTag);
     for (const m of this.room.join(racer, car, name, Date.now())) try { server.send(m); } catch { /* closing */ }
+    if (this.fin) try { server.send(JSON.stringify({ fin: this.fin })); } catch { /* closing */ }
     this.wake();
     return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
   }
@@ -312,14 +325,33 @@ export class IronRace {
       }
       const msg = this.room.tick(Date.now());
       const s = this.room.saved();
-      if (s && this.room.taken.size !== this.lastTaken) {
+      const now = Date.now();
+      // Saved when cars are taken over, and an arena game's score at most every 5 s while it changes.
+      const scoreDue = this.room.scoreVersion !== this.savedScore && now - this.scoreSavedAt > 5000;
+      if (s && (this.room.taken.size !== this.lastTaken || scoreDue)) {
         this.lastTaken = this.room.taken.size;
+        this.savedScore = this.room.scoreVersion;
+        this.scoreSavedAt = now;
         void this.ctx.storage.put('race', s);
       }
+      if (this.room.final && !this.fin && !this.signing && this.live > 0) this.sign(this.room.final);
       if (!msg) return;
       for (const ws of sockets) try { ws.send(msg); } catch { /* closing */ }
     }, EDGE_TICK_MS);
   }
 
   private lastTaken = 0;
+
+  /** An arena game is over: its order, signed for the `iron` function's live-finish (shared/iron/arena.ts), to everyone. */
+  private sign(order: number[]) {
+    this.signing = true;
+    void makeTicket(this.env.EDGE_SECRET, { r: this.live, u: 'result', k: 't', e: Date.now() + FIN_MS, g: 'iron', p: order }).then(async (t) => {
+      this.fin = t;
+      await this.ctx.storage.put('fin', t);
+      const msg = JSON.stringify({ fin: t });
+      for (const ws of this.ctx.getWebSockets()) try { ws.send(msg); } catch { /* closing */ }
+    }).finally(() => {
+      this.signing = false;
+    });
+  }
 }

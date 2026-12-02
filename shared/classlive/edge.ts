@@ -166,7 +166,8 @@ async function hmac(secret: string, text: string): Promise<string> {
  * `g`: the game the ticket is for. Missing means Class Live; 'sd' is Class Showdown; 'iron' an Iron Thunder live race (a room
  * number means a different room in each). Iron Thunder's also carry the racer's slot `s`, car `c` and name `n`.
  */
-export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number; g?: 'sd' | 'iron'; s?: number; c?: string; n?: string }
+/** `p`: an Iron Thunder arena game's final order (car numbers, first to last), signed by its room for the finish. */
+export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number; g?: 'sd' | 'iron'; s?: number; c?: string; n?: string; p?: number[] }
 
 export async function makeTicket(secret: string, t: Ticket): Promise<string> {
   const body = b64url(enc.encode(JSON.stringify(t)));

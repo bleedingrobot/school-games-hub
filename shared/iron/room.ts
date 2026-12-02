@@ -9,12 +9,22 @@
  *   {"a":[[car,item,count]]}                 a crate's weapon landed on one of its cars
  *   {"rd":1}                                 the racer has answered the pit crew (the waiting room shows a tick)
  *   {"go":<setup>}                           the host starts the race (setup from the `iron` function's live-start)
+ *   {"x":[[car,kind,arg,step]]}              an arena game: score claims for its cars (arena.ts Claim, car first)
  * Each device drives its own car; the host also drives the computer cars and any car taken over.
  *
  * The room sends every device, every 0.1 s while anything changed, one message with what changed: "d" {"i":[…],"c":[…],"a":[…]}
  * from the other devices, and when they change "l" [[racer,car,name,ready,here]…] with "h" the host (the waiting room),
  * "go" {"s":setup,"in":ms}, "o" [car…] (cars the host now drives). A racer whose car was taken over gets {"sp":1}: they watch.
+ * An arena game (Stage 7b): the room keeps the score. It applies each claim in the order it comes (arena.ts arenaClaim)
+ * and passes on the ones that counted in "d" "x", so every device applies the same claims in the same order; a device
+ * that (re)joins gets the whole score as {"as":state}. At the whistle (or when one Derby car is left) `final` holds the
+ * order, which the Worker signs and sends as {"fin":ticket} for the finish (the preview sends it unsigned).
  */
+import { arenaClaim, arenaOrder, freshArena, isArenaMode, type ArenaState, type Claim } from './arena';
+import { DT } from './config';
+
+/** The room waits this long past the whistle for the last claims before it settles the order. */
+const FINAL_WAIT_MS = 1500;
 
 /** A racer silent this long in a race is taken over by a computer car (live.ts SILENT_MS). */
 const SILENT_MS = 5000;
@@ -42,6 +52,8 @@ export interface RoomSaved {
   own: number[];
   goAt: number;
   taken: number[];
+  arena?: ArenaState | null;
+  final?: number[] | null;
 }
 
 export class IronRoom {
@@ -54,7 +66,12 @@ export class IronRoom {
   host = -1;
   /** Cars the host drives now because their racer went quiet. */
   taken = new Set<number>();
-  private d = { i: [] as unknown[], c: [] as unknown[], a: [] as unknown[] };
+  private d = { i: [] as unknown[], c: [] as unknown[], a: [] as unknown[], x: [] as unknown[] };
+  /** An arena game's score (null in a race), and once it is over, the order (car numbers, first to last). */
+  arena: ArenaState | null = null;
+  final: number[] | null = null;
+  /** Bumped by every claim that counted (the Worker saves the score when it changes). */
+  scoreVersion = 0;
   private lobbyChanged = true;
   private takenChanged = false;
   private goNew = false;
@@ -69,10 +86,12 @@ export class IronRoom {
     this.own = s.own;
     this.goAt = s.goAt;
     this.taken = new Set(s.taken);
+    this.arena = s.arena ?? null;
+    this.final = s.final ?? null;
   }
 
   saved(): RoomSaved | null {
-    return this.state === 'race' ? { setup: this.setup, own: this.own, goAt: this.goAt, taken: [...this.taken] } : null;
+    return this.state === 'race' ? { setup: this.setup, own: this.own, goAt: this.goAt, taken: [...this.taken], arena: this.arena, final: this.final } : null;
   }
 
   /** A racer's device connects (or reconnects). What to send it straight away. */
@@ -87,6 +106,7 @@ export class IronRoom {
       if (this.taken.size) out.push(JSON.stringify({ o: [...this.taken] }));
       const k = this.own.indexOf(racer);
       if (k < 0 || this.taken.has(k)) out.push('{"sp":1}');
+      if (this.arena) out.push(JSON.stringify({ as: this.arena }));
     }
     return out;
   }
@@ -142,6 +162,19 @@ export class IronRoom {
     this.take(m.i, 3, racer, this.d.i, (x) => isInt(x[1]) && isInt(x[2]) && x[2] >= 0 && x[2] <= 71);
     this.take(m.c, 9, racer, this.d.c, (x) => x.slice(1).every(isFin));
     this.take(m.a, 3, racer, this.d.a, (x) => isInt(x[1]) && isInt(x[2]));
+    if (this.arena && !this.final) {
+      const claims: unknown[] = [];
+      // On the wire a claim leads with its car ([car, kind, arg, step]) so the room checks the sender drives it.
+      this.take(m.x, 4, racer, claims, (x) => (x[1] === 0 || x[1] === 1 || x[1] === 2) && isInt(x[2]) && isInt(x[3]));
+      for (const c of claims) {
+        const [car, kind, arg, step] = c as number[];
+        const claim: Claim = [kind as 0 | 1 | 2, car, arg, step];
+        if (arenaClaim(this.arena, claim).length) {
+          this.d.x.push(claim);
+          this.scoreVersion++;
+        }
+      }
+    }
     return null;
   }
 
@@ -160,6 +193,9 @@ export class IronRoom {
     });
     this.goAt = now + 2500;
     this.goNew = true;
+    const mode = (setup as { mode?: unknown }).mode;
+    this.arena = isArenaMode(mode) ? freshArena(mode, setup.cars.length) : null;
+    this.final = null;
     for (const r of this.racers.values()) r.heard = now;
   }
 
@@ -203,6 +239,12 @@ export class IronRoom {
       });
     }
     this.pickHost(now);
+    // An arena game is over: at the whistle (and a moment for the last claims), or when one Derby car is left.
+    const A = this.arena;
+    if (A && !this.final && this.state === 'race') {
+      const whistle = this.goAt + A.ends * DT * 1000 + FINAL_WAIT_MS;
+      if (now >= whistle || (A.mode === 'derby' && A.outAt.filter((x) => x < 0).length <= 1)) this.final = arenaOrder(A);
+    }
     const out: Record<string, unknown> = {};
     if (this.goNew) {
       this.goNew = false;
@@ -218,13 +260,14 @@ export class IronRoom {
       out.o = [...this.taken];
     }
     const d = this.d;
-    if (d.i.length || d.c.length || d.a.length) {
+    if (d.i.length || d.c.length || d.a.length || d.x.length) {
       const frame: Record<string, unknown[]> = {};
       if (d.i.length) frame.i = d.i;
       if (d.c.length) frame.c = d.c;
       if (d.a.length) frame.a = d.a;
+      if (d.x.length) frame.x = d.x;
       out.d = frame;
-      this.d = { i: [], c: [], a: [] };
+      this.d = { i: [], c: [], a: [], x: [] };
     }
     if (!Object.keys(out).length) return null;
     this.counted.out += [...this.racers.values()].filter((r) => r.here).length;

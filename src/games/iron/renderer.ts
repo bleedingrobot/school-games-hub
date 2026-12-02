@@ -19,6 +19,7 @@ import type { Twist } from '../../../shared/iron/cups';
 import { flameOf, type RaceEvent, type World } from '../../../shared/iron/physics';
 import { VERGE, type Track } from '../../../shared/iron/track';
 import { seeded } from '../../../shared/seededRandom';
+import { createArenaFx } from './arenaFx';
 import { buildCar, type CarModel } from './cars';
 import { createHazardFx } from './hazardFx';
 import type { LoadedLook } from './looks';
@@ -665,6 +666,8 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
   // Crates and weapons.
   const weaponFx = createWeaponFx(scene, T, w.cars.length);
   const carPos = w.cars.map(() => new THREE.Vector3());
+  // Flag Raid's gates, flags and team markers (arenaFx.ts).
+  const arenaFx = createArenaFx(scene, w);
 
   // Cars.
   const shadowMat = new THREE.MeshBasicMaterial({ map: tex.shadow, transparent: true, depthWrite: false });
@@ -939,6 +942,7 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
         if (rough && Math.random() < 0.5) smoke.spawn(x - fx * 1.5, y + 0.3, z - fz * 1.5, -fx * 2, 1.2, -fz * 2, 0.8, 1.3, dustCol, 1.5);
       });
       weaponFx.draw(world, clockT, seconds, (k) => carPos[k], kit, followK);
+      arenaFx?.draw(world, (k) => carPos[k], clockT, followK);
       hazards.draw(world, clockT, kit, followK);
       // Dust: a haze always in the canyon; on the storm twist, storms roll through (45 s apart, 12 s long).
       if (dusty) {

@@ -5,6 +5,7 @@
  * host starts the race once a friend is in; the crates then hand out the loads with no questions, so nobody waits.
  */
 import { useEffect, useRef, useState } from 'react';
+import { ARENA_LIVES, type ArenaMode } from '../../../shared/iron/arena';
 import { carById } from '../../../shared/iron/config';
 import { LIVE_MAX, loadOf, PIT_QUESTIONS } from '../../../shared/iron/live';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
@@ -30,6 +31,14 @@ export interface LiveRun {
 type Racer = { racer: number; car: string; name: string; ready: boolean; here: boolean };
 
 const LOAD_ICON = ['🛢️', '🚀', '🚀🚀🚀'];
+/** What the host can start: a race or one of the arena games (Stage 7b). */
+type LiveMode = 'race' | ArenaMode;
+const LIVE_MODES: readonly { id: LiveMode; name: string; icon: string; about: string }[] = [
+  { id: 'race', name: 'Race', icon: '🏁', about: '3 laps · first over the line wins' },
+  { id: 'derby', name: 'Derby', icon: '🔥', about: `${ARENA_LIVES} lives · last car running wins` },
+  { id: 'ffa', name: 'Free-for-all', icon: '🎯', about: '3 minutes · a point for every hit' },
+  { id: 'flag', name: 'Flag Raid', icon: '🚩', about: 'Red v Blue · grab their flag' },
+];
 const LOAD_TEXT = ['oil slick', 'weapon', 'triple weapon'];
 
 export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, play }: {
@@ -51,6 +60,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
   const [asking, setAsking] = useState<PublicQuestion | null>(null);
   const [line, setLine] = useState<LinkState | 'opening'>('opening');
   const [starting, setStarting] = useState(false);
+  const [liveMode, setLiveMode] = useState<LiveMode>('race');
   const linkRef = useRef<RoomLink | null>(null);
   const handed = useRef(false);
   const hearRef = useRef<(m: Record<string, unknown>) => void>(() => undefined);
@@ -163,7 +173,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
     setStarting(true);
     setProblem('');
     try {
-      const { setup } = await backend.liveStart(join.id);
+      const { setup } = await backend.liveStart(join.id, liveMode);
       linkRef.current?.send(JSON.stringify({ go: setup }));
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The race couldn’t start.');
@@ -250,14 +260,24 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
       </div>
       {line !== 'open' && line !== 'opening' && <p className="ir-problem" role="status">{line === 'lost' ? 'Signal lost: reconnecting…' : 'The race room closed. Try again.'}</p>}
       {problem && <p className="ir-problem" role="alert">{problem}</p>}
+      {amHost && (
+        <div className="ir-modes ir-live__modes" role="radiogroup" aria-label="Choose the game">
+          {LIVE_MODES.map((m) => (
+            <button key={m.id} type="button" role="radio" aria-checked={m.id === liveMode} className={`ir-mode${m.id === liveMode ? ' is-on' : ''}`} onClick={() => setLiveMode(m.id)} title={m.about}>
+              <span className="ir-mode__icon" aria-hidden="true">{m.icon}</span>
+              {m.name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="ir-live__btns">
         {amHost ? (
           <button type="button" className="ir-bigbtn" onClick={() => void start()} disabled={starting || here.length < 2}>
-            {starting ? 'Starting…' : here.length < 2 ? 'Waiting for a friend' : 'Start the race!'}
+            {starting ? 'Starting…' : here.length < 2 ? 'Waiting for a friend' : liveMode === 'race' ? 'Start the race!' : `Start ${LIVE_MODES.find((m) => m.id === liveMode)?.name}!`}
             <small>{here.length < 2 ? `Tell them the code: ${join.code}` : 'unanswered questions load an oil slick'}</small>
           </button>
         ) : (
-          <p className="ir-live__wait">Waiting for {racers.find((r) => r.racer === host)?.name || 'the host'} to start the race…</p>
+          <p className="ir-live__wait">Waiting for {racers.find((r) => r.racer === host)?.name || 'the host'} to pick the game and start…</p>
         )}
         <button type="button" className="ir-glass" onClick={onBack}>Leave</button>
       </div>

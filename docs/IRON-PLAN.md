@@ -1,6 +1,6 @@
 # Iron Thunder: plan
 
-**Status: LIVE for pupils since 2 Dec 2026 (Stage 5, PR #1112). Stage 6 (live races with friends, maths in the pit crew before the race, Cloudflare room `IronRace`): see "Stage 6 results" at the end. Solo crate questions pause the race (PR #1127). Next: Stage 7, Demolition Derby, Free-for-all and Flag Raid (prompt `docs/prompts/iron-s7.md`).** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
+**Status: LIVE for pupils since 2 Dec 2026 (Stage 5, PR #1112). Live races with the pit crew (Stage 6, PR #1128) and the solo arena games (Stage 7) and the arena games, solo and live (Stages 7 and 7b), followed on 3 Dec 2026 NZ: see the results sections at the end. Next: Stage 8 (prompt `docs/prompts/iron-s8.md`).** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
 
 **Iron Thunder** is a loud kart-style racing game with heavy cars: rally hatches, muscle cars, monster trucks and big rigs smashing round industrial tracks. Powerslide for flame boosts, nail the launch start, draft behind rivals, grab weapon crates and answer a maths question to arm a weapon.
 
@@ -147,6 +147,8 @@ Hazards run from the race clock and seed, so every device and the server agree.
 | **Free-for-all** | live or solo | +1 a hit, −1 for hitting yourself |
 | **Flag Raid** | live or solo, 2 teams | carry their flag within 2 m of your base while yours is home |
 
+**Arena games (Stage 7, `shared/iron/arena.ts`):** played on the 4 race tracks (the circuit is the arena: no new shapes, so nothing more to download), 3 minutes, arena weapon odds, you + 7 Medium computer cars. A weapon hit that lands is what counts (a car hit again within 3 s doesn't count twice). Derby: a hit costs a life. Free-for-all: +1 a hit landed, −1 for hitting yourself. Flag Raid: even grid cars Red (you), odd Blue; bases a quarter and three quarters round, drawn as team gates; drive through their base to grab the flag and through yours to score. **Changed from the table above:** your own flag needn't be home to score (on a loop both teams carry at once, so the rule only stalled games: simulated 0 to 1 flags a game with it, 4 to 6 without), and teammates' weapons pass each other by. Places: Derby by running/lives/hits, Free-for-all by points, Flag Raid by team result then flags then hits; coins and points as a race. **Live (Stage 7b):** the host picks the game in the waiting room; each device claims score changes only for the cars it drives, the race room applies them in order and passes on the ones that count (every scoreboard agrees), and at the whistle the Worker signs the room's final order, which the server pays out on (`record_iron_live_arena`, place among the racers).
+
 **The 4 cups** (each 4 races, about 10 to 12 minutes): Scrap Cup, Furnace Cup, Dust Cup, Harbour Cup. Each starts on its home track and plays all 4 in its own order, with its own twist (Scrap: Heavy grid; Furnace: extra boost pads; Dust: storms; Harbour: rain on every track).
 
 **Solo saves** copy Marble Rush / Toon Flap: the browser sends seed + inputs; the server replays the whole race (all 8 cars, bots included) with the shared rules and works out place, time, coins and medals. A save sent twice counts once (unique seed).
@@ -283,7 +285,8 @@ Coins per solo race: 10 to finish, +8 / +5 / +3 for 1st / 2nd / 3rd, +5 for a cu
 | 4 | Computer cars, Grand Prix, Time Trial, Eliminator; guided first go with Chief | off |
 | 5 | Art, music, voice; 4 tracks loaded one at a time; home card | **switch on** (solo game complete) |
 | 6 | Live 2 to 4 player races in a Cloudflare room (`IronRace` in the classlive-edge Worker); class-sized message test | on |
-| 7 | Demolition Derby, Free-for-all, Flag Raid | on |
+| 7 | Demolition Derby, Free-for-all, Flag Raid (solo, vs computer cars) | on |
+| 7b | The arena games live with friends (the room keeps the score) | on |
 | 8 | Garage, Salvage Hunt, achievements, trophies, boards | on |
 
 Each stage checks the six "Runs well" rules (section 9) and writes the real numbers in its PR. Going live (Stage 5): Site Pulse (`iron_races` is its own table, so `pulse_plays` + the `UNITS` word "races"), the Games Hub Pulse dashboard row, Reset my turns, Students tab question counts (the shared modal notes them), a "What's new" line.
@@ -342,3 +345,16 @@ Each stage checks the six "Runs well" rules (section 9) and writes the real numb
 - **Tests:** all live checks in test 7 (`shared/iron/live.test.ts`, one test: weapons by place, an exact replay of one racer alone with pushes and hits, the server's open/join/pit crew/finish checks, the class-sized room); the old items test is folded into it. Iron still uses 4 of its 8.
 - **Not done:** joining from the hub's challenge pop-up (codes only).
 
+## Stage 7 results (3 Dec 2026 NZ)
+
+- **Built:** `shared/iron/arena.ts` (scores, lives, flags, the whistle, places), hooked into the engine (hits that land, from `items.ts`; Flag Raid's crossings and the whistle after the weapons each step; `places.ts` ranks by it), `arenaGame` setups, the `iron` function's `start` for `derby`/`ffa`/`flag`, migration `iron_arena` (record_iron_race takes the modes; no best race time), the menu (7 modes wrap to two rows), the HUD clock and score (lives, points, Red v Blue), shouts, results scores, and Flag Raid's gates, flags and team markers (`src/games/iron/arenaFx.ts`).
+- **Measured:** 24 all-computer games (3 modes × 4 tracks × 2 seeds) replayed in 72 to 160 ms each (budget 300 ms). Derby: 12 to 20 lives lost and 1 to 5 cars out a game; Free-for-all: 11 to 31 points scored; Flag Raid: 4 to 6 flags a game.
+- **Tests:** test 8 folded into test 5 (the handler test drives each arena game through the server to the same place and checks each mode's ranking); the database test saves each mode. Iron still uses 4 of its 8; the suite stays at 650.
+- **Not done:** Flags have no picture of their own yet (code-built gates and flags).
+
+
+## Stage 7b results (3 Dec 2026 NZ)
+
+- **Built:** claims in `arena.ts` (`arenaClaim`, `applyEffects`; solo applies them in the step, live sends them), the room's score and final order (`room.ts`: `x` claims, `d.x`, `as` on join, `final` 1.5 s past the whistle or when one Derby car is left), the Worker signs the order (`{"fin":ticket}`, ticket `p`) and saves the score at most every 5 s, `live-start` takes `mode`, `live-finish` for an arena game checks the signed order instead of a replay, migration `iron_arena` adds `record_iron_live_arena` (service role only), the waiting room's game picker for the host.
+- **Checked:** a two-tab preview Free-for-all ran to the whistle and saved 1st of 2 racers, +18 coins. Test 7 runs each mode through a room and 4 devices: every scoreboard equals the room's, a claim for someone else's car changes nothing; the server refuses a missing or bad order.
+- **Known limits:** a device could claim false hits for its own cars (the room only checks it drives them); a room that restarts between score saves loses up to 5 s of claims.

@@ -103,11 +103,20 @@ function pretendRoom(room: { url: string; ticket: string }, hear: (m: Record<str
         if (back) post({ from: 'room', racer: w.racer, msg: back });
       }
     };
+    let finSent = false;
     timer = window.setInterval(() => {
       const msg = r.tick(Date.now());
-      if (!msg) return;
-      post({ from: 'room', msg });
-      deliver(msg);
+      if (msg) {
+        post({ from: 'room', msg });
+        deliver(msg);
+      }
+      // An arena game's order: unsigned in the preview (the pretend server reads it as it is).
+      if (r.final && !finSent) {
+        finSent = true;
+        const fin = JSON.stringify({ fin: `pretend:${JSON.stringify(r.final)}` });
+        post({ from: 'room', msg: fin });
+        deliver(fin);
+      }
     }, 100);
     window.setTimeout(() => state('open'), 0);
     return {

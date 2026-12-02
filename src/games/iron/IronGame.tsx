@@ -36,6 +36,7 @@ import { factText } from '../archery/factText';
 import { ironSound, makeEngine, type Engine, type IronSound } from './audio';
 import { IronError, type CupReply, type FinishReply, type IronBackend, type LiveFinishReply, type StartOptions } from './backend';
 import { IRON_EDGE } from '../../../shared/iron/live';
+import { ARENA_LIVES, arenaLeft, isArenaMode, TEAM_NAMES, type ArenaMode } from '../../../shared/iron/arena';
 import { LiveLobby, type LiveRun } from './LiveLobby';
 import { ChiefFace, ChiefTip, ChiefWelcome, guideNext, type GuideStep } from './Chief';
 import { Controls } from './controls';
@@ -82,7 +83,16 @@ const MODES: readonly { id: MenuMode; name: string; icon: string; about: string 
   { id: 'quick', name: 'Quick Race', icon: '🏁', about: '3 laps · 8 cars · crates ask maths' },
   { id: 'trial', name: 'Time Trial', icon: '⏱️', about: 'Just you and your ghost · no crates' },
   { id: 'elim', name: 'Eliminator', icon: '💥', about: 'Last car out at 30 s, then faster' },
+  { id: 'derby', name: 'Derby', icon: '🔥', about: '3 lives · last car running wins' },
+  { id: 'ffa', name: 'Free-for-all', icon: '🎯', about: '3 minutes · a point for every hit' },
+  { id: 'flag', name: 'Flag Raid', icon: '🚩', about: 'Red v Blue · grab their flag' },
 ];
+/** What each arena game is about, under the track picker. */
+const ARENA_INFO: Record<ArenaMode, string> = {
+  derby: `🔥 ${ARENA_LIVES} lives each. Every hit that lands costs one. Lose them all and you're out. Last car running wins (or most lives after 3 minutes).`,
+  ffa: '🎯 3 minutes. +1 for every hit you land on another car, −1 if your own weapon gets you. Most points wins.',
+  flag: '🚩 You are Red. Drive through Blue’s base to grab their flag, then through yours to score. A hit on the carrier sends the flag home. Most flags in 3 minutes wins.',
+};
 const readMode = (): MenuMode => {
   try {
     const m = localStorage.getItem(MODE_KEY);
@@ -168,11 +178,15 @@ interface Hud {
   /** Eliminator: seconds to the next knock-out (null: not an Eliminator, or over), and cars still in. */
   elimIn: number | null;
   carsIn: number;
+  /** An arena game: seconds left, your lives and points, the best other points, team scores, your team, flags. */
+  arena: { left: number; lives: number; pts: number; lead: number; score: [number, number]; team: number; carrying: boolean; ourFlagGone: boolean } | null;
 }
 
 interface Result {
   mode: RaceMode;
-  order: { carId: string; you: boolean; time: number | null; out: boolean; name?: string }[];
+  /** Flag Raid: did your team (Red) win? null = a draw. */
+  teamWon?: boolean | null;
+  order: { carId: string; you: boolean; time: number | null; out: boolean; name?: string; score?: string }[];
   place: number;
   best: number;
   /** The replay here (as the server runs it) agreed with what you saw. */
@@ -476,6 +490,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                   } else say(`${carById(w.cars[e.car].carId).name} is OUT!`, 'arm');
                   continue;
                 }
+                if (w.arena && arenaShout(w, e, you, say, play)) continue;
                 if (e.kind === 'fire' && e.car !== you && Math.hypot(e.x - me.x, e.z - me.z) < 30) play('fire');
                 if (e.kind === 'boom' && e.car !== you && Math.hypot(e.x - me.x, e.z - me.z) < 40) play('boom');
                 // A drone or girder heading for you: warn.
@@ -504,7 +519,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 const s = SOUNDS[e.kind];
                 if (s && !(e.kind === 'scrape' && Math.random() < 0.5)) play(s);
                 let text = SHOUTS[e.kind];
-                if (e.kind === 'lap') {
+                if (e.kind === 'lap' && w.arena) text = undefined;
+                else if (e.kind === 'lap') {
                   text = e.power === w.laps - 1 ? 'FINAL LAP!' : `Lap ${(e.power ?? 0) + 1}`;
                   if (e.power === w.laps - 1) voice(CALLS.finalLap);
                   // Faster than your best lap on this track before the race (and than any lap since).
@@ -525,7 +541,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 say('Signal lost: a computer car drives for you. You’re watching.', 'bad');
               }
               if (watched && finishedAt < 0 && w.cars[you].finished >= 0) finishedAt = w.step;
-              if (finishedAt >= 0 && (w.cars.every((c) => c.finished >= 0) || w.step - finishedAt > PODIUM_WAIT)) {
+              // A live arena game runs to the whistle for everyone (a Derby car out watches the rest).
+              if (finishedAt >= 0 && (w.cars.every((c) => c.finished >= 0) || (!(L && w.arena) && w.step - finishedAt > PODIUM_WAIT))) {
                 finish();
                 return;
               }
@@ -581,6 +598,11 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 ? Math.max(0, Math.ceil(ELIMINATIONS[w.elim] - raceSeconds(w.step)))
                 : null,
               carsIn: w.cars.filter((c) => !c.out).length,
+              arena: w.arena ? {
+                left: arenaLeft(w.arena, w.step), lives: w.arena.lives[you], pts: w.arena.pts[you],
+                lead: Math.max(0, ...w.arena.pts.filter((_, k) => k !== you)), score: [w.arena.score[0], w.arena.score[1]],
+                team: w.arena.team[you], carrying: w.arena.flag[1 - w.arena.team[you]] === you, ourFlagGone: w.arena.flag[w.arena.team[you]] >= 0,
+              } : null,
             });
             setRunning(view.running);
           }
@@ -603,19 +625,21 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
         // A live race: the server replays your car alone from the session's record; nothing to check here.
         const names = L.names;
         const reportable = !L.session.spectator && w.cars[you].finished >= 0;
-        L.link.close();
         setResult({
           mode: 'live',
           order: order.map((k) => {
             const r = race.setup.cars[k].racer;
-            return { carId: w.cars[k].carId, you: k === you, out: false, time: w.cars[k].finished >= 0 ? raceSeconds(w.cars[k].finished) : null, name: r === undefined ? undefined : names[r] || 'A racer' };
+            return { carId: w.cars[k].carId, you: k === you, out: w.cars[k].out, time: w.cars[k].finished >= 0 ? raceSeconds(w.cars[k].finished) : null, name: r === undefined ? undefined : names[r] || 'A racer', score: arenaScore(w, k) };
           }),
           place: order.indexOf(you) + 1, best: w.cars[you].bestLap / STEPS_PER_SECOND, checked: null, log, saved: null,
           error: reportable ? '' : 'You were watching: this race isn’t saved.', saving: reportable, live: { reply: null, watched: !reportable },
         });
         setScreen('results');
+        // An arena game: the room's signed order comes just after the whistle; then the line can close.
+        const ready = w.arena ? L.session.final(8000) : Promise.resolve();
+        void ready.then(() => L.link.close());
         if (reportable) {
-          backend.liveFinish({ id: L.join.id, ...L.session.report() }).then(
+          ready.then(() => backend.liveFinish({ id: L.join.id, ...L.session.report() })).then(
             (reply) => {
               setResult((r) => (r ? { ...r, saving: false, live: { reply, watched: false } } : r));
               setSave((sv) => (sv ? { ...sv, coins: reply.totalCoins } : sv));
@@ -639,7 +663,9 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
         mode: race.setup.mode ?? 'quick',
         order: order.map((k) => ({
           carId: w.cars[k].carId, you: k === you, out: w.cars[k].out, time: w.cars[k].finished >= 0 ? raceSeconds(w.cars[k].finished) : null,
+          score: arenaScore(w, k),
         })),
+        teamWon: w.arena?.mode === 'flag' ? (w.arena.score[0] === w.arena.score[1] ? null : w.arena.score[0] > w.arena.score[1]) : undefined,
         place: order.indexOf(you) + 1,
         best: w.cars[you].bestLap / STEPS_PER_SECOND,
         checked,
@@ -1048,6 +1074,7 @@ function Garage(props: {
             {best ? ' · race your ghost!' : ' · set one and your ghost races you next time'}
           </p>
         )}
+        {isArenaMode(mode) && <p className="ir-modeinfo">{ARENA_INFO[mode]}</p>}
         {mode === 'elim' && <p className="ir-modeinfo">💥 The last car is knocked out at 30 s, then every 20 s, then every 10 s. Be the last car running!</p>}
         {props.problem && <p className="ir-problem" role="alert">{props.problem}</p>}
         <button type="button" className="ir-bigbtn" onClick={props.onStart} disabled={props.starting || !save || doneToday}>
@@ -1216,11 +1243,13 @@ function RaceHud({ hud, shout, race, you, controls, mode, ghost }: {
         {mode !== 'trial' && (
           <div className="ir-hud__place">
             <b>{ordinal(hud.place)}</b>
-            <span>/ {mode === 'elim' ? hud.carsIn : hud.of}</span>
+            <span>/ {mode === 'elim' || mode === 'derby' ? hud.carsIn : hud.of}</span>
           </div>
         )}
         {mode !== 'trial' && <WeaponSlot hud={hud} />}
-        {mode === 'elim' ? (
+        {hud.arena ? (
+          <ArenaPanel mode={mode} a={hud.arena} />
+        ) : mode === 'elim' ? (
           <div className={`ir-hud__lap ir-hud__elim${hud.elimIn !== null && hud.elimIn <= 5 ? ' is-close' : ''}`}>
             {hud.elimIn === null ? 'Out!' : <>Next out <b>{hud.elimIn}s</b></>}
             <span>{clock(hud.time)}</span>
@@ -1339,6 +1368,78 @@ function MiniMap({ race, you }: { race: Race; you: number }) {
   return <canvas ref={ref} className="ir-minimap" width={120} height={120} aria-hidden="true" />;
 }
 
+/** An arena game's events: shouts and sounds. True if handled (nothing more to do for it). */
+function arenaShout(w: World, e: RaceEvent, you: number, say: (t: string, tone?: 'bad' | 'arm') => void, play: (s: IronSound) => void): boolean {
+  const A = w.arena!;
+  const who = (k: number) => (k === you ? 'You' : carById(w.cars[k].carId).name);
+  switch (e.kind) {
+    case 'score':
+      if (e.car === you) {
+        play('arm');
+        say(`HIT! +1 · ${e.power} point${e.power === 1 ? '' : 's'}`, 'arm');
+      }
+      return true;
+    case 'life':
+      if (e.car === you) {
+        play('crash');
+        say(e.power ? `Lost a life! ${'❤️'.repeat(e.power ?? 0)} left` : 'No lives left!', 'bad');
+      }
+      return true;
+    case 'flag-take': {
+      const ours = e.power === A.team[you];
+      if (e.car === you) {
+        play('arm');
+        say('🚩 Got their flag! Get it home!', 'arm');
+      } else if (ours) say(`🚩 ${who(e.car)} grabbed our flag! Hit them!`, 'bad');
+      return true;
+    }
+    case 'flag-drop':
+      if (e.car === you) say('Flag dropped! It’s gone home.', 'bad');
+      else if (e.power !== A.team[you]) return true;
+      else say('🚩 Our flag is home!', 'arm');
+      return true;
+    case 'flag-score': {
+      const us = e.power === A.team[you];
+      play(us ? 'finish' : 'oops');
+      say(e.car === you ? '🚩 YOU SCORED!' : `🚩 ${TEAM_NAMES[e.power ?? 0].toUpperCase()} SCORES!`, us ? 'arm' : 'bad');
+      return true;
+    }
+    case 'finish':
+      if (e.car === you && w.step >= A.ends) say('TIME UP!', 'arm');
+      return false;
+    default:
+      return false;
+  }
+}
+
+/** A car's arena score for the results table. */
+function arenaScore(w: World, k: number): string | undefined {
+  const A = w.arena;
+  if (!A) return undefined;
+  if (A.mode === 'derby') return w.cars[k].out ? `out · ${A.pts[k]} hit${A.pts[k] === 1 ? '' : 's'}` : `${'❤️'.repeat(A.lives[k])} · ${A.pts[k]} hit${A.pts[k] === 1 ? '' : 's'}`;
+  if (A.mode === 'ffa') return `${A.pts[k]} point${A.pts[k] === 1 ? '' : 's'}`;
+  return `${A.team[k] === 0 ? '🔴' : '🔵'} ${A.caps[k]} flag${A.caps[k] === 1 ? '' : 's'}`;
+}
+
+/** The arena game's corner of the HUD: the clock and the score that matters. */
+function ArenaPanel({ mode, a }: { mode: RaceMode; a: NonNullable<Hud['arena']> }) {
+  const m = Math.floor(a.left / 60);
+  const sec = a.left % 60;
+  return (
+    <div className={`ir-hud__lap ir-hud__arena${a.left <= 10 ? ' is-close' : ''}`}>
+      <span>{m}:{sec < 10 ? '0' : ''}{sec}</span>
+      {mode === 'derby' && <b aria-label={`${a.lives} lives`}>{a.lives > 0 ? '❤️'.repeat(a.lives) : 'OUT'}</b>}
+      {mode === 'ffa' && <b>{a.pts} <small>pts · top {a.lead}</small></b>}
+      {mode === 'flag' && (
+        <b className="ir-hud__teams"><span className="is-red">{a.score[0]}</span>–<span className="is-blue">{a.score[1]}</span></b>
+      )}
+      {mode === 'flag' && !a.carrying && !a.ourFlagGone && <small className="ir-hud__flag">{a.team === 0 ? '🔴 You’re Red' : '🔵 You’re Blue'}</small>}
+      {mode === 'flag' && a.carrying && <small className="ir-hud__flag">🚩 Take it home!</small>}
+      {mode === 'flag' && !a.carrying && a.ourFlagGone && <small className="ir-hud__flag is-bad">Our flag is taken!</small>}
+    </div>
+  );
+}
+
 /** What the big headline says under the place, by mode. */
 function podiumLine(result: Result): string {
   const { mode, place } = result;
@@ -1350,6 +1451,9 @@ function podiumLine(result: Result): string {
   if (mode === 'guide') return 'Lesson done! Chief says you’re ready for the real thing.';
   if (mode === 'trial') return 'Time Trial finished!';
   if (mode === 'elim') return place === 1 ? 'LAST CAR STANDING!' : `Knocked out in ${ordinal(place)}. Stay out of last place!`;
+  if (mode === 'derby') return place === 1 ? 'LAST CAR RUNNING! Demolition champion!' : `${ordinal(place)} in the Derby. Dodge those missiles!`;
+  if (mode === 'ffa') return place === 1 ? 'Top scorer! Nobody could touch you.' : `${ordinal(place)} on points. Land more hits!`;
+  if (mode === 'flag') return result.teamWon ? `Red team wins! You were ${ordinal(place)}.` : result.teamWon === false ? 'Blue won this time. Grab more flags!' : 'A draw! Same flags each.';
   if (place === 1) return mode === 'cup' ? 'Race won! 15 points!' : 'Winner! The yard is yours.';
   return place <= 3 ? 'On the podium!' : 'Finished! Smash crates for weapons.';
 }
@@ -1437,7 +1541,7 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
       )}
       <p className="ir-podium__line">
         {podiumLine(result)}
-        {mode !== 'trial' && result.best > 0 && <> · Best lap {clock(result.best)}</>}
+        {mode !== 'trial' && !isArenaMode(mode) && result.best > 0 && <> · Best lap {clock(result.best)}</>}
         {mode === 'trial' && ' best lap'}
       </p>
       {mode !== 'guide' && (
@@ -1466,7 +1570,7 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
                 <span className="ir-results__pos">{i + 1}</span>
                 <span className="ir-results__swatch" style={{ background: c.paint }} />
                 <span className="ir-results__name">{r.name !== undefined && !r.you ? <>🌐 {r.name}</> : c.name} <small>{r.you ? 'You' : r.name !== undefined ? c.name : c.driver}</small></span>
-                <span className="ir-results__time">{r.out ? (i === 0 ? 'last one in' : 'out') : r.time === null ? 'still racing' : clock(r.time)}</span>
+                <span className="ir-results__time">{r.score ?? (r.out ? (i === 0 ? 'last one in' : 'out') : r.time === null ? 'still racing' : clock(r.time))}</span>
               </li>
             );
           })}

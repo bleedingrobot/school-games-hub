@@ -40,6 +40,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'potion',
   },
   {
+    id: 'iron-arena-2026-12-03',
+    date: '2026-12-03',
+    emoji: '🔥',
+    title: 'Iron Thunder: 3 new battle games',
+    text: 'Demolition Derby, Free-for-all and Red v Blue Flag Raid. Pick one on the menu!',
+    game: 'iron',
+  },
+  {
     id: 'iron-live-2026-12-03',
     date: '2026-12-03',
     emoji: '🌐',

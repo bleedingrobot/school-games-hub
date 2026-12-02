@@ -226,4 +226,63 @@ it('weapons by place; live races: open, join, pit crew, an exact replay of one r
   const perSecond = counted / seconds / 20;
   console.log(`iron live: ${counted} messages in from 28 devices in ${seconds} s = ${(counted / seconds).toFixed(0)} a second = ${perSecond.toFixed(1)} counted requests a second`);
   expect(perSecond).toBeLessThanOrEqual(14.5);
+
+  // ---- Stage 7b, arena games live: the room keeps the score from each device's claims, every device's scoreboard ends
+  // the same as the room's, and the room settles the order; the server pays out on that order only ----
+  for (const mode of ['derby', 'ffa', 'flag'] as const) {
+    const room = new IronRoom();
+    const people = [0, 1, 2, 3].map((n) => ({ racer: n, carId: ['inferno', 'bigstomp', 'mudlark', 'chromedome'][n] }));
+    let now = 5_000_000;
+    const inbox: Record<number, Record<string, unknown>[]> = { 0: [], 1: [], 2: [], 3: [] };
+    for (const p of people) room.join(p.racer, p.carId, `R${p.racer}`, now);
+    const setup = liveRace(people, 4242, 'docks', mode);
+    expect(setup.mode).toBe(mode);
+    room.message(0, JSON.stringify({ go: setup }), now);
+    const devices = people.map((p) => new LiveSession(setup, p.racer, p.racer === 0, [2, 2, 1, 1, 1], (m) => void room.message(p.racer, m, now)));
+    const pilots = devices.map((_, n) => makeBrain(seeded(70 + n), 0.95));
+    const start = now + 2500;
+    // A 70-second game (not 3 minutes): enough for every kind of claim, and light on CPU beside the timed replay test.
+    const ends = devices[0].world.arena!.ends - 110 * 30;
+    room.arena!.ends = ends;
+    for (const d of devices) d.world.arena!.ends = ends;
+    for (let t = 0; !room.final && t < 30 * 200; t++) {
+      now += 1000 / 30;
+      for (const d of devices) {
+        for (const m of inbox[d.racer].splice(0)) d.hear(m);
+        if (now >= start && d.world.step < d.world.arena!.ends + 1) d.stepOnce(inputCode(botInput(d.world, d.you, pilots[d.racer])));
+        d.flush(now);
+      }
+      if (t % 3 === 0) {
+        const msg = room.tick(now);
+        if (msg) for (const d of devices) inbox[d.racer].push(JSON.parse(msg));
+      }
+    }
+    for (const d of devices) for (const m of inbox[d.racer].splice(0)) d.hear(m);
+    const A = room.arena!;
+    expect(room.final, mode).not.toBeNull();
+    expect(mode === 'flag' ? A.score[0] + A.score[1] : A.pts.reduce((x, y) => x + Math.abs(y), 0), mode).toBeGreaterThan(0);
+    for (const d of devices) {
+      const D = d.world.arena!;
+      expect([D.lives, D.pts, D.caps, D.score, D.outAt], `${mode} racer ${d.racer}`).toEqual([A.lives, A.pts, A.caps, A.score, A.outAt]);
+    }
+    // A claim for a car the sender doesn't drive, or after the order is settled, doesn't count.
+    const before = JSON.stringify(A);
+    room.message(1, JSON.stringify({ x: [[devices[2].you, 0, devices[1].you, 100]] }), now);
+    expect(JSON.stringify(room.arena)).toBe(before);
+  }
+  // The server: an arena game's place comes only from the room's order (signed by the Worker; the preview's is "pretend:").
+  const arenaOpen = await post('ana', { action: 'live-open', car: 'bigstomp', track: 'docks' });
+  await post('ben', { action: 'live-join', code: arenaOpen.body.code, car: 'mudlark' });
+  expect((await post('ana', { action: 'live-start', id: arenaOpen.body.id, mode: 'joust' })).status).toBe(400);
+  const arenaStart = await post('ana', { action: 'live-start', id: arenaOpen.body.id, mode: 'ffa' });
+  const arenaSetup = arenaStart.body.setup as RaceSetup;
+  expect(arenaSetup.mode).toBe('ffa');
+  const played = drive(arenaSetup, [0, 0, 0, 0, 0]);
+  const ben = carOfRacer(arenaSetup, 1);
+  const order = [ben, played.me, ...arenaSetup.cars.map((_, k) => k).filter((k) => k !== ben && k !== played.me)];
+  const arenaFinish = { action: 'live-finish', id: arenaOpen.body.id, steps: played.finished, inputs: played.inputs, arms: played.arms, pushes: played.pushes, hits: played.hits, rolls: played.rolls };
+  expect((await post('ana', arenaFinish)).status).toBe(400);
+  expect((await post('ana', { ...arenaFinish, fin: 'pretend:[0,1]' })).status).toBe(400);
+  const arenaSaved = await post('ana', { ...arenaFinish, fin: `pretend:${JSON.stringify(order)}` });
+  expect(arenaSaved.body, JSON.stringify(arenaSaved.body)).toMatchObject({ result: 'saved', place: 2, racers: 2, coins: 15 });
 });
