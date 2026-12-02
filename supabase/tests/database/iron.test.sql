@@ -1,4 +1,4 @@
--- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, 20261203070802_iron_live.sql, 20261203075511_iron_arena.sql, id iron): progress, races, kept questions, marked answers, the switch, the
+-- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, 20261203070802_iron_live.sql, 20261203083045_iron_arena.sql, id iron): progress, races, kept questions, marked answers, the switch, the
 -- hub row, the 8 races a day and Reset my turns. Pupils can't read or change any of it directly except my_iron(); the server
 -- function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh iron, then scripts/scratch-test.sh iron supabase/tests/database/iron.test.sql
@@ -130,7 +130,7 @@ select is(public.iron_trial_ghost(pg_temp.id('0b'), 'testyard'), '{"lap":800,"se
   '... and the ghost stays the best lap');
 select is(pg_temp.mode_race('0b', 206, '{"mode":"elim"}', 1000) ->> 'status', 'saved', 'an Eliminator race is saved');
 select is((select string_agg(pg_temp.mode_race('0e', (300 + i)::integer, jsonb_build_object('mode', m), 1000) ->> 'status', ',')
-           from unnest(array['derby', 'ffa', 'flag']) with ordinality x(m, i)), 'saved,saved,saved', 'the arena games are saved (20261203075511_iron_arena.sql)');
+           from unnest(array['derby', 'ffa', 'flag']) with ordinality x(m, i)), 'saved,saved,saved', 'the arena games are saved (20261203083045_iron_arena.sql)');
 select is(public.iron_load(pg_temp.id('0e')) ->> 'best', '0', '... and don''t change the best race time');
 select is(jsonb_build_object('laps', public.iron_load(pg_temp.id('0b')) -> 'laps', 'guide', public.iron_load(pg_temp.id('0b')) -> 'guide'),
   '{"laps": {"testyard": 800}, "guide": true}'::jsonb, 'the best lap per track loads, and Chief''s go stays done');
@@ -154,7 +154,7 @@ select is((select jsonb_build_object('s', r ->> 'status', 'p', r ->> 'place', 'c
            from (select public.record_iron_live(pg_temp.id('0a'), current_setting('test.live')::bigint, 4000, 900, '') r) x),
   '{"s":"saved","p":"1","c":"18"}'::jsonb, 'a quicker replayed finish also places 1st (places come from steps)');
 select is(public.record_iron_live(pg_temp.id('0a'), current_setting('test.live')::bigint, 4000, 900, '') ->> 'status', 'duplicate', 'a finish sent twice counts once');
--- An arena game live (20261203075511_iron_arena.sql): the place comes from the room's order, not the steps.
+-- An arena game live (20261203083045_iron_arena.sql): the place comes from the room's order, not the steps.
 select set_config('test.arena', (public.iron_live_open(pg_temp.id('0a'), 9002, 'docks', 'bigstomp', 40) ->> 'id'), true);
 select is((select jsonb_build_object('j', public.iron_live_join(pg_temp.id('0b'), (select code from public.iron_live where id = current_setting('test.arena')::bigint), 'mudlark') ->> 'racer',
     's', public.iron_live_start(pg_temp.id('0b'), current_setting('test.arena')::bigint, '{"mode":"ffa"}') ->> 'mode',
