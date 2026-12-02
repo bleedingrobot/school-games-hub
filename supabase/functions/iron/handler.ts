@@ -40,7 +40,7 @@ import type { Arm } from '../../../shared/iron/items';
 import {
   carOfRacer, IRON_EDGE, LIVE_CAP, LIVE_FULL, liveArms, liveRace, loadOf, parseLiveFinish, PIT_QUESTIONS, replayLive, rollsFit,
 } from '../../../shared/iron/live';
-import { buyItem, wearItem, type GarageState } from '../../../shared/iron/garage';
+import { buyItem, wearItem, wornOn, type GarageState } from '../../../shared/iron/garage';
 import { ARENA_LIVES, isArenaMode } from '../../../shared/iron/arena';
 import { arenaGame, cupRace, elimRace, guideRace, pickableTrack, quickRace, salvageHunt, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
 import { boltsFound, SALVAGE_BOLTS, salvageCoins, salvagePoints } from '../../../shared/iron/salvage';
@@ -142,7 +142,7 @@ export interface LiveServices {
   /** An arena game's final order (car numbers, first to last), if the room signed it for this race; else null. */
   result(fin: string, id: number): Promise<number[] | null>;
   /** A signed ticket for the race's Cloudflare room. */
-  ticket(id: number, player: string, racer: number, car: string, name: string): Promise<{ url: string; ticket: string }>;
+  ticket(id: number, player: string, racer: number, car: string, name: string, wear: string[]): Promise<{ url: string; ticket: string }>;
 }
 
 /** Requests one pupil may make a minute (a race is a start, up to 20 answers and a finish). */
@@ -460,7 +460,10 @@ async function handleLive(services: Services, live: LiveServices, player: string
     }
     const pit = await pitCrew(joined.seed, joined.track, car.id);
     if (!pit) return reply(503, { error: NOT_NOW });
-    const room = await live.ticket(joined.id, player, joined.racer, car.id, joined.name);
+    // The Garage looks this car wears, so the other racers see them (looks only; a busy load just races plain).
+    const saved = await services.load(player);
+    const wear = saved === 'busy' ? [] : wornOn(saved.garage, car.id);
+    const room = await live.ticket(joined.id, player, joined.racer, car.id, joined.name, wear);
     return reply(200, { ...joined, ...pit, room });
   }
 
