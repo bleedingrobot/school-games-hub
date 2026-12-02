@@ -713,6 +713,9 @@ const keep = (key: string, v: string) => { try { window.localStorage.setItem(key
 function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boolean; problem: string; onOpen: (activity: Activity, body: Record<string, unknown>) => void; onShowdown: ((s: ShowdownStart) => void) | null; classId: string }) {
   const sharkRun = useEdgeChoice('shark');
   const cornersRun = useEdgeChoice('corners');
+  const starsRun = useEdgeChoice('stars');
+  const serpentRun = useEdgeChoice('serpent');
+  const muralRun = useEdgeChoice('mural');
   const [level, setLevel] = useState<LevelPick>('middle');
   const [sLevel, setSLevel] = useState<SerpentLevel>('gold');
   const [sLength, setSLength] = useState(0);
@@ -809,7 +812,8 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boo
           </div>
           <TimerChips length={length} setLength={setLength} />
           {problem && <p className="cl-problem" role="alert">{problem}</p>}
-          <button type="button" className="cl-btn cl-btn--go" disabled={!canOpen} onClick={() => onOpen('stars', { level: own ? 'middle' : level, length, ...(own ? { x: xi, y: yi } : {}) })}>{busy ? 'Opening…' : 'Open the room'}</button>
+          {starsRun.node}
+          <button type="button" className="cl-btn cl-btn--go" disabled={!canOpen} onClick={() => onOpen('stars', { level: own ? 'middle' : level, length, ...(own ? { x: xi, y: yi } : {}), ...starsRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
         </section>
         )}
         {pick === 'serpent' && (
@@ -830,7 +834,8 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boo
             <p className="cl-lvl__about" aria-live="polite"><b className={`cl-lvl--${sLevel}`}>{SERPENT_LEVEL_NAMES[sLevel]}</b> {SERPENT_LEVEL_ABOUT[sLevel]}</p>
           </div>
           <TimerChips length={sLength} setLength={setSLength} />
-          <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk || !!chosenLock} onClick={() => onOpen('serpent', { level: sLevel, length: sLength })}>{busy ? 'Opening…' : 'Open the room'}</button>
+          {serpentRun.node}
+          <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk || !!chosenLock} onClick={() => onOpen('serpent', { level: sLevel, length: sLength, ...serpentRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
         </section>
         )}
         {pick === 'mural' && (
@@ -839,7 +844,8 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boo
           <h2 className="cl-card__name">🎨 Mystery Mural</h2>
           <p className="cl-card__blurb">Your maths uncovers a hidden painting. Guess what it is!</p>
           <TimerChips length={mLength} setLength={setMLength} />
-          <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk || !!chosenLock} onClick={() => onOpen('mural', { length: mLength })}>{busy ? 'Opening…' : 'Open the room'}</button>
+          {muralRun.node}
+          <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk || !!chosenLock} onClick={() => onOpen('mural', { length: mLength, ...muralRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
         </section>
         )}
         {pick === 'corners' && (

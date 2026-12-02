@@ -40,7 +40,11 @@ export const EDGE_LIVE: readonly string[] = ['ghost', 'corners', 'thrones', 'lav
  * Games on trial: Cloudflare for EDGE_TEACHERS only (James, 27 Nov 2026 NZ: "might as well" move the other moving games,
  * class-testing each first). A game joins once its iPad and big screen talk to Cloudflare (useEdgeLink).
  */
-export const EDGE_TRIAL: readonly string[] = ['shark', 'clash'];
+export const EDGE_TRIAL: readonly string[] = [
+  'shark', 'clash',
+  // Games that don't move: only the room view goes through Cloudflare (C4, 2 Dec 2026 NZ).
+  'jail', 'relay', 'stand', 'headsup', 'mural', 'stars', 'serpent', 'rocket', 'mingle',
+];
 
 /** Whether this teacher's new game of this activity runs its positions on Cloudflare. */
 export function edgeFor(teacher: string, activity: string): boolean {
@@ -99,6 +103,12 @@ export interface EdgeSync {
   crew?: { lightsTo: number; roles: Record<string, CrewRole> };
   /** Colour Clash: the room paints the tiles a move crosses (as classlive_clash_paint). */
   clash?: ClashSync;
+  /**
+   * The room view every pupil's device shows (the server's RoomView, as `look` answers) and its number (the room row's
+   * version): the room sends it to every pupil at once, so pads needn't ask every 2 s (C4, docs/plans/cloudflare-move/PLAN.md).
+   */
+  rv?: unknown;
+  rvn?: number;
 }
 
 /** Colour Clash's painting, for the room. Times are ms since `zeroMs` (ms since 1970). */
@@ -190,9 +200,12 @@ export class EdgeRoom {
   /** Colour Clash: the board, and the tiles changed since the last frame went out. */
   board: EdgeBoard = { round: 0, tiles: new Map(), painted: new Map() };
   delta: [number, number][] = [];
+  /** The newest room view (C4) and its number. */
+  roomView: { v: unknown; n: number } | null = null;
 
   applySync(s: EdgeSync, now: number) {
     this.sync = s;
+    if (s.rv !== undefined && typeof s.rvn === 'number' && s.rvn > (this.roomView?.n ?? -1)) this.roomView = { v: s.rv, n: s.rvn };
     if (s.clash && s.clash.n !== this.board.round) {
       this.board = { round: s.clash.n, tiles: new Map(), painted: this.board.painted };
       this.delta = [];

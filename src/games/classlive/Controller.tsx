@@ -27,10 +27,13 @@ import { painted } from './paintedArt';
 import type { ClassLiveLink } from './link';
 import './controller.css';
 import { pollEvery } from '../../lib/calls';
+import { useEdgeView } from './edgeLink';
 
 const MAX_LEN = 30;
 /** How often a device asks for the room (ms). */
 export const LOOK_MS = 2000;
+/** A Cloudflare room pushes the room view (C4, docs/plans/cloudflare-move/PLAN.md): a look this often is only a safety net. */
+export const PUSHED_LOOK_MS = 8000;
 type Phase = 'joining' | 'none' | 'error' | 'playing';
 type StarsRoom = RoomView & { game: Extract<RoomView['game'], { kind: 'stars' }> };
 type Anchor = StarsRoom['game']['anchor'];
@@ -145,22 +148,28 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
   // and changes were dropped (Class Showdown hung in a real class, 24 Nov 2026). The pupil's own row is still live (one
   // message per change, to one device).
   const over = view?.state === 'over';
+  // A Cloudflare room sends the room view the moment it changes (C4). A set-time game keeps the 2 s look: with no big
+  // screen, the pupils' looks are what move it on.
+  const pushAt = useRef(0);
+  const pushed = useEdgeView(link, room, phase === 'playing' && !!view?.edge, (v) => { pushAt.current = Date.now(); setView(v as RoomView); });
+  const lookMs = over ? 6000 : pushed && !view?.auto ? PUSHED_LOOK_MS : LOOK_MS;
   useEffect(() => {
     if (phase !== 'playing' || room === null) return;
     const b = link.watchMe(room, me, setMine);
     let stop = false;
     // One look at a time, and a longer rest (with a random extra so a class doesn't come back together) after a failed one:
     // a slow database got a new look from every iPad before the last finished, and the pile-up crashed it (26 Nov 2026).
-    const look = () => link.send({ action: 'look', room }).then((out) => {
+    const look = () => { const sentAt = Date.now(); return link.send({ action: 'look', room }).then((out) => {
       if (out.status >= 500 || out.status === 429) return false;
       if (stop || out.status !== 200) return;
       if (typeof out.body.now === 'number') offset.current = out.body.now - Date.now();
-      if (out.body.view) setView(out.body.view as RoomView);
+      // A view Cloudflare pushed while this look was on its way is newer.
+      if (out.body.view && pushAt.current <= sentAt) setView(out.body.view as RoomView);
       if (out.body.me) setMine(out.body.me as PlayerView);
-    });
-    const stopLooking = pollEvery(over ? 6000 : LOOK_MS, look, { now: false });
+    }); };
+    const stopLooking = pollEvery(lookMs, look, { now: false });
     return () => { stop = true; stopLooking(); b(); };
-  }, [link, me, room, phase, over]);
+  }, [link, me, room, phase, lookMs]);
 
   // Class Showdown is on the same Class Live page (James, 24 Nov 2026): a pupil waiting here is taken to it.
   useEffect(() => {

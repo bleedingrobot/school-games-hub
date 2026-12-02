@@ -8,6 +8,7 @@
 import { useState, type ComponentType } from 'react';
 import { DEFAULT_CLUES_ON, DEFAULT_HEADSUP_LEVEL, DEFAULT_HU_LENGTH, HU_LENGTHS, type CluesOn, type HeadsUpLevel } from '../../../shared/classlive/headsup';
 import type { HeadsUpPublic } from '../../../shared/classlive/headsupServer';
+import { useEdgeChoice } from './EdgeChoice';
 import { painted } from './paintedArt';
 import './headsup.css';
 
@@ -19,6 +20,7 @@ export function HeadsUpCard({ busy, hostOk, onOpen, Art }: {
   onOpen: (body: Record<string, unknown>) => void;
   Art: ComponentType<{ pic: string | null }>;
 }) {
+  const headsupRun = useEdgeChoice('headsup');
   const [level, setLevel] = useState<HeadsUpLevel>(DEFAULT_HEADSUP_LEVEL);
   const [cluesOn, setCluesOn] = useState<CluesOn>(DEFAULT_CLUES_ON);
   const [length, setLength] = useState<number>(DEFAULT_HU_LENGTH);
@@ -45,7 +47,8 @@ export function HeadsUpCard({ busy, hostOk, onOpen, Art }: {
       {chips('Clues', ['junior', 'senior'] as const, level, setLevel, (v) => (v === 'junior' ? 'Junior (add, take, double)' : 'Senior (squares, times, ÷)'))}
       {chips('Clues show on', ['ipad', 'screen'] as const, cluesOn, setCluesOn, (v) => (v === 'ipad' ? 'The device' : 'The big screen'))}
       {chips('Timer', HU_LENGTHS, length, setLength, (v) => `${v} min`)}
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, level, cluesOn })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      {headsupRun.node}
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, level, cluesOn, ...headsupRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }

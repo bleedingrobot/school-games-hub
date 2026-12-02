@@ -5,6 +5,7 @@
 import { useState, type ComponentType } from 'react';
 import { DEFAULT_PER_RUN, DEFAULT_TEAMS, PER_RUN, TEAM_COUNTS, type PerRun } from '../../../shared/classlive/rocket';
 import type { RocketPublic } from '../../../shared/classlive/rocketServer';
+import { useEdgeChoice } from './EdgeChoice';
 import { painted } from './paintedArt';
 import './rocket.css';
 
@@ -17,6 +18,7 @@ export function RocketCard({ busy, hostOk, onOpen, Timer, Art }: {
   Timer: ComponentType<{ length: number; setLength: (m: number) => void }>;
   Art: ComponentType<{ pic: string | null }>;
 }) {
+  const rocketRun = useEdgeChoice('rocket');
   const [teams, setTeams] = useState<number>(DEFAULT_TEAMS);
   const [perRun, setPerRun] = useState<PerRun>(DEFAULT_PER_RUN);
   const [length, setLength] = useState(0);
@@ -47,7 +49,8 @@ export function RocketCard({ busy, hostOk, onOpen, Timer, Art }: {
         </div>
       </div>
       <Timer length={length} setLength={setLength} />
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, teams, perRun })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      {rocketRun.node}
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, teams, perRun, ...rocketRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }

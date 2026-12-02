@@ -715,7 +715,8 @@ export async function mutate<T>(sv: ClassLiveServices, room: number, step: Step<
       if (s.edge && sv.edge) {
         // The Cloudflare room learns who is a ghost and who the server moved (instead of classlive_place).
         try {
-          await sv.edge.sync(room, edgeSync(room, s, startedAt, places));
+          // With the room view, which the room sends every pupil's device at once (C4).
+          await sv.edge.sync(room, { ...edgeSync(room, s, startedAt, places), rv: roomView(s, startedAt, now), rvn: version + 1 });
         } catch {
           console.error(`classlive: edge sync for room ${room} failed`);
         }
