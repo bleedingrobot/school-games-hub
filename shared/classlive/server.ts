@@ -57,12 +57,12 @@ import { rocketPublic, rocketStep, type RocketPlayer, type RocketPublic } from '
 import { jailPublic, jailStep, type JailPlayer, type JailPublic } from './jailServer';
 import { advanceStand, joinStand, newStand, standDeadline, standDone, standGo, standLevelOf, thinkOf, type StandEvent, type StandGame } from './stand';
 import { standPlayer, standPublic, standStep, type StandPlayer, type StandPublic } from './standServer';
-import { addHolder, cluesOnOf, headsUpDeadline, huLevelOf, huTeamsOf, newHeadsUp, openHeadsUp, settleHeadsUp, settleHeadsUpTeams, turnOf, type HeadsUpEvent, type HeadsUpGame } from './headsup';
+import { addHolder, cluesOnOf, headsUpDeadline, huLengthOf, huLevelOf, makeTeams, newHeadsUp, settleHeadsUp, startHeadsUp, type HeadsUpEvent, type HeadsUpGame } from './headsup';
 import { headsUpPublic, headsUpStep, type HeadsUpPlayer, type HeadsUpPublic } from './headsupServer';
 
 export const ACTIVITIES = ['stars', 'serpent', 'mural', 'corners', 'shark', 'ghost', 'clash', 'thrones', 'lava', 'crew', 'relay', 'jail', 'mingle', 'rocket', 'stand', 'headsup'] as const;
 export type Activity = (typeof ACTIVITIES)[number];
-export const LENGTHS = [0, 2, 3, 5, 10, 15] as const;
+export const LENGTHS = [0, 2, 3, 4, 5, 10, 15] as const;
 export const ACTIVITY_NAMES: Record<Activity, string> = { stars: 'Star Web', serpent: 'Serpent Chain', mural: 'Mystery Mural', corners: 'Four Corners', shark: 'Shark Bay', ghost: 'Ghost Tag', clash: 'Colour Clash', thrones: 'Musical Thrones', lava: 'Floor is Lava', crew: 'Glitches', relay: 'Toon Flap Relay', jail: 'Real-life Four Corners', mingle: 'Maths Mingle', rocket: 'Rocket Relay', stand: 'Stand Up If', headsup: 'Heads Up Numbers' };
 
 export interface LivePlayer {
@@ -752,7 +752,8 @@ const canUse = (row: RoomRow, me: { classId: string; schoolId: number }) =>
 /** A new session from the teacher's choices, or a refusal. */
 export function newSession(body: Record<string, unknown>, seed: number, random: () => number): Session | string {
   const activity = ACTIVITIES.find((a) => a === body.activity) ?? 'stars';
-  const lengthMin = (LENGTHS as readonly number[]).includes(body.length as number) ? (body.length as number) : 0;
+  // Heads Up Numbers always has a timer: 2 to 5 minutes (James, 2 Dec 2026).
+  const lengthMin = activity === 'headsup' ? huLengthOf(body.length) : (LENGTHS as readonly number[]).includes(body.length as number) ? (body.length as number) : 0;
   let game: Game;
   if (activity === 'stars') {
     const own = anchorOf(Number(body.x), Number(body.y));
@@ -788,8 +789,8 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
     // Rocket Relay (docs/ROCKET-PLAN.md): teams are dealt from the class list when the room opens.
     game = newRocket([], teamCountOf(body.teams), perRunOf(body.perRun), random);
   } else if (activity === 'headsup') {
-    // Heads Up Numbers (docs/HEADSUP-PLAN.md): teams are dealt from the class list when the room opens.
-    game = newHeadsUp([], huTeamsOf(body.teams), huLevelOf(body.level), turnOf(body.turn), cluesOnOf(body.cluesOn), random);
+    // Heads Up Numbers (docs/HEADSUP-PLAN.md): pupils join, then the teacher makes teams from whoever joined.
+    game = newHeadsUp(huLevelOf(body.level), cluesOnOf(body.cluesOn));
   } else if (activity === 'stand') {
     // Stand Up If (docs/STAND-PLAN.md): every pupil on their own iPad.
     game = newStand(standLevelOf(body.level), thinkOf(body.think));
@@ -875,18 +876,6 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
       if (roster.length < 2) return no(400, 'Rocket Relay needs at least 2 pupils in the class.');
       session.game = newRocket(roster, teamCountOf(body.teams), perRunOf(body.perRun), () => sv.random());
     }
-    if (session.game.kind === 'headsup' && body.where === 'lobby') {
-      const g = session.game;
-      session.game = openHeadsUp(huTeamsOf(body.teams), g.level, g.turnSec, g.cluesOn);
-    } else if (session.game.kind === 'headsup') {
-      // Heads Up Numbers: teams from the whole class list (one iPad a team).
-      const pupils = sv.classPupils ? await sv.classPupils(classId) : [];
-      if (pupils === 'busy') return busy();
-      const roster = pupils.slice(0, ROSTER_MAX).map((p) => ({ id: p.id, name: p.name.slice(0, 40) }));
-      if (roster.length < 2) return no(400, 'Heads Up Numbers needs at least 2 pupils in the class.');
-      const g = session.game;
-      session.game = newHeadsUp(roster, huTeamsOf(body.teams), g.level, g.turnSec, g.cluesOn, () => sv.random());
-    }
     // James can still pick the school server for a game, to compare (body.edge false).
     if (body.edge !== false && sv.edge?.allowed(who, session.activity)) session.edge = true;
     // One live game at a time, of any kind (James, 26 Nov 2026 NZ: the database stalled with two classes on).
@@ -915,7 +904,7 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
     return ok({ room: id, screen: change.screen, now: sv.now() });
   }
 
-  if (action === 'view' || action === 'start' || action === 'end' || action === 'spotlight' || action === 'reveal' || action === 'padmusic' || action === 'crew' || action === 'jailfree' || action === 'standgo') {
+  if (action === 'view' || action === 'start' || action === 'end' || action === 'spotlight' || action === 'reveal' || action === 'padmusic' || action === 'crew' || action === 'jailfree' || action === 'standgo' || action === 'huteams') {
     const room = readRoom(body.room);
     if (!room) return no(400, "That room couldn't be found.");
     const row = await sv.loadRoom(room);
@@ -933,13 +922,22 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
       if (action === 'start') {
         if (s.state !== 'lobby') return { refuse: no(409, 'It has already started.', 'not-now') };
         // A lobby game of teams: the teams are whoever typed the code.
-        if (s.lobby && (s.game.kind === 'rocket' || s.game.kind === 'headsup')) {
+        if (s.lobby && s.game.kind === 'rocket') {
           if (s.game.roster.length < 2) return { refuse: no(409, `${ACTIVITY_NAMES[s.activity]} needs at least 2 pupils. They join with the code.`, 'few') };
-          if (s.game.kind === 'rocket') settleRocket(s.game, () => sv.random());
-          else settleHeadsUpTeams(s.game, () => sv.random());
+          settleRocket(s.game, () => sv.random());
         }
+        // Heads Up Numbers: the teacher makes the teams first, so the holders know to keep their devices.
+        if (s.game.kind === 'headsup' && !s.game.made) return { refuse: no(409, 'Tap Make teams first.', 'teams') };
         startGame(s, sv.now());
-        return { reply: null, events: [{ type: 'start', t: 0 }], startedAt: sv.now() };
+        const firsts = s.game.kind === 'headsup' ? startHeadsUp(s.game, 0) : [];
+        return { reply: null, events: [{ type: 'start', t: 0 }, ...firsts], startedAt: sv.now() };
+      }
+      if (action === 'huteams') {
+        // Heads Up Numbers' Make teams: teams of about 4 from whoever joined; fixed from then on.
+        if (s.game.kind !== 'headsup' || s.state !== 'lobby') return { refuse: no(409, 'Not now.', 'not-now') };
+        if (s.game.made) return { reply: null, events: [] };
+        if (!makeTeams(s.game, () => sv.random())) return { refuse: no(409, 'At least 2 pupils need to join first.', 'few') };
+        return { reply: null, events: [], players: s.order };
       }
       if (action === 'reveal') {
         // First press: stop flipping, time to guess. Second press (or the guessing's end): show it and finish.
@@ -1066,7 +1064,8 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
         s.players[who] = { id: who, name: me.name, joinedAt: t, colour: s.order.length % 12 };
         joinGame(s.game, who, s.order.length);
         s.order.push(who);
-        if (s.lobby) listPupil(s.game, { id: who, name: me.name.slice(0, 40) });
+        // Heads Up Numbers makes its teams from whoever joined, lobby game or not.
+        if (s.lobby || s.game.kind === 'headsup') listPupil(s.game, { id: who, name: me.name.slice(0, 40) });
         return { reply: null, events: [{ type: 'join', t, pupil: who }] };
       });
       if ('refuse' in done) return done.refuse;
@@ -1111,7 +1110,7 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
       return cur.session.state === 'live' ? out : withRoom(out);
     }
     if (cur.session.game.kind === 'headsup' && (action === 'ask' || action === 'play')) {
-      const out = await headsUpStep({ sv, mutate, nextQuestion, roomView, ok, no, busy, maxAnswerMs: MAX_ANSWER_MS, maxPlayers: MAX_PLAYERS }, cur, body);
+      const out = await headsUpStep({ sv, mutate, nextQuestion, roomView, ok, no, busy, maxAnswerMs: MAX_ANSWER_MS, maxPlayers: MAX_PLAYERS }, cur, who, body);
       return cur.session.state === 'live' ? out : withRoom(out);
     }
     if (cur.session.game.kind === 'rocket' && (action === 'ask' || action === 'answer' || action === 'play')) {

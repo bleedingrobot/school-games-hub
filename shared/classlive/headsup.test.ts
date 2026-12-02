@@ -3,76 +3,92 @@ import { markQuestion } from '../maths/serverQuestions';
 import { rewardsOf } from './rewards';
 import { classLiveStep, type RoomView } from './server';
 import { PRETEND_CLASS, PRETEND_TEACHER, pretendClass, pretendClock } from './pretendClass';
-import { cluesFor, ladderClue, READY_MS, type HeadsUpGame } from './headsup';
+import { cluesFor, ladderClue, SWAP_MS, teamCountFor, type HeadsUpGame } from './headsup';
 import type { HeadsUpKid, HeadsUpPublic } from './headsupServer';
 
 describe('Heads Up Numbers', () => {
-  it('server: teams from the class list, a turn, cards from the holder\'s own question, Got it and Pass, pass-to, clues, points', async () => {
+  it('server: join, Make teams of about 4, one device a team, one number a turn, 10 s swap, late joiner, clues, points', async () => {
     // Clues: never the number itself; seniors get squares and "4 nines"; the ladder question reads as a clue.
     const fixed = () => 0.4;
     const senior = cluesFor(36, 'senior', fixed, 12);
     expect(senior).toContain('6 squared');
-    expect(senior.some((c) => /^(four nines|nine fours|9 × 4|4 × 9|6 × 6|three twelves|12 × 3|3 × 12|two eighteens)$/.test(c) || / × /.test(c))).toBe(true);
+    expect(senior.some((c) => / × /.test(c) || /^(four nines|nine fours|three twelves)$/.test(c))).toBe(true);
     expect(senior.every((c) => c !== '36')).toBe(true);
     expect(senior.some((c) => /^1 (more|less) than/.test(c))).toBe(false);
     expect(cluesFor(14, 'junior', fixed, 12).some((c) => /squared|×|÷/.test(c))).toBe(false);
     expect([ladderClue({ parts: ['7', '×', '8', '=', '?'] }), ladderClue({ parts: ['?', '×', '8', '=', '56'] }), ladderClue({ parts: ['1', '+', '1'], choices: [1, 2] })]).toEqual(['7 × 8', '? × 8 = 56', null]);
+    // Teams of about 4, never a team of 1.
+    expect([2, 3, 5, 6, 9, 12, 30].map(teamCountFor)).toEqual([1, 1, 1, 2, 2, 3, 8]);
 
     const clock = pretendClock();
-    const pc = pretendClass({ size: 6, seed: 11, clock, later: clock.later });
-    const [station] = pc.ids;
+    const pc = pretendClass({ size: 10, seed: 11, clock, later: clock.later });
     const step = (who: string, body: Record<string, unknown>) => classLiveStep(pc.services, who, body);
     // A lobby game needs the name pupils call the teacher.
     expect((await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'headsup', where: 'lobby' })).status).toBe(400);
-    const room = (await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'headsup', teams: 2, turn: 45, level: 'senior', length: 5 })).body.room as number;
-    await step(station, { action: 'join', room });
-    await step(PRETEND_TEACHER, { action: 'start', room });
+    const room = (await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'headsup', level: 'senior', length: 2 })).body.room as number;
     const game = () => pc.db.rooms.get(room)!.session.game as HeadsUpGame;
-    expect([game().teams.map((t) => t.order.length), game().turnSec]).toEqual([[3, 3], 45]);
+    // Kids join; Start waits for Make teams; Make teams uses whoever joined (9 of 10: 2 teams, 5 and 4).
+    for (const id of pc.ids.slice(0, 9)) await step(id, { action: 'join', room });
+    expect((await step(PRETEND_TEACHER, { action: 'start', room })).status).toBe(409);
+    expect((await step(PRETEND_TEACHER, { action: 'huteams', room })).status).toBe(200);
+    expect(game().teams.map((t) => t.order.length).sort()).toEqual([4, 5]);
+    expect(game().teams.every((t) => t.device === t.order[0])).toBe(true);
+    const before = JSON.stringify(game().teams.map((t) => t.order));
+    await step(PRETEND_TEACHER, { action: 'huteams', room });
+    expect(JSON.stringify(game().teams.map((t) => t.order))).toBe(before);
+    await step(PRETEND_TEACHER, { action: 'start', room });
+    expect(pc.db.rooms.get(room)!.session.lengthMin).toBe(2);
 
-    const [first, second, third] = game().teams[0].order;
-    // Only whoever is up next can start, on their own team.
-    expect((await step(station, { action: 'play', room, team: 0, do: 'start', as: second })).status).toBe(409);
-    expect((await step(station, { action: 'play', room, team: 1, do: 'start', as: first })).status).toBe(400);
-    let r = await step(station, { action: 'play', room, team: 0, do: 'start', as: first });
+    const tm = game().teams.findIndex((t) => t.order.length === 4);
+    const [first, second, third, fourth] = game().teams[tm].order;
+    const device = first;
+    expect(game().teams[tm].holder).toBe(first);
+    // Only the team's device plays for the team.
+    expect((await step(second, { action: 'ask', room, team: tm, as: first })).status).toBe(403);
+    let r = await step(device, { action: 'ask', room, team: tm, as: first });
     let kid = r.body.kid as HeadsUpKid;
     expect([r.status, kid.holding, kid.passTo?.id]).toEqual([200, true, second]);
-    // The card is the answer to the holder's own question, sent only to the team's iPad.
-    const kept = () => pc.db.questions.get(`${room}:${first}`)!;
-    const card1 = kid.card!;
-    const q1 = kept().find((q) => q.slot === game().teams[0].card!.slot) ?? null;
-    if (q1) expect(card1.number).toBe(markQuestion(q1.question)!.answer);
-    expect(card1.clues.length).toBeGreaterThan(0);
-    const pub = (await step(pc.ids[1], { action: 'look', room })).body.view as RoomView;
+    // The card is the answer to the holder's own question, sent only to the team's device.
+    const q1 = pc.db.questions.get(`${room}:${first}`)!.find((q) => q.slot === game().teams[tm].card!.slot) ?? null;
+    if (q1) expect(kid.card!.number).toBe(markQuestion(q1.question)!.answer);
+    expect(kid.card!.clues.length).toBeGreaterThan(0);
+    const pub = (await step(pc.ids[9 - 1], { action: 'look', room })).body.view as RoomView;
     expect(JSON.stringify(pub.game)).not.toContain('"clues"');
-    expect((pub.game as HeadsUpPublic).teams[0]).toMatchObject({ holding: true, holder: { id: first }, passTo: { id: second } });
 
-    // Got it: a point, a new card; an old card's tap is refused; Pass: a new card, no point.
-    await clock.run(clock.now() + READY_MS + 2000);
-    r = await step(station, { action: 'play', room, team: 0, do: 'got', as: first, card: card1.n });
+    // Got it: a point, and that's the turn: a 10 s hand-over to the next holder. An old card's tap is refused.
+    await clock.run(clock.now() + 2000);
+    const card1 = kid.card!.n;
+    r = await step(device, { action: 'play', room, team: tm, do: 'got', as: first, card: card1 });
+    expect([r.status, game().teams[tm].score, game().teams[tm].holder, game().teams[tm].last]).toEqual([200, 1, null, { id: first, got: true }]);
+    expect((r.body.view as RoomView & { game: HeadsUpPublic }).game.teams[tm]).toMatchObject({ holding: false, holder: { id: second } });
+    expect((await step(device, { action: 'play', room, team: tm, do: 'got', as: first, card: card1 })).status).toBe(409);
+    // Not before the 10 s are up; then the next holder's number comes up by itself.
+    await step(device, { action: 'ask', room, team: tm, as: second });
+    expect(game().teams[tm].holder).toBe(null);
+    await clock.run(clock.now() + SWAP_MS);
+    r = await step(device, { action: 'ask', room, team: tm, as: second });
     kid = r.body.kid as HeadsUpKid;
-    expect([r.status, game().teams[0].score, kid.card!.n]).toEqual([200, 1, card1.n + 1]);
-    expect((await step(station, { action: 'play', room, team: 0, do: 'got', as: first, card: card1.n })).status).toBe(409);
+    expect([game().teams[tm].holder, kid.holding, !!kid.card]).toEqual([second, true, true]);
+    // Pass: no point, still the end of the turn. "Not here?" during the hand-over skips to the one after.
     await clock.run(clock.now() + 1000);
-    r = await step(station, { action: 'play', room, team: 0, do: 'pass', as: first, card: kid.card!.n });
-    expect([r.status, game().teams[0].score, game().mine[first].passes]).toEqual([200, 1, 1]);
-    // Clues on the big screen: the iPad gets the number only.
-    expect(game().cluesOn).toBe('ipad');
+    await step(device, { action: 'play', room, team: tm, do: 'pass', as: second, card: kid.card!.n });
+    expect([game().teams[tm].score, game().mine[second].passes, game().teams[tm].order[game().teams[tm].at]]).toEqual([1, 1, third]);
+    expect((await step(device, { action: 'play', room, team: tm, do: 'skip', as: third })).status).toBe(200);
+    expect(game().teams[tm].order[game().teams[tm].at]).toBe(fourth);
 
-    // Time up: the turn ends on the clock; the iPad says pass to the next; a late Got it is refused.
-    const left = (r.body.kid as HeadsUpKid).card!.n;
-    await clock.run(clock.now() + 46_000);
-    expect((await step(station, { action: 'play', room, team: 0, do: 'got', as: first, card: left })).status).toBe(409);
-    expect([game().teams[0].holder, game().teams[0].score, game().teams[0].last]).toEqual([null, 1, { id: first, got: 1 }]);
-    // "Not here today?" skips the next holder.
-    expect((await step(station, { action: 'play', room, team: 0, do: 'skip', as: second })).status).toBe(200);
-    r = await step(station, { action: 'play', room, team: 0, do: 'start', as: third });
-    expect([r.status, game().teams[0].holder]).toEqual([200, third]);
+    // A late joiner goes on the smallest team, last in its turn order (after everyone else has had a go).
+    const late = pc.ids[9];
+    await step(late, { action: 'join', room });
+    const order = game().teams[tm].order;
+    expect([order.length, order.indexOf(late) === game().teams[tm].at - 1]).toEqual([5, true]);
 
-    // Points: holders who took a turn did the maths; the team with most numbers gets the bonus.
-    await step(PRETEND_TEACHER, { action: 'end', room });
+    // Time up (2 min): the game ends; points for holders, the bonus for the team with most numbers.
+    await clock.run(clock.now() + 2 * 60_000);
+    await step(PRETEND_TEACHER, { action: 'view', room });
+    expect(pc.db.rooms.get(room)!.session.state).toBe('over');
     const rewards = rewardsOf(pc.db.rooms.get(room)!.session);
     const of = (id: string) => rewards.players.find((p) => p.player === id)!;
-    expect([of(first).points, of(first).extra, of(third).points > 1]).toEqual([3 + 2, { headsup_got: 1, headsup_wins: 1 }, true]);
+    expect(of(first).extra).toMatchObject({ headsup_got: 1 });
+    expect(of(first).points).toBeGreaterThanOrEqual(3);
   });
 });

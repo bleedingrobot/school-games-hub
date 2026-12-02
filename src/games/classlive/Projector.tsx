@@ -452,7 +452,7 @@ export function Projector({ link, classId, className, sound, onShowdown }: {
       {screen && game && state === 'lobby' && room && (
         showHow
           ? <HowTo game={game} players={screen.players} muted={sound.muted} onPlay={() => { setShowHow(false); void act({ action: 'start', room }); }} onBack={() => setShowHow(false)} />
-          : <Lobby screen={screen} game={game} className={className} onStart={() => setShowHow(true)} />
+          : <Lobby screen={screen} game={game} className={className} onStart={() => setShowHow(true)} onTeams={() => void act({ action: 'huteams', room })} />
       )}
 
       {screen && serpent && (state === 'live' || state === 'over') && (
@@ -905,7 +905,7 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boo
           <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk || !!chosenLock} onClick={() => onOpen('shark', { length: bLength, run: bRun, ...(bBay === 'any' ? {} : { map: bBay }), ...sharkRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
         </section>
         )}
-        {pick === 'headsup' && <HeadsUpCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('headsup', body)} Timer={TimerChips} Art={CardArt} />}
+        {pick === 'headsup' && <HeadsUpCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('headsup', body)} Art={CardArt} />}
         {pick === 'stand' && <StandCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('stand', body)} Timer={TimerChips} Art={CardArt} />}
         {pick === 'rocket' && <RocketCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('rocket', body)} Timer={TimerChips} Art={CardArt} />}
         {pick === 'mingle' && <MingleCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('mingle', body)} Timer={TimerChips} Art={CardArt} />}
@@ -992,11 +992,13 @@ function Chip({ p, i }: { p: ScreenView['people'][number]; i: number }) {
   );
 }
 
-function Lobby({ screen, game, className, onStart }: { screen: ScreenView; game: ScreenView['game']; className?: string; onStart: () => void }) {
+function Lobby({ screen, game, className, onStart, onTeams }: { screen: ScreenView; game: ScreenView['game']; className?: string; onStart: () => void; onTeams: () => void }) {
   const n = screen.people.length;
   // Open in the lobby: everyone types the code (no pop-up), and the real-life team games need 2 pupils to start.
   const byCode = !!screen.lobby;
-  const tooFew = byCode && (game.kind === 'rocket' || game.kind === 'headsup') && n < 2;
+  const tooFew = ((byCode && game.kind === 'rocket') || game.kind === 'headsup') && n < 2;
+  // Heads Up Numbers: Make teams first (from whoever joined), then Start.
+  const needTeams = game.kind === 'headsup' && !game.made;
   const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} />) : <MuralLobbyHead />;
   return (
     <div className={`cl-lobby ${game.kind === 'serpent' ? 'cl-lobby--serpent' : ''}`}>
@@ -1008,7 +1010,9 @@ function Lobby({ screen, game, className, onStart }: { screen: ScreenView; game:
       <div className="cl-crowd" style={{ ['--k' as string]: Math.max(1.9, Math.min(3.6, 4 - n * 0.06)) }}>
         {screen.people.map((pp, i) => <Chip key={pp.id} p={pp} i={i} />)}
       </div>
-      <button type="button" className="cl-btn cl-btn--go cl-btn--big" disabled={tooFew} title={tooFew ? 'At least 2 pupils need to join with the code first' : undefined} onClick={onStart}>Start</button>
+      {needTeams
+        ? <button type="button" className="cl-btn cl-btn--go cl-btn--big" disabled={tooFew} title={tooFew ? 'At least 2 pupils need to join first' : undefined} onClick={onTeams}>👥 Make teams</button>
+        : <button type="button" className="cl-btn cl-btn--go cl-btn--big" disabled={tooFew} title={tooFew ? 'At least 2 pupils need to join with the code first' : undefined} onClick={onStart}>Start</button>}
     </div>
   );
 }

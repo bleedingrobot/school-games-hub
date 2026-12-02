@@ -1,18 +1,19 @@
 /**
- * Heads Up Numbers' part of the Class Live server (docs/HEADSUP-PLAN.md). Each team has one iPad (any device that joined
- * the room, set to a team); it sends steps `as` the holder whose turn it is, with `team`. The holder need not have
- * joined: when their turn starts they join the room on that iPad, so their points and maths go to them.
+ * Heads Up Numbers' part of the Class Live server (docs/HEADSUP-PLAN.md). Pupils join on their own devices; the teacher
+ * makes the teams, and each team's first holder keeps their device: it is the team's, and only it may play for the team
+ * (sending steps `as` whoever holds it now, with `team`, so points and maths go to the holder).
  *
- * Steps (all with `as` and `team`): `play {do: 'start' | 'skip'}`, `play {do: 'got' | 'pass', card}`, `ask` (the card
- * now, or a new one). A card's number is the answer to the holder's own ladder question; only the team's iPad is sent it.
- * server.ts hands in its helpers (JailKit), so this file only imports types from it.
+ * Steps (all with `as` and `team`): `play {do: 'got' | 'pass', card}` (one number a turn: then the device is handed on),
+ * `play {do: 'skip'}` (whoever it's being passed to isn't here), `ask` (the card now, or a new one; also starts a turn
+ * whose 10 s hand-over is done). A card's number is the answer to the holder's own ladder question; only the team's
+ * device is sent it. server.ts hands in its helpers (JailKit), so this file only imports types from it.
  */
 import { liveNames } from '../liveNames';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import type { JailKit } from './jailServer';
 import type { RoomRow, Session, StepReply } from './server';
 import {
-  cluesFor, fitNumber, MORE_CLUES, sameClue, headsUpWinner, holderOf, HU_TEAMS, ladderClue, madeNumber, passToOf, settleHeadsUp, skipHolder, startTurn, tapCard, dealCard,
+  cluesFor, fitNumber, MORE_CLUES, sameClue, headsUpWinner, holderOf, HU_TEAMS, ladderClue, madeNumber, passToOf, settleHeadsUp, skipHolder, tapCard, dealCard,
   type CluesOn, type HeadsUpCard, type HeadsUpGame, type HeadsUpLevel,
 } from './headsup';
 
@@ -23,26 +24,30 @@ export interface HeadsUpPublicTeam {
   colour: string;
   score: number;
   size: number;
-  /** Holding now (`holding`), or up next. */
+  /** Holding now (`holding`), or being passed the device. */
   holder: Who;
   holding: boolean;
-  /** Session time the holder's turn ends. */
-  turnEnd: number | null;
-  got: number;
-  /** Cards dealt to the team so far (a team iPad asks again when it changes). */
+  /** Session time the hand-over ends (the next number comes up), or null. */
+  swapEnd: number | null;
+  /** Cards dealt to the team so far (the team's device asks again when it changes). */
   cards: number;
-  /** Who the iPad goes to after this holder. */
+  /** Who the device goes to after this holder. */
   passTo: Who;
-  last: { name: string; got: number } | null;
+  last: { name: string; got: boolean } | null;
   order: { id: string; name: string }[];
+  /** Whose device is the team's (the first holder's). */
+  device: Who;
 }
 
 /** What pupils of the class may read: teams, who holds and scores. Never a card's number or clues. */
 export interface HeadsUpPublic {
   kind: 'headsup';
   level: HeadsUpLevel;
-  turnSec: number;
   cluesOn: CluesOn;
+  /** The teacher has made the teams. */
+  made: boolean;
+  /** Everyone who joined (before the teams are made). */
+  joined: { id: string; name: string }[];
   teams: HeadsUpPublicTeam[];
 }
 
@@ -56,8 +61,6 @@ export interface HeadsUpKid {
   name: string;
   team: number;
   holding: boolean;
-  turnEnd: number | null;
-  got: number;
   /** The number and clues (clues left out when they show on the big screen). */
   card: { n: number; number: number; ladder: string | null; clues: string[] } | null;
   passTo: Who;
@@ -69,12 +72,14 @@ export function headsUpPublic(g: HeadsUpGame): HeadsUpPublic {
   const names = rosterNames(g);
   const who = (id: string | null): Who => (id ? { id, name: names[id] ?? 'A player' } : null);
   return {
-    kind: 'headsup', level: g.level, turnSec: g.turnSec, cluesOn: g.cluesOn,
+    kind: 'headsup', level: g.level, cluesOn: g.cluesOn, made: g.made,
+    joined: g.roster.map((p) => ({ id: p.id, name: names[p.id] ?? 'A player' })),
     teams: g.teams.map((t, i) => ({
       name: HU_TEAMS[i % HU_TEAMS.length].name, colour: HU_TEAMS[i % HU_TEAMS.length].colour, score: t.score, size: t.order.length,
-      holder: who(holderOf(t)), holding: t.holder !== null, turnEnd: t.turnEnd, got: t.got, cards: t.cards, passTo: who(passToOf(t)),
+      holder: who(holderOf(t)), holding: t.holder !== null, swapEnd: t.swapEnd, cards: t.cards, passTo: who(passToOf(t)),
       last: t.last ? { name: names[t.last.id] ?? 'A player', got: t.last.got } : null,
       order: t.order.map((id) => ({ id, name: names[id] ?? 'A player' })),
+      device: who(t.device),
     })),
   };
 }
@@ -87,24 +92,16 @@ function kidOf(g: HeadsUpGame, team: number, id: string): HeadsUpKid {
   const holding = t?.holder === id;
   const pass = t ? passToOf(t) : null;
   return {
-    id, name: names[id] ?? 'A player', team, holding, turnEnd: holding ? t.turnEnd : null, got: holding ? t.got : 0,
+    id, name: names[id] ?? 'A player', team, holding,
     card: holding ? cardFor(g, t.card) : null, passTo: pass ? { id: pass, name: names[pass] ?? 'A player' } : null,
   };
 }
 
-function joinFor(s: Session, g: HeadsUpGame, kid: string, t: number) {
-  if (s.players[kid]) return;
-  const p = g.roster.find((x) => x.id === kid);
-  if (!p) return;
-  s.players[kid] = { id: kid, name: p.name, joinedAt: t, colour: s.order.length % 12 };
-  s.order.push(kid);
-}
-
 const WORDS: Record<string, string> = {
-  team: 'Pick your team.', not_you: "It isn't their turn yet.", not_now: 'Their turn is over. Pass the iPad on!', old_card: 'That number has gone.', too_soon: 'One at a time!',
+  team: 'That team could not be found.', not_you: "It isn't their turn yet.", not_now: 'Their turn is over. Pass it on!', old_card: 'That number has gone.', too_soon: 'One at a time!',
 };
 
-export async function headsUpStep(k: JailKit, cur: RoomRow, body: Record<string, unknown>): Promise<StepReply> {
+export async function headsUpStep(k: JailKit, cur: RoomRow, who: string, body: Record<string, unknown>): Promise<StepReply> {
   const { sv, mutate, ok, no, busy } = k;
   const room = cur.id;
   const s0 = cur.session;
@@ -112,8 +109,10 @@ export async function headsUpStep(k: JailKit, cur: RoomRow, body: Record<string,
   if (s0.state !== 'live') return no(409, s0.state === 'lobby' ? 'Wait for the start!' : 'This one has finished.', s0.state);
   const g0 = s0.game;
   const team = body.team;
-  if (!Number.isInteger(team) || !g0.teams[team as number]) return no(400, 'Pick your team.', 'team');
+  if (!Number.isInteger(team) || !g0.teams[team as number]) return no(400, 'That team could not be found.', 'team');
   const tm = team as number;
+  // Only the team's device (the first holder's) shows numbers and plays for the team.
+  if (g0.teams[tm].device !== who) return no(403, 'Put your device down. Your team uses one device.', 'device');
   const kid = body.as;
   if (typeof kid !== 'string' || !g0.teams[tm].order.includes(kid)) return no(400, 'That player is not on this team.', 'who');
   const reply = (s: Session, startedAt: number | null, extra: Record<string, unknown> = {}) =>
@@ -146,33 +145,28 @@ export async function headsUpStep(k: JailKit, cur: RoomRow, body: Record<string,
   };
 
   if (body.action === 'ask') {
-    const g = s0.game;
-    const tt = g.teams[tm];
-    if (tt.holder !== kid || tt.card || (tt.turnEnd !== null && cur.startedAt !== null && sv.now() - cur.startedAt >= tt.turnEnd)) return reply(s0, cur.startedAt);
+    // The holder now with no card, or the next holder once their hand-over is done (deal starts their turn first).
+    const tt = s0.game.teams[tm];
+    const st = cur.startedAt === null ? 0 : sv.now() - cur.startedAt;
+    const due = tt.holder === null && tt.swapEnd !== null && st >= tt.swapEnd && holderOf(tt) === kid;
+    if (!due && (tt.holder !== kid || tt.card)) return reply(s0, cur.startedAt);
     return deal(cur);
   }
 
   if (body.action !== 'play') return no(400, "That couldn't be read.");
   const what = body.do;
-  if (what === 'start' || what === 'skip') {
+  if (what === 'skip') {
     const done = await mutate(sv, room, (s, t) => {
       if (s.state !== 'live' || s.game.kind !== 'headsup') return { refuse: no(409, 'This one has finished.', 'over') };
       const g = s.game;
-      if (what === 'skip') {
-        const ended = settleHeadsUp(g, t);
-        const tt = g.teams[tm];
-        if (holderOf(tt) !== kid || tt.holder !== null) return ended.length ? { reply: null, events: ended } : { refuse: no(409, "It isn't their turn now.", 'not_you') };
-        return { reply: null, events: [...ended, ...skipHolder(g, tm, t)] };
-      }
-      if (!s.players[kid] && s.order.length >= k.maxPlayers) return { refuse: no(409, 'This room is full.', 'full') };
-      const out = startTurn(g, tm, kid, t);
-      if (!out.ok) return { refuse: no(409, WORDS[out.reason], out.reason) };
-      joinFor(s, g, kid, t);
-      return { reply: null, events: out.events, players: [kid] };
+      const ended = settleHeadsUp(g, t);
+      const tt = g.teams[tm];
+      if (holderOf(tt) !== kid || tt.holder !== null) return ended.length ? { reply: null, events: ended } : { refuse: no(409, "It isn't their turn now.", 'not_you') };
+      const skipped = skipHolder(g, tm, t);
+      return skipped.length || ended.length ? { reply: null, events: [...ended, ...skipped] } : { refuse: no(409, 'Nobody else to pass to.', 'not_now') };
     });
     if ('refuse' in done) return done.refuse;
-    if (what === 'skip') return reply(done.session, done.row.startedAt);
-    return deal({ ...done.row, session: done.session });
+    return reply(done.session, done.row.startedAt);
   }
 
   if (what !== 'got' && what !== 'pass') return no(400, "That couldn't be read.");
@@ -203,8 +197,6 @@ export async function headsUpStep(k: JailKit, cur: RoomRow, body: Record<string,
       // The maths records are a bonus.
     }
   }
-  const g = done.session.game as HeadsUpGame;
-  if (g.teams[tm].holder === kid && !g.teams[tm].card) return deal({ ...done.row, session: done.session });
   return reply(done.session, done.row.startedAt);
 }
 
