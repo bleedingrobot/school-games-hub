@@ -20,6 +20,7 @@ import { useSound } from '../sound';
 import { TrophyWonLine } from '../trophies/TrophyWonLine';
 import { backdrop } from './art';
 import { Celebration } from './Celebration';
+import { ChestWaiting } from './ChestWaiting';
 import { HubButtons } from './HubButtons';
 import { Ring } from './Ring';
 import { factLine, SpeedSet, type SpeedAnswer } from './SpeedSet';
@@ -318,6 +319,7 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
                     </button>
                   ))}
                 </div>
+                {live && <ChestWaiting watch={saves} />}
                 <Picks view={view} mode={mode} busy={screen.kind === 'loading'} onStep={() => void begin('step')} onChoose={(pick) => setScreen({ kind: 'choose', pick })} />
                 {ladder && <MyLadderPanel ladder={ladder} />}
               </>

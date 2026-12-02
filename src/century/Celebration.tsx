@@ -44,7 +44,7 @@ export function Celebration({ checkpoint, answered, onClose }: { checkpoint: num
         </div>
         <p className="cc-hundred__big">💯 {words.big}</p>
         <p className="cc-hundred__line">{words.line}</p>
-        <p className="cc-hundred__small">{answered} questions today. A Century Chest is waiting in My rewards on your profile!</p>
+        <p className="cc-hundred__small">{answered} questions today. A Century Chest is waiting for you on the Century Club page!</p>
         <button type="button" className="cc-btn cc-btn--go" onClick={onClose} autoFocus>
           Woohoo!
         </button>
