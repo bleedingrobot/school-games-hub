@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { QUICK_LOOKS_ID, QUICK_LOOKS_NAME } from '../foundational/config';
+import { centuryDot, weekTotal, type CenturyWeek } from '../../data/centuryTeacher';
 import { firstTryWords, type CellState } from './state';
 
 export interface ProgressColumn {
@@ -97,7 +98,28 @@ function Cell({ col, cell, pupil, classId }: { col: ProgressColumn; cell: CellSt
   );
 }
 
-export function ProgressTable({ classId, columns, rows }: { classId: string; columns: ProgressColumn[]; rows: ProgressRow[] }) {
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+/** Century Club this school week: five dots (● reached 100, ◐ answered some, ○ none) and the questions answered. */
+function CenturyCell({ week, name }: { week: CenturyWeek | undefined; name: string }) {
+  const w: CenturyWeek = week ?? { days: [0, 0, 0, 0, 0], done: [false, false, false, false, false] };
+  const total = weekTotal(w);
+  const words = `${name}, Century Club this week: ${WEEKDAYS.map((d, i) => `${d} ${w.done[i] ? '100' : w.days[i] > 0 ? w.days[i] : 'none'}`).join(', ')}. ${total} question${total === 1 ? '' : 's'}`;
+  return (
+    <span className="progress__century" title={words} aria-label={words}>
+      <span className="progress__century-dots" aria-hidden="true">
+        {WEEKDAYS.map((d, i) => (
+          <span key={d} className={w.done[i] ? 'progress__century-dot progress__century-dot--done' : 'progress__century-dot'}>
+            {centuryDot(w.days[i] ?? 0, !!w.done[i])}
+          </span>
+        ))}
+      </span>
+      <span className="progress__n" aria-hidden="true">{total}</span>
+    </span>
+  );
+}
+
+export function ProgressTable({ classId, columns, rows, century }: { classId: string; columns: ProgressColumn[]; rows: ProgressRow[]; century?: Record<string, CenturyWeek> | null }) {
   const [sort, setSort] = useState<SortId>('all');
   const others = columns.filter((c) => c.note);
   const shown = useMemo(
@@ -135,6 +157,7 @@ export function ProgressTable({ classId, columns, rows }: { classId: string; col
               <tr className="progress__groups">
                 <td colSpan={1 + columns.length - others.length} />
                 <th scope="colgroup" colSpan={others.length} className="progress__group">Other games</th>
+                {century && <td />}
               </tr>
             )}
             <tr>
@@ -145,6 +168,12 @@ export function ProgressTable({ classId, columns, rows }: { classId: string; col
                   <span className="progress__steps">{c.note ?? (c.id === QUICK_LOOKS_ID ? `${c.steps} stages` : `${c.steps} steps`)}</span>
                 </th>
               ))}
+              {century && (
+                <th scope="col">
+                  Century Club
+                  <span className="progress__steps">this week</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -159,6 +188,11 @@ export function ProgressTable({ classId, columns, rows }: { classId: string; col
                     <Cell col={c} cell={r.cells[c.id]} pupil={r} classId={classId} />
                   </td>
                 ))}
+                {century && (
+                  <td data-label="Century Club">
+                    <CenturyCell week={century[r.id]} name={r.name} />
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

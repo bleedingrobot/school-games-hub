@@ -27,6 +27,9 @@ function TrainButtons() {
       <Link className="button button--primary" to="/training?quick=1">
         <span aria-hidden="true">👀</span> Quick looks
       </Link>
+      <Link className="button button--primary" to="/century">
+        <span aria-hidden="true">💯</span> 25 in Century Club
+      </Link>
     </div>
   );
 }
@@ -39,7 +42,7 @@ export function TrainFirstScreen() {
       </div>
       <h1 id="train-first-title">Training first!</h1>
       <div className="coming-soon__text">
-        <p>Do one training session to open the games. Pick whichever you like.</p>
+        <p>Do one training session, or answer 25 questions in Century Club, to open the games. Pick whichever you like.</p>
         <p>After that, the games stay open for {hoursText()}.</p>
       </div>
       <TrainButtons />

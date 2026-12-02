@@ -50,10 +50,12 @@ const UNITS: Record<string, string> = {
   iron: 'races',
   mine: 'runs',
   starweb: 'skies finished',
+  century: 'days played',
 };
 
 const EXTRA: PulseRow[] = [
   { id: 'quick-looks', name: 'Quick looks', tagline: 'See small numbers at a glance (subitising)', group: 'foundational', game: null, inDevelopment: false, unit: UNITS['quick-looks'] },
+  { id: 'century', name: 'Century Club', tagline: '100 maths ladder questions a day', group: 'practice', game: null, inDevelopment: false, unit: UNITS.century },
   { id: 'training', name: 'Basic facts training', tagline: 'Quick daily practice of the basic facts', group: 'practice', game: null, inDevelopment: false, unit: UNITS.training },
 ];
 
