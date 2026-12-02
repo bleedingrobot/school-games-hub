@@ -1,8 +1,8 @@
-# Ladder 100: plan
+# Century Club (was "Century Club"): plan
 
 **Status: plan OKed by James ("push on", 3 Dec 2026 NZ). Building L1 to L8.**
 
-Working name **Ladder 100**, id `ladder100`. Migration numbers come from `node scripts/migration-numbers.mjs` at build time (it gave `20261203060131` while writing this).
+Name **Century Club** (James, 3 Dec 2026), id `century`. Migration numbers come from `node scripts/migration-numbers.mjs` at build time (it gave `20261203060131` while writing this).
 
 ## The short version
 
@@ -17,10 +17,10 @@ Working name **Ladder 100**, id `ladder100`. Migration numbers come from `node s
 ## Rules this plan keeps (from the hub's guide and James's past choices)
 
 - **Effort, not maths results.** Trophies, boards and titles count questions answered and days practised, never level, speed or score (trophies rule, 13 Nov 2026). Personal speed bests are shown only to the pupil.
-- **No hub points from rewards.** Bonus turns give no points (`EXTRA_TURN_POINTS = 0`); coin pouches never give points; looks are looks. Ladder 100 itself gives a small amount of points inside the shared 40-a-day cap.
+- **No hub points from rewards.** Bonus turns give no points (`EXTRA_TURN_POINTS = 0`); coin pouches never give points; looks are looks. Century Club itself gives a small amount of points inside the shared 40-a-day cap.
 - **Server marks everything** (way A): questions made on the server from a seed, answers marked there, counted there.
 - **Help me = not ticked off** (the existing rule), but the question still counts towards the 100. No half points.
-- This is the first thing that gives rewards in other games for maths practice. The Oct 2026 Training plan said "Training gives no bonuses in games"; that stays true for Training. Ladder 100 is the place for it (James, 2 Dec 2026).
+- This is the first thing that gives rewards in other games for maths practice. The Oct 2026 Training plan said "Training gives no bonuses in games"; that stays true for Training. Century Club is the place for it (James, 2 Dec 2026).
 
 ## Decisions
 
@@ -30,13 +30,13 @@ Working name **Ladder 100**, id `ladder100`. Migration numbers come from `node s
 | Do wrong answers count towards the 100? | Yes, every honest answer counts. Very fast wrong guesses (under 0.8 s, 3 in a row) don't count and lock the pad for a second, like Training. | my pick |
 | Can kids keep going after 100? | Yes, up to 200 a day. 150 and 200 give "Extra mile" badges but no extra chest. | my pick |
 | Streaks: which days count? | School days (Mon to Fri), like Hard workers. A weekend 100 gives a Weekend badge and doesn't break or need the streak. | my pick |
-| Does Ladder 100 count as Training for "Training before games"? | Yes: 25 Ladder 100 questions today opens the games the same as a Training session. | my pick |
+| Does Century Club count as Training for "Training before games"? | Yes: 25 Century Club questions today opens the games the same as a Training session. | my pick |
 | Teacher switch | On for every class from the start, like new games; teacher can turn it off per class. | my pick |
 | Hub points | 2 at 25, 2 at 50, 2 at 75, 4 at 100: 10 a day, inside the 40 cap. Puts the day on Hard workers. | my pick |
 
 ## Screens (mock-ups)
 
-### Home (`/ladder100`, full window, bright gradient sky, ladder climbing up the right side)
+### Home (`/century`, full window, bright gradient sky, ladder climbing up the right side)
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -98,21 +98,21 @@ Working name **Ladder 100**, id `ladder100`. Migration numbers come from `node s
 
 ## What counts
 
-- **Counted answer:** a server-marked answer to a Ladder 100 question, right or wrong, not skipped, not a fast guess (under 0.8 s and wrong).
+- **Counted answer:** a server-marked answer to a Century Club question, right or wrong, not skipped, not a fast guess (under 0.8 s and wrong).
 - Each day row (NZ date): answered, right, speed answered, chill answered, new-skill answered, sets done, checkpoints reached, best flame.
-- **Every answer** goes through `recordMathsAnswers(…, 'ladder100')`, so it moves boxes, the ladder place and the teacher's views exactly like a game answer.
+- **Every answer** goes through `recordMathsAnswers(…, 'century')`, so it moves boxes, the ladder place and the teacher's views exactly like a game answer.
 - Daily save limit 200 counted (more can be answered but not counted, to stop runaway farming).
 
 ## Recognition
 
-### Achievements (group `ladder100`, kept at New Season)
+### Achievements (group `century`, kept at New Season)
 
 | Name | For (pupil words) | Measure | Tiers |
 |---|---|---|---|
 | First Hundred | Do your first daily 100 | `days_100` | 1 |
 | Century Climber | Daily 100 on 5 / 20 / 50 days | `days_100` | 5, 20, 50 |
-| Hundred Club | 100 days of 100 | `days_100` | 100 |
-| Question Mountain | Answer 1,000 / 5,000 / 20,000 Ladder 100 questions | `ladder_answers` | 3 tiers |
+| Century Legend | 100 days of 100 | `days_100` | 100 |
+| Question Mountain | Answer 1,000 / 5,000 / 20,000 Century Club questions | `ladder_answers` | 3 tiers |
 | On a Roll | 3 / 5 / 10 school days in a row | `school_streak` | 3 tiers |
 | Full Week | Daily 100 every school day Monday to Friday | `full_weeks` | 1, 4, 10 |
 | Extra Mile | 150 in one day / 200 in one day | `best_day` | 2 tiers |
@@ -133,7 +133,7 @@ Working name **Ladder 100**, id `ladder100`. Migration numbers come from `node s
 
 | Trophy | How | Repeat |
 |---|---|---|
-| Ladder 100 Medal | A full week of daily 100s | steps (bronze, silver, gold) |
+| Century Club Medal | A full week of daily 100s | steps (bronze, silver, gold) |
 | Century Cup | 20 daily 100s this season | season |
 | Ladder Legend | 100 daily 100s this year | year |
 | Hard Climber | 10 school days in a row | steps |
@@ -148,7 +148,7 @@ Working name **Ladder 100**, id `ladder100`. Migration numbers come from `node s
 | Brain Builder | 50 daily 100s |
 | Rung Runner | 5-day streak |
 | Unstoppable | 20-day streak |
-| Question Crusher | 10,000 Ladder 100 answers |
+| Question Crusher | 10,000 Century Club answers |
 | Speed Spark | 200 Speed sets |
 | Calm Thinker | 200 Chill sets |
 | The Centurion | 100 daily 100s |
@@ -164,7 +164,7 @@ No rank words and nothing that compares pupils, as the titles rule says.
 
 ### How it works
 
-- Each daily 100 gives **one Ladder Chest** (a `quest_rewards` row with `source = 'ladder100'`). It sits in **My rewards** on the profile and in the Ladder 100 page.
+- Each daily 100 gives **one Ladder Chest** (a `quest_rewards` row with `source = 'century'`). It sits in **My rewards** on the profile and in the Century Club page.
 - Opening a chest: the pupil picks **one game**, then one reward for that game from its list below. Same plumbing as quest rewards (`use_quest_reward`).
 - Chests keep (no expiry), but at most **3 unopened** at once, so nobody saves 40 for one game.
 - **Streak unlocks** (5, 10, 20, 50 daily 100s) are given straight away, not picked: these are the ladder-only items marked 🔒 below.
@@ -205,22 +205,22 @@ Legend: 🎟 Bonus Turns Day · 💰 coin pouch · 🎨 look · 🔒 ladder-only
 
 Games with no natural reward (Chess, Checkers, Royal Decree, Glyph Gates, Star Web, Gem Keep, Bond Match, Order Up!, Wormholes, the early-years games, Class Live) get none at the start; a game can be added later by adding a row to the reward list.
 
-Each 🔒 item says on its card in the game: "Ladder 100 reward: do your daily 100 on 20 days". That pulls kids who love one game into practice.
+Each 🔒 item says on its card in the game: "Century Club reward: do your daily 100 on 20 days". That pulls kids who love one game into practice.
 
 ## Teacher view
 
-- **Progress tab:** "Ladder 100" column: days at 100 this week (●●●◐○) and questions this week. Tap for the pupil's days.
+- **Progress tab:** "Century Club" column: days at 100 this week (●●●◐○) and questions this week. Tap for the pupil's days.
 - **Pulse:** counted from its own day table (`pulse_plays` line) and the Games Hub Pulse dashboard row.
-- **Teacher switch** per class (on to start), and the "Training before games" lock accepts 25 Ladder 100 answers.
+- **Teacher switch** per class (on to start), and the "Training before games" lock accepts 25 Century Club answers.
 - Teachers can open it to try it (not counted, like other games' teacher tries).
 
 ## Server and data (sketch)
 
-- Edge function `supabase/functions/ladder100/` (way A, modelled on `marble`): `start` (mode, choice, skill) returns a set of 10 public questions from a seed; `answer` marks one, claims the slot once, saves to the day row, calls `recordMathsAnswers(…, 'ladder100')` in batches.
+- Edge function `supabase/functions/century/` (way A, modelled on `marble`): `start` (mode, choice, skill) returns a set of 10 public questions from a seed; `answer` marks one, claims the slot once, saves to the day row, calls `recordMathsAnswers(…, 'century')` in batches.
 - Questions: `makeFocusPack` with a one-skill or past-skills focus (`FocusSpec {skills, onlyThese: true}`); Speed only gives timed keys; "Mix my weakest" uses review pools.
-- Tables: `ladder100_questions` (private), `ladder100_days(player, day, answered, right, speed, chill, newsk, past, sets_speed, sets_chill, best_flame, checkpoints, done_at)`, `ladder100_totals(player, …)` for streaks and measures.
-- `hub_games` row with `counts_fn`, `rules_fn`, `switch_column`; achievements via `game_progress_changed`; trophies by trigger on `ladder100_days` with a back-award; titles and frames granted from the function (template: `ultimate_dragon_slayer` migration).
-- Chests: `quest_rewards` gets a `source` column; new `ladder100_rewards` list in `shared/ladder100/rewards.ts` mirrored in SQL; `use_quest_reward` learns the new choice kinds; each game's load opens its pouch or unlock (coin pouches already work this way).
+- Tables: `century_questions` (private), `century_days(player, day, answered, right, speed, chill, newsk, past, sets_speed, sets_chill, best_flame, checkpoints, done_at)`, `century_totals(player, …)` for streaks and measures.
+- `hub_games` row with `counts_fn`, `rules_fn`, `switch_column`; achievements via `game_progress_changed`; trophies by trigger on `century_days` with a back-award; titles and frames granted from the function (template: `ultimate_dragon_slayer` migration).
+- Chests: `quest_rewards` gets a `source` column; new `century_rewards` list in `shared/century/rewards.ts` mirrored in SQL; `use_quest_reward` learns the new choice kinds; each game's load opens its pouch or unlock (coin pouches already work this way).
 
 ## Stages (after James's OK, straight through to live)
 
