@@ -24,6 +24,7 @@ const CONFIG = {
   tankCap: 10 * 60,                // ... up to 10 minutes stored (works on after you leave, then stops)
   stoneDivisor: 1e5,               // Moonstones on a new shop = floor(cbrt(all-time coins / 100,000)) - stones already earned
   stoneBonus: 0.1,                 // each moonstone: +10% coins for ever
+  recipes: 1,                     // 1 = with Recipes (the upgrades plan), 0 = as live today
   answersPerMin: 4, accuracy: 0.8, sessionMin: 15,
   sessionsPerWeek: 3.5, weeks: 10,
 };
@@ -37,12 +38,18 @@ function maxAfford(b, owned, coins) {
   return Math.floor(Math.log(coins * (C.costGrowth - 1) / (b.cost * C.costGrowth ** owned) + 1) / Math.log(C.costGrowth));
 }
 function mult(owned) { return 2 ** C.milestones.filter((m) => owned >= m).length; }
-
+// Recipes (plan docs/plans/potion-upgrades/PLAN.md): bought with coins once you own RECIPE_AT[j] of a kind. Proposal only.
+// Compare without them: node scripts/potion-sim.mjs recipes=0. Try other numbers: RECIPE_X=2,2,2,2,2,2,2,2 RECIPE_COST=1000 node ...
+const RECIPE_AT = (process.env.RECIPE_AT || '10,25,50,100,200').split(',').map(Number);
+const RECIPE_X = (process.env.RECIPE_X || '8,6,5,4,3,2,2,2').split(',').map(Number); // each recipe multiplies that kind by this
+const RECIPE_COST = Number(process.env.RECIPE_COST || 10000); // a recipe costs this many times that kind's price at the count
+function upMult(s, i) { return C.recipes ? RECIPE_X[i] ** s.ups[i] : 1; }
+function upCost(i, j) { return C.buildings[i].cost * C.costGrowth ** RECIPE_AT[j] * RECIPE_COST; }
 function fresh(stones = 0) {
-  return { coins: 0, lifetime: 0, owned: C.buildings.map(() => 0), burstLevel: -1, tank: 0, stones };
+  return { coins: 0, lifetime: 0, owned: C.buildings.map(() => 0), burstLevel: -1, tank: 0, stones, ups: C.buildings.map(() => 0) };
 }
 function rate(s) {
-  const base = C.buildings.reduce((t, b, i) => t + b.rate * s.owned[i] * mult(s.owned[i]), 0);
+  const base = C.buildings.reduce((t, b, i) => t + b.rate * s.owned[i] * mult(s.owned[i]) * upMult(s, i), 0);
   return base * (1 + C.stoneBonus * s.stones);
 }
 function burst(s) {
@@ -68,6 +75,12 @@ function shop(s, buys) {
       s.owned[i]++; const gain = income() - now; s.owned[i]--;
       const pay = c / gain; if (!best || pay < best.pay) best = { pay, c, act: () => { s.owned[i]++; buys.push(i); } };
     });
+    C.buildings.forEach((b, i) => {
+      const j = s.ups[i]; if (!C.recipes || RECIPE_X[i] <= 1 || j >= RECIPE_AT.length || s.owned[i] < RECIPE_AT[j]) return;
+      const c = upCost(i, j); if (c > s.coins) return;
+      s.ups[i]++; const gain = income() - now; s.ups[i]--;
+      const pay = c / gain; if (!best || pay < best.pay) best = { pay, c, act: () => { s.ups[i]++; } };
+    });
     const nb = C.burstUpgrades[s.burstLevel + 1];
     if (nb && nb.cost <= s.coins) {
       s.burstLevel++; const gain = income() - now; s.burstLevel--;
@@ -84,6 +97,7 @@ function fmt(n) {
   return n.toFixed(0);
 }
 
+function shares(s) { const r = C.buildings.map((b, i) => b.rate * s.owned[i] * mult(s.owned[i]) * upMult(s, i)); const t = r.reduce((a, b) => a + b, 0) || 1; return r.map((x) => Math.round(100 * x / t)).join('/'); }
 let s = fresh();
 const sessions = Math.round(C.sessionsPerWeek * C.weeks);
 const firstOf = C.buildings.map(() => null);
@@ -106,7 +120,7 @@ for (let day = 1; day <= sessions; day++) {
   const total = Math.floor(Math.cbrt(allTime / C.stoneDivisor));
   const gain = total - s.stones;
   const opened = gain >= Math.max(10, s.stones);
-  log.push(`all-time ${fmt(allTime).padStart(16)}  day ${String(day).padStart(2)}: ${fmt(rate(s)).padStart(14)}/s  owned ${s.owned.join(',').padEnd(30)} stones ${s.stones}${opened ? `  -> NEW SHOP, stones ${s.stones + gain}` : ''}`);
+  log.push(`all-time ${fmt(allTime).padStart(16)}  day ${String(day).padStart(2)}: ${fmt(rate(s)).padStart(14)}/s  owned ${s.owned.join(',').padEnd(30)} stones ${s.stones} recipes ${s.ups.join('')} share % ${shares(s)}${opened ? `  -> NEW SHOP, stones ${s.stones + gain}` : ''}`);
   if (opened) { s = fresh(s.stones + gain); shops++; }
 }
 console.log(log.join('\n'));

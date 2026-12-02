@@ -1,12 +1,13 @@
 /** How to play, on its own page. Every number is read from the game's settings (shared/potion/config.ts). */
 import { useEffect, useRef } from 'react';
 import {
-  BURST_SECONDS, COST_GROWTH, DECOR, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MILESTONES, NEW_SHOP_MIN, POINTS, QUICK_BREWS, SLOW_CAP, SLOW_SPEED, STONE_BONUS,
+  BURST_SECONDS, COST_GROWTH, DECOR, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MILESTONES, NEW_SHOP_MIN, RECIPE_AT, RECIPE_X, POINTS, QUICK_BREWS, SLOW_CAP, SLOW_SPEED, STONE_BONUS,
   WIZARD_EVERY,
   WIZARD_STAY,
   RIGHT_PER_DAY,
 } from '../../../shared/potion/config';
 import { coinWords, timeWords } from '../../../shared/potion/engine';
+import { makersWord } from './words';
 
 export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onReplayGuide: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -28,12 +29,13 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
         <ol className="ps-howto__kinds">
           {MAKERS.map((m) => <li key={m.id}><b>{m.name}</b>: costs {coinWords(m.cost)} coins</li>)}
         </ol>
+        <p><b>Recipes</b>: own {RECIPE_AT.join(', ')} of one kind to unlock its Recipes, then buy them with coins. Each one makes that kind several times better, and the cheaper the kind, the bigger its Recipe ({makersWord(0)} {RECIPE_X[0]}×, {makersWord(MAKERS.length - 1)} {RECIPE_X[RECIPE_X.length - 1]}×). Recipes go when you open a new shop.</p>
         <p>A new kind opens once you own one of the kind before it. <b>Quick brews</b> ({QUICK_BREWS.map((b) => coinWords(b.cost)).join(', ')} coins) make every right answer bring more.</p>
         <p><b>The wizard</b> pops in about every {WIZARD_EVERY / 60} minutes and waits {WIZARD_STAY} seconds. Tap him (or his gold bubble) for his challenge question: get it right and your shop makes 7 times as much for 30 seconds, all at once. A miss costs nothing.</p>
       </section>
       <section>
         <h2 className="ps-h2">Moonstones and a new shop</h2>
-        <p>The more coins you make, the more moonstones you can earn. When a new shop would give you at least {NEW_SHOP_MIN} moonstones (and at least as many as you have), you can open one. You start again with no coins or makers, but every moonstone makes everything {Math.round(STONE_BONUS * 100)}% faster, for ever.</p>
+        <p>The more coins you make, the more moonstones you can earn. When a new shop would give you at least {NEW_SHOP_MIN} moonstones (and at least as many as you have), you can open one. You start again with no coins, makers or Recipes, but every moonstone makes everything {Math.round(STONE_BONUS * 100)}% faster, for ever.</p>
         <p><b>Decorate</b> your shop with moonstones: {DECOR.length} things to buy, from {DECOR[0].cost} to {coinWords(DECOR[DECOR.length - 1].cost)} moonstones. <b>Spending moonstones never slows your shop.</b> Your speed comes from every moonstone you have <b>earned</b>, so buying a decoration only changes how many you have <b>to spend</b>. Decorations stay for good, even in a new shop, and you can hide or show them.</p>
       </section>
       <section>

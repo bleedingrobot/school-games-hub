@@ -15,6 +15,9 @@ import {
   MAKERS,
   MAX_OWNED,
   MILESTONES,
+  RECIPE_AT,
+  RECIPE_COST,
+  RECIPE_X,
   NEW_SHOP_MIN,
   QUICK_BREWS,
   SLOW_CAP,
@@ -39,6 +42,8 @@ export interface Shop {
   owned: number[];
   /** Quick brew upgrades bought (0 to QUICK_BREWS.length). */
   brew: number;
+  /** Recipes bought for each maker kind (same order as MAKERS, 0 to RECIPE_AT.length). Go with a new shop. */
+  recipes: number[];
   /** Seconds of full speed left. */
   magic: number;
   /** Seconds of slow speed used since the magic last ran out (stops at SLOW_CAP). */
@@ -73,7 +78,7 @@ export interface Shop {
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000 };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000 };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -90,6 +95,7 @@ export function parseShop(raw: unknown, at: number): Shop {
     allTime: finite(r.allTime),
     owned: MAKERS.map((_, i) => whole(owned[i], MAX_OWNED)),
     brew: whole(r.brew, QUICK_BREWS.length),
+    recipes: MAKERS.map((_, i) => Math.min(whole((Array.isArray(r.recipes) ? r.recipes : [])[i], RECIPE_AT.length), recipesOpen(whole(owned[i], MAX_OWNED)))),
     magic: Math.min(MAGIC_CAP, finite(r.magic)),
     slowUsed: Math.min(SLOW_CAP, finite(r.slowUsed, 0)),
     stones: whole(r.stones, 1_000_000),
@@ -166,21 +172,54 @@ export function maxAfford(kind: number, owned: number, coins: number): number {
 /** How many times a kind's coins double: once for each milestone its count has passed. */
 export const doublings = (owned: number): number => MILESTONES.filter((m) => owned >= m).length;
 
+/** How many Recipes a kind has unlocked when you own `owned` of it. */
+export const recipesOpen = (owned: number): number => RECIPE_AT.filter((m) => owned >= m).length;
+
+/** What a kind's Recipes multiply it by. */
+export const recipeBoost = (kind: number, bought: number): number => RECIPE_X[kind] ** bought;
+
+/** Rounds to 2 figures (prices a pupil reads: 610,000 not 606,834). */
+const twoFigures = (n: number): number => {
+  if (n < 100) return Math.round(n);
+  const step = 10 ** (Math.floor(Math.log10(n)) - 1);
+  return Math.round(n / step) * step;
+};
+
+/** The price of a kind's Recipe number `j` (0 = the first): RECIPE_COST × that kind's price at the unlock count. */
+export const recipeCost = (kind: number, j: number): number => twoFigures(RECIPE_COST * costOf(kind, RECIPE_AT[j]));
+
+/** The next Recipe for a kind: its number (0 = first), price, multiplier, the count that unlocks it and whether it has. Null after the last. */
+export function nextRecipe(shop: Pick<Shop, 'owned' | 'recipes'>, kind: number) {
+  const j = shop.recipes[kind] ?? 0;
+  if (j >= RECIPE_AT.length) return null;
+  return { j, cost: recipeCost(kind, j), times: RECIPE_X[kind], at: RECIPE_AT[j], open: shop.owned[kind] >= RECIPE_AT[j] };
+}
+
+/** Buys a kind's next Recipe. Null if there is none left, it isn't unlocked yet, or it can't be afforded. */
+export function buyRecipe(shop: Shop, kind: number): Shop | null {
+  if (!Number.isInteger(kind) || kind < 0 || kind >= MAKERS.length) return null;
+  const up = nextRecipe(shop, kind);
+  if (!up || !up.open || up.cost > shop.coins * (1 + 1e-9)) return null;
+  const recipes = [...shop.recipes];
+  recipes[kind] += 1;
+  return { ...shop, owned: [...shop.owned], recipes, coins: Math.max(0, shop.coins - up.cost) };
+}
+
 /** What moonstones multiply everything by. */
 export const stoneBoost = (stones: number): number => 1 + STONE_BONUS * stones;
 
 /** Coins a second one kind makes at full speed. */
-export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones'>, kind: number): number =>
-  MAKERS[kind].rate * shop.owned[kind] * 2 ** doublings(shop.owned[kind]) * stoneBoost(shop.stones);
+export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, kind: number): number =>
+  MAKERS[kind].rate * shop.owned[kind] * 2 ** doublings(shop.owned[kind]) * recipeBoost(kind, shop.recipes[kind] ?? 0) * stoneBoost(shop.stones);
 
 /** Coins a second the whole shop makes at full speed. */
-export const speed = (shop: Pick<Shop, 'owned' | 'stones'>): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);
+export const speed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);
 
 /** Seconds of coins a right answer brings now. */
 export const burstSeconds = (brew: number): number => (brew > 0 ? QUICK_BREWS[Math.min(brew, QUICK_BREWS.length) - 1].seconds : BURST_SECONDS);
 
 /** Coins a right answer brings now. */
-export const burstOf = (shop: Pick<Shop, 'owned' | 'stones' | 'brew'>): number =>
+export const burstOf = (shop: Pick<Shop, 'owned' | 'stones' | 'brew' | 'recipes'>): number =>
   Math.max(BURST_MIN * stoneBoost(shop.stones), burstSeconds(shop.brew) * speed(shop));
 
 function earn(shop: Shop, coins: number): void {
@@ -272,7 +311,7 @@ export function coinsForNewShop(shop: Pick<Shop, 'stones'>): number {
   return total ** 3 * STONE_DIVISOR;
 }
 
-/** Starts again with more moonstones: coins, makers and Quick brews go; moonstones, kinds, right answers and best stay. Null if not allowed. */
+/** Starts again with more moonstones: coins, makers, Quick brews and Recipes go; moonstones, kinds, right answers and best stay. Null if not allowed. */
 export function openNewShop(shop: Shop): Shop | null {
   if (!canOpenNewShop(shop)) return null;
   return {
@@ -281,17 +320,18 @@ export function openNewShop(shop: Shop): Shop | null {
     earned: 0,
     owned: MAKERS.map(() => 0),
     brew: 0,
+    recipes: MAKERS.map(() => 0),
     stones: shop.stones + newShopGain(shop),
     shops: shop.shops + 1,
   };
 }
 
 /** Seconds a kind's next one takes to pay for itself at full speed. Infinity if it makes nothing. */
-export function paybackSeconds(shop: Pick<Shop, 'owned' | 'stones'>, kind: number): number {
+export function paybackSeconds(shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, kind: number): number {
   const before = kindSpeed(shop, kind);
   const owned = [...shop.owned];
   owned[kind] += 1;
-  const gain = kindSpeed({ owned, stones: shop.stones }, kind) - before;
+  const gain = kindSpeed({ owned, stones: shop.stones, recipes: shop.recipes }, kind) - before;
   return gain > 0 ? costOf(kind, shop.owned[kind]) / gain : Infinity;
 }
 
@@ -300,6 +340,7 @@ export type NextStep =
   | { kind: 'answer' }
   | { kind: 'buy'; maker: number; payback: number }
   | { kind: 'brew' }
+  | { kind: 'recipe'; maker: number }
   | { kind: 'save'; maker: number; short: number }
   | { kind: 'new-shop'; gain: number };
 
@@ -323,6 +364,12 @@ export function nextStep(shop: Shop): NextStep {
   const score = (i: number) => wait(i) + paybackSeconds(shop, i);
   const best = [...options].sort((a, b) => score(a) - score(b) || paybackSeconds(shop, a) - paybackSeconds(shop, b));
   const top = best[0];
+  // A Recipe that can be bought now wins when it pays for itself sooner than the best maker would (wait included).
+  const recipe = MAKERS.map((_, i) => i)
+    .map((i) => ({ i, up: nextRecipe(shop, i), gain: kindSpeed(shop, i) * (RECIPE_X[i] - 1) }))
+    .filter((r) => r.up && r.up.open && r.up.cost <= shop.coins && r.gain > 0)
+    .sort((a, b) => a.up!.cost / a.gain - b.up!.cost / b.gain)[0];
+  if (recipe && (top === undefined || recipe.up!.cost / recipe.gain <= score(top))) return { kind: 'recipe', maker: recipe.i };
   if (top === undefined) return { kind: 'answer' };
   if (wait(top) === 0) return { kind: 'buy', maker: top, payback: paybackSeconds(shop, top) };
   return { kind: 'save', maker: top, short: costOf(top, shop.owned[top]) - shop.coins };
@@ -368,7 +415,8 @@ export type ShopAction =
   | { decor: string }
   | { hide: string; on: boolean }
   | { front: string }
-  | { show: string };
+  | { show: string }
+  | { recipe: number };
 
 /** At most this many actions travel with one request. */
 export const MAX_ACTIONS = 60;
@@ -387,6 +435,7 @@ export function parseActions(raw: unknown): ShopAction[] | null {
     else if (typeof r.hide === 'string' && DECOR_IDS.has(r.hide) && typeof r.on === 'boolean') out.push({ hide: r.hide, on: r.on });
     else if (typeof r.front === 'string' && FRONT_IDS.has(r.front)) out.push({ front: r.front });
     else if (typeof r.show === 'string' && FRONT_IDS.has(r.show)) out.push({ show: r.show });
+    else if (Number.isInteger(r.recipe) && (r.recipe as number) >= 0 && (r.recipe as number) < MAKERS.length) out.push({ recipe: r.recipe as number });
     else if (Number.isInteger(r.buy) && Number.isInteger(r.n) && (r.n as number) >= 1 && (r.n as number) <= MAX_OWNED) {
       out.push({ buy: r.buy as number, n: r.n as number });
     } else return null;
@@ -402,6 +451,7 @@ export function applyAction(shop: Shop, action: ShopAction): Shop | null {
   if ('hide' in action) return hideDecor(shop, action.hide, action.on);
   if ('front' in action) return buyFront(shop, action.front);
   if ('show' in action) return showFront(shop, action.show);
+  if ('recipe' in action) return buyRecipe(shop, action.recipe);
   return buyMakers(shop, action.buy, action.n);
 }
 
