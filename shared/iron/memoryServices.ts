@@ -3,7 +3,7 @@
  * preview never calls the live site), and handler.test.ts uses it too. `record` follows `record_iron_finish` and the
  * questions follow `iron_store_race` / `iron_claim_answer` in the migration (20261202051952_iron.sql), and the cups, Time
  * Trial ghosts and Chief's go follow `record_iron_race`, `iron_trial_ghost` and `iron_guide_done`
- * (20261202055131_iron_modes.sql): change them together. The maths uses a fixed pretend focus and records, never a pupil's real ones.
+ * (20261202055131_iron_modes.sql), and the live races follow 20261203070802_iron_live.sql: change them together. The maths uses a fixed pretend focus and records, never a pupil's real ones.
  */
 import { parseFocus } from '../maths/focus';
 import type { FactAnswer } from '../maths/leitner';
@@ -12,7 +12,8 @@ import type { Question } from '../maths/skillPack';
 import type { CupRun, CupsWon } from './cups';
 import { RACES_A_DAY, nzDay } from './game';
 import type { RaceSetup } from './race';
-import type { Ghost, RaceExtras } from '../../supabase/functions/iron/handler';
+import type { Ghost, LiveRow, LiveServices, RaceExtras } from '../../supabase/functions/iron/handler';
+import { LIVE_COIN_RACES } from './live';
 
 /** The pretend pupil's focus: tables, fractions and decimals, so the preview shows a mix. */
 export const PRETEND_FOCUS = {
@@ -31,6 +32,14 @@ export interface MemoryOptions {
   cups?: CupsWon;
   /** Chief's guided go already seen. */
   guide?: boolean;
+  /** No Cloudflare room: live races are off. */
+  noLive?: boolean;
+  /** Pupils at another school (live-join refuses them). */
+  otherSchool?: string[];
+  /** Live races already opened in the last 20 minutes (the soft cap). */
+  liveOpen?: number;
+  /** Where the live races are kept (the preview shares them between browser tabs); in memory if missing. */
+  liveStore?: { read(): unknown; write(lives: unknown): void };
 }
 
 interface Progress {
@@ -58,6 +67,87 @@ export function memoryServices(opts: MemoryOptions = {}) {
   const answers: { player: string; once: string; answers: FactAnswer[] }[] = [];
   const ghosts: Record<string, Ghost> = {};
   const random = seededRandom('pretend-iron');
+  const lives: (LiveRow & { code: string; host: string; at: number })[] = [];
+  const liveDay: Record<string, { day: string; n: number }> = {};
+  let opened = opts.liveOpen ?? 0;
+  /** Reads the shared races in (the preview's other tabs may have changed them) and writes them back after a change. */
+  const pull = () => {
+    const got = opts.liveStore?.read();
+    if (Array.isArray(got)) lives.splice(0, lives.length, ...(got as typeof lives));
+  };
+  const push = () => opts.liveStore?.write(lives);
+  const live: LiveServices = {
+    async open(player, seed, track, car, cap) {
+      pull();
+      if (opened >= cap) return 'full';
+      opened++;
+      let code = '';
+      do code = String(1000 + Math.floor(random() * 9000));
+      while (lives.some((l) => l.code === code && now() - l.at < 3 * 3600_000));
+      const id = lives.length + 1;
+      lives.push({ id, code, host: player, at: now(), seed, track, setup: null, started: false, racers: [{ racer: 0, player, car, name: `Racer ${player}`, steps: null }] });
+      push();
+      return { id, code, racer: 0, name: `Racer ${player}` };
+    },
+    async join(player, code, car) {
+      pull();
+      const l = [...lives].reverse().find((x) => x.code === code && now() - x.at < 3 * 3600_000);
+      if (!l) return 'none';
+      if (opts.otherSchool?.includes(player) !== opts.otherSchool?.includes(l.host)) return 'school';
+      const had = l.racers.find((r) => r.player === player);
+      if (had) {
+        if (!l.started) had.car = car;
+        push();
+        return { id: l.id, seed: l.seed, track: l.track, racer: had.racer, name: had.name, started: l.started };
+      }
+      if (l.started) return 'started';
+      const slot = [0, 1, 2, 3].find((n) => !l.racers.some((r) => r.racer === n));
+      if (slot === undefined) return 'full';
+      l.racers.push({ racer: slot, player, car, name: `Racer ${player}`, steps: null });
+      l.racers.sort((a, b) => a.racer - b.racer);
+      push();
+      return { id: l.id, seed: l.seed, track: l.track, racer: slot, name: `Racer ${player}`, started: false };
+    },
+    async load(id) {
+      pull();
+      const l = lives.find((x) => x.id === id);
+      if (!l) return null;
+      const { code: _c, host: _h, at: _a, ...row } = l;
+      return structuredClone(row);
+    },
+    async start(player, id, setup) {
+      pull();
+      const l = lives.find((x) => x.id === id);
+      if (!l || !l.racers.some((r) => r.player === player)) return null;
+      if (!l.started) Object.assign(l, { started: true, setup: structuredClone(setup) });
+      push();
+      return structuredClone(l.setup);
+    },
+    async record(player, id, steps, _bestLap, _inputs) {
+      pull();
+      const l = lives.find((x) => x.id === id)!;
+      const me = l.racers.find((r) => r.player === player)!;
+      const p = mine(player);
+      if (me.steps !== null) return { status: 'duplicate', place: 1 + l.racers.filter((r) => r.steps !== null && r.steps < me.steps!).length, racers: l.racers.length, coins: 0, total: p.coins };
+      const place = 1 + l.racers.filter((r) => r.steps !== null && r.steps < steps).length;
+      me.steps = steps;
+      push();
+      const day = nzDay(now());
+      const d = (liveDay[player] = liveDay[player]?.day === day ? liveDay[player] : { day, n: 0 });
+      const extra = d.n >= LIVE_COIN_RACES;
+      d.n++;
+      const coins = extra ? 0 : 10 + ([8, 5, 3][place - 1] ?? 0);
+      p.coins += coins;
+      p.races++;
+      if (place === 1) p.wins++;
+      if (place <= 3) p.podiums++;
+      if (!extra) points.push({ player, points: place <= 3 ? 4 : 2, once: `iron-live:${id}` });
+      return { status: extra ? 'extra' : 'saved', place, racers: l.racers.length, coins, total: p.coins };
+    },
+    async ticket(id, player, racer, car, name) {
+      return { url: `pretend:${id}`, ticket: JSON.stringify({ r: id, u: player, s: racer, c: car, n: name }) };
+    },
+  };
 
   const mine = (player: string) => {
     const day = nzDay(now());
@@ -69,6 +159,8 @@ export function memoryServices(opts: MemoryOptions = {}) {
   };
 
   return {
+    ...(opts.noLive ? {} : { live }),
+    lives,
     switches,
     progress,
     races,

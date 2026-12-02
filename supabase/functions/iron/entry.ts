@@ -9,7 +9,8 @@ import type { Question } from '../../../shared/maths/skillPack';
 import { isUnlimitedFor } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
-import { makeHandler, type Ghost, type SaveStatus, type StoredRace } from './handler';
+import { makeTicket, TICKET_MS } from '../../../shared/classlive/edge';
+import { makeHandler, type Ghost, type LiveJoined, type LiveRow, type LiveServices, type SaveStatus, type StoredRace } from './handler';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -42,6 +43,46 @@ function numbers(x: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (x && typeof x === 'object' && !Array.isArray(x)) for (const [k, v] of Object.entries(x)) if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
   return out;
+}
+
+/**
+ * Live races (Stage 6): the Cloudflare rooms are Class Live's Worker (cloudflare/classlive-edge, `IronRace`), so the same
+ * address and secret the publish sets for the classlive function. Without them live races are off.
+ */
+function liveServices(): LiveServices | undefined {
+  const base = (Deno.env.get('CLASSLIVE_EDGE_URL') ?? '').replace(/\/+$/, '');
+  const secret = Deno.env.get('CLASSLIVE_EDGE_SECRET') ?? '';
+  if (!/^https:\/\//.test(base) || !secret) return undefined;
+  return {
+    async open(player, seed, track, car, cap) {
+      const r = await call<{ id?: number; code?: string; racer?: number; name?: string; full?: boolean }>('iron_live_open', { player, seed, track, car, cap });
+      if (r === 'busy') return 'busy';
+      if (r.full || typeof r.id !== 'number' || typeof r.code !== 'string') return 'full';
+      return { id: r.id, code: r.code, racer: num(r.racer), name: typeof r.name === 'string' ? r.name : '' };
+    },
+    async join(player, code, car) {
+      const r = await call<Partial<LiveJoined> & { error?: string }>('iron_live_join', { player, code, car });
+      if (r === 'busy') return 'busy';
+      if (r.error === 'none' || r.error === 'started' || r.error === 'full' || r.error === 'school') return r.error;
+      if (typeof r.id !== 'number' || typeof r.seed !== 'number' || typeof r.track !== 'string') return 'busy';
+      return { id: r.id, seed: r.seed, track: r.track, racer: num(r.racer), name: typeof r.name === 'string' ? r.name : '', started: r.started === true };
+    },
+    async load(id) {
+      const r = await call<LiveRow | null>('iron_live_load', { live_id: id });
+      if (r === 'busy' || !r) return r;
+      return { ...r, racers: Array.isArray(r.racers) ? r.racers : [] };
+    },
+    async start(player, id, setup) {
+      return call<RaceSetup | null>('iron_live_start', { player, live_id: id, setup });
+    },
+    async record(player, id, steps, bestLap, inputs) {
+      return call('record_iron_live', { player, live_id: id, steps, best_lap: bestLap, inputs });
+    },
+    async ticket(id, player, racer, car, name) {
+      const ticket = await makeTicket(secret, { r: id, u: player, k: 'p', e: Date.now() + TICKET_MS, g: 'iron', s: racer, c: car, n: name.slice(0, 30) });
+      return { url: `${base.replace(/^https:/, 'wss:')}/iron/${id}/ws`, ticket };
+    },
+  };
 }
 
 Deno.serve(
@@ -118,5 +159,6 @@ Deno.serve(
     async guideDone(player) {
       return (await call<boolean>('iron_guide_done', { player })) === true;
     },
+    live: liveServices(),
   }),
 );

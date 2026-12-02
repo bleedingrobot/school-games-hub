@@ -44,7 +44,7 @@ function withExtraPads(def: TrackDef): TrackDef {
   return { ...def, pads: [...(def.pads ?? []), ...extra] };
 }
 
-export type RaceMode = 'quick' | 'cup' | 'trial' | 'elim' | 'guide';
+export type RaceMode = 'quick' | 'cup' | 'trial' | 'elim' | 'guide' | 'live';
 
 export interface RaceCar {
   carId: string;
@@ -52,6 +52,8 @@ export interface RaceCar {
   bot?: number;
   /** A computer car's level (config.ts BOT_LEVELS; Medium if missing). */
   lvl?: BotLevel;
+  /** A live race: which racer drives it (their join slot, 0 to 3; live.ts). */
+  racer?: number;
 }
 
 export interface RaceSetup {

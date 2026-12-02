@@ -162,8 +162,11 @@ async function hmac(secret: string, text: string): Promise<string> {
   return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(text))));
 }
 
-/** `g`: the game the ticket is for. Missing means Class Live; 'sd' is Class Showdown (a room number means a different room in each). */
-export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number; g?: 'sd' }
+/**
+ * `g`: the game the ticket is for. Missing means Class Live; 'sd' is Class Showdown; 'iron' an Iron Thunder live race (a room
+ * number means a different room in each). Iron Thunder's also carry the racer's slot `s`, car `c` and name `n`.
+ */
+export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number; g?: 'sd' | 'iron'; s?: number; c?: string; n?: string }
 
 export async function makeTicket(secret: string, t: Ticket): Promise<string> {
   const body = b64url(enc.encode(JSON.stringify(t)));
@@ -171,7 +174,7 @@ export async function makeTicket(secret: string, t: Ticket): Promise<string> {
 }
 
 /** The ticket's holder, if it is ours, for this room and not expired. */
-export async function readTicket(secret: string, ticket: string, room: number, now: number, game?: 'sd'): Promise<Ticket | null> {
+export async function readTicket(secret: string, ticket: string, room: number, now: number, game?: 'sd' | 'iron'): Promise<Ticket | null> {
   const [body, sig, extra] = ticket.split('.');
   if (!body || !sig || extra !== undefined || !secret) return null;
   if ((await hmac(secret, body)) !== sig) return null;

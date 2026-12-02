@@ -1,10 +1,10 @@
--- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, id iron): progress, races, kept questions, marked answers, the switch, the
+-- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, 20261203070802_iron_live.sql, id iron): progress, races, kept questions, marked answers, the switch, the
 -- hub row, the 8 races a day and Reset my turns. Pupils can't read or change any of it directly except my_iron(); the server
 -- function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh iron, then scripts/scratch-test.sh iron supabase/tests/database/iron.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(70);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -60,6 +60,13 @@ select throws_ok($$ select public.iron_trial_ghost(auth.uid(), 'testyard') $$, '
 select throws_ok($$ select public.iron_guide_done(auth.uid()) $$, '42501', null, '... or mark Chief''s guided go');
 select throws_ok($$ select public.record_iron_race(auth.uid(), 5, 1, 100, 30, 18, 4, '', true, '{"mode":"cup"}') $$, '42501', null,
   '... or save a race in any mode');
+select throws_ok($$ select * from public.iron_live $$, '42501', null, '... or the live races');
+select throws_ok($$ select * from public.iron_live_racers $$, '42501', null, '... or who is in them');
+select throws_ok($$ select public.iron_live_open(auth.uid(), 5, 'scrapyard', 'bigstomp', 40) $$, '42501', null, '... or open a live race');
+select throws_ok($$ select public.iron_live_join(auth.uid(), '1234', 'bigstomp') $$, '42501', null, '... or join one');
+select throws_ok($$ select public.iron_live_load(1) $$, '42501', null, '... or load one');
+select throws_ok($$ select public.iron_live_start(auth.uid(), 1, '{}') $$, '42501', null, '... or start one');
+select throws_ok($$ select public.record_iron_live(auth.uid(), 1, 4000, 900, '') $$, '42501', null, '... or save a live finish');
 select is(public.my_iron() ->> 'races', '0', 'a pupil can read their own Iron Thunder');
 select pg_temp.reset();
 set local role anon;
@@ -126,5 +133,22 @@ select is(jsonb_build_object('laps', public.iron_load(pg_temp.id('0b')) -> 'laps
 select is(public.iron_load(pg_temp.id('0b')) ->> 'best', '5000', 'Time Trial and Eliminator races don''t change the best race time');
 select throws_ok($$ select pg_temp.mode_race('0b', 207, '{"mode":"drag"}') $$, '22023', null, 'an unknown mode is refused');
 
+
+-- ---- Live races (20261203070802_iron_live.sql): open, join, start, finish places and coins ----
+select set_config('test.live', (public.iron_live_open(pg_temp.id('0a'), 9001, 'scrapyard', 'bigstomp', 40) ->> 'id'), true);
+select is((public.iron_live_join(pg_temp.id('0b'), (select code from public.iron_live where id = current_setting('test.live')::bigint), 'mudlark') ->> 'racer'),
+  '1', 'a classmate joins by the code as racer 1');
+select is(public.iron_live_start(pg_temp.id('0a'), current_setting('test.live')::bigint, '{"seed":9001}') ->> 'seed', '9001', 'the host starts it with its grid');
+select is((public.iron_live_join(pg_temp.id('0e'), (select code from public.iron_live where id = current_setting('test.live')::bigint), 'mudlark') ->> 'error'),
+  'started', 'nobody new joins once it has started');
+select is((public.iron_live_join(pg_temp.id('0b'), (select code from public.iron_live where id = current_setting('test.live')::bigint), 'mudlark') ->> 'started'),
+  'true', '... but a racer already in can come back');
+select is((select jsonb_build_object('s', r ->> 'status', 'p', r ->> 'place', 'c', r ->> 'coins')
+           from (select public.record_iron_live(pg_temp.id('0b'), current_setting('test.live')::bigint, 4500, 900, '') r) x),
+  '{"s":"saved","p":"1","c":"18"}'::jsonb, 'the first finish saved: 1st so far, 10 + 8 coins');
+select is((select jsonb_build_object('s', r ->> 'status', 'p', r ->> 'place', 'c', r ->> 'coins')
+           from (select public.record_iron_live(pg_temp.id('0a'), current_setting('test.live')::bigint, 4000, 900, '') r) x),
+  '{"s":"saved","p":"1","c":"18"}'::jsonb, 'a quicker replayed finish also places 1st (places come from steps)');
+select is(public.record_iron_live(pg_temp.id('0a'), current_setting('test.live')::bigint, 4000, 900, '') ->> 'status', 'duplicate', 'a finish sent twice counts once');
 select * from finish();
 rollback;

@@ -3,6 +3,8 @@
  * room's spots in memory. The rules for spots are shared/classlive/edge.ts (`EdgeRoom`); this file is only the wiring.
  *
  *   /sd/<id>/ws and /sd/<id>/sync: the same for a Class Showdown room (C7), in its own object `sd-<id>`.
+ *   GET  /iron/<id>/ws?ticket=…   an Iron Thunder live race (docs/IRON-PLAN.md, section 8): object `IronRace`, rules in
+ *                                 shared/iron/room.ts; tickets from the `iron` server function.
  *   GET  /room/<id>/ws?ticket=…   a device's WebSocket (ticket from the classlive server function)
  *   POST /room/<id>/sync          the server function: who is a ghost, who it moved          (Bearer EDGE_SECRET)
  *   GET  /room/<id>/positions     the server function: every spot, to check for catches      (Bearer EDGE_SECRET)
@@ -14,6 +16,7 @@
  * the object can sleep once every socket has closed and wake on the next one.
  */
 import { EDGE_IDLE_MS, EDGE_TICK_MS, EdgeRoom, readTicket, type EdgeSync } from '../../../shared/classlive/edge';
+import { IronRoom, type RoomSaved } from '../../../shared/iron/room';
 
 /** Colour Clash: the board is saved this often while it changes, so a restarted room keeps the paint. */
 const BOARD_SAVE_MS = 2000;
@@ -28,12 +31,12 @@ interface DurableObjectState {
   acceptWebSocket(ws: CfSocket, tags?: string[]): void;
   getWebSockets(tag?: string): CfSocket[];
   setWebSocketAutoResponse(pair: unknown): void;
-  storage: { get<T>(key: string): Promise<T | undefined>; put(key: string, v: unknown): Promise<void> };
+  storage: { get<T>(key: string): Promise<T | undefined>; put(key: string, v: unknown): Promise<void>; deleteAll?(): Promise<void> };
   blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T>;
 }
 interface Stub { fetch(req: Request): Promise<Response> }
 interface Namespace { idFromName(name: string): unknown; get(id: unknown, opts?: { locationHint?: string }): Stub }
-interface Env { ROOMS: Namespace; EDGE_SECRET: string }
+interface Env { ROOMS: Namespace; IRON: Namespace; EDGE_SECRET: string }
 declare const WebSocketPair: { new (): { 0: CfSocket; 1: CfSocket } };
 declare const WebSocketRequestResponsePair: { new (req: string, res: string): unknown };
 
@@ -43,6 +46,16 @@ const secretOk = (req: Request, env: Env) => !!env.EDGE_SECRET && req.headers.ge
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    const iron = /^\/iron\/(\d{1,15})\/ws$/.exec(url.pathname);
+    if (iron) {
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 });
+      const id = Number(iron[1]);
+      const t = await readTicket(env.EDGE_SECRET, url.searchParams.get('ticket') ?? '', id, Date.now(), 'iron');
+      if (!t || typeof t.s !== 'number' || typeof t.c !== 'string') return new Response('Bad ticket', { status: 403 });
+      const headers = new Headers({ Upgrade: 'websocket', 'x-racer': String(t.s), 'x-car': t.c, 'x-name': encodeURIComponent(t.n ?? '') });
+      const stub = env.IRON.get(env.IRON.idFromName(`iron-${id}`), { locationHint: 'oc' });
+      return stub.fetch(new Request('https://race/ws', { headers }));
+    }
     // Class Showdown rooms (C7) are /sd/<id>/(ws|sync): their own Durable Object names and tickets, since a room number means a different room there.
     const sd = /^\/sd\/(\d{1,15})\/(ws|sync)$/.exec(url.pathname);
     const m = sd ?? /^\/room\/(\d{1,15})\/(ws|sync|positions|board|bomb)$/.exec(url.pathname);
@@ -214,4 +227,99 @@ export class GhostRoom {
       }
     }, EDGE_TICK_MS);
   }
+}
+
+type IronTag = { racer: number; car: string; name: string; ready?: boolean };
+
+/**
+ * An Iron Thunder live race (docs/IRON-PLAN.md, section 8): the rules are shared/iron/room.ts (`IronRoom`); this is only
+ * the wiring. One message to every device every 0.1 s while anything changed; stops when the last socket closes.
+ */
+export class IronRace {
+  private room = new IronRoom();
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private savedRace = false;
+
+  constructor(private ctx: DurableObjectState, _env: Env) {
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+    // Woken from sleep: the race (if it started) from storage, the racers from their sockets.
+    void ctx.blockConcurrencyWhile(async () => {
+      const s = await ctx.storage.get<RoomSaved>('race');
+      this.room.restore(s);
+      this.savedRace = !!s;
+      const now = Date.now();
+      for (const ws of ctx.getWebSockets()) {
+        const t = ws.deserializeAttachment() as IronTag | null;
+        if (t) this.room.join(t.racer, t.car, t.name, now, !!t.ready);
+      }
+    });
+  }
+
+  async fetch(req: Request): Promise<Response> {
+    const racer = Number(req.headers.get('x-racer'));
+    const car = req.headers.get('x-car') ?? '';
+    let name = '';
+    try {
+      name = decodeURIComponent(req.headers.get('x-name') ?? '').slice(0, 30);
+    } catch { /* no name */ }
+    if (!Number.isInteger(racer) || racer < 0 || racer > 3 || !car) return new Response('No', { status: 403 });
+    for (const old of this.ctx.getWebSockets(String(racer))) try { old.close(4000, 'replaced'); } catch { /* already gone */ }
+    const pair = new WebSocketPair();
+    const server = pair[1];
+    this.ctx.acceptWebSocket(server, [String(racer)]);
+    server.serializeAttachment({ racer, car, name } satisfies IronTag);
+    for (const m of this.room.join(racer, car, name, Date.now())) try { server.send(m); } catch { /* closing */ }
+    this.wake();
+    return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
+  }
+
+  webSocketMessage(ws: CfSocket, msg: string | ArrayBuffer) {
+    if (typeof msg !== 'string') return;
+    const t = ws.deserializeAttachment() as IronTag | null;
+    if (!t) return;
+    const back = this.room.message(t.racer, msg, Date.now());
+    if (back) try { ws.send(back); } catch { /* closing */ }
+    const r = this.room.racers.get(t.racer);
+    if (r?.ready && !t.ready) ws.serializeAttachment({ ...t, ready: true } satisfies IronTag);
+    if (!this.savedRace) {
+      const s = this.room.saved();
+      if (s) {
+        this.savedRace = true;
+        void this.ctx.storage.put('race', s);
+      }
+    }
+    this.wake();
+  }
+
+  webSocketClose(ws: CfSocket, code: number) {
+    const t = ws.deserializeAttachment() as IronTag | null;
+    if (t && !this.ctx.getWebSockets(String(t.racer)).some((o) => o !== ws)) this.room.leave(t.racer, Date.now());
+    try { ws.close(code === 1005 ? 1000 : code, 'bye'); } catch { /* already closed */ }
+  }
+
+  webSocketError(ws: CfSocket) {
+    try { ws.close(1011, 'error'); } catch { /* already closed */ }
+  }
+
+  private wake() {
+    if (this.timer) return;
+    this.timer = setInterval(() => {
+      const sockets = this.ctx.getWebSockets();
+      if (!sockets.length) {
+        clearInterval(this.timer!);
+        this.timer = null;
+        return;
+      }
+      const msg = this.room.tick(Date.now());
+      const s = this.room.saved();
+      if (s && this.room.taken.size !== this.lastTaken) {
+        this.lastTaken = this.room.taken.size;
+        void this.ctx.storage.put('race', s);
+      }
+      if (!msg) return;
+      for (const ws of sockets) try { ws.send(msg); } catch { /* closing */ }
+    }, EDGE_TICK_MS);
+  }
+
+  private lastTaken = 0;
 }
