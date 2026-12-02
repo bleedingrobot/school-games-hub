@@ -194,8 +194,8 @@ declare
   done integer;
   pl integer;
   people integer;
-  coins integer := 0;
-  points integer := 0;
+  won integer := 0;
+  pts integer := 0;
   status text := 'saved';
 begin
   perform public.gem_keep_check_player(player);
@@ -216,8 +216,8 @@ begin
   pl := 1 + (select count(*) from public.iron_live_racers r where r.live_id = row.id and r.steps is not null and r.steps < record_iron_live.steps);
   done := case when had.live_day = today then had.live_day_races else 0 end;
   if done < 8 then
-    coins := 10 + case pl when 1 then 8 when 2 then 5 when 3 then 3 else 0 end;
-    points := case when pl <= 3 then 4 else 2 end;
+    won := 10 + case pl when 1 then 8 when 2 then 5 when 3 then 3 else 0 end;
+    pts := case when pl <= 3 then 4 else 2 end;
   else
     status := 'extra';
   end if;
@@ -226,10 +226,10 @@ begin
   -- The pit crew's race row (from iron_store_race): finished, so it counts as a race on Site Pulse and takes no more answers.
   update public.iron_races r
   set finished_at = now(), place = least(8, pl), steps = record_iron_live.steps, best_lap = greatest(0, coalesce(record_iron_live.best_lap, 0)),
-      coins = record_iron_live.coins, inputs = coalesce(record_iron_live.inputs, ''), extra = status = 'extra', day = today
+      coins = won, inputs = coalesce(record_iron_live.inputs, ''), extra = status = 'extra', day = today
   where r.player = record_iron_live.player and r.seed = row.seed and r.finished_at is null;
   insert into public.iron_progress as p (player, coins, races, wins, podiums, live_day, live_day_races)
-  values (player, coins, 1, case when pl = 1 then 1 else 0 end, case when pl <= 3 then 1 else 0 end, today, 1)
+  values (player, won, 1, case when pl = 1 then 1 else 0 end, case when pl <= 3 then 1 else 0 end, today, 1)
   on conflict on constraint iron_progress_pkey do update
   set coins = p.coins + excluded.coins,
       races = p.races + 1,
@@ -239,15 +239,15 @@ begin
       live_day = today,
       updated_at = now();
   begin
-    if points > 0 then
-      perform public.add_game_points(player, 'iron', points, 'iron-live:' || row.id::text);
+    if pts > 0 then
+      perform public.add_game_points(player, 'iron', pts, 'iron-live:' || row.id::text);
     else
       perform public.game_progress_changed(player, 'iron');
     end if;
   exception when others then
     raise warning 'Iron Thunder points failed (%)', sqlstate;
   end;
-  return jsonb_build_object('status', status, 'place', pl, 'racers', people, 'coins', coins, 'total', coalesce(had.coins, 0) + coins);
+  return jsonb_build_object('status', status, 'place', pl, 'racers', people, 'coins', won, 'total', coalesce(had.coins, 0) + won);
 end;
 $$;
 
