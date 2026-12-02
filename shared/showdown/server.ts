@@ -16,6 +16,7 @@
  * When a round ends, every pupil's reward (hub points and a Showdown chest, shared/showdown/bosses.ts) is put on their row in
  * the same save, and `finishRound` pays it out and records the class's roster (once per round, however often it's called).
  */
+import { edgeFor, type EdgeServices } from '../classlive/edge';
 import { lockedBecause, type OpenGame } from '../classlive/limits';
 import { liveNameAmong } from '../liveNames';
 import { recap, type Recap } from './awards';
@@ -89,6 +90,8 @@ export interface RoomView {
   windUp: { endsAt: number; enraged: boolean; groups: Record<string, { needed: number; got: number; done: 'held' | 'broke' | null }> } | null;
   result: Round['result'];
   showNames: boolean;
+  /** Cloudflare pushes this view to pupils' iPads (C7): they look less often. */
+  edge?: true;
 }
 
 /** One pupil's own row (their iPad listens to it). Times are ms from the round's start. */
@@ -186,6 +189,8 @@ export interface ShowdownServices {
   chestGames(players: string[]): Promise<Record<string, ChestGame>>;
   /** Pays out a finished round (points, chests, achievement counts) and records the roster. Once per round (room + seed). */
   finishRound(room: number, done: FinishedRound): Promise<void>;
+  /** Cloudflare's rooms, when its secrets are set (C7): the room view is pushed to pupils' iPads. */
+  edge?: Pick<EdgeServices, 'up' | 'sync' | 'ticket'>;
 }
 
 /** A finished round, for `finishRound`. */
@@ -227,7 +232,7 @@ export function roomView(row: Pick<RoomRow, 'arena' | 'startedAt' | 'pausedAt' |
     windUp: r.windUp
       ? { endsAt: r.windUp.endsAt, enraged: r.windUp.enraged, groups: Object.fromEntries(Object.entries(r.windUp.groups).map(([k, g]) => [k, { needed: g.needed, got: g.got, done: g.done }])) }
       : null,
-    result: r.result, showNames: row.showNames,
+    result: r.result, showNames: row.showNames, ...(r.edge ? { edge: true as const } : {}),
     island: r.arena === 'island' ? islandView(r) : null,
     roles: roleCounts(r),
     auction: r.arena === 'auction' && r.auction ? auctionView(r) : null,
@@ -378,11 +383,20 @@ async function mutate<T>(s: ShowdownServices, room: number, step: Mutation<T>, o
       return { reply: out.reply, row, saved: false };
     }
     const next = { ...row, startedAt, pausedAt };
-    const saved = await s.save(room, row.version, { round: r, view: roomView(next, r), startedAt, pausedAt, players, events, claim: out.claim });
+    const savedView = roomView(next, r);
+    const saved = await s.save(room, row.version, { round: r, view: savedView, startedAt, pausedAt, players, events, claim: out.claim });
     if (saved === 'busy') return { refuse: busy() };
     if (saved === 'answered') return { refuse: no(409, "You've already answered that one.", 'answered') };
     if (saved === 'ok') {
       const savedRow = { ...next, version: row.version + 1, round: r };
+      // A Cloudflare room (C7): every pupil's iPad gets the new view at once. Never fails the step.
+      if (r.edge && s.edge) {
+        try {
+          await s.edge.sync(room, { room, view: 'all', startedAt: null, live: false, maxSpeed: 0, teleports: [], roles: {}, places: [], rv: savedView, rvn: row.version + 1 });
+        } catch {
+          console.error(`showdown: edge sync for room ${room} failed`);
+        }
+      }
       if (!wasOver && r.state === 'over') await finish(s, savedRow);
       return { reply: out.reply, row: savedRow, saved: true };
     }
@@ -454,6 +468,12 @@ export async function showdownStep(s: ShowdownServices, who: string, body: Recor
     const round = newRound({ seed: Math.floor(s.random() * 2 ** 31), mode, lengthMin: length });
     round.bossId = pickBoss(beaten, body.boss);
     if (arena !== 'boss') round.arena = arena;
+    // James can still pick the school server (body.edge false); Cloudflare not answering means the school server too.
+    if (body.edge !== false && s.edge && edgeFor(who, 'showdown')) {
+      const up = s.edge.up ? await s.edge.up().catch(() => false) : true;
+      if (up) round.edge = true;
+      else console.error('showdown: Cloudflare not answering, game opens on the school server');
+    }
     const view = roomView({ arena, startedAt: null, pausedAt: null, showNames: teach.showNames }, round);
     const id = await s.openRoom(classId, who, arena, round, view);
     if (id === 'busy') return busy();
@@ -500,6 +520,7 @@ export async function showdownStep(s: ShowdownServices, who: string, body: Recor
         const bossRound = (r.arena ?? 'boss') === 'boss';
         fresh.bossId = bossRound ? pickBoss(beaten, body.boss, r.bossId ?? 'river-titan') : r.bossId;
         if (!bossRound) fresh.arena = r.arena;
+        if (r.edge) fresh.edge = true;
         const events: ShowdownEvent[] = [];
         for (const id of r.order) {
           const old = r.players[id];
@@ -571,6 +592,23 @@ export async function showdownStep(s: ShowdownServices, who: string, body: Recor
     if ('refuse' in done) return done.refuse;
     const r = done.row.round;
     return ok({ room, view: roomView(done.row, r), now: s.now(), ...(r.state === 'over' ? { recap: recap(r) } : {}) });
+  }
+
+  // A Cloudflare room's ticket (C7): its teacher, or a pupil of its class who has joined.
+  if (action === 'edge') {
+    const room = readRoom(body.room);
+    if (!room) return no(400, "That showdown couldn't be found.");
+    const row = await s.loadRoom(room);
+    if (row === 'busy') return busy();
+    if (!row) return no(404, "That showdown couldn't be found.", 'gone');
+    if (!row.round.edge || !s.edge) return no(409, 'This showdown runs on the school server.', 'not_edge');
+    const kind = row.teacher === who ? 't' : row.round.players[who] ? 'p' : null;
+    if (!kind) return no(403, "That showdown isn't open to you.", 'not-yours');
+    try {
+      return ok({ room, ...(await s.edge.ticket(room, who, kind)) });
+    } catch {
+      return busy();
+    }
   }
 
   // ---- Pupil steps ----

@@ -1,6 +1,6 @@
 # Moving multiplayer play onto Cloudflare
 
-**Status (2 Dec 2026 NZ):** C1 and C2 live (PR #1118). C4 built: every Class Live game on James's trial list. Next: James class-tests (C3, C4 games), then C7 (Showdown).
+**Status (2 Dec 2026 NZ, 5:40pm):** EVERY Class Live game and Class Showdown run on Cloudflare for every teacher (James: "cant you just move them all now?", skipping the class test per game). `EDGE_TRIAL` is empty; take a game out of `EDGE_LIVE` to put it back on the school server. Left: watch real lessons, then C9 (ask James before removing school-server code).
 
 **Ask (James, 2 Dec 2026 NZ):** Ghost Tag on Cloudflare worked, and several Class Live games he ran there today were much
 smoother than on the school server. Plan, then start, moving all multiplayer play onto Cloudflare for every teacher:
@@ -73,7 +73,7 @@ Builds on `docs/plans/classlive-edge/PLAN.md` (the Ghost Tag pilot and how the r
   game has numbers before it moves to every teacher.
 - **C6. The game clock in the room (later, only if needed).** The projector's 0.5 s `view` tick and catch checks move
   into the Durable Object, writing only results to Supabase. Measure after C4 first; likely not needed.
-- **C7. Class Showdown** (James chose "Showdown only", 2 Dec 2026 NZ): its own room on the same Worker pushes the room/boss view to every pupil, as C4. Iron Thunder's race plan is left as it is; every other multiplayer game stays on Supabase.
+- **C7. Class Showdown** (James chose "Showdown only", 2 Dec 2026 NZ): its own room on the same Worker pushes the room/boss view to every pupil, as C4. Built: Worker routes `/sd/<id>/(ws|sync)` (Durable Object `sd-<id>`), tickets carry `g: 'sd'` so a Class Live ticket can't open a Showdown room with the same number, `round.edge` set on open (and kept by "Again?"), the `showdown` function syncs after each save and gives tickets (`action: 'edge'`), pupils' iPads look every 8 s while the socket is open (`useEdgeViewWith`). `'showdown'` is on `EDGE_TRIAL`; the projector still uses Realtime plus its 1 s tick. Iron Thunder's race plan is left as it is; every other multiplayer game stays on Supabase.
 - **C9. Remove the school-server path** for a game once it has run smoothly in real lessons. Ask James first (question
   card), game by game. Until then the code stays and the lists are the switch.
 

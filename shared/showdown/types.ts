@@ -65,6 +65,8 @@ export interface Round {
   boss: { max: number; hp: number; phase: 1 | 2 | 3 };
   /** Which arena: Boss Bounty (missing = 'boss'), Gold Rush (goldrush.ts), Sky Climb (skyclimb.ts), Shrinking Island (island.ts), King of the Hill (hill.ts) or Auction House (auction.ts). */
   arena?: Arena;
+  /** The room view reaches pupils through Cloudflare (C7, shared/classlive/edge.ts). */
+  edge?: true;
   /** Gold Rush: every seam opened so far (dry ones keep their dryAt). */
   seams?: import('./goldrush').Seam[];
   /** King of the Hill: the crown (hill.ts). */

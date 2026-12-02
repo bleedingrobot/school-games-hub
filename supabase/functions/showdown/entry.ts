@@ -1,10 +1,11 @@
 // Connects the Class Showdown handler to Supabase. Edit handler.ts or shared/showdown/server.ts for the logic, then run
 // `npm run build:functions -- showdown` to rebuild index.ts, the single file that actually gets deployed.
 import { createClient } from '@supabase/supabase-js';
+import { makeTicket, TICKET_MS } from '../../../shared/classlive/edge';
 import { readOpenGames } from '../../../shared/classlive/limits';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
-import type { PlayerView, RoomRow, StoredQuestion } from '../../../shared/showdown/server';
+import type { PlayerView, RoomRow, ShowdownServices, StoredQuestion } from '../../../shared/showdown/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
@@ -42,6 +43,35 @@ const rowOf = (raw: RawRow | null): RoomRow | null =>
     startedAt: raw.started_ms === null ? null : Number(raw.started_ms), pausedAt: raw.paused_ms === null ? null : Number(raw.paused_ms),
     showNames: raw.show_names !== false, round: raw.round,
   };
+/**
+ * Cloudflare's rooms for Showdown's room view (C7), the same Worker and secrets as Class Live (CLASSLIVE_EDGE_URL,
+ * CLASSLIVE_EDGE_SECRET). Without them every showdown stays on the database.
+ */
+function edgeServices(): ShowdownServices['edge'] {
+  const base = (Deno.env.get('CLASSLIVE_EDGE_URL') ?? '').replace(/\/+$/, '');
+  const secret = Deno.env.get('CLASSLIVE_EDGE_SECRET') ?? '';
+  if (!/^https:\/\//.test(base) || !secret) return undefined;
+  return {
+    async up() {
+      try {
+        const res = await fetch(`${base}/`, { signal: AbortSignal.timeout(1500) });
+        await res.body?.cancel();
+        return res.ok;
+      } catch {
+        return false;
+      }
+    },
+    async sync(room, sync) {
+      const res = await fetch(`${base}/sd/${room}/sync`, { method: 'POST', body: JSON.stringify(sync), signal: AbortSignal.timeout(3000), headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' } });
+      if (!res.ok) throw new Error(`edge sync ${res.status}`);
+      await res.body?.cancel();
+    },
+    async ticket(room, who, kind) {
+      return { url: `${base.replace(/^https:/, 'wss:')}/sd/${room}/ws`, ticket: await makeTicket(secret, { r: room, u: who, k: kind, e: Date.now() + TICKET_MS, g: 'sd' }) };
+    },
+  };
+}
+
 const questionOf = (raw: StoredQuestion | null) => raw && { slot: raw.slot, question: raw.question, golden: raw.golden === true, answered: raw.answered === true };
 
 Deno.serve(
@@ -49,6 +79,7 @@ Deno.serve(
     now: () => Date.now(),
     random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
     userIdFor: userIdFromToken(admin.auth),
+    edge: edgeServices(),
     async teacherClass(teacher, classId) {
       const row = await call<{ enabled: boolean; show_names: boolean } | null>('showdown_teacher_class', { teacher, target_class: classId });
       if (row === 'busy') return 'busy';

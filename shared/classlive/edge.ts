@@ -32,19 +32,19 @@ export const EDGE_TEACHERS: readonly string[] = ['e5dfc120-92de-4a09-a3fa-acc400
 export const EDGE_EVERYONE = true;
 
 /**
- * Games whose positions run on Cloudflare for every teacher. Four Corners, Musical Thrones, Floor is Lava and Glitches
- * joined after full-class tests on 30 Nov and 2 Dec 2026 NZ (docs/plans/cloudflare-move/PLAN.md, C1).
+ * Games on Cloudflare for every teacher. Four Corners, Musical Thrones, Floor is Lava and Glitches joined after
+ * full-class tests (C1); every other Class Live game and Class Showdown joined on 2 Dec 2026 NZ (James: "cant you just
+ * move them all now?"). Take a game out to put its next games back on the school server.
  */
-export const EDGE_LIVE: readonly string[] = ['ghost', 'corners', 'thrones', 'lava', 'crew'];
-/**
- * Games on trial: Cloudflare for EDGE_TEACHERS only (James, 27 Nov 2026 NZ: "might as well" move the other moving games,
- * class-testing each first). A game joins once its iPad and big screen talk to Cloudflare (useEdgeLink).
- */
-export const EDGE_TRIAL: readonly string[] = [
-  'shark', 'clash',
-  // Games that don't move: only the room view goes through Cloudflare (C4, 2 Dec 2026 NZ).
+export const EDGE_LIVE: readonly string[] = [
+  'ghost', 'corners', 'thrones', 'lava', 'crew', 'shark', 'clash',
+  // Games that don't move: only the room view goes through Cloudflare (C4).
   'jail', 'relay', 'stand', 'headsup', 'mural', 'stars', 'serpent', 'rocket', 'mingle',
+  // Class Showdown's room view (C7).
+  'showdown',
 ];
+/** Games on trial: Cloudflare for EDGE_TEACHERS only, with the "Run it on" choice. Put a new game here first. */
+export const EDGE_TRIAL: readonly string[] = [];
 
 /** Whether this teacher's new game of this activity runs its positions on Cloudflare. */
 export function edgeFor(teacher: string, activity: string): boolean {
@@ -162,7 +162,8 @@ async function hmac(secret: string, text: string): Promise<string> {
   return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(text))));
 }
 
-export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number }
+/** `g`: the game the ticket is for. Missing means Class Live; 'sd' is Class Showdown (a room number means a different room in each). */
+export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number; g?: 'sd' }
 
 export async function makeTicket(secret: string, t: Ticket): Promise<string> {
   const body = b64url(enc.encode(JSON.stringify(t)));
@@ -170,13 +171,13 @@ export async function makeTicket(secret: string, t: Ticket): Promise<string> {
 }
 
 /** The ticket's holder, if it is ours, for this room and not expired. */
-export async function readTicket(secret: string, ticket: string, room: number, now: number): Promise<Ticket | null> {
+export async function readTicket(secret: string, ticket: string, room: number, now: number, game?: 'sd'): Promise<Ticket | null> {
   const [body, sig, extra] = ticket.split('.');
   if (!body || !sig || extra !== undefined || !secret) return null;
   if ((await hmac(secret, body)) !== sig) return null;
   try {
     const t = JSON.parse(new TextDecoder().decode(fromB64url(body))) as Ticket;
-    if (t.r !== room || typeof t.u !== 'string' || (t.k !== 'p' && t.k !== 't') || !(t.e > now)) return null;
+    if (t.g !== game || t.r !== room || typeof t.u !== 'string' || (t.k !== 'p' && t.k !== 't') || !(t.e > now)) return null;
     return t;
   } catch {
     return null;
