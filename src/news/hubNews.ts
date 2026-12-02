@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-03',
     emoji: '💯',
     title: 'Century Club',
-    text: 'Answer 100 maths ladder questions a day, in Speed or Chill and think. Every daily 100 gives a Century Chest for your games, and there are trophies, titles and frames to win!',
+    text: 'Answer 100 ladder questions a day. Each 100 opens a Century Chest for your games!',
     to: '/century',
   },
   {
