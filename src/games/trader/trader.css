@@ -187,7 +187,7 @@
 
 /* ——— Star chart ——— */
 .st-mapwrap { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
-.st-map { position: relative; width: min(100%, 460px, calc(100vh - 230px)); min-width: 260px; aspect-ratio: 1; flex: 0 0 auto; }
+.st-map { position: relative; width: min(100%, max(260px, calc(100dvh - 230px))); min-width: 260px; aspect-ratio: 1; flex: 0 0 auto; }
 .st-mapsvg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .st-mapinfo { flex: 1; min-width: 250px; }
 /* Wide screens: the Jump to… column on the left, the chart as big as the rest of the screen allows on the right. */
@@ -201,7 +201,13 @@
   .st-panel--map > .st-sub { grid-area: sub; font-size: 0.9rem; }
   .st-panel--map .st-mapwrap { display: contents; }
   .st-panel--map .st-mapinfo { grid-area: info; min-width: 0; }
-  .st-panel--map .st-map { grid-area: map; justify-self: end; width: min(100%, calc(100dvh - var(--st-top, 60px) - 116px)); min-width: 420px; }
+  /* James, 3 Dec 2026: "stretch the star map so it fills the screen". It takes the whole width beside Jump to… and the full
+     height; StarMap spreads the grid's x spacing to match (up to 2.2 times wider than tall). */
+  .st-panel--map { --st-chart-h: max(420px, calc(100dvh - var(--st-top, 60px) - 116px)); }
+  .st-panel--map .st-map {
+    grid-area: map; justify-self: end; aspect-ratio: auto; min-width: 420px;
+    width: min(100%, calc(var(--st-chart-h) * 2.2)); height: var(--st-chart-h);
+  }
   /*
    * James, 29 Nov 2026: "shift the star chart to the right so we can see some of the planet again". The chart sits on the
    * right edge and only the left column keeps the panel's backing, so the painted planet shows in the gap between them.
