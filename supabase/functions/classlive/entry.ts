@@ -58,6 +58,15 @@ function edgeServices(): EdgeServices | undefined {
     fetch(`${base}/room/${room}/${what}`, { ...init, signal: AbortSignal.timeout(3000), headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' } });
   return {
     allowed: edgeFor,
+    async up() {
+      try {
+        const res = await fetch(`${base}/`, { signal: AbortSignal.timeout(1500) });
+        await res.body?.cancel();
+        return res.ok;
+      } catch {
+        return false;
+      }
+    },
     async positions(room) {
       try {
         const res = await call(room, 'positions');

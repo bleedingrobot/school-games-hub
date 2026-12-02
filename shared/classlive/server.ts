@@ -513,7 +513,7 @@ export async function mutate<T>(sv: ClassLiveServices, room: number, step: Step<
         s.activity = v.choices[0];
       }
       s.game = gameFor(s.activity, s.auto!.level, () => sv.random());
-      autoEdge(s, sv);
+      await autoEdge(s, sv);
     }
     const autoEvents: Event[] = [];
     if (s.auto && s.state === 'lobby' && sv.now() >= s.auto.startsAt) {
@@ -528,7 +528,7 @@ export async function mutate<T>(sv: ClassLiveServices, room: number, step: Step<
             s.activity = v.winner;
             s.game = gameFor(v.winner, null, () => sv.random());
             s.order.forEach((id, i) => joinGame(s.game, id, i));
-            autoEdge(s, sv);
+            await autoEdge(s, sv);
           }
         }
         startGame(s, sv.now());
@@ -803,9 +803,17 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
   return { seed, activity, state: 'lobby', lengthMin, players: {}, order: [], game, ...(body.padMusic === true ? { padMusic: true } : {}) };
 }
 
-/** A set-time game (no teacher) runs on Cloudflare when its game is live there for everyone. */
-function autoEdge(s: Session, sv: ClassLiveServices) {
-  if (sv.edge && EDGE_LIVE.includes(s.activity)) s.edge = true;
+/** Cloudflare answers (or can't be asked): a game that can't reach it opens on the school server instead. */
+async function edgeUp(sv: ClassLiveServices): Promise<boolean> {
+  if (!sv.edge?.up) return true;
+  const up = await sv.edge.up().catch(() => false);
+  if (!up) console.error('classlive: Cloudflare not answering, game opens on the school server');
+  return up;
+}
+
+/** A set-time game (no teacher) runs on Cloudflare when its game is live there for everyone (and Cloudflare answers). */
+async function autoEdge(s: Session, sv: ClassLiveServices) {
+  if (sv.edge && EDGE_LIVE.includes(s.activity) && (await edgeUp(sv))) s.edge = true;
   else delete s.edge;
 }
 
@@ -877,7 +885,7 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
       session.game = newRocket(roster, teamCountOf(body.teams), perRunOf(body.perRun), () => sv.random());
     }
     // James can still pick the school server for a game, to compare (body.edge false).
-    if (body.edge !== false && sv.edge?.allowed(who, session.activity)) session.edge = true;
+    if (body.edge !== false && sv.edge?.allowed(who, session.activity) && (await edgeUp(sv))) session.edge = true;
     // One live game at a time, of any kind (James, 26 Nov 2026 NZ: the database stalled with two classes on).
     const running = await sv.openGames();
     if (running === 'busy') return busy();

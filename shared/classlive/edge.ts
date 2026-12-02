@@ -131,6 +131,8 @@ export interface CrewFrame { me: { glitch: boolean; drone: boolean }; spots: [nu
 export interface EdgeServices {
   /** May this teacher's game of this kind run on Cloudflare? */
   allowed(teacher: string, activity: string): boolean;
+  /** Is Cloudflare answering? Asked when a game opens: if not, the game runs on the school server (C2 of docs/plans/cloudflare-move/PLAN.md). */
+  up?(): Promise<boolean>;
   /** Colour Clash: the room's board, and a bomb's tiles. */
   clashBoard?(room: number, round: number): Promise<{ tiles: string; painted: Record<string, number> } | 'busy'>;
   clashBomb?(room: number, round: number, team: number, player: string, tiles: number[]): Promise<void>;

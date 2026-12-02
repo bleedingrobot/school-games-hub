@@ -1,6 +1,6 @@
 # Moving multiplayer play onto Cloudflare
 
-**Status (2 Dec 2026 NZ):** plan written. C1 under way.
+**Status (2 Dec 2026 NZ):** plan written; C1 and C2 built (one PR). Next: C3 (James's class tests), C4.
 
 **Ask (James, 2 Dec 2026 NZ):** Ghost Tag on Cloudflare worked, and several Class Live games he ran there today were much
 smoother than on the school server. Plan, then start, moving all multiplayer play onto Cloudflare for every teacher:
@@ -53,10 +53,10 @@ Builds on `docs/plans/classlive-edge/PLAN.md` (the Ghost Tag pilot and how the r
 - **C1. Class-tested moving games to every teacher.** Four Corners, Musical Thrones, Floor is Lava, Glitches move from
   `EDGE_TRIAL` to `EDGE_LIVE`. The daily set-time Four Corners follows. One PR (a list change; the code went in with
   PRs #937-#940).
-- **C2. Fallback when Cloudflare is down.** When a game opens, the function asks the Worker `GET /health` (1 s limit);
-  no answer means that game runs on the school server, as before the move, and the function logs it. If the room's
-  sync fails 3 times in a row mid-game, the session drops `edge` and devices fall back to the database calls (they
-  already do when `view.edge` goes away). Test: Worker stubbed down -> room opens without `edge`.
+- **C2. Fallback when Cloudflare is down.** When a game opens (a teacher's, or a set-time game's first step), the
+  function asks the Worker's `/` (1.5 s limit, `EdgeServices.up`); no answer means that game runs on the school
+  server, as before the move, and the function logs it. A game already running when Cloudflare goes down: the teacher
+  ends it and opens a new one, which lands on the school server. Built with C1.
 - **C3. Shark Bay and Colour Clash.** No build: James runs each once with a full class ("Run it on: Cloudflare"), then a
   one-line PR moves it to `EDGE_LIVE`.
 - **C4. The room pushes the view (every Class Live game).** After each save the function already syncs Cloudflare
