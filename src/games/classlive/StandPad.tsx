@@ -206,8 +206,17 @@ export function StandPad({ link, room, view, me: meView, setMe, setView, clock }
           <><div className="su-pad__icon" aria-hidden="true">⏰</div><h1>You missed this round.</h1><p>Answer and tap Stand or Sit before the countdown.</p></>
         ) : last.spot ? (
           <><div className="su-pad__icon" aria-hidden="true">🎉</div><h1>Right!</h1><p className="su-why">{why}</p>{me.streak >= 2 && <p className="su-hot">🔥 {me.streak} in a row!</p>}</>
+        ) : last.right ? (
+          // 2 Dec 2026 trial: "Not this time" after a right answer read as "it marked my answer wrong". Say the maths was right.
+          <>
+            <div className="su-pad__icon" aria-hidden="true">💪</div>
+            <h1>Your answer was right! ✅</h1>
+            <p className="su-why">{last.stand === null ? `${num(last.answer)} was right, but you didn't tap Stand or Sit in time.` : `${num(last.answer)} was right, but ${why}`}</p>
+            {last.stand !== null && <p>You chose {last.stand ? 'Stand' : 'Sit'}. Check the sign next time!</p>}
+            <p>New streak next round!</p>
+          </>
         ) : (
-          <><div className="su-pad__icon" aria-hidden="true">💪</div><h1>Not this time.</h1><p className="su-why">{why}</p>{!last.right && <p>Your answer wasn't right, so this round doesn't count.</p>}<p>New streak next round!</p></>
+          <><div className="su-pad__icon" aria-hidden="true">💪</div><h1>Not this time.</h1><p>Your answer wasn't right: it was <b>{num(last.answer)}</b>.</p><p className="su-why">{why}</p><p>New streak next round!</p></>
         )}
       </div>
     </div>
