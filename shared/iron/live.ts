@@ -13,6 +13,7 @@
  *
  * Pure: the screens, the `iron` server function and the tests share it. The room's rules are room.ts.
  */
+import { isArenaMode, type ArenaMode } from './arena';
 import { CAR_RADIUS, CARS, DEFAULT_LAPS, MAX_RACE_STEPS } from './config';
 import { levelShare } from './cups';
 import { decodeInput, decodeLog, inputPlayer, NEUTRAL, type Input, type InputLog } from './inputs';
@@ -61,7 +62,8 @@ export interface LiveRacer { racer: number; carId: string }
  * The grid of a live race: the racers in places picked by the seed, the rest Medium computer cars (cars the racers didn't
  * pick first). 3 laps on the host's track.
  */
-export function liveRace(racers: readonly LiveRacer[], seed: number, track: string): RaceSetup {
+/** `mode`: a race (3 laps), or an arena game (Stage 7b, arena.ts) on the same grid. */
+export function liveRace(racers: readonly LiveRacer[], seed: number, track: string, mode: 'race' | ArenaMode = 'race'): RaceSetup {
   let s = seed;
   const rand = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const taken = new Set(racers.map((r) => r.carId));
@@ -71,7 +73,7 @@ export function liveRace(racers: readonly LiveRacer[], seed: number, track: stri
   racers.slice(0, LIVE_MAX).forEach((r, n) => (cars[spots[n]] = { carId: r.carId, racer: r.racer }));
   let b = 0;
   for (let i = 0; i < LIVE_CARS; i++) if (cars[i].carId === '') cars[i] = { carId: spare[b % spare.length], bot: levelShare('medium', b++), lvl: 'medium' };
-  return { track: pickableTrack(track) ? track : 'scrapyard', laps: DEFAULT_LAPS, seed, cars, mode: 'live' };
+  return { track: pickableTrack(track) ? track : 'scrapyard', laps: DEFAULT_LAPS, seed, cars, mode: isArenaMode(mode) ? mode : 'live' };
 }
 
 /** The car number of a racer in a live setup, or −1. */
@@ -146,6 +148,8 @@ export interface LiveFinish {
   pushes: LivePush[];
   hits: LiveHit[];
   rolls: LiveRoll[];
+  /** An arena game: the room's signed final order (arena.ts; the place comes from it). */
+  fin?: string;
 }
 
 const isInt = (n: unknown, lo: number, hi: number): n is number => Number.isInteger(n) && (n as number) >= lo && (n as number) <= hi;
@@ -162,7 +166,8 @@ export function readEffect(x: readonly unknown[]): LiveEffect | null {
 
 /** Reads what a live finish sends; null if anything is out of shape or over its caps. */
 export function parseLiveFinish(body: Record<string, unknown>): LiveFinish | null {
-  const { id, steps, inputs, arms, pushes, hits, rolls } = body;
+  const { id, steps, inputs, arms, pushes, hits, rolls, fin } = body;
+  if (fin !== undefined && (typeof fin !== 'string' || fin.length > 2000)) return null;
   if (!isInt(id, 1, Number.MAX_SAFE_INTEGER) || !isInt(steps, 1, MAX_RACE_STEPS) || typeof inputs !== 'string' || inputs.length > 60_000) return null;
   const log = decodeLog(inputs);
   if (!log) return null;
@@ -201,7 +206,7 @@ export function parseLiveFinish(body: Record<string, unknown>): LiveFinish | nul
     if (wp.id === 'hook' || wp.id === 'scrambler' || x[2] === 2 || (x[2] === 3 && !wp.triple)) return null;
     r.push([x[0], x[1], x[2]]);
   }
-  return { id, steps, inputs, log, arms: a, pushes: p, hits: h, rolls: r };
+  return { id, steps, inputs, log, arms: a, pushes: p, hits: h, rolls: r, ...(typeof fin === 'string' ? { fin } : {}) };
 }
 
 export interface LiveReplay {

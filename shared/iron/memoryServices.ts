@@ -69,6 +69,8 @@ export function memoryServices(opts: MemoryOptions = {}) {
   const ghosts: Record<string, Ghost> = {};
   const random = seededRandom('pretend-iron');
   const lives: (LiveRow & { code: string; host: string; at: number })[] = [];
+  /** An arena game's place per race and racer (the real database keeps it on iron_live_racers). */
+  const arenaPlaces = new Map<string, number>();
   const liveDay: Record<string, { day: string; n: number }> = {};
   let opened = opts.liveOpen ?? 0;
   /** Reads the shared races in (the preview's other tabs may have changed them) and writes them back after a change. */
@@ -124,13 +126,15 @@ export function memoryServices(opts: MemoryOptions = {}) {
       push();
       return structuredClone(l.setup);
     },
-    async record(player, id, steps, _bestLap, _inputs) {
+    async record(player, id, steps, _bestLap, _inputs, given) {
       pull();
       const l = lives.find((x) => x.id === id)!;
       const me = l.racers.find((r) => r.player === player)!;
       const p = mine(player);
-      if (me.steps !== null) return { status: 'duplicate', place: 1 + l.racers.filter((r) => r.steps !== null && r.steps < me.steps!).length, racers: l.racers.length, coins: 0, total: p.coins };
-      const place = 1 + l.racers.filter((r) => r.steps !== null && r.steps < steps).length;
+      const key = `${id}:${player}`;
+      if (me.steps !== null) return { status: 'duplicate', place: arenaPlaces.get(key) ?? 1 + l.racers.filter((r) => r.steps !== null && r.steps < me.steps!).length, racers: l.racers.length, coins: 0, total: p.coins };
+      const place = given ?? 1 + l.racers.filter((r) => r.steps !== null && r.steps < steps).length;
+      if (given !== undefined) arenaPlaces.set(key, given);
       me.steps = steps;
       push();
       const day = nzDay(now());
@@ -147,6 +151,16 @@ export function memoryServices(opts: MemoryOptions = {}) {
     },
     async ticket(id, player, racer, car, name) {
       return { url: `pretend:${id}`, ticket: JSON.stringify({ r: id, u: player, s: racer, c: car, n: name }) };
+    },
+    async result(fin) {
+      // The preview's room sends its order unsigned ("pretend:[…]"; the Worker signs the real one).
+      if (!fin.startsWith('pretend:')) return null;
+      try {
+        const order = JSON.parse(fin.slice(8)) as unknown;
+        return Array.isArray(order) && order.every(Number.isInteger) ? (order as number[]) : null;
+      } catch {
+        return null;
+      }
     },
   };
 

@@ -541,7 +541,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 say('Signal lost: a computer car drives for you. You’re watching.', 'bad');
               }
               if (watched && finishedAt < 0 && w.cars[you].finished >= 0) finishedAt = w.step;
-              if (finishedAt >= 0 && (w.cars.every((c) => c.finished >= 0) || w.step - finishedAt > PODIUM_WAIT)) {
+              // A live arena game runs to the whistle for everyone (a Derby car out watches the rest).
+              if (finishedAt >= 0 && (w.cars.every((c) => c.finished >= 0) || (!(L && w.arena) && w.step - finishedAt > PODIUM_WAIT))) {
                 finish();
                 return;
               }
@@ -624,19 +625,21 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
         // A live race: the server replays your car alone from the session's record; nothing to check here.
         const names = L.names;
         const reportable = !L.session.spectator && w.cars[you].finished >= 0;
-        L.link.close();
         setResult({
           mode: 'live',
           order: order.map((k) => {
             const r = race.setup.cars[k].racer;
-            return { carId: w.cars[k].carId, you: k === you, out: false, time: w.cars[k].finished >= 0 ? raceSeconds(w.cars[k].finished) : null, name: r === undefined ? undefined : names[r] || 'A racer' };
+            return { carId: w.cars[k].carId, you: k === you, out: w.cars[k].out, time: w.cars[k].finished >= 0 ? raceSeconds(w.cars[k].finished) : null, name: r === undefined ? undefined : names[r] || 'A racer', score: arenaScore(w, k) };
           }),
           place: order.indexOf(you) + 1, best: w.cars[you].bestLap / STEPS_PER_SECOND, checked: null, log, saved: null,
           error: reportable ? '' : 'You were watching: this race isn’t saved.', saving: reportable, live: { reply: null, watched: !reportable },
         });
         setScreen('results');
+        // An arena game: the room's signed order comes just after the whistle; then the line can close.
+        const ready = w.arena ? L.session.final(8000) : Promise.resolve();
+        void ready.then(() => L.link.close());
         if (reportable) {
-          backend.liveFinish({ id: L.join.id, ...L.session.report() }).then(
+          ready.then(() => backend.liveFinish({ id: L.join.id, ...L.session.report() })).then(
             (reply) => {
               setResult((r) => (r ? { ...r, saving: false, live: { reply, watched: false } } : r));
               setSave((sv) => (sv ? { ...sv, coins: reply.totalCoins } : sv));
@@ -1430,6 +1433,7 @@ function ArenaPanel({ mode, a }: { mode: RaceMode; a: NonNullable<Hud['arena']> 
       {mode === 'flag' && (
         <b className="ir-hud__teams"><span className="is-red">{a.score[0]}</span>–<span className="is-blue">{a.score[1]}</span></b>
       )}
+      {mode === 'flag' && !a.carrying && !a.ourFlagGone && <small className="ir-hud__flag">{a.team === 0 ? '🔴 You’re Red' : '🔵 You’re Blue'}</small>}
       {mode === 'flag' && a.carrying && <small className="ir-hud__flag">🚩 Take it home!</small>}
       {mode === 'flag' && !a.carrying && a.ourFlagGone && <small className="ir-hud__flag is-bad">Our flag is taken!</small>}
     </div>
@@ -1537,7 +1541,7 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
       )}
       <p className="ir-podium__line">
         {podiumLine(result)}
-        {mode !== 'trial' && result.best > 0 && <> · Best lap {clock(result.best)}</>}
+        {mode !== 'trial' && !isArenaMode(mode) && result.best > 0 && <> · Best lap {clock(result.best)}</>}
         {mode === 'trial' && ' best lap'}
       </p>
       {mode !== 'guide' && (

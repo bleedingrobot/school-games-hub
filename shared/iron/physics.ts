@@ -19,7 +19,7 @@ import {
   ELIMINATIONS, GUIDE_SLIDE_STEPS, WET_GRIP, carById, cos, sin, steps, type CarClass,
 } from './config';
 import type { Input } from './inputs';
-import { stepArena, type ArenaState } from './arena';
+import { stepArena, type ArenaState, type Claim } from './arena';
 import { stepHazards } from './hazards';
 import { stepItems, type Arm, type Shot } from './items';
 import { placings } from './places';
@@ -148,7 +148,10 @@ export interface LiveWorld {
   mine: boolean[];
   crates: number[][];
   cans: number[][];
-  pending: { car: number; e: LiveEffect }[];
+  /** Hits on my cars this step, and whose weapon (−1: a hit the replay is given). */
+  pending: { car: number; e: LiveEffect; by: number }[];
+  /** An arena game: score claims for my cars, to send to the room (arena.ts). */
+  claims?: Claim[];
   /** The replay: weapons as the racer's device rolled them ([car][crate]), and hits from outside by step. */
   rolls?: ({ item: number; count: number } | undefined)[][];
   inject?: (step: number) => readonly LiveEffect[] | undefined;

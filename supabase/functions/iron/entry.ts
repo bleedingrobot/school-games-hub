@@ -9,7 +9,7 @@ import type { Question } from '../../../shared/maths/skillPack';
 import { isUnlimitedFor } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
-import { makeTicket, TICKET_MS } from '../../../shared/classlive/edge';
+import { makeTicket, readTicket, TICKET_MS } from '../../../shared/classlive/edge';
 import { makeHandler, type Ghost, type LiveJoined, type LiveRow, type LiveServices, type SaveStatus, type StoredRace } from './handler';
 
 declare const Deno: {
@@ -75,8 +75,15 @@ function liveServices(): LiveServices | undefined {
     async start(player, id, setup) {
       return call<RaceSetup | null>('iron_live_start', { player, live_id: id, setup });
     },
-    async record(player, id, steps, bestLap, inputs) {
+    async record(player, id, steps, bestLap, inputs, place) {
+      if (place !== undefined) return call('record_iron_live_arena', { player, live_id: id, place, steps, inputs });
       return call('record_iron_live', { player, live_id: id, steps, best_lap: bestLap, inputs });
+    },
+    async result(fin, id) {
+      // Signed by the race's room (cloudflare/classlive-edge IronRace) with the same secret as the tickets.
+      const t = await readTicket(secret, fin, id, Date.now(), 'iron');
+      if (!t || t.u !== 'result' || !Array.isArray(t.p) || !t.p.every(Number.isInteger)) return null;
+      return t.p;
     },
     async ticket(id, player, racer, car, name) {
       const ticket = await makeTicket(secret, { r: id, u: player, k: 'p', e: Date.now() + TICKET_MS, g: 'iron', s: racer, c: car, n: name.slice(0, 30) });

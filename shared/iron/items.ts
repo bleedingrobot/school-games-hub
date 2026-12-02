@@ -158,7 +158,7 @@ function hitOn(w: World, k: number, owner: number, e: LiveEffect, ev: RaceEvent[
   if (!w.live) {
     if (applyEffect(w, k, e, ev)) arenaHit(w, k, owner, ev);
   }
-  else if (k !== owner && w.live.mine[k]) w.live.pending.push({ car: k, e });
+  else if (k !== owner && w.live.mine[k]) w.live.pending.push({ car: k, e, by: owner });
 }
 
 /** A hit: slowed (then the speed × after; `e[6]`: only if it isn't safe) or blasted. True if it landed. */
@@ -495,10 +495,10 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
   if (w.live) {
     const L = w.live;
     const from = L.inject?.(now);
-    if (from) for (const e of from) L.pending.push({ car: L.mine.indexOf(true), e });
+    if (from) for (const e of from) L.pending.push({ car: L.mine.indexOf(true), e, by: -1 });
     for (const p of L.pending) {
       L.onEffect?.(p.car, now, p.e);
-      applyEffect(w, p.car, p.e, ev);
+      if (applyEffect(w, p.car, p.e, ev) && p.by >= 0) arenaHit(w, p.car, p.by, ev);
     }
     L.pending.length = 0;
   }

@@ -130,7 +130,10 @@ export interface LiveServices {
   join(player: string, code: string, car: string): Promise<LiveJoined | 'none' | 'started' | 'full' | 'school' | 'busy'>;
   load(id: number): Promise<LiveRow | null | 'busy'>;
   start(player: string, id: number, setup: RaceSetup): Promise<RaceSetup | null | 'busy'>;
-  record(player: string, id: number, steps: number, bestLap: number, inputs: string): Promise<{ status: 'saved' | 'extra' | 'duplicate'; place: number; racers: number; coins: number; total: number } | 'busy'>;
+  /** `place`: an arena game's place among the racers (from the room's signed order); a race's comes from the replayed steps. */
+  record(player: string, id: number, steps: number, bestLap: number, inputs: string, place?: number): Promise<{ status: 'saved' | 'extra' | 'duplicate'; place: number; racers: number; coins: number; total: number } | 'busy'>;
+  /** An arena game's final order (car numbers, first to last), if the room signed it for this race; else null. */
+  result(fin: string, id: number): Promise<number[] | null>;
   /** A signed ticket for the race's Cloudflare room. */
   ticket(id: number, player: string, racer: number, car: string, name: string): Promise<{ url: string; ticket: string }>;
 }
@@ -424,7 +427,10 @@ async function handleLive(services: Services, live: LiveServices, player: string
   if (!row || !mine) return reply(404, { error: "That race couldn't be found." });
 
   if (body.action === 'live-start') {
-    const setup = row.setup ?? liveRace(row.racers.map((r) => ({ racer: r.racer, carId: r.car })), row.seed, row.track);
+    // The host picks a race or an arena game (Stage 7b); a race already started keeps its grid.
+    const mode = body.mode === undefined || body.mode === 'race' ? 'race' : isArenaMode(body.mode) ? body.mode : null;
+    if (!mode) return reply(400, { error: "That game couldn't be found." });
+    const setup = row.setup ?? liveRace(row.racers.map((r) => ({ racer: r.racer, carId: r.car })), row.seed, row.track, mode);
     const started = await live.start(player, row.id, setup);
     if (started === 'busy' || !started) return reply(503, { error: NOT_NOW });
     return reply(200, { setup: started });
@@ -447,6 +453,17 @@ async function handleLive(services: Services, live: LiveServices, player: string
     const arms = liveArms(report.arms, loads);
     if (!arms) return refuse('better loads than the answers');
     if (!rollsFit(report.arms, report.rolls)) return refuse('weapons that do not fit the loads');
+    // An arena game: the place is the racer's among the racers in the room's signed order (the score came from every
+    // device through the room, so this car's own replay can't settle it; arena.ts).
+    if (isArenaMode(row.setup.mode)) {
+      const order = report.fin ? await live.result(report.fin, row.id) : null;
+      if (!order || order.length !== row.setup.cars.length || !order.includes(me)) return refuse('no signed result');
+      const racers = order.filter((k) => row.setup!.cars[k]?.racer !== undefined);
+      const place = racers.indexOf(me) + 1;
+      const saved = await live.record(player, row.id, report.steps, 0, report.inputs, place);
+      if (saved === 'busy') return reply(503, { error: "We couldn't save your race just now." });
+      return reply(200, { result: saved.status, place: saved.place, racers: saved.racers, coins: saved.coins, totalCoins: saved.total, steps: report.steps, bestLap: 0 });
+    }
     const again = replayLive(row.setup, me, report.log, arms, report.pushes, report.hits, report.rolls);
     if (again.finished < 0 || again.finished !== report.steps) return refuse('the replay did not finish the same');
     const saved = await live.record(player, row.id, again.finished, again.bestLap, report.inputs);

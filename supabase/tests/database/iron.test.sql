@@ -4,7 +4,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh iron, then scripts/scratch-test.sh iron supabase/tests/database/iron.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(72);
+select plan(74);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -67,6 +67,7 @@ select throws_ok($$ select public.iron_live_join(auth.uid(), '1234', 'bigstomp')
 select throws_ok($$ select public.iron_live_load(1) $$, '42501', null, '... or load one');
 select throws_ok($$ select public.iron_live_start(auth.uid(), 1, '{}') $$, '42501', null, '... or start one');
 select throws_ok($$ select public.record_iron_live(auth.uid(), 1, 4000, 900, '') $$, '42501', null, '... or save a live finish');
+select throws_ok($$ select public.record_iron_live_arena(auth.uid(), 1, 1, 4000, '') $$, '42501', null, '... or a live arena game''s');
 select is(public.my_iron() ->> 'races', '0', 'a pupil can read their own Iron Thunder');
 select pg_temp.reset();
 set local role anon;
@@ -153,5 +154,11 @@ select is((select jsonb_build_object('s', r ->> 'status', 'p', r ->> 'place', 'c
            from (select public.record_iron_live(pg_temp.id('0a'), current_setting('test.live')::bigint, 4000, 900, '') r) x),
   '{"s":"saved","p":"1","c":"18"}'::jsonb, 'a quicker replayed finish also places 1st (places come from steps)');
 select is(public.record_iron_live(pg_temp.id('0a'), current_setting('test.live')::bigint, 4000, 900, '') ->> 'status', 'duplicate', 'a finish sent twice counts once');
+-- An arena game live (20261203075511_iron_arena.sql): the place comes from the room's order, not the steps.
+select set_config('test.arena', (public.iron_live_open(pg_temp.id('0a'), 9002, 'docks', 'bigstomp', 40) ->> 'id'), true);
+select is((select jsonb_build_object('j', public.iron_live_join(pg_temp.id('0b'), (select code from public.iron_live where id = current_setting('test.arena')::bigint), 'mudlark') ->> 'racer',
+    's', public.iron_live_start(pg_temp.id('0b'), current_setting('test.arena')::bigint, '{"mode":"ffa"}') ->> 'mode',
+    'r', public.record_iron_live_arena(pg_temp.id('0b'), current_setting('test.arena')::bigint, 2, 5400, '') - 'total')),
+  '{"j":"1","s":"ffa","r":{"status":"saved","place":2,"racers":2,"coins":15}}'::jsonb, 'a live arena game saves the place it is given: 2nd, 10 + 5 coins');
 select * from finish();
 rollback;

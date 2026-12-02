@@ -6,6 +6,7 @@
  * No React or network here: the screen gives it each frame and a way to send, so the class-sized test runs it in Node.
  */
 import { seeded } from '../../../shared/seededRandom';
+import { applyEffects, arenaClaim, type ArenaState, type Claim } from '../../../shared/iron/arena';
 import { botInput, makeBrain, type Brain } from '../../../shared/iron/bot';
 import { DT } from '../../../shared/iron/config';
 import { decodeInput, encodeLog, inputCode, makeRecorder, NEUTRAL } from '../../../shared/iron/inputs';
@@ -38,6 +39,8 @@ export interface LiveReport {
   pushes: LivePush[];
   hits: LiveHit[];
   rolls: LiveRoll[];
+  /** An arena game: the room's signed final order. */
+  fin?: string;
 }
 
 export class LiveSession {
@@ -67,6 +70,10 @@ export class LiveSession {
   readonly rolls: LiveRoll[] = [];
   /** Messages this device sent (the class-sized test counts them). */
   sent = 0;
+  /** An arena game: what the room's claims did since the last step (shouts), and its signed final order once over. */
+  private arenaEv: RaceEvent[] = [];
+  fin: string | null = null;
+  private finWait: (() => void)[] = [];
 
   constructor(readonly setup: RaceSetup, readonly racer: number, host: boolean, private readonly loads: readonly (0 | 1 | 2)[], private readonly send: (msg: string) => void) {
     this.race = newRace(setup);
@@ -129,9 +136,23 @@ export class LiveSession {
       this.spectator = true;
       this.refresh();
     }
-    const d = m.d as { i?: unknown[]; c?: unknown[]; a?: unknown[] } | undefined;
-    if (!d || typeof d !== 'object') return;
     const w = this.world;
+    // An arena game: the whole score (a device that joins late or comes back), and the final order.
+    if (w.arena && m.as && typeof m.as === 'object') this.takeScore(m.as as Partial<ArenaState>);
+    if (typeof m.fin === 'string' && !this.fin) {
+      this.fin = m.fin;
+      for (const f of this.finWait.splice(0)) f();
+    }
+    const d = m.d as { i?: unknown[]; c?: unknown[]; a?: unknown[]; x?: unknown[] } | undefined;
+    if (!d || typeof d !== 'object') return;
+    // Score claims the room counted, in its order: every device applies the same ones (arena.ts).
+    if (w.arena) {
+      for (const x of d.x ?? []) {
+        if (!Array.isArray(x) || x.length !== 4 || !x.every(Number.isInteger)) continue;
+        const claim = x as Claim;
+        applyEffects(w, arenaClaim(w.arena, claim), claim[3], this.arenaEv);
+      }
+    }
     for (const x of d.i ?? []) {
       if (!Array.isArray(x)) continue;
       const [k, at, code] = x as number[];
@@ -220,6 +241,7 @@ export class LiveSession {
       }
     });
     const events = step(w, inputs);
+    if (this.arenaEv.length) events.push(...this.arenaEv.splice(0));
     for (const e of events) {
       // A crate: the next pit crew load, no question (crates past the 5th: an oil slick).
       if (e.kind === 'ask' && e.car === this.you && this.drives(this.you)) {
@@ -247,6 +269,12 @@ export class LiveSession {
     }
     if (this.out.i.length) msg.i = this.out.i;
     if (this.out.a.length) msg.a = this.out.a;
+    // An arena game's claims for my cars go at once (car first, so the room can check I drive it).
+    const claims = w.live?.claims;
+    if (claims?.length) {
+      msg.x = claims.map(([kind, car, arg, at]) => [car, kind, arg, at]);
+      claims.length = 0;
+    }
     if (!Object.keys(msg).length) return;
     this.lastSend = now;
     this.out = { i: [], a: [] };
@@ -263,7 +291,41 @@ export class LiveSession {
       pushes: this.pushes.slice(),
       hits: this.hits.slice(),
       rolls: this.rolls.slice(),
+      ...(this.fin ? { fin: this.fin } : {}),
     };
+  }
+
+  /** An arena game: resolves once the room's final order has come (or after `ms`, without it). */
+  final(ms: number): Promise<void> {
+    if (this.fin) return Promise.resolve();
+    return new Promise((done) => {
+      const t = setTimeout(done, ms);
+      this.finWait.push(() => {
+        clearTimeout(t);
+        done();
+      });
+    });
+  }
+
+  /** The room's whole score (keeping this device's own bases and crossings), and any Derby car it says is out. */
+  private takeScore(a: Partial<ArenaState>) {
+    const A = this.world.arena!;
+    const n = A.team.length;
+    const list = (v: unknown): v is number[] => Array.isArray(v) && v.length === n && v.every(Number.isInteger);
+    if (list(a.lives)) A.lives = a.lives.slice();
+    if (list(a.pts)) A.pts = a.pts.slice();
+    if (list(a.caps)) A.caps = a.caps.slice();
+    if (list(a.grace)) A.grace = a.grace.slice();
+    if (list(a.outAt)) A.outAt = a.outAt.slice();
+    if (Array.isArray(a.flag) && a.flag.length === 2) A.flag = [Number(a.flag[0]), Number(a.flag[1])];
+    if (Array.isArray(a.score) && a.score.length === 2) A.score = [Number(a.score[0]), Number(a.score[1])];
+    A.outAt.forEach((at, k) => {
+      const c = this.world.cars[k];
+      if (at < 0 || c.out) return;
+      c.out = true;
+      c.finished = at;
+      c.speed = 0;
+    });
   }
 }
 

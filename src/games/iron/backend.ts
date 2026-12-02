@@ -3,6 +3,7 @@
  * to the school's server (`liveIron` in liveBackend.ts); the preview runs the very same handler in the page on a pretend
  * database (`pretendIron` in pretend.ts), so it never calls the live site.
  */
+import type { ArenaMode } from '../../../shared/iron/arena';
 import type { ArmReport, IronSave, QueuedAnswer } from '../../../shared/iron/game';
 import type { ArmKind } from '../../../shared/iron/items';
 import type { RaceMode, RaceSetup } from '../../../shared/iron/race';
@@ -112,7 +113,8 @@ export interface IronBackend {
   finish(race: { seed: number; inputs: string; arms: ArmReport[]; queued: QueuedAnswer[] }): Promise<FinishReply>;
   liveOpen(car: string, track: string): Promise<LiveJoinReply>;
   liveJoin(code: string, car: string): Promise<LiveJoinReply>;
-  liveStart(id: number): Promise<{ setup: RaceSetup }>;
+  /** `mode`: a race, or an arena game (Stage 7b). */
+  liveStart(id: number, mode?: 'race' | ArenaMode): Promise<{ setup: RaceSetup }>;
   liveFinish(race: { id: number } & LiveReport): Promise<LiveFinishReply>;
 }
 
@@ -135,7 +137,7 @@ export function fromPost(post: Post): IronBackend {
     finish: (race) => ask({ action: 'finish', ...race }),
     liveOpen: (car, track) => ask({ action: 'live-open', car, track }),
     liveJoin: (code, car) => ask({ action: 'live-join', code, car }),
-    liveStart: (id) => ask({ action: 'live-start', id }),
+    liveStart: (id, mode = 'race') => ask({ action: 'live-start', id, mode }),
     liveFinish: (race) => ask({ action: 'live-finish', ...race }),
   };
 }
