@@ -42,7 +42,7 @@ async function send(s: Services, body: unknown, token: string | null = 'good') {
 }
 
 describe('the Century Club server function', () => {
-  it('starts a Speed set on My step with no answers in it, only scrambled checks', async () => {
+  it("starts a Speed set on My step with no answers in it (only scrambled checks), and refuses what isn't allowed", async () => {
     const s = services();
     const r = await send(s, { action: 'start', mode: 'speed', pick: 'step' });
     expect(r.status).toBe(200);
@@ -54,9 +54,7 @@ describe('the Century Club server function', () => {
     const chill = await send(s, { action: 'start', mode: 'chill', pick: 'past' });
     expect(chill.status).toBe(200);
     expect(chill.body.checks).toBeUndefined();
-  });
-
-  it('refuses a signed-out pupil, a switched-off class, a full day and a pick that is not allowed', async () => {
+    // Refused: a signed-out pupil, a switched-off class, a full day and a pick that is not allowed.
     expect((await send(services(), { action: 'start', mode: 'speed', pick: 'step' }, null)).status).toBe(401);
     expect((await send(services({ switchedOn: async () => false }), { action: 'start', mode: 'speed', pick: 'step' })).body.code).toBe('off');
     expect((await send(services({ countedToday: async () => 200 }), { action: 'start', mode: 'chill', pick: 'step' })).body.code).toBe('full');
@@ -64,7 +62,7 @@ describe('the Century Club server function', () => {
     expect((await send(services(), { action: 'start', mode: 'fast', pick: 'step' })).status).toBe(400);
   });
 
-  it('marks answers itself, counts each slot once, and calls a very fast wrong answer a guess', async () => {
+  it("marks answers itself, counts each slot once, calls a very fast wrong answer a guess, and only for the pupil's own set", async () => {
     const s = services();
     const start = await send(s, { action: 'start', mode: 'speed', pick: 'step' });
     const q = [...s.sets.values()][0].questions;
@@ -81,11 +79,7 @@ describe('the Century Club server function', () => {
     const again = await send(s, { action: 'answers', seed: start.body.seed, items, flame: 1 });
     expect(again.body.results.every((x: { counted: boolean }) => !x.counted)).toBe(true);
     expect(s.recordAnswers).toHaveBeenCalledTimes(1);
-  });
-
-  it("won't mark another pupil's set or a slot that doesn't exist", async () => {
-    const s = services();
-    const start = await send(s, { action: 'start', mode: 'speed', pick: 'step' });
+    // Another pupil's set, or a slot that doesn't exist, isn't marked.
     expect((await send(s, { action: 'answers', seed: start.body.seed, items: [{ slot: 0, value: 1, ms: 900 }] }, 'other')).status).toBe(400);
     expect((await send(s, { action: 'answers', seed: start.body.seed, items: [{ slot: 42, value: 1, ms: 900 }] })).status).toBe(400);
   });
