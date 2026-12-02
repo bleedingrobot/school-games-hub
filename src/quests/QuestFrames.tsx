@@ -3,7 +3,7 @@
  * from the list) or changes which of my frames I wear. Each choice shows my own avatar in that frame. The server checks both.
  */
 import { useEffect, useState } from 'react';
-import { QUEST_FRAMES } from '../../shared/quests/frames';
+import { ALL_FRAMES, QUEST_FRAMES } from '../../shared/quests/frames';
 import { AvatarImage } from '../avatar/AvatarImage';
 import { FriendlyError } from '../data/profile';
 import { fetchMyFrames, setMyFrame, spendQuestReward, type MyFrames } from '../data/quests';
@@ -41,7 +41,7 @@ export function FramePicker({ avatar, rewardId, onDone, onClose }: { avatar: unk
   const [status, setStatus] = useState<string | null>(null);
   const owned = new Set(frames?.owned ?? []);
   const choosing = rewardId !== undefined;
-  const shown = choosing ? QUEST_FRAMES : QUEST_FRAMES.filter((f) => owned.has(f.id));
+  const shown = choosing ? QUEST_FRAMES : ALL_FRAMES.filter((f) => owned.has(f.id));
 
   useEffect(() => {
     if (!choosing && frames) setPicked(frames.wearing);
@@ -66,7 +66,7 @@ export function FramePicker({ avatar, rewardId, onDone, onClose }: { avatar: unk
     }
   }
 
-  const pickedName = QUEST_FRAMES.find((f) => f.id === picked)?.name;
+  const pickedName = ALL_FRAMES.find((f) => f.id === picked)?.name;
   return (
     <section className="panel frame-picker" aria-labelledby="frame-picker-title">
       <h2 id="frame-picker-title" className="panel__title">
@@ -75,7 +75,7 @@ export function FramePicker({ avatar, rewardId, onDone, onClose }: { avatar: unk
       <p>
         {choosing
           ? 'You earned a Quest Frame! Pick one to go around your avatar. It’s yours to keep.'
-          : 'Pick which frame goes around your avatar. Win more from class quests.'}
+          : 'Pick which frame goes around your avatar. Win more from class quests and Century Club.'}
       </p>
       {!frames && <p className="panel__empty">Loading…</p>}
       {frames && (

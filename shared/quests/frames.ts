@@ -13,6 +13,8 @@ export interface QuestFrame {
   colours: readonly [string, string, string];
   /** The little beads drawn around the ring. */
   bead: string;
+  /** Only won in Century Club (never offered as a quest reward). */
+  ladderOnly?: true;
 }
 
 export const QUEST_FRAMES: readonly QuestFrame[] = [
@@ -26,7 +28,21 @@ export const QUEST_FRAMES: readonly QuestFrame[] = [
   { id: 'glow-worm', name: 'Glow-worm', emoji: '✨', colours: ['#c8fff0', '#27c4a8', '#0b3d4a'], bead: '#d8ffb0' },
 ];
 
-const BY_ID = new Map(QUEST_FRAMES.map((f) => [f.id, f]));
+/**
+ * Century Club frames (docs/plans/ladder-100/PLAN.md): won for daily 100s (5, 20, 50 and 100 days), never from a quest.
+ * Mirrored in century_frame_ids() in supabase/migrations/20261203062940_century_awards.sql (a test checks they match).
+ */
+export const CENTURY_FRAMES: readonly QuestFrame[] = [
+  { id: 'century-bronze', name: 'Bronze Rungs', emoji: '🥉', colours: ['#ffd9b0', '#c27a3a', '#6b3a12'], bead: '#fff0dc', ladderOnly: true },
+  { id: 'century-silver', name: 'Silver Rungs', emoji: '🥈', colours: ['#ffffff', '#b8c4d0', '#5a6878'], bead: '#e8f4ff', ladderOnly: true },
+  { id: 'century-gold', name: 'Golden Ladder', emoji: '🥇', colours: ['#fff6b0', '#f2c21b', '#9a6a00'], bead: '#ffffff', ladderOnly: true },
+  { id: 'century-diamond', name: 'Diamond Ladder', emoji: '💎', colours: ['#ffffff', '#9fe8ff', '#7a5cff'], bead: '#ff9ff3', ladderOnly: true },
+];
+
+/** Every frame a pupil can own and wear. */
+export const ALL_FRAMES: readonly QuestFrame[] = [...QUEST_FRAMES, ...CENTURY_FRAMES];
+
+const BY_ID = new Map(ALL_FRAMES.map((f) => [f.id, f]));
 
 export const questFrame = (id: unknown): QuestFrame | undefined => (typeof id === 'string' ? BY_ID.get(id) : undefined);
 

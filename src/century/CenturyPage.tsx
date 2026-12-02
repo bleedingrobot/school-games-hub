@@ -12,7 +12,9 @@ import { fetchMyLadder } from '../data/ladder';
 import { playSound } from '../games/sounds';
 import { QuestionModal, type ShownQuestion } from '../maths/QuestionModal';
 import { supabase } from '../lib/supabase';
+import { AchievementPop } from '../achievements/AchievementPop';
 import { useSound } from '../sound';
+import { TrophyWonLine } from '../trophies/TrophyWonLine';
 import { Celebration } from './Celebration';
 import { HubButtons } from './HubButtons';
 import { Ring } from './Ring';
@@ -60,6 +62,9 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
   const [answered, setAnswered] = useState(0);
   const [flame, setFlame] = useState(0);
   const [cheer, setCheer] = useState<number | null>(null);
+  /** Goes up each time the server says a checkpoint or a finished set was saved: the achievement and trophy pops ask then. */
+  const [saves, setSaves] = useState(0);
+  const live = backend === LIVE;
   const pending = useRef<SpeedAnswer[]>([]);
   const setRight = useRef({ right: 0, asked: 0 });
   const bestFlame = useRef(0);
@@ -82,8 +87,9 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
 
   /** A day row from the server is the truth: the ring jumps to it, and a checkpoint passed gets its moment. */
   const applyDay = useCallback(
-    (day: CenturyDay | null, reached: number[]) => {
+    (day: CenturyDay | null, reached: number[], setDone = false) => {
       if (day) setAnswered(day.answered);
+      if (reached.length || setDone) setSaves((n) => n + 1);
       if (reached.length) {
         const top = Math.max(...reached);
         setCheer(top);
@@ -100,7 +106,7 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
       if (!batch.length) return;
       try {
         const reply = await backend.sendAnswers(seed, batch.map(({ slot, value, ms }) => ({ slot, value, ms })), bestFlame.current);
-        applyDay(reply.day, reply.reached);
+        applyDay(reply.day, reply.reached, reply.setDone);
       } catch {
         // Not saved: put them back to try again with the next batch.
         pending.current = [...batch, ...pending.current];
@@ -209,9 +215,9 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
           flame={flame}
           paused={cheer !== null && cheer >= DAILY_GOAL}
           onSpeedAnswer={(a) => onSpeedAnswer(screen.set, a)}
-          onChillMarked={(right, day, reached) => {
+          onChillMarked={(right, day, reached, setDone) => {
             setRight.current = { right: setRight.current.right + (right ? 1 : 0), asked: setRight.current.asked + 1 };
-            applyDay(day, reached);
+            applyDay(day, reached, setDone);
           }}
           onDone={() => void finishSet(screen.set, screen.skill)}
           onLeave={() => void leaveSet(screen.set)}
@@ -309,6 +315,8 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
         </>
       )}
 
+      <TrophyWonLine games={['century']} watch={saves || null} off={!live} />
+      <AchievementPop games={['century']} watch={saves || null} off={!live} />
       {cheer !== null && <Celebration checkpoint={cheer} answered={answered} onClose={() => setCheer(null)} />}
     </div>
   );
@@ -387,7 +395,7 @@ function SetScreen({
   flame: number;
   paused: boolean;
   onSpeedAnswer: (a: SpeedAnswer) => void;
-  onChillMarked: (right: boolean, day: CenturyDay | null, reached: number[]) => void;
+  onChillMarked: (right: boolean, day: CenturyDay | null, reached: number[], setDone: boolean) => void;
   onDone: () => void;
   onLeave: () => void;
 }) {
@@ -421,7 +429,7 @@ function SetScreen({
               onSubmit={async (value, ms) => {
                 const reply = await send(set.seed, [{ slot: q.slot, value, ms }], 0);
                 const r = reply.results[0];
-                onChillMarked(r?.right === true, reply.day, reply.reached);
+                onChillMarked(r?.right === true, reply.day, reply.reached, reply.setDone);
                 return { correct: r?.right === true, fact: factLine(q.parts, r?.answer ?? null), boxBefore: 0, boxAfter: 0, ...(r ? { answer: r.answer } : {}) };
               }}
               onDone={() => (at + 1 >= set.questions.length ? onDone() : setAt(at + 1))}

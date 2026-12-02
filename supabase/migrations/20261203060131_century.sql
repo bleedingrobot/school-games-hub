@@ -299,6 +299,12 @@ begin
   end if;
 
   if cardinality(reached) > 0 or set_done then
+    -- Trophies, titles and frames (century_awards, 20261203062940_century_awards.sql): a failure never stops the count.
+    begin
+      perform public.century_awards(player, 100 = any(reached));
+    exception when others then
+      raise warning 'century awards for %: %', player, sqlerrm;
+    end;
     perform public.game_progress_changed(player, 'century');
   end if;
 
@@ -366,7 +372,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- The hooks (achievements come in stage L3)
+-- The hooks (the achievements are in 20261203062940_century_awards.sql)
 -- ---------------------------------------------------------------------------
 
 -- Measures: effort only (answers, days, sets). New steps tried shows maths level, so it ends in _step; the flame is a

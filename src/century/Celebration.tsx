@@ -44,7 +44,7 @@ export function Celebration({ checkpoint, answered, onClose }: { checkpoint: num
         </div>
         <p className="cc-hundred__big">💯 {words.big}</p>
         <p className="cc-hundred__line">{words.line}</p>
-        <p className="cc-hundred__small">{answered} questions today. Your chest and trophies are coming soon!</p>
+        <p className="cc-hundred__small">{answered} questions today. Look out for new achievements, trophies and titles!</p>
         <button type="button" className="cc-btn cc-btn--go" onClick={onClose} autoFocus>
           Woohoo!
         </button>
