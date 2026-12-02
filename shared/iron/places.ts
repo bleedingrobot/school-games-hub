@@ -2,6 +2,7 @@
  * Who is ahead of whom (docs/IRON-PLAN.md, sections 2 and 3): places for the results and the weapon odds. Kept apart from
  * physics.ts so items.ts can use it without the two files importing each other.
  */
+import { arenaAhead } from './arena';
 import type { Car, World } from './physics';
 import type { Track } from './track';
 
@@ -14,6 +15,8 @@ export function progressOf(c: Car, T: Track): number {
 
 /** Is car a ahead of car b? Finished cars by when they finished, then by how far round; ties go to the lower number. */
 export function isAhead(w: World, a: number, b: number): boolean {
+  // An arena game: by its scores (arena.ts).
+  if (w.arena) return arenaAhead(w, a, b);
   const A = w.cars[a];
   const B = w.cars[b];
   // An Eliminator: anyone still in is ahead of anyone out; of two knocked out, the one that lasted longer.

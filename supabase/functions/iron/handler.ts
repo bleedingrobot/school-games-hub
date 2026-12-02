@@ -40,7 +40,8 @@ import type { Arm } from '../../../shared/iron/items';
 import {
   carOfRacer, IRON_EDGE, LIVE_CAP, LIVE_FULL, liveArms, liveRace, loadOf, parseLiveFinish, PIT_QUESTIONS, replayLive, rollsFit,
 } from '../../../shared/iron/live';
-import { cupRace, elimRace, guideRace, pickableTrack, quickRace, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
+import { isArenaMode } from '../../../shared/iron/arena';
+import { arenaGame, cupRace, elimRace, guideRace, pickableTrack, quickRace, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
 import { replayRace } from '../../../shared/iron/replay';
 import { quickMsForSave } from '../../../shared/maths/config';
 import { packIdOfKey } from '../../../shared/maths/focus';
@@ -182,8 +183,8 @@ export function makeHandler(services: Services) {
       const car = CARS.find((c) => c.id === body.car);
       if (!car) return reply(400, { error: "That car couldn't be found." });
       const mode: RaceMode = body.mode === undefined ? 'quick' : (body.mode as RaceMode);
-      if (!['quick', 'cup', 'trial', 'elim', 'guide'].includes(mode)) return reply(400, { error: "That race couldn't be found." });
-      // Quick Race, Time Trial and Eliminator: the track the pupil picked (Scrapyard if none). Cups bring their own.
+      if (!['quick', 'cup', 'trial', 'elim', 'guide'].includes(mode) && !isArenaMode(mode)) return reply(400, { error: "That race couldn't be found." });
+      // Quick Race, Time Trial, Eliminator and the arena games: the track the pupil picked (Scrapyard if none). Cups bring their own.
       const track = body.track === undefined ? 'scrapyard' : body.track;
       if (!pickableTrack(track)) return reply(400, { error: "That track couldn't be found." });
       const saved = await services.load(player);
@@ -202,6 +203,7 @@ export function makeHandler(services: Services) {
         setup = carryOn && run ? cupRace(cup, run.tier, run.race, run.grid, seed) : cupRace(cup, tier as number, 0, cupGrid(cup, car.id, seed), seed);
       } else if (mode === 'trial') setup = trialRace(car.id, seed, track);
       else if (mode === 'elim') setup = elimRace(car.id, seed, track);
+      else if (isArenaMode(mode)) setup = arenaGame(mode, car.id, seed, track);
       else if (mode === 'guide') setup = guideRace(car.id, seed);
       else setup = quickRace(car.id, seed, track);
       // Chief's guided go is never one of the 8; a cup in progress can always be finished.

@@ -19,6 +19,7 @@ import {
   ELIMINATIONS, GUIDE_SLIDE_STEPS, WET_GRIP, carById, cos, sin, steps, type CarClass,
 } from './config';
 import type { Input } from './inputs';
+import { stepArena, type ArenaState } from './arena';
 import { stepHazards } from './hazards';
 import { stepItems, type Arm, type Shot } from './items';
 import { placings } from './places';
@@ -121,8 +122,8 @@ export interface World {
   scramble: number;
   /** Per car, per crate question: when the weapon lands and how the answer went (people only). */
   arms: Arm[][];
-  /** An arena (Stage 7): its own weapon odds. */
-  arena?: boolean;
+  /** An arena game (Stage 7, arena.ts): its scores, lives and flags, and its own weapon odds. */
+  arena?: ArenaState;
   /** Chief's guided first go: a short slide is enough for a boost, and the computer cars wait for you (bot.ts). */
   guide?: boolean;
   /** Rain (the Harbour Cup): less grip in the bends. */
@@ -164,7 +165,8 @@ export type EventKind =
   | 'pad' | 'nitro' | 'can' | 'slip-ready' | 'slip-boost' | 'bump' | 'scrape' | 'crash' | 'jump' | 'land' | 'tow'
   | 'towed' | 'lap' | 'finish'
   | 'crate' | 'ask' | 'arm' | 'fire' | 'hit' | 'slowed' | 'armour' | 'armour-pop' | 'boom' | 'bounce' | 'scramble' | 'mud'
-  | 'hook' | 'girder-warn' | 'girder' | 'out' | 'hazard';
+  | 'hook' | 'girder-warn' | 'girder' | 'out' | 'hazard'
+  | 'score' | 'life' | 'flag-take' | 'flag-drop' | 'flag-score';
 
 export interface RaceEvent {
   kind: EventKind;
@@ -720,6 +722,7 @@ export function step(w: World, inputs: readonly Input[]): RaceEvent[] {
       slipstream(w, ev);
     }
     stepItems(w, inputs, ev);
+    if (w.arena) stepArena(w, ev);
     if (w.elim !== undefined && w.elim < ELIMINATIONS.length && w.step - COUNTDOWN_STEPS === steps(ELIMINATIONS[w.elim])) eliminate(w, ev);
     // A bump can shove a car across a sample: find it again.
     for (const c of w.cars) {

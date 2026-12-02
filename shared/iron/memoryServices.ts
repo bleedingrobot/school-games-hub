@@ -13,6 +13,7 @@ import type { CupRun, CupsWon } from './cups';
 import { RACES_A_DAY, nzDay } from './game';
 import type { RaceSetup } from './race';
 import type { Ghost, LiveRow, LiveServices, RaceExtras } from '../../supabase/functions/iron/handler';
+import { isArenaMode } from './arena';
 import { LIVE_COIN_RACES } from './live';
 
 /** The pretend pupil's focus: tables, fractions and decimals, so the preview shows a mix. */
@@ -231,7 +232,7 @@ export function memoryServices(opts: MemoryOptions = {}) {
         if (x.cups) p.cups = { ...x.cups };
       }
       // Best race time counts 3-lap races only (not Eliminator or Time Trial, which have their own best).
-      if (x.mode === 'elim') return { status: 'saved' as const, today: p.today, coins: p.coins };
+      if (x.mode === 'elim' || isArenaMode(x.mode)) return { status: 'saved' as const, today: p.today, coins: p.coins };
       if (x.mode === 'trial' && x.trial) {
         const old = p.laps[x.trial.track] ?? 0;
         const better = x.trial.lap > 0 && (old === 0 || x.trial.lap < old);

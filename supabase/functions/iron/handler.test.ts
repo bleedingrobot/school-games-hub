@@ -211,4 +211,34 @@ it('marks crates once, replays the race with its weapons, refuses other pupilsâ€
   expect(elim.done.body.place).toBe(elim.place);
   const still = (c: { finished: number }) => c.finished < 0 ? Infinity : c.finished;
   for (const a of order) for (const b of order) if (still(a) > still(b)) expect(a.place).toBeLessThan(b.place);
+
+  // Test 8, the arena games (arena.ts): 3 minutes on a track, replayed by the server to the same place, scored by mode.
+  for (const mode of ['derby', 'ffa', 'flag'] as const) {
+    const g = await drive(h, gp, 'dee', { mode, track: 'docks' });
+    expect([mode, g.done.status, g.done.body.result, g.done.body.place]).toEqual([mode, 200, 'saved', g.place]);
+    const A = g.w.arena!;
+    const ranked = placings(g.w);
+    // Everyone stops at the whistle (a Derby you're out of ends for you when you go).
+    expect(g.w.cars.every((c) => c.finished <= A.ends && (mode === 'derby' || c.finished === A.ends)), mode).toBe(true);
+    if (mode === 'derby') {
+      // Out cars have no lives left and sit behind every car still running.
+      g.w.cars.forEach((c, k) => expect(c.out, `derby car ${k}`).toBe(A.lives[k] === 0));
+      const firstOut = ranked.findIndex((k) => g.w.cars[k].out);
+      if (firstOut >= 0) expect(ranked.slice(firstOut).every((k) => g.w.cars[k].out)).toBe(true);
+    }
+    if (mode === 'ffa') {
+      expect(A.pts.reduce((x, y) => x + y, 0)).toBeGreaterThan(0);
+      for (let i = 1; i < ranked.length; i++) expect(A.pts[ranked[i - 1]]).toBeGreaterThanOrEqual(A.pts[ranked[i]]);
+    }
+    if (mode === 'flag') {
+      expect(A.score[0] + A.score[1]).toBeGreaterThan(0);
+      expect(A.caps.reduce((x, y) => x + y, 0)).toBe(A.score[0] + A.score[1]);
+      // The winning team is placed ahead of the losing one.
+      if (A.score[0] !== A.score[1]) {
+        const win = A.score[0] > A.score[1] ? 0 : 1;
+        const team = ranked.map((k) => A.team[k]);
+        expect(team.slice(0, 4).every((t) => t === win)).toBe(true);
+      }
+    }
+  }
 });

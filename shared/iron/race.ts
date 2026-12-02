@@ -5,6 +5,7 @@
  * by the server from its seed and kept, so the replay is the same race.
  */
 import { seeded } from '../seededRandom';
+import { isArenaMode, newArena, type ArenaMode } from './arena';
 import { makeBrain, type Brain } from './bot';
 import { CARS, COUNTDOWN_STEPS, DEFAULT_LAPS, STEPS_PER_SECOND, type BotLevel } from './config';
 import { CUP_YOU, cupTrack, levelShare, TIERS, type CupDef, type Twist } from './cups';
@@ -44,7 +45,7 @@ function withExtraPads(def: TrackDef): TrackDef {
   return { ...def, pads: [...(def.pads ?? []), ...extra] };
 }
 
-export type RaceMode = 'quick' | 'cup' | 'trial' | 'elim' | 'guide' | 'live';
+export type RaceMode = 'quick' | 'cup' | 'trial' | 'elim' | 'guide' | 'live' | ArenaMode;
 
 export interface RaceCar {
   carId: string;
@@ -92,7 +93,7 @@ export function newRace(setup: RaceSetup): Race {
     return car;
   });
   const world: World = {
-    track: T, step: 0, laps: mode === 'elim' ? 99 : setup.laps ?? DEFAULT_LAPS, cars, cans: T.cans.map(() => 0),
+    track: T, step: 0, laps: mode === 'elim' || isArenaMode(mode) ? 99 : setup.laps ?? DEFAULT_LAPS, cars, cans: T.cans.map(() => 0),
     ...freshItems(T, setup.seed),
     arms: setup.cars.map((_, k) => (setup.arms?.[k] ?? []).map((a) => ({ ...a }))),
   };
@@ -104,6 +105,8 @@ export function newRace(setup: RaceSetup): Race {
   }
   if (setup.twist === 'rain') world.wet = true;
   if (mode === 'elim') world.elim = 0;
+  // An arena game (arena.ts): 3 minutes, scores instead of laps, the arena weapon odds.
+  if (isArenaMode(mode)) world.arena = newArena(mode, world);
   return { setup, world, brains: setup.cars.map((rc) => (rc.bot === undefined ? null : makeBrain(rand, rc.bot, rc.lvl ?? 'medium'))) };
 }
 
@@ -142,6 +145,11 @@ export function trialRace(carId: string, seed: number, track: string = 'scrapyar
 /** Eliminator: you and 7 Medium computer cars; no laps, the last car is out at each knock-out. */
 export function elimRace(carId: string, seed: number, track: string = 'scrapyard'): RaceSetup {
   return { track, seed, cars: pack(carId, seed, 'medium'), mode: 'elim' };
+}
+
+/** An arena game (Demolition Derby, Free-for-all, Flag Raid): you and 7 Medium computer cars on a track for 3 minutes. */
+export function arenaGame(mode: ArenaMode, carId: string, seed: number, track: string = 'scrapyard'): RaceSetup {
+  return { track, seed, cars: pack(carId, seed, 'medium'), mode };
 }
 
 /** Chief's guided first go: 2 laps, you at the back of 3 Easy computer cars that wait for you. */

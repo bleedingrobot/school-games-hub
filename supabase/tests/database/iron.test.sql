@@ -1,10 +1,10 @@
--- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, 20261203070802_iron_live.sql, id iron): progress, races, kept questions, marked answers, the switch, the
+-- Iron Thunder (migrations 20261202051952_iron.sql and 20261202055131_iron_modes.sql, 20261203070802_iron_live.sql, 20261203075511_iron_arena.sql, id iron): progress, races, kept questions, marked answers, the switch, the
 -- hub row, the 8 races a day and Reset my turns. Pupils can't read or change any of it directly except my_iron(); the server
 -- function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh iron, then scripts/scratch-test.sh iron supabase/tests/database/iron.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(70);
+select plan(72);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -128,6 +128,9 @@ select is(pg_temp.mode_race('0b', 205, '{"mode":"trial","trial":{"track":"testya
 select is(public.iron_trial_ghost(pg_temp.id('0b'), 'testyard'), '{"lap":800,"setup":{"track":"testyard"},"inputs":"abc"}'::jsonb,
   '... and the ghost stays the best lap');
 select is(pg_temp.mode_race('0b', 206, '{"mode":"elim"}', 1000) ->> 'status', 'saved', 'an Eliminator race is saved');
+select is((select string_agg(pg_temp.mode_race('0e', 300 + i, jsonb_build_object('mode', m), 1000) ->> 'status', ',')
+           from unnest(array['derby', 'ffa', 'flag']) with ordinality x(m, i)), 'saved,saved,saved', 'the arena games are saved (20261203075511_iron_arena.sql)');
+select is(public.iron_load(pg_temp.id('0e')) ->> 'best', '0', '... and don''t change the best race time');
 select is(jsonb_build_object('laps', public.iron_load(pg_temp.id('0b')) -> 'laps', 'guide', public.iron_load(pg_temp.id('0b')) -> 'guide'),
   '{"laps": {"testyard": 800}, "guide": true}'::jsonb, 'the best lap per track loads, and Chief''s go stays done');
 select is(public.iron_load(pg_temp.id('0b')) ->> 'best', '5000', 'Time Trial and Eliminator races don''t change the best race time');

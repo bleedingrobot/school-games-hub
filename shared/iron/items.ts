@@ -21,6 +21,7 @@ import {
   TURBO_STEPS, cos, sin, steps,
 } from './config';
 import type { Input } from './inputs';
+import { arenaHit, friendly } from './arena';
 import type { Car, LiveEffect, RaceEvent, World } from './physics';
 import { isAhead, placeOf, progressOf } from './places';
 import { VERGE, atan2, headingOf, locate, spotAt, type Track } from './track';
@@ -139,7 +140,7 @@ export function freshItems(T: Track, seed = 0) {
 export function rollFor(w: World, k: number, kind: ArmKind): { item: number; count: number } {
   if (kind === 'wrong') return { item: OIL, count: 1 };
   const c = w.cars[k];
-  const odds = oddsFor(w.cars.length, placeOf(w, k), w.step - COUNTDOWN_STEPS, w.arena);
+  const odds = oddsFor(w.cars.length, placeOf(w, k), w.step - COUNTDOWN_STEPS, !!w.arena);
   const item = liveItem(w, pick(odds, crateRandom(w.seed, k, c.crates)));
   return { item, count: kind === 'triple' && WEAPONS[item].triple ? 3 : 1 };
 }
@@ -152,20 +153,22 @@ export const liveItem = (w: World, item: number): number => (w.live && (item ===
  * recorded); never by its own weapons.
  */
 function hitOn(w: World, k: number, owner: number, e: LiveEffect, ev: RaceEvent[]): void {
-  if (!w.live) applyEffect(w, k, e, ev);
+  // Flag Raid: teammates' weapons pass by. An arena game scores every hit that lands (arena.ts).
+  if (friendly(w, k, owner)) return;
+  if (!w.live) {
+    if (applyEffect(w, k, e, ev)) arenaHit(w, k, owner, ev);
+  }
   else if (k !== owner && w.live.mine[k]) w.live.pending.push({ car: k, e });
 }
 
-/** A hit: slowed (then the speed × after; `e[6]`: only if it isn't safe) or blasted. */
-export function applyEffect(w: World, k: number, e: LiveEffect, ev: RaceEvent[]): void {
-  if (e[0] === 1) {
-    blast(w, k, e[1], ev);
-    return;
-  }
+/** A hit: slowed (then the speed × after; `e[6]`: only if it isn't safe) or blasted. True if it landed. */
+export function applyEffect(w: World, k: number, e: LiveEffect, ev: RaceEvent[]): boolean {
+  if (e[0] === 1) return blast(w, k, e[1], ev);
   const c = w.cars[k];
-  if (e[6] === 1 && c.safe !== 0) return;
-  slow(w, k, e[1], e[2], e[3], ev, e[4] === 1);
+  if (e[6] === 1 && c.safe !== 0) return false;
+  const landed = slow(w, k, e[1], e[2], e[3], ev, e[4] === 1);
   if (e[5] !== 1) c.speed *= e[5];
+  return landed;
 }
 
 /** Spins a car out: 1.5 s × the class's knock factor, then 7 s it can't be hit. */
@@ -187,23 +190,24 @@ function armoured(c: Car, k: number, ev: RaceEvent[]): boolean {
 }
 
 /** A missile or wrecking ball: spun out (unless armoured, safe or towed). */
-function blast(w: World, k: number, cause: number, ev: RaceEvent[]): void {
+function blast(w: World, k: number, cause: number, ev: RaceEvent[]): boolean {
   const c = w.cars[k];
-  if (c.tow > 0 || armoured(c, k, ev)) return;
-  if (spinOut(c, SAFE_STEPS)) {
-    c.speed *= 0.4;
-    ev.push({ kind: 'hit', car: k, x: c.x, z: c.z, power: cause });
-  }
+  if (c.tow > 0 || armoured(c, k, ev)) return false;
+  if (!spinOut(c, SAFE_STEPS)) return false;
+  c.speed *= 0.4;
+  ev.push({ kind: 'hit', car: k, x: c.x, z: c.z, power: cause });
+  return true;
 }
 
 /** Slowed to `by` × top speed for `n` steps (oil, crusher, drone, EMP, girder); `flat` squashes the car in the drawing. */
-function slow(w: World, k: number, by: number, n: number, cause: number, ev: RaceEvent[], flat = false): void {
+function slow(w: World, k: number, by: number, n: number, cause: number, ev: RaceEvent[], flat = false): boolean {
   const c = w.cars[k];
-  if (c.tow > 0 || c.finished >= 0 || armoured(c, k, ev)) return;
+  if (c.tow > 0 || c.finished >= 0 || armoured(c, k, ev)) return false;
   c.slowBy = c.slowLeft > 0 ? Math.min(c.slowBy, by) : by;
   c.slowLeft = Math.max(c.slowLeft, n);
   if (flat) c.flat = Math.max(c.flat, n);
   ev.push({ kind: 'slowed', car: k, x: c.x, z: c.z, power: cause });
+  return true;
 }
 
 /** The sample about `metres` ahead of sample i. */
