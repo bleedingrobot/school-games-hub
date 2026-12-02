@@ -71,26 +71,13 @@ describe('checking a sign-in token with the newer keys', () => {
     expect(calls).toEqual(['/auth/v1/.well-known/jwks.json']);
   });
 
-  it('refuses an expired token', async () => {
+  it("refuses an expired token, a changed one, one signed with a forger's key, and one that isn't a signed-in user's", async () => {
     const { userIdFor, calls } = service(() => [current.jwk]);
     expect(await userIdFor(await signed(current, pupil({ exp: NOW_S() - 1 })))).toBeNull();
     expect(calls).toEqual([]);
-  });
-
-  it('refuses a token that was changed after signing (someone else pretending to be the pupil)', async () => {
-    const { userIdFor } = service(() => [current.jwk]);
     const [head, , sig] = (await signed(current, pupil())).split('.');
-    const changed = `${head}.${part(pupil({ sub: '22222222-2222-4222-8222-222222222222' }))}.${sig}`;
-    expect(await userIdFor(changed)).toBeNull();
-  });
-
-  it("refuses a token signed with someone else's key under the project's key name", async () => {
-    const { userIdFor } = service(() => [current.jwk]);
+    expect(await userIdFor(`${head}.${part(pupil({ sub: '22222222-2222-4222-8222-222222222222' }))}.${sig}`)).toBeNull();
     expect(await userIdFor(await signed(other, pupil()))).toBeNull();
-  });
-
-  it("refuses a properly signed token that isn't a signed-in user's", async () => {
-    const { userIdFor } = service(() => [current.jwk]);
     expect(await userIdFor(await signed(current, { role: 'anon', exp: NOW_S() + 3600 }))).toBeNull();
     expect(await userIdFor(await signed(current, { role: 'service_role', exp: NOW_S() + 3600 }))).toBeNull();
     expect(await userIdFor(await signed(current, pupil({ role: 'anon' })))).toBeNull();
@@ -103,12 +90,8 @@ describe('checking a sign-in token with the newer keys', () => {
 
 describe('checking a sign-in token with the older shared secret (before the switch, and for an hour after)', () => {
 
-  it('refuses a token the sign-in service says is not real', async () => {
-    const { userIdFor } = service(() => [current.jwk]);
-    expect(await userIdFor(legacy(pupil()))).toBeNull();
-  });
-
-  it("refuses the site's public key and the server's own key", async () => {
+  it("refuses a token the sign-in service says is not real, and the site's public key and the server's own key", async () => {
+    expect(await service(() => [current.jwk]).userIdFor(legacy(pupil()))).toBeNull();
     const anonKey = legacy({ role: 'anon', exp: NOW_S() + 3600 });
     const serverKey = legacy({ role: 'service_role', exp: NOW_S() + 3600 });
     // Even if the sign-in service somehow answered for them.

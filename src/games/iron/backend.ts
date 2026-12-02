@@ -8,6 +8,7 @@ import type { ArmKind } from '../../../shared/iron/items';
 import type { RaceMode, RaceSetup } from '../../../shared/iron/race';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { Ghost } from '../../../supabase/functions/iron/handler';
+import type { LiveReport } from './liveSession';
 
 export type { Ghost };
 
@@ -76,6 +77,32 @@ export class IronError extends Error {
   }
 }
 
+/** A live race opened or joined (live.ts): the Lobby code, my slot, my pit crew and my ticket for the room. */
+export interface LiveJoinReply {
+  id: number;
+  code: string;
+  seed: number;
+  track: string;
+  racer: number;
+  name: string;
+  started: boolean;
+  /** My 5 pit crew questions, and each one's load if already answered (a reconnect), else null. */
+  questions: PublicQuestion[];
+  loads: (0 | 1 | 2 | null)[];
+  room: { url: string; ticket: string };
+}
+
+export interface LiveFinishReply {
+  result: 'saved' | 'extra' | 'duplicate';
+  /** Place among the racers (people), and how many raced. */
+  place: number;
+  racers: number;
+  coins: number;
+  totalCoins: number;
+  steps: number;
+  bestLap: number;
+}
+
 export interface IronBackend {
   load(): Promise<IronSave>;
   start(car: string, opts?: StartOptions): Promise<StartReply>;
@@ -83,6 +110,10 @@ export interface IronBackend {
   guide(): Promise<void>;
   answer(a: { seed: number; slot: number; answer: number; ms: number }): Promise<AnswerReply>;
   finish(race: { seed: number; inputs: string; arms: ArmReport[]; queued: QueuedAnswer[] }): Promise<FinishReply>;
+  liveOpen(car: string, track: string): Promise<LiveJoinReply>;
+  liveJoin(code: string, car: string): Promise<LiveJoinReply>;
+  liveStart(id: number): Promise<{ setup: RaceSetup }>;
+  liveFinish(race: { id: number } & LiveReport): Promise<LiveFinishReply>;
 }
 
 type Post = (body: object) => Promise<{ status: number; body: Record<string, unknown> }>;
@@ -102,5 +133,9 @@ export function fromPost(post: Post): IronBackend {
     },
     answer: (a) => ask({ action: 'answer', ...a }),
     finish: (race) => ask({ action: 'finish', ...race }),
+    liveOpen: (car, track) => ask({ action: 'live-open', car, track }),
+    liveJoin: (code, car) => ask({ action: 'live-join', code, car }),
+    liveStart: (id) => ask({ action: 'live-start', id }),
+    liveFinish: (race) => ask({ action: 'live-finish', ...race }),
   };
 }

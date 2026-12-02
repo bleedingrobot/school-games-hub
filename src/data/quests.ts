@@ -97,8 +97,12 @@ export async function stopQuest(classId: string, questId: string): Promise<void>
 /** A reward from a class quest, on the profile's My rewards shelf. */
 export interface MyQuestReward {
   id: string;
-  reward: QuestReward;
-  kind: QuestKind;
+  /** 'chest': a Century Chest still to open (shared/century/rewards.ts). */
+  reward: QuestReward | 'chest';
+  /** The quest's kind; null for anything from Century Club. */
+  kind: QuestKind | null;
+  /** Where it came from: a class quest, or a Century Club daily 100. */
+  source?: 'quest' | 'century';
   gotAt: string;
   /** When it was used (a Rename Scroll: when its name was asked for). Null: still waiting to be used. */
   usedAt: string | null;

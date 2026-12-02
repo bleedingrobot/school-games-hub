@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'potion',
   },
   {
+    id: 'iron-live-2026-12-03',
+    date: '2026-12-03',
+    emoji: '🌐',
+    title: 'Iron Thunder: race your friends live',
+    text: 'Get a race code, answer your pit crew’s maths to load weapons, then race up to 3 friends!',
+    game: 'iron',
+  },
+  {
     id: 'iron-new-game-2026-12-02',
     date: '2026-12-02',
     emoji: '🏎️',

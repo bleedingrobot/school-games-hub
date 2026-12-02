@@ -20,6 +20,7 @@ import { useQuestionFeedbackSync } from './data/questionFeedback';
 import { SoundProvider } from './sound';
 import { activitiesOn } from './activities/switch';
 import { trainingOn } from './training/switch';
+import { centuryOn } from './century/switch';
 import { GameGate } from './training/TrainFirst';
 import { NonMathsGate } from './components/NonMathsGate';
 
@@ -71,6 +72,8 @@ const TeacherMaths = lazy(() => import('./teacher/TeacherShell').then((m) => ({ 
 const TeacherShell = lazy(() => import('./teacher/TeacherShell').then((m) => ({ default: m.TeacherShell })));
 // Training has its own screens and styles, so it loads only when someone opens it.
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
+// Century Club (docs/plans/ladder-100/PLAN.md) loads only when someone opens it.
+const CenturyPage = lazy(() => import('./century/CenturyPage'));
 // The maths focus screen brings the whole maths ladder with it, so it loads only when a teacher opens it.
 const SetFocus = lazy(() => import('./pages/SetFocus'));
 // The skill map does too (it colours cells with the same maths the games use).
@@ -190,6 +193,17 @@ export function AppRoutes() {
               element={
                 <Suspense fallback={<div className="loading" role="status">Loading…</div>}>
                   <TrainingPage />
+                </Suspense>
+              }
+            />
+          )}
+          {/* Century Club: 100 ladder questions a day. No address until its code switch is on (century/switch.ts). */}
+          {centuryOn() && (
+            <Route
+              path="century"
+              element={
+                <Suspense fallback={<div className="loading" role="status">Loading…</div>}>
+                  <CenturyPage />
                 </Suspense>
               }
             />

@@ -1,0 +1,310 @@
+{
+  "_from": "docs/quests-art/config.json. Century Club paintings (docs/plans/ladder-100/PLAN.md, L7): trophies (--style epic), frames (plain), backdrops and banner (scene), chest (plain).",
+  "game": "century",
+  "filename_prefix": "century/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "plain": "Bright friendly fantasy game reward frame for children, painted with rich detail and glowing colour, crisp clean edges. ",
+    "thing": "Bright friendly fantasy game treasure for children, painted with rich detail and glowing colour, crisp clean edges. "
+  },
+  "inbox": "~/dragon-art-inbox/century",
+  "picks": "docs/century-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "century-medal-bronze",
+      "prompt": "A big round medal hanging from a short striped ribbon, with a small ladder of rungs climbing up its face to a shining star at the top, made of warm polished bronze metal, ornate engraving, a soft warm glow. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "century-medal-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "century-medal-silver",
+      "prompt": "A big round medal hanging from a short striped ribbon, with a small ladder of rungs climbing up its face to a shining star at the top, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "century-medal-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "century-medal-gold",
+      "prompt": "A big round medal hanging from a short striped ribbon, with a small ladder of rungs climbing up its face to a shining star at the top, made of radiant shining gold metal, ornate engraving, a brilliant golden aura, light rays and many glittering sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "century-medal-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "century-cup-bronze",
+      "prompt": "A tall two-handled trophy cup with a little ladder curling up around it like a vine, a round star badge on its front, made of warm polished bronze metal, ornate engraving, a soft warm glow. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "century-cup-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "century-cup-silver",
+      "prompt": "A tall two-handled trophy cup with a little ladder curling up around it like a vine, a round star badge on its front, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "century-cup-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "century-cup-gold",
+      "prompt": "A tall two-handled trophy cup with a little ladder curling up around it like a vine, a round star badge on its front, made of radiant shining gold metal, ornate engraving, a brilliant golden aura, light rays and many glittering sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "century-cup-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "ladder-legend-bronze",
+      "prompt": "A grand standing ladder trophy: a short sturdy ladder on a round plinth with a laurel wreath around its top and a bright star crowning it, made of warm polished bronze metal, ornate engraving, a soft warm glow. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "ladder-legend-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "ladder-legend-silver",
+      "prompt": "A grand standing ladder trophy: a short sturdy ladder on a round plinth with a laurel wreath around its top and a bright star crowning it, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "ladder-legend-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "ladder-legend-gold",
+      "prompt": "A grand standing ladder trophy: a short sturdy ladder on a round plinth with a laurel wreath around its top and a bright star crowning it, made of radiant shining gold metal, ornate engraving, a brilliant golden aura, light rays and many glittering sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "ladder-legend-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hard-climber-bronze",
+      "prompt": "A heroic climbing boot with wings at the heel standing on the top rung of a small ladder, on a round plinth, made of warm polished bronze metal, ornate engraving, a soft warm glow. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hard-climber-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hard-climber-silver",
+      "prompt": "A heroic climbing boot with wings at the heel standing on the top rung of a small ladder, on a round plinth, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hard-climber-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "hard-climber-gold",
+      "prompt": "A heroic climbing boot with wings at the heel standing on the top rung of a small ladder, on a round plinth, made of radiant shining gold metal, ornate engraving, a brilliant golden aura, light rays and many glittering sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "hard-climber-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "frame-century-bronze",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of warm polished bronze ladder rungs joined end to end, little rivets and a soft bronze sheen. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "century-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "frame-century-silver",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of gleaming silver ladder rungs joined end to end, with small sparkling silver stars between them. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "century-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "frame-century-gold",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of shining gold ladder rungs joined end to end, with tiny glowing golden stars and a warm golden glow. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "century-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "frame-century-diamond",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of sparkling clear diamond ladder rungs joined end to end, glittering with rainbow light and tiny violet and pink gems. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "century-diamond",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "speed-sky",
+      "prompt": "A glowing neon night sky above a city of soft rounded hills, a tall shining ladder of light rising up the right side into the stars, streaks of pink and purple light racing across the sky like shooting stars, energetic and fast, calm empty space in the middle and left for buttons.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "scene",
+      "style": "scene",
+      "folder": "century/art",
+      "file": "speed-sky"
+    },
+    {
+      "name": "chill-garden",
+      "prompt": "A calm sunny storybook garden with soft green hills, gentle trees, a little stream and floating dandelion seeds, a wooden ladder leaning on a big friendly tree on the right side reaching into fluffy clouds, peaceful and thoughtful, calm empty space in the middle and left for buttons.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "scene",
+      "style": "scene",
+      "folder": "century/art",
+      "file": "chill-garden"
+    },
+    {
+      "name": "home-strip",
+      "prompt": "A bright cheerful wide banner scene: a tall golden ladder rising from green hills into a sunny sky full of sparkling stars, a big glowing round badge at the top of the ladder, confetti and light rays, exciting and inviting.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "scene",
+      "style": "scene",
+      "folder": "century/art",
+      "file": "home-strip"
+    },
+    {
+      "name": "chest-closed",
+      "prompt": "A sturdy closed treasure chest made of warm wood with shining gold bands and a little gold ladder emblem on its lid, a soft glow leaking from the seam. Single object, centred, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "thing",
+      "folder": "century/art",
+      "file": "chest-closed",
+      "max": 512
+    },
+    {
+      "name": "chest-open",
+      "prompt": "A treasure chest made of warm wood with shining gold bands, its lid flung open, bright golden light, coins, stars and sparkles bursting up out of it. Single object, centred, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "thing",
+      "folder": "century/art",
+      "file": "chest-open",
+      "max": 512
+    }
+  ]
+}

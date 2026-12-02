@@ -8,10 +8,10 @@
  * instead of racing to catch up, and the picture draws between the last two steps. Every step's input goes to the
  * recorder; at the finish the `iron` server function replays the race from the seed, the log and each crate's weapon.
  *
- * A weapon crate never stops the race: the question opens, the computer driver steers your car (recorded like any
- * input) and the game's keys pause, while the weapon roulette spins. The server marks the answer; if no mark comes back
- * within 1.5 s the crate gives a plain roll instead (at most 3 a race) and an answer that couldn't be sent at all is
- * marked at the finish.
+ * A weapon crate pauses the race (James, 3 Dec 2026 NZ): while its question is open no steps run, so every car waits
+ * and the clock stops. The server marks the answer; if no mark comes back within 1.5 s the crate gives a plain roll
+ * instead (at most 3 a race) and an answer that couldn't be sent at all is marked at the finish. The race carries on
+ * when the question closes.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CARS, CLASSES, COUNTDOWN_STEPS, DT, ELIMINATIONS, STEPS_PER_SECOND, carById, type CarDef } from '../../../shared/iron/config';
@@ -34,7 +34,9 @@ import { useMusic } from '../classlive/music';
 import { useTouchScreen } from '../../components/PhoneKit';
 import { factText } from '../archery/factText';
 import { ironSound, makeEngine, type Engine, type IronSound } from './audio';
-import { IronError, type CupReply, type FinishReply, type IronBackend, type StartOptions } from './backend';
+import { IronError, type CupReply, type FinishReply, type IronBackend, type LiveFinishReply, type StartOptions } from './backend';
+import { IRON_EDGE } from '../../../shared/iron/live';
+import { LiveLobby, type LiveRun } from './LiveLobby';
 import { ChiefFace, ChiefTip, ChiefWelcome, guideNext, type GuideStep } from './Chief';
 import { Controls } from './controls';
 import { ghostLap, type GhostLap } from './ghost';
@@ -48,7 +50,7 @@ import './iron.css';
 const MAX_CATCH_UP = 3;
 /** After you finish, the others get this long to cross the line before the podium. */
 const PODIUM_WAIT = 10 * STEPS_PER_SECOND;
-/** A crate's question left this long closes as a skip (one oil slick), so the computer can't drive a whole race for you. */
+/** A crate's question left this long closes as a skip (one oil slick), so a race isn't left paused for ever. */
 const ASK_LIMIT_MS = 20_000;
 const QUALITY_KEY = 'iron-quality';
 const CAR_KEY = 'iron-car';
@@ -170,7 +172,7 @@ interface Hud {
 
 interface Result {
   mode: RaceMode;
-  order: { carId: string; you: boolean; time: number | null; out: boolean }[];
+  order: { carId: string; you: boolean; time: number | null; out: boolean; name?: string }[];
   place: number;
   best: number;
   /** The replay here (as the server runs it) agreed with what you saw. */
@@ -182,6 +184,8 @@ interface Result {
   saving: boolean;
   /** Not saved for want of a signal: this can be sent again. */
   retry?: FinishSend | null;
+  /** A live race: what the server saved (place among the racers, coins), and whether you were only watching. */
+  live?: { reply: LiveFinishReply | null; watched: boolean };
 }
 
 /** One crate's question on screen: its slot and when it opened. */
@@ -203,7 +207,9 @@ interface RaceBook {
 export function IronGame({ backend, trial = false, extra, autoDrive = false }: { backend: IronBackend; trial?: boolean; extra?: ReactNode; autoDrive?: boolean }) {
   useTouchScreen();
   const { soundOn } = useSound();
-  const [screen, setScreen] = useState<'menu' | 'race' | 'results' | 'done'>('menu');
+  const [screen, setScreen] = useState<'menu' | 'race' | 'results' | 'done' | 'live'>('menu');
+  /** A live race on screen (Stage 6): its session and room line, from the waiting room. */
+  const liveRef = useRef<LiveRun | null>(null);
   const [carId, setCarId] = useState(() => {
     try {
       return localStorage.getItem(CAR_KEY) ?? 'inferno';
@@ -337,8 +343,19 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     let view: RaceView | null = null;
     let engine: Engine | null = null;
     const w = race.world;
-    const you = race.brains.findIndex((b) => b === null);
+    const L = liveRef.current && liveRef.current.session.race === race ? liveRef.current : null;
+    const you = L ? L.session.you : race.brains.findIndex((b) => b === null);
     const racing = screen === 'race';
+    if (L) {
+      L.listen(
+        (m) => L.session.hear(m),
+        (s) => {
+          if (s === 'lost') say('Signal lost: reconnecting…', 'bad');
+          if (s === 'open') say('Back online!');
+        },
+      );
+    }
+    let watched = false;
     worldRef.current = racing ? w : null;
     youRef.current = you;
     const recorder = makeRecorder();
@@ -348,8 +365,6 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     let lastBeep = -1;
     let snap: typeof import('./renderer').snapshot | null = null;
     const pilot = autoDrive ? makeBrain(seeded(race.setup.seed + 99), 0.95) : null;
-    // Drives your car while a crate's question is open (on the racing line, no slides, nitro or weapons).
-    const helper = makeBrain(seeded(race.setup.seed + 7), 0.9);
 
     // On a touch screen the car accelerates by itself (from GO).
     controls.autoGas = racing && document.documentElement.classList.contains('is-touch');
@@ -410,21 +425,24 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           const seconds = Math.min(0.25, (now - last) / 1000);
           last = now;
           let input = controls.input();
-          if (racing) {
-            acc += seconds;
+          // A live race keeps to the room's clock (never waits for anyone): every step due since GO's countdown began.
+          const liveDue = L ? Math.floor((now - L.goAt) / (DT * 1000)) : 0;
+          // A crate's question is open: the race is paused (no steps, the clock stops) until it closes.
+          if (racing && askRef.current) acc = 0;
+          else if (racing) {
+            acc = L ? Math.max(0, Math.min(30, liveDue - w.step)) * DT + 1e-9 : acc + seconds;
             let n = 0;
-            while (acc >= DT && n < MAX_CATCH_UP) {
+            while (acc >= DT && n < (L ? 30 : MAX_CATCH_UP)) {
               acc -= DT;
               n++;
               snap(w, prev);
-              if (askRef.current) input = { ...botInput(w, you, helper), slide: false, nitro: false, fire: false };
-              else input = pilot ? botInput(w, you, pilot) : controls.input(w.step < COUNTDOWN_STEPS);
+              input = pilot ? botInput(w, you, pilot) : controls.input(w.step < COUNTDOWN_STEPS);
               const code = inputCode(input);
               const me = w.cars[you];
               // After the line your car just rolls home (nothing more is recorded).
               if (me.finished < 0) recorder.record(w.step, code);
-              const inputs = inputsFor(race, race.brains.map(() => null));
-              if (me.finished < 0) inputs[you] = decodeInput(code);
+              const inputs = L ? [] : inputsFor(race, race.brains.map(() => null));
+              if (!L && me.finished < 0) inputs[you] = decodeInput(code);
               const cd = COUNTDOWN_STEPS - w.step;
               if (cd > 0 && cd % STEPS_PER_SECOND === 0 && cd !== lastBeep) {
                 lastBeep = cd;
@@ -433,7 +451,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 const call = countCall(cd / STEPS_PER_SECOND);
                 if (call && !w.guide) voice(call);
               }
-              const events = step(w, inputs);
+              const events = L ? L.session.stepOnce(code) : step(w, inputs);
               view.events(events, w);
               // Chief's guided go: the next step once your car has done this one.
               if (w.guide) {
@@ -466,7 +484,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                   if (e.kind === 'bump' && Math.hypot(e.x - me.x, e.z - me.z) < 8) play('bump');
                   continue;
                 }
-                if (e.kind === 'ask') onAsk(e.power ?? 0);
+                // A live race's crates give the pit crew's loads (the session lands them): no question.
+                if (e.kind === 'ask' && !L) onAsk(e.power ?? 0);
                 if (e.kind === 'hazard') {
                   const hit = HAZARD_HIT[w.track.hazards[e.power ?? 0]?.kind ?? ''];
                   if (hit) {
@@ -500,14 +519,29 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 if (text) say(text, e.kind === 'hit' || e.kind === 'girder' || e.kind === 'mud' ? 'bad' : undefined);
                 if (e.kind === 'finish') finishedAt = w.step;
               }
+              // Lost the signal for good in a live race: a computer car drives yours and you watch to the end.
+              if (L?.session.spectator && !watched) {
+                watched = true;
+                say('Signal lost: a computer car drives for you. You’re watching.', 'bad');
+              }
+              if (watched && finishedAt < 0 && w.cars[you].finished >= 0) finishedAt = w.step;
               if (finishedAt >= 0 && (w.cars.every((c) => c.finished >= 0) || w.step - finishedAt > PODIUM_WAIT)) {
                 finish();
                 return;
               }
+              // A crate's question just opened: stop here (the race pauses).
+              if (askRef.current) {
+                acc = 0;
+                break;
+              }
             }
-            if (n === MAX_CATCH_UP) acc = 0;
+            if (n === MAX_CATCH_UP && !L) acc = 0;
+            if (L) {
+              acc = Math.max(0, Math.min(DT, (now - L.goAt) / 1000 - w.step * DT));
+              L.session.flush(now);
+            }
           }
-          view.draw(w, prev, racing ? acc / DT : 1, seconds, input.steer);
+          view.draw(w, prev, racing && !askRef.current ? acc / DT : 1, seconds, input.steer);
           const me = w.cars[Math.max(0, you)];
           // Time Trial: your best lap's ghost, from the line of every lap.
           const g = ghostRef.current;
@@ -565,6 +599,32 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       const order = placings(w);
       const log = recorder.log.slice();
       const b = book.current;
+      if (L) {
+        // A live race: the server replays your car alone from the session's record; nothing to check here.
+        const names = L.names;
+        const reportable = !L.session.spectator && w.cars[you].finished >= 0;
+        L.link.close();
+        setResult({
+          mode: 'live',
+          order: order.map((k) => {
+            const r = race.setup.cars[k].racer;
+            return { carId: w.cars[k].carId, you: k === you, out: false, time: w.cars[k].finished >= 0 ? raceSeconds(w.cars[k].finished) : null, name: r === undefined ? undefined : names[r] || 'A racer' };
+          }),
+          place: order.indexOf(you) + 1, best: w.cars[you].bestLap / STEPS_PER_SECOND, checked: null, log, saved: null,
+          error: reportable ? '' : 'You were watching: this race isn’t saved.', saving: reportable, live: { reply: null, watched: !reportable },
+        });
+        setScreen('results');
+        if (reportable) {
+          backend.liveFinish({ id: L.join.id, ...L.session.report() }).then(
+            (reply) => {
+              setResult((r) => (r ? { ...r, saving: false, live: { reply, watched: false } } : r));
+              setSave((sv) => (sv ? { ...sv, coins: reply.totalCoins } : sv));
+            },
+            (e: unknown) => setResult((r) => (r ? { ...r, saving: false, error: e instanceof Error ? e.message : 'Your race couldn’t be saved.' } : r)),
+          );
+        }
+        return;
+      }
       // Check the race replays from the seed, your keys and the crates' weapons alone, as the server will.
       let checked: boolean | null = null;
       try {
@@ -734,6 +794,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
   const again = () => {
     const r = result;
     if (r?.mode === 'guide') return setScreen(save?.left === 0 ? 'done' : 'menu');
+    if (r?.mode === 'live') return setScreen('live');
     const c = r?.saved?.cup;
     if (r?.mode === 'cup' && c && !c.done) return void start({ mode: 'cup', cup: c.cup, tier: c.tier });
     if (r?.mode === 'cup' && c?.done) {
@@ -746,7 +807,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
 
   const car = carById(carId);
   const look = lookFor(race.setup.track);
-  const you = race.brains.findIndex((b) => b === null);
+  const liveNow = liveRef.current && liveRef.current.session.race === race ? liveRef.current : null;
+  const you = liveNow ? liveNow.session.you : race.brains.findIndex((b) => b === null);
   const raceMode: RaceMode = race.setup.mode ?? 'quick';
 
   return (
@@ -771,7 +833,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       <div className="ir-top">
         <HubButtons />
         {screen === 'race' && (
-          <button type="button" className="ir-glass" onClick={() => { closeAsk(); setScreen('menu'); }}>
+          <button type="button" className="ir-glass" onClick={() => { closeAsk(); liveRef.current?.link.close(); liveRef.current = null; setScreen('menu'); }}>
             ✕ Quit race
           </button>
         )}
@@ -783,6 +845,26 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           running={running} trackId={trackId} setTrackId={(t) => { play('click'); setTrackId(t); }} trial={trial} extra={extra} save={save} starting={starting} problem={problem?.text ?? ''}
           mode={mode} setMode={(m) => { play('click'); setMode(m); }} pick={pick} setPick={(p) => { play('click'); setCupPick(p); }}
           onGuide={() => void start({ mode: 'guide' })}
+          onLive={IRON_EDGE ? () => { play('click'); setScreen('live'); } : undefined}
+        />
+      )}
+      {screen === 'live' && (
+        <LiveLobby
+          backend={backend} carId={carId} trackId={trackId} trackName={trackName} play={play}
+          onBack={() => { play('click'); setScreen('menu'); }}
+          onGo={(run) => {
+            liveRef.current = run;
+            controls.clear();
+            setHud(null);
+            setShout(null);
+            setResult(null);
+            closeAsk();
+            book.current = { seed: run.session.setup.seed, questions: [], arms: [], queued: [], plain: 0 };
+            ghostRef.current = null;
+            bestRef.current = save?.laps?.[run.session.setup.track] ?? 0;
+            setRace(run.session.race);
+            setScreen('race');
+          }}
         />
       )}
       {showWelcome && <ChiefWelcome onGo={() => void start({ mode: 'guide' })} onSkip={skipGuide} busy={starting} />}
@@ -804,7 +886,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           key={ask.slot}
           question={{ ...ask.question, id: ask.question.slot }}
           title="Weapon crate"
-          note="Your car drives itself for up to 20 s. Right: a weapon (quick: three!). Wrong: one oil slick."
+          note="The race waits while you answer. Right: a weapon (quick: three!). Wrong: one oil slick."
           onSubmit={markCrate}
           onDone={closeAsk}
           onClose={skipCrate}
@@ -857,6 +939,8 @@ function Garage(props: {
   pick: { cup: string; tier: number };
   setPick(p: { cup: string; tier: number }): void;
   onGuide(): void;
+  /** Live races with friends (missing: switched off). */
+  onLive?: () => void;
 }) {
   const { car, save, mode, pick, trackId } = props;
   const best = save?.laps?.[trackId] ?? 0;
@@ -987,6 +1071,11 @@ function Garage(props: {
         <button type="button" className="ir-glass ir-guidebtn" onClick={props.onGuide} disabled={props.starting || !save}>
           <ChiefFace size={28} /> Practise with Chief
         </button>
+        {props.onLive && (
+          <button type="button" className="ir-glass ir-livebtn" onClick={props.onLive} disabled={props.starting || !save}>
+            🌐 Live race with friends
+          </button>
+        )}
         <div className="ir-quality" role="radiogroup" aria-label="Picture">
           {(['auto', 'smooth', 'pretty'] as const).map((q) => (
             <button key={q} type="button" role="radio" aria-checked={props.quality === q} className={`ir-chip${props.quality === q ? ' is-on' : ''}`} onClick={() => props.setQuality(q)}>
@@ -1253,6 +1342,11 @@ function MiniMap({ race, you }: { race: Race; you: number }) {
 /** What the big headline says under the place, by mode. */
 function podiumLine(result: Result): string {
   const { mode, place } = result;
+  if (mode === 'live') {
+    const r = result.live?.reply;
+    if (!r) return result.live?.watched ? 'Race over!' : 'Race over! Saving…';
+    return r.place === 1 ? `You beat your friends! 1st of ${r.racers} racers.` : `${ordinal(r.place)} of ${r.racers} racers. Rematch?`;
+  }
   if (mode === 'guide') return 'Lesson done! Chief says you’re ready for the real thing.';
   if (mode === 'trial') return 'Time Trial finished!';
   if (mode === 'elim') return place === 1 ? 'LAST CAR STANDING!' : `Knocked out in ${ordinal(place)}. Stay out of last place!`;
@@ -1313,6 +1407,8 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
   const nextCupRace = mode === 'cup' && cup && !cup.done;
   const againText = mode === 'guide'
     ? 'To the garage'
+    : mode === 'live'
+      ? 'Another live race'
     : nextCupRace
       ? `Next race (${cup.race + 2} of ${RACES_A_CUP})`
       : mode === 'cup' && cup?.done
@@ -1348,6 +1444,10 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
         <p className="ir-podium__coins" role="status">
           {result.saving
             ? 'Saving…'
+            : mode === 'live'
+              ? result.live?.reply
+                ? result.live.reply.coins > 0 ? <><b>+{result.live.reply.coins}</b> 🪙 coins</> : result.live.reply.result === 'extra' ? 'No more coins from live races today: race for fun!' : 'Already saved.'
+                : result.error
             : s
               ? s.coins > 0
                 ? <><b>+{s.coins}</b> 🪙 coins{s.result === 'best' && (mode === 'trial' ? ' · NEW BEST LAP! Your ghost is saved.' : ' · New best time!')}</>
@@ -1365,7 +1465,7 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
               <li key={r.carId + i} className={r.you ? 'is-you' : ''}>
                 <span className="ir-results__pos">{i + 1}</span>
                 <span className="ir-results__swatch" style={{ background: c.paint }} />
-                <span className="ir-results__name">{c.name} <small>{r.you ? 'You' : c.driver}</small></span>
+                <span className="ir-results__name">{r.name !== undefined && !r.you ? <>🌐 {r.name}</> : c.name} <small>{r.you ? 'You' : r.name !== undefined ? c.name : c.driver}</small></span>
                 <span className="ir-results__time">{r.out ? (i === 0 ? 'last one in' : 'out') : r.time === null ? 'still racing' : clock(r.time)}</span>
               </li>
             );
@@ -1381,7 +1481,7 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
       <div className="ir-podium__btns">
         <button type="button" className="ir-bigbtn" onClick={onAgain} disabled={result.saving || starting}>
           {starting ? 'Starting…' : againText}
-          {!nextCupRace && mode !== 'guide' && left !== null && left > 0 && <small>{racesWord(left)}</small>}
+          {!nextCupRace && mode !== 'guide' && mode !== 'live' && left !== null && left > 0 && <small>{racesWord(left)}</small>}
           {nextCupRace && <small>a cup you started can always be finished</small>}
         </button>
         {result.retry && !result.saving && <button type="button" className="ir-glass" onClick={onRetry}>Try saving again</button>}

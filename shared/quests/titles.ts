@@ -88,6 +88,17 @@ export const SPECIAL_TITLES: readonly HeroTitle[] = [
   { id: 'the-gem-lord', name: 'The Gem Lord', emoji: '👑', special: true, how: 'Find all 7 rare gems for your Gem Book in Diamond Drop.' },
   // Given by hand to Zappy Bear 22 (20261130091451_sky_isle_queen.sql).
   { id: 'sky-isle-queen', name: 'Sky Isle Queen', emoji: '👸', special: true, how: 'Given by Mr Riley.' },
+  // Won in Century Club by working hard on the maths ladder (20261203062940_century_awards.sql, century_awards()).
+  { id: 'century-hero', name: 'Hundred Hero', emoji: '💯', special: true, how: 'Do your first daily 100 in Century Club.' },
+  { id: 'century-climber', name: 'Ladder Climber', emoji: '🪜', special: true, how: 'Do your daily 100 in Century Club on 10 days.' },
+  { id: 'century-ninja', name: 'Number Ninja', emoji: '🥷', special: true, how: 'Do your daily 100 in Century Club on 25 days.' },
+  { id: 'century-brain', name: 'Brain Builder', emoji: '🧠', special: true, how: 'Do your daily 100 in Century Club on 50 days.' },
+  { id: 'century-rung-runner', name: 'Rung Runner', emoji: '🏃', special: true, how: 'Do your daily 100 in Century Club on 5 school days in a row.' },
+  { id: 'century-unstoppable', name: 'Unstoppable', emoji: '🚀', special: true, how: 'Do your daily 100 in Century Club on 20 school days in a row.' },
+  { id: 'century-crusher', name: 'Question Crusher', emoji: '💥', special: true, how: 'Answer 10,000 Century Club questions.' },
+  { id: 'century-speed-spark', name: 'Speed Spark', emoji: '⚡', special: true, how: 'Finish 200 Speed sets in Century Club.' },
+  { id: 'century-calm', name: 'Calm Thinker', emoji: '🌿', special: true, how: 'Finish 200 Chill and think sets in Century Club.' },
+  { id: 'century-centurion', name: 'The Centurion', emoji: '🏛️', special: true, how: 'Do your daily 100 in Century Club on 100 days.' },
 ];
 
 const BY_ID = new Map([...HERO_TITLES, ...SPECIAL_TITLES].map((t) => [t.id, t]));
