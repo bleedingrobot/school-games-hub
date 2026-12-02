@@ -30,6 +30,3 @@ export const weaponArt = (id: string): string | undefined => WEAPONS[`./art/pain
 
 /** The `srcSet` for a full-window painting. */
 export const wideSet = (w: Wide) => `${w.small} 800w, ${w.big} 1600w`;
-
-/** The Ladder Stripe paint's picture (Century Club), once painted: art/paint/cars/century-stripe.webp. */
-export const stripeArt = (): string | undefined => CARS['./art/paint/cars/century-stripe.webp'];

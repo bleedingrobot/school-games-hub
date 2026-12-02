@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { CarDef } from '../../../shared/iron/config';
+import type { CarLook } from '../../../shared/iron/garage';
 
 export interface CarModel {
   group: THREE.Group;
@@ -240,23 +241,48 @@ function shape(def: CarDef): { parts: Part[]; wheelR: number; wheelW: number; ax
 const wheelGeo = new THREE.CylinderGeometry(1, 1, 1, 12).rotateX(Math.PI / 2);
 const hubGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.04, 6).rotateX(Math.PI / 2);
 
-/** Century Club "Ladder Stripe": two gold rails and rungs across the flat painted tops (looks only). */
-const RUNG = '#ffd23f';
-function stripeParts(parts: Part[], paint: string): Part[] {
-  const out: Part[] = [];
-  for (const p of parts) {
-    if (p.glow || p.colour !== paint || p.taper !== undefined || p.tilt || p.size[0] < 1 || p.size[2] < 1 || p.size[1] < 0.2) continue;
-    const top = p.at[1] + p.size[1] / 2 + 0.015;
-    const rail = Math.min(0.3, p.size[2] / 2 - 0.2);
-    for (const z of [rail, -rail]) out.push({ size: [p.size[0] * 0.94, 0.03, 0.08], at: [p.at[0], top, p.at[2] + z], colour: RUNG });
-    for (let x = -p.size[0] / 2 + 0.3; x < p.size[0] / 2 - 0.15; x += 0.42) out.push({ size: [0.07, 0.03, rail * 2], at: [p.at[0] + x, top, p.at[2]], colour: RUNG });
+/** A Garage decal (garage.ts) on both sides of the car's biggest painted box: flat strips in the side's plane. */
+function decalParts(parts: Part[], paint: string, d: NonNullable<CarLook['decal']>): Part[] {
+  const body = parts.filter((p) => p.colour === paint).sort((a, b) => b.size[0] * b.size[1] * b.size[2] - a.size[0] * a.size[1] * a.size[2])[0];
+  if (!body) return [];
+  const [len, h, wide] = body.size;
+  const [x0, y0, z0] = body.at;
+  const z = z0 + wide / 2 + 0.015;
+  const strip = (x: number, y: number, l: number, t: number, tilt = 0): Part[] =>
+    pair({ size: [l, t, 0.02], at: [x, y, z], colour: d.colour, ...(tilt ? { tilt } : {}) });
+  switch (d.kind) {
+    case 'stripe':
+      return strip(x0, y0, len * 0.86, Math.min(0.16, h * 0.3));
+    case 'twin':
+      return [...strip(x0, y0 + h * 0.18, len * 0.86, 0.07), ...strip(x0, y0 - h * 0.18, len * 0.86, 0.07)];
+    case 'checks': {
+      const out: Part[] = [];
+      const n = 8;
+      const sq = Math.min((len * 0.8) / n, h * 0.4);
+      for (let i = 0; i < n; i++) out.push(...strip(x0 - (len * 0.8) / 2 + sq * (i + 0.5), y0 + (i % 2 ? sq / 2 : -sq / 2), sq, sq));
+      return out;
+    }
+    case 'bolts': {
+      const seg = len * 0.18;
+      return [-1, 0, 1].flatMap((i) => strip(x0 + i * seg, y0 + (i === 0 ? -0.04 : 0.04), seg * 1.1, 0.07, i === 0 ? 0.5 : -0.5));
+    }
+    case 'stars':
+      return [-1, 0, 1].flatMap((i) => [...strip(x0 + i * len * 0.25, y0, 0.18, 0.18, Math.PI / 4), ...strip(x0 + i * len * 0.25, y0, 0.06, 0.26)]);
   }
-  return out;
 }
 
-export function buildCar(def: CarDef, stripe = false): CarModel {
+const hubMats = new Map<string, THREE.Material>();
+const hubMatOf = (c: string | undefined) => {
+  if (!c) return hubMat;
+  let m = hubMats.get(c);
+  if (!m) hubMats.set(c, (m = new THREE.MeshStandardMaterial({ color: c, metalness: 0.7, roughness: 0.3, flatShading: true })));
+  return m;
+};
+
+export function buildCar(base: CarDef, look: CarLook = {}): CarModel {
+  const def = look.paint ? { ...base, paint: look.paint[0], trim: look.paint[1] ?? base.trim } : base;
   const s = shape(def);
-  if (stripe) s.parts.push(...stripeParts(s.parts, def.paint));
+  if (look.decal) s.parts.push(...decalParts(s.parts, def.paint, look.decal));
   const group = new THREE.Group();
   const body = new THREE.Group();
   group.add(body);
@@ -272,7 +298,7 @@ export function buildCar(def: CarDef, stripe = false): CarModel {
     for (const side of [1, -1]) {
       const w = new THREE.Mesh(wheelGeo, tyreMat);
       w.scale.set(r, r, s.wheelW);
-      w.add(new THREE.Mesh(hubGeo, hubMat));
+      w.add(new THREE.Mesh(hubGeo, hubMatOf(look.hub)));
       w.position.set(ax, r, side * s.track);
       group.add(w);
       wheels.push(w);
@@ -284,7 +310,7 @@ export function buildCar(def: CarDef, stripe = false): CarModel {
     for (const side of [1, -1]) {
       const w = new THREE.Mesh(wheelGeo, tyreMat);
       w.scale.set(s.wheelR, s.wheelR, s.wheelW);
-      w.add(new THREE.Mesh(hubGeo, hubMat));
+      w.add(new THREE.Mesh(hubGeo, hubMatOf(look.hub)));
       w.position.set(s.axle[1] - 1.2, s.wheelR, side * s.track);
       group.add(w);
       wheels.push(w);

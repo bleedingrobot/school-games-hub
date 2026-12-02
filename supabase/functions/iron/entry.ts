@@ -2,6 +2,7 @@
 // `npm run build:functions -- iron` to rebuild index.ts, the single file that actually gets deployed.
 import { createClient } from '@supabase/supabase-js';
 import { readRun } from '../../../shared/iron/cups';
+import { readGarage } from '../../../shared/iron/garage';
 import type { RaceSetup } from '../../../shared/iron/race';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
@@ -150,6 +151,7 @@ Deno.serve(
       return {
         coins: num(saved?.coins), races: num(saved?.races), wins: num(saved?.wins), podiums: num(saved?.podiums), best: num(saved?.best), today: num(saved?.today),
         cups: numbers(saved?.cups), run: readRun(saved?.run), guide: saved?.guide === true, laps: numbers(saved?.laps),
+        garage: readGarage(saved?.garage), garageRaw: saved?.garage ?? {},
       };
     },
     async record(player, r) {
@@ -162,6 +164,10 @@ Deno.serve(
       const g = await call<Ghost | null>('iron_trial_ghost', { player, track });
       if (g === 'busy' || !g) return g;
       return typeof g.lap === 'number' && g.setup && typeof g.inputs === 'string' ? g : null;
+    },
+    async saveGarage(player, expect, garage, cost) {
+      const left = await call<number | null>('iron_garage_save', { player, expect, garage, cost });
+      return left === 'busy' ? 'busy' : typeof left === 'number' ? left : null;
     },
     async guideDone(player) {
       return (await call<boolean>('iron_guide_done', { player })) === true;

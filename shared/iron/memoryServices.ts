@@ -5,6 +5,7 @@
  * Trial ghosts and Chief's go follow `record_iron_race`, `iron_trial_ghost` and `iron_guide_done`
  * (20261202055131_iron_modes.sql), and the live races follow 20261203070802_iron_live.sql: change them together. The maths uses a fixed pretend focus and records, never a pupil's real ones.
  */
+import { emptyGarage, type GarageState } from './garage';
 import { parseFocus } from '../maths/focus';
 import type { FactAnswer } from '../maths/leitner';
 import { seededRandom, type MathsContext } from '../maths/serverQuestions';
@@ -22,6 +23,8 @@ export const PRETEND_FOCUS = {
 };
 
 export interface MemoryOptions {
+  /** Coins to start with (the preview's ?coins=, to try the Garage). */
+  coins?: number;
   enabled?: boolean;
   unlimited?: boolean;
   /** Races already finished today. */
@@ -55,6 +58,7 @@ interface Progress {
   run: CupRun | null;
   guide: boolean;
   laps: Record<string, number>;
+  garage: GarageState;
 }
 
 /** Shaped like the function's `Services` (supabase/functions/iron/handler.ts), with what was saved to look at. */
@@ -167,7 +171,7 @@ export function memoryServices(opts: MemoryOptions = {}) {
   const mine = (player: string) => {
     const day = nzDay(now());
     const p = (progress[player] ??= {
-      coins: 0, races: 0, wins: 0, podiums: 0, best: 0, day, today: opts.today ?? 0, cups: { ...(opts.cups ?? {}) }, run: null, guide: opts.guide ?? false, laps: {},
+      coins: opts.coins ?? 0, races: 0, wins: 0, podiums: 0, best: 0, day, today: opts.today ?? 0, cups: { ...(opts.cups ?? {}) }, run: null, guide: opts.guide ?? false, laps: {}, garage: emptyGarage(),
     });
     if (p.day !== day) Object.assign(p, { day, today: 0 });
     return p;
@@ -213,11 +217,18 @@ export function memoryServices(opts: MemoryOptions = {}) {
     },
     async load(player: string) {
       const { day: _day, ...p } = mine(player);
-      return structuredClone(p);
+      return { ...structuredClone(p), garageRaw: structuredClone(p.garage) };
     },
     async ghost(player: string, track: string): Promise<Ghost | null> {
       const g = ghosts[`${player}:${track}`];
       return g ? structuredClone(g) : null;
+    },
+    async saveGarage(player: string, expect: unknown, garage: GarageState, cost: number) {
+      const p = mine(player);
+      if (JSON.stringify(p.garage) !== JSON.stringify(expect) || p.coins < cost) return null;
+      p.garage = structuredClone(garage);
+      p.coins -= cost;
+      return p.coins;
     },
     async guideDone(player: string) {
       mine(player).guide = true;
@@ -246,7 +257,7 @@ export function memoryServices(opts: MemoryOptions = {}) {
         if (x.cups) p.cups = { ...x.cups };
       }
       // Best race time counts 3-lap races only (not Eliminator or Time Trial, which have their own best).
-      if (x.mode === 'elim' || isArenaMode(x.mode)) return { status: 'saved' as const, today: p.today, coins: p.coins };
+      if (x.mode === 'elim' || x.mode === 'salvage' || isArenaMode(x.mode)) return { status: 'saved' as const, today: p.today, coins: p.coins };
       if (x.mode === 'trial' && x.trial) {
         const old = p.laps[x.trial.track] ?? 0;
         const better = x.trial.lap > 0 && (old === 0 || x.trial.lap < old);
