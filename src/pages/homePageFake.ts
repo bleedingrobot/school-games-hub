@@ -93,6 +93,7 @@ export function homeAnswer(): Row {
     myClass: job('my_class'),
     focus: job('my_maths_focus'),
     ladder: job('my_ladder'),
+    century: job('my_century'),
   };
   for (const part of world.missing ?? []) delete home[part];
   return home;

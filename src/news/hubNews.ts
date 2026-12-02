@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'century-club-2026-12-03',
+    date: '2026-12-03',
+    emoji: '💯',
+    title: 'Century Club',
+    text: 'Answer 100 ladder questions a day. Each 100 opens a Century Chest for your games!',
+    to: '/century',
+  },
+  {
     id: 'potion-recipes-2026-12-03',
     date: '2026-12-03',
     emoji: '📜',
