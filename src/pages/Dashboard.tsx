@@ -18,6 +18,8 @@ import type { SeatSummary } from '../data/cardGames';
 import type { PowerGame } from '../data/powerGames';
 import { findGame, GAMES, POWER_CLASH_ON, gameLabel } from '../games/registry';
 import { trainingOn } from '../training/switch';
+import { centuryOn } from '../century/switch';
+import { CenturyBanner } from '../century/CenturyBanner';
 import { TrainingGateBanner } from '../training/TrainFirst';
 import { useTrainingGate } from '../data/trainingGate';
 import { refreshSettings } from '../data/classSettings';
@@ -429,6 +431,9 @@ function DashboardPage() {
         {answer?.recentTrophies && <RecentTrophies trophies={answer.recentTrophies} />}
 
         <TrainingGateBanner />
+
+        {/* Century Club's strip: today's ring and a big Go (docs/plans/ladder-100/PLAN.md). */}
+        {pupil && centuryOn() && <CenturyBanner />}
 
         {pupil && <SeasonNote note={answer?.seasonNote} />}
 

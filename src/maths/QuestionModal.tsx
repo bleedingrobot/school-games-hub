@@ -478,6 +478,7 @@ export function QuestionModal({
   scribble = true,
   spot,
   closeIsSkip = true,
+  helpMe = true,
 }: {
   question: ShownQuestion;
   /** What the question is for, e.g. "Mana Well". */
@@ -511,6 +512,8 @@ export function QuestionModal({
    * "Skip button" switch then leaves it alone.
    */
   closeIsSkip?: boolean;
+  /** False hides Help me (Century Club's Speed sets, which send their answers in batches: help goes with Chill and think). */
+  helpMe?: boolean;
 }) {
   const [typed, setTyped] = useState('');
   const [result, setResult] = useState<MarkedAnswer | null>(null);
@@ -846,7 +849,7 @@ export function QuestionModal({
             wider, rather than longer"), so the answer stays in view. Both wrappers are display: contents when stacked. */}
         <div className="question__aside">
         {isFigure(question.figure) ? <Figure figure={question.figure} /> : picture && <QuestionPicture picture={picture} />}
-        {(card || help) && (
+        {helpMe && (card || help) && (
           // Help me (docs/plans/help-me/PLAN.md): a way to work it out with this question's numbers, never the answer, then
           // the picture box for the kinds that have one. Opening it means this answer doesn't count (H1).
           // Free help, no cost (James, 26 Nov 2026): every kind of angle with its name on angle questions, and what < > ≤ ≥ mean

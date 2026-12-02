@@ -238,7 +238,8 @@ begin
     on_new = x.on_new + case when s.pick = 'new' then added else 0 end,
     speed_sets = x.speed_sets + case when set_done and s.mode = 'speed' then 1 else 0 end,
     chill_sets = x.chill_sets + case when set_done and s.mode = 'chill' then 1 else 0 end,
-    best_flame = greatest(x.best_flame, flame),
+    -- The flame is the browser's count of right answers in a row: never more than the right answers counted today.
+    best_flame = greatest(x.best_flame, least(flame, x.right_answers + least(right_counted, added))),
     done_at = case when x.done_at is null and after >= 100 then now() else x.done_at end,
     updated_at = now()
   where x.player = century_record.player and x.day = today
@@ -254,7 +255,7 @@ begin
     new_skills = case when s.pick = 'new' and added > 0
                       then (select coalesce(array_agg(distinct v), '{}') from unnest(t.new_skills || s.skills) v)
                       else t.new_skills end,
-    best_flame = greatest(t.best_flame, flame),
+    best_flame = greatest(t.best_flame, d.best_flame),
     updated_at = now()
   where t.player = century_record.player
   returning * into st;
