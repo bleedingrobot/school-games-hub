@@ -433,7 +433,7 @@ function DashboardPage() {
         <TrainingGateBanner />
 
         {/* Century Club's strip: today's ring and a big Go (docs/plans/ladder-100/PLAN.md). */}
-        {pupil && centuryOn() && <CenturyBanner />}
+        {pupil && centuryOn() && <CenturyBanner homePage={cardsFrom} />}
 
         {pupil && <SeasonNote note={answer?.seasonNote} />}
 

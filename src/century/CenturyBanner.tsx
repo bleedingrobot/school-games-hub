@@ -2,20 +2,21 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { DAILY_GOAL } from '../../shared/century/config';
 import { fetchMyCentury, type MyCentury } from '../data/century';
+import { partOf, type HomePage } from '../data/homePage';
 import { backdrop } from './art';
 import { Ring } from './Ring';
 import './banner.css';
 
 /** The home page's Century Club strip: today's ring, the streak and a big Go. Says nothing if it can't load or is off. */
-export function CenturyBanner() {
+export function CenturyBanner({ homePage }: { homePage?: Promise<HomePage> | null }) {
   const [me, setMe] = useState<MyCentury | null>(null);
   useEffect(() => {
     let live = true;
-    fetchMyCentury().then((m) => live && setMe(m), () => {});
+    partOf(homePage ?? undefined, 'century', (raw) => raw as MyCentury | null, fetchMyCentury).then((m) => live && setMe(m), () => {});
     return () => {
       live = false;
     };
-  }, []);
+  }, [homePage]);
   if (!me?.on) return null;
   const answered = me.today?.answered ?? 0;
   const done = answered >= DAILY_GOAL;
