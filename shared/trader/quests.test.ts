@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FOOD, LOLLIES, MEDICINE, SHIPS, WATER } from './config';
 import { chartPoint, distance, makeGalaxy } from './galaxy';
 import { isBanned, marketFor } from './market';
-import { FIRST_SET, JOB_MIN_LEG, NAVY_LASER, QUESTS, allQuestsDone, sharesPlanet, makeJobs, withJobs, QUEST_MAX_LEG, QUEST_POINTS, nearestSellers, nextQuest, openQuestView, questLegs, questPlanets, questReward, trailClue } from './quests';
+import { FIRST_SET, JOB_MIN_LEG, JOB_PAY, NAVY_LASER, QUESTS, allQuestsDone, sharesPlanet, makeJobs, withJobs, QUEST_MAX_LEG, QUEST_POINTS, nearestSellers, nextQuest, openQuestView, questLegs, questPlanets, questReward, trailClue } from './quests';
 import { DEFAULT_SETTINGS, applyBatch, applyFight, newGame, type Action, type Game, type Reply } from './server';
 
 import { freeHolds, setCargo, usedHolds } from './state';
@@ -301,7 +301,7 @@ describe('Star Trader quests', () => {
     }
 
     // Q.6 daily jobs: none until all five quests are done this season; then one or two a day from the pupil's seed, the same on a
-    // reload, short trips, a crate per hold; take, pick up, deliver for a little more than a trade, no hub points; gone at day's end.
+    // reload, short trips, a crate per hold; take, pick up, deliver for JOB_PAY (500), no hub points; gone at day's end.
     {
       const pupil = `${SEED}:pupil-1`;
       const some = fresh();
@@ -325,9 +325,8 @@ describe('Star Trader quests', () => {
           expect(leg).toBeLessThanOrEqual(2 * tank);
           expect(j.qty).toBeGreaterThanOrEqual(1);
           expect(j.qty).toBeLessThanOrEqual(SHIPS[t.ship].holds);
-          const profit = marketFor(gx, j.to, t.day)[j.good].sell - marketFor(gx, j.from, t.day)[j.good].buy;
-          expect(j.pay).toBeGreaterThan(j.qty * profit);
-          expect(j.pay).toBeLessThanOrEqual(j.qty * profit + 50);
+          expect(marketFor(gx, j.to, t.day)[j.good].sell).toBeGreaterThan(marketFor(gx, j.from, t.day)[j.good].buy);
+          expect(j.pay).toBe(JOB_PAY);
         }
       }
       expect(made).toBeGreaterThanOrEqual(36);
