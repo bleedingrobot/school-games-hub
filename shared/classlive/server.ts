@@ -1207,18 +1207,27 @@ export type MuralReply = { result: 'picked' };
 const MAX_ANSWER_MS = 120_000;
 
 /** The pupil's next question from their own focus pack (way A), never an untimed (worked-out) skill in a live game. */
-export function makeQuestion(context: MathsContext, seed: string): Question | null {
-  for (let attempt = 0; attempt < 8; attempt++) {
+/**
+ * Stand Up If compares the pupil's answer with a number, so it needs a question whose answer is a number. A pick-a-label
+ * question ("? + 3/8 = 1" with fractions to choose) is marked by the label's place in the list (0-3), which would turn
+ * 3/8 into "3" (2 Dec 2026 trial: rounds judged on the place, not the fraction).
+ */
+export const hasNumberAnswer = (q: Question): boolean => !q.choiceLabels?.length;
+
+export function makeQuestion(context: MathsContext, seed: string, accept?: (q: Question) => boolean): Question | null {
+  // More tries when some questions are turned away, so a pupil on fractions still mostly gets their own skills.
+  const tries = accept ? 16 : 8;
+  for (let attempt = 0; attempt < tries; attempt++) {
     const pack = makeSpacePack(context.facts, context.focus, context.settings, seededRandom(`${seed}:${attempt}`));
     const q = pickSpaceQuestion(pack, context.settings);
-    if (q && !isUntimed(q.factKey) && markQuestion(q)) return q;
+    if (q && !isUntimed(q.factKey) && markQuestion(q) && (!accept || accept(q))) return q;
   }
   // A pupil whose ladder skills are all worked out (rounding, factor pairs) would otherwise get no question for the whole
   // game (the seed doesn't change until they answer): their own times tables instead, then any times table.
   for (let attempt = 0; attempt < 4; attempt++) {
     const pack = makeSpacePack(context.facts, AUTO_FOCUS, context.settings, seededRandom(`${seed}:auto:${attempt}`));
     const q = pickSpaceQuestion(pack, context.settings);
-    if (q && !isUntimed(q.factKey) && markQuestion(q)) return q;
+    if (q && !isUntimed(q.factKey) && markQuestion(q) && (!accept || accept(q))) return q;
   }
   const q = new TimesTables([], seededRandom(`${seed}:tt`)).nextQuestion({ level: 1 });
   return q && markQuestion(q) ? q : null;
@@ -1232,7 +1241,7 @@ export async function nextQuestion(sv: ClassLiveServices, row: RoomRow, who: str
   if (!ctx) return null;
   const g = row.session.game;
   const m = g.kind === 'mural' || g.kind === 'corners' || g.kind === 'ghost' || g.kind === 'crew' || g.kind === 'clash' || g.kind === 'thrones' || g.kind === 'lava' || g.kind === 'relay' || g.kind === 'jail' || g.kind === 'rocket' || g.kind === 'stand' || g.kind === 'headsup' ? g.mine[who] : undefined;
-  const q = makeQuestion(ctx, `${row.session.seed}:${who}:${m?.answered ?? 0}`);
+  const q = makeQuestion(ctx, `${row.session.seed}:${who}:${m?.answered ?? 0}`, g.kind === 'stand' ? hasNumberAnswer : undefined);
   if (!q) return null;
   const kept = await sv.keepQuestion(row.id, who, q);
   if (kept === 'busy') return 'busy';
