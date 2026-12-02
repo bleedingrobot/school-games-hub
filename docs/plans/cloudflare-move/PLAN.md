@@ -1,6 +1,6 @@
 # Moving multiplayer play onto Cloudflare
 
-**Status (2 Dec 2026 NZ):** C1 and C2 live (PR #1118), C4 live on James's trial (PR #1119), C7 built (Showdown on James's trial). Next: James class-tests each game on Cloudflare, then it moves to `EDGE_LIVE`.
+**Status (2 Dec 2026 NZ, 5:40pm):** EVERY Class Live game and Class Showdown run on Cloudflare for every teacher (James: "cant you just move them all now?", skipping the class test per game). `EDGE_TRIAL` is empty; take a game out of `EDGE_LIVE` to put it back on the school server. Left: watch real lessons, then C9 (ask James before removing school-server code).
 
 **Ask (James, 2 Dec 2026 NZ):** Ghost Tag on Cloudflare worked, and several Class Live games he ran there today were much
 smoother than on the school server. Plan, then start, moving all multiplayer play onto Cloudflare for every teacher:

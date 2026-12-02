@@ -32,21 +32,19 @@ export const EDGE_TEACHERS: readonly string[] = ['e5dfc120-92de-4a09-a3fa-acc400
 export const EDGE_EVERYONE = true;
 
 /**
- * Games whose positions run on Cloudflare for every teacher. Four Corners, Musical Thrones, Floor is Lava and Glitches
- * joined after full-class tests on 30 Nov and 2 Dec 2026 NZ (docs/plans/cloudflare-move/PLAN.md, C1).
+ * Games on Cloudflare for every teacher. Four Corners, Musical Thrones, Floor is Lava and Glitches joined after
+ * full-class tests (C1); every other Class Live game and Class Showdown joined on 2 Dec 2026 NZ (James: "cant you just
+ * move them all now?"). Take a game out to put its next games back on the school server.
  */
-export const EDGE_LIVE: readonly string[] = ['ghost', 'corners', 'thrones', 'lava', 'crew'];
-/**
- * Games on trial: Cloudflare for EDGE_TEACHERS only (James, 27 Nov 2026 NZ: "might as well" move the other moving games,
- * class-testing each first). A game joins once its iPad and big screen talk to Cloudflare (useEdgeLink).
- */
-export const EDGE_TRIAL: readonly string[] = [
-  'shark', 'clash',
-  // Games that don't move: only the room view goes through Cloudflare (C4, 2 Dec 2026 NZ).
+export const EDGE_LIVE: readonly string[] = [
+  'ghost', 'corners', 'thrones', 'lava', 'crew', 'shark', 'clash',
+  // Games that don't move: only the room view goes through Cloudflare (C4).
   'jail', 'relay', 'stand', 'headsup', 'mural', 'stars', 'serpent', 'rocket', 'mingle',
-  // Class Showdown's room view (C7: James chose "Showdown only" 2 Dec 2026 NZ).
+  // Class Showdown's room view (C7).
   'showdown',
 ];
+/** Games on trial: Cloudflare for EDGE_TEACHERS only, with the "Run it on" choice. Put a new game here first. */
+export const EDGE_TRIAL: readonly string[] = [];
 
 /** Whether this teacher's new game of this activity runs its positions on Cloudflare. */
 export function edgeFor(teacher: string, activity: string): boolean {

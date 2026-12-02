@@ -9,14 +9,14 @@ describe('Class Live on Cloudflare (pilot)', () => {
   it('which games run on Cloudflare (set-time ones too), and what each game shows: every spot, or Glitches\' names and the dark', async () => {
     expect(edgeFor('any-teacher', 'ghost')).toBe(EDGE_EVERYONE);
     expect(edgeFor(EDGE_TEACHERS[0], 'ghost')).toBe(true);
-    expect([edgeFor(EDGE_TEACHERS[0], 'shark'), edgeFor('any-teacher', 'shark'), edgeFor(EDGE_TEACHERS[0], 'relay')]).toEqual([true, false, true]);
+    expect([edgeFor(EDGE_TEACHERS[0], 'shark'), edgeFor('any-teacher', 'shark'), edgeFor('any-teacher', 'showdown'), edgeFor('any-teacher', 'nope')]).toEqual([true, true, true, false]);
     expect(['corners', 'thrones', 'lava', 'crew'].map((a) => edgeFor('any-teacher', a))).toEqual([true, true, true, true]);
     const clock = pretendClock();
     const pc = pretendClass({ size: 4, seed: 5, clock, later: () => undefined });
     const cf = new EdgeRoom();
     const edge: EdgeServices = { allowed: () => false, positions: async () => cf.positions(), sync: async (_r, s) => cf.applySync(s, clock.now()), ticket: async () => ({ url: '', ticket: '' }) };
     const sv = { ...pc.services, edge };
-    for (const [activity, on] of [['ghost', true], ['corners', true], ['mural', false]] as const) {
+    for (const [activity, on] of [['ghost', true], ['corners', true], ['mural', true]] as const) {
       const room = memoryAutoRoom(pc.db, clock.now(), { activity, lengthMin: 2, min: 2, startsAt: clock.now() + 60_000, code: activity === 'ghost' ? '1111' : activity === 'corners' ? '2222' : '3333' });
       await classLiveStep(sv, pc.ids[0], { action: 'join', room });
       expect(pc.db.rooms.get(room)!.session.edge).toBe(on ? true : undefined);
@@ -81,7 +81,7 @@ describe('Class Live on Cloudflare (pilot)', () => {
     // A Showdown ticket opens only a Showdown room, and a Class Live ticket only a Class Live one.
     const sd = await makeTicket('sec', { r: 7, u: 'a', k: 'p', e: 5000, g: 'sd' });
     expect([await readTicket('sec', sd, 7, 1000), await readTicket('sec', sd, 7, 1000, 'sd'), await readTicket('sec', tk, 7, 1000, 'sd')]).toEqual([null, expect.objectContaining({ g: 'sd' }), null]);
-    expect(edgeFor(EDGE_TEACHERS[0], 'showdown') && !edgeFor('any-teacher', 'showdown')).toBe(true);
+    expect(edgeFor('any-teacher', 'showdown')).toBe(true);
 
     const room = new EdgeRoom();
     expect(room.move('a', 0.5, 0.5, 0)).toBe(false); // nothing synced yet

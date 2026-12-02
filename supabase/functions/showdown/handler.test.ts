@@ -105,8 +105,8 @@ it("refuses another class's room, a pupil with no class, a teacher who doesn't t
   expect((await e.send({ action: 'edge', room: eroom }, 'ana')).body).toMatchObject({ ticket: `${eroom}:ana:p` });
   expect((await e.send({ action: 'edge', room: eroom }, james)).body).toMatchObject({ ticket: `${eroom}:${james}:t` });
   expect((await e.send({ action: 'edge', room: eroom }, 'cat')).body.code).toBe('not-yours');
-  // A teacher who isn't James stays on the school server.
-  expect(((await e.send({ action: 'open', classId: ROOM4, mode: 'class' }, 'miss')).body.view as { edge?: boolean }).edge).toBeUndefined();
+  // Every teacher's showdown runs on Cloudflare (James, 2 Dec 2026 NZ).
+  expect(((await e.send({ action: 'open', classId: ROOM4, mode: 'class' }, 'miss')).body.view as { edge?: boolean }).edge).toBe(true);
 });
 
 it('refuses answers before the 4-second ring fills, while dazed and while paused, then lets them in', async () => {
