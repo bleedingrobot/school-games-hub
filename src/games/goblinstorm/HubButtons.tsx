@@ -1,3 +1,4 @@
+import { MusicButton } from '../GameMusic';
 import { useSound } from '../../sound';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
@@ -10,6 +11,7 @@ export function HubButtons() {
   return (
     <span className="gs-hubbtns">
       <a className="gs-btn gs-btn--glass" href="#/"><span aria-hidden="true">⌂</span> Hub</a>
+      <MusicButton className="gs-btn gs-btn--glass" />
       <button
         type="button" className="gs-btn gs-btn--glass" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}
         title={soundOn ? 'Sound is on: click to mute' : 'Sound is off: click to turn on'}

@@ -1,3 +1,4 @@
+import { MusicButton } from '../GameMusic';
 import { useSound } from '../../sound';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
@@ -10,6 +11,7 @@ export function HubButtons() {
   return (
     <span className="tf-hubbtns">
       <a className="tf-btn tf-btn--ghost tf-hubbtn" href="#/"><span aria-hidden="true">⌂</span> Hub</a>
+      <MusicButton className="tf-btn tf-btn--ghost tf-hubbtn" />
       <button
         type="button" className="tf-btn tf-btn--ghost tf-hubbtn" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}
         title={soundOn ? 'Sound is on: click to mute' : 'Sound is off: click to turn on'}

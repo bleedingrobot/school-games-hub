@@ -1,3 +1,4 @@
+import { MusicButton } from '../GameMusic';
 import { useSound } from '../../sound';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
@@ -10,6 +11,7 @@ export function HubButtons() {
   return (
     <span className="mw-hubbtns">
       <a className="mw-gear" href="#/"><span aria-hidden="true">⌂</span> Hub</a>
+      <MusicButton className="mw-gear" />
       <button
         type="button" className="mw-gear" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}
         title={soundOn ? 'Sound is on: click to mute' : 'Sound is off: click to turn on'}

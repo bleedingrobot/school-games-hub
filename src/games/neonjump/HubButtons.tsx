@@ -1,3 +1,4 @@
+import { MusicButton } from '../GameMusic';
 import { useSound } from '../../sound';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
@@ -10,6 +11,7 @@ export function HubButtons() {
   return (
     <span className="nj-hubbtns">
       <a className="nj-btn nj-btn--ghost nj-hubbtn" href="#/"><span aria-hidden="true">⌂</span> Hub</a>
+      <MusicButton className="nj-btn nj-btn--ghost nj-hubbtn" />
       <button
         type="button" className="nj-btn nj-btn--ghost nj-hubbtn" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}
         title={soundOn ? 'Sound is on: click to mute' : 'Sound is off: click to turn on'}

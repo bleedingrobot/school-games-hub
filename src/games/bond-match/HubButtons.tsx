@@ -1,3 +1,4 @@
+import { MusicButton } from '../GameMusic';
 import { useSound } from '../../sound';
 import { useReadAloud } from '../../speech';
 import { VOICE_ON_BY_DEFAULT } from './voice';
@@ -23,6 +24,7 @@ export function HubButtons({ hub = true }: { hub?: boolean }) {
           <span aria-hidden="true">🗣️</span>
         </button>
       )}
+      <MusicButton className="bm-hubbtn bm-hubbtn--round" />
       <button
         type="button" className="bm-hubbtn bm-hubbtn--round" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}
         title={soundOn ? 'Sound is on: click to mute' : 'Sound is off: click to turn on'}

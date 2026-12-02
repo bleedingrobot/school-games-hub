@@ -1,3 +1,4 @@
+import { MusicButton } from '../GameMusic';
 import { useSound } from '../../sound';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 
@@ -16,12 +17,15 @@ export function HubLink() {
 export function SoundButton() {
   const { soundOn, setSoundOn } = useSound();
   return (
+    <>
+      <MusicButton className="button button--light-outline dd-btn dd-btn--small dd-hubbtn dd-hubbtn--round" />
     <button
       type="button" className="button button--light-outline dd-btn dd-btn--small dd-hubbtn dd-hubbtn--round" aria-pressed={soundOn} onClick={() => setSoundOn(!soundOn)}
       title={soundOn ? 'Sound is on: click to mute' : 'Sound is off: click to turn on'}
     >
       <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="dd-sr">Sound</span>
     </button>
+    </>
   );
 }
 

@@ -14,6 +14,7 @@ import { CrashScreen } from './CrashScreen';
 import { HubChallengeBanner } from './ChallengeBanner';
 import { FullScreenButton } from './FullScreenButton';
 import { MuteButton } from './MuteButton';
+import { MusicButton } from '../games/GameMusic';
 import banner from '../assets/dps-banner.png';
 
 const NAV = [
@@ -65,6 +66,7 @@ function ThemedLayout() {
         </nav>
         <div className="topbar__right">
           <FullScreenButton />
+          <MusicButton className="icon-button" />
           <MuteButton />
           <NavLink to="/profile" className="topbar__profile" aria-label="My profile">
             <AvatarImage avatar={profile?.avatar} size={44} />
