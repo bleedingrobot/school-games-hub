@@ -55,7 +55,7 @@ it('marks Hold on! answers itself, once each, and says nothing of the answers fi
 });
 
 it('refuses another pupil’s level, and ends a level only once', async () => {
-  const { send, rightAnswer, goodDrops, log } = setup();
+  const { send, rightAnswer, goodDrops, log, services } = setup();
   const start = (await send('pupil-a', { action: 'levelStart', level: 1, boosts: [] })).body;
   const { drops } = goodDrops(1, start.seed, start.starter);
   // Pupil b can neither answer pupil a's questions nor end pupil a's level.
@@ -84,6 +84,11 @@ it('refuses another pupil’s level, and ends a level only once', async () => {
   expect((await send('pupil-a', { action: 'levelStart', level: 1, boosts: [] })).body.field).not.toBe(left.field);
   // Level 2 is a new level: it waits for tomorrow (New Zealand date), then opens.
   expect((await send('pupil-a', { action: 'levelStart', level: 2, boosts: [] })).body).toMatchObject({ code: 'not-open' });
+  // The Gem Book's one-time note (a Fablet Rose taken back): noteSeen clears it.
+  services.data.players['pupil-c'] = { player: { ...newPlayer(), note: { kind: 'roseRemoved', resets: 12 } }, version: 1 };
+  expect((await send('pupil-c', { action: 'load' })).body.player.note).toEqual({ kind: 'roseRemoved', resets: 12 });
+  expect((await send('pupil-c', { action: 'noteSeen' })).body.player.note).toBeUndefined();
+  expect((await send('pupil-c', { action: 'load' })).body.player.note).toBeUndefined();
 });
 
 it('saves what its own replay says, never a total the browser sends', async () => {
@@ -146,10 +151,3 @@ it('saves what its own replay says, never a total the browser sends', async () =
   }
 });
 
-it('shows the Gem Book note once: noteSeen clears it', async () => {
-  const { send, services } = setup();
-  services.data.players['pupil-a'] = { player: { ...newPlayer(), note: { kind: 'roseRemoved', resets: 12 } }, version: 1 };
-  expect((await send('pupil-a', { action: 'load' })).body.player.note).toEqual({ kind: 'roseRemoved', resets: 12 });
-  expect((await send('pupil-a', { action: 'noteSeen' })).body.player.note).toBeUndefined();
-  expect((await send('pupil-a', { action: 'load' })).body.player.note).toBeUndefined();
-});
