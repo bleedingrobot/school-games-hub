@@ -606,6 +606,28 @@ const inReach = (machine: Machine, at: Spot, slack = REACH_SLACK) => dist(machin
 /** What a right answer here would do: mend a sparking machine, a job, the light switch in the dark, or (a Glitch drone) help. */
 export type Purpose = { kind: 'fix'; machine: number } | { kind: 'job'; machine: number } | { kind: 'lights' } | { kind: 'drone' };
 
+/** Longest a question waits for an answer before the device closes it, so a pupil can never be stuck behind one. */
+export const QUESTION_WAIT_MS = 90_000;
+
+/**
+ * Whether a pupil's open question should close by itself, and the friendly line to say if so (null: keep it open).
+ * The question box used to vanish when the reason for it went away, leaving `question` set: no box, no buttons and a
+ * robot that couldn't move until a reload (2 Dec 2026). An answer being marked or showing right/wrong is never closed;
+ * the box's own Done closes that.
+ */
+export function dropQuestion(asked: Purpose, now: Purpose | null, o: { live: boolean; marking: boolean; openMs: number; gone: boolean }): string | null {
+  if (!o.live) return '';
+  if (o.marking) return null;
+  if (o.openMs > QUESTION_WAIT_MS) return 'That question timed out. Ask again when you are ready.';
+  if (now) return null;
+  // Only say what happened when it really did (`gone`); moved away (the canteen at a meeting) closes it quietly.
+  if (!o.gone) return '';
+  if (asked.kind === 'fix') return '🔧 Someone else fixed it!';
+  if (asked.kind === 'lights') return '💡 The lights are back on!';
+  if (asked.kind === 'job') return 'That job is done. Find your next one!';
+  return '';
+}
+
 export function purposeAt(g: CrewGame, who: string, at: Spot | undefined, t: number, slack = REACH_SLACK): Purpose | null {
   const r = g.round;
   const m = g.mine[who];

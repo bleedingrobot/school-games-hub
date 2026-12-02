@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { classLiveStep } from './server';
 import { PRETEND_CLASS, PRETEND_TEACHER, pretendClass, pretendClock, rng } from './pretendClass';
 import {
-  advance, answered, callMeeting, castVote, countVotes, fakeWork, freshMine, glitchCount, grab, jam, JAM_DELAY, JAM_COOL, lightsOff, MACHINES, machinesOf, makeRound, CREW_W, canteenOf, stepCrew,
+  advance, answered, callMeeting, dropQuestion, QUESTION_WAIT_MS, castVote, countVotes, fakeWork, freshMine, glitchCount, grab, jam, JAM_DELAY, JAM_COOL, lightsOff, MACHINES, machinesOf, makeRound, CREW_W, canteenOf, stepCrew,
   meetingControl, newCrew, phaseOf, publicCrew, purposeAt, REVEAL_MS, ROLE_MS, TALK_MS, type CrewGame,
 } from './crew';
 import { crewSpotsOf } from './crewBot';
@@ -111,6 +111,17 @@ describe('Glitches', () => {
     expect(JAM_COOL).toBeGreaterThan(JAM_DELAY);
     expect(TALK_MS).toBe(40_000);
     wideBoard();
+    // A question never strands a pupil (2 Dec 2026): someone else mends the machine while they're answering, so the reason
+    // for the box goes away. It closes with a friendly line instead of vanishing and leaving the robot frozen.
+    const fix = { kind: 'fix' as const, machine: 2 };
+    const open = { live: true, marking: false, openMs: 5000, gone: true };
+    expect(dropQuestion(fix, fix, open)).toBeNull();
+    expect(dropQuestion(fix, null, open)).toBe('🔧 Someone else fixed it!');
+    expect(dropQuestion({ kind: 'job', machine: 1 }, null, open)).toMatch(/job is done/);
+    expect(dropQuestion(fix, null, { ...open, gone: false })).toBe(''); // only moved away: closes quietly
+    expect(dropQuestion(fix, null, { ...open, marking: true })).toBeNull(); // right/wrong showing: its own Done closes it
+    expect(dropQuestion(fix, null, { ...open, marking: true, live: false })).toBe(''); // a meeting or the shift's end
+    expect(dropQuestion(fix, fix, { ...open, openMs: QUESTION_WAIT_MS + 1 })).toMatch(/timed out/);
   });
 
   it('a pretend class plays a whole game through the server: meetings, votes, rounds, pays once, keeps roles secret', async () => {
