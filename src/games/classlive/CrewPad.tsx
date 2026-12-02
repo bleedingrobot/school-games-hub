@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AvatarImage } from '../../avatar/AvatarImage';
 import {
-  AVATAR_R, CONTROL, GRAB_R, LIGHT_R, machinesOf, MACHINES, phaseOf, POWER_WORDS, REACH, speedOf, stepCrew, WORK_MS, type CrewMove, type Purpose,
+  AVATAR_R, CONTROL, dropQuestion, GRAB_R, LIGHT_R, machinesOf, MACHINES, phaseOf, POWER_WORDS, REACH, speedOf, stepCrew, WORK_MS, type CrewMove, type Purpose,
 } from '../../../shared/classlive/crew';
 import type { CrewSpots } from '../../../shared/classlive/crewBot';
 import type { Spot } from '../../../shared/classlive/corners';
@@ -66,6 +66,11 @@ export function CrewPad({ link: baseLink, room, view, me, setMe, setView, clock,
   const grabbing = useRef<number | null>(null);
   const [, setFrame] = useState(0);
   const [question, setQuestion] = useState<PublicQuestion | null>(null);
+  /** What the open question was asked for, kept so the box stays put if that changes on the floor (dropQuestion). */
+  const [aim, setAim] = useState<Purpose | null>(null);
+  const askedAt = useRef(0);
+  /** The open question's answer is being marked or shown: leave it to the box's own Done. */
+  const marking = useRef(false);
   const [say, setSay] = useState<{ n: number; text: string; good?: boolean } | null>(null);
   const [help, setHelp] = useState(false);
   const [peek, setPeek] = useState(false);
@@ -176,8 +181,12 @@ export function CrewPad({ link: baseLink, room, view, me, setMe, setView, clock,
       await link.move(room, here.x, here.y);
       const out = await link.send({ action: 'ask', room });
       const b = out.body as { question?: PublicQuestion; error?: string };
-      if (out.status === 200 && b.question) setQuestion(b.question);
-      else toast(b.error ?? 'Try again in a moment.');
+      if (out.status === 200 && b.question && purpose) {
+        askedAt.current = Date.now();
+        marking.current = false;
+        setAim(purpose);
+        setQuestion(b.question);
+      } else toast(b.error ?? 'Try again in a moment.');
     } catch {
       toast('We lost the connection. Try again.');
     } finally {
@@ -215,18 +224,40 @@ export function CrewPad({ link: baseLink, room, view, me, setMe, setView, clock,
     const b = apply(out);
     if (out.status !== 200) toast(b.error ?? 'Try again.');
   };
+  const closeQuestion = (line?: string) => {
+    marking.current = false;
+    setQuestion(null);
+    setAim(null);
+    if (line) toast(line);
+  };
+  // Never leave a pupil with a question open and no box: the box closes itself (with a friendly line) when its machine
+  // is mended by someone else, the job's done, the lights come back on, the shift stops, or it's been open too long.
+  const gone = !!aim && !!r && !!mg && (aim.kind === 'fix' ? !r.machines[aim.machine].sparked : aim.kind === 'job' ? !mg.jobs.includes(aim.machine) : aim.kind === 'lights' ? r.lightsTo <= t : !mg.drone);
+  const dropLine = question && aim ? dropQuestion(aim, purpose, { live: !!live, marking: marking.current, openMs: Date.now() - askedAt.current, gone }) : null;
+  useEffect(() => {
+    if (dropLine !== null) closeQuestion(dropLine || undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dropLine]);
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const q = question as PublicQuestion;
+    marking.current = true;
     let out;
     try {
       await link.move(room as number, pos.current.p.x, pos.current.p.y);
       out = await link.send({ action: 'answer', room, slot: q.slot, answer: value, ms });
     } catch {
+      marking.current = false;
       throw new Error('We lost the connection. Try again.');
     }
     const b = out.body as { right?: boolean; answer?: number; me?: PlayerView; view?: RoomView; gave?: string; error?: string; reason?: string };
     if (out.status !== 200) {
-      if (b.reason === 'answered' || b.reason === 'not_now') setQuestion(null);
+      // Only a busy server is worth trying again; anything else (already answered, moved on, the room's over, a lost
+      // question) closes the box so the pupil can move again.
+      if (out.status !== 503 && b.reason !== 'too_soon') {
+        window.setTimeout(() => closeQuestion(String(b.error ?? 'Try again.')), 0);
+        if (b.view) setView(() => b.view as RoomView);
+        if (b.me) setMe(b.me);
+      } else marking.current = false;
       throw new Error(String(b.error ?? 'Try again.'));
     }
     pendingMe.current = { me: b.me, view: b.view };
@@ -239,7 +270,7 @@ export function CrewPad({ link: baseLink, room, view, me, setMe, setView, clock,
     pendingMe.current = null;
     if (next?.me) setMe(next.me);
     if (next?.view) setView(() => next.view as RoomView);
-    setQuestion(null);
+    closeQuestion();
   };
 
   if (!pub || !mg) return <div className="cl-c-center"><p className="cl-c-say">Getting ready…</p></div>;
@@ -355,14 +386,15 @@ export function CrewPad({ link: baseLink, room, view, me, setMe, setView, clock,
       <div className="cl-c-fb fc-fb" aria-live="polite">
         {say && <div key={say.n} className={`cl-s-card${say.good ? ' cl-s-card--right' : ''}`}><p className="cl-s-card__text">{say.text}</p></div>}
       </div>
-      {question && purpose && (
+      {question && aim && (
         <div className="fc-q">
           <QuestionModal
             key={question.slot}
             question={{ id: question.slot, parts: question.parts, spoken: question.spoken, prompt: question.prompt, choices: question.choices, choiceLabels: question.choiceLabels, input: question.input, maxLength: question.maxLength }}
-            title={purpose.kind === 'fix' ? `Fix the ${MACHINES[purpose.machine].name}` : purpose.kind === 'job' ? `Job: ${MACHINES[purpose.machine].name}` : purpose.kind === 'lights' ? 'Light switch' : 'Drone help'}
-            note={purpose.kind === 'job' ? 'Right: power for the factory' : purpose.kind === 'fix' ? 'Right: fills the fix bar' : undefined}
+            title={aim.kind === 'fix' ? `Fix the ${MACHINES[aim.machine].name}` : aim.kind === 'job' ? `Job: ${MACHINES[aim.machine].name}` : aim.kind === 'lights' ? 'Light switch' : 'Drone help'}
+            note={aim.kind === 'job' ? 'Right: power for the factory' : aim.kind === 'fix' ? 'Right: fills the fix bar' : undefined}
             spot="Glitches" inline scribble={false} onSubmit={onSubmit} onDone={onDone}
+            onClose={() => closeQuestion()} closeIsSkip={false} closeLabel="Walk away"
           />
         </div>
       )}

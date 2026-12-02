@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { markQuestion } from '../maths/serverQuestions';
-import { classLiveStep, type PlayerView, type RoomView } from './server';
+import { classLiveStep, hasNumberAnswer, makeQuestion, type PlayerView, type RoomView } from './server';
 import { PRETEND_CLASS, PRETEND_TEACHER, pretendClass, pretendClock } from './pretendClass';
 import { FIRST_MS, holds, REVEAL_MS, STAND_MS, targetFor, type StandGame } from './stand';
 import type { StandPlayer } from './standServer';
@@ -81,5 +81,15 @@ describe('Stand Up If', () => {
     const js = Array.from({ length: 200 }, () => targetFor(6, '>', 'junior', rand));
     expect(js.every((v) => v !== 6 && v >= 0 && Math.abs(v - 6) <= 3)).toBe(true);
     expect(Array.from({ length: 200 }, () => targetFor(4.5, '≥', 'senior', rand)).some((v) => v === 4.5)).toBe(true);
+
+    // A pupil on fraction bonds: other games get pick-a-fraction questions (marked by the choice's place, 0-3), but Stand Up If
+    // only ever gets questions with a number answer, so "3/8" never becomes "3" (2 Dec 2026 trial).
+    const focus = { source: 'teacher-student' as const, skills: ['fraction-bonds'], onlyThese: true, endsAt: null, canChoose: false, own: null };
+    const ctx = { facts: [], focus, settings: { enabledTables: [2, 5, 10] } };
+    const seeds = Array.from({ length: 40 }, (_, i) => `frac:${i}`);
+    expect(seeds.some((sd) => makeQuestion(ctx, sd)?.choiceLabels?.length)).toBe(true);
+    const own = seeds.map((sd) => makeQuestion(ctx, sd, hasNumberAnswer));
+    expect(own.every((q) => q && !q.choiceLabels?.length && markQuestion(q))).toBe(true);
+    expect(own.some((q) => q!.factKey.startsWith('bondf1:'))).toBe(true);
   });
 });
