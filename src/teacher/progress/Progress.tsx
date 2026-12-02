@@ -7,6 +7,7 @@ import { Link, useSearchParams } from 'react-router';
 import { nzDay } from '../../../shared/maths/leitner';
 import { STAGES } from '../../../shared/subitising/config';
 import { foundationalClass, GAME_IDS, type FoundationalClass, type FoundationalGameId } from '../../data/foundational';
+import { fetchCenturyWeek, type CenturyWeek } from '../../data/centuryTeacher';
 import { FriendlyError } from '../../data/profile';
 import { useTeacherClass } from '../TeacherClass';
 import { GAMES, QUICK_LOOKS_ID, QUICK_LOOKS_NAME } from '../foundational/config';
@@ -121,6 +122,18 @@ function Panel({ classId, name }: { classId: string; name: string }) {
   );
   const [data, setData] = useState<{ data: FoundationalClass; on: FoundationalGameId[] } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  // Century Club's week is its own request, after the table is up, so a slow or failed read never holds the table back.
+  const [century, setCentury] = useState<Record<string, CenturyWeek> | null>(null);
+  useEffect(() => {
+    let current = true;
+    fetchCenturyWeek(classId).then(
+      (w) => current && setCentury(w),
+      () => current && setCentury(null),
+    );
+    return () => {
+      current = false;
+    };
+  }, [classId]);
 
   useEffect(() => {
     let current = true;
@@ -234,7 +247,7 @@ function Panel({ classId, name }: { classId: string; name: string }) {
       ) : view === 'board' && data && boardData ? (
         <LadderBoard classId={classId} data={boardData} games={games} game={game} today={today} onPick={pick} />
       ) : (
-        <ProgressTable classId={classId} columns={table.columns} rows={rows} />
+        <ProgressTable classId={classId} columns={table.columns} rows={rows} century={century} />
       )}
     </section>
   );
