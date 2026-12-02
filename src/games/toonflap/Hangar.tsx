@@ -5,6 +5,9 @@ import { screenArt } from './art/art';
 import { paintedBackground } from './MapScreen';
 import { levelById } from '../../../shared/toonflap/levels';
 import type { Picks } from './backend';
+import { CenturyLock } from '../../century/unlocks';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { LARK, LARK_UNLOCK, RUNG_TRAIL, TRAIL_UNLOCK } from './century';
 import { drawFlyer, drawTrailSwatch } from './renderer';
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +59,7 @@ export function TrailCanvas({ trail, size }: { trail: string; size: number }) {
   return <canvas ref={ref} className="tf-fcanvas" style={{ width: size * 2, height: size }} aria-hidden="true" />;
 }
 
-export function Hangar({ progress, today, picks, onPick, onBack }: { progress: Progress; today: string; picks: Picks; onPick: (p: Picks) => void; onBack: () => void }) {
+export function Hangar({ progress, today, picks, days, onPick, onBack }: { progress: Progress; today: string; picks: Picks; days: number | null; onPick: (p: Picks) => void; onBack: () => void }) {
   const flyers = flyersUnlocked(progress, today);
   const trails = trailsUnlocked(progress);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -72,7 +75,10 @@ export function Hangar({ progress, today, picks, onPick, onBack }: { progress: P
     const runs = unlockRuns(f.level);
     return `Finish ${name} ${runs} times${left < runs ? ` (${left} to go)` : ''}${seasonal}`;
   };
-  const current = FLYERS.find((f) => f.id === picks.flyer) ?? FLYERS[0];
+  // Century Club looks: free, never sold, open with daily 100s.
+  const larkOpen = hasUnlock(LARK_UNLOCK, days ?? 0);
+  const rungOpen = hasUnlock(TRAIL_UNLOCK, days ?? 0);
+  const current = picks.flyer === LARK ? { name: 'Ladder Lark' } : FLYERS.find((f) => f.id === picks.flyer) ?? FLYERS[0];
   return (
     <section className="tf-hangar" aria-labelledby="tf-hangar-h" style={paintedBackground(screenArt('hangar'))}>
       <header className="tf-map__top">
@@ -81,11 +87,11 @@ export function Hangar({ progress, today, picks, onPick, onBack }: { progress: P
       </header>
 
       <div className="tf-hangar__now">
-        <FlyerCanvas flyer={picks.flyer} trail={picks.trail} gold={shiny(progress, current)} size={96} label={`Your flyer: ${current.name}`} />
+        <FlyerCanvas flyer={picks.flyer} trail={picks.trail} gold={picks.flyer === LARK ? false : shiny(progress, current as Flyer)} size={96} label={`Your flyer: ${current.name}`} />
         <p>
           <strong>{current.name}</strong>
           <br />
-          <span className="tf-dim">{picks.trail ? `Trail: ${TRAILS.find((t) => t.id === picks.trail)?.name}` : 'No trail'}. Every flyer flies the same.</span>
+          <span className="tf-dim">{picks.trail ? `Trail: ${picks.trail === RUNG_TRAIL ? 'Rainbow-rung trail' : TRAILS.find((t) => t.id === picks.trail)?.name}` : 'No trail'}. Every flyer flies the same.</span>
         </p>
       </div>
 
@@ -113,6 +119,20 @@ export function Hangar({ progress, today, picks, onPick, onBack }: { progress: P
             </li>
           );
         })}
+        <li>
+          <button
+            type="button"
+            className="tf-card"
+            data-locked={!larkOpen || undefined}
+            aria-pressed={larkOpen ? picks.flyer === LARK : undefined}
+            aria-disabled={!larkOpen || undefined}
+            onClick={() => larkOpen && onPick({ ...picks, flyer: LARK })}
+          >
+            <FlyerCanvas flyer={LARK} gold={false} size={72} />
+            <span className="tf-card__name">Ladder Lark</span>
+            <span className="tf-card__sub">{larkOpen ? (picks.flyer === LARK ? 'Flying with this one' : 'Tap to pick') : <CenturyLock unlock={LARK_UNLOCK} />}</span>
+          </button>
+        </li>
       </ul>
 
       <h3 className="tf-h3">Trails</h3>
@@ -143,6 +163,20 @@ export function Hangar({ progress, today, picks, onPick, onBack }: { progress: P
             </li>
           );
         })}
+        <li>
+          <button
+            type="button"
+            className="tf-card"
+            data-locked={!rungOpen || undefined}
+            aria-pressed={rungOpen ? picks.trail === RUNG_TRAIL : undefined}
+            aria-disabled={!rungOpen || undefined}
+            onClick={() => rungOpen && onPick({ ...picks, trail: RUNG_TRAIL })}
+          >
+            <TrailCanvas trail={RUNG_TRAIL} size={56} />
+            <span className="tf-card__name">Rainbow-rung trail</span>
+            <span className="tf-card__sub">{rungOpen ? (picks.trail === RUNG_TRAIL ? 'Picked' : 'Tap to pick') : <CenturyLock unlock={TRAIL_UNLOCK} />}</span>
+          </button>
+        </li>
       </ul>
     </section>
   );

@@ -38,12 +38,14 @@ import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { useSound } from '../../sound';
 import { speak } from '../../speech';
 import { playSound } from '../sounds';
-import { frontBack, GOLD_CAULDRON, MakerArt, MoonstoneArt, PipArt } from './art';
+import { useCenturyDays } from '../../century/unlocks';
+import { frontBack, GOLD_CAULDRON, TOWER_BACK, TOWER_BACK_SMALL, MakerArt, MoonstoneArt, PipArt } from './art';
 import { canDecorate, DecoratePanel, RoomDecor } from './Decorate';
 import { PotionError, type ActReply, type PotionBackend, type ShopView } from './backend';
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
 import { HubButtons } from './HubButtons';
+import { LANTERN, TOWER, useLooks } from './looks';
 import { TurnPhoneCard } from '../../components/PhoneKit';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
@@ -134,6 +136,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const [movingIn, setMovingIn] = useState(0);
   /** Pip's Decorate tip, put away for this visit. */
   const [decorTipOff, setDecorTipOff] = useState(false);
+  /** Century Club looks (free, local, never in the shop save). */
+  const days = useCenturyDays();
+  const looks = useLooks(days);
   const wide = useWide();
   const [, setTick] = useState(0);
 
@@ -409,7 +414,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   /** The golden cauldron decoration turns the big cauldron gold. */
   const goldPot = !!GOLD_CAULDRON && shop.decor.includes('goldcauldron') && !shop.hidden.includes('goldcauldron');
   /** The shop front showing (docs/POTION-DECOR-PLAN.md section 3): every one keeps the workshop's layout. */
-  const back = frontBack(shop.front);
+  const tower = looks.worn(TOWER);
+  const back = tower && TOWER_BACK ? { big: TOWER_BACK, small: TOWER_BACK_SMALL } : frontBack(shop.front);
   const backs = back.big ? { ['--back' as string]: `url(${back.big})`, ['--back-small' as string]: `url(${back.small ?? back.big})` } : undefined;
 
   return (
@@ -418,11 +424,11 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       <TurnPhoneCard want="portrait" game="potion" />
       {/* One big picture of the wizard's workshop (James, 29 Nov 2026): what the pupil builds stands in the room, and each
           maker sends up its own "+coins". The cauldron in the middle bubbles with questions. */}
-      <div className="ps-workshop" data-painted={back.big ? true : undefined} data-front={shop.front}>
+      <div className="ps-workshop" data-painted={back.big ? true : undefined} data-front={tower ? 'century-tower' : shop.front} data-tower={tower && !TOWER_BACK ? true : undefined}>
         {movingIn > 0 && <span key={movingIn} className="ps-movein" aria-hidden="true" />}
         <section key={`room-${movingIn}`} className="ps-room" data-moving={movingIn > 0 || undefined} aria-label="Your workshop">
           <FloaterLayer floaters={floaters} />
-          <RoomDecor shop={shop} fresh={freshDecor} />
+          <RoomDecor shop={shop} fresh={freshDecor} lantern={looks.worn(LANTERN)} />
           {MAKERS.map((m, i) => {
             const s = SPOTS[i];
             const spot = { ['--x' as string]: s.x, ['--y' as string]: s.y, ['--h' as string]: s.h, ['--px' as string]: s.px, ['--py' as string]: s.py, ['--ph' as string]: s.ph };
@@ -633,6 +639,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           onBuyFront={(id) => moveIn({ front: id }, id)}
           onShowFront={(id) => moveIn({ show: id }, id)}
           onClose={() => setDecorating(false)}
+          days={days}
+          worn={looks.worn}
+          onLook={looks.toggle}
         />
       )}
 

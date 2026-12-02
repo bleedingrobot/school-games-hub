@@ -12,6 +12,7 @@ import {
   BASE_ASPECT, DECOR_PLACES, GARDEN_ASPECT, GARDEN_SPOTS, SPOTS, backgroundArt, baseArt, baseFor, buildingArt, decorArt, gardenArt,
   coinArt, keeperArt, lighthouseArt, walkerArt,
 } from './art';
+import { LookoutPicture } from './lookout';
 import { DECOR_EMOJI, KIND_NAME } from './words';
 
 /** A painted picture, or the drawn shape when it's missing or won't load. */
@@ -115,6 +116,7 @@ export function IslandPicture({
   onPlace,
   pops,
   fresh = [],
+  lookout = null,
   children,
 }: {
   island: Island;
@@ -137,6 +139,8 @@ export function IslandPicture({
   pops?: Record<number, number>;
   /** New land: spots anchored this turn or last, ringed and sparkling. */
   fresh?: number[];
+  /** The Ladder Lookout's decoration place (Century Club look, kept on the device), when it is worn. */
+  lookout?: number | null;
   /** Laid over the painting (what the island has, the road to Grand Isle), in the sky round the island. */
   children?: ReactNode;
 }) {
@@ -152,6 +156,8 @@ export function IslandPicture({
   const popDelay = (spot: number) => `${popOrder.indexOf(spot) * POP_GAP}s`;
   const decor = island.decorations.flatMap((d, i) => (d.place === null ? [] : [{ ...d, i, at: placeAt(base, d.place) }]));
   const garden = hasGarden(island);
+  // The lookout stands on a base place that no real decoration holds.
+  const lookoutAt = lookout !== null && lookout < DECOR_PLACES[base].length && !island.decorations.some((d) => d.place === lookout) ? DECOR_PLACES[base][lookout] : null;
   // Each walker strolls back and forth between the fronts of two neighbouring clearings, at its own pace, so it walks
   // on the grass in front of buildings, never over them.
   const used = places.slice(0, Math.max(2, shown.length));
@@ -238,6 +244,11 @@ export function IslandPicture({
           );
         })}
         {decor.filter((d) => !d.at.garden).map(decorPicture)}
+        {lookoutAt && (
+          <span className="si-decor si-lookout" style={{ left: `${lookoutAt[0]}%`, top: `${lookoutAt[1]}%`, zIndex: Math.round(lookoutAt[1]) + 10 }} role="img" aria-label="Ladder Lookout">
+            <span className="si-decor__pic"><LookoutPicture /></span>
+          </span>
+        )}
         {walkers.map((w) => (
           <span
             key={`w${w.i}`}

@@ -98,3 +98,9 @@ export const startSet = (mode: Mode, pick: Pick, skill?: string) => callCentury<
 
 export const sendAnswers = (seed: string, items: { slot: number; value: number; ms: number }[], flame: number) =>
   callCentury<MarkedReply>({ action: 'answers', seed, items, flame });
+
+/** Daily 100s done, for the ladder-only looks in other games (shared/century/unlocks.ts). 0 if it can't load. */
+export async function fetchCenturyDays(): Promise<number> {
+  const { data, error } = await supabase.rpc('my_century_days' as never);
+  return error || typeof data !== 'number' ? 0 : data;
+}

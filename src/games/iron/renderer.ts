@@ -20,7 +20,7 @@ import { flameOf, type RaceEvent, type World } from '../../../shared/iron/physic
 import { VERGE, type Track } from '../../../shared/iron/track';
 import { seeded } from '../../../shared/seededRandom';
 import { createArenaFx } from './arenaFx';
-import type { CarLook } from '../../../shared/iron/garage';
+import type { LocalLook } from './ladderStripe';
 import { buildCar, type CarModel } from './cars';
 import { createHazardFx } from './hazardFx';
 import type { LoadedLook } from './looks';
@@ -602,7 +602,7 @@ export interface ViewOptions {
   /** A cup's twist: 'storm' rolls dust storms through the canyon, 'rain' brings the rain. */
   twist?: Twist;
   /** Garage looks per car (garage.ts lookOf): your car's paint, decal, rims, flames. Live races: classmates' looks from the room (lookOfWorn); computer cars drive as they come. */
-  looks?: readonly (CarLook | undefined)[];
+  looks?: readonly (LocalLook | undefined)[];
 }
 
 export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Quality, opts: ViewOptions): RaceView {

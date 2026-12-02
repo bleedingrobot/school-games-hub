@@ -39,6 +39,9 @@ import { VoltFace } from './Volt';
 import { CircuitError, type CircuitBackend, type FinishReply } from './backend';
 import { HubButtons } from './HubButtons';
 import { RaceScreen } from './RaceScreen';
+import { useCenturyDays, CenturyLock } from '../../century/unlocks';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { readRungPick, saveRungPick, rungWorn, RUNG_ART, RUNG_GOLD, RUNG_ID } from './rungLook';
 import './circuit.css';
 
 type Screen =
@@ -181,6 +184,12 @@ export function CircuitGame({ backend, extra, trial = false }: { backend: Circui
     }
   }, [backend, fail, save, markSeen, trial]);
 
+  // Rung Racer gold look (Century Club): looks only, picked on this device.
+  const centuryDays = useCenturyDays();
+  const [rungPick, setRungPick] = useState(readRungPick);
+  const pickRung = (on: boolean) => { setRungPick(on); saveRungPick(on); };
+  const rungOn = rungWorn(rungPick, centuryDays);
+
   // The racer picker (Stage 5): shown at once, saved on the server; put back if the server says no.
   const pickRacer = useCallback(async (racer: RacerId) => {
     const was = save?.racer;
@@ -205,7 +214,8 @@ export function CircuitGame({ backend, extra, trial = false }: { backend: Circui
         sound={soundOn}
         maths={screen.maths}
         hard={screen.hard}
-        colour={(racerById(save?.racer) ?? RACERS[0]).colour}
+        colour={rungOn ? RUNG_GOLD : (racerById(save?.racer) ?? RACERS[0]).colour}
+        rung={rungOn}
         guide={screen.guide}
         seen={save?.seen ?? []}
         onSeen={markSeen}
@@ -226,7 +236,7 @@ export function CircuitGame({ backend, extra, trial = false }: { backend: Circui
     body = (
       <WorldMap
         save={save} busy={busy} onPick={start} problem={problem} extra={extra} wantMaths={wantMaths} onWantMaths={setWantMaths} world={world} onWorld={setWorld}
-        onRacer={pickRacer} onGuide={() => start(GUIDE_ROAD, false, true)}
+        onRacer={pickRacer} rungPick={rungPick} onRung={pickRung} centuryDays={centuryDays} onGuide={() => start(GUIDE_ROAD, false, true)}
       />
     );
   }
@@ -274,9 +284,9 @@ function nextStep(save: CircuitSave): string | null {
   return null;
 }
 
-function WorldMap({ save, busy, onPick, problem, extra, wantMaths, onWantMaths, world, onWorld, onRacer, onGuide }: {
+function WorldMap({ save, busy, onPick, problem, extra, wantMaths, onWantMaths, world, onWorld, onRacer, rungPick, onRung, centuryDays, onGuide }: {
   save: CircuitSave | null; busy: boolean; onPick: (road: string, hard?: boolean) => void; problem: string | null; extra?: ReactNode;
-  wantMaths: boolean; onWantMaths: (on: boolean) => void; world: number | null; onWorld: (w: number) => void; onRacer: (racer: RacerId) => void;
+  wantMaths: boolean; onWantMaths: (on: boolean) => void; world: number | null; onWorld: (w: number) => void; onRacer: (racer: RacerId) => void; rungPick: boolean; onRung: (on: boolean) => void; centuryDays: number | null;
   onGuide: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -368,7 +378,7 @@ function WorldMap({ save, busy, onPick, problem, extra, wantMaths, onWantMaths, 
           })}
         </ol>
       )}
-      {save && <RacerPicker save={save} onRacer={onRacer} />}
+      {save && <RacerPicker save={save} onRacer={onRacer} rungPick={rungPick} onRung={onRung} centuryDays={centuryDays} />}
       {save && extraRoads().length > 0 && (
         <div className="cr-testroads">
           {extraRoads().map((r) => (
@@ -389,7 +399,9 @@ function WorldMap({ save, busy, onPick, problem, extra, wantMaths, onWantMaths, 
 }
 
 /** The racers (Stage 5): Spark from the start, one more with each new world. Volt points at the locked ones. */
-function RacerPicker({ save, onRacer }: { save: CircuitSave; onRacer: (racer: RacerId) => void }) {
+function RacerPicker({ save, onRacer, rungPick, onRung, centuryDays }: { save: CircuitSave; onRacer: (racer: RacerId) => void; rungPick: boolean; onRung: (on: boolean) => void; centuryDays: number | null }) {
+  const rungOpen = hasUnlock(RUNG_ID, centuryDays ?? 0);
+  const rungOn = rungWorn(rungPick, centuryDays);
   const mine = racerById(save.racer)?.id ?? 'spark';
   const [said, setSaid] = useState<string | null>(null);
   const locked = RACERS.filter((r) => !racerOpen(save.roads, r.id));
@@ -423,6 +435,18 @@ function RacerPicker({ save, onRacer }: { save: CircuitSave; onRacer: (racer: Ra
             </li>
           );
         })}
+        {/* Rung Racer (Century Club): a gold look for the car, free, picked on this device */}
+        <li>
+          <button
+            type="button" aria-pressed={rungOn} aria-label={rungOpen ? 'Wear the Rung Racer gold look' : 'Rung Racer: a Century Club reward'}
+            className={`cr-racer cr-racer--rung${rungOn ? ' cr-racer--on' : ''}${rungOpen ? '' : ' cr-racer--locked'}`} style={{ ['--cr-racer' as string]: RUNG_GOLD }}
+            disabled={!rungOpen} onClick={() => onRung(!rungOn)}
+          >
+            {RUNG_ART ? <img src={RUNG_ART} alt="" width={96} height={96} /> : <span className="cr-racer__stand" aria-hidden="true">🪜</span>}
+            <span className="cr-racer__name">Rung Racer</span>
+          </button>
+          {!rungOpen && <CenturyLock unlock={RUNG_ID} />}
+        </li>
       </ul>
     </section>
   );

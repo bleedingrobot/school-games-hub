@@ -65,13 +65,15 @@ function glowTexture(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(c);
 }
 
-/** Builds the racer. `colour` is its neon (the edges, engines and under-glow); `own` keeps things to dispose. */
-export function createRacer(colour: string, own: <T extends { dispose(): void }>(thing: T) => T): Racer {
+/** Builds the racer. `colour` is its neon (the edges, engines and under-glow); `own` keeps things to dispose; `rung` is the gold Rung Racer look. */
+export function createRacer(colour: string, own: <T extends { dispose(): void }>(thing: T) => T, rung = false): Racer {
   const group = new THREE.Group();
   const neon = new THREE.Color(colour);
 
   // Body: a bevelled slab of dark candy-blue metal, lying flat, nose forward.
-  const paint = own(new THREE.MeshStandardMaterial({ color: '#2563eb', metalness: 0.35, roughness: 0.28, envMapIntensity: 0.5, emissive: '#1d4ed8', emissiveIntensity: 0.35 }));
+  const paint = own(new THREE.MeshStandardMaterial(rung
+    ? { color: '#f5b301', metalness: 0.85, roughness: 0.22, envMapIntensity: 1, emissive: '#b45309', emissiveIntensity: 0.3 }
+    : { color: '#2563eb', metalness: 0.35, roughness: 0.28, envMapIntensity: 0.5, emissive: '#1d4ed8', emissiveIntensity: 0.35 }));
   const trim = own(new THREE.MeshStandardMaterial({ color: '#0b1022', metalness: 0.6, roughness: 0.4 }));
   const bodyGeo = own(new THREE.ExtrudeGeometry(bodyShape(), { depth: 0.08, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 3, curveSegments: 16 }));
   bodyGeo.rotateX(-Math.PI / 2); // shape y (nose) → −z, extrusion → +y
@@ -86,6 +88,17 @@ export function createRacer(colour: string, own: <T extends { dispose(): void }>
   spine.scale.set(1.3, 0.7, 1);
   spine.position.set(0, 0.13, 0.05);
   group.add(spine);
+
+  // Rung Racer: a few dark rungs across the spine, like a ladder.
+  if (rung) {
+    const rungMat = own(new THREE.MeshStandardMaterial({ color: '#3b2400', metalness: 0.5, roughness: 0.4 }));
+    const rungGeo = own(new THREE.BoxGeometry(0.2, 0.012, 0.025));
+    for (let i = 0; i < 4; i++) {
+      const bar = new THREE.Mesh(rungGeo, rungMat);
+      bar.position.set(0, 0.168, 0.22 - i * 0.08);
+      group.add(bar);
+    }
+  }
 
   // A neon outline tracing the body's edge, so the racer pops against any world.
   const outline = bodyShape().getSpacedPoints(80).map((p) => new THREE.Vector3(p.x * 1.04, 0.075, -p.y * 1.04));

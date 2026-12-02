@@ -72,6 +72,8 @@ interface Props {
   hard?: boolean;
   /** The pupil's racer colour (RACERS). */
   colour?: string;
+  /** Wear the gold Rung Racer look (looks only). */
+  rung?: boolean;
   /** Volt's guided go (road 1): one key at a time, the gaps bridged until the first jump. */
   guide?: boolean;
   /** Volt's tips the pupil has seen, and how to save one as seen. */
@@ -155,7 +157,7 @@ const firstShort = (road: Road): number => {
   return i < 0 ? -1 : Math.floor(i / 7);
 };
 
-export function RaceScreen({ road, number, sound, maths = null, hard = false, colour, guide = false, seen = [], onSeen, onAnswer, onFinish, onQuit }: Props) {
+export function RaceScreen({ road, number, sound, maths = null, hard = false, colour, rung = false, guide = false, seen = [], onSeen, onAnswer, onFinish, onQuit }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const controls = useRef(new Controls());
@@ -303,7 +305,7 @@ export function RaceScreen({ road, number, sound, maths = null, hard = false, co
     import('./renderer').then(({ createView }) => {
       if (stopped || !canvas.current) return;
       try {
-        view = createView(canvas.current, road, { reduced, gates: maths ? maths.gates.map((g) => g.labels) : null, hard, colour, guide });
+        view = createView(canvas.current, road, { reduced, gates: maths ? maths.gates.map((g) => g.labels) : null, hard, colour, guide, rung });
         fit();
       } catch {
         showTip('This device can’t draw the 3D road. Try another browser.', 60_000);
@@ -449,7 +451,7 @@ export function RaceScreen({ road, number, sound, maths = null, hard = false, co
       engine.stop();
       view?.dispose();
     };
-  }, [road, maths, hard, colour, clock, guide]);
+  }, [road, maths, hard, colour, rung, clock, guide]);
 
   /** Marks a port answer on the server; the port's refill follows the mark. */
   const markPort = async (value: number, ms: number): Promise<MarkedAnswer> => {

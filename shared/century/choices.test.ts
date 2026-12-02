@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { UNLIMITED_GAMES } from '../unlimited';
 import { checkpointsPassed } from './config';
 import { CHEST_GAMES } from './rewards';
+import { CENTURY_UNLOCKS, hasUnlock, lockWords } from './unlocks';
 
 const ladder = { on: true, placed: null, placement: null, furthest: null };
 const auto: MathsFocus = { ...AUTO_FOCUS, ladder };
@@ -58,5 +59,9 @@ describe('Century Club choices', () => {
     const list = sql.slice(sql.indexOf('century_turns_games()\nreturns'), sql.indexOf(']::text[]'));
     expect([...list.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])).toEqual(UNLIMITED_GAMES.map((g) => g.id));
     expect(CHEST_GAMES.every((g) => g.lifts || g.pouch)).toBe(true);
+    // Ladder-only looks: one id each, open at their days, and say how to earn them.
+    expect(new Set(CENTURY_UNLOCKS.map((u) => u.id)).size).toBe(CENTURY_UNLOCKS.length);
+    expect([hasUnlock('monsters-rungo', 19), hasUnlock('monsters-rungo', 20)]).toEqual([false, true]);
+    expect(lockWords(CENTURY_UNLOCKS[0])).toBe('Century Club reward: do your daily 100 on 20 days');
   });
 });

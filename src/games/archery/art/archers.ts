@@ -8,6 +8,17 @@
 import type { ArrowId, BowId } from '../../../../shared/archery/types';
 import { D2R, OL, TAU, drawStar, rr } from './util';
 
+/** A painting of the Century Bow, if there is one (art/paint/century-bow.webp); otherwise the drawn stand-in below. */
+const PAINT = import.meta.glob('./paint/century-bow.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+let centuryImg: HTMLImageElement | null | undefined;
+function centuryPaint(): HTMLImageElement | null {
+  if (centuryImg === undefined) {
+    const url = Object.values(PAINT)[0];
+    centuryImg = url && typeof Image !== 'undefined' ? Object.assign(new Image(), { src: url }) : null;
+  }
+  return centuryImg && centuryImg.complete && centuryImg.naturalWidth > 0 ? centuryImg : null;
+}
+
 export type ArrowLook = 'arrow' | 'bot' | 'steel' | 'giant' | 'rain' | 'digger' | 'roll' | 'goo' | 'skip' | 'shaker' | 'bolt' | 'owl' | 'dumper' | 'firework' | 'glass';
 
 interface ArrowStyle { len: number; f: number; fl: string; fl2: string; head: string; shaft: string; trail: string; drill?: boolean; log?: boolean; sack?: boolean; glass?: boolean }
@@ -178,6 +189,8 @@ export interface Figure {
   cheer: number;
   /** Which bow they carry (its colours). */
   bow?: BowId;
+  /** Century Club look: a golden ladder bow drawn over whichever bow it is (looks only). */
+  century?: boolean;
 }
 
 /** Each bow's colours (the Starter Bow keeps the archer's own). */
@@ -196,7 +209,7 @@ const bendOf = (a: Figure) => 13 + (51 + a.draw * 6) / 2;
 
 function armsBow(g: CanvasRenderingContext2D, a: Figure, t: number, br: number, base: typeof STYLE.hero) {
   const bowLook = a.bow ? BOW_LOOKS[a.bow] : undefined;
-  const o = bowLook ? { ...base, ...bowLook } : base;
+  const o = a.century ? { ...base, bow: '#e0a817', bowHi: '#fff6b8', tip: '#fff8d6' } : bowLook ? { ...base, ...bowLook } : base;
   g.save();
   g.translate(2, -HANDS_UNITS + br);
   g.rotate(-a.aim * D2R);
@@ -217,28 +230,46 @@ function armsBow(g: CanvasRenderingContext2D, a: Figure, t: number, br: number, 
   g.beginPath();
   g.moveTo(26, -43);
   g.quadraticCurveTo(bend, 0, 26, 43);
-  g.strokeStyle = OL;
-  g.lineWidth = 9;
-  g.stroke();
-  g.strokeStyle = o.bow;
-  g.lineWidth = 5.6;
-  g.stroke();
-  g.beginPath();
-  g.moveTo(27.5, -36);
-  g.quadraticCurveTo(bend - 3.5, 0, 27.5, 36);
-  g.strokeStyle = o.bowHi;
-  g.lineWidth = 1.8;
-  g.stroke();
-  for (const y of [-43, 43]) {
-    g.beginPath();
-    g.arc(26, y, 3.4, 0, TAU);
-    g.fillStyle = o.tip;
-    g.fill();
-    g.lineWidth = 1.5;
+  const paint = a.century ? centuryPaint() : null;
+  if (paint) {
+    // The painted bow: tips at the top and bottom, belly to the right, stretched to the bend.
+    g.drawImage(paint, 20, -50, (bend - 26) / 2 + 14, 100);
+  } else {
     g.strokeStyle = OL;
+    g.lineWidth = 9;
     g.stroke();
+    g.strokeStyle = o.bow;
+    g.lineWidth = 5.6;
+    g.stroke();
+    g.beginPath();
+    g.moveTo(27.5, -36);
+    g.quadraticCurveTo(bend - 3.5, 0, 27.5, 36);
+    g.strokeStyle = o.bowHi;
+    g.lineWidth = 1.8;
+    g.stroke();
+    if (a.century) {
+      // Ladder rungs across the limbs.
+      g.strokeStyle = OL;
+      g.lineWidth = 2.4;
+      for (const y of [-30, -20, -10, 10, 20, 30]) {
+        const x = 26 + (bend - 26) * (1 - (y / 43) * (y / 43));
+        g.beginPath();
+        g.moveTo(x - 3.6, y);
+        g.lineTo(x + 3.6, y);
+        g.stroke();
+      }
+    }
+    for (const y of [-43, 43]) {
+      g.beginPath();
+      g.arc(26, y, 3.4, 0, TAU);
+      g.fillStyle = o.tip;
+      g.fill();
+      g.lineWidth = 1.5;
+      g.strokeStyle = OL;
+      g.stroke();
+    }
   }
-  if (a.bow === 'golden') {
+  if (a.bow === 'golden' || a.century) {
     // A twinkle running along the Golden Bow.
     const k = (t * 0.8) % 1;
     const y = -40 + k * 80;

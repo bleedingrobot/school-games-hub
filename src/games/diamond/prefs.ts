@@ -19,6 +19,8 @@ export interface DiamondPrefs {
   seenTips: string[];
   /** "Replay the guide": the next level 1 gets the guided first go again. */
   guideAgain: boolean;
+  /** Century Club looks worn (centuryLooks.ts): looks only, kept on this device. */
+  century: string[];
 }
 
 export function loadPrefs(): DiamondPrefs {
@@ -30,9 +32,10 @@ export function loadPrefs(): DiamondPrefs {
       help: HELP.includes(raw?.help as HelpChoice) ? (raw!.help as HelpChoice) : 'auto',
       seenTips: Array.isArray(raw?.seenTips) ? raw.seenTips.filter((t): t is string => typeof t === 'string') : [],
       guideAgain: raw?.guideAgain === true,
+      century: Array.isArray(raw?.century) ? raw.century.filter((t): t is string => typeof t === 'string') : [],
     };
   } catch {
-    return { lessMotion: null, slower: false, help: 'auto', seenTips: [], guideAgain: false };
+    return { lessMotion: null, slower: false, help: 'auto', seenTips: [], guideAgain: false, century: [] };
   }
 }
 

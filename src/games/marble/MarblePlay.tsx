@@ -19,6 +19,7 @@ import type { MathsFocus } from '../../../shared/maths/focus';
 import type { Question } from '../../../shared/maths/skillPack';
 import type { MathsSwitch } from '../../../shared/space/mathsSwitch';
 import { FocusNote } from '../../maths/FocusNote';
+import { loadHundred, saveHundred } from './hundred';
 import { formatSteps, loadBests, mergeBests, saveBests, withFinish, type Bests } from './bests';
 import { HowToPlayBody } from './HowToPlay';
 import { COURSE_INFO } from './courseInfo';
@@ -29,6 +30,8 @@ import type { FinishedRun } from './RunScreen';
 import { checkGhost } from './ghostCheck';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
 import './marble.css';
 
 // The picture (three.js) and the run screen load only when someone starts a run.
@@ -62,6 +65,11 @@ function MarbleRoot({ localMaths }: { localMaths: boolean }) {
   const [pick, setPick] = useState<{ id: string; mode: ClockMode; round: number; ghost: Ghost | null; two: boolean; setup: RunSetup; started: StartReply | null } | null>(null);
   const [ghostChoice, setGhostChoice] = useState<GhostKind | 'none'>('none');
   const [busy, setBusy] = useState(false);
+  // The Hundred Marble (Century Club look): the pick stays on this device. It falls back to the plain marble while locked.
+  const days = useCenturyDays();
+  const [wearPick, setWearPick] = useState(loadHundred);
+  const hundredOpen = hasUnlock('marble-hundred', days ?? 0);
+  const hundred = wearPick && hundredOpen;
   // Runs the server has taken: each may have won a trophy (the line says so).
   const [saves, setSaves] = useState(0);
   const wonLine = <><TrophyWonLine games={['marble']} watch={saves || null} off={localMaths || !player} /><AchievementPop games={['marble']} watch={saves || null} off={localMaths || !player} /></>;
@@ -175,6 +183,7 @@ function MarbleRoot({ localMaths }: { localMaths: boolean }) {
           canTryHard={true}
           ghost={pick.ghost}
           twoPlayer={pick.two}
+          hundred={hundred}
           setup={pick.setup}
           readTime
           onAnswer={(slot, answer, ms) =>
@@ -226,6 +235,12 @@ function MarbleRoot({ localMaths }: { localMaths: boolean }) {
       busy={busy || doneToday}
       note={note}
       runsLeft={runsLeft}
+      hundredOpen={hundredOpen}
+      hundred={hundred}
+      onHundred={(on) => {
+        setWearPick(on);
+        saveHundred(on);
+      }}
     />
     {wonLine}
     </>
@@ -271,7 +286,7 @@ function HowToPlay({ mathsAllowed, onBack }: { mathsAllowed: boolean; onBack: ()
 }
 
 function CoursePicker({
-  onHowTo, bests, mathsSwitch, focus, wantMaths, onPlay, hasFinished, ghostChoice, onGhostChoice, busy, note, runsLeft,
+  onHowTo, bests, mathsSwitch, focus, wantMaths, onPlay, hasFinished, ghostChoice, onGhostChoice, busy, note, runsLeft, hundredOpen, hundred, onHundred,
 }: {
   onHowTo: () => void;
   bests: Bests;
@@ -285,6 +300,9 @@ function CoursePicker({
   busy: boolean;
   note: string;
   runsLeft: number | null | undefined;
+  hundredOpen: boolean;
+  hundred: boolean;
+  onHundred: (on: boolean) => void;
 }) {
   const root = useRef<HTMLElement>(null);
   useGameKeys(root);
@@ -370,6 +388,12 @@ function CoursePicker({
               </label>
             ))}
           </div>
+        </div>
+        <div className="marble-ghost">
+          <label className="marble-ghost__label">
+            <input type="checkbox" checked={hundred} disabled={!hundredOpen} onChange={(e) => onHundred(e.target.checked)} /> <span aria-hidden="true">💯</span> Wear the Hundred Marble
+          </label>
+          {!hundredOpen && <CenturyLock unlock="marble-hundred" />}
         </div>
         {runsLeft !== undefined && (
           <p className="marble-picker__runs">

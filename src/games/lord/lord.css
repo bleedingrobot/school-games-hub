@@ -468,3 +468,6 @@
 .lord-storybook { --story-bg: #1a0f08; --story-ink: #f6e9cc; --story-gold: #e0b25a; --story-frame: #3a2615; --story-dim: #5c4630; --story-font: var(--lord-body); }
 .lord-storybook .kit-story__words h2 { font-family: var(--lord-display); color: #e0b25a; }
 .lord-howto .kit-shelf { margin: 0.5rem 0 1rem; }
+
+/* Rung Knight look until its painting arrives: the hero picture tinted gold with a glow. */
+.lord-art--rung { filter: sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(1.12) drop-shadow(0 0 6px rgba(255, 200, 40, 0.7)); }

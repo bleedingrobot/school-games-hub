@@ -9,6 +9,46 @@ import { MONSTER_BOOK, speciesOf, type Rarity } from '../../../shared/monsters/m
 import { TYPE_LABEL } from '../../../shared/monsters/types';
 import { MonsterArt } from './art/MonsterArt';
 import { TypeChip } from './ui';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
+import { centuryPic } from './art/painted';
+
+/** Century Club companions: look-only den buddies (not in the book, never in battles), so they cost and change nothing. */
+const COMPANIONS = [
+  { unlock: 'monsters-rungo', pic: 'rungo', name: 'Rungo', emoji: '🪜', note: 'A ladder-climbing monster that lives in your den.' },
+  { unlock: 'monsters-rungo-gold', pic: 'rungo-gold', name: 'Golden Rungo', emoji: '✨', note: 'The shiny golden Rungo.' },
+];
+
+function Companions() {
+  const days = useCenturyDays();
+  return (
+    <section className="bk-companions" aria-label="Century Club den buddies">
+      <h3>Den buddies</h3>
+      <p className="bk-sub">Just for company: they join no battles.</p>
+      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        {COMPANIONS.map((c) => {
+          const open = hasUnlock(c.unlock, days ?? 0);
+          const gold = c.pic.endsWith('gold');
+          const pic = centuryPic(c.pic);
+          return (
+            <li key={c.unlock} className={`bk-tile bk-tile--${open ? 'owned' : 'unknown'}`} style={{ cursor: 'default', textAlign: 'center', padding: 8, minWidth: 120 }}>
+              <span aria-hidden={!open} style={{ display: 'block', width: 64, height: 64, margin: '0 auto', filter: open ? undefined : 'grayscale(1) brightness(0.3)' }}>
+                {pic ? (
+                  <img src={pic} alt={open ? c.name : ''} width={64} height={64} decoding="async" draggable={false} />
+                ) : (
+                  // Stand-in: a round monster with a little ladder, gold when shiny.
+                  <span style={{ fontSize: 40, lineHeight: '64px', display: 'block', borderRadius: '50%', background: gold ? 'radial-gradient(circle at 35% 30%, #fff3a3, #f5b301 60%, #b87a00)' : 'radial-gradient(circle at 35% 30%, #c7f9cc, #38b000 60%, #1b6b00)' }}>{c.emoji}</span>
+                )}
+              </span>
+              <span className="bk-name">{open ? c.name : '?'}</span>
+              {open ? <span className="bk-sub">{c.note}</span> : <CenturyLock unlock={c.unlock} />}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 export interface BookProps {
   seen: readonly string[];
@@ -70,6 +110,7 @@ export function MonsterBookScreen({ seen, owned }: BookProps) {
             );
           })}
         </ol>
+        <Companions />
       </div>
       <section className="bk-detail" aria-label="About this monster" aria-live="polite" tabIndex={0}>
         {shownStatus === 'unknown' ? (

@@ -28,6 +28,7 @@ import { celebration, guideLine } from './guide';
 import { HELP_NAMES, TIPS, helpFor, markTipSeen, saveHelp, seenTips, tipNow, type Help, type Tip } from './help';
 import { Art, Card, IslandPicture, POP_GAP } from './Island';
 import { Keepers } from './Keepers';
+import { useLookoutPlace } from './lookout';
 import { Race } from './Race';
 import { buildChoices, upgradeChoice } from './canDo';
 import { BUILD_ALL_DONE, QUESTION_WORDS, REST_NO_RACE, STEP_PIP, Step, StepStrip, TurnStep, canStop, stepOf, type BuildView } from './TurnSteps';
@@ -192,6 +193,7 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
   const turnStep = screen.kind === 'turn' ? screen.step : null;
   // From the collect onwards the resource bar shows what the island has to spend.
   const shownIsland = turnStep !== null && turnStep >= Step.Collect ? planned : island;
+  const lookout = useLookoutPlace();
   // The guide says where the pupil is now and lights the button it means (it follows whatever they press).
   const guideNow = guiding && shownIsland && (screen.kind === 'home' || screen.kind === 'turn')
     ? guideLine({ step: turnStep, island: shownIsland, build, again, picks: picks.length })
@@ -570,6 +572,7 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
               }}
               pops={pops}
               fresh={fresh}
+              lookout={lookout}
             >
               {/* What the island has, and the road to Grand Isle, sit on the painting in the sky beside the island. */}
               <div className="si-over si-over--top"><Resources island={shownIsland} /></div>

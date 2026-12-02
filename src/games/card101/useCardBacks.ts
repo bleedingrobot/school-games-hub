@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BACKS, loadChosenBack, loadSeenBacks, saveChosenBack, saveSeenBacks, unlockedBacks, type BackId, type EarnedAchievement } from './backs';
+import { useCenturyDays } from '../../century/unlocks';
+import { BACKS, centuryOpen, loadChosenBack, loadSeenBacks, saveChosenBack, saveSeenBacks, unlockedBacks, type BackId, type EarnedAchievement } from './backs';
 
 /** Reads the pupil's achievements (my_progress); missing in the preview, where every back is open for trying. */
 export type LoadAchievements = () => Promise<EarnedAchievement[]>;
@@ -24,8 +25,15 @@ export function useCardBacks(load?: LoadAchievements): CardBacks {
   const [unlocked, setUnlocked] = useState<Set<BackId>>(() => (load ? new Set<BackId>(['classic']) : ALL));
   const [achievements, setAchievements] = useState<EarnedAchievement[]>([]);
   const [seen, setSeen] = useState<Set<BackId>>(() => loadSeenBacks() ?? new Set<BackId>(['classic']));
+  const days = useCenturyDays();
+  // The Century back opens from daily-100 days (every back is open in the preview).
+  const shown = new Set(unlocked);
+  if (!load || centuryOpen(days)) shown.add('century');
+  else shown.delete('century');
   const unlockedRef = useRef(unlocked);
   unlockedRef.current = unlocked;
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
   const loadRef = useRef(load);
   loadRef.current = load;
 
@@ -57,18 +65,18 @@ export function useCardBacks(load?: LoadAchievements): CardBacks {
   }, []);
   const markSeen = useCallback(() => {
     setSeen((old) => {
-      const next = new Set([...old, ...unlockedRef.current]);
+      const next = new Set([...old, ...shownRef.current]);
       saveSeenBacks(next);
       return next;
     });
   }, []);
 
   return {
-    back: unlocked.has(chosen) ? chosen : 'classic',
+    back: shown.has(chosen) ? chosen : 'classic',
     choose,
-    unlocked,
+    unlocked: shown,
     achievements,
-    unseen: load ? [...unlocked].filter((id) => !seen.has(id)) : [],
+    unseen: load ? [...shown].filter((id) => !seen.has(id)) : [],
     markSeen,
     refresh,
   };

@@ -100,7 +100,7 @@ $$, array[
   'teacher_set_potion', 'teacher_potion_class', 'potion_board', 'potion_stones_board',
   'teacher_set_neonjump', 'neonjump_board', 'teacher_neonjump_student', 'iron_board',
   'teacher_set_iron', 'my_iron',
-  'teacher_set_century', 'my_century',
+  'teacher_set_century', 'teacher_century_week', 'my_century', 'my_century_days',
   'teacher_progress_other_games', 'teacher_page_away', 'teacher_facts_checks', 'my_facts_check',
   'my_name_status', 'ask_for_my_name', 'cancel_my_name_request', 'teacher_name_requests', 'teacher_answer_name', 'teacher_name_history', 'teacher_made_up_name_back', 'teacher_give_name_scroll', 'teacher_name_scrolls',
   'achievements_board', 'hard_workers_board', 'achievements_by_game', 'recent_trophies', 'trophies_board', 'trophies_of', 'game_board',

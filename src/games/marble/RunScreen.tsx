@@ -150,6 +150,7 @@ export function RunScreen({
   canTryHard,
   ghost,
   twoPlayer = false,
+  hundred = false,
   setup: givenSetup,
   readTime = false,
   onAnswer,
@@ -168,6 +169,8 @@ export function RunScreen({
   ghost?: GhostRun | null;
   /** Two marbles on one keyboard: arrow keys and W A S D. Nothing is saved. */
   twoPlayer?: boolean;
+  /** Wear the Hundred Marble (Century Club look; colours only). */
+  hundred?: boolean;
   /** The open doors, gates and questions for this run (from the server). Without one: arrows, and no maths. */
   setup?: RunSetup;
   /** Pause when a gate's question comes into view, until the student presses Go. */
@@ -562,7 +565,7 @@ export function RunScreen({
     import('./renderer')
       .then(({ createView }) => {
         if (disposed) return;
-        view = createView(canvas, course, world, paletteFor(course.def.id), reduced, kinds, gateSigns(course, setup), gemSprites(course, setup), setup.maths, quality);
+        view = createView(canvas, course, world, paletteFor(course.def.id), reduced, kinds, gateSigns(course, setup), gemSprites(course, setup), setup.maths, quality, hundred);
         if (oneAtATime) view.focus(null);
         fit();
         goto('ready');

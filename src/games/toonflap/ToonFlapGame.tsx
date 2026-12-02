@@ -18,6 +18,8 @@ import { PlayScreen } from './PlayScreen';
 import { ResultsScreen } from './ResultsScreen';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
+import { useCenturyDays } from '../../century/unlocks';
+import { LARK, RUNG_TRAIL, readCentury, saveCentury, withCentury } from './century';
 import { HubButtons } from './HubButtons';
 import './toonflap.css';
 
@@ -47,6 +49,8 @@ export function ToonFlapGame({ backend, extra, onServer = false }: { backend: To
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [help, setHelp] = useState<HelpSetting>(readHelp);
+  const days = useCenturyDays();
+  const [century, setCentury] = useState(readCentury);
   const [guide, setGuide] = useState(false);
   const [tip, setTip] = useState(false);
   const voice = useReadAloud({ defaultOn: true });
@@ -114,10 +118,17 @@ export function ToonFlapGame({ backend, extra, onServer = false }: { backend: To
     setBusy(false);
   };
 
+  // The two Century Club looks are kept on this device; the server only saves earned flyers and trails.
   const pick = (picks: Picks) => {
-    setLoaded((l) => (l ? { ...l, picks } : l));
-    void backend.savePicks(picks);
+    const c = { lark: picks.flyer === LARK, trail: picks.trail === RUNG_TRAIL };
+    setCentury(c);
+    saveCentury(c);
+    const saved = { flyer: c.lark ? loaded?.picks.flyer ?? 'fantail' : picks.flyer, trail: c.trail ? loaded?.picks.trail ?? null : picks.trail };
+    if (saved.flyer === loaded?.picks.flyer && saved.trail === loaded?.picks.trail) return;
+    setLoaded((l) => (l ? { ...l, picks: saved } : l));
+    void backend.savePicks(saved);
   };
+  const shown = loaded ? withCentury(loaded.picks, century, days) : null;
 
   if (failed) {
     return (
@@ -154,7 +165,7 @@ export function ToonFlapGame({ backend, extra, onServer = false }: { backend: To
           {extra?.({ reload })}
         </>
       )}
-      {screen === 'hangar' && <Hangar progress={loaded.progress} today={loaded.today ?? nzDate(new Date())} picks={loaded.picks} onPick={pick} onBack={() => setScreen('map')} />}
+      {screen === 'hangar' && <Hangar progress={loaded.progress} today={loaded.today ?? nzDate(new Date())} picks={shown ?? loaded.picks} days={days} onPick={pick} onBack={() => setScreen('map')} />}
       {screen === 'howto' && <HowToPlay onBack={() => setScreen('map')} />}
       {screen === 'play' && run && (
         <PlayScreen
@@ -162,7 +173,7 @@ export function ToonFlapGame({ backend, extra, onServer = false }: { backend: To
           backend={backend}
           start={run}
           progress={loaded.progress}
-          picks={loaded.picks}
+          picks={shown ?? loaded.picks}
           guide={guide}
           tip={tip}
           talk={talk}
@@ -185,7 +196,7 @@ export function ToonFlapGame({ backend, extra, onServer = false }: { backend: To
           backend={backend}
           start={run}
           progress={loaded.progress}
-          picks={loaded.picks}
+          picks={shown ?? loaded.picks}
           today={loaded.today ?? nzDate(new Date())}
           talk={talk}
           onLeave={() => {

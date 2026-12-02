@@ -9,7 +9,8 @@
  * Until then, the drawn ship shows.
  */
 import { SHIPS } from '../../../../shared/trader/config';
-import { imageNow, pirateArt, shipArt } from './paint';
+import { cometPaintArt, imageNow, pirateArt, shipArt } from './paint';
+import { loadComet } from '../prefs';
 import { TAU, clamp, mix, rgba } from './util';
 
 export type ShipKind = { side: 'trader'; index: number } | { side: 'pirate'; index: number };
@@ -844,6 +845,51 @@ function paintedShip(g: CanvasRenderingContext2D, p: PaintedShip, img: HTMLImage
 }
 
 /** Draw a ship with its middle at (x, y). `scale` 1 makes a ship about 100 pixels long. */
+// The Century Comet paint on your ship (a look only). Starts from the saved pick; the Ship tab keeps it right.
+let cometOn: boolean | null = null;
+export const cometPaint = (): boolean => (cometOn ??= loadComet());
+export const setCometPaint = (on: boolean): void => {
+  cometOn = on;
+};
+
+/** The comet paint: an icy streak and sparkles along the hull and a tail behind (the painted overlay if it exists). */
+function drawComet(g: CanvasRenderingContext2D, t: number): void {
+  const img = imageNow(cometPaintArt());
+  if (img) {
+    g.drawImage(img, -64, -32, 128, 64);
+    return;
+  }
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  const tail = g.createLinearGradient(-50, 0, -130, 0);
+  tail.addColorStop(0, 'rgba(120,230,255,0.45)');
+  tail.addColorStop(0.5, 'rgba(170,120,255,0.18)');
+  tail.addColorStop(1, 'rgba(170,120,255,0)');
+  g.fillStyle = tail;
+  g.beginPath();
+  g.moveTo(-40, -10);
+  g.quadraticCurveTo(-90, -4, -130, 0);
+  g.quadraticCurveTo(-90, 4, -40, 10);
+  g.closePath();
+  g.fill();
+  const stripe = g.createLinearGradient(-44, 0, 52, 0);
+  stripe.addColorStop(0, 'rgba(150,120,255,0)');
+  stripe.addColorStop(0.5, 'rgba(120,230,255,0.5)');
+  stripe.addColorStop(1, 'rgba(255,255,255,0.15)');
+  g.fillStyle = stripe;
+  g.beginPath();
+  g.ellipse(2, 0, 48, 7, 0, 0, TAU);
+  g.fill();
+  for (let i = 0; i < 6; i++) {
+    const a = 0.5 + 0.5 * Math.sin(t * 4 + i * 2.1);
+    g.fillStyle = `rgba(255,255,255,${0.25 + 0.6 * a})`;
+    g.beginPath();
+    g.arc(-30 + i * 14, Math.sin(i * 1.7) * 7, 1.1 + a, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+}
+
 export function drawShip(g: CanvasRenderingContext2D, kind: ShipKind, x: number, y: number, scale: number, pose: ShipPose): void {
   const painted = PAINTED[kind.side][kind.index];
   const img = painted && paintingOf(kind);
@@ -872,6 +918,7 @@ export function drawShip(g: CanvasRenderingContext2D, kind: ShipKind, x: number,
     g.restore();
   }
   draw(g, pose);
+  if (kind.side === 'trader' && cometPaint()) drawComet(g, pose.t);
   if (pose.flash && pose.flash > 0) {
     g.globalCompositeOperation = 'lighter';
     g.fillStyle = `rgba(255,255,255,${clamp(pose.flash, 0, 1) * 0.55})`;

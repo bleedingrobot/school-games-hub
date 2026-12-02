@@ -1,0 +1,339 @@
+{
+ "_from": "Century Club ladder-only looks (docs/plans/ladder-100/PLAN.md, L5-L7), one picture per look in its game's folder (shared/century/unlocks.ts).",
+ "game": "century-looks",
+ "filename_prefix": "century-looks/img",
+ "comfy": "http://127.0.0.1:8188",
+ "style": "glossy",
+ "seed_by": "name",
+ "styles": {
+  "monster": "Cute collectible monster creature for a children's maths battle game, chunky round friendly shapes, big bright eyes, glossy painterly digital art, vivid colours, soft studio light, no text, no letters, no numbers. ",
+  "glossy": "Glossy bright cartoon game art for children, dark clean outline, rich saturated colour, soft shading, friendly, no text. ",
+  "storybook": "Glowing storybook fantasy painting, warm magical light, soft painterly shading, rich colour, friendly for children aged 7 to 12, no text. ",
+  "toon": "Chunky kid-friendly cartoon game sprite, thick dark outline, bright flat colours with soft shading, cheerful, no text, no letters, no numbers. ",
+  "neon": "Glossy clean neon sci-fi video game sprite, glowing cyan, magenta and gold accents, crisp edges, friendly, no text, no letters, no numbers. ",
+  "pattern": "",
+  "anime": "Hand-painted anime style game decoration, soft warm colours, clean shapes, friendly, no text, no letters, no numbers. ",
+  "space": "Cinematic glowing space game art, luminous light streaks and sparkles, saturated colour, no text, no letters, no numbers. ",
+  "fantasy": "Painted storybook fantasy kid hero character, full body head to boots, soft painterly shading, warm outline, friendly and heroic, for children aged 8 to 11, no text, no letters, no numbers. ",
+  "heraldry": "Painted fantasy heraldry cloth banner, soft shading, front facing, rich colour, no text, no letters. ",
+  "sprite": "Bright flat storybook fantasy game sprite, high-angle three-quarter top-down view, camera above and slightly in front, big head, tiny legs, chunky rounded friendly shapes, thin dark outline, cheerful colours, no text, no letters, no numbers. ",
+  "industrial": "Bold glossy illustrated racing game art, chrome, rust and fire colours, dramatic lighting, painterly digital art, no text, no letters, no numbers, no logos. ",
+  "portrait": "Glowing neon game vehicle portrait, one sleek hover-racer centred, three-quarter front view, big and clear, on a plain dark navy background with a soft gold glow behind it, painterly digital art, vivid colours, no text, no letters, no numbers. ",
+  "mine": "Stylised hand-painted video game object, painterly brush strokes, strong gold highlights, dark outline, cartoony, made for a children's 3D game, no text. ",
+  "item": "Bold bright 2D cartoon illustration of a plain inanimate object, thick clean dark outlines, flat candy colours with simple soft shading, chunky rounded toy-like shapes, cheerful kids TV animation look, no text. ",
+  "swirl": "Seamless glossy abstract pattern texture filling the whole picture edge to edge, flat, no perspective, no border. ",
+  "kiwi": "Soft painted semi-realistic children's book illustration, warm natural colours, gentle shading, friendly, no text. "
+ },
+ "inbox": "~/dragon-art-inbox/century-looks",
+ "picks": "docs/century-looks-art/picks.json",
+ "art_dir": "src",
+ "pictures": [
+  {
+   "name": "rungo",
+   "style": "monster",
+   "prompt": "Rungo, a cute friendly green monster with long springy arms and little suction-cup hands, its body striped with wooden ladder rungs, climbing pose, happy grin. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/monsters/art/painted/monsters",
+   "file": "century-rungo",
+   "max": 384,
+   "small": 128
+  },
+  {
+   "name": "rungo-gold",
+   "style": "monster",
+   "prompt": "Golden Rungo, a cute friendly shiny gold metallic monster with long springy arms and little suction-cup hands, its body striped with golden ladder rungs, climbing pose, happy grin, sparkles around it. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/monsters/art/painted/monsters",
+   "file": "century-rungo-gold",
+   "max": 384,
+   "small": 128
+  },
+  {
+   "name": "diamond-rope",
+   "style": "glossy",
+   "prompt": "A long thin straight vertical golden rope ladder seen from the front, two shiny gold rails with gold rungs between them, top to bottom of the picture. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    512,
+    1536
+   ],
+   "kind": "cut",
+   "folder": "games/diamond/art/paint/ropes",
+   "file": "century-ladder-rope",
+   "max": 256
+  },
+  {
+   "name": "diamond-hat",
+   "style": "kiwi",
+   "prompt": "A New Zealand kiwi bird standing facing right: a round pear-shaped body of shaggy brown hair-like feathers, a very long thin pale curved beak, sturdy legs, no visible wings, waving cheerfully, wearing a tall shiny gold party hat with a pink pom-pom on top and a big white 100 printed on the hat. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    832,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/diamond/art/paint/hats",
+   "file": "century-party-hat",
+   "max": 320
+  },
+  {
+   "name": "potion-lantern",
+   "style": "storybook",
+   "prompt": "A cosy magical potion-shop decoration, a glowing round golden paper lantern hanging from a short cord, warm golden light shining through it, little sparkles. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/potion/art/paint/decor",
+   "file": "century-lantern",
+   "max": 384
+  },
+  {
+   "name": "potion-tower",
+   "style": "storybook",
+   "prompt": "The inside of a cosy magic potion shop built inside a tall golden tower: golden ladders climbing up the walls to high round windows full of stars, shelves of glowing potion bottles, a wooden counter along the bottom, warm candle light, an empty calm middle area. Empty background scenery, nobody there.",
+   "size": [
+    1536,
+    864
+   ],
+   "kind": "scene",
+   "folder": "games/potion/art/paint/back",
+   "file": "century-tower"
+  },
+  {
+   "name": "toonflap-lark",
+   "style": "toon",
+   "prompt": "A cheerful round golden lark bird flying to the right, wings spread, red crest, its tail made of a little wooden ladder with rainbow rungs. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/toonflap/art/flyers",
+   "file": "century-lark-glide",
+   "max": 256
+  },
+  {
+   "name": "toonflap-trail",
+   "style": "toon",
+   "prompt": "One short rounded bar like a ladder rung, striped in rainbow colours red orange yellow green blue purple. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/toonflap/art/trails",
+   "file": "century-trail",
+   "max": 64
+  },
+  {
+   "name": "neonjump-abacus",
+   "style": "neon",
+   "prompt": "Abacus Bot, a small friendly hero robot for a platform game, side view facing right, running pose, rounded cube head with a glowing cyan visor face with two bright eye dots, a wooden abacus body frame with rods of sliding magenta, cyan and gold beads, springy legs. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/neonjump/art/paint/hero",
+   "file": "century-abacus",
+   "max": 384
+  },
+  {
+   "name": "neonjump-abacus-jump",
+   "style": "neon",
+   "prompt": "Abacus Bot, a small friendly hero robot, side view facing right, leaping up high with knees tucked and arms up, rounded cube head with a glowing cyan visor face, a wooden abacus body frame with rods of sliding magenta, cyan and gold beads, cyan jet flames from its feet. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/neonjump/art/paint/hero",
+   "file": "century-abacus-jump",
+   "max": 384
+  },
+  {
+   "name": "card101-back",
+   "style": "pattern",
+   "prompt": "A radiant golden sunburst of rays with a big bold shining 100 in the middle inside a cream circle, small golden ladders and stars around it, rich warm gold and amber. A flat decorative pattern that fills the whole tall picture right out to every edge, symmetrical top to bottom, bold simple shapes that still read when tiny.",
+   "size": [
+    832,
+    1152
+   ],
+   "kind": "icon",
+   "folder": "games/card101/art/paint/backs",
+   "file": "century-100",
+   "max": 360
+  },
+  {
+   "name": "isles-lookout",
+   "style": "anime",
+   "prompt": "A small stone lookout tower with a red tiled roof, a wooden ladder up one side and a little golden flag on top, standing on a patch of grass. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/isles/art",
+   "file": "century-lookout",
+   "max": 256
+  },
+  {
+   "name": "trader-comet",
+   "style": "space",
+   "prompt": "A glowing comet streak of icy cyan and violet light flying to the right, a long soft tail trailing to the left, sparkles, on a pure black background.",
+   "size": [
+    1024,
+    512
+   ],
+   "kind": "glow",
+   "folder": "games/trader/art/paint/ships",
+   "file": "century-comet",
+   "max": 512
+  },
+  {
+   "name": "dragon-knight",
+   "style": "fantasy",
+   "prompt": "A cheerful kid knight hero standing in a heroic pose, wearing shiny golden plate armour with ladder-rung patterns and a golden helm with the visor up, a short red cape. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    832,
+    1216
+   ],
+   "kind": "cut",
+   "folder": "games/lord/art/heroes",
+   "file": "century-rung-knight",
+   "max": 640
+  },
+  {
+   "name": "clan-banner",
+   "style": "heraldry",
+   "prompt": "A hanging cloth banner on a wooden pole, gold and amber cloth with a swallow-tail bottom, a crest of a golden ladder inside a laurel wreath. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    832,
+    1216
+   ],
+   "kind": "cut",
+   "folder": "games/clans/art/banners",
+   "file": "century-banner",
+   "max": 240
+  },
+  {
+   "name": "archery-bow",
+   "style": "item",
+   "prompt": "A thin elegant golden longbow seen from the side: one smooth even curved arc of gold wood from the top tip to the bottom tip, the curve bulging to the right, the same thickness all the way along, tiny ladder-rung grooves along it, no string, no handle bulge, no gem, nothing in the middle. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    512,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/archery/art/paint",
+   "file": "century-bow",
+   "max": 256
+  },
+  {
+   "name": "goblin-hero",
+   "style": "sprite",
+   "prompt": "A small friendly hero facing the viewer with a big smiling face clearly visible, rosy cheeks, wearing shiny golden armour, a golden helmet open at the front, and a flowing gold cape behind, standing ready, front view. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/goblinstorm/art/paint/heroes",
+   "file": "century-golden-rung-stand",
+   "max": 256
+  },
+  {
+   "name": "goblin-hero-hurt",
+   "style": "sprite",
+   "prompt": "A small friendly hero in shiny golden armour and a flowing gold cape, flinching back after a bump, eyes squeezed shut, little stars around the head. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/goblinstorm/art/paint/heroes",
+   "file": "century-golden-rung-hurt",
+   "max": 256
+  },
+  {
+   "name": "marble-swirl",
+   "style": "swirl",
+   "prompt": "Glassy swirling bands of purple and teal with small gold numbers 100, 10, 1 and 0 drifting through them.",
+   "size": [
+    1024,
+    512
+   ],
+   "kind": "texture",
+   "region": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "folder": "games/marble/art",
+   "file": "century-hundred",
+   "max": 512
+  },
+  {
+   "name": "iron-stripe",
+   "style": "industrial",
+   "prompt": "A flat close-up of a dark glossy metal car body panel filling the whole square picture, with a bold gold ladder stripe painted straight down the middle: two gold rails with evenly spaced gold rungs. Only the flat panel, no wheels, no flames, no car, no background.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "games/iron/art/paint/cars",
+   "file": "century-stripe",
+   "max": 256
+  },
+  {
+   "name": "circuit-racer",
+   "style": "portrait",
+   "prompt": "A sleek gold hover-racer car with dark ladder rungs across its shiny gold body, glowing amber engines.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "icon",
+   "folder": "games/circuit/art/paint/racers",
+   "file": "century-rung-racer",
+   "max": 768,
+   "small": 256
+  },
+  {
+   "name": "mine-lamp",
+   "style": "mine",
+   "prompt": "A yellow miner's hard hat helmet seen from the front, with a big round shining golden headlamp fixed on the front of the helmet, bright warm white light in the lamp. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/mine/art",
+   "file": "century-lamp",
+   "max": 256
+  },
+  {
+   "name": "bonkers-sticker",
+   "style": "item",
+   "prompt": "A shiny round gold sticker badge with a thick white sticker border, a small golden ladder and a big star in the middle. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "games/bonkers/art/paint/monsters",
+   "file": "century-sticker",
+   "max": 800
+  }
+ ]
+}

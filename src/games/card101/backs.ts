@@ -3,6 +3,7 @@
  * already awards, so the browser only chooses which unlocked back to show. The choice is remembered on this device.
  */
 import { createContext, useContext } from 'react';
+import { hasUnlock } from '../../../shared/century/unlocks';
 
 export type BackId =
   | 'classic'
@@ -14,12 +15,15 @@ export type BackId =
   | 'matariki'
   | 'wave'
   | 'golden'
-  | 'rockpool';
+  | 'rockpool'
+  | 'century';
 
 export interface BackInfo {
   id: BackId;
   name: string;
   /** The achievement that unlocks it (none for Classic). */
+  /** Century Club look (shared/century/unlocks.ts): opens by daily-100 days, not an achievement. Client-side only. */
+  century?: string;
   needs?: { achievement: string; emoji: string; how: string };
 }
 
@@ -34,6 +38,7 @@ export const BACKS: readonly BackInfo[] = [
   { id: 'wave', name: 'Big Wave', needs: { achievement: '101-saved-by-3', emoji: '3️⃣', how: 'Play a 3 to cancel a 10-point card.' } },
   { id: 'golden', name: 'Golden Crown', needs: { achievement: '101-classmates-win', emoji: '👫', how: 'Win a game of 101 against classmates.' } },
   { id: 'rockpool', name: 'Rock Pool', needs: { achievement: 'bond-first', emoji: '🦀', how: 'Finish a game of Bond Match.' } },
+  { id: 'century', name: '"100" card back', century: 'card101-back' },
 ];
 
 export const backInfo = (id: BackId): BackInfo => BACKS.find((b) => b.id === id) ?? BACKS[0];
@@ -46,11 +51,14 @@ export interface EarnedAchievement {
   goal?: number;
 }
 
-/** Which backs are open to this pupil: Classic always, the rest from earned achievements. */
+/** Which backs are open to this pupil: Classic always, the rest from earned achievements (not the Century back). */
 export function unlockedBacks(achievements: readonly EarnedAchievement[]): Set<BackId> {
   const earned = new Set(achievements.filter((a) => a.earnedAt).map((a) => a.id));
-  return new Set(BACKS.filter((b) => !b.needs || earned.has(b.needs.achievement)).map((b) => b.id));
+  return new Set(BACKS.filter((b) => !b.century && (!b.needs || earned.has(b.needs.achievement))).map((b) => b.id));
 }
+
+/** The Century back is open once the pupil has done their daily 100 on enough days (null or 0 = locked). */
+export const centuryOpen = (days: number | null): boolean => hasUnlock('card101-back', days ?? 0);
 
 /** "3 of 10" for a locked back whose achievement counts up, else null. */
 export function progressFor(back: BackInfo, achievements: readonly EarnedAchievement[]): string | null {

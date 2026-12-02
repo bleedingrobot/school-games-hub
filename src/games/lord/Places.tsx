@@ -18,6 +18,8 @@ import { Portrait } from './Stage';
 import { Bar, BigStage } from './Fight';
 import { Purse } from './Purse';
 import { shortcutsOn } from './shortcuts';
+import { CenturyLock } from '../../century/unlocks';
+import { RUNG_KNIGHT, rungKnightWorn, setRungKnightWorn, useRungKnightOpen } from './rungKnight';
 import { lookThumb, type PersonId, type SceneId } from './art';
 import type { MomentId } from '../../../shared/lord/maths';
 
@@ -451,12 +453,28 @@ export function Training({ hero, back, onChallenge, onDragon }: Pick<PlaceProps,
 
 // ---------------------------------------------------------------- hero page, news, class pick
 
+/** The Century Club golden armour look: free, looks only, kept on this browser. */
+function RungKnightToggle() {
+  const open = useRungKnightOpen();
+  const [on, setOn] = useState(rungKnightWorn);
+  const worn = open && on;
+  return (
+    <p className="lord-soft">
+      <label>
+        <input type="checkbox" checked={worn} disabled={!open} onChange={(e) => { setOn(e.target.checked); setRungKnightWorn(e.target.checked); }} />
+        {' '}Wear the golden Rung Knight armour (looks only, same strength)
+      </label>
+      {!open && <>{' '}<CenturyLock unlock={RUNG_KNIGHT} /></>}
+    </p>
+  );
+}
+
 export function HeroPage({ hero, stats, back, onLook }: { hero: Hero; stats?: Stats; back: () => void; onLook: () => void }) {
   const need = expNeeded(hero.level);
   return (
     <Place
       title="Your hero" scene="warriors" back={back} className="lord-heropage"
-      figure={<div className="lord-big__body lord-enter"><HeroSprite heroClass={hero.heroClass} look={hero.look} scale={8} /></div>}
+      figure={<div className="lord-big__body lord-enter"><HeroSprite own heroClass={hero.heroClass} look={hero.look} scale={8} /></div>}
       bar={<button type="button" className="lord-btn lord-btn--hot lord-btn--big" autoFocus onClick={onLook}>{hero.look ? 'Change my look' : 'Choose my look'}</button>}
     >
       <div className="lord-hero">
@@ -478,6 +496,7 @@ export function HeroPage({ hero, stats, back, onLook }: { hero: Hero; stats?: St
         </dl>
       </div>
       <p className="lord-soft">{CLASSES[hero.heroClass].blurb}</p>
+      <RungKnightToggle />
       {stats && (
         <>
           <h3>All your seasons</h3>

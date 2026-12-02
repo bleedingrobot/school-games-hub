@@ -1015,3 +1015,7 @@
   .st-help { left: calc(var(--st-rail) + 6px); }
   .st-title { left: 0; }
 }
+
+/* Century Comet ship paint (Century Club look) */
+.st-comet { margin: 8px 0; }
+.st-shippaint--comet { filter: hue-rotate(150deg) saturate(1.3) drop-shadow(0 0 8px rgba(120, 230, 255, 0.7)); }

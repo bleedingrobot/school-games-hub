@@ -9,6 +9,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { fetchGameSwitches, fetchSchoolSwitches, NON_MATHS_COLUMN, saveGameSwitches, saveSchoolSwitches, switchColumnOf } from '../data/games';
+import { fetchCenturyEnabled, saveCenturyEnabled } from '../data/centuryTeacher';
 import { saveNonMathsGames } from '../data/nonMathsGames';
 import { gameMathsColumn, gameSwitchColumn, useChangedLine } from '../data/settingsChanges';
 import { fetchUnlimitedToday, saveUnlimitedToday } from '../data/unlimitedTurns';
@@ -172,6 +173,8 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
   const className = school ? 'new classes' : (current?.name ?? 'this class');
   const loaded = useSetting(() => (school ? fetchSchoolSwitches() : fetchGameSwitches(classId)), [classId, school]);
   const unlimited = useSetting(() => fetchUnlimitedToday(classId), [classId], !school);
+  const century = useSetting(() => fetchCenturyEnabled(classId), [classId], !school);
+  const [centuryChanged, setCenturyChanged] = useState<boolean | null>(null);
   // Switches changed from this page, over what was loaded; the rows are built again (`version`) after a whole section changes.
   const [changed, setChanged] = useState<Record<string, boolean>>({});
   const [version, setVersion] = useState(0);
@@ -182,6 +185,7 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
   const allOff = useRef(new Map<DashboardGroup, HTMLButtonElement>());
   useEffect(() => {
     setChanged({});
+    setCenturyChanged(null);
     setConfirming(null);
     setProblem(null);
   }, [classId]);
@@ -357,6 +361,37 @@ export function GamesTable({ target, links }: { target: SettingsTarget; links: M
             </tbody>
           );
         })}
+        {/* Century Club isn't a hub game (no card, no registry entry), so its switch has a row of its own. A class setting only. */}
+        {!school && (show === 'all' || (centuryChanged ?? century.value) === (show === 'on')) && (
+          <tbody role="rowgroup">
+            <tr role="row" className="games-table__group">
+              <th role="columnheader" scope="colgroup" colSpan={5}>
+                <div className="games-table__group-head">
+                  <span>Maths practice</span>
+                  <span className="games-table__quiet">100 ladder questions a day</span>
+                </div>
+              </th>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row" className="games-table__game">Century Club</th>
+              <td role="cell" className="games-table__on" data-label="On">
+                <SettingToggle
+                  compact
+                  label="Century Club"
+                  about="Pupils answer 100 maths ladder questions a day. Off hides it for this class; their progress is kept."
+                  value={centuryChanged ?? century.value}
+                  savedText={PUPILS_SEE_IT}
+                  loadFailed={century.failed}
+                  save={(on) => saveCenturyEnabled(on, classId)}
+                  onSaved={setCenturyChanged}
+                />
+              </td>
+              <td role="cell" className="games-table__unlimited" />
+              <td role="cell" className="games-table__maths" />
+              <td role="cell" className="games-table__settings" />
+            </tr>
+          </tbody>
+        )}
       </table>
     </section>
   );

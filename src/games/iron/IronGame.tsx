@@ -48,6 +48,8 @@ import { Controls } from './controls';
 import { ghostLap, type GhostLap } from './ghost';
 import { HubButtons } from './HubButtons';
 import { loadLook, lookFor } from './looks';
+import { useCenturyDays } from '../../century/unlocks';
+import { ladderWorn, withLadder } from './ladderStripe';
 import { carArt, cupArt, LANDING, PODIUM, weaponArt, wideSet, type Wide } from './paintings';
 import type { Quality, RaceView, Snapshot } from './renderer';
 import { CALLS, chiefLine, countCall, VOICE_FOLDER, welcomeLine } from './voiceLines';
@@ -248,6 +250,9 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
   const [ready, setReady] = useState(false);
   const [save, setSave] = useState<IronSave | null>(null);
   const saveRef = useRef(save);
+  const centuryDays = useCenturyDays();
+  const daysRef = useRef(centuryDays);
+  daysRef.current = centuryDays;
   saveRef.current = save;
   const [problem, setProblem] = useState<{ text: string; code: string | null } | null>(null);
   const [starting, setStarting] = useState(false);
@@ -428,9 +433,10 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       .then(([mod, look]) => {
         if (!alive) return;
         snap = mod.snapshot;
-        // Garage looks: yours from your save; in a live race the other racers' from the room (computer cars race plain).
+        // Garage looks: yours from your save (with a Century Club stripe if earned); in a live race the other racers' from
+        // the room (computer cars race plain).
         const looks = w.cars.map((c, k) => {
-          if (k === you) return lookOf(saveRef.current?.garage, c.carId);
+          if (k === you) return withLadder(lookOf(saveRef.current?.garage, c.carId), ladderWorn(daysRef.current));
           const r = race.setup.cars[k]?.racer;
           return L && r !== undefined ? lookOfWorn(L.wear[r]) : undefined;
         });

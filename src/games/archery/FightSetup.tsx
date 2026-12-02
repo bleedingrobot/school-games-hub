@@ -13,6 +13,9 @@ import type { ArmoryState } from '../../data/archery';
 import { ItemIcon } from './ItemIcon';
 import { LEVEL_NAMES, WORLD_HINTS, WORLD_NAMES } from './text';
 import { KeyBadge } from '../../kit';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { loadCenturyBow, saveCenturyBow } from './prefs';
 
 const LEVEL_HINTS: Record<BotLevel, string> = {
   easy: 'Guesses, then walks its shots towards you. Ignores the wind.',
@@ -109,6 +112,9 @@ export function PackScreen({ state, world, level, vs, note, initial, busy, probl
   backLabel?: string;
 }) {
   const [pack, setPack] = useState<PlayerSetup>(initial);
+  const days = useCenturyDays();
+  const centuryOpen = hasUnlock('archery-bow', days ?? 0);
+  const [century, setCentury] = useState(loadCenturyBow);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const owned = (Object.entries(state.gear) as [ItemId, number][]).filter(([, n]) => n > 0);
@@ -175,6 +181,16 @@ export function PackScreen({ state, world, level, vs, note, initial, busy, probl
             </button>
           );
         })}
+      </div>
+      {/* The Century Bow look: free, looks only, drawn over whichever bow is packed. */}
+      <div className="ar-choices ar-choices--three">
+        <button
+          type="button" className="button button--light ar-btn ar-choice" aria-pressed={centuryOpen && century} disabled={!centuryOpen}
+          onClick={() => { saveCenturyBow(!century); setCentury(!century); }}
+        >
+          <b>Century Bow look</b><span>A golden ladder bow. Only how it looks: it plays just the same.</span>
+        </button>
+        {!centuryOpen && <CenturyLock unlock="archery-bow" />}
       </div>
       {problem && <p className="ar-problem" role="alert">{problem}</p>}
       <p className="ar-page__go">

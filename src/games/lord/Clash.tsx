@@ -151,7 +151,7 @@ export function ClashScreen({ me, them, seat, picks, waiting, onPick, prize = 0,
             </span>
           )}
           <div key={`me${shown}${beat}`} className={`lord-big__body${beat === 'hits' ? ' lord-lunge-r lord-hit' : ''}`}>
-            <HeroSprite heroClass={me.heroClass} look={me.look} scale={8} label="" />
+            <HeroSprite own heroClass={me.heroClass} look={me.look} scale={8} label="" />
           </div>
           {floats.filter((f) => f.side === 'me').map((f) => <FloatNum key={f.id} f={f} />)}
         </div>

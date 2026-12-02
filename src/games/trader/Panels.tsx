@@ -13,7 +13,10 @@ import { CaptainCard } from './Captain';
 import type { Pushes } from '../../../shared/trader/schoolMarket';
 import { fuelCost, hasShipyard, holdsOf, tankOf, tankStep, tradeInValue, usedHolds, type Trader } from '../../../shared/trader/state';
 import { shipArt, tankArt } from './art/paint';
-import { drawShip } from './art/ships';
+import { drawShip, setCometPaint } from './art/ships';
+import { loadComet, saveComet } from './prefs';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
+import { hasUnlock } from '../../../shared/century/unlocks';
 import { goodIcon } from './text';
 import { HoldView } from './HoldView';
 import { emptyPlan, runPlan } from './tradePlan';
@@ -278,7 +281,7 @@ export function TradePanel({ galaxy, t, busy, news = [], pushes, want, level = '
   );
 }
 
-export function ShipPicture({ ship, size = 150 }: { ship: number; size?: number }) {
+export function ShipPicture({ ship, size = 150, comet }: { ship: number; size?: number; comet?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
@@ -290,7 +293,7 @@ export function ShipPicture({ ship, size = 150 }: { ship: number; size?: number 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, size, size);
     drawShip(g, { side: 'trader', index: ship }, size * 0.5, size * 0.3, size / 190, { thrust: 0.35, t: 0.2 });
-  }, [ship, size]);
+  }, [ship, size, comet]);
   return <canvas ref={ref} className="st-shippic" style={{ width: size, height: size * 0.6 }} aria-hidden="true" />;
 }
 
@@ -334,14 +337,20 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
   const [asked, setAsked] = useState(false);
   const shown = suggest && (!askFirst || asked) ? suggest : null;
   const box = useRef<HTMLElement>(null);
+  // Century Comet paint: free, local, looks only. Locked (or still loading) means plain paint.
+  const days = useCenturyDays();
+  const cometOpen = hasUnlock('trader-comet', days ?? 0);
+  const [cometPick, setCometPick] = useState(loadComet);
+  const comet = cometPick && cometOpen;
+  if (days !== null) setCometPaint(comet); // same value every render, so the canvases below draw with it
   return (
     <section className="st-panel" aria-labelledby="st-ship-h" ref={box}>
       <h2 id="st-ship-h" className="st-h">Your ship: {rule.name}</h2>
       <div className="st-shipcard">
         {shipArt(rule.name) ? (
-          <img className="st-shippaint" src={shipArt(rule.name)} alt="" width={150} height={90} decoding="async" />
+          <img className={`st-shippaint ${comet ? 'st-shippaint--comet' : ''}`} src={shipArt(rule.name)} alt="" width={150} height={90} decoding="async" />
         ) : (
-          <ShipPicture ship={t.ship} />
+          <ShipPicture ship={t.ship} comet={comet} />
         )}
         <ul className="st-stats">
           {stat('Holds', `${usedHolds(t)} / ${holdsOf(t)}`)}
@@ -352,6 +361,18 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
           {stat('Trade-in value', cr(tradeInValue(t)))}
         </ul>
       </div>
+      <p className="st-comet">
+        {cometOpen ? (
+          <label>
+            <input type="checkbox" checked={cometPick} onChange={(e) => { setCometPick(e.target.checked); saveComet(e.target.checked); }} /> Wear the Century Comet paint
+          </label>
+        ) : (
+          <>
+            <span>Century Comet paint </span>
+            <CenturyLock unlock="trader-comet" />
+          </>
+        )}
+      </p>
       {onCaptain && <CaptainCard captain={captain} busy={busy} onOpen={onCaptain} />}
       <div className="st-actions">
         <button type="button" className="st-btn" disabled={busy || tank < 1} onClick={() => onAct({ type: 'refuel', units: tank }, 'Tank filled.')} data-coach="ship-fuel">

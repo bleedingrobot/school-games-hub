@@ -91,7 +91,7 @@ export function ChallengeWait({ clash, hero, clashes }: { clash: ClashRow; hero:
       <div className="lord-big__top"><h2 className="lord-big__heading">The Arena</h2></div>
       <div className="lord-big__title"><p>Waiting for <strong>{clash.name_b}</strong> to say yes… {left ? `${left}s` : ''}</p></div>
       <div className="lord-big__floor">
-        <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
+        <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite own heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
         <div className="lord-big__fig lord-big__fig--foe lord-arena__them">
           <div className="lord-big__body"><HeroSprite heroClass={them.heroClass as HeroClass} look={them.look ?? undefined} scale={8} label={clash.name_b} /></div>
         </div>
