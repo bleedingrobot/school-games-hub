@@ -249,6 +249,20 @@ export async function handleDiamond(services: DiamondServices, player: string, b
     return busy();
   }
 
+  if (body.action === 'noteSeen') {
+    for (let tries = 0; tries < TRIES; tries++) {
+      const s = await services.load(player);
+      if (s === 'busy') return busy();
+      if (!s.player.note) return ok({ player: s.player });
+      const next: Player = { ...s.player };
+      delete next.note;
+      const kept = await services.save(player, s.version, next);
+      if (kept === 'busy') return busy();
+      if (kept) return ok({ player: next });
+    }
+    return busy();
+  }
+
   if (body.action === 'buy' || body.action === 'wear') {
     const { id, slot } = body;
     if (body.action === 'buy' ? typeof id !== 'string' : !(SLOTS as readonly unknown[]).includes(slot) || !(id === null || typeof id === 'string')) {

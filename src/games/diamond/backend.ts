@@ -75,6 +75,8 @@ export interface DiamondBackend {
   levelEnd(seed: number, drops: number[], finish: number | null): Promise<Reply<Ended>>;
   buy(id: string): Promise<Reply<Player>>;
   wear(slot: Slot, id: string | null): Promise<Reply<Player>>;
+  /** The Gem Book's one-time note has been shown: clear it. */
+  noteSeen(): Promise<Reply<Player>>;
   /** Most recent finders first. */
   hall(): Promise<Reply<HallRow[]>>;
 }
@@ -101,6 +103,7 @@ export function fromServer(send: Send, hall: DiamondBackend['hall']): DiamondBac
     levelEnd: (seed, drops, finish) => ask({ action: 'levelEnd', seed, drops, finish }, (b) => b as unknown as Ended),
     buy: (id) => ask({ action: 'buy', id }, (b) => b.player as Player),
     wear: (slot, id) => ask({ action: 'wear', slot, id }, (b) => b.player as Player),
+    noteSeen: () => ask({ action: 'noteSeen' }, (b) => b.player as Player),
     hall,
   };
 }

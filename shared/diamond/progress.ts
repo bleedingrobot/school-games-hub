@@ -50,6 +50,11 @@ export interface Player {
    * or run out without that keeps it, so Leave can't reroll either (James, 2 Dec 2026).
    */
   fields?: Partial<Record<string, number>>;
+  /**
+   * A note shown once at the top of the Gem Book, then cleared by `noteSeen`. Set by hand in the database: on 2 Dec 2026
+   * James took the Fablet Rose from pupils who pressed Leave over and over to reroll it; `resets` is how many times.
+   */
+  note?: { kind: 'roseRemoved'; resets: number };
   // ---- Kept for good ----
   /** Workshop upgrades bought or earned. */
   owned: string[];

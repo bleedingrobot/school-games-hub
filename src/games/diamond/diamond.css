@@ -622,3 +622,6 @@ img.dd-mb__cover { width: 96px; height: auto; }
   .dd-drop { flex: 1; min-height: 96px; font-size: 2rem; }
   .dd-play__controls .dd-btn { min-height: 96px; }
 }
+
+/* The Gem Book's one-time note (e.g. a rare gem taken back). */
+.dd-booknote { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #fff1f2; color: #881337; border: 2px solid #fda4af; font-weight: 700; }

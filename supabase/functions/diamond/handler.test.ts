@@ -145,3 +145,11 @@ it('saves what its own replay says, never a total the browser sends', async () =
     expect(calls[1]).toEqual(['pupil-a', 4]);
   }
 });
+
+it('shows the Gem Book note once: noteSeen clears it', async () => {
+  const { send, services } = setup();
+  services.data.players['pupil-a'] = { player: { ...newPlayer(), note: { kind: 'roseRemoved', resets: 12 } }, version: 1 };
+  expect((await send('pupil-a', { action: 'load' })).body.player.note).toEqual({ kind: 'roseRemoved', resets: 12 });
+  expect((await send('pupil-a', { action: 'noteSeen' })).body.player.note).toBeUndefined();
+  expect((await send('pupil-a', { action: 'load' })).body.player.note).toBeUndefined();
+});

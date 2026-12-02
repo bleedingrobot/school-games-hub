@@ -217,7 +217,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           onBack={() => go('map')}
         />
       )}
-      {screen === 'book' && <GemBook player={player} onBack={() => go('map')} />}
+      {screen === 'book' && <GemBook player={player} onBack={() => go('map')} onNoteSeen={() => { void backend.noteSeen().then((r) => { if (r.ok) setPlayer(r.value); }); }} />}
       {screen === 'how' && <HowToPlay onBack={() => go('map')} />}
       {screen === 'hall' && <Hall backend={backend} onBack={() => go('map')} />}
       {pouch > 0 && screen === 'map' && (
