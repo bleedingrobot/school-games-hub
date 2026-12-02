@@ -9,17 +9,22 @@ describe('Class Live on Cloudflare (pilot)', () => {
   it('which games run on Cloudflare (set-time ones too), and what each game shows: every spot, or Glitches\' names and the dark', async () => {
     expect(edgeFor('any-teacher', 'ghost')).toBe(EDGE_EVERYONE);
     expect(edgeFor(EDGE_TEACHERS[0], 'ghost')).toBe(true);
-    expect([edgeFor(EDGE_TEACHERS[0], 'corners'), edgeFor('any-teacher', 'corners'), edgeFor(EDGE_TEACHERS[0], 'relay')]).toEqual([true, false, false]);
+    expect([edgeFor(EDGE_TEACHERS[0], 'shark'), edgeFor('any-teacher', 'shark'), edgeFor(EDGE_TEACHERS[0], 'relay')]).toEqual([true, false, false]);
+    expect(['corners', 'thrones', 'lava', 'crew'].map((a) => edgeFor('any-teacher', a))).toEqual([true, true, true, true]);
     const clock = pretendClock();
     const pc = pretendClass({ size: 4, seed: 5, clock, later: () => undefined });
     const cf = new EdgeRoom();
     const edge: EdgeServices = { allowed: () => false, positions: async () => cf.positions(), sync: async (_r, s) => cf.applySync(s, clock.now()), ticket: async () => ({ url: '', ticket: '' }) };
     const sv = { ...pc.services, edge };
-    for (const [activity, on] of [['ghost', true], ['corners', false]] as const) {
-      const room = memoryAutoRoom(pc.db, clock.now(), { activity, lengthMin: 2, min: 2, startsAt: clock.now() + 60_000, code: activity === 'ghost' ? '1111' : '2222' });
+    for (const [activity, on] of [['ghost', true], ['corners', true], ['mural', false]] as const) {
+      const room = memoryAutoRoom(pc.db, clock.now(), { activity, lengthMin: 2, min: 2, startsAt: clock.now() + 60_000, code: activity === 'ghost' ? '1111' : activity === 'corners' ? '2222' : '3333' });
       await classLiveStep(sv, pc.ids[0], { action: 'join', room });
       expect(pc.db.rooms.get(room)!.session.edge).toBe(on ? true : undefined);
     }
+    // Cloudflare not answering: the game opens on the school server (C2).
+    const down = memoryAutoRoom(pc.db, clock.now(), { activity: 'ghost', lengthMin: 2, min: 2, startsAt: clock.now() + 60_000, code: '4444' });
+    await classLiveStep({ ...sv, edge: { ...edge, up: async () => false } }, pc.ids[0], { action: 'join', room: down });
+    expect(pc.db.rooms.get(down)!.session.edge).toBeUndefined();
     const corners = edgeSync(3, { state: 'live', order: ['a', 'b'], game: { kind: 'corners' } }, 0, []);
     expect(corners).toMatchObject({ view: 'all', width: 1, roles: { a: [0, 0, 0, 0], b: [0, 0, 0, 0] } });
     const room = new EdgeRoom();
