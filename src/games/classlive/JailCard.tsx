@@ -5,6 +5,7 @@
 import { useState, type ComponentType } from 'react';
 import { MAP_WORDS, MAPS, type CornerMap } from '../../../shared/classlive/corners';
 import { DEFAULT_NEED, NEEDS, type Need } from '../../../shared/classlive/jail';
+import { useEdgeChoice } from './EdgeChoice';
 import { painted } from './paintedArt';
 import './jail.css';
 
@@ -17,6 +18,7 @@ export function JailCard({ busy, hostOk, onOpen, Timer, Art }: {
   Timer: ComponentType<{ length: number; setLength: (m: number) => void }>;
   Art: ComponentType<{ pic: string | null }>;
 }) {
+  const jailRun = useEdgeChoice('jail');
   const [map, setMap] = useState<CornerMap | 'any'>('any');
   const [need, setNeed] = useState<Need>(DEFAULT_NEED);
   const [length, setLength] = useState(0);
@@ -48,7 +50,8 @@ export function JailCard({ busy, hostOk, onOpen, Timer, Art }: {
         </div>
       </div>
       <Timer length={length} setLength={setLength} />
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, need, ...(map === 'any' ? {} : { map }) })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      {jailRun.node}
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, need, ...(map === 'any' ? {} : { map }), ...jailRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }

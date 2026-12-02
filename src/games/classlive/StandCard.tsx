@@ -4,6 +4,7 @@
  */
 import { useState, type ComponentType } from 'react';
 import { DEFAULT_STAND_LEVEL, DEFAULT_THINK, STAND_LEVELS, THINK_SECONDS, type StandLevel } from '../../../shared/classlive/stand';
+import { useEdgeChoice } from './EdgeChoice';
 import { painted } from './paintedArt';
 import './stand.css';
 
@@ -18,6 +19,7 @@ export function StandCard({ busy, hostOk, onOpen, Timer, Art }: {
   Timer: ComponentType<{ length: number; setLength: (m: number) => void }>;
   Art: ComponentType<{ pic: string | null }>;
 }) {
+  const standRun = useEdgeChoice('stand');
   const [level, setLevel] = useState<StandLevel>(DEFAULT_STAND_LEVEL);
   const [think, setThink] = useState<number>(DEFAULT_THINK);
   const [length, setLength] = useState(5);
@@ -48,7 +50,8 @@ export function StandCard({ busy, hostOk, onOpen, Timer, Art }: {
         </div>
       </div>
       <Timer length={length} setLength={setLength} />
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, level, think })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      {standRun.node}
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, level, think, ...standRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }

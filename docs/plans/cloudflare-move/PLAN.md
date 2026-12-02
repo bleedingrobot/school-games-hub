@@ -1,6 +1,6 @@
 # Moving multiplayer play onto Cloudflare
 
-**Status (2 Dec 2026 NZ):** plan written; C1 and C2 built (one PR). Next: C3 (James's class tests), C4.
+**Status (2 Dec 2026 NZ):** C1 and C2 live (PR #1118). C4 built: every Class Live game on James's trial list. Next: James class-tests (C3, C4 games), then C7 (Showdown).
 
 **Ask (James, 2 Dec 2026 NZ):** Ghost Tag on Cloudflare worked, and several Class Live games he ran there today were much
 smoother than on the school server. Plan, then start, moving all multiplayer play onto Cloudflare for every teacher:
@@ -61,16 +61,19 @@ Builds on `docs/plans/classlive-edge/PLAN.md` (the Ghost Tag pilot and how the r
   one-line PR moves it to `EDGE_LIVE`.
 - **C4. The room pushes the view (every Class Live game).** After each save the function already syncs Cloudflare
   rooms; it adds the room view (`RoomView`, the same for every pupil) to the sync, and the room sends it to every
-  device straight away. Pads with an open socket stop the 2 s `look` and keep a 15 s safety look; the pupil's own row
+  device straight away. Pads with an open socket stop the 2 s `look` and keep an 8 s safety look; the pupil's own row
   still comes from Realtime (`watchMe`). Every Class Live game gets a Cloudflare room (not only moving ones), via a new
-  `EDGE_PUSH` list. Built once in shared code with tests, then games added one per PR on the trial list, and moved to
-  every teacher after a class test, in this order (most used first): Real-life Four Corners, Toon Flap Relay, Stand Up
-  If, Heads Up Numbers, Mystery Mural, Star Web, Serpent Chain, Rocket Relay, Maths Mingle.
+  trial list. Built in one PR (`EdgeSync.rv`/`rvn`, the Worker sends `{v, n}` on each sync and to each new pupil socket,
+  `useEdgeView` in Controller.tsx, one shared socket per room on a device, the "Run it on" choice on every card): the
+  games that don't move are on `EDGE_TRIAL` (James only). Each moves to `EDGE_LIVE` after a class test, most used
+  first: Real-life Four Corners, Toon Flap Relay, Stand Up If, Heads Up Numbers, Mystery Mural, Star Web, Serpent
+  Chain, Rocket Relay, Maths Mingle. Set-time games keep the 2 s look (with no big screen the pupils' looks move them
+  on).
 - **C5. Netstats for every game.** `useNetStats` on every Cloudflare pad and big screen (not just Ghost Tag), so each
   game has numbers before it moves to every teacher.
 - **C6. The game clock in the room (later, only if needed).** The projector's 0.5 s `view` tick and catch checks move
   into the Durable Object, writing only results to Supabase. Measure after C4 first; likely not needed.
-- **Non-Class Live games** (see the list below): built only after James picks on the question card.
+- **C7. Class Showdown** (James chose "Showdown only", 2 Dec 2026 NZ): its own room on the same Worker pushes the room/boss view to every pupil, as C4. Iron Thunder's race plan is left as it is; every other multiplayer game stays on Supabase.
 - **C9. Remove the school-server path** for a game once it has run smoothly in real lessons. Ask James first (question
   card), game by game. Until then the code stays and the lists are the switch.
 

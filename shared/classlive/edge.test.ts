@@ -9,7 +9,7 @@ describe('Class Live on Cloudflare (pilot)', () => {
   it('which games run on Cloudflare (set-time ones too), and what each game shows: every spot, or Glitches\' names and the dark', async () => {
     expect(edgeFor('any-teacher', 'ghost')).toBe(EDGE_EVERYONE);
     expect(edgeFor(EDGE_TEACHERS[0], 'ghost')).toBe(true);
-    expect([edgeFor(EDGE_TEACHERS[0], 'shark'), edgeFor('any-teacher', 'shark'), edgeFor(EDGE_TEACHERS[0], 'relay')]).toEqual([true, false, false]);
+    expect([edgeFor(EDGE_TEACHERS[0], 'shark'), edgeFor('any-teacher', 'shark'), edgeFor(EDGE_TEACHERS[0], 'relay')]).toEqual([true, false, true]);
     expect(['corners', 'thrones', 'lava', 'crew'].map((a) => edgeFor('any-teacher', a))).toEqual([true, true, true, true]);
     const clock = pretendClock();
     const pc = pretendClass({ size: 4, seed: 5, clock, later: () => undefined });
@@ -159,6 +159,34 @@ describe('Class Live on Cloudflare (pilot)', () => {
     expect((await classLiveStep(sv, prey, { action: 'stats', room, part: 'pad', version: 'edge', stats: { rttP50: 12.34, name: 'x', calls: 50 } })).status).toBe(200);
     expect(kept).toEqual([[room, prey, 'pad', 'edge', { rttP50: 12.3, calls: 50 }]]);
     expect((await classLiveStep(sv, 'someone-else', { action: 'stats', room, part: 'pad', version: 'edge', stats: {} })).status).toBe(403);
+
+    // C4: a room view keeps the newest, and a game that does not move sends it on its sync.
+    {
+      const cf = new EdgeRoom();
+      const sync = (rvn: number) => ({ places: [], roles: {}, rv: { n: rvn }, rvn }) as unknown as Parameters<EdgeRoom['applySync']>[0];
+      cf.applySync(sync(5), 0);
+      cf.applySync(sync(3), 1);
+      expect(cf.roomView).toEqual({ v: { n: 5 }, n: 5 });
+      cf.applySync(sync(6), 2);
+      expect(cf.roomView?.n).toBe(6);
+
+      const clock = pretendClock();
+      const pc = pretendClass({ size: 3, seed: 2, clock, later: () => undefined });
+      const syncs: { rv?: unknown; rvn?: number }[] = [];
+      const edge: EdgeServices = {
+        allowed: () => true,
+        positions: async () => ({}),
+        sync: async (_room, s) => void syncs.push(s),
+        ticket: async () => ({ url: 'wss://edge.test/room', ticket: 't' }),
+      };
+      const sv = { ...pc.services, edge };
+      const room = (await classLiveStep(sv, PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'mural', length: 3, edge: true })).body.room as number;
+      expect(pc.db.rooms.get(room)!.session.edge).toBe(true);
+      await classLiveStep(sv, pc.ids[0], { action: 'join', room });
+      const last = syncs[syncs.length - 1];
+      expect(last.rv).toMatchObject({ activity: 'mural' });
+      expect(typeof last.rvn).toBe('number');
+    }
   });
 
 });

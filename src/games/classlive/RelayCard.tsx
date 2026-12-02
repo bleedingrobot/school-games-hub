@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { FX_WORDS, PERK_COST, PERK_UNLOCK, PERKS, RACE_CHOICES, TROUBLE_COST, TROUBLES, type FxKind, type RelayGame } from '../../../shared/classlive/relay';
 import { RELAY_HOWTO } from './relayLines';
+import { useEdgeChoice } from './EdgeChoice';
 import { painted } from './paintedArt';
 import './corners.css';
 import './relay.css';
@@ -20,6 +21,7 @@ export function RelayPickCard({ busy, hostOk, onOpen, timer, art }: {
   timer: (length: number, setLength: (m: number) => void) => ReactNode;
   art: (pic: string | null) => ReactNode;
 }) {
+  const relayRun = useEdgeChoice('relay');
   const [races, setRaces] = useState<1 | 3 | 5>(3);
   const [length, setLength] = useState(15);
   const [help, setHelp] = useState(false);
@@ -42,7 +44,8 @@ export function RelayPickCard({ busy, hostOk, onOpen, timer, art }: {
       </div>
       {timer(length, setLength)}
       <p className="cl-card__note">Teams of 4 or 5 are made for you. Best on iPads or laptops with the big screen on.</p>
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, races })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      {relayRun.node}
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, races, ...relayRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }

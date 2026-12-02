@@ -4,7 +4,7 @@
  * from the socket at once (the latest frame the room sent); every other step still goes to the server function. A dropped socket
  * reconnects by itself (a new ticket each time) and, meanwhile, the spot calls answer null ("nothing new this time").
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EDGE_IDLE_MS, EDGE_SEND_MS, type AllFrame, type CrewFrame, type PaintFrame, type PupilFrame } from '../../../shared/classlive/edge';
 import type { GhostSpots } from '../../../shared/classlive/ghostBot';
 import type { ClashPaint, ClassLiveLink } from './link';
@@ -23,6 +23,11 @@ class EdgeSocket {
   private tries = 0;
   private ping = 0;
   private last = { x: -1, y: -1, at: 0 };
+  /** The newest room view the room pushed (C4) and who wants it. */
+  view: { v: unknown; n: number } | null = null;
+  private watchers = new Set<{ view(v: unknown): void; open(on: boolean): void }>();
+  /** How many hooks share this socket (one socket per room on a device: the room closes a second one). */
+  refs = 0;
 
   constructor(private link: ClassLiveLink, private room: number) {
     void this.connect();
@@ -46,11 +51,15 @@ class EdgeSocket {
     if (!url) return this.retry();
     const ws = new WebSocket(url);
     this.ws = ws;
-    ws.onopen = () => { this.tries = 0; this.last.at = 0; };
+    ws.onopen = () => { this.tries = 0; this.last.at = 0; for (const w of this.watchers) w.open(true); };
     ws.onmessage = (e) => {
       if (typeof e.data !== 'string' || e.data === 'pong') return;
       try {
-        const m = JSON.parse(e.data) as { s?: Frame; p?: Record<string, [number, number]>; c?: PaintFrame };
+        const m = JSON.parse(e.data) as { s?: Frame; p?: Record<string, [number, number]>; c?: PaintFrame; v?: unknown; n?: unknown };
+        if (m.v !== undefined && typeof m.n === 'number' && m.n > (this.view?.n ?? -1)) {
+          this.view = { v: m.v, n: m.n };
+          for (const w of this.watchers) w.view(m.v);
+        }
         if (m.s) this.frame = m.s;
         if (m.c) this.paint(m.c);
         if (m.p) this.people = Object.fromEntries(Object.entries(m.p).map(([id, [x, y]]) => [id, { x, y }]));
@@ -58,7 +67,7 @@ class EdgeSocket {
         // A frame that can't be read: the next one comes in 0.1 s.
       }
     };
-    ws.onclose = () => { if (this.ws === ws) { this.ws = null; this.retry(); } };
+    ws.onclose = () => { if (this.ws === ws) { this.ws = null; for (const w of this.watchers) w.open(false); this.retry(); } };
     window.clearInterval(this.ping);
     // gated: a keep-alive ping on the open socket, not a server call.
     this.ping = window.setInterval(() => { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send('ping'); }, 20_000);
@@ -102,6 +111,11 @@ class EdgeSocket {
     return true;
   }
 
+  watch(w: { view(v: unknown): void; open(on: boolean): void }) {
+    this.watchers.add(w);
+    return () => void this.watchers.delete(w);
+  }
+
   close() {
     this.stopped = true;
     window.clearInterval(this.ping);
@@ -110,15 +124,31 @@ class EdgeSocket {
   }
 }
 
+/** One socket per room on this device, shared by every hook that wants it (the pad and the Controller's room view). */
+const shared = new Map<number, EdgeSocket>();
+
+function acquire(link: ClassLiveLink, room: number): EdgeSocket {
+  let s = shared.get(room);
+  if (!s) { s = new EdgeSocket(link, room); shared.set(room, s); }
+  s.refs++;
+  return s;
+}
+
+function release(room: number, s: EdgeSocket) {
+  if (--s.refs > 0) return;
+  s.close();
+  if (shared.get(room) === s) shared.delete(room);
+}
+
 /** The link to use for this room: the Cloudflare one for a pilot room, else `link` itself. */
 export function useEdgeLink(link: ClassLiveLink, room: number | null, edge: boolean | undefined): ClassLiveLink & { sendMs?: number; readMs?: number } {
   const sock = useRef<EdgeSocket | null>(null);
   const on = !!edge && room !== null;
   useEffect(() => {
     if (!on || room === null) return;
-    const s = new EdgeSocket(link, room);
+    const s = acquire(link, room);
     sock.current = s;
-    return () => { s.close(); if (sock.current === s) sock.current = null; };
+    return () => { release(room, s); if (sock.current === s) sock.current = null; };
   }, [on, room, link]);
   return useMemo(() => {
     if (!on) return link;
@@ -156,4 +186,23 @@ export function useEdgeLink(link: ClassLiveLink, room: number | null, edge: bool
       },
     };
   }, [on, link]);
+}
+
+/**
+ * The room view a Cloudflare room pushes (C4, docs/plans/cloudflare-move/PLAN.md): `onView` gets each new one. Gives
+ * true while the socket is open, so the caller can ask the server less often.
+ */
+export function useEdgeView(link: ClassLiveLink, room: number | null, edge: boolean, onView: (v: unknown) => void): boolean {
+  const [open, setOpen] = useState(false);
+  const latest = useRef(onView);
+  latest.current = onView;
+  useEffect(() => {
+    if (!edge || room === null) return;
+    const s = acquire(link, room);
+    const stop = s.watch({ view: (v) => latest.current(v), open: setOpen });
+    setOpen(s.open);
+    if (s.view) latest.current(s.view.v);
+    return () => { stop(); release(room, s); setOpen(false); };
+  }, [edge, room, link]);
+  return open;
 }

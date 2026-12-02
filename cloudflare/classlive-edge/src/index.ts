@@ -112,8 +112,18 @@ export class GhostRoom {
         return new Response('Bad sync', { status: 400 });
       }
       if (!s || typeof s.roles !== 'object' || !Array.isArray(s.places) || !Array.isArray(s.teleports)) return new Response('Bad sync', { status: 400 });
+      const had = this.room.roomView?.n ?? -1;
       this.room.applySync(s, Date.now());
       await this.ctx.storage.put('sync', { ...s, places: [] });
+      // A new room view goes to every pupil's device straight away (C4), not on the next frame.
+      const rv = this.room.roomView;
+      if (rv && rv.n > had) {
+        const msg = JSON.stringify(rv);
+        for (const ws of this.ctx.getWebSockets()) {
+          const tag = ws.deserializeAttachment() as Tag | null;
+          if (tag?.kind === 'p') try { ws.send(msg); } catch { /* closing */ }
+        }
+      }
       this.wake();
       return json({ ok: true });
     }
@@ -127,6 +137,8 @@ export class GhostRoom {
     const server = pair[1];
     this.ctx.acceptWebSocket(server, [who, kind]);
     server.serializeAttachment({ who, kind } satisfies Tag);
+    // A pupil who just (re)connected gets the room view at once.
+    if (kind === 'p' && this.room.roomView) try { server.send(JSON.stringify(this.room.roomView)); } catch { /* closing */ }
     this.sent = -1;
     this.wake();
     return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);

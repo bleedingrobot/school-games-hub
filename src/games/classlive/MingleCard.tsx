@@ -5,6 +5,7 @@
 import { useState, type ComponentType } from 'react';
 import { DEFAULT_NEED, NEEDS, type Need } from '../../../shared/classlive/jail';
 import { MINGLE_LEVELS, type MingleLevel } from '../../../shared/classlive/mingle';
+import { useEdgeChoice } from './EdgeChoice';
 import { painted } from './paintedArt';
 import './mingle.css';
 
@@ -19,6 +20,7 @@ export function MingleCard({ busy, hostOk, onOpen, Timer, Art }: {
   Timer: ComponentType<{ length: number; setLength: (m: number) => void }>;
   Art: ComponentType<{ pic: string | null }>;
 }) {
+  const mingleRun = useEdgeChoice('mingle');
   const [level, setLevel] = useState<MingleLevel>('senior');
   const [need, setNeed] = useState<Need>(DEFAULT_NEED);
   const [twists, setTwists] = useState(true);
@@ -57,7 +59,8 @@ export function MingleCard({ busy, hostOk, onOpen, Timer, Art }: {
         </div>
       </div>
       <Timer length={length} setLength={setLength} />
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, need, level, twists })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      {mingleRun.node}
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, need, level, twists, ...mingleRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }
