@@ -8,10 +8,10 @@
  * instead of racing to catch up, and the picture draws between the last two steps. Every step's input goes to the
  * recorder; at the finish the `iron` server function replays the race from the seed, the log and each crate's weapon.
  *
- * A weapon crate never stops the race: the question opens, the computer driver steers your car (recorded like any
- * input) and the game's keys pause, while the weapon roulette spins. The server marks the answer; if no mark comes back
- * within 1.5 s the crate gives a plain roll instead (at most 3 a race) and an answer that couldn't be sent at all is
- * marked at the finish.
+ * A weapon crate pauses the race (James, 3 Dec 2026 NZ): while its question is open no steps run, so every car waits
+ * and the clock stops. The server marks the answer; if no mark comes back within 1.5 s the crate gives a plain roll
+ * instead (at most 3 a race) and an answer that couldn't be sent at all is marked at the finish. The race carries on
+ * when the question closes.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CARS, CLASSES, COUNTDOWN_STEPS, DT, ELIMINATIONS, STEPS_PER_SECOND, carById, type CarDef } from '../../../shared/iron/config';
@@ -48,7 +48,7 @@ import './iron.css';
 const MAX_CATCH_UP = 3;
 /** After you finish, the others get this long to cross the line before the podium. */
 const PODIUM_WAIT = 10 * STEPS_PER_SECOND;
-/** A crate's question left this long closes as a skip (one oil slick), so the computer can't drive a whole race for you. */
+/** A crate's question left this long closes as a skip (one oil slick), so a race isn't left paused for ever. */
 const ASK_LIMIT_MS = 20_000;
 const QUALITY_KEY = 'iron-quality';
 const CAR_KEY = 'iron-car';
@@ -348,8 +348,6 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     let lastBeep = -1;
     let snap: typeof import('./renderer').snapshot | null = null;
     const pilot = autoDrive ? makeBrain(seeded(race.setup.seed + 99), 0.95) : null;
-    // Drives your car while a crate's question is open (on the racing line, no slides, nitro or weapons).
-    const helper = makeBrain(seeded(race.setup.seed + 7), 0.9);
 
     // On a touch screen the car accelerates by itself (from GO).
     controls.autoGas = racing && document.documentElement.classList.contains('is-touch');
@@ -410,15 +408,16 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           const seconds = Math.min(0.25, (now - last) / 1000);
           last = now;
           let input = controls.input();
-          if (racing) {
+          // A crate's question is open: the race is paused (no steps, the clock stops) until it closes.
+          if (racing && askRef.current) acc = 0;
+          else if (racing) {
             acc += seconds;
             let n = 0;
             while (acc >= DT && n < MAX_CATCH_UP) {
               acc -= DT;
               n++;
               snap(w, prev);
-              if (askRef.current) input = { ...botInput(w, you, helper), slide: false, nitro: false, fire: false };
-              else input = pilot ? botInput(w, you, pilot) : controls.input(w.step < COUNTDOWN_STEPS);
+              input = pilot ? botInput(w, you, pilot) : controls.input(w.step < COUNTDOWN_STEPS);
               const code = inputCode(input);
               const me = w.cars[you];
               // After the line your car just rolls home (nothing more is recorded).
@@ -504,10 +503,15 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 finish();
                 return;
               }
+              // A crate's question just opened: stop here (the race pauses).
+              if (askRef.current) {
+                acc = 0;
+                break;
+              }
             }
             if (n === MAX_CATCH_UP) acc = 0;
           }
-          view.draw(w, prev, racing ? acc / DT : 1, seconds, input.steer);
+          view.draw(w, prev, racing && !askRef.current ? acc / DT : 1, seconds, input.steer);
           const me = w.cars[Math.max(0, you)];
           // Time Trial: your best lap's ghost, from the line of every lap.
           const g = ghostRef.current;
@@ -804,7 +808,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           key={ask.slot}
           question={{ ...ask.question, id: ask.question.slot }}
           title="Weapon crate"
-          note="Your car drives itself for up to 20 s. Right: a weapon (quick: three!). Wrong: one oil slick."
+          note="The race waits while you answer. Right: a weapon (quick: three!). Wrong: one oil slick."
           onSubmit={markCrate}
           onDone={closeAsk}
           onClose={skipCrate}
