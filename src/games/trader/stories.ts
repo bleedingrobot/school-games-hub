@@ -141,7 +141,7 @@ export const QUEST_STORIES: Record<string, Story> = {
   // Quests 11 to 15, the Hero quests (docs/plans/trader-quests-3/PLAN.md, R.3).
   burrow: questStory('burrow', "Ma Burrow's Big Move", ['#0a1420', '#2a4a6a'], [
     { title: "Water up to our whiskers", emoji: '🌊', text: "Oh, captain, thank goodness! I'm Ma Burrow. The sea is creeping into our tunnels, and my little ones can't swim!" },
-    { title: "Everything we own", emoji: '📦', text: "We've found a lovely dry new home, one jump away. But all our crates will never fit in your hold at once. It will take a few trips!" },
+    { title: "Everything we own", emoji: '📦', text: "We've found a cosy dry new home, one jump away. But all our crates will never fit in your hold at once. It will take a few trips!" },
     { title: "Load by load", emoji: '🚀', text: "Fill your hold, fly them over, then come back for more. I'll keep count of every crate. Thank you, captain!" },
     { title: "Home, dry home", emoji: '🏡', text: "The last crate is in! The children are digging new tunnels already, and nobody has wet paws. What a move!" },
     { title: "A shiny thank you", emoji: '🪏', text: "Here's your reward, captain, and my lucky digging spade. Every good home starts with a good helper." },

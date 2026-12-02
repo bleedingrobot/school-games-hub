@@ -6,6 +6,7 @@ import {
   SUNS, SURFACES, SYSTEM_TECH, TECH, TINTS, BACKGROUNDS, lifeProblem, pieceName, planetPrice,
   type BeltKind, type EffectKind, type LifeKind, type Named, type PlanetKind, type PlanetPick, type RingKind, type SunKind, type SystemDesign, type SystemTechKind, type TechKind,
 } from '../../../../shared/trader/system';
+import { GOLDEN_COMET_ART } from '../questGuide';
 import { buttonArt } from './buttonArt';
 import {
   BACKGROUND_COLOURS, BACKGROUND_NAMES, BELT_COLOUR, CLOUD_NAMES, EFFECT_EMOJI, LIFE_LOOK, MOON_NAMES, PLANET_LOOK, RING_EMOJI, SKY_SWATCHES, SUN_LOOK, SURFACE_NAMES,
@@ -392,6 +393,12 @@ function Extras({ id, design, onEdit, typing, credits }: { id: string; design: S
           <Choice key={n} group="comets" k={String(n)} emoji="☄️" colour="#4a5a90" label={n === 0 ? 'No comets' : n === 1 ? '1 comet' : `${n} comets`} sub={n ? cr(COMET_PRICE * n) : undefined} on={(design.comets?.count ?? 0) === n} lock={short(COMET_PRICE * n, (design.comets?.count ?? 0) === n, credits)}
             onClick={() => onEdit({ ...design, comets: n ? { ...(design.comets ?? {}), count: n } : null })} />
         ))}
+        {design.golden && (
+          <p className="st-good-note stf-golden">
+            {GOLDEN_COMET_ART && <img src={GOLDEN_COMET_ART} alt="" width={96} height={54} draggable={false} />}
+            <span>🌟 <strong>Golden Comet</strong>: your Star Quest Hero reward. It always circles your system, free.</span>
+          </p>
+        )}
       </div>
     );
   }

@@ -55,6 +55,14 @@ export const MASTER_ART: string | undefined = Object.values(MASTER)[0];
 const LEGEND = import.meta.glob('./art/quests/trophy-quest-legend*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const LEGEND_ART: { small?: string; big?: string } = { small: LEGEND['./art/quests/trophy-quest-legend-small.webp'], big: LEGEND['./art/quests/trophy-quest-legend.webp'] };
 
+/** The Star Quest Hero trophy painting (all fifteen quests; on the profile as trader-quest-hero). */
+const HERO = import.meta.glob('./art/quests/trophy-quest-hero*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+export const HERO_ART: { small?: string; big?: string } = { small: HERO['./art/quests/trophy-quest-hero-small.webp'], big: HERO['./art/quests/trophy-quest-hero.webp'] };
+
+/** The Golden Comet painting, the Star Forge reward for finishing all fifteen quests. */
+const GOLDEN = import.meta.glob('./art/quests/forge-golden-comet-800.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+export const GOLDEN_COMET_ART: string | undefined = Object.values(GOLDEN)[0];
+
 export function boardArt(): { wide: string; small: string } | undefined {
   const wide = FILES['./art/quests/quest-board.webp'];
   return wide ? { wide, small: FILES['./art/quests/quest-board-800.webp'] ?? wide } : undefined;

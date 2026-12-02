@@ -8,7 +8,7 @@ import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy'
 import { allQuestsDone, FIRST_SET, FLOAT_JUMP, HERO_SET, SECOND_SET, hasSmallOrder, isSmallShip, jobId, jobIndex, jobPay, NAVY_LASER, nearestSellers, nextQuest, openQuestView, questReward, FIRST_QUESTS, QUESTS, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
 import type { Action } from '../../../shared/trader/server';
 import { tankOf, type Trader } from '../../../shared/trader/state';
-import { boardArt, doneOf, giverArt, isHidden, isTrail, isWaiting, isWitnessTrail, KEEPSAKES, landingLine, LEGEND_ART, MASTER_ART, pirateWords, raceFuel, stepWords, trailName, type Shown } from './questGuide';
+import { boardArt, doneOf, giverArt, isHidden, isTrail, isWaiting, isWitnessTrail, HERO_ART, KEEPSAKES, landingLine, LEGEND_ART, MASTER_ART, pirateWords, raceFuel, stepWords, trailName, type Shown } from './questGuide';
 import type { StoryPage } from '../../../shared/kit/stories';
 import { pageReader, QUEST_STORIES } from './stories';
 import { LegendMoment } from './QuestFx';
@@ -516,9 +516,9 @@ export function QuestClue({ quest, text, onReveal }: { quest: QuestConfig; text:
 }
 
 /** The short "Quest complete!" moment. For the tenth quest, the Star Quest Legend moment plays first. */
-export function QuestDone({ quest, reward, points = 0, master = false, legend = false, still = false, next, onDone }: { quest: QuestConfig; reward: number; points?: number; master?: boolean; legend?: boolean; still?: boolean; next: QuestConfig | null; onDone: () => void }) {
+export function QuestDone({ quest, reward, points = 0, master = false, legend = false, hero = false, still = false, next, onDone }: { quest: QuestConfig; reward: number; points?: number; master?: boolean; legend?: boolean; hero?: boolean; still?: boolean; next: QuestConfig | null; onDone: () => void }) {
   const k = KEEPSAKES[quest.id];
-  const [fx, setFx] = useState(legend);
+  const [fx, setFx] = useState(legend || hero);
   return (
     <section className="st-panel st-panel--small stq-done" aria-labelledby="stq-done-h">
       {fx && <LegendMoment still={still} onDone={() => setFx(false)} />}
@@ -531,6 +531,12 @@ export function QuestDone({ quest, reward, points = 0, master = false, legend = 
         <p className="stq-master stq-legend">
           {LEGEND_ART.small && <img className="stq-master__pic" src={LEGEND_ART.small} alt="" width={56} height={56} draggable={false} />}
           <span><strong>💜 Star Quest Legend!</strong> All ten quests done. Your trophy is on your profile.</span>
+        </p>
+      )}
+      {hero && (
+        <p className="stq-master stq-legend stq-hero-line">
+          {HERO_ART.small && <img className="stq-master__pic" src={HERO_ART.small} alt="" width={56} height={56} draggable={false} />}
+          <span><strong>🌟 Star Quest Hero!</strong> All fifteen quests done. Your trophy is on your profile, and a Golden Comet now circles your Star Forge system.</span>
         </p>
       )}
       <p className="st-sub">{quest.giver} says thank you, Captain!</p>

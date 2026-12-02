@@ -39,7 +39,7 @@ import {
 import { designProblem, emptyDesign, forgeCost, typedNames, type SystemDesign } from './system';
 import { seededRandom } from '../maths/serverQuestions';
 import { distance } from './galaxy';
-import { FLOAT_JUMP, PROFIT_FLOOR, QUEST_POINTS, allQuestsDone, burrowCrates, clearOpen, emptyQuests, hasSmallOrder, isSmallShip, jobIndex, nextQuest, openQuestOf, profitTarget, questById, questFight, questFightHere, questReward, saleProfit, stepProblem, stepQty, wavePatch, type QuestConfig, type QuestState } from './quests';
+import { FLOAT_JUMP, PROFIT_FLOOR, QUESTS, QUEST_POINTS, allQuestsDone, burrowCrates, clearOpen, emptyQuests, hasSmallOrder, isSmallShip, jobIndex, nextQuest, openQuestOf, profitTarget, questById, questFight, questFightHere, questReward, saleProfit, stepProblem, stepQty, wavePatch, type QuestConfig, type QuestState } from './quests';
 
 export type Deal = Extract<Encounter, { kind: 'trader' }>;
 
@@ -194,6 +194,8 @@ export interface Outcome {
   job?: { done: number; reward: number };
   /** Queen Coralia's float on a jump: it came along, or was left behind (the jump was longer than FLOAT_JUMP). */
   float?: 'moved' | 'left';
+  /** All fifteen quests done in this request: the Golden Comet joined the pupil's system. */
+  golden?: true;
   /** Ma Burrow's crates loaded or unloaded in this request. */
   crates?: { loaded?: number; unloaded?: number };
   /** What this request's trades do to the school's market (after the pupil's daily limit). Saved with the game, never sent to the pupil. */
@@ -368,7 +370,10 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const cost = forgeCost(g.system ?? emptyDesign(), action.design, t.moon);
       if (cost.total > t.credits) refuse(`You need ${(cost.total - t.credits).toLocaleString('en-NZ')} more credits.`);
       g.t = { ...t, credits: t.credits - cost.total };
-      g.system = structuredClone(action.design);
+      // The Golden Comet is the server's to give (all fifteen quests): kept if it was there, never taken from the browser.
+      const system = structuredClone(action.design);
+      delete system.golden;
+      g.system = g.system?.golden ? { ...system, golden: true } : system;
       out.forge = { total: cost.total, worth: cost.worth };
       return;
     }
@@ -448,6 +453,11 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         next.questCargo = 0;
         next.credits += reward;
         g.quests = { ...clearOpen(q), finished: [...q.finished, quest.id], lastDay: t.day };
+        // All fifteen quests: the Golden Comet joins the pupil's Star Forge system, built (plan section 5).
+        if (QUESTS.every((c) => g.quests!.finished.includes(c.id)) && !g.system?.golden) {
+          g.system = { ...(g.system ?? emptyDesign()), golden: true };
+          out.golden = true;
+        }
         out.quest = { finished: quest.id, reward, points: QUEST_POINTS };
       } else g.quests = { ...q, done, ...(step.fullTank ? { fuelAtStart: t.fuel } : {}), ...(step.float ? { float: t.location } : {}) };
       if (!next.questCargo) delete next.questCargo;
