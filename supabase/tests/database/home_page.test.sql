@@ -266,7 +266,7 @@ insert into public.lord_heroes (player, hero, version, season, day)
 values (pg_temp.uid(4), '{"level": 7, "exp": 1234, "day": "2026-10-29", "forestLeft": 3, "arenaLeft": 2, "masterTried": false}', 1, 1, '2026-10-29');
 select pg_temp.as(4);
 select is((public.my_moves_left() -> 'lord') - array['day', 'forestLeft', 'arenaLeft', 'masterTried', 'masterExtra', 'forestPerDay'],
-  '{"level": 7, "exp": 1234}'::jsonb, 'Dan''s Dragon Maths line carries his hero''s level and experience');
+  '{"level": 7, "exp": 1234, "doubleToday": false, "doubledDay": null}'::jsonb, 'Dan''s Dragon Maths line carries his hero''s level and experience');
 
 -- ---- Diamond Drop's new level and Star Trader's jumps (null until the pupil has played) ----
 select pg_temp.as(4);
