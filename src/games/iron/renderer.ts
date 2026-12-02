@@ -20,6 +20,7 @@ import { flameOf, type RaceEvent, type World } from '../../../shared/iron/physic
 import { VERGE, type Track } from '../../../shared/iron/track';
 import { seeded } from '../../../shared/seededRandom';
 import { createArenaFx } from './arenaFx';
+import type { CarLook } from '../../../shared/iron/garage';
 import { buildCar, type CarModel } from './cars';
 import { createHazardFx } from './hazardFx';
 import type { LoadedLook } from './looks';
@@ -600,6 +601,8 @@ export interface ViewOptions {
   look: LoadedLook;
   /** A cup's twist: 'storm' rolls dust storms through the canyon, 'rain' brings the rain. */
   twist?: Twist;
+  /** Garage looks per car (garage.ts lookOf): your car's paint, decal, rims, flames. Others drive as they come. */
+  looks?: readonly (CarLook | undefined)[];
 }
 
 export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Quality, opts: ViewOptions): RaceView {
@@ -668,11 +671,31 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
   const carPos = w.cars.map(() => new THREE.Vector3());
   // Flag Raid's gates, flags and team markers (arenaFx.ts).
   const arenaFx = createArenaFx(scene, w);
+  // Salvage Hunt's gold bolts (salvage.ts): spinning hex nuts with a glow, gone once picked up.
+  const boltMeshes = (w.salvage?.bolts ?? []).map((b) => {
+    const g = new THREE.Group();
+    const nut = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.75, 0.75, 0.45, 6),
+      new THREE.MeshStandardMaterial({ color: '#ffcc33', emissive: '#a86b00', emissiveIntensity: 0.7, metalness: 0.9, roughness: 0.25 }),
+    );
+    nut.rotation.x = Math.PI / 2;
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.5, 12), new THREE.MeshBasicMaterial({ color: '#3a2600' }));
+    hole.rotation.x = Math.PI / 2;
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.5, 8, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color: '#ffe066', transparent: true, opacity: 0.25, depthWrite: false, toneMapped: false }),
+    );
+    beam.position.y = 3;
+    g.add(nut, hole, beam);
+    g.position.set(b.x, b.y + 1.3, b.z);
+    scene.add(g);
+    return g;
+  });
 
   // Cars.
   const shadowMat = new THREE.MeshBasicMaterial({ map: tex.shadow, transparent: true, depthWrite: false });
-  const models: { m: CarModel; shadow: THREE.Mesh; spin: number }[] = w.cars.map((c) => {
-    const m = buildCar(carById(c.carId));
+  const models: { m: CarModel; shadow: THREE.Mesh; spin: number }[] = w.cars.map((c, k) => {
+    const m = buildCar(carById(c.carId), opts.looks?.[k]);
     scene.add(m.group);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.2), shadowMat);
     shadow.rotation.x = -Math.PI / 2;
@@ -748,6 +771,11 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
   let clockT = 0;
   const tmp = new THREE.Vector3();
   const flameCol = new THREE.Color();
+  // Garage flames swap the slide, big-slide and nitro colours (the white-hot launch stays).
+  const flamesOf = w.cars.map((_, k) => {
+    const f = opts.looks?.[k]?.flames;
+    return f ? [FLAMES[0], ...f.map((c) => new THREE.Color(c)), FLAMES[4]] : FLAMES;
+  });
   const sparkCol = new THREE.Color('#ffcf5a');
   const dustCol = new THREE.Color('#b99572');
   const smokeCol = new THREE.Color('#d8d2cc');
@@ -921,7 +949,7 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
         const fx = Math.cos(h);
         const fz = Math.sin(h);
         if (level > 0 && Math.random() < (running === 'smooth' ? 0.5 : 0.9)) {
-          flameCol.copy(FLAMES[level]);
+          flameCol.copy(flamesOf[k][level]);
           for (const e of m.exhausts) {
             tmp.copy(e).applyEuler(m.group.rotation).add(m.group.position);
             glow.spawn(tmp.x, tmp.y, tmp.z, -fx * 6 + (Math.random() - 0.5), 0.5 + Math.random(), -fz * 6 + (Math.random() - 0.5), 0.18 + Math.random() * 0.12, level >= 3 ? 0.7 : 0.55, flameCol);
@@ -932,7 +960,7 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
           smoke.spawn(x + fx * back + (Math.random() - 0.5), y + 0.3, z + fz * back + (Math.random() - 0.5), -fx * 2, 1, -fz * 2, 0.9, 1.1, smokeCol, 2);
           // Slide sparks: blue then orange as the slide charges.
           if (c.slideSteps >= 30) {
-            flameCol.copy(FLAMES[c.slideSteps >= 90 ? 2 : 1]);
+            flameCol.copy(flamesOf[k][c.slideSteps >= 90 ? 2 : 1]);
             const rx = -fz * c.slide * 0.9;
             const rz = fx * c.slide * 0.9;
             glow.spawn(x + fx * back - rx, y + 0.2, z + fz * back - rz, (Math.random() - 0.5) * 4, 2 + Math.random() * 2, (Math.random() - 0.5) * 4, 0.3, 0.3, flameCol);
@@ -943,6 +971,13 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
       });
       weaponFx.draw(world, clockT, seconds, (k) => carPos[k], kit, followK);
       arenaFx?.draw(world, (k) => carPos[k], clockT, followK);
+      world.salvage?.bolts.forEach((b, n) => {
+        const g = boltMeshes[n];
+        if (!g) return;
+        g.visible = b.got < 0;
+        g.rotation.y = clockT * 2 + n;
+        g.position.y = b.y + 1.3 + Math.sin(clockT * 3 + n) * 0.2;
+      });
       hazards.draw(world, clockT, kit, followK);
       // Dust: a haze always in the canyon; on the storm twist, storms roll through (45 s apart, 12 s long).
       if (dusty) {

@@ -2,6 +2,7 @@
  * Iron Thunder's rules shared by the screens and the `iron` server function (docs/IRON-PLAN.md, sections 4 and 6): races
  * a day, coins and points, how a crate's question becomes a weapon, and what a finish sends.
  */
+import type { GarageState } from './garage';
 import { nzDate } from '../kit/dayArc';
 import type { CupRun, CupsWon } from './cups';
 import type { ArmKind } from './items';
@@ -52,6 +53,8 @@ export interface IronSave {
   guide: boolean;
   /** Time Trial: best lap per track, in steps. */
   laps: Record<string, number>;
+  /** The Garage: looks owned and what each car wears (garage.ts). */
+  garage: GarageState;
 }
 
 /** Time Trial coins and points: a finish, no podium (you race alone). */

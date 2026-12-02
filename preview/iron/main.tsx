@@ -33,7 +33,7 @@ try {
 }
 const LIVES = 'iron-preview-lives';
 const backend = pretendIron({
-  today, unlimited: params.get('unlimited') === '1', delayMs: params.get('slow') === '1' ? 2000 : 0, cups, guide: params.get('guide') !== '1',
+  today, coins: Math.max(0, Math.floor(Number(params.get('coins')) || 0)), unlimited: params.get('unlimited') === '1', delayMs: params.get('slow') === '1' ? 2000 : 0, cups, guide: params.get('guide') !== '1',
   player: me,
   liveStore: {
     read: () => {

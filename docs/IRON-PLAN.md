@@ -1,6 +1,6 @@
 # Iron Thunder: plan
 
-**Status: LIVE for pupils since 2 Dec 2026 (Stage 5, PR #1112). Live races with the pit crew (Stage 6, PR #1128) and the arena games, solo and live (Stages 7 and 7b, PR #1129), followed on 3 Dec 2026 NZ: see the results sections at the end. Next: Stage 8 (prompt `docs/prompts/iron-s8.md`).** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
+**Status: LIVE for pupils since 2 Dec 2026 (Stage 5, PR #1112). Live races with the pit crew (Stage 6, PR #1128) and the arena games, solo and live (Stages 7 and 7b, PR #1129), followed on 3 Dec 2026 NZ: see the results sections at the end. Stage 8 (achievements, trophies, boards, the Garage, Salvage Hunt) followed the same day: see the Stage 8a, 8b and 8c results. All planned stages are built.** James asked for a heavy car racing game on 1 Dec 2026 and picked the name **Iron Thunder** (game id `iron`), 8 races a day, his 9 car ideas and "gold in every cup" as the big goal. Older-pupil route, card group `complex-maths`. Migration number when written: `20261201220900` (check again before Stage 2: `node scripts/migration-numbers.mjs`).
 
 **Iron Thunder** is a loud kart-style racing game with heavy cars: rally hatches, muscle cars, monster trucks and big rigs smashing round industrial tracks. Powerslide for flame boosts, nail the launch start, draft behind rivals, grab weapon crates and answer a maths question to arm a weapon.
 
@@ -368,3 +368,16 @@ Each stage checks the six "Runs well" rules (section 9) and writes the real numb
 - **Boards:** 🎮 Game boards → Iron Thunder: fastest Time Trial lap per track (`iron_board`), and the achievements board. Teacher Progress tab: "cups won" of 12.
 - **Also:** a live race's big place on the results screen is now among the racers (it showed the place among all 8 cars).
 - **Changed from the plan:** the 6 non-starter cars stay free. They have been free to pupils since Stage 5, and taking them away now would feel like a loss; the Garage (8b) sells looks only.
+
+## Stage 8b results (3 Dec 2026 NZ)
+
+- **Garage shop** (`shared/iron/garage.ts`, `src/games/iron/GarageShop.tsx`): 🛠️ Garage on the menu. 8 paint jobs (60 to 200 coins), 5 decals (40 to 120), 4 rims (80 to 150), 4 exhaust flames (120 to 250) and 4 horns (50): 2,700 coins for everything, about 3 weeks of 8 races a day. Each look is bought once and worn on any car; each car keeps its own set. A turntable (`garagePreview.ts`, three.js loaded only when the shop opens) shows the car as it races.
+- **In the race:** your car wears its looks (paint, decal on both sides, rims, flame colours); your horn honks on GO. Other cars, and classmates in live races, race as they come (not sent through the room).
+- **Server:** `buy` and `wear` actions (garage.ts `buyItem` / `wearItem`), saved by `iron_garage_save` only if the garage is unchanged since it was read and the coins are there (two taps can't spend twice). Migration `iron_garage_salvage` (`iron_progress.garage`, `iron_load` returns it). Checks folded into test 5. The preview takes `?coins=900`.
+
+## Stage 8c results (3 Dec 2026 NZ)
+
+- **Salvage Hunt** (`shared/iron/salvage.ts`, mode `salvage`): solo, 12 gold bolts round the track (placed by the seed, some out wide), 90 s on the clock. Crates still ask maths: a right answer adds 5 s (quick right 10 s, a plain roll 3 s, wrong nothing) instead of a weapon. Ends when the last bolt is found or the clock runs out. Coins 10 + 1 a bolt (+8 for all 12), points 4 for all 12 else 2; one of the day's 8. Saved as 1st only for every bolt (else 4th), so it doesn't hand out wins or podiums; no best race time.
+- **Measured:** the computer driver (racing line, not hunting) finds 1 to 5 bolts in 75 s, about one lap, so a pupil steering for them has to hunt: the clock was set to 90 s. A hunt replays in 5 to 40 ms.
+- **Look:** spinning gold nuts with a light beam, the HUD clock and 🔩 count, shouts on each bolt and each time bonus, the results headline in bolts.
+- **Tests:** folded into test 5 (the server replays a hunt to the same bolts and coins; right answers pushed the clock back; no weapon was armed). Iron still uses 4 of its 8.

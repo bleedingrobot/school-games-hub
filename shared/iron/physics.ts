@@ -20,6 +20,7 @@ import {
 } from './config';
 import type { Input } from './inputs';
 import { stepArena, type ArenaState, type Claim } from './arena';
+import { stepSalvage, type SalvageState } from './salvage';
 import { stepHazards } from './hazards';
 import { stepItems, type Arm, type Shot } from './items';
 import { placings } from './places';
@@ -132,6 +133,8 @@ export interface World {
   elim?: number;
   /** A live race (Stage 6, live.ts): what this device (or the server's replay) decides, and what comes from outside. */
   live?: LiveWorld;
+  /** Salvage Hunt (Stage 8c, salvage.ts): the gold bolts and the clock. */
+  salvage?: SalvageState;
 }
 
 /**
@@ -166,7 +169,7 @@ export type LiveEffect = readonly [0, number, number, number, 0 | 1, number, 0 |
 export type EventKind =
   | 'go' | 'launch-big' | 'launch-small' | 'stall' | 'slide-blue' | 'slide-orange' | 'boost-blue' | 'boost-orange'
   | 'pad' | 'nitro' | 'can' | 'slip-ready' | 'slip-boost' | 'bump' | 'scrape' | 'crash' | 'jump' | 'land' | 'tow'
-  | 'towed' | 'lap' | 'finish'
+  | 'towed' | 'lap' | 'finish' | 'bolt' | 'time'
   | 'crate' | 'ask' | 'arm' | 'fire' | 'hit' | 'slowed' | 'armour' | 'armour-pop' | 'boom' | 'bounce' | 'scramble' | 'mud'
   | 'hook' | 'girder-warn' | 'girder' | 'out' | 'hazard'
   | 'score' | 'life' | 'flag-take' | 'flag-drop' | 'flag-score';
@@ -726,6 +729,7 @@ export function step(w: World, inputs: readonly Input[]): RaceEvent[] {
     }
     stepItems(w, inputs, ev);
     if (w.arena) stepArena(w, ev);
+    if (w.salvage) stepSalvage(w, ev);
     if (w.elim !== undefined && w.elim < ELIMINATIONS.length && w.step - COUNTDOWN_STEPS === steps(ELIMINATIONS[w.elim])) eliminate(w, ev);
     // A bump can shove a car across a sample: find it again.
     for (const c of w.cars) {
