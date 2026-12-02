@@ -5,11 +5,11 @@ import { randomFromSeed } from '../space/random';
 import { } from './config';
 import { } from './facts';
 import { newStats, type FactStats } from './leitner';
-import { activeKeys, AutoPack, CHECK_QUESTIONS, LADDER, ladderProgress, pastYear6 } from './ladder';
+import { activeKeys, AutoPack, CHECK_QUESTIONS, LADDER, ladderProgress, pastYear6, PICTURE_ONLY_SKILLS, questionForKey } from './ladder';
 import { sameAnswer } from './banded';
 import { skillTinyLabel, TINY_LABEL_MAX } from './skillNames';
 import { } from './skillPacks';
-import { earlyFactsPack, EARLY_FACTS, solveSkip } from './skillPacks/earlyFacts';
+import { earlyFactsPack, EARLY_FACTS, LINE_FAMILY_NAMES, solveSkip } from './skillPacks/earlyFacts';
 import { } from './skillPacks/generatedKit';
 import { solveParts } from './focus';
 
@@ -60,6 +60,15 @@ describe('the early facts pack', () => {
   const keys = Object.values(EARLY_FACTS.families).flatMap((f) => f.keys);
 
   it('asks only correct questions, with a distinct right answer among the choices', () => {
+    // Tens-and-ones and number-line keys typed are real questions that read back to their key (James, 3 Dec 2026).
+    const pictureOnly = new Set(LADDER.filter((x) => PICTURE_ONLY_SKILLS.has(x.id)).flatMap((x) => x.keys));
+    for (const key of LINE_FAMILY_NAMES.flatMap((f) => EARLY_FACTS.families[f].keys)) {
+      const q = questionForKey(key, 1, randomFromSeed('line'))!;
+      expect(solveParts(q.parts), `${key}: ${q.parts.join(' ')}`).toEqual({ answer: q.answer, keys: [key] });
+      expect(q.parts.some((p) => /^[a-z]$/i.test(p)), `${key}: no lone letter`).toBe(false);
+      if (!pictureOnly.has(key)) expect(q.parts.includes(String(q.answer)) && q.answer === Number(/(\d+)$/.exec(key)![1]), `${key}: answer not shown`).toBe(false);
+    }
+    expect(questionForKey('pvregroup:s35', 1)!).toMatchObject({ parts: ['35', '=', '2', 'tens', 'and', '?', 'ones'], answer: 15 });
     for (const key of keys.filter((k) => !k.startsWith('oddeven:') && !LINE_KEY.test(k))) {
       for (let i = 0; i < 12; i++) {
         const q = pack.questionFor(key, 'focus', { multipleChoice: true });

@@ -442,6 +442,13 @@ export function focusPools(spec: FocusSpec, opts: LadderOptions = {}): Pools {
   return { focus, review: before.flatMap(keysOf).filter((k) => !mine.has(k)), stretch: [] };
 }
 
+/**
+ * Skills beside the ladder whose questions only make sense as the game's picture: placing or reading a point on a number
+ * line, counting out a set of berries, turning or cutting an array. Typed, the answer is on the screen ("Place 63 on the
+ * 100 line" = 63), so Century Club never asks them (James, 3 Dec 2026). Every other skill has a real typed question.
+ */
+export const PICTURE_ONLY_SKILLS: ReadonlySet<string> = new Set(['number-line-100', 'number-line-1000', 'count-out-10', 'count-out-20', 'arrays-turn', 'cut-arrays']);
+
 /** Which skill pack records a mastery key ("mul:7x8" → "times-tables"), or null if it isn't a ladder key. */
 export function packIdOfKey(key: string): 'times-tables' | 'early-facts' | 'add-sub' | 'division' | 'generated' | null {
   if (/^mul:\d+x\d+$/.test(key)) return 'times-tables';

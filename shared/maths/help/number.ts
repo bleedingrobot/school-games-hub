@@ -750,7 +750,50 @@ const estimate: Helper = (q) => {
 
 // ----------------------------------------------------------------
 
+/**
+ * Tens and ones typed from Lizard's Bundles and Pigeon's line (earlyFacts numLine): "47 = 3 tens and ? ones" (untie a ten),
+ * "23 sticks = ? bundles of ten and 3 sticks", "47 = ? tens and 7 ones", "4 tens and 7 ones = ?", the hundreds versions,
+ * "10 more than 47 = ?", "47 + 1 bundle of ten = ?" and "Nearest ten to 47 = ?".
+ */
+const tensOnesHelp: Helper = (q) => {
+  const text = q.parts.join(' ');
+  let m = /^(\d+) = (\d+) tens? and \? ones$/.exec(text);
+  if (m) {
+    const n = Number(m[1]), t = Math.floor(n / 10), o = n % 10;
+    return card('place-value', 'Untie one ten', `${n} is ${t} tens and ${o === 1 ? '1 one' : `${o} ones`}.`, `Untie one ten: ${t} tens becomes ${t - 1 === 1 ? '1 ten' : `${t - 1} tens`}, and that ten turns into 10 ones.`, `Now there ${o === 1 ? 'is 1 one' : `are ${o} ones`} and 10 more ones. How many ones is that? ?`);
+  }
+  m = /^(\d+) sticks = \? bundles of ten and (\d+) sticks?$/.exec(text);
+  if (m) {
+    const n = Number(m[1]), o = Number(m[2]);
+    return card('place-value', 'Bundles of ten', `Put the ${o === 1 ? 'loose stick' : `${o} loose sticks`} to one side: ${n} − ${o} = ${n - o}.`, `Count the rest in tens: 10, 20, 30...`, `How many tens make ${n - o}? ?`);
+  }
+  m = /^(\d+) = \? (tens|hundreds)(.*)$/.exec(text);
+  if (m) {
+    const n = Number(m[1]), size = m[2] === 'tens' ? 10 : 100, big = Math.floor(n / size) * size;
+    const rest = n - big;
+    return card('place-value', `Count the ${m[2]}`, ...(rest ? [`Take away the rest: ${n} − ${rest} = ${big}.`] : []), `Count in ${m[2]}: ${size}, ${size * 2}, ${size * 3}...`, `How many ${m[2]} make ${big}? ?`);
+  }
+  m = /^(\d+) (tens?|hundreds?),?( .*)? = \?$/.exec(text);
+  if (m) {
+    const places = [...text.matchAll(/(\d+) (hundreds?|tens?|ones?)/g)].map((x) => `${x[1]} ${x[2]}`);
+    return card('place-value', 'Put the places together', `Each place gets one digit: ${places.join(', ')}.`, 'Write the digits in order, biggest place first. A place with none gets a 0.', 'What number is it? ?');
+  }
+  const bundle = /^(\d+) ([+−]) 1 bundle of ten = \?$/.exec(text);
+  m = /^(10|100) (more|less) than (\d+) = \?$/.exec(text);
+  if (m || bundle) {
+    const size = m ? Number(m[1]) : 10, more = m ? m[2] === 'more' : bundle![2] === '+', n = Number(m ? m[3] : bundle![1]);
+    const place = size === 10 ? 'tens' : 'hundreds', have = Math.floor(n / size) % 10;
+    return card('place-value', `Only the ${place} change`, `${n} has ${have} ${have === 1 ? place.slice(0, -1) : place}.`, `${more ? 'One more' : 'One less'} ${size === 10 ? 'ten' : 'hundred'} makes how many ${place}? The other digits stay the same.`, 'What is the number now? ?');
+  }
+  m = /^Nearest (ten|hundred) to (\d+) = \?$/.exec(text);
+  if (m) {
+    const size = m[1] === 'ten' ? 10 : 100, n = Number(m[2]), low = Math.floor(n / size) * size;
+    return card('rounding', `Which ${m[1]} is closer?`, `${n} is between ${low} and ${low + size}.`, `Halfway is ${low + size / 2}. Halfway or more rounds up, less rounds down.`, `Which ${m[1]} is ${n} nearest to? ?`);
+  }
+  return null;
+};
+
 export const NUMBER_HELPERS: Helper[] = [
-  bonds, rounding, timesTens, splitTimes, placeValue, biggest, negCompare, countBig, mentalBig, missingBig, factors, remainders, squares, stepOf,
+  tensOnesHelp, bonds, rounding, timesTens, splitTimes, placeValue, biggest, negCompare, countBig, mentalBig, missingBig, factors, remainders, squares, stepOf,
   intSums, bedmas, signs, powerSums, pow10, repeated, primeFactors, primes, divisible, hcfLcm, estimate,
 ];
