@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { centuryArt } from '../century/art';
 import { CHEST_GAMES, chestGame, type ChestPick } from '../../shared/century/rewards';
 import { questKind } from '../../shared/quests/kinds';
 import { COIN_POUCH, questReward, type CoinGame, type QuestReward } from '../../shared/quests/rewards';
@@ -47,6 +48,7 @@ function gameOf(r: MyQuestReward): { name: string; card: string } | undefined {
 }
 
 const CHEST = { name: 'Century Chest', emoji: '🧰' };
+const CHEST_ART = centuryArt('chest-closed');
 
 /** A Century Chest: pick a game, then what it gives there. */
 function ChestCard({ reward, onUsed }: { reward: MyQuestReward; onUsed: () => void }) {
@@ -186,7 +188,7 @@ export function MyRewards({
             if (r.reward === 'chest') {
               return (
                 <li key={r.id} className="myrewards__card">
-                  <span className="myrewards__emoji" aria-hidden="true">{CHEST.emoji}</span>
+                  {CHEST_ART ? <img className="myrewards__chest" src={CHEST_ART} alt="" width={72} height={72} /> : <span className="myrewards__emoji" aria-hidden="true">{CHEST.emoji}</span>}
                   <strong>{CHEST.name}</strong>
                   <small>From your daily 100 in Century Club</small>
                   <ChestCard reward={r} onUsed={onChanged} />

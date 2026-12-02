@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { DAILY_GOAL } from '../../shared/century/config';
 import { fetchMyCentury, type MyCentury } from '../data/century';
+import { backdrop } from './art';
 import { Ring } from './Ring';
 import './banner.css';
 
@@ -20,7 +21,7 @@ export function CenturyBanner() {
   const done = answered >= DAILY_GOAL;
   const streak = me.stats?.streak ?? 0;
   return (
-    <Link to="/century" className="cc-banner" data-done={done || undefined}>
+    <Link to="/century" className="cc-banner" data-done={done || undefined} style={backdrop('home-strip', done ? 'rgba(120, 60, 0, 0.5)' : 'rgba(40, 20, 120, 0.5)')}>
       <Ring answered={answered} size={64} label={false} />
       <span className="cc-banner__text">
         <strong>Century Club</strong>

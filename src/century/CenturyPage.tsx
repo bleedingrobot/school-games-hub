@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabase';
 import { AchievementPop } from '../achievements/AchievementPop';
 import { useSound } from '../sound';
 import { TrophyWonLine } from '../trophies/TrophyWonLine';
+import { backdrop } from './art';
 import { Celebration } from './Celebration';
 import { HubButtons } from './HubButtons';
 import { Ring } from './Ring';
@@ -199,8 +200,9 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
     );
   }
 
+  const shownMode: Mode = screen.kind === 'set' || screen.kind === 'end' ? screen.set.mode : mode;
   return (
-    <div className="cc-window" data-mode={screen.kind === 'set' || screen.kind === 'end' ? screen.set.mode : mode}>
+    <div className="cc-window" data-mode={shownMode} style={backdrop(shownMode === 'speed' ? 'speed-sky' : 'chill-garden', shownMode === 'speed' ? 'rgba(20, 10, 70, 0.55)' : 'rgba(6, 40, 36, 0.5)')}>
       <div className="cc-sky" aria-hidden="true">
         {Array.from({ length: 14 }, (_, i) => (
           <span key={i} className="cc-rung" style={{ ['--i' as string]: i }} data-lit={answered >= (i + 1) * (DAILY_GOAL / 14) || undefined} />
