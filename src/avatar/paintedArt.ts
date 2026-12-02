@@ -68,6 +68,9 @@ export const TROPHY_ART: Record<string, string> = {
   'century-cup': 'century-cup',
   'century-legend': 'ladder-legend',
   'century-climber': 'hard-climber',
+  // Iron Thunder (docs/iron-trophies-art/config.json).
+  'iron-crown': 'iron-crown',
+  'iron-wrecking-crew': 'wrecking-crew',
 };
 
 /** Each early-years game's Garden Cup is `<game>-cup`. */
