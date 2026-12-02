@@ -9,14 +9,15 @@ describe('Class Live on Cloudflare (pilot)', () => {
   it('which games run on Cloudflare (set-time ones too), and what each game shows: every spot, or Glitches\' names and the dark', async () => {
     expect(edgeFor('any-teacher', 'ghost')).toBe(EDGE_EVERYONE);
     expect(edgeFor(EDGE_TEACHERS[0], 'ghost')).toBe(true);
-    expect([edgeFor(EDGE_TEACHERS[0], 'corners'), edgeFor('any-teacher', 'corners'), edgeFor(EDGE_TEACHERS[0], 'relay')]).toEqual([true, false, false]);
+    expect([edgeFor(EDGE_TEACHERS[0], 'shark'), edgeFor('any-teacher', 'shark'), edgeFor(EDGE_TEACHERS[0], 'relay')]).toEqual([true, false, false]);
+    expect(['corners', 'thrones', 'lava', 'crew'].map((a) => edgeFor('any-teacher', a))).toEqual([true, true, true, true]);
     const clock = pretendClock();
     const pc = pretendClass({ size: 4, seed: 5, clock, later: () => undefined });
     const cf = new EdgeRoom();
     const edge: EdgeServices = { allowed: () => false, positions: async () => cf.positions(), sync: async (_r, s) => cf.applySync(s, clock.now()), ticket: async () => ({ url: '', ticket: '' }) };
     const sv = { ...pc.services, edge };
-    for (const [activity, on] of [['ghost', true], ['corners', false]] as const) {
-      const room = memoryAutoRoom(pc.db, clock.now(), { activity, lengthMin: 2, min: 2, startsAt: clock.now() + 60_000, code: activity === 'ghost' ? '1111' : '2222' });
+    for (const [activity, on] of [['ghost', true], ['corners', true], ['shark', false]] as const) {
+      const room = memoryAutoRoom(pc.db, clock.now(), { activity, lengthMin: 2, min: 2, startsAt: clock.now() + 60_000, code: activity === 'ghost' ? '1111' : activity === 'corners' ? '2222' : '3333' });
       await classLiveStep(sv, pc.ids[0], { action: 'join', room });
       expect(pc.db.rooms.get(room)!.session.edge).toBe(on ? true : undefined);
     }

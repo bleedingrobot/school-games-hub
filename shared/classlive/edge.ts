@@ -31,13 +31,16 @@ export const EDGE_TEACHERS: readonly string[] = ['e5dfc120-92de-4a09-a3fa-acc400
  */
 export const EDGE_EVERYONE = true;
 
-/** Games whose positions run on Cloudflare for every teacher. */
-export const EDGE_LIVE: readonly string[] = ['ghost'];
+/**
+ * Games whose positions run on Cloudflare for every teacher. Four Corners, Musical Thrones, Floor is Lava and Glitches
+ * joined after full-class tests on 30 Nov and 2 Dec 2026 NZ (docs/plans/cloudflare-move/PLAN.md, C1).
+ */
+export const EDGE_LIVE: readonly string[] = ['ghost', 'corners', 'thrones', 'lava', 'crew'];
 /**
  * Games on trial: Cloudflare for EDGE_TEACHERS only (James, 27 Nov 2026 NZ: "might as well" move the other moving games,
  * class-testing each first). A game joins once its iPad and big screen talk to Cloudflare (useEdgeLink).
  */
-export const EDGE_TRIAL: readonly string[] = ['corners', 'shark', 'lava', 'thrones', 'crew', 'clash'];
+export const EDGE_TRIAL: readonly string[] = ['shark', 'clash'];
 
 /** Whether this teacher's new game of this activity runs its positions on Cloudflare. */
 export function edgeFor(teacher: string, activity: string): boolean {
