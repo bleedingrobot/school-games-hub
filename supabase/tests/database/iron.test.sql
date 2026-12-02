@@ -101,7 +101,7 @@ select is(pg_temp.race('0a', 101, 5, 5000) || pg_temp.race('0a', 102, 2, 4500) |
   'truesavedtruesavedtruesavedtruesavedtruesavedtruesavedtruesaved', 'races 2 to 8 are saved');
 select is(pg_temp.race('0a', 108, 1), 'truedone-today', 'the 9th race today is refused');
 select is(pg_temp.race('0a', 109, 1, 3900, true), 'truebest', '... unless the class has Unlimited today');
-select is(public.iron_load(pg_temp.id('0a')) - array['best', 'cups', 'run', 'guide', 'laps'], '{"coins": 111, "races": 9, "wins": 2, "podiums": 3, "today": 9}'::jsonb,
+select is(public.iron_load(pg_temp.id('0a')) - array['best', 'cups', 'run', 'guide', 'laps', 'garage'], '{"coins": 111, "races": 9, "wins": 2, "podiums": 3, "today": 9}'::jsonb,
   'coins, races, wins, podiums and today add up');
 select is((select sum(points_raw)::integer from public.game_points where player = pg_temp.id('0a') and game = 'iron'), 4 + 2 + 4 + 2 * 5 + 0,
   'points for the day''s 8 (4 a podium, 2 a race), none for the extra one');
@@ -109,7 +109,7 @@ select is(public.iron_reset_turns(pg_temp.id('0a')), 'Iron Thunder', 'Reset my t
 select is(public.iron_load(pg_temp.id('0a')) ->> 'today', '0', '... and today''s races go back to 0');
 
 -- ---- Stage 4: Chief, Grand Prix, Time Trial and Eliminator ----
-select is(public.iron_load(pg_temp.id('0b')) - array['coins', 'races', 'wins', 'podiums', 'best', 'today'],
+select is(public.iron_load(pg_temp.id('0b')) - array['coins', 'races', 'wins', 'podiums', 'best', 'today', 'garage'],
   '{"cups": {}, "run": null, "guide": false, "laps": {}}'::jsonb, 'a new pupil has no cups, no cup run, no guide and no laps');
 select is(public.iron_guide_done(pg_temp.id('0b')), true, 'Chief''s guided go can be marked done');
 select is(pg_temp.mode_race('0b', 201, '{"mode":"cup","expect":{"cup":"scrap","tier":0,"race":0},"run":{"cup":"scrap","tier":0,"race":1}}') ->> 'status',
