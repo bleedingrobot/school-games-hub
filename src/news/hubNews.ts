@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'potion-recipes-2026-12-03',
+    date: '2026-12-03',
+    emoji: '📜',
+    title: 'Potion Shop Recipes',
+    text: 'Own 10 of a potion-maker to unlock its Recipes. Little cauldrons get 8 times better!',
+    game: 'potion',
+  },
+  {
     id: 'iron-new-game-2026-12-02',
     date: '2026-12-02',
     emoji: '🏎️',

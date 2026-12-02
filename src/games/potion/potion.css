@@ -401,3 +401,19 @@
   .ps-guide--decor p { flex-basis: calc(100% - 70px); }
   .ps-guide--decor .ps-guide__buttons { flex-basis: 100%; justify-content: flex-end; }
 }
+
+/* Recipes (docs/plans/potion-upgrades/PLAN.md): a bar to the next one in each maker row, a gold button that sparkles when it can be bought. */
+.ps-recipe { margin-top: 0.3rem; display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; }
+.ps-recipe small { color: #f3dfa2; font-size: 0.8rem; }
+.ps-bar--recipe { height: 7px; }
+.ps-bar--recipe span { background: linear-gradient(90deg, #e0b84a, #ffe9a8); }
+.ps-btn--recipe { background: linear-gradient(180deg, #ffd977, #d89a2a); color: #3b2306; }
+.ps-recipe[data-ready] .ps-btn--recipe, .ps-spot__recipe { animation: ps-recipe-sparkle 1.4s ease-in-out infinite; }
+@keyframes ps-recipe-sparkle { 50% { box-shadow: 0 0 14px 3px rgba(255, 214, 102, 0.85); filter: brightness(1.15); } }
+.ps-spot__recipes { position: absolute; right: -0.6cqw; top: calc(-0.4cqw + clamp(0.75rem, 1.4cqw, 1.4rem) * 1.6); padding: 0.05em 0.35em; border-radius: 999px; background: #8a5a12; border: 2px solid #ffe08a;
+  font-size: clamp(0.7rem, 1.2cqw, 1.2rem); font-weight: 900; z-index: 4; }
+.ps-spot__recipe { position: absolute; left: 50%; bottom: 100%; translate: -50% -0.2rem; z-index: 6; white-space: nowrap; cursor: pointer; border: 2px solid #fff3c4;
+  border-radius: 999px; padding: 0.1em 0.6em; font: inherit; font-size: clamp(0.7rem, 1.2cqw, 1.2rem); font-weight: 900; color: #3b2306;
+  background: linear-gradient(180deg, #ffd977, #d89a2a); }
+.ps-spot[data-recipe] .ps-spot__art { filter: drop-shadow(0 0 0.8cqw rgba(255, 214, 102, 0.9)); }
+@media (prefers-reduced-motion: reduce) { .ps-recipe[data-ready] .ps-btn--recipe, .ps-spot__recipe { animation: none; } }

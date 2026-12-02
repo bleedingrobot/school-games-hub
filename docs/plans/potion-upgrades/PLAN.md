@@ -1,6 +1,6 @@
 # Potion Shop: maker Recipes (upgrades that keep the cheap makers useful)
 
-**Status (2 Dec 2026 NZ): plan only, nothing built. Waiting on James to say build.**
+**Status (3 Dec 2026 NZ): built. James picked the bigger Recipes on 2 Dec 2026 (not the x2/x3 version).** The voice line is recorded (`public/voice/potion/`); the scroll icon is an emoji for now.
 Game id `potion`. Rules in `shared/potion/` (config.ts, engine.ts), screen in `src/games/potion/PotionGame.tsx`.
 Simulator: `node scripts/potion-sim.mjs` (with Recipes) and `node scripts/potion-sim.mjs recipes=0` (as live today).
 
