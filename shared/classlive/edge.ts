@@ -44,6 +44,8 @@ export const EDGE_TRIAL: readonly string[] = [
   'shark', 'clash',
   // Games that don't move: only the room view goes through Cloudflare (C4, 2 Dec 2026 NZ).
   'jail', 'relay', 'stand', 'headsup', 'mural', 'stars', 'serpent', 'rocket', 'mingle',
+  // Class Showdown's room view (C7: James chose "Showdown only" 2 Dec 2026 NZ).
+  'showdown',
 ];
 
 /** Whether this teacher's new game of this activity runs its positions on Cloudflare. */
@@ -162,7 +164,8 @@ async function hmac(secret: string, text: string): Promise<string> {
   return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(text))));
 }
 
-export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number }
+/** `g`: the game the ticket is for. Missing means Class Live; 'sd' is Class Showdown (a room number means a different room in each). */
+export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number; g?: 'sd' }
 
 export async function makeTicket(secret: string, t: Ticket): Promise<string> {
   const body = b64url(enc.encode(JSON.stringify(t)));
@@ -170,13 +173,13 @@ export async function makeTicket(secret: string, t: Ticket): Promise<string> {
 }
 
 /** The ticket's holder, if it is ours, for this room and not expired. */
-export async function readTicket(secret: string, ticket: string, room: number, now: number): Promise<Ticket | null> {
+export async function readTicket(secret: string, ticket: string, room: number, now: number, game?: 'sd'): Promise<Ticket | null> {
   const [body, sig, extra] = ticket.split('.');
   if (!body || !sig || extra !== undefined || !secret) return null;
   if ((await hmac(secret, body)) !== sig) return null;
   try {
     const t = JSON.parse(new TextDecoder().decode(fromB64url(body))) as Ticket;
-    if (t.r !== room || typeof t.u !== 'string' || (t.k !== 'p' && t.k !== 't') || !(t.e > now)) return null;
+    if (t.g !== game || t.r !== room || typeof t.u !== 'string' || (t.k !== 'p' && t.k !== 't') || !(t.e > now)) return null;
     return t;
   } catch {
     return null;

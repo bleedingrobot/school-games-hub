@@ -15,6 +15,11 @@ import { actFrom, ControllerStage, type StageAct } from './ControllerStage';
 import { PayMeter, SEAM_NAME, SeamPicker, seamPay, seamRoom } from './SeamPicker';
 import './controller.css';
 import { pollEvery } from '../../lib/calls';
+import { useEdgeViewWith } from '../classlive/edgeLink';
+
+/** How often a pupil's iPad asks for the room (ms), and when Cloudflare pushes the room view (C7) and the socket is open. */
+const LOOK_MS = 2000;
+const PUSHED_LOOK_MS = 8000;
 
 type Q = { slot: number; parts: string[]; spoken: string; prompt?: string; choices?: number[]; choiceLabels?: string[]; input?: 'whole' | 'decimal'; maxLength?: number; golden: boolean };
 
@@ -73,25 +78,30 @@ export function Controller({ link, me, room: roomProp }: { link: ShowdownLink; m
   // The room comes from every reply, and a look every 2 seconds: each iPad listening to every change of the room row went
   // over Realtime's messages-per-second limit with a class of iPads, changes were dropped, and pupils were left waiting
   // after the round had ended (24 Nov 2026). The pupil's own row is still live (one message per change, to one iPad).
+  const pushAt = useRef(0);
+  const getTicket = useCallback(() => link.send({ action: 'edge', room }), [link, room]);
+  const pushed = useEdgeViewWith(room === null ? null : `sd:${room}`, getTicket, !!view?.edge, (v) => { pushAt.current = Date.now(); setView(v as RoomView); });
+  const lookMs = pushed ? PUSHED_LOOK_MS : LOOK_MS;
   useEffect(() => {
     if (room === null) return;
     const b = link.watchMe(room, me, setMine);
     let stop = false;
     // One look at a time, and a longer rest (with a random extra so a class doesn't come back together) after a failed one:
     // a slow database got a new look from every iPad before the last finished, and the pile-up crashed it (26 Nov 2026).
-    const look = () => link.send({ action: 'look', room }).then((out) => {
+    const look = () => { const sentAt = Date.now(); return link.send({ action: 'look', room }).then((out) => {
       if (out.status >= 500 || out.status === 429) return false;
       if (stop || out.status !== 200) return;
-      if (out.body.view) setView(out.body.view as RoomView);
+      // A view Cloudflare pushed while this look was on its way is newer.
+      if (out.body.view && pushAt.current <= sentAt) setView(out.body.view as RoomView);
       if (out.body.me) setMine(out.body.me as PlayerView);
-    });
-    const stopLooking = pollEvery(2000, look, { now: false });
+    }); };
+    const stopLooking = pollEvery(lookMs, look, { now: false });
     return () => {
       stop = true;
       stopLooking();
       b();
     };
-  }, [link, room, me]);
+  }, [link, room, me, lookMs]);
 
   const join = useCallback(async () => {
     if (joining.current) return;

@@ -78,6 +78,10 @@ describe('Class Live on Cloudflare (pilot)', () => {
     const tk = await makeTicket('sec', { r: 7, u: 'a', k: 'p', e: 5000 });
     expect(await readTicket('sec', tk, 7, 1000)).toMatchObject({ u: 'a', k: 'p' });
     expect([await readTicket('sec', tk, 8, 1000), await readTicket('other', tk, 7, 1000), await readTicket('sec', tk, 7, 6000), await readTicket('sec', `${tk}x`, 7, 1000)]).toEqual([null, null, null, null]);
+    // A Showdown ticket opens only a Showdown room, and a Class Live ticket only a Class Live one.
+    const sd = await makeTicket('sec', { r: 7, u: 'a', k: 'p', e: 5000, g: 'sd' });
+    expect([await readTicket('sec', sd, 7, 1000), await readTicket('sec', sd, 7, 1000, 'sd'), await readTicket('sec', tk, 7, 1000, 'sd')]).toEqual([null, expect.objectContaining({ g: 'sd' }), null]);
+    expect(edgeFor(EDGE_TEACHERS[0], 'showdown') && !edgeFor('any-teacher', 'showdown')).toBe(true);
 
     const room = new EdgeRoom();
     expect(room.move('a', 0.5, 0.5, 0)).toBe(false); // nothing synced yet

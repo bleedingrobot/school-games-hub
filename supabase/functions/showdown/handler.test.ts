@@ -8,7 +8,8 @@ import { memoryDb, memoryServices, type MemoryDb } from '../../../shared/showdow
 import { pretendClass, pretendClock, PRETEND_CLASS, PRETEND_TEACHER } from '../../../shared/showdown/pretendClass';
 import { makeQuestion, type FeedEvent } from '../../../shared/showdown/server';
 import { isUntimed } from '../../../shared/maths/untimed';
-import { makeHandler } from './handler';
+import { makeHandler, type Services } from './handler';
+import { EDGE_TEACHERS } from '../../../shared/classlive/edge';
 
 const T0 = 1_800_000_000_000;
 const ROOM4 = '00000000-0000-4000-8000-0000000000c4';
@@ -17,8 +18,8 @@ const ROOM5 = '00000000-0000-4000-8000-0000000000c5';
 function setup(db: MemoryDb = memoryDb({
   pupils: [{ id: 'ana', name: 'Ana', classId: ROOM4 }, { id: 'ben', name: 'Ben', classId: ROOM4 }, { id: 'cat', name: 'Cat', classId: ROOM5 }],
   teachers: { miss: [ROOM4], mr: [ROOM5] },
-}), clock = { t: T0 }) {
-  const services = { ...memoryServices(db, { now: () => clock.t, random: () => 0.5 }), userIdFor: async (token: string) => (token.startsWith('who:') ? token.slice(4) : null) };
+}), clock = { t: T0 }, extra: Partial<Services> = {}) {
+  const services = { ...memoryServices(db, { now: () => clock.t, random: () => 0.5 }), ...extra, userIdFor: async (token: string) => (token.startsWith('who:') ? token.slice(4) : null) };
   const handler = makeHandler(services);
   const send = async (body: object, who: string | null) => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -81,6 +82,31 @@ it("refuses another class's room, a pupil with no class, a teacher who doesn't t
   s.db.enabled = false;
   expect((await s.send({ action: 'ask', room }, 'ana')).body.code).toBe('off');
   expect((await s.send({ action: 'open', classId: ROOM4, mode: 'class' }, 'miss')).body.code).toBe('off');
+
+  // A Cloudflare room (C7): James's trial. Every save syncs the room view to the stub; tickets are the room's own people only.
+  const james = EDGE_TEACHERS[0];
+  const synced: { room: number; rv: unknown; rvn: unknown }[] = [];
+  const edge = {
+    up: async () => true,
+    sync: async (r: number, x: { rv?: unknown; rvn?: number }) => void synced.push({ room: r, rv: x.rv, rvn: x.rvn }),
+    ticket: async (r: number, who: string, kind: 'p' | 't') => ({ url: 'wss://edge.test/sd', ticket: `${r}:${who}:${kind}` }),
+  };
+  const e = setup(memoryDb({ pupils: [{ id: 'ana', name: 'Ana', classId: ROOM4 }, { id: 'cat', name: 'Cat', classId: ROOM5 }], teachers: { [james]: [ROOM4], miss: [ROOM4] } }), { t: T0 }, { edge });
+  const plain = await e.send({ action: 'open', classId: ROOM4, mode: 'class', edge: false }, james);
+  expect([plain.body.view, (await e.send({ action: 'edge', room: plain.body.room }, james)).body.code]).toEqual([expect.not.objectContaining({ edge: true }), 'not_edge']);
+  const opened = await e.send({ action: 'open', classId: ROOM4, mode: 'class' }, james);
+  const eroom = opened.body.room as number;
+  expect((opened.body.view as { edge?: boolean }).edge).toBe(true);
+  expect((await e.send({ action: 'edge', room: eroom }, 'ana')).body.code).toBe('not-yours'); // not joined yet
+  await e.send({ action: 'join' }, 'ana');
+  expect(synced).toHaveLength(1);
+  expect(synced[0]).toMatchObject({ room: eroom, rv: { edge: true, players: 1 } });
+  expect(typeof synced[0].rvn).toBe('number');
+  expect((await e.send({ action: 'edge', room: eroom }, 'ana')).body).toMatchObject({ ticket: `${eroom}:ana:p` });
+  expect((await e.send({ action: 'edge', room: eroom }, james)).body).toMatchObject({ ticket: `${eroom}:${james}:t` });
+  expect((await e.send({ action: 'edge', room: eroom }, 'cat')).body.code).toBe('not-yours');
+  // A teacher who isn't James stays on the school server.
+  expect(((await e.send({ action: 'open', classId: ROOM4, mode: 'class' }, 'miss')).body.view as { edge?: boolean }).edge).toBeUndefined();
 });
 
 it('refuses answers before the 4-second ring fills, while dazed and while paused, then lets them in', async () => {
