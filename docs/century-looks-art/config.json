@@ -21,7 +21,8 @@
   "portrait": "Glowing neon game vehicle portrait, one sleek hover-racer centred, three-quarter front view, big and clear, on a plain dark navy background with a soft gold glow behind it, painterly digital art, vivid colours, no text, no letters, no numbers. ",
   "mine": "Stylised hand-painted video game object, painterly brush strokes, strong gold highlights, dark outline, cartoony, made for a children's 3D game, no text. ",
   "item": "Bold bright 2D cartoon illustration of a plain inanimate object, thick clean dark outlines, flat candy colours with simple soft shading, chunky rounded toy-like shapes, cheerful kids TV animation look, no text. ",
-  "swirl": "Seamless glossy abstract pattern texture filling the whole picture edge to edge, flat, no perspective, no border. "
+  "swirl": "Seamless glossy abstract pattern texture filling the whole picture edge to edge, flat, no perspective, no border. ",
+  "kiwi": "Soft painted semi-realistic children's book illustration, warm natural colours, gentle shading, friendly, no text. "
  },
  "inbox": "~/dragon-art-inbox/century-looks",
  "picks": "docs/century-looks-art/picks.json",
@@ -70,8 +71,8 @@
   },
   {
    "name": "diamond-hat",
-   "style": "glossy",
-   "prompt": "A cute round brown kiwi bird standing facing right and waving one wing, wearing a tall shiny gold party hat with a pink pom-pom on top and a big white 100 printed on the hat. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "style": "kiwi",
+   "prompt": "A New Zealand kiwi bird standing facing right: a round pear-shaped body of shaggy brown hair-like feathers, a very long thin pale curved beak, sturdy legs, no visible wings, waving cheerfully, wearing a tall shiny gold party hat with a pink pom-pom on top and a big white 100 printed on the hat. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
    "size": [
     832,
     1024
@@ -226,7 +227,7 @@
   {
    "name": "archery-bow",
    "style": "item",
-   "prompt": "A golden longbow standing upright seen from the side, the curved belly bulging to the right, tips at the top and bottom, small ladder rungs along the limbs, no string. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "prompt": "A thin elegant golden longbow seen from the side: one smooth even curved arc of gold wood from the top tip to the bottom tip, the curve bulging to the right, the same thickness all the way along, tiny ladder-rung grooves along it, no string, no handle bulge, no gem, nothing in the middle. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
    "size": [
     512,
     1024
@@ -239,7 +240,7 @@
   {
    "name": "goblin-hero",
    "style": "sprite",
-   "prompt": "A small friendly hero in shiny golden armour and a flowing gold cape, glowing gently, standing ready. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "prompt": "A small friendly hero facing the viewer with a big smiling face clearly visible, rosy cheeks, wearing shiny golden armour, a golden helmet open at the front, and a flowing gold cape behind, standing ready, front view. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
    "size": [
     1024,
     1024
@@ -284,12 +285,12 @@
   {
    "name": "iron-stripe",
    "style": "industrial",
-   "prompt": "A square swatch of dark glossy car body panel with a bold gold ladder stripe painted across it, two gold rails with rungs. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "prompt": "A flat close-up of a dark glossy metal car body panel filling the whole square picture, with a bold gold ladder stripe painted straight down the middle: two gold rails with evenly spaced gold rungs. Only the flat panel, no wheels, no flames, no car, no background.",
    "size": [
     1024,
     1024
    ],
-   "kind": "cut",
+   "kind": "icon",
    "folder": "games/iron/art/paint/cars",
    "file": "century-stripe",
    "max": 256
@@ -311,7 +312,7 @@
   {
    "name": "mine-lamp",
    "style": "mine",
-   "prompt": "A golden miner's helmet lamp seen from the front and slightly above, a polished gold cup with a bright warm white bulb and a soft gold glow around the rim. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
+   "prompt": "A yellow miner's hard hat helmet seen from the front, with a big round shining golden headlamp fixed on the front of the helmet, bright warm white light in the lamp. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around.",
    "size": [
     1024,
     1024
