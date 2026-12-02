@@ -62,8 +62,8 @@ grant select on t_chest to authenticated;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select throws_ok($$ select public.use_quest_reward((select id from t_chest), '{"game":"chess","pick":"turns"}') $$, '22023', null, 'a chest gives turns only in a game with daily turns');
 select lives_ok($$ select public.use_quest_reward((select id from t_chest), '{"game":"diamond","pick":"coins"}') $$, 'a chest can become a Diamond Drop pouch');
-select is((select detail ->> 'amount' from public.quest_rewards where id = (select id from t_chest)), '75', '... of 75 coins, waiting for the game to open it');
 reset role;
+select is((select detail ->> 'amount' from public.quest_rewards where id = (select id from t_chest)), '75', '... of 75 coins, waiting for the game to open it');
 select is(public.century_turns_games(), array['dragon-maths', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles', 'goblinstorm', 'toonflap', 'marble', 'circuit', 'bonkers', 'neonjump', 'iron'],
   'the chest turns games are listed');
 
