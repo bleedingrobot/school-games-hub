@@ -511,3 +511,5 @@
   .ir-shop { grid-template-columns: 1fr; grid-template-rows: auto 13rem auto auto auto; padding-top: 4.4rem; }
   .ir-shop__car { grid-row: auto; min-height: 0; }
 }
+/* Century Club Ladder Stripe swatch (the painted one replaces it): gold rails with rungs. */
+.ir-shop__swatch--ladder { background: repeating-linear-gradient(90deg, #ffd23f 0 3px, transparent 3px 8px), linear-gradient(#ffd23f 0 4px, transparent 4px calc(100% - 4px), #ffd23f calc(100% - 4px)), #3a2a10; object-fit: cover; }

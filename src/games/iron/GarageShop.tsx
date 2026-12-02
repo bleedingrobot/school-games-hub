@@ -9,6 +9,10 @@ import { GARAGE, lookOf, type GarageItem, type GarageSlot, type GarageState } fr
 import { horn } from './audio';
 import { IronError, type GarageReply, type IronBackend } from './backend';
 import type { Turntable } from './garagePreview';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { LADDER_UNLOCK, ladderPicked, pickLadder, withLadder } from './ladderStripe';
+import { carArt } from './paintings';
 
 const TABS: { slot: GarageSlot; name: string; icon: string }[] = [
   { slot: 'paint', name: 'Paint', icon: '🎨' },
@@ -42,7 +46,12 @@ export function GarageShop({ backend, carId, coins, garage, soundOn, play, onSav
   const table = useRef<Turntable | null>(null);
   const car = carById(carId);
   const wearing = garage.wear[carId] ?? {};
-  const look = lookOf(garage, carId);
+  const days = useCenturyDays();
+  const [ladderOn, setLadderOn] = useState(ladderPicked);
+  const ladderOpen = hasUnlock(LADDER_UNLOCK, days ?? 0);
+  const ladder = ladderOn && ladderOpen;
+  const look = withLadder(lookOf(garage, carId), ladder);
+  const stripeArt = carArt('century-stripe');
 
   useEffect(() => {
     let alive = true;
@@ -53,7 +62,7 @@ export function GarageShop({ backend, carId, coins, garage, soundOn, play, onSav
       } catch {
         return; // No WebGL: the list still works.
       }
-      table.current.set(carId, lookOf(garage, carId));
+      table.current.set(carId, look);
     });
     return () => {
       alive = false;
@@ -128,6 +137,19 @@ export function GarageShop({ backend, carId, coins, garage, soundOn, play, onSav
             </li>
           );
         })}
+        {tab === 'decal' && (
+          <li className={`ir-shop__item${ladder ? ' is-worn' : ''}`}>
+            {stripeArt ? <img className="ir-shop__swatch" src={stripeArt} alt="" /> : <span className="ir-shop__swatch ir-shop__swatch--ladder" aria-hidden="true" />}
+            <span className="ir-shop__name">Ladder Stripe</span>
+            {!ladderOpen ? (
+              <CenturyLock unlock={LADDER_UNLOCK} />
+            ) : (
+              <button type="button" className={`ir-chip${ladder ? ' is-on' : ''}`} onClick={() => { play('click'); pickLadder(!ladderOn); setLadderOn(!ladderOn); }}>
+                {ladder ? '✓ On · take off' : `Wear on ${car.name}`}
+              </button>
+            )}
+          </li>
+        )}
       </ul>
       <p className="ir-modeinfo">Looks only: they never change how a car drives. Buy once, then wear it on any car. Horns honk on the start line.</p>
     </div>
