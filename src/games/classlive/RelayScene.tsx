@@ -1,6 +1,6 @@
 /**
- * Toon Flap Relay on the big screen (docs/RELAY-PLAN.md): the race header and clock, the race bar (every team's bird on
- * one track to the nest), one lane a team (each flyer's saved flaps played back a moment behind), effect toasts, Bella
+ * Toon Flap Relay on the big screen (docs/RELAY-PLAN.md): the race header and clock, the painted race track (relayTrack.ts:
+ * one sky lane a team, each bird played back a moment behind from its flyer's saved flaps), effect toasts, Bella
  * the commentator, the standings after each race and the finish. Bella only ever names team colours, never a pupil, and
  * never calls out a bump. The race runs on the server's clock: this asks the server (`onTick`) just after each deadline.
  */
@@ -11,10 +11,11 @@ import {
 import type { ScreenView } from '../../../shared/classlive/server';
 import type { ClassLiveSound } from './audio';
 import type { ClassLiveLink } from './link';
-import { drawLane, LanePlayer } from './relayDraw';
+import { LanePlayer } from './relayDraw';
+import { fxFrac, TRACK, TrackPainter, type TrackTeam } from './relayTrack';
+import { SKY } from '../../../shared/toonflap/config';
 import { relayLine } from './relayLines';
 import { FxIcon } from './RelayCard';
-import type { FlyerPose } from '../toonflap/art/art';
 
 type Person = ScreenView['people'][number];
 
@@ -31,18 +32,26 @@ export function RelayScene({ screen, game, clock, sound, say, onTick, over, onAg
   onAgain: () => void;
 }) {
   const t = screen.startedAt === null ? 0 : clock() - screen.startedAt;
+  const clockRef = useRef(clock);
+  clockRef.current = clock;
   const r = game.race;
+  // The track is one canvas drawn every frame without React; React only redraws the words (clock, tags) 4 times a second.
   const [, setFrame] = useState(0);
-  const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
+  const canvas = useRef<HTMLCanvasElement | null>(null);
   const players = useRef<LanePlayer[]>([]);
+  const painter = useRef<TrackPainter | null>(null);
   const raceKey = r ? `${r.n}:${r.seed}` : '';
   const seenRace = useRef('');
   if (seenRace.current !== raceKey) {
     seenRace.current = raceKey;
     players.current = [];
+    painter.current?.reset();
   }
   const gameRef = useRef(game);
   gameRef.current = game;
+  const namesRef = useRef<(id: string | undefined) => string | null>(() => null);
+  const startRef = useRef(screen.startedAt);
+  startRef.current = screen.startedAt;
 
   // Bella: a line at a time, the small ones skipped when she has just spoken.
   const saidAt = useRef(0);
@@ -55,45 +64,78 @@ export function RelayScene({ screen, game, clock, sound, say, onTick, over, onAg
     say(line, delay);
   };
 
-  // The lanes: one loop draws every team's lane.
   useEffect(() => {
-    if (over || !r) return;
+    if (over) return;
+    const id = window.setInterval(() => setFrame((f) => (f + 1) % 1_000_000), 250);
+    return () => window.clearInterval(id);
+  }, [over]);
+
+  // The track: every team's bird, played back a moment behind from its flyer's saved flaps (LanePlayer).
+  useEffect(() => {
+    if (over) return;
     let id = 0;
     let last = performance.now();
     const reduced = reducedMotion();
+    const tp = (painter.current ??= new TrackPainter());
     const loop = (ts: number) => {
       const dt = Math.min(0.25, (ts - last) / 1000);
       last = ts;
+      const cv = canvas.current;
       const g = gameRef.current;
       const race = g.race;
-      if (race) {
-        const base = relayCourse(race.n, race.seed);
-        g.teams.forEach((tm, i) => {
-          const cv = canvases.current[i];
-          if (!cv) return;
-          const lp = (players.current[i] ??= new LanePlayer());
-          const st = lp.update(base, tm.effects, tm.turn, tm.x, dt * 60);
-          const w = cv.clientWidth, h = cv.clientHeight;
-          if (!w || !h) return;
-          const k = Math.min(2, window.devicePixelRatio || 1);
-          if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) {
-            cv.width = Math.round(w * k);
-            cv.height = Math.round(h * k);
+      const w = cv?.clientWidth ?? 0, h = cv?.clientHeight ?? 0;
+      const c = cv && w && h ? cv.getContext('2d') : null;
+      if (cv && c) {
+        // Big screens are often 4K: 1.5x is plenty for a picture seen from across a classroom.
+        const k = Math.min(1.5, window.devicePixelRatio || 1);
+        if (cv.width !== Math.round(w * k) || cv.height !== Math.round(h * k)) {
+          cv.width = Math.round(w * k);
+          cv.height = Math.round(h * k);
+        }
+        c.setTransform(k, 0, 0, k, 0, 0);
+        const base = race ? relayCourse(race.n, race.seed) : null;
+        const nest = base?.nestX ?? 1;
+        const st = startRef.current;
+        const racing = !!race && race.endT === null && st !== null && clockRef.current() - st >= race.goT;
+        const fr = g.teams.map((tm, i) => {
+          let x = tm.x, height = 0.5, vy = 0, flying = false, dizzy = false;
+          if (base) {
+            const lp = (players.current[i] ??= new LanePlayer());
+            const s = lp.update(base, tm.effects, tm.turn, tm.x, dt * 60);
+            if (tm.turn) {
+              x = Math.max(tm.x, s.x);
+              height = Math.max(0, Math.min(1, s.y / SKY));
+              vy = s.vy;
+              flying = racing && s.mode !== 'hover';
+              dizzy = s.mode === 'hover' && s.hover === 'bump';
+            }
+            if (lp.lastEvent === 'bump') dizzy = true;
+            lp.lastEvent = null;
           }
-          const c = cv.getContext('2d');
-          if (!c) return;
-          c.setTransform(k, 0, 0, k, 0, 0);
-          const pose: FlyerPose = st.mode === 'hover' && st.hover === 'bump' ? 'dizzy' : tm.finishT !== null ? 'cheer' : st.vy > 1.5 ? 'up' : 'glide';
-          drawLane(c, { course: lp.course ?? base, effects: tm.effects, state: st, w, h, time: ts / 1000, colour: TEAM_WORDS[tm.colour].colour, reduced, own: false, pose });
+          return { tm, frac: tm.finishT !== null ? 1 : Math.min(1, x / nest), height, vy, flying, dizzy };
         });
+        const best = Math.max(0, ...fr.map((f) => f.frac));
+        const leaders = fr.filter((f) => f.frac === best);
+        const teams: TrackTeam[] = fr.map((f) => ({
+          name: TEAM_WORDS[f.tm.colour].name,
+          colour: TEAM_WORDS[f.tm.colour].colour,
+          frac: f.frac,
+          height: f.height,
+          vy: f.vy,
+          flying: f.flying,
+          dizzy: f.dizzy,
+          atNest: f.tm.finishT !== null,
+          leader: best > 0.03 && leaders.length === 1 && leaders[0] === f,
+          flyer: f.tm.turn ? namesRef.current(f.tm.turn.flyer) : null,
+          effects: fxFrac(f.tm.effects, nest),
+        }));
+        tp.draw(c, w, h, ts / 1000, dt, teams, reduced);
       }
-      setFrame((f) => (f + 1) % 1_000_000);
       id = requestAnimationFrame(loop);
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [over, raceKey, game.teams.length]);
+  }, [over]);
 
   // Ask the server to move the game on just after each deadline (and now and then while a race is on).
   const deadline = relayDeadline(game, screen.startedAt) ?? 4000;
@@ -181,6 +223,7 @@ export function RelayScene({ screen, game, clock, sound, say, onTick, over, onAg
   const byId = useMemo(() => new Map(screen.people.map((p) => [p.id, p] as [string, Person])), [screen.people]);
   // The screen's names are already the live names (shared/liveNames.ts once PR #868 lands): shown as they come.
   const flyerName = (id: string | undefined) => (screen.showNames && id ? (byId.get(id)?.name ?? null) : null);
+  namesRef.current = flyerName;
   const standings = r?.standings ?? null;
   const n = game.teams.length;
 
@@ -194,42 +237,27 @@ export function RelayScene({ screen, game, clock, sound, say, onTick, over, onAg
         {raceLeft !== null && <div className={`tr-head__clock ${raceLeft <= 10 ? 'is-low' : ''}`} role="timer">{Math.floor(raceLeft / 60)}:{String(raceLeft % 60).padStart(2, '0')}</div>}
       </header>
 
-      {r && (
-        <div className="tr-bar" aria-label="Race to the nest">
-          <div className="tr-bar__track" />
-          <span className="tr-bar__nest" aria-hidden="true">🪺</span>
-          {game.teams.map((tm, i) => (
-            <span key={i} className="tr-bar__bird" style={{ left: `${Math.min(100, (tm.x / nestX) * 100)}%`, background: TEAM_WORDS[tm.colour].colour, top: `${((i + 0.5) / n) * 100}%` }}>🐦</span>
-          ))}
-        </div>
-      )}
-
-      <div className={`tr-lanes tr-lanes--${n}`}>
+      <div className="tr-track" aria-label="Race to the nest">
+        <canvas ref={canvas} className="tr-track__canvas" />
         {game.teams.map((tm, i) => {
           const tw = TEAM_WORDS[tm.colour];
           const turn = tm.turn;
           const left = turn ? Math.max(0, Math.ceil((TURN_STEPS - turn.at) / 60)) : null;
-          const live = tm.effects.filter((e) => e.x1 >= tm.x && e.kind !== 'clear');
           const place = standings ? standings.indexOf(i) + 1 : null;
+          const top = `${(TRACK.top + ((i + 0.5) * (TRACK.bottom - TRACK.top)) / n) * 100}%`;
           return (
-            <section key={i} className={`tr-lane ${tm.finishT !== null ? 'tr-lane--nest' : ''}`} style={{ ['--team' as string]: tw.colour }} aria-label={`${tw.name} team`}>
-              <canvas ref={(el) => { canvases.current[i] = el; }} className="tr-lane__canvas" />
-              <div className="tr-lane__tag">
-                <b>{tw.name}</b>
-                {flyerName(turn?.flyer) && <span className="tr-lane__who">🐦 {flyerName(turn?.flyer)}</span>}
-                {left !== null && phase === 'race' && <span className={`tr-lane__left ${left <= 5 ? 'is-low' : ''}`}>{left}s</span>}
-                {tm.finishT !== null && <span className="tr-lane__done">🪺 At the nest!</span>}
-                {place !== null && <span className="tr-lane__place">{place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : `#${place}`}</span>}
-              </div>
-              {live.length > 0 && (
-                <div className="tr-lane__fx">{live.slice(-4).map((e) => <span key={e.id} className={`tr-chip ${isTrouble(e.kind) ? 'tr-chip--bad' : ''}`}><FxIcon kind={e.kind} /></span>)}</div>
-              )}
-              {toasts.filter((x) => x.team === i).map((x) => (
-                <div key={x.key} className={`tr-toast ${x.bad ? 'tr-toast--bad' : ''}`}>{x.kind && <FxIcon kind={x.kind} />} {x.text}</div>
-              ))}
-            </section>
+            <div key={i} style={{ top, ['--team' as string]: tw.colour }} className={`tr-tag ${tm.finishT !== null ? 'tr-tag--nest' : ''}`} aria-label={`${tw.name} team`}>
+              <b>{tw.name}</b>
+              <span className="tr-tag__row">
+                {place !== null && <span className="tr-tag__place">{place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : `#${place}`}</span>}
+                {tm.finishT !== null ? <span className="tr-tag__done">🪺 Home!</span> : left !== null && phase === 'race' && <span className={`tr-tag__left ${left <= 5 ? 'is-low' : ''}`}>⏱ {left}s</span>}
+              </span>
+            </div>
           );
         })}
+        {toasts.map((x) => (
+          <div key={x.key} style={{ top: `${(TRACK.top + ((x.team + 0.5) * (TRACK.bottom - TRACK.top)) / n) * 100}%` }} className={`tr-toast ${x.bad ? 'tr-toast--bad' : ''}`}>{x.kind && <FxIcon kind={x.kind} />} {x.text}</div>
+        ))}
       </div>
 
       {!over && (phase === 'ready' || phase === 'count') && (

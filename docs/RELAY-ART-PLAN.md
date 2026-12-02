@@ -14,7 +14,11 @@ Style: *bold storybook illustration, rich colour, warm light, painterly digital 
 |---|---|---|---|
 | `relay/back` | scene | 1536 × 864 | backdrop behind the lanes (big screen) and the helpers' iPads |
 | `pick/relay` | scene | 1536 × 864 | Class Live picker card, setup card, How to play |
-| `relay/bunting` | cut | 1536 × 256 | the flags along the top of every lane (`relayDraw.ts`), repeated sideways |
+| `relay/bunting` | cut | 1536 × 256 | the flags along the top of the flyer's iPad lane (`relayDraw.ts`), repeated sideways |
+| `relay/race-wide` | scene | 2048 × 1280 | the big screen race track (`relayTrack.ts`, 2 Dec 2026): sky course, start pole left, nest tree right, open middle |
+| `relay/bird` + tints `bird-red`, `-blue`, `-green`, `-yellow`, `-purple`, `-orange` | cut | 384 | each team's bird on the big screen track (painted white, recoloured by the `tints` in config.json) |
+| `relay/nest` | cut | 512 | the nest at the end of each lane |
+| `relay/cloud` | cut | 768 | clouds drifting across the big screen |
 | `relay/fx-shield`, `-wide`, `-slow`, `-tailwind`, `-magnet`, `-ghost`, `-mini`, `-clear` | cut | 512 | the 8 perks (`FxIcon`: iPad buttons, lane chips, toasts, How it works) |
 | `relay/fx-wind`, `-fog`, `-wall`, `-narrow` | cut | 512 | the 4 troubles |
 
