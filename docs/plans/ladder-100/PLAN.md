@@ -26,7 +26,7 @@ Working name **Ladder 100**, id `ladder100`. Migration numbers come from `node s
 
 | Question | My recommendation | James chose |
 |---|---|---|
-| How the 100 works for younger or slower kids | 100 for everyone, with smaller rewards at 25, 50 and 75 | (question card open) |
+| How the 100 works for younger or slower kids | 100 for everyone, with smaller rewards at 25, 50 and 75 | 100 with 25/50/75 checkpoints (2 Dec 2026) |
 | Do wrong answers count towards the 100? | Yes, every honest answer counts. Very fast wrong guesses (under 0.8 s, 3 in a row) don't count and lock the pad for a second, like Training. | my pick |
 | Can kids keep going after 100? | Yes, up to 200 a day. 150 and 200 give "Extra mile" badges but no extra chest. | my pick |
 | Streaks: which days count? | School days (Mon to Fri), like Hard workers. A weekend 100 gives a Weekend badge and doesn't break or need the streak. | my pick |
