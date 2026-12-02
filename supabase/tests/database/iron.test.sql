@@ -129,7 +129,7 @@ select is(pg_temp.mode_race('0b', 205, '{"mode":"trial","trial":{"track":"testya
 select is(public.iron_trial_ghost(pg_temp.id('0b'), 'testyard'), '{"lap":800,"setup":{"track":"testyard"},"inputs":"abc"}'::jsonb,
   '... and the ghost stays the best lap');
 select is(pg_temp.mode_race('0b', 206, '{"mode":"elim"}', 1000) ->> 'status', 'saved', 'an Eliminator race is saved');
-select is((select string_agg(pg_temp.mode_race('0e', 300 + i, jsonb_build_object('mode', m), 1000) ->> 'status', ',')
+select is((select string_agg(pg_temp.mode_race('0e', (300 + i)::integer, jsonb_build_object('mode', m), 1000) ->> 'status', ',')
            from unnest(array['derby', 'ffa', 'flag']) with ordinality x(m, i)), 'saved,saved,saved', 'the arena games are saved (20261203075511_iron_arena.sql)');
 select is(public.iron_load(pg_temp.id('0e')) ->> 'best', '0', '... and don''t change the best race time');
 select is(jsonb_build_object('laps', public.iron_load(pg_temp.id('0b')) -> 'laps', 'guide', public.iron_load(pg_temp.id('0b')) -> 'guide'),
