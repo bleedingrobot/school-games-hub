@@ -45,6 +45,10 @@ export interface Island {
   breeze: boolean;
   /** Today: turns left and chunks left in the drift. */
   turnsLeft: number;
+  /** A Century Chest Double Turns Day: the NZ day number its extra turns were added (once), and how many of them are
+   * still unspent (they are the last turns used, and earn no hub points). Missing: none. */
+  doubledDay?: number;
+  bonusLeft?: number;
   driftLeft: number;
   /** Sky Races today (shared/isles/race.ts): races started, races won, classmates raced (island ids), times this
    * island was challenged by classmates, and the turn of the last race (one race a turn; -1 for none yet). */
@@ -206,6 +210,9 @@ export function newIsland(): Island {
  * `classMiddle` is the middle spot count of the class's islands: an island under SMALL_ISLAND (0.7) of it gets an
  * extra chunk, so a late joiner can catch up.
  */
+/** Is the turn about to be taken one of a Double Turns Day's extra ones (the normal turns are used first)? */
+export const isExtraTurn = (island: Island): boolean => (island.bonusLeft ?? 0) > 0 && island.turnsLeft <= (island.bonusLeft ?? 0);
+
 export function newDay(island: Island, daysSince: number, classMiddle: number): Island {
   const days = Math.max(1, daysSince);
   const turnsLeft = Math.min(MOST_TURNS_SAVED, island.turnsLeft + TURNS_PER_DAY * days);
@@ -213,7 +220,8 @@ export function newDay(island: Island, daysSince: number, classMiddle: number): 
   const telescope = owns(island, 'telescope') ? 1 : 0;
   const most = MOST_DRIFT_SAVED + small + telescope;
   const driftLeft = Math.min(most, island.driftLeft + (DRIFT_PER_DAY + telescope) * days + small);
-  return { ...island, turnsLeft, driftLeft, racesToday: 0, winsToday: 0, racedWith: [], challengedToday: 0 };
+  const { bonusLeft: _bonus, ...rest } = island;
+  return { ...rest, turnsLeft, driftLeft, racesToday: 0, winsToday: 0, racedWith: [], challengedToday: 0 };
 }
 
 // --- Collect (no luck) -----------------------------------------------------------------------------------------------
@@ -377,7 +385,7 @@ function endOfTurn(island: Island, random: () => number) {
     }
   }
 
-  return { island: { ...next, turn: next.turn + 1, turnsLeft: Math.max(0, next.turnsLeft - 1) }, arrived, weather, weatherAmount };
+  return { island: { ...next, turn: next.turn + 1, turnsLeft: Math.max(0, next.turnsLeft - 1), ...(isExtraTurn(next) ? { bonusLeft: (next.bonusLeft ?? 0) - 1 } : {}) }, arrived, weather, weatherAmount };
 }
 
 // --- A whole turn ----------------------------------------------------------------------------------------------------

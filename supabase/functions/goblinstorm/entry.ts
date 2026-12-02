@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import { freshSave, nzDay, type KeptRun, type Save } from '../../../shared/goblinstorm/server';
+import { isDoubleFor } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
@@ -34,13 +35,13 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<T |
 }
 
 /** The pupil's class settings (the switch and Unlimited today), or null if they can't be read. */
-async function settings(player: string): Promise<{ goblinstorm_enabled?: boolean; unlimited_days?: unknown } | null> {
+async function settings(player: string): Promise<{ goblinstorm_enabled?: boolean; unlimited_days?: unknown; double_days?: unknown } | null> {
   const { data, error } = await admin.rpc('settings_of', { player }).maybeSingle();
   if (error || !data) {
     console.error(`goblinstorm: settings failed (${error?.code ?? 'none'})`);
     return null;
   }
-  return data as { goblinstorm_enabled?: boolean; unlimited_days?: unknown };
+  return data as { goblinstorm_enabled?: boolean; unlimited_days?: unknown; double_days?: unknown };
 }
 
 Deno.serve(
@@ -56,6 +57,10 @@ Deno.serve(
       // "Unlimited today" is on while the class's unlimited_days names today's NZ date for this game.
       const days = (await settings(player))?.unlimited_days;
       return !!days && typeof days === 'object' && (days as Record<string, unknown>).goblinstorm === nzDay(Date.now());
+    },
+    async double(player) {
+      // A Century Chest Double Turns Day: twice the normal runs today (an unlimited day beats it).
+      return isDoubleFor((await settings(player))?.double_days, 'goblinstorm');
     },
     async mathsContext(player): Promise<MathsContext | null> {
       const { data, error } = await admin.rpc('space_maths_context', { player });

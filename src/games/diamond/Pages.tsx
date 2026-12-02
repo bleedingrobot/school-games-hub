@@ -46,9 +46,10 @@ const sharePercent = Math.round(REPLAY_COIN_SHARE * 100);
 
 // ————————————————————————————————————— Level end —————————————————————————————————————
 
-export function LevelEnd({ ended, unlimited = false, onShop, onAgain, onMap, againLabel }: {
+export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, againLabel }: {
   ended: Ended;
   unlimited?: boolean;
+  double?: boolean;
   onShop: () => void;
   onAgain: () => void;
   onMap: () => void;
@@ -125,8 +126,8 @@ export function LevelEnd({ ended, unlimited = false, onShop, onAgain, onMap, aga
         )}
         {r.questions > 0 && <p>Hold on! questions: you held on {r.held} of {r.questions} times.</p>}
         {r.freeBoost && <p>A mystery sack gave you a free {BOOSTS.find((b) => b.id === r.freeBoost)?.name} for your next level.</p>}
-        {ended.newLevel && r.level < LAST_LEVEL && !unlimited && <p>Level {r.level + 1} opens tomorrow. You can replay any level you’ve passed for stars, gems and coins.</p>}
-        {ended.newLevel && cavern && r.level < LAST_LEVEL + 10 && !unlimited && <p>Cavern {r.level - LAST_LEVEL + 1} opens tomorrow. You can replay any cavern you’ve passed to hunt for more monsters.</p>}
+        {ended.newLevel && r.level < LAST_LEVEL && !unlimited && !(double && (ended.player.newLevelCount ?? 1) < 2) && <p>Level {r.level + 1} opens tomorrow. You can replay any level you’ve passed for stars, gems and coins.</p>}
+        {ended.newLevel && cavern && r.level < LAST_LEVEL + 10 && !unlimited && !(double && (ended.player.caves?.newCount ?? 1) < 2) && <p>Cavern {r.level - LAST_LEVEL + 1} opens tomorrow. You can replay any cavern you’ve passed to hunt for more monsters.</p>}
         {ended.points > 0 && <p>+{ended.points} {ended.points === 1 ? 'point' : 'points'} for the hub.</p>}
         {ended.earned.length > 0 && (
           <p className="dd-earned" role="status">New claw looks for you (in the Shop): {ended.earned.map((id) => itemOf(id)?.name ?? id).join(', ')}!</p>

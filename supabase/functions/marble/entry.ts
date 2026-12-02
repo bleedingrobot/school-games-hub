@@ -6,7 +6,7 @@ import { parseFocus } from '../../../shared/maths/focus';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import type { Question } from '../../../shared/maths/skillPack';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
-import { isUnlimitedFor } from '../../../shared/unlimited';
+import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { stamper } from '../_shared/stamp';
@@ -65,8 +65,8 @@ Deno.serve(
         console.error(`marble: runs today failed (${count.error?.code ?? 'none'})`);
         return null;
       }
-      const days = (settings.data as { unlimited_days?: unknown } | null)?.unlimited_days;
-      return { runs: count.data, unlimited: isUnlimitedFor(days, 'marble') };
+      const row = settings.data as { unlimited_days?: unknown; double_days?: unknown } | null;
+      return { runs: count.data, unlimited: isUnlimitedFor(row?.unlimited_days, 'marble'), double: isDoubleFor(row?.double_days, 'marble') };
     },
     async settings(player): Promise<MarbleSettings | null> {
       // The switches of this student's class (or their school's default if they have no class).

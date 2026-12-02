@@ -31,13 +31,13 @@ function layerLook(level: number): string {
 }
 
 /** Where a pupil stands on one level or cavern. */
-export function levelState(player: Player, now: Date, unlimited: boolean, n: number) {
+export function levelState(player: Player, now: Date, unlimited: boolean, n: number, double = false) {
   if (isCavern(n)) {
-    const open = cavernsOpen(player, now, unlimited);
+    const open = cavernsOpen(player, now, unlimited, double);
     const deepest = FIRST_CAVERN - 1 + (player.caves?.deepest ?? 0);
     return { passed: digOpen(player) && n <= deepest, isNext: n === open.next, nextOpen: open.nextOpen, stars: player.caves?.stars[n - FIRST_CAVERN] ?? 0 };
   }
-  const open = levelsOpen(player, now, unlimited);
+  const open = levelsOpen(player, now, unlimited, double);
   return { passed: n <= player.deepest, isNext: n === open.next, nextOpen: open.nextOpen, stars: player.stars[n - 1] ?? 0 };
 }
 
@@ -54,6 +54,7 @@ export function LevelMap({
   player,
   now,
   unlimited = false,
+  double = false,
   selected,
   onSelect,
   onOpen,
@@ -69,6 +70,7 @@ export function LevelMap({
   now: Date;
   /** The teacher's switch: the next new level is open even after one today. */
   unlimited?: boolean;
+  double?: boolean;
   selected: number;
   onSelect: (level: number) => void;
   onOpen: (b: MapButton) => void;
@@ -93,10 +95,10 @@ export function LevelMap({
     setTab(t);
     // Choose the level a pupil most likely wants on that tab: the next one, else the deepest passed.
     if (t === 'dig') {
-      const open = cavernsOpen(player, now, unlimited);
+      const open = cavernsOpen(player, now, unlimited, double);
       onSelect(open.next ?? FIRST_CAVERN - 1 + Math.max(1, player.caves?.deepest ?? 1));
     } else {
-      const open = levelsOpen(player, now, unlimited);
+      const open = levelsOpen(player, now, unlimited, double);
       onSelect(open.next ?? Math.max(1, player.deepest));
     }
   };
@@ -110,7 +112,7 @@ export function LevelMap({
   }, [selected, tab]);
   const settingsRef = useRef<HTMLDetailsElement>(null);
   const trail = useRef<[number, number][]>([]);
-  const sel = levelState(player, now, unlimited, selected);
+  const sel = levelState(player, now, unlimited, selected, double);
   const canPlay = sel.passed || (sel.isNext && sel.nextOpen);
   const why = sel.isNext && !sel.nextOpen ? `${levelName(selected)} opens tomorrow.` : !canPlay ? `${levelName(selected)} is still locked.` : '';
 
@@ -124,7 +126,7 @@ export function LevelMap({
 
   const chamber = (spec: LevelSpec) => {
           const n = spec.level;
-          const st = levelState(player, now, unlimited, n);
+          const st = levelState(player, now, unlimited, n, double);
           const passed = st.passed;
           const isNext = st.isNext;
           const locked = !passed && !isNext;

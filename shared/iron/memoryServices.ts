@@ -12,6 +12,7 @@ import { seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import type { CupRun, CupsWon } from './cups';
 import { RACES_A_DAY, nzDay } from './game';
+import { turnsToday } from '../unlimited';
 import type { RaceSetup } from './race';
 import type { Ghost, LiveRow, LiveServices, RaceExtras } from '../../supabase/functions/iron/handler';
 import { isArenaMode } from './arena';
@@ -27,6 +28,8 @@ export interface MemoryOptions {
   coins?: number;
   enabled?: boolean;
   unlimited?: boolean;
+  /** A Double Turns Day: twice the 8 races. */
+  double?: boolean;
   /** Races already finished today. */
   today?: number;
   now?: () => number;
@@ -64,7 +67,7 @@ interface Progress {
 /** Shaped like the function's `Services` (supabase/functions/iron/handler.ts), with what was saved to look at. */
 export function memoryServices(opts: MemoryOptions = {}) {
   const now = opts.now ?? (() => Date.now());
-  const switches = { enabled: opts.enabled ?? true, unlimited: opts.unlimited ?? false };
+  const switches = { enabled: opts.enabled ?? true, unlimited: opts.unlimited ?? false, double: opts.double ?? false };
   const progress: Record<string, Progress> = {};
   const races: Record<string, { setup: RaceSetup; questions: Question[]; answered: Record<string, { value: number; right: boolean; quick: boolean }> }> = {};
   const saved = new Set<number>();
@@ -243,7 +246,7 @@ export function memoryServices(opts: MemoryOptions = {}) {
         const run = p.run;
         if (!run || run.cup !== x.expect.cup || run.tier !== x.expect.tier || run.race !== x.expect.race) return { status: 'stale' as const, today: p.today, coins: p.coins };
       }
-      if (p.today >= RACES_A_DAY && !r.unlimited) return { status: 'done-today' as const, today: p.today, coins: p.coins };
+      if (p.today >= turnsToday(RACES_A_DAY, switches.double) && !r.unlimited) return { status: 'done-today' as const, today: p.today, coins: p.coins };
       saved.add(r.seed);
       const extra = p.today >= RACES_A_DAY;
       p.today++;

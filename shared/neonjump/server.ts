@@ -35,6 +35,7 @@ import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { addRun, buyLook, emptyProgress, levelOpen, nextStep, opensTomorrow, replayBitsLeft, wearLook, type LookSlot, type Progress, type Unlocks } from './collection';
+import { turnsToday } from '../unlimited';
 import { POINT_RUNS_A_DAY, POINTS, RUNS_A_DAY, SIGN_SECONDS, STEPS_PER_SECOND } from './config';
 import { decodeInputs, medalFor, replayRun, scoreRun, type Medal, type Score } from './engine';
 import { buildCourse, levelById, levelByN, type Course } from './levels';
@@ -53,6 +54,8 @@ export interface Settings {
   maths: boolean;
   /** "Unlimited today" for Neon Jump (isUnlimitedFor(unlimited_days, 'neonjump')): the next level opens straight away. */
   unlimited?: boolean;
+  /** A Century Chest Double Turns Day: two new levels and twice the goes today (never set on an unlimited day). */
+  double?: boolean;
 }
 
 export interface MathsContext {
@@ -135,6 +138,8 @@ export interface LoadReply {
   enabled: boolean;
   maths: boolean;
   unlimited: boolean;
+  /** A Double Turns Day: two new levels and twice the goes today. */
+  double?: boolean;
   progress: Progress;
   /** The NZ day (YYYY-MM-DD). */
   today: string;
@@ -142,7 +147,7 @@ export interface LoadReply {
   nextStep: string;
   /** Finishes left today that still earn hub points, and bits replays can still bank today. */
   pointRunsLeft: number;
-  /** Goes left today (null: Unlimited today). */
+  /** Goes left today (twice as many on a Double Turns Day; null: Unlimited today). */
   goesLeft: number | null;
   bitsLeftToday: number;
 }
@@ -266,11 +271,12 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
     const [settings, saved, runs] = await Promise.all([services.settings(player), services.load(player), services.runsToday(player, day)]);
     if (!settings || saved === 'busy' || runs === 'busy') return busy();
     const unlimited = settings.unlimited === true;
+    const double = !unlimited && settings.double === true;
     const reply: LoadReply = {
-      enabled: settings.enabled, maths: settings.maths, unlimited, progress: saved.progress, today: day,
-      opensTomorrow: opensTomorrow(saved.progress, day, unlimited), nextStep: nextStep(saved.progress, day, unlimited),
+      enabled: settings.enabled, maths: settings.maths, unlimited, double, progress: saved.progress, today: day,
+      opensTomorrow: opensTomorrow(saved.progress, day, unlimited, double), nextStep: nextStep(saved.progress, day, unlimited, double),
       pointRunsLeft: Math.max(0, POINT_RUNS_A_DAY - runs.finished), bitsLeftToday: replayBitsLeft(saved.progress, day),
-      goesLeft: unlimited ? null : Math.max(0, RUNS_A_DAY - runs.started),
+      goesLeft: unlimited ? null : Math.max(0, turnsToday(RUNS_A_DAY, double) - runs.started),
     };
     return ok(reply);
   }
@@ -279,6 +285,7 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
   if (!settings) return busy();
   if (!settings.enabled) return { status: 403, body: { error: 'Neon Jump isn’t switched on for your class yet.', code: 'off' } };
   const unlimited = settings.unlimited === true;
+  const double = !unlimited && settings.double === true;
 
   if (action === 'guide') {
     const saved = await services.load(player);
@@ -318,14 +325,14 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
     const gentle = body.gentle === true;
     const saved = await services.load(player);
     if (saved === 'busy') return busy();
-    if (!levelOpen(saved.progress, def.n, today(), unlimited)) {
+    if (!levelOpen(saved.progress, def.n, today(), unlimited, double)) {
       return { status: 409, body: { error: 'That level isn’t open yet. One new level opens each day.', code: 'locked' } };
     }
     if (!unlimited) {
       const runs = await services.runsToday(player, today());
       if (runs === 'busy') return busy();
-      if (runs.started >= RUNS_A_DAY) {
-        return { status: 409, body: { error: `That’s your ${RUNS_A_DAY} goes for today. Come back tomorrow!`, code: 'turns' } };
+      if (runs.started >= turnsToday(RUNS_A_DAY, double)) {
+        return { status: 409, body: { error: `That’s your ${turnsToday(RUNS_A_DAY, double)} goes for today. Come back tomorrow!`, code: 'turns' } };
       }
     }
     const course = buildCourse(def, gentle);
@@ -462,7 +469,7 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
     // Finishing any run ends the guided first go. If the save moved on meanwhile (the Workshop or the guide in another
     // tab saved first), load it again and redo the sum, so a finished run is never lost to a version clash.
     let current = saved;
-    let added = addRun({ ...current.progress, guideDone: true }, record, day, unlimited);
+    let added = addRun({ ...current.progress, guideDone: true }, record, day, unlimited, double);
     for (let tries = 0; ; tries++) {
       const done = await services.finish(player, seed, current.version, added.progress, {
         inputs: body.inputs, seconds: score.seconds, medal, bumps: s.bumps, stationsRight, doorsRight: doorsOk,
@@ -474,7 +481,7 @@ export async function handleNeonJump(services: NeonJumpServices, player: string,
       if (again === 'busy' || fresh === 'busy') return busy();
       if (!again || !again.open || tries >= 2) return { status: 409, body: { error: 'That run is already saved.', code: 'ended' } };
       current = fresh;
-      added = addRun({ ...current.progress, guideDone: true }, record, day, unlimited);
+      added = addRun({ ...current.progress, guideDone: true }, record, day, unlimited, double);
     }
     // The doors count as maths answers too (picked while running, so counted as steady, not quick), unless the door
     // action already recorded them.

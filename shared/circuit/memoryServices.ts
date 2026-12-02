@@ -10,6 +10,7 @@ import type { FactAnswer } from '../maths/leitner';
 import { seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import type { MathsSwitch } from '../space/mathsSwitch';
+import { turnsToday } from '../unlimited';
 import { FINISH_POINTS, FINISHES_A_DAY, GOLD_POINTS, MEDAL_RANK, nzDay, type RacerId, type RoadProgress, type TipId } from './game';
 
 /** The pretend pupil's focus: tables, fractions, decimals and percentages, so every kind of sign shows in the preview. */
@@ -114,12 +115,12 @@ export function memoryServices(opts: MemoryOptions = {}) {
       racers[player] = racer;
       return true;
     },
-    async record(player: string, f: { road: string; needs: { roads: string[]; count: number } | null; seed: string; steps: number; medal: RoadProgress['medal']; clean: boolean; charged: boolean; unlimited: boolean; hard: boolean }) {
+    async record(player: string, f: { road: string; needs: { roads: string[]; count: number } | null; seed: string; steps: number; medal: RoadProgress['medal']; clean: boolean; charged: boolean; unlimited: boolean; double?: boolean; hard: boolean }) {
       const t = todayOf(player);
       const mineRoads = mine(player);
       if (seeds.has(`${player}:${f.seed}`)) return { status: 'duplicate' as const, today: t.n };
       if (f.needs && f.needs.roads.filter((r) => mineRoads[r]?.finishes > 0).length < f.needs.count) return { status: 'locked' as const, today: t.n };
-      if (t.n >= FINISHES_A_DAY && !f.unlimited) return { status: 'done-today' as const, today: t.n };
+      if (t.n >= turnsToday(FINISHES_A_DAY, f.double === true) && !f.unlimited) return { status: 'done-today' as const, today: t.n };
       seeds.add(`${player}:${f.seed}`);
       const extra = t.n >= FINISHES_A_DAY;
       t.n++;

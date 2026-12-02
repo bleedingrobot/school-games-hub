@@ -9,6 +9,7 @@ import { freshSave, newUnlocks, type Answered, type Finished, type GoblinStormSe
 export interface MemoryWorld {
   enabled: boolean;
   unlimited: boolean;
+  double: boolean;
   context: MathsContext;
   saves: Map<string, Save>;
   runs: Map<string, KeptRun & { day: string; extra: boolean; finished?: Finished }>;
@@ -16,10 +17,11 @@ export interface MemoryWorld {
   clock: number;
 }
 
-export function memoryServices(options: Partial<Pick<MemoryWorld, 'enabled' | 'unlimited' | 'context' | 'clock'>> & { random?: () => number } = {}) {
+export function memoryServices(options: Partial<Pick<MemoryWorld, 'enabled' | 'unlimited' | 'double' | 'context' | 'clock'>> & { random?: () => number } = {}) {
   const world: MemoryWorld = {
     enabled: options.enabled ?? true,
     unlimited: options.unlimited ?? false,
+    double: options.double ?? false,
     context: options.context ?? { facts: [], settings: {} },
     saves: new Map(),
     runs: new Map(),
@@ -31,6 +33,7 @@ export function memoryServices(options: Partial<Pick<MemoryWorld, 'enabled' | 'u
   const services: GoblinStormServices = {
     enabled: async () => world.enabled,
     unlimited: async () => world.unlimited,
+    double: async () => world.double,
     mathsContext: async () => world.context,
     load: async (player) => structuredClone(world.saves.get(player) ?? freshSave()),
     runsOn: async (player, day) => [...world.runs.entries()].filter(([k, r]) => k.startsWith(`${player}:`) && r.day === day).length,

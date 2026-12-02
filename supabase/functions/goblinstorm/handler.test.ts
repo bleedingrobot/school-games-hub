@@ -69,6 +69,10 @@ it('refuses: signed out, switch off, locked, a 6th run, too fast and another pup
   expect((await send('pupil-a', START)).body).toMatchObject({ runsLeft: null });
   expect([...world.runs.values()].filter((r) => r.extra)).toHaveLength(1);
   world.unlimited = false;
+  // A Century Chest Double Turns Day lifts the limit to twice the normal runs (6 runs started, so 3 are left after this one).
+  world.double = true;
+  expect((await send('pupil-a', START)).body).toMatchObject({ runsLeft: RUNS_A_DAY - 2 });
+  world.double = false;
   world.clock += 86_400_000;
   expect((await send('pupil-a', START)).status).toBe(200);
 

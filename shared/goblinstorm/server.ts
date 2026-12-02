@@ -18,6 +18,7 @@ import { quickMsForPack } from '../maths/config';
 import { packIdOfKey } from '../maths/ladder';
 import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
+import { turnsToday } from '../unlimited';
 import { CHOICES, HEROES, MAPS, QUESTIONS_PER_RUN, RUNS_A_DAY, STEPS_PER_SECOND, STORM_FIRST, STORM_LANDS_ON, type HeroId, type ShopLevels, type UnlockId, UNLOCK_AT } from './config';
 import { allBought } from './shop';
 import type { RunSummary } from './engine';
@@ -90,6 +91,8 @@ export interface GoblinStormServices {
   enabled(player: string): Promise<boolean | null>;
   /** Has the teacher switched on "Unlimited today"? */
   unlimited(player: string): Promise<boolean>;
+  /** Is it a Century Chest Double Turns Day (twice the normal runs)? */
+  double(player: string): Promise<boolean>;
   /** The pupil's maths records, the class's question settings and their focus (null if they can't be read). */
   mathsContext(player: string): Promise<MathsContext | null>;
   /** The save (a fresh one if they've never played). */
@@ -196,14 +199,15 @@ export async function handleGoblinStorm(services: GoblinStormServices, player: s
   if (body.action === 'start') {
     const { hero, map } = body;
     if (typeof hero !== 'string' || !HEROES.some((h) => h.id === hero) || !Number.isInteger(map) || !MAPS[map as number]) return unreadable();
-    const [save, unlimited] = await Promise.all([services.load(player), services.unlimited(player)]);
+    const [save, unlimited, double] = await Promise.all([services.load(player), services.unlimited(player), services.double(player)]);
+    const limit = turnsToday(RUNS_A_DAY, double);
     if (save === 'busy') return busy();
     if (!heroOpen(save, hero as HeroId)) return no(409, 'That hero is still locked.', 'locked');
     if (!mapOpen(save, map as number)) return no(409, 'That map is still locked.', 'locked');
     const day = nzDay(services.now());
     const today = await services.runsOn(player, day);
     if (today === 'busy') return busy();
-    if (today >= RUNS_A_DAY && !unlimited) return no(409, 'All done for today. See you tomorrow!', 'done-today');
+    if (today >= limit && !unlimited) return no(409, 'All done for today. See you tomorrow!', 'done-today');
     const context = await services.mathsContext(player);
     if (!context) return busy();
     for (let tries = 0; tries < 3; tries++) {
@@ -217,7 +221,7 @@ export async function handleGoblinStorm(services: GoblinStormServices, player: s
           seed, hero, map, shop,
           questions: questions.map((q, slot) => publicQuestion(q, slot)),
           quickMs: quickMsForPack(null),
-          runsLeft: unlimited ? null : Math.max(0, RUNS_A_DAY - today - 1),
+          runsLeft: unlimited ? null : Math.max(0, limit - today - 1),
         });
       }
     }

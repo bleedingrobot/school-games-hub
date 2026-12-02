@@ -7,6 +7,7 @@
  * space junk, a friendly trader's offer, or a pirate fight), and how many of today's maths questions have been used.
  * Maths questions are used strictly in order (`asked`), and each answer is marked by the server (`mark`).
  */
+import { turnsToday } from '../unlimited';
 import { BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS } from './config';
 import { acceptDeal, encounterFor, settleCustoms, settleJunk, type Encounter } from './encounter';
 import { fightPower, fightRound, settleFight, startFight, type Fight, type FightAction } from './fight';
@@ -54,6 +55,8 @@ export interface Game {
   pending: Pending | null;
   /** How many of today's questions have been used. The next question is number `asked`. */
   asked: number;
+  /** The day a Double Turns Day's extra jumps were added (so they are added once). Missing: none. */
+  doubledDay?: number;
   stats: Stats;
   /** How far this pupil has pushed each price today (their 20% a day limit). Missing in a game that has not traded yet. */
   pushed?: PupilPushes;
@@ -77,6 +80,8 @@ export interface Settings {
   forgeTyping?: boolean;
   /** Unlimited jumps today (the teacher's switch): a jump past 0 is allowed and the count stays at 0. */
   unlimited?: boolean;
+  /** A Century Chest Double Turns Day: twice `jumpsPerDay` today (never set on an unlimited day). */
+  double?: boolean;
   /** A teacher's own game: every quest can be taken, in any order, any day, to try them out. Never for pupils. */
   allQuests?: boolean;
 }
@@ -200,16 +205,26 @@ const copy = (g: Game): Game => structuredClone(g);
 
 export function newGame(galaxy: Galaxy, day: number, settings: Settings, pushes?: Pushes): Game {
   const t = newTrader(galaxy, day, pushes);
-  t.jumpsLeft = settings.jumpsPerDay;
-  return { t, pending: null, asked: 0, stats: { jumps: 0, profitableJumps: 0, piratesBeaten: 0, wrecks: 0 } };
+  t.jumpsLeft = turnsToday(settings.jumpsPerDay, settings.double === true);
+  return { t, pending: null, asked: 0, ...(settings.double === true ? { doubledDay: day } : {}), stats: { jumps: 0, profitableJumps: 0, piratesBeaten: 0, wrecks: 0 } };
 }
 
 /** The first thing on a new day: jumps back, prices read again, interest, new questions. A half-finished event is dropped. */
 export function rollDay(galaxy: Galaxy, game: Game, day: number, settings: Settings, pushes?: Pushes): Game {
-  if (game.t.day >= day) return game;
+  if (game.t.day >= day) {
+    // A Double Turns Day that starts mid-day: the extra normal jumps are added once.
+    if (settings.double === true && game.t.day === day && game.doubledDay !== day) {
+      const next = copy(game);
+      next.t.jumpsLeft += settings.jumpsPerDay;
+      next.doubledDay = day;
+      return next;
+    }
+    return game;
+  }
   const t = startDay(galaxy, game.t, day, pushes);
-  t.jumpsLeft = settings.jumpsPerDay;
-  return { ...copy(game), t, pending: null, asked: 0 };
+  t.jumpsLeft = turnsToday(settings.jumpsPerDay, settings.double === true);
+  const { doubledDay: _old, ...rest } = copy(game);
+  return { ...rest, t, pending: null, asked: 0, ...(settings.double === true ? { doubledDay: day } : {}) };
 }
 
 export const netWorthOf = (galaxy: Galaxy, game: Game): number => netWorth(galaxy, game.t);

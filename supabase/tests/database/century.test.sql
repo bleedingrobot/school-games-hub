@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh century, then scripts/scratch-test.sh century supabase/tests/database/century.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(30);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -68,6 +68,17 @@ reset role;
 select is((select detail ->> 'amount' from public.quest_rewards where id = (select id from t_chest)), '75', '... of 75 coins, waiting for the game to open it');
 select is(public.century_turns_games(), array['dragon-maths', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles', 'goblinstorm', 'toonflap', 'marble', 'circuit', 'bonkers', 'neonjump', 'iron'],
   'the chest turns games are listed');
+
+-- ---- Double turns (20261203104810): a chest's turns pick doubles the day's allowance, never unlimited ----
+select public.century_give_chest(pg_temp.id('0a'));
+create temp table t_chest2 as select id from public.quest_rewards where player = pg_temp.id('0a') and reward = 'chest' and used_at is null;
+grant select on t_chest2 to authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select lives_ok($$ select public.use_quest_reward((select id from t_chest2), '{"game":"dragon-maths","pick":"turns"}') $$, 'a chest can give Dragon Maths turns');
+reset role;
+select is(public.unlimited_today(pg_temp.id('0a'), 'dragon-maths'), false, '... which are not unlimited');
+select is(public.double_today(pg_temp.id('0a'), 'dragon-maths'), true, '... but a Double Turns Day');
+select is(public.turns_today(pg_temp.id('0a'), 'dragon-maths', 5), 10, '... twice the normal allowance');
 
 -- ---- L5/L6 (20261203084914): the days for the games' looks, and a Rename Scroll with every 10th chest ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');

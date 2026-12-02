@@ -13,7 +13,7 @@ const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 
 // Home page cards that are not registry games, and games whose card is still a band of colours.
-const OTHER_CARDS = ['quick-looks', 'training'];
+const OTHER_CARDS = ['quick-looks', 'training', 'century'];
 // Games whose home card is still a band of colours.
 const NOT_PAINTED_YET: string[] = [];
 

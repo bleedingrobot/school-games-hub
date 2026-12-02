@@ -208,4 +208,6 @@ export interface Clan {
   gearVersion?: 2;
   /** Set to the season number by a new season's reset: until the clan says "keep" or picks again, it may re-pick each member's race and class. */
   repick?: number;
+  /** The day number (days since 1970) a Century Chest Double Turns Day added one more day's mine fights; they are used last and earn no hub points. */
+  doubleDay?: number;
 }

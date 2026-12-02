@@ -33,13 +33,14 @@ function useCountUp(to: number, delay = 0): number {
   return n;
 }
 
-export function ResultsScreen({ reply, level, gentle, maths, today, unlimited, onNext, onAgain, onMap, talk }: {
+export function ResultsScreen({ reply, level, gentle, maths, today, unlimited, double = false, onNext, onAgain, onMap, talk }: {
   reply: FinishReply | null;
   level: number;
   gentle: boolean;
   maths: boolean;
   today: string;
   unlimited: boolean;
+  double?: boolean;
   onNext: (n: number) => void;
   onAgain: () => void;
   onMap: () => void;
@@ -77,7 +78,7 @@ export function ResultsScreen({ reply, level, gentle, maths, today, unlimited, o
   const bumps = Math.round(score.bumpSteps / BUMP_PENALTY_STEPS);
   const stations = Math.round(score.stationBonus / STATION_BONUS_STEPS);
   const doors = Math.round(score.doorBonus / DOOR_BONUS_STEPS);
-  const nextOpen = level < LEVELS.length && levelOpen(reply.progress, level + 1, today, unlimited);
+  const nextOpen = level < LEVELS.length && levelOpen(reply.progress, level + 1, today, unlimited, double);
   const looks = unlocks.looks.map((id) => LOOKS.find((l) => l.id === id)?.name).filter(Boolean);
   return (
     <section className="nj-results" aria-labelledby="nj-res-h" style={style}>

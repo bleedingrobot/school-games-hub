@@ -201,7 +201,7 @@ export function NeonJumpGame({ backend, extra, onServer = false, autoplay }: {
         )}
         {screen === 'results' && reply && run && (
           <ResultsScreen
-            reply={reply.reply} level={level} gentle={run.gentle} maths={run.maths} today={loaded.today} unlimited={loaded.unlimited} talk={talk}
+            reply={reply.reply} level={level} gentle={run.gentle} maths={run.maths} today={loaded.today} unlimited={loaded.unlimited} double={loaded.double === true} talk={talk}
             onNext={(n) => void begin(n)} onAgain={() => void begin(level)} onMap={() => { setScreen('map'); reload(); }}
           />
         )}

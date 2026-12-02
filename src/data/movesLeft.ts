@@ -6,12 +6,12 @@
 import { levelsOpen, type Player } from '../../shared/diamond/progress';
 import { nzDayNumber } from '../../shared/clans/clock';
 import { MOST_TURNS_SAVED, TURNS_PER_DAY } from '../../shared/isles/config';
-import { nzDate, rollDay } from '../../shared/lord/engine';
+import { nzDate, rollDay, topUpDouble } from '../../shared/lord/engine';
 import type { Hero } from '../../shared/lord/types';
 import { eggWarmth, isReady } from '../../shared/monsters/quests/eggs';
 import type { Egg } from '../../shared/monsters/quests/types';
 import { supabase } from '../lib/supabase';
-import { UNLIMITED_LABEL } from '../../shared/unlimited';
+import { turnsToday, UNLIMITED_LABEL } from '../../shared/unlimited';
 import { DASHES_A_DAY, WINS_A_DAY } from '../../shared/toonflap/config';
 import { RUNS_A_DAY } from '../../shared/goblinstorm/config';
 import { MARBLE_RUNS_A_DAY } from '../../shared/marble/config';
@@ -20,8 +20,10 @@ import { LEVEL_COUNT as GEM_KEEP_LEVELS } from '../../shared/gem-keep/config';
 export interface RawMovesLeft {
   /** The games whose "Unlimited turns today" switch is on for the class (20261105000200). */
   unlimited?: string[];
-  lord: { day: string; forestLeft: number; arenaLeft: number; masterTried: boolean; masterExtra: number; forestPerDay: number; level?: number; exp?: number } | null;
-  clans: { fightsLeft: number; perDay: number } | null;
+  /** Games on a Century Chest Double Turns Day today (twice the normal allowance). */
+  double?: string[];
+  lord: { day: string; forestLeft: number; arenaLeft: number; masterTried: boolean; masterExtra: number; forestPerDay: number; level?: number; exp?: number; /** A Century Chest Double Turns Day is on, and the day the hero was last topped up for one. */ doubleToday?: boolean; doubledDay?: string | null } | null;
+  clans: { fightsLeft: number; perDay: number; /** A Double Turns Day is on (perDay is already doubled), and the clan day number it was last topped up for one. */ doubleToday?: boolean; doubleDay?: number | null } | null;
   /** Battles counted today and the daily limit (battleCap.ts). Missing until 20261027000300 is applied. */
   monsters?: {
     today: number;
@@ -76,14 +78,17 @@ const lifted = (chip: MoveChip, unlimited: boolean): MoveChip =>
 export function movesFromRaw(raw: RawMovesLeft | null | undefined, now: Date = new Date()): MovesByGame {
   const out: MovesByGame = {};
   const on = (game: string) => Array.isArray(raw?.unlimited) && raw.unlimited.includes(game);
+  const twice = (game: string) => Array.isArray(raw?.double) && raw.double.includes(game);
   const lord = raw?.lord;
   if (lord && typeof lord.forestLeft === 'number') {
     // A hero who hasn't played yet today gets the new day's allowance when they next play, so show that.
-    const hero = rollDay(
-      { day: lord.day, forestLeft: lord.forestLeft, arenaLeft: lord.arenaLeft, masterTried: lord.masterTried, masterExtra: lord.masterExtra } as Hero,
+    let hero = rollDay(
+      { day: lord.day, forestLeft: lord.forestLeft, arenaLeft: lord.arenaLeft, masterTried: lord.masterTried, masterExtra: lord.masterExtra, doubledDay: lord.doubledDay ?? undefined } as Hero,
       nzDate(now),
       lord.forestPerDay || undefined,
     );
+    // A Double Turns Day adds one more normal day's fights the first time the pupil plays on it (shown now, if they haven't yet).
+    if (lord.doubleToday === true && !on('dragon-maths')) hero = topUpDouble(hero, nzDate(now), lord.forestPerDay || undefined);
     const masterTries = (hero.masterTried ? 0 : 1) + (hero.masterExtra ?? 0);
     const chips: MoveChip[] = [
       lifted({ emoji: '🌲', text: plural(hero.forestLeft, 'forest fight', 'forest fights'), empty: hero.forestLeft === 0 }, on('dragon-maths')),
@@ -94,7 +99,10 @@ export function movesFromRaw(raw: RawMovesLeft | null | undefined, now: Date = n
   }
   const clans = raw?.clans;
   if (clans && typeof clans.fightsLeft === 'number') {
-    const chip = lifted({ emoji: '⛏️', text: `${clans.fightsLeft} of ${clans.perDay} mine fights`, empty: clans.fightsLeft === 0 }, on('clan-quest'));
+    // On a Double Turns Day perDay is already doubled; the extra normal day's fights are added the first time the pupil plays (shown now, if they haven't yet).
+    const owed = clans.doubleToday === true && !on('clan-quest') && clans.doubleDay !== nzDayNumber(now.getTime()) ? clans.perDay / 2 : 0;
+    const fightsLeft = clans.fightsLeft + owed;
+    const chip = lifted({ emoji: '⛏️', text: `${fightsLeft} of ${clans.perDay} mine fights`, empty: fightsLeft === 0 }, on('clan-quest'));
     out['clan-quest'] = { chips: [chip], allDone: chip.empty };
   }
   const monsters = raw?.monsters;
@@ -146,24 +154,26 @@ export function movesFromRaw(raw: RawMovesLeft | null | undefined, now: Date = n
   // Toon Flap (10 wins and 2 Sky Dashes a day): a pupil who hasn't played yet still sees their wins.
   const flap = raw?.toonflap;
   if (raw && 'toonflap' in raw) {
-    const wins = Math.max(WINS_A_DAY - (flap?.wins ?? 0), 0);
+    const wins = Math.max(turnsToday(WINS_A_DAY, twice('toonflap')) - (flap?.wins ?? 0), 0);
     const chips = [lifted({ emoji: '🏁', text: plural(wins, 'win', 'wins'), empty: wins === 0 }, on('toonflap'))];
     if (flap?.dashOpen) {
-      const dashes = Math.max(DASHES_A_DAY - flap.dashes, 0);
+      const dashes = Math.max(turnsToday(DASHES_A_DAY, twice('toonflap')) - flap.dashes, 0);
       chips.push(lifted({ emoji: '☄️', text: plural(dashes, 'Sky Dash', 'Sky Dashes'), empty: dashes === 0 }, on('toonflap')));
     }
     out.toonflap = { chips, allDone: chips.every((c) => c.empty) };
   }
   const storm = raw?.goblinstorm;
   if (storm && typeof storm.runs === 'number') {
-    const left = Math.max(RUNS_A_DAY - storm.runs, 0);
-    const chip = lifted({ emoji: '⚔️', text: `${left} of ${RUNS_A_DAY} runs`, empty: left === 0 }, on('goblinstorm'));
+    const runs = turnsToday(RUNS_A_DAY, twice('goblinstorm'));
+    const left = Math.max(runs - storm.runs, 0);
+    const chip = lifted({ emoji: '⚔️', text: `${left} of ${runs} runs`, empty: left === 0 }, on('goblinstorm'));
     out.goblinstorm = { chips: [chip], allDone: chip.empty };
   }
   const marble = raw?.marble;
   if (marble && typeof marble.runs === 'number') {
-    const left = Math.max(MARBLE_RUNS_A_DAY - marble.runs, 0);
-    const chip = lifted({ emoji: '🔵', text: `${left} of ${MARBLE_RUNS_A_DAY} runs`, empty: left === 0 }, on('marble'));
+    const runs = turnsToday(MARBLE_RUNS_A_DAY, twice('marble'));
+    const left = Math.max(runs - marble.runs, 0);
+    const chip = lifted({ emoji: '🔵', text: `${left} of ${runs} runs`, empty: left === 0 }, on('marble'));
     out.marble = { chips: [chip], allDone: chip.empty };
   }
   // Gem Keep opens one new level a day. Its old levels can always be played, so it's never "all done"; once every level
@@ -174,6 +184,14 @@ export function movesFromRaw(raw: RawMovesLeft | null | undefined, now: Date = n
       ? { emoji: '🔒', text: 'Next new level tomorrow', empty: true }
       : { emoji: '🔑', text: `New level ${keep.keys + 2} to unlock`, empty: false };
     out['gem-keep'] = { chips: [chip], allDone: false };
+  }
+  // Diamond Drop, Star Trader and Sky Isles add their extra day when the pupil next plays: until then the chip just says so.
+  for (const game of ['diamond', 'trader', 'isles']) {
+    const g = out[game];
+    if (g && twice(game) && !on(game)) {
+      const chips = g.chips.map((c) => (c.empty ? { emoji: c.emoji, text: 'Double turns today', empty: false } : c));
+      out[game] = { chips, allDone: false };
+    }
   }
   return out;
 }

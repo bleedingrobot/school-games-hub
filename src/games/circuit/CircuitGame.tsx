@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  achievementsReached, ACHIEVEMENTS, extraRoads, FINISHES_A_DAY, GUIDE_ROAD, hardSeconds, MEDAL_SECONDS, msToNzMidnight, racerById, racerOpen, RACERS, roadById, roadOpen, roadPlace, ROADS, timeText,
+  achievementsReached, ACHIEVEMENTS, extraRoads, GUIDE_ROAD, hardSeconds, MEDAL_SECONDS, msToNzMidnight, racerById, racerOpen, RACERS, roadById, roadOpen, roadPlace, ROADS, timeText,
   WORLD_OPENS_AT, worldOpen, WORLDS, type CircuitSave, type Medal, type RacerId, type RoadProgress, type TipId,
 } from '../../../shared/circuit/game';
 import { AchievementPop } from '../../achievements/AchievementPop';
@@ -534,7 +534,7 @@ function FinishScreen({ sound, save, road, reply, was, onAgain, onNext, onRoads,
           <p className="cr-sub">{reply.medal === 'bronze' ? `Silver under ${MEDAL_SECONDS[road].silver}s` : `Gold under ${MEDAL_SECONDS[road].gold}s`}</p>
         )}
         {newWorld && <p className="cr-next">New world open: {WORLDS[roadPlace(next.id)!.world].name}!</p>}
-        <p className="cr-chip">{out ? `That’s your ${FINISHES_A_DAY} races for today!` : leftText(reply.left)}</p>
+        <p className="cr-chip">{out ? 'That’s all your races for today!' : leftText(reply.left)}</p>
         <div className="cr-finish__buttons">
           {out ? (
             <button type="button" className="cr-btn cr-btn--go" onClick={onDone}>All done (Enter)</button>
@@ -564,7 +564,7 @@ function DoneToday() {
     <Centre>
       <HubButtons />
       <h2 className="cr-title" tabIndex={-1}>All done for today. See you tomorrow!</h2>
-      <p className="cr-sub">You’ve finished your {FINISHES_A_DAY} roads for today.</p>
+      <p className="cr-sub">You’ve finished all your roads for today.</p>
       <p className="cr-countdown" aria-label="Time until new races">
         New races in {h}h {String(m).padStart(2, '0')}m {String(s).padStart(2, '0')}s
       </p>

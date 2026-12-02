@@ -5,7 +5,7 @@ import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type KeptRun, type RunsToday, type Saved } from '../../../shared/neonjump/server';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
-import { isUnlimitedFor } from '../../../shared/unlimited';
+import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
@@ -47,12 +47,14 @@ Deno.serve(
         console.error(`neonjump: settings failed (${error?.code ?? 'none'})`);
         return null;
       }
-      const row = data as { neonjump_enabled?: boolean; neonjump_maths?: string; unlimited_days?: unknown };
+      const row = data as { neonjump_enabled?: boolean; neonjump_maths?: string; unlimited_days?: unknown; double_days?: unknown };
       return {
         enabled: row.neonjump_enabled === true,
         maths: parseMathsSwitch(row.neonjump_maths) !== 'off',
         // "Unlimited today" is on while the class's unlimited_days names today's NZ date for Neon Jump.
         unlimited: isUnlimitedFor(row.unlimited_days, 'neonjump'),
+        // A Century Chest Double Turns Day (an unlimited day beats it).
+        double: isDoubleFor(row.double_days, 'neonjump') && !isUnlimitedFor(row.unlimited_days, 'neonjump'),
       };
     },
     async load(player) {

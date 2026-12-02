@@ -31,8 +31,8 @@ import { computerHeroes } from './computer';
 import { EVENT_BY_ID, eventsOn } from './events';
 import {
   applyEvent, applyForestResult, applyMasterResult, arenaExp, buyGear, canChallengeMaster, canFaceDragon, deposit, dragonBreather, duelistOf,
-  FOREST_PILE_UP_DAYS, finishDragon, forestTrip, heal, loseToDragon, makeRandom, newHero, nzDate, playDuel, replayFight, rollDay, seasonOf, startDragonStage,
-  startFight, startMasterFight, useForestTurn, withdraw, type Duelist,
+  FOREST_PILE_UP_DAYS, finishDragon, isBonusForest, forestTrip, heal, loseToDragon, makeRandom, newHero, nzDate, playDuel, replayFight, rollDay, seasonOf, startDragonStage,
+  startFight, startMasterFight, topUpDouble, useForestTurn, withdraw, type Duelist,
 } from './engine';
 import {
   ALL_TOPICS, ASK_COUNT, INTEREST_EVERY, NUMBER_GUESS_TRIES, addMasterTrialBonus, dragonStageOptions, interestDue, interestFor, numberGuessPrize, offersSizeItUp, priceDiscount, riddleGold,
@@ -151,6 +151,8 @@ export interface Settings {
   topics?: string[];
   /** The teacher's "Unlimited turns today" switch is on: forest and arena fights no longer run out (extra ones earn no points). */
   unlimitedToday?: boolean;
+  /** A Century Chest Double Turns Day is on today: forest and arena allowances are twice normal (the extra ones earn no points). */
+  doubleToday?: boolean;
 }
 
 export interface Commit {
@@ -236,6 +238,8 @@ export interface LordState {
   forestPerDay: number;
   /** The teacher's unlimited-turns switch is on today. */
   unlimited?: boolean;
+  /** A Double Turns Day is on today (forestLeft and arenaLeft already include the extra turns). */
+  double?: boolean;
   /** The maths topics the teacher has left on. */
   topics: string[];
   classOpen: boolean;
@@ -471,7 +475,7 @@ function forest(c: Ctx): Done | Refuse {
   const { hero, extra } = c.w;
   if (extra.pendingEvent) return { summary: { kind: 'event', again: true }, result: { kind: 'event', eventId: extra.pendingEvent } };
   const unlimited = c.settings.unlimitedToday === true;
-  const extraTurn = hero.forestLeft <= 0 && unlimited;
+  const extraTurn = (hero.forestLeft <= 0 && unlimited) || isBonusForest(hero, c.today, c.settings.forestPerDay);
   if (hero.forestLeft <= 0 && !unlimited) return { refuse: 'no-turns', message: 'You have used all your forest fights today. Come back tomorrow, or visit the village.' };
   if (hero.hp <= 0) return rule('You are too hurt to go into the forest. See the healer.');
   const trip = forestTrip(hero, c.s.seed(), eventsOn(ALL_TOPICS));
@@ -909,6 +913,7 @@ export const viewOf = (w: Pick<Work, 'hero' | 'extra' | 'open'> | null, version:
   season: { number: season.number, dayOfSeason: season.dayOfSeason, daysLeft: season.daysLeft },
   forestPerDay: settings.forestPerDay,
   unlimited: settings.unlimitedToday === true,
+  double: settings.unlimitedToday !== true && settings.doubleToday === true,
   topics: topicsOn(settings.topics),
   classOpen: w?.extra.classOpen ?? false,
   openFight: w?.open ? { id: w.open.id, kind: w.open.kind, seed: w.open.seed, start: w.open.start, sizeUp: w.open.info.sizeUp, stage: w.open.info.stage, trial: w.open.info.trial } : null,
@@ -1034,8 +1039,14 @@ export async function runLord(s: Services, player: string, raw: unknown): Promis
       extra = { ...extra, dragon: null };
       rolled = true;
     }
-    // The teacher may lower the day's fights (a pile-up never goes past two days' worth).
-    if (hero.forestLeft > settings.forestPerDay * FOREST_PILE_UP_DAYS) hero = { ...hero, forestLeft: settings.forestPerDay * FOREST_PILE_UP_DAYS };
+    // The teacher may lower the day's fights (a pile-up never goes past two days' worth; a Double Turns Day adds one more).
+    const cap = settings.forestPerDay * (FOREST_PILE_UP_DAYS + (hero.doubledDay === today ? 1 : 0));
+    if (hero.forestLeft > cap) hero = { ...hero, forestLeft: cap };
+    // A Century Chest Double Turns Day (an unlimited day beats it): one more normal day's fights, once.
+    if (settings.doubleToday === true && settings.unlimitedToday !== true && hero.doubledDay !== today) {
+      hero = topUpDouble(hero, today, settings.forestPerDay);
+      rolled = true;
+    }
     w = { hero, extra, season: rowSeason, open: stored };
   }
 

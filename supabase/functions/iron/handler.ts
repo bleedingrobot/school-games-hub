@@ -89,7 +89,7 @@ export interface Services {
   /** Who owns this sign-in token? Null if it's missing, expired or fake. */
   userIdFor(token: string): Promise<string | null>;
   /** The class's switch and "Unlimited today" for this pupil; null if they can't be read. */
-  settings(player: string): Promise<{ enabled: boolean; unlimited: boolean } | null>;
+  settings(player: string): Promise<{ enabled: boolean; unlimited: boolean; /** A Century Chest Double Turns Day: twice the 8 races. */ double?: boolean } | null>;
   /** The pupil's maths records, the class's question settings and their focus (null if they can't be read). */
   mathsContext(player: string): Promise<MathsContext | null>;
   /** Keeps a race's grid and questions where pupils can't read them. False if they couldn't be kept. */
@@ -180,7 +180,7 @@ export function makeHandler(services: Services) {
       const saved = await services.load(player);
       if (saved === 'busy') return reply(503, { error: "We couldn't load your garage just now." });
       const { today, garageRaw: _raw, ...rest } = saved;
-      const save: IronSave = { ...rest, left: racesLeft(today, settings.unlimited) };
+      const save: IronSave = { ...rest, left: racesLeft(today, settings.unlimited, settings.double) };
       return reply(200, save);
     }
 
@@ -222,7 +222,7 @@ export function makeHandler(services: Services) {
       if (!pickableTrack(track)) return reply(400, { error: "That track couldn't be found." });
       const saved = await services.load(player);
       if (saved === 'busy') return reply(503, { error: "We couldn't start the race just now." });
-      const left = racesLeft(saved.today, settings.unlimited);
+      const left = racesLeft(saved.today, settings.unlimited, settings.double);
       const seed = 1 + Math.floor(services.random() * 0x7ffffffe);
       let setup: RaceSetup;
       let carryOn = false;
@@ -329,7 +329,7 @@ export function makeHandler(services: Services) {
         const now = await services.load(player);
         return reply(200, {
           result: 'guide', place: me.place, steps: me.finished, bestLap: me.bestLap, coins: 0, totalCoins: now === 'busy' ? 0 : now.coins,
-          left: now === 'busy' ? null : racesLeft(now.today, settings.unlimited), order,
+          left: now === 'busy' ? null : racesLeft(now.today, settings.unlimited, settings.double), order,
         });
       }
 
@@ -358,7 +358,7 @@ export function makeHandler(services: Services) {
           if (again.status !== 'duplicate') return reply(409, { error: 'That cup has moved on since this race started.', code: 'stale' });
           return reply(200, {
             result: 'duplicate', place: me.place, steps: me.finished, bestLap: me.bestLap, coins: 0, totalCoins: again.coins,
-            left: racesLeft(again.today, settings.unlimited), order, cup: null,
+            left: racesLeft(again.today, settings.unlimited, settings.double), order, cup: null,
           });
         }
         const after = afterCupRace(run, replay.cars.map((c) => c.place));
@@ -384,7 +384,7 @@ export function makeHandler(services: Services) {
       const duplicate = saved.status === 'duplicate';
       return reply(200, {
         result: saved.status, place, steps: me.finished, bestLap: me.bestLap, coins: duplicate ? 0 : coins,
-        totalCoins: saved.coins, left: racesLeft(saved.today, settings.unlimited), order, ...(mode === 'salvage' ? { bolts } : {}),
+        totalCoins: saved.coins, left: racesLeft(saved.today, settings.unlimited, settings.double), order, ...(mode === 'salvage' ? { bolts } : {}),
         cup: duplicate || !cup ? null : { cup: cup.cup, tier: cup.tier, race: cup.race, points: cup.points, table: cup.table, done: cup.done, place: cup.place, won: cup.won, bonus: cup.bonus },
       });
     }

@@ -6,7 +6,7 @@ import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
-import { isUnlimitedFor } from '../../../shared/unlimited';
+import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { stamper } from '../_shared/stamp';
@@ -52,8 +52,8 @@ Deno.serve(
         console.error(`circuit: settings failed (${error?.code ?? 'none'})`);
         return null;
       }
-      const row = data as { circuit_enabled?: boolean; unlimited_days?: unknown; circuit_maths?: unknown };
-      return { enabled: row.circuit_enabled === true, unlimited: isUnlimitedFor(row.unlimited_days, 'circuit'), maths: parseMathsSwitch(row.circuit_maths) };
+      const row = data as { circuit_enabled?: boolean; unlimited_days?: unknown; double_days?: unknown; circuit_maths?: unknown };
+      return { enabled: row.circuit_enabled === true, unlimited: isUnlimitedFor(row.unlimited_days, 'circuit'), double: isDoubleFor(row.double_days, 'circuit'), maths: parseMathsSwitch(row.circuit_maths) };
     },
     async mathsContext(player): Promise<MathsContext | null> {
       const { data, error } = await admin.rpc('space_maths_context', { player });

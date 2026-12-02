@@ -49,6 +49,9 @@ export interface Progress {
   book?: Record<string, number>;
   /** The last day (NZ) this pupil had the class boss fight (B.3): one a Friday. */
   bossDay?: string;
+  /** Century Chest Double Turns Day: the NZ day the extra adventure was started, and its seed (it earns no hub points). */
+  doubleDay?: string;
+  doubleSeed?: string;
 }
 
 export const emptyProgress = (): Progress => ({
