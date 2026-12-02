@@ -13,5 +13,9 @@
  "fx-wind": 2,
  "fx-fog": 3,
  "fx-wall": 3,
- "fx-narrow": 1
+ "fx-narrow": 1,
+ "race-wide": 3,
+ "team-bird": 1,
+ "nest": 2,
+ "cloud": 1
 }
