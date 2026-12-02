@@ -13,6 +13,8 @@ import "./ladderPath.css";
 
 /** How a skill is shown: 'secure', 'past' (behind them, but not shown secure yet), 'here' (the one they're on) or 'next'. */
 function state(p: SkillProgress): "secure" | "past" | "here" | "next" {
+  // A skill beside the ladder that isn't secure yet was never skipped: it just isn't on the path. Show it not started.
+  if (p.skill.inAuto === false && p.passedOver) return "next";
   return p.status === "secure"
     ? p.passedOver
       ? "past"

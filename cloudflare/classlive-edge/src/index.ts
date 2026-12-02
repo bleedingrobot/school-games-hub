@@ -52,7 +52,7 @@ export default {
       const id = Number(iron[1]);
       const t = await readTicket(env.EDGE_SECRET, url.searchParams.get('ticket') ?? '', id, Date.now(), 'iron');
       if (!t || typeof t.s !== 'number' || typeof t.c !== 'string') return new Response('Bad ticket', { status: 403 });
-      const headers = new Headers({ Upgrade: 'websocket', 'x-racer': String(t.s), 'x-car': t.c, 'x-name': encodeURIComponent(t.n ?? ''), 'x-live': String(id) });
+      const headers = new Headers({ Upgrade: 'websocket', 'x-racer': String(t.s), 'x-car': t.c, 'x-name': encodeURIComponent(t.n ?? ''), 'x-live': String(id), 'x-wear': JSON.stringify(Array.isArray(t.w) ? t.w.slice(0, 5) : []) });
       const stub = env.IRON.get(env.IRON.idFromName(`iron-${id}`), { locationHint: 'oc' });
       return stub.fetch(new Request('https://race/ws', { headers }));
     }
@@ -229,7 +229,7 @@ export class GhostRoom {
   }
 }
 
-type IronTag = { racer: number; car: string; name: string; ready?: boolean; live?: number };
+type IronTag = { racer: number; car: string; name: string; ready?: boolean; live?: number; wear?: string[] };
 /** An arena game's signed result lasts this long (the finish is sent at once, or retried soon after). */
 const FIN_MS = 3 * 3600_000;
 
@@ -259,7 +259,7 @@ export class IronRace {
       const now = Date.now();
       for (const ws of ctx.getWebSockets()) {
         const t = ws.deserializeAttachment() as IronTag | null;
-        if (t) this.room.join(t.racer, t.car, t.name, now, !!t.ready);
+        if (t) this.room.join(t.racer, t.car, t.name, now, !!t.ready, t.wear);
         if (t?.live) this.live = t.live;
       }
     });
@@ -272,6 +272,11 @@ export class IronRace {
     try {
       name = decodeURIComponent(req.headers.get('x-name') ?? '').slice(0, 30);
     } catch { /* no name */ }
+    let wear: string[] = [];
+    try {
+      const w = JSON.parse(req.headers.get('x-wear') ?? '[]');
+      if (Array.isArray(w)) wear = w.filter((id): id is string => typeof id === 'string' && id.length <= 30).slice(0, 5);
+    } catch { /* plain car */ }
     if (!Number.isInteger(racer) || racer < 0 || racer > 3 || !car) return new Response('No', { status: 403 });
     const live = Number(req.headers.get('x-live'));
     if (Number.isInteger(live) && live > 0) this.live = live;
@@ -279,8 +284,8 @@ export class IronRace {
     const pair = new WebSocketPair();
     const server = pair[1];
     this.ctx.acceptWebSocket(server, [String(racer)]);
-    server.serializeAttachment({ racer, car, name, live: this.live } satisfies IronTag);
-    for (const m of this.room.join(racer, car, name, Date.now())) try { server.send(m); } catch { /* closing */ }
+    server.serializeAttachment({ racer, car, name, live: this.live, wear } satisfies IronTag);
+    for (const m of this.room.join(racer, car, name, Date.now(), false, wear)) try { server.send(m); } catch { /* closing */ }
     if (this.fin) try { server.send(JSON.stringify({ fin: this.fin })); } catch { /* closing */ }
     this.wake();
     return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);

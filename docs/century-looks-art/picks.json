@@ -2,7 +2,11 @@
  "rungo": 2,
  "rungo-gold": 1,
  "diamond-rope": 2,
+<<<<<<< HEAD
  "diamond-hat": 2,
+=======
+ "diamond-hat": 3,
+>>>>>>> origin/main
  "potion-lantern": 1,
  "potion-tower": 2,
  "toonflap-lark": 1,
@@ -14,12 +18,20 @@
  "trader-comet": 2,
  "dragon-knight": 1,
  "clan-banner": 2,
+<<<<<<< HEAD
  "archery-bow": 1,
+=======
+ "archery-bow": 2,
+>>>>>>> origin/main
  "goblin-hero": 3,
  "goblin-hero-hurt": 2,
  "marble-swirl": 2,
  "iron-stripe": 1,
  "circuit-racer": 1,
+<<<<<<< HEAD
  "mine-lamp": 2,
+=======
+ "mine-lamp": 3,
+>>>>>>> origin/main
  "bonkers-sticker": 1
 }

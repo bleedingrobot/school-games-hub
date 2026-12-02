@@ -284,8 +284,13 @@
   },
   {
    "name": "iron-stripe",
+<<<<<<< HEAD
    "style": "item",
    "prompt": "A flat square tile of smooth dark charcoal glossy painted metal, seen straight on, with a bold gold ladder stripe running straight down the middle: two parallel gold rails joined by evenly spaced gold rungs. Simple clean flat sticker-like square with rounded corners, plain white background.",
+=======
+   "style": "industrial",
+   "prompt": "A flat close-up of a dark glossy metal car body panel filling the whole square picture, with a bold gold ladder stripe painted straight down the middle: two gold rails with evenly spaced gold rungs. Only the flat panel, no wheels, no flames, no car, no background.",
+>>>>>>> origin/main
    "size": [
     1024,
     1024

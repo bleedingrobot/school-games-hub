@@ -24,11 +24,13 @@ export interface LiveRun {
   goAt: number;
   join: LiveJoinReply;
   names: Record<number, string>;
+  /** Garage item ids each racer's car wears (garage.ts lookOfWorn). */
+  wear: Record<number, unknown>;
   /** Where the room's messages go from now on, and line drops. */
   listen(hear: (m: Record<string, unknown>) => void, state: (s: LinkState) => void): void;
 }
 
-type Racer = { racer: number; car: string; name: string; ready: boolean; here: boolean };
+type Racer = { racer: number; car: string; name: string; ready: boolean; here: boolean; wear: unknown };
 
 const LOAD_ICON = ['🛢️', '🚀', '🚀🚀🚀'];
 /** What the host can start: a race or one of the arena games (Stage 7b). */
@@ -83,7 +85,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
     setLoads(j.loads.slice(0, PIT_QUESTIONS));
     hearRef.current = (m) => {
       if (Array.isArray(m.l)) {
-        setRacers(m.l.filter(Array.isArray).map((x) => ({ racer: Number(x[0]), car: String(x[1]), name: String(x[2]), ready: x[3] === 1, here: x[4] === 1 })));
+        setRacers(m.l.filter(Array.isArray).map((x) => ({ racer: Number(x[0]), car: String(x[1]), name: String(x[2]), ready: x[3] === 1, here: x[4] === 1, wear: x[5] })));
       }
       if (typeof m.h === 'number') {
         hostRef.current = m.h;
@@ -98,6 +100,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
         onGo({
           session, link: linkRef.current!, goAt: performance.now() + (Number(go.in) || 0), join: jj,
           names: Object.fromEntries(racersRef.current.map((r) => [r.racer, r.name])),
+          wear: Object.fromEntries(racersRef.current.map((r) => [r.racer, r.wear])),
           listen(hear, state) {
             hearRef.current = hear;
             stateRef.current = state;

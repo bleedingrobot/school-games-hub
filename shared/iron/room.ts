@@ -13,7 +13,7 @@
  * Each device drives its own car; the host also drives the computer cars and any car taken over.
  *
  * The room sends every device, every 0.1 s while anything changed, one message with what changed: "d" {"i":[…],"c":[…],"a":[…]}
- * from the other devices, and when they change "l" [[racer,car,name,ready,here]…] with "h" the host (the waiting room),
+ * from the other devices, and when they change "l" [[racer,car,name,ready,here,wear]…] with "h" the host (the waiting room),
  * "go" {"s":setup,"in":ms}, "o" [car…] (cars the host now drives). A racer whose car was taken over gets {"sp":1}: they watch.
  * An arena game (Stage 7b): the room keeps the score. It applies each claim in the order it comes (arena.ts arenaClaim)
  * and passes on the ones that counted in "d" "x", so every device applies the same claims in the same order; a device
@@ -35,6 +35,8 @@ const MAX_MESSAGE = 4000;
 interface Racer {
   car: string;
   name: string;
+  /** Garage item ids the car wears (looks only; garage.ts lookOfWorn reads them). */
+  wear: string[];
   here: boolean;
   heard: number;
   ready: boolean;
@@ -95,9 +97,10 @@ export class IronRoom {
   }
 
   /** A racer's device connects (or reconnects). What to send it straight away. */
-  join(racer: number, car: string, name: string, now: number, ready = false): string[] {
+  join(racer: number, car: string, name: string, now: number, ready = false, wear: unknown = []): string[] {
     const was = this.racers.get(racer);
-    this.racers.set(racer, { car, name, here: true, heard: now, ready: was?.ready ?? ready, count: 0, second: 0 });
+    const worn = Array.isArray(wear) ? wear.filter((id): id is string => typeof id === 'string' && id.length <= 30).slice(0, 5) : [];
+    this.racers.set(racer, { car, name, wear: worn, here: true, heard: now, ready: was?.ready ?? ready, count: 0, second: 0 });
     this.lobbyChanged = true;
     this.pickHost(now);
     const out = [this.lobbyMsg()];
@@ -217,7 +220,7 @@ export class IronRoom {
   }
 
   private lobbyMsg(): string {
-    return JSON.stringify({ l: [...this.racers].sort((a, b) => a[0] - b[0]).map(([n, r]) => [n, r.car, r.name, r.ready ? 1 : 0, r.here ? 1 : 0]), h: this.host });
+    return JSON.stringify({ l: [...this.racers].sort((a, b) => a[0] - b[0]).map(([n, r]) => [n, r.car, r.name, r.ready ? 1 : 0, r.here ? 1 : 0, r.wear]), h: this.host });
   }
 
   /** Every 0.1 s: take over quiet racers, then the one message for every device (null if nothing changed). */

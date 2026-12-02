@@ -126,5 +126,19 @@ export function lookOf(g: GarageState | null | undefined, car: string): CarLook 
   };
 }
 
+/** What one car wears, as item ids (sent to the other racers in a live race, who rebuild the look with lookOfWorn). */
+export const wornOn = (g: GarageState | null | undefined, car: string): string[] => Object.values(g?.wear[car] ?? {}).filter((id): id is string => !!id);
+
+/** How a car looks from worn item ids sent over the wire: only real items, one a slot. Nothing to fear from a bad list. */
+export function lookOfWorn(ids: unknown): CarLook | undefined {
+  if (!Array.isArray(ids) || !ids.length) return undefined;
+  const wear: Partial<Record<GarageSlot, string>> = {};
+  for (const id of ids.slice(0, GARAGE_SLOTS.length)) {
+    const item = garageItem(id);
+    if (item && !wear[item.slot]) wear[item.slot] = item.id;
+  }
+  return lookOf({ owned: [], wear: { x: wear } }, 'x');
+}
+
 /** Coins for everything in the Garage (section 12's "the Garage outlasts the big goal"). */
 export const GARAGE_TOTAL = GARAGE.reduce((n, g) => n + g.price, 0);

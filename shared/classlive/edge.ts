@@ -167,7 +167,7 @@ async function hmac(secret: string, text: string): Promise<string> {
  * number means a different room in each). Iron Thunder's also carry the racer's slot `s`, car `c` and name `n`.
  */
 /** `p`: an Iron Thunder arena game's final order (car numbers, first to last), signed by its room for the finish. */
-export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number; g?: 'sd' | 'iron'; s?: number; c?: string; n?: string; p?: number[] }
+export interface Ticket { r: number; u: string; k: 'p' | 't'; e: number; g?: 'sd' | 'iron'; s?: number; c?: string; n?: string; p?: number[]; /** Iron Thunder: Garage item ids the car wears. */ w?: string[] }
 
 export async function makeTicket(secret: string, t: Ticket): Promise<string> {
   const body = b64url(enc.encode(JSON.stringify(t)));

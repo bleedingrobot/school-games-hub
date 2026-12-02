@@ -153,8 +153,8 @@ export function memoryServices(opts: MemoryOptions = {}) {
       if (!extra) points.push({ player, points: place <= 3 ? 4 : 2, once: `iron-live:${id}` });
       return { status: extra ? 'extra' : 'saved', place, racers: l.racers.length, coins, total: p.coins };
     },
-    async ticket(id, player, racer, car, name) {
-      return { url: `pretend:${id}`, ticket: JSON.stringify({ r: id, u: player, s: racer, c: car, n: name }) };
+    async ticket(id, player, racer, car, name, wear) {
+      return { url: `pretend:${id}`, ticket: JSON.stringify({ r: id, u: player, s: racer, c: car, n: name, w: wear }) };
     },
     async result(fin) {
       // The preview's room sends its order unsigned ("pretend:[…]"; the Worker signs the real one).
