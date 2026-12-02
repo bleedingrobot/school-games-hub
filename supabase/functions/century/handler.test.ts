@@ -82,5 +82,10 @@ describe('the Century Club server function', () => {
     // Another pupil's set, or a slot that doesn't exist, isn't marked.
     expect((await send(s, { action: 'answers', seed: start.body.seed, items: [{ slot: 0, value: 1, ms: 900 }] }, 'other')).status).toBe(400);
     expect((await send(s, { action: 'answers', seed: start.body.seed, items: [{ slot: 42, value: 1, ms: 900 }] })).status).toBe(400);
+    // Past steps are practice only: a right answer there never counts to the 100.
+    const past = await send(s, { action: 'start', mode: 'chill', pick: 'past' });
+    const pq = s.sets.get(`pupil-1:${past.body.seed}`)!.questions;
+    const practice = await send(s, { action: 'answers', seed: past.body.seed, items: [{ slot: 0, value: pq[0].answer, ms: 4000 }] });
+    expect(practice.body.results[0]).toMatchObject({ right: true, counted: false });
   });
 });

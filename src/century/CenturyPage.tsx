@@ -362,7 +362,11 @@ function Picks({ view, mode, busy, onStep, onChoose }: { view: CenturyView; mode
         </span>
       </button>
       <button type="button" className="cc-pick cc-pick--past" disabled={busy || past.length === 0} onClick={() => onChoose('past')}>
-        <span className="cc-pick__kind">Past steps</span>
+        <span className="cc-pick__kind">
+          Past steps
+          {/* James, 3 Dec 2026: past steps earn nothing, or kids would just pick the easy stuff. */}
+          <span className="cc-pick__note">Practice only: doesn’t count to your 100</span>
+        </span>
         <span className="cc-pick__what">{past.length ? `Revise ${past.length} step${past.length === 1 ? '' : 's'} behind you` : 'Nothing behind you yet'}</span>
       </button>
       <button type="button" className="cc-pick cc-pick--new" disabled={busy || next.length === 0} onClick={() => onChoose('new')}>
@@ -397,6 +401,7 @@ function Chooser({ view, mode, pick, onPick, onBack }: { view: CenturyView; mode
           </button>
         ))}
       </div>
+      {pick === 'past' && <p className="cc-note">Practice only: past steps don’t count to your 100, your chest or game rewards.</p>}
       {pick === 'new' && <p className="cc-note">{mode === 'chill' ? 'Help me is on every question. Have a go: mistakes are how you learn!' : 'Tip: Chill & think has Help me for new steps.'}</p>}
     </section>
   );
