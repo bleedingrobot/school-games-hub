@@ -128,6 +128,26 @@ export function DecorArt({ id, size = 64 }: { id: string; size?: number }) {
   );
 }
 
+/** Century Club looks: the Hundred Lantern (decor/century-lantern.webp) and Ladder Tower (back/century-tower[-800].webp). */
+export const TOWER_BACK = painted('back/century-tower');
+export const TOWER_BACK_SMALL = painted('back/century-tower-800') ?? TOWER_BACK;
+export function LanternArt({ size = 64 }: { size?: number }) {
+  const src = painted('decor/century-lantern');
+  if (src) return <img src={src} height={size} alt="" aria-hidden="true" draggable={false} />;
+  return (
+    <svg width={size * 0.7} height={size} viewBox="0 0 28 40" aria-hidden="true">
+      <path d="M14 0 V7" stroke="#caa24a" strokeWidth="1.5" />
+      <rect x="9" y="6" width="10" height="3" rx="1" fill="#caa24a" />
+      <ellipse cx="14" cy="21" rx="12" ry="13" fill="#ffd45e" />
+      <ellipse cx="14" cy="21" rx="7" ry="13" fill="#ffe9a0" opacity="0.85" />
+      <path d="M2.5 21 H25.5 M4.5 13 H23.5 M4.5 29 H23.5" stroke="#d98a1c" strokeWidth="1.2" />
+      <text x="14" y="25" textAnchor="middle" fontSize="11" fontWeight="800" fill="#b3590f">100</text>
+      <rect x="9" y="33" width="10" height="3" rx="1" fill="#caa24a" />
+      <path d="M14 36 L11 40 M14 36 L17 40" stroke="#caa24a" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
 /** The golden cauldron decoration, painted, for the big cauldron (undefined until painted). */
 export const GOLD_CAULDRON = painted('decor/goldcauldron');
 

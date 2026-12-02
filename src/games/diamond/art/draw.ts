@@ -900,6 +900,14 @@ export function drawRope(ctx: Ctx, x1: number, y1: number, x2: number, y2: numbe
       line(4, '#facc15');
       along(30, (x, y) => { ctx.fillStyle = '#fff7c2'; star(ctx, x, y, 7, 5, 0.45); ctx.fill(); });
       break;
+    case 'century-ladder-rope': // Century Club: two gold rails with rungs
+      ctx.lineCap = 'butt';
+      for (const o of [-3.5, 3.5]) { ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1 + px * o, y1 + py * o); ctx.lineTo(x2 + px * o, y2 + py * o); ctx.stroke(); }
+      ctx.strokeStyle = '#fcd34d'; ctx.lineWidth = 1.4;
+      for (const o of [-3.5, 3.5]) { ctx.beginPath(); ctx.moveTo(x1 + px * o, y1 + py * o); ctx.lineTo(x2 + px * o, y2 + py * o); ctx.stroke(); }
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.4;
+      along(11, (x, y) => { ctx.beginPath(); ctx.moveTo(x - px * 3.5, y - py * 3.5); ctx.lineTo(x + px * 3.5, y + py * 3.5); ctx.stroke(); });
+      break;
     default:
       line(4, '#7a5a35');
       ctx.strokeStyle = '#4a3420'; ctx.lineWidth = 1.5;
@@ -1131,6 +1139,14 @@ export function drawHat(ctx: Ctx, x: number, y: number, id: string | undefined, 
       poly(ctx, [[-13, 2], [13, 2], [3, -30]]); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fde047'; star(ctx, 0, -10, 4, 5); ctx.fill(); star(ctx, 5, -18, 2.4, 5); ctx.fill();
       break;
+    case 'century-party-hat': { // Century Club: a gold cone with "100" on it and a pom-pom
+      ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#92400e';
+      poly(ctx, [[-11, 2], [11, 2], [2, -28]]); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('100', 1, -7);
+      ctx.fillStyle = '#f472b6'; circle(ctx, 2, -29, 3.2); ctx.fill(); ctx.stroke();
+      break;
+    }
     case 'chefs-hat':
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(-9, -8, 18, 9); ctx.strokeRect(-9, -8, 18, 9);
@@ -1169,7 +1185,7 @@ function hardHat(ctx: Ctx) {
 
 /** A little colour for each trail and catch effect, for the still glow and the Workshop's icons. */
 export const EFFECT_COLOUR: Record<string, string> = {
-  sparkles: '#fde047', bubbles: '#7dd3fc', flames: '#fb923c', confetti: '#f472b6', 'music-notes': '#c4b5fd',
+  sparkles: '#fde047', 'century-ladder-trail': '#facc15', bubbles: '#7dd3fc', flames: '#fb923c', confetti: '#f472b6', 'music-notes': '#c4b5fd',
   fireworks: '#f87171', 'disco-ball': '#e5e7eb', 'gem-rain': '#34d399', 'trumpet-fanfare': '#fbbf24', 'happy-dance': '#fda4af', 'gem-rain-deluxe': '#a78bfa',
 };
 
@@ -1197,6 +1213,7 @@ export function drawTrail(ctx: Ctx, points: readonly Pt[], id: string | undefine
     const wob = Math.sin(time * 9 + i) * 4;
     switch (id) {
       case 'infinity-sparks': ctx.fillStyle = i % 2 ? '#fb923c' : '#38bdf8'; star(ctx, x + wob * Math.sin(time * 4 + i), y, 6 * (1 - age * 0.6), 4, 0.3, time * 3 + i); ctx.fill(); break;
+      case 'century-ladder-trail': ctx.fillStyle = i % 4 ? '#facc15' : '#fff7c2'; star(ctx, x + wob * 0.6, y, 6 * (1 - age * 0.6), 5, 0.4, time * 2 + i); ctx.fill(); break;
       case 'sparkles': ctx.fillStyle = i % 4 ? '#fde047' : '#ffffff'; star(ctx, x + wob, y, 6 * (1 - age * 0.6), 4, 0.3, time * 3 + i); ctx.fill(); break;
       case 'bubbles': ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.8; circle(ctx, x + wob, y - age * 20, 3 + age * 6); ctx.stroke(); break;
       case 'flames': ctx.fillStyle = age < 0.4 ? '#fde047' : '#fb923c'; circle(ctx, x + wob * 0.5, y - age * 10, 7 * (1 - age)); ctx.fill(); break;

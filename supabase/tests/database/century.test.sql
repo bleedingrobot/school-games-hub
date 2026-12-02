@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh century, then scripts/scratch-test.sh century supabase/tests/database/century.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(24);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -66,6 +66,19 @@ reset role;
 select is((select detail ->> 'amount' from public.quest_rewards where id = (select id from t_chest)), '75', '... of 75 coins, waiting for the game to open it');
 select is(public.century_turns_games(), array['dragon-maths', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles', 'goblinstorm', 'toonflap', 'marble', 'circuit', 'bonkers', 'neonjump', 'iron'],
   'the chest turns games are listed');
+
+-- ---- L5/L6 (20261203084914): the days for the games' looks, and a Rename Scroll with every 10th chest ----
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select is(public.my_century_days(), 1, 'a pupil sees their daily 100s for the games'' ladder looks');
+reset role;
+do $$ begin
+  for i in 1..9 loop
+    perform public.century_give_chest('00000000-0000-0000-0000-00000000000a');
+    update public.quest_rewards set used_at = now() where player = '00000000-0000-0000-0000-00000000000a' and reward = 'chest' and used_at is null;
+  end loop;
+end $$;
+select is((select count(*)::int from public.quest_rewards q join public.name_scrolls s on s.id = (q.detail ->> 'scroll')::uuid
+           where q.player = pg_temp.id('0a') and q.source = 'century' and q.reward = 'scroll'), 1, 'the 10th chest also gives a Rename Scroll');
 
 select * from finish();
 rollback;

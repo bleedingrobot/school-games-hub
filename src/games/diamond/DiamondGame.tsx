@@ -14,6 +14,8 @@ import { LevelMap, type MapButton } from './LevelMap';
 import { GemBook, Hall, HowToPlay, LevelEnd, Shop, type ShopTab } from './Pages';
 import { PlayLevel } from './PlayLevel';
 import { helpFor, shopAdvice, type TipId } from './guide';
+import { useCenturyDays } from '../../century/unlocks';
+import { centuryWorn } from './centuryLooks';
 import { loadPrefs, savePrefs, wantsLessMotion, type DiamondPrefs } from './prefs';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
@@ -56,6 +58,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   /** Coins from a quest's Game Coins pouch, opened as the game loaded (said once, on the map). */
   const [pouch, setPouch] = useState(0);
   const still = wantsLessMotion(prefs);
+  const centuryDays = useCenturyDays();
   const glowTimer = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
   // Keys press the on-screen buttons; off while playing (Space and Enter drop the claw).
@@ -169,6 +172,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           onShowMe={showMe}
           still={still}
           prefs={prefs}
+          worn={centuryWorn(player.worn, prefs.century, centuryDays)}
           onPrefs={setPrefs}
         />
       )}
@@ -179,7 +183,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           backend={backend}
           prefs={prefs}
           still={still}
-          worn={player.worn}
+          worn={centuryWorn(player.worn, prefs.century, centuryDays)}
           help={help}
           guided={started.level === 1 && (started.starter || prefs.guideAgain)}
           seenTips={prefs.seenTips}
@@ -214,6 +218,8 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           still={still}
           onBuy={buy}
           onWear={wear}
+          century={prefs.century}
+          onCentury={(century) => setPrefs({ ...prefs, century })}
           onBack={() => go('map')}
         />
       )}

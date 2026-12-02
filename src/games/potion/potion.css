@@ -417,3 +417,11 @@
   background: linear-gradient(180deg, #ffd977, #d89a2a); }
 .ps-spot[data-recipe] .ps-spot__art { filter: drop-shadow(0 0 0.8cqw rgba(255, 214, 102, 0.9)); }
 @media (prefers-reduced-motion: reduce) { .ps-recipe[data-ready] .ps-btn--recipe, .ps-spot__recipe { animation: none; } }
+
+/* Century Club looks (stand-ins until painted): a golden glow on the lantern, and a ladder tower around the workshop. */
+.ps-decor--century svg { filter: drop-shadow(0 0 0.6cqw rgba(255, 212, 94, 0.9)); }
+.ps-fcard__art--tower { background-image: linear-gradient(90deg, transparent 0 18%, #ffd45e 18% 21%, transparent 21% 79%, #ffd45e 79% 82%, transparent 82%), repeating-linear-gradient(0deg, transparent 0 12px, #ffd45e 12px 15px), linear-gradient(#2a1747, #5b3a8c); background-size: 100% 100%; }
+.ps-workshop[data-tower] .ps-room::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 212, 94, 0.28), transparent 22% 78%, rgba(255, 212, 94, 0.28)),
+    linear-gradient(90deg, transparent 0 3%, #ffd45e 3% 3.8%, transparent 3.8% 12%, #ffd45e 12% 12.8%, transparent 12.8% 87.2%, #ffd45e 87.2% 88%, transparent 88% 96.2%, #ffd45e 96.2% 97%, transparent 97%),
+    repeating-linear-gradient(0deg, transparent 0 28px, rgba(255, 212, 94, 0.85) 28px 31px); -webkit-mask: linear-gradient(90deg, #000 0 14%, transparent 14% 86%, #000 86%); mask: linear-gradient(90deg, #000 0 14%, transparent 14% 86%, #000 86%); }

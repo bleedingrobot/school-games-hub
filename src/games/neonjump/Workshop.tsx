@@ -4,9 +4,11 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_WEARING, LOOKS, lookOpen, type Look, type LookSlot, type Progress, type Wearing } from '../../../shared/neonjump/collection';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
 import { screenUrl } from './art';
 import { Fx } from './effects';
-import { ANTENNA_COLOUR, drawBot, glow, rainbow, SHELL, TRAIL, VISOR } from './look';
+import { abacusWorn, ANTENNA_COLOUR, drawBot, setAbacusWorn, glow, rainbow, SHELL, TRAIL, VISOR } from './look';
 
 const SLOTS: Array<{ id: LookSlot; name: string }> = [
   { id: 'visor', name: 'Visors' },
@@ -17,7 +19,7 @@ const SLOTS: Array<{ id: LookSlot; name: string }> = [
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Bit Bot on the Workshop's platform, wearing `wearing`, his trail streaming behind him. */
-export function BotPreview({ wearing, size, label }: { wearing: Wearing; size: number; label: string }) {
+export function BotPreview({ wearing, size, label, abacus }: { wearing: Wearing; size: number; label: string; abacus?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -58,12 +60,12 @@ export function BotPreview({ wearing, size, label }: { wearing: Wearing; size: n
       ctx.stroke();
       fx.draw(ctx, v);
       const bob = still ? 0 : Math.sin(t * 3) * size * 0.015;
-      drawBot(ctx, w / 2, h * 0.86 + bob, size * 0.74, { pose: 'run', facing: 1, look: { wearing, time: t } });
+      drawBot(ctx, w / 2, h * 0.86 + bob, size * 0.74, { pose: 'run', facing: 1, look: { wearing, time: t, abacus } });
       if (!still) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [wearing.visor, wearing.antenna, wearing.trail, wearing.shell, size]);
+  }, [wearing.visor, wearing.antenna, wearing.trail, wearing.shell, size, abacus]);
   return <canvas ref={ref} className="nj-preview" style={{ width: size * 1.5, height: size }} role="img" aria-label={label} />;
 }
 
@@ -85,6 +87,16 @@ export function Workshop({ progress, onBack, onBuy, onWear }: {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  // Abacus Bot (Century Club look): free, never sold, kept in this browser. Falls back to plain Bit Bot if locked.
+  const days = useCenturyDays();
+  const abacusOpen = hasUnlock('neonjump-abacus', days ?? 0);
+  const [abacusPick, setAbacusPick] = useState(abacusWorn);
+  const abacus = abacusOpen && abacusPick;
+  const pickAbacus = (on: boolean) => {
+    setAbacusPick(on);
+    setAbacusWorn(on);
+    setMessage(on ? 'Now wearing Abacus Bot.' : 'Taken off.');
+  };
   useEffect(() => heading.current?.focus(), []);
   const back = screenUrl('workshop');
   const wearing = progress.wearing;
@@ -113,7 +125,7 @@ export function Workshop({ progress, onBack, onBuy, onWear }: {
       </header>
       <div className="nj-ws">
         <div className="nj-ws__stage">
-          <BotPreview wearing={wearing} size={200} label="Bit Bot wearing your looks" />
+          <BotPreview wearing={wearing} abacus={abacus} size={200} label="Bit Bot wearing your looks" />
         </div>
         <div className="nj-ws__shop">
           <div className="nj-tabs" role="tablist" aria-label="Kinds of look">
@@ -130,6 +142,25 @@ export function Workshop({ progress, onBack, onBuy, onWear }: {
                   <span className="nj-card__name">None</span>
                   <span className="nj-card__sub">{wearing[slot] === null ? 'Wearing' : 'Take it off'}</span>
                 </button>
+              </li>
+            )}
+            {slot === 'shell' && (
+              <li>
+                {abacusOpen ? (
+                  <button type="button" className="nj-card" data-on={abacus || undefined} aria-pressed={abacus} disabled={busy !== null}
+                    onClick={() => pickAbacus(!abacus)} title="Bit Bot as a wooden abacus with sliding beads">
+                    <span className="nj-swatch nj-swatch--shell" style={{ ['--nj-sw' as string]: '#d9a35a' }} aria-hidden="true" />
+                    <span className="nj-card__name">Abacus Bot</span>
+                    <span className="nj-card__sub">{abacus ? 'Wearing' : 'Wear it'}</span>
+                  </button>
+                ) : (
+                  // Locked: a plain box, so the Century Club link is not inside a button.
+                  <div className="nj-card" data-locked>
+                    <span className="nj-swatch nj-swatch--shell" style={{ ['--nj-sw' as string]: '#d9a35a' }} aria-hidden="true" />
+                    <span className="nj-card__name">Abacus Bot</span>
+                    <CenturyLock unlock="neonjump-abacus" />
+                  </div>
+                )}
               </li>
             )}
             {looks.map((l) => {

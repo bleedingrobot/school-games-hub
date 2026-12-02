@@ -22,6 +22,9 @@ const sized = (group: string, name: string, small?: boolean) => (small && file(g
 /** A monster from the monster book ("carrycrab-2"), plain or shiny. `small` is the 128 px copy for lists and the team strip. */
 export const monsterPic = (species: string, shiny?: boolean, small?: boolean) => sized('monsters', `${species}${shiny ? '-shiny' : ''}`, small);
 
+/** A Century Club companion ("rungo", "rungo-gold"): painted as monsters/century-<id>.webp, 512 px like the other monsters. */
+export const centuryPic = (id: string) => file('monsters', `century-${id}`);
+
 /** Someone on a map, by the name the talk box shows. `small` is the head-and-shoulders copy for the talk box. */
 export const personPic = (name: string, small?: boolean) => sized('people', slug(name), small);
 
