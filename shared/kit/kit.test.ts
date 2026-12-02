@@ -72,13 +72,12 @@ describe('help follows the child', () => {
 describe('full help ends sooner (S25)', () => {
   const rungs = [{ help: 'full', until: { box: 2, quickDays: 1 } }, { help: 'faint', until: { box: 4, correct: 6 } }, { help: 'none' }];
   const rec = (box: number, correct: number, attempts: number, quick: number) => ({ box, correct, attempts, quickDays: Array(quick).fill('2026-11-04') });
-  it('leaves full help after two quick rights on one day, or a clean right-and-quick first answer', () => {
+  it('leaves full help after two quick rights on one day, or a clean right-and-quick first answer, and brings it back after a wrong answer', () => {
     expect(helpForFact(rec(2, 2, 2, 1), rungs)).toBe('faint'); // two rights, one quick day
     expect(helpForFact(rec(1, 1, 1, 1), rungs)).toBe('faint'); // one clean quick right
     expect(helpForFact(rec(2, 2, 2, 0), rungs)).toBe('full'); // right twice but slow: no quick day
     expect(helpForFact(rec(0, 0, 0, 0), rungs)).toBe('full');
-  });
-  it('brings full help back after a wrong answer', () => {
+    // A wrong answer brings full help back.
     expect(helpForFact(rec(1, 2, 3, 1), rungs)).toBe('full'); // box 1 and a wrong answer on record
     expect(helpForFact(rec(1, 5, 6, 2), rungs)).toBe('full');
   });
