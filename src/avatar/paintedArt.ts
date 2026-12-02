@@ -63,6 +63,11 @@ export const TROPHY_ART: Record<string, string> = {
   'quest-hero': 'questing-hero',
   'diamond-rare-collection': 'rare-gem-cup',
   'diamond-monster-book': 'monster-book-trophy',
+  // Century Club (docs/century-art/config.json).
+  'century-medal': 'century-medal',
+  'century-cup': 'century-cup',
+  'century-legend': 'ladder-legend',
+  'century-climber': 'hard-climber',
 };
 
 /** Each early-years game's Garden Cup is `<game>-cup`. */

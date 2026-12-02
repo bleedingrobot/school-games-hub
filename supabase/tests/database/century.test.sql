@@ -1,0 +1,71 @@
+-- Century Club (migration 20261203060131, id century): sets, days, the streak, points at the checkpoints and the switch.
+-- Pupils can't read or change any of it directly; the server function does everything.
+-- Run on a throw-away copy: scripts/scratch-db.sh century, then scripts/scratch-test.sh century supabase/tests/database/century.test.sql
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(22);
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
+  ('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
+
+create function pg_temp.act_as(id text, email text) returns void language sql as $$
+  select set_config('role', 'authenticated', true),
+         set_config('request.jwt.claims', json_build_object('sub', id, 'email', email, 'role', 'authenticated')::text, true);
+$$;
+create function pg_temp.act_as_server() returns void language sql as $$
+  select set_config('role', 'service_role', true), set_config('request.jwt.claims', '{"role":"service_role"}', true);
+$$;
+create function pg_temp.id(who text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000000' || who)::uuid $$;
+-- n answered slots of a 10-question set, all counting.
+create function pg_temp.items(n int, from_slot int default 0) returns jsonb language sql as $$
+  select jsonb_agg(jsonb_build_object('slot', s, 'value', 1, 'right', true, 'counts', true)) from generate_series(from_slot, from_slot + n - 1) s
+$$;
+create function pg_temp.ten() returns jsonb language sql as $$
+  select jsonb_agg(jsonb_build_object('parts', jsonb_build_array('1', '+', '1', '=', '?'), 'answer', 2)) from generate_series(1, 10)
+$$;
+
+select is((select bool_and(century_enabled) from public.app_settings), true, 'Century Club is on for every class');
+
+-- ---- Pupils can't reach anything directly ----
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select throws_ok($$ select * from public.century_days $$, '42501', null, 'a pupil cannot read the days');
+select throws_ok($$ select * from public.century_sets $$, '42501', null, '... or the sets (with the answers)');
+select throws_ok($$ select public.century_record(auth.uid(), 'aaaaaaaaaaaaaaaa', '[]', 0, '{}', 200) $$, '42501', null, '... or count answers');
+select is(public.my_century() -> 'today', 'null'::jsonb, 'a new pupil has no day yet');
+
+-- ---- A set: kept once, each slot counted once, checkpoints give points once ----
+select pg_temp.act_as_server();
+select ok(public.century_store_set(pg_temp.id('0a'), 'aaaaaaaaaaaaaaaa', 'speed', 'step', array['tables-7'], pg_temp.ten(), 60), 'a set is kept');
+select ok(not public.century_store_set(pg_temp.id('0a'), 'aaaaaaaaaaaaaaaa', 'speed', 'step', array['tables-7'], pg_temp.ten(), 60), 'a seed is used once');
+select is(public.century_load_set(pg_temp.id('0b'), 'aaaaaaaaaaaaaaaa'), null, 'another pupil has no such set');
+select is(jsonb_array_length(public.century_record(pg_temp.id('0a'), 'aaaaaaaaaaaaaaaa', pg_temp.items(4), 5, '{"25":2,"50":2,"75":2,"100":4}', 200) -> 'claimed'), 4, 'four answers are claimed');
+select is(jsonb_array_length(public.century_record(pg_temp.id('0a'), 'aaaaaaaaaaaaaaaa', pg_temp.items(4), 5, '{"25":2,"50":2,"75":2,"100":4}', 200) -> 'claimed'), 0, '... and sent again, counted once');
+select is(public.century_record(pg_temp.id('0a'), 'aaaaaaaaaaaaaaaa',
+  '[{"slot":4,"value":3,"right":false,"counts":false},{"slot":5,"value":2,"right":true,"counts":true}]', 0, '{"25":2,"50":2,"75":2,"100":4}', 200) -> 'day' -> 'answered',
+  '5'::jsonb, 'a guess is claimed but not counted');
+
+-- Take the day to 99, then the last question of a set gives the 25 to 100 checkpoints at once.
+update public.century_days set answered = 96 where player = pg_temp.id('0a');
+select is(public.century_record(pg_temp.id('0a'), 'aaaaaaaaaaaaaaaa', pg_temp.items(4, 6), 9, '{"25":2,"50":2,"75":2,"100":4}', 200) -> 'reached',
+  '[100]'::jsonb, 'reaching 100 is a checkpoint');
+select is((select count(*)::int from public.game_points p where p.player = pg_temp.id('0a') and p.game = 'century'), 1, 'it gives points once');
+select is((select days_100 from public.century_stats where player = pg_temp.id('0a')), 1, 'a daily 100 is counted');
+select ok((select done from public.century_sets where player = pg_temp.id('0a')), 'answering every slot finishes the set');
+select is(public.century_counts(pg_temp.id('0a')) -> 'century_days', '1'::jsonb, 'the achievements see the day');
+
+-- ---- The first 100 gives the Hundred Hero title and a Century Chest (20261203062940, 20261203063340) ----
+select ok(exists (select 1 from public.owned_titles where player = pg_temp.id('0a') and title = 'century-hero'), 'the first 100 gives Hundred Hero');
+select is((select count(*)::int from public.quest_rewards where player = pg_temp.id('0a') and reward = 'chest' and source = 'century'), 1, '... and a chest');
+create temp table t_chest as select id from public.quest_rewards where player = pg_temp.id('0a') and reward = 'chest';
+grant select on t_chest to authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select throws_ok($$ select public.use_quest_reward((select id from t_chest), '{"game":"chess","pick":"turns"}') $$, '22023', null, 'a chest gives turns only in a game with daily turns');
+select lives_ok($$ select public.use_quest_reward((select id from t_chest), '{"game":"diamond","pick":"coins"}') $$, 'a chest can become a Diamond Drop pouch');
+reset role;
+select is((select detail ->> 'amount' from public.quest_rewards where id = (select id from t_chest)), '75', '... of 75 coins, waiting for the game to open it');
+select is(public.century_turns_games(), array['dragon-maths', 'clan-quest', 'monsters', 'diamond', 'trader', 'isles', 'goblinstorm', 'toonflap', 'marble', 'circuit', 'bonkers', 'neonjump', 'iron'],
+  'the chest turns games are listed');
+
+select * from finish();
+rollback;

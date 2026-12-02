@@ -7,6 +7,7 @@ import { WaitingCount, WaitingToJoinProvider } from '../teacher/WaitingToJoin';
 import { pageTheme, ThemeTrialProvider, useThemeTrial } from '../theme/hubTheme';
 import { activitiesOn } from '../activities/switch';
 import { trainingOn } from '../training/switch';
+import { centuryOn } from '../century/switch';
 import { NewTrophyMoment } from '../trophies/NewTrophyMoment';
 import { NewAchievementMoment } from '../achievements/NewAchievementMoment';
 import { YearGate } from '../year/YearQuestion';
@@ -53,6 +54,7 @@ function ThemedLayout() {
         <nav aria-label="Main" className="topnav">
           {[
             ...NAV,
+            ...(centuryOn() ? [{ to: '/century', label: 'Century', emoji: '💯' }] : []),
             ...(trainingOn() ? [{ to: '/training', label: 'Training', emoji: '🧮' }] : []),
             ...(activitiesOn() ? [{ to: '/activities', label: 'Activities', emoji: '📝' }] : []),
             ...(profile?.role === 'teacher' ? [{ to: '/teacher', label: 'Teacher', emoji: '🧑‍🏫' }] : []),
