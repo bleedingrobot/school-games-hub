@@ -222,7 +222,7 @@ begin
   set_done := not s.done and (select count(*) from jsonb_object_keys(s.answered)) >= jsonb_array_length(s.questions);
   update public.century_sets k set answered = s.answered, done = k.done or set_done where k.id = s.id;
 
-  insert into public.century_days as x (player, day) values (player, today) on conflict (player, day) do nothing;
+  insert into public.century_days as x (player, day) values (player, today) on conflict on constraint century_days_pkey do nothing;
   select * into d from public.century_days x where x.player = century_record.player and x.day = today for update;
   before := d.answered;
   added := greatest(0, least(counted, daily_max - before));
@@ -245,7 +245,7 @@ begin
   where x.player = century_record.player and x.day = today
   returning * into d;
 
-  insert into public.century_stats as t (player) values (player) on conflict (player) do nothing;
+  insert into public.century_stats as t (player) values (player) on conflict on constraint century_stats_pkey do nothing;
   update public.century_stats t set
     answers = t.answers + added,
     best_day = greatest(t.best_day, after),

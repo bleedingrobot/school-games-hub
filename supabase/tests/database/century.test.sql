@@ -32,7 +32,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.s
 select throws_ok($$ select * from public.century_days $$, '42501', null, 'a pupil cannot read the days');
 select throws_ok($$ select * from public.century_sets $$, '42501', null, '... or the sets (with the answers)');
 select throws_ok($$ select public.century_record(auth.uid(), 'aaaaaaaaaaaaaaaa', '[]', 0, '{}', 200) $$, '42501', null, '... or count answers');
-select is(public.my_century() -> 'today', null, 'a new pupil has no day yet');
+select is(public.my_century() -> 'today', 'null'::jsonb, 'a new pupil has no day yet');
 
 -- ---- A set: kept once, each slot counted once, checkpoints give points once ----
 select pg_temp.act_as_server();
