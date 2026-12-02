@@ -1,6 +1,6 @@
 # Ladder 100: plan
 
-**Status: plan only, written 2 Dec 2026 NZ for James. Nothing built. Waiting for James's OK, then stages L1 to L8 go through to live without stopping.**
+**Status: plan OKed by James ("push on", 3 Dec 2026 NZ). Building L1 to L8.**
 
 Working name **Ladder 100**, id `ladder100`. Migration numbers come from `node scripts/migration-numbers.mjs` at build time (it gave `20261203060131` while writing this).
 
