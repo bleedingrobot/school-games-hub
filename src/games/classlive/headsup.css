@@ -1,4 +1,4 @@
-/* Heads Up Numbers: big screen (HeadsUpScene), team iPads (HeadsUpPad) and card. Prefix hu-. */
+/* Heads Up Numbers: big screen (HeadsUpScene), pupils' devices (HeadsUpPad) and card. Prefix hu-. */
 .hu-stage { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto auto 1fr; background: #2a1840 center / cover no-repeat; color: #fff; overflow: hidden; }
 .hu-stage::before { content: ''; position: absolute; inset: 0; background: rgba(20, 8, 36, 0.4); pointer-events: none; }
 .hu-stage > * { position: relative; }
@@ -10,7 +10,7 @@
 .hu-btn--go { background: #2f9a57; }
 .hu-btn--stop { background: #d8433a; }
 .hu-rule { margin: 8px auto 0; padding: 4px 18px; border-radius: 999px; background: rgba(216, 67, 58, 0.85); font-weight: 800; font-size: clamp(1rem, 1.8vw, 1.5rem); }
-.hu-panels { display: grid; grid-auto-rows: 1fr; gap: 2vh 1.6vw; padding: 2.5vh 2.5vw 4vh; min-height: 0; }
+.hu-panels { grid-row: 3; display: grid; grid-auto-rows: 1fr; gap: 2vh 1.6vw; padding: 2.5vh 2.5vw 4vh; min-height: 0; }
 .hu-panel { display: flex; flex-direction: column; justify-content: center; gap: 1.6vh; min-width: 0; min-height: 0; overflow: hidden; padding: 2vh 1.6vw; border-radius: 22px; background: color-mix(in srgb, var(--c) 30%, rgba(12, 6, 28, 0.82)); border: 4px solid color-mix(in srgb, var(--c) 80%, transparent); box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); }
 .hu-panel--on { border-color: var(--c); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25), 0 8px 26px rgba(0, 0, 0, 0.35); }
 .hu-panel--lead .hu-score::after { content: ' 👑'; font-size: 0.6em; }
@@ -89,5 +89,38 @@
 .hu-lobby-team { display: flex; flex-direction: column; gap: 2px; border-left: 8px solid; background: rgba(0, 0, 0, 0.35); border-radius: 10px; padding: 8px 12px; max-width: 280px; text-align: left; }
 .hu-lobby-team b { font-size: 1.3rem; }
 .hu-lobby-team span { font-size: 0.95rem; opacity: 0.9; }
+/* The new start and hand-over (2 Dec 2026): put-it-down screens, the 10 s swap, a new holder's name. */
+.hu-name--mid { font-size: clamp(1.8rem, 7vw, 3.2rem); }
+.hu-wait { margin: 4px 0 0; font-weight: 700; opacity: 0.9; animation: hu-blink 1.2s ease-in-out infinite alternate; }
+.hu-pad-team { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.hu-pad-team li { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); font-weight: 700; }
+.hu-pad-team li.hu-pad-team--on { background: #ffe27a; color: #2a1840; }
+.hu-pad-team li.hu-pad-team--me { outline: 2px solid #fff; }
+.hu-down__icon { font-size: clamp(3.5rem, 14vw, 6rem); line-height: 1; animation: hu-bob 2.4s ease-in-out infinite; }
+@keyframes hu-bob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-8px) rotate(6deg); } }
+.hu-you-next { margin: 0; padding: 6px 16px; border-radius: 999px; background: #ffe27a; color: #2a1840; font-weight: 900; font-size: 1.2rem; animation: hu-pop 1.4s ease-out infinite; }
+.hu-pad--swap { background: radial-gradient(circle at 50% 55%, rgba(255, 226, 122, 0.28), transparent 60%); }
+.hu-swap { gap: 6px; }
+.hu-swap__word { margin: 0; font-size: clamp(2rem, 8vw, 3.6rem); font-weight: 900; color: #ffe27a; text-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); animation: hu-wiggle 0.9s ease-in-out infinite alternate; }
+@keyframes hu-wiggle { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(3deg) scale(1.06); } }
+.hu-swap__name { animation: hu-slide 0.6s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes hu-slide { from { transform: translateX(60%) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.hu-ring { --k: 1; width: clamp(110px, 30vw, 170px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#ffe27a calc(var(--k) * 360deg), rgba(255, 255, 255, 0.15) 0); box-shadow: 0 0 30px rgba(255, 226, 122, 0.45); }
+.hu-ring b { width: 78%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: #2a1840; font-size: clamp(3rem, 12vw, 5rem); font-weight: 900; animation: hu-pop 0.9s ease-out; }
+.hu-hello { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: color-mix(in srgb, var(--c) 75%, rgba(20, 8, 36, 0.9)); pointer-events: none; animation: hu-fade 1.6s ease-out forwards; }
+.hu-hello span { font-size: clamp(1.4rem, 5vw, 2.4rem); font-weight: 800; }
+.hu-hello b { font-size: clamp(3rem, 14vw, 7rem); line-height: 1; animation: hu-slide 0.6s cubic-bezier(0.2, 1.6, 0.4, 1); overflow-wrap: anywhere; text-align: center; }
+.hu-scores { gap: 12px; }
+.hu-scores__head { margin: 0; font-size: clamp(1.8rem, 7vw, 3rem); text-align: center; }
+.hu-scores ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; width: min(480px, 84vw); }
+.hu-scores li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-radius: 12px; border-left: 10px solid; background: rgba(255, 255, 255, 0.1); font-size: 1.2rem; }
+.hu-scores li.hu-scores--me { background: rgba(255, 226, 122, 0.25); }
+.hu-panel--swap { animation: hu-glow 1s ease-in-out infinite alternate; }
+@keyframes hu-glow { from { box-shadow: 0 0 0 0 rgba(255, 226, 122, 0); } to { box-shadow: 0 0 0 6px rgba(255, 226, 122, 0.55); } }
+.hu-pass-to--now { font-weight: 800; }
+.hu-swap-count { display: inline-grid; place-items: center; min-width: 1.8em; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: #ffe27a; color: #2a1840; font-weight: 900; animation: hu-pop 0.9s ease-out; }
+.hu-chip--clock { font-weight: 900; font-size: 1.15rem; background: rgba(0, 0, 0, 0.45); }
+.hu-chip--low { background: #d8433a; animation: hu-blink 0.8s ease-in-out infinite alternate; }
+.hu-lobby-team__first { font-weight: 800; color: #ffe27a; }
 @media (max-height: 560px) { .hu-number { font-size: clamp(4rem, 22vh, 9rem); } .hu-clue { font-size: 1.05rem; padding: 4px 10px; } .hu-pass, .hu-got { min-height: 56px; } }
-@media (prefers-reduced-motion: reduce) { .hu-score--pop, .hu-count, .hu-number, .hu-flash, .hu-clock--low { animation: none; } .hu-time i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hu-score--pop, .hu-count, .hu-number, .hu-flash, .hu-clock--low, .hu-wait, .hu-down__icon, .hu-you-next, .hu-swap__word, .hu-swap__name, .hu-ring b, .hu-hello, .hu-hello b, .hu-panel--swap, .hu-swap-count { animation: none; } .hu-time i { transition: none; } }

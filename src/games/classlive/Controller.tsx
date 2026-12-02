@@ -226,10 +226,10 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
     );
   }
   if (view.game.kind === 'headsup') {
-    // Heads Up Numbers: this iPad is a team's (docs/HEADSUP-PLAN.md).
+    // Heads Up Numbers: every pupil joins; one device a team shows the numbers (docs/HEADSUP-PLAN.md).
     return (
       <Sky tint="corners" back={painted('headsup', 'back') ?? painted('stand', 'back')}>
-        <PadGuard><HeadsUpPad link={link} room={room} view={view} setView={setView} clock={clock} /></PadGuard>
+        <PadGuard><HeadsUpPad link={link} room={room} view={view} setView={setView} clock={clock} me={mine?.player ?? me} /></PadGuard>
       </Sky>
     );
   }

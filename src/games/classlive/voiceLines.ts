@@ -152,7 +152,7 @@ export const LINES = {
   standEnd: ['What a game! Great thinking about those signs!', 'Brilliant! You are sign experts now!', 'Well done, everyone! Fantastic maths!'],
   // Heads Up Numbers (docs/HEADSUP-PLAN.md).
   huGot: ['Got it!', 'Yes! Another one!', 'Brilliant guessing!', 'Nice one!'],
-  huPass: ['Time to pass the iPad on!', 'Time is up! Pass it on!', 'Pass the iPad to the next person!'],
+  huPass: ['Time to swap! Pass it on!', 'Pass the device to the next person!', 'Swap! Ten seconds to pass it on!'],
   huEnd: ['What a game! Great clues and great guessing!', 'Brilliant teamwork, everyone!', 'Well done! You are number mind readers!'],
   mingleEnd: ['What a mingle! Great maths, everyone!', 'Brilliant moving and great maths!', 'That was fantastic. Well done, everyone!'],
 } as const;
@@ -243,11 +243,11 @@ export const HOWTO = {
   ],
   // Heads Up Numbers (docs/HEADSUP-PLAN.md).
   headsup: [
-    'Heads Up Numbers! Get into your team. Each team has one iPad.',
-    'The iPad says who holds it. Hold it on your forehead or your chest, with the screen facing your team. No peeking!',
+    'Heads Up Numbers! Sit with your team. Only one device in each team stays out. Everyone else, put yours away.',
+    'The device says who holds it. Hold it on your forehead or your chest, with the screen facing your team. No peeking!',
     'Your team can see your number. They give you maths clues, like six squared, until you say the number.',
-    'Got it? A teammate taps Got it. Stuck? Tap Pass for a new number.',
-    'When your time is up, pass the iPad to the next person. The team that guesses the most numbers wins!',
+    'Got it? A teammate taps Got it. Stuck? Tap Pass.',
+    'Then it is time to swap! Pass the device to the next person. You have ten seconds. The team that guesses the most numbers wins!',
   ],
   // Rocket Relay (docs/ROCKET-PLAN.md).
   rocket: [

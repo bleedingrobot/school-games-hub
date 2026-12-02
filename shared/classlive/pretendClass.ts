@@ -140,36 +140,30 @@ export function pretendClass(opts: { size: number; seed: number; clock: { now():
   };
 
   /**
-   * A pretend Heads Up Numbers holder (docs/HEADSUP-PLAN.md): when they're up, their team "taps Start" a few seconds
-   * later; then every few seconds the team taps Got it (usually) or Pass, until the turn's time is up.
+   * A pretend Heads Up Numbers team device (docs/HEADSUP-PLAN.md): only a team's first holder's device plays. It asks for
+   * the holder's number, and a few seconds later the team taps Got it (usually) or Pass; after the 10 s hand-over it asks
+   * again for the next holder. Every other pretend pupil has put their device down.
    */
   const headsUpBot = (room: number, id: string, skill: number) => {
-    const live = () => { const r = db.rooms.get(room); return r && r.session.state === 'live' && r.session.game.kind === 'headsup' ? r : null; };
-    const team = () => { const r = live(); return r ? (r.session.game as HeadsUpGame).teams.findIndex((t) => t.order.includes(id)) : -1; };
-    const step = (body: Record<string, unknown>) => classLiveStep(services, id, { room, as: id, team: team(), ...body });
-    const guess = async (): Promise<void> => {
-      const r = live();
-      if (!r) return;
-      const t = (r.session.game as HeadsUpGame).teams[team()];
-      const st = r.startedAt === null ? 0 : opts.clock.now() - r.startedAt;
-      if (t.holder !== id || (t.turnEnd !== null && st >= t.turnEnd)) { await step({ action: 'ask' }); return void opts.later(wait, 1000); }
-      if (!t.card) { await step({ action: 'ask' }); return void opts.later(() => void guess(), 1000); }
-      await step({ action: 'play', do: rand() < skill ? 'got' : 'pass', card: t.card.n });
-      opts.later(() => void guess(), 3000 + rand() * 6000);
+    const tick = async (): Promise<void> => {
+      const r = db.rooms.get(room);
+      if (!r || r.session.state === 'over') return;
+      if (r.session.state !== 'live' || r.session.game.kind !== 'headsup') return void opts.later(() => void tick(), 1500);
+      const g = r.session.game as HeadsUpGame;
+      const team = g.teams.findIndex((t) => t.device === id);
+      if (team < 0) return;
+      const t = g.teams[team];
+      const as = t.holder ?? t.order[t.at % t.order.length];
+      const step = (body: Record<string, unknown>) => classLiveStep(services, id, { room, as, team, ...body });
+      if (t.holder && t.card) {
+        await step({ action: 'play', do: rand() < skill ? 'got' : 'pass', card: t.card.n });
+        return void opts.later(() => void tick(), 1000);
+      }
+      await step({ action: 'ask' });
+      const fresh = (db.rooms.get(room)?.session.game as HeadsUpGame | undefined)?.teams[team];
+      opts.later(() => void tick(), fresh?.card ? 4000 + rand() * 6000 : 1000);
     };
-    const wait = () => {
-      const r = live();
-      const i = team();
-      if (!r || i < 0) { const row = db.rooms.get(room); if (row && row.session.state !== 'over') opts.later(wait, 2000); return; }
-      const t = (r.session.game as HeadsUpGame).teams[i];
-      const st = r.startedAt === null ? 0 : opts.clock.now() - r.startedAt;
-      const over = t.holder !== null && t.turnEnd !== null && st >= t.turnEnd;
-      const up = over ? t.order[(t.turn + 1) % t.order.length] : t.holder ?? t.order[t.turn % t.order.length];
-      if (up !== id) return void opts.later(wait, 1000);
-      if (t.holder === id && !over) return void opts.later(() => void guess(), 4000);
-      opts.later(() => void step({ action: 'play', do: 'start' }).then(() => opts.later(() => void guess(), 4000 + rand() * 3000)), 2500 + rand() * 2500);
-    };
-    wait();
+    void tick();
   };
 
   /**

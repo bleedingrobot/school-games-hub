@@ -70,14 +70,14 @@ export function sheetFor(game: Game): Sheet {
   if (game.kind === 'headsup') {
     const H = HOWTO.headsup;
     return {
-      title: 'How to play Heads Up Numbers', mode: `${game.level === 'junior' ? 'Junior' : 'Senior'} clues, ${game.turnSec} seconds each`, modeSay: null,
+      title: 'How to play Heads Up Numbers', mode: `${game.level === 'junior' ? 'Junior' : 'Senior'} clues, one number each`, modeSay: null,
       art: painted('pick', 'headsup', true) ?? painted('pick', 'stand', true),
       steps: [
-        { icon: '👥', text: 'Get into your team. Each team has one iPad.', say: H[0] },
-        { icon: '🤳', text: 'The iPad says who holds it. Hold it on your forehead or chest, screen facing your team. No peeking!', say: H[1] },
+        { icon: '👥', text: 'Sit with your team. Only the 📱 device stays out. Everyone else, put yours away.', say: H[0] },
+        { icon: '🤳', text: 'The device says who holds it. Hold it on your forehead or chest, screen facing your team. No peeking!', say: H[1] },
         { icon: '💬', text: `Your team sees your number and gives you maths clues, like "6 squared", until you say it.${game.cluesOn === 'screen' ? ' The clues are on the big screen: holders, face away from it!' : ''}`, say: H[2] },
-        { icon: '✅', text: 'Got it? A teammate taps Got it. Stuck? Tap Pass for a new number.', say: H[3] },
-        { icon: '🔁', text: 'Time up? Pass the iPad to the next person. Most numbers wins!', say: H[4] },
+        { icon: '✅', text: 'Got it? A teammate taps Got it. Stuck? Tap Pass.', say: H[3] },
+        { icon: '🔁', text: 'Time to swap! Pass the device to the next person: you have 10 seconds. Most numbers wins!', say: H[4] },
       ],
     };
   }

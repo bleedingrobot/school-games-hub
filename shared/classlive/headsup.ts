@@ -1,30 +1,33 @@
 /**
- * Heads Up Numbers (Class Live `headsup`, docs/HEADSUP-PLAN.md): a real-life team game for a class set of iPads. Each
- * team has one iPad. The holder puts it on their forehead (or chest), screen facing their team, and the iPad shows a
- * number with maths clues to say ("6 squared", "4 nines"). Teammates give the clues until the holder says the number,
- * then a teammate taps Got it (or Pass). When the holder's time is up, the iPad and the big screen say who to pass to.
+ * Heads Up Numbers (Class Live `headsup`, docs/HEADSUP-PLAN.md): a real-life team game. Pupils join on their own
+ * devices; the teacher taps Make teams and the site makes teams of about 4 from whoever joined. The first holder of each
+ * team keeps their device: it is the team's only device with numbers on it. Everyone else puts theirs away.
+ *
+ * The holder puts the device on their forehead (or chest), screen facing their team, and it shows a number with maths
+ * clues to say ("6 squared", "4 nines"). Teammates give the clues until the holder says it; a teammate taps Got it (or
+ * Pass). One number a turn: then the device says "Pass to Leo" and counts 10 seconds while it is handed over, and Leo's
+ * number comes up by itself. Round and round until the teacher's timer (2 to 5 minutes) or End.
  *
  * The number is the answer to the holder's own ladder question (that question is the first clue), so the holder works
  * at their own level; the other clues are made from the number here. Pure rules: headsupServer.ts loads, calls, saves.
  */
 import { ROSTER_MAX, type RosterPupil } from './jail';
-import { ontoSmallest } from './rocket';
 
 export const HEADSUP_LEVELS = ['junior', 'senior'] as const;
 export type HeadsUpLevel = (typeof HEADSUP_LEVELS)[number];
 export const DEFAULT_HEADSUP_LEVEL: HeadsUpLevel = 'senior';
 
-export const HU_TEAM_COUNTS = [2, 3, 4, 5, 6] as const;
-export const DEFAULT_HU_TEAMS = 5;
-/** Seconds each holder has (the teacher's choice). */
-export const TURN_SECONDS = [45, 60, 90] as const;
-export const DEFAULT_TURN = 60;
-/** Where the clue-givers read the clues: on the holder's iPad (facing them), or on the big screen. */
+/** About this many in a team (sizes are never more than 1 apart). */
+export const TEAM_SIZE = 4;
+/** The game's length in minutes (the teacher's choice). */
+export const HU_LENGTHS = [2, 3, 4, 5] as const;
+export const DEFAULT_HU_LENGTH = 3;
+/** Where the clue-givers read the clues: on the holder's device (facing them), or on the big screen. */
 export const CLUES_ON = ['ipad', 'screen'] as const;
 export type CluesOn = (typeof CLUES_ON)[number];
 export const DEFAULT_CLUES_ON: CluesOn = 'ipad';
-/** "3, 2, 1" on the iPad before the first number of a turn. */
-export const READY_MS = 3000;
+/** The hand-over after each number: "Pass to Leo" and a 10 second countdown. */
+export const SWAP_MS = 10_000;
 /** One Got it or Pass at a time. */
 export const TAP_GAP_MS = 700;
 /** Clues made from the number (the ladder question is one more). */
@@ -37,6 +40,8 @@ export const HU_TEAMS = [
   { name: 'Yellow', colour: '#d9a514' },
   { name: 'Purple', colour: '#9b5bd8' },
   { name: 'Orange', colour: '#ec8a2c' },
+  { name: 'Pink', colour: '#e0559b' },
+  { name: 'Teal', colour: '#1fa5a0' },
 ] as const;
 
 export interface HeadsUpCard {
@@ -54,18 +59,19 @@ export interface HeadsUpCard {
 
 export interface HeadsUpTeam {
   order: string[];
-  /** Turns so far: order[turn % order.length] holds next. */
-  turn: number;
+  /** Index in `order` of who holds the device now (or is being passed it). */
+  at: number;
+  /** The pupil whose device is the team's (the first holder). Only it may play for the team. */
+  device: string | null;
   score: number;
-  /** The holder now (their turn has started), or null between turns. */
+  /** The holder now, or null while the device is handed over (and before the start). */
   holder: string | null;
-  turnEnd: number | null;
-  /** Got this turn. */
-  got: number;
+  /** Session time the hand-over ends (order[at]'s turn starts then), or null. */
+  swapEnd: number | null;
   card: HeadsUpCard | null;
   cards: number;
-  /** The last turn, for "Maya got 4!". */
-  last: { id: string; got: number } | null;
+  /** The last turn, for "Mia got it!". */
+  last: { id: string; got: boolean } | null;
 }
 
 export interface HeadsUpMine {
@@ -79,117 +85,139 @@ export interface HeadsUpMine {
 
 export interface HeadsUpGame {
   kind: 'headsup';
+  /** Everyone who joined (names for the teams). */
   roster: RosterPupil[];
   level: HeadsUpLevel;
-  turnSec: number;
   cluesOn: CluesOn;
+  /** The teacher tapped Make teams (teams are fixed from then on). */
+  made: boolean;
   teams: HeadsUpTeam[];
   mine: Record<string, HeadsUpMine>;
 }
 
 export type HeadsUpEvent =
   | { type: 'hu_got'; t: number; team: number; pupil: string }
-  | { type: 'hu_turn'; t: number; team: number; pupil: string; got: number }
+  | { type: 'hu_turn'; t: number; team: number; pupil: string }
+  | { type: 'hu_swap'; t: number; team: number; pupil: string }
   | { type: 'hu_skip'; t: number; team: number; pupil: string };
 
 export const huLevelOf = (v: unknown): HeadsUpLevel => (HEADSUP_LEVELS.includes(v as HeadsUpLevel) ? (v as HeadsUpLevel) : DEFAULT_HEADSUP_LEVEL);
-export const huTeamsOf = (v: unknown): number => ((HU_TEAM_COUNTS as readonly number[]).includes(v as number) ? (v as number) : DEFAULT_HU_TEAMS);
-export const turnOf = (v: unknown): number => ((TURN_SECONDS as readonly number[]).includes(v as number) ? (v as number) : DEFAULT_TURN);
+export const huLengthOf = (v: unknown): number => ((HU_LENGTHS as readonly number[]).includes(v as number) ? (v as number) : DEFAULT_HU_LENGTH);
 export const cluesOnOf = (v: unknown): CluesOn => (CLUES_ON.includes(v as CluesOn) ? (v as CluesOn) : DEFAULT_CLUES_ON);
 
 export const freshHeadsUpMine = (): HeadsUpMine => ({ got: 0, passes: 0, turns: 0, answered: 0, lastAt: -Infinity });
 const mineOf = (g: HeadsUpGame, id: string) => (g.mine[id] ??= freshHeadsUpMine());
 
-/** Teams dealt from the shuffled class list, as even as can be (every holder's numbers come from their own level). */
-export function newHeadsUp(roster: RosterPupil[], teamCount: number, level: HeadsUpLevel, turnSec: number, cluesOn: CluesOn, random: () => number): HeadsUpGame {
-  const ids = roster.map((p) => p.id);
+/** A new game: nobody yet. Pupils join, then the teacher makes the teams. */
+export function newHeadsUp(level: HeadsUpLevel, cluesOn: CluesOn): HeadsUpGame {
+  return { kind: 'headsup', roster: [], level, cluesOn, made: false, teams: [], mine: {} };
+}
+
+/** How many teams for this many pupils: about 4 in each, never fewer than 2 in a team. */
+export const teamCountFor = (n: number): number => Math.max(1, Math.min(Math.floor(n / 2), Math.round(n / TEAM_SIZE), HU_TEAMS.length));
+
+/** A pupil joined: onto the list. Once the teams are made, onto the smallest team, last in its turn order. */
+export function addHolder(g: HeadsUpGame, p: RosterPupil) {
+  if (g.roster.some((x) => x.id === p.id) || g.roster.length >= ROSTER_MAX) return;
+  g.roster.push(p);
+  if (!g.made || !g.teams.length) return;
+  const t = g.teams.reduce((a, b) => (b.order.length < a.order.length ? b : a));
+  if (!t.order.length) {
+    t.order.push(p.id);
+    t.device ??= p.id;
+    return;
+  }
+  // Just before whoever holds now (or is being passed it): so they come last, after everyone else has had a go.
+  t.order.splice(t.at, 0, p.id);
+  t.at += 1;
+}
+
+/** The teacher's Make teams: whoever joined, shuffled, dealt into teams of about 4. Each team's first holder keeps their device. */
+export function makeTeams(g: HeadsUpGame, random: () => number): boolean {
+  if (g.made || g.roster.length < 2) return false;
+  const ids = g.roster.map((p) => p.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1)) % (i + 1);
     [ids[i], ids[j]] = [ids[j], ids[i]];
   }
-  const n = Math.max(1, Math.min(teamCount, Math.floor(ids.length / 2) || 1));
-  const teams: HeadsUpTeam[] = Array.from({ length: n }, () => ({ order: [], turn: 0, score: 0, holder: null, turnEnd: null, got: 0, card: null, cards: 0, last: null }));
-  ids.forEach((id, i) => teams[i % n].order.push(id));
-  return { kind: 'headsup', roster: roster.slice(), level, turnSec: turnOf(turnSec), cluesOn, teams, mine: {} };
+  const n = teamCountFor(ids.length);
+  g.teams = Array.from({ length: n }, () => ({ order: [], at: 0, device: null, score: 0, holder: null, swapEnd: null, card: null, cards: 0, last: null }));
+  ids.forEach((id, i) => g.teams[i % n].order.push(id));
+  for (const t of g.teams) t.device = t.order[0] ?? null;
+  g.made = true;
+  return true;
 }
 
-/** A lobby game (any class, joined with the code): no class list. The teams start empty and fill as pupils join. */
-export function openHeadsUp(teamCount: number, level: HeadsUpLevel, turnSec: number, cluesOn: CluesOn): HeadsUpGame {
-  const teams: HeadsUpTeam[] = Array.from({ length: teamCount }, () => ({ order: [], turn: 0, score: 0, holder: null, turnEnd: null, got: 0, card: null, cards: 0, last: null }));
-  return { kind: 'headsup', roster: [], level, turnSec: turnOf(turnSec), cluesOn, teams, mine: {} };
-}
-
-/** A pupil joined a lobby game with the code: onto the list and the smallest team. */
-export function addHolder(g: HeadsUpGame, p: RosterPupil) {
-  if (g.roster.some((x) => x.id === p.id) || g.roster.length >= ROSTER_MAX) return;
-  g.roster.push(p);
-  ontoSmallest(g.teams, p.id);
-}
-
-/** A lobby game's start: a team needs a holder and a clue giver, so with a team under 2 the teams are dealt again (fewer of them). */
-export function settleHeadsUpTeams(g: HeadsUpGame, random: () => number) {
-  if (g.teams.some((t) => t.order.length < 2)) g.teams = newHeadsUp(g.roster, g.teams.length, g.level, g.turnSec, g.cluesOn, random).teams;
-}
-
-/** Who holds next (or now). */
-export const holderOf = (t: HeadsUpTeam): string | null => t.holder ?? (t.order.length ? t.order[t.turn % t.order.length] : null);
-/** Who to pass to after the holder now (or after the one up next). */
-export const passToOf = (t: HeadsUpTeam): string | null => (t.order.length > 1 ? t.order[(t.turn + 1) % t.order.length] : null);
-
-function endTurn(g: HeadsUpGame, t: HeadsUpTeam, team: number, at: number): HeadsUpEvent[] {
-  const id = t.holder;
-  if (!id) return [];
-  mineOf(g, id).turns += 1;
-  t.last = { id, got: t.got };
-  const ev: HeadsUpEvent = { type: 'hu_turn', t: at, team, pupil: id, got: t.got };
-  t.turn += 1;
-  t.holder = null;
-  t.turnEnd = null;
-  t.got = 0;
-  t.card = null;
-  return [ev];
-}
-
-/** Ends every turn whose time is up (or all of them, when the game ends). */
-export function settleHeadsUp(g: HeadsUpGame, at: number, all = false): HeadsUpEvent[] {
+/** The teacher's Start: every team's first holder has their number. */
+export function startHeadsUp(g: HeadsUpGame, at: number): HeadsUpEvent[] {
   const out: HeadsUpEvent[] = [];
-  g.teams.forEach((t, i) => { if (t.holder && (all || (t.turnEnd !== null && at >= t.turnEnd))) out.push(...endTurn(g, t, i, at)); });
+  g.teams.forEach((t, i) => {
+    const id = t.order[t.at];
+    if (!id) return;
+    t.holder = id;
+    t.swapEnd = null;
+    mineOf(g, id).turns += 1;
+    out.push({ type: 'hu_turn', t: at, team: i, pupil: id });
+  });
   return out;
 }
 
-/** The next turn end of any team (for the server's clock). */
+/** Who holds the device now, or is being passed it. */
+export const holderOf = (t: HeadsUpTeam): string | null => t.holder ?? (t.order.length ? t.order[t.at % t.order.length] : null);
+/** Who it goes to after the holder now (while it's handed over: who it's going to). */
+export const passToOf = (t: HeadsUpTeam): string | null => {
+  if (!t.order.length) return null;
+  return t.holder === null ? t.order[t.at % t.order.length] : t.order[(t.at + 1) % t.order.length];
+};
+
+/** One number a turn: it was guessed or passed, so the device goes to the next holder (a 10 s hand-over). */
+function endTurn(t: HeadsUpTeam, team: number, id: string, got: boolean, at: number): HeadsUpEvent {
+  t.last = { id, got };
+  t.holder = null;
+  t.card = null;
+  t.at = t.order.length ? (t.at + 1) % t.order.length : 0;
+  t.swapEnd = at + SWAP_MS;
+  return { type: 'hu_swap', t: at, team, pupil: t.order[t.at] ?? id };
+}
+
+/** Starts every turn whose hand-over is done (or stops everything, when the game ends). */
+export function settleHeadsUp(g: HeadsUpGame, at: number, all = false): HeadsUpEvent[] {
+  const out: HeadsUpEvent[] = [];
+  g.teams.forEach((t, i) => {
+    if (all) {
+      t.holder = null;
+      t.swapEnd = null;
+      t.card = null;
+      return;
+    }
+    if (t.holder !== null || t.swapEnd === null || at < t.swapEnd) return;
+    const id = t.order[t.at % t.order.length];
+    t.swapEnd = null;
+    if (!id) return;
+    t.holder = id;
+    mineOf(g, id).turns += 1;
+    out.push({ type: 'hu_turn', t: at, team: i, pupil: id });
+  });
+  return out;
+}
+
+/** The next hand-over end of any team (for the server's clock). */
 export function headsUpDeadline(g: HeadsUpGame, startedAt: number | null): number | null {
   if (startedAt === null) return null;
-  const ends = g.teams.map((t) => t.turnEnd).filter((x): x is number => x !== null);
+  const ends = g.teams.map((t) => t.swapEnd).filter((x): x is number => x !== null);
   return ends.length ? Math.min(...ends) : null;
 }
 
 export type HeadsUpRefusal = 'team' | 'not_you' | 'not_now' | 'old_card' | 'too_soon';
 
-/** The holder is ready (a teammate tapped Start): their turn begins, the first number shows after "3, 2, 1". */
-export function startTurn(g: HeadsUpGame, team: number, id: string, at: number): { ok: true; events: HeadsUpEvent[] } | { ok: false; reason: HeadsUpRefusal } {
-  const t = g.teams[team];
-  if (!t) return { ok: false, reason: 'team' };
-  const events = settleHeadsUp(g, at);
-  if (t.holder === id) return { ok: true, events };
-  if (t.holder !== null || holderOf(t) !== id) return { ok: false, reason: 'not_you' };
-  t.holder = id;
-  t.turnEnd = at + READY_MS + g.turnSec * 1000;
-  t.got = 0;
-  t.card = null;
-  return { ok: true, events };
-}
-
-/** "Not here today?": skip whoever is up next (between turns only). */
+/** "Not here?" while the device is handed over: skip them, the next one is passed it (the 10 s start again). */
 export function skipHolder(g: HeadsUpGame, team: number, at: number): HeadsUpEvent[] {
   const t = g.teams[team];
-  if (!t || !t.order.length) return [];
-  const events = settleHeadsUp(g, at);
-  if (t.holder !== null) return events;
-  const id = holderOf(t) as string;
-  t.turn += 1;
-  // An event, so the skip is saved (a step with no change isn't).
-  return [...events, { type: 'hu_skip', t: at, team, pupil: id }];
+  if (!t || t.order.length < 2 || t.holder !== null || t.swapEnd === null) return [];
+  const id = t.order[t.at];
+  t.at = (t.at + 1) % t.order.length;
+  t.swapEnd = at + SWAP_MS;
+  return [{ type: 'hu_skip', t: at, team, pupil: id }];
 }
 
 /** A new number for the holder (the server made it from their question). */
@@ -198,13 +226,13 @@ export function dealCard(g: HeadsUpGame, team: number, card: Omit<HeadsUpCard, '
   if (!t?.holder) return null;
   mineOf(g, t.holder).answered += 1;
   t.cards += 1;
-  t.card = { ...card, n: t.cards, from: Math.max(at, (t.turnEnd ?? at) - g.turnSec * 1000) };
+  t.card = { ...card, n: t.cards, from: at };
   return t.card;
 }
 
 export type HeadsUpTap = { ok: true; got: boolean; card: HeadsUpCard; events: HeadsUpEvent[] } | { ok: false; reason: HeadsUpRefusal; events: HeadsUpEvent[] };
 
-/** A teammate tapped Got it (the holder said the number) or Pass, for card `n`. */
+/** A teammate tapped Got it (the holder said the number) or Pass, for card `n`. Either way the turn is over. */
 export function tapCard(g: HeadsUpGame, team: number, id: string, n: unknown, got: boolean, at: number): HeadsUpTap {
   const t = g.teams[team];
   if (!t) return { ok: false, reason: 'team', events: [] };
@@ -215,13 +243,12 @@ export function tapCard(g: HeadsUpGame, team: number, id: string, n: unknown, go
   const m = mineOf(g, id);
   if (at - m.lastAt < TAP_GAP_MS) return { ok: false, reason: 'too_soon', events };
   m.lastAt = at;
-  t.card = null;
   if (got) {
     m.got += 1;
-    t.got += 1;
     t.score += 1;
     events.push({ type: 'hu_got', t: at, team, pupil: id });
   } else m.passes += 1;
+  events.push(endTurn(t, team, id, got, at));
   return { ok: true, got, card, events };
 }
 

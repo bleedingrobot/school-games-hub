@@ -1,12 +1,12 @@
 /**
- * Heads Up Numbers on the big screen (docs/HEADSUP-PLAN.md): one panel per team with its score, who is holding the iPad
- * (and their time), and who to pass it to next. When the teacher picked "clues on the big screen", each panel also shows
+ * Heads Up Numbers on the big screen (docs/HEADSUP-PLAN.md): one panel per team with its score, who is holding the
+ * team's device, and (after each number) who it's being passed to, with the 10 second countdown. When the teacher picked "clues on the big screen", each panel also shows
  * its team's clues (never the number): holders face away from the screen.
  *
- * Turns end on the server's clock; this screen nudges the server (`onTick`) when one is due, as other games do.
+ * Hand-overs end on the server's clock; this screen nudges the server (`onTick`) when one is due, as other games do.
  */
 import { useEffect, useRef, useState } from 'react';
-import { headsUpDeadline, headsUpPlaces, headsUpWinner, type HeadsUpGame } from '../../../shared/classlive/headsup';
+import { headsUpDeadline, headsUpPlaces, headsUpWinner, SWAP_MS, type HeadsUpGame } from '../../../shared/classlive/headsup';
 import { headsUpPublic } from '../../../shared/classlive/headsupServer';
 import type { ScreenView } from '../../../shared/classlive/server';
 import { speak } from '../../speech';
@@ -40,7 +40,7 @@ export function HeadsUpScene({ screen, game, over, muted, clock, onTick, onEnd, 
   }, [clock]);
   const t = screen.startedAt === null ? 0 : Math.max(0, now - screen.startedAt);
 
-  // Nudge the server when a turn's time is up, so every iPad hears who is next.
+  // Nudge the server when a hand-over is done, so the next holder's turn starts.
   const due = over ? null : headsUpDeadline(game, screen.startedAt);
   useEffect(() => {
     if (due === null || t < due + 300) return;
@@ -56,8 +56,8 @@ export function HeadsUpScene({ screen, game, over, muted, clock, onTick, onEnd, 
     seen.current = screen.seq;
     for (const e of fresh) if (e.type === 'hu_got' && e.team !== undefined) setPop((p) => ({ ...p, [e.team as number]: Date.now() }));
     if (Date.now() - said.current < 7000) return;
-    if (fresh.some((e) => e.type === 'hu_turn')) { said.current = Date.now(); say(next('huPass')); }
-    else if (fresh.some((e) => e.type === 'hu_got')) { said.current = Date.now(); say(next('huGot')); }
+    if (fresh.some((e) => e.type === 'hu_got')) { said.current = Date.now(); say(next('huGot')); }
+    else if (fresh.some((e) => e.type === 'hu_swap')) { said.current = Date.now(); say(next('huPass')); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen.seq]);
   useEffect(() => { if (over) say(next('huEnd')); // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,11 +87,14 @@ export function HeadsUpScene({ screen, game, over, muted, clock, onTick, onEnd, 
   }
 
   const lead = Math.max(0, ...pub.teams.map((x) => x.score));
+  // The game's own clock (2 to 5 minutes).
+  const gameLeft = screen.lengthMin > 0 && screen.startedAt !== null ? Math.max(0, Math.ceil((screen.lengthMin * 60_000 - t) / 1000)) : null;
   return (
     <div className="hu-stage" style={style}>
       <header className="hu-top">
         <b>🤔 Heads Up Numbers</b>
-        <span className="hu-chip">{game.level === 'junior' ? 'Junior clues' : 'Senior clues'} · {game.turnSec} s each</span>
+        <span className="hu-chip">{game.level === 'junior' ? 'Junior clues' : 'Senior clues'} · one number each</span>
+        {gameLeft !== null && <span className={`hu-chip hu-chip--clock ${gameLeft <= 30 ? 'hu-chip--low' : ''}`} aria-label={`${gameLeft} seconds left`}>⏱ {Math.floor(gameLeft / 60)}:{String(gameLeft % 60).padStart(2, '0')}</span>}
         {screen.joinCode && <span className="hu-chip">Join code {screen.joinCode}</span>}
         <span className="hu-top__gap" />
         {sureEnd ? (
@@ -102,28 +105,26 @@ export function HeadsUpScene({ screen, game, over, muted, clock, onTick, onEnd, 
         ) : <button type="button" className="hu-btn" onClick={() => setSureEnd(true)}>End</button>}
       </header>
       {game.cluesOn === 'screen' && <p className="hu-rule">Holders: face away from the big screen!</p>}
-      <main className="hu-panels" style={{ gridTemplateColumns: `repeat(${Math.min(pub.teams.length, pub.teams.length > 4 ? 3 : pub.teams.length)}, minmax(0, 1fr))` }}>
+      <main className="hu-panels" style={{ gridTemplateColumns: `repeat(${pub.teams.length > 6 ? 4 : pub.teams.length > 4 ? 3 : pub.teams.length}, minmax(0, 1fr))` }}>
         {pub.teams.map((x, i) => {
-          const holding = x.holding && x.turnEnd !== null && t < x.turnEnd;
-          const timeUp = x.holding && x.turnEnd !== null && t >= x.turnEnd;
-          const left = holding ? Math.max(0, Math.ceil((x.turnEnd! - t) / 1000)) : 0;
-          const k = holding ? Math.min(1, (x.turnEnd! - t) / (game.turnSec * 1000)) : 0;
-          const upNext = timeUp ? x.passTo : holding ? x.passTo : x.holder;
+          const holding = x.holding;
+          const swapping = !x.holding && x.swapEnd !== null;
+          const left = swapping ? Math.min(SWAP_MS / 1000, Math.max(0, Math.ceil(((x.swapEnd as number) - t) / 1000))) : 0;
           const card = holding ? game.teams[i].card : null;
           const popped = pop[i] && Date.now() - pop[i] < 1200;
+          const name = (w: { name: string } | null, or: string) => (w ? shown(w.name) : '') || or;
           return (
-            <section key={x.name} className={`hu-panel ${holding ? 'hu-panel--on' : ''} ${lead > 0 && x.score === lead ? 'hu-panel--lead' : ''}`} style={{ ['--c' as string]: x.colour }} aria-label={`${x.name} team`}>
+            <section key={x.name} className={`hu-panel ${holding ? 'hu-panel--on' : ''} ${swapping ? 'hu-panel--swap' : ''} ${lead > 0 && x.score === lead ? 'hu-panel--lead' : ''}`} style={{ ['--c' as string]: x.colour }} aria-label={`${x.name} team`}>
               <header className="hu-panel__head">
                 <b>{x.name}</b>
                 <span className={`hu-score ${popped ? 'hu-score--pop' : ''}`} key={pop[i] ?? 0}>{x.score}</span>
               </header>
-              {holding ? (
+              {holding && <p className="hu-now">🤳 {name(x.holder, 'Holder')} is guessing</p>}
+              {swapping && (
                 <>
-                  <p className="hu-now">🤳 {shown(x.holder?.name ?? '') || 'Holder'} · {x.got} got</p>
-                  <div className="hu-time" aria-label={`${left} seconds left`}><i style={{ width: `${k * 100}%` }} /><span>{left} s</span></div>
+                  {x.last && <p className="hu-now hu-now--wait">{x.last.got ? `✅ ${name(x.last, 'They')} got it!` : `⏭ ${name(x.last, 'They')} passed.`}</p>}
+                  <p className="hu-pass-to hu-pass-to--now">🔁 Pass to <b>{name(x.holder, 'the next person')}</b> <span className="hu-swap-count" key={left}>{left}</span></p>
                 </>
-              ) : (
-                <p className="hu-now hu-now--wait">{timeUp ? `⏰ Time! ${shown(x.holder?.name ?? '') || 'They'} got ${x.got}.` : x.last ? `${shown(x.last.name) || 'Last holder'} got ${x.last.got}.` : 'Getting ready…'}</p>
               )}
               {game.cluesOn === 'screen' && holding && (
                 card ? (
@@ -133,7 +134,7 @@ export function HeadsUpScene({ screen, game, over, muted, clock, onTick, onEnd, 
                   </ol>
                 ) : <p className="hu-now hu-now--wait">New number coming…</p>
               )}
-              {upNext && <p className="hu-pass-to">{holding ? 'Next: ' : 'Pass the iPad to '}<b>{shown(upNext.name) || 'the next person'}</b></p>}
+              {holding && x.passTo && <p className="hu-pass-to">Next: <b>{name(x.passTo, 'the next person')}</b></p>}
             </section>
           );
         })}
