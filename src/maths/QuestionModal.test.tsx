@@ -5,7 +5,7 @@ import { } from '../../shared/maths/banded';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
 import { } from '../../shared/space/random';
 import { } from '../../shared/maths/skillPacks/generated';
-import { QuestionModal } from './QuestionModal';
+import { inSentence, QuestionModal } from './QuestionModal';
 import { setHelpSink } from './questionLog';
 import { setFeedbackSink } from './questionFeedback';
 
@@ -33,6 +33,8 @@ function setup(q = question(), timeScale = 0) {
 describe('question box', () => {
 
   it('works by tapping the number pad or the keyboard', async () => {
+    // A lone "a" between words is the word, not algebra (James, 3 Dec 2026: "Untie a bundle").
+    expect([inSentence(['Untie', 'a', 'bundle'], 1), inSentence(['3a', '+', 'a', '=', '?a'], 2), inSentence(['A', '=', '?'], 0)]).toEqual([true, false, false]);
     const user = userEvent.setup();
     const { onSubmit, onDone } = setup();
     expect(screen.getByRole('button', { name: 'Check my answer' })).toBeDisabled();
@@ -148,3 +150,4 @@ describe('question box', () => {
     expect(box).toHaveTextContent('8');
   });
 });
+

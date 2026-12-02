@@ -8,7 +8,7 @@
  *
  * Speed only asks timed skills (recall facts); Chill asks any skill.
  */
-import { activeKeys, ladderProgress, LADDER, type LadderProgress, type SkillProgress } from '../maths/ladder';
+import { activeKeys, ladderProgress, LADDER, PICTURE_ONLY_SKILLS, type LadderProgress, type SkillProgress } from '../maths/ladder';
 import { hasFocus, isTeacherFocus, ladderOf, type MathsFocus } from '../maths/focus';
 import type { FactStats } from '../maths/leitner';
 import { floorRank, y78Options } from '../maths/place';
@@ -64,7 +64,7 @@ export function centuryView(facts: readonly FactStats[], focus: MathsFocus | nul
   const progress = progressOf(facts, focus, settings);
   const asks = (id: string) => {
     const skill = LADDER.find((s) => s.id === id);
-    return !!skill && activeKeys(skill, settings.enabledTables ?? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], settings.division !== false).length > 0;
+    return !!skill && !PICTURE_ONLY_SKILLS.has(id) && activeKeys(skill, settings.enabledTables ?? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], settings.division !== false).length > 0;
   };
   const shareOf = new Map(progress.skills.map((p) => [p.skill.id, p.share]));
   const teacher = !!focus && hasFocus(focus) && isTeacherFocus(focus);

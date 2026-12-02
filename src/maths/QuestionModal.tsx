@@ -125,8 +125,14 @@ export function unitWords(text: string, unit?: boolean): string {
   });
 }
 
+/** A lone letter between two words ("Untie a bundle") is the word "a", not algebra: shown small like the words round it. */
+export const inSentence = (parts: readonly string[], i: number): boolean => {
+  const isWord = (t: string | undefined) => t !== undefined && /^[A-Za-z]{2,}[,.:?]?$/.test(t);
+  return /^[a-zA-Z]$/.test(parts[i]) && isWord(parts[i - 1]) && isWord(parts[i + 1]);
+};
+
 /** One part of the question: a fraction, a word, algebra, or a plain number or sign. `blank` stands in for '?'. */
-function Part({ text: raw, blank, unit }: { text: string; blank: ReactNode; unit?: boolean }) {
+function Part({ text: raw, blank, unit, word }: { text: string; blank: ReactNode; unit?: boolean; word?: boolean }) {
   const text = unitWords(raw, unit);
   const fill = (piece: string) => (piece === '?' ? blank : piece);
   const f = FRACTION.exec(text);
@@ -147,7 +153,7 @@ function Part({ text: raw, blank, unit }: { text: string; blank: ReactNode; unit
   if (gap) return <span className="question__gap question__algebra">{blank}{gap[1] && /[a-z]/.test(gap[1]) ? <i>{gap[1]}</i> : (gap[1] ?? '')}</span>;
   // Algebra (7y + 3, s², 4x + 3x, t) is maths, shown as big as the numbers with its letters in italics. A lone letter right
   // after the blank is a unit (? m, ? a), shown small like a word.
-  if (ALGEBRA.test(text) && !unit) return <span className="question__algebra">{[...text].map((c, k) => (/[a-z]/i.test(c) ? <i key={k}>{c}</i> : c))}</span>;
+  if (ALGEBRA.test(text) && !unit && !word) return <span className="question__algebra">{[...text].map((c, k) => (/[a-z]/i.test(c) ? <i key={k}>{c}</i> : c))}</span>;
   // A measure (9.1 km, 4 h 15 min, 3 m²): numbers as big as the sum, units small like words.
   if (QUANTITY.test(text))
     return (
@@ -892,7 +898,7 @@ export function QuestionModal({
             {question.prompt && <p className="question__prompt">{question.prompt}</p>}
             <p ref={fact} className="question__fact" aria-label={question.spoken} data-long={question.parts.join('').length > 12 || undefined} data-one-line>
               {question.parts.map((part, i) => (
-                <Part key={i} text={part} blank={blankBox} unit={i > 0 && question.parts[i - 1].startsWith('?')} />
+                <Part key={i} text={part} blank={blankBox} unit={i > 0 && question.parts[i - 1].startsWith('?')} word={inSentence(question.parts, i)} />
               ))}
             </p>
           </>

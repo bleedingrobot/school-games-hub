@@ -420,48 +420,105 @@ export const PV_HUN_LESS = [320, 451, 587, 642, 778, 905];
 
 /** The number a key names ("place100:n63" → 63, "tens100:-63" → 63, "zoom:40-50:47" → 47). */
 const lineNumber = (key: string) => Number(/(\d+)$/.exec(key)![1]);
-/** A line question typed out, as its parts: each family says its own words, so the parts name the key (see `solveLine`). */
-const numLine = (label: string, tag: string, keys: string[], parts: (n: number, key: string) => string[], spoken: (n: number, key: string) => string): Family => ({
+/** A typed question for a key: its parts and spoken words, and (when it isn't the key's number) its answer and what to do. */
+interface Typed {
+  parts: string[];
+  spoken: string;
+  answer?: number;
+  prompt?: string;
+}
+/**
+ * A line question typed out, as its parts: each family says its own words, so the parts name the key (see `solveLine`).
+ * The games draw these as pictures (a number line, bundles and sticks) and mark them themselves; typed (Century Club, a
+ * teacher focus) each must be a real question with the answer not on the screen (James, 3 Dec 2026: "Untie a bundle of 35"
+ * made no sense). Number-line places and reads can't be typed, so `PICTURE_ONLY_SKILLS` keeps them out of typed sets.
+ */
+const numLine = (label: string, tag: string, keys: string[], parts: (n: number, key: string) => string[] | Typed, spoken?: (n: number, key: string) => string): Family => ({
   label,
   curriculumTags: [tag],
   keys,
   roll: (key) => [lineNumber(key)],
   make: (key, [n]) => {
     if (!keys.includes(key) || lineNumber(key) !== n) return null;
-    return { parts: parts(n, key), spoken: spoken(n, key), answer: n, wrong: [n + 1, n - 1, n + 10, n + 2] };
+    const made = parts(n, key);
+    const typed: Typed = Array.isArray(made) ? { parts: made, spoken: spoken!(n, key) } : made;
+    const answer = typed.answer ?? n;
+    return { parts: typed.parts, spoken: typed.spoken, answer, wrong: [answer + 1, answer - 1, answer + 10, answer + 2].filter((w) => w >= 0), ...(typed.prompt ? { prompt: typed.prompt } : {}) };
   },
 });
-const nearWords = (n: number, size: number) => `Is ${n} closer to ${Math.floor(n / size) * size} or ${Math.floor(n / size) * size + size}?`;
+/** "1 ten", "4 tens": one place word, singular for 1. */
+const pl = (n: number, word: string) => `${n} ${n === 1 ? word : `${word}s`}`;
+/** 47 → [4, 7]; 306 → [3, 0, 6]. */
+const digitsOf = (n: number) => String(n).split('').map(Number);
+/** Tens and ones typed: "47 = ? tens and 7 ones" (build), "4 tens and 7 ones = ?" (read). */
+const tensOnes = (n: number, build: boolean): Typed => {
+  const [t, o] = digitsOf(n);
+  if (o === 0) return build ? { parts: [String(n), '=', '?', 'tens'], spoken: `${n} is how many tens?`, answer: t } : { parts: [String(t), t === 1 ? 'ten' : 'tens', '=', '?'], spoken: `What number is ${pl(t, 'ten')}?` };
+  return build
+    ? { parts: [String(n), '=', '?', 'tens', 'and', String(o), o === 1 ? 'one' : 'ones'], spoken: `${n} is how many tens and ${pl(o, 'one')}?`, answer: t }
+    : { parts: [String(t), t === 1 ? 'ten' : 'tens', 'and', String(o), o === 1 ? 'one' : 'ones', '=', '?'], spoken: `What number is ${pl(t, 'ten')} and ${pl(o, 'one')}?` };
+};
+/** Hundreds, tens and ones typed the same way: "306 = ? hundreds, 0 tens and 6 ones", "3 hundreds, 0 tens and 6 ones = ?". */
+const hundredsTensOnes = (n: number, build: boolean): Typed => {
+  const [h, t, o] = digitsOf(n);
+  const word = (k: number, w: string) => (k === 1 ? w : `${w}s`);
+  if (t === 0 && o === 0) return build ? { parts: [String(n), '=', '?', 'hundreds'], spoken: `${n} is how many hundreds?`, answer: h } : { parts: [String(h), word(h, 'hundred'), '=', '?'], spoken: `What number is ${pl(h, 'hundred')}?` };
+  const rest = [String(t), word(t, 'ten'), 'and', String(o), word(o, 'one')];
+  const restSaid = `${pl(t, 'ten')} and ${pl(o, 'one')}`;
+  return build
+    ? { parts: [String(n), '=', '?', 'hundreds,', ...rest], spoken: `${n} is how many hundreds, ${restSaid}?`, answer: h }
+    : { parts: [String(h), `${word(h, 'hundred')},`, ...rest, '=', '?'], spoken: `What number is ${pl(h, 'hundred')}, ${restSaid}?` };
+};
+/** Nearest ten or hundred typed: "Nearest ten to 47 = ?". Halfway (45) rounds up, and says so. */
+const nearest = (n: number, size: number, word: string, half: boolean): Typed => ({
+  parts: ['Nearest', word, 'to', String(n), '=', '?'],
+  spoken: half ? `${n} is halfway. Halfway rounds up. What is ${n} to the nearest ${word}?` : `What is ${n} to the nearest ${word}?`,
+  answer: Math.floor((n + size / 2) / size) * size,
+  ...(half ? { prompt: 'Halfway rounds up.' } : {}),
+});
+/** Ten (or a hundred) more or less typed: "10 more than 47 = ?". */
+const moreLess = (n: number, key: string, size: number): Typed => {
+  const more = key.includes('+');
+  return { parts: [String(size), more ? 'more' : 'less', 'than', String(n), '=', '?'], spoken: `What is ${size === 10 ? 'ten' : 'a hundred'} ${more ? 'more' : 'less'} than ${n}?`, answer: more ? n + size : n - size };
+};
 
 const lineFamilies: Record<string, Family> = {
   place100: numLine('Where a number goes on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...LINE_TENS.map((n) => `place100:t${n}`), ...LINE_OTHERS_100.map((n) => `place100:n${n}`)], (n) => ['Place', String(n), 'on', 'the', '100', 'line'], (n) => `Where does ${n} go on the line to 100?`),
   read100: numLine('Reading a point on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...LINE_TENS.map((n) => `read100:t${n}`), ...LINE_OTHERS_100.map((n) => `read100:n${n}`)], (n) => ['Read', String(n), 'on', 'the', '100', 'line'], () => 'What number is at the arrow?'),
-  tens100: numLine('Ten more and ten less on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...TENS_MORE.map((n) => `tens100:+${n}`), ...TENS_LESS.map((n) => `tens100:-${n}`)], (n, key) => ['Ten', key.includes('+') ? 'more' : 'less', 'than', String(n)], (n, key) => `What is ten ${key.includes('+') ? 'more' : 'less'} than ${n}?`),
-  near10: numLine('Which ten a number is closer to', 'MS.Y3.NUM.NS.P5', [...NEAR10_OTHERS.map((n) => `near10:n${n}`), ...NEAR10_HALF.map((n) => `near10:h${n}`)], (n) => ['Nearest', 'ten', 'to', String(n)], (n) => nearWords(n, 10)),
+  tens100: numLine('Ten more and ten less on a 0 to 100 line', 'MS.Y3.NUM.NS.P1', [...TENS_MORE.map((n) => `tens100:+${n}`), ...TENS_LESS.map((n) => `tens100:-${n}`)], (n, key) => moreLess(n, key, 10)),
+  near10: numLine('Which ten a number is closer to', 'MS.Y3.NUM.NS.P5', [...NEAR10_OTHERS.map((n) => `near10:n${n}`), ...NEAR10_HALF.map((n) => `near10:h${n}`)], (n, key) => nearest(n, 10, 'ten', key.includes(':h'))),
   zoom: numLine('Reading and placing on a zoomed line', 'MS.Y3.NUM.NS.P1', ZOOM_KEYS, (n, key) => ['Zoom', /zoom:(\d+-\d+)/.exec(key)![1], 'at', String(n)], (n) => `Where is ${n} on the zoomed line?`),
   place1000: numLine('Where a number goes on a 0 to 1000 line', 'MS.Y4.NUM.NS.P1', [...LINE_HUNDREDS.map((n) => `place1000:h${n}`), ...LINE_OTHERS_1000.map((n) => `place1000:n${n}`)], (n) => ['Place', String(n), 'on', 'the', '1000', 'line'], (n) => `Where does ${n} go on the line to 1000?`),
   read1000: numLine('Reading a point on a 0 to 1000 line', 'MS.Y4.NUM.NS.P1', [...LINE_HUNDREDS.map((n) => `read1000:h${n}`), ...LINE_OTHERS_1000.map((n) => `read1000:n${n}`)], (n) => ['Read', String(n), 'on', 'the', '1000', 'line'], () => 'What number is at the arrow?'),
-  near100: numLine('Which hundred a number is closer to', 'MS.Y4.NUM.NS.P5', [...NEAR100_OTHERS.map((n) => `near100:n${n}`), ...NEAR100_HALF.map((n) => `near100:h${n}`)], (n) => ['Nearest', 'hundred', 'to', String(n)], (n) => nearWords(n, 100)),
-  pvbuild: numLine('Build a number with bundles and sticks', 'MS.Y2.NUM.NS.P1', [...PV_TENS.map((n) => `pvbuild:t${n}`), ...PV_OTHERS.map((n) => `pvbuild:n${n}`)], (n) => ['Build', String(n), 'with', 'bundles'], (n) => `Build ${n} with bundles and sticks.`),
-  pvread: numLine('Read bundles and sticks as a number', 'MS.Y2.NUM.NS.P1', PV_OTHERS.map((n) => `pvread:n${n}`), (n) => ['Read', String(n), 'from', 'bundles'], () => 'What number is this?'),
-  pvzero: numLine('Read bundles with no sticks left over', 'MS.Y2.NUM.NS.P1', PV_TENS.map((n) => `pvzero:n${n}`), (n) => ['Read', String(n), 'from', 'bundles', 'only'], () => 'What number is this?'),
-  pvregroup: numLine('Tie sticks into bundles and untie a bundle', 'MS.Y2.NUM.NS.P2', [...PV_REGROUP_BUNDLE.map((n) => `pvregroup:b${n}`), ...PV_REGROUP_SWAP.map((n) => `pvregroup:s${n}`)], (n, key) => (key.includes(':b') ? ['Tie', String(n), 'sticks', 'into', 'bundles'] : ['Untie', 'a', 'bundle', 'of', String(n)]), (n, key) => (key.includes(':b') ? `Tie ${n} sticks into bundles.` : `${n} is one bundle fewer and ten more sticks.`)),
-  pvten: numLine('Ten more and ten less with bundles', 'MS.Y2.NUM.NS.P1', [...PV_TEN_MORE.map((n) => `pvten:+${n}`), ...PV_TEN_LESS.map((n) => `pvten:-${n}`)], (n, key) => ['Bundle', key.includes('+') ? 'added' : 'taken', 'from', String(n)], (n, key) => `What is ten ${key.includes('+') ? 'more' : 'less'} than ${n}?`),
-  pvbuild3: numLine('Build a number with rafts, bundles and sticks', 'MS.Y3.NUM.NS.P1', [...PV_HUNDREDS.map((n) => `pvbuild3:t${n}`), ...PV3_OTHERS.map((n) => `pvbuild3:n${n}`)], (n) => ['Build', String(n), 'with', 'rafts'], (n) => `Build ${n} with rafts, bundles and sticks.`),
-  pvread3: numLine('Read rafts, bundles and sticks as a number', 'MS.Y3.NUM.NS.P1', [...PV_HUNDREDS.map((n) => `pvread3:t${n}`), ...PV3_OTHERS.map((n) => `pvread3:n${n}`)], (n) => ['Read', String(n), 'from', 'rafts'], () => 'What number is this?'),
-  pvhun: numLine('A hundred more and a hundred less', 'MS.Y3.NUM.NS.P1', [...PV_HUN_MORE.map((n) => `pvhun:+${n}`), ...PV_HUN_LESS.map((n) => `pvhun:-${n}`)], (n, key) => ['Raft', key.includes('+') ? 'added' : 'taken', 'from', String(n)], (n, key) => `What is a hundred ${key.includes('+') ? 'more' : 'less'} than ${n}?`),
+  near100: numLine('Which hundred a number is closer to', 'MS.Y4.NUM.NS.P5', [...NEAR100_OTHERS.map((n) => `near100:n${n}`), ...NEAR100_HALF.map((n) => `near100:h${n}`)], (n, key) => nearest(n, 100, 'hundred', key.includes(':h'))),
+  pvbuild: numLine('Build a number with bundles and sticks', 'MS.Y2.NUM.NS.P1', [...PV_TENS.map((n) => `pvbuild:t${n}`), ...PV_OTHERS.map((n) => `pvbuild:n${n}`)], (n) => tensOnes(n, true)),
+  pvread: numLine('Read bundles and sticks as a number', 'MS.Y2.NUM.NS.P1', PV_OTHERS.map((n) => `pvread:n${n}`), (n) => tensOnes(n, false)),
+  pvzero: numLine('Read bundles with no sticks left over', 'MS.Y2.NUM.NS.P1', PV_TENS.map((n) => `pvzero:n${n}`), (n) => tensOnes(n, false)),
+  // Tie: 23 loose sticks make 2 bundles of ten and 3 sticks. Untie (renaming): 47 = 3 tens and 17 ones, one ten untied into ten more ones.
+  pvregroup: numLine('Tie sticks into bundles and untie a bundle', 'MS.Y2.NUM.NS.P2', [...PV_REGROUP_BUNDLE.map((n) => `pvregroup:b${n}`), ...PV_REGROUP_SWAP.map((n) => `pvregroup:s${n}`)], (n, key) => {
+    const [t, o] = digitsOf(n);
+    return key.includes(':b')
+      ? { parts: [String(n), 'sticks', '=', '?', 'bundles of ten', 'and', String(o), o === 1 ? 'stick' : 'sticks'], spoken: `Tie ${n} sticks into bundles of ten. How many bundles, with ${pl(o, 'stick')} left over?`, answer: t, prompt: 'Tie the sticks into bundles of ten.' }
+      : { parts: [String(n), '=', String(t - 1), t - 1 === 1 ? 'ten' : 'tens', 'and', '?', 'ones'], spoken: `${n} is ${pl(t - 1, 'ten')} and how many ones?`, answer: o + 10, prompt: 'Untie one ten into ten ones.' };
+  }),
+  pvten: numLine('Ten more and ten less with bundles', 'MS.Y2.NUM.NS.P1', [...PV_TEN_MORE.map((n) => `pvten:+${n}`), ...PV_TEN_LESS.map((n) => `pvten:-${n}`)], (n, key) => {
+    const more = key.includes('+');
+    return { parts: [String(n), more ? '+' : '−', '1', 'bundle of ten', '=', '?'], spoken: `${n} ${more ? 'and one more bundle of ten' : 'take away one bundle of ten'}. How many now?`, answer: more ? n + 10 : n - 10 };
+  }),
+  pvbuild3: numLine('Build a number with rafts, bundles and sticks', 'MS.Y3.NUM.NS.P1', [...PV_HUNDREDS.map((n) => `pvbuild3:t${n}`), ...PV3_OTHERS.map((n) => `pvbuild3:n${n}`)], (n) => hundredsTensOnes(n, true)),
+  pvread3: numLine('Read rafts, bundles and sticks as a number', 'MS.Y3.NUM.NS.P1', [...PV_HUNDREDS.map((n) => `pvread3:t${n}`), ...PV3_OTHERS.map((n) => `pvread3:n${n}`)], (n) => hundredsTensOnes(n, false)),
+  pvhun: numLine('A hundred more and a hundred less', 'MS.Y3.NUM.NS.P1', [...PV_HUN_MORE.map((n) => `pvhun:+${n}`), ...PV_HUN_LESS.map((n) => `pvhun:-${n}`)], (n, key) => moreLess(n, key, 100)),
 };
 export const LINE_FAMILY_NAMES = Object.keys(lineFamilies);
 
-/** A number-line question read back from its parts (["Place", "63", "on", "the", "100", "line"]): its number and key, or null when it isn't one. */
+/** A number-line or tens-and-ones question read back from its parts (["4", "tens", "and", "7", "ones", "=", "?"]): its answer and key, or null when it isn't one. */
 export function solveLine(parts: readonly string[]): { answer: number; key: string } | null {
-  const n = parts.map((p) => (/^[1-9]\d{0,2}$/.test(p) ? Number(p) : NaN)).find((x) => !Number.isNaN(x));
-  if (n === undefined) return null;
+  if (!parts.some((p) => /^\d{1,3}$/.test(p))) return null;
   for (const family of Object.values(lineFamilies)) {
     for (const key of family.keys) {
-      if (lineNumber(key) !== n) continue;
+      const n = lineNumber(key);
       const made = family.make(key, [n]);
-      if (made && made.parts.length === parts.length && made.parts.every((x, i) => x === parts[i])) return { answer: n, key };
+      if (made && made.parts.length === parts.length && made.parts.every((x, i) => x === parts[i])) return { answer: made.answer, key };
     }
   }
   return null;
