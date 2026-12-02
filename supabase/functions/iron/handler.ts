@@ -40,8 +40,10 @@ import type { Arm } from '../../../shared/iron/items';
 import {
   carOfRacer, IRON_EDGE, LIVE_CAP, LIVE_FULL, liveArms, liveRace, loadOf, parseLiveFinish, PIT_QUESTIONS, replayLive, rollsFit,
 } from '../../../shared/iron/live';
+import { buyItem, wearItem, type GarageState } from '../../../shared/iron/garage';
 import { ARENA_LIVES, isArenaMode } from '../../../shared/iron/arena';
-import { arenaGame, cupRace, elimRace, guideRace, pickableTrack, quickRace, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
+import { arenaGame, cupRace, elimRace, guideRace, pickableTrack, quickRace, salvageHunt, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
+import { boltsFound, SALVAGE_BOLTS, salvageCoins, salvagePoints } from '../../../shared/iron/salvage';
 import { replayRace } from '../../../shared/iron/replay';
 import { quickMsForSave } from '../../../shared/maths/config';
 import { packIdOfKey } from '../../../shared/maths/focus';
@@ -73,7 +75,8 @@ export interface Ghost {
   inputs: string;
 }
 
-type Loaded = Omit<IronSave, 'left'> & { today: number };
+/** `garageRaw`: the garage exactly as kept, so a Garage save can check nothing changed since it was read. */
+type Loaded = Omit<IronSave, 'left'> & { today: number; garageRaw: unknown };
 
 /** A race's kept grid and questions, and the answers marked so far ({ "<slot>": { value, right, quick } }). */
 export interface StoredRace {
@@ -109,6 +112,8 @@ export interface Services {
   ghost(player: string, track: string): Promise<Ghost | null | 'busy'>;
   /** Chief's guided go: seen. */
   guideDone(player: string): Promise<boolean>;
+  /** The Garage: keeps `garage` and takes `cost` coins only if the kept garage is still `expect`. Coins left, or null. */
+  saveGarage(player: string, expect: unknown, garage: GarageState, cost: number): Promise<number | null | 'busy'>;
   /** Live races (missing: no Cloudflare room, so the Live button says they're off). */
   live?: LiveServices;
   random(): number;
@@ -174,9 +179,32 @@ export function makeHandler(services: Services) {
     if (body.action === 'load') {
       const saved = await services.load(player);
       if (saved === 'busy') return reply(503, { error: "We couldn't load your garage just now." });
-      const { today, ...rest } = saved;
+      const { today, garageRaw: _raw, ...rest } = saved;
       const save: IronSave = { ...rest, left: racesLeft(today, settings.unlimited) };
       return reply(200, save);
+    }
+
+    if (body.action === 'buy' || body.action === 'wear') {
+      const saved = await services.load(player);
+      if (saved === 'busy') return reply(503, { error: "We couldn't reach the Garage just now." });
+      let garage: GarageState;
+      let cost = 0;
+      if (body.action === 'buy') {
+        const bought = buyItem(saved.garage, saved.coins, body.item);
+        if (bought === 'unknown') return reply(400, { error: "That isn't in the Garage." });
+        if (bought === 'owned') return reply(409, { error: 'You have that already.', code: 'owned' });
+        if (bought === 'coins') return reply(409, { error: 'Not enough coins yet: win some races!', code: 'coins' });
+        garage = bought.garage;
+        cost = saved.coins - bought.coins;
+      } else {
+        const worn = wearItem(saved.garage, body.car, body.slot, body.item ?? null);
+        if (!worn) return reply(400, { error: "That can't be worn." });
+        garage = worn;
+      }
+      const left = await services.saveGarage(player, saved.garageRaw, garage, cost);
+      if (left === 'busy') return reply(503, { error: "We couldn't reach the Garage just now." });
+      if (left === null) return reply(409, { error: 'Your Garage changed: try again.', code: 'stale' });
+      return reply(200, { coins: left, garage });
     }
 
     if (body.action === 'guide') {
@@ -188,7 +216,7 @@ export function makeHandler(services: Services) {
       const car = CARS.find((c) => c.id === body.car);
       if (!car) return reply(400, { error: "That car couldn't be found." });
       const mode: RaceMode = body.mode === undefined ? 'quick' : (body.mode as RaceMode);
-      if (!['quick', 'cup', 'trial', 'elim', 'guide'].includes(mode) && !isArenaMode(mode)) return reply(400, { error: "That race couldn't be found." });
+      if (!['quick', 'cup', 'trial', 'elim', 'guide', 'salvage'].includes(mode) && !isArenaMode(mode)) return reply(400, { error: "That race couldn't be found." });
       // Quick Race, Time Trial, Eliminator and the arena games: the track the pupil picked (Scrapyard if none). Cups bring their own.
       const track = body.track === undefined ? 'scrapyard' : body.track;
       if (!pickableTrack(track)) return reply(400, { error: "That track couldn't be found." });
@@ -208,6 +236,7 @@ export function makeHandler(services: Services) {
         setup = carryOn && run ? cupRace(cup, run.tier, run.race, run.grid, seed) : cupRace(cup, tier as number, 0, cupGrid(cup, car.id, seed), seed);
       } else if (mode === 'trial') setup = trialRace(car.id, seed, track);
       else if (mode === 'elim') setup = elimRace(car.id, seed, track);
+      else if (mode === 'salvage') setup = salvageHunt(car.id, seed, track);
       else if (isArenaMode(mode)) setup = arenaGame(mode, car.id, seed, track);
       else if (mode === 'guide') setup = guideRace(car.id, seed);
       else setup = quickRace(car.id, seed, track);
@@ -278,10 +307,12 @@ export function makeHandler(services: Services) {
       // Stage 8a: what the replay shows for the achievements (orange boosts, and a Derby's lives at the end).
       let orange = 0;
       let lives = 0;
+      let bolts = 0;
       const replay = replayRace(setup, stored.setup.cars.map((_, k) => (k === you ? report.log : null)), {
         onStep: (race, events) => {
           for (const e of events) if (e.kind === 'boost-orange' && e.car === you) orange++;
           lives = race.world.arena?.lives[you] ?? 0;
+          if (race.world.salvage) bolts = boltsFound(race.world.salvage);
         },
       });
       const me = replay.cars[you];
@@ -302,8 +333,9 @@ export function makeHandler(services: Services) {
         });
       }
 
-      let coins = mode === 'trial' ? TRIAL_COINS : coinsFor(me.place);
-      const points = mode === 'trial' ? TRIAL_POINTS : pointsFor(me.place);
+      // Salvage Hunt pays by the bolts found (salvage.ts); a Time Trial as a finish.
+      let coins = mode === 'trial' ? TRIAL_COINS : mode === 'salvage' ? salvageCoins(bolts) : coinsFor(me.place);
+      const points = mode === 'trial' ? TRIAL_POINTS : mode === 'salvage' ? salvagePoints(bolts) : pointsFor(me.place);
       const crates = Object.values(stored.answered).filter((a) => a.right).length;
       const extras: RaceExtras = { mode, feats: { orange, crates, flawless: mode === 'derby' && me.place === 1 && lives === ARENA_LIVES } };
       let cup: (CupAfter & { cup: string; tier: number; race: number; bonus: number }) | null = null;
@@ -341,16 +373,18 @@ export function makeHandler(services: Services) {
       }
       if (mode === 'trial') extras.trial = { track: stored.setup.track, lap: me.bestLap, setup: stored.setup, inputs: report.inputs };
 
+      // Salvage Hunt is driven alone: a win only for every bolt (so it doesn't hand out wins and podiums).
+      const place = mode === 'salvage' ? (bolts >= SALVAGE_BOLTS ? 1 : 4) : me.place;
       const saved = await services.record(player, {
-        seed: report.seed, place: me.place, steps: me.finished, bestLap: me.bestLap, coins, points, inputs: report.inputs, unlimited, extras,
+        seed: report.seed, place, steps: me.finished, bestLap: me.bestLap, coins, points, inputs: report.inputs, unlimited, extras,
       });
       if (saved === 'busy') return reply(503, { error: "We couldn't save your race just now." });
       if (saved.status === 'done-today') return reply(409, { error: DONE_TODAY, code: 'done-today' });
       if (saved.status === 'stale') return reply(409, { error: 'That cup has moved on since this race started.', code: 'stale' });
       const duplicate = saved.status === 'duplicate';
       return reply(200, {
-        result: saved.status, place: me.place, steps: me.finished, bestLap: me.bestLap, coins: duplicate ? 0 : coins,
-        totalCoins: saved.coins, left: racesLeft(saved.today, settings.unlimited), order,
+        result: saved.status, place, steps: me.finished, bestLap: me.bestLap, coins: duplicate ? 0 : coins,
+        totalCoins: saved.coins, left: racesLeft(saved.today, settings.unlimited), order, ...(mode === 'salvage' ? { bolts } : {}),
         cup: duplicate || !cup ? null : { cup: cup.cup, tier: cup.tier, race: cup.race, points: cup.points, table: cup.table, done: cup.done, place: cup.place, won: cup.won, bonus: cup.bonus },
       });
     }

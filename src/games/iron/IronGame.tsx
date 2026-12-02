@@ -33,11 +33,14 @@ import { speak, stopSpeaking } from '../../speech';
 import { useMusic } from '../classlive/music';
 import { useTouchScreen } from '../../components/PhoneKit';
 import { factText } from '../archery/factText';
-import { ironSound, makeEngine, type Engine, type IronSound } from './audio';
+import { horn, ironSound, makeEngine, type Engine, type IronSound } from './audio';
+import { emptyGarage, lookOf } from '../../../shared/iron/garage';
+import { GarageShop } from './GarageShop';
 import { IronError, type CupReply, type FinishReply, type IronBackend, type LiveFinishReply, type StartOptions } from './backend';
 import { IRON_EDGE } from '../../../shared/iron/live';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
+import { boltsFound, SALVAGE_BOLTS, salvageLeft } from '../../../shared/iron/salvage';
 import { ARENA_LIVES, arenaLeft, isArenaMode, TEAM_NAMES, type ArenaMode } from '../../../shared/iron/arena';
 import { LiveLobby, type LiveRun } from './LiveLobby';
 import { ChiefFace, ChiefTip, ChiefWelcome, guideNext, type GuideStep } from './Chief';
@@ -85,6 +88,7 @@ const MODES: readonly { id: MenuMode; name: string; icon: string; about: string 
   { id: 'quick', name: 'Quick Race', icon: '🏁', about: '3 laps · 8 cars · crates ask maths' },
   { id: 'trial', name: 'Time Trial', icon: '⏱️', about: 'Just you and your ghost · no crates' },
   { id: 'elim', name: 'Eliminator', icon: '💥', about: 'Last car out at 30 s, then faster' },
+  { id: 'salvage', name: 'Salvage Hunt', icon: '🔩', about: `${SALVAGE_BOLTS} gold bolts · right answers add time` },
   { id: 'derby', name: 'Derby', icon: '🔥', about: '3 lives · last car running wins' },
   { id: 'ffa', name: 'Free-for-all', icon: '🎯', about: '3 minutes · a point for every hit' },
   { id: 'flag', name: 'Flag Raid', icon: '🚩', about: 'Red v Blue · grab their flag' },
@@ -181,6 +185,8 @@ interface Hud {
   elimIn: number | null;
   carsIn: number;
   /** An arena game: seconds left, your lives and points, the best other points, team scores, your team, flags. */
+  /** Salvage Hunt: seconds left and bolts found. */
+  salvage: { left: number; found: number } | null;
   arena: { left: number; lives: number; pts: number; lead: number; score: [number, number]; team: number; carrying: boolean; ourFlagGone: boolean } | null;
 }
 
@@ -188,6 +194,8 @@ interface Result {
   mode: RaceMode;
   /** Flag Raid: did your team (Red) win? null = a draw. */
   teamWon?: boolean | null;
+  /** Salvage Hunt: bolts found. */
+  bolts?: number;
   order: { carId: string; you: boolean; time: number | null; out: boolean; name?: string; score?: string }[];
   place: number;
   best: number;
@@ -223,7 +231,7 @@ interface RaceBook {
 export function IronGame({ backend, trial = false, extra, autoDrive = false }: { backend: IronBackend; trial?: boolean; extra?: ReactNode; autoDrive?: boolean }) {
   useTouchScreen();
   const { soundOn } = useSound();
-  const [screen, setScreen] = useState<'menu' | 'race' | 'results' | 'done' | 'live'>('menu');
+  const [screen, setScreen] = useState<'menu' | 'race' | 'results' | 'done' | 'live' | 'shop'>('menu');
   /** A live race on screen (Stage 6): its session and room line, from the waiting room. */
   const liveRef = useRef<LiveRun | null>(null);
   const [carId, setCarId] = useState(() => {
@@ -239,6 +247,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
   /** The race's 3D view is drawn (the loading painting is gone). */
   const [ready, setReady] = useState(false);
   const [save, setSave] = useState<IronSave | null>(null);
+  const saveRef = useRef(save);
+  saveRef.current = save;
   const [problem, setProblem] = useState<{ text: string; code: string | null } | null>(null);
   const [starting, setStarting] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -418,7 +428,9 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       .then(([mod, look]) => {
         if (!alive) return;
         snap = mod.snapshot;
-        view = mod.createRaceView(canvas, w, qualityRef.current, { look, twist: race.setup.twist });
+        // Your Garage looks on your car (others race as they come).
+        const looks = w.cars.map((c, k) => (k === you ? lookOf(saveRef.current?.garage, c.carId) : undefined));
+        view = mod.createRaceView(canvas, w, qualityRef.current, { look, twist: race.setup.twist, looks });
         viewRef.current = view;
         view.follow(Math.max(0, you), !racing);
         prev = mod.snapshot(w);
@@ -481,6 +493,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
               for (const e of events) {
                 if (e.kind === 'go') {
                   play('go');
+                  const honk = racing && soundRef.current ? lookOf(saveRef.current?.garage, w.cars[you]?.carId ?? '').horn : undefined;
+                  if (honk) horn(honk);
                   if (!w.guide) voice(CALLS.go);
                 }
                 if (e.kind === 'out') {
@@ -493,6 +507,16 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                   continue;
                 }
                 if (w.arena && arenaShout(w, e, you, say, play)) continue;
+                if (e.kind === 'bolt' && e.car === you) {
+                  play('can');
+                  say(`🔩 BOLT! ${e.power ?? 0} of ${SALVAGE_BOLTS}`, 'arm');
+                  continue;
+                }
+                if (e.kind === 'time' && e.car === you) {
+                  play(e.power ? 'arm' : 'oops');
+                  say(e.power ? `+${e.power} s on the clock!` : 'No time this time', e.power ? 'arm' : 'bad');
+                  continue;
+                }
                 if (e.kind === 'fire' && e.car !== you && Math.hypot(e.x - me.x, e.z - me.z) < 30) play('fire');
                 if (e.kind === 'boom' && e.car !== you && Math.hypot(e.x - me.x, e.z - me.z) < 40) play('boom');
                 // A drone or girder heading for you: warn.
@@ -521,7 +545,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 const s = SOUNDS[e.kind];
                 if (s && !(e.kind === 'scrape' && Math.random() < 0.5)) play(s);
                 let text = SHOUTS[e.kind];
-                if (e.kind === 'lap' && w.arena) text = undefined;
+                if (e.kind === 'lap' && (w.arena || w.salvage)) text = undefined;
                 else if (e.kind === 'lap') {
                   text = e.power === w.laps - 1 ? 'FINAL LAP!' : `Lap ${(e.power ?? 0) + 1}`;
                   if (e.power === w.laps - 1) voice(CALLS.finalLap);
@@ -600,6 +624,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                 ? Math.max(0, Math.ceil(ELIMINATIONS[w.elim] - raceSeconds(w.step)))
                 : null,
               carsIn: w.cars.filter((c) => !c.out).length,
+              salvage: w.salvage ? { left: salvageLeft(w.salvage, w.step), found: boltsFound(w.salvage) } : null,
               arena: w.arena ? {
                 left: arenaLeft(w.arena, w.step), lives: w.arena.lives[you], pts: w.arena.pts[you],
                 lead: Math.max(0, ...w.arena.pts.filter((_, k) => k !== you)), score: [w.arena.score[0], w.arena.score[1]],
@@ -668,6 +693,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           score: arenaScore(w, k),
         })),
         teamWon: w.arena?.mode === 'flag' ? (w.arena.score[0] === w.arena.score[1] ? null : w.arena.score[0] > w.arena.score[1]) : undefined,
+        bolts: w.salvage ? boltsFound(w.salvage) : undefined,
         place: order.indexOf(you) + 1,
         best: w.cars[you].bestLap / STEPS_PER_SECOND,
         checked,
@@ -874,6 +900,14 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           mode={mode} setMode={(m) => { play('click'); setMode(m); }} pick={pick} setPick={(p) => { play('click'); setCupPick(p); }}
           onGuide={() => void start({ mode: 'guide' })}
           onLive={IRON_EDGE ? () => { play('click'); setScreen('live'); } : undefined}
+          onShop={() => { play('click'); setScreen('shop'); }}
+        />
+      )}
+      {screen === 'shop' && save && (
+        <GarageShop
+          backend={backend} carId={carId} coins={save.coins} garage={save.garage ?? emptyGarage()} soundOn={soundRef.current} play={play}
+          onSaved={(r) => setSave((s) => (s ? { ...s, coins: r.coins, garage: r.garage } : s))}
+          onBack={() => { play('click'); setScreen('menu'); }}
         />
       )}
       {screen === 'live' && (
@@ -969,6 +1003,8 @@ function Garage(props: {
   onGuide(): void;
   /** Live races with friends (missing: switched off). */
   onLive?: () => void;
+  /** The Garage shop (looks for the car). */
+  onShop(): void;
 }) {
   const { car, save, mode, pick, trackId } = props;
   const best = save?.laps?.[trackId] ?? 0;
@@ -1077,6 +1113,7 @@ function Garage(props: {
           </p>
         )}
         {isArenaMode(mode) && <p className="ir-modeinfo">{ARENA_INFO[mode]}</p>}
+        {mode === 'salvage' && <p className="ir-modeinfo">🔩 Drive over all {SALVAGE_BOLTS} gold bolts before the clock runs out. Smash crates: a right answer adds 5 s (quick: 10 s).</p>}
         {mode === 'elim' && <p className="ir-modeinfo">💥 The last car is knocked out at 30 s, then every 20 s, then every 10 s. Be the last car running!</p>}
         {props.problem && <p className="ir-problem" role="alert">{props.problem}</p>}
         <button type="button" className="ir-bigbtn" onClick={props.onStart} disabled={props.starting || !save || doneToday}>
@@ -1099,6 +1136,9 @@ function Garage(props: {
         <div className="ir-go__row">
         <button type="button" className="ir-glass ir-guidebtn" onClick={props.onGuide} disabled={props.starting || !save}>
           <ChiefFace size={28} /> Practise with Chief
+        </button>
+        <button type="button" className="ir-glass ir-garagebtn" onClick={props.onShop} disabled={props.starting || !save}>
+          🛠️ Garage
         </button>
         {props.onLive && (
           <button type="button" className="ir-glass ir-livebtn" onClick={props.onLive} disabled={props.starting || !save}>
@@ -1242,14 +1282,20 @@ function RaceHud({ hud, shout, race, you, controls, mode, ghost }: {
   return (
     <>
       <div className="ir-hud">
-        {mode !== 'trial' && (
+        {mode !== 'trial' && mode !== 'salvage' && (
           <div className="ir-hud__place">
             <b>{ordinal(hud.place)}</b>
             <span>/ {mode === 'elim' || mode === 'derby' ? hud.carsIn : hud.of}</span>
           </div>
         )}
-        {mode !== 'trial' && <WeaponSlot hud={hud} />}
-        {hud.arena ? (
+        {mode !== 'trial' && mode !== 'salvage' && <WeaponSlot hud={hud} />}
+        {hud.salvage ? (
+          <div className={`ir-hud__lap ir-hud__arena${hud.salvage.left <= 10 ? ' is-close' : ''}`}>
+            <span>{Math.floor(hud.salvage.left / 60)}:{hud.salvage.left % 60 < 10 ? '0' : ''}{hud.salvage.left % 60}</span>
+            <b aria-label={`${hud.salvage.found} of ${SALVAGE_BOLTS} bolts`}>🔩 {hud.salvage.found}/{SALVAGE_BOLTS}</b>
+            <small className="ir-hud__flag">Crates: answer right for more time</small>
+          </div>
+        ) : hud.arena ? (
           <ArenaPanel mode={mode} a={hud.arena} />
         ) : mode === 'elim' ? (
           <div className={`ir-hud__lap ir-hud__elim${hud.elimIn !== null && hud.elimIn <= 5 ? ' is-close' : ''}`}>
@@ -1452,6 +1498,7 @@ function podiumLine(result: Result): string {
   }
   if (mode === 'guide') return 'Lesson done! Chief says you’re ready for the real thing.';
   if (mode === 'trial') return 'Time Trial finished!';
+  if (mode === 'salvage') return (result.bolts ?? 0) >= SALVAGE_BOLTS ? 'EVERY BOLT FOUND! Master scrapper!' : `${result.bolts ?? 0} of ${SALVAGE_BOLTS} bolts. Answer crates right for more time!`;
   if (mode === 'elim') return place === 1 ? 'LAST CAR STANDING!' : `Knocked out in ${ordinal(place)}. Stay out of last place!`;
   if (mode === 'derby') return place === 1 ? 'LAST CAR RUNNING! Demolition champion!' : `${ordinal(place)} in the Derby. Dodge those missiles!`;
   if (mode === 'ffa') return place === 1 ? 'Top scorer! Nobody could touch you.' : `${ordinal(place)} on points. Land more hits!`;
@@ -1538,6 +1585,8 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
       )}
       {mode === 'guide' ? (
         <div className="ir-chief ir-chief--big"><ChiefFace size={96} /></div>
+      ) : mode === 'salvage' ? (
+        <h2 className="ir-podium__place is-1">🔩 {result.bolts ?? 0}/{SALVAGE_BOLTS}</h2>
       ) : mode === 'trial' ? (
         <h2 className="ir-podium__place is-1">{result.best > 0 ? clock(result.best) : '—'}</h2>
       ) : (
@@ -1545,7 +1594,7 @@ function Podium({ result, left, grid, you, starting, onAgain, onRetry, onGarage,
       )}
       <p className="ir-podium__line">
         {podiumLine(result)}
-        {mode !== 'trial' && !isArenaMode(mode) && result.best > 0 && <> · Best lap {clock(result.best)}</>}
+        {mode !== 'trial' && mode !== 'salvage' && !isArenaMode(mode) && result.best > 0 && <> · Best lap {clock(result.best)}</>}
         {mode === 'trial' && ' best lap'}
       </p>
       {mode !== 'guide' && (

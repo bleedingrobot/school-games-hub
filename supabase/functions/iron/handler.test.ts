@@ -1,3 +1,4 @@
+import { boltsFound, SALVAGE_BOLTS, SALVAGE_SECONDS, salvageCoins } from '../../../shared/iron/salvage';
 import { expect, it } from 'vitest';
 import { botInput, makeBrain } from '../../../shared/iron/bot';
 import { RACES_A_DAY, type ArmReport } from '../../../shared/iron/game';
@@ -144,6 +145,19 @@ it('marks crates once, replays the race with its weapons, refuses other pupilsâ€
   expect((await post(handler, 'ana', { action: 'load' })).body.left).toBe(0);
   db.switches.unlimited = true;
   expect((await post(handler, 'ana', { action: 'start', car: 'inferno' })).status).toBe(200);
+  // ---- Stage 8b: the Garage (looks only, bought once, worn per car; the coins and what is owned are checked) ----
+  const g = (body: object) => post(handler, 'ana', body);
+  db.progress.ana.coins = 100;
+  expect((await g({ action: 'buy', item: 'paint-nope' })).status).toBe(400);
+  expect((await g({ action: 'buy', item: 'paint-gold' })).body.code).toBe('coins');
+  const bought = await g({ action: 'buy', item: 'paint-lava' });
+  expect([bought.status, bought.body.coins]).toEqual([200, 40]);
+  expect((await g({ action: 'buy', item: 'paint-lava' })).body.code).toBe('owned');
+  expect((await g({ action: 'wear', car: 'inferno', slot: 'decal', item: 'decal-stripe' })).status).toBe(400);
+  const worn = await g({ action: 'wear', car: 'inferno', slot: 'paint', item: 'paint-lava' });
+  expect(worn.body.garage).toEqual({ owned: ['paint-lava'], wear: { inferno: { paint: 'paint-lava' } } });
+  expect((await g({ action: 'load' })).body.garage).toEqual(worn.body.garage);
+  expect((await g({ action: 'wear', car: 'inferno', slot: 'paint', item: null })).body.garage).toEqual({ owned: ['paint-lava'], wear: {} });
   // Switched off: nothing.
   db.switches.enabled = false;
   expect((await post(handler, 'ana', { action: 'load' })).body.code).toBe('off');
@@ -211,6 +225,14 @@ it('marks crates once, replays the race with its weapons, refuses other pupilsâ€
   expect(elim.done.body.place).toBe(elim.place);
   const still = (c: { finished: number }) => c.finished < 0 ? Infinity : c.finished;
   for (const a of order) for (const b of order) if (still(a) > still(b)) expect(a.place).toBeLessThan(b.place);
+
+  // Stage 8c, Salvage Hunt (salvage.ts): replayed to the same bolts, paid by them; right crate answers add time, no weapons.
+  const hunt = await drive(h, gp, 'sal', { mode: 'salvage', track: 'canyon' });
+  const S = hunt.w.salvage!;
+  expect([hunt.done.status, hunt.done.body.bolts, hunt.done.body.coins]).toEqual([200, boltsFound(S), salvageCoins(boltsFound(S))]);
+  expect(hunt.w.cars[hunt.you].item).toBe(-1);
+  expect(S.ends).toBeGreaterThan(COUNTDOWN_STEPS + SALVAGE_SECONDS * 30);
+  expect(hunt.done.body.place).toBe(boltsFound(S) === SALVAGE_BOLTS ? 1 : 4);
 
   // Test 8, the arena games (arena.ts): 3 minutes on a track, replayed by the server to the same place, scored by mode.
   for (const mode of ['derby', 'ffa', 'flag'] as const) {

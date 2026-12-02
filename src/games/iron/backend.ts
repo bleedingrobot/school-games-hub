@@ -3,6 +3,7 @@
  * to the school's server (`liveIron` in liveBackend.ts); the preview runs the very same handler in the page on a pretend
  * database (`pretendIron` in pretend.ts), so it never calls the live site.
  */
+import type { GarageSlot, GarageState } from '../../../shared/iron/garage';
 import type { ArenaMode } from '../../../shared/iron/arena';
 import type { ArmReport, IronSave, QueuedAnswer } from '../../../shared/iron/game';
 import type { ArmKind } from '../../../shared/iron/items';
@@ -116,6 +117,14 @@ export interface IronBackend {
   /** `mode`: a race, or an arena game (Stage 7b). */
   liveStart(id: number, mode?: 'race' | ArenaMode): Promise<{ setup: RaceSetup }>;
   liveFinish(race: { id: number } & LiveReport): Promise<LiveFinishReply>;
+  /** The Garage (garage.ts): buy a look, or wear one on a car (item null takes it off). */
+  buy(item: string): Promise<GarageReply>;
+  wear(car: string, slot: GarageSlot, item: string | null): Promise<GarageReply>;
+}
+
+export interface GarageReply {
+  coins: number;
+  garage: GarageState;
 }
 
 type Post = (body: object) => Promise<{ status: number; body: Record<string, unknown> }>;
@@ -139,5 +148,7 @@ export function fromPost(post: Post): IronBackend {
     liveJoin: (code, car) => ask({ action: 'live-join', code, car }),
     liveStart: (id, mode = 'race') => ask({ action: 'live-start', id, mode }),
     liveFinish: (race) => ask({ action: 'live-finish', ...race }),
+    buy: (item) => ask({ action: 'buy', item }),
+    wear: (car, slot, item) => ask({ action: 'wear', car, slot, item }),
   };
 }

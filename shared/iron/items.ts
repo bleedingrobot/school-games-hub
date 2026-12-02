@@ -12,6 +12,7 @@
  * leader, no Homing Missiles or Drones in the first 15 s; each pick comes from the race seed, the car and its crate
  * number, so the server picks the same. Pure + − × ÷ and sqrt, plus Math.imul for the seeded picks (exact everywhere).
  */
+import { salvageArm } from './salvage';
 import {
   ARMOUR_STEPS, BALL_LIFE_STEPS, BALL_SPEED, BOOST_FADE_STEPS, CLASSES, COUNTDOWN_STEPS, CRATE_RADIUS, CRUSHER_STEPS,
   CRUSH_RADIUS, CRUSH_SLOW, CRUSH_SLOW_STEPS, DRONE_LIFE_STEPS, DRONE_SLOW, DRONE_SLOW_STEPS, DRONE_SPEED, DT, EMP_SLOW,
@@ -448,7 +449,11 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
     // cars (another device says what its cars got), and the replay is given what the racer's device rolled.
     if (c.waiting >= 0 && now >= c.waiting + ROULETTE_STEPS && (!w.live || w.live.mine[k])) {
       const arm = c.bot ? { step: now, kind: 'right' as const } : w.arms[k]?.[c.crates - 1];
-      if (arm && arm.step <= now) {
+      if (arm && arm.step <= now && w.salvage) {
+        // Salvage Hunt: the answer buys time on the clock, not a weapon.
+        c.waiting = -1;
+        salvageArm(w, k, arm.kind, ev);
+      } else if (arm && arm.step <= now) {
         const got = w.live?.rolls?.[k]?.[c.crates - 1] ?? rollFor(w, k, arm.kind);
         w.live?.onRoll?.(k, c.crates - 1, got.item, got.count);
         c.item = got.item;
