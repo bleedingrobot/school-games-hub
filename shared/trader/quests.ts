@@ -7,11 +7,11 @@
  * and `questPlanets` picks them from the galaxy in a set way. The same galaxy always gives the same planets, so a quest is
  * the same for every pupil in a school and they can help each other.
  */
-import { FOOD, GOODS, GOVERNMENTS, LOLLIES, MEDICINE, WATER, GOOD_RULES } from './config';
+import { FOOD, GOODS, GOVERNMENTS, LOLLIES, MEDICINE, ORE, SHIPS, WATER, GOOD_RULES } from './config';
 import { seededRandom } from '../maths/serverQuestions';
 import { chartPoint, coordText, distance, startPlanet, type Galaxy, type Planet } from './galaxy';
 import { isBanned, marketFor, type MarketLine } from './market';
-import { freeHolds, holdsOf, tankOf, type Trader } from './state';
+import { freeHolds, holdsOf, paidOf, tankOf, type Trader } from './state';
 import { startFight, type Fight } from './fight';
 
 /** Every stop is at most this far (fuel) from the one before, so any ship (the smallest tank is 13) does it in one jump. */
@@ -32,7 +32,12 @@ const GOV = Object.fromEntries(GOVERNMENTS.map((g, i) => [g.name, i])) as Record
 /** Resource indexes (config.ts RESOURCES). */
 const RES = { minerals: 1, poorMinerals: 2, desert: 3, water: 4, animals: 5, lifeless: 6, poorSoil: 7, richSoil: 8, artistic: 9, warlike: 10, herbs: 12 } as const;
 
-export type StepKind = 'pickup' | 'buy-deliver' | 'pirate' | 'clue' | 'checkpoint' | 'deliver';
+export type StepKind = 'pickup' | 'buy-deliver' | 'pirate' | 'clue' | 'checkpoint' | 'deliver' | 'load' | 'profit' | 'escort';
+
+/** Queen Coralia's parade float can only jump this far (fuel); a longer jump leaves it behind (quests 11-15, rule 6). */
+export const FLOAT_JUMP = 8;
+/** Hull the Queen's crew patches between the parade's pirate waves (quests 11-15, rule 7). */
+export const WAVE_PATCH = 20;
 
 /** A test on a planet: the kind of planet a step wants. */
 type Want = (p: Planet, g: Galaxy) => boolean;
@@ -68,6 +73,19 @@ export interface QuestStep {
   tier?: number;
   /** checkpoint: ticks only with a full tank (the Comet Cup's start line); the quest keeps the fuel then (`fuelAtStart`). */
   fullTank?: boolean;
+  /** The leg into this stop from the one before must be this long (fuel): Ma Burrow's new home, Queen Coralia's parade. */
+  leg?: { min: number; max: number };
+  /** load: the step whose planet the crates are unloaded at (Ma Burrow's new home). */
+  unloadAt?: number;
+  /** profit: the profit to make (and on a ship under NETTLE_FULL_HOLDS holds). */
+  target?: number;
+  smallTarget?: number;
+  /** checkpoint: a witness's line when you land, naming where the thief went next ("{next}" is that planet's name). */
+  witness?: string;
+  /** checkpoint: the Queen's parade float joins you here (Queen Coralia). */
+  float?: boolean;
+  /** pirate: one of back-to-back waves; losing any sends you back to the first (Queen Coralia's parade). */
+  wave?: boolean;
 }
 
 /** The Comet Cup's legs: each from `min` to `max` fuel, `total` at most for the whole race (the smallest tank is 13). */
@@ -251,12 +269,83 @@ export const QUESTS: readonly QuestConfig[] = [
       { kind: 'deliver', what: "Captain Sable's treasure", same: 3, prefer: [] },
     ],
   },
+  // ----- Quests 11 to 15, the Hero quests (docs/plans/trader-quests-3/PLAN.md), opening one a day after the first ten.
+  // No maths of their own (James, 3 Dec 2026): only the game's usual trading, flying and fights. -----
+  {
+    id: 'burrow',
+    title: "Ma Burrow's Big Move",
+    giver: 'Ma Burrow',
+    reward: 1600,
+    ordered: true,
+    steps: [
+      // The flooding old home: load the crates here, a hold-full at a time, and unload them at the new home (step 1).
+      { kind: 'load', what: "the Burrows' crates", unloadAt: 1, prefer: [hasRes(RES.water), isGov('Farming co-op'), calm] },
+      { kind: 'deliver', what: 'Ma Burrow', leg: { min: 3, max: 8 }, prefer: [hasRes(RES.richSoil), hasRes(RES.desert), calm] },
+    ],
+  },
+  {
+    id: 'marlo',
+    title: "Merchant Marlo's Trading Test",
+    giver: 'Merchant Marlo',
+    reward: 1800,
+    steps: [
+      // Profit from trading as normal while the quest is open; the step ticks by itself. Report to Marlo after.
+      { kind: 'profit', what: 'profit', target: 500, smallTarget: 350, same: 1, prefer: [] },
+      { kind: 'deliver', what: 'Merchant Marlo', prefer: [isGov('Merchant guild'), techAtLeast(6), techAtLeast(4)] },
+    ],
+  },
+  {
+    id: 'hoot',
+    title: 'Inspector Hoot and the Missing Crown',
+    giver: 'Inspector Hoot',
+    reward: 2000,
+    ordered: true,
+    steps: [
+      // Each witness names the next planet: no clues to work out. Only the first is on the quest card at the start.
+      { kind: 'checkpoint', what: 'the first witness', witness: 'A shiny bird-robot with a crown? It zoomed off towards {next}!', prefer: [calm] },
+      { kind: 'checkpoint', what: 'the second witness', witness: 'Yes, I saw it! It stopped for fuel, then flew to {next}.', prefer: [] },
+      { kind: 'checkpoint', what: 'the third witness', witness: 'Something shiny went past my window. It was heading for {next}!', prefer: [] },
+      { kind: 'deliver', what: "the magpie-bot's nest", prefer: [hasRes(RES.lifeless), hasRes(RES.poorMinerals), hasRes(RES.desert)] },
+    ],
+  },
+  {
+    id: 'ember',
+    title: 'Ember the Star-smith',
+    giver: 'Ember',
+    reward: 1300,
+    steps: [
+      // Bought at any market and handed over at Ember's forge, as for Dr Nettle: 1,300 plus what she pays for the goods.
+      { kind: 'buy-deliver', what: 'Ore', good: ORE, qty: 9, smallQty: 6, pays: 90, prefer: [], near: 2 },
+      { kind: 'buy-deliver', what: 'Water', good: WATER, qty: 3, smallQty: 2, pays: 20, prefer: [], near: 2 },
+      { kind: 'deliver', what: 'Ember', prefer: [hasRes(RES.minerals), hasRes(RES.poorMinerals), techAtLeast(6)] },
+    ],
+  },
+  {
+    id: 'coralia',
+    title: "Queen Coralia's Star Parade",
+    giver: 'Queen Coralia',
+    reward: 2500,
+    ordered: true,
+    steps: [
+      // The palace: the float joins you. The parade planet is 14 to 20 away, so it takes hops of FLOAT_JUMP or less.
+      { kind: 'checkpoint', what: "the Queen's palace", float: true, prefer: [hasRes(RES.water), isGov('Temple', 'Peace garden'), calm] },
+      { kind: 'escort', what: 'the parade planet', leg: { min: 14, max: 20 }, prefer: [isGov('Class vote', 'Merchant guild'), calm] },
+      // Rust-Beard is back, with two raiders: three fights back to back on the parade planet.
+      { kind: 'pirate', what: 'a raider', tier: 1, wave: true, same: 1, prefer: [] },
+      { kind: 'pirate', what: 'a raider', tier: 1, wave: true, same: 1, prefer: [] },
+      { kind: 'pirate', what: 'Rust-Beard', tier: 2, wave: true, same: 1, prefer: [] },
+      { kind: 'deliver', what: 'Queen Coralia', same: 1, prefer: [] },
+    ],
+  },
 ];
 
 /** The first five quests: today's jobs come on and Star Quest Master is earned when these are done (not all ten). */
 export const FIRST_SET: readonly string[] = ['zuzu', 'sprocket', 'nettle', 'vex', 'kai'];
 /** The first five quests' configs, in order: the Quest Log and Star Quest Master (quests 6 to 10 are under "More quests"). */
 export const FIRST_QUESTS: readonly QuestConfig[] = QUESTS.filter((q) => FIRST_SET.includes(q.id));
+/** Quests 6 to 10 ("More quests") and 11 to 15 ("Hero quests"), for the Quests tab's headings. */
+export const SECOND_SET: readonly string[] = ['puddle', 'gorbo', 'zip', 'pippop', 'sable'];
+export const HERO_SET: readonly string[] = ['burrow', 'marlo', 'hoot', 'ember', 'coralia'];
 
 export const questById = (id: string): QuestConfig | undefined => QUESTS.find((q) => q.id === id);
 
@@ -281,6 +370,9 @@ function allowed(quest: QuestConfig, i: number, p: Planet, g: Galaxy, chosen: re
     // Dr Nettle needs a Medicine market within one jump (and every planet sells Water).
     return g.planets.some((o) => o.id !== p.id && makes(MEDICINE)(o, g) && distance(o, p) <= QUEST_MAX_LEG);
   }
+  // Queen Coralia's parade planet: the float can get there from the palace in short hops.
+  const from = chosen[i - 1];
+  if (quest.steps[i].kind === 'escort' && from !== undefined && !floatHops(g, p.id).has(from)) return false;
   const near = quest.steps[i].near;
   const anchor = near === undefined ? undefined : chosen[near];
   if (anchor !== undefined && distance(g.planets[anchor], p) > QUEST_MAX_LEG) return false;
@@ -288,6 +380,23 @@ function allowed(quest: QuestConfig, i: number, p: Planet, g: Galaxy, chosen: re
   const n = quest.steps.length;
   const handed = quest.steps.filter((s, j) => s.kind === 'buy-deliver' && (s.hands ? j === i : sharedWith(s, n) === i));
   return handed.every((s) => !isBanned(p, s.good ?? 0));
+}
+
+/** Hops of FLOAT_JUMP or less from every planet that can reach `to` that way (Queen Coralia's float). */
+export function floatHops(g: Galaxy, to: number): Map<number, number> {
+  const hops = new Map<number, number>([[to, 0]]);
+  for (let queue = [to]; queue.length; ) {
+    const next: number[] = [];
+    for (const id of queue) {
+      for (const p of g.planets) {
+        if (hops.has(p.id) || distance(g.planets[id], p) > FLOAT_JUMP) continue;
+        hops.set(p.id, hops.get(id)! + 1);
+        next.push(p.id);
+      }
+    }
+    queue = next;
+  }
+  return hops;
 }
 
 /** The steps with a planet of their own, in the order they are listed (the order the stops are visited in). */
@@ -340,7 +449,11 @@ function pickFor(galaxy: Galaxy, quest: QuestConfig, used: ReadonlySet<number>, 
       const other = j === undefined ? undefined : chosen[j];
       if (other === undefined) continue;
       const leg = distance(galaxy.planets[other], p);
-      if (race ? leg < race.min || leg > race.max : leg > maxLeg) return false;
+      // A leg of its own (into this stop, or into the next): Ma Burrow's new home, Queen Coralia's parade.
+      const own = (j === visit[at - 1] ? steps[i] : steps[j]).leg;
+      if (own) {
+        if (leg < own.min || leg > own.max) return false;
+      } else if (race ? leg < race.min || leg > race.max : leg > maxLeg) return false;
     }
     if (!race) return true;
     // The Comet Cup: the legs picked so far, with this stop, fit in one small tank.
@@ -428,7 +541,55 @@ export interface QuestState {
   lastDay: number | null;
   /** Today's delivery jobs (Q.6), once all five quests are finished this season. */
   jobs?: JobsToday;
+  /** Ma Burrow: crates to move (set when taken), crates moved to the new home, and crates in the hold now. */
+  crates?: number;
+  moved?: number;
+  carried?: number;
+  /** Merchant Marlo: profit made by trading since the quest was taken (losses take it down, never below PROFIT_FLOOR). */
+  profit?: number;
+  /** Queen Coralia: the planet the parade float is at, once it has joined. */
+  float?: number;
 }
+
+/** The lowest Marlo's counter goes. */
+export const PROFIT_FLOOR = -999;
+
+/** A quest state with nothing of the open quest left in it (taking, dropping or finishing a quest). */
+export function clearOpen(q: QuestState): QuestState {
+  const c: QuestState = { ...q, open: null, done: [] };
+  for (const k of ['small', 'fuelAtStart', 'crates', 'moved', 'carried', 'profit', 'float'] as const) delete c[k];
+  return c;
+}
+
+/**
+ * Ma Burrow's crate count for a pupil: two hold-fulls and a bit of the free holds when taken (at least 3), so always three
+ * trips, and different from ship to ship. `random` is the server's seeded random.
+ */
+export function burrowCrates(t: Trader, random: () => number): number {
+  const h = Math.max(3, freeHolds(t));
+  return 2 * h + 1 + Math.floor(random() * (h - 1));
+}
+
+/** Marlo's profit target for this go. */
+export const profitTarget = (step: QuestStep, small: boolean | undefined): number => (small ? step.smallTarget ?? step.target ?? 0 : step.target ?? 0);
+
+/**
+ * The profit a trade plan makes while Marlo's quest is open: for each good sold, what it sold for less its share of what
+ * was paid (goods whose cost isn't known count 0). Buying makes no profit by itself. `price` is the sale price each.
+ */
+export function saleProfit(t: Trader, plan: readonly number[], price: (good: number) => number): number {
+  const paid = paidOf(t);
+  let profit = 0;
+  plan.forEach((n, good) => {
+    if (n >= 0 || paid[good] < 0 || t.cargo[good] <= 0) return;
+    const sold = Math.min(-n, t.cargo[good]);
+    profit += price(good) * sold - Math.round((paid[good] * sold) / t.cargo[good]);
+  });
+  return profit;
+}
+
+/** The hull the Queen's crew patch gives between waves, never over the ship's full hull. */
+export const wavePatch = (t: Trader): number => Math.min(SHIPS[t.ship].hull, t.hull + WAVE_PATCH);
 
 export const emptyQuests = (): QuestState => ({ open: null, done: [], finished: [], lastDay: null });
 
@@ -458,7 +619,7 @@ export function questReward(quest: QuestConfig, small?: boolean): number {
 }
 
 /** The quest has a smaller order for small ships (goods to buy), so a ship under NETTLE_FULL_HOLDS gets it when taking it. */
-export const hasSmallOrder = (quest: QuestConfig): boolean => quest.steps.some((s) => s.kind === 'buy-deliver' && s.smallQty !== undefined);
+export const hasSmallOrder = (quest: QuestConfig): boolean => quest.steps.some((s) => (s.kind === 'buy-deliver' && s.smallQty !== undefined) || s.smallTarget !== undefined);
 
 /** Why a step can't be done right now, or null if it can. Shared by the server's moves and the screens. */
 export function stepProblem(galaxy: Galaxy, t: Trader, q: QuestState | undefined, index: number): string | null {
@@ -472,7 +633,21 @@ export function stepProblem(galaxy: Galaxy, t: Trader, q: QuestState | undefined
   if (index === last && q.done.length < last) return 'Do the other steps first.';
   if (quest.ordered && quest.steps.some((_, i) => i < index && !q.done.includes(i))) return 'Do the steps in order.';
   const planet = galaxy.planets[open.planets[index]];
+  if (step.kind === 'load') {
+    // Load at the old home, unload at the new one.
+    const to = galaxy.planets[open.planets[step.unloadAt ?? index]];
+    const left = (q.crates ?? 0) - (q.moved ?? 0) - (q.carried ?? 0);
+    if (t.location === to.id) return q.carried ? null : `Load crates at ${planet.name} first.`;
+    if (t.location !== planet.id) return q.carried ? `Fly to ${to.name} to unload.` : `Fly to ${planet.name} first.`;
+    if (left <= 0) return `Fly to ${to.name} to unload.`;
+    return freeHolds(t) < 1 ? 'Make room: your hold is full.' : null;
+  }
+  if (step.kind === 'profit') {
+    const left = profitTarget(step, q.small) - (q.profit ?? 0);
+    return left > 0 ? `Make ${left} more credits of profit by trading.` : null;
+  }
   if (t.location !== planet.id) return `Fly to ${planet.name} first.`;
+  if (step.kind === 'escort' && q.float !== planet.id) return "Bring the Queen's float with you (it can only jump 8).";
   if (step.fullTank && t.fuel < tankOf(t)) return `Fill your tank to the top first (${t.fuel} of ${tankOf(t)}).`;
   const holds = step.holds ?? 1;
   if (step.kind === 'pickup' && freeHolds(t) < holds) return `Make room: ${holds} free hold${holds === 1 ? '' : 's'} needed.`;
@@ -541,6 +716,10 @@ export interface StepView {
   /** buy-deliver: how many are wanted and how many are in the hold. */
   qty?: number;
   have?: number;
+  /** load (Ma Burrow): crates in all, moved to the new home, in the hold now, and whether the ship is at the new home. */
+  load?: { total: number; moved: number; carried: number; unloading: boolean };
+  /** profit (Merchant Marlo): profit made so far and the target. */
+  profit?: { made: number; target: number };
   /** Why it can't be done here and now, or null if it can. */
   problem: string | null;
 }
@@ -566,6 +745,8 @@ export function openQuestView(galaxy: Galaxy, t: Trader, q: QuestState | undefin
       fuel,
       fuelOk: fuel <= t.fuel,
       ...(step.kind === 'buy-deliver' ? { qty: stepQty(step, q.small), have: t.cargo[step.good ?? 0] ?? 0 } : {}),
+      ...(step.kind === 'load' ? { load: { total: q.crates ?? 0, moved: q.moved ?? 0, carried: q.carried ?? 0, unloading: t.location === planets[step.unloadAt ?? index] } } : {}),
+      ...(step.kind === 'profit' ? { profit: { made: q.profit ?? 0, target: profitTarget(step, q.small) } } : {}),
       problem: q.done.includes(index) ? null : stepProblem(galaxy, t, q, index),
     };
   });

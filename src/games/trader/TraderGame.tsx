@@ -48,9 +48,9 @@ import type { Scene, SpaceView } from './renderer';
 import { SpaceCanvas } from './SpaceCanvas';
 import { MapPanel } from './StarMap';
 import { QuestClue, QuestCorner, QuestDone, QuestLanding, QuestPirate, QuestsPanel, QuestWaiting } from './QuestsPanel';
-import { clueNow, doableHere, leftBehind, nextStop, pirateHere, questCargoNames, questFightWords, questPlanetMarks, RACE_RESET_NOTE, trailName, waitingHere, type Shown } from './questGuide';
+import { clueNow, witnessLine, doableHere, leftBehind, nextStop, pirateHere, questCargoNames, questFightWords, questPlanetMarks, RACE_RESET_NOTE, trailName, waitingHere, type Shown } from './questGuide';
 import { BossBanner, RaceMoment, type RaceMomentKind } from './QuestFx';
-import { FIRST_SET, jobIndex, openQuestOf, openQuestView, QUESTS, questById } from '../../../shared/trader/quests';
+import { FIRST_SET, FLOAT_JUMP, HERO_SET, jobIndex, openQuestOf, openQuestView, QUESTS, questById } from '../../../shared/trader/quests';
 import { UNLIMITED_LABEL } from '../../../shared/unlimited';
 import { COACH_NAME } from './text';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -249,6 +249,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     [flightWanted, coach.run, galaxy, t, pushes, tab, aimed, jumpsMade, marketPlan],
   );
   const fightTier = pending?.kind === 'fight' ? pending.tier : -1;
+  // A new fight straight after one ends (Queen Coralia's waves) needs a fresh pirate on screen.
+  const fightKey = pending?.kind === 'fight' ? `${pending.quest ?? ''}` : '';
   const scene: Scene | null = useMemo(
     () =>
       here && t
@@ -257,7 +259,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
           : { kind: 'planet', planet: phase.k === 'moon' ? 'Your moon' : here.name, ship: t.ship, nebula: nebulaOf(here.id), lights: Math.min(1, here.tech / 7) }
         : { kind: 'planet', planet: 'Saturn', ship: 0, nebula: 0, lights: 0.3 },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fightTier, here?.name, here?.id, t?.ship, phase.k === 'moon'],
+    [fightTier, fightKey, here?.name, here?.id, t?.ship, phase.k === 'moon'],
   );
 
   // Move keyboard focus to each new screen's heading.
@@ -437,6 +439,9 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       setPhase({ k: 'planet' });
       if (r.value.fight) setFightLog(['They are coming right at you!']);
       if (skipped) setNote(leftBehind(skipped.quest, skipped.step, skipped.planet));
+      // Queen Coralia's float: it only jumps FLOAT_JUMP, so a longer jump leaves it behind.
+      if (r.value.float === 'left') setNote(`🎠 That jump was too far for the Queen's float (it can only jump ${FLOAT_JUMP}). It's waiting where you left it: go back for it.`);
+      else if (r.value.float === 'moved' && r.value.game.quests?.open === 'coralia' && !game?.quests?.done.includes(1) && r.value.game.quests.done.includes(1)) setNote("🎉 The float is at the parade planet! Watch out for pirates...");
     }
     setBusy(false);
     lock.current = false;
@@ -532,6 +537,10 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (next.outcome === 'knocked') lines.push('Fix your hull at a shipyard if you need to, then fight them again from the Trade screen.');
       const questWho = before.quest !== undefined && game.quests?.open ? questById(game.quests.open)?.giver : undefined;
       if (next.outcome === 'won' && questWho) lines.push(`✓ Ticked off for ${questWho} on the Quests screen.`);
+      // Queen Coralia's parade: the next wave comes straight in (the server has started it), or a loss starts the waves again.
+      const nextWave = r.value.game.pending?.kind === 'fight' && r.value.game.pending.quest !== undefined;
+      if (nextWave) lines.push(`⚔️ Here comes the next pirate! The Queen's crew patched your hull. Wave ${(r.value.game.pending as { quest: number }).quest - 1} of 3.`);
+      else if (next.outcome !== 'won' && before.quest !== undefined && game.quests?.open === 'coralia') lines.push('The parade pirates are back to full strength: beat all three in a row to save the parade.');
       setPhase({
         k: 'after',
         ...(next.outcome === 'destroyed' ? { tip: 'wrecked' as const } : next.outcome === 'robbed' ? { tip: 'robbed' as const } : {}),
@@ -601,6 +610,12 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     // A daily job (Q.6): a short thank-you line with the pay, no story or moment.
     else if (r.value.job) setNote(`📦 Job done! +${r.value.job.reward.toLocaleString('en-NZ')} credits from the Star Post.`);
     else if (a.type === 'quest-fight') setFightLog(['They are coming right at you!']);
+    else if (a.type === 'quest-pickup' && galaxy && r.value.game.quests?.open === 'hoot' && r.value.game.quests.done.includes(a.step)) {
+      const open = openQuestOf(galaxy, r.value.game.quests);
+      const line = open ? witnessLine(galaxy, open.quest, open.planets, a.step) : null;
+      setNote(line ? `🗣️ The witness says: “${line}”` : 'Done! ✓ Ticked off on the Quests screen.');
+    } else if (r.value.crates?.loaded) setNote(`📦 ${r.value.crates.loaded} crates loaded for Ma Burrow. Fly them to the new home and unload.`);
+    else if (r.value.crates?.unloaded !== undefined) setNote(r.value.game.quests?.done.includes(0) ? '📦 Every crate is moved! Tell Ma Burrow.' : `📦 ${r.value.crates.unloaded} crates unloaded. Go back for more!`);
     else {
       const job = a.type === 'quest-take' ? jobIndex(a.id) !== null : wasJob;
       if (a.type === 'quest-take' && !job && questStoryPart(a.id, 'start')) setQuestStory({ id: a.id, part: 'start' });
@@ -797,7 +812,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
             {phase.k === 'planet' && pending?.kind === 'fight' && <FightPanel t={t} fight={pending.fight} tier={pending.tier} quest={pending.quest !== undefined && openQuest ? questFightWords(openQuest) : undefined} advice={bolt ? fightAdvice(t, pending.fight) : null} askFirst={level === 'some'} log={fightLog.length ? fightLog : ['They are coming right at you!']} busy={fightBusy || asking} onAct={(m) => void fightAct(m)} />}
             {phase.k === 'after' && <SummaryPanel title={phase.title} lines={phase.lines} button="Carry on" onDone={() => { setTab('trade'); setPhase({ k: 'planet' }); }} />}
             {phase.k === 'quest' && questById(phase.id) && (
-              <QuestDone quest={questById(phase.id)!} reward={phase.reward} points={phase.points} master={FIRST_SET.includes(phase.id) && FIRST_SET.every((id) => keepsakes.includes(id)) && !(loaded?.questLog ?? []).includes(phase.id)} legend={QUESTS.every((c) => keepsakes.includes(c.id)) && !(loaded?.questLog ?? []).includes(phase.id)} still={lessMotion} next={QUESTS.find((c) => !game.quests?.finished.includes(c.id)) ?? null} onDone={() => setPhase({ k: 'planet' })} />
+              <QuestDone quest={questById(phase.id)!} reward={phase.reward} points={phase.points} master={FIRST_SET.includes(phase.id) && FIRST_SET.every((id) => keepsakes.includes(id)) && !(loaded?.questLog ?? []).includes(phase.id)} legend={!HERO_SET.includes(phase.id) && QUESTS.filter((c) => !HERO_SET.includes(c.id)).every((c) => keepsakes.includes(c.id)) && !(loaded?.questLog ?? []).includes(phase.id)} still={lessMotion} next={QUESTS.find((c) => !game.quests?.finished.includes(c.id)) ?? null} onDone={() => setPhase({ k: 'planet' })} />
             )}
             {phase.k === 'moon' && (
               <SummaryPanel

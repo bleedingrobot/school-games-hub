@@ -3,7 +3,7 @@
  * words and choices for showing: every rule comes from shared/trader/quests.ts, and the server checks every move.
  */
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
-import { jobIndex, nearestSellers, openQuestOf, openQuestView, questFightHere, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
+import { FLOAT_JUMP, floatHops, jobIndex, nearestSellers, openQuestOf, openQuestView, questFightHere, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
 import { applyBatch, type Action, type Game, type Settings } from '../../../shared/trader/server';
 import { tankOf, type Trader } from '../../../shared/trader/state';
 
@@ -32,6 +32,12 @@ export const KEEPSAKES: Record<string, { name: string; emoji: string; focus?: st
   zip: { name: 'Comet Cup', emoji: '🏆', focus: '50% 50%' },
   pippop: { name: 'Pet collar', emoji: '🐾', focus: '42% 50%' },
   sable: { name: 'Treasure coin', emoji: '🪙', focus: '58% 50%' },
+  // Quests 11 to 15, the Hero quests (R.4).
+  burrow: { name: 'Digging spade', emoji: '🪏', focus: '50% 50%' },
+  marlo: { name: 'Golden scales', emoji: '⚖️', focus: '50% 50%' },
+  hoot: { name: 'Magnifying glass', emoji: '🔍', focus: '50% 50%' },
+  ember: { name: 'Star-glass gem', emoji: '💎', focus: '50% 50%' },
+  coralia: { name: 'Coral star medal', emoji: '🏅', focus: '50% 50%' },
 };
 
 /** Story paintings used for the quest moments (the race lamps, the finish ring, Rust-Beard's ship), wide and phone sizes. */
@@ -71,6 +77,11 @@ const DELIVER: Record<string, { line: string; button: string }> = {
   zip: { line: 'Cross the finish line for Zip Zoomer', button: '🏁 Cross the line!' },
   pippop: { line: 'Bring the pets home to Pip and Pop', button: 'Bring them home' },
   sable: { line: "Dig up Captain Sable's treasure", button: '💰 Dig it up' },
+  burrow: { line: 'Tell Ma Burrow every crate is in', button: '🏡 All moved in!' },
+  marlo: { line: 'Report your profit to Merchant Marlo', button: '⚖️ Report' },
+  hoot: { line: "Catch the thief at the magpie-bot's nest", button: '👑 Get the crown back' },
+  ember: { line: "Take the Ore and Water to Ember's forge", button: '🔥 Into the forge' },
+  coralia: { line: 'Let the Star Parade begin for Queen Coralia', button: '🎉 Start the parade!' },
 };
 
 /** Who waits at a quest's last stop, for "X is here. First ..." (Lumi's family, not Ranger Kai; the race's finish line). */
@@ -78,12 +89,17 @@ const WHO_HERE: Record<string, string> = {
   kai: "Lumi's family is here.",
   zip: 'This is the finish line.',
   sable: "Captain Sable's treasure is here.",
+  burrow: "This is the Burrows' new home.",
+  hoot: "This is the magpie-bot's nest.",
+  ember: "Ember's forge is here.",
+  coralia: 'This is the parade planet.',
 };
 
 /** The quest pirates' own words: Pip and Pop's Wiggles, and Rust-Beard (a Captain, not "a pirate ship"). */
 const PIRATE: Record<string, { line: string; still: string; todo: string }> = {
   pippop: { line: 'Win Wiggles back from the pirate', still: 'The pirate with Wiggles is still here.', todo: 'win Wiggles back' },
   sable: { line: 'Beat Rust-Beard, the pirate Captain', still: "Rust-Beard's ship is still here.", todo: 'beat Rust-Beard' },
+  coralia: { line: 'Beat the parade pirates, one after another', still: 'Rust-Beard and his raiders are still here.', todo: 'beat Rust-Beard and his raiders' },
 };
 export const pirateWords = (quest: QuestConfig): { line: string; still: string; todo: string } =>
   PIRATE[quest.id] ?? { line: 'Chase off a pirate ship', still: 'A Rust Raider ship is still here.', todo: '' };
@@ -91,6 +107,7 @@ export const pirateWords = (quest: QuestConfig): { line: string; still: string; 
 /** A quest fight's heading and line on the fight screen (Commander Vex's Rust Raiders, the pirate with Wiggles, Rust-Beard). */
 export function questFightWords(quest: QuestConfig): { title: string; line: string } {
   if (quest.id === 'sable') return { title: 'Rust-Beard attacks! ☠️', line: `⭐ Rust-Beard, a pirate Captain! Captain Sable's ${NAVY_LASER_NAME} is fitted for this fight. If you lose, he takes nothing.` };
+  if (quest.id === 'coralia') return { title: 'Rust-Beard is back! ☠️', line: `⭐ Guard the Star Parade: two raiders, then Rust-Beard, one after another. Queen Coralia's ${NAVY_LASER_NAME} is fitted, and her crew patch your hull between fights. If you lose, you start again from the first raider and nothing is taken.` };
   if (quest.id === 'pippop') return { title: 'The pirate with Wiggles! ☠️', line: `⭐ Win Wiggles back for Pip and Pop! Their ${NAVY_LASER_NAME} is fitted for this fight. If you lose, the pirate takes nothing.` };
   return { title: '', line: `⭐ One of the Rust Raiders! ${quest.giver}'s ${NAVY_LASER_NAME} is fitted for this fight. If you lose, they take nothing.` };
 }
@@ -98,6 +115,16 @@ const NAVY_LASER_NAME = 'Navy laser';
 
 /** A clue trail (Lumi's, Captain Sable's map): its planets wait behind clues until Show me. The Comet Cup is in order but not hidden. */
 export const isTrail = (quest: QuestConfig): boolean => quest.steps.some((s) => s.kind === 'clue');
+/** Inspector Hoot's witness trail: each witness names the next planet (no clue to work out). */
+export const isWitnessTrail = (quest: QuestConfig): boolean => quest.steps.some((s) => s.witness !== undefined);
+
+/** A witness's line once you've been there, naming the next stop: "It zoomed off towards Juno!" Null for other steps. */
+export function witnessLine(galaxy: Galaxy, quest: QuestConfig, planets: readonly number[], index: number): string | null {
+  const w = quest.steps[index]?.witness;
+  const next = galaxy.planets[planets[index + 1]];
+  return w && next ? w.replace('{next}', next.name) : null;
+}
+
 /** Whose clue it is and what the trail is called: "Ranger Kai", "Lumi's trail". */
 export const trailName = (quest: QuestConfig): { who: string; trail: string } =>
   quest.id === 'sable' ? { who: 'Captain Sable', trail: "Captain Sable's map" } : { who: quest.giver, trail: "Lumi's trail" };
@@ -106,7 +133,7 @@ export const trailName = (quest: QuestConfig): { who: string; trail: string } =>
 export const RACE_RESET_NOTE = "You refuelled, so it's back to the start line. The Comet Cup is flown on one tank: fill up at the start line, then no more fuel till the finish.";
 
 /** What a step asks, in a few words, and its button. */
-export function stepWords(quest: QuestConfig, s: Pick<StepView, 'kind' | 'what' | 'index' | 'qty'> & { have?: number }): { line: string; button: string } {
+export function stepWords(quest: QuestConfig, s: Pick<StepView, 'kind' | 'what' | 'index' | 'qty'> & Partial<Pick<StepView, 'have' | 'load' | 'profit'>>): { line: string; button: string } {
   switch (s.kind) {
     case 'pickup':
       if (quest.id === 'pippop') return { line: `Find ${s.what}`, button: `Scoop up ${s.what}` };
@@ -120,8 +147,19 @@ export function stepWords(quest: QuestConfig, s: Pick<StepView, 'kind' | 'what' 
     case 'clue':
       return quest.id === 'sable' ? { line: `Follow mark ${s.index + 1} of Captain Sable's map`, button: 'Find the mark' } : { line: `Follow clue ${s.index + 1} of Lumi's trail`, button: 'Look for Lumi' };
     case 'checkpoint':
+      if (quest.id === 'hoot') return { line: `Ask ${s.what} what they saw`, button: '🔍 Ask' };
+      if (quest.id === 'coralia') return { line: "Meet the Queen's parade float at her palace", button: '🎠 Join the float' };
       // The Comet Cup: the start line wants a full tank; the checkpoint is next.
       return s.index === 0 ? { line: 'Go to the start line with a full tank', button: '🚦 Start the race!' } : { line: `Fly through ${s.what}`, button: '💨 Through!' };
+    case 'load': {
+      const l = s.load;
+      const line = l ? `Move the Burrows' crates (${l.moved} of ${l.total} moved)` : "Move the Burrows' crates";
+      return l?.unloading ? { line, button: `📦 Unload ${l.carried} crates` } : { line, button: '📦 Load crates' };
+    }
+    case 'profit':
+      return { line: s.profit ? `Make ${s.profit.target} credits of profit by trading (${s.profit.made} so far)` : 'Make a profit by trading', button: '' };
+    case 'escort':
+      return { line: "Bring the Queen's float to the parade planet", button: '🎉 Arrive' };
     // (pirate steps have no tap: arriving starts the fight, and the button fights again after a loss)
     case 'deliver':
       if (jobIndex(quest.id) !== null) return { line: `Take the crates to ${s.what}`, button: 'Deliver' };
@@ -153,6 +191,8 @@ export type Shown = readonly number[] | 'all';
  * Sable's treasure, where Rust-Beard waits) is shown with that one, or once that one is done (you've been there).
  */
 export function isHidden(quest: QuestConfig, s: Pick<StepView, 'index' | 'done'>, shown: Shown, done: readonly number[] = []): boolean {
+  // Inspector Hoot's trail: each witness names the next planet, so a stop shows once the one before is done.
+  if (isWitnessTrail(quest)) return !s.done && s.index > 0 && !done.includes(s.index - 1);
   if (!isTrail(quest) || s.done || shown === 'all' || shown.includes(s.index)) return false;
   const same = quest.steps[s.index]?.same;
   if (same !== undefined) return !done.includes(same) && isHidden(quest, { index: same, done: false }, shown, done);
@@ -220,7 +260,23 @@ export function nextStop(galaxy: Galaxy, t: Trader, q: QuestState | undefined, s
   const clue = clueNow(galaxy, t, q);
   const options: NextStop[] = [];
   for (const s of view.steps) {
-    if (s.done || isWaiting(s)) continue;
+    if (s.done || isWaiting(s) || s.kind === 'profit') continue;
+    // Ma Burrow's crates in the hold go to the new home.
+    const unloadAt = view.quest.steps[s.index].unloadAt;
+    if (s.load && s.load.carried > 0 && unloadAt !== undefined && !s.load.unloading) {
+      const to = view.steps[unloadAt];
+      options.push({ planet: to.planet, name: to.name, coords: to.coords, fuel: to.fuel, fuelOk: to.fuelOk, doing: `Unload ${s.load.carried} crates at the new home`, step: s });
+      continue;
+    }
+    // Queen Coralia's float: go back for it, or hop it towards the parade planet, FLOAT_JUMP at a time.
+    if (s.kind === 'escort' && q?.float !== undefined) {
+      const hop = floatHop(galaxy, t, q.float, s.planet);
+      if (hop) {
+        const p = galaxy.planets[hop.planet];
+        options.push({ planet: p.id, name: p.name, coords: coordText(p), fuel: hop.fuel, fuelOk: hop.fuel <= t.fuel, doing: hop.back ? "Go back for the Queen's float" : `Hop the float towards ${s.name}`, step: s });
+        continue;
+      }
+    }
     if (s.kind === 'buy-deliver' && (s.have ?? 0) < (s.qty ?? 0)) {
       const good = view.quest.steps[s.index].good ?? 0;
       const seller = nearestSellers(galaxy, t, good, 1)[0];
@@ -237,6 +293,24 @@ export function nextStop(galaxy: Galaxy, t: Trader, q: QuestState | undefined, s
 }
 
 /**
+ * Queen Coralia's float: where to fly next. Back to the float if it was left behind; otherwise the next planet on the
+ * way to the parade planet with the fewest hops of FLOAT_JUMP or less (the parade planet itself when it is in reach).
+ * Null when the float is already at the parade planet (or, never seen in testing, it can't get there).
+ */
+export function floatHop(galaxy: Galaxy, t: Trader, float: number, parade: number): { planet: number; fuel: number; back: boolean } | null {
+  const here = galaxy.planets[t.location];
+  if (float !== t.location) return { planet: float, fuel: distance(here, galaxy.planets[float]), back: true };
+  if (float === parade) return null;
+  const hops = floatHops(galaxy, parade);
+  const mine = hops.get(here.id);
+  if (mine === undefined) return null;
+  const best = galaxy.planets
+    .filter((p) => p.id !== here.id && distance(here, p) <= FLOAT_JUMP && hops.get(p.id) === mine - 1)
+    .sort((a, b) => distance(here, a) - distance(here, b) || a.id - b.id)[0];
+  return best ? { planet: best.id, fuel: distance(here, best), back: false } : null;
+}
+
+/**
  * Every step that can be done here and now, in one go (Dr Nettle's two goods and then his thank-you all at once), checked
  * with the very same rules the server runs. The actions to send and the steps they are for.
  */
@@ -248,7 +322,8 @@ export function doableHere(galaxy: Galaxy, seed: string, game: Game, settings: S
   // Twice round, so the last step (which waits for the rest) can join once the others are in.
   for (let round = 0; round < 2; round++) {
     for (const s of view.steps) {
-      if (s.done || steps.includes(s) || s.planet !== game.t.location) continue;
+      // Ma Burrow's crates are unloaded at the new home, not at the step's own planet.
+      if (s.done || steps.includes(s) || (s.planet !== game.t.location && !s.load?.unloading)) continue;
       const delivering = s.kind === 'buy-deliver' || s.kind === 'deliver';
       const action: Action = delivering ? { type: 'quest-deliver', step: s.index } : { type: 'quest-pickup', step: s.index };
       if (applyBatch(galaxy, seed, game, [...actions, action], settings, () => null).ok) {
@@ -293,6 +368,11 @@ function stillToDo(quest: QuestConfig, steps: readonly StepView[]): string {
   if (handing.length) words.push(`hand out the ${handing[0].what} at ${handing.length === 1 ? 'the last dry planet' : `${handing.length} dry planets`}`);
   if (pirates) words.push(pirateWords(quest).todo || `chase off ${pirates} more pirate ship${pirates === 1 ? '' : 's'}`);
   if (left.some((s) => s.kind === 'clue')) words.push(`follow ${trailName(quest).trail}`);
+  const load = left.find((s) => s.kind === 'load')?.load;
+  if (load) words.push(`bring the rest of the crates (${load.moved} of ${load.total} moved)`);
+  const profit = left.find((s) => s.kind === 'profit')?.profit;
+  if (profit) words.push(`make ${profit.target - profit.made} more credits of profit by trading`);
+  if (left.some((s) => s.kind === 'escort')) words.push("bring the Queen's float here");
   return andList(words);
 }
 
@@ -375,7 +455,7 @@ export function questPlanetMarks(galaxy: Galaxy, t: Trader, q: QuestState | unde
   if (!view) return marks;
   for (const s of view.steps) {
     // Lumi's trail planets get their gold ring only once shown (Show me): finding them is the puzzle.
-    if (s.done || isHidden(view.quest, s, shown, doneOf(view.steps))) continue;
+    if (s.done || s.kind === 'profit' || isHidden(view.quest, s, shown, doneOf(view.steps))) continue;
     const m = marks.get(s.planet) ?? { n: [], lines: [] };
     m.n.push(s.index + 1);
     m.lines.push(`Step ${s.index + 1}: ${stepWords(view.quest, s).line}${isWaiting(s) ? ' (after the other steps)' : ''}`);
@@ -391,6 +471,9 @@ export const fuelFrom = (galaxy: Galaxy, t: Trader, planet: number): number => d
 export function questCargoNames(galaxy: Galaxy, q: QuestState | undefined, t: Trader): string[] {
   const quest = openQuestOf(galaxy, q)?.quest;
   if (!quest || !t.questCargo) return [];
+  // Ma Burrow's crates in the hold, one box each.
+  const carried = q?.carried ?? 0;
+  if (quest.steps.some((s) => s.kind === 'load')) return Array.from({ length: Math.min(carried, t.questCargo) }, () => 'Burrow crate');
   // A daily job's crates fill one hold each ("Games crate"); a story quest's things one each.
   return quest.steps
     .filter((s, i) => s.kind === 'pickup' && q?.done.includes(i))
