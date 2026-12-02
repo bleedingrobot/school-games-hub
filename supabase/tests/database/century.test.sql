@@ -3,11 +3,13 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh century, then scripts/scratch-test.sh century supabase/tests/database/century.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(26);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
-  ('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
+  ('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz'),
+  ('00000000-0000-0000-0000-00000000000f', 'fin@douglaspark.school.nz');
+update public.profiles set role = 'teacher' where id = '00000000-0000-0000-0000-00000000000f';
 
 create function pg_temp.act_as(id text, email text) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -79,6 +81,19 @@ do $$ begin
 end $$;
 select is((select count(*)::int from public.quest_rewards q join public.name_scrolls s on s.id = (q.detail ->> 'scroll')::uuid
            where q.player = pg_temp.id('0a') and q.source = 'century' and q.reward = 'scroll'), 1, 'the 10th chest also gives a Rename Scroll');
+
+-- ---- The teacher's week (20261203092021): Monday to Friday for each pupil of a class the teacher teaches ----
+reset role;
+select set_config('test.class', (select class_id::text from public.class_members where student_id = pg_temp.id('0b')), true);
+delete from public.class_teachers where teacher_id = pg_temp.id('0f');
+insert into public.class_teachers (class_id, teacher_id) values (current_setting('test.class')::uuid, pg_temp.id('0f'));
+insert into public.century_days (player, day, answered)
+values (pg_temp.id('0b'), public.century_today() - (extract(isodow from public.century_today())::int - 1), 40);
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000f', 'fin@douglaspark.school.nz');
+select is(public.teacher_century_week(current_setting('test.class')::uuid) -> '00000000-0000-0000-0000-00000000000b' -> 'days',
+  '[40, 0, 0, 0, 0]'::jsonb, 'a teacher sees the answers each day of this week, Monday first');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
+select throws_ok($$ select public.teacher_century_week(current_setting('test.class')::uuid) $$, '42501', null, 'a pupil cannot read the teacher''s week');
 
 select * from finish();
 rollback;

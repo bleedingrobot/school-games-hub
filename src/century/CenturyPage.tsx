@@ -2,6 +2,8 @@
  * Century Club (docs/plans/ladder-100/PLAN.md): 100 maths ladder questions a day, no fluff. Pick Speed or Chill and think,
  * then My step, Past steps or Learn something new; sets of 10 until the ring is full.
  */
+import { forgetTrainingLock } from '../data/trainingLockMemory';
+import { resetCenturyDays } from './unlocks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { centuryView, progressOf, type CenturyView, type SkillChoice } from '../../shared/century/choices';
 import { DAILY_GOAL, DAILY_MAX, GUESS_MS, type Mode, type Pick } from '../../shared/century/config';
@@ -96,6 +98,9 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
       if (reached.length || setDone) setSaves((n) => n + 1);
       if (reached.length) {
         const top = Math.max(...reached);
+        // 25 answers open "Training before games", and a daily 100 can open a look in a game: ask again next time.
+        forgetTrainingLock();
+        if (top >= DAILY_GOAL) resetCenturyDays();
         setCheer(top);
         if (soundOn) playSound(top >= DAILY_GOAL ? 'win' : 'medal');
       }
