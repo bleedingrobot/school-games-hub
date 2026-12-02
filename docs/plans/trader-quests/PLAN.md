@@ -75,7 +75,7 @@ Each stage goes live on its own (switched on), like the other Star Trader stages
 - **Jobs from a seed:** `makeJobs` in `shared/trader/quests.ts` makes 1–2 jobs from the pupil and the Star Trader day, so a reload gives the same jobs. The pick-up is within one tank of the ship; the delivery is 4 to two tanks further on (short trips, 1–3 jumps). Real goods, legal at both planets, sold at the pick-up and bought at the delivery planet; 2–5 crates, never more than the ship's holds.
 - **Made on the server:** `withJobs` runs in the trader function's load path (after the new day) and after every move, so jobs appear as soon as the fifth quest is done. Saved in `quests.jobs` (day, list, done). No migration. A New Season clears the quests, so jobs stop until all five are done again.
 - **Reuses the quest steps:** a job is a two-step quest (`job-0`, `job-1`): pick up free crates (gold boxes in the hold, can't be sold), then deliver. The checklist, gold rings, Bolt's next stop and landing card all work as for story quests. One quest or job at a time.
-- **Small pay:** a little more than trading the same goods yourself (the price gap, plus 10 cr and 5 cr a crate). No hub points, keepsakes or trophy. An undone job just goes at the end of the day, with its crates, and no penalty.
+- **Pay:** 500 credits a job (was a little more than the trade; raised 3 Dec 2026 NZ because the fuel cost more). No hub points, keepsakes or trophy. An undone job just goes at the end of the day, with its crates, and no penalty.
 - **Quests tab:** "📦 Today's jobs" below the finished quests, with Take job / Drop, pick-up and delivery links, and "All done for today. New jobs tomorrow!" Note "📦 Job done! +N credits from the Star Post." What's new line.
 
 ### What Q.5 built (21 Nov 2026)

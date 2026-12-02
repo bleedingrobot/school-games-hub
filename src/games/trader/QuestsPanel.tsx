@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { GOODS } from '../../../shared/trader/config';
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
-import { allQuestsDone, FIRST_SET, hasSmallOrder, isSmallShip, jobId, jobIndex, NAVY_LASER, nearestSellers, nextQuest, openQuestView, questReward, FIRST_QUESTS, QUESTS, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
+import { allQuestsDone, FIRST_SET, hasSmallOrder, isSmallShip, jobId, jobIndex, jobPay, NAVY_LASER, nearestSellers, nextQuest, openQuestView, questReward, FIRST_QUESTS, QUESTS, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
 import type { Action } from '../../../shared/trader/server';
 import { tankOf, type Trader } from '../../../shared/trader/state';
 import { boardArt, doneOf, giverArt, isHidden, isTrail, isWaiting, KEEPSAKES, landingLine, LEGEND_ART, MASTER_ART, pirateWords, raceFuel, stepWords, trailName, type Shown } from './questGuide';
@@ -169,7 +169,7 @@ function Jobs({ galaxy, t, quests, busy, showXY, onQuest, onShowMap }: { galaxy:
   return (
     <div className="stq-jobs" aria-labelledby="stq-jobs-h">
       <h3 id="stq-jobs-h" className="st-h3">📦 Today's jobs</h3>
-      <p className="st-soft stq-jobs__sub">Small deliveries for the Star Post. The crates are free to carry and pay a little more than a normal trade. Not done today? They just go.</p>
+      <p className="st-soft stq-jobs__sub">Small deliveries for the Star Post. The crates are free to carry and each job pays 500 credits. Not done today? They just go.</p>
       {allDone ? (
         <p className="st-good-note stq-jobs__done">✓ All done for today. New jobs tomorrow!</p>
       ) : list.length === 0 ? (
@@ -185,7 +185,7 @@ function Jobs({ galaxy, t, quests, busy, showXY, onQuest, onShowMap }: { galaxy:
                 <GiverFace id={id} name="Star Post" size={56} />
                 <div className="stq-card__body">
                   <h3 className="stq-card__h">Take {job.qty} {GOODS[job.good]} to {galaxy.planets[job.to].name}</h3>
-                  <p className="stq-card__meta">Pick up at {where(job.from)}, deliver to {where(job.to)} · <strong>pays {cr(job.pay)}</strong></p>
+                  <p className="stq-card__meta">Pick up at {where(job.from)}, deliver to {where(job.to)} · <strong>pays {cr(jobPay(job))}</strong></p>
                   <p className="stq-card__state">
                     {done && <span className="stq-pill stq-pill--done">✓ Delivered</span>}
                     {open && <span className="stq-pill stq-pill--open">📦 Your job now</span>}

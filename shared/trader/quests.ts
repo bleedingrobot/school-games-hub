@@ -618,23 +618,21 @@ export function jobIndex(id: string | null | undefined): number | null {
 /** The first five story quests finished this season: daily jobs are on (whether or not quests 6 to 10 are done). */
 export const allQuestsDone = (q: QuestState | undefined): boolean => !!q && FIRST_SET.every((id) => q.finished.includes(id));
 
-/** A crate job pays what a normal trade of the same goods would make, plus this, plus JOB_BONUS_EACH a crate. */
-export const JOB_BONUS = 10;
-export const JOB_BONUS_EACH = 5;
+/** Every crate job pays this, well over the fuel for the trip (James, 3 Dec 2026: jobs paid 25-40 and weren't worth the fuel). */
+export const JOB_PAY = 500;
+/** What a job pays: JOB_PAY, also for jobs made before the change and kept in a saved game. */
+export const jobPay = (job: Job): number => Math.max(job.pay, JOB_PAY);
 /** Crates in a job: 2 to 5, never more than the ship's holds. */
 export const JOB_MIN_QTY = 2;
 export const JOB_MAX_QTY = 5;
 /** The delivery is at least this far (fuel) from the pick-up, so it's a real trip. */
 export const JOB_MIN_LEG = 4;
 
-const roundUp5 = (n: number): number => Math.ceil(n / 5) * 5;
-
 /**
  * Today's one or two jobs, made from a seed (school galaxy + pupil) and the day, so the same pupil always gets the same
  * jobs that day and the browser can't pick better ones. Short trips from where the ship is when they are made: the
  * pick-up is within one tank of fuel, the delivery `JOB_MIN_LEG` to two tanks further on (so 1 to 3 jumps in all). The
- * good is one the pick-up planet sells and the delivery planet buys, legal at both, and the pay is that trade's profit
- * plus a little.
+ * good is one the pick-up planet sells and the delivery planet buys, legal at both, and the pay is JOB_PAY.
  */
 export function makeJobs(galaxy: Galaxy, seed: string, day: number, t: Trader): Job[] {
   const random = seededRandom(`trader-jobs:${seed}:${day}`);
@@ -670,7 +668,7 @@ export function makeJobs(galaxy: Galaxy, seed: string, day: number, t: Trader): 
     if (!left.length) break;
     const o = left[Math.floor(random() * left.length)];
     const qty = Math.max(1, Math.min(holds, JOB_MIN_QTY + Math.floor(random() * (JOB_MAX_QTY - JOB_MIN_QTY + 1))));
-    jobs.push({ good: o.good, qty, from: o.from, to: o.to, pay: roundUp5(qty * o.profit + JOB_BONUS + JOB_BONUS_EACH * qty) });
+    jobs.push({ good: o.good, qty, from: o.from, to: o.to, pay: JOB_PAY });
   }
   return jobs;
 }
@@ -683,7 +681,7 @@ export function jobQuest(galaxy: Galaxy, job: Job, i: number): QuestConfig {
     id: jobId(i),
     title: `Take ${job.qty} ${good} to ${to}`,
     giver: 'the Star Post',
-    reward: job.pay,
+    reward: jobPay(job),
     steps: [
       { kind: 'pickup', what: `${job.qty} crate${job.qty === 1 ? '' : 's'} of ${good}`, holds: job.qty, cargo: `${good} crate`, prefer: [] },
       { kind: 'deliver', what: to, prefer: [] },
