@@ -241,6 +241,10 @@ it('weapons by place; live races: open, join, pit crew, an exact replay of one r
     const devices = people.map((p) => new LiveSession(setup, p.racer, p.racer === 0, [2, 2, 1, 1, 1], (m) => void room.message(p.racer, m, now)));
     const pilots = devices.map((_, n) => makeBrain(seeded(70 + n), 0.95));
     const start = now + 2500;
+    // A 70-second game (not 3 minutes): enough for every kind of claim, and light on CPU beside the timed replay test.
+    const ends = devices[0].world.arena!.ends - 110 * 30;
+    room.arena!.ends = ends;
+    for (const d of devices) d.world.arena!.ends = ends;
     for (let t = 0; !room.final && t < 30 * 200; t++) {
       now += 1000 / 30;
       for (const d of devices) {
