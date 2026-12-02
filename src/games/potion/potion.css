@@ -130,8 +130,6 @@
 
 .ps-bottom { position: absolute; left: 50%; translate: -50% 0; bottom: max(0.8rem, env(safe-area-inset-bottom)); z-index: 10; width: max-content; max-width: calc(100% - 1.2rem);
   display: flex; gap: 0.6rem; align-items: center; justify-content: center; }
-.ps-next { margin: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.5rem 0.35rem 0.9rem; border-radius: 16px; min-height: 52px;
-  background: rgba(25, 12, 45, 0.86); border: 2px solid rgba(143, 227, 168, 0.6); font-weight: 800; }
 .ps-btn--makers { min-height: 52px; border-radius: 16px; background: linear-gradient(180deg, #7a4fd0, #4b2a8f); border-color: #c9a6ff; font-size: 1.05rem; white-space: nowrap; }
 
 /* The "All makers" list: a panel down the right (a sheet from the bottom on a phone). */
@@ -142,7 +140,6 @@
 .ps-drawer__top .ps-h2 { margin: 0; }
 .ps-drawer__coins { margin-left: auto; font-weight: 800; color: #f3e6ff; }
 .ps-drawer__stones { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 800; }
-.ps-next--panel { margin: 0 0 0.6rem; min-height: 0; font-size: 0.9rem; }
 .ps-drawer__coins b { color: #ffe27a; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 @keyframes ps-slide { from { translate: 30px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ps-drawer, .ps-hint--wizard { animation: none; } }
@@ -257,8 +254,6 @@
   .ps-coins__n { font-size: 1.9rem; }
   .ps-rate, .ps-magic__line { font-size: 0.9rem; }
   .ps-hint { font-size: 0.9rem; }
-  .ps-bottom { width: calc(100% - 1.2rem); }
-  .ps-next { flex: 1; min-width: 0; font-size: 0.85rem; padding-left: 0.6rem; }
   .ps-btn--makers { padding: 0.4rem 0.7rem; font-size: 0.9rem; }
   .ps-drawer { top: auto; height: 78%; width: 100%; border-left: 0; border-top: 2px solid rgba(201, 166, 255, 0.5); border-radius: 20px 20px 0 0; }
   @keyframes ps-slide { from { translate: 0 40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
@@ -312,7 +307,6 @@
   .ps-hudhint { display: none; }
   .ps-top { padding-top: 0.3rem; padding-bottom: 0.3rem; }
   .ps-bottom { bottom: 0.4rem; }
-  .ps-next { min-height: 44px; font-size: 0.85rem; }
   .ps-btn--makers { min-height: 44px; }
   .ps-top .ps-btn { min-height: 44px; }
   .ps-spot__buy { min-height: 44px; }

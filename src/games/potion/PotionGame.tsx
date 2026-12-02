@@ -5,7 +5,7 @@
  * the same rules (shared/potion/engine.ts) animate it from the server's clock. Buys go with the next answer, or on their
  * own a moment later.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DECOR, FRONTS, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
@@ -20,7 +20,6 @@ import {
   maxAfford,
   newShopGain,
   nextBrew,
-  nextStep,
   rateWords,
   shopStopped,
   speed,
@@ -46,7 +45,7 @@ import { HubButtons } from './HubButtons';
 import { TurnPhoneCard } from '../../components/PhoneKit';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
-import { GUIDE, GUIDE_DONE, magicLine, nextStepLine, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
+import { GUIDE, GUIDE_DONE, magicLine, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
 import './potion.css';
 
 /** Buys wait this long for an answer to travel with, then go on their own. */
@@ -369,8 +368,6 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     setQuestionKey((k) => k + 1);
   };
 
-  const step = useMemo(() => (shop ? nextStep(shop) : null), [shop?.coins, shop?.owned.join(','), shop?.brew, shop?.allTime]);
-
   if (howTo) {
     return (
       <div className="ps-window">
@@ -403,8 +400,6 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const lit = (spot: string) => (guideStep && GUIDE.find((g) => g.id === guideStep)?.spot === spot ? ' ps-lit' : '');
 
   const nextKind = shop.kinds < MAKERS.length && kindOpen(shop, shop.kinds) ? shop.kinds : -1;
-  /** The bottom bar's Buy button: only for a step that is one tap. */
-  const stepBuy: ShopAction | null = step?.kind === 'buy' ? { buy: step.maker, n: 1 } : step?.kind === 'brew' ? { brew: true } : null;
   /** The golden cauldron decoration turns the big cauldron gold. */
   const goldPot = !!GOLD_CAULDRON && shop.decor.includes('goldcauldron') && !shop.hidden.includes('goldcauldron');
   /** The shop front showing (docs/POTION-DECOR-PLAN.md section 3): every one keeps the workshop's layout. */
@@ -525,13 +520,6 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             {shop.stones > 0 && <span className="ps-drawer__stones"><MoonstoneArt size={22} /> {shop.stones}</span>}
             {!wide && <button type="button" className="ps-btn ps-btn--small" onClick={() => setDrawer(false)}>Close</button>}
           </div>
-          {wide && step && (
-            <p className={`ps-next ps-next--panel${lit('shop')}`}>
-              <span>{nextStepLine(step, dayFull)}</span>
-              {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
-              {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => setConfirmShop(true)}>Open it</button>}
-            </p>
-          )}
           <ul className="ps-makers">
             {MAKERS.map((m, i) => {
               const open = kindOpen(shop, i);
@@ -599,13 +587,6 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 
       {/* Outside the room, so on a squarer screen it sits below the painting rather than over the makers. */}
       {!wide && <div className="ps-bottom">
-        {step && (
-          <p className={`ps-next${lit('shop')}`}>
-            <span>{nextStepLine(step, dayFull)}</span>
-            {stepBuy && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => buy(stepBuy)}>Buy</button>}
-            {step.kind === 'new-shop' && <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => setConfirmShop(true)}>Open it</button>}
-          </p>
-        )}
         <button type="button" className={`ps-btn ps-btn--makers${lit('shop')}`} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}>
           <span aria-hidden="true">🧪</span> All makers
         </button>
