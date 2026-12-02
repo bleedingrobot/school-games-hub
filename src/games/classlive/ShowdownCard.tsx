@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { SHOWDOWN } from '../../../shared/showdown/config';
 import type { Arena, Mode } from '../../../shared/showdown/types';
 import type { ShowdownStart } from '../showdown/Projector';
+import { useEdgeChoice } from './EdgeChoice';
 import { liveGame, showdownPick } from './gameList';
 
 const ABOUT: Record<Arena, string> = {
@@ -32,10 +33,12 @@ export function ShowdownCard({ arena, busy, locked = false, onOpen }: { arena: A
   const pic = game?.pic() ?? null;
   const [mode, setMode] = useState<Mode>(MODES.some((m) => m.id === was.mode) ? (was.mode as Mode) : 'class');
   const [length, setLength] = useState<number>((SHOWDOWN.lengths as readonly number[]).includes(was.length ?? -1) ? (was.length as number) : SHOWDOWN.defaultLength);
+  // The "Run it on" choice for James (C7, EdgeChoice.tsx).
+  const run = useEdgeChoice('showdown');
   const go = () => {
     const s = { arena, mode, length };
     try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* not kept */ }
-    onOpen(s);
+    onOpen({ ...s, ...run.extra });
   };
   return (
     <section className="cl-card cl-card--active cl-card--sd" aria-label={game?.name ?? 'Class Showdown'}>
@@ -59,6 +62,7 @@ export function ShowdownCard({ arena, busy, locked = false, onOpen }: { arena: A
           ))}
         </div>
       </div>
+      {run.node}
       <button type="button" className="cl-btn cl-btn--go" disabled={busy || locked} onClick={go}>{busy ? 'Opening…' : 'Open the battle'}</button>
       <p className="cl-sd__note">For your class only. Only pupils in your class get the "Join now" pop-up. A pupil who is late or missed it goes to the Lobby and types the code on the big screen.</p>
     </section>

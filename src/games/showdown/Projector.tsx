@@ -48,7 +48,7 @@ function roomFromUrl(): number | null {
 export const keptShowdownRoom = (): boolean => roomFromUrl() !== null;
 
 /** What the Class Live page's picker chose (James, 24 Nov 2026: one Class Live page for every class game). */
-export interface ShowdownStart { mode: Mode; length: number; arena: Arena }
+export interface ShowdownStart { mode: Mode; length: number; arena: Arena; /** `false`: James picked the school server ("Run it on"). */ edge?: false }
 
 function keepRoom(room: number | null) {
   try {
@@ -303,7 +303,7 @@ export function Projector({ link, classId, className, sound, onMute, start, onLe
     return out;
   };
   const open = async () => {
-    const out = await send({ action: 'open', classId, mode, length, arena, ...(arena === 'boss' && pick ? { boss: pick } : {}) });
+    const out = await send({ action: 'open', classId, mode, length, arena, ...(arena === 'boss' && pick ? { boss: pick } : {}), ...(start?.edge === false ? { edge: false } : {}) });
     if (out.status === 200 && typeof out.body.room === 'number') {
       dispatch({ kind: 'reset', reply: { view: out.body.view as RoomView } });
       if (Array.isArray(out.body.roster)) setRosterRows(out.body.roster as RosterRow[]);

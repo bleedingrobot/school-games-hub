@@ -2,6 +2,7 @@
  * Class Live's Cloudflare Worker (docs/plans/classlive-edge/PLAN.md): one Durable Object per Class Live room keeps the
  * room's spots in memory. The rules for spots are shared/classlive/edge.ts (`EdgeRoom`); this file is only the wiring.
  *
+ *   /sd/<id>/ws and /sd/<id>/sync: the same for a Class Showdown room (C7), in its own object `sd-<id>`.
  *   GET  /room/<id>/ws?ticket=…   a device's WebSocket (ticket from the classlive server function)
  *   POST /room/<id>/sync          the server function: who is a ghost, who it moved          (Bearer EDGE_SECRET)
  *   GET  /room/<id>/positions     the server function: every spot, to check for catches      (Bearer EDGE_SECRET)
@@ -42,21 +43,23 @@ const secretOk = (req: Request, env: Env) => !!env.EDGE_SECRET && req.headers.ge
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    const m = /^\/room\/(\d{1,15})\/(ws|sync|positions|board|bomb)$/.exec(url.pathname);
+    // Class Showdown rooms (C7) are /sd/<id>/(ws|sync): their own Durable Object names and tickets, since a room number means a different room there.
+    const sd = /^\/sd\/(\d{1,15})\/(ws|sync)$/.exec(url.pathname);
+    const m = sd ?? /^\/room\/(\d{1,15})\/(ws|sync|positions|board|bomb)$/.exec(url.pathname);
     if (!m) return url.pathname === '/' ? new Response('Class Live rooms') : new Response('Not found', { status: 404 });
     const room = Number(m[1]);
     const what = m[2];
     const headers = new Headers({ 'x-room': String(room) });
     if (what === 'ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 });
-      const t = await readTicket(env.EDGE_SECRET, url.searchParams.get('ticket') ?? '', room, Date.now());
+      const t = await readTicket(env.EDGE_SECRET, url.searchParams.get('ticket') ?? '', room, Date.now(), sd ? 'sd' : undefined);
       if (!t) return new Response('Bad ticket', { status: 403 });
       headers.set('x-who', t.u);
       headers.set('x-kind', t.k);
       headers.set('Upgrade', 'websocket');
     } else if (!secretOk(req, env)) return new Response('No', { status: 403 });
     // Rooms start near the school ("oc": Oceania).
-    const stub = env.ROOMS.get(env.ROOMS.idFromName(`room-${room}`), { locationHint: 'oc' });
+    const stub = env.ROOMS.get(env.ROOMS.idFromName(`${sd ? 'sd' : 'room'}-${room}`), { locationHint: 'oc' });
     return stub.fetch(new Request(`https://room/${what}${url.search}`, { method: req.method, headers, body: what === 'sync' || what === 'bomb' ? await req.text() : undefined }));
   },
 };

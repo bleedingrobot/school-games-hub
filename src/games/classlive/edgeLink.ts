@@ -4,7 +4,7 @@
  * from the socket at once (the latest frame the room sent); every other step still goes to the server function. A dropped socket
  * reconnects by itself (a new ticket each time) and, meanwhile, the spot calls answer null ("nothing new this time").
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EDGE_IDLE_MS, EDGE_SEND_MS, type AllFrame, type CrewFrame, type PaintFrame, type PupilFrame } from '../../../shared/classlive/edge';
 import type { GhostSpots } from '../../../shared/classlive/ghostBot';
 import type { ClashPaint, ClassLiveLink } from './link';
@@ -29,7 +29,7 @@ class EdgeSocket {
   /** How many hooks share this socket (one socket per room on a device: the room closes a second one). */
   refs = 0;
 
-  constructor(private link: ClassLiveLink, private room: number) {
+  constructor(private getTicket: () => Promise<{ status: number; body: Record<string, unknown> }>) {
     void this.connect();
   }
 
@@ -41,7 +41,7 @@ class EdgeSocket {
     if (this.stopped) return;
     let url = '';
     try {
-      const out = await this.link.send({ action: 'edge', room: this.room });
+      const out = await this.getTicket();
       const b = out.body as { url?: unknown; ticket?: unknown };
       if (out.status === 200 && typeof b.url === 'string' && typeof b.ticket === 'string') url = `${b.url}?ticket=${encodeURIComponent(b.ticket)}`;
     } catch {
@@ -125,19 +125,20 @@ class EdgeSocket {
 }
 
 /** One socket per room on this device, shared by every hook that wants it (the pad and the Controller's room view). */
-const shared = new Map<number, EdgeSocket>();
+/** Keys are `cl:<room>` (Class Live) and `sd:<room>` (Class Showdown): a room number means a different room in each. */
+const shared = new Map<string, EdgeSocket>();
 
-function acquire(link: ClassLiveLink, room: number): EdgeSocket {
-  let s = shared.get(room);
-  if (!s) { s = new EdgeSocket(link, room); shared.set(room, s); }
+function acquire(key: string, getTicket: () => Promise<{ status: number; body: Record<string, unknown> }>): EdgeSocket {
+  let s = shared.get(key);
+  if (!s) { s = new EdgeSocket(getTicket); shared.set(key, s); }
   s.refs++;
   return s;
 }
 
-function release(room: number, s: EdgeSocket) {
+function release(key: string, s: EdgeSocket) {
   if (--s.refs > 0) return;
   s.close();
-  if (shared.get(room) === s) shared.delete(room);
+  if (shared.get(key) === s) shared.delete(key);
 }
 
 /** The link to use for this room: the Cloudflare one for a pilot room, else `link` itself. */
@@ -146,9 +147,9 @@ export function useEdgeLink(link: ClassLiveLink, room: number | null, edge: bool
   const on = !!edge && room !== null;
   useEffect(() => {
     if (!on || room === null) return;
-    const s = acquire(link, room);
+    const s = acquire(`cl:${room}`, () => link.send({ action: 'edge', room }));
     sock.current = s;
-    return () => { release(room, s); if (sock.current === s) sock.current = null; };
+    return () => { release(`cl:${room}`, s); if (sock.current === s) sock.current = null; };
   }, [on, room, link]);
   return useMemo(() => {
     if (!on) return link;
@@ -193,16 +194,24 @@ export function useEdgeLink(link: ClassLiveLink, room: number | null, edge: bool
  * true while the socket is open, so the caller can ask the server less often.
  */
 export function useEdgeView(link: ClassLiveLink, room: number | null, edge: boolean, onView: (v: unknown) => void): boolean {
+  const getTicket = useCallback(() => link.send({ action: 'edge', room }), [link, room]);
+  return useEdgeViewWith(room === null ? null : `cl:${room}`, getTicket, edge, onView);
+}
+
+/** The same for any game: `key` names the room's socket on this device (null: none), `getTicket` fetches a ticket from that game's server function. */
+export function useEdgeViewWith(key: string | null, getTicket: () => Promise<{ status: number; body: Record<string, unknown> }>, on: boolean, onView: (v: unknown) => void): boolean {
   const [open, setOpen] = useState(false);
   const latest = useRef(onView);
   latest.current = onView;
+  const ticket = useRef(getTicket);
+  ticket.current = getTicket;
   useEffect(() => {
-    if (!edge || room === null) return;
-    const s = acquire(link, room);
+    if (!on || key === null) return;
+    const s = acquire(key, () => ticket.current());
     const stop = s.watch({ view: (v) => latest.current(v), open: setOpen });
     setOpen(s.open);
     if (s.view) latest.current(s.view.v);
-    return () => { stop(); release(room, s); setOpen(false); };
-  }, [edge, room, link]);
+    return () => { stop(); release(key, s); setOpen(false); };
+  }, [on, key]);
   return open;
 }
