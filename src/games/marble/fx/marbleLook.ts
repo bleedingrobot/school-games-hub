@@ -21,6 +21,50 @@ const SWIRL: Record<'player' | 'rival', { base: string; mid: string; light: stri
   rival: { base: '#9a3412', mid: '#f97316', light: '#fdba74', spark: '#fffbeb' },
 };
 
+/** A painted picture for the Hundred Marble, when one exists: src/games/marble/art/century-hundred.webp (a 256x128 wrap-around swirl). */
+const PAINTED = import.meta.glob('../art/century-hundred.{webp,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+/** The Hundred Marble (Century Club): a purple-to-teal swirl with gold numbers drifting round it. Drawn in code until a painting exists. */
+function hundredTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 128;
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const g = cv.getContext('2d');
+  if (g) {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0d9488');
+    grad.addColorStop(0.5, '#4c1d95');
+    grad.addColorStop(1, '#0d9488');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+    // Whole sine waves across the width, so the edges meet.
+    g.globalAlpha = 0.5;
+    g.fillStyle = '#c4b5fd';
+    for (const [y0, thick, cycles, phase] of [[26, 12, 2, 0], [80, 14, 3, 1.5]]) {
+      g.beginPath();
+      for (let x = 0; x <= w; x += 4) g.lineTo(x, y0 + Math.sin((x / w) * Math.PI * 2 * cycles + phase) * 12);
+      for (let x = w; x >= 0; x -= 4) g.lineTo(x, y0 + thick + Math.sin((x / w) * Math.PI * 2 * cycles + phase + 0.8) * 12);
+      g.closePath();
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    g.fillStyle = '#fde68a';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const nums: Array<[string, number, number, number]> = [['100', 30, 40, 26], ['10', 100, 78, 20], ['100', 160, 30, 22], ['1', 215, 70, 24], ['100', 90, 108, 18], ['0', 240, 20, 18]];
+    for (const [t, x, y, size] of nums) {
+      g.font = `bold ${size}px sans-serif`;
+      for (const dx of [-w, 0, w]) g.fillText(t, x + dx, y + Math.sin((x / w) * Math.PI * 4) * 6);
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
 /** A coloured swirl on a canvas. The bands use whole sine waves across the width, so the edges meet and there is no seam. */
 function swirlTexture(kind: 'player' | 'rival'): THREE.CanvasTexture {
   const c = SWIRL[kind];
@@ -79,7 +123,8 @@ const HIGHLIGHT_DIR = new THREE.Vector3(1, 1, 1).normalize().multiplyScalar(0.7)
   .add(new THREE.Vector3(1, 0, -1).normalize().multiplyScalar(-0.4))
   .normalize();
 
-export function makeMarble(kind: MarbleKind): MarbleObject {
+/** `hundred` is the Century Club look for the pupil's own marble: colours only, the ball is the same. */
+export function makeMarble(kind: MarbleKind, hundred = false): MarbleObject {
   const root = new THREE.Group();
   const toDispose: Array<{ dispose(): void }> = [];
   let ball: THREE.Mesh;
@@ -93,11 +138,22 @@ export function makeMarble(kind: MarbleKind): MarbleObject {
     toDispose.push(halo.material.map as THREE.Texture, halo.material);
     toDispose.push(mat, ball.geometry);
   } else {
-    const map = swirlTexture(kind);
+    const wear = hundred && kind === 'player';
+    const map = wear ? hundredTexture() : swirlTexture(kind);
     // Glassy: very smooth, a little clear coat. MeshPhysicalMaterial is a bit dearer than Standard but one small ball is cheap.
     const mat = new THREE.MeshPhysicalMaterial({ map, roughness: 0.08, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
     ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_RADIUS, 32, 20), mat);
     ball.castShadow = true;
+    const painted = wear ? Object.values(PAINTED)[0] : undefined;
+    if (painted) {
+      new THREE.TextureLoader().load(painted, (t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.wrapS = THREE.RepeatWrapping;
+        mat.map = t;
+        mat.needsUpdate = true;
+        toDispose.push(t);
+      });
+    }
     const hi = new THREE.Sprite(new THREE.SpriteMaterial({ map: highlightTexture(), transparent: true, depthWrite: false }));
     hi.scale.setScalar(BALL_RADIUS * 0.8);
     hi.position.copy(HIGHLIGHT_DIR).multiplyScalar(BALL_RADIUS * 0.93);

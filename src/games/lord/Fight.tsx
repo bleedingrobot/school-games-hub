@@ -157,7 +157,7 @@ export function FightScreen({ fight, onChange, onContinue, heroName = 'You', loo
       <div className="lord-big__floor">
         <div className={`lord-big__fig lord-big__fig--me${fight.outcome === 'lost' ? ' is-down' : ''}`}>
           <div key={`me${hit.me}-${hit.lunge === 'me' ? hit.n : 0}`} className={`lord-big__body${hit.me ? ' lord-hit' : ''}${hit.lunge === 'me' ? ' lord-lunge-r' : ''}`}>
-            <HeroSprite heroClass={fight.heroClass} look={look} scale={8} label="" />
+            <HeroSprite own heroClass={fight.heroClass} look={look} scale={8} label="" />
           </div>
           {floats.filter((f) => f.side === 'me').map((f) => <FloatNum key={f.id} f={f} />)}
         </div>

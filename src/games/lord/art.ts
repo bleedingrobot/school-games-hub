@@ -39,6 +39,8 @@ export const stageArt = (stage: 'forest' | 'masters' | 'dragon' | 'new') => file
 export const lookArt = (look: string) => file('heroes', look);
 /** How each class looks before a look is picked: on the class choice, and for heroes made before there were looks. */
 export const CLASS_LOOKS: Record<HeroClass, string> = { knight: 'knight-girl-03-1', mage: 'mage-boy-01-1', trickster: 'trickster-girl-07-1' };
+/** The golden Rung Knight hero (Century Club): one whole painted hero, any class. */
+export const rungKnightArt = () => file('heroes', 'century-rung-knight');
 export const heroArt = (heroClass: HeroClass) => lookArt(CLASS_LOOKS[heroClass]);
 export const lookThumb = (look: string) => file('heroes', `${look}-small`) ?? lookArt(look);
 

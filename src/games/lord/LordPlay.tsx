@@ -540,7 +540,7 @@ export function LordPlay({ backend: given }: { backend?: LordBackend; level?: un
             <p>{event.text}</p>
           </div>
           <div className="lord-big__floor">
-            <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
+            <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite own heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
           </div>
           <div className="lord-big__bar">
             <button type="button" className="lord-btn lord-btn--hot lord-btn--big" data-key="enter" autoFocus disabled={busy} onClick={() => void resolveEvent(event.id)}>
@@ -566,7 +566,7 @@ export function LordPlay({ backend: given }: { backend?: LordBackend; level?: un
             <p>{fight.start.monster.intro}</p>
           </div>
           <div className="lord-big__floor">
-            <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
+            <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite own heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
             <div className="lord-big__fig lord-big__fig--foe"><div className="lord-big__body lord-enter"><MonsterSprite monster={fight.start.monster} scale={10} /></div></div>
           </div>
           <div className="lord-big__bar" role="group" aria-label="What will you do?">
@@ -602,7 +602,7 @@ export function LordPlay({ backend: given }: { backend?: LordBackend; level?: un
             <p>{triedToday ? 'You have already faced the dragon today. Come back tomorrow!' : 'Three fights, with a riddle before each. You can’t run. If it goes badly, you lose nothing but today’s try.'}</p>
           </div>
           <div className="lord-big__floor">
-            <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
+            <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite own heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
             <div className="lord-big__fig lord-big__fig--foe lord-big__fig--dragon"><div className="lord-big__body lord-breathe"><MonsterSprite monster={{ id: 'dragon-1', name: 'Scorchtail, the Red Dragon', level: 13 }} scale={13} /></div></div>
           </div>
           <div className="lord-big__bar">
@@ -734,7 +734,7 @@ function Village({ state, hero, note, waiting, busy, onRetry, onPlace, onForest,
         >{over}</KingdomMap>
       ) : (
         <Stage scene="village" size="normal">
-          <div className="lord-stage__hero"><HeroSprite heroClass={hero.heroClass} look={hero.look} scale={9} /></div>
+          <div className="lord-stage__hero"><HeroSprite own heroClass={hero.heroClass} look={hero.look} scale={9} /></div>
           <header className="lord-place__head"><h2 className="lord-sign">The village of Hollowbrook</h2></header>
         </Stage>
       )}

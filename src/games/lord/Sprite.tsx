@@ -6,7 +6,8 @@ import {
 } from './tileMap';
 import type { HeroClass, Monster } from '../../../shared/lord/types';
 import { ARMOURS, WEAPONS } from '../../../shared/lord/data';
-import { armourArt, dragonArt, heroArt, lookArt, masterArt, monsterArt, weaponArt } from './art';
+import { armourArt, dragonArt, heroArt, lookArt, masterArt, monsterArt, rungKnightArt, weaponArt } from './art';
+import { useRungKnight } from './rungKnight';
 
 /** The old 16 ANSI colours, used to colour the one-colour pictures. */
 export const ANSI = {
@@ -62,11 +63,15 @@ export function MonsterSprite({ monster, scale = 6, decorative = false }: { mons
   return <Sprite tile={monsterTile(monster)} scale={scale} colour={dragon ? ANSI.red : colourForLevel(monster.level)} label={label} className="lord-sprite--figure" />;
 }
 
-export function HeroSprite({ heroClass, look, scale = 6, label = 'Your hero' }: { heroClass?: HeroClass; look?: string; scale?: number; label?: string }) {
+/** `own` = the pupil's own hero, which can wear the golden Rung Knight look (rungKnight.ts); other players never do. */
+export function HeroSprite({ heroClass, look, scale = 6, label = 'Your hero', own = false }: { heroClass?: HeroClass; look?: string; scale?: number; label?: string; own?: boolean }) {
+  const golden = useRungKnight() && own;
   // A painted hero is the whole hero, head to boots, so it is drawn taller than the old whole-body tile to look the same size.
-  const painted = (look && lookArt(look)) || (heroClass && heroArt(heroClass));
-  if (painted) return <Painted src={painted} scale={scale * 1.8} label={label} kind="hero" />;
-  return <Sprite tile={heroClass ? CLASS_TILES[heroClass] : HERO_TILE} scale={scale} colour={ANSI.white} label={label} className="lord-sprite--figure" />;
+  const painted = (golden && rungKnightArt()) || (look && lookArt(look)) || (heroClass && heroArt(heroClass));
+  // Until the golden painting arrives, the usual picture is tinted gold.
+  const tint = golden && !rungKnightArt() ? ' lord-art--rung' : '';
+  if (painted) return <Painted src={painted} scale={scale * 1.8} label={label} kind={`hero${tint}`} />;
+  return <Sprite tile={heroClass ? CLASS_TILES[heroClass] : HERO_TILE} scale={scale} colour={golden ? ANSI.orange : ANSI.white} label={label} className="lord-sprite--figure" />;
 }
 /**
  * Shop gear: the painting if it has arrived, else the old tile. Always decorative, because the name is written beside it.

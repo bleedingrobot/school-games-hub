@@ -23,7 +23,8 @@ import { DUEL_POINTS, DUEL_WIN_POINTS } from '../../../shared/archery/points';
 import type { Archer, ArrowId, Shot, ShotRecord } from '../../../shared/archery/types';
 import type { DuelResult } from '../../data/archery';
 import { ShieldPips } from './FightScreen';
-import { loadPrefs, savePrefs, wantsLessMotion, type ArcheryPrefs } from './prefs';
+import { loadPrefs, savePrefs, wantsLessMotion, wearsCenturyBow, type ArcheryPrefs } from './prefs';
+import { useCenturyDays } from '../../century/unlocks';
 import type { FightView, ViewInsets } from './renderer';
 import { ARROW_SHORT, WORLD_HINTS, WORLD_NAMES, windWords } from './text';
 import './archery.css';
@@ -134,7 +135,7 @@ export function DuelScreen({ duel, me, serverNow, onShot, onTimesUp, onLeave, on
       .then((m) => {
         if (dead) return;
         const names: [string, string] = seat === 0 ? ['You', them] : [them, 'You'];
-        view = m.createFightView(el, { lessMotion, simple: prefs.simple, names, looks: seat === 0 ? ['hero', 'rival'] : ['rival', 'hero'] });
+        view = m.createFightView(el, { lessMotion, simple: prefs.simple, names, looks: seat === 0 ? ['hero', 'rival'] : ['rival', 'hero'], century: centuryRef.current });
         if (new URLSearchParams(window.location.search).has('debug')) {
           // The two-player preview has two fights open: the numbers are the one on show.
           const w = window as unknown as { __archeryStats?: () => unknown; __archeryDuelViews?: (() => unknown)[] };
@@ -166,6 +167,14 @@ export function DuelScreen({ duel, me, serverNow, onShot, onTimesUp, onLeave, on
   useEffect(() => {
     viewRef.current?.setOptions({ lessMotion, simple: prefs.simple });
   }, [lessMotion, prefs.simple]);
+
+  // The Century Bow look (looks only), once the daily-100 days are known.
+  const century = wearsCenturyBow(useCenturyDays());
+  const centuryRef = useRef(century);
+  centuryRef.current = century;
+  useEffect(() => {
+    viewRef.current?.setOptions({ century });
+  }, [century]);
 
   const resize = useCallback(() => {
     const el = stage.current;

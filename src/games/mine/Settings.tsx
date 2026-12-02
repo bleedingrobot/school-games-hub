@@ -1,5 +1,7 @@
 /** The choices a pupil can change, remembered on this device: flight, goal arrow, motion, mouse and touch. */
 import { MINE_POINTS_BEST, MINE_POINTS_FIRST, WRONG_ANSWER_DAMAGE, WRONG_ANSWER_STEPS, STEPS_PER_SECOND, REBUILD_PENALTY_STEPS, REACTOR_LOCK_ANSWERS } from '../../../shared/mine/config';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
 import type { MinePrefs } from './prefs';
 
 export function SettingsPanel({
@@ -9,6 +11,8 @@ export function SettingsPanel({
   onChange: (p: MinePrefs) => void;
   inRun?: boolean;
 }) {
+  const days = useCenturyDays();
+  const lampOpen = hasUnlock('mine-lamp', days ?? 0);
   const set = <K extends keyof MinePrefs>(key: K, value: MinePrefs[K]) => onChange({ ...prefs, [key]: value });
   return (
     <div className="mn-settings">
@@ -26,6 +30,10 @@ export function SettingsPanel({
           <span>Steady flight <small>Keeps your ship level, so up is always up. Best for most pilots. {inRun ? 'Changes the next time you start a mine.' : ''}</small></span>
         </label>
       )}
+      <label className="mn-check">
+        <input type="checkbox" disabled={!lampOpen} checked={lampOpen && prefs.lamp === 'gold'} onChange={(e) => set('lamp', e.target.checked ? 'gold' : 'normal')} />
+        <span>Golden helmet lamp <small>A golden lamp and a warm gold glow. Looks only: you see just the same.</small>{!lampOpen && <CenturyLock unlock="mine-lamp" />}</span>
+      </label>
       <label className="mn-field">
         <span>Camera</span>
         <select value={prefs.view} onChange={(e) => set('view', e.target.value as MinePrefs['view'])}>

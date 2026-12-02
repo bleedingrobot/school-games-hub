@@ -24,9 +24,11 @@ export interface MinePrefs {
   view: 'behind' | 'cockpit';
   /** Fly with maths questions at the doors and pads, when the teacher lets pupils choose. */
   maths: boolean;
+  /** Century Club look: a golden helmet lamp (looks only; the light is the same). Only worn while it is unlocked. */
+  lamp: 'normal' | 'gold';
 }
 
-export const DEFAULT_PREFS: MinePrefs = { scheme: 'easy', hand: 'right', touch: 'auto', steady: true, arrow: true, lock: false, lessMotion: null, sensitivity: 2, invertY: false, view: 'behind', maths: true };
+export const DEFAULT_PREFS: MinePrefs = { scheme: 'easy', hand: 'right', touch: 'auto', steady: true, arrow: true, lock: false, lessMotion: null, sensitivity: 2, invertY: false, view: 'behind', maths: true, lamp: 'normal' };
 
 const keyFor = (player?: string) => `mine-runner-prefs-v1${player ? `:${player}` : ''}`;
 
@@ -46,6 +48,7 @@ export function parsePrefs(raw: unknown): MinePrefs {
     invertY: bool('invertY', DEFAULT_PREFS.invertY),
     view: o.view === 'cockpit' ? 'cockpit' : 'behind',
     maths: bool('maths', DEFAULT_PREFS.maths),
+    lamp: o.lamp === 'gold' ? 'gold' : 'normal',
   };
 }
 

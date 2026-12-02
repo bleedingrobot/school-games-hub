@@ -219,7 +219,7 @@ export function Arena({ hero, act, say, back, busy, ask, clashes, me, unlimited 
         {mateNote && <p className="lord-clash__wait lord-arena__note" role="status">{mateNote}</p>}
         {clashes.on && <ClassmatesPanel clashes={clashes} busy={challenging} onChallenge={(id) => void challenge(id)} />}
         <div className="lord-big__floor">
-          <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
+          <div className="lord-big__fig lord-big__fig--me"><div className="lord-big__body"><HeroSprite own heroClass={hero.heroClass} look={hero.look} scale={8} label="" /></div></div>
           <div className="lord-big__fig lord-big__fig--foe">{!clashes.on && <span className="lord-arena__who" aria-hidden="true">?</span>}</div>
         </div>
         <div className="lord-big__bar">
@@ -274,7 +274,7 @@ export function Arena({ hero, act, say, back, busy, ask, clashes, me, unlimited 
       <div className="lord-big__floor">
         <div className={`lord-big__fig lord-big__fig--me${done && !won ? ' is-down' : ''}`}>
           <div key={`me${shown}`} className={`lord-big__body${meMove}`}>
-            <HeroSprite heroClass={duel.you.heroClass} look={duel.you.look} scale={8} label="" />
+            <HeroSprite own heroClass={duel.you.heroClass} look={duel.you.look} scale={8} label="" />
           </div>
           {floats.filter((f) => f.side === 'me').slice(-2).map((f) => <FloatNum key={f.id} f={f} />)}
         </div>

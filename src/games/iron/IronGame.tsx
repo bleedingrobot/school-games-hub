@@ -43,7 +43,9 @@ import { Controls } from './controls';
 import { ghostLap, type GhostLap } from './ghost';
 import { HubButtons } from './HubButtons';
 import { loadLook, lookFor } from './looks';
-import { carArt, cupArt, LANDING, PODIUM, weaponArt, wideSet, type Wide } from './paintings';
+import { useCenturyDays, CenturyLock } from '../../century/unlocks';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { carArt, stripeArt, cupArt, LANDING, PODIUM, weaponArt, wideSet, type Wide } from './paintings';
 import type { Quality, RaceView, Snapshot } from './renderer';
 import { CALLS, chiefLine, countCall, VOICE_FOLDER, welcomeLine } from './voiceLines';
 import './iron.css';
@@ -57,6 +59,15 @@ const QUALITY_KEY = 'iron-quality';
 const CAR_KEY = 'iron-car';
 const MODE_KEY = 'iron-mode';
 const TRACK_KEY = 'iron-track';
+/** The Century Club Ladder Stripe paint is worn (this device only). */
+const STRIPE_KEY = 'iron-stripe';
+const readStripe = (): boolean => {
+  try {
+    return localStorage.getItem(STRIPE_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 /** The loading painting shows at least this long, so it's seen and not just flashed. */
 const LOADING_MS = 1400;
 const trackName = (id: string) => TRACKS.find((t) => t.id === id)?.name ?? 'Scrapyard';
@@ -257,6 +268,12 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
   const controls = useMemo(() => new Controls(), []);
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
+  const days = useCenturyDays();
+  const [stripePick, setStripePick] = useState(readStripe);
+  // Worn only while it's unlocked; a locked one falls back to the plain paint.
+  const stripe = stripePick && hasUnlock('iron-stripe', days ?? 0);
+  const stripeRef = useRef(stripe);
+  stripeRef.current = stripe;
   const qualityRef = useRef(quality);
   qualityRef.current = quality;
   const book = useRef<RaceBook>({ seed: 0, questions: [], arms: [], queued: [], plain: 0 });
@@ -416,7 +433,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       .then(([mod, look]) => {
         if (!alive) return;
         snap = mod.snapshot;
-        view = mod.createRaceView(canvas, w, qualityRef.current, { look, twist: race.setup.twist });
+        view = mod.createRaceView(canvas, w, qualityRef.current, { look, twist: race.setup.twist, stripe: stripeRef.current && you >= 0 ? you : undefined });
         viewRef.current = view;
         view.follow(Math.max(0, you), !racing);
         prev = mod.snapshot(w);
@@ -870,6 +887,14 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           carId={carId} setCarId={(id) => { play('click'); setCarId(id); }} car={car} onStart={() => void start()} quality={quality} setQuality={setQuality}
           running={running} trackId={trackId} setTrackId={(t) => { play('click'); setTrackId(t); }} trial={trial} extra={extra} save={save} starting={starting} problem={problem?.text ?? ''}
           mode={mode} setMode={(m) => { play('click'); setMode(m); }} pick={pick} setPick={(p) => { play('click'); setCupPick(p); }}
+          stripe={stripe} days={days}
+          setStripe={(on) => {
+            play('click');
+            setStripePick(on);
+            try {
+              localStorage.setItem(STRIPE_KEY, on ? '1' : '0');
+            } catch { /* not saved */ }
+          }}
           onGuide={() => void start({ mode: 'guide' })}
           onLive={IRON_EDGE ? () => { play('click'); setScreen('live'); } : undefined}
         />
@@ -964,6 +989,9 @@ function Garage(props: {
   setMode(m: MenuMode): void;
   pick: { cup: string; tier: number };
   setPick(p: { cup: string; tier: number }): void;
+  stripe: boolean;
+  days: number | null;
+  setStripe(on: boolean): void;
   onGuide(): void;
   /** Live races with friends (missing: switched off). */
   onLive?: () => void;
@@ -1024,6 +1052,18 @@ function Garage(props: {
         <StatBar label="Pull" value={(st.engine - 0.7) / 0.35} />
         <StatBar label="Weight" value={st.mass} />
         <StatBar label="Grip" value={1.4 - st.turn} />
+      </div>
+      <div className="ir-paint">
+        {hasUnlock('iron-stripe', props.days ?? 0) ? (
+          <button type="button" role="switch" aria-checked={props.stripe} className={`ir-chip${props.stripe ? ' is-on' : ''}`} onClick={() => props.setStripe(!props.stripe)}>
+            {stripeArt() ? <img className="ir-paint__art" src={stripeArt()} alt="" /> : <span aria-hidden="true" className="ir-paint__swatch" />}
+            Ladder Stripe paint
+          </button>
+        ) : (
+          <span className="ir-paint__locked">
+            <span aria-hidden="true" className="ir-paint__swatch" /> Ladder Stripe paint <CenturyLock unlock="iron-stripe" />
+          </span>
+        )}
       </div>
       <div className="ir-cars" role="radiogroup" aria-label="Choose your car">
         {(['sprint', 'muscle', 'heavy'] as const).map((cls) => (

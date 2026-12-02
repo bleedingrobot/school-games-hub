@@ -112,7 +112,7 @@ export function SeasonCeremony({ summary, look, canPick, onDone }: {
         <>
           <h2 className="lord-ceremony__title">Your Season {n}</h2>
           <div className="lord-ceremony__mine">
-            <div className="lord-ceremony__hero"><HeroSprite heroClass={heroClass} look={look} scale={6} label={`Your ${CLASSES[heroClass].name}`} /></div>
+            <div className="lord-ceremony__hero"><HeroSprite own heroClass={heroClass} look={look} scale={6} label={`Your ${CLASSES[heroClass].name}`} /></div>
             <dl className="lord-ceremony__stats">
               <div><dt>Class</dt><dd>{CLASSES[heroClass].name}</dd></div>
               <div><dt>Level</dt><dd>{mine.level}</dd></div>

@@ -240,8 +240,23 @@ function shape(def: CarDef): { parts: Part[]; wheelR: number; wheelW: number; ax
 const wheelGeo = new THREE.CylinderGeometry(1, 1, 1, 12).rotateX(Math.PI / 2);
 const hubGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.04, 6).rotateX(Math.PI / 2);
 
-export function buildCar(def: CarDef): CarModel {
+/** Century Club "Ladder Stripe": two gold rails and rungs across the flat painted tops (looks only). */
+const RUNG = '#ffd23f';
+function stripeParts(parts: Part[], paint: string): Part[] {
+  const out: Part[] = [];
+  for (const p of parts) {
+    if (p.glow || p.colour !== paint || p.taper !== undefined || p.tilt || p.size[0] < 1 || p.size[2] < 1 || p.size[1] < 0.2) continue;
+    const top = p.at[1] + p.size[1] / 2 + 0.015;
+    const rail = Math.min(0.3, p.size[2] / 2 - 0.2);
+    for (const z of [rail, -rail]) out.push({ size: [p.size[0] * 0.94, 0.03, 0.08], at: [p.at[0], top, p.at[2] + z], colour: RUNG });
+    for (let x = -p.size[0] / 2 + 0.3; x < p.size[0] / 2 - 0.15; x += 0.42) out.push({ size: [0.07, 0.03, rail * 2], at: [p.at[0] + x, top, p.at[2]], colour: RUNG });
+  }
+  return out;
+}
+
+export function buildCar(def: CarDef, stripe = false): CarModel {
   const s = shape(def);
+  if (stripe) s.parts.push(...stripeParts(s.parts, def.paint));
   const group = new THREE.Group();
   const body = new THREE.Group();
   group.add(body);

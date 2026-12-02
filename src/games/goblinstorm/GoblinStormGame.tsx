@@ -17,6 +17,9 @@ import { AchievementPop } from '../../achievements/AchievementPop';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { CodexScreen, GoldLine, ShopScreen, codexOf } from './BetweenRuns';
 import { GoblinStormError, type GoblinStormBackend, type MySave, type StartReply } from './backend';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
+import { GOLDEN_ID, goldenWorn, readGolden, saveGolden, setGoldenWorn } from './golden';
+import { hasUnlock } from '../../../shared/century/unlocks';
 import { HubButtons } from './HubButtons';
 import { powerPic, powerWords } from './heroPowers';
 import { HERO_ICON, MAP_ICON, WEAPON_ICON } from './look';
@@ -107,6 +110,11 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
   };
   const mapCount = stormLands ? MAPS.length : STORM_FIRST;
   const [hero, setHero] = useState<HeroDef>(HEROES[0]);
+  // Century Club: the Golden Rung hero look, a device-local pick that only works once it is opened.
+  const centuryDays = useCenturyDays();
+  const [golden, setGolden] = useState(readGolden);
+  const goldenOpen = centuryDays !== null && hasUnlock(GOLDEN_ID, centuryDays);
+  setGoldenWorn(goldenWorn(centuryDays) && golden);
   const [mapIndex, setMapIndex] = useState(0);
   const [run, setRun] = useState<StartReply | null>(null);
   const [end, setEnd] = useState<RunEnd | null>(null);
@@ -226,6 +234,12 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
               Your save couldn't be loaded. <button type="button" className="gs-btn gs-btn--ghost" onClick={loadSave}>Try again</button>
             </p>
           )}
+          <div className="gs-menu__sub gs-golden">
+            <label>
+              <input type="checkbox" checked={goldenOpen && golden} disabled={!goldenOpen} onChange={(e) => { setGolden(e.target.checked); saveGolden(e.target.checked); }} /> ✨ Wear the Golden Rung look
+            </label>{' '}
+            {!goldenOpen && <CenturyLock unlock={GOLDEN_ID} />}
+          </div>
           {save && heroNext && (
             <WinsBoard
               title="👑 Boss wins"

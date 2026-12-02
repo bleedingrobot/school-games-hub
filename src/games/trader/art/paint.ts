@@ -30,6 +30,9 @@ export const tankArt = (extra: number) => file('tanks', `tank-${extra}`);
 /** A trader ship by its name in SHIPS ("Beetle"), side-on facing right and cut out. `card` is the 160 px copy for the shipyard. */
 export const shipArt = (name: string, card?: boolean) => (card && file('ships', `${slug(name)}-card`)) || file('ships', slug(name));
 
+/** The Century Comet paint (Century Club look): one glowing comet-paint overlay, side-on, nose right, drawn over any trader ship. */
+export const cometPaintArt = () => file('ships', 'century-comet');
+
 /** A trader ship by its name in SHIPS, seen from directly above with its cargo deck open (nose right), for the hold view. */
 export const shipTopArt = (name: string) => file('top', slug(name));
 

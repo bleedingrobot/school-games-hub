@@ -135,3 +135,5 @@ export function duelArt(move: 'charge' | 'volley' | 'shield'): { wide?: string; 
   const wide = file('duel', `move-${move}`);
   return { wide, small: file('duel', `move-${move}-800`) ?? wide };
 }
+/** The Ladder banner for the village (Century Club look): banners/century-banner.webp, 156x240 like the clan banners. */
+export const centuryBannerArt = () => file('banners', 'century-banner');

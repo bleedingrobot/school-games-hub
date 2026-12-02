@@ -12,6 +12,7 @@ import { groundArt, heroArt, monsterArt, paintedCount, paintedImage } from './ar
 import { Fx, glowSprite } from './fx';
 import { powerColour, powerWords } from './heroPowers';
 import { burst, drawAuraStyle, drawShieldStyle, drawShotToken, drawStrikes, drawToken, drawWaves, startStrike, startWave, styleOf, tokenOf, type Strike, type Wave } from './powerFx';
+import { goldenArt, goldenLook, isGoldenWorn } from './golden';
 import { HERO_LOOKS, MAP_LOOKS, MONSTER_LOOKS, type MonsterLook } from './look';
 
 const TAU = Math.PI * 2;
@@ -747,7 +748,8 @@ export class View {
 
   private drawHero(ctx: CanvasRenderingContext2D, s: RunState, time: number): void {
     const h = s.hero;
-    const L = HERO_LOOKS[s.setup.hero.id];
+    const gold = isGoldenWorn();
+    const L = gold ? goldenLook(HERO_LOOKS[s.setup.hero.id]) : HERO_LOOKS[s.setup.hero.id];
     const hurt = h.hurtUntil > s.t && Math.floor(time * 20) % 2 === 0;
     const r = 0.5;
     const fx = DIRX(h.facing);
@@ -759,13 +761,25 @@ export class View {
     ctx.ellipse(0, r * 0.9, r * 0.85, r * 0.28, 0, 0, TAU);
     ctx.fill();
     ctx.globalAlpha = hurt ? 0.45 : 1;
-    const art = paintedImage(heroArt(s.setup.hero.id, h.hurtUntil > s.t ? 'hurt' : 'stand')) ?? paintedImage(heroArt(s.setup.hero.id, 'stand'));
+    const pose = h.hurtUntil > s.t ? 'hurt' : 'stand';
+    // Golden Rung: its own painting if there is one, else the hero's painting tinted gold, else the gold stand-in below.
+    const goldArt = gold ? paintedImage(goldenArt(pose)) ?? paintedImage(goldenArt('stand')) : null;
+    const tint = gold && !goldArt;
+    const art = goldArt ?? paintedImage(heroArt(s.setup.hero.id, pose)) ?? paintedImage(heroArt(s.setup.hero.id, 'stand'));
     if (art) {
       if (fx < 0) ctx.scale(-1, 1);
+      if (tint) ctx.filter = 'sepia(1) saturate(3) hue-rotate(-8deg) brightness(1.1)';
       stamp(ctx, art, 0, step * 0.5, r * 3.4);
+      if (tint) ctx.filter = 'none';
       ctx.restore();
       ctx.globalAlpha = 1;
       return;
+    }
+    if (gold) {
+      ctx.fillStyle = 'rgba(255,214,90,0.28)';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.05, 0, TAU);
+      ctx.fill();
     }
     ctx.lineWidth = 0.06;
     ctx.strokeStyle = 'rgba(20,10,25,0.85)';

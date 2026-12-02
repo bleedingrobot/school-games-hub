@@ -19,7 +19,8 @@ import { bowKind, shieldKind } from '../../../shared/archery/gear';
 import { copyLand } from '../../../shared/archery/land';
 import type { Archer, ArrowId, FightSetup, PlayerSetup, Shot, ShotRecord, WorldId } from '../../../shared/archery/types';
 import { startArcheryBot } from './botThread';
-import { loadBests, loadPrefs, saveBest, savePrefs, wantsLessMotion, type ArcheryPrefs } from './prefs';
+import { loadBests, loadPrefs, saveBest, savePrefs, wantsLessMotion, wearsCenturyBow, type ArcheryPrefs } from './prefs';
+import { useCenturyDays } from '../../century/unlocks';
 import type { FightView, ViewInsets } from './renderer';
 import { ARROW_SHORT, LEVEL_NAMES, WORLD_HINTS, WORLD_NAMES, windWords } from './text';
 import './archery.css';
@@ -153,7 +154,7 @@ export function FightScreen({ world, level, onExit, seed: fixedSeed, pack = STAR
     void import('./renderer')
       .then((m) => {
         if (dead) return;
-        view = m.createFightView(el, { lessMotion, simple: prefs.simple, names: ['You', BOT_NAMES[level]] });
+        view = m.createFightView(el, { lessMotion, simple: prefs.simple, names: ['You', BOT_NAMES[level]], century: centuryRef.current });
         viewRef.current = view;
         if (new URLSearchParams(window.location.search).has('debug')) (window as unknown as { __archeryStats?: () => unknown }).__archeryStats = () => view?.stats();
         resize();
@@ -175,6 +176,14 @@ export function FightScreen({ world, level, onExit, seed: fixedSeed, pack = STAR
   useEffect(() => {
     viewRef.current?.setOptions({ lessMotion, simple: prefs.simple });
   }, [lessMotion, prefs.simple]);
+
+  // The Century Bow look (looks only), once the daily-100 days are known.
+  const century = wearsCenturyBow(useCenturyDays());
+  const centuryRef = useRef(century);
+  centuryRef.current = century;
+  useEffect(() => {
+    viewRef.current?.setOptions({ century });
+  }, [century]);
 
   /** Tells the picture how big it is and which parts the HUD covers. */
   const resize = useCallback(() => {

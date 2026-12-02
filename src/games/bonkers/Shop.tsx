@@ -5,7 +5,9 @@
 import { useState } from 'react';
 import { BOOK_MONSTERS, CLASS_INFO, SHOP, ZONES, shopItem, type HeroClass, type Look, type ShopKind } from '../../../shared/bonkers/content';
 import type { Progress } from '../../../shared/bonkers/engine';
-import { Pic, heroArt, homeArt, monsterArt, shopArt } from './art';
+import { hasUnlock } from '../../../shared/century/unlocks';
+import { CenturyLock, useCenturyDays } from '../../century/unlocks';
+import { Pic, centuryStickerArt, heroArt, homeArt, monsterArt, shopArt } from './art';
 import { Screen } from './Screens';
 
 /** The hero with their hat and pet. Sized by the font size around it, like `Pic`. */
@@ -86,6 +88,8 @@ export function Shop({ progress, busy, note, onBuy, onWear, onHome }: {
 
 export function MonsterBook({ progress, onHome }: { progress: Progress; onHome: () => void }) {
   const book = progress.book ?? {};
+  const days = useCenturyDays();
+  const legend = hasUnlock('bonkers-sticker', days ?? 0);
   const found = BOOK_MONSTERS.filter((m) => (book[m.id] ?? 0) > 0).length;
   return (
     <Screen label="Monster Book" pic={homeArt()} className="bq-book">
@@ -109,6 +113,17 @@ export function MonsterBook({ progress, onHome }: { progress: Progress; onHome: 
           </ul>
         </section>
       ))}
+      {/* A special extra slot that fills in from Century Club days. Looks only. */}
+      <section className="bq-panel bq-book__zone" aria-label="Century Club">
+        <h2 className="bq-book__title">Century Club</h2>
+        <ul className="bq-book__pages">
+          <li className={`bq-page bq-page--big bq-page--legend${legend ? '' : ' bq-page--unknown'}`}>
+            <span className="bq-page__pic" aria-hidden="true"><Pic src={legend ? centuryStickerArt() : undefined} emoji="🪜" /></span>
+            <strong>{legend ? 'Ladder Legend' : '???'}</strong>
+            {legend ? <span className="bq-page__n">Sticker stuck in!</span> : <CenturyLock unlock="bonkers-sticker" />}
+          </li>
+        </ul>
+      </section>
       <button type="button" className="bq-btn bq-btn--big bq-shop__home" onClick={onHome}>Back home</button>
     </Screen>
   );

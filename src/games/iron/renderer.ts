@@ -600,6 +600,8 @@ export interface ViewOptions {
   look: LoadedLook;
   /** A cup's twist: 'storm' rolls dust storms through the canyon, 'rain' brings the rain. */
   twist?: Twist;
+  /** The car (index) wearing the Ladder Stripe Century Club paint: the pupil's own, on their screen only. */
+  stripe?: number;
 }
 
 export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Quality, opts: ViewOptions): RaceView {
@@ -671,8 +673,8 @@ export function createRaceView(canvas: HTMLCanvasElement, w: World, quality: Qua
 
   // Cars.
   const shadowMat = new THREE.MeshBasicMaterial({ map: tex.shadow, transparent: true, depthWrite: false });
-  const models: { m: CarModel; shadow: THREE.Mesh; spin: number }[] = w.cars.map((c) => {
-    const m = buildCar(carById(c.carId));
+  const models: { m: CarModel; shadow: THREE.Mesh; spin: number }[] = w.cars.map((c, i) => {
+    const m = buildCar(carById(c.carId), i === opts.stripe);
     scene.add(m.group);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.2), shadowMat);
     shadow.rotation.x = -Math.PI / 2;

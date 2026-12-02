@@ -32,3 +32,22 @@ export function wantsLessMotion(p: TraderPrefs): boolean {
     return false;
   }
 }
+
+/** The Century Comet ship paint (Century Club look): only a look, picked on this device. Locked days fall back to plain paint. */
+const COMET_KEY = 'sgh-trader-comet';
+
+export function loadComet(): boolean {
+  try {
+    return localStorage.getItem(COMET_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function saveComet(on: boolean): void {
+  try {
+    localStorage.setItem(COMET_KEY, on ? '1' : '0');
+  } catch {
+    // Not remembered, that's all.
+  }
+}

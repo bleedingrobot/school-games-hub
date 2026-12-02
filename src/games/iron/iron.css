@@ -493,3 +493,10 @@
   .ir-live__racers li { min-height: 0; }
   .ir-live__racers img { max-width: 3.5rem; }
 }
+
+/* Century Club: Ladder Stripe paint switch */
+.ir-paint { display: flex; justify-content: center; margin: 0.4rem 0; }
+.ir-paint .ir-chip, .ir-paint__locked { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ir-paint__locked { color: #fff; opacity: 0.9; flex-wrap: wrap; justify-content: center; }
+.ir-paint__swatch { width: 1.6rem; height: 1rem; border-radius: 0.2rem; border: 1px solid #0006; background: repeating-linear-gradient(90deg, #ffd23f 0 4px, #2a2d33 4px 10px); }
+.ir-paint__art { width: 1.6rem; height: 1.6rem; object-fit: contain; }

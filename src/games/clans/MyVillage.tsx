@@ -7,6 +7,7 @@ import { buildingArt, troopArt } from './art';
 import { buyTroopMix, canBuyMix, canUpgradeBuilding, upgradeBuilding } from './places';
 import { nextVillageStep, strengthKey } from './nextStep';
 import type { Session, Change } from './session';
+import { CenturyBannerHang, CenturyBannerToggle, useCenturyBanner } from './CenturyBanner';
 
 type Phase =
   | { t: 'idle' }
@@ -34,6 +35,7 @@ export function MyVillage({ session, onChange, onBack, onRaid, onClassRaid, onDu
   const [picked, setPicked] = useState<VillageBuilding | undefined>();
   const [cheer, setCheer] = useState<Cheer | undefined>();
   const [note, setNote] = useState<string | undefined>();
+  const banner = useCenturyBanner();
   // The levels seen last time, read once: a building now below that level was knocked down by a raid.
   const [seenBefore] = useState(() => readSeen(clan.name));
   const smoky = new Set(VILLAGE_BUILDINGS.filter((b) => (seenBefore[b] ?? 0) > e.levels[b]));
@@ -136,6 +138,7 @@ export function MyVillage({ session, onChange, onBack, onRaid, onClassRaid, onDu
     <section className="cq-place" aria-label="My Village">
       <div className="cq-vstage2">
         {top}
+        {banner.on && <CenturyBannerHang />}
         <VillageScene e={e} states={states} picked={b} total={levels} cheer={cheer} smoky={smoky} onPick={(x) => pick(x === picked ? undefined : x)} />
         <button type="button" className="cq-btn cq-btn--hot cq-vstage2__raid cq-vstage2__raid--left" onClick={onRaid}>Raid a kingdom / Practice battle</button>
         <button type="button" className="cq-btn cq-btn--hot cq-vstage2__raid cq-vstage2__raid--right" onClick={onClassRaid}>Village Raids</button>
@@ -171,6 +174,7 @@ export function MyVillage({ session, onChange, onBack, onRaid, onClassRaid, onDu
           </>
         )}
       </div>
+      <CenturyBannerToggle {...banner} />
       <div className="cq-panel cq-nextstep">
         <p><strong>What to do next:</strong> {step.say}</p>
       </div>
