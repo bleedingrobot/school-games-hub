@@ -8,7 +8,7 @@ import type { MathsContext } from '../../../shared/trader/questions';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { MARKET_DEPTH_DAYS } from '../../../shared/trader/config';
 import { MARKET_RULES, type SchoolView } from '../../../shared/trader/schoolMarket';
-import { isUnlimitedFor } from '../../../shared/unlimited';
+import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
 import { openCoinPouches } from '../_shared/coinPouch';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
@@ -50,7 +50,7 @@ Deno.serve(
         fail('settings', error?.code);
         return null;
       }
-      const row = data as { trader_enabled?: boolean; trader_jumps?: number; trader_loans?: boolean; trader_maths?: string; trader_forge?: boolean; trader_forge_typing?: boolean; unlimited_days?: unknown };
+      const row = data as { trader_enabled?: boolean; trader_jumps?: number; trader_loans?: boolean; trader_maths?: string; trader_forge?: boolean; trader_forge_typing?: boolean; unlimited_days?: unknown; double_days?: unknown };
       return {
         enabled: row.trader_enabled === true,
         jumpsPerDay: Number.isInteger(row.trader_jumps) ? (row.trader_jumps as number) : 10,
@@ -61,6 +61,8 @@ Deno.serve(
         forgeTyping: row.trader_forge_typing !== false,
         // A teacher's own game never runs out of jumps, for trying things out (Star Trader gives no hub points).
         unlimited: isUnlimitedFor(row.unlimited_days, 'trader') || (who.data as { role?: string } | null)?.role === 'teacher',
+        // A Century Chest Double Turns Day: twice the jumps today (an unlimited day beats it).
+        double: isDoubleFor(row.double_days, 'trader') && !(isUnlimitedFor(row.unlimited_days, 'trader') || (who.data as { role?: string } | null)?.role === 'teacher'),
         // A teacher's own game can take every quest to try them out (if the role can't be read, it's a pupil's game).
         allQuests: (who.data as { role?: string } | null)?.role === 'teacher',
       };

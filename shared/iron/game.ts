@@ -4,11 +4,12 @@
  */
 import type { GarageState } from './garage';
 import { nzDate } from '../kit/dayArc';
+import { turnsToday } from '../unlimited';
 import type { CupRun, CupsWon } from './cups';
 import type { ArmKind } from './items';
 import { decodeLog, type InputLog } from './inputs';
 
-/** Finished solo races a New Zealand day (Unlimited today and the teacher's Reset my turns lift it). */
+/** Finished solo races a New Zealand day (Unlimited today and the teacher's Reset my turns lift it; a Century Chest Double Turns Day doubles it). */
 export const RACES_A_DAY = 8;
 export const DONE_TODAY = 'All done for today. See you tomorrow!';
 /** Questions kept for one race (a crate each; more crates than this just give plain rolls). */
@@ -27,7 +28,8 @@ export const PODIUM_POINTS = 4;
 export const coinsFor = (place: number): number => RACE_COINS + (PODIUM_COINS[place - 1] ?? 0);
 export const pointsFor = (place: number): number => (place <= 3 ? PODIUM_POINTS : RACE_POINTS);
 /** Races left today (null = no limit today). */
-export const racesLeft = (today: number, unlimited: boolean): number | null => (unlimited ? null : Math.max(0, RACES_A_DAY - today));
+export const racesLeft = (today: number, unlimited: boolean, double = false): number | null =>
+  unlimited ? null : Math.max(0, turnsToday(RACES_A_DAY, double) - today);
 export const nzDay = (ms: number): string => nzDate(new Date(ms));
 
 /** How a crate's question went, from the server's mark. Solo races: a quick right answer is the triple. */

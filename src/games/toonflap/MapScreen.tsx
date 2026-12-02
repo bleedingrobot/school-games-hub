@@ -1,6 +1,5 @@
 /** The map: a cartoon trail through the 10 worlds (docs/TOON-FLAP-PLAN.md, section 1). Tap a lit stop to fly it. */
 import { FLYERS, finishesToUnlock, levelOpen, levelRecord, nextStep, openedLevel, opensTomorrow, skyDashOpen, unlockRuns, type Progress } from '../../../shared/toonflap/collection';
-import { DASHES_A_DAY, WINS_A_DAY } from '../../../shared/toonflap/config';
 import { inSeason, LEVELS, SEASONAL_LEVELS } from '../../../shared/toonflap/levels';
 import { useEffect } from 'react';
 import { KeyBadge } from '../../kit';
@@ -119,7 +118,7 @@ export function MapScreen({ progress, today, winsLeft, dashesLeft, maths, gentle
         </div>
       )}
       {error && <p className="tf-error" role="alert">{error}</p>}
-      {outOfWins && !error && <p className="tf-done-today" role="status">That’s {WINS_A_DAY} wins today. Great flying! New wins tomorrow.</p>}
+      {outOfWins && !error && <p className="tf-done-today" role="status">That’s all your wins today. Great flying! New wins tomorrow.</p>}
 
       {SEASONAL_LEVELS.filter((l) => inSeason(l, today)).map((l) => {
         const rec = levelRecord(progress, l.id);
@@ -211,7 +210,7 @@ export function MapScreen({ progress, today, winsLeft, dashesLeft, maths, gentle
             <span className="tf-stop__body">
               <span className="tf-stop__name">{DASH_LINES.name}</span>
               {skyDashOpen(progress) ? (
-                <span className="tf-stop__line">{outOfDashes ? `That’s your ${DASHES_A_DAY} dashes today. Back tomorrow!` : 'One bump ends it. How far can you fly?'}{progress.dashBest ? <span className="tf-stop__best">Best {progress.dashBest} walls</span> : null}</span>
+                <span className="tf-stop__line">{outOfDashes ? 'That’s all your dashes today. Back tomorrow!' : 'One bump ends it. How far can you fly?'}{progress.dashBest ? <span className="tf-stop__best">Best {progress.dashBest} walls</span> : null}</span>
               ) : (
                 <span className="tf-stop__line tf-dim">{DASH_LINES.locked}</span>
               )}

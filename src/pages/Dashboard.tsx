@@ -19,7 +19,7 @@ import type { PowerGame } from '../data/powerGames';
 import { findGame, GAMES, POWER_CLASH_ON, gameLabel } from '../games/registry';
 import { trainingOn } from '../training/switch';
 import { centuryOn } from '../century/switch';
-import { CenturyBanner } from '../century/CenturyBanner';
+import { centuryTagline, useMyCentury } from '../century/homeCard';
 import { TrainingGateBanner } from '../training/TrainFirst';
 import { useTrainingGate } from '../data/trainingGate';
 import { refreshSettings } from '../data/classSettings';
@@ -249,6 +249,7 @@ function DashboardPage() {
   const { homePage, recent, spaceGoing, progress, moves, topGames, answer, failed, ...going } = useMyGames(meId);
   // The cards wait for the home page's answer, or ask for themselves if there is nobody to ask it for.
   const cardsFrom = meId ? homePage : undefined;
+  const myCentury = useMyCentury(cardsFrom);
   const pointsFor = new Map(progress?.recent.map((r) => [r.id, r.points]));
   const nonMathsOpen = useNonMathsGamesOpen();
   // What this device showed last time, so the page starts from the same cards and doesn't jump (dashboard plan D5).
@@ -361,6 +362,27 @@ function DashboardPage() {
       }
     : null;
   if (trainingTile) tiles.push(trainingTile);
+  // Century Club's card, next to Training's (James, 3 Dec 2026: "just a card like a normal game"), while it is on for the class.
+  const centuryTile: Tile | null =
+    centuryOn() && myCentury
+      ? {
+          id: 'century',
+          group: undefined,
+          card: (
+            <ActivityCard
+              key="century"
+              id="century"
+              name="Century Club"
+              tagline={centuryTagline(myCentury)}
+              to="/century"
+              colours={['#f2a516', '#3b6fd8']}
+              pinned={isPinned('century')}
+              onPinChange={() => togglePinned('century')}
+            />
+          ),
+        }
+      : null;
+  if (centuryTile) tiles.push(centuryTile);
   // In the order they were pinned (a pinned game the class can't see right now just waits).
   const pinnedTiles = layout.pinned.flatMap((id) => tiles.filter((t) => t.id === id));
   // My games: every pinned game, then the pupil's most played, up to MY_GAMES_SHOWN. A pupil with neither sees their class's most
@@ -432,9 +454,6 @@ function DashboardPage() {
 
         <TrainingGateBanner />
 
-        {/* Century Club's strip: today's ring and a big Go (docs/plans/ladder-100/PLAN.md). */}
-        {pupil && centuryOn() && <CenturyBanner homePage={cardsFrom} />}
-
         {pupil && <SeasonNote note={answer?.seasonNote} />}
 
         {pupil && <ClassWarpCard homePage={cardsFrom} answer={answer} />}
@@ -478,7 +497,7 @@ function DashboardPage() {
           {GAME_GROUPS.map((group) => {
             const groupTiles = tiles.filter((t) => t.group === group.group && !isPinned(t.id));
             // Training sits under the non-maths games, and stays when they are switched off.
-            const training = group.group === 'no-maths' && trainingOn();
+            const training = group.group === 'no-maths' && (trainingOn() || !!centuryTile);
             // A group whose games are all pinned keeps its heading, so it is clear where they went.
             const hasGames = tiles.some((t) => t.group === group.group);
             if (!hasGames && !training) return null;
@@ -502,10 +521,10 @@ function DashboardPage() {
                 {/* Training has a line of its own, under the non-maths games. */}
                 {training && (
                   <GameGroup id="training" title="Training" collapsed={isCollapsed('training')} onToggle={() => toggleCollapsed('training')}>
-                    {isPinned('training') ? (
+                    {[trainingTile, centuryTile].every((t) => !t || isPinned(t.id)) ? (
                       <p className="game-group__empty">Pinned to the top.</p>
                     ) : (
-                      <div className="game-grid">{trainingTile?.card}</div>
+                      <div className="game-grid">{[trainingTile, centuryTile].map((t) => (t && !isPinned(t.id) ? t.card : null))}</div>
                     )}
                   </GameGroup>
                 )}

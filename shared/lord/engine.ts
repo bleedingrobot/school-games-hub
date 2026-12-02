@@ -65,13 +65,28 @@ export const FOREST_PILE_UP_DAYS = 2;
 export function rollDay(hero: Hero, today: string, forestPerDay = FOREST_FIGHTS_PER_DAY): Hero {
   if (hero.day === today) return hero;
   const gone = Math.max(1, dayNumber(today) - dayNumber(hero.day || today));
-  const kept = Math.max(0, hero.forestLeft);
+  // A Double Turns Day's unused extra turns don't carry over: only the normal ones pile up.
+  const kept = Math.max(0, hero.forestLeft - (hero.doubledDay === hero.day ? forestPerDay : 0));
   return {
     ...hero, day: today, forestLeft: Math.min(forestPerDay * FOREST_PILE_UP_DAYS, kept + forestPerDay * gone),
     arenaLeft: ARENA_FIGHTS_PER_DAY, skillLeft: SKILL_USES_PER_DAY, masterTried: false, hp: hero.maxHp,
     masterExtra: Math.min(2, (hero.masterExtra ?? 0) + Math.max(0, gone - 1)),
   };
 }
+
+/**
+ * A Century Chest Double Turns Day: once a day, add one more normal day's forest and arena fights. The normal ones are
+ * used first (the extra ones are the last `forestPerDay` forest fights, see `isBonusForest`), so a day that starts
+ * mid-way still gives the pupil the extra amount. Call after `rollDay`.
+ */
+export function topUpDouble(hero: Hero, today: string, forestPerDay = FOREST_FIGHTS_PER_DAY): Hero {
+  if (hero.doubledDay === today) return hero;
+  return { ...hero, doubledDay: today, forestLeft: hero.forestLeft + forestPerDay, arenaLeft: hero.arenaLeft + ARENA_FIGHTS_PER_DAY };
+}
+
+/** Is the next forest fight one of a Double Turns Day's extra ones (it earns no hub points)? */
+export const isBonusForest = (hero: Hero, today: string, forestPerDay = FOREST_FIGHTS_PER_DAY): boolean =>
+  hero.doubledDay === today && hero.forestLeft > 0 && hero.forestLeft <= forestPerDay;
 
 // ---------- Seasons: 35 days, then everyone starts again ----------
 

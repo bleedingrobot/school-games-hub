@@ -38,6 +38,18 @@ export function isUnlimitedFor(days: unknown, game: UnlimitedGame, now: Date = n
   return (days as Record<string, unknown>)[game] === nzToday(now);
 }
 
+/**
+ * A Century Chest Double Turns Day (James, 3 Dec 2026): twice the normal daily allowance in that game, not unlimited.
+ * `days` is the settings row's `double_days` ({ game id: NZ date }, filled in by settings_of). An unlimited day beats it.
+ */
+export function isDoubleFor(days: unknown, game: UnlimitedGame, now: Date = new Date()): boolean {
+  if (!days || typeof days !== 'object') return false;
+  return (days as Record<string, unknown>)[game] === nzToday(now);
+}
+
+/** The allowance to use today: twice `normal` on a Double Turns Day. */
+export const turnsToday = (normal: number, double: boolean): number => (double ? normal * 2 : normal);
+
 /** Hub points for a turn taken past the normal daily limit. */
 export const EXTRA_TURN_POINTS = 0;
 

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { KeyBadge, StoryBook, StoryShelf, useGameKeys, useStories, useStoryOnce } from '../../kit';
 import type { Story } from '../../../shared/kit/stories';
 import { HEROES, MAPS, STORM_FIRST, STORM_LANDS_ON, UNLOCK_WORDS, type HeroDef } from '../../../shared/goblinstorm/config';
+import { turnsToday } from '../../../shared/unlimited';
 import { heroOpen, mapOpen, RUNS_A_DAY, stormGateOpen } from '../../../shared/goblinstorm/server';
 import { CODEX_SIZE } from '../../../shared/goblinstorm/shop';
 import { bonusBetween, groupOf, nextHeroRound, nextRound, ROUND_GROUPS, type RoundGroup } from '../../../shared/goblinstorm/rounds';
@@ -65,26 +66,26 @@ const MAP_LOCK: Record<string, string> = {
  * How many of today's runs are left, so "all done for today" is plain on every screen (James, 20 Nov 2026: pupils
  * couldn't tell they'd run out). On an Unlimited day there's no count.
  */
-function RunsToday({ left, unlimited }: { left: number; unlimited: boolean }) {
+function RunsToday({ left, unlimited, limit }: { left: number; unlimited: boolean; limit: number }) {
   if (unlimited) return <p className="gs-runs gs-runs--unlimited">♾️ Unlimited runs today!</p>;
   return (
-    <p className={`gs-runs${left === 0 ? ' gs-runs--none' : ''}`} aria-label={`Runs left today: ${left} of ${RUNS_A_DAY}`}>
+    <p className={`gs-runs${left === 0 ? ' gs-runs--none' : ''}`} aria-label={`Runs left today: ${left} of ${limit}`}>
       <span>⚔️ Runs left today:</span>
       <span className="gs-runs__pips" aria-hidden="true">
-        {Array.from({ length: RUNS_A_DAY }, (_, i) => <i key={i} className={i < left ? 'on' : ''} />)}
+        {Array.from({ length: limit }, (_, i) => <i key={i} className={i < left ? 'on' : ''} />)}
       </span>
-      <b>{left} of {RUNS_A_DAY}</b>
+      <b>{left} of {limit}</b>
     </p>
   );
 }
 
 /** The big "come back tomorrow" card, shown at the top of each screen once today's runs are used up. */
-function DoneToday() {
+function DoneToday({ limit }: { limit: number }) {
   return (
     <div className="gs-done" role="status">
       <span className="gs-done__icon" aria-hidden="true">🌙</span>
       <div>
-        <h2 className="gs-done__title">All {RUNS_A_DAY} runs done for today!</h2>
+        <h2 className="gs-done__title">All {limit} runs done for today!</h2>
         <p className="gs-done__line">Come back tomorrow for {RUNS_A_DAY} more. You can still look in the Shop and the Codex.</p>
       </div>
     </div>
@@ -140,7 +141,9 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
   // The save also says so, and it counts a pupil's own Bonus Turns Day, which the class row doesn't show.
   const unlimited = unlimitedSwitch || save?.unlimited === true;
   /** Runs left today, or null before the save loads. */
-  const left = save ? Math.max(0, RUNS_A_DAY - save.today) : null;
+  /** Today's runs: twice the normal on a Double Turns Day. */
+  const limit = turnsToday(RUNS_A_DAY, save?.double === true);
+  const left = save ? Math.max(0, limit - save.today) : null;
   // The next hero round, and the fewest boss wins among the heroes it still needs (only those heroes ask to be played).
   const heroNext = save ? (() => { const n = nextHeroRound(save); return { ...n, behind: Math.min(...n.toWin.map((id) => save.heroWins[id] ?? 0)) }; })() : null;
   const outToday = left === 0 && !unlimited;
@@ -205,7 +208,7 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
       if (e instanceof GoblinStormError && e.code === 'done-today') {
         // Out of runs (perhaps on another device): show the big card rather than a small line.
         setUnlimited(false);
-        setSave((s) => (s ? { ...s, today: Math.max(s.today, RUNS_A_DAY), unlimited: false } : s));
+        setSave((s) => (s ? { ...s, today: Math.max(s.today, limit), unlimited: false } : s));
         setScreen((now) => (now === 'end' ? 'map' : now));
       } else {
         setError(e instanceof GoblinStormError ? e.message : "Couldn't start a run. Try again.");
@@ -219,8 +222,8 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
     <div className="gs-window" ref={windowRef}>
       {screen === 'hero' && (
         <Menu title="Pick your hero" extra={extra}>
-          {outToday && <DoneToday />}
-          {left !== null && !outToday && <RunsToday left={left} unlimited={unlimited} />}
+          {outToday && <DoneToday limit={limit} />}
+          {left !== null && !outToday && <RunsToday left={left} unlimited={unlimited} limit={limit} />}
           {save && (
             <p className="gs-menu__sub gs-progress">
               🦸 Heroes {HEROES.filter((h) => heroOpen(save, h.id)).length}/{HEROES.length} · 👑 Bosses beaten {save.bosses.filter((b) => b < mapCount).length}/{mapCount}
@@ -290,8 +293,8 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
 
       {screen === 'map' && (
         <Menu title="Pick a map" back={() => setScreen('hero')} extra={extra}>
-          {outToday && <DoneToday />}
-          {left !== null && !outToday && <RunsToday left={left} unlimited={unlimited} />}
+          {outToday && <DoneToday limit={limit} />}
+          {left !== null && !outToday && <RunsToday left={left} unlimited={unlimited} limit={limit} />}
           <p className="gs-menu__sub">Playing as {HERO_ICON[hero.id]} {hero.name}. Survive 3 minutes. A mini-boss comes at 1:30 and the boss at 2:30: beat the boss to win!</p>
           {save && <RoundStrip save={save} group="kingdom" />}
           {save && mapCount > STORM_FIRST && mapOpen(save, STORM_FIRST, stormLands) && <RoundStrip save={save} group="storm" />}
@@ -419,7 +422,7 @@ export function GoblinStormGame({ backend, extra, onServer = false, unlimitedTod
 
       {screen === 'end' && end && (
         <EndScreen end={end} onAgain={() => void play(mapIndex)} onMenu={() => setScreen('hero')} onShop={() => { setBackTo('map'); setScreen('shop'); }} busy={busy} error={error} newMap={newMap}
-          left={unlimited || left === null ? null : left} roundBonus={bonusBetween(saveBefore, save)} />
+          left={unlimited || left === null ? null : left} limit={limit} roundBonus={bonusBetween(saveBefore, save)} />
       )}
       {opening.open && <StoryBook story={OPENING} onClose={opening.close} endLabel="Let's go!" className="gs-storybook" />}
       {gate.open && <StoryBook story={STORM_GATE} onClose={gate.close} endLabel="Into the storm!" className="gs-storybook" />}
@@ -546,12 +549,14 @@ const OUTCOME_WORDS = {
   running: { title: 'Run over', icon: '🚪', line: '' },
 } as const;
 
-function EndScreen({ end, onAgain, onMenu, onShop, busy, error, newMap, left, roundBonus }: {
+function EndScreen({ end, onAgain, onMenu, onShop, busy, error, newMap, left, limit, roundBonus }: {
   end: RunEnd; onAgain: () => void; onMenu: () => void; onShop: () => void; busy: boolean; error: string | null; newMap: number | null;
   /** Round bonus gold this run paid (0 for none). */
   roundBonus: { maps: number; heroes: number };
   /** Runs left today after this one (null on an Unlimited day). */
   left: number | null;
+  /** Today's runs (twice the normal on a Double Turns Day). */
+  limit: number;
 }) {
   const out = left === 0;
   const sum = end.reply?.summary;
@@ -587,8 +592,8 @@ function EndScreen({ end, onAgain, onMenu, onShop, busy, error, newMap, left, ro
           return h ? <p key={id} className="gs-end__new">{HERO_ICON[h.id]} New hero: {h.name}!</p> : null;
         })}
         <p className="gs-end__who">{HERO_ICON[end.hero.id]} {end.hero.name} on {MAP_ICON[end.map.id]} {end.map.name}</p>
-        {out && <DoneToday />}
-        {left !== null && !out && <RunsToday left={left} unlimited={false} />}
+        {out && <DoneToday limit={limit} />}
+        {left !== null && !out && <RunsToday left={left} unlimited={false} limit={limit} />}
         <div className="gs-row">
           {!out && <button type="button" className="gs-btn gs-btn--big" data-key="enter" onClick={onAgain} disabled={busy} autoFocus>Play again</button>}
           <button type="button" className="gs-btn gs-btn--ghost" onClick={onShop}>🛒 Shop</button>

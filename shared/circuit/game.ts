@@ -6,6 +6,7 @@
  * Nothing the browser says is trusted: the server replays the inputs (`judgeFinish`) and works out the time, medal and
  * battery star itself, and refuses a time faster than the real time since the run's seed was handed out.
  */
+import { turnsToday } from '../unlimited';
 import { FULL, STEPS_PER_SECOND, type World } from './config';
 import { decodeLog } from './inputs';
 import { replay, type RaceOptions } from './physics';
@@ -249,7 +250,8 @@ export const worldOpen = (roads: Record<string, RoadProgress>, world: number): b
 export const HARD_CLOCK_SHARE = 1.3;
 export const hardSeconds = (roadId: string): number => Math.ceil((MEDAL_SECONDS[roadId]?.silver ?? 90) * HARD_CLOCK_SHARE);
 
-export const finishesLeft = (today: number, unlimited: boolean): number | null => (unlimited ? null : Math.max(0, FINISHES_A_DAY - today));
+/** Finishes left today: null on an Unlimited day; twice the normal on a Century Chest Double Turns Day. */
+export const finishesLeft = (today: number, unlimited: boolean, double = false): number | null => (unlimited ? null : Math.max(0, turnsToday(FINISHES_A_DAY, double) - today));
 
 // ——— Seeds and stamps (copied from Marble Rush: shared/marble/save.ts) ———
 

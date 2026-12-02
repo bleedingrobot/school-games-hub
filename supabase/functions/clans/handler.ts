@@ -31,6 +31,7 @@ import { DUEL_ACTIONS, handleDuel, type DuelAction, type DuelServices } from '..
 import { nzDayNumber } from '../../../shared/clans/clock';
 import { UNTIMED_MS } from '../../../shared/clans/battleCry';
 import { CONFIG } from '../../../shared/clans/config';
+import { turnsToday } from '../../../shared/unlimited';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import { readPracticalSettings, type PracticalSettings } from '../../../shared/maths/practical';
 import { publicQuestion, type MathsContext } from '../../../shared/maths/serverQuestions';
@@ -78,7 +79,7 @@ export interface RaidSave {
 
 /** What the database says besides the clan, on every request (clan_extras): the teacher's settings, this clan's fame and its achievements. */
 export interface Extras {
-  settings: { enabledTopics: unknown; yearBand: unknown; enabledTables: unknown; fightsPerDay: number; season: number; typedNames?: unknown; unlimitedToday?: boolean };
+  settings: { enabledTopics: unknown; yearBand: unknown; enabledTables: unknown; fightsPerDay: number; season: number; typedNames?: unknown; unlimitedToday?: boolean; doubleToday?: boolean };
   fame: number;
   /** The ids of the achievements earned so far. */
   achievements: string[];
@@ -143,7 +144,7 @@ export function publicState(state: ServerState, settings: PracticalSettings, loa
     clan, seed, day, fightsLeft, fightNo, raidNo, fight: fight ? publicFight(fight) : null, settings, news: loaded.news,
     ask: ask ? { for: ask.for, questions: ask.questions.map((q, i) => publicQuestion(q, i)), marks: ask.marks ?? [] } : null,
     raidsOn: loaded.raidsOn ?? false, notes: loaded.notes ?? [],
-    fame: extras?.fame ?? 0, season: extras?.settings.season ?? 1, fightsPerDay: extras?.settings.fightsPerDay ?? CONFIG.fightsPerDay,
+    fame: extras?.fame ?? 0, season: extras?.settings.season ?? 1, fightsPerDay: turnsToday(extras?.settings.fightsPerDay ?? CONFIG.fightsPerDay, extras?.settings.doubleToday === true && extras.settings.unlimitedToday !== true),
     unlimitedToday: extras?.settings.unlimitedToday === true,
     achievements: extras?.achievements ?? [],
     clock: readClock(extras?.clock),
@@ -193,6 +194,7 @@ export function makeHandler(services: Services) {
     // Made-up hero names only when the teacher has switched them on (an older database without the switch means off).
     const typedNames = extras.value.settings.typedNames === true;
     const unlimitedToday = extras.value.settings.unlimitedToday === true;
+    const doubleToday = !unlimitedToday && extras.value.settings.doubleToday === true;
     // Only starting a fight and asking a question need the child's maths. If it can't be read a fight is an old-style one (the rules decide).
     const clock: SeasonClock | null = readClock(extras.value.clock);
     const maths = action.type === 'fightStart' || action.type === 'monsterStart' || action.type === 'raidStart' || action.type === 'ask' ? await services.mathsContext(player) : undefined;
@@ -208,7 +210,7 @@ export function makeHandler(services: Services) {
       if (replay) return reply(200, { ok: true, replayed: true, seed, state: state && shown(state), result: replay });
 
       // groupVillage is only read the first time an old save is converted to "My Village".
-      const ctx = { seed, today, settings, maths, fightsPerDay, unlimitedToday, groupVillage: loaded.value.groupVillage ?? null, self: loaded.value.self ?? undefined, raidsOn: loaded.value.raidsOn ?? false, typedNames, clock };
+      const ctx = { seed, today, settings, maths, fightsPerDay, unlimitedToday, doubleToday, groupVillage: loaded.value.groupVillage ?? null, self: loaded.value.self ?? undefined, raidsOn: loaded.value.raidsOn ?? false, typedNames, clock };
       let target: LoadedTarget = null;
       if (state && action.type === 'raidTargets') {
         const mates = await services.mates(player);

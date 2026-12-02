@@ -71,12 +71,12 @@ function Resources({ island }: { island: Island }) {
   );
 }
 
-function TurnPips({ left, unlimited = false }: { left: number; unlimited?: boolean }) {
+function TurnPips({ left, unlimited = false, double = false }: { left: number; unlimited?: boolean; double?: boolean }) {
   const today = Math.min(left, TURNS_PER_DAY);
   return (
     <div className="si-pips" role="img" aria-label={unlimited && left < 1 ? UNLIMITED_LABEL : `${plural(left, 'turn')} left today`}>
       {Array.from({ length: TURNS_PER_DAY }, (_, i) => <span key={i} className={i < today ? 'si-pips__on' : ''} />)}
-      <span className="si-pips__words">{unlimited && left < 1 ? UNLIMITED_LABEL : left > TURNS_PER_DAY ? `${left} turns (some saved)` : `${plural(left, 'turn')} left today`}</span>
+      <span className="si-pips__words">{unlimited && left < 1 ? UNLIMITED_LABEL : left > TURNS_PER_DAY && !double ? `${left} turns (some saved)` : `${plural(left, 'turn')} left today`}</span>
     </div>
   );
 }
@@ -497,7 +497,7 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
         {turnStep !== null && <StepStrip step={turnStep} />}
         <div className="si-top__right">
           {turnStep !== null && canStop(turnStep) && <button type="button" className="button button--light si-stop" onClick={leave}>Stop, back to my island</button>}
-          <TurnPips left={island.turnsLeft} unlimited={unlimited} />
+          <TurnPips left={island.turnsLeft} unlimited={unlimited} double={(island.bonusLeft ?? 0) > 0} />
           {voice.available && (
             <button type="button" className="button button--light si-voice" aria-label="Read aloud" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)}>
               <span aria-hidden="true">{voice.on ? '🔊' : '🔇'}</span><span className="si-voice__words" aria-hidden="true"> {voice.on ? 'Voice on' : 'Voice off'}</span>

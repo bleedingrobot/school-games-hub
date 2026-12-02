@@ -269,16 +269,15 @@
       "file": "chill-garden"
     },
     {
-      "name": "home-strip",
+      "name": "card",
       "prompt": "A bright cheerful wide banner scene: a tall golden ladder rising from green hills into a sunny sky full of sparkling stars, a big glowing round badge at the top of the ladder, confetti and light rays, exciting and inviting.",
       "size": [
-        1344,
-        768
+        1536,
+        864
       ],
-      "kind": "scene",
+      "kind": "card",
       "style": "scene",
-      "folder": "century/art",
-      "file": "home-strip"
+      "file": "century"
     },
     {
       "name": "chest-closed",

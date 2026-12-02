@@ -31,6 +31,8 @@ export interface Hero {
   masterTried: boolean;
   /** A second master try saved up from a missed day (0 or 1): finishing a master fight uses it before the day's try is spent. */
   masterExtra?: number;
+  /** The NZ day a Century Chest Double Turns Day topped up forestLeft and arenaLeft (one extra normal day's worth, taken last and earning no hub points). */
+  doubledDay?: string;
   // Counters, for achievements and the simulator
   forestWins: number;
   arenaWins: number;

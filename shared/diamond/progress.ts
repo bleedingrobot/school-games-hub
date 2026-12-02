@@ -9,7 +9,7 @@ import {
   type AchievementMeasure, type BoostId, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
 } from './config';
 import { bookHas, bookKinds, bookShinies, bookTotal, type MonsterBook } from './caverns';
-import { EXTRA_TURN_POINTS } from '../unlimited';
+import { EXTRA_TURN_POINTS, turnsToday } from '../unlimited';
 import type { LevelResult } from './engine';
 import { WORKSHOP_ITEMS } from './workshopItems';
 
@@ -32,6 +32,8 @@ export interface Player {
   deepest: number;
   /** New Zealand date the deepest level was first passed. */
   newLevelDate: string | null;
+  /** New levels passed on `newLevelDate` (missing: one). Only a Double Turns Day lets it reach two. */
+  newLevelCount?: number;
   coins: number;
   /** Best stars on each level (index 0 = level 1). */
   stars: number[];
@@ -42,7 +44,7 @@ export interface Player {
    * The Monster Dig this season (missing in saves from before it): the deepest cavern passed (0 to 10, cavern 1 is
    * level 11), the date one was first passed, and best stars on each. One new cavern a day, like the levels.
    */
-  caves?: { deepest: number; newDate: string | null; stars: number[] };
+  caves?: { deepest: number; newDate: string | null; newCount?: number; stars: number[] };
   /**
    * The field seed of each level (by level number) whose last go was left unfinished. The next go of that level digs
    * the same field, so leaving and coming in again never rerolls the rare gem or the monsters (James, 26 Nov 2026).
@@ -88,16 +90,18 @@ export const needsStarter = (p: Player) => p.lifetime.plays === 0;
 
 /** The Monster Dig opens for good once a pupil has caught the Heart Diamond, in any season (James, 25 Nov 2026). */
 export const digOpen = (p: Player) => p.lifetime.found > 0;
-export const freshCaves = () => ({ deepest: 0, newDate: null, stars: Array(CAVERNS.length).fill(0) as number[] });
+export const freshCaves = (): NonNullable<Player['caves']> => ({ deepest: 0, newDate: null, stars: Array(CAVERNS.length).fill(0) as number[] });
+/** New levels already passed today, given the date and count kept in the save (a missing count is one). */
+const passedToday = (date: string | null | undefined, count: number | undefined, today: string) => (date === today ? count ?? 1 : 0);
 const cavesOf = (p: Player) => p.caves ?? freshCaves();
 
 /** Which caverns a pupil may start now (as level numbers 11 to 20), by the same one-new-a-day rule as the levels. */
-export function cavernsOpen(p: Player, now: Date, unlimited = false): LevelsOpen {
+export function cavernsOpen(p: Player, now: Date, unlimited = false, double = false): LevelsOpen {
   if (!digOpen(p)) return { replays: [], next: null, nextOpen: false };
   const c = cavesOf(p);
   const replays = Array.from({ length: c.deepest }, (_, i) => FIRST_CAVERN + i);
   const next = c.deepest < CAVERNS.length ? FIRST_CAVERN + c.deepest : null;
-  return { replays, next, nextOpen: next !== null && (unlimited || c.newDate !== nzDate(now)) };
+  return { replays, next, nextOpen: next !== null && (unlimited || passedToday(c.newDate, c.newCount, nzDate(now)) < turnsToday(1, double)) };
 }
 
 export interface LevelsOpen {
@@ -114,22 +118,22 @@ export interface LevelsOpen {
  * already passed today (New Zealand date): then it opens tomorrow. Tries at today's level are unlimited.
  * On an unlimited day (the teacher's switch) the next new level is always open.
  */
-export function levelsOpen(p: Player, now: Date, unlimited = false): LevelsOpen {
+export function levelsOpen(p: Player, now: Date, unlimited = false, double = false): LevelsOpen {
   const replays = Array.from({ length: p.deepest }, (_, i) => i + 1);
   const next = p.deepest < LAST_LEVEL ? p.deepest + 1 : null;
-  return { replays, next, nextOpen: next !== null && (unlimited || p.newLevelDate !== nzDate(now)) };
+  return { replays, next, nextOpen: next !== null && (unlimited || passedToday(p.newLevelDate, p.newLevelCount, nzDate(now)) < turnsToday(1, double)) };
 }
 
-export function canStart(p: Player, level: number, now: Date, unlimited = false): boolean {
+export function canStart(p: Player, level: number, now: Date, unlimited = false, double = false): boolean {
   if (!Number.isInteger(level) || level < 1 || level > LAST_CAVERN) return false;
   if (isCavern(level)) {
     if (!digOpen(p)) return false;
     if (level < FIRST_CAVERN + cavesOf(p).deepest) return true;
-    const open = cavernsOpen(p, now, unlimited);
+    const open = cavernsOpen(p, now, unlimited, double);
     return level === open.next && open.nextOpen;
   }
   if (level <= p.deepest) return true;
-  const open = levelsOpen(p, now, unlimited);
+  const open = levelsOpen(p, now, unlimited, double);
   return level === open.next && open.nextOpen;
 }
 
@@ -210,7 +214,7 @@ export interface Applied {
  * Add a finished level to the pupil's progress. The caller has checked `canStart` when the level began; a pass only
  * moves the pupil deeper if it was the next level and it was still open (so two passes in one day can't both count).
  */
-export function applyResult(before: Player, r: LevelResult, now: Date, unlimited = false): Applied {
+export function applyResult(before: Player, r: LevelResult, now: Date, unlimited = false, double = false): Applied {
   const today = nzDate(now);
   const p: Player = {
     ...before,
@@ -228,9 +232,10 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   if (cave) {
     // The Monster Dig: its own deepest, date and stars, by the same rules as the levels.
     const c = { ...cavesOf(before), stars: [...cavesOf(before).stars] };
-    const open = cavernsOpen(before, now, unlimited);
+    const open = cavernsOpen(before, now, unlimited, double);
     if (r.passed && r.level === open.next && open.nextOpen) {
       extra = c.newDate === today;
+      c.newCount = passedToday(c.newDate, c.newCount, today) + 1;
       c.deepest++;
       c.newDate = today;
       newLevel = true;
@@ -254,9 +259,10 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
       }
       book[m.species] = next;
     }
-  } else if (r.passed && r.level === before.deepest + 1 && levelsOpen(before, now, unlimited).nextOpen) {
-    // A new level when one was already passed today is an extra one (only possible on an unlimited day).
+  } else if (r.passed && r.level === before.deepest + 1 && levelsOpen(before, now, unlimited, double).nextOpen) {
+    // A new level when one was already passed today is an extra one (only possible on an unlimited or double day).
     extra = before.newLevelDate === today;
+    p.newLevelCount = passedToday(before.newLevelDate, before.newLevelCount, today) + 1;
     p.deepest = r.level;
     p.newLevelDate = today;
     newLevel = true;

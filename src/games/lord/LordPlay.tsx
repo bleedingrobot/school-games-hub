@@ -707,7 +707,7 @@ function Village({ state, hero, note, waiting, busy, onRetry, onPlace, onForest,
   if (waiting > 0) notes.push(<>Your last fight is saved on this Chromebook and will be sent when you are back online. <button type="button" className="lord-btn lord-btn--glass" disabled={busy} onClick={onRetry}>Try again now</button></>);
   if (fight) notes.push(<>You were in the middle of a fight! Tap the Forest to carry on from its start. It won’t use another fight.</>);
   if (check.ok) notes.push(<>Your master is ready to fight you. Go to Training!</>);
-  if (hero.forestLeft > state.forestPerDay) notes.push(<>You were away, so you have saved-up forest fights: {hero.forestLeft} today!</>);
+  if (hero.forestLeft > state.forestPerDay * (state.double ? 2 : 1)) notes.push(<>You were away, so you have saved-up forest fights: {hero.forestLeft} today!</>);
   if (state.classOpen && hero.forestWins === 0 && hero.exp === 0) notes.push(<>A new season has begun, and everyone starts again. <button type="button" className="lord-btn lord-btn--glass" onClick={onClass}>Pick a class</button></>);
   if (!hero.look) notes.push(<>New: you can choose how your hero looks! <button type="button" className="lord-btn lord-btn--glass" onClick={onLook}>Choose my look</button></>);
   if (!road && state.season.daysLeft <= 4) notes.push(<>{state.season.daysLeft === 0 ? 'Last day of the season!' : `${state.season.daysLeft} days left in this season.`}</>);

@@ -31,15 +31,15 @@ function missingGem(p: Player): { name: string; level: number } | null {
   return null;
 }
 
-export function nextStep(p: Player, now: Date, unlimited = false): NextStep {
-  const open = levelsOpen(p, now, unlimited);
+export function nextStep(p: Player, now: Date, unlimited = false, double = false): NextStep {
+  const open = levelsOpen(p, now, unlimited, double);
   if (open.next !== null && open.nextOpen) {
     if (open.next === 1 && p.lifetime.plays === 0) return { text: `Press Play to start! ${passLine(1)}.`, button: 'play', level: 1 };
     return { text: `${passLine(open.next)}.`, button: 'play', level: open.next };
   }
   const first = open.next !== null ? `Level ${open.next} opens tomorrow. ` : '';
   // The Monster Dig, once the diamond is found: today's new cavern, then hunting for the book.
-  const caves = cavernsOpen(p, now, unlimited);
+  const caves = cavernsOpen(p, now, unlimited, double);
   if (caves.next !== null && caves.nextOpen) {
     const spec = levelSpec(caves.next);
     const intro = caves.next === LAST_LEVEL + 1 ? 'The Monster Dig is open! ' : '';

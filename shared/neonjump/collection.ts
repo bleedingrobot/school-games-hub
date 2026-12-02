@@ -17,6 +17,7 @@
  */
 import { BITS_A_DAY, DOOR_BITS, STOMP_BITS } from './config';
 import type { Medal } from './engine';
+import { turnsToday } from '../unlimited';
 import { levelById, LEVELS } from './levels';
 import { MEDALS } from './medals';
 
@@ -125,19 +126,23 @@ export const gearsFound = (p: Progress): number => LEVELS.filter((l) => levelRec
  * Level 1 is always open. Level n opens on an NZ day after the day level n−1 was first finished, or straight away on the
  * teacher's "Unlimited today". A level once finished stays open.
  */
-export function levelOpen(p: Progress, n: number, today: string, unlimited = false): boolean {
+/** New levels first finished on NZ day `today`. */
+const newToday = (p: Progress): (day: string) => number => (day) => Object.values(p.firstFinishDay).filter((d) => d === day).length;
+
+/** A Century Chest Double Turns Day (`double`) lets two new levels open today instead of one. */
+export function levelOpen(p: Progress, n: number, today: string, unlimited = false, double = false): boolean {
   const def = LEVELS.find((l) => l.n === n);
   if (!def) return false;
   if (n === 1 || levelRecord(p, def.id).finishes > 0) return true;
   const before = LEVELS.find((l) => l.n === n - 1)!;
   if (levelRecord(p, before.id).finishes === 0) return false;
   const day = p.firstFinishDay[before.id];
-  return unlimited || !day || day < today;
+  return unlimited || !day || day < today || newToday(p)(today) < turnsToday(1, double);
 }
 
 /** Is the next level waiting for tomorrow (finished the one before it today)? */
-export function opensTomorrow(p: Progress, today: string, unlimited = false): boolean {
-  const next = LEVELS.find((l) => !levelOpen(p, l.n, today, unlimited));
+export function opensTomorrow(p: Progress, today: string, unlimited = false, double = false): boolean {
+  const next = LEVELS.find((l) => !levelOpen(p, l.n, today, unlimited, double));
   if (!next) return false;
   const before = LEVELS.find((l) => l.n === next.n - 1);
   return !!before && levelRecord(p, before.id).finishes > 0;
@@ -192,7 +197,7 @@ function earnedLooks(p: Progress): string[] {
 }
 
 /** Adds a finished run on NZ day `today`. Returns a new object; the old one is unchanged. */
-export function addRun(before: Progress, run: RunSummary, today: string, unlimited = false): { progress: Progress; unlocks: Unlocks } {
+export function addRun(before: Progress, run: RunSummary, today: string, unlimited = false, double = false): { progress: Progress; unlocks: Unlocks } {
   const was = levelRecord(before, run.level);
   const def = levelById(run.level);
   const p: Progress = { ...before, levels: { ...before.levels }, owned: [...before.owned], firstFinishDay: { ...before.firstFinishDay } };
@@ -231,8 +236,8 @@ export function addRun(before: Progress, run: RunSummary, today: string, unlimit
   const looks = earnedLooks(p).filter((id) => !p.owned.includes(id));
   p.owned.push(...looks);
   const n = def?.n ?? 0;
-  const nextOpenNow = n > 0 && n < LEVELS.length && levelOpen(p, n + 1, today, unlimited);
-  const wasOpen = n > 0 && n < LEVELS.length && levelOpen(before, n + 1, today, unlimited);
+  const nextOpenNow = n > 0 && n < LEVELS.length && levelOpen(p, n + 1, today, unlimited, double);
+  const wasOpen = n > 0 && n < LEVELS.length && levelOpen(before, n + 1, today, unlimited, double);
   return {
     progress: p,
     unlocks: {
@@ -283,10 +288,10 @@ export function wearLook(p: Progress, slot: LookSlot, id: string | null): Progre
 }
 
 /** The map's next-step line: one action, in a pupil's words. */
-export function nextStep(p: Progress, today: string, unlimited = false): string {
-  const open = LEVELS.find((l) => levelOpen(p, l.n, today, unlimited) && levelRecord(p, l.id).finishes === 0);
+export function nextStep(p: Progress, today: string, unlimited = false, double = false): string {
+  const open = LEVELS.find((l) => levelOpen(p, l.n, today, unlimited, double) && levelRecord(p, l.id).finishes === 0);
   if (open) return open.n === 1 ? `Tap ${open.name} to start.` : `Play ${open.name} next (level ${open.n}).`;
-  if (opensTomorrow(p, today, unlimited)) {
+  if (opensTomorrow(p, today, unlimited, double)) {
     const chipLevel = LEVELS.find((l) => levelRecord(p, l.id).finishes > 0 && levelRecord(p, l.id).chips.some((c) => !c));
     if (chipLevel) {
       const k = levelRecord(p, chipLevel.id).chips.filter(Boolean).length + 1;

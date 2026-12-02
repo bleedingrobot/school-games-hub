@@ -1,7 +1,7 @@
 /**
  * My rewards (docs/QUEST-REWARDS-PLAN.md): what class quests and Century Club gave me, unused first. A Rename Scroll is
  * used through the profile's own-name part, so its button opens the name picker. A Century Chest is opened here: pick a
- * game, then a Bonus Turns Day or a coin pouch there (shared/century/rewards.ts).
+ * game, then a Double Turns Day or a coin pouch there (shared/century/rewards.ts).
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
@@ -83,7 +83,7 @@ function ChestCard({ reward, onUsed }: { reward: MyQuestReward; onUsed: () => vo
       </label>
       {picked?.lifts && (
         <button type="button" className="button button--primary" disabled={busy} onClick={() => void open('turns')}>
-          ⏳ Unlimited {picked.lifts} today
+          ⏳ Double {picked.lifts} today
         </button>
       )}
       {picked?.pouch && (
@@ -173,7 +173,7 @@ export function MyRewards({
         const game = gameOf(r);
         return (
           <p key={r.id} className="myrewards__today">
-            ⏳ Unlimited turns in {game?.name ?? 'your game'} today!{' '}
+            ⏳ {r.source === 'century' ? 'Double' : 'Unlimited'} turns in {game?.name ?? 'your game'} today!{' '}
             {game && (
               <Link to={`/${game.card}`} className="button button--play">
                 Play {game.name}

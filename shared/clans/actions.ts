@@ -129,6 +129,8 @@ export interface Context {
   fightsPerDay?: number;
   /** The teacher's "Unlimited turns today" switch: mine fights past the daily limit are allowed (but earn no hub points). */
   unlimitedToday?: boolean;
+  /** A Century Chest Double Turns Day: the mine fights a day are twice as many today (the extra ones earn no hub points). An unlimited day beats it. */
+  doubleToday?: boolean;
   /**
    * The levels of the class (group) village this clan belonged to, for converting an old save the first time it loads.
    * Without it the clan's own `village` is used. Ignored once the save is converted.
@@ -511,6 +513,12 @@ function applyInner(saved: ServerState | null, action: Action, ctx: Context, fla
       rested = true;
     }
   }
+  // A Double Turns Day adds one more day's mine fights, once (not mid-fight: the night's rest would then give them back to the normal number).
+  if (ctx.doubleToday === true && ctx.unlimitedToday !== true && !state.fight && state.clan.doubleDay !== ctx.today) {
+    state.clan.doubleDay = ctx.today;
+    state.fightsLeft += ctx.fightsPerDay ?? CONFIG.fightsPerDay;
+    rested = true;
+  }
   if (state.fight && action.type !== 'load' && action.type !== 'fightStart' && action.type !== 'monsterStart' && action.type !== 'cryCheck' && action.type !== 'fightRound' && action.type !== 'raidTargets' && action.type !== 'raidStart') {
     return refuse('fight-open', 'You are in the middle of a fight. Finish it first!');
   }
@@ -703,8 +711,10 @@ function applyInner(saved: ServerState | null, action: Action, ctx: Context, fla
     case 'fightStart': {
       // A fight is already open (a refresh, or another Chromebook): this is that fight again, and nothing more is used.
       if (state.fight) return state.fight.monster ? refuse('fight-open', 'You are in the middle of the monster fight. Finish it first!') : done(state, { type: 'fightStart', resumed: true }, false);
-      const extra = state.fightsLeft <= 0 && ctx.unlimitedToday === true;
-      if (state.fightsLeft <= 0 && !extra) return refuse('fights', "That's all the fights for today. Come back tomorrow!");
+      const unlimitedExtra = state.fightsLeft <= 0 && ctx.unlimitedToday === true;
+      // The last fights of a Double Turns Day are the extra ones: the normal ones go first.
+      const extra = unlimitedExtra || (clan.doubleDay === ctx.today && state.fightsLeft > 0 && state.fightsLeft <= (ctx.fightsPerDay ?? CONFIG.fightsPerDay));
+      if (state.fightsLeft <= 0 && !unlimitedExtra) return refuse('fights', "That's all the fights for today. Come back tomorrow!");
       if (!clan.members.some((m) => !m.knockedOut)) return refuse('resting', 'Everyone is resting. They wake up tomorrow.');
       if (action.boss && !bossAt(action.depth)) return refuse('boss', 'There is no boss at that depth.');
       const seed = fightSeed(state.seed, state.fightNo);
@@ -716,7 +726,7 @@ function applyInner(saved: ServerState | null, action: Action, ctx: Context, fla
         state.fight.questions = makeRunQuestions(ctx.maths, CONFIG.maxRounds, seededRandom(`clans:${seed}:${state.fightNo + 1}`));
         state.fight.marks = [];
       }
-      if (!extra) state.fightsLeft--;
+      if (!unlimitedExtra) state.fightsLeft--;
       state.fightNo++;
       return done(state, { type: 'fightStart', resumed: false });
     }

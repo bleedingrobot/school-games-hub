@@ -12,6 +12,7 @@
  * allowed as far as right answers were marked.
  */
 import { MARBLE_RUNS_A_DAY } from '../../../shared/marble/config';
+import { turnsToday } from '../../../shared/unlimited';
 import { courseById } from '../../../shared/marble/courses';
 import type { Course } from '../../../shared/marble/course';
 import { doorMask, doorsForSeed, gateLayout, rightGemsForSeed, runSetup, slotPlan, type GateLayout, type StartReply } from '../../../shared/marble/maths';
@@ -57,7 +58,7 @@ export interface Services {
   /** Signs some text (null if the server has no secret). */
   stamp(text: string): Promise<string | null>;
   /** Runs saved today (New Zealand day) and whether the class has "Unlimited today" for Marble Rush. Null if it can't be read. */
-  runsToday(player: string): Promise<{ runs: number; unlimited: boolean } | null>;
+  runsToday(player: string): Promise<{ runs: number; unlimited: boolean; double?: boolean } | null>;
   /** The teacher's switches for this student (null if they can't be read: maths then stays off). */
   settings(player: string): Promise<MarbleSettings | null>;
   /** The student's records, the class's question settings and their focus (null if they can't be read). */
@@ -127,8 +128,10 @@ export function makeHandler(services: Services) {
       if (!course || (mode !== 'up' && mode !== 'down')) return reply(400, { error: "That course couldn't be found." });
       // 10 runs a day (unless the teacher has lifted it today). If the count can't be read the run goes ahead.
       const today = await services.runsToday(player);
-      if (today && !today.unlimited && today.runs >= MARBLE_RUNS_A_DAY) return reply(409, { error: DONE_TODAY, code: 'done-today' });
-      const runsLeft = !today ? undefined : today.unlimited ? null : Math.max(0, MARBLE_RUNS_A_DAY - today.runs - 1);
+      // A Century Chest Double Turns Day gives twice the runs (the extra ones earn no points, as on any unlimited day).
+      const runsLimit = turnsToday(MARBLE_RUNS_A_DAY, today?.double === true);
+      if (today && !today.unlimited && today.runs >= runsLimit) return reply(409, { error: today.double ? `That's your ${runsLimit} runs for today. See you tomorrow!` : DONE_TODAY, code: 'done-today' });
+      const runsLeft = !today ? undefined : today.unlimited ? null : Math.max(0, runsLimit - today.runs - 1);
       const seed = makeMarbleSeed(nowSeconds, services.randomHex(12));
       const stamp = await services.stamp(marbleStampText(player, course.def.id, mode, seed));
       if (!stamp) return reply(500, { error: "The run couldn't start." });

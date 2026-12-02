@@ -45,7 +45,7 @@ const GHOST_CHOICES: { value: GhostKind | 'none'; label: string; hint: string }[
 ];
 
 const MEDAL_ICON = { gold: '🥇', silver: '🥈', bronze: '🥉' } as const;
-const DONE_TODAY = `That's all ${MARBLE_RUNS_A_DAY} runs for today. See you tomorrow!`;
+const doneTodayText = (limit: number) => `That's all ${limit} runs for today. See you tomorrow!`;
 
 /**
  * `localMaths` is for the stand-alone preview (nobody signed in, no server): the questions are made and marked in this
@@ -76,6 +76,8 @@ function MarbleRoot({ localMaths }: { localMaths: boolean }) {
   const [note, setNote] = useState('');
   // Runs left today (10 a day): null on an "Unlimited today" day, undefined until it's known. Read again after each save.
   const [runsLeft, setRunsLeft] = useState<number | null | undefined>(undefined);
+  /** Today's runs: twice the normal on a Century Chest Double Turns Day. */
+  const [runsLimit, setRunsLimit] = useState(MARBLE_RUNS_A_DAY);
   const doneToday = runsLeft === 0;
   const runKey = pick ? `${pick.id}-${pick.mode}-${pick.round}` : '';
   const wantMaths = mathsSwitch !== 'off';
@@ -97,7 +99,7 @@ function MarbleRoot({ localMaths }: { localMaths: boolean }) {
   useEffect(() => {
     if (!player || localMaths) return;
     let current = true;
-    void fetchMarbleRunsLeft().then((left) => current && setRunsLeft(left));
+    void fetchMarbleRunsLeft(setRunsLimit).then((left) => current && setRunsLeft(left));
     return () => {
       current = false;
     };
@@ -235,6 +237,7 @@ function MarbleRoot({ localMaths }: { localMaths: boolean }) {
       busy={busy || doneToday}
       note={note}
       runsLeft={runsLeft}
+      runsLimit={runsLimit}
       hundredOpen={hundredOpen}
       hundred={hundred}
       onHundred={(on) => {
@@ -286,7 +289,7 @@ function HowToPlay({ mathsAllowed, onBack }: { mathsAllowed: boolean; onBack: ()
 }
 
 function CoursePicker({
-  onHowTo, bests, mathsSwitch, focus, wantMaths, onPlay, hasFinished, ghostChoice, onGhostChoice, busy, note, runsLeft, hundredOpen, hundred, onHundred,
+  onHowTo, bests, mathsSwitch, focus, wantMaths, onPlay, hasFinished, ghostChoice, onGhostChoice, busy, note, runsLeft, runsLimit, hundredOpen, hundred, onHundred,
 }: {
   onHowTo: () => void;
   bests: Bests;
@@ -300,6 +303,7 @@ function CoursePicker({
   busy: boolean;
   note: string;
   runsLeft: number | null | undefined;
+  runsLimit: number;
   hundredOpen: boolean;
   hundred: boolean;
   onHundred: (on: boolean) => void;
@@ -397,7 +401,7 @@ function CoursePicker({
         </div>
         {runsLeft !== undefined && (
           <p className="marble-picker__runs">
-            {runsLeft === null ? '🔵 Unlimited runs today' : runsLeft === 0 ? `🔵 ${DONE_TODAY}` : `🔵 ${runsLeft} of ${MARBLE_RUNS_A_DAY} runs left today`}
+            {runsLeft === null ? '🔵 Unlimited runs today' : runsLeft === 0 ? `🔵 ${doneTodayText(runsLimit)}` : `🔵 ${runsLeft} of ${runsLimit} runs left today`}
           </p>
         )}
         {busy && runsLeft !== 0 && <p role="status">Setting up your run…</p>}

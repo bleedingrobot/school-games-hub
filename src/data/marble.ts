@@ -16,6 +16,7 @@ import { doorsFromMask, type StartReply } from '../../shared/marble/maths';
 import type { MarbleRunReport } from '../../shared/marble/save';
 import type { Bests } from '../games/marble/bests';
 import { MARBLE_RUNS_A_DAY } from '../../shared/marble/config';
+import { turnsToday } from '../../shared/unlimited';
 
 const queueKey = (player: string) => `sgh-marble-queue:${player}`;
 /** The most runs waiting to be sent (the newest are kept). */
@@ -105,13 +106,16 @@ export async function startRun(course: string, mode: ClockMode, maths = false): 
  * Runs left today (10 a day): a number, null on an "Unlimited today" day, or undefined if it can't be read (the server
  * still checks at the start of every run).
  */
-export async function fetchMarbleRunsLeft(): Promise<number | null | undefined> {
+export async function fetchMarbleRunsLeft(onLimit?: (limit: number) => void): Promise<number | null | undefined> {
   try {
     const { data, error } = await supabase.rpc('my_moves_left');
-    const raw = data as { unlimited?: unknown; marble?: { runs?: unknown } } | null;
+    const raw = data as { unlimited?: unknown; double?: unknown; marble?: { runs?: unknown } } | null;
     if (error || typeof raw?.marble?.runs !== 'number') return undefined;
     if (Array.isArray(raw.unlimited) && raw.unlimited.includes('marble')) return null;
-    return Math.max(0, MARBLE_RUNS_A_DAY - raw.marble.runs);
+    // A Century Chest Double Turns Day (my_moves_left lists the games in `double`) gives twice the runs.
+    const limit = turnsToday(MARBLE_RUNS_A_DAY, Array.isArray(raw.double) && raw.double.includes('marble'));
+    onLimit?.(limit);
+    return Math.max(0, limit - raw.marble.runs);
   } catch {
     return undefined;
   }

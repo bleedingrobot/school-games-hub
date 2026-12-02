@@ -71,13 +71,14 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onWorkshop, onHowT
   talk?: (text: string) => void;
 }) {
   const { progress, today, unlimited } = loaded;
-  const step = nextStep(progress, today, unlimited);
+  const double = loaded.double === true;
+  const step = nextStep(progress, today, unlimited, double);
   useEffect(() => talk?.(step), [step, talk]);
   const narrow = useNarrow();
   const pts = spots(narrow);
   const vb = narrow ? '0 0 100 100' : '0 0 100 100';
-  const next = LEVELS.find((l) => levelRecord(progress, l.id).finishes === 0 && levelOpen(progress, l.n, today, unlimited));
-  const tomorrow = opensTomorrow(progress, today, unlimited) ? LEVELS.find((l) => !levelOpen(progress, l.n, today, unlimited)) : undefined;
+  const next = LEVELS.find((l) => levelRecord(progress, l.id).finishes === 0 && levelOpen(progress, l.n, today, unlimited, double));
+  const tomorrow = opensTomorrow(progress, today, unlimited, double) ? LEVELS.find((l) => !levelOpen(progress, l.n, today, unlimited, double)) : undefined;
   const lit = LEVELS.filter((l) => levelRecord(progress, l.id).finishes > 0).length;
   const back = screenUrl('map', narrow);
   const never = lit === 0;
@@ -116,7 +117,7 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onWorkshop, onHowT
         <ol className="nj-chips">
           {LEVELS.map((l, i) => {
             const rec = levelRecord(progress, l.id);
-            const open = levelOpen(progress, l.n, today, unlimited);
+            const open = levelOpen(progress, l.n, today, unlimited, double);
             const isNext = next?.n === l.n;
             const isTomorrow = tomorrow?.n === l.n;
             const best = loaded.maths ? rec.best : rec.bestPlain;
@@ -169,7 +170,7 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onWorkshop, onHowT
           </span>
         </label>
         <p className="nj-mapfoot__note">
-          {loaded.unlimited ? '♾️ Unlimited today: the next level opens as soon as you finish one.' : 'One new level opens each day. Replays are always free.'}
+          {loaded.unlimited ? '♾️ Unlimited today: the next level opens as soon as you finish one.' : double ? '2️⃣ Double Turns Day: two new levels and twice the goes today.' : 'One new level opens each day. Replays are always free.'}
           {' '}Golden gears: {gearsFound(progress)}/10.
         </p>
       </div>

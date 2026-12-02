@@ -31,6 +31,7 @@ import { TimesTables } from '../maths/skillPacks/timesTables';
 import { nzDate } from '../kit/dayArc';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { addDash, addRun, emptyProgress, flyersUnlocked, levelOpen, skyDashOpen, trailsUnlocked, type Progress, type Unlocks } from './collection';
+import { turnsToday } from '../unlimited';
 import { BREAK_AFTER_RUNS, DASH_POINTS, DASHES_A_DAY, WINS_A_DAY, POINT_RUNS_A_DAY, POINTS, SIGN_SECONDS, STEPS_PER_SECOND } from './config';
 import { buildDashCourse, dashWalls, replayDash } from './dash';
 import { decodeFlaps, medalFor, presentsGot, replayRun, scoreRun, type Medal, type Score } from './engine';
@@ -59,6 +60,8 @@ export interface Settings {
   readTime: boolean;
   /** The teacher's "Unlimited today" switch for Toon Flap: the daily wins and dashes are lifted. Missing means off. */
   unlimited?: boolean;
+  /** A Century Chest Double Turns Day: twice the daily wins and dashes (an unlimited day beats it). Missing means off. */
+  double?: boolean;
 }
 
 export interface MathsContext {
@@ -130,9 +133,9 @@ export interface TurnsLeft {
   dashesLeft: number | null;
 }
 
-export function turnsLeft(today: RunsToday, unlimited: boolean): TurnsLeft {
+export function turnsLeft(today: RunsToday, unlimited: boolean, double = false): TurnsLeft {
   if (unlimited) return { winsLeft: null, dashesLeft: null };
-  return { winsLeft: Math.max(0, WINS_A_DAY - today.wins), dashesLeft: Math.max(0, DASHES_A_DAY - today.dashes) };
+  return { winsLeft: Math.max(0, turnsToday(WINS_A_DAY, double) - today.wins), dashesLeft: Math.max(0, turnsToday(DASHES_A_DAY, double) - today.dashes) };
 }
 
 export interface ToonFlapServices {
@@ -273,7 +276,7 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     const day = nzDate(new Date(services.now()));
     const [settings, saved, today] = await Promise.all([services.settings(player), services.load(player), services.runsToday(player, day)]);
     if (!settings || saved === 'busy' || today === 'busy') return busy();
-    return { status: 200, body: { enabled: settings.enabled, maths: settings.maths, readTime: settings.readTime, progress: saved.progress, picks: keptPicks(saved, day), today: day, ...turnsLeft(today, settings.unlimited === true) } };
+    return { status: 200, body: { enabled: settings.enabled, maths: settings.maths, readTime: settings.readTime, progress: saved.progress, picks: keptPicks(saved, day), today: day, ...turnsLeft(today, settings.unlimited === true, settings.double === true) } };
   }
 
   const settings = await services.settings(player);
@@ -304,7 +307,7 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
       return { status: 409, body: { error: isSeasonal(def) ? 'Finish Toon Garden first, then this special level opens.' : 'That level isn’t open yet. One new level opens each day.', code: 'locked' } };
     }
     if (today.started >= BREAK_AFTER_RUNS) return { status: 429, body: { error: 'Time for a break? Your wings need a rest. Come back tomorrow!', code: 'break' } };
-    if (!settings.unlimited && today.wins >= WINS_A_DAY) return { status: 429, body: { error: `That’s ${WINS_A_DAY} wins today. Great flying! Come back tomorrow.`, code: 'done-today' } };
+    if (!settings.unlimited && today.wins >= turnsToday(WINS_A_DAY, settings.double === true)) return { status: 429, body: { error: `That’s ${turnsToday(WINS_A_DAY, settings.double === true)} wins today. Great flying! Come back tomorrow.`, code: 'done-today' } };
     const course = buildCourse(def, gentle);
     const seed = seedText(services.random);
     let questions: Question[] = [];
@@ -335,7 +338,7 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
         })
         : [],
       readTime: settings.readTime,
-      ...turnsLeft(today, settings.unlimited === true),
+      ...turnsLeft(today, settings.unlimited === true, settings.double === true),
     };
     return { status: 200, body: reply as unknown as Record<string, unknown> };
   }
@@ -367,7 +370,7 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     if (saved === 'busy' || today === 'busy') return busy();
     if (!skyDashOpen(saved.progress)) return { status: 409, body: { error: 'Finish Donut Town (level 5) to open Sky Dash.', code: 'locked' } };
     if (today.started >= BREAK_AFTER_RUNS) return { status: 429, body: { error: 'Time for a break? Your wings need a rest. Come back tomorrow!', code: 'break' } };
-    if (!settings.unlimited && today.dashes >= DASHES_A_DAY) return { status: 429, body: { error: `That’s your ${DASHES_A_DAY} Sky Dashes for today. Come back tomorrow!`, code: 'done-today' } };
+    if (!settings.unlimited && today.dashes >= turnsToday(DASHES_A_DAY, settings.double === true)) return { status: 429, body: { error: `That’s your ${turnsToday(DASHES_A_DAY, settings.double === true)} Sky Dashes for today. Come back tomorrow!`, code: 'done-today' } };
     const seed = seedText(services.random);
     const course = buildDashCourse(seed);
     let questions: Question[] = [];
@@ -382,7 +385,7 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     const reply: StartReply = {
       seed, level: 'dash', gentle: false, maths: settings.maths,
       checks: questions.map((q, slot) => publicQuestion(q, slot)), signs: [], readTime: false,
-      ...turnsLeft({ ...today, dashes: today.dashes + 1 }, settings.unlimited === true),
+      ...turnsLeft({ ...today, dashes: today.dashes + 1 }, settings.unlimited === true, settings.double === true),
     };
     return { status: 200, body: reply as unknown as Record<string, unknown> };
   }

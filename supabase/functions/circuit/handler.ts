@@ -42,7 +42,7 @@ export interface Services {
   /** Signs some text (null if the server has no secret). */
   stamp(text: string): Promise<string | null>;
   /** The class's switch, "Unlimited today" and maths switch for this pupil; null if they can't be read. */
-  settings(player: string): Promise<{ enabled: boolean; unlimited: boolean; maths: MathsSwitch } | null>;
+  settings(player: string): Promise<{ enabled: boolean; unlimited: boolean; double?: boolean; maths: MathsSwitch } | null>;
   /** The pupil's maths records, the class's question settings and their focus (null if they can't be read: no maths then). */
   mathsContext(player: string): Promise<MathsContext | null>;
   /** Keeps a go's questions where pupils can't read them. False if they couldn't be kept (the go has no maths then). */
@@ -66,7 +66,7 @@ export interface Services {
    * (`needs`: `count` of these roads finished, from roadNeeds), counts a seed once, keeps the best and the hard finishes, and
    * gives the hub points.
    */
-  record(player: string, finish: { road: string; needs: { roads: string[]; count: number } | null; seed: string; inputs: string; unlimited: boolean } & JudgedFinish): Promise<{ status: SaveStatus; today: number } | 'busy'>;
+  record(player: string, finish: { road: string; needs: { roads: string[]; count: number } | null; seed: string; inputs: string; unlimited: boolean; double?: boolean } & JudgedFinish): Promise<{ status: SaveStatus; today: number } | 'busy'>;
   now(): number;
   randomHex(bytes: number): string;
 }
@@ -117,7 +117,7 @@ export function makeHandler(services: Services) {
       if (saved === 'busy') return reply(503, { error: "We couldn't load your roads just now." });
       const racer = racerOpen(saved.roads, saved.racer) ? saved.racer : 'spark';
       const seen = (saved.seen ?? []).filter((t) => (TIPS as readonly string[]).includes(t));
-      const save: CircuitSave = { ...saved, left: finishesLeft(saved.today, settings.unlimited), maths: settings.maths, racer, seen };
+      const save: CircuitSave = { ...saved, left: finishesLeft(saved.today, settings.unlimited, settings.double === true), maths: settings.maths, racer, seen };
       return reply(200, save);
     }
 
@@ -146,7 +146,7 @@ export function makeHandler(services: Services) {
       const saved = await services.load(player);
       if (saved === 'busy') return reply(503, { error: "We couldn't start the road just now." });
       if (!roadOpen(saved.roads, roadId)) return reply(409, { error: 'That road isn’t open yet.', code: 'locked' });
-      const left = finishesLeft(saved.today, settings.unlimited);
+      const left = finishesLeft(saved.today, settings.unlimited, settings.double === true);
       if (left === 0) return reply(409, { error: DONE_TODAY, code: 'done-today' });
       const seed = makeSeed(nowSeconds, services.randomHex(12));
       const stamp = await services.stamp(stampText(player, roadId, seed));
@@ -213,13 +213,13 @@ export function makeHandler(services: Services) {
         console.warn(`circuit: refused a finish (${judged.problem})`);
         return reply(400, { error: "That run couldn't be saved." });
       }
-      const saved = await services.record(player, { road: report.road, needs: roadNeeds(report.road), seed: report.seed, inputs: report.inputs, unlimited: settings.unlimited, ...judged.run });
+      const saved = await services.record(player, { road: report.road, needs: roadNeeds(report.road), seed: report.seed, inputs: report.inputs, unlimited: settings.unlimited, double: settings.double === true, ...judged.run });
       if (saved === 'busy') return reply(503, { error: "We couldn't save your run just now." });
       if (saved.status === 'done-today') return reply(409, { error: DONE_TODAY, code: 'done-today' });
       if (saved.status === 'locked') return reply(409, { error: 'That road isn’t open yet.', code: 'locked' });
       if (road && stored && saved.status !== 'duplicate') await recordGates(services, player, road, report.seed, stored, layout, judged.choices);
       const { steps, medal, clean, charged, battery, hard } = judged.run;
-      return reply(200, { result: saved.status, steps, medal, clean, charged, battery, hard, left: finishesLeft(saved.today, settings.unlimited) });
+      return reply(200, { result: saved.status, steps, medal, clean, charged, battery, hard, left: finishesLeft(saved.today, settings.unlimited, settings.double === true) });
     }
 
     return reply(400, { error: "That couldn't be read." });

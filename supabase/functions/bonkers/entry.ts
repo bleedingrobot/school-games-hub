@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type BossState, type KeptAdventure, type Saved } from '../../../shared/bonkers/server';
-import { isUnlimitedFor } from '../../../shared/unlimited';
+import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
@@ -50,14 +50,15 @@ Deno.serve(
         console.error(`bonkers: settings failed (${error?.code ?? 'none'})`);
         return null;
       }
-      const row = data as { bonkers_enabled?: boolean; unlimited_days?: unknown };
+      const row = data as { bonkers_enabled?: boolean; unlimited_days?: unknown; double_days?: unknown };
       // "Unlimited today" is on while the class's unlimited_days names today's NZ date for Smash Quest.
       const me = who.data as { role?: string; school?: { hub_season_start?: string; hub_season_days?: number } | null } | null;
       const teacher = me?.role === 'teacher';
       // The school's season clock (the embed names profiles_school_id_fkey: schools.contact_teacher points back at
       // profiles, and an unnamed embed fails as ambiguous), for the home screen's boss timeline (Smash Quest's season is the hub season).
       const season = me?.school?.hub_season_start && me.school.hub_season_days ? { start: me.school.hub_season_start, days: me.school.hub_season_days } : null;
-      return { enabled: teacher || row.bonkers_enabled === true, unlimited: teacher || isUnlimitedFor(row.unlimited_days, 'bonkers'), season };
+      const unlimited = teacher || isUnlimitedFor(row.unlimited_days, 'bonkers');
+      return { enabled: teacher || row.bonkers_enabled === true, unlimited, double: !unlimited && isDoubleFor(row.double_days, 'bonkers'), season };
     },
     async load(player) {
       const saved = await call<Saved | null>('bonkers_load', { player });

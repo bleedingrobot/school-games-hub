@@ -17,7 +17,7 @@ export interface ChestGame {
   /** The game's id: its address (/id) and the id bonus_turns and the pouches use. */
   id: string;
   name: string;
-  /** What a Bonus Turns Day lifts there, or undefined if the game has no daily turns. */
+  /** What a Double Turns Day doubles there (twice the normal daily allowance, not unlimited), or undefined if the game has no daily turns. */
   lifts?: string;
   /** What a pouch holds there, or undefined if the game has no money. */
   pouch?: string;

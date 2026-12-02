@@ -32,6 +32,8 @@ export interface MySave extends Save {
   guideSeen: boolean;
   /** Runs are unlimited today: the class's switch or the pupil's own Bonus Turns Day (live only). */
   unlimited?: boolean;
+  /** A Century Chest Double Turns Day: twice the normal runs today (live only). */
+  double?: boolean;
   /** Times each map's boss has been beaten, by map index (shared/goblinstorm/rounds.ts). */
   beats: number[];
   /** Round bonuses already paid, by group. */

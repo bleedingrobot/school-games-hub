@@ -30,11 +30,11 @@ export interface GameHandle {
 }
 
 /** The level a pupil most likely wants next: today's new level if it's open, else their deepest. */
-function bestLevel(p: Player, now: Date, unlimited = false): number {
-  const open = levelsOpen(p, now, unlimited);
+function bestLevel(p: Player, now: Date, unlimited = false, double = false): number {
+  const open = levelsOpen(p, now, unlimited, double);
   if (open.next !== null && open.nextOpen) return open.next;
   // Then today's new cavern in the Monster Dig, if it's open to them.
-  const caves = cavernsOpen(p, now, unlimited);
+  const caves = cavernsOpen(p, now, unlimited, double);
   if (caves.next !== null && caves.nextOpen) return caves.next;
   if (p.deepest < LAST_LEVEL && caves.replays.length) return caves.replays[caves.replays.length - 1];
   return Math.max(1, p.deepest);
@@ -55,6 +55,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   const [prefs, setPrefsState] = useState<DiamondPrefs>(loadPrefs);
   const [busy, setBusy] = useState(false);
   const [unlimited, setUnlimited] = useState(false);
+  const [double, setDouble] = useState(false);
   /** Coins from a quest's Game Coins pouch, opened as the game loaded (said once, on the map). */
   const [pouch, setPouch] = useState(0);
   const still = wantsLessMotion(prefs);
@@ -71,9 +72,10 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
     if (!r.ok) { setTrouble(r.message); return; }
     setPlayer(r.value.player);
     setUnlimited(r.value.unlimited === true);
+    setDouble(r.value.double === true);
     if (r.value.pouch && r.value.pouch.amount > 0) setPouch(r.value.pouch.amount);
     setClock({ server: r.value.now, at: Date.now() });
-    setSelected(bestLevel(r.value.player, new Date(r.value.now), r.value.unlimited === true));
+    setSelected(bestLevel(r.value.player, new Date(r.value.now), r.value.unlimited === true, r.value.double === true));
     setScreen((s) => (s === 'play' ? s : 'map'));
   }, [backend]);
 
@@ -89,7 +91,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
     });
   }, []);
 
-  const step = useMemo(() => (player ? nextStep(player, now(), unlimited) : null), [player, now, unlimited]);
+  const step = useMemo(() => (player ? nextStep(player, now(), unlimited, double) : null), [player, now, unlimited, double]);
 
   if (!player || !step) {
     return (
@@ -145,9 +147,9 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   const help = helpFor(prefs.help, player.lifetime.plays);
   // A new pupil's map lights up Play until they've played once.
   const mapGlow = glow ?? (player.lifetime.plays === 0 && help !== 'off' ? 'play' : null);
-  const startable = canStart(player, selected, today, unlimited);
+  const startable = canStart(player, selected, today, unlimited, double);
   const nameOf = (n: number) => (isCavern(n) ? `Cavern ${n - LAST_LEVEL}` : `Level ${n}`);
-  const nextOf = (n: number) => (isCavern(n) ? cavernsOpen(player, today, unlimited) : levelsOpen(player, today, unlimited)).next;
+  const nextOf = (n: number) => (isCavern(n) ? cavernsOpen(player, today, unlimited, double) : levelsOpen(player, today, unlimited, double)).next;
   const why = startable ? '' : selected === nextOf(selected) ? `${nameOf(selected)} opens tomorrow.` : `${nameOf(selected)} is still locked.`;
   const againLabel = ended && ended.result.passed && selected !== ended.result.level ? `Play ${nameOf(selected).toLowerCase()}` : `Play ${nameOf(ended?.result.level ?? selected).toLowerCase()} again`;
 
@@ -159,6 +161,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           player={player}
           now={today}
           unlimited={unlimited}
+          double={double}
           selected={selected}
           onSelect={setSelected}
           onOpen={(b) => {
@@ -196,9 +199,10 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
         <LevelEnd
           ended={ended}
           unlimited={unlimited}
+          double={double}
           againLabel={againLabel}
           onShop={() => { setShopTab('boosts'); go('shop'); }}
-          onAgain={() => void start(canStart(player, selected, today, unlimited) ? selected : ended.result.level)}
+          onAgain={() => void start(canStart(player, selected, today, unlimited, double) ? selected : ended.result.level)}
           onMap={() => go('map')}
         />
       )}

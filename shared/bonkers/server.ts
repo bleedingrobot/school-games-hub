@@ -21,7 +21,8 @@ import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, type MathsC
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
 import { bossIndex, seasonView, type SeasonClock, type SeasonView } from './season';
-import { CLASS_BOSS, MAX_ANSWER_MS, QUESTIONS_AN_ADVENTURE } from './config';
+import { ADVENTURES_A_DAY, CLASS_BOSS, MAX_ANSWER_MS, QUESTIONS_AN_ADVENTURE } from './config';
+import { turnsToday } from '../unlimited';
 import {
   adventuresWaiting, bossQuest, buyItem, emptyProgress, wearItem, isHeroClass, isLook, makeAdventure, parseQuest, questOptions, replay, rewardsFor,
   type Adventure, type Mark, type Progress, type Quest, type Rewards,
@@ -39,6 +40,8 @@ export interface Settings {
   enabled: boolean;
   /** The teacher's "Unlimited today" switch for Smash Quest: adventures aren't used up. Missing means off. */
   unlimited?: boolean;
+  /** A Century Chest Double Turns Day: one extra adventure today (ADVENTURES_A_DAY more), no hub points. Unlimited beats it. */
+  double?: boolean;
   /** The school's season clock, for the home screen's boss timeline. Missing: no timeline. */
   season?: SeasonClock | null;
 }
@@ -203,6 +206,12 @@ async function classBoss(services: BonkersServices, player: string, settings: Se
 
 const quests = (player: string, today: string, p: Progress) => questOptions(player, today, p.level, p.stats.adventures);
 
+/** Adventures waiting today: the saved ones, plus (on a Double Turns Day) the extra one if it isn't taken yet. */
+function waitingToday(p: Progress, today: string, settings: { unlimited?: boolean; double?: boolean }): number {
+  const extra = settings.double && !settings.unlimited && p.doubleDay !== today ? turnsToday(ADVENTURES_A_DAY, true) - ADVENTURES_A_DAY : 0;
+  return adventuresWaiting(p, today) + extra;
+}
+
 export async function handleBonkers(services: BonkersServices, player: string, body: Record<string, unknown>): Promise<Reply> {
   const action = body.action;
   const today = nzDate(new Date(services.now()));
@@ -215,7 +224,7 @@ export async function handleBonkers(services: BonkersServices, player: string, b
       enabled: settings.enabled,
       progress: saved.progress,
       today,
-      waiting: settings.unlimited ? null : adventuresWaiting(saved.progress, today),
+      waiting: settings.unlimited ? null : waitingToday(saved.progress, today, settings),
       quests: quests(player, today, saved.progress),
       current: current?.open ? view(current) : null,
       season: seasonView(settings.season, today),
@@ -272,7 +281,8 @@ export async function handleBonkers(services: BonkersServices, player: string, b
       if (boss === 'busy') return busy();
       if (boss?.quest?.id !== quest.id) return { status: 409, body: { error: 'The boss fight isn’t on right now.', code: 'stale' } };
     } else if (!quests(player, today, p).some((q) => q.id === quest.id)) return { status: 409, body: { error: 'Granny Jetpack has new quests now. Pick again!', code: 'stale' } };
-    const waiting = adventuresWaiting(p, today);
+    const base = adventuresWaiting(p, today);
+    const waiting = waitingToday(p, today, settings);
     // Friday's boss fight is extra: it never uses up an adventure.
     if (!isBoss && !settings.unlimited && waiting < 1) return { status: 429, body: { error: 'That’s today’s adventure done. Come back next school day!', code: 'done-today' } };
     const context = await services.maths(player);
@@ -282,7 +292,9 @@ export async function handleBonkers(services: BonkersServices, player: string, b
     // Always 4 choices: Years 2 to 4, quick on iPads.
     const questions = makeRunQuestions({ ...context, settings: { ...context.settings, multipleChoice: true } }, QUESTIONS_AN_ADVENTURE, services.random);
     if (!questions.length) return busy();
-    const progress: Progress = isBoss ? { ...p, bossDay: today } : settings.unlimited ? p : { ...p, credits: waiting - 1, creditDay: today };
+    // The normal adventures go first; on a Double Turns Day the extra one comes after them (and earns no hub points).
+    const progress: Progress = isBoss ? { ...p, bossDay: today } : settings.unlimited ? p
+      : base >= 1 ? { ...p, credits: base - 1, creditDay: today } : { ...p, doubleDay: today, doubleSeed: seed };
     const kept = await services.start(player, saved.version, progress, { seed, adventure, questions });
     if (kept === 'busy') return busy();
     if (!kept) return { status: 409, body: { error: 'Try again.', code: 'again' } };
@@ -341,7 +353,8 @@ export async function handleBonkers(services: BonkersServices, player: string, b
     });
     if (done === 'busy') return busy();
     if (!done) return { status: 409, body: { error: 'That adventure is already saved.', code: 'ended' } };
-    if (got.points > 0) await services.awardPoints(player, got.points, `bonkers:${seed}`);
+    // The Double Turns Day's extra adventure follows the unlimited-day rule: full rewards in the game, no hub points.
+    if (got.points > 0 && saved.progress.doubleSeed !== seed) await services.awardPoints(player, got.points, `bonkers:${seed}`);
     await services.progressChanged(player);
     // Every right answer dents the class boss; a boss fight won hits it hard and can finish it.
     const isBoss = kept.adventure.quest.kind === 'boss';
@@ -352,7 +365,7 @@ export async function handleBonkers(services: BonkersServices, player: string, b
       ...got,
       boss: boss === 'busy' ? null : boss,
       bossDamage: boss && boss !== 'busy' ? bossDamage : 0,
-      waiting: settings.unlimited ? null : adventuresWaiting(got.progress, today),
+      waiting: settings.unlimited ? null : waitingToday(got.progress, today, settings),
       quests: quests(player, today, got.progress),
     };
     return ok(reply);

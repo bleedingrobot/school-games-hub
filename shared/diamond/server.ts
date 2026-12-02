@@ -52,6 +52,8 @@ export interface DiamondServices {
   enabled(player: string): Promise<boolean | null>;
   /** Has the teacher switched on unlimited new levels for today? Missing: no. */
   unlimited?(player: string): Promise<boolean>;
+  /** Is it a Century Chest Double Turns Day (two new levels today)? Missing: no. */
+  double?(player: string): Promise<boolean>;
   /** The pupil's maths records, the class's question settings and their focus (null if they can't be read). */
   mathsContext(player: string): Promise<MathsContext | null>;
   /** The pupil's progress (version 0 and a new player if they've never played). */
@@ -146,6 +148,7 @@ export async function handleDiamond(services: DiamondServices, player: string, b
   if (!on) return no(403, 'Diamond Drop is not switched on for your class.', { code: 'game-off' });
   const now = () => new Date(services.now());
   const unlimited = (await services.unlimited?.(player)) === true;
+  const double = !unlimited && (await services.double?.(player)) === true;
 
   if (body.action === 'load') {
     const s = await services.load(player);
@@ -155,9 +158,9 @@ export async function handleDiamond(services: DiamondServices, player: string, b
     if (pouch && pouch !== 'busy' && pouch.amount > 0) {
       s.player.coins += pouch.amount;
       s.version = pouch.version;
-      return ok({ player: s.player, now: services.now(), unlimited, pouch: { amount: pouch.amount } });
+      return ok({ player: s.player, now: services.now(), unlimited, double, pouch: { amount: pouch.amount } });
     }
-    return ok({ player: s.player, now: services.now(), unlimited });
+    return ok({ player: s.player, now: services.now(), unlimited, double });
   }
 
   if (body.action === 'levelStart') {
@@ -167,7 +170,7 @@ export async function handleDiamond(services: DiamondServices, player: string, b
     for (let tries = 0; tries < TRIES; tries++) {
       const s = await services.load(player);
       if (s === 'busy') return busy();
-      if (!canStart(s.player, level as number, now(), unlimited)) {
+      if (!canStart(s.player, level as number, now(), unlimited, double)) {
         const locked = isCavern(level as number)
           ? s.player.lifetime.found === 0 || (level as number) > FIRST_CAVERN + (s.player.caves?.deepest ?? 0)
           : (level as number) > s.player.deepest + 1;
@@ -234,7 +237,7 @@ export async function handleDiamond(services: DiamondServices, player: string, b
         // Every go keeps its level's field in the save until it ends; a go from before that used its own seed.
         field: fieldOf(s.player, lvl.level) ?? seed,
       });
-      const applied = applyResult(s.player, result, now(), unlimited);
+      const applied = applyResult(s.player, result, now(), unlimited, double);
       // A new field only after a passed go, or one that caught its rare gem or a monster. A go left or run out without
       // that keeps the same field, so pressing Leave to reroll the rare gem or the monsters gets nothing (James, 2 Dec 2026).
       if (newFieldAfter(result)) applied.player = { ...applied.player, fields: withoutField(applied.player.fields, lvl.level) };

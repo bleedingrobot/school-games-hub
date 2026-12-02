@@ -35,8 +35,9 @@ import type { Question } from '../maths/skillPack';
 import {
   DECORATIONS, GIFT_COINS, GIFTS, GIFTS_RECEIVED_PER_DAY, GIFTS_SENT_PER_DAY, GRAND_ISLE, KEEPERS, LIGHTHOUSE, NEWS_DAYS, NEWS_SPOTS, PLOT_KINDS,
   RACE_QUESTIONS, type DecorationId, type GiftId,
+  TURNS_PER_DAY,
 } from './config';
-import { islandWorth, newDay, newIsland, playTurn, spotCount, type Action, type Island, type Problem } from './engine';
+import { isExtraTurn, islandWorth, newDay, newIsland, playTurn, spotCount, type Action, type Island, type Problem } from './engine';
 import { isIslandName } from './names';
 import { GULL_RIDERS, gullRiders, racerOf, raceProblem, raceSoFar, runRace, settleRace, type Racer, type RaceProblem, type RaceResult } from './race';
 import { POINTS } from './points';
@@ -129,6 +130,8 @@ export interface IslesSettings {
   races: boolean;
   /** Unlimited turns today (the teacher's switch). Missing: no. */
   unlimited?: boolean;
+  /** A Century Chest Double Turns Day: twice the turns today (never set on an unlimited day). Missing: no. */
+  double?: boolean;
 }
 
 export interface IslesServices {
@@ -266,8 +269,11 @@ export const turnRef = (seed: string, turn: number) => `turn:${seed}:${turn}`;
 export const raceRef = (race: number) => `race:${race}`;
 
 /** The island as it is today: a new day gives fresh turns and drift (unused ones pile up a little). */
-export function islandToday(saved: SavedIsland & { island: Island }, today: number, classMiddle: number): Island {
-  return saved.day >= today ? saved.island : newDay(saved.island, today - saved.day, classMiddle);
+export function islandToday(saved: SavedIsland & { island: Island }, today: number, classMiddle: number, double = false): Island {
+  const island = saved.day >= today ? saved.island : newDay(saved.island, today - saved.day, classMiddle);
+  // A Double Turns Day: one more day's turns, added once (they are the last ones used and give no hub points).
+  if (double && island.doubledDay !== today) return { ...island, turnsLeft: island.turnsLeft + TURNS_PER_DAY, bonusLeft: TURNS_PER_DAY, doubledDay: today };
+  return island;
 }
 
 /** A classmate's island as it is today: today's turns and races, and the challenges started against it today. */
@@ -443,7 +449,7 @@ export async function handleIsles(services: IslesServices, player: string, body:
     if (!state.saved?.island) return busy();
   }
   const saved = state.saved as SavedIsland & { island: Island };
-  let island = islandToday(saved, today, state.classMiddle);
+  let island = islandToday(saved, today, state.classMiddle, settings.double === true);
 
   // Post from classmates is opened on load. If the island moved on meanwhile, it waits for the next load.
   let opened: Post[] = [];
@@ -461,7 +467,7 @@ export async function handleIsles(services: IslesServices, player: string, body:
       if (now === 'busy') return busy();
       if (now.saved?.island && now.saved.seed === saved.seed) {
         Object.assign(saved, now.saved);
-        island = islandToday(saved, today, now.classMiddle);
+        island = islandToday(saved, today, now.classMiddle, settings.double === true);
       }
     }
   }
@@ -550,7 +556,7 @@ export async function handleIsles(services: IslesServices, player: string, body:
     if (kept === 'busy') return busy();
     if (!kept) return again(services, player, today, view, saved, island.turn);
     // A turn taken with none left (unlimited day) gives no turn points; the once-only milestones still count.
-    await givePoints(services, player, saved.seed, island, result.island, island.turnsLeft > 0);
+    await givePoints(services, player, saved.seed, island, result.island, island.turnsLeft > 0 && !isExtraTurn(island));
     const news = turnNews(island, result.island, actions);
     if (news.length) await services.addNews(player, today, news);
     return view(result.island, { report: result.report });

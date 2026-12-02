@@ -39,6 +39,7 @@ const FOCUS: Record<string, string> = {
   'toonflap': 'center 45%',
   'training': 'center 50%',
   'quick-looks': 'center 50%',
+  'century': 'center 40%',
 };
 
 /** Every picture, by the id in its file name. */
