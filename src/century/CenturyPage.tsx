@@ -3,12 +3,13 @@
  * then My step, Past steps or Learn something new; sets of 10 until the ring is full.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { centuryView, type CenturyView, type SkillChoice } from '../../shared/century/choices';
+import { centuryView, progressOf, type CenturyView, type SkillChoice } from '../../shared/century/choices';
 import { DAILY_GOAL, DAILY_MAX, GUESS_MS, type Mode, type Pick } from '../../shared/century/config';
-import { skillLabel } from '../../shared/maths/focus';
+import { hasFocus, isTeacherFocus, skillLabel } from '../../shared/maths/focus';
 import { refreshTiming } from '../../shared/maths/untimed';
 import { fetchMyCentury, sendAnswers, startSet, type CenturyDay, type MyCentury, type StartedSet } from '../data/century';
-import { fetchMyLadder } from '../data/ladder';
+import { fetchMyLadder, type MyLadder } from '../data/ladder';
+import { LadderPath } from '../maths/LadderPath';
 import { playSound } from '../games/sounds';
 import { QuestionModal, type ShownQuestion } from '../maths/QuestionModal';
 import { supabase } from '../lib/supabase';
@@ -57,6 +58,7 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
   const { soundOn } = useSound();
   const [me, setMe] = useState<MyCentury | null>(null);
   const [view, setView] = useState<CenturyView | null>(null);
+  const [ladder, setLadder] = useState<MyLadder | null>(null);
   const [trouble, setTrouble] = useState('');
   const [mode, setMode] = useState<Mode>('speed');
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
@@ -77,6 +79,7 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
       setMe(mine);
       setAnswered(mine.today?.answered ?? 0);
       setView(centuryView(ladder.facts, ladder.focus, ladder.settings));
+      setLadder(ladder);
     } catch (e) {
       setTrouble(e instanceof Error ? e.message : 'Century Club couldn’t load.');
     }
@@ -311,6 +314,7 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
                   ))}
                 </div>
                 <Picks view={view} mode={mode} busy={screen.kind === 'loading'} onStep={() => void begin('step')} onChoose={(pick) => setScreen({ kind: 'choose', pick })} />
+                {ladder && <MyLadderPanel ladder={ladder} />}
               </>
             )}
           </div>
@@ -321,6 +325,18 @@ export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBacke
       <AchievementPop games={['century']} watch={saves || null} off={!live} />
       {cheer !== null && <Celebration checkpoint={cheer} answered={answered} onClose={() => setCheer(null)} />}
     </div>
+  );
+}
+
+/** My own ladder: every step, the ones I've made secure, "You are here" and what's coming (the same path as My maths). */
+function MyLadderPanel({ ladder }: { ladder: MyLadder }) {
+  const progress = useMemo(() => progressOf(ladder.facts, ladder.focus, ladder.settings), [ladder]);
+  const teacherSkills = hasFocus(ladder.focus) && isTeacherFocus(ladder.focus) ? ladder.focus.skills : [];
+  return (
+    <section className="cc-ladder" aria-label="My ladder">
+      <h2 className="cc-ladder__title">🪜 My ladder</h2>
+      <LadderPath progress={progress} facts={ladder.facts} teacherSkills={teacherSkills} />
+    </section>
   );
 }
 
