@@ -22,8 +22,35 @@ const cupsParam = params.get('cups') ?? '';
 const cups: Record<string, number> = cupsParam === 'all'
   ? Object.fromEntries(CUPS.map((c) => [c.id, 3]))
   : Object.fromEntries(cupsParam.split(',').map((x) => x.split(':')).filter(([id, n]) => cupById(id) && Number(n) >= 1 && Number(n) <= 3).map(([id, n]) => [id, Number(n)]));
+// Each tab is its own pretend pupil, and live races are kept where every tab of this page can see them, so two tabs can
+// race each other (the opener's tab runs the race's room; see src/games/iron/liveLink.ts).
+let me = '';
+try {
+  me = sessionStorage.getItem('iron-preview-me') ?? '';
+  if (!me) sessionStorage.setItem('iron-preview-me', (me = `tab${Math.floor(Math.random() * 1000)}`));
+} catch {
+  me = `tab${Math.floor(Math.random() * 1000)}`;
+}
+const LIVES = 'iron-preview-lives';
 const backend = pretendIron({
   today, unlimited: params.get('unlimited') === '1', delayMs: params.get('slow') === '1' ? 2000 : 0, cups, guide: params.get('guide') !== '1',
+  player: me,
+  liveStore: {
+    read: () => {
+      try {
+        return JSON.parse(localStorage.getItem(LIVES) ?? '[]') as unknown;
+      } catch {
+        return [];
+      }
+    },
+    write: (lives) => {
+      try {
+        localStorage.setItem(LIVES, JSON.stringify(lives));
+      } catch {
+        /* not kept */
+      }
+    },
+  },
 });
 
 createRoot(document.getElementById('root') as HTMLElement).render(
@@ -33,7 +60,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
         backend={backend}
         trial
         autoDrive={params.get('auto') === '1'}
-        extra={<p>Preview only: nothing is saved to the school. Add ?races=7 to start with one race left today, ?unlimited=1 for Unlimited today, ?slow=1 for a slow network, ?auto=1 to watch a computer drive your car, ?cups=scrap:1 (or ?cups=all) for cups already won, ?guide=1 for Chief's guided first go. The maths uses a pretend focus (7 times table, fractions, decimals).</p>}
+        extra={<p>Preview only: nothing is saved to the school. Live races: open the preview in a second tab, start a live race in one and join with its code in the other. Add ?races=7 to start with one race left today, ?unlimited=1 for Unlimited today, ?slow=1 for a slow network, ?auto=1 to watch a computer drive your car, ?cups=scrap:1 (or ?cups=all) for cups already won, ?guide=1 for Chief's guided first go. The maths uses a pretend focus (7 times table, fractions, decimals).</p>}
       />
     </SoundProvider>
   </StrictMode>,

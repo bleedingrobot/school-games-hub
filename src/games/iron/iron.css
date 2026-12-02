@@ -423,3 +423,64 @@
   .ir-carbtn__art { height: 36px; }
   .ir-garage > .ir-title { font-size: clamp(1.8rem, 4vw, 3rem); }
 }
+
+/* Live races (Stage 6): the live menu and the waiting room with the pit crew */
+.ir-livebtn { gap: 0.4rem; }
+.ir-live {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 0.9rem;
+  padding: 4.2rem 1rem 1.2rem; overflow-y: auto; touch-action: pan-y; text-align: center;
+}
+.ir-live__about { margin: 0; max-width: 40rem; font-weight: 700; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
+.ir-live__cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.ir-live__card {
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem; min-width: min(20rem, 100%); padding: 1rem 1.2rem;
+  border-radius: 18px; background: rgba(30, 14, 10, 0.78); border: 1px solid rgba(255, 196, 120, 0.45); backdrop-filter: blur(4px);
+}
+.ir-live__card h2, .ir-live__pit h2 { margin: 0; font-size: 1.2rem; }
+.ir-live__card p { margin: 0; opacity: 0.9; }
+.ir-live__code { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 800; }
+.ir-live__code input {
+  width: 9rem; min-height: 56px; border-radius: 12px; border: 2px solid #ffd43b; background: #1a0d16; color: #fff7ec;
+  font: 900 2rem/1 ui-monospace, monospace; letter-spacing: 0.3em; text-align: center; user-select: text; -webkit-user-select: text;
+}
+.ir-live__back { align-self: center; }
+.ir-live__codebig { margin: 0; font-size: 1.3rem; font-weight: 800; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
+.ir-live__codebig b { display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.6rem; border-radius: 12px; background: #ffd43b; color: #2a1200; font: 900 2.4rem/1.1 ui-monospace, monospace; letter-spacing: 0.15em; }
+.ir-live__racers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 9.5rem)); gap: 0.6rem; }
+.ir-live__racers li {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 0.5rem; border-radius: 14px;
+  background: rgba(30, 14, 10, 0.78); border: 2px solid rgba(255, 196, 120, 0.35); min-height: 9rem; justify-content: center;
+}
+.ir-live__racers li.is-you { border-color: #ffd43b; }
+.ir-live__racers li.is-gone { opacity: 0.45; }
+.ir-live__racers li.is-empty { border-style: dashed; opacity: 0.7; font-weight: 700; }
+.ir-live__racers img { width: 100%; max-width: 7rem; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.ir-live__name { font-weight: 900; }
+.ir-live__tick { position: absolute; top: 0.3rem; right: 0.4rem; font-size: 1.2rem; }
+.ir-live__pit {
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.8rem 1.2rem; border-radius: 18px;
+  background: rgba(30, 14, 10, 0.78); border: 1px solid rgba(255, 196, 120, 0.45);
+}
+.ir-live__pit p { margin: 0; }
+.ir-live__loads { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.4rem; }
+.ir-live__loads li {
+  min-width: 3.2rem; height: 3.2rem; padding: 0 0.3rem; display: grid; place-items: center; border-radius: 12px; font-size: 1.1rem; font-weight: 900;
+  background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 220, 170, 0.35);
+}
+.ir-live__loads li.is-open { border-style: dashed; }
+.ir-live__loads li.is-1 { border-color: #69db7c; }
+.ir-live__loads li.is-2 { border-color: #ffd43b; box-shadow: 0 0 12px rgba(255, 212, 59, 0.7); }
+.ir-live__btns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.8rem; }
+.ir-live__wait { margin: 0; font-weight: 800; }
+@media (max-width: 700px) {
+  .ir-live { padding-top: 3.6rem; gap: 0.6rem; }
+  .ir-live__racers { grid-template-columns: repeat(2, minmax(0, 9.5rem)); }
+  .ir-live__racers li { min-height: 7rem; }
+  .ir-live__racers img { max-width: 4.5rem; }
+  .ir-live__codebig b { font-size: 1.8rem; }
+}
+@media (max-height: 500px) {
+  .ir-live { padding-top: 3.2rem; gap: 0.5rem; }
+  .ir-live__racers li { min-height: 0; }
+  .ir-live__racers img { max-width: 3.5rem; }
+}

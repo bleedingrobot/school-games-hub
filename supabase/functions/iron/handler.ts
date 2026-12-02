@@ -17,6 +17,13 @@
  *           cup (+5 coins for a win, ×1.5 on Gold; the next tier opens); a Time Trial keeps its best lap as the ghost;
  *   guide   Chief's guided go seen or skipped (also saved when the guided race finishes).
  *
+ * Live races (Stage 6, shared/iron/live.ts): `live-open` (the host: a Lobby code; the 41st live race at once is turned
+ * away), `live-join` (by code, same school, at most 4), each with the racer's 5 pit crew questions (answered through
+ * `answer`, kept under the race's shared seed) and a signed ticket for the Cloudflare room; `live-start` (the grid: the
+ * racers and Medium computer cars); `live-finish` (replays that racer's car alone from its keys, the loads its pit crew
+ * answers earned and its recorded pushes, hits and weapons, and refuses anything that doesn't replay to the same finish;
+ * the place is among the racers, from the replayed steps; coins and points for the day's first 8 live races).
+ *
  * Every job checks sign-in and the teacher's switch (`iron_enabled` through `settings_of`): while it is off, nothing is
  * handed out or saved. Logic only, with the database passed in (`Services`), so handler.test.ts and the preview run it
  * without Deno.
@@ -30,6 +37,9 @@ import {
   type IronSave,
 } from '../../../shared/iron/game';
 import type { Arm } from '../../../shared/iron/items';
+import {
+  carOfRacer, IRON_EDGE, LIVE_CAP, LIVE_FULL, liveArms, liveRace, loadOf, parseLiveFinish, PIT_QUESTIONS, replayLive, rollsFit,
+} from '../../../shared/iron/live';
 import { cupRace, elimRace, guideRace, pickableTrack, quickRace, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
 import { replayRace } from '../../../shared/iron/replay';
 import { quickMsForSave } from '../../../shared/maths/config';
@@ -96,8 +106,32 @@ export interface Services {
   ghost(player: string, track: string): Promise<Ghost | null | 'busy'>;
   /** Chief's guided go: seen. */
   guideDone(player: string): Promise<boolean>;
+  /** Live races (missing: no Cloudflare room, so the Live button says they're off). */
+  live?: LiveServices;
   random(): number;
   now(): number;
+}
+
+/** A live race as kept (iron_live_load). */
+export interface LiveRow {
+  id: number;
+  seed: number;
+  track: string;
+  setup: RaceSetup | null;
+  started: boolean;
+  racers: { racer: number; player: string; car: string; name: string; steps: number | null }[];
+}
+
+export type LiveJoined = { id: number; seed: number; track: string; racer: number; name: string; started: boolean };
+
+export interface LiveServices {
+  open(player: string, seed: number, track: string, car: string, cap: number): Promise<{ id: number; code: string; racer: number; name: string } | 'full' | 'busy'>;
+  join(player: string, code: string, car: string): Promise<LiveJoined | 'none' | 'started' | 'full' | 'school' | 'busy'>;
+  load(id: number): Promise<LiveRow | null | 'busy'>;
+  start(player: string, id: number, setup: RaceSetup): Promise<RaceSetup | null | 'busy'>;
+  record(player: string, id: number, steps: number, bestLap: number, inputs: string): Promise<{ status: 'saved' | 'extra' | 'duplicate'; place: number; racers: number; coins: number; total: number } | 'busy'>;
+  /** A signed ticket for the race's Cloudflare room. */
+  ticket(id: number, player: string, racer: number, car: string, name: string): Promise<{ url: string; ticket: string }>;
 }
 
 /** Requests one pupil may make a minute (a race is a start, up to 20 answers and a finish). */
@@ -178,6 +212,12 @@ export function makeHandler(services: Services) {
       if (!(await services.storeRace(player, seed, setup, questions))) return reply(503, { error: "We couldn't start the race just now." });
       const ghost = mode === 'trial' ? await services.ghost(player, setup.track) : null;
       return reply(200, { seed, setup, questions: questions.map((q, i) => publicQuestion(q, i)), left, ghost: ghost === 'busy' ? null : ghost });
+    }
+
+    if (typeof body.action === 'string' && body.action.startsWith('live-')) {
+      const live = IRON_EDGE ? services.live : undefined;
+      if (!live) return reply(503, { error: "Live races aren't on just now. Try a solo race!", code: 'no-live' });
+      return handleLive(services, live, player, body, reply);
     }
 
     if (body.action === 'answer') {
@@ -321,4 +361,96 @@ async function markOnce(
     console.error('iron: the maths records could not be updated');
   }
   return { right, quick };
+}
+
+type Reply = (status: number, body: object) => Response;
+const NOT_NOW = "We couldn't reach the race track just now.";
+const JOIN_ERRORS: Record<string, [number, string]> = {
+  none: [404, "There's no live race with that code."],
+  started: [409, 'That race has already started.'],
+  full: [409, 'That race is full (4 racers).'],
+  school: [403, "That race is at another school."],
+};
+
+/** The live race jobs (live-open, live-join, live-start, live-finish). */
+async function handleLive(services: Services, live: LiveServices, player: string, body: Record<string, unknown>, reply: Reply): Promise<Response> {
+  /** The racer's pit crew: their 5 questions kept under the race's seed (kept once), what to show and how each went. */
+  const pitCrew = async (seed: number, track: string, car: string) => {
+    const context = await services.mathsContext(player);
+    const questions = context ? makeRunQuestions(context, PIT_QUESTIONS, () => services.random()) : [];
+    const setup: RaceSetup = { track, seed, cars: [{ carId: car }], mode: 'live' };
+    if (!(await services.storeRace(player, seed, setup, questions))) return null;
+    const stored = await services.loadRace(player, seed);
+    if (!stored || stored === 'busy') return null;
+    return {
+      questions: stored.questions.map((q, i) => publicQuestion(q, i)),
+      loads: stored.questions.map((_, i) => (String(i) in stored.answered ? loadOf(stored.answered[String(i)]) : null)),
+    };
+  };
+
+  if (body.action === 'live-open' || body.action === 'live-join') {
+    const car = CARS.find((c) => c.id === body.car);
+    if (!car) return reply(400, { error: "That car couldn't be found." });
+    let joined: LiveJoined & { code?: string };
+    if (body.action === 'live-open') {
+      const track = body.track === undefined ? 'scrapyard' : body.track;
+      if (!pickableTrack(track)) return reply(400, { error: "That track couldn't be found." });
+      const seed = 1 + Math.floor(services.random() * 0x7ffffffe);
+      const opened = await live.open(player, seed, track, car.id, LIVE_CAP);
+      if (opened === 'busy') return reply(503, { error: NOT_NOW });
+      if (opened === 'full') return reply(409, { error: LIVE_FULL, code: 'full' });
+      joined = { id: opened.id, code: opened.code, seed, track, racer: opened.racer, name: opened.name, started: false };
+    } else {
+      const code = typeof body.code === 'string' ? body.code.trim() : '';
+      if (!/^[0-9]{4}$/.test(code)) return reply(400, { error: 'A race code is 4 numbers.' });
+      const got = await live.join(player, code, car.id);
+      if (got === 'busy') return reply(503, { error: NOT_NOW });
+      if (typeof got === 'string') return reply(JOIN_ERRORS[got][0], { error: JOIN_ERRORS[got][1], code: got });
+      joined = { ...got, code };
+    }
+    const pit = await pitCrew(joined.seed, joined.track, car.id);
+    if (!pit) return reply(503, { error: NOT_NOW });
+    const room = await live.ticket(joined.id, player, joined.racer, car.id, joined.name);
+    return reply(200, { ...joined, ...pit, room });
+  }
+
+  const id = body.id;
+  if (!Number.isSafeInteger(id) || (id as number) <= 0) return reply(400, { error: "That race couldn't be found." });
+  const row = await live.load(id as number);
+  if (row === 'busy') return reply(503, { error: NOT_NOW });
+  const mine = row?.racers.find((r) => r.player === player);
+  if (!row || !mine) return reply(404, { error: "That race couldn't be found." });
+
+  if (body.action === 'live-start') {
+    const setup = row.setup ?? liveRace(row.racers.map((r) => ({ racer: r.racer, carId: r.car })), row.seed, row.track);
+    const started = await live.start(player, row.id, setup);
+    if (started === 'busy' || !started) return reply(503, { error: NOT_NOW });
+    return reply(200, { setup: started });
+  }
+
+  if (body.action === 'live-finish') {
+    const report = parseLiveFinish(body);
+    const refuse = (why: string) => {
+      // Logs say what was wrong, never who sent it.
+      console.warn(`iron: refused a live finish (${why})`);
+      return reply(400, { error: "That race couldn't be saved." });
+    };
+    if (!report) return refuse('out of shape');
+    if (!row.setup) return refuse('not started');
+    const me = carOfRacer(row.setup, mine.racer);
+    if (me < 0) return refuse('not in the grid');
+    const stored = await services.loadRace(player, row.seed);
+    if (stored === 'busy') return reply(503, { error: NOT_NOW });
+    const loads = Array.from({ length: PIT_QUESTIONS }, (_, i) => loadOf(stored?.answered[String(i)]));
+    const arms = liveArms(report.arms, loads);
+    if (!arms) return refuse('better loads than the answers');
+    if (!rollsFit(report.arms, report.rolls)) return refuse('weapons that do not fit the loads');
+    const again = replayLive(row.setup, me, report.log, arms, report.pushes, report.hits, report.rolls);
+    if (again.finished < 0 || again.finished !== report.steps) return refuse('the replay did not finish the same');
+    const saved = await live.record(player, row.id, again.finished, again.bestLap, report.inputs);
+    if (saved === 'busy') return reply(503, { error: "We couldn't save your race just now." });
+    return reply(200, { result: saved.status, place: saved.place, racers: saved.racers, coins: saved.coins, totalCoins: saved.total, steps: again.finished, bestLap: again.bestLap });
+  }
+
+  return reply(400, { error: "That couldn't be read." });
 }

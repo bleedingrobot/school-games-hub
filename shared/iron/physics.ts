@@ -129,7 +129,35 @@ export interface World {
   wet?: boolean;
   /** An Eliminator: which knock-out comes next (config.ts ELIMINATIONS). Missing = not an Eliminator. */
   elim?: number;
+  /** A live race (Stage 6, live.ts): what this device (or the server's replay) decides, and what comes from outside. */
+  live?: LiveWorld;
 }
+
+/**
+ * A live race's rules in the engine (docs/IRON-PLAN.md, section 8). Each device decides only its own cars (`mine`), so
+ * the server can replay one racer's car on its own and get the very same race:
+ * - no mass-shared bumps or slipstream between cars (live.ts `softPush` nudges your car off others, and is recorded);
+ * - every car has its own crates and nitro cans, so nobody's pick changes another car's race;
+ * - a weapon hit on one of my cars from another car waits to the end of the step (`pending`) and is recorded; a hit on a
+ *   car that isn't mine is left to that car's own device; no car is hit by its own weapons;
+ * - weapons that need another car to work out where you go (the tow hook) or that change everyone's crates (the Scrambler)
+ *   are a Turbo instead, and a crate's weapon can be given (`rolls`, the replay) instead of rolled.
+ */
+export interface LiveWorld {
+  mine: boolean[];
+  crates: number[][];
+  cans: number[][];
+  pending: { car: number; e: LiveEffect }[];
+  /** The replay: weapons as the racer's device rolled them ([car][crate]), and hits from outside by step. */
+  rolls?: ({ item: number; count: number } | undefined)[][];
+  inject?: (step: number) => readonly LiveEffect[] | undefined;
+  /** The device: hears each hit on its cars and each weapon rolled, to record them. */
+  onEffect?: (car: number, step: number, e: LiveEffect) => void;
+  onRoll?: (car: number, crate: number, item: number, count: number) => void;
+}
+
+/** A hit from another car: [0 slow, by, steps, cause, flat 1/0, speed × after, only if not safe 1/0] or [1 blast, cause]. */
+export type LiveEffect = readonly [0, number, number, number, 0 | 1, number, 0 | 1] | readonly [1, number];
 
 export type EventKind =
   | 'go' | 'launch-big' | 'launch-small' | 'stall' | 'slide-blue' | 'slide-orange' | 'boost-blue' | 'boost-orange'
@@ -431,15 +459,16 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
   // ---- Obstacles: boxes and circles (cars are two circles, front and back) ----
   hitObstacles(c, T, k, ev);
 
-  // ---- Nitro cans ----
+  // ---- Nitro cans (a live race: each car its own) ----
+  const cans = w.live ? w.live.cans[k] : w.cans;
   for (let n = 0; n < T.cans.length; n++) {
-    if (w.cans[n] > now) continue;
+    if (cans[n] > now) continue;
     const can = T.cans[n];
     const ex = c.x - can.x;
     const ez = c.z - can.z;
     if (ex * ex + ez * ez < PICKUP_RADIUS * PICKUP_RADIUS && c.y < can.y + 2.5) {
       c.nitro = Math.min(NITRO_MAX, c.nitro + (can.big ? NITRO_BIG : NITRO_SMALL));
-      w.cans[n] = now + PICKUP_RESPAWN_STEPS;
+      cans[n] = now + PICKUP_RESPAWN_STEPS;
       ev.push({ kind: 'can', car: k, x: can.x, z: can.z, power: n });
     }
   }
@@ -685,8 +714,11 @@ export function step(w: World, inputs: readonly Input[]): RaceEvent[] {
   for (let k = 0; k < w.cars.length; k++) driveCar(w, k, inputs[k], ev);
   if (w.step >= COUNTDOWN_STEPS) {
     stepHazards(w, ev);
-    bumpCars(w, ev);
-    slipstream(w, ev);
+    // A live race: no bumps or slipstream between cars (live.ts softPush instead).
+    if (!w.live) {
+      bumpCars(w, ev);
+      slipstream(w, ev);
+    }
     stepItems(w, inputs, ev);
     if (w.elim !== undefined && w.elim < ELIMINATIONS.length && w.step - COUNTDOWN_STEPS === steps(ELIMINATIONS[w.elim])) eliminate(w, ev);
     // A bump can shove a car across a sample: find it again.
