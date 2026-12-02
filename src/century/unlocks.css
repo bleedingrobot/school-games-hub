@@ -15,3 +15,10 @@
 .century-lock:hover {
   background: #ffeeb0;
 }
+.century-lock__pic {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: none;
+  filter: grayscale(0.35);
+}
