@@ -221,6 +221,173 @@
    "style": "c",
    "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic gore, blood, frightening horror, existing game characters, copyrighted characters, real people, ugly, background scenery, cropped, ground shadow, cut off edges, symbol, emblem, logo in the middle, plus sign, cross, health symbol, medical cross",
    "max": 512
+  },
+  {
+   "name": "race-wide",
+   "prompt": "A wide panoramic side view of a bright cheerful sky race course for cartoon birds: a huge open blue sky with soft fluffy clouds, a sunny sports-day feeling, colourful bunting flags strung along the very top edge, rolling green hills and a tiny cheering crowd in little stands along the very bottom edge, a tall friendly tree on the far right edge holding a big cosy golden nest glowing with warm light, a striped start pole with flags on the far left edge, the whole wide middle is open empty sky with nothing in it, wide landscape widescreen picture, no writing anywhere.",
+   "size": [
+    2048,
+    1280
+   ],
+   "kind": "scene",
+   "folder": "relay",
+   "file": "race-wide",
+   "style": "s",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic gore, blood, frightening horror, existing game characters, copyrighted characters, real people, ugly, birds, characters close up, scoreboard, numbers, objects in the middle of the sky, dark sky, night"
+  },
+  {
+   "name": "team-bird",
+   "prompt": "A cute round chubby cartoon bird flying to the right, seen from the side, both wings spread up mid-flap, plain pure white feathers with soft light grey shading and a darker grey outline, a small beak, a big friendly shiny eye, happy smile, a little tuft on its head, a cute storybook sticker. Centred, the whole subject visible with space around it. On a plain pure white background, clean empty white all around. Isolated sticker on a plain pure white background only.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "relay",
+   "file": "bird",
+   "style": "c",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic gore, blood, frightening horror, existing game characters, copyrighted characters, real people, ugly, background scenery, cropped, ground shadow, cut off edges, colourful feathers, two birds, nest, branch, clouds",
+   "max": 384,
+   "tints": {
+    "red": "bird-red",
+    "blue": "bird-blue",
+    "green": "bird-green",
+    "yellow": "bird-yellow",
+    "purple": "bird-purple",
+    "orange": "bird-orange"
+   }
+  },
+  {
+   "name": "nest",
+   "prompt": "A big cosy round bird nest woven from golden straw and twigs, three speckled blue eggs peeking out, a shiny gold star and little flowers tucked in the straw, warm glow, seen from the side and a little above, a cute storybook sticker. Centred, the whole subject visible with space around it. On a plain pure white background, clean empty white all around. Isolated sticker on a plain pure white background only.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "cut",
+   "folder": "relay",
+   "file": "nest",
+   "style": "c",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic gore, blood, frightening horror, existing game characters, copyrighted characters, real people, ugly, background scenery, cropped, ground shadow, cut off edges, tree, branch, birds",
+   "max": 512
+  },
+  {
+   "name": "cloud",
+   "prompt": "A single soft fluffy white cartoon cloud with gentle pale blue shading underneath, puffy rounded shape, wide, a cute storybook sticker. Centred, the whole subject visible with space around it. On a plain pure white background, clean empty white all around. Isolated sticker on a plain pure white background only.",
+   "size": [
+    1536,
+    768
+   ],
+   "kind": "cut",
+   "folder": "relay",
+   "file": "cloud",
+   "style": "c",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic gore, blood, frightening horror, existing game characters, copyrighted characters, real people, ugly, background scenery, cropped, ground shadow, cut off edges, sky, rain, face, two clouds",
+   "max": 768
   }
- ]
+ ],
+ "tints": {
+  "red": {
+   "dark": [
+    90,
+    10,
+    20
+   ],
+   "mid": [
+    200,
+    30,
+    40
+   ],
+   "shine": [
+    255,
+    105,
+    95
+   ]
+  },
+  "blue": {
+   "dark": [
+    12,
+    30,
+    100
+   ],
+   "mid": [
+    35,
+    95,
+    220
+   ],
+   "shine": [
+    110,
+    175,
+    255
+   ]
+  },
+  "green": {
+   "dark": [
+    10,
+    70,
+    30
+   ],
+   "mid": [
+    30,
+    160,
+    65
+   ],
+   "shine": [
+    120,
+    230,
+    120
+   ]
+  },
+  "yellow": {
+   "dark": [
+    120,
+    75,
+    0
+   ],
+   "mid": [
+    235,
+    175,
+    10
+   ],
+   "shine": [
+    255,
+    230,
+    90
+   ]
+  },
+  "purple": {
+   "dark": [
+    55,
+    15,
+    100
+   ],
+   "mid": [
+    140,
+    65,
+    220
+   ],
+   "shine": [
+    205,
+    150,
+    255
+   ]
+  },
+  "orange": {
+   "dark": [
+    120,
+    45,
+    0
+   ],
+   "mid": [
+    235,
+    105,
+    15
+   ],
+   "shine": [
+    255,
+    175,
+    90
+   ]
+  }
+ }
 }
