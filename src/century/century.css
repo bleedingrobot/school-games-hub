@@ -836,3 +836,14 @@
   margin: 0 0 6px;
   font-size: 1.05rem;
 }
+
+.cc-rewards {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 1.25rem;
+  background: #fff8e1;
+  color: #2b1d00;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.cc-rewards__title { margin: 0 0 0.5rem; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.cc-rewards__count { font-size: 0.85rem; padding: 0.1rem 0.55rem; border-radius: 999px; background: #ffc93c; }

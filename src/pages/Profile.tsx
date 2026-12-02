@@ -90,7 +90,13 @@ export function Profile() {
   const [frameReward, setFrameReward] = useState<string | undefined>();
   const myFrames = useMyFrames(profile?.avatar);
   // My trophies starts open: they are the hub's top rewards.
-  const [open, setOpen] = useState<ReadonlySet<FoldId>>(() => new Set(['trophies']));
+  // Opened at #rewards (Century Club's "Chest waiting"): My rewards starts open too, and is scrolled to.
+  const [open, setOpen] = useState<ReadonlySet<FoldId>>(() =>
+    new Set<FoldId>(typeof window !== 'undefined' && window.location.hash === '#rewards' ? ['trophies', 'rewards'] : ['trophies']),
+  );
+  useEffect(() => {
+    if (window.location.hash === '#rewards') document.getElementById('rewards')?.scrollIntoView?.({ block: 'start' });
+  }, []);
   const toggle = (id: FoldId) =>
     setOpen((was) => {
       const next = new Set(was);
