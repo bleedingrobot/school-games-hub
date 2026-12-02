@@ -40,7 +40,7 @@ import type { Arm } from '../../../shared/iron/items';
 import {
   carOfRacer, IRON_EDGE, LIVE_CAP, LIVE_FULL, liveArms, liveRace, loadOf, parseLiveFinish, PIT_QUESTIONS, replayLive, rollsFit,
 } from '../../../shared/iron/live';
-import { isArenaMode } from '../../../shared/iron/arena';
+import { ARENA_LIVES, isArenaMode } from '../../../shared/iron/arena';
 import { arenaGame, cupRace, elimRace, guideRace, pickableTrack, quickRace, trialRace, type RaceMode, type RaceSetup } from '../../../shared/iron/race';
 import { replayRace } from '../../../shared/iron/replay';
 import { quickMsForSave } from '../../../shared/maths/config';
@@ -62,6 +62,8 @@ export interface RaceExtras {
   cups?: CupsWon;
   /** A Time Trial: its best lap, kept as the ghost if it beats the last one. */
   trial?: { track: string; lap: number; setup: RaceSetup; inputs: string };
+  /** What the replay found, for the achievements: orange boosts, crates answered right, a Derby won with every life. */
+  feats?: { orange: number; crates: number; flawless: boolean };
 }
 
 /** The ghost of a pupil's best Time Trial lap: the race it came from (setup and keys) and the lap's length in steps. */
@@ -273,7 +275,15 @@ export function makeHandler(services: Services) {
         kind: plain === 1 || slot >= stored.questions.length ? 'plain' : armKind(stored.answered[String(slot)]),
       }));
       const setup: RaceSetup = { ...stored.setup, arms: stored.setup.cars.map((_, k) => (k === you ? arms : [])) };
-      const replay = replayRace(setup, stored.setup.cars.map((_, k) => (k === you ? report.log : null)));
+      // Stage 8a: what the replay shows for the achievements (orange boosts, and a Derby's lives at the end).
+      let orange = 0;
+      let lives = 0;
+      const replay = replayRace(setup, stored.setup.cars.map((_, k) => (k === you ? report.log : null)), {
+        onStep: (race, events) => {
+          for (const e of events) if (e.kind === 'boost-orange' && e.car === you) orange++;
+          lives = race.world.arena?.lives[you] ?? 0;
+        },
+      });
       const me = replay.cars[you];
       if (!me || me.finished < 0) {
         console.warn('iron: refused a finish (the replay did not finish)');
@@ -294,7 +304,8 @@ export function makeHandler(services: Services) {
 
       let coins = mode === 'trial' ? TRIAL_COINS : coinsFor(me.place);
       const points = mode === 'trial' ? TRIAL_POINTS : pointsFor(me.place);
-      const extras: RaceExtras = { mode };
+      const crates = Object.values(stored.answered).filter((a) => a.right).length;
+      const extras: RaceExtras = { mode, feats: { orange, crates, flawless: mode === 'derby' && me.place === 1 && lives === ARENA_LIVES } };
       let cup: (CupAfter & { cup: string; tier: number; race: number; bonus: number }) | null = null;
       let unlimited = settings.unlimited;
       if (mode === 'cup' && stored.setup.cup) {
