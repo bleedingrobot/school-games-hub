@@ -18,7 +18,7 @@
 import type { FactAnswer } from '../maths/leitner';
 import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
-import { BOOST_IDS, FIRST_CAVERN, LAST_CAVERN, SLOTS, isCavern, questionCap, type BoostId, type Slot } from './config';
+import { BOOST_IDS, FIRST_CAVERN, LAST_CAVERN, SLOTS, isCavern, isRare, questionCap, type BoostId, type GemId, type Slot } from './config';
 import { playLevel, type LevelResult } from './engine';
 import { applyResult, canStart, needsStarter, newPlayer, takeBoosts, type Player } from './progress';
 import { buy, wear } from './workshop';
@@ -127,6 +127,11 @@ function withoutField(fields: Player['fields'], level: number): Player['fields']
   return rest;
 }
 
+/** Whether a go's end digs a new field next time: it passed, or caught its rare gem or a monster (else the same field again). */
+export function newFieldAfter(result: Pick<LevelResult, 'passed' | 'caught' | 'monsters'>): boolean {
+  return result.passed || result.monsters.length > 0 || Object.keys(result.caught).some((g) => isRare(g as GemId));
+}
+
 /** The level's questions: the pupil's own focus, made from the level's seed. Null if their maths can't be read. */
 async function questionsFor(services: DiamondServices, player: string, seed: number, level: number): Promise<Question[] | null> {
   const context = await services.mathsContext(player);
@@ -230,8 +235,9 @@ export async function handleDiamond(services: DiamondServices, player: string, b
         field: fieldOf(s.player, lvl.level) ?? seed,
       });
       const applied = applyResult(s.player, result, now(), unlimited);
-      // This level's go is over: its next go digs a new field.
-      applied.player = { ...applied.player, fields: withoutField(applied.player.fields, lvl.level) };
+      // A new field only after a passed go, or one that caught its rare gem or a monster. A go left or run out without
+      // that keeps the same field, so pressing Leave to reroll the rare gem or the monsters gets nothing (James, 2 Dec 2026).
+      if (newFieldAfter(result)) applied.player = { ...applied.player, fields: withoutField(applied.player.fields, lvl.level) };
       const kept = await services.end(player, seed, s.version, applied.player, { drops: drops as number[], finish: (finish ?? null) as number | null, result });
       if (kept === 'busy') return busy();
       if (kept) {

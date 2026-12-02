@@ -88,8 +88,8 @@ export function planDrop(s: LevelState, skill: Skill, rng: Random): number {
 }
 
 /** Play a whole level as a bot. Returns the result, the presses and the marks (so a replay can be checked). */
-export function botLevel(level: number, seed: number, boosts: readonly BoostId[], skill: Skill, rng: Random, starter = false): { result: LevelResult; drops: number[]; marks: boolean[]; finish: number | null } {
-  const s = startLevel(level, seed, boosts, starter);
+export function botLevel(level: number, seed: number, boosts: readonly BoostId[], skill: Skill, rng: Random, starter = false, field = seed): { result: LevelResult; drops: number[]; marks: boolean[]; finish: number | null } {
+  const s = startLevel(level, seed, boosts, starter, field);
   const drops: number[] = [];
   const marks: boolean[] = [];
   let finish: number | null = null;
