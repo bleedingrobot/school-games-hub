@@ -36,7 +36,7 @@ it('lets a teacher pick any pupil in the school and shows the evidence for each 
   const own = screen.getByRole('region', { name: 'Own year' });
   expect(within(own).getAllByRole('article')).toHaveLength(13);
   const tables = within(own).getByRole('article', { name: 'Y4.3' });
-  expect(within(tables).getByText('Evidence towards: strong on 1 of 9 steps')).toBeInTheDocument();
+  expect(within(tables).getByText('Evidence towards: strong on 1 of 10 steps')).toBeInTheDocument();
   expect(within(tables).getByText(/18 of 18 facts secure · 54 answers, 100% right · last 20 Nov/)).toBeInTheDocument();
   // The assessment column sits beside the game evidence, in its own words.
   expect(await within(tables).findByText('Some evidence towards')).toBeInTheDocument();
