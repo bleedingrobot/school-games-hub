@@ -5,7 +5,7 @@
  */
 import { FIRST_BED, type FossilTier } from '../../../../shared/diamond/config';
 import { AMMONITE, parseBone } from '../../../../shared/diamond/fossils';
-import { paintFile } from './paint';
+import { drawPainting, paintFile, paintNow } from './paint';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -97,7 +97,11 @@ export function drawAmmoniteShape(c: Ctx, x: number, y: number, r: number, time:
  * with a faint halo for the rarer tiers.
  */
 export function drawFossil(c: Ctx, f: { bone: string; tier: FossilTier; deep?: true }, x: number, y: number, r: number, time: number, still: boolean) {
-  if (f.bone === AMMONITE) { drawAmmoniteShape(c, x, y, r, time, still); return; }
+  if (f.bone === AMMONITE) {
+    // James's painting when it has downloaded, else the drawn spiral.
+    if (!drawPainting(c, paintNow('fossils', 'ammonite'), x, y, r * 2.3)) drawAmmoniteShape(c, x, y, r, time, still);
+    return;
+  }
   const halo = FOSSIL_HALO[f.tier];
   if (halo || f.deep) {
     const colour = f.deep ? '#c07bff' : halo!;
@@ -111,7 +115,14 @@ export function drawFossil(c: Ctx, f: { bone: string; tier: FossilTier; deep?: t
     c.stroke();
     c.restore();
   }
-  if (f.deep) drawBoneShape(c, x, y, r * 1.05, slant(f.bone), '#cdbb94', '#2c2012');
+  const painted = paintNow('fossils', f.deep ? 'tooth' : 'bone');
+  if (painted) {
+    c.save();
+    c.translate(x, y);
+    if (!f.deep) c.rotate(slant(f.bone));
+    drawPainting(c, painted, 0, 0, r * 2.4);
+    c.restore();
+  } else if (f.deep) drawBoneShape(c, x, y, r * 1.05, slant(f.bone), '#cdbb94', '#2c2012');
   else drawBoneShape(c, x, y, r, slant(f.bone));
 }
 

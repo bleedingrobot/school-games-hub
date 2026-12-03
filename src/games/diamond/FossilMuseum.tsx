@@ -15,6 +15,7 @@ import type { Player } from '../../../shared/diamond/progress';
 import { FOSSIL_TIER_COLOUR, drawAmmoniteShape, drawBoneShape } from './art/fossils';
 import type { DiamondBackend, FitAsked } from './backend';
 import { Sprite } from './Sprite';
+import { paintFile } from './art/paint';
 
 const TIER_NAME = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', super: 'Super rare' } as const;
 
@@ -43,6 +44,29 @@ function PartsByBone({ s, m }: { s: Skeleton; m: Museum }) {
         const cls = page && page.count > 0 ? (page.fit !== undefined ? ' is-fitted' : ' is-found') : '';
         return <span key={i} className={`dd-fm__part${cls}`} />;
       })}
+    </div>
+  );
+}
+
+/**
+ * James's painting of the whole skeleton, cut into its bones as strips from head to tail: bones fitted on show, bones found
+ * but not fitted yet are dim with a dashed edge, and bones still in the ground are dark. Nothing until the painting exists.
+ */
+function SkeletonPicture({ s, m }: { s: Skeleton; m: Museum }) {
+  const url = paintFile('fossils', s.id);
+  if (!url) return null;
+  return (
+    <div className="dd-fm__skel" aria-hidden="true">
+      <div className="dd-fm__frame">
+      <img src={url} alt="" loading="lazy" />
+      <div className="dd-fm__strips">
+        {Array.from({ length: s.bones }, (_, i) => {
+          const page = m[`${s.id}-${i + 1}`];
+          const state = page?.fit !== undefined ? 'on' : page && page.count > 0 ? 'found' : 'missing';
+          return <span key={i} className={`dd-fm__strip is-${state}`} />;
+        })}
+      </div>
+      </div>
     </div>
   );
 }
@@ -93,7 +117,9 @@ export function FossilMuseum({ player, backend, onPlayer }: { player: Player; ba
           if (found === 0 && s.from > reached) {
             return (
               <li key={s.id} className="dd-fm__card is-hidden">
-                <Sprite size={72} label="A skeleton not found yet" draw={(c) => drawBoneShape(c, 50, 50, 32, -0.5, '#000', '#000')} />
+                {paintFile('fossils', s.id)
+                  ? <img className="dd-fm__pic is-shadow" src={paintFile('fossils', s.id)} alt="A skeleton not found yet" loading="lazy" />
+                  : <Sprite size={72} label="A skeleton not found yet" draw={(c) => drawBoneShape(c, 50, 50, 32, -0.5, '#000', '#000')} />}
                 <h4 className="dd-fm__name">? ? ?</h4>
                 <p className="dd-small dd-soft">Found from bed {s.from - FIRST_BED + 1}</p>
               </li>
@@ -116,6 +142,7 @@ export function FossilMuseum({ player, backend, onPlayer }: { player: Player; ba
                 </div>
               </div>
               <p className="dd-small dd-fm__about">{s.about}</p>
+              <SkeletonPicture s={s} m={museum} />
               <PartsByBone s={s} m={museum} />
               <p className="dd-fm__frac" aria-label={`${fractionWords(fitted, s.bones)} of ${theName(s)}`}>{fractionWords(fitted, s.bones)} of {theName(s)}</p>
               <p className="dd-small">
@@ -137,7 +164,7 @@ export function FossilMuseum({ player, backend, onPlayer }: { player: Player; ba
           );
         })}
         <li className={`dd-fm__card dd-fm__card--ammonite${ammonites > 0 ? ' is-whole' : ' is-hidden'}`}>
-          <Sprite size={72} animate={ammonites > 0} label={ammonites > 0 ? 'Golden Ammonite' : 'A Golden Ammonite not found yet'} draw={(c, t) => drawAmmoniteShape(c, 50, 50, 26, t, ammonites === 0)} />
+          {paintFile('fossils', 'ammonite') ? <img className={`dd-fm__shell${ammonites > 0 ? '' : ' is-shadow'}`} src={paintFile('fossils', 'ammonite')} alt={ammonites > 0 ? 'Golden Ammonite' : 'A Golden Ammonite not found yet'} loading="lazy" /> : <Sprite size={72} animate={ammonites > 0} label={ammonites > 0 ? 'Golden Ammonite' : 'A Golden Ammonite not found yet'} draw={(c, t) => drawAmmoniteShape(c, 50, 50, 26, t, ammonites === 0)} />}
           <h4 className="dd-fm__name">{ammonites > 0 ? 'Golden Ammonite' : '? ? ?'}</h4>
           <p className="dd-small dd-soft">{ammonites > 0 ? `A shiny showpiece! Found ×${ammonites}.` : 'A shiny shell, 1 in 80 fossils. Keep digging!'}</p>
         </li>

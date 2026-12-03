@@ -685,3 +685,14 @@ img.dd-mb__cover { width: 96px; height: auto; }
   .dd-shoptabs:has(> .dd-shoptab:nth-child(3)) .dd-shoptab__name { font-size: 0.95rem; line-height: 1.1; text-align: center; }
   .dd-shoptabs:has(> .dd-shoptab:nth-child(3)) .dd-shoptab__about { display: none; }
 }
+/* Fossil Museum paintings: the whole skeleton, cut into its bones as strips from head to tail. */
+.dd-fm__skel { display: flex; justify-content: center; }
+.dd-fm__frame { position: relative; display: inline-block; max-width: 100%; }
+.dd-fm__frame img { display: block; max-width: 100%; max-height: 170px; }
+.dd-fm__strips { position: absolute; inset: 0; display: flex; pointer-events: none; }
+.dd-fm__strip { flex: 1; }
+.dd-fm__strip.is-missing { background: rgba(14, 9, 4, 0.82); }
+.dd-fm__strip.is-found { background: rgba(14, 9, 4, 0.45); outline: 2px dashed rgba(255, 230, 170, 0.6); outline-offset: -3px; }
+.dd-fm__pic { width: 100%; max-height: 110px; object-fit: contain; }
+.dd-fm__shell { width: 88px; height: 88px; object-fit: contain; }
+.dd-fm__pic.is-shadow, .dd-fm__shell.is-shadow { filter: brightness(0) opacity(0.5); }
