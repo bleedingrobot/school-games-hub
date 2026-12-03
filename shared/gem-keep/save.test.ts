@@ -26,7 +26,8 @@ describe('Gem Keep answers are marked by the server', () => {
     for (const multipleChoice of [false, true]) {
     const random = seeded(multipleChoice ? 7 : 3);
     for (const skill of built) {
-      for (const division of [true, false]) {
+      // Division on or off only changes skills that hold division facts; every other skill asks the same either way.
+      for (const division of skill.keys.some((k) => k.startsWith('div:')) ? [true, false] : [true]) {
         const pack = showingPack(makeFocusPack([], parseFocus({ source: 'student', skills: [skill.id], onlyThese: true }), { division }, random));
         const answers: ShownAnswer[] = [];
         pack.onAnswer((a) => answers.push(a));

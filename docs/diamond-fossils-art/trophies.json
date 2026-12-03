@@ -4,7 +4,8 @@
   "style": "epic",
   "seed_by": "name",
   "styles": {
-    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. "
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "hall": "Luminous painterly illustration of an empty place, rich saturated colour, deep midnight-blue night tones with warm golden lamplight, wide and calm, no text, no letters, no numbers. "
   },
   "inbox": "~/dragon-art-inbox/diamond-fossils-trophies",
   "picks": "docs/diamond-fossils-art/trophy-picks.json",
@@ -51,7 +52,8 @@
     },
     {
       "name": "fossil-museum",
-      "prompt": "A grand museum hall at night with a huge complete dinosaur skeleton standing in the middle under a glass dome, moonlight and warm lamps shining on it, golden sparkles in the air, polished marble floor, deep blue night background.",
+      "style": "hall",
+      "prompt": "An empty museum hall at night, nobody there. In the middle a huge complete dinosaur skeleton of pale cream bones stands on a low stone plinth, under a tall round glass dome with blue moonlight pouring down onto it. Tall stone pillars line the walls with warm brass lamps glowing on them, golden dust sparkles drift in the air, and a polished marble floor shines with the lamps' reflections. The only thing in the hall is the skeleton.",
       "size": [
         1024,
         1024
