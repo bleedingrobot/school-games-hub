@@ -7,6 +7,7 @@ import { } from '../../shared/space/random';
 import { } from '../../shared/maths/skillPacks/generated';
 import { inSentence, QuestionModal } from './QuestionModal';
 import { setHelpSink } from './questionLog';
+import { choiceLines, questionLine } from './readAloud';
 import { setFeedbackSink } from './questionFeedback';
 
 const question = (extra: Partial<Question> = {}): Question => ({
@@ -31,7 +32,8 @@ function setup(q = question(), timeScale = 0) {
 }
 
 describe('question box', () => {
-  it('reads the question aloud with the device voice when Hear it is tapped (James, 4 Dec 2026)', async () => {
+  it('works by tapping the number pad or the keyboard, and reads the question aloud', async () => {
+    // Hear it reads the question with the device voice (James, 4 Dec 2026).
     const said: string[] = [];
     vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
     vi.stubGlobal('speechSynthesis', { cancel: () => {}, speak: (u: { text: string }) => said.push(u.text) });
@@ -39,13 +41,15 @@ describe('question box', () => {
       setup();
       await userEvent.setup().click(screen.getByRole('button', { name: 'Hear the question' }));
       expect(said).toEqual(['7 times 8 equals what?']);
+      // The instruction is added only when the line isn't a question; word choices are read, picture ones never.
+      expect(questionLine({ parts: ['0.5'], spoken: '0 point 5 as a fraction', prompt: 'Write it as a fraction.' })).toBe('0 point 5 as a fraction. Write it as a fraction.');
+      expect(questionLine({ parts: ['After 3 comes ?'], spoken: 'What number comes after 3?', prompt: 'What number comes next?' })).toBe('What number comes after 3?');
+      expect(choiceLines({ parts: [], choiceLabels: ['Tuesday', 'Monday', '3/4', '4th'] })).toEqual(['Tuesday.', 'Monday.', '3 quarters.', '4th.']);
+      expect(choiceLines({ parts: [], choiceLabels: ['🐱', '🐶', '🐟', '🐦'] })).toEqual([]);
     } finally {
       vi.unstubAllGlobals();
       cleanup();
     }
-  });
-
-  it('works by tapping the number pad or the keyboard', async () => {
     // A lone "a" between words is the word, not algebra (James, 3 Dec 2026: "Untie a bundle").
     expect([inSentence(['Untie', 'a', 'bundle'], 1), inSentence(['3a', '+', 'a', '=', '?a'], 2), inSentence(['A', '=', '?'], 0)]).toEqual([true, false, false]);
     const user = userEvent.setup();
