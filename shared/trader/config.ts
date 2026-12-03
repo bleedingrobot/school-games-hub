@@ -276,7 +276,7 @@ export type SpecialId = (typeof SPECIALS)[number]['id'];
 export const SPECIAL_MIN_TECH = 5;
 
 /** The bounty board (F.6): wanted pirates pay this many times their tier's bounty. */
-export const WANTED_BOUNTY_MULT = 3;
+export const WANTED_BOUNTY_MULT = 10;
 /** Chance (percent) a wanted pirate is met on a jump to where they were last seen, or within WANTED_NEAR squares of it. */
 export const WANTED_AT_PCT = 50;
 export const WANTED_NEAR_PCT = 15;

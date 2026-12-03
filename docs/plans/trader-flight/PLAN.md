@@ -89,7 +89,7 @@ They come off with the escape pod, like tank expanders. Icons need painting.
 ### F.6 Rust-Beard phases and the bounty board
 
 - **Rust-Beard in 3 phases** (his quest fight and his Hero quest wave fight): 1. shields up, dodge his volleys; 2. engines exposed, banked charges do double damage; 3. last stand, two scrappy raiders join. His entrance (`QuestFx.tsx`) plays before phase 1. Still gentle: losing takes nothing.
-- **Bounty board:** a board at stations lists 3 named pirates (from `PIRATE_NAMES`, with a painted wanted poster each), each with their own pattern and a bounty about 3x their tier's. They turn up on jumps near where the board says they were last seen. New board each week.
+- **Bounty board:** a board at stations lists 3 named pirates (from `PIRATE_NAMES`, with a painted wanted poster each), each with their own pattern and a bounty 10x their tier's (James, 3 Dec 2026; first built at 3x). They turn up on jumps near where the board says they were last seen. New board each week.
 
 ## 5. Art, music and voice
 
@@ -118,5 +118,5 @@ Choices made while building, so a later thread doesn't redo them:
 - **Top-ups and the boost are their own requests** (`fight` moves `bank` and `boost`), answered in the shared question box while the scene runs at 0.15x behind it. A fight's whole store is at most the capacitor size plus 3 top-ups.
 - **One report ends a real-time fight** (`fight` move `live`): the events in order (`h` hit, `b` beam, `m` missile, `e` EMP, `d` decoy), damage taken, and the chase if fled. `settleLive` caps hits by the fire rate, beams by the charges and their 1.5 s gap, and floors damage taken at 40% of the shots fired (decoy takes the biggest out). Maths off: every charge is full.
 - **Rust-Beard's phases follow his hull** (`bossPhase`): above 2/3 auto-fire does half, 1/3 to 2/3 beams do double, below 1/3 his two raiders' shots start. Still gentle.
-- **Bounty board**: one wanted pirate per tier each week (`bountyBoard` from the galaxy seed and `day / 7`), met 50% at the planet last seen and 15% within 4 squares; caught ones are kept in `game.bounties` for the week. Bounty is 3x the tier's, paid by `settleFight`.
+- **Bounty board**: one wanted pirate per tier each week (`bountyBoard` from the galaxy seed and `day / 7`), met 50% at the planet last seen and 15% within 4 squares; caught ones are kept in `game.bounties` for the week. Bounty is 10x the tier's (raised from 3x when James said it looked small), paid by `settleFight`.
 - `QUESTIONS_PER_DAY` went from 40 to 45.
