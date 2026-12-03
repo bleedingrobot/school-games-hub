@@ -69,8 +69,8 @@ forget.
 | g | Help me card for every question shape, starting from the picture's help, ending on a question, never the answer | `shared/maths/help/<topic>.ts` (signs/angles/units: `hint.ts` `helpKind`) | `help.test.ts` |
 | h | Question picture where one helps (fractions, arrays, shapes) | `shared/maths/pictures/rules.ts` + the skill in `pictures.test.ts` `SKILLS` | only if listed |
 | i | New figure kind (angle, clock …) | `shared/maths/figure.ts` `FIGURE_KINDS` + `src/maths/Figure.tsx` | figure silently dropped by the server |
-| j | Progress markers row, in ladder order, label = the ladder label | `shared/report/ladder-markers.json` | `ladderMarkers.test.ts` |
-| k | Pupils' What's new line | `src/news/hubNews.ts` | nothing (do it anyway) |
+| j | Progress markers row, in ladder order, label = the ladder label | `shared/report/ladder-markers.json` | `ladderMarkers.test.ts`; `src/markers/Markers.test.tsx` counts the steps on MA.Y4.3 (update it if a new row links there) |
+| k | Pupils' What's new line, 90 letters or fewer | `src/news/hubNews.ts` | `WhatsNew.test.tsx` checks the length only |
 
 **A new year below Year 5** (Year 4 is next, `docs/plans/ladder-y4/PLAN.md`): widen `LadderSkill.year` in `ladder.ts`, and in the
 tag migration widen `maths_content_years`' year check (it takes 5-8). The year-tag test already takes any year 1-8.

@@ -88,3 +88,29 @@ Notes for James's choice:
 James taps Yes, No or Maybe per skill on the picks page https://claude.ai/artifact/RUu5UnQGKdMdFWESqEMagZ (source `picker.html` here). Read
 them with ArtifactData `list`, collection `picks` (doc id = skill id, fields `choice`, `comment`). Copy each answer into this
 section, then build only what he says go to.
+
+Picks (26 Nov 2026 NZ):
+- **Yes (11):** place-10000, compare-10000, count-4digit, count-25-50, times-0-1, tenths-compare, fraction-compare-same,
+  fraction-add-same, money-y4, turns-degrees, clock-minute
+- **Maybe (7):** double-half-big ("only nice tidy numbers - easy"), metric-mixed ("keep it easy and tidy"), open-sentences
+  ("needs to be very easy questions"), pattern-times ("keep them easy"), polygon-sides ("yes with lots of help"),
+  time-days-weeks ("very easy with good help"), time-past-to ("yes but with really good help")
+- **No (2):** count-back, divide-2digit
+
+4 Dec 2026 NZ James chose "Yes + Maybes, easy versions": build all 18.
+
+## 6. Built (4 Dec 2026 NZ)
+
+The first build on the process in docs/game-guide/ladder-skills.md. Three cards, gathered by shared/maths/skillPacks/y6.ts (rows carry
+`year: 4`, slot in by `after`, out of the warm-up); oracles and pick checks in shared/maths/y4/; Help me cards at the front of
+shared/maths/help/number.ts, fractions.ts and measure.ts.
+
+| Card | Skills (after) | Keys |
+|---|---|---|
+| y4Number.ts | times-0-1 (after `tables-10`); count-25-50, double-half-big (chain after `bonds-100`); pattern-times (after `tables-4`); place-10000, compare-10000, count-4digit, open-sentences (chain after `bonds-1000`) | zero4: skip4: dh4: pat4: pv4: big4: cnt4: open4: |
+| y4Fraction.ts | money-y4 (after `round-10-100`); fraction-compare-same, fraction-add-same (chain after `fraction-bonds`); tenths-compare (after `tenths`) | cash4: fc4: fa4: tc4: |
+| y4Measure.ts | time-days-weeks, metric-mixed, turns-degrees, polygon-sides (chain after `tables-7`); clock-minute, time-past-to (chain after `clock-read`) | days4: mix4: turn4: poly4: clk4: pt4: |
+
+Easy versions: no carrying in counting, doubles and halves of tidy numbers, tripling only 1, 3, 9, ?, whole dollars, hundreds of
+mL and g, take-away fractions that end under a whole. "True or false" is "Which one is true?" of four sums (every pick has four
+choices). Year tags: migration 20261204062116 (the table now takes 4 to 8). What's new: `ladder-year4-2026-12-04`.
