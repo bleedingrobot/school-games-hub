@@ -1,0 +1,66 @@
+{
+  "game": "diamond-rare-bones-trophies",
+  "filename_prefix": "diamond-rare-bones/trophy",
+  "style": "epic",
+  "seed_by": "name",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-rare-bones-trophies",
+  "picks": "docs/diamond-rare-bones-art/trophy-picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "rare-bone-book-trophy-bronze",
+      "prompt": "A trophy shaped like an open storybook standing on a pedestal, a fossil claw and a fossil egg resting on its open pages, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and just a few small sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "rare-bone-book-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "rare-bone-book-trophy-silver",
+      "prompt": "A trophy shaped like an open storybook standing on a pedestal, a fossil claw and a fossil egg resting on its open pages, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "rare-bone-book-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "rare-bone-book-trophy-gold",
+      "prompt": "A trophy shaped like an open storybook standing on a pedestal, a fossil claw and a fossil egg resting on its open pages, made of dazzling polished gold, richly ornate, brilliant golden light and big bright sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "rare-bone-book-trophy-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "lily-white-bone",
+      "prompt": "One pure white glowing bone floating above a dark rocky dig site at night, pale silvery-white light pouring from it, soft white lily petals drifting in the air around it, deep blue night background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "lily-white-bone",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

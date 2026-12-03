@@ -1,0 +1,110 @@
+{
+  "game": "diamond-rare-bones",
+  "filename_prefix": "diamond-rare-bones/img",
+  "style": "story",
+  "seed_by": "name",
+  "styles": {
+    "story": "Rich storybook game painting, warm glowing light, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, no text, no letters. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-rare-bones",
+  "picks": "docs/diamond-rare-bones-art/picks.json",
+  "art_dir": "src/games/diamond/art/paint",
+  "pictures": [
+    {
+      "name": "find-moaEgg",
+      "prompt": "One huge pale cream fossil egg, oval and speckled with tiny brown spots, with a few fine cracks and specks of dirt. Only the egg, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "moaEgg",
+      "max": 256
+    },
+    {
+      "name": "find-footprint",
+      "prompt": "One flat grey stone slab with a big three-toed dinosaur footprint pressed deep into it, seen from straight above. Only the stone slab, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "footprint",
+      "max": 256
+    },
+    {
+      "name": "find-trilobite",
+      "prompt": "One fossil trilobite, an oval sea bug with a rounded head, a ridged body in three long lobes and a small tail, grey-brown stone with fine ridges, seen from above. Only the fossil, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "trilobite",
+      "max": 256
+    },
+    {
+      "name": "find-amberMosquito",
+      "prompt": "One glowing piece of honey-orange amber, smooth and see-through, with a tiny mosquito trapped inside it. Only the amber, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "amberMosquito",
+      "max": 256
+    },
+    {
+      "name": "find-raptorClaw",
+      "prompt": "One large curved fossil dinosaur claw, sharp and hooked like a sickle, cream and dark brown bone. Only the claw, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "raptorClaw",
+      "max": 256
+    },
+    {
+      "name": "find-pteroSkull",
+      "prompt": "One fossil skull of a pterosaur, long thin pointed beak, a tall bony crest on the back of the head, big round eye hole, cream and brown bone, seen from the side. Only the skull, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "pteroSkull",
+      "max": 256
+    },
+    {
+      "name": "find-crystalFern",
+      "prompt": "One fern leaf fossil turned to sparkling pale blue and violet crystal, every little leaflet glittering, set in a thin slice of stone. Only the fossil, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "crystalFern",
+      "max": 256
+    },
+    {
+      "name": "find-lilyWhite",
+      "prompt": "One perfect pure white bone glowing softly with a pale silvery-white light, smooth and shining like moonlight, with a faint shimmer around it. Only the bone, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "lilyWhite",
+      "max": 256
+    }
+  ]
+}
