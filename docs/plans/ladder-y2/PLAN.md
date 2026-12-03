@@ -101,6 +101,21 @@ His comments (build to these):
 - repeat-pattern: "10 is too far, just do last one plus 2 or 3" (ask the next item, or 2 or 3 past the end; no 10th)
 - story-20: "Keep the numbers tidy, 10s and 5s" (read as: tidy numbers, adding tens and fives)
 
-## 6. Built
+## 6. Built (4 Dec 2026 NZ)
 
-Not built.
+All 17, James's "Yes + Maybe, easy" (decision card 4 Dec). Three cards gathered by shared/maths/skillPacks/y6.ts (rows carry
+`year: 2`, out of the warm-up); oracles and pick checks in shared/maths/y2/; Help me in shared/maths/help/y2*.ts (tried before
+every other helper, except missing-20's, which goes last because its sums look like older ones).
+
+| Card | Skills (after) | Keys |
+|---|---|---|
+| y2Number.ts | add-three (after `dbl-half-20`); add-tens-ones (after `count-on`), numbers-120, compare-120, say-numbers, odd-even-120, missing-20, story-20, repeat-pattern (a chain) | add32: tens2: num2: cmp2: say2: odd2: miss2: story2: rep2: |
+| y2Measure.ts | coins-notes, clock-quarters, months-seasons, time-units-y2 (chain on from repeat-pattern) | coin2: note2: clk2: mon2: tim2: |
+| y2Fraction.ts | name-fractions, fraction-compare-small, half-quarter-of, shape-names-y2 (chain on from time-units-y2) | fname2: fcmp2: fof2: shape2: |
+
+Differences from the picks page: every tap question has four choices (the test needs four), so "16 > 60: true or false?" is
+"Which one is true?" of four, "Is 47 odd or even?" is "Tap the odd one", and "½ or ¼?" is "the smallest/biggest of four".
+No "set of apples" fraction type (no figure draws a set without giving the answer). New figures: `oval` and `semicircle`
+shapes and a `solid` kind (cone, pyramid, cylinder, cube, sphere, cuboid) in shared/maths/figure.ts + src/maths/Figure.tsx;
+Year 1's word-only solids can use it later. Question picture for half/third/quarter of a group (`groupShare` rule).
+Year tags: migration 20261204070246 (table takes 1-8). What's new: `ladder-year2-2026-12-04`.

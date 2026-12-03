@@ -298,7 +298,7 @@ function hundred(q: HelpQuestion, p: Extract<Picture, { kind: 'hundred' }>): Hel
   const s = sum(q);
   if (!s) return null;
   if (s.c === 1 || s.a === 1) {
-    return card('hundred', 'What is left of 100', `${squares(n)} shaded out of 100. Each square is 0.01.`,
+    return card('hundred', 'What is left of 100', `${squares(n)} shaded out of 100. Each square is one hundredth.`,
       s.a === 1 ? `1 whole is 100 squares, so the white squares are 100 − ${n} = ?` : `The white squares are what is left of the 100: 100 − ${n} = ?`,
       'Write that many hundredths as a decimal: ?');
   }

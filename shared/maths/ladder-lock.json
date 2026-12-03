@@ -259,6 +259,19 @@
    ]
   },
   {
+   "id": "add-three",
+   "stage": "place-value",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "add32:pair10",
+    "add32:small"
+   ]
+  },
+  {
    "id": "skip-10",
    "stage": "early-facts",
    "year": null,
@@ -1636,6 +1649,229 @@
     "counton:7+1",
     "counton:8+1",
     "counton:9+1"
+   ]
+  },
+  {
+   "id": "add-tens-ones",
+   "stage": "place-value",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "tens2:add-tens",
+    "tens2:sub-tens",
+    "tens2:ones"
+   ]
+  },
+  {
+   "id": "numbers-120",
+   "stage": "place-value",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "num2:hundred-plus",
+    "num2:parts",
+    "num2:next"
+   ]
+  },
+  {
+   "id": "compare-120",
+   "stage": "place-value",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cmp2:biggest",
+    "cmp2:smallest",
+    "cmp2:truefalse"
+   ]
+  },
+  {
+   "id": "say-numbers",
+   "stage": "place-value",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "say2:tap",
+    "say2:hundred"
+   ]
+  },
+  {
+   "id": "odd-even-120",
+   "stage": "place-value",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "odd2:which",
+    "odd2:tap-even"
+   ]
+  },
+  {
+   "id": "missing-20",
+   "stage": "algebra",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "miss2:add",
+    "miss2:sub",
+    "miss2:div"
+   ]
+  },
+  {
+   "id": "story-20",
+   "stage": "algebra",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "story2:two-step"
+   ],
+   "keys": [
+    "story2:one-step",
+    "story2:two-step"
+   ]
+  },
+  {
+   "id": "repeat-pattern",
+   "stage": "algebra",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "rep2:next",
+    "rep2:ahead",
+    "rep2:unit"
+   ]
+  },
+  {
+   "id": "coins-notes",
+   "stage": "place-value",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "coin2:most",
+    "coin2:same",
+    "note2:add",
+    "coin2:in-dollar"
+   ]
+  },
+  {
+   "id": "clock-quarters",
+   "stage": "measurement-geometry",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "clk2:read",
+    "clk2:say"
+   ]
+  },
+  {
+   "id": "months-seasons",
+   "stage": "measurement-geometry",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "mon2:after",
+    "mon2:before",
+    "mon2:nth",
+    "mon2:season"
+   ]
+  },
+  {
+   "id": "time-units-y2",
+   "stage": "measurement-geometry",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "tim2:fact",
+    "tim2:longer"
+   ]
+  },
+  {
+   "id": "name-fractions",
+   "stage": "fractions-decimals-percentages",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "fname2:shape",
+    "fname2:word",
+    "fname2:left"
+   ]
+  },
+  {
+   "id": "fraction-compare-small",
+   "stage": "fractions-decimals-percentages",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "fcmp2:unit",
+    "fcmp2:same",
+    "fcmp2:half"
+   ]
+  },
+  {
+   "id": "half-quarter-of",
+   "stage": "fractions-decimals-percentages",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "fof2:half",
+    "fof2:quarter",
+    "fof2:third",
+    "fof2:whole"
+   ]
+  },
+  {
+   "id": "shape-names-y2",
+   "stage": "measurement-geometry",
+   "year": 2,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "shape2:flat",
+    "shape2:solid"
    ]
   },
   {
