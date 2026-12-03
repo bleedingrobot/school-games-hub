@@ -17,7 +17,7 @@ describe('sides and turns', () => {
 
 
 describe('refereeing', () => {
-  it('ends a chess game by the rules and says who won', () => {
+  it('ends a chess game by the rules and says who won, checks a next move, and refuses one after the end', () => {
     expect(replayGame('chess', ['f2f3', 'e7e5', 'g2g4', 'd8h4'])).toEqual({
       ok: true,
       toMove: 'first',
@@ -25,9 +25,7 @@ describe('refereeing', () => {
     });
     const repeat = ['g1f3', 'g8f6', 'f3g1', 'f6g8', 'g1f3', 'g8f6', 'f3g1', 'f6g8'];
     expect(replayGame('chess', repeat)).toMatchObject({ ended: { winner: null, reason: 'threefold-repetition' } });
-  });
-
-  it('checks a next move, and refuses one after the game has ended', () => {
+    // Checks a next move, and refuses one after the game has ended.
     expect(checkMove('chess', [], 'e2e4')).toBe('e2e4');
     expect(checkMove('chess', [], 'e2e5')).toBeNull();
     expect(checkMove('chess', ['f2f3', 'e7e5', 'g2g4', 'd8h4'], 'e2e4')).toBeNull();

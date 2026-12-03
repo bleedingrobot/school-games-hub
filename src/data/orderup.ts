@@ -2,8 +2,8 @@
  * Order Up!'s talking to the server (docs/ORDERUP-PLAN.md). The `orderup` server function keeps the pupil's place, makes each
  * set of bags and replays every bag. The teacher's parts are at the foot.
  */
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
 import { supabase } from '../lib/supabase';
+import { askGameFunction } from '../lib/gameFunction';
 import { fromServer, type OrderUpBackend } from '../games/orderup/backend';
 import { HELP_SETTINGS, type HelpSetting } from '../../shared/orderup/server';
 import { readSettings } from './classSettings';
@@ -12,27 +12,7 @@ import { forgetSettings } from './settingsMemory';
 
 /** The real school server. */
 export const liveOrderUp: OrderUpBackend = fromServer(async (body) => {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  if (!token) return { status: 401, body: { error: 'Please sign in again.' } };
-  let response: Response;
-  try {
-    response = await fetch(`${SUPABASE_URL}/functions/v1/orderup`, {
-      method: 'POST',
-      signal: AbortSignal.timeout(12_000),
-      headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    return { status: 503, body: { error: 'The diner couldn’t be reached. Check the internet and try again.' } };
-  }
-  let parsed: Record<string, unknown> = {};
-  try {
-    parsed = (await response.json()) as Record<string, unknown>;
-  } catch {
-    // An empty or broken reply: the status still says what happened.
-  }
-  return { status: response.status, body: parsed };
+  return askGameFunction('orderup', body, 'The diner couldn’t be reached. Check the internet and try again.');
 });
 
 // ---------------------------------------------------------------- the teacher's parts

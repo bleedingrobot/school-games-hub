@@ -47,8 +47,8 @@ play screen, the one-off teacher pages.
   per run start, Marble Rush twice. Dragon Maths, Clan Quest and Maths Monsters keep their turn rules in the database.
   Guide note: a game with daily turns gets a line in UNLIMITED_GAMES, reads its day with `turnDay`, counts with
   `turnsLeft`, and reads settings with `settingsReader`.
-- 5: server half PR open: `supabase/functions/_shared/admin.ts` holds `serverKey()`, the one `admin` connection and
-  `rpcCaller(game)` (the "its answer, or 'busy'" call); all 46 entry.ts files use it (−777 lines). Browser half next:
+- 5: server half LIVE 4 Dec 2026 NZ (PR #1185): `supabase/functions/_shared/admin.ts` holds `serverKey()`, the one `admin` connection and
+  `rpcCaller(game)` (the "its answer, or 'busy'" call); all 46 entry.ts files use it (−777 lines). Browser half PR open:
   `src/lib/gameFunction.ts` `callGameFunction(name, body)` / `askGameFunction(name, body, offline)` for the 24 games whose
   request block was the same copy (the 17 junior and newer games, Circuit, Goblin Storm, Iron Thunder, Smash Quest, Diamond
   Drop, Star Trader, Archery). The ~25 older data files whose blocks differ (queues, retries, Response objects) are left.

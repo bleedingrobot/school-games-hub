@@ -3,8 +3,8 @@
  * each challenge from their maths records and replays it. The preview uses the browser-only trial instead (trialBackend
  * in src/games/robin/backend.ts). The teacher's parts are at the foot.
  */
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
 import { supabase } from '../lib/supabase';
+import { askGameFunction } from '../lib/gameFunction';
 import { fromServer, type RobinBackend } from '../games/robin/backend';
 import type { HelpSetting } from '../../shared/kit/help';
 import type { HelpLevel, Step } from '../../shared/robin/config';
@@ -17,27 +17,7 @@ import { juniorClass } from './juniorClasses';
 
 /** The real school server. */
 export const liveRobin: RobinBackend = fromServer(async (body) => {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  if (!token) return { status: 401, body: { error: 'Please sign in again.' } };
-  let response: Response;
-  try {
-    response = await fetch(`${SUPABASE_URL}/functions/v1/robin`, {
-      method: 'POST',
-      signal: AbortSignal.timeout(12_000),
-      headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    return { status: 503, body: { error: 'The berry basket couldn’t be reached. Check the internet and try again.' } };
-  }
-  let parsed: Record<string, unknown> = {};
-  try {
-    parsed = (await response.json()) as Record<string, unknown>;
-  } catch {
-    // An empty or broken reply: the status still says what happened.
-  }
-  return { status: response.status, body: parsed };
+  return askGameFunction('robin', body, 'The berry basket couldn’t be reached. Check the internet and try again.');
 });
 
 // ---------------------------------------------------------------- the teacher's parts

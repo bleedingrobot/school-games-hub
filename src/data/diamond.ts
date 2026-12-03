@@ -3,7 +3,7 @@
  * pupil's progress and replays every level; the Hall and the teacher's lines are read straight from the database.
  * The preview uses the browser-only trial instead (src/games/diamond/trialBackend.ts).
  */
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
+import { callGameFunction } from '../lib/gameFunction';
 import { supabase } from '../lib/supabase';
 import { fromServer, type DiamondBackend, type HallRow } from '../games/diamond/backend';
 import { readSettings } from './classSettings';
@@ -13,27 +13,10 @@ import { forgetSettings } from './settingsMemory';
 /** The real school server. */
 export const liveDiamond: DiamondBackend = fromServer(
   async (body) => {
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token;
-    if (!token) return { status: 401, body: { error: 'Please sign in again.' } };
-    let response: Response;
-    try {
-      response = await fetch(`${SUPABASE_URL}/functions/v1/diamond`, {
-        method: 'POST',
-        signal: AbortSignal.timeout(12_000),
-        headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-    } catch {
-      throw new Error('The mine couldn’t be reached. Check the internet and try again.');
-    }
-    let parsed: Record<string, unknown> = {};
-    try {
-      parsed = (await response.json()) as Record<string, unknown>;
-    } catch {
-      // An empty or broken reply: the status still says what happened.
-    }
-    return { status: response.status, body: parsed };
+    const reply = await callGameFunction('diamond', body);
+    if (reply === 'signed-out') return { status: 401, body: { error: 'Please sign in again.' } };
+    if (reply === 'unreachable') throw new Error('The mine couldn’t be reached. Check the internet and try again.');
+    return reply;
   },
   async () => {
     const { data, error } = await supabase.rpc('diamond_hall');
