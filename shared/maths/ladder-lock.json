@@ -1743,6 +1743,62 @@
    ]
   },
   {
+   "id": "place-1000",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "pv3:worth",
+    "pv3:make",
+    "pv3:split"
+   ]
+  },
+  {
+   "id": "compare-1000",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cmp3:biggest",
+    "cmp3:smallest",
+    "cmp3:true"
+   ]
+  },
+  {
+   "id": "count-10-100",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cnt3:more",
+    "cnt3:less",
+    "cnt3:next"
+   ]
+  },
+  {
+   "id": "odd-even-1000",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "oe3:even",
+    "oe3:odd",
+    "oe3:next"
+   ]
+  },
+  {
    "id": "bonds-100",
    "stage": "place-value",
    "year": null,
@@ -1785,6 +1841,53 @@
    ]
   },
   {
+   "id": "facts-hundreds",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "fh3:add",
+    "fh3:take",
+    "fh3:missing",
+    "fh3:cross"
+   ]
+  },
+  {
+   "id": "add-sub-1000",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "as3:two"
+   ],
+   "keys": [
+    "as3:ones",
+    "as3:tens",
+    "as3:hundreds",
+    "as3:two"
+   ]
+  },
+  {
+   "id": "missing-y3",
+   "stage": "algebra",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "miss3:add",
+    "miss3:take",
+    "miss3:times",
+    "miss3:true"
+   ]
+  },
+  {
    "id": "tables-3",
    "stage": "times-tables",
    "year": null,
@@ -1814,6 +1917,33 @@
     "div:30/3",
     "div:33/3",
     "div:36/3"
+   ]
+  },
+  {
+   "id": "count-back-y3",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "back3:twos",
+    "back3:threes"
+   ]
+  },
+  {
+   "id": "pattern-y3",
+   "stage": "algebra",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "pat3:up",
+    "pat3:down",
+    "pat3:gap"
    ]
   },
   {
@@ -1923,6 +2053,19 @@
     "cash4:times",
     "cash4:change",
     "cash4:coins"
+   ]
+  },
+  {
+   "id": "estimate-y3",
+   "stage": "rounding",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": true,
+   "slow": [],
+   "keys": [
+    "est3:add",
+    "est3:take"
    ]
   },
   {
