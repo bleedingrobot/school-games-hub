@@ -13,6 +13,7 @@ import { getAssessment, modeIn, partLabel, tableBoxIds, type PartRef, type Selec
 import { blankParts, isChoiceCard, paperParts, partDone, shuffledOptions, sittingParts, type PartAnswer } from '../../shared/assessments/sitting';
 import type { AnswerBox, Assessment, Part, PartMode } from '../../shared/assessments/types';
 import { useAuth } from '../auth/AuthContext';
+import { pollEvery } from '../lib/calls';
 import { fetchMine, handIn, saveAnswer, type PupilState, type SaveResult } from './data';
 import { Diagram } from './diagrams';
 import { TableView, tableHasBoxes } from './parts';
@@ -148,10 +149,11 @@ export function PupilSitting() {
   }, [loaded, current, react]);
   useEffect(() => {
     if (!loaded || closed || screen.kind === 'done') return;
-    const id = window.setInterval(() => {
-      if (!pending.current.size) void saveAnswer(loaded.id, null, null, atPart.current).then(react, () => undefined);
-    }, HEARTBEAT_MS);
-    return () => window.clearInterval(id);
+    // On pollEvery (src/lib/calls.ts): the next beat waits for the last one's answer, and rests longer after a failure.
+    return pollEvery(HEARTBEAT_MS, async () => {
+      if (pending.current.size) return;
+      react(await saveAnswer(loaded.id, null, null, atPart.current));
+    }, { now: false, onlyWhenShowing: false });
   }, [loaded, closed, screen.kind, react]);
   // Leaving the tab (iPad home button, Chromebook lid): save now.
   useEffect(() => {

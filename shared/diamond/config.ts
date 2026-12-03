@@ -350,6 +350,7 @@ export type AchievementMeasure = 'diamond_found' | 'diamond_stars' | 'diamond_ki
 export type RareMeasure = 'diamond_rare_kinds' | 'diamond_rare_total' | 'diamond_phoenix';
 export type MonsterMeasure = 'diamond_monster_kinds' | 'diamond_monster_total' | 'diamond_monster_shiny' | 'diamond_monster_giant' | 'diamond_monster_ultra';
 export type FossilMeasure = 'diamond_fossil_bones' | 'diamond_fossil_skeletons' | 'diamond_fossil_half' | 'diamond_fossil_ammonite' | 'diamond_fossil_megalodon';
+export type FindMeasure = 'diamond_find_kinds' | 'diamond_find_lily';
 export interface WorkshopItem {
   id: string;
   name: string;
@@ -401,6 +402,11 @@ export const ACHIEVEMENTS = [
   { id: 'diamond-fossil-ammonite', name: 'Golden Ammonite', emoji: '🐚', measure: 'diamond_fossil_ammonite', goal: 1, for: 'Dig up a Golden Ammonite' },
   { id: 'diamond-fossil-megalodon', name: 'Megalodon!', emoji: '🦈', measure: 'diamond_fossil_megalodon', goal: 1, for: 'Bring up a Megalodon bone' },
   { id: 'diamond-fossil-museum', name: 'Full Museum: all 12', emoji: '🏆', measure: 'diamond_fossil_skeletons', goal: 12, for: 'Finish all 12 skeletons' },
+  // Rare Bone Book (docs/DIAMOND-RARE-BONES-PLAN.md): kept for good.
+  { id: 'diamond-find-first', name: 'Lucky Dig', emoji: '🥚', measure: 'diamond_find_kinds', goal: 1, for: 'Dig up your first rare find' },
+  { id: 'diamond-find-hunter', name: 'Rare Bone Hunter: 4 finds', emoji: '🔍', measure: 'diamond_find_kinds', goal: 4, for: 'Dig up 4 different rare finds' },
+  { id: 'diamond-find-book', name: 'Full Rare Bone Book: all 8', emoji: '📕', measure: 'diamond_find_kinds', goal: 8, for: 'Dig up all 8 rare finds' },
+  { id: 'diamond-find-lily', name: 'Lily White Finder', emoji: '🤍', measure: 'diamond_find_lily', goal: 1, for: 'Dig up the Lily White Bone (1 in 200 goes!)' },
 ] as const;
 /** Fossil Museum trophy steps: whole skeletons for bronze, silver and gold. */
 export const FOSSIL_CUP_STEPS = [3, 8, 12] as const;

@@ -5,7 +5,7 @@
  * (James, 4 Dec 2026). The skeletons, the tiers, how often each turns up, how often a bone cracks, the beds' goals, the
  * Museum's sums and the Fit the bone questions all live here.
  */
-import { FOSSIL_TIERS, LAST_BED, levelSpec, type BedGoal, type FossilTier, type Weight } from './config';
+import { FIRST_BED, FOSSIL_TIERS, LAST_BED, levelSpec, type BedGoal, type FossilTier, type Weight } from './config';
 import type { Random } from './random';
 
 export interface Skeleton {
@@ -87,6 +87,8 @@ export interface Fossil {
   tier: FossilTier;
   /** Bed 10's deep Megalodon bone (heavier, cracks twice). */
   deep?: true;
+  /** A Rare Bone Book find (bone is its id). */
+  find?: true;
 }
 
 /** The skeletons that can turn up in a bed. */
@@ -129,6 +131,8 @@ export function rollFossil(rng: Random, level: number, forced?: FossilTier): Fos
 /** The rule for a fossil in the ground. */
 export function fossilRule(f: Fossil): { crack: number; weight: Weight; coins: number; r: number } {
   if (f.bone === AMMONITE) return AMMONITE_RULE;
+  const find = findOf(f.bone);
+  if (find) return find;
   if (f.deep) return { crack: 1, weight: MEGALODON_DEEP.weight, coins: MEGALODON_DEEP.coins, r: MEGALODON_DEEP.r };
   return FOSSIL_RULES[f.tier];
 }
@@ -258,3 +262,80 @@ export function fitQuestion(bone: string, year: number | null, fittedBefore: num
 
 /** Is this bed the last one (the Megalodon)? */
 export const isLastBed = (level: number) => level === LAST_BED;
+
+// ---- The Rare Bone Book (docs/DIAMOND-RARE-BONES-PLAN.md, James 4 Dec 2026) ----
+
+export type FindTier = 'uncommon' | 'rare' | 'epic' | 'legendary';
+export const FIND_TIERS: readonly FindTier[] = ['uncommon', 'rare', 'epic', 'legendary'];
+export const FIND_TIER_NAMES: Record<FindTier, string> = { uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
+
+/** A rare find: a one-off specimen (not a skeleton bone), at most one a go, kept in the Rare Bone Book. */
+export interface RareFind {
+  id: string;
+  name: string;
+  tier: FindTier;
+  /** Its real chance on a go (in a bed it can turn up in). */
+  chance: number;
+  /** "1 in about N" goes. */
+  oneIn: number;
+  coins: number;
+  crack: number;
+  weight: Weight;
+  r: number;
+  /** Buried at least this deep. */
+  minY: number;
+  /** The first bed (level) it can turn up in. */
+  from: number;
+  /** Its fun fact, on its page. */
+  about: string;
+}
+
+export const RARE_FINDS: readonly RareFind[] = [
+  { id: 'moaEgg', name: 'Moa Egg', tier: 'uncommon', chance: 0.08, oneIn: 12, coins: 20, crack: 0.3, weight: 'medium', r: 22, minY: 480, from: 21, about: 'A moa egg was as big as a rugby ball.' },
+  { id: 'footprint', name: 'Dino Footprint', tier: 'uncommon', chance: 0.06, oneIn: 17, coins: 25, crack: 0.3, weight: 'medium', r: 24, minY: 480, from: 21, about: 'A footprint in stone, from a dinosaur walking in mud.' },
+  { id: 'trilobite', name: 'Trilobite', tier: 'rare', chance: 0.04, oneIn: 25, coins: 35, crack: 0.35, weight: 'light', r: 22, minY: 500, from: 21, about: 'A sea bug older than the dinosaurs, with 3 parts to its body.' },
+  { id: 'amberMosquito', name: 'Amber Mosquito', tier: 'rare', chance: 0.03, oneIn: 33, coins: 50, crack: 0.35, weight: 'light', r: 21, minY: 500, from: 21, about: 'A tiny insect stuck in tree sap for millions of years.' },
+  { id: 'raptorClaw', name: 'Raptor Claw', tier: 'epic', chance: 0.02, oneIn: 50, coins: 75, crack: 0.4, weight: 'medium', r: 22, minY: 530, from: 25, about: 'A curved killing claw, as long as your finger.' },
+  { id: 'pteroSkull', name: 'Pterosaur Skull', tier: 'epic', chance: 0.015, oneIn: 67, coins: 120, crack: 0.4, weight: 'heavy', r: 25, minY: 530, from: 25, about: 'From a flying reptile with a head bigger than its body.' },
+  { id: 'crystalFern', name: 'Crystal Fern', tier: 'epic', chance: 0.01, oneIn: 100, coins: 150, crack: 0.45, weight: 'medium', r: 23, minY: 530, from: 25, about: 'A fern leaf turned to sparkling crystal.' },
+  { id: 'lilyWhite', name: 'Lily White Bone', tier: 'legendary', chance: 0.005, oneIn: 200, coins: 250, crack: 0.45, weight: 'heavy', r: 25, minY: 560, from: 28, about: 'A bone so pure white it glows in the dark of the dig. Only the luckiest diggers ever see one.' },
+];
+export const FIND_IDS: readonly string[] = RARE_FINDS.map((f) => f.id);
+export const findOf = (id: string): RareFind | undefined => RARE_FINDS.find((f) => f.id === id);
+export const isFind = (bone: string) => FIND_IDS.includes(bone);
+/** The legendary find. */
+export const LILY_WHITE = 'lilyWhite';
+/** Rare Bone Book trophy: kinds found for bronze, silver and gold. */
+export const FIND_CUP_STEPS = [3, 6, 8] as const;
+
+/** Which rare find (if any) a go turns up, from one roll: each find's chance is its real chance, and a find too deep for this bed means none. */
+export function rareFindFor(roll: number, level: number): RareFind | null {
+  let upTo = 0;
+  for (let i = RARE_FINDS.length - 1; i >= 0; i--) {
+    upTo += RARE_FINDS[i].chance;
+    if (roll < upTo) return RARE_FINDS[i].from <= level ? RARE_FINDS[i] : null;
+  }
+  return null;
+}
+
+/** A find's page in the Rare Bone Book (kept for good). */
+export interface FindPage {
+  count: number;
+  first: string;
+}
+export type FindBook = Partial<Record<string, FindPage>>;
+export const findKinds = (b: FindBook) => FIND_IDS.filter((id) => (b[id]?.count ?? 0) > 0).length;
+
+/** Bed goes dug in a bed level (bedGoes[i] is level FIRST_BED + i). */
+export const goesFrom = (bedGoes: readonly number[] | undefined, from: number) =>
+  (bedGoes ?? []).reduce((n, g, i) => (FIRST_BED + i >= from ? n + g : n), 0);
+/** How many of a find a pupil would expect by now, from their bed goes. */
+export const expectedFinds = (f: RareFind, bedGoes: readonly number[] | undefined) => f.chance * goesFrom(bedGoes, f.from);
+/** "8% = 8/100 ≈ 1 in 12 goes". */
+export function chanceWords(f: RareFind): string {
+  const pct = f.chance * 100;
+  const frac = Number.isInteger(pct) ? `${pct}/100` : `${pct * 10}/1000`;
+  return `${pct}% = ${frac} ≈ 1 in ${f.oneIn} goes`;
+}
+/** A find's tier as a fossil tier (for the ground's glow). */
+export const FIND_AS_FOSSIL: Record<FindTier, FossilTier> = { uncommon: 'uncommon', rare: 'rare', epic: 'super', legendary: 'super' };

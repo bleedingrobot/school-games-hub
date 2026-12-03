@@ -23,9 +23,19 @@ play screen, the one-off teacher pages.
 ## Status
 
 - 1: LIVE 4 Dec 2026 NZ (PR #1173).
-- 2: PR open. `shared/classlive/question.ts` (the rules) and `src/games/classlive/liveQuestion.ts` (`useLiveQuestion`) hold
+- 2: LIVE 4 Dec 2026 NZ (PR #1178). `shared/classlive/question.ts` (the rules) and `src/games/classlive/liveQuestion.ts` (`useLiveQuestion`) hold
   the box for Ghost Tag, Floor is Lava, Four Corners, Shark Bay, Musical Thrones, Colour Clash and Toon Flap Relay; Glitches
   keeps its own box (#1114) on the same rules. The station games (Real-life Four Corners / Maths Mingle, Rocket Relay, Heads
   Up, Stand Up If, Mystery Mural, Serpent) take turns on a shared iPad or answer in a card with no joystick, and already
   reset themselves; left as they are.
   Guide note: a new Class Live pad holds its question with `useLiveQuestion`, never its own `useState`.
+- 3: LIVE 4 Dec 2026 NZ (PR #1179). `src/lib/audio.ts` (`sharedAudio()`): one Web Audio player for every game's made-in-the-browser sounds, woken
+  on each use and on the first tap or key. sounds.ts, Toon Flap's Christmas beat, Circuit, Iron Thunder, Smash Quest,
+  Showdown and Class Live use it. (classlive/jailStage.ts is a page of its own and keeps its own.)
+  Guide note: never `new AudioContext()` in a game; use `sharedAudio()`.
+- 7: PR open. 7a: the assessment sitting's 30 s heartbeat is on `pollEvery`, and `scripts/network-timers.test.ts` now
+  spots `save…()` calls too (Maths Monsters' autosave was already safe and is marked `// gated:`). 7b: the Forge already
+  had small copies (the -hd ones load only on 'incredible') and Clans' pictures are all under 160 KB, so nothing needed
+  shrinking; `scripts/picture-sizes.test.ts` now keeps every picture in src/, shared/ and public/ under 400 KB and allows
+  -hd copies only in the Forge, each next to its small copy.
+  Guide note: pictures under 400 KB (most under 150 KB); a repeating save or server call uses `pollEvery`.

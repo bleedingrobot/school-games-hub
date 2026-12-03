@@ -121,6 +121,7 @@ export function MonstersPlay() {
   // Every few minutes of play, and when the page goes away.
   useEffect(() => {
     if (!data) return;
+    // gated: saveNow's flushQueue sends one at a time, each waiting for the last (src/data/monsters.ts), every 3 minutes.
     const timer = window.setInterval(() => {
       if (dirty.current && !battling.current) saveNow();
     }, AUTOSAVE_MS);

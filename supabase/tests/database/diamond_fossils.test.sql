@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(14);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000f', 'fi@douglaspark.school.nz');
 
@@ -42,6 +42,14 @@ select is(pg_temp.cup(), 3, 'all 12: gold');
 update public.diamond_players set version = version + 1, state = state where player = '00000000-0000-0000-0000-00000000000f';
 select is(pg_temp.has('diamond-fossil-full'), 1, 'the Full Fossil Museum picture, once, even after saving again');
 select is(pg_temp.count('diamond_fossil_megalodon'), '12'::jsonb, 'Megalodon bones counted');
+
+-- The Rare Bone Book (migration 20261204062824): kinds of real finds, the trophy's steps and the Lily White Bone picture.
+update public.diamond_players set state = jsonb_build_object('lifetime', jsonb_build_object('finds',
+  '{"moaEgg": {"count": 2, "first": "2026-12-04"}, "trilobite": {"count": 1}, "lilyWhite": {"count": 1}, "nope": {"count": 5}, "footprint": {"count": 0}}'::jsonb))
+where player = '00000000-0000-0000-0000-00000000000f';
+select is(pg_temp.count('diamond_find_kinds') || pg_temp.count('diamond_find_lily'), '[3, 1]'::jsonb, 'three real rare finds (made-up and empty ones count as nothing), one Lily White Bone');
+select is((select c.level from public.trophy_counts('00000000-0000-0000-0000-00000000000f') c where c.trophy = 'diamond-find-book'), 1, '... the Rare Bone Book trophy in bronze');
+select is(pg_temp.has('diamond-find-lily'), 1, '... and the Lily White Bone picture');
 
 select lives_ok($$ insert into public.diamond_levels (player, seed, level, boosts, questions, marks)
   values ('00000000-0000-0000-0000-00000000000f', 1, 30, array['fossilBrush', 'digMap'], '[{}]', '[null]') $$,

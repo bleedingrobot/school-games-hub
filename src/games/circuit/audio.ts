@@ -4,13 +4,13 @@
  * changes: an engine hum that rises with speed, a landing thump, the overclock boost, resistor drag, the gel slide, the
  * wrong-lane buzz and the hard-mode clock ticks.
  */
+import { sharedAudio } from '../../lib/audio';
 import { playSound } from '../sounds';
 
 let context: AudioContext | null = null;
 const ctx = (): AudioContext | null => {
   try {
-    context ??= new AudioContext();
-    if (context.state === 'suspended') void context.resume();
+    context = sharedAudio();
     return context;
   } catch {
     return null;

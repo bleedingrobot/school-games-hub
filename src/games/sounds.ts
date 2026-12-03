@@ -2,12 +2,15 @@
  * Tiny move and capture sounds, made in the browser (no sound files to download).
  * Only played when the student has switched sound on with the mute button.
  */
+import { sharedAudio } from '../lib/audio';
+
 let context: AudioContext | null = null;
 
 /** One note that slides from `frequency` to `frequency * slide` (0.6 is a gentle drop). */
 function tone(frequency: number, duration: number, volume: number, type: OscillatorType, slide = 0.6) {
   try {
-    context ??= new AudioContext();
+    context = sharedAudio();
+    if (!context) return;
     const now = context.currentTime;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
@@ -30,7 +33,8 @@ function tone(frequency: number, duration: number, volume: number, type: Oscilla
  */
 function warp() {
   try {
-    context ??= new AudioContext();
+    context = sharedAudio();
+    if (!context) return;
     const ctx = context;
     const now = ctx.currentTime;
     const len = 1.5;

@@ -55,6 +55,10 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           {[0, 3, 12].map((n) => (
             <button key={`f${n}`} type="button" data-museum={n} onClick={() => { trial.tools.museum(n); h.reload(); }}>{n}</button>
           ))}
+          <p>Rare Bone Book: finds found (also fills bed goes):</p>
+          {[0, 3, 6, 8].map((n) => (
+            <button key={`rb${n}`} type="button" data-rarebook={n} onClick={() => { trial.tools.rareBoneBook(n); trial.tools.bedTo(LAST_CAVERN + 5); h.reload(); }}>{n}</button>
+          ))}
           <p>Monster Book pages filled:</p>
           {[0, 10, 40, 75].map((n) => (
             <button key={`m${n}`} type="button" onClick={() => { trial.tools.monsterBook(n); h.reload(); }}>{n}</button>

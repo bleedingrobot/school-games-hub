@@ -1,4 +1,5 @@
 /** Class Showdown projector sound, all synthesised with the Web Audio API (no files). iPads stay silent. */
+import { sharedAudio } from '../../lib/audio';
 import { speak, canSpeak } from '../../speech';
 import { pickTake, VOICE_FOLDER } from './voiceLines';
 
@@ -117,9 +118,9 @@ export function makeShowdownSound(): ShowdownSound {
 
   function ensure(): Ctx | null {
     if (ctx) return ctx;
-    const AC = typeof window !== 'undefined' ? (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) : undefined;
-    if (!AC) return null;
-    ctx = new AC();
+    const c = sharedAudio();
+    if (!c) return null;
+    ctx = c;
     master = ctx.createGain();
     master.gain.value = api.muted ? 0 : 0.7;
     const comp = ctx.createDynamicsCompressor();
