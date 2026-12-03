@@ -5,7 +5,8 @@
  */
 import type { ReactNode } from 'react';
 import type { Picture } from '../../shared/maths/pictures';
-import type { BalanceSide } from '../../shared/maths/pictures/types';
+import type { BalanceSide, Cash, MoneyItem } from '../../shared/maths/pictures/types';
+import { moneyArt } from './money/art';
 import { Figure } from './Figure';
 
 /** The room a picture is drawn in (viewBox units) and the widest it shows (CSS px). */
@@ -751,6 +752,135 @@ function UnitLadder({ units, links, highlight, direction }: { units: string[]; l
   );
 }
 
+/** Coin sizes in mm (the real ones, so 50c shows bigger than $1) and the colours a drawn coin falls back to. */
+const COIN_MM: Partial<Record<Cash, number>> = { '10c': 20.5, '20c': 21.75, '50c': 24.75, '$1': 23, '$2': 26.5 };
+const NOTE_W: Partial<Record<Cash, number>> = { '$5': 100, '$10': 103, '$20': 106, '$50': 109, '$100': 112 };
+const CASH_COLOUR: Record<Cash, string> = {
+  '10c': '#c27a4a', '20c': '#cfd6dd', '50c': '#cfd6dd', '$1': '#e6b93c', '$2': '#e6b93c',
+  '$5': '#f59e5b', '$10': '#5b9bf5', '$20': '#4fbf74', '$50': '#a77bd8', '$100': '#e2565c',
+};
+const cashWords = (c: Cash) => (c.endsWith('c') ? `${parseInt(c, 10)} cent coin` : COIN_MM[c] ? `${c.slice(1)} dollar coin` : `${c.slice(1)} dollar note`);
+
+type Placed = { item: MoneyItem; w: number; h: number };
+
+function moneySize(item: MoneyItem): { w: number; h: number } {
+  if ('cash' in item) {
+    const mm = COIN_MM[item.cash];
+    if (mm) return { w: mm * 2.3, h: mm * 2.3 };
+    const w = NOTE_W[item.cash] ?? 124;
+    return { w, h: Math.round(w * 0.52) };
+  }
+  if ('tag' in item) return { w: textW(item.tag, 9.5) + 30, h: 34 };
+  if ('ask' in item) return { w: 34, h: 34 };
+  if ('gap' in item) return { w: 14, h: 0 };
+  return { w: 24, h: 24 };
+}
+
+function Coin({ x, y, d, cash }: { x: number; y: number; d: number; cash: Cash }) {
+  const art = moneyArt(cash);
+  const r = d / 2;
+  const label = cash;
+  return (
+    <g className="qp__cash">
+      {art ? (
+        <image href={art} x={x} y={y} width={d} height={d} preserveAspectRatio="xMidYMid meet" />
+      ) : (
+        <>
+          <circle cx={x + r} cy={y + r} r={r} fill={CASH_COLOUR[cash]} className="qp__coin" />
+          <circle cx={x + r} cy={y + r} r={r * 0.82} fill="none" className="qp__coin-rim" />
+        </>
+      )}
+      <text x={x + r} y={y + r} textAnchor="middle" dominantBaseline="central" className="qp__cash-label" style={{ fontSize: `${Math.round(d * (label.length > 2 ? 0.3 : 0.36))}px` }}>
+        {label}
+      </text>
+    </g>
+  );
+}
+
+function Note({ x, y, w, h, cash }: { x: number; y: number; w: number; h: number; cash: Cash }) {
+  const art = moneyArt(cash);
+  const cr = h * 0.36;
+  return (
+    <g className="qp__cash">
+      {art ? (
+        <image href={art} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid slice" />
+      ) : (
+        <rect x={x} y={y} width={w} height={h} rx={5} fill={CASH_COLOUR[cash]} />
+      )}
+      <rect x={x} y={y} width={w} height={h} rx={5} className="qp__note-edge" />
+      <circle cx={x + w * 0.22} cy={y + h / 2} r={cr} className="qp__note-spot" />
+      <text x={x + w * 0.22} y={y + h / 2} textAnchor="middle" dominantBaseline="central" className="qp__cash-label" style={{ fontSize: `${Math.round(cr * (cash.length > 3 ? 0.85 : 1))}px` }}>
+        {cash}
+      </text>
+    </g>
+  );
+}
+
+/** Painted New Zealand coins and notes in a row (wrapping onto more rows when long), with signs, a '?' and price tags. */
+function Money({ items }: { items: MoneyItem[] }) {
+  const maxRow = 400;
+  const gap = 6;
+  // Chunks: a sign (or gap) with the coins and notes after it, so a row never splits one amount.
+  const chunks: Placed[][] = [];
+  for (const item of items) {
+    const placed = { item, ...moneySize(item) };
+    if (!chunks.length || (('op' in item || 'gap' in item) && 'cash' in chunks[chunks.length - 1][chunks[chunks.length - 1].length - 1].item)) chunks.push([]);
+    chunks[chunks.length - 1].push(placed);
+  }
+  const rows: Placed[][] = [[]];
+  let used = 0;
+  for (const chunk of chunks) {
+    const cw = chunk.reduce((a, p) => a + p.w + gap, 0);
+    if (used > 0 && used + cw > maxRow) {
+      rows.push([]);
+      used = 0;
+    }
+    for (const p of chunk) if (!(used === 0 && 'gap' in p.item)) rows[rows.length - 1].push(p);
+    used += cw;
+  }
+  const rowW = rows.map((r) => r.reduce((a, p) => a + p.w, 0) + gap * (r.length - 1));
+  const rowH = rows.map((r) => Math.max(...r.map((p) => p.h)));
+  const w = Math.max(...rowW) + 8;
+  const h = rowH.reduce((a, b) => a + b, 0) + 10 * (rows.length - 1) + 8;
+  const said = items.flatMap((i) => ('cash' in i ? [cashWords(i.cash)] : 'tag' in i ? [`a price tag of ${i.tag}`] : 'ask' in i ? ['how many'] : 'op' in i ? [i.op] : []));
+  let y = 4;
+  return (
+    <Frame w={w} h={h} label={`Money: ${said.join(' ')}`} max={Math.min(360, Math.round(w * 1.25))}>
+      {rows.map((row, ri) => {
+        let x = (w - rowW[ri]) / 2;
+        const mid = y + rowH[ri] / 2;
+        const out = row.map(({ item, w: iw, h: ih }, i) => {
+          const at = x;
+          x += iw + gap;
+          const top = mid - ih / 2;
+          if ('cash' in item) return COIN_MM[item.cash] ? <Coin key={i} x={at} y={top} d={iw} cash={item.cash} /> : <Note key={i} x={at} y={top} w={iw} h={ih} cash={item.cash} />;
+          if ('tag' in item) {
+            return (
+              <g key={i}>
+                <path d={`M${at} ${mid} L${at + 12} ${top} H${at + iw} V${top + ih} H${at + 12} Z`} className="qp__tag" />
+                <circle cx={at + 10} cy={mid} r={3} className="qp__tag-hole" />
+                <T x={at + 16 + (iw - 16) / 2} y={mid} text={item.tag} cls="qp__tag-text" />
+              </g>
+            );
+          }
+          if ('ask' in item) {
+            return (
+              <g key={i}>
+                <rect x={at} y={top} width={iw} height={ih} rx={8} className="qp__cell qp__cell--ask" />
+                <T x={at + iw / 2} y={mid} text={item.ask} />
+              </g>
+            );
+          }
+          if ('op' in item) return <T key={i} x={at + iw / 2} y={mid} text={item.op} cls="qp__big" />;
+          return null;
+        });
+        y += rowH[ri] + 10;
+        return <g key={ri}>{out}</g>;
+      })}
+    </Frame>
+  );
+}
+
 export function QuestionPicture({ picture }: { picture: Picture }) {
   switch (picture.kind) {
     case 'frames':
@@ -787,6 +917,8 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
       return <Towers values={picture.values} mark={picture.mark} />;
     case 'unit-ladder':
       return <UnitLadder units={picture.units} links={picture.links} highlight={picture.highlight} direction={picture.direction} />;
+    case 'money':
+      return <Money items={picture.items} />;
     case 'figure':
       return <Figure figure={picture.figure} />;
     default: {

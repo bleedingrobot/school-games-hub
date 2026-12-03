@@ -74,8 +74,22 @@ export type Picture =
    * `direction` is the way the question goes: 'down' (big to small, arrows down, ×) or 'up' (small to big, arrows up, ÷).
    */
   | { kind: 'unit-ladder'; units: string[]; links: string[]; highlight: string[]; direction?: 'up' | 'down' }
+  /**
+   * New Zealand money (James, 4 Dec 2026: "actual images for the currency"): painted coins and notes in a row, left to
+   * right. A `cash` item is one coin or note; `op` is a sign between them ('+', '−', '×', '='); `ask` is the amount the
+   * pupil finds ('?'); `tag` is a price tag ('$13.60'); `gap` is a little space between groups (3 lots of a price).
+   */
+  | { kind: 'money'; items: MoneyItem[] }
   /** A figure that the server-side figure kinds already draw (angle, compass, grid, clock...). */
   | { kind: 'figure'; figure: Figure };
+
+/** A New Zealand coin (10c to $2) or note ($5 to $100), written as the questions write it. */
+export type Cash = '10c' | '20c' | '50c' | '$1' | '$2' | '$5' | '$10' | '$20' | '$50' | '$100';
+export const COINS: readonly Cash[] = ['10c', '20c', '50c', '$1', '$2'];
+export const NOTES: readonly Cash[] = ['$5', '$10', '$20', '$50', '$100'];
+
+/** One thing in a money picture. */
+export type MoneyItem = { cash: Cash } | { op: string } | { ask: string } | { tag: string } | { gap: true };
 
 /** What sits on one pan of a balance. */
 export interface BalanceSide {
