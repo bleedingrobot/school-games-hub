@@ -25,6 +25,7 @@ import { showdownOn } from '../games/showdown/switch';
 import { classliveOn } from '../games/classlive/switch';
 import { mineFirst, rememberedClass, TeacherClassPicker, TeacherClassProvider, useTeacherClass } from './TeacherClass';
 import { useOnlineNow } from '../data/onlineNow';
+import { AdminNav } from './AdminNav';
 import './teacher-shell.css';
 
 function TeachersOnly() {
@@ -309,7 +310,7 @@ export function TeacherMaths() {
   );
 }
 
-/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Pulse, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), School quests, Term dates, End of year, Question feedback, Ladder timing. */
+/** /teacher/admin: school admins only (section 4.7). A grouped side menu (AdminNav: People, Games and events, Calendar, Maths and insights) beside the open page. */
 export function TeacherAdmin() {
   const { profile } = useAuth();
   if (profile?.school_admin !== true) {
@@ -321,53 +322,13 @@ export function TeacherAdmin() {
     );
   }
   return (
-    <>
-      <nav className="teacher-subtabs" aria-label="Admin">
-        <NavLink to="/teacher/admin" end className="teacher-subtabs__tab">
-          Overview
-        </NavLink>
-        <NavLink to="/teacher/admin/pulse" className="teacher-subtabs__tab">
-          Pulse
-        </NavLink>
-        <NavLink to="/teacher/admin/classes" className="teacher-subtabs__tab">
-          Classes
-        </NavLink>
-        <NavLink to="/teacher/admin/students" className="teacher-subtabs__tab">
-          Students
-        </NavLink>
-        <NavLink to="/teacher/admin/teachers" className="teacher-subtabs__tab">
-          Teachers
-        </NavLink>
-        <NavLink to="/teacher/admin/defaults" className="teacher-subtabs__tab">
-          New class settings
-        </NavLink>
-        {classliveOn() && (
-          <NavLink to="/teacher/admin/classlive" className="teacher-subtabs__tab">
-            Class Live times
-          </NavLink>
-        )}
-        <NavLink to="/teacher/admin/quests" className="teacher-subtabs__tab">
-          School quests
-        </NavLink>
-        <NavLink to="/teacher/admin/terms" className="teacher-subtabs__tab">
-          Term dates
-        </NavLink>
-        <NavLink to="/teacher/admin/year" className="teacher-subtabs__tab">
-          End of year
-        </NavLink>
-        <NavLink to="/teacher/admin/leavers" className="teacher-subtabs__tab">
-          Leaving pupils
-        </NavLink>
-        <NavLink to="/teacher/admin/feedback" className="teacher-subtabs__tab">
-          Question feedback
-        </NavLink>
-        <NavLink to="/teacher/admin/timing" className="teacher-subtabs__tab">
-          Ladder timing
-        </NavLink>
-      </nav>
-      <Suspense fallback={<div className="loading" role="status" data-page-loading>Loading…</div>}>
-        <Outlet />
-      </Suspense>
-    </>
+    <div className="admin-layout">
+      <AdminNav />
+      <div className="admin-layout__main">
+        <Suspense fallback={<div className="loading" role="status" data-page-loading>Loading…</div>}>
+          <Outlet />
+        </Suspense>
+      </div>
+    </div>
   );
 }
