@@ -1185,6 +1185,16 @@
 .qp__num-in { font-size: 13px; }
 .qp__num-out { font-size: 13px; fill: #c2410c; font-weight: 800; }
 .question__picture .qp__head { font-size: 14px; font-weight: 800; }
+/* New Zealand money (4 Dec 2026): real Reserve Bank pictures, or plain drawn ones with the value written on. */
+.qp__coin { stroke: rgba(0, 0, 0, 0.35); stroke-width: 1.5; }
+.qp__coin-rim { stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.5; }
+.qp__note-edge { fill: none; stroke: rgba(0, 0, 0, 0.35); stroke-width: 1.5; }
+.qp__note-spot { fill: rgba(255, 255, 255, 0.88); stroke: rgba(0, 0, 0, 0.2); stroke-width: 1; }
+.question__picture .qp__cash-label { font-weight: 900; fill: #1f2937; paint-order: stroke; stroke: rgba(255, 255, 255, 0.9); stroke-width: 3px; stroke-linejoin: round; }
+.question__picture .qp__credit { font-size: 8px; fill: currentColor; opacity: 0.6; }
+.qp__tag { fill: #fff7d6; stroke: #a16207; stroke-width: 2; stroke-linejoin: round; }
+.qp__tag-hole { fill: #fff; stroke: #a16207; stroke-width: 1.5; }
+.question__picture .qp__tag-text { font-size: 15px; font-weight: 800; fill: #713f12; }
 
 /* Phones upright (James, 27 Nov 2026: a coordinate grid pushed the number pad off the bottom of an Android phone): the
    picture shrinks with the screen height so the answer box and the whole pad fit, and the keys get a little shorter on
