@@ -45,27 +45,26 @@ function saveSeen(me: string, n: number) {
 
 export function XmasSpirit({ me }: { me: string }) {
   const [data, setData] = useState<MyXmas | null>(null);
-  const [party, setParty] = useState<{ rewards: XmasReward[]; legend: boolean; done: string[] } | null>(null);
-
   useEffect(() => {
     let live = true;
     fetchMyXmas()
-      .then((answer) => {
-        if (!live || !answer) return;
-        setData(answer);
-        const won = answer.challenges.filter((c) => c.done).length;
-        const seen = readSeen(me);
-        if (won > seen) {
-          setParty({ rewards: newRewards(seen, won), legend: won >= LEGEND_AT && seen < LEGEND_AT, done: answer.challenges.filter((c) => c.done).map((c) => c.id) });
-        }
-      })
+      .then((answer) => live && setData(answer))
       .catch(() => undefined);
     return () => {
       live = false;
     };
   }, [me]);
+  return data ? <XmasCard me={me} data={data} /> : null;
+}
 
-  if (!data) return null;
+/** The card itself, from the server's answer (preview/xmas draws it from a pretend one). */
+export function XmasCard({ me, data }: { me: string; data: MyXmas }) {
+  const [party, setParty] = useState<{ rewards: XmasReward[]; legend: boolean; done: string[] } | null>(() => {
+    const done = data.challenges.filter((c) => c.done).map((c) => c.id);
+    const seen = readSeen(me);
+    return done.length > seen ? { rewards: newRewards(seen, done.length), legend: done.length >= LEGEND_AT && seen < LEGEND_AT, done } : null;
+  });
+
   const won = data.challenges.filter((c) => c.done).length;
   const left = daysLeft(data.today);
 
@@ -224,7 +223,7 @@ function Celebration({ rewards, legend, done, onClose }: { rewards: XmasReward[]
     <div className={`xmas-party${legend ? ' xmas-party--legend' : ''}`} role="dialog" aria-modal="true" aria-label={legend ? 'Christmas Legend!' : 'Christmas challenge complete!'}>
       <div className="xmas-party__confetti" aria-hidden="true">
         {Array.from({ length: 28 }, (_, i) => (
-          <span key={i} style={{ left: `${(i * 29) % 100}%`, animationDelay: `${(i % 7) * 0.15}s` }}>
+          <span key={i} style={{ left: `${(i * 53) % 97}%`, animationDelay: `${((i * 11) % 23) * 0.13}s` }}>
             {['🎁', '⭐', '❄️', '🔔', '🍬', '🎄', '✨'][i % 7]}
           </span>
         ))}

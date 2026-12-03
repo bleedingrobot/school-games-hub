@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-04',
     emoji: '🎄',
     title: 'Christmas Spirit is here!',
-    text: 'Years 4 to 6: finish easy Christmas challenges in 10 games. Light up the school’s giant tree and win Christmas titles, frames, snow and a trophy!',
+    text: 'Years 4–6: easy challenges in 10 games light the school’s tree and win Christmas prizes!',
     to: '/',
     until: '2026-12-31',
   },
