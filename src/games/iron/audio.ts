@@ -3,11 +3,11 @@
  * switch on: a V8 rumble that rises with speed (deeper for heavy cars), countdown beeps, boost whooshes, bumps, scrapes,
  * landings and the tow crane.
  */
+import { sharedAudio } from '../../lib/audio';
 let context: AudioContext | null = null;
 const ctx = (): AudioContext | null => {
   try {
-    context ??= new AudioContext();
-    if (context.state === 'suspended') void context.resume();
+    context = sharedAudio();
     return context;
   } catch {
     return null;
