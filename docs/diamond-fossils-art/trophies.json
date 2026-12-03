@@ -1,0 +1,66 @@
+{
+  "game": "diamond-fossils-trophies",
+  "filename_prefix": "diamond-fossils/trophy",
+  "style": "epic",
+  "seed_by": "name",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-fossils-trophies",
+  "picks": "docs/diamond-fossils-art/trophy-picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "fossil-museum-trophy-bronze",
+      "prompt": "A trophy shaped like a dinosaur skull fossil standing on a pedestal, a little curled ammonite shell on the front of the pedestal, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and just a few small sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "fossil-museum-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "fossil-museum-trophy-silver",
+      "prompt": "A trophy shaped like a dinosaur skull fossil standing on a pedestal, a little curled ammonite shell on the front of the pedestal, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "fossil-museum-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "fossil-museum-trophy-gold",
+      "prompt": "A trophy shaped like a dinosaur skull fossil standing on a pedestal, a little curled ammonite shell on the front of the pedestal, made of dazzling polished gold, richly ornate, brilliant golden light and big bright sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "fossil-museum-trophy-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "fossil-museum",
+      "prompt": "A grand museum hall at night with a huge complete dinosaur skeleton standing in the middle under a glass dome, moonlight and warm lamps shining on it, golden sparkles in the air, polished marble floor, deep blue night background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "fossil-museum",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

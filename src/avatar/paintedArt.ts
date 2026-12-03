@@ -64,6 +64,7 @@ export const TROPHY_ART: Record<string, string> = {
   'quest-hero': 'questing-hero',
   'diamond-rare-collection': 'rare-gem-cup',
   'diamond-monster-book': 'monster-book-trophy',
+  'diamond-fossil-museum': 'fossil-museum-trophy',
   // Century Club (docs/century-art/config.json).
   'century-medal': 'century-medal',
   'century-cup': 'century-cup',

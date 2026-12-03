@@ -1,0 +1,304 @@
+{
+  "game": "diamond-fossils",
+  "filename_prefix": "diamond-fossils/img",
+  "style": "story",
+  "seed_by": "name",
+  "styles": {
+    "story": "Rich storybook game painting, warm glowing light, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, no text, no letters. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-fossils",
+  "picks": "docs/diamond-fossils-art/picks.json",
+  "art_dir": "src/games/diamond/art/paint",
+  "pictures": [
+    {
+      "name": "bed-21",
+      "prompt": "Side-on view: a muddy swamp seen side-on as a cut-away of the ground, layers of dark peat and brown mud, raupō reeds and flax at the top edges, old tree roots reaching down. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "21"
+    },
+    {
+      "name": "bed-22",
+      "prompt": "Side-on view: a cut-away of a seaside cliff, layers of pale sandstone and grey mudstone, sea spray and tussock at the top edges, small shells pressed into the rock. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "22"
+    },
+    {
+      "name": "bed-23",
+      "prompt": "Side-on view: a cut-away of sticky black tar pits, shiny dark pools with bubbles at the bottom, layers of brown earth, dry grass at the top edges. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "23"
+    },
+    {
+      "name": "bed-24",
+      "prompt": "Side-on view: a cut-away under an ancient forest, honey-coloured amber drops glowing in the brown earth, big tree roots and ferns at the edges. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "24"
+    },
+    {
+      "name": "bed-25",
+      "prompt": "Side-on view: a cut-away of an old sea floor turned to rock, blue-green stone layers with shell patterns, seaweed fronds and coral shapes at the edges. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "25"
+    },
+    {
+      "name": "bed-26",
+      "prompt": "Side-on view: a cut-away of an ice age cave, frosty blue-white rock, icicles at the edges, packed snow layers. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "26"
+    },
+    {
+      "name": "bed-27",
+      "prompt": "Side-on view: a cut-away of frozen grassland ground, layers of permafrost soil and gravel, tall golden grass and snow at the top edges. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "27"
+    },
+    {
+      "name": "bed-28",
+      "prompt": "Side-on view: a cut-away of a prehistoric valley, red and orange rock layers, cycads and giant ferns at the top edges. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "28"
+    },
+    {
+      "name": "bed-29",
+      "prompt": "Side-on view: a cut-away of volcanic ground, grey ash layers and black basalt, a faint warm orange glow from deep below, a smoking volcano far away at the top edge. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "29"
+    },
+    {
+      "name": "bed-30",
+      "prompt": "Side-on view: a deep cut-away of ancient sea rock, dark blue and purple stone layers, glowing turquoise cracks, huge old shell spirals pressed into the walls. The top fifth is a rocky ledge with daylight. The middle of the picture is calm, smooth and low-detail with soft colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place, nobody there, only earth, rock, light and plants.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "30"
+    },
+    {
+      "name": "skeleton-moa",
+      "prompt": "A complete museum fossil skeleton of a moa, a giant flightless bird taller than a person, long neck, big strong legs, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "moa",
+      "max": 768
+    },
+    {
+      "name": "skeleton-haast",
+      "prompt": "A complete museum fossil skeleton of a Haast's eagle, a huge eagle with its wings spread wide, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "haast",
+      "max": 768
+    },
+    {
+      "name": "skeleton-kumimanu",
+      "prompt": "A complete museum fossil skeleton of a giant ancient penguin standing upright, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "kumimanu",
+      "max": 768
+    },
+    {
+      "name": "skeleton-triceratops",
+      "prompt": "A complete museum fossil skeleton of a triceratops with three horns and a big bony frill, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "triceratops",
+      "max": 768
+    },
+    {
+      "name": "skeleton-stegosaurus",
+      "prompt": "A complete museum fossil skeleton of a stegosaurus with tall plates along its back and spikes on its tail, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "stegosaurus",
+      "max": 768
+    },
+    {
+      "name": "skeleton-sabretooth",
+      "prompt": "A complete museum fossil skeleton of a sabre-tooth cat with two long front teeth, walking, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "sabretooth",
+      "max": 768
+    },
+    {
+      "name": "skeleton-mosasaur",
+      "prompt": "A complete museum fossil skeleton of a mosasaur, a long sea reptile with flippers and a long tail, swimming, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "mosasaur",
+      "max": 768
+    },
+    {
+      "name": "skeleton-plesiosaur",
+      "prompt": "A complete museum fossil skeleton of a plesiosaur with a very long neck and four big flippers, swimming, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "plesiosaur",
+      "max": 768
+    },
+    {
+      "name": "skeleton-mammoth",
+      "prompt": "A complete museum fossil skeleton of a woolly mammoth with big curved tusks, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "mammoth",
+      "max": 768
+    },
+    {
+      "name": "skeleton-trex",
+      "prompt": "A complete museum fossil skeleton of a Tyrannosaurus rex with a big head and small arms, walking, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "trex",
+      "max": 768
+    },
+    {
+      "name": "skeleton-brachiosaurus",
+      "prompt": "A complete museum fossil skeleton of a brachiosaurus with a very long neck reaching up, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "brachiosaurus",
+      "max": 768
+    },
+    {
+      "name": "skeleton-megalodon",
+      "prompt": "A complete museum fossil skeleton of a megalodon, a giant prehistoric shark, made of cartilage and huge teeth, swimming, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "megalodon",
+      "max": 768
+    },
+    {
+      "name": "fossil-bone",
+      "prompt": "One old fossil dinosaur bone with two knobbly ends, warm cream and brown, a little dusty with tiny bits of rock stuck to it. Only the bone, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "bone",
+      "max": 256
+    },
+    {
+      "name": "fossil-megalodon-tooth",
+      "prompt": "One huge fossil shark tooth, dark grey and blue-black with a shiny edge and a soft turquoise glow. Only the tooth, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "tooth",
+      "max": 256
+    },
+    {
+      "name": "fossil-ammonite",
+      "prompt": "One golden ammonite fossil shell, a shining gold spiral with ridges, sparkling. Only the shell, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "ammonite",
+      "max": 256
+    }
+  ]
+}
