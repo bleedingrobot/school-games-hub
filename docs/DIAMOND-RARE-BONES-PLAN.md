@@ -23,11 +23,11 @@
 | 5 | Raptor Claw | epic | 2% | 50 | 75 | 40% | A curved killing claw, as long as your finger. |
 | 6 | Pterosaur Skull | epic | 1.5% | 67 | 120 | 40% | From a flying reptile with a head bigger than its body. |
 | 7 | Crystal Fern | epic | 1% | 100 | 150 | 45% | A fern leaf turned to sparkling crystal. |
-| 8 | Opal Dino Egg | legendary | 0.5% | 200 | 250 | 45% | A dinosaur egg turned to rainbow opal. Only the luckiest diggers ever see one. |
+| 8 | Lily White Bone | legendary | 0.5% | 200 | 250 | 45% | A bone so pure white it glows in the dark of the dig. Only the luckiest diggers ever see one. |
 
 That adds up to 26% of goes having a find, so about 1 in 4. The legendary one is rarer than the Fablet Rose (1%), on purpose: it's the big chase for pupils who've finished the beds. *(rec)*
 
-**Where they turn up** *(rec)*: finds 1-4 in any bed. Finds 5-7 only from bed 5 (Sea Reptile Reef) down. The Opal Dino Egg only in beds 8-10. The chances above are for the deepest beds. Shallower beds roll the same numbers, but a find that can't appear there means no find that go, so the shallow beds have fewer.
+**Where they turn up** *(rec)*: finds 1-4 in any bed. Finds 5-7 only from bed 5 (Sea Reptile Reef) down. The Lily White Bone only in beds 8-10. The chances above are for the deepest beds. Shallower beds roll the same numbers, but a find that can't appear there means no find that go, so the shallow beds have fewer.
 
 ## Rules (for `shared/diamond/fossils.ts` and `config.ts`)
 
@@ -46,14 +46,14 @@ That adds up to 26% of goes having a find, so about 1 in 4. The legendary one is
 
 ## Rewards *(rec)*
 
-- Achievements: Lucky Dig (first find), Rare Bone Hunter (4 kinds), Full Rare Bone Book (all 8), Opal Egg Finder (the legendary).
+- Achievements: Lucky Dig (first find), Rare Bone Hunter (4 kinds), Full Rare Bone Book (all 8), Lily White Finder (the legendary).
 - The **Rare Bone Book trophy**: bronze for 3 kinds, silver for 6, gold for 8.
-- A picture for the Opal Dino Egg.
+- A picture for the Lily White Bone.
 - Migration: 4 achievements (each with `how` and `tier`), the trophy, the picture, and new `diamond_counts` measures. Update the counts in `diamond.test.sql` and `progress_access.test.sql`.
 
 ## Art
 
-- 8 painted finds as cut-outs (the same style as the fossil sprites), the trophy in 3 metals, and the Opal Egg picture. They're painted on the gaming PC straight away (Remote Control). Describe only what IS in each picture.
+- 8 painted finds as cut-outs (the same style as the fossil sprites), the trophy in 3 metals, and the Lily White Bone picture. They're painted on the gaming PC straight away (Remote Control). Describe only what IS in each picture.
 
 ## Stages
 
