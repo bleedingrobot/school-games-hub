@@ -30,3 +30,15 @@ chance and drift off if not popped, like the wizard** (not "one after each right
 - **Bella:** `sayNewBubble(name)` for a first find (17 clips); repeat finds get a small card and a sound only.
 - **Preview:** `PREVIEW=potion npx vite --config vite.game-preview.config.ts`, Preview tools, "Rare bubble" picks one to
   float up in a few seconds.
+
+## Crazy bubbles (James, 3 Dec 2026)
+
+- A rainbow "×2" bubble may float up at each 10 s chance, about 1 in `CRAZY_ODDS` (30, so about every 5 minutes), rolled
+  from the same per-pupil secret (`crazyAt`). Popping it asks no question: every bubble comes `CRAZY_TIMES` (2) as often for
+  `CRAZY_SECONDS` (60). Popping another while one lasts doubles again and restarts the minute, up to `CRAZY_MAX` (x16).
+- Rare chances sit on a fine grid of 16 per 10 s (`RARE_STEP_MS` 625 ms); a spell of level L opens every 16/L-th one
+  (`rareOpen`), so x2 doubles the rare chances, x16 gives one every 0.625 s. Spells are saved (`Saved.crazy`, last 4) so a
+  pop is checked against the level when its bubble floated up. Ordinary cauldron bubbles are drawn L times over (up to 8).
+- Crazy bubbles themselves never speed up, so a stack stays rare: about 18% of crazy bubbles reach x4, about 3% x8.
+- Bella: "Crazy bubbles! Look at them all!" on a pop, and "A new rare bubble! Quick, pop it!" as a rare bubble the pupil
+  hasn't got floats up (at most once each 20 s).

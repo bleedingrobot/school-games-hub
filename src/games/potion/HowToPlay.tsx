@@ -7,6 +7,10 @@ import {
   RIGHT_PER_DAY,
   RARE_BUBBLES,
   RARE_STAY,
+  RARE_EVERY,
+  CRAZY_ODDS,
+  CRAZY_SECONDS,
+  CRAZY_MAX,
 } from '../../../shared/potion/config';
 import { coinWords, timeWords } from '../../../shared/potion/engine';
 import { makersWord, prizeWords } from './words';
@@ -34,6 +38,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
         <p><b>Recipes</b>: own {RECIPE_AT.join(', ')} of one kind to unlock its Recipes, then buy them with coins. Each one makes that kind several times better, and the cheaper the kind, the bigger its Recipe ({makersWord(0)} {RECIPE_X[0]}×, {makersWord(MAKERS.length - 1)} {RECIPE_X[RECIPE_X.length - 1]}×). Recipes go when you open a new shop.</p>
         <p>A new kind opens once you own one of the kind before it. <b>Quick brews</b> ({QUICK_BREWS.map((b) => coinWords(b.cost)).join(', ')} coins) make every right answer bring more.</p>
         <p><b>Rare bubbles</b> float up out of the cauldron now and then: {RARE_BUBBLES.length} kinds, from 1 in {RARE_BUBBLES[0].odds} to 1 in {RARE_BUBBLES[RARE_BUBBLES.length - 1].odds.toLocaleString('en-NZ')}. Each stays about {RARE_STAY} seconds, then drifts away. Pop one to keep it in your <b>Bubble Book</b>, then answer its question right for its prize: from {prizeWords(RARE_BUBBLES[0].seconds)} of everything your shop makes, up to {prizeWords(RARE_BUBBLES[RARE_BUBBLES.length - 1].seconds)} for the Wish bubble.</p>
+        <p><b>Crazy bubbles</b> (rainbow, with ×2 on them) float up about every {Math.round((CRAZY_ODDS * RARE_EVERY) / 60)} minutes. Pop one and twice as many bubbles come for {CRAZY_SECONDS} seconds, rare ones too. Pop another while it lasts and it doubles again: ×4, ×8, up to ×{CRAZY_MAX}!</p>
         <p><b>The wizard</b> pops in about every {WIZARD_EVERY / 60} minutes and waits {WIZARD_STAY} seconds. Tap him (or his gold bubble) for his challenge question: get it right and your shop makes 7 times as much for 30 seconds, all at once. A miss costs nothing.</p>
       </section>
       <section>

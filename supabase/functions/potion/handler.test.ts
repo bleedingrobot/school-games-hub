@@ -120,7 +120,20 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   // One that drifted off can't be popped later.
   const gone = paid.rares.find((x: { at: number }) => x.at > paid.serverNow) as { at: number };
   wait((gone.at - paid.serverNow) / 1000 + 20);
-  expect((await send('pupil-a', { type: 'act', version: paid.version, open: true, rareAt: gone.at })).body.found).toBeUndefined();
+  const late = (await send('pupil-a', { type: 'act', version: paid.version, open: true, rareAt: gone.at })).body;
+  expect(late.found).toBeUndefined();
+
+  // Crazy bubbles: a real one, still there, doubles how often rare chances come for a minute; once each; made-up ones do nothing.
+  const c = late.crazies.find((at: number) => at > late.serverNow) as number;
+  wait((c - late.serverNow) / 1000 + 2);
+  let z = (await send('pupil-a', { type: 'act', version: late.version, crazyAt: c + 1000 })).body;
+  expect(z.crazyPop).toBeUndefined();
+  z = (await send('pupil-a', { type: 'act', version: z.version, crazyAt: c })).body;
+  expect(z.crazyPop).toBe(2);
+  expect(z.crazy).toHaveLength(1);
+  expect((await send('pupil-a', { type: 'act', version: z.version, crazyAt: c })).body.crazyPop).toBeUndefined();
+  const inSpell = z.rares.filter((x: { at: number }) => x.at < z.crazy[0].until);
+  expect(inSpell.every((x: { at: number }) => x.at % 5000 === 0)).toBe(true);
 });
 
 it('is off when the teacher has it off', async () => {

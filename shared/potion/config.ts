@@ -190,3 +190,16 @@ export const RARE_EVERY = 10;
 export const RARE_STAY = 14;
 /** The browser is told the rare bubbles coming in the next this many seconds (it gets a fresh list with every reply). */
 export const RARE_AHEAD = 30 * 60;
+
+/**
+ * Crazy bubbles (James, 3 Dec 2026): popping one makes every bubble come CRAZY_TIMES as often (the cauldron's ordinary
+ * bubbles and the chances of rare ones) for CRAZY_SECONDS. Popping another while it lasts doubles it again (x2, x4,
+ * x8, x16) and starts its minute again. One may float up at each RARE_EVERY chance, about 1 in CRAZY_ODDS (about every
+ * 5 minutes). Crazy bubbles themselves never speed up, so a stack stays a lucky treat: about 1 in 5 crazy bubbles gets a
+ * second one in its minute (x4), about 1 in 30 reaches x8.
+ */
+export const CRAZY_ODDS = 30;
+export const CRAZY_SECONDS = 60;
+export const CRAZY_TIMES = 2;
+/** The most it can stack to (x16: a rare chance every 0.625 s). */
+export const CRAZY_MAX = 16;

@@ -8,7 +8,7 @@ import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
 import { RARE_BUBBLES, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, TOO_QUICK_MS } from './config';
-import { advance, applyActions, bookCount, findBubble, rareAnswer, rareChance, rareHere, rareTier, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
+import { advance, applyActions, bookCount, crazyAt, crazyChance, crazyLevelAt, findBubble, popCrazy, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -33,6 +33,10 @@ export interface Kept {
   rareSeed: string;
   /** The last rare-bubble chance popped (rareChance), so each one can be popped once only. */
   rareTaken: number;
+  /** Crazy spells (crazy bubbles popped) still running or just ended: they set how often rare bubbles come. */
+  crazy: CrazySpell[];
+  /** The last crazy-bubble chance popped (crazyChance), so each one can be popped once only. */
+  crazyTaken: number;
   /** A popped rare bubble (RARE_BUBBLES index) and the question it was popped for: its prize comes with a right answer. */
   rare: { tier: number; slot: number } | null;
 }
@@ -49,6 +53,8 @@ export interface TurnInput {
   open?: boolean;
   /** With `open`: the pupil popped the rare bubble that floated up at this time (ms, from the list the server sent). */
   rareAt?: number;
+  /** The pupil popped the crazy bubble that floated up at this time (ms, from the list the server sent). */
+  crazyAt?: number;
 }
 
 export interface Award {
@@ -64,6 +70,8 @@ export type TurnResult =
       /** How many of the actions were done (the rest were refused, in order). */
       done: number;
       marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number; rare?: number };
+      /** A crazy bubble was popped this turn: how many times as often bubbles come now. */
+      crazy?: number;
       /** A rare bubble was popped this turn and went in the book (`first`: the first one of its kind ever). */
       found?: { tier: number; first: boolean };
       awards: Award[];
@@ -108,6 +116,19 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
   let askedAt = kept.askedAt;
   let rare = kept.rare;
   let rareTaken = kept.rareTaken;
+  let crazy = kept.crazy;
+  let crazyTaken = kept.crazyTaken;
+  let crazyNow: number | undefined;
+  // A crazy bubble popped: real (the server's roll), still in the cauldron by the server's clock, once each.
+  if (input.crazyAt !== undefined && !input.answer) {
+    const at = input.crazyAt;
+    const k = crazyChance(at);
+    if (at === k * RARE_EVERY * 1000 && k > crazyTaken && crazyAt(kept.rareSeed, k) && rareHere(at, now) && (kept.day !== day || kept.rightToday < RIGHT_PER_DAY)) {
+      crazy = popCrazy(crazy, now);
+      crazyTaken = k;
+      crazyNow = crazyLevelAt(crazy, now);
+    }
+  }
   let found: { tier: number; first: boolean } | undefined;
   const awards: Award[] = [];
   let marked: Extract<TurnResult, { ok: true }>['marked'];
@@ -157,7 +178,7 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
     // server's clock, once per bubble. Into the Bubble Book now; its prize with this question's right answer.
     const at = input.rareAt;
     const k = at === undefined ? -1 : rareChance(at);
-    const tier = at !== undefined && at === k * RARE_EVERY * 1000 && k > rareTaken ? rareTier(kept.rareSeed, k) : -1;
+    const tier = at !== undefined && at === k * RARE_STEP_MS && k > rareTaken && rareOpen(kept.crazy, k) ? rareTier(kept.rareSeed, k) : -1;
     if (at !== undefined && tier >= 0 && rareHere(at, now) && rightToday < RIGHT_PER_DAY) {
       const first = shop.found[tier] === 0;
       shop = findBubble(shop, tier, day);
@@ -177,10 +198,11 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
   const needsBatch = !kept.batch || slot >= kept.batch.list.length;
   return {
     ok: true,
-    kept: { ...kept, shop, slot, askedAt, day, rightToday, rare, rareTaken },
+    kept: { ...kept, shop, slot, askedAt, day, rightToday, rare, rareTaken, crazy, crazyTaken },
     done: acted.done,
     marked,
     ...(found ? { found } : {}),
+    ...(crazyNow ? { crazy: crazyNow } : {}),
     awards,
     countsChanged,
     needsBatch,

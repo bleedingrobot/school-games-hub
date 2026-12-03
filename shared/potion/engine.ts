@@ -23,6 +23,10 @@ import {
   RARE_BUBBLES,
   RARE_EVERY,
   RARE_STAY,
+  CRAZY_MAX,
+  CRAZY_ODDS,
+  CRAZY_SECONDS,
+  CRAZY_TIMES,
   SLOW_CAP,
   SLOW_SPEED,
   STONE_BONUS,
@@ -551,23 +555,69 @@ function drawFrom(text: string): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-/** The rare-bubble chance `k` (every RARE_EVERY seconds since 1970) for a pupil's secret seed: a tier, or -1 for none. */
+/**
+ * Rare chances sit on a fine grid, CRAZY_MAX of them in each RARE_EVERY seconds (625 ms apart). Normally only every
+ * CRAZY_MAX-th one is open (one each 10 s); a crazy spell of x2 opens every 8th, and so on up to every one at x16.
+ */
+export const RARE_STEP_MS = (RARE_EVERY * 1000) / CRAZY_MAX;
+
+/** A crazy spell: from `from` to `until` (ms, server time) every bubble comes `level` times as often. */
+export interface CrazySpell {
+  from: number;
+  until: number;
+  level: number;
+}
+
+/** How many times as often bubbles come at `t` (1 with no spell). */
+export const crazyLevelAt = (spells: readonly CrazySpell[], t: number): number =>
+  spells.reduce((most, s) => (t >= s.from && t < s.until ? Math.max(most, s.level) : most), 1);
+
+/** The rare-bubble chance `k` (on the fine grid since 1970) for a pupil's secret seed: a tier, or -1 for none. */
 export function rareTier(seed: string, k: number): number {
   if (!seed) return -1;
   return rollRare(drawFrom(`${seed}:${k}`));
 }
 
-/** Which chance a time (ms) falls in. */
-export const rareChance = (ms: number): number => Math.floor(ms / (RARE_EVERY * 1000));
+/** Which fine chance a time (ms) falls in. */
+export const rareChance = (ms: number): number => Math.floor(ms / RARE_STEP_MS);
+
+/** Is fine chance `k` open (a rare bubble could come then), given the crazy spells? */
+export const rareOpen = (spells: readonly CrazySpell[], k: number): boolean => {
+  const level = Math.min(CRAZY_MAX, crazyLevelAt(spells, k * RARE_STEP_MS));
+  return k % Math.max(1, CRAZY_MAX / level) === 0;
+};
 
 /** The rare bubbles from `from` to `to` (ms): when each floats up (ms) and which it is. Chances up to `taken` are gone. */
-export function rareSchedule(seed: string, from: number, to: number, taken: number): { at: number; tier: number }[] {
+export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = []): { at: number; tier: number }[] {
   const out: { at: number; tier: number }[] = [];
   for (let k = Math.max(rareChance(from - RARE_STAY * 1000), taken + 1); k <= rareChance(to); k++) {
+    if (!rareOpen(spells, k)) continue;
     const tier = rareTier(seed, k);
-    if (tier >= 0) out.push({ at: k * RARE_EVERY * 1000, tier });
+    if (tier >= 0) out.push({ at: k * RARE_STEP_MS, tier });
   }
   return out;
+}
+
+/** Which crazy-bubble chance a time (ms) falls in (one each RARE_EVERY seconds; crazy spells don't speed these up). */
+export const crazyChance = (ms: number): number => Math.floor(ms / (RARE_EVERY * 1000));
+
+/** Does a crazy bubble float up at chance `k` for this pupil's secret? About 1 in CRAZY_ODDS. */
+export const crazyAt = (seed: string, k: number): boolean => !!seed && drawFrom(`${seed}:crazy:${k}`) < 1 / CRAZY_ODDS;
+
+/** When crazy bubbles float up from `from` to `to` (ms). Chances up to `taken` are gone. */
+export function crazySchedule(seed: string, from: number, to: number, taken: number): number[] {
+  const out: number[] = [];
+  for (let k = Math.max(crazyChance(from - RARE_STAY * 1000), taken + 1); k <= crazyChance(to); k++) {
+    if (crazyAt(seed, k)) out.push(k * RARE_EVERY * 1000);
+  }
+  return out;
+}
+
+/** A crazy bubble popped at `now`: twice as crazy as now (at most CRAZY_MAX) for CRAZY_SECONDS. Old spells drop off. */
+export function popCrazy(spells: readonly CrazySpell[], now: number): CrazySpell[] {
+  const level = Math.min(CRAZY_MAX, crazyLevelAt(spells, now) * CRAZY_TIMES);
+  const keep = spells.filter((s) => s.until > now - (RARE_STAY + 2) * 1000).slice(-3);
+  return [...keep, { from: now, until: now + CRAZY_SECONDS * 1000, level }];
 }
 
 /** Is the rare bubble that floated up at `at` (ms) still in the cauldron at `now`? (2 s spare for a slow network.) */

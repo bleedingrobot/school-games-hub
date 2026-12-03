@@ -70,3 +70,9 @@ export function prizeWords(seconds: number): string {
   if (seconds < 86400) return unit(Math.round(seconds / 3600), 'hour');
   return unit(Math.round(seconds / 86400), 'day');
 }
+
+/** Bella, when a crazy bubble is popped. */
+export const SAY_CRAZY = 'Crazy bubbles! Look at them all!';
+
+/** Bella, as a rare bubble the pupil hasn't got in their Bubble Book yet floats up. */
+export const SAY_NEW_RARE_UP = 'A new rare bubble! Quick, pop it!';
