@@ -50,6 +50,28 @@ export function isDoubleFor(days: unknown, game: UnlimitedGame, now: Date = new 
 /** The allowance to use today: twice `normal` on a Double Turns Day. */
 export const turnsToday = (normal: number, double: boolean): number => (double ? normal * 2 : normal);
 
+/**
+ * One game's turn switches today, read the same way in every game: Unlimited today beats a Double Turns Day, and a
+ * teacher (where the game lets teachers play freely) counts as unlimited. `row` is the settings_of row.
+ */
+export interface TurnDay {
+  unlimited: boolean;
+  double: boolean;
+}
+
+export function turnDay(
+  row: { unlimited_days?: unknown; double_days?: unknown } | null | undefined,
+  game: UnlimitedGame,
+  opts: { teacher?: boolean; now?: Date } = {},
+): TurnDay {
+  const unlimited = opts.teacher === true || isUnlimitedFor(row?.unlimited_days, game, opts.now);
+  return { unlimited, double: !unlimited && isDoubleFor(row?.double_days, game, opts.now) };
+}
+
+/** Turns left today out of `normal` a day, after `used`: null on an unlimited day. */
+export const turnsLeft = (normal: number, used: number, day: TurnDay): number | null =>
+  day.unlimited ? null : Math.max(0, turnsToday(normal, day.double) - used);
+
 /** Hub points for a turn taken past the normal daily limit. */
 export const EXTRA_TURN_POINTS = 0;
 

@@ -33,9 +33,17 @@ play screen, the one-off teacher pages.
   on each use and on the first tap or key. sounds.ts, Toon Flap's Christmas beat, Circuit, Iron Thunder, Smash Quest,
   Showdown and Class Live use it. (classlive/jailStage.ts is a page of its own and keeps its own.)
   Guide note: never `new AudioContext()` in a game; use `sharedAudio()`.
-- 7: PR open. 7a: the assessment sitting's 30 s heartbeat is on `pollEvery`, and `scripts/network-timers.test.ts` now
+- 7: LIVE 4 Dec 2026 NZ (PR #1180). 7a: the assessment sitting's 30 s heartbeat is on `pollEvery`, and `scripts/network-timers.test.ts` now
   spots `save…()` calls too (Maths Monsters' autosave was already safe and is marked `// gated:`). 7b: the Forge already
   had small copies (the -hd ones load only on 'incredible') and Clans' pictures are all under 160 KB, so nothing needed
   shrinking; `scripts/picture-sizes.test.ts` now keeps every picture in src/, shared/ and public/ under 400 KB and allows
   -hd copies only in the Forge, each next to its small copy.
   Guide note: pictures under 400 KB (most under 150 KB); a repeating save or server call uses `pollEvery`.
+- 4: PR open. `shared/unlimited.ts` `turnDay(row, game, { teacher })` reads Unlimited today and a Double Turns Day the same
+  way in all ten server games (unlimited beats double; six games already said so, and in Circuit, Marble Rush, Toon Flap
+  and Goblin Storm every check looked at unlimited first, so pupils see no change) and `turnsLeft(normal,
+  used, day)` gives the count (null when unlimited). `supabase/functions/_shared/settingsOf.ts` `settingsReader` reads a
+  pupil's settings once per request (kept 3 s): Diamond Drop asked three times on every call, Goblin Storm three times
+  per run start, Marble Rush twice. Dragon Maths, Clan Quest and Maths Monsters keep their turn rules in the database.
+  Guide note: a game with daily turns gets a line in UNLIMITED_GAMES, reads its day with `turnDay`, counts with
+  `turnsLeft`, and reads settings with `settingsReader`.
