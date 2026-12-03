@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { DECOR, FRONTS, MAGIC_CAP, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { DECOR, FRONTS, MAGIC_CAP, RARE_BUBBLES, RARE_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -31,6 +31,8 @@ import {
   wizardPrize,
   type Shop,
   type ShopAction,
+  bookCount,
+  rarePrize,
 } from '../../../shared/potion/engine';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { AchievementPop } from '../../achievements/AchievementPop';
@@ -41,6 +43,7 @@ import { playSound } from '../sounds';
 import { useCenturyDays } from '../../century/unlocks';
 import { frontBack, GOLD_CAULDRON, TOWER_BACK, TOWER_BACK_SMALL, MakerArt, MoonstoneArt, PipArt } from './art';
 import { canDecorate, DecoratePanel, RoomDecor } from './Decorate';
+import { BubbleBook, BubbleFound, RareBubbleButton } from './Bubbles';
 import { PotionError, type ActReply, type PotionBackend, type ShopView } from './backend';
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
@@ -49,7 +52,7 @@ import { LANTERN, TOWER, useLooks } from './looks';
 import { TurnPhoneCard } from '../../components/PhoneKit';
 import { factText } from './factText';
 import { VOICE_FOLDER } from './voiceLines';
-import { GUIDE, GUIDE_DONE, magicLine, makersWord, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_RECIPE, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
+import { sayNewBubble, GUIDE, GUIDE_DONE, magicLine, makersWord, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_RECIPE, SAY_SLOW, SAY_WIZARD, type GuideStep } from './words';
 import './potion.css';
 
 /** Buys wait this long for an answer to travel with, then go on their own. */
@@ -136,6 +139,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const [movingIn, setMovingIn] = useState(0);
   /** Pip's Decorate tip, put away for this visit. */
   const [decorTipOff, setDecorTipOff] = useState(false);
+  /** The Bubble Book (rare bubbles, docs/plans/potion-bubbles/PLAN.md), and the rare bubble just popped (celebrated). */
+  const [bookOpen, setBookOpen] = useState(false);
+  const [found, setFound] = useState<{ tier: number; first: boolean; key: number } | null>(null);
+  const closeFound = useCallback(() => setFound(null), []);
   /** Century Club looks (free, local, never in the shop save). */
   const days = useCenturyDays();
   const looks = useLooks(days);
@@ -181,7 +188,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   useEffect(() => { void load(); }, [load]);
 
   /** Sends the queued buys (and an answer, if given), after any request already on its way. */
-  const send = useCallback((answer?: { slot: number; value: number; wizard?: boolean }, open = false): Promise<ActReply> => {
+  const send = useCallback((answer?: { slot: number; value: number; wizard?: boolean }, open: boolean | number = false): Promise<ActReply> => {
     if (sendTimer.current !== null) {
       window.clearTimeout(sendTimer.current);
       sendTimer.current = null;
@@ -253,7 +260,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   // The guided first go: one thing lit up at a time, read aloud.
   const guideOn = !!view && !!shop && ((!view.guideSeen && !guideSkipped) || replayGuide !== null);
   /** Changes only when a saved count an achievement or the trophy uses moves (kinds, new shops, a million in one shop, decorations, shop fronts). */
-  const earnKey = view ? `${view.shop.kinds}|${view.shop.shops}|${view.shop.best >= 1e6}|${view.shop.decor.length}|${view.shop.fronts.length}` : null;
+  const earnKey = view ? `${view.shop.kinds}|${view.shop.shops}|${view.shop.best >= 1e6}|${view.shop.decor.length}|${view.shop.fronts.length}|${bookCount(view.shop)}` : null;
   // The wizard's challenge: he pops in now and then (by the server's clock) and waits a little while.
   const now = Date.now() + offset.current;
   /** 100 right answers today: no more bubbles until tomorrow (James, 29 Nov 2026). The shop keeps selling. */
@@ -339,24 +346,38 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 
   const onSubmit = (value: number): Promise<MarkedAnswer> => {
     const q = view!.question;
+    /** The rare bubble whose question this is (popped earlier), for the reward line. */
+    const rareName = view!.rare !== null && view!.rare !== undefined ? RARE_BUBBLES[view!.rare]?.name : undefined;
     return send({ slot: q.slot, value, wizard: wizardOn }).then((r) => {
       nextQuestion.current = r.question;
       const m = r.marked!;
       if (m.correct && !m.quick) {
         playSound(m.wizard ? 'win' : 'item');
-        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0);
+        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0);
+        if (m.rare) playSound('win');
       }
-      const fromWizard = m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '';
+      const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '');
       const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${MAGIC_PER_RIGHT} s of magic${fromWizard}`) : undefined;
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
   /** Pops a bubble: the question comes up, and the server starts its clock now (with any buys waiting). */
-  const popBubble = (wizard: boolean) => {
+  const popBubble = (wizard: boolean, rareAt?: number) => {
     playSound('blip');
     setWizardOn(wizard);
     setAsking(true);
-    send(undefined, true).catch(() => setProblem('Your shop couldn’t be saved just now. It will try again with your next answer.'));
+    send(undefined, rareAt ?? true).then((r) => {
+      if (!r.found) return;
+      // A rare bubble into the Bubble Book: Bella and a fanfare for a new one, a small sparkle for a repeat.
+      setFound({ ...r.found, key: Date.now() });
+      const b = RARE_BUBBLES[r.found.tier];
+      if (r.found.first && b) {
+        playSound('win');
+        say(sayNewBubble(b.name));
+      } else {
+        playSound('badge');
+      }
+    }).catch(() => setProblem('Your shop couldn’t be saved just now. It will try again with your next answer.'));
   };
   const showBurst = () => {
     if (pendingBurst.current <= 0) return;
@@ -470,6 +491,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                 aria-label="Pop a bubble for a maths question" onClick={() => popBubble(false)} disabled={asking}
               />
             ))}
+            {/* Rare bubbles float up by chance on the server's clock and drift off if nobody pops them (James, 3 Dec 2026). */}
+            {!dayFull && (view.rares ?? []).filter((r) => now >= r.at && now < r.at + RARE_STAY * 1000 && RARE_BUBBLES[r.tier]).map((r) => (
+              <RareBubbleButton key={r.at} tier={r.tier} since={(now - r.at) / 1000} onPop={() => popBubble(false, r.at)} disabled={asking} />
+            ))}
             {wizardIn && (
               <button type="button" className="ps-bubble ps-bubble--wizard" aria-label="The wizard's bubble: take his challenge" onClick={() => popBubble(true)} disabled={asking}>
                 <span aria-hidden="true">🧙</span>
@@ -488,6 +513,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             <MoonstoneArt size={20} /> <span className="ps-btn__word">Decorate</span>{canDecorate(shop) && <span className="ps-dot" aria-hidden="true" />}
           </button>
         )}
+        <button type="button" className="ps-btn ps-btn--glass ps-btn--book" onClick={() => setBookOpen(true)} aria-label={`Bubble Book: ${bookCount(shop)} of ${RARE_BUBBLES.length} rare bubbles found`}>
+          <span aria-hidden="true">📖</span> <span className="ps-btn__word">Bubble Book</span> <small>{bookCount(shop)}/{RARE_BUBBLES.length}</small>
+        </button>
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
       </header>
 
@@ -631,6 +659,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         </div>
       )}
 
+      {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
+
       {decorating && (
         <DecoratePanel
           shop={shop}
@@ -678,10 +708,12 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <QuestionModal
           key={questionKey}
           question={{ ...view.question, id: view.question.slot }}
-          title={wizardOn ? 'Wizard’s challenge' : 'Brew with maths'}
+          title={wizardOn ? 'Wizard’s challenge' : view.rare != null && RARE_BUBBLES[view.rare] ? `${RARE_BUBBLES[view.rare].name}!` : 'Brew with maths'}
           note={wizardOn
             ? `Get it right for +${coinWords(burstOf(shop) + wizardPrize(shop))} coins. A miss costs nothing.`
-            : `A right answer: +${coinWords(burstOf(shop))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`}
+            : view.rare != null && RARE_BUBBLES[view.rare]
+              ? `Get it right for +${coinWords(burstOf(shop) + rarePrize(shop, view.rare))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`
+              : `A right answer: +${coinWords(burstOf(shop))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`}
           onSubmit={onSubmit}
           onDone={onDone}
           onClose={closeQuestion}
@@ -689,6 +721,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           spot="Potion Shop"
         />
       )}
+      {found && <BubbleFound key={found.key} tier={found.tier} first={found.first} onClose={closeFound} />}
 
     </div>
   );

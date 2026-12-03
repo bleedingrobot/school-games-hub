@@ -141,7 +141,52 @@ export const POINTS = {
   newKind: 3,
   /** Each new shop opened. */
   newShop: 5,
+  /** The first time a pupil ever finds each rare bubble. */
+  newBubble: 2,
 } as const;
 
 /** Questions the server makes and keeps at a time (a new batch when they are used up). */
 export const QUESTION_BATCH = 20;
+
+export interface RareBubble {
+  id: string;
+  name: string;
+  /** About 1 in this many bubbles is this one (or rarer). */
+  odds: number;
+  /** A right answer to its question brings this many seconds of the shop's full-speed coins, on top of the usual burst. */
+  seconds: number;
+}
+
+/**
+ * Rare bubbles and the Bubble Book (docs/plans/potion-bubbles/PLAN.md, James 3 Dec 2026): every RARE_EVERY seconds of the
+ * server's clock there is a chance one floats up out of the cauldron (rolled from a secret the server keeps per pupil). It
+ * stays RARE_STAY seconds and floats off if nobody pops it, like the wizard. Popped, it goes in the pupil's Bubble Book,
+ * and a right answer to its question pays its prize. Odds spread evenly (log scale) from 1 in 10 to 1 in a million, plus 1 in 200 and 1 in 750 (James's picks, 3 Dec 2026).
+ * Commonest first; the order is the book's order and is kept in saves, so only ever add to the end.
+ */
+export const RARE_BUBBLES: readonly RareBubble[] = [
+  { id: 'fizzy', name: 'Fizzy bubble', odds: 10, seconds: 20 },
+  { id: 'minty', name: 'Minty bubble', odds: 25, seconds: 45 },
+  { id: 'rosy', name: 'Rosy bubble', odds: 50, seconds: 60 },
+  { id: 'golden', name: 'Golden bubble', odds: 100, seconds: 3 * 60 },
+  { id: 'coral', name: 'Coral bubble', odds: 200, seconds: 4 * 60 },
+  { id: 'frosty', name: 'Frosty bubble', odds: 250, seconds: 5 * 60 },
+  { id: 'rainbow', name: 'Rainbow bubble', odds: 500, seconds: 10 * 60 },
+  { id: 'sunset', name: 'Sunset bubble', odds: 750, seconds: 12 * 60 },
+  { id: 'starry', name: 'Starry bubble', odds: 1000, seconds: 15 * 60 },
+  { id: 'firefly', name: 'Firefly bubble', odds: 2500, seconds: 30 * 60 },
+  { id: 'moonbeam', name: 'Moonbeam bubble', odds: 5000, seconds: 3600 },
+  { id: 'crystal', name: 'Crystal heart bubble', odds: 10_000, seconds: 2 * 3600 },
+  { id: 'dragonfire', name: 'Dragon-fire bubble', odds: 25_000, seconds: 4 * 3600 },
+  { id: 'galaxy', name: 'Galaxy bubble', odds: 50_000, seconds: 8 * 3600 },
+  { id: 'phoenix', name: 'Phoenix bubble', odds: 100_000, seconds: 12 * 3600 },
+  { id: 'unicorn', name: 'Unicorn dream bubble', odds: 250_000, seconds: 24 * 3600 },
+  { id: 'wish', name: 'Wish bubble', odds: 1_000_000, seconds: 3 * 24 * 3600 },
+];
+
+/** A chance of a rare bubble every this many seconds (server clock) ... */
+export const RARE_EVERY = 10;
+/** ... and one that comes floats in the cauldron this many seconds before it drifts off. */
+export const RARE_STAY = 14;
+/** The browser is told the rare bubbles coming in the next this many seconds (it gets a fresh list with every reply). */
+export const RARE_AHEAD = 30 * 60;

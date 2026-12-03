@@ -5,9 +5,11 @@ import {
   WIZARD_EVERY,
   WIZARD_STAY,
   RIGHT_PER_DAY,
+  RARE_BUBBLES,
+  RARE_STAY,
 } from '../../../shared/potion/config';
 import { coinWords, timeWords } from '../../../shared/potion/engine';
-import { makersWord } from './words';
+import { makersWord, prizeWords } from './words';
 
 export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onReplayGuide: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -31,6 +33,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
         </ol>
         <p><b>Recipes</b>: own {RECIPE_AT.join(', ')} of one kind to unlock its Recipes, then buy them with coins. Each one makes that kind several times better, and the cheaper the kind, the bigger its Recipe ({makersWord(0)} {RECIPE_X[0]}×, {makersWord(MAKERS.length - 1)} {RECIPE_X[RECIPE_X.length - 1]}×). Recipes go when you open a new shop.</p>
         <p>A new kind opens once you own one of the kind before it. <b>Quick brews</b> ({QUICK_BREWS.map((b) => coinWords(b.cost)).join(', ')} coins) make every right answer bring more.</p>
+        <p><b>Rare bubbles</b> float up out of the cauldron now and then: {RARE_BUBBLES.length} kinds, from 1 in {RARE_BUBBLES[0].odds} to 1 in {RARE_BUBBLES[RARE_BUBBLES.length - 1].odds.toLocaleString('en-NZ')}. Each stays about {RARE_STAY} seconds, then drifts away. Pop one to keep it in your <b>Bubble Book</b>, then answer its question right for its prize: from {prizeWords(RARE_BUBBLES[0].seconds)} of everything your shop makes, up to {prizeWords(RARE_BUBBLES[RARE_BUBBLES.length - 1].seconds)} for the Wish bubble.</p>
         <p><b>The wizard</b> pops in about every {WIZARD_EVERY / 60} minutes and waits {WIZARD_STAY} seconds. Tap him (or his gold bubble) for his challenge question: get it right and your shop makes 7 times as much for 30 seconds, all at once. A miss costs nothing.</p>
       </section>
       <section>
@@ -40,7 +43,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
       </section>
       <section>
         <h2 className="ps-h2">Points</h2>
-        <p>1 point for every {POINTS.rightPerPoint} right answers (up to {POINTS.answerPointsPerDay} a day), {POINTS.newKind} the first time you grow each new kind, and {POINTS.newShop} for each new shop. Your shop is kept for good.</p>
+        <p>1 point for every {POINTS.rightPerPoint} right answers (up to {POINTS.answerPointsPerDay} a day), {POINTS.newKind} the first time you grow each new kind, {POINTS.newShop} for each new shop, and {POINTS.newBubble} for each new bubble in your Bubble Book. Your shop is kept for good.</p>
         <p><button type="button" className="ps-btn" onClick={onReplayGuide}>Show me again with Pip</button></p>
       </section>
     </section>

@@ -58,3 +58,15 @@ export function magicLine(magic: number, stopped = false, dayFull = false): stri
   if (magic <= 0) return 'Slow speed. Answer to speed up!';
   return `Full speed for ${timeWords(magic)}`;
 }
+
+/** Bella's line when a pupil pops a rare bubble that isn't in their Bubble Book yet (one clip per bubble). */
+export const sayNewBubble = (name: string): string => `Wow! A new bubble for your Bubble Book: the ${name}!`;
+
+/** A rare bubble's prize time: "45 seconds", "1 minute", "3 hours", "3 days". */
+export function prizeWords(seconds: number): string {
+  const unit = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  if (seconds < 60) return unit(seconds, 'second');
+  if (seconds < 3600) return unit(Math.round(seconds / 60), 'minute');
+  if (seconds < 86400) return unit(Math.round(seconds / 3600), 'hour');
+  return unit(Math.round(seconds / 86400), 'day');
+}

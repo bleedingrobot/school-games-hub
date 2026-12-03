@@ -20,6 +20,9 @@ import {
   RECIPE_X,
   NEW_SHOP_MIN,
   QUICK_BREWS,
+  RARE_BUBBLES,
+  RARE_EVERY,
+  RARE_STAY,
   SLOW_CAP,
   SLOW_SPEED,
   STONE_BONUS,
@@ -75,10 +78,14 @@ export interface Shop {
   at: number;
   /** When the wizard next pops in (ms, server time); he visits every WIZARD_EVERY seconds from then. */
   wizardAt: number;
+  /** The Bubble Book: how many of each rare bubble were found (RARE_BUBBLES order). Kept through new shops. */
+  found: number[];
+  /** The NZ day each rare bubble was first found ('' if never). */
+  foundOn: string[];
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000 };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => '') };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -106,6 +113,11 @@ export function parseShop(raw: unknown, at: number): Shop {
     best: finite(r.best),
     at: typeof r.at === 'number' && Number.isFinite(r.at) ? r.at : at,
     wizardAt: typeof r.wizardAt === 'number' && Number.isFinite(r.wizardAt) ? r.wizardAt : at + WIZARD_FIRST * 1000,
+    found: RARE_BUBBLES.map((_, i) => whole((Array.isArray(r.found) ? r.found : [])[i], 1_000_000)),
+    foundOn: RARE_BUBBLES.map((_, i) => {
+      const d = (Array.isArray(r.foundOn) ? r.foundOn : [])[i];
+      return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+    }),
   };
 }
 
@@ -488,3 +500,75 @@ export function wizardAnswer(shop: Shop, now: number, right: boolean): { shop: S
   if (prize) earn(next, prize);
   return { shop: next, prize };
 }
+
+/**
+ * Rare bubbles (docs/plans/potion-bubbles/PLAN.md). `u` is a random number from 0 to 1: the rarest bubble whose odds it
+ * beats, or -1 for none. So each bubble comes about 1 in its odds (a little less, as rarer ones take a slice).
+ */
+export function rollRare(u: number): number {
+  if (!(u >= 0 && u < 1)) return -1;
+  for (let i = RARE_BUBBLES.length - 1; i >= 0; i--) if (u < 1 / RARE_BUBBLES[i].odds) return i;
+  return -1;
+}
+
+/** Coins a rare bubble's right answer brings on top of the burst: its seconds of full speed (at least one small burst per 7 seconds, like the wizard). */
+export const rarePrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, tier: number): number => {
+  const b = RARE_BUBBLES[tier];
+  return b ? Math.max(speed(shop) * b.seconds, (b.seconds / 7) * BURST_MIN * stoneBoost(shop.stones)) : 0;
+};
+
+/** A rare bubble was popped: into the Bubble Book (first day kept). */
+export function findBubble(shop: Shop, tier: number, day: string): Shop {
+  if (!RARE_BUBBLES[tier]) return shop;
+  const found = [...shop.found];
+  const foundOn = [...shop.foundOn];
+  found[tier] = (found[tier] ?? 0) + 1;
+  if (!foundOn[tier]) foundOn[tier] = day;
+  return { ...shop, owned: [...shop.owned], found, foundOn };
+}
+
+/** A rare bubble's right answer: its prize. */
+export function rareAnswer(shop: Shop, tier: number): { shop: Shop; prize: number } {
+  const prize = rarePrize(shop, tier);
+  const next = { ...shop, owned: [...shop.owned] };
+  if (prize) earn(next, prize);
+  return { shop: next, prize };
+}
+
+/** How many different rare bubbles are in the book. */
+export const bookCount = (shop: Pick<Shop, 'found'>): number => shop.found.filter((n) => n > 0).length;
+
+/** A number from 0 to 1 from text: FNV-1a hash, then two mulberry32 steps (the same text always gives the same number). */
+function drawFrom(text: string): number {
+  let a = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) a = Math.imul(a ^ text.charCodeAt(i), 0x01000193);
+  let t = 0;
+  for (let step = 0; step < 2; step++) {
+    a = (a + 0x6d2b79f5) | 0;
+    t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  }
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+/** The rare-bubble chance `k` (every RARE_EVERY seconds since 1970) for a pupil's secret seed: a tier, or -1 for none. */
+export function rareTier(seed: string, k: number): number {
+  if (!seed) return -1;
+  return rollRare(drawFrom(`${seed}:${k}`));
+}
+
+/** Which chance a time (ms) falls in. */
+export const rareChance = (ms: number): number => Math.floor(ms / (RARE_EVERY * 1000));
+
+/** The rare bubbles from `from` to `to` (ms): when each floats up (ms) and which it is. Chances up to `taken` are gone. */
+export function rareSchedule(seed: string, from: number, to: number, taken: number): { at: number; tier: number }[] {
+  const out: { at: number; tier: number }[] = [];
+  for (let k = Math.max(rareChance(from - RARE_STAY * 1000), taken + 1); k <= rareChance(to); k++) {
+    const tier = rareTier(seed, k);
+    if (tier >= 0) out.push({ at: k * RARE_EVERY * 1000, tier });
+  }
+  return out;
+}
+
+/** Is the rare bubble that floated up at `at` (ms) still in the cauldron at `now`? (2 s spare for a slow network.) */
+export const rareHere = (at: number, now: number): boolean => now >= at && now - at <= (RARE_STAY + 2) * 1000;

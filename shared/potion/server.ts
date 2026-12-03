@@ -7,8 +7,8 @@
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
-import { RIGHT_PER_DAY, MAKERS, POINTS, TOO_QUICK_MS } from './config';
-import { advance, applyActions, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
+import { RARE_BUBBLES, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, TOO_QUICK_MS } from './config';
+import { advance, applyActions, bookCount, findBubble, rareAnswer, rareChance, rareHere, rareTier, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -29,6 +29,12 @@ export interface Kept {
   /** The NZ day rightToday counts. */
   day: string;
   rightToday: number;
+  /** The pupil's secret for rolling rare bubbles (made once by the server, never sent to the browser). */
+  rareSeed: string;
+  /** The last rare-bubble chance popped (rareChance), so each one can be popped once only. */
+  rareTaken: number;
+  /** A popped rare bubble (RARE_BUBBLES index) and the question it was popped for: its prize comes with a right answer. */
+  rare: { tier: number; slot: number } | null;
 }
 
 export interface TurnInput {
@@ -41,6 +47,8 @@ export interface TurnInput {
    * time spent looking round the shop first doesn't count as thinking time in their maths records.
    */
   open?: boolean;
+  /** With `open`: the pupil popped the rare bubble that floated up at this time (ms, from the list the server sent). */
+  rareAt?: number;
 }
 
 export interface Award {
@@ -55,7 +63,9 @@ export type TurnResult =
       kept: Kept;
       /** How many of the actions were done (the rest were refused, in order). */
       done: number;
-      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number };
+      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number; rare?: number };
+      /** A rare bubble was popped this turn and went in the book (`first`: the first one of its kind ever). */
+      found?: { tier: number; first: boolean };
       awards: Award[];
       /** The pupil's achievement counts may have changed (kinds, new shops, best shop). */
       countsChanged: boolean;
@@ -96,6 +106,9 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
   let rightToday = kept.day === day ? kept.rightToday : 0;
   let slot = kept.slot;
   let askedAt = kept.askedAt;
+  let rare = kept.rare;
+  let rareTaken = kept.rareTaken;
+  let found: { tier: number; first: boolean } | undefined;
   const awards: Award[] = [];
   let marked: Extract<TurnResult, { ok: true }>['marked'];
 
@@ -117,6 +130,15 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
       shop = w.shop;
       marked.wizard = w.prize;
     }
+    // A popped rare bubble's question: its prize if right (not too quick), and either way it's gone from the cauldron.
+    if (rare && rare.slot === kept.slot) {
+      if (correct && !quick) {
+        const r = rareAnswer(shop, rare.tier);
+        shop = r.shop;
+        marked.rare = r.prize;
+      }
+      rare = null;
+    }
     if (correct) {
       shop = rightAnswer(shop, quick);
       if (!quick) {
@@ -131,19 +153,34 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
     askedAt = now;
   } else if (input.open) {
     askedAt = now;
+    // A rare bubble popped: it counts only if it really floated up then (the server's roll) and is still here by the
+    // server's clock, once per bubble. Into the Bubble Book now; its prize with this question's right answer.
+    const at = input.rareAt;
+    const k = at === undefined ? -1 : rareChance(at);
+    const tier = at !== undefined && at === k * RARE_EVERY * 1000 && k > rareTaken ? rareTier(kept.rareSeed, k) : -1;
+    if (at !== undefined && tier >= 0 && rareHere(at, now) && rightToday < RIGHT_PER_DAY) {
+      const first = shop.found[tier] === 0;
+      shop = findBubble(shop, tier, day);
+      rare = { tier, slot: kept.slot };
+      rareTaken = k;
+      found = { tier, first };
+      if (first) awards.push({ points: POINTS.newBubble, once: `potion-bubble:${RARE_BUBBLES[tier].id}` });
+    }
   }
 
   // A new kind the first time it's ever grown (the little cauldron is free of points: it comes in the first minute).
   for (let k = Math.max(2, before.kinds + 1); k <= shop.kinds; k++) awards.push({ points: POINTS.newKind, once: `potion-kind:${k}` });
   for (let s = before.shops + 1; s <= shop.shops; s++) awards.push({ points: POINTS.newShop, once: `potion-shop:${s}` });
 
-  const countsChanged = shop.kinds !== before.kinds || shop.shops !== before.shops || (before.best < MILLION && shop.best >= MILLION);
+  const countsChanged =
+    shop.kinds !== before.kinds || shop.shops !== before.shops || (before.best < MILLION && shop.best >= MILLION) || bookCount(shop) !== bookCount(before);
   const needsBatch = !kept.batch || slot >= kept.batch.list.length;
   return {
     ok: true,
-    kept: { ...kept, shop, slot, askedAt, day, rightToday },
+    kept: { ...kept, shop, slot, askedAt, day, rightToday, rare, rareTaken },
     done: acted.done,
     marked,
+    ...(found ? { found } : {}),
     awards,
     countsChanged,
     needsBatch,
@@ -157,6 +194,7 @@ export const countsOf = (shop: Shop) => ({
   potion_best: Math.floor(shop.best),
   potion_decor: shop.decor.length,
   potion_fronts: shop.fronts.length,
+  potion_book: bookCount(shop),
 });
 
 /** A short line for logs and tests: which kinds a shop has. */

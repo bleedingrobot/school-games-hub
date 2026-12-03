@@ -94,6 +94,33 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   expect((await send('pupil-a', { type: 'act', version: bought.version, actions: [] })).body.code).toBe('moved');
   expect(log.points.every((p) => p.once.startsWith('potion-right'))).toBe(true); // a first cauldron earns no points
   expect((await send('pupil-a', { type: 'act', version: morning.version, actions: [{ buy: 'x' }] })).status).toBe(400);
+
+  // Rare bubbles (docs/plans/potion-bubbles/PLAN.md): the server's list of what floats up when; only a real one, still
+  // there, popped once, goes in the book; a right answer to its question pays its prize; a made-up one counts for nothing.
+  let w = (await send('pupil-a', { type: 'load' })).body;
+  const rare = w.rares[0] as { at: number; tier: number };
+  expect(rare).toBeDefined();
+  expect(w.rares.every((x: { at: number }) => x.at % 10_000 === 0)).toBe(true);
+  w = (await send('pupil-a', { type: 'act', version: w.version, open: true, rareAt: rare.at })).body; // not floated up yet
+  expect(w.found).toBeUndefined();
+  wait((rare.at - w.serverNow) / 1000 + 3);
+  w = (await send('pupil-a', { type: 'act', version: w.version, open: true, rareAt: rare.at + 5000 })).body;
+  expect(w.found).toBeUndefined(); // not a time one floats up
+  w = (await send('pupil-a', { type: 'act', version: w.version, open: true, rareAt: rare.at })).body;
+  expect(w).toMatchObject({ found: { tier: rare.tier, first: true }, rare: rare.tier });
+  expect(w.shop.found[rare.tier]).toBe(1);
+  expect(w.rares.some((x: { at: number }) => x.at === rare.at)).toBe(false);
+  expect((await send('pupil-a', { type: 'act', version: w.version, open: true, rareAt: rare.at })).body.found).toBeUndefined(); // once only
+  w = (await send('pupil-a', { type: 'load' })).body;
+  wait(2);
+  const paid = (await send('pupil-a', { type: 'act', version: w.version, answer: { slot: w.question.slot, value: rightAnswer('pupil-a') } })).body;
+  expect(paid.marked.rare).toBeGreaterThan(0);
+  expect(paid.rare).toBeNull();
+  expect(log.points.filter((p) => p.once.startsWith('potion-bubble'))).toHaveLength(1);
+  // One that drifted off can't be popped later.
+  const gone = paid.rares.find((x: { at: number }) => x.at > paid.serverNow) as { at: number };
+  wait((gone.at - paid.serverNow) / 1000 + 20);
+  expect((await send('pupil-a', { type: 'act', version: paid.version, open: true, rareAt: gone.at })).body.found).toBeUndefined();
 });
 
 it('is off when the teacher has it off', async () => {

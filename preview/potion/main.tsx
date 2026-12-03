@@ -4,6 +4,7 @@
  * Run it: PREVIEW=potion npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
+import { RARE_BUBBLES } from '../../shared/potion/config';
 import { createRoot } from 'react-dom/client';
 import { SoundProvider } from '../../src/sound';
 import { PotionGame } from '../../src/games/potion/PotionGame';
@@ -26,6 +27,10 @@ createRoot(document.getElementById('root') as HTMLElement).render(
             <button type="button" onClick={() => { trial.tools.addCoins(1e4); h.reload(); }}>+10,000 coins</button>
             <button type="button" onClick={() => { trial.tools.addCoins(1e8); h.reload(); }}>+100 million coins</button>
             <button type="button" onClick={() => { trial.tools.addStones(500); h.reload(); }}>+500 moonstones</button>
+            <label>Rare bubble <select onChange={(e) => { if (e.target.value) { trial.tools.rare(Number(e.target.value)); h.reload(); } e.target.value = ''; }} defaultValue="">
+              <option value="">pick…</option>
+              {RARE_BUBBLES.map((b, i) => <option key={b.id} value={i}>{b.name}</option>)}
+            </select></label>
             <button type="button" onClick={() => { trial.tools.restart(); h.reload(); }}>Start again as a new pupil</button>
           </details>
         )}

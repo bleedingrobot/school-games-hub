@@ -12,7 +12,9 @@ export type { ShopView };
 export interface ActReply extends ShopView {
   done: number;
   /** `wizard`: the wizard's prize in coins (0 for a miss) when the answer was his challenge. */
-  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number };
+  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number; rare?: number };
+  /** A rare bubble popped this turn went in the Bubble Book (`first`: the first of its kind). */
+  found?: { tier: number; first: boolean };
 }
 
 /** A reply to `load`: the view and what the shop sold since the last visit. */
@@ -22,8 +24,8 @@ export interface LoadReply extends ShopView {
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;
-  /** `open`: no answer, but a question was just put on screen (its clock starts now). */
-  act(version: number, actions: ShopAction[], answer?: { slot: number; value: number; wizard?: boolean }, open?: boolean): Promise<ActReply>;
+  /** `open`: no answer, but a question was just put on screen (its clock starts now); a number when it was a rare bubble (its `at`). */
+  act(version: number, actions: ShopAction[], answer?: { slot: number; value: number; wizard?: boolean }, open?: boolean | number): Promise<ActReply>;
   guideSeen(): Promise<ShopView>;
 }
 
@@ -51,7 +53,7 @@ export function fromServer(send: Send): PotionBackend {
   return {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
     act: async (version, actions, answer, open) =>
-      (await ask({ type: 'act', version, actions, ...(answer ? { answer: { slot: answer.slot, value: answer.value }, ...(answer.wizard ? { wizard: true } : {}) } : open ? { open: true } : {}) })) as unknown as ActReply,
+      (await ask({ type: 'act', version, actions, ...(answer ? { answer: { slot: answer.slot, value: answer.value }, ...(answer.wizard ? { wizard: true } : {}) } : open !== undefined && open !== false ? { open: true, ...(typeof open === 'number' ? { rareAt: open } : {}) } : {}) })) as unknown as ActReply,
     guideSeen: async () => (await ask({ type: 'guide-seen' })) as unknown as ShopView,
   };
 }

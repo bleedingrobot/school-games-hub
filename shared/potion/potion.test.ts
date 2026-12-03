@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MAGIC_CAP, MAKERS, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
+import { MAGIC_CAP, MAKERS, RARE_BUBBLES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
   advance,
+  bookCount,
+  findBubble,
+  rarePrize,
+  rareTier,
+  rollRare,
   applyActions,
   bulkCost,
   canOpenNewShop,
@@ -151,7 +156,7 @@ describe('Potion Shop rules', () => {
     expect(coinWords(1_250_000_000)).toBe('1.25 billion');
   });
 
-  it('the wizard visits now and then; his challenge pays 7x speed for 30 s at once, and a miss costs nothing', () => {
+  it('the wizard and rare bubbles visit now and then; his challenge pays 7x speed for 30 s at once, and a miss costs nothing', () => {
     const shop = { ...withCoins(0), owned: [10, 0, 0, 0, 0, 0, 0, 0] };
     const first = T0 + WIZARD_FIRST * 1000;
     expect(wizardHere(shop, first - 1)).toBe(false);
@@ -165,5 +170,18 @@ describe('Potion Shop rules', () => {
     expect(wizardHere(won.shop, first + 1000)).toBe(false); // he leaves once asked
     const missed = wizardAnswer(shop, first, false);
     expect(missed).toMatchObject({ prize: 0, shop: { coins: 0 } });
+    // Rare bubbles: each comes about 1 in its odds, the rarer the bigger the prize, and the book keeps count and first day.
+    expect([0, 0.1, 0.5, 0.99].map(rollRare)).toEqual([RARE_BUBBLES.length - 1, -1, -1, -1]);
+    expect(rollRare(0.099)).toBe(0);
+    expect(rollRare(0.0049)).toBe(RARE_BUBBLES.findIndex((b) => b.odds === 200));
+    let seen = 0;
+    for (let k = 0; k < 20_000; k++) if (rareTier('seed', k) >= 0) seen++;
+    expect(seen / 20_000).toBeGreaterThan(0.08);
+    expect(seen / 20_000).toBeLessThan(0.12);
+    expect(rarePrize(shop, 1)).toBeGreaterThan(rarePrize(shop, 0));
+    let book = findBubble(shop, 2, '2026-12-03');
+    book = findBubble(book, 2, '2026-12-04');
+    expect([book.found[2], book.foundOn[2], bookCount(book)]).toEqual([2, '2026-12-03', 1]);
+    expect(parseShop(JSON.parse(JSON.stringify(openNewShop({ ...book, allTime: 1e12 })!)), T0).found[2]).toBe(2); // kept through a new shop
   });
 });
