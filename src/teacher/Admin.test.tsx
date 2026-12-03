@@ -43,6 +43,10 @@ vi.mock('../data/admin', async (original) => ({
   saveSchoolDefaults: data.saveSchoolDefaults,
   copyDefaultsToClasses: data.copyDefaultsToClasses,
 }));
+vi.mock('../data/legacy', async (original) => ({
+  ...(await original<typeof import('../data/legacy')>()),
+  fetchLegacyRequests: vi.fn(async () => [{ id: 1, status: 'pending' }, { id: 2, status: 'approved' }]),
+}));
 vi.mock('../data/teacher', async (original) => ({ ...(await original<typeof import('../data/teacher')>()), setRole: data.setRole }));
 
 const room = (id: string, name: string): ClassSummary => ({
@@ -129,7 +133,7 @@ beforeEach(() => {
 });
 
 describe('the admin pages', () => {
-  it('turn away a teacher who is not a school admin, and show an admin the New class settings tab', async () => {
+  it('turn away a teacher who is not a school admin, and show an admin the New class settings tab, the grouped side menu and Overview', async () => {
     show('/teacher/admin/students', ordinary);
     expect(await screen.findByText('This page is for school admins.')).toBeInTheDocument();
     expect(data.fetchAdminStudents).not.toHaveBeenCalled();
@@ -151,6 +155,32 @@ describe('the admin pages', () => {
     await user.click(screen.getByRole('button', { name: 'Copy to 3 classes' }));
     expect(data.copyDefaultsToClasses).toHaveBeenCalledWith(expect.arrayContaining(['pipi_enabled', 'multiplayer_enabled', 'question_skips']));
     expect(await screen.findByText('Copied to 3 classes.')).toBeInTheDocument();
+
+    // The side menu (5 groups, waiting counts, phone Menu button) and Overview's to-do cards.
+    data.fetchAdminOverview.mockResolvedValue({ ...base, noClass: 11, counts: { ...base.counts, shownWeek: 10963 } });
+    cleanup();
+    show('/teacher/admin');
+    const nav = await screen.findByRole('navigation', { name: 'Admin' });
+    for (const g of ['People', 'Games and events', 'Calendar', 'Maths and insights']) expect(within(nav).getByText(g)).toBeInTheDocument();
+    for (const page of ['Overview', 'Classes', 'Students', 'Teachers', 'Leaving pupils', 'School quests', 'New class settings', 'Term dates', 'End of year', 'Pulse', 'Question feedback', 'Ladder timing']) {
+      expect(within(nav).getByRole('link', { name: page })).toBeInTheDocument();
+    }
+    // Students not in a class (11) and leaving pupils waiting (1) show as counts in the menu and as cards on Overview.
+    await vi.waitFor(() => expect(within(nav).getByRole('link', { name: 'Students' })).toHaveTextContent('11'));
+    expect(within(nav).getByRole('link', { name: 'Leaving pupils' })).toHaveTextContent('1');
+    expect(await screen.findByText('students aren’t in a class')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sort them →' })).toHaveAttribute('href', '/teacher/admin/students?show=noclass');
+    expect(screen.getByText('leaving pupil wants to keep their account')).toBeInTheDocument();
+    expect(screen.getByText('All good')).toBeInTheDocument();
+    expect(screen.getByText('10,963')).toBeInTheDocument();
+    // The phone Menu button names the open page and opens the list.
+    const menu = within(nav).getByRole('button', { name: /Menu: Overview/ });
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await user.click(menu);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await user.click(within(nav).getByRole('link', { name: 'Teachers' }));
+    await vi.waitFor(() => expect(screen.getByLabelText('address')).toHaveTextContent('/teacher/admin/teachers'));
+    await vi.waitFor(() => expect(within(nav).getByRole('button', { name: /Menu: Teachers/ })).toHaveAttribute('aria-expanded', 'false'));
   });
 });
 
