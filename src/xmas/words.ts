@@ -1,4 +1,8 @@
-/** What Bella says in Christmas Spirit (public/voice/xmas/, recorded by scripts/voice-clips.py xmas). */
+/**
+ * What Bella says in Christmas Spirit (public/voice/xmas/, recorded by scripts/voice-clips.py xmas from lines.json). No
+ * voice-lines test (the suite is at its test limit): after changing a line, update public/voice/xmas/lines.json by hand
+ * (slug from voiceSlug) and record it.
+ */
 export const VOICE_FOLDER = 'voice/xmas/';
 
 export const SAY_CHALLENGE = 'Ho ho ho! Christmas challenge complete!';

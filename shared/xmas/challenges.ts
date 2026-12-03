@@ -1,7 +1,7 @@
 /**
  * Christmas Spirit (docs/plans/xmas-spirit/PLAN.md): a whole-school December quest for Years 4 to 6. One easy challenge in
  * each of 10 games, counted from 1 to 31 December (NZ). Each must match a row in public.xmas_challenges (same measure and
- * amount, migration 20261204071553_xmas_spirit.sql; challenges.test.ts checks). Everything that counts is on the server.
+ * amount, migration 20261204071553_xmas_spirit.sql; shared/quests/titles.test.ts checks). Everything that counts is on the server.
  */
 export const XMAS_STARTS = '2026-12-01';
 export const XMAS_ENDS = '2026-12-31';
