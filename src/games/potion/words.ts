@@ -72,7 +72,7 @@ export function prizeWords(seconds: number): string {
 }
 
 /** Bella, when a crazy bubble is popped. */
-export const SAY_CRAZY = 'Crazy bubbles! Look at them all!';
+export const SAY_CRAZY = 'Crazy bubbles! Rare bubbles are twice as likely now!';
 
 /** Bella, as a rare bubble the pupil hasn't got in their Bubble Book yet floats up. */
 export const SAY_NEW_RARE_UP = 'A new rare bubble! Quick, pop it!';

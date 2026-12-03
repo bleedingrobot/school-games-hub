@@ -31,7 +31,7 @@ export interface LoadReply extends ShopView {
 }
 
 /** A bubble popped with no question (crazy, lucky, rush or the streak bubble): which, and when it floated up (ms). */
-export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number };
+export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { close: true };
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;

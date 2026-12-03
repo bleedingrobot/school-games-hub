@@ -553,8 +553,12 @@
 .ps-bubble--lucky { left: 22%; background: radial-gradient(circle at 40% 35%, #b8ffb0, #23b14d 60%, #0b6e2c); box-shadow: 0 0 22px #7dff8a, 0 0 44px rgba(60, 220, 90, 0.7); }
 .ps-bubble--rush { left: 70%; background: radial-gradient(circle at 40% 35%, #fff6a8, #ffb400 55%, #e05a00); box-shadow: 0 0 22px #ffd34d, 0 0 44px rgba(255, 150, 0, 0.8); }
 .ps-bubble--streak { left: 34%; width: max(80px, 8cqw); background: radial-gradient(circle at 40% 35%, #ffe08a, #ff6a2b 55%, #c4122a); box-shadow: 0 0 26px #ff8a3d, 0 0 52px rgba(255, 60, 30, 0.8); }
-.ps-badges { position: absolute; left: 50%; top: 3rem; translate: -50% 0; z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; width: max-content; max-width: 96%; pointer-events: none; }
-.ps-badges .ps-crazybadge { position: static; translate: none; }
+/* The effects strip: just under the top buttons, small, so it never covers the bubbles (James, 4 Dec 2026 NZ). */
+.ps-badges { position: absolute; left: 50%; top: 4.2rem; translate: -50% 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; width: max-content; max-width: 96%; pointer-events: none; }
+.ps-badges .ps-crazybadge { position: static; translate: none; font-size: 0.85rem; padding: 0.15rem 0.6rem; }
+@media (max-width: 700px) { .ps-badges { top: 5.6rem; } .ps-badges .ps-crazybadge { font-size: 0.75rem; padding: 0.1rem 0.5rem; } }
+/* The pause: bubbles stand still while a question is open. */
+.ps-brewzone[data-paused] .ps-bubble, .ps-brewzone[data-paused] .ps-rare { animation-play-state: paused; }
 .ps-crazybadge--rush { background: linear-gradient(90deg, #ff9a00, #ffd34d); color: #3a1d00; text-shadow: none; box-shadow: 0 0 18px rgba(255, 180, 0, 0.8); }
 .ps-crazybadge--lucky { background: linear-gradient(90deg, #1f9e45, #6be07c); animation: none; box-shadow: 0 0 14px rgba(80, 230, 110, 0.7); }
 .ps-crazybadge--streak { background: linear-gradient(90deg, #c4122a, #ff6a2b); animation: none; box-shadow: 0 0 14px rgba(255, 90, 40, 0.7); }
