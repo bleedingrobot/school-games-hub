@@ -146,3 +146,12 @@ Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths M
 **Rewards:** 7 achievements (First Fossil, Half a Dino, Whole Skeleton, Five Skeletons, Golden Ammonite, Megalodon!, Full Museum), the Fossil Museum Trophy (3, 8, 12 skeletons), the Full Fossil Museum picture, 3 claw looks earned at 3, 6 and 9 skeletons. Points: 3 for the first fossil, plus the usual first pass and new stars.
 
 **Pace** (`npm run diamond:sim -- --levels 60 --from 21 --to 30`, 4 Dec 2026, middling maths): good bots pass 80% to 100% of tries, steady 68% to 97%, shaky 38% to 90%; bed 8 (needs a rare) and bed 10 (the Megalodon) are the hardest.
+
+### The Rare Bone Book
+
+*Plan: [DIAMOND-RARE-BONES-PLAN.md](DIAMOND-RARE-BONES-PLAN.md). Numbers in `shared/diamond/fossils.ts` (`RARE_FINDS`).*
+
+- **Finds:** a go in a fossil bed buries at most one rare find (8 kinds, uncommon to legendary), from its own random stream. About 1 go in 4 has one in the deepest beds. Each find has its own real chance (Moa Egg 8% down to the Lily White Bone 0.5%, 1 in 200) and a first bed it can turn up in (beds 1, 5 or 8). A find too deep for the bed means no find that go.
+- **Digging it up:** it's buried deep and clear of everything else, and it cracks like a rare bone (a Hold on! question; wrong drops it deeper). It banks coins and counts as a fossil.
+- **The book** (`lifetime.finds`, kept for good): one page per find with its count, first date, fun fact and chance as `8% = 8/100 ≈ 1 in 12 goes`. `lifetime.bedGoes` counts bed goes per bed, so each page can say how many finds are normal by now (chance × goes). Unfound pages show the tier, the chance and the first bed. The Lily White Bone's name stays hidden until it's found.
+

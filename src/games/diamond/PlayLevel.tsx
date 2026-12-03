@@ -10,9 +10,9 @@ import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../math
 import { FIELD_H, FIELD_W, LAST_LEVEL, PIVOT, RARE_TIER_NAME, TICKS_PER_SECOND, chanceWords, gemOf, isRare, levelSpec, rareOf, type DigTier, type GemId, type RareId } from '../../../shared/diamond/config';
 import { TIER_RULES, digTierOf, goalWords, type Caught } from '../../../shared/diamond/caverns';
 import { answer as answerSlip, startLevel, step, type LevelState, type Phase } from '../../../shared/diamond/engine';
-import { AMMONITE } from '../../../shared/diamond/fossils';
+import { AMMONITE, FIND_TIER_NAMES, chanceWords as findChance, findOf, isFind } from '../../../shared/diamond/fossils';
 import { direction, monstersIn, rareIn, shownAt, thingAt, type Thing } from '../../../shared/diamond/field';
-import { drawFossil, drawFossilLabel, fossilName } from './art/fossils';
+import { drawFind, drawFossil, drawFossilLabel, fossilName } from './art/fossils';
 import { levelName } from './levelNames';
 import { TIER_COLOUR, artLevel, drawMonster, monsterName, monsterUrl } from './art/monsters';
 import { Effects, NUGGET_SPOT, drawRareAura, drawRareGleam, drawAmbient, drawClaw, drawCrab, drawGem, drawNugget, drawRock, drawRope, drawSack, drawTrail, drawWideBackground, drawWinch } from './art/draw';
@@ -110,6 +110,13 @@ export function PlayLevel({
     const t = window.setTimeout(() => setRareBanner(null), rareBanner.caught ? 4200 : 4800);
     return () => window.clearTimeout(t);
   }, [rareBanner]);
+  // Rare Bone Book: a banner when a rare find is brought up (epic and legendary ones get the long, full show).
+  const [findBanner, setFindBanner] = useState<{ id: string; key: number } | null>(null);
+  useEffect(() => {
+    if (!findBanner) return;
+    const t = window.setTimeout(() => setFindBanner(null), ['epic', 'legendary'].includes(findOf(findBanner.id)?.tier ?? '') ? 6000 : 4200);
+    return () => window.clearTimeout(t);
+  }, [findBanner]);
   // Monster Dig: a banner when the cavern holds something special (the rarest buried first), and when one is caught.
   const special = useRef(bestMonster(stateRef.current.things)).current;
   const [monsterBanner, setMonsterBanner] = useState<{ m: Caught & { tier: DigTier }; caught: boolean; key: number } | null>(special ? { m: special, caught: false, key: 0 } : null);
@@ -230,6 +237,12 @@ export function PlayLevel({
         if (shot.fossil) {
           const dug = s.fossils.length;
           effects.current.spawn(worn.catch, PIVOT.x, PIVOT.y + 20, now, still);
+          if (isFind(shot.fossil)) {
+            const f = findOf(shot.fossil)!;
+            setFindBanner({ id: shot.fossil, key: now });
+            setSay(`A rare find! A ${f.name} for your Rare Bone Book! ${dug} dug up.`);
+            continue;
+          }
           setSay(`Dug up ${shot.fossil === AMMONITE ? 'the Golden Ammonite' : `a ${fossilName(shot.fossil)}`}! ${dug} dug up.${shot.brushed ? ' The Fossil Brush stopped it cracking.' : ''}`);
         } else if (shot.monster) {
           const m = shot.monster;
@@ -452,6 +465,9 @@ export function PlayLevel({
         {rareBanner && (
           <RareBanner key={rareBanner.key} gem={rareBanner.gem} caught={rareBanner.caught} still={still} onClose={() => setRareBanner(null)} />
         )}
+        {findBanner && (
+          <FindBanner key={findBanner.key} id={findBanner.id} still={still} onClose={() => setFindBanner(null)} />
+        )}
         {monsterBanner && (
           <MonsterBanner key={monsterBanner.key} m={monsterBanner.m} caught={monsterBanner.caught} still={still} onClose={() => setMonsterBanner(null)} />
         )}
@@ -555,6 +571,26 @@ function MonsterBanner({ m, caught, still, onClose }: { m: Caught & { tier: DigT
         <span className="dd-rare-banner__tier">{TIER_RULES[m.tier].name}{caught ? ' · added to your Monster Book' : ' · grab it before it burrows away'}</span>
       </div>
       {!still && <div className="dd-rare-banner__glitter">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ['--i' as string]: i }} />)}</div>}
+    </div>
+  );
+}
+
+/** The banner for a rare find brought up from a fossil bed. Epic and legendary finds get more rays and glitter. */
+function FindBanner({ id, still, onClose }: { id: string; still: boolean; onClose: () => void }) {
+  const f = findOf(id)!;
+  const big = f.tier === 'epic' || f.tier === 'legendary';
+  return (
+    <div className={`dd-rare-banner is-${f.tier} is-caught${big ? ' is-big' : ''}${still ? ' is-still' : ''}`} aria-hidden="true" onPointerDown={(e) => { e.stopPropagation(); onClose(); }}>
+      <div className="dd-rare-banner__rays" />
+      <div className="dd-rare-banner__gem">
+        <Sprite size={92} animate={!still} draw={(c, t) => drawFind(c, id, 50, 50, f.r * 1.1, t, still)} />
+      </div>
+      <div className="dd-rare-banner__words">
+        <span className="dd-rare-banner__kicker">{big ? '🌟 A rare find! 🌟' : 'A rare find!'}</span>
+        <strong className="dd-rare-banner__name">{f.name}</strong>
+        <span className="dd-rare-banner__tier">{FIND_TIER_NAMES[f.tier]} · {findChance(f)} · added to your Rare Bone Book</span>
+      </div>
+      {!still && <div className="dd-rare-banner__glitter">{Array.from({ length: big ? 28 : 14 }, (_, i) => <i key={i} style={{ ['--i' as string]: i % 14 }} />)}</div>}
     </div>
   );
 }

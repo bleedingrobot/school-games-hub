@@ -4,7 +4,7 @@
  * painting with a sandy wash, as the caverns do). Only looks live here: nothing in this file is read by the rules.
  */
 import { FIRST_BED, type FossilTier } from '../../../../shared/diamond/config';
-import { AMMONITE, parseBone } from '../../../../shared/diamond/fossils';
+import { AMMONITE, FIND_TIER_NAMES, findOf, isFind, parseBone, type FindTier } from '../../../../shared/diamond/fossils';
 import { drawPainting, paintFile, paintNow } from './paint';
 
 type Ctx = CanvasRenderingContext2D;
@@ -92,11 +92,75 @@ export function drawAmmoniteShape(c: Ctx, x: number, y: number, r: number, time:
   c.restore();
 }
 
+/** The colour of a Rare Bone Book find's tier (legendary is a soft white). */
+export const FIND_TIER_COLOUR: Record<FindTier, string> = { uncommon: '#6fd36a', rare: '#4fb3ff', epic: '#c07bff', legendary: '#fffbe8' };
+export const findTierName = (t: FindTier) => FIND_TIER_NAMES[t];
+
+/**
+ * A rare find: James's painting when it has arrived, else a stand-in (a drawn stone with a tier-coloured glow). Uncommon is green,
+ * rare blue, epic purple and legendary a soft pulsing white. Every so often a glint sweeps across it (a still one just has a small star).
+ */
+export function drawFind(c: Ctx, id: string, x: number, y: number, r: number, time: number, still: boolean, shadow = false) {
+  const f = findOf(id);
+  if (!f) return;
+  const colour = FIND_TIER_COLOUR[f.tier];
+  c.save();
+  if (!shadow) {
+    const pulse = f.tier === 'legendary' ? (still ? 0.7 : 0.5 + 0.25 * Math.sin(time * 2.2)) : still ? 0.5 : 0.4 + 0.12 * Math.sin(time * 3);
+    const glow = c.createRadialGradient(x, y, r * 0.4, x, y, r * 1.9);
+    glow.addColorStop(0, colour);
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    c.globalAlpha = pulse;
+    c.fillStyle = glow;
+    c.beginPath(); c.arc(x, y, r * 1.9, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 1;
+  }
+  const painted = paintNow('fossils', id);
+  if (painted) {
+    if (shadow) c.filter = 'brightness(0)';
+    drawPainting(c, painted, x, y, r * 2.4);
+    c.filter = 'none';
+  } else {
+    // A stand-in: a rounded stone with a lighter middle.
+    c.translate(x, y);
+    c.lineWidth = Math.max(1.5, r * 0.1);
+    c.strokeStyle = shadow ? '#000' : '#4a3a22';
+    c.fillStyle = shadow ? '#000' : f.tier === 'legendary' ? '#fffdf2' : '#e8dcc0';
+    c.beginPath(); c.ellipse(0, 0, r * 0.95, r * 0.75, -0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+    if (!shadow) {
+      c.fillStyle = colour;
+      c.globalAlpha = 0.5;
+      c.beginPath(); c.ellipse(-r * 0.15, -r * 0.1, r * 0.45, r * 0.3, -0.3, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 1;
+    }
+    c.translate(-x, -y);
+  }
+  if (!shadow) {
+    // A glint now and then: a small four-point star that grows and fades about every 3 seconds.
+    const phase = still ? 0.5 : (time % 3.2) / 0.7;
+    if (phase < 1) {
+      const k = Math.sin(phase * Math.PI);
+      const gx = x + r * 0.45, gy = y - r * 0.4, g = r * 0.55 * k;
+      c.fillStyle = '#fff';
+      c.globalAlpha = 0.95;
+      c.beginPath();
+      c.moveTo(gx, gy - g); c.lineTo(gx + g * 0.18, gy - g * 0.18); c.lineTo(gx + g, gy); c.lineTo(gx + g * 0.18, gy + g * 0.18);
+      c.lineTo(gx, gy + g); c.lineTo(gx - g * 0.18, gy + g * 0.18); c.lineTo(gx - g, gy); c.lineTo(gx - g * 0.18, gy - g * 0.18);
+      c.closePath(); c.fill();
+    }
+  }
+  c.restore();
+}
+
 /**
  * A fossil in the ground: a bone (a bigger, darker one with a glow for the deep Megalodon bone) or the Golden Ammonite,
  * with a faint halo for the rarer tiers.
  */
-export function drawFossil(c: Ctx, f: { bone: string; tier: FossilTier; deep?: true }, x: number, y: number, r: number, time: number, still: boolean) {
+export function drawFossil(c: Ctx, f: { bone: string; tier: FossilTier; deep?: true; find?: true }, x: number, y: number, r: number, time: number, still: boolean) {
+  if (f.find || isFind(f.bone)) {
+    drawFind(c, f.bone, x, y, r, time, still);
+    return;
+  }
   if (f.bone === AMMONITE) {
     // James's painting when it has downloaded, else the drawn spiral.
     if (!drawPainting(c, paintNow('fossils', 'ammonite'), x, y, r * 2.3)) drawAmmoniteShape(c, x, y, r, time, still);
@@ -129,7 +193,7 @@ export function drawFossil(c: Ctx, f: { bone: string; tier: FossilTier; deep?: t
 /** The small label over a buried fossil when the Dig Map shows whose bone it is, e.g. "T. rex 1/8". */
 export function drawFossilLabel(c: Ctx, bone: string, x: number, y: number, r: number) {
   const p = parseBone(bone);
-  const text = bone === AMMONITE ? 'Golden Ammonite' : p ? `${p.skeleton.name} 1/${p.skeleton.bones}` : '';
+  const text = isFind(bone) ? findOf(bone)!.name : bone === AMMONITE ? 'Golden Ammonite' : p ? `${p.skeleton.name} 1/${p.skeleton.bones}` : '';
   if (!text) return;
   c.save();
   c.font = 'bold 15px system-ui, sans-serif';
@@ -150,6 +214,7 @@ export function drawFossilLabel(c: Ctx, bone: string, x: number, y: number, r: n
 /** What a pupil reads for a fossil: "T. rex bone" or "Golden Ammonite". */
 export function fossilName(bone: string): string {
   if (bone === AMMONITE) return 'Golden Ammonite';
+  if (isFind(bone)) return findOf(bone)!.name;
   const p = parseBone(bone);
   return p ? `${p.skeleton.name} bone` : 'fossil';
 }
