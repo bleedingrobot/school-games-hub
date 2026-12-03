@@ -716,8 +716,17 @@ const frames: PictureRule = (q) => {
   return { kind: 'frames', size, counts };
 };
 
+/** "A rectangle of squares: 3 rows of 5." Area = ? squares: the rectangle drawn as squares (Year 3, area-squares). */
+const areaSquares: PictureRule = (q) => {
+  const m = /^A rectangle of squares: (\d+) rows of (\d+)\.$/.exec(q.prompt ?? '');
+  if (!m || q.parts[0] !== 'Area') return null;
+  const [rows, cols] = [Number(m[1]), Number(m[2])];
+  return rows >= 1 && rows <= 10 && cols >= 1 && cols <= 12 ? { kind: 'array', rows, cols, squares: true } : null;
+};
+
 /** Most specific first. */
 export const PICTURE_RULES: PictureRule[] = [
+  areaSquares,
   angleSize,
   compass,
   axisGrid,

@@ -1992,6 +1992,18 @@
    ]
   },
   {
+   "id": "area-squares",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "ar3:count"
+   ]
+  },
+  {
    "id": "tables-8",
    "stage": "times-tables",
    "year": null,
@@ -2153,6 +2165,47 @@
     "fracof:fifth",
     "fracof:tenth",
     "fracof:big"
+   ]
+  },
+  {
+   "id": "fraction-names",
+   "stage": "fractions-decimals-percentages",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "fn3:shaded",
+    "fn3:unshaded",
+    "fn3:whole"
+   ]
+  },
+  {
+   "id": "count-fractions",
+   "stage": "fractions-decimals-percentages",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cf3:on",
+    "cf3:back"
+   ]
+  },
+  {
+   "id": "fraction-half-whole",
+   "stage": "fractions-decimals-percentages",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "hw3:half",
+    "hw3:whole",
+    "hw3:bottom"
    ]
   },
   {
@@ -2336,6 +2389,33 @@
    "keys": [
     "poly4:sides",
     "poly4:name"
+   ]
+  },
+  {
+   "id": "time-facts",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "tf3:short",
+    "tf3:long"
+   ]
+  },
+  {
+   "id": "units-y3",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "un3:length",
+    "un3:mass",
+    "un3:capacity"
    ]
   },
   {

@@ -27,8 +27,8 @@ export const HUB_NEWS: NewsItem[] = [
     id: 'ladder-year3-2026-12-04',
     date: '2026-12-04',
     emoji: '🔢',
-    title: '10 new number skills',
-    text: 'Place value to 1000, odd and even, counting back, patterns and estimating join the ladder.',
+    title: '16 new Year 3 skills',
+    text: 'Place value to 1000, odd and even, fractions, time facts, units, area in squares and more join the ladder.',
   },
   {
     id: 'diamond-rare-bones-2026-12-04',

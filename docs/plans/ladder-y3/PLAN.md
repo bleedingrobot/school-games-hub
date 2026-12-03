@@ -106,8 +106,8 @@ Picks (4 Dec 2026 6:49 am NZ):
 
 ## 6. Built
 
-James's picks are above. Whether to go, and in one or two batches, is on a question card he hasn't answered yet (4 Dec 2026 NZ).
-Batch 1 (number) is built on a branch on the recommended option, two batches, and is not merged until he says go.
+James's picks are above. 4 Dec 2026 7:03 am NZ James chose "Build them now" (all 16, take them live). Built in two PRs:
+batch 1 (number, PR #1181) and batch 2 (fractions, time, units, area).
 
 **Batch 1 (number).** One card, `shared/maths/skillPacks/y3Number.ts`, gathered by `y6.ts` (rows carry `year: 3`,
 slot in by `after`, out of the warm-up). Oracles and pick checks in `shared/maths/y3/`. Help me in `shared/maths/help/year3.ts`
@@ -124,5 +124,15 @@ Easy versions: no carrying or borrowing anywhere; counting back in 2s and 3s onl
 numbers within 20 and times facts from the 2s, 3s, 4s, 5s and 10s; "Which one is true?" of four. Two-step: `as3:two`. Year tags:
 migration 20261204065357 (the table takes 1 to 8). What's new: `ladder-year3-2026-12-04`.
 
-**Batch 2 (not built):** fraction-names, count-fractions, fraction-half-whole (fraction bar pictures), time-facts, units-y3
-("will need amazing help"), area-squares (squares picture).
+**Batch 2 (fractions, time, units, area).** Card `shared/maths/skillPacks/y3Measure.ts`, oracles and pick checks in
+`shared/maths/y3/measure.*`, Help me in `help/year3.ts`.
+
+| Skills (after) | Keys |
+|---|---|
+| fraction-names, count-fractions, fraction-half-whole (chain after `unit-fraction-of`) | fn3: cf3: hw3: |
+| area-squares (after `pattern-times`) | ar3: |
+| time-facts, units-y3 (chain after `polygon-sides`) | tf3: un3: |
+
+Fraction names use the spinner figure (a circle in equal parts). Area in squares draws the rectangle as squares (the `array`
+picture's new `squares` flag). Units help gives a thing you know for each unit (finger, big step, paper clip, 1 L bottle,
+drops, milk bottle). Year tags: migration 20261204070759.
