@@ -23,11 +23,13 @@ import {
   buyShield,
   buyShip,
   buyWeapon,
+  freeHolds,
   netWorth,
   newTrader,
   refuel,
   repair,
   repay,
+  priceWithDiscount,
   setCargo,
   startDay,
   travel,
@@ -35,7 +37,9 @@ import {
   type Trader,
 } from './state';
 import { designProblem, emptyDesign, forgeCost, typedNames, type SystemDesign } from './system';
-import { QUEST_POINTS, allQuestsDone, emptyQuests, hasSmallOrder, isSmallShip, jobIndex, nextQuest, openQuestOf, questById, questFight, questFightHere, questReward, stepProblem, stepQty, type QuestConfig, type QuestState } from './quests';
+import { seededRandom } from '../maths/serverQuestions';
+import { distance } from './galaxy';
+import { FLOAT_JUMP, PROFIT_FLOOR, QUESTS, QUEST_POINTS, allQuestsDone, burrowCrates, clearOpen, emptyQuests, hasSmallOrder, isSmallShip, jobIndex, nextQuest, openQuestOf, profitTarget, questById, questFight, questFightHere, questReward, saleProfit, stepProblem, stepQty, wavePatch, type QuestConfig, type QuestState } from './quests';
 
 export type Deal = Extract<Encounter, { kind: 'trader' }>;
 
@@ -188,6 +192,12 @@ export interface Outcome {
   raceReset?: true;
   /** A daily job delivered in this request (Q.6): which one and what it paid. No hub points. */
   job?: { done: number; reward: number };
+  /** Queen Coralia's float on a jump: it came along, or was left behind (the jump was longer than FLOAT_JUMP). */
+  float?: 'moved' | 'left';
+  /** All fifteen quests done in this request: the Golden Comet joined the pupil's system. */
+  golden?: true;
+  /** Ma Burrow's crates loaded or unloaded in this request. */
+  crates?: { loaded?: number; unloaded?: number };
   /** What this request's trades do to the school's market (after the pupil's daily limit). Saved with the game, never sent to the pupil. */
   pushes?: MarketPush[];
 }
@@ -307,6 +317,15 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const bp = sharp ? discountFor(worth) : 0;
       const done = runPlan(t, plan, bp, bp);
       if (!done.ok) return refuse(done.reason);
+      // Merchant Marlo's counter: the profit from what was sold (quests 11-15, rule 3).
+      const q = g.quests;
+      const pq = openQuestOf(galaxy, q);
+      const pi = pq ? pq.quest.steps.findIndex((s) => s.kind === 'profit') : -1;
+      if (q && pq && pi >= 0 && !q.done.includes(pi)) {
+        const profit = Math.max(PROFIT_FLOOR, (q.profit ?? 0) + saleProfit(t, plan, (good) => priceWithDiscount(t.market[good].sell, bp)));
+        const reached = profit >= profitTarget(pq.quest.steps[pi], q.small);
+        g.quests = { ...q, profit, ...(reached ? { done: [...q.done, pi].sort((a, b) => a - b) } : {}) };
+      }
       g.t = done.out.state;
       out.trade = { spent: done.out.spent, earned: done.out.earned, sharp };
       recordPushes(g, plan, market);
@@ -351,7 +370,10 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const cost = forgeCost(g.system ?? emptyDesign(), action.design, t.moon);
       if (cost.total > t.credits) refuse(`You need ${(cost.total - t.credits).toLocaleString('en-NZ')} more credits.`);
       g.t = { ...t, credits: t.credits - cost.total };
-      g.system = structuredClone(action.design);
+      // The Golden Comet is the server's to give (all fifteen quests): kept if it was there, never taken from the browser.
+      const system = structuredClone(action.design);
+      delete system.golden;
+      g.system = g.system?.golden ? { ...system, golden: true } : system;
       out.forge = { total: cost.total, worth: cost.worth };
       return;
     }
@@ -368,20 +390,17 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         const jobs = q.jobs;
         if (!allQuestsDone(q) || !jobs || jobs.day !== t.day || !jobs.list[ji]) return refuse('That job could not be found.');
         if (jobs.done.includes(ji)) refuse('That job is done.');
-        const taken: QuestState = { ...q, open: action.id, done: [] };
-        delete taken.small;
-        delete taken.fuelAtStart;
-        g.quests = taken;
+        g.quests = { ...clearOpen(q), open: action.id };
         return;
       }
       const next = nextQuest(q, t.day, settings.allQuests ? action.id : undefined);
       if (!next && settings.allQuests) return refuse('That quest is already finished.');
       if (!next) return refuse(q.finished.length ? 'The next quest opens tomorrow.' : 'There is no quest to take.');
       if (next.id !== action.id) refuse('That quest is not open yet.');
-      const taken: QuestState = { ...q, open: next.id, done: [] };
-      delete taken.small;
-      delete taken.fuelAtStart;
+      const taken: QuestState = { ...clearOpen(q), open: next.id };
       if (hasSmallOrder(next) && isSmallShip(t)) taken.small = true;
+      if (next.steps.some((s) => s.kind === 'load')) Object.assign(taken, { crates: burrowCrates(t, seededRandom(`trader-burrow:${seed}:${t.day}:${t.jumpNo}`)), moved: 0, carried: 0 });
+      if (next.steps.some((s) => s.kind === 'profit')) taken.profit = 0;
       g.quests = taken;
       return;
     }
@@ -396,9 +415,29 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const delivering = step.kind === 'buy-deliver' || step.kind === 'deliver';
       if (delivering !== (action.type === 'quest-deliver')) refuse('That step could not be done that way.');
       if (step.kind === 'pirate') refuse('Chase off the pirate ship first.');
+      if (step.kind === 'profit') refuse('Make the profit by trading.');
       const problem = stepProblem(galaxy, t, q, index);
       if (problem) refuse(problem);
       const next = { ...t, cargo: [...t.cargo] };
+      if (step.kind === 'load') {
+        // Ma Burrow's crates: load a hold-full at the old home, unload them all at the new one.
+        const crates = q.crates ?? 0;
+        const carried = q.carried ?? 0;
+        if (t.location === open.planets[step.unloadAt ?? index]) {
+          const moved = (q.moved ?? 0) + carried;
+          next.questCargo = Math.max(0, (t.questCargo ?? 0) - carried);
+          g.quests = { ...q, moved, carried: 0, ...(moved >= crates ? { done: [...q.done, index].sort((a, b) => a - b) } : {}) };
+          out.crates = { unloaded: carried };
+        } else {
+          const load = Math.min(freeHolds(t), crates - (q.moved ?? 0) - carried);
+          next.questCargo = (t.questCargo ?? 0) + load;
+          g.quests = { ...q, carried: carried + load };
+          out.crates = { loaded: load };
+        }
+        if (!next.questCargo) delete next.questCargo;
+        g.t = next;
+        return;
+      }
       if (step.kind === 'pickup') next.questCargo = (t.questCargo ?? 0) + (step.holds ?? 1);
       if (step.kind === 'buy-deliver') setCargo(next, step.good ?? 0, t.cargo[step.good ?? 0] - stepQty(step, q.small));
       const done = [...q.done, index].sort((a, b) => a - b);
@@ -413,12 +452,14 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         const reward = questReward(quest, q.small);
         next.questCargo = 0;
         next.credits += reward;
-        const finished: QuestState = { ...q, open: null, done: [], finished: [...q.finished, quest.id], lastDay: t.day };
-        delete finished.small;
-        delete finished.fuelAtStart;
-        g.quests = finished;
+        g.quests = { ...clearOpen(q), finished: [...q.finished, quest.id], lastDay: t.day };
+        // All fifteen quests: the Golden Comet joins the pupil's Star Forge system, built (plan section 5).
+        if (QUESTS.every((c) => g.quests!.finished.includes(c.id)) && !g.system?.golden) {
+          g.system = { ...(g.system ?? emptyDesign()), golden: true };
+          out.golden = true;
+        }
         out.quest = { finished: quest.id, reward, points: QUEST_POINTS };
-      } else g.quests = { ...q, done, ...(step.fullTank ? { fuelAtStart: t.fuel } : {}) };
+      } else g.quests = { ...q, done, ...(step.fullTank ? { fuelAtStart: t.fuel } : {}), ...(step.float ? { float: t.location } : {}) };
       if (!next.questCargo) delete next.questCargo;
       g.t = next;
       return;
@@ -437,10 +478,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
     case 'quest-drop': {
       const q = g.quests;
       if (!q?.open) return refuse('There is no quest to drop.');
-      const dropped: QuestState = { ...q, open: null, done: [] };
-      delete dropped.small;
-      delete dropped.fuelAtStart;
-      g.quests = dropped;
+      g.quests = clearOpen(q);
       const next = { ...t };
       delete next.questCargo;
       g.t = next;
@@ -452,6 +490,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const extra = settings.unlimited === true && t.jumpsLeft < 1;
       g.t = must(travel(galaxy, extra ? { ...t, jumpsLeft: 1 } : t, int(action.dest, 0, galaxy.planets.length - 1), pushes));
       g.stats.jumps += 1;
+      escortJump(galaxy, g, t.location, out);
       // Commander Vex's pirates wait at their planets: a fight on arrival, instead of what the jump might have met.
       const pirate = questFightHere(galaxy, g.t, g.quests);
       const pirateQuest = openQuestOf(galaxy, g.quests)?.quest;
@@ -476,6 +515,26 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
     default:
       refuse('That could not be read.');
   }
+}
+
+/**
+ * Queen Coralia's float on a jump from `from`: it comes along on a jump of FLOAT_JUMP or less from where it is, and stays
+ * put otherwise (it joins again when you land there). Arriving at the parade planet with it ticks the escort step.
+ */
+function escortJump(galaxy: Galaxy, g: Game, from: number, out: Outcome): void {
+  const q = g.quests;
+  const open = openQuestOf(galaxy, q);
+  if (!q || !open || q.float === undefined) return;
+  const ei = open.quest.steps.findIndex((s) => s.kind === 'escort');
+  if (ei < 0 || q.done.includes(ei)) return;
+  let float = q.float;
+  if (float === from) {
+    const ok = distance(galaxy.planets[from], galaxy.planets[g.t.location]) <= FLOAT_JUMP;
+    out.float = ok ? 'moved' : 'left';
+    if (ok) float = g.t.location;
+  }
+  const arrived = float === open.planets[ei] && g.t.location === float;
+  g.quests = { ...q, float, ...(arrived ? { done: [...q.done, ei].sort((a, b) => a - b) } : {}) };
 }
 
 /** Starts the fight with a quest pirate (step `index`). The seed changes with each try, so a retry is a new fight. */
@@ -508,6 +567,17 @@ export function applyFight(game: Game, action: FightAction, ask: Ask | undefined
       const q = g.quests;
       const pirateStep = q?.open ? questById(q.open)?.steps[quest ?? -1] : undefined;
       if (next.outcome === 'won' && quest !== undefined && q && pirateStep?.kind === 'pirate' && !q.done.includes(quest)) g.quests = { ...q, done: [...q.done, quest].sort((a, b) => a - b) };
+      // Queen Coralia's parade: a win starts the next wave straight away, after a quick patch; anything else goes back to wave 1.
+      const waveQuest = q?.open ? questById(q.open) : undefined;
+      if (q && waveQuest && pirateStep?.wave) {
+        if (next.outcome === 'won') {
+          const following = quest! + 1;
+          if (waveQuest.steps[following]?.wave) {
+            g.t = { ...g.t, hull: wavePatch(g.t) };
+            startQuestFight(g, waveQuest, following, "wave");
+          }
+        } else g.quests = { ...q, done: q.done.filter((i) => !waveQuest.steps[i]?.wave) };
+      }
     } else g.pending = { kind: 'fight', tier, fight: next, ...(quest !== undefined ? { quest } : {}) };
     return { ok: true, game: g, answers, fight: { fight: next, tier, over } };
   } catch (e) {

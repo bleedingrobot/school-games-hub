@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'trader-hero-quests-2026-12-03',
+    date: '2026-12-03',
+    emoji: '🌟',
+    title: 'Star Trader Hero quests',
+    text: 'Five new quests after the first ten. Finish all 15 to win a Golden Comet!',
+    game: 'trader',
+  },
+  {
     id: 'iron-garage-2026-12-03',
     date: '2026-12-03',
     emoji: '🛠️',

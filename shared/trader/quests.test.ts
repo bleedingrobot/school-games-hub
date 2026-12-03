@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { FOOD, LOLLIES, MEDICINE, SHIPS, WATER } from './config';
+import { FOOD, LOLLIES, MEDICINE, ORE, SHIPS, WATER } from './config';
 import { chartPoint, distance, makeGalaxy } from './galaxy';
 import { isBanned, marketFor } from './market';
-import { FIRST_SET, JOB_MIN_LEG, JOB_PAY, NAVY_LASER, QUESTS, allQuestsDone, sharesPlanet, makeJobs, withJobs, QUEST_MAX_LEG, QUEST_POINTS, nearestSellers, nextQuest, openQuestView, questLegs, questPlanets, questReward, trailClue } from './quests';
+import { FIRST_SET, FLOAT_JUMP, HERO_SET, JOB_MIN_LEG, JOB_PAY, NAVY_LASER, QUESTS, allQuestsDone, sharesPlanet, makeJobs, withJobs, QUEST_MAX_LEG, QUEST_POINTS, nearestSellers, nextQuest, openQuestView, questLegs, questPlanets, questReward, trailClue } from './quests';
 import { DEFAULT_SETTINGS, applyBatch, applyFight, newGame, type Action, type Game, type Reply } from './server';
 
 import { freeHolds, setCargo, usedHolds } from './state';
 import { settleCustoms } from './encounter';
-import { doableHere, waitingHere } from '../../src/games/trader/questGuide';
+import { doableHere, floatHop, nextStop, waitingHere } from '../../src/games/trader/questGuide';
 
 const SEED = 'quest-test';
 const galaxy = makeGalaxy(SEED);
@@ -28,6 +28,12 @@ function fightOut(g: Game): Reply {
   for (let i = 0; i < 20 && r.ok && r.game.pending?.kind === 'fight'; i++) r = applyFight(r.game, 'charge', undefined, { ...DEFAULT_SETTINGS, maths: false }, noMark);
   return r;
 }
+/** Fights one quest pirate to the end (Queen Coralia's next wave may start straight after). */
+function fightOne(g: Game): Reply {
+  let r: Reply = { ok: true, game: g, answers: [] };
+  for (let i = 0; i < 20 && r.ok && !r.fight?.over; i++) r = applyFight(r.game, 'charge', undefined, { ...DEFAULT_SETTINGS, maths: false }, noMark);
+  return r;
+}
 /** Does every step of the open quest, the last one last. */
 function finish(g: Game, quest: number): Reply {
   const q = QUESTS[quest];
@@ -36,11 +42,15 @@ function finish(g: Game, quest: number): Reply {
     const step = q.steps[i];
     game = at(game, planets[quest][i]);
     if (step.kind === 'buy-deliver') setCargo(game.t, step.good!, game.t.cargo[step.good!] + 20);
+    // Queen Coralia's float comes along (as if flown there in short hops).
+    if (step.kind === 'escort') game = { ...game, quests: { ...game.quests!, float: planets[quest][i] } };
     if (step.kind === 'pirate') {
       // Vex's pirates are fought, not tapped: a full hull each time (as if mended at a shipyard), until it is won.
       for (let tries = 0; !game.quests?.done.includes(i); tries++) {
         if (tries > 10) throw new Error('could not beat the pirate');
-        game = ok(fightOut(ok(run({ ...game, t: { ...game.t, hull: SHIPS[game.t.ship].hull } }, { type: 'quest-fight', step: i }))));
+        const mended = { ...game, t: { ...game.t, hull: SHIPS[game.t.ship].hull } };
+        // Queen Coralia's next wave is already started by the win before.
+        game = ok(fightOut(mended.pending?.kind === 'fight' ? mended : ok(run(mended, { type: 'quest-fight', step: i }))));
       }
       continue;
     }
@@ -56,17 +66,29 @@ describe('Star Trader quests', () => {
     // Each quest's planets come from the galaxy: the same planets for the same galaxy, the right kinds where they exist, every stop within a jump of the last, on many galaxies.
     {
       expect(questPlanets(makeGalaxy(SEED))).toEqual(planets);
-      expect(QUESTS.map((q) => q.id)).toEqual(['zuzu', 'sprocket', 'nettle', 'vex', 'kai', 'puddle', 'gorbo', 'zip', 'pippop', 'sable']);
+      expect(QUESTS.map((q) => q.id)).toEqual(['zuzu', 'sprocket', 'nettle', 'vex', 'kai', 'puddle', 'gorbo', 'zip', 'pippop', 'sable', 'burrow', 'marlo', 'hoot', 'ember', 'coralia']);
       expect(FIRST_SET).toEqual(QUESTS.slice(0, 5).map((q) => q.id));
       // Quests 6 to 10 never move the first five's planets (taken on main before they were added, 22 Nov 2026).
       expect(planets.slice(0, 5)).toEqual([[16, 13, 15, 0], [14, 2, 22, 4, 3], [9, 9, 9], [15, 16, 5, 0], [7, 10, 20, 6]]);
       let firstFive = 0;
+      let tenHash = 0;
       let firstChoice = 0;
       let steps = 0;
       for (let i = 0; i < 300; i++) {
         const g = makeGalaxy(`sim-${i}`);
         const all = questPlanets(g);
         for (const id of all.slice(0, 5).flat()) firstFive = (firstFive * 31 + id + 1) % 1_000_000_007;
+        for (const id of all.slice(5, 10).flat()) tenHash = (tenHash * 31 + id + 1) % 1_000_000_007;
+        // Hero quests: Ma Burrow's new home 3 to 8 from the old; Queen Coralia's parade 14 to 20 from the palace, and
+        // reachable in hops of FLOAT_JUMP or less (Bolt's hop line always has a next planet).
+        const [burrow, , , , coralia] = all.slice(10);
+        const move = distance(g.planets[burrow[0]], g.planets[burrow[1]]);
+        expect(move >= 3 && move <= 8).toBe(true);
+        const parade = distance(g.planets[coralia[0]], g.planets[coralia[1]]);
+        expect(parade >= 14 && parade <= 20).toBe(true);
+        let float = coralia[0];
+        for (let hop = 0; hop < 8 && float !== coralia[1]; hop++) float = floatHop(g, { ...newGame(g, 1, DEFAULT_SETTINGS).t, location: float }, float, coralia[1])!.planet;
+        expect(float).toBe(coralia[1]);
         // Mayor Puddle: three dry planets within a jump of each other, and he waits at the last. Chef Gorbo's planet allows
         // Lollies. The Comet Cup: legs of 2 to 5 fuel, 13 at most in all (the smallest tank). Sable's chest is at Rust-Beard's.
         const [puddle, gorbo, zip, , sable] = all.slice(5);
@@ -85,9 +107,10 @@ describe('Star Trader quests', () => {
           const stops = q.steps.map((s, si) => (sharesPlanet(s) ? -1 : set[si])).filter((id) => id >= 0);
           expect(new Set(stops).size).toBe(stops.length);
           const legs = questLegs(g, set);
-          for (const leg of legs) expect(leg).toBeLessThanOrEqual(QUEST_MAX_LEG);
+          // (Queen Coralia's parade leg is long on purpose: the float takes it in hops.)
+          if (q.id !== 'coralia') for (const leg of legs) expect(leg).toBeLessThanOrEqual(QUEST_MAX_LEG);
           // The whole trip is a few jumps, never one huddle and never a long haul.
-          expect(legs.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(QUEST_MAX_LEG * legs.length);
+          if (q.id !== 'coralia') expect(legs.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(QUEST_MAX_LEG * legs.length);
           q.steps.forEach((s, si) => {
             if (!s.prefer.length) return;
             steps += 1;
@@ -103,6 +126,8 @@ describe('Star Trader quests', () => {
       // Most steps get their first wish (a Farming co-op for the berries ...); the rest a sensible fallback.
       expect(firstChoice / steps).toBeGreaterThan(0.6);
       expect(firstFive).toBe(477336869);
+      // Quests 11 to 15 never move quests 6 to 10's planets (taken on main before they were added, 3 Dec 2026).
+      expect(tenHash).toBe(692740280);
     }
 
     // opens quests one at a time, in order, at most one new one a day, and an old save without quests still loads.
@@ -375,7 +400,7 @@ describe('Star Trader quests', () => {
       expect(nextQuest({ ...five.quests!, lastDay: 10 }, 10)).toBeNull();
       expect(refused(run(five, { type: 'quest-take', id: 'gorbo' }))).toMatch(/not open/);
       const order = QUESTS.slice(5).map((_, k) => nextQuest({ ...five.quests!, finished: [...FIRST_SET, ...QUESTS.slice(5, 5 + k).map((c) => c.id)] }, 10)?.id);
-      expect(order).toEqual(['puddle', 'gorbo', 'zip', 'pippop', 'sable']);
+      expect(order).toEqual(['puddle', 'gorbo', 'zip', 'pippop', 'sable', 'burrow', 'marlo', 'hoot', 'ember', 'coralia']);
       const after = (...more: string[]): Game => ({ ...fresh(), quests: { open: null, done: [], finished: [...FIRST_SET, ...more], lastDay: 9 } });
       const take = (g: Game, id: string): Game => ok(run(g, { type: 'quest-take', id }));
 
@@ -444,9 +469,112 @@ describe('Star Trader quests', () => {
       expect(refused(run(ok(lost), { type: 'quest-deliver', step: 4 }))).toMatch(/other steps first/);
       const sr = finish(sab, 9);
       expect(sr.ok && sr.quest?.reward).toBe(1500);
-      expect(nextQuest(ok(sr).quests, 99)).toBeNull();
+      expect(nextQuest(ok(sr).quests, 99)?.id).toBe('burrow');
       // Jobs still come with all ten done.
       expect(allQuestsDone(ok(sr).quests)).toBe(true);
+    }
+
+    // Quests 11 to 15, the Hero quests (docs/plans/trader-quests-3/PLAN.md): no maths of their own, only the game's play.
+    {
+      const ten = ['zuzu', 'sprocket', 'nettle', 'vex', 'kai', 'puddle', 'gorbo', 'zip', 'pippop', 'sable'];
+      const hero = (...more: string[]): Game => ({ ...fresh(), quests: { open: null, done: [], finished: [...ten, ...more], lastDay: 9 } });
+      const take = (g: Game, id: string): Game => ok(run(g, { type: 'quest-take', id }));
+      expect(HERO_SET).toEqual(QUESTS.slice(10).map((q) => q.id));
+      expect(nextQuest({ open: null, done: [], finished: ten.slice(0, 9), lastDay: 1 }, 5)?.id).toBe('sable');
+      expect(nextQuest(hero().quests, 10)?.id).toBe('burrow');
+
+      // Ma Burrow: more crates than the hold (always three trips), loaded at the old home, unloaded at the new one.
+      const [oldHome, newHome] = planets[10];
+      let b = take(hero(), 'burrow');
+      const crates = b.quests!.crates!;
+      const free = freeHolds(b.t);
+      expect(crates > 2 * free && crates < 3 * free).toBe(true);
+      expect(refused(run(at(b, newHome), { type: 'quest-pickup', step: 0 }))).toMatch(/Load crates/);
+      for (let trip = 0; trip < 3; trip++) {
+        b = at(b, oldHome);
+        expect(doableHere(galaxy, SEED, b, DEFAULT_SETTINGS).actions).toEqual([{ type: 'quest-pickup', step: 0 }]);
+        b = ok(run(b, { type: 'quest-pickup', step: 0 }));
+        expect(freeHolds(b.t)).toBe(0 + (trip === 2 ? free - (crates - 2 * free) : 0));
+        expect(nextStop(galaxy, b.t, b.quests)?.planet).toBe(newHome);
+        expect(refused(run(at(b, newHome), { type: 'quest-deliver', step: 1 }))).toMatch(/in order|other steps/);
+        b = ok(run(at(b, newHome), { type: 'quest-pickup', step: 0 }));
+        expect(b.t.questCargo).toBeUndefined();
+      }
+      expect(b.quests).toMatchObject({ moved: crates, done: [0] });
+      const br = run(b, { type: 'quest-deliver', step: 1 });
+      expect(br.ok && br.quest).toEqual({ finished: 'burrow', reward: 1600, points: QUEST_POINTS });
+      expect(ok(br).quests).toEqual(expect.not.objectContaining({ crates: expect.anything() }));
+
+      // Merchant Marlo: profit from normal trades counts (losses too), and the step ticks by itself at 500.
+      let m = take(hero('burrow'), 'marlo');
+      expect(m.quests?.small).toBe(true); // a new captain's Flea: 350 profit, not 500
+      expect(refused(run(m, { type: 'quest-pickup', step: 0 }))).toMatch(/by trading/);
+      m = at(m, planets[11][1]);
+      const good = m.t.market.findIndex((l) => l.sell > 60);
+      const t = { ...m.t, cargo: [...m.t.cargo] };
+      setCargo(t, good, 10, 10 * (m.t.market[good].sell - 30));
+      m = { ...m, t };
+      m = ok(run(m, { type: 'trade', plan: m.t.cargo.map((_, i) => (i === good ? -10 : 0)) }));
+      expect(m.quests?.profit).toBe(300);
+      expect(m.quests?.done).toEqual([]);
+      expect(nextStop(galaxy, m.t, m.quests)).toBeNull();
+      const t2 = { ...m.t, cargo: [...m.t.cargo] };
+      setCargo(t2, good, 10, 10 * (m.t.market[good].sell - 25));
+      m = ok(run({ ...m, t: t2 }, { type: 'trade', plan: m.t.cargo.map((_, i) => (i === good ? -10 : 0)) }));
+      expect(m.quests).toMatchObject({ profit: 550, done: [0] });
+      const mr = run(m, { type: 'quest-deliver', step: 1 });
+      expect(mr.ok && mr.quest?.reward).toBe(1800);
+
+      // Inspector Hoot: each witness names the next planet; later stops stay off the chart till then.
+      const h = take(hero('burrow', 'marlo'), 'hoot');
+      expect(nextStop(galaxy, h.t, h.quests)?.planet).toBe(planets[12][0]);
+      expect(refused(run(at(h, planets[12][1]), { type: 'quest-pickup', step: 1 }))).toMatch(/in order/);
+      const hr = finish(h, 12);
+      expect(hr.ok && hr.quest?.reward).toBe(2000);
+
+      // Ember: a plain order, 9 Ore and 3 Water (6 and 2 on a small ship), paid on top of the 1,300.
+      expect(questReward(QUESTS[13])).toBe(1300 + 9 * 90 + 3 * 20);
+      expect(questReward(QUESTS[13], true)).toBe(1300 + 6 * 90 + 2 * 20);
+      const e = take(hero('burrow', 'marlo', 'hoot'), 'ember');
+      expect(openQuestView(galaxy, e.t, e.quests)?.steps.map((s) => s.qty ?? null)).toEqual([e.quests?.small ? 6 : 9, e.quests?.small ? 2 : 3, null]);
+      const er = finish(e, 13);
+      expect(er.ok && er.quest?.finished).toBe('ember');
+      expect(ORE).toBe(QUESTS[13].steps[0].good);
+
+      // Queen Coralia: the float joins at the palace, only follows jumps of FLOAT_JUMP or less, then three waves back to back.
+      const [palace, paradePlanet] = planets[14];
+      let c = take(hero('burrow', 'marlo', 'hoot', 'ember'), 'coralia');
+      c = ok(run(at(c, palace), { type: 'quest-pickup', step: 0 }));
+      expect(c.quests?.float).toBe(palace);
+      const far = galaxy.planets.find((p) => distance(p, galaxy.planets[palace]) > FLOAT_JUMP && distance(p, galaxy.planets[palace]) <= c.t.fuel)!;
+      const left = run(c, { type: 'jump', dest: far.id });
+      expect(left.ok && left.float).toBe('left');
+      expect(ok(left).quests?.float).toBe(palace);
+      const ship = { ...c.t, ship: 1, hull: SHIPS[1].hull, fuel: 99, jumpsLeft: 99 };
+      let g: Game = { ...c, t: ship };
+      for (let hop = 0; hop < 8 && g.t.location !== paradePlanet; hop++) {
+        const next = floatHop(galaxy, g.t, g.quests!.float!, paradePlanet)!.planet;
+        const r = run({ ...g, pending: null, t: { ...g.t, fuel: 99 } }, { type: 'jump', dest: next });
+        g = ok(r);
+        expect(r.ok && r.float).toBe('moved');
+      }
+      expect(g.quests?.done).toEqual([0, 1]);
+      // Wave 1 starts on landing; a win patches the hull and starts the next straight away; a loss goes back to wave 1.
+      expect(g.pending?.kind === 'fight' && g.pending.quest).toBe(2);
+      const won = fightOne(g);
+      expect(ok(won).quests?.done).toEqual([0, 1, 2]);
+      expect(ok(won).pending?.kind === 'fight' && ok(won).pending).toMatchObject({ quest: 3 });
+      const weak = ok(won);
+      expect(weak.t.hull).toBeGreaterThan(0);
+      // Getting away (or losing) sends the parade back to the first raider.
+      let lost: Reply = { ok: true, game: { ...weak, t: { ...weak.t, hull: 1 } }, answers: [] };
+      for (let i = 0; i < 20 && lost.ok && !lost.fight?.over; i++) lost = applyFight(lost.game, 'flee', undefined, { ...DEFAULT_SETTINGS, maths: false }, noMark);
+      expect(ok(lost).quests?.done).toEqual([0, 1]);
+      expect(ok(lost).pending).toBeNull();
+      // (A bigger ship for the whole parade, as for Rust-Beard in Captain Sable's quest.)
+      const cr = finish(take({ ...hero('burrow', 'marlo', 'hoot', 'ember'), t: { ...fresh().t, ship: 1, hull: SHIPS[1].hull } }, 'coralia'), 14);
+      expect(cr.ok && cr.quest?.reward).toBe(2500);
+      expect(nextQuest(ok(cr).quests, 99)).toBeNull();
     }
   });
 });
