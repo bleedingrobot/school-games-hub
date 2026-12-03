@@ -24,7 +24,7 @@
     },
     {
       "name": "find-footprint",
-      "prompt": "One flat grey stone slab with a big three-toed dinosaur footprint pressed deep into it, seen from straight above. Only the stone slab, on a plain white background.",
+      "prompt": "One flat grey rock slab seen from straight above, with a giant fossil dinosaur footprint shaped like a big trident or arrow: only three long narrow pointed toes, one pointing straight ahead and one on each side at an angle, all joined at the back in a small point. Exactly three toes, nothing else in the print. Only the rock slab, on a plain white background.",
       "size": [
         1024,
         1024
@@ -36,7 +36,7 @@
     },
     {
       "name": "find-trilobite",
-      "prompt": "One fossil trilobite, an oval sea bug with a rounded head, a ridged body in three long lobes and a small tail, grey-brown stone with fine ridges, seen from above. Only the fossil, on a plain white background.",
+      "prompt": "One flat fossil trilobite pressed into a small round grey stone, seen from straight above: a half-moon head shield with two little eyes, then a long body of thin curved ribbed segments with a raised ridge down the middle, tapering to a small tail, grey stone colour, like an ancient flat sea bug. Only the fossil stone, on a plain white background.",
       "size": [
         1024,
         1024
@@ -72,7 +72,7 @@
     },
     {
       "name": "find-pteroSkull",
-      "prompt": "One fossil skull of a pterosaur, long thin pointed beak, a tall bony crest on the back of the head, big round eye hole, cream and brown bone, seen from the side. Only the skull, on a plain white background.",
+      "prompt": "One fossil skull of a pteranodon seen from the side: a very long thin pointed toothless beak like a stork's, one long thin bony crest sweeping straight backwards from the back of the head, a big round eye hole, cream and brown bone. Just the skull, no neck, no spine, no horns. Only the skull, on a plain white background.",
       "size": [
         1024,
         1024
