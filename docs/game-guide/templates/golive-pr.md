@@ -21,7 +21,8 @@
 - [ ] A new pupil gets through the first go with no adult (guided first go, skip, replay, next-step line).
 - [ ] Learning design: guessing doesn't win; a wrong answer shows why; help follows results; clock starts after the voice; scored 3+ on every line of `docs/reviews/maths-review/research-design.md`.
 - [ ] Shows on the teacher's Progress tab (steps, stuck, nearly) or as an "Other games" column.
-- [ ] Turns limited? In `UNLIMITED_GAMES` and `teacher_set_unlimited_today()`.
+- [ ] Turns limited? In `UNLIMITED_GAMES` and `teacher_set_unlimited_today()`; the server reads the day with `turnDay` and counts with `turnsLeft`.
+- [ ] Shared plumbing, not copies: `admin`/`rpcCaller` (`_shared/admin.ts`), `settingsReader`, `askGameFunction`, `sharedAudio()`, `pollEvery`; every picture under 400 KB.
 - [ ] Counted on the site Pulse tab and the "Games Hub Pulse" dashboard, and reset by the teachers' "Reset my turns in every game" button (README step 22a).
 - [ ] Bella's clips for every line; voice-lines test passes.
 - [ ] Tests within `docs/TESTING.md` "How many".

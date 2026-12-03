@@ -61,12 +61,13 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
   ('<id>-steady', '<id>', '<Steady play name>', '<emoji>', '<id>_days', 10, 2, '<Finish 10 days.>', 2),
   ('<id>-top', '<id>', '<Big goal name>', '<emoji>', '<id>_step', <top>, 3, '<Reach step N.>', 3);
 
--- 5. Teacher reads: teacher_<id>_class(target_class) and teacher_<id>_student(student), security definer, starting with
---    require_teacher() + teaches_class(...) or require_teacher_of(student). Copy teacher_lizard_class / _student; the
---    student read returns `slip` with the kit's topSlip rule (20261111000300 is the pattern).
+-- 5. Teacher reads. The Games tab line: a junior game adds its key to the newest teacher_junior_classes body (copy it
+--    whole, create or replace; 20261130081530 is the first); an older game writes teacher_<id>_class(target_class).
+--    The pupil read: teacher_<id>_student(student), security definer, starting with require_teacher_of(student); copy
+--    teacher_lizard_student; it returns `slip` with the kit's topSlip rule (20261111000300 is the pattern).
 
 -- 6. Who can call what: revoke every new function from public, anon, authenticated; grant teacher reads and
 --    teacher_set_<id> to authenticated; grant the server jobs to service_role only.
 -- revoke execute on function public.<id>_counts(uuid), ... from public, anon, authenticated;
--- grant execute on function public.teacher_set_<id>(boolean, uuid), public.teacher_<id>_class(uuid), public.teacher_<id>_student(uuid) to authenticated;
+-- grant execute on function public.teacher_set_<id>(boolean, uuid), public.teacher_<id>_student(uuid) to authenticated; -- plus teacher_<id>_class(uuid) for an older game
 -- grant execute on function public.<id>_load(uuid), public.<id>_start(uuid, bigint, jsonb), ... to service_role;
