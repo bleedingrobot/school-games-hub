@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-04',
     emoji: '🥚',
     title: 'Rare Bone Book in Diamond Drop',
-    text: 'Dig up 8 rare finds in the fossil beds, like a Moa Egg or a Raptor Claw. The rarest is the Lily White Bone: 1 in 200 goes!',
+    text: 'Dig up 8 rare finds in the fossil beds. The rarest is the Lily White Bone!',
     game: 'diamond',
   },
   {
