@@ -27,6 +27,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
             <button type="button" onClick={() => { trial.tools.addCoins(1e4); h.reload(); }}>+10,000 coins</button>
             <button type="button" onClick={() => { trial.tools.addCoins(1e8); h.reload(); }}>+100 million coins</button>
             <button type="button" onClick={() => { trial.tools.addStones(500); h.reload(); }}>+500 moonstones</button>
+            <button type="button" onClick={() => { trial.tools.crazy(); h.reload(); }}>Crazy bubble</button>
             <label>Rare bubble <select onChange={(e) => { if (e.target.value) { trial.tools.rare(Number(e.target.value)); h.reload(); } e.target.value = ''; }} defaultValue="">
               <option value="">pick…</option>
               {RARE_BUBBLES.map((b, i) => <option key={b.id} value={i}>{b.name}</option>)}

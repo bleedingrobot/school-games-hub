@@ -4,12 +4,13 @@
  */
 import { handlePotion } from '../../../shared/potion/handle';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/potion/memoryServices';
-import { rareChance, rareTier } from '../../../shared/potion/engine';
+import { CRAZY_MAX } from '../../../shared/potion/config';
+import { crazyAt, crazyChance, rareChance, rareTier } from '../../../shared/potion/engine';
 import { fromServer, type PotionBackend } from './backend';
 
 const PLAYER = 'trial-pupil';
 
-export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void; addStones(n: number): void; rare(tier: number): void } } {
+export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void; addStones(n: number): void; rare(tier: number): void; crazy(): void } } {
   let data: MemoryData = emptyData();
   try {
     const kept = localStorage.getItem(o.storageKey);
@@ -53,11 +54,25 @@ export function trialBackend(o: { storageKey: string }): { backend: PotionBacken
       rare(tier) {
         const p = services.data.players[PLAYER];
         if (!p) return;
-        const k = rareChance(Date.now()) + 1;
+        const k = (Math.floor(rareChance(Date.now()) / CRAZY_MAX) + 1) * CRAZY_MAX;
         for (let i = 0; i < 20_000_000; i++) {
           if (rareTier(`trial-${i}`, k) === tier) {
             p.row.rareSeed = `trial-${i}`;
             p.row.rareTaken = k - 1;
+            break;
+          }
+        }
+        keep(services.data);
+      },
+      /** Preview only: a crazy bubble floats up in a moment (a new secret that rolls one). */
+      crazy() {
+        const p = services.data.players[PLAYER];
+        if (!p) return;
+        const k = crazyChance(Date.now()) + 1;
+        for (let i = 0; i < 100_000; i++) {
+          if (crazyAt(`trial-c${i}`, k)) {
+            p.row.rareSeed = `trial-c${i}`;
+            p.row.crazyTaken = k - 1;
             break;
           }
         }

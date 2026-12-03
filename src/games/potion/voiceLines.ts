@@ -4,11 +4,11 @@
  * numbers that change. Built from words.ts so text and clips can't drift.
  */
 import { RARE_BUBBLES } from '../../../shared/potion/config';
-import { sayNewBubble, GUIDE, GUIDE_DONE, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_RECIPE, SAY_SLOW, SAY_WIZARD } from './words';
+import { SAY_CRAZY, SAY_NEW_RARE_UP, sayNewBubble, GUIDE, GUIDE_DONE, SAY_DECORATE, SAY_NEW_KIND, SAY_NEW_SHOP, SAY_RECIPE, SAY_SLOW, SAY_WIZARD } from './words';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/potion/';
 
 export function allVoiceLines(): string[] {
-  return [...new Set<string>([...GUIDE.map((g) => g.say), GUIDE_DONE, SAY_SLOW, SAY_NEW_SHOP, SAY_NEW_KIND, SAY_WIZARD, SAY_DECORATE, SAY_RECIPE, ...RARE_BUBBLES.map((b) => sayNewBubble(b.name))])];
+  return [...new Set<string>([...GUIDE.map((g) => g.say), GUIDE_DONE, SAY_SLOW, SAY_NEW_SHOP, SAY_NEW_KIND, SAY_WIZARD, SAY_DECORATE, SAY_RECIPE, SAY_CRAZY, SAY_NEW_RARE_UP, ...RARE_BUBBLES.map((b) => sayNewBubble(b.name))])];
 }

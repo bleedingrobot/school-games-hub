@@ -529,3 +529,18 @@
 @media (max-height: 520px) and (orientation: landscape) { .ps-room .ps-hud .ps-hudhint { display: none; } }
 /* Phones: the Bubble Book button is just its book, so How to play still fits. */
 @media (max-width: 700px) { .ps-btn--book .ps-btn__word { display: none; } }
+
+/* ---------- crazy bubbles (James, 3 Dec 2026): pop for x2, x4 ... as many bubbles for a minute ---------- */
+.ps-bubble--crazy { left: 46%; width: max(70px, 7cqw); display: grid; place-items: center; z-index: 3; border: 3px solid #fff;
+  font-weight: 900; font-size: max(1.3rem, 2cqw); color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  background: conic-gradient(from 0deg, #ff4d6d, #ffd34d, #6dff8a, #4dc3ff, #b44dff, #ff4d6d);
+  box-shadow: 0 0 24px #fff, 0 0 48px rgba(255, 77, 200, 0.8);
+  animation-name: ps-rare-rise, ps-crazy-wobble; animation-iteration-count: 1, infinite; animation-fill-mode: forwards, none; animation-timing-function: linear, ease-in-out; }
+.ps-bubble--crazy::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 14%, transparent 16%); }
+@keyframes ps-crazy-wobble { 0%, 100% { rotate: -12deg; scale: 1; } 50% { rotate: 12deg; scale: 1.12; } }
+.ps-crazybadge { position: absolute; left: 50%; top: 3rem; translate: -50% 0; z-index: 6; margin: 0; padding: 0.25rem 0.8rem; border-radius: 99px; white-space: nowrap;
+  font-weight: 900; color: #fff; background: linear-gradient(90deg, #ff4d6d, #b44dff, #4dc3ff); box-shadow: 0 0 18px rgba(255, 77, 200, 0.8);
+  animation: ps-crazy-pulse 0.8s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes ps-crazy-pulse { to { scale: 1.08; filter: brightness(1.2); } }
+.ps-brewzone[data-crazy] { box-shadow: inset 0 0 40px rgba(255, 77, 200, 0.25); border-color: rgba(255, 77, 200, 0.5); }
+@media (prefers-reduced-motion: reduce) { .ps-bubble--crazy, .ps-crazybadge { animation: none; } .ps-bubble--crazy { bottom: 40%; } }

@@ -3,7 +3,11 @@ import { MAGIC_CAP, MAKERS, RARE_BUBBLES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WI
 import {
   advance,
   bookCount,
+  crazyLevelAt,
   findBubble,
+  popCrazy,
+  rareChance,
+  rareOpen,
   rarePrize,
   rareTier,
   rollRare,
@@ -183,5 +187,13 @@ describe('Potion Shop rules', () => {
     book = findBubble(book, 2, '2026-12-04');
     expect([book.found[2], book.foundOn[2], bookCount(book)]).toEqual([2, '2026-12-03', 1]);
     expect(parseShop(JSON.parse(JSON.stringify(openNewShop({ ...book, allTime: 1e12 })!)), T0).found[2]).toBe(2); // kept through a new shop
+    // Crazy bubbles stack x2, x4 ... x16 while they last, then everything is back to normal; they open more rare chances.
+    let spells = popCrazy([], T0);
+    spells = popCrazy(spells, T0 + 30_000);
+    expect([crazyLevelAt(spells, T0 + 10_000), crazyLevelAt(spells, T0 + 40_000), crazyLevelAt(spells, T0 + 95_000)]).toEqual([2, 4, 1]);
+    for (let i = 0; i < 5; i++) spells = popCrazy(spells, T0 + 40_000);
+    expect(crazyLevelAt(spells, T0 + 41_000)).toBe(16);
+    const open = (sp: typeof spells, from: number) => Array.from({ length: 96 }, (_, i) => rareChance(from) + i).filter((k) => rareOpen(sp, k)).length;
+    expect([open([], T0 + 41_000), open(spells, T0 + 41_000)]).toEqual([6, 96]);
   });
 });
