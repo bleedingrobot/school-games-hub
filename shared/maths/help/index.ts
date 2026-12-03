@@ -7,6 +7,7 @@ import { BASIC_HELPERS, countingCard } from './basic';
 import { FRACTIONS_HELPERS } from './fractions';
 import { MEASURE_HELPERS } from './measure';
 import { NUMBER_HELPERS } from './number';
+import { YEAR1_HELPERS } from './year1';
 import { pictureFor } from '../pictures';
 import { sum } from './read';
 import { pictureCard, SAME_AS_PICTURE } from './picture';
@@ -15,7 +16,7 @@ import type { HelpCard, HelpContext, HelpQuestion, Helper } from './types';
 export type { HelpCard, HelpContext, HelpQuestion } from './types';
 
 /** Most specific first: the topic files' own question types before the plain sums and patterns of the basic facts. */
-const HELPERS: Helper[] = [...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS];
+const HELPERS: Helper[] = [...YEAR1_HELPERS, ...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS];
 
 /** A last step that is already a question ("Which name fits 130°?") needs no second "?" after it. */
 function tidy(card: HelpCard): HelpCard {

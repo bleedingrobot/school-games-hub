@@ -87,6 +87,22 @@ Picked 4 Dec 2026 6:38 am NZ:
 - **Maybe / No:** none.
 - **Where they go:** all on the ladder (James, decision card, 4 Dec 2026 NZ). Every yes goes on the ladder with `inWarmUp: false`; tell him in the build PR how many quick checks older pupils get.
 
-## 6. Built (date)
+## 6. Built (4 Dec 2026 NZ)
 
-Not built.
+All ten, on the ladder (`inWarmUp: false`). `te-reo-30` was built as **`te-reo-20`** (James: numbers less than 20).
+
+| Card | Skills (after) | Key prefixes |
+|---|---|---|
+| `skillPacks/y1Number.ts` | before-after-20 (facts-5), teens-add (ten-and), count-on-back-100 (teens-add), te-reo-20 (count-on-back-100), equal-groups-20 (skip-2) | `ba1:` `teen1:` `cnt1:` `reo1:` `grp1:` |
+| `skillPacks/y1Other.ts` | pattern-repeat (before-after-20), days-week (pattern-repeat), ordinals (days-week), shapes-2d-3d (ordinals), oclock (dbl-half-10) | `rep1:` `day1:` `ord1:` `shp1:` `oc1:` |
+
+- Oracles and pick checks: `shared/maths/y1/`. Help me: `shared/maths/help/year1.ts` (te reo counts on fingers in te reo and
+  never shows the numeral list; equal groups say how to count the groups or share onto plates). Ten-frame help for a teen
+  number plus a few (14 + 3) now says "a full frame and some more" (`help/picture.ts`). Equal-groups pictures: ringed arrays
+  (`pictures/rules.ts` `equalGroups`).
+- Pictures: flat shapes use the existing `shape`/`circle` figures, o'clock the clock figure. Solids are words only (no solid
+  figure kind yet; the Year 2 build may add one).
+- Year-tag migration: `20261204064444_maths_content_year1.sql` (check widened to years 1-8). `LadderSkill.year` and
+  `Y6Row.year` take 1; `Y6Row.stage` takes `early-facts`.
+- Ladder guard: 10 NEW lines (119 to 136 skills sit above each one), so pupils past them get a 3-question quick check on each.
+- What's new: `ladder-year1-2026-12-04`.

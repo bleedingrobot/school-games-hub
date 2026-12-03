@@ -101,6 +101,74 @@
    ]
   },
   {
+   "id": "before-after-20",
+   "stage": "early-facts",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "ba1:after",
+    "ba1:before",
+    "ba1:gap"
+   ]
+  },
+  {
+   "id": "pattern-repeat",
+   "stage": "algebra",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "rep1:next",
+    "rep1:gap"
+   ]
+  },
+  {
+   "id": "days-week",
+   "stage": "measurement-geometry",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "day1:after",
+    "day1:before",
+    "day1:tomorrow"
+   ]
+  },
+  {
+   "id": "ordinals",
+   "stage": "place-value",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "ord1:next",
+    "ord1:row"
+   ]
+  },
+  {
+   "id": "shapes-2d-3d",
+   "stage": "measurement-geometry",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "shp1:name",
+    "shp1:sides",
+    "shp1:solid"
+   ]
+  },
+  {
    "id": "facts-10",
    "stage": "early-facts",
    "year": null,
@@ -158,6 +226,20 @@
    ]
   },
   {
+   "id": "oclock",
+   "stage": "measurement-geometry",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "oc1:read",
+    "oc1:digital",
+    "oc1:later"
+   ]
+  },
+  {
    "id": "ten-and",
    "stage": "early-facts",
    "year": null,
@@ -184,6 +266,47 @@
     "tenless:7",
     "tenless:8",
     "tenless:9"
+   ]
+  },
+  {
+   "id": "teens-add",
+   "stage": "early-facts",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "teen1:add",
+    "teen1:sub",
+    "teen1:zero"
+   ]
+  },
+  {
+   "id": "count-on-back-100",
+   "stage": "early-facts",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cnt1:on",
+    "cnt1:back",
+    "cnt1:next"
+   ]
+  },
+  {
+   "id": "te-reo-20",
+   "stage": "early-facts",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "reo1:read",
+    "reo1:say"
    ]
   },
   {
@@ -367,6 +490,20 @@
     "skip2:back:14",
     "skip2:back:16",
     "skip2:back:18"
+   ]
+  },
+  {
+   "id": "equal-groups-20",
+   "stage": "early-facts",
+   "year": 1,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "grp1:groups",
+    "grp1:share",
+    "grp1:howmany"
    ]
   },
   {
