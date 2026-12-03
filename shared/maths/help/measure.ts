@@ -617,7 +617,175 @@ const percentOf: Helper = (q) => {
   return card('percent', 'Divide, then times 100', 'Per cent means "out of 100".', `Find 1 share: 100 ÷ ${d} = ${show(100 / d)}.`, `${a} × ${show(100 / d)} = ?`);
 };
 
+
+// ---------------------------------------------------------------- Year 4: days and weeks, mixed units, turns, shape names, clock minutes, past and to
+// (docs/plans/ladder-y4/PLAN.md). Each reads only the Year 4 question shape it is for, so the Year 5 and 6 cards are untouched.
+
+const TIME_UNIT = '(week|weeks|day|days|hour|hours|minute|minutes|second|seconds)';
+const lots = (per: number, n: number) => Array(n).fill(per).join(' + ');
+
+const daysAndWeeks: Helper = (q) => {
+  const p = q.parts;
+  if (p.length !== 4 || p[1] !== '=' || p[2] !== '?') return null;
+  const m = new RegExp(`^(\\d+) ${TIME_UNIT}$`).exec(p[0]);
+  if (!m) return null;
+  const n = Number(m[1]);
+  const from = m[2].replace(/s$/, '');
+  const to = p[3];
+  if (from === 'week' && to === 'days') {
+    if (n === 1) return card('time', 'Count the days', 'Think of the days of the week.', 'Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.', 'How many days did you count? ?');
+    return card('time', 'Lots of 7 days', 'A week has 7 days.', `${n} weeks is ${n} lots of 7 days.`, `${lots(7, n)} = ?`);
+  }
+  if (from === 'day' && to === 'hours') {
+    if (n === 1) return card('time', 'Twice round the clock', 'A day goes from midnight to midnight.', 'The short hand goes round the clock twice in one day, and once round is 12 hours.', '12 + 12 = ?');
+    return card('time', 'Lots of 24 hours', 'The short hand goes round the clock twice in one day: 12 hours, then 12 more.', `${n} days is ${n} lots of 24 hours.`, `${lots(24, n)} = ?`);
+  }
+  if (from === 'hour' && to === 'days') {
+    return card('time', 'Count in days', 'The short hand goes round the clock twice in one day: 12 hours, then 12 more.', 'Count in days: 24 hours, 48 hours, 72 hours. Each count is one more day.', `Which count do you reach at ${n} hours? ?`);
+  }
+  if (from === 'minute' && to === 'seconds') {
+    if (n === 1) return card('time', 'Once round the clock', 'The second hand goes once all the way round the clock in 1 minute.', 'It passes 60 little marks on the way.', 'How many seconds is 1 minute? ?');
+    return card('time', 'Lots of 60 seconds', 'The second hand goes once round the clock in 1 minute, which is 60 seconds.', `${n} minutes is ${n} lots of 60 seconds.`, `${lots(60, n)} = ?`);
+  }
+  if (from === 'second' && to === 'minutes') {
+    return card('time', 'Count in minutes', '1 minute is 60 seconds: the second hand goes once round the clock.', 'Count in minutes: 60 seconds, 120 seconds, 180 seconds. Each count is one more minute.', `Which count do you reach at ${n} seconds? ?`);
+  }
+  return null;
+};
+
+const MIXED_UNITS: Record<string, [string, number]> = { m: ['cm', 100], L: ['mL', 1000], kg: ['g', 1000] };
+
+const mixedUnits: Helper = (q) => {
+  const p = q.parts;
+  if (p.length !== 4 || p[1] !== '=' || p[2] !== '?') return null;
+  const m = /^(\d+) (m|L|kg) (\d+) (cm|mL|g)$/.exec(p[0]);
+  if (!m || p[3] !== m[4] || MIXED_UNITS[m[2]]?.[0] !== m[4]) return null;
+  const [n, big, left, small] = [Number(m[1]), m[2], Number(m[3]), m[4]];
+  const per = MIXED_UNITS[big][1];
+  if (n === 1) return card('units', 'Big part, then the rest', `1 ${big} is ${show(per)} ${small}.`, `Now add the ${show(left)} ${small} that are left over.`, `${show(per)} + ${show(left)} = ?`);
+  return card('units', 'Change the big part, then add', `1 ${big} is ${show(per)} ${small}.`, `${n} ${big} is ${n} lots of ${show(per)} ${small}: ${n} × ${show(per)} = ${show(n * per)} ${small}.`, `Add the ${show(left)} ${small} that are left over: ${show(n * per)} + ${show(left)} = ?`);
+};
+
+const turnDegrees: Helper = (q) => {
+  const p = q.parts;
+  const m = /^A (quarter|half|three-quarter|whole) turn$/.exec(p[0] ?? '');
+  if (!m || p[1] !== 'is' || p[2] !== '?°') return null;
+  const clock = 'Picture the minute hand of a clock. Once all the way round is a whole turn and takes 60 minutes.';
+  if (m[1] === 'quarter') return card('turns', 'A clock hand turning', clock, 'A quarter turn takes the hand from the 12 to the 3: 15 minutes, a quarter of the way round.', 'Four quarter turns make a whole turn of 360°. 360 ÷ 4 = ?');
+  if (m[1] === 'half') return card('turns', 'A clock hand turning', clock, 'A half turn takes the hand from the 12 to the 6: 30 minutes, halfway round.', 'A whole turn is 360°. Half of 360 = ?');
+  if (m[1] === 'three-quarter') return card('turns', 'A clock hand turning', clock, 'A three-quarter turn takes the hand from the 12 to the 9: 45 minutes.', 'A quarter turn is a square corner, 90°. Three of them: 90 + 90 + 90 = ?');
+  return card('turns', 'A clock hand turning', clock, 'A whole turn takes the hand all the way round, back to the 12.', 'It is 4 quarter turns, and a quarter turn is 90°: 90 + 90 + 90 + 90 = ?');
+};
+
+const turnName: Helper = (q) => {
+  const p = q.parts;
+  const m = /^(\d+)°$/.exec(p[0] ?? '');
+  if (!m || p[1] !== 'is a' || p[2] !== '?' || p[3] !== 'turn') return null;
+  const d = Number(m[1]);
+  const count = Array.from({ length: d / 90 }, (_, i) => 90 * (i + 1)).join(', ');
+  return card('turns', 'Count the quarter turns',
+    'Picture the minute hand of a clock. A quarter turn is a square corner, 90°.',
+    `Count in 90s up to ${d}: ${count}.`,
+    'One quarter turn is a quarter, two is a half, three is a three-quarter, and four is a whole turn. Which name fits? ?');
+};
+
+/** The number clue at the start of each shape name, as a question the pupil already knows the answer to. */
+const NAME_CLUE: Record<string, [string, string]> = {
+  triangle: ['Triangle starts with tri, like tricycle.', 'How many wheels has a tricycle? ?'],
+  quadrilateral: ['Quadrilateral starts with quad, like a quad bike.', 'How many wheels has a quad bike? ?'],
+  pentagon: ['Pentagon starts with penta, like the pentathlon sport.', 'Penta means the same number as the fingers on one hand. How many fingers? ?'],
+  hexagon: ['Hexagon starts with hexa, like hexapod, which means an insect.', 'How many legs has an insect? ?'],
+  heptagon: ['The shapes go in order: hexagon has 6 sides, heptagon comes next, then octagon has 8 sides.', 'Which number is between 6 and 8? ?'],
+  octagon: ['Octagon starts with octo, like octopus.', 'How many arms has an octopus? ?'],
+  nonagon: ['The shapes go in order: octagon has 8 sides, nonagon comes next, then decagon has 10 sides.', 'Which number is between 8 and 10? ?'],
+  decagon: ['Decagon starts with deca, like decade.', 'How many years in a decade? ?'],
+  dodecagon: ['Dodecagon starts with dodeca, like dozen.', 'How many eggs in a dozen? ?'],
+};
+
+const polySides: Helper = (q) => {
+  const p = q.parts;
+  const m = /^An? (\w+)$/.exec(p[0] ?? '');
+  if (!m || p[1] !== 'has' || p[2] !== '?' || p[3] !== 'sides' || !NAME_CLUE[m[1]]) return null;
+  const [clue, ask] = NAME_CLUE[m[1]];
+  return card('polygon-name', 'The name is a number clue', "The start of a shape's name is a clue for how many sides it has.", clue, ask);
+};
+
+const polyName: Helper = (q) => {
+  const m = /^A shape with (\d+) sides$/.exec(q.parts[0] ?? '');
+  if (!m || q.parts[1] !== 'is a' || q.parts[2] !== '?') return null;
+  return card('polygon-name', 'Name clues',
+    "The start of a shape's name is a number clue.",
+    'tri 3 (tricycle), quad 4 (quad bike), penta 5, hexa 6, hepta 7, octo 8 (octopus), nona 9, deca 10 (decade), dodeca 12 (dozen).',
+    `Which name starts with the clue for ${m[1]}? ?`);
+};
+
+const clockMinute: Helper = (q) => {
+  const a = /^Short hand between (\d+) and (\d+),$/.exec(q.parts[0] ?? '');
+  const b = /^long hand (\d+) marks? past the (\d+):$/.exec(q.parts[1] ?? '');
+  if (!a || !b) return null;
+  const [h, next, marks, number] = [Number(a[1]), Number(a[2]), Number(b[1]), Number(b[2])];
+  const five = (number % 12) * 5;
+  return card('clock', 'Hour, then minutes',
+    `The short hand shows the hour. It is between ${h} and ${next}, so it has passed ${h} but not got to ${next}: the hour is ${h}.`,
+    number === 12 ? 'The long hand is just past the 12, which is 0 minutes. Each little mark after it is 1 minute.' : `The long hand has passed the ${number}. Each number is 5 minutes, so the ${number} is ${number} × 5 = ${five} minutes.`,
+    `Add the ${marks} little ${plural(marks, 'mark', 'marks')}: ${five} + ${marks} = ? minutes. Now write the time: ${h}:?`);
+};
+
+const pastToMinutes: Helper = (q) => {
+  const p = q.parts;
+  const t = /^(\d+):(\d\d)$/.exec(p[0] ?? '');
+  const to = /^minutes to (\d+)$/.exec(p[3] ?? '');
+  if (!t || !to || p[1] !== 'is' || p[2] !== '?') return null;
+  const m = Number(t[2]);
+  return card('past-to', 'Count the minutes to go',
+    'Minutes PAST the hour are counted on the right half of the clock. Minutes TO the next hour are counted on the left half.',
+    `At ${p[0]} the long hand is on the left half, on the ${m / 5}. The next hour is ${to[1]}.`,
+    'All the way round the clock is 60 minutes. Minutes to go = 60 minus the minutes gone.',
+    `60 − ${m} = ?`);
+};
+
+const pastToQuarter: Helper = (q) => {
+  const p = q.parts;
+  const m = /^(Quarter to|Quarter past|Half past) (\d+)$/.exec(p[0] ?? '');
+  if (!m || p[1] !== 'is' || !/^\d+:$/.test(p[2] ?? '') || p[3] !== '?') return null;
+  if (m[1] === 'Quarter to') {
+    return card('past-to', 'Quarter to: the left side',
+      '"To" is the left half of the clock. A quarter is 15 minutes, so quarter to means 15 minutes before the next hour: the long hand is on the 9.',
+      `The short hand has not got to ${m[2]} yet, so the time starts with ${p[2]}`,
+      'Each number is 5 minutes: 9 × 5 = ?');
+  }
+  if (m[1] === 'Quarter past') {
+    return card('past-to', 'Quarter past: the right side',
+      '"Past" is the right half of the clock. A quarter is a quarter of the way round, so the long hand is on the 3.',
+      `The hour is still ${m[2]}, so the time starts with ${p[2]}`,
+      'Each number is 5 minutes: 3 × 5 = ?');
+  }
+  return card('past-to', 'Half past: halfway round',
+    '"Past" is the right half of the clock. Half past means the long hand has gone halfway round: it is on the 6, at the bottom.',
+    `The hour is still ${m[2]}, so the time starts with ${p[2]}`,
+    'Each number is 5 minutes: 6 × 5 = ?');
+};
+
+const pastToWords: Helper = (q) => {
+  const p = q.parts;
+  const m = /^(\d+) (past|to) (\d+)$/.exec(p[0] ?? '');
+  if (!m || p[1] !== 'is' || p[2] !== '?') return null;
+  const [mins, h] = [Number(m[1]), Number(m[3])];
+  if (m[2] === 'past') {
+    return card('past-to', 'Past: after the hour',
+      '"Past" is the right half of the clock. It counts the minutes after the hour.',
+      `${mins} minutes past ${h} means ${h} o'clock has gone by, and ${mins} more minutes.`,
+      `Which time has the hour ${h} and ${mins} minutes after it? ?`);
+  }
+  const before = ((h - 2 + 12) % 12) + 1;
+  return card('past-to', 'To: before the next hour',
+    '"To" is the left half of the clock. It counts the minutes left until the next hour.',
+    `${mins} minutes to ${h} means we have not got to ${h} yet, so the hour is still ${before}.`,
+    `All the way round is 60 minutes, so the minutes are 60 − ${mins}. Which time starts with ${before} and has those minutes? ?`);
+};
+
 export const MEASURE_HELPERS: Helper[] = [
+  daysAndWeeks, mixedUnits, turnDegrees, turnName, polySides, polyName, clockMinute, pastToMinutes, pastToQuarter, pastToWords,
   convert, elapsed, time24, clockFace, shapes, circle, angleNames, angleSum, angleNext, polygons, compass, compassTurn,
   coord, averages, chance, probability, percentOf,
 ];

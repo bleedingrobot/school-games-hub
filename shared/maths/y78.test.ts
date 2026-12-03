@@ -16,17 +16,17 @@ import { labelValue } from './skillPacks/pickKit';
 const pack = generatedPack();
 const Y78 = LADDER.filter(pastYear6);
 /** Every question type of the Year 6, 7 and 8 skills, checked roll by roll below. */
-const KEYS = LADDER.filter((s) => (s.year ?? 0) >= 5).flatMap((s) => s.keys);
+const KEYS = LADDER.filter((s) => (s.year ?? 0) >= 4).flatMap((s) => s.keys);
 const Y78_KEYS = Y78.flatMap((s) => s.keys);
 
 /** A number as the screen shows it: "−4" → -4, "8°" → 8, "0.5" → 0.5. */
 const num = (text: string) => Number(text.replace(/°C?$/, '').replace('−', '-'));
 
 /** Each card's answers worked out from the screen text alone (shared/maths/y78/*.oracle.ts). */
-const ORACLES = Object.values(import.meta.glob<{ oracle: (key: string, parts: string[], prompt: string | undefined) => number | null }>(['./y78/*.oracle.ts', './y6/*.oracle.ts', './y5/*.oracle.ts'], { eager: true })).map((m) => m.oracle);
+const ORACLES = Object.values(import.meta.glob<{ oracle: (key: string, parts: string[], prompt: string | undefined) => number | null }>(['./y78/*.oracle.ts', './y6/*.oracle.ts', './y5/*.oracle.ts', './y4/*.oracle.ts'], { eager: true })).map((m) => m.oracle);
 /** Each card's checks of pick questions whose right choice isn't a number (shared/maths/y78/*.picks.ts). */
 type PickCheck = (parts: string[], prompt: string, right: string, wrong: string[]) => void;
-const PICK_CHECKS: Record<string, PickCheck> = Object.assign({}, ...Object.values(import.meta.glob<{ PICK_CHECKS: Record<string, PickCheck> }>(['./y78/*.picks.ts', './y6/*.picks.ts', './y5/*.picks.ts'], { eager: true })).map((m) => m.PICK_CHECKS));
+const PICK_CHECKS: Record<string, PickCheck> = Object.assign({}, ...Object.values(import.meta.glob<{ PICK_CHECKS: Record<string, PickCheck> }>(['./y78/*.picks.ts', './y6/*.picks.ts', './y5/*.picks.ts', './y4/*.picks.ts'], { eager: true })).map((m) => m.PICK_CHECKS));
 const oracle = (key: string, parts: string[], prompt?: string) => {
   for (const o of ORACLES) {
     const found = o(key, parts, prompt);
