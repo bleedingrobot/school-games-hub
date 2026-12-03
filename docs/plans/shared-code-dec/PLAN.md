@@ -48,9 +48,14 @@ play screen, the one-off teacher pages.
   Guide note: a game with daily turns gets a line in UNLIMITED_GAMES, reads its day with `turnDay`, counts with
   `turnsLeft`, and reads settings with `settingsReader`.
 - 5: server half LIVE 4 Dec 2026 NZ (PR #1185): `supabase/functions/_shared/admin.ts` holds `serverKey()`, the one `admin` connection and
-  `rpcCaller(game)` (the "its answer, or 'busy'" call); all 46 entry.ts files use it (−777 lines). Browser half PR open:
+  `rpcCaller(game)` (the "its answer, or 'busy'" call); all 46 entry.ts files use it (−777 lines). Browser half LIVE 4 Dec 2026 NZ (PR #1187):
   `src/lib/gameFunction.ts` `callGameFunction(name, body)` / `askGameFunction(name, body, offline)` for the 24 games whose
   request block was the same copy (the 17 junior and newer games, Circuit, Goblin Storm, Iron Thunder, Smash Quest, Diamond
   Drop, Star Trader, Archery). The ~25 older data files whose blocks differ (queues, retries, Response objects) are left.
   Guide note: a new server function's entry.ts imports `admin` (and `rpcCaller`) from `../_shared/admin`, and its browser
   side calls `askGameFunction`; never copy the fetch block.
+- 6: waits for T4 (the 11 old teacher_<game>_class functions dropped, James's OK after 7 Dec 2026).
+- 8: PR open. docs/game-guide/ now sends new games to every shared piece above (README Never list and steps 7, 13, 14,
+  15; 1-design question 3; 3-files "Reuse, don't copy" and a new "Junior teacher parts" section; 5-server "Who is
+  playing", "The server connection", "Class settings on the server"; 6-art picture sizes; the migration and go-live
+  templates). Also fixed: 3-files still said GitHub goes through the MCP tools (now `gh api` REST only).

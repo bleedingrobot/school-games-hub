@@ -4,7 +4,7 @@ Several threads build games at once. These rules stop them clashing or breaking 
 
 ## Your branch
 
-- **Cloud project thread (the usual case):** you already have a `claude/…` branch. Use it. GitHub goes through the GitHub MCP tools (`create_pull_request`, `merge_pull_request`); `gh` works only for search. Push with `git push -u origin <branch>`.
+- **Cloud project thread (the usual case):** you already have a `claude/…` branch. Use it. GitHub goes through `gh api` (REST only: `gh pr` and GraphQL are refused): open a PR with `gh api repos/bleedingrobot/school-games-hub/pulls -f title=… -f head=<branch> -f base=main -F body=@file`, merge with `gh api -X PUT …/pulls/<n>/merge -f merge_method=squash -f sha=<head>`, bring it up to date with `gh api -X PUT …/pulls/<n>/update-branch`, read checks with `gh api …/commits/<sha>/check-runs`. Push with `git push -u origin <branch>`.
 - **On James's Mac:** never work in `/Users/jriley/Games Hub`. Make a worktree:
   ```bash
   git -C "/Users/jriley/Games Hub" fetch origin
@@ -21,7 +21,8 @@ Several threads build games at once. These rules stop them clashing or breaking 
 shared/<id>/                        rules, config (every tuning number), memoryServices, server, tests
 src/games/<id>/                     screens, index.tsx (the GameDefinition), switch.ts, teacher.ts, <id>.css, art/, voiceLines.ts, words.ts
 src/data/<id>.ts or src/games/<id>/backend.ts    calls to your server function
-src/pages/Teacher<Game>.tsx         your teacher panel (only if you need settings)
+src/pages/Teacher<Game>.tsx         your teacher panel (older game, only if you need settings)
+src/teacher/junior/<id>.tsx         a junior game's teacher panel ("Junior teacher parts" below)
 supabase/functions/<id>/            handler.ts, entry.ts, handler.test.ts (index.ts is built by the publish, not in git)
 supabase/migrations/<number>_<id>.sql      new files only
 supabase/tests/database/<id>.test.sql
@@ -41,6 +42,7 @@ public/voice/<id>/
 - `src/App.tsx`: only for a second page; every game already gets `/#/<id>`.
 - `shared/README.md`, `docs/PRIVACY-SUMMARY.md`, `docs/PLAN.md` (migration note), `.gitignore` (`dist-preview-<id>/`): your lines at the end of the right section.
 - Add to the lists in `UNLIMITED_GAMES` and `teacher_set_unlimited_today()` if turns are limited ([1-design.md](1-design.md) question 3).
+- A junior game: its id in `JuniorGame` (`src/data/juniorClasses.ts`) and its block in `teacher_junior_classes` ("Junior teacher parts" below).
 
 ## Never change from a game branch
 
@@ -72,18 +74,28 @@ A game with an on/off switch for teachers adds exactly these. Nothing else needs
 - `hub_games.switch_column = '<id>_enabled'` in the game's `hub_games` row ([5-server-and-saving.md](5-server-and-saving.md)). `teacher_set_games`, `admin_set_school_default` and game sets accept only these columns.
 - One line in `GAME_SWITCH_COLUMNS` in `src/data/games.ts` (`Games.test.tsx` fails without it).
 - `teacher.switch` in the GameDefinition with an `about` line, and the server check in the edge function (`settings_of`): refuse while it's off.
-- Limited turns a day: also `UNLIMITED_GAMES` in `shared/unlimited.ts` and `teacher_set_unlimited_today()` (the Games tab's Unlimited today column follows `UNLIMITED_GAMES`). The teacher's Reset my turns follows `hub_games` (plus `turns_reset_fn` for a count kept in the save): don't edit `teacher_reset_my_turns()` for a new game.
+- Limited turns a day: also `UNLIMITED_GAMES` in `shared/unlimited.ts` and `teacher_set_unlimited_today()` (the Games tab's Unlimited today column follows `UNLIMITED_GAMES`); the server reads the day with `turnDay`. The teacher's Reset my turns follows `hub_games` (plus `turns_reset_fn` for a count kept in the save): don't edit `teacher_reset_my_turns()` for a new game.
 - A shop that could have a cheaper day: `DISCOUNT_GAMES` in `shared/discountDay.ts` and the list in `teacher_set_discount_today()`; the server reads `discount_days` from `settings_of` and sets the price itself (Archery: `onDiscount` in `shared/archery/shop.ts`). The Today page's Discount day panel follows `DISCOUNT_GAMES`.
 
 ## Reuse, don't copy
 
 - `useAuth()` (`src/auth/AuthContext`): `profile.id`, `profile.display_name`, `profile.role`.
 - `QuestionModal` (`src/maths/QuestionModal.tsx`) for every maths question pop-up (`PracticalAsk` for a practical one): typed answers, choices, decimal key, fractions, screen-reader text. It takes the keyboard the moment it opens, wherever the focus is (digits, Backspace, Enter; 1 to 4 pick a choice; Esc closes when allowed) and keeps those keys from the game behind (`src/maths/questionKeys.ts`). Never build your own question box, add your own key handling for it, or ask pupils to click it first; pause the game's own keys while it is open.
-- `readSettings()` (`src/data/classSettings.ts`) for switches; `fetchMyFocus()` (`src/data/focus.ts`) only if the browser needs the focus.
-- `AvatarImage` (`src/avatar/`), `useSound()` / `playSound()` (`src/sound.tsx`, `src/games/sounds.ts`), `MuteButton`.
+- `readSettings()` (`src/data/classSettings.ts`) for switches (one read per class, kept 10 s; call `forgetSettings()` after a teacher save); `fetchMyFocus()` (`src/data/focus.ts`) only if the browser needs the focus.
+- `askGameFunction` / `callGameFunction` (`src/lib/gameFunction.ts`) to call your server function ([5-server-and-saving.md](5-server-and-saving.md)).
+- `pollEvery` / `gated` (`src/lib/calls.ts`) for anything that repeats a server call or save.
+- `AvatarImage` (`src/avatar/`), `useSound()` / `playSound()` (`src/sound.tsx`, `src/games/sounds.ts`), `MuteButton`. A sound made in the browser (Web Audio) uses `sharedAudio()` (`src/lib/audio.ts`): one player for the whole site, woken on the first tap so iPads play it. Never `new AudioContext()`.
+- `turnDay` / `turnsLeft` / `turnsToday` (`shared/unlimited.ts`) for daily turns ([1-design.md](1-design.md) question 3).
+- A Class Live pad's maths question: `useLiveQuestion` (`src/games/classlive/liveQuestion.ts`), with the rules in `shared/classlive/question.ts` (times out after 90 s, closes when the pad no longer needs it, answers again after a busy reply). Never hold the question in the pad's own `useState`. Copy `GhostPad.tsx`.
 - `speak(text, clipFolder, onEnd)` (`src/speech.ts`): start the answer clock in `onEnd`. `JUNIOR_QUICK_MS` (`shared/juniorQuick.ts`) for ages 5 to 8.
 - The game kit: `shared/kit/` and `src/kit/`, catalogue in [src/kit/README.md](../../src/kit/README.md). Copy a game only for what the kit lacks, and keep game words out of that logic.
-- Server: `_shared/signIn.ts` (`userIdFromToken`), `_shared/recordAnswers.ts` (`recordMathsAnswers`), `_shared/stamp.ts`, `_shared/limits.ts`, `_shared/http.ts`, and `shared/maths/serverQuestions.ts` (`seededRandom`, `publicQuestion`).
+- Server: `_shared/admin.ts` (`admin`, `rpcCaller`, `serverKey`), `_shared/settingsOf.ts` (`settingsReader`), `_shared/signIn.ts` (`userIdFromToken`), `_shared/recordAnswers.ts` (`recordMathsAnswers`), `_shared/stamp.ts`, `_shared/limits.ts`, `_shared/http.ts`, and `shared/maths/serverQuestions.ts` (`seededRandom`, `publicQuestion`).
+
+## Junior teacher parts
+
+The junior games' teacher views share one set of parts (`docs/plans/teacher-shared/PLAN.md`, 30 Nov 2026):
+- **Games tab line:** one database call for every junior game, `teacher_junior_classes(target_class)`. A new junior game adds its block to the newest body of that function (copy it whole, `create or replace`, add only your key) and its id to `JuniorGame` in `src/data/juniorClasses.ts`; its `fetch<Game>Class` reads `juniorClass(classId, '<id>')` (copy `src/data/weka.ts`). Don't write a `teacher_<id>_class` function.
+- **Panel:** `src/teacher/junior/<id>.tsx`, built from `src/teacher/junior/parts.tsx` (copy `weka.tsx`), not a new `src/pages/Teacher<Game>.tsx`.
 
 ## Looking like the hub
 

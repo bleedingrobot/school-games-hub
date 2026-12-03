@@ -10,6 +10,7 @@ James paints the final art himself in the evening, on his gaming PC with ComfyUI
 4. **There is one art script:** `scripts/game_art.py`. Never write a new `<id>-art.py` (the old per-game scripts stay only for old games).
 5. James paints (`paint`), 2 to 6 tries each, into the inbox (a folder outside the repo), never straight to `main`. He records the chosen try in `docs/<id>-art/picks.json`.
 6. A later thread runs `tidy` (rembg) to write the `.webp` files into `src/games/<id>/art/`, adds `CREDITS.md` in the art folder, and checks `src/games/art.test.ts` passes (no missing or spare pictures).
+7. **Size:** a Chromebook on school wifi loads them, so keep each picture under 150 KB where you can and never over 400 KB (`scripts/picture-sizes.test.ts` fails above that). A big backdrop is a `.webp` at about 1600 px wide, quality 80. An extra-sharp copy for big screens is allowed only as `<name>-hd.webp` next to the normal one and picked only on the best graphics level (Star Trader's Forge, `src/games/trader/forge/art.ts`; the check allows `-hd` there only).
 
 ## The home page card
 
