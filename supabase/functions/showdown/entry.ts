@@ -62,7 +62,7 @@ function edgeServices(): ShowdownServices['edge'] {
       }
     },
     async sync(room, sync) {
-      const res = await fetch(`${base}/sd/${room}/sync`, { method: 'POST', body: JSON.stringify(sync), signal: AbortSignal.timeout(3000), headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' } });
+      const res = await fetch(`${base}/sd/${room}/sync`, { method: 'POST', body: JSON.stringify(sync), signal: AbortSignal.timeout(1500), headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' } });
       if (!res.ok) throw new Error(`edge sync ${res.status}`);
       await res.body?.cancel();
     },

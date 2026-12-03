@@ -207,8 +207,21 @@ export class EdgeRoom {
   delta: [number, number][] = [];
   /** The newest room view (C4) and its number. */
   roomView: { v: unknown; n: number } | null = null;
+  /** The newest sync's save number (`rvn`): two saves' syncs can arrive the other way round. */
+  syncN = -1;
 
-  applySync(s: EdgeSync, now: number) {
+  /**
+   * The server's news after a save. False when it is an older save's sync arriving after a newer one's: only its moves
+   * (`places`) are kept, so it can't put back old roles, take the game out of live, or wipe Colour Clash's board for the
+   * round before.
+   */
+  applySync(s: EdgeSync, now: number): boolean {
+    if (typeof s.rvn === 'number' && s.rvn < this.syncN) {
+      for (const p of s.places) if (finite(p.x) && finite(p.y) && this.sync?.roles[p.player]) this.spots.set(p.player, { x: p.x, y: p.y, at: now, placedAt: now });
+      this.version++;
+      return false;
+    }
+    if (typeof s.rvn === 'number') this.syncN = s.rvn;
     this.sync = s;
     if (s.rv !== undefined && typeof s.rvn === 'number' && s.rvn > (this.roomView?.n ?? -1)) this.roomView = { v: s.rv, n: s.rvn };
     if (s.clash && s.clash.n !== this.board.round) {
@@ -218,6 +231,7 @@ export class EdgeRoom {
     for (const p of s.places) if (finite(p.x) && finite(p.y)) this.spots.set(p.player, { x: p.x, y: p.y, at: now, placedAt: now });
     for (const id of this.spots.keys()) if (!s.roles[id]) this.spots.delete(id);
     this.version++;
+    return true;
   }
 
   /** A pupil's device says where it is: kept within the speed limit, as classlive_move does. True if kept. */

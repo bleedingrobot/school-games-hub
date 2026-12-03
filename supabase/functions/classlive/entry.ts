@@ -50,12 +50,14 @@ const rowOf = (raw: RawRow | null): RoomRow | null =>
  * Cloudflare's rooms for the Ghost Tag pilot (shared/classlive/edge.ts). The publish sets both secrets when it deploys the
  * Worker (.github/workflows/deploy.yml, "edge"); without them every game stays on the database.
  */
+/** How long a save waits for Cloudflare's room to take the sync (it never fails the save). */
+const SYNC_MS = 1500;
 function edgeServices(): EdgeServices | undefined {
   const base = (Deno.env.get('CLASSLIVE_EDGE_URL') ?? '').replace(/\/+$/, '');
   const secret = Deno.env.get('CLASSLIVE_EDGE_SECRET') ?? '';
   if (!/^https:\/\//.test(base) || !secret) return undefined;
-  const call = (room: number, what: string, init: RequestInit = {}) =>
-    fetch(`${base}/room/${room}/${what}`, { ...init, signal: AbortSignal.timeout(3000), headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' } });
+  const call = (room: number, what: string, init: RequestInit = {}, ms = 3000) =>
+    fetch(`${base}/room/${room}/${what}`, { ...init, signal: AbortSignal.timeout(ms), headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' } });
   return {
     allowed: edgeFor,
     async up() {
@@ -81,7 +83,8 @@ function edgeServices(): EdgeServices | undefined {
       }
     },
     async sync(room, sync) {
-      const res = await call(room, 'sync', { method: 'POST', body: JSON.stringify(sync) });
+      // Every save waits for this (usually ~30 ms), so a Cloudflare that hangs mustn't hold pupils' answers long.
+      const res = await call(room, 'sync', { method: 'POST', body: JSON.stringify(sync) }, SYNC_MS);
       if (!res.ok) throw new Error(`edge sync ${res.status}`);
       await res.body?.cancel();
     },

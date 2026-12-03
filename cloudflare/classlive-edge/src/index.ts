@@ -129,8 +129,8 @@ export class GhostRoom {
       }
       if (!s || typeof s.roles !== 'object' || !Array.isArray(s.places) || !Array.isArray(s.teleports)) return new Response('Bad sync', { status: 400 });
       const had = this.room.roomView?.n ?? -1;
-      this.room.applySync(s, Date.now());
-      await this.ctx.storage.put('sync', { ...s, places: [] });
+      // An older save's sync arriving late isn't kept (only its moves are).
+      if (this.room.applySync(s, Date.now())) await this.ctx.storage.put('sync', { ...s, places: [] });
       // A new room view goes to every pupil's device straight away (C4), not on the next frame.
       const rv = this.room.roomView;
       if (rv && rv.n > had) {

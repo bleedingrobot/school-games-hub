@@ -196,7 +196,7 @@ jobs:
 
   # Class Live's Cloudflare rooms (cloudflare/classlive-edge, shared/classlive/edge.ts): James's Ghost Tag pilot. Needs the
   # repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; without them it says so and is skipped. Deploys when the
-  # room's code changed, when run by hand, or when the server function doesn't know the room's address yet. The secret
+  # room's code changed (scripts/edge-inputs.mjs lists its files), when run by hand, or when the server function doesn't know the room's address yet. The secret
   # the two share is made from SUPABASE_ACCESS_TOKEN here and set on both sides, so nobody has to copy it.
   edge:
     needs: [changes, database]
@@ -226,7 +226,7 @@ jobs:
           fi
           known=$(npx supabase secrets list --project-ref zqzhetlzvtptnkmeiumi | grep -c CLASSLIVE_EDGE_URL || true)
           if [ "$EVENT" != "workflow_dispatch" ] && [ "$known" != "0" ] && [ -n "$BASE" ] && \
-            git diff --quiet "$BASE" HEAD -- cloudflare shared/classlive/edge.ts shared/classlive/ghost.ts shared/classlive/corners.ts shared/iron/room.ts shared/iron/arena.ts shared/iron/config.ts; then
+            git diff --quiet "$BASE" HEAD -- $(node scripts/edge-inputs.mjs || echo cloudflare shared); then
             echo "The Cloudflare rooms didn't change."; exit 0
           fi
           secret=$(printf 'classlive-edge:%s' "$SUPABASE_ACCESS_TOKEN" | sha256sum | cut -d' ' -f1)

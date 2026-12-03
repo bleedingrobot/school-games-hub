@@ -171,6 +171,26 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
     return () => { stop = true; stopLooking(); b(); };
   }, [link, me, room, phase, lookMs]);
 
+  // Four Corners and Shark Bay keep the rolled corner from pupils until the dice lands (publicRound). The view a Cloudflare
+  // room pushes at the run's end still hides it, and the next save is the next round, so with only the 8 s look most
+  // pupils never saw the roll or their "Caught!"/"Safe!". One look just after the dice lands (spread over a second).
+  const vg = view?.game;
+  const vr = vg?.kind === 'corners' ? vg.round : null;
+  const revealAt = pushed && vr && vr.ended && vr.rolled === null && view?.startedAt != null ? view.startedAt + vr.rollEnd : null;
+  useEffect(() => {
+    if (revealAt === null || room === null) return;
+    let stop = false;
+    const timer = window.setTimeout(() => {
+      const sentAt = Date.now();
+      void link.send({ action: 'look', room }).then((out) => {
+        if (stop || out.status !== 200) return;
+        if (out.body.view && pushAt.current <= sentAt) setView(out.body.view as RoomView);
+        if (out.body.me) setMine(out.body.me as PlayerView);
+      }).catch(() => undefined);
+    }, Math.max(0, revealAt - clock()) + 200 + Math.random() * 1000);
+    return () => { stop = true; window.clearTimeout(timer); };
+  }, [revealAt, room, link, clock]);
+
   // Class Showdown is on the same Class Live page (James, 24 Nov 2026): a pupil waiting here is taken to it.
   useEffect(() => {
     if (phase !== 'none' || !lookElsewhere) return;
