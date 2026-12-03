@@ -134,7 +134,7 @@
     },
     {
       "name": "skeleton-haast",
-      "prompt": "A complete museum fossil skeleton of a Haast's eagle, a huge eagle with its wings spread wide, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "prompt": "A complete museum fossil skeleton of a giant bird of prey, bare bones only: a big hooked-beak skull, a curved bony neck, a ribcage, a short bony tail, two bare bony wings of long arm bones and thin finger bones stretched out, strong leg bones with big curved talons, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
       "size": [
         1344,
         768
@@ -146,7 +146,7 @@
     },
     {
       "name": "skeleton-kumimanu",
-      "prompt": "A complete museum fossil skeleton of a giant ancient penguin standing upright, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "prompt": "A complete museum fossil skeleton of a giant ancient diving bird standing upright, bare bones only: a long pointed-beak skull, a curved bony neck, a round ribcage, two short flat flipper bones at its sides, short sturdy leg bones and wide foot bones, a short bony tail, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
       "size": [
         1344,
         768
@@ -206,7 +206,7 @@
     },
     {
       "name": "skeleton-plesiosaur",
-      "prompt": "A complete museum fossil skeleton of a plesiosaur with a very long neck and four big flippers, swimming, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "prompt": "A complete museum fossil skeleton of a plesiosaur, bare bones only: a small skull with sharp teeth at the end of a very long thin neck made of many small bones, a wide round ribcage, four big paddle-shaped flipper bones spread out like oars, a short bony tail, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
       "size": [
         1344,
         768
@@ -254,7 +254,7 @@
     },
     {
       "name": "skeleton-megalodon",
-      "prompt": "A complete museum fossil skeleton of a megalodon, a giant prehistoric shark, made of cartilage and huge teeth, swimming, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
+      "prompt": "A complete museum fossil skeleton of a giant prehistoric shark, bare pale bone: a huge open jaw lined with big triangle teeth at the front, then one long straight row of round vertebrae like a string of beads, ending in a tall crescent-shaped tail; a tall triangle back fin and two flat side fins, seen exactly from the side, the whole body from head to tail inside the picture, every bone clear and separate, old bones in warm cream, tan and brown. Only the skeleton, on a plain white background.",
       "size": [
         1344,
         768
@@ -278,7 +278,7 @@
     },
     {
       "name": "fossil-megalodon-tooth",
-      "prompt": "One huge fossil shark tooth, dark grey and blue-black with a shiny edge and a soft turquoise glow. Only the tooth, on a plain white background.",
+      "prompt": "One huge fossil tooth like a flat arrowhead pointing down, a wide triangle blade with fine saw-tooth edges along both sides and a dark root band across the top, glossy grey and blue-black stone with a soft turquoise glow along its edges. Only the tooth, on a plain white background.",
       "size": [
         1024,
         1024
