@@ -14,9 +14,22 @@ NZ school hours (test runs touch the live server). Nothing here changes what pup
 | 6 | The 11 junior games' database functions | ~100 near-identical functions; any junior-wide fix needs 11 edits | Medium-high: writes pupil progress; last, after teacher-shared T4 |
 | 7 | Tidy-ups: the sitting heartbeat on `pollEvery`; size limit and small copies for Trader Forge and Clans art | The heartbeat writes answers on a bare timer; ~20 MB of pictures have no limit | Low |
 
+James, 4 Dec 2026 NZ: the game guide (docs/game-guide/) needs a big update after this work, so new games use the shared
+pieces. Each item notes what the guide should say; the last step rewrites the guide.
+
 Left alone on purpose: the question pop-up, the 40-points-a-day cap, Bella's voice, quests and trophies, each junior game's
 play screen, the one-off teacher pages.
 
 ## Status
 
-- 1: PR open.
+- 1: LIVE 4 Dec 2026 NZ (PR #1173).
+- 2: LIVE 4 Dec 2026 NZ (PR #1178). `shared/classlive/question.ts` (the rules) and `src/games/classlive/liveQuestion.ts` (`useLiveQuestion`) hold
+  the box for Ghost Tag, Floor is Lava, Four Corners, Shark Bay, Musical Thrones, Colour Clash and Toon Flap Relay; Glitches
+  keeps its own box (#1114) on the same rules. The station games (Real-life Four Corners / Maths Mingle, Rocket Relay, Heads
+  Up, Stand Up If, Mystery Mural, Serpent) take turns on a shared iPad or answer in a card with no joystick, and already
+  reset themselves; left as they are.
+  Guide note: a new Class Live pad holds its question with `useLiveQuestion`, never its own `useState`.
+- 3: PR open. `src/lib/audio.ts` (`sharedAudio()`): one Web Audio player for every game's made-in-the-browser sounds, woken
+  on each use and on the first tap or key. sounds.ts, Toon Flap's Christmas beat, Circuit, Iron Thunder, Smash Quest,
+  Showdown and Class Live use it. (classlive/jailStage.ts is a page of its own and keeps its own.)
+  Guide note: never `new AudioContext()` in a game; use `sharedAudio()`.

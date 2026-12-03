@@ -17,6 +17,7 @@ import type { FlyerPose } from '../toonflap/art/art';
 import type { ClassLiveLink } from './link';
 import { drawLane } from './relayDraw';
 import { FxIcon } from './RelayCard';
+import { useLiveQuestion } from './liveQuestion';
 import './controller.css';
 import './relay.css';
 
@@ -180,11 +181,14 @@ export function RelayPad({ link, room, view, me, setMe, setView, clock }: {
   }, [flyingN, tap]);
 
   // ---------- questions (not flying) ----------
-  const [question, setQuestion] = useState<PublicQuestion | null>(null);
   const asking = useRef(false);
   const pendingMe = useRef<{ me?: PlayerView; view?: RoomView } | null>(null);
   const [askAgain, setAskAgain] = useState(0);
   const wantQuestion = view.state === 'live' && !!r && r.endT === null && !!mg && !mg.flying;
+  // The question box (liveQuestion.ts) closes by itself when the
+  // game stops, after 90 s, when the server refuses the answer, or at once when it's this pupil's turn to fly (or the race ends).
+  const asked = useLiveQuestion({ toast, live: view.state === 'live', wanted: () => wantQuestion });
+  const question = asked.question;
   useEffect(() => {
     if (!wantQuestion || question || asking.current || room === null) return;
     asking.current = true;
@@ -192,29 +196,25 @@ export function RelayPad({ link, room, view, me, setMe, setView, clock }: {
     const go = async () => {
       const out = await link.send({ action: 'ask', room });
       const b = out.body as { question?: PublicQuestion };
-      if (out.status === 200 && b.question) { got = true; setQuestion(b.question); }
+      if (out.status === 200 && b.question) { got = true; asked.start(b.question); }
     };
     void go().catch(() => undefined).finally(() => {
       window.setTimeout(() => { asking.current = false; if (!got) setAskAgain((n) => n + 1); }, got ? 300 : 2000);
     });
   }, [wantQuestion, question, room, link, askAgain]);
-  useEffect(() => {
-    if (!wantQuestion && question) setQuestion(null);
-  }, [wantQuestion, question]);
 
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const q = question as PublicQuestion;
+    asked.marking(true);
     let out;
     try {
       out = await link.send({ action: 'answer', room, slot: q.slot, answer: value, ms });
     } catch {
+      asked.marking(false);
       throw new Error('We lost the connection. Try again.');
     }
     const b = out.body as { right?: boolean; answer?: number; me?: PlayerView; view?: RoomView; error?: string; reason?: string };
-    if (out.status !== 200) {
-      if (b.reason === 'answered' || b.reason === 'not_now') setQuestion(null);
-      throw new Error(String(b.error ?? 'Try again.'));
-    }
+    if (out.status !== 200) throw asked.refused(out.status, b.reason, b.error);
     pendingMe.current = { me: b.me, view: b.view };
     return { correct: b.right === true, fact: factOf(q, b.answer as number), boxBefore: 0, boxAfter: 0, answer: b.answer as number };
   };
@@ -227,7 +227,7 @@ export function RelayPad({ link, room, view, me, setMe, setView, clock }: {
     const now = nextMe?.me?.game.kind === 'relay' ? nextMe.me.game : null;
     if (now && now.sparks > was) toast(`✨ A spark! You have ${now.sparks}.`, true);
     else if (now && now.sparks >= MAX_SPARKS) toast('✨ Your sparks are full. Spend them!', true);
-    setQuestion(null);
+    asked.close();
   };
 
   const spend = async (kind: FxKind) => {

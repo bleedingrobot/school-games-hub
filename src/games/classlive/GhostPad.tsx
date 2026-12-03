@@ -18,6 +18,7 @@ import { Joystick, useKeys } from './CornersPad';
 import { at, GhostBoard, GhostToken } from './GhostBoard';
 import { GhostHelp } from './GhostCard';
 import { useEdgeLink } from './edgeLink';
+import { useLiveQuestion } from './liveQuestion';
 import { useNetStats } from './netStats';
 import type { ClassLiveLink } from './link';
 import './controller.css';
@@ -49,7 +50,6 @@ export function GhostPad({ link: baseLink, room, view, me, setMe, setView, clock
   const lastSent = useRef(0);
   const grabbing = useRef<number | null>(null);
   const [, setFrame] = useState(0);
-  const [question, setQuestion] = useState<PublicQuestion | null>(null);
   const [say, setSay] = useState<{ n: number; text: string; good?: boolean } | null>(null);
   const [help, setHelp] = useState(false);
   const [flash, setFlash] = useState<{ n: number; kind: 'caught' | 'hide' | 'win' } | null>(null);
@@ -68,6 +68,9 @@ export function GhostPad({ link: baseLink, room, view, me, setMe, setView, clock
   const seenRound = useRef(-1);
   const ghost = !!mg?.ghost || (!!seen.current?.me.ghost && !!r && !r.done && seenRound.current === r.n && tNow() >= r.startAt);
   const live = view.state === 'live' && !!r && !r.done;
+  // The question box: closes by itself when the round stops, after 90 s, or when the server refuses the answer (liveQuestion.ts).
+  const asked = useLiveQuestion({ toast, live });
+  const question = asked.question;
   // Before-and-after numbers for the Cloudflare pilot (netStats.ts).
   const netStats = useNetStats(baseLink, room, 'pad', view.state === 'live', view.state === 'over', !!view.edge);
 
@@ -128,7 +131,7 @@ export function GhostPad({ link: baseLink, room, view, me, setMe, setView, clock
     if (wasGhost.current === false && ghost && live) {
       setFlash({ n: Date.now(), kind: 'caught' });
       try { navigator.vibrate?.([120, 60, 200]); } catch { /* not on this device */ }
-      setQuestion(null);
+      asked.close();
     }
     wasGhost.current = ghost;
   }, [ghost, live]);
@@ -157,7 +160,7 @@ export function GhostPad({ link: baseLink, room, view, me, setMe, setView, clock
     try {
       const out = await link.send({ action: 'ask', room });
       const b = out.body as { question?: PublicQuestion; error?: string };
-      if (out.status === 200 && b.question) setQuestion(b.question);
+      if (out.status === 200 && b.question) asked.start(b.question);
       else toast(b.error ?? 'Try again in a moment.');
     } catch {
       toast('We lost the connection. Try again.');
@@ -180,17 +183,16 @@ export function GhostPad({ link: baseLink, room, view, me, setMe, setView, clock
   }, []);
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const q = question as PublicQuestion;
+    asked.marking(true);
     let out;
     try {
       out = await link.send({ action: 'answer', room, slot: q.slot, answer: value, ms });
     } catch {
+      asked.marking(false);
       throw new Error('We lost the connection. Try again.');
     }
     const b = out.body as { right?: boolean; answer?: number; me?: PlayerView; view?: RoomView; gave?: string; error?: string; reason?: string };
-    if (out.status !== 200) {
-      if (b.reason === 'answered' || b.reason === 'not_now') setQuestion(null);
-      throw new Error(String(b.error ?? 'Try again.'));
-    }
+    if (out.status !== 200) throw asked.refused(out.status, b.reason, b.error);
     pendingMe.current = { me: b.me, view: b.view };
     if (b.right && b.gave === 'hide') setFlash({ n: Date.now(), kind: 'hide' });
     return { correct: b.right === true, fact: factOf(q, b.answer as number), boxBefore: 0, boxAfter: 0, answer: b.answer as number };
@@ -200,7 +202,7 @@ export function GhostPad({ link: baseLink, room, view, me, setMe, setView, clock
     pendingMe.current = null;
     if (next?.me) setMe(next.me);
     if (next?.view) setView(() => next.view as RoomView);
-    setQuestion(null);
+    asked.close();
     const now = next?.me?.game.kind === 'ghost' ? next.me.game : null;
     const tt = tNow();
     if (now && !now.ghost && now.hideTo > tt) toast(`✨ Invisible for ${Math.round(HIDE_MS / 1000)} seconds! Ghosts can't catch you.`, true);
@@ -289,7 +291,7 @@ export function GhostPad({ link: baseLink, room, view, me, setMe, setView, clock
             question={{ id: question.slot, parts: question.parts, spoken: question.spoken, prompt: question.prompt, choices: question.choices, choiceLabels: question.choiceLabels, input: question.input, maxLength: question.maxLength }}
             title={ghost ? 'Ghost power' : 'Turn invisible'}
             note={ghost ? 'Right: a speed dash or a lantern' : `Right: invisible for ${Math.round(HIDE_MS / 1000)} seconds`}
-            spot="Ghost Tag" inline scribble={false} onSubmit={onSubmit} onDone={onDone}
+            spot="Ghost Tag" inline scribble={false} onSubmit={onSubmit} onDone={onDone} {...asked.walkAway}
           />
         </div>
       )}
