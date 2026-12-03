@@ -11,6 +11,7 @@
  * The AudioContext is made on the first sound (browsers need a tap first), busy moments are rate-limited, and every call is
  * wrapped so a browser without audio just stays quiet.
  */
+import { sharedAudio } from '../../lib/audio';
 export type Kit = 'stars' | 'serpent' | 'mural' | 'corners' | 'ghost' | 'clash' | 'thrones' | 'lava' | 'crew' | 'relay' | 'jail' | 'rocket' | 'stand' | 'headsup';
 
 export type SoundName =
@@ -544,9 +545,9 @@ export function makeClassLiveSound(): ClassLiveSound {
         last[name] = now;
         recent.push(now);
         if (!ctx) {
-          const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-          if (!AC) return;
-          ctx = new AC();
+          const c = sharedAudio();
+          if (!c) return;
+          ctx = c;
           master = ctx.createGain();
           master.gain.value = 0.6;
           master.connect(ctx.destination);

@@ -16,6 +16,7 @@
  *
  * Only played with the game's sound switch on.
  */
+import { sharedAudio } from '../../lib/audio';
 import type { HeroClass } from '../../../shared/bonkers/content';
 
 export type BqSound =
@@ -43,9 +44,8 @@ let noiseBuf: AudioBuffer | null = null;
 
 function audio(): { c: AudioContext; o: AudioNode } | null {
   try {
-    if (typeof AudioContext === 'undefined') return null;
-    ctx ??= new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
+    ctx = sharedAudio();
+    if (!ctx) return null;
     if (!out) {
       // A gentle limiter so a pile of layered sounds never clips.
       const comp = ctx.createDynamicsCompressor();
