@@ -12,7 +12,7 @@ import { TIER_RULES, digTierOf, goalWords, type Caught } from '../../../shared/d
 import { answer as answerSlip, startLevel, step, type LevelState, type Phase } from '../../../shared/diamond/engine';
 import { direction, monstersIn, rareIn, shownAt, thingAt, type Thing } from '../../../shared/diamond/field';
 import { TIER_COLOUR, artLevel, drawMonster, monsterName, monsterUrl } from './art/monsters';
-import { Effects, NUGGET_SPOT, drawRareAura, drawRareGleam, drawAmbient, drawBackground, drawClaw, drawCrab, drawGem, drawNugget, drawRock, drawRope, drawSack, drawTrail, drawWinch } from './art/draw';
+import { Effects, NUGGET_SPOT, drawRareAura, drawRareGleam, drawAmbient, drawClaw, drawCrab, drawGem, drawNugget, drawRock, drawRope, drawSack, drawTrail, drawWideBackground, drawWinch } from './art/draw';
 import type { Worn } from './art/items';
 import { paintFile, paintNow } from './art/paint';
 import type { DiamondBackend, Ended, Started } from './backend';
@@ -86,6 +86,8 @@ export function PlayLevel({
   const wantFinish = useRef(false);
   const ending = useRef(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  /** Where the field sits in the window: the canvas covers the whole window and draws the field here. */
+  const fieldBox = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [hud, setHud] = useState<Hud>(() => hudOf(stateRef.current));
   const [paused, setPaused] = useState(false);
@@ -196,7 +198,7 @@ export function PlayLevel({
     const el = canvas.current;
     const ctx = el?.getContext?.('2d') ?? null;
     let bg: HTMLCanvasElement | null = null;
-    let bgScale = 0;
+    let bgKey = '';
     let bgPainted = false;
     let frame = 0;
     let lastTime = performance.now();
@@ -258,21 +260,32 @@ export function PlayLevel({
     const render = (dt: number) => {
       if (!ctx || !el) return;
       const s = stateRef.current;
-      const w = el.clientWidth || FIELD_W;
+      // The canvas fills the window; the field is drawn where its box sits, and the painting carries on all round it.
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const scale = (w * dpr) / FIELD_W;
-      if (el.width !== Math.round(FIELD_W * scale)) { el.width = Math.round(FIELD_W * scale); el.height = Math.round(FIELD_H * scale); }
-      if (!bg || bgScale !== scale || (!bgPainted && paintNow('levels', el.width > 1000 ? String(art) : `${art}-800`))) {
+      const cw = el.clientWidth || FIELD_W, ch = el.clientHeight || FIELD_H;
+      const cr = el.getBoundingClientRect();
+      const fr = fieldBox.current?.getBoundingClientRect();
+      const fw = fr && fr.width > 0 ? fr.width : cw;
+      const scale = (fw * dpr) / FIELD_W;
+      const ox = Math.round((fr && fr.width > 0 ? fr.left - cr.left : 0) * dpr), oy = Math.round((fr && fr.width > 0 ? fr.top - cr.top : 0) * dpr);
+      const pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+      if (el.width !== pw || el.height !== ph) { el.width = pw; el.height = ph; }
+      const big = FIELD_W * scale > 1000;
+      const key = `${pw}x${ph}@${ox},${oy}x${scale}`;
+      if (!bg || bgKey !== key || (!bgPainted && paintNow('levels', big ? String(art) : `${art}-800`))) {
         bg = document.createElement('canvas');
-        bg.width = el.width; bg.height = el.height;
+        bg.width = pw; bg.height = ph;
         const b = bg.getContext('2d');
-        if (b) { b.scale(scale, scale); bgPainted = drawBackground(b, started.level); }
-        bgScale = scale;
+        if (b) {
+          b.setTransform(scale, 0, 0, scale, ox, oy);
+          bgPainted = drawWideBackground(b, started.level, big, scale, { x0: -ox / scale, y0: -oy / scale, x1: (pw - ox) / scale, y1: (ph - oy) / scale });
+        }
+        bgKey = key;
       }
       const time = (performance.now() - t0.current) / 1000;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(bg, 0, 0);
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.setTransform(scale, 0, 0, scale, ox, oy);
       drawAmbient(ctx, started.level, time, still);
       const tum = tumble.current;
       const tumbling = tum && time - tum.start < 0.6;
@@ -382,8 +395,15 @@ export function PlayLevel({
 
   return (
     <section className="dd-play" aria-labelledby="dd-play-title">
-      {/* The level's painting, blurred, behind the whole window: it fills whatever edge the field doesn't reach. */}
+      {/* The level's painting, blurred, behind the whole window: it shows while paused (the canvas fills the window otherwise). */}
       {paintFile('levels', `${art}-800`) && <img className="dd-play__blur" src={paintFile('levels', `${art}-800`)} alt="" aria-hidden="true" />}
+      <canvas
+        ref={canvas}
+        className={`dd-play__canvas${paused ? ' is-hidden' : ''}`}
+        role="img"
+        aria-label={`The claw swings over ${spec.place}. Press Drop to send it down.`}
+        onPointerDown={(e) => { e.preventDefault(); drop(); }}
+      />
       <div className="dd-play__hud">
         <h2 id="dd-play-title" ref={heading} tabIndex={-1} className="dd-play__title">
           {cavern ? `Cavern ${started.level - LAST_LEVEL}` : `Level ${started.level}`} <span className="dd-soft">· {spec.place}</span>
@@ -400,14 +420,7 @@ export function PlayLevel({
         </div>
       </div>
 
-      <div className={`dd-field${paused ? ' is-hidden' : ''}`}>
-        <canvas
-          ref={canvas}
-          className="dd-field__canvas"
-          role="img"
-          aria-label={`The claw swings over ${spec.place}. Press Drop to send it down.`}
-          onPointerDown={(e) => { e.preventDefault(); drop(); }}
-        />
+      <div ref={fieldBox} className={`dd-field${paused ? ' is-hidden' : ''}`}>
         {guide && (
           <div className="dd-tip dd-tip--guide" role="status">
             <span>{guide.text}</span>

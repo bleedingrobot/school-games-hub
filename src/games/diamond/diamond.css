@@ -401,7 +401,7 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
 /*
  * ——— Full window, like Star Trader (James, 18 Nov 2026; docs/FULL-WINDOW.md) ———
  * The root already covers the window. The dig field now takes the whole height, with no frame, and the level's
- * painting, blurred, fills the edges round it. On a wide window the HUD is a slim row on top and Pause / Drop / Finish
+ * painting runs on past it to every edge of the window (drawWideBackground; the blurred copy only shows while paused). On a wide window the HUD is a slim row on top and Pause / Drop / Finish
  * stand in the spare edge on the right; on a squarer window they stay under the field.
  */
 .dd-hubbtns { display: inline-flex; gap: 6px; }
@@ -412,7 +412,13 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
 .dd-play__hud { flex: none; min-height: 44px; padding-bottom: 6px; }
 .dd-play__title, .dd-hud__item { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
 .dd-play__title { background: rgba(28, 19, 13, 0.75); border-radius: 999px; padding: 4px 14px; }
-.dd-field { flex: none; width: min(100%, calc((100dvh - 130px) * 10 / 7)); border: 0; border-radius: 0; box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); }
+.dd-field { flex: none; width: min(100%, calc((100dvh - 130px) * 10 / 7)); border: 0; border-radius: 0; overflow: visible; pointer-events: none; }
+/* The picture fills the whole window (James, 3 Dec 2026): the canvas sits behind everything and draws the field in
+   .dd-field's box, with the level's painting running on to every edge. The box only places the field and its tips. */
+.dd-play__canvas { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
+.dd-play__canvas.is-hidden { visibility: hidden; }
+.dd-play__hud, .dd-field, .dd-play__controls { position: relative; z-index: 1; }
+.dd-field .dd-tip { pointer-events: auto; }
 .dd-play__controls { flex: none; padding-top: 6px; }
 @media (min-aspect-ratio: 16 / 10) and (min-height: 521px) {
   .dd-play { position: relative; }
@@ -615,9 +621,12 @@ img.dd-mb__cover { width: 96px; height: auto; }
 
 /* An upright phone (James, 30 Nov 2026): the field sits in the middle and a big Drop button fills the foot of the
    screen, where a thumb reaches, instead of a small field over an empty half screen. */
-@media (max-width: 480px) and (orientation: portrait) {
+@media (orientation: portrait) {
+  /* Any upright screen (an iPad too): the field sits in the middle of the picture, which fills above and below it. */
   .dd-play { justify-content: space-between; }
-  .dd-field { margin: auto 0; }
+  .dd-field { margin: auto 0; align-self: center; }
+}
+@media (max-width: 480px) and (orientation: portrait) {
   .dd-play__controls { padding: 10px 0 max(10px, env(safe-area-inset-bottom, 0px)); }
   .dd-drop { flex: 1; min-height: 96px; font-size: 2rem; }
   .dd-play__controls .dd-btn { min-height: 96px; }
