@@ -61,7 +61,7 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000
 select is(public.my_xmas(), null, 'a Year 3 pupil gets no Christmas card');
 select throws_ok('select public.admin_start_xmas()', '42501', null, 'a pupil can''t start it');
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-00000000000a", "email": "ana@douglaspark.school.nz"}', true);
-select case when public.nz_day(now()) between date '2026-12-01' and date '2026-12-31'
+select case when (now() at time zone 'Pacific/Auckland')::date between date '2026-12-01' and date '2026-12-31'
   then is((public.my_xmas() ->> 'school')::integer >= 10 and (public.my_xmas() ->> 'legends')::integer >= 1, true, 'the meter counts her 10')
   else skip('only in December 2026', 1) end;
 
