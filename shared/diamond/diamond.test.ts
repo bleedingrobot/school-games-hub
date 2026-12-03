@@ -11,7 +11,8 @@ import { makeRandom } from './random';
 const steady = { wobble: 4, choice: 3, maths: 0.6 };
 
 describe('Diamond Drop rules', () => {
-  it('replays a level exactly from its seed, drops, boosts and marks, so the server and the browser agree (Monster Dig caverns too)', () => {
+  it('replays a level exactly from its seed, drops, boosts and marks, so the server and the browser agree (Monster Dig caverns and Fossil Dig beds too)', () => {
+    fossilDigChecks();
     const boosts: BoostId[][] = [[], ['luckyCharm'], ['strongWinch', 'extraTime'], ['rockBlaster']];
     for (let level = 1; level <= LAST_LEVEL; level++) {
       const seed = 1000 + level * 77;
@@ -232,8 +233,9 @@ function monsterDigChecks() {
   }
 }
 
-describe('Diamond Drop Fossil Dig', () => {
-  it('beds replay exactly, open after cavern 10 for good, fill the Museum, and ask fair Fit the bone questions', () => {
+/** Fossil Dig: beds replay exactly, open after cavern 10 for good, fill the Museum, and ask fair Fit the bone questions (run inside the replay test, for the test budget). */
+function fossilDigChecks() {
+  {
     // Replays agree in every bed, with the bed boosts on.
     for (let level = FIRST_BED; level <= LAST_BED; level++) {
       const seed = 5000 + level * 31;
@@ -293,5 +295,5 @@ describe('Diamond Drop Fossil Dig', () => {
     }
     expect(fitQuestion('nope-1', 5, 0)).toBeNull();
     expect(fractionWords(4, 8)).toBe('4/8 = 1/2');
-  });
-});
+  }
+}
