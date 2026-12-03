@@ -5,8 +5,9 @@
  */
 import { AUTO_FOCUS, type MathsFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
-import { CAVERNS, FIRST_CAVERN, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
+import { BEDS, CAVERNS, FIRST_BED, FIRST_CAVERN, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
 import { DIG_MONSTERS } from '../../../shared/diamond/caverns';
+import { SKELETONS, boneId, type Museum } from '../../../shared/diamond/fossils';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/diamond/memoryServices';
 import { nzDate, newPlayer } from '../../../shared/diamond/progress';
 import { handleDiamond } from '../../../shared/diamond/server';
@@ -49,6 +50,10 @@ export interface Trial {
     digTo(level: number): void;
     /** Pretend this many Monster Book pages are filled (book order), some shiny. */
     monsterBook(kinds: number): void;
+    /** Pretend the Heart Diamond was found and levels, caverns and beds above this one passed (Fossil Dig, 21 to 30). */
+    bedTo(level: number): void;
+    /** Pretend bones of this many skeletons are in the Fossil Museum (some fitted, some waiting, some spare). */
+    museum(skeletons: number): void;
     restart(): void;
   };
 }
@@ -87,7 +92,8 @@ export function trialBackend(options: TrialOptions = {}): Trial {
   const backend = fromServer(
     async (body) => {
       log.push({ type: String(body.action), body });
-      return handleDiamond(services, ME, body);
+      // The preview's pretend pupil is in Year 5, for the Museum's Fit the bone questions.
+      return handleDiamond({ ...services, year: async () => 5 }, ME, body);
     },
     async () => {
       const mine = stored.db.finds.find((f) => f.player === ME);
@@ -132,6 +138,34 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         const p = player();
         p.lifetime.monsters = {};
         DIG_MONSTERS.slice(0, kinds).forEach((m, i) => { p.lifetime.monsters![m.id] = { count: 1 + (i % 4), first: '2026-11-25', ...(i % 9 === 0 ? { shiny: 1, shinyFirst: '2026-11-25' } : {}) }; });
+        save();
+      },
+      bedTo(level) {
+        const p = player();
+        p.lifetime.found = Math.max(1, p.lifetime.found);
+        p.lifetime.plays = Math.max(p.lifetime.plays, 1);
+        // Every level above is passed too, so the bed is the one the map picks.
+        p.deepest = LAST_LEVEL;
+        p.newLevelDate = null;
+        p.stars = p.stars.map((st) => Math.max(st, 1));
+        p.caves = { deepest: CAVERNS.length, newDate: null, stars: CAVERNS.map(() => 1) };
+        p.lifetime.caveBest = CAVERNS.length;
+        const deepest = Math.max(0, Math.min(BEDS.length, level - FIRST_BED));
+        p.beds = { deepest, newDate: null, stars: BEDS.map((_, i) => (i < deepest ? 1 : 0)) };
+        save();
+      },
+      museum(skeletons) {
+        const p = player();
+        const m: Museum = {};
+        SKELETONS.slice(0, skeletons).forEach((s, i) => {
+          const found = Math.min(s.bones, Math.ceil(s.bones * (0.5 + (i % 3) * 0.25)));
+          for (let n = 1; n <= found; n++) {
+            const waiting = i % 2 === 0 && n === found;
+            m[boneId(s.id, n)] = { count: n === 1 && i % 2 === 0 ? 3 : 1, first: '2026-12-04', ...(waiting ? {} : { fit: n % 4 !== 0 }) };
+          }
+        });
+        p.lifetime.fossils = m;
+        p.lifetime.ammonites = skeletons > 0 ? 1 : 0;
         save();
       },
       jumpTo(level) {

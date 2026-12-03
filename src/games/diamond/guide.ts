@@ -4,7 +4,7 @@
  * can never get stuck. Help fades: lots at first, less as they play more, or the pupil picks Lots / Some / Off.
  * Nugget never helps with the maths questions.
  */
-import { BOOSTS, LAST_LEVEL, levelSpec, type BoostId } from '../../../shared/diamond/config';
+import { BOOSTS, LAST_CAVERN, LAST_LEVEL, levelSpec, type BoostId } from '../../../shared/diamond/config';
 import { boostPrice, type Player } from '../../../shared/diamond/progress';
 
 export type Help = 'lots' | 'some' | 'off';
@@ -19,7 +19,7 @@ export function helpFor(choice: HelpChoice, plays: number): Help {
   return plays < LOTS_UNTIL ? 'lots' : plays < SOME_UNTIL ? 'some' : 'off';
 }
 
-export type TipId = 'rock' | 'passed' | 'crab' | 'sack' | 'monster';
+export type TipId = 'rock' | 'passed' | 'crab' | 'sack' | 'monster' | 'fossil';
 
 /** First-time tips, each shown once on this device. "Some" help keeps only the ones marked `some`. */
 export const TIPS: Record<TipId, { text: string; some: boolean }> = {
@@ -28,6 +28,7 @@ export const TIPS: Record<TipId, { text: string; some: boolean }> = {
   crab: { text: 'Cave crabs scuttle about, and some carry a gem. Grab a crab and its gem comes up with it!', some: true },
   sack: { text: 'Mystery sacks hold coins, extra seconds or a free boost. Worth a grab!', some: false },
   monster: { text: 'Grab the monsters! If one wriggles, answer to hold on.', some: true },
+  fossil: { text: 'Dig up the fossil bones! If one starts to crack, answer to hold on. Every bone is a fraction of a skeleton.', some: true },
 };
 
 export const showsTip = (help: Help, id: TipId, seen: readonly string[]) => help !== 'off' && !seen.includes(id) && (help === 'lots' || TIPS[id].some);
@@ -72,6 +73,9 @@ export function shopAdvice(help: Help, player: Player, level: number): string | 
   const price = (id: BoostId) => (id === player.freeBoost ? 0 : boostPrice(id, level));
   const name = (id: BoostId) => BOOSTS.find((b) => b.id === id)!.name;
   const cost = (id: BoostId) => (price(id) === 0 ? `${name(id)} is free this time` : `${name(id)} costs ${price(id)} of your ${player.coins} coins, leaving ${player.coins - price(id)}`);
+  if (spec.bed) {
+    return `Bed ${level - LAST_CAVERN} has ${spec.bed.fossils} fossil spots. The Dig Map shows whose bone each one is, and the Fossil Brush saves your first crack. ${cost('digMap')}; ${cost('fossilBrush')}. You can dig without them too.`;
+  }
   const passed = level <= player.deepest;
   if (passed) return `You’ve passed level ${level} before, so you may not need a boost. Coins saved go towards claw looks.`;
   if (level === LAST_LEVEL) {

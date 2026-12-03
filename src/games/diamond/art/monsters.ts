@@ -4,7 +4,8 @@
  */
 import { monsterPic } from '../../monsters/art/painted';
 import { DIG_MONSTERS, TIER_RULES } from '../../../../shared/diamond/caverns';
-import { FIRST_CAVERN, type DigTier } from '../../../../shared/diamond/config';
+import { FIRST_BED, FIRST_CAVERN, type DigTier } from '../../../../shared/diamond/config';
+import { bedBorrow, bedTint } from './fossils';
 import { paintFile } from './paint';
 
 const images = new Map<string, HTMLImageElement>();
@@ -90,11 +91,12 @@ export const CAVE_TINT = ['rgba(60,160,70,0.22)', 'rgba(40,120,200,0.22)', 'rgba
 /** The level whose look a level is drawn with: its own, or the borrowed one for a cavern with no painting yet. */
 export function artLevel(level: number): number {
   if (level < FIRST_CAVERN) return level;
+  if (level >= FIRST_BED) return bedBorrow(level);
   return paintFile('levels', String(level)) ? level : BORROW[level - FIRST_CAVERN];
 }
 
-/** A colour wash over a cavern that has no painting of its own (none for levels 1 to 10). */
-export const caveTint = (level: number) => (level >= FIRST_CAVERN && !paintFile('levels', String(level)) ? CAVE_TINT[level - FIRST_CAVERN] : null);
+/** A colour wash over a cavern or bed that has no painting of its own (none for levels 1 to 10). */
+export const caveTint = (level: number) => (level >= FIRST_BED ? bedTint(level) : level >= FIRST_CAVERN && !paintFile('levels', String(level)) ? CAVE_TINT[level - FIRST_CAVERN] : null);
 
 /** How rare it looks to a pupil: "Rare · 14% of monsters". */
 export const tierWords = (tier: DigTier) => TIER_RULES[tier].name;

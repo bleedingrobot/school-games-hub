@@ -5,12 +5,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ACHIEVEMENTS, BOOSTS, CAVERNS, DIG_TIERS, POINTS, EXTRA_TIME_SECONDS, GEMS, LAST_LEVEL, LEVELS, QUESTION_CAP, QUESTION_CAP_LAST, RARE_GEMS, RARE_TIER_NAME, RARITY_PRICE,
-  REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
+  REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, BEDS, LAST_BED, LAST_CAVERN, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
 } from '../../../shared/diamond/config';
 import { SHINY_CHANCE, TIER_RULES, digTierOf, goalWords } from '../../../shared/diamond/caverns';
-import { boostPrice, digOpen, type Player } from '../../../shared/diamond/progress';
+import { AMMONITE, AMMONITE_CHANCE, BONE_COUNT, SKELETONS, bedGoalWords, fractionWords, parseBone } from '../../../shared/diamond/fossils';
+import { boostPrice, digOpen, fossilOpen, type Player } from '../../../shared/diamond/progress';
 import { TIER_COLOUR, monsterName, monsterUrl } from './art/monsters';
 import { MonsterBook } from './MonsterBook';
+import { FossilMuseum } from './FossilMuseum';
+import { FOSSIL_TIER_COLOUR, drawAmmoniteShape, drawBoneShape } from './art/fossils';
+import { levelName as nameOfLevel } from './levelNames';
 import { itemOf } from '../../../shared/diamond/workshop';
 import { drawGem, drawRareAura, GEM_LOOK } from './art/draw';
 import { paintFile, paintNow } from './art/paint';
@@ -46,13 +50,15 @@ const sharePercent = Math.round(REPLAY_COIN_SHARE * 100);
 
 // ————————————————————————————————————— Level end —————————————————————————————————————
 
-export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, againLabel }: {
+export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, againLabel }: {
   ended: Ended;
   unlimited?: boolean;
   double?: boolean;
   onShop: () => void;
   onAgain: () => void;
   onMap: () => void;
+  /** Open the Fossil Museum (to fit new bones). */
+  onMuseum?: () => void;
   againLabel: string;
 }) {
   const r = ended.result;
@@ -65,7 +71,10 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const cavern = spec.cavern;
-  const name = cavern ? `Cavern ${r.level - LAST_LEVEL}` : `Level ${r.level}`;
+  const bed = spec.bed;
+  const name = nameOfLevel(r.level);
+  const newBones = ended.newBones ?? [];
+  const dug = r.fossils ?? [];
   const title = r.level === LAST_LEVEL && r.diamond ? 'You found the Heart Diamond!' : r.passed ? `${name} passed!` : 'So close!';
   const newPages = new Set(ended.newMonsters ?? []);
   return (
@@ -74,7 +83,8 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
       <p className="dd-soft">{name} · {spec.place}</p>
       {bookDone && <GemLordWon />}
       {r.level === LAST_LEVEL && r.diamond && <p className="dd-earned" role="status">A gate has opened below the diamond: the <strong>Monster Dig</strong>! Find it at the bottom of the level map.</p>}
-      {r.passed ? <Stars n={r.stars} /> : <p>{cavern ? `${goalWords(cavern.goal)}. You caught ${r.monsters.length}. Try again!` : r.level === LAST_LEVEL ? 'The Heart Diamond is still down there. Try again!' : `You banked ${r.banked} of ${spec.target}. Try again!`}</p>}
+      {r.level === LAST_CAVERN && r.passed && ended.newLevel && <p className="dd-earned" role="status">A new dig has opened below the last cavern: the <strong>Fossil Dig</strong>! Find it on the level map, and fit your bones in the Fossil Museum.</p>}
+      {r.passed ? <Stars n={r.stars} /> : <p>{bed ? `${bedGoalWords(bed.goal)}. You dug up ${dug.length}. Try again!` : cavern ? `${goalWords(cavern.goal)}. You caught ${r.monsters.length}. Try again!` : r.level === LAST_LEVEL ? 'The Heart Diamond is still down there. Try again!' : `You banked ${r.banked} of ${spec.target}. Try again!`}</p>}
       {cavern && r.monsters.length > 0 && (
         <div className="dd-card">
           <h3 className="dd-h3">Monsters caught</h3>
@@ -92,6 +102,42 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
               );
             })}
           </ul>
+        </div>
+      )}
+      {bed && (
+        <div className="dd-card">
+          <h3 className="dd-h3">Fossils dug up</h3>
+          {dug.length === 0 ? <p>No fossils this time.</p> : (
+            <ul className="dd-mb-caught">
+              {dug.map((d, i) => {
+                const p = parseBone(d.bone);
+                const isNew = newBones.includes(d.bone) && !dug.slice(0, i).some((o) => o.bone === d.bone);
+                return (
+                  <li key={i} className={isNew ? 'is-new' : ''} style={{ ['--tier' as string]: d.bone === AMMONITE ? '#f5c242' : p ? FOSSIL_TIER_COLOUR[p.skeleton.tier] : '#d8d2c4' }}>
+                    <Sprite size={56} draw={(c, t) => (d.bone === AMMONITE ? drawAmmoniteShape(c, 50, 50, 28, t, true) : drawBoneShape(c, 50, 50, 30, -0.5))} />
+                    {p ? (
+                      <>
+                        <span className="dd-mb-caught__name">{p.skeleton.name} bone</span>
+                        <span className="dd-small">{fractionWords(1, p.skeleton.bones)} of the {p.skeleton.name}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="dd-mb-caught__name">Golden Ammonite</span>
+                        <span className="dd-small">A shiny showpiece!</span>
+                      </>
+                    )}
+                    {isNew && <span className="dd-chip dd-chip--gold">New!</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {newBones.length > 0 && onMuseum && (
+            <div className="dd-row">
+              <p className="dd-earned">Fit your new bones in the Fossil Museum!</p>
+              <button type="button" className="button button--play dd-btn" onClick={onMuseum}>Go to the Fossil Museum</button>
+            </div>
+          )}
         </div>
       )}
       {rareCaught.map((g) => (
@@ -127,6 +173,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
         {r.questions > 0 && <p>Hold on! questions: you held on {r.held} of {r.questions} times.</p>}
         {r.freeBoost && <p>A mystery sack gave you a free {BOOSTS.find((b) => b.id === r.freeBoost)?.name} for your next level.</p>}
         {ended.newLevel && r.level < LAST_LEVEL && !unlimited && !(double && (ended.player.newLevelCount ?? 1) < 2) && <p>Level {r.level + 1} opens tomorrow. You can replay any level you’ve passed for stars, gems and coins.</p>}
+        {ended.newLevel && bed && r.level < LAST_BED && !unlimited && !(double && (ended.player.beds?.newCount ?? 1) < 2) && <p>Bed {r.level - LAST_CAVERN + 1} opens tomorrow. You can replay any bed you’ve passed to dig up more bones.</p>}
         {ended.newLevel && cavern && r.level < LAST_LEVEL + 10 && !unlimited && !(double && (ended.player.caves?.newCount ?? 1) < 2) && <p>Cavern {r.level - LAST_LEVEL + 1} opens tomorrow. You can replay any cavern you’ve passed to hunt for more monsters.</p>}
         {ended.points > 0 && <p>+{ended.points} {ended.points === 1 ? 'point' : 'points'} for the hub.</p>}
         {ended.earned.length > 0 && (
@@ -182,7 +229,7 @@ export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, can
   onBack: () => void;
 }) {
   const cost = basket.reduce((sum, id) => sum + (id === player.freeBoost ? 0 : boostPrice(id, level)), 0);
-  const levelName = levelSpec(level)?.cavern ? `cavern ${level - LAST_LEVEL}` : `level ${level}`;
+  const levelName = nameOfLevel(level).toLowerCase();
   const left = player.coins - cost;
   return (
     <Page id="dd-shop-title" title="Shop" onBack={onBack} coins={player.coins}>
@@ -241,31 +288,57 @@ export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, can
 
 const prettyDate = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export function GemBook({ player, onBack, onNoteSeen }: { player: Player; onBack: () => void; onNoteSeen?: () => void }) {
+export type BookTab = 'gems' | 'monsters' | 'fossils';
+
+export function GemBook({ player, backend, onPlayer, onBack, onNoteSeen, start }: {
+  player: Player;
+  backend: DiamondBackend;
+  /** The player as the server last sent it (after fitting or swapping a bone). */
+  onPlayer: (p: Player) => void;
+  onBack: () => void;
+  onNoteSeen?: () => void;
+  /** The tab to open on (the level end's "Fossil Museum" button). */
+  start?: BookTab;
+}) {
   // A one-time note (e.g. a rare gem taken back): kept on screen while the book is open, cleared on the server straight away.
   const [note] = useState(player.note ?? null);
   useEffect(() => { if (note) onNoteSeen?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [monsters, setMonsters] = useState(digOpen(player) && !note);
-  const tabs = digOpen(player) || Object.keys(player.lifetime.monsters ?? {}).length > 0;
-  if (tabs && monsters) {
+  const hasMonsters = digOpen(player) || Object.keys(player.lifetime.monsters ?? {}).length > 0;
+  const hasFossils = fossilOpen(player) || Object.keys(player.lifetime.fossils ?? {}).length > 0;
+  const [tab, setTab] = useState<BookTab>(start && hasFossils ? start : digOpen(player) && !note ? 'monsters' : 'gems');
+  const tabs = hasMonsters || hasFossils ? <BookTabs tab={tab} fossils={hasFossils} monsters={hasMonsters} onPick={setTab} /> : null;
+  if (tabs && tab === 'fossils') {
+    return (
+      <Page id="dd-book-title" title="Fossil Museum" onBack={onBack}>
+        {tabs}
+        <FossilMuseum player={player} backend={backend} onPlayer={onPlayer} />
+      </Page>
+    );
+  }
+  if (tabs && tab === 'monsters') {
     return (
       <Page id="dd-book-title" title="Monster Book" onBack={onBack}>
-        <BookTabs monsters onPick={setMonsters} />
+        {tabs}
         <MonsterBook book={player.lifetime.monsters ?? {}} />
       </Page>
     );
   }
-  return <GemPages player={player} onBack={onBack} note={note} tabs={tabs ? <BookTabs monsters={false} onPick={setMonsters} /> : null} />;
+  return <GemPages player={player} onBack={onBack} note={note} tabs={tabs} />;
 }
 
-function BookTabs({ monsters, onPick }: { monsters: boolean; onPick: (m: boolean) => void }) {
+function BookTabs({ tab, monsters, fossils, onPick }: { tab: BookTab; monsters: boolean; fossils: boolean; onPick: (t: BookTab) => void }) {
+  const list = [
+    { id: 'gems' as const, name: 'Gem Book', about: 'Gems and rare gems' },
+    ...(monsters ? [{ id: 'monsters' as const, name: 'Monster Book', about: 'Monsters from the Monster Dig' }] : []),
+    ...(fossils ? [{ id: 'fossils' as const, name: 'Fossil Museum', about: 'Bones from the Fossil Dig' }] : []),
+  ];
   return (
     <div className="dd-shoptabs" role="tablist" aria-label="Which book">
-      {[false, true].map((m, i) => (
-        <button key={String(m)} type="button" role="tab" data-key={String(i + 1)} aria-selected={monsters === m} className={`dd-shoptab${monsters === m ? ' is-on' : ''}`} onClick={() => onPick(m)}>
+      {list.map((t, i) => (
+        <button key={t.id} type="button" role="tab" data-key={String(i + 1)} aria-selected={tab === t.id} className={`dd-shoptab${tab === t.id ? ' is-on' : ''}`} onClick={() => onPick(t.id)}>
           <KeyBadge k={String(i + 1)} />
-          <span className="dd-shoptab__name">{m ? 'Monster Book' : 'Gem Book'}</span>
-          <span className="dd-shoptab__about">{m ? 'Monsters from the Monster Dig' : 'Gems and rare gems'}</span>
+          <span className="dd-shoptab__name">{t.name}</span>
+          <span className="dd-shoptab__about">{t.about}</span>
         </button>
       ))}
     </div>
@@ -442,6 +515,10 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           {DIG_TIERS.map((t) => <li key={t}><strong>{TIER_RULES[t].name}</strong>: about {Math.round(TIER_RULES[t].chance * 1000) / 10}% of monsters{t === 'ultra' ? ', only in the deepest caverns' : ''}.{t === 'uncommon' || t === 'rare' ? ' They walk about.' : t === 'giant' || t === 'ultra' ? ' They pop out, then burrow away again.' : ''}</li>)}
         </ul>
         <p>Any monster can be shiny (1 in {Math.round(1 / SHINY_CHANCE)}). Every monster you catch fills a page of your Monster Book, kept for good. In the caverns the Shop also sells the Monster Lure and the Monster Net.</p>
+        <h3 className="dd-h3">The Fossil Dig</h3>
+        <p>Pass the last cavern ({levelSpec(LAST_CAVERN).place}) and a new dig opens below it, for good: {BEDS.length} fossil beds, from {BEDS[0].place} to {BEDS[BEDS.length - 1].place}. Fossil bones are buried like gems. Each bed has a goal, like “{bedGoalWords(BEDS[0].bed!.goal)}”. Grab a bone and it may crack. A Hold on! question comes up from your own maths: get it right and the bone comes up; get it wrong and it drops deeper, where you can grab it again.</p>
+        <p>Every bone is a <strong>fraction of a skeleton</strong>. The Moa has 2 bones (halves) and the T. rex has 8 (eighths). Bring up a new bone and it waits in the <strong>Fossil Museum</strong> (in Books, on the map). Press <strong>Fit it on!</strong> and you get one short Fit the bone fraction question, the first time each bone goes on. A wrong answer still puts the bone on, and a right one earns a ⭐. A skeleton is finished when its bones make one whole. There are {SKELETONS.length} skeletons and {BONE_COUNT} bones in all, and some skeletons are found in New Zealand.</p>
+        <p>One fossil spot in {Math.round(1 / AMMONITE_CHANCE)} holds a shiny <strong>Golden Ammonite</strong>. Spare copies of a bone go in the <strong>Bone Box</strong>: swap 2 spare copies for a bone you’re missing. In the beds the Shop also sells the Fossil Brush and the Dig Map. One new bed a day, and passed beds are always open to replay.</p>
         <h3 className="dd-h3">One new level a day</h3>
         <p>You can try today’s new level as many times as you like. Once you pass it, the next level opens tomorrow. Levels you’ve passed are always open to replay. Some days your teacher may give unlimited new levels.</p>
         <h3 className="dd-h3">Stars and coins</h3>
@@ -451,7 +528,7 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
         <h3 className="dd-h3">The Shop</h3>
         <p>The Shop has two tabs. <strong>Boosts</strong> help on your next level only:</p>
         <ul>
-          {BOOSTS.map((b) => <li key={b.id}><strong>{b.name}</strong> ({b.base} + {b.perLevel} × the {b.caverns ? 'cavern' : 'level'} number{b.caverns ? ', caverns only' : ''}): {b.id === 'extraTime' ? `${EXTRA_TIME_SECONDS} more seconds.` : b.about}</li>)}
+          {BOOSTS.map((b) => <li key={b.id}><strong>{b.name}</strong> ({b.base} + {b.perLevel} × the {b.beds ? 'bed' : b.caverns ? 'cavern' : 'level'} number{b.beds ? ', beds only' : b.caverns ? ', caverns only' : ''}): {b.id === 'extraTime' ? `${EXTRA_TIME_SECONDS} more seconds.` : b.about}</li>)}
         </ul>
         <p><strong>Claw looks</strong> are kept for good. They change how your claw looks, never how it digs: Common {RARITY_PRICE.common}, Cool {RARITY_PRICE.cool}, Epic {RARITY_PRICE.epic}, Legendary {RARITY_PRICE.legendary} coins. The special of the week costs {Math.round(SPECIAL_SHARE * 100)}% of its price. A few can’t be bought: you win them.</p>
         <h3 className="dd-h3">Achievements and points</h3>

@@ -112,3 +112,37 @@ Re-run with `npm run diamond:sim` (season) and `npm run diamond:sim -- --levels 
 ## The Monster Dig (levels 11 to 20)
 
 Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths Monsters, one new cavern a day; each has a monster goal instead of a gem target. Every number is in `shared/diamond/config.ts` (`CAVERNS`) and `shared/diamond/caverns.ts` (tiers, wriggle chances, coins, shiny 1 in 64). Full rules and the cavern table: [DIAMOND-MONSTERS-PLAN.md](DIAMOND-MONSTERS-PLAN.md).
+
+## The Fossil Dig (levels 21 to 30)
+
+*Plan: [DIAMOND-FOSSILS-PLAN.md](DIAMOND-FOSSILS-PLAN.md). Numbers in `shared/diamond/fossils.ts` and `config.ts` (`BEDS`).*
+
+- **Way in:** passing cavern 10 (The Monster Heart), ever (`lifetime.caveBest`, kept through New Season). One new bed a day, unlimited tries, replays any time.
+- **Fossils:** each bed buries 6 to 10 fossil bones from its own random stream (`STREAM.fossil`), rarer ones deeper. A spot rolls a tier (common 55%, uncommon 30%, rare 13%, super rare 2%, among the tiers the bed has), then a skeleton of that tier (the bed's home skeletons twice as likely), then any of its bones. 1 spot in 80 is a **Golden Ammonite**. A bed whose goal needs a rarer bone always buries one.
+- **Cracks:** common 15%, uncommon 30%, rare 45%, super rare 60%, ammonite 50% (Lucky Charm halves them). A crack is a Hold on! question from the pupil's maths, sharing the cap of 6 (8 in bed 10). Wrong: the bone drops further out, where it can be dug again. Bed 10's deep Megalodon bone always cracks twice.
+- **Coins:** 5, 10, 20, 40 by tier; ammonite 50; the deep Megalodon bone 60.
+- **Stars:** 1 pass, 2 with 15 s left, 3 also every fossil in the bed dug up.
+- **Boosts (beds only):** Fossil Brush (the first crack comes up anyway), 25 + 5 × bed; Dig Map (labels each buried fossil with its skeleton and fraction), 20 + 5 × bed.
+
+| Bed | Level | Place | Time | Fossils | Goal | Home |
+|---|---|---|---|---|---|---|
+| 1 | 21 | Moa Swamp | 70 s | 6 | 3 fossils | Moa |
+| 2 | 22 | Penguin Cliffs | 70 s | 7 | 4 | Giant Penguin |
+| 3 | 23 | Tar Pits | 75 s | 7 | 4 | Triceratops |
+| 4 | 24 | Amber Forest | 75 s | 8 | 5 | Stegosaurus |
+| 5 | 25 | Sea Reptile Reef | 80 s | 8 | 5, one uncommon or rarer | Mosasaur, Plesiosaur |
+| 6 | 26 | Ice Age Cave | 80 s | 9 | 5 from 2 skeletons | Sabre-tooth Cat |
+| 7 | 27 | Mammoth Steppe | 85 s | 9 | 6 | Woolly Mammoth |
+| 8 | 28 | Dino Valley | 85 s | 10 | 6, one rare or rarer | T. rex |
+| 9 | 29 | Volcanic Ash Layer | 90 s | 10 | 7 | Brachiosaurus |
+| 10 | 30 | The Bone Heart | 90 s | 9 + the deep Megalodon bone | bring up the Megalodon bone | |
+
+**Skeletons (73 bones):** Moa 2, Haast's Eagle 3, Giant Penguin 4, Triceratops 4 (common); Stegosaurus 5, Sabre-tooth Cat 5, Mosasaur 6, Plesiosaur 6 (uncommon); Woolly Mammoth 8, T. rex 8, Brachiosaurus 10 (rare); Megalodon 12 (super rare, bed 10 only). Each is found from a set bed (`Skeleton.from`).
+
+**Fossil Museum** (`lifetime.fossils`, kept for good): a new bone waits until the pupil fits it on. **Fit the bone** (server action `fit`) asks one fraction question per bone, worked out from the bone, the pupil's school year (`year_level_of`) and how many of its skeleton's bones are already on, so asking again gives the same question: Years 1-4 count unit fractions ("how many sixths now?"), Years 5-6 add a unit fraction or find the simplest form (4/8 = ?/2), Years 7-8 compare two skeletons' fractions (answered 1 or 2). Right gives the bone a ⭐; wrong still places it. These are extra to the ladder questions and never touch the clock or the pupil's maths records.
+
+**Bone Box** (server action `swap`): 2 spare copies of a bone (a pupil always keeps one) for a random missing bone of a skeleton already started.
+
+**Rewards:** 7 achievements (First Fossil, Half a Dino, Whole Skeleton, Five Skeletons, Golden Ammonite, Megalodon!, Full Museum), the Fossil Museum Trophy (3, 8, 12 skeletons), the Full Fossil Museum picture, 3 claw looks earned at 3, 6 and 9 skeletons. Points: 3 for the first fossil, plus the usual first pass and new stars.
+
+**Pace** (`npm run diamond:sim -- --levels 60 --from 21 --to 30`, 4 Dec 2026, middling maths): good bots pass 80% to 100% of tries, steady 68% to 97%, shaky 38% to 90%; bed 8 (needs a rare) and bed 10 (the Megalodon) are the hardest.

@@ -7,7 +7,7 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { LAST_LEVEL } from '../../shared/diamond/config';
+import { LAST_CAVERN, LAST_LEVEL } from '../../shared/diamond/config';
 import { DiamondGame } from '../../src/games/diamond/DiamondGame';
 import { trialBackend } from '../../src/games/diamond/trialBackend';
 import '../../src/styles.css';
@@ -46,6 +46,14 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           <p>Monster Dig: find the diamond and jump to cavern:</p>
           {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
             <button key={`c${n}`} type="button" data-cavern={n} onClick={() => { trial.tools.digTo(LAST_LEVEL + n); h.reload(); }}>{n}</button>
+          ))}
+          <p>Fossil Dig: find the diamond, pass the caverns and jump to bed:</p>
+          {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+            <button key={`b${n}`} type="button" data-bed={n} onClick={() => { trial.tools.bedTo(LAST_CAVERN + n); h.reload(); }}>{n}</button>
+          ))}
+          <p>Fossil Museum: skeletons with bones (some fitted, some waiting):</p>
+          {[0, 3, 12].map((n) => (
+            <button key={`f${n}`} type="button" data-museum={n} onClick={() => { trial.tools.museum(n); h.reload(); }}>{n}</button>
           ))}
           <p>Monster Book pages filled:</p>
           {[0, 10, 40, 75].map((n) => (

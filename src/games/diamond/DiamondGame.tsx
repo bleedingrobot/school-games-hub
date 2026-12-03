@@ -7,11 +7,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useGameKeys } from '../../kit';
 import { type BoostId, type Slot } from '../../../shared/diamond/config';
 import { nextStep } from '../../../shared/diamond/nextStep';
-import { canStart, cavernsOpen, levelsOpen, newAchievements, type Player } from '../../../shared/diamond/progress';
-import { LAST_LEVEL, isCavern } from '../../../shared/diamond/config';
+import { bedsOpen, canStart, cavernsOpen, levelsOpen, newAchievements, type Player } from '../../../shared/diamond/progress';
+import { LAST_LEVEL, isBed, isCavern } from '../../../shared/diamond/config';
+import { levelName as nameOf } from './levelNames';
 import type { DiamondBackend, Ended, Started } from './backend';
 import { LevelMap, type MapButton } from './LevelMap';
-import { GemBook, Hall, HowToPlay, LevelEnd, Shop, type ShopTab } from './Pages';
+import { GemBook, Hall, HowToPlay, LevelEnd, Shop, type BookTab, type ShopTab } from './Pages';
 import { PlayLevel } from './PlayLevel';
 import { helpFor, shopAdvice, type TipId } from './guide';
 import { useCenturyDays } from '../../century/unlocks';
@@ -36,6 +37,9 @@ function bestLevel(p: Player, now: Date, unlimited = false, double = false): num
   // Then today's new cavern in the Monster Dig, if it's open to them.
   const caves = cavernsOpen(p, now, unlimited, double);
   if (caves.next !== null && caves.nextOpen) return caves.next;
+  // And today's new bed in the Fossil Dig.
+  const beds = bedsOpen(p, now, unlimited, double);
+  if (beds.next !== null && beds.nextOpen) return beds.next;
   if (p.deepest < LAST_LEVEL && caves.replays.length) return caves.replays[caves.replays.length - 1];
   return Math.max(1, p.deepest);
 }
@@ -47,6 +51,8 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   const [selected, setSelected] = useState(1);
   const [basket, setBasket] = useState<BoostId[]>([]);
   const [shopTab, setShopTab] = useState<ShopTab>('boosts');
+  /** The Books page opens on this tab (the level end's Fossil Museum button), else on its usual one. */
+  const [bookStart, setBookStart] = useState<BookTab | undefined>(undefined);
   const [started, setStarted] = useState<Started | null>(null);
   const [ended, setEnded] = useState<Ended | null>(null);
   const [achieved, setAchieved] = useState<ReturnType<typeof newAchievements>>([]);
@@ -122,12 +128,14 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
     setEnded(e);
     const p = e.player;
     // After a level, the shop and "again" offer the same level if it wasn't passed, else the best next one.
-    setSelected(e.result.passed ? bestLevel(p, now()) : e.result.level);
+    // A bed or cavern passed with nothing new open stays on that level, rather than jumping back up to the last level.
+    const best = bestLevel(p, now());
+    setSelected(e.result.passed && !((isBed(e.result.level) || isCavern(e.result.level)) && best === Math.max(1, p.deepest)) ? best : e.result.level);
     go('end');
   };
 
   const showMe = () => {
-    const b: MapButton = step.button === 'workshop' ? 'shop' : 'play';
+    const b: MapButton = step.button === 'workshop' ? 'shop' : step.button === 'museum' ? 'book' : 'play';
     if (step.level) setSelected(step.level);
     setGlow(b);
     window.clearTimeout(glowTimer.current);
@@ -148,8 +156,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   // A new pupil's map lights up Play until they've played once.
   const mapGlow = glow ?? (player.lifetime.plays === 0 && help !== 'off' ? 'play' : null);
   const startable = canStart(player, selected, today, unlimited, double);
-  const nameOf = (n: number) => (isCavern(n) ? `Cavern ${n - LAST_LEVEL}` : `Level ${n}`);
-  const nextOf = (n: number) => (isCavern(n) ? cavernsOpen(player, today, unlimited, double) : levelsOpen(player, today, unlimited, double)).next;
+  const nextOf = (n: number) => (isBed(n) ? bedsOpen(player, today, unlimited, double) : isCavern(n) ? cavernsOpen(player, today, unlimited, double) : levelsOpen(player, today, unlimited, double)).next;
   const why = startable ? '' : selected === nextOf(selected) ? `${nameOf(selected)} opens tomorrow.` : `${nameOf(selected)} is still locked.`;
   const againLabel = ended && ended.result.passed && selected !== ended.result.level ? `Play ${nameOf(selected).toLowerCase()}` : `Play ${nameOf(ended?.result.level ?? selected).toLowerCase()} again`;
 
@@ -168,6 +175,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
             if (b === 'play') { void start(selected); return; }
             // The map's Shop opens on claw looks when that's what the next-step line is about.
             if (b === 'shop') setShopTab(step.button === 'workshop' ? 'looks' : 'boosts');
+            if (b === 'book') setBookStart(undefined);
             go(b);
           }}
           step={step}
@@ -204,6 +212,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           onShop={() => { setShopTab('boosts'); go('shop'); }}
           onAgain={() => void start(canStart(player, selected, today, unlimited, double) ? selected : ended.result.level)}
           onMap={() => go('map')}
+          onMuseum={() => { setBookStart('fossils'); go('book'); }}
         />
       )}
       {screen === 'shop' && (
@@ -227,7 +236,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           onBack={() => go('map')}
         />
       )}
-      {screen === 'book' && <GemBook player={player} onBack={() => go('map')} onNoteSeen={() => { void backend.noteSeen().then((r) => { if (r.ok) setPlayer(r.value); }); }} />}
+      {screen === 'book' && <GemBook player={player} backend={backend} onPlayer={setPlayer} start={bookStart} onBack={() => go('map')} onNoteSeen={() => { void backend.noteSeen().then((r) => { if (r.ok) setPlayer(r.value); }); }} />}
       {screen === 'how' && <HowToPlay onBack={() => go('map')} />}
       {screen === 'hall' && <Hall backend={backend} onBack={() => go('map')} />}
       {pouch > 0 && screen === 'map' && (

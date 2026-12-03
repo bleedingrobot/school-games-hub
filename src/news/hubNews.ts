@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'diamond-fossil-dig-2026-12-04',
+    date: '2026-12-04',
+    emoji: '🦴',
+    title: 'Diamond Drop: the Fossil Dig',
+    text: 'Dig up fossil bones in 10 new beds. Every bone is a fraction of a skeleton!',
+    game: 'diamond',
+  },
+  {
     id: 'potion-crazy-2026-12-03',
     date: '2026-12-03',
     emoji: '🌈',
