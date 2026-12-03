@@ -35,8 +35,7 @@
 
 /* The bounty board (F.6). */
 .stb-board { margin: 8px 0; }
-.stb-board > summary { cursor: pointer; font-weight: 700; color: var(--st-gold); list-style: none; padding: 8px 12px; border-radius: 12px; background: var(--st-panel); border: 1px solid var(--st-line); }
-.stb-board > summary::-webkit-details-marker { display: none; }
+.stb-board__title { margin: 0 0 4px; font-size: 1.1rem; color: var(--st-gold); }
 .stb-posters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
 .stb-poster {
   background: #f3e2b8; color: #3b2a12; border-radius: 6px; padding: 10px; text-align: center;
