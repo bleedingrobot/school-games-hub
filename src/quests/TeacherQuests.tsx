@@ -10,6 +10,7 @@ import { FriendlyError } from '../data/profile';
 import { fetchPeople, type Person } from '../data/teacher';
 import { fetchTeacherQuests, startQuest, stopQuest, type TeacherQuests as Data } from '../data/quests';
 import { useTeacherClass } from '../teacher/TeacherClass';
+import { TeacherXmas } from '../xmas/TeacherXmas';
 import { questArt } from './art';
 import './teacherQuests.css';
 
@@ -94,6 +95,8 @@ function QuestsPage({ classId }: { classId: string }) {
   return (
     <div className="tquests">
       {error && <p className="tquests__error" role="alert">{error}</p>}
+
+      <TeacherXmas classId={classId} people={people} />
 
       {data && startable.length > 0 && (
         <section className="panel" aria-labelledby="tq-start">

@@ -32,6 +32,7 @@ import { BOT_LEVELS, type BotLevel, type DashboardGroup, type GameDefinition } f
 import { RecentTrophies } from '../trophies/RecentTrophies';
 import { SeasonNote } from '../trophies/SeasonNote';
 import { QuestBar } from '../quests/QuestBar';
+import { XmasSpirit } from '../xmas/XmasSpirit';
 import { WhatsNew } from '../news/WhatsNew';
 import { ClassLiveCard } from '../teacher/ClassLiveCard';
 import { rememberedClass } from '../teacher/TeacherClass';
@@ -446,6 +447,9 @@ function DashboardPage() {
 
         {/* New games, pictures and achievements, for pupils (src/news/hubNews.ts). */}
         {meId && <WhatsNew me={meId} today={nzDay(Date.now())} canSee={(game) => tiles.some((t) => t.id === game)} />}
+
+        {/* Christmas Spirit, December 2026: Years 4 to 6 and teachers (the server answers nothing for anyone else). */}
+        {meId && <XmasSpirit me={meId} />}
 
         {/* Teachers see their class's quest too, so they can play along. */}
         {answer?.classQuests.map((quest) => <QuestBar key={quest.quest.id} quest={quest} moves={answer.moves} />)}

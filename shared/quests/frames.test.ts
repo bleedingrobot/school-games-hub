@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CENTURY_FRAMES, frameOf, QUEST_FRAMES } from './frames';
+import { CENTURY_FRAMES, frameOf, QUEST_FRAMES, XMAS_FRAMES } from './frames';
 
 describe('Quest Frames', () => {
   it('matches the database list, fits in an avatar, and is read from one', () => {
@@ -10,8 +10,12 @@ describe('Quest Frames', () => {
     const century = readFileSync(new URL('../../supabase/migrations/20261203062940_century_awards.sql', import.meta.url), 'utf8');
     const list = century.slice(century.indexOf('century_frame_ids()\nreturns'), century.indexOf('revoke execute on function public.century_frame_ids'));
     expect([...list.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])).toEqual(CENTURY_FRAMES.map((f) => f.id));
-    for (const f of [...QUEST_FRAMES, ...CENTURY_FRAMES]) expect(f.id).toMatch(/^[a-z0-9-]{1,24}$/);
-    expect(new Set([...QUEST_FRAMES, ...CENTURY_FRAMES].map((f) => f.id)).size).toBe(QUEST_FRAMES.length + CENTURY_FRAMES.length);
+    const xmas = readFileSync(new URL('../../supabase/migrations/20261204071553_xmas_spirit.sql', import.meta.url), 'utf8');
+    const xmasList = xmas.slice(xmas.indexOf('xmas_frame_ids()\nreturns'), xmas.indexOf('revoke execute on function public.xmas_frame_ids'));
+    expect([...xmasList.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])).toEqual(XMAS_FRAMES.map((f) => f.id));
+    const all = [...QUEST_FRAMES, ...CENTURY_FRAMES, ...XMAS_FRAMES];
+    for (const f of all) expect(f.id).toMatch(/^[a-z0-9-]{1,24}$/);
+    expect(new Set(all.map((f) => f.id)).size).toBe(all.length);
     expect(frameOf({ frame: 'century-gold' })?.name).toBe('Golden Ladder');
     expect(frameOf({ kind: 'cat', frame: 'vine' })?.name).toBe('Vine');
     expect(frameOf({ frame: 'gold-ring' })).toBeUndefined();

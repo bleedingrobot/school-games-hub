@@ -99,6 +99,11 @@ export const SPECIAL_TITLES: readonly HeroTitle[] = [
   { id: 'century-speed-spark', name: 'Speed Spark', emoji: '⚡', special: true, how: 'Finish 200 Speed sets in Century Club.' },
   { id: 'century-calm', name: 'Calm Thinker', emoji: '🌿', special: true, how: 'Finish 200 Chill and think sets in Century Club.' },
   { id: 'century-centurion', name: 'The Centurion', emoji: '🏛️', special: true, how: 'Do your daily 100 in Century Club on 100 days.' },
+  // Christmas Spirit, December 2026 (20261204071553_xmas_spirit.sql, xmas_awards()).
+  { id: 'xmas-elf', name: 'Santa’s Little Helper', emoji: '🧝', special: true, how: 'Finish 1 Christmas Spirit challenge (December 2026).' },
+  { id: 'xmas-snow-wizard', name: 'Snow Wizard', emoji: '❄️', special: true, how: 'Finish 5 Christmas Spirit challenges (December 2026).' },
+  { id: 'xmas-reindeer', name: 'Reindeer Rider', emoji: '🦌', special: true, how: 'Finish 8 Christmas Spirit challenges (December 2026).' },
+  { id: 'xmas-legend', name: 'Christmas Legend', emoji: '🎅', special: true, how: 'Finish all 10 Christmas Spirit challenges (December 2026).' },
 ];
 
 const BY_ID = new Map([...HERO_TITLES, ...SPECIAL_TITLES].map((t) => [t.id, t]));
