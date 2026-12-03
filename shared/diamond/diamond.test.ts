@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { botLevel } from './bot';
-import { DIG_TIERS, FIELD_H, FIRST_CAVERN, LAST_CAVERN, LAST_LEVEL, RARE_GEMS, RARE_IDS, TICKS_PER_SECOND, gemOf, isRare, levelSpec, questionCap, type BoostId, type RareId } from './config';
+import { DIG_TIERS, FIELD_H, FIRST_BED, FIRST_CAVERN, FOSSIL_TIERS, LAST_BED, LAST_CAVERN, LAST_LEVEL, RARE_GEMS, RARE_IDS, TICKS_PER_SECOND, gemOf, isRare, levelSpec, questionCap, type BoostId, type RareId } from './config';
 import { levelKinds, levelResult, playLevel, starterLevel, startLevel, step } from './engine';
 import { makeField, rareFor, rareIn } from './field';
 import { DIG_MONSTERS, rollMonster, tierChances } from './caverns';
-import { applyResult, canStart, digOpen, measures, newPlayer, newSeason, takeBoosts, type Player } from './progress';
+import { applyResult, canStart, digOpen, fossilOpen, measures, newPlayer, newSeason, takeBoosts, type Player } from './progress';
+import { ALL_BONES, AMMONITE, BONE_COUNT, bedGoalMet, fitQuestion, fractionWords, parseBone } from './fossils';
 import { makeRandom } from './random';
 
 const steady = { wobble: 4, choice: 3, maths: 0.6 };
 
 describe('Diamond Drop rules', () => {
-  it('replays a level exactly from its seed, drops, boosts and marks, so the server and the browser agree (Monster Dig caverns too)', () => {
+  it('replays a level exactly from its seed, drops, boosts and marks, so the server and the browser agree (Monster Dig caverns and Fossil Dig beds too)', () => {
+    fossilDigChecks();
     const boosts: BoostId[][] = [[], ['luckyCharm'], ['strongWinch', 'extraTime'], ['rockBlaster']];
     for (let level = 1; level <= LAST_LEVEL; level++) {
       const seed = 1000 + level * 77;
@@ -228,5 +230,70 @@ function monsterDigChecks() {
     const fresh = newSeason(a.player);
     expect(fresh.lifetime.monsters?.['digibud-1']?.count).toBe(2);
     expect(fresh.caves).toBeUndefined();
+  }
+}
+
+/** Fossil Dig: beds replay exactly, open after cavern 10 for good, fill the Museum, and ask fair Fit the bone questions (run inside the replay test, for the test budget). */
+function fossilDigChecks() {
+  {
+    // Replays agree in every bed, with the bed boosts on.
+    for (let level = FIRST_BED; level <= LAST_BED; level++) {
+      const seed = 5000 + level * 31;
+      const boosts: BoostId[] = level % 2 ? ['fossilBrush'] : ['digMap', 'luckyCharm'];
+      const played = botLevel(level, seed, boosts, steady, makeRandom(level));
+      const input = { level, seed, drops: played.drops, boosts, marks: played.marks, finish: played.finish };
+      expect(playLevel(input)).toEqual(played.result);
+      const field = makeField(level, seed);
+      const bed = levelSpec(level).bed!;
+      // Fossils come from their own stream: the rest of the field is the same as with none.
+      expect(field.filter((t) => t.kind !== 'fossil').length).toBeGreaterThan(0);
+      expect(field.filter((t) => t.kind === 'fossil').length).toBe(bed.fossils + (bed.goal.megalodon ? 1 : 0));
+      if (bed.goal.megalodon) expect(field.some((t) => t.fossil?.deep && t.fossil.bone.startsWith('megalodon-'))).toBe(true);
+      if (bed.goal.atLeast) expect(field.some((t) => t.fossil && t.fossil.bone !== AMMONITE && FOSSIL_TIERS.indexOf(t.fossil.tier) >= FOSSIL_TIERS.indexOf(bed.goal.atLeast!))).toBe(true);
+      // Only skeletons that live this deep turn up.
+      for (const t of field) if (t.fossil && t.fossil.bone !== AMMONITE) expect(parseBone(t.fossil.bone)!.skeleton.from).toBeLessThanOrEqual(level);
+    }
+    expect(BONE_COUNT).toBe(73);
+    expect(bedGoalMet({ count: 2, skeletons: 2 }, [{ bone: 'moa-1' }, { bone: 'moa-2' }])).toBe(false);
+    expect(bedGoalMet({ count: 2, skeletons: 2 }, [{ bone: 'moa-1' }, { bone: 'haast-2' }])).toBe(true);
+    expect(bedGoalMet({ count: 0, megalodon: true }, [{ bone: 'trex-1' }])).toBe(false);
+
+    // Locked until the last cavern is passed; then open for good, even after New Season.
+    const day = new Date('2026-12-07T00:00:00+13:00');
+    let p: Player = { ...newPlayer(), lifetime: { ...newPlayer().lifetime, found: 1 } };
+    expect(fossilOpen(p)).toBe(false);
+    expect(canStart(p, FIRST_BED, day)).toBe(false);
+    p = { ...p, caves: { deepest: 9, newDate: '2026-12-01', stars: Array(10).fill(1) } };
+    const last = playLevel({ level: LAST_CAVERN, seed: 1, drops: [] });
+    p = applyResult(p, { ...last, passed: true, stars: 1 }, day).player;
+    expect(p.lifetime.caveBest).toBe(10);
+    expect(fossilOpen(newSeason(p))).toBe(true);
+    expect(canStart(newSeason(p), FIRST_BED, day)).toBe(true);
+    expect(canStart(newSeason(p), FIRST_BED + 1, day)).toBe(false);
+
+    // Bones fill the Museum (kept for good), a Golden Ammonite counts on its own, and the first fossil gives points.
+    const tomorrow = new Date('2026-12-08T00:00:00+13:00');
+    const dug = { ...playLevel({ level: FIRST_BED, seed: 3, drops: [] }), passed: true, stars: 1 as const, fossils: [{ bone: 'moa-1' }, { bone: 'moa-1' }, { bone: AMMONITE }] };
+    const a = applyResult(p, dug, tomorrow);
+    expect(a.newBones).toEqual(['moa-1']);
+    expect(a.player.lifetime.fossils!['moa-1']).toEqual({ count: 2, first: '2026-12-08' });
+    expect(a.player.lifetime.ammonites).toBe(1);
+    expect(a.player.beds!.deepest).toBe(1);
+    expect(a.points).toBe(2 + 1 + 3);
+    expect(measures(a.player).diamond_fossil_half).toBe(1);
+    expect(measures(newSeason(a.player)).diamond_fossil_bones).toBe(1);
+
+    // Fit the bone: the same question every time it's asked, the right sum, and a choice answered by its number.
+    expect(fitQuestion('trex-3', 5, 3)).toEqual(fitQuestion('trex-3', 5, 3));
+    expect(fitQuestion('trex-3', 5, 3)!.answer).toBe(1); // 4/8 is the same as 1/2
+    expect(fitQuestion('trex-3', 5, 2)!.answer).toBe(3); // 2/8 + 1/8 = 3/8
+    expect(fitQuestion('mosasaur-1', 3, 2)!.answer).toBe(3); // three sixths
+    for (const bone of ALL_BONES) {
+      const q = fitQuestion(bone, 8, 0)!;
+      expect(q.choices).toHaveLength(2);
+      expect([1, 2]).toContain(q.answer);
+    }
+    expect(fitQuestion('nope-1', 5, 0)).toBeNull();
+    expect(fractionWords(4, 8)).toBe('4/8 = 1/2');
   }
 }

@@ -214,9 +214,9 @@ export interface LevelCheck {
 }
 
 /** One try at each level on many seeds, by each skill (middling maths): pass rates, for tuning targets and times. */
-export function checkLevels(seeds: number, seed = 1): LevelCheck[] {
+export function checkLevels(seeds: number, seed = 1, from = 1, to = LAST_LEVEL): LevelCheck[] {
   const out: LevelCheck[] = [];
-  for (let level = 1; level <= LAST_LEVEL; level++) {
+  for (let level = from; level <= to; level++) {
     const pass: Record<string, number> = {};
     let banked: number[] = [];
     for (const name of Object.keys(SKILLS)) {

@@ -158,6 +158,8 @@ export interface LevelSpec {
   crabs: number;
   /** Monster Dig caverns (levels 11 to 20) only: monsters buried, where they live, and the cavern's goal. */
   cavern?: CavernSpec;
+  /** Fossil Dig beds (levels 21 to 30) only: fossils buried, which skeletons are found there, and the bed's goal. */
+  bed?: BedSpec;
 }
 
 // ---- Monster Dig (docs/DIAMOND-MONSTERS-PLAN.md): 10 caverns below the Heart Diamond ----
@@ -218,7 +220,51 @@ export const CAVERNS: readonly LevelSpec[] = [
 export const FIRST_CAVERN = LAST_LEVEL + 1;
 export const LAST_CAVERN = LAST_LEVEL + CAVERNS.length;
 export const isCavern = (level: number) => level >= FIRST_CAVERN && level <= LAST_CAVERN;
-export const levelSpec = (level: number): LevelSpec => (level > LAST_LEVEL ? CAVERNS[level - FIRST_CAVERN] : LEVELS[level - 1]);
+
+// ---- Fossil Dig (docs/DIAMOND-FOSSILS-PLAN.md): 10 fossil beds below the caverns ----
+/** How rare a fossil is (rarest last): each skeleton has one tier, and so do all its bones. */
+export type FossilTier = 'common' | 'uncommon' | 'rare' | 'super';
+export const FOSSIL_TIERS: readonly FossilTier[] = ['common', 'uncommon', 'rare', 'super'];
+export interface BedGoal {
+  /** Fossil bones to bring up (a Golden Ammonite counts too). */
+  count: number;
+  /** At least one bone this rare or rarer. */
+  atLeast?: FossilTier;
+  /** Bones from at least this many different skeletons. */
+  skeletons?: number;
+  /** Bring up the Megalodon bone buried deep in the bed (bed 10). */
+  megalodon?: true;
+}
+export interface BedSpec {
+  /** Fossil spots (bed 10's deep Megalodon bone is extra). */
+  fossils: number;
+  goal: BedGoal;
+  /** Skeletons found here twice as often as others of their tier. */
+  home?: readonly string[];
+}
+const bed = (level: number, place: string, seconds: number, fossils: number, goal: BedGoal, home?: readonly string[]): LevelSpec => ({
+  level, place, gem: 'starSapphire', seconds, target: 0, gems: CAVE_GEMS, smallRocks: 4, bigRocks: 3, sacks: 2, crabs: 1,
+  bed: { fossils, goal, ...(home ? { home } : {}) },
+});
+export const BEDS: readonly LevelSpec[] = [
+  bed(21, 'Moa Swamp', 70, 6, { count: 3 }, ['moa']),
+  bed(22, 'Penguin Cliffs', 70, 7, { count: 4 }, ['kumimanu']),
+  bed(23, 'Tar Pits', 75, 7, { count: 4 }, ['triceratops']),
+  bed(24, 'Amber Forest', 75, 8, { count: 5 }, ['stegosaurus']),
+  bed(25, 'Sea Reptile Reef', 80, 8, { count: 5, atLeast: 'uncommon' }, ['mosasaur', 'plesiosaur']),
+  bed(26, 'Ice Age Cave', 80, 9, { count: 5, skeletons: 2 }, ['sabretooth']),
+  bed(27, 'Mammoth Steppe', 85, 9, { count: 6 }, ['mammoth']),
+  bed(28, 'Dino Valley', 85, 10, { count: 6, atLeast: 'rare' }, ['trex']),
+  bed(29, 'Volcanic Ash Layer', 90, 10, { count: 7 }, ['brachiosaurus']),
+  bed(30, 'The Bone Heart', 90, 9, { count: 0, megalodon: true }),
+];
+export const FIRST_BED = LAST_CAVERN + 1;
+export const LAST_BED = LAST_CAVERN + BEDS.length;
+/** The deepest level of all. */
+export const LAST_DEPTH = LAST_BED;
+export const isBed = (level: number) => level >= FIRST_BED && level <= LAST_BED;
+export const levelSpec = (level: number): LevelSpec =>
+  level > LAST_CAVERN ? BEDS[level - FIRST_BED] : level > LAST_LEVEL ? CAVERNS[level - FIRST_CAVERN] : LEVELS[level - 1];
 /** A field is made again (from the next seed in line) until its gems are worth at least this many times the target. */
 export const FIELD_VALUE_MARGIN = 1.5;
 /** Big rocks placed just above the Heart Diamond on level 10 (counted in bigRocks). */
@@ -232,14 +278,14 @@ export const DIAMOND_OPENING = 6;
 /** Most Hold on! questions in one level. After that nothing slips. */
 export const QUESTION_CAP = 6;
 export const QUESTION_CAP_LAST = 8;
-export const questionCap = (level: number) => (level === LAST_LEVEL || level === LAST_CAVERN ? QUESTION_CAP_LAST : QUESTION_CAP);
+export const questionCap = (level: number) => (level === LAST_LEVEL || level === LAST_CAVERN || level === LAST_BED ? QUESTION_CAP_LAST : QUESTION_CAP);
 
 // ---- Stars ----
 /** Two stars: passed with at least this many seconds left. */
 export const STAR_TWO_SECONDS = 15;
 
 // ---- Boosts (the next level only, at most one of each) ----
-export type BoostId = 'strongWinch' | 'luckyCharm' | 'extraTime' | 'rockBlaster' | 'monsterLure' | 'monsterNet';
+export type BoostId = 'strongWinch' | 'luckyCharm' | 'extraTime' | 'rockBlaster' | 'monsterLure' | 'monsterNet' | 'fossilBrush' | 'digMap';
 export interface Boost {
   id: BoostId;
   name: string;
@@ -249,6 +295,8 @@ export interface Boost {
   about: string;
   /** Only in the Monster Dig caverns. */
   caverns?: true;
+  /** Only in the Fossil Dig beds. */
+  beds?: true;
 }
 export const BOOSTS: readonly Boost[] = [
   { id: 'strongWinch', name: 'Strong Winch', base: 20, perLevel: 10, about: 'Heavy things reel up 50% faster.' },
@@ -258,14 +306,17 @@ export const BOOSTS: readonly Boost[] = [
   // Monster Dig (James, 25 Nov 2026). Prices use the cavern's number from 1 (cavern 1 is level 11).
   { id: 'monsterLure', name: 'Monster Lure', base: 30, perLevel: 5, about: 'Rare monsters turn up half as often again.', caverns: true },
   { id: 'monsterNet', name: 'Monster Net', base: 25, perLevel: 5, about: 'The first monster that wriggles is caught for free.', caverns: true },
+  // Fossil Dig (docs/DIAMOND-FOSSILS-PLAN.md). Prices use the bed's number from 1 (bed 1 is level 21).
+  { id: 'fossilBrush', name: 'Fossil Brush', base: 25, perLevel: 5, about: 'The first fossil that cracks comes up anyway.', beds: true },
+  { id: 'digMap', name: 'Dig Map', base: 20, perLevel: 5, about: 'Shows whose bone each fossil is before you dig.', beds: true },
 ];
 export const BOOST_IDS: readonly BoostId[] = BOOSTS.map((b) => b.id);
 /** The boosts a mystery sack can give (the first four, so sacks are as they always were). */
 export const SACK_BOOST_IDS: readonly BoostId[] = ['strongWinch', 'luckyCharm', 'extraTime', 'rockBlaster'];
 /** The boosts on sale before a level. */
-export const boostsFor = (level: number): readonly Boost[] => BOOSTS.filter((b) => !b.caverns || isCavern(level));
+export const boostsFor = (level: number): readonly Boost[] => BOOSTS.filter((b) => (b.caverns ? isCavern(level) : b.beds ? isBed(level) : true));
 /** The number a boost's price is worked out from: the level, or the cavern's own number (1 to 10) in the Monster Dig. */
-export const priceLevel = (level: number) => (isCavern(level) ? level - LAST_LEVEL : level);
+export const priceLevel = (level: number) => (isBed(level) ? level - LAST_CAVERN : isCavern(level) ? level - LAST_LEVEL : level);
 /** Monster Lure: rare, giant and ultra monsters this many times as likely. */
 export const MONSTER_LURE = 1.5;
 /** Strong Winch: everything heavier than light reels this many times as fast. */
@@ -298,13 +349,14 @@ export const WEEK_ZERO = '2024-01-01';
 export type AchievementMeasure = 'diamond_found' | 'diamond_stars' | 'diamond_kinds' | 'diamond_grips';
 export type RareMeasure = 'diamond_rare_kinds' | 'diamond_rare_total' | 'diamond_phoenix';
 export type MonsterMeasure = 'diamond_monster_kinds' | 'diamond_monster_total' | 'diamond_monster_shiny' | 'diamond_monster_giant' | 'diamond_monster_ultra';
+export type FossilMeasure = 'diamond_fossil_bones' | 'diamond_fossil_skeletons' | 'diamond_fossil_half' | 'diamond_fossil_ammonite' | 'diamond_fossil_megalodon';
 export interface WorkshopItem {
   id: string;
   name: string;
   slot: Slot;
   rarity: Rarity;
   /** Can't be bought: comes with this achievement (or this many Monster Book kinds). */
-  earnedBy?: AchievementMeasure | 'diamond_monster_kinds';
+  earnedBy?: AchievementMeasure | 'diamond_monster_kinds' | 'diamond_fossil_skeletons';
   /** What `earnedBy` must reach, when not ACHIEVEMENT_NEEDS's number. */
   needs?: number;
 }
@@ -341,11 +393,21 @@ export const ACHIEVEMENTS = [
   { id: 'diamond-monster-giant', name: 'Giant Tamer', emoji: '😴', measure: 'diamond_monster_giant', goal: 1, for: 'Catch a sleeping giant' },
   { id: 'diamond-monster-ultra', name: 'Ultra Catch', emoji: '🌟', measure: 'diamond_monster_ultra', goal: 1, for: 'Catch an ultra rare monster' },
   { id: 'diamond-monster-book', name: 'Full Monster Book: all 75', emoji: '🏆', measure: 'diamond_monster_kinds', goal: 75, for: 'Catch all 75 monsters' },
+  // Fossil Dig (docs/DIAMOND-FOSSILS-PLAN.md): kept for good.
+  { id: 'diamond-fossil-first', name: 'First Fossil', emoji: '🦴', measure: 'diamond_fossil_bones', goal: 1, for: 'Dig up your first fossil bone' },
+  { id: 'diamond-fossil-half', name: 'Half a Dino', emoji: '🦕', measure: 'diamond_fossil_half', goal: 1, for: 'Find half the bones of any skeleton' },
+  { id: 'diamond-fossil-whole', name: 'Whole Skeleton', emoji: '🦖', measure: 'diamond_fossil_skeletons', goal: 1, for: 'Find every bone of a skeleton' },
+  { id: 'diamond-fossil-five', name: 'Five Skeletons', emoji: '🏛️', measure: 'diamond_fossil_skeletons', goal: 5, for: 'Finish 5 skeletons in the Fossil Museum' },
+  { id: 'diamond-fossil-ammonite', name: 'Golden Ammonite', emoji: '🐚', measure: 'diamond_fossil_ammonite', goal: 1, for: 'Dig up a Golden Ammonite' },
+  { id: 'diamond-fossil-megalodon', name: 'Megalodon!', emoji: '🦈', measure: 'diamond_fossil_megalodon', goal: 1, for: 'Bring up a Megalodon bone' },
+  { id: 'diamond-fossil-museum', name: 'Full Museum: all 12', emoji: '🏆', measure: 'diamond_fossil_skeletons', goal: 12, for: 'Finish all 12 skeletons' },
 ] as const;
+/** Fossil Museum trophy steps: whole skeletons for bronze, silver and gold. */
+export const FOSSIL_CUP_STEPS = [3, 8, 12] as const;
 /** Monster Book trophy steps: kinds caught for bronze, silver and gold. */
 export const MONSTER_CUP_STEPS = [15, 40, 75] as const;
 /** Gem Book trophy steps: different rare gems caught for bronze, silver and gold (the Rare Gem Cup). */
 export const RARE_CUP_STEPS = [3, 5, 7] as const;
 
 // ---- Points (rules_fn, Stage 4) ----
-export const POINTS = { firstPass: 2, newStar: 1, diamond: 5, firstMonster: 3 };
+export const POINTS = { firstPass: 2, newStar: 1, diamond: 5, firstMonster: 3, firstFossil: 3 };

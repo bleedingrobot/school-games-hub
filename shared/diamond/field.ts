@@ -5,10 +5,11 @@
 import { COS, SIN } from './angles';
 import {
   CLAW_R, CRAB_GEM_CHANCE, CRAB_R, CRAB_SPEED, DIAMOND_CORRIDOR, DIAMOND_GUARDS, DIAMOND_OPENING, FIELD_H, FIELD_VALUE_MARGIN, FIELD_W, GAP,
-  GEMS, GROUND_Y, LAST_LEVEL, PIVOT, RARE_GEMS, REACH_SLOPE, ROCKS, SACK, SACK_BOOST_IDS, SACK_R, STARTER, SWING_RANGE, gemOf, levelSpec,
+  FOSSIL_TIERS, GEMS, GROUND_Y, LAST_LEVEL, PIVOT, RARE_GEMS, REACH_SLOPE, ROCKS, SACK, SACK_BOOST_IDS, SACK_R, STARTER, SWING_RANGE, gemOf, levelSpec,
   type DigTier, type GemId, type RareId, type BoostId,
 } from './config';
 import { TIER_RULES, rollMonster } from './caverns';
+import { AMMONITE, FOSSIL_MIN_Y, MEGALODON_DEEP, boneId, fossilRule, rollFossil, type Fossil } from './fossils';
 import { STREAM, makeRandom, mixSeed, type Random } from './random';
 
 export type SackPrize = { coins: number } | { seconds: number } | { boost: BoostId };
@@ -35,7 +36,7 @@ export interface Monster {
 
 export interface Thing {
   id: number;
-  kind: 'gem' | 'rock' | 'sack' | 'crab' | 'monster';
+  kind: 'gem' | 'rock' | 'sack' | 'crab' | 'monster' | 'fossil';
   gem?: GemId;
   /** Only the guided first go's big quartz is worth something other than its gem's value. */
   value?: number;
@@ -44,6 +45,8 @@ export interface Thing {
   /** A crab's walk, or a moving monster's (a monster's walk carries no gem). */
   crab?: Crab;
   monster?: Monster;
+  /** A Fossil Dig bone or Golden Ammonite (levels 21 to 30). */
+  fossil?: Fossil;
   /** Where it is (a crab: where its walk starts; use `thingAt`). */
   x: number;
   y: number;
@@ -303,6 +306,34 @@ function addMonsters(things: Thing[], level: number, seed: number, lure: boolean
   return out;
 }
 
+/**
+ * Buries a bed's fossils (Fossil Dig, levels 21 to 30), after everything else and from their own random stream, so the
+ * rest of the field is made exactly as on any level. Rarer bones lie deeper. Bed 10 also gets its Megalodon bone, deep down.
+ */
+function addFossils(things: Thing[], level: number, seed: number): Thing[] {
+  const bed = levelSpec(level).bed;
+  if (!bed) return things;
+  const rng = makeRandom(mixSeed(seed, STREAM.fossil));
+  const out = [...things];
+  const bottom = (r: number) => FIELD_H - r - 6;
+  if (bed.goal.megalodon) {
+    const r = MEGALODON_DEEP.r;
+    const fossil: Fossil = { bone: boneId('megalodon', 1 + rng.int(12)), tier: 'super', deep: true };
+    const at = spot(rng, out, r, MEGALODON_DEEP.minY, bottom(r), null) ?? spot(rng, out, r, 420, bottom(r), null);
+    if (at) out.push({ id: out.length, kind: 'fossil', fossil, ...at, r });
+  }
+  const rolled = Array.from({ length: bed.fossils }, () => rollFossil(rng, level));
+  // A bed that asks for a rarer bone always buries at least one.
+  const need = bed.goal.atLeast;
+  if (need && !rolled.some((f) => f.bone !== AMMONITE && FOSSIL_TIERS.indexOf(f.tier) >= FOSSIL_TIERS.indexOf(need))) rolled[0] = rollFossil(rng, level, need);
+  for (const fossil of rolled) {
+    const r = fossilRule(fossil).r;
+    const at = spot(rng, out, r, FOSSIL_MIN_Y[fossil.tier], bottom(r), null) ?? spot(rng, out, r, GROUND_Y + 20, bottom(r), null);
+    if (at) out.push({ id: out.length, kind: 'fossil', fossil, ...at, r });
+  }
+  return out;
+}
+
 /** The field for a level from its seed. Tries the next seed in line until every gem fits and the level can be passed. */
 export function makeField(level: number, seed: number, lure = false): Thing[] {
   let things: Thing[] = [];
@@ -310,8 +341,11 @@ export function makeField(level: number, seed: number, lure = false): Thing[] {
     things = buildField(level, makeRandom(mixSeed(seed, STREAM.field + attempt)));
     if (fieldOk(level, things)) break;
   }
-  return addMonsters(addRare(things, seed), level, seed, lure);
+  return addFossils(addMonsters(addRare(things, seed), level, seed, lure), level, seed);
 }
+
+/** The fossils buried in a field. */
+export const fossilsIn = (things: readonly Thing[]): Thing[] => things.filter((t) => t.kind === 'fossil');
 
 /** The monsters buried in a field. */
 export const monstersIn = (things: readonly Thing[]): Thing[] => things.filter((t) => t.kind === 'monster');

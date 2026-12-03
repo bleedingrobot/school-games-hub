@@ -2,12 +2,13 @@
  * The next-step line (docs/DIAMOND-PLAN.md, section 8): one short sentence with real names and numbers, and the button
  * it means, worked out fresh from the pupil's progress. Words a 9-year-old reads easily. Never about the maths itself.
  */
-import { GEMS, LAST_LEVEL, levelSpec } from './config';
+import { FIRST_BED, GEMS, LAST_LEVEL, levelSpec } from './config';
 import { DIG_PAGES, bookKinds, goalWords } from './caverns';
-import { cavernsOpen, levelsOpen, nzDate, type Player } from './progress';
+import { bedsOpen, cavernsOpen, levelsOpen, nzDate, type Player } from './progress';
+import { bedGoalWords, waitingBones } from './fossils';
 import { BUYABLE, priceOf, weekNumber, weeklySpecial } from './workshop';
 
-export type StepButton = 'play' | 'replay' | 'workshop';
+export type StepButton = 'play' | 'replay' | 'workshop' | 'museum';
 
 export interface NextStep {
   text: string;
@@ -45,6 +46,15 @@ export function nextStep(p: Player, now: Date, unlimited = false, double = false
     const intro = caves.next === LAST_LEVEL + 1 ? 'The Monster Dig is open! ' : '';
     return { text: `${intro}Cavern ${caves.next - LAST_LEVEL}, ${spec.place}: ${goalWords(spec.cavern!.goal).toLowerCase()} in ${spec.seconds} seconds.`, button: 'play', level: caves.next };
   }
+  // The Fossil Dig, once the last cavern is passed: today's new bed, then bones waiting to be fitted on.
+  const beds = bedsOpen(p, now, unlimited, double);
+  if (beds.next !== null && beds.nextOpen) {
+    const spec = levelSpec(beds.next);
+    const intro = beds.next === FIRST_BED ? 'The Fossil Dig is open! ' : '';
+    return { text: `${intro}Bed ${beds.next - FIRST_BED + 1}, ${spec.place}: ${bedGoalWords(spec.bed!.goal).toLowerCase()} in ${spec.seconds} seconds.`, button: 'play', level: beds.next };
+  }
+  const bones = waitingBones(p.lifetime.fossils ?? {}).length;
+  if (bones > 0) return { text: `You have ${bones} ${bones === 1 ? 'bone' : 'bones'} to fit in the Fossil Museum.`, button: 'museum' };
   if (caves.replays.length && open.next === null) {
     const kinds = bookKinds(p.lifetime.monsters ?? {});
     if (kinds < DIG_PAGES) {

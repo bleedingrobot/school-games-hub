@@ -60,6 +60,7 @@ export const EARNED_PICTURES: Record<string, PictureArt> = {
   'diamond-heart': painted('💎', 'heart-diamond'),
   'diamond-phoenix': painted('🌹', 'phoenix-gem'),
   'diamond-monster-full': painted('📗', 'monster-book'),
+  'diamond-fossil-full': painted('🦖', 'fossil-museum'),
   'toonflap-rainbow': painted('🌈', 'rainbow-toon'),
   'chess-crown': painted('♛', 'chess-crown'),
   'checkers-crown': painted('⛀', 'checkers-crown'),

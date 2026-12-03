@@ -2,7 +2,7 @@
 
 *Asked for by James on 4 Dec 2026 (NZ). He picked "Fossil Dig" from a list of 10 expansion ideas: "dig up dinosaur bones and fill a Fossil Museum; each bone is a fraction of a skeleton". It's the third part of Diamond Drop, after the Levels and [Monster Dig](DIAMOND-MONSTERS-PLAN.md). Built on [DIAMOND-PLAN.md](DIAMOND-PLAN.md) and [DIAMOND-RULES.md](DIAMOND-RULES.md).*
 
-**Status: plan only, nothing built.** *(rec)* marks a recommended choice James hasn't confirmed yet. Next free migration number when written: check with `node scripts/migration-numbers.mjs`.
+**Status: being built from 4 Dec 2026 (James: "You can start fossil dig").** Rules as built: [DIAMOND-RULES.md](DIAMOND-RULES.md#the-fossil-dig-levels-21-to-30). Changes from this plan while building: duplicates pay full coins (the replay can't know what a pupil already has); the Golden Ammonite is a Museum showpiece and an achievement (no gold frame); Fit the bone results are not added to the maths records or the Progress tab. *(rec)* marks a recommended choice James hasn't confirmed yet. Next free migration number when written: check with `node scripts/migration-numbers.mjs`.
 
 ## The short version
 
@@ -107,4 +107,4 @@ A bone can never be bought outright.
 
 1. ~~Unlock~~ Decided 4 Dec 2026: pass cavern 20.
 2. ~~Fit-the-bone questions~~ Decided 4 Dec 2026: keep them, once per new bone.
-3. Bone Box swap (2 copies for a missing bone) *(rec)*: yes or no?
+3. ~~Bone Box swap~~ Built as recommended: 2 spare copies for a missing bone of a skeleton already started.

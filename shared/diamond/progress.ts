@@ -4,11 +4,12 @@
  * boosts, and what New Season clears and keeps. The server runs exactly these before saving.
  */
 import {
-  ACHIEVEMENTS, ACHIEVEMENT_NEEDS, BOOSTS, CAVERNS, FIRST_CAVERN, GEMS, LAST_CAVERN, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
-  boostsFor, isCavern, priceLevel,
-  type AchievementMeasure, type BoostId, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
+  ACHIEVEMENTS, ACHIEVEMENT_NEEDS, BEDS, BOOSTS, CAVERNS, FIRST_BED, FIRST_CAVERN, GEMS, LAST_BED, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
+  boostsFor, isBed, isCavern, priceLevel,
+  type AchievementMeasure, type BoostId, type FossilMeasure, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
 } from './config';
 import { bookHas, bookKinds, bookShinies, bookTotal, type MonsterBook } from './caverns';
+import { AMMONITE, museumBones, museumHalf, museumSkeletons, type Museum } from './fossils';
 import { EXTRA_TURN_POINTS, turnsToday } from '../unlimited';
 import type { LevelResult } from './engine';
 import { WORKSHOP_ITEMS } from './workshopItems';
@@ -44,7 +45,9 @@ export interface Player {
    * The Monster Dig this season (missing in saves from before it): the deepest cavern passed (0 to 10, cavern 1 is
    * level 11), the date one was first passed, and best stars on each. One new cavern a day, like the levels.
    */
-  caves?: { deepest: number; newDate: string | null; newCount?: number; stars: number[] };
+  caves?: Section;
+  /** The Fossil Dig this season (missing in saves from before it): beds passed (0 to 10, bed 1 is level 21), as `caves`. */
+  beds?: Section;
   /**
    * The field seed of each level (by level number) whose last go was left unfinished. The next go of that level digs
    * the same field, so leaving and coming in again never rerolls the rare gem or the monsters (James, 26 Nov 2026).
@@ -75,7 +78,21 @@ export interface Player {
     rare?: Partial<Record<RareId, GemPage>>;
     /** The Monster Book, kept for good (missing in saves from before the Monster Dig). */
     monsters?: MonsterBook;
+    /** The deepest cavern ever passed (1 to 10), in any season: passing cavern 10 opens the Fossil Dig for good. */
+    caveBest?: number;
+    /** The Fossil Museum's bones, kept for good (missing in saves from before the Fossil Dig). */
+    fossils?: Museum;
+    /** Golden Ammonites dug up, kept for good. */
+    ammonites?: number;
   };
+}
+
+/** A dig below the levels (the Monster Dig's caverns, the Fossil Dig's beds) this season: how deep, when, and stars. */
+export interface Section {
+  deepest: number;
+  newDate: string | null;
+  newCount?: number;
+  stars: number[];
 }
 
 export function newPlayer(): Player {
@@ -95,13 +112,28 @@ export const freshCaves = (): NonNullable<Player['caves']> => ({ deepest: 0, new
 const passedToday = (date: string | null | undefined, count: number | undefined, today: string) => (date === today ? count ?? 1 : 0);
 const cavesOf = (p: Player) => p.caves ?? freshCaves();
 
+/** One-new-a-day for a section starting at level `first` with `size` levels. */
+function sectionOpen(c: Section, first: number, size: number, now: Date, unlimited: boolean, double: boolean): LevelsOpen {
+  const replays = Array.from({ length: c.deepest }, (_, i) => first + i);
+  const next = c.deepest < size ? first + c.deepest : null;
+  return { replays, next, nextOpen: next !== null && (unlimited || passedToday(c.newDate, c.newCount, nzDate(now)) < turnsToday(1, double)) };
+}
+
 /** Which caverns a pupil may start now (as level numbers 11 to 20), by the same one-new-a-day rule as the levels. */
 export function cavernsOpen(p: Player, now: Date, unlimited = false, double = false): LevelsOpen {
   if (!digOpen(p)) return { replays: [], next: null, nextOpen: false };
-  const c = cavesOf(p);
-  const replays = Array.from({ length: c.deepest }, (_, i) => FIRST_CAVERN + i);
-  const next = c.deepest < CAVERNS.length ? FIRST_CAVERN + c.deepest : null;
-  return { replays, next, nextOpen: next !== null && (unlimited || passedToday(c.newDate, c.newCount, nzDate(now)) < turnsToday(1, double)) };
+  return sectionOpen(cavesOf(p), FIRST_CAVERN, CAVERNS.length, now, unlimited, double);
+}
+
+/** The Fossil Dig opens for good once a pupil has passed the last cavern (The Monster Heart), in any season (James, 4 Dec 2026). */
+export const fossilOpen = (p: Player) => Math.max(p.lifetime.caveBest ?? 0, p.caves?.deepest ?? 0) >= CAVERNS.length;
+export const freshBeds = (): Section => ({ deepest: 0, newDate: null, stars: Array(BEDS.length).fill(0) as number[] });
+const bedsOf = (p: Player) => p.beds ?? freshBeds();
+
+/** Which fossil beds a pupil may start now (as level numbers 21 to 30), one new a day like the levels. */
+export function bedsOpen(p: Player, now: Date, unlimited = false, double = false): LevelsOpen {
+  if (!fossilOpen(p)) return { replays: [], next: null, nextOpen: false };
+  return sectionOpen(bedsOf(p), FIRST_BED, BEDS.length, now, unlimited, double);
 }
 
 export interface LevelsOpen {
@@ -125,7 +157,13 @@ export function levelsOpen(p: Player, now: Date, unlimited = false, double = fal
 }
 
 export function canStart(p: Player, level: number, now: Date, unlimited = false, double = false): boolean {
-  if (!Number.isInteger(level) || level < 1 || level > LAST_CAVERN) return false;
+  if (!Number.isInteger(level) || level < 1 || level > LAST_BED) return false;
+  if (isBed(level)) {
+    if (!fossilOpen(p)) return false;
+    if (level < FIRST_BED + bedsOf(p).deepest) return true;
+    const open = bedsOpen(p, now, unlimited, double);
+    return level === open.next && open.nextOpen;
+  }
   if (isCavern(level)) {
     if (!digOpen(p)) return false;
     if (level < FIRST_CAVERN + cavesOf(p).deepest) return true;
@@ -160,10 +198,16 @@ export function takeBoosts(p: Player, level: number, ids: readonly BoostId[]): {
 }
 
 /** Achievement measures (counts_fn in Stage 4). */
-export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | 'diamond_gems' | 'diamond_level', number> {
+export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | 'diamond_gems' | 'diamond_level', number> {
   const rare = p.lifetime.rare ?? {};
   const book = p.lifetime.monsters ?? {};
+  const museum = p.lifetime.fossils ?? {};
   return {
+    diamond_fossil_bones: museumBones(museum),
+    diamond_fossil_skeletons: museumSkeletons(museum),
+    diamond_fossil_half: museumHalf(museum) ? 1 : 0,
+    diamond_fossil_ammonite: p.lifetime.ammonites ?? 0,
+    diamond_fossil_megalodon: Object.keys(museum).some((b) => b.startsWith('megalodon-') && (museum[b]?.count ?? 0) > 0) ? 1 : 0,
     diamond_monster_kinds: bookKinds(book),
     diamond_monster_total: bookTotal(book),
     diamond_monster_shiny: bookShinies(book),
@@ -208,6 +252,8 @@ export interface Applied {
   newRare: RareId[];
   /** Monster Book pages filled for the first time (species ids; a shiny page as "<id>-shiny"). */
   newMonsters: string[];
+  /** Fossil bones found for the very first time (they wait in the Museum to be fitted on). */
+  newBones: string[];
 }
 
 /**
@@ -220,16 +266,49 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
     ...before,
     stars: [...before.stars],
     gemBook: { ...before.gemBook },
-    lifetime: { ...before.lifetime, kinds: [...before.lifetime.kinds], rare: { ...(before.lifetime.rare ?? {}) }, monsters: { ...(before.lifetime.monsters ?? {}) } },
+    lifetime: {
+      ...before.lifetime, kinds: [...before.lifetime.kinds], rare: { ...(before.lifetime.rare ?? {}) }, monsters: { ...(before.lifetime.monsters ?? {}) },
+      ...(before.lifetime.fossils || r.fossils?.length ? { fossils: { ...(before.lifetime.fossils ?? {}) } } : {}),
+    },
     owned: [...before.owned],
   };
+  const newBones: string[] = [];
   const newRare: RareId[] = [];
   const newMonsters: string[] = [];
   let points = 0;
   let newLevel = false;
   let extra = false;
   const cave = isCavern(r.level);
-  if (cave) {
+  const bed = isBed(r.level);
+  if (bed) {
+    // The Fossil Dig: its own deepest, date and stars, by the same rules as the caverns.
+    const c = { ...bedsOf(before), stars: [...bedsOf(before).stars] };
+    const open = bedsOpen(before, now, unlimited, double);
+    if (r.passed && r.level === open.next && open.nextOpen) {
+      extra = c.newDate === today;
+      c.newCount = passedToday(c.newDate, c.newCount, today) + 1;
+      c.deepest++;
+      c.newDate = today;
+      newLevel = true;
+      points += POINTS.firstPass;
+    }
+    const i = r.level - FIRST_BED;
+    if (i < c.deepest && r.stars > c.stars[i]) {
+      points += (r.stars - c.stars[i]) * POINTS.newStar;
+      c.stars[i] = r.stars;
+    }
+    p.beds = c;
+    const museum = p.lifetime.fossils!;
+    for (const d of r.fossils ?? []) {
+      if (d.bone === AMMONITE) { p.lifetime.ammonites = (p.lifetime.ammonites ?? 0) + 1; continue; }
+      const page = museum[d.bone];
+      if (!page) {
+        if (museumBones(museum) === 0) points += POINTS.firstFossil;
+        newBones.push(d.bone);
+      }
+      museum[d.bone] = { ...(page ?? { first: today }), count: (page?.count ?? 0) + 1 };
+    }
+  } else if (cave) {
     // The Monster Dig: its own deepest, date and stars, by the same rules as the levels.
     const c = { ...cavesOf(before), stars: [...cavesOf(before).stars] };
     const open = cavernsOpen(before, now, unlimited, double);
@@ -247,6 +326,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
       c.stars[i] = r.stars;
     }
     p.caves = c;
+    p.lifetime.caveBest = Math.max(p.lifetime.caveBest ?? 0, c.deepest);
     const book = p.lifetime.monsters!;
     for (const m of r.monsters ?? []) {
       const page = book[m.species];
@@ -272,7 +352,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   const coins = newLevel ? r.coins : Math.floor(r.coins * REPLAY_COIN_SHARE);
   p.coins += coins;
   // Stars count only on levels passed (a level beyond the deepest that didn't count earns none).
-  if (!cave && r.level <= p.deepest && r.stars > p.stars[r.level - 1]) {
+  if (!cave && !bed && r.level <= p.deepest && r.stars > p.stars[r.level - 1]) {
     points += (r.stars - p.stars[r.level - 1]) * POINTS.newStar;
     p.stars[r.level - 1] = r.stars;
   }
@@ -303,17 +383,20 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   const earned = newlyEarned(p);
   p.owned.push(...earned);
   // Extra new levels give everything but hub points.
-  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters };
+  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones };
 }
 
 /**
- * New Season: back to level 1 (and cavern 1) with no coins, stars or Gem Book. Workshop upgrades, what's worn,
- * achievement totals, the rare gems and the Monster Book stay, and so does the way into the Monster Dig.
+ * New Season: back to level 1 (and cavern 1, and bed 1) with no coins, stars or Gem Book. Workshop upgrades, what's worn,
+ * achievement totals, the rare gems, the Monster Book and the Fossil Museum stay, and so do the ways into both digs.
  */
 export function newSeason(p: Player): Player {
   const fresh = newPlayer();
   return {
     ...fresh, owned: [...p.owned], worn: { ...p.worn },
-    lifetime: { ...p.lifetime, kinds: [...p.lifetime.kinds], rare: { ...(p.lifetime.rare ?? {}) }, monsters: { ...(p.lifetime.monsters ?? {}) } },
+    lifetime: {
+      ...p.lifetime, kinds: [...p.lifetime.kinds], rare: { ...(p.lifetime.rare ?? {}) }, monsters: { ...(p.lifetime.monsters ?? {}) },
+      ...(p.lifetime.fossils ? { fossils: { ...p.lifetime.fossils } } : {}),
+    },
   };
 }

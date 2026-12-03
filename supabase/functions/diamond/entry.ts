@@ -56,6 +56,11 @@ Deno.serve(
       const { data } = await admin.rpc('settings_of', { player }).maybeSingle();
       return isDoubleFor((data as { double_days?: unknown } | null)?.double_days, 'diamond');
     },
+    async year(player) {
+      // The pupil's school year, only for the Fossil Museum's Fit the bone questions (null: not known).
+      const { data, error } = await admin.rpc('year_level_of', { player });
+      return !error && typeof data === 'number' ? data : null;
+    },
     async mathsContext(player): Promise<MathsContext | null> {
       const { data, error } = await admin.rpc('space_maths_context', { player });
       if (error || !data) {
