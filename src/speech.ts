@@ -52,6 +52,64 @@ function finisher(onEnd: (() => void) | undefined): () => void {
   };
 }
 
+/** Novelty and robotic voices that come with Macs and iPads (Fred, Albert, Bubbles, the Eloquence voices...): never used. */
+const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|eddy|flo|fred|good news|grandma|grandpa|hysterical|jester|junior|kathy|organ|pipe organ|princess|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+const LANG_SCORE: Record<string, number> = { 'en-nz': 40, 'en-au': 30, 'en-gb': 25, 'en-ie': 20, 'en-us': 20 };
+
+/**
+ * How nice a voice sounds, best highest (James, 4 Dec 2026: the default iMac voice was very poor). English only; Kiwi, then
+ * Australian, British and American; the downloaded Premium/Enhanced, Siri, Natural (Edge) and Google (Chrome) voices well above
+ * the rest; novelty voices never. Below 0 means don't use it.
+ */
+export function voiceScore(v: { name: string; lang: string; localService?: boolean }): number {
+  const lang = v.lang.replace('_', '-').toLowerCase();
+  if (!lang.startsWith('en')) return -1;
+  if (NOVELTY.test(v.name)) return -1;
+  let score = LANG_SCORE[lang.slice(0, 5)] ?? 10;
+  if (/premium/i.test(v.name)) score += 60;
+  else if (/enhanced/i.test(v.name)) score += 50;
+  if (/siri/i.test(v.name)) score += 45;
+  if (/natural|neural/i.test(v.name)) score += 45;
+  if (/google/i.test(v.name)) score += 35;
+  if (/compact/i.test(v.name)) score -= 20;
+  // The better built-in voices on Apple devices and Windows.
+  if (/\b(samantha|karen|daniel|moira|serena|kate|catherine|lee|matilda|aria|jenny|libby|sonia|natasha|william)\b/i.test(v.name)) score += 15;
+  return score;
+}
+
+/** The nicest English voice on this device, or null to let the browser choose. */
+export function bestVoice<V extends { name: string; lang: string; localService?: boolean }>(voices: readonly V[]): V | null {
+  let best: V | null = null;
+  let bestScore = -1;
+  for (const v of voices) {
+    const score = voiceScore(v);
+    if (score > bestScore) {
+      best = v;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** Chosen once the device's voices have loaded (some browsers load them late, then fire voiceschanged). */
+let chosen: SpeechSynthesisVoice | null | undefined;
+function deviceVoice(): SpeechSynthesisVoice | null {
+  if (chosen !== undefined) return chosen;
+  const voices = window.speechSynthesis.getVoices?.() ?? [];
+  if (!voices.length) {
+    window.speechSynthesis.addEventListener?.('voiceschanged', () => (chosen = undefined), { once: true });
+    return null;
+  }
+  chosen = bestVoice(voices);
+  return chosen;
+}
+// Ask early: Chrome only starts loading its voices on the first getVoices().
+try {
+  if (canSpeak()) deviceVoice();
+} catch {
+  // No voices to load.
+}
+
 function browserVoice(text: string, finished: () => void): void {
   if (!canSpeak()) {
     finished(); // No voice at all: nothing to wait for.
@@ -60,8 +118,10 @@ function browserVoice(text: string, finished: () => void): void {
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-NZ';
-    u.rate = 0.9;
+    const voice = deviceVoice();
+    if (voice) u.voice = voice;
+    u.lang = voice?.lang ?? 'en-NZ';
+    u.rate = 0.85; // a little slow, for young listeners
     u.onend = finished;
     u.onerror = finished;
     window.speechSynthesis.speak(u);
