@@ -45,7 +45,7 @@ select lives_ok($$ insert into public.diamond_levels (player, seed, level, boost
   values ('00000000-0000-0000-0000-00000000000b', 1, 20, array['monsterLure', 'monsterNet'], '[{}]', '[null]') $$,
   'a cavern level can be kept, with the Monster Lure and Net');
 select throws_ok($$ insert into public.diamond_levels (player, seed, level, boosts, questions, marks)
-  values ('00000000-0000-0000-0000-00000000000b', 2, 21, '{}', '[{}]', '[null]') $$, '23514', null, '... but not a level past the last cavern');
+  values ('00000000-0000-0000-0000-00000000000b', 2, 31, '{}', '[{}]', '[null]') $$, '23514', null, '... but not a level past the last fossil bed');
 
 select * from finish();
 rollback;
