@@ -7,7 +7,7 @@ import { AUTO_FOCUS, type MathsFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import { BEDS, CAVERNS, FIRST_BED, FIRST_CAVERN, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
 import { DIG_MONSTERS } from '../../../shared/diamond/caverns';
-import { SKELETONS, boneId, type Museum } from '../../../shared/diamond/fossils';
+import { RARE_FINDS, SKELETONS, boneId, type Museum } from '../../../shared/diamond/fossils';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/diamond/memoryServices';
 import { nzDate, newPlayer } from '../../../shared/diamond/progress';
 import { handleDiamond } from '../../../shared/diamond/server';
@@ -54,6 +54,8 @@ export interface Trial {
     bedTo(level: number): void;
     /** Pretend bones of this many skeletons are in the Fossil Museum (some fitted, some waiting, some spare). */
     museum(skeletons: number): void;
+    /** Pretend this many rare finds are in the Rare Bone Book (commonest first), with some bed goes dug. */
+    rareBoneBook(kinds: number): void;
     restart(): void;
   };
 }
@@ -166,6 +168,13 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         });
         p.lifetime.fossils = m;
         p.lifetime.ammonites = skeletons > 0 ? 1 : 0;
+        save();
+      },
+      rareBoneBook(kinds) {
+        const p = player();
+        p.lifetime.finds = {};
+        RARE_FINDS.slice(0, kinds).forEach((f, i) => { p.lifetime.finds![f.id] = { count: 4 - (i % 4), first: '2026-12-04' }; });
+        p.lifetime.bedGoes = [6, 8, 7, 5, 9, 4, 3, 2, 1, 0];
         save();
       },
       jumpTo(level) {

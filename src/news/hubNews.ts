@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'diamond-rare-bones-2026-12-04',
+    date: '2026-12-04',
+    emoji: '🥚',
+    title: 'Rare Bone Book in Diamond Drop',
+    text: 'Dig up 8 rare finds in the fossil beds, like a Moa Egg or a Raptor Claw. The rarest is the Lily White Bone: 1 in 200 goes!',
+    game: 'diamond',
+  },
+  {
     id: 'diamond-fossil-dig-2026-12-04',
     date: '2026-12-04',
     emoji: '🦴',
