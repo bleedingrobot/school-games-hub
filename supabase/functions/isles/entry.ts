@@ -1,6 +1,6 @@
 // Connects the isles handler to Supabase. Edit handler.ts (or shared/isles/server.ts) for the logic, then run
 // `npm run build:functions -- isles` to rebuild index.ts, the single file that actually gets deployed.
-import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
+import { turnDay } from '../../../shared/unlimited';
 import { createClient } from '@supabase/supabase-js';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
@@ -51,7 +51,7 @@ Deno.serve(
         return null;
       }
       const row = data as { isles_enabled?: boolean; isles_races?: boolean; unlimited_days?: unknown; double_days?: unknown };
-      return { enabled: row.isles_enabled === true, races: row.isles_races !== false, unlimited: isUnlimitedFor(row.unlimited_days, 'isles'), double: isDoubleFor(row.double_days, 'isles') && !isUnlimitedFor(row.unlimited_days, 'isles') };
+      return { enabled: row.isles_enabled === true, races: row.isles_races !== false, ...turnDay(row, 'isles') };
     },
     async mathsContext(player): Promise<MathsContext | null> {
       const { data, error } = await admin.rpc('space_maths_context', { player });

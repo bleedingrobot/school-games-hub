@@ -10,10 +10,10 @@ export interface Y6Row {
   label: string;
   /** 20 characters or fewer, for tight spaces (skillNames.ts). */
   tiny: string;
-  stage: Y78Stage | 'rounding';
+  stage: Y78Stage | 'rounding' | 'early-facts';
   /** The ladder skill this one goes straight after: an older skill, or the Year 6 row before it in a run (no two rows share one). */
   after: string;
   tags: readonly string[];
-  /** 5 or 4 for the Year 5 and Year 4 cards (docs/plans/ladder-y5/PLAN.md, ladder-y4/PLAN.md), which slot in the same way; 6 when left out. */
+  /** 5, 4, 3, 2 or 1 for the Year 5 to Year 1 cards (docs/plans/ladder-y5/PLAN.md … ladder-y1/PLAN.md), which slot in the same way; 6 when left out. */
   year?: 1 | 2 | 3 | 4 | 5;
 }

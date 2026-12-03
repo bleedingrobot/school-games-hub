@@ -8,7 +8,7 @@ import type { MathsContext } from '../../../shared/trader/questions';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { MARKET_DEPTH_DAYS } from '../../../shared/trader/config';
 import { MARKET_RULES, type SchoolView } from '../../../shared/trader/schoolMarket';
-import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
+import { turnDay } from '../../../shared/unlimited';
 import { openCoinPouches } from '../_shared/coinPouch';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
@@ -59,10 +59,9 @@ Deno.serve(
         maths: parseMathsSwitch(row.trader_maths) !== 'off',
         forge: row.trader_forge === true,
         forgeTyping: row.trader_forge_typing !== false,
-        // A teacher's own game never runs out of jumps, for trying things out (Star Trader gives no hub points).
-        unlimited: isUnlimitedFor(row.unlimited_days, 'trader') || (who.data as { role?: string } | null)?.role === 'teacher',
-        // A Century Chest Double Turns Day: twice the jumps today (an unlimited day beats it).
-        double: isDoubleFor(row.double_days, 'trader') && !(isUnlimitedFor(row.unlimited_days, 'trader') || (who.data as { role?: string } | null)?.role === 'teacher'),
+        // Unlimited today or a Century Chest Double Turns Day (twice the jumps; an unlimited day beats it). A teacher's own
+        // game never runs out of jumps, for trying things out (Star Trader gives no hub points).
+        ...turnDay(row, 'trader', { teacher: (who.data as { role?: string } | null)?.role === 'teacher' }),
         // A teacher's own game can take every quest to try them out (if the role can't be read, it's a pupil's game).
         allQuests: (who.data as { role?: string } | null)?.role === 'teacher',
       };

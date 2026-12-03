@@ -40,7 +40,7 @@ chance and drift off if not popped, like the wizard** (not "one after each right
   (`rareOpen`), so x2 doubles the rare chances, x16 gives one every 0.625 s. Spells are saved (`Saved.crazy`, last 4) so a
   pop is checked against the level when its bubble floated up. Ordinary cauldron bubbles are drawn L times over (up to 8).
 - Crazy bubbles themselves never speed up, so a stack stays rare: about 1 in 3 crazy bubbles reach x4, about 1 in 10 x8.
-- Bella: "Crazy bubbles! Look at them all!" on a pop, and "A new rare bubble! Quick, pop it!" as a rare bubble the pupil
+- Bella: "Crazy bubbles! Rare bubbles are twice as likely now!" on a pop (James, 4 Dec 2026 NZ; was "Look at them all!"), and "A new rare bubble! Quick, pop it!" as a rare bubble the pupil
   hasn't got floats up (at most once each 20 s).
 
 ## More bubbles (James, 4 Dec 2026 NZ: "Do 1, 6, 7, 9 and 10")
@@ -68,3 +68,15 @@ From a brainstorm of ten ideas, James picked these five. No migration: all of it
   2 hub points the first time each kind is found shiny (`potion-shiny:<id>`).
 - Bella: four new lines (lucky, rush, streak bubble up, shiny), plus "a new bubble" for the bauble.
 - Preview tools: Crazy / Lucky / Rush bubble, "Streak of 4", and every rare bubble shiny or not.
+
+## The pause and the effects strip (James, 4 Dec 2026 NZ)
+
+- **Pause while a question is open.** Bubbles run on game time: server time − `Saved.paused`. Opening a question sets
+  `Saved.openAt`; an answer, `close: true` (Back to the shop without answering), a new question or a page load ends it
+  (`endPause`, at most `PAUSE_MAX` 120 s): `paused` grows by the time it was open, and the wizard (`wizardAt`) and a running
+  rush (`rushUntil`) are moved on by the same. Rares, crazy/lucky/rush bubbles, crazy spells and the streak bubble are all in
+  game time, so none of them come, run out or drift off while a pupil answers. The views carry `paused`; the browser holds
+  its game clock still while asking. The shop keeps making coins meanwhile.
+- **Effects strip** (crazy, rush, lucky, streak) moved out of the cauldron zone to a small strip under the top buttons, so it
+  never covers the bubbles.
+- Bella on a crazy pop: "Crazy bubbles! Rare bubbles are twice as likely now!"

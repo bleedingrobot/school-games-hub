@@ -149,7 +149,7 @@ describe('the skill map', () => {
         id,
         name: `Calm Tui ${id}`,
         realName: null,
-        facts: ['facts-5', 'facts-10', 'dbl-half-10', 'ten-and', 'facts-20', 'dbl-half-20'].flatMap((k) => known(k)),
+        facts: ['facts-5', 'before-after-20', 'pattern-repeat', 'days-week', 'ordinals', 'shapes-2d-3d', 'facts-10', 'dbl-half-10', 'oclock', 'ten-and', 'teens-add', 'count-on-back-100', 'te-reo-20', 'facts-20', 'dbl-half-20'].flatMap((k) => known(k)),
       });
     vi.mocked(skillMap.fetchClassMap).mockResolvedValue(map([ana(), ben(), cara('c1'), cara('c2'), cara('c3')]));
     await show(teacher, '/teacher/c12/maths/skills?pupil=s2');
