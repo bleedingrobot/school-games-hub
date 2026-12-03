@@ -12,6 +12,7 @@ import { buildCourse, LEVELS } from './levels';
 import { BOT_RUNS } from './medals';
 import { doorLabels, rightLanes, slotPlan } from './maths';
 import { memoryServices, type MemoryOptions } from './memoryServices';
+import { kidReach } from './reach';
 import { fitsSign, handleNeonJump, makeRunQuestions, type FinishReply, type StartReply } from './server';
 
 const TABLE: Record<string, { stations: number; doors: number[] }> = {
@@ -23,7 +24,7 @@ const marks = (n: number, right: boolean) => Array.from({ length: n }, () => rig
 const run = (id: string, kind: string) => unpackInputs(BOT_RUNS[id]?.[kind] ?? '') ?? [];
 
 describe('Neon Jump rules', () => {
-  it('every level can be finished (normal and Gentle, every answer right or wrong, maths off) and its medals are the bot’s', () => {
+  it('every level can be finished (normal and Gentle, every answer right or wrong, maths off, kid-sized jumps) and its medals are the bot’s', () => {
     for (const def of LEVELS) {
       const course = buildCourse(def);
       const gentle = buildCourse(def, true);
@@ -46,6 +47,13 @@ describe('Neon Jump rules', () => {
       const plainSeconds = plain.state.t / 60;
       expect(course.medals, def.id).toEqual({ gold: Math.ceil(best * GOLD_SLACK), silver: Math.ceil(best * SILVER_SLACK), goldPlain: Math.ceil(plainSeconds * GOLD_SLACK), silverPlain: Math.ceil(plainSeconds * SILVER_SLACK) });
     }
+    // Every bit, chip, gear, core, floating platform and the portal is reachable with ordinary (not perfect) jumps.
+    for (const def of LEVELS) expect(kidReach(def).unreachable, `level ${def.id}`).toEqual([]);
+    // It does catch a ledge that's too high (level 4's side ledge was 7 tiles up, 3 Dec 2026) and passes one 5 up.
+    const ledge = (row: number) => ({ ...LEVELS[3], map: Array.from({ length: 14 }, (_, r) =>
+      r >= 12 ? '#'.repeat(20) : r === 11 ? '.@.............P....' : r === row ? '......===...........' : '.'.repeat(20)) });
+    expect(kidReach(ledge(5)).unreachable).toEqual([{ t: '=', c: 6, r: 5 }]);
+    expect(kidReach(ledge(7)).unreachable).toEqual([]);
     // The bot is what made those runs: playing level 1 again gives the same inputs.
     const again = botRun(buildCourse(LEVELS[0]));
     expect(again && packInputs(again.masks)).toBe(BOT_RUNS['1'].normal);
