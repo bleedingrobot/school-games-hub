@@ -1,0 +1,282 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. Christmas Spirit school quest (docs/plans/xmas-spirit/PLAN.md).",
+  "game": "xmas",
+  "filename_prefix": "xmas/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, warm glowing festive light, friendly and joyful, made for children aged 8 to 11, no text, no letters, no numbers anywhere. ",
+    "epic": "Epic collectible-card illustration, luminous painterly festive art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "plain": "Bright friendly festive Christmas game art for children, painted with rich detail and glowing colour, crisp clean edges, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/xmas",
+  "picks": "docs/xmas-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "xmas-banner",
+      "prompt": "A magical Christmas town square at twilight, a giant glowing Christmas tree covered in colourful lights in the middle, wrapped presents piled high around it, gingerbread houses with glowing windows, gentle snow falling, Santa's sleigh pulled by reindeer flying across a starry sky leaving a trail of golden sparkles, joyful and over-the-top festive, bright and cosy.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "xmas/art",
+      "file": "banner"
+    },
+    {
+      "name": "xmas-tree",
+      "prompt": "A tall magnificent Christmas tree, fully decorated, glowing coloured fairy lights, shiny red and gold baubles, gold tinsel garlands, a big shining gold star on the very top, a few wrapped presents at its base. The whole tree from star to presents. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        896,
+        1280
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "tree",
+      "max": 900
+    },
+    {
+      "name": "xmas-sleigh",
+      "prompt": "Santa Claus in his red sleigh piled with presents, pulled by two happy flying reindeer, side view facing right, magical golden sparkles trailing behind, joyful cartoon storybook style. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "sleigh",
+      "max": 900
+    },
+    {
+      "name": "xmas-bauble-toonflap",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted a cheerful round cartoon bird wearing a tiny Santa hat, flapping happily among snowflakes, on a sky-blue bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-toonflap",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-goblinstorm",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted a cheeky little green goblin wearing a Santa hat and grinning, holding a candy cane, on a deep purple bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-goblinstorm",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-archery",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted a golden arrow striking the middle of a red and white target, with a sprig of holly, on an emerald green bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-archery",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-diamond",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted a cluster of sparkling cut diamonds and rainbow gems, on a midnight blue bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-diamond",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-neonjump",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted a small friendly robot with a glowing cyan visor wearing a Santa hat, with neon circuit lines, on a dark navy bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-neonjump",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-marble",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted swirling colourful glass marbles rolling along a twisting track, on a bright orange bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-marble",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-potion",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted a round magic potion bottle bubbling with red and green sparkling bubbles, on a teal bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-potion",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-lord",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted a small friendly dragon wearing a Santa hat breathing a puff of golden sparkles, on a crimson red bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-dragon-maths",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-isles",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted little floating sky islands with tiny palm trees, waterfalls and white clouds, on a pale turquoise bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-isles",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "xmas-bauble-bonkers",
+      "prompt": "A shiny round glass Christmas bauble ornament with a small gold cap and a red ribbon loop on top, glossy reflections and a few glitter sparkles; on the bauble is painted a goofy cartoon hero swinging a giant toy hammer with a comic star-shaped burst (no words), on a hot pink bauble. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "xmas/art",
+      "file": "bauble-bonkers",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "frame-xmas-candy",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of twisted red and white striped candy canes with little sprigs of green holly and red berries. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "xmas-candy",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "frame-xmas-lights",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of a green pine garland wrapped with glowing multicoloured Christmas fairy lights and tiny red and gold baubles. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "xmas-lights",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "frame-xmas-star",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of shining gold Christmas tinsel with small golden stars, gold bells and glittering sparkles, radiant and magnificent. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "xmas-star",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "christmas-spirit-bronze",
+      "prompt": "A magnificent Christmas trophy: a sparkling Christmas tree made of radiant shining bronze metal standing on a round bronze base, a bright star on its tip, tiny glowing baubles and a bronze ribbon bow, warm bronze glow and sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "christmas-spirit-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "christmas-spirit-silver",
+      "prompt": "A magnificent Christmas trophy: a sparkling Christmas tree made of radiant shining silver metal standing on a round silver base, a bright star on its tip, tiny glowing baubles and a silver ribbon bow, a cool silver glow and glittering sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "christmas-spirit-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "christmas-spirit-gold",
+      "prompt": "A magnificent Christmas trophy: a sparkling Christmas tree made of radiant shining gold metal standing on a round gold base, a bright star on its tip, tiny glowing baubles and a gold ribbon bow, a brilliant golden aura, light rays and many glittering sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "christmas-spirit-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

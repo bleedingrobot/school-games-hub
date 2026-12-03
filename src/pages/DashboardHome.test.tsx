@@ -80,7 +80,8 @@ describe('the home page in one request', () => {
     expect(await screen.findByRole('heading', { name: /My maths$/ }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByText(/You can’t change it until it ends/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Show my path' })).not.toBeInTheDocument();
-    expect(asked()).toEqual(['rpc my_home_page']);
+    // Christmas Spirit (December 2026 only) asks for its own small card once; everything else is the one home page answer.
+    expect(asked().filter((r) => r !== 'rpc my_xmas')).toEqual(['rpc my_home_page']);
     // One settings request still serves every switch on the page.
     expect(sent.filter((s) => s === 'from app_settings')).toHaveLength(1);
     // D5: until the answers are in, grey cards hold the space; then every card arrives at once, the same as last time.

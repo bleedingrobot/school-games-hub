@@ -24,6 +24,15 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'xmas-spirit-2026-12-04',
+    date: '2026-12-04',
+    emoji: '🎄',
+    title: 'Christmas Spirit is here!',
+    text: 'Years 4–6: easy challenges in 10 games light the school’s tree and win Christmas prizes!',
+    to: '/',
+    until: '2026-12-31',
+  },
+  {
     id: 'ladder-year2-2026-12-04',
     date: '2026-12-04',
     emoji: '🧮',

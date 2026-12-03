@@ -10,7 +10,7 @@
  *   /teacher/:classId/games      Games (the Games table; /games/:gameId is a game's settings on a narrow screen)
  *   /teacher/:classId/pulse      Pulse (the whole school's use of the hub, live: every game, counts only); an admin's is under Admin
  *   /teacher/:classId/setup      Class set-up (the class's My classes panel)
- *   /teacher/admin               Admin (school admins only: Overview, Classes, Students, Teachers, New class settings, Class Live times, End of year)
+ *   /teacher/admin               Admin (school admins only: Overview, Classes, Students, Teachers, New class settings, Class Live times, School quests, End of year)
  *
  * The old addresses (/teacher, /classes, /focus?class=, /skills?class=) land on the remembered class through TeacherEntry.
  * The pages hide themselves from students, but that's only for tidiness: the database checks every action.
@@ -309,7 +309,7 @@ export function TeacherMaths() {
   );
 }
 
-/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Pulse, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), Term dates, End of year, Question feedback, Ladder timing. */
+/** /teacher/admin: school admins only (section 4.7). Its own tabs: Overview, Pulse, Classes, Students, Teachers, New class settings, Class Live times (when Class Live is on), School quests, Term dates, End of year, Question feedback, Ladder timing. */
 export function TeacherAdmin() {
   const { profile } = useAuth();
   if (profile?.school_admin !== true) {
@@ -346,6 +346,9 @@ export function TeacherAdmin() {
             Class Live times
           </NavLink>
         )}
+        <NavLink to="/teacher/admin/quests" className="teacher-subtabs__tab">
+          School quests
+        </NavLink>
         <NavLink to="/teacher/admin/terms" className="teacher-subtabs__tab">
           Term dates
         </NavLink>

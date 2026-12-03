@@ -74,6 +74,8 @@ export const TROPHY_ART: Record<string, string> = {
   // Iron Thunder (docs/iron-trophies-art/config.json).
   'iron-crown': 'iron-crown',
   'iron-wrecking-crew': 'wrecking-crew',
+  // Christmas Spirit (docs/xmas-art/config.json).
+  'xmas-spirit': 'christmas-spirit',
 };
 
 /** Each early-years game's Garden Cup is `<game>-cup`. */

@@ -13,7 +13,7 @@ export interface QuestFrame {
   colours: readonly [string, string, string];
   /** The little beads drawn around the ring. */
   bead: string;
-  /** Only won in Century Club (never offered as a quest reward). */
+  /** Only won in Century Club or Christmas Spirit (never offered as a quest reward). */
   ladderOnly?: true;
 }
 
@@ -39,8 +39,18 @@ export const CENTURY_FRAMES: readonly QuestFrame[] = [
   { id: 'century-diamond', name: 'Diamond Ladder', emoji: '💎', colours: ['#ffffff', '#9fe8ff', '#7a5cff'], bead: '#ff9ff3', ladderOnly: true },
 ];
 
+/**
+ * Christmas Spirit frames (docs/plans/xmas-spirit/PLAN.md): won for Christmas challenges in December 2026, never from a quest.
+ * Mirrored in xmas_frame_ids() in supabase/migrations/20261204071553_xmas_spirit.sql (a test checks they match).
+ */
+export const XMAS_FRAMES: readonly QuestFrame[] = [
+  { id: 'xmas-candy', name: 'Candy Cane', emoji: '🍭', colours: ['#ffffff', '#e8302f', '#8a1010'], bead: '#3fae49', ladderOnly: true },
+  { id: 'xmas-lights', name: 'Christmas Lights', emoji: '🎄', colours: ['#7fe08a', '#1f8a3a', '#0b3d1a'], bead: '#ffd84a', ladderOnly: true },
+  { id: 'xmas-star', name: 'Golden Star', emoji: '🌟', colours: ['#fff6b0', '#f2c21b', '#9a6a00'], bead: '#ff4a4a', ladderOnly: true },
+];
+
 /** Every frame a pupil can own and wear. */
-export const ALL_FRAMES: readonly QuestFrame[] = [...QUEST_FRAMES, ...CENTURY_FRAMES];
+export const ALL_FRAMES: readonly QuestFrame[] = [...QUEST_FRAMES, ...CENTURY_FRAMES, ...XMAS_FRAMES];
 
 const BY_ID = new Map(ALL_FRAMES.map((f) => [f.id, f]));
 
