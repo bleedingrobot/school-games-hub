@@ -134,9 +134,14 @@ describe('The Star Forge (S.4)', () => {
     await screen.findByRole('heading', { name: 'Quests' });
     expect(document.querySelector('.stq-board')).toBeTruthy();
     expect(screen.queryByText('📖 Quest stories')).toBeNull();
-    // R.2: quests 6 to 10 wait under "More quests" till the first five are done.
+    // R.2: quests 6 to 10 wait under "More quests" till the first five are done. Drop-downs keep the tab short: a set
+    // with nothing to do yet starts closed, shows only its next locked quest, and counts the rest.
     expect(screen.getByText('✨ More quests')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Quest 10' })).toBeTruthy();
+    expect((screen.getByText('✨ More quests').closest('details') as HTMLDetailsElement).open).toBe(false);
+    expect((screen.getByText('⭐ First quests').closest('details') as HTMLDetailsElement).open).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Quest 6' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Quest 10' })).toBeNull();
+    expect(screen.getAllByText('🔒 4 more after that')).toHaveLength(2);
     expect(screen.getByText('Finish the first five quests to open this one.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Take quest' }));
     const book = await screen.findByRole('dialog', { name: "Grandma Zuzu's Big Party" });
@@ -252,6 +257,10 @@ describe('The Star Forge (S.4)', () => {
       const open = (id: string, extra = {}) => render(<QuestsPanel galaxy={g} t={t} quests={{ open: id, done: [], finished: ten, lastDay: 9, ...extra }} busy={false} onQuest={vi.fn()} onTab={vi.fn()} onShowMap={vi.fn()} />);
       open('burrow', { crates: 31, moved: 10, carried: 0 });
       expect(screen.getByText('🌟 Hero quests')).toBeTruthy();
+      // Finished sets fold shut with a ✓ All done count; the set holding the quest now stays open.
+      expect((screen.getByText('✨ More quests').closest('details') as HTMLDetailsElement).open).toBe(false);
+      expect(screen.getAllByText('✓ All done')).toHaveLength(2);
+      expect((screen.getByText('🌟 Hero quests').closest('details') as HTMLDetailsElement).open).toBe(true);
       expect(screen.getByText(/📦 10 of 31 moved/)).toBeTruthy();
       cleanup();
       open('marlo', { profit: 120, small: true });

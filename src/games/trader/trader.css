@@ -881,6 +881,20 @@
 .stq-more { margin-top: 14px; padding-top: 10px; border-top: 2px dashed rgba(253, 224, 71, 0.4); }
 .stq-more__h { margin: 0; color: var(--st-gold); text-shadow: 0 0 12px rgba(253, 224, 71, 0.6); }
 .stq-more__sub { margin: 2px 0 8px; }
+/* Drop-down sections: the Quests tab stays short (finished quests and sets fold away). */
+.stq-fold > .stq-fold__sum { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; padding: 6px 4px; border-radius: 10px; min-height: 44px; }
+.stq-fold > .stq-fold__sum::-webkit-details-marker { display: none; }
+.stq-fold > .stq-fold__sum::before { content: '▸'; flex: none; color: var(--st-gold); transition: transform 0.15s; }
+.stq-fold[open] > .stq-fold__sum::before { transform: rotate(90deg); }
+.stq-fold > .stq-fold__sum:hover, .stq-fold > .stq-fold__sum:focus-visible { background: rgba(255, 255, 255, 0.06); }
+.stq-fold__h { margin: 0; }
+.stq-more > .stq-fold__sum .stq-fold__h { color: var(--st-gold); text-shadow: 0 0 12px rgba(253, 224, 71, 0.6); }
+.stq-fold__count { margin-left: auto; padding: 1px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.stq-fold--done > .stq-fold__sum .stq-fold__count { background: rgba(74, 222, 128, 0.2); color: #86efac; }
+.stq-fold__more { margin: 6px 0 0 4px; font-size: 0.9rem; }
+.stq-fold--inner { margin-top: 8px; }
+.stq-fold--inner > .stq-fold__sum .stq-fold__h { font-size: 0.95rem; color: #86efac; }
+.st-root--still .stq-fold__sum::before { transition: none; }
 .stq-tank { color: #fde68a; }
 .stq-race { margin: 6px 0 10px; padding: 8px 12px; border-radius: 12px; border: 2px solid #38bdf8; background: linear-gradient(90deg, rgba(8, 40, 64, 0.8), rgba(30, 20, 70, 0.8)); }
 .stq-race p { margin: 2px 0; }

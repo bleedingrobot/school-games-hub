@@ -2,7 +2,7 @@
  * The Quests tab (docs/plans/trader-quests/PLAN.md, Q.2): five quest cards with each giver's painted face, and the open
  * quest's steps as a checklist that says exactly where to go. The server decides everything; this only shows it.
  */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { GOODS } from '../../../shared/trader/config';
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
 import { allQuestsDone, FIRST_SET, FLOAT_JUMP, HERO_SET, SECOND_SET, hasSmallOrder, isSmallShip, jobId, jobIndex, jobPay, NAVY_LASER, nearestSellers, nextQuest, openQuestView, questReward, FIRST_QUESTS, QUESTS, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
@@ -85,8 +85,9 @@ export function QuestsPanel({ galaxy, t, quests, keepsakes = [], allQuests = fal
   const shelf = QUESTS.filter((c) => QUEST_STORIES[c.id] && (quests?.finished.includes(c.id) || quests?.open === c.id));
   const firstDone = FIRST_SET.every((id) => quests?.finished.includes(id));
   const tenDone = TEN_QUESTS.every((c) => quests?.finished.includes(c.id));
+  const statusOf = (quest: QuestConfig) => questStatus(quest, quests, t.day, allQuests);
   const card = (quest: QuestConfig, n: number) => {
-    const status = questStatus(quest, quests, t.day, allQuests);
+    const status = statusOf(quest);
     const reward = status === 'open' && view ? view.reward : questReward(quest, hasSmallOrder(quest) ? isSmallShip(t) : undefined);
     // Chef Gorbo pays a set 400 on top of what he pays for the goods; Dr Nettle pays for the goods only.
     const pay = quest.id === 'nettle' ? `pays ${cr(reward)} for the goods` : quest.reward > 0 && reward > quest.reward ? `${cr(quest.reward)} + what he pays for the goods (${cr(reward - quest.reward)})` : `${cr(reward)} reward`;
@@ -122,22 +123,13 @@ export function QuestsPanel({ galaxy, t, quests, keepsakes = [], allQuests = fal
       <h2 id="stq-h" className="st-h">Quests</h2>
       <p className="st-sub">Help the people of the galaxy and earn credits. {allQuests ? <strong>Teacher: every quest is open to try, in any order.</strong> : "One quest at a time; a new one opens each day after you finish one."} {done > 0 && <strong>{done} of {QUESTS.length} done.</strong>}</p>
       {view && <Checklist galaxy={galaxy} t={t} float={quests?.float} quest={view.quest} reward={view.reward} steps={view.steps} busy={busy} showXY={showXY} shown={shown} onQuest={onQuest} onTab={onTab} onShowMap={onShowMap} onReveal={onReveal} />}
-      <ul className="stq-list">{FIRST_QUESTS.map((quest, i) => card(quest, i + 1))}</ul>
-      <div className="stq-more" aria-labelledby="stq-more-h">
-        <h3 id="stq-more-h" className="st-h3 stq-more__h">✨ More quests</h3>
-        <p className="st-soft stq-more__sub">Bigger adventures for bigger rewards. They open one a day after the first five.</p>
-        <ul className="stq-list">{MORE_QUESTS.map((quest, i) => card(quest, FIRST_QUESTS.length + i + 1))}</ul>
-      </div>
-      <div className="stq-more stq-hero" aria-labelledby="stq-hero-h">
-        <h3 id="stq-hero-h" className="st-h3 stq-more__h">🌟 Hero quests</h3>
-        <p className="st-soft stq-more__sub">The biggest adventures in the galaxy. They open one a day after the first ten.</p>
-        <ul className="stq-list">{HERO_QUESTS.map((quest, i) => card(quest, TEN_QUESTS.length + i + 1))}</ul>
-      </div>
+      <QuestSet title="⭐ First quests" sub="Start here: five quests to learn the galaxy." list={FIRST_QUESTS} from={1} statusOf={statusOf} card={card} />
+      <QuestSet title="✨ More quests" sub="Bigger adventures for bigger rewards. They open one a day after the first five." list={MORE_QUESTS} from={FIRST_QUESTS.length + 1} statusOf={statusOf} card={card} />
+      <QuestSet title="🌟 Hero quests" sub="The biggest adventures in the galaxy. They open one a day after the first ten." list={HERO_QUESTS} from={TEN_QUESTS.length + 1} statusOf={statusOf} card={card} hero />
       {allQuestsDone(quests) && <Jobs galaxy={galaxy} t={t} quests={quests!} busy={busy} showXY={showXY} onQuest={onQuest} onShowMap={onShowMap} />}
       <QuestLog keepsakes={keepsakes} />
       {onStory && shelf.length > 0 && (
-        <div className="stq-shelf" aria-labelledby="stq-shelf-h">
-          <h3 id="stq-shelf-h" className="st-h3">📖 Quest stories</h3>
+        <Fold className="stq-shelf" title="📖 Quest stories" count={`${shelf.length}`}>
           <ul className="stq-shelf__list">
             {shelf.map((c) => {
               const whole = !!quests?.finished.includes(c.id);
@@ -152,7 +144,7 @@ export function QuestsPanel({ galaxy, t, quests, keepsakes = [], allQuests = fal
               );
             })}
           </ul>
-        </div>
+        </Fold>
       )}
     </section>
   );
@@ -216,6 +208,54 @@ function Jobs({ galaxy, t, quests, busy, showXY, onQuest, onShowMap }: { galaxy:
   );
 }
 
+/** A drop-down section of the Quests tab: closed sections keep the long tab short. */
+function Fold({ title, count, open = false, className = '', children }: { title: string; count?: string; open?: boolean; className?: string; children: ReactNode }) {
+  const [isOpen, setOpen] = useState(open);
+  // A section that now holds the quest to do (the next set unlocked) opens itself; closing stays the player's choice.
+  const [was, setWas] = useState(open);
+  if (open !== was) { setWas(open); if (open) setOpen(true); }
+  return (
+    <details className={`stq-fold ${className}`} open={isOpen} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="stq-fold__sum">
+        <span className="st-h3 stq-fold__h">{title}</span>
+        {count && <span className="stq-fold__count">{count}</span>}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+/**
+ * One quest set (first five, More, Hero) as a drop-down: open while it holds the quest to do now, closed once all done or
+ * still all locked. Inside, finished quests fold away under their own drop-down and only the next locked one shows.
+ */
+function QuestSet({ title, sub, list, from, statusOf, card, hero = false }: { title: string; sub: string; list: readonly QuestConfig[]; from: number; statusOf: (q: QuestConfig) => QuestStatus; card: (q: QuestConfig, n: number) => ReactNode; hero?: boolean }) {
+  const rows = list.map((quest, i) => ({ quest, n: from + i, status: statusOf(quest) }));
+  const done = rows.filter((r) => r.status === 'done');
+  const live = rows.filter((r) => r.status !== 'done' && r.status !== 'locked');
+  const locked = rows.filter((r) => r.status === 'locked');
+  const allDone = done.length === rows.length;
+  const count = allDone ? '✓ All done' : `${done.length} of ${rows.length} done`;
+  return (
+    <Fold className={`stq-more${hero ? ' stq-hero' : ''}${allDone ? ' stq-fold--done' : ''}`} title={title} count={count} open={live.length > 0}>
+      <p className="st-soft stq-more__sub">{sub}</p>
+      {(live.length > 0 || locked.length > 0) && (
+        <ul className="stq-list">
+          {live.map((r) => card(r.quest, r.n))}
+          {locked.slice(0, 1).map((r) => card(r.quest, r.n))}
+        </ul>
+      )}
+      {locked.length > 1 && <p className="st-soft stq-fold__more">🔒 {locked.length - 1} more after that</p>}
+      {done.length > 0 && !allDone && (
+        <Fold className="stq-fold--inner" title={`✓ Finished quests`} count={`${done.length}`}>
+          <ul className="stq-list">{done.map((r) => card(r.quest, r.n))}</ul>
+        </Fold>
+      )}
+      {allDone && <ul className="stq-list">{done.map((r) => card(r.quest, r.n))}</ul>}
+    </Fold>
+  );
+}
+
 /** The Quest Log: a keepsake for each quest ever finished (kept through a New Season), the Star Quest Master line for
  * the first five and the Star Quest Legend line for all ten. */
 export function QuestLog({ keepsakes }: { keepsakes: string[] }) {
@@ -238,8 +278,7 @@ export function QuestLog({ keepsakes }: { keepsakes: string[] }) {
     </ul>
   );
   return (
-    <div className="stq-log" aria-labelledby="stq-log-h">
-      <h3 id="stq-log-h" className="st-h3">🎒 Quest Log</h3>
+    <Fold className="stq-log" title="🎒 Quest Log" count={`${QUESTS.filter((q) => keepsakes.includes(q.id)).length} of ${QUESTS.length}`}>
       <p className="st-soft stq-log__sub">A keepsake for each quest you finish. You keep them, even after a New Season.</p>
       {row(FIRST_QUESTS)}
       {master && (
@@ -263,7 +302,7 @@ export function QuestLog({ keepsakes }: { keepsakes: string[] }) {
           <span><strong>🌟 Star Quest Hero!</strong> You finished all fifteen quests. Your trophy is on your profile, and the Golden Comet is in your Star Forge.</span>
         </p>
       )}
-    </div>
+    </Fold>
   );
 }
 
