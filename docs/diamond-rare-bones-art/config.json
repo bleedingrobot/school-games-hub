@@ -1,0 +1,110 @@
+{
+  "game": "diamond-rare-bones",
+  "filename_prefix": "diamond-rare-bones/img",
+  "style": "story",
+  "seed_by": "name",
+  "styles": {
+    "story": "Rich storybook game painting, warm glowing light, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, no text, no letters. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-rare-bones",
+  "picks": "docs/diamond-rare-bones-art/picks.json",
+  "art_dir": "src/games/diamond/art/paint",
+  "pictures": [
+    {
+      "name": "find-moaEgg",
+      "prompt": "One huge pale cream fossil egg, oval and speckled with tiny brown spots, with a few fine cracks and specks of dirt. Only the egg, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "moaEgg",
+      "max": 256
+    },
+    {
+      "name": "find-footprint",
+      "prompt": "One flat grey rock slab seen from straight above, with a giant fossil dinosaur footprint shaped like a big trident or arrow: only three long narrow pointed toes, one pointing straight ahead and one on each side at an angle, all joined at the back in a small point. Exactly three toes, nothing else in the print. Only the rock slab, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "footprint",
+      "max": 256
+    },
+    {
+      "name": "find-trilobite",
+      "prompt": "One flat fossil trilobite pressed into a small round grey stone, seen from straight above: a half-moon head shield with two little eyes, then a long body of thin curved ribbed segments with a raised ridge down the middle, tapering to a small tail, grey stone colour, like an ancient flat sea bug. Only the fossil stone, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "trilobite",
+      "max": 256
+    },
+    {
+      "name": "find-amberMosquito",
+      "prompt": "One glowing piece of honey-orange amber, smooth and see-through, with a tiny mosquito trapped inside it. Only the amber, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "amberMosquito",
+      "max": 256
+    },
+    {
+      "name": "find-raptorClaw",
+      "prompt": "One large curved fossil dinosaur claw, sharp and hooked like a sickle, cream and dark brown bone. Only the claw, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "raptorClaw",
+      "max": 256
+    },
+    {
+      "name": "find-pteroSkull",
+      "prompt": "One fossil skull of a pteranodon seen from the side: a very long thin pointed toothless beak like a stork's, one long thin bony crest sweeping straight backwards from the back of the head, a big round eye hole, cream and brown bone. Just the skull, no neck, no spine, no horns. Only the skull, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "pteroSkull",
+      "max": 256
+    },
+    {
+      "name": "find-crystalFern",
+      "prompt": "One fern leaf fossil turned to sparkling pale blue and violet crystal, every little leaflet glittering, set in a thin slice of stone. Only the fossil, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "crystalFern",
+      "max": 256
+    },
+    {
+      "name": "find-lilyWhite",
+      "prompt": "One perfect pure white bone glowing softly with a pale silvery-white light, smooth and shining like moonlight, with a faint shimmer around it. Only the bone, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fossils",
+      "file": "lilyWhite",
+      "max": 256
+    }
+  ]
+}

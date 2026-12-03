@@ -23,9 +23,13 @@ play screen, the one-off teacher pages.
 ## Status
 
 - 1: LIVE 4 Dec 2026 NZ (PR #1173).
-- 2: PR open. `shared/classlive/question.ts` (the rules) and `src/games/classlive/liveQuestion.ts` (`useLiveQuestion`) hold
+- 2: LIVE 4 Dec 2026 NZ (PR #1178). `shared/classlive/question.ts` (the rules) and `src/games/classlive/liveQuestion.ts` (`useLiveQuestion`) hold
   the box for Ghost Tag, Floor is Lava, Four Corners, Shark Bay, Musical Thrones, Colour Clash and Toon Flap Relay; Glitches
   keeps its own box (#1114) on the same rules. The station games (Real-life Four Corners / Maths Mingle, Rocket Relay, Heads
   Up, Stand Up If, Mystery Mural, Serpent) take turns on a shared iPad or answer in a card with no joystick, and already
   reset themselves; left as they are.
   Guide note: a new Class Live pad holds its question with `useLiveQuestion`, never its own `useState`.
+- 3: PR open. `src/lib/audio.ts` (`sharedAudio()`): one Web Audio player for every game's made-in-the-browser sounds, woken
+  on each use and on the first tap or key. sounds.ts, Toon Flap's Christmas beat, Circuit, Iron Thunder, Smash Quest,
+  Showdown and Class Live use it. (classlive/jailStage.ts is a page of its own and keeps its own.)
+  Guide note: never `new AudioContext()` in a game; use `sharedAudio()`.

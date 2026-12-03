@@ -8,12 +8,13 @@ import {
   REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, BEDS, LAST_BED, LAST_CAVERN, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
 } from '../../../shared/diamond/config';
 import { SHINY_CHANCE, TIER_RULES, digTierOf, goalWords } from '../../../shared/diamond/caverns';
-import { AMMONITE, AMMONITE_CHANCE, BONE_COUNT, SKELETONS, bedGoalWords, fractionWords, parseBone } from '../../../shared/diamond/fossils';
+import { AMMONITE, AMMONITE_CHANCE, BONE_COUNT, FIND_TIER_NAMES, RARE_FINDS, SKELETONS, bedGoalWords, findOf, fractionWords, parseBone } from '../../../shared/diamond/fossils';
 import { boostPrice, digOpen, fossilOpen, type Player } from '../../../shared/diamond/progress';
 import { TIER_COLOUR, monsterName, monsterUrl } from './art/monsters';
 import { MonsterBook } from './MonsterBook';
 import { FossilMuseum } from './FossilMuseum';
-import { FOSSIL_TIER_COLOUR, drawAmmoniteShape, drawBoneShape } from './art/fossils';
+import { RareBoneBook } from './RareBoneBook';
+import { FIND_TIER_COLOUR, FOSSIL_TIER_COLOUR, drawAmmoniteShape, drawBoneShape, drawFind } from './art/fossils';
 import { levelName as nameOfLevel } from './levelNames';
 import { itemOf } from '../../../shared/diamond/workshop';
 import { drawGem, drawRareAura, GEM_LOOK } from './art/draw';
@@ -50,7 +51,7 @@ const sharePercent = Math.round(REPLAY_COIN_SHARE * 100);
 
 // ————————————————————————————————————— Level end —————————————————————————————————————
 
-export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, againLabel }: {
+export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, onFindBook, againLabel }: {
   ended: Ended;
   unlimited?: boolean;
   double?: boolean;
@@ -59,6 +60,8 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   onMap: () => void;
   /** Open the Fossil Museum (to fit new bones). */
   onMuseum?: () => void;
+  /** Open the Rare Bone Book (to see new finds). */
+  onFindBook?: () => void;
   againLabel: string;
 }) {
   const r = ended.result;
@@ -74,6 +77,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   const bed = spec.bed;
   const name = nameOfLevel(r.level);
   const newBones = ended.newBones ?? [];
+  const newFinds = ended.newFinds ?? [];
   const dug = r.fossils ?? [];
   const title = r.level === LAST_LEVEL && r.diamond ? 'You found the Heart Diamond!' : r.passed ? `${name} passed!` : 'So close!';
   const newPages = new Set(ended.newMonsters ?? []);
@@ -110,6 +114,17 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
           {dug.length === 0 ? <p>No fossils this time.</p> : (
             <ul className="dd-mb-caught">
               {dug.map((d, i) => {
+                const find = findOf(d.bone);
+                if (find) {
+                  return (
+                    <li key={i} className={newFinds.includes(d.bone) ? 'is-new' : ''} style={{ ['--tier' as string]: FIND_TIER_COLOUR[find.tier] }}>
+                      <Sprite size={56} draw={(c, t) => drawFind(c, find.id, 50, 50, 28, t, true)} />
+                      <span className="dd-mb-caught__name">{find.name}</span>
+                      <span className="dd-small">{FIND_TIER_NAMES[find.tier]} find</span>
+                      {newFinds.includes(d.bone) && <span className="dd-chip dd-chip--gold">New!</span>}
+                    </li>
+                  );
+                }
                 const p = parseBone(d.bone);
                 const isNew = newBones.includes(d.bone) && !dug.slice(0, i).some((o) => o.bone === d.bone);
                 return (
@@ -131,6 +146,12 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
                 );
               })}
             </ul>
+          )}
+          {newFinds.map((id) => <p key={id} className="dd-earned" role="status">New in your Rare Bone Book: <strong>{findOf(id)?.name}</strong>!</p>)}
+          {newFinds.length > 0 && onFindBook && (
+            <div className="dd-row">
+              <button type="button" className="button button--play dd-btn" onClick={onFindBook}>Open the Rare Bone Book</button>
+            </div>
           )}
           {newBones.length > 0 && onMuseum && (
             <div className="dd-row">
@@ -288,7 +309,7 @@ export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, can
 
 const prettyDate = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export type BookTab = 'gems' | 'monsters' | 'fossils';
+export type BookTab = 'gems' | 'monsters' | 'fossils' | 'finds';
 
 export function GemBook({ player, backend, onPlayer, onBack, onNoteSeen, start }: {
   player: Player;
@@ -315,6 +336,14 @@ export function GemBook({ player, backend, onPlayer, onBack, onNoteSeen, start }
       </Page>
     );
   }
+  if (tabs && tab === 'finds') {
+    return (
+      <Page id="dd-book-title" title="Rare Bone Book" onBack={onBack}>
+        {tabs}
+        <RareBoneBook player={player} />
+      </Page>
+    );
+  }
   if (tabs && tab === 'monsters') {
     return (
       <Page id="dd-book-title" title="Monster Book" onBack={onBack}>
@@ -330,7 +359,7 @@ function BookTabs({ tab, monsters, fossils, onPick }: { tab: BookTab; monsters: 
   const list = [
     { id: 'gems' as const, name: 'Gem Book', about: 'Gems and rare gems' },
     ...(monsters ? [{ id: 'monsters' as const, name: 'Monster Book', about: 'Monsters from the Monster Dig' }] : []),
-    ...(fossils ? [{ id: 'fossils' as const, name: 'Fossil Museum', about: 'Bones from the Fossil Dig' }] : []),
+    ...(fossils ? [{ id: 'fossils' as const, name: 'Fossil Museum', about: 'Bones from the Fossil Dig' }, { id: 'finds' as const, name: 'Rare Bone Book', about: 'Rare finds from the beds' }] : []),
   ];
   return (
     <div className="dd-shoptabs" role="tablist" aria-label="Which book">
@@ -519,6 +548,8 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
         <p>Pass the last cavern ({levelSpec(LAST_CAVERN).place}) and a new dig opens below it, for good: {BEDS.length} fossil beds, from {BEDS[0].place} to {BEDS[BEDS.length - 1].place}. Fossil bones are buried like gems. Each bed has a goal, like “{bedGoalWords(BEDS[0].bed!.goal)}”. Grab a bone and it may crack. A Hold on! question comes up from your own maths: get it right and the bone comes up; get it wrong and it drops deeper, where you can grab it again.</p>
         <p>Every bone is a <strong>fraction of a skeleton</strong>. The Moa has 2 bones (halves) and the T. rex has 8 (eighths). Bring up a new bone and it waits in the <strong>Fossil Museum</strong> (in Books, on the map). Press <strong>Fit it on!</strong> and you get one short Fit the bone fraction question, the first time each bone goes on. A wrong answer still puts the bone on, and a right one earns a ⭐. A skeleton is finished when its bones make one whole. There are {SKELETONS.length} skeletons and {BONE_COUNT} bones in all, and some skeletons are found in New Zealand.</p>
         <p>One fossil spot in {Math.round(1 / AMMONITE_CHANCE)} holds a shiny <strong>Golden Ammonite</strong>. Spare copies of a bone go in the <strong>Bone Box</strong>: swap 2 spare copies for a bone you’re missing. In the beds the Shop also sells the Fossil Brush and the Dig Map. One new bed a day, and passed beds are always open to replay.</p>
+        <h3 className="dd-h3">The Rare Bone Book</h3>
+        <p>Now and then a go in the fossil beds buries a <strong>rare find</strong>, like a Moa Egg or a Raptor Claw. It isn’t a skeleton bone. It’s buried deep, and it can crack like a rare bone. There are {RARE_FINDS.length} to find, from Uncommon to Legendary, and the rarest is the <strong>Lily White Bone</strong>: 1 go in {RARE_FINDS[RARE_FINDS.length - 1].oneIn}. Each find you dig up goes in your <strong>Rare Bone Book</strong> (in Books, on the map), kept for good. Every page shows its chance as a percentage, a fraction and “1 in …”, and how many you’d expect by now from the goes you’ve dug.</p>
         <h3 className="dd-h3">One new level a day</h3>
         <p>You can try today’s new level as many times as you like. Once you pass it, the next level opens tomorrow. Levels you’ve passed are always open to replay. Some days your teacher may give unlimited new levels.</p>
         <h3 className="dd-h3">Stars and coins</h3>

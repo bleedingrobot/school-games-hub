@@ -9,7 +9,7 @@ import {
   type DigTier, type GemId, type RareId, type BoostId,
 } from './config';
 import { TIER_RULES, rollMonster } from './caverns';
-import { AMMONITE, FOSSIL_MIN_Y, MEGALODON_DEEP, boneId, fossilRule, rollFossil, type Fossil } from './fossils';
+import { AMMONITE, FIND_AS_FOSSIL, FOSSIL_MIN_Y, MEGALODON_DEEP, boneId, fossilRule, rareFindFor, rollFossil, type Fossil } from './fossils';
 import { STREAM, makeRandom, mixSeed, type Random } from './random';
 
 export type SackPrize = { coins: number } | { seconds: number } | { boost: BoostId };
@@ -334,6 +334,22 @@ function addFossils(things: Thing[], level: number, seed: number): Thing[] {
   return out;
 }
 
+/**
+ * Buries the go's Rare Bone Book find (if one turned up), deep and clear of everything else, after the fossils and from
+ * its own random stream, so the rest of the field is exactly as it was before the book.
+ */
+function addRareFind(things: Thing[], level: number, seed: number): Thing[] {
+  if (!levelSpec(level).bed) return things;
+  const rng = makeRandom(mixSeed(seed, STREAM.rareFind));
+  const find = rareFindFor(rng.fraction(), level);
+  if (!find) return things;
+  const fossil: Fossil = { bone: find.id, tier: FIND_AS_FOSSIL[find.tier], find: true };
+  const r = find.r;
+  const bottom = FIELD_H - r - 6;
+  const at = spot(rng, things, r, find.minY, bottom, null) ?? spot(rng, things, r, 380, bottom, null);
+  return at ? [...things, { id: things.length, kind: 'fossil', fossil, ...at, r }] : things;
+}
+
 /** The field for a level from its seed. Tries the next seed in line until every gem fits and the level can be passed. */
 export function makeField(level: number, seed: number, lure = false): Thing[] {
   let things: Thing[] = [];
@@ -341,8 +357,11 @@ export function makeField(level: number, seed: number, lure = false): Thing[] {
     things = buildField(level, makeRandom(mixSeed(seed, STREAM.field + attempt)));
     if (fieldOk(level, things)) break;
   }
-  return addFossils(addMonsters(addRare(things, seed), level, seed, lure), level, seed);
+  return addRareFind(addFossils(addMonsters(addRare(things, seed), level, seed, lure), level, seed), level, seed);
 }
+
+/** The Rare Bone Book find buried in a field, if there is one. */
+export const findIn = (things: readonly Thing[]): Thing | undefined => things.find((t) => t.kind === 'fossil' && t.fossil?.find);
 
 /** The fossils buried in a field. */
 export const fossilsIn = (things: readonly Thing[]): Thing[] => things.filter((t) => t.kind === 'fossil');

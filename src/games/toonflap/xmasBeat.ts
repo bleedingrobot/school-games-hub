@@ -4,6 +4,7 @@
  * tune with a beat, and the screen pulses on it, so a good dash plays the whole tune. Looks and sound only: the course,
  * the physics and the server's replay are exactly Sky Dash's.
  */
+import { sharedAudio } from '../../lib/audio';
 import { SEASONAL_LEVELS, inSeason } from '../../../shared/toonflap/levels';
 
 /** Is it Sky Dash Christmas time (Christmas Coast's months) on NZ day `today`? */
@@ -49,7 +50,8 @@ function bells(at: number, volume: number) {
 /** The beat for wall number `wall` (1, 2, …): a bell note of the tune, a low thump and sleigh bells. */
 export function playBeat(wall: number): void {
   try {
-    context ??= new AudioContext();
+    context = sharedAudio();
+    if (!context) return;
     const now = context.currentTime;
     const semi = TUNE[(wall - 1) % TUNE.length];
     note(semi, now, 0.5, 0.16, 'sine');

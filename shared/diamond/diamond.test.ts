@@ -5,7 +5,8 @@ import { levelKinds, levelResult, playLevel, starterLevel, startLevel, step } fr
 import { makeField, rareFor, rareIn } from './field';
 import { DIG_MONSTERS, rollMonster, tierChances } from './caverns';
 import { applyResult, canStart, digOpen, fossilOpen, measures, newPlayer, newSeason, takeBoosts, type Player } from './progress';
-import { ALL_BONES, AMMONITE, BONE_COUNT, bedGoalMet, fitQuestion, fractionWords, parseBone } from './fossils';
+import { ALL_BONES, AMMONITE, BONE_COUNT, LILY_WHITE, RARE_FINDS, bedGoalMet, chanceWords, expectedFinds, findOf, fitQuestion, fractionWords, parseBone, rareFindFor } from './fossils';
+import { newFieldAfter } from './server';
 import { makeRandom } from './random';
 
 const steady = { wobble: 4, choice: 3, maths: 0.6 };
@@ -247,12 +248,29 @@ function fossilDigChecks() {
       const bed = levelSpec(level).bed!;
       // Fossils come from their own stream: the rest of the field is the same as with none.
       expect(field.filter((t) => t.kind !== 'fossil').length).toBeGreaterThan(0);
-      expect(field.filter((t) => t.kind === 'fossil').length).toBe(bed.fossils + (bed.goal.megalodon ? 1 : 0));
+      expect(field.filter((t) => t.kind === 'fossil' && !t.fossil?.find).length).toBe(bed.fossils + (bed.goal.megalodon ? 1 : 0));
       if (bed.goal.megalodon) expect(field.some((t) => t.fossil?.deep && t.fossil.bone.startsWith('megalodon-'))).toBe(true);
       if (bed.goal.atLeast) expect(field.some((t) => t.fossil && t.fossil.bone !== AMMONITE && FOSSIL_TIERS.indexOf(t.fossil.tier) >= FOSSIL_TIERS.indexOf(bed.goal.atLeast!))).toBe(true);
       // Only skeletons that live this deep turn up.
-      for (const t of field) if (t.fossil && t.fossil.bone !== AMMONITE) expect(parseBone(t.fossil.bone)!.skeleton.from).toBeLessThanOrEqual(level);
+      for (const t of field) if (t.fossil && t.fossil.bone !== AMMONITE && !t.fossil.find) expect(parseBone(t.fossil.bone)!.skeleton.from).toBeLessThanOrEqual(level);
+      // At most one Rare Bone Book find, never one too deep for this bed, and the field without it is the field before the book.
+      const finds = field.filter((t) => t.fossil?.find);
+      expect(finds.length).toBeLessThanOrEqual(1);
+      for (const t of finds) expect(findOf(t.fossil!.bone)!.from).toBeLessThanOrEqual(level);
     }
+    // Rare finds: chances add to 26%, each turns up about as often as its page says, only from its bed down.
+    expect(RARE_FINDS.reduce((n, f) => n + f.chance, 0)).toBeCloseTo(0.26);
+    for (const f of RARE_FINDS) expect(Math.abs(1 / f.chance - f.oneIn)).toBeLessThan(1);
+    const seen: Record<string, number> = {};
+    for (let i = 0; i < 4000; i++) { const f = rareFindFor(makeRandom(i).fraction(), LAST_BED); if (f) seen[f.id] = (seen[f.id] ?? 0) + 1; }
+    expect(seen.moaEgg / 4000).toBeGreaterThan(0.06);
+    expect(seen.moaEgg / 4000).toBeLessThan(0.1);
+    expect(rareFindFor(0.001, FIRST_BED)).toBeNull(); // the Lily White Bone's slice, too shallow
+    expect(rareFindFor(0.001, LAST_BED)!.id).toBe(LILY_WHITE);
+    expect(newFieldAfter({ passed: false, caught: {}, monsters: [], fossils: [{ bone: 'trilobite' }] })).toBe(true);
+    expect(newFieldAfter({ passed: false, caught: {}, monsters: [], fossils: [{ bone: 'moa-1' }] })).toBe(false);
+    expect(chanceWords(findOf('moaEgg')!)).toBe('8% = 8/100 ≈ 1 in 12 goes');
+    expect(chanceWords(findOf(LILY_WHITE)!)).toBe('0.5% = 5/1000 ≈ 1 in 200 goes');
     expect(BONE_COUNT).toBe(73);
     expect(bedGoalMet({ count: 2, skeletons: 2 }, [{ bone: 'moa-1' }, { bone: 'moa-2' }])).toBe(false);
     expect(bedGoalMet({ count: 2, skeletons: 2 }, [{ bone: 'moa-1' }, { bone: 'haast-2' }])).toBe(true);
@@ -273,11 +291,18 @@ function fossilDigChecks() {
 
     // Bones fill the Museum (kept for good), a Golden Ammonite counts on its own, and the first fossil gives points.
     const tomorrow = new Date('2026-12-08T00:00:00+13:00');
-    const dug = { ...playLevel({ level: FIRST_BED, seed: 3, drops: [] }), passed: true, stars: 1 as const, fossils: [{ bone: 'moa-1' }, { bone: 'moa-1' }, { bone: AMMONITE }] };
+    const dug = { ...playLevel({ level: FIRST_BED, seed: 3, drops: [] }), passed: true, stars: 1 as const, fossils: [{ bone: 'moa-1' }, { bone: 'moa-1' }, { bone: AMMONITE }, { bone: 'moaEgg' }] };
     const a = applyResult(p, dug, tomorrow);
     expect(a.newBones).toEqual(['moa-1']);
     expect(a.player.lifetime.fossils!['moa-1']).toEqual({ count: 2, first: '2026-12-08' });
     expect(a.player.lifetime.ammonites).toBe(1);
+    // A rare find fills its Rare Bone Book page (not the Museum), and bed goes are counted for the "you'd expect" line.
+    expect(a.newFinds).toEqual(['moaEgg']);
+    expect(a.player.lifetime.finds!.moaEgg).toEqual({ count: 1, first: '2026-12-08' });
+    expect(a.player.lifetime.bedGoes![0]).toBe(1);
+    expect(expectedFinds(findOf('moaEgg')!, [25])).toBeCloseTo(2);
+    expect(expectedFinds(findOf('raptorClaw')!, [25, 0, 0, 0, 50])).toBeCloseTo(1);
+    expect(measures(newSeason(a.player)).diamond_find_kinds).toBe(1);
     expect(a.player.beds!.deepest).toBe(1);
     expect(a.points).toBe(2 + 1 + 3);
     expect(measures(a.player).diamond_fossil_half).toBe(1);
