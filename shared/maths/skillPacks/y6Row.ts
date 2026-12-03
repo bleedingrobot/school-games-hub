@@ -14,6 +14,6 @@ export interface Y6Row {
   /** The ladder skill this one goes straight after: an older skill, or the Year 6 row before it in a run (no two rows share one). */
   after: string;
   tags: readonly string[];
-  /** 5, 4 or 1 for the Year 5, 4 and 1 cards (docs/plans/ladder-y5/PLAN.md, ladder-y4/PLAN.md), which slot in the same way; 6 when left out. */
-  year?: 1 | 4 | 5;
+  /** 5, 4, 3, 2 or 1 for the Year 5 to Year 1 cards (docs/plans/ladder-y5/PLAN.md … ladder-y1/PLAN.md), which slot in the same way; 6 when left out. */
+  year?: 1 | 2 | 3 | 4 | 5;
 }

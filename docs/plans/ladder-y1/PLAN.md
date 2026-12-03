@@ -102,7 +102,7 @@ All ten, on the ladder (`inWarmUp: false`). `te-reo-30` was built as **`te-reo-2
   (`pictures/rules.ts` `equalGroups`).
 - Pictures: flat shapes use the existing `shape`/`circle` figures, o'clock the clock figure. Solids are words only (no solid
   figure kind yet; the Year 2 build may add one).
-- Year-tag migration: `20261204064444_maths_content_year1.sql` (check widened to years 1-8). `LadderSkill.year` and
+- Year-tag migration: `20261204070929_maths_content_year1.sql`. `LadderSkill.year` and
   `Y6Row.year` take 1; `Y6Row.stage` takes `early-facts`.
 - Ladder guard: 10 NEW lines (119 to 136 skills sit above each one), so pupils past them get a 3-question quick check on each.
 - What's new: `ladder-year1-2026-12-04`.

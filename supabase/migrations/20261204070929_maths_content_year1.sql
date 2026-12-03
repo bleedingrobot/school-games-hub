@@ -1,9 +1,7 @@
 -- Year 1 maths tagged in the database too, like Years 4 to 8. One row per question type of the Year 1 ladder skills
 -- (docs/plans/ladder-y1/PLAN.md) in maths_content_years. Kept in step with shared/maths/skillPacks/y1*.ts by shared/maths/y78.test.ts.
 
--- The table took Years 4 to 8; it now takes Year 1 as well (and 2 and 3, for the Year 2 and 3 reviews). Nothing in it changes.
-alter table public.maths_content_years drop constraint maths_content_years_year_check;
-alter table public.maths_content_years add constraint maths_content_years_year_check check (year between 1 and 8);
+-- The table already takes years 1 to 8 (widened by the Year 3 tags, 20261204065357).
 
 insert into public.maths_content_years (question_key, skill, skill_label, year) values
   ('ba1:after', 'before-after-20', 'The number before and after (to 20)', 1),

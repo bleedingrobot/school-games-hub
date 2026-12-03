@@ -14,6 +14,7 @@ export const UNTIMED_SKILLS: readonly string[] = [
   // Worked out, not recalled.
   'round-10-100',
   'round-1000',
+  'estimate-y3',
   'round-big',
   'factor-pairs',
   'fraction-of',
