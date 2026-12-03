@@ -26,7 +26,7 @@ import { ScribblePad } from './ScribblePad';
 import { FeedbackPanel } from './FeedbackPanel';
 import { TimingClock, type Timing } from './TimingClock';
 import { useFeedbackSink } from './questionFeedback';
-import { choiceLines, questionLine } from './readAloud';
+import { choiceLines, helpChunks, questionLine, readsHelpAloud } from './readAloud';
 import { canSpeak, speak, stopSpeaking } from '../speech';
 import './maths.css';
 
@@ -546,6 +546,12 @@ export function QuestionModal({
   // "Hear it" (James, 4 Dec 2026): the device's own voice reads the question, then the choices when they are words.
   const voice = useMemo(() => canSpeak(), []);
   const heard = useRef(false);
+  // Help me read aloud, in parts, for Years 1-3 pupils (James, 4 Dec 2026).
+  const helpVoice = useMemo(() => voice && readsHelpAloud(), [voice]);
+  const sayHelp = (text: string) => {
+    heard.current = true;
+    speak(text);
+  };
   const hearIt = () => {
     heard.current = true;
     const lines = [questionLine(question), ...choiceLines(question)];
@@ -889,9 +895,19 @@ export function QuestionModal({
                   {n > 0 && <p className="help-card__or">Or try this</p>}
                   <p className="help-card__title">{c.title}</p>
                   <ol className="help-card__steps">
-                    {c.steps.map((step, i) => (
-                      <li key={i}>{step}</li>
-                    ))}
+                    {c.steps.map((step, i) => {
+                      const part = helpVoice ? helpChunks(c).findIndex((h) => h.from === i) : -1;
+                      return (
+                        <li key={i}>
+                          {part >= 0 && (
+                            <button type="button" className="help-card__hear" onClick={() => sayHelp(helpChunks(c)[part].text)} aria-label={`Hear ${part === 0 ? 'this help' : 'the next part'}`}>
+                              🔊
+                            </button>
+                          )}
+                          {step}
+                        </li>
+                      );
+                    })}
                   </ol>
                 </div>
               ))}
