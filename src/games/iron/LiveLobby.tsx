@@ -94,7 +94,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
       const go = m.go as { s?: unknown; in?: unknown } | undefined;
       if (go && typeof go === 'object' && go.s && !handed.current) {
         const jj = joinRef.current!;
-        const session = new LiveSession(go.s as LiveSession['setup'], jj.racer, hostRef.current === jj.racer, loadsRef.current.map((x) => x ?? 0), (msg) => linkRef.current?.send(msg));
+        const session = new LiveSession(go.s as LiveSession['setup'], jj.racer, hostRef.current === jj.racer, loadsRef.current.map((x) => x ?? 3), (msg) => linkRef.current?.send(msg));
         session.hear(m);
         handed.current = true;
         onGo({
@@ -149,7 +149,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
     const j = join!;
     const q = asking!;
     const reply = await backend.answer({ seed: j.seed, slot: q.slot, answer: value, ms });
-    const load = loadOf(reply);
+    const load = loadOf(reply) as 0 | 1 | 2;
     setLoads((l) => l.map((x, i) => (i === q.slot ? load : x)));
     play(load === 0 ? 'oops' : 'arm');
     return {
@@ -277,7 +277,7 @@ export function LiveLobby({ backend, carId, trackId, trackName, onBack, onGo, pl
         {amHost ? (
           <button type="button" className="ir-bigbtn" onClick={() => void start()} disabled={starting || here.length < 2}>
             {starting ? 'Starting…' : here.length < 2 ? 'Waiting for a friend' : liveMode === 'race' ? 'Start the race!' : `Start ${LIVE_MODES.find((m) => m.id === liveMode)?.name}!`}
-            <small>{here.length < 2 ? `Tell them the code: ${join.code}` : 'unanswered questions load an oil slick'}</small>
+            <small>{here.length < 2 ? `Tell them the code: ${join.code}` : 'unanswered questions: spin out + oily tyres for 30 s'}</small>
           </button>
         ) : (
           <p className="ir-live__wait">Waiting for {racers.find((r) => r.racer === host)?.name || 'the host'} to pick the game and start…</p>

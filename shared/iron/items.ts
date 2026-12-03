@@ -18,7 +18,7 @@ import {
   CRUSH_RADIUS, CRUSH_SLOW, CRUSH_SLOW_STEPS, DRONE_LIFE_STEPS, DRONE_SLOW, DRONE_SLOW_STEPS, DRONE_SPEED, DT, EMP_SLOW,
   GIRDER_SLOW, GIRDER_SLOW_STEPS, GIRDER_WARN_STEPS, HIT_RADIUS, HOOK_RANGE, HOOK_STEPS, MISSILE_LIFE_STEPS,
   MISSILE_RANGE, MISSILE_SPEED, MISSILE_TURN, MUD_MAX_STEPS, MUD_MIN_STEPS, NO_HOMING_STEPS, OIL_LIFE_STEPS, OIL_RADIUS,
-  OIL_SLOW, OIL_SLOW_STEPS, OWN_SAFE_STEPS, PICKUP_RESPAWN_STEPS, ROULETTE_STEPS, SAFE_STEPS, SCRAMBLE_STEPS, SPIN_STEPS,
+  OIL_SLOW, OIL_SLOW_STEPS, OWN_SAFE_STEPS, SKIP_STEPS, PICKUP_RESPAWN_STEPS, ROULETTE_STEPS, SAFE_STEPS, SCRAMBLE_STEPS, SPIN_STEPS,
   TURBO_STEPS, cos, sin, steps,
 } from './config';
 import type { Input } from './inputs';
@@ -108,8 +108,8 @@ export function crateRandom(seed: number, car: number, n: number, salt = 0): num
   return mix(mix(seed | 0) ^ Math.imul(car + 1, 0x9e3779b1) ^ Math.imul(n + 1, 0x85ebca6b) ^ Math.imul(salt + 7, 0xc2b2ae35)) / 4294967296;
 }
 
-/** How a crate's question went: 'triple' = right and quick (solo), 'plain' = no signal (marked at the finish). */
-export type ArmKind = 'right' | 'triple' | 'wrong' | 'plain';
+/** How a crate's question went: 'triple' = right and quick (solo), 'plain' = no signal (marked at the finish), 'skip' = not answered (oiled tyres, no weapon). */
+export type ArmKind = 'right' | 'triple' | 'wrong' | 'plain' | 'skip';
 export interface Arm {
   /** The step the weapon lands (never before ROULETTE_STEPS after the crate). */
   step: number;
@@ -406,6 +406,7 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
     const c = cars[k];
     if (c.armour > 0) c.armour--;
     if (c.slowLeft > 0) c.slowLeft--;
+    if (c.oily > 0) c.oily--;
     if (c.flat > 0) c.flat--;
     if (c.turboLeft > 0) c.turboLeft--;
     if (c.mud > 0) c.mud--;
@@ -453,6 +454,15 @@ export function stepItems(w: World, inputs: readonly Input[], ev: RaceEvent[]): 
         // Salvage Hunt: the answer buys time on the clock, not a weapon.
         c.waiting = -1;
         salvageArm(w, k, arm.kind, ev);
+      } else if (arm && arm.step <= now && arm.kind === 'skip') {
+        // Skipped: no weapon. The car spins out (armour or not) and its tyres are oiled for 30 s.
+        c.waiting = -1;
+        c.spin = Math.round(SPIN_STEPS * CLASSES[c.cls].knock);
+        c.slide = 0;
+        c.slideSteps = 0;
+        c.oily = SKIP_STEPS;
+        ev.push({ kind: 'slowed', car: k, x: c.x, z: c.z, power: OIL });
+        ev.push({ kind: 'oily', car: k, x: c.x, z: c.z });
       } else if (arm && arm.step <= now) {
         const got = w.live?.rolls?.[k]?.[c.crates - 1] ?? rollFor(w, k, arm.kind);
         w.live?.onRoll?.(k, c.crates - 1, got.item, got.count);
