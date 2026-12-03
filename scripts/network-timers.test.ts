@@ -9,7 +9,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { pollEvery } from '../src/lib/calls';
 
 const ROOT = join(__dirname, '..');
-const NETWORK = /\b(supabase|fetch|rpc|send|invoke|read|look|reload|refresh|load|lookElsewhere|link)\b|\.from\(/;
+// `save` + a capital (saveAnswer, saveProgress): the sitting heartbeat called saveAnswer on a bare timer until 4 Dec 2026.
+const NETWORK = /\b(supabase|fetch|rpc|send|invoke|read|look|reload|refresh|load|lookElsewhere|link|save[A-Z]\w*)\b|\.from\(/;
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
