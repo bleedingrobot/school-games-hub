@@ -31,6 +31,19 @@ function setup(q = question(), timeScale = 0) {
 }
 
 describe('question box', () => {
+  it('reads the question aloud with the device voice when Hear it is tapped (James, 4 Dec 2026)', async () => {
+    const said: string[] = [];
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    vi.stubGlobal('speechSynthesis', { cancel: () => {}, speak: (u: { text: string }) => said.push(u.text) });
+    try {
+      setup();
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Hear the question' }));
+      expect(said).toEqual(['7 times 8 equals what?']);
+    } finally {
+      vi.unstubAllGlobals();
+      cleanup();
+    }
+  });
 
   it('works by tapping the number pad or the keyboard', async () => {
     // A lone "a" between words is the word, not algebra (James, 3 Dec 2026: "Untie a bundle").
