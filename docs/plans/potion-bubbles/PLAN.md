@@ -42,3 +42,29 @@ chance and drift off if not popped, like the wizard** (not "one after each right
 - Crazy bubbles themselves never speed up, so a stack stays rare: about 1 in 3 crazy bubbles reach x4, about 1 in 10 x8.
 - Bella: "Crazy bubbles! Look at them all!" on a pop, and "A new rare bubble! Quick, pop it!" as a rare bubble the pupil
   hasn't got floats up (at most once each 20 s).
+
+## More bubbles (James, 4 Dec 2026 NZ: "Do 1, 6, 7, 9 and 10")
+
+From a brainstorm of ten ideas, James picked these five. No migration: all of it lives in the shop save.
+
+- **Lucky bubble** (green, clover): rolled like a crazy bubble (`specialAt(seed, 'lucky', k)`, 1 in `LUCKY_ODDS` 25 ten-second
+  chances, so about every 4 min), popped with no question (`luckyAt`, checked like `crazyAt`, `Saved.luckyTaken`). Adds
+  `LUCKY_ANSWERS` (5) to `Saved.lucky` (at most `LUCKY_MAX` 15); each right, unhurried answer while it's above 0 pays its
+  burst again (`marked.lucky`) and uses one.
+- **Rush bubble** (orange, ⚡×3): rolled the same way (`RUSH_ODDS` 25, `rushAt`, `Saved.rushTaken`). Pops `Shop.rushFrom` /
+  `rushUntil`: for `RUSH_SECONDS` (30) every maker makes `RUSH_TIMES` (3) x full speed, magic or not (`advance` works the rush
+  out as its own part, so the browser animates it too). Another while one runs adds 30 s.
+- **Streak bubble** (🔥 and the streak): `Saved.streak` counts right, unhurried answers in a row (a wrong one sets 0;
+  too-quick ones change nothing). Every `STREAK_EVERY` (5) the server puts up `Saved.streakBubble {at, size}` for
+  `STREAK_STAY` (20) s; popping it (`streakAt`, must match, once) pays `STREAK_SECONDS` (10) s of full-speed coins per answer
+  in the streak (streak counted up to `STREAK_MAX` 50).
+- **Seasonal bubbles**: `SEASONAL_BUBBLES` in config (the Christmas bauble bubble, December only, 1 in 30 open chances, 6 min
+  prize). Its tier is `RARE_BUBBLES.length + j` (`ALL_BUBBLES`); `rareTier` rolls it first with its own draw in its NZ months,
+  so the other bubbles' rolls are unchanged. Kept in `Shop.seasonFound` / `seasonFoundOn` (not `found`, so `potion_book`
+  and the Complete Bubble Book stay at 17). Own page in the Bubble Book. Painting `bubbles/bauble.webp` (drawn stand-in until
+  then).
+- **Shiny bubbles**: about 1 in `SHINY_ODDS` (20) rare bubbles is shiny (`shinyAt(seed, k)`, sent as `shiny: true` in
+  `rares`). Gold sparkles (`.ps-rare__shiny`), `SHINY_TIMES` (3) x the prize, `Shop.shiny[tier]` counts them for the book;
+  2 hub points the first time each kind is found shiny (`potion-shiny:<id>`).
+- Bella: four new lines (lucky, rush, streak bubble up, shiny), plus "a new bubble" for the bauble.
+- Preview tools: Crazy / Lucky / Rush bubble, "Streak of 4", and every rare bubble shiny or not.

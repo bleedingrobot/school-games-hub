@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MAGIC_CAP, MAKERS, RARE_BUBBLES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
+import { MAGIC_CAP, MAKERS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
   advance,
   bookCount,
   crazyLevelAt,
   findBubble,
   popCrazy,
+  popRush,
+  shinyAt,
+  streakPrize,
   rareChance,
   rareOpen,
   rarePrize,
@@ -195,5 +198,22 @@ describe('Potion Shop rules', () => {
     expect(crazyLevelAt(spells, T0 + 41_000)).toBe(16);
     const open = (sp: typeof spells, from: number) => Array.from({ length: 96 }, (_, i) => rareChance(from) + i).filter((k) => rareOpen(sp, k)).length;
     expect([open([], T0 + 41_000), open(spells, T0 + 41_000)]).toEqual([6, 96]);
+    // Seasonal bubbles (the bauble) only in their months; shiny ones about 1 in 20, 3x the prize, counted in the book.
+    const dec = rareChance(Date.UTC(2026, 11, 10));
+    const tiers = (from: number) => Array.from({ length: 20_000 }, (_, i) => rareTier('seed', from + i));
+    expect(tiers(dec).filter((t) => t === RARE_BUBBLES.length).length).toBeGreaterThan(400);
+    expect(tiers(rareChance(T0)).some((t) => t >= RARE_BUBBLES.length)).toBe(false); // January
+    const shinies = Array.from({ length: 20_000 }, (_, k) => shinyAt('seed', k)).filter(Boolean).length;
+    expect(shinies / 20_000).toBeGreaterThan(0.04);
+    expect(shinies / 20_000).toBeLessThan(0.06);
+    expect(rarePrize(shop, 4, true)).toBeCloseTo(rarePrize(shop, 4) * SHINY_TIMES);
+    const xmas = findBubble(findBubble(book, RARE_BUBBLES.length, '2026-12-10', true), 2, '2026-12-11', true);
+    expect([xmas.seasonFound[0], xmas.seasonFoundOn[0], xmas.shiny[RARE_BUBBLES.length], xmas.shiny[2], bookCount(xmas)]).toEqual([1, '2026-12-10', 1, 1, 1]);
+    // A rush: makers at 3x full speed for 30 s (magic or not); popping again adds 30 s. Streak bubbles grow with the streak.
+    const still = { ...shop, magic: 0, slowUsed: SLOW_CAP };
+    const rushed = popRush(popRush(still, T0), T0 + 10_000);
+    expect(rushed.rushUntil - rushed.rushFrom).toBe(60_000);
+    expect(advance(rushed, T0 + 120_000).coins).toBeCloseTo(speed(shop) * RUSH_TIMES * 60);
+    expect(streakPrize(shop, 10)).toBeCloseTo(2 * streakPrize(shop, 5));
   });
 });

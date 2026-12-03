@@ -5,8 +5,8 @@
  * rays, colour shifts and, at the very top, orbiting stars (potion.css, `.ps-rare[data-tier]`).
  */
 import { useEffect, useRef } from 'react';
-import { RARE_BUBBLES, RARE_STAY } from '../../../shared/potion/config';
-import { bookCount, coinWords, rarePrize, type Shop } from '../../../shared/potion/engine';
+import { ALL_BUBBLES, RARE_BUBBLES, RARE_STAY, SEASONAL_BUBBLES, SHINY_TIMES } from '../../../shared/potion/config';
+import { bookCount, coinWords, firstFoundOn, rarePrize, timesFound, type Shop } from '../../../shared/potion/engine';
 import { prizeWords } from './words';
 
 const FILES = import.meta.glob('./art/paint/bubbles/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -15,26 +15,25 @@ const FILES = import.meta.glob('./art/paint/bubbles/*.webp', { eager: true, quer
 export const BUBBLE_COLOURS = [
   '#b6f36a', '#7ff0d8', '#ff9ccf', '#ffd34d', '#ff8a7a', '#bfe8ff', '#ff6bd6', '#ff9a4d', '#6d8bff',
   '#c49cff', '#e6ecff', '#ff6fb8', '#ff5a1f', '#9a5dff', '#ffb347', '#ffc6f5', '#fff3b0',
+  // Seasonal: the Christmas bauble.
+  '#e8283c',
 ];
 
 /** What a tier's looks switch on (also read by the CSS through data- attributes). */
-export const bubbleFx = (tier: number) => ({
-  sparkle: tier >= 3,
-  trail: tier >= 6,
-  rays: tier >= 9,
-  shift: tier >= 12,
-  orbit: tier >= 15,
-});
+export const bubbleFx = (tier: number) =>
+  tier >= RARE_BUBBLES.length
+    ? { sparkle: true, trail: true, rays: false, shift: false, orbit: false }
+    : { sparkle: tier >= 3, trail: tier >= 6, rays: tier >= 9, shift: tier >= 12, orbit: tier >= 15 };
 
-/** One rare bubble's picture: the painting if there is one, else a drawn glass bubble in its colour. */
-export function BubbleArt({ tier, size }: { tier: number; size: number }) {
-  const b = RARE_BUBBLES[tier];
+/** One rare bubble's picture: the painting if there is one, else a drawn glass bubble in its colour. A shiny one sparkles gold. */
+export function BubbleArt({ tier, size, shiny = false }: { tier: number; size: number; shiny?: boolean }) {
+  const b = ALL_BUBBLES[tier];
   const src = b ? FILES[`./art/paint/bubbles/${b.id}.webp`] : undefined;
   const c = BUBBLE_COLOURS[tier] ?? '#fff';
   const fx = bubbleFx(tier);
   return (
     <span className="ps-rare" data-tier={tier} data-sparkle={fx.sparkle || undefined} data-trail={fx.trail || undefined} data-rays={fx.rays || undefined}
-      data-shift={fx.shift || undefined} data-orbit={fx.orbit || undefined} style={{ ['--c' as string]: c, ['--t' as string]: tier, width: size, height: size }} aria-hidden="true">
+      data-shift={fx.shift || undefined} data-orbit={fx.orbit || undefined} data-shiny={shiny || undefined} style={{ ['--c' as string]: c, ['--t' as string]: tier, width: size, height: size }} aria-hidden="true">
       {fx.rays && <span className="ps-rare__rays" />}
       {src ? (
         <img className="ps-rare__img" src={src} width={size} height={size} alt="" draggable={false} />
@@ -43,6 +42,7 @@ export function BubbleArt({ tier, size }: { tier: number; size: number }) {
       )}
       {fx.sparkle && <span className="ps-rare__sparks" />}
       {fx.orbit && <span className="ps-rare__orbit"><i /><i /><i /></span>}
+      {shiny && <span className="ps-rare__shiny" />}
     </span>
   );
 }
@@ -51,30 +51,31 @@ export function BubbleArt({ tier, size }: { tier: number; size: number }) {
  * A rare bubble rising out of the cauldron over RARE_STAY seconds, then gone. `since`: seconds since it floated up (the
  * animation starts that far in, so a reload shows it where it should be). Its spot across the cauldron comes from its tier.
  */
-export function RareBubbleButton({ tier, since, onPop, disabled }: { tier: number; since: number; onPop(): void; disabled: boolean }) {
-  const b = RARE_BUBBLES[tier];
+export function RareBubbleButton({ tier, shiny = false, since, onPop, disabled }: { tier: number; shiny?: boolean; since: number; onPop(): void; disabled: boolean }) {
+  const b = ALL_BUBBLES[tier];
   const style = { ['--rt' as string]: tier, left: `${20 + ((tier * 37) % 55)}%`, animationDuration: `${RARE_STAY}s`, animationDelay: `${-since}s` };
   return (
     <button type="button" className="ps-bubble ps-bubble--rare" data-tier={tier} style={style} onClick={onPop} disabled={disabled}
-      aria-label={`A rare bubble: the ${b.name}! Pop it for a maths question`}>
-      <BubbleArt tier={tier} size={120} />
+      aria-label={`A ${shiny ? 'shiny ' : ''}rare bubble: the ${b.name}! Pop it for a maths question`}>
+      <BubbleArt tier={tier} size={120} shiny={shiny} />
     </button>
   );
 }
 
 /** "A new bubble!" over the room: big, with its name and odds. Repeat finds get the small version. */
-export function BubbleFound({ tier, first, onClose }: { tier: number; first: boolean; onClose(): void }) {
-  const b = RARE_BUBBLES[tier];
+export function BubbleFound({ tier, first, shiny = false, onClose }: { tier: number; first: boolean; shiny?: boolean; onClose(): void }) {
+  const b = ALL_BUBBLES[tier];
   useEffect(() => {
     const t = window.setTimeout(onClose, first ? 6000 : 2600);
     return () => window.clearTimeout(t);
   }, [first, onClose]);
   return (
     <div className={`ps-found${first ? ' ps-found--first' : ''}`} data-tier={tier} role="status" onClick={onClose}>
-      <BubbleArt tier={tier} size={first ? 200 : 96} />
+      <BubbleArt tier={tier} size={first || shiny ? 200 : 96} shiny={shiny} />
       <p>
         {first && <b className="ps-found__new">New for your Bubble Book!</b>}
-        <span className="ps-found__name">{b.name}</span>
+        {shiny && <b className="ps-found__new">✨ A shiny one! {SHINY_TIMES} times the prize!</b>}
+        <span className="ps-found__name">{shiny ? `Shiny ${b.name}` : b.name}</span>
         <small>1 in {b.odds.toLocaleString('en-NZ')} · answer right for its big prize!</small>
       </p>
     </div>
@@ -96,27 +97,40 @@ export function BubbleBook({ shop, onClose }: { shop: Shop; onClose(): void }) {
         <p className="ps-decorate__note">
           <b>{n} of {RARE_BUBBLES.length}</b> found. Now and then a rare bubble floats up out of the cauldron. Pop it before it drifts away to keep it here, then answer its question right for a big prize.
         </p>
+        <ul className="ps-book__grid">{RARE_BUBBLES.map((b, i) => <BookCard key={b.id} shop={shop} tier={i} />)}</ul>
+        <h3 className="ps-book__h3">Seasonal bubbles</h3>
+        <p className="ps-decorate__note">These only float up at their time of year. Shiny bubbles (about 1 in 20 rare ones) sparkle gold and pay {SHINY_TIMES} times the prize.</p>
         <ul className="ps-book__grid">
-          {RARE_BUBBLES.map((b, i) => {
-            const found = shop.found[i] ?? 0;
-            return (
-              <li key={b.id} className="ps-bcard" data-found={found > 0 || undefined}>
-                <span className="ps-bcard__art">{found > 0 ? <BubbleArt tier={i} size={84} /> : <span className="ps-bcard__unknown" aria-hidden="true">?</span>}</span>
-                <b>{found > 0 ? b.name : '???'}</b>
-                <small>1 in {b.odds.toLocaleString('en-NZ')}</small>
-                {found > 0 ? (
-                  <small>Found {found === 1 ? 'once' : `${found} times`}{shop.foundOn[i] ? `, first on ${dayWords(shop.foundOn[i])}` : ''}</small>
-                ) : (
-                  <small>Prize: {prizeWords(b.seconds)} of coins (+{coinWords(rarePrize(shop, i))} now)</small>
-                )}
-              </li>
-            );
-          })}
+          {SEASONAL_BUBBLES.map((b, j) => <BookCard key={b.id} shop={shop} tier={RARE_BUBBLES.length + j} when={monthWords(b.months)} />)}
         </ul>
       </section>
     </div>
   );
 }
+
+/** One page of the Bubble Book: found ones painted with their count, first day and shiny count; the rest as "???". */
+function BookCard({ shop, tier, when }: { shop: Shop; tier: number; when?: string }) {
+  const b = ALL_BUBBLES[tier];
+  const found = timesFound(shop, tier);
+  const shiny = shop.shiny[tier] ?? 0;
+  const on = firstFoundOn(shop, tier);
+  return (
+    <li className="ps-bcard" data-found={found > 0 || undefined} data-shiny={shiny > 0 || undefined}>
+      <span className="ps-bcard__art">{found > 0 ? <BubbleArt tier={tier} size={84} shiny={shiny > 0} /> : <span className="ps-bcard__unknown" aria-hidden="true">?</span>}</span>
+      <b>{found > 0 ? b.name : '???'}</b>
+      <small>{when ? `${when} only · ` : ''}1 in {b.odds.toLocaleString('en-NZ')}</small>
+      {found > 0 ? (
+        <small>Found {found === 1 ? 'once' : `${found} times`}{on ? `, first on ${dayWords(on)}` : ''}</small>
+      ) : (
+        <small>Prize: {prizeWords(b.seconds)} of coins (+{coinWords(rarePrize(shop, tier))} now)</small>
+      )}
+      {shiny > 0 && <small className="ps-bcard__shiny">✨ Shiny × {shiny}</small>}
+    </li>
+  );
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthWords = (months: readonly number[]): string => months.map((m) => MONTHS[m - 1]).join(' and ');
 
 /** '2026-12-03' as "3 Dec 2026". */
 function dayWords(day: string): string {
