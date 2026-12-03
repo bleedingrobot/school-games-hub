@@ -6,10 +6,10 @@
 import {
   ACHIEVEMENTS, ACHIEVEMENT_NEEDS, BEDS, BOOSTS, CAVERNS, FIRST_BED, FIRST_CAVERN, GEMS, LAST_BED, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
   boostsFor, isBed, isCavern, priceLevel,
-  type AchievementMeasure, type BoostId, type FossilMeasure, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
+  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
 } from './config';
 import { bookHas, bookKinds, bookShinies, bookTotal, type MonsterBook } from './caverns';
-import { AMMONITE, museumBones, museumHalf, museumSkeletons, type Museum } from './fossils';
+import { AMMONITE, LILY_WHITE, findKinds, isFind, museumBones, museumHalf, museumSkeletons, type FindBook, type Museum } from './fossils';
 import { EXTRA_TURN_POINTS, turnsToday } from '../unlimited';
 import type { LevelResult } from './engine';
 import { WORKSHOP_ITEMS } from './workshopItems';
@@ -84,6 +84,10 @@ export interface Player {
     fossils?: Museum;
     /** Golden Ammonites dug up, kept for good. */
     ammonites?: number;
+    /** The Rare Bone Book's pages, kept for good (missing before the book). */
+    finds?: FindBook;
+    /** Goes dug in each bed (index 0 is bed 1), kept for good: the book's "you'd expect about" line. */
+    bedGoes?: number[];
   };
 }
 
@@ -198,7 +202,7 @@ export function takeBoosts(p: Player, level: number, ids: readonly BoostId[]): {
 }
 
 /** Achievement measures (counts_fn in Stage 4). */
-export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | 'diamond_gems' | 'diamond_level', number> {
+export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | 'diamond_gems' | 'diamond_level', number> {
   const rare = p.lifetime.rare ?? {};
   const book = p.lifetime.monsters ?? {};
   const museum = p.lifetime.fossils ?? {};
@@ -207,6 +211,8 @@ export function measures(p: Player): Record<AchievementMeasure | RareMeasure | M
     diamond_fossil_skeletons: museumSkeletons(museum),
     diamond_fossil_half: museumHalf(museum) ? 1 : 0,
     diamond_fossil_ammonite: p.lifetime.ammonites ?? 0,
+    diamond_find_kinds: findKinds(p.lifetime.finds ?? {}),
+    diamond_find_lily: p.lifetime.finds?.[LILY_WHITE]?.count ?? 0,
     diamond_fossil_megalodon: Object.keys(museum).some((b) => b.startsWith('megalodon-') && (museum[b]?.count ?? 0) > 0) ? 1 : 0,
     diamond_monster_kinds: bookKinds(book),
     diamond_monster_total: bookTotal(book),
@@ -254,6 +260,8 @@ export interface Applied {
   newMonsters: string[];
   /** Fossil bones found for the very first time (they wait in the Museum to be fitted on). */
   newBones: string[];
+  /** Rare Bone Book finds dug up for the very first time (new pages). */
+  newFinds: string[];
 }
 
 /**
@@ -269,10 +277,13 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
     lifetime: {
       ...before.lifetime, kinds: [...before.lifetime.kinds], rare: { ...(before.lifetime.rare ?? {}) }, monsters: { ...(before.lifetime.monsters ?? {}) },
       ...(before.lifetime.fossils || r.fossils?.length ? { fossils: { ...(before.lifetime.fossils ?? {}) } } : {}),
+      ...(before.lifetime.finds ? { finds: { ...before.lifetime.finds } } : {}),
+      ...(before.lifetime.bedGoes ? { bedGoes: [...before.lifetime.bedGoes] } : {}),
     },
     owned: [...before.owned],
   };
   const newBones: string[] = [];
+  const newFinds: string[] = [];
   const newRare: RareId[] = [];
   const newMonsters: string[] = [];
   let points = 0;
@@ -298,9 +309,19 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
       c.stars[i] = r.stars;
     }
     p.beds = c;
+    const goes = Array.from({ length: BEDS.length }, (_, k) => p.lifetime.bedGoes?.[k] ?? 0);
+    goes[i]++;
+    p.lifetime.bedGoes = goes;
     const museum = p.lifetime.fossils!;
     for (const d of r.fossils ?? []) {
       if (d.bone === AMMONITE) { p.lifetime.ammonites = (p.lifetime.ammonites ?? 0) + 1; continue; }
+      if (isFind(d.bone)) {
+        const finds = (p.lifetime.finds ??= {});
+        const had = finds[d.bone];
+        if (!had) newFinds.push(d.bone);
+        finds[d.bone] = { count: (had?.count ?? 0) + 1, first: had?.first ?? today };
+        continue;
+      }
       const page = museum[d.bone];
       if (!page) {
         if (museumBones(museum) === 0) points += POINTS.firstFossil;
@@ -383,7 +404,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   const earned = newlyEarned(p);
   p.owned.push(...earned);
   // Extra new levels give everything but hub points.
-  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones };
+  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds };
 }
 
 /**
@@ -397,6 +418,8 @@ export function newSeason(p: Player): Player {
     lifetime: {
       ...p.lifetime, kinds: [...p.lifetime.kinds], rare: { ...(p.lifetime.rare ?? {}) }, monsters: { ...(p.lifetime.monsters ?? {}) },
       ...(p.lifetime.fossils ? { fossils: { ...p.lifetime.fossils } } : {}),
+      ...(p.lifetime.finds ? { finds: { ...p.lifetime.finds } } : {}),
+      ...(p.lifetime.bedGoes ? { bedGoes: [...p.lifetime.bedGoes] } : {}),
     },
   };
 }

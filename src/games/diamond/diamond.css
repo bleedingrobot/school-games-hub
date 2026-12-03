@@ -696,3 +696,26 @@ img.dd-mb__cover { width: 96px; height: auto; }
 .dd-fm__pic { width: 100%; max-height: 110px; object-fit: contain; }
 .dd-fm__shell { width: 88px; height: 88px; object-fit: contain; }
 .dd-fm__pic.is-shadow, .dd-fm__shell.is-shadow { filter: brightness(0) opacity(0.5); }
+
+/* Rare Bone Book (the finds from the fossil beds) */
+.dd-rb__grid { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.dd-rb__page { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.38); border: 2px solid color-mix(in srgb, var(--tier) 60%, transparent); min-width: 0; }
+.dd-rb__page.is-found { border-color: var(--tier); box-shadow: 0 0 14px color-mix(in srgb, var(--tier) 55%, transparent); }
+.dd-rb__page.is-legendary.is-found { box-shadow: 0 0 22px #fffbe8; }
+.dd-rb__page.is-locked { border-style: dashed; }
+.dd-rb__pic { flex: none; width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.5)); }
+.dd-rb__pic canvas { display: block; max-width: 100%; }
+.dd-rb__page.is-locked .dd-rb__pic canvas { opacity: 0.55; }
+.dd-rb__body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dd-rb__body p, .dd-rb__body h4 { margin: 0; }
+.dd-rb__name { font-size: 1.15rem; font-weight: 900; overflow-wrap: anywhere; }
+.dd-rb__tier { font-size: 0.8rem; font-weight: 900; color: var(--tier); text-transform: uppercase; letter-spacing: 0.04em; }
+.dd-rb__chance { font-size: 0.85rem; font-weight: 800; }
+.dd-rb__count { font-size: 0.9rem; font-weight: 800; color: #fde68a; }
+.dd-rb__about { font-style: italic; }
+.dd-rb__expect, .dd-rb__hint { opacity: 0.85; }
+@media (max-width: 640px) { .dd-rb__grid { grid-template-columns: 1fr; } .dd-rb__pic { width: 80px; height: 80px; } .dd-rb__pic canvas { width: 80px !important; height: 80px !important; } }
+/* Four book tabs on a phone: room above each name for its key number. */
+@media (max-width: 640px) {
+  .dd-shoptabs[aria-label="Which book"] .dd-shoptab { padding-top: 1.4rem; }
+}

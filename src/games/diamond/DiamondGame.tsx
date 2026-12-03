@@ -213,6 +213,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           onAgain={() => void start(canStart(player, selected, today, unlimited, double) ? selected : ended.result.level)}
           onMap={() => go('map')}
           onMuseum={() => { setBookStart('fossils'); go('book'); }}
+          onFindBook={() => { setBookStart('finds'); go('book'); }}
         />
       )}
       {screen === 'shop' && (

@@ -22,7 +22,7 @@ import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRando
 import type { Question } from '../maths/skillPack';
 import { BOOST_IDS, FIRST_BED, FIRST_CAVERN, LAST_BED, SLOTS, isBed, isCavern, isRare, questionCap, type BoostId, type GemId, type Slot } from './config';
 import { playLevel, type LevelResult } from './engine';
-import { SWAP_COST, canSwap, fitQuestion, fittedOf, parseBone, swapChoices } from './fossils';
+import { SWAP_COST, canSwap, fitQuestion, fittedOf, isFind, parseBone, swapChoices } from './fossils';
 import { applyResult, canStart, fossilOpen, newPlayer, needsStarter, nzDate, takeBoosts, type Player } from './progress';
 import { buy, wear } from './workshop';
 
@@ -134,9 +134,9 @@ function withoutField(fields: Player['fields'], level: number): Player['fields']
   return rest;
 }
 
-/** Whether a go's end digs a new field next time: it passed, or caught its rare gem or a monster (else the same field again). */
-export function newFieldAfter(result: Pick<LevelResult, 'passed' | 'caught' | 'monsters'>): boolean {
-  return result.passed || result.monsters.length > 0 || Object.keys(result.caught).some((g) => isRare(g as GemId));
+/** Whether a go's end digs a new field next time: it passed, or caught its rare gem or a monster or a Rare Bone Book find (else the same field again). */
+export function newFieldAfter(result: Pick<LevelResult, 'passed' | 'caught' | 'monsters' | 'fossils'>): boolean {
+  return result.passed || result.monsters.length > 0 || Object.keys(result.caught).some((g) => isRare(g as GemId)) || (result.fossils ?? []).some((d) => isFind(d.bone));
 }
 
 /** The level's questions: the pupil's own focus, made from the level's seed. Null if their maths can't be read. */
@@ -253,7 +253,7 @@ export async function handleDiamond(services: DiamondServices, player: string, b
       if (kept) {
         if (applied.points > 0) await services.awardPoints(player, applied.points, `diamond:${seed}`);
         await services.progressChanged(player);
-        return ok({ result, coins: applied.coins, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, player: applied.player });
+        return ok({ result, coins: applied.coins, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, newFinds: applied.newFinds, player: applied.player });
       }
     }
     return busy();

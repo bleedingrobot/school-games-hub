@@ -55,6 +55,8 @@ export interface Ended {
   newMonsters?: string[];
   /** Fossil bones found for the very first time (they wait in the Museum to be fitted on). Missing: none. */
   newBones?: string[];
+  /** Rare Bone Book finds found for the very first time (new pages). Missing: none. */
+  newFinds?: string[];
   player: Player;
 }
 

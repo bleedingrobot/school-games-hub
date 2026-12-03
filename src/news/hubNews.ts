@@ -31,6 +31,14 @@ export const HUB_NEWS: NewsItem[] = [
     text: 'Days of the week, o’clock, patterns, shapes, te reo numbers, equal groups and more.',
   },
   {
+    id: 'diamond-rare-bones-2026-12-04',
+    date: '2026-12-04',
+    emoji: '🥚',
+    title: 'Rare Bone Book in Diamond Drop',
+    text: 'Dig up 8 rare finds in the fossil beds. The rarest is the Lily White Bone!',
+    game: 'diamond',
+  },
+  {
     id: 'ladder-year4-2026-12-04',
     date: '2026-12-04',
     emoji: '🧮',
