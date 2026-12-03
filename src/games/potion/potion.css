@@ -466,10 +466,10 @@
 @keyframes ps-rare-rise {
   0% { translate: 0 0; opacity: 0; }
   6% { opacity: 1; }
-  40% { translate: 2cqw -22cqh; }
-  70% { translate: -2cqw -38cqh; }
+  40% { translate: 2cqw -14cqh; }
+  70% { translate: -2cqw -25cqh; }
   88% { opacity: 1; }
-  100% { translate: 1cqw -52cqh; opacity: 0; }
+  100% { translate: 1cqw -34cqh; opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ps-bubble--rare { animation: none; bottom: 35%; }
