@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { fetchMyProfile, FriendlyError, type Profile } from '../data/profile';
+import { switchToLinkedAccount } from '../data/legacy';
+import { fetchMyProfile, FriendlyError, NoProfileError, type Profile } from '../data/profile';
 import { forgetSettings } from '../data/settingsMemory';
 import { SIGNED_OUT_REPLY } from '../lib/signedOutReply';
 import { supabase } from '../lib/supabase';
@@ -38,7 +39,7 @@ async function fetchProfileWithRetries(id: string): Promise<Profile> {
     try {
       return await fetchMyProfile(id);
     } catch (error) {
-      if (attempt >= PROFILE_RETRY_MS.length) throw error;
+      if (attempt >= PROFILE_RETRY_MS.length || error instanceof NoProfileError) throw error;
       await new Promise((resolve) => setTimeout(resolve, PROFILE_RETRY_MS[attempt]));
     }
   }
@@ -71,11 +72,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStatus('signed-in');
     } catch (error) {
       if (userId.current !== session.user.id) return;
+      // No profile: maybe a Year 6 leaver's new email, linked to their old account (docs/plans/legacy-players/PLAN.md).
+      // Then sign in to the old account; its sign-in arrives through onAuthStateChange like any other.
+      let reason = error;
+      if (error instanceof NoProfileError) {
+        try {
+          await switchToLinkedAccount(session.access_token);
+          return;
+        } catch (problem) {
+          if (userId.current !== session.user.id) return;
+          reason = problem;
+        }
+      }
       // Signed in but no profile: treat as signed out, with a gentle message.
       userId.current = null;
       await supabase.auth.signOut({ scope: 'local' });
       setProfile(null);
-      setMessage(error instanceof FriendlyError ? error.message : 'Something went wrong. Please sign in again.');
+      setMessage(reason instanceof FriendlyError ? reason.message : 'Something went wrong. Please sign in again.');
       setStatus('signed-out');
     }
   }, []);

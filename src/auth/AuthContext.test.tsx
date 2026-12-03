@@ -18,10 +18,12 @@ vi.mock('../lib/supabase', () => ({
     },
   },
 }));
+const switchToLinkedAccount = vi.fn();
+vi.mock('../data/legacy', () => ({ switchToLinkedAccount: (token: string) => switchToLinkedAccount(token) }));
 vi.mock('../data/profile', async (load) => ({ ...(await load<typeof import('../data/profile')>()), fetchMyProfile }));
 
 const { AuthProvider, useAuth } = await import('./AuthContext');
-const { FriendlyError } = await import('../data/profile');
+const { FriendlyError, NoProfileError } = await import('../data/profile');
 
 function Who() {
   const { status, message } = useAuth();
@@ -35,13 +37,14 @@ describe('loading the profile after sign-in', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     fetchMyProfile.mockReset();
+    switchToLinkedAccount.mockReset();
     signOut.mockClear();
   });
   afterEach(() => vi.useRealTimers());
 
   it('a Wi-Fi hiccup is tried again instead of signing the pupil out', async () => {
     fetchMyProfile.mockRejectedValueOnce(new FriendlyError("We couldn't load your profile. Please try again.")).mockResolvedValue(profile);
-    render(<AuthProvider><Who /></AuthProvider>);
+    const first = render(<AuthProvider><Who /></AuthProvider>);
     await act(async () => {
       fire('INITIAL_SESSION', session);
       await vi.runAllTimersAsync();
@@ -58,11 +61,31 @@ describe('loading the profile after sign-in', () => {
       await vi.runAllTimersAsync();
     });
     expect(screen.getByText('signed-out: You were signed out. Please sign in again.')).toBeInTheDocument();
+
+    // A leaver’s linked new email swaps straight into their old account, without retrying.
+    first.unmount();
+    fetchMyProfile.mockReset();
+    signOut.mockClear();
+    switchToLinkedAccount.mockResolvedValue(true);
+    fetchMyProfile.mockRejectedValueOnce(new NoProfileError('no profile')).mockResolvedValue(profile);
+    render(<AuthProvider><Who /></AuthProvider>);
+    await act(async () => {
+      fire('SIGNED_IN', { user: { id: 'new-email' }, access_token: 'ghost' });
+      await vi.runAllTimersAsync();
+    });
+    expect(switchToLinkedAccount).toHaveBeenCalledWith('ghost');
+    expect(fetchMyProfile).toHaveBeenCalledTimes(1);
+    expect(signOut).not.toHaveBeenCalled();
+    await act(async () => {
+      fire('SIGNED_IN', session);
+      await vi.runAllTimersAsync();
+    });
+    expect(screen.getByText('signed-in')).toBeInTheDocument();
   });
 
-  it('still signs out (with a message) if the profile never loads', async () => {
+  it('still signs out (with a message) if the profile never loads, or a new email has no linked account', async () => {
     fetchMyProfile.mockRejectedValue(new FriendlyError("We couldn't load your profile. Please try again."));
-    render(<AuthProvider><Who /></AuthProvider>);
+    const first = render(<AuthProvider><Who /></AuthProvider>);
     await act(async () => {
       fire('INITIAL_SESSION', session);
       await vi.runAllTimersAsync();
@@ -70,5 +93,17 @@ describe('loading the profile after sign-in', () => {
     expect(screen.getByText("signed-out: We couldn't load your profile. Please try again.")).toBeInTheDocument();
     expect(fetchMyProfile).toHaveBeenCalledTimes(3);
     expect(signOut).toHaveBeenCalledTimes(1);
+    expect(switchToLinkedAccount).not.toHaveBeenCalled();
+    first.unmount();
+
+    switchToLinkedAccount.mockRejectedValue(new FriendlyError('This email isn’t linked to a Games Hub account. Ask the school office.'));
+    fetchMyProfile.mockReset().mockRejectedValue(new NoProfileError('no profile'));
+    render(<AuthProvider><Who /></AuthProvider>);
+    await act(async () => {
+      fire('SIGNED_IN', { user: { id: 'stranger' }, access_token: 'x' });
+      await vi.runAllTimersAsync();
+    });
+    expect(screen.getByText('signed-out: This email isn’t linked to a Games Hub account. Ask the school office.')).toBeInTheDocument();
+    expect(signOut).toHaveBeenCalledTimes(2);
   });
 });
