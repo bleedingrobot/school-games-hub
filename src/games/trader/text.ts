@@ -57,5 +57,16 @@ export const SHIP_BLURBS = [
 
 export const PIRATE_NAMES = ['Scrappy pirates', 'Pirate raiders', 'The Pirate Captain'];
 
+/** The Gear-shop specials' stand-in icons (until each is painted, art/gearArt.ts). */
+export const SPECIAL_ICONS: Record<string, string> = { missile: '🚀', emp: '💥', decoy: '🎈', capacitor: '🔋' };
+
+/** What the pirate's glow means (F.2), for the fight panel and Bolt. */
+export const SHOT_WORDS: Record<string, { icon: string; text: string; bolt: string }> = {
+  normal: { icon: '🟠', text: 'Normal shot', bolt: 'A normal shot is coming.' },
+  big: { icon: '🔴', text: 'BIG shot', bolt: 'Big red glow! A big shot is coming: raise your shields!' },
+  triple: { icon: '🟣', text: 'Triple shot', bolt: 'Three dots: a triple shot is coming.' },
+  sweep: { icon: '🟡', text: 'Sweep', bolt: 'A sweep hits every lane: shields!' },
+};
+
 /** The ship's robot who gives hints (docs/TRADER-HINTS-PLAN.md). One place to change the name. */
 export const COACH_NAME = 'Bolt';

@@ -1046,3 +1046,29 @@
 .stq-meter__fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.6s ease; }
 .stq-meter__text { position: relative; display: block; padding: 0 10px; line-height: 24px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); white-space: nowrap; }
 .st-root--still .stq-meter__fill { transition: none; }
+
+/* Flying scenes (src/games/trader/flight/): junk run, dogfight and chase. Prefix stf-fly. */
+.stf-fly { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; background: #050816; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.stf-fly__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.stf-fly__bolt { position: absolute; top: 8px; right: 8px; min-height: 48px; min-width: 48px; padding: 0 16px; border-radius: 24px; border: 2px solid rgba(147, 197, 253, 0.8); background: rgba(15, 23, 42, 0.82); color: #e0f2fe; font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; z-index: 5; }
+.stf-fly__hud { position: absolute; top: 8px; left: 8px; display: flex; gap: 8px; align-items: center; z-index: 4; pointer-events: none; flex-wrap: wrap; max-width: calc(100% - 190px); }
+.stf-fly__chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.5); color: #fff; font-weight: 800; font-size: 1rem; }
+.stf-fly__pip { width: 12px; height: 12px; border-radius: 50%; background: rgba(148, 163, 184, 0.35); }
+.stf-fly__pip--on { background: #f87171; box-shadow: 0 0 6px #f87171; }
+.stf-fly__banner { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); width: min(92%, 560px); padding: 8px 14px; border-radius: 14px; background: rgba(15, 23, 42, 0.86); border: 2px solid rgba(253, 224, 71, 0.75); color: #fff; text-align: center; font-weight: 800; font-size: clamp(1.1rem, 3.6vw, 1.7rem); line-height: 1.2; z-index: 4; pointer-events: none; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.stf-fly__banner .question__figure { width: 110px; max-height: 80px; flex: none; }
+.stf-fly__banner--wave { pointer-events: auto; flex-direction: column; border-color: rgba(94, 234, 212, 0.8); }
+.stf-fly__verdict { position: absolute; left: 10px; bottom: 10px; max-width: 70%; padding: 6px 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.82); color: #fff; font-weight: 800; font-size: 1.05rem; z-index: 4; pointer-events: none; }
+.stf-fly__verdict--right { border: 2px solid #4ade80; }
+.stf-fly__verdict--wrong { border: 2px solid #fbbf24; }
+.stf-fly__bar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; z-index: 5; }
+.stf-fly__btn { position: relative; overflow: hidden; min-height: 52px; min-width: 52px; padding: 0 16px; border-radius: 26px; border: 2px solid rgba(147, 197, 253, 0.85); background: rgba(15, 23, 42, 0.86); color: #fff; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+.stf-fly__btn:disabled { opacity: 0.5; cursor: default; }
+.stf-fly__btn--beam { border-color: #fde047; }
+.stf-fly__btn--shield { border-color: #5eead4; }
+.stf-fly__btn--flee { border-color: #fb923c; }
+.stf-fly__btn--item { border-color: #c4b5fd; }
+.stf-fly__btn-fill { position: absolute; inset: 0 auto 0 0; background: rgba(148, 163, 184, 0.45); pointer-events: none; }
+.stf-fly__btn-text { position: relative; }
+.stf-fly__go { min-height: 48px; padding: 0 18px; border-radius: 24px; border: 0; background: #5eead4; color: #042f2e; font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+@media (max-width: 480px) { .stf-fly__banner { top: 100px; } }

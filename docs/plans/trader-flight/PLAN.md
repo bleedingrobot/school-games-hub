@@ -2,7 +2,7 @@
 
 3 Dec 2026. James asked for ideas to make Star Trader's space junk and pirate fights more fun, with real ship movement, borrowing mechanics from other game genres, while keeping maths central and never stalling the action. The brainstorm page is https://claude.ai/artifact/FbBLfHtWhBRrijvH8nMEBY (source `/mnt/project-files/trader-flight-ideas/index.html`). James ticked his picks there on 3 Dec 2026 (they are saved in the page's database, collection `picks`). This plan turns those 15 picks into stages F.1 to F.6.
 
-**Status:** plan only. Nothing is built. Start F.1 after Hero quests 11-15 ([../trader-quests-3/PLAN.md](../trader-quests-3/PLAN.md)) have merged, since both change `shared/trader/server.ts`.
+**Status:** F.1 to F.6 built together on 3 Dec 2026 (one PR). Code map: rules and server checks in `shared/trader/flight.ts` (junk run, telegraphed shots, dogfight and chase plans, `settleLive`), `shared/trader/bounty.ts` (bounty board), `shared/trader/fight.ts` (banked charges, perfect block, Decoy, `useItem`), `shared/trader/server.ts` (`applyJunk` moves bolt/gate/finish, `applyFight` moves bank/boost/live/items); scenes in `src/games/trader/flight/` (`JunkRun`, `Dogfight` with the chase); `FightPanel` in `Encounter.tsx` is Bolt's autopilot (turn-based, with the glow, banked charges, perfect-block ring and specials); `BountyBoard.tsx` on the Trade tab; specials in the Ship tab's Gear shop. "Let Bolt fly" is remembered on the device (`prefs.autopilot`) until the pupil taps "Take the controls". Paintings: `art/paint/flight/`, `art/paint/specials/`, `art/paint/wanted/`.
 
 ## 1. James's picks (3 Dec 2026)
 
@@ -109,3 +109,14 @@ They come off with the escape pod, like tank expanders. Icons need painting.
 | F.6 Rust-Beard + bounty board | Medium | F.3 |
 
 Each stage goes live on its own. Check on an iPad that each run and fight fits one screen and needs no scrolling.
+
+## 7. How it was built (3 Dec 2026)
+
+Choices made while building, so a later thread doesn't redo them:
+
+- **Gate numbers come from the server.** The browser never has the answers, so the jump that meets junk (and the load) sends `gates`: the right answer and two near misses for the next three questions (`gateOptions` in `shared/trader/questions.ts`). Each gate is marked the moment it is flown (`junk` with `run: 'gate'`), so the run can say RIGHT GATE without pausing. A two-number question leaves one lane empty; missing it skips that question.
+- **Top-ups and the boost are their own requests** (`fight` moves `bank` and `boost`), answered in the shared question box while the scene runs at 0.15x behind it. A fight's whole store is at most the capacitor size plus 3 top-ups.
+- **One report ends a real-time fight** (`fight` move `live`): the events in order (`h` hit, `b` beam, `m` missile, `e` EMP, `d` decoy), damage taken, and the chase if fled. `settleLive` caps hits by the fire rate, beams by the charges and their 1.5 s gap, and floors damage taken at 40% of the shots fired (decoy takes the biggest out). Maths off: every charge is full.
+- **Rust-Beard's phases follow his hull** (`bossPhase`): above 2/3 auto-fire does half, 1/3 to 2/3 beams do double, below 1/3 his two raiders' shots start. Still gentle.
+- **Bounty board**: one wanted pirate per tier each week (`bountyBoard` from the galaxy seed and `day / 7`), met 50% at the planet last seen and 15% within 4 squares; caught ones are kept in `game.bounties` for the week. Bounty is 3x the tier's, paid by `settleFight`.
+- `QUESTIONS_PER_DAY` went from 40 to 45.

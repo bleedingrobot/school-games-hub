@@ -18,6 +18,9 @@ import {
   SHIELDS,
   SHIPS,
   SHIPYARD_TECH,
+  SPECIALS,
+  SPECIAL_MIN_TECH,
+  type SpecialId,
   START_CREDITS,
   TANKS,
   TRADE_IN_PCT,
@@ -68,6 +71,8 @@ export interface Trader {
   questCargo?: number;
   /** The market on this planet today, with stock going down as you buy. */
   market: MarketLine[];
+  /** Gear-shop specials on board (F.5), one of each at most. Missing: none. They go with the ship to the escape pod. */
+  specials?: SpecialId[];
 }
 
 export type Result<T> = { ok: true; state: T; info?: number } | { ok: false; reason: string };
@@ -292,6 +297,19 @@ export function buyTank(galaxy: Galaxy, t: Trader): Result<Trader> {
   const next = clone(t);
   next.credits -= rule.price;
   next.tank = step + 1;
+  return { ok: true, state: next, info: rule.price };
+}
+
+/** A Gear-shop special (F.5): one of each at a time, at a shipyard of tech SPECIAL_MIN_TECH or more. */
+export function buySpecial(galaxy: Galaxy, t: Trader, id: string): Result<Trader> {
+  const rule = SPECIALS.find((s) => s.id === id);
+  if (!rule) return no('That could not be read.');
+  if (!hasShipyard(galaxy, t) || galaxy.planets[t.location].tech < SPECIAL_MIN_TECH) return no('This planet does not sell that.');
+  if ((t.specials ?? []).includes(rule.id)) return no('You already have one.');
+  if (rule.price > t.credits) return no('You cannot afford that.');
+  const next = clone(t);
+  next.credits -= rule.price;
+  next.specials = [...(t.specials ?? []), rule.id];
   return { ok: true, state: next, info: rule.price };
 }
 

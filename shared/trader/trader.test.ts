@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  RUN_MAX_DAMAGE,
   START_CREDITS,
 } from './config';
+import { bankSize, junkRun, settleRun } from './flight';
+import { gateOptions } from './questions';
 import { makeGalaxy } from './galaxy';
 import { acceptDeal, settleCustoms } from './encounter';
-import { settleFight } from './fight';
-import { buy, buyShip, buyTank, newTrader, paidEach, refuel, sell, tankOf, tradeInValue, type Trader } from './state';
+import { fightRound, settleFight, startFight, useItem } from './fight';
+import { buy, buyShip, buySpecial, buyTank, newTrader, paidEach, refuel, sell, tankOf, tradeInValue, type Trader } from './state';
 
 const galaxy = makeGalaxy('test-season');
 
@@ -62,6 +65,37 @@ describe('trading', () => {
     expect(tankOf(settleFight(k, { ...fight, outcome: 'destroyed' }))).toBe(20);
     const low = galaxy.planets.find((p) => p.tech === 4 || p.tech === 5)!;
     expect(buyTank(galaxy, { ...start, location: low.id, credits: 100_000, tank: 3 }).ok).toBe(false);
+
+    // Gear-shop specials (F.5): one of each, used up in the fight they're used in (the capacitor is kept), gone with the
+    // escape pod. A Decoy takes a whole shot; a perfect block blocks it all, but only every other round.
+    let sp = ok(buySpecial(galaxy, k, 'decoy'));
+    sp = ok(buySpecial(galaxy, sp, 'capacitor'));
+    expect(buySpecial(galaxy, sp, 'decoy').ok).toBe(false);
+    expect(bankSize(sp)).toBe(3);
+    const f0 = startFight({ ...sp, weapons: [0] }, 2, 'items');
+    const decoyed = useItem(sp, f0, 'decoy')!;
+    expect(useItem(sp, decoyed, 'decoy')).toBeNull();
+    const r1 = fightRound(sp, decoyed, 'shield', false);
+    expect(r1.hull + r1.shield).toBe(f0.hull + f0.shield);
+    expect(settleFight(sp, { ...r1, outcome: 'won' }).specials).toEqual(['capacitor']);
+    expect(settleFight(sp, { ...r1, outcome: 'destroyed' }).specials).toBeUndefined();
+    const p1 = fightRound(sp, f0, 'shield', false, true);
+    const p2 = fightRound(sp, p1, 'shield', false, true);
+    expect([p1.hull + p1.shield, p1.perfectAt]).toEqual([f0.hull + f0.shield, 0]);
+    expect(p2.hull + p2.shield).toBeLessThan(p1.hull + p1.shield);
+
+    // The junk run (F.1): the same plan from the same seed, gates clear of rocks, and the server's caps: hull lost at most
+    // RUN_MAX_DAMAGE and never below 1, crates no more than the run had or the hold can take.
+    const plan = junkRun('seed', 5, true);
+    expect(junkRun('seed', 5, true)).toEqual(plan);
+    expect([plan.gates.length, junkRun('seed', 0, true).gates.length, junkRun('seed', 0, false).gates.length]).toEqual([3, 2, 0]);
+    expect(plan.rocks.every((r) => plan.gates.every((g) => Math.abs(g - r.at) >= 1700))).toBe(true);
+    const runner: Trader = { ...start, hull: 25 };
+    const smash = settleRun(runner, plan, [false], 999, 999);
+    expect([smash.hullLost, smash.crates]).toEqual([RUN_MAX_DAMAGE, plan.crates.length]);
+    expect(settleRun({ ...runner, hull: 3 }, plan, [], 999, 0).state.hull).toBe(1);
+    expect(settleRun(runner, plan, [true, true, true], 0, 0).hullLost).toBe(0);
+    expect(gateOptions({ answer: 7.5, factKey: 'x', parts: ['a'] } as never, () => 0.3)).toBeNull();
   });
 });
 

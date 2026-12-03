@@ -133,3 +133,9 @@ export function preload(...urls: (string | undefined)[]) {
 export function allPaintFiles(): string[] {
   return Object.keys(FILES);
 }
+
+/**
+ * A flying-scene picture (junk runs, dogfights, chases) by name, cut out: rock, ice-comet, mine, crate, gate, warp-gate,
+ * rustbeard-1, rustbeard-2, rustbeard-3 (his three phases, seen from above, nose down) and raider. Missing: the scene draws its own.
+ */
+export const flightArt = (name: string) => file('flight', slug(name));

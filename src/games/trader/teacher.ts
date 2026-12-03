@@ -46,4 +46,4 @@ export const TRADER_ABOUT =
   'A trading game: students fly a small ship between planets, buy cargo cheap and sell it dear, upgrade their ship, deal with pirates and save up to buy a moon. They type the coordinates of the planet they want to visit. Nobody is ranked. Off hides it from students.';
 
 export const TRADER_MATHS_ABOUT =
-  'Maths checks on trades, laser rounds and space junk, from each student’s maths focus. With maths off, lasers always fire at full power and space junk is always steered safely. “Students choose” counts as on for now (students get their own switch in a later update).';
+  'Maths checks on trades, laser charges before and during pirate fights, the answer gates in space junk runs and the chase boost, from each student’s maths focus. With maths off, lasers are always fully charged and junk runs have no answer gates. “Students choose” counts as on for now (students get their own switch in a later update).';

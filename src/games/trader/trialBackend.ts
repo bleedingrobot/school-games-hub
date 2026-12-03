@@ -45,6 +45,8 @@ export interface Trial {
     give(credits: number): void;
     setShip(ship: number): void;
     forcePirates(tier: number): void;
+    /** Space junk on the planet now (a junk run, F.1). */
+    forceJunk(): void;
     nextDay(): void;
     /** Put the ship on this planet (to try a quest stop without flying there). */
     moveTo(planet: number): void;
@@ -201,6 +203,7 @@ export function trialBackend(options: TrialOptions = {}): Trial {
           g.pending = null;
         }),
       forcePirates: (tier) => edit((g) => void (g.pending = { kind: 'fight', tier, fight: startFight(g.t, tier, `forced:${g.t.jumpNo}:${tier}`) })),
+      forceJunk: () => edit((g) => void (g.pending = { kind: 'junk' })),
       nextDay: () => {
         data.skippedDays += 1;
       },

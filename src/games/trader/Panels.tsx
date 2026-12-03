@@ -6,13 +6,15 @@ import {
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import { marketFor } from '../../../shared/trader/market';
 import type { Action } from '../../../shared/trader/server';
-import { NEWS_MAX } from '../../../shared/trader/config';
+import { NEWS_MAX, SPECIALS, SPECIAL_MIN_TECH } from '../../../shared/trader/config';
 import { newsAbout, type NewsItem } from '../../../shared/trader/news';
 import { bestSales } from '../../../shared/trader/priceGuide';
 import { CaptainCard } from './Captain';
 import type { Pushes } from '../../../shared/trader/schoolMarket';
 import { fuelCost, hasShipyard, holdsOf, tankOf, tankStep, tradeInValue, usedHolds, type Trader } from '../../../shared/trader/state';
 import { shipArt, tankArt } from './art/paint';
+import { specialArt } from './art/gearArt';
+import { SPECIAL_ICONS } from './text';
 import { drawShip, setCometPaint } from './art/ships';
 import { loadComet, saveComet } from './prefs';
 import { CenturyLock, useCenturyDays } from '../../century/unlocks';
@@ -474,6 +476,24 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
                   </span>
                   <button type="button" className="st-btn" disabled={busy || !!why} onClick={() => onAct({ type: 'buyTank' }, `Fuel tank +${k.extra} fitted. Your tank now holds ${rule.fuelTank + k.extra}.`)} data-coach={`gear-tank-${i}`}>Buy</button>
                   {why && <span className="st-soft st-why">{fitted ? '✓ Fitted' : why}</span>}
+                </li>
+              );
+            })}
+          </ul>
+          <h3 className="st-h3">Specials for pirate fights</h3>
+          <ul className="st-gear">
+            {SPECIALS.map((sp) => {
+              const have = (t.specials ?? []).includes(sp.id);
+              const why = have ? 'On board' : planet.tech < SPECIAL_MIN_TECH ? `Tech level ${SPECIAL_MIN_TECH} needed` : sp.price > t.credits ? 'Not enough credits' : '';
+              const art = specialArt(sp.id);
+              return (
+                <li key={sp.id} className={have ? 'st-gear--fitted' : undefined}>
+                  <span>
+                    {art ? <img className="st-gearicon" src={art} alt="" width={28} height={28} loading="lazy" decoding="async" /> : SPECIAL_ICONS[sp.id]} <strong>{sp.name}</strong> {cr(sp.price)}
+                    <span className="st-soft st-gear-what"> {sp.what}</span>
+                  </span>
+                  <button type="button" className="st-btn" disabled={busy || !!why} onClick={() => onAct({ type: 'buySpecial', id: sp.id }, `${sp.name} on board.`)} data-coach={`gear-special-${sp.id}`}>Buy</button>
+                  {why && <span className="st-soft st-why">{have ? '✓ On board' : why}</span>}
                 </li>
               );
             })}

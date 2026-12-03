@@ -153,15 +153,20 @@ export interface ShipRule {
   minTech: number;
   /** Chance (percent) of getting away when you try to flee. */
   fleePct: number;
+  /**
+   * How the ship flies in a junk run, dogfight or chase (docs/plans/trader-flight/PLAN.md, F.1): how long a slide to the
+   * next lane takes, and how wide the ship is for bumps (a share of a lane, 0 to 1).
+   */
+  handling: { slideMs: number; width: number };
 }
 
 export const SHIPS: readonly ShipRule[] = [
-  { name: 'Flea', holds: 10, weaponSlots: 0, shieldSlots: 0, fuelTank: 20, hull: 25, price: 0, fuelTenths: 5, repairCost: 1, minTech: 4, fleePct: 70 },
-  { name: 'Gnat', holds: 15, weaponSlots: 1, shieldSlots: 0, fuelTank: 14, hull: 100, price: 400, fuelTenths: 5, repairCost: 1, minTech: 5, fleePct: 60 },
-  { name: 'Firefly', holds: 20, weaponSlots: 1, shieldSlots: 1, fuelTank: 17, hull: 100, price: 1000, fuelTenths: 5, repairCost: 1, minTech: 5, fleePct: 55 },
-  { name: 'Bumblebee', holds: 25, weaponSlots: 1, shieldSlots: 2, fuelTank: 15, hull: 100, price: 2400, fuelTenths: 7, repairCost: 1, minTech: 5, fleePct: 50 },
-  { name: 'Beetle', holds: 50, weaponSlots: 0, shieldSlots: 0, fuelTank: 14, hull: 50, price: 3200, fuelTenths: 10, repairCost: 1, minTech: 5, fleePct: 35 },
-  { name: 'Termite', holds: 60, weaponSlots: 1, shieldSlots: 3, fuelTank: 13, hull: 200, price: 9000, fuelTenths: 15, repairCost: 2, minTech: 7, fleePct: 30 },
+  { name: 'Flea', holds: 10, weaponSlots: 0, shieldSlots: 0, fuelTank: 20, hull: 25, price: 0, fuelTenths: 5, repairCost: 1, minTech: 4, fleePct: 70, handling: { slideMs: 130, width: 0.42 } },
+  { name: 'Gnat', holds: 15, weaponSlots: 1, shieldSlots: 0, fuelTank: 14, hull: 100, price: 400, fuelTenths: 5, repairCost: 1, minTech: 5, fleePct: 60, handling: { slideMs: 160, width: 0.52 } },
+  { name: 'Firefly', holds: 20, weaponSlots: 1, shieldSlots: 1, fuelTank: 17, hull: 100, price: 1000, fuelTenths: 5, repairCost: 1, minTech: 5, fleePct: 55, handling: { slideMs: 170, width: 0.55 } },
+  { name: 'Bumblebee', holds: 25, weaponSlots: 1, shieldSlots: 2, fuelTank: 15, hull: 100, price: 2400, fuelTenths: 7, repairCost: 1, minTech: 5, fleePct: 50, handling: { slideMs: 210, width: 0.64 } },
+  { name: 'Beetle', holds: 50, weaponSlots: 0, shieldSlots: 0, fuelTank: 14, hull: 50, price: 3200, fuelTenths: 10, repairCost: 1, minTech: 5, fleePct: 35, handling: { slideMs: 270, width: 0.8 } },
+  { name: 'Termite', holds: 60, weaponSlots: 1, shieldSlots: 3, fuelTank: 13, hull: 200, price: 9000, fuelTenths: 15, repairCost: 2, minTech: 7, fleePct: 30, handling: { slideMs: 310, width: 0.76 } },
 ];
 
 export interface GearRule {
@@ -240,6 +245,42 @@ export const ENCOUNTER_CAP_PCT = 60;
 /** Chance of space junk instead (percent of jumps, tried before the others). */
 export const JUNK_PCT = 5;
 export const JUNK_HULL_DAMAGE = 5;
+
+// ---------------------------------------------------------------------------------------------
+// Flying: junk runs, dogfights, chases (docs/plans/trader-flight/PLAN.md)
+// ---------------------------------------------------------------------------------------------
+/** Hull lost per rock hit in a junk run, and the most a whole run can take (never below 1 hull). */
+export const RUN_ROCK_DAMAGE = 2;
+export const RUN_MAX_DAMAGE = 15;
+/** Salvage crates: at most this many per run, of a good worth under CRATE_MAX_PRICE (Water, Furs, Food, Ore, Games). */
+export const RUN_MAX_CRATES = 3;
+export const CRATE_GOODS: readonly number[] = [WATER, FURS, FOOD, ORE, GAMES];
+/** Laser charges stored before a fight (a Laser capacitor adds one), and how many can be topped up in a dogfight. */
+export const BANK_SIZE = 2;
+export const BANK_SIZE_CAPACITOR = 3;
+export const DOGFIGHT_REFILLS = 3;
+/** Damage taken in a dogfight or chase can't be reported below this share of what the pirate's shots would do undodged. */
+export const DAMAGE_FLOOR_PCT = 40;
+/** A big telegraphed shot hits this much harder; each of a triple shot's three hits is this share of a normal one. */
+export const BIG_SHOT_PCT = 150;
+export const TRIPLE_SHOT_PCT = 35;
+
+/** Gear-shop specials (F.5): one of each at a time; all but the capacitor are used up in the fight they're used in. */
+export const SPECIALS = [
+  { id: 'missile', name: 'Lock-on missile', price: 150, what: "A shot that can't miss: half a full laser shot." },
+  { id: 'emp', name: 'EMP pulse', price: 250, what: "Knocks the pirate's shield down to nothing." },
+  { id: 'decoy', name: 'Decoy', price: 120, what: 'Takes one whole pirate shot for you.' },
+  { id: 'capacitor', name: 'Laser capacitor', price: 600, what: 'Stores 3 laser charges before a fight instead of 2. Kept, not used up.' },
+] as const;
+export type SpecialId = (typeof SPECIALS)[number]['id'];
+export const SPECIAL_MIN_TECH = 5;
+
+/** The bounty board (F.6): wanted pirates pay this many times their tier's bounty. */
+export const WANTED_BOUNTY_MULT = 3;
+/** Chance (percent) a wanted pirate is met on a jump to where they were last seen, or within WANTED_NEAR squares of it. */
+export const WANTED_AT_PCT = 50;
+export const WANTED_NEAR_PCT = 15;
+export const WANTED_NEAR = 4;
 
 export interface PirateTier {
   name: string;

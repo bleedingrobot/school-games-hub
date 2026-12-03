@@ -5,12 +5,14 @@ export interface TraderPrefs {
   /** "Less motion": still planets, no shaking, short effects. Follows the device unless the pupil chose. */
   lessMotion: boolean | null;
   simple: boolean;
+  /** "Let Bolt fly" (docs/plans/trader-flight/PLAN.md rule 5): junk and fights played the old way, until the pupil takes the controls. */
+  autopilot?: boolean;
 }
 
 export function loadPrefs(): TraderPrefs {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<TraderPrefs> | null;
-    return { lessMotion: typeof raw?.lessMotion === 'boolean' ? raw.lessMotion : null, simple: raw?.simple === true };
+    return { lessMotion: typeof raw?.lessMotion === 'boolean' ? raw.lessMotion : null, simple: raw?.simple === true, autopilot: raw?.autopilot === true };
   } catch {
     return { lessMotion: null, simple: false };
   }
