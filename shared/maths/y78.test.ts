@@ -4,7 +4,7 @@
  * choices to tap (no minus key), wrong choices only from named mistakes, and the right answer worked out separately from the
  * screen text. Also the teacher's "Stop at Year 6" switch.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { randomFromSeed } from '../space/random';
@@ -50,8 +50,9 @@ describe('Year 6, 7 and 8 skills', () => {
     expect(KEYS.length).toBeGreaterThan(0);
     // Every Year 6, 7 and 8 question type is tagged with its skill and year in the database (maths_content_years), and nothing else
     // but the types of skills since taken off the ladder (FORMER_SKILLS), whose rows stay so old answers keep their year.
-    const tagged = ['20261126000500_maths_content_years.sql', '20261126000600_maths_content_year6.sql', '20261126182956_maths_content_year5.sql'].flatMap((file) => [...readFileSync(resolve(__dirname, '../../supabase/migrations', file), 'utf8').matchAll(/^  \('([^']+)', '([^']+)', '(?:[^']|'')+', ([5678])\)/gm)].map((m) => `${m[1]} ${m[2]} ${m[3]}`)).filter((t) => !Object.hasOwn(FORMER_SKILLS, t.split(' ')[1]));
-    expect(tagged.sort()).toEqual(LADDER.filter((s) => (s.year ?? 0) >= 5).flatMap((s) => s.keys.map((k) => `${k} ${s.id} ${s.year}`)).sort());
+    // Every migration named *maths_content_year*, so a new year's or skill's tags are read without editing this list.
+    const tagged = readdirSync(resolve(__dirname, '../../supabase/migrations')).filter((f) => /maths_content_year/.test(f)).sort().flatMap((file) => [...readFileSync(resolve(__dirname, '../../supabase/migrations', file), 'utf8').matchAll(/^  \('([^']+)', '([^']+)', '(?:[^']|'')+', ([1-8])\)/gm)].map((m) => `${m[1]} ${m[2]} ${m[3]}`)).filter((t) => !Object.hasOwn(FORMER_SKILLS, t.split(' ')[1]));
+    expect(tagged.sort()).toEqual(LADDER.filter((s) => s.year != null).flatMap((s) => s.keys.map((k) => `${k} ${s.id} ${s.year}`)).sort());
     for (const key of KEYS) {
       const family = GENERATED.families[key];
       expect(family, key).toBeTruthy();

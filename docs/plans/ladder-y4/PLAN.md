@@ -5,6 +5,10 @@ For Claude. James gave the NZC Year 4 Mathematics and Statistics teaching sequen
 already cover it, and a plan for the gaps. **James picks each skill himself. Build nothing until he has said yes to it and says
 go** (project memory: show the full list with examples and get his OK first).
 
+**Building it:** follow docs/game-guide/ladder-skills.md (4 Dec 2026): the ladder guard's lines go in the PR (a batch this low on
+the ladder gives most pupils a run of 3-question quick checks: tell James), read the question sheet before merging, and
+widen the year check as its "A new year below Year 5" says.
+
 ## 1. The rule
 
 Same as Years 5-8: one typed number or one of four taps in about 8 s (12 s for two-step types), friendly numbers, instant

@@ -1,5 +1,7 @@
 Building or changing a game? Read [docs/game-guide/README.md](docs/game-guide/README.md) first: the rules, the start-to-live checklist, and which part to read next (branches, migration numbers, shared files, maths questions, art and voice, testing and going live).
 
+Adding, changing or taking off a maths ladder skill? Follow [docs/game-guide/ladder-skills.md](docs/game-guide/ladder-skills.md): James picks the skills from example questions before anything is built, and `scripts/ladder-guard.test.ts` fails on any ladder change until the PR says what it does to pupils and `npm run ladder:lock` is run.
+
 Merging to main (many threads merge at once, and every red "Test and publish" emails James):
 - If your PR changes shared code (types, `src/maths/`, shared components, `shared/`) or a migration, update it from main right before merging and merge only once its checks are green again. Two PRs that each pass can still break the build together.
 - After merging, check that your "Test and publish" run on main went green before saying it's live. Flaky tests and Supabase hiccups are retried automatically (vitest `retry` on CI, retries in `scripts/apply-live-migrations.sh` and the function deploy), so a red run is a real problem: fix it first, before anything else merges.
