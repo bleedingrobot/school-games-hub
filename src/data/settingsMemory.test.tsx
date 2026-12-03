@@ -29,6 +29,7 @@ vi.mock('./profile', async (importOriginal) => ({
 
 import { AuthProvider } from '../auth/AuthContext';
 import { fetchMonstersEnabled} from './monsters';
+import { CLASS_KEEP_MS, readSettings } from './classSettings';
 import { FRESH_HOME_MS, forgetSettings, forgetSettingsOlderThan, replaceSettingsIfChanged } from './settingsMemory';
 
 const ROW = { monsters_enabled: true, lord_enabled: false, clans_enabled: true, multiplayer_enabled: true, space_maths: 'on', lord_forest_per_day: 3 };
@@ -48,7 +49,7 @@ afterEach(() => {
 
 describe('the remembered row is forgotten', () => {
 
-  it('on sign-out, when a different pupil signs in, and (on the home page) when older than 30 seconds', async () => {
+  it('on sign-out, when a different pupil signs in, (on the home page) when older than 30 seconds, and a picked class is shared briefly', async () => {
     render(<AuthProvider><p>hub</p></AuthProvider>);
     const signIn = async (id: string) => {
       await act(async () => {
@@ -97,5 +98,24 @@ describe('the remembered row is forgotten', () => {
     expect(replaceSettingsIfChanged({ ...ROW, lord_enabled: true })).toBe(true);
     await fetchMonstersEnabled();
     expect(tableReads()).toBe(2);
+
+    // A teacher's picked class: the Games tab's ~40 switches share one read, a failed read is asked again, a saved setting
+    // drops it at once, and after CLASS_KEEP_MS it is read again.
+    const classReads = () => rpc.mock.calls.filter(([name]) => name === 'teacher_class_settings').length;
+    rpc.mockReset();
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'down' } });
+    expect(await readSettings([], 'class-1')).toBeNull();
+    rpc.mockResolvedValue({ data: ROW, error: null });
+    const rows = await Promise.all(Array.from({ length: 40 }, () => readSettings([], 'class-1')));
+    expect(rows.every((row) => row?.monsters_enabled === true)).toBe(true);
+    expect(classReads()).toBe(2);
+    await readSettings([], 'class-2');
+    expect(classReads()).toBe(3);
+    forgetSettings(); // a teacher saved a setting
+    await readSettings([], 'class-1');
+    expect(classReads()).toBe(4);
+    vi.advanceTimersByTime(CLASS_KEEP_MS + 1);
+    await readSettings([], 'class-1');
+    expect(classReads()).toBe(5);
   });
 });

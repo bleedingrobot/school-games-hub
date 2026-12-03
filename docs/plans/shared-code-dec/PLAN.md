@@ -1,0 +1,22 @@
+# Shared code, round 2 (December 2026)
+
+James, 4 Dec 2026 NZ: "Do them all, slowly and carefully" (the ranked list from the 3 Dec review in the thread "Decide
+whether to refactor Games Hub"). One at a time, each its own PR or PRs, full test suite before each merge, merged outside
+NZ school hours (test runs touch the live server). Nothing here changes what pupils or teachers see unless it says so.
+
+| # | What | Why | Risk |
+|---|------|-----|------|
+| 1 | A picked class's settings row is read once and shared for 10 s (`src/data/classSettings.ts`) | The Games and Progress tabs read the same row once per game row: ~40 identical `teacher_class_settings` calls each | Low: a read only; any saved setting drops it |
+| 2 | Class Live pads: one shared way to open, give up on and close a question | The stuck question box fix (#1114) reached Glitches only; each pad opens and closes questions its own way | Medium: live lessons; one game at a time |
+| 3 | One sound engine (`AudioContext`) that wakes a suspended context | Seven files make their own; `src/games/sounds.ts` (63 importers) never resumes, so older games can be silent on iPads | Low-medium: check on an iPad |
+| 4 | Daily turns, unlimited and double days in one place | Each of 13 games reads the switches and counts its own turns; Century's double turns (#1139) touched 79 files | Medium: decides pupils' turns |
+| 5 | Shared plumbing for server functions (`_shared/admin.ts`) and the site's call-and-timeout block | Pasted into 46 functions and 43 data files | Low |
+| 6 | The 11 junior games' database functions | ~100 near-identical functions; any junior-wide fix needs 11 edits | Medium-high: writes pupil progress; last, after teacher-shared T4 |
+| 7 | Tidy-ups: the sitting heartbeat on `pollEvery`; size limit and small copies for Trader Forge and Clans art | The heartbeat writes answers on a bare timer; ~20 MB of pictures have no limit | Low |
+
+Left alone on purpose: the question pop-up, the 40-points-a-day cap, Bella's voice, quests and trophies, each junior game's
+play screen, the one-off teacher pages.
+
+## Status
+
+- 1: PR open.
