@@ -96,9 +96,13 @@ spreading: build in two smaller PRs if most are yes.
 
 Picks page: https://claude.ai/artifact/AMDr2CxpW6SxY19f9c1pCc (copy of docs/plans/ladder-y5/picker.html, source `picker.html` here). Read with ArtifactData `list`,
 collection `picks` (doc id = skill id, fields `choice`, `comment`). Copy his answers here:
-- **Yes:** …
-- **Maybe:** … (his comments: …)
-- **No:** …
+
+Picks (4 Dec 2026 6:49 am NZ):
+- **Yes (15):** place-1000, compare-1000, count-10-100, odd-even-1000, facts-hundreds, add-sub-1000 ("but easy tidy
+  numbers"), missing-y3 ("but with easy small numbers"), pattern-y3 ("with easy patterns, 1 and 2 s"), fraction-names,
+  count-fractions, fraction-half-whole, time-facts, units-y3 ("will need amazing help"), area-squares, estimate-y3
+- **No choice tapped, comment only:** count-back-y3 ("Just 2' and threes"): build as counting back in 2s and 3s only.
+- **No (1):** dollars-cents
 
 ## 6. Built
 
