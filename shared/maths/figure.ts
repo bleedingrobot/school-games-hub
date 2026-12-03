@@ -36,6 +36,8 @@ export type Figure =
   | { kind: 'compass'; from: string; to?: string }
   /** A plain outline of a named shape; `side` labels its lowest side ("10 cm", for a perimeter question). */
   | { kind: 'shape'; name: ShapeName; side?: string }
+  /** A simple line drawing of a solid shape (Year 2 "naming shapes"): hidden edges dashed, no labels. */
+  | { kind: 'solid'; name: SolidName }
   /** A small first-quadrant grid (axes numbered from 0, `size` 4-10) with dots. */
   | { kind: 'grid'; size: number; points: { x: number; y: number; label?: string }[] }
   /** A circle cut into equal parts, the first `shaded` coloured. */
@@ -52,7 +54,9 @@ export type SpinnerColour = (typeof SPINNER_COLOURS)[number];
 
 export type ShapeName =
   | 'square' | 'rectangle' | 'rhombus' | 'kite' | 'parallelogram' | 'trapezium' | 'equilateral'
-  | 'isosceles' | 'scalene' | 'right-triangle' | 'pentagon' | 'hexagon' | 'octagon';
+  | 'isosceles' | 'scalene' | 'right-triangle' | 'pentagon' | 'hexagon' | 'octagon' | 'oval' | 'semicircle';
+
+export type SolidName = 'cone' | 'pyramid' | 'cylinder' | 'cube' | 'sphere' | 'cuboid';
 
 export type FigureKind = Figure['kind'];
 
@@ -79,6 +83,7 @@ export const FIGURE_KINDS: readonly FigureKind[] = [
   'polygon',
   'compass',
   'shape',
+  'solid',
   'grid',
   'spinner',
   'angle',

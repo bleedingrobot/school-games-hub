@@ -716,6 +716,26 @@ const frames: PictureRule = (q) => {
   return { kind: 'frames', size, counts };
 };
 
+/**
+ * Year 2 "Half of 12 = ?" and "A half is 5, so the whole is ?": a bar cut into 2, 3 or 4 equal parts. The group is the label
+ * over the bar; for the share question nothing is shaded (the share is for the pupil to find), and for the whole question one
+ * part is shaded and says what it is.
+ */
+const groupShare: PictureRule = (q) => {
+  const p = q.parts;
+  const by: Record<string, number> = { half: 2, third: 3, quarter: 4 };
+  const share = /^(Half|A third|A quarter) of (\d+)$/.exec(p[0] ?? '');
+  if (share && p.length === 3 && p[1] === '=' && p[2] === '?') {
+    const parts = share[1] === 'Half' ? 2 : share[1] === 'A third' ? 3 : 4;
+    return { kind: 'bars', bars: [{ parts, shaded: 0, label: share[2] }] };
+  }
+  const whole = /^A (half|third|quarter) is (\d+)$/.exec(p[0] ?? '');
+  if (whole && p.length === 3 && p[1] === 'so the whole is' && p[2] === '?') {
+    return { kind: 'bars', bars: [{ parts: by[whole[1]], shaded: 1, label: `shaded part = ${whole[2]}` }] };
+  }
+  return null;
+};
+
 /** "A rectangle of squares: 3 rows of 5." Area = ? squares: the rectangle drawn as squares (Year 3, area-squares). */
 const areaSquares: PictureRule = (q) => {
   const m = /^A rectangle of squares: (\d+) rows of (\d+)\.$/.exec(q.prompt ?? '');
@@ -739,6 +759,7 @@ const equalGroups: PictureRule = (q) => {
 };
 
 export const PICTURE_RULES: PictureRule[] = [
+  groupShare,
   areaSquares,
   equalGroups,
   angleSize,
