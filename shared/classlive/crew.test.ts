@@ -5,6 +5,7 @@ import {
   advance, answered, callMeeting, dropQuestion, QUESTION_WAIT_MS, castVote, countVotes, fakeWork, freshMine, glitchCount, grab, jam, JAM_DELAY, JAM_COOL, lightsOff, MACHINES, machinesOf, makeRound, CREW_W, canteenOf, stepCrew,
   meetingControl, newCrew, phaseOf, publicCrew, purposeAt, REVEAL_MS, ROLE_MS, TALK_MS, type CrewGame,
 } from './crew';
+import { answerAgainAfter, closeQuestionNow } from './question';
 import { crewSpotsOf } from './crewBot';
 
 // New games are wide (CREW_W): the machines are spread across the factory.
@@ -122,6 +123,9 @@ describe('Glitches', () => {
     expect(dropQuestion(fix, null, { ...open, marking: true })).toBeNull(); // right/wrong showing: its own Done closes it
     expect(dropQuestion(fix, null, { ...open, marking: true, live: false })).toBe(''); // a meeting or the shift's end
     expect(dropQuestion(fix, fix, { ...open, openMs: QUESTION_WAIT_MS + 1 })).toMatch(/timed out/);
+    // The same rules hold every pad's box (question.ts): a refused answer closes it unless the server was busy or it was too soon.
+    expect([answerAgainAfter(503), answerAgainAfter(409, 'too_soon'), answerAgainAfter(409, 'answered'), answerAgainAfter(404)]).toEqual([true, true, false, false]);
+    expect(closeQuestionNow({ live: true, marking: false, openMs: 1000, wanted: false })).toBe('');
   });
 
   it('a pretend class plays a whole game through the server: meetings, votes, rounds, pays once, keeps roles secret', async () => {

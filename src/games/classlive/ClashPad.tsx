@@ -18,6 +18,7 @@ import { at, ClashBoard, ClashToken, clashPowerPic, teamColour, withTiles, type 
 import { ClashGuide } from './ClashGuide';
 import { Joystick, useKeys } from './CornersPad';
 import { useEdgeLink } from './edgeLink';
+import { useLiveQuestion } from './liveQuestion';
 import type { ClassLiveLink } from './link';
 import './controller.css';
 
@@ -50,7 +51,6 @@ export function ClashPad({ link: baseLink, room, view, me, setMe, setView, clock
   const [tiles, setTiles] = useState(blankTiles(bw));
   const grabbing = useRef<number | null>(null);
   const [, setFrame] = useState(0);
-  const [question, setQuestion] = useState<PublicQuestion | null>(null);
   const [asking, setAsking] = useState(false);
   const [splats, setSplats] = useState<Splat[]>([]);
   const [say, setSay] = useState<{ n: number; text: string; good?: boolean } | null>(null);
@@ -82,6 +82,10 @@ export function ClashPad({ link: baseLink, room, view, me, setMe, setView, clock
   }, [link, room, bw]);
 
   const live = view.state === 'live' && !!r;
+  // The question box (liveQuestion.ts) closes by itself when the
+  // game stops, after 90 s, when the server refuses the answer, or when painting stops. Walk away closes it too.
+  const asked = useLiveQuestion({ toast, live: view.state === 'live', wanted: () => paintingNow });
+  const question = asked.question;
   const frozen = !!question || asking;
 
   useEffect(() => {
@@ -144,27 +148,24 @@ export function ClashPad({ link: baseLink, room, view, me, setMe, setView, clock
     await link.clashPaint(room, pos.current.p.x, pos.current.p.y, since.current).catch(() => null);
     const out = await link.send({ action: 'ask', room }).catch(() => null);
     const b = out?.body as { question?: PublicQuestion; error?: string } | undefined;
-    if (out?.status === 200 && b?.question) setQuestion(b.question);
+    if (out?.status === 200 && b?.question) asked.start(b.question);
     else if (b?.error) toast(String(b.error));
     setAsking(false);
   };
-  // A question goes away when painting stops.
   const paintingNow = !!r && painting(r, t);
-  useEffect(() => { if (question && !paintingNow) setQuestion(null); }, [question, paintingNow]);
 
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const q = question as PublicQuestion;
+    asked.marking(true);
     let out;
     try {
       out = await link.send({ action: 'answer', room, slot: q.slot, answer: value, ms });
     } catch {
+      asked.marking(false);
       throw new Error('We lost the connection. Try again.');
     }
     const b = out.body as { right?: boolean; answer?: number; me?: PlayerView; view?: RoomView; error?: string; reason?: string };
-    if (out.status !== 200) {
-      if (b.reason === 'answered' || b.reason === 'not_now') setQuestion(null);
-      throw new Error(String(b.error ?? 'Try again.'));
-    }
+    if (out.status !== 200) throw asked.refused(out.status, b.reason, b.error);
     pendingMe.current = { me: b.me, view: b.view };
     return { correct: b.right === true, fact: factOf(q, b.answer as number), boxBefore: 0, boxAfter: 0, answer: b.answer as number };
   };
@@ -174,7 +175,7 @@ export function ClashPad({ link: baseLink, room, view, me, setMe, setView, clock
     pendingMe.current = null;
     if (next?.me) setMe(next.me);
     if (next?.view) setView(() => next.view as RoomView);
-    setQuestion(null);
+    asked.close();
     const now = next?.me?.game.kind === 'clash' ? next.me.game : null;
     if (now && was && now.bombs > was.bombs) {
       setSplats((s) => [...s, { key: Date.now(), x: pos.current.p.x, y: pos.current.p.y, r: now.streak >= 5 ? 3.6 : now.streak >= 3 ? 2.9 : 2.2, team: now.team }].slice(-4));
@@ -265,7 +266,7 @@ export function ClashPad({ link: baseLink, room, view, me, setMe, setView, clock
             question={{ id: question.slot, parts: question.parts, spoken: question.spoken, prompt: question.prompt, choices: question.choices, choiceLabels: question.choiceLabels, input: question.input, maxLength: question.maxLength }}
             title={mg.held ? `💣 Bomb + ${POWER_WORDS[mg.held].name}` : '💣 Paint bomb'}
             note={mg.streak >= 2 ? `${mg.streak} in a row: keep going for a bigger splat!` : 'Answer right to splat your colour'}
-            spot="Colour Clash" inline scribble={false} onSubmit={onSubmit} onDone={onDone}
+            spot="Colour Clash" inline scribble={false} onSubmit={onSubmit} onDone={onDone} {...asked.walkAway}
           />
         </div>
       )}

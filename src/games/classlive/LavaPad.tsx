@@ -16,6 +16,8 @@ import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { Joystick, useKeys } from './CornersPad';
 import { at, LavaBoard, lavaPowerPic, LavaToken } from './LavaBoard';
 import { useEdgeLink } from './edgeLink';
+import { useLiveQuestion } from './liveQuestion';
+import { answerAgainAfter } from '../../../shared/classlive/question';
 import type { ClassLiveLink } from './link';
 import './controller.css';
 
@@ -46,8 +48,6 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
   const sentAt = useRef<Spot | null>(null);
   const grabbing = useRef<number | null>(null);
   const [, setFrame] = useState(0);
-  const [question, setQuestion] = useState<PublicQuestion | null>(null);
-  const [purpose, setPurpose] = useState<'raft' | 'power' | 'brick' | null>(null);
   const [say, setSay] = useState<{ n: number; text: string; good?: boolean } | null>(null);
   const [shake, setShake] = useState(0);
   const [wantAsk, setWantAsk] = useState(0);
@@ -63,6 +63,17 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
   }
 
   const rafted = !!mg?.raft;
+  // The question box (liveQuestion.ts) closes by itself when the
+  // game stops, after 90 s, or when the server refuses the answer. It also goes when what it was for has gone: a raft
+  // question once they are off the raft (or have climbed back), and one asked between runs when the next run starts (the
+  // pupil needs the joystick; the server keeps it open and the same question comes back later), unless they tapped for it.
+  const asked = useLiveQuestion<'raft' | 'power' | 'brick'>({
+    toast,
+    live: view.state === 'live',
+    wanted: (p) => !((p === 'raft' && !rafted) || (rafted && (mg?.raftRight ?? 0) >= RAFT_RIGHT) || (!rafted && running && wantAsk === 0)),
+  });
+  const question = asked.question;
+  const purpose = asked.purpose;
   const canRun = !!r && !rafted && view.state === 'live' && !r.ended;
   const world = pub ? { sunk: pub.sunk, w: pub.w, round: r } : null;
 
@@ -134,7 +145,7 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
       if (!rafted) await link.move(room, pos.current.p.x, pos.current.p.y).catch(() => null);
       const out = await link.send({ action: 'ask', room });
       const b = out.body as { question?: PublicQuestion; purpose?: 'raft' | 'power' | 'brick' };
-      if (out.status === 200 && b.question) { got = true; setQuestion(b.question); setPurpose(b.purpose ?? null); }
+      if (out.status === 200 && b.question) { got = true; asked.start(b.question, b.purpose ?? null); }
       else if (wantAsk) setWantAsk(0);
     };
     void go().catch(() => undefined).finally(() => {
@@ -142,27 +153,22 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantQuestion, question, room, link, rafted, askAgain]);
-  // A raft question goes once they are off the raft. A brick or power question asked between runs goes when the next run
-  // starts (the pupil needs the joystick; the same question comes back later, the server keeps it open), unless they
-  // tapped the button for it.
   const running = !!r && !r.ended && t >= r.startAt && t < r.runEnd;
-  useEffect(() => {
-    if (question && ((purpose === 'raft' && !rafted) || (rafted && (mg?.raftRight ?? 0) >= RAFT_RIGHT))) { setQuestion(null); setPurpose(null); }
-    else if (question && !rafted && running && wantAsk === 0) { setQuestion(null); setPurpose(null); }
-  }, [question, purpose, rafted, running, wantAsk, mg?.raftRight]);
 
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const q = question as PublicQuestion;
+    asked.marking(true);
     let out;
     try {
       out = await link.send({ action: 'answer', room, slot: q.slot, answer: value, ms });
     } catch {
+      asked.marking(false);
       throw new Error('We lost the connection. Try again.');
     }
     const b = out.body as { right?: boolean; answer?: number; me?: PlayerView; view?: RoomView; error?: string; reason?: string };
     if (out.status !== 200) {
-      if (b.reason === 'answered' || b.reason === 'not_now') { setQuestion(null); setPurpose(null); setWantAsk(0); }
-      throw new Error(String(b.error ?? 'Try again.'));
+      if (!answerAgainAfter(out.status, b.reason)) setWantAsk(0);
+      throw asked.refused(out.status, b.reason, b.error);
     }
     pendingMe.current = { me: b.me, view: b.view };
     return { correct: b.right === true, fact: factOf(q, b.answer as number), boxBefore: 0, boxAfter: 0, answer: b.answer as number };
@@ -173,8 +179,7 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
     pendingMe.current = null;
     if (nextMe?.me) setMe(nextMe.me);
     if (nextMe?.view) setView(() => nextMe.view as RoomView);
-    setQuestion(null);
-    setPurpose(null);
+    asked.close();
     setWantAsk(0);
     const now = nextMe?.me?.game.kind === 'lava' ? nextMe.me.game : null;
     if (!now) return;

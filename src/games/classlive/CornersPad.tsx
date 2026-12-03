@@ -17,6 +17,7 @@ import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { at, CORNER_NAMES, CornersBoard, powerPic, Token } from './CornersBoard';
 import { CornersGuide } from './CornersGuide';
 import { useEdgeLink } from './edgeLink';
+import { useLiveQuestion } from './liveQuestion';
 import type { ClassLiveLink } from './link';
 import './controller.css';
 
@@ -114,8 +115,6 @@ export function CornersPad({ link: baseLink, room, view, me, setMe, setView, clo
   const sentAt = useRef<Spot | null>(null);
   const grabbing = useRef<number | null>(null);
   const [, setFrame] = useState(0);
-  const [question, setQuestion] = useState<PublicQuestion | null>(null);
-  const [purpose, setPurpose] = useState<'jail' | 'power' | null>(null);
   const [say, setSay] = useState<{ n: number; text: string; good?: boolean } | null>(null);
   const [guide, setGuide] = useState(false);
   const [shake, setShake] = useState(0);
@@ -133,6 +132,16 @@ export function CornersPad({ link: baseLink, room, view, me, setMe, setView, clo
   }
 
   const jailed = !!mg?.jailed;
+  // The question box (liveQuestion.ts) closes by itself when the
+  // game stops, after 90 s, when the server refuses the answer, or when what it was for has gone: a power-up question when
+  // the pupil leaves the corner, the run ends or they are caught; a jail question once they are out.
+  const asked = useLiveQuestion<'jail' | 'power'>({
+    toast,
+    live: view.state === 'live',
+    wanted: (p) => !((p === 'power' && (!wantQuestion || jailed)) || (p === 'jail' && !jailed)),
+  });
+  const question = asked.question;
+  const purpose = asked.purpose;
   const canRun = !!r && !jailed && view.state === 'live' && !r.ended;
 
   // Move every frame; save the spot every 0.4 s (and right away after a teleport).
@@ -214,31 +223,25 @@ export function CornersPad({ link: baseLink, room, view, me, setMe, setView, clo
       if (!jailed) await link.move(room, p.x, p.y).catch(() => null);
       const out = await link.send({ action: 'ask', room });
       const b = out.body as { question?: PublicQuestion; purpose?: 'jail' | 'power' };
-      if (out.status === 200 && b.question) { got = true; setQuestion(b.question); setPurpose(b.purpose ?? null); }
+      if (out.status === 200 && b.question) { got = true; asked.start(b.question, b.purpose ?? null); }
     };
     void go().catch(() => undefined).finally(() => {
       window.setTimeout(() => { asking.current = false; if (!got) setAskAgain((n) => n + 1); }, got ? 600 : 2000);
     });
   }, [wantQuestion, question, room, link, jailed, askAgain]);
-  // A power-up question goes away if the pupil leaves the corner, the run ends or they are caught; a jail question
-  // goes once they are out.
-  useEffect(() => {
-    if (question && ((purpose === 'power' && (!wantQuestion || jailed)) || (purpose === 'jail' && !jailed))) { setQuestion(null); setPurpose(null); }
-  }, [question, purpose, wantQuestion, jailed]);
 
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const q = question as PublicQuestion;
+    asked.marking(true);
     let out;
     try {
       out = await link.send({ action: 'answer', room, slot: q.slot, answer: value, ms });
     } catch {
+      asked.marking(false);
       throw new Error('We lost the connection. Try again.');
     }
     const b = out.body as { right?: boolean; answer?: number; me?: PlayerView; view?: RoomView; question?: PublicQuestion; error?: string; reason?: string };
-    if (out.status !== 200) {
-      if (b.reason === 'answered' || b.reason === 'not_now') { setQuestion(null); setPurpose(null); }
-      throw new Error(String(b.error ?? 'Try again.'));
-    }
+    if (out.status !== 200) throw asked.refused(out.status, b.reason, b.error);
     pendingMe.current = { me: b.me, view: b.view };
     return { correct: b.right === true, fact: factOf(q, b.answer as number), boxBefore: 0, boxAfter: 0, answer: b.answer as number };
   };
@@ -248,8 +251,7 @@ export function CornersPad({ link: baseLink, room, view, me, setMe, setView, clo
     pendingMe.current = null;
     if (next?.me) setMe(next.me);
     if (next?.view) setView(() => next.view as RoomView);
-    setQuestion(null);
-    setPurpose(null);
+    asked.close();
     const now = next?.me?.game.kind === 'corners' ? next.me.game : null;
     if (now && was?.held && !now.held) toast(`${POWER_WORDS[was.held].emoji} ${POWER_WORDS[was.held].name} is on! ${POWER_WORDS[was.held].how}`, true);
     else if (now && now.jailed && now.jailRight > (was?.jailRight ?? 0)) toast(now.jailRight >= JAIL_RIGHT ? '🔓 Free! You come back next round.' : `🔑 ${now.jailRight} of ${JAIL_RIGHT}!`, true);
