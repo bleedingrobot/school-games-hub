@@ -495,17 +495,81 @@ const SURFACE: Partial<Record<number, { line: number; bottom: number }>> = {
  * The level's still background (sky or cave roof, the layers of earth, and the decorations that stay put). Gives true
  * when it drew the painting, false for the drawn fallback (so the caller can draw again once the painting arrives).
  */
-export function drawBackground(ctx: Ctx, cavernOrLevel: number): boolean {
-  const drawn = drawBackgroundOf(ctx, artLevel(cavernOrLevel));
+export function drawBackground(ctx: Ctx, cavernOrLevel: number, big = ctx.canvas.width > 1000): boolean {
+  const drawn = drawBackgroundOf(ctx, artLevel(cavernOrLevel), big);
   const tint = caveTint(cavernOrLevel);
-  if (tint) { ctx.save(); ctx.fillStyle = tint; ctx.fillRect(0, 0, FIELD_W, FIELD_H); ctx.restore(); }
+  // The tint reaches past the field's sides too, where the painting carries on (backgroundSpan).
+  if (tint) { ctx.save(); ctx.fillStyle = tint; ctx.fillRect(-FIELD_W, 0, 3 * FIELD_W, FIELD_H); ctx.restore(); }
   return drawn;
 }
 
-function drawBackgroundOf(ctx: Ctx, level: number): boolean {
+/**
+ * Where, side to side in field units, the level's background is drawn: a painting is wider than the field, so it
+ * carries on past both sides (the full-screen play view shows that, then mirrors it). The drawn fallback is the field.
+ */
+export function backgroundSpan(cavernOrLevel: number, big: boolean): { x: number; w: number } {
+  const level = artLevel(cavernOrLevel);
+  const painted = paintNow('levels', big ? String(level) : `${level}-800`);
+  if (!painted) return { x: 0, w: FIELD_W };
+  const k = Math.max(FIELD_W / painted.naturalWidth, FIELD_H / painted.naturalHeight);
+  const w = painted.naturalWidth * k;
+  return { x: (FIELD_W - w) / 2, w };
+}
+
+/**
+ * The play view's whole-screen background (James, 3 Dec 2026: "graphics full screen"). `ctx` is set to field units,
+ * and `view` is the part of the window it shows, which reaches past the field on every side. The level's background is
+ * drawn once at `scale` (pixels per field unit), then carried on past its edges by mirroring it, so the picture runs
+ * on without a seam: whole copies side to side, the earth below the ground downwards and the sky (or cave roof)
+ * upwards. Only the field itself holds anything to catch. Gives true when it drew the painting (see drawBackground).
+ */
+export function drawWideBackground(ctx: Ctx, cavernOrLevel: number, big: boolean, scale: number, view: { x0: number; y0: number; x1: number; y1: number }): boolean {
+  const span = backgroundSpan(cavernOrLevel, big);
+  const tile = document.createElement('canvas');
+  tile.width = Math.max(1, Math.ceil(span.w * scale));
+  tile.height = Math.max(1, Math.ceil(FIELD_H * scale));
+  const t = tile.getContext('2d');
+  if (!t) return false;
+  t.scale(tile.width / span.w, tile.height / FIELD_H);
+  t.translate(-span.x, 0);
+  const painted = drawBackground(t, cavernOrLevel, big);
+  const H = FIELD_H, G = GROUND_Y, tw = span.w, py = tile.height / H;
+  // [source top, source height, where it goes, upside down]; the field's own copy goes last, on top of any overlap.
+  const pieces: [number, number, number, boolean][] = [];
+  for (let m = 0, y = H; y < view.y1; m++, y += H - G) pieces.push([G, H - G, y, m % 2 === 0]);
+  for (let m = 0, y = 0; y > view.y0; m++, y -= G) pieces.push([0, G, y - G, m % 2 === 0]);
+  pieces.push([0, H, 0, false]);
+  const first = Math.floor((view.x0 - span.x) / tw), last = Math.floor((view.x1 - span.x) / tw);
+  const columns: number[] = [];
+  for (let i = first; i <= last; i++) if (i !== 0) columns.push(i);
+  columns.push(0);
+  for (const i of columns) {
+    const x = span.x + i * tw, flipX = i % 2 !== 0;
+    for (const [sy, sh, dy, flipY] of pieces) {
+      ctx.save();
+      ctx.translate(x + (flipX ? tw : 0), dy + (flipY ? sh : 0));
+      ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+      // A hair of overlap so no gap shows between copies.
+      ctx.drawImage(tile, 0, sy * py, tile.width, sh * py, -0.5, -0.5, tw + 1, sh + 1);
+      ctx.restore();
+    }
+  }
+  // Below the field (an upright screen) the earth darkens as it goes deeper, so copies of the field's own bottom edge
+  // (some paintings end in grass) fade out instead of repeating.
+  if (view.y1 > H) {
+    const deep = ctx.createLinearGradient(0, H, 0, H + 260);
+    deep.addColorStop(0, 'rgba(20, 13, 8, 0)');
+    deep.addColorStop(1, 'rgba(20, 13, 8, 0.92)');
+    ctx.fillStyle = deep;
+    ctx.fillRect(view.x0, H, view.x1 - view.x0, view.y1 - H);
+  }
+  return painted;
+}
+
+function drawBackgroundOf(ctx: Ctx, level: number, big: boolean): boolean {
   // Each level's painting is in its own style; it covers the field, trimming a little off the sides. Where its grass
   // line sits lower than the game's ground (SURFACE), the sky above it is squeezed into the top band.
-  const painted = paintNow('levels', ctx.canvas.width > 1000 ? String(level) : `${level}-800`);
+  const painted = paintNow('levels', big ? String(level) : `${level}-800`);
   if (painted) {
     const iw = painted.naturalWidth, ih = painted.naturalHeight;
     const k = Math.max(FIELD_W / iw, FIELD_H / ih);
