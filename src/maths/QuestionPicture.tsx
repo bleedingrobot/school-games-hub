@@ -808,8 +808,9 @@ function Note({ x, y, w, h, cash }: { x: number; y: number; w: number; h: number
         <rect x={x} y={y} width={w} height={h} rx={5} fill={CASH_COLOUR[cash]} />
       )}
       <rect x={x} y={y} width={w} height={h} rx={5} className="qp__note-edge" />
-      <circle cx={x + w * 0.22} cy={y + h / 2} r={cr} className="qp__note-spot" />
-      <text x={x + w * 0.22} y={y + h / 2} textAnchor="middle" dominantBaseline="central" className="qp__cash-label" style={{ fontSize: `${Math.round(cr * (cash.length > 3 ? 0.85 : 1))}px` }}>
+      {/* The painted notes leave a blank oval on the left for the value; a drawn note gets a white spot. */}
+      {!art && <circle cx={x + w * 0.22} cy={y + h / 2} r={cr} className="qp__note-spot" />}
+      <text x={x + w * (art ? 0.29 : 0.22)} y={y + h / 2} textAnchor="middle" dominantBaseline="central" className="qp__cash-label" style={{ fontSize: `${Math.round(art ? h * (cash.length > 3 ? 0.36 : 0.42) : cr * (cash.length > 3 ? 0.85 : 1))}px` }}>
         {cash}
       </text>
     </g>
@@ -824,12 +825,20 @@ function Money({ items }: { items: MoneyItem[] }) {
   const chunks: Placed[][] = [];
   for (const item of items) {
     const placed = { item, ...moneySize(item) };
-    if (!chunks.length || (('op' in item || 'gap' in item) && 'cash' in chunks[chunks.length - 1][chunks[chunks.length - 1].length - 1].item)) chunks.push([]);
+    const plain = !items.some((i) => 'op' in i || 'gap' in i);
+    if (!chunks.length || plain || (('op' in item || 'gap' in item) && 'cash' in chunks[chunks.length - 1][chunks[chunks.length - 1].length - 1].item)) chunks.push([]);
     chunks[chunks.length - 1].push(placed);
   }
   const rows: Placed[][] = [[]];
   let used = 0;
+  // A plain row of coins or notes (the choices) that doesn't fit splits evenly: 4 notes as 2 and 2, not 3 and 1.
+  const allW = chunks.reduce((a, c) => a + c.reduce((b, p) => b + p.w + gap, 0), 0);
+  const perRow = !items.some((i) => 'op' in i || 'gap' in i) && allW > maxRow ? Math.ceil(chunks.length / Math.ceil(allW / maxRow)) : Infinity;
   for (const chunk of chunks) {
+    if (rows[rows.length - 1].length >= perRow) {
+      rows.push([]);
+      used = 0;
+    }
     const cw = chunk.reduce((a, p) => a + p.w + gap, 0);
     if (used > 0 && used + cw > maxRow) {
       rows.push([]);
