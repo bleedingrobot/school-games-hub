@@ -1,0 +1,146 @@
+# Adding, changing or taking off maths ladder skills
+
+For Claude. The one process for any change to `LADDER` (`shared/maths/ladder.ts`): new skills (a year's gaps, one skill),
+new question types in a skill, a reworded or easier type, a skill moved, made untimed, or taken off. Written 4 Dec 2026 NZ after
+reviewing the Year 7-8, 6 and 5 builds (PRs #802-#806, #876-#880, #899-#908) and the fixes that followed them.
+
+How the cards themselves are written (families, keys, `roll`/`make`, picks, oracles) is in
+[BUILD-SPEC.md](../plans/ladder-7-8/BUILD-SPEC.md). This file is everything around that, in order.
+
+## Why it needs care
+
+Every pupil's ladder lives in three things the ladder doesn't own:
+
+- **Place** (placement and furthest place) is saved as a **skill id**. Everything before that id on today's `LADDER` counts as
+  passed. So the order decides what each pupil has passed, and an id that vanishes loses the place.
+- **Mastery** is saved per **question key** (`gem_keep_facts`). A key dropped from a skill stops counting; a key added to a
+  secure skill can push it under 70% and make it the pupil's current skill again. A key reused with a new meaning keeps the
+  old mastery for different maths.
+- **Year tags** live in the database (`maths_content_years`, one row per key for Years 5 to 8), and Year 7-8 skills are off
+  for a class until a teacher switches "Taught" on.
+
+So a ladder change that looks local changes every pupil. The ladder guard (below) makes each such change visible and makes
+the PR say what it does to pupils.
+
+## What went wrong before (so the steps below catch it)
+
+| After | What happened | Caught by | Check now |
+|---|---|---|---|
+| Year 6 (#878) | Two skills James didn't want once he saw them; taken off the same day (#880), needing hand-written place moves | James | Picks with examples first (step 1); `FORMER_SKILLS.place` + ladder guard |
+| Year 6, 7-8 | DB year tags came in a separate PR (#876, #879) | review | `y78.test.ts` reads every `*maths_content_year*` migration |
+| Year 5 (#899) | Help me for signs, angles, remainders, axes, units came in five follow-ups (#900-#908) | James | `help.test.ts`: every on-ladder key has a card that doesn't give the answer |
+| Year 5-6 | Wording James had to ask about: "P(red) = ?" (#953), "Face north, half turn: ?" (#963), "which point is on the x-axis" (#901), carrying in the "easy" types (#901) | James, days later | The question sheet, read before merging (step 5) |
+| Untimed skills | Pupils whose skills were all untimed got no question in Class Live games (#1045) | a class | Fixed in the games; a new untimed skill still gets a Class Live try (step 7) |
+| Side skills | Century Club offered beside-the-ladder skills whose typed forms gave the answer away (#1142) | James | `PICTURE_ONLY_SKILLS`; read side skills on the sheet too |
+| Every insert | `ladder-markers.json` rung numbers had to be renumbered by hand | — | Rungs now worked out from the row order |
+| Year 5 tags | The year-tag test listed its three migrations by name, so a Year 4 migration would have failed it | this review | Reads the folder |
+
+## The steps
+
+### 1. Picks first: nothing is built until James says yes (his rule, 26 Nov 2026)
+
+- Write `docs/plans/ladder-<name>/PLAN.md` from [templates/ladder-skills-plan.md](templates/ladder-skills-plan.md): what the
+  ladder already covers, then the proposed skills, each with **two or three real example questions and answers**, tap or
+  type, where it goes (`after`), and what isn't ladder material (long methods go to Activities, picture-heavy things to a
+  game of their own).
+- Put the list in front of James as a picks page (copy `docs/plans/ladder-y5/picker.html`: Yes / Maybe / No and a comment per
+  skill), and a question card. Copy his answers and comments into the plan's "James's choices". Build only the yeses, at
+  the difficulty his comments say ("only easy ones with nice tidy numbers").
+- The fluency rule (BUILD-SPEC "The rule"): one typed number or one of four taps, about 8 s (12 s two-step), friendly numbers.
+
+### 2. Branch and timing
+
+It's a shared-code change (`shared/maths/`), so one ladder PR at a time across threads, updated from `main` right before
+merging (CLAUDE.md). Merge outside NZ school hours: the test run calls the live server.
+
+### 3. Build the skill
+
+Per [BUILD-SPEC.md](../plans/ladder-7-8/BUILD-SPEC.md). Every skill needs all of these; the right column says what fails if you
+forget.
+
+| # | What | Where | Missed → |
+|---|---|---|---|
+| a | Card file, keys with a prefix of their own, `make` rebuilds from numbers | `shared/maths/skillPacks/y<N><Name>.ts` (Years 5-6) or `<name>Skills.ts` (7-8) | `ladder.test.ts`, `y78.test.ts` |
+| b | Ladder row: `id` (never reuse one), `label` (plain words, never a year), `stage`, `year`, `tags`, `tiny` (≤ 20 letters), `after` (a run chains: each after the one before) | the card's `_LADDER` rows | import throws; `ladder.test.ts` |
+| c | Oracle (answer from the screen text, plain arithmetic) and pick checks | `shared/maths/y<N>/<name>.oracle.ts`, `.picks.ts` | `y78.test.ts` |
+| d | Two-step keys (12 s) | the card's `_SLOW_KEYS` | silently 8 s; shows in the guard's lines |
+| e | Timed or untimed: untimed only for worked-out types (rounding, % of an amount), never recall | `shared/maths/untimed.ts` | silently timed; shows in the guard's lines |
+| f | Year tag per key: a new migration `<number>_maths_content_year<N>[_what].sql`, rows `  ('key', 'skill', 'label', N),` | `supabase/migrations/` ([migration numbers](3-files-and-clashes.md)) | `y78.test.ts` |
+| g | Help me card for every question shape, starting from the picture's help, ending on a question, never the answer | `shared/maths/help/<topic>.ts` (signs/angles/units: `hint.ts` `helpKind`) | `help.test.ts` |
+| h | Question picture where one helps (fractions, arrays, shapes) | `shared/maths/pictures/rules.ts` + the skill in `pictures.test.ts` `SKILLS` | only if listed |
+| i | New figure kind (angle, clock …) | `shared/maths/figure.ts` `FIGURE_KINDS` + `src/maths/Figure.tsx` | figure silently dropped by the server |
+| j | Progress markers row, in ladder order, label = the ladder label | `shared/report/ladder-markers.json` | `ladderMarkers.test.ts` |
+| k | Pupils' What's new line | `src/news/hubNews.ts` | nothing (do it anyway) |
+
+**A new year below Year 5** (Year 4 is next, `docs/plans/ladder-y4/PLAN.md`): widen `LadderSkill.year` in `ladder.ts`, and in the
+tag migration widen `maths_content_years`' year check (it takes 5-8). The year-tag test already takes any year 1-8.
+
+Everything else is worked out from `LADDER` and needs no edit: the games (way A, Maths Monsters, Century Club, Class Live),
+the server's marking (`solveByNumbers`, `solveClaim`), Skill map, Set focus, Progress tab, Admin ladder timing, the Year 7-8
+Taught page, the preview. A new **pack** (not just new keys in `generated`) is different: it needs the database's pack lists
+updated (`focusPacksSql.test.ts` says which).
+
+### 4. Run the ladder guard and say what it does to pupils
+
+`npx vitest run --project logic scripts/ladder-guard.test.ts` compares `LADDER` with `shared/maths/ladder-lock.json` (the ladder
+as it last went live) and lists every change in plain words:
+
+- **NEW** skill, where, and how many skills sit above it: pupils placed past it get it as passed over (a 3-question quick
+  check, then review) and everyone's "x of N" grows by one. A batch of low skills (Year 4) gives most pupils a run of quick
+  checks: say so in the PR.
+- **MOVED**, **KEYS GONE**, **CHANGED on/warmUp**: these move pupils or drop mastery. Only with James's OK on a question card.
+- **KEYS ADDED** to an existing skill: pupils who had it secure may get it back as their current skill.
+- **CHANGED untimed / two-step / year**: check it's meant.
+
+If every line is meant: paste them into the PR under "Ladder change", then `npm run ladder:lock` and commit the lock with the
+change. Never edit the lock by hand. If the guard fails with no lines, it's a blocker (below).
+
+New skills always go in with `inWarmUp: false` (the warm-up's ten questions must still reach as high as before).
+
+### 5. Read the question sheet
+
+`npm run ladder:sheet` writes `ladder-sheet.md`: every new skill's types (`LADDER_SHEET=id,id` for others), three rolls each, with
+the choices, the read-aloud words, the picture and every Help me card. Read all of it as a Year 5 pupil would and fix:
+
+- anything that reads like notation, not words (P(red), f(x)); a sum that doesn't say what to do (add a `prompt`);
+- numbers that break James's difficulty comments (carrying in an "easy" type, untidy decimals);
+- a choice that's a random number rather than a real slip; a Help me step that's odd or longer than the question;
+- spoken words that don't match the screen.
+
+Attach the sheet (or the interesting part) to the PR. For screens, the ladder-cards preview shows each type as pupils see it
+(`npm run dev -- --config vite.ladder-cards-preview.config.ts`, `/preview/ladder-cards/?keys=a,b&seed=3`). James doesn't need
+to approve screenshots (memory).
+
+### 6. Tests and PR
+
+`npx vitest run shared/maths shared/report scripts/ladder-guard.test.ts`, `npm run typecheck`, then the full suite once before
+merging. PR body: the skills built (from James's picks), the guard's "Ladder change" lines, the sheet, and the migration.
+
+### 7. After it's live
+
+- The "Test and publish" run on `main` is green (CLAUDE.md), and the tag migration ran.
+- Try one new type in a way A game and in Maths Monsters as a test pupil; for an untimed skill, also a Class Live game.
+- Year 7-8 skills: they stay off until a teacher switches Taught on (Maths > Year 7-8). Tell James.
+- Update the plan's "Built" section, project memory, and the Prompts board.
+
+## Changing a skill that's live
+
+- **Rewording or easier numbers** for a type: keep its key (pupils' mastery stays). New numbers only from `roll`; `make` must
+  still rebuild old saved numbers so old answers read back (#901 did this for "no carrying").
+- **A type that's really new maths**: a new key, never the old key with a new meaning.
+- **Moving a skill** is a MOVED line: James's OK first.
+
+## Taking a skill off
+
+1. Take its row out, and add it to `FORMER_SKILLS` in `ladder.ts`: `now: []` (or the skills it became) and `place:` the skill
+   that came after it, so a saved place moves forward, never back.
+2. Keep its `maths_content_years` rows (old answers keep their year); the year-tag test ignores `FORMER_SKILLS` ids.
+3. Take its row out of `ladder-markers.json`.
+4. The guard lists it as **REMOVED** and where places go; `npm run ladder:lock` keeps it in the lock's `removed` list, so its
+   `FORMER_SKILLS` line can never be dropped later. Dropping it, or a `place` that isn't on the ladder, fails the guard.
+
+## Blockers the guard reports
+
+- A skill off the ladder with no `FORMER_SKILLS` line, or one whose `place`/`now` isn't a built skill on the ladder.
+- An id both on the ladder and in `FORMER_SKILLS`.
+- An `UNTIMED_SKILLS` id that isn't on the ladder (a typo leaves the real skill timed).

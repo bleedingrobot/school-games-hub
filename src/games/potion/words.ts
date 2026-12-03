@@ -76,3 +76,15 @@ export const SAY_CRAZY = 'Crazy bubbles! Look at them all!';
 
 /** Bella, as a rare bubble the pupil hasn't got in their Bubble Book yet floats up. */
 export const SAY_NEW_RARE_UP = 'A new rare bubble! Quick, pop it!';
+
+/** Bella, when a lucky bubble is popped. */
+export const SAY_LUCKY = 'A lucky bubble! Your next right answers pay double!';
+
+/** Bella, when a rush bubble is popped. */
+export const SAY_RUSH = 'Rush! Every maker is working three times as fast!';
+
+/** Bella, as a streak bubble floats up (after every few right answers in a row). */
+export const SAY_STREAK = 'What a streak! Pop the streak bubble!';
+
+/** Bella, when a shiny bubble is popped. */
+export const SAY_SHINY = 'Wow, a shiny bubble! Its prize is three times as big!';

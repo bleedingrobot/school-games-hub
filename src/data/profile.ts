@@ -17,6 +17,9 @@ export interface NameWords {
 /** Friendly words for errors. Technical details never reach the screen. */
 export class FriendlyError extends Error {}
 
+/** Signed in, but this account has no profile (or can't see it): a definite answer, not a Wi-Fi hiccup, so not worth retrying. */
+export class NoProfileError extends FriendlyError {}
+
 function friendly(error: { code?: string; message?: string } | null, fallback: string): never {
   // Messages we wrote ourselves in the database are safe to show as-is.
   const ours = ['22023', '23505', '42501'];
@@ -32,6 +35,7 @@ export async function fetchMyProfile(userId: string): Promise<Profile> {
     .select('id, display_name, avatar, role, school_admin')
     .eq('id', userId)
     .maybeSingle();
+  if (!error && !data) throw new NoProfileError("We couldn't load your profile. Please try again.");
   if (error || !data) friendly(error, "We couldn't load your profile. Please try again.");
   return data as Profile;
 }

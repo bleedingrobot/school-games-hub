@@ -219,17 +219,19 @@ export const LADDER: LadderSkill[] = slotYear6([
 /**
  * Skills that were renamed or taken out (19 Nov 2026: the times-table steps split into one table each, and rounding to a million
  * dropped). Teachers' focuses, placements and furthest places saved before then still name the old ids, so they are read as the
- * new ones. An old id with no new ones (round-million) is just dropped from a focus.
+ * new ones. An old id with no new ones (round-million) is just dropped from a focus, and `place` names the skill a saved place
+ * on it moves to (the one that came after it), so nobody's place moves back. A skill taken off the ladder MUST get a line
+ * here (docs/game-guide/ladder-skills.md, "Taking a skill off"); scripts/ladder-guard.test.ts fails without one.
  */
-export const FORMER_SKILLS: Readonly<Record<string, { label: string; now: readonly string[] }>> = {
+export const FORMER_SKILLS: Readonly<Record<string, { label: string; now: readonly string[]; place?: string }>> = {
   'tables-2-5-10': { label: 'Times tables: ×2, ×5, ×10', now: ['tables-2', 'tables-5', 'tables-10'] },
   'tables-3-4-8': { label: 'Times tables: ×3, ×4, ×8', now: ['tables-3', 'tables-4', 'tables-8'] },
   'tables-6-9': { label: 'Times tables: ×6, ×9', now: ['tables-6', 'tables-9'] },
   'tables-11-12': { label: 'Times tables: ×11, ×12', now: ['tables-11', 'tables-12'] },
-  'round-million': { label: 'Rounding to the nearest million', now: [] },
+  'round-million': { label: 'Rounding to the nearest million', now: [], place: 'fdp-equivalents' },
   // Year 6 skills taken off the ladder (James, 26 Nov 2026 NZ).
-  'shape-clue': { label: 'Naming shapes from a clue', now: [] },
-  'rot-symmetry': { label: 'Order of rotational symmetry', now: [] },
+  'shape-clue': { label: 'Naming shapes from a clue', now: [], place: 'coordinates' },
+  'rot-symmetry': { label: 'Order of rotational symmetry', now: [], place: 'coordinates' },
 };
 
 /** Skill ids as they are now: an old id becomes the skills it was split into. Order kept, no repeats. */
@@ -242,9 +244,9 @@ export function currentSkillIds(ids: readonly string[]): string[] {
  * the one that came after it, so nobody's place moves back.
  */
 export function currentPlaceId(id: string): string {
-  if (id === 'round-million') return 'fdp-equivalents';
-  if (id === 'shape-clue' || id === 'rot-symmetry') return 'coordinates';
-  return Object.hasOwn(FORMER_SKILLS, id) ? FORMER_SKILLS[id].now[0] : id;
+  if (!Object.hasOwn(FORMER_SKILLS, id)) return id;
+  const former = FORMER_SKILLS[id];
+  return former.place ?? former.now[0] ?? id;
 }
 
 /** The old ids a skill used to be part of ('tables-6' → ['tables-6-9']), so answers still count for a focus saved with them. */

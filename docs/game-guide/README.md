@@ -70,10 +70,11 @@ Do these in order. Each line says what, then where. Tags: **J** junior only, **O
 | [2-steps-and-progress.md](2-steps-and-progress.md) | step words; showing on the teacher's Progress tab |
 | [3-files-and-clashes.md](3-files-and-clashes.md) | branches; your files; shared files and database rules; the game definition; reuse; the hub's look; full window |
 | [4-maths.md](4-maths.md) | the maths focus; way A and B; worked example |
+| [ladder-skills.md](ladder-skills.md) | adding, changing or taking off maths ladder skills: picks first, build checklist, ladder guard, question sheet |
 | [5-server-and-saving.md](5-server-and-saving.md) | sign-in, school check, saving, cost, points and achievements, what to save per go, replay |
 | [6-art-voice-cards.md](6-art-voice-cards.md) | painted art, the home card, Bella's voice |
 | [7-testing.md](7-testing.md) | tests, previews, screen checks |
 | [8-going-live.md](8-going-live.md) | the live pipeline, after-merge checks, switching on, rollback |
-| [templates/](templates/) | plan, migration, Foundational entry, art config, go-live PR body |
+| [templates/](templates/) | plan, migration, Foundational entry, art config, go-live PR body, ladder skills plan |
 
 Other rules this guide links to: [LEARNING-DESIGN.md](../LEARNING-DESIGN.md) (how games teach), [TESTING.md](../TESTING.md) (how many tests), [src/kit/README.md](../../src/kit/README.md) (the game kit).

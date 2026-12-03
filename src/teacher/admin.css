@@ -439,3 +439,9 @@
     transform: translateX(60px);
   }
 }
+
+/* Admin → Leaving pupils */
+.admin-leavers__email {
+  overflow-wrap: anywhere;
+  max-width: 220px;
+}

@@ -1,6 +1,7 @@
 # Building a Year 7-8 skill pack (cards Y4 to Y8)
 
-For Claude. How each card's question types are built, so every card matches card Y3 (negative numbers). Read
+For Claude. The whole process around a ladder change (picks, year tags, Help me, the ladder guard, the question sheet, going live) is
+[docs/game-guide/ladder-skills.md](../../game-guide/ladder-skills.md): start there. This file is how each card's question types are built, so every card matches card Y3 (negative numbers). Read
 `docs/plans/ladder-7-8/PLAN.md` sections 1, 3 and 9 first, then copy the shape of `shared/maths/skillPacks/integerSkills.ts`.
 
 ## The rule

@@ -27,6 +27,16 @@ import {
   CRAZY_ODDS,
   CRAZY_SECONDS,
   CRAZY_TIMES,
+  ALL_BUBBLES,
+  LUCKY_ODDS,
+  RUSH_ODDS,
+  RUSH_SECONDS,
+  RUSH_TIMES,
+  SEASONAL_BUBBLES,
+  SHINY_ODDS,
+  SHINY_TIMES,
+  STREAK_MAX,
+  STREAK_SECONDS,
   SLOW_CAP,
   SLOW_SPEED,
   STONE_BONUS,
@@ -86,10 +96,18 @@ export interface Shop {
   found: number[];
   /** The NZ day each rare bubble was first found ('' if never). */
   foundOn: string[];
+  /** The seasonal bubbles' page of the book (SEASONAL_BUBBLES order): how many of each were found, and the first day. */
+  seasonFound: number[];
+  seasonFoundOn: string[];
+  /** Shiny ones found of each bubble (ALL_BUBBLES order: the rare ones, then the seasonal ones). Kept through new shops. */
+  shiny: number[];
+  /** A rush (rush bubble) runs from rushFrom to rushUntil (ms, server time): every maker works RUSH_TIMES as fast. 0 = none. */
+  rushFrom: number;
+  rushUntil: number;
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => '') };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0 };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -117,13 +135,22 @@ export function parseShop(raw: unknown, at: number): Shop {
     best: finite(r.best),
     at: typeof r.at === 'number' && Number.isFinite(r.at) ? r.at : at,
     wizardAt: typeof r.wizardAt === 'number' && Number.isFinite(r.wizardAt) ? r.wizardAt : at + WIZARD_FIRST * 1000,
-    found: RARE_BUBBLES.map((_, i) => whole((Array.isArray(r.found) ? r.found : [])[i], 1_000_000)),
-    foundOn: RARE_BUBBLES.map((_, i) => {
-      const d = (Array.isArray(r.foundOn) ? r.foundOn : [])[i];
-      return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
-    }),
+    found: countsOf(r.found, RARE_BUBBLES.length),
+    foundOn: daysOf(r.foundOn, RARE_BUBBLES.length),
+    seasonFound: countsOf(r.seasonFound, SEASONAL_BUBBLES.length),
+    seasonFoundOn: daysOf(r.seasonFoundOn, SEASONAL_BUBBLES.length),
+    shiny: countsOf(r.shiny, ALL_BUBBLES.length),
+    rushFrom: finite(r.rushFrom),
+    rushUntil: finite(r.rushUntil),
   };
 }
+
+const countsOf = (v: unknown, n: number): number[] => Array.from({ length: n }, (_, i) => whole((Array.isArray(v) ? v : [])[i], 1_000_000));
+const daysOf = (v: unknown, n: number): string[] =>
+  Array.from({ length: n }, (_, i) => {
+    const d = (Array.isArray(v) ? v : [])[i];
+    return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+  });
 
 const DECOR_IDS = new Set(DECOR.map((d) => d.id));
 const FRONT_IDS = new Set(FRONTS.map((f) => f.id));
@@ -254,6 +281,33 @@ function earn(shop: Shop, coins: number): void {
  * (James, 30 Nov 2026: his coins sat still at 97 with the day's 100 done).
  */
 export function advance(shop: Shop, to: number, freeUntil = 0): Shop {
+  // A rush in this time: worked out in three parts (before, the rush itself, after).
+  const rs = Math.max(shop.at, shop.rushFrom);
+  const re = Math.min(to, shop.rushUntil);
+  if (re <= rs) return advancePlain(shop, to, freeUntil);
+  return advancePlain(rushTo(advancePlain(shop, rs, freeUntil), re), to, freeUntil);
+}
+
+/** A rush from the shop's time to `to`: RUSH_TIMES full speed, magic or not (it uses up magic as full speed does). */
+function rushTo(shop: Shop, to: number): Shop {
+  const next = { ...shop, owned: [...shop.owned] };
+  const seconds = Math.max(0, (to - shop.at) / 1000);
+  next.at = Math.max(shop.at, to);
+  earn(next, RUSH_TIMES * speed(next) * seconds);
+  next.magic = Math.max(0, next.magic - seconds);
+  return next;
+}
+
+/** A rush bubble popped at `now` (the shop worked out to now): RUSH_SECONDS of rush, or that much more of one running. */
+export function popRush(shop: Shop, now: number): Shop {
+  const running = shop.rushUntil > now;
+  return { ...shop, owned: [...shop.owned], rushFrom: running ? shop.rushFrom : now, rushUntil: (running ? shop.rushUntil : now) + RUSH_SECONDS * 1000 };
+}
+
+/** Seconds of rush left at `now`. */
+export const rushLeft = (shop: Pick<Shop, 'rushFrom' | 'rushUntil'>, now: number): number => (now >= shop.rushFrom && now < shop.rushUntil ? (shop.rushUntil - now) / 1000 : 0);
+
+function advancePlain(shop: Shop, to: number, freeUntil = 0): Shop {
   const next = { ...shop, owned: [...shop.owned] };
   const seconds = Math.max(0, (to - shop.at) / 1000);
   next.at = Math.max(shop.at, to);
@@ -516,30 +570,60 @@ export function rollRare(u: number): number {
 }
 
 /** Coins a rare bubble's right answer brings on top of the burst: its seconds of full speed (at least one small burst per 7 seconds, like the wizard). */
-export const rarePrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, tier: number): number => {
-  const b = RARE_BUBBLES[tier];
-  return b ? Math.max(speed(shop) * b.seconds, (b.seconds / 7) * BURST_MIN * stoneBoost(shop.stones)) : 0;
+export const rarePrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, tier: number, shiny = false): number => {
+  const b = ALL_BUBBLES[tier];
+  return b ? secondsPrize(shop, b.seconds) * (shiny ? SHINY_TIMES : 1) : 0;
 };
 
-/** A rare bubble was popped: into the Bubble Book (first day kept). */
-export function findBubble(shop: Shop, tier: number, day: string): Shop {
-  if (!RARE_BUBBLES[tier]) return shop;
-  const found = [...shop.found];
-  const foundOn = [...shop.foundOn];
-  found[tier] = (found[tier] ?? 0) + 1;
-  if (!foundOn[tier]) foundOn[tier] = day;
-  return { ...shop, owned: [...shop.owned], found, foundOn };
+/** This many seconds of full-speed coins (at least one small burst per 7 seconds, so day one feels it). */
+const secondsPrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, seconds: number): number =>
+  Math.max(speed(shop) * seconds, (seconds / 7) * BURST_MIN * stoneBoost(shop.stones));
+
+/** A streak bubble's prize: STREAK_SECONDS of full speed for each right answer in the streak (at most STREAK_MAX). */
+export const streakPrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, size: number): number =>
+  secondsPrize(shop, Math.min(STREAK_MAX, Math.max(0, size)) * STREAK_SECONDS);
+
+/** Coins straight into the shop (a streak bubble's or a lucky answer's prize). */
+export function addCoins(shop: Shop, coins: number): Shop {
+  const next = { ...shop, owned: [...shop.owned] };
+  if (coins > 0) earn(next, coins);
+  return next;
 }
 
-/** A rare bubble's right answer: its prize. */
-export function rareAnswer(shop: Shop, tier: number): { shop: Shop; prize: number } {
-  const prize = rarePrize(shop, tier);
+/** How many times a bubble (ALL_BUBBLES tier) is in the book, and the day it was first found ('' if never). */
+export const timesFound = (shop: Pick<Shop, 'found' | 'seasonFound'>, tier: number): number =>
+  tier < RARE_BUBBLES.length ? shop.found[tier] ?? 0 : shop.seasonFound[tier - RARE_BUBBLES.length] ?? 0;
+export const firstFoundOn = (shop: Pick<Shop, 'foundOn' | 'seasonFoundOn'>, tier: number): string =>
+  (tier < RARE_BUBBLES.length ? shop.foundOn[tier] : shop.seasonFoundOn[tier - RARE_BUBBLES.length]) ?? '';
+
+/** A rare (or seasonal) bubble was popped: into the Bubble Book (first day kept), and its shiny count if it was shiny. */
+export function findBubble(shop: Shop, tier: number, day: string, shiny = false): Shop {
+  if (!ALL_BUBBLES[tier]) return shop;
+  const next = { ...shop, owned: [...shop.owned] };
+  const seasonal = tier >= RARE_BUBBLES.length;
+  const i = seasonal ? tier - RARE_BUBBLES.length : tier;
+  const found = [...(seasonal ? shop.seasonFound : shop.found)];
+  const on = [...(seasonal ? shop.seasonFoundOn : shop.foundOn)];
+  found[i] = (found[i] ?? 0) + 1;
+  if (!on[i]) on[i] = day;
+  if (seasonal) Object.assign(next, { seasonFound: found, seasonFoundOn: on });
+  else Object.assign(next, { found, foundOn: on });
+  if (shiny) {
+    next.shiny = [...shop.shiny];
+    next.shiny[tier] = (next.shiny[tier] ?? 0) + 1;
+  }
+  return next;
+}
+
+/** A rare bubble's right answer: its prize (SHINY_TIMES as much for a shiny one). */
+export function rareAnswer(shop: Shop, tier: number, shiny = false): { shop: Shop; prize: number } {
+  const prize = rarePrize(shop, tier, shiny);
   const next = { ...shop, owned: [...shop.owned] };
   if (prize) earn(next, prize);
   return { shop: next, prize };
 }
 
-/** How many different rare bubbles are in the book. */
+/** How many different rare bubbles are in the book (the 17: seasonal ones are a page of their own). */
 export const bookCount = (shop: Pick<Shop, 'found'>): number => shop.found.filter((n) => n > 0).length;
 
 /** A number from 0 to 1 from text: FNV-1a hash, then two mulberry32 steps (the same text always gives the same number). */
@@ -575,7 +659,27 @@ export const crazyLevelAt = (spells: readonly CrazySpell[], t: number): number =
 /** The rare-bubble chance `k` (on the fine grid since 1970) for a pupil's secret seed: a tier, or -1 for none. */
 export function rareTier(seed: string, k: number): number {
   if (!seed) return -1;
+  // A seasonal bubble in its months comes first (its own roll, so the others' rolls are as they always were).
+  if (SEASONAL_BUBBLES.length) {
+    const month = nzMonth(k * RARE_STEP_MS);
+    for (let j = 0; j < SEASONAL_BUBBLES.length; j++) {
+      const b = SEASONAL_BUBBLES[j];
+      if (b.months.includes(month) && drawFrom(`${seed}:${b.id}:${k}`) < 1 / b.odds) return RARE_BUBBLES.length + j;
+    }
+  }
   return rollRare(drawFrom(`${seed}:${k}`));
+}
+
+/** Is the rare bubble at chance `k` a shiny one? About 1 in SHINY_ODDS. */
+export const shinyAt = (seed: string, k: number): boolean => !!seed && drawFrom(`${seed}:shiny:${k}`) < 1 / SHINY_ODDS;
+
+const NZ_MONTH = new Intl.DateTimeFormat('en-NZ', { timeZone: 'Pacific/Auckland', month: 'numeric' });
+let monthMemo = { hour: -1, month: 0 };
+/** The NZ month (1 to 12) at a moment (ms). Worked out once per hour of time (months change on the hour in NZ). */
+export function nzMonth(ms: number): number {
+  const hour = Math.floor(ms / 3_600_000);
+  if (hour !== monthMemo.hour) monthMemo = { hour, month: Number(NZ_MONTH.format(new Date(hour * 3_600_000))) };
+  return monthMemo.month;
 }
 
 /** Which fine chance a time (ms) falls in. */
@@ -588,12 +692,12 @@ export const rareOpen = (spells: readonly CrazySpell[], k: number): boolean => {
 };
 
 /** The rare bubbles from `from` to `to` (ms): when each floats up (ms) and which it is. Chances up to `taken` are gone. */
-export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = []): { at: number; tier: number }[] {
-  const out: { at: number; tier: number }[] = [];
+export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = []): { at: number; tier: number; shiny?: true }[] {
+  const out: { at: number; tier: number; shiny?: true }[] = [];
   for (let k = Math.max(rareChance(from - RARE_STAY * 1000), taken + 1); k <= rareChance(to); k++) {
     if (!rareOpen(spells, k)) continue;
     const tier = rareTier(seed, k);
-    if (tier >= 0) out.push({ at: k * RARE_STEP_MS, tier });
+    if (tier >= 0) out.push({ at: k * RARE_STEP_MS, tier, ...(shinyAt(seed, k) ? { shiny: true as const } : {}) });
   }
   return out;
 }
@@ -601,17 +705,27 @@ export function rareSchedule(seed: string, from: number, to: number, taken: numb
 /** Which crazy-bubble chance a time (ms) falls in (one each RARE_EVERY seconds; crazy spells don't speed these up). */
 export const crazyChance = (ms: number): number => Math.floor(ms / (RARE_EVERY * 1000));
 
-/** Does a crazy bubble float up at chance `k` for this pupil's secret? About 1 in CRAZY_ODDS. */
-export const crazyAt = (seed: string, k: number): boolean => !!seed && drawFrom(`${seed}:crazy:${k}`) < 1 / CRAZY_ODDS;
+/** The special bubbles popped with no question: crazy (more bubbles), lucky (answers pay double) and rush (makers x3). */
+export type Special = 'crazy' | 'lucky' | 'rush';
+const SPECIAL_ODDS: Record<Special, number> = { crazy: CRAZY_ODDS, lucky: LUCKY_ODDS, rush: RUSH_ODDS };
 
-/** When crazy bubbles float up from `from` to `to` (ms). Chances up to `taken` are gone. */
-export function crazySchedule(seed: string, from: number, to: number, taken: number): number[] {
+/** Does a special bubble of this kind float up at chance `k` (one each RARE_EVERY seconds) for this pupil's secret? */
+export const specialAt = (seed: string, kind: Special, k: number): boolean => !!seed && drawFrom(`${seed}:${kind}:${k}`) < 1 / SPECIAL_ODDS[kind];
+
+/** When special bubbles of this kind float up from `from` to `to` (ms). Chances up to `taken` are gone. */
+export function specialSchedule(seed: string, kind: Special, from: number, to: number, taken: number): number[] {
   const out: number[] = [];
   for (let k = Math.max(crazyChance(from - RARE_STAY * 1000), taken + 1); k <= crazyChance(to); k++) {
-    if (crazyAt(seed, k)) out.push(k * RARE_EVERY * 1000);
+    if (specialAt(seed, kind, k)) out.push(k * RARE_EVERY * 1000);
   }
   return out;
 }
+
+/** Does a crazy bubble float up at chance `k` for this pupil's secret? About 1 in CRAZY_ODDS. */
+export const crazyAt = (seed: string, k: number): boolean => specialAt(seed, 'crazy', k);
+
+/** When crazy bubbles float up from `from` to `to` (ms). Chances up to `taken` are gone. */
+export const crazySchedule = (seed: string, from: number, to: number, taken: number): number[] => specialSchedule(seed, 'crazy', from, to, taken);
 
 /** A crazy bubble popped at `now`: twice as crazy as now (at most CRAZY_MAX) for CRAZY_SECONDS. Old spells drop off. */
 export function popCrazy(spells: readonly CrazySpell[], now: number): CrazySpell[] {

@@ -52,6 +52,22 @@
   "text": "A new rare bubble! Quick, pop it!"
  },
  {
+  "slug": "a-lucky-bubble-your-next-right-answers-pay-double",
+  "text": "A lucky bubble! Your next right answers pay double!"
+ },
+ {
+  "slug": "rush-every-maker-is-working-three-times-as-fast",
+  "text": "Rush! Every maker is working three times as fast!"
+ },
+ {
+  "slug": "what-a-streak-pop-the-streak-bubble",
+  "text": "What a streak! Pop the streak bubble!"
+ },
+ {
+  "slug": "wow-a-shiny-bubble-its-prize-is-three-times-as-big",
+  "text": "Wow, a shiny bubble! Its prize is three times as big!"
+ },
+ {
   "slug": "wow-a-new-bubble-for-your-bubble-book-the-fizzy-bubble",
   "text": "Wow! A new bubble for your Bubble Book: the Fizzy bubble!"
  },
@@ -118,5 +134,9 @@
  {
   "slug": "wow-a-new-bubble-for-your-bubble-book-the-wish-bubble",
   "text": "Wow! A new bubble for your Bubble Book: the Wish bubble!"
+ },
+ {
+  "slug": "wow-a-new-bubble-for-your-bubble-book-the-christmas-bauble-bubble",
+  "text": "Wow! A new bubble for your Bubble Book: the Christmas bauble bubble!"
  }
 ]

@@ -544,3 +544,34 @@
 @keyframes ps-crazy-pulse { to { scale: 1.08; filter: brightness(1.2); } }
 .ps-brewzone[data-crazy] { box-shadow: inset 0 0 40px rgba(255, 77, 200, 0.25); border-color: rgba(255, 77, 200, 0.5); }
 @media (prefers-reduced-motion: reduce) { .ps-bubble--crazy, .ps-crazybadge { animation: none; } .ps-bubble--crazy { bottom: 40%; } }
+
+/* ---------- lucky, rush and streak bubbles, shiny and seasonal bubbles (James, 4 Dec 2026 NZ) ---------- */
+.ps-bubble--special { width: max(66px, 6.5cqw); display: grid; place-items: center; z-index: 3; border: 3px solid #fff;
+  font-weight: 900; font-size: max(1.2rem, 1.8cqw); color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  animation-name: ps-rare-rise, ps-crazy-wobble; animation-iteration-count: 1, infinite; animation-fill-mode: forwards, none; animation-timing-function: linear, ease-in-out; }
+.ps-bubble--special::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 14%, transparent 16%); }
+.ps-bubble--lucky { left: 22%; background: radial-gradient(circle at 40% 35%, #b8ffb0, #23b14d 60%, #0b6e2c); box-shadow: 0 0 22px #7dff8a, 0 0 44px rgba(60, 220, 90, 0.7); }
+.ps-bubble--rush { left: 70%; background: radial-gradient(circle at 40% 35%, #fff6a8, #ffb400 55%, #e05a00); box-shadow: 0 0 22px #ffd34d, 0 0 44px rgba(255, 150, 0, 0.8); }
+.ps-bubble--streak { left: 34%; width: max(80px, 8cqw); background: radial-gradient(circle at 40% 35%, #ffe08a, #ff6a2b 55%, #c4122a); box-shadow: 0 0 26px #ff8a3d, 0 0 52px rgba(255, 60, 30, 0.8); }
+.ps-badges { position: absolute; left: 50%; top: 3rem; translate: -50% 0; z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; width: max-content; max-width: 96%; pointer-events: none; }
+.ps-badges .ps-crazybadge { position: static; translate: none; }
+.ps-crazybadge--rush { background: linear-gradient(90deg, #ff9a00, #ffd34d); color: #3a1d00; text-shadow: none; box-shadow: 0 0 18px rgba(255, 180, 0, 0.8); }
+.ps-crazybadge--lucky { background: linear-gradient(90deg, #1f9e45, #6be07c); animation: none; box-shadow: 0 0 14px rgba(80, 230, 110, 0.7); }
+.ps-crazybadge--streak { background: linear-gradient(90deg, #c4122a, #ff6a2b); animation: none; box-shadow: 0 0 14px rgba(255, 90, 40, 0.7); }
+/* Shiny: gold sparkles turning round the bubble, and a gold edge. */
+.ps-rare[data-shiny] { filter: drop-shadow(0 0 calc(var(--glow) + 8px) #ffe066) drop-shadow(0 0 4px #fff); }
+.ps-rare__shiny { position: absolute; inset: -14%; z-index: 4; pointer-events: none; border-radius: 50%;
+  background:
+    radial-gradient(circle at 18% 22%, #fff 0 3%, transparent 4%), radial-gradient(circle at 82% 30%, #fff6b0 0 4%, transparent 5%),
+    radial-gradient(circle at 70% 84%, #fff 0 3%, transparent 4%), radial-gradient(circle at 26% 78%, #ffe066 0 4%, transparent 5%),
+    radial-gradient(circle at 50% 6%, #ffe066 0 3%, transparent 4%);
+  box-shadow: inset 0 0 0 3px rgba(255, 224, 102, 0.9); animation: ps-rare-spin 5s linear infinite, ps-rare-twinkle 0.9s ease-in-out infinite alternate; }
+.ps-bcard__shiny { color: #b88a00; font-weight: 800; }
+.ps-bcard[data-shiny] { box-shadow: 0 0 0 2px #ffe066, 0 0 14px rgba(255, 224, 102, 0.6); }
+.ps-book__h3 { margin: 1rem 0 0.2rem; font-size: 1.1rem; }
+/* Christmas bauble stand-in (until painted): red glass with a gold cap and band. */
+.ps-rare[data-tier="17"] .ps-rare__glass { background:
+  linear-gradient(transparent 46%, #ffd34d 46% 54%, transparent 54%),
+  radial-gradient(circle at 35% 30%, #ffb3b3, #e8283c 55%, #7a0010); }
+.ps-rare[data-tier="17"]:has(.ps-rare__glass)::before { content: ''; position: absolute; top: -9%; left: 41%; width: 18%; height: 14%; z-index: 2; border-radius: 3px; background: linear-gradient(#ffe89a, #c9961a); }
+@media (prefers-reduced-motion: reduce) { .ps-bubble--special, .ps-rare__shiny { animation: none; } .ps-bubble--special { bottom: 40%; } }

@@ -7,8 +7,8 @@
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
-import { RARE_BUBBLES, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, TOO_QUICK_MS } from './config';
-import { advance, applyActions, bookCount, crazyAt, crazyChance, crazyLevelAt, findBubble, popCrazy, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
+import { ALL_BUBBLES, LUCKY_ANSWERS, LUCKY_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_EVERY, STREAK_STAY, TOO_QUICK_MS } from './config';
+import { addCoins, advance, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, findBubble, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -37,8 +37,17 @@ export interface Kept {
   crazy: CrazySpell[];
   /** The last crazy-bubble chance popped (crazyChance), so each one can be popped once only. */
   crazyTaken: number;
-  /** A popped rare bubble (RARE_BUBBLES index) and the question it was popped for: its prize comes with a right answer. */
-  rare: { tier: number; slot: number } | null;
+  /** A popped rare bubble (ALL_BUBBLES index) and the question it was popped for: its prize comes with a right answer. */
+  rare: { tier: number; slot: number; shiny?: boolean } | null;
+  /** The last lucky-bubble and rush-bubble chances popped (crazyChance), so each can be popped once only. */
+  luckyTaken: number;
+  rushTaken: number;
+  /** Right answers still to pay double (lucky bubbles popped). */
+  lucky: number;
+  /** Right answers in a row now (a wrong one starts again; too-quick ones don't count either way). */
+  streak: number;
+  /** A streak bubble floating now: when it came (ms, server time) and the streak it was for. */
+  streakBubble: { at: number; size: number } | null;
 }
 
 export interface TurnInput {
@@ -55,6 +64,10 @@ export interface TurnInput {
   rareAt?: number;
   /** The pupil popped the crazy bubble that floated up at this time (ms, from the list the server sent). */
   crazyAt?: number;
+  /** The pupil popped a lucky bubble / rush bubble / the streak bubble that floated up at this time (ms). */
+  luckyAt?: number;
+  rushAt?: number;
+  streakAt?: number;
 }
 
 export interface Award {
@@ -69,11 +82,17 @@ export type TurnResult =
       kept: Kept;
       /** How many of the actions were done (the rest were refused, in order). */
       done: number;
-      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number; rare?: number };
+      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number; rare?: number; lucky?: number };
       /** A crazy bubble was popped this turn: how many times as often bubbles come now. */
       crazy?: number;
-      /** A rare bubble was popped this turn and went in the book (`first`: the first one of its kind ever). */
-      found?: { tier: number; first: boolean };
+      /** A lucky bubble was popped this turn: right answers now waiting to pay double. */
+      luckyPop?: number;
+      /** A rush bubble was popped this turn: seconds of rush now. */
+      rushPop?: number;
+      /** The streak bubble was popped this turn: its coins. */
+      streakPop?: number;
+      /** A rare bubble was popped this turn and went in the book (`first`: the first one of its kind ever; `shiny` a shiny one). */
+      found?: { tier: number; first: boolean; shiny?: boolean };
       awards: Award[];
       /** The pupil's achievement counts may have changed (kinds, new shops, best shop). */
       countsChanged: boolean;
@@ -118,18 +137,49 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
   let rareTaken = kept.rareTaken;
   let crazy = kept.crazy;
   let crazyTaken = kept.crazyTaken;
+  let luckyTaken = kept.luckyTaken;
+  let rushTaken = kept.rushTaken;
+  let lucky = kept.lucky;
+  let streak = kept.streak;
+  let streakBubble = kept.streakBubble;
   let crazyNow: number | undefined;
-  // A crazy bubble popped: real (the server's roll), still in the cauldron by the server's clock, once each.
-  if (input.crazyAt !== undefined && !input.answer) {
-    const at = input.crazyAt;
+  let luckyPop: number | undefined;
+  let rushPop: number | undefined;
+  let streakPop: number | undefined;
+  const dayOpen = kept.day !== day || kept.rightToday < RIGHT_PER_DAY;
+  /** A special bubble popped at `at`: real (the server's roll), still in the cauldron by the server's clock, newer than the last one popped. */
+  const realSpecial = (kind: 'crazy' | 'lucky' | 'rush', at: number | undefined, taken: number): number | null => {
+    if (at === undefined || input.answer || !dayOpen) return null;
     const k = crazyChance(at);
-    if (at === k * RARE_EVERY * 1000 && k > crazyTaken && crazyAt(kept.rareSeed, k) && rareHere(at, now) && (kept.day !== day || kept.rightToday < RIGHT_PER_DAY)) {
-      crazy = popCrazy(crazy, now);
-      crazyTaken = k;
-      crazyNow = crazyLevelAt(crazy, now);
-    }
+    return at === k * RARE_EVERY * 1000 && k > taken && specialAt(kept.rareSeed, kind, k) && rareHere(at, now) ? k : null;
+  };
+  const crazyK = realSpecial('crazy', input.crazyAt, crazyTaken);
+  if (crazyK !== null) {
+    crazy = popCrazy(crazy, now);
+    crazyTaken = crazyK;
+    crazyNow = crazyLevelAt(crazy, now);
   }
-  let found: { tier: number; first: boolean } | undefined;
+  // A lucky bubble: the next LUCKY_ANSWERS right answers pay double (they add up, to LUCKY_MAX).
+  const luckyK = realSpecial('lucky', input.luckyAt, luckyTaken);
+  if (luckyK !== null) {
+    lucky = Math.min(LUCKY_MAX, lucky + LUCKY_ANSWERS);
+    luckyTaken = luckyK;
+    luckyPop = lucky;
+  }
+  // A rush bubble: every maker RUSH_TIMES as fast for a while (shop is worked out to now already).
+  const rushK = realSpecial('rush', input.rushAt, rushTaken);
+  if (rushK !== null) {
+    shop = popRush(shop, now);
+    rushTaken = rushK;
+    rushPop = (shop.rushUntil - now) / 1000;
+  }
+  // The streak bubble: the one the server put up, still floating (2 s spare), once.
+  if (input.streakAt !== undefined && !input.answer && streakBubble && input.streakAt === streakBubble.at && now >= streakBubble.at && now - streakBubble.at <= (STREAK_STAY + 2) * 1000) {
+    streakPop = streakPrize(shop, streakBubble.size);
+    shop = addCoins(shop, streakPop);
+    streakBubble = null;
+  }
+  let found: { tier: number; first: boolean; shiny?: boolean } | undefined;
   const awards: Award[] = [];
   let marked: Extract<TurnResult, { ok: true }>['marked'];
 
@@ -154,7 +204,7 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
     // A popped rare bubble's question: its prize if right (not too quick), and either way it's gone from the cauldron.
     if (rare && rare.slot === kept.slot) {
       if (correct && !quick) {
-        const r = rareAnswer(shop, rare.tier);
+        const r = rareAnswer(shop, rare.tier, rare.shiny === true);
         shop = r.shop;
         marked.rare = r.prize;
       }
@@ -163,13 +213,22 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
     if (correct) {
       shop = rightAnswer(shop, quick);
       if (!quick) {
+        // A lucky answer: its burst twice over.
+        if (lucky > 0) {
+          marked.lucky = burstOf(shop);
+          shop = addCoins(shop, marked.lucky);
+          lucky -= 1;
+        }
+        // Every STREAK_EVERY right in a row, a streak bubble floats up for STREAK_STAY seconds.
+        streak += 1;
+        if (streak % STREAK_EVERY === 0) streakBubble = { at: now, size: streak };
         rightToday += 1;
         const earnedPoints = rightToday / POINTS.rightPerPoint;
         if (Number.isInteger(earnedPoints) && earnedPoints <= POINTS.answerPointsPerDay) {
           awards.push({ points: 1, once: `potion-right:${day}:${earnedPoints}` });
         }
       }
-    }
+    } else streak = 0;
     slot = kept.slot + 1;
     askedAt = now;
   } else if (input.open) {
@@ -180,12 +239,15 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
     const k = at === undefined ? -1 : rareChance(at);
     const tier = at !== undefined && at === k * RARE_STEP_MS && k > rareTaken && rareOpen(kept.crazy, k) ? rareTier(kept.rareSeed, k) : -1;
     if (at !== undefined && tier >= 0 && rareHere(at, now) && rightToday < RIGHT_PER_DAY) {
-      const first = shop.found[tier] === 0;
-      shop = findBubble(shop, tier, day);
-      rare = { tier, slot: kept.slot };
+      const first = timesFound(shop, tier) === 0;
+      const shiny = shinyAt(kept.rareSeed, k);
+      const firstShiny = shiny && (shop.shiny[tier] ?? 0) === 0;
+      shop = findBubble(shop, tier, day, shiny);
+      rare = { tier, slot: kept.slot, ...(shiny ? { shiny: true } : {}) };
       rareTaken = k;
-      found = { tier, first };
-      if (first) awards.push({ points: POINTS.newBubble, once: `potion-bubble:${RARE_BUBBLES[tier].id}` });
+      found = { tier, first, ...(shiny ? { shiny: true } : {}) };
+      if (first) awards.push({ points: POINTS.newBubble, once: `potion-bubble:${ALL_BUBBLES[tier].id}` });
+      if (firstShiny) awards.push({ points: POINTS.newBubble, once: `potion-shiny:${ALL_BUBBLES[tier].id}` });
     }
   }
 
@@ -198,11 +260,14 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
   const needsBatch = !kept.batch || slot >= kept.batch.list.length;
   return {
     ok: true,
-    kept: { ...kept, shop, slot, askedAt, day, rightToday, rare, rareTaken, crazy, crazyTaken },
+    kept: { ...kept, shop, slot, askedAt, day, rightToday, rare, rareTaken, crazy, crazyTaken, luckyTaken, rushTaken, lucky, streak, streakBubble },
     done: acted.done,
     marked,
     ...(found ? { found } : {}),
     ...(crazyNow ? { crazy: crazyNow } : {}),
+    ...(luckyPop ? { luckyPop } : {}),
+    ...(rushPop ? { rushPop } : {}),
+    ...(streakPop ? { streakPop } : {}),
     awards,
     countsChanged,
     needsBatch,

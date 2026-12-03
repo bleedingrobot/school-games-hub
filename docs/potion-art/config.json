@@ -548,6 +548,18 @@
       "folder": "bubbles",
       "file": "wish",
       "max": 384
+    },
+    {
+      "name": "bubble-bauble",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a festive Christmas bubble shaped like a shiny red Christmas tree bauble with a little gold cap and loop on top, a gold band round its middle with tiny white snowflake patterns, a sprig of green holly with red berries, glittering snow sparkles around it, warm cosy glow. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "bauble",
+      "max": 384
     }
   ]
 }

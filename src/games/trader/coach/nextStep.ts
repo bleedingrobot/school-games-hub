@@ -11,7 +11,7 @@ import { jobIndex, openQuestView, type QuestState } from '../../../../shared/tra
 import { nextStop, raceFuel, stepWords, trailName, type Shown } from '../questGuide';
 import { allPrices, bannedCargo, cargoPlan, nearestPlanet, nearestShipyard, nextUpgrade, stopOnTheWay, tradeIdeas } from './advice';
 
-export type CoachTab = 'trade' | 'ship' | 'bank' | 'map' | 'quests' | 'forge' | 'gallery';
+export type CoachTab = 'trade' | 'ship' | 'bank' | 'map' | 'quests' | 'bounties' | 'forge' | 'gallery';
 
 export interface CoachView {
   galaxy: Galaxy;
