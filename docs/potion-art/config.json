@@ -394,6 +394,18 @@
       "max": 384
     },
     {
+      "name": "bubble-coral",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a turquoise sea-water bubble with pink coral, tiny seashells and a little glowing pearl inside, soft ocean shimmer. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "coral",
+      "max": 384
+    },
+    {
       "name": "bubble-frosty",
       "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, an icy pale-blue bubble covered in delicate white frost patterns and snowflakes, tiny ice crystals sparkling around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
@@ -415,6 +427,18 @@
       "kind": "cut",
       "folder": "bubbles",
       "file": "rainbow",
+      "max": 384
+    },
+    {
+      "name": "bubble-sunset",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a glowing bubble filled with a warm orange, pink and purple sunset sky with a golden sun sinking inside, soft rays of warm light shining out. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "sunset",
       "max": 384
     },
     {
