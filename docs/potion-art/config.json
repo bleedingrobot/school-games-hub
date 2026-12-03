@@ -344,6 +344,210 @@
       "folder": "decor",
       "file": "goldcauldron",
       "max": 384
+    },
+    {
+      "name": "bubble-fizzy",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a pale lime-green bubble full of tiny fizzing sparkly bubbles inside, a soft green sheen. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "fizzy",
+      "max": 384
+    },
+    {
+      "name": "bubble-minty",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a cool mint and aqua bubble with a swirl of white minty mist inside and a fresh frosty shine. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "minty",
+      "max": 384
+    },
+    {
+      "name": "bubble-rosy",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a soft pink bubble with little rose petals floating inside and a warm rosy glow. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "rosy",
+      "max": 384
+    },
+    {
+      "name": "bubble-golden",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a shining golden bubble like liquid gold glass, warm gold light glowing from inside, a few gold glints on its skin. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "golden",
+      "max": 384
+    },
+    {
+      "name": "bubble-coral",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a turquoise sea-water bubble with pink coral, tiny seashells and a little glowing pearl inside, soft ocean shimmer. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "coral",
+      "max": 384
+    },
+    {
+      "name": "bubble-frosty",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, an icy pale-blue bubble covered in delicate white frost patterns and snowflakes, tiny ice crystals sparkling around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "frosty",
+      "max": 384
+    },
+    {
+      "name": "bubble-rainbow",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a bubble with bold swirling rainbow colours flowing across its skin like oil on water, little rainbow sparkles around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "rainbow",
+      "max": 384
+    },
+    {
+      "name": "bubble-sunset",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a glowing bubble filled with a warm orange, pink and purple sunset sky with a golden sun sinking inside, soft rays of warm light shining out. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "sunset",
+      "max": 384
+    },
+    {
+      "name": "bubble-starry",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a deep blue bubble with dozens of tiny twinkling stars inside, a bright star-shaped sparkle on top, glowing softly. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "starry",
+      "max": 384
+    },
+    {
+      "name": "bubble-firefly",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a dusky violet bubble with many glowing golden fireflies dancing inside, warm specks of light drifting around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "firefly",
+      "max": 384
+    },
+    {
+      "name": "bubble-moonbeam",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a silvery moonlit bubble holding a small glowing crescent moon inside, pale silver beams of light shining out of it, soft silver glow. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "moonbeam",
+      "max": 384
+    },
+    {
+      "name": "bubble-crystal",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a bubble of clear faceted crystal with a glowing pink crystal heart in the middle, prisms splitting light into little rainbows around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "crystal",
+      "max": 384
+    },
+    {
+      "name": "bubble-dragonfire",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a bubble filled with swirling orange and red magical dragon fire, glowing embers around it and a tiny friendly dragon silhouette curled inside, bright fiery glow. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "dragonfire",
+      "max": 384
+    },
+    {
+      "name": "bubble-galaxy",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a bubble holding a whole swirling purple and teal galaxy with a glowing spiral, nebula clouds and bright stars, cosmic glow spilling out. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "galaxy",
+      "max": 384
+    },
+    {
+      "name": "bubble-phoenix",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a blazing bubble with a glowing golden phoenix bird spreading its wings inside, flame-coloured feathers of light streaming around it, brilliant radiant glow. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "phoenix",
+      "max": 384
+    },
+    {
+      "name": "bubble-unicorn",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a dreamy pastel bubble with a small glowing white unicorn leaping over a rainbow inside, pastel clouds, shimmering sparkles and stardust trailing around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "unicorn",
+      "max": 384
+    },
+    {
+      "name": "bubble-wish",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, the most magical bubble of all, shimmering pearly white and gold with a bright glowing wishing star in its heart, golden rays bursting out, rainbow halo ring, sparkles and stardust everywhere, breathtaking radiant glow. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "wish",
+      "max": 384
     }
   ]
 }

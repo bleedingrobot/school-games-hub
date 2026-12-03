@@ -425,3 +425,79 @@
   background: linear-gradient(90deg, rgba(255, 212, 94, 0.28), transparent 22% 78%, rgba(255, 212, 94, 0.28)),
     linear-gradient(90deg, transparent 0 3%, #ffd45e 3% 3.8%, transparent 3.8% 12%, #ffd45e 12% 12.8%, transparent 12.8% 87.2%, #ffd45e 87.2% 88%, transparent 88% 96.2%, #ffd45e 96.2% 97%, transparent 97%),
     repeating-linear-gradient(0deg, transparent 0 28px, rgba(255, 212, 94, 0.85) 28px 31px); -webkit-mask: linear-gradient(90deg, #000 0 14%, transparent 14% 86%, #000 86%); mask: linear-gradient(90deg, #000 0 14%, transparent 14% 86%, #000 86%); }
+
+/* ---------- rare bubbles and the Bubble Book (docs/plans/potion-bubbles/PLAN.md) ---------- */
+/* Each tier grander than the last: a bigger glow, then sparkles (3+), a trail (6+), light rays (9+), shifting colours (12+)
+   and orbiting stars (15+). --c is the tier's own colour. */
+.ps-rare { position: relative; display: inline-grid; place-items: center; border-radius: 50%; flex: none;
+  --glow: calc(8px + var(--t, 0) * 3px); filter: drop-shadow(0 0 var(--glow) var(--c)); animation: ps-rare-bob 3s ease-in-out infinite; }
+.ps-rare__img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+.ps-rare__glass { position: relative; z-index: 1; width: 86%; height: 86%; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle at 32% 28%, #fff 0 10%, color-mix(in srgb, var(--c) 45%, white) 12% 40%, color-mix(in srgb, var(--c) 70%, transparent) 72%, color-mix(in srgb, var(--c) 35%, transparent)); }
+.ps-rare[data-tier="6"] .ps-rare__glass { background: conic-gradient(from 0deg, #ff6b6b, #ffd34d, #7df07d, #6db8ff, #c49cff, #ff6b6b); }
+.ps-rare__sparks { position: absolute; inset: -12%; z-index: 2; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle at 15% 25%, #fff 0 2px, transparent 3px), radial-gradient(circle at 85% 20%, #fff 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 80% 80%, #fff 0 2px, transparent 3px), radial-gradient(circle at 20% 85%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 50% 4%, #fff 0 2px, transparent 3px);
+  animation: ps-rare-twinkle 1.4s ease-in-out infinite alternate; }
+.ps-rare[data-trail]::after { content: ''; position: absolute; left: 30%; right: 30%; top: 70%; height: 120%; z-index: 0; pointer-events: none; border-radius: 40%;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 70%, transparent), transparent); filter: blur(6px); }
+.ps-rare__rays { position: absolute; inset: -45%; z-index: 0; pointer-events: none; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 55%, transparent) 0 6deg, transparent 6deg 22deg);
+  mask: radial-gradient(circle, #000 25%, transparent 70%); animation: ps-rare-spin 9s linear infinite; }
+.ps-rare[data-shift] { animation: ps-rare-bob 3s ease-in-out infinite, ps-rare-hue 6s linear infinite; }
+.ps-rare__orbit { position: absolute; inset: -22%; z-index: 3; pointer-events: none; animation: ps-rare-spin 4s linear infinite; }
+.ps-rare__orbit i { position: absolute; width: 14%; aspect-ratio: 1; background: #fff6c8; box-shadow: 0 0 10px #ffe27a;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%); }
+.ps-rare__orbit i:nth-child(1) { left: 43%; top: 0; }
+.ps-rare__orbit i:nth-child(2) { left: 0; top: 70%; }
+.ps-rare__orbit i:nth-child(3) { right: 0; top: 70%; }
+@keyframes ps-rare-bob { 50% { transform: translateY(-4%) scale(1.04); } }
+@keyframes ps-rare-twinkle { from { opacity: 0.35; transform: rotate(0deg) scale(0.95); } to { opacity: 1; transform: rotate(25deg) scale(1.05); } }
+@keyframes ps-rare-spin { to { rotate: 360deg; } }
+@keyframes ps-rare-hue { to { filter: drop-shadow(0 0 var(--glow) var(--c)) hue-rotate(360deg); } }
+
+/* In the cauldron: rises slowly (RARE_STAY s), bigger the rarer, then drifts off. */
+.ps-bubble--rare { border: 0; background: none; box-shadow: none; z-index: 3; animation-name: ps-rare-rise; animation-iteration-count: 1; animation-fill-mode: forwards;
+  width: max(64px, calc((6 + var(--rt, 0) * 0.35) * 1cqw)); }
+.ps-bubble--rare .ps-rare { width: 100% !important; height: 100% !important; }
+.ps-bubble--rare:hover:not(:disabled) { scale: 1.1; outline: none; }
+.ps-bubble--rare:focus-visible { outline: 3px solid #ffe27a; }
+@keyframes ps-rare-rise {
+  0% { translate: 0 0; opacity: 0; }
+  6% { opacity: 1; }
+  40% { translate: 2cqw -14cqh; }
+  70% { translate: -2cqw -25cqh; }
+  88% { opacity: 1; }
+  100% { translate: 1cqw -34cqh; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-bubble--rare { animation: none; bottom: 35%; }
+  .ps-rare, .ps-rare__rays, .ps-rare__orbit, .ps-rare__sparks { animation: none; }
+}
+
+/* "New for your Bubble Book!" */
+.ps-found { position: fixed; left: 50%; top: 42%; translate: -50% -50%; z-index: 10000; display: flex; align-items: center; gap: 1rem;
+  padding: 0.8rem 1.4rem; border-radius: 22px; background: rgba(25, 12, 45, 0.88); border: 2px solid #ffe27a; color: #fff;
+  animation: ps-found-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); cursor: pointer; max-width: calc(100% - 2rem); }
+.ps-found p { display: grid; gap: 0.2rem; margin: 0; }
+.ps-found__new { color: #ffe27a; font-size: 1.1rem; }
+.ps-found__name { font-size: clamp(1.3rem, 3vw, 2.2rem); font-weight: 900; }
+.ps-found small { color: #e7d9ff; }
+.ps-found--first { flex-direction: column; text-align: center; padding: 1.2rem 2rem; box-shadow: 0 0 60px rgba(255, 226, 122, 0.6); }
+.ps-found--first::before { content: ''; position: absolute; inset: -40px; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 226, 122, 0.35) 0 8deg, transparent 8deg 20deg); mask: radial-gradient(circle, #000 30%, transparent 70%);
+  animation: ps-rare-spin 8s linear infinite; }
+@keyframes ps-found-in { from { scale: 0.3; opacity: 0; } }
+
+/* The book */
+.ps-book__grid { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 40%), 1fr)); }
+.ps-bcard { display: grid; justify-items: center; gap: 0.2rem; padding: 0.7rem 0.5rem; border-radius: 16px; text-align: center;
+  background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.12); }
+.ps-bcard[data-found] { border-color: rgba(255, 226, 122, 0.55); background: rgba(255, 226, 122, 0.08); }
+.ps-bcard small { color: #d8c9f2; font-size: 0.78rem; line-height: 1.2; }
+.ps-bcard__art { display: grid; place-items: center; width: 84px; height: 84px; }
+.ps-bcard__unknown { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; font-size: 2rem; font-weight: 900; color: rgba(255, 255, 255, 0.45);
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.25) 0 10%, rgba(255, 255, 255, 0.06) 12%); border: 2px dashed rgba(255, 255, 255, 0.3); }
+.ps-btn--book small { opacity: 0.85; font-weight: 800; }
+@media (max-width: 700px) { .ps-btn--book small { display: none; } }

@@ -30,7 +30,7 @@ create function pg_temp.row(kinds integer, shops integer, best numeric) returns 
 $$;
 
 select is((select bool_and(potion_enabled) from public.app_settings), true, 'the game is on everywhere (the code switch keeps it from pupils)');
-select is((select count(*)::int from public.achievement_types where game = 'potion'), 11, 'Potion Shop has 11 achievements');
+select is((select count(*)::int from public.achievement_types where game = 'potion'), 14, 'Potion Shop has 14 achievements');
 
 -- ---- Pupils can't reach anything directly ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
@@ -51,7 +51,7 @@ select is((select count(*)::int from public.trophies where player = pg_temp.id('
 select is((select count(*)::int from public.trophy_types where game = 'potion'), 1, 'Potion Shop has 1 trophy');
 select throws_ok($$ select public.potion_save(pg_temp.id('0a'), 2, '{"nope": 1}') $$, '22023', null, 'a row with no shop is refused');
 select pg_temp.reset();
-select is(public.potion_counts(pg_temp.id('0a')), '{"potion_kinds": 5, "potion_shops": 1, "potion_best": 2500000, "potion_decor": 0, "potion_fronts": 0}'::jsonb, 'the achievements count kinds, new shops, the best shop, decorations and shop fronts');
+select is(public.potion_counts(pg_temp.id('0a')), '{"potion_kinds": 5, "potion_shops": 1, "potion_best": 2500000, "potion_decor": 0, "potion_fronts": 0, "potion_book": 0}'::jsonb, 'the achievements count kinds, new shops, the best shop, decorations, shop fronts and the Bubble Book');
 
 -- ---- The coins-a-second board ----
 select pg_temp.act_as_server();

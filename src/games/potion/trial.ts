@@ -4,11 +4,12 @@
  */
 import { handlePotion } from '../../../shared/potion/handle';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/potion/memoryServices';
+import { rareChance, rareTier } from '../../../shared/potion/engine';
 import { fromServer, type PotionBackend } from './backend';
 
 const PLAYER = 'trial-pupil';
 
-export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void; addStones(n: number): void } } {
+export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void; addStones(n: number): void; rare(tier: number): void } } {
   let data: MemoryData = emptyData();
   try {
     const kept = localStorage.getItem(o.storageKey);
@@ -46,6 +47,20 @@ export function trialBackend(o: { storageKey: string }): { backend: PotionBacken
         const p = services.data.players[PLAYER];
         if (!p) return;
         p.row.shop.stones += n;
+        keep(services.data);
+      },
+      /** Preview only: that rare bubble floats up in a moment (a new secret that rolls it), to try its looks and the book. */
+      rare(tier) {
+        const p = services.data.players[PLAYER];
+        if (!p) return;
+        const k = rareChance(Date.now()) + 1;
+        for (let i = 0; i < 20_000_000; i++) {
+          if (rareTier(`trial-${i}`, k) === tier) {
+            p.row.rareSeed = `trial-${i}`;
+            p.row.rareTaken = k - 1;
+            break;
+          }
+        }
         keep(services.data);
       },
     },

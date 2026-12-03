@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'potion-bubbles-2026-12-03',
+    date: '2026-12-03',
+    emoji: '🫧',
+    title: 'Rare bubbles in Potion Shop',
+    text: 'Rare bubbles float up now and then. Pop them to fill your Bubble Book!',
+    game: 'potion',
+  },
+  {
     id: 'trader-flight-2026-12-03',
     date: '2026-12-03',
     emoji: '🕹️',
