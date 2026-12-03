@@ -79,9 +79,12 @@ number of yeses. James chooses one of:
 
 Picks page: https://claude.ai/artifact/T7rVkA5QYb5skt37Ms365a (copy of docs/plans/ladder-y4/picker.html, source `picker.html` here). Read with ArtifactData `list`,
 collection `picks` (doc id = skill id, fields `choice`, `comment`); the placement choice is doc `_place`. Copy his answers here:
-- **Yes:** …
-- **Maybe:** … (his comments: …)
-- **No:** …
+Picked 4 Dec 2026 6:38 am NZ:
+- **Yes (all 10):** before-after-20, pattern-repeat, days-week, ordinals, teens-add, count-on-back-100, te-reo-30, oclock,
+  equal-groups-20, shapes-2d-3d.
+- **His comments:** `equal-groups-20` "With really good help"; `te-reo-30` "With really good help and numbers less than 20"
+  (so build it as te reo to 20, with a Help me card for every type).
+- **Maybe / No:** none.
 - **Where they go:** all on the ladder (James, decision card, 4 Dec 2026 NZ). Every yes goes on the ladder with `inWarmUp: false`; tell him in the build PR how many quick checks older pupils get.
 
 ## 6. Built (date)
