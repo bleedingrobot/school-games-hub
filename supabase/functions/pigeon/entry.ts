@@ -1,6 +1,5 @@
 // Connects the pigeon (Pigeon’s Number Line) handler to Supabase. Edit handler.ts (or shared/pigeon/server.ts) for the logic, then run
 // `npm run build:functions -- pigeon` to rebuild index.ts, the single file that actually gets deployed.
-import { createClient } from '@supabase/supabase-js';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { HelpSetting, Round } from '../../../shared/pigeon/round';
 import { HELP_SETTINGS, unplayed, type Saved } from '../../../shared/pigeon/server';
@@ -8,31 +7,14 @@ import { JUNIOR_MIN_THINK_MS, JUNIOR_QUICK_MS } from '../../../shared/juniorQuic
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
+import { admin, rpcCaller } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
 
-/** The server's own key. Supabase provides it automatically; it never leaves the server. */
-function serverKey(): string {
-  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (legacy) return legacy;
-  const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
-  return keys.default ?? Object.values(keys)[0] ?? '';
-}
-
-const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', serverKey(), {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
-
-/** Calls a database function: its answer, or 'busy'. Logs say which one and the error code, never who. */
-async function call<T>(name: string, args: Record<string, unknown>): Promise<T | 'busy'> {
-  const { data, error } = await admin.rpc(name, args);
-  if (!error) return data as T;
-  console.error(`pigeon: ${name} failed (${error.code ?? 'unknown'})`);
-  return 'busy';
-}
+const call = rpcCaller('pigeon');
 
 Deno.serve(
   makeHandler({
