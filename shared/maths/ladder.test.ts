@@ -129,7 +129,8 @@ describe('ladder progress', () => {
   });
 
   it('ticks a skipped skill after a quick check: every asked fact right and quick, wrong or slow keeps it skipped', () => {
-    const skill = LADDER.filter((s) => s.built && s.inAuto !== false)[3];
+    // A low skill with more keys than the quick check asks (the check plus one more, for the "a wrong" case).
+    const skill = LADDER.filter((s) => s.built && s.inAuto !== false).slice(3).find((s) => activeKeys(s, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).length > CHECK_QUESTIONS)!;
     const keys = activeKeys(skill, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     const at = (box: number, attempts = 1, correct = attempts) => (key: string): FactStats => ({ ...newStats(key), attempts, correct, box });
     const placed = (facts: FactStats[]) => ladderProgress(facts, { floor: LADDER.indexOf(skill) + 1 }).skills.find((p) => p.skill === skill)!;

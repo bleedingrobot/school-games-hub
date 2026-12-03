@@ -6,8 +6,9 @@ import { parseFocus } from '../../../shared/maths/focus';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import type { Question } from '../../../shared/maths/skillPack';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
-import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
+import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
 import { stamper } from '../_shared/stamp';
 import { MARBLE_RUNS_PER_DAY, makeHandler, type MarbleSettings, type Outcome, type SaveResult, type StoredRun } from './handler';
@@ -47,6 +48,9 @@ async function batchIdFor(text: string): Promise<string> {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }
 
+/** One settings read per request for the runs-today check and the switches. */
+const settingsRow = settingsReader('marble', (player) => admin.rpc('settings_of', { player }).maybeSingle());
+
 Deno.serve(
   makeHandler({
     now: () => Date.now(),
@@ -57,25 +61,17 @@ Deno.serve(
     userIdFor: userIdFromToken(admin.auth),
     async runsToday(player) {
       // Finished runs saved today (New Zealand day), and the class's "Unlimited today" for Marble Rush.
-      const [count, settings] = await Promise.all([
-        admin.rpc('marble_runs_today', { player }),
-        admin.rpc('settings_of', { player }).maybeSingle(),
-      ]);
+      const [count, row] = await Promise.all([admin.rpc('marble_runs_today', { player }), settingsRow(player)]);
       if (count.error || typeof count.data !== 'number') {
         console.error(`marble: runs today failed (${count.error?.code ?? 'none'})`);
         return null;
       }
-      const row = settings.data as { unlimited_days?: unknown; double_days?: unknown } | null;
-      return { runs: count.data, unlimited: isUnlimitedFor(row?.unlimited_days, 'marble'), double: isDoubleFor(row?.double_days, 'marble') };
+      return { runs: count.data, ...turnDay(row, 'marble') };
     },
     async settings(player): Promise<MarbleSettings | null> {
       // The switches of this student's class (or their school's default if they have no class).
-      const { data, error } = await admin.rpc('settings_of', { player }).maybeSingle();
-      if (error || !data) {
-        console.error(`marble: settings failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      const row = data as { marble_maths?: string; marble_rescue?: boolean };
+      const row = await settingsRow(player);
+      if (!row) return null;
       return { maths: parseMathsSwitch(row.marble_maths), rescue: row.marble_rescue !== false };
     },
     async mathsContext(player): Promise<MathsContext | null> {

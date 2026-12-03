@@ -7,7 +7,7 @@ import type { RaceSetup } from '../../../shared/iron/race';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import type { Question } from '../../../shared/maths/skillPack';
-import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
+import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeTicket, readTicket, TICKET_MS } from '../../../shared/classlive/edge';
@@ -106,9 +106,7 @@ Deno.serve(
         return null;
       }
       const row = data as { iron_enabled?: boolean; unlimited_days?: unknown; double_days?: unknown };
-      const unlimited = isUnlimitedFor(row.unlimited_days, 'iron');
-      // An unlimited day beats a double day.
-      return { enabled: row.iron_enabled === true, unlimited, double: !unlimited && isDoubleFor(row.double_days, 'iron') };
+      return { enabled: row.iron_enabled === true, ...turnDay(row, 'iron') };
     },
     async mathsContext(player): Promise<MathsContext | null> {
       const { data, error } = await admin.rpc('space_maths_context', { player });
