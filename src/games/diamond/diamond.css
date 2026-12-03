@@ -148,10 +148,10 @@
   height: calc(100dvh - 90px); position: sticky; top: 12px; align-self: start;
 }
 .dd-depth__head { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
-.dd-depth__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dd-depth__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .dd-depth__tab {
   min-height: 44px; border-radius: 12px; border: 2px solid var(--dd-line); background: rgba(58, 40, 24, 0.9); color: var(--dd-ink);
-  font: inherit; font-weight: 800; cursor: pointer; padding: 4px 8px; white-space: nowrap;
+  font: inherit; font-weight: 800; cursor: pointer; padding: 4px 4px; white-space: nowrap; font-size: 0.88rem;
 }
 .dd-depth__tab.is-on { background: var(--dd-gold); color: var(--dd-gold-ink); border-color: var(--dd-gold); }
 .dd-depth__name { margin: 4px 4px 0; font-weight: 900; color: var(--dd-gold); font-size: 1.1rem; }
@@ -179,6 +179,7 @@
 .dd-gauge--dig .dd-dig-gate { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px; background: rgba(36, 22, 61, 0.85); }
 .dd-gauge--dig .dd-dig-gate__art { width: 44px; height: 44px; margin: 0; }
 .dd-gauge--dig .dd-dig-gate__title { margin: 0; }
+.dd-gauge--beds .dd-dig-gate { background: rgba(92, 58, 24, 0.88); }
 
 /* Not wide enough for three columns: the chosen level sits above the panel, the gauge stays on the right. */
 @media (max-width: 1099px) {
@@ -225,8 +226,9 @@
 
   .dd-depth { position: static; height: auto; max-height: none; border-width: 2px; border-radius: 18px; }
   .dd-depth__head { flex-direction: row; align-items: center; justify-content: space-between; padding: 6px; }
-  .dd-depth__tabs { flex: 1 1 auto; max-width: 300px; }
-  .dd-depth__tab { min-height: 40px; font-size: 0.92rem; padding: 2px 6px; }
+  .dd-depth__tabs { flex: 1 1 auto; max-width: 400px; }
+  .dd-depth__tab { min-height: 40px; font-size: 0.8rem; padding: 2px 2px; }
+  .dd-depth__deepest { font-size: 0.78rem; margin: 0 2px; max-width: 64px; }
   .dd-depth__deepest { font-size: 0.85rem; text-align: right; }
   .dd-gauge {
     flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 6px; padding: 8px 8px 10px; scroll-snap-type: x proximity;
@@ -353,7 +355,7 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
 .dd-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .dd-tab { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--dd-line); background: var(--dd-panel); color: var(--dd-ink); font: inherit; font-weight: 700; cursor: pointer; }
 .dd-tab.is-on { background: var(--dd-gold); color: var(--dd-gold-ink); border-color: var(--dd-gold); }
-.dd-shoptabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.dd-shoptabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 14px; }
 .dd-shoptab { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 12px; border-radius: 16px; border: 3px solid var(--dd-line); background: var(--dd-panel); color: var(--dd-ink); font: inherit; cursor: pointer; }
 .dd-shoptab.is-on { background: var(--dd-gold); color: var(--dd-gold-ink); border-color: var(--dd-gold); }
 .dd-shoptab__name { font-size: 1.2rem; font-weight: 800; }
@@ -634,3 +636,52 @@ img.dd-mb__cover { width: 96px; height: auto; }
 
 /* The Gem Book's one-time note (e.g. a rare gem taken back). */
 .dd-booknote { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #fff1f2; color: #881337; border: 2px solid #fda4af; font-weight: 700; }
+
+/* ——— Fossil Museum (docs/DIAMOND-FOSSILS-PLAN.md) ——— */
+.dd-fm { margin-top: 12px; }
+.dd-fm__waiting { margin: 8px 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(250, 204, 21, 0.16); border: 2px solid #b8861b; }
+.dd-fm__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.dd-fm__card { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.38); border: 2px solid color-mix(in srgb, var(--tier, #d8d2c4) 60%, transparent); min-width: 0; }
+.dd-fm__card.is-whole { box-shadow: 0 0 16px color-mix(in srgb, var(--tier, #ffd35a) 70%, transparent); border-color: var(--tier, #ffd35a); }
+.dd-fm__card.is-hidden { align-items: center; text-align: center; border-color: rgba(255, 255, 255, 0.12); }
+.dd-fm__card.is-hidden canvas { filter: brightness(0) opacity(0.5); }
+.dd-fm__card--ammonite:not(.is-hidden) { border-color: #f5c242; }
+.dd-fm__top { display: flex; align-items: center; gap: 10px; }
+.dd-fm__name { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.dd-fm__chips { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.dd-fm__chip { font-size: 0.78rem; font-weight: 800; padding: 1px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); }
+.dd-fm__chip--nz { background: #14532d; color: #dcfce7; }
+.dd-fm__chip--tier { color: var(--tier); border: 1px solid var(--tier); background: transparent; }
+.dd-fm__about { margin: 0; }
+.dd-fm__parts { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; margin: 6px 0 2px; }
+.dd-fm__part { height: 20px; border-radius: 5px; border: 2px dashed rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.05); min-width: 0; }
+.dd-fm__part.is-fitted { border: 2px solid #4a3a22; background: #f3e6c4; }
+.dd-fm__part.is-found { border: 2px dashed #f3e6c4; background: transparent; }
+.dd-fm__part.is-new { border: 2px solid #fff; background: #ffd35a; box-shadow: 0 0 8px #ffd35a; }
+.dd-fm__frac { margin: 2px 0; font-weight: 900; font-size: 1.05rem; color: #fde68a; }
+.dd-fm__whole { margin: 2px 0; font-weight: 900; color: #ffd35a; }
+.dd-fm__box { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.35); border: 2px solid rgba(255, 255, 255, 0.14); }
+.dd-fm__spares { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.dd-fm__spares li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.dd-fm__note { margin: 6px 0 0; min-height: 1.4em; font-weight: 800; color: #fde68a; }
+.dd-fit { max-width: 460px; width: 100%; }
+.dd-fit .dd-soft { color: #5b4636; }
+.dd-fit__title { margin: 0 0 6px; font-size: 1.25rem; }
+.dd-fit__q { font-size: 1.15rem; font-weight: 700; margin: 6px 0; }
+.dd-fit .dd-fm__part.is-fitted { border-color: #6b4f2a; }
+.dd-fit .dd-fm__part { border-color: rgba(60, 40, 20, 0.45); background: rgba(60, 40, 20, 0.08); }
+.dd-fit .dd-fm__part.is-fitted { background: #e2cf9f; border-color: #4a3a22; }
+.dd-fit .dd-fm__part.is-new { background: #ffd35a; border-color: #8a5a00; }
+.dd-fit__input { width: 7em; min-height: 48px; font-size: 1.4rem; text-align: center; border-radius: 10px; border: 2px solid #6b4f2a; padding: 4px 8px; }
+.dd-fit__choices { display: grid; gap: 8px; margin: 10px 0; }
+.dd-fit__choice { justify-content: flex-start; text-align: left; min-height: 56px; }
+.dd-fit__key { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); font-weight: 900; margin-right: 6px; }
+.dd-fit__result { font-weight: 800; font-size: 1.1rem; margin: 8px 0 4px; }
+.dd-fit__result.is-right { color: #15803d; }
+@media (max-width: 640px) { .dd-fm__grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .dd-shoptabs:has(> .dd-shoptab:nth-child(3)) { gap: 6px; }
+  .dd-shoptabs:has(> .dd-shoptab:nth-child(3)) .dd-shoptab { padding: 14px 4px 6px; min-height: 56px; border-width: 2px; }
+  .dd-shoptabs:has(> .dd-shoptab:nth-child(3)) .dd-shoptab__name { font-size: 0.95rem; line-height: 1.1; text-align: center; }
+  .dd-shoptabs:has(> .dd-shoptab:nth-child(3)) .dd-shoptab__about { display: none; }
+}

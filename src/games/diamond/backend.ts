@@ -53,6 +53,23 @@ export interface Ended {
   newRare?: RareId[];
   /** Monster Book pages filled for the first time (a shiny page as "<id>-shiny"). */
   newMonsters?: string[];
+  /** Fossil bones found for the very first time (they wait in the Museum to be fitted on). Missing: none. */
+  newBones?: string[];
+  player: Player;
+}
+
+/** A Fit the bone question (Fossil Museum), without its answer. */
+export interface FitAsked {
+  text: string;
+  /** Two choices (answer 1 or 2), or null for a typed whole number. */
+  choices: [string, string] | null;
+  /** The fraction bar to draw: `have` parts shaded of `of`. */
+  bar: { have: number; of: number };
+}
+
+export interface FitMarked {
+  correct: boolean;
+  answer: number;
   player: Player;
 }
 
@@ -79,6 +96,12 @@ export interface DiamondBackend {
   wear(slot: Slot, id: string | null): Promise<Reply<Player>>;
   /** The Gem Book's one-time note has been shown: clear it. */
   noteSeen(): Promise<Reply<Player>>;
+  /** The Fit the bone question for a bone waiting in the Museum. */
+  fitQuestion(bone: string): Promise<Reply<FitAsked>>;
+  /** Answer it: the bone goes on whether or not it's right. */
+  fitAnswer(bone: string, value: number): Promise<Reply<FitMarked>>;
+  /** The Bone Box: swap 2 spare copies of a bone for a missing one of a skeleton already started. */
+  swapBone(bone: string): Promise<Reply<{ got: string; player: Player }>>;
   /** Most recent finders first. */
   hall(): Promise<Reply<HallRow[]>>;
 }
@@ -86,7 +109,7 @@ export interface DiamondBackend {
 /** A server's reply: its status and JSON body (shared/diamond/server.ts). */
 export type Send = (body: Record<string, unknown>) => Promise<{ status: number; body: Record<string, unknown> }>;
 
-/** The six game requests sent through `send`; the Hall is read separately. */
+/** The game requests sent through `send`; the Hall is read separately. */
 export function fromServer(send: Send, hall: DiamondBackend['hall']): DiamondBackend {
   async function ask<T>(body: Record<string, unknown>, pick: (b: Record<string, unknown>) => T): Promise<Reply<T>> {
     try {
@@ -105,6 +128,9 @@ export function fromServer(send: Send, hall: DiamondBackend['hall']): DiamondBac
     levelEnd: (seed, drops, finish) => ask({ action: 'levelEnd', seed, drops, finish }, (b) => b as unknown as Ended),
     buy: (id) => ask({ action: 'buy', id }, (b) => b.player as Player),
     wear: (slot, id) => ask({ action: 'wear', slot, id }, (b) => b.player as Player),
+    fitQuestion: (bone) => ask({ action: 'fit', bone }, (b) => b.question as FitAsked),
+    fitAnswer: (bone, value) => ask({ action: 'fit', bone, value }, (b) => b as unknown as FitMarked),
+    swapBone: (bone) => ask({ action: 'swap', bone }, (b) => b as unknown as { got: string; player: Player }),
     noteSeen: () => ask({ action: 'noteSeen' }, (b) => b.player as Player),
     hall,
   };

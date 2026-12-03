@@ -960,6 +960,15 @@ export function drawRope(ctx: Ctx, x1: number, y1: number, x2: number, y2: numbe
       line(6, '#f97316');
       along(26, (x, y, i) => { ctx.fillStyle = i % 2 ? '#fde047' : '#fb923c'; ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.quadraticCurveTo(x + 5, y, x, y + 3); ctx.quadraticCurveTo(x - 5, y, x, y - 7); ctx.fill(); });
       break;
+    // Fossil Dig: a rope of little vertebrae, each with a bump on top.
+    case 'vertebra-rope':
+      line(3, '#8a7650');
+      along(13, (x, y) => {
+        ctx.fillStyle = '#f3e6c4'; ctx.strokeStyle = '#4a3a22'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(x, y, 5.5, 4, Math.atan2(py, px), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - px * 4, y - py * 4); ctx.lineTo(x - px * 8, y - py * 8); ctx.stroke();
+      });
+      break;
     case 'star-rope':
       line(4, '#facc15');
       along(30, (x, y) => { ctx.fillStyle = '#fff7c2'; star(ctx, x, y, 7, 5, 0.45); ctx.fill(); });
@@ -1020,6 +1029,18 @@ export function drawClaw(ctx: Ctx, x: number, y: number, angle: number, closed: 
     case 'golden-claw': prongs('#facc15', '#854d0e', '#fff7c2'); break;
     // Monster Dig: Fractopus's purple tentacle-tipped claw.
     case 'fractopus-claw': prongs('#c084fc', '#581c87', '#f0abfc'); break;
+    // Fossil Dig: curved raptor talons.
+    case 'raptor-claw': {
+      ctx.fillStyle = '#6b4f2a'; circle(ctx, 0, 2, 7); ctx.fill();
+      for (const side of [-1, 0, 1]) {
+        ctx.save(); ctx.rotate(side * (closed ? 0.1 : 0.5));
+        ctx.fillStyle = '#f3e6c4'; ctx.strokeStyle = '#4a3a22'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(-4, 4); ctx.quadraticCurveTo(-5, 22, 6, 34); ctx.quadraticCurveTo(4, 20, 4, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#8a6a3a'; ctx.strokeStyle = '#4a3a22'; circle(ctx, 0, 3, 5); ctx.fill(); ctx.stroke();
+      break;
+    }
     case 'diamond-claw': {
       prongs('#e0f2fe', '#0e7490', '#ffffff');
       drawGem(ctx, 'heartDiamond', 0, 4, 6);
@@ -1250,7 +1271,7 @@ function hardHat(ctx: Ctx) {
 /** A little colour for each trail and catch effect, for the still glow and the Workshop's icons. */
 export const EFFECT_COLOUR: Record<string, string> = {
   sparkles: '#fde047', 'century-ladder-trail': '#facc15', bubbles: '#7dd3fc', flames: '#fb923c', confetti: '#f472b6', 'music-notes': '#c4b5fd',
-  fireworks: '#f87171', 'disco-ball': '#e5e7eb', 'gem-rain': '#34d399', 'trumpet-fanfare': '#fbbf24', 'happy-dance': '#fda4af', 'gem-rain-deluxe': '#a78bfa',
+  fireworks: '#f87171', 'disco-ball': '#e5e7eb', 'gem-rain': '#34d399', 'trumpet-fanfare': '#fbbf24', 'happy-dance': '#fda4af', 'gem-rain-deluxe': '#a78bfa', 'amber-trail': '#f59e0b',
 };
 
 /**
@@ -1276,6 +1297,13 @@ export function drawTrail(ctx: Ctx, points: readonly Pt[], id: string | undefine
     ctx.globalAlpha = Math.max(0, 1 - age);
     const wob = Math.sin(time * 9 + i) * 4;
     switch (id) {
+      case 'amber-trail': {
+        const a = 1 - age * 0.5;
+        const g = ctx.createRadialGradient(x + wob * 0.4, y, 0, x + wob * 0.4, y, 12 * a);
+        g.addColorStop(0, '#fff3c4'); g.addColorStop(0.5, 'rgba(251,191,36,0.85)'); g.addColorStop(1, 'rgba(217,119,6,0)');
+        ctx.fillStyle = g; circle(ctx, x + wob * 0.4, y, 12 * a); ctx.fill();
+        break;
+      }
       case 'infinity-sparks': ctx.fillStyle = i % 2 ? '#fb923c' : '#38bdf8'; star(ctx, x + wob * Math.sin(time * 4 + i), y, 6 * (1 - age * 0.6), 4, 0.3, time * 3 + i); ctx.fill(); break;
       case 'century-ladder-trail': ctx.fillStyle = i % 4 ? '#facc15' : '#fff7c2'; star(ctx, x + wob * 0.6, y, 6 * (1 - age * 0.6), 5, 0.4, time * 2 + i); ctx.fill(); break;
       case 'sparkles': ctx.fillStyle = i % 4 ? '#fde047' : '#ffffff'; star(ctx, x + wob, y, 6 * (1 - age * 0.6), 4, 0.3, time * 3 + i); ctx.fill(); break;
