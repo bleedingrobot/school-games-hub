@@ -8,7 +8,7 @@
  */
 import { num, show, solve, sum } from '../help/read';
 import { parseLin } from '../help/algebra';
-import type { BalanceSide, Picture, PictureRule } from './types';
+import { COINS, NOTES, type BalanceSide, type Cash, type MoneyItem, type Picture, type PictureRule } from './types';
 
 // ---------- small readers ----------
 
@@ -744,6 +744,89 @@ const areaSquares: PictureRule = (q) => {
   return rows >= 1 && rows <= 10 && cols >= 1 && cols <= 12 ? { kind: 'array', rows, cols, squares: true } : null;
 };
 
+// ---------- New Zealand money ----------
+
+const CASH_CENTS: Record<Cash, number> = { '10c': 10, '20c': 20, '50c': 50, '$1': 100, '$2': 200, '$5': 500, '$10': 1000, '$20': 2000, '$50': 5000, '$100': 10000 };
+/** Biggest first, for making an amount out of coins and notes. */
+const BIGGEST_FIRST = [...NOTES, ...COINS].sort((a, b) => CASH_CENTS[b] - CASH_CENTS[a]);
+const isCash = (t: string | undefined): t is Cash => t !== undefined && Object.hasOwn(CASH_CENTS, t);
+
+/** "$4" → 400, "$2.40" → 240, "50c" → 50; null for anything else. */
+function cents(t: string | undefined): number | null {
+  let m = /^\$(\d{1,3})(?:\.(\d\d))?$/.exec(t ?? '');
+  if (m) return Number(m[1]) * 100 + Number(m[2] ?? 0);
+  m = /^(\d{1,2})c$/.exec(t ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/** An amount as the fewest coins and notes (biggest first), or null if NZ money can't make it (5c steps) or it needs too many. */
+function makeAmount(c: number | null, most = 5): Cash[] | null {
+  if (c === null || c <= 0 || c % 10 !== 0) return null;
+  const out: Cash[] = [];
+  let left = c;
+  for (const cash of BIGGEST_FIRST) {
+    while (left >= CASH_CENTS[cash]) {
+      out.push(cash);
+      left -= CASH_CENTS[cash];
+    }
+  }
+  return out.length <= most ? out : null;
+}
+
+const items = (cash: Cash[]): MoneyItem[] => cash.map((c) => ({ cash: c }));
+
+/**
+ * The coins and notes in a money question (Year 2 coins and notes, Year 4 whole dollars, Year 5 and 7 money), shown as
+ * painted pictures. Like the other pictures it shows what the question says (the coins counted, the note paid), never the
+ * answer: a price is a tag, and the change or total stays for the pupil.
+ */
+const money: PictureRule = (q) => {
+  const p = q.parts;
+  const prompt = q.prompt ?? '';
+  // "Which coin is worth the most?": the four choices as coins, in the buttons' order (50c is bigger than $1).
+  if (/^The (coin|note) worth the most$/.test(p[0] ?? '')) {
+    const labels = q.choiceLabels ?? [];
+    return labels.length >= 2 && labels.every(isCash) ? { kind: 'money', items: items(labels as Cash[]) } : null;
+  }
+  // "3 coins of 20c make ?c": the 3 coins.
+  let m = /^(\d+) coins of (10c|20c|50c|\$1|\$2)$/.exec(p[0] ?? '');
+  if (m && p[1] === 'make' && Number(m[1]) <= 10) return { kind: 'money', items: items(Array(Number(m[1])).fill(m[2])) };
+  // "$1 = ? coins of 10c": the dollar, then ? lots of the coin.
+  m = /^coins of (10c|20c|50c|\$1)$/.exec(p[3] ?? '');
+  if (m && p.length === 4 && p[1] === '=' && p[2] === '?') {
+    const whole = makeAmount(cents(p[0]));
+    return whole ? { kind: 'money', items: [...items(whole), { op: '=' }, { ask: '?' }, { op: '×' }, { cash: m[1] as Cash }] } : null;
+  }
+  // "? × 20c = $1": ? lots of the coin, and the dollars as coins.
+  if (p.length === 5 && p[0] === '?' && p[1] === '×' && /^(10|20|50)c$/.test(p[2]) && p[3] === '=') {
+    const whole = makeAmount(cents(p[4]));
+    return whole ? { kind: 'money', items: [{ ask: '?' }, { op: '×' }, { cash: p[2] as Cash }, { op: '=' }, ...items(whole)] } : null;
+  }
+  const tail = p.slice(-3).join(' ') === '= $ ?';
+  if (!tail) return null;
+  const front = p.slice(0, -3);
+  // "$20 − $13.60 = $?" (What is the change?): the note paid, and the price as a tag.
+  if (front.length === 3 && front[1] === '−') {
+    const paid = cents(front[0]);
+    const note = NOTES.find((n) => CASH_CENTS[n] === paid);
+    return note && cents(front[2]) !== null ? { kind: 'money', items: [{ cash: note }, { op: '−' }, { tag: front[2] }] } : null;
+  }
+  // "3 × $4 = $?" (3 books at $4 each): 3 lots of the price.
+  if (front.length === 3 && front[1] === '×' && /\beach\b/.test(prompt)) {
+    const n = whole(front[0]);
+    const one = makeAmount(cents(front[2]), 3);
+    if (n === null || n < 2 || n > 5 || !one || n * one.length > 12) return null;
+    return { kind: 'money', items: Array.from({ length: n }, (_, i) => [...(i ? [{ gap: true } as MoneyItem] : []), ...items(one)]).flat() };
+  }
+  // "$10 + $10 + $5 = $?", "$4 + $7 + $3 = $?", "$2.40 + $1.70 = $?": each amount as coins and notes.
+  if (front.length >= 3 && front.length % 2 === 1 && front.every((t, i) => (i % 2 ? t === '+' : cents(t) !== null))) {
+    const groups = front.filter((_, i) => i % 2 === 0).map((t) => makeAmount(cents(t), 4));
+    if (groups.some((g) => !g) || groups.flat().length > 10) return null;
+    return { kind: 'money', items: groups.flatMap((g, i) => [...(i ? [{ op: '+' }] : []), ...items(g!)]) };
+  }
+  return null;
+};
+
 /** Most specific first. */
 /** Year 1 equal groups: "3 groups of 2", "Share 12 between 4", "How many 5s in 20": the dots in rings (counting aids). */
 const equalGroups: PictureRule = (q) => {
@@ -759,6 +842,7 @@ const equalGroups: PictureRule = (q) => {
 };
 
 export const PICTURE_RULES: PictureRule[] = [
+  money,
   groupShare,
   areaSquares,
   equalGroups,

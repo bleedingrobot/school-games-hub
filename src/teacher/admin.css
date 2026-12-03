@@ -1,19 +1,210 @@
 /* The Admin pages (docs/TEACHER-VIEW-PLAN.md, section 4.7, stage 6). Tables reuse the roster styles in students.css. */
 
-.admin__needs {
+/* The side-menu layout (AdminNav.tsx): menu down the left on a wide screen, a Menu button above the page on a narrow one. */
+.admin-layout {
   display: grid;
+  gap: 14px;
+  align-items: start;
+}
+.admin-layout__main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.admin-nav {
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.admin-nav__toggle {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  margin: 0;
-  padding-left: 20px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-nav__caret {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+.admin-nav__list {
+  display: none;
+  padding: 0 10px 12px;
+}
+.admin-nav--open .admin-nav__list {
+  display: grid;
+  gap: 6px;
+}
+.admin-nav__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-nav__title {
+  flex-basis: 100%;
+  margin: 6px 4px 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
   font-weight: 700;
 }
-.admin__needs a {
+.admin-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.admin-nav__link.active {
+  border-color: var(--brand-dark);
+  background: var(--brand-dark);
+  color: #fff;
+}
+.admin-nav__link.active .admin-nav__count {
+  background: #fff;
   color: var(--brand-dark);
+}
+.admin-nav__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--brand-dark);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+@media (min-width: 900px) {
+  .admin-layout {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .admin-nav {
+    position: sticky;
+    top: 10px;
+    padding: 8px;
+  }
+  .admin-nav__toggle {
+    display: none;
+  }
+  .admin-nav__list,
+  .admin-nav--open .admin-nav__list {
+    display: grid;
+    gap: 2px;
+    padding: 0;
+  }
+  .admin-nav__group {
+    display: grid;
+    gap: 1px;
+  }
+  .admin-nav__title {
+    margin: 10px 10px 2px;
+  }
+  .admin-nav__link {
+    justify-content: space-between;
+    min-height: 34px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 9px;
+    color: var(--ink-soft);
+  }
+  .admin-nav__link:hover {
+    background: var(--tint);
+    color: var(--ink);
+  }
+  .admin-nav__link.active {
+    background: #fbeef0;
+    box-shadow: inset 3px 0 var(--brand-dark);
+    color: var(--brand-dark);
+  }
+  .admin-nav__link.active .admin-nav__count {
+    background: var(--brand-dark);
+    color: #fff;
+  }
+}
+
+/* Overview: Needs an admin as count cards (red when something waits, green when all good), then Quick actions. */
+.admin__todos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin__todo {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid #f1c9ce;
+  border-radius: 12px;
+  background: #fdf3f4;
+  color: var(--ink);
+}
+.admin__todo-n {
+  color: var(--brand-dark);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.admin__todo-text {
+  font-weight: 600;
+}
+.admin__todo a {
+  color: var(--brand-dark);
+  font-weight: 800;
+}
+.admin__todo--ok {
+  border-color: #cfe6d6;
+  background: #f2faf4;
+}
+.admin__todo--ok .admin__todo-n,
+.admin__todo-ok {
+  color: #1e7a43;
+  font-weight: 800;
+}
+.admin__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin__quick-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.admin__quick-link:first-child {
+  border-color: var(--brand-dark);
+  background: var(--brand-dark);
+  color: #fff;
+}
+.admin__quick-link:hover {
+  border-color: var(--brand-dark);
 }
 
 .admin__facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
   margin: 0;
 }
