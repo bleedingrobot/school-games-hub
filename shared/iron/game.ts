@@ -32,9 +32,9 @@ export const racesLeft = (today: number, unlimited: boolean, double = false): nu
   unlimited ? null : Math.max(0, turnsToday(RACES_A_DAY, double) - today);
 export const nzDay = (ms: number): string => nzDate(new Date(ms));
 
-/** How a crate's question went, from the server's mark. Solo races: a quick right answer is the triple. */
+/** How a crate's question went, from the server's mark (none = skipped). Solo races: a quick right answer is the triple. */
 export function armKind(mark: { right: boolean; quick: boolean } | undefined): ArmKind {
-  if (!mark) return 'wrong';
+  if (!mark) return 'skip';
   return mark.right ? (mark.quick ? 'triple' : 'right') : 'wrong';
 }
 

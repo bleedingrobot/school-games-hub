@@ -77,6 +77,9 @@
 .ir-minimap { position: absolute; top: calc(max(0.6rem, env(safe-area-inset-top)) + 3.6rem); left: 0.6rem; width: 120px; height: 120px; z-index: 2; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
 .ir-dash { position: absolute; left: 50%; bottom: max(0.6rem, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 0.8rem; align-items: center; padding: 0.5rem 1rem; border-radius: 18px; background: rgba(20, 8, 8, 0.62); backdrop-filter: blur(4px); z-index: 2; pointer-events: none; }
 .ir-speedo { display: flex; flex-direction: column; align-items: center; min-width: 4.6rem; }
+.ir-oily { align-self: center; padding: 0.2rem 0.6rem; border-radius: 999px; background: #1d1f23; color: #ffd43b; font-weight: 800; font-size: 0.85rem; white-space: nowrap; animation: ir-oily-pulse 1s ease-in-out infinite; }
+@keyframes ir-oily-pulse { 50% { opacity: 0.65; } }
+@media (prefers-reduced-motion: reduce) { .ir-oily { animation: none; } }
 .ir-speedo b { font: 900 2.2rem/1 Impact, 'Arial Black', system-ui, sans-serif; font-style: italic; transition: color 0.2s; }
 .ir-speedo span { font-size: 0.7rem; font-weight: 800; opacity: 0.75; }
 .ir-speedo.is-boost b { color: #ff9f1c; text-shadow: 0 0 14px rgba(255, 140, 20, 0.9); animation: ir-jitter 0.12s infinite; }

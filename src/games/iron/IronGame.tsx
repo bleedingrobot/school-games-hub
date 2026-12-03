@@ -58,7 +58,7 @@ import './iron.css';
 const MAX_CATCH_UP = 3;
 /** After you finish, the others get this long to cross the line before the podium. */
 const PODIUM_WAIT = 10 * STEPS_PER_SECOND;
-/** A crate's question left this long closes as a skip (one oil slick), so a race isn't left paused for ever. */
+/** A crate's question left this long closes as a skip (spin out, oily tyres for 30 s), so a race isn't left paused for ever. */
 const ASK_LIMIT_MS = 20_000;
 const QUALITY_KEY = 'iron-quality';
 const CAR_KEY = 'iron-car';
@@ -183,6 +183,8 @@ interface Hud {
   mud: boolean;
   scrambled: boolean;
   slowed: boolean;
+  /** Seconds of oily tyres left from a skipped question (0: none). */
+  oily: number;
   /** Eliminator: seconds to the next knock-out (null: not an Eliminator, or over), and cars still in. */
   elimIn: number | null;
   carsIn: number;
@@ -340,7 +342,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
     };
   }, [backend]);
 
-  /** Lands crate `slot`'s weapon (once): from the answer, a plain roll, or one oil slick for a skip. */
+  /** Lands crate `slot`'s weapon (once): from the answer, a plain roll, or for a skip no weapon and oily tyres. */
   const arm = useCallback((slot: number, kind: ArmKind) => {
     const w = worldRef.current;
     const you = youRef.current;
@@ -423,7 +425,7 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       window.clearTimeout(askTimer.current);
       askTimer.current = window.setTimeout(() => {
         if (askRef.current !== open) return;
-        if (arm(slot, 'wrong')) say('Too slow: one oil slick', 'bad');
+        if (arm(slot, 'skip')) say('Too slow: oily tyres for 30 s!', 'bad');
         closeAsk();
       }, ASK_LIMIT_MS);
     };
@@ -523,8 +525,9 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
                   continue;
                 }
                 if (e.kind === 'time' && e.car === you) {
-                  play(e.power ? 'arm' : 'oops');
-                  say(e.power ? `+${e.power} s on the clock!` : 'No time this time', e.power ? 'arm' : 'bad');
+                  const add = e.power ?? 0;
+                  play(add > 0 ? 'arm' : 'oops');
+                  say(add > 0 ? `+${add} s on the clock!` : add < 0 ? `Skipped: ${add} s off the clock!` : 'No time this time', add > 0 ? 'arm' : 'bad');
                   continue;
                 }
                 if (e.kind === 'fire' && e.car !== you && Math.hypot(e.x - me.x, e.z - me.z) < 30) play('fire');
@@ -629,7 +632,8 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
               spinning: me.waiting >= 0,
               mud: me.mud > 0,
               scrambled: w.scramble > w.step,
-              slowed: me.slowLeft > 0,
+              slowed: me.slowLeft > 0 || me.oily > 0,
+              oily: Math.ceil(me.oily / STEPS_PER_SECOND),
               elimIn: w.elim !== undefined && w.elim < ELIMINATIONS.length && !me.out
                 ? Math.max(0, Math.ceil(ELIMINATIONS[w.elim] - raceSeconds(w.step)))
                 : null,
@@ -827,10 +831,10 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
       throw e;
     }
   };
-  /** Skipped (or closed): one oil slick, as for a wrong answer, so the next crate can open. */
+  /** Skipped (or closed): no weapon, a spin and oily tyres for 30 s (or 10 s off the Salvage clock), so the next crate can open. */
   const skipCrate = () => {
     const open = askRef.current;
-    if (open) arm(open.slot, 'wrong');
+    if (open && arm(open.slot, 'skip')) say('Skipped: oily tyres for 30 s!', 'bad');
     closeAsk();
   };
 
@@ -958,11 +962,11 @@ export function IronGame({ backend, trial = false, extra, autoDrive = false }: {
           key={ask.slot}
           question={{ ...ask.question, id: ask.question.slot }}
           title="Weapon crate"
-          note="The race waits while you answer. Right: a weapon (quick: three!). Wrong: one oil slick."
+          note="The race waits while you answer. Right: a weapon (quick: three!). Wrong: one oil slick. Skip: you spin out with oily tyres for 30 s."
           onSubmit={markCrate}
           onDone={closeAsk}
           onClose={skipCrate}
-          closeLabel="Skip (oil slick)"
+          closeLabel="Skip (spin + oily tyres 30 s)"
           spot="iron-crate"
         />
       )}
@@ -1329,6 +1333,7 @@ function RaceHud({ hud, shout, race, you, controls, mode, ghost }: {
           <b>{hud.speed}</b>
           <span>km/h</span>
         </div>
+        {hud.oily > 0 && <div className="ir-oily" role="status">🛢️ Oily tyres: {hud.oily} s</div>}
         <div className="ir-meters">
           <div className="ir-meter ir-meter--nitro" title="Nitro">
             <span>NITRO</span>

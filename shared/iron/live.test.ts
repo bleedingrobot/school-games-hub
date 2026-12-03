@@ -5,8 +5,8 @@ import { MAX_RACE_STEPS } from './config';
 import { decodeInput, encodeLog, inputCode, makeRecorder } from './inputs';
 import { WEAPONS, type Arm } from './items';
 import {
-  carOfRacer, liveArms, liveRace, makeLive, parseLiveFinish, replayLive, rollsFit, softPush,
-  type LiveArm, type LiveHit, type LivePush, type LiveRoll,
+  carOfRacer, liveArms, liveRace, LOAD_KINDS, makeLive, parseLiveFinish, replayLive, rollsFit, softPush,
+  type Load, type LiveArm, type LiveHit, type LivePush, type LiveRoll,
 } from './live';
 import { step } from './physics';
 import { newRace, quickRace, type RaceSetup } from './race';
@@ -24,7 +24,7 @@ import { lookOfWorn } from './garage';
  * fire real weapons at it), recording what the racer's device records: keys, soft pushes, hits from other cars, weapon
  * rolls and crate loads.
  */
-function drive(setup: RaceSetup, loads: (0 | 1 | 2)[], seed = setup.seed) {
+function drive(setup: RaceSetup, loads: Load[], seed = setup.seed) {
   const me = carOfRacer(setup, 0);
   const race = newRace({ ...setup, cars: setup.cars.map((c, k) => (k === me ? { carId: c.carId, racer: 0 } : { ...c, bot: c.bot ?? 0.97 })) });
   const w = race.world;
@@ -52,7 +52,7 @@ function drive(setup: RaceSetup, loads: (0 | 1 | 2)[], seed = setup.seed) {
         const crate = e.power ?? 0;
         const load = loads[crate] ?? 0;
         arms.push([crate, w.step, load]);
-        (w.arms[me] ??= []).push({ step: w.step, kind: (['wrong', 'right', 'triple'] as const)[load] });
+        (w.arms[me] ??= []).push({ step: w.step, kind: LOAD_KINDS[load] });
       }
     }
   }
@@ -163,9 +163,9 @@ it('weapons by place; live races: open, join, pit crew, an exact replay of one r
   expect([lookOfWorn('junk'), lookOfWorn(['nope'])?.paint]).toEqual([undefined, undefined]);
   expect((await post('cat', { action: 'live-join', code: '0000', car: 'mudlark' })).status).toBe(404);
   const seed = opened.body.seed as number;
-  // Ana's pit crew: 3 right, 1 wrong, 1 not answered.
+  // Ana's pit crew: 3 right, 1 wrong, 1 not answered (a skip: oily tyres).
   const answer = (slot: number) => markQuestion(db.races[`ana:${seed}`].questions[slot])!.answer;
-  const pit: (0 | 1 | 2)[] = [];
+  const pit: Load[] = [];
   for (let slot = 0; slot < 4; slot++) {
     const r = await post('ana', { action: 'answer', seed, slot, answer: slot === 3 ? answer(slot) + 1 : answer(slot), ms: slot === 0 ? 800 : 60_000 });
     pit.push(r.body.right ? (r.body.quick ? 2 : 1) : 0);
@@ -175,11 +175,18 @@ it('weapons by place; live races: open, join, pit crew, an exact replay of one r
   expect(started.status).toBe(200);
   expect((await post('ben', { action: 'live-join', code: opened.body.code, car: 'mudlark' })).body.started).toBe(true);
   expect((await post('cat', { action: 'live-join', code: opened.body.code, car: 'mudlark' })).status).toBe(409);
-  const run = drive(started.body.setup as RaceSetup, [...pit, 0]);
+  const run = drive(started.body.setup as RaceSetup, [...pit, 3]);
   const finish = { action: 'live-finish', id: opened.body.id, steps: run.finished, inputs: run.inputs, arms: run.arms, pushes: run.pushes, hits: run.hits, rolls: run.rolls };
   // Impossible: a finish the replay doesn't reach, or a load better than the answers.
   expect((await post('ana', { ...finish, steps: run.finished - 30 })).status).toBe(400);
   expect((await post('ana', { ...finish, arms: run.arms.map((a) => [a[0], a[1], 2]) })).status).toBe(400);
+  // A skipped pit question can't be claimed as an oil slick, and gives no weapon.
+  expect((await post('ana', { ...finish, arms: run.arms.map((a) => (a[0] === 4 ? [a[0], a[1], 0] : a)) })).status).toBe(400);
+  expect(rollsFit([[0, 10, 3]], [[0, 0, 1]])).toBe(false);
+  expect(liveArms([[0, 10, 3]], [3])).toEqual([{ step: 10, kind: 'skip' }]);
+  // Skipping bites: the same driver with every question skipped (spins, oily tyres) finishes well behind.
+  const setupNow = started.body.setup as RaceSetup;
+  expect(drive(setupNow, [3, 3, 3, 3, 3]).finished - drive(setupNow, [1, 1, 1, 1, 1]).finished).toBeGreaterThan(5 * 30);
   const saved = await post('ana', finish);
   expect(saved.status, JSON.stringify(saved.body)).toBe(200);
   expect(saved.body).toMatchObject({ result: 'saved', place: 1, racers: 2, coins: 18 });
@@ -288,7 +295,7 @@ it('weapons by place; live races: open, join, pit crew, an exact replay of one r
   const arenaStart = await post('ana', { action: 'live-start', id: arenaOpen.body.id, mode: 'ffa' });
   const arenaSetup = arenaStart.body.setup as RaceSetup;
   expect(arenaSetup.mode).toBe('ffa');
-  const played = drive(arenaSetup, [0, 0, 0, 0, 0]);
+  const played = drive(arenaSetup, [3, 3, 3, 3, 3]);
   const ben = carOfRacer(arenaSetup, 1);
   const order = [ben, played.me, ...arenaSetup.cars.map((_, k) => k).filter((k) => k !== ben && k !== played.me)];
   const arenaFinish = { action: 'live-finish', id: arenaOpen.body.id, steps: played.finished, inputs: played.inputs, arms: played.arms, pushes: played.pushes, hits: played.hits, rolls: played.rolls };

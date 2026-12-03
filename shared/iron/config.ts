@@ -207,6 +207,10 @@ export const OIL_SLOW_STEPS = steps(1);
 export const OIL_RADIUS = 1.7;
 export const OIL_LIFE_STEPS = steps(40);
 export const ARMOUR_STEPS = steps(10);
+/** A skipped question (James, 3 Dec 2026): no weapon; the car spins out and its oiled tyres hold it to 60% of its top speed,
+ * with no nitro, for 30 s. */
+export const SKIP_SLOW = 0.6;
+export const SKIP_STEPS = steps(30);
 /** Homing Missile: chases the nearest car ahead within 90 m. */
 export const MISSILE_RANGE = 90;
 export const MISSILE_SPEED = 38;

@@ -3,7 +3,8 @@
  * computer cars up to 8.
  *
  * The maths is the **pit crew** (James, 3 Dec 2026 NZ): in the waiting room each racer answers 5 questions at their own
- * pace. A right answer loads a weapon, a quick right answer loads three, a wrong or missing one loads an oil slick. In the
+ * pace. A right answer loads a weapon, a quick right answer loads three, a wrong one loads an oil slick, and one not answered
+ * by the start spins the car out with oiled tyres for 30 s when its crate comes (no weapon). In the
  * race the crates hand out the loads in order, with no question, so nobody ever waits for anyone. Crates past the 5th
  * give an oil slick.
  *
@@ -131,12 +132,16 @@ export function softPush(w: World, k: number): [number, number] | null {
 export type LivePush = [step: number, px: number, pz: number];
 export type LiveHit = [step: number, ...rest: LiveEffect];
 export type LiveRoll = [crate: number, item: number, count: number];
-/** A crate the device opened: its number, the step its weapon lands and the pit crew load it used (0 oil, 1 one, 2 three). */
-export type LiveArm = [crate: number, step: number, load: 0 | 1 | 2];
+/** A pit crew load: 0 an oil slick (wrong), 1 one weapon, 2 three, 3 skipped (no weapon, oiled tyres for 30 s). */
+export type Load = 0 | 1 | 2 | 3;
+/** A crate the device opened: its number, the step its weapon lands and the pit crew load it used. */
+export type LiveArm = [crate: number, step: number, load: Load];
 
-export const LOAD_KINDS: readonly ArmKind[] = ['wrong', 'right', 'triple'];
-/** A pit crew answer as a load: 0 (wrong or none), 1 (right), 2 (quick right). */
-export const loadOf = (mark: { right: boolean; quick: boolean } | undefined): 0 | 1 | 2 => (!mark || !mark.right ? 0 : mark.quick ? 2 : 1);
+export const LOAD_KINDS: readonly ArmKind[] = ['wrong', 'right', 'triple', 'skip'];
+/** A pit crew answer as a load: 3 (not answered), 0 (wrong), 1 (right), 2 (quick right). */
+export const loadOf = (mark: { right: boolean; quick: boolean } | undefined): Load => (!mark ? 3 : !mark.right ? 0 : mark.quick ? 2 : 1);
+/** How good a load is (a skip is worst), so a device can never claim better than its answers. */
+const LOAD_RANK: Record<Load, number> = { 3: -1, 0: 0, 1: 1, 2: 2 };
 
 export interface LiveFinish {
   id: number;
@@ -175,8 +180,8 @@ export function parseLiveFinish(body: Record<string, unknown>): LiveFinish | nul
   if (!Array.isArray(hits) || hits.length > MAX_EFFECTS || !Array.isArray(rolls) || rolls.length > 200) return null;
   const a: LiveArm[] = [];
   for (const x of arms) {
-    if (!Array.isArray(x) || x.length !== 3 || !isInt(x[0], 0, 199) || !isInt(x[1], 0, MAX_RACE_STEPS) || !isInt(x[2], 0, 2)) return null;
-    a.push([x[0], x[1], x[2] as 0 | 1 | 2]);
+    if (!Array.isArray(x) || x.length !== 3 || !isInt(x[0], 0, 199) || !isInt(x[1], 0, MAX_RACE_STEPS) || !isInt(x[2], 0, 3)) return null;
+    a.push([x[0], x[1], x[2] as Load]);
   }
   if (a.some((x, i) => x[0] !== i)) return null;
   const p: LivePush[] = [];
@@ -253,22 +258,23 @@ export function replayLive(
 }
 
 /** The arms the server gives a live finish: each crate's load, never better than the pit crew answers it marked. */
-export function liveArms(report: readonly LiveArm[], loads: readonly (0 | 1 | 2)[]): Arm[] | null {
+export function liveArms(report: readonly LiveArm[], loads: readonly Load[]): Arm[] | null {
   const out: Arm[] = [];
   for (const [crate, at, load] of report) {
-    const best = crate < PIT_QUESTIONS ? loads[crate] ?? 0 : 0;
-    if (load > best) return null;
+    const best = crate < PIT_QUESTIONS ? loads[crate] ?? 3 : 0;
+    if (LOAD_RANK[load] > LOAD_RANK[best]) return null;
     out.push({ step: at, kind: LOAD_KINDS[load] });
   }
   return out;
 }
 
-/** Each crate's weapon fits its load: an oil slick for 0, one of anything for 1, three (of a weapon that comes in threes) for 2. */
+/** Each crate's weapon fits its load: an oil slick for 0, one of anything for 1, three (of a weapon that comes in threes) for 2, none for a skip. */
 export function rollsFit(arms: readonly LiveArm[], rolls: readonly LiveRoll[]): boolean {
   const oil = WEAPONS.findIndex((wp) => wp.id === 'oil');
   return rolls.every(([crate, item, count]) => {
     const arm = arms[crate];
     if (!arm) return false;
+    if (arm[2] === 3) return false;
     if (arm[2] === 0) return item === oil && count === 1;
     if (arm[2] === 1) return count === 1;
     return count === (WEAPONS[item].triple ? 3 : 1);

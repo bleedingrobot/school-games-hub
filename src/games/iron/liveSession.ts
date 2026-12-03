@@ -12,7 +12,7 @@ import { DT } from '../../../shared/iron/config';
 import { decodeInput, encodeLog, inputCode, makeRecorder, NEUTRAL } from '../../../shared/iron/inputs';
 import {
   BLEND_STEPS, carOfRacer, CHECK_MS, liveRace, LOAD_KINDS, makeLive, PIT_QUESTIONS, PUSH_BUDGET, SEND_MS, softPush,
-  type LiveArm, type LiveHit, type LivePush, type LiveRoll,
+  type LiveArm, type Load, type LiveHit, type LivePush, type LiveRoll,
 } from '../../../shared/iron/live';
 import { WEAPONS } from '../../../shared/iron/items';
 import { step, type RaceEvent, type World } from '../../../shared/iron/physics';
@@ -75,7 +75,7 @@ export class LiveSession {
   fin: string | null = null;
   private finWait: (() => void)[] = [];
 
-  constructor(readonly setup: RaceSetup, readonly racer: number, host: boolean, private readonly loads: readonly (0 | 1 | 2)[], private readonly send: (msg: string) => void) {
+  constructor(readonly setup: RaceSetup, readonly racer: number, host: boolean, private readonly loads: readonly Load[], private readonly send: (msg: string) => void) {
     this.race = newRace(setup);
     this.world = this.race.world;
     this.you = carOfRacer(setup, racer);
@@ -246,7 +246,7 @@ export class LiveSession {
       // A crate: the next pit crew load, no question (crates past the 5th: an oil slick).
       if (e.kind === 'ask' && e.car === this.you && this.drives(this.you)) {
         const crate = e.power ?? 0;
-        const load = crate < PIT_QUESTIONS ? this.loads[crate] ?? 0 : 0;
+        const load = crate < PIT_QUESTIONS ? this.loads[crate] ?? 3 : 0;
         this.arms.push([crate, w.step, load]);
         (w.arms[this.you] ??= []).push({ step: w.step, kind: LOAD_KINDS[load] });
       }

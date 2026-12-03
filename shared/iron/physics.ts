@@ -16,7 +16,7 @@ import {
   ROLL_MAX, ROLL_PER_G, ROUGH_FACTOR, SCRAPE_SLOW, SLIDE_BOOSTS, SLIDE_LEVEL_1, SLIDE_LEVEL_2, SLIDE_MIN_SPEED,
   SLIDE_TURN_MAX, SLIDE_TURN_MIN, SLIDE_TURN_RATE, SLIP_ADD, SLIP_CHARGE_STEPS, SLIP_FADE_STEPS, SLIP_LENGTH,
   SLIP_MIN_CHARGE, SLIP_MIN_SPEED, SLIP_WIDTH, SPRING, SPRING_DAMP, STALL_STEPS, TOP_SPEED, TOW_STEPS, TURBO_ADD, TURN_RADIUS, HOOK_ADD,
-  ELIMINATIONS, GUIDE_SLIDE_STEPS, WET_GRIP, carById, cos, sin, steps, type CarClass,
+  ELIMINATIONS, GUIDE_SLIDE_STEPS, SKIP_SLOW, WET_GRIP, carById, cos, sin, steps, type CarClass,
 } from './config';
 import type { Input } from './inputs';
 import { stepArena, type ArenaState, type Claim } from './arena';
@@ -99,6 +99,8 @@ export interface Car {
   armour: number;
   slowBy: number;
   slowLeft: number;
+  /** Steps left of oiled tyres from a skipped question (items.ts SKIP_SLOW). */
+  oily: number;
   turboLeft: number;
   hookLeft: number;
   hookTarget: number;
@@ -169,7 +171,7 @@ export type LiveEffect = readonly [0, number, number, number, 0 | 1, number, 0 |
 export type EventKind =
   | 'go' | 'launch-big' | 'launch-small' | 'stall' | 'slide-blue' | 'slide-orange' | 'boost-blue' | 'boost-orange'
   | 'pad' | 'nitro' | 'can' | 'slip-ready' | 'slip-boost' | 'bump' | 'scrape' | 'crash' | 'jump' | 'land' | 'tow'
-  | 'towed' | 'lap' | 'finish' | 'bolt' | 'time'
+  | 'towed' | 'lap' | 'finish' | 'bolt' | 'time' | 'oily'
   | 'crate' | 'ask' | 'arm' | 'fire' | 'hit' | 'slowed' | 'armour' | 'armour-pop' | 'boom' | 'bounce' | 'scramble' | 'mud'
   | 'hook' | 'girder-warn' | 'girder' | 'out' | 'hazard'
   | 'score' | 'life' | 'flag-take' | 'flag-drop' | 'flag-score';
@@ -235,7 +237,7 @@ export function newCar(carId: string, T: Track, i: number, d: number): Car {
     finished: -1, slide: 0, slideSteps: 0, padAdd: 0, padLeft: 0, slideAdd: 0, slideLeft: 0, launchAdd: 0, launchLeft: 0,
     slipAdd: 0, slipLeft: 0, slipCharge: 0, nitro: 0, nitroLeft: 0, launched: false, early: false, stall: 0, tow: 0,
     spin: 0, safe: 0, goodSeg: at.i, scrapeWait: 0, bounce: 0, bounceV: 0, roll: 0, rollV: 0,
-    bot: false, item: -1, itemCount: 0, itemAt: 0, crates: 0, waiting: -1, prevFire: false, armour: 0, slowBy: 1, slowLeft: 0,
+    bot: false, item: -1, itemCount: 0, itemAt: 0, crates: 0, waiting: -1, prevFire: false, armour: 0, slowBy: 1, slowLeft: 0, oily: 0,
     turboLeft: 0, hookLeft: 0, hookTarget: -1, crush: 0, mud: 0, flat: 0, out: false,
   };
 }
@@ -326,7 +328,7 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
   const throttle = done ? 0 : spun || c.stall > 0 ? 0 : input.throttle;
 
   // ---- Nitro ----
-  const burning = !done && !spun && input.nitro && c.nitro > 0;
+  const burning = !done && !spun && c.oily === 0 && input.nitro && c.nitro > 0;
   if (burning) {
     c.nitro = Math.max(0, c.nitro - NITRO_BURN * DT);
     if (c.nitroLeft < NITRO_LINGER_STEPS) ev.push({ kind: 'nitro', car: k, x: c.x, z: c.z });
@@ -336,7 +338,7 @@ function driveCar(w: World, k: number, input: Input, ev: RaceEvent[]): void {
   // ---- Speed ----
   const rough = c.grounded && (c.d > T.w[c.seg] || -c.d > T.w[c.seg]) ? ROUGH_FACTOR : 1;
   const slowed = c.slowLeft > 0;
-  const cap = (topSpeed(c) * rough + boostNow(c)) * (slowed ? c.slowBy : 1);
+  const cap = (topSpeed(c) * rough + boostNow(c)) * (slowed ? c.slowBy : 1) * (c.oily > 0 ? SKIP_SLOW : 1);
   if (c.grounded) {
     if (throttle > 0) {
       if (c.speed < 0) c.speed += BRAKE_DECEL * DT;

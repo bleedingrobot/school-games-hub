@@ -2,7 +2,7 @@
  * Iron Thunder's Salvage Hunt (docs/IRON-PLAN.md, section 6; Stage 8c): solo, find every gold bolt on the track before the
  * clock runs out. 12 bolts lie round the lap, some on the racing line and some out wide (placed by the seed, so the
  * server's replay finds the same ones). The clock starts at 90 s (a lap takes about 60 s); crates still ask a maths question, and a right answer
- * adds time instead of a weapon (5 s, a quick right 10 s, a plain roll 3 s, a wrong one nothing). The hunt ends when the
+ * adds time instead of a weapon (5 s, a quick right 10 s, a plain roll 3 s, a wrong one nothing, a skip takes 10 s off). The hunt ends when the
  * last bolt is found or the clock runs out. Pure, like the rest of the engine.
  */
 import { COUNTDOWN_STEPS, STEPS_PER_SECOND } from './config';
@@ -16,7 +16,7 @@ export const SALVAGE_SECONDS = 90;
 /** How close the car must come to pick a bolt up (m). */
 export const BOLT_RADIUS = 2.6;
 /** Seconds a crate's answer adds to the clock. */
-export const SALVAGE_TIME: Record<ArmKind, number> = { triple: 10, right: 5, plain: 3, wrong: 0 };
+export const SALVAGE_TIME: Record<ArmKind, number> = { triple: 10, right: 5, plain: 3, wrong: 0, skip: -10 };
 
 export interface Bolt {
   x: number;
