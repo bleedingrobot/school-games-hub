@@ -793,7 +793,87 @@ const tensOnesHelp: Helper = (q) => {
   return null;
 };
 
+
+// ---------------------------------------------------------------- Year 4 number (times 0 and 1, patterns, place value, missing numbers)
+
+const PLACE4 = ['ones', 'tens', 'hundreds', 'thousands'];
+
+/** 7 × 0, 0 × 54, 36 × 1, 1 × 9: lots of nothing, and one lot. (Divide by 1 has the "share it out" card.) */
+const timesZeroOne: Helper = (q) => {
+  const p = q.parts;
+  if (p.length !== 5 || p[1] !== '×' || p[3] !== '=' || p[4] !== '?') return null;
+  const a = num(p[0]), b = num(p[2]);
+  if (a === null || b === null || !Number.isInteger(a) || !Number.isInteger(b)) return null;
+  if (b === 0 && a >= 2) return card('times-0', 'Lots of nothing', `${a} × 0 means ${a} lots of 0.`, 'Imagine ' + a + ' empty bags with nothing in them.', 'How many things is that altogether? ?');
+  if (a === 0 && b >= 2) return card('times-0', 'No lots at all', `0 × ${b} means 0 lots of ${b}.`, `You take no lots of ${b} at all.`, 'How many have you got? ?');
+  if (b === 1 && a >= 2) return card('times-1', 'One in every lot', `${a} × 1 means ${a} lots of 1.`, `Imagine ${a} bags with 1 sweet in each.`, 'How many sweets is that altogether? ?');
+  if (a === 1 && b >= 2) return card('times-1', 'Just one lot', `1 × ${b} means 1 lot of ${b}.`, `You have only one bag, with ${b} in it.`, 'How many is that altogether? ?');
+  return null;
+};
+
+/** 3, 6, 12, 24, ?  and  2, 6, 18, ?: every number is the one before times 2 (or times 3). */
+const timesPattern: Helper = (q) => {
+  const p = q.parts;
+  if (p.length < 4 || p[p.length - 1] !== '?') return null;
+  const nums = p.slice(0, -1).map((t) => num(t.replace(/,$/, '')));
+  if (nums.some((n) => n === null || !Number.isInteger(n))) return null;
+  const ns = nums as number[];
+  const ratio = ns[1] / ns[0];
+  if ((ratio !== 2 && ratio !== 3) || ns.some((n, i) => i > 0 && n !== ns[i - 1] * ratio)) return null;
+  const last = ns[ns.length - 1];
+  const how = ratio === 2 ? 'double' : 'triple';
+  return card('pattern-times', `Each number is ${ratio === 2 ? 'doubled' : 'times 3'}`, `Look at ${ns[0]} and ${ns[1]}: ${ns[1]} is ${how} ${ns[0]}.`, `Check ${ns[1]} and ${ns[2]}: ${ns[2]} is ${how} ${ns[1]} too.`, `The rule is ${ratio === 2 ? 'double' : 'times 3'} each time. ${ratio === 2 ? `Double ${last}` : `Work out ${last} × 3`}: ?`);
+};
+
+/** 4000 + 50 + 2 = ?: each part has its own place, and an empty place needs a 0. */
+const putTogether: Helper = (q) => {
+  const p = q.parts;
+  if (p.length < 5 || p[p.length - 1] !== '?' || p[p.length - 2] !== '=') return null;
+  const terms = p.slice(0, -2).filter((_, i) => i % 2 === 0).map((t) => num(t));
+  const ops = p.slice(0, -2).filter((_, i) => i % 2 === 1);
+  if (terms.length !== 3 || ops.some((o) => o !== '+') || terms.some((t) => t === null || !/^[1-9]0*$/.test(String(t)))) return null;
+  const ts = terms as number[];
+  const places = ts.map((t) => zerosOf(t));
+  if (places.some((e, i) => e > 3 || (i > 0 && e >= places[i - 1])) || ts[0] < 1000) return null;
+  const list = ts.map((t, i) => `${t} in the ${PLACE4[places[i]]}`).join(', ');
+  return card('place-value', 'Each part has its own place', `Each part goes in its own place: ${list}.`, 'Which place has no part? It needs a 0.', 'Write the number, thousands first: ?');
+};
+
+/** 7050 = 7000 + ?: cover the part already written and read what is left. */
+const splitRound: Helper = (q) => {
+  const p = q.parts;
+  if (p.length !== 5 || p[1] !== '=' || p[3] !== '+' || p[4] !== '?') return null;
+  const n = num(p[0]), a = num(p[2]);
+  if (n === null || a === null || n < 1000 || n > 9999 || !/^[1-9]0{3}$|^[1-9]0{2}$/.test(String(a)) || a >= n) return null;
+  const e = zerosOf(a);
+  return card('place-value', 'Cover the part you have', `${p[0]} has digits in the thousands, hundreds, tens and ones places.`, `${a} is the ${PLACE4[e]} part. Cover it up.`, 'What is left? What is that digit worth? ?');
+};
+
+/** 4200 − ? = 4100: only one place is different. */
+const takeRound: Helper = (q) => {
+  const s = sum(q);
+  if (!s || s.op !== '−' || s.a === null || s.b !== null || s.c === null) return null;
+  const { a, c } = s;
+  if (a < 1000 || a > 9999 || c < 1000 || a % 10 !== 0 || c % 10 !== 0) return null;
+  const d = a - c;
+  const e = [10, 100, 1000].find((u) => d % u === 0 && d / u <= 5 && a % u === 0);
+  if (!e || d <= 0) return null;
+  return card('missing', 'Which place changed?', `${a} − ? = ${c}: start at ${a} and take some away to get to ${c}.`, `Only one place is different in ${a} and ${c}. Find it.`, 'How much was taken away from that place? ?');
+};
+
+/** ? = 42 with sums as the choices: work each choice out. */
+const whichSum: Helper = (q) => {
+  const p = q.parts;
+  const labels = q.choiceLabels;
+  if (p.length !== 3 || p[0] !== '?' || p[1] !== '=' || num(p[2]) === null || !labels || labels.length !== 4) return null;
+  if (!labels.every((l) => /^\d+ [×+] \d+$/.test(l))) return null;
+  const times = labels[0].includes('×');
+  return card('which-sum', 'Work out each choice', `Work out each choice on its own${times ? ', with your times tables' : ''}.`, `Cross out the ones that don't make ${p[2]}.`, 'Which choice is left? ?');
+};
+
+const Y4_NUMBER_HELPERS: Helper[] = [timesZeroOne, timesPattern, putTogether, splitRound, takeRound, whichSum];
+
 export const NUMBER_HELPERS: Helper[] = [
-  tensOnesHelp, bonds, rounding, timesTens, splitTimes, placeValue, biggest, negCompare, countBig, mentalBig, missingBig, factors, remainders, squares, stepOf,
+  ...Y4_NUMBER_HELPERS, tensOnesHelp, bonds, rounding, timesTens, splitTimes, placeValue, biggest, negCompare, countBig, mentalBig, missingBig, factors, remainders, squares, stepOf,
   intSums, bedmas, signs, powerSums, pow10, repeated, primeFactors, primes, divisible, hcfLcm, estimate,
 ];

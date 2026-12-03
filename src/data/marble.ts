@@ -10,6 +10,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
 import { supabase } from '../lib/supabase';
 import { parseMathsSwitch, type MathsSwitch } from '../../shared/space/mathsSwitch';
 import { readSettings } from './classSettings';
+import { forgetSettings } from './settingsMemory';
 import { FriendlyError } from './profile';
 import type { ClockMode } from '../../shared/marble/engine';
 import { doorsFromMask, type StartReply } from '../../shared/marble/maths';
@@ -245,10 +246,12 @@ export async function fetchMarbleSwitches(classId?: string | null): Promise<{ ma
 
 export async function saveMarbleMaths(mode: MathsSwitch, classId: string): Promise<void> {
   const { error } = await supabase.rpc('teacher_set_marble_maths', { mode, target_class: classId });
+  forgetSettings();
   if (error) throw new FriendlyError('We couldn’t change that.');
 }
 
 export async function saveMarbleRescue(enabled: boolean, classId: string): Promise<void> {
   const { error } = await supabase.rpc('teacher_set_marble_rescue', { enabled, target_class: classId });
+  forgetSettings();
   if (error) throw new FriendlyError('We couldn’t change that.');
 }
