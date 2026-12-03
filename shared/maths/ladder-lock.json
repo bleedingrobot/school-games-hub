@@ -1729,6 +1729,20 @@
    ]
   },
   {
+   "id": "times-0-1",
+   "stage": "place-value",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "zero4:zero",
+    "zero4:one",
+    "zero4:divone"
+   ]
+  },
+  {
    "id": "bonds-100",
    "stage": "place-value",
    "year": null,
@@ -1741,6 +1755,33 @@
     "bond100:fives",
     "bond100:any",
     "bond100:take"
+   ]
+  },
+  {
+   "id": "count-25-50",
+   "stage": "place-value",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "skip4:up",
+    "skip4:down",
+    "skip4:gap"
+   ]
+  },
+  {
+   "id": "double-half-big",
+   "stage": "place-value",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "dh4:double",
+    "dh4:half"
    ]
   },
   {
@@ -1807,6 +1848,20 @@
    ]
   },
   {
+   "id": "pattern-times",
+   "stage": "algebra",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "pat4:double",
+    "pat4:triple",
+    "pat4:down"
+   ]
+  },
+  {
    "id": "tables-8",
    "stage": "times-tables",
    "year": null,
@@ -1856,6 +1911,21 @@
    ]
   },
   {
+   "id": "money-y4",
+   "stage": "fractions-decimals-percentages",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cash4:total",
+    "cash4:times",
+    "cash4:change",
+    "cash4:coins"
+   ]
+  },
+  {
    "id": "bonds-1000",
    "stage": "place-value",
    "year": null,
@@ -1868,6 +1938,61 @@
     "bond1000:fifties",
     "bond1000:tens",
     "bond1000:take"
+   ]
+  },
+  {
+   "id": "place-10000",
+   "stage": "place-value",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "pv4:worth",
+    "pv4:make",
+    "pv4:split"
+   ]
+  },
+  {
+   "id": "compare-10000",
+   "stage": "place-value",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "big4:biggest",
+    "big4:smallest"
+   ]
+  },
+  {
+   "id": "count-4digit",
+   "stage": "place-value",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cnt4:more",
+    "cnt4:less",
+    "cnt4:next"
+   ]
+  },
+  {
+   "id": "open-sentences",
+   "stage": "algebra",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "open4:add",
+    "open4:sub",
+    "open4:true"
    ]
   },
   {
@@ -1901,6 +2026,35 @@
     "bondf1:small",
     "bondf1:big",
     "bondf1:take"
+   ]
+  },
+  {
+   "id": "fraction-compare-same",
+   "stage": "fractions-decimals-percentages",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "fc4:bottom",
+    "fc4:top",
+    "fc4:bottom-small",
+    "fc4:top-small"
+   ]
+  },
+  {
+   "id": "fraction-add-same",
+   "stage": "fractions-decimals-percentages",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "fa4:add",
+    "fa4:past",
+    "fa4:take"
    ]
   },
   {
@@ -1988,6 +2142,60 @@
    ]
   },
   {
+   "id": "time-days-weeks",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "days4:weeks",
+    "days4:hours",
+    "days4:minutes"
+   ]
+  },
+  {
+   "id": "metric-mixed",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "mix4:cm",
+    "mix4:ml",
+    "mix4:g"
+   ]
+  },
+  {
+   "id": "turns-degrees",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "turn4:deg",
+    "turn4:name"
+   ]
+  },
+  {
+   "id": "polygon-sides",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "poly4:sides",
+    "poly4:name"
+   ]
+  },
+  {
    "id": "times-tens",
    "stage": "place-value",
    "year": null,
@@ -2036,6 +2244,19 @@
     "tenth:divide",
     "tenth:count",
     "tenth:half"
+   ]
+  },
+  {
+   "id": "tenths-compare",
+   "stage": "fractions-decimals-percentages",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "tc4:biggest",
+    "tc4:smallest"
    ]
   },
   {
@@ -2373,6 +2594,32 @@
    "keys": [
     "clock5:read",
     "clock5:words"
+   ]
+  },
+  {
+   "id": "clock-minute",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "clk4:read"
+   ]
+  },
+  {
+   "id": "time-past-to",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "pt4:to",
+    "pt4:quarter",
+    "pt4:words"
    ]
   },
   {
