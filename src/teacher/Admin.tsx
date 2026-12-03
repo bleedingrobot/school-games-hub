@@ -21,6 +21,7 @@ import {
   type AdminTeacher,
 } from '../data/admin';
 import { addCoTeacher, archiveClass, removeCoTeacher } from '../data/classes';
+import { fetchLegacyRequests } from '../data/legacy';
 import { FriendlyError } from '../data/profile';
 import { fetchClassYears, yearsText, type ClassYears } from '../data/years';
 import { setRole } from '../data/teacher';
@@ -62,19 +63,27 @@ function useLoaded<T>(load: () => Promise<T>): { data: T | null; failed: string 
 
 export function AdminOverview() {
   const { data, failed } = useLoaded(fetchAdminOverview);
+  const leavers = useLoaded(fetchLegacyRequests);
   if (failed) return <p className="panel panel__empty">{failed}</p>;
   if (!data) return <p className="panel panel__empty">Loading…</p>;
   return (
     <>
-      <NeedsAdmin o={data} />
+      <NeedsAdmin o={data} leaversWaiting={leavers.data?.filter((r) => r.status === 'pending').length ?? 0} />
       <TheSchool o={data} />
       <TrophySeasonPanel />
     </>
   );
 }
 
-function NeedsAdmin({ o }: { o: Overview }) {
+function NeedsAdmin({ o, leaversWaiting = 0 }: { o: Overview; leaversWaiting?: number }) {
   const lines: ReactNode[] = [];
+  if (leaversWaiting > 0) {
+    lines.push(
+      <Link key="leavers" to="/teacher/admin/leavers">
+        {leaversWaiting === 1 ? '1 leaving pupil wants' : `${leaversWaiting} leaving pupils want`} to keep their account
+      </Link>,
+    );
+  }
   if (o.noClass > 0) {
     lines.push(
       <Link key="noclass" to="/teacher/admin/students?show=noclass">

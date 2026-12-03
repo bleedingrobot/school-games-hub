@@ -1,0 +1,49 @@
+/* Sign-in screen → Keep my account (KeepAccount.tsx). */
+.keep-account__open {
+  width: 100%;
+}
+.keep-account {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--tint);
+}
+.keep-account h3 {
+  font-family: inherit;
+  font-size: 1.1rem;
+}
+.keep-account > p {
+  color: var(--ink-soft);
+}
+.keep-account__form {
+  display: grid;
+  gap: 12px;
+}
+.keep-account__form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.keep-account__form input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.keep-account__result {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.keep-account__result--yes {
+  border: 2px solid #22c55e;
+}

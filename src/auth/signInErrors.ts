@@ -10,7 +10,10 @@ export function readSignInError(href: string): { message: string; cleanHref: str
   if (!params || !(params.has('error') || params.has('error_description'))) return null;
 
   const details = `${params.get('error') ?? ''} ${params.get('error_description') ?? ''}`.toLowerCase();
-  const message = details.includes('school')
+  // A leaver's new email whose "Keep my account" request isn't approved yet (docs/plans/legacy-players/PLAN.md).
+  const message = details.includes('waiting')
+    ? 'Your request to keep your account is still waiting for the school to approve it.'
+    : details.includes('school')
     ? "That isn't a Douglas Park school account. Please sign in with your school Google account."
     : details.includes('access_denied') && !details.includes('school')
       ? 'Sign-in was cancelled. Press the button to try again.'

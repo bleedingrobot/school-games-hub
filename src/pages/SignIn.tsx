@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import banner from '../assets/dps-banner.png';
 import kids from '../assets/dps-kids.png';
 import './badges.css';
+import { KeepAccount } from './KeepAccount';
 
 // The camera and QR reader load only when a pupil taps "Scan my badge".
 const BadgeScanner = lazy(() => import('./BadgeScanner'));
@@ -55,6 +56,8 @@ export function SignIn() {
         >
           <GoogleLogo /> Sign in with your school Google account
         </button>
+        {/* Year 6 leavers link a new email to their account (docs/plans/legacy-players/PLAN.md). */}
+        <KeepAccount onSignIn={() => void signIn()} />
         <div className="signin__list">
           <h3>What you can do</h3>
           <ol>

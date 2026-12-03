@@ -57,6 +57,7 @@ const AdminLadderTiming = lazy(() => import('./teacher/AdminLadderTiming').then(
 const AdminFeedback = lazy(() => import('./teacher/AdminFeedback').then((m) => ({ default: m.AdminFeedback })));
 const FactsCheckPage = lazy(() => import('./factscheck/FactsCheckPage').then((m) => ({ default: m.FactsCheckPage })));
 const AdminTerms = lazy(() => import('./factscheck/AdminTerms').then((m) => ({ default: m.AdminTerms })));
+const AdminLeavers = lazy(() => import('./teacher/AdminLeavers').then((m) => ({ default: m.AdminLeavers })));
 const AdminYear = lazy(() => import('./teacher/AdminYear').then((m) => ({ default: m.AdminYear })));
 const TeacherPulse = lazy(() => import('./teacher/pulse/Pulse').then((m) => ({ default: m.TeacherPulse })));
 const Today = lazy(() => import('./teacher/Today').then((m) => ({ default: m.Today })));
@@ -112,6 +113,7 @@ export function teacherRoutes() {
           {classliveOn() && <Route path="classlive" element={<AdminClassLive />} />}
           <Route path="terms" element={<AdminTerms />} />
           <Route path="year" element={<AdminYear />} />
+          <Route path="leavers" element={<AdminLeavers />} />
           <Route path="feedback" element={<AdminFeedback />} />
           <Route path="timing" element={<AdminLadderTiming />} />
         </Route>

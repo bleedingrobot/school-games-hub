@@ -352,6 +352,9 @@ export function TeacherAdmin() {
         <NavLink to="/teacher/admin/year" className="teacher-subtabs__tab">
           End of year
         </NavLink>
+        <NavLink to="/teacher/admin/leavers" className="teacher-subtabs__tab">
+          Leaving pupils
+        </NavLink>
         <NavLink to="/teacher/admin/feedback" className="teacher-subtabs__tab">
           Question feedback
         </NavLink>
