@@ -5,7 +5,7 @@ import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { unplayed, type DashBoard, type KeptRun, type RunsToday, type Saved } from '../../../shared/toonflap/server';
-import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
+import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
@@ -50,10 +50,8 @@ Deno.serve(
       const row = data as { toonflap_enabled?: boolean; toonflap_maths?: string; toonflap_read_time?: boolean; unlimited_days?: unknown; double_days?: unknown };
       return {
         enabled: row.toonflap_enabled === true, maths: parseMathsSwitch(row.toonflap_maths) !== 'off', readTime: row.toonflap_read_time !== false,
-        // "Unlimited today" is on while the class's unlimited_days names today's NZ date for Toon Flap.
-        unlimited: isUnlimitedFor(row.unlimited_days, 'toonflap'),
-        // A Century Chest Double Turns Day: twice the daily wins and Sky Dashes.
-        double: isDoubleFor(row.double_days, 'toonflap'),
+        // Unlimited today, or a Century Chest Double Turns Day: twice the daily wins and Sky Dashes (an unlimited day beats it).
+        ...turnDay(row, 'toonflap'),
       };
     },
     async load(player) {
