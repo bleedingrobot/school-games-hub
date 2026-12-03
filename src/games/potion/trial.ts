@@ -5,12 +5,12 @@
 import { handlePotion } from '../../../shared/potion/handle';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/potion/memoryServices';
 import { CRAZY_MAX } from '../../../shared/potion/config';
-import { crazyAt, crazyChance, rareChance, rareTier } from '../../../shared/potion/engine';
+import { crazyChance, rareChance, rareTier, shinyAt, specialAt, type Special } from '../../../shared/potion/engine';
 import { fromServer, type PotionBackend } from './backend';
 
 const PLAYER = 'trial-pupil';
 
-export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void; addStones(n: number): void; rare(tier: number): void; crazy(): void } } {
+export function trialBackend(o: { storageKey: string }): { backend: PotionBackend; tools: { restart(): void; addCoins(n: number): void; addStones(n: number): void; rare(tier: number, shiny?: boolean): void; special(kind: Special): void; streak(): void } } {
   let data: MemoryData = emptyData();
   try {
     const kept = localStorage.getItem(o.storageKey);
@@ -51,12 +51,12 @@ export function trialBackend(o: { storageKey: string }): { backend: PotionBacken
         keep(services.data);
       },
       /** Preview only: that rare bubble floats up in a moment (a new secret that rolls it), to try its looks and the book. */
-      rare(tier) {
+      rare(tier, shiny = false) {
         const p = services.data.players[PLAYER];
         if (!p) return;
         const k = (Math.floor(rareChance(Date.now()) / CRAZY_MAX) + 1) * CRAZY_MAX;
         for (let i = 0; i < 20_000_000; i++) {
-          if (rareTier(`trial-${i}`, k) === tier) {
+          if (rareTier(`trial-${i}`, k) === tier && (!shiny || shinyAt(`trial-${i}`, k))) {
             p.row.rareSeed = `trial-${i}`;
             p.row.rareTaken = k - 1;
             break;
@@ -64,18 +64,25 @@ export function trialBackend(o: { storageKey: string }): { backend: PotionBacken
         }
         keep(services.data);
       },
-      /** Preview only: a crazy bubble floats up in a moment (a new secret that rolls one). */
-      crazy() {
+      /** Preview only: a crazy, lucky or rush bubble floats up in a moment (a new secret that rolls one). */
+      special(kind) {
         const p = services.data.players[PLAYER];
         if (!p) return;
         const k = crazyChance(Date.now()) + 1;
         for (let i = 0; i < 100_000; i++) {
-          if (crazyAt(`trial-c${i}`, k)) {
+          if (specialAt(`trial-c${i}`, kind, k)) {
             p.row.rareSeed = `trial-c${i}`;
-            p.row.crazyTaken = k - 1;
+            p.row[`${kind}Taken`] = k - 1;
             break;
           }
         }
+        keep(services.data);
+      },
+      /** Preview only: the next right answer makes a streak of 5 (a streak bubble floats up). */
+      streak() {
+        const p = services.data.players[PLAYER];
+        if (!p) return;
+        p.row.streak = 4;
         keep(services.data);
       },
     },
