@@ -114,6 +114,7 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   expect(w.rares.every((x: { at: number }) => x.at % 10_000 === 0)).toBe(true);
   w = (await send('pupil-a', { type: 'act', version: w.version, open: true, rareAt: rare.at })).body; // not floated up yet
   expect(w.found).toBeUndefined();
+  w = (await send('pupil-a', { type: 'act', version: w.version, close: true })).body; // its question closed (the pause ends)
   wait((rare.at - w.serverNow) / 1000 + 3);
   w = (await send('pupil-a', { type: 'act', version: w.version, open: true, rareAt: rare.at + 5000 })).body;
   expect(w.found).toBeUndefined(); // not a time one floats up
@@ -148,20 +149,38 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
 
   // Lucky bubbles: popped, the next right answers pay their burst twice. Rush bubbles: 30 s of makers at 3x, once each.
   z = (await send('pupil-a', { type: 'load' })).body;
-  const lk = z.luckies.find((at: number) => at > z.serverNow) as number;
-  wait((lk - z.serverNow) / 1000 + 2);
+  const game = (r: Record<string, any>): number => r.serverNow - r.paused; // bubbles run on game time
+  const lk = z.luckies.find((at: number) => at > game(z)) as number;
+  wait((lk - game(z)) / 1000 + 2);
   z = (await send('pupil-a', { type: 'act', version: z.version, luckyAt: lk })).body;
   expect([z.luckyPop, z.lucky]).toEqual([5, 5]);
   wait(2);
   z = (await send('pupil-a', { type: 'act', version: z.version, answer: { slot: z.question.slot, value: rightAnswer('pupil-a') } })).body;
   expect(z.marked.lucky).toBeGreaterThan(0);
   expect(z.lucky).toBe(4);
-  const rs = z.rushes.find((at: number) => at > z.serverNow) as number;
-  wait((rs - z.serverNow) / 1000 + 2);
+  const rs = z.rushes.find((at: number) => at > game(z)) as number;
+  wait((rs - game(z)) / 1000 + 2);
   z = (await send('pupil-a', { type: 'act', version: z.version, rushAt: rs })).body;
   expect(z.rushPop).toBe(30);
   expect(z.shop.rushUntil - z.serverNow).toBe(30_000);
-  expect((await send('pupil-a', { type: 'act', version: z.version, rushAt: rs })).body.rushPop).toBeUndefined();
+  z = (await send('pupil-a', { type: 'act', version: z.version, rushAt: rs })).body;
+  expect(z.rushPop).toBeUndefined();
+
+  // The pause: 40 s with a question open moves game time on 40 s less, and the rush and the wizard wait too.
+  const rushEnd = z.shop.rushUntil;
+  const pausedBefore = z.paused;
+  z = (await send('pupil-a', { type: 'act', version: z.version, open: true })).body;
+  wait(40);
+  z = (await send('pupil-a', { type: 'act', version: z.version, answer: { slot: z.question.slot, value: rightAnswer('pupil-a') } })).body;
+  expect(z.paused - pausedBefore).toBe(40_000);
+  expect(z.shop.rushUntil).toBe(rushEnd + 40_000);
+  // Closed with no answer, the pause ends at the close.
+  z = (await send('pupil-a', { type: 'act', version: z.version, open: true })).body;
+  wait(10);
+  z = (await send('pupil-a', { type: 'act', version: z.version, close: true })).body;
+  wait(10);
+  z = (await send('pupil-a', { type: 'act', version: z.version, actions: [] })).body;
+  expect(z.paused - pausedBefore).toBe(50_000);
 });
 
 it('is off when the teacher has it off', async () => {

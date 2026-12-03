@@ -7,7 +7,7 @@
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
-import { ALL_BUBBLES, LUCKY_ANSWERS, LUCKY_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_EVERY, STREAK_STAY, TOO_QUICK_MS } from './config';
+import { ALL_BUBBLES, LUCKY_ANSWERS, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_EVERY, STREAK_STAY, TOO_QUICK_MS } from './config';
 import { addCoins, advance, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, findBubble, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
@@ -48,6 +48,21 @@ export interface Kept {
   streak: number;
   /** A streak bubble floating now: when it came (ms, server time) and the streak it was for. */
   streakBubble: { at: number; size: number } | null;
+  /**
+   * The pause: ms of question time paused in all, and when the open question was opened (0 if none). Bubbles, crazy spells
+   * and the streak bubble run on game time (server time − paused); the wizard and rushes are moved on by each pause.
+   */
+  paused: number;
+  openAt: number;
+}
+
+/** Ends the pause of an open question at `now` (at most PAUSE_MAX s): game time moves on less, the wizard and a rush wait. */
+export function endPause<K extends Pick<Kept, 'paused' | 'openAt' | 'shop'>>(kept: K, now: number): K {
+  if (!kept.openAt) return kept;
+  const d = Math.min(PAUSE_MAX * 1000, Math.max(0, now - kept.openAt));
+  const s = kept.shop;
+  const shop = { ...s, owned: [...s.owned], wizardAt: s.wizardAt + d, rushUntil: s.rushUntil > kept.openAt ? s.rushUntil + d : s.rushUntil };
+  return { ...kept, shop, paused: kept.paused + d, openAt: 0 };
 }
 
 export interface TurnInput {
@@ -68,6 +83,8 @@ export interface TurnInput {
   luckyAt?: number;
   rushAt?: number;
   streakAt?: number;
+  /** The question was closed without an answer (the pause ends). */
+  close?: boolean;
 }
 
 export interface Award {
@@ -125,9 +142,13 @@ const MILLION = 1_000_000;
  * actions are done, then the answer (if any) is marked: a right one brings its burst and magic, unless it came back
  * quicker than TOO_QUICK_MS after the question was sent (counted, but no coins).
  */
-export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string): TurnResult {
-  const before = kept.shop;
-  let shop = advance(before, now, freeUntilOf(kept));
+export function takeTurn(given: Kept, input: TurnInput, now: number, day: string): TurnResult {
+  const before = given.shop;
+  // An answer, a close or a new question ends the pause of the question that was open.
+  const kept = input.answer || input.close || input.open ? endPause(given, now) : given;
+  /** Game time: the bubbles' clock, which stood still while questions were open. */
+  const gnow = now - kept.paused;
+  let shop = advance(kept.shop, now, freeUntilOf(kept));
   const acted = applyActions(shop, input.actions);
   shop = acted.shop;
   let rightToday = kept.day === day ? kept.rightToday : 0;
@@ -151,13 +172,13 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
   const realSpecial = (kind: 'crazy' | 'lucky' | 'rush', at: number | undefined, taken: number): number | null => {
     if (at === undefined || input.answer || !dayOpen) return null;
     const k = crazyChance(at);
-    return at === k * RARE_EVERY * 1000 && k > taken && specialAt(kept.rareSeed, kind, k) && rareHere(at, now) ? k : null;
+    return at === k * RARE_EVERY * 1000 && k > taken && specialAt(kept.rareSeed, kind, k) && rareHere(at, gnow) ? k : null;
   };
   const crazyK = realSpecial('crazy', input.crazyAt, crazyTaken);
   if (crazyK !== null) {
-    crazy = popCrazy(crazy, now);
+    crazy = popCrazy(crazy, gnow);
     crazyTaken = crazyK;
-    crazyNow = crazyLevelAt(crazy, now);
+    crazyNow = crazyLevelAt(crazy, gnow);
   }
   // A lucky bubble: the next LUCKY_ANSWERS right answers pay double (they add up, to LUCKY_MAX).
   const luckyK = realSpecial('lucky', input.luckyAt, luckyTaken);
@@ -174,7 +195,7 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
     rushPop = (shop.rushUntil - now) / 1000;
   }
   // The streak bubble: the one the server put up, still floating (2 s spare), once.
-  if (input.streakAt !== undefined && !input.answer && streakBubble && input.streakAt === streakBubble.at && now >= streakBubble.at && now - streakBubble.at <= (STREAK_STAY + 2) * 1000) {
+  if (input.streakAt !== undefined && !input.answer && streakBubble && input.streakAt === streakBubble.at && gnow >= streakBubble.at && gnow - streakBubble.at <= (STREAK_STAY + 2) * 1000) {
     streakPop = streakPrize(shop, streakBubble.size);
     shop = addCoins(shop, streakPop);
     streakBubble = null;
@@ -221,7 +242,7 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
         }
         // Every STREAK_EVERY right in a row, a streak bubble floats up for STREAK_STAY seconds.
         streak += 1;
-        if (streak % STREAK_EVERY === 0) streakBubble = { at: now, size: streak };
+        if (streak % STREAK_EVERY === 0) streakBubble = { at: gnow, size: streak };
         rightToday += 1;
         const earnedPoints = rightToday / POINTS.rightPerPoint;
         if (Number.isInteger(earnedPoints) && earnedPoints <= POINTS.answerPointsPerDay) {
@@ -238,7 +259,7 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
     const at = input.rareAt;
     const k = at === undefined ? -1 : rareChance(at);
     const tier = at !== undefined && at === k * RARE_STEP_MS && k > rareTaken && rareOpen(kept.crazy, k) ? rareTier(kept.rareSeed, k) : -1;
-    if (at !== undefined && tier >= 0 && rareHere(at, now) && rightToday < RIGHT_PER_DAY) {
+    if (at !== undefined && tier >= 0 && rareHere(at, gnow) && rightToday < RIGHT_PER_DAY) {
       const first = timesFound(shop, tier) === 0;
       const shiny = shinyAt(kept.rareSeed, k);
       const firstShiny = shiny && (shop.shiny[tier] ?? 0) === 0;
@@ -260,7 +281,7 @@ export function takeTurn(kept: Kept, input: TurnInput, now: number, day: string)
   const needsBatch = !kept.batch || slot >= kept.batch.list.length;
   return {
     ok: true,
-    kept: { ...kept, shop, slot, askedAt, day, rightToday, rare, rareTaken, crazy, crazyTaken, luckyTaken, rushTaken, lucky, streak, streakBubble },
+    kept: { ...kept, shop, slot, askedAt, day, rightToday, rare, rareTaken, crazy, crazyTaken, luckyTaken, rushTaken, lucky, streak, streakBubble, paused: kept.paused, openAt: input.open && !input.answer ? now : kept.openAt },
     done: acted.done,
     marked,
     ...(found ? { found } : {}),
