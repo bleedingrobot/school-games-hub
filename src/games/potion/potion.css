@@ -501,3 +501,31 @@
   background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.25) 0 10%, rgba(255, 255, 255, 0.06) 12%); border: 2px dashed rgba(255, 255, 255, 0.3); }
 .ps-btn--book small { opacity: 0.85; font-weight: 800; }
 @media (max-width: 700px) { .ps-btn--book small { display: none; } }
+
+/* ---------- the shop's numbers on the big cauldron (James, 3 Dec 2026: no box) ----------
+   Sits over the cauldron's belly, under the bubbles. --pot is the cauldron's height (as .ps-bigpot sizes it). These come
+   last and are more specific, so they win over the old corner-box rules above at every screen size. */
+.ps-room { --pot: 30cqh; --pot-bottom: 7%; }
+.ps-room .ps-hud { left: 50%; right: auto; top: auto; bottom: calc(var(--pot-bottom) + var(--pot) * 0.12); translate: -50% 0; z-index: 4;
+  width: calc(var(--pot) * 1.25); max-width: 92cqw; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none;
+  display: grid; justify-items: center; gap: 0.1rem; text-align: center; pointer-events: none;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.8); }
+.ps-room .ps-hud .ps-coins { justify-content: center; gap: 0.3rem; }
+.ps-room .ps-hud .ps-coins__n { font-size: clamp(1.4rem, calc(var(--pot) * 0.2), 3rem); text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 16px rgba(255, 226, 122, 0.55); }
+.ps-room .ps-hud .ps-coins__w { font-size: clamp(0.8rem, calc(var(--pot) * 0.08), 1.2rem); }
+.ps-room .ps-hud .ps-rate { margin: 0; font-size: clamp(0.72rem, calc(var(--pot) * 0.065), 1rem); font-weight: 700; }
+.ps-room .ps-hud .ps-rate__stones { display: none; }
+.ps-room .ps-hud .ps-magic { flex-direction: column; gap: 0.15rem; padding: 0.15rem 0.4rem; pointer-events: auto; }
+.ps-room .ps-hud .ps-magic__bottle { width: calc(var(--pot) * 0.75); max-width: 70cqw; height: 10px; border-width: 2px; border-radius: 99px; box-shadow: 0 0 8px rgba(0, 0, 0, 0.7); }
+.ps-room .ps-hud .ps-magic__bottle span { top: 0; bottom: 0; right: auto; height: auto !important; background: linear-gradient(90deg, #9b4dff, #e3b5ff); box-shadow: 0 0 8px #c49cff; transition: width 0.25s linear; }
+.ps-room .ps-hud .ps-magic__line { font-size: clamp(0.7rem, calc(var(--pot) * 0.06), 0.95rem); }
+.ps-room .ps-hud .ps-hudhint { display: block; margin: 0; font-size: clamp(0.66rem, calc(var(--pot) * 0.055), 0.9rem); font-weight: 700; }
+@media (max-aspect-ratio: 1/1) {
+  .ps-room { --pot: min(24cqh, 46cqw); --pot-bottom: 9%; }
+  .ps-room .ps-hud { bottom: calc(var(--pot-bottom) + var(--pot) * 0.06); width: min(80cqw, calc(var(--pot) * 1.6)); }
+  .ps-notes { top: 7.5rem; }
+}
+@media (max-width: 700px) { .ps-notes { top: 3.6rem; } }
+@media (max-height: 520px) and (orientation: landscape) { .ps-room .ps-hud .ps-hudhint { display: none; } }
+/* Phones: the Bubble Book button is just its book, so How to play still fits. */
+@media (max-width: 700px) { .ps-btn--book .ps-btn__word { display: none; } }

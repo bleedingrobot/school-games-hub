@@ -519,17 +519,18 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
       </header>
 
+      {/* The shop's numbers, painted onto the big cauldron (James, 3 Dec 2026: "get rid of the box"). */}
       <div className="ps-hud">
         <div className="ps-coins">
           <span key={bump} className={`ps-coins__n${bump ? ' ps-coins__n--bump' : ''}`} aria-live="off">{coinWords(shop.coins)}</span>
           <span className="ps-coins__w">coins</span>
         </div>
-        <p className="ps-rate">{rateWords(shown)} coins a second{shop.magic > 0 || perSecond === 0 ? '' : stopped ? ' (stopped)' : ' (slow speed)'}{shop.stones > 0 && <span className="ps-rate__stones"> · {shop.stones} moonstones</span>}</p>
+        <p className="ps-rate">{rateWords(shown)} a second{shop.magic > 0 || perSecond === 0 ? '' : stopped ? ' (stopped)' : ' (slow)'}{shop.stones > 0 && <span className="ps-rate__stones"> · {shop.stones} moonstones</span>}</p>
         <div className={`ps-magic${lit('magic')}`} data-slow={(shop.magic <= 0 && perSecond > 0) || undefined}>
-          <div className="ps-magic__bottle" aria-hidden="true"><span style={{ height: `${(shop.magic / MAGIC_CAP) * 100}%` }} /></div>
+          <div className="ps-magic__bottle" aria-hidden="true"><span style={{ width: `${(shop.magic / MAGIC_CAP) * 100}%` }} /></div>
           <p className="ps-magic__line">{perSecond === 0 ? 'Right answers fill this with magic.' : magicLine(shop.magic, stopped, dayFull)}</p>
         </div>
-        {!dayFull && <p className="ps-hudhint">Pop a bubble: +{coinWords(burstOf(shop))} coins and {MAGIC_PER_RIGHT} s of full speed. <span className="ps-today">{view.rightToday} of {RIGHT_PER_DAY} right today</span></p>}
+        {!dayFull && <p className="ps-hudhint">Each bubble +{coinWords(burstOf(shop))} · <span className="ps-today">{view.rightToday}/{RIGHT_PER_DAY} today</span></p>}
       </div>
       {shop.stones > 0 && !wide && (
         <p className="ps-stonebadge" data-stones={shop.stones}><MoonstoneArt size={30} /> {shop.stones} moonstones</p>
