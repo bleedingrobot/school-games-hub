@@ -13,7 +13,7 @@
  * now and then (and hears who else is, and any challenges), reads a fight, and listens for its changes through Realtime.
  */
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
+import { callGameFunction } from '../lib/gameFunction';
 import { supabase } from '../lib/supabase';
 import { fetchClockOffset, type LiveStatus } from './multiplayer';
 import { FriendlyError } from './profile';
@@ -34,22 +34,8 @@ export type Transport = (body: Record<string, unknown>) => Promise<{ status: num
 /** The real school server. */
 export const serverTransport: Transport = async (body) => {
   try {
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token;
-    if (!token) return null;
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/archery`, {
-      method: 'POST',
-      signal: AbortSignal.timeout(12_000),
-      headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    let parsed: Record<string, unknown> = {};
-    try {
-      parsed = (await response.json()) as Record<string, unknown>;
-    } catch {
-      // An empty or broken reply: the status still says what happened.
-    }
-    return { status: response.status, body: parsed };
+    const reply = await callGameFunction('archery', body);
+    return typeof reply === 'string' ? null : reply;
   } catch {
     return null;
   }
