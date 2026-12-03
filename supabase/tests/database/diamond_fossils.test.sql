@@ -1,4 +1,4 @@
--- Diamond Drop Fossil Dig (migration 20261204051337_diamond_fossils.sql): the new counts, the Fossil Museum trophy's
+-- Diamond Drop Fossil Dig (migration 20261204055608_diamond_fossils.sql): the new counts, the Fossil Museum trophy's
 -- three steps, the Full Museum picture once, bed levels with the bed boosts, and the cavern best kept for good.
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
