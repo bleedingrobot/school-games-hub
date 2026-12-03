@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTraderKeys } from './keys';
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
-import { ASK_EVERY, BIG_TRADE_CREDITS, GOODS, GOVERNMENTS, MOON_PRICE, PIRATE_TIERS, SHIPS } from '../../../shared/trader/config';
+import { ASK_EVERY, BIG_TRADE_CREDITS, GOODS, GOVERNMENTS, MOON_PRICE, PIRATE_TIERS, SHIPS, WANTED_BOUNTY_MULT } from '../../../shared/trader/config';
 import type { FightAction, FightItem } from '../../../shared/trader/fight';
 import { bankSize, chasePlan, dogfightPlan, junkRun, junkSeed, type LiveReport } from '../../../shared/trader/flight';
 import { wantedById } from '../../../shared/trader/bounty';
@@ -687,7 +687,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     const tier = reply.fight!.tier;
     const lines = [...next.log];
     const wanted = wantedById(before.fight.wanted);
-    if (next.outcome === 'won' && wanted) lines.push(`🎯 You caught ${wanted.name}! Wanted bounty: ${cr(PIRATE_TIERS[tier].bounty * 3)}.`);
+    if (next.outcome === 'won' && wanted) lines.push(`🎯 You caught ${wanted.name}! Wanted bounty: ${cr(PIRATE_TIERS[tier].bounty * WANTED_BOUNTY_MULT)}.`);
     else if (next.outcome === 'won') lines.push(`You earned a bounty of ${cr(PIRATE_TIERS[tier].bounty)}.`);
     if (next.outcome === 'robbed') lines.push('Some of your cargo is gone, but you still have your ship and your credits.');
     if (next.outcome === 'destroyed') lines.push('You lost your cargo and your ship, but you kept your credits. A free Flea is waiting for you.');
