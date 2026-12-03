@@ -766,9 +766,10 @@ type Placed = { item: MoneyItem; w: number; h: number };
 function moneySize(item: MoneyItem): { w: number; h: number } {
   if ('cash' in item) {
     const mm = COIN_MM[item.cash];
-    if (mm) return { w: mm * 2.3, h: mm * 2.3 };
+    // Real sizes, and small: the Reserve Bank asks for currency pictures under 75% of real size (a $2 coin shows ~65%).
+    if (mm) return { w: mm * 2, h: mm * 2 };
     const w = NOTE_W[item.cash] ?? 124;
-    return { w, h: Math.round(w * 0.52) };
+    return { w, h: Math.round(w * 0.49) };
   }
   if ('tag' in item) return { w: textW(item.tag, 9.5) + 30, h: 34 };
   if ('ask' in item) return { w: 34, h: 34 };
@@ -776,48 +777,43 @@ function moneySize(item: MoneyItem): { w: number; h: number } {
   return { w: 24, h: 24 };
 }
 
+/**
+ * A coin. With a real picture (src/maths/money) it is drawn whole and unchanged, nothing written over it (the Reserve
+ * Bank's rules for currency images); without one, a plain coin in its colour with the value on it.
+ */
 function Coin({ x, y, d, cash }: { x: number; y: number; d: number; cash: Cash }) {
   const art = moneyArt(cash);
   const r = d / 2;
-  const label = cash;
+  if (art) return <image href={art} x={x} y={y} width={d} height={d} preserveAspectRatio="xMidYMid meet" className="qp__cash" />;
   return (
     <g className="qp__cash">
-      {art ? (
-        <image href={art} x={x} y={y} width={d} height={d} preserveAspectRatio="xMidYMid meet" />
-      ) : (
-        <>
-          <circle cx={x + r} cy={y + r} r={r} fill={CASH_COLOUR[cash]} className="qp__coin" />
-          <circle cx={x + r} cy={y + r} r={r * 0.82} fill="none" className="qp__coin-rim" />
-        </>
-      )}
-      <text x={x + r} y={y + r} textAnchor="middle" dominantBaseline="central" className="qp__cash-label" style={{ fontSize: `${Math.round(d * (label.length > 2 ? 0.3 : 0.36))}px` }}>
-        {label}
-      </text>
-    </g>
-  );
-}
-
-function Note({ x, y, w, h, cash }: { x: number; y: number; w: number; h: number; cash: Cash }) {
-  const art = moneyArt(cash);
-  const cr = h * 0.36;
-  return (
-    <g className="qp__cash">
-      {art ? (
-        <image href={art} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid slice" />
-      ) : (
-        <rect x={x} y={y} width={w} height={h} rx={5} fill={CASH_COLOUR[cash]} />
-      )}
-      <rect x={x} y={y} width={w} height={h} rx={5} className="qp__note-edge" />
-      {/* The painted notes leave a blank oval on the left for the value; a drawn note gets a white spot. */}
-      {!art && <circle cx={x + w * 0.22} cy={y + h / 2} r={cr} className="qp__note-spot" />}
-      <text x={x + w * (art ? 0.29 : 0.22)} y={y + h / 2} textAnchor="middle" dominantBaseline="central" className="qp__cash-label" style={{ fontSize: `${Math.round(art ? h * (cash.length > 3 ? 0.36 : 0.42) : cr * (cash.length > 3 ? 0.85 : 1))}px` }}>
+      <circle cx={x + r} cy={y + r} r={r} fill={CASH_COLOUR[cash]} className="qp__coin" />
+      <circle cx={x + r} cy={y + r} r={r * 0.82} fill="none" className="qp__coin-rim" />
+      <text x={x + r} y={y + r} textAnchor="middle" dominantBaseline="central" className="qp__cash-label" style={{ fontSize: `${Math.round(d * (cash.length > 2 ? 0.3 : 0.36))}px` }}>
         {cash}
       </text>
     </g>
   );
 }
 
-/** Painted New Zealand coins and notes in a row (wrapping onto more rows when long), with signs, a '?' and price tags. */
+/** A note: the real picture whole and unchanged, or a plain note in its colour with the value. */
+function Note({ x, y, w, h, cash }: { x: number; y: number; w: number; h: number; cash: Cash }) {
+  const art = moneyArt(cash);
+  if (art) return <image href={art} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid meet" className="qp__cash" />;
+  const cr = h * 0.36;
+  return (
+    <g className="qp__cash">
+      <rect x={x} y={y} width={w} height={h} rx={5} fill={CASH_COLOUR[cash]} />
+      <rect x={x} y={y} width={w} height={h} rx={5} className="qp__note-edge" />
+      <circle cx={x + w * 0.22} cy={y + h / 2} r={cr} className="qp__note-spot" />
+      <text x={x + w * 0.22} y={y + h / 2} textAnchor="middle" dominantBaseline="central" className="qp__cash-label" style={{ fontSize: `${Math.round(cr * (cash.length > 3 ? 0.85 : 1))}px` }}>
+        {cash}
+      </text>
+    </g>
+  );
+}
+
+/** New Zealand coins and notes in a row (wrapping onto more rows when long), with signs, a '?' and price tags. */
 function Money({ items }: { items: MoneyItem[] }) {
   const maxRow = 400;
   const gap = 6;
@@ -850,7 +846,9 @@ function Money({ items }: { items: MoneyItem[] }) {
   const rowW = rows.map((r) => r.reduce((a, p) => a + p.w, 0) + gap * (r.length - 1));
   const rowH = rows.map((r) => Math.max(...r.map((p) => p.h)));
   const w = Math.max(...rowW) + 8;
-  const h = rowH.reduce((a, b) => a + b, 0) + 10 * (rows.length - 1) + 8;
+  const real = items.some((i) => 'cash' in i && moneyArt(i.cash));
+  const credit = real ? 14 : 0;
+  const h = rowH.reduce((a, b) => a + b, 0) + 10 * (rows.length - 1) + 8 + credit;
   const said = items.flatMap((i) => ('cash' in i ? [cashWords(i.cash)] : 'tag' in i ? [`a price tag of ${i.tag}`] : 'ask' in i ? ['how many'] : 'op' in i ? [i.op] : []));
   let y = 4;
   return (
@@ -886,6 +884,11 @@ function Money({ items }: { items: MoneyItem[] }) {
         y += rowH[ri] + 10;
         return <g key={ri}>{out}</g>;
       })}
+      {real && (
+        <text x={w / 2} y={h - 5} textAnchor="middle" className="qp__credit">
+          Images: Reserve Bank of New Zealand
+        </text>
+      )}
     </Frame>
   );
 }
