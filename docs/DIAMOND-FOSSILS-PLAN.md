@@ -64,8 +64,6 @@ That makes 73 bones in all. A **Golden Ammonite** (1 in 80 per fossil spot) is t
 - One new bed a day, with its own date apart from the levels and caverns. Tries are unlimited and replays can happen any time. The anti-reroll rule (PRs #887, #1121) applies: the field stays the same until a go passes or catches a rare.
 - **New Season** sends the beds back to bed 21. The way in and the Museum are kept for good.
 
-Next add-on, planned 4 Dec 2026: [the Rare Bone Book](DIAMOND-BONE-BOOK-PLAN.md), 24 rare single finds to collect alongside the skeletons.
-
 ## Shop (boosts, beds only) *(rec)*
 
 | Boost | What it does | Price |
