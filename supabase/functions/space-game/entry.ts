@@ -1,6 +1,5 @@
 // Connects the space-game handler to Supabase. Edit handler.ts for the logic, then run
 // `npm run build:functions` to rebuild index.ts, the single file that actually gets deployed.
-import { createClient } from '@supabase/supabase-js';
 import { userIdFromToken } from '../_shared/signIn';
 import { inviteServices } from '../_shared/invites';
 import type { FactStats } from '../../../shared/maths/leitner';
@@ -9,24 +8,12 @@ import { makePlaceSyncer } from '../../../shared/maths/syncPlace';
 import { parseMathsSwitch } from '../../../shared/space/mathsSwitch';
 import { recordPackAnswers } from '../_shared/recordAnswers';
 import { spaceGameHandler, type SpaceGameRow } from './handler';
+import { admin } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
-
-/** The server's own key. Supabase provides it automatically; it never leaves the server. */
-function serverKey(): string {
-  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (legacy) return legacy;
-  const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
-  return keys.default ?? Object.values(keys)[0] ?? '';
-}
-
-const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', serverKey(), {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
-
 
 /** The database calls the ladder needs: the student's records and focus, and their furthest place. Placement is saved by gem-keep. */
 const syncPlace = makePlaceSyncer({

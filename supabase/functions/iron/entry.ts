@@ -1,6 +1,5 @@
 // Connects the Iron Thunder handler to Supabase. Edit handler.ts (or shared/iron/) for the logic, then run
 // `npm run build:functions -- iron` to rebuild index.ts, the single file that actually gets deployed.
-import { createClient } from '@supabase/supabase-js';
 import { readRun } from '../../../shared/iron/cups';
 import { readGarage } from '../../../shared/iron/garage';
 import type { RaceSetup } from '../../../shared/iron/race';
@@ -12,31 +11,14 @@ import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeTicket, readTicket, TICKET_MS } from '../../../shared/classlive/edge';
 import { makeHandler, type Ghost, type LiveJoined, type LiveRow, type LiveServices, type SaveStatus, type StoredRace } from './handler';
+import { admin, rpcCaller } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
 
-/** The server's own key. Supabase provides it automatically; it never leaves the server. */
-function serverKey(): string {
-  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (legacy) return legacy;
-  const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
-  return keys.default ?? Object.values(keys)[0] ?? '';
-}
-
-const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', serverKey(), {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
-
-/** Calls a database function: its answer, or 'busy'. Logs say which one and the error code, never who. */
-async function call<T>(name: string, args: Record<string, unknown>): Promise<T | 'busy'> {
-  const { data, error } = await admin.rpc(name, args);
-  if (!error) return data as T;
-  console.error(`iron: ${name} failed (${error.code ?? 'unknown'})`);
-  return 'busy';
-}
+const call = rpcCaller('iron');
 
 const num = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
 /** A { key: number } object from the database (cups won, best laps); anything odd is left out. */
