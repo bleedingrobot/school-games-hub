@@ -24,7 +24,7 @@ const pickFrom = <T>(r: () => number, list: readonly T[]): T => list[int(r, 0, l
 
 // ---------------------------------------------------------------- times-0-1: times and divide by 0 and 1
 
-const ZERO_TAGS = ['MS.Y4.NUM.OP.P2'];
+const ZERO_TAGS = ['MS.Y4.NUM.OP.P3'];
 const goodZero = (n: number, flip: number) => isInt(n, 2, 100) && isInt(flip, 0, 1);
 const rollZero = (_k: string, r: () => number) => [int(r, 2, 100), int(r, 0, 1)];
 
