@@ -6,7 +6,7 @@
  * flaky connection can safely try again), and one made from an old version (another tab or device moved the game on) is
  * refused with a hint to reload. The same requests work with the browser-only trial server for the preview.
  */
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
+import { callGameFunction } from '../lib/gameFunction';
 import { supabase } from '../lib/supabase';
 import { readSettings } from './classSettings';
 import { FriendlyError } from './profile';
@@ -25,23 +25,8 @@ export type Transport = (body: Record<string, unknown>, options?: { keepalive?: 
 /** The real school server. */
 export const serverTransport: Transport = async (body, options) => {
   try {
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token;
-    if (!token) return null;
-    const response = await fetch(`${SUPABASE_URL}/functions/v1/trader`, {
-      method: 'POST',
-      signal: AbortSignal.timeout(12_000),
-      keepalive: options?.keepalive === true,
-      headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    let parsed: Record<string, unknown> = {};
-    try {
-      parsed = (await response.json()) as Record<string, unknown>;
-    } catch {
-      // An empty or broken reply: the status still says what happened.
-    }
-    return { status: response.status, body: parsed };
+    const reply = await callGameFunction('trader', body, { keepalive: options?.keepalive === true });
+    return typeof reply === 'string' ? null : reply;
   } catch {
     return null;
   }
