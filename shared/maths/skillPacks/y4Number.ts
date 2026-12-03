@@ -24,7 +24,7 @@ const pickFrom = <T>(r: () => number, list: readonly T[]): T => list[int(r, 0, l
 
 // ---------------------------------------------------------------- times-0-1: times and divide by 0 and 1
 
-const ZERO_TAGS = ['MS.Y4.NUM.OP.P1'];
+const ZERO_TAGS = ['MS.Y4.NUM.OP.P2'];
 const goodZero = (n: number, flip: number) => isInt(n, 2, 100) && isInt(flip, 0, 1);
 const rollZero = (_k: string, r: () => number) => [int(r, 2, 100), int(r, 0, 1)];
 
@@ -56,7 +56,7 @@ const zeroFamilies = [
 
 // ---------------------------------------------------------------- count-25-50: counting in 25s and 50s
 
-const SKIP_TAGS = ['MS.Y4.NUM.NS.P2'];
+const SKIP_TAGS = ['MS.Y4.NUM.NS.P4'];
 /** The step is 25 or 50; every number is a multiple of 25 from 0 to 1000. */
 const goodStep = (step: number) => step === 25 || step === 50;
 const otherStep = (step: number) => (step === 25 ? 50 : 25);
@@ -295,7 +295,7 @@ const pvFamilies = [
 
 // ---------------------------------------------------------------- compare-10000: biggest and smallest of four
 
-const BIG_TAGS = ['MS.Y4.NUM.NS.P3'];
+const BIG_TAGS = ['MS.Y4.NUM.NS.P1'];
 
 /** Four different digits, the biggest number they make (5430) or the smallest (3045: the zero can't lead). */
 const bigOf = (ds: number[]) => Number([...ds].sort((a, b) => b - a).join(''));
@@ -364,7 +364,7 @@ const bigFamilies = [bigFamily('big4:biggest', true), bigFamily('big4:smallest',
 
 // ---------------------------------------------------------------- count-4digit: 10s, 100s and 1000s, no carrying
 
-const CNT_TAGS = ['MS.Y4.NUM.NS.P4'];
+const CNT_TAGS = ['MS.Y4.NUM.NS.P5'];
 const STEPS = [10, 100, 1000];
 
 /** Only one digit changes: going up it is never a 9, going down never a 0 (3456 + 100, 7205 − 1000). */
@@ -558,7 +558,7 @@ const openFamilies = [
 
 // ---------------------------------------------------------------- pattern-times: doubling, tripling and counting down
 
-const PAT_TAGS = ['MS.Y4.ALG.ER.P2'];
+const PAT_TAGS = ['MS.Y4.ALG.ER.P3'];
 const seqSpoken = (shown: number[]) => `${shown.join(', ')}, what comes next?`;
 const seqParts = (shown: number[]) => [...shown.map((n) => `${n},`), '?'];
 

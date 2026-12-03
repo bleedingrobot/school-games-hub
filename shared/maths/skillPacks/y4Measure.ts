@@ -18,12 +18,12 @@ import { oneKey, withMistakes, type Named } from './generatedKit';
 import { goodPick, pick, rollPick } from './pickKit';
 import type { Y6Row } from './y6Row';
 
-const DAYS_TAGS = ['MS.Y4.MEA.M.P1'];
-const MIX_TAGS = ['MS.Y4.MEA.M.P2'];
-const TURN_TAGS = ['MS.Y4.MEA.SH.P1'];
-const POLY_TAGS = ['MS.Y4.MEA.SH.P2'];
-const CLOCK_TAGS = ['MS.Y4.MEA.M.P3'];
-const PASTTO_TAGS = ['MS.Y4.MEA.M.P4'];
+const DAYS_TAGS = ['MS.Y4.MEA.ME.P11'];
+const MIX_TAGS = ['MS.Y4.MEA.ME.P2'];
+const TURN_TAGS = ['MS.Y4.MEA.ME.P8'];
+const POLY_TAGS = ['MS.Y4.GEO.SH.P1'];
+const CLOCK_TAGS = ['MS.Y4.MEA.ME.P9'];
+const PASTTO_TAGS = ['MS.Y4.MEA.ME.P9'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const wrap12 = (h: number) => ((h - 1 + 12) % 12) + 1;

@@ -143,7 +143,7 @@ const hwFamilies = [
 
 // ---------------------------------------------------------------- time-facts: facts to know
 
-const TF_TAGS = ['MS.Y3.MEA.ME.K7', 'MS.Y3.MEA.ME.K8', 'MS.Y3.MEA.ME.K9', 'MS.Y3.MEA.ME.K10', 'MS.Y3.MEA.ME.K13'];
+const TF_TAGS = ['MS.Y3.MEA.ME.K7', 'MS.Y3.MEA.ME.K8', 'MS.Y3.MEA.ME.K9', 'MS.Y3.MEA.ME.K10', 'MS.Y3.MEA.ME.K13', 'MS.Y3.MEA.ME.P6', 'MS.Y3.MEA.ME.P8'];
 /** [small unit, big unit, how many]: "Seconds in a minute". */
 export const TIME_FACTS_SHORT: readonly [string, string, number][] = [
   ['Seconds', 'a minute', 60],
