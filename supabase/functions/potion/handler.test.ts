@@ -48,6 +48,17 @@ it('marks answers on the server, gives coins only for right, unhurried ones, poi
   expect(v.shop.coins).toBe(60); // 10 right × the smallest burst of 6
   expect(v.rightToday).toBe(10);
   expect(log.points.map((p) => p.once)).toEqual(['potion-right:2026-11-30:1', 'potion-right:2026-11-30:2', 'potion-right:2026-11-30:3']);
+  // 10 right in a row (after the wrong one): a streak bubble for 10 floats up; popped once while it's there, it pays.
+  expect([v.streak, v.streakBubble?.size]).toEqual([10, 10]);
+  wait(1);
+  const streakAt = v.streakBubble.at;
+  v = (await send('pupil-a', { type: 'act', version: v.version, streakAt: streakAt + 1 })).body;
+  expect(v.streakPop).toBeUndefined();
+  v = (await send('pupil-a', { type: 'act', version: v.version, streakAt })).body;
+  expect(v.streakPop).toBeGreaterThan(80); // 100 s of coins, at least 6 coins per 7 s
+  expect(v.streakBubble).toBeNull();
+  v = (await send('pupil-a', { type: 'act', version: v.version, streakAt })).body;
+  expect(v.streakPop).toBeUndefined(); // once only
   // Popping a bubble restarts the question's clock: looking round the shop first isn't thinking time.
   wait(30);
   v = (await send('pupil-a', { type: 'act', version: v.version, open: true })).body;
@@ -134,6 +145,23 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   expect((await send('pupil-a', { type: 'act', version: z.version, crazyAt: c })).body.crazyPop).toBeUndefined();
   const inSpell = z.rares.filter((x: { at: number }) => x.at < z.crazy[0].until);
   expect(inSpell.every((x: { at: number }) => x.at % 5000 === 0)).toBe(true);
+
+  // Lucky bubbles: popped, the next right answers pay their burst twice. Rush bubbles: 30 s of makers at 3x, once each.
+  z = (await send('pupil-a', { type: 'load' })).body;
+  const lk = z.luckies.find((at: number) => at > z.serverNow) as number;
+  wait((lk - z.serverNow) / 1000 + 2);
+  z = (await send('pupil-a', { type: 'act', version: z.version, luckyAt: lk })).body;
+  expect([z.luckyPop, z.lucky]).toEqual([5, 5]);
+  wait(2);
+  z = (await send('pupil-a', { type: 'act', version: z.version, answer: { slot: z.question.slot, value: rightAnswer('pupil-a') } })).body;
+  expect(z.marked.lucky).toBeGreaterThan(0);
+  expect(z.lucky).toBe(4);
+  const rs = z.rushes.find((at: number) => at > z.serverNow) as number;
+  wait((rs - z.serverNow) / 1000 + 2);
+  z = (await send('pupil-a', { type: 'act', version: z.version, rushAt: rs })).body;
+  expect(z.rushPop).toBe(30);
+  expect(z.shop.rushUntil - z.serverNow).toBe(30_000);
+  expect((await send('pupil-a', { type: 'act', version: z.version, rushAt: rs })).body.rushPop).toBeUndefined();
 });
 
 it('is off when the teacher has it off', async () => {

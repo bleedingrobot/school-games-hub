@@ -16,8 +16,7 @@
 - Hold on! (gems, chests and the prize slipping) all use the pupil's **current ladder skills**, in the same mix as Maths Monsters: mostly the current skill, with some review.
 - Cap: 6 questions a go (8 on level 40), shared between slips and locks. After the cap, chests open on their own and nothing slips, so a pupil who is weaker at maths still finishes, just more slowly.
 - Help me works on every question (it's already there for ladder questions).
-- If the ladder can't be read, the level still starts with the old focus questions as a fallback, as Maths Monsters does.
-- **Side note** *(rec, separate small job)*: Levels 1-30 still use the old focus questions (`makeRunQuestions` in `shared/diamond/server.ts`). Moving all of Diamond Drop onto the ladder at the same time would make the whole game match. That would be its own PR before this one.
+- Levels 1-30 already ask ladder questions: `makeRunQuestions` (`shared/maths/serverQuestions.ts`) goes through `makeFocusPack`, which uses the ladder whenever the class has it on and no teacher focus is set. Sunken Treasure uses the same route, so no change is needed. A teacher's focus still wins, as everywhere else.
 
 ## Map and coordinates
 
@@ -61,7 +60,7 @@
 ## Server and data
 
 - Same `diamond` function and replay. Levels 31-40 are accepted. `canStart` checks the way in.
-- Questions: at `levelStart`, the server reads the pupil's ladder, builds the level's questions (with the cap) from the seed, and keeps the answers on the server. `answer` marks each one with `solveClaim` and records it per ladder pack, so the pupil's ladder place moves.
+- Questions: the same `questionsFor` as levels 1-30 (ladder through `makeFocusPack`), with the cap, kept on the server and marked by `answer`.
 - The map square comes from the field's own random stream (`STREAM.map`). The replay checks that the prize was grabbed in that square.
 - Save: `seas` (this season: deepest, date, stars), `lifetime.treasures`, and `mapPieces`.
 - Migration: the measures, 7 achievements (each with `how` and `tier`), the trophy, and the `diamond_levels` level check widened to 40. Update the row count in `progress_access.test.sql`.
@@ -75,9 +74,8 @@
 
 ## Stages
 
-0. *(optional)* Move levels 1-30 onto the ladder.
 1. Rules and simulator: chests, locks, map squares and clue kinds, the cap, sea creatures, tests.
-2. Ladder questions in Diamond Drop: `levelStart` / `answer` on the ladder, Help me, ladder place moves.
+2. Chest locks and map clue squares use the existing `questionsFor` (ladder) questions; check Help me shows in the pop-up.
 3. Screens: the Sunken Treasure tab, grid overlay, map card, chest pop-up, Treasure Book.
 4. Server and migration.
 5. Hub fit: Shop, claw looks, How to play, What's new.
@@ -85,5 +83,4 @@
 
 ## Open questions for James
 
-1. Move levels 1-30 onto the ladder too *(rec: yes, as its own PR first)*?
-2. Unlock after bed 30 *(rec)*?
+1. Unlock after bed 30 *(rec)*?

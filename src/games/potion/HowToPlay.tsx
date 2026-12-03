@@ -11,6 +11,16 @@ import {
   CRAZY_ODDS,
   CRAZY_SECONDS,
   CRAZY_MAX,
+  LUCKY_ANSWERS,
+  LUCKY_ODDS,
+  RUSH_ODDS,
+  RUSH_SECONDS,
+  RUSH_TIMES,
+  SEASONAL_BUBBLES,
+  SHINY_ODDS,
+  SHINY_TIMES,
+  STREAK_EVERY,
+  STREAK_SECONDS,
 } from '../../../shared/potion/config';
 import { coinWords, timeWords } from '../../../shared/potion/engine';
 import { makersWord, prizeWords } from './words';
@@ -39,6 +49,9 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
         <p>A new kind opens once you own one of the kind before it. <b>Quick brews</b> ({QUICK_BREWS.map((b) => coinWords(b.cost)).join(', ')} coins) make every right answer bring more.</p>
         <p><b>Rare bubbles</b> float up out of the cauldron now and then: {RARE_BUBBLES.length} kinds, from 1 in {RARE_BUBBLES[0].odds} to 1 in {RARE_BUBBLES[RARE_BUBBLES.length - 1].odds.toLocaleString('en-NZ')}. Each stays about {RARE_STAY} seconds, then drifts away. Pop one to keep it in your <b>Bubble Book</b>, then answer its question right for its prize: from {prizeWords(RARE_BUBBLES[0].seconds)} of everything your shop makes, up to {prizeWords(RARE_BUBBLES[RARE_BUBBLES.length - 1].seconds)} for the Wish bubble.</p>
         <p><b>Crazy bubbles</b> (rainbow, with ×2 on them) float up about every {Math.round((CRAZY_ODDS * RARE_EVERY) / 30) / 2} minutes. Pop one and twice as many bubbles come for {CRAZY_SECONDS} seconds, rare ones too. Pop another while it lasts and it doubles again: ×4, ×8, up to ×{CRAZY_MAX}!</p>
+        <p><b>Lucky bubbles</b> (green, with a clover) float up about every {Math.round((LUCKY_ODDS * RARE_EVERY) / 60)} minutes: pop one and your next {LUCKY_ANSWERS} right answers pay double. <b>Rush bubbles</b> (orange, ⚡) come about every {Math.round((RUSH_ODDS * RARE_EVERY) / 60)} minutes too: every maker works {RUSH_TIMES} times as fast for {RUSH_SECONDS} seconds.</p>
+        <p>Get {STREAK_EVERY} right in a row and a <b>streak bubble</b> 🔥 floats up: the longer your streak, the bigger its prize ({STREAK_SECONDS} seconds of coins for each right answer in a row). A wrong answer starts the streak again.</p>
+        <p>About 1 in {SHINY_ODDS} rare bubbles is <b>shiny</b>: it sparkles gold and its prize is {SHINY_TIMES} times as big. <b>Seasonal bubbles</b> only come at their time of year, like the {SEASONAL_BUBBLES.map((b) => b.name).join(' and ')} in December.</p>
         <p><b>The wizard</b> pops in about every {WIZARD_EVERY / 60} minutes and waits {WIZARD_STAY} seconds. Tap him (or his gold bubble) for his challenge question: get it right and your shop makes 7 times as much for 30 seconds, all at once. A miss costs nothing.</p>
       </section>
       <section>

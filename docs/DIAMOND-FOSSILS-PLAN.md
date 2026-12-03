@@ -6,10 +6,10 @@
 
 ## The short version
 
-- Passing **cavern 20 (The Monster Heart)** at any time, kept for good, opens a third tab on the depth gauge: **Fossil Dig**. It has 10 fossil beds, levels 21 to 30. *(rec)*
+- Passing **cavern 20 (The Monster Heart)** at any time, kept for good, opens a third tab on the depth gauge: **Fossil Dig**. It has 10 fossil beds, levels 21 to 30. (James chose this unlock, 4 Dec 2026.)
 - It's the same claw and the same button. **Fossil bones** are buried like gems. Grab one and it may **crack**, which is a Hold on! question from the pupil's own maths focus, the same as gems and monsters. Right means the bone comes up. Wrong means it drops deeper.
 - **Every bone is a fraction of a skeleton.** The Moa has 2 bones (halves), the T. rex has 8 (eighths), and Brachiosaurus has 10 (tenths). The **Fossil Museum** shows each skeleton filling up: "3/8 of the T. rex". A skeleton is finished when its fractions make **one whole**.
-- **Fraction maths in the Museum** *(rec)*: the first time a new bone goes on a skeleton, a short **Fit the bone** question about that skeleton comes up, for example "You had 2/6 of the Mosasaur. This bone is 1/6. How much now?" It only happens once per bone kind, so it's about 70 questions over the whole expansion, and they never use time on the clock.
+- **Fraction maths in the Museum** (James chose to keep these, 4 Dec 2026): the first time a new bone goes on a skeleton, a short **Fit the bone** question about that skeleton comes up, for example "You had 2/6 of the Mosasaur. This bone is 1/6. How much now?" It only happens once per bone kind, so it's about 70 questions over the whole expansion, and they never use time on the clock.
 - New painting: 12 skeletons (each painted once, then cut into its bones by the code), 10 fossil-bed backgrounds, the Museum hall, and a trophy. The bones in the ground use 4 generic painted bone and fossil sprites.
 
 ## The skeletons (fractions from halves to twelfths)
@@ -36,7 +36,7 @@ That makes 73 bones in all. A **Golden Ammonite** (1 in 80 per fossil spot) is t
 ## Fraction maths (the new learning)
 
 - **Hold on!** doesn't change: it's the pupil's own maths focus, with the same cap of 6 a go (8 in bed 30), shared with gems.
-- **Fit the bone** (in the Museum, the first time each bone is placed) *(rec)*. The questions come from the pupil's year:
+- **Fit the bone** (in the Museum, the first time each bone is placed; kept, James 4 Dec 2026). The questions come from the pupil's year:
   - Years 3-4: "How many sixths of the Mosasaur do you have now?" (counting unit fractions, with a picture).
   - Years 5-6: "2/6 + 1/6 = ?", and when it applies, "4/8 of the T. rex is the same as what fraction?" (equivalence: 1/2).
   - Years 7-8: compare across skeletons, for example "Which is more: 3/5 of the Stegosaurus or 4/6 of the Plesiosaur?"
@@ -105,6 +105,6 @@ A bone can never be bought outright.
 
 ## Open questions for James
 
-1. Unlock: pass cavern 20 *(rec)*, or just find the Heart Diamond (more kids get in sooner)?
-2. Fit-the-bone questions: once per new bone *(rec)*, or none (Hold on! only)?
+1. ~~Unlock~~ Decided 4 Dec 2026: pass cavern 20.
+2. ~~Fit-the-bone questions~~ Decided 4 Dec 2026: keep them, once per new bone.
 3. Bone Box swap (2 copies for a missing bone) *(rec)*: yes or no?

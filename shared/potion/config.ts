@@ -203,3 +203,49 @@ export const CRAZY_SECONDS = 60;
 export const CRAZY_TIMES = 2;
 /** The most it can stack to (x16: a rare chance every 0.625 s). */
 export const CRAZY_MAX = 16;
+
+/**
+ * More special bubbles (docs/plans/potion-bubbles/PLAN.md "More bubbles", James 4 Dec 2026 NZ). Lucky and rush bubbles
+ * float up like crazy bubbles (rolled from the pupil's secret at each RARE_EVERY chance, gone after RARE_STAY seconds,
+ * no question to pop them).
+ */
+/** Lucky bubble: about 1 in this many chances (about every 4 minutes) ... */
+export const LUCKY_ODDS = 25;
+/** ... and popping it makes the next this many right answers pay double (another one adds as many again) ... */
+export const LUCKY_ANSWERS = 5;
+/** ... up to this many waiting. */
+export const LUCKY_MAX = 15;
+/** Rush bubble: about 1 in this many chances (about every 4 minutes) ... */
+export const RUSH_ODDS = 25;
+/** ... and popping it makes every maker work RUSH_TIMES as fast (full speed, magic or not) for RUSH_SECONDS. Another adds RUSH_SECONDS. */
+export const RUSH_TIMES = 3;
+export const RUSH_SECONDS = 30;
+/** Streak bubble: comes after every this many right answers in a row (a wrong answer starts the streak again) ... */
+export const STREAK_EVERY = 5;
+/** ... stays this many seconds ... */
+export const STREAK_STAY = 20;
+/** ... and pays this many seconds of full-speed coins for each right answer in the streak ... */
+export const STREAK_SECONDS = 10;
+/** ... counting at most this long a streak. */
+export const STREAK_MAX = 50;
+/** Shiny bubbles: about 1 in this many rare bubbles is a sparkly shiny one, kept in the Bubble Book too ... */
+export const SHINY_ODDS = 20;
+/** ... and its right answer pays this many times its usual prize. */
+export const SHINY_TIMES = 3;
+
+export interface SeasonalBubble extends RareBubble {
+  /** The NZ months (1 to 12) it can float up in. */
+  months: readonly number[];
+}
+
+/**
+ * Seasonal bubbles: only in their months, on their own page of the Bubble Book (not counted in the 17, so the Complete
+ * Bubble Book achievement doesn't need one). Their rare tier number is RARE_BUBBLES.length + their place here.
+ * Only ever add to the end (saves keep counts by position).
+ */
+export const SEASONAL_BUBBLES: readonly SeasonalBubble[] = [
+  { id: 'bauble', name: 'Christmas bauble bubble', odds: 30, seconds: 6 * 60, months: [12] },
+];
+
+/** Every bubble the Bubble Book can hold, by rare tier number: the 17 rare ones, then the seasonal ones. */
+export const ALL_BUBBLES: readonly RareBubble[] = [...RARE_BUBBLES, ...SEASONAL_BUBBLES];
