@@ -15,6 +15,7 @@ import { COURT_RIGHT, HALL_WORDS, hallStart, moveRound, POWER_WORDS, SIT_R, step
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { useEdgeLink } from './edgeLink';
+import { useLiveQuestion } from './liveQuestion';
 import type { ClassLiveLink } from './link';
 import { at, ThronesBoard, thronePowerPic, Token } from './ThronesBoard';
 import { ThronesGuide } from './ThronesGuide';
@@ -123,8 +124,6 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
   const refused = useRef<{ n: number; ids: Set<number> }>({ n: 0, ids: new Set() });
   const flashed = useRef<{ stop: number; ear: number }>({ stop: -1, ear: -1 });
   const [, setFrame] = useState(0);
-  const [question, setQuestion] = useState<PublicQuestion | null>(null);
-  const [purpose, setPurpose] = useState<'court' | 'power' | null>(null);
   const [wantPower, setWantPower] = useState(false);
   const [say, setSay] = useState<{ n: number; text: string; good?: boolean } | null>(null);
   const [flash, setFlash] = useState<Flash | null>(null);
@@ -153,6 +152,17 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
 
   const phase = !r ? 'ready' : t < r.musicEnd ? 'music' : t < r.scrambleEnd ? 'scramble' : 'show';
   const court = !!mg?.court;
+  // The question box (liveQuestion.ts) closes by itself when the
+  // game stops, after 90 s, when the server refuses the answer, or when what it was for has gone: a power-up question when
+  // the music stops (or the power-up is gone); a courtyard one once they are out.
+  const asked = useLiveQuestion<'court' | 'power'>({
+    toast,
+    live: view.state === 'live',
+    wanted: (p) => !((p === 'power' && (!music || !mg?.held || court)) || (p === 'court' && !court)),
+    onClosed: () => setWantPower(false),
+  });
+  const question = asked.question;
+  const purpose = asked.purpose;
   const seated = mg?.seat != null;
   const canRun = !!r && !!mg && !court && !seated && view.state === 'live' && (phase === 'music' || phase === 'scramble') && t >= r.startAt;
 
@@ -293,31 +303,26 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
     const go = async () => {
       const out = await link.send({ action: 'ask', room });
       const b = out.body as { question?: PublicQuestion; purpose?: 'court' | 'power' };
-      if (out.status === 200 && b.question) { got = true; setQuestion(b.question); setPurpose(b.purpose ?? null); }
+      if (out.status === 200 && b.question) { got = true; asked.start(b.question, b.purpose ?? null); }
       else if (!court) setWantPower(false);
     };
     void go().catch(() => undefined).finally(() => {
       window.setTimeout(() => { asking.current = false; if (!got && court) setAskAgain((n) => n + 1); }, got ? 600 : 2000);
     });
   }, [wantQuestion, question, room, link, court, askAgain]);
-  // A power-up question goes away when the music stops (or the power-up is gone); a courtyard one once they are out.
-  useEffect(() => {
-    if (question && ((purpose === 'power' && (!music || !mg?.held || court)) || (purpose === 'court' && !court))) { setQuestion(null); setPurpose(null); setWantPower(false); }
-  }, [question, purpose, music, mg?.held, court]);
 
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const q = question as PublicQuestion;
+    asked.marking(true);
     let out;
     try {
       out = await link.send({ action: 'answer', room, slot: q.slot, answer: value, ms });
     } catch {
+      asked.marking(false);
       throw new Error('We lost the connection. Try again.');
     }
     const b = out.body as { right?: boolean; answer?: number; me?: PlayerView; view?: RoomView; error?: string; reason?: string };
-    if (out.status !== 200) {
-      if (b.reason === 'answered' || b.reason === 'not_now') { setQuestion(null); setPurpose(null); setWantPower(false); }
-      throw new Error(String(b.error ?? 'Try again.'));
-    }
+    if (out.status !== 200) throw asked.refused(out.status, b.reason, b.error);
     pendingMe.current = { me: b.me, view: b.view };
     return { correct: b.right === true, fact: factOf(q, b.answer as number), boxBefore: 0, boxAfter: 0, answer: b.answer as number };
   };
@@ -327,9 +332,7 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
     pendingMe.current = null;
     if (next?.me) setMe(next.me);
     if (next?.view) setView(() => next.view as RoomView);
-    setQuestion(null);
-    setPurpose(null);
-    setWantPower(false);
+    asked.close();
     const now = next?.me?.game.kind === 'thrones' ? next.me.game : null;
     if (now && was?.held && !now.held) toast(`${POWER_WORDS[was.held].emoji} ${POWER_WORDS[was.held].name} is on! ${POWER_WORDS[was.held].how}`, true);
     else if (now && now.court && now.courtRight > (was?.courtRight ?? 0)) toast(now.courtRight >= COURT_RIGHT ? '🔓 Free! You come back soon.' : `🔑 ${now.courtRight} of ${COURT_RIGHT}!`, true);
@@ -398,7 +401,7 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
         note={purpose === 'court' ? `${mg.courtRight} of ${COURT_RIGHT} right` : 'Answer right to switch it on'}
         spot="Musical Thrones" inline scribble={false} onSubmit={onSubmit} onDone={onDone}
       />
-      {purpose === 'power' && <button type="button" className="cl-btn cl-btn--small mt-q-cancel" onClick={() => { setQuestion(null); setPurpose(null); setWantPower(false); }}>Not now: back to dancing</button>}
+      {purpose === 'power' && <button type="button" className="cl-btn cl-btn--small mt-q-cancel" onClick={() => asked.close()}>Not now: back to dancing</button>}
     </div>
   );
   const toastBox = (

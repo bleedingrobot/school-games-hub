@@ -637,7 +637,109 @@ const ratio: Helper = (q) => {
   return null;
 };
 
+
+// ---------------------------------------------------------------- Year 4: tenths, same-bottom fractions, whole dollars
+
+const asTenths = (label: string): number | null => {
+  const d = /^0\.([1-9])$/.exec(label);
+  if (d) return Number(d[1]);
+  const f = /^([1-9])\/10$/.exec(label);
+  return f ? Number(f[1]) : null;
+};
+const mostOrLeast = (q: HelpQuestion): 'most' | 'least' | null => {
+  const t = words(q);
+  return /biggest|bigger|largest/i.test(t) ? 'most' : /smallest|smaller|least/i.test(t) ? 'least' : null;
+};
+
+const tenthsCompare: Helper = (q) => {
+  const ch = choicesOf(q);
+  const which = mostOrLeast(q);
+  if (!ch || !which || ch.length !== 4) return null;
+  const tenths = ch.map(asTenths);
+  // Only when decimals and tenths are mixed: four tenths fractions alone are a same-bottom comparison (compareFractions).
+  if (tenths.some((t) => t === null) || !ch.some((c) => c.startsWith('0.'))) return null;
+  return card('tenths-compare', 'Count the tenths',
+    'A decimal like 0.4 and a fraction like 4/10 both mean 4 tenths.',
+    `Write each one as a number of tenths: ${tenths.join(', ')} tenths.`,
+    `Which one has the ${which === 'most' ? 'most' : 'fewest'} tenths? ?`);
+};
+
+const compareFractions: Helper = (q) => {
+  const ch = choicesOf(q);
+  const which = mostOrLeast(q);
+  if (!ch || !which || ch.length !== 4) return null;
+  const fs = ch.map(frac);
+  if (fs.some((f) => f === null)) return null;
+  const tops = fs.map((f) => f![0]);
+  const bottoms = fs.map((f) => f![1]);
+  const big = which === 'most';
+  if (new Set(bottoms).size === 1) {
+    return card('fraction-compare', 'Same size pieces: count the pieces',
+      `All of these are ${nameOf(bottoms[0])}, so the pieces are the same size.`,
+      'The more pieces you have, the more you have.',
+      `Which top number is the ${big ? 'biggest' : 'smallest'} of ${tops.join(', ')}? ?`);
+  }
+  if (tops.every((t) => t === 1) && new Set(bottoms).size === 4) {
+    return card('fraction-compare', 'Fraction bars: more pieces, smaller pieces',
+      `Picture bars that are all the same size, cut into ${bottoms.join(', ')} equal pieces.`,
+      'The more pieces a bar is cut into, the smaller each piece is.',
+      'So a bigger bottom number means a smaller piece.',
+      `Which bottom number gives the ${big ? 'biggest' : 'smallest'} piece? ?`);
+  }
+  return null;
+};
+
+const addSameBottom: Helper = (q) => {
+  const p = q.parts;
+  if (p.length !== 5 || p[3] !== '=' || (p[1] !== '+' && p[1] !== '−')) return null;
+  const f1 = frac(p[0]), f2 = frac(p[2]);
+  const m = /^(1 )?\?\/(\d+)$/.exec(p[4]);
+  if (!f1 || !f2 || !m || f1[1] !== f2[1] || Number(m[2]) !== f1[1]) return null;
+  const d = f1[1], a = f1[0], b = f2[0];
+  if (p[1] === '−') {
+    return card('fraction-add-same', 'Same bottom: only the tops change', `Both are ${nameOf(d)}: the bottom ${d} stays the same.`, 'Take away just the tops.', `${a} − ${b} = ?`);
+  }
+  if (m[1]) {
+    return card('fraction-add-same', 'Add the tops, then swap a whole', `Both are ${nameOf(d)}: the bottom ${d} stays the same. Add the tops: ${a} + ${b} = ${a + b}.`,
+      `${a + b}/${d} is more than one whole. A whole is ${d}/${d}.`, `Take a whole off the top: ${a + b} − ${d} = ?`);
+  }
+  return card('fraction-add-same', 'Same bottom: only the tops change', `Both are ${nameOf(d)}: the bottom ${d} stays the same.`, 'Add just the tops.', `${a} + ${b} = ?`);
+};
+
+const dollarsOf = (t: string | undefined): number | null => {
+  const m = /^\$(\d+)$/.exec(t ?? '');
+  return m ? Number(m[1]) : null;
+};
+
+const wholeDollars: Helper = (q) => {
+  const p = q.parts;
+  // $4 + $7 + $3 = $ ?
+  if (p.length === 8 && p[1] === '+' && p[3] === '+' && p[5] === '=' && p[6] === '$' && p[7] === '?') {
+    const [a, b, c] = [p[0], p[2], p[4]].map(dollarsOf);
+    if (a === null || b === null || c === null) return null;
+    return card('money-add', 'Add them one at a time', 'Add two of the amounts first.', `$${a} + $${b} = $${a + b}.`, `Now add the last one: $${a + b} + $${c} = ?`);
+  }
+  // 3 × $5 = $ ?
+  if (p.length === 6 && p[1] === '×' && p[3] === '=' && p[4] === '$' && p[5] === '?' && /^\d+$/.test(p[0])) {
+    const n = Number(p[0]), price = dollarsOf(p[2]);
+    if (price === null) return null;
+    return card('money-times', 'Lots of the same price', `One costs $${price}. You buy ${n}, so that is ${n} lots of $${price}.`, `Use your ${price} times table.`, `${n} × ${price} = ?`);
+  }
+  // ? × 20c = $1
+  if (p.length === 5 && p[0] === '?' && p[1] === '×' && p[3] === '=') {
+    const coin = /^(\d+)c$/.exec(p[2]), total = dollarsOf(p[4]);
+    if (!coin || total === null) return null;
+    const c = Number(coin[1]);
+    return card('money-coins', 'Count in coins up to the cents', `${total === 1 ? '$1 is' : `$${total} is`} ${total * 100}c.`, `Count up in ${c}s: ${c}, ${c * 2}, ${c * 3}, and keep going to ${total * 100}.`, `How many ${c}c coins did you count? ?`);
+  }
+  return null;
+};
+
 export const FRACTIONS_HELPERS: Helper[] = [
+  tenthsCompare,
+  compareFractions,
+  addSameBottom,
+  wholeDollars,
   fractionOf,
   percentOf,
   conversions,
