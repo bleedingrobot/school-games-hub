@@ -1,6 +1,5 @@
 // Connects the mine handler to Supabase. Edit handler.ts for the logic, then run
 // `npm run build:functions -- mine` to rebuild index.ts, the single file that actually gets deployed.
-import { createClient } from '@supabase/supabase-js';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { Question } from '../../../shared/maths/skillPack';
 import type { MathsContext } from '../../../shared/mine/maths';
@@ -10,24 +9,14 @@ import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { stamper } from '../_shared/stamp';
 import { makeHandler, type Outcome, type SaveResult, type StoredRun } from './handler';
+import { admin, serverKey } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
 
-/** The server's own key. Supabase provides it automatically; it never leaves the server. */
-function serverKey(): string {
-  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (legacy) return legacy;
-  const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
-  return keys.default ?? Object.values(keys)[0] ?? '';
-}
-
 const key = serverKey();
-const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', key, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
 
 /** Calls a database function. Logs say which one and the error code, never who. */
 async function call<T>(name: string, args: Record<string, unknown>): Promise<Outcome<T>> {

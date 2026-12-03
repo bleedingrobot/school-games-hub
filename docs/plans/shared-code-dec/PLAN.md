@@ -39,7 +39,7 @@ play screen, the one-off teacher pages.
   shrinking; `scripts/picture-sizes.test.ts` now keeps every picture in src/, shared/ and public/ under 400 KB and allows
   -hd copies only in the Forge, each next to its small copy.
   Guide note: pictures under 400 KB (most under 150 KB); a repeating save or server call uses `pollEvery`.
-- 4: PR open. `shared/unlimited.ts` `turnDay(row, game, { teacher })` reads Unlimited today and a Double Turns Day the same
+- 4: LIVE 4 Dec 2026 NZ (PR #1182). `shared/unlimited.ts` `turnDay(row, game, { teacher })` reads Unlimited today and a Double Turns Day the same
   way in all ten server games (unlimited beats double; six games already said so, and in Circuit, Marble Rush, Toon Flap
   and Goblin Storm every check looked at unlimited first, so pupils see no change) and `turnsLeft(normal,
   used, day)` gives the count (null when unlimited). `supabase/functions/_shared/settingsOf.ts` `settingsReader` reads a
@@ -47,3 +47,10 @@ play screen, the one-off teacher pages.
   per run start, Marble Rush twice. Dragon Maths, Clan Quest and Maths Monsters keep their turn rules in the database.
   Guide note: a game with daily turns gets a line in UNLIMITED_GAMES, reads its day with `turnDay`, counts with
   `turnsLeft`, and reads settings with `settingsReader`.
+- 5: server half PR open: `supabase/functions/_shared/admin.ts` holds `serverKey()`, the one `admin` connection and
+  `rpcCaller(game)` (the "its answer, or 'busy'" call); all 46 entry.ts files use it (−777 lines). Browser half next:
+  `src/lib/gameFunction.ts` `callGameFunction(name, body)` / `askGameFunction(name, body, offline)` for the 24 games whose
+  request block was the same copy (the 17 junior and newer games, Circuit, Goblin Storm, Iron Thunder, Smash Quest, Diamond
+  Drop, Star Trader, Archery). The ~25 older data files whose blocks differ (queues, retries, Response objects) are left.
+  Guide note: a new server function's entry.ts imports `admin` (and `rpcCaller`) from `../_shared/admin`, and its browser
+  side calls `askGameFunction`; never copy the fetch block.

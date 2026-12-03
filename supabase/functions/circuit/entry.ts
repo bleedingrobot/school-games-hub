@@ -1,6 +1,5 @@
 // Connects the circuit handler to Supabase. Edit handler.ts (or shared/circuit/game.ts) for the logic, then run
 // `npm run build:functions -- circuit` to rebuild index.ts, the single file that actually gets deployed.
-import { createClient } from '@supabase/supabase-js';
 import { racerById, TIPS, type RoadProgress, type TipId } from '../../../shared/circuit/game';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
@@ -11,32 +10,16 @@ import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { stamper } from '../_shared/stamp';
 import { makeHandler, type SaveStatus, type StoredGo } from './handler';
+import { admin, rpcCaller, serverKey } from '../_shared/admin';
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Response | Promise<Response>): void;
 };
 
-/** The server's own key. Supabase provides it automatically; it never leaves the server. */
-function serverKey(): string {
-  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (legacy) return legacy;
-  const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
-  return keys.default ?? Object.values(keys)[0] ?? '';
-}
-
 const key = serverKey();
-const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', key, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
 
-/** Calls a database function: its answer, or 'busy'. Logs say which one and the error code, never who. */
-async function call<T>(name: string, args: Record<string, unknown>): Promise<T | 'busy'> {
-  const { data, error } = await admin.rpc(name, args);
-  if (!error) return data as T;
-  console.error(`circuit: ${name} failed (${error.code ?? 'unknown'})`);
-  return 'busy';
-}
+const call = rpcCaller('circuit');
 
 Deno.serve(
   makeHandler({
