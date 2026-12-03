@@ -38,7 +38,8 @@ if (option('levels', '')) {
   const seeds = Number(option('levels', 200));
   console.log(`One try at each level, ${seeds} fields each (middling maths). Pass rates by skill.\n`);
   console.log(`${pad('level', 6)}${pad('target', 8)}${pad('steady median', 15)}${Object.keys(sim.SKILLS).map((s) => pad(s, 8)).join('')}stuck`);
-  for (const r of sim.checkLevels(seeds, SEED)) {
+  // --from 21 --to 30: the Fossil Dig's beds (11 to 20: the Monster Dig's caverns).
+  for (const r of sim.checkLevels(seeds, SEED, Number(option('from', 1)), Number(option('to', 10)))) {
     console.log(`${pad(r.level, 6)}${pad(r.target || 'diamond', 8)}${pad(r.medianBanked, 15)}${Object.values(r.pass).map((p) => pad(pct(p), 8)).join('')}${r.stuck}`);
   }
   process.exit(0);

@@ -5,6 +5,7 @@
 import { LAST_LEVEL, REEL_SPEED, isCavern, ROCKS, SHOOT_SPEED, STARTER, SWING_RANGE, SWING_SPEED, gemOf, type BoostId, type Weight } from './config';
 import { answer, levelKinds, levelResult, startLevel, step, type LevelResult, type LevelState } from './engine';
 import { TIER_RULES } from './caverns';
+import { fossilRule } from './fossils';
 import { firstHit, shownAt, type Thing } from './field';
 import type { Random } from './random';
 
@@ -28,6 +29,12 @@ function worth(s: LevelState, t: Thing | null, length: number, wait: number, mat
     const rule = TIER_RULES[t.monster.tier];
     weight = rule.weight;
     value = (60 + rule.coins) * (1 - rule.wriggle * (1 - maths));
+  }
+  else if (t?.kind === 'fossil' && t.fossil) {
+    // Fossils are what a bed is for; the deep Megalodon bone is the whole of bed 10.
+    const rule = fossilRule(t.fossil);
+    weight = rule.weight;
+    value = t.fossil.deep ? 10_000 : (60 + rule.coins) * (1 - rule.crack * (1 - maths));
   }
   else if (t) {
     const gem = t.kind === 'crab' ? t.crab!.gem : t.gem;

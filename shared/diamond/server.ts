@@ -9,7 +9,9 @@
  *   answer      marks one Hold on! answer against the stored question, once, and records it for the maths records;
  *   levelEnd    replays the level from its seed, the recorded Drop ticks and the server's own marks, and saves what the
  *               replay says (a level ends once); gives points;
- *   buy, wear   the Claw Workshop.
+ *   buy, wear   the Claw Workshop;
+ *   fit         the Fossil Museum's Fit the bone question for a new bone (no value: the question; a value: marks it, once);
+ *   swap        the Bone Box: 2 spare copies of a bone for a missing bone of a skeleton already started.
  *
  * Nothing that counts comes from the browser: the seed, the questions and the marks are the server's, and the result is
  * the replay's. Progress is saved only if nothing else saved it in between (a version number), so two tabs can't both
@@ -18,12 +20,13 @@
 import type { FactAnswer } from '../maths/leitner';
 import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
-import { BOOST_IDS, FIRST_CAVERN, LAST_CAVERN, SLOTS, isCavern, isRare, questionCap, type BoostId, type GemId, type Slot } from './config';
+import { BOOST_IDS, FIRST_BED, FIRST_CAVERN, LAST_BED, SLOTS, isBed, isCavern, isRare, questionCap, type BoostId, type GemId, type Slot } from './config';
 import { playLevel, type LevelResult } from './engine';
-import { applyResult, canStart, needsStarter, newPlayer, takeBoosts, type Player } from './progress';
+import { SWAP_COST, canSwap, fitQuestion, fittedOf, parseBone, swapChoices } from './fossils';
+import { applyResult, canStart, fossilOpen, newPlayer, needsStarter, nzDate, takeBoosts, type Player } from './progress';
 import { buy, wear } from './workshop';
 
-export type DiamondAction = 'load' | 'levelStart' | 'answer' | 'levelEnd' | 'buy' | 'wear';
+export type DiamondAction = 'load' | 'levelStart' | 'answer' | 'levelEnd' | 'buy' | 'wear' | 'noteSeen' | 'fit' | 'swap';
 
 /** A level as the server keeps it: the questions (with answers) never leave the server. */
 export interface StoredLevel {
@@ -54,6 +57,8 @@ export interface DiamondServices {
   unlimited?(player: string): Promise<boolean>;
   /** Is it a Century Chest Double Turns Day (two new levels today)? Missing: no. */
   double?(player: string): Promise<boolean>;
+  /** The pupil's school year (null if not known). Missing: not known. Only for the Fossil Museum's Fit the bone questions. */
+  year?(player: string): Promise<number | null>;
   /** The pupil's maths records, the class's question settings and their focus (null if they can't be read). */
   mathsContext(player: string): Promise<MathsContext | null>;
   /** The pupil's progress (version 0 and a new player if they've never played). */
@@ -166,14 +171,16 @@ export async function handleDiamond(services: DiamondServices, player: string, b
   if (body.action === 'levelStart') {
     const level = body.level;
     const boosts = readBoosts(body.boosts ?? []);
-    if (!Number.isInteger(level) || (level as number) < 1 || (level as number) > LAST_CAVERN || !boosts) return unreadable();
+    if (!Number.isInteger(level) || (level as number) < 1 || (level as number) > LAST_BED || !boosts) return unreadable();
     for (let tries = 0; tries < TRIES; tries++) {
       const s = await services.load(player);
       if (s === 'busy') return busy();
       if (!canStart(s.player, level as number, now(), unlimited, double)) {
-        const locked = isCavern(level as number)
-          ? s.player.lifetime.found === 0 || (level as number) > FIRST_CAVERN + (s.player.caves?.deepest ?? 0)
-          : (level as number) > s.player.deepest + 1;
+        const locked = isBed(level as number)
+          ? !fossilOpen(s.player) || (level as number) > FIRST_BED + (s.player.beds?.deepest ?? 0)
+          : isCavern(level as number)
+            ? s.player.lifetime.found === 0 || (level as number) > FIRST_CAVERN + (s.player.caves?.deepest ?? 0)
+            : (level as number) > s.player.deepest + 1;
         return no(409, locked ? 'That level is still locked.' : 'That level opens tomorrow.', { code: 'not-open' });
       }
       const paid = takeBoosts(s.player, level as number, boosts);
@@ -246,7 +253,7 @@ export async function handleDiamond(services: DiamondServices, player: string, b
       if (kept) {
         if (applied.points > 0) await services.awardPoints(player, applied.points, `diamond:${seed}`);
         await services.progressChanged(player);
-        return ok({ result, coins: applied.coins, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, player: applied.player });
+        return ok({ result, coins: applied.coins, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, player: applied.player });
       }
     }
     return busy();
@@ -262,6 +269,60 @@ export async function handleDiamond(services: DiamondServices, player: string, b
       const kept = await services.save(player, s.version, next);
       if (kept === 'busy') return busy();
       if (kept) return ok({ player: next });
+    }
+    return busy();
+  }
+
+  if (body.action === 'fit') {
+    // Fit the bone (docs/DIAMOND-FOSSILS-PLAN.md): the question comes from the bone, the pupil's year and how many bones of
+    // its skeleton are already on, so asking again gives the same one; a mark is kept once and the bone goes on either way.
+    const { bone, value } = body;
+    if (typeof bone !== 'string' || !parseBone(bone) || !(value === undefined || (typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1_000_000))) {
+      return unreadable();
+    }
+    const year = services.year ? await services.year(player) : null;
+    for (let tries = 0; tries < TRIES; tries++) {
+      const s = await services.load(player);
+      if (s === 'busy') return busy();
+      const museum = s.player.lifetime.fossils ?? {};
+      const page = museum[bone];
+      if (!page || page.count < 1) return no(400, 'You haven’t found that bone yet.');
+      if (page.fit !== undefined) return no(400, 'That bone is already on.', { code: 'answered' });
+      const q = fitQuestion(bone, year, fittedOf(museum, parseBone(bone)!.skeleton));
+      if (!q) return unreadable();
+      if (value === undefined) return ok({ question: { text: q.text, choices: q.choices ?? null, bar: q.bar } });
+      const right = value === q.answer;
+      const next: Player = { ...s.player, lifetime: { ...s.player.lifetime, fossils: { ...museum, [bone]: { ...page, fit: right } } } };
+      const kept = await services.save(player, s.version, next);
+      if (kept === 'busy') return busy();
+      if (kept) {
+        await services.progressChanged(player);
+        return ok({ correct: right, answer: q.answer, player: next });
+      }
+    }
+    return busy();
+  }
+
+  if (body.action === 'swap') {
+    const { bone } = body;
+    if (typeof bone !== 'string' || !parseBone(bone)) return unreadable();
+    for (let tries = 0; tries < TRIES; tries++) {
+      const s = await services.load(player);
+      if (s === 'busy') return busy();
+      const museum = s.player.lifetime.fossils ?? {};
+      if (!canSwap(museum, bone)) return no(400, `You need ${SWAP_COST} spare copies of that bone to swap.`);
+      const choices = swapChoices(museum);
+      if (!choices.length) return no(400, 'There’s no missing bone to swap for yet.', { code: 'nothing' });
+      const got = choices[Math.floor(services.random() * choices.length)];
+      const today = nzDate(now());
+      const fossils = { ...museum, [bone]: { ...museum[bone]!, count: museum[bone]!.count - SWAP_COST }, [got]: { count: 1, first: today } };
+      const next: Player = { ...s.player, lifetime: { ...s.player.lifetime, fossils } };
+      const kept = await services.save(player, s.version, next);
+      if (kept === 'busy') return busy();
+      if (kept) {
+        await services.progressChanged(player);
+        return ok({ got, player: next });
+      }
     }
     return busy();
   }
