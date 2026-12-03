@@ -177,6 +177,8 @@ export const createSystemViewer: CreateViewer = async (container, first, options
     extra('belt', JSON.stringify([beltShown, d.beltAfter, d.sun?.kind, lay]), () => (beltShown ? belt(shared, d, s, !beltShown.built) : null));
     const cometsShown = d.comets && (d.comets.built || showPlans) ? d.comets : null;
     extra('comets', JSON.stringify([cometsShown, d.planets.length, d.belt, d.sun?.kind, lay]), () => (cometsShown ? comets(shared, d, s, !cometsShown.built) : null));
+    // The Golden Comet (all fifteen quests): one gold comet, on its own loop, beside any bought ones.
+    extra('golden', JSON.stringify([!!d.golden, d.planets.length, d.belt, d.sun?.kind, lay]), () => (d.golden ? comets(shared, d, s, false, true) : null));
     extra('tech', JSON.stringify([d.tech, d.belt, d.beltAfter, d.sun?.kind, d.planets.length, showPlans, lay]), () => (d.tech.length ? systemTech(shared, d, s, showPlans, shownPlanets) : null));
     extra('zone', JSON.stringify([showPlans, d.sun?.kind, lay]), () => (showPlans && d.sun ? zone(d) : null));
     extra('orbits', JSON.stringify([d.planets.map((p) => [p.kind, p.built]), d.sun?.kind, lay]), () => orbitLines(d, showPlans));

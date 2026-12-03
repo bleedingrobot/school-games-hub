@@ -95,6 +95,12 @@ export interface MoveReply {
   quest?: { finished: string; reward: number; points: number };
   /** A daily job just delivered (Q.6): which one and what it paid. */
   job?: { done: number; reward: number };
+  /** Queen Coralia's float on a jump: came along, or left behind. */
+  float?: 'moved' | 'left';
+  /** All fifteen quests done: the Golden Comet joined the pupil's system. */
+  golden?: true;
+  /** Ma Burrow's crates loaded or unloaded. */
+  crates?: { loaded?: number; unloaded?: number };
   /** After a jump: the school news and pushes, read as the ship landed. */
   news?: NewsItem[];
   prices?: [number, number, number][];

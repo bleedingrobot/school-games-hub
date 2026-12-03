@@ -52,6 +52,8 @@ export const QUEST_VOICES: Record<string, string> = {
   zuzu: 'bf_isabella', sprocket: 'bf_lily', nettle: 'am_puck', vex: 'bm_george', kai: 'af_sky',
   // Quests 6 to 10 (James's picks, 22 Nov 2026). Pip and Pop take turns: see PAGE_READERS.
   puddle: 'am_eric', gorbo: 'am_onyx', zip: 'am_fenrir', pippop: 'af_nicole', sable: 'bf_emma',
+  // Quests 11 to 15 (the plan's picks, 1 Dec 2026).
+  burrow: 'af_sarah', marlo: 'bm_lewis', hoot: 'bm_fable', ember: 'af_kore', coralia: 'bf_alice',
 };
 /** Quests read by more than one voice, page by page (all in the quest's one clip folder): the twins, Pip (af_nicole) on
  *  pages 1, 3 and 5 and Pop (af_bella) on 2 and 4. scripts/voice-clips.py has the same list (LINE_VOICES), checked by the voice test. */
@@ -135,6 +137,42 @@ export const QUEST_STORIES: Record<string, Story> = {
     { title: 'The map', emoji: '🗺️', text: 'Each clue says how far to go from where you are. Find all three marks, then the treasure. And watch out for Rust-Beard!' },
     { title: 'Treasure!', emoji: '💰', text: "You beat Rust-Beard and found my chest! Gold coins, star-gems, and my old pirate hat. I'd forgotten how shiny it all was." },
     { title: 'Shared treasure', emoji: '🪙', text: "Treasure is better shared, captain. Take your half, and this lucky coin. You'd have made a fine pirate. Luckily, you're an even better trader!" },
+  ]),
+  // Quests 11 to 15, the Hero quests (docs/plans/trader-quests-3/PLAN.md, R.3).
+  burrow: questStory('burrow', "Ma Burrow's Big Move", ['#0a1420', '#2a4a6a'], [
+    { title: "Water up to our whiskers", emoji: '🌊', text: "Oh, captain, thank goodness! I'm Ma Burrow. The sea is creeping into our tunnels, and my little ones can't swim!" },
+    { title: "Everything we own", emoji: '📦', text: "We've found a cosy dry new home, one jump away. But all our crates will never fit in your hold at once. It will take a few trips!" },
+    { title: "Load by load", emoji: '🚀', text: "Fill your hold, fly them over, then come back for more. I'll keep count of every crate. Thank you, captain!" },
+    { title: "Home, dry home", emoji: '🏡', text: "The last crate is in! The children are digging new tunnels already, and nobody has wet paws. What a move!" },
+    { title: "A shiny thank you", emoji: '🪏', text: "Here's your reward, captain, and my lucky digging spade. Every good home starts with a good helper." },
+  ]),
+  marlo: questStory('marlo', "Merchant Marlo's Trading Test", ['#0a0a1e', '#1a3a6a'], [
+    { title: "The great Marlo", emoji: '🧐', text: "Good day, captain! I am Merchant Marlo, the finest trader in the galaxy. I am looking for an apprentice. Are you clever enough?" },
+    { title: "The test", emoji: '💰', text: "Make five hundred credits of profit. Buy cheap, sell dear, just like any good trader. My counter will keep score for you." },
+    { title: "Watch the news", emoji: '📰', text: "A tip from an old trader: read the news. A drought makes water dear, and dear means profit! Off you go, apprentice!" },
+    { title: "A true trader", emoji: '⚖️', text: "Five hundred credits of profit! You bought cheap, you sold dear, and you never panicked. Splendid, simply splendid!" },
+    { title: "Apprentice no more", emoji: '🎓', text: "You keep your profit, and here is my reward on top. And my golden scales, for the finest new trader I know." },
+  ]),
+  hoot: questStory('hoot', "Inspector Hoot and the Missing Crown", ['#0a0a14', '#3a2a5a'], [
+    { title: "A royal mystery", emoji: '👑', text: "Hoo! Inspector Hoot of the Star Police. Queen Coralia's crown has vanished from her palace, and the thief left clues!" },
+    { title: "Ask around", emoji: '🔍', text: "Someone must have seen the thief. Fly to the first planet on my list and ask around. Every witness will tell you where it went next." },
+    { title: "Follow the trail", emoji: '🗣️', text: "Follow the trail from planet to planet. The thief is sneaky, captain, but somebody always notices a shiny crown!" },
+    { title: "Caught!", emoji: '🐦', text: "There's the thief: a magpie-bot with a taste for shiny things! It hands back the crown and says sorry. Case closed!" },
+    { title: "A fine detective", emoji: '🦉', text: "Splendid work, captain. Here's your reward, and my silver magnifying glass. The Queen will want to thank you herself." },
+  ]),
+  ember: questStory('ember', "Ember the Star-smith", ['#1a0805', '#6a2a0a'], [
+    { title: "The star forge", emoji: '🔥', text: "Hey there, captain! I'm Ember, the star-smith. I make star-glass, the shiny stuff spaceship windows are made of. But my forge is empty!" },
+    { title: "The secret mix", emoji: '🪨', text: "Star-glass needs Ore and Water. Nine crates of Ore and three crates of Water. Get the mix wrong and the glass cracks!" },
+    { title: "Off to market", emoji: '🛒', text: "Buy them at any market you like, then bring them to my forge. Quick as you can, captain. The fire is waiting!" },
+    { title: "It's glowing!", emoji: '✨', text: "Into the forge it goes! Whoosh! Look at that glass glow. Just the right mix. You'd make a fine star-smith!" },
+    { title: "Hot off the anvil", emoji: '💎', text: "Here's your pay, captain, and a star-glass gem, still warm. Mind your fingers!" },
+  ]),
+  coralia: questStory('coralia', "Queen Coralia's Star Parade", ['#05101e', '#1a4a6a'], [
+    { title: "My crown, safe and sound", emoji: '👑', text: "Captain! Thanks to you my crown is home. Now my Star Parade can go ahead, and I want you to guard my parade float." },
+    { title: "Short hops only", emoji: '🎠', text: "My float is beautiful but slow. It can only jump eight squares at a time. Plan short hops, and don't leave it behind!" },
+    { title: "Someone is watching", emoji: '🏴‍☠️', text: "There are whispers that Rust-Beard is back, with friends. Stay close to my float, captain. The whole galaxy is watching." },
+    { title: "Hooray for the parade!", emoji: '🎆', text: "You beat Rust-Beard and both his raiders! The fireworks are bursting, the bands are playing, and the crowd is cheering your name!" },
+    { title: "Hero of the stars", emoji: '🏅', text: "Here's your reward, captain, and my coral star medal. From today, you are a hero of the whole galaxy!" },
   ]),
 };
 

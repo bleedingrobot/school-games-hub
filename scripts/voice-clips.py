@@ -34,11 +34,16 @@ VOICE_FOR['quest-gorbo'] = ('am_onyx', 0.9)
 VOICE_FOR['quest-zip'] = ('am_fenrir', 0.9)
 VOICE_FOR['quest-pippop'] = ('af_nicole', 0.9)
 VOICE_FOR['quest-sable'] = ('bf_emma', 0.9)
+VOICE_FOR['quest-burrow'] = ('af_sarah', 0.9)  # quests 11 to 15, the Hero quests (plan picks, 1 Dec 2026)
+VOICE_FOR['quest-marlo'] = ('bm_lewis', 0.9)
+VOICE_FOR['quest-hoot'] = ('bm_fable', 0.9)
+VOICE_FOR['quest-ember'] = ('af_kore', 0.9)
+VOICE_FOR['quest-coralia'] = ('bf_alice', 0.9)
 # Folders read by more than one voice, line by line in lines.json order: Pip (af_nicole) reads pages 1, 3 and 5 of the
 # twins' story, Pop (af_bella) pages 2 and 4. Same list as PAGE_READERS in src/games/trader/stories.ts (the voice test checks).
 LINE_VOICES = {'quest-pippop': ['af_nicole', 'af_bella', 'af_nicole', 'af_bella', 'af_nicole']}
 # Folders spoken with British sounds (a bf_ voice reading en-us says some words the American way).
-LANG_FOR = {'quest-sable': 'en-gb'}
+LANG_FOR = {'quest-sable': 'en-gb', 'quest-marlo': 'en-gb', 'quest-hoot': 'en-gb', 'quest-coralia': 'en-gb'}
 KOKORO = os.path.expanduser(os.environ.get('KOKORO_DIR', '~/kokoro'))
 VOICES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'voice')
 

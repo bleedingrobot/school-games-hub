@@ -226,6 +226,9 @@ export interface SystemDesign extends Named {
   comets: CometsPick | null;
   background: number;
   tech: SystemTechPick[];
+  /** The Golden Comet: given for finishing all fifteen Star Trader quests (docs/plans/trader-quests-3/PLAN.md, section 5).
+   *  It can't be bought, isn't one of the MAX_COMETS, and only the server adds it. Missing: none. */
+  golden?: true;
 }
 
 export const emptyDesign = (): SystemDesign => ({ v: 1, name: [0, 0], sun: null, planets: [], belt: null, beltAfter: 2, comets: null, background: 0, tech: [] });
@@ -273,6 +276,7 @@ export function designProblem(d: unknown): string | null {
   if (!Array.isArray(s.planets) || s.planets.length > MAX_PLANETS) return bad;
   if (s.belt !== null && (!s.belt || !has(BELTS, s.belt.kind) || !bool(s.belt.built))) return bad;
   if (s.comets !== null && (!s.comets || !isInt(s.comets.count, 1, MAX_COMETS) || !bool(s.comets.built))) return bad;
+  if (s.golden !== undefined && s.golden !== true) return bad;
   if (!Array.isArray(s.tech) || s.tech.length > Object.keys(SYSTEM_TECH).length) return bad;
   if (new Set(s.tech.map((x) => x?.kind)).size !== s.tech.length || !s.tech.every((x) => x && has(SYSTEM_TECH, x.kind) && bool(x.built))) return bad;
   const ids = new Set<number>();

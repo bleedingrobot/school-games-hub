@@ -20,7 +20,7 @@ export function builtKey(d: SystemDesign): string {
       ...p, label: undefined, name: undefined,
       ring: built(p.ring), life: built(p.life), moons: p.moons.filter((m) => m.built), effects: p.effects.filter((e) => e.built), tech: p.tech.filter((t) => t.built),
     })),
-    belt: built(d.belt), beltAfter: d.beltAfter, comets: built(d.comets), background: d.background, tech: d.tech.filter((t) => t.built),
+    belt: built(d.belt), beltAfter: d.beltAfter, comets: built(d.comets), background: d.background, tech: d.tech.filter((t) => t.built), golden: !!d.golden,
   });
 }
 

@@ -6,7 +6,7 @@
 -- Run on a throw-away copy: scripts/scratch-test.sh <name> supabase/tests/database/trader_quest_log.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(26);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -77,7 +77,18 @@ select is((select count(*)::integer from public.trophies t where t.player = pg_t
   'all ten in a season: the Star Quest Legend trophy');
 select ok(exists (select 1 from public.achievements a where a.player = pg_temp.id('0b') and a.achievement = 'trader-quest-legend'),
   '... and the Star Quest Legend achievement');
-select is(public.trader_counts(pg_temp.id('0b')), '{"trader_quests": 5, "trader_quests_all": 10}'::jsonb, 'Master counts the first five, Legend all ten');
+select is(public.trader_counts(pg_temp.id('0b')), '{"trader_quests": 5, "trader_quests_all": 10, "trader_quests_hero": 10}'::jsonb, 'Master counts the first five, Legend the first ten, Hero all');
+
+-- ---- Hero quests 11 to 15, Star Quest Hero (20261203124720) ----
+select pg_temp.save('0b', 4, '["zuzu","sprocket","nettle","vex","kai","puddle","gorbo","zip","pippop","sable","burrow","marlo","hoot","ember"]', 'req-b5-xxxx', 3);
+select is((select count(*)::integer from public.trophies t where t.player = pg_temp.id('0b') and t.trophy = 'trader-quest-hero'), 0,
+  'fourteen quests: no Star Quest Hero yet');
+select pg_temp.save('0b', 5, '["zuzu","sprocket","nettle","vex","kai","puddle","gorbo","zip","pippop","sable","burrow","marlo","hoot","ember","coralia"]', 'req-b6-xxxx', 3);
+select is((select count(*)::integer from public.trophies t where t.player = pg_temp.id('0b') and t.trophy = 'trader-quest-hero' and t.season = 3), 1,
+  'all fifteen in a season: the Star Quest Hero trophy');
+select ok(exists (select 1 from public.achievements a where a.player = pg_temp.id('0b') and a.achievement = 'trader-quest-hero'),
+  '... and the Star Quest Hero achievement');
+select is(public.trader_counts(pg_temp.id('0b')), '{"trader_quests": 5, "trader_quests_all": 10, "trader_quests_hero": 15}'::jsonb, 'Hero counts all fifteen');
 
 select * from finish();
 rollback;

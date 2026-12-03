@@ -25,7 +25,9 @@ vi.mock('./forge/loadViewer', () => ({ loadViewer: async () => null }));
 
 import { traderApi } from '../../data/trader';
 import { TraderGame } from './TraderGame';
-import { QuestDone, QuestLog } from './QuestsPanel';
+import { QuestDone, QuestLog, QuestsPanel } from './QuestsPanel';
+import { makeGalaxy } from '../../../shared/trader/galaxy';
+import { newGame, DEFAULT_SETTINGS } from '../../../shared/trader/server';
 import { FIRST_SET, QUESTS } from '../../../shared/trader/quests';
 import { SHIPS, WATER } from '../../../shared/trader/config';
 import { nameText } from '../../../shared/trader/system';
@@ -222,12 +224,13 @@ describe('The Star Forge (S.4)', () => {
     render(<QuestLog keepsakes={[...FIRST_SET]} />);
     expect(screen.getByText('🌟 Star Quest Master!')).toBeTruthy();
     expect(document.querySelectorAll('.stq-keep--got')).toHaveLength(5);
-    expect(screen.getAllByText('Not yet')).toHaveLength(5);
+    expect(screen.getAllByText('Not yet')).toHaveLength(10);
     expect(screen.queryByText(/Star Quest Legend/)).toBeNull();
     cleanup();
     // R.4: all ten keepsakes (the Rain-drop to the Treasure coin) and the Star Quest Legend line.
-    render(<QuestLog keepsakes={QUESTS.map((q) => q.id)} />);
+    render(<QuestLog keepsakes={QUESTS.slice(0, 10).map((q) => q.id)} />);
     expect(document.querySelectorAll('.stq-keep--got')).toHaveLength(10);
+    expect(screen.queryByText(/Star Quest Hero/)).toBeNull();
     for (const k of ['💧 Rain-drop', '🥄 Golden spoon', '🏆 Comet Cup', '🐾 Pet collar', '🪙 Treasure coin']) expect(screen.getByText(k)).toBeTruthy();
     expect(screen.getByText('💜 Star Quest Legend!')).toBeTruthy();
     cleanup();
@@ -241,6 +244,29 @@ describe('The Star Forge (S.4)', () => {
     expect(carryOn).not.toHaveBeenCalled();
     expect(screen.getByText('💜 Star Quest Legend!')).toBeTruthy();
     cleanup();
+    // Hero quests (quests 11 to 15): under their own heading; each one's checklist shows without maths of its own.
+    {
+      const g = makeGalaxy('hero-ui');
+      const t = newGame(g, 10, DEFAULT_SETTINGS).t;
+      const ten = QUESTS.slice(0, 10).map((q) => q.id);
+      const open = (id: string, extra = {}) => render(<QuestsPanel galaxy={g} t={t} quests={{ open: id, done: [], finished: ten, lastDay: 9, ...extra }} busy={false} onQuest={vi.fn()} onTab={vi.fn()} onShowMap={vi.fn()} />);
+      open('burrow', { crates: 31, moved: 10, carried: 0 });
+      expect(screen.getByText('🌟 Hero quests')).toBeTruthy();
+      expect(screen.getByText(/📦 10 of 31 moved/)).toBeTruthy();
+      cleanup();
+      open('marlo', { profit: 120, small: true });
+      expect(screen.getByText(/⚖️ 120 of 350 profit/)).toBeTruthy();
+      cleanup();
+      open('hoot');
+      expect(screen.getAllByText('The witness before will tell you where to go.')).toHaveLength(3);
+      cleanup();
+      open('coralia', { done: [0], float: t.location === 0 ? 1 : 0 });
+      expect(screen.getByText(/The float is waiting on/)).toBeTruthy();
+      cleanup();
+      render(<QuestLog keepsakes={QUESTS.map((q) => q.id)} />);
+      expect(screen.getByText('🌟 Star Quest Hero!')).toBeTruthy();
+      cleanup();
+    }
 
     // Lumi's trail (Q.4): Ranger Kai says the move from here, the chart doesn't ring the planet, and Show me lights it up.
     const saved = trial.data.game!;

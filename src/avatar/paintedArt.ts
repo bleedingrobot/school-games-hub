@@ -49,6 +49,7 @@ export const TROPHY_ART: Record<string, string> = {
   'trader-ring': 'star-ring',
   'trader-quest-master': 'star-quest-master',
   'trader-quest-legend': 'star-quest-legend',
+  'trader-quest-hero': 'star-quest-hero',
   'isles-keeper': 'keepers-medal',
   'training-shield': 'times-tables-shield',
   'quick-looks-gate': 'garden-gate',

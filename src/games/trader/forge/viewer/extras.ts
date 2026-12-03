@@ -158,14 +158,15 @@ void main(){ float r=length(vP.xz); float x=(r-uR)/uW; float f=exp(-x*x*3.0); fl
 }
 
 /** Comets on long loops, each with a dust tail and a blue gas tail pointing away from the sun. */
-export function comets(shared: Shared, d: SystemDesign, s: LevelSettings, planned: boolean): Part {
+export function comets(shared: Shared, d: SystemDesign, s: LevelSettings, planned: boolean, golden = false): Part {
   const g = new THREE.Group();
-  const count = d.comets!.count;
+  // The Golden Comet is one comet with a gold head and a gold-and-turquoise tail, on a loop the bought ones never use.
+  const count = golden ? 1 : d.comets!.count;
   const sys = systemRadius(d);
   const list: { head: THREE.Mesh; tails: THREE.Points; a: number; e: number; w: number; ph: number; incl: number; node: number; away: THREE.Vector3 }[] = [];
   const disposables: { dispose(): void }[] = [];
   const headGeo = new THREE.SphereGeometry(0.35, 12, 8);
-  const headMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 2.6, 2.8) });
+  const headMat = new THREE.MeshBasicMaterial({ color: golden ? new THREE.Color(3.2, 2.4, 0.7) : new THREE.Color(2.5, 2.6, 2.8) });
   disposables.push(headGeo, headMat);
   const per = Math.round(1400 * s.particles);
   for (let i = 0; i < count; i++) {
@@ -193,7 +194,7 @@ void main(){
 }`,
       fragmentShader: /* glsl */ `varying float vA; varying float vIon;
 void main(){ vec2 c=gl_PointCoord*2.0-1.0; float r=dot(c,c); if(r>1.0) discard;
-  vec3 col=vIon>0.5?vec3(0.35,0.65,1.6):vec3(1.3,1.15,0.9); gl_FragColor=vec4(col*exp(-r*3.0)*vA*0.6,1.0); ${FINISH} }`,
+  vec3 col=vIon>0.5?${golden ? 'vec3(0.3,1.5,1.3)' : 'vec3(0.35,0.65,1.6)'}:${golden ? 'vec3(1.8,1.3,0.35)' : 'vec3(1.3,1.15,0.9)'}; gl_FragColor=vec4(col*exp(-r*3.0)*vA*${golden ? '0.8' : '0.6'},1.0); ${FINISH} }`,
       uniforms: { uTime: shared.uTime, uAway: { value: away }, uLen: { value: 18 }, uScale: { value: s.pixelRatio } },
       transparent: true,
       depthWrite: false,
@@ -205,7 +206,8 @@ void main(){ vec2 c=gl_PointCoord*2.0-1.0; float r=dot(c,c); if(r>1.0) discard;
     const head = new THREE.Mesh(headGeo, headMat);
     head.add(tails);
     g.add(head);
-    list.push({ head, tails, a: sys * (0.55 + i * 0.12), e: 0.75 - i * 0.08, w: 0.05 / (1 + i * 0.4), ph: i * 2.1, incl: 0.25 + i * 0.3, node: i * 1.9, away });
+    const k = golden ? 3 : i;
+    list.push({ head, tails, a: sys * (0.55 + k * 0.12), e: 0.75 - k * 0.08, w: 0.05 / (1 + k * 0.4), ph: k * 2.1 + (golden ? 1 : 0), incl: 0.25 + k * 0.3, node: k * 1.9, away });
   }
   if (planned) asPlan(g, shared.uTime); // planned comets keep their white heads and tails, faded with the scan
   const sun = new THREE.Vector3();
