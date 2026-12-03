@@ -31,13 +31,12 @@ export interface StepMarkers {
   /** The ladder skill id (shared/maths/ladder.ts). */
   id: string;
   label: string;
-  /** Place on the ladder, 1 for the first step. */
+  /** Place on the ladder, 1 for the first step: worked out from the row's place in the JSON, never typed in. */
   rung: number;
   /** The year the curriculum data first teaches the step's content. */
   year: MarkerYear;
   /** False for a step that sits beside the ladder (asked only by a junior game or a teacher's focus). */
   onLadder: boolean;
-  facts: number;
   /** Teaching-sequence practice items the step's questions match. */
   curriculum: string[];
   markers: MarkerLink[];
@@ -49,7 +48,8 @@ export interface StepMarkers {
 
 export const MARKER_YEARS = data.years as MarkerYear[];
 export const PROGRESS_MARKERS = data.markers as ProgressMarker[];
-export const STEP_MARKERS = data.steps as StepMarkers[];
+// A new ladder skill is one new line in the JSON, in ladder order (the test checks the order): rungs follow from it.
+export const STEP_MARKERS: StepMarkers[] = (data.steps as Omit<StepMarkers, 'rung'>[]).map((s, i) => ({ ...s, rung: i + 1 }));
 
 /** Does this link count as evidence, or is it only "related"? */
 export const countsAsEvidence = (link: MarkerLink) => link.strength !== 'weak';
