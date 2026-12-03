@@ -1,12 +1,19 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { speak, stopSpeaking, useReadAloud } from './speech';
+import { bestVoice, speak, stopSpeaking, useReadAloud } from './speech';
 
 describe('useReadAloud default', () => {
   beforeEach(() => localStorage.clear());
 
   it('is off unless a game asks for on; a saved choice always wins; blocked sound waits for a tap', async () => {
     expect(renderHook(() => useReadAloud()).result.current.on).toBe(false);
+    // The device voice is the nicest English one there (James, 4 Dec 2026): Premium/Enhanced/Google/Natural first, Kiwi before
+    // American, never a novelty voice like Fred.
+    const v = (name: string, lang: string) => ({ name, lang });
+    expect(bestVoice([v('Fred', 'en-US'), v('Albert', 'en-US'), v('Thomas', 'fr-FR')])).toBeNull();
+    expect(bestVoice([v('Fred', 'en-US'), v('Samantha', 'en-US'), v('Karen (Premium)', 'en-AU')])?.name).toBe('Karen (Premium)');
+    expect(bestVoice([v('Microsoft David', 'en-US'), v('Google UK English Female', 'en-GB')])?.name).toBe('Google UK English Female');
+    expect(bestVoice([v('Samantha', 'en-US'), v('Catherine', 'en-AU')])?.name).toBe('Catherine');
     expect(renderHook(() => useReadAloud({ defaultOn: true })).result.current.on).toBe(true);
     localStorage.setItem('sgh-read-aloud', 'false');
     expect(renderHook(() => useReadAloud({ defaultOn: true })).result.current.on).toBe(false);
