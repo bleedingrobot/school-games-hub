@@ -86,7 +86,20 @@ picks a long list. Year 2 pupils below these meet them as their current skill in
 
 ## 5. James's choices
 
-Picks page: https://claude.ai/artifact/CWf1DKFZDNLhto1dQ64s5t (source `picker.html` here, collection `picks`, doc id = skill id, fields `choice`, `comment`).
+Picks page: https://claude.ai/artifact/CWf1DKFZDNLhto1dQ64s5t (source `picker.html` here, collection `picks`, doc id = skill id,
+fields `choice`, `comment`). Picks 4 Dec 2026 6:45 am NZ:
+
+- **Yes (15):** add-three, add-tens-ones, numbers-120, compare-120, say-numbers, odd-even-120, missing-20, coins-notes,
+  clock-quarters, months-seasons, story-20, name-fractions, fraction-compare-small, half-quarter-of, shape-names-y2
+- **Comment, no tap (2):** repeat-pattern, time-units-y2 (read as yes with the comments below)
+- **No:** none
+
+His comments (build to these):
+- add-three: "make sure two are a bond to 10 or all three add to less than 10"
+- add-tens-ones, fraction-compare-small, shape-names-y2, time-units-y2: "Good help" (Help me matters)
+- half-quarter-of: "Huge help needed" (picture-first Help me: the group drawn and split)
+- repeat-pattern: "10 is too far, just do last one plus 2 or 3" (ask the next item, or 2 or 3 past the end; no 10th)
+- story-20: "Keep the numbers tidy, 10s and 5s" (read as: tidy numbers, adding tens and fives)
 
 ## 6. Built
 
