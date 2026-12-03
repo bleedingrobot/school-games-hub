@@ -191,6 +191,23 @@
   }
 }
 
+.question__hear {
+  align-self: center;
+  margin: 2px auto 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--q-soft) 14%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.question__hear:focus-visible {
+  outline: 3px solid #f5b800;
+}
+
 .question__untimed {
   margin: 0;
   color: var(--q-soft);

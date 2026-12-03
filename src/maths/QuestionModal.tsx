@@ -26,6 +26,8 @@ import { ScribblePad } from './ScribblePad';
 import { FeedbackPanel } from './FeedbackPanel';
 import { TimingClock, type Timing } from './TimingClock';
 import { useFeedbackSink } from './questionFeedback';
+import { choiceLines, questionLine } from './readAloud';
+import { canSpeak, speak, stopSpeaking } from '../speech';
 import './maths.css';
 
 /** How long the feedback shows, in milliseconds. */
@@ -541,6 +543,23 @@ export function QuestionModal({
     const t = window.setTimeout(() => setCue(null), CUE_MS);
     return () => window.clearTimeout(t);
   }, [timing, question.id]);
+  // "Hear it" (James, 4 Dec 2026): the device's own voice reads the question, then the choices when they are words.
+  const voice = useMemo(() => canSpeak(), []);
+  const heard = useRef(false);
+  const hearIt = () => {
+    heard.current = true;
+    const lines = [questionLine(question), ...choiceLines(question)];
+    const from = (i: number): void => speak(lines[i], undefined, i < lines.length - 1 ? () => from(i + 1) : undefined);
+    from(0);
+  };
+  // Stops only its own reading, so a game's voice line is never cut off.
+  useEffect(
+    () => () => {
+      if (heard.current) stopSpeaking();
+      heard.current = false;
+    },
+    [question.id],
+  );
   const help = helpKind(question);
   // "Less than 90° is ?": the picture names must not come with the same words as the clue.
   const clueQuestion = /^(Between|Less|More|Exactly)/.test(question.parts[0] ?? '') && /kind of angle/i.test(question.prompt ?? '');
@@ -902,6 +921,11 @@ export function QuestionModal({
               ))}
             </p>
           </>
+        )}
+        {voice && !result && (
+          <button type="button" className="question__hear" onClick={hearIt} aria-label="Hear the question">
+            <span aria-hidden="true">🔊</span> Hear it
+          </button>
         )}
         {untimed && secondsLeft === null && !result && <p className="question__untimed">🐢 Speed doesn't matter for this question, take your time.</p>}
         {secondsLeft !== null && !result && (

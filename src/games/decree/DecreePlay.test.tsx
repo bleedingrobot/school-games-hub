@@ -7,7 +7,7 @@ import { DecreePlay } from './DecreePlay';
 import { createTrialBackend } from './trialBackend';
 
 const said = vi.hoisted(() => [] as string[]);
-vi.mock('../../speech', () => ({ speak: (text: string) => said.push(text), stopSpeaking: () => {} }));
+vi.mock('../../speech', () => ({ speak: (text: string) => said.push(text), stopSpeaking: () => {}, canSpeak: () => false }));
 
 // Royal Decree's screen tests (2 of the game's 8: one plays, with the tutorial and then without, one checks the looks).
 
