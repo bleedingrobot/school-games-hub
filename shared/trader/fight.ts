@@ -15,12 +15,16 @@ import {
   SHIELD_UP_CUT_PCT,
   SHIPS,
   START_CREDITS,
+  WANTED_BOUNTY_MULT,
   WEAPONS,
   WRONG_SHOT_PCT,
 } from './config';
+import { nextShot, shotDamage } from './flight';
 import { setCargo, type Trader } from './state';
 
 export type FightAction = 'charge' | 'shield' | 'flee';
+/** Gear-shop specials used in a fight (F.5). The Laser capacitor is never used up. */
+export type FightItem = 'missile' | 'emp' | 'decoy';
 /** 'knocked': a gentle loss in a quest fight (Commander Vex's pirates): the ship is knocked about, nothing is taken. */
 export type FightOutcome = 'going' | 'won' | 'fled' | 'robbed' | 'destroyed' | 'knocked';
 
@@ -40,6 +44,23 @@ export interface Fight {
   lent?: number;
   /** A quest fight: losing takes nothing and never wrecks the ship (outcome 'knocked'). */
   gentle?: boolean;
+  /**
+   * Banked laser charges (F.2), in the order they were gained: 100 for a right answer, WRONG_SHOT_PCT for a wrong one. The
+   * turn-based fight spends them from the front; a dogfight's beams use them in order. Missing: none.
+   */
+  bank?: number[];
+  /** The round of the last perfect shield block: one is allowed at most every other round. */
+  perfectAt?: number;
+  /** A right answer in the flee chase cut it short (F.4). */
+  boost?: boolean;
+  /** Gear-shop specials used in this fight (one each). */
+  used?: FightItem[];
+  /** A Decoy is out: it takes the pirate's next shot (turn-based). */
+  decoy?: boolean;
+  /** Rust-Beard's quest fight, in three phases (F.6). */
+  boss?: 'rustbeard';
+  /** A pirate from the bounty board (F.6): their id, for the bounty. */
+  wanted?: string;
 }
 
 export const laserPower = (t: Trader): number => t.weapons.reduce((a, w) => a + WEAPONS[w].power, 0);
@@ -54,8 +75,12 @@ export function startFight(t: Trader, tier: number, seed: string, quest?: { lent
   return quest ? { ...fight, lent: quest.lent, gentle: true } : fight;
 }
 
-/** Play one round. `right` says whether the maths check for a laser round was answered correctly. */
-export function fightRound(t: Trader, fight: Fight, action: FightAction, right: boolean): Fight {
+/**
+ * Play one round. `right` says whether the maths check for a laser round was answered correctly; a banked charge, if
+ * there is one, is spent instead. `perfect`: the shield was raised right on time (all of the shot blocked, at most every
+ * other round).
+ */
+export function fightRound(t: Trader, fight: Fight, action: FightAction, right: boolean, perfect = false): Fight {
   if (fight.outcome !== 'going') return fight;
   const random = seededRandom(`trader-fight:${fight.seed}:${fight.round}`);
   const pirate = PIRATE_TIERS[fight.tier];
@@ -76,12 +101,15 @@ export function fightRound(t: Trader, fight: Fight, action: FightAction, right: 
       next.log.push('Your ship has no lasers.');
     } else {
       const full = power * LASER_DAMAGE_MULT;
-      const shot = right ? full : Math.floor((full * WRONG_SHOT_PCT) / 100);
+      const banked = fight.bank?.length ? fight.bank[0] : null;
+      if (banked !== null) next.bank = fight.bank!.slice(1);
+      const pct = banked ?? (right ? 100 : WRONG_SHOT_PCT);
+      const shot = Math.floor((full * pct) / 100);
       // Their shield soaks up the shot first.
       const soaked = Math.min(next.pirateShield, shot);
       next.pirateShield -= soaked;
       next.pirateHull -= shot - soaked;
-      next.log.push(right ? 'Full-power shot!' : 'A weak shot. The lasers were not fully charged.');
+      next.log.push(pct >= 100 ? (banked !== null ? 'A banked charge: full-power shot!' : 'Full-power shot!') : 'A weak shot. The lasers were not fully charged.');
       if (next.pirateHull <= 0) {
         next.pirateHull = 0;
         next.outcome = 'won';
@@ -91,14 +119,25 @@ export function fightRound(t: Trader, fight: Fight, action: FightAction, right: 
     }
   }
 
-  // Their shot back: 50 to 100 percent of their power, cut in half if you raised the shields.
+  // Their shot back: 50 to 100 percent of their power, made big or triple as the pirate glowed (F.2), cut in half if you
+  // raised the shields, all blocked by a perfect block or a Decoy.
+  const shot = nextShot(fight);
   let hit = Math.floor((pirate.power * PIRATE_DAMAGE_PCT * (50 + Math.floor(random() * 51))) / 10_000);
-  hit = Math.max(1, hit);
+  hit = shotDamage(shot, Math.max(1, hit));
   if (action === 'shield') hit = Math.floor((hit * (100 - SHIELD_UP_CUT_PCT)) / 100);
+  if (action === 'shield' && perfect && (fight.perfectAt === undefined || fight.round - fight.perfectAt >= 2)) {
+    hit = 0;
+    next.perfectAt = fight.round;
+    next.log.push('PERFECT BLOCK!');
+  } else if (fight.decoy) {
+    hit = 0;
+    next.decoy = false;
+    next.log.push('The Decoy took their shot!');
+  }
   const soaked = Math.min(next.shield, hit);
   next.shield -= soaked;
   next.hull -= hit - soaked;
-  next.log.push(`They hit you for ${hit}.`);
+  if (hit > 0) next.log.push(shot === 'big' ? `A big shot! They hit you for ${hit}.` : shot === 'triple' ? `A triple shot! They hit you for ${hit}.` : `They hit you for ${hit}.`);
   if (next.hull <= 0 && fight.gentle) {
     next.hull = 0;
     next.outcome = 'knocked';
@@ -122,14 +161,48 @@ export function fightRound(t: Trader, fight: Fight, action: FightAction, right: 
 }
 
 /**
+ * A Gear-shop special, used in the turn-based fight (F.5). It takes no round: a Lock-on missile hits for half a full shot
+ * (it can't miss), an EMP pulse knocks their shield to 0, a Decoy takes their next shot. Null if it can't be used.
+ */
+export function useItem(t: Trader, fight: Fight, item: FightItem): Fight | null {
+  if (fight.outcome !== 'going' || !(t.specials ?? []).includes(item) || (fight.used ?? []).includes(item)) return null;
+  const next: Fight = { ...fight, used: [...(fight.used ?? []), item], log: [] };
+  if (item === 'missile') {
+    const power = fightPower(t, fight);
+    if (power <= 0) return null;
+    const shot = Math.floor((power * LASER_DAMAGE_MULT) / 2);
+    const soaked = Math.min(next.pirateShield, shot);
+    next.pirateShield -= soaked;
+    next.pirateHull = Math.max(0, next.pirateHull - (shot - soaked));
+    next.log.push(`Lock-on missile! It hit for ${shot}.`);
+    if (next.pirateHull <= 0) {
+      next.outcome = 'won';
+      next.log.push('The pirates are beaten!');
+    }
+  } else if (item === 'emp') {
+    next.pirateShield = 0;
+    next.log.push('EMP pulse! Their shield is down.');
+  } else {
+    next.decoy = true;
+    next.log.push('Decoy out! It will take their next shot.');
+  }
+  return next;
+}
+
+/** Gear-shop specials used in a fight are gone afterwards (the Laser capacitor is kept). */
+export const afterItems = (t: Trader, fight: Fight): Trader =>
+  fight.used?.length ? { ...t, specials: (t.specials ?? []).filter((s) => !(fight.used as string[]).includes(s)) } : t;
+
+/**
  * After a fight: bounty for a win, cargo lost for a robbery, a new Flea after a wreck (money kept, nothing lost forever).
  * A gentle quest loss ('knocked') only leaves the hull knocked about.
  */
 export function settleFight(t: Trader, fight: Fight): Trader {
-  const state: Trader = { ...t, cargo: [...t.cargo], weapons: [...t.weapons], shields: [...t.shields], hull: Math.max(1, fight.hull) };
+  const state: Trader = { ...afterItems(t, fight), cargo: [...t.cargo], weapons: [...t.weapons], shields: [...t.shields], hull: Math.max(1, fight.hull) };
   switch (fight.outcome) {
     case 'won':
-      state.credits += PIRATE_TIERS[fight.tier].bounty;
+      // A wanted pirate from the bounty board pays WANTED_BOUNTY_MULT times their tier's bounty (F.6).
+      state.credits += PIRATE_TIERS[fight.tier].bounty * (fight.wanted ? WANTED_BOUNTY_MULT : 1);
       break;
     case 'robbed':
       state.cargo.forEach((q, good) => setCargo(state, good, q - Math.floor((q * PIRATE_LOOT_PCT) / 100)));
@@ -143,6 +216,7 @@ export function settleFight(t: Trader, fight: Fight): Trader {
       state.shields = [];
       state.pods = 0;
       state.tank = 0;
+      delete state.specials;
       state.fuel = SHIPS[0].fuelTank;
       state.credits = Math.max(state.credits, START_CREDITS);
       break;

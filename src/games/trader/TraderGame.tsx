@@ -11,8 +11,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTraderKeys } from './keys';
 import { useSound } from '../../sound';
 import { playSound } from '../sounds';
-import { ASK_EVERY, BIG_TRADE_CREDITS, GOVERNMENTS, MOON_PRICE, PIRATE_TIERS, SHIPS } from '../../../shared/trader/config';
-import type { FightAction } from '../../../shared/trader/fight';
+import { ASK_EVERY, BIG_TRADE_CREDITS, GOODS, GOVERNMENTS, MOON_PRICE, PIRATE_TIERS, SHIPS } from '../../../shared/trader/config';
+import type { FightAction, FightItem } from '../../../shared/trader/fight';
+import { bankSize, chasePlan, dogfightPlan, junkRun, junkSeed, type LiveReport } from '../../../shared/trader/flight';
+import { wantedById } from '../../../shared/trader/bounty';
+import { Dogfight, JunkRun } from './flight';
+import { BountyBoard } from './BountyBoard';
 import { coordText, makeGalaxy, type Galaxy } from '../../../shared/trader/galaxy';
 import type { NewsItem } from '../../../shared/trader/news';
 import { schoolPushes } from '../../../shared/trader/priceGuide';
@@ -20,13 +24,13 @@ import { runPlan } from '../../../shared/trader/plan';
 import { HoldView } from './HoldView';
 import { applyBatch, type Action, type Game, type Mark, type Settings } from '../../../shared/trader/server';
 import { emptyDesign, type SystemDesign } from '../../../shared/trader/system';
-import { type ApiResult, type Loaded, type MoveReply, type TraderApi } from '../../data/trader';
+import { type ApiResult, type JunkGates, type Loaded, type MoveReply, type TraderApi } from '../../data/trader';
 import { useAsk } from './Ask';
 import { CaptainFace, CaptainPicker } from './Captain';
 import { StoryBook, useStoryOnce } from '../../kit';
 import { OPENING, questClips, questStoryPart } from './stories';
 import { DealPanel, FightPanel, JunkPanel, SummaryPanel } from './Encounter';
-import { fightPower, laserPower } from '../../../shared/trader/fight';
+import { fightPower, laserPower, shieldPower as shieldPowerOf } from '../../../shared/trader/fight';
 import { hasShipyard, holdsOf, tankOf, usedHolds } from '../../../shared/trader/state';
 import { allPrices, borrowSure, fightAdvice, loanNotNeeded, nextUpgrade, starterTrade, tradeIdeas, tripSummary, upgradeGain } from './coach/advice';
 import { BoltFace, CoachBar, lightUp } from './coach/CoachBar';
@@ -52,7 +56,7 @@ import { clueNow, witnessLine, doableHere, leftBehind, nextStop, pirateHere, que
 import { BossBanner, RaceMoment, type RaceMomentKind } from './QuestFx';
 import { FIRST_SET, FLOAT_JUMP, HERO_SET, jobIndex, openQuestOf, openQuestView, QUESTS, questById } from '../../../shared/trader/quests';
 import { UNLIMITED_LABEL } from '../../../shared/unlimited';
-import { COACH_NAME } from './text';
+import { COACH_NAME, PIRATE_NAMES } from './text';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import './trader.css';
@@ -101,6 +105,13 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const planOnly = useRef(new WeakSet<Action>());
   const [fightLog, setFightLog] = useState<string[]>([]);
   const [fightBusy, setFightBusy] = useState(false);
+  /** A junk run's answer gates, as the server sent them (F.1). */
+  const [gates, setGates] = useState<JunkGates>([]);
+  /** Storing laser charges before a fight (F.2): the questions are being asked. */
+  const [charging, setCharging] = useState(false);
+  /** The game version for flying moves that follow each other quickly (gates, top-ups), kept from each reply. */
+  const flyVersion = useRef(0);
+  const flyChain = useRef<Promise<unknown>>(Promise.resolve());
   const [news, setNews] = useState<NewsItem[]>([]);
   const [prices, setPrices] = useState<[number, number, number][]>([]);
   const pushes = useMemo(() => schoolPushes(prices), [prices]);
@@ -133,11 +144,13 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   latest.current = { loaded, queue };
   const { ask, modal, asking } = useAsk();
   const lessMotion = wantsLessMotion(prefs);
+  const autopilot = prefs.autopilot === true;
 
   const reload = useCallback(async () => {
     const r = await api.load();
     if (r.ok) {
       setLoaded(r.value);
+      setGates(r.value.gates ?? []);
       setNews(r.value.news ?? []);
       setPrices(r.value.prices ?? []);
       setQueue([]);
@@ -279,6 +292,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   function settle(r: ApiResult<MoveReply>): ApiResult<MoveReply> {
     if (r.ok) {
       setLoaded((L) => (L ? { ...L, game: r.value.game, version: r.value.version } : L));
+      flyVersion.current = r.value.version;
+      if (r.value.gates) setGates(r.value.gates);
       if (r.value.news) setNews(r.value.news);
       if (r.value.prices) setPrices(r.value.prices);
       setQueue([]);
@@ -437,7 +452,10 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       setPhase({ k: 'after', tip: 'customs', title: 'Customs patrol! 🛃', lines: [`They found banned goods and took ${r.value.customs.taken}. Fine: ${cr(r.value.customs.fine)}.`, 'Check what a planet bans on the star chart before you buy.'] });
     } else {
       setPhase({ k: 'planet' });
-      if (r.value.fight) setFightLog(['They are coming right at you!']);
+      if (r.value.game.pending?.kind === 'fight') {
+        setFightLog(['They are coming right at you!']);
+        void chargeUp(r.value.game);
+      }
       if (skipped) setNote(leftBehind(skipped.quest, skipped.step, skipped.planet));
       // Queen Coralia's float: it only jumps FLOAT_JUMP, so a longer jump leaves it behind.
       if (r.value.float === 'left') setNote(`🎠 That jump was too far for the Queen's float (it can only jump ${FLOAT_JUMP}). It's waiting where you left it: go back for it.`);
@@ -447,6 +465,20 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     lock.current = false;
   }
 
+  /** Flying moves go to the server one after another, each from the version the last one made. */
+  function inOrder<T>(job: (version: number) => Promise<T>): Promise<T> {
+    const run = flyChain.current.then(() => job(flyVersion.current || latest.current.loaded?.version || 0));
+    flyChain.current = run.catch(() => undefined);
+    return run;
+  }
+
+  const setAutopilot = (on: boolean) => {
+    const p = { ...prefs, autopilot: on };
+    setPrefs(p);
+    savePrefs(p);
+  };
+
+  /** Bolt flies the junk the old way: one question, right steers safely, wrong is a bump. */
   async function steer() {
     if (!loaded || lock.current) return;
     lock.current = true;
@@ -476,14 +508,129 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     lock.current = false;
   }
 
-  async function fightAct(move: FightAction) {
+  /** A junk run's gate (F.1): the number flown through goes to the server, which marks it. The run doesn't wait. */
+  function junkGate(index: number, value: number, ms: number): Promise<{ right: boolean; answer: number } | null> {
+    const start = latest.current.loaded?.game.asked ?? 0;
+    const slot = gates.find((g) => g.slot === start + index)?.slot ?? start + index;
+    return inOrder(async (version) => {
+      const r = settle(await api.junk(version, { slot, value, ms }, { kind: 'gate' }));
+      const a = r.ok ? r.value.answers[0] : undefined;
+      return a ? { right: a.right, answer: a.answer } : null;
+    });
+  }
+
+  async function junkDone(result: { bumps: number; crates: number }) {
+    const r = await inOrder((version) => api.junk(version, undefined, { kind: 'finish', bumps: result.bumps, crates: result.crates }));
+    settle(r);
+    if (!r.ok || !r.value.junk) return;
+    const j = r.value.junk;
+    const lines = [(j.hullLost ?? 0) === 0 ? 'Not a scratch on the hull!' : `The hull took ${j.hullLost} damage. Mend it at a shipyard if you need to.`];
+    if (j.crates) lines.push(`Salvage: +${j.crates} ${GOODS[j.good ?? 0]} in the hold.`);
+    setPhase({ k: 'after', title: (j.hullLost ?? 0) === 0 ? 'Through the junk! 🚀' : 'Through the junk, with bumps 🪨', lines });
+  }
+
+  /** The question for the next flying move, from the server's own count (the screen's copy can lag a reply behind). */
+  const questionAt = (asked: number) => (loaded && loaded.settings.maths ? loaded.questions[asked] ?? null : null);
+
+  /**
+   * Charging the lasers before a fight (F.2): up to the store's size, each answer stores a charge (wrong is a half
+   * charge). Skipping stops it. Maths off or no lasers: nothing to ask.
+   */
+  async function chargeUp(game0: Game) {
+    if (!loaded?.settings.maths || game0.pending?.kind !== 'fight' || fightPower(game0.t, game0.pending.fight) <= 0) return;
+    setCharging(true);
+    let asked = game0.asked;
+    const size = bankSize(game0.t);
+    for (let i = 0; i < size; i++) {
+      const question = questionAt(asked);
+      if (!question) break;
+      const outcome = await ask(question, `Charging the lasers… (${i + 1} of ${size})`, 'Each right answer stores a full laser charge for the fight. Wrong stores a half charge.', async (value, ms) => {
+        const r = await inOrder(async (version) => settle(await api.fight(version, 'bank', { slot: question.slot, value, ms })));
+        if (!r.ok) throw new Error(r.message);
+        asked = r.value.game.asked;
+        const a = r.value.answers[0];
+        if (soundOn) playSound('cosmic');
+        return { right: a?.right === true, answer: a?.answer ?? 0 };
+      });
+      if (outcome === 'skipped') break;
+    }
+    setCharging(false);
+  }
+
+  /** A dogfight top-up (F.3) at a wave break: a right answer is a full charge, wrong a half. Null: skipped. */
+  async function topUp(): Promise<number | null> {
+    const g = latest.current.loaded?.game;
+    if (!loaded || !g) return null;
+    if (!loaded.settings.maths) return 100;
+    const question = questionAt(g.asked);
+    if (!question) return null;
+    let added: number | null = null;
+    await ask(question, 'Top up a laser charge', 'The fight is in slow motion. Right is a full charge, wrong is half.', async (value, ms) => {
+      const r = await inOrder(async (version) => settle(await api.fight(version, 'bank', { slot: question.slot, value, ms })));
+      if (!r.ok) throw new Error(r.message);
+      const a = r.value.answers[0];
+      added = a?.right ? 100 : 50;
+      return { right: a?.right === true, answer: a?.answer ?? 0 };
+    });
+    return added;
+  }
+
+  /** The chase boost (F.4): a right answer cuts the chase short. Maths off: always a boost. */
+  async function boost(): Promise<boolean> {
+    const g = latest.current.loaded?.game;
+    if (!loaded || !g) return false;
+    if (!loaded.settings.maths) {
+      const r = await inOrder(async (version) => settle(await api.fight(version, 'boost')));
+      return r.ok;
+    }
+    const question = questionAt(g.asked);
+    if (!question) return false;
+    let right = false;
+    await ask(question, 'Boost to the warp gate!', 'Right answer: a speed boost and a shorter chase.', async (value, ms) => {
+      const r = await inOrder(async (version) => settle(await api.fight(version, 'boost', { slot: question.slot, value, ms })));
+      if (!r.ok) throw new Error(r.message);
+      const a = r.value.answers[0];
+      right = a?.right === true;
+      return { right, answer: a?.answer ?? 0 };
+    });
+    return right;
+  }
+
+  /** The end of a dogfight (F.3, F.4): the report goes to the server, which works out what really happened. */
+  async function liveDone(report: LiveReport) {
+    const before = latest.current.loaded?.game;
+    if (!before || before.pending?.kind !== 'fight') return;
+    const pend = before.pending;
+    setFightBusy(true);
+    const r = settle(await inOrder((version) => api.fight(version, 'live', undefined, { report })));
+    setFightBusy(false);
+    if (r.ok && r.value.fight) fightOver(r.value, pend, before);
+  }
+
+  async function fightItem(item: FightItem) {
+    if (!loaded || !game || game.pending?.kind !== 'fight' || lock.current) return;
+    lock.current = true;
+    setFightBusy(true);
+    const before = game.pending;
+    const r = settle(await api.fight(loaded.version, item));
+    if (r.ok && r.value.fight) {
+      if (soundOn) playSound(item === 'missile' ? 'zap' : item === 'emp' ? 'flash' : 'item');
+      if (r.value.fight.over) fightOver(r.value, before, game);
+      else setFightLog(r.value.fight.fight.log);
+    }
+    setFightBusy(false);
+    lock.current = false;
+  }
+
+  async function fightAct(move: FightAction, perfect = false) {
     if (!loaded || !game || game.pending?.kind !== 'fight' || lock.current) return;
     lock.current = true;
     setFightBusy(true);
     const before = game.pending;
     const version = loaded.version;
     let result: ApiResult<MoveReply> | null = null;
-    const question = move === 'charge' ? nextQuestion() : null;
+    // A banked charge (F.2) fires with no question.
+    const question = move === 'charge' && !before.fight.bank?.length ? nextQuestion() : null;
     if (question) {
       const outcome = await ask(question, 'Charge the lasers', 'A right answer is a full-power shot. Wrong is half power.', async (value, ms) => {
         const r = await api.fight(version, 'charge', { slot: question.slot, value, ms });
@@ -493,7 +640,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         return { right: a?.right === true, answer: a?.answer ?? 0 };
       });
       if (outcome === 'skipped') result = await api.fight(version, 'charge');
-    } else result = await api.fight(version, move);
+    } else result = await api.fight(version, move, undefined, perfect ? { perfect: true } : undefined);
     const r = result as ApiResult<MoveReply> | null;
     if (!r || !r.ok || !r.value.fight) {
       if (r && !r.ok) {
@@ -508,10 +655,11 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     const tier = r.value.fight.tier;
     const v = view.current;
     const cur = game.t;
+    if (next.log.includes('PERFECT BLOCK!') && soundOn) playSound('badge');
     if (v) {
       if (move === 'shield') v.raiseShields(true);
       const answered = r.value.answers[0];
-      const weak = move === 'charge' && question !== null && answered?.right !== true;
+      const weak = move === 'charge' && ((question !== null && answered?.right !== true) || (question === null && (before.fight.bank?.[0] ?? 100) < 100));
       if (move === 'charge') {
         await v.shoot('you', { weak });
         v.setHull('pirate', next.pirateHull / PIRATE_TIERS[tier].hull);
@@ -527,29 +675,36 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       v.raiseShields(false);
     }
     settle(r);
-    if (!r.value.fight.over) {
-      setFightLog(next.log);
-    } else {
-      const lines = [...next.log];
-      if (next.outcome === 'won') lines.push(`You earned a bounty of ${cr(PIRATE_TIERS[tier].bounty)}.`);
-      if (next.outcome === 'robbed') lines.push('Some of your cargo is gone, but you still have your ship and your credits.');
-      if (next.outcome === 'destroyed') lines.push('You lost your cargo and your ship, but you kept your credits. A free Flea is waiting for you.');
-      if (next.outcome === 'knocked') lines.push('Fix your hull at a shipyard if you need to, then fight them again from the Trade screen.');
-      const questWho = before.quest !== undefined && game.quests?.open ? questById(game.quests.open)?.giver : undefined;
-      if (next.outcome === 'won' && questWho) lines.push(`✓ Ticked off for ${questWho} on the Quests screen.`);
-      // Queen Coralia's parade: the next wave comes straight in (the server has started it), or a loss starts the waves again.
-      const nextWave = r.value.game.pending?.kind === 'fight' && r.value.game.pending.quest !== undefined;
-      if (nextWave) lines.push(`⚔️ Here comes the next pirate! The Queen's crew patched your hull. Wave ${(r.value.game.pending as { quest: number }).quest - 1} of 3.`);
-      else if (next.outcome !== 'won' && before.quest !== undefined && game.quests?.open === 'coralia') lines.push('The parade pirates are back to full strength: beat all three in a row to save the parade.');
-      setPhase({
-        k: 'after',
-        ...(next.outcome === 'destroyed' ? { tip: 'wrecked' as const } : next.outcome === 'robbed' ? { tip: 'robbed' as const } : {}),
-        title: next.outcome === 'won' ? (before.quest !== undefined && tier === 2 && game.quests?.open === 'sable' ? 'You beat Rust-Beard! 🏴‍☠️🎉' : 'You beat the pirates! 🎉') : next.outcome === 'fled' ? 'You got away! 💨' : next.outcome === 'destroyed' ? 'Escape pod! 🛟' : next.outcome === 'knocked' ? 'Knocked about, but nothing taken' : 'The pirates took some cargo',
-        lines,
-      });
-    }
+    if (!r.value.fight.over) setFightLog(next.log);
+    else fightOver(r.value, before, game);
     setFightBusy(false);
     lock.current = false;
+  }
+
+  /** A fight has ended: the summary, with the bounty, a quest tick, the next parade wave or a wanted pirate caught. */
+  function fightOver(reply: MoveReply, before: Extract<NonNullable<Game['pending']>, { kind: 'fight' }>, game: Game) {
+    const next = reply.fight!.fight;
+    const tier = reply.fight!.tier;
+    const lines = [...next.log];
+    const wanted = wantedById(before.fight.wanted);
+    if (next.outcome === 'won' && wanted) lines.push(`🎯 You caught ${wanted.name}! Wanted bounty: ${cr(PIRATE_TIERS[tier].bounty * 3)}.`);
+    else if (next.outcome === 'won') lines.push(`You earned a bounty of ${cr(PIRATE_TIERS[tier].bounty)}.`);
+    if (next.outcome === 'robbed') lines.push('Some of your cargo is gone, but you still have your ship and your credits.');
+    if (next.outcome === 'destroyed') lines.push('You lost your cargo and your ship, but you kept your credits. A free Flea is waiting for you.');
+    if (next.outcome === 'knocked') lines.push('Fix your hull at a shipyard if you need to, then fight them again from the Trade screen.');
+    const questWho = before.quest !== undefined && game.quests?.open ? questById(game.quests.open)?.giver : undefined;
+    if (next.outcome === 'won' && questWho) lines.push(`✓ Ticked off for ${questWho} on the Quests screen.`);
+    // Queen Coralia's parade: the next wave comes straight in (the server has started it), or a loss starts the waves again.
+    const nextWave = reply.game.pending?.kind === 'fight' && reply.game.pending.quest !== undefined;
+    if (nextWave) lines.push(`⚔️ Here comes the next pirate! The Queen's crew patched your hull. Wave ${(reply.game.pending as { quest: number }).quest - 1} of 3.`);
+    else if (next.outcome !== 'won' && before.quest !== undefined && game.quests?.open === 'coralia') lines.push('The parade pirates are back to full strength: beat all three in a row to save the parade.');
+    if (nextWave) void chargeUp(reply.game);
+    setPhase({
+      k: 'after',
+      ...(next.outcome === 'destroyed' ? { tip: 'wrecked' as const } : next.outcome === 'robbed' ? { tip: 'robbed' as const } : {}),
+      title: next.outcome === 'won' ? (before.fight.boss === 'rustbeard' ? 'You beat Rust-Beard! 🏴‍☠️🎉' : wanted ? `${wanted.name} caught! 🎯` : 'You beat the pirates! 🎉') : next.outcome === 'fled' ? 'You got away! 💨' : next.outcome === 'destroyed' ? 'Escape pod! 🛟' : next.outcome === 'knocked' ? 'Knocked about, but nothing taken' : 'The pirates took some cargo',
+      lines,
+    });
   }
 
   async function deal(take: boolean) {
@@ -599,6 +754,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       else if (ticked(0)) setRaceFx('start');
     }
     if (!r.ok) setNote(r.message);
+    else if (a?.type === 'quest-fight' && r.value.game.pending?.kind === 'fight') void chargeUp(r.value.game);
     // The reward is the server's: the last two pages play, then the Quest complete moment shows what it paid.
     else if (r.value.quest) {
       const { finished: id, reward, points } = r.value.quest;
@@ -683,6 +839,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const stops = tip && galaxy && t && loaded ? tipStops(tip.id, { galaxy, t, jumpsPerDay: loaded.settings.jumpsPerDay, news, forge: forgeOn }) : [];
   const tipStop = tip ? stops[tip.stop] ?? null : null;
   const closeTip = useCallback(() => setTip(null), []);
+  // A junk run or dogfight on screen (F.1, F.3): the scene fills the panel side. It starts once Bolt's tip is closed.
+  const flying = phase.k === 'planet' && !autopilot && (pending?.kind === 'junk' || (pending?.kind === 'fight' && pending.fight.round === 0 && !charging));
   const tipCard = tip && tipStop && !asking
     ? <TipCard stop={tipStop} n={tip.stop} of={stops.length} inline={phase.k !== 'planet' || !!pending} onNext={() => setTip({ ...tip, stop: tip.stop + 1 })} onClose={closeTip} />
     : null;
@@ -725,6 +883,19 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const marketAfter = marketRun?.ok ? marketRun.out.state : null;
   const playing = phase.k !== 'title';
   const panelBusy = busy || asking || phase.k === 'warp';
+  // A junk run's gates: the question and the numbers on its arches for each gate, slot by slot from the next question.
+  const runGates = useMemo(() => {
+    if (!loaded || !game || game.pending?.kind !== 'junk') return [];
+    const start = game.asked - (game.pending.rights?.length ?? 0);
+    const out: { question: NonNullable<ReturnType<typeof questionAt>>; options: number[] }[] = [];
+    for (let i = 0; i < 3; i++) {
+      const g = gates.find((x) => x.slot === start + i);
+      const q = loaded.questions[start + i];
+      if (!g || !q) break;
+      out.push({ question: q, options: g.options });
+    }
+    return out;
+  }, [loaded?.questions, gates, game?.pending?.kind, t?.jumpNo]); // eslint-disable-line react-hooks/exhaustive-deps
   const opening = useStoryOnce(OPENING.id, phase.k === 'title' && !!game && !loaded?.seasonChoice);
   const storyOpen = opening.open || storyAgain || !!questStory;
   const questBook = questStory ? questStoryPart(questStory.id, questStory.part) : null;
@@ -733,7 +904,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const label = here && t && galaxy ? `${here.name}, a ${GOVERNMENTS[here.government].name.toLowerCase()} world. Your ${SHIPS[t.ship].name} is in orbit.` : 'Star Trader';
 
   return (
-    <div ref={root} className={`st-root ${lessMotion ? 'st-root--still' : ''}`} data-phase={pending?.kind === 'fight' ? 'fight' : phase.k}>
+    <div ref={root} className={`st-root ${lessMotion ? 'st-root--still' : ''}`} data-phase={pending?.kind === 'fight' ? 'fight' : phase.k} data-fly={flying ? '' : undefined}>
       <SpaceCanvas ref={view} scene={scene as Scene} lessMotion={lessMotion} simple={prefs.simple} label={label} />
       {problem ? (
         <Problem problem={problem} onRetry={() => void reload()} onExit={onExit} />
@@ -783,6 +954,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'trade' && openQuest && questPirate && <QuestPirate quest={openQuest} busy={panelBusy} onFight={() => void questMove([{ type: 'quest-fight', step: questPirate.index }])} />}
                 {tab === 'trade' && openQuest && questClue && !questHere.steps.length && questClue.step.planet !== t.location && <QuestClue quest={openQuest} text={questClue.text} onReveal={() => reveal(questClue.step.index)} />}
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
+                {tab === 'trade' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} />}
                 {tab === 'trade' && <TradePanel galaxy={galaxy} t={t} busy={panelBusy} news={news} pushes={pushes} want={marketWant} level={level} quest={questCargoNames(galaxy, game.quests, t)} onTrade={doTrade} onPlan={setMarketPlan} onShowMap={showOnMap} />}
                 {tab === 'ship' && <ShipPanel galaxy={galaxy} t={t} busy={panelBusy} suggest={suggest} askFirst={level === 'some'} forge={forgeOn} onForge={() => setTab('forge')} onAct={act} onMoon={() => void buyMoon()} captain={game?.captain} onCaptain={() => setPicking(true)} />}
                 {tab === 'forge' && forgeOn && <Forge saved={savedSystem} draft={design} credits={t.credits} ownsMoon={t.moon} busy={panelBusy} lessMotion={lessMotion} level={level} typing={loaded.settings.forgeTyping !== false} onDraft={setDraft} onPlan={planForge} onApply={applyForge} onPicture={savePicture} />}
@@ -806,10 +978,49 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
             )}
             {phase.k === 'warp' && <div className="st-warp" role="status">Jumping…</div>}
             {(phase.k === 'after' || (phase.k === 'planet' && pending)) && tipCard}
-            {phase.k === 'planet' && pending?.kind === 'junk' && <JunkPanel busy={panelBusy} onSteer={() => void steer()} />}
+            {phase.k === 'planet' && pending?.kind === 'junk' && tipCard && !autopilot ? null : phase.k === 'planet' && pending?.kind === 'junk' && (autopilot || !t ? (
+              <JunkPanel busy={panelBusy} onSteer={() => void steer()} onFly={autopilot && !pending.rights?.length ? () => setAutopilot(false) : undefined} />
+            ) : (
+              <div className="stb-stage">
+                <JunkRun
+                  key={`junk-${t.jumpNo}`}
+                  plan={junkRun(junkSeed(t), t.ship, settings?.maths === true)}
+                  ship={t.ship}
+                  gates={runGates}
+                  reducedMotion={lessMotion}
+                  sound={soundOn}
+                  onGate={junkGate}
+                  onDone={(res) => void junkDone(res)}
+                  onBolt={() => setAutopilot(true)}
+                />
+              </div>
+            ))}
             {phase.k === 'planet' && pending?.kind === 'deal' && <DealPanel key={`${t.jumpNo}`} offer={pending.offer} here={t} busy={panelBusy} level={level} hideVerdict={coach.deals >= 3 || level === 'some'} onAccept={() => void deal(true)} onDecline={() => void deal(false)} />}
             {phase.k === 'planet' && pending?.kind === 'fight' && pending.quest !== undefined && openQuest?.steps[pending.quest]?.tier === 2 && <BossBanner still={lessMotion} />}
-            {phase.k === 'planet' && pending?.kind === 'fight' && <FightPanel t={t} fight={pending.fight} tier={pending.tier} quest={pending.quest !== undefined && openQuest ? questFightWords(openQuest) : undefined} advice={bolt ? fightAdvice(t, pending.fight) : null} askFirst={level === 'some'} log={fightLog.length ? fightLog : ['They are coming right at you!']} busy={fightBusy || asking} onAct={(m) => void fightAct(m)} />}
+            {phase.k === 'planet' && pending?.kind === 'fight' && charging && <div className="st-warp" role="status">⚡ Charging the lasers…</div>}
+            {phase.k === 'planet' && pending?.kind === 'fight' && !charging && !(flying && tipCard) && (autopilot || pending.fight.round > 0 ? (
+              <FightPanel t={t} fight={pending.fight} tier={pending.tier} quest={pending.quest !== undefined && openQuest ? questFightWords(openQuest) : undefined} advice={bolt ? fightAdvice(t, pending.fight) : null} askFirst={level === 'some'} log={fightLog.length ? fightLog : ['They are coming right at you!']} busy={fightBusy || asking} slow={lessMotion} bolt={level === 'lots'} onAct={(m, perfect) => void fightAct(m, perfect)} onItem={(i) => void fightItem(i)} onFly={pending.fight.round === 0 ? () => setAutopilot(false) : undefined} />
+            ) : (
+              <div className="stb-stage">
+                <Dogfight
+                  key={`fight-${pending.fight.seed}`}
+                  plan={dogfightPlan(t, pending.fight)}
+                  fight={settings?.maths ? pending.fight : { ...pending.fight, bank: Array.from({ length: bankSize(t) }, () => 100) }}
+                  ship={t.ship}
+                  shipHullMax={SHIPS[t.ship].hull}
+                  shieldMax={t.shields.length ? shieldPowerOf(t) : 0}
+                  items={(['missile', 'emp', 'decoy'] as const).filter((i) => (t.specials ?? []).includes(i) && !(pending.fight.used ?? []).includes(i))}
+                  chase={(boosted) => chasePlan(pending.fight.seed, t.ship, pending.tier, boosted)}
+                  reducedMotion={lessMotion}
+                  sound={soundOn}
+                  pirateName={pending.fight.boss === 'rustbeard' ? 'Rust-Beard' : wantedById(pending.fight.wanted)?.name ?? PIRATE_NAMES[pending.tier]}
+                  askCharge={fightPower(t, pending.fight) > 0 ? topUp : null}
+                  askBoost={boost}
+                  onDone={(report) => void liveDone(report)}
+                  onBolt={() => setAutopilot(true)}
+                />
+              </div>
+            ))}
             {phase.k === 'after' && <SummaryPanel title={phase.title} lines={phase.lines} button="Carry on" onDone={() => { setTab('trade'); setPhase({ k: 'planet' }); }} />}
             {phase.k === 'quest' && questById(phase.id) && (
               <QuestDone quest={questById(phase.id)!} reward={phase.reward} points={phase.points} master={FIRST_SET.includes(phase.id) && FIRST_SET.every((id) => keepsakes.includes(id)) && !(loaded?.questLog ?? []).includes(phase.id)} legend={!HERO_SET.includes(phase.id) && QUESTS.filter((c) => !HERO_SET.includes(c.id)).every((c) => keepsakes.includes(c.id)) && !(loaded?.questLog ?? []).includes(phase.id)} hero={HERO_SET.includes(phase.id) && QUESTS.every((c) => keepsakes.includes(c.id)) && !(loaded?.questLog ?? []).includes(phase.id)} still={lessMotion} next={QUESTS.find((c) => !game.quests?.finished.includes(c.id)) ?? null} onDone={() => setPhase({ k: 'planet' })} />

@@ -1,0 +1,56 @@
+/* Star Trader fights and the bounty board (docs/plans/trader-flight/PLAN.md, F.2, F.5, F.6). Prefix stb-. */
+
+/* The real-time scenes fill this (the flight canvases sit inside, position: absolute). */
+.stb-stage {
+  position: relative; width: 100%; height: min(72vh, 640px); min-height: 360px;
+  border-radius: 16px; overflow: hidden; border: 1px solid var(--st-line); background: #050816;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* What the pirate is glowing with (F.2). */
+.stb-tell { margin: 6px 0; padding: 6px 10px; border-radius: 10px; background: rgba(251, 146, 60, 0.12); border: 1px solid rgba(251, 146, 60, 0.4); font-size: 1.05rem; }
+.stb-tell--big { background: rgba(239, 68, 68, 0.18); border-color: #ef4444; animation: stb-pulse 0.9s ease-in-out infinite; }
+.stb-tell--triple { background: rgba(168, 85, 247, 0.16); border-color: #a855f7; }
+.stb-tell__bolt { display: block; color: var(--st-soft); font-size: 0.95rem; margin-top: 2px; }
+@keyframes stb-pulse { 50% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.75); } }
+
+.stb-bank { margin: 4px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stb-charge { padding: 2px 10px; border-radius: 999px; background: var(--st-gold); color: var(--st-gold-ink); font-weight: 700; font-size: 0.9rem; }
+.stb-charge--half { background: #fde68a88; color: var(--st-ink); }
+.stb-items { margin-top: 6px; }
+
+/* The perfect block: a ring closes on the ship; tap as it meets it. */
+.stb-block {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; border: 0; cursor: pointer;
+  background: rgba(5, 8, 22, 0.55); color: var(--st-ink); font: inherit; touch-action: manipulation;
+}
+.stb-block__ship { position: absolute; font-size: 64px; line-height: 1; }
+.stb-block__ring {
+  position: absolute; width: 90px; height: 90px; border-radius: 50%; border: 6px solid var(--st-cyan);
+  box-shadow: 0 0 18px var(--st-cyan); animation-name: stb-ring; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+.stb-block__text { position: absolute; top: calc(50% + 90px); font-size: 1.3rem; font-weight: 700; text-shadow: 0 2px 6px #000; padding: 0 16px; text-align: center; }
+@keyframes stb-ring { from { transform: scale(5); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stb-tell--big { animation: none; } }
+
+/* The bounty board (F.6). */
+.stb-board { margin: 8px 0; }
+.stb-board > summary { cursor: pointer; font-weight: 700; color: var(--st-gold); list-style: none; padding: 8px 12px; border-radius: 12px; background: var(--st-panel); border: 1px solid var(--st-line); }
+.stb-board > summary::-webkit-details-marker { display: none; }
+.stb-posters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.stb-poster {
+  background: #f3e2b8; color: #3b2a12; border-radius: 6px; padding: 10px; text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); transform: rotate(-1deg); font-family: Georgia, 'Times New Roman', serif;
+}
+.stb-poster:nth-child(2) { transform: rotate(1.2deg); }
+.stb-poster--caught { filter: grayscale(0.8); opacity: 0.75; }
+.stb-poster h4 { margin: 0; font-size: 1.25rem; letter-spacing: 0.12em; color: #7c2d12; }
+.stb-poster__face { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; margin: 6px 0; background: #e7cf98; display: grid; place-items: center; font-size: 56px; }
+.stb-poster__name { font-weight: 700; font-size: 1.05rem; }
+.stb-poster__bounty { font-weight: 800; font-size: 1.15rem; color: #7c2d12; margin-top: 4px; }
+.stb-poster__seen { font-size: 0.85rem; margin-top: 2px; }
+.stb-poster__stamp { display: inline-block; margin-top: 4px; padding: 2px 8px; border: 3px solid #b91c1c; color: #b91c1c; font-weight: 800; transform: rotate(-8deg); }
+
+/* While flying, the panel side runs from the top strip to the bottom and the scene fills it. */
+.st-root.st-root[data-fly] .st-main { top: var(--st-top, 60px); bottom: 0; max-height: none; width: min(820px, 100%); }
+.st-root.st-root[data-fly] .stb-stage { flex: 1 1 auto; height: auto; min-height: 320px; }

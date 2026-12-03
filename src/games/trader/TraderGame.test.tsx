@@ -296,6 +296,9 @@ describe('The Star Forge (S.4)', () => {
     await market();
     fireEvent.click(await screen.findByRole('button', { name: '⚔️ Fight them' }));
     await waitFor(() => expect(trial.data.game?.game.pending?.kind).toBe('fight'));
+    // F.2/F.3: the lasers are charged first (skippable), then the dogfight; Let Bolt fly plays the turn-based fight.
+    if (screen.queryAllByText(/Charging the lasers/).length) fireEvent.click(await screen.findByRole('button', { name: 'No thanks' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Let Bolt fly/ }));
     expect((await screen.findByText(/One of the Rust Raiders/)).textContent).toMatch(/Commander Vex's Navy laser is fitted/);
     expect(JSON.stringify(vex.sent)).toMatch(/"type":"quest-fight"/);
     cleanup();
@@ -347,6 +350,7 @@ describe('The Star Forge (S.4)', () => {
     await market();
     expect(await screen.findByText("Rust-Beard's ship is still here.")).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '⚔️ Fight them' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'No thanks' }));
     expect(await screen.findByRole('heading', { name: 'Rust-Beard attacks! ☠️' })).toBeTruthy();
     expect(screen.getByText('🏴‍☠️ Rust-Beard!')).toBeTruthy();
     expect(trial.data.game?.game.pending).toMatchObject({ kind: 'fight', tier: 2, quest: 3 });

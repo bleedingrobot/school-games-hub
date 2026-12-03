@@ -71,6 +71,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           {[0, 1, 2].map((i) => (
             <button key={i} type="button" onClick={() => { trial.tools.forcePirates(i); h.reload(); }}>Pirates {i + 1}</button>
           ))}
+          <button type="button" onClick={() => { trial.tools.forceJunk(); h.reload(); }}>Space junk</button>
           <button type="button" onClick={() => { trial.tools.setSystem({ ...PRETEND_CLASSMATES[2].design, label: 'Aurora' }); h.reload(); }} title="Your system, as if built">Pretend I built a system</button>
           <button type="button" onClick={() => void classmates(h.reload)} title="Six classmates with systems join the Gallery; some give you stickers">Pretend classmates (Gallery)</button>
           <TourButton />

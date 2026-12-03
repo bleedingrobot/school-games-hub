@@ -14,8 +14,8 @@ import { forgetSettings } from './settingsMemory';
 import type { PublicQuestion } from '../../shared/maths/serverQuestions';
 import type { Encounter } from '../../shared/trader/encounter';
 import type { NewsItem } from '../../shared/trader/news';
-import type { Fight, FightAction } from '../../shared/trader/fight';
-import type { Action, Ask, Game, Marked } from '../../shared/trader/server';
+import type { Fight } from '../../shared/trader/fight';
+import type { Action, Ask, FightExtra, FightMove, Game, Marked } from '../../shared/trader/server';
 import type { GalleryEntry, StickerId } from '../../shared/trader/gallery';
 import type { SystemDesign } from '../../shared/trader/system';
 
@@ -69,7 +69,12 @@ export interface Loaded {
   questLog?: string[];
   /** A quest's Game Coins pouch, opened as the game loaded: the credits it added (already in `game`). */
   pouch?: { amount: number };
+  /** While a junk run waits: the numbers on its answer gates, by question slot (F.1). */
+  gates?: JunkGates;
 }
+
+/** The numbers on a junk run's answer gates, for the next few questions (the right one and two near misses each). */
+export type JunkGates = { slot: number; options: number[] }[];
 
 /** The New Season choice (docs/TRADER-SYSTEM-PLAN.md, 1.2): last season's system, and what starting fresh would keep (credits already capped). */
 export interface SeasonChoice {
@@ -89,7 +94,9 @@ export interface MoveReply {
   encounter?: Encounter;
   customs?: { taken: number; fine: number };
   fight?: { fight: Fight; tier: number; over: boolean };
-  junk?: { steeredWell: boolean };
+  junk?: MoveReplyJunk;
+  /** After a jump that met space junk: the numbers on its answer gates. */
+  gates?: JunkGates;
   deal?: { took: boolean };
   /** A quest just finished: which one, the credits it paid and the leaderboard points. */
   quest?: { finished: string; reward: number; points: number };
@@ -106,6 +113,16 @@ export interface MoveReply {
   prices?: [number, number, number][];
 }
 
+/** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */
+export interface MoveReplyJunk {
+  steeredWell: boolean;
+  gate?: boolean;
+  done?: boolean;
+  hullLost?: number;
+  crates?: number;
+  good?: number;
+}
+
 export type ApiResult<T> =
   | { ok: true; value: T }
   | { ok: false; kind: 'offline' | 'off' | 'stale' | 'refused' | 'busy' | 'signin'; message: string; game?: Game; version?: number };
@@ -113,8 +130,10 @@ export type ApiResult<T> =
 export interface TraderApi {
   load(): Promise<ApiResult<Loaded>>;
   act(version: number, actions: Action[], options?: { keepalive?: boolean }): Promise<ApiResult<MoveReply>>;
-  fight(version: number, move: FightAction, ask?: Ask): Promise<ApiResult<MoveReply>>;
-  junk(version: number, ask?: Ask): Promise<ApiResult<MoveReply>>;
+  /** A fight move (F.2 to F.5): a round, a banked charge, the chase boost, a used special, or a dogfight's report. */
+  fight(version: number, move: FightMove, ask?: Ask, extra?: FightExtra): Promise<ApiResult<MoveReply>>;
+  /** Space junk: Bolt flies it (`run` missing), an answer gate, or the run's end with bumps and crates (F.1). */
+  junk(version: number, ask?: Ask, run?: { kind: 'gate' } | { kind: 'finish'; bumps: number; crates: number }): Promise<ApiResult<MoveReply>>;
   deal(version: number, take: boolean): Promise<ApiResult<MoveReply>>;
   /**
    * New Season: keep last season's system (and start the ship again) or start fresh (keeping the ship and capped
@@ -147,8 +166,8 @@ export function traderApi(send: Transport): TraderApi {
   return {
     load: () => call<Loaded>({ action: 'load' }),
     act: (version, actions, options) => call<MoveReply>({ action: 'act', requestId: newRequestId(), version, actions }, options),
-    fight: (version, move, ask) => call<MoveReply>({ action: 'fight', requestId: newRequestId(), version, move, ...(ask ? { ask } : {}) }),
-    junk: (version, ask) => call<MoveReply>({ action: 'junk', requestId: newRequestId(), version, ...(ask ? { ask } : {}) }),
+    fight: (version, move, ask, extra) => call<MoveReply>({ action: 'fight', requestId: newRequestId(), version, move, ...(ask ? { ask } : {}), ...(extra?.perfect ? { perfect: true } : {}), ...(extra?.report ? { report: extra.report } : {}) }),
+    junk: (version, ask, run) => call<MoveReply>({ action: 'junk', requestId: newRequestId(), version, ...(ask ? { ask } : {}), ...(run ? (run.kind === 'gate' ? { run: 'gate' } : { run: 'finish', bumps: run.bumps, crates: run.crates }) : {}) }),
     deal: (version, take) => call<MoveReply>({ action: 'deal', requestId: newRequestId(), version, take }),
     chooseSeason: (choice, picture) => call<Loaded>({ action: 'load', seasonChoice: choice, ...(picture ? { picture } : {}) }),
     gallery: () => call({ action: 'gallery' }),

@@ -8,9 +8,11 @@
  * Maths questions are used strictly in order (`asked`), and each answer is marked by the server (`mark`).
  */
 import { turnsToday } from '../unlimited';
-import { BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS } from './config';
+import { BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { acceptDeal, encounterFor, settleCustoms, settleJunk, type Encounter } from './encounter';
-import { fightPower, fightRound, settleFight, startFight, type Fight, type FightAction } from './fight';
+import { fightPower, fightRound, settleFight, startFight, useItem, type Fight, type FightAction, type FightItem } from './fight';
+import { bankMax, junkRun, junkSeed, settleLive, settleRun, type LiveReport } from './flight';
+import { caughtThisWeek, wantedMeet, weekOf, type Bounties } from './bounty';
 import type { Galaxy } from './galaxy';
 import { isCaptain } from './captains';
 import { discountFor, runPlan } from './plan';
@@ -22,6 +24,7 @@ import {
   buyTank,
   buyShield,
   buyShip,
+  buySpecial,
   buyWeapon,
   freeHolds,
   netWorth,
@@ -44,7 +47,8 @@ import { FLOAT_JUMP, PROFIT_FLOOR, QUESTS, QUEST_POINTS, allQuestsDone, burrowCr
 export type Deal = Extract<Encounter, { kind: 'trader' }>;
 
 /** A fight's `quest` is the step of Commander Vex's quest it is for: winning it ticks that step. */
-export type Pending = { kind: 'junk' } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number };
+/** A junk run's `rights`: the answer gates flown so far, right or wrong (F.1). */
+export type Pending = { kind: 'junk'; rights?: boolean[] } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number };
 
 /** Counts kept for points, achievements and the board (T.5). */
 export interface Stats {
@@ -70,6 +74,8 @@ export interface Game {
   captain?: string;
   /** Quests (quests.ts): the one open, its steps done, quests finished. Missing until the first quest is taken. */
   quests?: QuestState;
+  /** Wanted pirates caught this week from the bounty board (bounty.ts). Missing until the first is caught. */
+  bounties?: Bounties;
 }
 
 /** The teacher's settings for the pupil's class, and whether maths is on for them. */
@@ -156,6 +162,7 @@ export type Action =
   | { type: 'buyShield'; index: number }
   | { type: 'buyPod' }
   | { type: 'buyTank' }
+  | { type: 'buySpecial'; id: string }
   | { type: 'borrow'; amount: number }
   | { type: 'repay'; amount: number }
   | { type: 'moon' }
@@ -180,8 +187,11 @@ export interface Outcome {
   fight?: { fight: Fight; tier: number; over: boolean };
   /** What a trade came to. */
   trade?: { spent: number; earned: number; sharp: boolean };
-  /** Space junk steered well, or not. */
-  junk?: { steeredWell: boolean };
+  /**
+   * Space junk. Bolt flying (or the old way): steered well or not. A junk run: `gate` after an answer gate; at the end
+   * `done` with the hull lost and the salvage crates kept.
+   */
+  junk?: { steeredWell: boolean; gate?: boolean; done?: boolean; hullLost?: number; crates?: number; good?: number };
   /** A friendly trader's deal taken or not. */
   deal?: { took: boolean };
   /** What a Star Forge change came to (positive: paid). */
@@ -352,6 +362,9 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
     case 'buyTank':
       g.t = must(buyTank(galaxy, t));
       return;
+    case 'buySpecial':
+      g.t = must(buySpecial(galaxy, t, String(action.id)));
+      return;
     case 'borrow':
       if (!settings.loans) refuse('The bank is closed.');
       g.t = must(borrow(t, int(action.amount, 1, 500)));
@@ -500,6 +513,14 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
         return;
       }
+      // A wanted pirate from the bounty board, near where they were last seen (F.6).
+      const wanted = wantedMeet(galaxy, seed, g.t.day, g.t.location, g.t.jumpNo, g.bounties);
+      if (wanted) {
+        g.pending = { kind: 'fight', tier: wanted.tier, fight: { ...startFight(g.t, wanted.tier, `${seed}:${g.t.jumpNo}:wanted`), wanted: wanted.id } };
+        out.encounter = { kind: 'pirates', tier: wanted.tier };
+        if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
+        return;
+      }
       const e = encounterFor(galaxy, g.t, seed);
       out.encounter = e;
       if (e.kind === 'junk') g.pending = { kind: 'junk' };
@@ -539,46 +560,72 @@ function escortJump(galaxy: Galaxy, g: Game, from: number, out: Outcome): void {
 
 /** Starts the fight with a quest pirate (step `index`). The seed changes with each try, so a retry is a new fight. */
 function startQuestFight(g: Game, quest: QuestConfig, index: number, seed: string): Fight {
-  const fight = questFight(g.t, quest, index, `${seed}:vex:${g.t.jumpNo}:${index}:${g.t.hull}:${g.asked}:${g.stats.piratesBeaten}`);
+  const made = questFight(g.t, quest, index, `${seed}:vex:${g.t.jumpNo}:${index}:${g.t.hull}:${g.asked}:${g.stats.piratesBeaten}`);
+  // Rust-Beard fights in three phases in a dogfight (F.6).
+  const fight: Fight = quest.steps[index]?.what === 'Rust-Beard' ? { ...made, boss: 'rustbeard' } : made;
   g.pending = { kind: 'fight', tier: fight.tier, fight, quest: index };
   return fight;
 }
 
-/** One round of the pirate fight in progress. Charging the lasers is the only round with a maths check. */
-export function applyFight(game: Game, action: FightAction, ask: Ask | undefined, settings: Settings, mark: Mark): Reply {
+/**
+ * A move in the pirate fight in progress (F.2 to F.5).
+ * - 'charge' | 'shield' | 'flee': a turn-based round (Bolt flying). Charging spends a banked charge, or asks a question.
+ *   `perfect`: a shield raised right on time.
+ * - 'bank': a maths answer stores a laser charge (before the fight, or a top-up in a dogfight).
+ * - 'boost': a maths answer in the flee chase cuts it short.
+ * - 'live': the end of a real-time dogfight (and chase), with what the browser says happened (`report`).
+ * - 'missile' | 'emp' | 'decoy': a Gear-shop special in the turn-based fight (no round used).
+ */
+export type FightMove = FightAction | 'bank' | 'boost' | 'live' | FightItem;
+const FIGHT_MOVES: readonly string[] = ['charge', 'shield', 'flee', 'bank', 'boost', 'live', 'missile', 'emp', 'decoy'];
+
+export interface FightExtra {
+  perfect?: boolean;
+  report?: LiveReport;
+}
+
+export function applyFight(game: Game, action: FightMove, ask: Ask | undefined, settings: Settings, mark: Mark, extra: FightExtra = {}): Reply {
   try {
     const g = copy(game);
     if (g.pending?.kind !== 'fight') refuse('There is no fight.');
     const { tier, fight, quest } = g.pending as Extract<Pending, { kind: 'fight' }>;
-    if (action !== 'charge' && action !== 'shield' && action !== 'flee') refuse('That could not be read.');
-    if (action === 'charge' && fightPower(g.t, fight) <= 0) refuse('Your ship has no lasers.');
+    if (!FIGHT_MOVES.includes(action)) refuse('That could not be read.');
     const answers: Marked[] = [];
-    // Maths off: the lasers are always fully charged. A skipped question: half power.
-    let right = action === 'charge' && !settings.maths;
-    if (action === 'charge' && settings.maths) right = takeAsk(g, ask, settings, mark, answers)?.right === true;
-    const next = fightRound(g.t, fight, action, right);
-    const over = next.outcome !== 'going';
-    if (over) {
-      if (next.outcome === 'won') g.stats.piratesBeaten += 1;
-      if (next.outcome === 'destroyed') g.stats.wrecks += 1;
-      g.t = settleFight(g.t, next);
-      g.pending = null;
-      // Beating a quest pirate (Vex's, Pip and Pop's, Rust-Beard) ticks its step. Losing or getting away leaves it there.
-      const q = g.quests;
-      const pirateStep = q?.open ? questById(q.open)?.steps[quest ?? -1] : undefined;
-      if (next.outcome === 'won' && quest !== undefined && q && pirateStep?.kind === 'pirate' && !q.done.includes(quest)) g.quests = { ...q, done: [...q.done, quest].sort((a, b) => a - b) };
-      // Queen Coralia's parade: a win starts the next wave straight away, after a quick patch; anything else goes back to wave 1.
-      const waveQuest = q?.open ? questById(q.open) : undefined;
-      if (q && waveQuest && pirateStep?.wave) {
-        if (next.outcome === 'won') {
-          const following = quest! + 1;
-          if (waveQuest.steps[following]?.wave) {
-            g.t = { ...g.t, hull: wavePatch(g.t) };
-            startQuestFight(g, waveQuest, following, "wave");
-          }
-        } else g.quests = { ...q, done: q.done.filter((i) => !waveQuest.steps[i]?.wave) };
+    const keep = (f: Fight): Reply => {
+      g.pending = { kind: 'fight', tier, fight: f, ...(quest !== undefined ? { quest } : {}) };
+      return { ok: true, game: g, answers, fight: { fight: f, tier, over: false } };
+    };
+    if (action === 'bank' || action === 'boost') {
+      if (fight.round !== 0 || fight.outcome !== 'going') refuse('The fight has already started.');
+      if (action === 'bank') {
+        if (!settings.maths) refuse('The lasers are always charged.');
+        if ((fight.bank ?? []).length >= bankMax(g.t)) refuse('The laser store is full.');
+        const checked = takeAsk(g, ask, settings, mark, answers) ?? refuse('That could not be read.');
+        return keep({ ...fight, bank: [...(fight.bank ?? []), checked.right ? 100 : WRONG_SHOT_PCT] });
       }
-    } else g.pending = { kind: 'fight', tier, fight: next, ...(quest !== undefined ? { quest } : {}) };
+      if (fight.boost) refuse('The boost is used.');
+      const right = settings.maths ? (takeAsk(g, ask, settings, mark, answers) ?? refuse('That could not be read.')).right : true;
+      return keep(right ? { ...fight, boost: true } : fight);
+    }
+    let next: Fight;
+    if (action === 'live') {
+      if (fight.round !== 0) refuse('This fight is being flown by Bolt.');
+      const r = extra.report;
+      if (!r || typeof r !== 'object' || typeof r.events !== 'string' || typeof r.ms !== 'number' || typeof r.taken !== 'number') refuse('That could not be read.');
+      next = settleLive(g.t, fight, r!, !settings.maths);
+    } else if (action === 'missile' || action === 'emp' || action === 'decoy') {
+      next = useItem(g.t, fight, action) ?? refuse('You cannot use that now.');
+      if (next.outcome === 'going') return keep(next);
+    } else {
+      if (action === 'charge' && fightPower(g.t, fight) <= 0) refuse('Your ship has no lasers.');
+      // Maths off: the lasers are always fully charged. A banked charge needs no question. A skipped question: half power.
+      let right = action === 'charge' && !settings.maths;
+      if (action === 'charge' && settings.maths && !fight.bank?.length) right = takeAsk(g, ask, settings, mark, answers)?.right === true;
+      next = fightRound(g.t, fight, action, right, extra.perfect === true);
+    }
+    const over = next.outcome !== 'going';
+    if (!over) return keep(next);
+    endFight(g, next, quest);
     return { ok: true, game: g, answers, fight: { fight: next, tier, over } };
   } catch (e) {
     if (e instanceof Refused) return { ok: false, reason: e.message };
@@ -586,12 +633,69 @@ export function applyFight(game: Game, action: FightAction, ask: Ask | undefined
   }
 }
 
-/** Space junk: steer through (a right answer) or take a little damage. Maths off: always steered well. */
-export function applyJunk(game: Game, ask: Ask | undefined, settings: Settings, mark: Mark): Reply {
+/** A fight is over: settle it, count it, tick a quest pirate's step, start a parade's next wave, mark a wanted pirate caught. */
+function endFight(g: Game, next: Fight, quest: number | undefined): void {
+  if (next.outcome === 'won') g.stats.piratesBeaten += 1;
+  if (next.outcome === 'destroyed') g.stats.wrecks += 1;
+  g.t = settleFight(g.t, next);
+  g.pending = null;
+  if (next.outcome === 'won' && next.wanted) {
+    const caught = caughtThisWeek(g.bounties, g.t.day);
+    g.bounties = { week: weekOf(g.t.day), caught: [...caught.filter((c) => c !== next.wanted), next.wanted] };
+  }
+  // Beating a quest pirate (Vex's, Pip and Pop's, Rust-Beard) ticks its step. Losing or getting away leaves it there.
+  const q = g.quests;
+  const pirateStep = q?.open ? questById(q.open)?.steps[quest ?? -1] : undefined;
+  if (next.outcome === 'won' && quest !== undefined && q && pirateStep?.kind === 'pirate' && !q.done.includes(quest)) g.quests = { ...q, done: [...q.done, quest].sort((a, b) => a - b) };
+  // Queen Coralia's parade: a win starts the next wave straight away, after a quick patch; anything else goes back to wave 1.
+  const waveQuest = q?.open ? questById(q.open) : undefined;
+  if (q && waveQuest && pirateStep?.wave) {
+    if (next.outcome === 'won') {
+      const following = quest! + 1;
+      if (waveQuest.steps[following]?.wave) {
+        g.t = { ...g.t, hull: wavePatch(g.t) };
+        startQuestFight(g, waveQuest, following, "wave");
+      }
+    } else g.quests = { ...q, done: q.done.filter((i) => !waveQuest.steps[i]?.wave) };
+  }
+}
+
+/**
+ * Space junk (F.1).
+ * - 'bolt': Bolt flies it the old way: one question, a right answer steers safely, wrong is a bump. Maths off: always safe.
+ * - 'gate': the junk run's next answer gate was flown through; `ask` is the number on it (marked now, so the run can say
+ *   RIGHT GATE). At most one per gate.
+ * - 'finish': the run is over: `bumps` rocks and hazards hit, `crates` picked up. The server keeps both inside the run's
+ *   own counts and caps the hull lost (flight.ts, settleRun).
+ */
+export type JunkMove = { kind: 'bolt' } | { kind: 'gate' } | { kind: 'finish'; bumps: number; crates: number };
+
+export function applyJunk(game: Game, ask: Ask | undefined, settings: Settings, mark: Mark, move: JunkMove = { kind: 'bolt' }): Reply {
   try {
     const g = copy(game);
     if (g.pending?.kind !== 'junk') refuse('There is no space junk.');
+    const pending = g.pending as Extract<Pending, { kind: 'junk' }>;
     const answers: Marked[] = [];
+    const plan = junkRun(junkSeed(g.t), g.t.ship, settings.maths);
+    if (move.kind === 'gate') {
+      const rights = pending.rights ?? [];
+      if (rights.length >= plan.gates.length) refuse('There are no more gates.');
+      // A gate with only two numbers can be missed (no gate in the lane): its question goes unused, so the next gate's
+      // question may be a slot or two further on.
+      if (ask && settings.maths && ask.slot > g.asked && ask.slot <= g.asked + 2) g.asked = ask.slot;
+      const checked = takeAsk(g, ask, settings, mark, answers) ?? refuse('That could not be read.');
+      g.pending = { kind: 'junk', rights: [...rights, checked.right] };
+      return { ok: true, game: g, answers, junk: { steeredWell: checked.right, gate: true } };
+    }
+    if (move.kind === 'finish') {
+      const bumps = int(move.bumps, 0, 1000);
+      const crates = int(move.crates, 0, 1000);
+      const res = settleRun(g.t, plan, pending.rights ?? [], bumps, crates);
+      g.t = res.state;
+      g.pending = null;
+      return { ok: true, game: g, answers, junk: { steeredWell: res.hullLost === 0, done: true, hullLost: res.hullLost, crates: res.crates, good: res.good } };
+    }
+    if (pending.rights?.length) refuse('Finish the run first.');
     const checked = takeAsk(g, ask, settings, mark, answers);
     const steeredWell = !settings.maths || checked?.right === true;
     g.t = settleJunk(g.t, steeredWell);

@@ -24,8 +24,8 @@
  */
 import { turnsToday } from '../../../shared/unlimited';
 import type { Question } from '../../../shared/maths/skillPack';
-import { publicQuestion, type PublicQuestion } from '../../../shared/maths/serverQuestions';
-import { QUESTIONS_PER_DAY, makeDayQuestions, markQuestion, sameAnswer, type MathsContext } from '../../../shared/trader/questions';
+import { publicQuestion, seededRandom, type PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { QUESTIONS_PER_DAY, gateOptions, makeDayQuestions, markQuestion, sameAnswer, type MathsContext } from '../../../shared/trader/questions';
 import type { FactAnswer } from '../../../shared/maths/leitner';
 import { CARRY_MAX_CREDITS } from '../../../shared/trader/config';
 import { makeGalaxy, type Galaxy } from '../../../shared/trader/galaxy';
@@ -43,12 +43,14 @@ import {
   type Action,
   type Ask,
   type Carry,
+  type FightMove,
   type Game,
+  type JunkMove,
   type Mark,
   type Reply,
   type Settings,
 } from '../../../shared/trader/server';
-import type { FightAction } from '../../../shared/trader/fight';
+import type { LiveReport } from '../../../shared/trader/flight';
 import { withJobs } from '../../../shared/trader/quests';
 import { newsFor, type NewsItem } from '../../../shared/trader/news';
 import { EMPTY_VIEW, pushesFrom, type MarketPush, type SchoolView } from '../../../shared/trader/schoolMarket';
@@ -167,6 +169,20 @@ function parseAsk(raw: unknown): Ask | undefined | 'bad' {
   return { slot: a.slot as number, value: a.value, ms: typeof a.ms === 'number' && Number.isFinite(a.ms) ? a.ms : 120_000 };
 }
 
+/**
+ * A junk run's answer gates (F.1): the numbers on the gates for the next few questions, sent only while a run is waiting,
+ * so the run can put them in the lanes. The server still marks each one when it is flown through.
+ */
+function junkGates(game: Game, day: StoredDay | null | 'busy'): { slot: number; options: number[] }[] | null {
+  if (game.pending?.kind !== 'junk' || !day || day === 'busy') return null;
+  const out: { slot: number; options: number[] }[] = [];
+  for (let slot = game.asked; slot < Math.min(day.questions.length, game.asked + 3); slot++) {
+    const options = gateOptions(day.questions[slot], seededRandom(`trader-gates:${game.t.day}:${game.t.jumpNo}:${slot}`));
+    if (options) out.push({ slot, options });
+  }
+  return out;
+}
+
 /** Untrusted moves from the browser, made safe to hand to the rules (null if anything is not understood). */
 export function parseActions(raw: unknown): Action[] | null {
   if (!Array.isArray(raw) || raw.length > MAX_ACTIONS) return null;
@@ -201,6 +217,10 @@ export function parseActions(raw: unknown): Action[] | null {
         break;
       case 'buyTank':
         out.push({ type: 'buyTank' });
+        break;
+      case 'buySpecial':
+        if (typeof a.id !== 'string' || a.id.length > 20) return null;
+        out.push({ type: 'buySpecial', id: a.id });
         break;
       case 'borrow':
         out.push({ type: 'borrow', amount: a.amount as number });
@@ -380,6 +400,7 @@ export function makeHandler(services: Services) {
         const day = await dayQuestions();
         if (day === 'busy') return reply(503, { error: "We couldn't load your game just now." });
         const questions: PublicQuestion[] = day ? day.questions.map((q, slot) => publicQuestion(q, slot)) : [];
+        const gates = junkGates(game, day);
         const questLog = await services.questLog(player);
         return reply(200, {
           questLog,
@@ -390,6 +411,7 @@ export function makeHandler(services: Services) {
           version,
           day: today,
           questions,
+          ...(gates ? { gates } : {}),
           settings: { jumpsPerDay: turnsToday(settings.jumpsPerDay, settings.double === true), loans: settings.loans, maths: settings.maths, forge: settings.forge === true, forgeTyping: settings.forgeTyping !== false, unlimited: settings.unlimited === true, double: settings.double === true, allQuests: settings.allQuests === true },
           news: news(view),
           prices: prices(view),
@@ -475,11 +497,13 @@ export function makeHandler(services: Services) {
     } else if (wanted === 'fight') {
       const ask = parseAsk(body.ask);
       if (ask === 'bad') return reply(400, { error: "That couldn't be read." });
-      result = applyFight(saved.game, body.move as FightAction, ask, classSettings, mark);
+      const report = body.report && typeof body.report === 'object' ? (body.report as LiveReport) : undefined;
+      result = applyFight(saved.game, body.move as FightMove, ask, classSettings, mark, { perfect: body.perfect === true, ...(report ? { report } : {}) });
     } else if (wanted === 'junk') {
       const ask = parseAsk(body.ask);
       if (ask === 'bad') return reply(400, { error: "That couldn't be read." });
-      result = applyJunk(saved.game, ask, classSettings, mark);
+      const move: JunkMove = body.run === 'gate' ? { kind: 'gate' } : body.run === 'finish' ? { kind: 'finish', bumps: body.bumps as number, crates: body.crates as number } : { kind: 'bolt' };
+      result = applyJunk(saved.game, ask, classSettings, mark, move);
     } else {
       result = applyDeal(saved.game, body.take === true);
     }
@@ -495,7 +519,9 @@ export function makeHandler(services: Services) {
     // A save always makes the next version, so the reply kept for a repeated request already has the right one.
     const { ok: _ok, pushes: market = [], ...outcome } = result;
     void _ok;
-    const finalReply = { ...outcome, version: saved.version + 1, ...(landed ? { news: news(landed), prices: prices(landed) } : {}) };
+    // The gates go with the jump that met the junk (and the load); a gate's own reply doesn't move them on.
+    const gates = wanted === 'act' ? junkGates(result.game, day) : null;
+    const finalReply = { ...outcome, version: saved.version + 1, ...(landed ? { news: news(landed), prices: prices(landed) } : {}), ...(gates ? { gates } : {}) };
     const newVersion = await services.save(player, {
       expectedVersion: saved.version,
       game: result.game,

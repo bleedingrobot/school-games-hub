@@ -42,13 +42,13 @@ export function tipStops(id: TipId, c: TipContext): TipStop[] {
     case 'maths':
       return [{ say: MATHS_TIP }];
     case 'junk':
-      return [{ say: 'Rocks ahead! Answer the maths check to steer round them. If you bump one, you just lose a little hull. You can mend it at a shipyard.' }];
+      return [{ say: 'Space junk! Tap the left or right side (or the arrow keys) to change lanes. Fly through the gate with the right answer, dodge the rocks and grab the crates. A bump only costs a little hull.' }];
     case 'trader':
       return [{ say: "A trader wants to do a deal. When you buy, a lower price is good. When you sell, a higher price is good. I'll help you check." }];
     case 'pirates':
-      return [{ say: 'Pirates! ⚡ Charge fires your lasers. 🛡️ Shields soak up their shots. 💨 Flee tries to escape. If they win, they take some cargo, never your credits.' }];
+      return [{ say: 'Pirates! Tap left or right to dodge their glowing shots: your lasers fire by themselves when you are under them. ⚡ Beam fires a stored charge, 🛡️ Shield halves a hit, 💨 Flee races for the warp gate. If they win, they take some cargo, never your credits.' }];
     case 'pirates-nolaser':
-      return [{ say: `Pirates! Your ${ship.name} has no lasers, so you can't fire. Fleeing works ${timesInTen(ship.fleePct)}. That's your best move. If they win, they take some cargo, never your credits.` }];
+      return [{ say: `Pirates! Your ${ship.name} has no lasers, so you can't fire. Fleeing works ${timesInTen(ship.fleePct)}. That's your best move: dodge their shots and race for the warp gate. If they win, they take some cargo, never your credits.` }];
     case 'customs':
       return [{ say: "Customs took the banned goods. Each planet's card on the Star chart shows what it bans. From now on I'll warn you before you jump." }];
     case 'wrecked':

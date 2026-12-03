@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'trader-flight-2026-12-03',
+    date: '2026-12-03',
+    emoji: '🕹️',
+    title: 'Fly your Star Trader ship',
+    text: 'Steer through space junk, dogfight pirates and catch WANTED pirates for big bounties!',
+    game: 'trader',
+  },
+  {
     id: 'trader-hero-quests-2026-12-03',
     date: '2026-12-03',
     emoji: '🌟',

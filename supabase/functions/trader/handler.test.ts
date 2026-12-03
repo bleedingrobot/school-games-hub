@@ -233,6 +233,23 @@ describe('the Star Trader server function', () => {
     plan2[line.good] = 1;
     const again = await w.call({ action: 'act', requestId: w.id(), version: 2, actions: [{ type: 'trade', plan: plan2, ask: { slot: 0, value: right, ms: 1 } }] });
     expect(again.status).toBe(400);
+
+    // A junk run (F.1): the load sends the gates' numbers (the right answer among them), a gate is marked as it's
+    // flown, and the run's end keeps the server's caps.
+    const saved = w.state.games.get('ana')!;
+    w.state.games.set('ana', { ...saved, game: { ...saved.game, pending: { kind: 'junk' } } });
+    const junk = await w.call({ action: 'load' });
+    const v = junk.body.version as number;
+    const asked = (junk.body.game as Game).asked;
+    const gate = (junk.body.gates as { slot: number; options: number[] }[])[0];
+    expect(gate.slot).toBe(asked);
+    expect(gate.options).toContain(stored.questions[asked].answer);
+    const flown = await w.call({ action: 'junk', run: 'gate', requestId: w.id(), version: v, ask: { slot: asked, value: stored.questions[asked].answer, ms: 900 } });
+    expect([flown.body.junk.gate, flown.body.answers[0].right, flown.body.gates]).toEqual([true, true, undefined]);
+    const end = await w.call({ action: 'junk', run: 'finish', bumps: 99, crates: 99, requestId: w.id(), version: v + 1 });
+    expect(end.body.junk.done).toBe(true);
+    expect(end.body.junk.hullLost).toBeLessThanOrEqual(15);
+    expect(end.body.junk.crates).toBeLessThanOrEqual(3);
   });
 });
 

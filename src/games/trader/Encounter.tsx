@@ -1,15 +1,19 @@
 /** The things that can happen on a jump: space junk, customs, a friendly trader, and the pirate fight. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import './fightui.css';
 import { GOODS, PIRATE_TIERS, SHIPS } from '../../../shared/trader/config';
 import type { Encounter } from '../../../shared/trader/encounter';
 import type { Fight } from '../../../shared/trader/fight';
-import { fightPower, shieldPower } from '../../../shared/trader/fight';
+import { fightPower, shieldPower, type FightItem } from '../../../shared/trader/fight';
+import { nextShot } from '../../../shared/trader/flight';
 import { NAVY_LASER } from '../../../shared/trader/quests';
 import type { Trader } from '../../../shared/trader/state';
 import { dealAdvice, type FightAdvice } from './coach/advice';
 import { BoltFace } from './coach/CoachBar';
 import type { HelpLevel } from './coach/level';
-import { COACH_NAME, PIRATE_NAMES, goodIcon } from './text';
+import { COACH_NAME, PIRATE_NAMES, SHOT_WORDS, SPECIAL_ICONS, goodIcon } from './text';
+import { SPECIALS } from '../../../shared/trader/config';
+import { wantedById } from '../../../shared/trader/bounty';
 
 const cr = (n: number): string => `${n.toLocaleString('en-NZ')} cr`;
 
@@ -24,13 +28,14 @@ export function Meter({ label, value, max, tone }: { label: string; value: numbe
   );
 }
 
-export function JunkPanel({ busy, onSteer }: { busy: boolean; onSteer: () => void }) {
+export function JunkPanel({ busy, onSteer, onFly }: { busy: boolean; onSteer: () => void; /** Take the controls: fly the junk run yourself (F.1). */ onFly?: () => void }) {
   return (
     <section className="st-panel st-panel--small" aria-labelledby="st-junk-h">
       <h2 id="st-junk-h" className="st-h">Space junk ahead! 🪨</h2>
       <p className="st-sub">A field of rocks and old parts is drifting across your path. Steer round it with a quick maths check. If you bump it, you only lose a little hull.</p>
       <div className="st-actions">
         <button type="button" className="st-btn st-btn--primary st-btn--big" disabled={busy} onClick={onSteer} data-key="go">Steer through</button>
+        {onFly && <button type="button" className="st-btn st-btn--big" disabled={busy} onClick={onFly}>🕹️ Take the controls</button>}
       </div>
     </section>
   );
@@ -93,7 +98,34 @@ export function DealPanel({ offer, here, busy, hideVerdict = false, level = 'lot
   );
 }
 
-export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askFirst = false, quest, onAct }: {
+/**
+ * The perfect block (F.2): a ring closes on the ship; a tap as it meets the ship blocks the whole shot. The window is
+ * generous (300 ms, 600 ms with less motion). Missing it is an ordinary raised shield.
+ */
+function BlockRing({ slow, onDone }: { slow: boolean; onDone: (perfect: boolean) => void }) {
+  const CLOSE = slow ? 1600 : 1200;
+  const WINDOW = slow ? 300 : 150;
+  const start = useRef(performance.now());
+  const done = useRef(false);
+  const finish = (perfect: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(perfect);
+  };
+  useEffect(() => {
+    const id = window.setTimeout(() => finish(false), CLOSE + WINDOW + 150);
+    return () => window.clearTimeout(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <button type="button" className="stb-block" autoFocus onClick={() => finish(Math.abs(performance.now() - start.current - CLOSE) <= WINDOW)} aria-label="Tap when the ring meets your ship to block it all">
+      <span className="stb-block__ship" aria-hidden="true">🛡️</span>
+      <span className="stb-block__ring" style={{ animationDuration: `${CLOSE}ms` }} aria-hidden="true" />
+      <span className="stb-block__text">Tap when the ring meets your ship!</span>
+    </button>
+  );
+}
+
+export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askFirst = false, quest, slow = false, bolt = false, onAct, onItem, onFly }: {
   t: Trader;
   /** A quest fight's own heading (Rust-Beard) and line, from questFightWords. */
   quest?: { title: string; line: string };
@@ -105,8 +137,22 @@ export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askF
   advice?: FightAdvice | null;
   /** Help level Some: the suggestion waits until the pupil asks. */
   askFirst?: boolean;
-  onAct: (action: 'charge' | 'shield' | 'flee') => void;
+  /** Less motion: a slower ring and a wider perfect-block window. */
+  slow?: boolean;
+  /** Help level Lots: Bolt says what the pirate's glow means. */
+  bolt?: boolean;
+  onAct: (action: 'charge' | 'shield' | 'flee', perfect?: boolean) => void;
+  /** Use a Gear-shop special (F.5). */
+  onItem?: (item: FightItem) => void;
+  /** Take the controls: fly the fight in real time (only before the first round). */
+  onFly?: () => void;
 }) {
+  const [ring, setRing] = useState(false);
+  const shot = nextShot(fight);
+  const words = SHOT_WORDS[shot];
+  const bank = fight.bank ?? [];
+  const items = SPECIALS.filter((sp) => sp.id !== 'capacitor' && (t.specials ?? []).includes(sp.id) && !(fight.used ?? []).includes(sp.id as FightItem));
+  const wanted = wantedById(fight.wanted);
   const pirate = PIRATE_TIERS[tier];
   const armed = fightPower(t, fight) > 0;
   const ship = SHIPS[t.ship];
@@ -115,7 +161,8 @@ export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askF
   const advice = suggestion && (!askFirst || asked) ? suggestion : null;
   return (
     <section className="st-panel st-panel--fight" aria-labelledby="st-fight-h">
-      <h2 id="st-fight-h" className="st-h">{quest?.title || `${PIRATE_NAMES[tier]} attack! ☠️`}</h2>
+      <h2 id="st-fight-h" className="st-h">{quest?.title || (wanted ? `WANTED: ${wanted.name}! ☠️` : `${PIRATE_NAMES[tier]} attack! ☠️`)}</h2>
+      {ring && <BlockRing slow={slow} onDone={(perfect) => { setRing(false); onAct('shield', perfect); }} />}
       {fight.gentle && <p className="st-sub stq-fight">{quest?.line ?? `⭐ One of the Rust Raiders! Commander Vex's ${NAVY_LASER.name} is fitted for this fight. If you lose, they take nothing.`}</p>}
       <div className="st-meters">
         <Meter label="Your hull" value={fight.hull} max={ship.hull} tone="hull" />
@@ -123,6 +170,8 @@ export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askF
         <Meter label={`${pirate.name} hull`} value={fight.pirateHull} max={pirate.hull} tone="pirate" />
       </div>
       <p className="st-soft st-fight-round">Round {Math.min(fight.round + 1, 6)} of 6</p>
+      <p className={`stb-tell stb-tell--${shot}`} aria-live="polite"><span aria-hidden="true">{words.icon}</span> The pirate is glowing: <strong>{words.text}</strong> next{bolt ? <span className="stb-tell__bolt"> {COACH_NAME}: {words.bolt}</span> : null}</p>
+      {bank.length > 0 && <p className="stb-bank">⚡ Banked charges: {bank.map((p, i) => <span key={i} className={`stb-charge ${p < 100 ? 'stb-charge--half' : ''}`}>{p < 100 ? 'half' : 'full'}</span>)}</p>}
       <div className="st-actions st-actions--fight">
         {(['charge', 'shield', 'flee'] as const).map((move) => {
           const tip = advice?.move === move;
@@ -131,17 +180,27 @@ export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askF
               key={move}
               type="button"
               className={`st-btn st-btn--big ${move === 'charge' ? 'st-btn--primary' : ''} ${tip ? 'st-btn--suggest' : ''}`}
-              disabled={busy || (move === 'charge' && !armed)}
-              onClick={() => onAct(move)}
+              disabled={busy || ring || (move === 'charge' && !armed)}
+              onClick={() => (move === 'shield' ? setRing(true) : onAct(move))}
               aria-describedby={tip ? 'st-fight-tip' : undefined}
               data-coach={`fight-${move}`}
             >
-              {move === 'charge' ? '⚡ Charge the lasers' : move === 'shield' ? '🛡️ Raise shields' : `💨 Flee (${ship.fleePct}%)`}
+              {move === 'charge' ? (bank.length ? `⚡ Fire a banked charge (${bank.length})` : '⚡ Charge the lasers') : move === 'shield' ? '🛡️ Raise shields' : `💨 Flee (${ship.fleePct}%)`}
               {tip && <span className="st-suggest" aria-hidden="true">{COACH_NAME} suggests</span>}
             </button>
           );
         })}
       </div>
+      {items.length > 0 && onItem && (
+        <div className="st-actions stb-items">
+          {items.map((sp) => (
+            <button key={sp.id} type="button" className="st-btn" disabled={busy || ring || (sp.id === 'missile' && !armed)} onClick={() => onItem(sp.id as FightItem)} title={sp.what}>
+              {SPECIAL_ICONS[sp.id]} {sp.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {onFly && fight.round === 0 && <button type="button" className="st-btn st-btn--small" onClick={onFly}>🕹️ Take the controls</button>}
       {suggestion && !advice && (
         <button type="button" className="st-btn st-btn--small st-ask" onClick={() => setAsked(true)}><BoltFace size={22} /> Ask {COACH_NAME} what to do</button>
       )}
@@ -151,7 +210,7 @@ export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askF
         </p>
       )}
       {!armed && <p className="st-soft st-fight-hint">Your {ship.name} has no lasers yet, so all you can do is raise shields or run. Buy a laser at a shipyard!</p>}
-      {armed && <p className="st-soft st-fight-hint">Charging asks a maths check: right is a full-power shot, wrong is a half-power shot.</p>}
+      {armed && <p className="st-soft st-fight-hint">{bank.length ? 'A banked charge fires straight away.' : 'Charging asks a maths check: right is a full-power shot, wrong is a half-power shot.'} Raise shields, then tap as the ring meets your ship for a PERFECT BLOCK.</p>}
       <ul className="st-log" aria-live="polite">
         {log.map((l, i) => (
           <li key={`${i}-${l}`}>{l}</li>
