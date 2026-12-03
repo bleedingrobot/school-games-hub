@@ -24,7 +24,8 @@ insert into public.pupil_years (student_id, year_level, school_year, set_by) val
   ('00000000-0000-0000-0000-0000000000b1', 4, public.nz_school_year(), 'teacher');
 insert into public.classes (school_id, name, school_year, warp_code) values (1, 'Legacy Test Room', 2026, 'CDF34');
 insert into public.class_members (student_id, class_id)
-select '00000000-0000-0000-0000-0000000000a1', id from public.classes where name = 'Legacy Test Room';
+select '00000000-0000-0000-0000-0000000000a1', id from public.classes where name = 'Legacy Test Room'
+on conflict (student_id) do update set class_id = excluded.class_id;
 
 create function pg_temp.act_as(id text, email text) returns void language sql as $$
   select set_config('role', 'authenticated', true),
