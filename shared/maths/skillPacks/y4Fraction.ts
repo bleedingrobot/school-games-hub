@@ -24,7 +24,7 @@ const allDifferent = (xs: readonly number[]) => new Set(xs).size === xs.length;
 
 // ---------------------------------------------------------------- tenths-compare: biggest and smallest of four tenths
 
-const TC_TAGS = ['MS.Y4.NUM.RN.P1'];
+const TC_TAGS = ['MS.Y4.NUM.RN.P1', 'MS.Y4.NUM.RN.P2'];
 /** A tenth as the screen shows it: bit 1 is a decimal (0.7), bit 0 is a fraction (7/10). */
 const tenth = (t: number, asDecimal: boolean) => (asDecimal ? `0.${t}` : `${t}/10`);
 
@@ -63,7 +63,7 @@ function tenthsFamily(key: string, biggest: boolean): Family {
 
 // ---------------------------------------------------------------- fraction-compare-same: same bottom, or same top of 1
 
-const FC_TAGS = ['MS.Y4.NUM.FR.P1'];
+const FC_TAGS = ['MS.Y4.NUM.RN.P6'];
 const SAME_BOTTOMS = [5, 6, 7, 8, 9, 10, 12];
 const UNIT_BOTTOMS = [2, 3, 4, 5, 6, 8, 10, 12];
 
@@ -137,7 +137,7 @@ function sameTopFamily(key: string, biggest: boolean): Family {
 
 // ---------------------------------------------------------------- fraction-add-same: 2/8 + 3/8 = ?/8, 5/8 + 6/8 = 1 ?/8, 7/5 − 3/5 = ?/5
 
-const FA_TAGS = ['MS.Y4.NUM.FR.P2'];
+const FA_TAGS = ['MS.Y4.NUM.RN.P9'];
 const ADD_BOTTOMS = [3, 4, 5, 6, 8, 10];
 
 const faAdd = oneKey(
@@ -213,7 +213,7 @@ const faTake = oneKey(
 
 // ---------------------------------------------------------------- money-y4: whole dollars
 
-const CASH_TAGS = ['MS.Y4.NUM.RN.P1'];
+const CASH_TAGS = ['MS.Y4.NUM.FM.P1', 'MS.Y4.NUM.FM.P2'];
 /** "1 dollar", "5 dollars". */
 const dl = (n: number) => `${n} dollar${n === 1 ? "" : "s"}`;
 const ITEMS = ['books', 'pens', 'apples', 'rulers', 'cards', 'stickers'];
