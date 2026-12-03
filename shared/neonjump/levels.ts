@@ -658,15 +658,17 @@ const L4_HIGH_CHIP: Piece = [
   '###############',
   '###############',
 ];
+// The side ledge is 5 tiles up and the gear ledge 4 more: easy double jumps (James, 3 Dec 2026: they were 7 and 4,
+// so only a frame-perfect double jump reached them).
 const L4_GEAR: Piece = [
+  '......L...L.......',
+  '......L...L.......',
   '......L.G.L.......',
   '......L===L.......',
   '......L...L.......',
   '......L...L.......',
   '......L...L.......',
   '..===.L...L.......',
-  '......L...L.......',
-  '......L...L.......',
   '......L...L.......',
   '......L...L.......',
   '......L...L.......',

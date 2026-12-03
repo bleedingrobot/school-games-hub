@@ -28,6 +28,11 @@ vi.mock('../data/ladder', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../data/ladder')>()),
   fetchMyLadder: ladder.fetchMyLadder,
 }));
+// No facts check due. Unmocked, the page waited on a real database call, which could hang on CI (3 Dec 2026).
+vi.mock('../data/factsCheck', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../data/factsCheck')>()),
+  fetchMyFactsCheck: vi.fn(async () => ({ due: false, count: 0, last: null })),
+}));
 
 // The dashboard asks for its own things; nothing here is about them.
 vi.mock('../data/botGames', () => ({
