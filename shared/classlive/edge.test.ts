@@ -14,7 +14,7 @@ describe('Class Live on Cloudflare (pilot)', () => {
     const clock = pretendClock();
     const pc = pretendClass({ size: 4, seed: 5, clock, later: () => undefined });
     const cf = new EdgeRoom();
-    const edge: EdgeServices = { allowed: () => false, positions: async () => cf.positions(), sync: async (_r, s) => cf.applySync(s, clock.now()), ticket: async () => ({ url: '', ticket: '' }) };
+    const edge: EdgeServices = { allowed: () => false, positions: async () => cf.positions(), sync: async (_r, s) => void cf.applySync(s, clock.now()), ticket: async () => ({ url: '', ticket: '' }) };
     const sv = { ...pc.services, edge };
     for (const [activity, on] of [['ghost', true], ['corners', true], ['mural', true]] as const) {
       const room = memoryAutoRoom(pc.db, clock.now(), { activity, lengthMin: 2, min: 2, startsAt: clock.now() + 60_000, code: activity === 'ghost' ? '1111' : activity === 'corners' ? '2222' : '3333' });
@@ -70,8 +70,12 @@ describe('Class Live on Cloudflare (pilot)', () => {
     k.paint(1, 2, 'b', [painted[0]]);
     expect(k.boardOf(1).painted).toEqual({ a: painted.length, b: 1 });
     expect(k.boardOf(1).tiles.split('').filter((c) => c !== '0').length).toBe(painted.length);
-    k.applySync({ ...clashSync, clash: { ...clashSync.clash!, n: 2 } }, 6000);
+    k.applySync({ ...clashSync, clash: { ...clashSync.clash!, n: 2 }, rvn: 9 }, 6000);
     expect([k.board.tiles.size, k.paintFrame(true)]).toEqual([0, { n: 2, full: true, d: [] }]);
+    // An older save's sync arriving late keeps only its moves: round 2's board and the live game stay.
+    k.paint(2, 1, 'a', [3]);
+    expect(k.applySync({ ...clashSync, live: false, places: [{ player: 'b', x: 0.7, y: 0.7 }], rvn: 8 }, 6100)).toBe(false);
+    expect([k.board.round, k.board.tiles.size, k.sync!.live, k.positions().b]).toEqual([2, 1, true, { x: 0.7, y: 0.7 }]);
   });
 
   it('tickets, the speed limit, teleports and what each device may see', async () => {
@@ -115,7 +119,7 @@ describe('Class Live on Cloudflare (pilot)', () => {
     const edge: EdgeServices = {
       allowed: (teacher, activity) => teacher === PRETEND_TEACHER && activity === 'ghost',
       positions: async () => cf.positions(),
-      sync: async (_room, s) => cf.applySync(s, clock.now()),
+      sync: async (_room, s) => void cf.applySync(s, clock.now()),
       ticket: async (room, who, kind) => ({ url: 'wss://edge.test/room', ticket: await makeTicket('s', { r: room, u: who, k: kind, e: clock.now() + 1000 }) }),
     };
     const kept: unknown[] = [];

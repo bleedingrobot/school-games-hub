@@ -10,6 +10,8 @@ import type { GhostSpots } from '../../../shared/classlive/ghostBot';
 import type { ClashPaint, ClassLiveLink } from './link';
 
 type Frame = PupilFrame | AllFrame | CrewFrame;
+/** How long a socket the room replaced (the same pupil on another device) waits before connecting again (ms). */
+const REPLACED_MS = 30_000;
 
 class EdgeSocket {
   frame: Frame | null = null;
@@ -67,7 +69,9 @@ class EdgeSocket {
         // A frame that can't be read: the next one comes in 0.1 s.
       }
     };
-    ws.onclose = () => { if (this.ws === ws) { this.ws = null; for (const w of this.watchers) w.open(false); this.retry(); } };
+    // Closed with 4000: the room took this pupil's socket from another device or tab of theirs. Coming straight back
+    // would take it back, and the two would swap all lesson, a new ticket (a server call) each time: wait a while instead.
+    ws.onclose = (e) => { if (this.ws === ws) { this.ws = null; for (const w of this.watchers) w.open(false); this.retry(e.code === 4000 ? REPLACED_MS : undefined); } };
     window.clearInterval(this.ping);
     // gated: a keep-alive ping on the open socket, not a server call.
     this.ping = window.setInterval(() => { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send('ping'); }, 20_000);
@@ -94,9 +98,10 @@ class EdgeSocket {
     return { round: this.board.round, now: Date.now(), tiles };
   }
 
-  private retry() {
+  private retry(after?: number) {
     if (this.stopped) return;
-    const wait = Math.min(8000, 500 * 2 ** this.tries++);
+    // A random part, so a class whose sockets all dropped at once (a Worker deploy) doesn't come back at once.
+    const wait = (after ?? Math.min(8000, 500 * 2 ** this.tries++)) * (0.75 + Math.random() * 0.5);
     window.setTimeout(() => void this.connect(), wait);
   }
 

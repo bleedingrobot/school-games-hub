@@ -101,6 +101,26 @@ Workers Paid US$5/month includes 1M Durable Object requests and 400k GB-s. Incom
 - C4 pushes are outgoing (free) plus one sync a save. Showdown would add about the same as a moving game.
 - **Total: about US$5-6 a month**, against US$15 a month for the next Supabase size, which this avoids.
 
+## Review (3 Dec 2026 NZ)
+
+A careful review of #1118-#1120 before the first real lessons with every game on Cloudflare (none had run yet). Fixed:
+
+- **Four Corners and Shark Bay iPads missed the dice:** the room view hides the rolled corner until the dice lands
+  (`publicRound`), the pushed view at the run's end still hid it, and the next save was the next round, so with the 8 s
+  look most pupils never saw the roll or their "Caught!"/"Safe!". The Controller now looks once just after the dice lands.
+- **Late syncs:** two saves' syncs can reach the room the other way round. An older one (lower `rvn`) now keeps only its
+  `places`, so it can't put back old roles, take the game out of live, or wipe Colour Clash's new round's board.
+- **Worker deploy list:** the publish only redeployed the Worker when a hand-written list of files changed, and it missed
+  `shared/classlive/clash.ts` (Colour Clash's paint rules run in the room). `scripts/edge-inputs.mjs` now lists every file
+  the Worker imports.
+- **Same pupil on two devices or tabs:** the room replaces the older socket (close 4000); both came straight back and
+  swapped all lesson, a ticket call (a database read) each time. A replaced socket now waits 30 s; reconnects are spread.
+- **Sync wait:** every save waits for the room's sync; a hanging Cloudflare held each answer up to 3 s, now 1.5 s.
+
+Known and left as they are: a Cloudflare outage mid-game freezes moving games until the teacher ends it and opens a new
+one (games that don't move fall back to the 2 s look by themselves); a Worker deploy drops every socket for ~1 s, so
+don't merge Worker changes during lessons; netstats are still Ghost Tag only (C5).
+
 ## Gotchas
 
 - New Class Live functions or tables: update `supabase/tests/database/security.test.sql` and
