@@ -4,7 +4,8 @@
   "style": "story",
   "seed_by": "name",
   "styles": {
-    "story": "Rich storybook game painting, warm glowing light, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, no text, no letters. "
+    "story": "Rich storybook game painting, warm glowing light, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, no text, no letters. ",
+    "real": "Realistic natural-history museum specimen painting, soft even daylight, true natural matte colours, fine real texture, no glow, no text, no letters. "
   },
   "inbox": "~/dragon-art-inbox/diamond-rare-bones",
   "picks": "docs/diamond-rare-bones-art/picks.json",
@@ -24,7 +25,8 @@
     },
     {
       "name": "find-footprint",
-      "prompt": "One flat grey rock slab seen from straight above, with a giant fossil dinosaur footprint shaped like a big trident or arrow: only three long narrow pointed toes, one pointing straight ahead and one on each side at an angle, all joined at the back in a small point. Exactly three toes, nothing else in the print. Only the rock slab, on a plain white background.",
+      "style": "real",
+      "prompt": "One flat slab of grey sandstone seen from straight above, with a real fossil theropod dinosaur track pressed into it, like a giant bird's foot: three long slender toes fanned out forward from one single point, the middle toe longest and straight up, the outer two angled out to each side, each toe ending in a sharp claw tip. No heel pad, no palm, no fourth toe. The track is a shadowed hollow in the same dull grey rock, with cracks and grit. Only the stone slab, on a plain white background.",
       "size": [
         1024,
         1024
@@ -36,7 +38,8 @@
     },
     {
       "name": "find-trilobite",
-      "prompt": "One flat fossil trilobite pressed into a small round grey stone, seen from straight above: a half-moon head shield with two little eyes, then a long body of thin curved ribbed segments with a raised ridge down the middle, tapering to a small tail, grey stone colour, like an ancient flat sea bug. Only the fossil stone, on a plain white background.",
+      "style": "real",
+      "prompt": "One real fossil trilobite in a small round slab of grey stone, seen from straight above, like a museum specimen: an oval fossil with a smooth rounded head shield, a long body of many thin curved ribbed segments with a raised ridge down the middle, tapering to a small pointed tail. The fossil is the same grey-brown stone as the slab, rough and weathered, all hard rock with fine ribbed texture. Only the fossil stone, on a plain white background.",
       "size": [
         1024,
         1024
