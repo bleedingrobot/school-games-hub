@@ -125,7 +125,106 @@ const make3: Helper = (q) => {
   return card('place-value', 'Each part has its own place', `${h} gives the hundreds digit: ${h / 100}.`, `${t} gives the tens digit: ${t / 10}. ${o} is the ones digit.`, 'Write the three digits side by side: ?');
 };
 
-/** Year 3 cards that must come before the general ones (which would give these questions a harder card). */
-export const YEAR3_FIRST_HELPERS: Helper[] = [worth3, make3];
 
-export const YEAR3_HELPERS: Helper[] = [splitHundreds, tensHundreds, onePlace, tensThenOnes, compareSigns, oddEven, nextOddEven, estimateHelp];
+// ---------------------------------------------------------------- batch 2: fractions, time facts, units, area
+
+const FRACTION_WORD: Record<string, number> = { halves: 2, thirds: 3, quarters: 4, fifths: 5, sixths: 6, eighths: 8, tenths: 10, twelfths: 12 };
+
+/** "6 equal parts, 1 shaded. What fraction is shaded?" */
+const nameShaded: Helper = (q) => {
+  const m = /^(\d+) equal parts, (\d+) shaded\. What fraction is (not shaded|shaded)\?$/.exec(q.prompt ?? '');
+  if (!m) return null;
+  const not = m[3] === 'not shaded';
+  return card('fraction-name', 'Bottom: all the parts. Top: the ones you count', `The bottom number is how many equal parts there are altogether: ${m[1]}.`, not ? `The top number is how many parts are NOT shaded. ${m[2]} of the ${m[1]} are shaded, so count the rest.` : `The top number is how many parts are shaded. Count them.`, 'Which fraction has those numbers? ?');
+};
+
+/** How many sixths make a whole? */
+const partsInWhole: Helper = (q) => {
+  const p = q.parts;
+  if (p.length !== 4 || p[0] !== 'How many' || p[2] !== 'make a whole?' || !(p[1] in FRACTION_WORD)) return null;
+  const one = p[1].replace(/ves$/, 'f').replace(/s$/, '');
+  return card('fraction-name', 'Count the slices', `Picture a pizza cut into ${p[1]}. Each slice is one ${one}.`, 'Count the slices until the whole pizza is there. How many slices? ?');
+};
+
+/** 2/5, 3/5, 4/5, ?: the bottom stays, the top counts. */
+const countFractions: Helper = (q) => {
+  const p = q.parts;
+  if (p.length !== 4 || p[3] !== '?' || !p.slice(0, 3).every((t) => /^\d+\/\d+,$/.test(t))) return null;
+  const [a, b] = p.slice(0, 2).map((t) => Number(t.split('/')[0]));
+  const d = p[0].replace(/,$/, '').split('/')[1];
+  const last = p[2].replace(/,$/, '');
+  return card('count-fractions', 'The bottom stays the same', `The bottom number stays ${d}: every part is the same size.`, `The top number goes ${b > a ? 'up' : 'down'} by 1 each time.`, `What comes ${b > a ? 'after' : 'before'} ${last}? ?`);
+};
+
+/** ½ = ?: the top is half of the bottom. */
+const sameAsHalf: Helper = (q) => {
+  if (q.parts.length !== 3 || q.parts[0] !== '½' || !q.choiceLabels) return null;
+  return card('half', 'The top is half the bottom', 'In a half, the top number is exactly half of the bottom number (two tops make the bottom).', 'Check each choice: double the top. Does it make the bottom? ?');
+};
+
+/** 6/6 = ?: all the parts is one whole. */
+const allParts: Helper = (q) => {
+  const p = q.parts;
+  const m = /^(\d+)\/(\d+)$/.exec(p[0] ?? '');
+  if (p.length !== 3 || !m || m[1] !== m[2] || p[1] !== '=' || p[2] !== '?') return null;
+  return card('whole', 'All the parts', `${p[0]} means ${m[1]} parts out of ${m[2]}: every part is there.`, 'When you have every part, how many wholes is that? ?');
+};
+
+/** 4/8 = 1/?: how many of the top make the bottom? */
+const halfBottom: Helper = (q) => {
+  const p = q.parts;
+  const m = /^(\d+)\/(\d+)$/.exec(p[0] ?? '');
+  if (p.length !== 3 || !m || p[1] !== '=' || p[2] !== '1/?') return null;
+  return card('half', 'How many tops make the bottom?', `${p[0]}: ${m[1]} parts out of ${m[2]}.`, `How many lots of ${m[1]} make ${m[2]}? That is the bottom number when the top is 1: ?`);
+};
+
+const TIME_HINTS: Record<string, string[]> = {
+  'Seconds a minute': ['The second hand goes all the way round a clock in one minute.', 'It passes every little mark on the clock face. How many little marks are there? ?'],
+  'Minutes an hour': ['The minute hand goes all the way round a clock in one hour.', 'It passes every little mark on the clock face. How many little marks are there? ?'],
+  'Hours a day': ['The hour hand goes round the clock twice in a day: once for a.m. and once for p.m.', 'The clock face has 12 hours. 12 + 12 = ?'],
+  'Days a week': ['Say the days: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.', 'Count them: ?'],
+  'Minutes half an hour': ['An hour is 60 minutes.', 'Half an hour is half of 60: ?'],
+  'Minutes a quarter of an hour': ['An hour is 60 minutes. A quarter is half of a half.', 'Half of 60 is 30. Half of 30 is ?'],
+  'Months a year': ['Say the months: January, February, March … all the way to December.', 'Count them: ?'],
+  'Weeks a year': ['A year is 365 days and a week is 7 days.', '50 weeks is 350 days. 2 more weeks makes 364 days, nearly the whole year.', 'So how many weeks is that? 50 + 2 = ?'],
+  'Days a year': ['A year is 52 weeks and 1 more day.', '52 weeks is 52 × 7 = 364 days. Add the 1 more day: ?'],
+  'Days a leap year': ['A leap year comes every 4 years. It has one extra day, 29 February.', 'A normal year has 365 days. 365 + 1 = ?'],
+  'Years a decade': ['"Dec" means ten, like a decagon has ten sides.', 'How many years are in a decade? ?'],
+  'Years a century': ['"Cent" means a hundred, like 100 cents make a dollar.', 'How many years are in a century? ?'],
+  'Years a millennium': ['"Mille" means a thousand, like a millimetre is a thousandth of a metre.', 'How many years are in a millennium? ?'],
+};
+
+/** Seconds in a minute = ? */
+const timeFact: Helper = (q) => {
+  const p = q.parts;
+  if (p.length !== 5 || p[1] !== 'in' || p[3] !== '=' || p[4] !== '?') return null;
+  const hint = TIME_HINTS[`${p[0]} ${p[2]}`];
+  return hint ? card('time-facts', `${p[0]} in ${p[2]}`, ...hint) : null;
+};
+
+const UNIT_HELP: Record<string, string[]> = {
+  length: ['cm is short: about as wide as your finger. A ruler is 30 cm.', 'm is long: about one big step. A door is about 2 m tall.', 'Is it shorter than a ruler (cm) or as long as big steps (m)? Which unit fits? ?'],
+  mass: ['g is very light: a paper clip weighs about 1 g.', 'kg is heavy: a big 1 L bottle of water weighs about 1 kg.', 'Could you lift it with one finger (g), or does it feel heavy like the bottle (kg)? Which unit fits? ?'],
+  capacity: ['mL is tiny: about 20 drops of water make 1 mL.', 'L is big: a big bottle of milk holds 1 L.', 'Does it hold a little (mL) or lots like the milk bottle (L)? Which unit fits? ?'],
+};
+
+/** "A pencil is about 15 ?" with units to tap. */
+const whichUnit: Helper = (q) => {
+  const p = q.parts;
+  const labels = q.choiceLabels;
+  if (p.length !== 3 || p[2] !== '?' || !/^(A|An) .* about$/.test(p[0]) || !labels) return null;
+  const kind = labels.some((l) => l === 'cm' || l === 'm') && /is about$/.test(p[0]) ? 'length' : /weighs/.test(p[0]) ? 'mass' : /holds/.test(p[0]) ? 'capacity' : null;
+  return kind ? card('units', 'Think of something you know', ...UNIT_HELP[kind]) : null;
+};
+
+/** Area = ? squares: rows of squares. */
+const areaSquares: Helper = (q) => {
+  const m = /^A rectangle of squares: (\d+) rows of (\d+)\.$/.exec(q.prompt ?? '');
+  if (!m || q.parts[0] !== 'Area') return null;
+  return card('area', 'Count a row, then the rows', `Each row has ${m[2]} squares.`, `There are ${m[1]} rows. Count in ${m[2]}s, once for each row: ?`);
+};
+
+/** Year 3 cards that must come before the general ones (which would give these questions a harder card). */
+export const YEAR3_FIRST_HELPERS: Helper[] = [worth3, make3, areaSquares];
+
+export const YEAR3_HELPERS: Helper[] = [nameShaded, partsInWhole, countFractions, sameAsHalf, allParts, halfBottom, timeFact, whichUnit, splitHundreds, tensHundreds, onePlace, tensThenOnes, compareSigns, oddEven, nextOddEven, estimateHelp];

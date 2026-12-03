@@ -14,6 +14,7 @@ import { Y5_MEASURE_FAMILIES, Y5_MEASURE_LADDER, Y5_MEASURE_SKILL_KEYS, Y5_MEASU
 import { Y5_NUMBER_FAMILIES, Y5_NUMBER_LADDER, Y5_NUMBER_SKILL_KEYS, Y5_NUMBER_SLOW_KEYS } from './y5Number';
 import { Y4_NUMBER_FAMILIES, Y4_NUMBER_LADDER, Y4_NUMBER_SKILL_KEYS, Y4_NUMBER_SLOW_KEYS } from './y4Number';
 import { Y4_FRACTION_FAMILIES, Y4_FRACTION_LADDER, Y4_FRACTION_SKILL_KEYS, Y4_FRACTION_SLOW_KEYS } from './y4Fraction';
+import { Y3_MEASURE_FAMILIES, Y3_MEASURE_LADDER, Y3_MEASURE_SKILL_KEYS, Y3_MEASURE_SLOW_KEYS } from './y3Measure';
 import { Y1_NUMBER_FAMILIES, Y1_NUMBER_LADDER, Y1_NUMBER_SKILL_KEYS, Y1_NUMBER_SLOW_KEYS } from './y1Number';
 import { Y1_OTHER_FAMILIES, Y1_OTHER_LADDER, Y1_OTHER_SKILL_KEYS, Y1_OTHER_SLOW_KEYS } from './y1Other';
 import { Y3_NUMBER_FAMILIES, Y3_NUMBER_LADDER, Y3_NUMBER_SKILL_KEYS, Y3_NUMBER_SLOW_KEYS } from './y3Number';
@@ -40,6 +41,7 @@ const CARDS: { families: Record<string, Family>; keys: Record<string, readonly s
   { families: Y1_OTHER_FAMILIES, keys: Y1_OTHER_SKILL_KEYS, slow: Y1_OTHER_SLOW_KEYS, ladder: Y1_OTHER_LADDER },
   // Year 3 cards (docs/plans/ladder-y3/PLAN.md, James's picks 4 Dec 2026): rows carry `year: 3`.
   { families: Y3_NUMBER_FAMILIES, keys: Y3_NUMBER_SKILL_KEYS, slow: Y3_NUMBER_SLOW_KEYS, ladder: Y3_NUMBER_LADDER },
+  { families: Y3_MEASURE_FAMILIES, keys: Y3_MEASURE_SKILL_KEYS, slow: Y3_MEASURE_SLOW_KEYS, ladder: Y3_MEASURE_LADDER },
 ];
 
 export const Y6_FAMILIES: Record<string, Family> = Object.assign({}, ...CARDS.map((c) => c.families));
