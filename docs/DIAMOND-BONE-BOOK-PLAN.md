@@ -6,7 +6,7 @@
 
 ## The short version
 
-- The Museum skeletons are made of everyday bones. The **Rare Bone Book** is a second collection of **24 special finds**, things like a dinosaur egg, a raptor claw, a mosquito in amber, a T. rex tooth and fossil poo. Each one is a single treasure with its own painting and a page in the book.
+- The Museum skeletons are made of everyday bones. The **Rare Bone Book** is a second collection of **24 special finds**, things like a dinosaur egg, a raptor claw, a mosquito in amber, a T. rex tooth and fossil poo. Each one is a single treasure with its own painting and a page in the book. The rarest of all is the **Lily White Bone** (James, 4 Dec 2026).
 - Rare finds are buried in the beds with the skeleton bones. They sit **deeper** and **glint** now and then, so pupils learn to look for them. Grabbing one gives the usual **Hold on!** crack question from the pupil's ladder (nothing new for the server to mark). Right brings it up and opens its page with a big reveal.
 - Every page has the painting, the find's **name**, its **rarity**, the **bed** it comes from, the date it was first found, how many copies the pupil has, and a **one-line true fact** that is read aloud ("Some T. rex teeth were as long as a banana").
 - The book is **kept for good** (New Season doesn't touch it), the same as the Museum and the Monster Book.
@@ -15,7 +15,7 @@
 ## Where the book lives *(rec)*
 
 - Inside the **Fossil Museum**: a book on a stand in the corner of the hall, with its own tab button "Rare Bone Book (7/24)". Pupils who haven't reached the Fossil Dig never see it.
-- Pages are in rarity order, 6 to a spread. A page not yet found shows a dark outline, the rarity and the bed name ("Found in: Tar Pits"), so pupils know where to hunt. **Legendary pages stay hidden** ("???") until found.
+- Pages are in rarity order, 6 to a spread. A page not yet found shows a dark outline, the rarity and the bed name ("Found in: Tar Pits"), so pupils know where to hunt. **Legendary pages stay hidden** ("???") until found. The Lily White Bone page is the last page of the book, shown only as a faint white glow until it's found.
 
 ## The 24 finds
 
@@ -46,17 +46,17 @@ Each bed has **2 or 3 home finds** that are 3 times as likely there, and any fin
 | Super rare | Triceratops horn | 29 Volcanic Ash Layer | Triceratops' horns could be a metre long. |
 | Legendary | Opal plesiosaur skull | 26 Ice Age Cave | In Australia some fossils turned into shining opal. |
 | Legendary | Feathered dino in amber | 29 Volcanic Ash Layer | Many dinosaurs had feathers. |
-| Legendary | Crystal Megalodon jaw | 30 The Bone Heart | Megalodon's jaw was wide enough for a grown-up to stand in. |
+| **Rarest of all** | **The Lily White Bone** (named by James) | 30 The Bone Heart only | A made-up legend, not a real fossil: "Diggers say one bone in the Bone Heart is as white as a lily and glows in the dark." |
 
-The facts are drafts. They need checking against a trusted source before they go in, and they're kept to one sentence at a Year 3-4 reading level.
+Every find except the Lily White Bone is a real kind of fossil. The facts are drafts. They need checking against a trusted source before they go in, and they're kept to one sentence at a Year 3-4 reading level.
 
 ## How finds turn up *(rec)*
 
 - **Spawning:** after the bed's skeleton bones are placed, each bed buries **0 or 1 rare find** (bed 30: up to 2) from its own new random stream (`STREAM.book`), so the gem, monster and bone parts of every field stay exactly as they are and replays still match. Chance of a find in a go: 35% in beds 21-25, 45% in 26-29, 60% in bed 30.
-- **Which rarity:** rare 62%, very rare 28%, super rare 8%, legendary 2%, then a find of that rarity (home finds 3× as likely).
+- **Which rarity:** rare 62%, very rare 28%, super rare 8%, legendary 2%, then a find of that rarity (home finds 3× as likely). The **Lily White Bone** is separate: only in bed 30, 1 go in 150 *(rec)*, about once a school year for a pupil who digs bed 30 most days. It always comes with a white glow and its own crack question.
 - **Depth and glint:** finds sit in the bottom third of the field and glint every few seconds. The **Dig Map** boost also labels them.
 - **Crack:** the usual Hold on! ladder question, using the same cap as gems and bones. Wrong drops it deeper, and it can be grabbed again in the same go.
-- **Lucky Find guarantee:** every 6 passed beds without a new page, the next go buries a find the pupil hasn't got yet (from the bed's home finds when there is one). This stops the last few pages from taking forever.
+- **Lucky Find guarantee:** every 6 passed beds without a new page, the next go buries a find the pupil hasn't got yet (from the bed's home finds when there is one). It never gives the Lily White Bone, which has to be found by luck. This stops the last few pages from taking forever.
 - **Duplicates:** coins by rarity (15, 30, 60, 120). There are no swaps, because the Lucky Find already helps.
 - **Anti-reroll:** a field with a rare find counts as "caught a rare", the same rule as now (PRs #887, #1121), so walking out and back in doesn't re-roll the find away.
 
@@ -67,9 +67,9 @@ The facts are drafts. They need checking against a trusted source before they go
 
 ## Rewards *(rec)*
 
-- **Achievements:** First Rare Find, Fossil Poo! (the coprolite), Egg Hunter (dinosaur egg + moa eggshell), Ten Pages, Legend (any legendary), Full Bone Book (all 24).
+- **Achievements:** First Rare Find, Fossil Poo! (the coprolite), Egg Hunter (dinosaur egg + moa eggshell), Ten Pages, Legend (any legendary), Lily White (the Lily White Bone), Full Bone Book (all 24).
 - **Bone Book trophy:** bronze for 8 pages, silver for 16, gold for 24.
-- **Bone Hunter title:** gold, like Gem Lord, for all 3 legendary finds.
+- **Bone Hunter title:** gold, like Gem Lord, for both legendary finds plus the Lily White Bone. A pupil with the Lily White Bone gets a white shimmer on their name in the class Museum list *(rec)*.
 - A **claw look** at 12 pages: the Amber Claw (a glowing amber claw head).
 
 ## Server and data
@@ -81,7 +81,8 @@ The facts are drafts. They need checking against a trusted source before they go
 
 ## Art
 
-- 24 find paintings, kind `cut`, on plain white, one item each, made for 512 px plus a small copy. Config: `docs/diamond-bone-book-art/config.json`.
+- The Lily White Bone can't be cut from a white background, so paint it on pure black as a `glow`-style picture or on a mid-blue background and cut it with rembg (test both).
+- The other 23 find paintings: kind `cut`, on plain white, one item each, made for 512 px plus a small copy. Config: `docs/diamond-bone-book-art/config.json`.
 - A book cover, and the open book backdrop for the Museum stand (a `scene`).
 - The trophy (bronze, silver, gold) and the Amber Claw look.
 - Prompt lessons from the Fossil Dig art (4 Dec 2026):
