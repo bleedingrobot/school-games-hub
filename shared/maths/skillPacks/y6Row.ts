@@ -15,5 +15,5 @@ export interface Y6Row {
   after: string;
   tags: readonly string[];
   /** 5 or 4 for the Year 5 and Year 4 cards (docs/plans/ladder-y5/PLAN.md, ladder-y4/PLAN.md), which slot in the same way; 6 when left out. */
-  year?: 4 | 5;
+  year?: 1 | 2 | 3 | 4 | 5;
 }
