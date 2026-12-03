@@ -1,0 +1,200 @@
+<title>Year 2 Ladder Picks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of ladder rungs; each rung = a skill card with three choice buttons */
+:root{
+  --bg:#f3f6f5; --panel:#ffffff; --fg:#17312b; --muted:#5b726c; --line:#d5e0dc;
+  --accent:#0f7a63; --yes:#127a3c; --yes-bg:#dff3e6; --no:#a33a2c; --no-bg:#f8e3df; --maybe:#8a6100; --maybe-bg:#f7edd2;
+  --code-bg:#eaf1ef;
+  --f-body:"Lexend",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a18; --panel:#16241f; --fg:#e3eeea; --muted:#9bb2ab; --line:#2a3c37;
+  --accent:#4fc9a8; --yes:#7fdc9f; --yes-bg:#173a26; --no:#f29c8f; --no-bg:#3d1f1a; --maybe:#e8c46a; --maybe-bg:#3a2f14; --code-bg:#1d2e29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a18; --panel:#16241f; --fg:#e3eeea; --muted:#9bb2ab; --line:#2a3c37;
+  --accent:#4fc9a8; --yes:#7fdc9f; --yes-bg:#173a26; --no:#f29c8f; --no-bg:#3d1f1a; --maybe:#e8c46a; --maybe-bg:#3a2f14; --code-bg:#1d2e29; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-size:1.7rem;margin:0;text-wrap:balance;font-weight:700}
+.lead{color:var(--muted);margin:0;max-width:62ch}
+.tally{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem}
+.tally span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#status{font-size:.82rem;color:var(--muted)}
+.rungs{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--line);padding-left:14px}
+.rung{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.rung::before{content:"";position:absolute;left:-19px;top:22px;width:14px;height:4px;background:var(--line)}
+.rung[data-c="yes"]{border-color:var(--yes)} .rung[data-c="no"]{opacity:.72}
+.top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.num{font-family:var(--f-mono);color:var(--muted);font-size:.8rem}
+.name{font-weight:600;font-size:1.02rem}
+.ans{font-size:.75rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-left:auto}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.ex code{font-family:var(--f-mono);font-size:.82rem;background:var(--code-bg);padding:3px 8px;border-radius:6px}
+.note{font-size:.84rem;color:var(--muted);margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{font:inherit;font-size:.86rem;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.btns button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns button[aria-pressed="true"][data-v="yes"]{background:var(--yes-bg);border-color:var(--yes);color:var(--yes)}
+.btns button[aria-pressed="true"][data-v="no"]{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+.btns button[aria-pressed="true"][data-v="maybe"]{background:var(--maybe-bg);border-color:var(--maybe);color:var(--maybe)}
+.btns button:disabled{cursor:default;opacity:.6}
+h2{font-size:1.05rem;margin:10px 0 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;font-weight:500}
+details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88rem}
+.cmt{display:flex;flex-direction:column;gap:6px}
+.cmt label{font-size:.8rem;color:var(--muted)}
+.cmt textarea{font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:64px;resize:vertical}
+.cmt textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cmt .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmt button{font:inherit;font-size:.84rem;padding:5px 12px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.cmt .saved{font-size:.78rem;color:var(--muted)}
+.rung[data-c="maybe"] .cmt textarea{border-color:var(--maybe)}
+</style>
+
+<div class="wrap">
+  <h1>Year 2 ladder skills: your picks</h1>
+  <p class="lead">Skills from the Year 2 curriculum that the ladder doesn't have yet, all small, friendly numbers, all fluency and memory. Tap Yes, No or Maybe on each one, and add a comment to any skill (a box opens on every Maybe). Nothing gets built until you've said go. Every skill is one typed number or one tap, about 8 seconds.</p>
+  <div class="tally"><span id="t-yes">Yes 0</span><span id="t-no">No 0</span><span id="t-maybe">Maybe 0</span><span id="t-open">Not picked 17</span></div>
+  <div id="status">Loading your picks…</div>
+  <div class="rungs" id="rungs"></div>
+
+  <h2>Already covered</h2>
+  <details><summary>On the ladder (6 lines)</summary>
+  <ul>
+    <li>Facts to 20 (17 + 3)</li><li>Doubles and halves to 20</li><li>Counting in 2s, 5s and 10s, up and back</li>
+    <li>×2, ×5, ×10 and their division facts</li><li>Rounding to the nearest 10 (Year 3 step)</li><li>⅓ of 15 and the whole from a unit fraction (later steps)</li>
+  </ul></details>
+  <details><summary>Beside the ladder, in the Foundational games (8 lines)</summary>
+  <ul>
+    <li>Tens and ones to 100, zero, tying and untying bundles (Lizard's Bundles)</li><li>The number line to 100 and 1000 (Pigeon's Number Line)</li>
+    <li>Ten more and ten less (Tūī, Lizard)</li><li>Equals sign: missing numbers, true or false (Parrot's See-saw)</li>
+    <li>Equal rows, turning arrays, sharing (Swamp Hen's Reed Rows)</li><li>Counting in 3s and from any start (Hop's Glow-worm Pond)</li>
+    <li>Odd and even to 20 (Penguin Pairs)</li><li>Pairs to 100 by tens (Kiwi's Beanstalk)</li>
+  </ul></details>
+  <details><summary>Left off the ladder on purpose</summary>
+  <ul>
+    <li>Quarter, half and three-quarter turns: already the Compass turns skill (Year 5 row) and Year 4 turns and degrees</li>
+    <li>Better as a game: flipping, sliding and turning shapes; following directions; perimeter; te reo numbers to 100 (Tūī does the teens)</li>
+    <li>Not Games Hub: measuring with rulers, scales and jugs; collecting data, tally charts and graphs</li>
+  </ul></details>
+</div>
+
+<script>
+const SKILLS=[
+ ["add-three","Adding three small numbers",["7 + 3 + 6 → 16","5 + 4 + 5 → 14","2 + 9 + 8 → 19"],"Type","Totals to 20, always with a pair that makes 10. Help me: find the 10 first."],
+ ["add-tens-ones","Adding and taking away tens or ones, to 100",["32 + 20 → 52","45 + 3 → 48","68 − 5 → 63","74 − 30 → 44"],"Type","Never crosses a ten (no 38 + 5). Beside the ladder today: only ten more and ten less."],
+ ["numbers-120","Numbers past 100",["100 + 7 → 107","100 + 10 + 5 → 115","What comes after 109? → 110","What comes before 120? → 119"],"Type","Up to 120 only."],
+ ["compare-120","Bigger, smaller, true or false to 120",["Biggest: 61, 16, 106, 60 → 106","16 > 60: true or false? → false","98 < 102: true or false? → true"],"Tap","Help me explains the > and < signs."],
+ ["say-numbers","Numbers that sound alike",["Tap fourteen: 14, 40, 41, 4","Tap sixty-one: 16, 61, 60, 106","Tap one hundred and six: 106, 160, 16, 610"],"Tap","Read aloud by Bella. From the progress marker “numbers that look or sound similar”."],
+ ["odd-even-120","Odd and even to 120",["Is 47 odd or even? → odd","Tap the even one: 35, 51, 68, 79 → 68","Is 110 odd or even? → even"],"Tap","Penguin Pairs already does odd and even to 20 beside the ladder; this goes to 120."],
+ ["missing-20","Missing numbers to 20",["8 + ? = 15 → 7","? − 4 = 9 → 13","6 ÷ ? = 2 → 3","2 + 2 + 2 = ? × 2 → 3"],"Type","Parrot's See-saw does the picture version beside the ladder."],
+ ["coins-notes","New Zealand coins and notes",["Worth the most: 50c, 20c, $1, 10c → $1","Three 20c coins = ?c → 60","$10 + $10 + $5 = $? → 25","How many 10c coins make $1? → 10"],"Tap or type","Starts with \u201cwhich is worth more\u201d (Year 1 level). All coins or all notes in a question. Year 4 money (totals and change) comes later."],
+ ["clock-quarters","Half past and quarter past",["Clock picture: tap half past 3 (3 o'clock, half past 3, quarter past 3, half past 6)","Clock picture at 7:15 → quarter past 7","Half past 4 is 4:? → 30"],"Tap","Uses the clock picture we already have. O'clock on its own is in the Year 1 list."],
+ ["months-seasons","Months and seasons",["The month after March? → April","The month before January? → December","The 5th month? → May","July is in which season in New Zealand? → winter"],"Tap","Help me shows the 12 months in a ring with the seasons."],
+ ["time-units-y2","Days, weeks, hours and minutes",["Months in a year? → 12","Minutes in an hour? → 60","Hours in a day? → 24","Longer: 1 week or 5 days? → 1 week"],"Type or tap","Just the facts. Days of the week are in the Year 1 list; Year 3 adds seconds, weeks in a year, decades."],
+ ["repeat-pattern","Repeating patterns",["▲ ● ● ▲ ● ● ▲ ?  → ●","A C D C A C D C: what repeats? → A C D C","red, blue, red, blue… the 10th? → blue"],"Tap","Four-long patterns and \u201cwhat's the 10th?\u201d. Year 1 has the three-long ones."],
+ ["story-20","Short story sums",["Mia has 34 stickers and gets 20 more. How many now? → 54","9 ducks, 3 fly away, then 5 more come. How many? → 11"],"Type, 12 s","Read aloud. Starts within 20 (Year 1 level), then one-step to 100 and two-step to 20."],
+ ["name-fractions","Halves, thirds and quarters from a picture",["Circle in 4, 3 shaded: ¼, ¾, ⅓ or ⅔? → ¾","Bar in 3, 1 shaded → ⅓","4 apples, 2 red: what fraction is red? → 2/4 (also ½)"],"Tap","Uses the fraction pictures we already have."],
+ ["fraction-compare-small","Which is bigger: halves, thirds, quarters",["½ or ¼? → ½","⅓ or ¼? → ⅓","¾ or ½? → ¾","½ or 2/4? → the same"],"Tap","Fraction bars in Help me. The Year 4 skill (3/8 or 5/8) comes next."],
+ ["half-quarter-of","A half, third or quarter of a small group",["Half of 12 → 6","A quarter of 8 → 2","A third of 9 → 3","Half is 5. The whole? → 10"],"Type","Starts with halves and quarters within 20 (Year 1 level). The ladder's ⅓ of 15 skill is the next step."],
+ ["shape-names-y2","Naming shapes",["Picture: hexagon, pentagon, octagon or oval? → hexagon","Picture: cone, cuboid, pyramid or cylinder? → cone","Picture: semicircle, circle, oval, triangle → semicircle"],"Tap","Needs a new shape picture. Names only, not “shape from a clue” (you took that off)."],
+];
+const picks={}, comments={}; let db=null; const busy=new Set();
+const LABEL={yes:"Yes",no:"No",maybe:"Maybe"};
+const root=document.getElementById("rungs"), statusEl=document.getElementById("status");
+const cards={};
+function build(){
+  SKILLS.forEach(([id,name,ex,ans,note],i)=>{
+    const el=document.createElement("article"); el.className="rung";
+    const top=document.createElement("div"); top.className="top";
+    const n=document.createElement("span"); n.className="num"; n.textContent=String(i+1).padStart(2,"0");
+    const nm=document.createElement("span"); nm.className="name"; nm.textContent=name;
+    const a=document.createElement("span"); a.className="ans"; a.textContent=ans;
+    top.append(n,nm,a);
+    const exs=document.createElement("div"); exs.className="ex";
+    ex.forEach(t=>{const k=document.createElement("code"); k.textContent=t; exs.append(k)});
+    el.append(top,exs);
+    if(note){const p=document.createElement("p"); p.className="note"; p.textContent=note; el.append(p)}
+    const b=document.createElement("div"); b.className="btns";
+    const btns={};
+    ["yes","no","maybe"].forEach(v=>{
+      const bt=document.createElement("button"); bt.type="button"; bt.id=`b-${id}-${v}`; bt.dataset.v=v; bt.textContent=LABEL[v];
+      bt.addEventListener("click",()=>choose(id,v)); b.append(bt); btns[v]=bt;
+    });
+    const add=document.createElement("button"); add.type="button"; add.id=`add-${id}`; add.textContent="Add comment";
+    add.addEventListener("click",()=>{ card.open=true; update(id); card.ta.focus(); }); b.append(add);
+    el.append(b);
+    const cm=document.createElement("div"); cm.className="cmt";
+    const lb=document.createElement("label"); lb.htmlFor=`c-${id}`; lb.textContent="Your comment";
+    const ta=document.createElement("textarea"); ta.id=`c-${id}`; ta.placeholder="What would make this a yes? What should change?";
+    const row=document.createElement("div"); row.className="row";
+    const sv=document.createElement("button"); sv.type="button"; sv.id=`s-${id}`; sv.textContent="Save comment";
+    const st=document.createElement("span"); st.className="saved";
+    sv.addEventListener("click",()=>saveComment(id));
+    ta.addEventListener("input",()=>{ st.textContent = ta.value.trim()===(comments[id]||"") ? "Saved" : "Not saved yet"; });
+    row.append(sv,st); cm.append(lb,ta,row); el.append(cm);
+    const card={el,btns,add,cm,ta,sv,st,open:false};
+    cards[id]=card; root.append(el);
+  });
+}
+function update(id){
+  const c=picks[id]||"", k=cards[id];
+  k.el.dataset.c=c;
+  for(const v in k.btns){ k.btns[v].setAttribute("aria-pressed",String(c===v)); k.btns[v].disabled=!db||busy.has(id); }
+  const show = c==="maybe" || !!comments[id] || k.open;
+  k.cm.hidden=!show; k.add.hidden=show; k.add.disabled=!db;
+  k.ta.disabled=!db; k.sv.disabled=!db||busy.has(id);
+  if(document.activeElement!==k.ta && k.ta.value!==(comments[id]||"")) k.ta.value=comments[id]||"";
+  if(document.activeElement!==k.ta) k.st.textContent = comments[id] ? "Saved" : "";
+}
+function tally(){
+  const vals=SKILLS.map(s=>picks[s[0]]);
+  const cnt=v=>vals.filter(x=>x===v).length;
+  document.getElementById("t-yes").textContent=`Yes ${cnt("yes")}`;
+  document.getElementById("t-no").textContent=`No ${cnt("no")}`;
+  document.getElementById("t-maybe").textContent=`Maybe ${cnt("maybe")}`;
+  document.getElementById("t-open").textContent=`Not picked ${vals.filter(x=>!x).length}`;
+}
+function renderAll(){ SKILLS.forEach(s=>update(s[0])); tally(); }
+async function choose(id,v){
+  if(!db||busy.has(id)) return;
+  const prev=picks[id]; picks[id]=v; busy.add(id); update(id); tally();
+  try{ await db.doc(`picks/${id}`).update({choice:v,at:new Date().toISOString()}).catch(()=>db.doc(`picks/${id}`).set({choice:v,at:new Date().toISOString()})); statusEl.textContent="Saved. Claude reads these picks from here."; }
+  catch(e){ picks[id]=prev; statusEl.textContent="That pick didn't save. Try tapping it again."; }
+  finally{ busy.delete(id); update(id); tally(); }
+}
+async function saveComment(id){
+  if(!db||busy.has(id)) return;
+  const k=cards[id], text=k.ta.value.trim().slice(0,2000);
+  busy.add(id); update(id); k.st.textContent="Saving…";
+  try{
+    const ref=db.doc(`picks/${id}`);
+    const data={comment:text,commentAt:new Date().toISOString()};
+    await ref.update(data).catch(()=>ref.set({...data,...(picks[id]?{choice:picks[id]}:{})}));
+    comments[id]=text; k.st.textContent="Saved";
+    statusEl.textContent="Comment saved. Claude reads it from here.";
+  }catch(e){ k.st.textContent="Didn't save. Try again."; }
+  finally{ busy.delete(id); update(id); if(k.st.textContent==="") k.st.textContent=text?"Saved":""; }
+}
+build(); renderAll();
+(async()=>{
+  const timer=setTimeout(()=>{ if(!db) statusEl.textContent="Picks can't load here. Open this page signed in to claude.ai to choose."; },10000);
+  try{
+    const d=await claude.use("db");
+    if(!d){ clearTimeout(timer); statusEl.textContent="Picks can't load here. Open this page signed in to claude.ai to choose."; return; }
+    db=d;
+    db.collection("picks").onSnapshot(snap=>{
+      clearTimeout(timer);
+      (snap.docs||[]).forEach(doc=>{ const data=doc.data(); if(!data) return;
+        if(LABEL[data.choice]) picks[doc.id]=data.choice;
+        if(typeof data.comment==="string") comments[doc.id]=data.comment; });
+      statusEl.textContent="Tap a choice on each skill, and add a comment where you want one. Everything saves to this page.";
+      renderAll();
+    },()=>{ clearTimeout(timer); statusEl.textContent="Picks couldn't load. Reload the page to try again."; });
+    renderAll();
+  }catch(e){ clearTimeout(timer); statusEl.textContent="Picks couldn't load. Reload the page to try again."; }
+})();
+</script>

@@ -412,6 +412,9 @@ function Body({ f }: { f: FigureSpec }) {
         hexagon: reg(6),
         octagon: reg(8),
       };
+      // The two round flat shapes are not polygons (Year 2: oval, semicircle).
+      if (f.name === 'oval') return <ellipse cx={120} cy={75} rx={82} ry={50} className="fig__shape" />;
+      if (f.name === 'semicircle') return <path d="M 40 112 A 80 80 0 0 1 200 112 Z" className="fig__shape" />;
       const points = table[f.name] ?? table.square;
       if (!f.side) return <polygon points={points} className="fig__shape" />;
       // Label the lowest side (its middle nearest the bottom), just outside the shape.
@@ -432,6 +435,63 @@ function Body({ f }: { f: FigureSpec }) {
           <Label x={lx} y={ly} text={f.side} anchor={Math.abs(mx - cx) < 4 ? 'middle' : mx > cx ? 'start' : 'end'} />
         </>
       );
+    }
+    case 'solid': {
+      // A simple line drawing: the front face and the faces you can see are tinted, the edges hidden behind are dashed.
+      switch (f.name) {
+        case 'cube':
+        case 'cuboid': {
+          const w = f.name === 'cube' ? 74 : 110;
+          const h = f.name === 'cube' ? 74 : 58;
+          const d = f.name === 'cube' ? 28 : 32;
+          const x = (W - (w + d)) / 2;
+          const y = 128 - h;
+          return (
+            <>
+              <line x1={x + d} y1={y + h - d} x2={x + d} y2={y - d} className="fig__dash" />
+              <line x1={x + d} y1={y + h - d} x2={x + w + d} y2={y + h - d} className="fig__dash" />
+              <line x1={x + d} y1={y + h - d} x2={x} y2={y + h} className="fig__dash" />
+              <rect x={x} y={y} width={w} height={h} className="fig__shape" />
+              <polygon points={`${x},${y} ${x + d},${y - d} ${x + w + d},${y - d} ${x + w},${y}`} className="fig__shape fig__shape--top" />
+              <polygon points={`${x + w},${y} ${x + w + d},${y - d} ${x + w + d},${y + h - d} ${x + w},${y + h}`} className="fig__shape fig__shape--side" />
+            </>
+          );
+        }
+        case 'cylinder':
+          return (
+            <>
+              <path d="M 70 112 A 50 14 0 0 1 170 112" className="fig__dash" />
+              <path d="M 70 36 V 112 A 50 14 0 0 0 170 112 V 36" className="fig__shape" />
+              <ellipse cx={120} cy={36} rx={50} ry={14} className="fig__shape fig__shape--top" />
+            </>
+          );
+        case 'cone':
+          return (
+            <>
+              <path d="M 68 112 A 52 14 0 0 1 172 112" className="fig__dash" />
+              <path d="M 120 16 L 68 112 A 52 14 0 0 0 172 112 Z" className="fig__shape" />
+            </>
+          );
+        case 'sphere':
+          return (
+            <>
+              <circle cx={120} cy={75} r={56} className="fig__shape" />
+              <path d="M 64 75 A 56 15 0 0 1 176 75" className="fig__dash" />
+              <path d="M 64 75 A 56 15 0 0 0 176 75" className="fig__arc" />
+            </>
+          );
+        default:
+          // pyramid: a square base seen from a little above, the apex over its middle
+          return (
+            <>
+              <line x1={50} y1={114} x2={92} y2={90} className="fig__dash" />
+              <line x1={92} y1={90} x2={192} y2={90} className="fig__dash" />
+              <line x1={92} y1={90} x2={121} y2={20} className="fig__dash" />
+              <polygon points="50,114 150,114 121,20" className="fig__shape" />
+              <polygon points="150,114 192,90 121,20" className="fig__shape fig__shape--side" />
+            </>
+          );
+      }
     }
     case 'grid':
       return null; // Drawn bigger, in its own picture (GridFigure).
