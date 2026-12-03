@@ -398,7 +398,7 @@ function Wholes({ count, parts, shaded }: { count: number; parts: number; shaded
   );
 }
 
-function ArrayPic({ rows, cols, extra = 0, groups }: { rows: number; cols: number; extra?: number; groups?: boolean }) {
+function ArrayPic({ rows, cols, extra = 0, groups, squares }: { rows: number; cols: number; extra?: number; groups?: boolean; squares?: boolean }) {
   const R = Math.max(1, Math.round(rows));
   const C = Math.max(1, Math.round(cols));
   const E = Math.max(0, Math.round(extra));
@@ -410,8 +410,11 @@ function ArrayPic({ rows, cols, extra = 0, groups }: { rows: number; cols: numbe
   const w = C * s + pad * 2;
   const h = (R + extraRows) * s + gapY + pad * 2;
   return (
-    <Frame w={w} h={h} label={`Array of ${R} rows of ${C} dots${E ? `, and ${E} more dots` : ''}`}>
-      {Array.from({ length: R }, (_, i) => (
+    <Frame w={w} h={h} label={squares ? `A rectangle of ${R} rows of ${C} squares` : `Array of ${R} rows of ${C} dots${E ? `, and ${E} more dots` : ''}`}>
+      {squares && Array.from({ length: R * C }, (_, k) => (
+        <rect key={`s${k}`} x={pad + (k % C) * s} y={pad + Math.floor(k / C) * s} width={s} height={s} className="qp__cell" />
+      ))}
+      {!squares && Array.from({ length: R }, (_, i) => (
         <g key={i}>
           {groups && <rect x={pad - 3} y={pad + i * s + 3} width={C * s + 6} height={s - 6} rx={(s - 6) / 2} className="qp__ring" />}
           {Array.from({ length: C }, (_, k) => (
@@ -765,7 +768,7 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
     case 'wholes':
       return picture.packed === false ? <LooseSlices parts={picture.parts} shaded={picture.shaded} /> : <Wholes count={picture.count} parts={picture.parts} shaded={picture.shaded} />;
     case 'array':
-      return <ArrayPic rows={picture.rows} cols={picture.cols} extra={picture.extra} groups={picture.groups} />;
+      return <ArrayPic rows={picture.rows} cols={picture.cols} extra={picture.extra} groups={picture.groups} squares={picture.squares} />;
     case 'split-box':
       return <SplitBox tens={picture.tens} ones={picture.ones} by={picture.by} />;
     case 'place':

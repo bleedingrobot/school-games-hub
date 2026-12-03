@@ -71,9 +71,11 @@ function array(q: HelpQuestion, p: Extract<Picture, { kind: 'array' }>): HelpCar
       p.extra ? 'The short last row is the left-over.' : 'No dots are left over.', `How many full rows of ${p.cols}? ?`);
   }
   if (p.groups) return null; // Remainders: the topic card ("whole lots, then what is left") is the picture already.
-  if (p.rows === 1) return card('array', 'Count the dots', `There is 1 row of ${p.cols} dot${p.cols === 1 ? '' : 's'}.`, 'Count them: ?');
-  return card('array', 'Count the rows of dots', `There are ${p.rows} rows of ${p.cols} dot${p.cols === 1 ? '' : 's'}.`,
-    `Count in ${p.cols}s, one row at a time: ${counting(p.cols, p.rows - 1)}, …`, `Keep going to the last row. How many dots? ?`);
+  // Area in squares (Year 3) is drawn as squares, so the card says squares.
+  const thing = p.squares ? 'square' : 'dot';
+  if (p.rows === 1) return card('array', `Count the ${thing}s`, `There is 1 row of ${p.cols} ${thing}${p.cols === 1 ? '' : 's'}.`, 'Count them: ?');
+  return card('array', `Count the rows of ${thing}s`, `There are ${p.rows} rows of ${p.cols} ${thing}${p.cols === 1 ? '' : 's'}.`,
+    `Count in ${p.cols}s, one row at a time: ${counting(p.cols, p.rows - 1)}, …`, `Keep going to the last row. How many ${thing}s? ?`);
 }
 
 function dotRows(_q: HelpQuestion, p: Extract<Picture, { kind: 'dot-rows' }>): HelpCard | null {
@@ -300,7 +302,7 @@ function hundred(q: HelpQuestion, p: Extract<Picture, { kind: 'hundred' }>): Hel
   const s = sum(q);
   if (!s) return null;
   if (s.c === 1 || s.a === 1) {
-    return card('hundred', 'What is left of 100', `${squares(n)} shaded out of 100. Each square is 0.01.`,
+    return card('hundred', 'What is left of 100', `${squares(n)} shaded out of 100. Each square is one hundredth of the whole.`,
       s.a === 1 ? `1 whole is 100 squares, so the white squares are 100 − ${n} = ?` : `The white squares are what is left of the 100: 100 − ${n} = ?`,
       'Write that many hundredths as a decimal: ?');
   }
