@@ -19,8 +19,8 @@ export function BountyBoard({ galaxy, seed, day, bounties, showXY, onShowMap }: 
   const caught = caughtThisWeek(bounties, day);
   const left = board.filter((p) => !caught.includes(p.id)).length;
   return (
-    <details className="stb-board">
-      <summary>📜 Wanted this week: {left ? `${left} pirate${left === 1 ? '' : 's'} still out there` : 'all caught! 🎉'}</summary>
+    <section className="stb-board st-panel" aria-label="Bounty board">
+      <h3 className="stb-board__title">📜 Wanted this week: {left ? `${left} pirate${left === 1 ? '' : 's'} still out there` : 'all caught! 🎉'}</h3>
       <p className="st-soft">Fly to where a pirate was last seen (or near it) to meet them. Beat them for a big bounty. A new board every week.</p>
       <div className="stb-posters">
         {board.map((p) => {
@@ -45,6 +45,6 @@ export function BountyBoard({ galaxy, seed, day, bounties, showXY, onShowMap }: 
           );
         })}
       </div>
-    </details>
+    </section>
   );
 }
