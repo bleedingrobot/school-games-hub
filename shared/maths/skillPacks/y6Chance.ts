@@ -16,9 +16,9 @@ import { frac, gcd, goodPick, pick, rollPick, talk } from './pickKit';
 import type { Y6Row } from './y6Row';
 import type { SpinnerColour } from '../figure';
 
-const CHW_TAGS = ['MS.Y6.STAT.PR.P2'];
-const SPIN_TAGS = ['MS.Y6.STAT.PR.P3', 'MS.Y6.STAT.PR.P4'];
-const MR_TAGS = ['MS.Y6.STAT.DA.P2', 'MS.Y6.STAT.DA.P3'];
+const CHW_TAGS = ['MS.Y5.PRO.EP.P2', 'MS.Y5.PRO.EP.P3'];
+const SPIN_TAGS = ['MS.Y6.PRO.EP.P3', 'MS.Y6.PRO.EP.P4'];
+const MR_TAGS = ['MS.Y6.STA.DK.P2', 'MS.Y6.STA.DK.P3'];
 const PAT_TAGS = ['MS.Y6.ALG.ER.P2'];
 const TF_TAGS = ['MS.Y6.ALG.ER.P1'];
 const FA_TAGS = ['MS.Y6.NUM.RN.P9'];

@@ -17,9 +17,9 @@ import { int, isInt, type Family, type Made } from '../banded';
 import { oneKey, withMistakes, type Named } from './generatedKit';
 import { goodPick, pick, rollPick, talk } from './pickKit';
 
-const Y7 = ['MS.Y7.NUM.NS.P3', 'MS.Y7.NUM.NS.P4'];
-const Y7_OPS = ['MS.Y7.NUM.NS.P5', 'MS.Y7.NUM.NS.P6'];
-const Y8 = ['MS.Y8.NUM.NS.P7', 'MS.Y8.NUM.NS.P8'];
+const Y7 = ['MS.Y7.NUM.NSO.P9', 'MS.Y7.NUM.NSO.P10'];
+const Y7_OPS = ['MS.Y7.NUM.NSO.P11', 'MS.Y7.NUM.NSO.P12'];
+const Y8 = ['MS.Y8.NUM.NSO.P10', 'MS.Y8.NUM.NSO.P9'];
 
 /** −4, 0, 7: how a whole or decimal number is shown, with the real minus sign. */
 export const signedText = (n: number) => (n < 0 ? `−${String(Math.round(-n * 100) / 100)}` : String(Math.round(n * 100) / 100));

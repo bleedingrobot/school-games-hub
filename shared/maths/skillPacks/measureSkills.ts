@@ -20,15 +20,14 @@ import type { Figure } from '../figure';
 import { oneKey, withMistakes, type Named } from './generatedKit';
 import { talk } from './pickKit';
 
-const T = (strand: string, year: 7 | 8, ...n: number[]) => n.map((i) => `MS.Y${year}.MG.${strand}.P${i}`);
-const Y7_METRIC = T('M', 7, 1, 2);
-const Y7_TIME = T('M', 7, 3);
-const Y7_FORMULA = T('M', 7, 4, 5);
-const Y7_ANGLE = T('G', 7, 1, 2);
-const Y7_POLY = T('G', 7, 3);
-const Y7_COMPASS = T('G', 7, 4);
-const Y8_UNITS = T('M', 8, 1, 2);
-const Y8_CIRCLE = T('G', 8, 1);
+const Y7_METRIC = ['MS.Y7.MEA.ME.P1'];
+const Y7_TIME = ['MS.Y8.MEA.ME.P10'];
+const Y7_FORMULA = ['MS.Y7.MEA.ME.P2', 'MS.Y7.MEA.ME.P3', 'MS.Y7.MEA.ME.P4'];
+const Y7_ANGLE = ['MS.Y7.GEO.SR.P5'];
+const Y7_POLY = ['MS.Y8.GEO.SR.P2', 'MS.Y8.GEO.SR.P3'];
+const Y7_COMPASS = ['MS.Y7.GEO.PW.P1'];
+const Y8_UNITS = ['MS.Y8.MEA.ME.P2', 'MS.Y8.MEA.ME.P3'];
+const Y8_CIRCLE = ['MS.Y8.GEO.SH.P1'];
 
 /** A number as shown: 8.5, 0.45, 3500. */
 const show = (n: number) => String(tidy(n));

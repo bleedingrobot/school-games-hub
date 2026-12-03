@@ -17,9 +17,9 @@ import { signed, signedText } from './integerSkills';
 import type { Y6Row } from './y6Row';
 
 const NS = ['MS.Y6.NUM.NS.P7'];
-const MEASURE = ['MS.Y6.MEA.M.P9'];
-const H24 = ['MS.Y6.MEA.M.P10'];
-const ELAPSED = ['MS.Y6.MEA.M.P11'];
+const MEASURE = ['MS.Y6.MEA.ME.P9', 'MS.Y4.MEA.ME.P11'];
+const H24 = ['MS.Y6.MEA.ME.P10', 'MS.Y5.MEA.ME.P11'];
+const ELAPSED = ['MS.Y6.MEA.ME.P11'];
 
 /** Spoken numbers: no minus sign. */
 const sayInt = (n: number) => (n < 0 ? `negative ${-n}` : String(n));

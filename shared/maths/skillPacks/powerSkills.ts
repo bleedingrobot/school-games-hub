@@ -17,10 +17,10 @@ import { int, isInt, type Family, type Made } from '../banded';
 import { oneKey, say, withMistakes } from './generatedKit';
 import { goodPick, pick, rollPick, talk } from './pickKit';
 
-const Y7_POW = ['MS.Y7.NUM.NS.P9', 'MS.Y7.NUM.NS.P10'];
-const Y7_PRIME = ['MS.Y7.NUM.NS.P11', 'MS.Y7.NUM.NS.P12'];
-const Y7_FACT = ['MS.Y7.NUM.NS.P13'];
-const Y8 = ['MS.Y8.NUM.NS.P9', 'MS.Y8.NUM.NS.P10'];
+const Y7_POW = ['MS.Y7.NUM.NSO.P1', 'MS.Y7.NUM.NSO.P23', 'MS.Y7.NUM.NSO.P3'];
+const Y7_PRIME = ['MS.Y7.NUM.NSO.P6'];
+const Y7_FACT = ['MS.Y7.NUM.NSO.P5', 'MS.Y7.NUM.NSO.P7'];
+const Y8 = ['MS.Y8.NUM.NSO.P7', 'MS.Y8.NUM.NSO.P3'];
 
 // ---------------------------------------------------------------- small helpers
 
@@ -475,11 +475,11 @@ export const POWER_SLOW_KEYS: string[] = ['exp:plus', 'hcf:of', 'hcf:lcm', 'pf:m
 
 type PowerStage = 'place-value';
 export const POWER_LADDER: { id: keyof typeof POWER_SKILL_KEYS; label: string; tiny: string; stage: PowerStage; year: 7 | 8; tags: string[] }[] = [
-  { id: 'powers-10', label: 'Powers of ten', tiny: 'Powers of ten', stage: 'place-value', year: 7, tags: Y7_POW },
-  { id: 'exponents', label: 'Exponents (2⁵, 3³)', tiny: 'Exponents', stage: 'place-value', year: 7, tags: Y7_POW },
+  { id: 'powers-10', label: 'Powers of ten', tiny: 'Powers of ten', stage: 'place-value', year: 7, tags: ['MS.Y7.NUM.NSO.P1', 'MS.Y7.NUM.NSO.P23'] },
+  { id: 'exponents', label: 'Exponents (2⁵, 3³)', tiny: 'Exponents', stage: 'place-value', year: 7, tags: ['MS.Y7.NUM.NSO.P3'] },
   { id: 'primes', label: 'Prime numbers to 100', tiny: 'Prime numbers', stage: 'place-value', year: 7, tags: Y7_PRIME },
-  { id: 'divisibility', label: 'Divisibility rules', tiny: 'Divisibility rules', stage: 'place-value', year: 7, tags: Y7_FACT },
-  { id: 'hcf-lcm', label: 'Highest common factor and least common multiple', tiny: 'HCF and LCM', stage: 'place-value', year: 7, tags: Y7_FACT },
-  { id: 'prime-factors', label: 'Prime factors with powers', tiny: 'Prime factors', stage: 'place-value', year: 8, tags: Y8 },
-  { id: 'neg-powers', label: 'Negative powers of ten', tiny: 'Negative powers', stage: 'place-value', year: 8, tags: Y8 },
+  { id: 'divisibility', label: 'Divisibility rules', tiny: 'Divisibility rules', stage: 'place-value', year: 7, tags: ['MS.Y7.NUM.NSO.P5'] },
+  { id: 'hcf-lcm', label: 'Highest common factor and least common multiple', tiny: 'HCF and LCM', stage: 'place-value', year: 7, tags: ['MS.Y7.NUM.NSO.P7'] },
+  { id: 'prime-factors', label: 'Prime factors with powers', tiny: 'Prime factors', stage: 'place-value', year: 8, tags: ['MS.Y8.NUM.NSO.P7'] },
+  { id: 'neg-powers', label: 'Negative powers of ten', tiny: 'Negative powers', stage: 'place-value', year: 8, tags: ['MS.Y8.NUM.NSO.P3'] },
 ];
