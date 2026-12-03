@@ -22,7 +22,9 @@ const SKILLS = [
   'round-10-100', 'round-1000', 'unit-fraction-of', 'fraction-bonds', 'tenths', 'decimal-bonds', 'times-2by1', 'place-million',
   'angle-types', 'metric-mm-km', 'compass-4', 'decimal-equivalents', 'percent-basic', 'fraction-of', 'equivalent-fractions',
   'mixed-improper', 'remainders', 'count-zero', 'time-24', 'elapsed', 'fraction-add-y6', 'coordinates', 'chance-words',
-  'mean-range-y6', 'whole-from-fraction', 'int-compare', 'int-add-sub', 'fraction-add-easy', 'fraction-divide', 'ratio', 'equations-1', 'half-quarter-of',
+  'mean-range-y6', 'whole-from-fraction', 'int-compare', 'int-add-sub', 'fraction-add-easy', 'fraction-divide', 'ratio', 'equations-1',
+  'area-squares',
+  'equal-groups-20', 'teens-add', 'half-quarter-of',
 ];
 
 /** Question types inside those skills that the idea doesn't cover (key prefix: why). */

@@ -96,10 +96,43 @@ spreading: build in two smaller PRs if most are yes.
 
 Picks page: https://claude.ai/artifact/AMDr2CxpW6SxY19f9c1pCc (copy of docs/plans/ladder-y5/picker.html, source `picker.html` here). Read with ArtifactData `list`,
 collection `picks` (doc id = skill id, fields `choice`, `comment`). Copy his answers here:
-- **Yes:** …
-- **Maybe:** … (his comments: …)
-- **No:** …
+
+Picks (4 Dec 2026 6:49 am NZ):
+- **Yes (15):** place-1000, compare-1000, count-10-100, odd-even-1000, facts-hundreds, add-sub-1000 ("but easy tidy
+  numbers"), missing-y3 ("but with easy small numbers"), pattern-y3 ("with easy patterns, 1 and 2 s"), fraction-names,
+  count-fractions, fraction-half-whole, time-facts, units-y3 ("will need amazing help"), area-squares, estimate-y3
+- **No choice tapped, comment only:** count-back-y3 ("Just 2' and threes"): build as counting back in 2s and 3s only.
+- **No (1):** dollars-cents
 
 ## 6. Built
 
-Not built.
+James's picks are above. 4 Dec 2026 7:03 am NZ James chose "Build them now" (all 16, take them live). Built in two PRs:
+batch 1 (number, PR #1181) and batch 2 (fractions, time, units, area).
+
+**Batch 1 (number).** One card, `shared/maths/skillPacks/y3Number.ts`, gathered by `y6.ts` (rows carry `year: 3`,
+slot in by `after`, out of the warm-up). Oracles and pick checks in `shared/maths/y3/`. Help me in `shared/maths/help/year3.ts`
+(two cards run first for 3-digit place value; the rest run after every other helper).
+
+| Skills (after) | Keys |
+|---|---|
+| place-1000, compare-1000, count-10-100, odd-even-1000 (chain after `times-0-1`) | pv3: cmp3: cnt3: oe3: |
+| facts-hundreds, add-sub-1000, missing-y3 (chain after `double-half-big`) | fh3: as3: miss3: |
+| count-back-y3, pattern-y3 (chain after `tables-3`) | back3: pat3: |
+| estimate-y3 (after `money-y4`, untimed) | est3: |
+
+Easy versions: no carrying or borrowing anywhere; counting back in 2s and 3s only; patterns in steps of 1 and 2; missing
+numbers within 20 and times facts from the 2s, 3s, 4s, 5s and 10s; "Which one is true?" of four. Two-step: `as3:two`. Year tags:
+migration 20261204065357 (the table takes 1 to 8). What's new: `ladder-year3-2026-12-04`.
+
+**Batch 2 (fractions, time, units, area).** Card `shared/maths/skillPacks/y3Measure.ts`, oracles and pick checks in
+`shared/maths/y3/measure.*`, Help me in `help/year3.ts`.
+
+| Skills (after) | Keys |
+|---|---|
+| fraction-names, count-fractions, fraction-half-whole (chain after `unit-fraction-of`) | fn3: cf3: hw3: |
+| area-squares (after `pattern-times`) | ar3: |
+| time-facts, units-y3 (chain after `polygon-sides`) | tf3: un3: |
+
+Fraction names use the spinner figure (a circle in equal parts). Area in squares draws the rectangle as squares (the `array`
+picture's new `squares` flag). Units help gives a thing you know for each unit (finger, big step, paper clip, 1 L bottle,
+drops, milk bottle). Year tags: migration 20261204070759.

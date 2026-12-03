@@ -736,9 +736,32 @@ const groupShare: PictureRule = (q) => {
   return null;
 };
 
+/** "A rectangle of squares: 3 rows of 5." Area = ? squares: the rectangle drawn as squares (Year 3, area-squares). */
+const areaSquares: PictureRule = (q) => {
+  const m = /^A rectangle of squares: (\d+) rows of (\d+)\.$/.exec(q.prompt ?? '');
+  if (!m || q.parts[0] !== 'Area') return null;
+  const [rows, cols] = [Number(m[1]), Number(m[2])];
+  return rows >= 1 && rows <= 10 && cols >= 1 && cols <= 12 ? { kind: 'array', rows, cols, squares: true } : null;
+};
+
 /** Most specific first. */
+/** Year 1 equal groups: "3 groups of 2", "Share 12 between 4", "How many 5s in 20": the dots in rings (counting aids). */
+const equalGroups: PictureRule = (q) => {
+  const p = q.parts;
+  if (p.length !== 3 || p[1] !== '=' || p[2] !== '?') return null;
+  let m = /^(\d+) groups of (\d+)$/.exec(p[0]);
+  if (m) return { kind: 'array', rows: Number(m[1]), cols: Number(m[2]), groups: true };
+  m = /^Share (\d+) between (\d+)$/.exec(p[0]);
+  if (m && Number(m[1]) % Number(m[2]) === 0) return { kind: 'array', rows: Number(m[2]), cols: Number(m[1]) / Number(m[2]), groups: true };
+  m = /^How many (\d+)s in (\d+)$/.exec(p[0]);
+  if (m && Number(m[2]) % Number(m[1]) === 0) return { kind: 'array', rows: Number(m[2]) / Number(m[1]), cols: Number(m[1]), groups: true };
+  return null;
+};
+
 export const PICTURE_RULES: PictureRule[] = [
   groupShare,
+  areaSquares,
+  equalGroups,
   angleSize,
   compass,
   axisGrid,

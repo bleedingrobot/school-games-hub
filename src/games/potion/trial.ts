@@ -54,7 +54,7 @@ export function trialBackend(o: { storageKey: string }): { backend: PotionBacken
       rare(tier, shiny = false) {
         const p = services.data.players[PLAYER];
         if (!p) return;
-        const k = (Math.floor(rareChance(Date.now()) / CRAZY_MAX) + 1) * CRAZY_MAX;
+        const k = (Math.floor(rareChance(Date.now() - p.row.paused) / CRAZY_MAX) + 1) * CRAZY_MAX;
         for (let i = 0; i < 20_000_000; i++) {
           if (rareTier(`trial-${i}`, k) === tier && (!shiny || shinyAt(`trial-${i}`, k))) {
             p.row.rareSeed = `trial-${i}`;
@@ -68,7 +68,7 @@ export function trialBackend(o: { storageKey: string }): { backend: PotionBacken
       special(kind) {
         const p = services.data.players[PLAYER];
         if (!p) return;
-        const k = crazyChance(Date.now()) + 1;
+        const k = crazyChance(Date.now() - p.row.paused) + 1;
         for (let i = 0; i < 100_000; i++) {
           if (specialAt(`trial-c${i}`, kind, k)) {
             p.row.rareSeed = `trial-c${i}`;

@@ -31,6 +31,20 @@ export const HUB_NEWS: NewsItem[] = [
     text: 'Coins, half past, months, fractions, shapes and more join the ladder.',
   },
   {
+    id: 'ladder-year1-2026-12-04',
+    date: '2026-12-04',
+    emoji: '🧮',
+    title: '10 new first steps on the ladder',
+    text: 'Days of the week, o’clock, patterns, shapes, te reo numbers, equal groups and more.',
+  },
+  {
+    id: 'ladder-year3-2026-12-04',
+    date: '2026-12-04',
+    emoji: '🔢',
+    title: '16 new Year 3 skills',
+    text: 'Place value to 1000, odd and even, fractions, time facts, units and area join the ladder.',
+  },
+  {
     id: 'diamond-rare-bones-2026-12-04',
     date: '2026-12-04',
     emoji: '🥚',

@@ -249,3 +249,10 @@ export const SEASONAL_BUBBLES: readonly SeasonalBubble[] = [
 
 /** Every bubble the Bubble Book can hold, by rare tier number: the 17 rare ones, then the seasonal ones. */
 export const ALL_BUBBLES: readonly RareBubble[] = [...RARE_BUBBLES, ...SEASONAL_BUBBLES];
+
+/**
+ * The pause (James, 4 Dec 2026 NZ: "the game should pause when answering a question"): while a question is open the
+ * bubbles stop coming, crazy spells, rushes, streak bubbles and the wizard wait, and they carry on where they were once it
+ * is answered or closed. At most this many seconds of one question count as paused.
+ */
+export const PAUSE_MAX = 120;

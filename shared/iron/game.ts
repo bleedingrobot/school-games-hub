@@ -4,7 +4,7 @@
  */
 import type { GarageState } from './garage';
 import { nzDate } from '../kit/dayArc';
-import { turnsToday } from '../unlimited';
+import { turnsLeft } from '../unlimited';
 import type { CupRun, CupsWon } from './cups';
 import type { ArmKind } from './items';
 import { decodeLog, type InputLog } from './inputs';
@@ -29,7 +29,7 @@ export const coinsFor = (place: number): number => RACE_COINS + (PODIUM_COINS[pl
 export const pointsFor = (place: number): number => (place <= 3 ? PODIUM_POINTS : RACE_POINTS);
 /** Races left today (null = no limit today). */
 export const racesLeft = (today: number, unlimited: boolean, double = false): number | null =>
-  unlimited ? null : Math.max(0, turnsToday(RACES_A_DAY, double) - today);
+  turnsLeft(RACES_A_DAY, today, { unlimited, double });
 export const nzDay = (ms: number): string => nzDate(new Date(ms));
 
 /** How a crate's question went, from the server's mark (none = skipped). Solo races: a quick right answer is the triple. */
