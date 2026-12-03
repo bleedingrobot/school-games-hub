@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-03',
     emoji: '🫧',
     title: 'Rare bubbles in Potion Shop',
-    text: 'Watch the cauldron! 17 rare bubbles float up now and then, from 1 in 10 to 1 in a million. Pop them before they drift away and fill your Bubble Book.',
+    text: 'Rare bubbles float up now and then. Pop them to fill your Bubble Book!',
     game: 'potion',
   },
   {
