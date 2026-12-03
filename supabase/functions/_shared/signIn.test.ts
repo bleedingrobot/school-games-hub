@@ -71,7 +71,7 @@ describe('checking a sign-in token with the newer keys', () => {
     expect(calls).toEqual(['/auth/v1/.well-known/jwks.json']);
   });
 
-  it("refuses an expired token, a changed one, one signed with a forger's key, and one that isn't a signed-in user's", async () => {
+  it("refuses an expired token, a changed one, one signed with a forger's key, one that isn't a signed-in user's, and rubbish", async () => {
     const { userIdFor, calls } = service(() => [current.jwk]);
     expect(await userIdFor(await signed(current, pupil({ exp: NOW_S() - 1 })))).toBeNull();
     expect(calls).toEqual([]);
@@ -84,6 +84,10 @@ describe('checking a sign-in token with the newer keys', () => {
     expect(await userIdFor(await signed(current, pupil({ role: undefined })))).toBeNull();
     expect(await userIdFor(await signed(current, pupil({ sub: '' })))).toBeNull();
     expect(await userIdFor(await signed(current, pupil({ sub: undefined })))).toBeNull();
+    // Something that is not a token at all is refused without asking anyone.
+    const plain = service(() => [current.jwk]);
+    for (const junk of ['', 'abc', 'a.b.c', 'Bearer x', `${part({ alg: 'ES256' })}.not-json.x`]) expect(await plain.userIdFor(junk)).toBeNull();
+    expect(plain.calls).toEqual([]);
   });
 
 });
@@ -98,13 +102,5 @@ describe('checking a sign-in token with the older shared secret (before the swit
     const { userIdFor } = service(() => [current.jwk], new Set([anonKey, serverKey]));
     expect(await userIdFor(anonKey)).toBeNull();
     expect(await userIdFor(serverKey)).toBeNull();
-  });
-});
-
-describe('checking something that is not a token at all', () => {
-  it('refuses rubbish without asking anyone', async () => {
-    const { userIdFor, calls } = service(() => [current.jwk]);
-    for (const junk of ['', 'abc', 'a.b.c', 'Bearer x', `${part({ alg: 'ES256' })}.not-json.x`]) expect(await userIdFor(junk)).toBeNull();
-    expect(calls).toEqual([]);
   });
 });

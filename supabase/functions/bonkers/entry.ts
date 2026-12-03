@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type BossState, type KeptAdventure, type Saved } from '../../../shared/bonkers/server';
-import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
+import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
@@ -57,8 +57,7 @@ Deno.serve(
       // The school's season clock (the embed names profiles_school_id_fkey: schools.contact_teacher points back at
       // profiles, and an unnamed embed fails as ambiguous), for the home screen's boss timeline (Smash Quest's season is the hub season).
       const season = me?.school?.hub_season_start && me.school.hub_season_days ? { start: me.school.hub_season_start, days: me.school.hub_season_days } : null;
-      const unlimited = teacher || isUnlimitedFor(row.unlimited_days, 'bonkers');
-      return { enabled: teacher || row.bonkers_enabled === true, unlimited, double: !unlimited && isDoubleFor(row.double_days, 'bonkers'), season };
+      return { enabled: teacher || row.bonkers_enabled === true, ...turnDay(row, 'bonkers', { teacher }), season };
     },
     async load(player) {
       const saved = await call<Saved | null>('bonkers_load', { player });

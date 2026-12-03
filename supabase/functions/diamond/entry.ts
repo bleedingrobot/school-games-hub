@@ -1,11 +1,12 @@
 // Connects the diamond handler to Supabase. Edit handler.ts (or shared/diamond/server.ts) for the logic, then run
 // `npm run build:functions -- diamond` to rebuild index.ts, the single file that actually gets deployed.
-import { isDoubleFor, isUnlimitedFor } from '../../../shared/unlimited';
+import { turnDay } from '../../../shared/unlimited';
 import { createClient } from '@supabase/supabase-js';
 import { parseFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
 import { unplayed, type OpenLevel, type Saved } from '../../../shared/diamond/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 
@@ -34,6 +35,9 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<T |
   return 'busy';
 }
 
+/** One settings read per request for the switch, Unlimited today and Double Turns Day. */
+const settings = settingsReader('diamond', (player) => admin.rpc('settings_of', { player }).maybeSingle());
+
 Deno.serve(
   makeHandler({
     now: () => Date.now(),
@@ -41,20 +45,14 @@ Deno.serve(
     userIdFor: userIdFromToken(admin.auth),
     async enabled(player) {
       // The switch of this pupil's class (or their school's default if they have no class).
-      const { data, error } = await admin.rpc('settings_of', { player }).maybeSingle();
-      if (error || !data) {
-        console.error(`diamond: settings failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      return (data as { diamond_enabled?: boolean }).diamond_enabled === true;
+      const row = await settings(player);
+      return row ? row.diamond_enabled === true : null;
     },
     async unlimited(player) {
-      const { data } = await admin.rpc('settings_of', { player }).maybeSingle();
-      return isUnlimitedFor((data as { unlimited_days?: unknown } | null)?.unlimited_days, 'diamond');
+      return turnDay(await settings(player), 'diamond').unlimited;
     },
     async double(player) {
-      const { data } = await admin.rpc('settings_of', { player }).maybeSingle();
-      return isDoubleFor((data as { double_days?: unknown } | null)?.double_days, 'diamond');
+      return turnDay(await settings(player), 'diamond').double;
     },
     async year(player) {
       // The pupil's school year, only for the Fossil Museum's Fit the bone questions (null: not known).

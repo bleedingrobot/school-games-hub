@@ -103,6 +103,8 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
     if (small === 0) return null;
     if (a + b <= size) return card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, `Start at ${big} and count on the ${small} other counters.`, 'How many counters? ?');
     if (big === 10) return card('frames', 'A full ten-frame', 'One frame is full: that is 10.', `The other frame has ${small}.`, `10 and ${small} make ?`);
+    // A teen number and a few more (14 + 3, Year 1): its ten-frame is already full, so count on from it.
+    if (big > 10) return card('frames', 'A full ten-frame and some more', `${big} is a full frame of 10 and ${big - 10} more.`, `Start at ${big} and count on the other ${small}.`, 'How many counters? ?');
     const fill = 10 - big;
     return card('frames', 'Fill the ten-frame first', `Move ${fill} of the ${small} counters to fill the frame with ${big}.`, `Now one frame is full (10) and ${small - fill} are left.`, `10 + ${small - fill} = ?`);
   }
@@ -300,7 +302,7 @@ function hundred(q: HelpQuestion, p: Extract<Picture, { kind: 'hundred' }>): Hel
   const s = sum(q);
   if (!s) return null;
   if (s.c === 1 || s.a === 1) {
-    return card('hundred', 'What is left of 100', `${squares(n)} shaded out of 100. Each square is 0.01.`,
+    return card('hundred', 'What is left of 100', `${squares(n)} shaded out of 100. Each square is one hundredth of the whole.`,
       s.a === 1 ? `1 whole is 100 squares, so the white squares are 100 − ${n} = ?` : `The white squares are what is left of the 100: 100 − ${n} = ?`,
       'Write that many hundredths as a decimal: ?');
   }

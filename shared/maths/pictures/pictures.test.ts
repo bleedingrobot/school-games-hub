@@ -24,6 +24,7 @@ const SKILLS = [
   'mixed-improper', 'remainders', 'count-zero', 'time-24', 'elapsed', 'fraction-add-y6', 'coordinates', 'chance-words',
   'mean-range-y6', 'whole-from-fraction', 'int-compare', 'int-add-sub', 'fraction-add-easy', 'fraction-divide', 'ratio', 'equations-1',
   'area-squares',
+  'equal-groups-20', 'teens-add',
 ];
 
 /** Question types inside those skills that the idea doesn't cover (key prefix: why). */
