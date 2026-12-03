@@ -7,7 +7,7 @@ import { } from '../../shared/space/random';
 import { } from '../../shared/maths/skillPacks/generated';
 import { inSentence, QuestionModal } from './QuestionModal';
 import { setHelpSink } from './questionLog';
-import { choiceLines, questionLine } from './readAloud';
+import { choiceLines, helpChunks, questionLine, sayMaths } from './readAloud';
 import { setFeedbackSink } from './questionFeedback';
 
 const question = (extra: Partial<Question> = {}): Question => ({
@@ -46,6 +46,11 @@ describe('question box', () => {
       expect(questionLine({ parts: ['After 3 comes ?'], spoken: 'What number comes after 3?', prompt: 'What number comes next?' })).toBe('What number comes after 3?');
       expect(choiceLines({ parts: [], choiceLabels: ['Tuesday', 'Monday', '3/4', '4th'] })).toEqual(['Tuesday.', 'Monday.', '3 quarters.', '4th.']);
       expect(choiceLines({ parts: [], choiceLabels: ['🐱', '🐶', '🐟', '🐦'] })).toEqual([]);
+      // Help me for Years 1-3: a long card is heard in parts, the title with the first, signs in words.
+      const parts = helpChunks({ title: 'Make a ten', steps: ['8 needs 2 more to make 10.', 'Take 2 from the 5, so 3 is left.', '10 and 3 more is 13.', 'So 8 + 5 = ?', 'Count on from 10 with your fingers if that helps you.'] });
+      expect(parts.length).toBeGreaterThan(1);
+      expect(parts[0]).toMatchObject({ from: 0, text: expect.stringMatching(/^Make a ten\. 8 needs/) });
+      expect(sayMaths('12 − 3 = ? and 4 × 2')).toBe('12 take away 3 equals what and 4 times 2');
     } finally {
       vi.unstubAllGlobals();
       cleanup();

@@ -10,6 +10,7 @@ import { HearAgain } from '../kit/HearAgain';
 import { fetchMyYear, PUPIL_YEARS, saveMyYear } from '../data/years';
 import { speak, stopSpeaking, useReadAloud } from '../speech';
 import { VOICE_FOLDER, WORDS } from './words';
+import { rememberMyYear } from '../maths/readAloud';
 import './yearQuestion.css';
 
 const LATER_KEY = 'sgh-year-later';
@@ -44,7 +45,10 @@ export function YearGate({ children }: { children: ReactNode }) {
     if (!isStudent || askedToWaitToday()) return;
     let current = true;
     fetchMyYear().then(
-      (mine) => current && setAsk(mine.student && mine.year === null),
+      (mine) => {
+        if (mine.student) rememberMyYear(mine.year);
+        if (current) setAsk(mine.student && mine.year === null);
+      },
       () => {},
     );
     return () => {
@@ -87,6 +91,7 @@ export function YearQuestion({ onDone }: { onDone: () => void }) {
     setError(null);
     try {
       await saveMyYear(year);
+      rememberMyYear(year);
       setStep({ name: 'done', line: WORDS.thanks });
     } catch (e) {
       // Already saved (another tab, or a teacher set it): nothing more to ask.
