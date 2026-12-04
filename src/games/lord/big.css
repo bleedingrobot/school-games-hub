@@ -400,6 +400,8 @@
    sideways phone, so Healer, Training, News and You are on screen too; each place's sign is a full-size tap; the
    letter keys (for keyboards) hide on touch screens. */
 .lord-hubbtns .lord-btn { min-height: 44px; min-width: 44px; justify-content: center; }
+/* Every sign on the map is a 44px-high tap on every screen, not just a sideways phone (Healer was too small and too near You on iPads, James 5 Dec 2026). */
+.lord-map__spot { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
 html.is-touch .lord-map__spot kbd, html.is-touch .lord-map__hero kbd { display: none; }
 @media (max-height: 520px) and (orientation: landscape) {
   .lord-map__scroll { height: 100dvh; overflow: hidden; container-type: size; }
