@@ -28,6 +28,7 @@ import { setRole } from '../data/teacher';
 import { share } from '../pages/TeacherQuestionSkips';
 import { ALL_SWITCH_COLUMNS } from '../data/games';
 import { trainingOn } from '../training/switch';
+import { classliveOn } from '../games/classlive/switch';
 import { GamesTable } from './Games';
 import { useHideRealNames } from './Students';
 import { LessonControls } from './Today';
@@ -71,64 +72,73 @@ export function AdminOverview() {
       <NeedsAdmin o={data} leaversWaiting={leavers.data?.filter((r) => r.status === 'pending').length ?? 0} />
       <TheSchool o={data} />
       <TrophySeasonPanel />
+      <QuickActions />
     </>
   );
 }
 
+/** One to-do card: a big count, what it is, and a link to sort it. A zero shows as a calm green "All good" card. */
+function Todo({ n, text, to, action }: { n: number; text: ReactNode; to?: string; action: string }) {
+  return (
+    <li className={`admin__todo${n === 0 ? ' admin__todo--ok' : ''}`}>
+      <span className="admin__todo-n">{n}</span>
+      <span className="admin__todo-text">{text}</span>
+      {n === 0 ? <span className="admin__todo-ok">All good</span> : to ? <Link to={to}>{action} →</Link> : null}
+    </li>
+  );
+}
+
 function NeedsAdmin({ o, leaversWaiting = 0 }: { o: Overview; leaversWaiting?: number }) {
-  const lines: ReactNode[] = [];
-  if (leaversWaiting > 0) {
-    lines.push(
-      <Link key="leavers" to="/teacher/admin/leavers">
-        {leaversWaiting === 1 ? '1 leaving pupil wants' : `${leaversWaiting} leaving pupils want`} to keep their account
-      </Link>,
-    );
-  }
-  if (o.noClass > 0) {
-    lines.push(
-      <Link key="noclass" to="/teacher/admin/students?show=noclass">
-        {o.noClass === 1 ? '1 student isn’t in a class' : `${o.noClass} students aren’t in a class`}
-      </Link>,
-    );
-  }
-  if (o.classesNoTeacher.length > 0) {
-    lines.push(<Link key="noteacher" to="/teacher/admin/classes?show=noteacher">
-        Classes with no teacher: {o.classesNoTeacher.map((c) => c.name).join(', ')}
-      </Link>);
-  }
-  if (o.oldWarp > 0) {
-    lines.push(
-      <span key="warp">
-        {o.oldWarp === 1 ? '1 student has' : `${o.oldWarp} students have`} waited more than a day to join a class
-      </span>,
-    );
-  }
+  const noTeacher = o.classesNoTeacher;
   return (
     <section className="panel" aria-labelledby="needs-title">
       <h2 id="needs-title" className="panel__title">
         Needs an admin
       </h2>
-      {lines.length === 0 ? (
-        <p className="panel__empty">Nothing needs an admin right now.</p>
-      ) : (
-        <ul className="admin__needs">
-          {lines.map((line, i) => (
-            <li key={i}>{line}</li>
-          ))}
-        </ul>
-      )}
+      <ul className="admin__todos">
+        <Todo
+          n={o.noClass}
+          text={o.noClass === 1 ? 'student isn’t in a class' : 'students aren’t in a class'}
+          to="/teacher/admin/students?show=noclass"
+          action="Sort them"
+        />
+        <Todo
+          n={leaversWaiting}
+          text={leaversWaiting === 1 ? 'leaving pupil wants to keep their account' : 'leaving pupils want to keep their account'}
+          to="/teacher/admin/leavers"
+          action="Review"
+        />
+        <Todo
+          n={noTeacher.length}
+          text={
+            noTeacher.length === 0
+              ? 'classes without a teacher'
+              : `${noTeacher.length === 1 ? 'class has' : 'classes have'} no teacher: ${noTeacher.map((c) => c.name).join(', ')}`
+          }
+          to="/teacher/admin/classes?show=noteacher"
+          action="Add a teacher"
+        />
+        {o.oldWarp > 0 && (
+          <Todo
+            n={o.oldWarp}
+            text={o.oldWarp === 1 ? 'student has waited more than a day to join a class' : 'students have waited more than a day to join a class'}
+            action=""
+          />
+        )}
+      </ul>
     </section>
   );
 }
 
 function TheSchool({ o }: { o: Overview }) {
   const c = o.counts;
+  const n = (v: number) => v.toLocaleString('en-NZ');
   const rows: [string, string][] = [
-    ['Classes', String(c.classes)],
-    ['Students', String(c.students)],
-    ['Teachers', `${c.teachers} (${plural(c.admins, 'admin', 'admins')})`],
-    ['Students active this week', String(c.activeWeek)],
-    ['Questions this week', String(c.shownWeek)],
+    ['Classes', n(c.classes)],
+    ['Students', n(c.students)],
+    ['Teachers', `${n(c.teachers)} (${plural(c.admins, 'admin', 'admins')})`],
+    ['Students active this week', n(c.activeWeek)],
+    ['Questions this week', n(c.shownWeek)],
     ['Skipped', share(c.skippedWeek, c.shownWeek)],
   ];
   return (
@@ -144,6 +154,31 @@ function TheSchool({ o }: { o: Overview }) {
           </div>
         ))}
       </dl>
+    </section>
+  );
+}
+
+/** Shortcuts to the jobs an admin does most, so they don't have to hunt in the menu. */
+function QuickActions() {
+  const links: [string, string][] = [
+    ['/teacher/admin/classes', 'Make a class'],
+    ['/teacher/admin/quests', 'Start a school quest'],
+    ...(classliveOn() ? ([['/teacher/admin/classlive', 'Set Class Live times']] as [string, string][]) : []),
+    ['/teacher/admin/terms', 'Term dates'],
+    ['/teacher/admin/pulse', 'Open Pulse'],
+  ];
+  return (
+    <section className="panel" aria-labelledby="quick-title">
+      <h2 id="quick-title" className="panel__title">
+        Quick actions
+      </h2>
+      <div className="admin__quick">
+        {links.map(([to, label]) => (
+          <Link key={to} to={to} className="admin__quick-link">
+            {label}
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }
