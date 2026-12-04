@@ -33,6 +33,9 @@ const DECOR_SPOTS: Record<string, { x: number; y: number; h: number; look?: 'fla
   broom: { x: 73, y: 70, h: 8 },
   rug: { x: 50, y: 100, h: 20, look: 'flat' },
   fireflies: { x: 32, y: 42, h: 4, look: 'drift' },
+  phoenix: { x: 4.5, y: 40, h: 6 }, // far left wall, above the herb garden
+  treasure: { x: 70, y: 97, h: 6.5 }, // front right of the floor
+  wishstar: { x: 30, y: 15, h: 5, look: 'drift' }, // under the ceiling, between the moon brewery and the lanterns
 };
 
 /** The decorations the pupil owns and hasn't hidden, in the room. `fresh` sparkles as it moves in. */

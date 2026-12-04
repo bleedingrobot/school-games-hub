@@ -95,25 +95,29 @@ export interface Decoration {
 
 /**
  * Decorations bought with moonstones (docs/POTION-DECOR-PLAN.md section 2). Looks only, kept for good, cheapest first.
- * Prices doubled from the first draft (James, 1 Dec 2026: dearer).
+ * Prices doubled from the first draft (James, 1 Dec 2026: dearer), then up by half again with 3 pricier ones added (5 Dec 2026).
  */
 export const DECOR: readonly Decoration[] = [
-  { id: 'cushion', name: "Pip's cushion", cost: 10 },
-  { id: 'lanterns', name: 'Star lanterns', cost: 20 },
-  { id: 'rug', name: 'Moon rug', cost: 30 },
-  { id: 'jelly', name: 'Jellyfish jar', cost: 40 },
-  { id: 'owl', name: 'Sleepy owl', cost: 60 },
-  { id: 'chandelier', name: 'Crystal chandelier', cost: 80 },
-  { id: 'clock', name: 'Moon clock', cost: 100 },
-  { id: 'fountain', name: 'Potion fountain', cost: 150 },
-  { id: 'fireflies', name: 'Fireflies', cost: 200 },
-  { id: 'starmap', name: 'Star map', cost: 250 },
-  { id: 'dragon', name: 'Baby dragon', cost: 300 },
-  { id: 'broom', name: 'Enchanted broom', cost: 400 },
-  { id: 'books', name: 'Floating spell books', cost: 500 },
-  { id: 'rainbowfire', name: 'Rainbow fire', cost: 700 },
-  { id: 'nightsky', name: 'Night-sky ceiling', cost: 1000 },
-  { id: 'goldcauldron', name: 'Golden cauldron', cost: 1500 },
+  { id: 'cushion', name: "Pip's cushion", cost: 15 },
+  { id: 'lanterns', name: 'Star lanterns', cost: 30 },
+  { id: 'rug', name: 'Moon rug', cost: 45 },
+  { id: 'jelly', name: 'Jellyfish jar', cost: 60 },
+  { id: 'owl', name: 'Sleepy owl', cost: 90 },
+  { id: 'chandelier', name: 'Crystal chandelier', cost: 120 },
+  { id: 'clock', name: 'Moon clock', cost: 150 },
+  { id: 'fountain', name: 'Potion fountain', cost: 225 },
+  { id: 'fireflies', name: 'Fireflies', cost: 300 },
+  { id: 'starmap', name: 'Star map', cost: 375 },
+  { id: 'dragon', name: 'Baby dragon', cost: 450 },
+  { id: 'broom', name: 'Enchanted broom', cost: 600 },
+  { id: 'books', name: 'Floating spell books', cost: 750 },
+  { id: 'rainbowfire', name: 'Rainbow fire', cost: 1050 },
+  { id: 'nightsky', name: 'Night-sky ceiling', cost: 1500 },
+  { id: 'goldcauldron', name: 'Golden cauldron', cost: 2250 },
+  // Pricier ones (James, 5 Dec 2026 NZ: "add pricier items and raise prices a bit"; every price above went up by half).
+  { id: 'phoenix', name: 'Phoenix on a perch', cost: 3000 },
+  { id: 'treasure', name: 'Moonstone treasure chest', cost: 4500 },
+  { id: 'wishstar', name: 'Wishing star', cost: 6000 },
 ];
 
 /**
@@ -123,13 +127,15 @@ export const DECOR: readonly Decoration[] = [
  */
 export const FRONTS: readonly Decoration[] = [
   { id: 'workshop', name: "Wizard's workshop", cost: 0 },
-  { id: 'cottage', name: 'Mushroom cottage', cost: 120 },
-  { id: 'lighthouse', name: 'Lighthouse shop', cost: 300 },
-  { id: 'lodge', name: 'Snowy mountain lodge', cost: 600 },
-  { id: 'bazaar', name: 'Crystal bazaar', cost: 1000 },
-  { id: 'reef', name: 'Bubble reef shop', cost: 1600 },
-  { id: 'castle', name: 'Cloud castle', cost: 2400 },
-  { id: 'observatory', name: 'Star observatory', cost: 4000 },
+  { id: 'cottage', name: 'Mushroom cottage', cost: 180 },
+  { id: 'lighthouse', name: 'Lighthouse shop', cost: 450 },
+  { id: 'lodge', name: 'Snowy mountain lodge', cost: 900 },
+  { id: 'bazaar', name: 'Crystal bazaar', cost: 1500 },
+  { id: 'reef', name: 'Bubble reef shop', cost: 2400 },
+  { id: 'castle', name: 'Cloud castle', cost: 3600 },
+  { id: 'observatory', name: 'Star observatory', cost: 6000 },
+  { id: 'moonpalace', name: 'Moon palace', cost: 10000 },
+  { id: 'galaxyship', name: 'Galaxy ship', cost: 20000 },
 ];
 
 /** Right answers a pupil can make in a day (James, 29 Nov 2026); the shop keeps selling after that. */
