@@ -105,7 +105,7 @@ export type TurnResult =
       kept: Kept;
       /** How many of the actions were done (the rest were refused, in order). */
       done: number;
-      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number; rare?: number; lucky?: number };
+      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number; rare?: number; rares?: number; lucky?: number };
       /** A crazy bubble was popped this turn: how many times as often bubbles come now. */
       crazy?: number;
       /** A lucky bubble was popped this turn: right answers now waiting to pay double. */
@@ -296,13 +296,21 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
       marked.wizard = w.prize;
     }
     // A popped rare bubble's question: its prize if right (not too quick), and either way it's gone from the cauldron.
+    // After a bubble burst, this one question collects every rare bubble it caught (James, 5 Dec 2026).
     if (rare && rare.slot === kept.slot) {
+      const all = [{ tier: rare.tier, shiny: rare.shiny === true }, ...rareQueue.map((q) => ({ tier: q.tier, shiny: q.shiny === true }))];
       if (correct && !quick) {
-        const r = rareAnswer(shop, rare.tier, rare.shiny === true);
-        shop = r.shop;
-        marked.rare = r.prize;
+        let prize = 0;
+        for (const b of all) {
+          const r = rareAnswer(shop, b.tier, b.shiny);
+          shop = r.shop;
+          prize += r.prize;
+        }
+        marked.rare = prize;
+        if (all.length > 1) marked.rares = all.length;
       }
       rare = null;
+      rareQueue = [];
     }
     if (correct) {
       shop = rightAnswer(shop, quick);

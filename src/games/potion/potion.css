@@ -638,3 +638,15 @@
   .ps-room .ps-spot__art img, .ps-room .ps-spot__art svg { height: calc(var(--ph) * 0.65cqw); }
   .ps-floaters--maker .ps-float { font-size: 1.1rem !important; }
 }
+
+/* Bubble sense spell (docs/plans/potion-spells/PLAN.md): the big cauldron shimmers just before a rare bubble floats up.
+   Level 2 colours the shimmer by how rare it is: blue (common), purple (rare), gold (very rare). */
+.ps-bigpot[data-sense] { --sense: #bfefff; animation: ps-sense 0.9s ease-in-out infinite alternate; }
+.ps-bigpot[data-sense='blue'] { --sense: #6fd3ff; }
+.ps-bigpot[data-sense='purple'] { --sense: #c77dff; }
+.ps-bigpot[data-sense='gold'] { --sense: #ffd34d; }
+@keyframes ps-sense {
+  from { filter: drop-shadow(0 0 1.5cqw var(--sense)) brightness(1); scale: 1; }
+  to { filter: drop-shadow(0 0 7cqw var(--sense)) drop-shadow(0 0 3cqw var(--sense)) brightness(1.3); scale: 1.05; }
+}
+@media (prefers-reduced-motion: reduce) { .ps-bigpot[data-sense] { animation: none; filter: drop-shadow(0 0 3cqw var(--sense)); } }

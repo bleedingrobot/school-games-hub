@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -420,7 +420,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0) + (m.lucky ?? 0);
         if (m.rare) playSound('win');
       }
-      const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '') + (m.lucky ? ` 🍀 Lucky: +${coinWords(m.lucky)} more!` : '');
+      const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && (m.rares ?? 0) > 1 ? ` and +${coinWords(m.rare)} from ${m.rares} rare bubbles!` : m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '') + (m.lucky ? ` 🍀 Lucky: +${coinWords(m.lucky)} more!` : '');
       const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${MAGIC_PER_RIGHT} s of magic${fromWizard}`) : undefined;
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
@@ -472,7 +472,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         const n = r.burstPop.rares.length;
         const firstNew = r.burstPop.rares.find((x) => x.first);
         if (firstNew) setFound({ ...firstNew, key: Date.now() });
-        setToast(r.burstPop.popped === 0 ? '💥 Burst! No bubbles were floating.' : `💥 Burst! ${r.burstPop.popped} bubble${r.burstPop.popped === 1 ? '' : 's'} popped${n ? `, ${n} rare one${n === 1 ? '' : 's'} caught: answer the next question${n === 1 ? '' : 's'} for ${n === 1 ? 'its prize' : 'their prizes'}` : ''}!`);
+        setToast(`💥 Burst! Every bubble popped${n ? `, ${n} rare one${n === 1 ? '' : 's'} caught` : ''}. Answer this question to collect ${n ? 'them all' : 'it'}!`);
+        // One question collects everything the burst popped (James, 5 Dec 2026).
+        if (!dayFull) popBubble(false);
       } else if (r.streakPop) {
         pendingBurst.current += r.streakPop;
         showBurst();
@@ -489,15 +491,19 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const burstLeft = shop && burstOwned ? burstWait(shop, gnow) : Infinity;
   const callOwned = !!shop && spellLevel(shop, 'call') > 0;
   const nzToday = nzDate(new Date(now));
-  /** The far-sight spell: the next rare bubble coming (and if it's shiny, at level 2). */
-  const farsight = (() => {
-    if (!shop || !view) return '';
+  /**
+   * Bubble sense: the big cauldron shimmers in the last SENSE_SECONDS before a rare bubble floats up, without saying which
+   * one or when (James, 5 Dec 2026). Level 2: the colour hints how rare it is.
+   */
+  const sense = (() => {
+    if (!shop || !view || dayFull) return undefined;
     const l = spellLevel(shop, 'farsight');
-    if (!l) return '';
-    const next = (view.rares ?? []).find((r) => r.at > gnow && ALL_BUBBLES[r.tier]);
-    if (!next) return '🔭 No rare bubble in the next half hour';
-    const secs = Math.max(1, Math.round((next.at - gnow) / 1000));
-    return `🔭 Next: ${l > 1 && next.shiny ? 'shiny ' : ''}${ALL_BUBBLES[next.tier].name} in ${secs < 60 ? `${secs} s` : `${Math.round(secs / 60)} min`}`;
+    if (!l) return undefined;
+    const next = (view.rares ?? []).find((r) => r.at > gnow && r.at - gnow <= SENSE_SECONDS * 1000 && ALL_BUBBLES[r.tier]);
+    if (!next) return undefined;
+    if (l < 2) return 'on';
+    const odds = ALL_BUBBLES[next.tier].odds;
+    return odds >= 5000 ? 'gold' : odds >= 250 ? 'purple' : 'blue';
   })();
   const streakUp = view?.streakBubble && gnow >= view.streakBubble.at && gnow < view.streakBubble.at + STREAK_STAY * 1000 && !popped('streakAt', view.streakBubble.at) ? view.streakBubble : null;
   const saidStreak = useRef(0);
@@ -617,7 +623,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             );
           })}
 
-          <div className={`ps-brewzone${lit('question')}`} data-crazy={crazyLevel > 1 ? crazyLevel : undefined} data-paused={asking || undefined}>
+          <div className={`ps-brewzone${lit('question')}`} data-crazy={crazyLevel > 1 ? crazyLevel : undefined} data-paused={asking || menuOpen || undefined}>
             {/* Crazy spells (James, 3 Dec 2026): CRAZY_TIMES as many bubbles for each crazy bubble popped (drawn up to 8 lots). */}
             {!dayFull && Array.from({ length: Math.min(8, crazyLevel) }, (_, c) => BUBBLES.map((b, i) => (
               <button
@@ -676,7 +682,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           {/* Spells the pupil owns that have a button or a line (docs/plans/potion-spells/PLAN.md). */}
           {/* The effects running now share the strip with the spells, on their own row above them, so neither covers the
               other or the bubbles (James, 4-5 Dec 2026). */}
-          {!guideOn && (hasBadges || (!dayFull && (burstOwned || callOwned || farsight))) && (
+          {!guideOn && (hasBadges || (!dayFull && (burstOwned || callOwned))) && (
             <div className={wide ? 'ps-spellbar' : 'ps-spellbar ps-spellbar--side'}>
               {hasBadges && (
                 <div className="ps-badges" role="status">
@@ -686,7 +692,6 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                   {(view.streak ?? 0) >= 2 && <p className="ps-crazybadge ps-crazybadge--streak">🔥 {view.streak} in a row</p>}
                 </div>
               )}
-              {!dayFull && farsight && <span className="ps-farsight">{farsight}</span>}
               {!dayFull && burstOwned && (
                 <button type="button" className="ps-btn ps-btn--small ps-btn--buy" disabled={asking || burstLeft > 0} onClick={() => popSpecial({ burst: true })}
                   aria-label={burstLeft > 0 ? `Bubble burst ready in ${timeWords(burstLeft)}` : 'Bubble burst: pop every bubble now'}>
@@ -698,7 +703,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
               )}
             </div>
           )}
-          <span className="ps-bigpot" data-gold={goldPot || undefined} aria-hidden="true">
+          <span className="ps-bigpot" data-gold={goldPot || undefined} data-sense={sense} aria-hidden="true">
             {goldPot ? <img src={GOLD_CAULDRON} height={260} alt="" draggable={false} /> : <MakerArt kind={0} size={260} />}
           </span>
 

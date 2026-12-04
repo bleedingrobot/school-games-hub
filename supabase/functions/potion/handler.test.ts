@@ -196,11 +196,17 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   s = (await send('pupil-s', { type: 'act', version: s.version, close: true })).body;
   s = (await send('pupil-s', { type: 'act', version: s.version, burst: true })).body;
   expect(s.burstPop).toBeDefined();
+  // One question collects them all: the frozen one still waiting and every rare the burst caught.
+  s = (await send('pupil-s', { type: 'act', version: s.version, open: true })).body;
+  wait(3);
+  s = (await send('pupil-s', { type: 'act', version: s.version, answer: { slot: s.question.slot, value: rightAnswer('pupil-s') } })).body;
+  expect(s.marked.rare).toBeGreaterThan(0);
+  expect([data.players['pupil-s'].row.rare, data.players['pupil-s'].row.rareQueue]).toEqual([null, []]);
   s = (await send('pupil-s', { type: 'act', version: s.version, burst: true })).body;
   expect(s.burstPop).toBeUndefined(); // not ready again yet
   wait(120); // he may be visiting already: then the call waits (he stays WIZARD_STAY s, then comes every 4 minutes)
   s = (await send('pupil-s', { type: 'act', version: s.version, call: true })).body;
-  expect(s.shop.wizardAt).toBe(game(s));
+  expect(s.shop.wizardAt).toBe(s.serverNow);
   expect(s.shop.callDay).not.toBe('');
 });
 

@@ -258,7 +258,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
     }
     const r = await saveAndView(next, {
       done: turn.done,
-      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick, ...(turn.marked.wizard !== undefined ? { wizard: turn.marked.wizard } : {}), ...(turn.marked.rare !== undefined ? { rare: turn.marked.rare } : {}), ...(turn.marked.lucky !== undefined ? { lucky: turn.marked.lucky } : {}) } } : {}),
+      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick, ...(turn.marked.wizard !== undefined ? { wizard: turn.marked.wizard } : {}), ...(turn.marked.rare !== undefined ? { rare: turn.marked.rare } : {}), ...(turn.marked.rares !== undefined ? { rares: turn.marked.rares } : {}), ...(turn.marked.lucky !== undefined ? { lucky: turn.marked.lucky } : {}) } } : {}),
       ...(turn.found ? { found: turn.found } : {}),
       ...(turn.crazy ? { crazyPop: turn.crazy } : {}),
       ...(turn.luckyPop ? { luckyPop: turn.luckyPop } : {}),

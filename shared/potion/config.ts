@@ -334,7 +334,9 @@ export const SHOP_SPELLS: readonly ShopSpell[] = [
   { id: 'slowmo', name: 'Slow-mo spell', levels: ['Bubbles stay 21 seconds, not 14', 'Bubbles stay 28 seconds'], costs: [300, 900] },
   { id: 'frost', name: 'Frost spell', levels: ['A rare bubble not yet in your Bubble Book freezes and waits up to 2 minutes'], costs: [1500] },
   { id: 'burst', name: 'Bubble burst spell', levels: ['Pop every bubble at once, every 10 minutes', 'Every 7 minutes', 'Every 5 minutes'], costs: [800, 2000, 5000] },
-  { id: 'farsight', name: 'Far-sight spell', levels: ['See which rare bubble comes next, and when', 'See if it will be shiny too'], costs: [400, 1500] },
+  // Bubble sense (was Far-sight, which named the next bubble and its time: James, 5 Dec 2026, "it takes the fun out of
+  // waiting"). Same id, so pupils keep the level they bought.
+  { id: 'farsight', name: 'Bubble sense spell', levels: ['The cauldron shimmers just before a rare bubble floats up', 'Its colour hints how rare it is'], costs: [400, 1500] },
   { id: 'crazytime', name: 'Crazy time spell', levels: ['Crazy bubbles last 90 seconds, not 60', 'Crazy bubbles last 2 minutes'], costs: [600, 1800] },
   { id: 'clover', name: 'Clover spell', levels: ['Lucky bubbles pay double for 7 answers, not 5', 'For 10 answers'], costs: [500, 1500] },
   { id: 'call', name: "Wizard's call", levels: ['Call the wizard once a day'], costs: [700] },
@@ -356,6 +358,8 @@ export const CLOVER_ANSWERS: readonly number[] = [7, 10];
 export const SHINE_ODDS: readonly number[] = [15, 10];
 /** Bubble net: a missed rare bubble waits this many seconds more, at most once every NET_EVERY seconds. */
 export const NET_SECONDS = 30;
+/** Bubble sense: the cauldron shimmers this many seconds before a rare bubble floats up. */
+export const SENSE_SECONDS = 5;
 export const NET_EVERY = 3600;
 /** The longest any bubble can still be popped after it floated up (frost + net), for the server's look-back. */
 export const LONGEST_STAY = FROST_STAY + NET_SECONDS;
