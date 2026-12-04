@@ -8,6 +8,7 @@ import { helpCardFor, helpCardsFor } from './index';
 import { show } from './read';
 import { pictureFor } from '../pictures';
 import { answerLine } from './showMe';
+import { choiceLines, helpChunks, questionLine, sayAloud } from '../../../src/maths/readAloud';
 
 function seeded(seed: number) {
   return () => {
@@ -52,8 +53,51 @@ function checkShowMe() {
   expect(problems).toEqual([]);
 }
 
-it('gives every ladder question a help card that teaches without giving the answer, and a Show me', async () => {
+/** What a voice must never be handed: a sign, a fraction, money, "5s", a unit after a number, a picture, a lone "?". */
+const UNSAID: [string, RegExp][] = [
+  ['a maths sign', /[+−×÷=<>≤≥≠→|/$]/],
+  ['a digital time', /\d:\d/],
+  ['cents or "5s"', /\d(c|s)\b/],
+  ['a short unit', /\d (cm|mm|km|kg|mL|m|g|L)\b/],
+  ['a picture', /\p{Extended_Pictographic}|[▲●■★♥½⅓¼¾]/u],
+  ['a blank', /(^|\s)\?/],
+];
+
+/**
+ * Read-aloud for Years 1-3 (James, 4 Dec 2026): everything Hear it and the Help me 🔊 buttons say is plain words a 5 to 7
+ * year old understands. Signs, fractions, money, units and pictures are never left for a device's voice to guess at.
+ */
+function checkReadAloud() {
+  expect(sayAloud('½ of $2.50 is 3/4 + 20c − 1 = ? | 5s → 25 cm')).toBe('1 half of 2 dollars 50 is 3 quarters plus 20 cents take away 1 equals what, fives to 25 centimetres');
+  expect(sayAloud('109 < 92. The jump is −10. Look at the first three: 🐶 🐱 🐦. What goes where the ? is? Tekau mā whā')).toBe(
+    '109 is less than 92. The jump is take away 10. Look at the first three: dog, cat, bird. What goes where the gap is? teh-koh mah fah',
+  );
+  // Choices that would say the answer out loud stay quiet: "Tap fifty", a digital clock, "one half. Which fraction is it?".
+  expect(choiceLines({ parts: ['fifty', '=', '?'], prompt: 'Tap the number', choiceLabels: ['5', '50', '55', '15'] })).toEqual([]);
+  expect(choiceLines({ parts: ['one half', '=', '?'], spoken: 'one half. Which fraction is it?', choiceLabels: ['1/2', '1/3'] })).toEqual([]);
+  expect(choiceLines({ parts: [], choiceLabels: ['20c', '$1', 'cm', '7 + 4'] })).toEqual(['20 cents.', '1 dollar.', 'centimetres.', '7 plus 4.']);
+
+  const random = seeded(5);
+  const stop = LADDER.findIndex((s) => s.id === 'times-tens');
+  const problems: string[] = [];
+  LADDER.forEach((skill, at) => {
+    if (!(skill.year ? skill.year <= 3 : at < stop) || !skill.built) return;
+    for (const key of skill.keys) {
+      const q = questionForKey(key, 0, random);
+      if (!q) continue;
+      const said = [questionLine(q), ...choiceLines(q), ...helpCardsFor(q).flatMap((c) => helpChunks(c).map((h) => h.text))];
+      for (const line of said) {
+        const bad = UNSAID.find(([, re]) => re.test(line));
+        if (bad) problems.push(`${key}: ${bad[0]} in "${line}"`);
+      }
+    }
+  });
+  expect(problems.slice(0, 10)).toEqual([]);
+}
+
+it('gives every ladder question a help card that teaches without giving the answer, and a Show me, read aloud in plain words for Years 1-3', async () => {
   checkShowMe();
+  checkReadAloud();
   const random = seeded(7);
   const problems: string[] = [];
   const known = (k: string) => k === 'mul:6x7' || k === 'mul:7x7';

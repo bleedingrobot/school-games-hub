@@ -584,7 +584,7 @@ export function solveEquals(parts: readonly string[]): { answer: number; key: st
 // wrong cards; these families own the keys so records are kept, and read as a short counting sentence if typed.
 //   give:n6   howmany:n6:ring   counton:5+1   across:n12
 const countingTyped = (key: string, n: number[]): { parts: string[]; spoken: string; answer: number } => {
-  if (key.startsWith('give:')) return { parts: ['Count', 'out', String(n[0]), 'berries:', 'how', 'many?'], spoken: `Count out ${n[0]} berries. How many is that?`, answer: n[0] };
+  if (key.startsWith('give:')) return { parts: ['Count', 'out', String(n[0]), 'berries:', 'how', 'many?'], spoken: `Count out ${n[0]} ${n[0] === 1 ? 'berry' : 'berries'}. How many is that?`, answer: n[0] };
   if (key.startsWith('counton:')) return { parts: ['Plate', 'of', String(n[0]), 'and', 'one', 'more:', 'how', 'many?'], spoken: `A plate of ${n[0]} berries and one more. How many now?`, answer: n[0] + 1 };
   const layout = key.split(':')[2];
   return { parts: ['Count', String(n[0]), ...(layout ? [layout] : []), 'berries:', 'how', 'many?'], spoken: `Count the ${n[0]} berries. How many are there?`, answer: n[0] };
