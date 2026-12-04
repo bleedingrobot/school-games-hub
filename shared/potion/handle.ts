@@ -12,7 +12,7 @@ import type { FactAnswer } from '../maths/leitner';
 import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import { nzDate } from '../kit/dayArc';
 import { QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
-import { advance, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
+import { advance, chanceCharm, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
 import { endPause, freeUntilOf, takeTurn, type Batch, type Kept } from './server';
 
 /** What is saved for a pupil: the kept turn state plus the guide flag. */
@@ -177,12 +177,12 @@ const gameView = (saved: Saved, version: number, now: number, gnow: number): Sho
   serverNow: now,
   rightToday: saved.day === nzDate(new Date(now)) ? saved.rightToday : 0,
   freeUntil: freeUntilOf(saved),
-  rares: rareSchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.rareTaken, saved.crazy),
-  crazies: crazySchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.crazyTaken),
+  rares: rareSchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.rareTaken, saved.crazy, chanceCharm(saved.shop, 'rare')),
+  crazies: crazySchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.crazyTaken, chanceCharm(saved.shop, 'crazy')),
   crazy: saved.crazy.filter((s) => s.until > gnow),
   rare: saved.rare && saved.rare.slot === saved.slot ? saved.rare.tier : null,
   rareShiny: !!saved.rare && saved.rare.slot === saved.slot && saved.rare.shiny === true,
-  luckies: specialSchedule(saved.rareSeed, 'lucky', gnow, gnow + RARE_AHEAD * 1000, saved.luckyTaken),
+  luckies: specialSchedule(saved.rareSeed, 'lucky', gnow, gnow + RARE_AHEAD * 1000, saved.luckyTaken, chanceCharm(saved.shop, 'lucky')),
   rushes: specialSchedule(saved.rareSeed, 'rush', gnow, gnow + RARE_AHEAD * 1000, saved.rushTaken),
   lucky: saved.lucky,
   streak: saved.streak,

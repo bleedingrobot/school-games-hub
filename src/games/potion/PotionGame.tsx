@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, DECOR, FRONTS, MAGIC_CAP, RARE_BUBBLES, RARE_STAY, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -29,6 +29,7 @@ import {
   wizardHere,
   wizardLeft,
   wizardPrize,
+  magicCap,
   type Shop,
   type ShopAction,
   bookCount,
@@ -640,7 +641,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         </div>
         <p className="ps-rate">{rateWords(shown)} a second{shop.magic > 0 || perSecond === 0 ? '' : stopped ? ' (stopped)' : ' (slow)'}{shop.stones > 0 && <span className="ps-rate__stones"> · {shop.stones} moonstones</span>}</p>
         <div className={`ps-magic${lit('magic')}`} data-slow={(shop.magic <= 0 && perSecond > 0) || undefined}>
-          <div className="ps-magic__bottle" aria-hidden="true"><span style={{ width: `${(shop.magic / MAGIC_CAP) * 100}%` }} /></div>
+          <div className="ps-magic__bottle" aria-hidden="true"><span style={{ width: `${(shop.magic / magicCap(shop)) * 100}%` }} /></div>
           <p className="ps-magic__line">{perSecond === 0 ? 'Right answers fill this with magic.' : magicLine(shop.magic, stopped, dayFull)}</p>
         </div>
         {!dayFull && <p className="ps-hudhint">Each bubble +{coinWords(burstOf(shop))} · <span className="ps-today">{view.rightToday}/{RIGHT_PER_DAY} today</span></p>}
