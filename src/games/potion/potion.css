@@ -587,6 +587,12 @@
 .ps-scard__next { color: #b98cff; }
 .ps-spellbar { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); top: 10%; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; pointer-events: none; }
 .ps-spellbar > * { pointer-events: auto; }
+@media (min-aspect-ratio: 1/1) {
+  .ps-spellbar { top: 7%; flex-wrap: nowrap; white-space: nowrap; }
+  .ps-spellbar .ps-btn { font-size: 0.85rem; }
+  /* Landscape iPads: the whole painting shows and its right quarter (the window) is free, so the spells stand there. */
+  .ps-spellbar--side { top: 34%; left: auto; right: 1rem; transform: none; flex-direction: column; align-items: flex-end; }
+}
 .ps-farsight { background: rgba(20, 12, 40, 0.78); color: #fff; border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.85rem; }
 @media (max-aspect-ratio: 1/1) {
   .ps-spellbar { top: 13%; width: 70%; gap: 0.3rem; }
@@ -595,3 +601,32 @@
 }
 .ps-bubble--frozen { filter: drop-shadow(0 0 10px #9fe8ff) saturate(0.7); }
 .ps-bubble--netted { outline: 3px dashed #ffe27a; outline-offset: 4px; border-radius: 50%; }
+
+/* Phones held upright (James, 5 Dec 2026: "drop the images of the makers on mobile, just the buttons"): each maker is one
+   small button row (tiny picture with its count, then its price) in two columns,
+   up the left side from the bottom and down the right, so the middle stays clear for the bubbles and the big cauldron. */
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) {
+  .ps-room .ps-spot { top: calc((58 - var(--row) * 8) * 1%); translate: 0 -50%; align-items: center; gap: 0.25rem; padding: 0.15rem 0.2rem 0.15rem 0.15rem;
+    border-radius: 999px; background: rgba(20, 10, 40, 0.82); border: 1px solid rgba(255, 255, 255, 0.25); filter: none; }
+  .ps-room .ps-spot[data-side='l'] { left: 0.4rem; }
+  .ps-room .ps-spot[data-side='r'] { left: auto; right: 0.4rem; flex-direction: row-reverse; padding: 0.15rem 0.15rem 0.15rem 0.2rem; }
+  .ps-room .ps-spot__art { position: relative; flex: none; }
+  .ps-room .ps-spot__art img, .ps-room .ps-spot__art svg { height: 30px; }
+  .ps-room .ps-spot[data-busy] .ps-spot__art { animation: none; }
+  .ps-room .ps-spot__count { top: auto; bottom: -0.2rem; right: auto; left: 1.1rem; min-width: 0; font-size: 0.65rem; padding: 0 0.3em; border-width: 1px; }
+  .ps-room .ps-spot[data-side='r'] .ps-spot__count { left: auto; right: 1.1rem; }
+  .ps-room .ps-spot__recipes { display: none; }
+  .ps-room .ps-spot__buy, .ps-room .ps-spot__recipe { position: static; translate: none; min-height: 36px; font-size: 0.72rem; padding: 0.1em 0.55em;
+    white-space: nowrap; max-width: none; width: auto; }
+  .ps-room .ps-spot__recipe { padding: 0.1em 0.4em; }
+  .ps-room .ps-spot__rword, .ps-room .ps-spot__bword { display: none; }
+  .ps-room .ps-spot__buy { font-size: 0.7rem; padding: 0.1em 0.5em; }
+  .ps-spellbar { width: 96%; top: 12.5%; }
+  .ps-room .ps-spot[data-recipe] .ps-spot__art { filter: none; }
+  .ps-floaters--maker .ps-float { font-size: 0.8rem !important; }
+}
+@media (max-aspect-ratio: 1/1) and (min-width: 601px) {
+  .ps-stonebadge { top: auto; bottom: 1rem; right: 1rem; }
+  .ps-room .ps-spot__art img, .ps-room .ps-spot__art svg { height: calc(var(--ph) * 0.65cqw); }
+  .ps-floaters--maker .ps-float { font-size: 1.1rem !important; }
+}

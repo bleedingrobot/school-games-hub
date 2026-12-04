@@ -87,16 +87,19 @@ const BUBBLES = [
  * the middle of the painting shows.
  */
 const SPOTS = [
+  // In price order round the room like a clock (James, 5 Dec 2026: "order the makers in a more logical way"): from beside
+  // the big cauldron, up the left wall, across the top and down the right to the dearest, back by the cauldron. Upright:
+  // up the left side (cheapest at the bottom), then down the right.
   { x: 36, y: 84, h: 5.8, px: 16, py: 86, ph: 13 }, // little cauldron
-  { x: 10, y: 56, h: 6.3, px: 16, py: 44, ph: 15 }, // herb garden
-  { x: 12, y: 92, h: 8.1, px: 16, py: 72, ph: 16 }, // mushroom cellar
-  { x: 26, y: 68, h: 7.5, px: 16, py: 58, ph: 15 }, // crystal well
-  { x: 67, y: 50, h: 8.5, px: 84, py: 72, ph: 17 }, // bubbling still
-  { x: 68, y: 82, h: 12, px: 84, py: 58, ph: 17 }, // spell library
-  { x: 25, y: 94, h: 10, px: 84, py: 86, ph: 16 }, // dragon furnace
-  { x: 34, y: 46, h: 9.4, px: 84, py: 44, ph: 16 }, // floating tower
-  { x: 21, y: 25, h: 8, px: 16, py: 30, ph: 15 }, // moon brewery (top left, by the ceiling)
-  { x: 63, y: 28, h: 8.5, px: 84, py: 30, ph: 16 }, // galaxy cauldron (top right, over the still)
+  { x: 25, y: 94, h: 6.3, px: 16, py: 72, ph: 15 }, // herb garden
+  { x: 12, y: 92, h: 8.1, px: 16, py: 58, ph: 16 }, // mushroom cellar
+  { x: 26, y: 68, h: 7.5, px: 16, py: 44, ph: 15 }, // crystal well
+  { x: 10, y: 56, h: 8.5, px: 16, py: 30, ph: 17 }, // bubbling still
+  { x: 34, y: 46, h: 11, px: 84, py: 30, ph: 17 }, // spell library
+  { x: 20, y: 28, h: 8, px: 84, py: 44, ph: 16 }, // dragon furnace
+  { x: 63, y: 33, h: 8, px: 84, py: 58, ph: 16 }, // floating tower
+  { x: 67, y: 50, h: 8, px: 84, py: 72, ph: 15 }, // moon brewery
+  { x: 68, y: 82, h: 8.5, px: 84, py: 86, ph: 16 }, // galaxy cauldron
 ];
 
 /** A landscape screen big enough to keep the makers list open beside the room. */
@@ -284,7 +287,26 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
    * open (the pause, James 4 Dec 2026 NZ), and the server moves it on by the same amount when the question ends.
    */
   const askG = useRef<number | null>(null);
-  const gnow = asking && askG.current !== null ? askG.current : now - (view?.paused ?? 0);
+  /**
+   * A menu over the room (Decorate, the Bubble Book, How to play, or the makers list where it covers the room) pauses
+   * the game the same way (James, 5 Dec 2026: "could the game pause when a menu is open too?").
+   */
+  const menuOpen = decorating || bookOpen || howTo || (drawer && !wide);
+  const menuPause = useRef(false);
+  const gnow = (asking || menuOpen) && askG.current !== null ? askG.current : now - (view?.paused ?? 0);
+  useEffect(() => {
+    if (!view || asking) return;
+    if (menuOpen && !menuPause.current) {
+      menuPause.current = true;
+      askG.current = now - view.paused;
+      send(undefined, true).catch(() => undefined);
+    } else if (!menuOpen && menuPause.current) {
+      menuPause.current = false;
+      askG.current = null;
+      send(undefined, false, { close: true }).catch(() => undefined);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a menu opens or closes
+  }, [menuOpen, !!view]);
   /** 100 right answers today: no more bubbles until tomorrow (James, 29 Nov 2026). The shop keeps selling. */
   const dayFull = !!view && view.rightToday >= RIGHT_PER_DAY;
   const wizardIn = !!shop && !guideOn && !dayFull && wizardHere(shop, now);
@@ -562,7 +584,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           <RoomDecor shop={shop} fresh={freshDecor} lantern={looks.worn(LANTERN)} />
           {MAKERS.map((m, i) => {
             const s = SPOTS[i];
-            const spot = { ['--x' as string]: s.x, ['--y' as string]: s.y, ['--h' as string]: s.h, ['--px' as string]: s.px, ['--py' as string]: s.py, ['--ph' as string]: s.ph };
+            // On a phone each maker is a small button (tiny picture, count, price): up the left side, then down the right (James, 5 Dec 2026).
+            const spot = { ['--x' as string]: s.x, ['--y' as string]: s.y, ['--h' as string]: s.h, ['--px' as string]: s.px, ['--py' as string]: s.py, ['--ph' as string]: s.ph, ['--row' as string]: i < 5 ? i : 9 - i };
             const owned = shop.owned[i];
             if (owned === 0 && i !== nextKind) return null;
             const price = costOf(i, owned);
@@ -572,20 +595,20 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                 type="button" className="ps-spot__buy" disabled={price > shop.coins || owned >= MAX_OWNED} onClick={() => buy({ buy: i, n: 1 })}
                 aria-label={`Buy a ${m.name.toLowerCase()} for ${coinWords(Math.ceil(price))} coins`}
               >
-                {owned === 0 ? `${m.name} · ` : 'Buy · '}{coinWords(Math.ceil(price))}
+                {owned === 0 ? `${m.name} · ` : <span className="ps-spot__bword">Buy · </span>}{coinWords(Math.ceil(price))}
               </button>
             );
             const rec = nextRecipe(shop, i);
             const recipeReady = !!rec && rec.open && rec.cost <= shop.coins;
             return (
-              <span key={m.id} className={owned > 0 ? 'ps-spot' : 'ps-spot ps-spot--ghost'} style={spot} data-busy={(owned > 0 && shop.magic > 0) || undefined} data-recipe={recipeReady || undefined}>
+              <span key={m.id} className={owned > 0 ? 'ps-spot' : 'ps-spot ps-spot--ghost'} style={spot} data-side={i < 5 ? 'l' : 'r'} data-busy={(owned > 0 && shop.magic > 0) || undefined} data-recipe={recipeReady || undefined}>
                 <span className="ps-spot__art" role="img" aria-label={owned > 0 ? `${m.name}: ${owned}` : `${m.name}, not bought yet`}><MakerArt kind={i} size={96} /></span>
                 {owned > 0 && <FloaterLayer floaters={floaters} maker={i} />}
                 {owned > 0 && <span className="ps-spot__count" aria-hidden="true">{owned}</span>}
                 {shop.recipes[i] > 0 && <span className="ps-spot__recipes" title={`${shop.recipes[i]} Recipes`} aria-label={`${shop.recipes[i]} Recipes`}>📜{shop.recipes[i]}</span>}
                 {recipeReady && (
                   <button type="button" className="ps-spot__recipe" onClick={() => buy({ recipe: i })} aria-label={`Buy Recipe ${rec!.j + 1} for ${makersWord(i)}: ${rec!.times} times as much, ${coinWords(rec!.cost)} coins`}>
-                    📜 Recipe · {rec!.times}×
+                    📜<span className="ps-spot__rword"> Recipe · {rec!.times}×</span>
                   </button>
                 )}
                 {buyIt}
@@ -651,7 +674,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           </div>
           {/* Spells the pupil owns that have a button or a line (docs/plans/potion-spells/PLAN.md). */}
           {!dayFull && !guideOn && (burstOwned || callOwned || farsight) && (
-            <div className="ps-spellbar">
+            <div className={wide ? 'ps-spellbar' : 'ps-spellbar ps-spellbar--side'}>
               {farsight && <span className="ps-farsight">{farsight}</span>}
               {burstOwned && (
                 <button type="button" className="ps-btn ps-btn--small ps-btn--buy" disabled={asking || burstLeft > 0} onClick={() => popSpecial({ burst: true })}
