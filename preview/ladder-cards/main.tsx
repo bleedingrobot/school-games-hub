@@ -6,6 +6,7 @@
  */
 import { createRoot } from 'react-dom/client';
 import { generatedPack } from '../../shared/maths/skillPacks/generated';
+import { questionForKey } from '../../shared/maths/ladder';
 import { seededRandom } from '../../shared/maths/serverQuestions';
 import type { Question } from '../../shared/maths/skillPack';
 import { QuestionModal } from '../../src/maths/QuestionModal';
@@ -32,7 +33,8 @@ const Y1: Question[] = [
 function questions(): Question[] {
   if (url.searchParams.get('demo') === 'y1') return Y1;
   const pack = generatedPack([], seededRandom(seed));
-  return keys.map((key, i) => ({ ...pack.questionFor(key, 'focus', { multipleChoice: mc }), id: i + 1 }));
+  // Keys the generated pack doesn't make (the early facts, place value, times tables) come from their own ladder pack.
+  return keys.map((key, i) => (pack.owns(key) ? { ...pack.questionFor(key, 'focus', { multipleChoice: mc }), id: i + 1 } : questionForKey(key, i + 1, seededRandom(`${seed}:${key}`)))).filter((q): q is Question => q !== null);
 }
 
 function App() {

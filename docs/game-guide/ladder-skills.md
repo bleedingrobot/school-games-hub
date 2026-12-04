@@ -109,6 +109,10 @@ James's rule (4 Dec 2026): help may give the answer away to a stuck pupil, becau
   `answerLine(answer)` from `shared/maths/help/showMe.ts`: the number as typed, or the choice label exactly as `choiceLabels` has it.
   Work it out from the numbers the helper parsed: server games never send the answer.
 - **Don't reuse a card across number kinds** without checking: a whole-number rule ("more digits is bigger") is wrong for decimals and negatives.
+- **Materials (Years 1-3):** a classroom material (Base 10 blocks, sticks, place value house, hundreds board, number line jumps,
+  bead string, counters in pairs, fraction wall, teaching clock, calendar, measuring tools) is drawn inside a Help me card
+  (`HelpCard.material`, rules in `shared/maths/help/materials.ts`, drawn by `src/maths/MaterialPicture.tsx`). A new Year 1-3
+  type that fits one adds it, and a line in the MATERIALS list in `help.test.ts`.
 - `help.test.ts` fails for a key with no card or no correct Show me; the question sheet prints each card's Show me.
 
 ### 5. Read the question sheet

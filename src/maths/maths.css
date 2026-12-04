@@ -1120,6 +1120,9 @@
 .help-card__hear { margin: 0 6px 0 0; padding: 0 6px; border: 0; border-radius: 999px; background: #fff7d6; box-shadow: inset 0 0 0 2px #f5b800; font: inherit; font-size: 14px; line-height: 1.5; cursor: pointer; vertical-align: baseline; }
 .help-card__hear:focus-visible { outline: 3px solid #f5b800; }
 .help-card + .help-card { margin-top: 6px; }
+/* Classroom materials in Help me (src/maths/MaterialPicture.tsx): the real-thing colours on a white mat in any theme. */
+.help-card__material { display: flex; justify-content: center; margin: 2px 0 8px; padding: 6px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.help-material { display: block; height: auto; font-family: inherit; }
 .help-card__showbtn { margin-top: 6px; }
 .help-card--show { margin-top: 6px; box-shadow: inset 0 0 0 2px #f5b800; }
 .help-card__line { margin: 0; }

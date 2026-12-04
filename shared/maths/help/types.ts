@@ -7,6 +7,7 @@
  * Help is worked out from what the question shows (parts, prompt, choices), not from its record key, because a game's
  * server sends the browser only what it shows (PublicQuestion). So every helper reads the screen, like a pupil would.
  */
+import type { Material } from '../pictures/materials';
 
 /** What a helper can see of a question: what the pupil sees. */
 export interface HelpQuestion {
@@ -29,6 +30,8 @@ export interface HelpCard {
    * `The answer is <answer as the pupil types or taps it>.` (answerLine() in showMe.ts). Hidden until tapped.
    */
   show?: string[];
+  /** A classroom material drawn in this card (Base 10 blocks, a hundreds board …), Years 1-3 (help/materials.ts). */
+  material?: Material;
   /** A second way in for the same question, shown straight after this card ("Check it", "Half of the whole"). */
   also?: HelpCard;
 }

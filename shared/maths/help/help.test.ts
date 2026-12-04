@@ -124,6 +124,30 @@ it('gives every ladder question a help card that teaches without giving the answ
   }
   expect(problems).toEqual([]);
 
+  // Classroom materials (James picked all 14, 5 Dec 2026): each Year 1-3 type keeps its material in Help me, so a reworded
+  // question that the material rule no longer reads fails here (shared/maths/help/materials.ts).
+  {
+    const MATERIALS: Record<string, string> = {
+      'pvread:n57': 'blocks', 'pvbuild:n79': 'blocks', 'pvread3:n449': 'blocks', 'pvbuild3:n449': 'blocks', 'pvhun:+147': 'blocks', 'num2:parts': 'blocks', 'pv3:make': 'blocks',
+      'fh3:missing': 'blocks', 'as3:hundreds': 'blocks', 'bond1000:hundreds': 'blocks', 'mul:7x10': 'blocks', 'cnt3:more': 'blocks',
+      'pvregroup:b23': 'sticks', 'pvregroup:s53': 'sticks', 'pv3:worth': 'house', 'pv3:split': 'house', 'cmp2:biggest': 'house', 'cmp3:smallest': 'house',
+      'tens100:+14': 'board', 'pvten:-19': 'board', 'tens2:add-tens': 'board', 'skip10:next:70': 'board', 'skip5o3:up:8': 'board', 'cnt1:on': 'board', 'back3:threes': 'board', 'pat3:up': 'board',
+      'miss2:sub': 'jumps', 'story2:one-step': 'jumps', 'story2:two-step': 'jumps', 'est3:add': 'picture', 'add32:pair10': 'beads', 'ba1:after': 'beads',
+      'odd2:which': 'pairs', 'oe3:even': 'pairs', 'fcmp2:unit': 'wall', 'fcmp2:same': 'wall', 'fcmp2:half': 'wall', 'hw3:half': 'wall', 'fname2:word': 'wall',
+      'clk2:say': 'clock-ring', 'day1:after': 'calendar', 'day1:tomorrow': 'calendar', 'mon2:after': 'calendar', 'mon2:nth': 'calendar', 'mon2:season': 'calendar',
+      'un3:length': 'measure', 'un3:mass': 'measure', 'un3:capacity': 'measure',
+    };
+    const missing: string[] = [];
+    for (const [key, kind] of Object.entries(MATERIALS)) {
+      for (let i = 0; i < 4; i++) {
+        const q = questionForKey(key, i, random);
+        const got = q && helpCardsFor(q).find((c) => c.material)?.material?.kind;
+        if (got !== kind) missing.push(`${key} wants ${kind}, got ${got ?? 'none'} for ${q?.prompt ?? ''} ${q?.parts.join(' ')}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  }
+
   // Measure help (round 2): height 1 does not write the answer; a long rectangle side is split; a half turn is not counted in 45s.
   {
     const steps = (parts: string[], prompt: string) => helpCardFor({ parts, prompt })?.steps.join(' ') ?? '';
