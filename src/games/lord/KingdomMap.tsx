@@ -12,7 +12,7 @@ const SPOTS = [
   { id: 'forest', label: 'The Forest', key: 'F', x: 9, y: 36 },
   { id: 'inn', label: 'Inn', key: 'I', x: 41, y: 47 },
   { id: 'shop', label: 'Shop', key: 'S', x: 31, y: 61 },
-  { id: 'healer', label: 'Healer', key: 'H', x: 23, y: 80 },
+  { id: 'healer', label: 'Healer', key: 'H', x: 27, y: 80 }, // right of the hut's middle, clear of You (James, 5 Dec 2026)
   { id: 'warriors', label: 'Warriors', key: 'W', x: 54.5, y: 44 },
   { id: 'training', label: 'Training', key: 'T', x: 52, y: 88 },
   { id: 'bank', label: 'Bank', key: 'B', x: 65, y: 59 },
@@ -60,7 +60,7 @@ export function KingdomMap({ onGo, dragonReady, forestOpen, heroClass, look, bus
               </button>
             );
           })}
-          <button type="button" className="lord-map__hero" style={{ left: '9%', top: '97%' }} onClick={() => onGo('hero')} aria-label="Your hero" aria-keyshortcuts="Y" disabled={busy}>
+          <button type="button" className="lord-map__hero" style={{ left: '8%', top: '97%' }} onClick={() => onGo('hero')} aria-label="Your hero" aria-keyshortcuts="Y" disabled={busy}>
             <HeroSprite own heroClass={heroClass} look={look} scale={4} label="" />
             <span><kbd>Y</kbd>You</span>
           </button>
