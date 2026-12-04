@@ -507,6 +507,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     say(SAY_STREAK);
   });
   const rushNow = shop ? Math.ceil(rushLeft(shop, now)) : 0;
+  const hasBadges = !!view && (crazyLevel > 1 || rushNow > 0 || (view.lucky ?? 0) > 0 || (view.streak ?? 0) >= 2);
   const showBurst = () => {
     if (pendingBurst.current <= 0) return;
     burst(pendingBurst.current);
@@ -673,16 +674,26 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             )}
           </div>
           {/* Spells the pupil owns that have a button or a line (docs/plans/potion-spells/PLAN.md). */}
-          {!dayFull && !guideOn && (burstOwned || callOwned || farsight) && (
+          {/* The effects running now share the strip with the spells, on their own row above them, so neither covers the
+              other or the bubbles (James, 4-5 Dec 2026). */}
+          {!guideOn && (hasBadges || (!dayFull && (burstOwned || callOwned || farsight))) && (
             <div className={wide ? 'ps-spellbar' : 'ps-spellbar ps-spellbar--side'}>
-              {farsight && <span className="ps-farsight">{farsight}</span>}
-              {burstOwned && (
+              {hasBadges && (
+                <div className="ps-badges" role="status">
+                  {crazyLevel > 1 && <p className="ps-crazybadge">Crazy bubbles ×{crazyLevel} · {crazyLeft} s</p>}
+                  {rushNow > 0 && <p className="ps-crazybadge ps-crazybadge--rush">⚡ Rush ×{RUSH_TIMES} · {rushNow} s</p>}
+                  {(view.lucky ?? 0) > 0 && <p className="ps-crazybadge ps-crazybadge--lucky">🍀 Lucky ×2 · {view.lucky} left</p>}
+                  {(view.streak ?? 0) >= 2 && <p className="ps-crazybadge ps-crazybadge--streak">🔥 {view.streak} in a row</p>}
+                </div>
+              )}
+              {!dayFull && farsight && <span className="ps-farsight">{farsight}</span>}
+              {!dayFull && burstOwned && (
                 <button type="button" className="ps-btn ps-btn--small ps-btn--buy" disabled={asking || burstLeft > 0} onClick={() => popSpecial({ burst: true })}
                   aria-label={burstLeft > 0 ? `Bubble burst ready in ${timeWords(burstLeft)}` : 'Bubble burst: pop every bubble now'}>
                   💥 {burstLeft > 0 ? `Burst in ${Math.floor(burstLeft / 60)}:${String(Math.ceil(burstLeft % 60) % 60).padStart(2, '0')}` : 'Bubble burst!'}
                 </button>
               )}
-              {callOwned && shop && callReady(shop, nzToday) && !wizardIn && (
+              {!dayFull && callOwned && shop && callReady(shop, nzToday) && !wizardIn && (
                 <button type="button" className="ps-btn ps-btn--small" disabled={asking} onClick={() => popSpecial({ call: true })}>🔔 Call the wizard</button>
               )}
             </div>
@@ -705,15 +716,6 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
       </header>
 
-      {/* The effects running now, in a strip under the top buttons so they never cover the bubbles (James, 4 Dec 2026 NZ). */}
-      {(crazyLevel > 1 || rushNow > 0 || (view.lucky ?? 0) > 0 || (view.streak ?? 0) >= 2) && (
-        <div className="ps-badges" role="status">
-          {crazyLevel > 1 && <p className="ps-crazybadge">Crazy bubbles ×{crazyLevel} · {crazyLeft} s</p>}
-          {rushNow > 0 && <p className="ps-crazybadge ps-crazybadge--rush">⚡ Rush ×{RUSH_TIMES} · {rushNow} s</p>}
-          {(view.lucky ?? 0) > 0 && <p className="ps-crazybadge ps-crazybadge--lucky">🍀 Lucky ×2 · {view.lucky} left</p>}
-          {(view.streak ?? 0) >= 2 && <p className="ps-crazybadge ps-crazybadge--streak">🔥 {view.streak} in a row</p>}
-        </div>
-      )}
 
       {/* The shop's numbers, painted onto the big cauldron (James, 3 Dec 2026: "get rid of the box"). */}
       <div className="ps-hud">
