@@ -24,7 +24,7 @@ const pattern = by((parts) => {
 
 const SOLID: Record<string, string> = {
   'A dice': 'cube', 'A sugar lump': 'cube', 'A toy block': 'cube', 'A ball': 'sphere', 'An orange': 'sphere', 'A marble': 'sphere',
-  'A tin can': 'cylinder', 'A candle': 'cylinder', 'A drink bottle': 'cylinder', 'A party hat': 'cone', 'An ice-cream cone': 'cone', 'A witch’s hat': 'cone',
+  'A tin can': 'cylinder', 'A candle': 'cylinder', 'A drink bottle': 'cylinder', 'A party hat': 'cone', 'A wafer for ice cream': 'cone', 'A witch’s hat': 'cone',
 };
 const FLAT: Record<string, string> = { 'Round, with no corners': 'circle', '3 straight sides': 'triangle', '4 sides, all the same': 'square', '4 sides, 2 long and 2 short': 'rectangle' };
 

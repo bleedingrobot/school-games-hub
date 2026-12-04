@@ -157,7 +157,7 @@ export const SOLIDS: { name: string; like: string[] }[] = [
   { name: 'cube', like: ['a dice', 'a sugar lump', 'a toy block'] },
   { name: 'sphere', like: ['a ball', 'an orange', 'a marble'] },
   { name: 'cylinder', like: ['a tin can', 'a candle', 'a drink bottle'] },
-  { name: 'cone', like: ['a party hat', 'an ice-cream cone', 'a witch’s hat'] },
+  { name: 'cone', like: ['a party hat', 'a wafer for ice cream', 'a witch’s hat'] },
 ];
 
 const shpFamilies = [
