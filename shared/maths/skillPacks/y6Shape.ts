@@ -146,7 +146,7 @@ const move = oneKey(
     const other = horizontal ? y : x;
     const start = horizontal ? x : y;
     const sign = d === 0 || d === 2 ? 1 : -1;
-    const parts = [`Start at (${x}, ${y})`, `Move ${n} ${DIRS[d]}`, horizontal ? `Now at (?, ${ey})` : `Now at (${ex}, ?)`];
+    const parts = [`Start at (${x}, ${y}).`, `Move ${n} ${DIRS[d]}.`, horizontal ? `Now at (?, ${ey})` : `Now at (${ex}, ?)`];
     const named: Named = { 'went the other way': start - sign * n, 'gave the starting number': start, 'gave the other coordinate': other, 'gave the move': n, 'one too many': answer + 1, 'one too few': answer - 1 };
     const figure: Figure = { kind: 'grid', size: 10, points: [{ x, y }] };
     return withMistakes(

@@ -345,7 +345,7 @@ const quarter = oneKey(
           ? { 'mixed up past and to': 45, 'used half past': 30, 'said a quarter is 25': 25, 'wrote the hour as the minutes': h }
           : { 'used a quarter past': 15, 'used a quarter to': 45, 'said half is 50': 50, 'wrote the hour as the minutes': h };
     return typed(
-      { parts: [`${say} ${h}`, 'is', `${hour}:`, '?'], spoken: `${say} ${h} is the same as ${hour} and how many minutes?`, answer: a },
+      { parts: [`${say} ${h}`, 'is', `${hour}:`, '?'], prompt: 'On a digital clock', spoken: `${say} ${h} is the same as ${hour} and how many minutes, on a digital clock?`, answer: a },
       named,
     );
   },

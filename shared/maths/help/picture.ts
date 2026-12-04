@@ -572,7 +572,7 @@ function bars(q: HelpQuestion, p: Extract<Picture, { kind: 'bars' }>): HelpCard 
     return done(card('bars', 'Make the parts the same size', `The bars are cut into ${a.parts} and ${b.parts} parts: different sizes.`,
       `Cut both into ${l} parts: ${[a, b].map((t, i) => (t.parts === l ? `${t.shaded}/${t.parts} stays` : `${t.shaded}/${t.parts} becomes ${i ? y : x}/${l}`)).join(', ')}.`,
       `${add ? 'Add' : 'Take away'} the tops: ${x} ${add ? '+' : '−'} ${y} = ?`),
-    ans(q, top / l), `${x} ${opw} ${y} = ${top}, so the answer is ${top}/${l}.`, ...(g2 > 1 ? [`Simplify it: ${top}/${l} = ${top / g2}/${l / g2}.`] : []));
+    ans(q, top / l), `${x} ${opw} ${y} = ${top}, so it is ${top}/${l}.`, ...(g2 > 1 ? [`Simplify it: ${top}/${l} = ${top / g2}/${l / g2}.`] : []));
   }
   // Equivalent fractions.
   const q2 = [...parts];

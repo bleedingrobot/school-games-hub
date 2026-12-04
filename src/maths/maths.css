@@ -425,6 +425,10 @@
   font-size: 1rem;
   padding: 6px 6px 6px 30px;
 }
+/* Numbers stay on one line (Years 4-6 review): the size classes above keep them inside the button. */
+.question__choices--nums .question__choice {
+  white-space: nowrap;
+}
 .question__choice:has(.question__choice-key) {
   position: relative;
 }
@@ -1173,6 +1177,8 @@
 }
 .question__picture .qp__t { font-size: 15px; }
 .question__picture .qp__small { font-size: 13px; font-weight: 700; }
+/* Words under a number line ("unlikely", "even chance") read like words, not tick labels (Years 4-6 review). */
+.question__picture .qp__word { font-size: 16px; font-weight: 700; }
 .question__picture .qp__big { font-size: 24px; }
 .question__picture .fig__label--ask { font-size: 20px; }
 .qp__a { fill: #3b82f6; }

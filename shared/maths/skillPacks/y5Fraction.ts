@@ -219,7 +219,7 @@ const cashTotal = oneKey(
     return withMistakes(
       {
         parts,
-        spoken: `${say(a / 10)} dollars plus ${say(b / 10)} dollars equals how many dollars?`,
+        spoken: `${parts[0]} plus ${parts[2]} equals how many dollars?`,
         answer: tidy(sum / 10),
         input: 'decimal',
         fact: `${parts[0]} + ${parts[2]} = ${dollars(sum * 10)}`,
@@ -250,7 +250,7 @@ const cashChange = oneKey(
       {
         parts,
         prompt: 'What is the change?',
-        spoken: `You pay ${pay} dollars for something that costs ${say(cost / 10)} dollars. What is the change in dollars?`,
+        spoken: `You pay $${pay} for something that costs ${parts[2]}. What is the change in dollars?`,
         answer: tidy(left / 10),
         input: 'decimal',
         fact: `Change from $${pay} for ${parts[2]} is ${dollars(left * 10)}`,
@@ -284,7 +284,7 @@ const cashNear = oneKey(
       {
         parts,
         prompt: 'Round to the nearest dollar.',
-        spoken: `${say(d + t / 10)} dollars, to the nearest dollar, is how many dollars?`,
+        spoken: `${parts[0]}, to the nearest dollar, is how many dollars?`,
         answer,
         input: 'decimal',
         fact: `${parts[0]} is about $${answer}`,

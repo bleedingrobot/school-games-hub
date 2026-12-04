@@ -242,7 +242,7 @@ const elapsed: Helper = (q) => {
   if (hours) lines.push(`Whole hours after that: ${hours / 60} h = ${hours} min.`);
   if (end) lines.push(`Then on to ${B}: ${end} min.`);
   lines.push(rest < 0 || jumps.length < 2 ? `From ${A} to ${B} is ${total} min.` : `${jumps.join(' + ')} = ${total} min.`);
-  if (parts.length === 1) return S(card('elapsed', 'Count up to the hour', `${A} up to ${B}.`, toNext ? `A whole hour is 60 min, so take away what is already gone: 60 − ${a.m} = ?` : `${hours / 60} h = ? min`), ...(rest < 0 ? [lines.at(-1)!] : lines), answerLine(total));
+  if (parts.length === 1) return S(card('elapsed', 'Count up to the hour', `Count up from ${A} to ${B}.`, toNext ? `A whole hour is 60 min, so take away what is already gone: 60 − ${a.m} = ?` : `${hours / 60} h = ? min`), ...(rest < 0 || lines.length === 2 ? [lines.at(-1)!] : lines), answerLine(total));
   return S(card('elapsed', 'Jump to the o\'clock', steps[1], ...steps.slice(2), `Add the jumps: ${parts.join(' + ')} = ?`), ...(rest < 0 ? [lines.at(-1)!] : lines), answerLine(total));
 };
 
@@ -469,9 +469,9 @@ const angleNames: Helper = (q) => {
   if (!n) return null;
   const d = Number(n[1]);
   return S(card('angle-names', 'Compare with 90° and 180°',
-    q.figure ? 'Look at the angle in the picture. Is it smaller than a square corner (90°)?' : `Is ${n[1]}° smaller than a square corner (90°)?`,
+    q.figure ? 'Look at the angle in the picture. Is it smaller than, the same as, or bigger than a square corner (90°)?' : `Is ${n[1]}° smaller than, the same as, or bigger than a square corner (90°)?`,
     `A straight line is 180°. Is ${n[1]}° smaller than, equal to, or bigger than 180°?`, `Find that size in the pictures below. Which name fits ${n[1]}°? ?`),
-  `${n[1]}° is ${d < 90 ? 'smaller than 90°' : d === 90 ? 'exactly 90°' : d < 180 ? 'bigger than 90° but smaller than 180°' : d === 180 ? 'exactly 180°' : 'bigger than 180°'}.`, answerLine(labelFor(kindOf(d))));
+  `${n[1]}° is ${d < 90 ? 'smaller than 90°' : d === 90 ? 'exactly a square corner (90°)' : d < 180 ? 'bigger than 90° but smaller than 180°' : d === 180 ? 'exactly a straight line (180°)' : 'bigger than a straight line (180°)'}.`, answerLine(labelFor(kindOf(d))));
 };
 
 const angleSum: Helper = (q) => {
@@ -598,8 +598,8 @@ const coord: Helper = (q) => {
       : card('coord', 'On the x-axis, y is 0', 'A point is (across, up). The x-axis is the line going across, so you have not moved up at all.', 'That means the second number is 0.', 'Which point has 0 as its second number? ?');
     return hits.length === 1 ? S(made, `A point on the ${ax[1]}-axis has ${ax[1] === 'y' ? '0 as its first number' : '0 as its second number'}: ${hits[0]}.`, answerLine(hits[0])) : made;
   }
-  const move = /^Move (\d+) (left|right|up|down)$/.exec(q.parts[1] ?? '');
-  const start = /^Start at \((\d+), (\d+)\)$/.exec(q.parts[0] ?? '');
+  const move = /^Move (\d+) (left|right|up|down)\.?$/.exec(q.parts[1] ?? '');
+  const start = /^Start at \((\d+), (\d+)\)\.?$/.exec(q.parts[0] ?? '');
   if (!move || !start) return null;
   const n = Number(move[1]);
   const horiz = move[2] === 'left' || move[2] === 'right';
@@ -723,10 +723,10 @@ const chance: Helper = (q) => {
   if (/Which chance word fits/.test(pr)) {
     const v = /^A chance of ([\d.]+)/.exec(t)?.[1];
     const word = v === undefined ? '' : Number(v) === 0 ? 'impossible' : Number(v) === 1 ? 'certain' : Number(v) === 0.5 ? 'even chance' : Number(v) < 0.5 ? 'unlikely' : 'likely';
-    if (v === '1') return S(card('chance', 'A chance of 1 means ?', '0 is impossible: it can never happen.', '1 is at the other end of the line.', 'What word do we use for something that is sure to happen? ?'), 'A chance of 1 is the very top of the line: it always happens.', answerLine(word));
-    if (v === '0') return S(card('chance', 'A chance of 0 means ?', '1 is certain: it always happens.', '0 is at the other end of the line.', 'What word do we use for something that can never happen? ?'), 'A chance of 0 is the very start of the line: it can never happen.', answerLine(word));
-    if (v === '0.5') return S(card('chance', 'A chance of 0.5 means ?', 'The line runs from 0 to 1.', 'Is 0.5 close to an end, or halfway?', 'Which word is that? ?'), '0.5 is exactly halfway along the line from 0 to 1.', answerLine(word));
-    if (v) return S(card('chance', `A chance of ${v} means ?`, 'On the line, 0 is impossible and 1 is certain.', `${v} is close to ${Number(v) < 0.5 ? '0' : '1'} but not at ${Number(v) < 0.5 ? '0' : '1'}.`, 'Which word fits? ?'), `${v} is ${Number(v) < 0.5 ? 'close to 0 but not at 0' : 'close to 1 but not at 1'}.`, answerLine(word));
+    if (v === '1') return S(card('chance', 'Find 1 on the line', '0 is impossible: it can never happen.', '1 is at the other end of the line.', 'What word do we use for something that is sure to happen? ?'), 'A chance of 1 is the very top of the line: it always happens.', answerLine(word));
+    if (v === '0') return S(card('chance', 'Find 0 on the line', '1 is certain: it always happens.', '0 is at the other end of the line.', 'What word do we use for something that can never happen? ?'), 'A chance of 0 is the very start of the line: it can never happen.', answerLine(word));
+    if (v === '0.5') return S(card('chance', 'Find 0.5 on the line', 'The line runs from 0 to 1.', 'Is 0.5 close to an end, or halfway?', 'Which word is that? ?'), '0.5 is exactly halfway along the line from 0 to 1.', answerLine(word));
+    if (v) return S(card('chance', 'Find it on the line', 'On the line, 0 is impossible and 1 is certain.', `${v} is close to ${Number(v) < 0.5 ? '0' : '1'} but not at ${Number(v) < 0.5 ? '0' : '1'}.`, 'Which word fits? ?'), `${v} is ${Number(v) < 0.5 ? 'close to 0 but not at 0' : 'close to 1 but not at 1'}.`, answerLine(word));
   }
   return null;
 };

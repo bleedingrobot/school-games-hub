@@ -36,7 +36,9 @@ function checkShowMe() {
     for (let i = 0; i < 6; i++) {
       const q = questionForKey(key, i, random);
       if (!q) continue;
-      const answer = q.choiceLabels && q.choices ? q.choiceLabels[q.choices.indexOf(q.answer)] : q.answer;
+      const raw = q.choiceLabels && q.choices ? q.choiceLabels[q.choices.indexOf(q.answer)] : q.answer;
+      // Money after "$ ?" is written with its cents: 2.10, not 2.1 (Years 4-6 review).
+      const answer = typeof raw === 'number' && q.parts.includes('$') && !Number.isInteger(raw) ? raw.toFixed(2) : raw;
       const cards = helpCardsFor(q);
       const shown = `${key}: ${q.prompt ?? ''} ${q.parts.join(' ')} [${cards.map((c) => c.title).join(' / ')}]`;
       if (!cards.some((c) => c.show?.length)) {
