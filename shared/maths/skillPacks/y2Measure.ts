@@ -226,7 +226,7 @@ const say = oneKey(
         ? { 'used quarter past': 15, 'used quarter to': 45, 'said half is 50': 50, 'wrote the hour as the minutes': h, 'said half is 25': 25 }
         : { 'used half past': 30, 'used quarter to': 45, 'said a quarter is 25': 25, 'wrote the hour as the minutes': h, 'said a quarter is 5': 5 };
     return typed(
-      { parts: [`${words} ${h}`, 'is', `${h}:`, '?'], spoken: `${words} ${h} is ${h} and how many minutes?`, answer: q === 0 ? 30 : 15 },
+      { parts: [`${words} ${h}`, 'is', `${h}:`, '?'], prompt: 'On a digital clock', spoken: `${words} ${h} is ${h} and how many minutes?`, answer: q === 0 ? 30 : 15 },
       named,
     );
   },
