@@ -19,7 +19,7 @@ Every row has real example questions with their answers, made by the numbers the
 
 | # | id | Skill (teacher-facing words) | Example questions → answers | Tap or type | Timed? | Goes after | Picture / Help me |
 |---|---|---|---|---|---|---|---|
-| 1 | `<new-id>` | <label> | <q1 → a1>; <q2 → a2>; <q3 → a3> | type | timed (8 s) | `<skill-id>` | <none / angle picture / Help me on the signs> |
+| 1 | `<new-id>` | <label> | <q1 → a1>; <q2 → a2>; <q3 → a3> | type | timed (8 s) | `<skill-id>` | <picture, if any>; Help me: <one worked example card, steps → Show me> |
 
 Notes for James's choice: <overlaps with existing skills, ones that are close to something he has said no to, ones needing pictures>.
 
