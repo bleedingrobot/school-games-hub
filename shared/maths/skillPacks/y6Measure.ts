@@ -14,9 +14,9 @@ import type { Figure } from '../figure';
 import { oneKey, withMistakes, type Named } from './generatedKit';
 import type { Y6Row } from './y6Row';
 
-const METRIC_TAGS = ['MS.Y6.MEA.M.P3'];
-const AREA_TAGS = ['MS.Y6.MEA.M.P4', 'MS.Y6.MEA.M.P5'];
-const ANGLE_TAGS = ['MS.Y6.MEA.M.P7', 'MS.Y6.MEA.M.P8'];
+const METRIC_TAGS = ['MS.Y6.MEA.ME.P3'];
+const AREA_TAGS = ['MS.Y6.MEA.ME.P5', 'MS.Y6.MEA.ME.P4', 'MS.Y5.MEA.ME.P4'];
+const ANGLE_TAGS = ['MS.Y6.MEA.ME.P8', 'MS.Y6.MEA.ME.P7'];
 
 /** A number as shown: 2.5, 0.25, 3500. */
 const show = (n: number) => String(tidy(n));

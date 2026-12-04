@@ -17,11 +17,11 @@ import { oneKey, withMistakes, type Named } from './generatedKit';
 import { goodPick, pick, rollPick } from './pickKit';
 import type { Y6Row } from './y6Row';
 
-const PERIMETER_TAGS = ['MS.Y5.MEA.M.P1'];
-const ANGLE_TAGS = ['MS.Y5.MEA.M.P2'];
-const METRIC_TAGS = ['MS.Y5.MEA.M.P3'];
-const COMPASS_TAGS = ['MS.Y5.MEA.M.P4'];
-const CLOCK_TAGS = ['MS.Y5.MEA.M.P5'];
+const PERIMETER_TAGS = ['MS.Y5.MEA.ME.P6'];
+const ANGLE_TAGS = ['MS.Y5.MEA.ME.P8'];
+const METRIC_TAGS = ['MS.Y5.MEA.ME.P2'];
+const COMPASS_TAGS = ['MS.Y5.GEO.PW.P1'];
+const CLOCK_TAGS = ['MS.Y5.MEA.ME.P10', 'MS.Y4.MEA.ME.P9'];
 
 const show = (n: number) => String(tidy(n));
 const twoDp = (n: number) => Math.round(n * 100) / 100 === n;

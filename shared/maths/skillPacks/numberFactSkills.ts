@@ -22,15 +22,15 @@ import { dollars, int, isInt, pickOne, show, tidy, type Family, type Made } from
 import { oneKey, say, withMistakes } from './generatedKit';
 import { frac, gcd, goodPick, labelValue, pick, rollPick, talk, type PickBase } from './pickKit';
 
-const DEC_TAGS = ['MS.Y7.NUM.RN.P1', 'MS.Y7.NUM.RN.P2'];
-const EST_TAGS = ['MS.Y7.NUM.NS.P1'];
-const FADD_TAGS = ['MS.Y7.NUM.RN.P3'];
-const FDIV_TAGS = ['MS.Y7.NUM.RN.P4'];
-const PCT_TAGS = ['MS.Y7.NUM.RN.P5'];
-const RATIO_TAGS = ['MS.Y7.NUM.RN.P6'];
-const MONEY_TAGS = ['MS.Y7.NUM.RN.P7'];
-const ROUND_TAGS = ['MS.Y8.NUM.NS.P1'];
-const FTIMES_TAGS = ['MS.Y8.NUM.RN.P3'];
+const DEC_TAGS = ['MS.Y7.NUM.NSO.P25'];
+const EST_TAGS = ['MS.Y7.NUM.NSO.P13'];
+const FADD_TAGS = ['MS.Y7.NUM.NSO.P21', 'MS.Y5.NUM.RN.P11'];
+const FDIV_TAGS = ['MS.Y7.NUM.NSO.P26', 'MS.Y7.NUM.NSO.P27'];
+const PCT_TAGS = ['MS.Y7.NUM.FM.P2', 'MS.Y8.NUM.NSO.P25'];
+const RATIO_TAGS = ['MS.Y7.NUM.NSO.P32', 'MS.Y8.NUM.NSO.P26'];
+const MONEY_TAGS = ['MS.Y7.NUM.FM.P1'];
+const ROUND_TAGS = ['MS.Y8.NUM.NSO.P12'];
+const FTIMES_TAGS = ['MS.Y8.NUM.NSO.P18'];
 
 /** The two pick numbers every pick family here ends with. */
 const withPick = (random: () => number, ...params: number[]) => [...params, ...rollPick(random)];

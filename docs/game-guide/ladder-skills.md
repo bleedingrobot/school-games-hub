@@ -61,7 +61,7 @@ forget.
 | # | What | Where | Missed → |
 |---|---|---|---|
 | a | Card file, keys with a prefix of their own, `make` rebuilds from numbers | `shared/maths/skillPacks/y<N><Name>.ts` (Years 5-6) or `<name>Skills.ts` (7-8) | `ladder.test.ts`, `y78.test.ts` |
-| b | Ladder row: `id` (never reuse one), `label` (plain words, never a year), `stage`, `year`, `tags`, `tiny` (≤ 20 letters), `after` (a run chains: each after the one before) | the card's `_LADDER` rows | import throws; `ladder.test.ts` |
+| b | Ladder row: `id` (never reuse one), `label` (plain words, never a year), `stage`, `year`, `tags`, `tiny` (≤ 20 letters), `after` (a run chains: each after the one before). `tags` are curriculum item codes: copy them from maths-alignment-tool's curriculum data (`lib/curriculum-data/year-*.ts`), never type them from memory | the card's `_LADDER` rows | import throws; `ladder.test.ts`; a made-up or far-year code fails `scripts/curriculum-ids.test.ts` |
 | c | Oracle (answer from the screen text, plain arithmetic) and pick checks | `shared/maths/y<N>/<name>.oracle.ts`, `.picks.ts` | `y78.test.ts` |
 | d | Two-step keys (12 s) | the card's `_SLOW_KEYS` | silently 8 s; shows in the guard's lines |
 | e | Timed or untimed: untimed only for worked-out types (rounding, % of an amount), never recall | `shared/maths/untimed.ts` | silently timed; shows in the guard's lines |

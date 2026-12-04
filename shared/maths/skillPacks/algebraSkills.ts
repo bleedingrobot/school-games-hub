@@ -20,8 +20,8 @@ import { oneKey, withMistakes, type Named } from './generatedKit';
 import { signedText } from './integerSkills';
 import { goodPick, pick, rollPick } from './pickKit';
 
-const Y7 = ['MS.Y7.ALG.P1', 'MS.Y7.ALG.P2'];
-const Y8 = ['MS.Y8.ALG.P1', 'MS.Y8.ALG.P2'];
+const Y7 = ['MS.Y7.ALG.ER.P3', 'MS.Y7.ALG.ER.P1', 'MS.Y7.ALG.ER.P5', 'MS.Y7.ALG.ER.P8', 'MS.Y7.ALG.ER.P2'];
+const Y8 = ['MS.Y8.ALG.ER.P1', 'MS.Y8.ALG.ER.P2'];
 
 /** The letters a question may use (a number from a roll picks one). */
 const LETTERS = ['x', 't', 'a', 'n', 'm', 'p', 'y', 's'];
@@ -525,10 +525,10 @@ export const ALGEBRA_SKILL_KEYS = {
 export const ALGEBRA_SLOW_KEYS: string[] = ['alg:sub-lin', 'alg:eq-two', 'alg:pat-term', 'alg:tf-whole', 'alg:tf-dec', 'alg:eq2-two'];
 
 export const ALGEBRA_LADDER: { id: keyof typeof ALGEBRA_SKILL_KEYS; label: string; tiny: string; stage: 'algebra'; year: 7 | 8; tags: string[] }[] = [
-  { id: 'substitute', label: 'Putting a number in a letter', tiny: 'Putting in a number', stage: 'algebra', year: 7, tags: Y7 },
-  { id: 'equations-1', label: 'One- and two-step equations', tiny: 'Solving equations', stage: 'algebra', year: 7, tags: Y7 },
-  { id: 'like-terms', label: 'Collecting like terms', tiny: 'Collecting terms', stage: 'algebra', year: 7, tags: Y7 },
-  { id: 'patterns-rule', label: 'Pattern rules', tiny: 'Pattern rules', stage: 'algebra', year: 7, tags: Y7 },
-  { id: 'true-false-sentences', label: 'True or false with < and ≤', tiny: 'True or false, < ≤', stage: 'algebra', year: 7, tags: Y7 },
+  { id: 'substitute', label: 'Putting a number in a letter', tiny: 'Putting in a number', stage: 'algebra', year: 7, tags: ['MS.Y7.ALG.ER.P3'] },
+  { id: 'equations-1', label: 'One- and two-step equations', tiny: 'Solving equations', stage: 'algebra', year: 7, tags: ['MS.Y7.ALG.ER.P1'] },
+  { id: 'like-terms', label: 'Collecting like terms', tiny: 'Collecting terms', stage: 'algebra', year: 7, tags: ['MS.Y7.ALG.ER.P5'] },
+  { id: 'patterns-rule', label: 'Pattern rules', tiny: 'Pattern rules', stage: 'algebra', year: 7, tags: ['MS.Y7.ALG.ER.P8'] },
+  { id: 'true-false-sentences', label: 'True or false with < and ≤', tiny: 'True or false, < ≤', stage: 'algebra', year: 7, tags: ['MS.Y7.ALG.ER.P2'] },
   { id: 'equations-2', label: 'Equations below zero', tiny: 'Equations below 0', stage: 'algebra', year: 8, tags: Y8 },
 ];

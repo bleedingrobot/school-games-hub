@@ -13,8 +13,8 @@ import { int, isInt, pickOne, shuffle, show, type Family } from '../banded';
 import { oneKey, say, withMistakes, type Named } from './generatedKit';
 import { frac, gcd, goodPick, pick, rollPick } from './pickKit';
 
-const AVG = ['MS.Y7.STAT.DA.P1', 'MS.Y7.STAT.DA.P2'];
-const PROB = ['MS.Y7.STAT.PR.P1', 'MS.Y7.STAT.PR.P2'];
+const AVG = ['MS.Y7.STA.DK.P2', 'MS.Y7.STA.DK.P3'];
+const PROB = ['MS.Y7.PRO.TP.P1', 'MS.Y7.PRO.TP.P3'];
 
 const sum = (nums: readonly number[]) => nums.reduce((a, b) => a + b, 0);
 const sorted = (nums: readonly number[]) => [...nums].sort((a, b) => a - b);

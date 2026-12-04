@@ -17,7 +17,7 @@ import type { Y6Row } from './y6Row';
 
 // ---------------------------------------------------------------- mixed-improper: 2 1/3 = ?/3, 11/4 = ?
 
-const MIX_TAGS = ['MS.Y5.NUM.FR.P1'];
+const MIX_TAGS = ['MS.Y5.NUM.RN.P10'];
 const BOTTOMS = [2, 3, 4, 5, 6, 8, 10];
 const mixOk = (w: number, d: number, n: number) => isInt(w, 1, 4) && BOTTOMS.includes(d) && isInt(n, 1, d - 1);
 const rollMix = (_k: string, r: () => number) => {
@@ -296,7 +296,7 @@ const cashNear = oneKey(
 
 // ---------------------------------------------------------------- pattern-decimal: 3, 4.5, 6, 7.5, ?
 
-const PAT_TAGS = ['MS.Y5.ALG.PA.P1'];
+const PAT_TAGS = ['MS.Y5.ALG.ER.P3'];
 /** Steps in hundredths: 0.5, 0.2, 0.25, 1.5, 0.1. */
 const STEPS = [50, 20, 25, 150, 10];
 const patOk = (step: number, j: number) => STEPS.includes(step) && isInt(j, 1, 8);
