@@ -125,7 +125,17 @@ const ORDINAL: Record<number, [string, string]> = {
   8: ['eighth', 'eighths'],
   9: ['ninth', 'ninths'],
   10: ['tenth', 'tenths'],
+  11: ['eleventh', 'elevenths'],
   12: ['twelfth', 'twelfths'],
+  13: ['thirteenth', 'thirteenths'],
+  14: ['fourteenth', 'fourteenths'],
+  15: ['fifteenth', 'fifteenths'],
+  16: ['sixteenth', 'sixteenths'],
+  18: ['eighteenth', 'eighteenths'],
+  20: ['twentieth', 'twentieths'],
+  24: ['twenty-fourth', 'twenty-fourths'],
+  25: ['twenty-fifth', 'twenty-fifths'],
+  30: ['thirtieth', 'thirtieths'],
   100: ['hundredth', 'hundredths'],
 };
 

@@ -15,10 +15,9 @@
  *   metric-area-volume (Y8) unitsq:cm2  unitsq:m2  unitsq:ml-cm3  unitsq:l-cm3  unitsq:m3-l
  *   circle-parts       (Y8) circle:diam  circle:radius
  */
-import { int, isInt, tidy, type Family, type Made } from '../banded';
+import { int, isInt, spokenFraction, tidy, type Family, type Made } from '../banded';
 import type { Figure } from '../figure';
 import { oneKey, withMistakes, type Named } from './generatedKit';
-import { talk } from './pickKit';
 
 const Y7_METRIC = ['MS.Y7.MEA.ME.P1'];
 const Y7_TIME = ['MS.Y8.MEA.ME.P10'];
@@ -112,7 +111,7 @@ const fracH = oneKey(
     const [n, d] = FRACS[i];
     const a = (60 * n) / d;
     return typed(
-      { parts: [`${n}/${d} h`, '=', '?', 'min'], spoken: `${n} over ${d} of an hour equals how many minutes?`, answer: a },
+      { parts: [`${n}/${d} h`, '=', '?', 'min'], spoken: `${n === 1 && d === 2 ? 'Half an hour' : `${spokenFraction(`${n}/${d}`)} of an hour`} equals how many minutes?`, answer: a },
       { 'took it of 100 minutes': (100 * n) / d, 'gave the top number': n, 'gave the bottom number': d, 'one step too many': (60 * (n + 1)) / d, 'one step too few': (60 * (n - 1)) / d || NaN, doubled: a * 2 },
     );
   },
@@ -554,6 +553,12 @@ const fromN = oneKey(
 // ---------------------------------------------------------------- metric-area-volume (Y8)
 
 /** "1 m² = ? cm²" and the like: the unit pair's factor times a small number. */
+/** Square and cubic units said in full, one and many: "1 square metre", "how many square centimetres". */
+const UNIT_SAY: Record<string, [string, string]> = {
+  'mm²': ['square millimetre', 'square millimetres'], 'cm²': ['square centimetre', 'square centimetres'], 'm²': ['square metre', 'square metres'],
+  'cm³': ['cubic centimetre', 'cubic centimetres'], 'm³': ['cubic metre', 'cubic metres'], mL: ['millilitre', 'millilitres'], L: ['litre', 'litres'],
+};
+
 function unitPair(key: string, label: string, from: string, to: string, factor: number, nums: number[], named: (n: number) => Named): Family {
   return oneKey(
     key,
@@ -563,7 +568,7 @@ function unitPair(key: string, label: string, from: string, to: string, factor: 
     (_k, r) => [nums[int(r, 0, nums.length - 1)]],
     (_k, [n]) => {
       if (!nums.includes(n)) return null;
-      return typed({ parts: [`${n} ${from}`, '=', '?', to], spoken: talk([`${n} ${from}`, '=', '?', to]), answer: n * factor }, named(n));
+      return typed({ parts: [`${n} ${from}`, '=', '?', to], spoken: `${n} ${UNIT_SAY[from][n === 1 ? 0 : 1]} equals how many ${UNIT_SAY[to][1]}?`, answer: n * factor }, named(n));
     },
   );
 }

@@ -24,7 +24,8 @@ const Y7 = ['MS.Y7.ALG.ER.P3', 'MS.Y7.ALG.ER.P1', 'MS.Y7.ALG.ER.P5', 'MS.Y7.ALG.
 const Y8 = ['MS.Y8.ALG.ER.P1', 'MS.Y8.ALG.ER.P2'];
 
 /** The letters a question may use (a number from a roll picks one). */
-const LETTERS = ['x', 't', 'a', 'n', 'm', 'p', 'y', 's'];
+// No m: Hear it read "2m + 9" as "2 metres plus 9" (Years 7-8 review, 5 Dec 2026).
+const LETTERS = ['x', 't', 'a', 'n', 'b', 'p', 'y', 's'];
 const letterOk = (i: number) => isInt(i, 0, LETTERS.length - 1);
 const rollLetter = (r: () => number) => int(r, 0, LETTERS.length - 1);
 
@@ -460,7 +461,7 @@ const eq2Ineq = oneKey(
     const eq = `${v} ${minus ? '−' : '+'} ${b} ${sign} ${signedText(c)}`;
     const words = `${sayAlg(`${v} ${minus ? '−' : '+'} ${b}`)} ${SIGN_WORDS[sign]} ${sayAlg(signedText(c))}`;
     return signed(
-      { parts: [v, sign, '?'], prompt: `If ${eq}`, spoken: `If ${words}, then ${v} ${SIGN_WORDS[sign]} what?`.replace(/\bis (at (?:least|most)) what\?/, '$1 what?') },
+      { parts: [v, sign, '?'], prompt: `If ${eq}`, spoken: `If ${words}, then ${v} ${SIGN_WORDS[sign]} what?` },
       ans,
       { 'did the wrong operation': minus ? c - b : c + b, 'turned the answer round': -ans, 'gave the right-hand side': c, 'gave the number in the equation': b, 'one more': ans + 1, 'one less': ans - 1 },
       slot,

@@ -73,6 +73,17 @@ function leadOf(text: string): { digit: number; e: number } | null {
   return { digit: Number(digits[i]), e: i < whole.length ? whole.length - 1 - i : -(i - whole.length + 1) };
 }
 
+/** The second digit that is not 0 ("7.2" has 2 at −1), when the number has exactly two; null otherwise. */
+function nextDigitOf(text: string, lead: { digit: number; e: number } | null): { digit: number; e: number } | null {
+  if (!lead) return null;
+  const [whole = '', frac = ''] = text.replace(/[,\s\u00A0$]/g, '').split('.');
+  const digits = whole + frac;
+  const at = [...digits].map((d, i) => (d !== '0' ? i : -1)).filter((i) => i >= 0);
+  if (at.length !== 2) return null;
+  const i = at[1];
+  return { digit: Number(digits[i]), e: i < whole.length ? whole.length - 1 - i : -(i - whole.length + 1) };
+}
+
 /** "The 9 ones become 9 tens." for a digit sliding `shift` places (left is bigger). Null off the chart. */
 function slideLine(lead: { digit: number; e: number }, shift: number): string | null {
   const from = placeName(lead.e, lead.digit === 1);
@@ -792,7 +803,11 @@ function unitLadder(q: HelpQuestion, p: Extract<Picture, { kind: 'unit-ladder' }
   const lead = leadOf(amountText);
   const fromName = lead ? placeName(lead.e, lead.digit === 1) : null;
   const toName = lead ? placeName(lead.e + (down ? places : -places), lead.digit === 1) : null;
-  const digits = lead && fromName && toName ? [`${amountText} has ${lead.digit} ${fromName}. ${op} ${factor} turns ${lead.digit} ${fromName} into ${lead.digit} ${toName}.`] : [];
+  const next = nextDigitOf(amountText, lead);
+  const nextFrom = next ? placeName(next.e, next.digit === 1) : null;
+  const nextTo = next ? placeName(next.e + (down ? places : -places), next.digit === 1) : null;
+  const also = next && nextFrom && nextTo ? { has: ` and ${next.digit} ${nextFrom}`, turns: `, and ${next.digit} ${nextFrom} into ${next.digit} ${nextTo}` } : { has: '', turns: '' };
+  const digits = lead && fromName && toName ? [`${amountText} has ${lead.digit} ${fromName}${also.has}. ${op} ${factor} turns ${lead.digit} ${fromName} into ${lead.digit} ${toName}${also.turns}.`] : [];
   const main = card('ladder', 'Use the unit ladder', `Going down the ladder is ×, going up is ÷. ${from} to ${to} is ${op} ${factor}.`,
     `${op} ${factor} moves each digit ${places} place${places === 1 ? '' : 's'} to the ${down ? 'left' : 'right'}.${short}`, ...digits, `${q.parts[0]} ${op} ${factor} = ?`);
   const a = num(amountText);
