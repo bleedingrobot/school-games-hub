@@ -606,7 +606,7 @@
    small button row (tiny picture with its count, then its price) in two columns,
    up the left side from the bottom and down the right, so the middle stays clear for the bubbles and the big cauldron. */
 @media (max-aspect-ratio: 1/1) and (max-width: 600px) {
-  .ps-room .ps-spot { top: calc((58 - var(--row) * 8) * 1%); translate: 0 -50%; align-items: center; gap: 0.25rem; padding: 0.15rem 0.2rem 0.15rem 0.15rem;
+  .ps-room .ps-spot { top: calc((83 - var(--row) * 9.5) * 1%); translate: 0 -50%; align-items: center; gap: 0.25rem; padding: 0.15rem 0.2rem 0.15rem 0.15rem;
     border-radius: 999px; background: rgba(20, 10, 40, 0.82); border: 1px solid rgba(255, 255, 255, 0.25); filter: none; }
   .ps-room .ps-spot[data-side='l'] { left: 0.4rem; }
   .ps-room .ps-spot[data-side='r'] { left: auto; right: 0.4rem; flex-direction: row-reverse; padding: 0.15rem 0.15rem 0.15rem 0.2rem; }
@@ -618,7 +618,13 @@
   .ps-room .ps-spot__recipes { display: none; }
   .ps-room .ps-spot__buy, .ps-room .ps-spot__recipe { position: static; translate: none; min-height: 36px; font-size: 0.72rem; padding: 0.1em 0.55em;
     white-space: nowrap; max-width: none; width: auto; }
-  .ps-room .ps-spot__recipe { padding: 0.1em 0.4em; }
+  /* A Recipe ready: a small scroll button on the maker's picture, so the button row stays narrow. */
+  .ps-room .ps-spot__recipe { position: absolute; top: -0.5rem; left: -0.3rem; min-height: 30px; min-width: 30px; padding: 0; border-radius: 999px; font-size: 0.8rem; }
+  .ps-room .ps-spot[data-side='r'] .ps-spot__recipe { left: auto; right: -0.3rem; }
+  .ps-room .ps-hud { max-width: 46cqw; }
+  .ps-room .ps-hud .ps-coins { flex-wrap: wrap; row-gap: 0; }
+  .ps-room .ps-hud .ps-coins__n { font-size: 1.35rem; white-space: nowrap; }
+  .ps-room .ps-hud .ps-coins__w { display: none; }
   .ps-room .ps-spot__rword, .ps-room .ps-spot__bword { display: none; }
   .ps-room .ps-spot__buy { font-size: 0.7rem; padding: 0.1em 0.5em; }
   .ps-spellbar { width: 96%; top: 12.5%; }
