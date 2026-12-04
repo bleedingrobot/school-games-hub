@@ -146,7 +146,7 @@ const worth3: Helper = (q) => {
   const at = digits.indexOf(p[3]);
   if (at < 0) return null;
   const worth = Number(p[3]) * 10 ** (2 - at);
-  return withShow(card('place-value', 'Hundreds, tens, ones', `Write ${digits} in three boxes: hundreds | tens | ones.`, `The ${p[3]} is in the ${PLACE[2 - at]} box.`, `What is a ${p[3]} in the ${PLACE[2 - at]} box worth? ?`), `The ${p[3]} is in the ${PLACE[2 - at]} box.`, `${p[3]} ${PLACE[2 - at]} is ${worth}.`, answerLine(worth));
+  return withShow(card('place-value', 'Hundreds, tens, ones', `Write ${digits} in three boxes: hundreds | tens | ones.`, `The ${p[3]} is in the ${PLACE[2 - at]} box.`, `What is ${p[3] === '8' ? 'an' : 'a'} ${p[3]} in the ${PLACE[2 - at]} box worth? ?`), `The ${p[3]} is in the ${PLACE[2 - at]} box.`, `${p[3]} ${PLACE[2 - at]} is ${worth}.`, answerLine(worth));
 };
 
 /** 300 + 40 + 6 = ?: each part goes in its own place. */

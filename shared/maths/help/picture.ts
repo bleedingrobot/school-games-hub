@@ -194,7 +194,7 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
     const total = a + b;
     if (small === 0) return null;
     if (total <= size) {
-      return done(card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, `Start at ${big} and count on the ${small} other counters.`, 'How many counters? ?'),
+      return done(card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, `Start at ${big} and count on ${small} more.`, 'How many counters? ?'),
         ans(q, total), `Start at ${big} and count on ${small}: ${big} + ${small} = ${total}.`);
     }
     if (big === 10) return done(card('frames', 'A full ten-frame', 'One frame is full: that is 10.', `The other frame has ${small}.`, `10 and ${small} make ?`), ans(q, total), `10 and ${small} make ${total}.`);
@@ -208,14 +208,14 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
       if (big === 5) return done(card('frames', 'A full five-frame', 'One frame is full: that is 5.', `The other frame has ${small}.`, `5 and ${small} make ?`), ans(q, total), `5 and ${small} make ${total}.`);
       if (big < 5) {
         const fill5 = 5 - big;
-        return done(card('frames', 'Fill the five-frame first', `Move ${fill5} of the ${small} counters to fill the frame with ${big}.`, `Now one frame is full (5) and ${small - fill5} are left.`, `5 + ${small - fill5} = ?`),
+        return done(card('frames', 'Fill the five-frame first', `Move ${fill5} of the ${small} counters to fill the frame with ${big}.`, `Now one frame is full (5) and ${small - fill5} ${small - fill5 === 1 ? 'is' : 'are'} left.`, `5 + ${small - fill5} = ?`),
           ans(q, total), `5 + ${small - fill5} = ${total}.`);
       }
-      return done(card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, `Start at ${big} and count on the ${small} other counters.`, 'How many counters? ?'),
+      return done(card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, `Start at ${big} and count on ${small} more.`, 'How many counters? ?'),
         ans(q, total), `Start at ${big} and count on ${small}: ${big} + ${small} = ${total}.`);
     }
     const fill = 10 - big;
-    return done(card('frames', 'Fill the ten-frame first', `Move ${fill} of the ${small} counters to fill the frame with ${big}.`, `Now one frame is full (10) and ${small - fill} are left.`, `10 + ${small - fill} = ?`),
+    return done(card('frames', 'Fill the ten-frame first', `Move ${fill} of the ${small} counters to fill the frame with ${big}.`, `Now one frame is full (10) and ${small - fill} ${small - fill === 1 ? 'is' : 'are'} left.`, `10 + ${small - fill} = ?`),
       ans(q, total), `10 + ${small - fill} = ${total}.`);
   }
   if (s.op === '+' && s.c !== null) {

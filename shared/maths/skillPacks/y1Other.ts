@@ -176,7 +176,7 @@ const shpFamilies = [
     const what = corners ? 'corners' : 'sides';
     const other = s.sides === 3 ? 4 : 3;
     return withMistakes(
-      { parts: [`A ${s.name}`, 'has', '?', what], spoken: `How many ${what} has a ${s.name}?`, answer: s.sides, figure: s.figure, fact: `A ${s.name} has ${s.sides} ${what}` },
+      { parts: [`A ${s.name}`, 'has', '?', what], spoken: `How many ${what} does a ${s.name} have?`, answer: s.sides, figure: s.figure, fact: `A ${s.name} has ${s.sides} ${what}` },
       { [`mixed it up with a ${s.sides === 3 ? 'square' : 'triangle'}`]: other, 'counted one twice': s.sides + 1, 'missed one': s.sides - 1, 'counted the sides and corners together': 2 * s.sides },
       { ok: (n) => n > 0 },
     );

@@ -10,7 +10,7 @@
  *   units-y3             un3:length  un3:mass  un3:capacity
  *   area-squares         ar3:count
  */
-import { int, isInt, type Family } from '../banded';
+import { int, isInt, spokenFraction, type Family } from '../banded';
 import { oneKey, withMistakes, type Named } from './generatedKit';
 import { frac, goodPick, pick, rollPick } from './pickKit';
 import type { Y6Row } from './y6Row';
@@ -101,7 +101,7 @@ function countFamily(key: string, back: boolean): Family {
         'changed the bottom number': frac(next, d + sign),
         'counted the bottom too': frac(next, d + 1),
       };
-      const made = pick({ parts: [...shown.map((n) => `${frac(n, d)},`), '?'], spoken: `${shown.map((n) => `${n} ${PART_WORDS[d]}`).join(', ')}, what comes next?`, fact: `${shown.map((n) => frac(n, d)).join(', ')}, ${frac(next, d)}` }, frac(next, d), named, { slot, salt });
+      const made = pick({ parts: [...shown.map((n) => `${frac(n, d)},`), '?'], spoken: `${shown.map((n) => spokenFraction(`${n}/${d}`)).join(', ')}, what comes next?`, fact: `${shown.map((n) => frac(n, d)).join(', ')}, ${frac(next, d)}` }, frac(next, d), named, { slot, salt });
       return made ? { ...made, prompt: 'What comes next?' } : null;
     },
   );

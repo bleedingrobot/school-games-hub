@@ -284,6 +284,8 @@ const conversions: Helper = (q) => {
           'Equal fractions come from multiplying (or dividing) the top and the bottom by the same number.',
           `Check each choice: how many times bigger is its bottom than ${f[1]}? And its top than ${f[0]}?`, 'Which choice has both multiplied by the same number? ?'));
       }
+      // "4/4 = ?" asks how many wholes (Year 3): not a decimal, so the year 3 "All the parts" card answers it.
+      if (f[0] === f[1]) return null;
       return tenthFracToDec(q, f[0], f[1]) ?? simpleFracToDec(q, f[0], f[1]);
     }
     return null;
