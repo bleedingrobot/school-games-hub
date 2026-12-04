@@ -156,6 +156,8 @@ export interface HelpSink {
   opened: (kind: string) => Promise<void>;
   /** The help opened on this question no longer applies (the box closed without an answer, or the answer was marked). */
   cancelled: () => void;
+  /** "Still stuck? Show me" was tapped on the question showing now (for the teacher's Help me panel). */
+  shown?: (kind: string) => Promise<void>;
   /** The pupil's secure facts ("mul:6x7"), so help can start from a fact they know (H2). */
   known?: () => Promise<string[]>;
 }
@@ -172,6 +174,15 @@ export function helpOpened(kind: string, waitMs = 1500): Promise<void> {
   if (!helpSink) return Promise.resolve();
   const sent = helpSink.opened(kind).catch(() => undefined);
   return Promise.race([sent, new Promise<void>((done) => setTimeout(done, waitMs))]);
+}
+
+/** "Show me" was tapped. Only noted for the teacher; never rejects and never holds anything up. */
+export function helpShown(kind: string): void {
+  try {
+    void helpSink?.shown?.(kind).catch(() => undefined);
+  } catch {
+    // Never worth interrupting a game.
+  }
 }
 
 export function helpCancelled(): void {
