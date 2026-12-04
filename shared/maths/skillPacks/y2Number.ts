@@ -697,12 +697,18 @@ const storyFamilies = [oneStep, twoStep];
 
 // ---------------------------------------------------------------- repeat-pattern: what comes next, what is 2 or 3 on, which part repeats
 
+// Pictures, not letters or colour words, for 6 year olds; each colour has its own shape too, so a colour-blind child can still
+// see the pattern (Years 1-3 review, 4 Dec 2026: was A B C D and the words red blue green yellow).
 const SETS = [
   ['▲', '●', '■', '★'],
-  ['A', 'B', 'C', 'D'],
-  ['red', 'blue', 'green', 'yellow'],
+  ['🐱', '🐶', '🐟', '🐦'],
+  ['🟥', '🔷', '💚', '⭐'],
 ];
-const SPOKEN_TOKEN: Record<string, string> = { '▲': 'triangle', '●': 'circle', '■': 'square', '★': 'star' };
+const SPOKEN_TOKEN: Record<string, string> = {
+  '▲': 'triangle', '●': 'circle', '■': 'square', '★': 'star',
+  '🐱': 'cat', '🐶': 'dog', '🐟': 'fish', '🐦': 'bird',
+  '🟥': 'red', '🔷': 'blue', '💚': 'green', '⭐': 'yellow',
+};
 const sp = (t: string) => SPOKEN_TOKEN[t] ?? t;
 
 /** The unit's token numbers, padded with zeros to 4 (the params). */
