@@ -122,7 +122,7 @@ $$, array[
   'assessment_selections_mine', 'assessment_selection_save', 'assessment_selection_delete', 'assessment_open', 'assessment_class_sittings', 'assessment_teacher_view', 'assessment_end', 'assessment_join', 'assessment_mine', 'assessment_save', 'assessment_hand_in',
   'assessment_class_marking', 'assessment_review', 'assessment_record_auto', 'assessment_set_mark',
   'assessment_report', 'assessment_school_sittings', 'teacher_assessment_results',
-  'school_terms', 'admin_school_terms', 'admin_set_school_terms',
+  'school_terms', 'admin_school_terms', 'admin_set_school_terms', 'admin_pulse_edges',
   'facts_check_open', 'facts_check_class_sittings', 'facts_check_teacher_view', 'facts_check_end', 'facts_check_pupil_state', 'facts_check_join'
 ], 'signed-in users can call only this list of functions (each checks who is asking)');
 

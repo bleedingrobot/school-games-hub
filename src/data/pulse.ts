@@ -120,3 +120,42 @@ export const ANSWER_KINDS: Record<string, string> = {
 };
 
 export const answerKind = (source: string) => ANSWER_KINDS[source] ?? source.replace(/-/g, ' ');
+
+/** One game a pupil played in the window: first and last time (answers and finished goes), and how many of them. */
+export interface EdgeGame {
+  game: string;
+  from: string;
+  to: string;
+  n: number;
+}
+
+/** A pupil who played before 8:15 am / from 3 pm on a school day, or at all on a Sunday. Real names: admins only. */
+export interface EdgePupil {
+  id: string;
+  part: 'before' | 'after' | 'sunday';
+  name: string;
+  realName: string | null;
+  classes: string | null;
+  year: number | null;
+  games: EdgeGame[];
+}
+
+export interface EdgeDay {
+  d: string;
+  kind: 'school' | 'sunday';
+  pupils: EdgePupil[];
+}
+
+export interface PulseEdges {
+  hasTerms: boolean;
+  since: string;
+  days: EdgeDay[];
+}
+
+/** Before and after school play, newest day first (admin_pulse_edges, migration 20261204184002_pulse_edges.sql). */
+export async function fetchPulseEdges(days = 14): Promise<PulseEdges> {
+  const { data, error } = await supabase.rpc('admin_pulse_edges', { days });
+  if (error || !data || typeof data !== 'object') throw new Error('We couldn’t load before and after school play.');
+  const e = data as PulseEdges;
+  return { hasTerms: e.hasTerms === true, since: e.since, days: (e.days ?? []).map((d) => ({ ...d, pupils: d.pupils ?? [] })) };
+}
