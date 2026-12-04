@@ -8,30 +8,8 @@ import type { ReactNode } from 'react';
 import type { Blocks, Material } from '../../shared/maths/pictures/materials';
 import { QuestionPicture } from './QuestionPicture';
 
-const WOOD = '#ebc684';
-const WOOD_EDGE = '#b98a3e';
-const WOOD_LIGHT = '#f7e1b5';
-const BLUE = '#6fa8f0';
-const BLUE_EDGE = '#2f6fd6';
-const RED = '#e0483e';
-const INK = '#1f2328';
-const FONT = 'inherit';
-
-function Mat({ w, h, label, max = 320, children }: { w: number; h: number; label: string; max?: number; children: ReactNode }) {
-  return (
-    <svg className="help-material" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} focusable="false" style={{ width: `min(100%, ${Math.min(max, Math.round(w * 1.3))}px)` }}>
-      {children}
-    </svg>
-  );
-}
-
-const T = ({ x, y, size = 13, fill = INK, weight = 700, anchor = 'middle', children }: { x: number; y: number; size?: number; fill?: string; weight?: number; anchor?: 'start' | 'middle' | 'end'; children: ReactNode }) => (
-  <text x={x} y={y} fontSize={size} fill={fill} fontWeight={weight} textAnchor={anchor} fontFamily={FONT}>
-    {children}
-  </text>
-);
-
-const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+import { BLUE, BLUE_EDGE, FONT, INK, Mat, plural, RED, T, WOOD, WOOD_EDGE, WOOD_LIGHT } from './materialKit';
+import { Material78 } from './MaterialPicture78';
 
 // ---------- Base 10 blocks ----------
 
@@ -974,6 +952,6 @@ export function MaterialPicture({ material }: { material: Material }) {
     case 'picture':
       return <QuestionPicture picture={material.picture} />;
     default:
-      return null;
+      return <Material78 material={material} />;
   }
 }

@@ -142,6 +142,9 @@ it('gives every ladder question a help card that teaches without giving the answ
       'cnt4:more': 'blocks', 'open4:sub': 'blocks', 'cnt5:more': 'counters', 'tc4:biggest': 'decimals', 'fa4:add': 'wall', 'huge:tenk': 'picture',
       'elap:gap': 'jumps', 'ang5:size': 'protractor', 'area6:box': 'layers', 'mr6:mean': 'level', 'mix4:cm': 'measure', 'days4:weeks': 'month',
       'poly4:sides': 'sides', 'thou:times': 'slide',
+      // Years 7-8 (5 Dec 2026)
+      'int:add-neg': 'zero', 'prime:which': 'sieve', 'hcf:of': 'rainbow', 'hcf:lcm': 'multiples', 'nf:dec-tenth': 'tenth-bars', 'nf:pc-off': 'percent',
+      'alg:like-add': 'tiles', 'prob:bag': 'bag', 'prob:dice': 'dice', 'avg:median': 'cards', 'unitsq:cm2': 'zoom', 'pf:which': 'tree', 'mtime:frac-h': 'clock-ring',
     };
     const missing: string[] = [];
     for (const [key, kind] of Object.entries(MATERIALS)) {
