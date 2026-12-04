@@ -125,6 +125,9 @@ describe('question box', () => {
     await vi.waitFor(() => expect(screen.getAllByRole('list')[0].textContent).toContain('7 × 7'));
     expect(steps.at(-1)?.textContent).toContain('?');
     expect(screen.getByRole('dialog').textContent).not.toMatch(/= 56|\b56\b/);
+    // Still stuck (James, 4 Dec 2026): "Show me" finishes the working and gives the answer.
+    await user.click(screen.getByRole('button', { name: 'Still stuck? Show me' }));
+    expect(screen.getByRole('dialog').textContent).toContain('The answer is 56.');
     setHelpSink(null);
 
     // Feedback on this question (teachers only): pupils get no tab; a teacher's note is saved with what the box showed.

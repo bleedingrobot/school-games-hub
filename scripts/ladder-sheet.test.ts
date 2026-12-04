@@ -51,7 +51,7 @@ it.skipIf(!process.env.LADDER_SHEET_RUN)('writes the question sheet', () => {
         if (figure?.kind || picture) out.push(`  - picture: ${[figure?.kind && `figure ${figure.kind}`, picture && `help picture ${picture.kind}`].filter(Boolean).join(', ')}`);
         const cards = helpCardsFor(q);
         if (!cards.length) out.push('  - **No Help me card**');
-        for (const c of cards) out.push(`  - Help me, ${c.title}: ${c.steps.join(' / ')}`);
+        for (const c of cards) out.push(`  - Help me, ${c.title}: ${c.steps.join(' / ')}${c.show ? ` → Show me: ${c.show.join(' ')}` : ''}`);
       }
       out.push('');
     }

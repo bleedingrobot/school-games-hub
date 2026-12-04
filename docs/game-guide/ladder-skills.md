@@ -66,7 +66,7 @@ forget.
 | d | Two-step keys (12 s) | the card's `_SLOW_KEYS` | silently 8 s; shows in the guard's lines |
 | e | Timed or untimed: untimed only for worked-out types (rounding, % of an amount), never recall | `shared/maths/untimed.ts` | silently timed; shows in the guard's lines |
 | f | Year tag per key: a new migration `<number>_maths_content_year<N>[_what].sql`, rows `  ('key', 'skill', 'label', N),` | `supabase/migrations/` ([migration numbers](3-files-and-clashes.md)) | `y78.test.ts` |
-| g | Help me card for every question shape, starting from the picture's help, ending on a question, never the answer | `shared/maths/help/<topic>.ts` (signs/angles/units: `hint.ts` `helpKind`) | `help.test.ts` |
+| g | Help me card for every question shape, starting from the picture's help, steps ending on a question, plus a `show` ending on the right answer (Show me) | `shared/maths/help/<topic>.ts` (signs/angles/units: `hint.ts` `helpKind`) | `help.test.ts` |
 | h | Question picture where one helps (fractions, arrays, shapes) | `shared/maths/pictures/rules.ts` + the skill in `pictures.test.ts` `SKILLS` | only if listed |
 | i | New figure kind (angle, clock …) | `shared/maths/figure.ts` `FIGURE_KINDS` + `src/maths/Figure.tsx` | figure silently dropped by the server |
 | j | Progress markers row, in ladder order, label = the ladder label | `shared/report/ladder-markers.json` | `ladderMarkers.test.ts`; `src/markers/Markers.test.tsx` counts the steps on MA.Y4.3 (update it if a new row links there) |
