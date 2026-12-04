@@ -21,7 +21,7 @@ import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
 import { choiceForKey, useQuestionKeys } from './questionKeys';
-import { countAnswer, helpCancelled, helpKnownFacts, helpOpened, noteQuestion, questionOpened, spendSkip, spotFromTitle, STREAK_FROM, useSkipRule } from './questionLog';
+import { countAnswer, helpCancelled, helpKnownFacts, helpOpened, helpShown, noteQuestion, questionOpened, spendSkip, spotFromTitle, STREAK_FROM, useSkipRule } from './questionLog';
 import { ScribblePad } from './ScribblePad';
 import { FeedbackPanel } from './FeedbackPanel';
 import { TimingClock, type Timing } from './TimingClock';
@@ -592,6 +592,15 @@ export function QuestionModal({
     if (!known) void helpKnownFacts().then(setKnown);
     if (helped.current?.id !== question.id && !result) helped.current = { id: question.id, sent: helpOpened(card?.kind ?? help ?? 'help') };
   };
+  // Show me taps are counted for the teacher's Help me panel, once per question and only before it is answered.
+  const shownFor = useRef<ShownQuestion['id'] | null>(null);
+  const showAnswer = () => {
+    setShowing(true);
+    if (shownFor.current !== question.id && !result) {
+      shownFor.current = question.id;
+      helpShown(card?.kind ?? help ?? 'help');
+    }
+  };
   const [streak, setStreak] = useState(0);
   const [padOpen, setPadOpen] = useState(readPadOpen);
   const shownAt = useRef(performance.now());
@@ -929,7 +938,7 @@ export function QuestionModal({
                 {showMe.map((line, i) => <p key={i} className="help-card__line">{line}</p>)}
               </div>
             ) : (
-              <button type="button" className="question__hintbtn help-card__showbtn" onClick={() => setShowing(true)}>
+              <button type="button" className="question__hintbtn help-card__showbtn" onClick={showAnswer}>
                 Still stuck? Show me
               </button>
             ))}

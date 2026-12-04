@@ -118,6 +118,10 @@ export function startQuestionLog(): void {
     cancelled() {
       if (player) void supabase.rpc('maths_help_cancel');
     },
+    async shown(kind) {
+      if (!player) return;
+      await supabase.rpc('maths_help_show', { kind });
+    },
     async known() {
       if (!player) return [];
       const { data, error } = await supabase.rpc('my_ladder');
