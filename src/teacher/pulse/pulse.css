@@ -248,3 +248,24 @@
 .pulse-panel__head .pulse-fold__summary {
   flex: 1;
 }
+
+/* Before and after school (Edges.tsx, admin Pulse only). */
+.pulse-edges__totals {
+  margin: 4px 0 10px;
+}
+.pulse-edges__day {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.pulse-edges__day > summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.pulse-edges__games {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pulse-edges__part {
+  white-space: nowrap;
+}

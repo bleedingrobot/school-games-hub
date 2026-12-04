@@ -10,6 +10,8 @@ import { ago } from '../../data/ago';
 import { LIVE_GAMES } from '../../games/classlive/gameList';
 import { useTeacherClass } from '../TeacherClass';
 import { PULSE_GROUPS, pulseRows, type PulseRow } from './games';
+import { EdgesPanel } from './Edges';
+import { useLocation } from 'react-router';
 import './pulse.css';
 import { pollEvery } from '../../lib/calls';
 
@@ -320,6 +322,8 @@ function ClassesPanel({ pulse, mine }: { pulse: Pulse; mine: string | null }) {
 
 export function TeacherPulse() {
   const { classId } = useTeacherClass();
+  // Names are shown only on the admin Pulse page (the server checks too: admin_pulse_edges is admins only).
+  const onAdmin = useLocation().pathname.startsWith('/teacher/admin');
   const { pulse, failed, loading, reload } = usePulse();
   const [switches, setSwitches] = useState<Record<string, boolean> | null>(null);
   useEffect(() => {
@@ -358,7 +362,7 @@ export function TeacherPulse() {
       <section className="panel pulse-top">
         <div>
           <h2 className="pulse-top__title">Games Hub Pulse</h2>
-          <p className="pulse-note">The whole school, live. Counts only, no names. Updated {ago(pulse.asOf)}; it refreshes every two minutes.</p>
+          <p className="pulse-note">The whole school, live. {onAdmin ? 'Names only in “Before and after school”.' : 'Counts only, no names.'} Updated {ago(pulse.asOf)}; it refreshes every two minutes.</p>
         </div>
         <button type="button" className="pulse-refresh" onClick={() => void reload()} disabled={loading}>
           {loading ? 'Refreshing…' : 'Refresh'}
@@ -381,6 +385,8 @@ export function TeacherPulse() {
         <h2 id="pulse-daily" className="panel__title">Games played each day, last four weeks</h2>
         <DailyChart days={pulse.daily} />
       </section>
+
+      {onAdmin && <EdgesPanel />}
 
       {/* The long tables start folded (UI review): the tiles and the daily chart are what most teachers look at. */}
       <GamesTable pulse={pulse} switches={switches} />
