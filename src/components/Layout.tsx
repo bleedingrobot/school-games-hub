@@ -56,9 +56,17 @@ function ThemedLayout() {
             ...(trainingOn() ? [{ to: '/training', label: 'Training', emoji: '🧮' }] : []),
             ...(activitiesOn() ? [{ to: '/activities', label: 'Activities', emoji: '📝' }] : []),
             ...(profile?.role === 'teacher' ? [{ to: '/teacher', label: 'Teacher', emoji: '🧑‍🏫' }] : []),
+            ...(profile?.role === 'teacher' && profile.school_admin === true ? [{ to: '/teacher/admin', label: 'Admin', emoji: '🏫' }] : []),
           ].map((item) => (
-            // The Teacher link stays lit on every teacher page (/teacher/:classId/…).
-            <NavLink key={item.to} to={item.to} end={item.to !== '/teacher'} className="topnav__link">
+            // The Teacher link stays lit on every teacher page (/teacher/:classId/…) except School admin, which has its own link.
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to !== '/teacher' && item.to !== '/teacher/admin'}
+              className={({ isActive }) =>
+                `topnav__link${item.to === '/teacher/admin' ? ' topnav__link--admin' : ''}${isActive && !(item.to === '/teacher' && pathname.startsWith('/teacher/admin')) ? ' active' : ''}`
+              }
+            >
               <span aria-hidden="true">{item.emoji}</span> {item.label}
               {item.to === '/teacher' && <WaitingCount />}
             </NavLink>

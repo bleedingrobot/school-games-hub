@@ -1834,6 +1834,25 @@ main:focus {
     padding: 8px 10px;
     font-size: 0.92rem;
   }
+  /* A school admin has one more link (Admin), so the Full screen and Sound buttons go to icons only to make room. */
+  .topbar:has(.topnav__link--admin) .icon-button__label {
+    display: none;
+  }
+}
+
+/* A school admin's menu has one more link, so it takes its own row on narrower laptops too. */
+@media (min-width: 1101px) and (max-width: 1300px) {
+  .topbar:has(.topnav__link--admin) {
+    flex-wrap: wrap;
+  }
+  .topbar:has(.topnav__link--admin) .topnav {
+    order: 3;
+    width: 100%;
+    flex: none;
+  }
+  .topbar:has(.topnav__link--admin) .topbar__right {
+    margin-left: auto;
+  }
 }
 
 /* The menu takes its own row up to iPad-on-its-side width (1024), where one row didn't fit. */
