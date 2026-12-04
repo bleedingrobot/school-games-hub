@@ -3,9 +3,18 @@
  * (exact parts and prompt), because these run before every other helper and must never catch an older fraction question
  * ("1/3 of 15 = ?", "fc4:" comparisons). Cards are picture-first, 2-4 short steps, and the last step is a question.
  */
+import { show as showNumber } from './read';
+import { answerLine } from './showMe';
 import type { HelpCard, HelpQuestion, Helper } from './types';
 
 const card = (kind: string, title: string, ...steps: string[]): HelpCard => ({ kind, title, steps });
+/** The card with its "Show me": the working finished, ending on the answer line. */
+const withShow = (c: HelpCard, ...lines: string[]): HelpCard => ({ ...c, show: lines });
+/** "3/4" as a number, or null. */
+const valueOf = (label: string): number | null => {
+  const m = /^(\d+)\/(\d+)$/.exec(label);
+  return m && Number(m[2]) > 0 ? Number(m[1]) / Number(m[2]) : null;
+};
 const NAMES: Record<number, string> = { 2: 'halves', 3: 'thirds', 4: 'quarters' };
 const POOL = new Set(['1/4', '1/3', '1/2', '2/3', '3/4']);
 const figureOf = (q: HelpQuestion) => (q.figure && typeof q.figure === 'object' ? (q.figure as { kind?: string; name?: string; parts?: number; shaded?: number }) : null);
@@ -21,9 +30,12 @@ const circleFraction: Helper = (q) => {
   const f = figureOf(q);
   const n = f?.kind === 'spinner' ? f.parts : undefined;
   const bottom = n ? `The circle is cut into ${n} equal parts: that is the bottom number (${NAMES[n] ?? `${n} parts`}).` : 'Count all the equal parts in the whole circle: that is the bottom number.';
-  return card('name-fractions', 'Count the parts, then the shaded parts', bottom,
+  const made = card('name-fractions', 'Count the parts, then the shaded parts', bottom,
     shaded ? 'Now count only the shaded parts: that is the top number.' : 'Now count only the parts that are NOT shaded: that is the top number.',
     shaded ? 'How many parts are shaded? ?' : 'How many parts are not shaded? ?');
+  if (!f || typeof f.parts !== 'number' || typeof f.shaded !== 'number') return made;
+  const top = shaded ? f.shaded : f.parts - f.shaded;
+  return withShow(made, `The circle has ${f.parts} equal parts, so the bottom is ${f.parts}.`, `${top} ${top === 1 ? 'part is' : 'parts are'} ${shaded ? 'shaded' : 'not shaded'}, so the top is ${top}.`, answerLine(`${top}/${f.parts}`));
 };
 
 const WORD = /^(one|two|three) (half|halves|third|thirds|quarter|quarters)$/;
@@ -33,10 +45,11 @@ const wordFraction: Helper = (q) => {
   if (!m || p.length !== 3 || p[1] !== '=' || p[2] !== '?' || q.prompt !== 'Which fraction is it?') return null;
   const kind = m[2].replace(/s$/, '').replace('halve', 'half');
   const bottom = kind === 'half' ? 2 : kind === 'third' ? 3 : 4;
-  return card('name-fractions', 'The bottom says the kind, the top says how many',
+  const top = m[1] === 'one' ? 1 : m[1] === 'two' ? 2 : 3;
+  return withShow(card('name-fractions', 'The bottom says the kind, the top says how many',
     `${m[2][0].toUpperCase()}${m[2].slice(1)}: the whole is cut into ${bottom} equal parts. That is the bottom number.`,
     `The first word (${m[1]}) says how many of those parts you take. That is the top number.`,
-    'Which fraction has that top number over that bottom number? ?');
+    'Which fraction has that top number over that bottom number? ?'), `${m[2][0].toUpperCase()}${m[2].slice(1)} means ${bottom} equal parts, so the bottom is ${bottom}.`, `"${m[1][0].toUpperCase()}${m[1].slice(1)}" is ${top}, so the top is ${top}.`, answerLine(`${top}/${bottom}`));
 };
 
 // ---------------------------------------------------------------- which is bigger
@@ -50,26 +63,28 @@ const biggestOrSmallest: Helper = (q) => {
   const big = p[0] === 'Biggest';
   if (!big && p[0] !== 'Smallest') return null;
   if (q.prompt !== `Which fraction is the ${big ? 'biggest' : 'smallest'}?`) return null;
-  return card('fraction-compare-small', 'Picture bars: more pieces, smaller pieces',
+  const values = ch.map((c) => valueOf(c) as number);
+  const best = ch[values.indexOf(big ? Math.max(...values) : Math.min(...values))];
+  return withShow(card('fraction-compare-small', 'Picture bars: more pieces, smaller pieces',
     'Picture bars that are all the same size, one for each fraction. Cut a bar into 2 and another into 4: the bar cut into 4 has smaller pieces.',
     'The bottom number says how many pieces the bar is cut into. The top number says how many pieces you take.',
-    `Which fraction covers the ${big ? 'most' : 'least'} of its bar? ?`);
+    `Which fraction covers the ${big ? 'most' : 'least'} of its bar? ?`), `${best} covers the ${big ? 'most' : 'least'} of its bar.`, answerLine(best));
 };
 
 const sameAsHalf: Helper = (q) => {
   const p = q.parts;
   if (p.length !== 3 || p[1] !== 'is the same as' || p[2] !== '?' || q.prompt !== 'Which fraction is the same?') return null;
   if (p[0] === '1/2') {
-    return card('fraction-compare-small', 'Cut each piece again',
+    return withShow(card('fraction-compare-small', 'Cut each piece again',
       'Picture a bar cut into 2 equal pieces with 1 piece shaded.',
       'Now cut every piece in 2 again. The shaded part is still the same amount of the bar, it is just cut up.',
-      'How many pieces does the bar have now, and how many are shaded? ?');
+      'How many pieces does the bar have now, and how many are shaded? ?'), 'Cut each piece in 2: 2 pieces become 4 pieces, and 1 shaded becomes 2 shaded.', 'So 1/2 is the same as 2/4.', answerLine('2/4'));
   }
   if (p[0] === '2/4') {
-    return card('fraction-compare-small', 'Join the pieces back up',
+    return withShow(card('fraction-compare-small', 'Join the pieces back up',
       'Picture a bar cut into 4 equal pieces with 2 pieces shaded.',
       'Join the pieces back together in pairs. Each pair is one bigger piece.',
-      'How many pieces does the bar have now, and how many are shaded? ?');
+      'How many pieces does the bar have now, and how many are shaded? ?'), 'Join the pieces in pairs: 4 pieces become 2 pieces, and 2 shaded become 1 shaded.', 'So 2/4 is the same as 1/2.', answerLine('1/2'));
   }
   return null;
 };
@@ -79,10 +94,17 @@ const moreLessHalf: Helper = (q) => {
   const more = p[0] === 'Which is more than';
   if ((!more && p[0] !== 'Which is less than') || p.length !== 3 || p[1] !== '1/2' || p[2] !== '?') return null;
   if (q.prompt !== `Which fraction is ${more ? 'more' : 'less'} than a half?`) return null;
-  return card('fraction-compare-small', 'Picture a bar cut in half',
+  const made = card('fraction-compare-small', 'Picture a bar cut in half',
     'Picture a bar cut into 2 equal pieces. A half is 1 piece: half the bar.',
     'Picture a bar for each choice. A bar cut into 4 pieces needs 2 pieces to make half the bar. A bar cut into 3 needs a bit more than 1.',
     `Which choice covers ${more ? 'more' : 'less'} than half its bar? ?`);
+  const fits = (q.choiceLabels ?? []).filter((c) => {
+    const v = valueOf(c);
+    return v !== null && (more ? v > 0.5 : v < 0.5);
+  });
+  if (fits.length !== 1) return made;
+  const [top, bottom] = fits[0].split('/').map(Number);
+  return withShow(made, `Half of ${bottom} is ${showNumber(bottom / 2)}.`, `${top} is ${more ? 'more' : 'less'} than ${showNumber(bottom / 2)}, so ${fits[0]} is ${more ? 'more' : 'less'} than a half.`, answerLine(fits[0]));
 };
 
 // ---------------------------------------------------------------- a half, third or quarter of a group
@@ -96,19 +118,21 @@ const shareGroup: Helper = (q) => {
   const g = GROUPS[m[1]];
   const total = m[2];
   const share = `Picture ${total} counters. Share them into ${g.n} equal groups: one for you, one for me${g.n === 3 ? ', one for a friend' : g.n === 4 ? ', and one each for two friends' : ''}.`;
+  const each = Number(total) / g.n;
   if (g.n === 2) {
-    return card('half-quarter-of', 'Share into 2 equal groups', share,
+    return withShow(card('half-quarter-of', 'Share into 2 equal groups', share,
       `Think of a double: what number added to itself makes ${total}? Both groups are that size.`,
-      'How many counters are in one group? ?');
+      'How many counters are in one group? ?'), `${each} + ${each} = ${total}.`, `Each group has ${each}.`, answerLine(each));
   }
   if (g.n === 4) {
-    return card('half-quarter-of', 'Share into 4 equal groups', share,
+    const half = Number(total) / 2;
+    return withShow(card('half-quarter-of', 'Share into 4 equal groups', share,
       `A quarter is half of a half. Halve ${total} first, then halve that again.`,
-      'How many counters are in one group? ?');
+      'How many counters are in one group? ?'), `Half of ${total} is ${showNumber(half)}.`, `Half of ${showNumber(half)} is ${showNumber(each)}.`, answerLine(each));
   }
-  return card('half-quarter-of', 'Share into 3 equal groups', share,
+  return withShow(card('half-quarter-of', 'Share into 3 equal groups', share,
     `Deal them out one at a time, round the 3 groups, until none are left.`,
-    'How many counters are in one group? ?');
+    'How many counters are in one group? ?'), `3 groups of ${each} make ${total}.`, `Each group has ${each}.`, answerLine(each));
 };
 
 const wholeFromPart: Helper = (q) => {
@@ -116,13 +140,26 @@ const wholeFromPart: Helper = (q) => {
   const m = /^A (half|third|quarter) is (\d+)$/.exec(p[0] ?? '');
   if (!m || p.length !== 3 || p[1] !== 'so the whole is' || p[2] !== '?' || q.prompt !== 'What is the whole?') return null;
   const n = m[1] === 'half' ? 2 : m[1] === 'third' ? 3 : 4;
-  return card('half-quarter-of', 'The whole is all the equal groups',
+  return withShow(card('half-quarter-of', 'The whole is all the equal groups',
     `Picture the whole split into ${n} equal groups. One group is ${m[2]} counters.`,
     `The whole is all ${n} groups together.`,
-    `How many counters in ${n} groups? ${n} × ${m[2]} = ?`);
+    `How many counters in ${n} groups? ${n} × ${m[2]} = ?`), `The whole is ${n} groups of ${m[2]}.`, `${n} × ${m[2]} = ${n * Number(m[2])}.`, answerLine(n * Number(m[2])));
 };
 
 // ---------------------------------------------------------------- name a shape
+
+/** One short line about each shape, for "Show me". */
+const SHAPE_SAY: Record<string, string> = {
+  pentagon: 'It has 5 straight sides. Penta means 5.',
+  hexagon: 'It has 6 straight sides. Hex means 6.',
+  octagon: 'It has 8 straight sides. Octa means 8.',
+  oval: 'It is round but stretched out, like an egg.',
+  semicircle: 'It is a circle cut in half.',
+  cone: 'It has a round flat face and one point.',
+  pyramid: 'It has a square bottom and triangle sides.',
+  cylinder: 'It has a round flat face at each end, like a can.',
+  cuboid: 'It is a box with flat rectangle faces.',
+};
 
 const FLAT_HELP: Record<string, [string, string, string]> = {
   pentagon: ['Count the straight sides. Touch each one as you count.', 'Remember: penta means 5, hex means 6, octa means 8.', 'How many sides does it have, and which name goes with that number? ?'],
@@ -145,7 +182,11 @@ const shapeName: Helper = (q) => {
   if (p.length !== 2 || p[0] !== 'This shape is called' || p[1] !== '?' || q.prompt !== 'Tap its name.') return null;
   const f = figureOf(q);
   const steps = (f?.kind === 'shape' ? FLAT_HELP[f.name ?? ''] : f?.kind === 'solid' ? SOLID_HELP[f.name ?? ''] : undefined) ?? GENERIC;
-  return card('shape-names-y2', 'Look at its sides, faces and corners', ...steps);
+  const made = card('shape-names-y2', 'Look at its sides, faces and corners', ...steps);
+  const name = f?.name;
+  const label = (q.choiceLabels ?? []).find((l) => l === name || l.endsWith(` ${name}`));
+  if (!name || !label) return made;
+  return withShow(made, SHAPE_SAY[name] ?? `Look at its sides and faces.`, `It is a ${label}.`, answerLine(label));
 };
 
 export const Y2_FRACTION_HELPERS: Helper[] = [circleFraction, wordFraction, biggestOrSmallest, sameAsHalf, moreLessHalf, shareGroup, wholeFromPart, shapeName];

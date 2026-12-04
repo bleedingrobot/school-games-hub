@@ -7,6 +7,7 @@ import { LADDER, questionForKey } from '../ladder';
 import { helpCardFor, helpCardsFor } from './index';
 import { show } from './read';
 import { pictureFor } from '../pictures';
+import { answerLine } from './showMe';
 
 function seeded(seed: number) {
   return () => {
@@ -25,7 +26,34 @@ export function sampleKeys(): string[] {
   return out;
 }
 
-it('gives every ladder question a help card that teaches without giving the answer', async () => {
+/** Every ladder question has a "Show me" that ends on the right answer. */
+function checkShowMe() {
+  // James, 4 Dec 2026: a pupil still stuck after the steps can tap "Show me" and see the working finished.
+  const random = seeded(11);
+  const problems: string[] = [];
+  for (const key of sampleKeys()) {
+    for (let i = 0; i < 6; i++) {
+      const q = questionForKey(key, i, random);
+      if (!q) continue;
+      const answer = q.choiceLabels && q.choices ? q.choiceLabels[q.choices.indexOf(q.answer)] : q.answer;
+      const cards = helpCardsFor(q);
+      const shown = `${key}: ${q.prompt ?? ''} ${q.parts.join(' ')} [${cards.map((c) => c.title).join(' / ')}]`;
+      if (!cards.some((c) => c.show?.length)) {
+        problems.push(`no Show me for ${shown}`);
+        break;
+      }
+      for (const c of cards) {
+        if (!c.show) continue;
+        if (c.show.some((s) => !s.trim() || /undefined|NaN|Infinity|\[object|\?$/.test(s))) problems.push(`broken Show me for ${shown}: ${c.show.join(' | ')}`);
+        if (c.show.at(-1) !== answerLine(answer)) problems.push(`wrong Show me for ${shown}: "${c.title}" ends "${c.show.at(-1)}", want "${answerLine(answer)}"`);
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+}
+
+it('gives every ladder question a help card that teaches without giving the answer, and a Show me', async () => {
+  checkShowMe();
   const random = seeded(7);
   const problems: string[] = [];
   const known = (k: string) => k === 'mul:6x7' || k === 'mul:7x7';

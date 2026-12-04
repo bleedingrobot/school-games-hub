@@ -4,10 +4,17 @@
  * negative numbers, BEDMAS and signs. Each helper reads only what the pupil sees and returns null for other questions.
  * Every card ends with a step that finishes in "?" so the pupil does the last bit.
  */
-import { num, show, sum, words } from './read';
+import { num, show, solve, sum, words } from './read';
+import { answerLine, evaluate } from './showMe';
 import type { HelpCard, HelpQuestion, Helper } from './types';
 
 const card = (kind: string, title: string, ...steps: string[]): HelpCard => ({ kind, title, steps });
+/** The card with its "Show me" lines: the working finished, then the answer (a number, or a choice's label exactly as shown). */
+const withShow = (c: HelpCard, answer: string | number, ...lines: string[]): HelpCard => ({ ...c, show: [...lines, answerLine(answer)] });
+const SUPDIG = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = (n: number) => [...String(n)].map((d) => SUPDIG[Number(d)]).join('');
+const tn = (n: number) => `${n} ${n === 1 ? 'ten' : 'tens'}`;
+const hn = (n: number) => `${n} ${n === 1 ? 'hundred' : 'hundreds'}`;
 
 // ---------------------------------------------------------------- small readers
 
@@ -38,31 +45,36 @@ const bonds: Helper = (q) => {
   else return null;
   if (!Number.isInteger(known) || known <= 0 || known >= total) return null;
   const take = s.op === '−';
+  const ans = total - known;
   const head = take ? [`${total} − ${known} is the same as ${known} + ? = ${total}.`] : [];
   if (total === 100) {
     if (known % 10 === 0) {
       const t = known / 10;
-      return card('bonds-100', 'Think in tens', ...head, `${known} is ${t} ${t === 1 ? 'ten' : 'tens'}, and 100 is 10 tens.`, `How many more tens make 10 tens? 10 − ${t} = ?`, 'Write that many tens as a number: ?');
+      return withShow(card('bonds-100', 'Think in tens', ...head, `${known} is ${t} ${t === 1 ? 'ten' : 'tens'}, and 100 is 10 tens.`, `How many more tens make 10 tens? 10 − ${t} = ?`, 'Write that many tens as a number: ?'),
+        ans, `10 − ${t} = ${10 - t}, so ${tn(10 - t)}.`, `${tn(10 - t)} is ${ans}.`);
     }
     const tens = Math.floor(known / 10), ones = known % 10;
     // 9 tens already make 9: nothing to add there, so count on instead.
-    if (tens === 9) return card('bonds-100', 'Count up to 100', ...(take ? [head[0], `Count on from ${known} to 100: ?`] : [`${known} is only a little way below 100.`, `Count on from ${known} to 100.`, `${known} + ? = 100`]));
-    return card('bonds-100', 'Tens make 9, ones make 10', ...head,
-      `Ones: ${ones} needs how many more to make 10?`,
-      `Tens: ${tens} ${tens === 1 ? 'ten' : 'tens'} needs how many more tens to make 9?`,
-      'Put the tens digit and the ones digit together: ?');
+    if (tens === 9) return withShow(card('bonds-100', 'Count up to 100', ...(take ? [head[0], `Count on from ${known} to 100: ?`] : [`${known} is only a little way below 100.`, `Count on from ${known} to 100.`, `${known} + ? = 100`])), ans, `${known} + ${ans} = 100.`);
+    return withShow(card('bonds-100', 'Tens make 9, ones make 10', ...head,
+      `Ones: ${ones} needs ${10 - ones} more to make 10: ${ones} + ${10 - ones} = 10.`,
+      `Tens: ${tn(tens)} needs ${9 - tens} more: ${tn(tens)} + ${tn(9 - tens)} = 9 tens (the 10th ten comes from the ones).`,
+      `Put the ${tn(9 - tens)} and ${10 - ones} ${10 - ones === 1 ? 'one' : 'ones'} together: ?`),
+    ans, `${tn(9 - tens)} and ${10 - ones} ${10 - ones === 1 ? 'one' : 'ones'} is ${ans}.`);
   }
   if (known % 100 === 0) {
     const h = known / 100;
-    return card('bonds-1000', 'Think in hundreds', ...head, `${known} is ${h} ${h === 1 ? 'hundred' : 'hundreds'}, and 1000 is 10 hundreds.`, `10 − ${h} = ? hundreds`, 'Write that many hundreds as a number: ?');
+    return withShow(card('bonds-1000', 'Think in hundreds', ...head, `${known} is ${h} ${h === 1 ? 'hundred' : 'hundreds'}, and 1000 is 10 hundreds.`, `10 − ${h} = ? hundreds`, 'Write that many hundreds as a number: ?'),
+      ans, `10 − ${h} = ${10 - h}, so ${hn(10 - h)}.`, `${hn(10 - h)} is ${ans}.`);
   }
   const hundreds = Math.floor(known / 100), tens = Math.floor((known % 100) / 10), ones = known % 10;
   if (ones !== 0) return null;
-  const hs = `${hundreds} ${hundreds === 1 ? 'hundred' : 'hundreds'}`;
-  return card('bonds-1000', 'Hundreds make 9, tens make 10', ...head,
-    `Tens: ${tens} ${tens === 1 ? 'ten' : 'tens'} needs how many more to make 10 tens?`,
-    hundreds === 9 ? 'Hundreds: 9 hundreds is already 9 hundreds, so 0 more.' : `Hundreds: ${hs} needs how many more to make 9 hundreds?`,
-    'Put the hundreds, tens and a 0 together. Leave off any 0 at the front: ?');
+  const h2 = 9 - hundreds, t2 = 10 - tens;
+  return withShow(card('bonds-1000', 'Hundreds make 9, tens make 10', ...head,
+    `Tens: ${tn(tens)} needs ${t2} more to make 10 tens: ${tens} + ${t2} = 10.`,
+    hundreds === 9 ? 'Hundreds: 9 hundreds is already 9 hundreds, so 0 more.' : `Hundreds: ${hn(hundreds)} needs ${h2} more: ${hn(hundreds)} + ${hn(h2)} = 9 hundreds (the 10th hundred comes from the tens).`,
+    hundreds === 9 ? 'Put the hundreds, tens and a 0 together. Leave off any 0 at the front: ?' : `Put the ${hn(h2)}, ${tn(t2)} and a 0 together: ?`),
+  ans, `${hn(h2)} and ${tn(t2)} is ${ans}.`);
 };
 
 // ---------------------------------------------------------------- rounding
@@ -85,10 +97,21 @@ function roundCard(text: string, e: number): HelpCard | null {
     : `Write the ${where} digit (1 more if you rounded up), then ${zeros} after it: ?`)
     : e === 0 ? 'Write the whole number (1 more if you rounded up), without the decimal part: ?'
       : `Write the number up to the ${where} digit and nothing after it. If you rounded up, that digit is 1 more: ?`;
-  return card('rounding', 'Look at the digit next door', e === 0 && ip.length === 1 ? `Find the ${where} digit in ${text}.` : `Find the ${where} digit in ${text}: it is ${d}.`,
+  // The number line: which two neighbours it sits between, and how far from each (worked in whole steps to dodge decimal fuzz).
+  const dpp = dp.padEnd(Math.max(dp.length, -e), '0');
+  const scale = 10 ** dpp.length, unit = 10 ** (dpp.length + e), I = Number(ip + dpp);
+  const lowI = Math.floor(I / unit) * unit, past = I - lowI;
+  const at = (n: number) => show(n / scale);
+  const up = past * 2 >= unit;
+  const line = past === 0 ? `${text} is right on ${at(lowI)}.`
+    : `${text} is between ${at(lowI)} and ${at(lowI + unit)}: ${at(past)} past ${at(lowI)}, ${at(unit - past)} before ${at(lowI + unit)}.`;
+  const rounded = (up ? lowI + unit : lowI) / scale;
+  return withShow(card('rounding', 'Look at the digit next door', e === 0 && ip.length === 1 && dp === '' ? `Find the ${where} digit in ${text}.` : `Find the ${where} digit in ${text}: it is ${d}.`,
     `Look at the digit next door on the right (${next}): it is ${dn}.`,
     `Look at the ${dn}. 5 or more: round up. 4 or less: the ${where} digit stays.${carry}`,
-    finish);
+    line,
+    finish), rounded,
+  `The ${dn} next door is ${Number(dn) >= 5 ? '5 or more, so round up' : '4 or less, so the digit stays'}.`, `${text} rounded is ${show(rounded)}.`);
 }
 
 const rounding: Helper = (q) => {
@@ -106,6 +129,27 @@ const rounding: Helper = (q) => {
 
 // ---------------------------------------------------------------- times and divide by tens, ×2 digits
 
+/** A times fact worked from facts the pupil knows (10s, 5s, doubles): "9 × 6: 10 × 6 = 60, take away one 6 = 54." */
+function factRoute(a: number, b: number): string {
+  const pref = [10, 9, 11, 5, 2, 4, 3, 1, 12, 6, 7, 8];
+  const x = pref.find((k) => k === a || k === b) ?? a;
+  const y = x === a ? b : a;
+  const head = `${x} × ${y}: `;
+  const k = x - 5;
+  switch (x) {
+    case 1: return `${head}1 × ${y} = ${y}.`;
+    case 2: return `${head}double ${y} = ${2 * y}.`;
+    case 3: return `${head}double ${y} = ${2 * y}, add one more ${y} = ${3 * y}.`;
+    case 4: return `${head}double ${y} = ${2 * y}, double again = ${4 * y}.`;
+    case 5: return `${head}10 × ${y} = ${10 * y}, half of that = ${5 * y}.`;
+    case 9: return `${head}10 × ${y} = ${10 * y}, take away one ${y} = ${9 * y}.`;
+    case 10: return `${head}10 × ${y} = ${10 * y}.`;
+    case 11: return `${head}10 × ${y} = ${10 * y}, add one ${y} = ${11 * y}.`;
+    case 12: return `${head}10 × ${y} = ${10 * y} and 2 × ${y} = ${2 * y}, so ${10 * y} + ${2 * y} = ${12 * y}.`;
+    default: return `${head}5 × ${y} = ${5 * y} and ${k} × ${y} = ${k * y}, so ${5 * y} + ${k * y} = ${x * y}.`;
+  }
+}
+
 const timesTens: Helper = (q) => {
   const s = sum(q);
   if (!s || s.a === null || s.b === null || s.c !== null || !Number.isInteger(s.a) || !Number.isInteger(s.b) || s.a <= 0 || s.b <= 0) return null;
@@ -114,33 +158,39 @@ const timesTens: Helper = (q) => {
     if (a <= 10 && b <= 10) return null;
     if (isPow10(a) && isPow10(b)) {
       const za = zerosOf(a), zb = zerosOf(b);
-      return card('times-tens', 'Count the zeros', `${a} has ${za} ${za === 1 ? 'zero' : 'zeros'} and ${b} has ${zb} ${zb === 1 ? 'zero' : 'zeros'}.`, `Zeros altogether: ${za} + ${zb}.`, 'Write 1 and then that many zeros: ?');
+      return withShow(card('times-tens', 'Count the zeros', `${a} has ${za} ${za === 1 ? 'zero' : 'zeros'} and ${b} has ${zb} ${zb === 1 ? 'zero' : 'zeros'}.`, `Zeros altogether: ${za} + ${zb}.`, 'Write 1 and then that many zeros: ?'),
+        a * b, `${za} + ${zb} = ${za + zb} zeros, so write 1 and ${za + zb} zeros.`);
     }
     const [p, other] = isPow10(a) ? [a, b] : isPow10(b) ? [b, a] : [0, 0];
     if (p && (p >= 100 || other >= 10)) {
       const z = zerosOf(p);
       const ds = String(other);
-      if (ds.length > 3) return card('times-tens', `Times ${show(p)} slides the digits`, `Times ${show(p)}: every digit slides ${z} ${z === 1 ? 'place' : 'places'} to the left.`, `The ${z === 1 ? 'gap' : 'gaps'} on the right fill with 0.`, `${show(other)} × ${show(p)} = ?`);
+      if (ds.length > 3) return withShow(card('times-tens', `Times ${show(p)} slides the digits`, `Times ${show(p)}: every digit slides ${z} ${z === 1 ? 'place' : 'places'} to the left.`, `The ${z === 1 ? 'gap' : 'gaps'} on the right fill with 0.`, `${show(other)} × ${show(p)} = ?`),
+        other * p, `${show(other)} × ${show(p)} = ${show(other * p)}.`);
       const where = [...ds].map((c, i) => `the ${c} is in the ${place(ds.length - 1 - i)}`);
-      return card('times-tens', `Times ${show(p)} slides the digits`, `In ${show(other)}, ${where.length === 1 ? where[0] : `${where.slice(0, -1).join(', ')} and ${where[where.length - 1]}`}.`,
+      return withShow(card('times-tens', `Times ${show(p)} slides the digits`, `In ${show(other)}, ${where.length === 1 ? where[0] : `${where.slice(0, -1).join(', ')} and ${where[where.length - 1]}`}.`,
         `Times ${show(p)}: slide ${ds.length === 1 ? 'the digit' : 'each digit'} ${z} ${z === 1 ? 'place' : 'places'} to the left.`,
-        `Put a 0 in ${z === 1 ? 'the empty ones place' : 'each empty place'}. Read the new number: ?`);
+        `Put a 0 in ${z === 1 ? 'the empty ones place' : 'each empty place'}. Read the new number: ?`),
+      other * p, `${show(other)} slides ${z} ${z === 1 ? 'place' : 'places'} left and ${z === 1 ? 'a 0 fills' : 'zeros fill'} the gap: ${show(other * p)}.`);
     }
     const za = zerosOf(a), zb = zerosOf(b), z = za + zb;
     if (z === 0) return null;
     const a0 = a / 10 ** za, b0 = b / 10 ** zb;
     if (a0 > 12 || b0 > 12) return null;
-    return card('times-tens', 'Do the fact, then add the zeros', `Cover the zeros: ${a0} × ${b0} = ?`,
-      `${z === 1 ? 'There was 1 zero' : `There were ${z} zeros`} altogether.`,
-      `Put ${z === 1 ? 'that zero' : `those ${z} zeros`} on the end of your answer to ${a0} × ${b0}: ?`);
+    const fact = a0 * b0;
+    return withShow(card('times-tens', 'Do the fact, then add the zeros', `Cover the zeros: ${a0} × ${b0} = ?`,
+      `${factRoute(a0, b0)} (${z === 1 ? 'There was 1 zero' : `There were ${z} zeros`} altogether.)`,
+      `Put ${z === 1 ? 'the 1 zero' : `the ${z} zeros`} back on the end of ${fact}: ?`),
+    a * b, `${a0} × ${b0} = ${fact}.`, `Put ${z === 1 ? 'the 1 zero' : `the ${z} zeros`} back: ${show(a * b)}.`);
   }
   if (s.op === '÷' && a >= 20 && a % 10 === 0 && b >= 2 && b <= 12 && a % b === 0) {
     let z = 0;
     while (a % 10 ** (z + 1) === 0 && (a / 10 ** (z + 1)) % b === 0) z++;
     if (z === 0) return null;
     const a0 = a / 10 ** z;
-    return card('divide-tens', 'Cover the zeros', `Cover ${z === 1 ? 'the 0' : `${z} zeros`} on ${show(a)}: it is ${a0} ÷ ${b}, a tables fact.`,
-      `Work out ${a0} ÷ ${b}.`, `Put ${z === 1 ? 'the 0' : `the ${z} zeros`} back on the end: ?`);
+    return withShow(card('divide-tens', 'Cover the zeros', `Cover ${z === 1 ? 'the 0' : `${z} zeros`} on ${show(a)}: it is ${a0} ÷ ${b}, a tables fact.`,
+      `Work out ${a0} ÷ ${b}: think ${b} × ? = ${a0}.`, `Put ${z === 1 ? 'the 0' : `the ${z} zeros`} back on the end: ?`),
+    a / b, `${a0} ÷ ${b} = ${a0 / b}.`, `Put ${z === 1 ? 'the 0' : `the ${z} zeros`} back: ${show(a / b)}.`);
   }
   return null;
 };
@@ -161,7 +211,8 @@ const splitTimes: Helper = (q) => {
   const tens = Math.floor(big / 10) * 10, ones = big % 10;
   if (c !== null) {
     if (tens * small !== c) return null;
-    return card('times-split', 'Split the big number', `${big} is ${tens} + ${ones}.`, `${tens} × ${small} = ${c} is already done.`, `What is left is ${ones} × ${small} = ?`);
+    return withShow(card('times-split', 'Split the big number', `${big} is ${tens} + ${ones}.`, `${tens} × ${small} = ${c} is already done.`, `What is left is ${ones} × ${small} = ?`),
+      ones * small, `${ones} × ${small} = ${ones * small}.`, `So ${a} × ${b} = ${c} + ${ones * small}.`);
   }
   const parts: number[] = [];
   const hundreds = Math.floor(big / 100) * 100, t = Math.floor((big % 100) / 10) * 10;
@@ -169,8 +220,9 @@ const splitTimes: Helper = (q) => {
   if (t) parts.push(t);
   if (ones) parts.push(ones);
   const prods = parts.map((x) => x * small);
-  return card('times-split', 'Split the big number', `Split ${big} into ${parts.join(' + ')}.`,
-    `${parts.map((x, i) => `${x} × ${small} = ${show(prods[i])}`).join(', ')}.`, `Add the parts: ${prods.map(show).join(' + ')} = ?`);
+  return withShow(card('times-split', 'Split the big number', `Split ${big} into ${parts.join(' + ')}.`,
+    `${parts.map((x, i) => `${x} × ${small} = ${show(prods[i])}`).join(', ')}.`, `Add the parts: ${prods.map(show).join(' + ')} = ?`),
+  big * small, `${prods.map(show).join(' + ')} = ${show(big * small)}.`);
 };
 
 // ---------------------------------------------------------------- big numbers (Year 5)
@@ -181,9 +233,11 @@ const placeValue: Helper = (q) => {
     const n = plain(p[1]), d = p[3];
     const from = n.length - 1 - n.indexOf(d);
     if (!/^\d+$/.test(n) || n.indexOf(d) < 0) return null;
-    return card('place-value', 'Count the places from the right', `Find the ${d} in ${p[1].replace(/,$/, '')}.`,
+    const worth = Number(d) * 10 ** from;
+    return withShow(card('place-value', 'Count the places from the right', `Find the ${d} in ${p[1].replace(/,$/, '')}.`,
       'Say the places from the right: ones, tens, hundreds, thousands, ten thousands, hundred thousands.',
-      `The ${d} is the ${ordinal(from + 1)} digit from the right. What is ${d} worth in that place? ?`);
+      `The ${d} is the ${ordinal(from + 1)} digit from the right. What is ${d} worth in that place? ?`),
+    worth, `The ${d} is in the ${place(from)} place.`, `${d} ${place(from)} is ${show(worth)}.`);
   }
   if (p.length === 7 && p[1] === '=' && p[3] === '+' && p[5] === '+') {
     const n = num(p[0]);
@@ -197,9 +251,11 @@ const placeValue: Helper = (q) => {
       const v = num(p[i])!, z = zerosOf(v), digit = String(v / 10 ** z);
       return digit.length === 1 ? `${p[i]} uses the ${digit} in the ${show(10 ** z)}s column` : null;
     });
-    if (used.some((u) => u === null)) return card('place-value', 'Which digit is left over?', `Read ${p[0]} one digit at a time, with its place.`, `${[2, 4, 6].filter((i) => i !== idx[0]).map((i) => p[i]).join(' and ')} already use some of the digits.`, 'Which digit is left over? What is it worth in its place? ?');
-    return card('place-value', 'Which digit is left over?', `Read ${p[0]} one digit at a time, with its place.`,
-      `${used.join('. ')}.`, 'Which digit is left over? What is it worth in its place? ?');
+    const gone = [2, 4, 6].filter((i) => i !== idx[0]).map((i) => p[i]);
+    const shown = [`${gone.join(' + ')} is already used, so ${show(n)} − ${gone.join(' − ')} = ${show(left)}.`];
+    if (used.some((u) => u === null)) return withShow(card('place-value', 'Which digit is left over?', `Read ${p[0]} one digit at a time, with its place.`, `${gone.join(' and ')} already use some of the digits.`, 'Which digit is left over? What is it worth in its place? ?'), left, ...shown);
+    return withShow(card('place-value', 'Which digit is left over?', `Read ${p[0]} one digit at a time, with its place.`,
+      `${used.join('. ')}.`, 'Which digit is left over? What is it worth in its place? ?'), left, ...shown);
   }
   return null;
 };
@@ -216,22 +272,31 @@ const biggest: Helper = (q) => {
   const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
   const keepLen = big ? Math.max(...lens) : Math.min(...lens);
   const out = labs.filter((_, i) => lens[i] !== keepLen), kept = labs.filter((_, i) => lens[i] === keepLen);
-  if (kept.length < 2) {
-    return card('compare-big', 'Count digits, then compare from the left',
-      `Count the digits in each number. ${big ? 'More' : 'Fewer'} digits means ${big ? 'bigger' : 'smaller'}.`, `Cross out the numbers with ${big ? 'fewer' : 'more'} digits.`,
-      'If the left-most digits match, look at the next digit along, and so on. The first digit that is different decides.', `Which number is the ${word}? ?`);
+  const pickIdx = vals.reduce<number>((best, v, i) => (best < 0 || (big ? v! > vals[best]! : v! < vals[best]!) ? i : best), -1);
+  const winner = labs[pickIdx];
+  const steps: string[] = [];
+  // Rule on the real numbers: count the digits, cross out the wrong lengths, then compare from the left.
+  if (!out.length) steps.push(`All the numbers have ${keepLen} digits.`);
+  else steps.push(`Count the digits: ${labs.map((l, i) => `${l} has ${lens[i]}`).join(', ')}.`);
+  if (out.length) steps.push(kept.length < 2 ? `${big ? 'More' : 'Fewer'} digits means ${big ? 'bigger' : 'smaller'}.` : `${list(out)} ${out.length === 1 ? 'has' : 'have'} ${big ? 'fewer' : 'more'} digits, so ${out.length === 1 ? 'cross it out' : 'cross them out'}.`);
+  if (kept.length >= 2) {
+    let rem = kept.map(plain);
+    let remLabs = kept;
+    for (let k = 0; k < keepLen && rem.length > 1; k++) {
+      const nth = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'][k] ?? ordinal(k + 1);
+      const ds = rem.map((x) => x[k]);
+      const bestD = big ? ds.reduce((a, b) => (b > a ? b : a)) : ds.reduce((a, b) => (b < a ? b : a));
+      const n = ds.filter((d) => d === bestD).length;
+      const head = k === 0 ? `The first digits are ${list(ds)}.` : `Now the ${nth} digits of ${list(remLabs)} are ${list(ds)}.`;
+      if (n === 1) { steps.push(head); break; }
+      steps.push(`${head} The ${word} digit is ${bestD}, and ${n === 2 ? 'two numbers have' : `${n} numbers have`} it, so look at the next digit.`);
+      remLabs = remLabs.filter((_, i) => ds[i] === bestD);
+      rem = rem.filter((_, i) => ds[i] === bestD);
+    }
   }
-  // Name the numbers: cross out the wrong length out loud, then name the start they all share.
-  const digits = kept.map(plain);
-  let k = 0;
-  while (k < keepLen - 1 && digits.every((x) => x[k] === digits[0][k])) k++;
-  const nth = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'][k] ?? `${ordinal(k + 1)}`;
-  return card('compare-big', 'Count digits, then compare from the left',
-    out.length
-      ? `${list(out)} ${out.length === 1 ? 'has' : 'have'} ${new Set(out.map((l) => plain(l).length)).size === 1 ? `${plain(out[0]).length} digits. The others have ${keepLen}` : `${big ? 'fewer' : 'more'} than ${keepLen} digits`}, so ${out.length === 1 ? `cross out ${out[0]}` : 'cross them out'}.`
-      : `All the numbers have ${keepLen} digits.`,
-    k === 0 ? `Look at the first digit of ${list(kept)}.` : `${list(kept)} all start with ${digits[0].slice(0, k)}. Look at the ${nth} digit of each.`,
-    `The ${word} ${nth} digit wins. If two match, look at the next digit along. Which number is the ${word}? ?`);
+  steps.push(`Which number is the ${word}?`);
+  return withShow(card('compare-big', 'Count digits, then compare from the left', ...steps), winner,
+    kept.length < 2 ? `${winner} has the ${big ? 'most' : 'fewest'} digits.` : `Comparing from the left, ${winner} is the ${word}.`);
 };
 
 const countBig: Helper = (q) => {
@@ -246,9 +311,11 @@ const countBig: Helper = (q) => {
   const d = s[s.length - 1 - e] ?? '0';
   const shown = p[add ? 0 : 2];
   const edge = add && d === '9' ? ' (9 + 1 makes 10, so it carries into the next place)' : !add && d === '0' ? ' (0 can’t go down, so borrow 1 from the next place)' : '';
-  return card('count-big', `Only the ${place(e)} digit changes`, `${show(by)} is 1 in the ${place(e)} place.`, `In ${shown} the ${place(e)} digit is ${d}.`,
+  const res = add ? n + by : n - by;
+  return withShow(card('count-big', `Only the ${place(e)} digit changes`, `${show(by)} is 1 in the ${place(e)} place.`, `In ${shown} the ${place(e)} digit is ${d}.`,
     `${add ? 'Adding' : 'Taking away'} ${show(by)} makes that digit go ${add ? 'up' : 'down'} by 1${edge}.`,
-    !add && d === '1' && s.length - 1 - e === 0 ? 'Write the number with that digit changed. Leave off a 0 at the front: ?' : 'Write the number with that digit changed: ?');
+    !add && d === '1' && s.length - 1 - e === 0 ? 'Write the number with that digit changed. Leave off a 0 at the front: ?' : 'Write the number with that digit changed: ?'),
+  res, `${show(n)} ${add ? '+' : '−'} ${show(by)} = ${show(res)}.`);
 };
 
 const mentalBig: Helper = (q) => {
@@ -262,12 +329,16 @@ const mentalBig: Helper = (q) => {
   if (rest === 0) {
     const k = zerosOf(b), unit = 10 ** k;
     const ak = Math.floor(a / unit), left = a % unit;
-    return card('mental-big', `Work in ${place(k)}`, `${show(a)} is ${ak} ${place(k)}${left ? ` and ${left}` : ''}.`, `${ak} ${op} ${b / unit} = ? ${place(k)}.`,
-      left ? `Put the ${left} back on the end: ?` : 'Write that many with the zeros back on: ?');
+    const res = op === '+' ? a + b : a - b;
+    return withShow(card('mental-big', `Work in ${place(k)}`, `${show(a)} is ${ak} ${place(k)}${left ? ` and ${left}` : ''}.`, `${ak} ${op} ${b / unit} = ? ${place(k)}.`,
+      left ? `Put the ${left} back on the end: ?` : 'Write that many with the zeros back on: ?'),
+    res, `${ak} ${op} ${b / unit} = ${Math.floor(res / unit)} ${place(k)}.`, `${show(a)} ${op} ${show(b)} = ${show(res)}.`);
   }
   const mid = op === '+' ? a + Number(lead) : a - Number(lead);
-  return card('mental-big', op === '+' ? 'Split the number you add' : 'Split the number you take away', `Split ${show(b)} into ${show(Number(lead))} and ${show(rest)}.`, `First ${verb} ${show(Number(lead))}: ${show(a)} ${op} ${show(Number(lead))} = ${show(mid)}.`,
-    `Then ${verb} ${show(rest)}: ${show(mid)} ${op} ${show(rest)} = ?`);
+  const fin = op === '+' ? mid + rest : mid - rest;
+  return withShow(card('mental-big', op === '+' ? 'Split the number you add' : 'Split the number you take away', `Split ${show(b)} into ${show(Number(lead))} and ${show(rest)}.`, `First ${verb} ${show(Number(lead))}: ${show(a)} ${op} ${show(Number(lead))} = ${show(mid)}.`,
+    `Then ${verb} ${show(rest)}: ${show(mid)} ${op} ${show(rest)} = ?`),
+  fin, `${show(mid)} ${op} ${show(rest)} = ${show(fin)}.`);
 };
 
 const missingBig: Helper = (q) => {
@@ -280,8 +351,10 @@ const missingBig: Helper = (q) => {
     const diff = [...A].map((ch, i) => (ch !== C[i] ? i : -1)).filter((i) => i >= 0);
     if (A.length === C.length && diff.length === 1) {
       const e = A.length - 1 - diff[0];
-      return card('missing-big', 'Spot the one digit that changed', `Line the numbers up: ${show(s.a)} and ${show(s.c)}.`, `Only the ${place(e)} digit is different: ${A[diff[0]]} and ${C[diff[0]]}.`,
-        `${A[diff[0]]} − ${C[diff[0]]} = ? ${place(e)}. What number is that? ?`);
+      const dd = Number(A[diff[0]]) - Number(C[diff[0]]);
+      return withShow(card('missing-big', 'Spot the one digit that changed', `Line the numbers up: ${show(s.a)} and ${show(s.c)}.`, `Only the ${place(e)} digit is different: ${A[diff[0]]} and ${C[diff[0]]}.`,
+        `${A[diff[0]]} − ${C[diff[0]]} = ? ${place(e)}. What number is that? ?`),
+      solve(s), `${A[diff[0]]} − ${C[diff[0]]} = ${dd} ${place(e)}.`, `${dd} ${place(e)} is ${show(solve(s))}.`);
     }
   }
   let t = 1;
@@ -293,8 +366,10 @@ const missingBig: Helper = (q) => {
     : s.op === '+' ? `What do you add to ${sc(s.a === null ? s.b : s.a)} to make ${sc(s.c)}?`
       : s.b === null ? `What do you take away from ${sc(s.a)} to leave ${sc(s.c)}?`
         : `Which number has ${sc(s.b)} taken away to leave ${sc(s.c)}?`;
-  return card('missing-big', 'Cover the zeros', `Cover the ${z === 1 ? 'zero' : `${z} zeros`} on the end of each number: ${sc(s.a)} ${s.op} ${sc(s.b)} = ${sc(s.c)}.`,
-    small, `Put the ${z === 1 ? 'zero' : `${z} zeros`} back on the end: ?`);
+  const ans = solve(s);
+  return withShow(card('missing-big', 'Cover the zeros', `Cover the ${z === 1 ? 'zero' : `${z} zeros`} on the end of each number: ${sc(s.a)} ${s.op} ${sc(s.b)} = ${sc(s.c)}.`,
+    small, `Put the ${z === 1 ? 'zero' : `${z} zeros`} back on the end: ?`),
+  ans, `With the zeros covered, the missing number is ${show(ans / t)}.`, `Put the ${z === 1 ? 'zero' : `${z} zeros`} back: ${show(ans)}.`);
 };
 
 // ---------------------------------------------------------------- factors, remainders, squares and cubes
@@ -310,9 +385,10 @@ const factors: Helper = (q) => {
       const dbl = k === 2 ? `How many ${a}s make ${n}? Try ${a} + ${a} = ?`
         : [2, 4, 8].includes(k) ? `Double ${a} = ${2 * a}.${k >= 4 ? ` Double ${2 * a} = ${4 * a}.` : ''}${k >= 8 ? ` Double ${4 * a} = ${8 * a}.` : ''} How many ${a}s is that? ?`
           : `Try 2 × ${a} = ${2 * a}, then 3 × ${a} = ?, and on, until you reach ${n}.`;
-      return card('factors', 'A factor pair multiplies', `A factor pair is two numbers that multiply to make ${n}.`, `${a} × ? = ${n}`, dbl);
+      return withShow(card('factors', 'A factor pair multiplies', `A factor pair is two numbers that multiply to make ${n}.`, `${a} × ? = ${n}`, dbl), k, `${a} × ${k} = ${n}.`);
     }
-    return card('factors', 'A factor pair multiplies', `A factor pair is two numbers that multiply to make ${n}.`, `${a} × ? = ${n}`, `Use the ${a} times table backwards: ${n} ÷ ${a} = ?`);
+    const base = card('factors', 'A factor pair multiplies', `A factor pair is two numbers that multiply to make ${n}.`, `${a} × ? = ${n}`, `Use the ${a} times table backwards: ${n} ÷ ${a} = ?`);
+    return Number.isInteger(k) ? withShow(base, k, `${n} ÷ ${a} = ${k}, because ${a} × ${k} = ${n}.`) : base;
   }
   if (p.length === 2 && /Which is a factor pair of/.test(p[0])) {
     const labs = labelsOf(q);
@@ -326,8 +402,17 @@ const factors: Helper = (q) => {
     const [shared, count] = [...counts.entries()].sort((x, y) => y[1] - x[1])[0] ?? [0, 0];
     const right = pairs.filter(([x, y]) => total !== null && x * y === total);
     if (total !== null && pairs.length === labs.length && count >= 2 && total % shared === 0 && right.length === 1 && right[0][0] === shared) {
-      return card('factors', 'Find the missing partner', `A factor pair multiplies to make ${total}.`,
-        `${count === labs.length ? 'Every choice has' : 'Most choices have'} a ${shared}. Find its partner: ${total} ÷ ${shared} = ?`, `Which choice pairs ${shared} with that number? ?`);
+      const partner = total / shared;
+      const win = labs.find((l) => l === `${right[0][0]} and ${right[0][1]}`)!;
+      return withShow(card('factors', 'Find the missing partner', `A factor pair multiplies to make ${total}.`,
+        `${count === labs.length ? 'Every choice has' : 'Most choices have'} a ${shared}. Find its partner: ${total} ÷ ${shared} = ?`, `Which choice pairs ${shared} with that number? ?`),
+      win, `${total} ÷ ${shared} = ${partner}.`, `${shared} and ${partner} is the choice that pairs them.`);
+    }
+    if (total !== null && pairs.length === labs.length && right.length === 1) {
+      const win = labs.find((l) => l === `${right[0][0]} and ${right[0][1]}`)!;
+      const wrong = pairs.filter(([x, y]) => x * y !== total).map(([x, y]) => `${x} × ${y} = ${x * y}, not ${total}.`);
+      return withShow(card('factors', 'Multiply each pair', `A factor pair multiplies to make ${total}.`, ...wrong, 'Which choice is left? ?'),
+        win, ...wrong.slice(0, 1), `${right[0][0]} × ${right[0][1]} = ${total}.`);
     }
     return card('factors', 'Multiply each pair', `A factor pair multiplies to make ${p[1].replace('?', '')}.`, `Try the first choice: ${m[1]} × ${m[2]} = ?`, 'Do the same for the others. Which pair makes it? ?');
   }
@@ -339,12 +424,14 @@ const remainders: Helper = (q) => {
   if (p.length === 6 && p[1] === '÷' && p[3] === '=' && /r$/.test(p[4]) && p[5] === '?') {
     const a = num(p[0]), b = num(p[2]), k = num(p[4].replace(/ r$/, ''));
     if (a === null || b === null || k === null) return null;
-    return card('remainders', 'Whole lots, then what is left', `${k} lots of ${b} is ${k} × ${b} = ${k * b}.`, `How much is left over from ${a}?`, `${a} − ${k * b} = ?`);
+    return withShow(card('remainders', 'Whole lots, then what is left', `${k} lots of ${b} is ${k} × ${b} = ${k * b}.`, `How much is left over from ${a}?`, `${a} − ${k * b} = ?`),
+      a - k * b, `${a} − ${k * b} = ${a - k * b}.`);
   }
   if (p.length === 7 && p[1] === '÷' && p[3] === '=' && p[4] === '?' && p[5] === 'r') {
     const a = num(p[0]), b = num(p[2]), r = num(p[6]);
     if (a === null || b === null || r === null) return null;
-    return card('remainders', 'Take off the left-over bit first', `Take the ${r} left over off ${a}: ${a} − ${r} = ${a - r}.`, `${a - r} shares exactly into lots of ${b}.`, `${a - r} ÷ ${b} = ?`);
+    return withShow(card('remainders', 'Take off the left-over bit first', `Take the ${r} left over off ${a}: ${a} − ${r} = ${a - r}.`, `${a - r} shares exactly into lots of ${b}.`, `${a - r} ÷ ${b} = ?`),
+      (a - r) / b, `${a - r} ÷ ${b} = ${(a - r) / b}.`);
   }
   return null;
 };
@@ -357,40 +444,42 @@ const squares: Helper = (q) => {
     if (p[1] === 'squared') {
       // Bigger squares: a times-table fact (5 or 10 times n) plus a small bit.
       const base = n >= 6 && n <= 9 ? 5 : n === 11 || n === 12 ? 10 : 0;
-      if (!base) return card('squares', 'Times itself', 'Squared means a number times itself.', `${n} squared is ${n} × ${n}.`, `${n} × ${n} = ?`);
+      if (!base) return withShow(card('squares', 'Times itself', 'Squared means a number times itself.', `${n} squared is ${n} × ${n}.`, `${n} × ${n} = ?`), n * n, `${n} × ${n} = ${n * n}.`);
       const k = n - base;
-      return card('squares', 'Split one of the numbers', `${n} squared is ${n} × ${n}.`, `A fact you know: ${base} × ${n} = ${base * n}.`,
-        `${n} is ${k} more than ${base}, so add ${k} × ${n} = ${k * n}.`, `${base * n} + ${k * n} = ?`);
+      return withShow(card('squares', 'Split one of the numbers', `${n} squared is ${n} × ${n}.`, `A fact you know: ${base} × ${n} = ${base * n}.`,
+        `${n} is ${k} more than ${base}, so add ${k} × ${n} = ${k * n}.`, `${base * n} + ${k * n} = ?`), n * n, `${base * n} + ${k * n} = ${n * n}.`);
     }
-    if (n === 4) return card('squares', 'Double, double', 'Cubed means 4 × 4 × 4.', 'Do the first two: 4 × 4 = 16.', '16 × 4 is double double 16. Double 16 = 32.', 'Double 32 = ?');
-    if (n === 5) return card('squares', 'Half of times 10', 'Cubed means 5 × 5 × 5.', 'Do the first two: 5 × 5 = 25.', '25 × 5 is half of 25 × 10. 25 × 10 = 250.', 'Half of 250 = ?');
-    return card('squares', 'Times itself three times', `Cubed means ${n} × ${n} × ${n}.`, `Do the first two: ${n} × ${n} = ${n * n}.`, `${n * n} × ${n} = ?`);
+    if (n === 4) return withShow(card('squares', 'Double, double', 'Cubed means 4 × 4 × 4.', 'Do the first two: 4 × 4 = 16.', '16 × 4 is double double 16. Double 16 = 32.', 'Double 32 = ?'), 64, 'Double 32 = 64.');
+    if (n === 5) return withShow(card('squares', 'Half of times 10', 'Cubed means 5 × 5 × 5.', 'Do the first two: 5 × 5 = 25.', '25 × 5 is half of 25 × 10. 25 × 10 = 250.', 'Half of 250 = ?'), 125, 'Half of 250 = 125.');
+    return withShow(card('squares', 'Times itself three times', `Cubed means ${n} × ${n} × ${n}.`, `Do the first two: ${n} × ${n} = ${n * n}.`, `${n * n} × ${n} = ?`), n ** 3, `${n * n} × ${n} = ${n ** 3}.`);
   }
   if (p.length === 4 && p[0] === 'Square root of' && p[2] === '=') {
     const n = num(p[1]);
     if (n === null || n <= 1) return null;
     const r = Math.round(Math.sqrt(n));
     const root = `The square root of ${n} is the number that times itself makes ${n}.`;
-    if (r <= 2) return card('squares', 'Which number times itself?', root, `A fact you know: 1 × 1 = 1. ${n} is bigger, so the answer is more than 1.`, `Try the next number up: ? × ? = ${n}. Which number fits? ?`);
+    const sq = (c: HelpCard) => withShow(c, r, `${r} × ${r} = ${n}.`);
+    if (r <= 2) return sq(card('squares', 'Which number times itself?', root, `A fact you know: 1 × 1 = 1. ${n} is bigger, so the answer is more than 1.`, `Try the next number up: ? × ? = ${n}. Which number fits? ?`));
     // A times-table fact below the root, then one trial next to it (never the root itself).
     const k = Math.min(r - 2, 12) || 1;
-    return card('squares', 'Which number times itself?', root, `A fact you know: ${k} × ${k} = ${k * k}. ${n} is bigger, so the answer is more than ${k}. If a try is still too small, go up one more.`, `Try the next number up: ${k + 1} × ${k + 1} = ?`);
+    return sq(card('squares', 'Which number times itself?', root, `A fact you know: ${k} × ${k} = ${k * k}. ${n} is bigger, so the answer is more than ${k}. If a try is still too small, go up one more.`, `Try the next number up: ${k + 1} × ${k + 1} = ?`));
   }
   if (p.length === 4 && p[0] === 'Cube root of' && p[2] === '=') {
     const n = num(p[1]);
     if (n === null) return null;
     const r = Math.round(Math.cbrt(n));
     const root = `The cube root of ${n} is the number that, times itself 3 times, makes ${n}.`;
-    if (r <= 2) return card('squares', 'Which number times itself three times?', root, `A cube you know: 1 × 1 × 1 = 1. ${n} is bigger, so the answer is more than 1.`, `Try the numbers above 1: ? × ? × ? = ${n}. Which number fits? ?`);
+    const cb = (c: HelpCard) => withShow(c, r, `${r} × ${r} × ${r} = ${n}.`);
+    if (r <= 2) return cb(card('squares', 'Which number times itself three times?', root, `A cube you know: 1 × 1 × 1 = 1. ${n} is bigger, so the answer is more than 1.`, `Try the numbers above 1: ? × ? × ? = ${n}. Which number fits? ?`));
     const t = r - 1;
     const cubes = [t - 2, t - 1].filter((x) => x >= 1).map((x) => `${x} × ${x} × ${x} = ${x ** 3}`);
-    return card('squares', 'Which number times itself three times?', root, `${cubes.length === 1 ? 'A cube you know' : 'Cubes you know'}: ${cubes.join(' and ')}. ${n} is bigger${cubes.length === 1 ? '' : ' than both'}. Too small? Try the next number up.`, `Try ${t} × ${t} × ${t} = ?`);
+    return cb(card('squares', 'Which number times itself three times?', root, `${cubes.length === 1 ? 'A cube you know' : 'Cubes you know'}: ${cubes.join(' and ')}. ${n} is bigger${cubes.length === 1 ? '' : ' than both'}. Too small? Try the next number up.`, `Try ${t} × ${t} × ${t} = ?`));
   }
   if (p.length === 4 && /next square number after/.test(p[0])) {
     const n = num(p[1]);
     if (n === null) return null;
     const r = Math.floor(Math.sqrt(n));
-    return card('squares', 'Find the square just below', `Squares are numbers times themselves. Find the one just below ${n}: ${r} × ${r} = ${r * r}.`, `The next square uses the next number up: ${r + 1}.`, `${r + 1} × ${r + 1} = ?`);
+    return withShow(card('squares', 'Find the square just below', `Squares are numbers times themselves. Find the one just below ${n}: ${r} × ${r} = ${r * r}.`, `The next square uses the next number up: ${r + 1}.`, `${r + 1} × ${r + 1} = ?`), (r + 1) ** 2, `${r + 1} × ${r + 1} = ${(r + 1) ** 2}.`);
   }
   return null;
 };
@@ -403,8 +492,9 @@ const stepOf: Helper = (q) => {
   const items = p[0].split(',').map((x) => num(x.trim()));
   if (items.length < 3 || items.some((x) => x === null)) return null;
   const v = items as number[];
-  return card('pattern', 'Take neighbours apart', `Pick two numbers side by side: ${show(v[0])} and ${show(v[1])}.`,
-    `Check with another pair, like ${show(v[v.length - 2])} and ${show(v[v.length - 1])}: the jump is the same.`, `Bigger − smaller: ${show(v[1])} − ${show(v[0])} = ?`);
+  return withShow(card('pattern', 'Take neighbours apart', `Pick two numbers side by side: ${show(v[0])} and ${show(v[1])}.`,
+    `Check with another pair, like ${show(v[v.length - 2])} and ${show(v[v.length - 1])}: the jump is the same.`, `Bigger − smaller: ${show(v[1])} − ${show(v[0])} = ?`),
+  v[1] - v[0], `${show(v[1])} − ${show(v[0])} = ${show(v[1] - v[0])}.`);
 };
 
 // ---------------------------------------------------------------- BEDMAS and signs
@@ -448,18 +538,19 @@ const bedmas: Helper = (q) => {
   }
   const out: string[] = steps.map((s) => `${s.rule} ${s.text}.`.trim());
   const rule = out.length === 0 ? (HIGH(O[0]) ? '' : '') : '';
+  const final = apply(N[0], O[0], N[1]);
   out.push(`${rule}${show(N[0])} ${O[0]} ${show(N[1])} = ?`.trim());
   if (out.length === 1) out.unshift('Work through the sum in the right order (BEDMAS).');
   while (out.length > 4) out.splice(0, 2, `${out[0]} ${out[1]}`);
-  return card('bedmas', 'Brackets, then × ÷, then + −', ...out);
+  return withShow(card('bedmas', 'Brackets, then × ÷, then + −', ...out), final, `${show(N[0])} ${O[0]} ${show(N[1])} = ${show(final)}.`);
 };
 
 const signs: Helper = (q) => {
   const p = q.parts;
   if (p.length !== 3 || p[1] !== '?' || !/sign/i.test(q.prompt ?? '')) return null;
   const side = (t: string) => {
-    const m = /^(\d+) ([+−×÷]) (\d+)$/.exec(t);
-    return m ? { text: t, value: apply(Number(m[1]), m[2], Number(m[3])), calc: true } : num(t) !== null ? { text: t, value: num(t)!, calc: false } : null;
+    const m = /^([\d\s]+) ([+−×÷]) ([\d\s]+)$/.exec(t);
+    return m && num(m[1]) !== null && num(m[3]) !== null ? { text: t, value: apply(num(m[1])!, m[2], num(m[3])!), calc: true } : num(t) !== null ? { text: t, value: num(t)!, calc: false } : null;
   };
   const l = side(p[0]), r = side(p[2]);
   if (!l || !r) return null;
@@ -467,7 +558,12 @@ const signs: Helper = (q) => {
   if (l.calc) lines.push(`Left: ${l.text} = ${show(l.value)}.`);
   if (r.calc) lines.push(`Right: ${r.text} = ${show(r.value)}.`);
   const first = 'Work out each side on its own first, then compare them.';
-  return card('signs', 'Work out both sides, then compare', first, ...lines, `Which sign fits the left side and the right side? ?`);
+  const c = card('signs', 'Work out both sides, then compare', first, ...lines, `Which sign fits the left side and the right side? ?`);
+  const holds = (sg: string) => (sg === '<' ? l.value < r.value : sg === '>' ? l.value > r.value : sg === '=' ? l.value === r.value : sg === '≤' ? l.value <= r.value : sg === '≥' ? l.value >= r.value : sg === '≠' ? l.value !== r.value : false);
+  const fits = labelsOf(q).filter(holds);
+  if (fits.length !== 1) return c;
+  const word = l.value === r.value ? 'the same as' : l.value < r.value ? 'smaller than' : 'bigger than';
+  return withShow(c, fits[0], `${show(l.value)} is ${word} ${show(r.value)}.`);
 };
 
 // ---------------------------------------------------------------- negative numbers
@@ -481,28 +577,34 @@ const intSums: Helper = (q) => {
   if (op !== '+' && op !== '−') return null;
   const a = num(A), b = num(B);
   if (C === '?' && a !== null && b !== null) {
+    const res = op === '+' ? a + b : a - b;
     const u = temp ? '°' : '';
+    const done = (c: HelpCard | null) => (c ? withShow(c, res, `${show(a)}${u} ${op} ${show(b)}${u} = ${show(res)}${u}.`) : c);
     const sh = (n: number) => `${show(n)}${u}`;
     const abs = (n: number) => show(Math.abs(n));
-    if (op === '+' && a < 0 && b < 0) return card('negatives', 'Two negatives pile up', 'Two negatives together make a bigger negative, like owing $' + abs(a) + ' and then owing $' + abs(b) + ' more.', `Add the sizes: ${abs(a)} + ${abs(b)} = ?`, 'Put the minus sign back in front of that answer: ?');
-    if (op === '+' && a >= 0 && b < 0) return card('negatives', 'Adding a negative is taking away', 'Adding a negative number is the same as taking away.', `${show(a)} + ${show(b)} is ${show(a)} − ${abs(b)}.`, `${show(a)} − ${abs(b)} = ?`);
+    if (op === '+' && a < 0 && b < 0) return done(card('negatives', 'Two negatives pile up', 'Two negatives together make a bigger negative, like owing $' + abs(a) + ' and then owing $' + abs(b) + ' more.', `Add the sizes: ${abs(a)} + ${abs(b)} = ?`, 'Put the minus sign back in front of that answer: ?'));
+    if (op === '+' && a >= 0 && b < 0) return done(card('negatives', 'Adding a negative is taking away', 'Adding a negative number is the same as taking away.', `${show(a)} + ${show(b)} is ${show(a)} − ${abs(b)}.`, `${show(a)} − ${abs(b)} = ?`));
     if (op === '+' && a < 0 && b >= 0) {
-      if (b >= -a) return card('negatives', 'Up to zero, then on', `Picture a number line. Start at ${sh(a)}.`, `Going up ${abs(b)} steps: ${abs(a)} ${abs(a) === '1' ? 'step gets' : 'steps get'} you to 0.`, `How many steps are left to go past 0? ${abs(b)} − ${abs(a)} = ?`);
-      return card('negatives', 'Up the number line', `Picture a number line. Start at ${sh(a)}, which is ${abs(a)} below 0.`, `Go up ${abs(b)} steps. You stay below 0.`, `Work out ${abs(a)} − ${abs(b)}, then write the answer below 0 with a minus sign: ?`);
+      if (b >= -a) return done(card('negatives', 'Up to zero, then on', `Picture a number line. Start at ${sh(a)}.`, `Going up ${abs(b)} steps: ${abs(a)} ${abs(a) === '1' ? 'step gets' : 'steps get'} you to 0.`, `How many steps are left to go past 0? ${abs(b)} − ${abs(a)} = ?`));
+      return done(card('negatives', 'Up the number line', `Picture a number line. Start at ${sh(a)}, which is ${abs(a)} below 0.`, `Go up ${abs(b)} steps. You stay below 0.`, `Work out ${abs(a)} − ${abs(b)}, then write the answer below 0 with a minus sign: ?`));
     }
-    if (op === '−' && b < 0 && a >= 0) return card('negatives', 'Taking away a negative adds', 'Taking away a negative number is the same as adding.', `${show(a)} − ${show(b)} becomes ${show(a)} + ${abs(b)}.`, `${show(a)} + ${abs(b)} = ?`);
-    if (op === '−' && b < 0 && a < 0) return card('negatives', 'Taking away a negative adds', 'Taking away a negative number is the same as adding.', `${show(a)} − ${show(b)} becomes ${show(a)} + ${abs(b)}.`, `Start at ${show(a)} and go up ${abs(b)} ${abs(b) === '1' ? 'step' : 'steps'}: ?`);
-    if (op === '−' && a >= 0 && b > a) return card('negatives', 'Down past zero', `Picture a number line. Start at ${sh(a)}.`, a === 0 ? `Going down ${sh(b)} takes you below 0 right away.` : `Going down ${sh(b)}: it takes ${show(a)} ${a === 1 ? 'step' : 'steps'} to reach 0.`,
-      a === 0 ? `Count ${show(b)} steps below 0 and put a minus sign on it: ?` : `The steps left go below 0, so the answer has a minus sign. ${show(b)} − ${show(a)} = ?`);
-    if (op === '−' && a >= 0 && b >= 0) return temp ? card('negatives', 'Go down', `Start at ${sh(a)}.`, `Go down ${sh(b)}. You stay at or above 0.`, `${show(a)} − ${show(b)} = ?`) : null;
-    if (op === '−' && a < 0 && b >= 0) return card('negatives', 'Further below zero', `${sh(a)} is already below 0, and taking away goes down even more.`, `Add the sizes: ${abs(a)} + ${show(b)} = ?`, 'Put the minus sign back in front of that answer: ?');
+    if (op === '−' && b < 0 && a >= 0) return done(card('negatives', 'Taking away a negative adds', 'Taking away a negative number is the same as adding.', `${show(a)} − ${show(b)} becomes ${show(a)} + ${abs(b)}.`, `${show(a)} + ${abs(b)} = ?`));
+    if (op === '−' && b < 0 && a < 0) return done(card('negatives', 'Taking away a negative adds', 'Taking away a negative number is the same as adding.', `${show(a)} − ${show(b)} becomes ${show(a)} + ${abs(b)}.`, `Start at ${show(a)} and go up ${abs(b)} ${abs(b) === '1' ? 'step' : 'steps'}: ?`));
+    if (op === '−' && a >= 0 && b > a) return done(card('negatives', 'Down past zero', `Picture a number line. Start at ${sh(a)}.`, a === 0 ? `Going down ${sh(b)} takes you below 0 right away.` : `Going down ${sh(b)}: it takes ${show(a)} ${a === 1 ? 'step' : 'steps'} to reach 0.`,
+      a === 0 ? `Count ${show(b)} steps below 0 and put a minus sign on it: ?` : `The steps left go below 0, so the answer has a minus sign. ${show(b)} − ${show(a)} = ?`));
+    if (op === '−' && a >= 0 && b >= 0) return temp ? done(card('negatives', 'Go down', `Start at ${sh(a)}.`, `Go down ${sh(b)}. You stay at or above 0.`, `${show(a)} − ${show(b)} = ?`)) : null;
+    if (op === '−' && a < 0 && b >= 0) return done(card('negatives', 'Further below zero', `${sh(a)} is already below 0, and taking away goes down even more.`, `Add the sizes: ${abs(a)} + ${show(b)} = ?`, 'Put the minus sign back in front of that answer: ?'));
     return null;
   }
   if (C === '0' && op === '+' && B === '?' && a !== null && a !== 0) {
     const u = temp ? '°' : '';
     const pick = (q.choices?.length ?? 0) > 0;
-    return card('negatives', 'Opposites', `To end at 0, the number you add must be the opposite of ${show(a)}${u}.`, 'Opposites are the same distance from 0, one on each side of it.',
+    const opp = card('negatives', 'Opposites', `To end at 0, the number you add must be the opposite of ${show(a)}${u}.`, 'Opposites are the same distance from 0, one on each side of it.',
       a < 0 ? `Cover the minus sign on ${show(a)}${u}. What number is left? ?` : pick ? `Which choice is the same distance from 0 as ${show(a)}${u}, but on the other side? ?` : `How far is ${show(a)}${u} from 0? Write the number on the other side of 0: ?`);
+    const line = `${show(a)}${u} is ${show(Math.abs(a))} from 0, so the opposite is ${show(-a)}${u}.`;
+    if (!pick && !q.choiceLabels) return withShow(opp, -a, line);
+    const lab = labelsOf(q).find((l) => num(l.replace(/°/g, '')) === -a);
+    return lab ? withShow(opp, lab, line) : opp;
   }
   return null;
 };
@@ -515,11 +617,13 @@ const negCompare: Helper = (q) => {
   const vals = labs.map((l) => num(l));
   if (labs.length < 2 || vals.some((v) => v === null) || !vals.some((v) => v! < 0)) return null;
   const negs = labs.filter((_, i) => vals[i]! < 0);
-  return card('negatives', small ? 'Furthest below zero is smallest' : 'Closest to zero is biggest',
+  const pick = vals.reduce<number>((b, v, i) => (b < 0 || (small ? v! < vals[b]! : v! > vals[b]!) ? i : b), -1);
+  const why = small ? `${labs[pick]} is furthest below 0, so it is the smallest.` : vals[pick]! < 0 ? `They are all below 0, and ${labs[pick]} is closest to 0, so it is the biggest.` : `${labs[pick]} is above 0, so it is the biggest.`;
+  return withShow(card('negatives', small ? 'Furthest below zero is smallest' : 'Closest to zero is biggest',
     small ? 'Negative numbers are below 0, so any negative is smaller than any positive.' : 'Any positive number is bigger than any negative number, so look at the sizes.',
     `Look at the negatives: ${negs.join(', ')}.`,
     small ? 'The one with the biggest number after the minus is furthest below 0.' : 'The one with the smallest number after the minus is closest to 0.',
-    `Which one is it? ?`);
+    `Which one is it? ?`), labs[pick], why);
 };
 
 // ---------------------------------------------------------------- powers
@@ -536,48 +640,57 @@ const pow10: Helper = (q) => {
   const p = q.parts, w = q.prompt ?? '';
   if (p.length === 3 && p[1] === '=' && p[2] === '?') {
     const pw = power(p[0]);
-    if (pw && pw.base === 10 && pw.exp === 1 && !w) return card('powers', 'Just one ten', `${p[0]} means one ten, on its own.`, 'Write it: ?');
-    if (pw && pw.base === 10 && pw.exp > 2 && !w) return card('powers', 'Count the tens', `${p[0]} means ${pw.exp} tens multiplied together: ${Array(pw.exp).fill(10).join(' × ')}.`,
-      `10 × 10 = 100 has 2 zeros.${pw.exp > 3 ? ' 10 × 10 × 10 = 1000 has 3 zeros.' : ''}`, `How many zeros for ${pw.exp} tens? Write the number: ?`);
+    if (pw && pw.base === 10 && pw.exp === 1 && !w) return withShow(card('powers', 'Just one ten', `${p[0]} means one ten, on its own.`, 'Write it: ?'), 10, `${p[0]} is just 10.`);
+    if (pw && pw.base === 10 && pw.exp > 2 && !w) return withShow(card('powers', 'Count the tens', `${p[0]} means ${pw.exp} tens multiplied together: ${Array(pw.exp).fill(10).join(' × ')}.`,
+      `10 × 10 = 100 has 2 zeros.${pw.exp > 3 ? ' 10 × 10 × 10 = 1000 has 3 zeros.' : ''}`, `How many zeros for ${pw.exp} tens? Write the number: ?`), 10 ** pw.exp, `${pw.exp} tens give ${pw.exp} zeros: 1 and ${pw.exp} zeros is ${show(10 ** pw.exp)}.`);
     if (pw && pw.base === 10 && pw.exp < 0) {
       const n = -pw.exp, times = n === 1 ? 'one time' : `${n} times`;
-      if (n === 1) return card('powers', 'Divide by 10 again and again', `${p[0]} means 1 ÷ 10.`, '1 ÷ 10 = ?');
-      if (n === 2) return card('powers', 'Divide by 10 again and again', `${p[0]} means 1 ÷ 10, ${times}.`, '1 ÷ 10 = 0.1. Then 0.1 ÷ 10 = ?');
-      return card('powers', 'Divide by 10 again and again', `${p[0]} means 1 ÷ 10, ${times}.`, '1 ÷ 10 = 0.1. Then 0.1 ÷ 10 = ?',
-        n === 3 ? 'Do ÷ 10 one more time and write the number: ?' : `Keep going until you have divided by 10 ${n} times in all. Write the number: ?`);
+      const val = 10 ** pw.exp, chain = Array.from({ length: n }, (_, k) => `${show(10 ** -k)} ÷ 10 = ${show(10 ** -(k + 1))}`);
+      const pd = (c: HelpCard) => withShow(c, val, `${chain.join(', ')}.`);
+      if (n === 1) return pd(card('powers', 'Divide by 10 again and again', `${p[0]} means 1 ÷ 10.`, '1 ÷ 10 = ?'));
+      if (n === 2) return pd(card('powers', 'Divide by 10 again and again', `${p[0]} means 1 ÷ 10, ${times}.`, '1 ÷ 10 = 0.1. Then 0.1 ÷ 10 = ?'));
+      return pd(card('powers', 'Divide by 10 again and again', `${p[0]} means 1 ÷ 10, ${times}.`, '1 ÷ 10 = 0.1. Then 0.1 ÷ 10 = ?',
+        n === 3 ? 'Do ÷ 10 one more time and write the number: ?' : `Keep going until you have divided by 10 ${n} times in all. Write the number: ?`));
     }
     if (pw && (pw.base !== 10 || pw.exp === 2) && pw.exp >= 2 && pw.exp <= 6) {
       const b = pw.base;
       const run: string[] = [];
       for (let k = 2; k < pw.exp; k++) run.push(`${show(b ** (k - 1))} × ${b} = ${show(b ** k)}`);
-      return card('powers', `${b} multiplied ${pw.exp} times`, `${p[0]} means ${Array(pw.exp).fill(b).join(' × ')}.`,
-        ...(pw.exp === 2 ? [`${b} × ${b} = ?`] : [`Work from the left: ${run.join(', ')}.`, `${show(b ** (pw.exp - 1))} × ${b} = ?`]));
+      return withShow(card('powers', `${b} multiplied ${pw.exp} times`, `${p[0]} means ${Array(pw.exp).fill(b).join(' × ')}.`,
+        ...(pw.exp === 2 ? [`${b} × ${b} = ?`] : [`Work from the left: ${run.join(', ')}.`, `${show(b ** (pw.exp - 1))} × ${b} = ?`])),
+      b ** pw.exp, `${show(b ** (pw.exp - 1))} × ${b} = ${show(b ** pw.exp)}.`);
     }
     if (pw && pw.base !== 10 && pw.exp > 6 && pw.exp <= 12) {
       // Long powers (2⁸): split into two equal halves the pupil can work out, rather than eight steps.
       const b = pw.base, h = Math.floor(pw.exp / 2), odd = pw.exp % 2 === 1;
-      const sup = (n: number) => [...String(n)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]).join('');
-      return card('powers', 'Split the power in half', `${p[0]} is ${b}${sup(h)} × ${b}${sup(h)}${odd ? ` × ${b}` : ''}: the small numbers add up to ${pw.exp}.`,
-        `${b}${sup(h)} = ${Array(h).fill(b).join(' × ')} = ${show(b ** h)}.`, ...(odd ? [`${show(b ** h)} × ${show(b ** h)} × ${b} = ?`] : bigSquare(b ** h)));
+      return withShow(card('powers', 'Split the power in half', `${p[0]} is ${b}${sup(h)} × ${b}${sup(h)}${odd ? ` × ${b}` : ''}: the small numbers add up to ${pw.exp}.`,
+        `${b}${sup(h)} = ${Array(h).fill(b).join(' × ')} = ${show(b ** h)}.`, ...(odd ? [`${show(b ** h)} × ${show(b ** h)} × ${b} = ?`] : bigSquare(b ** h))),
+      b ** pw.exp, `${show(b ** h)} × ${show(b ** h)}${odd ? ` × ${b}` : ''} = ${show(b ** pw.exp)}.`);
     }
     // "0.01 = ?" as a power of 10, "1 000 000 = ?" as a power of 10, "n = ?" with a prompt
     const dec = /^0\.0*1$/.test(p[0]);
     if (dec && /power of 10/.test(w)) {
-      return card('powers', 'Divide by 10 again and again', '1 ÷ 10 = 0.1, and 0.1 is 10⁻¹.', 'Each ÷ 10 moves the 1 one place right and makes the power one smaller.',
+      const c = card('powers', 'Divide by 10 again and again', '1 ÷ 10 = 0.1, and 0.1 is 10⁻¹.', 'Each ÷ 10 moves the 1 one place right and makes the power one smaller.',
         `In ${p[0]} the 1 is in the ${ordinal(p[0].length - 2)} place. Which power is it? ?`);
+      const lab = labelsOf(q).find((l) => { const x = power(l); return x?.base === 10 && x.exp === -(p[0].length - 2); });
+      return lab ? withShow(c, lab, `The 1 is in the ${ordinal(p[0].length - 2)} place after the point, so ${p[0]} is ${lab}.`) : c;
     }
     if (/^[1 ]*0[0 ]*$/.test(p[0]) && /^1(\s?000)*|^10*$/.test(plain(p[0])) && /power of 10/.test(w)) {
-      return card('powers', 'Count the zeros', `Count the zeros in ${p[0]}.`, 'The small number in 10 to a power is the number of zeros.', 'Which choice has that small number? ?');
+      const c = card('powers', 'Count the zeros', `Count the zeros in ${p[0]}.`, 'The small number in 10 to a power is the number of zeros.', 'Which choice has that small number? ?');
+      const zs = plain(p[0]).length - 1;
+      const lab = labelsOf(q).find((l) => { const x = power(l); return x?.base === 10 && x.exp === zs; });
+      return lab ? withShow(c, lab, `${p[0]} has ${zs} zeros, so it is ${lab}.`) : c;
     }
     if (p[0] === 'n' && /10ⁿ/.test(w)) {
       const m = /^(\d[\d ]*) = 10ⁿ/.exec(w);
-      if (m) return card('powers', 'Count the zeros', `Count the zeros in ${m[1]}.`, 'The number of zeros is the small number n.', 'How many zeros? ?');
+      if (m) { const zs = plain(m[1]).length - 1; return withShow(card('powers', 'Count the zeros', `Count the zeros in ${m[1]}.`, 'The number of zeros is the small number n.', 'How many zeros? ?'), zs, `${m[1]} has ${zs} zeros, so n is ${zs}.`); }
     }
   }
   const t = /^(\d+) × (10[⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/.exec(p.slice(0, 3).join(' '));
   if (t && p[3] === '=' && p[4] === '?') {
     const pw = power(t[2])!;
-    return card('powers', 'Ten to a power is 1 and zeros', `${t[2]} is 1 followed by ${pw.exp} zeros: ${show(10 ** pw.exp)}.`, `${t[1]} × ${show(10 ** pw.exp)} = ?`);
+    return withShow(card('powers', 'Ten to a power is 1 and zeros', `${t[2]} is 1 followed by ${pw.exp} zeros: ${show(10 ** pw.exp)}.`, `${t[1]} × ${show(10 ** pw.exp)} = ?`),
+      Number(t[1]) * 10 ** pw.exp, `${t[1]} × ${show(10 ** pw.exp)} = ${show(Number(t[1]) * 10 ** pw.exp)}.`);
   }
   return null;
 };
@@ -601,7 +714,8 @@ const powerSums: Helper = (q) => {
   }
   if (vals.length !== 2) return null;
   const op = toks[1];
-  return card('powers', 'Do the power first', `Work out the power${lines.length > 1 ? 's' : ''} first: ${lines.join('. ')}.`, `${show(vals[0])} ${op} ${show(vals[1])} = ?`);
+  const res = apply(vals[0], op, vals[1]);
+  return withShow(card('powers', 'Do the power first', `Work out the power${lines.length > 1 ? 's' : ''} first: ${lines.join('. ')}.`, `${show(vals[0])} ${op} ${show(vals[1])} = ?`), res, `${show(vals[0])} ${op} ${show(vals[1])} = ${show(res)}.`);
 };
 
 const repeated: Helper = (q) => {
@@ -609,7 +723,9 @@ const repeated: Helper = (q) => {
   if (p.length !== 3 || p[1] !== '=' || p[2] !== '?' || !/^\d+( × \d+)+$/.test(p[0])) return null;
   const f = p[0].split(' × ');
   if (new Set(f).size !== 1) return null;
-  return card('powers', 'Count the repeats', 'A power is a short way to write the same number multiplied again and again.', `Count how many ${f[0]}s are multiplied in ${p[0]}.`, `Which choice has ${f[0]} with that small raised number? ?`);
+  const c = card('powers', 'Count the repeats', 'A power is a short way to write the same number multiplied again and again.', `Count how many ${f[0]}s are multiplied in ${p[0]}.`, `Which choice has ${f[0]} with that small raised number? ?`);
+  const lab = labelsOf(q).find((l) => { const x = power(l); return x?.base === Number(f[0]) && x.exp === f.length; });
+  return lab ? withShow(c, lab, `${p[0]} has ${f.length} lots of ${f[0]} multiplied, so it is ${lab}.`) : c;
 };
 
 const primeFactors: Helper = (q) => {
@@ -618,7 +734,10 @@ const primeFactors: Helper = (q) => {
   if (m && p[0] === 'n') {
     const N = Number(m[1]), base = Number(m[2]), e = power(m[2] + m[3])!.exp, other = Number(m[4]);
     const known = base ** e;
-    return card('prime-factors', 'Take off the part you know', `${m[2]}${m[3]} = ${known}.`, `${N} ÷ ${known} = ${N / known}.`, `How many ${other}s multiply together to make ${N / known}? ?`);
+    let r = N / known, k = 0;
+    while (r > 1 && r % other === 0) { r /= other; k++; }
+    return withShow(card('prime-factors', 'Take off the part you know', `${m[2]}${m[3]} = ${known}.`, `${N} ÷ ${known} = ${N / known}.`, `How many ${other}s multiply together to make ${N / known}? ?`),
+      k, `${N / known} = ${Array(k).fill(other).join(' × ')}, so there are ${k} ${other}s.`);
   }
   const wh = /^Which is (\d+) as primes\?/.exec(w);
   if (wh) {
@@ -628,38 +747,48 @@ const primeFactors: Helper = (q) => {
     const m2 = n / d;
     const smallest = (x: number) => { let k = 2; while (k < x && x % k !== 0) k++; return k; };
     const d2 = smallest(m2);
-    if (m2 <= 1 || d2 === m2) return card('prime-factors', 'Split into primes', `Divide by the smallest prime that goes in: ${n} ÷ ${d} = ${m2}.`, `${m2} is a prime, so stop there. Count each prime you used.`, 'Which choice has those primes? ?');
-    return card('prime-factors', 'Split into primes', `Divide by the smallest prime that goes in: ${n} ÷ ${d} = ${m2}.`, `Do it again: ${m2} ÷ ${d2} = ?`,
-      'Keep going until you reach 1. Count each prime you used.', 'Which choice has those primes? ?');
+    // The prime factors of n, smallest first, and the choice that shows exactly those.
+    const fs: number[] = [];
+    for (let x = n, k = 2; x > 1;) { if (x % k === 0) { fs.push(k); x /= k; } else k++; }
+    const parse = (l: string): number[] | null => {
+      const out: number[] = [];
+      for (const t of l.split(' × ')) { const pw = power(t); const v = pw ?? (num(t) !== null ? { base: num(t)!, exp: 1 } : null); if (!v) return null; for (let i = 0; i < v.exp; i++) out.push(v.base); }
+      return out.sort((x, y) => x - y);
+    };
+    const lab = labelsOf(q).find((l) => { const f = parse(l); return !!f && f.length === fs.length && f.every((x, i) => x === fs[i]); });
+    const chain: string[] = [];
+    for (let x = n, k = 0; k < fs.length - 1; k++) { chain.push(`${x} ÷ ${fs[k]} = ${x / fs[k]}`); x /= fs[k]; }
+    const pf = (c: HelpCard) => (lab ? withShow(c, lab, `${chain.join(', ')}, and ${fs[fs.length - 1]} is a prime.`, `${n} is ${fs.join(' × ')}.`) : c);
+    if (m2 <= 1 || d2 === m2) return pf(card('prime-factors', 'Split into primes', `Divide by the smallest prime that goes in: ${n} ÷ ${d} = ${m2}.`, `${m2} is a prime, so stop there. Count each prime you used.`, 'Which choice has those primes? ?'));
+    return pf(card('prime-factors', 'Split into primes', `Divide by the smallest prime that goes in: ${n} ÷ ${d} = ${m2}.`, `Do it again: ${m2} ÷ ${d2} = ?`,
+      'Keep going until you reach 1. Count each prime you used.', 'Which choice has those primes? ?'));
   }
   return null;
 };
 
 const smallestFactor = (n: number) => { for (let k = 2; k * k <= n; k++) if (n % k === 0) return k; return n; };
 const digitSum = (n: number) => `${[...String(n)].join(' + ')} = ${[...String(n)].reduce((t, c) => t + Number(c), 0)}`;
-const listOf = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
-/** Test one choice that is NOT the answer (a composite for "which is prime", a prime for "which is NOT prime"), then ask for the rest. */
+/** One line testing a number for "is it prime?": the divisor that breaks it, or the tests it passes. */
+function primeLine(n: number): string {
+  const d = smallestFactor(n);
+  if (d === n) return `${show(n)}: not even, does not end in 5, digits ${digitSum(n)} not in the 3 times table${n > 49 ? ', not in the 7 times table' : ''}. Nothing divides it, so it is prime.`;
+  return d === 2 ? `${show(n)} is even, so 2 divides it: not prime.`
+    : d === 5 ? `${show(n)} ends in 5, so 5 divides it: not prime.`
+      : d === 3 ? `${show(n)}: ${digitSum(n)} is in the 3 times table, so 3 divides it: not prime.`
+        : `${show(n)} ÷ ${d} = ${show(n / d)}, so ${d} divides it: not prime.`;
+}
+
+/** Work every choice that is NOT the answer (composites for "which is prime", primes for "which is NOT prime"), then leave the pick. */
 function primeTest(vals: (number | null)[], isNot: boolean): HelpCard | null {
   if (vals.length < 3 || vals.some((v) => v === null || !Number.isInteger(v) || v < 11)) return null;
   const v = vals as number[];
   const prime = (n: number) => smallestFactor(n) === n;
   const wrong = v.filter((n) => (isNot ? prime(n) : !prime(n)));
-  if (!wrong.length) return null;
-  const pick = isNot ? wrong[0] : wrong.reduce((a, b) => (smallestFactor(b) < smallestFactor(a) ? b : a));
-  const rest = v.filter((n) => n !== pick).map(show);
-  let test: string;
-  if (isNot) {
-    test = `Try ${show(pick)}: not even, does not end in 5, ${digitSum(pick)} is not in the 3 times table, not in the 7 times table. Nothing divides it.`;
-  } else {
-    const d = smallestFactor(pick);
-    test = d === 2 ? `Try ${show(pick)}: it is even, so it can be divided by 2.`
-      : d === 5 ? `Try ${show(pick)}: it ends in 5, so it can be divided by 5.`
-        : d === 3 ? `Try ${show(pick)}: ${digitSum(pick)}, and ${digitSum(pick).split(' = ')[1]} is in the 3 times table. So ${show(pick)} can be divided by 3.`
-          : `Try ${show(pick)}: ${show(pick)} ÷ ${d} = ${show(pick / d)}. So ${show(pick)} can be divided by ${d}.`;
-  }
-  return card('primes', 'Test the choices', 'A prime only has the factors 1 and itself.', test,
-    `Now test ${listOf(rest)} the same way: even? ends in 5? digits in the 3 times table? in the 7 times table? Which one ${isNot ? 'can' : 'cannot'} be divided? ?`);
+  const right = v.filter((n) => (isNot ? !prime(n) : prime(n)));
+  if (!wrong.length || right.length !== 1) return null;
+  return card('primes', 'Test the choices', 'A prime only has the factors 1 and itself.', ...wrong.map(primeLine),
+    `Which choice is left, the one that is ${isNot ? 'NOT prime' : 'prime'}? ?`);
 }
 
 const primes: Helper = (q) => {
@@ -667,11 +796,15 @@ const primes: Helper = (q) => {
   const isNot = /not prime/i.test(w);
   if (!(/prime/i.test(w)) || !q.choices?.length && !q.choiceLabels?.length) return null;
   if (/factor|pair/i.test(w)) return null;
-  const worked = primeTest(labelsOf(q).map((l) => num(l)), isNot);
-  if (worked) return worked;
-  return card('primes', 'Look for a number that divides it', 'A prime has only two factors: 1 and itself.',
+  const labs = labelsOf(q), vals = labs.map((l) => num(l));
+  const worked = primeTest(vals, isNot) ?? card('primes', 'Look for a number that divides it', 'A prime has only two factors: 1 and itself.',
     'Test each number: is it even? Does it end in 5? Do its digits add to a multiple of 3? Is it in the 7 times table?',
     isNot ? 'The one that is NOT prime has one of those. Which is it? ?' : 'The prime one fails all of those tests. Which is it? ?');
+  if (vals.some((x) => x === null || !Number.isInteger(x) || x < 2)) return worked;
+  const v = vals as number[];
+  const hit = v.filter((n) => (smallestFactor(n) === n) !== isNot);
+  if (hit.length !== 1) return worked;
+  return withShow(worked, labs[v.indexOf(hit[0])], primeLine(hit[0]));
 };
 
 const divisible: Helper = (q) => {
@@ -685,35 +818,33 @@ const divisible: Helper = (q) => {
     9: 'Add up the digits. If that total is in the 9 times table, so is the number.', 10: 'It must end in 0.',
     11: 'Add the 1st, 3rd, … digits, then the 2nd, 4th, … digits. If the totals differ by 0 or 11, it works.',
   };
-  // Try the rule on one choice that fails, so the pupil sees it work, then leave the rest.
-  const vals = labelsOf(q).map((l) => num(l));
-  const base = [`Divisible by ${d} means it shares into ${d} groups with nothing left over.`, rule[d] ?? `Check each number against the ${d} times table.`];
-  if (vals.length >= 3 && vals.every((v) => v !== null && Number.isInteger(v) && v > 0)) {
-    const v = vals as number[];
-    const bad = v.find((n) => n % d !== 0);
-    const last = (n: number) => String(n).slice(-1);
-    const sumTxt = (n: number) => { const t = [...String(n)].reduce((a, c) => a + Number(c), 0); return `${[...String(n)].join(' + ')} = ${t}. ${t} is not in the ${d === 6 ? 3 : d} times table`; };
-    let why: string | null = null;
-    if (bad !== undefined) {
-      if (d === 2) why = `it ends in ${last(bad)}, which is not even`;
-      else if (d === 3 || d === 9) why = sumTxt(bad);
-      else if (d === 6) why = bad % 2 ? 'it is not even' : sumTxt(bad);
-      else if (d === 5) why = `it ends in ${last(bad)}, not 0 or 5`;
-      else if (d === 10) why = `it ends in ${last(bad)}, not 0`;
-      else if (d === 4) why = `its last two digits, ${String(bad % 100).padStart(2, '0')}, are not in the 4 times table`;
-      else if (d === 8) {
-        const steps: string[] = [];
-        let x = bad;
-        for (let i = 0; i < 3; i++) { if (x % 2) { steps.push(`${x} cannot be halved`); break; } steps.push(`${x} ÷ 2 = ${x / 2}`); x /= 2; }
-        why = `${steps.join(', ')}, so it does not halve three times`;
-      }
+  // Work every choice that fails, so the pupil sees the rule work, then leave the one that passes.
+  const labs = labelsOf(q);
+  const vals = labs.map((l) => num(l));
+  const base = [rule[d] ?? `Check each number against the ${d} times table.`];
+  const ok = vals.length >= 3 && vals.every((v) => v !== null && Number.isInteger(v) && v > 0);
+  if (!ok) return card('divisible', `Test for ${d}`, `Divisible by ${d} means it shares into ${d} groups with nothing left over.`, ...base, `Test each choice. Which one passes? ?`);
+  const v = vals as number[];
+  const last = (n: number) => String(n).slice(-1);
+  const sumTxt = (n: number) => { const t = [...String(n)].reduce((a, c) => a + Number(c), 0); return `${[...String(n)].join(' + ')} = ${t}. ${t} is not in the ${d === 6 ? 3 : d} times table`; };
+  const whyNot = (n: number): string => {
+    if (d === 2) return `it ends in ${last(n)}, which is not even`;
+    if (d === 3 || d === 9) return sumTxt(n);
+    if (d === 6) return n % 2 ? 'it is not even' : sumTxt(n);
+    if (d === 5) return `it ends in ${last(n)}, not 0 or 5`;
+    if (d === 10) return `it ends in ${last(n)}, not 0`;
+    if (d === 4) return `its last two digits, ${String(n % 100).padStart(2, '0')}, are not in the 4 times table`;
+    if (d === 8) {
+      const st: string[] = [];
+      let x = n;
+      for (let i = 0; i < 3; i++) { if (x % 2) { st.push(`${x} cannot be halved`); break; } st.push(`${x} ÷ 2 = ${x / 2}`); x /= 2; }
+      return `${st.join(', ')}, so it does not halve three times`;
     }
-    if (bad !== undefined && why) {
-      return card('divisible', `Test for ${d}`, ...base, `Try ${show(bad)}: ${why}, so ${show(bad)} is out.`,
-        `Now test ${listOf(v.filter((n) => n !== bad).map(show))}. Which one passes? ?`);
-    }
-  }
-  return card('divisible', `Test for ${d}`, ...base, `Test each choice. Which one passes? ?`);
+    return `${show(n)} ÷ ${d} leaves ${n % d} left over`;
+  };
+  const bad = v.filter((n) => n % d !== 0), good = v.filter((n) => n % d === 0);
+  const c = card('divisible', `Test for ${d}`, `Divisible by ${d} means it shares into ${d} groups with nothing left over.`, ...base, ...bad.map((n) => `${show(n)}: ${whyNot(n)}, so it is out.`), `Which choice is left? ?`);
+  return good.length === 1 ? withShow(c, labs[v.indexOf(good[0])], `${show(good[0])} ÷ ${d} = ${show(good[0] / d)}, with nothing left over.`) : c;
 };
 
 const hcfLcm: Helper = (q) => {
@@ -724,14 +855,19 @@ const hcfLcm: Helper = (q) => {
     const small = Math.min(x, y), big = Math.max(x, y);
     const fs: number[] = [];
     for (let i = 1; i <= small; i++) if (small % i === 0) fs.push(i);
-    return card('hcf', 'List the factors', `Factors of ${small}: ${fs.join(', ')}.`, `Which of those also go into ${big}? Check from the biggest down.`, 'The biggest one that goes into both: ?');
+    const g = gcd(x, y);
+    const no = fs.filter((f) => f > g).reverse().map((f) => `${f} does not go into ${big}`);
+    return withShow(card('hcf', 'List the factors', `Factors of ${small}: ${fs.join(', ')}.`,
+      no.length ? `Check from the biggest down: ${no.join(', ')}.` : `Check the biggest first: does ${small} go into ${big}?`, 'The biggest one that goes into both: ?'),
+    g, `${g} goes into ${small} (${small} ÷ ${g} = ${small / g}) and into ${big} (${big} ÷ ${g} = ${big / g}).`);
   }
   const bigger = Math.max(x, y), smaller = Math.min(x, y);
-  const k = (bigger * smaller) / gcd(x, y) / bigger;
-  if (gcd(x, y) === 1 && k > 2) return card('lcm', 'Nothing in common: multiply', `${x} and ${y} share no factor except 1.`, `So the smallest number in both times tables is ${x} × ${y}.`, `${x} × ${y} = ?`);
-  if (k === 1) return card('lcm', 'List the multiples', `Count in ${bigger}s.`, `Does ${smaller} go into ${bigger}?`, 'The smallest number in both times tables: ?');
+  const lcm = (bigger * smaller) / gcd(x, y), k = lcm / bigger;
+  const both = `${bigger} × ${k} = ${lcm} and ${smaller} × ${lcm / smaller} = ${lcm}.`;
+  if (gcd(x, y) === 1 && k > 2) return withShow(card('lcm', 'Nothing in common: multiply', `${x} and ${y} share no factor except 1.`, `So the smallest number in both times tables is ${x} × ${y}.`, `${x} × ${y} = ?`), lcm, `${x} × ${y} = ${lcm}.`);
+  if (k === 1) return withShow(card('lcm', 'List the multiples', `Count in ${bigger}s.`, `Does ${smaller} go into ${bigger}?`, 'The smallest number in both times tables: ?'), lcm, `${smaller} goes into ${bigger}: ${bigger} ÷ ${smaller} = ${bigger / smaller}.`);
   const shown = Array.from({ length: Math.min(3, k - 1) }, (_, i) => bigger * (i + 1));
-  return card('lcm', 'List the multiples', `Count in ${bigger}s: ${shown.join(', ')}, …`, `Stop at the first number that is also in the ${smaller} times table.`, 'The smallest number in both times tables: ?');
+  return withShow(card('lcm', 'List the multiples', `Count in ${bigger}s: ${shown.join(', ')}, …`, `Stop at the first number that is also in the ${smaller} times table.`, 'The smallest number in both times tables: ?'), lcm, both);
 };
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
@@ -745,7 +881,8 @@ const estimate: Helper = (q) => {
   const dec = !Number.isInteger(a) ? a : b;
   const other = dec === a ? b : a;
   const r = dec >= 10 ? Math.round(dec / 10) * 10 : Math.round(dec);
-  return card('estimate', 'Round to something easy', `Round the tricky number first: ${show(dec)} is close to ${show(r)}.`, `Now do the easy multiplication with the rounded number.`, `${show(r)} × ${show(other)} = ?`);
+  return withShow(card('estimate', 'Round to something easy', `Round the tricky number first: ${show(dec)} is close to ${show(r)}.`, `Now do the easy multiplication with the rounded number.`, `${show(r)} × ${show(other)} = ?`),
+    r * other, `${show(r)} × ${show(other)} = ${show(r * other)}.`);
 };
 
 // ----------------------------------------------------------------
@@ -760,35 +897,49 @@ const tensOnesHelp: Helper = (q) => {
   let m = /^(\d+) = (\d+) tens? and \? ones$/.exec(text);
   if (m) {
     const n = Number(m[1]), t = Math.floor(n / 10), o = n % 10;
-    return card('place-value', 'Untie one ten', `${n} is ${t} tens and ${o === 1 ? '1 one' : `${o} ones`}.`, `Untie one ten: ${t} tens becomes ${t - 1 === 1 ? '1 ten' : `${t - 1} tens`}, and that ten turns into 10 ones.`, `Now there ${o === 1 ? 'is 1 one' : `are ${o} ones`} and 10 more ones. How many ones is that? ?`);
+    const given = Number(m[2]), ones = n - given * 10;
+    return withShow(card('place-value', 'Untie one ten', `${n} is ${t} tens and ${o === 1 ? '1 one' : `${o} ones`}.`, `Untie one ten: ${t} tens becomes ${t - 1 === 1 ? '1 ten' : `${t - 1} tens`}, and that ten turns into 10 ones.`, `Now there ${o === 1 ? 'is 1 one' : `are ${o} ones`} and 10 more ones. How many ones is that? ?`),
+      ones, `${tn(given)} is ${given * 10}, and ${n} − ${given * 10} = ${ones}.`);
   }
   m = /^(\d+) sticks = \? bundles of ten and (\d+) sticks?$/.exec(text);
   if (m) {
     const n = Number(m[1]), o = Number(m[2]);
-    return card('place-value', 'Bundles of ten', `Put the ${o === 1 ? 'loose stick' : `${o} loose sticks`} to one side: ${n} − ${o} = ${n - o}.`, `Count the rest in tens: 10, 20, 30...`, `How many tens make ${n - o}? ?`);
+    return withShow(card('place-value', 'Bundles of ten', `Put the ${o === 1 ? 'loose stick' : `${o} loose sticks`} to one side: ${n} − ${o} = ${n - o}.`, `Count the rest in tens: 10, 20, 30...`, `How many tens make ${n - o}? ?`),
+      (n - o) / 10, `${n - o} is ${tn((n - o) / 10)}.`);
   }
   m = /^(\d+) = \? (tens|hundreds)(.*)$/.exec(text);
   if (m) {
     const n = Number(m[1]), size = m[2] === 'tens' ? 10 : 100, big = Math.floor(n / size) * size;
     const rest = n - big;
-    return card('place-value', `Count the ${m[2]}`, ...(rest ? [`Take away the rest: ${n} − ${rest} = ${big}.`] : []), `Count in ${m[2]}: ${size}, ${size * 2}, ${size * 3}...`, `How many ${m[2]} make ${big}? ?`);
+    const others = [...m[3].matchAll(/(\d+) (hundreds?|tens?|ones?)/g)].reduce((t, x) => t + Number(x[1]) * (x[2].startsWith('h') ? 100 : x[2].startsWith('t') ? 10 : 1), 0);
+    const count = (n - others) / size;
+    const c = card('place-value', `Count the ${m[2]}`, ...(rest ? [`Take away the rest: ${n} − ${rest} = ${big}.`] : []), `Count in ${m[2]}: ${size}, ${size * 2}, ${size * 3}...`, `How many ${m[2]} make ${big}? ?`);
+    return Number.isInteger(count) ? withShow(c, count, `${n} − ${others} = ${n - others}.`, `${n - others} is ${count} ${m[2]}.`) : c;
   }
   m = /^(\d+) (tens?|hundreds?),?( .*)? = \?$/.exec(text);
   if (m) {
-    const places = [...text.matchAll(/(\d+) (hundreds?|tens?|ones?)/g)].map((x) => `${x[1]} ${x[2]}`);
-    return card('place-value', 'Put the places together', `Each place gets one digit: ${places.join(', ')}.`, 'Write the digits in order, biggest place first. A place with none gets a 0.', 'What number is it? ?');
+    const found = [...text.matchAll(/(\d+) (hundreds?|tens?|ones?)/g)];
+    const places = found.map((x) => `${x[1]} ${x[2]}`);
+    const vs = found.map((x) => Number(x[1]) * (x[2].startsWith('h') ? 100 : x[2].startsWith('t') ? 10 : 1));
+    const total = vs.reduce((t, x) => t + x, 0);
+    return withShow(card('place-value', 'Put the places together', `Each place gets one digit: ${places.join(', ')}.`, 'Write the digits in order, biggest place first. A place with none gets a 0.', 'What number is it? ?'),
+      total, `${places.map((pl, i) => `${pl} is ${vs[i]}`).join(', ')}.`, `${vs.join(' + ')} = ${total}.`);
   }
   const bundle = /^(\d+) ([+−]) 1 bundle of ten = \?$/.exec(text);
   m = /^(10|100) (more|less) than (\d+) = \?$/.exec(text);
   if (m || bundle) {
     const size = m ? Number(m[1]) : 10, more = m ? m[2] === 'more' : bundle![2] === '+', n = Number(m ? m[3] : bundle![1]);
     const place = size === 10 ? 'tens' : 'hundreds', have = Math.floor(n / size) % 10;
-    return card('place-value', `Only the ${place} change`, `${n} has ${have} ${have === 1 ? place.slice(0, -1) : place}.`, `${more ? 'One more' : 'One less'} ${size === 10 ? 'ten' : 'hundred'} makes how many ${place}? The other digits stay the same.`, 'What is the number now? ?');
+    const res = more ? n + size : n - size;
+    return withShow(card('place-value', `Only the ${place} change`, `${n} has ${have} ${have === 1 ? place.slice(0, -1) : place}.`, `${more ? 'One more' : 'One less'} ${size === 10 ? 'ten' : 'hundred'} makes how many ${place}? The other digits stay the same.`, 'What is the number now? ?'),
+      res, `${n} ${more ? '+' : '−'} ${size} = ${res}.`);
   }
   m = /^Nearest (ten|hundred) to (\d+) = \?$/.exec(text);
   if (m) {
     const size = m[1] === 'ten' ? 10 : 100, n = Number(m[2]), low = Math.floor(n / size) * size;
-    return card('rounding', `Which ${m[1]} is closer?`, `${n} is between ${low} and ${low + size}.`, `Halfway is ${low + size / 2}. Halfway or more rounds up, less rounds down.`, `Which ${m[1]} is ${n} nearest to? ?`);
+    const up = n - low >= size / 2;
+    return withShow(card('rounding', `Which ${m[1]} is closer?`, `${n} is between ${low} and ${low + size}.`, `Halfway is ${low + size / 2}. Halfway or more rounds up, less rounds down.`, `Which ${m[1]} is ${n} nearest to? ?`),
+      up ? low + size : low, `${n} is ${up ? 'halfway or more past' : 'less than halfway past'} ${low}, so it is nearest to ${up ? low + size : low}.`);
   }
   return null;
 };
@@ -804,10 +955,10 @@ const timesZeroOne: Helper = (q) => {
   if (p.length !== 5 || p[1] !== '×' || p[3] !== '=' || p[4] !== '?') return null;
   const a = num(p[0]), b = num(p[2]);
   if (a === null || b === null || !Number.isInteger(a) || !Number.isInteger(b)) return null;
-  if (b === 0 && a >= 2) return card('times-0', 'Lots of nothing', `${a} × 0 means ${a} lots of 0.`, 'Imagine ' + a + ' empty bags with nothing in them.', 'How many things is that altogether? ?');
-  if (a === 0 && b >= 2) return card('times-0', 'No lots at all', `0 × ${b} means 0 lots of ${b}.`, `You take no lots of ${b} at all.`, 'How many have you got? ?');
-  if (b === 1 && a >= 2) return card('times-1', 'One in every lot', `${a} × 1 means ${a} lots of 1.`, `Imagine ${a} bags with 1 sweet in each.`, 'How many sweets is that altogether? ?');
-  if (a === 1 && b >= 2) return card('times-1', 'Just one lot', `1 × ${b} means 1 lot of ${b}.`, `You have only one bag, with ${b} in it.`, 'How many is that altogether? ?');
+  if (b === 0 && a >= 2) return withShow(card('times-0', 'Lots of nothing', `${a} × 0 means ${a} lots of 0.`, 'Imagine ' + a + ' empty bags with nothing in them.', 'How many things is that altogether? ?'), 0, `${a} lots of 0 is 0.`);
+  if (a === 0 && b >= 2) return withShow(card('times-0', 'No lots at all', `0 × ${b} means 0 lots of ${b}.`, `You take no lots of ${b} at all.`, 'How many have you got? ?'), 0, `0 lots of ${b} is 0.`);
+  if (b === 1 && a >= 2) return withShow(card('times-1', 'One in every lot', `${a} × 1 means ${a} lots of 1.`, `Imagine ${a} bags with 1 sweet in each.`, 'How many sweets is that altogether? ?'), a, `${a} lots of 1 is ${a}.`);
+  if (a === 1 && b >= 2) return withShow(card('times-1', 'Just one lot', `1 × ${b} means 1 lot of ${b}.`, `You have only one bag, with ${b} in it.`, 'How many is that altogether? ?'), b, `1 lot of ${b} is ${b}.`);
   return null;
 };
 
@@ -822,7 +973,8 @@ const timesPattern: Helper = (q) => {
   if ((ratio !== 2 && ratio !== 3) || ns.some((n, i) => i > 0 && n !== ns[i - 1] * ratio)) return null;
   const last = ns[ns.length - 1];
   const how = ratio === 2 ? 'double' : 'triple';
-  return card('pattern-times', `Each number is ${ratio === 2 ? 'doubled' : 'times 3'}`, `Look at ${ns[0]} and ${ns[1]}: ${ns[1]} is ${how} ${ns[0]}.`, `Check ${ns[1]} and ${ns[2]}: ${ns[2]} is ${how} ${ns[1]} too.`, `The rule is ${ratio === 2 ? 'double' : 'times 3'} each time. ${ratio === 2 ? `Double ${last}` : `Work out ${last} × 3`}: ?`);
+  return withShow(card('pattern-times', `Each number is ${ratio === 2 ? 'doubled' : 'times 3'}`, `Look at ${ns[0]} and ${ns[1]}: ${ns[1]} is ${how} ${ns[0]}.`, `Check ${ns[1]} and ${ns[2]}: ${ns[2]} is ${how} ${ns[1]} too.`, `The rule is ${ratio === 2 ? 'double' : 'times 3'} each time. ${ratio === 2 ? `Double ${last}` : `Work out ${last} × 3`}: ?`),
+    last * ratio, `${ratio === 2 ? `Double ${last}` : `${last} × 3`} = ${last * ratio}.`);
 };
 
 /** 4000 + 50 + 2 = ?: each part has its own place, and an empty place needs a 0. */
@@ -836,7 +988,8 @@ const putTogether: Helper = (q) => {
   const places = ts.map((t) => zerosOf(t));
   if (places.some((e, i) => e > 3 || (i > 0 && e >= places[i - 1])) || ts[0] < 1000) return null;
   const list = ts.map((t, i) => `${t} in the ${PLACE4[places[i]]}`).join(', ');
-  return card('place-value', 'Each part has its own place', `Each part goes in its own place: ${list}.`, 'Which place has no part? It needs a 0.', 'Write the number, thousands first: ?');
+  const total = ts.reduce((t, x) => t + x, 0);
+  return withShow(card('place-value', 'Each part has its own place', `Each part goes in its own place: ${list}.`, 'Which place has no part? It needs a 0.', 'Write the number, thousands first: ?'), total, `${ts.join(' + ')} = ${total}.`);
 };
 
 /** 7050 = 7000 + ?: cover the part already written and read what is left. */
@@ -846,7 +999,7 @@ const splitRound: Helper = (q) => {
   const n = num(p[0]), a = num(p[2]);
   if (n === null || a === null || n < 1000 || n > 9999 || !/^[1-9]0{3}$|^[1-9]0{2}$/.test(String(a)) || a >= n) return null;
   const e = zerosOf(a);
-  return card('place-value', 'Cover the part you have', `${p[0]} has digits in the thousands, hundreds, tens and ones places.`, `${a} is the ${PLACE4[e]} part. Cover it up.`, 'What is left? What is that digit worth? ?');
+  return withShow(card('place-value', 'Cover the part you have', `${p[0]} has digits in the thousands, hundreds, tens and ones places.`, `${a} is the ${PLACE4[e]} part. Cover it up.`, 'What is left? What is that digit worth? ?'), n - a, `${n} − ${a} = ${n - a}.`);
 };
 
 /** 4200 − ? = 4100: only one place is different. */
@@ -858,7 +1011,7 @@ const takeRound: Helper = (q) => {
   const d = a - c;
   const e = [10, 100, 1000].find((u) => d % u === 0 && d / u <= 5 && a % u === 0);
   if (!e || d <= 0) return null;
-  return card('missing', 'Which place changed?', `${a} − ? = ${c}: start at ${a} and take some away to get to ${c}.`, `Only one place is different in ${a} and ${c}. Find it.`, 'How much was taken away from that place? ?');
+  return withShow(card('missing', 'Which place changed?', `${a} − ? = ${c}: start at ${a} and take some away to get to ${c}.`, `Only one place is different in ${a} and ${c}. Find it.`, 'How much was taken away from that place? ?'), d, `${a} − ${c} = ${d}.`);
 };
 
 /** ? = 42 with sums as the choices: work each choice out. */
@@ -868,7 +1021,12 @@ const whichSum: Helper = (q) => {
   if (p.length !== 3 || p[0] !== '?' || p[1] !== '=' || num(p[2]) === null || !labels || labels.length !== 4) return null;
   if (!labels.every((l) => /^\d+ [×+] \d+$/.test(l))) return null;
   const times = labels[0].includes('×');
-  return card('which-sum', 'Work out each choice', `Work out each choice on its own${times ? ', with your times tables' : ''}.`, `Cross out the ones that don't make ${p[2]}.`, 'Which choice is left? ?');
+  const target = num(p[2])!;
+  const vals = labels.map((l) => evaluate(l));
+  const right = labels.filter((_, i) => vals[i] === target);
+  const wrong = labels.map((l, i) => `${l} = ${show(vals[i] ?? 0)}, not ${p[2]}.`).filter((_, i) => vals[i] !== target);
+  const c = card('which-sum', 'Work out each choice', `Work out each choice${times ? ', with your times tables' : ''}.`, ...wrong, 'Which choice is left? ?');
+  return right.length === 1 ? withShow(c, right[0], `${right[0]} = ${p[2]}.`) : c;
 };
 
 const Y4_NUMBER_HELPERS: Helper[] = [timesZeroOne, timesPattern, putTogether, splitRound, takeRound, whichSum];

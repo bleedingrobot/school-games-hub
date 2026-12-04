@@ -580,6 +580,10 @@ export function QuestionModal({
     [question, known],
   );
   const card = cards[0] ?? null;
+  // "Show me" (James, 4 Dec 2026): a pupil still stuck after the steps can see the working finished, with the answer.
+  // Help me was already opened, so the answer doesn't count either way. The first card's ending that has one.
+  const showMe = cards.find((c) => c.show?.length)?.show ?? null;
+  const [showing, setShowing] = useState(false);
   // Help me was opened on this question (H1): the answer then doesn't count. Holds the call telling the database, so the
   // answer waits for it.
   const helped = useRef<{ id: ShownQuestion['id']; sent: Promise<void> } | null>(null);
@@ -610,6 +614,7 @@ export function QuestionModal({
     setTrouble('');
     setHint(null);
     setHelpOpen(false);
+    setShowing(false);
     shownAt.current = performance.now();
     if (!inline) box.current?.focus({ preventScroll: true });
   }, [question.id, inline]);
@@ -911,6 +916,23 @@ export function QuestionModal({
                   </ol>
                 </div>
               ))}
+            {helpOpen && showMe && !result && (showing ? (
+              <div className="help-card help-card--show" aria-live="polite">
+                <p className="help-card__title">
+                  {helpVoice && (
+                    <button type="button" className="help-card__hear" onClick={() => sayHelp(showMe.join(' '))} aria-label="Hear how it ends">
+                      🔊
+                    </button>
+                  )}
+                  Here is how it ends
+                </p>
+                {showMe.map((line, i) => <p key={i} className="help-card__line">{line}</p>)}
+              </div>
+            ) : (
+              <button type="button" className="question__hintbtn help-card__showbtn" onClick={() => setShowing(true)}>
+                Still stuck? Show me
+              </button>
+            ))}
             {helpOpen && help && !(help === 'units' && picture?.kind === 'unit-ladder') && (help === 'angles' ? <AngleNames hideRanges={clueQuestion} /> : help === 'remainder' ? <RemainderHelp parts={question.parts} /> : help === 'axes' ? <AxisHelp /> : help === 'fractions' ? <FractionHelp parts={question.parts} /> : help === 'hours' ? <HoursHelp parts={question.parts} /> : help === 'units' ? <UnitHelp parts={question.parts} /> : help === 'turns' ? <TurnHelp parts={question.parts} /> : <SymbolHelp shown={[...question.parts, question.prompt ?? '', ...(question.choiceLabels ?? [])].join(' ')} />)}
           </div>
         )}

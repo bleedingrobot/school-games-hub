@@ -83,3 +83,16 @@ tab shows help use), rule-junior (junior games build their own, read aloud).
 - H3 Early facts + tables. H4 place value, rounding, number. H5 fractions, decimals, percent. H6 measure, time, shape,
   chance. H7 Year 7-8. H8 junior games (one PR per game). H9 teacher Progress tab help counts.
 - New ladder skills (the Year 4 build) come with their help from the start.
+
+## Show me (James, 4 Dec 2026)
+
+Review doc: https://claude.ai/artifact/XEC3EVmAB7D9FACy5KwgyU. James: help may give the answer away for a pupil who is
+stuck (Help me already stops the answer counting).
+
+- Every card has `show`: the working finished with the real numbers, ending exactly `answerLine(answer)`
+  ("The answer is 56.", `shared/maths/help/showMe.ts`). Helpers work it out from what the question shows, because a
+  game's server keeps the answer secret. `help.test.ts` checks every ladder question has one and that it is right.
+- QuestionModal shows "Still stuck? Show me" under the cards; tapping it shows the first card's `show` (read aloud for
+  Years 1-3). The steps themselves still end on "?".
+- Steps were made fuller where they skipped the hard part (number patterns name the jump, bonds to 100, times with
+  zeros, test-each-choice, comparing, doubling big numbers, simplifying, unit changes, rounding, clocks, signs).
