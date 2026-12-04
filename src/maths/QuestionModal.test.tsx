@@ -5,7 +5,7 @@ import { } from '../../shared/maths/banded';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
 import { } from '../../shared/space/random';
 import { } from '../../shared/maths/skillPacks/generated';
-import { inSentence, QuestionModal } from './QuestionModal';
+import { friendlyParts, inSentence, QuestionModal } from './QuestionModal';
 import { setHelpSink } from './questionLog';
 import { choiceLines, helpChunks, questionLine, sayAloud } from './readAloud';
 import { setFeedbackSink } from './questionFeedback';
@@ -57,6 +57,10 @@ describe('question box', () => {
     }
     // A lone "a" between words is the word, not algebra (James, 3 Dec 2026: "Untie a bundle").
     expect([inSentence(['Untie', 'a', 'bundle'], 1), inSentence(['3a', '+', 'a', '=', '?a'], 2), inSentence(['A', '=', '?'], 0)]).toEqual([true, false, false]);
+    // Years 1-3 review (4 Dec 2026): a word label "= ?" is shown as a sentence; sums keep their equals sign.
+    expect([['Biggest', '=', '?'], ['eighteen', '=', '?'], ['Birds', 'now', '=', '?'], ['Share 12 between 2', '=', '?'], ['How many 5s in 20', '=', '?'], ['3 groups of 2', '=', '?'], ['7', '+', '8', '=', '?'], ['½', '=', '?']].map((p) => friendlyParts(p).join(' '))).toEqual(
+      ['The biggest is ?', 'eighteen is ?', 'Birds now: ?', 'Share 12 between 2. Each gets ?', 'How many 5s in 20? ?', '3 groups of 2 = ?', '7 + 8 = ?', '½ = ?'],
+    );
     const user = userEvent.setup();
     const { onSubmit, onDone } = setup();
     expect(screen.getByRole('button', { name: 'Check my answer' })).toBeDisabled();

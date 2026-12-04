@@ -485,7 +485,8 @@
   row-gap: 0.15em;
 }
 .question__word {
-  font-size: 0.42em;
+  /* Never below 18px: on phones 0.42em came out at 9px, too small for a 6 year old to read (Years 1-3 review, 4 Dec 2026). */
+  font-size: max(0.42em, 18px);
   font-weight: 800;
   color: var(--q-soft);
 }
@@ -496,7 +497,7 @@
   gap: 0.18em;
 }
 .question__unit {
-  font-size: 0.55em;
+  font-size: max(0.55em, 18px);
   font-weight: 800;
   color: var(--q-soft);
 }
