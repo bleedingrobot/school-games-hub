@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
+import { ALL_BUBBLES, CHARMS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
   advance,
   bookCount,
@@ -16,6 +16,10 @@ import {
   rollRare,
   applyActions,
   bulkCost,
+  chanceCharm,
+  magicCap,
+  rushSeconds,
+  specialAt,
   burstSeconds,
   doublings,
   canOpenNewShop,
@@ -221,5 +225,15 @@ describe('Potion Shop rules', () => {
     expect(rushed.rushUntil - rushed.rushFrom).toBe(60_000);
     expect(advance(rushed, T0 + 120_000).coins).toBeCloseTo(speed(shop) * RUSH_TIMES * 60);
     expect(streakPrize(shop, 10)).toBeCloseTo(2 * streakPrize(shop, 5));
+    // Bubble charms (docs/plans/potion-bubbles/CHARMS.md): finds add up, a shiny counts 3, chance charms stop at 2x.
+    const finds = (tier: number, n: number, shiny = 0) => ({ found: RARE_BUBBLES.map((_, i) => (i === tier ? n : 0)), shiny: ALL_BUBBLES.map((_, i) => (i === tier ? shiny : 0)) });
+    expect(speed({ ...shop, ...finds(0, 10, 1) }) / speed(shop)).toBeCloseTo(1 + 0.002 * 12);
+    const tierOf = (kind: string) => CHARMS.findIndex((c) => c.kind === kind);
+    expect([chanceCharm(finds(tierOf('crazy'), 4), 'crazy'), chanceCharm(finds(tierOf('crazy'), 100), 'crazy'), chanceCharm(finds(tierOf('crazy'), 100), 'lucky')]).toEqual([1.2, 2, 1]);
+    expect([magicCap(finds(tierOf('magic'), 2)), rushSeconds(finds(tierOf('rush'), 1))]).toEqual([MAGIC_CAP + 120, 33]);
+    expect(wizardPrize({ ...shop, ...finds(tierOf('wizard'), 2) })).toBeCloseTo(wizardPrize(shop) * 1.5);
+    const lucky = (boost: number) => Array.from({ length: 20_000 }, (_, k) => specialAt('seed', 'lucky', k, boost)).filter(Boolean).length;
+    expect(lucky(2) / lucky(1)).toBeGreaterThan(1.8);
+    expect(Array.from({ length: 20_000 }, (_, k) => rareTier('seed', k, 2)).filter((t) => t >= 0).length / seen).toBeGreaterThan(1.8);
   });
 });

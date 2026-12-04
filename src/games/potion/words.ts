@@ -2,8 +2,8 @@
  * Potion Shop's words for pupils (docs/POTION-PLAN.md section 5): the guided first go, the next-step line and the
  * status lines. Fixed lines here are read aloud by Bella (voiceLines.ts); lines with numbers in them are only shown.
  */
-import { MAKERS, MAGIC_PER_RIGHT, RECIPE_X } from '../../../shared/potion/config';
-import { coinWords, timeWords, type NextStep } from '../../../shared/potion/engine';
+import { CHARMS, MAKERS, MAGIC_PER_RIGHT, RECIPE_X } from '../../../shared/potion/config';
+import { charmFinds, charmSum, coinWords, timeWords, type CharmShop, type NextStep } from '../../../shared/potion/engine';
 
 /** Pip the shop cat's guided first go: one thing lit up at a time. `until` is checked against the shop. */
 export const GUIDE = [
@@ -88,3 +88,34 @@ export const SAY_STREAK = 'What a streak! Pop the streak bubble!';
 
 /** Bella, when a shiny bubble is popped. */
 export const SAY_SHINY = 'Wow, a shiny bubble! Its prize is three times as big!';
+
+/** A share as a percent: 0.154 as "15.4%", 2 as "200%". */
+const pct = (x: number): string => `${Math.round(x * 1000) / 10}%`;
+
+/** What a rare bubble's charm does for each find, and what it adds up to for this shop (docs/plans/potion-bubbles/CHARMS.md). */
+export function charmWords(shop: CharmShop, tier: number): { each: string; now: string } | null {
+  const c = CHARMS[tier];
+  if (!c) return null;
+  const total = c.each * charmFinds(shop, tier);
+  switch (c.kind) {
+    case 'shop':
+      return { each: `every maker +${pct(c.each)} each`, now: `+${pct(total)}` };
+    case 'newMakers':
+      return { each: `moon breweries and galaxy cauldrons +${pct(c.each)} each`, now: `+${pct(total)}` };
+    case 'crazy':
+      return { each: `crazy bubbles ${pct(c.each)} more often each`, now: `+${pct(total)}` };
+    case 'lucky':
+      return { each: `lucky bubbles ${pct(c.each)} more often each`, now: `+${pct(total)}` };
+    case 'rare':
+      return { each: `rare bubbles ${pct(c.each)} more often each`, now: `+${pct(total)}` };
+    case 'wizard':
+      return { each: `the wizard's prize +${pct(c.each)} each`, now: `+${pct(total)}` };
+    case 'rush':
+      return { each: `rush bubbles last ${c.each} s longer each`, now: `+${total} s` };
+    case 'magic':
+      return { each: `magic holds ${c.each / 60} minute more each`, now: `+${total / 60} min` };
+  }
+}
+
+/** The whole shop's charm bonus as words: "+15.4%". */
+export const shopCharmWords = (shop: CharmShop): string => `+${pct(charmSum(shop, 'shop'))}`;

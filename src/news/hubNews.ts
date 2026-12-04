@@ -84,6 +84,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'diamond',
   },
   {
+    id: 'potion-charms-2026-12-05',
+    date: '2026-12-05',
+    emoji: '🔮',
+    title: 'Potion Shop: Bubble charms',
+    text: 'Every rare bubble you find now makes your shop faster for good. See your Bubble Book!',
+    game: 'potion',
+  },
+  {
     id: 'potion-late-game-2026-12-05',
     date: '2026-12-05',
     emoji: '🌠',
