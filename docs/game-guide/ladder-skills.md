@@ -113,6 +113,10 @@ James's rule (4 Dec 2026): help may give the answer away to a stuck pupil, becau
   bead string, counters in pairs, fraction wall, teaching clock, calendar, measuring tools) is drawn inside a Help me card
   (`HelpCard.material`, rules in `shared/maths/help/materials.ts`, drawn by `src/maths/MaterialPicture.tsx`). A new Year 1-3
   type that fits one adds it, and a line in the MATERIALS list in `help.test.ts`.
+- **Materials (Years 4-6):** Base 10 to thousand cubes, place value counters, decimal squares, fraction wall for adding,
+  rounding line, time line, protractor, cube layers, levelling towers, metre stick / ruler / scales / jug, month calendar,
+  numbered shape sides, place value slide. Rules in `shared/maths/help/materials456.ts` (tried after the Years 1-3 rules;
+  with a figure only protractor, time line and layers). Same rules: the question's numbers, the slot asked for shows '?'.
 - `help.test.ts` fails for a key with no card or no correct Show me; the question sheet prints each card's Show me.
 
 ### 5. Read the question sheet

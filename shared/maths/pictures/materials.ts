@@ -10,7 +10,8 @@
 import type { Picture } from './types';
 
 /** How many of each Base 10 block. */
-export interface Blocks { h?: number; t?: number; o?: number }
+/** How many of each Base 10 block; `th` are thousand cubes (Years 4-6 review, 5 Dec 2026). */
+export interface Blocks { th?: number; h?: number; t?: number; o?: number }
 
 export type Material =
   /**
@@ -40,7 +41,26 @@ export type Material =
   /** A class calendar strip (the days of the week, or the months with NZ seasons): `from` lit, an arrow `steps` along. */
   | { kind: 'calendar'; cells: string[]; from: number; steps?: number; seasons?: boolean }
   /** A measuring tool to compare with: a 30 cm ruler, kitchen scales to 1 kg, a 1 L jug. */
-  | { kind: 'measure'; tool: 'ruler' | 'scales' | 'jug' }
+  | { kind: 'measure'; tool: 'ruler' | 'scales' | 'jug' | 'metre' }
+  /**
+   * Place value counters on a chart (Years 4-6): one column per heading, `counts` counters in each. `change` is one counter
+   * arriving (+1) or leaving (−1) a column, with its value written on it.
+   */
+  | { kind: 'counters'; headings: string[]; counts: number[]; change?: { col: number; by: 1 | -1; label: string } }
+  /** Decimal squares: each item a tenths strip or hundredths square (`hundredths` shaded), with any whole squares first. */
+  | { kind: 'decimals'; items: { label: string; wholes: number; hundredths: number }[]; tenthsOnly?: boolean }
+  /** A protractor with an angle drawn from 0 (`full` is a whole-turn protractor). `label` goes in the angle ('?' or '40°'); `rest` in the part to 180°. */
+  | { kind: 'protractor'; deg: number; full?: boolean; label: string; rest?: string }
+  /** A box pulled apart into layers of cubes: `l` by `w` on each layer, `h` layers. */
+  | { kind: 'layers'; l: number; w: number; h: number }
+  /** Cube towers made fair for the mean: `values` before, and the moves that even them out. */
+  | { kind: 'level'; values: number[] }
+  /** A month calendar: `weeks` rows of 7 days, each row bracketed "1 week", "2 weeks" … */
+  | { kind: 'month'; weeks: number }
+  /** A shape with each side numbered, its name under it with the number clue in bold. */
+  | { kind: 'sides'; sides: number; name: string; clue: string }
+  /** A place value chart with the digits sliding `by` columns left (×) or right (÷); where they land shows '?'. */
+  | { kind: 'slide'; headings: string[]; digits: string[]; by: number; dir: 'left' | 'right' }
   /** One of the question pictures (a number line for estimating). */
   | { kind: 'picture'; picture: Picture };
 

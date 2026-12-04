@@ -69,7 +69,7 @@ change. The y4-y6 oracles read the perimeter shape from the prompt now, and the 
 | elapsed | 5 | 4 | 3 → 5 | 4 → 5 | #5, #15; M6 |
 | perimeter | 2 → 5 | 5 | 5 | 3 → 5 | #8, #12 |
 | compass-4 | 5 | 5 | 5 | 5 | |
-| clock-read, clock-minute | 5 | 5 | 5 | 5 | minute ring (#1210) could join (M13) |
+| clock-read, clock-minute | 5 | 5 | 5 | 5 | clock pictures |
 | time-past-to | 3 → 5 | 4 | 5 | 5 | #9 |
 | add-hundredths | 5 | 3 | 4 → 5 | 5 | #12; decimal squares (M3) |
 | money-y5 | 5 | 5 | 4 → 5 | 2 → 5 | #3, #4 |
@@ -85,6 +85,23 @@ change. The y4-y6 oracles read the perimeter shape from the prompt now, and the 
 | mean-range-y6 | 3 → 5 | 4 | 5 | 5 | #7; levelling towers (M9) |
 | pattern-decimal | 5 | 3 | 5 | 5 | no picture: decimal squares or a decimal line (M3) |
 | true-false-y6 | 5 | 5 | 5 | 3 → 5 | #6 |
+
+## Materials M1-M13 (built 5 Dec 2026 NZ)
+
+James: "Do all thirteen". Rules in `shared/maths/help/materials456.ts`, drawings in `src/maths/MaterialPicture.tsx`,
+guard lines in the MATERIALS list in `shared/maths/help/help.test.ts`.
+
+- M1 Base 10 to thousands: cnt4 (own card, one block added or crossed out), open4:sub (own card, blocks crossed out),
+  pv4:make and other 4-digit "a + b + c = ?", doubling/halving 100-999.
+- M2 place value counters: cnt5 (own card, one 10 000 / 100 000 counter in or out).
+- M3 decimal squares: tc4 (tenths strips), hund5 (hundred squares).
+- M4 fraction wall: fa4, fa6 (a third strip for the changed bottom).
+- M5 rounding line: huge, cash5:near (own card "Which end is it nearer?").
+- M6 time line: elap, pt4:to (jump to the o'clock, then on).
+- M7 protractor: ang5 (half or whole protractor), ang6:line (known angle and '?' to 180°). Turns keep the clock-hand card.
+- M8 cube layers: area6:box (own card). M9 levelling towers: mr6:mean (own card).
+- M10 measuring tools: mix4, mmkm5, m6 (metre stick for m/cm, ruler for cm/mm, jug, scales).
+- M11 month calendar: days4:weeks. M12 numbered sides: poly4:sides. M13 place value slide: thou (× and ÷ 1000).
 
 ## Left as they are (and why)
 

@@ -138,6 +138,10 @@ it('gives every ladder question a help card that teaches without giving the answ
       'odd2:which': 'pairs', 'oe3:even': 'pairs', 'fcmp2:unit': 'wall', 'fcmp2:same': 'wall', 'fcmp2:half': 'wall', 'hw3:half': 'wall', 'fname2:word': 'wall',
       'clk2:say': 'clock-ring', 'day1:after': 'calendar', 'day1:tomorrow': 'calendar', 'mon2:after': 'calendar', 'mon2:nth': 'calendar', 'mon2:season': 'calendar',
       'un3:length': 'measure', 'un3:mass': 'measure', 'un3:capacity': 'measure',
+      // Years 4-6 (M1-M13, 5 Dec 2026)
+      'cnt4:more': 'blocks', 'open4:sub': 'blocks', 'cnt5:more': 'counters', 'tc4:biggest': 'decimals', 'fa4:add': 'wall', 'huge:tenk': 'picture',
+      'elap:gap': 'jumps', 'ang5:size': 'protractor', 'area6:box': 'layers', 'mr6:mean': 'level', 'mix4:cm': 'measure', 'days4:weeks': 'month',
+      'poly4:sides': 'sides', 'thou:times': 'slide',
     };
     const missing: string[] = [];
     for (const [key, kind] of Object.entries(MATERIALS)) {
