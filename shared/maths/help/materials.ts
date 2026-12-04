@@ -9,6 +9,7 @@ import type { Blocks, Material } from '../pictures/materials';
 import { num, sum, type Sum } from './read';
 import { answerLine } from './showMe';
 import type { HelpCard, HelpQuestion } from './types';
+import { materialFor456 } from './materials456';
 
 export interface MaterialHelp {
   material: Material;
@@ -487,7 +488,7 @@ function measure(q: HelpQuestion): MaterialHelp | null {
 
 /** The material for a question, most specific first. Null when none fits. */
 export function materialFor(q: HelpQuestion): MaterialHelp | null {
-  if (q.figure) return null;
+  if (q.figure) return materialFor456(q, true);
   const s = sum(q);
   const rules: (() => MaterialHelp | null)[] = [
     () => sticks(q),
@@ -507,6 +508,7 @@ export function materialFor(q: HelpQuestion): MaterialHelp | null {
     () => clockRing(q),
     () => calendar(q),
     () => measure(q),
+    () => materialFor456(q),
   ];
   for (const rule of rules) {
     try {

@@ -78,19 +78,41 @@ function Cube({ x, y, s, tone }: { x: number; y: number; s: number; tone: Tone }
   );
 }
 
+/** A thousand cube: a flat face with a top and a side going back, so it reads as a solid block of 1000. */
+function BigCube({ x, y, s, tone }: { x: number; y: number; s: number; tone: Tone }) {
+  const side = s * 10;
+  const d = s * 3;
+  const grid: string[] = [];
+  for (let i = 1; i < 10; i++) grid.push(`M${x} ${y + d + i * s}h${side}M${x + i * s} ${y + d}v${side}`);
+  return (
+    <g>
+      <path d={`M${x} ${y + d}l${d} ${-d}h${side}l${-d} ${d}z`} fill={tone === 'add' ? '#a9c9f6' : WOOD_LIGHT} stroke={edgeOf(tone)} strokeWidth={1} />
+      <path d={`M${x + side} ${y + d}l${d} ${-d}v${side}l${-d} ${d}z`} fill={tone === 'add' ? BLUE_EDGE : '#d9ab5e'} stroke={edgeOf(tone)} strokeWidth={1} />
+      <rect x={x} y={y + d} width={side} height={side} fill={fillOf(tone)} stroke={edgeOf(tone)} strokeWidth={1.3} />
+      <path d={grid.join('')} stroke={edgeOf(tone)} strokeWidth={0.4} />
+      {tone === 'cross' && <Cross x={x + 3} y={y + d + 3} w={side - 6} h={side - 6} />}
+    </g>
+  );
+}
+
 /** One group of blocks laid out left to right: flats (in rows of 5), rods, then cubes in a column of pairs. */
-function layout(b: Blocks, s: number, tones: { h: Tone[]; t: Tone[]; o: Tone[] }, x0: number) {
+function layout(b: Blocks, s: number, tones: { th?: Tone[]; h: Tone[]; t: Tone[]; o: Tone[] }, x0: number) {
   const out: ReactNode[] = [];
   let x = x0;
   const flatW = s * 10;
+  const th = b.th ?? 0;
+  const cubeW = flatW + s * 3 + 4;
+  for (let i = 0; i < th; i++) out.push(<BigCube key={`th${i}`} x={x + (i % 5) * cubeW} y={6 + Math.floor(i / 5) * (cubeW + 2)} s={s} tone={tones.th?.[i] ?? 'wood'} />);
+  if (th) x += Math.min(th, 5) * cubeW + 6;
   const h = b.h ?? 0;
-  const flatRows = Math.ceil(h / 5);
+  const perRow = th ? 3 : 5;
+  const flatRows = Math.ceil(h / perRow);
   for (let i = 0; i < h; i++) {
-    const col = i % 5;
-    const row = Math.floor(i / 5);
+    const col = i % perRow;
+    const row = Math.floor(i / perRow);
     out.push(<Flat key={`h${i}`} x={x + col * (flatW + 4)} y={6 + row * (flatW + 4)} s={s} tone={tones.h[i]} />);
   }
-  if (h) x += Math.min(h, 5) * (flatW + 4) + 6;
+  if (h) x += Math.min(h, perRow) * (flatW + 4) + 6;
   const t = b.t ?? 0;
   for (let i = 0; i < t; i++) out.push(<Rod key={`t${i}`} x={x + i * (s + 4)} y={6} s={s} tone={tones.t[i]} />);
   if (t) x += t * (s + 4) + 6;
@@ -98,18 +120,19 @@ function layout(b: Blocks, s: number, tones: { h: Tone[]; t: Tone[]; o: Tone[] }
   const bottom = 6 + s * 10;
   for (let i = 0; i < o; i++) out.push(<Cube key={`o${i}`} x={x + (i % 2) * (s + 3)} y={bottom - (Math.floor(i / 2) + 1) * (s + 3) + 3} s={s} tone={tones.o[i]} />);
   if (o) x += 2 * (s + 3);
-  return { nodes: out, x, h: Math.max(flatRows * (flatW + 4) + 2, s * 10 + 12) };
+  return { nodes: out, x, h: Math.max(flatRows * (flatW + 4) + 2, s * 10 + 12, Math.ceil(th / 5) * (cubeW + 2) + 8) };
 }
 
 function BlocksPic({ m }: { m: Extract<Material, { kind: 'blocks' }> }) {
-  const big = (m.set.h ?? 0) + (m.add?.h ?? 0) + (m.empty?.h ?? 0);
+  const big = (m.set.h ?? 0) + (m.add?.h ?? 0) + (m.empty?.h ?? 0) + 2 * ((m.set.th ?? 0) + (m.add?.th ?? 0));
   const s = big > 5 ? 5 : big > 2 ? 6.5 : big ? 8 : 11;
   const tone = (n: number, cross = 0, from: Tone = 'wood'): Tone[] => Array.from({ length: n }, (_, i) => (i >= n - cross ? 'cross' : from));
   const set = m.set;
   const main = layout(
-    { h: (set.h ?? 0) + (m.empty?.h ?? 0), t: (set.t ?? 0) + (m.empty?.t ?? 0), o: set.o },
+    { th: set.th, h: (set.h ?? 0) + (m.empty?.h ?? 0), t: (set.t ?? 0) + (m.empty?.t ?? 0), o: set.o },
     s,
     {
+      th: tone(set.th ?? 0, m.cross?.th ?? 0),
       h: [...tone(set.h ?? 0, m.cross?.h ?? 0), ...tone(m.empty?.h ?? 0, 0, 'empty')],
       t: [...tone(set.t ?? 0, m.cross?.t ?? 0), ...tone(m.empty?.t ?? 0, 0, 'empty')],
       o: tone(set.o ?? 0, m.cross?.o ?? 0),
@@ -121,12 +144,12 @@ function BlocksPic({ m }: { m: Extract<Material, { kind: 'blocks' }> }) {
   let h = main.h;
   if (m.add) {
     const plusX = w + 4;
-    const more = layout(m.add, s, { h: tone(m.add.h ?? 0, 0, 'add'), t: tone(m.add.t ?? 0, 0, 'add'), o: tone(m.add.o ?? 0, 0, 'add') }, plusX + 22);
+    const more = layout(m.add, s, { th: tone(m.add.th ?? 0, 0, 'add'), h: tone(m.add.h ?? 0, 0, 'add'), t: tone(m.add.t ?? 0, 0, 'add'), o: tone(m.add.o ?? 0, 0, 'add') }, plusX + 22);
     nodes = [...nodes, <T key="plus" x={plusX + 9} y={6 + s * 5 + 8} size={22}>+</T>, ...more.nodes];
     w = more.x;
     h = Math.max(h, more.h);
   }
-  const words = (b: Blocks) => [b.h ? plural(b.h, 'hundreds flat') : '', b.t ? plural(b.t, 'tens rod') : '', b.o ? plural(b.o, 'ones cube') : ''].filter(Boolean).join(', ');
+  const words = (b: Blocks) => [b.th ? plural(b.th, 'thousands cube') : '', b.h ? plural(b.h, 'hundreds flat') : '', b.t ? plural(b.t, 'tens rod') : '', b.o ? plural(b.o, 'ones cube') : ''].filter(Boolean).join(', ');
   const label = `Base 10 blocks: ${words(set) || 'none'}${m.add ? `, add ${words(m.add)}` : ''}${m.cross ? `, ${words(m.cross)} crossed out` : ''}${m.empty ? `, ${words(m.empty)} still empty` : ''}`;
   return (
     <Mat w={w + 6} h={h + 6} label={label}>
@@ -548,6 +571,21 @@ function MeasurePic({ m }: { m: Extract<Material, { kind: 'measure' }> }) {
       </Mat>
     );
   }
+  if (m.tool === 'metre') {
+    const ticks: ReactNode[] = [];
+    for (let i = 0; i <= 100; i += 5) {
+      const x = 14 + i * 3.1;
+      ticks.push(<path key={i} d={`M${x} 40V${i % 10 ? 48 : 56}`} stroke="#333" />);
+      if (i % 10 === 0) ticks.push(<T key={`n${i}`} x={x} y={72} size={i === 100 ? 9 : 10}>{i}</T>);
+    }
+    return (
+      <Mat w={340} h={86} label="A metre stick marked from 0 to 100 centimetres">
+        <rect x={6} y={40} width={326} height={40} rx={3} fill="#f2e2c4" stroke="#a88650" />
+        {ticks}
+        <T x={326} y={32} size={13} anchor="end">1 m = 100 cm</T>
+      </Mat>
+    );
+  }
   if (m.tool === 'scales') {
     const c = 90;
     const marks: ReactNode[] = [];
@@ -587,6 +625,312 @@ function MeasurePic({ m }: { m: Extract<Material, { kind: 'measure' }> }) {
   );
 }
 
+// ---------- Years 4-6 materials (Years 4-6 review, 5 Dec 2026 NZ: James "Do all thirteen") ----------
+
+const COUNTER_COLOURS = ['#2e9e58', '#2f6fd6', '#e0483e', '#8e5cd9', '#f08a24', '#1f9fb0'];
+
+/** M2 place value counters: a chart of columns with counters, one arriving (blue ring) or leaving (crossed out). */
+function CountersPic({ m }: { m: Extract<Material, { kind: 'counters' }> }) {
+  const cw = 58;
+  const n = m.headings.length;
+  const top = 30;
+  const H = top + 5 * 20 + 34;
+  const nodes: ReactNode[] = [];
+  m.headings.forEach((head, i) => {
+    const x = 6 + i * cw;
+    const colour = COUNTER_COLOURS[(n - 1 - i) % COUNTER_COLOURS.length];
+    nodes.push(<rect key={`c${i}`} x={x} y={4} width={cw - 4} height={H - 8} rx={6} fill={i === m.change?.col ? '#fff7d6' : '#f6f8fc'} stroke="#d7dbe2" />);
+    nodes.push(<T key={`h${i}`} x={x + (cw - 4) / 2} y={22} size={head.length > 6 ? 11 : 13} fill={colour}>{head}</T>);
+    const count = m.counts[i] + (m.change?.col === i && m.change.by > 0 ? 1 : 0);
+    for (let k = 0; k < count; k++) {
+      const cx = x + 15 + (k % 2) * 24;
+      const cy = top + 10 + Math.floor(k / 2) * 20;
+      const isNew = m.change?.col === i && m.change.by > 0 && k === count - 1;
+      const gone = m.change?.col === i && m.change.by < 0 && k === count - 1;
+      nodes.push(
+        <g key={`k${i}-${k}`}>
+          <circle cx={cx} cy={cy} r={8.5} fill={isNew ? BLUE : colour} stroke={isNew ? BLUE_EDGE : '#333'} strokeWidth={isNew ? 2.5 : 0.8} />
+          {gone && <Cross x={cx - 8} y={cy - 8} w={16} h={16} />}
+        </g>,
+      );
+    }
+    nodes.push(<T key={`d${i}`} x={x + (cw - 4) / 2} y={H - 12} size={16}>{i === m.change?.col ? '?' : m.counts[i]}</T>);
+  });
+  const ch = m.change;
+  const label = `Place value counters: ${m.headings.map((h, i) => `${m.counts[i]} in the ${h}`).join(', ')}${ch ? `; one ${ch.label} counter ${ch.by > 0 ? 'added' : 'taken away'}` : ''}`;
+  return (
+    <Mat w={12 + n * cw} h={H} max={340} label={label}>
+      {nodes}
+    </Mat>
+  );
+}
+
+/** M3 decimal squares: a hundred square (or tenths strip) per number, its hundredths shaded, whole squares first. */
+function DecimalsPic({ m }: { m: Extract<Material, { kind: 'decimals' }> }) {
+  const s = 7;
+  const side = s * 10;
+  const nodes: ReactNode[] = [];
+  let x = 8;
+  const square = (key: string, x0: number, shaded: number, colour: string) => {
+    const cells: ReactNode[] = [];
+    if (m.tenthsOnly) {
+      for (let k = 0; k < 10; k++) cells.push(<rect key={k} x={x0 + k * s} y={28} width={s} height={side} fill={k < shaded / 10 ? colour : '#fff'} stroke="#7d8896" strokeWidth={0.7} />);
+    } else {
+      for (let k = 0; k < 100; k++) {
+        const col = Math.floor(k / 10);
+        const row = k % 10;
+        cells.push(<rect key={k} x={x0 + col * s} y={28 + row * s} width={s} height={s} fill={k < shaded ? colour : '#fff'} stroke="#9aa3ad" strokeWidth={0.4} />);
+      }
+    }
+    return (
+      <g key={key}>
+        {cells}
+        <rect x={x0} y={28} width={side} height={side} fill="none" stroke="#33404f" strokeWidth={1.4} />
+      </g>
+    );
+  };
+  m.items.forEach((it, i) => {
+    const colour = COUNTER_COLOURS[i % COUNTER_COLOURS.length];
+    const start = x;
+    for (let w = 0; w < it.wholes; w++) {
+      nodes.push(square(`w${i}-${w}`, x, 100, colour));
+      x += side + 4;
+    }
+    nodes.push(square(`p${i}`, x, it.hundredths, colour));
+    x += side;
+    nodes.push(<T key={`l${i}`} x={(start + x) / 2} y={18} size={15} fill={colour}>{it.label}</T>);
+    x += 16;
+  });
+  const label = `Decimal squares${m.tenthsOnly ? ' in tenths' : ' in hundredths'}: ${m.items.map((it) => `${it.label} is ${it.wholes ? `${plural(it.wholes, 'whole square')} and ` : ''}${m.tenthsOnly ? plural(it.hundredths / 10, 'tenth') : plural(it.hundredths, 'hundredth')} shaded`).join(', ')}`;
+  return (
+    <Mat w={x - 8} h={28 + side + 8} max={340} label={label}>
+      {nodes}
+    </Mat>
+  );
+}
+
+/** M7 a protractor: 0 on the right, the angle shaded from 0 with its label; `rest` shades the part up to 180°. */
+function ProtractorPic({ m }: { m: Extract<Material, { kind: 'protractor' }> }) {
+  const r = 96;
+  const c = { x: 120, y: m.full ? 120 : 112 };
+  const at = (deg: number, len: number) => ({ x: c.x + Math.cos((deg * Math.PI) / 180) * len, y: c.y - Math.sin((deg * Math.PI) / 180) * len });
+  const ticks: ReactNode[] = [];
+  const max = m.full ? 360 : 180;
+  for (let d = 0; d <= max; d += 10) {
+    if (m.full && d === 360) break;
+    const a = at(d, r);
+    const b = at(d, d % 30 ? r - 7 : r - 12);
+    ticks.push(<path key={d} d={`M${a.x} ${a.y}L${b.x} ${b.y}`} stroke="#33404f" strokeWidth={d % 30 ? 0.8 : 1.4} />);
+    if (d % 30 === 0) {
+      const t = at(d, r - 22);
+      ticks.push(<T key={`n${d}`} x={t.x} y={t.y + (d % 180 ? 4 : -5)} size={10} fill="#33404f" weight={600}>{d}</T>);
+    }
+  }
+  const wedge = (from: number, to: number, len: number) => {
+    const a = at(from, len);
+    const b = at(to, len);
+    return `M${c.x} ${c.y}L${a.x} ${a.y}A${len} ${len} 0 ${to - from > 180 ? 1 : 0} 0 ${b.x} ${b.y}z`;
+  };
+  const arm = at(m.deg, r + 6);
+  const mid = at(m.deg / 2, 46);
+  const restMid = at((m.deg + 180) / 2, 46);
+  const H = m.full ? 240 : 140;
+  const body = m.full ? <circle cx={c.x} cy={c.y} r={r} fill="rgba(111,168,240,0.12)" stroke={BLUE_EDGE} strokeWidth={2} /> : <path d={`M${c.x - r} ${c.y}A${r} ${r} 0 0 1 ${c.x + r} ${c.y}z`} fill="rgba(111,168,240,0.12)" stroke={BLUE_EDGE} strokeWidth={2} />;
+  const label = `A protractor with an angle of ${m.label === '?' ? 'question mark' : m.label} from 0${m.rest ? `, the rest of the straight line marked ${m.rest === '?' ? 'question mark' : m.rest}` : ''}`;
+  return (
+    <Mat w={240} h={H} max={260} label={label}>
+      {body}
+      {m.deg >= 360 ? <circle cx={c.x} cy={c.y} r={58} fill="rgba(245,184,0,0.35)" /> : <path d={wedge(0, m.deg, 58)} fill="rgba(245,184,0,0.4)" />}
+      {m.rest && <path d={wedge(m.deg, 180, 58)} fill="rgba(46,158,88,0.3)" />}
+      {ticks}
+      <path d={`M${c.x - (m.full ? 0 : r)} ${c.y}H${c.x + r + 6}`} stroke={INK} strokeWidth={2.5} />
+      {m.deg < 360 && <path d={`M${c.x} ${c.y}L${arm.x} ${arm.y}`} stroke={RED} strokeWidth={3} strokeLinecap="round" />}
+      <circle cx={c.x} cy={c.y} r={3.5} fill={INK} />
+      <rect x={mid.x - 20} y={mid.y - 11} width={40} height={20} rx={10} fill="#fff" stroke="#b88a00" />
+      <T x={mid.x} y={mid.y + 4} size={13}>{m.label}</T>
+      {m.rest && (
+        <g>
+          <rect x={restMid.x - 20} y={restMid.y - 11} width={40} height={20} rx={10} fill="#fff" stroke="#2e9e58" />
+          <T x={restMid.x} y={restMid.y + 4} size={13} fill="#1d6b3b">{m.rest}</T>
+        </g>
+      )}
+    </Mat>
+  );
+}
+
+/** M8 a box pulled apart into layers of cubes, each layer l by w, labelled. */
+function LayersPic({ m }: { m: Extract<Material, { kind: 'layers' }> }) {
+  const s = m.h > 4 || m.l > 5 ? 11 : 14;
+  const dx = s * 0.55;
+  const dy = s * 0.45;
+  const slabH = m.w * dy + s;
+  const gap = 10;
+  const nodes: ReactNode[] = [];
+  for (let layer = 0; layer < m.h; layer++) {
+    const y0 = 8 + layer * (slabH + gap);
+    const x0 = 8;
+    const topY = y0 + m.w * dy;
+    // top face: l cubes along, w cubes back (drawn slanting up to the right)
+    const faces: ReactNode[] = [];
+    for (let i = 0; i < m.l; i++)
+      for (let j = 0; j < m.w; j++) {
+        const x = x0 + i * s + j * dx;
+        const y = topY - j * dy;
+        faces.push(<path key={`t${i}-${j}`} d={`M${x} ${y}h${s}l${dx} ${-dy}h${-s}z`} fill={WOOD_LIGHT} stroke={WOOD_EDGE} strokeWidth={0.7} />);
+      }
+    for (let i = 0; i < m.l; i++) faces.push(<rect key={`f${i}`} x={x0 + i * s} y={topY} width={s} height={s} fill={WOOD} stroke={WOOD_EDGE} strokeWidth={0.8} />);
+    for (let j = 0; j < m.w; j++) {
+      const x = x0 + m.l * s + j * dx;
+      const y = topY - j * dy;
+      faces.push(<path key={`s${j}`} d={`M${x} ${y}l${dx} ${-dy}v${s}l${-dx} ${dy}z`} fill="#d9ab5e" stroke={WOOD_EDGE} strokeWidth={0.7} />);
+    }
+    nodes.push(<g key={layer}>{faces}</g>);
+    nodes.push(<T key={`l${layer}`} x={x0 + m.l * s + m.w * dx + 14} y={topY + s / 2 + 4} size={13} anchor="start">{`Layer ${layer + 1}`}</T>);
+  }
+  const W = 8 + m.l * s + m.w * dx + 80;
+  const label = `A box pulled apart into ${plural(m.h, 'layer')} of cubes, each layer ${m.l} by ${m.w}`;
+  return (
+    <Mat w={W} h={8 + m.h * (slabH + gap)} max={260} label={label}>
+      {nodes}
+    </Mat>
+  );
+}
+
+/** M9 cube towers, one per number, with a dashed line where they would all be the same height. */
+function LevelPic({ m }: { m: Extract<Material, { kind: 'level' }> }) {
+  const s = Math.max(...m.values) > 12 ? 8 : 12;
+  const cw = Math.max(s + 18, 34);
+  const top = 10;
+  const base = top + Math.max(...m.values) * s;
+  const mean = m.values.reduce((a, b) => a + b, 0) / m.values.length;
+  const nodes: ReactNode[] = [];
+  m.values.forEach((v, i) => {
+    const x = 10 + i * cw + (cw - s) / 2;
+    const colour = COUNTER_COLOURS[i % COUNTER_COLOURS.length];
+    for (let k = 0; k < v; k++) {
+      const spare = k >= mean;
+      nodes.push(<rect key={`${i}-${k}`} x={x} y={base - (k + 1) * s} width={s} height={s} fill={spare ? '#fff' : colour} stroke={colour} strokeWidth={spare ? 1.6 : 0.8} strokeDasharray={spare ? '2 2' : undefined} />);
+    }
+    nodes.push(<T key={`v${i}`} x={x + s / 2} y={base + 18} size={14}>{v}</T>);
+  });
+  const lineY = base - mean * s;
+  const W = 20 + m.values.length * cw + 64;
+  return (
+    <Mat w={W} h={base + 26} max={300} label={`Cube towers ${m.values.join(', ')} tall; the cubes above the dashed line move to the short towers to make them all the same`}>
+      {nodes}
+      <path d={`M6 ${lineY}H${W - 66}`} stroke={RED} strokeWidth={2} strokeDasharray="6 4" />
+      <T x={W - 62} y={lineY + 4} size={12} anchor="start" fill={RED}>same?</T>
+    </Mat>
+  );
+}
+
+/** M11 a month calendar, a row per week, each row bracketed with its running count of weeks; the last day is '?'. */
+function MonthPic({ m }: { m: Extract<Material, { kind: 'month' }> }) {
+  const s = 30;
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const nodes: ReactNode[] = [];
+  days.forEach((d, i) => nodes.push(<T key={d} x={8 + i * s + s / 2} y={18} size={11} fill={RED}>{d}</T>));
+  for (let w = 0; w < m.weeks; w++) {
+    for (let i = 0; i < 7; i++) {
+      const n = w * 7 + i + 1;
+      const last = n === m.weeks * 7;
+      const x = 8 + i * s;
+      const y = 26 + w * s;
+      nodes.push(
+        <g key={n}>
+          <rect x={x} y={y} width={s} height={s} fill={last ? '#fff7d6' : w % 2 ? '#f4f7fc' : '#fff'} stroke={last ? '#f5b800' : '#9fb0c8'} strokeWidth={last ? 2.5 : 0.8} />
+          <T x={x + s / 2} y={y + s / 2 + 5} size={13} weight={last ? 800 : 500}>{last ? '?' : n}</T>
+        </g>,
+      );
+    }
+    const y = 26 + w * s;
+    nodes.push(<path key={`b${w}`} d={`M${8 + 7 * s + 4} ${y + 3}h5v${s - 6}h-5`} fill="none" stroke={BLUE_EDGE} strokeWidth={2} />);
+    nodes.push(<T key={`t${w}`} x={8 + 7 * s + 14} y={y + s / 2 + 5} size={12} anchor="start" fill={BLUE_EDGE}>{plural(w + 1, 'week')}</T>);
+  }
+  return (
+    <Mat w={8 + 7 * s + 76} h={26 + m.weeks * s + 6} max={320} label={`A month calendar with ${plural(m.weeks, 'week')}, 7 days in each row; the last day is a question mark`}>
+      {nodes}
+    </Mat>
+  );
+}
+
+/** M12 a regular shape with each side numbered, its name under it with the number clue in bold. */
+function SidesPic({ m }: { m: Extract<Material, { kind: 'sides' }> }) {
+  const c = { x: 100, y: 92 };
+  const r = 64;
+  const pts = Array.from({ length: m.sides }, (_, i) => {
+    const a = -Math.PI / 2 + Math.PI / m.sides + (i * 2 * Math.PI) / m.sides;
+    return { x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r };
+  });
+  const nodes = pts.map((p, i) => {
+    const q = pts[(i + 1) % m.sides];
+    const mx = (p.x + q.x) / 2;
+    const my = (p.y + q.y) / 2;
+    const out = { x: c.x + (mx - c.x) * 1.3, y: c.y + (my - c.y) * 1.3 };
+    return (
+      <g key={i}>
+        <circle cx={out.x} cy={out.y} r={9} fill={RED} />
+        <T x={out.x} y={out.y + 4} size={11} fill="#fff">{i + 1}</T>
+      </g>
+    );
+  });
+  const rest = m.name.slice(m.clue.length);
+  return (
+    <Mat w={200} h={214} max={220} label={`A ${m.name} with each side numbered; ${m.clue} is the clue`}>
+      <path d={`M${pts.map((p) => `${p.x} ${p.y}`).join('L')}z`} fill="rgba(111,168,240,0.25)" stroke={BLUE_EDGE} strokeWidth={3} strokeLinejoin="round" />
+      {nodes}
+      <text x={100} y={206} fontSize={17} textAnchor="middle" fontFamily={FONT} fill={INK}>
+        <tspan fontWeight={900} fill={RED}>{m.clue}</tspan>
+        <tspan fontWeight={500}>{rest}</tspan>
+      </text>
+    </Mat>
+  );
+}
+
+/** M13 a place value chart: the number's digits on top, arrows sliding them, '?' boxes where they land. */
+function SlidePic({ m }: { m: Extract<Material, { kind: 'slide' }> }) {
+  const step = m.dir === 'left' ? -m.by : m.by;
+  const used = m.digits.map((d, i) => (d ? i : -1)).filter((i) => i >= 0);
+  const point = m.headings.indexOf('tenths');
+  // Only the columns the digits start in or land in (and the ones and tenths, so the decimal point shows).
+  const lo = Math.min(...used, ...used.map((i) => i + step), point - 1);
+  const hi = Math.max(...used, ...used.map((i) => i + step), point);
+  const cols = m.headings.slice(lo, hi + 1);
+  const cw = 60;
+  const X = (i: number) => 8 + (i - lo) * cw;
+  const nodes: ReactNode[] = [];
+  cols.forEach((h, k) => {
+    const i = lo + k;
+    const x = X(i);
+    nodes.push(<rect key={`h${i}`} x={x} y={6} width={cw} height={22} fill={i < point ? '#e8f0fd' : '#fdf0e6'} stroke="#9fb0c8" />);
+    nodes.push(<T key={`ht${i}`} x={x + cw / 2} y={21} size={h.length > 8 ? 9.5 : 11}>{h}</T>);
+    nodes.push(<rect key={`a${i}`} x={x} y={28} width={cw} height={30} fill="#fff" stroke="#9fb0c8" />);
+    nodes.push(<rect key={`b${i}`} x={x} y={106} width={cw} height={30} fill="#fff" stroke="#9fb0c8" />);
+  });
+  const px = X(point);
+  nodes.push(<circle key="p1" cx={px} cy={54} r={3} fill={INK} />, <circle key="p2" cx={px} cy={132} r={3} fill={INK} />);
+  used.forEach((i) => {
+    const x = X(i) + cw / 2;
+    const to = X(i + step) + cw / 2;
+    nodes.push(<T key={`d${i}`} x={x} y={49} size={18}>{m.digits[i]}</T>);
+    nodes.push(<path key={`ar${i}`} d={`M${x} 62 Q${(x + to) / 2} 84 ${to} 102`} fill="none" stroke={BLUE_EDGE} strokeWidth={2} markerEnd="url(#hm-slide)" />);
+    nodes.push(<T key={`q${i}`} x={to} y={127} size={16} fill="#b88a00">?</T>);
+  });
+  const words = `${m.dir === 'left' ? '× 1000' : '÷ 1000'}: every digit moves ${m.by} places ${m.dir}`;
+  const W = 16 + cols.length * cw;
+  return (
+    <Mat w={W} h={158} max={340} label={`Place value chart: ${words}`}>
+      <defs>
+        <marker id="hm-slide" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
+          <path d="M0 0L8 4L0 8z" fill={BLUE_EDGE} />
+        </marker>
+      </defs>
+      {nodes}
+      <T x={W / 2} y={154} size={13} fill={BLUE_EDGE}>{words}</T>
+    </Mat>
+  );
+}
+
 export function MaterialPicture({ material }: { material: Material }) {
   switch (material.kind) {
     case 'blocks':
@@ -611,6 +955,22 @@ export function MaterialPicture({ material }: { material: Material }) {
       return <CalendarPic m={material} />;
     case 'measure':
       return <MeasurePic m={material} />;
+    case 'counters':
+      return <CountersPic m={material} />;
+    case 'decimals':
+      return <DecimalsPic m={material} />;
+    case 'protractor':
+      return <ProtractorPic m={material} />;
+    case 'layers':
+      return <LayersPic m={material} />;
+    case 'level':
+      return <LevelPic m={material} />;
+    case 'month':
+      return <MonthPic m={material} />;
+    case 'sides':
+      return <SidesPic m={material} />;
+    case 'slide':
+      return <SlidePic m={material} />;
     case 'picture':
       return <QuestionPicture picture={material.picture} />;
     default:
