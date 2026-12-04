@@ -49,3 +49,20 @@
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
+
+/* Help me panel: Today / Last 7 days, the Show me flag, and the skills table below the pupils. */
+.help-panel__spans {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.6rem;
+}
+.help-panel__flag {
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: #fde2e2;
+  font-weight: 600;
+}
+.help-panel__skills {
+  margin-top: 1rem;
+}
