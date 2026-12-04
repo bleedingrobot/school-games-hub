@@ -5,9 +5,9 @@
  * rays, colour shifts and, at the very top, orbiting stars (potion.css, `.ps-rare[data-tier]`).
  */
 import { useEffect, useRef } from 'react';
-import { ALL_BUBBLES, RARE_BUBBLES, RARE_STAY, SEASONAL_BUBBLES, SHINY_TIMES } from '../../../shared/potion/config';
+import { ALL_BUBBLES, RARE_BUBBLES, RARE_STAY, SEASONAL_BUBBLES, SHINY_FINDS, SHINY_TIMES } from '../../../shared/potion/config';
 import { bookCount, coinWords, firstFoundOn, rarePrize, timesFound, type Shop } from '../../../shared/potion/engine';
-import { prizeWords } from './words';
+import { charmWords, prizeWords, shopCharmWords } from './words';
 
 const FILES = import.meta.glob('./art/paint/bubbles/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
@@ -97,6 +97,9 @@ export function BubbleBook({ shop, onClose }: { shop: Shop; onClose(): void }) {
         <p className="ps-decorate__note">
           <b>{n} of {RARE_BUBBLES.length}</b> found. Now and then a rare bubble floats up out of the cauldron. Pop it before it drifts away to keep it here, then answer its question right for a big prize.
         </p>
+        <p className="ps-decorate__note ps-book__charms">
+          <b>Charms:</b> every rare bubble you find gives your shop a lasting charm, and they add up (a shiny one counts {SHINY_FINDS} times). Your charms make every maker <b>{shopCharmWords(shop)}</b> faster.
+        </p>
         <ul className="ps-book__grid">{RARE_BUBBLES.map((b, i) => <BookCard key={b.id} shop={shop} tier={i} />)}</ul>
         <h3 className="ps-book__h3">Seasonal bubbles</h3>
         <p className="ps-decorate__note">These only float up at their time of year. Shiny bubbles (about 1 in 20 rare ones) sparkle gold and pay {SHINY_TIMES} times the prize.</p>
@@ -114,6 +117,7 @@ function BookCard({ shop, tier, when }: { shop: Shop; tier: number; when?: strin
   const found = timesFound(shop, tier);
   const shiny = shop.shiny[tier] ?? 0;
   const on = firstFoundOn(shop, tier);
+  const charm = charmWords(shop, tier);
   return (
     <li className="ps-bcard" data-found={found > 0 || undefined} data-shiny={shiny > 0 || undefined}>
       <span className="ps-bcard__art">{found > 0 ? <BubbleArt tier={tier} size={84} shiny={shiny > 0} /> : <span className="ps-bcard__unknown" aria-hidden="true">?</span>}</span>
@@ -125,6 +129,7 @@ function BookCard({ shop, tier, when }: { shop: Shop; tier: number; when?: strin
         <small>Prize: {prizeWords(b.seconds)} of coins (+{coinWords(rarePrize(shop, tier))} now)</small>
       )}
       {shiny > 0 && <small className="ps-bcard__shiny">✨ Shiny × {shiny}</small>}
+      {charm && <small className="ps-bcard__charm">🔮 Charm: {charm.each}{found > 0 ? ` (now ${charm.now})` : ''}</small>}
     </li>
   );
 }

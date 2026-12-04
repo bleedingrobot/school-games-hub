@@ -15,6 +15,7 @@ import {
   LUCKY_ODDS,
   RUSH_ODDS,
   RUSH_SECONDS,
+  SHINY_FINDS,
   RUSH_TIMES,
   SEASONAL_BUBBLES,
   SHINY_ODDS,
@@ -48,6 +49,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
         <p><b>Recipes</b>: own {RECIPE_AT.join(', ')} of one kind to unlock its Recipes, then buy them with coins. Each one makes that kind several times better, and the cheaper the kind, the bigger its Recipe ({makersWord(0)} {RECIPE_X[0]}×, {makersWord(MAKERS.length - 1)} {RECIPE_X[RECIPE_X.length - 1]}×). Recipes go when you open a new shop.</p>
         <p>A new kind opens once you own one of the kind before it. <b>Quick brews</b> ({QUICK_BREWS.map((b) => coinWords(b.cost)).join(', ')} coins) make every right answer bring more.</p>
         <p><b>Rare bubbles</b> float up out of the cauldron now and then: {RARE_BUBBLES.length} kinds, from 1 in {RARE_BUBBLES[0].odds} to 1 in {RARE_BUBBLES[RARE_BUBBLES.length - 1].odds.toLocaleString('en-NZ')}. Each stays about {RARE_STAY} seconds, then drifts away. Pop one to keep it in your <b>Bubble Book</b>, then answer its question right for its prize: from {prizeWords(RARE_BUBBLES[0].seconds)} of everything your shop makes, up to {prizeWords(RARE_BUBBLES[RARE_BUBBLES.length - 1].seconds)} for the Wish bubble.</p>
+        <p><b>Bubble charms</b>: every rare bubble you have ever found gives your shop a lasting charm, and they add up with each one (a shiny one counts {SHINY_FINDS} times). Most make every maker a little faster; others bring more crazy, lucky or rare bubbles, longer rushes, a bigger wizard's prize or more magic. The Bubble Book shows each charm. They are kept when you open a new shop.</p>
         <p><b>Crazy bubbles</b> (rainbow, with ×2 on them) float up about every {Math.round((CRAZY_ODDS * RARE_EVERY) / 30) / 2} minutes. Pop one and twice as many bubbles come for {CRAZY_SECONDS} seconds, rare ones too. Pop another while it lasts and it doubles again: ×4, ×8, up to ×{CRAZY_MAX}!</p>
         <p><b>Lucky bubbles</b> (green, with a clover) float up about every {Math.round((LUCKY_ODDS * RARE_EVERY) / 60)} minutes: pop one and your next {LUCKY_ANSWERS} right answers pay double. <b>Rush bubbles</b> (orange, ⚡) come about every {Math.round((RUSH_ODDS * RARE_EVERY) / 60)} minutes too: every maker works {RUSH_TIMES} times as fast for {RUSH_SECONDS} seconds.</p>
         <p>Get {STREAK_EVERY} right in a row and a <b>streak bubble</b> 🔥 floats up: the longer your streak, the bigger its prize ({STREAK_SECONDS} seconds of coins for each right answer in a row). A wrong answer starts the streak again.</p>

@@ -263,3 +263,49 @@ export const ALL_BUBBLES: readonly RareBubble[] = [...RARE_BUBBLES, ...SEASONAL_
  * is answered or closed. At most this many seconds of one question count as paused.
  */
 export const PAUSE_MAX = 120;
+
+/** What a Bubble charm does (docs/plans/potion-bubbles/CHARMS.md). */
+export type CharmKind = 'shop' | 'crazy' | 'lucky' | 'rush' | 'rare' | 'wizard' | 'newMakers' | 'magic';
+
+export interface Charm {
+  kind: CharmKind;
+  /** Each find adds this: a share (0.01 = +1%) for shop, crazy, lucky, rare, wizard and newMakers; seconds for rush and magic. */
+  each: number;
+}
+
+/**
+ * Bubble charms (James's pick B, 5 Dec 2026 NZ): every rare bubble ever found (the Bubble Book's counts, kept for good)
+ * gives a lasting bonus that stacks by ADDING with each find. A shiny find counts SHINY_FINDS times. Same order as
+ * RARE_BUBBLES; seasonal bubbles have none.
+ *   shop       every maker this much faster (all shop charms add up into one bonus)
+ *   crazy / lucky / rare  those bubbles come this much more often (at most CHARM_CHANCE_MAX times as often)
+ *   rush       rush bubbles last this many seconds longer
+ *   wizard     the wizard's prize this much bigger
+ *   newMakers  Moon breweries and Galaxy cauldrons this much faster
+ *   magic      the magic bottle holds this many seconds more
+ */
+export const CHARMS: readonly Charm[] = [
+  { kind: 'shop', each: 0.002 }, // fizzy
+  { kind: 'shop', each: 0.005 }, // minty
+  { kind: 'shop', each: 0.01 }, // rosy
+  { kind: 'shop', each: 0.02 }, // golden
+  { kind: 'shop', each: 0.03 }, // coral
+  { kind: 'shop', each: 0.03 }, // frosty
+  { kind: 'crazy', each: 0.05 }, // rainbow
+  { kind: 'shop', each: 0.1 }, // sunset
+  { kind: 'shop', each: 0.1 }, // starry
+  { kind: 'lucky', each: 0.05 }, // firefly
+  { kind: 'rush', each: 3 }, // moonbeam
+  { kind: 'rare', each: 0.05 }, // crystal heart
+  { kind: 'wizard', each: 0.25 }, // dragon-fire
+  { kind: 'newMakers', each: 0.25 }, // galaxy
+  { kind: 'magic', each: 60 }, // phoenix
+  { kind: 'shop', each: 0.5 }, // unicorn dream
+  { kind: 'shop', each: 1 }, // wish
+];
+/** A shiny bubble counts as this many finds for its charm. */
+export const SHINY_FINDS = 3;
+/** Chance charms stop at this many times the usual chance. */
+export const CHARM_CHANCE_MAX = 2;
+/** The maker kinds the newMakers charm boosts (Moon brewery, Galaxy cauldron). */
+export const NEW_MAKER_KINDS: readonly number[] = [8, 9];

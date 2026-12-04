@@ -8,7 +8,7 @@ import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
 import { ALL_BUBBLES, LUCKY_ANSWERS, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_EVERY, STREAK_STAY, TOO_QUICK_MS } from './config';
-import { addCoins, advance, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, findBubble, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
+import { addCoins, advance, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, findBubble, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -172,7 +172,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
   const realSpecial = (kind: 'crazy' | 'lucky' | 'rush', at: number | undefined, taken: number): number | null => {
     if (at === undefined || input.answer || !dayOpen) return null;
     const k = crazyChance(at);
-    return at === k * RARE_EVERY * 1000 && k > taken && specialAt(kept.rareSeed, kind, k) && rareHere(at, gnow) ? k : null;
+    return at === k * RARE_EVERY * 1000 && k > taken && specialAt(kept.rareSeed, kind, k, kind === 'rush' ? 1 : chanceCharm(kept.shop, kind)) && rareHere(at, gnow) ? k : null;
   };
   const crazyK = realSpecial('crazy', input.crazyAt, crazyTaken);
   if (crazyK !== null) {
@@ -258,7 +258,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     // server's clock, once per bubble. Into the Bubble Book now; its prize with this question's right answer.
     const at = input.rareAt;
     const k = at === undefined ? -1 : rareChance(at);
-    const tier = at !== undefined && at === k * RARE_STEP_MS && k > rareTaken && rareOpen(kept.crazy, k) ? rareTier(kept.rareSeed, k) : -1;
+    const tier = at !== undefined && at === k * RARE_STEP_MS && k > rareTaken && rareOpen(kept.crazy, k) ? rareTier(kept.rareSeed, k, chanceCharm(kept.shop, 'rare')) : -1;
     if (at !== undefined && tier >= 0 && rareHere(at, gnow) && rightToday < RIGHT_PER_DAY) {
       const first = timesFound(shop, tier) === 0;
       const shiny = shinyAt(kept.rareSeed, k);

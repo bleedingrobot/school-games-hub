@@ -45,6 +45,11 @@ import {
   WIZARD_FIRST,
   WIZARD_SECONDS,
   WIZARD_STAY,
+  CHARMS,
+  CHARM_CHANCE_MAX,
+  NEW_MAKER_KINDS,
+  SHINY_FINDS,
+  type CharmKind,
 } from './config';
 
 /** One pupil's shop, as the server saves it (`potion_shops.shop`). */
@@ -118,14 +123,14 @@ export function parseShop(raw: unknown, at: number): Shop {
   if (!raw || typeof raw !== 'object') return newShop(at);
   const r = raw as Record<string, unknown>;
   const owned = Array.isArray(r.owned) ? r.owned : [];
-  return {
+  const shop: Shop = {
     coins: finite(r.coins),
     earned: finite(r.earned),
     allTime: finite(r.allTime),
     owned: MAKERS.map((_, i) => whole(owned[i], MAX_OWNED)),
     brew: whole(r.brew, QUICK_BREWS.length),
     recipes: MAKERS.map((_, i) => Math.min(whole((Array.isArray(r.recipes) ? r.recipes : [])[i], RECIPE_AT.length), recipesOpen(whole(owned[i], MAX_OWNED)))),
-    magic: Math.min(MAGIC_CAP, finite(r.magic)),
+    magic: finite(r.magic),
     slowUsed: Math.min(SLOW_CAP, finite(r.slowUsed, 0)),
     stones: whole(r.stones, 1_000_000),
     ...decorOf(r),
@@ -143,6 +148,8 @@ export function parseShop(raw: unknown, at: number): Shop {
     rushFrom: finite(r.rushFrom),
     rushUntil: finite(r.rushUntil),
   };
+  shop.magic = Math.min(magicCap(shop), shop.magic); // the phoenix charm holds more
+  return shop;
 }
 
 const countsOf = (v: unknown, n: number): number[] => Array.from({ length: n }, (_, i) => whole((Array.isArray(v) ? v : [])[i], 1_000_000));
@@ -252,11 +259,34 @@ export function buyRecipe(shop: Shop, kind: number): Shop | null {
 export const stoneBoost = (stones: number): number => 1 + STONE_BONUS * stones;
 
 /** Coins a second one kind makes at full speed. */
-export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, kind: number): number =>
-  MAKERS[kind].rate * (shop.owned[kind] ?? 0) * 2 ** doublings(shop.owned[kind] ?? 0) * recipeBoost(kind, shop.recipes[kind] ?? 0) * stoneBoost(shop.stones);
+export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & CharmShop, kind: number): number =>
+  MAKERS[kind].rate * (shop.owned[kind] ?? 0) * 2 ** doublings(shop.owned[kind] ?? 0) * recipeBoost(kind, shop.recipes[kind] ?? 0) * stoneBoost(shop.stones) *
+  shopCharm(shop) * (NEW_MAKER_KINDS.includes(kind) ? 1 + charmSum(shop, 'newMakers') : 1);
+
+/** A shop's Bubble Book counts, for its charms (missing = no charms). */
+export type CharmShop = Partial<Pick<Shop, 'found' | 'shiny'>>;
+
+/** How many times a rare bubble counts for its charm: each find, and SHINY_FINDS for a shiny one. */
+export const charmFinds = (shop: CharmShop, tier: number): number => (shop.found?.[tier] ?? 0) + (SHINY_FINDS - 1) * (shop.shiny?.[tier] ?? 0);
+
+/** What all the charms of one kind add up to (a share, or seconds for rush and magic). */
+export const charmSum = (shop: CharmShop, kind: CharmKind): number =>
+  CHARMS.reduce((sum, c, tier) => (c.kind === kind ? sum + c.each * charmFinds(shop, tier) : sum), 0);
+
+/** What the shop charms multiply every maker by. */
+export const shopCharm = (shop: CharmShop): number => 1 + charmSum(shop, 'shop');
+
+/** How many times as often crazy, lucky or rare bubbles come (at most CHARM_CHANCE_MAX). */
+export const chanceCharm = (shop: CharmShop, kind: 'crazy' | 'lucky' | 'rare'): number => Math.min(CHARM_CHANCE_MAX, 1 + charmSum(shop, kind));
+
+/** Seconds of magic the bottle holds (the phoenix charm adds to MAGIC_CAP). */
+export const magicCap = (shop: CharmShop): number => MAGIC_CAP + charmSum(shop, 'magic');
+
+/** Seconds a rush bubble brings (the moonbeam charm adds to RUSH_SECONDS). */
+export const rushSeconds = (shop: CharmShop): number => RUSH_SECONDS + charmSum(shop, 'rush');
 
 /** Coins a second the whole shop makes at full speed. */
-export const speed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);
+export const speed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & CharmShop): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);
 
 /** Seconds of coins a right answer brings now. */
 export const burstSeconds = (brew: number): number => (brew > 0 ? QUICK_BREWS[Math.min(brew, QUICK_BREWS.length) - 1].seconds : BURST_SECONDS);
@@ -301,7 +331,7 @@ function rushTo(shop: Shop, to: number): Shop {
 /** A rush bubble popped at `now` (the shop worked out to now): RUSH_SECONDS of rush, or that much more of one running. */
 export function popRush(shop: Shop, now: number): Shop {
   const running = shop.rushUntil > now;
-  return { ...shop, owned: [...shop.owned], rushFrom: running ? shop.rushFrom : now, rushUntil: (running ? shop.rushUntil : now) + RUSH_SECONDS * 1000 };
+  return { ...shop, owned: [...shop.owned], rushFrom: running ? shop.rushFrom : now, rushUntil: (running ? shop.rushUntil : now) + rushSeconds(shop) * 1000 };
 }
 
 /** Seconds of rush left at `now`. */
@@ -334,7 +364,7 @@ export function rightAnswer(shop: Shop, quick = false): Shop {
   const next = { ...shop, owned: [...shop.owned], right: shop.right + 1 };
   if (quick) return next;
   earn(next, burstOf(next));
-  next.magic = Math.min(MAGIC_CAP, next.magic + MAGIC_PER_RIGHT);
+  next.magic = Math.min(magicCap(next), next.magic + MAGIC_PER_RIGHT);
   next.slowUsed = 0;
   return next;
 }
@@ -548,8 +578,9 @@ export function wizardLeft(shop: Shop, now: number): number {
   return WIZARD_STAY - (((now - shop.wizardAt) / 1000) % WIZARD_EVERY);
 }
 
-/** Coins the wizard's challenge brings: WIZARD_SECONDS of full speed (at least 30 bursts' worth, so day one feels it). */
-export const wizardPrize = (shop: Shop): number => Math.max(speed(shop) * WIZARD_SECONDS, 30 * BURST_MIN * stoneBoost(shop.stones));
+/** Coins the wizard's challenge brings: WIZARD_SECONDS of full speed (at least 30 bursts' worth, so day one feels it), more with the dragon-fire charm. */
+export const wizardPrize = (shop: Shop): number =>
+  Math.max(speed(shop) * WIZARD_SECONDS, 30 * BURST_MIN * stoneBoost(shop.stones)) * (1 + charmSum(shop, 'wizard'));
 
 /** The wizard's challenge was answered at `now`: a right one brings his prize; either way he leaves and comes back later. */
 export function wizardAnswer(shop: Shop, now: number, right: boolean): { shop: Shop; prize: number } {
@@ -656,8 +687,8 @@ export interface CrazySpell {
 export const crazyLevelAt = (spells: readonly CrazySpell[], t: number): number =>
   spells.reduce((most, s) => (t >= s.from && t < s.until ? Math.max(most, s.level) : most), 1);
 
-/** The rare-bubble chance `k` (on the fine grid since 1970) for a pupil's secret seed: a tier, or -1 for none. */
-export function rareTier(seed: string, k: number): number {
+/** The rare-bubble chance `k` (on the fine grid since 1970) for a pupil's secret seed: a tier, or -1 for none. `boost` (the crystal heart charm) makes every rare one come that many times as often. */
+export function rareTier(seed: string, k: number, boost = 1): number {
   if (!seed) return -1;
   // A seasonal bubble in its months comes first (its own roll, so the others' rolls are as they always were).
   if (SEASONAL_BUBBLES.length) {
@@ -667,7 +698,7 @@ export function rareTier(seed: string, k: number): number {
       if (b.months.includes(month) && drawFrom(`${seed}:${b.id}:${k}`) < 1 / b.odds) return RARE_BUBBLES.length + j;
     }
   }
-  return rollRare(drawFrom(`${seed}:${k}`));
+  return rollRare(drawFrom(`${seed}:${k}`) / boost);
 }
 
 /** Is the rare bubble at chance `k` a shiny one? About 1 in SHINY_ODDS. */
@@ -692,11 +723,11 @@ export const rareOpen = (spells: readonly CrazySpell[], k: number): boolean => {
 };
 
 /** The rare bubbles from `from` to `to` (ms): when each floats up (ms) and which it is. Chances up to `taken` are gone. */
-export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = []): { at: number; tier: number; shiny?: true }[] {
+export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = [], boost = 1): { at: number; tier: number; shiny?: true }[] {
   const out: { at: number; tier: number; shiny?: true }[] = [];
   for (let k = Math.max(rareChance(from - RARE_STAY * 1000), taken + 1); k <= rareChance(to); k++) {
     if (!rareOpen(spells, k)) continue;
-    const tier = rareTier(seed, k);
+    const tier = rareTier(seed, k, boost);
     if (tier >= 0) out.push({ at: k * RARE_STEP_MS, tier, ...(shinyAt(seed, k) ? { shiny: true as const } : {}) });
   }
   return out;
@@ -710,13 +741,13 @@ export type Special = 'crazy' | 'lucky' | 'rush';
 const SPECIAL_ODDS: Record<Special, number> = { crazy: CRAZY_ODDS, lucky: LUCKY_ODDS, rush: RUSH_ODDS };
 
 /** Does a special bubble of this kind float up at chance `k` (one each RARE_EVERY seconds) for this pupil's secret? */
-export const specialAt = (seed: string, kind: Special, k: number): boolean => !!seed && drawFrom(`${seed}:${kind}:${k}`) < 1 / SPECIAL_ODDS[kind];
+export const specialAt = (seed: string, kind: Special, k: number, boost = 1): boolean => !!seed && drawFrom(`${seed}:${kind}:${k}`) < boost / SPECIAL_ODDS[kind];
 
 /** When special bubbles of this kind float up from `from` to `to` (ms). Chances up to `taken` are gone. */
-export function specialSchedule(seed: string, kind: Special, from: number, to: number, taken: number): number[] {
+export function specialSchedule(seed: string, kind: Special, from: number, to: number, taken: number, boost = 1): number[] {
   const out: number[] = [];
   for (let k = Math.max(crazyChance(from - RARE_STAY * 1000), taken + 1); k <= crazyChance(to); k++) {
-    if (specialAt(seed, kind, k)) out.push(k * RARE_EVERY * 1000);
+    if (specialAt(seed, kind, k, boost)) out.push(k * RARE_EVERY * 1000);
   }
   return out;
 }
@@ -725,7 +756,7 @@ export function specialSchedule(seed: string, kind: Special, from: number, to: n
 export const crazyAt = (seed: string, k: number): boolean => specialAt(seed, 'crazy', k);
 
 /** When crazy bubbles float up from `from` to `to` (ms). Chances up to `taken` are gone. */
-export const crazySchedule = (seed: string, from: number, to: number, taken: number): number[] => specialSchedule(seed, 'crazy', from, to, taken);
+export const crazySchedule = (seed: string, from: number, to: number, taken: number, boost = 1): number[] => specialSchedule(seed, 'crazy', from, to, taken, boost);
 
 /** A crazy bubble popped at `now`: twice as crazy as now (at most CRAZY_MAX) for CRAZY_SECONDS. Old spells drop off. */
 export function popCrazy(spells: readonly CrazySpell[], now: number): CrazySpell[] {
