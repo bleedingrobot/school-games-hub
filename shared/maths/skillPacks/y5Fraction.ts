@@ -68,7 +68,7 @@ const mixTap = oneKey('mix5:tap', 'Improper fraction to mixed number (tap 11/4)'
 
 // ---------------------------------------------------------------- add-hundredths: 1.31 + 0.22, 3.75 − 0.5, 4.8 + 0.3
 
-const HUND_TAGS = ['MS.Y5.NUM.RN.P1'];
+const HUND_TAGS = ['MS.Y5.NUM.RN.P12'];
 const d2 = (h: number) => show(tidy(h / 100));
 /** The second number of a tidy sum: tenths (0.3, 0.5) or hundredths (0.22), as whole hundredths. */
 const rollSecond = (r: () => number) => (r() < 0.5 ? int(r, 1, 9) * 10 : int(r, 11, 99));
@@ -193,7 +193,7 @@ const hundCross = oneKey(
 
 // ---------------------------------------------------------------- money-y5: totals, change, nearest dollar
 
-const CASH_TAGS = ['MS.Y5.NUM.RN.P2'];
+const CASH_TAGS = ['MS.Y5.NUM.FM.P1', 'MS.Y5.NUM.FM.P3'];
 /** An amount in 10c units, mostly a multiple of 50c. */
 const rollUnits = (r: () => number, lo: number, hi: number) => (r() < 0.7 ? 5 * int(r, Math.ceil(lo / 5), Math.floor(hi / 5)) : int(r, lo, hi));
 const NOTES = [5, 10, 20];

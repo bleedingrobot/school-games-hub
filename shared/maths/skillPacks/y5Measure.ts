@@ -21,7 +21,7 @@ const PERIMETER_TAGS = ['MS.Y5.MEA.ME.P6'];
 const ANGLE_TAGS = ['MS.Y5.MEA.ME.P8'];
 const METRIC_TAGS = ['MS.Y5.MEA.ME.P2'];
 const COMPASS_TAGS = ['MS.Y5.GEO.PW.P1'];
-const CLOCK_TAGS = ['MS.Y5.MEA.ME.P10', 'MS.Y4.MEA.ME.P9'];
+const CLOCK_TAGS = ['MS.Y3.MEA.ME.P7', 'MS.Y2.MEA.ME.P8', 'MS.Y4.MEA.ME.P9'];
 
 const show = (n: number) => String(tidy(n));
 const twoDp = (n: number) => Math.round(n * 100) / 100 === n;
@@ -448,5 +448,5 @@ export const Y5_MEASURE_LADDER: readonly Y6Row[] = [
   { id: 'angle-types', label: 'Kinds of angles (acute, right, obtuse, reflex)', tiny: 'Kinds of angles', stage: 'measurement-geometry', after: 'perimeter', tags: ANGLE_TAGS, year: 5 },
   { id: 'metric-mm-km', label: 'Millimetres, centimetres, metres and kilometres', tiny: 'mm, cm, m, km', stage: 'measurement-geometry', after: 'angle-types', tags: METRIC_TAGS, year: 5 },
   { id: 'compass-4', label: 'Compass points and quarter turns', tiny: 'Compass turns', stage: 'measurement-geometry', after: 'metric-mm-km', tags: COMPASS_TAGS, year: 5 },
-  { id: 'clock-read', label: 'Telling the time on a clock face', tiny: 'Read a clock', stage: 'measurement-geometry', after: 'compass-4', tags: CLOCK_TAGS, year: 5 },
+  { id: 'clock-read', label: 'Telling the time on a clock face', tiny: 'Read a clock', stage: 'measurement-geometry', after: 'compass-4', tags: CLOCK_TAGS, year: 3 },
 ];

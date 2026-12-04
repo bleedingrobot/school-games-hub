@@ -51,7 +51,9 @@ describe('Year 6, 7 and 8 skills', () => {
     // Every Year 6, 7 and 8 question type is tagged with its skill and year in the database (maths_content_years), and nothing else
     // but the types of skills since taken off the ladder (FORMER_SKILLS), whose rows stay so old answers keep their year.
     // Every migration named *maths_content_year*, so a new year's or skill's tags are read without editing this list.
-    const tagged = readdirSync(resolve(__dirname, '../../supabase/migrations')).filter((f) => /maths_content_year/.test(f)).sort().flatMap((file) => [...readFileSync(resolve(__dirname, '../../supabase/migrations', file), 'utf8').matchAll(/^  \('([^']+)', '([^']+)', '(?:[^']|'')+', ([1-8])\)/gm)].map((m) => `${m[1]} ${m[2]} ${m[3]}`)).filter((t) => !Object.hasOwn(FORMER_SKILLS, t.split(' ')[1]));
+    // A later migration's row for a key replaces an earlier one (they upsert: a skill's year was corrected, 5 Dec 2026).
+    const rows = readdirSync(resolve(__dirname, '../../supabase/migrations')).filter((f) => /maths_content_year/.test(f)).sort().flatMap((file) => [...readFileSync(resolve(__dirname, '../../supabase/migrations', file), 'utf8').matchAll(/^  \('([^']+)', '([^']+)', '(?:[^']|'')+', ([1-8])\)/gm)].map((m) => `${m[1]} ${m[2]} ${m[3]}`));
+    const tagged = [...new Map(rows.map((t) => [t.split(' ')[0], t])).values()].filter((t) => !Object.hasOwn(FORMER_SKILLS, t.split(' ')[1]));
     expect(tagged.sort()).toEqual(LADDER.filter((s) => s.year != null).flatMap((s) => s.keys.map((k) => `${k} ${s.id} ${s.year}`)).sort());
     for (const key of KEYS) {
       const family = GENERATED.families[key];

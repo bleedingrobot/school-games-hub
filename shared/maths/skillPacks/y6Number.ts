@@ -20,7 +20,7 @@ const exact = (named: Named): Named => Object.fromEntries(Object.entries(named).
 
 // ---------------------------------------------------------------- round-huge: the nearest 10 000 and 100 000
 
-const HUGE_TAGS = ['MS.Y6.NUM.NS.P3'];
+const HUGE_TAGS = ['MS.Y5.NUM.NS.P3'];
 const unitText = (unit: number) => `to the nearest ${unit === 10000 ? 'ten thousand' : 'hundred thousand'}`;
 
 function hugeFamily(key: string, label: string, unit: number, lo: number, hi: number): Family {
@@ -62,7 +62,7 @@ const hugeFamilies = [
 
 // ---------------------------------------------------------------- remainders: 38 ÷ 5 = 7 r 3
 
-const REM_TAGS = ['MS.Y6.NUM.OP.P5', 'MS.Y6.NUM.OP.P6'];
+const REM_TAGS = ['MS.Y5.NUM.OP.P5', 'MS.Y6.NUM.OP.P6'];
 const rollRem = (_k: string, r: () => number) => {
   const d = int(r, 2, 9);
   return [d, int(r, 2, 10), int(r, 1, d - 1)];
@@ -231,8 +231,8 @@ export const NUMBER_SKILL_KEYS: Record<string, readonly string[]> = {
 export const NUMBER_SLOW_KEYS: string[] = [];
 
 export const NUMBER_LADDER: readonly Y6Row[] = [
-  { id: 'round-huge', label: 'Rounding to the nearest 10 000 and 100 000', tiny: 'Round 10 000s', stage: 'rounding', after: 'round-1000', tags: HUGE_TAGS },
-  { id: 'remainders', label: 'Division with a remainder (38 ÷ 5)', tiny: 'Remainders', stage: 'place-value', after: 'factor-pairs', tags: REM_TAGS },
+  { id: 'round-huge', label: 'Rounding to the nearest 10 000 and 100 000', tiny: 'Round 10 000s', stage: 'rounding', after: 'round-1000', tags: HUGE_TAGS, year: 5 },
+  { id: 'remainders', label: 'Division with a remainder (38 ÷ 5)', tiny: 'Remainders', stage: 'place-value', after: 'factor-pairs', tags: REM_TAGS, year: 5 },
   { id: 'thousandths', label: 'Times and divide by 1000, and thousandths', tiny: '×1000 ÷1000', stage: 'fractions-decimals-percentages', after: 'times-decimals', tags: THOU_TAGS },
   { id: 'decimal-order', label: 'Ordering decimals to 3 places', tiny: 'Order decimals', stage: 'fractions-decimals-percentages', after: 'thousandths', tags: DORDER_TAGS },
 ];

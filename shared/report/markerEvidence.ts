@@ -126,7 +126,7 @@ export function markerReport(pupil: ReportPupil): MarkerReport {
   };
 
   const ownYears = markerYearsOf(pupil.year);
-  const everything = PROGRESS_MARKERS.map(evidenceFor);
+  const everything = PROGRESS_MARKERS.filter((m) => !m.retired).map(evidenceFor);
   const own = everything.filter((m) => ownYears.includes(m.marker.year));
   const other = everything
     .filter((m) => !ownYears.includes(m.marker.year) && m.best !== 'none')

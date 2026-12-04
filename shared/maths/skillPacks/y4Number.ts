@@ -153,7 +153,7 @@ const skipFamilies = [
 
 // ---------------------------------------------------------------- double-half-big: doubling and halving tidy numbers
 
-const DH_TAGS = ['MS.Y4.NUM.OP.P2'];
+const DH_TAGS = ['MS.Y4.NUM.OP.P3', 'MS.Y4.NUM.RN.P11'];
 
 /** Doubles: multiples of 5 to 50, tens to 100, fifties to 250, and 2-digit numbers with both digits 1 to 4 (23 → 46, no carrying). */
 const DOUBLE_LIST: number[] = [];
