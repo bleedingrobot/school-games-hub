@@ -16,7 +16,7 @@ function seeded(seed: number) {
   };
 }
 
-/** The skills with a picture idea (docs/plans/help-me/picker.html PICS). Left out on purpose: money-y5 (coins and notes) and metric-y6 (jug and scales). */
+/** The skills with a picture idea (docs/plans/help-me/picker.html PICS). Left out on purpose: metric-y6 (jug and scales). Money got painted coins and notes 4 Dec 2026. */
 const SKILLS = [
   'facts-5', 'facts-10', 'dbl-half-10', 'ten-and', 'facts-20', 'dbl-half-20', 'skip-10', 'skip-5', 'skip-2', 'tables-2', 'bonds-100',
   'round-10-100', 'round-1000', 'unit-fraction-of', 'fraction-bonds', 'tenths', 'decimal-bonds', 'times-2by1', 'place-million',
@@ -25,6 +25,7 @@ const SKILLS = [
   'mean-range-y6', 'whole-from-fraction', 'int-compare', 'int-add-sub', 'fraction-add-easy', 'fraction-divide', 'ratio', 'equations-1',
   'area-squares',
   'equal-groups-20', 'teens-add', 'half-quarter-of',
+  'coins-notes', 'money-y4', 'money-y5', 'money',
 ];
 
 /** Question types inside those skills that the idea doesn't cover (key prefix: why). */
@@ -33,6 +34,8 @@ const NO_PICTURE: Record<string, string> = {
   'tenth:half': 'half of a decimal has no tenths picture',
   'deceq:compare': 'which is bigger: no picture idea',
   'nf:ratio-eq': 'ratio sharing only',
+  'cash5:near': 'rounding to the nearest dollar: coins would only count it out',
+  'nf:cash': 'cash rounding: 5c and 1c amounts are not NZ coins',
 };
 
 /** Numbers the picture shows, as a pupil could read them off (what must not be the answer). */
@@ -93,7 +96,7 @@ it('gives every question type with a picture idea a picture that does not show t
         const answer = q.choiceLabels && q.choices ? q.choiceLabels[q.choices.indexOf(q.answer)] : show(q.answer);
         const json = JSON.stringify(pic);
         if (/undefined|NaN|Infinity|null/.test(json)) problems.push(`broken picture for ${seen}: ${json}`);
-        if (/\?/.test(json) && pic.kind !== 'track' && pic.kind !== 'figure' && !/shaded part = /.test(json)) problems.push(`'?' in picture for ${seen}: ${json}`);
+        if (/\?/.test(json) && pic.kind !== 'track' && pic.kind !== 'figure' && pic.kind !== 'money' && !/shaded part = /.test(json)) problems.push(`'?' in picture for ${seen}: ${json}`);
         if (pic.kind === 'track' && pic.cells.filter((c) => c === '?').length !== 1) problems.push(`track gap for ${seen}: ${json}`);
         const asked = Number(answer.replace(/−/g, '-').replace(/ /g, ''));
         if (!inQuestion(view).has(asked) && !['wholes', 'array', 'frames', 'dot-rows'].includes(pic.kind) && shown(pic).includes(asked)) {

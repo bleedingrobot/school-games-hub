@@ -328,6 +328,12 @@ const answers: Record<string, (a: Row) => unknown> = {
   school_terms: () => [{ starts: '2026-11-02', ends: '2026-12-18' }],
   admin_school_terms: () => [{ starts: '2026-11-02', ends: '2026-12-18' }],
   admin_set_school_terms: () => null,
+  // School admin Overview (side-menu redesign, 3 Dec 2026): numbers like the real school's.
+  admin_overview: () => ({
+    counts: { classes: 13, students: 227, teachers: 19, admins: 1, activeWeek: 96, shownWeek: 10963, skippedWeek: 767 },
+    noClass: 11, classesNoTeacher: [], oldWarp: 0,
+  }),
+  admin_legacy_requests: () => [{ id: 1, status: 'pending' }, { id: 2, status: 'pending' }, { id: 3, status: 'approved' }],
   facts_check_class_sittings: () => (factsOpen ? [{ id: 7, code: '3958', open: true, openedAt: ago(5), endedAt: null, joined: 9, done: 6 }] : []),
   facts_check_open: () => {
     factsOpen = true;

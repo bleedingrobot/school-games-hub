@@ -24,6 +24,13 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'hear-it-2026-12-04',
+    date: '2026-12-04',
+    emoji: '🔊',
+    title: 'Hear your maths questions',
+    text: 'Tap 🔊 Hear it on any question to have it read to you. Years 1 to 3 can hear Help me too.',
+  },
+  {
     id: 'xmas-spirit-2026-12-04',
     date: '2026-12-04',
     emoji: '🎄',
