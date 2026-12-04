@@ -235,7 +235,7 @@ const placeValue: Helper = (q) => {
     if (!/^\d+$/.test(n) || n.indexOf(d) < 0) return null;
     const worth = Number(d) * 10 ** from;
     return withShow(card('place-value', 'Count the places from the right', `Find the ${d} in ${p[1].replace(/,$/, '')}.`,
-      'Say the places from the right: ones, tens, hundreds, thousands, ten thousands, hundred thousands.',
+      `Say the places from the right: ${['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'].slice(0, Math.max(n.length, 4)).join(', ')}.`,
       `The ${d} is the ${ordinal(from + 1)} digit from the right. What is ${d} worth in that place? ?`),
     worth, `The ${d} is in the ${place(from)} place.`, `${d} ${place(from)} is ${show(worth)}.`);
   }

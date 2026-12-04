@@ -253,7 +253,7 @@ function NumberLine({ p }: { p: Extract<Picture, { kind: 'number-line' }> }) {
   const marks = p.marks ?? [];
   const words = p.words ?? [];
   const span = to - from || 1;
-  const edge = Math.max(26, ...words.map((o) => textW(o.label, 8) / 2 + 6), ...marks.map((o) => textW(o.label) / 2 + 6), ...p.labels.map((v) => textW(fmt(v)) / 2 + 6));
+  const edge = Math.max(26, ...words.map((o) => textW(o.label, 9.5) / 2 + 6), ...marks.map((o) => textW(o.label) / 2 + 6), ...p.labels.map((v) => textW(fmt(v)) / 2 + 6));
   const W = 340;
   const L = W - edge * 2;
   const X = (v: number) => edge + ((v - from) / span) * L;
@@ -261,9 +261,9 @@ function NumberLine({ p }: { p: Extract<Picture, { kind: 'number-line' }> }) {
   const topLv = Math.max(-1, ...markLv) + 1;
   const lineY = 22 + Math.max(0, topLv - 1) * 17 + (topLv ? 10 : 0);
   const labelled = p.labels.length > 0;
-  const wordLv = levelsFor(words.map((o) => ({ x: X(o.at), w: textW(o.label, 8) + 6 })));
+  const wordLv = levelsFor(words.map((o) => ({ x: X(o.at), w: textW(o.label, 9.5) + 6 })));
   const wordsTop = lineY + (labelled ? 44 : 24);
-  const h = Math.max(wordsTop - 12, lineY + (labelled ? 36 : 14)) + (words.length ? Math.max(...wordLv) * 18 + 22 : 0) + 4;
+  const h = Math.max(wordsTop - 12, lineY + (labelled ? 36 : 14)) + (words.length ? Math.max(...wordLv) * 20 + 24 : 0) + 4;
   const count = Math.min(200, Math.max(0, Math.round(span / (step || 1))));
   const same = (a: number, b: number) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(a));
   const isLabel = (v: number) => p.labels.some((l) => same(l, v));
@@ -287,7 +287,7 @@ function NumberLine({ p }: { p: Extract<Picture, { kind: 'number-line' }> }) {
         </g>
       ))}
       {words.map((o, i) => (
-        <T key={`w${i}`} x={X(o.at)} y={wordsTop + wordLv[i] * 18} text={o.label} cls="qp__small" />
+        <T key={`w${i}`} x={X(o.at)} y={wordsTop + wordLv[i] * 20} text={o.label} cls="qp__word" />
       ))}
     </Frame>
   );
@@ -478,7 +478,7 @@ function SplitBox({ tens, ones, by }: { tens: number; ones: number; by: number }
 }
 
 function Place({ headings, digits }: { headings: string[]; digits: string[] }) {
-  const lines = headings.map((h) => h.split(' '));
+  const lines = headings.map((h) => h.split(/ (?=[a-z])/)); // "10 000s" stays on one line; "ten thousands" may wrap
   const longest = Math.max(1, ...lines.flat().map((x) => x.length));
   // A chart with decimals sizes each column to its own heading ('1s' is narrow, 'thousandths' wide), so it stays readable.
   const point = headings.indexOf('tenths');

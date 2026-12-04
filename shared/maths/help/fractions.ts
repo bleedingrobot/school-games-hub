@@ -76,6 +76,8 @@ function dec(t: string | undefined): { v: number; dp: number } | null {
 const dpOf = (x: number) => (Number.isInteger(Math.round(x * 1e6) / 1e6) ? 0 : Math.abs(x * 10 - Math.round(x * 10)) < 1e-9 ? 1 : Math.abs(x * 100 - Math.round(x * 100)) < 1e-9 ? 2 : 3);
 const choicesOf = (q: HelpQuestion): string[] | null => (q.choiceLabels ? [...q.choiceLabels] : q.choices ? q.choices.map(String) : null);
 const money = (cents: number) => '$' + (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
+/** A dollar answer as it is typed after "$": 2.10, not 2.1 (Years 4-6 review, 5 Dec 2026). */
+const cash = (v: number) => (Number.isInteger(v) ? v : v.toFixed(2));
 const one = (n: number, name: string) => (n === 1 ? (name === 'halves' ? 'half' : name.replace(/s$/, '')) : name);
 const isEven = (n: number) => Number.isInteger(n) && n % 2 === 0;
 
@@ -567,7 +569,7 @@ const moneyCard: Helper = (q) => {
       const dG = Math.floor(G / 100), dC = Math.floor(C / 100), cG = G % 100, cC = C % 100;
       return withShow(card('money-add', 'Dollars, then cents', `Add the dollars first: $${dG} + $${dC} = $${dG + dC}.`,
         `Add the cents: ${cG}c + ${cC}c = ?c.${cG + cC >= 100 ? ' If that makes 100c or more, swap 100c for one more dollar.' : ''}`, 'Put the dollars and cents together: ?'),
-        [`Dollars: $${dG} + $${dC} = $${dG + dC}.`, `Cents: ${cG}c + ${cC}c = ${cG + cC}c${cG + cC >= 100 ? `, which is $1 and ${cG + cC - 100}c` : ''}.`, `Together: ${money(G + C)}.`], (G + C) / 100);
+        [`Dollars: $${dG} + $${dC} = $${dG + dC}.`, `Cents: ${cG}c + ${cC}c = ${cG + cC}c${cG + cC >= 100 ? `, which is $1 and ${cG + cC - 100}c` : ''}.`, `Together: ${money(G + C)}.`], cash((G + C) / 100));
     }
     const change = (G - C) / 100;
     if (C % 100 === 0) {
@@ -575,13 +577,13 @@ const moneyCard: Helper = (q) => {
       const mid = stop < G ? ` A stop on the way: ${money(stop)}.` : '';
       return withShow(card('money-change', 'Count up from the price', 'Change is how far you count up from the price to the money you gave.',
         `Count up from ${money(C)} to ${money(G)}.${mid}`, `${money(G)} − ${money(C)} = ?`),
-        [`${money(C)} + ${money(G - C)} = ${money(G)}, so the change is ${money(G - C)}.`], change);
+        [`${money(C)} + ${money(G - C)} = ${money(G)}, so the change is ${money(G - C)}.`], cash(change));
     }
     const next = Math.ceil(C / 100) * 100, j2 = G - next, first = next - C;
     if (j2 > 0) return withShow(card('money-change', 'Count up from the price', 'Change is how far you count up from the price to the money you gave.', `${money(C)} up to the next dollar, ${money(next)}: ${C % 100}c + ?c = 100c.`, `Then ${money(next)} up to ${money(G)} is ${money(j2)}. Add the two jumps: ?`),
-      [`${C % 100}c + ${first}c = 100c, so the first jump is ${first}c.`, `${money(next)} up to ${money(G)} is ${money(j2)}.`, `${first}c + ${money(j2)} = ${money(G - C)}.`], change);
+      [`${C % 100}c + ${first}c = 100c, so the first jump is ${first}c.`, `${money(next)} up to ${money(G)} is ${money(j2)}.`, `${first}c + ${money(j2)} = ${money(G - C)}.`], cash(change));
     return withShow(card('money-change', 'Count up from the price', `Count up from ${money(C)} to ${money(G)}.`, `${C % 100}c + ?c = 100c. Write that change: ?`),
-      [`${C % 100}c + ${first}c = 100c, so the change is ${first}c: ${money(G - C)}.`], change);
+      [`${C % 100}c + ${first}c = 100c, so the change is ${first}c: ${money(G - C)}.`], cash(change));
   }
   const x = num(p[0]);
   if (x === null) return null;
@@ -596,7 +598,7 @@ const moneyCard: Helper = (q) => {
   if (m && Number(m[1]) === 10) {
     const up = cents % 10 >= 5, res = Math.floor(cents / 10) * 10 + (up ? 10 : 0);
     return withShow(card('money-round', 'Look at the last digit', `Look at the last digit of the cents: ${cents % 10}.`, '1 to 4 rounds down to the 10c below. 5 to 9 rounds up to the next 10c. 0 stays.', `Which 10c is ${p[0]} closest to? ?`),
-      [`The last digit is ${cents % 10}, so ${cents % 10 === 0 ? 'it stays' : up ? 'round up' : 'round down'}: ${money(res)}.`], r9(res / 100));
+      [`The last digit is ${cents % 10}, so ${cents % 10 === 0 ? 'it stays' : up ? 'round up' : 'round down'}: ${money(res)}.`], cash(r9(res / 100)));
   }
   if (m) {
     const k = Number(m[1]), lo = Math.floor(cents / k) * k;

@@ -51,7 +51,8 @@ const sq = oneKey(
     if (!isInt(s, 2, 12)) return null;
     return typed(
       {
-        parts: [`Square, side ${s} cm`, 'perimeter', '=', '?', 'cm'],
+        prompt: `A square with sides of ${s} cm`,
+        parts: ['Perimeter', '=', '?', 'cm'],
         spoken: `A square has sides of ${s} centimetres. What is its perimeter in centimetres?`,
         figure: { kind: 'shape', name: 'square', side: `${s} cm` },
         answer: 4 * s,
@@ -78,7 +79,8 @@ const rect = oneKey(
     if (!isInt(w, 3, 10) || !isInt(h, 2, 9) || w <= h) return null;
     return typed(
       {
-        parts: [`Rectangle ${w} cm by ${h} cm`, 'perimeter', '=', '?', 'cm'],
+        prompt: `A rectangle ${w} cm by ${h} cm`,
+        parts: ['Perimeter', '=', '?', 'cm'],
         spoken: `A rectangle is ${w} centimetres by ${h} centimetres. What is its perimeter in centimetres?`,
         figure: { kind: 'rectangle', width: `${w} cm`, height: `${h} cm`, inside: '' },
         answer: 2 * (w + h),
@@ -108,8 +110,9 @@ const reg = oneKey(
     const [n, name, fig] = REGULAR[i];
     return typed(
       {
-        parts: [`${name}, side ${s} cm`, 'perimeter', '=', '?', 'cm'],
-        spoken: `A ${name.toLowerCase()} has sides of ${s} centimetres. What is its perimeter in centimetres?`,
+        prompt: `${/^E/.test(name) ? 'An' : 'A'} ${name.toLowerCase()} with sides of ${s} cm`,
+        parts: ['Perimeter', '=', '?', 'cm'],
+        spoken: `${/^E/.test(name) ? 'An' : 'A'} ${name.toLowerCase()} has sides of ${s} centimetres. What is its perimeter in centimetres?`,
         figure: { kind: 'shape', name: fig, side: `${s} cm` },
         answer: n * s,
       },

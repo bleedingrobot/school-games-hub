@@ -11,7 +11,7 @@
  * drawn smaller, and decimal questions get a point key.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { spokenLabel } from '../../shared/maths/banded';
+import { show, spokenLabel } from '../../shared/maths/banded';
 import { fractionSteps, helpKind, hintFor, unitSteps } from '../../shared/maths/hint';
 import { helpCardsFor } from '../../shared/maths/help';
 import { pictureFor } from '../../shared/maths/pictures';
@@ -139,7 +139,18 @@ const IS_WORDS: Record<string, string> = {
   'Fraction shaded': 'The shaded part is',
   'Not shaded': 'The part not shaded is',
   'Fraction not shaded': 'The part not shaded is',
+  // Years 4-6 review (5 Dec 2026): "Range = ?", "Area = ? cm²", "Opposite angle = ?°" as sentences too.
+  Range: 'The range is',
+  Mean: 'The mean is',
+  Area: 'The area is',
+  Volume: 'The volume is',
+  Perimeter: 'The perimeter is',
+  'Opposite angle': 'The opposite angle is',
+  'Next angle': 'The next angle is',
 };
+
+/** A real word in the question line ("Double", "Half of", "less than"), not algebra (3a) or a unit (cm). */
+const SENTENCE_WORD = /^[A-Za-z][a-z]{2,}( [a-z]+)*$/;
 
 /**
  * The question line as shown: a word label "= ?" reads as a sentence ("Odd = ?" is "The odd one is ?", "eighteen = ?" is
@@ -148,14 +159,23 @@ const IS_WORDS: Record<string, string> = {
  */
 export function friendlyParts(parts: readonly string[]): string[] {
   const n = parts.length;
+  // A label with a unit or degrees after the blank: "Area = ? cm²" is "The area is ? cm²", "Opposite angle = ?°".
+  if (n === 4 && parts[1] === '=' && parts[2] === '?' && IS_WORDS[parts[0]]) return [IS_WORDS[parts[0]], '?', parts[3]];
+  if (n === 3 && parts[1] === '=' && parts[2] === '?°' && IS_WORDS[parts[0]]) return [IS_WORDS[parts[0]], '?°'];
   if (n < 3 || parts[n - 1] !== '?' || parts[n - 2] !== '=') return [...parts];
   const before = parts.slice(0, n - 2);
   const last = before[before.length - 1];
+  // "Chance of blue = ?" is "The chance of blue is ?"; "Round 848 383 to the nearest ten thousand = ?" is "848 383 rounded
+  // to the nearest ten thousand is ?" (Years 4-6 review, 5 Dec 2026).
+  if (before.length === 1 && /^Chance of /.test(last)) return [`The ${last[0].toLowerCase()}${last.slice(1)} is`, '?'];
+  if (before.length === 3 && before[0] === 'Round' && /^to the nearest /.test(before[2])) return [before[1], `rounded ${before[2]} is`, '?'];
   if (before.length === 1 && IS_WORDS[last]) return [IS_WORDS[last], '?'];
   if (before.length === 1 && /^[A-Za-zāēīōū ]+$/.test(last)) return [`${last} is`, '?'];
   if (before.length === 1 && /^Share \d+ between \d+$/.test(last)) return [`${last}. Each gets`, '?'];
   if (before.length === 1 && /^How many \d+s in \d+$/.test(last)) return [`${last}?`, '?'];
   if (last === 'now' && before.every((t) => /^[A-Za-z]+$/.test(t))) return [`${before.join(' ')}:`, '?'];
+  // A sentence with a number in it and no sum: "Double 150 = ?", "10 less than 5532 = ?" read "… is ?".
+  if (before.length > 1 && before.some((t) => SENTENCE_WORD.test(t)) && !before.some((t) => /^[+−×÷=<>≤≥]$/.test(t))) return [...before, 'is', '?'];
   return [...parts];
 }
 
@@ -453,6 +473,15 @@ function spokenTyped(typed: string): string {
 /** A choice button's text: fractions drawn as fractions. */
 const choiceText = (label: string) => (FRACTION.test(label) ? <Part text={label} blank={null} /> : label);
 
+/**
+ * A choice with no label of its own, written the way the question writes numbers (Years 4-6 review, 5 Dec 2026): 12 500 not
+ * 12500, and money with its cents ("$ ?" with choices 2.10, not 2.1).
+ */
+export function choiceShown(parts: readonly string[], choice: number): string {
+  if (parts.includes('$') && !Number.isInteger(choice)) return choice.toFixed(2);
+  return show(choice);
+}
+
 
 /** Under the skip button when the class has 3 skips per game. */
 export function SkipsLeft({ left }: { left: number }) {
@@ -465,6 +494,11 @@ export function SkipsLeft({ left }: { left: number }) {
  * number instead of running under it or out of the box.
  */
 function choicesSize(labels: readonly string[] | undefined): string {
+  // Numbers never break over two lines ("637 / 630" on phones, Years 4-6 review): a size for their length instead.
+  if (labels?.length && labels.every((l) => /^[−\d .,:$/]+( ?[ap]m)?$/.test(l))) {
+    const most = Math.max(...labels.map((l) => l.length));
+    return ` question__choices--nums${most >= 10 ? ' question__choices--xlong' : most >= 8 ? ' question__choices--long' : most >= 6 ? ' question__choices--mid' : ''}`;
+  }
   // A run of pattern pictures ("■ ■ ★ ■", "🐱 🐶 🐟") is wide for its letters: sized by how many pictures it has, so four of
   // them fit on one line on a phone (Years 1-3 review, 4 Dec 2026).
   const width = (l: string) => (/[a-z0-9]/i.test(l) || !l.includes(' ') ? l.length : [6, 6, 6, 12][Math.min(l.split(' ').length, 4) - 1]);
@@ -1050,7 +1084,7 @@ export function QuestionModal({
           {result && !result.correct && <>{result.fact}</>}
         </p>
         {question.choices ? (
-          <div className={`question__choices${choicesSize(question.choiceLabels)}`} role="group" aria-label="Choose an answer">
+          <div className={`question__choices${choicesSize(question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c)))}`} role="group" aria-label="Choose an answer">
             {question.choices.map((choice, i) => (
               <button
                 key={choice}
@@ -1063,7 +1097,7 @@ export function QuestionModal({
                 aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
               >
                 {i < 9 && <kbd className="question__choice-key" aria-hidden="true">{i + 1}</kbd>}
-                {question.choiceLabels ? choiceText(question.choiceLabels[i]) : choice}
+                {question.choiceLabels ? choiceText(question.choiceLabels[i]) : choiceShown(question.parts, choice)}
               </button>
             ))}
           </div>

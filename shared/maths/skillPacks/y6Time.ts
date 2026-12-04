@@ -238,7 +238,7 @@ const to24 = oneKey(
 
 const ampmOf = (ap: number) => (ap === 0 ? 'am' : 'pm');
 const at = (h: number, m: number, ap: number) => `${h}:${pad(m)} ${ampmOf(ap)}`;
-const sayAt = (h: number, m: number, ap: number) => `${h} ${m === 0 ? "o'clock" : m} ${ampmOf(ap)}`;
+const sayAt = (h: number, m: number, ap: number) => `${h}${m === 0 ? '' : m < 10 ? ` oh ${m}` : ` ${m}`} ${ampmOf(ap)}`;
 
 /** "2:35 pm to 3:00 pm = ? min": up to the next hour. */
 const toHour = oneKey(
@@ -252,7 +252,7 @@ const toHour = oneKey(
     const m = mi * 5;
     const a = 60 - m;
     return typed(
-      { parts: [at(h, m, ap), 'to', at(h + 1, 0, ap), '=', '?', 'min'], spoken: `How many minutes from ${sayAt(h, m, ap)} to ${h + 1} o'clock ${ampmOf(ap)}?`, answer: a },
+      { parts: [at(h, m, ap), 'to', at(h + 1, 0, ap), '=', '?', 'min'], spoken: `How many minutes from ${sayAt(h, m, ap)} to ${h + 1} ${ampmOf(ap)}?`, answer: a },
       { 'used 100 minutes in an hour': 100 - m, 'gave the minutes past the hour': m, 'miscounted by one mark': a + 5, 'miscounted by one mark the other way': a - 5, 'gave the whole hour': 60 },
     );
   },

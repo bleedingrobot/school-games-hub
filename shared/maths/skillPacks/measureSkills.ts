@@ -270,7 +270,7 @@ const cuboidVol = oneKey(
     return typed(
       {
         parts: ['Volume', '=', '?', 'cm³'],
-        spoken: `A box is ${l} centimetres long, ${w} centimetres wide and ${h} centimetres high. What is its volume in cubic centimetres?`,
+        spoken: `A box is ${l} ${l === 1 ? 'centimetre' : 'centimetres'} long, ${w} ${w === 1 ? 'centimetre' : 'centimetres'} wide and ${h} ${h === 1 ? 'centimetre' : 'centimetres'} high. What is its volume in cubic centimetres?`,
         prompt: `A box: length ${l} cm, width ${w} cm, height ${h} cm`,
         figure: { kind: 'cuboid', length: cm(l), width: cm(w), height: cm(h) },
         answer: l * w * h,

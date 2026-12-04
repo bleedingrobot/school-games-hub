@@ -41,9 +41,13 @@ const plainWords = (text: string) =>
     .join(' ')
     .trim();
 
+/** The comparison signs as choices, named (Years 4-6 review, 5 Dec 2026: "Which sign makes it true?" read no choices). */
+const SIGN_NAMES: Record<string, string> = { '<': 'less than', '>': 'greater than', '≤': 'less than or equal to', '≥': 'greater than or equal to', '=': 'equals', '≠': 'not equal to' };
+
 /** The choices to tap, each in words, or none when they are pictures. */
 export function choiceLines(q: Sayable): string[] {
   const labels = q.choiceLabels ?? [];
+  if (labels.length && labels.every((l) => SIGN_NAMES[l])) return labels.map((l) => `${SIGN_NAMES[l]}.`);
   if (!labels.length || !labels.every(sayable) || heardAnswers(q, labels)) return [];
   return labels.map((l) => `${sayAloud(spokenLabel(l)).replace(/\.$/, '')}.`);
 }
@@ -99,6 +103,7 @@ export const sayAloud = (text: string) =>
     .replace(/\$(\d+)/g, (_, d: string) => `${d} dollar${d === '1' ? '' : 's'}`)
     .replace(/\b(\d+)c\b/g, (_, c: string) => `${c} cent${c === '1' ? '' : 's'}`)
     // a digital time: 3:00 is "3 o'clock", 3:15 is "3 15", 3:05 is "3 oh 5"
+    .replace(/\b(\d{1,2}):00 ?(am|pm)\b/g, '$1 $2') // "5:00 pm" is "5 pm", not "5 o'clock pm"
     .replace(/\b(\d{1,2}):00\b/g, "$1 o'clock")
     .replace(/\b(\d{1,2}):0(\d)\b/g, '$1 oh $2')
     .replace(/\b(\d{1,2}):(\d\d)\b/g, '$1 $2')

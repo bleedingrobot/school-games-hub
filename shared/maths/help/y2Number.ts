@@ -185,10 +185,10 @@ const biggestSmallest: Helper = (q) => {
   const edge = big ? byLen[0] : byLen[byLen.length - 1];
   const second =
     byLen.length === 1
-      ? 'The digits are the same count, so look at the tens (then the ones).'
+      ? 'They all have the same number of digits, so compare them digit by digit from the left.'
       : edge.items.length === 1
         ? `The number with the ${big ? 'most' : 'fewest'} digits is the ${word}.`
-        : `Only ${listOf(edge.items)} could be the ${word}: they have the ${big ? 'most' : 'fewest'} digits. Look at their tens.`;
+        : `Only ${listOf(edge.items)} could be the ${word}: they have the ${big ? 'most' : 'fewest'} digits. Compare them digit by digit from the left.`;
   const answerNum = big ? Math.max(...(nums as number[])) : Math.min(...(nums as number[]));
   const answer = labels[(nums as number[]).indexOf(answerNum)];
   const showLines: string[] = [];

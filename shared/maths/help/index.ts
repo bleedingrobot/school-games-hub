@@ -22,10 +22,14 @@ export type { HelpCard, HelpContext, HelpQuestion } from './types';
 const HELPERS: Helper[] = [...YEAR1_HELPERS, ...YEAR3_FIRST_HELPERS, ...Y2_HELPERS, ...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS, ...YEAR3_HELPERS, ...Y2_LATE_HELPERS];
 
 /** A last step that is already a question ("Which name fits 130°?") needs no second "?" after it. */
+/** "1 tenths" is "1 tenth", "1 hundreds" is "1 hundred" (Years 4-6 review, 5 Dec 2026): one of a place is said singular. */
+const ONE_OF = /(^|[\s(:])1 (ones|tens|hundreds|thousands|ten thousands|hundred thousands|millions|tenths|hundredths|thousandths)\b/g;
+const one = (text: string) => text.replace(ONE_OF, (_m, pre: string, w: string) => `${pre}1 ${w === 'ones' ? 'one' : w.slice(0, -1)}`);
+
 function tidy(card: HelpCard): HelpCard {
-  const steps = [...card.steps];
+  const steps = card.steps.map(one);
   steps[steps.length - 1] = steps[steps.length - 1].replace(/\?\s*\?$/, '?');
-  return { ...card, steps };
+  return { ...card, title: one(card.title), steps, ...(card.show ? { show: card.show.map(one) } : {}) };
 }
 
 /** A card, then its second way in if it has one (each shown as a card of its own). */

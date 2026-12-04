@@ -551,7 +551,7 @@ const openFamilies = [
         named,
         { slot, salt },
       );
-      return made ? { ...made, prompt: 'Which one is true?' } : null;
+      return made ? { ...made, prompt: `Which one makes ${total}?` } : null;
     },
   ),
 ];

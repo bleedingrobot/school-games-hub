@@ -9,8 +9,8 @@ export function oracle(key: string, parts: string[]): number | null {
   if (key === 'shp:faces') return SOLIDS[/^Faces of a (.+)$/.exec(parts[0])![1]];
   if (key === 'rot:order') return ORDER[parts[0].toLowerCase()];
   if (key === 'coord:move') {
-    const [, x, y] = /^Start at \((\d+), (\d+)\)$/.exec(parts[0])!.map(Number);
-    const m = /^Move (\d+) (right|left|up|down)$/.exec(parts[1])!;
+    const [, x, y] = /^Start at \((\d+), (\d+)\)\.?$/.exec(parts[0])!.map(Number);
+    const m = /^Move (\d+) (right|left|up|down)\.?$/.exec(parts[1])!;
     const n = Number(m[1]);
     const dx = m[2] === 'right' ? n : m[2] === 'left' ? -n : 0;
     const dy = m[2] === 'up' ? n : m[2] === 'down' ? -n : 0;
