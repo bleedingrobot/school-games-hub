@@ -837,7 +837,7 @@ const money: PictureRule = (q) => {
 /** The thing in "A dice is shaped like a ?" (shared/maths/skillPacks/y1Other.ts SOLIDS), as its painting's name. */
 export const THING_OF: Record<string, Thing> = {
   'A dice': 'dice', 'A sugar lump': 'sugar-lump', 'A toy block': 'toy-block', 'A ball': 'ball', 'An orange': 'orange', 'A marble': 'marble',
-  'A tin can': 'tin-can', 'A candle': 'candle', 'A drink bottle': 'drink-bottle', 'A party hat': 'party-hat', 'An ice-cream cone': 'ice-cream', 'A witch’s hat': 'witch-hat',
+  'A tin can': 'tin-can', 'A candle': 'candle', 'A drink bottle': 'drink-bottle', 'A party hat': 'party-hat', 'A wafer for ice cream': 'ice-cream', 'A witch’s hat': 'witch-hat',
 };
 
 /** "A sugar lump is shaped like a ?": a painting of the sugar lump, so a Year 1 pupil can see its shape. */

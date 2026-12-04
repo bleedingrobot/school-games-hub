@@ -112,7 +112,7 @@ it('gives every question type with a picture idea a picture that does not show t
         }
         if (pic.kind === 'figure' && pic.figure.kind === 'grid' && !(q.choiceLabels ?? []).length) problems.push(`grid without choices for ${seen}`);
         // A painted thing never names a solid (the answer or a wrong choice).
-        if (pic.kind === 'thing' && /cube|sphere|cylinder|cone|pyramid|prism/i.test(`${pic.thing} ${pic.label.replace('ice-cream cone', '')}`)) problems.push(`thing names a solid for ${seen}: ${json}`);
+        if (pic.kind === 'thing' && /cube|sphere|cylinder|cone|pyramid|prism/i.test(`${pic.thing} ${pic.label}`)) problems.push(`thing names a solid for ${seen}: ${json}`);
       }
     }
   }
