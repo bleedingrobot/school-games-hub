@@ -12,7 +12,7 @@ kept for good (through new shops). Rules in `shared/potion/engine.ts` (Spells se
 | Slow-mo spell 🐌 | 300, 900 | every bubble stays 7 s longer per level (14 → 21 → 28 s) |
 | Frost spell ❄️ | 1500 | a rare bubble not yet in the book waits 2 minutes |
 | Bubble burst spell 💥 | 800, 2000, 5000 | button: pop every bubble floating now, every 10 / 7 / 5 minutes |
-| Far-sight spell 🔭 | 400, 1500 | shows the next crazy/lucky/rush bubble (level 2: the next rare too) |
+| Bubble sense spell 🫧 (id `farsight`) | 400, 1500 | the big cauldron shimmers 5 s before a rare bubble floats up (level 2: blue / purple / gold by rarity). Replaced Far-sight 5 Dec 2026: naming the next bubble took the fun out of waiting (James) |
 | Crazy time spell ⏰ | 600, 1800 | crazy bubbles last 90 / 120 s (was 60) |
 | Clover spell 🍀 | 500, 1500 | lucky bubbles pay double for 7 / 10 answers (was 5) |
 | Wizard's call 🔔 | 700 | button: the wizard comes now, once a NZ day |
@@ -20,7 +20,11 @@ kept for good (through new shops). Rules in `shared/potion/engine.ts` (Spells se
 | Streak shield 🛡️ | 1200 | a wrong answer halves the streak instead of ending it |
 | Bubble net spell 🥅 | 900 | once an hour, catches a rare bubble up to 30 s after it drifted off |
 
+Bubble burst (James, 5 Dec 2026): pops every bubble on screen, then ONE question collects them all (every rare it caught pays on that one right answer; a wrong answer loses the prizes, the finds stay in the book).
+
 Server (all server-checked, `shared/potion/server.ts`): stays use `bubbleStay`/`rareStay`; the burst pops crazy, lucky,
 rush, streak and rare bubbles in one turn (`burstPop`); rare ones go in the book now and their questions queue up in
 `Kept.rareQueue` (each prize still needs a right answer). Schedules look back `LONGEST_STAY` (frost + net) seconds.
 No migration: spells live in the shop JSON, and `potion_speed()` is unchanged (spells never change speed).
+
+Menus (Decorate, Bubble Book, How to play, the makers list where it covers the room) pause the bubbles like a question: game time and the bubble animations stop; makers and magic keep going.

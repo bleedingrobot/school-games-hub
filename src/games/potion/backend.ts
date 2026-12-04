@@ -12,7 +12,7 @@ export type { ShopView };
 export interface ActReply extends ShopView {
   done: number;
   /** `wizard`: the wizard's prize in coins (0 for a miss) when the answer was his challenge. */
-  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number; rare?: number; lucky?: number };
+  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number; rare?: number; rares?: number; lucky?: number };
   /** A rare bubble popped this turn went in the Bubble Book (`first`: the first of its kind; `shiny`: a shiny one). */
   found?: { tier: number; first: boolean; shiny?: boolean };
   /** A crazy bubble was popped: bubbles now come this many times as often. */
