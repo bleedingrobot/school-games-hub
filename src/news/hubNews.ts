@@ -84,6 +84,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'diamond',
   },
   {
+    id: 'potion-late-game-2026-12-05',
+    date: '2026-12-05',
+    emoji: '🌠',
+    title: 'Potion Shop: Moon brewery and Galaxy cauldron',
+    text: 'Two giant new potion-makers, more Quick brews, and makers double at 75, 125 and 175 too!',
+    game: 'potion',
+  },
+  {
     id: 'potion-more-bubbles-2026-12-04',
     date: '2026-12-04',
     emoji: '🍀',

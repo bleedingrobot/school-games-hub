@@ -253,7 +253,7 @@ export const stoneBoost = (stones: number): number => 1 + STONE_BONUS * stones;
 
 /** Coins a second one kind makes at full speed. */
 export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, kind: number): number =>
-  MAKERS[kind].rate * shop.owned[kind] * 2 ** doublings(shop.owned[kind]) * recipeBoost(kind, shop.recipes[kind] ?? 0) * stoneBoost(shop.stones);
+  MAKERS[kind].rate * (shop.owned[kind] ?? 0) * 2 ** doublings(shop.owned[kind] ?? 0) * recipeBoost(kind, shop.recipes[kind] ?? 0) * stoneBoost(shop.stones);
 
 /** Coins a second the whole shop makes at full speed. */
 export const speed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);

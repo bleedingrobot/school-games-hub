@@ -85,6 +85,8 @@ const SPOTS = [
   { x: 68, y: 82, h: 12, px: 84, py: 58, ph: 17 }, // spell library
   { x: 25, y: 94, h: 10, px: 84, py: 86, ph: 16 }, // dragon furnace
   { x: 34, y: 46, h: 9.4, px: 84, py: 44, ph: 16 }, // floating tower
+  { x: 21, y: 25, h: 8, px: 16, py: 30, ph: 15 }, // moon brewery (top left, by the ceiling)
+  { x: 63, y: 28, h: 8.5, px: 84, py: 30, ph: 16 }, // galaxy cauldron (top right, over the still)
 ];
 
 /** A landscape screen big enough to keep the makers list open beside the room. */

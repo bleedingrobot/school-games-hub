@@ -110,6 +110,27 @@ const KINDS: ((s: number) => ReactElement)[] = [
       <rect x="21" y="31" width="6" height="6" rx="3" fill="#ffe27a" />
     </svg>
   ),
+  // Moon brewery
+  (s) => (
+    <svg width={s} height={s} viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="26" r="18" fill="#e8e6f2" />
+      <circle cx="16" cy="20" r="3" fill="#c9c5dc" />
+      <circle cx="31" cy="33" r="4" fill="#c9c5dc" />
+      <rect x="20" y="4" width="8" height="12" rx="2" fill="#6b4a3a" />
+      <ellipse cx="24" cy="5" rx="6" ry="2" fill="#7df0a8" />
+    </svg>
+  ),
+  // Galaxy cauldron
+  (s) => (
+    <svg width={s} height={s} viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M6 18 Q6 42 24 42 Q42 42 42 18 Z" fill="#2a2140" />
+      <ellipse cx="24" cy="18" rx="18" ry="5" fill="#6b3fb0" />
+      <circle cx="18" cy="17" r="1.5" fill="#ffe27a" />
+      <circle cx="28" cy="19" r="1.2" fill="#ffffff" />
+      <circle cx="33" cy="16" r="1" fill="#7df0f0" />
+      <path d="M12 12 Q24 2 36 12" stroke="#b36bff" strokeWidth="2" fill="none" />
+    </svg>
+  ),
 ];
 
 export function MakerArt({ kind, size = 40 }: { kind: number; size?: number }) {
