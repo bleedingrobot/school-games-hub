@@ -370,6 +370,42 @@
       "max": 384
     },
     {
+      "name": "decor-phoenix",
+      "prompt": "A cosy magical potion-shop decoration, a friendly little phoenix bird with glowing orange, red and gold feathers sitting on a curly golden perch stand, soft warm flame glow around its tail. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "decor",
+      "file": "phoenix",
+      "max": 384
+    },
+    {
+      "name": "decor-treasure",
+      "prompt": "A cosy magical potion-shop decoration, an open wooden treasure chest with gold edges overflowing with glowing pale blue and silver moonstone gems, sparkles rising out of it. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "decor",
+      "file": "treasure",
+      "max": 384
+    },
+    {
+      "name": "decor-wishstar",
+      "prompt": "A cosy magical potion-shop decoration, a bright golden five-pointed star with a smiling sleepy face hanging from a thin silver chain, a shimmering trail of tiny sparkles behind it. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "decor",
+      "file": "wishstar",
+      "max": 384
+    },
+    {
       "name": "bubble-fizzy",
       "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a pale lime-green bubble full of tiny fizzing sparkly bubbles inside, a soft green sheen. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [

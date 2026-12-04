@@ -134,20 +134,20 @@ describe('Potion Shop rules', () => {
     expect(openNewShop({ ...shop, recipes: [1, 0, 0, 0, 0, 0, 0, 0] })!.recipes.every((n) => n === 0)).toBe(true); // Recipes go too
     expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
     // Decorations: spending moonstones NEVER slows the shop (James, 1 Dec 2026). Speed uses moonstones earned.
-    const busy = { ...fresh, owned: [12, 3, 0, 0, 0, 0, 0, 0, 0, 0] };
+    const busy = { ...fresh, stones: 15, owned: [12, 3, 0, 0, 0, 0, 0, 0, 0, 0] };
     const before = speed(busy);
     const decorated = applyActions(busy, [{ decor: 'cushion' }, { decor: 'cushion' }]);
     expect(decorated.done).toBe(1); // owned already: refused
-    expect(decorated.shop).toMatchObject({ stones: 10, spent: 10, decor: ['cushion'] });
+    expect(decorated.shop).toMatchObject({ stones: 15, spent: 15, decor: ['cushion'] });
     expect(stonesToSpend(decorated.shop)).toBe(0);
     expect(speed(decorated.shop)).toBe(before);
     expect(applyActions(decorated.shop, [{ decor: 'lanterns' }]).done).toBe(0); // can't afford
     const hidden = applyActions(decorated.shop, [{ hide: 'cushion', on: true }]).shop;
     expect(hidden.hidden).toEqual(['cushion']);
     expect(applyActions(hidden, [{ hide: 'owl', on: true }]).done).toBe(0); // not owned
-    const again = openNewShop({ ...hidden, allTime: 8e8, earned: 8e8 }) as Shop; // 20 earned in all
-    expect(again).toMatchObject({ stones: 20, spent: 10, decor: ['cushion'], hidden: ['cushion'] });
-    expect(stonesToSpend(again)).toBe(10);
+    const again = openNewShop({ ...hidden, allTime: 2.7e9, earned: 2.7e9 }) as Shop; // 30 earned in all
+    expect(again).toMatchObject({ stones: 30, spent: 15, decor: ['cushion'], hidden: ['cushion'] });
+    expect(stonesToSpend(again)).toBe(15);
     expect(parseActions([{ decor: 'castle' }])).toBeNull();
     expect(parseShop({ stones: 5, spent: 99, decor: ['rug', 'rug', 'nope'], hidden: ['owl', 'rug'] }, T0)).toMatchObject({
       stones: 5, spent: 5, decor: ['rug'], hidden: ['rug'],
@@ -157,9 +157,9 @@ describe('Potion Shop rules', () => {
     const rich = { ...busy, stones: 400 };
     const moved = applyActions(rich, [{ front: 'cottage' }, { front: 'cottage' }]);
     expect(moved.done).toBe(1);
-    expect(moved.shop).toMatchObject({ spent: 120, fronts: ['cottage'], front: 'cottage' });
+    expect(moved.shop).toMatchObject({ spent: 180, fronts: ['cottage'], front: 'cottage' });
     expect(speed(moved.shop)).toBe(speed(rich));
-    expect(applyActions(moved.shop, [{ front: 'lighthouse' }]).done).toBe(0); // 280 to spend, needs 300
+    expect(applyActions(moved.shop, [{ front: 'lighthouse' }]).done).toBe(0); // 220 to spend, needs 450
     expect(applyActions(moved.shop, [{ front: 'workshop' }]).done).toBe(0); // free, never bought
     expect(applyActions(moved.shop, [{ show: 'workshop' }, { show: 'cottage' }, { show: 'reef' }]).done).toBe(2);
     expect(parseShop({ stones: 9, fronts: ['reef', 'workshop', 'x'], front: 'castle' }, T0)).toMatchObject({ fronts: ['reef'], front: 'workshop' });
