@@ -8,7 +8,7 @@
  */
 import { num, show, solve, sum } from '../help/read';
 import { parseLin } from '../help/algebra';
-import { COINS, NOTES, type BalanceSide, type Cash, type MoneyItem, type Picture, type PictureRule } from './types';
+import { COINS, NOTES, type BalanceSide, type Cash, type MoneyItem, type Picture, type PictureRule, type Thing } from './types';
 
 // ---------- small readers ----------
 
@@ -832,6 +832,22 @@ const money: PictureRule = (q) => {
   return null;
 };
 
+// ---------- everyday things shaped like a solid ----------
+
+/** The thing in "A dice is shaped like a ?" (shared/maths/skillPacks/y1Other.ts SOLIDS), as its painting's name. */
+export const THING_OF: Record<string, Thing> = {
+  'A dice': 'dice', 'A sugar lump': 'sugar-lump', 'A toy block': 'toy-block', 'A ball': 'ball', 'An orange': 'orange', 'A marble': 'marble',
+  'A tin can': 'tin-can', 'A candle': 'candle', 'A drink bottle': 'drink-bottle', 'A party hat': 'party-hat', 'An ice-cream cone': 'ice-cream', 'A witch’s hat': 'witch-hat',
+};
+
+/** "A sugar lump is shaped like a ?": a painting of the sugar lump, so a Year 1 pupil can see its shape. */
+const thing: PictureRule = (q) => {
+  const p = q.parts;
+  if (p.length !== 3 || p[1] !== 'is shaped like a' || p[2] !== '?') return null;
+  const t = THING_OF[p[0]];
+  return t ? { kind: 'thing', thing: t, label: p[0] } : null;
+};
+
 /** Most specific first. */
 /** Year 1 equal groups: "3 groups of 2", "Share 12 between 4", "How many 5s in 20": the dots in rings (counting aids). */
 const equalGroups: PictureRule = (q) => {
@@ -848,6 +864,7 @@ const equalGroups: PictureRule = (q) => {
 
 export const PICTURE_RULES: PictureRule[] = [
   money,
+  thing,
   groupShare,
   areaSquares,
   equalGroups,

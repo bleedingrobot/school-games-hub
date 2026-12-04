@@ -80,6 +80,11 @@ export type Picture =
    * pupil finds ('?'); `tag` is a price tag ('$13.60'); `gap` is a little space between groups (3 lots of a price).
    */
   | { kind: 'money'; items: MoneyItem[] }
+  /**
+   * A painted everyday thing (James, 4 Dec 2026: "A sugar lump is shaped like a ?" needs a picture of the thing). Only the
+   * thing, never the solid's name: no words in the painting, and the file and label name only the thing.
+   */
+  | { kind: 'thing'; thing: Thing; label: string }
   /** A figure that the server-side figure kinds already draw (angle, compass, grid, clock...). */
   | { kind: 'figure'; figure: Figure };
 
@@ -87,6 +92,10 @@ export type Picture =
 export type Cash = '10c' | '20c' | '50c' | '$1' | '$2' | '$5' | '$10' | '$20' | '$50' | '$100';
 export const COINS: readonly Cash[] = ['10c', '20c', '50c', '$1', '$2'];
 export const NOTES: readonly Cash[] = ['$5', '$10', '$20', '$50', '$100'];
+
+/** The everyday things in "A ball is shaped like a ?" (Year 1 shp1:solid), one painting each in src/maths/things/. */
+export const THINGS = ['dice', 'sugar-lump', 'toy-block', 'ball', 'orange', 'marble', 'tin-can', 'candle', 'drink-bottle', 'party-hat', 'ice-cream', 'witch-hat'] as const;
+export type Thing = (typeof THINGS)[number];
 
 /** One thing in a money picture. */
 export type MoneyItem = { cash: Cash } | { op: string } | { ask: string } | { tag: string } | { gap: true };

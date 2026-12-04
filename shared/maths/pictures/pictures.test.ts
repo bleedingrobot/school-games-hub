@@ -7,7 +7,10 @@ import { LADDER, questionForKey } from '../ladder';
 import { show } from '../help/read';
 import { pictureFor } from './index';
 import { PICTURE_RULES } from './rules';
-import type { Picture } from './types';
+import { THINGS, type Picture } from './types';
+import { SOLIDS } from '../skillPacks/y1Other';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 function seeded(seed: number) {
   return () => {
@@ -26,6 +29,7 @@ const SKILLS = [
   'area-squares',
   'equal-groups-20', 'teens-add', 'half-quarter-of',
   'coins-notes', 'money-y4', 'money-y5', 'money',
+  'shapes-2d-3d',
 ];
 
 /** Question types inside those skills that the idea doesn't cover (key prefix: why). */
@@ -107,10 +111,19 @@ it('gives every question type with a picture idea a picture that does not show t
           problems.push(`mark is the answer for ${seen}: ${json}`);
         }
         if (pic.kind === 'figure' && pic.figure.kind === 'grid' && !(q.choiceLabels ?? []).length) problems.push(`grid without choices for ${seen}`);
+        // A painted thing never names a solid (the answer or a wrong choice).
+        if (pic.kind === 'thing' && /cube|sphere|cylinder|cone|pyramid|prism/i.test(`${pic.thing} ${pic.label.replace('ice-cream cone', '')}`)) problems.push(`thing names a solid for ${seen}: ${json}`);
       }
     }
   }
   expect(problems).toEqual([]);
+  // Every everyday thing in "A ball is shaped like a ?" has its painting, and every painting is used.
+  const painted = readdirSync(join(__dirname, '../../../src/maths/things/art')).map((f) => f.replace(/\.webp$/, '')).sort();
+  for (const like of SOLIDS.flatMap((s) => s.like)) {
+    const pic = pictureFor({ parts: [`${like[0].toUpperCase()}${like.slice(1)}`, 'is shaped like a', '?'] });
+    expect(pic?.kind === 'thing' && painted.includes(pic.thing), like).toBe(true);
+  }
+  expect(painted).toEqual([...THINGS].sort());
   // The kinds the other helper draws are all used by something.
   expect([...pictures].sort()).toEqual(expect.arrayContaining(['array', 'balance', 'bars', 'clock-24', 'clocks', 'dot-rows', 'figure', 'frames', 'hundred', 'number-line', 'place', 'split-box', 'thermometer', 'towers', 'track', 'unit-ladder', 'wholes']));
 

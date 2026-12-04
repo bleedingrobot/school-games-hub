@@ -5,8 +5,9 @@
  */
 import type { ReactNode } from 'react';
 import type { Picture } from '../../shared/maths/pictures';
-import type { BalanceSide, Cash, MoneyItem } from '../../shared/maths/pictures/types';
+import type { BalanceSide, Cash, MoneyItem, Thing } from '../../shared/maths/pictures/types';
 import { moneyArt } from './money/art';
+import { thingArt } from './things/art';
 import { Figure } from './Figure';
 
 /** The room a picture is drawn in (viewBox units) and the widest it shows (CSS px). */
@@ -919,6 +920,17 @@ function Money({ items }: { items: MoneyItem[] }) {
   );
 }
 
+/** A painted everyday thing ("A ball is shaped like a ?"). Nothing is written on it, so the solid's name never shows. */
+function ThingPic({ thing, label }: { thing: Thing; label: string }) {
+  const art = thingArt(thing);
+  if (!art) return null;
+  return (
+    <Frame w={160} h={160} label={label} max={180}>
+      <image href={art} x={0} y={0} width={160} height={160} preserveAspectRatio="xMidYMid meet" />
+    </Frame>
+  );
+}
+
 export function QuestionPicture({ picture }: { picture: Picture }) {
   switch (picture.kind) {
     case 'frames':
@@ -957,6 +969,8 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
       return <UnitLadder units={picture.units} links={picture.links} highlight={picture.highlight} direction={picture.direction} />;
     case 'money':
       return <Money items={picture.items} />;
+    case 'thing':
+      return <ThingPic thing={picture.thing} label={picture.label} />;
     case 'figure':
       return <Figure figure={picture.figure} />;
     default: {
