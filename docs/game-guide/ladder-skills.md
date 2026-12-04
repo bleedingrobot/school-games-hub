@@ -28,7 +28,8 @@ the PR say what it does to pupils.
 |---|---|---|---|
 | Year 6 (#878) | Two skills James didn't want once he saw them; taken off the same day (#880), needing hand-written place moves | James | Picks with examples first (step 1); `FORMER_SKILLS.place` + ladder guard |
 | Year 6, 7-8 | DB year tags came in a separate PR (#876, #879) | review | `y78.test.ts` reads every `*maths_content_year*` migration |
-| Year 5 (#899) | Help me for signs, angles, remainders, axes, units came in five follow-ups (#900-#908) | James | `help.test.ts`: every on-ladder key has a card that doesn't give the answer |
+| Year 5 (#899) | Help me for signs, angles, remainders, axes, units came in five follow-ups (#900-#908) | James | `help.test.ts`: every on-ladder key has a card whose steps don't give the answer, and a Show me that does |
+| Help me review (#1204) | Cards stopped before the hard step; decimals compared with the whole-number digit rule; a card showed "?" in place of a number | James | Show me on every card; write steps with the question's real numbers (below) |
 | Year 5-6 | Wording James had to ask about: "P(red) = ?" (#953), "Face north, half turn: ?" (#963), "which point is on the x-axis" (#901), carrying in the "easy" types (#901) | James, days later | The question sheet, read before merging (step 5) |
 | Untimed skills | Pupils whose skills were all untimed got no question in Class Live games (#1045) | a class | Fixed in the games; a new untimed skill still gets a Class Live try (step 7) |
 | Side skills | Century Club offered beside-the-ladder skills whose typed forms gave the answer away (#1142) | James | `PICTURE_ONLY_SKILLS`; read side skills on the sheet too |
@@ -66,7 +67,7 @@ forget.
 | d | Two-step keys (12 s) | the card's `_SLOW_KEYS` | silently 8 s; shows in the guard's lines |
 | e | Timed or untimed: untimed only for worked-out types (rounding, % of an amount), never recall | `shared/maths/untimed.ts` | silently timed; shows in the guard's lines |
 | f | Year tag per key: a new migration `<number>_maths_content_year<N>[_what].sql`, rows `  ('key', 'skill', 'label', N),` | `supabase/migrations/` ([migration numbers](3-files-and-clashes.md)) | `y78.test.ts` |
-| g | Help me card for every question shape, starting from the picture's help, steps ending on a question, plus a `show` ending on the right answer (Show me) | `shared/maths/help/<topic>.ts` (signs/angles/units: `hint.ts` `helpKind`) | `help.test.ts` |
+| g | Help me card for every question shape (rules below) | `shared/maths/help/<topic>.ts` (signs/angles/units: `hint.ts` `helpKind`) | `help.test.ts` |
 | h | Question picture where one helps (fractions, arrays, shapes) | `shared/maths/pictures/rules.ts` + the skill in `pictures.test.ts` `SKILLS` | only if listed |
 | i | New figure kind (angle, clock …) | `shared/maths/figure.ts` `FIGURE_KINDS` + `src/maths/Figure.tsx` | figure silently dropped by the server |
 | j | Progress markers row, in ladder order, label = the ladder label | `shared/report/ladder-markers.json` | `ladderMarkers.test.ts`; `src/markers/Markers.test.tsx` counts the steps on MA.Y4.3 (update it if a new row links there) |
@@ -97,6 +98,19 @@ change. Never edit the lock by hand. If the guard fails with no lines, it's a bl
 
 New skills always go in with `inWarmUp: false` (the warm-up's ten questions must still reach as high as before).
 
+### Help me rules (step g)
+
+James's rule (4 Dec 2026): help may give the answer away to a stuck pupil, because opening Help me already stops the answer counting.
+
+- **Order:** the card that matches the picture first, other strategies (a known fact, doubling, halving) next, skip counting always last (`helpCardsFor`).
+- **Steps** (2 to 4, real numbers): do the hard step with the question's own numbers. Name the jump ("The jump is +10"), work the fact
+  (9 × 6: 10 × 6 = 60, take away 6), test every choice ("3 + 7 = 10, not 9"), compare the actual digits. The last step still ends on "?".
+- **`show`** (Show me, revealed by "Still stuck? Show me"): 1 to 3 lines finishing the working, the last exactly
+  `answerLine(answer)` from `shared/maths/help/showMe.ts`: the number as typed, or the choice label exactly as `choiceLabels` has it.
+  Work it out from the numbers the helper parsed: server games never send the answer.
+- **Don't reuse a card across number kinds** without checking: a whole-number rule ("more digits is bigger") is wrong for decimals and negatives.
+- `help.test.ts` fails for a key with no card or no correct Show me; the question sheet prints each card's Show me.
+
 ### 5. Read the question sheet
 
 `npm run ladder:sheet` writes `ladder-sheet.md`: every new skill's types (`LADDER_SHEET=id,id` for others), three rolls each, with
@@ -105,6 +119,7 @@ the choices, the read-aloud words, the picture and every Help me card. Read all 
 - anything that reads like notation, not words (P(red), f(x)); a sum that doesn't say what to do (add a `prompt`);
 - numbers that break James's difficulty comments (carrying in an "easy" type, untidy decimals);
 - a choice that's a random number rather than a real slip; a Help me step that's odd or longer than the question;
+- a Help me step that leaves the hard part undone, or a Show me that skips straight to the answer without the working;
 - spoken words that don't match the screen.
 
 Attach the sheet (or the interesting part) to the PR. For screens, the ladder-cards preview shows each type as pupils see it
