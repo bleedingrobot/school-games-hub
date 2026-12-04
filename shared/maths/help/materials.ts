@@ -10,6 +10,7 @@ import { num, sum, type Sum } from './read';
 import { answerLine } from './showMe';
 import type { HelpCard, HelpQuestion } from './types';
 import { materialFor456 } from './materials456';
+import { materialFor78 } from './materials78';
 
 export interface MaterialHelp {
   material: Material;
@@ -509,6 +510,7 @@ export function materialFor(q: HelpQuestion): MaterialHelp | null {
     () => calendar(q),
     () => measure(q),
     () => materialFor456(q),
+    () => materialFor78(q),
   ];
   for (const rule of rules) {
     try {

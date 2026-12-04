@@ -61,6 +61,37 @@ export type Material =
   | { kind: 'sides'; sides: number; name: string; clue: string }
   /** A place value chart with the digits sliding `by` columns left (×) or right (÷); where they land shows '?'. */
   | { kind: 'slide'; headings: string[]; digits: string[]; by: number; dir: 'left' | 'right' }
+  // ---- Years 7-8 (Years 7-8 review, 5 Dec 2026) ----
+  /** Zero pairs: `pos` yellow +1 counters over `neg` red −1 counters, the first `pairs` joined as 0. `added` zero pairs drawn dashed with their reds crossed; `crossNeg` reds crossed out. */
+  | { kind: 'zero'; pos: number; neg: number; pairs: number; added?: number; crossNeg?: number }
+  /** A square of dots, `base` by `base` (for base²). */
+  | { kind: 'power'; base: number }
+  /** A hundreds board 1-100 with the multiples of 2, 3, 5 and 7 (not the primes themselves) crossed out, and `ring` ringed. */
+  | { kind: 'sieve'; ring: number[] }
+  /** A factor rainbow for each number: its factors in a row, the pairs that multiply to it joined by arcs. */
+  | { kind: 'rainbow'; numbers: number[] }
+  /** Two skip-counting lines, in `a`s and `b`s up to `upTo`; the first number on both shows '?'. */
+  | { kind: 'multiples'; a: number; b: number; upTo: number }
+  /** `groups` bars of 10, each with `tenths` shaded. */
+  | { kind: 'tenth-bars'; groups: number; tenths: number }
+  /** A price as a 100% bar cut into `pieces` of `pct`%: one piece crossed off, or one more piece added on. */
+  | { kind: 'percent'; label: string; pieces: number; pct: number; change: 'off' | 'more' }
+  /** A bar cut into `parts` with `shaded` shaded, and a 0-100% scale under it. */
+  | { kind: 'out-of'; parts: number; shaded: number }
+  /** Algebra tiles: one tile per letter, in `groups`; the groups in `minus` crossed out (taken away). */
+  | { kind: 'tiles'; letter: string; groups: number[]; minus?: number[] }
+  /** A bag of counters. */
+  | { kind: 'bag'; items: { colour: string; n: number }[] }
+  /** The six faces of a dice. */
+  | { kind: 'dice' }
+  /** Number cards as given, and a row of empty places to put them in order with the middle one '?'. */
+  | { kind: 'cards'; values: number[] }
+  /** A dot plot: a dot for each value over a number line. */
+  | { kind: 'dot-plot'; values: number[] }
+  /** One unit drawn big with the small units inside: 1 cm² of mm², 1 m² of cm², a 1 litre cube of cm³. */
+  | { kind: 'zoom'; unit: 'cm2' | 'm2' | 'litre' }
+  /** A factor tree from `n` down to its primes (circled). */
+  | { kind: 'tree'; n: number }
   /** One of the question pictures (a number line for estimating). */
   | { kind: 'picture'; picture: Picture };
 
