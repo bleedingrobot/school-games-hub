@@ -22,8 +22,8 @@ const DAYS_TAGS = ['MS.Y4.MEA.ME.P11'];
 const MIX_TAGS = ['MS.Y4.MEA.ME.P2'];
 const TURN_TAGS = ['MS.Y4.MEA.ME.P8'];
 const POLY_TAGS = ['MS.Y4.GEO.SH.P1'];
-const CLOCK_TAGS = ['MS.Y4.MEA.ME.P9'];
-const PASTTO_TAGS = ['MS.Y4.MEA.ME.P9'];
+const CLOCK_TAGS = ['MS.Y3.MEA.ME.P7', 'MS.Y4.MEA.ME.P9'];
+const PASTTO_TAGS = ['MS.Y3.MEA.ME.P7', 'MS.Y4.MEA.ME.P9'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const wrap12 = (h: number) => ((h - 1 + 12) % 12) + 1;
@@ -428,6 +428,6 @@ export const Y4_MEASURE_LADDER: Y6Row[] = [
   { id: 'metric-mixed', label: 'Metres and centimetres, litres and millilitres, kilograms and grams', tiny: 'Mixed units', stage: 'measurement-geometry', after: 'time-days-weeks', tags: MIX_TAGS, year: 4 },
   { id: 'turns-degrees', label: 'Turns and degrees', tiny: 'Turns and degrees', stage: 'measurement-geometry', after: 'metric-mixed', tags: TURN_TAGS, year: 4 },
   { id: 'polygon-sides', label: 'Shape names up to 12 sides', tiny: 'Shape names', stage: 'measurement-geometry', after: 'turns-degrees', tags: POLY_TAGS, year: 4 },
-  { id: 'clock-minute', label: 'Clock to the nearest minute', tiny: 'Clock to the minute', stage: 'measurement-geometry', after: 'clock-read', tags: CLOCK_TAGS, year: 4 },
-  { id: 'time-past-to', label: 'Minutes past and minutes to', tiny: 'Minutes past and to', stage: 'measurement-geometry', after: 'clock-minute', tags: PASTTO_TAGS, year: 4 },
+  { id: 'clock-minute', label: 'Clock to the nearest minute', tiny: 'Clock to the minute', stage: 'measurement-geometry', after: 'clock-read', tags: CLOCK_TAGS, year: 3 },
+  { id: 'time-past-to', label: 'Minutes past and minutes to', tiny: 'Minutes past and to', stage: 'measurement-geometry', after: 'clock-minute', tags: PASTTO_TAGS, year: 3 },
 ];

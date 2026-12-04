@@ -78,7 +78,7 @@ const pvFamilies = [
 
 // ---------------------------------------------------------------- compare-big: biggest and smallest of four
 
-const BIG_TAGS = ['MS.Y5.NUM.NS.P2'];
+const BIG_TAGS = ['MS.Y5.NUM.NS.P1'];
 
 const swapAt = (n: number, i: number) => {
   const ds = digitsOf(n);
@@ -151,7 +151,7 @@ const bigFamilies = [bigFamily('big5:biggest', true), bigFamily('big5:smallest',
 
 // ---------------------------------------------------------------- count-big: counting in 1000s, 10 000s and 100 000s
 
-const CNT_TAGS = ['MS.Y5.NUM.NS.P3'];
+const CNT_TAGS = ['MS.Y5.NUM.NS.P6'];
 const STEPS = [1000, 10000, 100000];
 const unitFor = (step: number) => (step === 100000 ? 1000 : 50);
 
@@ -333,7 +333,7 @@ const mentFamilies = [
 
 // ---------------------------------------------------------------- missing-big: easy missing numbers
 
-const MISS_TAGS = ['MS.Y5.NUM.OP.P2'];
+const MISS_TAGS = ['MS.Y5.ALG.ER.P2'];
 /** u is the size of the missing number's unit: 1000 or 10 000. The total is a whole 10u (50 000, 800 000). */
 const goodMiss = (u: number, t: number, k: number) => (u === 1000 || u === 10000) && isInt(t, 2, 9) && isInt(k, 1, 10);
 const rollMiss = (_k: string, r: () => number) => [r() < 0.5 ? 1000 : 10000, int(r, 2, 9), int(r, 1, 10)];
