@@ -11,8 +11,8 @@
 import type { FactAnswer } from '../maths/leitner';
 import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import { nzDate } from '../kit/dayArc';
-import { QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
-import { advance, chanceCharm, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
+import { QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, CLOVER_ANSWERS, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
+import { advance, chanceCharm, shinyOdds, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
 import { endPause, freeUntilOf, takeTurn, type Batch, type Kept } from './server';
 
 /** What is saved for a pupil: the kept turn state plus the guide flag. */
@@ -58,6 +58,8 @@ export interface ShopView {
   /** Right answers in a row now, and the streak bubble floating (if one is). */
   streak: number;
   streakBubble: { at: number; size: number } | null;
+  /** Rare bubbles caught by a bubble burst still waiting for their questions (after the one asked now). */
+  queued: number;
   /** Is the popped rare bubble (`rare`) a shiny one? */
   rareShiny: boolean;
   /** Ms paused in all: bubble times (rares, crazies, luckies, rushes, crazy spells, the streak bubble) are game time, server time − this. */
@@ -93,6 +95,7 @@ export const unplayed = (at: number): Saved => ({
   crazy: [],
   crazyTaken: -1,
   rare: null,
+  rareQueue: [],
   luckyTaken: -1,
   rushTaken: -1,
   lucky: 0,
@@ -121,9 +124,10 @@ export function parseSaved(raw: unknown, version: number, at: number): Saved {
     crazy: spellsOf(r.crazy),
     crazyTaken: Number.isInteger(r.crazyTaken) ? (r.crazyTaken as number) : -1,
     rare: rareOf(r.rare),
+    rareQueue: (Array.isArray(r.rareQueue) ? r.rareQueue : []).map((q) => rareOf({ ...(q as object), slot: 0 })).filter((q): q is NonNullable<Saved['rare']> => !!q).map(({ tier, shiny }) => ({ tier, ...(shiny ? { shiny: true } : {}) })).slice(0, 40),
     luckyTaken: Number.isInteger(r.luckyTaken) ? (r.luckyTaken as number) : -1,
     rushTaken: Number.isInteger(r.rushTaken) ? (r.rushTaken as number) : -1,
-    lucky: Number.isInteger(r.lucky) ? Math.max(0, Math.min(LUCKY_MAX, r.lucky as number)) : 0,
+    lucky: Number.isInteger(r.lucky) ? Math.max(0, Math.min(Math.max(LUCKY_MAX, 3 * Math.max(...CLOVER_ANSWERS)), r.lucky as number)) : 0,
     streak: Number.isInteger(r.streak) && (r.streak as number) >= 0 ? Math.min(100_000, r.streak as number) : 0,
     streakBubble: streakOf(r.streakBubble),
     paused: typeof r.paused === 'number' && Number.isFinite(r.paused) && r.paused >= 0 ? r.paused : 0,
@@ -156,7 +160,7 @@ function rareOf(raw: unknown): Saved['rare'] {
 
 /** The saved row without its version (what goes in the jsonb column). */
 export const toRow = (s: Saved) => ({
-  shop: s.shop, batch: s.batch, slot: s.slot, askedAt: s.askedAt, day: s.day, rightToday: s.rightToday, rareSeed: s.rareSeed, rareTaken: s.rareTaken, crazy: s.crazy, crazyTaken: s.crazyTaken, rare: s.rare,
+  shop: s.shop, batch: s.batch, slot: s.slot, askedAt: s.askedAt, day: s.day, rightToday: s.rightToday, rareSeed: s.rareSeed, rareTaken: s.rareTaken, crazy: s.crazy, crazyTaken: s.crazyTaken, rare: s.rare, rareQueue: s.rareQueue,
   luckyTaken: s.luckyTaken, rushTaken: s.rushTaken, lucky: s.lucky, streak: s.streak, streakBubble: s.streakBubble, paused: s.paused, openAt: s.openAt, guideSeen: s.guideSeen,
 });
 
@@ -177,7 +181,8 @@ const gameView = (saved: Saved, version: number, now: number, gnow: number): Sho
   serverNow: now,
   rightToday: saved.day === nzDate(new Date(now)) ? saved.rightToday : 0,
   freeUntil: freeUntilOf(saved),
-  rares: rareSchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.rareTaken, saved.crazy, chanceCharm(saved.shop, 'rare')),
+  rares: rareSchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.rareTaken, saved.crazy, chanceCharm(saved.shop, 'rare'), shinyOdds(saved.shop)),
+  queued: saved.rareQueue.length,
   crazies: crazySchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.crazyTaken, chanceCharm(saved.shop, 'crazy')),
   crazy: saved.crazy.filter((s) => s.until > gnow),
   rare: saved.rare && saved.rare.slot === saved.slot ? saved.rare.tier : null,
@@ -241,7 +246,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
           : null;
     if (!actions || answer === null) return { status: 400, body: { error: "That couldn't be read." } };
 
-    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined, open: body.open === true && answer === undefined, rareAt: body.open === true && answer === undefined && Number.isFinite(body.rareAt) ? (body.rareAt as number) : undefined, close: body.close === true && answer === undefined, crazyAt: numberOr(body.crazyAt, answer), luckyAt: numberOr(body.luckyAt, answer), rushAt: numberOr(body.rushAt, answer), streakAt: numberOr(body.streakAt, answer) }, now, nzDate(new Date(now)));
+    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined, open: body.open === true && answer === undefined, rareAt: body.open === true && answer === undefined && Number.isFinite(body.rareAt) ? (body.rareAt as number) : undefined, close: body.close === true && answer === undefined, crazyAt: numberOr(body.crazyAt, answer), luckyAt: numberOr(body.luckyAt, answer), rushAt: numberOr(body.rushAt, answer), streakAt: numberOr(body.streakAt, answer), burst: body.burst === true && answer === undefined, call: body.call === true && answer === undefined }, now, nzDate(new Date(now)));
     if (!turn.ok && turn.why === 'day-full') return { status: 429, body: { error: 'That’s 100 right answers today, the most for one day. Your shop keeps selling: come back tomorrow!', code: 'day-full' } };
     if (!turn.ok) return { status: 409, body: { error: 'That question has already been answered. Here is the next one.', code: 'moved' } };
     let next: Saved = { ...had, ...turn.kept };
@@ -259,6 +264,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
       ...(turn.luckyPop ? { luckyPop: turn.luckyPop } : {}),
       ...(turn.rushPop ? { rushPop: turn.rushPop } : {}),
       ...(turn.streakPop ? { streakPop: turn.streakPop } : {}),
+      ...(turn.burstPop ? { burstPop: turn.burstPop } : {}),
     });
     if (r === 'moved') return moved();
     if (r.status !== 200) return r;

@@ -20,7 +20,7 @@ function setup(over: MemoryOptions = {}) {
     const row = services.data.players[who].row;
     return row.batch!.list[row.slot].answer as number;
   };
-  return { send, log, rightAnswer, wait: (s: number) => { clock += s * 1000; } };
+  return { send, log, rightAnswer, data: services.data, wait: (s: number) => { clock += s * 1000; } };
 }
 
 it('marks answers on the server, gives coins only for right, unhurried ones, points once per 3 right, and 100 right a day at most', async () => {
@@ -87,7 +87,7 @@ it('marks answers on the server, gives coins only for right, unhurried ones, poi
 });
 
 it('does buys in order and refuses what it can’t afford, keeps the shop working while closed, and stops a stale tab', async () => {
-  const { send, rightAnswer, wait, log } = setup();
+  const { send, rightAnswer, wait, log, data } = setup();
   let v = (await send('pupil-a', { type: 'load' })).body;
   for (let i = 0; i < 3; i++) {
     wait(2);
@@ -181,6 +181,27 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   wait(10);
   z = (await send('pupil-a', { type: 'act', version: z.version, actions: [] })).body;
   expect(z.paused - pausedBefore).toBe(50_000);
+
+  // Spells (docs/plans/potion-spells/PLAN.md): bought with moonstones. A frozen rare bubble (not yet in the book) waits
+  // 2 minutes; the bubble burst pops what floats now, then waits its 10 minutes; the Wizard's call brings him once a day.
+  let s = (await send('pupil-s', { type: 'load' })).body;
+  data.players['pupil-s'].row.shop.stones = 5000;
+  s = (await send('pupil-s', { type: 'load' })).body;
+  s = (await send('pupil-s', { type: 'act', version: s.version, actions: [{ spell: 'frost' }, { spell: 'burst' }, { spell: 'call' }] })).body;
+  expect(s.shop.spent).toBe(1500 + 800 + 700);
+  const cold = s.rares.find((x: { at: number }) => x.at > game(s)) as { at: number; tier: number };
+  wait((cold.at - game(s)) / 1000 + 60); // a minute after it floated up: gone without frost, frozen with it
+  s = (await send('pupil-s', { type: 'act', version: s.version, open: true, rareAt: cold.at })).body;
+  expect(s.found).toMatchObject({ tier: cold.tier, first: true });
+  s = (await send('pupil-s', { type: 'act', version: s.version, close: true })).body;
+  s = (await send('pupil-s', { type: 'act', version: s.version, burst: true })).body;
+  expect(s.burstPop).toBeDefined();
+  s = (await send('pupil-s', { type: 'act', version: s.version, burst: true })).body;
+  expect(s.burstPop).toBeUndefined(); // not ready again yet
+  wait(120); // he may be visiting already: then the call waits (he stays WIZARD_STAY s, then comes every 4 minutes)
+  s = (await send('pupil-s', { type: 'act', version: s.version, call: true })).body;
+  expect(s.shop.wizardAt).toBe(game(s));
+  expect(s.shop.callDay).not.toBe('');
 });
 
 it('is off when the teacher has it off', async () => {

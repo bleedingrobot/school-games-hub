@@ -84,6 +84,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'diamond',
   },
   {
+    id: 'potion-spells-2026-12-05',
+    date: '2026-12-05',
+    emoji: '🪄',
+    title: 'Potion Shop: Spells',
+    text: 'Buy spells with moonstones: slow or freeze bubbles, pop them all at once, call the wizard!',
+    game: 'potion',
+  },
+  {
     id: 'potion-charms-2026-12-05',
     date: '2026-12-05',
     emoji: '🔮',

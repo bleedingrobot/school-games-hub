@@ -1,0 +1,26 @@
+# Potion Shop: Spells
+
+James, 5 Dec 2026 NZ: "plan other things we could buy" with moonstones (a device that slows rare bubbles, one that
+freezes ones not yet caught, one that pops every bubble now and then) → picked "Do them all", then "spells, not gadgets".
+
+Spells are bought with moonstones (same "to spend" pot as decorations and shop fronts), never slow the shop, and are
+kept for good (through new shops). Rules in `shared/potion/engine.ts` (Spells section), prices in `SHOP_SPELLS`
+(`shared/potion/config.ts`, the order is the save order of `shop.spells`). Spells tab in `src/games/potion/Decorate.tsx`.
+
+| Spell | Levels (moonstones) | What it does |
+| --- | --- | --- |
+| Slow-mo spell 🐌 | 300, 900 | every bubble stays 7 s longer per level (14 → 21 → 28 s) |
+| Frost spell ❄️ | 1500 | a rare bubble not yet in the book waits 2 minutes |
+| Bubble burst spell 💥 | 800, 2000, 5000 | button: pop every bubble floating now, every 10 / 7 / 5 minutes |
+| Far-sight spell 🔭 | 400, 1500 | shows the next crazy/lucky/rush bubble (level 2: the next rare too) |
+| Crazy time spell ⏰ | 600, 1800 | crazy bubbles last 90 / 120 s (was 60) |
+| Clover spell 🍀 | 500, 1500 | lucky bubbles pay double for 7 / 10 answers (was 5) |
+| Wizard's call 🔔 | 700 | button: the wizard comes now, once a NZ day |
+| Shine spell ✨ | 1000, 3000 | 1 in 15 / 1 in 10 rare bubbles shiny (was 1 in 20) |
+| Streak shield 🛡️ | 1200 | a wrong answer halves the streak instead of ending it |
+| Bubble net spell 🥅 | 900 | once an hour, catches a rare bubble up to 30 s after it drifted off |
+
+Server (all server-checked, `shared/potion/server.ts`): stays use `bubbleStay`/`rareStay`; the burst pops crazy, lucky,
+rush, streak and rare bubbles in one turn (`burstPop`); rare ones go in the book now and their questions queue up in
+`Kept.rareQueue` (each prize still needs a right answer). Schedules look back `LONGEST_STAY` (frost + net) seconds.
+No migration: spells live in the shop JSON, and `potion_speed()` is unchanged (spells never change speed).
