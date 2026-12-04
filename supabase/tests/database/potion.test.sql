@@ -30,7 +30,7 @@ create function pg_temp.row(kinds integer, shops integer, best numeric) returns 
 $$;
 
 select is((select bool_and(potion_enabled) from public.app_settings), true, 'the game is on everywhere (the code switch keeps it from pupils)');
-select is((select count(*)::int from public.achievement_types where game = 'potion'), 14, 'Potion Shop has 14 achievements');
+select is((select count(*)::int from public.achievement_types where game = 'potion'), 15, 'Potion Shop has 15 achievements');
 
 -- ---- Pupils can't reach anything directly ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
