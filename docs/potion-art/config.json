@@ -109,6 +109,30 @@
       "max": 384
     },
     {
+      "name": "maker-moon",
+      "prompt": "A cosy magical potion-shop maker, a small round pale silver moon with soft craters, a little wooden brewery hut with a copper chimney sitting on top of it, glowing mint-green potion bubbling out of the chimney, tiny stars around it. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "moon",
+      "max": 384
+    },
+    {
+      "name": "maker-galaxy",
+      "prompt": "A cosy magical potion-shop maker, a huge round black iron cauldron full of a swirling purple and blue galaxy with tiny glowing stars and a little spiral of stardust rising out of it, a big golden ladle resting in it. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "makers",
+      "file": "galaxy",
+      "max": 384
+    },
+    {
       "name": "moonstone",
       "prompt": "A single smooth glowing moonstone gem, pale blue and silver with a soft inner shimmer, a faceted diamond shape, a few tiny sparkles. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [

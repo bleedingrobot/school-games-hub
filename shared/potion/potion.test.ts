@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAGIC_CAP, MAKERS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
+import { MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
   advance,
   bookCount,
@@ -16,6 +16,8 @@ import {
   rollRare,
   applyActions,
   bulkCost,
+  burstSeconds,
+  doublings,
   canOpenNewShop,
   coinWords,
   costOf,
@@ -46,6 +48,10 @@ describe('Potion Shop rules', () => {
     expect(costOf(0, 0)).toBe(15);
     expect(costOf(0, 1)).toBeCloseTo(17.25);
     expect(bulkCost(0, 0, 3)).toBeCloseTo(15 + 17.25 + 19.8375);
+    // Late game (docs/plans/potion-late-game/PLAN.md): doublings at 75/125/175 too, Quick brew up to 180 s, 10 kinds.
+    expect([74, 75, 125, 175, 200].map(doublings)).toEqual([2, 3, 5, 7, 8]);
+    expect(burstSeconds(QUICK_BREWS.length)).toBe(180);
+    expect(MAKERS.map((m) => m.id).slice(-2)).toEqual(['moon', 'galaxy']);
     for (const coins of [0, 14, 15, 52.0875, 1e6, 3.3e9]) {
       for (const owned of [0, 7, 120]) {
         const n = maxAfford(1, owned, coins);
@@ -97,20 +103,20 @@ describe('Potion Shop rules', () => {
     expect(parseActions([{ buy: 0, n: 0 }])).toBeNull();
     expect(parseActions([{ buy: 'x' }])).toBeNull();
     expect(parseActions([{ brew: true }, { newShop: true }, { buy: 3, n: 10 }, { recipe: 0 }])).toHaveLength(4);
-    expect(parseActions([{ recipe: 8 }])).toBeNull();
+    expect(parseActions([{ recipe: MAKERS.length }])).toBeNull();
     // Recipes (James, 2 Dec 2026): unlock at 10 owned, cost 10,000 x the 11th cauldron's price (2 figures), make it 8x.
-    const nine = { ...withCoins(1e9), owned: [9, 0, 0, 0, 0, 0, 0, 0] };
+    const nine = { ...withCoins(1e9), owned: [9, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
     expect(applyActions(nine, [{ recipe: 0 }]).done).toBe(0); // not unlocked yet
-    const ten = { ...nine, owned: [10, 0, 0, 0, 0, 0, 0, 0] };
+    const ten = { ...nine, owned: [10, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
     expect(recipeCost(0, 0)).toBe(610_000);
     const cooked = applyActions(ten, [{ recipe: 0 }, { recipe: 0 }]);
     expect(cooked.done).toBe(1); // Recipe 2 needs 25
-    expect(cooked.shop).toMatchObject({ coins: 1e9 - 610_000, recipes: [1, 0, 0, 0, 0, 0, 0, 0] });
+    expect(cooked.shop).toMatchObject({ coins: 1e9 - 610_000, recipes: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] });
     expect(speed(cooked.shop)).toBeCloseTo(speed(ten) * 8);
     expect(applyActions({ ...ten, coins: 600_000 }, [{ recipe: 0 }]).done).toBe(0); // too dear
-    expect(nextStep({ ...cooked.shop, owned: [100, 60, 60, 60, 60, 60, 60, 60], coins: 5e6, brew: 3 })).toEqual({ kind: 'recipe', maker: 0 });
-    expect(parseShop({ owned: [12, 3], recipes: [4, 1, 'x'] }, T0).recipes).toEqual([1, 0, 0, 0, 0, 0, 0, 0]); // never more than unlocked
-    expect(parseShop({}, T0).recipes).toEqual([0, 0, 0, 0, 0, 0, 0, 0]); // older saves
+    expect(nextStep({ ...cooked.shop, owned: [100, 60, 60, 60, 60, 60, 60, 60, 0, 0], coins: 5e6, brew: 3 })).toEqual({ kind: 'recipe', maker: 0 });
+    expect(parseShop({ owned: [12, 3], recipes: [4, 1, 'x'] }, T0).recipes).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]); // never more than unlocked
+    expect(parseShop({}, T0).recipes).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); // older saves
   });
 
   it('a new shop doubles moonstones at least, keeps kinds, best and decorations, and the saved shop reads back safely', () => {
@@ -124,7 +130,7 @@ describe('Potion Shop rules', () => {
     expect(openNewShop({ ...shop, recipes: [1, 0, 0, 0, 0, 0, 0, 0] })!.recipes.every((n) => n === 0)).toBe(true); // Recipes go too
     expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
     // Decorations: spending moonstones NEVER slows the shop (James, 1 Dec 2026). Speed uses moonstones earned.
-    const busy = { ...fresh, owned: [12, 3, 0, 0, 0, 0, 0, 0] };
+    const busy = { ...fresh, owned: [12, 3, 0, 0, 0, 0, 0, 0, 0, 0] };
     const before = speed(busy);
     const decorated = applyActions(busy, [{ decor: 'cushion' }, { decor: 'cushion' }]);
     expect(decorated.done).toBe(1); // owned already: refused
@@ -155,8 +161,8 @@ describe('Potion Shop rules', () => {
     expect(parseShop({ stones: 9, fronts: ['reef', 'workshop', 'x'], front: 'castle' }, T0)).toMatchObject({ fronts: ['reef'], front: 'workshop' });
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
     // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.
-    expect(nextStep({ ...withCoins(208, { kinds: 2 }), owned: [9, 3, 0, 0, 0, 0, 0, 0], magic: 60 })).toMatchObject({ kind: 'save', maker: 1 });
-    expect(parseShop({ coins: -5, owned: [3, 'x', 1e9], brew: 99 }, T0)).toMatchObject({ coins: 0, owned: [3, 0, 500, 0, 0, 0, 0, 0], brew: 3 });
+    expect(nextStep({ ...withCoins(208, { kinds: 2 }), owned: [9, 3, 0, 0, 0, 0, 0, 0, 0, 0], magic: 60 })).toMatchObject({ kind: 'save', maker: 1 });
+    expect(parseShop({ coins: -5, owned: [3, 'x', 1e9], brew: 99 }, T0)).toMatchObject({ coins: 0, owned: [3, 0, 500, 0, 0, 0, 0, 0, 0, 0], brew: QUICK_BREWS.length });
     expect(coinWords(950)).toBe('950');
     expect(coinWords(12_400)).toBe('12,400');
     expect(coinWords(3_400_000)).toBe('3.4 million');
@@ -164,7 +170,7 @@ describe('Potion Shop rules', () => {
   });
 
   it('the wizard and rare bubbles visit now and then; his challenge pays 7x speed for 30 s at once, and a miss costs nothing', () => {
-    const shop = { ...withCoins(0), owned: [10, 0, 0, 0, 0, 0, 0, 0] };
+    const shop = { ...withCoins(0), owned: [10, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
     const first = T0 + WIZARD_FIRST * 1000;
     expect(wizardHere(shop, first - 1)).toBe(false);
     expect(wizardHere(shop, first + (WIZARD_STAY - 1) * 1000)).toBe(true);

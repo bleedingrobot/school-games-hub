@@ -11,12 +11,15 @@ const CONFIG = {
     { name: 'Spell library',   cost: 9e6,    rate: 8000 },
     { name: 'Dragon furnace',   cost: 1e8,    rate: 55000 },
     { name: 'Floating tower',    cost: 1.2e9,  rate: 4e5 },
+    { name: 'Moon brewery',      cost: 1e11,   rate: 3e6 },   // late-game makers (docs/plans/potion-late-game/PLAN.md)
+    { name: 'Galaxy cauldron',   cost: 2e12,   rate: 2e7 },
   ],
-  milestones: [25, 50, 100, 150, 200],   // owning this many of one kind doubles that kind (free, automatic)
+  milestones: [25, 50, 75, 100, 125, 150, 175, 200],   // owning this many of one kind doubles that kind (free, automatic)
   burstSeconds: 20,                // a right answer = 20 s of the shop's coins ...
   burstMin: 6,                     // ... but never less than 5 coins
   burstUpgrades: [                 // "Quick brew" upgrades bought with coins: burst seconds go up
     { cost: 2000, seconds: 30 }, { cost: 2e5, seconds: 40 }, { cost: 2e7, seconds: 60 },
+    { cost: 5e12, seconds: 90 }, { cost: 5e14, seconds: 120 }, { cost: 5e16, seconds: 180 },
   ],
   tankPerRight: 30,               // a right answer keeps the shop working 15 s more ...
   awaySpeed: 0.01,                 // closed or out of magic: the shop still sells at 1% speed ...
@@ -41,7 +44,7 @@ function mult(owned) { return 2 ** C.milestones.filter((m) => owned >= m).length
 // Recipes (plan docs/plans/potion-upgrades/PLAN.md): bought with coins once you own RECIPE_AT[j] of a kind. Proposal only.
 // Compare without them: node scripts/potion-sim.mjs recipes=0. Try other numbers: RECIPE_X=2,2,2,2,2,2,2,2 RECIPE_COST=1000 node ...
 const RECIPE_AT = (process.env.RECIPE_AT || '10,25,50,100,200').split(',').map(Number);
-const RECIPE_X = (process.env.RECIPE_X || '8,6,5,4,3,2,2,2').split(',').map(Number); // each recipe multiplies that kind by this
+const RECIPE_X = (process.env.RECIPE_X || '8,6,5,4,3,2,2,2,2,2').split(',').map(Number); // each recipe multiplies that kind by this
 const RECIPE_COST = Number(process.env.RECIPE_COST || 10000); // a recipe costs this many times that kind's price at the count
 function upMult(s, i) { return C.recipes ? RECIPE_X[i] ** s.ups[i] : 1; }
 function upCost(i, j) { return C.buildings[i].cost * C.costGrowth ** RECIPE_AT[j] * RECIPE_COST; }

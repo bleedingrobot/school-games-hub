@@ -96,7 +96,7 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   expect(v.shop.coins).toBe(18);
   // A cauldron (15) can be bought, a second one (17.25) can't (3 coins left), and a herb garden isn't open until a cauldron is owned.
   const bought = (await send('pupil-a', { type: 'act', version: v.version, actions: [{ buy: 0, n: 1 }, { buy: 0, n: 1 }] })).body;
-  expect(bought).toMatchObject({ done: 1, shop: { owned: [1, 0, 0, 0, 0, 0, 0, 0], kinds: 1 } });
+  expect(bought).toMatchObject({ done: 1, shop: { owned: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], kinds: 1 } });
   // Closed for the night: full speed while the magic lasts (3 × 30 s less the 4 s between answers), then 1% speed for at most 8 hours.
   wait(24 * 3600);
   const morning = (await send('pupil-a', { type: 'load' })).body;
