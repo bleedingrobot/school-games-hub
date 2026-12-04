@@ -127,6 +127,37 @@ export function unitWords(text: string, unit?: boolean): string {
   });
 }
 
+/** "Biggest = ?" says what it means in words for young readers: "The biggest is ?" (Years 1-3 review, 4 Dec 2026). */
+const IS_WORDS: Record<string, string> = {
+  Biggest: 'The biggest is',
+  Smallest: 'The smallest is',
+  Odd: 'The odd one is',
+  Even: 'The even one is',
+  True: 'The true one is',
+  Shaded: 'The shaded part is',
+  'Fraction shaded': 'The shaded part is',
+  'Not shaded': 'The part not shaded is',
+  'Fraction not shaded': 'The part not shaded is',
+};
+
+/**
+ * The question line as shown: a word label "= ?" reads as a sentence ("Odd = ?" is "The odd one is ?", "eighteen = ?" is
+ * "eighteen is ?", "Ducks now = ?" is "Ducks now: ?", "Share 12 between 2 = ?" is "Share 12 between 2. Each gets ?"). Only
+ * what is drawn changes: marking, Help me and Hear it still use the question's own parts.
+ */
+export function friendlyParts(parts: readonly string[]): string[] {
+  const n = parts.length;
+  if (n < 3 || parts[n - 1] !== '?' || parts[n - 2] !== '=') return [...parts];
+  const before = parts.slice(0, n - 2);
+  const last = before[before.length - 1];
+  if (before.length === 1 && IS_WORDS[last]) return [IS_WORDS[last], '?'];
+  if (before.length === 1 && /^[A-Za-zāēīōū ]+$/.test(last)) return [`${last} is`, '?'];
+  if (before.length === 1 && /^Share \d+ between \d+$/.test(last)) return [`${last}. Each gets`, '?'];
+  if (before.length === 1 && /^How many \d+s in \d+$/.test(last)) return [`${last}?`, '?'];
+  if (last === 'now' && before.every((t) => /^[A-Za-z]+$/.test(t))) return [`${before.join(' ')}:`, '?'];
+  return [...parts];
+}
+
 /** A lone letter between two words ("Untie a bundle") is the word "a", not algebra: shown small like the words round it. */
 export const inSentence = (parts: readonly string[], i: number): boolean => {
   const isWord = (t: string | undefined) => t !== undefined && /^[A-Za-z]{2,}[,.:?]?$/.test(t);
@@ -433,7 +464,10 @@ export function SkipsLeft({ left }: { left: number }) {
  * number instead of running under it or out of the box.
  */
 function choicesSize(labels: readonly string[] | undefined): string {
-  const longest = Math.max(0, ...(labels ?? []).map((l) => l.length));
+  // A run of pattern pictures ("■ ■ ★ ■", "🐱 🐶 🐟") is wide for its letters: sized by how many pictures it has, so four of
+  // them fit on one line on a phone (Years 1-3 review, 4 Dec 2026).
+  const width = (l: string) => (/[a-z0-9]/i.test(l) || !l.includes(' ') ? l.length : [6, 6, 6, 12][Math.min(l.split(' ').length, 4) - 1]);
+  const longest = Math.max(0, ...(labels ?? []).map(width));
   return longest >= 12 ? ' question__choices--xlong' : longest >= 10 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
 }
 
@@ -633,6 +667,7 @@ export function QuestionModal({
   // question with words stops shrinking while they can still be read, and only then wraps. Re-fitted when the answer
   // typed in the blank grows, and when the window resizes.
   const fact = useRef<HTMLParagraphElement>(null);
+  const shownParts = useMemo(() => friendlyParts(question.parts), [question.parts]);
   const hasWords = question.parts.some((part) => /[a-z]/i.test(part));
   const shownAnswer = result ? 'done' : typed;
   useLayoutEffect(() => {
@@ -963,8 +998,8 @@ export function QuestionModal({
           <>
             {question.prompt && <p className="question__prompt">{question.prompt}</p>}
             <p ref={fact} className="question__fact" aria-label={question.spoken} data-long={question.parts.join('').length > 12 || undefined} data-one-line>
-              {question.parts.map((part, i) => (
-                <Part key={i} text={part} blank={blankBox} unit={i > 0 && question.parts[i - 1].startsWith('?')} word={inSentence(question.parts, i)} />
+              {shownParts.map((part, i) => (
+                <Part key={i} text={part} blank={blankBox} unit={i > 0 && shownParts[i - 1].startsWith('?')} word={inSentence(shownParts, i)} />
               ))}
             </p>
           </>

@@ -392,7 +392,7 @@ const missFamilies = [
         [kind === 0 ? 'one lot of the first number too few' : 'one too few on the second number']: text(a, b - 1),
       };
       const made = pick({ parts: ['?', '=', plain(total)], spoken: `Which one equals ${total}?`, fact: `${text(a, b)} = ${total}` }, text(a, b), named, { slot, salt });
-      return made ? { ...made, prompt: 'Which one is true?' } : null;
+      return made ? { ...made, prompt: `Which one makes ${total}?` } : null;
     },
   ),
 ];

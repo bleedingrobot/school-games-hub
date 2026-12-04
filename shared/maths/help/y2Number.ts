@@ -407,7 +407,8 @@ const repeatWhich: Helper = (q) => {
   if (!pt || q.prompt !== 'Which part repeats?') return null;
   const bare = (t: string) => t.replace(/,$/, '');
   const unit = pt.unit.map(bare).join(' ');
-  return withShow(card('pattern', 'Look for where it starts again', `Look at the first item: ${pt.shown[0]}. Where does ${pt.shown[0]} come up again?`, 'The part that repeats is everything before that.', 'Which choice is the part that repeats? ?'), `${pt.shown[0]} comes up again after ${pt.unit.length} ${pt.unit.length === 1 ? 'item' : 'items'}.`, `The part that repeats is ${unit}.`, answerLine(unit));
+  // Not "where does the first item come up again": in 🐟 🐟 🐱 it comes up straight away (Years 1-3 review, 4 Dec 2026).
+  return withShow(card('pattern', 'Try each choice over and over', 'Say a choice again and again: once, then again, then again.', 'Does that make the whole pattern, all the way to the end?', 'Which choice is the part that repeats? ?'), `${unit}, then ${unit} again, makes the whole pattern.`, `The part that repeats is ${unit}.`, answerLine(unit));
 };
 
 export const Y2_NUMBER_HELPERS: Helper[] = [

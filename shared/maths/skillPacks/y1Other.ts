@@ -22,7 +22,8 @@ const tap = (made: Made | null, extra: { prompt?: string; figure?: Figure }): Ma
 const REP_TAGS = ['MS.Y1.ALG.ER.P3'];
 /** Sets of things a pattern is made from, with the word Bella says for each. */
 export const PATTERN_SETS: { show: string; say: string }[][] = [
-  [{ show: '🔴', say: 'red' }, { show: '🔵', say: 'blue' }, { show: '🟢', say: 'green' }, { show: '🟡', say: 'yellow' }, { show: '🟣', say: 'purple' }],
+  // Each colour has its own shape too (red square, blue diamond …), so a colour-blind child can still see the pattern (4 Dec 2026).
+  [{ show: '🟥', say: 'red' }, { show: '🔷', say: 'blue' }, { show: '💚', say: 'green' }, { show: '⭐', say: 'yellow' }, { show: '🟣', say: 'purple' }],
   [{ show: '🐱', say: 'cat' }, { show: '🐶', say: 'dog' }, { show: '🐟', say: 'fish' }, { show: '🐦', say: 'bird' }, { show: '🐸', say: 'frog' }],
   [{ show: '▲', say: 'triangle' }, { show: '●', say: 'circle' }, { show: '■', say: 'square' }, { show: '★', say: 'star' }, { show: '♥', say: 'heart' }],
 ];
