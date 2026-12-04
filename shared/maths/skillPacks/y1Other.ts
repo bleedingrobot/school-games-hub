@@ -233,7 +233,8 @@ const ocFamilies = [
       { 'went the wrong way': oclock(wrap12(h - way)), 'said the same time': oclock(h), 'went 2 hours': oclock(wrap12(h + 2 * way)) },
       { slot, salt },
     );
-    return tap(made, { prompt: OC_PROMPT, figure: { kind: 'clock', hour: h, minute: 0 } });
+    // The clock shows the time now (h), not the answer, so the prompt doesn't ask what it shows.
+    return tap(made, { prompt: `The clock shows the time now. What time ${back ? 'was it' : 'will it be'}?`, figure: { kind: 'clock', hour: h, minute: 0 } });
   }),
 ];
 

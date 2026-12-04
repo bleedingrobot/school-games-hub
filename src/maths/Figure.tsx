@@ -541,8 +541,15 @@ function Body({ f }: { f: FigureSpec }) {
       return (
         <>
           <circle cx={120} cy={75} r={68} className="fig__shape" />
+          {/* The minute marks: questions count them ("long hand 2 marks past the 7"). */}
+          {Array.from({ length: 60 }, (_, i) => {
+            const five = i % 5 === 0;
+            const a = hand(i / 60, five ? 61 : 64);
+            const b = hand(i / 60, 68);
+            return <line key={`t${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={five ? 'fig__tick fig__tick--five' : 'fig__tick'} />;
+          })}
           {Array.from({ length: 12 }, (_, i) => {
-            const at = hand((i + 1) / 12, 56);
+            const at = hand((i + 1) / 12, 52);
             return (
               <text key={i} x={at.x} y={at.y} textAnchor="middle" dominantBaseline="central" className="fig__num">
                 {i + 1}

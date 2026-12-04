@@ -63,6 +63,34 @@ function levelsFor(items: { x: number; w: number }[]): number[] {
 const shadeClass = (s: Shade) => (s === 'a' ? 'qp__a' : 'qp__b');
 const list = (xs: (string | number)[]) => (xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
+/** The 60 minute marks round the edge of a clock of radius r; the ones at the numbers are longer. */
+function Ticks({ pt, r }: { pt: (turns: number, len: number) => { x: number; y: number }; r: number }) {
+  return (
+    <>
+      {Array.from({ length: 60 }, (_, i) => {
+        const five = i % 5 === 0;
+        const a = pt(i / 60, r * (five ? 0.88 : 0.93));
+        const b = pt(i / 60, r);
+        return <line key={`t${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={five ? 'fig__tick fig__tick--five' : 'fig__tick'} />;
+      })}
+    </>
+  );
+}
+
+/** The short and long hands for a time, from the centre (cx, cy). */
+function Hands({ pt, cx, cy, time, short, long }: { pt: (turns: number, len: number) => { x: number; y: number }; cx: number; cy: number; time: { hour: number; minute: number }; short: number; long: number }) {
+  const hour = ((Math.round(time.hour) % 12) + 12) % 12;
+  const minute = ((Math.round(time.minute) % 60) + 60) % 60;
+  const s = pt((hour + minute / 60) / 12, short);
+  const l = pt(minute / 60, long);
+  return (
+    <>
+      <line x1={cx} y1={cy} x2={s.x} y2={s.y} className="fig__hand fig__hand--short" />
+      <line x1={cx} y1={cy} x2={l.x} y2={l.y} className="fig__hand" />
+    </>
+  );
+}
+
 /** A clock face centred at (cx, cy) with hands; with no time it is blank with a '?'. */
 function Face({ cx, cy, r, time }: { cx: number; cy: number; r: number; time: { hour: number; minute: number } | null }) {
   const pt = (turns: number, len: number) => {
@@ -77,23 +105,19 @@ function Face({ cx, cy, r, time }: { cx: number; cy: number; r: number; time: { 
       </>
     );
   }
-  const hour = ((Math.round(time.hour) % 12) + 12) % 12;
-  const minute = ((Math.round(time.minute) % 60) + 60) % 60;
-  const short = pt((hour + minute / 60) / 12, r * 0.45);
-  const long = pt(minute / 60, r * 0.7);
   return (
     <>
       <circle cx={cx} cy={cy} r={r} className="fig__shape" />
+      <Ticks pt={pt} r={r} />
       {Array.from({ length: 12 }, (_, i) => {
-        const at = pt((i + 1) / 12, r * 0.8);
+        const at = pt((i + 1) / 12, r * 0.76);
         return (
           <text key={i} x={at.x} y={at.y} textAnchor="middle" dominantBaseline="central" className="fig__num">
             {i + 1}
           </text>
         );
       })}
-      <line x1={cx} y1={cy} x2={short.x} y2={short.y} className="fig__hand fig__hand--short" />
-      <line x1={cx} y1={cy} x2={long.x} y2={long.y} className="fig__hand" />
+      <Hands pt={pt} cx={cx} cy={cy} time={time} short={r * 0.45} long={r * 0.66} />
       <circle cx={cx} cy={cy} r={3.5} className="fig__dot" />
     </>
   );
@@ -530,14 +554,15 @@ function Clocks({ start, end }: { start: { hour: number; minute: number; label: 
   );
 }
 
-function Clock24() {
+function Clock24({ time }: { time?: { hour: number; minute: number } }) {
   const c = 100;
   const pt = (n: number, len: number) => {
     const t = (n / 12) * 2 * Math.PI - Math.PI / 2;
     return { x: c + len * Math.cos(t), y: c + len * Math.sin(t) };
   };
+  const turns = (t: number, len: number) => pt(t * 12, len);
   return (
-    <Frame w={200} h={200} label="Clock face with the hours 1 to 12, and 13 to 24 in a ring around it" max={250}>
+    <Frame w={200} h={200} label={`Clock face with the hours 1 to 12, and 13 to 24 in a ring around it${time ? `, showing ${time.hour}:${String(time.minute).padStart(2, '0')}` : ''}`} max={250}>
       <circle cx={c} cy={c} r={97} className="fig__shape" />
       <circle cx={c} cy={c} r={66} className="fig__shape qp__inner" />
       {Array.from({ length: 12 }, (_, i) => {
@@ -554,6 +579,7 @@ function Clock24() {
           </g>
         );
       })}
+      {time && <Hands pt={turns} cx={c} cy={c} time={time} short={26} long={40} />}
       <circle cx={c} cy={c} r={3.5} className="fig__dot" />
     </Frame>
   );
@@ -920,7 +946,7 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
     case 'clocks':
       return <Clocks start={picture.start} end={picture.end} />;
     case 'clock-24':
-      return <Clock24 />;
+      return <Clock24 time={picture.time} />;
     case 'balance':
       return <Balance left={picture.left} right={picture.right} leftBlocks={picture.leftBlocks} rightBlocks={picture.rightBlocks} />
     case 'place-strip':
