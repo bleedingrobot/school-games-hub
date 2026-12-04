@@ -23,6 +23,8 @@ export interface ActReply extends ShopView {
   rushPop?: number;
   /** The streak bubble was popped: its coins. */
   streakPop?: number;
+  /** A bubble burst: how many bubbles it popped, and the rare ones it caught. */
+  burstPop?: { popped: number; rares: { tier: number; first: boolean; shiny?: boolean }[] };
 }
 
 /** A reply to `load`: the view and what the shop sold since the last visit. */
@@ -31,7 +33,7 @@ export interface LoadReply extends ShopView {
 }
 
 /** A bubble popped with no question (crazy, lucky, rush or the streak bubble): which, and when it floated up (ms). */
-export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { close: true };
+export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { close: true } | { burst: true } | { call: true };
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;

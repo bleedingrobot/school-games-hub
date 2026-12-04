@@ -580,3 +580,18 @@
 .ps-rare[data-tier="17"]:has(.ps-rare__glass)::before { content: ''; position: absolute; top: -9%; left: 41%; width: 18%; height: 14%; z-index: 2; border-radius: 3px; background: linear-gradient(#ffe89a, #c9961a); }
 @media (prefers-reduced-motion: reduce) { .ps-bubble--special, .ps-rare__shiny { animation: none; } .ps-bubble--special { bottom: 40%; } }
 .ps-bcard__charm { color: #b98cff; }
+
+/* Spells tab (docs/plans/potion-spells/PLAN.md) */
+.ps-scard__art { font-size: 2.6rem; display: grid; place-items: center; min-height: 72px; }
+.ps-scard__does, .ps-scard__next { display: block; font-size: 0.8rem; line-height: 1.25; opacity: 0.9; }
+.ps-scard__next { color: #b98cff; }
+.ps-spellbar { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); top: 10%; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; pointer-events: none; }
+.ps-spellbar > * { pointer-events: auto; }
+.ps-farsight { background: rgba(20, 12, 40, 0.78); color: #fff; border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.85rem; }
+@media (max-aspect-ratio: 1/1) {
+  .ps-spellbar { top: 13%; width: 70%; gap: 0.3rem; }
+  .ps-spellbar .ps-btn { font-size: 0.75rem; padding: 0.25rem 0.6rem; min-height: 0; }
+  .ps-farsight { font-size: 0.7rem; padding: 0.2rem 0.6rem; }
+}
+.ps-bubble--frozen { filter: drop-shadow(0 0 10px #9fe8ff) saturate(0.7); }
+.ps-bubble--netted { outline: 3px dashed #ffe27a; outline-offset: 4px; border-radius: 50%; }

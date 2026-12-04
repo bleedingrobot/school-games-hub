@@ -50,6 +50,17 @@ import {
   NEW_MAKER_KINDS,
   SHINY_FINDS,
   type CharmKind,
+  SHOP_SPELLS,
+  LUCKY_ANSWERS,
+  SLOWMO_SECONDS,
+  FROST_STAY,
+  BURST_EVERY,
+  CRAZY_TIME,
+  CLOVER_ANSWERS,
+  SHINE_ODDS,
+  NET_SECONDS,
+  NET_EVERY,
+  LONGEST_STAY,
 } from './config';
 
 /** One pupil's shop, as the server saves it (`potion_shops.shop`). */
@@ -106,13 +117,21 @@ export interface Shop {
   seasonFoundOn: string[];
   /** Shiny ones found of each bubble (ALL_BUBBLES order: the rare ones, then the seasonal ones). Kept through new shops. */
   shiny: number[];
+  /** Spells (SHOP_SPELLS order): the level bought of each, 0 = not bought. Kept through new shops. */
+  spells: number[];
+  /** The NZ day the Wizard's call was last used ('' if never). */
+  callDay: string;
+  /** When the last bubble burst was (ms, game time; 0 if never). */
+  burstAt: number;
+  /** When the bubble net last caught a bubble (ms, game time; 0 if never). */
+  netAt: number;
   /** A rush (rush bubble) runs from rushFrom to rushUntil (ms, server time): every maker works RUSH_TIMES as fast. 0 = none. */
   rushFrom: number;
   rushUntil: number;
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0 };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0, spells: SHOP_SPELLS.map(() => 0), callDay: '', burstAt: 0, netAt: 0 };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -147,6 +166,10 @@ export function parseShop(raw: unknown, at: number): Shop {
     shiny: countsOf(r.shiny, ALL_BUBBLES.length),
     rushFrom: finite(r.rushFrom),
     rushUntil: finite(r.rushUntil),
+    spells: SHOP_SPELLS.map((sp, i) => whole((Array.isArray(r.spells) ? r.spells : [])[i], sp.costs.length)),
+    callDay: typeof r.callDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.callDay) ? r.callDay : '',
+    burstAt: finite(r.burstAt),
+    netAt: finite(r.netAt),
   };
   shop.magic = Math.min(magicCap(shop), shop.magic); // the phoenix charm holds more
   return shop;
@@ -516,7 +539,8 @@ export type ShopAction =
   | { hide: string; on: boolean }
   | { front: string }
   | { show: string }
-  | { recipe: number };
+  | { recipe: number }
+  | { spell: string };
 
 /** At most this many actions travel with one request. */
 export const MAX_ACTIONS = 60;
@@ -535,6 +559,7 @@ export function parseActions(raw: unknown): ShopAction[] | null {
     else if (typeof r.hide === 'string' && DECOR_IDS.has(r.hide) && typeof r.on === 'boolean') out.push({ hide: r.hide, on: r.on });
     else if (typeof r.front === 'string' && FRONT_IDS.has(r.front)) out.push({ front: r.front });
     else if (typeof r.show === 'string' && FRONT_IDS.has(r.show)) out.push({ show: r.show });
+    else if (typeof r.spell === 'string' && SPELL_IDS.has(r.spell)) out.push({ spell: r.spell });
     else if (Number.isInteger(r.recipe) && (r.recipe as number) >= 0 && (r.recipe as number) < MAKERS.length) out.push({ recipe: r.recipe as number });
     else if (Number.isInteger(r.buy) && Number.isInteger(r.n) && (r.n as number) >= 1 && (r.n as number) <= MAX_OWNED) {
       out.push({ buy: r.buy as number, n: r.n as number });
@@ -552,6 +577,7 @@ export function applyAction(shop: Shop, action: ShopAction): Shop | null {
   if ('front' in action) return buyFront(shop, action.front);
   if ('show' in action) return showFront(shop, action.show);
   if ('recipe' in action) return buyRecipe(shop, action.recipe);
+  if ('spell' in action) return buySpell(shop, action.spell);
   return buyMakers(shop, action.buy, action.n);
 }
 
@@ -702,7 +728,7 @@ export function rareTier(seed: string, k: number, boost = 1): number {
 }
 
 /** Is the rare bubble at chance `k` a shiny one? About 1 in SHINY_ODDS. */
-export const shinyAt = (seed: string, k: number): boolean => !!seed && drawFrom(`${seed}:shiny:${k}`) < 1 / SHINY_ODDS;
+export const shinyAt = (seed: string, k: number, odds = SHINY_ODDS): boolean => !!seed && drawFrom(`${seed}:shiny:${k}`) < 1 / odds;
 
 const NZ_MONTH = new Intl.DateTimeFormat('en-NZ', { timeZone: 'Pacific/Auckland', month: 'numeric' });
 let monthMemo = { hour: -1, month: 0 };
@@ -723,12 +749,12 @@ export const rareOpen = (spells: readonly CrazySpell[], k: number): boolean => {
 };
 
 /** The rare bubbles from `from` to `to` (ms): when each floats up (ms) and which it is. Chances up to `taken` are gone. */
-export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = [], boost = 1): { at: number; tier: number; shiny?: true }[] {
+export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = [], boost = 1, odds = SHINY_ODDS): { at: number; tier: number; shiny?: true }[] {
   const out: { at: number; tier: number; shiny?: true }[] = [];
-  for (let k = Math.max(rareChance(from - RARE_STAY * 1000), taken + 1); k <= rareChance(to); k++) {
+  for (let k = Math.max(rareChance(from - LONGEST_STAY * 1000), taken + 1); k <= rareChance(to); k++) {
     if (!rareOpen(spells, k)) continue;
     const tier = rareTier(seed, k, boost);
-    if (tier >= 0) out.push({ at: k * RARE_STEP_MS, tier, ...(shinyAt(seed, k) ? { shiny: true as const } : {}) });
+    if (tier >= 0) out.push({ at: k * RARE_STEP_MS, tier, ...(shinyAt(seed, k, odds) ? { shiny: true as const } : {}) });
   }
   return out;
 }
@@ -746,7 +772,7 @@ export const specialAt = (seed: string, kind: Special, k: number, boost = 1): bo
 /** When special bubbles of this kind float up from `from` to `to` (ms). Chances up to `taken` are gone. */
 export function specialSchedule(seed: string, kind: Special, from: number, to: number, taken: number, boost = 1): number[] {
   const out: number[] = [];
-  for (let k = Math.max(crazyChance(from - RARE_STAY * 1000), taken + 1); k <= crazyChance(to); k++) {
+  for (let k = Math.max(crazyChance(from - LONGEST_STAY * 1000), taken + 1); k <= crazyChance(to); k++) {
     if (specialAt(seed, kind, k, boost)) out.push(k * RARE_EVERY * 1000);
   }
   return out;
@@ -759,11 +785,90 @@ export const crazyAt = (seed: string, k: number): boolean => specialAt(seed, 'cr
 export const crazySchedule = (seed: string, from: number, to: number, taken: number, boost = 1): number[] => specialSchedule(seed, 'crazy', from, to, taken, boost);
 
 /** A crazy bubble popped at `now`: twice as crazy as now (at most CRAZY_MAX) for CRAZY_SECONDS. Old spells drop off. */
-export function popCrazy(spells: readonly CrazySpell[], now: number): CrazySpell[] {
+export function popCrazy(spells: readonly CrazySpell[], now: number, seconds = CRAZY_SECONDS): CrazySpell[] {
   const level = Math.min(CRAZY_MAX, crazyLevelAt(spells, now) * CRAZY_TIMES);
-  const keep = spells.filter((s) => s.until > now - (RARE_STAY + 2) * 1000).slice(-3);
-  return [...keep, { from: now, until: now + CRAZY_SECONDS * 1000, level }];
+  const keep = spells.filter((s) => s.until > now - (LONGEST_STAY + 2) * 1000).slice(-3);
+  return [...keep, { from: now, until: now + seconds * 1000, level }];
 }
 
 /** Is the rare bubble that floated up at `at` (ms) still in the cauldron at `now`? (2 s spare for a slow network.) */
-export const rareHere = (at: number, now: number): boolean => now >= at && now - at <= (RARE_STAY + 2) * 1000;
+export const rareHere = (at: number, now: number, stay = RARE_STAY): boolean => now >= at && now - at <= (stay + 2) * 1000;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Spells (docs/plans/potion-spells/PLAN.md): bought with moonstones, kept for good.
+
+const SPELL_IDS = new Set(SHOP_SPELLS.map((sp) => sp.id));
+
+/** The level of a spell a shop has (0 = not bought). */
+export const spellLevel = (shop: Partial<Pick<Shop, 'spells'>>, id: string): number => {
+  const i = SHOP_SPELLS.findIndex((sp) => sp.id === id);
+  return i < 0 ? 0 : shop.spells?.[i] ?? 0;
+};
+
+/** A spell's next level: its price, or null when it is all bought (or unknown). */
+export function nextSpell(shop: Pick<Shop, 'spells'>, id: string): { level: number; cost: number } | null {
+  const sp = SHOP_SPELLS.find((x) => x.id === id);
+  if (!sp) return null;
+  const level = spellLevel(shop, id);
+  return level < sp.costs.length ? { level: level + 1, cost: sp.costs[level] } : null;
+}
+
+/** Buys a spell's next level with moonstones. Null for an unknown one, one all bought, or one too dear. */
+export function buySpell(shop: Shop, id: string): Shop | null {
+  const next = nextSpell(shop, id);
+  if (!next || stonesToSpend(shop) < next.cost) return null;
+  const i = SHOP_SPELLS.findIndex((sp) => sp.id === id);
+  const spells = [...shop.spells];
+  spells[i] = next.level;
+  return { ...shop, owned: [...shop.owned], spells, spent: shop.spent + next.cost };
+}
+
+/** Seconds every bubble (crazy, lucky, rush, rare) stays before it drifts off: longer with the slow-mo spell. */
+export const bubbleStay = (shop: Partial<Pick<Shop, 'spells'>>): number => RARE_STAY + SLOWMO_SECONDS * spellLevel(shop, 'slowmo');
+
+/** Seconds a rare bubble stays: a frozen one (frost spell, not yet in the book) waits FROST_STAY. */
+export const rareStay = (shop: Pick<Shop, 'spells' | 'found' | 'seasonFound'>, tier: number): number =>
+  spellLevel(shop, 'frost') > 0 && timesFound(shop, tier) === 0 ? Math.max(FROST_STAY, bubbleStay(shop)) : bubbleStay(shop);
+
+/** Is the bubble net ready to catch a missed rare bubble at `gnow` (game time)? */
+export const netReady = (shop: Pick<Shop, 'spells' | 'netAt'>, gnow: number): boolean =>
+  spellLevel(shop, 'net') > 0 && (shop.netAt <= 0 || gnow - shop.netAt >= NET_EVERY * 1000);
+
+/** Seconds a crazy spell lasts (crazy time spell). */
+export const crazySeconds = (shop: Partial<Pick<Shop, 'spells'>>): number => {
+  const l = spellLevel(shop, 'crazytime');
+  return l > 0 ? CRAZY_TIME[l - 1] : CRAZY_SECONDS;
+};
+
+/** Right answers a lucky bubble makes pay double (clover spell). */
+export const luckyAnswers = (shop: Partial<Pick<Shop, 'spells'>>): number => {
+  const l = spellLevel(shop, 'clover');
+  return l > 0 ? CLOVER_ANSWERS[l - 1] : LUCKY_ANSWERS;
+};
+
+/** About 1 in this many rare bubbles is shiny (shine spell). */
+export const shinyOdds = (shop: Partial<Pick<Shop, 'spells'>>): number => {
+  const l = spellLevel(shop, 'shine');
+  return l > 0 ? SHINE_ODDS[l - 1] : SHINY_ODDS;
+};
+
+/** Seconds between bubble bursts (0 = no burst spell). */
+export const burstEvery = (shop: Partial<Pick<Shop, 'spells'>>): number => {
+  const l = spellLevel(shop, 'burst');
+  return l > 0 ? BURST_EVERY[l - 1] : 0;
+};
+
+/** Seconds until the next bubble burst is ready at `gnow` (0 = ready now; Infinity with no burst spell). */
+export function burstWait(shop: Pick<Shop, 'spells' | 'burstAt'>, gnow: number): number {
+  const every = burstEvery(shop);
+  if (!every) return Infinity;
+  return shop.burstAt <= 0 ? 0 : Math.max(0, (shop.burstAt + every * 1000 - gnow) / 1000);
+}
+
+/** Can the Wizard's call be used today? */
+export const callReady = (shop: Pick<Shop, 'spells' | 'callDay'>, day: string): boolean => spellLevel(shop, 'call') > 0 && shop.callDay !== day;
+
+/** The Wizard's call: the wizard comes now (and from now on every WIZARD_EVERY seconds). */
+export const callWizard = (shop: Shop, now: number, day: string): Shop => ({ ...shop, owned: [...shop.owned], wizardAt: now, callDay: day });
+
+export { NET_SECONDS, LONGEST_STAY };

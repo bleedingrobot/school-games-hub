@@ -51,12 +51,14 @@ export function BubbleArt({ tier, size, shiny = false }: { tier: number; size: n
  * A rare bubble rising out of the cauldron over RARE_STAY seconds, then gone. `since`: seconds since it floated up (the
  * animation starts that far in, so a reload shows it where it should be). Its spot across the cauldron comes from its tier.
  */
-export function RareBubbleButton({ tier, shiny = false, since, onPop, disabled }: { tier: number; shiny?: boolean; since: number; onPop(): void; disabled: boolean }) {
+export function RareBubbleButton({ tier, shiny = false, since, stay = RARE_STAY, frozen = false, netted = false, onPop, disabled }: { tier: number; shiny?: boolean; since: number; stay?: number; frozen?: boolean; netted?: boolean; onPop(): void; disabled: boolean }) {
   const b = ALL_BUBBLES[tier];
-  const style = { ['--rt' as string]: tier, left: `${20 + ((tier * 37) % 55)}%`, animationDuration: `${RARE_STAY}s`, animationDelay: `${-since}s` };
+  // A frozen one (frost spell) rises over the usual time then waits at the top; one in the net (net spell) waits there too.
+  const rise = frozen || netted ? Math.min(stay, RARE_STAY) : stay;
+  const style = { ['--rt' as string]: tier, left: `${20 + ((tier * 37) % 55)}%`, animationDuration: `${rise}s`, animationDelay: `${-Math.min(since, rise - 0.05)}s`, ...(frozen || netted ? { animationPlayState: since >= rise - 0.1 ? 'paused' : 'running' } : {}) };
   return (
-    <button type="button" className="ps-bubble ps-bubble--rare" data-tier={tier} style={style} onClick={onPop} disabled={disabled}
-      aria-label={`A ${shiny ? 'shiny ' : ''}rare bubble: the ${b.name}! Pop it for a maths question`}>
+    <button type="button" className={`ps-bubble ps-bubble--rare${frozen ? ' ps-bubble--frozen' : ''}${netted ? ' ps-bubble--netted' : ''}`} data-tier={tier} style={style} onClick={onPop} disabled={disabled}
+      aria-label={`A ${shiny ? 'shiny ' : ''}rare bubble: the ${b.name}${frozen ? ', frozen and waiting' : ''}${netted ? ', caught in your net' : ''}! Pop it for a maths question`}>
       <BubbleArt tier={tier} size={120} shiny={shiny} />
     </button>
   );

@@ -4,8 +4,8 @@
  * moonstones EARNED (shop.stones), and buying only lowers moonstones TO SPEND (stonesToSpend).
  */
 import { useEffect, useRef, useState } from 'react';
-import { DECOR, FRONTS, STONE_BONUS } from '../../../shared/potion/config';
-import { coinWords, stonesToSpend, type Shop } from '../../../shared/potion/engine';
+import { DECOR, FRONTS, SHOP_SPELLS, STONE_BONUS } from '../../../shared/potion/config';
+import { coinWords, nextSpell, spellLevel, stonesToSpend, type Shop } from '../../../shared/potion/engine';
 import { CenturyLock } from '../../century/unlocks';
 import { hasUnlock } from '../../../shared/century/unlocks';
 import { DecorArt, frontBack, LanternArt, MoonstoneArt, TOWER_BACK_SMALL } from './art';
@@ -70,6 +70,8 @@ export interface DecoratePanelProps {
   onBuyFront: (id: string) => void;
   /** Move into a shop front already owned. */
   onShowFront: (id: string) => void;
+  /** Buys a spell's next level. */
+  onSpell: (id: string) => void;
   onClose: () => void;
   /** Century Club looks (free, local): the pupil's daily-100 days, which are switched on, and a switch. */
   days: number | null;
@@ -78,9 +80,9 @@ export interface DecoratePanelProps {
 }
 
 /** The Decorate panel: moonstones earned and to spend, and a card for each decoration. */
-export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onClose, days, worn, onLook }: DecoratePanelProps) {
+export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onSpell, onClose, days, worn, onLook }: DecoratePanelProps) {
   const spend = stonesToSpend(shop);
-  const [tab, setTab] = useState<'decor' | 'fronts'>('decor');
+  const [tab, setTab] = useState<'decor' | 'fronts' | 'spells'>('decor');
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
   useEffect(() => {
@@ -106,8 +108,36 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
           <button type="button" role="tab" aria-selected={tab === 'fronts'} className="ps-tab" onClick={() => setTab('fronts')}>
             Shop fronts{canBuyFront(shop) && <span className="ps-dot" aria-hidden="true" />}
           </button>
+          <button type="button" role="tab" aria-selected={tab === 'spells'} className="ps-tab" onClick={() => setTab('spells')}>Spells</button>
         </div>
-        {tab === 'fronts' ? (
+        {tab === 'spells' ? (
+          <ul className="ps-decorate__grid ps-decorate__grid--spells">
+            {SHOP_SPELLS.map((sp) => {
+              const level = spellLevel(shop, sp.id);
+              const next = nextSpell(shop, sp.id);
+              const short = next ? next.cost - spend : 0;
+              return (
+                <li key={sp.id} className="ps-dcard ps-scard" data-owned={level > 0 || undefined}>
+                  <span className="ps-dcard__art ps-scard__art" aria-hidden="true">{SPELL_ICONS[sp.id]}</span>
+                  <b className="ps-dcard__name">{sp.name}{sp.costs.length > 1 ? ` (${level}/${sp.costs.length})` : ''}</b>
+                  <small className="ps-scard__does">{level > 0 ? sp.levels[level - 1] : sp.levels[0]}</small>
+                  {next && level > 0 && <small className="ps-scard__next">Next: {sp.levels[next.level - 1]}</small>}
+                  {!next ? (
+                    <small className="ps-dcard__owned">All yours</small>
+                  ) : short > 0 ? (
+                    <button type="button" className="ps-btn ps-btn--small" disabled aria-label={`${sp.name}: ${next.cost} moonstones, you need ${short} more`}>
+                      <MoonstoneArt size={16} /> {coinWords(next.cost)} · need {coinWords(short)} more
+                    </button>
+                  ) : (
+                    <button type="button" className="ps-btn ps-btn--buy ps-btn--small" onClick={() => onSpell(sp.id)} aria-label={`Buy the ${sp.name.toLowerCase()} for ${next.cost} moonstones`}>
+                      <MoonstoneArt size={16} /> {level > 0 ? 'Upgrade' : 'Buy'} · {coinWords(next.cost)}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : tab === 'fronts' ? (
           <ul className="ps-decorate__grid ps-decorate__grid--fronts">
             {FRONTS.map((f) => {
               const owned = f.cost === 0 || shop.fronts.includes(f.id);
@@ -196,3 +226,8 @@ export const canBuyFront = (shop: Shop): boolean => FRONTS.some((f) => f.cost > 
 /** Is there a decoration or shop front the pupil can buy now? (For the dot on the Decorate button.) */
 export const canDecorate = (shop: Shop): boolean =>
   DECOR.some((d) => !shop.decor.includes(d.id) && d.cost <= stonesToSpend(shop)) || canBuyFront(shop);
+
+/** Each spell's picture (an emoji for now). */
+export const SPELL_ICONS: Record<string, string> = {
+  slowmo: '🐌', frost: '❄️', burst: '💥', farsight: '🔭', crazytime: '⏰', clover: '🍀', call: '🔔', shine: '✨', shield: '🛡️', net: '🥅',
+};

@@ -40,6 +40,16 @@ import {
   wizardHere,
   wizardPrize,
   shopStopped,
+  buySpell,
+  bubbleStay,
+  rareStay,
+  netReady,
+  crazySeconds,
+  luckyAnswers,
+  shinyOdds,
+  burstWait,
+  callReady,
+  nextSpell,
   type Shop,
 } from './engine';
 import { freeUntilOf, nzDayEnd } from './server';
@@ -163,6 +173,25 @@ describe('Potion Shop rules', () => {
     expect(applyActions(moved.shop, [{ front: 'workshop' }]).done).toBe(0); // free, never bought
     expect(applyActions(moved.shop, [{ show: 'workshop' }, { show: 'cottage' }, { show: 'reef' }]).done).toBe(2);
     expect(parseShop({ stones: 9, fronts: ['reef', 'workshop', 'x'], front: 'castle' }, T0)).toMatchObject({ fronts: ['reef'], front: 'workshop' });
+    // Spells share the moonstones to spend, never slow the shop, and level up one step at a time.
+    const plain = { ...busy, stones: 6515 };
+    expect([bubbleStay(plain), crazySeconds(plain), luckyAnswers(plain), shinyOdds(plain), burstWait(plain, T0)]).toEqual([14, 60, 5, 20, Infinity]);
+    const spelled = applyActions(plain, ['slowmo', 'slowmo', 'frost', 'burst', 'crazytime', 'clover', 'shine', 'net', 'slowmo', 'nope'].map((spell) => ({ spell })));
+    expect(spelled.done).toBe(8); // buys stop at the first refused one: slow-mo has only 2 levels
+    const sp = spelled.shop;
+    expect(sp.spent).toBe(300 + 900 + 1500 + 800 + 600 + 500 + 1000 + 900);
+    expect(applyActions(sp, [{ spell: 'call' }]).done).toBe(0); // 15 left, it costs 700
+    expect(speed(sp)).toBe(speed(plain));
+    expect(nextSpell(sp, 'slowmo')).toBeNull();
+    expect([bubbleStay(sp), crazySeconds(sp), luckyAnswers(sp), shinyOdds(sp), burstWait(sp, T0)]).toEqual([28, 90, 7, 15, 0]);
+    expect(burstWait({ ...sp, burstAt: T0 }, T0 + 60_000)).toBe(540);
+    const frosty = { ...sp, found: RARE_BUBBLES.map((_, i) => (i === 0 ? 1 : 0)) };
+    expect([rareStay(frosty, 0), rareStay(frosty, 1)]).toEqual([28, 120]); // only bubbles not yet in the book freeze
+    expect([netReady(sp, T0), netReady({ ...sp, netAt: T0 }, T0 + 60_000), netReady(plain, T0)]).toEqual([true, false, false]);
+    const caller = { ...sp, spells: sp.spells.map((n, i) => (i === 6 ? 1 : n)) };
+    expect([callReady(sp, '2026-12-05'), callReady(caller, '2026-12-05'), callReady({ ...caller, callDay: '2026-12-05' }, '2026-12-05')]).toEqual([false, true, false]);
+    expect(buySpell(plain, 'call')!.spells[6]).toBe(1);
+    expect(parseShop({ spells: [9, 'x', -1] }, T0).spells.slice(0, 3)).toEqual([2, 0, 0]);
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
     // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.
     expect(nextStep({ ...withCoins(208, { kinds: 2 }), owned: [9, 3, 0, 0, 0, 0, 0, 0, 0, 0], magic: 60 })).toMatchObject({ kind: 'save', maker: 1 });

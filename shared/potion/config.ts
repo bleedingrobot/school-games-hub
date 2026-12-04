@@ -315,3 +315,47 @@ export const SHINY_FINDS = 3;
 export const CHARM_CHANCE_MAX = 2;
 /** The maker kinds the newMakers charm boosts (Moon brewery, Galaxy cauldron). */
 export const NEW_MAKER_KINDS: readonly number[] = [8, 9];
+
+export interface ShopSpell {
+  id: string;
+  name: string;
+  /** What it does, one line per level (level 1 first). */
+  levels: readonly string[];
+  /** Moonstones each level costs (level 1 first). */
+  costs: readonly number[];
+}
+
+/**
+ * Spells (docs/plans/potion-spells/PLAN.md, James 5 Dec 2026 NZ: "do them all", "call them spells"): bought with
+ * moonstones like decorations, kept for good (through new shops), some with levels. None of them gives coins without a
+ * right answer. Only ever add to the end (saves keep levels by position).
+ */
+export const SHOP_SPELLS: readonly ShopSpell[] = [
+  { id: 'slowmo', name: 'Slow-mo spell', levels: ['Bubbles stay 21 seconds, not 14', 'Bubbles stay 28 seconds'], costs: [300, 900] },
+  { id: 'frost', name: 'Frost spell', levels: ['A rare bubble not yet in your Bubble Book freezes and waits up to 2 minutes'], costs: [1500] },
+  { id: 'burst', name: 'Bubble burst spell', levels: ['Pop every bubble at once, every 10 minutes', 'Every 7 minutes', 'Every 5 minutes'], costs: [800, 2000, 5000] },
+  { id: 'farsight', name: 'Far-sight spell', levels: ['See which rare bubble comes next, and when', 'See if it will be shiny too'], costs: [400, 1500] },
+  { id: 'crazytime', name: 'Crazy time spell', levels: ['Crazy bubbles last 90 seconds, not 60', 'Crazy bubbles last 2 minutes'], costs: [600, 1800] },
+  { id: 'clover', name: 'Clover spell', levels: ['Lucky bubbles pay double for 7 answers, not 5', 'For 10 answers'], costs: [500, 1500] },
+  { id: 'call', name: "Wizard's call", levels: ['Call the wizard once a day'], costs: [700] },
+  { id: 'shine', name: 'Shine spell', levels: ['Shiny bubbles 1 in 15, not 1 in 20', 'Shiny bubbles 1 in 10'], costs: [1000, 3000] },
+  { id: 'shield', name: 'Streak shield', levels: ['A wrong answer halves your streak instead of ending it'], costs: [1200] },
+  { id: 'net', name: 'Bubble net spell', levels: ['Once an hour, a rare bubble you missed waits 30 seconds more in a net'], costs: [900] },
+];
+/** Slow-mo: each level adds this many seconds to how long bubbles stay (crazy, lucky, rush and rare ones). */
+export const SLOWMO_SECONDS = 7;
+/** Frost: a rare bubble not yet in the book stays this long. */
+export const FROST_STAY = 120;
+/** Bubble burst: seconds between bursts, by level. */
+export const BURST_EVERY: readonly number[] = [600, 420, 300];
+/** Crazy time: how long crazy spells last, by level. */
+export const CRAZY_TIME: readonly number[] = [90, 120];
+/** Clover: right answers each lucky bubble makes pay double, by level. */
+export const CLOVER_ANSWERS: readonly number[] = [7, 10];
+/** Shine: about 1 in this many rare bubbles is shiny, by level. */
+export const SHINE_ODDS: readonly number[] = [15, 10];
+/** Bubble net: a missed rare bubble waits this many seconds more, at most once every NET_EVERY seconds. */
+export const NET_SECONDS = 30;
+export const NET_EVERY = 3600;
+/** The longest any bubble can still be popped after it floated up (frost + net), for the server's look-back. */
+export const LONGEST_STAY = FROST_STAY + NET_SECONDS;
