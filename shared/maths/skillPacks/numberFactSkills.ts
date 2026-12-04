@@ -390,7 +390,7 @@ const change = oneKey(
     const whole = Math.floor(cost / 100);
     const answer = tidy((t * 10) / 100);
     const parts = [`$${pay}`, '−', dollars(cost), '=', '$', '?'];
-    const spoken = `You pay ${pay} dollars for something that costs ${say(cost / 100)} dollars. What is the change in dollars?`;
+    const spoken = `You pay ${pay} dollars for something that costs ${whole} dollars ${cost % 100}. What is the change in dollars?`;
     return withMistakes(
       { parts, spoken, answer, input: 'decimal', prompt: 'What is the change?' },
       { 'ignored the cents': pay - whole, 'took the cents the wrong way round': tidy(pay - whole - 1 + (cost % 100) / 100), [RIGHT10]: answer * 10, [LEFT10]: answer / 10, 'one dollar too many': answer + 1, 'one dollar too few': answer - 1 },

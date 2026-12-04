@@ -126,7 +126,7 @@ function convertCard(q: Qty, to: string): HelpCard | null {
       const w = `${show(n)} whole ${q.unit}: ${show(n)} × ${show(f)} = ${show(n * f)} ${to}.`;
       return card('units', 'Whole ones, then the part', fact(big, small, f), w, `Now ${part}: ${show(each * q.fracN)} ${to}. Add: ${show(n * f)} + ${show(each * q.fracN)} = ?`);
     }
-    return card('units', `Part of one ${q.unit}`, fact(big, small, f),
+    return card('units', `Part of one ${timeWord(q.unit, 0)}`, fact(big, small, f),
       q.fracN === 1 ? `1/${q.fracD} means ${q.fracD} equal parts, so share ${show(f)} into ${q.fracD} equal parts.` : `1/${q.fracD} of ${show(f)} is ${show(f)} ÷ ${q.fracD} = ${show(each)}.`,
       q.fracN === 1 ? `${show(f)} ÷ ${q.fracD} = ?` : `${q.fracN} × ${show(each)} = ?`);
   }
@@ -167,8 +167,8 @@ const convert: Helper = (q) => {
     if (!pair || pair[0] !== taken.unit) return null;
     const f = pair[2];
     const left = whole.whole - taken.whole * f;
-    if (taken.whole === 1) return S(card('units', `Take the ${taken.unit} out`, fact(pair[0], pair[1], f), `Take the 1 ${taken.unit} away: ${show(whole.whole)} − ${show(f)} = ?`), `${show(whole.whole)} − ${show(f)} = ${sh(left)}.`, answerLine(left));
-    return S(card('units', `Take the ${taken.unit} out`, fact(pair[0], pair[1], f),
+    if (taken.whole === 1) return S(card('units', `Take the ${timeWord(taken.unit, 0)} out`, fact(pair[0], pair[1], f), `Take the 1 ${taken.unit} away: ${show(whole.whole)} − ${show(f)} = ?`), `${show(whole.whole)} − ${show(f)} = ${sh(left)}.`, answerLine(left));
+    return S(card('units', `Take the ${timeWord(taken.unit)} out`, fact(pair[0], pair[1], f),
       `${show(taken.whole)} ${taken.unit} = ${show(taken.whole)} × ${show(f)} = ${show(taken.whole * f)} ${whole.unit}.`,
       `${show(whole.whole)} − ${show(taken.whole * f)} = ?`),
     `${show(taken.whole)} ${taken.unit} = ${show(taken.whole * f)} ${whole.unit}.`, `${show(whole.whole)} − ${show(taken.whole * f)} = ${sh(left)}.`, answerLine(left));
@@ -183,7 +183,7 @@ const convert: Helper = (q) => {
     const f = pair[2];
     if (to === ub) {
       return S(card('units', 'Change the big part, then add', fact(ua, ub, f),
-        `Change the ${ua} part: ${a} × ${show(f)} = ${show(Number(a) * f)} ${ub}.`,
+        `Change the ${timeWord(ua)} part: ${a} × ${show(f)} = ${show(Number(a) * f)} ${ub}.`,
         `Add the ${b} ${ub}: ${show(Number(a) * f)} + ${b} = ?`),
       `${a} ${ua} = ${show(Number(a) * f)} ${ub}.`, `${show(Number(a) * f)} + ${b} = ${sh(Number(a) * f + Number(b))}.`, answerLine(Number(a) * f + Number(b)));
     }

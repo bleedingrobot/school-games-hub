@@ -147,6 +147,19 @@ const IS_WORDS: Record<string, string> = {
   Perimeter: 'The perimeter is',
   'Opposite angle': 'The opposite angle is',
   'Next angle': 'The next angle is',
+  // Years 7-8 review (5 Dec 2026).
+  Mode: 'The mode is',
+  Median: 'The median is',
+  Side: 'Each side is',
+  Diameter: 'The diameter is',
+  Radius: 'The radius is',
+  'Exterior angle': 'Each outside angle is',
+  'Angle sum': 'The inside angles add up to',
+  'Prime number': 'The prime number is',
+  'Not prime': 'The one that is not prime is',
+  'Bigger part': 'The bigger part is',
+  'Sale price': 'The sale price is',
+  'New price': 'The new price is',
 };
 
 /** A real word in the question line ("Double", "Half of", "less than"), not algebra (3a) or a unit (cm). */
@@ -162,6 +175,9 @@ export function friendlyParts(parts: readonly string[]): string[] {
   // A label with a unit or degrees after the blank: "Area = ? cm²" is "The area is ? cm²", "Opposite angle = ?°".
   if (n === 4 && parts[1] === '=' && parts[2] === '?' && IS_WORDS[parts[0]]) return [IS_WORDS[parts[0]], '?', parts[3]];
   if (n === 3 && parts[1] === '=' && parts[2] === '?°' && IS_WORDS[parts[0]]) return [IS_WORDS[parts[0]], '?°'];
+  // Money after the label: "Sale price = $ ?" is "The sale price is $ ?". A compass turn: "SE to S = ?°" is "From SE to S is ?°".
+  if (n === 4 && parts[1] === '=' && parts[2] === '$' && parts[3] === '?' && IS_WORDS[parts[0]]) return [IS_WORDS[parts[0]], '$', '?'];
+  if (n === 5 && parts[1] === 'to' && parts[3] === '=' && parts[4] === '?°' && /^[NESW]{1,2}$/.test(parts[0])) return ['From', parts[0], 'to', parts[2], 'is', '?°'];
   if (n < 3 || parts[n - 1] !== '?' || parts[n - 2] !== '=') return [...parts];
   const before = parts.slice(0, n - 2);
   const last = before[before.length - 1];
@@ -170,6 +186,9 @@ export function friendlyParts(parts: readonly string[]): string[] {
   if (before.length === 1 && /^Chance of /.test(last)) return [`The ${last[0].toLowerCase()}${last.slice(1)} is`, '?'];
   if (before.length === 3 && before[0] === 'Round' && /^to the nearest /.test(before[2])) return [before[1], `rounded ${before[2]} is`, '?'];
   if (before.length === 1 && IS_WORDS[last]) return [IS_WORDS[last], '?'];
+  // "HCF of 20 and 32 = ?", "10th term = ?", "Divisible by 6 = ?" (Years 7-8 review).
+  if (before.length === 1 && /^(HCF|LCM) of \d+ and \d+$|^\d+(st|nd|rd|th) term$/.test(last)) return [`The ${last} is`, '?'];
+  if (before.length === 1 && /^Divisible by \d+$/.test(last)) return [`The one ${last[0].toLowerCase()}${last.slice(1)} is`, '?'];
   if (before.length === 1 && /^[A-Za-zāēīōū ]+$/.test(last)) return [`${last} is`, '?'];
   if (before.length === 1 && /^Share \d+ between \d+$/.test(last)) return [`${last}. Each gets`, '?'];
   if (before.length === 1 && /^How many \d+s in \d+$/.test(last)) return [`${last}?`, '?'];
