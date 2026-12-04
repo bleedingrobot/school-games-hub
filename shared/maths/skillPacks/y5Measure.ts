@@ -408,7 +408,8 @@ const words = oneKey(
       named[q],
       { slot, salt },
     );
-    return tap(made, { prompt: CLOCK_PROMPT, figure: { kind: 'clock', hour: q === 3 ? next : h, minute: WORD_TIMES[q] } });
+    return tap(made, { prompt: CLOCK_PROMPT, // Quarter to 1 is 12:45: the short hand is drawn three quarters of the way from 12 to 1 (it was drawn at 1:45, nearly at 2).
+    figure: { kind: 'clock', hour: h, minute: WORD_TIMES[q] } });
   },
 );
 

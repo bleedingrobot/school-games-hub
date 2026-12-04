@@ -170,4 +170,71 @@ it('gives every question type with a picture idea a picture that does not show t
     expect(pictureFor({ parts: ['s', '=', '?'], prompt: 'If s ÷ 9 = 8' })).toMatchObject({ leftBlocks: { letter: 's ÷ 9' }, rightBlocks: { units: 8 } });
     expect(pictureFor({ parts: ['10⁻³', '=', '?'], prompt: 'Write it as a decimal.' })).toEqual({ kind: 'place-strip', places: 3 });
   }
+  // Every clock is drawn at the time its question says (clockMismatches below).
+  expect(clockMismatches()).toEqual([]);
 });
+
+/** The time a clock question's words describe ("Short hand between 4 and 5, long hand 2 marks past the 7"), as [hour, minute]. */
+function timeInWords(text: string): [number, number] | null {
+  const t = text.replace(/’/g, "'");
+  let m = /^(\d+):(\d\d) is \? minutes to \d+/.exec(t);
+  if (m) return [Number(m[1]), Number(m[2])];
+  m = /^(?:1 hour (?:after|before) )?(\d+) o'clock/.exec(t);
+  if (m) return [Number(m[1]), 0];
+  const long = /long hand (?:on (?:the )?(\d+)|(\d+) marks? past the (\d+))/.exec(t);
+  const short = /Short hand (on|between|just past|halfway|nearly at) (\d+)/.exec(t);
+  if (!long || !short) return null;
+  const minute = long[1] ? (Number(long[1]) % 12) * 5 : (Number(long[3]) % 12) * 5 + Number(long[2]);
+  const at = Number(short[2]);
+  // "Nearly at 1" is before 1: the hour is the one before it.
+  return [short[1] === 'nearly at' ? ((at + 10) % 12) + 1 : at, minute];
+}
+
+/** The time an answer says ("quarter to 1", "half past 5", "7 o'clock", "4:37"), as [hour, minute]. */
+function timeInAnswer(a: string): [number, number] | null {
+  const t = a.replace(/’/g, "'");
+  let m = /^(\d+):(\d\d)$/.exec(t);
+  if (m) return [Number(m[1]), Number(m[2])];
+  m = /^(\d+) o'clock$/.exec(t);
+  if (m) return [Number(m[1]), 0];
+  m = /^(quarter past|half past|quarter to) (\d+)$/.exec(t);
+  if (!m) return null;
+  const h = Number(m[2]);
+  return m[1] === 'quarter to' ? [((h + 10) % 12) + 1, 45] : [h, m[1] === 'half past' ? 30 : 15];
+}
+
+/** Every clock drawn at a different time from the one its question says (James, 4 Dec 2026: "check all the time questions to make sure the picture matches the question"). */
+function clockMismatches(): string[] {
+  const random = seeded(7);
+  const problems: string[] = [];
+  const same = (a: [number, number] | null, b: { hour: number; minute: number }) => !!a && a[0] % 12 === b.hour % 12 && a[1] === b.minute;
+  for (const skill of LADDER) {
+    for (const key of skill.keys) {
+      for (let i = 0; i < 8; i++) {
+        const q = questionForKey(key, i, random);
+        if (!q) break;
+        const text = q.parts.join(' ');
+        const seen = `${key}: ${q.prompt ?? ''} ${text}`;
+        const answer = q.choiceLabels && q.choices ? q.choiceLabels[q.choices.indexOf(q.answer)] : show(q.answer);
+        const fig = q.figure;
+        if (fig?.kind === 'clock') {
+          const time = { hour: fig.hour, minute: fig.minute };
+          if (!same(timeInWords(text), time)) problems.push(`clock at ${fig.hour}:${fig.minute} for ${seen}`);
+          // "What time does the clock show?" is answered by the clock itself.
+          if (/what time does the clock show/i.test(q.prompt ?? '') && !same(timeInAnswer(answer), time)) problems.push(`clock at ${fig.hour}:${fig.minute}, answer ${answer} for ${seen}`);
+          continue;
+        }
+        const pic = pictureFor({ parts: q.parts, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels });
+        if (pic?.kind === 'clocks') {
+          const [a, b] = [/^(\d+):(\d\d)/.exec(q.parts[0]), /^(\d+):(\d\d)/.exec(q.parts[2])];
+          if (!a || !b || !same([Number(a[1]), Number(a[2])], pic.start) || !pic.end || !same([Number(b[1]), Number(b[2])], pic.end)) problems.push(`clocks ${JSON.stringify(pic)} for ${seen}`);
+        }
+        if (pic?.kind === 'clock-24') {
+          const a = /^(\d+):(\d\d)/.exec(q.parts[0]);
+          if (!a || !pic.time || !same([Number(a[1]), Number(a[2])], pic.time)) problems.push(`24-hour clock ${JSON.stringify(pic)} for ${seen}`);
+        }
+      }
+    }
+  }
+  return problems;
+}

@@ -88,7 +88,12 @@ const elapsed: PictureRule = (q) => {
   return start && end ? { kind: 'clocks', start, end } : null;
 };
 
-const clock24: PictureRule = (q) => (/same time in (12|24)-hour time/i.test(q.prompt ?? '') ? { kind: 'clock-24' } : null);
+/** "13:35 = ?" or "4:40 pm = ?" in 12/24-hour time: the two-ring clock with its hands at that time (not a bare face). */
+const clock24: PictureRule = (q) => {
+  if (!/same time in (12|24)-hour time/i.test(q.prompt ?? '')) return null;
+  const m = /^(\d{1,2}):(\d{2})(?: (am|pm))?$/i.exec(q.parts[0] ?? '');
+  return m ? { kind: 'clock-24', time: { hour: Number(m[1]) % 12 || 12, minute: Number(m[2]) } } : { kind: 'clock-24' };
+};
 
 // ---------- data and chance ----------
 

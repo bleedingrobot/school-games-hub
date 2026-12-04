@@ -55,8 +55,8 @@ export type Picture =
   | { kind: 'thermometer'; from: number; to: number; start: number }
   /** Two clock faces (start and end) with labels under them; an end of null is drawn blank with '?'. */
   | { kind: 'clocks'; start: { hour: number; minute: number; label: string }; end: { hour: number; minute: number; label: string } | null }
-  /** A 12-hour clock face with the 24-hour numbers (13-24) in a ring outside. */
-  | { kind: 'clock-24' }
+  /** A 12-hour clock face with the 24-hour numbers (13-24) in a ring outside, its hands at the question's time when there is one. */
+  | { kind: 'clock-24'; time?: { hour: number; minute: number } }
   /**
    * A balance: left and right pan labels ('2x + 3', '11'). `leftBlocks` / `rightBlocks` are what sits on each pan: the
    * letter's weight box(es), loose unit squares, and a single labelled block for a number too big to draw in squares.
