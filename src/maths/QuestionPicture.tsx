@@ -926,7 +926,11 @@ function ThingPic({ thing, label }: { thing: Thing; label: string }) {
   if (!art) return null;
   return (
     <Frame w={160} h={160} label={label} max={180}>
-      <image href={art} x={0} y={0} width={160} height={160} preserveAspectRatio="xMidYMid meet" />
+      <clipPath id={`qp-thing-${thing}`}>
+        <rect x={0} y={0} width={160} height={160} rx={16} />
+      </clipPath>
+      {/* Painted on white, shown as a white card so it sits well on a dark page too. */}
+      <image href={art} x={0} y={0} width={160} height={160} preserveAspectRatio="xMidYMid meet" clipPath={`url(#qp-thing-${thing})`} />
     </Frame>
   );
 }

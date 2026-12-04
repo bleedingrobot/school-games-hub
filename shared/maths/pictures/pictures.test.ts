@@ -118,7 +118,7 @@ it('gives every question type with a picture idea a picture that does not show t
   }
   expect(problems).toEqual([]);
   // Every everyday thing in "A ball is shaped like a ?" has its painting, and every painting is used.
-  const painted = readdirSync(join(__dirname, '../../../src/maths/things/art')).map((f) => f.replace(/\.webp$/, '')).sort();
+  const painted = readdirSync(join(__dirname, '../../../src/maths/things/art')).filter((f) => f.endsWith('.webp')).map((f) => f.replace(/\.webp$/, '')).sort();
   for (const like of SOLIDS.flatMap((s) => s.like)) {
     const pic = pictureFor({ parts: [`${like[0].toUpperCase()}${like.slice(1)}`, 'is shaped like a', '?'] });
     expect(pic?.kind === 'thing' && painted.includes(pic.thing), like).toBe(true);
