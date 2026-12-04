@@ -16,6 +16,7 @@ import { fractionSteps, helpKind, hintFor, unitSteps } from '../../shared/maths/
 import { helpCardsFor } from '../../shared/maths/help';
 import { pictureFor } from '../../shared/maths/pictures';
 import { QuestionPicture } from './QuestionPicture';
+import { MaterialPicture } from './MaterialPicture';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
@@ -943,6 +944,11 @@ export function QuestionModal({
                 <div key={`${n}-${c.title}`} className="help-card" data-more={n > 0 || undefined}>
                   {n > 0 && <p className="help-card__or">Or try this</p>}
                   <p className="help-card__title">{c.title}</p>
+                  {c.material && (
+                    <div className="help-card__material">
+                      <MaterialPicture material={c.material} />
+                    </div>
+                  )}
                   <ol className="help-card__steps">
                     {c.steps.map((step, i) => {
                       const part = helpVoice ? helpChunks(c).findIndex((h) => h.from === i) : -1;

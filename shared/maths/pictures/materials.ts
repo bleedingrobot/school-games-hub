@@ -1,0 +1,47 @@
+/**
+ * Classroom materials in Help me (James, 5 Dec 2026 NZ: "images of materials would support understanding, 100's board,
+ * ten frame, place value house"; he picked all 14 on the mock-up page https://claude.ai/artifact/H8gtiDA5CdchSaQM3LpfBt).
+ *
+ * A material is drawn INSIDE a Help me card (HelpCard.material), so it only shows after the pupil taps Help me. Opening
+ * Help me already stops the answer counting, so a material may show the question's number as blocks or sticks
+ * ("79 = ? tens": 7 rods and 9 cubes). It still never writes the answer: the cell or slot asked for shows '?'.
+ * Drawn by src/maths/MaterialPicture.tsx to look like the real thing: wooden Base 10, ice-block sticks, a hundreds board.
+ */
+import type { Picture } from './types';
+
+/** How many of each Base 10 block. */
+export interface Blocks { h?: number; t?: number; o?: number }
+
+export type Material =
+  /**
+   * Base 10 blocks: flats (hundreds), rods (tens), cubes (ones). `add` are more blocks drawn after a '+', in blue.
+   * `cross` are blocks of the set crossed out (taken away). `empty` are dashed outlines still to fill (to 1000).
+   */
+  | { kind: 'blocks'; set: Blocks; add?: Blocks; cross?: Blocks; empty?: Blocks }
+  /** Ice-block sticks: bundles of ten with a band round them, and loose sticks. `untie` draws the last bundle untied. */
+  | { kind: 'sticks'; bundles: number; loose: number; untie?: boolean }
+  /** A place value house: one row of digits per number, under Hundreds / Tens / Ones roofs. `mark` rings one column. */
+  | { kind: 'house'; rows: string[]; mark?: number }
+  /**
+   * A hundreds board: rows of ten from `first` (0 or 1 more than a multiple of ten), `rows` rows. `marks` are coloured,
+   * `ask` shows '?' in place of its number, `arrow` goes from one square to another with a label ('+10').
+   */
+  | { kind: 'board'; first: number; rows: number; marks: number[]; ask?: number; arrow?: { from: number; to: number; label: string } }
+  /** An open number line with jumps: `points` are labelled spots ('?' for the one asked), `jumps` arcs between them. */
+  | { kind: 'jumps'; points: { at: number; label: string }[]; jumps: { from: number; to: number; label: string }[] }
+  /** A bead string of 20 (red and white in fives): `groups` slid across, each a colour, with its size under it. */
+  | { kind: 'beads'; groups: number[]; next?: 'on' | 'back' }
+  /** Counters in pairs, one picture per number: its ones digit as counters, 2 by 2 (a spare one means odd). */
+  | { kind: 'pairs'; items: { label: string; n: number }[] }
+  /** A fraction wall: a whole on top, then one strip per fraction cut into `d` parts with `n` shaded. */
+  | { kind: 'wall'; strips: { n: number; d: number; label: string }[] }
+  /** A teaching clock with a red minute ring (5, 10 … 55, 00); hands at `time` if given; `sweep` shades minutes from 12. */
+  | { kind: 'clock-ring'; time?: { hour: number; minute: number }; sweep?: number }
+  /** A class calendar strip (the days of the week, or the months with NZ seasons): `from` lit, an arrow `steps` along. */
+  | { kind: 'calendar'; cells: string[]; from: number; steps?: number; seasons?: boolean }
+  /** A measuring tool to compare with: a 30 cm ruler, kitchen scales to 1 kg, a 1 L jug. */
+  | { kind: 'measure'; tool: 'ruler' | 'scales' | 'jug' }
+  /** One of the question pictures (a number line for estimating). */
+  | { kind: 'picture'; picture: Picture };
+
+export type MaterialKind = Material['kind'];

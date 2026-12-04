@@ -13,6 +13,7 @@ import { YEAR3_FIRST_HELPERS, YEAR3_HELPERS } from './year3';
 import { pictureFor } from '../pictures';
 import { sum } from './read';
 import { pictureCard, SAME_AS_PICTURE } from './picture';
+import { materialFor } from './materials';
 import type { HelpCard, HelpContext, HelpQuestion, Helper } from './types';
 
 export type { HelpCard, HelpContext, HelpQuestion } from './types';
@@ -77,5 +78,31 @@ export function helpCardsFor(q: HelpQuestion, ctx: HelpContext = {}): HelpCard[]
   const repeats = (fromPicture?.kind === 'thermometer' && topic?.kind === 'negatives') || (fromPicture?.kind === 'ladder' && topic?.kind === 'units');
   if (topic && !repeats && !(fromPicture && (SAME_AS_PICTURE.has(topic.title) || topic.title === fromPicture.title))) cards.push(...withAlso(topic));
   if (counting && counting.steps.length) cards.push(tidy(counting));
-  return cards;
+  return withMaterial(q, cards);
+}
+
+/**
+ * The classroom material for Years 1-3 (help/materials.ts, James 5 Dec 2026). With its own card it goes first, or second
+ * after the card for the picture above the question; a card that says the same is left out. Without one, it joins the
+ * first card, whose steps already fit it.
+ */
+function withMaterial(q: HelpQuestion, cards: HelpCard[]): HelpCard[] {
+  let made = null;
+  try {
+    made = materialFor(q);
+  } catch {
+    made = null;
+  }
+  if (!made) return cards;
+  const above = Boolean(q.figure || pictureFor(q));
+  if (!made.card) {
+    // It joins the first card, or the second when the first is about the picture above the question (frames, a track).
+    const at = above && cards.length > 1 ? 1 : 0;
+    return cards.map((c, i) => (i === at ? { ...c, material: made.material } : c));
+  }
+  const own = tidy({ ...made.card, material: made.material });
+  // Counting the rods in tens says what "Count in 10s" says.
+  const rest = cards.filter((c) => c.title !== own.title && !(own.kind === 'base-ten' && /^Count in /.test(c.title)));
+  const at = above ? Math.min(1, rest.length) : 0;
+  return [...rest.slice(0, at), own, ...rest.slice(at)];
 }
