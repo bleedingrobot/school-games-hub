@@ -587,11 +587,13 @@
 .ps-scard__next { color: #b98cff; }
 .ps-spellbar { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); top: 10%; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; pointer-events: none; }
 .ps-spellbar > * { pointer-events: auto; }
+.ps-spellbar .ps-badges { position: static; translate: none; flex: 0 0 100%; width: 100%; max-width: none; pointer-events: none; }
 @media (min-aspect-ratio: 1/1) {
-  .ps-spellbar { top: 7%; flex-wrap: nowrap; white-space: nowrap; }
+  .ps-spellbar { top: 7%; white-space: nowrap; width: max-content; max-width: 62%; }
   .ps-spellbar .ps-btn { font-size: 0.85rem; }
   /* Landscape iPads: the whole painting shows and its right quarter (the window) is free, so the spells stand there. */
-  .ps-spellbar--side { top: 34%; left: auto; right: 1rem; transform: none; flex-direction: column; align-items: flex-end; }
+  .ps-spellbar--side { top: 30%; left: auto; right: 1rem; transform: none; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; max-width: none; }
+  .ps-spellbar--side .ps-badges { flex-direction: column; align-items: flex-end; }
 }
 .ps-farsight { background: rgba(20, 12, 40, 0.78); color: #fff; border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.85rem; }
 @media (max-aspect-ratio: 1/1) {
