@@ -11,7 +11,7 @@ and contexts. 1) which PAT questions the ladder covers well (a year below counts
 adding (leave out ones with too much working out for a game), 4) show him before building, 5) build his picks and tag them plus
 the matching existing skills "PAT" so a teacher can set PAT as a focus in one tap.
 
-The sheet also has Test 1A Foundation (Year 3), Test 2 (Year 5) and Test 3 (Year 6): not done yet.
+James then chose "Do Years 3, 5 and 6 tests first": all four tabs are now on the picks page (143 questions).
 
 ## 2. Coverage (Year 4 test)
 
@@ -30,17 +30,27 @@ doc id = skill id, fields `choice`, `comment`). It has the full item-by-item tab
   Q35 nets.
 - **Left out:** Q35 nets (3-D visualising), Q28 ruler (93% right already), Q5's busy-picture part.
 
-## 3. Proposed skills (James picks)
+## 3. All four tests (5 Dec 2026 NZ)
 
-14 skills, ids `pat-*` (working ids; rename at build): order, add-2digit, story-100, pattern-steps, tens-in, groups-sentence,
-ordinals-big, calendar, coins-make, turns, graphs (needs a new graph picture kind), chance-y4, cube-stack, symmetry. Examples
-on the picks page (`SKILLS` in picker.html).
+143 questions: 49 covered, 31 partly, 48 gaps, 15 left out. The question-by-question table for each test is on the picks page
+(generated from the lists in the thread; descriptions only, no test wording or numbers).
 
-## 4. PAT tag (after picks)
+Left out: nets (Y4 Q35, Y5 Q28, Y6 Q35), box corners (Y5 Q6, James said No to faces/corners in Y5), two-step add-then-share
+story (Y5 Q24), pie charts (Y3 Q29, Y6 Q4, Q36), proportional reasoning (Y6 Q5), map scale and parallel streets (Y6 Q14, Q15),
+x-y plot (Y6 Q22), enlargement (Y6 Q25), tessellation (Y6 Q28), three 3-digit numbers added (Y6 Q32: column addition activity).
 
-Idea: a `pat` list of skill ids (e.g. `PAT_SKILLS` per test year in shared/maths) and a "PAT Year 4" button on the teacher's Set
+## 4. Proposed skills (James picks)
+
+23 skills, ids `pat-*` (working ids): order, add-2digit, story-100, pattern-steps, tens-in, groups-sentence, ordinals-big,
+calendar, coins-make, turns, graphs (new graph picture), chance-y4, cube-stack, symmetry, fraction-group, scales (new ruler/jug
+picture), balance, multiples, derived, hundred-frame, tidy-tricks, repeat-far, divide-2digit (James said No in Y4; offered
+because of Y6 Q9). Examples and the PAT questions each covers: `SKILLS` in picker.html.
+
+## 5. PAT tag (after picks)
+
+Idea: a `pat` list of skill ids (e.g. `PAT_SKILLS` per test year in shared/maths) and a "PAT" button (per test year: Y3, Y4, Y5, Y6) on the teacher's Set
 focus screen that ticks them all. Decide the shape at build.
 
-## 5. James's choices
+## 6. James's choices
 
 (waiting)

@@ -3,6 +3,8 @@
 <title>PAT Ladder Picks</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
+.st-well{color:var(--yes)}.st-new{color:var(--no);font-weight:600}.st-partly{color:var(--maybe)}.st-out{color:var(--muted)}details table{margin-top:8px}
+.cmt[hidden]{display:none}
 .cov{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--panel);border:1px solid var(--line);border-radius:10px}.cov td,.cov th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cov th{font-weight:600;color:var(--muted);font-size:.8rem}.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:var(--code-bg);color:var(--muted);margin-left:6px}.low{color:var(--no);font-variant-numeric:tabular-nums}
 @media(max-width:600px){.cov thead{display:none}.cov tr{display:grid;padding:6px 0}.cov td{border:0;padding:2px 10px}}
 /* Layout: one column of ladder rungs; each rung = a skill card with three choice buttons */
@@ -59,80 +61,195 @@ details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88re
 
 </head><body>
 <div class="wrap">
-  <h1>PAT Maths (Year 4 test): ladder picks</h1>
-  <p class="lead">I read all 35 questions of "Test 1 (Year 4)" from your Term 4 sheet and checked each against the 197 ladder skills. 13 are covered well (some by Year 2 or 3 skills), 13 only partly (too easy, beside the ladder, or only in Year 6), and 9 not at all. Below are 14 new skills that would close the gaps. None copies a test question: new numbers, new contexts. Tap Yes, No or Maybe, and comment on anything. Once you've picked, I'll build the yeses and tag them, plus the covered skills, "PAT" so a teacher can set a PAT focus in one tap.</p>
-  <div class="tally"><span id="t-yes">Yes 0</span><span id="t-no">No 0</span><span id="t-maybe">Maybe 0</span><span id="t-open">Not picked 14</span></div>
+  <h1>PAT Maths: ladder picks (all four tests)</h1>
+  <p class="lead">I read all 143 questions of the four tests in your Term 4 sheet and checked each against the 197 ladder skills. 49 are covered, 31 partly, 48 are gaps and 15 I left out (nets, map scales, tessellation, column addition and other worked-out or picture-heavy questions). Below are 23 new skills that would close the gaps. None copies a test question: new numbers, new contexts. Tap Yes, No or Maybe, and comment on anything. Once you've picked, I'll build the yeses and tag them, plus the covered skills, "PAT" so a teacher can set a PAT focus in one tap.</p>
+  <div class="tally"><span id="t-yes">Yes 0</span><span id="t-no">No 0</span><span id="t-maybe">Maybe 0</span><span id="t-open">Not picked 23</span></div>
   <div id="status">Loading your picks…</div>
   <div class="rungs" id="rungs"></div>
 
-  <h2>Already on the ladder: 13 well, 8 partly</h2>
-  <p class="note">All of these ladder skills get the PAT tag whatever you pick. A red % is where our 58 pupils scored below the national figure.</p>
-  <table class="cov"><thead><tr><th>Q</th><th>What the PAT question tests</th><th>Ladder skill (year)</th><th>Ours / NZ</th></tr></thead><tbody>
-  <tr><td>1</td><td>Half of a set from a picture</td><td>A half, third or quarter of a small group (Y2)</td><td>88 / 83</td></tr>
-  <tr><td>2</td><td>Hundreds, tens and ones make a 3-digit number</td><td>Place value to 1000 (Y3)</td><td class="low">69 / 70</td></tr>
-  <tr><td>4</td><td>Sharing equally (÷ by 3)</td><td>Times tables ×3 and ×5 division facts; Equal groups and sharing (Y1)</td><td>78 / 73</td></tr>
-  <tr><td>5</td><td>Spot a rectangle in a picture</td><td>Naming shapes (Y2), Naming flat and solid shapes (Y1). Spotting it inside a busy picture isn't.</td><td class="low">62 / 70</td></tr>
-  <tr><td>7</td><td>100 less than a 3-digit number</td><td>Counting in 10s and 100s from any number (Y3)</td><td>79 / 70</td></tr>
-  <tr><td>12</td><td>Best unit (mm, cm, m, km) for a length</td><td>Choosing cm or m (Y3); mm, cm, m and km (Y5)</td><td class="low">55 / 61</td></tr>
-  <tr><td>13</td><td>Digital "quarter to" time on a clock face</td><td>Minutes past and minutes to; Clock to the nearest minute (Y4)</td><td class="low">40 / 41</td></tr>
-  <tr><td>18</td><td>Adding zero keeps the number the same</td><td>Adding and taking away in the teens, and zero (Y1); Missing numbers (Y3, Y4)</td><td>84 / 80</td></tr>
-  <tr><td>19</td><td>Which shape shows a third</td><td>Naming fractions from a picture (Y3); Halves, thirds and quarters (Y2)</td><td>74 / 60</td></tr>
-  <tr><td>23</td><td>A 6 × 8 fact in a story</td><td>Times tables ×6 and ×8</td><td class="low">50 / 51</td></tr>
-  <tr><td>26</td><td>Smallest unit fraction</td><td>Which is bigger: halves, thirds, quarters (Y2); Comparing fractions with the same top (Y4)</td><td class="low">41 / 44</td></tr>
-  <tr><td>27</td><td>Area by counting squares</td><td>Area by counting squares (Y3)</td><td class="low">59 / 60</td></tr>
-  <tr><td>34</td><td>Next shapes in a repeating pattern</td><td>Repeating patterns (Y2)</td><td>74 / 64</td></tr>
-  <tr><td>25</td><td>Making two amounts the same</td><td>The equals sign: two numbers each side (beside the ladder, junior games)</td><td>79 / 68</td></tr>
-  <tr><td>31</td><td>Counting blocks in a 3-D stack</td><td>Volume of boxes (Y6 only; new skill 13 adds a Year 4 version)</td><td>79 / 76</td></tr>
-  <tr><td>33</td><td>Chance words (no chance … certain)</td><td>Chance words (Y6 only; new skill 12 adds a Year 4 version)</td><td>41 / 38</td></tr>
-  <tr><td>8</td><td>2-digit take away, no renaming, in a story</td><td>Adding and taking away to 1000 in your head (Y3). Partly: no 2-digit stories (skill 3).</td><td class="low">52 / 59</td></tr>
-  <tr><td>6</td><td>2-digit + 2-digit across a ten, in a story</td><td>Partly: the Y3 skill is no-carrying only (skills 2, 3)</td><td>74 / 69</td></tr>
-  <tr><td>16</td><td>Adding three numbers in a story</td><td>Adding three small numbers (Y2). Partly: only small numbers (skill 3).</td><td>76 / 75</td></tr>
-  <tr><td>9</td><td>Continue a pattern going up in 3s</td><td>Growing patterns in 1s and 2s (Y3). Partly (skill 4).</td><td>78 / 70</td></tr>
-  <tr><td>20</td><td>Which number sentence matches groups</td><td>Equal rows (beside the ladder). Partly (skill 6).</td><td>66 / 65</td></tr>
-  </tbody></table>
-
-  <h2>Gaps, and the new skill for each</h2>
-  <table class="cov"><thead><tr><th>Q</th><th>What the PAT question tests</th><th>New skill</th><th>Ours / NZ</th></tr></thead><tbody>
-  <tr><td>3</td><td>Putting six numbers in order</td><td>1 Numbers in order</td><td>76 / 75</td></tr>
-  <tr><td>6, 8, 16</td><td>2-digit adding and taking away, three numbers, in stories</td><td>2 and 3</td><td class="low">52–76</td></tr>
-  <tr><td>9</td><td>Patterns in 3s and up</td><td>4 Number patterns in 3s, 4s and 5s</td><td>78 / 70</td></tr>
-  <tr><td>21</td><td>How many tens in a number (money)</td><td>5 How many tens or hundreds</td><td class="low">57 / 60</td></tr>
-  <tr><td>20</td><td>Which sum matches the picture</td><td>6 Which number sentence matches</td><td>66 / 65</td></tr>
-  <tr><td>22</td><td>Ordinals past 10th</td><td>7 Ordinals past tenth</td><td>76 / 72</td></tr>
-  <tr><td>30</td><td>Next month's first day from a calendar</td><td>8 Using a calendar</td><td class="low">36 / 46</td></tr>
-  <tr><td>24</td><td>Coins that make an exact amount</td><td>9 Coins that make an amount</td><td>62 / 58</td></tr>
-  <tr><td>11, 14</td><td>Left and right turns; a picture turned a quarter</td><td>10 Left, right and quarter turns</td><td>69 / 65, 69 / 57</td></tr>
-  <tr><td>15, 17, 32</td><td>Bar graphs and pictograms</td><td>11 Reading pictograms and bar graphs</td><td>86, 62, 62</td></tr>
-  <tr><td>29, 33</td><td>Most and least likely</td><td>12 Most and least likely</td><td>59 / 54</td></tr>
-  <tr><td>31</td><td>Blocks in a stack</td><td>13 Counting cubes in a stack</td><td>79 / 76</td></tr>
-  <tr><td>10</td><td>Line of symmetry</td><td>14 Lines of symmetry</td><td>88 / 79</td></tr>
-  </tbody></table>
-
-  <details><summary>Left out: not right for a games site</summary>
-  <ul>
-    <li>Q35 Which solid a net folds into: turning a flat drawing into 3-D in your head needs big, careful pictures and time. Better as a game of its own.</li>
-    <li>Q28 Measuring with a ruler: a real-ruler skill, and 93% of ours already get it right. Not worth a skill.</li>
-    <li>Q5 Spotting shapes inside a busy picture: the naming part is covered; the busy picture is the hard bit.</li>
-  </ul></details>
-  <details><summary>The other three tests in the sheet</summary>
-  <ul><li>The sheet also has Test 1A Foundation (Year 3), Test 2 (Year 5) and Test 3 (Year 6). This page is only the Year 4 test you linked. I can do the same for those three next.</li></ul></details>
+  <h2>Each test, question by question</h2>
+  <p class="note">"Covered" ladder skills get the PAT tag whatever you pick. A red % is where our pupils scored below the national figure (Year 3 has no national figure). Questions are described, not copied.</p>
+<details><summary>Year 3 (Test 1A Foundation): 34 questions. 15 covered, 6 partly, 12 gaps, 1 left out</summary>
+<table class="cov"><thead><tr><th>Q</th><th>What it tests</th><th>Ladder</th><th>Status</th><th>Ours</th></tr></thead><tbody>
+<tr><td>1</td><td>Biggest of five 3-digit numbers</td><td>Comparing numbers to 1000 (Y3)</td><td class="st-well">Covered</td><td class="">80</td></tr>
+<tr><td>2</td><td>10 more than a 3-digit number</td><td>Counting in 10s and 100s from any number (Y3)</td><td class="st-well">Covered</td><td class="">56</td></tr>
+<tr><td>3</td><td>Naming an odd-looking (scalene) triangle</td><td>Naming shapes (Y1, Y2). Our 50% says add odd-looking triangles to the shape pictures</td><td class="st-partly">Partly</td><td class="">50</td></tr>
+<tr><td>4</td><td>Tens and ones make a 2-digit number</td><td>Place value to 1000 (Y3); Bundles of ten (junior games)</td><td class="st-well">Covered</td><td class="">76</td></tr>
+<tr><td>5</td><td>Take away within 10, money story</td><td>Short story sums (Y2)</td><td class="st-well">Covered</td><td class="">83</td></tr>
+<tr><td>6</td><td>Continue a repeating pattern</td><td>Repeating patterns (Y2)</td><td class="st-well">Covered</td><td class="">65</td></tr>
+<tr><td>7</td><td>Which is longest (picture)</td><td>Too easy to need a skill (98%)</td><td class="st-well">Covered</td><td class="">98</td></tr>
+<tr><td>8</td><td>Adding within 10</td><td>Number facts to 10</td><td class="st-well">Covered</td><td class="">100</td></tr>
+<tr><td>9</td><td>Which number sentence matches groups</td><td>New 6: Which number sentence matches</td><td class="st-new">Gap</td><td class="">57</td></tr>
+<tr><td>10</td><td>Fold to match (symmetry)</td><td>New 14: Lines of symmetry</td><td class="st-new">Gap</td><td class="">81</td></tr>
+<tr><td>11</td><td>Read a bar graph (most)</td><td>New 11: Pictograms, bar graphs and tables</td><td class="st-new">Gap</td><td class="">96</td></tr>
+<tr><td>12</td><td>Adding three numbers in a story</td><td>New 3: Story sums to 100</td><td class="st-partly">Partly</td><td class="">52</td></tr>
+<tr><td>13</td><td>Missing number, adding tens</td><td>Missing numbers (Y3)</td><td class="st-well">Covered</td><td class="">50</td></tr>
+<tr><td>14</td><td>Day of a date on a calendar</td><td>New 8: Using a calendar</td><td class="st-new">Gap</td><td class="">63</td></tr>
+<tr><td>15</td><td>Plates of 8, times story</td><td>Times tables ×4 and ×8; New 3: Story sums</td><td class="st-partly">Partly</td><td class="">31</td></tr>
+<tr><td>16</td><td>A shape after a half turn</td><td>New 10: Left, right and turns</td><td class="st-new">Gap</td><td class="">30</td></tr>
+<tr><td>17</td><td>Total from a pictogram</td><td>New 11: Pictograms, bar graphs and tables</td><td class="st-new">Gap</td><td class="">65</td></tr>
+<tr><td>18</td><td>Pattern going up in 2s</td><td>Growing patterns in 1s and 2s (Y3)</td><td class="st-well">Covered</td><td class="">72</td></tr>
+<tr><td>19</td><td>Read a table: how many fewer than</td><td>New 11: Pictograms, bar graphs and tables</td><td class="st-new">Gap</td><td class="">20</td></tr>
+<tr><td>20</td><td>Which picture shows thirds</td><td>Naming fractions from a picture (Y3)</td><td class="st-well">Covered</td><td class="">80</td></tr>
+<tr><td>21</td><td>Read a clock face</td><td>O&#x27;clock times (Y1); Half past and quarter past (Y2)</td><td class="st-well">Covered</td><td class="">31</td></tr>
+<tr><td>22</td><td>Coins that make an amount in cents</td><td>New 9: Coins that make an amount</td><td class="st-new">Gap</td><td class="">48</td></tr>
+<tr><td>23</td><td>Which shape is half shaded</td><td>Halves, thirds and quarters (Y2)</td><td class="st-well">Covered</td><td class="">81</td></tr>
+<tr><td>24</td><td>Best unit for a mass (g or kg)</td><td>Choosing cm or m, g or kg (Y3)</td><td class="st-well">Covered</td><td class="">50</td></tr>
+<tr><td>25</td><td>Fraction of a group (2 of 5)</td><td>New 15: What fraction of the group</td><td class="st-new">Gap</td><td class="">36</td></tr>
+<tr><td>26</td><td>2-digit take away a 1-digit, across a ten, story</td><td>New 2 and 3</td><td class="st-partly">Partly</td><td class="">47</td></tr>
+<tr><td>27</td><td>Read a ruler</td><td>New 16: Reading rulers, jugs and scales</td><td class="st-new">Gap</td><td class="">77</td></tr>
+<tr><td>28</td><td>Sharing into equal rows, story</td><td>Division facts (×4, ×6); Sharing into equal rows (junior games); New 3</td><td class="st-partly">Partly</td><td class="">25</td></tr>
+<tr><td>29</td><td>Read a pie graph (most)</td><td>New 11 (pie graphs left out; easy to read already 92%)</td><td class="st-out">Left out</td><td class="">92</td></tr>
+<tr><td>30</td><td>Area on a grid</td><td>Area by counting squares (Y3)</td><td class="st-well">Covered</td><td class="">77</td></tr>
+<tr><td>31</td><td>A number between two numbers</td><td>New 1: Numbers in order</td><td class="st-partly">Partly</td><td class="">68</td></tr>
+<tr><td>32</td><td>Left and right on a map</td><td>New 10: Left, right and turns</td><td class="st-new">Gap</td><td class="">52</td></tr>
+<tr><td>33</td><td>Most likely from a set</td><td>New 12: Most and least likely</td><td class="st-new">Gap</td><td class="">69</td></tr>
+<tr><td>34</td><td>Shape with 5 corners</td><td>Shape names up to 12 sides (Y4)</td><td class="st-well">Covered</td><td class="">93</td></tr>
+</tbody></table></details>
+<details><summary>Year 4 (Test 1): 35 questions. 13 covered, 11 partly, 10 gaps, 1 left out</summary>
+<table class="cov"><thead><tr><th>Q</th><th>What it tests</th><th>Ladder</th><th>Status</th><th>Ours / NZ</th></tr></thead><tbody>
+<tr><td>1</td><td>Half of a set from a picture</td><td>A half, third or quarter of a small group (Y2)</td><td class="st-well">Covered</td><td class="">88 / 83</td></tr>
+<tr><td>2</td><td>Hundreds, tens and ones make a 3-digit number</td><td>Place value to 1000 (Y3)</td><td class="st-well">Covered</td><td class="low">69 / 70</td></tr>
+<tr><td>3</td><td>Putting six numbers in order</td><td>New 1: Numbers in order</td><td class="st-partly">Partly</td><td class="">76 / 75</td></tr>
+<tr><td>4</td><td>Sharing equally</td><td>Division facts; Equal groups and sharing (Y1)</td><td class="st-well">Covered</td><td class="">78 / 73</td></tr>
+<tr><td>5</td><td>Spot a rectangle in a busy picture</td><td>Naming shapes (Y1, Y2): naming covered, the busy picture isn&#x27;t</td><td class="st-well">Covered</td><td class="low">62 / 70</td></tr>
+<tr><td>6</td><td>2-digit + 2-digit across a ten, story</td><td>New 2 and 3</td><td class="st-partly">Partly</td><td class="">74 / 69</td></tr>
+<tr><td>7</td><td>100 less than a 3-digit number</td><td>Counting in 10s and 100s (Y3)</td><td class="st-well">Covered</td><td class="">79 / 70</td></tr>
+<tr><td>8</td><td>2-digit take away, story</td><td>New 2 and 3</td><td class="st-partly">Partly</td><td class="low">52 / 59</td></tr>
+<tr><td>9</td><td>Pattern going up in 3s</td><td>New 4: Number patterns in 3s, 4s and 5s</td><td class="st-partly">Partly</td><td class="">78 / 70</td></tr>
+<tr><td>10</td><td>Line of symmetry</td><td>New 14: Lines of symmetry</td><td class="st-new">Gap</td><td class="">88 / 79</td></tr>
+<tr><td>11</td><td>Left and right turns on a map</td><td>New 10: Left, right and turns</td><td class="st-new">Gap</td><td class="">69 / 65</td></tr>
+<tr><td>12</td><td>Best unit for a length</td><td>Choosing cm or m (Y3); mm, cm, m and km (Y5)</td><td class="st-well">Covered</td><td class="low">55 / 61</td></tr>
+<tr><td>13</td><td>Digital quarter-to time on a clock face</td><td>Minutes past and to; Clock to the minute (Y4)</td><td class="st-well">Covered</td><td class="low">40 / 41</td></tr>
+<tr><td>14</td><td>A picture after a quarter turn</td><td>New 10: Left, right and turns</td><td class="st-new">Gap</td><td class="">69 / 57</td></tr>
+<tr><td>15</td><td>Pictures into a bar graph</td><td>New 11: Pictograms, bar graphs and tables</td><td class="st-new">Gap</td><td class="low">86 / 88</td></tr>
+<tr><td>16</td><td>Adding three numbers, story</td><td>New 3: Story sums to 100</td><td class="st-partly">Partly</td><td class="">76 / 75</td></tr>
+<tr><td>17</td><td>Pictogram: how many more</td><td>New 11</td><td class="st-new">Gap</td><td class="low">62 / 65</td></tr>
+<tr><td>18</td><td>Adding zero</td><td>Teens and zero (Y1); Missing numbers (Y3, Y4)</td><td class="st-well">Covered</td><td class="">84 / 80</td></tr>
+<tr><td>19</td><td>Which shape shows a third</td><td>Naming fractions from a picture (Y3)</td><td class="st-well">Covered</td><td class="">74 / 60</td></tr>
+<tr><td>20</td><td>Which sum matches a picture</td><td>New 6: Which number sentence matches</td><td class="st-partly">Partly</td><td class="">66 / 65</td></tr>
+<tr><td>21</td><td>How many tens in a number (money)</td><td>New 5: How many tens or hundreds</td><td class="st-partly">Partly</td><td class="low">57 / 60</td></tr>
+<tr><td>22</td><td>Ordinals past 10th</td><td>New 7: Ordinals past tenth</td><td class="st-new">Gap</td><td class="">76 / 72</td></tr>
+<tr><td>23</td><td>A times fact in a story</td><td>Times tables ×6 and ×8</td><td class="st-well">Covered</td><td class="low">50 / 51</td></tr>
+<tr><td>24</td><td>Coins that make an exact amount</td><td>New 9: Coins that make an amount</td><td class="st-partly">Partly</td><td class="">62 / 58</td></tr>
+<tr><td>25</td><td>Making two amounts the same</td><td>New 17: Making both sides equal</td><td class="st-partly">Partly</td><td class="">79 / 68</td></tr>
+<tr><td>26</td><td>Smallest unit fraction</td><td>Comparing fractions (Y2, Y4)</td><td class="st-well">Covered</td><td class="low">41 / 44</td></tr>
+<tr><td>27</td><td>Area by counting squares</td><td>Area by counting squares (Y3)</td><td class="st-well">Covered</td><td class="low">59 / 60</td></tr>
+<tr><td>28</td><td>Read a ruler</td><td>New 16: Reading rulers, jugs and scales</td><td class="st-new">Gap</td><td class="">93 / 87</td></tr>
+<tr><td>29</td><td>Least likely from a set</td><td>New 12: Most and least likely</td><td class="st-new">Gap</td><td class="">59 / 54</td></tr>
+<tr><td>30</td><td>Next month&#x27;s first day from a calendar</td><td>New 8: Using a calendar</td><td class="st-new">Gap</td><td class="low">36 / 46</td></tr>
+<tr><td>31</td><td>Blocks in a 3-D stack</td><td>New 13 (Year 6 box volume only now)</td><td class="st-partly">Partly</td><td class="">79 / 76</td></tr>
+<tr><td>32</td><td>Bar graph: coldest day</td><td>New 11</td><td class="st-new">Gap</td><td class="">62 / 60</td></tr>
+<tr><td>33</td><td>Chance words</td><td>New 12 (Year 6 chance words only now)</td><td class="st-partly">Partly</td><td class="">41 / 38</td></tr>
+<tr><td>34</td><td>Next shapes in a repeating pattern</td><td>Repeating patterns (Y2)</td><td class="st-well">Covered</td><td class="">74 / 64</td></tr>
+<tr><td>35</td><td>Which solid a net makes</td><td>Left out: 3-D picture work</td><td class="st-out">Left out</td><td class="">74 / 71</td></tr>
+</tbody></table></details>
+<details><summary>Year 5 (Test 2): 36 questions. 9 covered, 9 partly, 15 gaps, 3 left out</summary>
+<table class="cov"><thead><tr><th>Q</th><th>What it tests</th><th>Ladder</th><th>Status</th><th>Ours / NZ</th></tr></thead><tbody>
+<tr><td>1</td><td>4-digit number from place value symbols</td><td>Place value to 10 000 (Y4)</td><td class="st-well">Covered</td><td class="">88 / 78</td></tr>
+<tr><td>2</td><td>How many tens in a number (money)</td><td>New 5: How many tens or hundreds</td><td class="st-new">Gap</td><td class="">74 / 64</td></tr>
+<tr><td>3</td><td>Array with part covered: which times</td><td>Equal rows (junior games); New 6</td><td class="st-partly">Partly</td><td class="low">68 / 70</td></tr>
+<tr><td>4</td><td>A week before a date</td><td>New 8: Using a calendar</td><td class="st-new">Gap</td><td class="low">70 / 71</td></tr>
+<tr><td>5</td><td>Change in coins</td><td>Money: change (Y5); New 9 for the coins</td><td class="st-partly">Partly</td><td class="low">60 / 63</td></tr>
+<tr><td>6</td><td>Corners on a box</td><td>Not built: you said No to faces and corners in Year 5</td><td class="st-out">Left out</td><td class="">77 / 71</td></tr>
+<tr><td>7</td><td>Adding three 2-digit numbers, story</td><td>New 3: Story sums to 100</td><td class="st-partly">Partly</td><td class="">67 / 67</td></tr>
+<tr><td>8</td><td>Read a measuring jug</td><td>New 16: Reading rulers, jugs and scales</td><td class="st-new">Gap</td><td class="">70 / 61</td></tr>
+<tr><td>9</td><td>2-digit take away with renaming, story</td><td>New 2 and 3</td><td class="st-partly">Partly</td><td class="low">35 / 51</td></tr>
+<tr><td>10</td><td>2-digit × 1-digit</td><td>2-digit times 1-digit (Y5)</td><td class="st-well">Covered</td><td class="low">68 / 69</td></tr>
+<tr><td>11</td><td>Odd one out in a doubling pattern</td><td>Patterns that double (Y4)</td><td class="st-well">Covered</td><td class="">67 / 67</td></tr>
+<tr><td>12</td><td>Sharing into rows, story</td><td>Times tables ×7 (division facts)</td><td class="st-well">Covered</td><td class="low">47 / 61</td></tr>
+<tr><td>13</td><td>Half plus a half</td><td>Adding fractions with the same bottom (Y4)</td><td class="st-well">Covered</td><td class="low">37 / 45</td></tr>
+<tr><td>14</td><td>Far along a repeating pattern</td><td>New 22: Further along a repeating pattern</td><td class="st-partly">Partly</td><td class="">67 / 52</td></tr>
+<tr><td>15</td><td>What&#x27;s left after a fraction is given away</td><td>A fraction of an amount; New 3</td><td class="st-partly">Partly</td><td class="">47 / 46</td></tr>
+<tr><td>16</td><td>Bar graph: how many more</td><td>New 11</td><td class="st-new">Gap</td><td class="">70 / 68</td></tr>
+<tr><td>17</td><td>Chance words from a jar</td><td>New 12: Most and least likely</td><td class="st-partly">Partly</td><td class="">70 / 69</td></tr>
+<tr><td>18</td><td>Read a line graph point</td><td>New 11</td><td class="st-new">Gap</td><td class="">79 / 73</td></tr>
+<tr><td>19</td><td>Both sides equal (? on the right)</td><td>New 17: Making both sides equal</td><td class="st-partly">Partly</td><td class="low">30 / 32</td></tr>
+<tr><td>20</td><td>Which number isn&#x27;t in a times table</td><td>New 18: Is it in the times table?</td><td class="st-new">Gap</td><td class="">54 / 54</td></tr>
+<tr><td>21</td><td>Fraction of a group (4 of 5)</td><td>New 15: What fraction of the group</td><td class="st-new">Gap</td><td class="low">47 / 58</td></tr>
+<tr><td>22</td><td>Using a known times fact</td><td>New 19: Using a fact you know</td><td class="st-new">Gap</td><td class="low">40 / 51</td></tr>
+<tr><td>23</td><td>Missing number, adding tens</td><td>Missing numbers (Y3, Y4)</td><td class="st-well">Covered</td><td class="low">70 / 72</td></tr>
+<tr><td>24</td><td>Add then share, two-step story</td><td>Left out: two steps of working</td><td class="st-out">Left out</td><td class="low">51 / 58</td></tr>
+<tr><td>25</td><td>Growing dot pattern in 4s</td><td>New 4: Number patterns in 3s, 4s and 5s</td><td class="st-partly">Partly</td><td class="">58 / 54</td></tr>
+<tr><td>26</td><td>East of someone on a map</td><td>Compass points (Y5)</td><td class="st-well">Covered</td><td class="">63 / 60</td></tr>
+<tr><td>27</td><td>Tiles to cover a floor</td><td>Area by counting squares (Y3)</td><td class="st-well">Covered</td><td class="">75 / 73</td></tr>
+<tr><td>28</td><td>Which solid a net makes</td><td>Left out: 3-D picture work</td><td class="st-out">Left out</td><td class="">89 / 68</td></tr>
+<tr><td>29</td><td>Pictures into a bar graph</td><td>New 11</td><td class="st-new">Gap</td><td class="">68 / 67</td></tr>
+<tr><td>30</td><td>A picture after a quarter turn</td><td>New 10: Left, right and turns</td><td class="st-new">Gap</td><td class="">53 / 46</td></tr>
+<tr><td>31</td><td>Pictogram where each picture is 2</td><td>New 11</td><td class="st-new">Gap</td><td class="low">26 / 31</td></tr>
+<tr><td>32</td><td>Reflect in a mirror line</td><td>New 14: Lines of symmetry</td><td class="st-new">Gap</td><td class="">88 / 75</td></tr>
+<tr><td>33</td><td>Table: how many fewer than</td><td>New 11</td><td class="st-new">Gap</td><td class="low">60 / 77</td></tr>
+<tr><td>34</td><td>Read a ruler (not from zero)</td><td>New 16: Reading rulers, jugs and scales</td><td class="st-new">Gap</td><td class="low">30 / 42</td></tr>
+<tr><td>35</td><td>100 more than a 4-digit number</td><td>Counting in 10s, 100s and 1000s (Y4)</td><td class="st-well">Covered</td><td class="">75 / 72</td></tr>
+<tr><td>36</td><td>100 beads, an array covered</td><td>New 20: Hundred frame</td><td class="st-new">Gap</td><td class="low">28 / 51</td></tr>
+</tbody></table></details>
+<details><summary>Year 6 (Test 3): 38 questions. 12 covered, 5 partly, 11 gaps, 10 left out</summary>
+<table class="cov"><thead><tr><th>Q</th><th>What it tests</th><th>Ladder</th><th>Status</th><th>Ours / NZ</th></tr></thead><tbody>
+<tr><td>1</td><td>5-digit number from place value symbols</td><td>Place value to a million (Y5)</td><td class="st-well">Covered</td><td class="">82 / 76</td></tr>
+<tr><td>2</td><td>How many hundreds in a 4-digit number</td><td>New 5: How many tens or hundreds</td><td class="st-partly">Partly</td><td class="">93 / 62</td></tr>
+<tr><td>3</td><td>Pattern going up in 3s, next three</td><td>New 4: Number patterns</td><td class="st-partly">Partly</td><td class="">91 / 70</td></tr>
+<tr><td>4</td><td>Read a pie chart</td><td>Left out (98% already)</td><td class="st-out">Left out</td><td class="">98 / 80</td></tr>
+<tr><td>5</td><td>2 of one = 3 of another: which costs less</td><td>Left out: reasoning, not a quick fact</td><td class="st-out">Left out</td><td class="">84 / 65</td></tr>
+<tr><td>6</td><td>A missing divisor</td><td>Division facts; Times and divide by 1 (Y4)</td><td class="st-well">Covered</td><td class="">77 / 48</td></tr>
+<tr><td>7</td><td>2-digit × 1-digit, story</td><td>2-digit times 1-digit (Y5)</td><td class="st-well">Covered</td><td class="">66 / 46</td></tr>
+<tr><td>8</td><td>Bar graph: how many more</td><td>New 11</td><td class="st-new">Gap</td><td class="">68 / 58</td></tr>
+<tr><td>9</td><td>2-digit ÷ 1-digit beyond the tables, story</td><td>New 23: Dividing 2-digit numbers</td><td class="st-new">Gap</td><td class="low">45 / 56</td></tr>
+<tr><td>10</td><td>100 beads, an array covered</td><td>New 20: Hundred frame</td><td class="st-new">Gap</td><td class="">64 / 42</td></tr>
+<tr><td>11</td><td>Fraction of the way along a line</td><td>Fractions of an amount (⅔ of 24)</td><td class="st-partly">Partly</td><td class="">43 / 35</td></tr>
+<tr><td>12</td><td>Matchstick pattern, 8th shape</td><td>Growing patterns (Y6)</td><td class="st-well">Covered</td><td class="">41 / 22</td></tr>
+<tr><td>13</td><td>Quarters cut in half: how many pieces</td><td>Equivalent fractions</td><td class="st-well">Covered</td><td class="">84 / 71</td></tr>
+<tr><td>14</td><td>Distance on a scale map</td><td>Left out: map picture</td><td class="st-out">Left out</td><td class="low">66 / 68</td></tr>
+<tr><td>15</td><td>Parallel streets on a map</td><td>Left out: map picture</td><td class="st-out">Left out</td><td class="">75 / 58</td></tr>
+<tr><td>16</td><td>A picture after a quarter turn</td><td>New 10: Left, right and turns</td><td class="st-new">Gap</td><td class="">61 / 46</td></tr>
+<tr><td>17</td><td>Quarter plus a quarter</td><td>Adding fractions with the same bottom (Y4)</td><td class="st-well">Covered</td><td class="">52 / 32</td></tr>
+<tr><td>18</td><td>Frequency table: how many after a time</td><td>New 11</td><td class="st-new">Gap</td><td class="">64 / 53</td></tr>
+<tr><td>19</td><td>Read a jug in 50 mL marks</td><td>New 16: Reading rulers, jugs and scales</td><td class="st-new">Gap</td><td class="">57 / 38</td></tr>
+<tr><td>20</td><td>Ruler with half marks</td><td>New 16</td><td class="st-new">Gap</td><td class="">82 / 55</td></tr>
+<tr><td>21</td><td>Chance on a 0 to 1 line</td><td>Chance words and the 0 to 1 scale (Y6)</td><td class="st-well">Covered</td><td class="">77 / 53</td></tr>
+<tr><td>22</td><td>Read a two-way (x, y) plot</td><td>Left out: hard picture</td><td class="st-out">Left out</td><td class="">59 / 50</td></tr>
+<tr><td>23</td><td>How many tens in a 3-digit number</td><td>New 5: How many tens or hundreds</td><td class="st-partly">Partly</td><td class="">91 / 66</td></tr>
+<tr><td>24</td><td>Fraction of a hexagon</td><td>Naming fractions from a picture (Y3)</td><td class="st-well">Covered</td><td class="">73 / 59</td></tr>
+<tr><td>25</td><td>Enlarge a shape</td><td>Left out: drawing</td><td class="st-out">Left out</td><td class="">23 / 22</td></tr>
+<tr><td>26</td><td>Times by a near tens (×40 then take away)</td><td>New 19: Using a fact you know</td><td class="st-new">Gap</td><td class="">84 / 69</td></tr>
+<tr><td>27</td><td>Missing number: which sum finds it</td><td>New 17: Making both sides equal</td><td class="st-new">Gap</td><td class="">59 / 39</td></tr>
+<tr><td>28</td><td>Tessellating shapes</td><td>Left out: picture puzzle</td><td class="st-out">Left out</td><td class="">45 / 34</td></tr>
+<tr><td>29</td><td>Change from $20 in coins</td><td>Money (Y5, Y7); New 9 for the coins</td><td class="st-well">Covered</td><td class="">73 / 48</td></tr>
+<tr><td>30</td><td>Ratio, scale up</td><td>Ratio (Y7)</td><td class="st-partly">Partly</td><td class="">39 / 30</td></tr>
+<tr><td>31</td><td>Which way of taking away works</td><td>New 21: Tidy-number tricks</td><td class="st-new">Gap</td><td class="">41 / 33</td></tr>
+<tr><td>32</td><td>Adding three 3-digit numbers</td><td>Left out: column addition (the Activities)</td><td class="st-out">Left out</td><td class="">75 / 51</td></tr>
+<tr><td>33</td><td>Take away 99 on a number line</td><td>New 21: Tidy-number tricks</td><td class="st-new">Gap</td><td class="">45 / 35</td></tr>
+<tr><td>34</td><td>Tiles to cover a floor</td><td>Area by counting squares (Y3)</td><td class="st-well">Covered</td><td class="">91 / 77</td></tr>
+<tr><td>35</td><td>Net: which face is opposite</td><td>Left out: 3-D picture work</td><td class="st-out">Left out</td><td class="">84 / 53</td></tr>
+<tr><td>36</td><td>Pictures into a pie chart</td><td>Left out: making pie charts</td><td class="st-out">Left out</td><td class="">82 / 50</td></tr>
+<tr><td>37</td><td>Time from 10 a.m. to 2 p.m. on clocks</td><td>Time across the hour (Y6)</td><td class="st-well">Covered</td><td class="">77 / 66</td></tr>
+<tr><td>38</td><td>Which spinner is most likely</td><td>Chance on a spinner (Y6)</td><td class="st-well">Covered</td><td class="">86 / 75</td></tr>
+</tbody></table></details>
 </div>
 <script>
 const SKILLS=[
- ["pat-order","Putting numbers in order",["Which list goes smallest to largest? 8, 19, 61, 80 | 8, 61, 19, 80 | 80, 61, 19, 8 | 19, 8, 61, 80 → the first","Which list goes smallest to largest (to 1000)? 208, 280, 802, 820 → that one"],"Tap","Q3. Same idea as Biggest and smallest, but the whole list. Four lists to tap, one right."],
- ["pat-add-2digit","Adding and taking away 2-digit numbers",["38 + 24 → 62","47 + 35 → 82","86 − 53 → 33","74 − 41 → 33"],"Type, 12 s","Q6, Q8. Adding crosses a ten (38 + 24); taking away has no renaming yet. The Year 3 skill never carries. Help me: tens first, then ones, with Base 10 blocks."],
- ["pat-story-100","Story sums to 100",["Tama picks 36 apples, then 27 more. How many? → 63","A bus has 68 people. 25 get off. How many now? → 43","Ana reads 14, then 8, then 13 pages. How many pages? → 35","7 boxes with 6 eggs each. How many eggs? → 42"],"Type, 12 s","Q6, Q8, Q16, Q23. One step each (the three-numbers one counts as one). Short sentences; read aloud by Bella."],
- ["pat-pattern-steps","Number patterns in 3s, 4s and 5s",["5, 9, 13, 17, ? → 21","2, 5, 8, 11: the next three? (tap) → 14, 17, 20","45, 40, 35, ? → 30"],"Type or tap","Q9. The Year 3 one is 1s and 2s only; the Year 6 one is bigger. Choices are real slips (going up by 1, by the wrong step)."],
- ["pat-tens-in","How many tens or hundreds in a number",["How many tens in 340? → 34","How many $10 notes make $160? → 16","How many hundreds in 2700? → 27"],"Type","Q21. Our pupils were 3 points under NZ here. Help me: Base 10 blocks, count the ten-sticks."],
- ["pat-groups-sentence","Which number sentence matches the picture",["🍪 3 plates of 6: 3 × 6 | 3 + 6 | 6 + 6 | 3 × 3 → 3 × 6","4 rows of 5 stars: 5 + 5 + 5 + 5 | 4 + 5 | 4 × 4 | 5 × 5 → 5 + 5 + 5 + 5"],"Tap","Q20. Uses the plates/rows pictures the junior games already draw."],
- ["pat-ordinals-big","Ordinals past tenth",["Sam is 25th in the line. Mia is 6 places behind. Mia is ? → 31st","What comes after 39th? → 40th","Ten places after 12th is ? → 22nd"],"Tap","Q22. The Year 1 skill stops at tenth."],
- ["pat-calendar","Using a calendar",["The 3rd is a Wednesday. What day is the 10th? → Wednesday","June has 30 days. 30 June is a Monday. What day is 1 July? → Tuesday","The 5th is a Friday. What day is the 12th? → Friday"],"Tap","Q30, where we scored 36% against 46% nationally (our biggest gap). The Help me calendar picture already exists."],
- ["pat-coins-make","Coins that make an amount",["Which coins make exactly $2.40? (four sets of real NZ coins to tap)","Which coins make exactly $1.70?","Which set is NOT $3?"],"Tap","Q24. Uses the real NZ coin pictures that went live on 4 Dec. You said No to typed dollars and cents in Year 3; this is tap only."],
- ["pat-turns","Left, right and quarter turns",["⬆️ after a quarter turn clockwise → ➡️","You face the hall. Turn right, then right again. Now you face? → back the way you came","Facing north, turn left → west"],"Tap","Q11, Q14. Arrows, not maps. The compass skill is Year 5 and only says clockwise."],
- ["pat-graphs","Reading pictograms and bar graphs",["Pictogram, each 🍎 = 1: Mon 6, Tue 3. How many more on Monday? → 3","Bar graph of rain on 4 days: which day had the least? (tap)","Each ⭐ = 2. Kiri has 4 stars. How many is that? → 8"],"Type or tap","Q15, Q17, Q32: three questions, the biggest gap. Needs a new graph picture (a few days' work). Earlier plans left graphs out as 'collecting data'; this is only reading them."],
- ["pat-chance-y4","Most and least likely",["A bag has 6 red, 3 blue and 1 green. Least likely? → green","2 of 10 cards have a star. Picking a star is: likely or unlikely? → unlikely","A bag of only blue. Picking blue is? → certain"],"Tap","Q29, Q33. An easy Year 4 version of the Year 6 chance words, with a bag-of-counters picture."],
- ["pat-cube-stack","Counting cubes in a stack",["A stack 3 long, 2 wide, 2 high → 12","2 layers of 6 cubes → 12","4 long, 2 wide, 3 high → 24"],"Type, 12 s","Q31. A Year 4 version of the Year 6 box volume, with the box picture that already exists. Help me: count one layer, then the layers."],
- ["pat-symmetry","Lines of symmetry",["Which letter matches when folded down the middle? A | F | G | R → A","Which shape has a line of symmetry? (heart, a wonky shape …) → heart","Does a rectangle fold to match corner to corner? → no"],"Tap","Q10. Left out of the Year 3 and 4 plans as picture work. Letters and simple shapes keep it quick."],
+ ["pat-order","Putting numbers in order, and between",["Which list goes smallest to largest? 8, 19, 61, 80 | 8, 61, 19, 80 | 80, 61, 19, 8 | 19, 8, 61, 80 → the first","Which number is between 36 and 52? 31 | 48 | 55 | 60 → 48"],"Tap","PAT: Y4 Q3, Y3 Q31. Like Biggest and smallest, but the whole list."],
+ ["pat-add-2digit","Adding and taking away 2-digit numbers",["38 + 24 → 62","47 + 35 → 82","72 − 37 → 35","43 − 8 → 35"],"Type, 12 s","PAT: Y3 Q26, Y4 Q6 and Q8, Y5 Q9 (ours 35% vs 51% NZ, a big gap). Crosses a ten both ways. The Year 3 skill never carries. Help me: Base 10 blocks, tens then ones."],
+ ["pat-story-100","Story sums to 100",["Tama picks 36 apples, then 27 more. How many? → 63","A bus has 64 people. 28 get off. How many now? → 36","Ana reads 14, then 8, then 13 pages. How many? → 35","5 plates with 6 biscuits each. How many? → 30","18 kids sit in 3 equal rows. How many in a row? → 6"],"Type, 12 s","PAT: Y3 Q12, Q15, Q26, Q28; Y4 Q6, Q8, Q16, Q23; Y5 Q7, Q9, Q15. One step each, short sentences, read aloud by Bella. Ours were weak on the times and sharing stories (Y3 Q15 31%, Q28 25%)."],
+ ["pat-pattern-steps","Number patterns in 3s, 4s and 5s",["5, 9, 13, 17, ? → 21","2, 5, 8, 11: the next three? (tap) → 14, 17, 20","45, 40, 35, ? → 30","Dots: 1, 5, 9. Next shape? → 13"],"Type or tap","PAT: Y4 Q9, Y5 Q25, Y6 Q3. The Year 3 one is 1s and 2s only."],
+ ["pat-tens-in","How many tens or hundreds in a number",["How many tens in 340? → 34","How many $10 notes make $160? → 16","How many boxes of 100 from 3 700? → 37","How many packs of 10 from 528? → 52"],"Type","PAT: Y4 Q21, Y5 Q2, Y6 Q2 and Q23. Help me: Base 10 blocks, cover the ones."],
+ ["pat-groups-sentence","Which number sentence matches the picture",["🍪 3 plates of 6: 3 × 6 | 3 + 6 | 6 + 6 | 3 × 3 → 3 × 6","4 rows of 5 stars: 5 + 5 + 5 + 5 | 4 + 5 | 4 × 4 | 5 × 5 → 5 + 5 + 5 + 5"],"Tap","PAT: Y3 Q9 (57%), Y4 Q20, Y5 Q3. Uses the plates and rows pictures the junior games already draw."],
+ ["pat-ordinals-big","Ordinals past tenth",["Sam is 25th in the line. Mia is 6 places behind. Mia is ? → 31st","What comes after 39th? → 40th","Ten places after 12th is ? → 22nd"],"Tap","PAT: Y4 Q22. The Year 1 skill stops at tenth."],
+ ["pat-calendar","Using a calendar",["The 3rd is a Wednesday. What day is the 10th? → Wednesday","June has 30 days. 30 June is a Monday. What day is 1 July? → Tuesday","Mere's birthday is 20 May. One week before is ? → 13 May"],"Tap","PAT: Y3 Q14, Y4 Q30 (ours 36% vs 46%), Y5 Q4. Shows a month calendar; the Help me calendar already exists."],
+ ["pat-coins-make","Coins that make an amount, and change in coins",["Which coins make exactly 70c? (four sets of real NZ coins)","Which coins make exactly $2.40?","Milk is $2.30. You pay $3. Which coins are your change? → 50c + 20c"],"Tap","PAT: Y3 Q22 (48%), Y4 Q24, Y5 Q5, Y6 Q29. Real NZ coin pictures (live since 4 Dec). You said No to typed dollars and cents in Year 3; this is tap only."],
+ ["pat-turns","Left, right and turns",["⬆️ after a quarter turn clockwise → ➡️","A shape after a half turn (tap the picture)","You face the hall. Turn right, then right again. Now you face? → back the way you came","Facing north, turn left → west"],"Tap","PAT: Y3 Q16 (30%) and Q32, Y4 Q11 and Q14, Y5 Q30, Y6 Q16. Arrows and simple shapes, not maps."],
+ ["pat-graphs","Reading pictograms, bar graphs and tables",["Pictogram, each 🍎 = 1: Mon 6, Tue 3. How many more on Monday? → 3","Each ⭐ = 2. Kiri has 4 stars. How many is that? → 8","Bar graph of rain on 4 days: which day had the least? (tap)","Table of goals: Ari 3, Bo 0, Cy 7, Di 2, Ed 5. How many scored fewer than 4? → 3"],"Type or tap","PAT: 13 questions across all four tests (Y3 Q11, Q17, Q19; Y4 Q15, Q17, Q32; Y5 Q16, Q18, Q29, Q31, Q33; Y6 Q8, Q18). The biggest gap. Our tables questions were low (Y3 Q19 20%, Y5 Q33 60% vs 77%). Needs a new graph picture (a few days' work). Earlier plans left graphs out as 'collecting data'; this is only reading them."],
+ ["pat-chance-y4","Most and least likely",["A bag has 6 red, 3 blue and 1 green. Least likely? → green","3 green and 2 blue marbles. Picking green is? → likely","A bag of only blue. Picking blue is? → certain"],"Tap","PAT: Y3 Q33, Y4 Q29 and Q33, Y5 Q17. An easy version of the Year 6 chance words, with a bag-of-counters picture."],
+ ["pat-cube-stack","Counting cubes in a stack",["A stack 3 long, 2 wide, 2 high → 12","2 layers of 6 cubes → 12","4 long, 2 wide, 3 high → 24"],"Type, 12 s","PAT: Y4 Q31. A Year 4 version of the Year 6 box volume, with the box picture that already exists."],
+ ["pat-symmetry","Lines of symmetry and mirror pictures",["Which letter matches when folded down the middle? A | F | G | R → A","Which shape has a line of symmetry? (heart, wonky shapes) → heart","Which is ▶ in a mirror line? (tap) → ◀"],"Tap","PAT: Y3 Q10, Y4 Q10, Y5 Q32. Left out of earlier plans as picture work; letters and simple shapes keep it quick."],
+ ["pat-fraction-group","What fraction of the group",["🍎🍎🍐🍐🍐: what fraction are apples? → 2/5","🌸🌸🌸🌼: what fraction are pink? → 3/4","6 counters, 1 is red. Fraction red? → 1/6"],"Tap","PAT: Y3 Q25 (36%), Y5 Q21 (ours 47% vs 58%). The Year 3 fraction names skill only shades bars and circles."],
+ ["pat-scales","Reading rulers, jugs and scales",["Ruler: a pencil from 0 to 6 → 6 cm","Ruler: a leaf from 2 to 7 → 5 cm","Jug marked every 10 mL, water at the 3rd mark past 40 → 70 mL","Jug marked every 50 mL, between 300 and 400 → 350 mL"],"Type","PAT: Y3 Q27, Y4 Q28, Y5 Q8 and Q34 (ours 30% vs 42%), Y6 Q19 and Q20. Starting the ruler away from 0 is the hard part. Needs a new ruler and jug picture."],
+ ["pat-balance","Making both sides equal",["4 + 6 = ? + 3 → 7","9 + 5 = 10 + ? → 4","If 8 + ? = 30, then ? = 30 − 8: true or false? → true"],"Type or tap","PAT: Y4 Q25, Y5 Q19 (30%), Y6 Q27 (59%). The see-saw versions sit beside the ladder in the junior games; this puts it on the ladder."],
+ ["pat-multiples","Is it in the times table?",["Which is in the 6 times table? 26 | 34 | 42 | 50 → 42","Which is NOT in the 4 times table? 16 | 24 | 30 | 36 → 30"],"Tap","PAT: Y5 Q20 (54%). Uses the tables pupils already know."],
+ ["pat-derived","Using a fact you know",["3 × 12 = 36, so 6 × 12 = ? → 72","5 × 8 = 40, so 5 × 9 = ? → 45","7 × 40 = 280, so 7 × 39 = ? → 273"],"Type","PAT: Y5 Q22 (ours 40% vs 51%), Y6 Q26. Your 'If we know 6 × 7 = 42' poster idea from November. Help me: double it, or one more group."],
+ ["pat-hundred-frame","Hundred frame: how many are covered",["100 beads, 24 showing in a 4 by 6 block. How many covered? → 76","100 beads, 30 showing. Covered? → 70","100 beads, 8 by 8 showing. Covered? → 36"],"Type, 12 s","PAT: Y5 Q36 (ours 28% vs 51%, our biggest gap in Year 5), Y6 Q10. A times fact, then the pair to 100."],
+ ["pat-tidy-tricks","Tidy-number tricks (− 99, + 98)",["123 − 99 = 123 − 100 + ? → 1","256 + 98 → 354","65 − 38: which way works? (tap) → 65 − 40 + 2"],"Type or tap","PAT: Y6 Q31 and Q33 (both low nationally). Quick mental tricks, not the column method."],
+ ["pat-repeat-far","Further along a repeating pattern",["🔴🔵🔵 repeats. The 12th bead is? → 🔵","⭐🌙 repeats. The 20th is? → 🌙","🔺🟩🟩🟨 repeats. The 9th is? → 🔺"],"Tap","PAT: Y5 Q14. The Year 2 skill only goes two past the end."],
+ ["pat-divide-2digit","Dividing 2-digit numbers (56 ÷ 4)",["56 ÷ 4 → 14","72 ÷ 3 → 24","45 sweets shared by 3 → 15"],"Type, 12 s","PAT: Y6 Q9 (ours 45% vs 56%). You said No to this in the Year 4 plan, so it's here only because of the PAT gap."],
 ];
 const picks={}, comments={}; let db=null; const busy=new Set();
 const LABEL={yes:"Yes",no:"No",maybe:"Maybe"};
