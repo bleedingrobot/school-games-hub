@@ -1,4 +1,276 @@
 /** Help me for the PAT gap skills in skillPacks/patPicture.ts (docs/plans/ladder-pat/PLAN.md). Tried before every other helper. */
-import type { Helper } from './types';
+import type { Material } from '../pictures/materials';
+import { ARROWS, COMPASS_WORDS, COIN_VALUES, DAY_NAMES, GROUP_PAIRS, MIRRORS, moneyLabel } from '../skillPacks/patPicture';
+import { answerLine } from './showMe';
+import type { HelpCard, Helper } from './types';
 
-export const PAT_PICTURE_HELPERS: Helper[] = [];
+const make = (kind: string, title: string, steps: string[], show: string[], material?: Material): HelpCard => ({ kind, title, steps, show, ...(material ? { material } : {}) });
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+
+// ---------------------------------------------------------------- fraction of a group
+
+const groupHelp: Helper = (q) => {
+  const [row, word, eq, blank] = q.parts;
+  if (q.parts.length !== 4 || eq !== '=' || blank !== '?' || !row) return null;
+  const not = word.startsWith('not ');
+  const pair = GROUP_PAIRS.find(([, w1, , w2]) => [w1, w2].includes(word.replace(/^not /, '')));
+  if (!pair) return null;
+  const things = Array.from(row);
+  const asked = pair[1] === word.replace(/^not /, '') ? pair[0] : pair[2];
+  const n = things.length;
+  const have = things.filter((t) => t === asked).length;
+  const top = not ? n - have : have;
+  const name = word.replace(/^not /, '');
+  return make(
+    'fraction-group',
+    'Bottom: the whole group. Top: the ones you count',
+    [
+      `Count everything in the group: ${n}. That is the bottom number.`,
+      not ? `Count the ones that are NOT ${name}: ${top}. That is the top number.` : `Count the ${name}: ${top}. That is the top number.`,
+      'Write the top number over the bottom number. Which fraction is it? ?',
+    ],
+    [`${top} of the ${n} things are ${word}.`, `The fraction is ${top} over ${n}.`, answerLine(`${top}/${n}`)],
+  );
+};
+
+// ---------------------------------------------------------------- coins
+
+const CENTS: Record<string, number> = Object.fromEntries(COIN_VALUES.map((c) => [c >= 100 ? `$${c / 100}` : `${c}c`, c]));
+const total = (label: string) => label.split(' + ').reduce((s, c) => s + (CENTS[c] ?? NaN), 0);
+const cents = (t: string) => {
+  const m = /^\$(\d+)(?:\.(\d\d))?$/.exec(t);
+  if (m) return Number(m[1]) * 100 + Number(m[2] ?? 0);
+  const c = /^(\d+)c$/.exec(t);
+  return c ? Number(c[1]) : NaN;
+};
+
+const coinsHelp: Helper = (q) => {
+  const p = q.parts;
+  const labels = q.choiceLabels ?? [];
+  if (labels.length !== 4 || !labels.every((l) => !Number.isNaN(total(l)))) return null;
+  let want: number;
+  let first: string;
+  if (p[0] === 'Which coins make exactly' && p.length === 3) {
+    want = cents(p[1]);
+    first = `You need exactly ${p[1]}. Add up the coins in each choice.`;
+  } else if (p.length === 5 && p[2] === 'Change' && /^You pay /.test(p[1])) {
+    const price = cents(p[0].replace(/^.* costs /, ''));
+    const pay = cents(p[1].replace('You pay ', ''));
+    if (Number.isNaN(price) || Number.isNaN(pay)) return null;
+    want = pay - price;
+    first = `Change = what you pay − the price: ${moneyLabel(pay)} − ${moneyLabel(price)} = ${moneyLabel(want)}. Add up the coins in each choice.`;
+  } else return null;
+  if (Number.isNaN(want)) return null;
+  const line = (l: string) => `${l} = ${moneyLabel(total(l))}`;
+  const right = labels.find((l) => total(l) === want);
+  if (!right) return null;
+  return make(
+    'coins-make',
+    'Add up the coins in each choice',
+    [first, `${line(labels[0])}. ${line(labels[1])}.`, `${line(labels[2])}. ${line(labels[3])}.`, `Which choice makes exactly ${moneyLabel(want)}? ?`],
+    [`${right} makes exactly ${moneyLabel(want)}.`, answerLine(right)],
+  );
+};
+
+// ---------------------------------------------------------------- cubes
+
+const cubesHelp: Helper = (q) => {
+  const stack = /(\d+) long, (\d+) wide, (\d+) high/.exec(q.prompt ?? '');
+  if (stack && q.parts[0] === 'Cubes in the stack') {
+    const [l, w, h] = [Number(stack[1]), Number(stack[2]), Number(stack[3])];
+    const layer = l * w;
+    return make(
+      'cube-stack',
+      'One layer first, then the layers',
+      [`Look at one layer. It is ${l} cubes long and ${w} cubes wide.`, `One layer has ${l} × ${w} = ${layer} cubes.`, `The stack is ${plural(h, 'layer')} high. ${layer} × ${h} = ?`],
+      [`${layer} cubes in each layer, ${plural(h, 'layer')}: ${layer} × ${h} = ${layer * h}.`, answerLine(layer * h)],
+      l <= 5 && w <= 5 && h <= 5 ? { kind: 'layers', l, w, h } : undefined,
+    );
+  }
+  const lay = /(\d+) layers\. Each layer has (\d+) cubes/.exec(q.prompt ?? '');
+  if (lay && q.parts[0] === 'Cubes in all') {
+    const [n, per] = [Number(lay[1]), Number(lay[2])];
+    return make(
+      'cube-stack',
+      'Add the layers',
+      [`Each layer has ${per} cubes.`, `There are ${n} layers, so ${n} lots of ${per}.`, `${n} × ${per} = ?`],
+      [`${n} lots of ${per}: ${n} × ${per} = ${n * per}.`, answerLine(n * per)],
+    );
+  }
+  return null;
+};
+
+// ---------------------------------------------------------------- calendar
+
+const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+
+const calendarHelp: Helper = (q) => {
+  const p = q.parts;
+  const labels = q.choiceLabels ?? [];
+  const a = /^The (\d+)(?:st|nd|rd|th) is a (\w+)$/.exec(p[0] ?? '');
+  const b = /^The (\d+)(?:st|nd|rd|th) is a$/.exec(p[1] ?? '');
+  if (a && b && p.length === 3) {
+    const [d0, date] = [Number(a[1]), Number(b[1])];
+    const at = DAY_NAMES.indexOf(a[2] as (typeof DAY_NAMES)[number]);
+    if (at < 0 || date <= d0) return null;
+    const same: number[] = [];
+    for (let d = d0; d <= date; d += 7) same.push(d);
+    const last = same[same.length - 1];
+    const diff = date - last;
+    const right = DAY_NAMES[mod(at + date - d0, 7)];
+    const where = diff === 0 ? `The ${ord(date)} is on that list.` : diff <= 3 ? `The ${ord(date)} is ${plural(diff, 'day')} after the ${ord(last)}.` : `The ${ord(date)} is ${plural(7 - diff, 'day')} before the ${ord(last + 7)}.`;
+    return make(
+      'calendar',
+      'Jump in 7s: the same day every week',
+      [`7 days later is the same day of the week. The ${ord(d0)} is a ${a[2]}.`, `Count on in 7s: ${same.map(ord).join(', ')}. Those days are all ${a[2]}s.`, `${where} What day is the ${ord(date)}? ?`],
+      [`${same.map(ord).join(', ')} are all ${a[2]}s.`, `${where}`, answerLine(right)],
+      { kind: 'month', weeks: Math.max(1, Math.min(4, Math.round((date - d0) / 7))) },
+    );
+  }
+  const nextMonth = /^(\d+) (\w+) is a (\w+)$/.exec(p[1] ?? '');
+  const after = /^1 (\w+) is a$/.exec(p[2] ?? '');
+  if (nextMonth && after && p.length === 4) {
+    const at = DAY_NAMES.indexOf(nextMonth[3] as (typeof DAY_NAMES)[number]);
+    if (at < 0) return null;
+    const right = DAY_NAMES[(at + 1) % 7];
+    return make(
+      'calendar',
+      'The last day, then the next day',
+      [`${nextMonth[1]} ${nextMonth[2]} is the last day of ${nextMonth[2]}.`, `The day after is 1 ${after[1]}, the first day of the next month.`, `What day comes after ${nextMonth[3]}? ?`],
+      [`After ${nextMonth[3]} comes ${right}.`, `So 1 ${after[1]} is a ${right}.`, answerLine(right)],
+      { kind: 'calendar', cells: [...DAY_NAMES], from: at, steps: 1 },
+    );
+  }
+  const birthday = /^\w+'s birthday is (\d+) (\w+)$/.exec(p[0] ?? '');
+  if (birthday && p[1] === 'One week before is' && labels.length === 4) {
+    const d = Number(birthday[1]);
+    const right = `${d - 7} ${birthday[2]}`;
+    if (!labels.includes(right)) return null;
+    return make(
+      'calendar',
+      'A week is 7 days',
+      ['One week is 7 days. Going back one week takes 7 away from the date.', `${d} − 7 = ?`],
+      [`${d} − 7 = ${d - 7}.`, `One week before ${d} ${birthday[2]} is ${right}.`, answerLine(right)],
+      { kind: 'month', weeks: 1 },
+    );
+  }
+  return null;
+};
+
+// ---------------------------------------------------------------- turns
+
+const EMOJI = ARROWS.map((a) => a[0]);
+
+const turnsHelp: Helper = (q) => {
+  const p = q.parts;
+  const labels = q.choiceLabels ?? [];
+  const arrow = /^Arrow (\S+)$/.exec(p[0] ?? '');
+  const turn = /^(quarter|half|three-quarter) turn (clockwise|anticlockwise)$/.exec(p[1] ?? '');
+  if (arrow && turn && p.length === 3) {
+    const start = EMOJI.indexOf(arrow[1]);
+    if (start < 0) return null;
+    const steps = { quarter: 1, half: 2, 'three-quarter': 3 }[turn[1] as 'quarter'];
+    const cw = turn[2] === 'clockwise';
+    const end = mod(start + (cw ? steps : -steps), 4);
+    const right = labels.find((l) => l.endsWith(` ${ARROWS[end][1]}`));
+    if (!right) return null;
+    const order = cw ? 'up, right, down, left, then up again' : 'up, left, down, right, then up again';
+    return make(
+      'turns',
+      'Count quarter turns round the arrows',
+      [`The arrow starts pointing ${ARROWS[start][1]}.`, `${cw ? 'Clockwise goes the way clock hands go' : 'Anticlockwise goes the other way'}: ${order}.`, `A ${turn[1]} turn is ${plural(steps, 'step')} round. Start at ${ARROWS[start][1]} and take ${plural(steps, 'step')}. Which arrow? ?`],
+      [`Start at ${ARROWS[start][1]}, take ${plural(steps, 'step')} ${cw ? 'clockwise' : 'anticlockwise'}: ${ARROWS[end][1]}.`, answerLine(right)],
+    );
+  }
+  const face = /^You face (north|east|south|west)$/.exec(p[0] ?? '');
+  if (face && p[2] === 'Now you face' && p.length === 4) {
+    const d = COMPASS_WORDS.indexOf(face[1] as (typeof COMPASS_WORDS)[number]);
+    const net = p[1] === 'Turn right' ? 1 : p[1] === 'Turn left' ? -1 : p[1] === 'Turn right, then right again' ? 2 : p[1] === 'Turn left, then left again' ? -2 : NaN;
+    if (Number.isNaN(net)) return null;
+    const right = COMPASS_WORDS[mod(d + net, 4)];
+    const cw = net > 0;
+    const n = Math.abs(net);
+    return make(
+      'turns',
+      'Count quarter turns round the compass',
+      [cw ? 'Turning right goes round clockwise: north, east, south, west, then north again.' : 'Turning left goes the other way round: north, west, south, east, then north again.', `You face ${face[1]}. ${p[1]} is ${plural(n, 'quarter turn')} ${cw ? 'right' : 'left'}.`, `Start at ${face[1]} and take ${plural(n, 'step')}. Which way do you face? ?`],
+      [`Start at ${face[1]}, take ${plural(n, 'step')} ${cw ? 'clockwise' : 'anticlockwise'}: ${right}.`, answerLine(right)],
+    );
+  }
+  const place = /^You face the (\w+)$/.exec(p[0] ?? '');
+  const t = /^Turn (right|left), then (?:turn )?(right|left)(?: again)?$/.exec(p[1] ?? '');
+  if (place && t && p[2] === 'Now you face' && p.length === 4) {
+    const away = t[1] === t[2];
+    const right = away ? `away from the ${place[1]}` : `at the ${place[1]}`;
+    return make(
+      'turns',
+      'Two quarter turns',
+      ['Each turn left or right is a quarter turn.', away ? `Two turns the same way make a half turn: you face the opposite way to the ${place[1]}.` : `A turn ${t[1]} and then a turn ${t[2]} cancel out: you end where you began.`, `You started facing the ${place[1]}. Which way do you face now? ?`],
+      [away ? 'Two quarter turns the same way make a half turn.' : 'Right then left (or left then right) is back to the start.', answerLine(right)],
+    );
+  }
+  return null;
+};
+
+// ---------------------------------------------------------------- symmetry
+
+const FOLD = 'AHIMOTUVWXY';
+
+const symmetryHelp: Helper = (q) => {
+  const labels = q.choiceLabels ?? [];
+  if (q.parts[0] === 'Folded down the middle' && labels.length === 4) {
+    const right = labels.filter((l) => FOLD.includes(l));
+    if (right.length !== 1) return null;
+    return make(
+      'symmetry',
+      'Fold it down the middle',
+      ['Picture the letter folded down the middle like a book closing.', `The left half must sit exactly on the right half. Try ${labels.join(', ')} one at a time.`, 'Which letter has two halves that match? ?'],
+      [`${right[0]} has two halves that match when it is folded down the middle.`, answerLine(right[0])],
+    );
+  }
+  const m = MIRRORS.find((x) => x[0] === q.parts[0]);
+  if (m && q.parts[1] === 'in a mirror is' && labels.length === 4) {
+    return make(
+      'symmetry',
+      'A mirror swaps left and right',
+      ['A mirror swaps left and right. Up and down stay the same.', `Look at ${m[0]}. Which way does it point or lean?`, 'In the mirror it points the other way. Which choice is it? ?'],
+      [`${m[0]} becomes ${m[1]} in a mirror.`, answerLine(m[1])],
+    );
+  }
+  return null;
+};
+
+// ---------------------------------------------------------------- chance
+
+const chanceHelp: Helper = (q) => {
+  const p = q.parts;
+  if (p[0] === 'A bag has' && p.length === 4 && /^(Least|Most) likely$/.test(p[2])) {
+    const least = p[2] === 'Least likely';
+    const found = [...p[1].matchAll(/(\d+) (\w+)/g)].map((m) => ({ n: Number(m[1]), colour: m[2] }));
+    if (found.length < 2) return null;
+    const best = found.reduce((a, b) => ((least ? b.n < a.n : b.n > a.n) ? b : a));
+    return make(
+      'likely',
+      'More in the bag means more likely',
+      ['The more there are of a colour, the more likely it is to be picked.', `Count each colour: ${p[1]}.`, `Which number is the ${least ? 'smallest' : 'biggest'}? Which colour is ${least ? 'least' : 'most'} likely? ?`],
+      [`The ${least ? 'smallest' : 'biggest'} number is ${best.n}, for ${best.colour}.`, answerLine(best.colour)],
+    );
+  }
+  const m = /^(?:All (\d+)|None of the (\d+)|(\d+) of (\d+)) /.exec(p[0] ?? '');
+  if (m && p[2] === '?' && /^Picking a /.test(p[1] ?? '')) {
+    const n = Number(m[1] ?? m[2] ?? m[4]);
+    const k = m[1] ? n : m[2] ? 0 : Number(m[3]);
+    const right = k === 0 ? 'impossible' : k === n ? 'certain' : 2 * k < n ? 'unlikely' : 'likely';
+    const half = n % 2 ? `${(n - 1) / 2} and a half` : String(n / 2);
+    return make(
+      'likely',
+      'Compare with half',
+      [`${p[0]}. Half of ${n} is ${half}.`, 'None is impossible. All is certain. Fewer than half is unlikely. More than half is likely.', `Which word fits ${k} out of ${n}? ?`],
+      [k === 0 || k === n ? `${k} out of ${n} is ${k === 0 ? 'none' : 'all'}.` : `${k} is ${2 * k < n ? 'fewer' : 'more'} than half of ${n}.`, answerLine(right)],
+    );
+  }
+  return null;
+};
+
+export const PAT_PICTURE_HELPERS: Helper[] = [groupHelp, coinsHelp, cubesHelp, calendarHelp, turnsHelp, symmetryHelp, chanceHelp];
