@@ -2,6 +2,7 @@
 import type { Material } from '../pictures/materials';
 import { ARROWS, COMPASS_WORDS, COIN_VALUES, DAY_NAMES, GROUP_PAIRS, MIRRORS, moneyLabel } from '../skillPacks/patPicture';
 import { answerLine } from './showMe';
+import { knownFactSteps, knownFactWork } from './basic';
 import { bagColourOf } from '../figure';
 import type { HelpCard, Helper } from './types';
 
@@ -92,12 +93,22 @@ const cubesHelp: Helper = (q) => {
   const lay = /(\d+) layers\. Each layer has (\d+) cubes/.exec(q.prompt ?? '');
   if (lay && q.parts[0] === 'Cubes in all') {
     const [n, per] = [Number(lay[1]), Number(lay[2])];
-    return make(
+    const material: Material = { kind: 'picture', picture: { kind: 'cube-layers', layers: n, per } };
+    const counts = Array.from({ length: n }, (_, i) => per * (i + 1));
+    const layersCard = make(
       'cube-stack',
       'Add the layers',
-      [`Each layer has ${per} cubes.`, `There are ${n} layers, so ${n} lots of ${per}.`, `${n} × ${per} = ?`],
-      [`${n} lots of ${per}: ${n} × ${per} = ${n * per}.`, answerLine(n * per)],
+      [`Each layer has ${per} cubes.`, `There are ${n} layers, so ${n} lots of ${per}.`, `Count in ${per}s, one layer at a time: ${n} jumps. ${n} × ${per} = ?`],
+      [`Count in ${per}s: ${counts.join(', ')}.`, `${n} × ${per} = ${n * per}.`, answerLine(n * per)],
     );
+    // A fact you know first, as with the groups stories (James, 5 Dec 2026); the stack is drawn once, on the first card.
+    const [lots, size] = knownFactSteps(n, per) ? [n, per] : [per, n];
+    const fact = knownFactSteps(lots, size);
+    if (!fact) return { ...layersCard, material };
+    return {
+      ...make('known-fact', 'Use a fact you know', [`${n} layers of ${per} cubes is ${n} × ${per}${lots === n ? '' : `, the same as ${lots} × ${size}`}.`, ...fact], [knownFactWork(lots, size)!, answerLine(n * per)], material),
+      also: layersCard,
+    };
   }
   return null;
 };

@@ -501,6 +501,44 @@ function ArrayPic({ rows, cols, extra = 0, groups, squares }: { rows: number; co
   );
 }
 
+/** A stack of cubes pulled into its layers: each layer a ringed row of cubes, Layer 1 at the bottom (James, 5 Dec 2026). */
+function CubeLayers({ layers, per }: { layers: number; per: number }) {
+  const L = Math.max(1, Math.min(8, Math.round(layers)));
+  const P = Math.max(1, Math.min(12, Math.round(per)));
+  const s = Math.max(18, Math.min(28, 250 / P));
+  const d = s * 0.3;
+  const pad = 8;
+  const gap = 8;
+  const rowH = s + d + 10;
+  const ringW = P * s + d + 12;
+  const w = pad * 2 + ringW + 62;
+  const h = pad * 2 + L * rowH + (L - 1) * gap;
+  return (
+    <Frame w={w} h={h} label={`A stack of ${L} layers of cubes, each layer with ${P} cubes`}>
+      {Array.from({ length: L }, (_, i) => {
+        const y = pad + i * (rowH + gap);
+        const top = y + 5 + d;
+        return (
+          <g key={i}>
+            <rect x={pad} y={y} width={ringW} height={rowH} rx={8} className="qp__holder" />
+            {Array.from({ length: P }, (_, k) => {
+              const x = pad + 6 + k * s;
+              return (
+                <g key={k}>
+                  <path d={`M${x} ${top}l${d} ${-d}h${s}l${-d} ${d}z`} fill="#93c5fd" stroke="#1e3a8a" strokeWidth={1} />
+                  {k === P - 1 && <path d={`M${x + s} ${top}l${d} ${-d}v${s}l${-d} ${d}z`} fill="#2563eb" stroke="#1e3a8a" strokeWidth={1} />}
+                  <rect x={x} y={top} width={s} height={s} fill="#3b82f6" stroke="#1e3a8a" strokeWidth={1} />
+                </g>
+              );
+            })}
+            <text x={pad + ringW + 8} y={y + rowH / 2} dominantBaseline="central" className="qp__head">{`Layer ${L - i}`}</text>
+          </g>
+        );
+      })}
+    </Frame>
+  );
+}
+
 /** Story groups ("4 tubs with 6 shells in each"): each holder a box with its things in a row (James, 5 Dec 2026). */
 function HolderPic({ rows, cols, item, holder }: { rows: number; cols: number; item: string; holder: string }) {
   const R = Math.max(1, Math.round(rows));
@@ -1017,6 +1055,8 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
       return <Track cells={picture.cells} arcs={picture.arcs} />;
     case 'facing':
       return <Facing points={picture.points} start={picture.start} />;
+    case 'cube-layers':
+      return <CubeLayers layers={picture.layers} per={picture.per} />;
     case 'number-line':
       return <NumberLine p={picture} />;
     case 'hundred':
