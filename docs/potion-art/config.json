@@ -620,6 +620,198 @@
       "folder": "bubbles",
       "file": "bauble",
       "max": 384
+    },
+    {
+      "name": "game-jar",
+      "prompt": "A cosy magical potion-shop game picture, a glass jar full of colourful beads inside a glowing golden bubble. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "jar",
+      "max": 384
+    },
+    {
+      "name": "game-hilo",
+      "prompt": "A cosy magical potion-shop game picture, a mysterious glowing parchment scroll with a question mark shape made of sparkles, no digits, no writing, inside a glowing golden bubble. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "hilo",
+      "max": 384
+    },
+    {
+      "name": "game-pour",
+      "prompt": "A cosy magical potion-shop game picture, a glass flask being filled with glowing mint-green potion, inside a glowing golden bubble. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "pour",
+      "max": 384
+    },
+    {
+      "name": "game-map",
+      "prompt": "A cosy magical potion-shop game picture, a rolled-open treasure map with a big red X, inside a glowing golden bubble. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "map",
+      "max": 384
+    },
+    {
+      "name": "game-swell",
+      "prompt": "A cosy magical potion-shop game picture, a big swelling shimmering blue soap bubble about to pop, wobbly and glossy with sparkles. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "swell",
+      "max": 384
+    },
+    {
+      "name": "game-double",
+      "prompt": "A cosy magical potion-shop game picture, two magic dice with sparkles, blank faces with no numbers and no dots visible, inside a glowing golden bubble. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "double",
+      "max": 384
+    },
+    {
+      "name": "game-rival",
+      "prompt": "A cosy magical potion-shop game picture, a magic broomstick with purple sparkles inside a glowing purple bubble. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "rival",
+      "max": 384
+    },
+    {
+      "name": "game-egg",
+      "prompt": "A cosy magical potion-shop game picture, a speckled green dragon egg glowing warmly inside a glowing green bubble. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "egg",
+      "max": 384
+    },
+    {
+      "name": "game-mirror",
+      "prompt": "A cosy magical potion-shop game picture, an ornate silver hand mirror with a twinkling starry reflection, inside a glowing golden bubble. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "mirror",
+      "max": 384
+    },
+    {
+      "name": "game-grizzle",
+      "prompt": "Madam Grizzle, a friendly-cheeky cartoon rival witch with a crooked purple pointy hat, green-grey hair and a smug grin, stirring a small bubbling cauldron, head and shoulders portrait, playful and not scary. Single character, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "games",
+      "file": "grizzle",
+      "max": 384
+    },
+    {
+      "name": "pet-salamander",
+      "prompt": "A cute chibi friendly magical potion-shop pet, a cute fire salamander with tiny flames on its back, big friendly eyes. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "salamander",
+      "max": 384
+    },
+    {
+      "name": "pet-owl",
+      "prompt": "A cute chibi friendly magical potion-shop pet, a fluffy moon owl with silvery feathers and a crescent moon mark on its chest, big friendly eyes. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "owl",
+      "max": 384
+    },
+    {
+      "name": "pet-toad",
+      "prompt": "A cute chibi friendly magical potion-shop pet, a round potion toad with a little corked potion bottle on its back, big friendly eyes. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "toad",
+      "max": 384
+    },
+    {
+      "name": "pet-dragon",
+      "prompt": "A cute chibi friendly magical potion-shop pet, a tiny pocket dragon, a baby dragon curled up, big friendly eyes. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "dragon",
+      "max": 384
+    },
+    {
+      "name": "pet-bat",
+      "prompt": "A cute chibi friendly magical potion-shop pet, a cute velvet bat with soft purple fur and little wings spread, big friendly eyes. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "bat",
+      "max": 384
+    },
+    {
+      "name": "pet-snail",
+      "prompt": "A cute chibi friendly magical potion-shop pet, a glow snail with a softly glowing swirly shell, big friendly eyes. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "snail",
+      "max": 384
     }
   ]
 }

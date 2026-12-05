@@ -49,5 +49,21 @@
   "maker-galaxy": 1,
   "decor-phoenix": 1,
   "decor-treasure": 1,
-  "decor-wishstar": 2
+  "decor-wishstar": 2,
+  "game-jar": 1,
+  "game-hilo": 1,
+  "game-pour": 2,
+  "game-map": 1,
+  "game-swell": 1,
+  "game-double": 1,
+  "game-rival": 1,
+  "game-egg": 1,
+  "game-mirror": 2,
+  "game-grizzle": 2,
+  "pet-salamander": 2,
+  "pet-owl": 1,
+  "pet-toad": 2,
+  "pet-dragon": 2,
+  "pet-bat": 1,
+  "pet-snail": 2
 }
