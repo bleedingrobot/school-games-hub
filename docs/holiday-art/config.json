@@ -490,60 +490,31 @@
       "small": 160
     },
     {
-      "name": "matariki-banner",
-      "prompt": "The Matariki star cluster rising before dawn over dark rolling New Zealand hills, a cluster of bright blue-white stars low in a deep blue sky, the first golden glow of sunrise at the horizon, frosty midwinter, peaceful and beautiful, no people.",
+      "name": "matariki-sky-banner",
+      "prompt": "A wide view of dark rolling New Zealand hills in midwinter just before dawn, frost on the grass, a clear deep blue-black sky with only a faint pale glow low on the eastern horizon, no sun, completely empty sky with no stars, no moon, no people, no buildings. Calm and peaceful.",
       "size": [
         1536,
         640
       ],
       "kind": "scene",
-      "folder": "holidays/art",
-      "file": "matariki-banner"
+      "folder": "holidays/matariki-sky",
+      "file": "banner"
     },
     {
-      "name": "matariki-scene",
-      "prompt": "A cluster of nine bright blue-white stars low in a deep midnight-blue sky above dark rolling hills, the faint glow of dawn at the bottom, tall picture.",
+      "name": "matariki-sky-scene",
+      "prompt": "Dark rolling New Zealand hills at the bottom of a tall picture in midwinter just before dawn, a clear deep midnight-blue sky above with a faint pale glow at the horizon, completely empty sky with no stars, no moon, no people, no buildings, tall picture.",
       "size": [
         896,
         1280
       ],
       "kind": "scene",
-      "folder": "holidays/art",
-      "file": "matariki-scene",
+      "folder": "holidays/matariki-sky",
+      "file": "scene",
       "max": 900
     },
     {
-      "name": "matariki-token",
-      "prompt": "A single solid glowing blue-white star, filled with light, with soft light rays, shining. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
-      "size": [
-        768,
-        768
-      ],
-      "kind": "cut",
-      "style": "plain",
-      "folder": "holidays/art",
-      "file": "matariki-token",
-      "max": 320,
-      "small": 128
-    },
-    {
-      "name": "frame-matariki-stars",
-      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of small bright blue-white stars and soft starlight, deep blue. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
-      "size": [
-        1024,
-        1024
-      ],
-      "kind": "cut",
-      "hollow": true,
-      "style": "plain",
-      "folder": "avatar/art/frames",
-      "file": "matariki-stars",
-      "max": 512,
-      "small": 160
-    },
-    {
       "name": "holiday-matariki-bronze",
-      "prompt": "A trophy: a cluster of bright stars on a round base, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "prompt": "A trophy: a round glass dome on a bronze metal base, inside the dome a tiny night sky with a small cluster of nine glowing blue-white points of starlight above dark hills, the base made of shining bronze metal with a bronze glow. No people, no card, no border. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -557,7 +528,7 @@
     },
     {
       "name": "holiday-matariki-silver",
-      "prompt": "A trophy: a cluster of bright stars on a round base, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "prompt": "A trophy: a round glass dome on a silver metal base, inside the dome a tiny night sky with a small cluster of nine glowing blue-white points of starlight above dark hills, the base made of shining silver metal with a silver glow. No people, no card, no border. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -571,7 +542,7 @@
     },
     {
       "name": "holiday-matariki-gold",
-      "prompt": "A trophy: a cluster of bright stars on a round base, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "prompt": "A trophy: a round glass dome on a gold metal base, inside the dome a tiny night sky with a small cluster of nine glowing blue-white points of starlight above dark hills, the base made of shining gold metal with a gold glow. No people, no card, no border. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -678,5 +649,6 @@
       "max": 512,
       "small": 160
     }
-  ]
+  ],
+  "_matariki": "Matariki's stars are drawn by scripts/matariki-sky.py from their real positions on starless painted skies (matariki-sky-*); its tokens and frame are drawn there too, not painted."
 }

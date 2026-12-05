@@ -63,13 +63,19 @@ milestones light the school's picture from the bottom up.
 | Easter Egg Hunt | 8: Toon Flap, Goblin Storm, Archery, Diamond Drop, Neon Jump, Marble Rush, Potion Shop, Sky Isles | egg | egg basket | Egg Hunter (1) · Easter Egg frame + bronze (3) · silver (5) · Golden Egg Legend + gold (8) |
 | ANZAC Day: We Remember | 6: Toon Flap, Marble Rush, Diamond Drop, Neon Jump, Potion Shop, Sky Isles | poppy | poppy wreath | Poppy Planter (1) · Red Poppy frame + bronze (2) · silver (4) · Poppy Keeper + gold (6) |
 | King's Birthday Crown Jewels | 6: Archery, Dragon Maths, Goblin Storm, Smash Quest, Diamond Drop, Potion Shop | jewel | the school crown | Royal Helper (1) · Royal Crown frame + bronze (2) · silver (4) · Crown Champion + gold (6) |
-| Matariki: Nine Stars | 9, one per star of Matariki | star | Matariki sky | Star Gazer (1) · Matariki Stars frame + bronze (3) · silver (6) · Matariki Star + gold (9) |
+| Matariki: Nine Stars | 9, one per star of Matariki | star | Matariki sky | Star Gazer (1) · Matariki Stars frame + bronze (3) · silver (6) · Nine Stars Navigator + gold (9) |
 | Labour Day: Build It | 8: Toon Flap, Goblin Storm, Diamond Drop, Neon Jump, Marble Rush, Potion Shop, Sky Isles, Smash Quest | tool | a house being built | Busy Builder (1) · Tool Belt frame + bronze (3) · silver (5) · Eight Hour Hero + gold (8) |
 
-Matariki's stars (what each is connected to, Te Papa / Prof. Rangi Matamua): Matariki (wellbeing) Potion Shop, Pōhutukawa
-(those who have died) Neon Jump, Tupuānuku (food from the ground) Diamond Drop, Tupuārangi (food from the sky) Toon Flap,
-Waitī (fresh water) Marble Rush, Waitā (the ocean) Sky Isles, Waipuna-ā-Rangi (rain) Goblin Storm, Ururangi (winds) Archery,
-Hiwa-i-te-rangi (wishes for the year) Dragon Maths.
+Matariki's stars (what each is connected to: Te Papa, Prof. Rangi Matamua via Wellington City Council; Western names in brackets): Matariki (Alcyone, the mother star: wellbeing, gathering) Potion Shop,
+Pōhutukawa (Sterope, loved ones who have died) Neon Jump, Tupuānuku (Pleione, food grown in the ground) Diamond Drop,
+Tupuārangi (Atlas, birds, fruit and berries) Toon Flap, Waitī (Maia, fresh water) Marble Rush, Waitā (Taygeta, the ocean) Sky
+Isles, Waipuna-ā-Rangi (Electra, rain, hail and snow) Goblin Storm, Ururangi (Merope, the winds) Archery, Hiwa-i-te-rangi
+(Celaeno, wishes for the year ahead) Dragon Maths.
+
+**Matariki pictures are drawn, not left to the AI** (James, 6 Dec 2026: they must be accurate): the painted skies are starless
+and `scripts/matariki-sky.py` draws the nine stars from their real positions, turned as seen from Aotearoa (south up), low
+in the north-east before dawn. Each star's token is the cluster with that star lit. The fact says some iwi look to Puanga.
+The legend title is Nine Stars Navigator (not "Matariki Star": Matariki is the mother star's name).
 
 ## Being respectful
 
