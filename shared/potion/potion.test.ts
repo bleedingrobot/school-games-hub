@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_BUBBLES, CHARMS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
+  kindSpeed,
   advance,
   bookCount,
   crazyLevelAt,
@@ -142,6 +143,14 @@ describe('Potion Shop rules', () => {
     expect(fresh).toMatchObject({ coins: 0, stones: 10, shops: 1, kinds: 5, best: allTime });
     expect(fresh.owned.every((n) => n === 0)).toBe(true);
     expect(openNewShop({ ...shop, recipes: [1, 0, 0, 0, 0, 0, 0, 0] })!.recipes.every((n) => n === 0)).toBe(true); // Recipes go too
+    // Crystals (James, 6 Dec 2026 NZ): from shop 10, at 100 of a kind ×2 (then ×4 at 200 …), bought in order, kept through new shops.
+    const big: Shop = { ...shop, shops: 10, coins: 1e30, owned: MAKERS.map(() => 100) };
+    expect(applyActions({ ...big, shops: 9 }, [{ crystal: 0 }]).done).toBe(0); // before shop 10
+    const cr = applyActions(big, [{ crystal: 0 }, { crystal: 0 }]); // the second needs 200 of them
+    expect([cr.done, cr.shop.crystals[0], kindSpeed(cr.shop, 0) / kindSpeed(big, 0), kindSpeed(cr.shop, 1) / kindSpeed(big, 1)]).toEqual([1, 1, 2, 1]);
+    expect(openNewShop(cr.shop)!.crystals[0]).toBe(1);
+    expect(parseShop({ crystals: [9, 2, 'x'] }, T0).crystals.slice(0, 3)).toEqual([5, 2, 0]);
+    expect(parseActions([{ crystal: 3 }])).toEqual([{ crystal: 3 }]);
     expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
     // Decorations: spending moonstones NEVER slows the shop (James, 1 Dec 2026). Speed uses moonstones earned.
     const busy = { ...fresh, stones: 15, owned: [12, 3, 0, 0, 0, 0, 0, 0, 0, 0] };
