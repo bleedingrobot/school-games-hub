@@ -79,6 +79,7 @@
 }
 .skill-picker__clear,
 .skill-picker__stages button,
+.skill-picker__pat button,
 .skill-picker__picked button {
   min-height: 36px;
   padding: 4px 12px;
@@ -225,4 +226,16 @@
 .set-focus__done {
   color: #1d7a3a;
   font-weight: 700;
+}
+
+/* PAT one-tap focus buttons (teacher Set focus, shared/maths/pat.ts). */
+.skill-picker__pat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.skill-picker__pat p {
+  flex-basis: 100%;
+  margin: 0;
 }

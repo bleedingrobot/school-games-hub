@@ -23,13 +23,14 @@ const Y78_KEYS = Y78.flatMap((s) => s.keys);
 const num = (text: string) => Number(text.replace(/°C?$/, '').replace('−', '-'));
 
 /** Each card's answers worked out from the screen text alone (shared/maths/y78/*.oracle.ts). */
-const ORACLES = Object.values(import.meta.glob<{ oracle: (key: string, parts: string[], prompt: string | undefined) => number | null }>(['./y78/*.oracle.ts', './y6/*.oracle.ts', './y5/*.oracle.ts', './y4/*.oracle.ts', './y3/*.oracle.ts', './y1/*.oracle.ts', './y2/*.oracle.ts'], { eager: true })).map((m) => m.oracle);
+// A card whose numbers are only in its picture (the PAT graphs and rulers) reads the figure too: the 4th argument.
+const ORACLES = Object.values(import.meta.glob<{ oracle: (key: string, parts: string[], prompt: string | undefined, figure?: unknown) => number | null }>(['./y78/*.oracle.ts', './y6/*.oracle.ts', './y5/*.oracle.ts', './y4/*.oracle.ts', './y3/*.oracle.ts', './y1/*.oracle.ts', './y2/*.oracle.ts', './pat/*.oracle.ts'], { eager: true })).map((m) => m.oracle);
 /** Each card's checks of pick questions whose right choice isn't a number (shared/maths/y78/*.picks.ts). */
-type PickCheck = (parts: string[], prompt: string, right: string, wrong: string[]) => void;
-const PICK_CHECKS: Record<string, PickCheck> = Object.assign({}, ...Object.values(import.meta.glob<{ PICK_CHECKS: Record<string, PickCheck> }>(['./y78/*.picks.ts', './y6/*.picks.ts', './y5/*.picks.ts', './y4/*.picks.ts', './y3/*.picks.ts', './y1/*.picks.ts', './y2/*.picks.ts'], { eager: true })).map((m) => m.PICK_CHECKS));
-const oracle = (key: string, parts: string[], prompt?: string) => {
+type PickCheck = (parts: string[], prompt: string, right: string, wrong: string[], figure?: unknown) => void;
+const PICK_CHECKS: Record<string, PickCheck> = Object.assign({}, ...Object.values(import.meta.glob<{ PICK_CHECKS: Record<string, PickCheck> }>(['./y78/*.picks.ts', './y6/*.picks.ts', './y5/*.picks.ts', './y4/*.picks.ts', './y3/*.picks.ts', './y1/*.picks.ts', './y2/*.picks.ts', './pat/*.picks.ts'], { eager: true })).map((m) => m.PICK_CHECKS));
+const oracle = (key: string, parts: string[], prompt?: string, figure?: unknown) => {
   for (const o of ORACLES) {
-    const found = o(key, parts, prompt);
+    const found = o(key, parts, prompt, figure);
     if (found !== null) return found;
   }
   return null;
@@ -83,14 +84,14 @@ describe('Year 6, 7 and 8 skills', () => {
           });
           expect(made.fact, where).toContain(labels[q.answer]);
           worth = Number.isNaN(num(labels[q.answer])) ? (labelValue(labels[q.answer]) ?? NaN) : num(labels[q.answer]);
-          PICK_CHECKS[key]?.(q.parts, made.prompt ?? '', labels[q.answer], labels.filter((_, k) => k !== q.answer));
+          PICK_CHECKS[key]?.(q.parts, made.prompt ?? '', labels[q.answer], labels.filter((_, k) => k !== q.answer), made.figure);
           if (key === 'int:compare-dec') expect(worth, where).toBe(Math.min(...labels.map(num)));
         } else {
           // Typed answers are never below zero: the pad has no minus key.
           expect(q.answer, where).toBeGreaterThanOrEqual(0);
           worth = q.answer;
         }
-        const expected = oracle(key, q.parts, made.prompt);
+        const expected = oracle(key, q.parts, made.prompt, made.figure);
         if (expected !== null) expect(worth, where).toBe(expected);
       }
     }

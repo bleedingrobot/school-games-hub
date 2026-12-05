@@ -10,6 +10,10 @@ import { NUMBER_HELPERS } from './number';
 import { Y2_HELPERS, Y2_LATE_HELPERS } from './y2';
 import { YEAR1_HELPERS } from './year1';
 import { YEAR3_FIRST_HELPERS, YEAR3_HELPERS } from './year3';
+import { PAT_NUMBER_HELPERS } from './patNumber';
+import { PAT_FACTS_HELPERS } from './patFacts';
+import { PAT_PICTURE_HELPERS } from './patPicture';
+import { PAT_DATA_HELPERS } from './patData';
 import { pictureFor } from '../pictures';
 import { sum } from './read';
 import { pictureCard, SAME_AS_PICTURE } from './picture';
@@ -19,7 +23,7 @@ import type { HelpCard, HelpContext, HelpQuestion, Helper } from './types';
 export type { HelpCard, HelpContext, HelpQuestion } from './types';
 
 /** Most specific first: the topic files' own question types before the plain sums and patterns of the basic facts. */
-const HELPERS: Helper[] = [...YEAR1_HELPERS, ...YEAR3_FIRST_HELPERS, ...Y2_HELPERS, ...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS, ...YEAR3_HELPERS, ...Y2_LATE_HELPERS];
+const HELPERS: Helper[] = [...PAT_NUMBER_HELPERS, ...PAT_FACTS_HELPERS, ...PAT_PICTURE_HELPERS, ...PAT_DATA_HELPERS, ...YEAR1_HELPERS, ...YEAR3_FIRST_HELPERS, ...Y2_HELPERS, ...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS, ...YEAR3_HELPERS, ...Y2_LATE_HELPERS];
 
 /** A last step that is already a question ("Which name fits 130°?") needs no second "?" after it. */
 /** "1 tenths" is "1 tenth", "1 hundreds" is "1 hundred" (Years 4-6 review, 5 Dec 2026): one of a place is said singular. */

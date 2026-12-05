@@ -538,6 +538,12 @@ const decimalDoubleHalf: Helper = (q) => {
   if (p.length === 4 && /^double$/i.test(p[0]) && p[2] === '=' && p[3] === '?') { x = num(p[1]); double = true; }
   else if (p.length === 5 && /^half$/i.test(p[0]) && p[1] === 'of' && p[3] === '=' && p[4] === '?') x = num(p[2]);
   else if (p.length === 4 && /^half of$/i.test(p[0]) && p[2] === '=' && p[3] === '?') x = num(p[1]);
+  if (x !== null && !double && Number.isInteger(x) && x % 2 === 1 && x > 0) {
+    // Half of an odd whole number (tenth:half can roll "Half of 3"): half of the even part, and half of 1 is 0.5.
+    const e = (x - 1) / 2, res = r9(x / 2);
+    return withShow(card('decimal-half', 'Half of an odd number', `Split ${x} into ${x - 1} and 1.`, `Half of ${x - 1} is ${e}. Half of 1 is 0.5.`, `Put the two halves together: ${e} + 0.5 = ?`),
+      [`${e} + 0.5 = ${show(res)}.`], ansNum(q, res));
+  }
   if (x === null || Number.isInteger(x) || dpOf(x) > 2) return null;
   const w = Math.floor(x), f = Math.round((x - w) * 100) / 100;
   const tn = Math.round(f * 10), tenths = tn === 1 ? 'tenth' : 'tenths';

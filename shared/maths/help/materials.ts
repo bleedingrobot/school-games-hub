@@ -407,7 +407,7 @@ function pairs(q: HelpQuestion): MaterialHelp | null {
 
 const fracOf = (t: string | undefined) => {
   const m = /^(\d+)\/(\d+)$/.exec((t ?? '').replace('½', '1/2'));
-  return m && Number(m[2]) > 0 && Number(m[2]) <= 16 ? { n: Number(m[1]), d: Number(m[2]) } : null;
+  return m && Number(m[2]) > 0 && Number(m[2]) <= 20 ? { n: Number(m[1]), d: Number(m[2]) } : null;
 };
 const WORD_N: Record<string, number> = { one: 1, two: 2, three: 3, four: 4 };
 const WORD_D: Record<string, number> = { half: 2, halves: 2, third: 3, thirds: 3, quarter: 4, quarters: 4 };

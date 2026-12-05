@@ -1094,6 +1094,8 @@
 .fig__num { fill: currentColor; font-size: 12px; font-weight: 700; }
 /* The coordinate grid (Figure.tsx GridFigure): bigger, bold axes, labels with a white edge so lines never run through them. */
 .question__figure--grid { width: min(100%, 320px); }
+/* A ruler's cm numbers need room to read (PAT scales skill). */
+.question__figure--wider { width: min(100%, 440px); }
 .fig__axis { stroke: currentColor; stroke-width: 4; stroke-linecap: round; fill: none; }
 .fig__gridline { stroke: currentColor; stroke-width: 1.2; opacity: 0.35; fill: none; }
 .fig__num--grid { font-size: 13px; }
@@ -1103,6 +1105,11 @@
 /* The 60 minute marks round a clock ("long hand 2 marks past the 7"); the ones at the numbers are longer. */
 .fig__tick { stroke: currentColor; stroke-width: 1; opacity: 0.55; }
 .fig__tick--five { stroke-width: 2; opacity: 1; }
+/* Graphs and measuring tools (Figure.tsx GraphFigure, ScaleFigure): pictogram pictures, table names, the jug's small marks. */
+.fig__symbol { font-size: 17px; }
+.fig__label--plain { font-weight: 700; }
+.fig__gridline--table { opacity: 0.5; }
+.fig__tick--jug { stroke-width: 1.6; opacity: 0.85; }
 .question__help { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .symbol-help { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; text-align: center; }
 .symbol-help li { max-width: 34em; margin: 0 auto; }

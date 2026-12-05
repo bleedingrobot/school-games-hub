@@ -36,13 +36,13 @@ it('lets a teacher pick any pupil in the school and shows the evidence for each 
   const own = screen.getByRole('region', { name: 'Own year' });
   expect(within(own).getAllByRole('article')).toHaveLength(13);
   const tables = within(own).getByRole('article', { name: 'Y4.3' });
-  expect(within(tables).getByText('Evidence towards: strong on 1 of 10 steps')).toBeInTheDocument();
+  expect(within(tables).getByText('Evidence towards: strong on 1 of 12 steps')).toBeInTheDocument();
   expect(within(tables).getByText(/18 of 18 facts secure · 54 answers, 100% right · last 20 Nov/)).toBeInTheDocument();
   // The assessment column sits beside the game evidence, in its own words.
   expect(await within(tables).findByText('Some evidence towards')).toBeInTheDocument();
   expect(within(within(own).getByRole('article', { name: 'Y4.5' })).getByText('Not assessed')).toBeInTheDocument();
   expect(within(within(own).getByRole('article', { name: 'Y4.5' })).getByText('No evidence yet')).toBeInTheDocument();
-  expect(within(within(own).getByRole('article', { name: 'Y4.14' })).getByText('No step counts as direct evidence')).toBeInTheDocument();
+  expect(within(within(own).getByRole('article', { name: 'Y4.12' })).getByText('No step counts as direct evidence')).toBeInTheDocument();
   // Other years are left off until the box is ticked, and then show only where there is evidence.
   expect(screen.queryByRole('region', { name: 'Year 5' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('checkbox', { name: 'Show other years' }));

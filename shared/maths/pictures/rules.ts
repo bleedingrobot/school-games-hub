@@ -862,12 +862,23 @@ const equalGroups: PictureRule = (q) => {
   return null;
 };
 
+/** "3 plates of 6" / "4 rows of 5" with "Which number sentence matches?" (PAT groups-sentence): the groups as rows of dots, each ringed. */
+const groupsSentence: PictureRule = (q) => {
+  if (q.parts.length !== 3 || q.parts[1] !== '=' || q.parts[2] !== '?' || !/number sentence/i.test(q.prompt ?? '')) return null;
+  const m = /^(\d+) (?:plates|bags|boxes|trays|rows|shelves|baskets|tubs) of (\d+)$/.exec(q.parts[0]);
+  if (!m) return null;
+  const rows = Number(m[1]);
+  const cols = Number(m[2]);
+  return rows >= 2 && rows <= 5 && cols >= 2 && cols <= 10 ? { kind: 'array', rows, cols, groups: true } : null;
+};
+
 export const PICTURE_RULES: PictureRule[] = [
   money,
   thing,
   groupShare,
   areaSquares,
   equalGroups,
+  groupsSentence,
   angleSize,
   compass,
   axisGrid,

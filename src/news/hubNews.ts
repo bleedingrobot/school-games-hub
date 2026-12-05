@@ -24,6 +24,13 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'ladder-pat-2026-12-05',
+    date: '2026-12-05',
+    emoji: '📊',
+    title: '21 new maths skills',
+    text: 'Graphs, rulers, calendars, turns, coins, story sums and more join the ladder.',
+  },
+  {
     id: 'hear-it-2026-12-04',
     date: '2026-12-04',
     emoji: '🔊',
