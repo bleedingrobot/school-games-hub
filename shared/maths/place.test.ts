@@ -25,19 +25,6 @@ const warmUp = built.filter((s) => s.inWarmUp !== false);
 const info = (over: Partial<LadderInfo> = {}): LadderInfo => ({ ...NO_LADDER, on: true, ...over });
 const rankOf = (id: string) => LADDER.findIndex((s) => s.id === id);
 
-describe('the floor under a student', () => {
-
-  it('is the placement once it is done', () => {
-    expect(floorRank(info({ placed: 'done', placement: 'dbl-half-10' }))).toBe(rankOf('dbl-half-10'));
-    // Until it is done the warm-up comes first, except for juniors (Years 1-3, 23 Nov 2026), who start at the bottom.
-    const ladder = (yearLevel: unknown) => parseLadderInfo({ on: true, placed: null, yearLevel });
-    expect([null, 4, 6, 2.5].map((y) => needsPlacement(ladder(y), 'student'))).toEqual([true, true, true, true]);
-    expect([1, 2, 3].map((y) => needsPlacement(ladder(y), 'student'))).toEqual([false, false, false]);
-    expect(needsPlacement(ladder(5), 'teacher')).toBe(false);
-    expect(floorRank(ladder(2))).toBe(0);
-  });
-});
-
 describe('auto over the whole ladder', () => {
 
   it('asks only questions the server can mark, whatever the floor and records (many seeds)', () => {
@@ -72,7 +59,16 @@ describe('the placement check', () => {
     return steps;
   };
 
-  it('steps back when an answer is wrong, and also when it is right but slow', () => {
+  it('starts at the placement once it is done, and steps back when an answer is wrong or right but slow', () => {
+    // The floor under a student is the placement once it is done.
+    expect(floorRank(info({ placed: 'done', placement: 'dbl-half-10' }))).toBe(rankOf('dbl-half-10'));
+    // Until it is done the warm-up comes first, except for juniors (Years 1-3, 23 Nov 2026), who start at the bottom.
+    const ladder = (yearLevel: unknown) => parseLadderInfo({ on: true, placed: null, yearLevel });
+    expect([null, 4, 6, 2.5].map((y) => needsPlacement(ladder(y), 'student'))).toEqual([true, true, true, true]);
+    expect([1, 2, 3].map((y) => needsPlacement(ladder(y), 'student'))).toEqual([false, false, false]);
+    expect(needsPlacement(ladder(5), 'teacher')).toBe(false);
+    expect(floorRank(ladder(2))).toBe(0);
+    // The check itself.
     for (const reply of [false, 'slow'] as const) {
       // Climb once, then miss: the third question is one skill below the second.
       const steps = run((_s, i) => (i === 1 ? reply : true));

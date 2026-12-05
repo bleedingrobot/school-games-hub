@@ -22,6 +22,7 @@ import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
 import { choiceForKey, useQuestionKeys } from './questionKeys';
+import { ladderQuestionShown, noteLadderAnswer } from './ladderWatch';
 import { countAnswer, helpCancelled, helpKnownFacts, helpOpened, helpShown, noteQuestion, questionOpened, spendSkip, spotFromTitle, STREAK_FROM, useSkipRule } from './questionLog';
 import { ScribblePad } from './ScribblePad';
 import { FeedbackPanel } from './FeedbackPanel';
@@ -825,6 +826,7 @@ export function QuestionModal({
     const id = question.id;
     const started = performance.now();
     const close = questionOpened(spotName.current);
+    void ladderQuestionShown();
     return () => {
       close();
       if (answeredId.current !== id) {
@@ -867,6 +869,7 @@ export function QuestionModal({
     const marked = onSubmit(answer, ms);
     const show = (done: MarkedAnswer) => {
       setStreak(countAnswer(done.correct));
+      noteLadderAnswer({ key: shownKeys.factKey, correct: done.correct, ms, helped: wasHelped });
       setResult(done);
     };
     if (!('then' in marked)) {

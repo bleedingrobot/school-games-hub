@@ -24,6 +24,13 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'ladder-cheers-2026-12-06',
+    date: '2026-12-06',
+    emoji: '🎉',
+    title: 'Ladder pop-ups',
+    text: 'Your games now cheer when you move up the ladder, and say what is next.',
+  },
+  {
     id: 'ladder-pat-2026-12-05',
     date: '2026-12-05',
     emoji: '📊',
