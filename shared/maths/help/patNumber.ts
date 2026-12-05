@@ -2,6 +2,7 @@
 import { num, show as showNumber } from './read';
 import { answerLine } from './showMe';
 import type { HelpCard, Helper } from './types';
+import { betweenLine } from '../pictures/rules';
 
 const card = (kind: string, title: string, steps: string[], show: string[]): HelpCard => ({ kind, title, steps, show });
 const nums = (text: string) => (text.match(/\d+/g) ?? []).map(Number);
@@ -36,12 +37,24 @@ const between: Helper = (q) => {
   const [lo, hi] = nums(q.prompt);
   const right = q.choiceLabels.find((l) => Number(l) > lo && Number(l) < hi);
   if (right === undefined) return null;
-  return card(
-    'between',
-    'Bigger than one, smaller than the other',
-    [`The answer must be bigger than ${lo} and smaller than ${hi}.`, `Check each choice: is it more than ${lo}? Is it less than ${hi}?`, 'Which choice fits both? ?'],
-    [`${right} is more than ${lo} and less than ${hi}.`, answerLine(right)],
-  );
+  // The choices on the number line, under it, with the two numbers marked above (James, 5 Dec 2026: "a number line in the help").
+  const picks = q.choiceLabels.map(Number).filter((v) => Number.isFinite(v));
+  return {
+    ...card(
+      'between',
+      'Find them on the number line',
+      [`${lo} and ${hi} are marked on the line. The numbers between them are in the gap.`, `Find each choice under the line. Is it in the gap, past ${lo} and before ${hi}?`, 'Which choice is in the gap? ?'],
+      [`${right} is more than ${lo} and less than ${hi}.`, answerLine(right)],
+    ),
+    material: { kind: 'picture', picture: betweenLine(lo, hi, picks) },
+    // James, 5 Dec 2026: "finding the difference, halving it then adding that to the smallest number".
+    also: card(
+      'between-middle',
+      'Find the middle',
+      [`Find the difference: ${hi} − ${lo} = ${hi - lo}.`, `Halve it: half of ${hi - lo} is ${(hi - lo) % 2 ? `about ${Math.floor((hi - lo) / 2)}` : (hi - lo) / 2}.`, `Add that to the smaller number: ${lo} + ${Math.floor((hi - lo) / 2)} = ${lo + Math.floor((hi - lo) / 2)}, right in the middle. Which choice is near it, and still between ${lo} and ${hi}? ?`],
+      [`The middle is about ${lo + Math.floor((hi - lo) / 2)}. ${right} is between ${lo} and ${hi}.`, answerLine(right)],
+    ),
+  };
 };
 
 /**

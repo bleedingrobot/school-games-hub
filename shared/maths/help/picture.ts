@@ -292,6 +292,8 @@ function numberLine(q: HelpQuestion, p: Extract<Picture, { kind: 'number-line' }
     const best = small ? Math.min(...known) : Math.max(...known);
     return done(c, ans(q, best), `${show(best)} is furthest ${small ? 'left' : 'right'}, so it is the ${small ? 'smallest' : 'biggest'}.`);
   }
+  // "Which number is between 65 and 78?" has its own card (help/patNumber.ts between).
+  if (/^Which number is between/.test(prompt)) return null;
   const mark = p.marks?.[0];
   if (parts[0] === 'Round' && mark) {
     const mid = (p.from + p.to) / 2;
