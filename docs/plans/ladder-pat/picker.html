@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 .st-well{color:var(--yes)}.st-new{color:var(--no);font-weight:600}.st-partly{color:var(--maybe)}.st-out{color:var(--muted)}details table{margin-top:8px}
-.cmt[hidden]{display:none}
+.cmt[hidden]{display:none}.gen{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.gen button{font:inherit;font-size:.84rem;padding:5px 12px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
 .cov{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--panel);border:1px solid var(--line);border-radius:10px}.cov td,.cov th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cov th{font-weight:600;color:var(--muted);font-size:.8rem}.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:var(--code-bg);color:var(--muted);margin-left:6px}.low{color:var(--no);font-variant-numeric:tabular-nums}
 @media(max-width:600px){.cov thead{display:none}.cov tr{display:grid;padding:6px 0}.cov td{border:0;padding:2px 10px}}
 /* Layout: one column of ladder rungs; each rung = a skill card with three choice buttons */
@@ -65,11 +65,14 @@ details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88re
   <p class="lead">I read all 143 questions of the four tests in your Term 4 sheet and checked each against the 197 ladder skills. 49 are covered, 31 partly, 48 are gaps and 15 I left out (nets, map scales, tessellation, column addition and other worked-out or picture-heavy questions). Below are 23 new skills that would close the gaps. None copies a test question: new numbers, new contexts. Tap Yes, No or Maybe, and comment on anything. Once you've picked, I'll build the yeses and tag them, plus the covered skills, "PAT" so a teacher can set a PAT focus in one tap.</p>
   <div class="tally"><span id="t-yes">Yes 0</span><span id="t-no">No 0</span><span id="t-maybe">Maybe 0</span><span id="t-open">Not picked 23</span></div>
   <div id="status">Loading your picks…</div>
+  <div class="cmt gen"><label for="gen-c">Your overall feedback (anything about the whole plan, the PAT tag, or the tests)</label>
+  <textarea id="gen-c" placeholder="e.g. do graphs first, keep everything easy, tag Year 4 only…"></textarea>
+  <div class="row"><button type="button" id="gen-s">Save feedback</button><span class="saved" id="gen-st"></span></div></div>
   <div class="rungs" id="rungs"></div>
 
   <h2>Each test, question by question</h2>
   <p class="note">"Covered" ladder skills get the PAT tag whatever you pick. A red % is where our pupils scored below the national figure (Year 3 has no national figure). Questions are described, not copied.</p>
-<details><summary>Year 3 (Test 1A Foundation): 34 questions. 15 covered, 6 partly, 12 gaps, 1 left out</summary>
+<details open><summary>Year 3 (Test 1A Foundation): 34 questions. 15 covered, 6 partly, 12 gaps, 1 left out</summary>
 <table class="cov"><thead><tr><th>Q</th><th>What it tests</th><th>Ladder</th><th>Status</th><th>Ours</th></tr></thead><tbody>
 <tr><td>1</td><td>Biggest of five 3-digit numbers</td><td>Comparing numbers to 1000 (Y3)</td><td class="st-well">Covered</td><td class="">80</td></tr>
 <tr><td>2</td><td>10 more than a 3-digit number</td><td>Counting in 10s and 100s from any number (Y3)</td><td class="st-well">Covered</td><td class="">56</td></tr>
@@ -106,7 +109,7 @@ details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88re
 <tr><td>33</td><td>Most likely from a set</td><td>New 12: Most and least likely</td><td class="st-new">Gap</td><td class="">69</td></tr>
 <tr><td>34</td><td>Shape with 5 corners</td><td>Shape names up to 12 sides (Y4)</td><td class="st-well">Covered</td><td class="">93</td></tr>
 </tbody></table></details>
-<details><summary>Year 4 (Test 1): 35 questions. 13 covered, 11 partly, 10 gaps, 1 left out</summary>
+<details open><summary>Year 4 (Test 1): 35 questions. 13 covered, 11 partly, 10 gaps, 1 left out</summary>
 <table class="cov"><thead><tr><th>Q</th><th>What it tests</th><th>Ladder</th><th>Status</th><th>Ours / NZ</th></tr></thead><tbody>
 <tr><td>1</td><td>Half of a set from a picture</td><td>A half, third or quarter of a small group (Y2)</td><td class="st-well">Covered</td><td class="">88 / 83</td></tr>
 <tr><td>2</td><td>Hundreds, tens and ones make a 3-digit number</td><td>Place value to 1000 (Y3)</td><td class="st-well">Covered</td><td class="low">69 / 70</td></tr>
@@ -144,7 +147,7 @@ details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88re
 <tr><td>34</td><td>Next shapes in a repeating pattern</td><td>Repeating patterns (Y2)</td><td class="st-well">Covered</td><td class="">74 / 64</td></tr>
 <tr><td>35</td><td>Which solid a net makes</td><td>Left out: 3-D picture work</td><td class="st-out">Left out</td><td class="">74 / 71</td></tr>
 </tbody></table></details>
-<details><summary>Year 5 (Test 2): 36 questions. 9 covered, 9 partly, 15 gaps, 3 left out</summary>
+<details open><summary>Year 5 (Test 2): 36 questions. 9 covered, 9 partly, 15 gaps, 3 left out</summary>
 <table class="cov"><thead><tr><th>Q</th><th>What it tests</th><th>Ladder</th><th>Status</th><th>Ours / NZ</th></tr></thead><tbody>
 <tr><td>1</td><td>4-digit number from place value symbols</td><td>Place value to 10 000 (Y4)</td><td class="st-well">Covered</td><td class="">88 / 78</td></tr>
 <tr><td>2</td><td>How many tens in a number (money)</td><td>New 5: How many tens or hundreds</td><td class="st-new">Gap</td><td class="">74 / 64</td></tr>
@@ -183,7 +186,7 @@ details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88re
 <tr><td>35</td><td>100 more than a 4-digit number</td><td>Counting in 10s, 100s and 1000s (Y4)</td><td class="st-well">Covered</td><td class="">75 / 72</td></tr>
 <tr><td>36</td><td>100 beads, an array covered</td><td>New 20: Hundred frame</td><td class="st-new">Gap</td><td class="low">28 / 51</td></tr>
 </tbody></table></details>
-<details><summary>Year 6 (Test 3): 38 questions. 12 covered, 5 partly, 11 gaps, 10 left out</summary>
+<details open><summary>Year 6 (Test 3): 38 questions. 12 covered, 5 partly, 11 gaps, 10 left out</summary>
 <table class="cov"><thead><tr><th>Q</th><th>What it tests</th><th>Ladder</th><th>Status</th><th>Ours / NZ</th></tr></thead><tbody>
 <tr><td>1</td><td>5-digit number from place value symbols</td><td>Place value to a million (Y5)</td><td class="st-well">Covered</td><td class="">82 / 76</td></tr>
 <tr><td>2</td><td>How many hundreds in a 4-digit number</td><td>New 5: How many tens or hundreds</td><td class="st-partly">Partly</td><td class="">93 / 62</td></tr>
@@ -346,4 +349,11 @@ build(); renderAll();
     renderAll();
   }catch(e){ clearTimeout(timer); statusEl.textContent="Picks couldn't load. Reload the page to try again."; }
 })();
+
+{const ta=document.getElementById("gen-c"),st=document.getElementById("gen-st"),bt=document.getElementById("gen-s");let gdb=null,saved="";
+ta.addEventListener("input",()=>{st.textContent=ta.value.trim()===saved?"Saved":"Not saved yet"});
+bt.addEventListener("click",async()=>{if(!gdb){st.textContent="Can't save here. Open this page signed in to claude.ai.";return}
+ const text=ta.value.trim().slice(0,4000);st.textContent="Saving…";
+ try{const ref=gdb.doc("notes/general");const data={comment:text,at:new Date().toISOString()};await ref.update(data).catch(()=>ref.set(data));saved=text;st.textContent="Saved. Claude reads it from here."}catch(e){st.textContent="Didn't save. Try again."}});
+(async()=>{try{const d=await claude.use("db");if(!d)return;gdb=d;d.doc("notes/general").onSnapshot(doc=>{const v=doc&&doc.data&&doc.data();if(v&&typeof v.comment==="string"){saved=v.comment;if(document.activeElement!==ta){ta.value=v.comment;st.textContent=v.comment?"Saved":""}}},()=>{})}catch(e){}})();}
 </script></body></html>
