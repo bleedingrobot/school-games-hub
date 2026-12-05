@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAT Ladder Picks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.cov{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--panel);border:1px solid var(--line);border-radius:10px}.cov td,.cov th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cov th{font-weight:600;color:var(--muted);font-size:.8rem}.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:var(--code-bg);color:var(--muted);margin-left:6px}.low{color:var(--no);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.cov thead{display:none}.cov tr{display:grid;padding:6px 0}.cov td{border:0;padding:2px 10px}}
+/* Layout: one column of ladder rungs; each rung = a skill card with three choice buttons */
+:root{
+  --bg:#f3f6f5; --panel:#ffffff; --fg:#17312b; --muted:#5b726c; --line:#d5e0dc;
+  --accent:#0f7a63; --yes:#127a3c; --yes-bg:#dff3e6; --no:#a33a2c; --no-bg:#f8e3df; --maybe:#8a6100; --maybe-bg:#f7edd2;
+  --code-bg:#eaf1ef;
+  --f-body:"Lexend",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a18; --panel:#16241f; --fg:#e3eeea; --muted:#9bb2ab; --line:#2a3c37;
+  --accent:#4fc9a8; --yes:#7fdc9f; --yes-bg:#173a26; --no:#f29c8f; --no-bg:#3d1f1a; --maybe:#e8c46a; --maybe-bg:#3a2f14; --code-bg:#1d2e29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a18; --panel:#16241f; --fg:#e3eeea; --muted:#9bb2ab; --line:#2a3c37;
+  --accent:#4fc9a8; --yes:#7fdc9f; --yes-bg:#173a26; --no:#f29c8f; --no-bg:#3d1f1a; --maybe:#e8c46a; --maybe-bg:#3a2f14; --code-bg:#1d2e29; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-size:1.7rem;margin:0;text-wrap:balance;font-weight:700}
+.lead{color:var(--muted);margin:0;max-width:62ch}
+.tally{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem}
+.tally span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#status{font-size:.82rem;color:var(--muted)}
+.rungs{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--line);padding-left:14px}
+.rung{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative}
+.rung::before{content:"";position:absolute;left:-19px;top:22px;width:14px;height:4px;background:var(--line)}
+.rung[data-c="yes"]{border-color:var(--yes)} .rung[data-c="no"]{opacity:.72}
+.top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.num{font-family:var(--f-mono);color:var(--muted);font-size:.8rem}
+.name{font-weight:600;font-size:1.02rem}
+.ans{font-size:.75rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-left:auto}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.ex code{font-family:var(--f-mono);font-size:.82rem;background:var(--code-bg);padding:3px 8px;border-radius:6px}
+.note{font-size:.84rem;color:var(--muted);margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{font:inherit;font-size:.86rem;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.btns button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns button[aria-pressed="true"][data-v="yes"]{background:var(--yes-bg);border-color:var(--yes);color:var(--yes)}
+.btns button[aria-pressed="true"][data-v="no"]{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+.btns button[aria-pressed="true"][data-v="maybe"]{background:var(--maybe-bg);border-color:var(--maybe);color:var(--maybe)}
+.btns button:disabled{cursor:default;opacity:.6}
+h2{font-size:1.05rem;margin:10px 0 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+summary{cursor:pointer;font-weight:500}
+details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88rem}
+.cmt{display:flex;flex-direction:column;gap:6px}
+.cmt label{font-size:.8rem;color:var(--muted)}
+.cmt textarea{font:inherit;font-size:.9rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:64px;resize:vertical}
+.cmt textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cmt .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmt button{font:inherit;font-size:.84rem;padding:5px 12px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.cmt .saved{font-size:.78rem;color:var(--muted)}
+.rung[data-c="maybe"] .cmt textarea{border-color:var(--maybe)}
+</style>
+
+</head><body>
+<div class="wrap">
+  <h1>PAT Maths (Year 4 test): ladder picks</h1>
+  <p class="lead">I read all 35 questions of "Test 1 (Year 4)" from your Term 4 sheet and checked each against the 197 ladder skills. 13 are covered well (some by Year 2 or 3 skills), 13 only partly (too easy, beside the ladder, or only in Year 6), and 9 not at all. Below are 14 new skills that would close the gaps. None copies a test question: new numbers, new contexts. Tap Yes, No or Maybe, and comment on anything. Once you've picked, I'll build the yeses and tag them, plus the covered skills, "PAT" so a teacher can set a PAT focus in one tap.</p>
+  <div class="tally"><span id="t-yes">Yes 0</span><span id="t-no">No 0</span><span id="t-maybe">Maybe 0</span><span id="t-open">Not picked 14</span></div>
+  <div id="status">Loading your picks…</div>
+  <div class="rungs" id="rungs"></div>
+
+  <h2>Already on the ladder: 13 well, 8 partly</h2>
+  <p class="note">All of these ladder skills get the PAT tag whatever you pick. A red % is where our 58 pupils scored below the national figure.</p>
+  <table class="cov"><thead><tr><th>Q</th><th>What the PAT question tests</th><th>Ladder skill (year)</th><th>Ours / NZ</th></tr></thead><tbody>
+  <tr><td>1</td><td>Half of a set from a picture</td><td>A half, third or quarter of a small group (Y2)</td><td>88 / 83</td></tr>
+  <tr><td>2</td><td>Hundreds, tens and ones make a 3-digit number</td><td>Place value to 1000 (Y3)</td><td class="low">69 / 70</td></tr>
+  <tr><td>4</td><td>Sharing equally (÷ by 3)</td><td>Times tables ×3 and ×5 division facts; Equal groups and sharing (Y1)</td><td>78 / 73</td></tr>
+  <tr><td>5</td><td>Spot a rectangle in a picture</td><td>Naming shapes (Y2), Naming flat and solid shapes (Y1). Spotting it inside a busy picture isn't.</td><td class="low">62 / 70</td></tr>
+  <tr><td>7</td><td>100 less than a 3-digit number</td><td>Counting in 10s and 100s from any number (Y3)</td><td>79 / 70</td></tr>
+  <tr><td>12</td><td>Best unit (mm, cm, m, km) for a length</td><td>Choosing cm or m (Y3); mm, cm, m and km (Y5)</td><td class="low">55 / 61</td></tr>
+  <tr><td>13</td><td>Digital "quarter to" time on a clock face</td><td>Minutes past and minutes to; Clock to the nearest minute (Y4)</td><td class="low">40 / 41</td></tr>
+  <tr><td>18</td><td>Adding zero keeps the number the same</td><td>Adding and taking away in the teens, and zero (Y1); Missing numbers (Y3, Y4)</td><td>84 / 80</td></tr>
+  <tr><td>19</td><td>Which shape shows a third</td><td>Naming fractions from a picture (Y3); Halves, thirds and quarters (Y2)</td><td>74 / 60</td></tr>
+  <tr><td>23</td><td>A 6 × 8 fact in a story</td><td>Times tables ×6 and ×8</td><td class="low">50 / 51</td></tr>
+  <tr><td>26</td><td>Smallest unit fraction</td><td>Which is bigger: halves, thirds, quarters (Y2); Comparing fractions with the same top (Y4)</td><td class="low">41 / 44</td></tr>
+  <tr><td>27</td><td>Area by counting squares</td><td>Area by counting squares (Y3)</td><td class="low">59 / 60</td></tr>
+  <tr><td>34</td><td>Next shapes in a repeating pattern</td><td>Repeating patterns (Y2)</td><td>74 / 64</td></tr>
+  <tr><td>25</td><td>Making two amounts the same</td><td>The equals sign: two numbers each side (beside the ladder, junior games)</td><td>79 / 68</td></tr>
+  <tr><td>31</td><td>Counting blocks in a 3-D stack</td><td>Volume of boxes (Y6 only; new skill 13 adds a Year 4 version)</td><td>79 / 76</td></tr>
+  <tr><td>33</td><td>Chance words (no chance … certain)</td><td>Chance words (Y6 only; new skill 12 adds a Year 4 version)</td><td>41 / 38</td></tr>
+  <tr><td>8</td><td>2-digit take away, no renaming, in a story</td><td>Adding and taking away to 1000 in your head (Y3). Partly: no 2-digit stories (skill 3).</td><td class="low">52 / 59</td></tr>
+  <tr><td>6</td><td>2-digit + 2-digit across a ten, in a story</td><td>Partly: the Y3 skill is no-carrying only (skills 2, 3)</td><td>74 / 69</td></tr>
+  <tr><td>16</td><td>Adding three numbers in a story</td><td>Adding three small numbers (Y2). Partly: only small numbers (skill 3).</td><td>76 / 75</td></tr>
+  <tr><td>9</td><td>Continue a pattern going up in 3s</td><td>Growing patterns in 1s and 2s (Y3). Partly (skill 4).</td><td>78 / 70</td></tr>
+  <tr><td>20</td><td>Which number sentence matches groups</td><td>Equal rows (beside the ladder). Partly (skill 6).</td><td>66 / 65</td></tr>
+  </tbody></table>
+
+  <h2>Gaps, and the new skill for each</h2>
+  <table class="cov"><thead><tr><th>Q</th><th>What the PAT question tests</th><th>New skill</th><th>Ours / NZ</th></tr></thead><tbody>
+  <tr><td>3</td><td>Putting six numbers in order</td><td>1 Numbers in order</td><td>76 / 75</td></tr>
+  <tr><td>6, 8, 16</td><td>2-digit adding and taking away, three numbers, in stories</td><td>2 and 3</td><td class="low">52–76</td></tr>
+  <tr><td>9</td><td>Patterns in 3s and up</td><td>4 Number patterns in 3s, 4s and 5s</td><td>78 / 70</td></tr>
+  <tr><td>21</td><td>How many tens in a number (money)</td><td>5 How many tens or hundreds</td><td class="low">57 / 60</td></tr>
+  <tr><td>20</td><td>Which sum matches the picture</td><td>6 Which number sentence matches</td><td>66 / 65</td></tr>
+  <tr><td>22</td><td>Ordinals past 10th</td><td>7 Ordinals past tenth</td><td>76 / 72</td></tr>
+  <tr><td>30</td><td>Next month's first day from a calendar</td><td>8 Using a calendar</td><td class="low">36 / 46</td></tr>
+  <tr><td>24</td><td>Coins that make an exact amount</td><td>9 Coins that make an amount</td><td>62 / 58</td></tr>
+  <tr><td>11, 14</td><td>Left and right turns; a picture turned a quarter</td><td>10 Left, right and quarter turns</td><td>69 / 65, 69 / 57</td></tr>
+  <tr><td>15, 17, 32</td><td>Bar graphs and pictograms</td><td>11 Reading pictograms and bar graphs</td><td>86, 62, 62</td></tr>
+  <tr><td>29, 33</td><td>Most and least likely</td><td>12 Most and least likely</td><td>59 / 54</td></tr>
+  <tr><td>31</td><td>Blocks in a stack</td><td>13 Counting cubes in a stack</td><td>79 / 76</td></tr>
+  <tr><td>10</td><td>Line of symmetry</td><td>14 Lines of symmetry</td><td>88 / 79</td></tr>
+  </tbody></table>
+
+  <details><summary>Left out: not right for a games site</summary>
+  <ul>
+    <li>Q35 Which solid a net folds into: turning a flat drawing into 3-D in your head needs big, careful pictures and time. Better as a game of its own.</li>
+    <li>Q28 Measuring with a ruler: a real-ruler skill, and 93% of ours already get it right. Not worth a skill.</li>
+    <li>Q5 Spotting shapes inside a busy picture: the naming part is covered; the busy picture is the hard bit.</li>
+  </ul></details>
+  <details><summary>The other three tests in the sheet</summary>
+  <ul><li>The sheet also has Test 1A Foundation (Year 3), Test 2 (Year 5) and Test 3 (Year 6). This page is only the Year 4 test you linked. I can do the same for those three next.</li></ul></details>
+</div>
+<script>
+const SKILLS=[
+ ["pat-order","Putting numbers in order",["Which list goes smallest to largest? 8, 19, 61, 80 | 8, 61, 19, 80 | 80, 61, 19, 8 | 19, 8, 61, 80 → the first","Which list goes smallest to largest (to 1000)? 208, 280, 802, 820 → that one"],"Tap","Q3. Same idea as Biggest and smallest, but the whole list. Four lists to tap, one right."],
+ ["pat-add-2digit","Adding and taking away 2-digit numbers",["38 + 24 → 62","47 + 35 → 82","86 − 53 → 33","74 − 41 → 33"],"Type, 12 s","Q6, Q8. Adding crosses a ten (38 + 24); taking away has no renaming yet. The Year 3 skill never carries. Help me: tens first, then ones, with Base 10 blocks."],
+ ["pat-story-100","Story sums to 100",["Tama picks 36 apples, then 27 more. How many? → 63","A bus has 68 people. 25 get off. How many now? → 43","Ana reads 14, then 8, then 13 pages. How many pages? → 35","7 boxes with 6 eggs each. How many eggs? → 42"],"Type, 12 s","Q6, Q8, Q16, Q23. One step each (the three-numbers one counts as one). Short sentences; read aloud by Bella."],
+ ["pat-pattern-steps","Number patterns in 3s, 4s and 5s",["5, 9, 13, 17, ? → 21","2, 5, 8, 11: the next three? (tap) → 14, 17, 20","45, 40, 35, ? → 30"],"Type or tap","Q9. The Year 3 one is 1s and 2s only; the Year 6 one is bigger. Choices are real slips (going up by 1, by the wrong step)."],
+ ["pat-tens-in","How many tens or hundreds in a number",["How many tens in 340? → 34","How many $10 notes make $160? → 16","How many hundreds in 2700? → 27"],"Type","Q21. Our pupils were 3 points under NZ here. Help me: Base 10 blocks, count the ten-sticks."],
+ ["pat-groups-sentence","Which number sentence matches the picture",["🍪 3 plates of 6: 3 × 6 | 3 + 6 | 6 + 6 | 3 × 3 → 3 × 6","4 rows of 5 stars: 5 + 5 + 5 + 5 | 4 + 5 | 4 × 4 | 5 × 5 → 5 + 5 + 5 + 5"],"Tap","Q20. Uses the plates/rows pictures the junior games already draw."],
+ ["pat-ordinals-big","Ordinals past tenth",["Sam is 25th in the line. Mia is 6 places behind. Mia is ? → 31st","What comes after 39th? → 40th","Ten places after 12th is ? → 22nd"],"Tap","Q22. The Year 1 skill stops at tenth."],
+ ["pat-calendar","Using a calendar",["The 3rd is a Wednesday. What day is the 10th? → Wednesday","June has 30 days. 30 June is a Monday. What day is 1 July? → Tuesday","The 5th is a Friday. What day is the 12th? → Friday"],"Tap","Q30, where we scored 36% against 46% nationally (our biggest gap). The Help me calendar picture already exists."],
+ ["pat-coins-make","Coins that make an amount",["Which coins make exactly $2.40? (four sets of real NZ coins to tap)","Which coins make exactly $1.70?","Which set is NOT $3?"],"Tap","Q24. Uses the real NZ coin pictures that went live on 4 Dec. You said No to typed dollars and cents in Year 3; this is tap only."],
+ ["pat-turns","Left, right and quarter turns",["⬆️ after a quarter turn clockwise → ➡️","You face the hall. Turn right, then right again. Now you face? → back the way you came","Facing north, turn left → west"],"Tap","Q11, Q14. Arrows, not maps. The compass skill is Year 5 and only says clockwise."],
+ ["pat-graphs","Reading pictograms and bar graphs",["Pictogram, each 🍎 = 1: Mon 6, Tue 3. How many more on Monday? → 3","Bar graph of rain on 4 days: which day had the least? (tap)","Each ⭐ = 2. Kiri has 4 stars. How many is that? → 8"],"Type or tap","Q15, Q17, Q32: three questions, the biggest gap. Needs a new graph picture (a few days' work). Earlier plans left graphs out as 'collecting data'; this is only reading them."],
+ ["pat-chance-y4","Most and least likely",["A bag has 6 red, 3 blue and 1 green. Least likely? → green","2 of 10 cards have a star. Picking a star is: likely or unlikely? → unlikely","A bag of only blue. Picking blue is? → certain"],"Tap","Q29, Q33. An easy Year 4 version of the Year 6 chance words, with a bag-of-counters picture."],
+ ["pat-cube-stack","Counting cubes in a stack",["A stack 3 long, 2 wide, 2 high → 12","2 layers of 6 cubes → 12","4 long, 2 wide, 3 high → 24"],"Type, 12 s","Q31. A Year 4 version of the Year 6 box volume, with the box picture that already exists. Help me: count one layer, then the layers."],
+ ["pat-symmetry","Lines of symmetry",["Which letter matches when folded down the middle? A | F | G | R → A","Which shape has a line of symmetry? (heart, a wonky shape …) → heart","Does a rectangle fold to match corner to corner? → no"],"Tap","Q10. Left out of the Year 3 and 4 plans as picture work. Letters and simple shapes keep it quick."],
+];
+const picks={}, comments={}; let db=null; const busy=new Set();
+const LABEL={yes:"Yes",no:"No",maybe:"Maybe"};
+const root=document.getElementById("rungs"), statusEl=document.getElementById("status");
+const cards={};
+function build(){
+  SKILLS.forEach(([id,name,ex,ans,note],i)=>{
+    const el=document.createElement("article"); el.className="rung";
+    const top=document.createElement("div"); top.className="top";
+    const n=document.createElement("span"); n.className="num"; n.textContent=String(i+1).padStart(2,"0");
+    const nm=document.createElement("span"); nm.className="name"; nm.textContent=name;
+    const a=document.createElement("span"); a.className="ans"; a.textContent=ans;
+    top.append(n,nm,a);
+    const exs=document.createElement("div"); exs.className="ex";
+    ex.forEach(t=>{const k=document.createElement("code"); k.textContent=t; exs.append(k)});
+    el.append(top,exs);
+    if(note){const p=document.createElement("p"); p.className="note"; p.textContent=note; el.append(p)}
+    const b=document.createElement("div"); b.className="btns";
+    const btns={};
+    ["yes","no","maybe"].forEach(v=>{
+      const bt=document.createElement("button"); bt.type="button"; bt.id=`b-${id}-${v}`; bt.dataset.v=v; bt.textContent=LABEL[v];
+      bt.addEventListener("click",()=>choose(id,v)); b.append(bt); btns[v]=bt;
+    });
+    const add=document.createElement("button"); add.type="button"; add.id=`add-${id}`; add.textContent="Add comment";
+    add.addEventListener("click",()=>{ card.open=true; update(id); card.ta.focus(); }); b.append(add);
+    el.append(b);
+    const cm=document.createElement("div"); cm.className="cmt";
+    const lb=document.createElement("label"); lb.htmlFor=`c-${id}`; lb.textContent="Your comment";
+    const ta=document.createElement("textarea"); ta.id=`c-${id}`; ta.placeholder="What would make this a yes? What should change?";
+    const row=document.createElement("div"); row.className="row";
+    const sv=document.createElement("button"); sv.type="button"; sv.id=`s-${id}`; sv.textContent="Save comment";
+    const st=document.createElement("span"); st.className="saved";
+    sv.addEventListener("click",()=>saveComment(id));
+    ta.addEventListener("input",()=>{ st.textContent = ta.value.trim()===(comments[id]||"") ? "Saved" : "Not saved yet"; });
+    row.append(sv,st); cm.append(lb,ta,row); el.append(cm);
+    const card={el,btns,add,cm,ta,sv,st,open:false};
+    cards[id]=card; root.append(el);
+  });
+}
+function update(id){
+  const c=picks[id]||"", k=cards[id];
+  k.el.dataset.c=c;
+  for(const v in k.btns){ k.btns[v].setAttribute("aria-pressed",String(c===v)); k.btns[v].disabled=!db||busy.has(id); }
+  const show = c==="maybe" || !!comments[id] || k.open;
+  k.cm.hidden=!show; k.add.hidden=show; k.add.disabled=!db;
+  k.ta.disabled=!db; k.sv.disabled=!db||busy.has(id);
+  if(document.activeElement!==k.ta && k.ta.value!==(comments[id]||"")) k.ta.value=comments[id]||"";
+  if(document.activeElement!==k.ta) k.st.textContent = comments[id] ? "Saved" : "";
+}
+function tally(){
+  const vals=SKILLS.map(s=>picks[s[0]]);
+  const cnt=v=>vals.filter(x=>x===v).length;
+  document.getElementById("t-yes").textContent=`Yes ${cnt("yes")}`;
+  document.getElementById("t-no").textContent=`No ${cnt("no")}`;
+  document.getElementById("t-maybe").textContent=`Maybe ${cnt("maybe")}`;
+  document.getElementById("t-open").textContent=`Not picked ${vals.filter(x=>!x).length}`;
+}
+function renderAll(){ SKILLS.forEach(s=>update(s[0])); tally(); }
+async function choose(id,v){
+  if(!db||busy.has(id)) return;
+  const prev=picks[id]; picks[id]=v; busy.add(id); update(id); tally();
+  try{ await db.doc(`picks/${id}`).update({choice:v,at:new Date().toISOString()}).catch(()=>db.doc(`picks/${id}`).set({choice:v,at:new Date().toISOString()})); statusEl.textContent="Saved. Claude reads these picks from here."; }
+  catch(e){ picks[id]=prev; statusEl.textContent="That pick didn't save. Try tapping it again."; }
+  finally{ busy.delete(id); update(id); tally(); }
+}
+async function saveComment(id){
+  if(!db||busy.has(id)) return;
+  const k=cards[id], text=k.ta.value.trim().slice(0,2000);
+  busy.add(id); update(id); k.st.textContent="Saving…";
+  try{
+    const ref=db.doc(`picks/${id}`);
+    const data={comment:text,commentAt:new Date().toISOString()};
+    await ref.update(data).catch(()=>ref.set({...data,...(picks[id]?{choice:picks[id]}:{})}));
+    comments[id]=text; k.st.textContent="Saved";
+    statusEl.textContent="Comment saved. Claude reads it from here.";
+  }catch(e){ k.st.textContent="Didn't save. Try again."; }
+  finally{ busy.delete(id); update(id); if(k.st.textContent==="") k.st.textContent=text?"Saved":""; }
+}
+build(); renderAll();
+(async()=>{
+  const timer=setTimeout(()=>{ if(!db) statusEl.textContent="Picks can't load here. Open this page signed in to claude.ai to choose."; },10000);
+  try{
+    const d=await claude.use("db");
+    if(!d){ clearTimeout(timer); statusEl.textContent="Picks can't load here. Open this page signed in to claude.ai to choose."; return; }
+    db=d;
+    db.collection("picks").onSnapshot(snap=>{
+      clearTimeout(timer);
+      (snap.docs||[]).forEach(doc=>{ const data=doc.data(); if(!data) return;
+        if(LABEL[data.choice]) picks[doc.id]=data.choice;
+        if(typeof data.comment==="string") comments[doc.id]=data.comment; });
+      statusEl.textContent="Tap a choice on each skill, and add a comment where you want one. Everything saves to this page.";
+      renderAll();
+    },()=>{ clearTimeout(timer); statusEl.textContent="Picks couldn't load. Reload the page to try again."; });
+    renderAll();
+  }catch(e){ clearTimeout(timer); statusEl.textContent="Picks couldn't load. Reload the page to try again."; }
+})();
+</script></body></html>
