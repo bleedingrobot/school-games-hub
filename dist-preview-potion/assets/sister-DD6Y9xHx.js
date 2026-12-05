@@ -1,0 +1,1 @@
+import{t as e}from"./seededRandom-B6UtV-W7.js";function t(t,n,r){let{min:i,max:a,avoid:o=[]}=r,s=e(n),c=[t+1,t-1,t+2,t-2];for(let e=c.length-1;e>0;e--){let t=Math.floor(s()*(e+1));[c[e],c[t]]=[c[t],c[e]]}for(let e of c)if(Number.isInteger(e)&&e!==t&&e>=i&&e<=a&&!o.includes(e))return e;return null}export{t};

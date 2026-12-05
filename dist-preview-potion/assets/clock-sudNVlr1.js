@@ -1,0 +1,1 @@
+var e=new Intl.DateTimeFormat(`en-CA`,{timeZone:`Pacific/Auckland`,year:`numeric`,month:`2-digit`,day:`2-digit`});function t(t){let[n,r,i]=e.format(new Date(t)).split(`-`).map(Number);return Math.round(Date.UTC(n,r-1,i)/864e5)}export{t};

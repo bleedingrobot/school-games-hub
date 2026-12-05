@@ -1,0 +1,1 @@
+var e=[`fade`,`always`,`off`],t=(e,t,n)=>t===`always`?n.always:t===`off`?n.off:e,n={good:8,hard:4,goodToFade:2};export{n,t as r,e as t};

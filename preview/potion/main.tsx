@@ -30,6 +30,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
             <button type="button" onClick={() => { trial.tools.special('crazy'); h.reload(); }}>Crazy bubble</button>
             <button type="button" onClick={() => { trial.tools.special('lucky'); h.reload(); }}>Lucky bubble</button>
             <button type="button" onClick={() => { trial.tools.special('rush'); h.reload(); }}>Rush bubble</button>
+            <button type="button" onClick={() => { trial.tools.special('fast'); h.reload(); }}>Fast fingers bubble</button>
             <button type="button" onClick={() => { trial.tools.streak(); h.reload(); }}>Streak of 4</button>
             <label>Rare bubble <select onChange={(e) => { if (e.target.value) { const [t, sh] = e.target.value.split(':'); trial.tools.rare(Number(t), sh === 's'); h.reload(); } e.target.value = ''; }} defaultValue="">
               <option value="">pick…</option>

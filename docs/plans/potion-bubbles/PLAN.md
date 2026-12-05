@@ -80,3 +80,11 @@ From a brainstorm of ten ideas, James picked these five. No migration: all of it
 - **Effects strip** (crazy, rush, lucky, streak) moved out of the cauldron zone to a small strip under the top buttons, so it
   never covers the bubbles.
 - Bella on a crazy pop: "Crazy bubbles! Rare bubbles are twice as likely now!"
+
+## Fast fingers bubble (James, 6 Dec 2026 NZ)
+
+"Fast fingers bubble, last 30 seconds, pop as many bubbles as you can and get paid for them all at the end with one question. Normal bubbles one tap to pop, special bubbles 5 taps."
+
+- Special kind `fast` (FAST_ODDS 30, about every 5 minutes), pink 👆 bubble, one tap to start. `fastAt` pop; server keeps `fast: { until }` (game time) and `fastTaken`.
+- For FAST_SECONDS (30): ordinary bubbles pop with one tap and are counted in the browser (no question each, at least 3 lots drawn); crazy/lucky/rush/streak/rare bubbles need FAST_TAPS (5) taps and do their usual thing. A rare one is sent as `catchAt`: into the Bubble Book now, queued for the end question. Wizard bubble, burst and call wait.
+- Time up: the browser opens a question with `fastBubbles`; the server caps it at FAST_MAX (120) and a right answer pays FAST_EACH (1) s of full-speed coins per bubble plus every caught rare's prize. A miss pays none of it. The count is the browser's word, so the cap is the guard: at most 120 s of coins every ~5 minutes, and only with a right answer.

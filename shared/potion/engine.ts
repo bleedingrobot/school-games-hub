@@ -30,6 +30,9 @@ import {
   ALL_BUBBLES,
   LUCKY_ODDS,
   RUSH_ODDS,
+  FAST_ODDS,
+  FAST_EACH,
+  FAST_MAX,
   RUSH_SECONDS,
   RUSH_TIMES,
   SEASONAL_BUBBLES,
@@ -640,6 +643,10 @@ const secondsPrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, seconds:
 export const streakPrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, size: number): number =>
   secondsPrize(shop, Math.min(STREAK_MAX, Math.max(0, size)) * STREAK_SECONDS);
 
+/** Fast fingers: the coins for this many ordinary bubbles popped (at most FAST_MAX count). */
+export const fastPrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, bubbles: number): number =>
+  secondsPrize(shop, Math.min(FAST_MAX, Math.max(0, Math.floor(bubbles))) * FAST_EACH);
+
 /** Coins straight into the shop (a streak bubble's or a lucky answer's prize). */
 export function addCoins(shop: Shop, coins: number): Shop {
   const next = { ...shop, owned: [...shop.owned] };
@@ -762,9 +769,9 @@ export function rareSchedule(seed: string, from: number, to: number, taken: numb
 /** Which crazy-bubble chance a time (ms) falls in (one each RARE_EVERY seconds; crazy spells don't speed these up). */
 export const crazyChance = (ms: number): number => Math.floor(ms / (RARE_EVERY * 1000));
 
-/** The special bubbles popped with no question: crazy (more bubbles), lucky (answers pay double) and rush (makers x3). */
-export type Special = 'crazy' | 'lucky' | 'rush';
-const SPECIAL_ODDS: Record<Special, number> = { crazy: CRAZY_ODDS, lucky: LUCKY_ODDS, rush: RUSH_ODDS };
+/** The special bubbles popped with no question: crazy (more bubbles), lucky (answers pay double), rush (makers x3) and fast (fast fingers). */
+export type Special = 'crazy' | 'lucky' | 'rush' | 'fast';
+const SPECIAL_ODDS: Record<Special, number> = { crazy: CRAZY_ODDS, lucky: LUCKY_ODDS, rush: RUSH_ODDS, fast: FAST_ODDS };
 
 /** Does a special bubble of this kind float up at chance `k` (one each RARE_EVERY seconds) for this pupil's secret? */
 export const specialAt = (seed: string, kind: Special, k: number, boost = 1): boolean => !!seed && drawFrom(`${seed}:${kind}:${k}`) < boost / SPECIAL_ODDS[kind];
