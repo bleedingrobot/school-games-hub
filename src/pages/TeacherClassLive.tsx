@@ -3,6 +3,7 @@
  * game (James, 24 Nov 2026): Star Web, Serpent Chain, Mystery Mural and Class Showdown share one picker; Showdown's own
  * projector takes over once one of its arenas is opened, and goes back to the picker when it is done.
  */
+import { useKeepAwake } from '../lib/keepAwake';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Projector } from '../games/classlive/Projector';
@@ -16,6 +17,7 @@ import { useTeacherClass } from '../teacher/TeacherClass';
 const TeacherShowdown = lazy(() => import('./TeacherShowdown').then((m) => ({ default: m.TeacherShowdown })));
 
 export function TeacherClassLive() {
+  useKeepAwake();
   const { classId, current } = useTeacherClass();
   const sound = useMemo(() => makeClassLiveSound(), []);
   const [params] = useSearchParams();

@@ -2,6 +2,7 @@
  * Century Club (docs/plans/ladder-100/PLAN.md): 100 maths ladder questions a day, no fluff. Pick Speed or Chill and think,
  * then My step, Past steps or Learn something new; sets of 10 until the ring is full.
  */
+import { useKeepAwake } from '../lib/keepAwake';
 import { forgetTrainingLock } from '../data/trainingLockMemory';
 import { resetCenturyDays } from './unlocks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -58,6 +59,7 @@ const LIVE: CenturyBackend = {
 };
 
 export default function CenturyPage({ backend = LIVE }: { backend?: CenturyBackend }) {
+  useKeepAwake();
   const { soundOn } = useSound();
   const [me, setMe] = useState<MyCentury | null>(null);
   const [view, setView] = useState<CenturyView | null>(null);

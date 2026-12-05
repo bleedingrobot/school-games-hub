@@ -2,6 +2,7 @@
  * Basic facts training in the hub: the same screens as the preview (src/training/), with the
  * student's records saved to the database. Students and teachers (teachers have their own practice records); signed in is already checked by the router.
  */
+import { useKeepAwake } from '../lib/keepAwake';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { SUBITISING_CONFIG } from '../../shared/subitising/config';
@@ -25,6 +26,7 @@ import { TrainingApp } from '../training/TrainingApp';
 const FLUSH_EVERY = 8;
 
 export default function TrainingPage() {
+  useKeepAwake();
   const { profile } = useAuth();
   if (!profile) return null;
   return <StudentTraining player={profile.id} role={profile.role} />;

@@ -1,3 +1,4 @@
+import { useKeepAwake } from '../lib/keepAwake';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { prettyCode } from '../../shared/multiplayer';
@@ -15,6 +16,7 @@ const DEFAULT_POWERS: PowerId[] = ['body-swap', 'freeze-ray', 'board-wipe'];
 
 /** /power-game/<id>: a Power Clash game with a classmate, from the waiting room to the final score. */
 export function PowerGamePage() {
+  useKeepAwake();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const loaded = usePowerGame(id);

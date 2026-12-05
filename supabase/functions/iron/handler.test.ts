@@ -66,7 +66,8 @@ it('asks and marks a question from every skill on the maths ladder', async () =>
     const marked = await post(handler, 'ana', { action: 'answer', seed, slot: 0, answer: answerOf(db, 'ana', seed, 0), ms: 1000 });
     expect([marked.status, marked.body.right], skill.id).toEqual([200, true]);
   }
-});
+  // One full race start per ladder skill: the ladder keeps growing (PAT skills, 5 Dec 2026), so this needs more than 20 s on CI.
+}, 60_000);
 
 it('marks crates once, replays the race with its weapons, refuses other pupils’ races and a 9th race today', async () => {
   const db = memoryServices({ now: () => Date.UTC(2026, 11, 2, 0) });

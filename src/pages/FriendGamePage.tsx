@@ -1,3 +1,4 @@
+import { useKeepAwake } from '../lib/keepAwake';
 import { Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { colourName, prettyCode } from '../../shared/multiplayer';
@@ -6,6 +7,7 @@ import { useFriendGame, type FriendSession } from '../multiplayer/useFriendGame'
 
 /** /play/<game id>: a game against another student, from waiting for them to the result. */
 export function FriendGamePage() {
+  useKeepAwake();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const loaded = useFriendGame(id);
