@@ -1202,6 +1202,10 @@
 .qp__cell--box { fill: color-mix(in srgb, currentColor 5%, #fff); stroke-width: 2; }
 .qp__cell--head { fill: color-mix(in srgb, currentColor 14%, #fff); stroke-width: 2; }
 .qp__cell--a { fill: #93c5fd; }
+.qp__facing-on {
+  fill: #2563eb;
+  font-weight: 900;
+}
 .qp__holder {
   fill: #fef3c7;
   stroke: #92400e;

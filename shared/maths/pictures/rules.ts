@@ -906,6 +906,15 @@ const storyGroups: PictureRule = (q) => {
   return rows >= 2 && rows <= 10 && cols >= 2 && cols <= 10 ? { kind: 'array', rows, cols, groups: true } : null;
 };
 
+/** "You face the gym. Turn left, then turn right." and "You face north. Turn right.": you from above, facing the start. */
+const facing: PictureRule = (q) => {
+  if (q.parts.length !== 4 || q.parts[2] !== 'Now you face') return null;
+  const place = /^You face the (\w+)$/.exec(q.parts[0]);
+  if (place) return { kind: 'facing', points: [`the ${place[1]}`, 'your right', 'behind you', 'your left'], start: 0 };
+  const way = /^You face (north|east|south|west)$/.exec(q.parts[0]);
+  return way ? { kind: 'facing', points: ['north', 'east', 'south', 'west'], start: ['north', 'east', 'south', 'west'].indexOf(way[1]) } : null;
+};
+
 const between: PictureRule = (q) => {
   const m = /^Which number is between (\d+) and (\d+)\?$/.exec(q.prompt ?? '');
   return m ? betweenLine(Number(m[1]), Number(m[2])) : null;
@@ -913,6 +922,7 @@ const between: PictureRule = (q) => {
 
 export const PICTURE_RULES: PictureRule[] = [
   between,
+  facing,
   storyGroups,
   money,
   thing,

@@ -215,7 +215,7 @@ const turnsHelp: Helper = (q) => {
       'Two quarter turns',
       ['Each turn left or right is a quarter turn. Right is clockwise, left is anticlockwise.', away ? `Two turns the same way make a half turn: you face the opposite way to the ${place[1]}.` : `A turn ${t[1]} and then a turn ${t[2]} cancel out: you end where you began.`, `You started facing the ${place[1]}. Which way do you face now? ?`],
       [away ? 'Two quarter turns the same way make a half turn.' : 'Right then left (or left then right) is back to the start.', answerLine(right)],
-      away ? { kind: 'turn', points: [place[1], 'right', 'away', 'left'], start: 0, steps: t[1] === 'right' ? 2 : -2 } : undefined,
+      { kind: 'turn', points: [`the ${place[1]}`, 'right', 'behind', 'left'], start: 0, steps: 0, moves: [t[1] === 'right' ? 1 : -1, t[2] === 'right' ? 1 : -1] },
     );
   }
   return null;

@@ -26,6 +26,11 @@ export type Picture =
    * A number line from `from` to `to` with a tick every `step`; ticks in `labels` get their number. `marks` are points on
    * the line with a short label ('8253', '−3', ''). `words` labels ticks with words instead (chance: impossible…certain).
    */
+  /**
+   * You, seen from above, in the middle, facing `points[start]`; the other points round you, clockwise from the top
+   * (James, 5 Dec 2026: the left/right turn questions were "super confusing for kids, it needs a picture").
+   */
+  | { kind: 'facing'; points: string[]; start: number }
   | { kind: 'number-line'; from: number; to: number; step: number; labels: number[]; marks?: { at: number; label: string }[]; words?: { at: number; label: string }[] }
   /**
    * A hundred square with the first `shaded` squares shaded (row by row). `quarters` (25 or 75 shaded) draws thick lines
