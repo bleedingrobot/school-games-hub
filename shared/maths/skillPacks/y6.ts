@@ -22,6 +22,10 @@ import { Y1_NUMBER_FAMILIES, Y1_NUMBER_LADDER, Y1_NUMBER_SKILL_KEYS, Y1_NUMBER_S
 import { Y1_OTHER_FAMILIES, Y1_OTHER_LADDER, Y1_OTHER_SKILL_KEYS, Y1_OTHER_SLOW_KEYS } from './y1Other';
 import { Y3_NUMBER_FAMILIES, Y3_NUMBER_LADDER, Y3_NUMBER_SKILL_KEYS, Y3_NUMBER_SLOW_KEYS } from './y3Number';
 import { Y4_MEASURE_FAMILIES, Y4_MEASURE_LADDER, Y4_MEASURE_SKILL_KEYS, Y4_MEASURE_SLOW_KEYS } from './y4Measure';
+import { PAT_NUMBER_FAMILIES, PAT_NUMBER_LADDER, PAT_NUMBER_SKILL_KEYS, PAT_NUMBER_SLOW_KEYS } from './patNumber';
+import { PAT_FACTS_FAMILIES, PAT_FACTS_LADDER, PAT_FACTS_SKILL_KEYS, PAT_FACTS_SLOW_KEYS } from './patFacts';
+import { PAT_PICTURE_FAMILIES, PAT_PICTURE_LADDER, PAT_PICTURE_SKILL_KEYS, PAT_PICTURE_SLOW_KEYS } from './patPicture';
+import { PAT_DATA_FAMILIES, PAT_DATA_LADDER, PAT_DATA_SKILL_KEYS, PAT_DATA_SLOW_KEYS } from './patData';
 
 export type { Y6Row } from './y6Row';
 
@@ -49,6 +53,11 @@ const CARDS: { families: Record<string, Family>; keys: Record<string, readonly s
   // Year 3 cards (docs/plans/ladder-y3/PLAN.md, James's picks 4 Dec 2026): rows carry `year: 3`.
   { families: Y3_NUMBER_FAMILIES, keys: Y3_NUMBER_SKILL_KEYS, slow: Y3_NUMBER_SLOW_KEYS, ladder: Y3_NUMBER_LADDER },
   { families: Y3_MEASURE_FAMILIES, keys: Y3_MEASURE_SKILL_KEYS, slow: Y3_MEASURE_SLOW_KEYS, ladder: Y3_MEASURE_LADDER },
+  // PAT Maths gap skills (docs/plans/ladder-pat/PLAN.md, James's picks 5 Dec 2026 NZ).
+  { families: PAT_NUMBER_FAMILIES, keys: PAT_NUMBER_SKILL_KEYS, slow: PAT_NUMBER_SLOW_KEYS, ladder: PAT_NUMBER_LADDER },
+  { families: PAT_FACTS_FAMILIES, keys: PAT_FACTS_SKILL_KEYS, slow: PAT_FACTS_SLOW_KEYS, ladder: PAT_FACTS_LADDER },
+  { families: PAT_PICTURE_FAMILIES, keys: PAT_PICTURE_SKILL_KEYS, slow: PAT_PICTURE_SLOW_KEYS, ladder: PAT_PICTURE_LADDER },
+  { families: PAT_DATA_FAMILIES, keys: PAT_DATA_SKILL_KEYS, slow: PAT_DATA_SLOW_KEYS, ladder: PAT_DATA_LADDER },
 ];
 
 export const Y6_FAMILIES: Record<string, Family> = Object.assign({}, ...CARDS.map((c) => c.families));
