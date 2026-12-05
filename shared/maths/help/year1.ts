@@ -186,8 +186,14 @@ const oclock: Helper = (q) => {
 const REO = ['tahi', 'rua', 'toru', 'whā', 'rima', 'ono', 'whitu', 'waru', 'iwa'];
 const COUNT = 'tahi, rua, toru, whā, rima, ono, whitu, waru, iwa';
 
+/** Every te reo card carries the 1 to 10 table to look words up (James, 5 Dec 2026: "show the te reo in a table"). */
+const teReo: Helper = (q, ctx) => {
+  const c = teReoCard(q, ctx);
+  return c ? { ...c, material: { kind: 'reo-table' } } : null;
+};
+
 /** "tekau mā waru = ?" (read it) and "13 in te reo is ?" (say it). */
-const teReo: Helper = (q) => {
+const teReoCard: Helper = (q) => {
   const p = q.parts;
   if (p.length === 3 && p[1] === '=' && p[2] === '?' && /^[a-zā ]+$/.test(p[0])) {
     const w = p[0].split(' ');

@@ -99,6 +99,8 @@ export type Material =
   /** A factor tree from `n` down to its primes (circled). */
   | { kind: 'tree'; n: number }
   /** One of the question pictures (a number line for estimating). */
+  /** The te reo numbers 1 to 10 as a look-up table, number beside word (James, 5 Dec 2026). */
+  | { kind: 'reo-table' }
   | { kind: 'picture'; picture: Picture };
 
 export type MaterialKind = Material['kind'];
