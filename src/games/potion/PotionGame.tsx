@@ -58,7 +58,7 @@ import { useSound } from '../../sound';
 import { speak } from '../../speech';
 import { playSound } from '../sounds';
 import { useCenturyDays } from '../../century/unlocks';
-import { frontBack, GOLD_CAULDRON, TOWER_BACK, TOWER_BACK_SMALL, MakerArt, MoonstoneArt, PipArt } from './art';
+import { frontBack, gameArt, petArt, GOLD_CAULDRON, TOWER_BACK, TOWER_BACK_SMALL, MakerArt, MoonstoneArt, PipArt } from './art';
 import { canDecorate, DecoratePanel, RoomDecor } from './Decorate';
 import { BubbleBook, BubbleFound, RareBubbleButton } from './Bubbles';
 import { PotionError, type ActReply, type BubblePop, type PotionBackend, type ShopView } from './backend';
@@ -757,10 +757,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             {/* Game bubbles (James's Yes votes, 6 Dec 2026 NZ): one game at a time, never during fast fingers. */}
             {!dayFull && !fastOn && !view.game && GAME_BUBBLES.flatMap((g) => (g.id === 'egg' && eggToday ? [] : floating(view.games?.[g.id]).filter((at) => !popped(`game${g.id}`, at)).map((at) => (
               <button
-                key={`game-${g.id}-${at}`} type="button" className={`ps-bubble ps-bubble--special ps-bubble--game ps-bubble--game-${g.id}`} style={{ animationDuration: `${bubbleStay(view.shop)}s`, animationDelay: `${-(gnow - at) / 1000}s` }}
+                key={`game-${g.id}-${at}`} type="button" className={`ps-bubble ps-bubble--special ps-bubble--game ps-bubble--game-${g.id}${gameArt(g.id) ? ' ps-bubble--painted' : ''}`} style={{ animationDuration: `${bubbleStay(view.shop)}s`, animationDelay: `${-(gnow - at) / 1000}s` }}
                 onClick={tapOr(`game${g.id}${at}`, () => popGame(g.id, at))} data-taps={tapsLeft(`game${g.id}${at}`) || undefined} disabled={asking} aria-label={g.id === 'egg' ? 'A Dragon egg bubble! Pop it and the egg lands in your nest' : `A ${g.name} bubble! Pop it to play`}
               >
-                <span aria-hidden="true">{g.emoji}</span>
+                {gameArt(g.id) ? <img className="ps-bubble__art" src={gameArt(g.id)} alt="" draggable={false} /> : <span aria-hidden="true">{g.emoji}</span>}
               </button>
             ))))}
             {!dayFull && floating(view.crazies).filter((at) => !popped('crazyAt', at)).map((at) => (
@@ -822,7 +822,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                   {(view.lucky ?? 0) > 0 && <p className="ps-crazybadge ps-crazybadge--lucky">🍀 Lucky ×2 · {view.lucky} left</p>}
                   {(view.streak ?? 0) >= 2 && <p className="ps-crazybadge ps-crazybadge--streak">🔥 {view.streak} in a row</p>}
                   {eggToday && <p className="ps-crazybadge ps-crazybadge--egg">🥚 Egg {view.shop.egg!.warm}/{EGG_WARMTH} warm</p>}
-                  {petsOwned.length > 0 && <p className="ps-crazybadge ps-crazybadge--pets" title={petsOwned.map((p) => p.name).join(', ')}>{petsOwned.map((p) => p.emoji).join('')} +{Math.round(petsOwned.length * PET_BONUS * 100)}%</p>}
+                  {petsOwned.length > 0 && <p className="ps-crazybadge ps-crazybadge--pets" title={petsOwned.map((p) => p.name).join(', ')}>{petsOwned.map((p) => (petArt(p.id) ? <img key={p.id} className="ps-pet" src={petArt(p.id)} alt={p.name} /> : p.emoji))} +{Math.round(petsOwned.length * PET_BONUS * 100)}%</p>}
                 </div>
               )}
               {!dayFull && burstOwned && (

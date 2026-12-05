@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAME_BUBBLES, RIVAL_SECONDS, RIVAL_TIMES, type GameBubble } from '../../../shared/potion/config';
 import { coinWords, gamePrize, type Shop } from '../../../shared/potion/engine';
+import { gameArt } from './art';
 
 type Kind = GameBubble['id'];
 const rnd = (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1));
@@ -243,6 +244,7 @@ function Rival({ finish }: GameProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- one clock per game
   return (
     <>
+      {gameArt('grizzle') && <img className="pg-grizzle" src={gameArt('grizzle')} alt="Madam Grizzle" />}
       <p className="pg-note">🧹 Madam Grizzle bets she can brew faster than you! Answer {RIVAL_N} before her potion is done to win her secret ingredient.</p>
       <div className="pg-race">
         <span>You {'🧪'.repeat(right)}{'⚪'.repeat(RIVAL_N - right)}</span>
@@ -298,7 +300,7 @@ export function GameBox({ kind, shop, onDone }: { kind: Kind; shop: Shop; onDone
     <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-labelledby="pg-h">
       <section className="ps-decorate pg-box" data-game={kind}>
         <header className="ps-decorate__top">
-          <h2 id="pg-h" className="ps-h2">{g.emoji} {g.name}</h2>
+          <h2 id="pg-h" className="ps-h2">{gameArt(kind) ? <img className="pg-icon" src={gameArt(kind)} alt="" /> : g.emoji} {g.name}</h2>
         </header>
         {!end && Game && <Game shop={shop} finish={(score, line) => setEnd((e) => e ?? { score, line })} />}
         {end && (
