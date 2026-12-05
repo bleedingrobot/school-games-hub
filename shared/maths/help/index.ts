@@ -16,6 +16,7 @@ import { PAT_PICTURE_HELPERS } from './patPicture';
 import { PAT_DATA_HELPERS } from './patData';
 import { pictureFor } from '../pictures';
 import { sum } from './read';
+import { answerLine } from './showMe';
 import { pictureCard, SAME_AS_PICTURE } from './picture';
 import { materialFor } from './materials';
 import type { HelpCard, HelpContext, HelpQuestion, Helper } from './types';
@@ -85,8 +86,39 @@ export function helpCardsFor(q: HelpQuestion, ctx: HelpContext = {}): HelpCard[]
   // The same idea twice is left out: the thermometer card and the number-line card, the ladder and the units card.
   const repeats = (fromPicture?.kind === 'thermometer' && topic?.kind === 'negatives') || (fromPicture?.kind === 'ladder' && topic?.kind === 'units');
   if (topic && !repeats && !(fromPicture && (SAME_AS_PICTURE.has(topic.title) || topic.title === fromPicture.title))) cards.push(...withAlso(topic));
+  // Adding past a hundred: also make the hundred first (James, 5 Dec 2026: "skipping a number to make 100 then adding the
+  // rest"), after the topic card.
+  const bridge = makeHundredCard(q);
+  if (bridge && !cards.some((c) => c.kind === 'make-100')) cards.splice(Math.min(cards.length, fromPicture ? 2 : 1), 0, bridge);
   if (counting && counting.steps.length) cards.push(tidy(counting));
   return withMaterial(q, cards);
+}
+
+/**
+ * "40 + 80 = ?", "275 + 38 = ?": jump from the bigger number to the next hundred, then add what is left, with the two jumps
+ * on a number line. Never the answer: the last jump lands on "?".
+ */
+export function makeHundredCard(q: HelpQuestion): HelpCard | null {
+  const s = sum(q);
+  if (!s || s.op !== '+' || s.c !== null || s.a === null || s.b === null || !q.parts.includes('?')) return null;
+  const [big, small] = s.a >= s.b ? [s.a, s.b] : [s.b, s.a];
+  if (![big, small].every((v) => Number.isInteger(v) && v > 0) || big % 100 === 0 || small % 100 === 0 || big + small > 1000) return null;
+  const hundred = Math.ceil(big / 100) * 100;
+  const need = hundred - big;
+  const rest = small - need;
+  if (rest <= 0) return null;
+  const total = big + small;
+  return {
+    kind: 'make-100',
+    title: `Make ${hundred} first`,
+    steps: [
+      `Start at ${big}. ${big} + ${need} = ${hundred}.`,
+      `Take the ${need} out of ${small}: ${small} − ${need} = ${rest} left to add.`,
+      `${hundred} + ${rest} = ?`,
+    ],
+    show: [`${big} + ${need} = ${hundred}, then ${hundred} + ${rest} = ${total}.`, answerLine(total)],
+    material: { kind: 'jumps', points: [{ at: big, label: String(big) }, { at: hundred, label: String(hundred) }, { at: total, label: '?' }], jumps: [{ from: big, to: hundred, label: `+${need}` }, { from: hundred, to: total, label: `+${rest}` }] },
+  };
 }
 
 /**
