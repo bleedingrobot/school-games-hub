@@ -411,6 +411,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 
   const moveIn = (action: ShopAction, id: string) => {
     if (!shop || !applyActions(shop, [action]).done) return;
+    // The Ladder Tower look covers every shop front: moving into a front takes it off, or the new front never shows
+    // (James, 6 Dec 2026 NZ: "buying shop fronts is not working").
+    if (looks.worn(TOWER)) looks.toggle(TOWER);
     buy(action);
     playSound('win');
     setMovingIn((n) => n + 1);

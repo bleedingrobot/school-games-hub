@@ -161,7 +161,7 @@ export function parseShop(raw: unknown, at: number): Shop {
     crystals: MAKERS.map((_, i) => whole((Array.isArray(r.crystals) ? r.crystals : [])[i], CRYSTAL_AT.length)),
     magic: finite(r.magic),
     slowUsed: Math.min(SLOW_CAP, finite(r.slowUsed, 0)),
-    stones: whole(r.stones, 1_000_000),
+    stones: whole(r.stones, MAX_STONES),
     ...decorOf(r),
     shops: whole(r.shops, 100_000),
     kinds: whole(r.kinds, MAKERS.length),
@@ -196,13 +196,16 @@ const DECOR_IDS = new Set(DECOR.map((d) => d.id));
 const FRONT_IDS = new Set(FRONTS.map((f) => f.id));
 
 /** A saved shop's decorations, read safely: known ids only, no repeats, hidden only if owned, never more spent than earned. */
+/** The most moonstones a saved shop keeps (was 1 million, too few once prices reached 5 million in all, 6 Dec 2026). */
+const MAX_STONES = 1_000_000_000;
+
 function decorOf(r: Record<string, unknown>): Pick<Shop, 'spent' | 'decor' | 'hidden' | 'fronts' | 'front'> {
   const ids = (v: unknown, known: Set<string>) => [...new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && known.has(x)) : [])];
   const decor = ids(r.decor, DECOR_IDS);
   const fronts = ids(r.fronts, FRONT_IDS).filter((id) => id !== 'workshop');
   const front = typeof r.front === 'string' && fronts.includes(r.front) ? r.front : 'workshop';
-  const stones = whole(r.stones, 1_000_000);
-  return { spent: Math.min(stones, whole(r.spent, 1_000_000)), decor, hidden: ids(r.hidden, DECOR_IDS).filter((id) => decor.includes(id)), fronts, front };
+  const stones = whole(r.stones, MAX_STONES);
+  return { spent: Math.min(stones, whole(r.spent, MAX_STONES)), decor, hidden: ids(r.hidden, DECOR_IDS).filter((id) => decor.includes(id)), fronts, front };
 }
 
 /** Moonstones the pupil can spend now: earned minus spent. Spending never changes speed. */
