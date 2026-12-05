@@ -43,6 +43,7 @@ const SAMPLES: Spec[] = [
   { kind: 'scale', tool: 'ruler', from: 2, to: 7, thing: 'pencil' },
   { kind: 'scale', tool: 'ruler', from: 0, to: 6.5, thing: 'bar' },
   { kind: 'scale', tool: 'jug', max: 200, step: 10, label: 50, level: 70 },
+  { kind: 'bag', items: [{ colour: 'red', n: 2 }, { colour: 'blue', n: 5 }, { colour: 'yellow', n: 1 }, { colour: 'purple', n: 3 }] },
   { kind: 'scale', tool: 'jug', max: 500, step: 50, label: 100, level: 350 },
 ];
 

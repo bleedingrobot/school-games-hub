@@ -3,7 +3,8 @@
  * text already says everything in the picture. A '?' label is drawn highlighted, as the thing being asked.
  */
 import type { ReactNode } from 'react';
-import type { Figure as FigureSpec, GraphFigure as GraphSpec, ScaleFigure as ScaleSpec, SpinnerColour } from '../../shared/maths/figure';
+import type { BagFigure as BagSpec, BagColour, Figure as FigureSpec, GraphFigure as GraphSpec, ScaleFigure as ScaleSpec, SpinnerColour } from '../../shared/maths/figure';
+import { BAG_SHAPES } from '../../shared/maths/figure';
 
 const W = 240;
 const H = 150;
@@ -564,6 +565,7 @@ function Body({ f }: { f: FigureSpec }) {
     }
     case 'graph':
     case 'scale':
+    case 'bag':
       return null; // Drawn bigger, in their own pictures (GraphFigure, ScaleFigure).
   }
 }
@@ -678,6 +680,7 @@ export function Figure({ figure }: { figure: FigureSpec }) {
   if (figure.kind === 'grid') return <GridFigure f={figure} />;
   if (figure.kind === 'graph') return <GraphFigure f={figure} />;
   if (figure.kind === 'scale') return <ScaleFigure f={figure} />;
+  if (figure.kind === 'bag') return <BagFigure f={figure} />;
   return (
     <svg className="question__figure" viewBox={`0 0 ${W} ${H}`} role="presentation" aria-hidden="true" focusable="false">
       <Body f={figure} />
@@ -908,6 +911,55 @@ function ScaleFigure({ f }: { f: ScaleSpec }) {
         );
       })}
       <text x={left - 8} y={10} textAnchor="end" dominantBaseline="central" className="fig__num fig__num--grid">mL</text>
+    </Wide>
+  );
+}
+
+const BAG_FILL: Record<BagColour, string> = { red: '#ef4444', blue: '#3b82f6', green: '#22c55e', yellow: '#facc15', purple: '#a855f7' };
+
+/** One counter at (x, y), about 22 px across, in its colour's own shape (square, diamond, circle, star, heart). */
+function Counter({ colour, x, y }: { colour: BagColour; x: number; y: number }) {
+  const look = { fill: BAG_FILL[colour], stroke: '#1f2937', strokeWidth: 1.5 };
+  switch (BAG_SHAPES[colour][0]) {
+    case 'square':
+      return <rect x={x - 9} y={y - 9} width={18} height={18} rx={2} {...look} />;
+    case 'diamond':
+      return <path d={`M${x} ${y - 11}L${x + 11} ${y}L${x} ${y + 11}L${x - 11} ${y}Z`} {...look} />;
+    case 'circle':
+      return <circle cx={x} cy={y} r={10} {...look} />;
+    case 'star': {
+      const pts = Array.from({ length: 10 }, (_, i) => {
+        const r = i % 2 ? 5 : 12;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`;
+      });
+      return <polygon points={pts.join(' ')} {...look} />;
+    }
+    case 'heart':
+      return <path d={`M${x} ${y + 10}C${x - 14} ${y} ${x - 10} ${y - 12} ${x} ${y - 5}C${x + 10} ${y - 12} ${x + 14} ${y} ${x} ${y + 10}Z`} {...look} />;
+  }
+}
+
+/** PAT chance: a bag with every counter in it, grouped by colour, and a key of shape, count and colour name under it. */
+function BagFigure({ f }: { f: BagSpec }) {
+  const all = f.items.flatMap((it) => Array.from({ length: it.n }, () => it.colour));
+  const per = 6;
+  const rows = Math.ceil(all.length / per);
+  const top = 30;
+  const bottom = top + 22 + rows * 28;
+  const keyY = bottom + 30;
+  const step = 300 / f.items.length;
+  return (
+    <Wide w={320} h={keyY + 40}>
+      <path d={`M60 ${top}Q42 ${bottom} 90 ${bottom + 6}H230Q278 ${bottom} 260 ${top}Z`} className="fig__shape" />
+      <path d={`M60 ${top}Q160 ${top - 18} 260 ${top}`} fill="none" className="fig__line" />
+      {all.map((c, i) => <Counter key={i} colour={c} x={95 + (i % per) * 26} y={top + 26 + Math.floor(i / per) * 28} />)}
+      {f.items.map((it, i) => (
+        <g key={it.colour}>
+          <Counter colour={it.colour} x={10 + (i + 0.5) * step} y={keyY - 5} />
+          <text x={10 + (i + 0.5) * step} y={keyY + 26} className="fig__label" textAnchor="middle">{`${it.n} ${it.colour}`}</text>
+        </g>
+      ))}
     </Wide>
   );
 }

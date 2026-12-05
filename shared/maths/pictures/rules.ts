@@ -863,8 +863,17 @@ const equalGroups: PictureRule = (q) => {
 };
 
 /** "3 plates of 6" / "4 rows of 5" with "Which number sentence matches?" (PAT groups-sentence): the groups as rows of dots, each ringed. */
+/** "100 beads, 5 by 7 showing = ?" and "100 beads, 30 showing = ?": the frame with that block showing and the rest covered. */
+const beadFrame: PictureRule = (q) => {
+  if (q.parts.length !== 3 || q.parts[1] !== '=' || q.parts[2] !== '?') return null;
+  const block = /^100 beads, (\d) by (\d) showing$/.exec(q.parts[0]);
+  if (block) return { kind: 'bead-frame', rows: Number(block[1]), cols: Number(block[2]) };
+  const tens = /^100 beads, (\d)0 showing$/.exec(q.parts[0]);
+  return tens && tens[1] !== '0' ? { kind: 'bead-frame', rows: Number(tens[1]), cols: 10 } : null;
+};
+
 const groupsSentence: PictureRule = (q) => {
-  if (q.parts.length !== 3 || q.parts[1] !== '=' || q.parts[2] !== '?' || !/number sentence/i.test(q.prompt ?? '')) return null;
+  if (q.parts.length !== 3 || q.parts[1] !== 'is the same as' || q.parts[2] !== '?' || !/number sentence/i.test(q.prompt ?? '')) return null;
   const m = /^(\d+) (?:plates|bags|boxes|trays|rows|shelves|baskets|tubs) of (\d+)$/.exec(q.parts[0]);
   if (!m) return null;
   const rows = Number(m[1]);
@@ -879,6 +888,7 @@ export const PICTURE_RULES: PictureRule[] = [
   areaSquares,
   equalGroups,
   groupsSentence,
+  beadFrame,
   angleSize,
   compass,
   axisGrid,

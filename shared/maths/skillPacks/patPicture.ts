@@ -12,7 +12,7 @@
  *   likely-y4       lik4:least  lik4:most  lik4:word
  */
 import { int, isInt, type Family } from '../banded';
-import type { Figure } from '../figure';
+import { bagLabel, type BagColour, type BagFigure, type Figure } from '../figure';
 import { oneKey, withMistakes } from './generatedKit';
 import { frac, goodPick, pick, rollPick } from './pickKit';
 import type { Y6Row } from './y6Row';
@@ -559,10 +559,11 @@ const symFamilies = [letter, mirror];
 // ---------------------------------------------------------------- likely-y4: most and least likely
 
 const LK_TAGS = ['MS.Y5.PRO.EP.P2'];
-const BAG_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'] as const;
+/** Five colours, each with its own shape in the picture and on the choices (colour-blind safe, James 5 Dec 2026). */
+const BAG_COLOURS: readonly BagColour[] = ['red', 'blue', 'green', 'yellow', 'purple'];
 
 /** Four colours with four different counts, in the order the bag lists them. */
-const goodBag = (from: number, counts: number[]) => isInt(from, 0, 5) && counts.length === 4 && counts.every((c) => isInt(c, 1, 8)) && new Set(counts).size === 4 && counts.reduce((a, b) => a + b, 0) <= 14;
+const goodBag = (from: number, counts: number[]) => isInt(from, 0, 4) && counts.length === 4 && counts.every((c) => isInt(c, 1, 8)) && new Set(counts).size === 4 && counts.reduce((a, b) => a + b, 0) <= 14;
 
 function bagFamily(key: string, least: boolean): Family {
   return oneKey(
@@ -573,32 +574,33 @@ function bagFamily(key: string, least: boolean): Family {
     (_k, r) => {
       for (;;) {
         const counts = [int(r, 1, 8), int(r, 1, 8), int(r, 1, 8), int(r, 1, 8)];
-        const from = int(r, 0, 5);
+        const from = int(r, 0, 4);
         if (goodBag(from, counts)) return [from, ...counts, ...rollPick(r)];
       }
     },
     (_k, [from, c1, c2, c3, c4, slot, salt]) => {
       const counts = [c1, c2, c3, c4];
       if (!goodBag(from, counts) || !goodPick(slot, salt)) return null;
-      const colours = counts.map((_, i) => BAG_COLOURS[(from + i) % 6]);
+      const colours = counts.map((_, i) => BAG_COLOURS[(from + i) % 5]);
       const order = counts.map((_, i) => i).sort((a, b) => counts[a] - counts[b]); // fewest first
       const ranked = least ? order : [...order].reverse(); // the answer first
       const right = colours[ranked[0]];
       const named: Record<string, string> = {
-        [least ? 'chose the most likely' : 'chose the least likely']: colours[ranked[3]],
-        [least ? 'chose the second least likely' : 'chose the second most likely']: colours[ranked[1]],
-        [least ? 'chose the second most likely' : 'chose the second least likely']: colours[ranked[2]],
+        [least ? 'chose the most likely' : 'chose the least likely']: bagLabel(colours[ranked[3]]),
+        [least ? 'chose the second least likely' : 'chose the second most likely']: bagLabel(colours[ranked[1]]),
+        [least ? 'chose the second most likely' : 'chose the second least likely']: bagLabel(colours[ranked[2]]),
       };
       const list = counts.map((c, i) => `${c} ${colours[i]}`);
       const text = `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
       const word = least ? 'least' : 'most';
       const made = pick(
-        { parts: ['A bag has', text, `${least ? 'Least' : 'Most'} likely`, '?'], spoken: `A bag has ${text}. Which colour is ${word} likely to be picked?`, fact: `${right} is ${word} likely` },
-        right,
+        { parts: ['A bag has', text, `${least ? 'Least' : 'Most'} likely`, '?'], spoken: `A bag has ${text}. Which colour is ${word} likely to be picked?`, fact: `${bagLabel(right)} is ${word} likely` },
+        bagLabel(right),
         named,
         { slot, salt },
       );
-      return made ? { ...made, prompt: `Which colour is ${word} likely to be picked?` } : null;
+      const figure: BagFigure = { kind: 'bag', items: counts.map((n, i) => ({ colour: colours[i], n })) };
+      return made ? { ...made, prompt: `Which colour is ${word} likely to be picked?`, figure } : null;
     },
   );
 }
