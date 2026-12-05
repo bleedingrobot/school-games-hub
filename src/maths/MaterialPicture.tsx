@@ -504,6 +504,29 @@ const SEASONS: { name: string; months: number[]; colour: string }[] = [
   { name: 'Spring', months: [8, 9, 10], colour: '#2e9e58' },
 ];
 
+/** Te reo numbers 1 to 10 in two columns (1-5, 6-10): the number in a blue box, the word beside it. */
+const REO_WORDS = ['tahi', 'rua', 'toru', 'whā', 'rima', 'ono', 'whitu', 'waru', 'iwa', 'tekau'];
+function ReoTable() {
+  const rowH = 30;
+  const colW = 150;
+  return (
+    <Mat w={colW * 2 + 12} h={rowH * 5 + 8} label={`Te reo numbers: ${REO_WORDS.map((w, i) => `${i + 1} ${w}`).join(', ')}`}>
+      {REO_WORDS.map((word, i) => {
+        const x = 6 + Math.floor(i / 5) * colW;
+        const y = 4 + (i % 5) * rowH;
+        return (
+          <g key={word}>
+            <rect x={x} y={y + 2} width={colW - 6} height={rowH - 4} rx={6} fill={i % 2 ? '#fff' : '#eef4fd'} stroke="#c9d8ee" />
+            <rect x={x + 3} y={y + 5} width={34} height={rowH - 10} rx={5} fill={BLUE_EDGE} />
+            <T x={x + 20} y={y + rowH / 2 + 5} size={15} fill="#fff">{i + 1}</T>
+            <T x={x + 48} y={y + rowH / 2 + 5} size={16} anchor="start">{word}</T>
+          </g>
+        );
+      })}
+    </Mat>
+  );
+}
+
 function CalendarPic({ m }: { m: Extract<Material, { kind: 'calendar' }> }) {
   const n = m.cells.length;
   const months = n === 12;
@@ -981,6 +1004,8 @@ export function MaterialPicture({ material }: { material: Material }) {
       return <ClockRingPic m={material} />;
     case 'calendar':
       return <CalendarPic m={material} />;
+    case 'reo-table':
+      return <ReoTable />;
     case 'turn':
       return <TurnPic m={material} />;
     case 'measure':
