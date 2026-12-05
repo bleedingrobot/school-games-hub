@@ -33,6 +33,7 @@ import { RecentTrophies } from '../trophies/RecentTrophies';
 import { SeasonNote } from '../trophies/SeasonNote';
 import { QuestBar } from '../quests/QuestBar';
 import { XmasSpirit } from '../xmas/XmasSpirit';
+import { HolidayQuest } from '../holidays/HolidayQuest';
 import { WhatsNew } from '../news/WhatsNew';
 import { ClassLiveCard } from '../teacher/ClassLiveCard';
 import { rememberedClass } from '../teacher/TeacherClass';
@@ -450,6 +451,9 @@ function DashboardPage() {
 
         {/* Christmas Spirit, December 2026: Years 4 to 6 and teachers (the server answers nothing for anyone else). */}
         {meId && <XmasSpirit me={meId} />}
+
+        {/* Holiday quests (one per NZ public holiday): asks the server only on a day inside a quest's window. */}
+        {meId && <HolidayQuest me={meId} />}
 
         {/* Teachers see their class's quest too, so they can play along. */}
         {answer?.classQuests.map((quest) => <QuestBar key={quest.quest.id} quest={quest} moves={answer.moves} />)}

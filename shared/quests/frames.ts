@@ -13,7 +13,7 @@ export interface QuestFrame {
   colours: readonly [string, string, string];
   /** The little beads drawn around the ring. */
   bead: string;
-  /** Only won in Century Club or Christmas Spirit (never offered as a quest reward). */
+  /** Only won in Century Club, Christmas Spirit or a holiday quest (never offered as a quest reward). */
   ladderOnly?: true;
 }
 
@@ -49,8 +49,22 @@ export const XMAS_FRAMES: readonly QuestFrame[] = [
   { id: 'xmas-star', name: 'Golden Star', emoji: '🌟', colours: ['#fff6b0', '#f2c21b', '#9a6a00'], bead: '#ff4a4a', ladderOnly: true },
 ];
 
+/**
+ * Holiday quest frames (docs/plans/holiday-quests/PLAN.md), one per quest, never from a class quest. Mirrored in
+ * holiday_frame_ids() in supabase/migrations/20261206102927_holiday_quests.sql (a test checks they match).
+ */
+export const HOLIDAY_FRAMES: readonly QuestFrame[] = [
+  { id: 'ny-fireworks', name: 'Fireworks', emoji: '🎆', colours: ['#fff1a8', '#ff4fd8', '#3a1a8a'], bead: '#4fe3ff', ladderOnly: true },
+  { id: 'waitangi-flax', name: 'Harakeke', emoji: '🌿', colours: ['#d9e8a0', '#5a8a2a', '#2a4a14'], bead: '#f2c14e', ladderOnly: true },
+  { id: 'easter-egg', name: 'Easter Egg', emoji: '🐣', colours: ['#fff3b0', '#ff9fd0', '#7a5cff'], bead: '#7fe08a', ladderOnly: true },
+  { id: 'anzac-poppy', name: 'Red Poppy', emoji: '🌺', colours: ['#ff8a80', '#c8102e', '#3a0a0a'], bead: '#1a1a1a', ladderOnly: true },
+  { id: 'kings-crown', name: 'Royal Crown', emoji: '👑', colours: ['#fff2a8', '#e0b020', '#6a3aa0'], bead: '#e8302f', ladderOnly: true },
+  { id: 'matariki-stars', name: 'Matariki Stars', emoji: '✨', colours: ['#eaf6ff', '#6aa8ff', '#0b1640'], bead: '#ffffff', ladderOnly: true },
+  { id: 'labour-tools', name: 'Tool Belt', emoji: '🧰', colours: ['#ffd89a', '#c8782a', '#4a2a10'], bead: '#9aa4ad', ladderOnly: true },
+];
+
 /** Every frame a pupil can own and wear. */
-export const ALL_FRAMES: readonly QuestFrame[] = [...QUEST_FRAMES, ...CENTURY_FRAMES, ...XMAS_FRAMES];
+export const ALL_FRAMES: readonly QuestFrame[] = [...QUEST_FRAMES, ...CENTURY_FRAMES, ...XMAS_FRAMES, ...HOLIDAY_FRAMES];
 
 const BY_ID = new Map(ALL_FRAMES.map((f) => [f.id, f]));
 
