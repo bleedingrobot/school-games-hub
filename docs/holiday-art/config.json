@@ -7,7 +7,7 @@
   "seed_by": "name+style",
   "styles": {
     "scene": "Vibrant painterly game key art, rich colour, warm glowing light, friendly, made for children aged 8 to 11, no text, no letters, no numbers anywhere. ",
-    "epic": "Collectible-card illustration, luminous painterly art, soft light rays behind the subject, gentle sparkles, mirror-bright metal, deep dark midnight-blue background, one subject, large and centred, filling the square, bold clear silhouette, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "epic": "Luminous painterly trophy illustration, soft light rays behind the subject, gentle sparkles, mirror-bright metal, deep dark midnight-blue background that fills the whole square edge to edge, one object, large and centred, bold clear silhouette, no people, no figures, no silhouettes of people, no card, no border, no frame around the picture, no text, no letters, no numbers. ",
     "plain": "Bright friendly game art for children, painted with rich detail and glowing colour, crisp clean edges, no text, no letters, no numbers. "
   },
   "inbox": "~/dragon-art-inbox/holidays",
@@ -39,7 +39,7 @@
     },
     {
       "name": "new-year-token",
-      "prompt": "A single colourful cartoon firework rocket with a pointed red cap and a sparkling fuse, bright and shiny. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "prompt": "A single firework rocket: a thin red and gold striped cardboard tube with a pointed cone tip, fixed to a long thin wooden stick, a sparkling lit fuse at the bottom, no windows, no fins. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
       "size": [
         768,
         768
@@ -320,7 +320,8 @@
       "folder": "holidays/art",
       "file": "anzac-scene",
       "max": 900,
-      "style": "plain"
+      "style": "plain",
+      "hollow": true
     },
     {
       "name": "anzac-token",
@@ -513,7 +514,7 @@
     },
     {
       "name": "matariki-token",
-      "prompt": "A single bright glowing blue-white star with soft light rays, shining. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "prompt": "A single solid glowing blue-white star, filled with light, with soft light rays, shining. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
       "size": [
         768,
         768
@@ -622,7 +623,7 @@
     },
     {
       "name": "frame-labour-tools",
-      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of wooden rulers, little hammers, saws and spanners in a tool belt, friendly and bright. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring of plain smooth wood with no markings, with little hammers, saws and spanners tucked around it, friendly and bright. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
       "size": [
         1024,
         1024
