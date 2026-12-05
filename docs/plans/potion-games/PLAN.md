@@ -29,4 +29,4 @@ James voted Yes on 9 of the 20 bubble ideas (ideas page NejaMCgPvBnuMhUYkVBhrP, 
 | Magic mirror 🪞 | 1 = exact reflection | 90 |
 | Dragon egg 🥚 | 20 right today | a pet, +5% shop for good |
 
-Art: CSS bubbles with emoji (no paintings yet).
+Art: painted on JamesGaming 6 Dec 2026 NZ (src/games/potion/art/paint/games/ incl. grizzle, and pets/), emoji fallback.

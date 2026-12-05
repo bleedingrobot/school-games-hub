@@ -171,6 +171,9 @@ export function LanternArt({ size = 64 }: { size?: number }) {
 
 /** The golden cauldron decoration, painted, for the big cauldron (undefined until painted). */
 export const GOLD_CAULDRON = painted('decor/goldcauldron');
+/** Game bubbles' paintings (art/paint/games/<id>.webp; grizzle is the rival witch) and the pets' (art/paint/pets/<id>.webp). */
+export const gameArt = (id: string): string | undefined => painted(`games/${id}`);
+export const petArt = (id: string): string | undefined => painted(`pets/${id}`);
 
 export function MoonstoneArt({ size = 22 }: { size?: number }) {
   const src = painted('ui/moonstone');
