@@ -31,6 +31,8 @@ export type Picture =
    * (James, 5 Dec 2026: the left/right turn questions were "super confusing for kids, it needs a picture").
    */
   | { kind: 'facing'; points: string[]; start: number }
+  /** A stack of cubes, `layers` layers of `per` cubes each, every layer ringed and named (bottom layer is Layer 1). */
+  | { kind: 'cube-layers'; layers: number; per: number }
   | { kind: 'number-line'; from: number; to: number; step: number; labels: number[]; marks?: { at: number; label: string }[]; words?: { at: number; label: string }[] }
   /**
    * A hundred square with the first `shaded` squares shaded (row by row). `quarters` (25 or 75 shaded) draws thick lines

@@ -915,6 +915,33 @@ const facing: PictureRule = (q) => {
   return way ? { kind: 'facing', points: ['north', 'east', 'south', 'west'], start: ['north', 'east', 'south', 'west'].indexOf(way[1]) } : null;
 };
 
+/** "A stack has 4 layers. Each layer has 7 cubes.": the stack, layer by layer (James, 5 Dec 2026: "Question and help need pictures"). */
+export const stackLayers: PictureRule = (q) => {
+  const m = /(\d+) layers\. Each layer has (\d+) cubes\.?$/.exec(q.prompt ?? '');
+  if (!m) return null;
+  const layers = Number(m[1]), per = Number(m[2]);
+  return layers >= 1 && layers <= 8 && per >= 1 && per <= 12 ? { kind: 'cube-layers', layers, per } : null;
+};
+
+/** The sharing stories ("40 kids sit in 10 equal rows.", "24 cards are dealt equally to 4 players."): each holder with its share. */
+const SHARE_THINGS: [RegExp, string, string][] = [
+  [/^(\d+) kids sit in (\d+) equal rows\.$/, '🧒', 'row'],
+  [/^(\d+) sweets are shared equally between (\d+) friends\.$/, '🍬', 'friend'],
+  [/^(\d+) eggs go into (\d+) equal boxes\.$/, '🥚', 'box'],
+  [/^(\d+) pencils are put in (\d+) equal pots\.$/, '✏️', 'pot'],
+  [/^(\d+) cards are dealt equally to (\d+) players\.$/, '🃏', 'player'],
+];
+export function shareScene(prompt: string): Picture | null {
+  for (const [re, item, holder] of SHARE_THINGS) {
+    const m = re.exec(prompt);
+    if (!m) continue;
+    const total = Number(m[1]), g = Number(m[2]);
+    return g >= 2 && g <= 10 && total % g === 0 && total / g <= 10 ? { kind: 'array', rows: g, cols: total / g, groups: true, item, holder } : null;
+  }
+  return null;
+}
+const storyShare: PictureRule = (q) => shareScene(q.prompt ?? '');
+
 const between: PictureRule = (q) => {
   const m = /^Which number is between (\d+) and (\d+)\?$/.exec(q.prompt ?? '');
   return m ? betweenLine(Number(m[1]), Number(m[2])) : null;
@@ -923,6 +950,8 @@ const between: PictureRule = (q) => {
 export const PICTURE_RULES: PictureRule[] = [
   between,
   facing,
+  stackLayers,
+  storyShare,
   storyGroups,
   money,
   thing,

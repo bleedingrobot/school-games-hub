@@ -2,7 +2,7 @@
 import { num, show as showNumber } from './read';
 import { answerLine } from './showMe';
 import type { HelpCard, Helper } from './types';
-import { betweenLine } from '../pictures/rules';
+import { betweenLine, shareScene } from '../pictures/rules';
 import { knownFactSteps, knownFactWork } from './basic';
 
 const card = (kind: string, title: string, steps: string[], show: string[]): HelpCard => ({ kind, title, steps, show });
@@ -200,12 +200,15 @@ const stories: Helper = (q) => {
   if (p.length === 3 && equal && n.length === 2 && /^(In each (row|box|pot)|Each (friend|player) gets)$/.test(p[0])) {
     const [total, groups] = n;
     const answer = total / groups;
-    return card(
+    const scene = shareScene(prompt);
+    const shared = card(
       'story-share',
       'Sharing is dividing',
       [`${total} shared into ${groups} equal groups is ${total} ÷ ${groups}.`, `Think of the ${groups} times table: ${groups} × ? = ${total}`, `Which number goes in the box: ${groups} × ? = ${total}? ?`].map((s) => s.replace('? ?', '?')),
       [`${groups} × ${answer} = ${total}.`, answerLine(answer)],
     );
+    // The share drawn out, as in the question (James, 5 Dec 2026: "Question and help need pictures").
+    return scene ? { ...shared, material: { kind: 'picture', picture: scene } } : shared;
   }
   if (p.length === 4 && p[1] === 'altogether' && each && n.length === 2) {
     const [g, e] = n;
