@@ -176,12 +176,16 @@ const turnsHelp: Helper = (q) => {
     const end = mod(start + (cw ? steps : -steps), 4);
     const right = labels.find((l) => l.endsWith(` ${ARROWS[end][1]}`));
     if (!right) return null;
-    const order = cw ? 'up, right, down, left, then up again' : 'up, left, down, right, then up again';
+    // The order starts where the arrow starts (James, 5 Dec 2026: the steps began at "up" for an arrow pointing down).
+    const ring = ['up', 'right', 'down', 'left'];
+    const order = Array.from({ length: 5 }, (_, j) => ring[mod(start + (cw ? j : -j), 4)]).join(' → ');
+    const route = Array.from({ length: steps + 1 }, (_, j) => ring[mod(start + (cw ? j : -j), 4)]).join(' → ');
     return make(
       'turns',
-      'Count quarter turns round the arrows',
-      [`The arrow starts pointing ${ARROWS[start][1]}.`, `${cw ? 'Clockwise goes the way clock hands go' : 'Anticlockwise goes the other way'}: ${order}.`, `A ${turn[1]} turn is ${plural(steps, 'step')} round. Start at ${ARROWS[start][1]} and take ${plural(steps, 'step')}. Which arrow? ?`],
-      [`Start at ${ARROWS[start][1]}, take ${plural(steps, 'step')} ${cw ? 'clockwise' : 'anticlockwise'}: ${ARROWS[end][1]}.`, answerLine(right)],
+      'Turn it on the clock',
+      [`The blue hand points ${ARROWS[start][1]}, like the arrow.`, cw ? `Clockwise is the way clock hands go: ${order}.` : `Anticlockwise is the other way to clock hands: ${order}.`, `A ${turn[1]} turn is ${plural(steps, 'quarter turn')}: follow the ${plural(steps, 'orange step')} round. Which way does it point now? ?`],
+      [`${ARROWS[start][1]} → ${route.split(' → ').slice(1).join(' → ')}.`, answerLine(right)],
+      { kind: 'turn', points: ring, start, steps: cw ? steps : -steps },
     );
   }
   const face = /^You face (north|east|south|west)$/.exec(p[0] ?? '');
@@ -192,11 +196,13 @@ const turnsHelp: Helper = (q) => {
     const right = COMPASS_WORDS[mod(d + net, 4)];
     const cw = net > 0;
     const n = Math.abs(net);
+    const route = Array.from({ length: n + 1 }, (_, j) => COMPASS_WORDS[mod(d + (cw ? j : -j), 4)]).join(' → ');
     return make(
       'turns',
-      'Count quarter turns round the compass',
-      [cw ? 'Turning right goes round clockwise: north, east, south, west, then north again.' : 'Turning left goes the other way round: north, west, south, east, then north again.', `You face ${face[1]}. ${p[1]} is ${plural(n, 'quarter turn')} ${cw ? 'right' : 'left'}.`, `Start at ${face[1]} and take ${plural(n, 'step')}. Which way do you face? ?`],
-      [`Start at ${face[1]}, take ${plural(n, 'step')} ${cw ? 'clockwise' : 'anticlockwise'}: ${right}.`, answerLine(right)],
+      'Turn on the clock',
+      [`The blue hand shows where you face: ${face[1]}.`, cw ? 'Turning right is clockwise, the way clock hands go.' : 'Turning left is anticlockwise, the other way to clock hands.', `${p[1]} is ${plural(n, 'quarter turn')}: follow the ${plural(n, 'orange step')} round. Which way do you face? ?`],
+      [`${route}.`, answerLine(right)],
+      { kind: 'turn', points: [...COMPASS_WORDS], start: d, steps: net },
     );
   }
   const place = /^You face the (\w+)$/.exec(p[0] ?? '');
@@ -207,8 +213,9 @@ const turnsHelp: Helper = (q) => {
     return make(
       'turns',
       'Two quarter turns',
-      ['Each turn left or right is a quarter turn.', away ? `Two turns the same way make a half turn: you face the opposite way to the ${place[1]}.` : `A turn ${t[1]} and then a turn ${t[2]} cancel out: you end where you began.`, `You started facing the ${place[1]}. Which way do you face now? ?`],
+      ['Each turn left or right is a quarter turn. Right is clockwise, left is anticlockwise.', away ? `Two turns the same way make a half turn: you face the opposite way to the ${place[1]}.` : `A turn ${t[1]} and then a turn ${t[2]} cancel out: you end where you began.`, `You started facing the ${place[1]}. Which way do you face now? ?`],
       [away ? 'Two quarter turns the same way make a half turn.' : 'Right then left (or left then right) is back to the start.', answerLine(right)],
+      away ? { kind: 'turn', points: [place[1], 'right', 'away', 'left'], start: 0, steps: t[1] === 'right' ? 2 : -2 } : undefined,
     );
   }
   return null;

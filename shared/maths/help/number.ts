@@ -7,6 +7,7 @@
 import { num, show, solve, sum, words } from './read';
 import { answerLine, evaluate } from './showMe';
 import type { HelpCard, HelpQuestion, Helper } from './types';
+import { divideByCard } from './patNumber';
 
 const card = (kind: string, title: string, ...steps: string[]): HelpCard => ({ kind, title, steps });
 /** The card with its "Show me" lines: the working finished, then the answer (a number, or a choice's label exactly as shown). */
@@ -914,7 +915,9 @@ const tensOnesHelp: Helper = (q) => {
     const others = [...m[3].matchAll(/(\d+) (hundreds?|tens?|ones?)/g)].reduce((t, x) => t + Number(x[1]) * (x[2].startsWith('h') ? 100 : x[2].startsWith('t') ? 10 : 1), 0);
     const count = (n - others) / size;
     const c = card('place-value', `Count the ${m[2]}`, ...(rest ? [`Take away the rest: ${n} − ${rest} = ${big}.`] : []), `Count in ${m[2]}: ${size}, ${size * 2}, ${size * 3}...`, `How many ${m[2]} make ${big}? ?`);
-    return Number.isInteger(count) ? withShow(c, count, `${n} − ${others} = ${n - others}.`, `${n - others} is ${count} ${m[2]}.`) : c;
+    const made = Number.isInteger(count) ? withShow(c, count, `${n} − ${others} = ${n - others}.`, `${n - others} is ${count} ${m[2]}.`) : c;
+    // "480 = ? tens" is also 480 ÷ 10 (James, 5 Dec 2026).
+    return !others && n >= 100 && Number.isInteger(count) ? { ...made, also: divideByCard(n, size as 10 | 100, m[2]) } : made;
   }
   m = /^(\d+) (tens?|hundreds?),?( .*)? = \?$/.exec(text);
   if (m) {

@@ -525,9 +525,9 @@ const compass: Helper = (q) => {
     const path: string[] = [p[0]];
     for (let k = 1; k <= 8 && path[path.length - 1] !== p[2]; k++) path.push(DIRS[(i + k) % 8]);
     // Straight across is a half turn: no need to count eight 45° steps.
-    if (path.length === 5) return S(card('compass', 'Half a turn', 'A full turn is 360°.', `${p[0]} to ${p[2]} is straight across the compass: half a turn.`, 'Half of 360 = ?'), 'Half of 360 = 180.', answerLine(180));
-    return S(card('compass', 'Count the 45° steps', 'Compass points in order, clockwise: N, NE, E, SE, S, SW, W, NW. Each step is 45°.',
-      `Go clockwise from ${p[0]}: ${path.join(' → ')}.`, 'How many steps is that?', 'Steps × 45 = ?'), `${p[0]} to ${p[2]} is ${path.length - 1} ${plural(path.length - 1, 'step', 'steps')}.`, `${path.length - 1} × 45 = ${(path.length - 1) * 45}.`, answerLine((path.length - 1) * 45));
+    if (path.length === 5) return { ...S(card('compass', 'Half a turn', 'A full turn is 360°.', `${p[0]} to ${p[2]} is straight across the compass: half a turn.`, 'Half of 360 = ?'), 'Half of 360 = 180.', answerLine(180)), material: { kind: 'turn', points: DIRS, start: i, steps: 4 } };
+    return { ...S(card('compass', 'Count the 45° steps', 'Compass points in order, clockwise (the way clock hands go): N, NE, E, SE, S, SW, W, NW. Each step is 45°.',
+      `Go clockwise from ${p[0]}: ${path.join(' → ')}.`, 'How many steps is that?', 'Steps × 45 = ?'), `${p[0]} to ${p[2]} is ${path.length - 1} ${plural(path.length - 1, 'step', 'steps')}.`, `${path.length - 1} × 45 = ${(path.length - 1) * 45}.`, answerLine((path.length - 1) * 45)), material: { kind: 'turn', points: DIRS, start: i, steps: path.length - 1 } };
   }
   if (p.length === 5 && p[1] === 'is' && p[2] === '?°' && DIRS.includes(p[0]) && /from north/.test(pr)) {
     const i = DIRS.indexOf(p[0]);
@@ -559,20 +559,22 @@ const compassTurn: Helper = (q) => {
   const route = Array.from({ length: k + 1 }, (_, j) => ring[(((start + (anti ? -j : j)) % 4) + 4) % 4]);
   const endAt = route[k];
   const way = `${face[1].toLowerCase()} → ${route.slice(1).join(' → ')}`;
+  const turn = (c: HelpCard): HelpCard => ({ ...c, material: { kind: 'turn', points: ring, start, steps: anti ? -k : k } });
   if (k === 2) {
-    return S(card('compass', 'Half turn: the other way round', 'A half turn means you face the other way. Clockwise or anticlockwise, you end up in the same place.', `Look at the compass. Put a finger on ${face[1]} and go straight across the middle to the other side.`, 'Which point do you reach? ?'),
-      `A half turn is 2 quarter turns: ${way}.`, answerLine(endAt));
+    return turn(S(card('compass', 'Half turn: the other way round', 'A half turn means you face the other way. Clockwise or anticlockwise, you end up in the same place.', `Look at the compass. Put a finger on ${face[1]} and go straight across the middle to the other side.`, 'Which point do you reach? ?'),
+      `A half turn is 2 quarter turns: ${way}.`, answerLine(endAt)));
   }
   if (k3) {
     const other = anti ? 'clockwise' : 'anticlockwise';
-    return S(card('compass', '3 turns is 1 turn the other way',
+    return turn(S(card('compass', '3 turns is 1 turn the other way',
       `Going ${other}: ${anti ? 'north → east → south → west → north' : 'north → west → south → east → north'}.`,
       `3 quarter turns ${anti ? 'anticlockwise' : 'clockwise'} is the same as 1 quarter turn ${other}.`,
-      `Start at ${face[1]} and take 1 step ${other}: ?`), `3 quarter turns ${anti ? 'anticlockwise' : 'clockwise'}: ${way}.`, answerLine(endAt));
+      `Start at ${face[1]} and take 1 step ${other}: ?`), `3 quarter turns ${anti ? 'anticlockwise' : 'clockwise'}: ${way}.`, answerLine(endAt)));
   }
-  const order = anti ? 'north → west → south → east → north' : 'north → east → south → west → north';
+  // The order starts where you face (James, 5 Dec 2026), with the turn drawn on a clock.
+  const order = Array.from({ length: 5 }, (_, j) => ring[(((start + (anti ? -j : j)) % 4) + 4) % 4]).join(' → ');
   const turnStep = /half/.test(t) ? 'A half turn is 2 quarter turns, so 2 steps.' : k === 1 ? 'A quarter turn is 1 step to the next point.' : `${k} quarter turns is ${k} steps.`;
-  return S(card('compass', 'Step round the compass', `Going ${anti ? 'anticlockwise' : 'clockwise'}: ${order}.`, turnStep, `Start at ${face[1]} and take ${k} ${plural(k, 'step', 'steps')}: ?`), `${k} ${plural(k, 'step', 'steps')} ${anti ? 'anticlockwise' : 'clockwise'}: ${way}.`, answerLine(endAt));
+  return turn(S(card('compass', 'Step round the compass', `Going ${anti ? 'anticlockwise (the other way to clock hands)' : 'clockwise (the way clock hands go)'}: ${order}.`, turnStep, `Start at ${face[1]} and take ${k} ${plural(k, 'step', 'steps')}: ?`), `${k} ${plural(k, 'step', 'steps')} ${anti ? 'anticlockwise' : 'clockwise'}: ${way}.`, answerLine(endAt)));
 };
 
 const coord: Helper = (q) => {
@@ -845,11 +847,12 @@ const turnDegrees: Helper = (q) => {
   const p = q.parts;
   const m = /^A (quarter|half|three-quarter|whole) turn$/.exec(p[0] ?? '');
   if (!m || p[1] !== 'is' || p[2] !== '?°') return null;
-  const clock = 'Picture the minute hand of a clock. Once all the way round is a whole turn and takes 60 minutes.';
-  if (m[1] === 'quarter') return S(card('turns', 'A clock hand turning', clock, 'A quarter turn takes the hand from the 12 to the 3: 15 minutes, a quarter of the way round.', 'Four quarter turns make a whole turn of 360°. 360 ÷ 4 = ?'), '360 ÷ 4 = 90.', answerLine(90));
-  if (m[1] === 'half') return S(card('turns', 'A clock hand turning', clock, 'A half turn takes the hand from the 12 to the 6: 30 minutes, halfway round.', 'A whole turn is 360°. Half of 360 = ?'), 'Half of 360 = 180.', answerLine(180));
-  if (m[1] === 'three-quarter') return S(card('turns', 'A clock hand turning', clock, 'A three-quarter turn takes the hand from the 12 to the 9: 45 minutes.', 'A quarter turn is a square corner, 90°. Three of them: 90 + 90 + 90 = ?'), '90 + 90 + 90 = 270.', answerLine(270));
-  return S(card('turns', 'A clock hand turning', clock, 'A whole turn takes the hand all the way round, back to the 12.', 'It is 4 quarter turns, and a quarter turn is 90°: 90 + 90 + 90 + 90 = ?'), '90 + 90 + 90 + 90 = 360.', answerLine(360));
+  const clock = 'Look at the minute hand of the clock. Once all the way round is a whole turn and takes 60 minutes.';
+  const onClock = (c: HelpCard): HelpCard => ({ ...c, material: { kind: 'turn', points: ['12', '3', '6', '9'], start: 0, steps: { quarter: 1, half: 2, 'three-quarter': 3, whole: 4 }[m[1] as 'quarter'] } });
+  if (m[1] === 'quarter') return onClock(S(card('turns', 'A clock hand turning', clock, 'A quarter turn takes the hand from the 12 to the 3: 15 minutes, a quarter of the way round.', 'Four quarter turns make a whole turn of 360°. 360 ÷ 4 = ?'), '360 ÷ 4 = 90.', answerLine(90)));
+  if (m[1] === 'half') return onClock(S(card('turns', 'A clock hand turning', clock, 'A half turn takes the hand from the 12 to the 6: 30 minutes, halfway round.', 'A whole turn is 360°. Half of 360 = ?'), 'Half of 360 = 180.', answerLine(180)));
+  if (m[1] === 'three-quarter') return onClock(S(card('turns', 'A clock hand turning', clock, 'A three-quarter turn takes the hand from the 12 to the 9: 45 minutes.', 'A quarter turn is a square corner, 90°. Three of them: 90 + 90 + 90 = ?'), '90 + 90 + 90 = 270.', answerLine(270)));
+  return onClock(S(card('turns', 'A clock hand turning', clock, 'A whole turn takes the hand all the way round, back to the 12.', 'It is 4 quarter turns, and a quarter turn is 90°: 90 + 90 + 90 + 90 = ?'), '90 + 90 + 90 + 90 = 360.', answerLine(360)));
 };
 
 const turnName: Helper = (q) => {
@@ -859,11 +862,11 @@ const turnName: Helper = (q) => {
   const d = Number(m[1]);
   const count = Array.from({ length: d / 90 }, (_, i) => 90 * (i + 1)).join(', ');
   const name = ['quarter', 'half', 'three-quarter', 'whole'][d / 90 - 1];
-  return S(card('turns', 'Count the quarter turns',
-    'Picture the minute hand of a clock. A quarter turn is a square corner, 90°.',
+  return { ...S(card('turns', 'Count the quarter turns',
+    'Look at the minute hand of the clock. A quarter turn is a square corner, 90°.',
     `Count in 90s up to ${d}: ${count}.`,
     'One quarter turn is a quarter, two is a half, three is a three-quarter, and four is a whole turn. Which name fits? ?'),
-  `Counting in 90s: ${count}. That is ${d / 90} quarter ${plural(d / 90, 'turn', 'turns')}.`, `${d / 90} quarter ${plural(d / 90, 'turn', 'turns')} is a ${name} turn.`, answerLine(name));
+  `Counting in 90s: ${count}. That is ${d / 90} quarter ${plural(d / 90, 'turn', 'turns')}.`, `${d / 90} quarter ${plural(d / 90, 'turn', 'turns')} is a ${name} turn.`, answerLine(name)), material: { kind: 'turn', points: ['12', '3', '6', '9'], start: 0, steps: d / 90 } };
 };
 
 /** The number clue at the start of each shape name, as a question the pupil already knows the answer to. */

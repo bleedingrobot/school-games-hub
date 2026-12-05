@@ -445,6 +445,81 @@ function ClockRingPic({ m }: { m: Extract<Material, { kind: 'clock-ring' }> }) {
   );
 }
 
+// ---------- a turn on a clock face ----------
+
+const ORANGE = '#e8590c';
+
+/** The clock face with clockwise and anticlockwise marked, the start hand, and each step of the turn numbered. */
+function TurnPic({ m }: { m: Extract<Material, { kind: 'turn' }> }) {
+  const n = m.points.length;
+  const c = 150;
+  const cy = 182;
+  const at = (turns: number, len: number) => ({ x: c + Math.sin(turns * 2 * Math.PI) * len, y: cy - Math.cos(turns * 2 * Math.PI) * len });
+  const cw = m.steps >= 0;
+  const k = Math.abs(m.steps);
+  const end = (((m.start + m.steps) % n) + n) % n;
+  const face: ReactNode[] = [];
+  for (let i = 1; i <= 12; i++) {
+    const p = at(i / 12, 58);
+    face.push(<T key={`h${i}`} x={p.x} y={p.y + 5} size={13} fill="#94a3b8">{i}</T>);
+  }
+  // The steps: an arc just outside the face from one point to the next, with an arrowhead and its number.
+  const jumps: ReactNode[] = [];
+  for (let j = 0; j < k; j++) {
+    const a = (m.start + (cw ? j : -j)) / n;
+    const b = (m.start + (cw ? j + 1 : -(j + 1))) / n;
+    const r = 84;
+    const pa = at(a + (cw ? 0.02 : -0.02), r);
+    const pb = at(b - (cw ? 0.03 : -0.03), r);
+    const mid = at((a + b) / 2, r + 16);
+    const tip = at(b - (cw ? 0.03 : -0.03), r);
+    const back = at(b - (cw ? 0.07 : -0.07), r);
+    const nx = tip.x - back.x, ny = tip.y - back.y;
+    const len = Math.hypot(nx, ny) || 1;
+    const ux = nx / len, uy = ny / len;
+    jumps.push(
+      <g key={`j${j}`}>
+        <path d={`M${pa.x} ${pa.y}A${r} ${r} 0 0 ${cw ? 1 : 0} ${pb.x} ${pb.y}`} fill="none" stroke={ORANGE} strokeWidth={4} strokeLinecap="round" />
+        <path d={`M${tip.x + ux * 4} ${tip.y + uy * 4}L${tip.x - ux * 9 - uy * 7} ${tip.y - uy * 9 + ux * 7}L${tip.x - ux * 9 + uy * 7} ${tip.y - uy * 9 - ux * 7}z`} fill={ORANGE} />
+        <circle cx={mid.x} cy={mid.y} r={10} fill="#fff" stroke={ORANGE} strokeWidth={2} />
+        <T x={mid.x} y={mid.y + 5} size={13} fill={ORANGE}>{j + 1}</T>
+      </g>,
+    );
+  }
+  const labels = m.points.map((pt, i) => {
+    const p = at(i / n, 118);
+    const lit = i === m.start;
+    return (
+      <g key={`p${i}`}>
+        {i === end && k > 0 && <rect x={p.x - pt.length * 4.6 - 8} y={p.y - 14} width={pt.length * 9.2 + 16} height={26} rx={13} fill="none" stroke={ORANGE} strokeWidth={2} strokeDasharray="5 4" />}
+        <T x={p.x} y={p.y + 5} size={15} fill={lit ? BLUE : INK}>{pt}</T>
+      </g>
+    );
+  });
+  const hand = at(m.start / n, 50);
+  const legend = (y: number, on: boolean, text: string, sym: string) => (
+    <g opacity={on ? 1 : 0.45}>
+      <T x={c} y={y} size={on ? 15 : 13}>{`${sym} ${text}`}</T>
+    </g>
+  );
+  return (
+    <Mat w={300} h={330} max={300} label={`A clock face. ${cw ? 'Clockwise' : 'Anticlockwise'} turn of ${k} ${plural(k, 'step')} from ${m.points[m.start]}.`}>
+      {legend(16, cw, 'clockwise: the way clock hands go', '↻')}
+      {legend(36, !cw, 'anticlockwise: the other way', '↺')}
+      <circle cx={c} cy={cy} r={72} fill="#fff" stroke={BLUE_EDGE} strokeWidth={6} />
+      {face}
+      {m.points.map((_, i) => {
+        const a = at(i / n, 66), b = at(i / n, 76);
+        return <path key={`t${i}`} d={`M${a.x} ${a.y}L${b.x} ${b.y}`} stroke={INK} strokeWidth={3} />;
+      })}
+      <path d={`M${c} ${cy}L${hand.x} ${hand.y}`} stroke={BLUE} strokeWidth={6} strokeLinecap="round" />
+      <circle cx={c} cy={cy} r={6} fill={INK} />
+      {jumps}
+      {labels}
+    </Mat>
+  );
+}
+
 // ---------- class calendar ----------
 
 const SEASONS: { name: string; months: number[]; colour: string }[] = [
@@ -931,6 +1006,8 @@ export function MaterialPicture({ material }: { material: Material }) {
       return <ClockRingPic m={material} />;
     case 'calendar':
       return <CalendarPic m={material} />;
+    case 'turn':
+      return <TurnPic m={material} />;
     case 'measure':
       return <MeasurePic m={material} />;
     case 'counters':

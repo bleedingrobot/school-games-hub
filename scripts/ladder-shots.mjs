@@ -54,12 +54,23 @@ async function shoot(box) {
       .filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > el.getBoundingClientRect().right + 1)
       .map((e) => (e.textContent ?? '').trim().slice(0, 40)),
   );
-  // A choice on two lines: taller than the shortest choice in its row.
-  const tall = await box.evaluate((el) => {
-    const choices = [...el.querySelectorAll('.question__choices button')];
-    const lowest = Math.min(...choices.map((b) => b.getBoundingClientRect().height));
-    return choices.filter((b) => b.getBoundingClientRect().height > lowest * 1.4).map((b) => (b.textContent ?? '').trim());
-  });
+  // A choice on two lines: its words (not the key number) sit on more than one line.
+  const tall = await box.evaluate((el) =>
+    [...el.querySelectorAll('.question__choices button')]
+      .filter((b) => {
+        const tops = new Set();
+        const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+        for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+          // A fraction stands on two lines on purpose.
+          if (t.parentElement?.closest('.question__choice-key, .qfrac') || !t.textContent?.trim()) continue;
+          const r = document.createRange();
+          r.selectNodeContents(t);
+          for (const rect of r.getClientRects()) if (rect.width > 1) tops.add(Math.round(rect.top / 8));
+        }
+        return tops.size > 1;
+      })
+      .map((b) => (b.textContent ?? '').trim()),
+  );
   const before = problems.length;
   if (!help) problems.push(`${key}: no Help me button`);
   for (const w of wide) problems.push(`${key}: runs out of its box: "${w}"`);

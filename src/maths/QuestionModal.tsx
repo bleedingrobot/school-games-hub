@@ -571,13 +571,17 @@ function choicesSize(labels: readonly string[] | undefined): string {
   if (longestWord >= 12) return ' question__choices--one question__choices--long';
   // A run of pattern pictures ("■ ■ ★ ■", "🐱 🐶 🐟") is wide for its letters: sized by how many pictures it has, so four of
   // them fit on one line on a phone (Years 1-3 review, 4 Dec 2026).
-  const width = (l: string) => (/[a-z0-9]/i.test(l) || !l.includes(' ') ? l.length : [6, 6, 6, 12][Math.min(l.split(' ').length, 4) - 1]);
+  // A picture in front of a word ("⬇️ down") is as wide as two more letters (ladder phone check, 5 Dec 2026).
+  const pictured = (l: string) => (/\p{Extended_Pictographic}/u.test(l) ? 2 : 0);
+  const width = (l: string) => (/[a-z0-9]/i.test(l) || !l.includes(' ') ? l.length + (/[a-z]/i.test(l) ? pictured(l) : 0) : [6, 6, 6, 12][Math.min(l.split(' ').length, 4) - 1]);
   const longest = Math.max(0, ...(labels ?? []).map(width));
   // On a 360px phone (ladder phone check, 5 Dec 2026) "Wednesday" ran out of its button at the long size and "pentagon" at mid:
   // a word that can't break is sized by its own length.
-  // A phrase of 16+ letters ("square-based pyramid", "sideways, to the right") would wrap: the whole row, on one line.
-  if (longest >= 16) return ' question__choices--one question__choices--long';
-  return longest >= 12 || longestWord >= 9 ? ' question__choices--xlong' : longest >= 9 || longestWord >= 8 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
+  // A phrase of 13+ letters ("square-based pyramid", "quarter past 11") would wrap: the whole row, on one line.
+  // The phone check's wrap test (5 Dec 2026) found "quarter past 11" and "50c + 20c + 10c" (13+) and "even chance" (11) on two lines.
+  // Two words of 11+ letters ("even chance", "18 December") wrap beside the key number: the whole row too.
+  if (longest >= 13 || (labels ?? []).some((l) => /[a-z]/i.test(l) && l.includes(' ') && l.length >= 11)) return ' question__choices--one question__choices--long';
+  return longest >= 11 || longestWord >= 9 ? ' question__choices--xlong' : longest >= 9 || longestWord >= 8 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
 }
 
 /** What the comparison signs mean, with the "or equal to" signs spelled out (James, 26 Nov 2026). Only the signs on screen. */
