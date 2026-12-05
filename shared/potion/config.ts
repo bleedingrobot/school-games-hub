@@ -50,6 +50,8 @@ export const RECIPE_COST = 10_000;
  */
 export const CRYSTAL_SHOPS = 10;
 export const CRYSTAL_AT: readonly number[] = [100, 200, 300, 400, 500];
+/** Each one's name (James, 6 Dec 2026 NZ: "Crystal for first, diamond for last, fill in the middle ones"). */
+export const CRYSTAL_NAMES: readonly string[] = ['Crystal', 'Sapphire', 'Emerald', 'Ruby', 'Diamond'];
 /** A Crystal costs this many times the price of that kind's next maker at the unlock count (like Recipes). */
 export const CRYSTAL_COST = 10_000;
 /** The most of one kind a shop can hold (keeps numbers sensible). */

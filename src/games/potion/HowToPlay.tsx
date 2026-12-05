@@ -25,6 +25,7 @@ import {
   SHOP_SPELLS,
   FAST_EACH,
   CRYSTAL_AT,
+  CRYSTAL_NAMES,
   CRYSTAL_SHOPS,
   FAST_ODDS,
   FAST_SECONDS,
@@ -54,7 +55,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
           {MAKERS.map((m) => <li key={m.id}><b>{m.name}</b>: costs {coinWords(m.cost)} coins</li>)}
         </ol>
         <p><b>Recipes</b>: own {RECIPE_AT.join(', ')} of one kind to unlock its Recipes, then buy them with coins. Each one makes that kind several times better, and the cheaper the kind, the bigger its Recipe ({makersWord(0)} {RECIPE_X[0]}×, {makersWord(MAKERS.length - 1)} {RECIPE_X[RECIPE_X.length - 1]}×). Recipes go when you open a new shop.</p>
-        <p><b>Crystals</b> (from your {CRYSTAL_SHOPS}th shop): own {CRYSTAL_AT.join(', ')} of one kind to unlock its Crystals, then buy them with coins, one after another. The first makes that kind twice as much, then 4×, 8×, 16× and 32× in all. Crystals are kept for good, even when you open a new shop.</p>
+        <p><b>Crystals</b> (from your {CRYSTAL_SHOPS}th shop): own {CRYSTAL_AT.join(', ')} of one kind to unlock its Crystals, then buy them with coins, one after another. In order they are the {CRYSTAL_NAMES.join(', ')}: the {CRYSTAL_NAMES[0]} makes that kind twice as much, then 4×, 8×, 16× and 32× in all with the {CRYSTAL_NAMES[CRYSTAL_NAMES.length - 1]}. Crystals are kept for good, even when you open a new shop.</p>
         <p>A new kind opens once you own one of the kind before it. <b>Quick brews</b> ({QUICK_BREWS.map((b) => coinWords(b.cost)).join(', ')} coins) make every right answer bring more.</p>
         <p><b>Rare bubbles</b> float up out of the cauldron now and then: {RARE_BUBBLES.length} kinds, from 1 in {RARE_BUBBLES[0].odds} to 1 in {RARE_BUBBLES[RARE_BUBBLES.length - 1].odds.toLocaleString('en-NZ')}. Each stays about {RARE_STAY} seconds, then drifts away. Pop one to keep it in your <b>Bubble Book</b>, then answer its question right for its prize: from {prizeWords(RARE_BUBBLES[0].seconds)} of everything your shop makes, up to {prizeWords(RARE_BUBBLES[RARE_BUBBLES.length - 1].seconds)} for the Wish bubble.</p>
         <p><b>Bubble charms</b>: every rare bubble you have ever found gives your shop a lasting charm, and they add up with each one (a shiny one counts {SHINY_FINDS} times). Most make every maker a little faster; others bring more crazy, lucky or rare bubbles, longer rushes, a bigger wizard's prize or more magic. The Bubble Book shows each charm. They are kept when you open a new shop.</p>

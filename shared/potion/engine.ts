@@ -17,6 +17,7 @@ import {
   MILESTONES,
   RECIPE_AT,
   CRYSTAL_AT,
+  CRYSTAL_NAMES,
   CRYSTAL_COST,
   CRYSTAL_SHOPS,
   RECIPE_COST,
@@ -287,7 +288,7 @@ export const crystalBoost = (bought: number): number => 2 ** bought;
 export function nextCrystal(shop: Pick<Shop, 'owned' | 'crystals' | 'shops'>, kind: number) {
   const j = shop.crystals?.[kind] ?? 0;
   if (shop.shops < CRYSTAL_SHOPS || j >= CRYSTAL_AT.length) return null;
-  return { j, cost: crystalCost(kind, j), times: crystalBoost(j + 1), at: CRYSTAL_AT[j], open: shop.owned[kind] >= CRYSTAL_AT[j] };
+  return { j, name: CRYSTAL_NAMES[j], cost: crystalCost(kind, j), times: crystalBoost(j + 1), at: CRYSTAL_AT[j], open: shop.owned[kind] >= CRYSTAL_AT[j] };
 }
 
 /** Buys a kind's next Crystal. Null if there is none left, it isn't unlocked yet, or it can't be afforded. */
