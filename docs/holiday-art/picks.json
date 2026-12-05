@@ -40,5 +40,10 @@
   "new-year-token": 1,
   "waitangi-banner": 2,
   "waitangi-scene": 1,
-  "waitangi-token": 2
+  "waitangi-token": 2,
+  "matariki-sky-banner": 2,
+  "matariki-sky-scene": 7,
+  "holiday-matariki-bronze": 1,
+  "holiday-matariki-silver": 1,
+  "holiday-matariki-gold": 1
 }
