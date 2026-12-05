@@ -5,6 +5,7 @@
  */
 import { num, show as showNumber, solve, sum } from './read';
 import { answerLine } from './showMe';
+import { wholeWall } from '../pictures/rules';
 import type { HelpCard, Helper } from './types';
 
 const card = (kind: string, title: string, ...steps: string[]): HelpCard => ({ kind, title, steps });
@@ -177,7 +178,8 @@ const partsInWhole: Helper = (q) => {
   const p = q.parts;
   if (p.length !== 4 || p[0] !== 'How many' || p[2] !== 'make a whole?' || !(p[1] in FRACTION_WORD)) return null;
   const one = p[1].replace(/ves$/, 'f').replace(/s$/, '');
-  return withShow(card('fraction-name', 'Count the slices', `Picture a pizza cut into ${p[1]}. Each slice is one ${one}.`, 'Count the slices until the whole pizza is there. How many slices? ?'), `A pizza cut into ${p[1]} has ${FRACTION_WORD[p[1]]} slices.`, answerLine(FRACTION_WORD[p[1]]));
+  // The fraction wall from the question (James, 5 Dec 2026: "Needs pictures").
+  return { ...withShow(card('fraction-name', 'Count the parts', `Look at the bar cut into ${p[1]}. Each part is one ${one}.`, 'All the parts together are as long as 1 whole. How many parts? ?'), `A whole cut into ${p[1]} has ${FRACTION_WORD[p[1]]} parts.`, answerLine(FRACTION_WORD[p[1]])), material: { kind: 'picture', picture: wholeWall(FRACTION_WORD[p[1]]) } };
 };
 
 /** 2/5, 3/5, 4/5, ?: the bottom stays, the top counts. */

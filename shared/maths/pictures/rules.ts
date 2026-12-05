@@ -942,6 +942,38 @@ export function shareScene(prompt: string): Picture | null {
 }
 const storyShare: PictureRule = (q) => shareScene(q.prompt ?? '');
 
+/**
+ * Adding 98 or 99, taking away 99 (the tidy-to-100 trick, every year): the jumps on an open number line, +100 then back
+ * (James, 5 Dec 2026: "Number line for question and help"). The help card draws the same line.
+ */
+export function tidyJumps(a: number, op: '+' | '−', b: number): Picture | null {
+  const d = 100 - b;
+  if (!(d === 1 || d === 2) || !(a >= 110) || (op === '−' && b !== 99) || !Number.isInteger(a)) return null;
+  const mid = op === '+' ? a + 100 : a - 100;
+  const end = op === '+' ? a + b : a - b;
+  return {
+    kind: 'jumps',
+    points: [{ at: a, label: String(a) }, { at: mid, label: String(mid) }, { at: end, label: '?' }],
+    jumps: [{ from: a, to: mid, label: op === '+' ? '+100' : '−100' }, { from: mid, to: end, label: op === '+' ? `−${d}` : `+${d}` }],
+  };
+}
+const tidySum: PictureRule = (q) => {
+  const p = q.parts;
+  if (p.length !== 5 || (p[1] !== '+' && p[1] !== '−') || p[3] !== '=' || p[4] !== '?') return null;
+  const a = whole(p[0]), b = whole(p[2]);
+  return a === null || b === null ? null : tidyJumps(a, p[1] as '+' | '−', b);
+};
+
+/** How many thirds make a whole? A fraction wall: one whole, and the same bar cut into thirds. */
+export function wholeWall(parts: number): Picture {
+  return { kind: 'bars', bars: [{ parts: 1, shaded: 1, label: '1 whole' }, { parts, shaded: 0 }] };
+}
+const FRACTION_PARTS: Record<string, number> = { halves: 2, thirds: 3, quarters: 4, fifths: 5, sixths: 6, sevenths: 7, eighths: 8, ninths: 9, tenths: 10, twelfths: 12 };
+const partsWhole: PictureRule = (q) => {
+  const p = q.parts;
+  return p.length === 4 && p[0] === 'How many' && p[2] === 'make a whole?' && FRACTION_PARTS[p[1]] ? wholeWall(FRACTION_PARTS[p[1]]) : null;
+};
+
 const between: PictureRule = (q) => {
   const m = /^Which number is between (\d+) and (\d+)\?$/.exec(q.prompt ?? '');
   return m ? betweenLine(Number(m[1]), Number(m[2])) : null;
@@ -951,6 +983,8 @@ export const PICTURE_RULES: PictureRule[] = [
   between,
   facing,
   stackLayers,
+  tidySum,
+  partsWhole,
   storyShare,
   storyGroups,
   money,
