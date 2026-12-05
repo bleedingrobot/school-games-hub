@@ -1,0 +1,156 @@
+/* The ladder pop-up (LadderCheer.tsx): top of the screen, never blocks the game. */
+.ladder-cheer {
+  position: fixed;
+  inset: max(10px, env(safe-area-inset-top)) 0 auto 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 10px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.ladder-cheer__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(520px, 100%);
+  padding: 14px 44px 14px 16px;
+  border-radius: 18px;
+  color: #1d1b16;
+  background: linear-gradient(135deg, #fff7d6, #ffe59a);
+  border: 3px solid #f2b705;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 30%);
+  overflow: hidden;
+  animation: ladder-cheer-in 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.ladder-cheer--ticked .ladder-cheer__card {
+  background: linear-gradient(135deg, #dcfce7, #86efac);
+  border-color: #16a34a;
+}
+
+.ladder-cheer--fluent .ladder-cheer__card {
+  background: linear-gradient(135deg, #e0e7ff, #c4b5fd);
+  border-color: #7c3aed;
+}
+
+.ladder-cheer--secure .ladder-cheer__card {
+  background: linear-gradient(135deg, #e0f2fe, #7dd3fc);
+  border-color: #0284c7;
+}
+
+.ladder-cheer__emoji {
+  flex: none;
+  font-size: 46px;
+  line-height: 1;
+  animation: ladder-cheer-bounce 0.9s ease-in-out 0.4s 3;
+}
+
+.ladder-cheer__words {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ladder-cheer__title {
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.ladder-cheer__line,
+.ladder-cheer__next {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.ladder-cheer__next {
+  font-weight: 700;
+}
+
+.ladder-cheer__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 60%);
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.ladder-cheer__confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ladder-cheer__confetti i {
+  position: absolute;
+  top: -12px;
+  left: calc(var(--i) * 5.5% + 2%);
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: hsl(calc(var(--i) * 47deg) 85% 55%);
+  opacity: 0;
+  animation: ladder-cheer-fall 1.6s ease-in calc(var(--i) * 0.06s) 2;
+}
+
+@keyframes ladder-cheer-in {
+  from {
+    transform: translateY(-120%) scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes ladder-cheer-bounce {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-8px) rotate(-10deg) scale(1.15);
+  }
+}
+
+@keyframes ladder-cheer-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(140px) rotate(540deg);
+  }
+}
+
+@media (max-width: 420px) {
+  .ladder-cheer__emoji {
+    font-size: 36px;
+  }
+  .ladder-cheer__title {
+    font-size: 21px;
+  }
+  .ladder-cheer__line,
+  .ladder-cheer__next {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladder-cheer__card,
+  .ladder-cheer__emoji,
+  .ladder-cheer__confetti i {
+    animation: none;
+  }
+}

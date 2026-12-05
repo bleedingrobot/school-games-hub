@@ -17,6 +17,8 @@ import { dragonMaths } from './games/lord';
 import { clanQuest } from './games/clans/game';
 import { useSkipRuleSync } from './data/questionSkips';
 import { useQuestionFeedbackSync } from './data/questionFeedback';
+import { useLadderWatchSync } from './data/ladderWatchSync';
+import { LadderCheer } from './maths/LadderCheer';
 import { SoundProvider } from './sound';
 import { activitiesOn } from './activities/switch';
 import { trainingOn } from './training/switch';
@@ -232,11 +234,12 @@ export function AppRoutes() {
   );
 }
 
-/** Hands the class's "Skip button" switch to the question box (src/data/questionSkips.ts). */
+/** Hands the class's "Skip button" switch to the question box (src/data/questionSkips.ts), and the pupil's ladder to the ladder pop-ups. */
 function SkipRuleSync() {
   useSkipRuleSync();
   useQuestionFeedbackSync();
-  return null;
+  useLadderWatchSync();
+  return <LadderCheer />;
 }
 
 export function App() {

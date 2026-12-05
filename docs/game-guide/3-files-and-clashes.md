@@ -81,6 +81,7 @@ A game with an on/off switch for teachers adds exactly these. Nothing else needs
 
 - `useAuth()` (`src/auth/AuthContext`): `profile.id`, `profile.display_name`, `profile.role`.
 - `QuestionModal` (`src/maths/QuestionModal.tsx`) for every maths question pop-up (`PracticalAsk` for a practical one): typed answers, choices, decimal key, fractions, screen-reader text. It takes the keyboard the moment it opens, wherever the focus is (digits, Backspace, Enter; 1 to 4 pick a choice; Esc closes when allowed) and keeps those keys from the game behind (`src/maths/questionKeys.ts`). Never build your own question box, add your own key handling for it, or ask pupils to click it first; pause the game's own keys while it is open.
+  It also feeds the ladder pop-ups (`src/maths/LadderCheer.tsx`, `ladderWatch.ts`, 5 Dec 2026): halfway, ticked off, secure and fluent cheers at the top of the screen between questions, mounted once in `App.tsx`. A game gets them free by passing questions with their `factKey`; don't build its own.
 - `readSettings()` (`src/data/classSettings.ts`) for switches (one read per class, kept 10 s; call `forgetSettings()` after a teacher save); `fetchMyFocus()` (`src/data/focus.ts`) only if the browser needs the focus.
 - `askGameFunction` / `callGameFunction` (`src/lib/gameFunction.ts`) to call your server function ([5-server-and-saving.md](5-server-and-saving.md)).
 - `pollEvery` / `gated` (`src/lib/calls.ts`) for anything that repeats a server call or save.
