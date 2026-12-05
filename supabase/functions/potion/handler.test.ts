@@ -188,7 +188,7 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   data.players['pupil-s'].row.shop.stones = 10000;
   s = (await send('pupil-s', { type: 'load' })).body;
   s = (await send('pupil-s', { type: 'act', version: s.version, actions: [{ spell: 'frost' }, { spell: 'burst' }, { spell: 'call' }] })).body;
-  expect(s.shop.spent).toBe(3000 + 1600 + 1400); // prices doubled 5 Dec 2026
+  expect(s.shop.spent).toBe(6000 + 1600 + 1400); // prices doubled 5 Dec 2026, frost again 6 Dec
   const cold = s.rares.find((x: { at: number }) => x.at > game(s)) as { at: number; tier: number };
   wait((cold.at - game(s)) / 1000 + 60); // a minute after it floated up: gone without frost, frozen with it
   s = (await send('pupil-s', { type: 'act', version: s.version, open: true, rareAt: cold.at })).body;

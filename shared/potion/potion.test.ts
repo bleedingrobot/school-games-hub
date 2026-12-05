@@ -174,12 +174,12 @@ describe('Potion Shop rules', () => {
     expect(applyActions(moved.shop, [{ show: 'workshop' }, { show: 'cottage' }, { show: 'reef' }]).done).toBe(2);
     expect(parseShop({ stones: 9, fronts: ['reef', 'workshop', 'x'], front: 'castle' }, T0)).toMatchObject({ fronts: ['reef'], front: 'workshop' });
     // Spells share the moonstones to spend, never slow the shop, and level up one step at a time.
-    const plain = { ...busy, stones: 13030 };
+    const plain = { ...busy, stones: 16030 };
     expect([bubbleStay(plain), crazySeconds(plain), luckyAnswers(plain), shinyOdds(plain), burstWait(plain, T0)]).toEqual([14, 60, 5, 20, Infinity]);
     const spelled = applyActions(plain, ['slowmo', 'slowmo', 'frost', 'burst', 'crazytime', 'clover', 'shine', 'net', 'slowmo', 'nope'].map((spell) => ({ spell })));
     expect(spelled.done).toBe(8); // buys stop at the first refused one: slow-mo has only 2 levels
     const sp = spelled.shop;
-    expect(sp.spent).toBe(2 * (300 + 900 + 1500 + 800 + 600 + 500 + 1000 + 900)); // prices doubled 5 Dec
+    expect(sp.spent).toBe(600 + 1800 + 6000 + 1600 + 1200 + 1000 + 2000 + 1800); // prices doubled 5 Dec, dearer half again 6 Dec
     expect(applyActions(sp, [{ spell: 'call' }]).done).toBe(0); // 30 left, it costs 1400
     expect(speed(sp)).toBe(speed(plain));
     expect(nextSpell(sp, 'slowmo')).toBeNull();

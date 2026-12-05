@@ -7,17 +7,17 @@ Spells are bought with moonstones (same "to spend" pot as decorations and shop f
 kept for good (through new shops). Rules in `shared/potion/engine.ts` (Spells section), prices in `SHOP_SPELLS`
 (`shared/potion/config.ts`, the order is the save order of `shop.spells`). Spells tab in `src/games/potion/Decorate.tsx`.
 
-| Spell | Levels (moonstones, doubled 5 Dec 2026 by James) | What it does |
+| Spell | Levels (moonstones, doubled 5 Dec 2026 by James, dearer half (2400+) doubled again 6 Dec) | What it does |
 | --- | --- | --- |
 | Slow-mo spell 🐌 | 600, 1800 | every bubble stays 7 s longer per level (14 → 21 → 28 s) |
-| Frost spell ❄️ | 3000 | a rare bubble not yet in the book waits 2 minutes |
-| Bubble burst spell 💥 | 1600, 4000, 10000 | button: pop every bubble floating now, every 10 / 7 / 5 minutes |
-| Bubble sense spell 🫧 (id `farsight`) | 800, 3000 | the big cauldron shimmers 5 s before a rare bubble floats up (level 2: blue / purple / gold by rarity). Replaced Far-sight 5 Dec 2026: naming the next bubble took the fun out of waiting (James) |
-| Crazy time spell ⏰ | 1200, 3600 | crazy bubbles last 90 / 120 s (was 60) |
-| Clover spell 🍀 | 1000, 3000 | lucky bubbles pay double for 7 / 10 answers (was 5) |
+| Frost spell ❄️ | 6000 | a rare bubble not yet in the book waits 2 minutes |
+| Bubble burst spell 💥 | 1600, 8000, 20000 | button: pop every bubble floating now, every 10 / 7 / 5 minutes |
+| Bubble sense spell 🫧 (id `farsight`) | 800, 6000 | the big cauldron shimmers 5 s before a rare bubble floats up (level 2: blue / purple / gold by rarity). Replaced Far-sight 5 Dec 2026: naming the next bubble took the fun out of waiting (James) |
+| Crazy time spell ⏰ | 1200, 7200 | crazy bubbles last 90 / 120 s (was 60) |
+| Clover spell 🍀 | 1000, 6000 | lucky bubbles pay double for 7 / 10 answers (was 5) |
 | Wizard's call 🔔 | 1400 | button: the wizard comes now, once a NZ day |
-| Shine spell ✨ | 2000, 6000 | 1 in 15 / 1 in 10 rare bubbles shiny (was 1 in 20) |
-| Streak shield 🛡️ | 2400 | a wrong answer halves the streak instead of ending it |
+| Shine spell ✨ | 2000, 12000 | 1 in 15 / 1 in 10 rare bubbles shiny (was 1 in 20) |
+| Streak shield 🛡️ | 4800 | a wrong answer halves the streak instead of ending it |
 | Bubble net spell 🥅 | 1800 | once an hour, catches a rare bubble up to 30 s after it drifted off |
 
 Bubble burst (James, 5 Dec 2026): pops every bubble on screen, then ONE question collects them all (every rare it caught pays on that one right answer; a wrong answer loses the prizes, the finds stay in the book).

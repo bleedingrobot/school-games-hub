@@ -131,11 +131,11 @@ export const FRONTS: readonly Decoration[] = [
   { id: 'lighthouse', name: 'Lighthouse shop', cost: 450 },
   { id: 'lodge', name: 'Snowy mountain lodge', cost: 900 },
   { id: 'bazaar', name: 'Crystal bazaar', cost: 1500 },
-  { id: 'reef', name: 'Bubble reef shop', cost: 2400 },
-  { id: 'castle', name: 'Cloud castle', cost: 3600 },
-  { id: 'observatory', name: 'Star observatory', cost: 6000 },
-  { id: 'moonpalace', name: 'Moon palace', cost: 10000 },
-  { id: 'galaxyship', name: 'Galaxy ship', cost: 20000 },
+  { id: 'reef', name: 'Bubble reef shop', cost: 4800 },
+  { id: 'castle', name: 'Cloud castle', cost: 7200 },
+  { id: 'observatory', name: 'Star observatory', cost: 12000 },
+  { id: 'moonpalace', name: 'Moon palace', cost: 20000 },
+  { id: 'galaxyship', name: 'Galaxy ship', cost: 40000 },
 ];
 
 /** Right answers a pupil can make in a day (James, 29 Nov 2026); the shop keeps selling after that. */
@@ -339,20 +339,20 @@ export interface ShopSpell {
 /**
  * Spells (docs/plans/potion-spells/PLAN.md, James 5 Dec 2026 NZ: "do them all", "call them spells"): bought with
  * moonstones like decorations, kept for good (through new shops), some with levels. None of them gives coins without a
- * right answer. Prices doubled 5 Dec 2026 NZ (James). Only ever add to the end (saves keep levels by position).
+ * right answer. Prices doubled 5 Dec 2026 NZ (James), and the dearer half (2400 and up) doubled again 6 Dec. Only ever add to the end (saves keep levels by position).
  */
 export const SHOP_SPELLS: readonly ShopSpell[] = [
   { id: 'slowmo', name: 'Slow-mo spell', levels: ['Bubbles stay 21 seconds, not 14', 'Bubbles stay 28 seconds'], costs: [600, 1800] },
-  { id: 'frost', name: 'Frost spell', levels: ['A rare bubble not yet in your Bubble Book freezes and waits up to 2 minutes'], costs: [3000] },
-  { id: 'burst', name: 'Bubble burst spell', levels: ['Pop every bubble at once, every 10 minutes', 'Every 7 minutes', 'Every 5 minutes'], costs: [1600, 4000, 10000] },
+  { id: 'frost', name: 'Frost spell', levels: ['A rare bubble not yet in your Bubble Book freezes and waits up to 2 minutes'], costs: [6000] },
+  { id: 'burst', name: 'Bubble burst spell', levels: ['Pop every bubble at once, every 10 minutes', 'Every 7 minutes', 'Every 5 minutes'], costs: [1600, 8000, 20000] },
   // Bubble sense (was Far-sight, which named the next bubble and its time: James, 5 Dec 2026, "it takes the fun out of
   // waiting"). Same id, so pupils keep the level they bought.
-  { id: 'farsight', name: 'Bubble sense spell', levels: ['The cauldron shimmers just before a rare bubble floats up', 'Its colour hints how rare it is'], costs: [800, 3000] },
-  { id: 'crazytime', name: 'Crazy time spell', levels: ['Crazy bubbles last 90 seconds, not 60', 'Crazy bubbles last 2 minutes'], costs: [1200, 3600] },
-  { id: 'clover', name: 'Clover spell', levels: ['Lucky bubbles pay double for 7 answers, not 5', 'For 10 answers'], costs: [1000, 3000] },
+  { id: 'farsight', name: 'Bubble sense spell', levels: ['The cauldron shimmers just before a rare bubble floats up', 'Its colour hints how rare it is'], costs: [800, 6000] },
+  { id: 'crazytime', name: 'Crazy time spell', levels: ['Crazy bubbles last 90 seconds, not 60', 'Crazy bubbles last 2 minutes'], costs: [1200, 7200] },
+  { id: 'clover', name: 'Clover spell', levels: ['Lucky bubbles pay double for 7 answers, not 5', 'For 10 answers'], costs: [1000, 6000] },
   { id: 'call', name: "Wizard's call", levels: ['Call the wizard once a day'], costs: [1400] },
-  { id: 'shine', name: 'Shine spell', levels: ['Shiny bubbles 1 in 15, not 1 in 20', 'Shiny bubbles 1 in 10'], costs: [2000, 6000] },
-  { id: 'shield', name: 'Streak shield', levels: ['A wrong answer halves your streak instead of ending it'], costs: [2400] },
+  { id: 'shine', name: 'Shine spell', levels: ['Shiny bubbles 1 in 15, not 1 in 20', 'Shiny bubbles 1 in 10'], costs: [2000, 12000] },
+  { id: 'shield', name: 'Streak shield', levels: ['A wrong answer halves your streak instead of ending it'], costs: [4800] },
   { id: 'net', name: 'Bubble net spell', levels: ['Once an hour, a rare bubble you missed waits 30 seconds more in a net'], costs: [1800] },
 ];
 /** Slow-mo: each level adds this many seconds to how long bubbles stay (crazy, lucky, rush and rare ones). */
