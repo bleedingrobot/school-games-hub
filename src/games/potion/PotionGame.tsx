@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, CRYSTAL_AT, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -375,7 +375,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     if (!next.done) return;
     queued.current = [...queued.current, action];
     if ('crystal' in action) {
-      setToast(`💎 Crystal ${shop.crystals[action.crystal] + 1}! Your ${makersWord(action.crystal)} now make ${nextCrystal(shop, action.crystal)!.times} times as much, for good.`);
+      setToast(`💎 ${nextCrystal(shop, action.crystal)!.name}! Your ${makersWord(action.crystal)} now make ${nextCrystal(shop, action.crystal)!.times} times as much, for good.`);
       playSound('win');
     } else if ('recipe' in action) {
       setToast(`Recipe ${shop.recipes[action.recipe] + 1}! Your ${makersWord(action.recipe)} now make ${nextRecipe(shop, action.recipe)!.times} times as much.`);
@@ -669,10 +669,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                 {owned > 0 && <FloaterLayer floaters={floaters} maker={i} />}
                 {owned > 0 && <span className="ps-spot__count" aria-hidden="true">{owned}</span>}
                 {shop.recipes[i] > 0 && <span className="ps-spot__recipes" title={`${shop.recipes[i]} Recipes`} aria-label={`${shop.recipes[i]} Recipes`}>📜{shop.recipes[i]}</span>}
-                {(shop.crystals[i] ?? 0) > 0 && <span className="ps-spot__crystals" title={`${shop.crystals[i]} Crystals`} aria-label={`${shop.crystals[i]} Crystals: ${2 ** shop.crystals[i]} times as much`}>💎{shop.crystals[i]}</span>}
+                {(shop.crystals[i] ?? 0) > 0 && <span className="ps-spot__crystals" title={CRYSTAL_NAMES[shop.crystals[i] - 1]} aria-label={`${CRYSTAL_NAMES[shop.crystals[i] - 1]}: ${2 ** shop.crystals[i]} times as much`}>💎{shop.crystals[i]}</span>}
                 {crystalReady && (
-                  <button type="button" className="ps-spot__recipe ps-spot__crystal" data-stack={recipeReady || undefined} onClick={() => buy({ crystal: i })} aria-label={`Buy Crystal ${cry!.j + 1} for ${makersWord(i)}: ${cry!.times} times as much for good, ${coinWords(cry!.cost)} coins`}>
-                    💎<span className="ps-spot__rword"> Crystal · {cry!.times}×</span>
+                  <button type="button" className="ps-spot__recipe ps-spot__crystal" data-stack={recipeReady || undefined} onClick={() => buy({ crystal: i })} aria-label={`Buy the ${cry!.name} for ${makersWord(i)}: ${cry!.times} times as much for good, ${coinWords(cry!.cost)} coins`}>
+                    💎<span className="ps-spot__rword"> {cry!.name} · {cry!.times}×</span>
                   </button>
                 )}
                 {recipeReady && (
@@ -1017,7 +1017,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 function CrystalRow({ shop, kind, onBuy }: { shop: Shop; kind: number; onBuy: () => void }) {
   const have = shop.crystals[kind] ?? 0;
   const cry = nextCrystal(shop, kind);
-  if (!cry) return have > 0 ? <span className="ps-recipe ps-crystal"><small>💎 All {have} Crystals ✓ ({2 ** have}× for good)</small></span> : null;
+  if (!cry) return have > 0 ? <span className="ps-recipe ps-crystal"><small>💎 Diamond ✓ ({2 ** have}× for good)</small></span> : null;
   const owned = shop.owned[kind];
   const from = cry.j > 0 ? CRYSTAL_AT[cry.j - 1] : 0;
   const share = Math.max(0, Math.min(1, (owned - from) / (cry.at - from)));
@@ -1026,13 +1026,13 @@ function CrystalRow({ shop, kind, onBuy }: { shop: Shop; kind: number; onBuy: ()
     <span className="ps-recipe ps-crystal" data-ready={ready || undefined}>
       {!cry.open ? (
         <>
-          <small>💎 {owned} / {cry.at} to Crystal {cry.j + 1} ({cry.times}× as much, kept for good)</small>
+          <small>💎 {owned} / {cry.at} to {cry.name} ({cry.times}× as much, kept for good)</small>
           <span className="ps-bar ps-bar--recipe ps-bar--crystal" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></span>
         </>
       ) : (
         <>
           <button type="button" className="ps-btn ps-btn--buy ps-btn--recipe ps-btn--crystal" disabled={!ready} onClick={onBuy}>
-            💎 Crystal {cry.j + 1} · {cry.times}× · {coinWords(cry.cost)}
+            💎 {cry.name} · {cry.times}× · {coinWords(cry.cost)}
           </button>
           {!ready && <small className="ps-need">Need {coinWords(Math.ceil(cry.cost - shop.coins))} more</small>}
         </>
