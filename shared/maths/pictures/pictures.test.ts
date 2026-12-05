@@ -27,7 +27,7 @@ const SKILLS = [
   'mixed-improper', 'remainders', 'count-zero', 'time-24', 'elapsed', 'fraction-add-y6', 'coordinates', 'chance-words',
   'mean-range-y6', 'whole-from-fraction', 'int-compare', 'int-add-sub', 'fraction-add-easy', 'fraction-divide', 'ratio', 'equations-1',
   'area-squares',
-  'equal-groups-20', 'teens-add', 'half-quarter-of',
+  'equal-groups-20', 'groups-sentence', 'teens-add', 'half-quarter-of',
   'coins-notes', 'money-y4', 'money-y5', 'money',
   'shapes-2d-3d',
 ];
