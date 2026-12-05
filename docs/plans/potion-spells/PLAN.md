@@ -7,7 +7,7 @@ Spells are bought with moonstones (same "to spend" pot as decorations and shop f
 kept for good (through new shops). Rules in `shared/potion/engine.ts` (Spells section), prices in `SHOP_SPELLS`
 (`shared/potion/config.ts`, the order is the save order of `shop.spells`). Spells tab in `src/games/potion/Decorate.tsx`.
 
-| Spell | Levels (moonstones, doubled 5 Dec 2026 by James, dearer half (2400+) doubled again 6 Dec) | What it does |
+| Spell | Levels (moonstones: OUT OF DATE, rebalanced 6 Dec 2026, see SHOP_SPELLS in shared/potion/config.ts) | What it does |
 | --- | --- | --- |
 | Slow-mo spell 🐌 | 600, 1800 | every bubble stays 7 s longer per level (14 → 21 → 28 s) |
 | Frost spell ❄️ | 6000 | a rare bubble not yet in the book waits 2 minutes |
