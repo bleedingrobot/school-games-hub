@@ -28,3 +28,7 @@ rush, streak and rare bubbles in one turn (`burstPop`); rare ones go in the book
 No migration: spells live in the shop JSON, and `potion_speed()` is unchanged (spells never change speed).
 
 Menus (Decorate, Bubble Book, How to play, the makers list where it covers the room) pause the bubbles like a question: game time and the bubble animations stop; makers and magic keep going.
+
+## Long brew spell (James, 6 Dec 2026 NZ)
+
+"Add a spell ... with 10 increasing levels that increases the duration your shop is speed after answering a question correctly." Id `longbrew` (11th in SHOP_SPELLS, so saves keep it by position): each level +LONGBREW_SECONDS (3) of full speed per right answer, 30 s → 60 s at level 10 (`magicPerRight`). Costs 300 → 300,000 (×~2.15 a level); every other moonstone price nudged (^0.9912) so all 55 things still fit by shop 20 (`node scripts/potion-stones.mjs`).

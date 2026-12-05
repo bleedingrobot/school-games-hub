@@ -106,7 +106,7 @@ export interface Decoration {
 
 /**
  * Moonstone prices (decorations, shop fronts, spells) rebalanced 6 Dec 2026 NZ (James: "should be able to afford
- * everything by shop level 20"): old price p → 15 × (p / 15)^1.481, to 2 figures. Cheap things stay cheap; the whole
+ * everything by shop level 20"): old price p → 15 × (p / 15)^1.481, to 2 figures (then ^0.9912 to make room for the Long brew spell's 10 levels). Cheap things stay cheap; the whole
  * lot (about 5 million) fits in what the fewest moonstones a 20th shop can have (10 × 2^19, each shop at least doubles them).
  * Check with scripts/potion-stones.mjs.
  */
@@ -120,21 +120,21 @@ export const DECOR: readonly Decoration[] = [
   { id: 'rug', name: 'Moon rug', cost: 75 },
   { id: 'jelly', name: 'Jellyfish jar', cost: 120 },
   { id: 'owl', name: 'Sleepy owl', cost: 210 },
-  { id: 'chandelier', name: 'Crystal chandelier', cost: 330 },
-  { id: 'clock', name: 'Moon clock', cost: 450 },
-  { id: 'fountain', name: 'Potion fountain', cost: 830 },
-  { id: 'fireflies', name: 'Fireflies', cost: 1300 },
-  { id: 'starmap', name: 'Star map', cost: 1800 },
-  { id: 'dragon', name: 'Baby dragon', cost: 2300 },
-  { id: 'broom', name: 'Enchanted broom', cost: 3500 },
-  { id: 'books', name: 'Floating spell books', cost: 4900 },
-  { id: 'rainbowfire', name: 'Rainbow fire', cost: 8100 },
-  { id: 'nightsky', name: 'Night-sky ceiling', cost: 14000 },
-  { id: 'goldcauldron', name: 'Golden cauldron', cost: 25000 },
+  { id: 'chandelier', name: 'Crystal chandelier', cost: 320 },
+  { id: 'clock', name: 'Moon clock', cost: 440 },
+  { id: 'fountain', name: 'Potion fountain', cost: 800 },
+  { id: 'fireflies', name: 'Fireflies', cost: 1200 },
+  { id: 'starmap', name: 'Star map', cost: 1700 },
+  { id: 'dragon', name: 'Baby dragon', cost: 2200 },
+  { id: 'broom', name: 'Enchanted broom', cost: 3300 },
+  { id: 'books', name: 'Floating spell books', cost: 4700 },
+  { id: 'rainbowfire', name: 'Rainbow fire', cost: 7700 },
+  { id: 'nightsky', name: 'Night-sky ceiling', cost: 13000 },
+  { id: 'goldcauldron', name: 'Golden cauldron', cost: 23000 },
   // Pricier ones (James, 5 Dec 2026 NZ: "add pricier items and raise prices a bit"; every price above went up by half).
-  { id: 'phoenix', name: 'Phoenix on a perch', cost: 38000 },
-  { id: 'treasure', name: 'Moonstone treasure chest', cost: 70000 },
-  { id: 'wishstar', name: 'Wishing star', cost: 110000 },
+  { id: 'phoenix', name: 'Phoenix on a perch', cost: 35000 },
+  { id: 'treasure', name: 'Moonstone treasure chest', cost: 65000 },
+  { id: 'wishstar', name: 'Wishing star', cost: 100000 },
 ];
 
 /**
@@ -144,15 +144,15 @@ export const DECOR: readonly Decoration[] = [
  */
 export const FRONTS: readonly Decoration[] = [
   { id: 'workshop', name: "Wizard's workshop", cost: 0 },
-  { id: 'cottage', name: 'Mushroom cottage', cost: 590 },
-  { id: 'lighthouse', name: 'Lighthouse shop', cost: 2300 },
-  { id: 'lodge', name: 'Snowy mountain lodge', cost: 6400 },
-  { id: 'bazaar', name: 'Crystal bazaar', cost: 14000 },
-  { id: 'reef', name: 'Bubble reef shop', cost: 77000 },
-  { id: 'castle', name: 'Cloud castle', cost: 140000 },
-  { id: 'observatory', name: 'Star observatory', cost: 300000 },
-  { id: 'moonpalace', name: 'Moon palace', cost: 640000 },
-  { id: 'galaxyship', name: 'Galaxy ship', cost: 1800000 },
+  { id: 'cottage', name: 'Mushroom cottage', cost: 570 },
+  { id: 'lighthouse', name: 'Lighthouse shop', cost: 2200 },
+  { id: 'lodge', name: 'Snowy mountain lodge', cost: 6100 },
+  { id: 'bazaar', name: 'Crystal bazaar', cost: 13000 },
+  { id: 'reef', name: 'Bubble reef shop', cost: 71000 },
+  { id: 'castle', name: 'Cloud castle', cost: 130000 },
+  { id: 'observatory', name: 'Star observatory', cost: 270000 },
+  { id: 'moonpalace', name: 'Moon palace', cost: 580000 },
+  { id: 'galaxyship', name: 'Galaxy ship', cost: 1600000 },
 ];
 
 /** Right answers a pupil can make in a day (James, 29 Nov 2026); the shop keeps selling after that. */
@@ -359,19 +359,23 @@ export interface ShopSpell {
  * right answer. Prices doubled 5 Dec 2026 NZ (James), and the dearer half (2400 and up) doubled again 6 Dec. Only ever add to the end (saves keep levels by position).
  */
 export const SHOP_SPELLS: readonly ShopSpell[] = [
-  { id: 'slowmo', name: 'Slow-mo spell', levels: ['Bubbles stay 21 seconds, not 14', 'Bubbles stay 28 seconds'], costs: [3500, 18000] },
-  { id: 'frost', name: 'Frost spell', levels: ['A rare bubble not yet in your Bubble Book freezes and waits up to 2 minutes'], costs: [110000] },
-  { id: 'burst', name: 'Bubble burst spell', levels: ['Pop every bubble at once, every 10 minutes', 'Every 7 minutes', 'Every 5 minutes'], costs: [15000, 160000, 640000] },
+  { id: 'slowmo', name: 'Slow-mo spell', levels: ['Bubbles stay 21 seconds, not 14', 'Bubbles stay 28 seconds'], costs: [3300, 17000] },
+  { id: 'frost', name: 'Frost spell', levels: ['A rare bubble not yet in your Bubble Book freezes and waits up to 2 minutes'], costs: [100000] },
+  { id: 'burst', name: 'Bubble burst spell', levels: ['Pop every bubble at once, every 10 minutes', 'Every 7 minutes', 'Every 5 minutes'], costs: [14000, 150000, 580000] },
   // Bubble sense (was Far-sight, which named the next bubble and its time: James, 5 Dec 2026, "it takes the fun out of
   // waiting"). Same id, so pupils keep the level they bought.
-  { id: 'farsight', name: 'Bubble sense spell', levels: ['The cauldron shimmers just before a rare bubble floats up', 'Its colour hints how rare it is'], costs: [5400, 110000] },
-  { id: 'crazytime', name: 'Crazy time spell', levels: ['Crazy bubbles last 90 seconds, not 60', 'Crazy bubbles last 2 minutes'], costs: [9900, 140000] },
-  { id: 'clover', name: 'Clover spell', levels: ['Lucky bubbles pay double for 7 answers, not 5', 'For 10 answers'], costs: [7500, 110000] },
-  { id: 'call', name: "Wizard's call", levels: ['Call the wizard once a day'], costs: [12000] },
-  { id: 'shine', name: 'Shine spell', levels: ['Shiny bubbles 1 in 15, not 1 in 20', 'Shiny bubbles 1 in 10'], costs: [21000, 300000] },
-  { id: 'shield', name: 'Streak shield', levels: ['A wrong answer halves your streak instead of ending it'], costs: [77000] },
-  { id: 'net', name: 'Bubble net spell', levels: ['Once an hour, a rare bubble you missed waits 30 seconds more in a net'], costs: [18000] },
+  { id: 'farsight', name: 'Bubble sense spell', levels: ['The cauldron shimmers just before a rare bubble floats up', 'Its colour hints how rare it is'], costs: [5100, 100000] },
+  { id: 'crazytime', name: 'Crazy time spell', levels: ['Crazy bubbles last 90 seconds, not 60', 'Crazy bubbles last 2 minutes'], costs: [9400, 130000] },
+  { id: 'clover', name: 'Clover spell', levels: ['Lucky bubbles pay double for 7 answers, not 5', 'For 10 answers'], costs: [7100, 100000] },
+  { id: 'call', name: "Wizard's call", levels: ['Call the wizard once a day'], costs: [11000] },
+  { id: 'shine', name: 'Shine spell', levels: ['Shiny bubbles 1 in 15, not 1 in 20', 'Shiny bubbles 1 in 10'], costs: [20000, 270000] },
+  { id: 'shield', name: 'Streak shield', levels: ['A wrong answer halves your streak instead of ending it'], costs: [71000] },
+  { id: 'net', name: 'Bubble net spell', levels: ['Once an hour, a rare bubble you missed waits 30 seconds more in a net'], costs: [17000] },
+  // Long brew (James, 6 Dec 2026 NZ: "10 increasing levels that increases the duration your shop is speed after answering").
+  { id: 'longbrew', name: 'Long brew spell', levels: ['Each right answer gives 33 seconds of full speed, not 30', 'Each right answer gives 36 seconds of full speed', 'Each right answer gives 39 seconds of full speed', 'Each right answer gives 42 seconds of full speed', 'Each right answer gives 45 seconds of full speed', 'Each right answer gives 48 seconds of full speed', 'Each right answer gives 51 seconds of full speed', 'Each right answer gives 54 seconds of full speed', 'Each right answer gives 57 seconds of full speed', 'Each right answer gives 60 seconds of full speed'], costs: [300, 650, 1400, 3000, 6500, 14000, 30000, 65000, 140000, 300000] },
 ];
+/** Long brew: each level adds this many seconds of full speed to every right answer (30 → 60 s at level 10). */
+export const LONGBREW_SECONDS = 3;
 /** Slow-mo: each level adds this many seconds to how long bubbles stay (crazy, lucky, rush and rare ones). */
 export const SLOWMO_SECONDS = 7;
 /** Frost: a rare bubble not yet in the book stays this long. */
