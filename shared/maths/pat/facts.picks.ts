@@ -1,3 +1,4 @@
+import { readGroups } from '../groupStories';
 /** PAT facts card: the tap questions checked against their choices, by plain arithmetic. */
 type Check = (parts: string[], prompt: string, right: string, wrong: string[]) => void;
 
@@ -10,9 +11,9 @@ function value(label: string): number {
 }
 
 const groups = (adds: boolean): Check => (parts, prompt, right, wrong) => {
-  const m = /^(\d+) [a-z]+ of (\d+)$/.exec(parts[0]);
-  if (!m || !/number sentence/.test(prompt)) throw new Error(`cannot read ${parts[0]}`);
-  const [g, s] = [Number(m[1]), Number(m[2])];
+  const grp = readGroups(parts[0]);
+  if (!grp || !/number sentence/.test(prompt)) throw new Error(`cannot read ${parts[0]}`);
+  const { g, s } = grp;
   if (value(right) !== g * s) throw new Error(`${right} is not ${g} groups of ${s}`);
   const terms = (l: string) => l.split(' + ');
   if (adds && (terms(right).length !== g || terms(right).some((t) => Number(t) !== s))) throw new Error(`${right} is not ${s} added ${g} times`);

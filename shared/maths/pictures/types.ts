@@ -47,8 +47,12 @@ export type Picture =
    * `packed: false` draws only the `shaded` slices, loose in rows of `parts`, so the pupil makes the full circles.
    */
   | { kind: 'wholes'; count: number; parts: number; shaded: number; packed?: boolean }
-  /** An array: `rows` rows of `cols` dots, then `extra` loose dots in colour b (remainders). `groups` rings each row. `squares` draws touching squares (area) instead of dots. */
-  | { kind: 'array'; rows: number; cols: number; extra?: number; groups?: boolean; squares?: boolean }
+  /**
+   * An array: `rows` rows of `cols` dots, then `extra` loose dots in colour b (remainders). `groups` rings each row. `squares`
+   * draws touching squares (area) instead of dots. `item` (an emoji) draws that thing instead of a dot, each row in its own
+   * `holder` (a tub, a plate), for the story groups ("4 tubs with 6 shells in each").
+   */
+  | { kind: 'array'; rows: number; cols: number; extra?: number; groups?: boolean; squares?: boolean; item?: string; holder?: string }
   /** An area box for 2-digit × 1-digit: the top split into the tens part (20, a value) and the ones part (3), drawn in proportion; the side `by`. No products written. */
   | { kind: 'split-box'; tens: number; ones: number; by: number }
   /** A place-value chart: `headings` (largest first) and the digits under them ('' for an empty column). */

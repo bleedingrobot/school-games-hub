@@ -144,7 +144,9 @@ to Year 8:
 - Reads as a sentence. No word label then "= ?" ("Biggest = ?", "Change = ?"): give it an `IS_WORDS` entry or a
   `friendlyParts` rule in `src/maths/QuestionModal.tsx` ("The biggest is ?", "Your change is ?"). Sentences split over parts
   get their full stops. `QuestionModal.test.tsx` fails on any ladder question whose shown line still has a word label "= ?".
-- Groups in words, not a sum: "5 tubs of 4 is the same as ?" rather than "5 tubs of 4 = ?" when the point is the groups.
+- Numbers need a story: say what the things are and what holds them ("4 tubs with 6 shells in each. All the shells: ?",
+  "Share 12 cakes between 3 plates"), never "4 tubs of 6" or "4 groups of 3" (James, 5 Dec 2026: "4 runs of 6 what?"). Use
+  `shared/maths/groupStories.ts` for equal groups; its picture draws the things in their holders.
 - Countable things, colours and chance bags have a picture, and every colour has its own shape (colour-blind pupils).
 - Every choice fits its button on one line on a 360px phone. `choicesSize` gives a long word or number list the whole row;
   the phone check below fails on anything that still runs out of its box.

@@ -2,6 +2,7 @@
 import { num } from './read';
 import { answerLine } from './showMe';
 import type { HelpCard, HelpQuestion, Helper } from './types';
+import { readGroups } from '../groupStories';
 
 const card = (kind: string, title: string, steps: string[], show: string[], material?: HelpCard['material']): HelpCard => ({ kind, title, steps, show, ...(material ? { material } : {}) });
 const numbers = (parts: readonly string[]) => parts.map((p) => (p === '?' || p.startsWith('?') ? NaN : Number(p.replace(',', ''))));
@@ -9,16 +10,17 @@ const text = (q: HelpQuestion) => q.prompt ?? '';
 
 /** "3 plates of 6" and the choices: a times sentence, or an adding sentence. */
 const groupsSentence: Helper = (q) => {
-  const m = /^(\d+) ([a-z]+) of (\d+)$/.exec(q.parts[0] ?? '');
-  if (!m || !/number sentence/.test(text(q)) || q.parts.length !== 3) return null;
-  const [g, s] = [Number(m[1]), Number(m[3])];
+  const grp = readGroups(q.parts[0] ?? '');
+  if (!grp || !/number sentence/.test(text(q)) || q.parts.length !== 3) return null;
+  const { g, s, story: st } = grp;
+  const m = ['', '', st.holders];
   const adds = (q.choiceLabels ?? []).every((l) => !l.includes('×'));
   if (adds) {
     const right = Array.from({ length: g }, () => s).join(' + ');
     return card(
       'groups-add',
       'Add the same number again and again',
-      [`${g} ${m[2]}, with ${s} in each one.`, `Each one adds another ${s}.`, `Which choice adds ${s}, once for every one of the ${g} ${m[2]}?`],
+      [`${g} ${m[2]}, with ${s} ${st.things} ${st.prep} each one.`, `Each ${st.holder} adds another ${s}.`, `Which choice adds ${s}, once for every one of the ${g} ${m[2]}?`],
       [`${g} ${m[2]} means ${s} is added ${g} times.`, `${right}.`, answerLine(right)],
     );
   }
@@ -26,7 +28,7 @@ const groupsSentence: Helper = (q) => {
   return card(
     'groups-times',
     'Groups of: say it with times',
-    [`${g} ${m[2]}, with ${s} in each one.`, `That is ${g} groups, and ${s} in every group.`, `A times sentence says the number of groups, then the size of each group. Which choice is ${g} groups of ${s}?`],
+    [`${g} ${m[2]}, with ${s} ${st.things} ${st.prep} each one.`, `That is ${g} groups, and ${s} in every group.`, `A times sentence says the number of groups, then the size of each group. Which choice is ${g} groups of ${s}?`],
     [`${g} groups of ${s} is the number of groups, times the size of a group.`, `${g} × ${s}.`, answerLine(right)],
   );
 };
