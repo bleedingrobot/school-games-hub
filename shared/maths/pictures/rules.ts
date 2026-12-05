@@ -898,6 +898,14 @@ export function betweenLine(lo: number, hi: number, extra: number[] = []): Pictu
   return { kind: 'number-line', from, to, step, labels: extra.length ? [] : labels, marks: [{ at: lo, label: String(lo) }, { at: hi, label: String(hi) }], ...(extra.length ? { words: extra.map((v) => ({ at: v, label: String(v) })) } : {}) };
 }
 
+/** "Sam has 7 bags with 5 marbles in each bag." (story-100): the groups as an array, a ringed row per group (James, 5 Dec 2026). */
+const storyGroups: PictureRule = (q) => {
+  const m = /has (\d+) [a-z]+ with (\d+) [a-z]+ (?:in|on) each [a-z]+\.$/.exec(q.prompt ?? '');
+  if (!m || q.parts[1] !== 'altogether') return null;
+  const rows = Number(m[1]), cols = Number(m[2]);
+  return rows >= 2 && rows <= 10 && cols >= 2 && cols <= 10 ? { kind: 'array', rows, cols, groups: true } : null;
+};
+
 const between: PictureRule = (q) => {
   const m = /^Which number is between (\d+) and (\d+)\?$/.exec(q.prompt ?? '');
   return m ? betweenLine(Number(m[1]), Number(m[2])) : null;
@@ -905,6 +913,7 @@ const between: PictureRule = (q) => {
 
 export const PICTURE_RULES: PictureRule[] = [
   between,
+  storyGroups,
   money,
   thing,
   groupShare,
