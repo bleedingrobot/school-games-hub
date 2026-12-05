@@ -3,6 +3,7 @@ import { num, show as showNumber } from './read';
 import { answerLine } from './showMe';
 import type { HelpCard, Helper } from './types';
 import { betweenLine } from '../pictures/rules';
+import { knownFactSteps, knownFactWork } from './basic';
 
 const card = (kind: string, title: string, steps: string[], show: string[]): HelpCard => ({ kind, title, steps, show });
 const nums = (text: string) => (text.match(/\d+/g) ?? []).map(Number);
@@ -209,12 +210,29 @@ const stories: Helper = (q) => {
   if (p.length === 4 && p[1] === 'altogether' && each && n.length === 2) {
     const [g, e] = n;
     const jumps = Array.from({ length: g }, (_, i) => e * (i + 1));
-    return card(
-      'story-times',
-      'Equal groups are times',
-      [`${g} groups with ${e} in each is ${g} × ${e}.`, `Think of the fact ${g} × ${e}, or count in ${e}s, ${g} jumps.`, `${g} × ${e} = ?`],
-      [`Count in ${e}s: ${jumps.join(', ')}.`, `${g} × ${e} = ${g * e}.`, answerLine(g * e)],
-    );
+    // The groups as an array, one ringed row per group (James, 5 Dec 2026: "Array for this question type please").
+    const material = { kind: 'picture' as const, picture: { kind: 'array' as const, rows: g, cols: e, groups: true } };
+    const groupsCard: HelpCard = {
+      ...card(
+        'story-times',
+        'Equal groups are times',
+        [`${g} groups with ${e} in each is ${g} × ${e}: ${g} rows of ${e} in the array.`, `Count in ${e}s, one row at a time: ${g} jumps.`, `${g} × ${e} = ?`],
+        [`Count in ${e}s: ${jumps.join(', ')}.`, `${g} × ${e} = ${g * e}.`, answerLine(g * e)],
+      ),
+      material,
+    };
+    // A fact you know first (James, 5 Dec 2026: "Add known facts to help me as well as first bit of help"): 7 lots of 8 from
+    // 5 lots and 2 lots. Either way round, as the array can be read in rows or in columns.
+    const [lots, size] = knownFactSteps(g, e) ? [g, e] : [e, g];
+    const fact = knownFactSteps(lots, size);
+    if (!fact) return groupsCard;
+    // The array is drawn once, on the first card (three copies filled a phone screen).
+    const { material: _drawn, ...groupsPlain } = groupsCard;
+    return {
+      ...card('known-fact', 'Use a fact you know', [`${g} groups of ${e} is ${g} × ${e}${lots === g ? '' : `, the same as ${lots} × ${size}`}.`, ...fact], [knownFactWork(lots, size)!, answerLine(g * e)]),
+      material,
+      also: groupsPlain,
+    };
   }
   if (p.length === 4 && p[1] === 'altogether' && n.length === 3) {
     const [a, b, c] = n;
