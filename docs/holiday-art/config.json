@@ -1,0 +1,681 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. Holiday quests (docs/plans/holiday-quests/PLAN.md).",
+  "game": "holidays",
+  "filename_prefix": "holidays/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Vibrant painterly game key art, rich colour, warm glowing light, friendly, made for children aged 8 to 11, no text, no letters, no numbers anywhere. ",
+    "epic": "Collectible-card illustration, luminous painterly art, soft light rays behind the subject, gentle sparkles, mirror-bright metal, deep dark midnight-blue background, one subject, large and centred, filling the square, bold clear silhouette, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "plain": "Bright friendly game art for children, painted with rich detail and glowing colour, crisp clean edges, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/holidays",
+  "picks": "docs/holiday-art/picks.json",
+  "art_dir": "src",
+  "pictures": [
+    {
+      "name": "new-year-banner",
+      "prompt": "Fireworks bursting over a New Zealand harbour city at midnight on a warm summer night, many colourful rockets, golden rain and spinning wheels reflected in the calm water, small sailing boats in the harbour, joyful and spectacular.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "new-year-banner"
+    },
+    {
+      "name": "new-year-scene",
+      "prompt": "A night sky full of huge colourful firework bursts, pink, gold, blue and green, sparkling trails, above a dark low skyline of a small harbour town, tall picture.",
+      "size": [
+        896,
+        1280
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "new-year-scene",
+      "max": 900
+    },
+    {
+      "name": "new-year-token",
+      "prompt": "A single colourful cartoon firework rocket with a pointed red cap and a sparkling fuse, bright and shiny. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "holidays/art",
+      "file": "new-year-token",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "frame-ny-fireworks",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of bursting colourful fireworks and sparkling stars, pink, gold and blue, joyful. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "ny-fireworks",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-new-year-bronze",
+      "prompt": "A trophy: a firework rocket bursting into a star shape, standing on a round base, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-new-year-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-new-year-silver",
+      "prompt": "A trophy: a firework rocket bursting into a star shape, standing on a round base, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-new-year-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-new-year-gold",
+      "prompt": "A trophy: a firework rocket bursting into a star shape, standing on a round base, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-new-year-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "waitangi-banner",
+      "prompt": "A peaceful bay in Northland New Zealand at sunrise, green rolling hills, red-flowering pōhutukawa trees on the shore, calm blue sea with small islands, a few small sailing boats, green flax bushes in the foreground, warm golden light, calm and welcoming, no people, no buildings.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "waitangi-banner"
+    },
+    {
+      "name": "waitangi-scene",
+      "prompt": "A large square mat woven from strips of golden-green New Zealand flax in a simple plain over-and-under weave, no symbols or patterns, seen from above, tall picture. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        896,
+        1280
+      ],
+      "kind": "cut",
+      "folder": "holidays/art",
+      "file": "waitangi-scene",
+      "max": 900,
+      "style": "plain"
+    },
+    {
+      "name": "waitangi-token",
+      "prompt": "A single long green New Zealand flax (harakeke) leaf, gently curved, fresh and glossy. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "holidays/art",
+      "file": "waitangi-token",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "frame-waitangi-flax",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of woven green and golden New Zealand flax leaves, simple over-and-under weave. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "waitangi-flax",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-waitangi-bronze",
+      "prompt": "A trophy: a gently curved New Zealand flax (harakeke) leaf standing on a round base, calm warm glow, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-waitangi-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-waitangi-silver",
+      "prompt": "A trophy: a gently curved New Zealand flax (harakeke) leaf standing on a round base, calm warm glow, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-waitangi-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-waitangi-gold",
+      "prompt": "A trophy: a gently curved New Zealand flax (harakeke) leaf standing on a round base, calm warm glow, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-waitangi-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "easter-banner",
+      "prompt": "A sunny autumn garden in New Zealand with golden leaves, colourful painted Easter eggs hidden in the grass and flowers, two fluffy cartoon bunnies peeking out, a picnic blanket with hot cross buns, cheerful and bright.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "easter-banner"
+    },
+    {
+      "name": "easter-scene",
+      "prompt": "A big wicker basket overflowing with colourful painted Easter eggs, stripes, spots and zigzags, a shining golden egg on the very top. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        896,
+        1280
+      ],
+      "kind": "cut",
+      "folder": "holidays/art",
+      "file": "easter-scene",
+      "max": 900,
+      "style": "plain"
+    },
+    {
+      "name": "easter-token",
+      "prompt": "A single decorated Easter egg painted pink with white zigzag stripes and little dots, glossy and shiny. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "holidays/art",
+      "file": "easter-token",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "frame-easter-egg",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of pastel painted Easter eggs, little spring flowers and a few chocolate bunnies. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "easter-egg",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-easter-bronze",
+      "prompt": "A trophy: a decorated egg standing on a round base, with a little bunny beside it, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-easter-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-easter-silver",
+      "prompt": "A trophy: a decorated egg standing on a round base, with a little bunny beside it, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-easter-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-easter-gold",
+      "prompt": "A trophy: a decorated egg standing on a round base, with a little bunny beside it, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-easter-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "anzac-banner",
+      "prompt": "A quiet field of red poppies at dawn, soft golden sunrise over misty green New Zealand hills, a few white doves in the pale sky, peaceful, gentle and respectful, no people, no soldiers, no weapons, no flags.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "anzac-banner"
+    },
+    {
+      "name": "anzac-scene",
+      "prompt": "A round remembrance wreath made of bright red poppies with black centres and green leaves, simple and dignified. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        896,
+        1280
+      ],
+      "kind": "cut",
+      "folder": "holidays/art",
+      "file": "anzac-scene",
+      "max": 900,
+      "style": "plain"
+    },
+    {
+      "name": "anzac-token",
+      "prompt": "A single red poppy flower with a black centre and a short green stem, simple and dignified. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "holidays/art",
+      "file": "anzac-token",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "frame-anzac-poppy",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of red poppies with black centres and green leaves, simple and dignified. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "anzac-poppy",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-anzac-bronze",
+      "prompt": "A trophy: a single red poppy flower on a round base, soft warm dawn glow, simple and dignified, no weapons, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-anzac-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-anzac-silver",
+      "prompt": "A trophy: a single red poppy flower on a round base, soft warm dawn glow, simple and dignified, no weapons, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-anzac-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-anzac-gold",
+      "prompt": "A trophy: a single red poppy flower on a round base, soft warm dawn glow, simple and dignified, no weapons, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-anzac-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "kings-banner",
+      "prompt": "A magnificent golden royal crown on a red velvet cushion in a grand palace hall decorated with bunting and banners for a birthday celebration, warm glowing light, sparkles, joyful, no people.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "kings-banner"
+    },
+    {
+      "name": "kings-scene",
+      "prompt": "A magnificent golden royal crown covered in jewels, pearls, emeralds, sapphires and rubies, a great diamond at the front. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        896,
+        1280
+      ],
+      "kind": "cut",
+      "folder": "holidays/art",
+      "file": "kings-scene",
+      "max": 900,
+      "style": "plain"
+    },
+    {
+      "name": "kings-token",
+      "prompt": "A single cut gemstone jewel, faceted and sparkling, ruby red. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "holidays/art",
+      "file": "kings-token",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "frame-kings-crown",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of gold set with sparkling jewels and pearls, royal and grand. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "kings-crown",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-kings-bronze",
+      "prompt": "A trophy: a royal crown standing on a round base, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-kings-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-kings-silver",
+      "prompt": "A trophy: a royal crown standing on a round base, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-kings-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-kings-gold",
+      "prompt": "A trophy: a royal crown standing on a round base, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-kings-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "matariki-banner",
+      "prompt": "The Matariki star cluster rising before dawn over dark rolling New Zealand hills, a cluster of bright blue-white stars low in a deep blue sky, the first golden glow of sunrise at the horizon, frosty midwinter, peaceful and beautiful, no people.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "matariki-banner"
+    },
+    {
+      "name": "matariki-scene",
+      "prompt": "A cluster of nine bright blue-white stars low in a deep midnight-blue sky above dark rolling hills, the faint glow of dawn at the bottom, tall picture.",
+      "size": [
+        896,
+        1280
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "matariki-scene",
+      "max": 900
+    },
+    {
+      "name": "matariki-token",
+      "prompt": "A single bright glowing blue-white star with soft light rays, shining. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "holidays/art",
+      "file": "matariki-token",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "frame-matariki-stars",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of small bright blue-white stars and soft starlight, deep blue. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "matariki-stars",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-matariki-bronze",
+      "prompt": "A trophy: a cluster of bright stars on a round base, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-matariki-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-matariki-silver",
+      "prompt": "A trophy: a cluster of bright stars on a round base, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-matariki-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-matariki-gold",
+      "prompt": "A trophy: a cluster of bright stars on a round base, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-matariki-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "labour-banner",
+      "prompt": "A sunny spring day in a small New Zealand harbour town long ago, a friendly wooden carpenter's workshop with tools, wood shavings and a half-built wooden house, a garden with flowers, cheerful and bright, no people.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "holidays/art",
+      "file": "labour-banner"
+    },
+    {
+      "name": "labour-scene",
+      "prompt": "A cosy little wooden house with a red roof, a door and windows, and a small flower garden in front. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        896,
+        1280
+      ],
+      "kind": "cut",
+      "folder": "holidays/art",
+      "file": "labour-scene",
+      "max": 900,
+      "style": "plain"
+    },
+    {
+      "name": "labour-token",
+      "prompt": "A single wooden-handled hammer with a shiny steel head, cartoon style. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "size": [
+        768,
+        768
+      ],
+      "kind": "cut",
+      "style": "plain",
+      "folder": "holidays/art",
+      "file": "labour-token",
+      "max": 320,
+      "small": 128
+    },
+    {
+      "name": "frame-labour-tools",
+      "prompt": "An empty round picture frame seen flat from straight in front: one perfectly circular ring made of wooden rulers, little hammers, saws and spanners in a tool belt, friendly and bright. The ring is fairly thin, its hole takes up about four fifths of its width, with nothing at all inside the ring. Single object, centred, the whole ring visible with a little space around it, on a plain pure white background, clean empty white all around and in the middle.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "hollow": true,
+      "style": "plain",
+      "folder": "avatar/art/frames",
+      "file": "labour-tools",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-labour-bronze",
+      "prompt": "A trophy: a hammer and a little wooden house on a round base, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-labour-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-labour-silver",
+      "prompt": "A trophy: a hammer and a little wooden house on a round base, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-labour-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "holiday-labour-gold",
+      "prompt": "A trophy: a hammer and a little wooden house on a round base, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "holiday-labour-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

@@ -73,6 +73,11 @@ SAY_AS = {
     # Te reo: a short i like "pit", then a long "ee" (James, 5 Nov 2026). "Pippee" gives pˈɪpiː; "Peepee" gave two long ees.
     'Pipi': 'Pippee',
     'pipi': 'pippee',
+    # Holiday quests (6 Dec 2026). Longest first: Mānawatia before Matariki.
+    'Mānawatia a Matariki': 'Mah-nah-wah-tee-ah ah Mah-tah-ree-kee',
+    'Matariki': 'Mah-tah-ree-kee',
+    'Kotahitanga': 'Koh-tah-hee-tah-ngah',
+    'Ka pai': 'Kah pie',
 }
 
 ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']

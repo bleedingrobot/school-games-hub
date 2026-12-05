@@ -104,6 +104,21 @@ export const SPECIAL_TITLES: readonly HeroTitle[] = [
   { id: 'xmas-snow-wizard', name: 'Snow Wizard', emoji: '❄️', special: true, how: 'Finish 5 Christmas Spirit challenges (December 2026).' },
   { id: 'xmas-reindeer', name: 'Reindeer Rider', emoji: '🦌', special: true, how: 'Finish 8 Christmas Spirit challenges (December 2026).' },
   { id: 'xmas-legend', name: 'Christmas Legend', emoji: '🎅', special: true, how: 'Finish all 10 Christmas Spirit challenges (December 2026).' },
+  // Holiday quests (20261206102927_holiday_quests.sql, holiday_rewards).
+  { id: 'ny-spark', name: 'New Year Spark', emoji: '🎇', special: true, how: 'Finish 1 New Year Fireworks challenge.' },
+  { id: 'ny-legend', name: 'Fireworks Legend', emoji: '🎆', special: true, how: 'Finish all 6 New Year Fireworks challenges.' },
+  { id: 'waitangi-team', name: 'Team Player', emoji: '🤝', special: true, how: 'Finish 1 Waitangi Day challenge.' },
+  { id: 'waitangi-legend', name: 'Kotahitanga Champion', emoji: '🌿', special: true, how: 'Finish all 6 Waitangi Day challenges.' },
+  { id: 'easter-hunter', name: 'Egg Hunter', emoji: '🥚', special: true, how: 'Find 1 egg in the Easter Egg Hunt.' },
+  { id: 'easter-legend', name: 'Golden Egg Legend', emoji: '🐰', special: true, how: 'Find all 8 eggs in the Easter Egg Hunt.' },
+  { id: 'anzac-planter', name: 'Poppy Planter', emoji: '🌺', special: true, how: 'Lay 1 poppy in the ANZAC Day quest.' },
+  { id: 'anzac-keeper', name: 'Poppy Keeper', emoji: '🕊️', special: true, how: 'Lay all 6 poppies in the ANZAC Day quest.' },
+  { id: 'kings-helper', name: 'Royal Helper', emoji: '🛡️', special: true, how: 'Win 1 jewel in the King’s Birthday quest.' },
+  { id: 'kings-legend', name: 'Crown Champion', emoji: '👑', special: true, how: 'Win all 6 jewels in the King’s Birthday quest.' },
+  { id: 'matariki-gazer', name: 'Star Gazer', emoji: '🔭', special: true, how: 'Light 1 star in the Matariki quest.' },
+  { id: 'matariki-legend', name: 'Matariki Star', emoji: '🌟', special: true, how: 'Light all 9 stars in the Matariki quest.' },
+  { id: 'labour-builder', name: 'Busy Builder', emoji: '🔨', special: true, how: 'Finish 1 Labour Day challenge.' },
+  { id: 'labour-legend', name: 'Eight Hour Hero', emoji: '🏡', special: true, how: 'Finish all 8 Labour Day challenges.' },
 ];
 
 const BY_ID = new Map([...HERO_TITLES, ...SPECIAL_TITLES].map((t) => [t.id, t]));

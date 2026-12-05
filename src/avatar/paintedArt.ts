@@ -76,6 +76,14 @@ export const TROPHY_ART: Record<string, string> = {
   'iron-wrecking-crew': 'wrecking-crew',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
+  // Holiday quests (docs/holiday-art/config.json).
+  'holiday-new-year': 'holiday-new-year',
+  'holiday-waitangi': 'holiday-waitangi',
+  'holiday-easter': 'holiday-easter',
+  'holiday-anzac': 'holiday-anzac',
+  'holiday-kings': 'holiday-kings',
+  'holiday-matariki': 'holiday-matariki',
+  'holiday-labour': 'holiday-labour',
 };
 
 /** Each early-years game's Garden Cup is `<game>-cup`. */
