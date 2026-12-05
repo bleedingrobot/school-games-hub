@@ -256,14 +256,14 @@ const multFamilies = [
     // Every slip sits next to a multiple, one or two away: never a multiple itself (two away is never n for n of 3 or more).
     const near = [m + 1, m - 1, n * (k + 1) - 2, n * (k - 1) + 2, m + 2, m - 2, n * (k + 1) - 1, n * (k - 1) + 1];
     const named = Object.fromEntries(near.filter((v) => v > 0 && v <= n * 10 + 2).map((v) => [`${v} is next to a multiple of ${n}`, String(v)]));
-    const made = pick({ parts: ['?'], spoken: `Which number is in the ${n} times table?`, fact: `${m} is in the ${n} times table` }, String(m), named, { slot, salt });
+    const made = pick({ parts: [`In the ${n} times table:`, '?'], spoken: `Which number is in the ${n} times table?`, fact: `${m} is in the ${n} times table` }, String(m), named, { slot, salt });
     return made ? { ...made, prompt: `Which is in the ${n} times table?` } : null;
   }),
   oneKey('mult4:not', 'Which number is NOT in the times table (not in the 4 times table: 18)', MULT_TAGS, 5, (_k, r) => [pickFrom(r, TABLES), int(r, 3, 8), pickFrom(r, [-2, -1, 1, 2]), ...rollPick(r)], (_k, [n, k, d, slot, salt]) => {
     if (!goodNot(n, k, d) || !goodPick(slot, salt)) return null;
     const odd = n * k + d;
     const named = Object.fromEntries([n * (k - 1), n * (k + 1), n * k, n * (k + 2), n * (k - 2)].map((v) => [`${v} is in the ${n} times table`, String(v)]));
-    const made = pick({ parts: ['?'], spoken: `Which number is not in the ${n} times table?`, fact: `${odd} is not in the ${n} times table` }, String(odd), named, { slot, salt });
+    const made = pick({ parts: [`Not in the ${n} times table:`, '?'], spoken: `Which number is not in the ${n} times table?`, fact: `${odd} is not in the ${n} times table` }, String(odd), named, { slot, salt });
     return made ? { ...made, prompt: `Which is NOT in the ${n} times table?` } : null;
   }),
 ];

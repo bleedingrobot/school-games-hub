@@ -2073,6 +2073,19 @@
    ]
   },
   {
+   "id": "groups-sentence",
+   "stage": "times-tables",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "grps:times",
+    "grps:add"
+   ]
+  },
+  {
    "id": "tables-10",
    "stage": "times-tables",
    "year": null,
@@ -2172,6 +2185,46 @@
    ]
   },
   {
+   "id": "order-numbers",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "ord3:list",
+    "ord3:between"
+   ]
+  },
+  {
+   "id": "tens-in",
+   "stage": "place-value",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "tensin:tens",
+    "tensin:money",
+    "tensin:hundreds"
+   ]
+  },
+  {
+   "id": "ordinals-big",
+   "stage": "place-value",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "ordb:after",
+    "ordb:line"
+   ]
+  },
+  {
    "id": "bonds-100",
    "stage": "place-value",
    "year": null,
@@ -2261,6 +2314,63 @@
    ]
   },
   {
+   "id": "add-2digit",
+   "stage": "early-facts",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "add2d:add",
+    "add2d:take",
+    "add2d:take1"
+   ],
+   "keys": [
+    "add2d:add",
+    "add2d:take",
+    "add2d:take1"
+   ]
+  },
+  {
+   "id": "story-100",
+   "stage": "early-facts",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "sty3:add",
+    "sty3:take",
+    "sty3:three",
+    "sty3:times",
+    "sty3:share"
+   ],
+   "keys": [
+    "sty3:add",
+    "sty3:take",
+    "sty3:three",
+    "sty3:times",
+    "sty3:share"
+   ]
+  },
+  {
+   "id": "tidy-tricks",
+   "stage": "early-facts",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "tidy:minus99",
+    "tidy:plus98"
+   ],
+   "keys": [
+    "tidy:minus99",
+    "tidy:plus98",
+    "tidy:which"
+   ]
+  },
+  {
    "id": "tables-3",
    "stage": "times-tables",
    "year": null,
@@ -2320,6 +2430,20 @@
    ]
   },
   {
+   "id": "pattern-steps",
+   "stage": "algebra",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "pats:next",
+    "pats:three",
+    "pats:gap"
+   ]
+  },
+  {
    "id": "tables-4",
    "stage": "times-tables",
    "year": null,
@@ -2374,6 +2498,22 @@
    "slow": [],
    "keys": [
     "ar3:count"
+   ]
+  },
+  {
+   "id": "cube-stack",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "cube4:stack",
+    "cube4:layers"
+   ],
+   "keys": [
+    "cube4:stack",
+    "cube4:layers"
    ]
   },
   {
@@ -2454,6 +2594,19 @@
    ]
   },
   {
+   "id": "coins-make",
+   "stage": "fractions-decimals-percentages",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "coinm:make",
+    "coinm:change"
+   ]
+  },
+  {
    "id": "bonds-1000",
    "stage": "place-value",
    "year": null,
@@ -2524,6 +2677,20 @@
    ]
   },
   {
+   "id": "balance-sides",
+   "stage": "algebra",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "bal4:right",
+    "bal4:ten",
+    "bal4:undo"
+   ]
+  },
+  {
    "id": "unit-fraction-of",
    "stage": "fractions-decimals-percentages",
    "year": null,
@@ -2579,6 +2746,19 @@
     "hw3:half",
     "hw3:whole",
     "hw3:bottom"
+   ]
+  },
+  {
+   "id": "fraction-group",
+   "stage": "fractions-decimals-percentages",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "fgrp:part",
+    "fgrp:not"
    ]
   },
   {
@@ -2681,6 +2861,19 @@
     "div:90/9",
     "div:99/9",
     "div:108/9"
+   ]
+  },
+  {
+   "id": "multiples",
+   "stage": "times-tables",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "mult4:in",
+    "mult4:not"
    ]
   },
   {
@@ -2789,6 +2982,98 @@
     "un3:length",
     "un3:mass",
     "un3:capacity"
+   ]
+  },
+  {
+   "id": "calendar",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "cal3:week",
+    "cal3:next",
+    "cal3:before"
+   ]
+  },
+  {
+   "id": "turns-lr",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "turn3:arrow",
+    "turn3:face",
+    "turn3:twice"
+   ]
+  },
+  {
+   "id": "symmetry",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "symm:letter",
+    "symm:mirror"
+   ]
+  },
+  {
+   "id": "likely-y4",
+   "stage": "data-chance",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "lik4:least",
+    "lik4:most",
+    "lik4:word"
+   ]
+  },
+  {
+   "id": "scales",
+   "stage": "measurement-geometry",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "scale:ruler"
+   ],
+   "keys": [
+    "scale:ruler0",
+    "scale:ruler",
+    "scale:half",
+    "scale:jug",
+    "scale:jug50"
+   ]
+  },
+  {
+   "id": "graphs",
+   "stage": "data-chance",
+   "year": 4,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "graph:more",
+    "graph:key2",
+    "graph:table"
+   ],
+   "keys": [
+    "graph:most",
+    "graph:more",
+    "graph:key2",
+    "graph:table"
    ]
   },
   {
@@ -2998,6 +3283,21 @@
    ]
   },
   {
+   "id": "hundred-frame",
+   "stage": "times-tables",
+   "year": 5,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "hfr:block"
+   ],
+   "keys": [
+    "hfr:block",
+    "hfr:tens"
+   ]
+  },
+  {
    "id": "tables-12",
    "stage": "times-tables",
    "year": null,
@@ -3023,6 +3323,22 @@
     "div:120/12",
     "div:132/12",
     "div:144/12"
+   ]
+  },
+  {
+   "id": "derived-facts",
+   "stage": "times-tables",
+   "year": 5,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [
+    "derv:less"
+   ],
+   "keys": [
+    "derv:double",
+    "derv:more",
+    "derv:less"
    ]
   },
   {

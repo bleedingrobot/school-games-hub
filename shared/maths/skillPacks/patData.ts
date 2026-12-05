@@ -388,6 +388,6 @@ export const PAT_DATA_SKILL_KEYS: Record<string, readonly string[]> = {
 export const PAT_DATA_SLOW_KEYS: string[] = ['scale:ruler', 'graph:more', 'graph:key2', 'graph:table'];
 
 export const PAT_DATA_LADDER: Y6Row[] = [
-  { id: 'scales', label: 'Reading rulers, jugs and scales', tiny: 'Rulers and jugs', stage: 'measurement-geometry', after: 'units-y3', tags: SCALE_TAGS, year: 4 },
-  { id: 'graphs', label: 'Reading pictograms, bar graphs and tables', tiny: 'Graphs and tables', stage: 'data-chance', after: 'likely-y4', tags: GRAPH_TAGS, year: 4 },
+  { id: 'scales', label: 'Reading rulers, jugs and scales', tiny: 'Rulers and jugs', stage: 'measurement-geometry', after: 'likely-y4', tags: SCALE_TAGS, year: 4 },
+  { id: 'graphs', label: 'Reading pictograms, bar graphs and tables', tiny: 'Graphs and tables', stage: 'data-chance', after: 'scales', tags: GRAPH_TAGS, year: 4 },
 ];

@@ -720,9 +720,9 @@ export function AngleNames({ hideRanges = false }: { hideRanges?: boolean }) {
 // ---------------------------------------------------------------- graphs and measuring tools (PAT "data" card)
 
 /** A wide picture of its own, like the grid: everything in it is read off, so it is drawn big. Black and white plus one tint. */
-function Wide({ w, h, children }: { w: number; h: number; children: ReactNode }) {
+function Wide({ w, h, children, wider = false }: { w: number; h: number; children: ReactNode; wider?: boolean }) {
   return (
-    <svg className="question__figure question__figure--grid" viewBox={`0 0 ${w} ${h}`} role="presentation" aria-hidden="true" focusable="false">
+    <svg className={`question__figure question__figure--grid${wider ? ' question__figure--wider' : ''}`} viewBox={`0 0 ${w} ${h}`} role="presentation" aria-hidden="true" focusable="false">
       {children}
     </svg>
   );
@@ -849,7 +849,7 @@ function ScaleFigure({ f }: { f: ScaleSpec }) {
     const y = 36;
     const [a, b] = [X(from), X(to)];
     return (
-      <Wide w={320} h={128}>
+      <Wide w={320} h={128} wider>
         <rect x={8} y={top} width={304} height={46} rx={4} className="fig__shape" />
         {Array.from({ length: 31 }, (_, i) => {
           const whole = i % 2 === 0;

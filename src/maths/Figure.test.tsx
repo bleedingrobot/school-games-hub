@@ -61,9 +61,8 @@ describe('question pictures', () => {
     expect(isFigure({ kind: 'triangle', angles: ['', '', ''] })).toBe(true);
     expect(isFigure({ kind: 'hexagon-ish' })).toBe(false);
     expect(isFigure(null)).toBe(false);
-  });
 
-  it('draws graphs and measuring tools with every number to read, and drops any it could only half draw', () => {
+    // Graphs and measuring tools (PAT skills): every number to read, and any it could only half draw is dropped.
     const text = (f: Spec) => {
       const { container, unmount } = render(<Figure figure={f} />);
       const out = [...container.querySelectorAll('text')].map((t) => t.textContent);

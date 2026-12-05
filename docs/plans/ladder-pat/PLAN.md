@@ -54,3 +54,21 @@ focus screen that ticks them all. Decide the shape at build.
 ## 6. James's choices
 
 (waiting)
+
+James's picks (5 Dec 2026 NZ, picks page): Yes to 21, No to repeat-far and divide-2digit. "Build my Yes + Maybe picks".
+
+## 7. Built (5 Dec 2026 NZ)
+
+Four cards, gathered by shared/maths/skillPacks/y6.ts; oracles and pick checks in shared/maths/pat/; Help me in shared/maths/help/pat*.ts
+(tried before every other helper). Ids are plain (no `pat-` prefix).
+
+| Card | Skills (after) |
+|---|---|
+| patNumber.ts | order-numbers, tens-in, ordinals-big (chain after `odd-even-1000`); add-2digit, story-100, tidy-tricks (chain after `missing-y3`) |
+| patFacts.ts | groups-sentence (`tables-5`), pattern-steps (`pattern-y3`), balance-sides (`open-sentences`), multiples (`tables-9`), derived-facts (`tables-12`), hundred-frame (`tables-11`) |
+| patPicture.ts | fraction-group (`fraction-half-whole`), coins-make (`estimate-y3`), cube-stack (`area-squares`), calendar, turns-lr, symmetry, likely-y4 (chain after `units-y3`) |
+| patData.ts | scales, graphs (chain after `likely-y4`); new figure kinds `scale` (ruler, jug) and `graph` (bar, pictogram, table) |
+
+- PAT tag: shared/maths/pat.ts `PAT_TESTS` (skills per test year + a 12-skill focus, the most a focus holds). Teacher Set focus →
+  skill picker "PAT" strand lists PAT skills with "PAT Y3, Y4" and one-tap "PAT Year N" focus buttons.
+- Year tags: migration `*_maths_content_year_pat.sql` (59 keys). Markers rows in ladder-markers.json. What's new `ladder-pat-2026-12-05`.

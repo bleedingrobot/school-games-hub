@@ -1,3 +1,4 @@
+import { PAT_TESTS } from './pat';
 import { } from 'node:os';
 import { } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -107,6 +108,14 @@ describe('the ladder', () => {
     }
     const skip = ['skip-10', 'skip-5', 'skip-2'].reduce((n, id) => n + (asked.get(id) ?? 0), 0) / 3;
     expect(skip / (asked.get('bedmas') ?? 1)).toBeLessThan(2);
+    // PAT tags (shared/maths/pat.ts): only built ladder skills, and each one-tap PAT focus is at most 12 of its own test's skills.
+    const builtIds = new Set(LADDER.filter((s) => s.built).map((s) => s.id));
+    for (const t of PAT_TESTS) {
+      expect(t.skills.filter((s) => !builtIds.has(s)), t.label).toEqual([]);
+      expect(new Set(t.skills).size, t.label).toBe(t.skills.length);
+      expect(t.focus.length, t.label).toBeLessThanOrEqual(12);
+      expect(t.focus.filter((s) => !t.skills.includes(s)), t.label).toEqual([]);
+    }
   });
 });
 

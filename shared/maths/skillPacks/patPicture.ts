@@ -85,7 +85,7 @@ function groupFamily(key: string, not: boolean): Family {
       const made = pick(
         {
           parts: [groupRow(asked, other, k, n, mix), word, '=', '?'],
-          spoken: `There are ${n} things in the group. ${k} ${k === 1 ? 'is' : 'are'} ${askedWord}. What fraction are ${word}?`,
+          spoken: `There are ${n} things in the group. What fraction of the group are ${word}?`,
           fact: `${frac(mine, n)} of the group are ${word}`,
         },
         frac(mine, n),
@@ -668,7 +668,7 @@ export const PAT_PICTURE_LADDER: Y6Row[] = [
   { id: 'fraction-group', label: 'What fraction of the group', tiny: 'Fraction of a group', stage: 'fractions-decimals-percentages', after: 'fraction-half-whole', tags: FG_TAGS, year: 3 },
   { id: 'coins-make', label: 'Coins that make an amount', tiny: 'Coins for an amount', stage: 'fractions-decimals-percentages', after: 'estimate-y3', tags: CM_TAGS, year: 3 },
   { id: 'cube-stack', label: 'Counting cubes in a stack', tiny: 'Cubes in a stack', stage: 'measurement-geometry', after: 'area-squares', tags: CS_TAGS, year: 4 },
-  { id: 'calendar', label: 'Using a calendar', tiny: 'Using a calendar', stage: 'measurement-geometry', after: 'scales', tags: CAL_TAGS, year: 3 },
+  { id: 'calendar', label: 'Using a calendar', tiny: 'Using a calendar', stage: 'measurement-geometry', after: 'units-y3', tags: CAL_TAGS, year: 3 },
   { id: 'turns-lr', label: 'Left, right and turns', tiny: 'Left, right, turns', stage: 'measurement-geometry', after: 'calendar', tags: TURN_TAGS, year: 3 },
   { id: 'symmetry', label: 'Lines of symmetry and mirror pictures', tiny: 'Symmetry', stage: 'measurement-geometry', after: 'turns-lr', tags: SYM_TAGS, year: 4 },
   { id: 'likely-y4', label: 'Most and least likely', tiny: 'Most, least likely', stage: 'data-chance', after: 'symmetry', tags: LK_TAGS, year: 4 },

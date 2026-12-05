@@ -24,7 +24,7 @@ it('gives a step strong, some, started or none from the answers on its facts', (
   expect(level('tables-9')).toBe('started');
   expect(level('tables-12')).toBe('none');
   expect(facts.best).toBe('strong');
-  expect(markerSummary(facts)).toBe('Evidence towards: strong on 1, some on 1, started on 1 of 12 steps');
+  expect(markerSummary(facts)).toBe('Evidence towards: strong on 1, some on 1, started on 1 of 13 steps');
   expect(evidenceText(facts.steps.find((e) => e.step.id === 'tables-7')!)).toBe(`0 of ${seven.length} facts secure · 12 answers, 100% right`);
   expect(facts.steps.find((e) => e.step.id === 'tables-7')!.last).toBe('2026-11-21');
 });

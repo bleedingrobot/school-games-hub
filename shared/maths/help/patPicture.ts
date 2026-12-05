@@ -30,7 +30,7 @@ const groupHelp: Helper = (q) => {
       not ? `Count the ones that are NOT ${name}: ${top}. That is the top number.` : `Count the ${name}: ${top}. That is the top number.`,
       'Write the top number over the bottom number. Which fraction is it? ?',
     ],
-    [`${top} of the ${n} things are ${word}.`, `The fraction is ${top} over ${n}.`, answerLine(`${top}/${n}`)],
+    [`${top} of the ${n} things ${top === 1 ? 'is' : 'are'} ${word}.`, `The fraction is ${top} over ${n}.`, answerLine(`${top}/${n}`)],
   );
 };
 
