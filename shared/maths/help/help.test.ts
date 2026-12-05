@@ -7,6 +7,7 @@ import { LADDER, questionForKey } from '../ladder';
 import { helpCardFor, helpCardsFor } from './index';
 import { show } from './read';
 import { pictureFor } from '../pictures';
+import { publicQuestion } from '../serverQuestions';
 import { answerLine } from './showMe';
 import { choiceLines, helpChunks, questionLine, sayAloud } from '../../../src/maths/readAloud';
 
@@ -113,6 +114,8 @@ it('gives every ladder question a help card that teaches without giving the answ
         problems.push(`no help for ${shown}`);
         break;
       }
+      // Games marked on the server only get the public question (no key, kind or answer): help must still come from it.
+      if (!helpCardsFor(publicQuestion(q, 0)).length) problems.push(`no help as a game gets it for ${shown}`);
       const answer = q.choiceLabels && q.choices ? q.choiceLabels[q.choices.indexOf(q.answer)] : show(q.answer);
       // Every card shown: the one that matches the picture first (James, 26 Nov 2026), then the topic card.
       for (const card of helpCardsFor(q, { known })) {

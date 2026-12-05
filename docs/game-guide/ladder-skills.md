@@ -32,6 +32,7 @@ the PR say what it does to pupils.
 | Help me review (#1204) | Cards stopped before the hard step; decimals compared with the whole-number digit rule; a card showed "?" in place of a number | James | Show me on every card; write steps with the question's real numbers (below) |
 | Year 5-6 | Wording James had to ask about: "P(red) = ?" (#953), "Face north, half turn: ?" (#963), "which point is on the x-axis" (#901), carrying in the "easy" types (#901) | James, days later | The question sheet, read before merging (step 5) |
 | Untimed skills | Pupils whose skills were all untimed got no question in Class Live games (#1045) | a class | Fixed in the games; a new untimed skill still gets a Class Live try (step 7) |
+| PAT (#1224) | A pupil page opened before the publish got the new calendar questions from the server but had no Help me for them (the old page's code had no card) | James, same day | `help.test.ts` also checks the public question a server game sends; a question box whose page doesn't know the skill shows "Help me (update the page first)" (`isKnownSkill`) |
 | Side skills | Century Club offered beside-the-ladder skills whose typed forms gave the answer away (#1142) | James | `PICTURE_ONLY_SKILLS`; read side skills on the sheet too |
 | Every insert | `ladder-markers.json` rung numbers had to be renumbered by hand | — | Rungs now worked out from the row order |
 | Year 5 tags | The year-tag test listed its three migrations by name, so a Year 4 migration would have failed it | this review | Reads the folder |
@@ -117,7 +118,11 @@ James's rule (4 Dec 2026): help may give the answer away to a stuck pupil, becau
   rounding line, time line, protractor, cube layers, levelling towers, metre stick / ruler / scales / jug, month calendar,
   numbered shape sides, place value slide. Rules in `shared/maths/help/materials456.ts` (tried after the Years 1-3 rules;
   with a figure only protractor, time line and layers). Same rules: the question's numbers, the slot asked for shows '?'.
-- `help.test.ts` fails for a key with no card or no correct Show me; the question sheet prints each card's Show me.
+- `help.test.ts` fails for a key with no card or no correct Show me, and for a card that only works on the full question:
+  server games (Potion Shop, Monsters, Class Live) send only `publicQuestion` (parts, prompt, choices, figure), so a helper
+  must read those, never `factKey`, `kind` or `answer`. The question sheet prints each card's Show me.
+- Pages left open (idle games stay open for hours) keep the old code after a publish while the server already sends the new
+  skills. They show "Help me (update the page first)", which reloads. Step 7: open a new type in a server game from a fresh page.
 
 ### 5. Read the question sheet
 
