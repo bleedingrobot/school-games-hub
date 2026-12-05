@@ -217,6 +217,15 @@ const CASH_TAGS = ['MS.Y4.NUM.FM.P1', 'MS.Y4.NUM.FM.P2'];
 /** "1 dollar", "5 dollars". */
 const dl = (n: number) => `${n} dollar${n === 1 ? "" : "s"}`;
 const ITEMS = ['books', 'pens', 'apples', 'rulers', 'cards', 'stickers'];
+/** The things for each price, so $10 is a book and $2 a pen, never a $10 apple (James, 6 Dec 2026: realistic prices). */
+const ITEMS_AT: Record<number, string[]> = {
+  2: ['pens', 'apples', 'packs of stickers', 'rulers'],
+  3: ['rulers', 'muffins', 'notebooks', 'packs of cards'],
+  4: ['notebooks', 'sandwiches', 'packs of pens', 'ice creams'],
+  5: ['books', 'sandwiches', 'toy cars', 'packs of pens'],
+  10: ['books', 'T-shirts', 'kites', 'board games'],
+};
+const itemAt = (p: number, i: number) => (ITEMS_AT[p] ?? ITEMS)[i % (ITEMS_AT[p] ?? ITEMS).length];
 const PRICES = [2, 3, 4, 5, 10];
 
 const totalOk = (a: number, b: number, c: number) => isInt(a, 1, 9) && isInt(b, 1, 9) && isInt(c, 1, 9) && a + b + c <= 20;
@@ -255,10 +264,10 @@ const cashTimes = oneKey(
     return withMistakes(
       {
         parts,
-        prompt: `${n} ${ITEMS[i]} at $${p} each. How much altogether?`,
-        spoken: `${n} ${ITEMS[i]} at ${dl(p)} each. How many dollars altogether?`,
+        prompt: `${n} ${itemAt(p, i)} at $${p} each. How much altogether?`,
+        spoken: `${n} ${itemAt(p, i)} at ${dl(p)} each. How many dollars altogether?`,
         answer: total,
-        fact: `${n} ${ITEMS[i]} at $${p} each cost $${total}`,
+        fact: `${n} ${itemAt(p, i)} at $${p} each cost $${total}`,
       },
       { 'added instead': n + p, 'gave the price of one': p, 'gave the number of things': n, 'one lot too many': total + p, 'one lot too few': total - p, 'one dollar too many': total + 1, 'one dollar too few': total - 1 },
     );

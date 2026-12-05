@@ -168,8 +168,14 @@ const makeFamily = oneKey('coinm:make', 'Which coins make an amount (70c: 50c + 
   return made ? { ...made, prompt: `Which coins add up to exactly ${moneyLabel(amount)}?` } : null;
 });
 
-/** What is bought in "Milk costs $2.30". */
-export const SHOP_THINGS = ['Milk', 'A pie', 'Bread', 'Juice', 'A book', 'A toy'] as const;
+/**
+ * What is bought in "Milk costs $3.40", by price, so the thing fits what it costs (James, 6 Dec 2026: "Change to a lolly,
+ * not a pie, unrealistic context"): under $1, $1 to $2.90, $3 and up. The rolled index picks within the price's list.
+ */
+export const SHOP_THINGS = ['Milk', 'A pie', 'Bread', 'A sandwich', 'A toy car', 'A drink bottle'] as const;
+const CHEAP_THINGS = ['A lolly', 'A sticker', 'A balloon', 'An eraser', 'A lollipop', 'A bouncy ball'] as const;
+const MIDDLE_THINGS = ['An ice block', 'A pencil', 'A juice box', 'A bread roll', 'A muffin', 'A notebook'] as const;
+const shopThing = (thing: number, price: number) => (price < 100 ? CHEAP_THINGS : price < 300 ? MIDDLE_THINGS : SHOP_THINGS)[thing];
 
 const goodChange = (thing: number, pay: number, ct: number) => isInt(thing, 0, SHOP_THINGS.length - 1) && isInt(pay, 1, 5) && isInt(ct, 1, 25) && pay * 100 - ct * 10 >= 30;
 
@@ -201,8 +207,8 @@ const changeFamily = oneKey(
     }
     const made = pick(
       {
-        parts: [`${SHOP_THINGS[thing]} costs ${moneyLabel(price)}`, `You pay ${moneyLabel(pay * 100)}`, 'Change', '=', '?'],
-        spoken: `${SHOP_THINGS[thing]} costs ${spokenMoney(price)}. You pay ${spokenMoney(pay * 100)}. Which coins are your change?`,
+        parts: [`${shopThing(thing, price)} costs ${moneyLabel(price)}`, `You pay ${moneyLabel(pay * 100)}`, 'Change', '=', '?'],
+        spoken: `${shopThing(thing, price)} costs ${spokenMoney(price)}. You pay ${spokenMoney(pay * 100)}. Which coins are your change?`,
         fact: `The change is ${setLabel(right)}`,
       },
       setLabel(right),
