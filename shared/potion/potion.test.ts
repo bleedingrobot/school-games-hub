@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_BUBBLES, CHARMS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
+import { ALL_BUBBLES, CHARMS, SHOP_SPELLS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
   kindSpeed,
   advance,
@@ -173,23 +173,25 @@ describe('Potion Shop rules', () => {
     });
     expect(parseShop({ stones: 5 }, T0)).toMatchObject({ spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop' }); // older saves
     // Shop fronts share the moonstones to spend, never slow the shop either, and the pupil moves into one they buy.
-    const rich = { ...busy, stones: 400 };
+    const rich = { ...busy, stones: 1000 };
     const moved = applyActions(rich, [{ front: 'cottage' }, { front: 'cottage' }]);
     expect(moved.done).toBe(1);
-    expect(moved.shop).toMatchObject({ spent: 180, fronts: ['cottage'], front: 'cottage' });
+    expect(moved.shop).toMatchObject({ spent: 590, fronts: ['cottage'], front: 'cottage' });
     expect(speed(moved.shop)).toBe(speed(rich));
-    expect(applyActions(moved.shop, [{ front: 'lighthouse' }]).done).toBe(0); // 220 to spend, needs 450
+    expect(applyActions(moved.shop, [{ front: 'lighthouse' }]).done).toBe(0); // 410 to spend, needs 2300
     expect(applyActions(moved.shop, [{ front: 'workshop' }]).done).toBe(0); // free, never bought
     expect(applyActions(moved.shop, [{ show: 'workshop' }, { show: 'cottage' }, { show: 'reef' }]).done).toBe(2);
     expect(parseShop({ stones: 9, fronts: ['reef', 'workshop', 'x'], front: 'castle' }, T0)).toMatchObject({ fronts: ['reef'], front: 'workshop' });
     // Spells share the moonstones to spend, never slow the shop, and level up one step at a time.
-    const plain = { ...busy, stones: 16030 };
+    const price = (id: string, l = 0) => SHOP_SPELLS.find((x) => x.id === id)!.costs[l];
+    const eight = price('slowmo') + price('slowmo', 1) + price('frost') + price('burst') + price('crazytime') + price('clover') + price('shine') + price('net');
+    const plain = { ...busy, stones: eight + 30 };
     expect([bubbleStay(plain), crazySeconds(plain), luckyAnswers(plain), shinyOdds(plain), burstWait(plain, T0)]).toEqual([14, 60, 5, 20, Infinity]);
     const spelled = applyActions(plain, ['slowmo', 'slowmo', 'frost', 'burst', 'crazytime', 'clover', 'shine', 'net', 'slowmo', 'nope'].map((spell) => ({ spell })));
     expect(spelled.done).toBe(8); // buys stop at the first refused one: slow-mo has only 2 levels
     const sp = spelled.shop;
-    expect(sp.spent).toBe(600 + 1800 + 6000 + 1600 + 1200 + 1000 + 2000 + 1800); // prices doubled 5 Dec, dearer half again 6 Dec
-    expect(applyActions(sp, [{ spell: 'call' }]).done).toBe(0); // 30 left, it costs 1400
+    expect(sp.spent).toBe(eight);
+    expect(applyActions(sp, [{ spell: 'call' }]).done).toBe(0); // 30 left, it costs more
     expect(speed(sp)).toBe(speed(plain));
     expect(nextSpell(sp, 'slowmo')).toBeNull();
     expect([bubbleStay(sp), crazySeconds(sp), luckyAnswers(sp), shinyOdds(sp), burstWait(sp, T0)]).toEqual([28, 90, 7, 15, 0]);

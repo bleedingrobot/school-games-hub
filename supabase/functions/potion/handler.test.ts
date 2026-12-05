@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { memoryServices, type MemoryOptions } from '../../../shared/potion/memoryServices';
 import { makeHandler } from './handler';
+import { SHOP_SPELLS } from '../../../shared/potion/config';
 
 // Potion Shop's server tests: the fairness ones (the rules have their own in shared/potion).
 
@@ -185,10 +186,10 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   // Spells (docs/plans/potion-spells/PLAN.md): bought with moonstones. A frozen rare bubble (not yet in the book) waits
   // 2 minutes; the bubble burst pops what floats now, then waits its 10 minutes; the Wizard's call brings him once a day.
   let s = (await send('pupil-s', { type: 'load' })).body;
-  data.players['pupil-s'].row.shop.stones = 10000;
+  data.players['pupil-s'].row.shop.stones = 1_000_000;
   s = (await send('pupil-s', { type: 'load' })).body;
   s = (await send('pupil-s', { type: 'act', version: s.version, actions: [{ spell: 'frost' }, { spell: 'burst' }, { spell: 'call' }] })).body;
-  expect(s.shop.spent).toBe(6000 + 1600 + 1400); // prices doubled 5 Dec 2026, frost again 6 Dec
+  expect(s.shop.spent).toBe(['frost', 'burst', 'call'].reduce((sum, id) => sum + SHOP_SPELLS.find((x) => x.id === id)!.costs[0], 0));
   const cold = s.rares.find((x: { at: number }) => x.at > game(s)) as { at: number; tier: number };
   wait((cold.at - game(s)) / 1000 + 60); // a minute after it floated up: gone without frost, frozen with it
   s = (await send('pupil-s', { type: 'act', version: s.version, open: true, rareAt: cold.at })).body;
