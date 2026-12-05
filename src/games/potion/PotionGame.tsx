@@ -105,7 +105,9 @@ const SPOTS = [
 ];
 
 /** A landscape screen big enough to keep the makers list open beside the room. */
-const WIDE = '(min-aspect-ratio: 3/2) and (min-width: 900px)';
+// Tall enough too: a big phone on its side (932×430) used to count as wide, so the makers list stayed open over the
+// game and never paused it (James, 6 Dec 2026 NZ). Now it gets the makers button, and the list pauses the game.
+const WIDE = '(min-aspect-ratio: 3/2) and (min-width: 900px) and (min-height: 560px)';
 function useWide(): boolean {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(WIDE).matches);
   useEffect(() => {
@@ -328,8 +330,11 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   useEffect(() => {
     if (!wizardIn || !shop || saidWizard.current === shop.wizardAt) return;
     saidWizard.current = shop.wizardAt;
+    // A chime as well as Bella: phones (iPhones above all) won't start a voice clip without a tap, so on its own the
+    // wizard came in silently there (James, 6 Dec 2026 NZ). The chime plays through the game's sound, already unlocked.
+    if (soundOn) playSound('win');
     say(SAY_WIZARD);
-  }, [wizardIn, shop?.wizardAt, say]);
+  }, [wizardIn, shop?.wizardAt, say, soundOn]);
   const guideStep: GuideStep | null = !guideOn || !shop ? null : replayGuide !== null ? GUIDE[replayGuide].id : guideStepOf(shop);
   const guideLine = guideStep ? GUIDE.find((g) => g.id === guideStep)!.say : '';
   useEffect(() => { if (guideLine) say(guideLine); }, [guideLine, say]);
