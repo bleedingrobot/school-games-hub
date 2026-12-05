@@ -883,7 +883,28 @@ const groupsSentence: PictureRule = (q) => {
   return rows >= 2 && rows <= 5 && cols >= 2 && cols <= 10 ? { kind: 'array', rows, cols, groups: true, item: grp.story.emoji, holder: grp.story.holder } : null;
 };
 
+/**
+ * A number line for "Which number is between 65 and 78?" (James, 5 Dec 2026): both numbers marked, ticks in a friendly step,
+ * running a little past each end. `extra` (the help card's choices) stretches it so every choice fits on the line.
+ */
+export function betweenLine(lo: number, hi: number, extra: number[] = []): Picture {
+  const min = Math.min(lo, ...extra), max = Math.max(hi, ...extra);
+  const pad = Math.max(2, Math.round((max - min) / 6));
+  const step = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => (max - min + 2 * pad) / s <= 30) ?? 1000;
+  const from = Math.max(0, Math.floor((min - pad) / step) * step);
+  const to = Math.ceil((max + pad) / step) * step;
+  const every = step * 5;
+  const labels = Array.from({ length: Math.floor((to - from) / every) + 1 }, (_, i) => Math.ceil(from / every) * every + i * every).filter((v) => v <= to && v !== lo && v !== hi);
+  return { kind: 'number-line', from, to, step, labels: extra.length ? [] : labels, marks: [{ at: lo, label: String(lo) }, { at: hi, label: String(hi) }], ...(extra.length ? { words: extra.map((v) => ({ at: v, label: String(v) })) } : {}) };
+}
+
+const between: PictureRule = (q) => {
+  const m = /^Which number is between (\d+) and (\d+)\?$/.exec(q.prompt ?? '');
+  return m ? betweenLine(Number(m[1]), Number(m[2])) : null;
+};
+
 export const PICTURE_RULES: PictureRule[] = [
+  between,
   money,
   thing,
   groupShare,
