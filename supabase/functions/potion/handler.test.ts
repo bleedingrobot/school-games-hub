@@ -208,6 +208,20 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   s = (await send('pupil-s', { type: 'act', version: s.version, call: true })).body;
   expect(s.shop.wizardAt).toBe(s.serverNow);
   expect(s.shop.callDay).not.toBe('');
+  // Fast fingers (James, 6 Dec 2026 NZ): 30 s of popping, then one question pays for every bubble (at most FAST_MAX).
+  s = (await send('pupil-s', { type: 'act', version: s.version, actions: [] })).body;
+  const fastAt = (s.fasts as number[]).find((at) => at > game(s))!;
+  wait((fastAt - game(s)) / 1000 + 1);
+  s = (await send('pupil-s', { type: 'act', version: s.version, fastAt })).body;
+  expect([s.fastPop, s.fast.asked]).toEqual([30, false]);
+  s = (await send('pupil-s', { type: 'act', version: s.version, fastAt })).body;
+  expect(s.fastPop).toBeUndefined(); // once each
+  wait(31);
+  s = (await send('pupil-s', { type: 'act', version: s.version, open: true, fastBubbles: 999 })).body;
+  expect(s.fast.asked).toBe(true);
+  wait(3);
+  s = (await send('pupil-s', { type: 'act', version: s.version, answer: { slot: s.question.slot, value: rightAnswer('pupil-s') } })).body;
+  expect([s.marked.fastBubbles, s.marked.fast > 0, s.fast]).toEqual([120, true, null]);
 });
 
 it('is off when the teacher has it off', async () => {

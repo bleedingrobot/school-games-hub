@@ -553,6 +553,12 @@
 .ps-bubble--lucky { left: 22%; background: radial-gradient(circle at 40% 35%, #b8ffb0, #23b14d 60%, #0b6e2c); box-shadow: 0 0 22px #7dff8a, 0 0 44px rgba(60, 220, 90, 0.7); }
 .ps-bubble--rush { left: 70%; background: radial-gradient(circle at 40% 35%, #fff6a8, #ffb400 55%, #e05a00); box-shadow: 0 0 22px #ffd34d, 0 0 44px rgba(255, 150, 0, 0.8); }
 .ps-bubble--streak { left: 34%; width: max(80px, 8cqw); background: radial-gradient(circle at 40% 35%, #ffe08a, #ff6a2b 55%, #c4122a); box-shadow: 0 0 26px #ff8a3d, 0 0 52px rgba(255, 60, 30, 0.8); }
+/* Fast fingers (James, 6 Dec 2026 NZ): its bubble, the countdown bar, and taps left on special bubbles meanwhile. */
+.ps-bubble--fast { left: 46%; background: radial-gradient(circle at 40% 35%, #ffd0f5, #ff3fb4 55%, #7a1fd1); box-shadow: 0 0 22px #ff7ad9, 0 0 44px rgba(200, 60, 255, 0.8); }
+.ps-fastbar { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; z-index: 6; margin: 0; padding: 0.3rem 0.9rem; border-radius: 99px; white-space: nowrap;
+  font-weight: 900; color: #fff; background: linear-gradient(90deg, #ff3fb4, #7a1fd1); box-shadow: 0 0 18px rgba(255, 63, 180, 0.8); pointer-events: none; }
+.ps-bubble[data-taps]::after { content: attr(data-taps); position: absolute; top: -0.4rem; right: -0.4rem; min-width: 1.5rem; height: 1.5rem; border-radius: 99px;
+  display: grid; place-items: center; font: 900 0.9rem/1 system-ui, sans-serif; color: #fff; background: #ff3fb4; border: 2px solid #fff; text-shadow: none; }
 /* The effects strip: just under the top buttons, small, so it never covers the bubbles (James, 4 Dec 2026 NZ). */
 .ps-badges { position: absolute; left: 50%; top: 4.2rem; translate: -50% 0; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; width: max-content; max-width: 96%; pointer-events: none; }
 .ps-badges .ps-crazybadge { position: static; translate: none; font-size: 0.85rem; padding: 0.15rem 0.6rem; }

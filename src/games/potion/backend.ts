@@ -12,7 +12,7 @@ export type { ShopView };
 export interface ActReply extends ShopView {
   done: number;
   /** `wizard`: the wizard's prize in coins (0 for a miss) when the answer was his challenge. */
-  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number; rare?: number; rares?: number; lucky?: number };
+  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number; rare?: number; rares?: number; lucky?: number; fast?: number; fastBubbles?: number };
   /** A rare bubble popped this turn went in the Bubble Book (`first`: the first of its kind; `shiny`: a shiny one). */
   found?: { tier: number; first: boolean; shiny?: boolean };
   /** A crazy bubble was popped: bubbles now come this many times as often. */
@@ -21,6 +21,8 @@ export interface ActReply extends ShopView {
   luckyPop?: number;
   /** A rush bubble was popped: seconds of rush now. */
   rushPop?: number;
+  /** A fast fingers bubble was popped: seconds of popping. */
+  fastPop?: number;
   /** The streak bubble was popped: its coins. */
   streakPop?: number;
   /** A bubble burst: how many bubbles it popped, and the rare ones it caught. */
@@ -33,7 +35,7 @@ export interface LoadReply extends ShopView {
 }
 
 /** A bubble popped with no question (crazy, lucky, rush or the streak bubble): which, and when it floated up (ms). */
-export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { close: true } | { burst: true } | { call: true };
+export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { fastAt: number } | { catchAt: number } | { fastBubbles: number } | { close: true } | { burst: true } | { call: true };
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;

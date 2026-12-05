@@ -1,0 +1,1 @@
+function e(e,t){let n=e.parts.includes(`$`),r=e.choiceLabels?.[t]??(n?t.toFixed(2):String(t));return e.parts.map(e=>e.includes(`?`)?e.replace(`?`,r):e).join(n?``:` `)}export{e as t};

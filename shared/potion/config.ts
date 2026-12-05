@@ -233,6 +233,17 @@ export const RUSH_ODDS = 25;
 /** ... and popping it makes every maker work RUSH_TIMES as fast (full speed, magic or not) for RUSH_SECONDS. Another adds RUSH_SECONDS. */
 export const RUSH_TIMES = 3;
 export const RUSH_SECONDS = 30;
+/**
+ * Fast fingers bubble (James, 6 Dec 2026 NZ): popping it starts FAST_SECONDS of popping as many bubbles as you can.
+ * Ordinary bubbles pop with one tap (no question each); special and rare ones need FAST_TAPS taps and do what they
+ * always do (rare ones go in the Bubble Book). When time is up, one question pays for them all: FAST_EACH seconds of
+ * full-speed coins for each ordinary bubble (at most FAST_MAX counted), plus every rare bubble's prize.
+ */
+export const FAST_ODDS = 30;
+export const FAST_SECONDS = 30;
+export const FAST_TAPS = 5;
+export const FAST_EACH = 1;
+export const FAST_MAX = 120;
 /** Streak bubble: comes after every this many right answers in a row (a wrong answer starts the streak again) ... */
 export const STREAK_EVERY = 5;
 /** ... stays this many seconds ... */

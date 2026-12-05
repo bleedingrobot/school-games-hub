@@ -1,0 +1,1 @@
+import{t as e}from"./supabase-BnxYaJzH.js";import{t}from"./profile-DLM-RCu2.js";import"./earnedPictures-v_DDx3Xm.js";async function n(){let{data:n,error:r}=await e.rpc(`my_trophies`);if(r||!n)throw new t(`We couldn't load your trophies. Please try again.`);let i=n;return{...i,favourites:i.favourites??[]}}export{n as t};

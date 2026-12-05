@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{n as t}from"./jsx-runtime-C3cWAN_r.js";var n=e(t(),1);function r(e,t,r=!0){let[i,a]=(0,n.useState)({value:null,failed:!1});return(0,n.useEffect)(()=>{if(!r)return;let t=!0;return a({value:null,failed:!1}),e().then(e=>t&&a({value:e,failed:!1}),()=>t&&a({value:null,failed:!0})),()=>{t=!1}},[r,...t]),i}export{r as t};
