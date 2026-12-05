@@ -29,6 +29,8 @@ import { TimingClock, type Timing } from './TimingClock';
 import { useFeedbackSink } from './questionFeedback';
 import { choiceLines, helpChunks, questionLine, readsHelpAloud } from './readAloud';
 import { canSpeak, speak, stopSpeaking } from '../speech';
+import { isKnownSkill } from '../../shared/maths/untimed';
+import { reloadFresh } from '../freshLoad';
 import './maths.css';
 
 /** How long the feedback shows, in milliseconds. */
@@ -983,6 +985,15 @@ export function QuestionModal({
             wider, rather than longer"), so the answer stays in view. Both wrappers are display: contents when stacked. */}
         <div className="question__aside">
         {isFigure(question.figure) ? <Figure figure={question.figure} /> : picture && <QuestionPicture picture={picture} />}
+        {helpMe && !card && !help && shownKeys.ladderSkill && !isKnownSkill(shownKeys.ladderSkill) && (
+          // A question for a ladder skill this page doesn't have yet: the page was opened before a publish, so its Help me is
+          // missing. Offer the newest version rather than no help (James, 5 Dec 2026).
+          <div className="question__help">
+            <button type="button" className="question__hintbtn" onClick={reloadFresh}>
+              Help me (update the page first)
+            </button>
+          </div>
+        )}
         {helpMe && (card || help) && (
           // Help me (docs/plans/help-me/PLAN.md): a way to work it out with this question's numbers, never the answer, then
           // the picture box for the kinds that have one. Opening it means this answer doesn't count (H1).

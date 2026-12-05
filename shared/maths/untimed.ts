@@ -80,6 +80,12 @@ export const isLadderKey = (key: string) => skillOfKey.has(key);
  * The ladder skill of a key (undefined off the ladder). Server-marked games send this with a question instead of its key,
  * which could give the answer away, so the question box can still show the clock (James, 2 Dec 2026).
  */
+/**
+ * True when this page's ladder has the skill. A page left open across a publish gets questions for new skills from the
+ * up-to-date server but has no Help me for them, so the question box offers an update instead (5 Dec 2026).
+ */
+export const isKnownSkill = (skill: string) => LADDER.some((s) => s.id === skill);
+
 export const ladderSkillOf = (key: string | undefined) => (key ? skillOfKey.get(key) : undefined);
 
 /** The switched skills from `ladder_timing_list()`; anything that isn't a list of { skill, untimed } is left out. */
