@@ -559,17 +559,25 @@ export function SkipsLeft({ left }: { left: number }) {
  * number instead of running under it or out of the box.
  */
 function choicesSize(labels: readonly string[] | undefined): string {
+  // A word that can't break ("parallelogram") or a long list of numbers ("27, 97, 367, 441") gets the whole row: two side
+  // by side ran out of their buttons on a 360px phone (ladder phone check, 5 Dec 2026).
+  const longestWord = Math.max(0, ...(labels ?? []).flatMap((l) => l.split(' ').map((w) => w.length)));
   // Numbers never break over two lines ("637 / 630" on phones, Years 4-6 review): a size for their length instead.
   if (labels?.length && labels.every((l) => /^[−\d .,:$/]+( ?[ap]m)?$/.test(l))) {
     const most = Math.max(...labels.map((l) => l.length));
+    if (most >= 13) return ' question__choices--nums question__choices--one question__choices--mid';
     return ` question__choices--nums${most >= 10 ? ' question__choices--xlong' : most >= 8 ? ' question__choices--long' : most >= 6 ? ' question__choices--mid' : ''}`;
   }
+  if (longestWord >= 12) return ' question__choices--one question__choices--long';
   // A run of pattern pictures ("■ ■ ★ ■", "🐱 🐶 🐟") is wide for its letters: sized by how many pictures it has, so four of
   // them fit on one line on a phone (Years 1-3 review, 4 Dec 2026).
   const width = (l: string) => (/[a-z0-9]/i.test(l) || !l.includes(' ') ? l.length : [6, 6, 6, 12][Math.min(l.split(' ').length, 4) - 1]);
   const longest = Math.max(0, ...(labels ?? []).map(width));
-  // 9 letters is long: "Wednesday" ran out of its button at the mid size (PAT, 5 Dec 2026).
-  return longest >= 12 ? ' question__choices--xlong' : longest >= 9 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
+  // On a 360px phone (ladder phone check, 5 Dec 2026) "Wednesday" ran out of its button at the long size and "pentagon" at mid:
+  // a word that can't break is sized by its own length.
+  // A phrase of 16+ letters ("square-based pyramid", "sideways, to the right") would wrap: the whole row, on one line.
+  if (longest >= 16) return ' question__choices--one question__choices--long';
+  return longest >= 12 || longestWord >= 9 ? ' question__choices--xlong' : longest >= 9 || longestWord >= 8 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
 }
 
 /** What the comparison signs mean, with the "or equal to" signs spelled out (James, 26 Nov 2026). Only the signs on screen. */
