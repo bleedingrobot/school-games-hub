@@ -9,6 +9,7 @@
 import { num, show, solve, sum } from '../help/read';
 import { parseLin } from '../help/algebra';
 import { COINS, NOTES, type BalanceSide, type Cash, type MoneyItem, type Picture, type PictureRule, type Thing } from './types';
+import { readGroups, readShare } from '../groupStories';
 
 // ---------- small readers ----------
 
@@ -852,12 +853,14 @@ const thing: PictureRule = (q) => {
 /** Year 1 equal groups: "3 groups of 2", "Share 12 between 4", "How many 5s in 20": the dots in rings (counting aids). */
 const equalGroups: PictureRule = (q) => {
   const p = q.parts;
-  if (p.length !== 3 || p[1] !== '=' || p[2] !== '?') return null;
-  let m = /^(\d+) groups of (\d+)$/.exec(p[0]);
-  if (m) return { kind: 'array', rows: Number(m[1]), cols: Number(m[2]), groups: true };
-  m = /^Share (\d+) between (\d+)$/.exec(p[0]);
-  if (m && Number(m[1]) % Number(m[2]) === 0) return { kind: 'array', rows: Number(m[2]), cols: Number(m[1]) / Number(m[2]), groups: true };
-  m = /^How many (\d+)s in (\d+)$/.exec(p[0]);
+  if (p.length !== 3 || p[2] !== '?') return null;
+  // "3 plates with 2 cakes in each" and "Share 12 cakes between 3 plates": the things in their holders.
+  const grp = readGroups(p[0]);
+  if (grp) return { kind: 'array', rows: grp.g, cols: grp.s, groups: true, item: grp.story.emoji, holder: grp.story.holder };
+  const share = readShare(p[0]);
+  if (share) return share.total % share.g === 0 ? { kind: 'array', rows: share.g, cols: share.total / share.g, groups: true, item: share.story.emoji, holder: share.story.holder } : null;
+  if (p[1] !== '=') return null;
+  const m = /^How many (\d+)s in (\d+)$/.exec(p[0]);
   if (m && Number(m[2]) % Number(m[1]) === 0) return { kind: 'array', rows: Number(m[2]) / Number(m[1]), cols: Number(m[1]), groups: true };
   return null;
 };
@@ -873,12 +876,11 @@ const beadFrame: PictureRule = (q) => {
 };
 
 const groupsSentence: PictureRule = (q) => {
-  if (q.parts.length !== 3 || q.parts[1] !== 'is the same as' || q.parts[2] !== '?' || !/number sentence/i.test(q.prompt ?? '')) return null;
-  const m = /^(\d+) (?:plates|bags|boxes|trays|rows|shelves|baskets|tubs) of (\d+)$/.exec(q.parts[0]);
-  if (!m) return null;
-  const rows = Number(m[1]);
-  const cols = Number(m[2]);
-  return rows >= 2 && rows <= 5 && cols >= 2 && cols <= 10 ? { kind: 'array', rows, cols, groups: true } : null;
+  if (q.parts.length !== 3 || q.parts[2] !== '?' || !/number sentence/i.test(q.prompt ?? '')) return null;
+  const grp = readGroups(q.parts[0]);
+  if (!grp) return null;
+  const { g: rows, s: cols } = grp;
+  return rows >= 2 && rows <= 5 && cols >= 2 && cols <= 10 ? { kind: 'array', rows, cols, groups: true, item: grp.story.emoji, holder: grp.story.holder } : null;
 };
 
 export const PICTURE_RULES: PictureRule[] = [

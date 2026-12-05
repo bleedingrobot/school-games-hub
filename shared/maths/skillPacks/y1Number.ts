@@ -14,6 +14,7 @@ import { int, isInt, type Family } from '../banded';
 import { oneKey, withMistakes } from './generatedKit';
 import { goodPick, pick, rollPick } from './pickKit';
 import type { Y6Row } from './y6Row';
+import { groupsWords, shareWords, storyFor } from '../groupStories';
 
 const plain = (n: number) => String(n);
 
@@ -200,20 +201,25 @@ const rollGroups = (_k: string, r: () => number) => {
 };
 
 const grpFamilies = [
-  /** "3 groups of 2 = ?" with the groups drawn. */
-  oneKey('grp1:groups', 'Equal groups (3 groups of 2)', GRP_TAGS, 2, rollGroups, (_k, [g, s]) => {
+  /** "3 plates with 2 cakes in each. Cakes altogether: ?" with the cakes drawn on their plates (a story, James 5 Dec 2026). */
+  oneKey('grp1:groups', 'Equal groups (3 plates with 2 cakes in each)', GRP_TAGS, 2, rollGroups, (_k, [g, s]) => {
     if (!goodGroups(g, s)) return null;
+    const st = storyFor(g, s);
+    const words = groupsWords(g, s, st);
+    const things = `${st.things[0].toUpperCase()}${st.things.slice(1)}`;
     return withMistakes(
-      { parts: [`${g} groups of ${s}`, '=', '?'], prompt: 'How many altogether?', spoken: `${g} groups of ${s}. How many altogether?`, answer: g * s, fact: `${g} groups of ${s} make ${g * s}` },
+      { parts: [`${words}.`, `${things} altogether:`, '?'], prompt: 'How many altogether?', spoken: `${words}. How many ${st.things} altogether?`, answer: g * s, fact: `${words} make ${g * s} ${st.things}` },
       { 'added the two numbers': g + s, 'counted one group': s, 'one group too many': (g + 1) * s, 'one group too few': (g - 1) * s },
     );
   }),
-  /** "Share 12 between 2 = ?": how many each. */
-  oneKey('grp1:share', 'Sharing equally (share 12 between 2)', GRP_TAGS, 2, rollGroups, (_k, [g, s]) => {
+  /** "Share 12 cakes between 2 plates. Each plate gets ?": how many each. */
+  oneKey('grp1:share', 'Sharing equally (share 12 cakes between 2 plates)', GRP_TAGS, 2, rollGroups, (_k, [g, s]) => {
     if (!goodGroups(g, s)) return null;
     const total = g * s;
+    const st = storyFor(g, s);
+    const words = shareWords(total, g, st);
     return withMistakes(
-      { parts: [`Share ${total} between ${g}`, '=', '?'], prompt: 'How many does each one get?', spoken: `Share ${total} between ${g}. How many does each one get?`, answer: s, fact: `${total} shared between ${g} is ${s} each` },
+      { parts: [`${words}.`, `Each ${st.holder} gets`, '?'], prompt: 'How many does each one get?', spoken: `${words}. How many does each ${st.holder} get?`, answer: s, fact: `${total} ${st.things} shared between ${g} ${st.holders} is ${s} on each` },
       { 'gave how many there are': total, 'took away instead': total - g, 'gave the number to share between': g, 'one too many each': s + 1, 'one too few each': s - 1 },
     );
   }),

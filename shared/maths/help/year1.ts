@@ -4,6 +4,7 @@
  */
 import { answerLine } from './showMe';
 import type { HelpCard, Helper } from './types';
+import { readGroups, readShare } from '../groupStories';
 
 const card = (kind: string, title: string, ...steps: string[]): HelpCard => ({ kind, title, steps });
 /** The card with its "Show me": very short lines (they are read aloud), ending on the answer line. */
@@ -233,34 +234,35 @@ const teReo: Helper = (q) => {
 
 // ---------------------------------------------------------------- equal groups
 
-/** "4 groups of 4 = ?", "Share 12 between 4 = ?", "How many 5s in 20 = ?". */
+/** "4 plates with 4 cakes in each.", "Share 12 cakes between 4 plates.", "How many 5s in 20 = ?". */
 const groups: Helper = (q) => {
   const p = q.parts;
-  if (p.length !== 3 || p[1] !== '=' || p[2] !== '?') return null;
-  let m = /^(\d+) groups of (\d+)$/.exec(p[0]);
-  if (m) {
-    const [g, s] = [Number(m[1]), Number(m[2])];
+  if (p.length !== 3 || p[2] !== '?') return null;
+  const grp = readGroups(p[0]);
+  if (grp) {
+    const { g, s, story: st } = grp;
     return withShow(card(
       'groups',
       `Count in ${s}s`,
-      `There are ${g} groups. Each group has ${s}.`,
-      `Touch each group and count on ${s} each time. Or count every dot, one by one.`,
-      'How many altogether?',
+      `There are ${g} ${st.holders}. Each ${st.holder} has ${s} ${st.things}.`,
+      `Touch each ${st.holder} and count on ${s} each time. Or count every one of the ${st.things}, one by one.`,
+      `How many ${st.things} altogether?`,
     ), `Count in ${s}s, ${g} times: ${countUp(s, g)}.`, answerLine(g * s));
   }
-  m = /^Share (\d+) between (\d+)$/.exec(p[0]);
-  if (m) {
-    const [t, g] = [Number(m[1]), Number(m[2])];
+  const share = readShare(p[0]);
+  if (share) {
+    const { total: t, g, story: st } = share;
     const made = card(
       'share',
       'Share them out one at a time',
-      `Put out ${g} plates.`,
-      `Give 1 to each plate, then 1 more to each, and keep going until all ${t} are gone.`,
-      'Every plate has the same. How many are on one plate?',
+      `Put out ${g} ${st.holders}.`,
+      `Give 1 to each ${st.holder}, then 1 more to each, and keep going until all ${t} ${st.things} are gone.`,
+      `Every ${st.holder} has the same. How many are ${st.prep} one ${st.holder}?`,
     );
-    return g > 0 && t % g === 0 ? withShow(made, `${g} plates with ${t / g} on each use up ${t}.`, answerLine(t / g)) : made;
+    return g > 0 && t % g === 0 ? withShow(made, `${g} ${st.holders} with ${t / g} ${st.prep} each use up ${t} ${st.things}.`, answerLine(t / g)) : made;
   }
-  m = /^How many (\d+)s in (\d+)$/.exec(p[0]);
+  if (p[1] !== '=') return null;
+  const m = /^How many (\d+)s in (\d+)$/.exec(p[0]);
   if (m) {
     const [s, t] = [Number(m[1]), Number(m[2])];
     const made = card('groups', `Count in ${s}s`, `Count in ${s}s, starting at ${s}, until you say ${t}.`, 'Hold up one finger for each number you say.', 'How many fingers are up?');

@@ -1,3 +1,4 @@
+import { readGroups, readShare } from '../groupStories';
 /** Year 1 Number card: the right answer from the screen text alone, with plain arithmetic (not the generators). */
 const REO: Record<string, number> = { tahi: 1, rua: 2, toru: 3, whā: 4, rima: 5, ono: 6, whitu: 7, waru: 8, iwa: 9 };
 const n = (t: string) => Number(t.replace(/,$/, ''));
@@ -21,12 +22,12 @@ export function oracle(key: string, parts: string[], _prompt: string | undefined
   if (key.startsWith('teen1:')) return parts[1] === '+' ? n(parts[0]) + n(parts[2]) : n(parts[0]) - n(parts[2]);
   if (key === 'reo1:read') return reoValue(parts[0]);
   if (key === 'grp1:groups') {
-    const [, g, s] = /^(\d+) groups of (\d+)$/.exec(parts[0])!.map(Number);
+    const { g, s } = readGroups(parts[0])!;
     return g * s;
   }
   if (key === 'grp1:share') {
-    const [, t, g] = /^Share (\d+) between (\d+)$/.exec(parts[0])!.map(Number);
-    return t / g;
+    const { total, g } = readShare(parts[0])!;
+    return total / g;
   }
   if (key === 'grp1:howmany') {
     const [, s, t] = /^How many (\d+)s in (\d+)$/.exec(parts[0])!.map(Number);

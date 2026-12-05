@@ -480,6 +480,32 @@ function ArrayPic({ rows, cols, extra = 0, groups, squares }: { rows: number; co
   );
 }
 
+/** Story groups ("4 tubs with 6 shells in each"): each holder a box with its things in a row (James, 5 Dec 2026). */
+function HolderPic({ rows, cols, item, holder }: { rows: number; cols: number; item: string; holder: string }) {
+  const R = Math.max(1, Math.round(rows));
+  const C = Math.max(1, Math.round(cols));
+  const s = Math.max(22, Math.min(34, 290 / C, 230 / R));
+  const pad = 8;
+  const gap = 8;
+  const w = C * s + pad * 2 + 12;
+  const h = R * (s + gap + 6) + pad * 2 - gap;
+  return (
+    <Frame w={w} h={h} label={`${R} ${holder}s, each with ${C} ${item}`}>
+      {Array.from({ length: R }, (_, i) => {
+        const y = pad + i * (s + gap + 6);
+        return (
+          <g key={i}>
+            <rect x={pad} y={y} width={C * s + 12} height={s + 6} rx={8} className="qp__holder" />
+            {Array.from({ length: C }, (_, k) => (
+              <text key={k} x={pad + 6 + k * s + s / 2} y={y + 3 + s / 2} fontSize={s * 0.72} textAnchor="middle" dominantBaseline="central">{item}</text>
+            ))}
+          </g>
+        );
+      })}
+    </Frame>
+  );
+}
+
 function SplitBox({ tens, ones, by }: { tens: number; ones: number; by: number }) {
   const total = 250;
   const sum = Math.max(1, tens + ones);
@@ -979,7 +1005,7 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
     case 'wholes':
       return picture.packed === false ? <LooseSlices parts={picture.parts} shaded={picture.shaded} /> : <Wholes count={picture.count} parts={picture.parts} shaded={picture.shaded} />;
     case 'array':
-      return <ArrayPic rows={picture.rows} cols={picture.cols} extra={picture.extra} groups={picture.groups} squares={picture.squares} />;
+      return picture.item ? <HolderPic rows={picture.rows} cols={picture.cols} item={picture.item} holder={picture.holder ?? 'group'} /> : <ArrayPic rows={picture.rows} cols={picture.cols} extra={picture.extra} groups={picture.groups} squares={picture.squares} />;
     case 'split-box':
       return <SplitBox tens={picture.tens} ones={picture.ones} by={picture.by} />;
     case 'place':
