@@ -164,6 +164,33 @@ def main():
     save(f, os.path.join(FRAMES, 'matariki-stars.webp'))
     save(f, os.path.join(FRAMES, 'matariki-stars-small.webp'), (160, 160))
 
+    # The trophies: the AI painted random sparkles in each dome's sky, so wipe those and draw the real cluster there.
+    for metal, (cx, cy, r) in TROPHY_DOMES.items():
+        src = os.path.join(SKY, f'trophy-{metal}.webp')
+        if not os.path.exists(src):
+            continue
+        t = Image.open(src).convert('RGBA')
+        t = clear_sparkles(t, cx, cy, r)
+        draw_cluster(t, cx + r * 0.14, cy - r * 0.3, scale=fit(r * 0.85), size=0.7)
+        save(t, os.path.join(TROPHIES, f'holiday-matariki-{metal}.webp'))
+        save(t, os.path.join(TROPHIES, f'holiday-matariki-{metal}-small.webp'), (160, 160))
+
+
+# Each painted trophy's glass dome (centre x, centre y, radius) in its 512 px picture, src/holidays/matariki-sky/trophy-*.webp.
+TROPHY_DOMES = {'bronze': (256, 193, 132), 'silver': (256, 205, 122), 'gold': (256, 197, 113)}
+TROPHIES = os.path.join(ROOT, 'src', 'avatar', 'art', 'trophies')
+
+
+def clear_sparkles(img, cx, cy, r):
+    """Wipes small points of light from the dome's sky (above its painted hills), keeping the big glass highlights."""
+    smooth = img.filter(ImageFilter.MedianFilter(27)).filter(ImageFilter.GaussianBlur(4))
+    dark = smooth.convert('L').point(lambda v: 255 if v < 110 else 0)
+    area = Image.new('L', img.size, 0)
+    ImageDraw.Draw(area).ellipse((cx - r * 0.9, cy - r * 0.9, cx + r * 0.9, cy + r * 0.9), fill=255)
+    ImageDraw.Draw(area).rectangle((0, cy + r * 0.22, img.width, img.height), fill=0)
+    mask = Image.composite(dark, Image.new('L', img.size, 0), area).filter(ImageFilter.GaussianBlur(2))
+    return Image.composite(smooth, img, mask)
+
 
 if __name__ == '__main__':
     main()
