@@ -36,6 +36,14 @@ const SAMPLES: Spec[] = [
   { kind: 'angle', degrees: 90 },
   { kind: 'angle', degrees: 250 },
   { kind: 'clock', hour: 7, minute: 25 },
+  { kind: 'graph', type: 'bar', labels: ['Mon', 'Tue', 'Wed', 'Thu'], values: [6, 10, 4, 1], step: 1, title: 'Rain (mm)' },
+  { kind: 'graph', type: 'bar', labels: ['Apple', 'Banana', 'Kiwi'], values: [15, 5, 20], step: 5 },
+  { kind: 'graph', type: 'pictogram', labels: ['Kiri', 'Ben', 'Mere', 'Sione'], values: [8, 4, 2, 6], symbol: '⭐', each: 2 },
+  { kind: 'graph', type: 'table', head: ['Name', 'Goals'], labels: ['Ari', 'Bo', 'Kiri', 'Leo', 'Tui'], values: [3, 0, 7, 2, 5] },
+  { kind: 'scale', tool: 'ruler', from: 2, to: 7, thing: 'pencil' },
+  { kind: 'scale', tool: 'ruler', from: 0, to: 6.5, thing: 'bar' },
+  { kind: 'scale', tool: 'jug', max: 200, step: 10, label: 50, level: 70 },
+  { kind: 'scale', tool: 'jug', max: 500, step: 50, label: 100, level: 350 },
 ];
 
 describe('question pictures', () => {
@@ -53,5 +61,39 @@ describe('question pictures', () => {
     expect(isFigure({ kind: 'triangle', angles: ['', '', ''] })).toBe(true);
     expect(isFigure({ kind: 'hexagon-ish' })).toBe(false);
     expect(isFigure(null)).toBe(false);
+  });
+
+  it('draws graphs and measuring tools with every number to read, and drops any it could only half draw', () => {
+    const text = (f: Spec) => {
+      const { container, unmount } = render(<Figure figure={f} />);
+      const out = [...container.querySelectorAll('text')].map((t) => t.textContent);
+      const bars = container.querySelectorAll('rect').length;
+      unmount();
+      return { out, bars };
+    };
+    // A bar chart: a number on every gridline (0 to one step over the tallest bar), a label under each bar.
+    const bar = text({ kind: 'graph', type: 'bar', labels: ['Mon', 'Tue', 'Wed'], values: [4, 10, 6], step: 2 });
+    expect(bar.out).toEqual(expect.arrayContaining(['0', '2', '10', '12', 'Mon', 'Tue', 'Wed']));
+    expect(bar.out).not.toContain('14');
+    // A pictogram where each picture is 2: half as many pictures as the number, and the key.
+    const picto = text({ kind: 'graph', type: 'pictogram', labels: ['Kiri', 'Ben', 'Mere'], values: [8, 4, 2], symbol: '⭐', each: 2 });
+    expect(picto.out.filter((t) => t === '⭐')).toHaveLength(7);
+    expect(picto.out).toContain('Each ⭐ = 2');
+    // A table: the header and every name and number.
+    const table = text({ kind: 'graph', type: 'table', head: ['Name', 'Goals'], labels: ['Ari', 'Bo', 'Kiri'], values: [3, 0, 7] });
+    expect(table.out).toEqual(['Name', 'Goals', 'Ari', '3', 'Bo', '0', 'Kiri', '7']);
+    // A ruler numbered 0 to 15; a jug numbered at every label mark.
+    expect(text({ kind: 'scale', tool: 'ruler', from: 2, to: 7 }).out).toEqual(expect.arrayContaining(['0', '7', '15', 'cm']));
+    expect(text({ kind: 'scale', tool: 'jug', max: 200, step: 10, label: 50, level: 70 }).out).toEqual(['50', '100', '150', '200', 'mL']);
+    // Odd data is dropped, never half drawn.
+    expect(isFigure({ kind: 'graph', type: 'bar', labels: ['A', 'B', 'C'], values: [1, 2], step: 1 })).toBe(false);
+    expect(isFigure({ kind: 'graph', type: 'bar', labels: ['A', 'B', 'C'], values: [1, 2, 30], step: 1 })).toBe(false);
+    expect(isFigure({ kind: 'graph', type: 'pictogram', labels: ['A', 'B', 'C'], values: [1, 2, 3], symbol: '⭐', each: 2 })).toBe(false);
+    expect(isFigure({ kind: 'graph', type: 'table', labels: ['A', 'B', 'C'], values: [1, 2, 3] })).toBe(false);
+    expect(isFigure({ kind: 'scale', tool: 'ruler', from: 7, to: 2 })).toBe(false);
+    expect(isFigure({ kind: 'scale', tool: 'ruler', from: 0, to: 6.3 })).toBe(false);
+    expect(isFigure({ kind: 'scale', tool: 'jug', max: 100, step: 10, label: 50, level: 170 })).toBe(false);
+    expect(isFigure({ kind: 'scale', tool: 'jug', max: 1000, step: 10, label: 50, level: 70 })).toBe(false);
+    expect(isFigure({ kind: 'scale', tool: 'jug', max: 200, step: 10, label: 50, level: 70 })).toBe(true);
   });
 });
