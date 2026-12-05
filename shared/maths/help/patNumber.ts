@@ -44,6 +44,26 @@ const between: Helper = (q) => {
   );
 };
 
+/**
+ * Another way (James, 5 Dec 2026: "This help should also suggest / 10"): how many tens is dividing by 10, and dividing by
+ * 10 moves every digit one place to the right. The ones that can't make a ten drop off.
+ */
+export function divideByCard(n: number, size: 10 | 100, things: string): HelpCard {
+  const answer = Math.floor(n / size);
+  const left = n % size;
+  const places = size === 10 ? 'one place' : 'two places';
+  return {
+    kind: 'divide-10',
+    title: `Divide by ${size}`,
+    steps: [
+      `Finding how many ${things} make ${things.startsWith('$') ? '$' : ''}${showNumber(n)} is the same as working out ${showNumber(n)} ÷ ${size}.`,
+      `Dividing by ${size} moves every digit ${places} to the right${left ? `. The last ${size === 10 ? 'digit' : 'two digits'} (${left}) can't make another ${size === 10 ? 'ten' : 'hundred'}, so ${left === 1 ? 'it drops' : 'they drop'} off` : ': the zero' + (size === 100 ? 's drop' : ' drops') + ' off'}.`,
+      `${showNumber(n)} ÷ ${size} = ?`,
+    ],
+    show: [`${showNumber(n)} ÷ ${size} = ${answer}${left ? ` with ${left} left over` : ''}.`, answerLine(answer)],
+  };
+}
+
 /** How many tens, $10 notes or boxes of 100. */
 const tensIn: Helper = (q) => {
   const p = q.prompt ?? '';
@@ -61,18 +81,22 @@ const tensIn: Helper = (q) => {
         [`${h * 10} + ${t} = ${answer} ${unit === 'ten' ? 'tens' : `${unit}s`}.`, answerLine(answer)],
       ),
       ...(n < 1000 ? { material: { kind: 'blocks' as const, set: { h, t, o: n % 10 } } } : {}),
+      also: divideByCard(n, 10, unit === 'ten' ? 'tens' : unit === 'note' ? '$10 notes' : 'packs of 10'),
     };
   }
   if (/^How many boxes of 100/.test(p)) {
     const n = nums(p.replace(/(\d) (\d)/g, '$1$2')).pop()!;
     const th = Math.floor(n / 1000), h = Math.floor(n / 100) % 10;
     const answer = n / 100;
-    return card(
+    return {
+      ...card(
       'hundreds-in',
       'A thousand is 10 hundreds',
       [`${showNumber(n)} is ${th} thousands and ${h} hundreds.`, `1 thousand is 10 hundreds, so ${th} thousands is ${th * 10} hundreds.`, `Now add the ${h} hundreds: ${th * 10} + ${h} = ?`],
       [`${th * 10} + ${h} = ${answer} hundreds.`, answerLine(answer)],
-    );
+      ),
+      also: divideByCard(n, 100, 'boxes of 100'),
+    };
   }
   return null;
 };

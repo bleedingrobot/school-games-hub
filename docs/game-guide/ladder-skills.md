@@ -150,6 +150,9 @@ to Year 8:
 - Countable things, colours and chance bags have a picture, and every colour has its own shape (colour-blind pupils).
 - Every choice fits its button on one line on a 360px phone. `choicesSize` gives a long word or number list the whole row;
   the phone check below fails on anything that still runs out of its box.
+- Turns, compass and direction questions: Help me draws the turn on a clock (`turn` material: clockwise and anticlockwise
+  marked, each quarter step numbered) and lists the points starting where the pupil starts (James, 5 Dec 2026).
+- Give a second way where a fair one exists (`HelpCard.also`): "how many $10 notes in $480" also gets "480 ÷ 10".
 - Words in the question line are never below 18px; no letters or colour words standing in for pictures.
 
 ### 5b. Phone check: look at every new question on a phone screen, with Help me open

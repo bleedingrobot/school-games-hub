@@ -38,6 +38,12 @@ export type Material =
   | { kind: 'wall'; strips: { n: number; d: number; label: string }[] }
   /** A teaching clock with a red minute ring (5, 10 … 55, 00); hands at `time` if given; `sweep` shades minutes from 12. */
   | { kind: 'clock-ring'; time?: { hour: number; minute: number }; sweep?: number }
+  /**
+   * A turn on a clock face (James, 5 Dec 2026: "it needs pictures of clock with clockwise and anticlockwise on it"): the
+   * `points` round the face, clockwise from the top (4: up/right/down/left or N/E/S/W; 8 for the compass), a hand at `start`,
+   * then `steps` numbered jumps (+ clockwise, − anticlockwise). Clockwise and anticlockwise arrows are marked on the face.
+   */
+  | { kind: 'turn'; points: string[]; start: number; steps: number }
   /** A class calendar strip (the days of the week, or the months with NZ seasons): `from` lit, an arrow `steps` along. */
   | { kind: 'calendar'; cells: string[]; from: number; steps?: number; seasons?: boolean }
   /** A measuring tool to compare with: a 30 cm ruler, kitchen scales to 1 kg, a 1 L jug. */
