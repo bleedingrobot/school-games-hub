@@ -974,6 +974,9 @@ const partsWhole: PictureRule = (q) => {
   return p.length === 4 && p[0] === 'How many' && p[2] === 'make a whole?' && FRACTION_PARTS[p[1]] ? wholeWall(FRACTION_PARTS[p[1]]) : null;
 };
 
+/** "Which is ▶ in a mirror?": the shape beside a standing mirror line. */
+const mirror: PictureRule = (q) => (q.parts.length === 3 && q.parts[1] === 'in a mirror is' && q.parts[2] === '?' ? { kind: 'mirror', shape: q.parts[0] } : null);
+
 const between: PictureRule = (q) => {
   const m = /^Which number is between (\d+) and (\d+)\?$/.exec(q.prompt ?? '');
   return m ? betweenLine(Number(m[1]), Number(m[2])) : null;
@@ -983,6 +986,7 @@ export const PICTURE_RULES: PictureRule[] = [
   between,
   facing,
   stackLayers,
+  mirror,
   tidySum,
   partsWhole,
   storyShare,
