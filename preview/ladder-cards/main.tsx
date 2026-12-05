@@ -1,19 +1,27 @@
 /**
  * A gallery of ladder questions as pupils see them, for the Year 7-8 plan's card pages (docs/plans/ladder-7-8/PLAN.md).
  * ?keys=a,b,c shows one question per generated question type (?mc=1 as choices); ?demo=y1 shows Card Y1's sample questions.
+ * ?skills=a,b shows every question type of those ladder skills; ?w=360 sets each box's width (a phone is about 360-390).
  * Each question is in its own box with data-shot="<key>" so a script can take one picture per question.
  *   npx vite --config vite.ladder-cards-preview.config.ts
+ * `npm run ladder:shots` (scripts/ladder-shots.mjs) uses this page for the phone check before a ladder PR merges.
  */
 import { createRoot } from 'react-dom/client';
 import { generatedPack } from '../../shared/maths/skillPacks/generated';
-import { questionForKey } from '../../shared/maths/ladder';
+import { LADDER, questionForKey } from '../../shared/maths/ladder';
 import { seededRandom } from '../../shared/maths/serverQuestions';
 import type { Question } from '../../shared/maths/skillPack';
 import { QuestionModal } from '../../src/maths/QuestionModal';
 import '../../src/styles.css';
 
 const url = new URL(location.href);
-const keys = (url.searchParams.get('keys') ?? '').split(',').filter(Boolean);
+const skillIds = (url.searchParams.get('skills') ?? '').split(',').filter(Boolean);
+const keys = [...(url.searchParams.get('keys') ?? '').split(',').filter(Boolean), ...LADDER.filter((s) => skillIds.includes(s.id) || (skillIds.includes('all') && s.inAuto !== false)).flatMap((s) => s.keys)];
+const width = Number(url.searchParams.get('w')) || 400;
+// ?from=0&count=25 shows a slice (a page of 900 question boxes is too slow); the full count is on <body data-total>.
+const from = Number(url.searchParams.get('from')) || 0;
+const count = Number(url.searchParams.get('count')) || Infinity;
+document.body.dataset.total = String(keys.length);
 const mc = url.searchParams.get('mc') === '1';
 const seed = url.searchParams.get('seed') ?? 'gallery';
 
@@ -34,7 +42,7 @@ function questions(): Question[] {
   if (url.searchParams.get('demo') === 'y1') return Y1;
   const pack = generatedPack([], seededRandom(seed));
   // Keys the generated pack doesn't make (the early facts, place value, times tables) come from their own ladder pack.
-  return keys.map((key, i) => (pack.owns(key) ? { ...pack.questionFor(key, 'focus', { multipleChoice: mc }), id: i + 1 } : questionForKey(key, i + 1, seededRandom(`${seed}:${key}`)))).filter((q): q is Question => q !== null);
+  return keys.slice(from, from + count).map((key, i) => (pack.owns(key) ? { ...pack.questionFor(key, 'focus', { multipleChoice: mc }), id: i + 1 } : questionForKey(key, i + 1, seededRandom(`${seed}:${key}`)))).filter((q): q is Question => q !== null);
 }
 
 function App() {
@@ -42,7 +50,7 @@ function App() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16 }}>
       {list.map((q) => (
-        <div key={q.id} data-shot={q.factKey} style={{ width: 400 }}>
+        <div key={q.id} data-shot={q.factKey} style={{ width }}>
           <QuestionModal question={q} title="Question" inline scribble={false} onSubmit={() => ({ correct: true, fact: '', boxBefore: 0, boxAfter: 0 })} onDone={() => {}} />
         </div>
       ))}

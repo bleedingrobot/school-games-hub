@@ -5,6 +5,8 @@ import { } from '../../shared/maths/banded';
 import type { AnswerResult, Question } from '../../shared/maths/skillPack';
 import { } from '../../shared/space/random';
 import { } from '../../shared/maths/skillPacks/generated';
+import { LADDER, questionForKey } from '../../shared/maths/ladder';
+import { seededRandom } from '../../shared/maths/serverQuestions';
 import { friendlyParts, inSentence, QuestionModal } from './QuestionModal';
 import { setHelpSink } from './questionLog';
 import { choiceLines, helpChunks, questionLine, sayAloud } from './readAloud';
@@ -65,6 +67,17 @@ describe('question box', () => {
     expect([['The 5th is a Wednesday', 'The 12th is a', '?'], ['A book costs 80c', 'You pay $1', 'Change', '=', '?'], ['🐶🐱🐱', 'dogs', '=', '?'], ['100 beads, 30 showing', '=', '?'], ['Cubes in all', '=', '?'], ['The day after', 'Tuesday', 'is', '?'], ['2', 'tens', '=', '?']].map((p) => friendlyParts(p).join(' '))).toEqual(
       ['The 5th is a Wednesday. The 12th is a ?', 'A book costs 80c. You pay $1. Your change is ?', '🐶🐱🐱 Dogs: ?', '30 showing. Covered: ?', 'Cubes in all: ?', 'The day after Tuesday is ?', '2 tens is ?'],
     );
+    // Every ladder question, every year (James, 5 Dec 2026: "All questions should be kid friendly not just 1-3"): no shown line
+    // ends in a word label "= ?" ("Biggest = ?", "Change = ?"). Choices that run out of a phone's buttons: `npm run ladder:shots`.
+    const random = seededRandom('friendly');
+    const all = LADDER.filter((s) => s.inAuto !== false).flatMap((s) => s.keys).flatMap((key) => [0, 1, 2].map((i) => questionForKey(key, i, random)));
+    // A choice longer than 24 letters can't fit a phone button even with the whole row (choicesSize).
+    expect(all.flatMap((q) => q?.choiceLabels ?? []).filter((l) => l.length > 24)).toEqual([]);
+    const labels = all
+      .map((q) => (q ? friendlyParts(q.parts) : []))
+      .filter((p) => p.length >= 3 && p.at(-1) === '?' && p.at(-2) === '=' && /^[A-Za-zāēīōū ]+$/.test(p.at(-3)!))
+      .map((p) => p.join(' '));
+    expect(labels).toEqual([]);
     const user = userEvent.setup();
     const { onSubmit, onDone } = setup();
     expect(screen.getByRole('button', { name: 'Check my answer' })).toBeDisabled();

@@ -33,6 +33,7 @@ the PR say what it does to pupils.
 | Year 5-6 | Wording James had to ask about: "P(red) = ?" (#953), "Face north, half turn: ?" (#963), "which point is on the x-axis" (#901), carrying in the "easy" types (#901) | James, days later | The question sheet, read before merging (step 5) |
 | Untimed skills | Pupils whose skills were all untimed got no question in Class Live games (#1045) | a class | Fixed in the games; a new untimed skill still gets a Class Live try (step 7) |
 | PAT (#1224) | A pupil page opened before the publish got the new calendar questions from the server but had no Help me for them (the old page's code had no card) | James, same day | `help.test.ts` also checks the public question a server game sends; a question box whose page doesn't know the skill shows "Help me (update the page first)" (`isKnownSkill`) |
+| PAT (#1224) | Questions James called "not kid friendly at all": "5 tubs of 4 = ?", a chance bag with no picture, sentences with no full stops, "Wednesday" out of its button. Fixed in #1226. The sheet was read as text; nobody looked at a phone; James saw only the plan's examples | James, same day | Kid-friendly rules (step 5) for every year; the phone check (`npm run ladder:shots`, step 5b); James sees the phone page before merge |
 | Side skills | Century Club offered beside-the-ladder skills whose typed forms gave the answer away (#1142) | James | `PICTURE_ONLY_SKILLS`; read side skills on the sheet too |
 | Every insert | `ladder-markers.json` rung numbers had to be renumbered by hand | — | Rungs now worked out from the row order |
 | Year 5 tags | The year-tag test listed its three migrations by name, so a Year 4 migration would have failed it | this review | Reads the folder |
@@ -135,14 +136,40 @@ the choices, the read-aloud words, the picture and every Help me card. Read all 
 - a Help me step that leaves the hard part undone, or a Show me that skips straight to the answer without the working;
 - spoken words that don't match the screen.
 
-Attach the sheet (or the interesting part) to the PR. For screens, the ladder-cards preview shows each type as pupils see it
-(`npm run dev -- --config vite.ladder-cards-preview.config.ts`, `/preview/ladder-cards/?keys=a,b&seed=3`). James doesn't need
-to approve screenshots (memory).
+Attach the sheet (or the interesting part) to the PR.
+
+**Kid friendly, every year (James, 5 Dec 2026: "All questions should be kid friendly not just 1-3").** Every question, Year 1
+to Year 8:
+
+- Reads as a sentence. No word label then "= ?" ("Biggest = ?", "Change = ?"): give it an `IS_WORDS` entry or a
+  `friendlyParts` rule in `src/maths/QuestionModal.tsx` ("The biggest is ?", "Your change is ?"). Sentences split over parts
+  get their full stops. `QuestionModal.test.tsx` fails on any ladder question whose shown line still has a word label "= ?".
+- Groups in words, not a sum: "5 tubs of 4 is the same as ?" rather than "5 tubs of 4 = ?" when the point is the groups.
+- Countable things, colours and chance bags have a picture, and every colour has its own shape (colour-blind pupils).
+- Every choice fits its button on one line on a 360px phone. `choicesSize` gives a long word or number list the whole row;
+  the phone check below fails on anything that still runs out of its box.
+- Words in the question line are never below 18px; no letters or colour words standing in for pictures.
+
+### 5b. Phone check: look at every new question on a phone screen, with Help me open
+
+`LADDER_SHOTS=skill-a,skill-b npm run ladder:shots` (or `LADDER_SHOTS_KEYS=key1,key2`, or `LADDER_SHOTS=all`) draws every
+question type of those skills in the real question box at 360px wide, taps Help me and every Show me, and writes
+`ladder-shots/index.html` with one picture each (about 1 s a question; `all` takes ~10 min). It lists, and exits 1 on, anything
+that runs out of its box, a choice on two lines, or a type with no Help me button. Then:
+
+1. Fix every problem it lists, and run it again.
+2. Open every picture yourself (Read tool) and check it against the kid-friendly rules above. The text sheet doesn't show what
+   a pupil sees: the PAT questions passed the sheet and failed James on his phone.
+3. Publish the pictures as a page for James (copy `ladder-shots/` to an artifact, as the PAT "questions and Help me" page did;
+   load images with fetch to blob URLs, the artifact's CSP blocks plain `img src`). Link it in the PR and in your reply, and
+   merge once it's up. James may still not answer (he doesn't approve screenshots, memory), so don't wait on him, but fix
+   anything he says straight away.
 
 ### 6. Tests and PR
 
 `npx vitest run shared/maths shared/report scripts/ladder-guard.test.ts`, `npm run typecheck`, then the full suite once before
-merging. PR body: the skills built (from James's picks), the guard's "Ladder change" lines, the sheet, and the migration.
+merging. PR body: the skills built (from James's picks), the guard's "Ladder change" lines, the sheet, the phone page link,
+and the migration.
 
 ### 7. After it's live
 

@@ -87,6 +87,7 @@
     "toonflap:preview": "PREVIEW=toonflap PREVIEW_INLINE=1 vite build --config vite.game-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-toonflap toon-flap-test-page.html",
     "test:budget": "vitest run --project logic scripts/test-budget.test.ts",
     "ladder:sheet": "LADDER_SHEET_RUN=1 vitest run --project logic scripts/ladder-sheet.test.ts --silent=false",
+    "ladder:shots": "node scripts/ladder-shots.mjs",
     "ladder:lock": "LADDER_LOCK=write vitest run --project logic scripts/ladder-guard.test.ts --silent=false",
     "circuit:sim": "node scripts/circuit-sim.mjs",
     "showdown:sim": "node scripts/showdown-sim.mjs",

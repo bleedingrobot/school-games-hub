@@ -425,6 +425,13 @@
   font-size: 1rem;
   padding: 6px 6px 6px 30px;
 }
+/* A long word or number list gets the whole row, so it fits a phone (ladder phone check, 5 Dec 2026). */
+.question__choices--one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.question__choices--one .question__choice {
+  min-height: 56px;
+}
 /* Numbers stay on one line (Years 4-6 review): the size classes above keep them inside the button. */
 .question__choices--nums .question__choice {
   white-space: nowrap;
