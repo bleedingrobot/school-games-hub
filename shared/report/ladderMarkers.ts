@@ -16,6 +16,8 @@ export interface ProgressMarker {
   year: MarkerYear;
   strand: string;
   text: string;
+  /** Set when an official update retired the marker. Kept so older work (an assessment) can still name it; no step links to it and the report leaves it out. */
+  retired?: string;
 }
 
 export interface MarkerLink {

@@ -18,6 +18,7 @@ it('links only to real markers, once each, and every narrowed link still matches
     expect(new Set(step.markers.map((m) => m.id)).size, step.id).toBe(step.markers.length);
     for (const link of step.markers) {
       expect(markers.has(link.id), `${step.id} → ${link.id}`).toBe(true);
+      expect(markers.get(link.id)!.retired, `${step.id} → retired ${link.id}`).toBeUndefined();
       expect(['strong', 'partial', 'weak'], step.id).toContain(link.strength);
       expect(link.why.length, step.id).toBeGreaterThan(10);
       expect(keysForLink(keys, link).length, `${step.id} → ${link.id}`).toBeGreaterThan(0);

@@ -3243,7 +3243,7 @@
   {
    "id": "round-huge",
    "stage": "rounding",
-   "year": 6,
+   "year": 5,
    "on": "ladder",
    "warmUp": false,
    "untimed": false,
@@ -3357,7 +3357,7 @@
   {
    "id": "remainders",
    "stage": "place-value",
-   "year": 6,
+   "year": 5,
    "on": "ladder",
    "warmUp": false,
    "untimed": false,
@@ -3398,7 +3398,7 @@
   {
    "id": "time-24",
    "stage": "measurement-geometry",
-   "year": 6,
+   "year": 5,
    "on": "ladder",
    "warmUp": false,
    "untimed": false,
@@ -3498,7 +3498,7 @@
   {
    "id": "clock-read",
    "stage": "measurement-geometry",
-   "year": 5,
+   "year": 3,
    "on": "ladder",
    "warmUp": false,
    "untimed": false,
@@ -3511,7 +3511,7 @@
   {
    "id": "clock-minute",
    "stage": "measurement-geometry",
-   "year": 4,
+   "year": 3,
    "on": "ladder",
    "warmUp": false,
    "untimed": false,
@@ -3523,7 +3523,7 @@
   {
    "id": "time-past-to",
    "stage": "measurement-geometry",
-   "year": 4,
+   "year": 3,
    "on": "ladder",
    "warmUp": false,
    "untimed": false,
@@ -3706,7 +3706,7 @@
   {
    "id": "fraction-add-y6",
    "stage": "fractions-decimals-percentages",
-   "year": 6,
+   "year": 5,
    "on": "ladder",
    "warmUp": false,
    "untimed": false,
@@ -3813,7 +3813,7 @@
   {
    "id": "chance-words",
    "stage": "data-chance",
-   "year": 6,
+   "year": 5,
    "on": "ladder",
    "warmUp": false,
    "untimed": false,

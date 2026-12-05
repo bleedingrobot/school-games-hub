@@ -142,10 +142,10 @@ function slotYear6(base: LadderSkill[], rows: readonly Y6Row[]): LadderSkill[] {
 export const LADDER: LadderSkill[] = slotYear6([
   // The part-whole facts (7 is 4 and 3) sit under the facts to 10, for the youngest. Pipi's Hidden Shells asks them from the
   // child's own records, so they stay beside the ladder (`inAuto`) and an older student's auto practice never meets them.
-  { id: 'parts-5', label: 'Parts of numbers to 5', stage: 'early-facts', curriculumTags: ['MS.Y1.NUM.OP.P1'], keys: earlyKeys('parts5'), built: true, inWarmUp: false, inAuto: false },
+  { id: 'parts-5', label: 'Parts of numbers to 5', stage: 'early-facts', curriculumTags: ['MS.6M.NUM.OP.P1'], keys: earlyKeys('parts5'), built: true, inWarmUp: false, inAuto: false },
   { id: 'parts-10', label: 'Parts of numbers to 10', stage: 'early-facts', curriculumTags: ['MS.Y1.NUM.OP.P1'], keys: earlyKeys('parts10'), built: true, inWarmUp: false, inAuto: false },
   // Facts to 5 (1 + 4, 5 − 2) come first (James, 19 Nov 2026), so the youngest start with the smallest numbers.
-  { id: 'facts-5', label: 'Number facts to 5', stage: 'early-facts', curriculumTags: ['MS.Y1.NUM.OP.P1'], keys: addKeys((s) => s <= 5), built: true },
+  { id: 'facts-5', label: 'Number facts to 5', stage: 'early-facts', curriculumTags: ['MS.6M.NUM.OP.P1'], keys: addKeys((s) => s <= 5), built: true },
   { id: 'facts-10', label: 'Number facts to 10', stage: 'early-facts', curriculumTags: ['MS.Y1.NUM.OP.P1'], keys: [...earlyKeys('bond10'), ...addKeys((s) => s > 5 && s <= 10)], built: true },
   { id: 'dbl-half-10', label: 'Doubles and halves to 10', stage: 'early-facts', curriculumTags: ['MS.Y1.NUM.OP.P2'], keys: earlyKeys('dblHalf10'), built: true },
   { id: 'ten-and', label: 'Ten and a number (10 + 4)', stage: 'early-facts', curriculumTags: ['MS.Y1.NUM.OP.P6'], keys: [...earlyKeys('tenAnd'), ...earlyKeys('tenLess')], built: true },
@@ -155,32 +155,32 @@ export const LADDER: LadderSkill[] = slotYear6([
   // The warm-up leaves it out: a student it places past it has it as passed over, like any skill below their start.
   ...SKIP_STEPS.map(({ step, word }): LadderSkill => ({ id: `skip-${step}`, label: `Counting in ${word}`, stage: 'early-facts', curriculumTags: [], keys: earlyKeys(`skip${step}`), built: true, inWarmUp: false })),
   // Odd and even to 20 sits beside the ladder (`inAuto`): Penguin Pairs asks it on gold days from its own rules, and a teacher can choose it.
-  { id: 'odd-even', label: 'Odd and even numbers to 20', stage: 'early-facts', curriculumTags: ['MS.Y2.NUM.OP.P2'], keys: earlyKeys('oddEven'), built: true, inWarmUp: false, inAuto: false },
+  { id: 'odd-even', label: 'Odd and even numbers to 20', stage: 'early-facts', curriculumTags: ['MS.Y2.NUM.NS.P10'], keys: earlyKeys('oddEven'), built: true, inWarmUp: false, inAuto: false },
   // More skip counting sits beside the ladder (`inAuto`): Hop asks threes, fours, tens past 100 and counting from a start that isn't a multiple from its own rules (R8), and a teacher can choose them.
   ...SKIP_MORE_STEPS.map(({ step, word }): LadderSkill => ({ id: `skip-${step}`, label: `Counting in ${word}`, stage: 'early-facts', curriculumTags: [], keys: earlyKeys(`skip${step}`), built: true, inWarmUp: false, inAuto: false })),
   { id: 'skip-10-past-100', label: 'Counting in tens past 100', stage: 'early-facts', curriculumTags: [], keys: earlyKeys('skip10h'), built: true, inWarmUp: false, inAuto: false },
   { id: 'skip-from', label: 'Counting on from a start (3, 13, 23)', stage: 'early-facts', curriculumTags: [], keys: SKIP_FROM_STEPS.flatMap(({ step }) => earlyKeys(`skip${step}o`)), built: true, inWarmUp: false, inAuto: false },
   // Ten more and ten less on the teens (Tūī's step 6) sits beside the ladder too.
-  { id: 'ten-more-less-teens', label: 'Ten more and ten less (14 + 10, 24 − 10)', stage: 'early-facts', curriculumTags: ['MS.Y1.NUM.OP.P6'], keys: [...earlyKeys('tenUp'), ...earlyKeys('tenDown')], built: true, inWarmUp: false, inAuto: false },
+  { id: 'ten-more-less-teens', label: 'Ten more and ten less (14 + 10, 24 − 10)', stage: 'early-facts', curriculumTags: ['MS.Y2.NUM.OP.P3'], keys: [...earlyKeys('tenUp'), ...earlyKeys('tenDown')], built: true, inWarmUp: false, inAuto: false },
   // The number line (Pigeon's Number Line) sits beside the ladder (`inAuto`): the game draws and marks its own questions (a line is a picture), and only records these keys like any early fact. Typed, they read as a short sentence.
-  { id: 'number-line-100', label: 'The number line to 100', stage: 'place-value', curriculumTags: ['MS.Y3.NUM.NS.P1'], keys: [...earlyKeys('place100'), ...earlyKeys('read100'), ...earlyKeys('near10'), ...earlyKeys('zoom')], built: true, inWarmUp: false, inAuto: false },
-  { id: 'ten-more-less', label: 'Ten more and ten less', stage: 'place-value', curriculumTags: ['MS.Y3.NUM.NS.P1'], keys: earlyKeys('tens100'), built: true, inWarmUp: false, inAuto: false },
-  { id: 'number-line-1000', label: 'The number line to 1000', stage: 'place-value', curriculumTags: ['MS.Y4.NUM.NS.P1'], keys: [...earlyKeys('place1000'), ...earlyKeys('read1000'), ...earlyKeys('near100')], built: true, inWarmUp: false, inAuto: false },
+  { id: 'number-line-100', label: 'The number line to 100', stage: 'place-value', curriculumTags: ['MS.Y2.NUM.NS.P5'], keys: [...earlyKeys('place100'), ...earlyKeys('read100'), ...earlyKeys('near10'), ...earlyKeys('zoom')], built: true, inWarmUp: false, inAuto: false },
+  { id: 'ten-more-less', label: 'Ten more and ten less', stage: 'place-value', curriculumTags: ['MS.Y2.NUM.OP.P3'], keys: earlyKeys('tens100'), built: true, inWarmUp: false, inAuto: false },
+  { id: 'number-line-1000', label: 'The number line to 1000', stage: 'place-value', curriculumTags: ['MS.Y3.NUM.NS.P1'], keys: [...earlyKeys('place1000'), ...earlyKeys('read1000'), ...earlyKeys('near100')], built: true, inWarmUp: false, inAuto: false },
   // Parrot's See-saw (the equals sign) sits beside the ladder (`inAuto`): the game makes and marks its own questions and only records these keys like any early fact. Typed, they read as short see-saw sentences.
   { id: 'balance-10', label: 'The equals sign: a missing number to 10', stage: 'early-facts', curriculumTags: [], keys: [...earlyKeys('eqmiss'), ...earlyKeys('eqswap')], built: true, inWarmUp: false, inAuto: false },
   { id: 'balance-20', label: 'The equals sign: two numbers each side, and taking away', stage: 'early-facts', curriculumTags: [], keys: [...earlyKeys('eqboth'), ...earlyKeys('eqsub')], built: true, inWarmUp: false, inAuto: false },
   { id: 'true-false', label: 'The equals sign: true or false', stage: 'early-facts', curriculumTags: [], keys: earlyKeys('eqtf'), built: true, inWarmUp: false, inAuto: false },
   // Tens and ones (Lizard's Bundles) sit beside the ladder too (`inAuto`): the game draws bundles and sticks and marks them itself; these keys are only recorded.
-  { id: 'bundles-50', label: 'Bundles of ten and tens and ones to 50', stage: 'place-value', curriculumTags: ['MS.Y2.NUM.NS.P1'], keys: [...earlyKeys('pvbuild'), ...earlyKeys('pvread')].filter((k) => Number(/(\d+)$/.exec(k)![1]) <= 50), built: true, inWarmUp: false, inAuto: false },
+  { id: 'bundles-50', label: 'Bundles of ten and tens and ones to 50', stage: 'place-value', curriculumTags: ['MS.Y1.NUM.NS.P1'], keys: [...earlyKeys('pvbuild'), ...earlyKeys('pvread')].filter((k) => Number(/(\d+)$/.exec(k)![1]) <= 50), built: true, inWarmUp: false, inAuto: false },
   { id: 'place-value-100', label: 'Tens and ones to 100, and zero', stage: 'place-value', curriculumTags: ['MS.Y2.NUM.NS.P1'], keys: [...[...earlyKeys('pvbuild'), ...earlyKeys('pvread')].filter((k) => Number(/(\d+)$/.exec(k)![1]) > 50), ...earlyKeys('pvzero')], built: true, inWarmUp: false, inAuto: false },
-  { id: 'regroup-100', label: 'Tying and untying bundles', stage: 'place-value', curriculumTags: ['MS.Y2.NUM.NS.P2'], keys: earlyKeys('pvregroup'), built: true, inWarmUp: false, inAuto: false },
+  { id: 'regroup-100', label: 'Tying and untying bundles', stage: 'place-value', curriculumTags: ['MS.Y2.NUM.NS.P4'], keys: earlyKeys('pvregroup'), built: true, inWarmUp: false, inAuto: false },
   { id: 'ten-more-less-100', label: 'Ten more and ten less with bundles', stage: 'place-value', curriculumTags: ['MS.Y2.NUM.NS.P1'], keys: earlyKeys('pvten'), built: true, inWarmUp: false, inAuto: false },
   { id: 'place-value-1000', label: 'Hundreds, tens and ones', stage: 'place-value', curriculumTags: ['MS.Y3.NUM.NS.P1'], keys: [...earlyKeys('pvbuild3'), ...earlyKeys('pvread3'), ...earlyKeys('pvhun')], built: true, inWarmUp: false, inAuto: false },
   // Equal rows and arrays (Swamp Hen's Reed Rows) sit beside the ladder (`inAuto`): the game draws and marks its own questions and records these keys. Typed, they read as a short sentence.
-  { id: 'equal-rows', label: 'Equal rows (4 rows of 6)', stage: 'early-facts', curriculumTags: ['MS.Y2.NUM.OP.P3'], keys: earlyKeys('rows'), built: true, inWarmUp: false, inAuto: false },
-  { id: 'arrays-turn', label: 'Turning an array round', stage: 'early-facts', curriculumTags: ['MS.Y2.NUM.OP.P3'], keys: [...earlyKeys('turn'), ...earlyKeys('which')], built: true, inWarmUp: false, inAuto: false },
-  { id: 'sharing-rows', label: 'Sharing into equal rows', stage: 'early-facts', curriculumTags: ['MS.Y3.NUM.OP.P4'], keys: earlyKeys('share'), built: true, inWarmUp: false, inAuto: false },
-  { id: 'cut-arrays', label: 'Cutting an array into known parts', stage: 'early-facts', curriculumTags: ['MS.Y3.NUM.OP.P3'], keys: earlyKeys('cut'), built: true, inWarmUp: false, inAuto: false },
+  { id: 'equal-rows', label: 'Equal rows (4 rows of 6)', stage: 'early-facts', curriculumTags: ['MS.Y2.NUM.OP.P10'], keys: earlyKeys('rows'), built: true, inWarmUp: false, inAuto: false },
+  { id: 'arrays-turn', label: 'Turning an array round', stage: 'early-facts', curriculumTags: ['MS.Y2.NUM.OP.P10'], keys: [...earlyKeys('turn'), ...earlyKeys('which')], built: true, inWarmUp: false, inAuto: false },
+  { id: 'sharing-rows', label: 'Sharing into equal rows', stage: 'early-facts', curriculumTags: ['MS.Y2.NUM.OP.P10'], keys: earlyKeys('share'), built: true, inWarmUp: false, inAuto: false },
+  { id: 'cut-arrays', label: 'Cutting an array into known parts', stage: 'early-facts', curriculumTags: ['MS.Y3.NUM.OP.P5'], keys: earlyKeys('cut'), built: true, inWarmUp: false, inAuto: false },
   // Robin's Berry Basket (counting out a set) sits beside the ladder (`inAuto`): the game makes and marks its own questions and only records these keys like any early fact.
   { id: 'count-out-10', label: 'Counting out and counting a set to 10', stage: 'early-facts', curriculumTags: [], keys: [...earlyKeys('give').filter((k) => Number(k.slice(6)) <= 10), ...earlyKeys('howMany')], built: true, inWarmUp: false, inAuto: false },
   { id: 'count-out-20', label: 'Counting out and counting a set to 20', stage: 'early-facts', curriculumTags: [], keys: [...earlyKeys('give').filter((k) => Number(k.slice(6)) > 10), ...earlyKeys('across')], built: true, inWarmUp: false, inAuto: false },
@@ -197,7 +197,7 @@ export const LADDER: LadderSkill[] = slotYear6([
   generated('times-tens', 'Times with tens and hundreds (30 × 4)', 'place-value', GENERATED_SKILL_KEYS['times-tens'], 'MS.Y4.NUM.OP.P3'),
   generated('tenths', 'Tenths and decimals of a half', 'fractions-decimals-percentages', GENERATED_SKILL_KEYS['tenths'], 'MS.Y4.NUM.RN.P3', 'MS.Y4.NUM.RN.P5'),
   generated('add-tenths', 'Adding and taking away tenths', 'fractions-decimals-percentages', GENERATED_SKILL_KEYS['add-tenths'], 'MS.Y4.NUM.RN.P10'),
-  generated('round-1000', 'Rounding to the nearest 1000', 'rounding', GENERATED_SKILL_KEYS['round-1000'], 'MS.Y4.NUM.NS.K4'),
+  generated('round-1000', 'Rounding to the nearest 1000', 'rounding', GENERATED_SKILL_KEYS['round-1000'], 'MS.Y4.NUM.NS.P2'),
   ...tablesOfStep(4),
   generated('factor-pairs', 'Factor pairs', 'place-value', GENERATED_SKILL_KEYS['factor-pairs'], 'MS.Y5.NUM.NS.P2'),
   generated('round-big', 'Rounding decimals', 'rounding', GENERATED_SKILL_KEYS['round-big'], 'MS.Y5.NUM.NS.P3', 'MS.Y5.NUM.NS.P4'),
