@@ -4,7 +4,7 @@
  * Run it: PREVIEW=potion npx vite --config vite.game-preview.config.ts
  */
 import { StrictMode } from 'react';
-import { ALL_BUBBLES } from '../../shared/potion/config';
+import { ALL_BUBBLES, GAME_BUBBLES } from '../../shared/potion/config';
 import { createRoot } from 'react-dom/client';
 import { SoundProvider } from '../../src/sound';
 import { PotionGame } from '../../src/games/potion/PotionGame';
@@ -31,6 +31,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
             <button type="button" onClick={() => { trial.tools.special('lucky'); h.reload(); }}>Lucky bubble</button>
             <button type="button" onClick={() => { trial.tools.special('rush'); h.reload(); }}>Rush bubble</button>
             <button type="button" onClick={() => { trial.tools.special('fast'); h.reload(); }}>Fast fingers bubble</button>
+            {GAME_BUBBLES.map((g) => <button key={g.id} type="button" onClick={() => { trial.tools.special(g.id); h.reload(); }}>{g.emoji} {g.name}</button>)}
             <button type="button" onClick={() => { trial.tools.streak(); h.reload(); }}>Streak of 4</button>
             <label>Rare bubble <select onChange={(e) => { if (e.target.value) { const [t, sh] = e.target.value.split(':'); trial.tools.rare(Number(t), sh === 's'); h.reload(); } e.target.value = ''; }} defaultValue="">
               <option value="">pick…</option>

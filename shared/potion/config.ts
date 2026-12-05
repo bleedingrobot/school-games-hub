@@ -261,6 +261,49 @@ export const FAST_SECONDS = 30;
 export const FAST_TAPS = 5;
 export const FAST_EACH = 1;
 export const FAST_MAX = 120;
+/**
+ * Game bubbles (docs/plans/potion-games/PLAN.md, James's Yes picks of 6 Dec 2026 NZ): each floats up like a lucky bubble
+ * (about 1 in `odds` chances, every RARE_EVERY s) and opens a short maths game. The browser plays it and sends a score;
+ * the server checks the bubble was real, pays `prize[score]` seconds of full-speed coins (score clamped), once per bubble.
+ * The Dragon egg has no game: it lands in the nest, right answers warm it, EGG_WARMTH warms hatch a pet.
+ */
+export interface GameBubble {
+  id: 'jar' | 'hilo' | 'pour' | 'map' | 'swell' | 'double' | 'rival' | 'egg' | 'mirror';
+  name: string;
+  emoji: string;
+  odds: number;
+  /** Seconds of full-speed coins for each score (index = score). Rival pays its own way (rivalPrize). */
+  prize: readonly number[];
+}
+export const GAME_BUBBLES: readonly GameBubble[] = [
+  { id: 'jar', name: 'Guess jar', emoji: '🫙', odds: 100, prize: [10, 40, 120] }, // score: 0 far, 1 within 25%, 2 within 10%
+  // score: how many guesses it took (1-20); fewer pays more
+  { id: 'hilo', name: 'Hidden number', emoji: '🔢', odds: 100, prize: [0, 150, 135, 120, 105, 90, 75, 60, 45, 30, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20] },
+  { id: 'pour', name: 'Perfect pour', emoji: '🧪', odds: 100, prize: [10, 50, 120] }, // score: 0 off, 1 good, 2 perfect
+  { id: 'map', name: 'Treasure map', emoji: '🗺️', odds: 100, prize: [0, 90] }, // score: 1 found the treasure first dig
+  { id: 'swell', name: 'Swelling bubble', emoji: '🎈', odds: 100, prize: [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200] }, // score: size popped at (0 = burst or wrong)
+  { id: 'double', name: 'Double or nothing', emoji: '🎲', odds: 100, prize: [0, 30, 60, 120, 240] }, // score: 1 + doubles won (0 = lost)
+  { id: 'rival', name: 'Rival witch', emoji: '🧹', odds: 120, prize: [0, 0] }, // score: 1 beat Madam Grizzle
+  { id: 'egg', name: 'Dragon egg', emoji: '🥚', odds: 120, prize: [] },
+  { id: 'mirror', name: 'Magic mirror', emoji: '🪞', odds: 100, prize: [0, 90] }, // score: 1 finished the reflection
+];
+/** Dragon egg: right answers (the same NZ day) to hatch it. */
+export const EGG_WARMTH = 20;
+/** The pets an egg can hatch, in order (the first not yet owned, then any). Each kind owned makes the whole shop PET_BONUS faster. */
+export const PETS: readonly { id: string; name: string; emoji: string }[] = [
+  { id: 'salamander', name: 'Fire salamander', emoji: '🦎' },
+  { id: 'owl', name: 'Moon owl', emoji: '🦉' },
+  { id: 'toad', name: 'Potion toad', emoji: '🐸' },
+  { id: 'dragon', name: 'Pocket dragon', emoji: '🐉' },
+  { id: 'bat', name: 'Velvet bat', emoji: '🦇' },
+  { id: 'snail', name: 'Glow snail', emoji: '🐌' },
+];
+export const PET_BONUS = 0.05;
+/** Rival witch: beat her and one maker (your best) works RIVAL_TIMES as fast for RIVAL_SECONDS, paid as coins at once. */
+export const RIVAL_TIMES = 3;
+export const RIVAL_SECONDS = 300;
+/** A game opened must send its score within this long. */
+export const GAME_LIMIT_SECONDS = 5 * 60;
 /** Streak bubble: comes after every this many right answers in a row (a wrong answer starts the streak again) ... */
 export const STREAK_EVERY = 5;
 /** ... stays this many seconds ... */

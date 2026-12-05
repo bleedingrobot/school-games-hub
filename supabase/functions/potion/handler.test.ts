@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { memoryServices, type MemoryOptions } from '../../../shared/potion/memoryServices';
 import { makeHandler } from './handler';
-import { SHOP_SPELLS } from '../../../shared/potion/config';
+import { EGG_WARMTH, SHOP_SPELLS } from '../../../shared/potion/config';
+import { crazyChance, gamePrize, parseShop, specialAt, type Special } from '../../../shared/potion/engine';
 
 // Potion Shop's server tests: the fairness ones (the rules have their own in shared/potion).
 
@@ -223,6 +224,34 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
   wait(3);
   s = (await send('pupil-s', { type: 'act', version: s.version, answer: { slot: s.question.slot, value: rightAnswer('pupil-s') } })).body;
   expect([s.marked.fastBubbles, s.marked.fast > 0, s.fast]).toEqual([120, true, null]);
+  // Game bubbles (docs/plans/potion-games/PLAN.md): popped once, one game at a time, the score pays once; the egg hatches.
+  const bubbleNext = (kind: Special) => {
+    const row = data.players['pupil-s'].row;
+    const k = crazyChance(game(s)) + 1;
+    for (let i = 0; ; i++) if (specialAt(`t${i}`, kind, k)) { row.rareSeed = `t${i}`; row.gamesTaken = {}; return k * 10_000; }
+  };
+  const hilo = bubbleNext('hilo');
+  wait((hilo - game(s)) / 1000 + 1);
+  s = (await send('pupil-s', { type: 'act', version: s.version, gameAt: { kind: 'hilo', at: hilo } })).body;
+  expect([s.gamePop, s.game]).toEqual(['hilo', 'hilo']);
+  expect((await send('pupil-s', { type: 'act', version: s.version, gameAt: { kind: 'hilo', at: hilo } })).body.gamePop).toBeUndefined();
+  s = (await send('pupil-s', { type: 'load' })).body;
+  s = (await send('pupil-s', { type: 'act', version: s.version, gameEnd: { kind: 'hilo', score: 1 } })).body;
+  expect(s.gamePaid).toMatchObject({ kind: 'hilo', score: 1 });
+  expect(s.gamePaid.coins).toBe(gamePrize(parseShop(s.shop, s.serverNow), 'hilo', 1));
+  expect(s.game).toBeNull();
+  expect((await send('pupil-s', { type: 'act', version: s.version, gameEnd: { kind: 'hilo', score: 1 } })).body.gamePaid).toBeUndefined();
+  s = (await send('pupil-s', { type: 'load' })).body;
+  const egg = bubbleNext('egg');
+  wait((egg - game(s)) / 1000 + 1);
+  s = (await send('pupil-s', { type: 'act', version: s.version, gameAt: { kind: 'egg', at: egg } })).body;
+  expect([s.gamePop, s.game, s.shop.egg.warm]).toEqual(['egg', null, 0]);
+  for (let i = 0; i < EGG_WARMTH; i++) {
+    s = (await send('pupil-s', { type: 'act', version: s.version, open: true })).body;
+    wait(3);
+    s = (await send('pupil-s', { type: 'act', version: s.version, answer: { slot: s.question.slot, value: rightAnswer('pupil-s') } })).body;
+  }
+  expect([s.hatched, s.shop.pets[0], s.shop.egg]).toEqual([0, 1, null]);
 });
 
 it('is off when the teacher has it off', async () => {

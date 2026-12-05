@@ -5,6 +5,7 @@
  */
 import type { ShopAction } from '../../../shared/potion/engine';
 import type { ShopView } from '../../../shared/potion/handle';
+import type { GameBubble } from '../../../shared/potion/config';
 
 export type { ShopView };
 
@@ -23,6 +24,12 @@ export interface ActReply extends ShopView {
   rushPop?: number;
   /** A fast fingers bubble was popped: seconds of popping. */
   fastPop?: number;
+  /** A game bubble was popped: its game opens (the egg lands in the nest). */
+  gamePop?: GameBubble['id'];
+  /** A game bubble's game paid: kind, score and coins. */
+  gamePaid?: { kind: GameBubble['id']; score: number; coins: number };
+  /** A Dragon egg hatched: the PETS index. */
+  hatched?: number;
   /** The streak bubble was popped: its coins. */
   streakPop?: number;
   /** A bubble burst: how many bubbles it popped, and the rare ones it caught. */
@@ -35,7 +42,7 @@ export interface LoadReply extends ShopView {
 }
 
 /** A bubble popped with no question (crazy, lucky, rush or the streak bubble): which, and when it floated up (ms). */
-export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { fastAt: number } | { catchAt: number } | { fastBubbles: number } | { close: true } | { burst: true } | { call: true };
+export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { fastAt: number } | { catchAt: number } | { fastBubbles: number } | { gameAt: { kind: GameBubble['id']; at: number } } | { gameEnd: { kind: GameBubble['id']; score: number } } | { close: true } | { burst: true } | { call: true };
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;

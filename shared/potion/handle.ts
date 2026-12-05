@@ -11,7 +11,7 @@
 import type { FactAnswer } from '../maths/leitner';
 import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import { nzDate } from '../kit/dayArc';
-import { QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, CLOVER_ANSWERS, FAST_MAX, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
+import { QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, CLOVER_ANSWERS, FAST_MAX, GAME_BUBBLES, type GameBubble, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
 import { advance, chanceCharm, shinyOdds, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
 import { endPause, freeUntilOf, takeTurn, type Batch, type Kept } from './server';
 
@@ -57,6 +57,10 @@ export interface ShopView {
   fasts: number[];
   /** Fast fingers running, or over and waiting for its question (`until`: game time it ends). */
   fast: { until: number; asked: boolean } | null;
+  /** Game bubbles floating up soon, by kind (server time, ms); popped ones are left out. */
+  games: Partial<Record<GameBubble['id'], number[]>>;
+  /** A game bubble's game open now (its score is still to send), or null. */
+  game: GameBubble['id'] | null;
   /** Right answers still to pay double. */
   lucky: number;
   /** Right answers in a row now, and the streak bubble floating (if one is). */
@@ -104,6 +108,8 @@ export const unplayed = (at: number): Saved => ({
   rushTaken: -1,
   fastTaken: -1,
   fast: null,
+  gamesTaken: {},
+  game: null,
   lucky: 0,
   streak: 0,
   streakBubble: null,
@@ -135,6 +141,8 @@ export function parseSaved(raw: unknown, version: number, at: number): Saved {
     rushTaken: Number.isInteger(r.rushTaken) ? (r.rushTaken as number) : -1,
     fastTaken: Number.isInteger(r.fastTaken) ? (r.fastTaken as number) : -1,
     fast: fastOf(r.fast),
+    gamesTaken: Object.fromEntries(GAME_BUBBLES.map((g) => [g.id, Number.isInteger((r.gamesTaken as Record<string, unknown> | undefined)?.[g.id]) ? ((r.gamesTaken as Record<string, number>)[g.id]) : -1])),
+    game: gameOf(r.game),
     lucky: Number.isInteger(r.lucky) ? Math.max(0, Math.min(Math.max(LUCKY_MAX, 3 * Math.max(...CLOVER_ANSWERS)), r.lucky as number)) : 0,
     streak: Number.isInteger(r.streak) && (r.streak as number) >= 0 ? Math.min(100_000, r.streak as number) : 0,
     streakBubble: streakOf(r.streakBubble),
@@ -151,6 +159,12 @@ function spellsOf(raw: unknown): CrazySpell[] {
     .filter((s): s is CrazySpell => !!s && typeof s === 'object' && [s.from, s.until, s.level].every((v) => typeof v === 'number' && Number.isFinite(v)))
     .map((s) => ({ from: s.from, until: s.until, level: Math.max(1, Math.min(16, Math.round(s.level))) }))
     .slice(-4);
+}
+
+/** A saved open game, read safely. */
+function gameOf(raw: unknown): Saved['game'] {
+  const g = raw as { kind?: unknown; until?: unknown } | null | undefined;
+  return g && GAME_BUBBLES.some((x) => x.id === g.kind) && typeof g.until === 'number' && Number.isFinite(g.until) ? { kind: g.kind as GameBubble['id'], until: g.until } : null;
 }
 
 /** A saved fast fingers, read safely. */
@@ -176,7 +190,7 @@ function rareOf(raw: unknown): Saved['rare'] {
 /** The saved row without its version (what goes in the jsonb column). */
 export const toRow = (s: Saved) => ({
   shop: s.shop, batch: s.batch, slot: s.slot, askedAt: s.askedAt, day: s.day, rightToday: s.rightToday, rareSeed: s.rareSeed, rareTaken: s.rareTaken, crazy: s.crazy, crazyTaken: s.crazyTaken, rare: s.rare, rareQueue: s.rareQueue,
-  luckyTaken: s.luckyTaken, rushTaken: s.rushTaken, fastTaken: s.fastTaken, fast: s.fast, lucky: s.lucky, streak: s.streak, streakBubble: s.streakBubble, paused: s.paused, openAt: s.openAt, guideSeen: s.guideSeen,
+  luckyTaken: s.luckyTaken, rushTaken: s.rushTaken, fastTaken: s.fastTaken, fast: s.fast, gamesTaken: s.gamesTaken, game: s.game, lucky: s.lucky, streak: s.streak, streakBubble: s.streakBubble, paused: s.paused, openAt: s.openAt, guideSeen: s.guideSeen,
 });
 
 async function newBatch(services: PotionServices, player: string): Promise<Batch | null> {
@@ -204,6 +218,8 @@ const gameView = (saved: Saved, version: number, now: number, gnow: number): Sho
   rareShiny: !!saved.rare && saved.rare.slot === saved.slot && saved.rare.shiny === true,
   luckies: specialSchedule(saved.rareSeed, 'lucky', gnow, gnow + RARE_AHEAD * 1000, saved.luckyTaken, chanceCharm(saved.shop, 'lucky')),
   rushes: specialSchedule(saved.rareSeed, 'rush', gnow, gnow + RARE_AHEAD * 1000, saved.rushTaken),
+  games: Object.fromEntries(GAME_BUBBLES.map((g) => [g.id, specialSchedule(saved.rareSeed, g.id, gnow, gnow + RARE_AHEAD * 1000, saved.gamesTaken[g.id] ?? -1)])),
+  game: saved.game && saved.game.until >= now ? saved.game.kind : null,
   fasts: specialSchedule(saved.rareSeed, 'fast', gnow, gnow + RARE_AHEAD * 1000, saved.fastTaken),
   fast: saved.fast && (saved.fast.slot === undefined ? gnow <= saved.fast.until + 5 * 60_000 : saved.fast.slot === saved.slot) ? { until: saved.fast.until, asked: saved.fast.slot !== undefined } : null,
   lucky: saved.lucky,
@@ -263,7 +279,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
           : null;
     if (!actions || answer === null) return { status: 400, body: { error: "That couldn't be read." } };
 
-    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined, open: body.open === true && answer === undefined, rareAt: body.open === true && answer === undefined && Number.isFinite(body.rareAt) ? (body.rareAt as number) : undefined, close: body.close === true && answer === undefined, crazyAt: numberOr(body.crazyAt, answer), luckyAt: numberOr(body.luckyAt, answer), rushAt: numberOr(body.rushAt, answer), fastAt: numberOr(body.fastAt, answer), catchAt: numberOr(body.catchAt, answer), fastBubbles: body.open === true ? numberOr(body.fastBubbles, answer) : undefined, streakAt: numberOr(body.streakAt, answer), burst: body.burst === true && answer === undefined, call: body.call === true && answer === undefined }, now, nzDate(new Date(now)));
+    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined, open: body.open === true && answer === undefined, rareAt: body.open === true && answer === undefined && Number.isFinite(body.rareAt) ? (body.rareAt as number) : undefined, close: body.close === true && answer === undefined, crazyAt: numberOr(body.crazyAt, answer), luckyAt: numberOr(body.luckyAt, answer), rushAt: numberOr(body.rushAt, answer), fastAt: numberOr(body.fastAt, answer), catchAt: numberOr(body.catchAt, answer), fastBubbles: body.open === true ? numberOr(body.fastBubbles, answer) : undefined, gameAt: gameOfBody(body.gameAt, answer), gameEnd: scoreOfBody(body.gameEnd, answer), streakAt: numberOr(body.streakAt, answer), burst: body.burst === true && answer === undefined, call: body.call === true && answer === undefined }, now, nzDate(new Date(now)));
     if (!turn.ok && turn.why === 'day-full') return { status: 429, body: { error: 'That’s 100 right answers today, the most for one day. Your shop keeps selling: come back tomorrow!', code: 'day-full' } };
     if (!turn.ok) return { status: 409, body: { error: 'That question has already been answered. Here is the next one.', code: 'moved' } };
     let next: Saved = { ...had, ...turn.kept };
@@ -281,6 +297,9 @@ export async function handlePotion(services: PotionServices, player: string, bod
       ...(turn.luckyPop ? { luckyPop: turn.luckyPop } : {}),
       ...(turn.rushPop ? { rushPop: turn.rushPop } : {}),
       ...(turn.fastPop ? { fastPop: turn.fastPop } : {}),
+      ...(turn.gamePop ? { gamePop: turn.gamePop } : {}),
+      ...(turn.gamePaid ? { gamePaid: turn.gamePaid } : {}),
+      ...(turn.hatched !== undefined ? { hatched: turn.hatched } : {}),
       ...(turn.streakPop ? { streakPop: turn.streakPop } : {}),
       ...(turn.burstPop ? { burstPop: turn.burstPop } : {}),
     });
@@ -299,6 +318,18 @@ export async function handlePotion(services: PotionServices, player: string, bod
   }
 
   return { status: 400, body: { error: "That couldn't be read." } };
+}
+
+/** A game bubble popped, from the request: { kind, at }. */
+function gameOfBody(v: unknown, answer: unknown): { kind: GameBubble['id']; at: number } | undefined {
+  const g = v as { kind?: unknown; at?: unknown } | null | undefined;
+  return answer === undefined && g && GAME_BUBBLES.some((x) => x.id === g.kind) && typeof g.at === 'number' && Number.isFinite(g.at) ? { kind: g.kind as GameBubble['id'], at: g.at } : undefined;
+}
+
+/** A game's score, from the request: { kind, score }. */
+function scoreOfBody(v: unknown, answer: unknown): { kind: GameBubble['id']; score: number } | undefined {
+  const g = v as { kind?: unknown; score?: unknown } | null | undefined;
+  return answer === undefined && g && GAME_BUBBLES.some((x) => x.id === g.kind) && typeof g.score === 'number' && Number.isFinite(g.score) ? { kind: g.kind as GameBubble['id'], score: g.score } : undefined;
 }
 
 /** A bubble's time (ms) from the request, only when there is no answer with it. */

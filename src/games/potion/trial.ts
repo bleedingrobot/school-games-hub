@@ -72,7 +72,8 @@ export function trialBackend(o: { storageKey: string }): { backend: PotionBacken
         for (let i = 0; i < 100_000; i++) {
           if (specialAt(`trial-c${i}`, kind, k)) {
             p.row.rareSeed = `trial-c${i}`;
-            p.row[`${kind}Taken`] = k - 1;
+            if (kind === 'crazy' || kind === 'lucky' || kind === 'rush' || kind === 'fast') p.row[`${kind}Taken`] = k - 1;
+            else p.row.gamesTaken = { ...p.row.gamesTaken, [kind]: k - 1 };
             break;
           }
         }

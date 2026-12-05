@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, EGG_WARMTH, GAME_BUBBLES, PETS, PET_BONUS, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -64,6 +64,7 @@ import { BubbleBook, BubbleFound, RareBubbleButton } from './Bubbles';
 import { PotionError, type ActReply, type BubblePop, type PotionBackend, type ShopView } from './backend';
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
+import { GameBox } from './Games';
 import { HubButtons } from './HubButtons';
 import { LANTERN, TOWER, useLooks } from './looks';
 import { TurnPhoneCard } from '../../components/PhoneKit';
@@ -158,6 +159,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const [drawer, setDrawer] = useState(false);
   /** The Decorate panel (moonstone decorations, docs/POTION-DECOR-PLAN.md), and the one that just moved in (it sparkles). */
   const [decorating, setDecorating] = useState(false);
+  /** A game bubble's game open over the room (docs/plans/potion-games/PLAN.md). */
+  const [gameKind, setGameKind] = useState<GameBubble['id'] | null>(null);
   const [freshDecor, setFreshDecor] = useState<string | null>(null);
   /** Moving into a new shop front: the room fades in and everything hops into place. */
   const [movingIn, setMovingIn] = useState(0);
@@ -296,7 +299,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
    * A menu over the room (Decorate, the Bubble Book, How to play, or the makers list where it covers the room) pauses
    * the game the same way (James, 5 Dec 2026: "could the game pause when a menu is open too?").
    */
-  const menuOpen = decorating || bookOpen || howTo || (drawer && !wide);
+  const menuOpen = decorating || bookOpen || howTo || (drawer && !wide) || gameKind !== null;
   const menuPause = useRef(false);
   const gnow = (asking || menuOpen) && askG.current !== null ? askG.current : now - (view?.paused ?? 0);
   useEffect(() => {
@@ -429,6 +432,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     return send({ slot: q.slot, value, wizard: wizardOn }).then((r) => {
       nextQuestion.current = r.question;
       const m = r.marked!;
+      if (r.hatched !== undefined && PETS[r.hatched]) {
+        playSound('win');
+        setToast(`🐣 Your Dragon egg hatched! A ${PETS[r.hatched].name} ${PETS[r.hatched].emoji} joins your shop: everything ${Math.round(PET_BONUS * 100)}% faster for each kind of pet.`);
+      }
       if (m.correct && !m.quick) {
         playSound(m.wizard ? 'win' : 'item');
         pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0) + (m.lucky ?? 0) + (m.fast ?? 0);
@@ -506,6 +513,27 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     }).catch(() => setProblem('Your shop couldn’t be saved just now. It will try again with your next answer.'));
   };
   const popped = (kind: string, at: number) => poppedCrazy.includes(`${kind}${at}`);
+  /** A game bubble popped: its game opens over the room (it pauses like a menu); the Dragon egg lands in the nest. */
+  const popGame = (kind: GameBubble['id'], at: number) => {
+    playSound('win');
+    setPoppedCrazy((p) => [...p.slice(-9), `game${kind}${at}`]);
+    send(undefined, false, { gameAt: { kind, at } }).then((r) => {
+      if (r.gamePop !== kind) return;
+      if (kind === 'egg') setToast(`🥚 A Dragon egg landed in your nest! Get ${EGG_WARMTH} answers right today to hatch it.`);
+      else setGameKind(kind);
+    }).catch(() => setProblem('Your shop couldn’t be saved just now. It will try again with your next answer.'));
+  };
+  /** A game is over: its score goes to the server, which pays the prize. */
+  const endGame = (kind: GameBubble['id'], score: number) => {
+    send(undefined, false, { gameEnd: { kind, score } }).then((r) => {
+      if (r.gamePaid && r.gamePaid.coins > 0) {
+        pendingBurst.current += r.gamePaid.coins;
+        showBurst();
+        playSound('win');
+      }
+    }).catch(() => setProblem('Your shop couldn’t be saved just now. It will try again with your next answer.'));
+    setGameKind(null);
+  };
   /**
    * Fast fingers (James, 6 Dec 2026 NZ): FAST_SECONDS of popping. Ordinary bubbles pop with one tap and are counted (no
    * question each); special and rare ones need FAST_TAPS taps. When time is up, one question pays for them all.
@@ -554,6 +582,16 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const burstLeft = shop && burstOwned ? burstWait(shop, gnow) : Infinity;
   const callOwned = !!shop && spellLevel(shop, 'call') > 0;
   const nzToday = nzDate(new Date(now));
+  // A game left open (the page was reloaded): open it again, once.
+  const gameResumed = useRef(false);
+  useEffect(() => {
+    if (!view || gameResumed.current) return;
+    gameResumed.current = true;
+    if (view.game && view.game !== 'egg') setGameKind(view.game);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the first view
+  }, [!!view]);
+  const eggToday = !!view?.shop.egg && view.shop.egg.day === nzToday;
+  const petsOwned = PETS.filter((_, i) => (view?.shop.pets?.[i] ?? 0) > 0);
   /**
    * Bubble sense: the big cauldron shimmers in the last SENSE_SECONDS before a rare bubble floats up, without saying which
    * one or when (James, 5 Dec 2026). Level 2: the colour hints how rare it is.
@@ -576,7 +614,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     say(SAY_STREAK);
   });
   const rushNow = shop ? Math.ceil(rushLeft(shop, now)) : 0;
-  const hasBadges = !!view && (crazyLevel > 1 || rushNow > 0 || (view.lucky ?? 0) > 0 || (view.streak ?? 0) >= 2);
+  const hasBadges = !!view && (eggToday || petsOwned.length > 0 || crazyLevel > 1 || rushNow > 0 || (view.lucky ?? 0) > 0 || (view.streak ?? 0) >= 2);
   const showBurst = () => {
     if (pendingBurst.current <= 0) return;
     burst(pendingBurst.current);
@@ -716,6 +754,15 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                 <span aria-hidden="true">👆</span>
               </button>
             ))}
+            {/* Game bubbles (James's Yes votes, 6 Dec 2026 NZ): one game at a time, never during fast fingers. */}
+            {!dayFull && !fastOn && !view.game && GAME_BUBBLES.flatMap((g) => (g.id === 'egg' && eggToday ? [] : floating(view.games?.[g.id]).filter((at) => !popped(`game${g.id}`, at)).map((at) => (
+              <button
+                key={`game-${g.id}-${at}`} type="button" className={`ps-bubble ps-bubble--special ps-bubble--game ps-bubble--game-${g.id}`} style={{ animationDuration: `${bubbleStay(view.shop)}s`, animationDelay: `${-(gnow - at) / 1000}s` }}
+                onClick={tapOr(`game${g.id}${at}`, () => popGame(g.id, at))} data-taps={tapsLeft(`game${g.id}${at}`) || undefined} disabled={asking} aria-label={g.id === 'egg' ? 'A Dragon egg bubble! Pop it and the egg lands in your nest' : `A ${g.name} bubble! Pop it to play`}
+              >
+                <span aria-hidden="true">{g.emoji}</span>
+              </button>
+            ))))}
             {!dayFull && floating(view.crazies).filter((at) => !popped('crazyAt', at)).map((at) => (
               <button
                 key={`crazy-${at}`} type="button" className="ps-bubble ps-bubble--crazy" style={{ animationDuration: `${bubbleStay(view.shop)}s`, animationDelay: `${-(gnow - at) / 1000}s` }}
@@ -774,6 +821,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                   {rushNow > 0 && <p className="ps-crazybadge ps-crazybadge--rush">⚡ Rush ×{RUSH_TIMES} · {rushNow} s</p>}
                   {(view.lucky ?? 0) > 0 && <p className="ps-crazybadge ps-crazybadge--lucky">🍀 Lucky ×2 · {view.lucky} left</p>}
                   {(view.streak ?? 0) >= 2 && <p className="ps-crazybadge ps-crazybadge--streak">🔥 {view.streak} in a row</p>}
+                  {eggToday && <p className="ps-crazybadge ps-crazybadge--egg">🥚 Egg {view.shop.egg!.warm}/{EGG_WARMTH} warm</p>}
+                  {petsOwned.length > 0 && <p className="ps-crazybadge ps-crazybadge--pets" title={petsOwned.map((p) => p.name).join(', ')}>{petsOwned.map((p) => p.emoji).join('')} +{Math.round(petsOwned.length * PET_BONUS * 100)}%</p>}
                 </div>
               )}
               {!dayFull && burstOwned && (
@@ -949,6 +998,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       )}
 
       {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
+      {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} />}
 
       {decorating && (
         <DecoratePanel
