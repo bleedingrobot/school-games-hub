@@ -1116,11 +1116,15 @@ export function QuestionModal({
           // Turning questions read as a little story first, then the question, all the same size (James, 27 Nov 2026).
           <>
             <p className="question__prompt question__story" aria-label={question.spoken}>
-              {question.parts.map((part, i) => (
-                <span key={i} className="question__story-line">
-                  {part}
-                </span>
-              ))}
+              {/* Each part a sentence with its full stop; "Now you face ?" is left out, as the question under it asks it
+                  (James, 5 Dec 2026: the "?" stood on a line of its own). */}
+              {question.parts
+                .filter((part) => part !== '?' && !/^Now (you face|it points)$/.test(part))
+                .map((part, i) => (
+                  <span key={i} className="question__story-line">
+                    {/[.!?]$/.test(part) ? part : `${part}.`}
+                  </span>
+                ))}
             </p>
             {question.prompt && <p className="question__prompt" aria-hidden="true">{question.prompt}</p>}
           </>
