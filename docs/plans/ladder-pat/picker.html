@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 .st-well{color:var(--yes)}.st-new{color:var(--no);font-weight:600}.st-partly{color:var(--maybe)}.st-out{color:var(--muted)}details table{margin-top:8px}
-.cmt[hidden]{display:none}.gen{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.gen button{font:inherit;font-size:.84rem;padding:5px 12px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.cmt[hidden]{display:none}.rec{margin:0;font-size:.86rem;padding:4px 10px;border-radius:8px;align-self:flex-start}.rec-yes{background:var(--yes-bg);color:var(--yes)}.rec-maybe{background:var(--maybe-bg);color:var(--maybe)}.rec-no{background:var(--no-bg);color:var(--no)}.gen{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.gen button{font:inherit;font-size:.84rem;padding:5px 12px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
 .cov{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--panel);border:1px solid var(--line);border-radius:10px}.cov td,.cov th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cov th{font-weight:600;color:var(--muted);font-size:.8rem}.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:var(--code-bg);color:var(--muted);margin-left:6px}.low{color:var(--no);font-variant-numeric:tabular-nums}
 @media(max-width:600px){.cov thead{display:none}.cov tr{display:grid;padding:6px 0}.cov td{border:0;padding:2px 10px}}
 /* Layout: one column of ladder rungs; each rung = a skill card with three choice buttons */
@@ -62,7 +62,7 @@ details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88re
 </head><body>
 <div class="wrap">
   <h1>PAT Maths: ladder picks (all four tests)</h1>
-  <p class="lead">I read all 143 questions of the four tests in your Term 4 sheet and checked each against the 197 ladder skills. 49 are covered, 31 partly, 48 are gaps and 15 I left out (nets, map scales, tessellation, column addition and other worked-out or picture-heavy questions). Below are 23 new skills that would close the gaps. None copies a test question: new numbers, new contexts. Tap Yes, No or Maybe, and comment on anything. Once you've picked, I'll build the yeses and tag them, plus the covered skills, "PAT" so a teacher can set a PAT focus in one tap.</p>
+  <p class="lead">I read all 143 questions of the four tests in your Term 4 sheet and checked each against the 197 ladder skills. 49 are covered, 31 partly, 48 are gaps and 15 I left out (nets, map scales, tessellation, column addition and other worked-out or picture-heavy questions). Below are 23 new skills that would close the gaps. None copies a test question: new numbers, new contexts. Each skill shows my suggestion (17 Yes, 5 Maybe, 1 No); your taps are what count. Tap Yes, No or Maybe, and comment on anything. Once you've picked, I'll build the yeses and tag them, plus the covered skills, "PAT" so a teacher can set a PAT focus in one tap.</p>
   <div class="tally"><span id="t-yes">Yes 0</span><span id="t-no">No 0</span><span id="t-maybe">Maybe 0</span><span id="t-open">Not picked 23</span></div>
   <div id="status">Loading your picks…</div>
   <div class="cmt gen"><label for="gen-c">Your overall feedback (anything about the whole plan, the PAT tag, or the tests)</label>
@@ -229,6 +229,7 @@ details ul{margin:8px 0 4px;padding-left:20px;color:var(--muted);font-size:.88re
 </tbody></table></details>
 </div>
 <script>
+const REC={"pat-order": ["yes", "One tap, cheap to build, two tests."], "pat-add-2digit": ["yes", "Year 5 take-away with renaming was 35% vs 51%."], "pat-story-100": ["yes", "11 PAT questions are stories; our times and sharing stories were low."], "pat-pattern-steps": ["yes", "Three tests, quick to build."], "pat-tens-in": ["yes", "Four questions across three tests."], "pat-groups-sentence": ["yes", "Year 3 was 57%; pictures already exist."], "pat-ordinals-big": ["maybe", "Only one question, and we beat NZ on it."], "pat-calendar": ["yes", "Our biggest Year 4 gap (36% vs 46%)."], "pat-coins-make": ["yes", "Four questions; the coin pictures are already live."], "pat-turns": ["yes", "Six questions; Year 3 half turn was 30%."], "pat-graphs": ["yes", "13 questions, the biggest gap. Worth the new picture."], "pat-chance-y4": ["yes", "Four questions, easy to build."], "pat-cube-stack": ["maybe", "One question, and we beat NZ on it."], "pat-symmetry": ["maybe", "Three questions, but we beat NZ on all of them."], "pat-fraction-group": ["yes", "Year 3 36%, Year 5 47% vs 58%."], "pat-scales": ["yes", "Six questions; Year 5 ruler 30% vs 42%."], "pat-balance": ["yes", "Year 5 30%; puts junior-game see-saws on the ladder."], "pat-multiples": ["yes", "Cheap: uses tables pupils already know."], "pat-derived": ["yes", "Year 5 40% vs 51%, and it's your poster idea."], "pat-hundred-frame": ["yes", "Our biggest Year 5 gap (28% vs 51%)."], "pat-tidy-tricks": ["maybe", "Year 6 only, and we're above NZ."], "pat-repeat-far": ["maybe", "One question, and we beat NZ (67% vs 52%)."], "pat-divide-2digit": ["no", "You said No before; story sums already cover sharing."]};
 const SKILLS=[
  ["pat-order","Putting numbers in order, and between",["Which list goes smallest to largest? 8, 19, 61, 80 | 8, 61, 19, 80 | 80, 61, 19, 8 | 19, 8, 61, 80 → the first","Which number is between 36 and 52? 31 | 48 | 55 | 60 → 48"],"Tap","PAT: Y4 Q3, Y3 Q31. Like Biggest and smallest, but the whole list."],
  ["pat-add-2digit","Adding and taking away 2-digit numbers",["38 + 24 → 62","47 + 35 → 82","72 − 37 → 35","43 − 8 → 35"],"Type, 12 s","PAT: Y3 Q26, Y4 Q6 and Q8, Y5 Q9 (ours 35% vs 51% NZ, a big gap). Crosses a ten both ways. The Year 3 skill never carries. Help me: Base 10 blocks, tens then ones."],
@@ -269,6 +270,7 @@ function build(){
     const exs=document.createElement("div"); exs.className="ex";
     ex.forEach(t=>{const k=document.createElement("code"); k.textContent=t; exs.append(k)});
     el.append(top,exs);
+    if(REC[id]){const r=document.createElement("p");r.className="rec rec-"+REC[id][0];r.textContent="Claude suggests: "+LABEL[REC[id][0]]+". "+REC[id][1];el.append(r)}
     if(note){const p=document.createElement("p"); p.className="note"; p.textContent=note; el.append(p)}
     const b=document.createElement("div"); b.className="btns";
     const btns={};
