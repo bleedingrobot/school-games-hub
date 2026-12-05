@@ -3,7 +3,7 @@
  * text already says everything in the picture. A '?' label is drawn highlighted, as the thing being asked.
  */
 import type { ReactNode } from 'react';
-import type { Figure as FigureSpec, SpinnerColour } from '../../shared/maths/figure';
+import type { Figure as FigureSpec, GraphFigure as GraphSpec, ScaleFigure as ScaleSpec, SpinnerColour } from '../../shared/maths/figure';
 
 const W = 240;
 const H = 150;
@@ -562,6 +562,9 @@ function Body({ f }: { f: FigureSpec }) {
         </>
       );
     }
+    case 'graph':
+    case 'scale':
+      return null; // Drawn bigger, in their own pictures (GraphFigure, ScaleFigure).
   }
 }
 
@@ -673,6 +676,8 @@ const GRID_H = 290;
 
 export function Figure({ figure }: { figure: FigureSpec }) {
   if (figure.kind === 'grid') return <GridFigure f={figure} />;
+  if (figure.kind === 'graph') return <GraphFigure f={figure} />;
+  if (figure.kind === 'scale') return <ScaleFigure f={figure} />;
   return (
     <svg className="question__figure" viewBox={`0 0 ${W} ${H}`} role="presentation" aria-hidden="true" focusable="false">
       <Body f={figure} />
@@ -709,5 +714,200 @@ export function AngleNames({ hideRanges = false }: { hideRanges?: boolean }) {
         );
       })}
     </ul>
+  );
+}
+
+// ---------------------------------------------------------------- graphs and measuring tools (PAT "data" card)
+
+/** A wide picture of its own, like the grid: everything in it is read off, so it is drawn big. Black and white plus one tint. */
+function Wide({ w, h, children }: { w: number; h: number; children: ReactNode }) {
+  return (
+    <svg className="question__figure question__figure--grid" viewBox={`0 0 ${w} ${h}`} role="presentation" aria-hidden="true" focusable="false">
+      {children}
+    </svg>
+  );
+}
+
+/** The one tint for bars and pictures: the text colour, faded, so it reads the same in light and dark and for colour-blind eyes. */
+const TINT = { fill: 'color-mix(in srgb, currentColor 30%, transparent)' };
+const TINT_HEAD = { fill: 'color-mix(in srgb, currentColor 12%, transparent)' };
+/** Water: a soft blue under a solid line, so the level is a line to read, not a colour. */
+const WATER = { fill: '#60a5fa', opacity: 0.45 };
+
+/**
+ * A bar chart, a pictogram or a small table (PAT "Reading pictograms, bar graphs and tables"). Numbers are printed on every
+ * gridline, a pictogram has its key under it, and a table has a header row.
+ */
+function GraphFigure({ f }: { f: GraphSpec }) {
+  const n = Math.max(1, Math.min(6, f.labels.length));
+  const labels = f.labels.slice(0, n);
+  const values = f.values.slice(0, n).map((v) => Math.max(0, Math.min(20, Math.round(v))));
+  if (f.type === 'table') {
+    const rowH = 26;
+    const x0 = 60;
+    const colW = 90;
+    const h = (n + 1) * rowH + 8;
+    return (
+      <Wide w={300} h={h}>
+        <rect x={x0} y={4} width={colW * 2} height={rowH} style={TINT_HEAD} />
+        {[f.head[0], f.head[1]].map((t, c) => (
+          <text key={`h${c}`} x={x0 + colW * c + colW / 2} y={4 + rowH / 2} textAnchor="middle" dominantBaseline="central" className="fig__label">{t}</text>
+        ))}
+        {labels.map((l, i) => {
+          const y = 4 + rowH * (i + 1) + rowH / 2;
+          return (
+            <g key={`r${i}`}>
+              <text x={x0 + colW / 2} y={y} textAnchor="middle" dominantBaseline="central" className="fig__label fig__label--plain">{l}</text>
+              <text x={x0 + colW * 1.5} y={y} textAnchor="middle" dominantBaseline="central" className="fig__label">{values[i]}</text>
+            </g>
+          );
+        })}
+        <rect x={x0} y={4} width={colW * 2} height={rowH * (n + 1)} className="fig__corner" />
+        <line x1={x0 + colW} y1={4} x2={x0 + colW} y2={4 + rowH * (n + 1)} className="fig__corner" />
+        {labels.map((_, i) => <line key={`l${i}`} x1={x0} y1={4 + rowH * (i + 1)} x2={x0 + colW * 2} y2={4 + rowH * (i + 1)} className="fig__gridline fig__gridline--table" />)}
+      </Wide>
+    );
+  }
+  if (f.type === 'pictogram') {
+    const each = f.each === 2 ? 2 : 1;
+    const rowH = 28;
+    const x0 = 66;
+    const gap = 21;
+    const h = n * rowH + 40;
+    return (
+      <Wide w={300} h={h}>
+        {labels.map((l, i) => {
+          const y = 6 + rowH * i + rowH / 2;
+          const count = Math.min(10, Math.floor(values[i] / each));
+          return (
+            <g key={`r${i}`}>
+              <text x={x0 - 10} y={y} textAnchor="end" dominantBaseline="central" className="fig__label">{l}</text>
+              {Array.from({ length: count }, (_, k) => (
+                <text key={k} x={x0 + 10 + k * gap} y={y + 1} textAnchor="middle" dominantBaseline="central" className="fig__symbol">{f.symbol}</text>
+              ))}
+              {i > 0 && <line x1={x0 - 4} y1={6 + rowH * i} x2={294} y2={6 + rowH * i} className="fig__gridline" />}
+            </g>
+          );
+        })}
+        <line x1={x0 - 4} y1={6} x2={x0 - 4} y2={6 + rowH * n} className="fig__line" />
+        <rect x={86} y={h - 30} width={128} height={26} rx={6} className="fig__corner" />
+        <text x={150} y={h - 16} textAnchor="middle" dominantBaseline="central" className="fig__label">
+          Each <tspan className="fig__symbol">{f.symbol}</tspan> = {each}
+        </text>
+      </Wide>
+    );
+  }
+  // A bar chart: a gridline and its number every `step`, a little headroom over the tallest bar.
+  const step = f.step === 5 ? 5 : f.step === 2 ? 2 : 1;
+  const top = Math.max(4 * step, (Math.floor(Math.max(...values) / step) + 1) * step);
+  const lines = top / step;
+  const titled = !!f.title;
+  const ox = 40;
+  const oy = titled ? 196 : 186;
+  const plotH = titled ? 158 : 166;
+  const plotW = 250;
+  const Y = (v: number) => oy - (v / top) * plotH;
+  const slot = plotW / n;
+  const barW = Math.min(40, slot * 0.6);
+  return (
+    <Wide w={300} h={oy + 30}>
+      {titled && <text x={ox + plotW / 2} y={12} textAnchor="middle" dominantBaseline="central" className="fig__label">{f.title}</text>}
+      {Array.from({ length: lines + 1 }, (_, i) => (
+        <g key={`g${i}`}>
+          {i > 0 && <line x1={ox} y1={Y(i * step)} x2={ox + plotW} y2={Y(i * step)} className="fig__gridline" />}
+          <text x={ox - 8} y={Y(i * step)} textAnchor="end" dominantBaseline="central" className="fig__num fig__num--grid">{i * step}</text>
+        </g>
+      ))}
+      {values.map((v, i) => {
+        const x = ox + slot * i + (slot - barW) / 2;
+        return (
+          <g key={`b${i}`}>
+            {v > 0 && <rect x={x} y={Y(v)} width={barW} height={oy - Y(v)} style={TINT} />}
+            {v > 0 && <rect x={x} y={Y(v)} width={barW} height={oy - Y(v)} className="fig__corner" />}
+            <text x={x + barW / 2} y={oy + 16} textAnchor="middle" dominantBaseline="central" className="fig__label">{labels[i]}</text>
+          </g>
+        );
+      })}
+      <line x1={ox} y1={oy} x2={ox + plotW} y2={oy} className="fig__line" />
+      <line x1={ox} y1={oy} x2={ox} y2={oy - plotH} className="fig__line" />
+    </Wide>
+  );
+}
+
+/**
+ * A ruler in cm with a pencil or bar lying on it (dashed lines down from its two ends), or a measuring jug with water in it
+ * (PAT "Reading rulers, jugs and scales"). The numbers are the tool's own: the reading is for the pupil to work out.
+ */
+function ScaleFigure({ f }: { f: ScaleSpec }) {
+  if (f.tool === 'ruler') {
+    const half = (v: number) => Math.max(0, Math.min(15, Math.round(v * 2) / 2));
+    const from = half(f.from);
+    const to = Math.max(from + 0.5, half(f.to));
+    const cm = 18.5;
+    const X = (v: number) => 21 + v * cm;
+    const top = 70;
+    const y = 36;
+    const [a, b] = [X(from), X(to)];
+    return (
+      <Wide w={320} h={128}>
+        <rect x={8} y={top} width={304} height={46} rx={4} className="fig__shape" />
+        {Array.from({ length: 31 }, (_, i) => {
+          const whole = i % 2 === 0;
+          return <line key={`t${i}`} x1={X(i / 2)} y1={top} x2={X(i / 2)} y2={top + (whole ? 16 : 9)} className={whole ? 'fig__tick fig__tick--five' : 'fig__tick'} />;
+        })}
+        {Array.from({ length: 16 }, (_, i) => (
+          <text key={`n${i}`} x={X(i)} y={top + 27} textAnchor="middle" dominantBaseline="central" className="fig__num">{i}</text>
+        ))}
+        <text x={300} y={top + 39} textAnchor="end" dominantBaseline="central" className="fig__num">cm</text>
+        <line x1={a} y1={y + 12} x2={a} y2={top} className="fig__dash" />
+        <line x1={b} y1={y + 12} x2={b} y2={top} className="fig__dash" />
+        {f.thing === 'bar' ? (
+          <rect x={a} y={y - 10} width={b - a} height={20} rx={3} style={TINT} className="fig__corner" />
+        ) : (
+          (() => {
+            // A pencil: the flat end at `from`, the sharpened tip ending exactly at `to`.
+            const tip = Math.min(16, (b - a) / 3);
+            return (
+              <g>
+                <rect x={a} y={y - 9} width={b - a - tip} height={18} style={TINT} className="fig__corner" />
+                <polygon points={`${b - tip},${y - 9} ${b},${y} ${b - tip},${y + 9}`} className="fig__shape" />
+                <polygon points={`${b - tip / 3},${y - 3} ${b},${y} ${b - tip / 3},${y + 3}`} className="fig__dot" />
+                <line x1={a + 4} y1={y - 9} x2={a + 4} y2={y + 9} className="fig__corner" />
+              </g>
+            );
+          })()
+        )}
+      </Wide>
+    );
+  }
+  // The jug: a mark every `step` mL up its left side, a number every `label` mL, water to `level`.
+  const max = Math.max(10, f.max);
+  const step = Math.max(1, Math.min(max, f.step));
+  const label = Math.max(step, f.label);
+  const level = Math.max(0, Math.min(max, f.level));
+  const marks = Math.min(20, Math.round(max / step));
+  const left = 96;
+  const right = 196;
+  const bottom = 214;
+  const full = 40;
+  const Y = (v: number) => bottom - (v / max) * (bottom - full);
+  return (
+    <Wide w={260} h={226}>
+      <rect x={left} y={Y(level)} width={right - left} height={bottom - Y(level)} style={WATER} />
+      <line x1={left} y1={Y(level)} x2={right} y2={Y(level)} className="fig__line" />
+      <path d={`M ${left} 18 V ${bottom} H ${right} V 18`} className="fig__line" />
+      <path d={`M ${right} 50 q 34 6 34 50 q 0 44 -34 50`} className="fig__line" />
+      {Array.from({ length: marks }, (_, i) => {
+        const v = (i + 1) * step;
+        const big = v % label === 0;
+        return (
+          <g key={`m${i}`}>
+            <line x1={left} y1={Y(v)} x2={left + (big ? 26 : 14)} y2={Y(v)} className={big ? 'fig__tick fig__tick--five' : 'fig__tick fig__tick--jug'} />
+            {big && <text x={left - 8} y={Y(v)} textAnchor="end" dominantBaseline="central" className="fig__num fig__num--grid">{v}</text>}
+          </g>
+        );
+      })}
+      <text x={left - 8} y={10} textAnchor="end" dominantBaseline="central" className="fig__num fig__num--grid">mL</text>
+    </Wide>
   );
 }
