@@ -15,14 +15,16 @@ import { int, isInt, type Family } from '../banded';
 import { oneKey, withMistakes } from './generatedKit';
 import { goodPick, pick, rollPick } from './pickKit';
 import type { Y6Row } from './y6Row';
+import { GROUP_STORIES, groupsWords } from '../groupStories';
 
 const pickFrom = <T>(r: () => number, list: readonly T[]): T => list[int(r, 0, list.length - 1)];
 
 // ---------------------------------------------------------------- groups-sentence: which number sentence matches the groups
 
 const GRP_TAGS = ['MS.Y3.NUM.OP.P6'];
-export const GROUP_TIMES_NOUNS = ['plates', 'bags', 'boxes', 'trays'] as const;
-export const GROUP_ADD_NOUNS = ['rows', 'shelves', 'baskets', 'tubs'] as const;
+/** The times stories are GROUP_STORIES 0-3 (plates of cakes …), the adding ones 4-7 (rows of chairs …). */
+const timesStory = (noun: number) => GROUP_STORIES[noun];
+const addStory = (noun: number) => GROUP_STORIES[4 + noun];
 
 /** 2 to 5 groups of 2 to 10, never the same number twice (3 × 3 would be a right answer in disguise). */
 const goodGroups = (g: number, s: number, noun: number) => isInt(g, 2, 5) && isInt(s, 2, 10) && g !== s && isInt(noun, 0, 3);
@@ -42,8 +44,11 @@ const rollAddGroups = (_k: string, r: () => number) => {
     if (g !== s) return [g, s, int(r, 0, 3), ...rollPick(r)];
   }
 };
-/** "5 trays of 4 is the same as ?": a sentence, not "= ?" after words (James, 5 Dec 2026: "not kid friendly at all"). */
-const SAME_AS = 'is the same as';
+/**
+ * "5 trays with 4 cookies in each. All the cookies: ?": a story, so the numbers are things (James, 5 Dec 2026: "4 runs of 6
+ * what? Questions like this need context").
+ */
+const storyParts = (words: string, things: string) => [`${words}.`, `All the ${things}:`, '?'];
 /** "5 + 5 + 5" is the number 5 written `copies` times. */
 const copies = (n: number, count: number) => Array.from({ length: count }, () => String(n)).join(' + ');
 /** The value of "3 × 6" or "5 + 5 + 5", for keeping out a wrong choice that really adds up the same. */
@@ -56,7 +61,8 @@ const onlyDifferent = (total: number, named: Record<string, string>) => Object.f
 const grpFamilies = [
   oneKey('grps:times', 'Equal groups as a times sentence (3 plates of 6: 3 × 6)', GRP_TAGS, 5, rollGroups, (_k, [g, s, noun, slot, salt]) => {
     if (!goodGroups(g, s, noun) || !goodPick(slot, salt)) return null;
-    const words = `${g} ${GROUP_TIMES_NOUNS[noun]} of ${s}`;
+    const st = timesStory(noun);
+    const words = groupsWords(g, s, st);
     const right = `${g} × ${s}`;
     const named = onlyDifferent(g * s, {
       'added the two numbers': `${g} + ${s}`,
@@ -64,12 +70,13 @@ const grpFamilies = [
       'used the size of a group twice': `${s} × ${s}`,
       'added the size of a group to itself': `${s} + ${s}`,
     });
-    const made = pick({ parts: [words, SAME_AS, '?'], spoken: `${words}. Which number sentence matches?`, fact: `${words} is ${right}` }, right, named, { slot, salt });
+    const made = pick({ parts: storyParts(words, st.things), spoken: `${words}. Which number sentence matches?`, fact: `${words} is ${right}` }, right, named, { slot, salt });
     return made ? { ...made, prompt: 'Which number sentence matches?' } : null;
   }),
   oneKey('grps:add', 'Equal groups as an adding sentence (4 rows of 5: 5 + 5 + 5 + 5)', GRP_TAGS, 5, rollAddGroups, (_k, [g, s, noun, slot, salt]) => {
     if (!goodAddGroups(g, s, noun) || !goodPick(slot, salt)) return null;
-    const words = `${g} ${GROUP_ADD_NOUNS[noun]} of ${s}`;
+    const st = addStory(noun);
+    const words = groupsWords(g, s, st);
     const right = copies(s, g);
     const named: Record<string, string> = {
       'added the two numbers': `${g} + ${s}`,
@@ -78,7 +85,7 @@ const grpFamilies = [
     if (g <= 3) named['one group too many'] = copies(s, g + 1);
     if (g >= 3) named['one group too few'] = copies(s, g - 1);
     if (s <= 4) named['used the size of a group as the number of groups'] = copies(s, s);
-    const made = pick({ parts: [words, SAME_AS, '?'], spoken: `${words}. Which number sentence matches?`, fact: `${words} is ${right}` }, right, onlyDifferent(g * s, named), { slot, salt });
+    const made = pick({ parts: storyParts(words, st.things), spoken: `${words}. Which number sentence matches?`, fact: `${words} is ${right}` }, right, onlyDifferent(g * s, named), { slot, salt });
     return made ? { ...made, prompt: 'Which number sentence matches?' } : null;
   }),
 ];
