@@ -316,6 +316,31 @@ function Hundred({ shaded, quarters }: { shaded: number; quarters?: boolean }) {
   );
 }
 
+/** PAT hundred frame: a 10 by 10 frame of beads, a `rows` by `cols` block showing at the top left and a cover over the rest. */
+function BeadFrame({ rows, cols }: { rows: number; cols: number }) {
+  const c = 18;
+  const pad = 3;
+  const [r, k] = [Math.max(1, Math.min(10, rows)), Math.max(1, Math.min(10, cols))];
+  const showing = (i: number) => Math.floor(i / 10) < r && i % 10 < k;
+  // The cover is drawn as the frame minus the block: a right strip and a bottom strip.
+  const cover = `M${pad + k * c} ${pad}H${pad + 10 * c}V${pad + 10 * c}H${pad}V${pad + r * c}H${pad + k * c}Z`;
+  return (
+    <Frame w={c * 10 + pad * 2} h={c * 10 + pad * 2} label={`A frame of 100 beads with a ${r} by ${k} block showing and the rest covered`} max={200}>
+      {Array.from({ length: 100 }, (_, i) =>
+        showing(i) ? <circle key={i} cx={pad + (i % 10) * c + c / 2} cy={pad + Math.floor(i / 10) * c + c / 2} r={7} className="qp__cell qp__cell--a" /> : null,
+      )}
+      {(r < 10 || k < 10) && <path d={cover} className="qp__cover" />}
+      {/* "covered" on the wider strip, if one has room for the word. */}
+      {10 - k >= 4 ? (
+        <text x={pad + ((k + 10) * c) / 2} y={pad + 5 * c + 5} textAnchor="middle" className="qp__cover-text">covered</text>
+      ) : 10 - r >= 2 ? (
+        <text x={pad + 5 * c} y={pad + ((r + 10) * c) / 2 + 5} textAnchor="middle" className="qp__cover-text">covered</text>
+      ) : null}
+      <rect x={pad} y={pad} width={c * 10} height={c * 10} className="qp__outline" />
+    </Frame>
+  );
+}
+
 function Bars({ bars }: { bars: Extract<Picture, { kind: 'bars' }>['bars'] }) {
   const bw = 270;
   const bh = 30;
@@ -947,6 +972,8 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
       return <NumberLine p={picture} />;
     case 'hundred':
       return <Hundred shaded={picture.shaded} quarters={picture.quarters} />;
+    case 'bead-frame':
+      return <BeadFrame rows={picture.rows} cols={picture.cols} />;
     case 'bars':
       return <Bars bars={picture.bars} />;
     case 'wholes':

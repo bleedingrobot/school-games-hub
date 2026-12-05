@@ -32,6 +32,8 @@ export type Picture =
    * after column 5 and row 5 and shades 5 × 5 blocks instead, so the 4 equal parts show.
    */
   | { kind: 'hundred'; shaded: number; quarters?: boolean }
+  /** A frame of 100 beads (10 by 10) with a `rows` by `cols` block showing at the top left and the rest under a cover (PAT). */
+  | { kind: 'bead-frame'; rows: number; cols: number }
   /**
    * Fraction bars, one under another: each cut into `parts` equal parts with `shaded` shaded, from part `start` (0, the
    * left end, when left out). `label` sits over the whole bar ('35', '$40', '').

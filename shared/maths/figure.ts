@@ -51,7 +51,19 @@ export type Figure =
   /** A small graph to read (PAT "Reading pictograms, bar graphs and tables"): the numbers are only in the picture. */
   | GraphFigure
   /** A measuring tool to read (PAT "Reading rulers, jugs and scales"): the reading is only in the picture. */
-  | ScaleFigure;
+  | ScaleFigure
+  /** A bag of counters to pick from (PAT chance): each colour its own shape, so colour-blind pupils can tell them apart. */
+  | BagFigure;
+
+/** Bag colours and the shape each is drawn as (the same shape as its emoji on the choices: 🟥 🔷 🟢 ⭐ 💜). */
+export const BAG_SHAPES = { red: ['square', '🟥'], blue: ['diamond', '🔷'], green: ['circle', '🟢'], yellow: ['star', '⭐'], purple: ['heart', '💜'] } as const;
+export type BagColour = keyof typeof BAG_SHAPES;
+/** "🟥 red": a colour choice with its swatch. */
+export const bagLabel = (colour: BagColour) => `${BAG_SHAPES[colour][1]} ${colour}`;
+/** "🟥 red" back to "red". */
+export const bagColourOf = (label: string) => label.split(' ').pop() ?? label;
+/** 2 to 5 colours, 1 to 8 counters of each, 16 at most. */
+export type BagFigure = { kind: 'bag'; items: { colour: BagColour; n: number }[] };
 
 /**
  * A bar chart (3-5 bars, a gridline every `step`, up to 20), a pictogram (each row `values[i] / each` copies of `symbol`, with
@@ -88,6 +100,10 @@ export function isFigure(value: unknown): value is Figure {
   if (typeof kind !== 'string' || !FIGURE_KINDS.includes(kind as FigureKind)) return false;
   if (kind === 'graph') return goodGraph(value as Record<string, unknown>);
   if (kind === 'scale') return goodScale(value as Record<string, unknown>);
+  if (kind === 'bag') {
+    const items = (value as { items?: unknown }).items;
+    return Array.isArray(items) && items.length >= 2 && items.length <= 5 && items.every((it) => it && typeof it === 'object' && Object.hasOwn(BAG_SHAPES, (it as { colour?: string }).colour ?? '') && whole((it as { n?: unknown }).n, 1, 8)) && items.reduce((a, it) => a + (it as { n: number }).n, 0) <= 16;
+  }
   return true;
 }
 
@@ -123,6 +139,7 @@ function goodScale(s: Record<string, unknown>): boolean {
 }
 
 export const FIGURE_KINDS: readonly FigureKind[] = [
+  'bag',
   'triangle',
   'line',
   'point',

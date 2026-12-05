@@ -33,6 +33,17 @@ const rollGroups = (_k: string, r: () => number) => {
     if (g !== s) return [g, s, int(r, 0, 3), ...rollPick(r)];
   }
 };
+/** Adding sentences stay short enough for one line on a phone: 2 to 4 groups of 2 to 9 (James, 5 Dec 2026). */
+const goodAddGroups = (g: number, s: number, noun: number) => isInt(g, 2, 4) && isInt(s, 2, 9) && g !== s && isInt(noun, 0, 3);
+const rollAddGroups = (_k: string, r: () => number) => {
+  for (;;) {
+    const g = int(r, 2, 4);
+    const s = int(r, 2, 9);
+    if (g !== s) return [g, s, int(r, 0, 3), ...rollPick(r)];
+  }
+};
+/** "5 trays of 4 is the same as ?": a sentence, not "= ?" after words (James, 5 Dec 2026: "not kid friendly at all"). */
+const SAME_AS = 'is the same as';
 /** "5 + 5 + 5" is the number 5 written `copies` times. */
 const copies = (n: number, count: number) => Array.from({ length: count }, () => String(n)).join(' + ');
 /** The value of "3 × 6" or "5 + 5 + 5", for keeping out a wrong choice that really adds up the same. */
@@ -53,21 +64,21 @@ const grpFamilies = [
       'used the size of a group twice': `${s} × ${s}`,
       'added the size of a group to itself': `${s} + ${s}`,
     });
-    const made = pick({ parts: [words, '=', '?'], spoken: `${words}. Which number sentence matches?`, fact: `${words} is ${right}` }, right, named, { slot, salt });
+    const made = pick({ parts: [words, SAME_AS, '?'], spoken: `${words}. Which number sentence matches?`, fact: `${words} is ${right}` }, right, named, { slot, salt });
     return made ? { ...made, prompt: 'Which number sentence matches?' } : null;
   }),
-  oneKey('grps:add', 'Equal groups as an adding sentence (4 rows of 5: 5 + 5 + 5 + 5)', GRP_TAGS, 5, rollGroups, (_k, [g, s, noun, slot, salt]) => {
-    if (!goodGroups(g, s, noun) || !goodPick(slot, salt)) return null;
+  oneKey('grps:add', 'Equal groups as an adding sentence (4 rows of 5: 5 + 5 + 5 + 5)', GRP_TAGS, 5, rollAddGroups, (_k, [g, s, noun, slot, salt]) => {
+    if (!goodAddGroups(g, s, noun) || !goodPick(slot, salt)) return null;
     const words = `${g} ${GROUP_ADD_NOUNS[noun]} of ${s}`;
     const right = copies(s, g);
     const named: Record<string, string> = {
       'added the two numbers': `${g} + ${s}`,
-      'one group too many': copies(s, g + 1),
       'used the number of groups as the size': copies(g, g),
     };
+    if (g <= 3) named['one group too many'] = copies(s, g + 1);
     if (g >= 3) named['one group too few'] = copies(s, g - 1);
-    if (s <= 6) named['used the size of a group as the number of groups'] = copies(s, s);
-    const made = pick({ parts: [words, '=', '?'], spoken: `${words}. Which number sentence matches?`, fact: `${words} is ${right}` }, right, onlyDifferent(g * s, named), { slot, salt });
+    if (s <= 4) named['used the size of a group as the number of groups'] = copies(s, s);
+    const made = pick({ parts: [words, SAME_AS, '?'], spoken: `${words}. Which number sentence matches?`, fact: `${words} is ${right}` }, right, onlyDifferent(g * s, named), { slot, salt });
     return made ? { ...made, prompt: 'Which number sentence matches?' } : null;
   }),
 ];

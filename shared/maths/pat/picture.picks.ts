@@ -108,7 +108,9 @@ const mirror: Check = (parts, _p, right, wrong) => {
 };
 
 // ---- chance
-const bag = (least: boolean): Check => (parts, _p, right, wrong) => {
+const bag = (least: boolean): Check => (parts, _p, shownRight, shownWrong) => {
+  const colourOf = (l: string) => l.split(' ').pop() ?? l; // "🟥 red" is red
+  const [right, wrong] = [colourOf(shownRight), shownWrong.map(colourOf)];
   const found = [...parts[1].matchAll(/(\d+) (\w+)/g)].map((m) => [m[2], Number(m[1])] as const);
   if (found.length !== 4) fail(`cannot read the bag ${parts[1]}`);
   const counts = found.map((f) => f[1]);

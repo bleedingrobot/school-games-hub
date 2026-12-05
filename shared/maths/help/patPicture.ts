@@ -2,6 +2,7 @@
 import type { Material } from '../pictures/materials';
 import { ARROWS, COMPASS_WORDS, COIN_VALUES, DAY_NAMES, GROUP_PAIRS, MIRRORS, moneyLabel } from '../skillPacks/patPicture';
 import { answerLine } from './showMe';
+import { bagColourOf } from '../figure';
 import type { HelpCard, Helper } from './types';
 
 const make = (kind: string, title: string, steps: string[], show: string[], material?: Material): HelpCard => ({ kind, title, steps, show, ...(material ? { material } : {}) });
@@ -254,7 +255,7 @@ const chanceHelp: Helper = (q) => {
       'likely',
       'More in the bag means more likely',
       ['The more there are of a colour, the more likely it is to be picked.', `Count each colour: ${p[1]}.`, `Which number is the ${least ? 'smallest' : 'biggest'}? Which colour is ${least ? 'least' : 'most'} likely? ?`],
-      [`The ${least ? 'smallest' : 'biggest'} number is ${best.n}, for ${best.colour}.`, answerLine(best.colour)],
+      [`The ${least ? 'smallest' : 'biggest'} number is ${best.n}, for ${best.colour}.`, answerLine((q.choiceLabels ?? []).find((l) => bagColourOf(l) === best.colour) ?? best.colour)],
     );
   }
   const m = /^(?:All (\d+)|None of the (\d+)|(\d+) of (\d+)) /.exec(p[0] ?? '');

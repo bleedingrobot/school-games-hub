@@ -162,7 +162,47 @@ const IS_WORDS: Record<string, string> = {
   'Bigger part': 'The bigger part is',
   'Sale price': 'The sale price is',
   'New price': 'The new price is',
+  // PAT skills (5 Dec 2026).
+  Change: 'Your change is',
 };
+
+/** A label that reads best with a colon before the answer: "Smallest to largest: ?", "Cubes in all: ?" (PAT, 5 Dec 2026). */
+const COLON_LABEL = /^(Smallest to largest|In between|Cubes in .+|(Least|Most) likely|[A-Z][a-z]+ (left|altogether))$/;
+
+/**
+ * PAT kid-friendly pass (James, 5 Dec 2026: "not kid friendly at all"): sentences split over parts get their full stops
+ * ("The 5th is a Wednesday. The 12th is a ?"), a label gets a colon, and a few PAT shapes read as plain sentences.
+ */
+function patSentences(parts: readonly string[]): string[] | null {
+  const n = parts.length;
+  if (n < 2 || parts[n - 1] !== '?') return null;
+  // "100 beads, 5 by 7 showing = ?" is "5 by 7 showing. Covered: ?" (the picture shows the 100 beads).
+  const frame = n === 3 && parts[1] === '=' ? /^100 beads, (.+) showing$/.exec(parts[0]) : null;
+  if (frame) return [`${frame[1]} showing.`, 'Covered:', '?'];
+  // "🐶🐱🐱🐱 dogs = ?" is "🐶🐱🐱🐱 Dogs: ?".
+  if (n === 4 && parts[2] === '=' && /\p{Extended_Pictographic}/u.test(parts[0]) && !/[A-Za-z]/.test(parts[0]) && /^[a-z]+( [a-z]+)?$/.test(parts[1])) return [parts[0], `${parts[1][0].toUpperCase()}${parts[1].slice(1)}:`, '?'];
+  // "Arrow ⬅️ quarter turn anticlockwise ?" is "Arrow ⬅️ turns a quarter turn anticlockwise. Now it points ?".
+  const turn = n === 3 && /^Arrow /.test(parts[0]) ? /^(three-quarter|quarter|half) turn ((?:anti)?clockwise)$/.exec(parts[1]) : null;
+  if (turn) return [`${parts[0]} turns ${turn[1] === 'three-quarter' ? 'three quarters of a turn' : `a ${turn[1]} turn`} ${turn[2]}.`, 'Now it points', '?'];
+  if (parts.some((t, i) => i < n - 2 && /^[+−×÷=<>≤≥]$/.test(t))) return null;
+  const words = (t: string) => /^[A-Z0-9$][^=?]* [^=?]*[A-Za-z0-9c]$/.test(t);
+  const startsSentence = (t: string | undefined) => t !== undefined && (/^[A-Z]/.test(t) || /^\d+ [A-Z]/.test(t));
+  let changed = false;
+  const out = parts.map((t, i) => {
+    if (i < n - 2 && words(t) && startsSentence(parts[i + 1]) && (parts[i + 1].includes(' ') || parts[i + 1] === 'Change')) {
+      changed = true;
+      return `${t}.`;
+    }
+    if (i === n - 2 && COLON_LABEL.test(t)) {
+      changed = true;
+      return `${t}:`;
+    }
+    return t;
+  });
+  // "… Change = ?" at the end of a sentence run: "Your change is ?".
+  if (n >= 3 && out[n - 2] === '=' && IS_WORDS[out[n - 3]]) return [...out.slice(0, n - 3), IS_WORDS[out[n - 3]], '?'];
+  return changed ? out : null;
+}
 
 /** A real word in the question line ("Double", "Half of", "less than"), not algebra (3a) or a unit (cm). */
 const SENTENCE_WORD = /^[A-Za-z][a-z]{2,}( [a-z]+)*$/;
@@ -173,6 +213,8 @@ const SENTENCE_WORD = /^[A-Za-z][a-z]{2,}( [a-z]+)*$/;
  * what is drawn changes: marking, Help me and Hear it still use the question's own parts.
  */
 export function friendlyParts(parts: readonly string[]): string[] {
+  const pat = patSentences(parts);
+  if (pat) return pat;
   const n = parts.length;
   // A label with a unit or degrees after the blank: "Area = ? cm²" is "The area is ? cm²", "Opposite angle = ?°".
   if (n === 4 && parts[1] === '=' && parts[2] === '?' && IS_WORDS[parts[0]]) return [IS_WORDS[parts[0]], '?', parts[3]];
@@ -183,6 +225,8 @@ export function friendlyParts(parts: readonly string[]): string[] {
   if (n < 3 || parts[n - 1] !== '?' || parts[n - 2] !== '=') return [...parts];
   const before = parts.slice(0, n - 2);
   const last = before[before.length - 1];
+  if (before.length === 1 && (COLON_LABEL.test(last) || /^Cubes in /.test(last))) return [`${last}:`, '?'];
+  if (before.length === 1 && / gets$/.test(last)) return [last, '?'];
   // "Chance of blue = ?" is "The chance of blue is ?"; "Round 848 383 to the nearest ten thousand = ?" is "848 383 rounded
   // to the nearest ten thousand is ?" (Years 4-6 review, 5 Dec 2026).
   if (before.length === 1 && /^Chance of /.test(last)) return [`The ${last[0].toLowerCase()}${last.slice(1)} is`, '?'];
@@ -194,7 +238,7 @@ export function friendlyParts(parts: readonly string[]): string[] {
   if (before.length === 1 && /^[A-Za-zāēīōū ]+$/.test(last)) return [`${last} is`, '?'];
   if (before.length === 1 && /^Share \d+ between \d+$/.test(last)) return [`${last}. Each gets`, '?'];
   if (before.length === 1 && /^How many \d+s in \d+$/.test(last)) return [`${last}?`, '?'];
-  if (last === 'now' && before.every((t) => /^[A-Za-z]+$/.test(t))) return [`${before.join(' ')}:`, '?'];
+  if (/^(now|altogether|left)$/.test(last) && before.every((t) => /^[A-Za-z]+$/.test(t))) return [`${before.join(' ')}:`, '?'];
   // A sentence with a number in it and no sum: "Double 150 = ?", "10 less than 5532 = ?" read "… is ?".
   if (before.length > 1 && before.some((t) => SENTENCE_WORD.test(t)) && !before.some((t) => /^[+−×÷=<>≤≥]$/.test(t))) return [...before, 'is', '?'];
   return [...parts];
@@ -524,7 +568,8 @@ function choicesSize(labels: readonly string[] | undefined): string {
   // them fit on one line on a phone (Years 1-3 review, 4 Dec 2026).
   const width = (l: string) => (/[a-z0-9]/i.test(l) || !l.includes(' ') ? l.length : [6, 6, 6, 12][Math.min(l.split(' ').length, 4) - 1]);
   const longest = Math.max(0, ...(labels ?? []).map(width));
-  return longest >= 12 ? ' question__choices--xlong' : longest >= 10 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
+  // 9 letters is long: "Wednesday" ran out of its button at the mid size (PAT, 5 Dec 2026).
+  return longest >= 12 ? ' question__choices--xlong' : longest >= 9 ? ' question__choices--long' : longest >= 6 ? ' question__choices--mid' : '';
 }
 
 /** What the comparison signs mean, with the "or equal to" signs spelled out (James, 26 Nov 2026). Only the signs on screen. */

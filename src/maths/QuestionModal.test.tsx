@@ -61,6 +61,10 @@ describe('question box', () => {
     expect([['Biggest', '=', '?'], ['eighteen', '=', '?'], ['Birds', 'now', '=', '?'], ['Share 12 between 2', '=', '?'], ['How many 5s in 20', '=', '?'], ['3 groups of 2', '=', '?'], ['7', '+', '8', '=', '?'], ['½', '=', '?']].map((p) => friendlyParts(p).join(' '))).toEqual(
       ['The biggest is ?', 'eighteen is ?', 'Birds now: ?', 'Share 12 between 2. Each gets ?', 'How many 5s in 20? ?', '3 groups of 2 = ?', '7 + 8 = ?', '½ = ?'],
     );
+    // PAT kid-friendly pass (5 Dec 2026): full stops between sentences, colons on labels, plain words for PAT shapes.
+    expect([['The 5th is a Wednesday', 'The 12th is a', '?'], ['A book costs 80c', 'You pay $1', 'Change', '=', '?'], ['🐶🐱🐱', 'dogs', '=', '?'], ['100 beads, 30 showing', '=', '?'], ['Cubes in all', '=', '?'], ['The day after', 'Tuesday', 'is', '?'], ['2', 'tens', '=', '?']].map((p) => friendlyParts(p).join(' '))).toEqual(
+      ['The 5th is a Wednesday. The 12th is a ?', 'A book costs 80c. You pay $1. Your change is ?', '🐶🐱🐱 Dogs: ?', '30 showing. Covered: ?', 'Cubes in all: ?', 'The day after Tuesday is ?', '2 tens is ?'],
+    );
     const user = userEvent.setup();
     const { onSubmit, onDone } = setup();
     expect(screen.getByRole('button', { name: 'Check my answer' })).toBeDisabled();
