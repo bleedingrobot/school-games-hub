@@ -415,6 +415,14 @@
 .ps-spot__recipe { position: absolute; left: 50%; bottom: 100%; translate: -50% -0.2rem; z-index: 6; white-space: nowrap; cursor: pointer; border: 2px solid #fff3c4;
   border-radius: 999px; padding: 0.1em 0.6em; font: inherit; font-size: clamp(0.7rem, 1.2cqw, 1.2rem); font-weight: 900; color: #3b2306;
   background: linear-gradient(180deg, #ffd977, #d89a2a); }
+.ps-spot__crystals { position: absolute; left: -0.6cqw; top: calc(-0.4cqw + clamp(0.75rem, 1.4cqw, 1.4rem) * 1.6); padding: 0.05em 0.35em; border-radius: 999px; background: #1d4f8a; border: 2px solid #a8e6ff;
+  font-size: clamp(0.7rem, 1.2cqw, 1.2rem); font-weight: 900; z-index: 4; }
+.ps-spot__crystal { background: linear-gradient(180deg, #bff0ff, #4aa8e0); border-color: #e6f9ff; color: #06253b; }
+.ps-spot__crystal[data-stack] { translate: -50% -2.1em; }
+.ps-crystal small { color: #bfe9ff; }
+.ps-bar--crystal span { background: linear-gradient(90deg, #4aa8e0, #d6f5ff); }
+.ps-btn--crystal { background: linear-gradient(180deg, #bff0ff, #4aa8e0); color: #06253b; }
+.ps-crystal[data-ready] .ps-btn--crystal { animation: ps-recipe-sparkle 1.4s ease-in-out infinite; }
 .ps-spot[data-recipe] .ps-spot__art { filter: drop-shadow(0 0 0.8cqw rgba(255, 214, 102, 0.9)); }
 @media (prefers-reduced-motion: reduce) { .ps-recipe[data-ready] .ps-btn--recipe, .ps-spot__recipe { animation: none; } }
 
@@ -623,7 +631,7 @@
   .ps-room .ps-spot[data-busy] .ps-spot__art { animation: none; }
   .ps-room .ps-spot__count { top: auto; bottom: -0.2rem; right: auto; left: 1.1rem; min-width: 0; font-size: 0.65rem; padding: 0 0.3em; border-width: 1px; }
   .ps-room .ps-spot[data-side='r'] .ps-spot__count { left: auto; right: 1.1rem; }
-  .ps-room .ps-spot__recipes { display: none; }
+  .ps-room .ps-spot__recipes, .ps-room .ps-spot__crystals { display: none; }
   .ps-room .ps-spot__buy, .ps-room .ps-spot__recipe { position: static; translate: none; min-height: 36px; font-size: 0.72rem; padding: 0.1em 0.55em;
     white-space: nowrap; max-width: none; width: auto; }
   /* A Recipe ready: a small scroll button on the maker's picture, so the button row stays narrow. */

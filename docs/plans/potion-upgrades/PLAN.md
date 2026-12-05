@@ -117,3 +117,12 @@ Typical pupil (4 answers a minute, 80% right, 15 minutes, 3 to 4 days a week, 10
 ## Questions for James
 
 - Build it with the bigger Recipes for cheaper kinds (recommended), or the x2/x3 version agreed earlier?
+
+## Crystals (James, 6 Dec 2026 NZ)
+
+"When a shop gets to level 10 ... once you got 100, 200, up to 500 of a maker, you have the option of upgrading it (for coins) ... 5 different Crystal options, with the lowest doubling the makers output permanently, then x4 and x8 etc. This upgrade persists through shop upgrades."
+
+- `CRYSTAL_SHOPS = 10` (shops opened), `CRYSTAL_AT = [100, 200, 300, 400, 500]`, bought in order with coins at `CRYSTAL_COST` (10,000) × the kind's price at that count, like Recipes.
+- `shop.crystals[kind]` (0-5): the kind makes 2^n as much (×2, ×4, ×8, ×16, ×32 in all). Kept by `openNewShop`. In `kindSpeed` and in `potion_speed()` (migration 20261206061409).
+- UI: 💎 button over the maker (stacks above a Recipe button), 💎n badge, Crystal row in the makers list.
+- Note: with 1.15 cost growth, 300+ of a kind is very hard (see Recipes lesson); Crystals 3-5 are long-term goals.

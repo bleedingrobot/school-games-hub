@@ -16,6 +16,9 @@ import {
   MAX_OWNED,
   MILESTONES,
   RECIPE_AT,
+  CRYSTAL_AT,
+  CRYSTAL_COST,
+  CRYSTAL_SHOPS,
   RECIPE_COST,
   RECIPE_X,
   NEW_SHOP_MIN,
@@ -80,6 +83,8 @@ export interface Shop {
   brew: number;
   /** Recipes bought for each maker kind (same order as MAKERS, 0 to RECIPE_AT.length). Go with a new shop. */
   recipes: number[];
+  /** Crystals bought for each maker kind (same order as MAKERS, 0 to CRYSTAL_AT.length): kind ×2^n. Kept through new shops. */
+  crystals: number[];
   /** Seconds of full speed left. */
   magic: number;
   /** Seconds of slow speed used since the magic last ran out (stops at SLOW_CAP). */
@@ -134,7 +139,7 @@ export interface Shop {
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0, spells: SHOP_SPELLS.map(() => 0), callDay: '', burstAt: 0, netAt: 0 };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), crystals: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0, spells: SHOP_SPELLS.map(() => 0), callDay: '', burstAt: 0, netAt: 0 };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -152,6 +157,7 @@ export function parseShop(raw: unknown, at: number): Shop {
     owned: MAKERS.map((_, i) => whole(owned[i], MAX_OWNED)),
     brew: whole(r.brew, QUICK_BREWS.length),
     recipes: MAKERS.map((_, i) => Math.min(whole((Array.isArray(r.recipes) ? r.recipes : [])[i], RECIPE_AT.length), recipesOpen(whole(owned[i], MAX_OWNED)))),
+    crystals: MAKERS.map((_, i) => whole((Array.isArray(r.crystals) ? r.crystals : [])[i], CRYSTAL_AT.length)),
     magic: finite(r.magic),
     slowUsed: Math.min(SLOW_CAP, finite(r.slowUsed, 0)),
     stones: whole(r.stones, 1_000_000),
@@ -271,6 +277,28 @@ export function nextRecipe(shop: Pick<Shop, 'owned' | 'recipes'>, kind: number) 
   return { j, cost: recipeCost(kind, j), times: RECIPE_X[kind], at: RECIPE_AT[j], open: shop.owned[kind] >= RECIPE_AT[j] };
 }
 
+/** The price of a kind's Crystal number `j` (0 = the first): CRYSTAL_COST × that kind's price at the unlock count. */
+export const crystalCost = (kind: number, j: number): number => twoFigures(CRYSTAL_COST * costOf(kind, CRYSTAL_AT[j]));
+
+/** What a kind's Crystals multiply it by (×2 for the first, ×4 in all for two, …). */
+export const crystalBoost = (bought: number): number => 2 ** bought;
+
+/** The next Crystal for a kind (null after the last, or before shop CRYSTAL_SHOPS): its number, price, the count that unlocks it and whether it has. */
+export function nextCrystal(shop: Pick<Shop, 'owned' | 'crystals' | 'shops'>, kind: number) {
+  const j = shop.crystals?.[kind] ?? 0;
+  if (shop.shops < CRYSTAL_SHOPS || j >= CRYSTAL_AT.length) return null;
+  return { j, cost: crystalCost(kind, j), times: crystalBoost(j + 1), at: CRYSTAL_AT[j], open: shop.owned[kind] >= CRYSTAL_AT[j] };
+}
+
+/** Buys a kind's next Crystal. Null if there is none left, it isn't unlocked yet, or it can't be afforded. */
+export function buyCrystal(shop: Shop, kind: number): Shop | null {
+  const up = nextCrystal(shop, kind);
+  if (!up || !up.open || shop.coins < up.cost) return null;
+  const crystals = [...shop.crystals];
+  crystals[kind] += 1;
+  return { ...shop, owned: [...shop.owned], crystals, coins: Math.max(0, shop.coins - up.cost) };
+}
+
 /** Buys a kind's next Recipe. Null if there is none left, it isn't unlocked yet, or it can't be afforded. */
 export function buyRecipe(shop: Shop, kind: number): Shop | null {
   if (!Number.isInteger(kind) || kind < 0 || kind >= MAKERS.length) return null;
@@ -285,8 +313,8 @@ export function buyRecipe(shop: Shop, kind: number): Shop | null {
 export const stoneBoost = (stones: number): number => 1 + STONE_BONUS * stones;
 
 /** Coins a second one kind makes at full speed. */
-export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & CharmShop, kind: number): number =>
-  MAKERS[kind].rate * (shop.owned[kind] ?? 0) * 2 ** doublings(shop.owned[kind] ?? 0) * recipeBoost(kind, shop.recipes[kind] ?? 0) * stoneBoost(shop.stones) *
+export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & Partial<Pick<Shop, 'crystals'>> & CharmShop, kind: number): number =>
+  MAKERS[kind].rate * (shop.owned[kind] ?? 0) * 2 ** doublings(shop.owned[kind] ?? 0) * recipeBoost(kind, shop.recipes[kind] ?? 0) * crystalBoost(shop.crystals?.[kind] ?? 0) * stoneBoost(shop.stones) *
   shopCharm(shop) * (NEW_MAKER_KINDS.includes(kind) ? 1 + charmSum(shop, 'newMakers') : 1);
 
 /** A shop's Bubble Book counts, for its charms (missing = no charms). */
@@ -312,7 +340,7 @@ export const magicCap = (shop: CharmShop): number => MAGIC_CAP + charmSum(shop, 
 export const rushSeconds = (shop: CharmShop): number => RUSH_SECONDS + charmSum(shop, 'rush');
 
 /** Coins a second the whole shop makes at full speed. */
-export const speed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & CharmShop): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);
+export const speed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & Partial<Pick<Shop, 'crystals'>> & CharmShop): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);
 
 /** Seconds of coins a right answer brings now. */
 export const burstSeconds = (brew: number): number => (brew > 0 ? QUICK_BREWS[Math.min(brew, QUICK_BREWS.length) - 1].seconds : BURST_SECONDS);
@@ -437,7 +465,7 @@ export function coinsForNewShop(shop: Pick<Shop, 'stones'>): number {
   return total ** 3 * STONE_DIVISOR;
 }
 
-/** Starts again with more moonstones: coins, makers, Quick brews and Recipes go; moonstones, kinds, right answers and best stay. Null if not allowed. */
+/** Starts again with more moonstones: coins, makers, Quick brews and Recipes go; moonstones, Crystals, kinds, right answers and best stay. Null if not allowed. */
 export function openNewShop(shop: Shop): Shop | null {
   if (!canOpenNewShop(shop)) return null;
   return {
@@ -457,7 +485,7 @@ export function paybackSeconds(shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>,
   const before = kindSpeed(shop, kind);
   const owned = [...shop.owned];
   owned[kind] += 1;
-  const gain = kindSpeed({ owned, stones: shop.stones, recipes: shop.recipes }, kind) - before;
+  const gain = kindSpeed({ ...shop, owned }, kind) - before;
   return gain > 0 ? costOf(kind, shop.owned[kind]) / gain : Infinity;
 }
 
@@ -543,6 +571,7 @@ export type ShopAction =
   | { front: string }
   | { show: string }
   | { recipe: number }
+  | { crystal: number }
   | { spell: string };
 
 /** At most this many actions travel with one request. */
@@ -564,6 +593,7 @@ export function parseActions(raw: unknown): ShopAction[] | null {
     else if (typeof r.show === 'string' && FRONT_IDS.has(r.show)) out.push({ show: r.show });
     else if (typeof r.spell === 'string' && SPELL_IDS.has(r.spell)) out.push({ spell: r.spell });
     else if (Number.isInteger(r.recipe) && (r.recipe as number) >= 0 && (r.recipe as number) < MAKERS.length) out.push({ recipe: r.recipe as number });
+    else if (Number.isInteger(r.crystal) && (r.crystal as number) >= 0 && (r.crystal as number) < MAKERS.length) out.push({ crystal: r.crystal as number });
     else if (Number.isInteger(r.buy) && Number.isInteger(r.n) && (r.n as number) >= 1 && (r.n as number) <= MAX_OWNED) {
       out.push({ buy: r.buy as number, n: r.n as number });
     } else return null;
@@ -580,6 +610,7 @@ export function applyAction(shop: Shop, action: ShopAction): Shop | null {
   if ('front' in action) return buyFront(shop, action.front);
   if ('show' in action) return showFront(shop, action.show);
   if ('recipe' in action) return buyRecipe(shop, action.recipe);
+  if ('crystal' in action) return buyCrystal(shop, action.crystal);
   if ('spell' in action) return buySpell(shop, action.spell);
   return buyMakers(shop, action.buy, action.n);
 }

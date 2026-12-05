@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, CRYSTAL_AT, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -23,6 +23,7 @@ import {
   newShopGain,
   nextBrew,
   nextRecipe,
+  nextCrystal,
   rateWords,
   shopStopped,
   speed,
@@ -373,7 +374,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     const next = applyActions(shop, [action]);
     if (!next.done) return;
     queued.current = [...queued.current, action];
-    if ('recipe' in action) {
+    if ('crystal' in action) {
+      setToast(`💎 Crystal ${shop.crystals[action.crystal] + 1}! Your ${makersWord(action.crystal)} now make ${nextCrystal(shop, action.crystal)!.times} times as much, for good.`);
+      playSound('win');
+    } else if ('recipe' in action) {
       setToast(`Recipe ${shop.recipes[action.recipe] + 1}! Your ${makersWord(action.recipe)} now make ${nextRecipe(shop, action.recipe)!.times} times as much.`);
       say(SAY_RECIPE);
       playSound('badge');
@@ -657,12 +661,20 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             );
             const rec = nextRecipe(shop, i);
             const recipeReady = !!rec && rec.open && rec.cost <= shop.coins;
+            const cry = nextCrystal(shop, i);
+            const crystalReady = !!cry && cry.open && cry.cost <= shop.coins;
             return (
               <span key={m.id} className={owned > 0 ? 'ps-spot' : 'ps-spot ps-spot--ghost'} style={spot} data-side={i < 5 ? 'l' : 'r'} data-busy={(owned > 0 && shop.magic > 0) || undefined} data-recipe={recipeReady || undefined}>
                 <span className="ps-spot__art" role="img" aria-label={owned > 0 ? `${m.name}: ${owned}` : `${m.name}, not bought yet`}><MakerArt kind={i} size={96} /></span>
                 {owned > 0 && <FloaterLayer floaters={floaters} maker={i} />}
                 {owned > 0 && <span className="ps-spot__count" aria-hidden="true">{owned}</span>}
                 {shop.recipes[i] > 0 && <span className="ps-spot__recipes" title={`${shop.recipes[i]} Recipes`} aria-label={`${shop.recipes[i]} Recipes`}>📜{shop.recipes[i]}</span>}
+                {(shop.crystals[i] ?? 0) > 0 && <span className="ps-spot__crystals" title={`${shop.crystals[i]} Crystals`} aria-label={`${shop.crystals[i]} Crystals: ${2 ** shop.crystals[i]} times as much`}>💎{shop.crystals[i]}</span>}
+                {crystalReady && (
+                  <button type="button" className="ps-spot__recipe ps-spot__crystal" data-stack={recipeReady || undefined} onClick={() => buy({ crystal: i })} aria-label={`Buy Crystal ${cry!.j + 1} for ${makersWord(i)}: ${cry!.times} times as much for good, ${coinWords(cry!.cost)} coins`}>
+                    💎<span className="ps-spot__rword"> Crystal · {cry!.times}×</span>
+                  </button>
+                )}
                 {recipeReady && (
                   <button type="button" className="ps-spot__recipe" onClick={() => buy({ recipe: i })} aria-label={`Buy Recipe ${rec!.j + 1} for ${makersWord(i)}: ${rec!.times} times as much, ${coinWords(rec!.cost)} coins`}>
                     📜<span className="ps-spot__rword"> Recipe · {rec!.times}×</span>
@@ -850,6 +862,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                     <b>{open ? m.name : 'A new kind'}</b> {open && <span className="ps-maker__owned">× {owned}</span>}
                     <small>{open ? `${m.blurb} Each makes ${rateWords(owned > 0 ? kindSpeed(shop, i) / owned : m.rate * (1 + shop.stones * STONE_BONUS))} a second.` : `Own a ${MAKERS[i - 1].name.toLowerCase()} first.`}</small>
                     {open && owned > 0 && <RecipeRow shop={shop} kind={i} onBuy={() => buy({ recipe: i })} />}
+                    {open && owned > 0 && <CrystalRow shop={shop} kind={i} onBuy={() => buy({ crystal: i })} />}
                   </span>
                   {open && (
                     <span className="ps-maker__buy">
@@ -919,7 +932,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-label="Open a new shop">
           <div className="ps-confirm">
             <MoonstoneArt size={48} />
-            <p>Open a new shop with <b>{newShopGain(shop)} more moonstones</b>? Your coins, makers, quick brews and recipes go. Your moonstones stay, and the new shop grows faster.</p>
+            <p>Open a new shop with <b>{newShopGain(shop)} more moonstones</b>? Your coins, makers, quick brews and recipes go. Your moonstones{shop.crystals.some((n) => n > 0) ? ' and Crystals' : ''} stay, and the new shop grows faster.</p>
             <button type="button" className="ps-btn ps-btn--buy" onClick={() => { setConfirmShop(false); setDrawer(false); buy({ newShop: true }); }}>Yes, open it</button>
             <button type="button" className="ps-btn" onClick={() => setConfirmShop(false)}>Not yet</button>
           </div>
@@ -994,6 +1007,37 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       {found && <BubbleFound key={found.key} tier={found.tier} first={found.first} shiny={!!found.shiny} onClose={closeFound} />}
 
     </div>
+  );
+}
+
+/**
+ * A maker row's Crystal part (from shop CRYSTAL_SHOPS, James 6 Dec 2026 NZ): a bar to the next Crystal's count, then its
+ * Buy button. Crystals stay through new shops.
+ */
+function CrystalRow({ shop, kind, onBuy }: { shop: Shop; kind: number; onBuy: () => void }) {
+  const have = shop.crystals[kind] ?? 0;
+  const cry = nextCrystal(shop, kind);
+  if (!cry) return have > 0 ? <span className="ps-recipe ps-crystal"><small>💎 All {have} Crystals ✓ ({2 ** have}× for good)</small></span> : null;
+  const owned = shop.owned[kind];
+  const from = cry.j > 0 ? CRYSTAL_AT[cry.j - 1] : 0;
+  const share = Math.max(0, Math.min(1, (owned - from) / (cry.at - from)));
+  const ready = cry.open && cry.cost <= shop.coins;
+  return (
+    <span className="ps-recipe ps-crystal" data-ready={ready || undefined}>
+      {!cry.open ? (
+        <>
+          <small>💎 {owned} / {cry.at} to Crystal {cry.j + 1} ({cry.times}× as much, kept for good)</small>
+          <span className="ps-bar ps-bar--recipe ps-bar--crystal" aria-hidden="true"><span style={{ width: `${share * 100}%` }} /></span>
+        </>
+      ) : (
+        <>
+          <button type="button" className="ps-btn ps-btn--buy ps-btn--recipe ps-btn--crystal" disabled={!ready} onClick={onBuy}>
+            💎 Crystal {cry.j + 1} · {cry.times}× · {coinWords(cry.cost)}
+          </button>
+          {!ready && <small className="ps-need">Need {coinWords(Math.ceil(cry.cost - shop.coins))} more</small>}
+        </>
+      )}
+    </span>
   );
 }
 

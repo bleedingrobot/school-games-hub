@@ -43,6 +43,15 @@ export const RECIPE_AT: readonly number[] = [10, 25, 50, 100, 200];
 export const RECIPE_X: readonly number[] = [8, 6, 5, 4, 3, 2, 2, 2, 2, 2];
 /** A Recipe costs this many times the price of that kind's next maker at the unlock count (rounded to 2 figures). */
 export const RECIPE_COST = 10_000;
+/**
+ * Crystals (James, 6 Dec 2026 NZ): from shop 10 (shops opened ≥ CRYSTAL_SHOPS), owning CRYSTAL_AT[j] of a kind unlocks
+ * its Crystal j+1, bought with coins, in order. Crystal j+1 makes that kind 2^(j+1) times as much in all (×2, ×4, ×8,
+ * ×16, ×32). Crystals are KEPT through new shops.
+ */
+export const CRYSTAL_SHOPS = 10;
+export const CRYSTAL_AT: readonly number[] = [100, 200, 300, 400, 500];
+/** A Crystal costs this many times the price of that kind's next maker at the unlock count (like Recipes). */
+export const CRYSTAL_COST = 10_000;
 /** The most of one kind a shop can hold (keeps numbers sensible). */
 export const MAX_OWNED = 500;
 
