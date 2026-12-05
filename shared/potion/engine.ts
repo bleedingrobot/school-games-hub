@@ -36,6 +36,12 @@ import {
   LUCKY_ODDS,
   RUSH_ODDS,
   FAST_ODDS,
+  GAME_BUBBLES,
+  PETS,
+  PET_BONUS,
+  RIVAL_TIMES,
+  RIVAL_SECONDS,
+  type GameBubble,
   FAST_EACH,
   FAST_MAX,
   RUSH_SECONDS,
@@ -131,6 +137,10 @@ export interface Shop {
   spells: number[];
   /** The NZ day the Wizard's call was last used ('' if never). */
   callDay: string;
+  /** Pets hatched from Dragon eggs (PETS order): how many of each. Kept for good. */
+  pets: number[];
+  /** A Dragon egg in the nest: the NZ day it landed and right answers that warmed it (it goes cold at the end of that day). */
+  egg: { day: string; warm: number } | null;
   /** When the last bubble burst was (ms, game time; 0 if never). */
   burstAt: number;
   /** When the bubble net last caught a bubble (ms, game time; 0 if never). */
@@ -141,7 +151,7 @@ export interface Shop {
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), crystals: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0, spells: SHOP_SPELLS.map(() => 0), callDay: '', burstAt: 0, netAt: 0 };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), crystals: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0, spells: SHOP_SPELLS.map(() => 0), callDay: '', burstAt: 0, netAt: 0, pets: PETS.map(() => 0), egg: null };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -179,6 +189,8 @@ export function parseShop(raw: unknown, at: number): Shop {
     rushUntil: finite(r.rushUntil),
     spells: SHOP_SPELLS.map((sp, i) => whole((Array.isArray(r.spells) ? r.spells : [])[i], sp.costs.length)),
     callDay: typeof r.callDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.callDay) ? r.callDay : '',
+    pets: PETS.map((_, i) => whole((Array.isArray(r.pets) ? r.pets : [])[i], 10_000)),
+    egg: eggOf(r.egg),
     burstAt: finite(r.burstAt),
     netAt: finite(r.netAt),
   };
@@ -323,7 +335,7 @@ export const kindSpeed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & Par
   shopCharm(shop) * (NEW_MAKER_KINDS.includes(kind) ? 1 + charmSum(shop, 'newMakers') : 1);
 
 /** A shop's Bubble Book counts, for its charms (missing = no charms). */
-export type CharmShop = Partial<Pick<Shop, 'found' | 'shiny'>>;
+export type CharmShop = Partial<Pick<Shop, 'found' | 'shiny' | 'pets'>>;
 
 /** How many times a rare bubble counts for its charm: each find, and SHINY_FINDS for a shiny one. */
 export const charmFinds = (shop: CharmShop, tier: number): number => (shop.found?.[tier] ?? 0) + (SHINY_FINDS - 1) * (shop.shiny?.[tier] ?? 0);
@@ -333,7 +345,16 @@ export const charmSum = (shop: CharmShop, kind: CharmKind): number =>
   CHARMS.reduce((sum, c, tier) => (c.kind === kind ? sum + c.each * charmFinds(shop, tier) : sum), 0);
 
 /** What the shop charms multiply every maker by. */
-export const shopCharm = (shop: CharmShop): number => 1 + charmSum(shop, 'shop');
+export const shopCharm = (shop: CharmShop): number => (1 + charmSum(shop, 'shop')) * petBoost(shop);
+
+/** Pets: each kind owned makes the whole shop PET_BONUS faster (James's Dragon egg, 6 Dec 2026 NZ). */
+export const petBoost = (shop: CharmShop): number => 1 + PET_BONUS * (shop.pets ?? []).filter((n) => n > 0).length;
+
+/** A saved Dragon egg, read safely. */
+function eggOf(raw: unknown): Shop['egg'] {
+  const e = raw as { day?: unknown; warm?: unknown } | null | undefined;
+  return e && typeof e.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.day) && Number.isInteger(e.warm) ? { day: e.day, warm: Math.max(0, Math.min(1000, e.warm as number)) } : null;
+}
 
 /** How many times as often crazy, lucky or rare bubbles come (at most CHARM_CHANCE_MAX). */
 export const chanceCharm = (shop: CharmShop, kind: 'crazy' | 'lucky' | 'rare'): number => Math.min(CHARM_CHANCE_MAX, 1 + charmSum(shop, kind));
@@ -686,6 +707,21 @@ export const streakPrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, si
 export const fastPrize = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'>, bubbles: number): number =>
   secondsPrize(shop, Math.min(FAST_MAX, Math.max(0, Math.floor(bubbles))) * FAST_EACH);
 
+/** A game bubble's prize in coins for a score (clamped to the scores it has). The rival pays rivalPrize instead. */
+export function gamePrize(shop: Shop, kind: GameBubble['id'], score: number): number {
+  const g = GAME_BUBBLES.find((x) => x.id === kind);
+  if (!g || !Number.isFinite(score)) return 0;
+  if (kind === 'rival') return score >= 1 ? rivalPrize(shop) : 0;
+  const i = Math.max(0, Math.min(g.prize.length - 1, Math.floor(score)));
+  return secondsPrize(shop, g.prize[i] ?? 0);
+}
+
+/** Madam Grizzle's secret ingredient: your best maker works RIVAL_TIMES as fast for RIVAL_SECONDS, as coins now. */
+export const rivalPrize = (shop: Shop): number => {
+  const best = Math.max(0, ...MAKERS.map((_, i) => kindSpeed(shop, i)));
+  return (RIVAL_TIMES - 1) * RIVAL_SECONDS * best;
+};
+
 /** Coins straight into the shop (a streak bubble's or a lucky answer's prize). */
 export function addCoins(shop: Shop, coins: number): Shop {
   const next = { ...shop, owned: [...shop.owned] };
@@ -809,8 +845,8 @@ export function rareSchedule(seed: string, from: number, to: number, taken: numb
 export const crazyChance = (ms: number): number => Math.floor(ms / (RARE_EVERY * 1000));
 
 /** The special bubbles popped with no question: crazy (more bubbles), lucky (answers pay double), rush (makers x3) and fast (fast fingers). */
-export type Special = 'crazy' | 'lucky' | 'rush' | 'fast';
-const SPECIAL_ODDS: Record<Special, number> = { crazy: CRAZY_ODDS, lucky: LUCKY_ODDS, rush: RUSH_ODDS, fast: FAST_ODDS };
+export type Special = 'crazy' | 'lucky' | 'rush' | 'fast' | GameBubble['id'];
+const SPECIAL_ODDS: Record<Special, number> = { crazy: CRAZY_ODDS, lucky: LUCKY_ODDS, rush: RUSH_ODDS, fast: FAST_ODDS, ...Object.fromEntries(GAME_BUBBLES.map((g) => [g.id, g.odds])) } as Record<Special, number>;
 
 /** Does a special bubble of this kind float up at chance `k` (one each RARE_EVERY seconds) for this pupil's secret? */
 export const specialAt = (seed: string, kind: Special, k: number, boost = 1): boolean => !!seed && drawFrom(`${seed}:${kind}:${k}`) < boost / SPECIAL_ODDS[kind];
