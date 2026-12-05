@@ -229,5 +229,5 @@ export const canDecorate = (shop: Shop): boolean =>
 
 /** Each spell's picture (an emoji for now). */
 export const SPELL_ICONS: Record<string, string> = {
-  slowmo: '🐌', frost: '❄️', burst: '💥', farsight: '🫧', crazytime: '⏰', clover: '🍀', call: '🔔', shine: '✨', shield: '🛡️', net: '🥅',
+  slowmo: '🐌', frost: '❄️', burst: '💥', farsight: '🫧', crazytime: '⏰', clover: '🍀', call: '🔔', shine: '✨', shield: '🛡️', net: '🥅', longbrew: '⏳',
 };

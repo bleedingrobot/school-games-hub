@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_BUBBLES, CHARMS, SHOP_SPELLS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
+import { ALL_BUBBLES, CHARMS, FRONTS, SHOP_SPELLS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
+  magicPerRight,
   kindSpeed,
   advance,
   bookCount,
@@ -176,9 +177,9 @@ describe('Potion Shop rules', () => {
     const rich = { ...busy, stones: 1000 };
     const moved = applyActions(rich, [{ front: 'cottage' }, { front: 'cottage' }]);
     expect(moved.done).toBe(1);
-    expect(moved.shop).toMatchObject({ spent: 590, fronts: ['cottage'], front: 'cottage' });
+    expect(moved.shop).toMatchObject({ spent: FRONTS[1].cost, fronts: ['cottage'], front: 'cottage' });
     expect(speed(moved.shop)).toBe(speed(rich));
-    expect(applyActions(moved.shop, [{ front: 'lighthouse' }]).done).toBe(0); // 410 to spend, needs 2300
+    expect(applyActions(moved.shop, [{ front: 'lighthouse' }]).done).toBe(0); // about 400 to spend, needs thousands
     expect(applyActions(moved.shop, [{ front: 'workshop' }]).done).toBe(0); // free, never bought
     expect(applyActions(moved.shop, [{ show: 'workshop' }, { show: 'cottage' }, { show: 'reef' }]).done).toBe(2);
     expect(parseShop({ stones: 9, fronts: ['reef', 'workshop', 'x'], front: 'castle' }, T0)).toMatchObject({ fronts: ['reef'], front: 'workshop' });
@@ -202,6 +203,9 @@ describe('Potion Shop rules', () => {
     const caller = { ...sp, spells: sp.spells.map((n, i) => (i === 6 ? 1 : n)) };
     expect([callReady(sp, '2026-12-05'), callReady(caller, '2026-12-05'), callReady({ ...caller, callDay: '2026-12-05' }, '2026-12-05')]).toEqual([false, true, false]);
     expect(buySpell(plain, 'call')!.spells[6]).toBe(1);
+    // Long brew (James, 6 Dec 2026 NZ): 10 levels, each right answer 3 s more full speed.
+    const brewed = { ...plain, magic: 0, spells: plain.spells.map((n, i) => (SHOP_SPELLS[i].id === 'longbrew' ? 10 : n)) };
+    expect([magicPerRight(plain), magicPerRight(brewed), rightAnswer(brewed).magic]).toEqual([30, 60, 60]);
     expect(parseShop({ spells: [9, 'x', -1] }, T0).spells.slice(0, 3)).toEqual([2, 0, 0]);
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
     // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.

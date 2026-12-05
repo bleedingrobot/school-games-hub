@@ -12,6 +12,7 @@ import {
   COST_GROWTH,
   MAGIC_CAP,
   MAGIC_PER_RIGHT,
+  LONGBREW_SECONDS,
   MAKERS,
   MAX_OWNED,
   MILESTONES,
@@ -337,6 +338,9 @@ export const shopCharm = (shop: CharmShop): number => 1 + charmSum(shop, 'shop')
 /** How many times as often crazy, lucky or rare bubbles come (at most CHARM_CHANCE_MAX). */
 export const chanceCharm = (shop: CharmShop, kind: 'crazy' | 'lucky' | 'rare'): number => Math.min(CHARM_CHANCE_MAX, 1 + charmSum(shop, kind));
 
+/** Seconds of full speed a right answer gives: MAGIC_PER_RIGHT, and LONGBREW_SECONDS more for each Long brew level. */
+export const magicPerRight = (shop: Partial<Pick<Shop, 'spells'>>): number => MAGIC_PER_RIGHT + LONGBREW_SECONDS * spellLevel(shop, 'longbrew');
+
 /** Seconds of magic the bottle holds (the phoenix charm adds to MAGIC_CAP). */
 export const magicCap = (shop: CharmShop): number => MAGIC_CAP + charmSum(shop, 'magic');
 
@@ -422,7 +426,7 @@ export function rightAnswer(shop: Shop, quick = false): Shop {
   const next = { ...shop, owned: [...shop.owned], right: shop.right + 1 };
   if (quick) return next;
   earn(next, burstOf(next));
-  next.magic = Math.min(magicCap(next), next.magic + MAGIC_PER_RIGHT);
+  next.magic = Math.min(magicCap(next), next.magic + magicPerRight(next));
   next.slowUsed = 0;
   return next;
 }

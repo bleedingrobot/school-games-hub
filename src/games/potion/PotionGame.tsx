@@ -6,12 +6,13 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAGIC_PER_RIGHT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
   bulkCost,
   burstOf,
+  magicPerRight,
   fastPrize,
   canOpenNewShop,
   coinsForNewShop,
@@ -434,7 +435,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         if (m.rare) playSound('win');
       }
       const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && (m.rares ?? 0) > 1 ? ` and +${coinWords(m.rare)} from ${m.rares} rare bubbles!` : m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '') + (m.lucky ? ` 🍀 Lucky: +${coinWords(m.lucky)} more!` : '') + (m.fast ? ` 👆 Fast fingers: +${coinWords(m.fast)} for ${m.fastBubbles} bubble${m.fastBubbles === 1 ? '' : 's'}!` : '');
-      const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${MAGIC_PER_RIGHT} s of magic${fromWizard}`) : undefined;
+      const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${magicPerRight(r.shop)} s of magic${fromWizard}`) : undefined;
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
@@ -1003,8 +1004,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             : view.fast?.asked
               ? `👆 Get it right to collect all ${fastShown} bubble${fastShown === 1 ? '' : 's'} you popped: +${coinWords(burstOf(shop) * ((view.lucky ?? 0) > 0 ? 2 : 1) + fastPrize(shop, fastShown) + (view.rare != null ? rarePrize(shop, view.rare, view.rareShiny) : 0))} coins${view.queued ? ` and ${view.queued} more rare bubble${view.queued === 1 ? '' : 's'}` : ''}.`
               : view.rare != null && ALL_BUBBLES[view.rare]
-              ? `Get it right for +${coinWords(burstOf(shop) * ((view.lucky ?? 0) > 0 ? 2 : 1) + rarePrize(shop, view.rare, view.rareShiny))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`
-              : `A right answer: +${coinWords(burstOf(shop) * ((view.lucky ?? 0) > 0 ? 2 : 1))} coins and ${MAGIC_PER_RIGHT} seconds of full speed.`}
+              ? `Get it right for +${coinWords(burstOf(shop) * ((view.lucky ?? 0) > 0 ? 2 : 1) + rarePrize(shop, view.rare, view.rareShiny))} coins and ${magicPerRight(shop)} seconds of full speed.`
+              : `A right answer: +${coinWords(burstOf(shop) * ((view.lucky ?? 0) > 0 ? 2 : 1))} coins and ${magicPerRight(shop)} seconds of full speed.`}
           onSubmit={onSubmit}
           onDone={onDone}
           onClose={closeQuestion}
