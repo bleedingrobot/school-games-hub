@@ -248,6 +248,27 @@ function Track({ cells, arcs }: { cells: string[]; arcs?: '+' | '−' }) {
   );
 }
 
+/** You from above in the middle, an arrow the way you face, and the places round you (left/right turn questions). */
+function Facing({ points, start }: { points: string[]; start: number }) {
+  const W = 300, H = 230, cx = 150, cy = 115;
+  const at = (i: number, r: number) => ({ x: cx + Math.sin((i / 4) * 2 * Math.PI) * r, y: cy - Math.cos((i / 4) * 2 * Math.PI) * r * 0.82 });
+  const tip = at(start, 52);
+  const nx = (tip.x - cx) / 52, ny = (tip.y - cy) / (52 * 0.82);
+  return (
+    <Frame w={W} h={H} label={`You, seen from above, facing ${points[start]}. Round you: ${points.join(', ')}.`}>
+      <circle cx={cx} cy={cy} r={64} fill="#f1f5f9" stroke="#cbd5e1" strokeWidth={2} strokeDasharray="5 5" />
+      <path d={`M${cx} ${cy}L${tip.x} ${tip.y}`} stroke="#2563eb" strokeWidth={6} strokeLinecap="round" />
+      <path d={`M${tip.x + nx * 10} ${tip.y + ny * 10}L${tip.x - ny * 9} ${tip.y + nx * 9}L${tip.x + ny * 9} ${tip.y - nx * 9}z`} fill="#2563eb" />
+      <text x={cx} y={cy + 2} fontSize={34} textAnchor="middle" dominantBaseline="central">🧒</text>
+      <T x={cx} y={cy + 34} text="you" />
+      {points.map((pt, i) => {
+        const p = at(i, 100);
+        return <T key={i} x={p.x} y={p.y + 5} text={pt} cls={i === start ? 'qp__facing-on' : 'qp__word'} />;
+      })}
+    </Frame>
+  );
+}
+
 function NumberLine({ p }: { p: Extract<Picture, { kind: 'number-line' }> }) {
   const { from, to, step } = p;
   const marks = p.marks ?? [];
@@ -994,6 +1015,8 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
       return <DotRows rows={picture.rows} fives={picture.fives} />;
     case 'track':
       return <Track cells={picture.cells} arcs={picture.arcs} />;
+    case 'facing':
+      return <Facing points={picture.points} start={picture.start} />;
     case 'number-line':
       return <NumberLine p={picture} />;
     case 'hundred':

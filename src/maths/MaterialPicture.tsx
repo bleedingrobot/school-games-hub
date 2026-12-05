@@ -455,37 +455,44 @@ function TurnPic({ m }: { m: Extract<Material, { kind: 'turn' }> }) {
   const c = 150;
   const cy = 182;
   const at = (turns: number, len: number) => ({ x: c + Math.sin(turns * 2 * Math.PI) * len, y: cy - Math.cos(turns * 2 * Math.PI) * len });
-  const cw = m.steps >= 0;
-  const k = Math.abs(m.steps);
-  const end = (((m.start + m.steps) % n) + n) % n;
+  // `moves` is a run of quarter turns (+1 clockwise, −1 anticlockwise): "turn left, then turn right" is [−1, +1].
+  const moves = m.moves ?? Array.from({ length: Math.abs(m.steps) }, () => (m.steps >= 0 ? 1 : -1));
+  const cw = moves.length ? moves[0] > 0 : m.steps >= 0;
+  const mixed = moves.some((v) => v > 0) && moves.some((v) => v < 0);
+  const k = moves.length;
+  const end = (((m.start + moves.reduce((a, v) => a + v, 0)) % n) + n) % n;
   const face: ReactNode[] = [];
   for (let i = 1; i <= 12; i++) {
     const p = at(i / 12, 58);
     face.push(<T key={`h${i}`} x={p.x} y={p.y + 5} size={13} fill="#94a3b8">{i}</T>);
   }
-  // The steps: an arc just outside the face from one point to the next, with an arrowhead and its number.
+  // The steps: an arc just outside the face from one point to the next, with an arrowhead and its number. A step back
+  // over the same arc sits a little further out, so both show.
   const jumps: ReactNode[] = [];
-  for (let j = 0; j < k; j++) {
-    const a = (m.start + (cw ? j : -j)) / n;
-    const b = (m.start + (cw ? j + 1 : -(j + 1))) / n;
-    const r = 84;
-    const pa = at(a + (cw ? 0.02 : -0.02), r);
-    const pb = at(b - (cw ? 0.03 : -0.03), r);
+  let pos = m.start;
+  moves.forEach((mv, j) => {
+    const fwd = mv > 0;
+    const a = pos / n;
+    const b = (pos + mv) / n;
+    pos += mv;
+    const r = 84 + (mixed && j % 2 ? 14 : 0);
+    const pa = at(a + (fwd ? 0.02 : -0.02), r);
+    const pb = at(b - (fwd ? 0.03 : -0.03), r);
     const mid = at((a + b) / 2, r + 16);
-    const tip = at(b - (cw ? 0.03 : -0.03), r);
-    const back = at(b - (cw ? 0.07 : -0.07), r);
+    const tip = at(b - (fwd ? 0.03 : -0.03), r);
+    const back = at(b - (fwd ? 0.07 : -0.07), r);
     const nx = tip.x - back.x, ny = tip.y - back.y;
     const len = Math.hypot(nx, ny) || 1;
     const ux = nx / len, uy = ny / len;
     jumps.push(
       <g key={`j${j}`}>
-        <path d={`M${pa.x} ${pa.y}A${r} ${r} 0 0 ${cw ? 1 : 0} ${pb.x} ${pb.y}`} fill="none" stroke={ORANGE} strokeWidth={4} strokeLinecap="round" />
+        <path d={`M${pa.x} ${pa.y}A${r} ${r} 0 0 ${fwd ? 1 : 0} ${pb.x} ${pb.y}`} fill="none" stroke={ORANGE} strokeWidth={4} strokeLinecap="round" />
         <path d={`M${tip.x + ux * 4} ${tip.y + uy * 4}L${tip.x - ux * 9 - uy * 7} ${tip.y - uy * 9 + ux * 7}L${tip.x - ux * 9 + uy * 7} ${tip.y - uy * 9 - ux * 7}z`} fill={ORANGE} />
         <circle cx={mid.x} cy={mid.y} r={10} fill="#fff" stroke={ORANGE} strokeWidth={2} />
         <T x={mid.x} y={mid.y + 5} size={13} fill={ORANGE}>{j + 1}</T>
       </g>,
     );
-  }
+  });
   const labels = m.points.map((pt, i) => {
     const p = at(i / n, 118);
     const lit = i === m.start;
@@ -504,8 +511,8 @@ function TurnPic({ m }: { m: Extract<Material, { kind: 'turn' }> }) {
   );
   return (
     <Mat w={300} h={330} max={300} label={`A clock face. ${cw ? 'Clockwise' : 'Anticlockwise'} turn of ${k} ${plural(k, 'step')} from ${m.points[m.start]}.`}>
-      {legend(16, cw, 'clockwise: the way clock hands go', '↻')}
-      {legend(36, !cw, 'anticlockwise: the other way', '↺')}
+      {legend(16, cw || mixed, 'clockwise: the way clock hands go', '↻')}
+      {legend(36, !cw || mixed, 'anticlockwise: the other way', '↺')}
       <circle cx={c} cy={cy} r={72} fill="#fff" stroke={BLUE_EDGE} strokeWidth={6} />
       {face}
       {m.points.map((_, i) => {
