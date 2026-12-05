@@ -2,7 +2,7 @@
 import { num, show as showNumber } from './read';
 import { answerLine } from './showMe';
 import type { HelpCard, Helper } from './types';
-import { betweenLine, shareScene } from '../pictures/rules';
+import { betweenLine, shareScene, tidyJumps } from '../pictures/rules';
 import { knownFactSteps, knownFactWork } from './basic';
 
 const card = (kind: string, title: string, steps: string[], show: string[]): HelpCard => ({ kind, title, steps, show });
@@ -269,28 +269,34 @@ const stories: Helper = (q) => {
   return null;
 };
 
+/** The tidy card with the jumps drawn on an open number line (the question shows the same line). */
+const withLine = (c: HelpCard, a: number, op: '+' | '−', b: number): HelpCard => {
+  const line = tidyJumps(a, op, b);
+  return line && line.kind === 'jumps' ? { ...c, material: { kind: 'jumps', points: line.points, jumps: line.jumps } } : c;
+};
+
 /** 123 − 99, 256 + 98, and which way works for 65 − 38. */
 const tidy: Helper = (q) => {
   const minus = readSum(q, '−');
   if (minus && minus.b === 99 && minus.a >= 110) {
     const { a } = minus;
-    return card(
+    return withLine(card(
       'tidy',
       'Take 100, then give 1 back',
       ['99 is just 1 less than 100, so it is easy to take away 100.', `First take away 100: ${a} − 100 = ${a - 100}`, `You took away 1 too many, so give 1 back: ${a - 100} + 1 = ?`],
       [`${a} − 100 = ${a - 100}.`, `${a - 100} + 1 = ${a - 99}.`, answerLine(a - 99)],
-    );
+    ), a, '−', 99);
   }
   const plus = readSum(q, '+');
   if (plus && (plus.b === 98 || plus.b === 99) && plus.a >= 110) {
     const { a, b } = plus;
     const d = 100 - b;
-    return card(
+    return withLine(card(
       'tidy',
       'Add 100, then take back',
       [`${b} is just ${d} less than 100, so it is easy to add 100.`, `First add 100: ${a} + 100 = ${a + 100}`, `You added ${d} too many, so take ${d} back: ${a + 100} − ${d} = ?`],
       [`${a} + 100 = ${a + 100}.`, `${a + 100} − ${d} = ${a + b}.`, answerLine(a + b)],
-    );
+    ), a, '+', b);
   }
   const m = /^Which way works for (\d+) ([+−]) (\d+)\?$/.exec(q.prompt ?? '');
   if (m && q.choiceLabels) {

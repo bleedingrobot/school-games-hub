@@ -9,6 +9,7 @@ import type { BalanceSide, Cash, MoneyItem, Thing } from '../../shared/maths/pic
 import { moneyArt } from './money/art';
 import { thingArt } from './things/art';
 import { Figure } from './Figure';
+import { JumpsLine } from './JumpsLine';
 
 /** The room a picture is drawn in (viewBox units) and the widest it shows (CSS px). */
 function Frame({ w, h, label, max = 320, children }: { w: number; h: number; label: string; max?: number; children: ReactNode }) {
@@ -1055,6 +1056,8 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
       return <Track cells={picture.cells} arcs={picture.arcs} />;
     case 'facing':
       return <Facing points={picture.points} start={picture.start} />;
+    case 'jumps':
+      return <JumpsLine points={picture.points} jumps={picture.jumps} />;
     case 'cube-layers':
       return <CubeLayers layers={picture.layers} per={picture.per} />;
     case 'number-line':

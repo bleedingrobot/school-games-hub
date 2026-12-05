@@ -33,6 +33,8 @@ export type Picture =
   | { kind: 'facing'; points: string[]; start: number }
   /** A stack of cubes, `layers` layers of `per` cubes each, every layer ringed and named (bottom layer is Layer 1). */
   | { kind: 'cube-layers'; layers: number; per: number }
+  /** An open number line with jumps (225 + 98: +100 then −2 back to ?), not to scale. Same as the Help me `jumps` material. */
+  | { kind: 'jumps'; points: { at: number; label: string }[]; jumps: { from: number; to: number; label: string }[] }
   | { kind: 'number-line'; from: number; to: number; step: number; labels: number[]; marks?: { at: number; label: string }[]; words?: { at: number; label: string }[] }
   /**
    * A hundred square with the first `shaded` squares shaded (row by row). `quarters` (25 or 75 shaded) draws thick lines

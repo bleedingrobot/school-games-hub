@@ -102,7 +102,7 @@ export function makeHundredCard(q: HelpQuestion): HelpCard | null {
   const s = sum(q);
   if (!s || s.op !== '+' || s.c !== null || s.a === null || s.b === null || !q.parts.includes('?')) return null;
   const [big, small] = s.a >= s.b ? [s.a, s.b] : [s.b, s.a];
-  if (![big, small].every((v) => Number.isInteger(v) && v > 0) || big % 100 === 0 || small % 100 === 0 || big + small > 1000) return null;
+  if (![big, small].every((v) => Number.isInteger(v) && v > 0) || big % 100 === 0 || small % 100 === 0 || 100 - small <= 2 || big + small > 1000) return null;
   const hundred = Math.ceil(big / 100) * 100;
   const need = hundred - big;
   const rest = small - need;

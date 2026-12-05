@@ -7,6 +7,7 @@
 import type { ReactNode } from 'react';
 import type { Blocks, Material } from '../../shared/maths/pictures/materials';
 import { QuestionPicture } from './QuestionPicture';
+import { JumpsLine } from './JumpsLine';
 
 import { BLUE, BLUE_EDGE, FONT, INK, Mat, plural, RED, T, WOOD, WOOD_EDGE, WOOD_LIGHT } from './materialKit';
 import { Material78 } from './MaterialPicture78';
@@ -262,40 +263,7 @@ function BoardPic({ m }: { m: Extract<Material, { kind: 'board' }> }) {
 // ---------- number line with jumps ----------
 
 function JumpsPic({ m }: { m: Extract<Material, { kind: 'jumps' }> }) {
-  const all = m.points.map((p) => p.at);
-  const lo = Math.min(...all);
-  const hi = Math.max(...all);
-  const span = Math.max(1, hi - lo);
-  const W = 320;
-  const X = (v: number) => 24 + ((v - lo) / span) * (W - 48);
-  const y = 96;
-  return (
-    <Mat w={W} h={124} label={`Number line with jumps: ${m.jumps.map((j) => `from ${j.from} jump ${j.label}`).join(', then ')}`}>
-      <defs>
-        <marker id="hm-jump" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
-          <path d="M0 0L8 4L0 8z" fill={BLUE_EDGE} />
-        </marker>
-      </defs>
-      <path d={`M8 ${y}H${W - 8}`} stroke={INK} strokeWidth={2.5} />
-      {m.jumps.map((j, i) => {
-        const x1 = X(j.from);
-        const x2 = X(j.to);
-        const h = 30 + 8 * (i % 2);
-        return (
-          <g key={i}>
-            <path d={`M${x1} ${y - 4} Q${(x1 + x2) / 2} ${y - h * 2} ${x2} ${y - 6}`} fill="none" stroke={BLUE_EDGE} strokeWidth={2.5} markerEnd="url(#hm-jump)" />
-            <T x={(x1 + x2) / 2} y={y - h - 10} size={15} fill={BLUE_EDGE}>{j.label}</T>
-          </g>
-        );
-      })}
-      {m.points.map((p, i) => (
-        <g key={i}>
-          <circle cx={X(p.at)} cy={y} r={5} fill={p.label === '?' ? '#f5b800' : RED} />
-          <T x={X(p.at)} y={y + 22} size={14}>{p.label}</T>
-        </g>
-      ))}
-    </Mat>
-  );
+  return <JumpsLine points={m.points} jumps={m.jumps} />;
 }
 
 // ---------- bead string ----------
