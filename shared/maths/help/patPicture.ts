@@ -253,8 +253,9 @@ const symmetryHelp: Helper = (q) => {
     return make(
       'symmetry',
       'A mirror swaps left and right',
-      ['A mirror swaps left and right. Up and down stay the same.', `Look at ${m[0]}. Which way does it point or lean?`, 'In the mirror it points the other way. Which choice is it? ?'],
+      ['The mirror stands up straight, like the dashed line. It swaps left and right. Up and down stay the same.', `Look at ${m[0]}. Which way does it point or lean?`, 'Flip it over the line: it points the other way. Which choice is it? ?'],
       [`${m[0]} becomes ${m[1]} in a mirror.`, answerLine(m[1])],
+      { kind: 'picture', picture: { kind: 'mirror', shape: m[0], flip: true } },
     );
   }
   return null;

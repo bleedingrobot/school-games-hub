@@ -502,6 +502,37 @@ function ArrayPic({ rows, cols, extra = 0, groups, squares }: { rows: number; co
   );
 }
 
+/** A standing mirror: the shape on the left, a dashed mirror line, "?" on the right (James, 6 Dec 2026: "Should have a picture"). */
+function MirrorPic({ shape, flip }: { shape: string; flip?: boolean }) {
+  const w = 260;
+  const box = 76;
+  const top = flip ? 50 : 14;
+  const h = top + box + 30;
+  const lx = 22, rx = w - 22 - box, mid = w / 2;
+  return (
+    <Frame w={w} h={h} label={`${shape} next to a standing mirror; what does it look like in the mirror?`}>
+      {flip && (
+        <g>
+          <defs>
+            <marker id="mirror-flip" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto">
+              <path d="M0 0L8 4L0 8z" fill="#2563eb" />
+            </marker>
+          </defs>
+          <path d={`M${lx + box / 2} ${top - 4} Q${mid} ${top - 40} ${rx + box / 2} ${top - 6}`} fill="none" stroke="#2563eb" strokeWidth={2.5} markerEnd="url(#mirror-flip)" />
+          <text x={mid} y={top - 32} textAnchor="middle" fontSize={13} fontWeight={800} fill="#2563eb">flip</text>
+        </g>
+      )}
+      <rect x={lx} y={top} width={box} height={box} rx={10} className="qp__holder" />
+      <text x={lx + box / 2} y={top + box / 2} fontSize={44} textAnchor="middle" dominantBaseline="central">{shape}</text>
+      <rect x={mid - 7} y={top - 8} width={14} height={box + 16} rx={3} fill="#dbeafe" stroke="#60a5fa" />
+      <line x1={mid} y1={top - 8} x2={mid} y2={top + box + 8} stroke="#1e3a8a" strokeWidth={2.5} strokeDasharray="7 5" />
+      <rect x={rx} y={top} width={box} height={box} rx={10} fill="#fff" stroke="#9aa3ad" strokeWidth={2} strokeDasharray="6 4" />
+      <text x={rx + box / 2} y={top + box / 2} fontSize={40} fontWeight={800} fill="#b45309" textAnchor="middle" dominantBaseline="central">?</text>
+      <text x={mid} y={h - 3} textAnchor="middle" fontSize={12} fontWeight={700} fill="#1e3a8a">mirror</text>
+    </Frame>
+  );
+}
+
 /** A stack of cubes pulled into its layers: each layer a ringed row of cubes, Layer 1 at the bottom (James, 5 Dec 2026). */
 function CubeLayers({ layers, per }: { layers: number; per: number }) {
   const L = Math.max(1, Math.min(8, Math.round(layers)));
@@ -1058,6 +1089,8 @@ export function QuestionPicture({ picture }: { picture: Picture }) {
       return <Facing points={picture.points} start={picture.start} />;
     case 'jumps':
       return <JumpsLine points={picture.points} jumps={picture.jumps} />;
+    case 'mirror':
+      return <MirrorPic shape={picture.shape} flip={picture.flip} />;
     case 'cube-layers':
       return <CubeLayers layers={picture.layers} per={picture.per} />;
     case 'number-line':

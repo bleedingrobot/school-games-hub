@@ -33,6 +33,8 @@ export type Picture =
   | { kind: 'facing'; points: string[]; start: number }
   /** A stack of cubes, `layers` layers of `per` cubes each, every layer ringed and named (bottom layer is Layer 1). */
   | { kind: 'cube-layers'; layers: number; per: number }
+  /** The shape beside a standing mirror (dashed line), and "?" where its reflection goes. `flip` adds an arrow over the line. */
+  | { kind: 'mirror'; shape: string; flip?: boolean }
   /** An open number line with jumps (225 + 98: +100 then −2 back to ?), not to scale. Same as the Help me `jumps` material. */
   | { kind: 'jumps'; points: { at: number; label: string }[]; jumps: { from: number; to: number; label: string }[] }
   | { kind: 'number-line'; from: number; to: number; step: number; labels: number[]; marks?: { at: number; label: string }[]; words?: { at: number; label: string }[] }
