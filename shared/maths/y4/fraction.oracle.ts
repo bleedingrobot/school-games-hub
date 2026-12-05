@@ -9,7 +9,7 @@ export function oracle(key: string, parts: string[], prompt: string | undefined)
   if (key === 'fa4:take') return topOf(parts[0]) - topOf(parts[2]);
   if (key === 'cash4:total') return dollar(parts[0]) + dollar(parts[2]) + dollar(parts[4]);
   if (key === 'cash4:times') {
-    const [, n, item, price] = /^(\d+) (\w+) at \$(\d+) each/.exec(prompt ?? '')!;
+    const [, n, item, price] = /^(\d+) (.+?) at \$(\d+) each/.exec(prompt ?? '')!;
     if (!item || Number(n) !== Number(parts[0]) || Number(price) !== dollar(parts[2])) throw new Error(`prompt ${prompt} does not match ${parts.join(' ')}`);
     return Number(parts[0]) * dollar(parts[2]);
   }
