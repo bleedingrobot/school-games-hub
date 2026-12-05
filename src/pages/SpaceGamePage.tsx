@@ -1,3 +1,4 @@
+import { useKeepAwake } from '../lib/keepAwake';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { prettyCode } from '../../shared/multiplayer';
@@ -12,6 +13,7 @@ const SpaceGuide = lazy(() => import('../games/space/Guide').then((m) => ({ defa
 
 /** /space-game/<id>: a Wormholes & Black Holes game with classmates, from the waiting room to the podium. */
 export function SpaceGamePage() {
+  useKeepAwake();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const loaded = useSpaceGame(id);

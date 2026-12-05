@@ -1,3 +1,4 @@
+import { useKeepAwake } from '../lib/keepAwake';
 import { Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { ComingSoon } from '../components/ComingSoon';
@@ -17,6 +18,7 @@ const EMOJI: Record<string, string> = { chess: '♟️', checkers: '🔴', space
  * hints hide on touch screens (PhoneKit).
  */
 export function GamePage({ game }: { game: GameDefinition }) {
+  useKeepAwake();
   useAutoFullScreen();
   useTouchScreen();
   return (

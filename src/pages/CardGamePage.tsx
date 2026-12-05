@@ -1,3 +1,4 @@
+import { useKeepAwake } from '../lib/keepAwake';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { prettyCode } from '../../shared/multiplayer';
@@ -10,6 +11,7 @@ const Card101Guide = lazy(() => import('../games/card101/Guide').then((m) => ({ 
 
 /** /card-game/<id>: a 101 game with classmates, from the waiting room to the podium. */
 export function CardGamePage() {
+  useKeepAwake();
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const loaded = useCardGame(id);
