@@ -121,7 +121,7 @@
     },
     {
       "name": "waitangi-scene",
-      "prompt": "A large square mat woven from strips of golden-green New Zealand flax in a simple plain over-and-under weave, no symbols or patterns, seen from above, tall picture. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
+      "prompt": "A large square mat woven from strips of dried golden and pale-green New Zealand flax in a simple plain over-and-under weave, natural warm colours, no symbols or patterns, seen flat from above, tall picture. Single object, centred, the whole thing visible with a little space around it, on a plain pure white background, clean empty white all around.",
       "size": [
         896,
         1280
@@ -163,7 +163,7 @@
     },
     {
       "name": "holiday-waitangi-bronze",
-      "prompt": "A trophy: a gently curved New Zealand flax (harakeke) leaf standing on a round base, calm warm glow, made of shining bronze metal, a bronze glow and a few sparkles. Nothing else in the picture.",
+      "prompt": "A trophy: a small harakeke (New Zealand flax) bush with long upright sword-shaped leaves fanning out from its centre, growing from a round base, made of shining bronze metal with a bronze glow and a few sparkles. Leaves only: no feathers, no flowers, no carving, no patterns, no people, no card, no border. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -177,7 +177,7 @@
     },
     {
       "name": "holiday-waitangi-silver",
-      "prompt": "A trophy: a gently curved New Zealand flax (harakeke) leaf standing on a round base, calm warm glow, made of shining silver metal, a silver glow and a few sparkles. Nothing else in the picture.",
+      "prompt": "A trophy: a small harakeke (New Zealand flax) bush with long upright sword-shaped leaves fanning out from its centre, growing from a round base, made of shining silver metal with a silver glow and a few sparkles. Leaves only: no feathers, no flowers, no carving, no patterns, no people, no card, no border. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -191,7 +191,7 @@
     },
     {
       "name": "holiday-waitangi-gold",
-      "prompt": "A trophy: a gently curved New Zealand flax (harakeke) leaf standing on a round base, calm warm glow, made of shining gold metal, a gold glow and a few sparkles. Nothing else in the picture.",
+      "prompt": "A trophy: a small harakeke (New Zealand flax) bush with long upright sword-shaped leaves fanning out from its centre, growing from a round base, made of shining gold metal with a gold glow and a few sparkles. Leaves only: no feathers, no flowers, no carving, no patterns, no people, no card, no border. Nothing else in the picture.",
       "size": [
         1024,
         1024
