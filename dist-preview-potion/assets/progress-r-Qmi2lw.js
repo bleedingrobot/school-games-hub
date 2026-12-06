@@ -1,1 +1,0 @@
-import{t as e}from"./supabase-BnxYaJzH.js";import{t}from"./profile-DLM-RCu2.js";async function n(){let{data:n,error:r}=await e.rpc(`my_progress`);if(r||!n)throw new t(`We couldn’t load your points.`);return n}export{n as t};

@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-C3cWAN_r.js";import{t}from"./lib-to2LNYKg.js";var n=e();function r({classId:e}){return(0,n.jsx)(`div`,{className:`panel teacher__switch`,children:(0,n.jsxs)(`p`,{children:[`Emoji reactions are on the `,(0,n.jsx)(t,{to:`/teacher/${e}`,children:`Today tab`}),`.`]})})}export{r as SpaceTeacherSettings};

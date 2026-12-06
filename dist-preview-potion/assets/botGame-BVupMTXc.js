@@ -1,1 +1,0 @@
-var e=[`very-easy`,`easy`,`medium`],t=1e3;export{t as n,e as t};

@@ -1,1 +1,0 @@
-var e=[`off`,`choose`,`on`];function t(t){return e.includes(t)?t:`off`}export{t};
