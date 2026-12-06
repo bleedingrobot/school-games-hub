@@ -75,6 +75,15 @@ export const EARNED_PICTURES: Record<string, PictureArt> = {
   'pair-double-slayer': painted('⚔️', 'double-slayer'),
   'pair-board-master': painted('♞', 'board-master'),
   'pair-treasure-keeper': painted('🗝️', 'treasure-keeper'),
+  // School quests (James 6 Dec 2026): one picture per whole-school quest, its ring following the quest trophy's step.
+  'xmas-spirit-pic': painted('🦌', 'quest-xmas'),
+  'holiday-new-year-pic': painted('🥝', 'quest-new-year'),
+  'holiday-waitangi-pic': painted('🐦', 'quest-waitangi'),
+  'holiday-easter-pic': painted('🐰', 'quest-easter'),
+  'holiday-anzac-pic': painted('🌺', 'quest-anzac'),
+  'holiday-kings-pic': painted('🐕', 'quest-kings'),
+  'holiday-matariki-pic': painted('✨', 'quest-matariki'),
+  'holiday-labour-pic': painted('🦜', 'quest-labour'),
 };
 
 export const UNKNOWN_PICTURE: PictureArt = { emoji: '🏆' };

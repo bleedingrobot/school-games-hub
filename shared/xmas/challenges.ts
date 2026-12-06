@@ -47,12 +47,12 @@ export interface XmasReward {
 }
 export const XMAS_REWARDS: readonly XmasReward[] = [
   { at: 1, emoji: '🧝', text: 'Title: Santa’s Little Helper' },
-  { at: 3, emoji: '🍭', text: 'Candy Cane frame + bronze Christmas Spirit trophy' },
+  { at: 3, emoji: '🍭', text: 'Candy Cane frame + Christmas Reindeer profile picture + bronze Christmas Spirit trophy' },
   { at: 5, emoji: '❄️', text: 'Snow falls on your home page + title: Snow Wizard' },
-  { at: 6, emoji: '🥈', text: 'Silver Christmas Spirit trophy' },
+  { at: 6, emoji: '🥈', text: 'Silver Christmas Spirit trophy + silver ring on your picture' },
   { at: 7, emoji: '🎄', text: 'Christmas Lights frame' },
   { at: 8, emoji: '🦌', text: 'Title: Reindeer Rider' },
-  { at: 10, emoji: '🎅', text: 'CHRISTMAS LEGEND: gold title, Golden Star frame, gold trophy and Santa’s fly-past' },
+  { at: 10, emoji: '🎅', text: 'CHRISTMAS LEGEND: gold title, Golden Star frame, gold trophy, a gold ring and Santa’s fly-past' },
 ];
 export const SNOW_AT = 5;
 export const LEGEND_AT = XMAS_CHALLENGES.length;

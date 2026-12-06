@@ -1,8 +1,8 @@
--- Holiday quests (migration 20261206102927_holiday_quests.sql): who is in it, wins in a window, rewards, admin switch.
+-- Holiday quests (migrations 20261206102927_holiday_quests.sql, 20261206151630_quest_pictures.sql): who is in it, wins in a window, rewards, admin switch.
 -- Tallies are written straight onto window days, so the test passes on any day.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(15);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -41,12 +41,16 @@ select pg_temp.go(c.id, c.amount) from public.holiday_challenges c where c.quest
 select ok(exists (select 1 from public.owned_frames where player = pg_temp.ana() and frame = 'matariki-stars')
           and exists (select 1 from public.trophies where player = pg_temp.ana() and trophy = 'holiday-matariki' and season = 1),
   '3 stars: the frame and the bronze trophy');
+select ok(exists (select 1 from public.trophies where player = pg_temp.ana() and trophy = 'holiday-matariki-pic' and season = 1),
+  'the bronze trophy brings the Matariki profile picture');
 
 select pg_temp.go(c.id, c.amount) from public.holiday_challenges c where c.quest = 'matariki' and c.id not in ('toonflap', 'potion', 'diamond');
 select is((select count(*)::integer from public.holiday_wins where player = pg_temp.ana()), 9, 'all nine stars');
 select ok(exists (select 1 from public.owned_titles where player = pg_temp.ana() and title = 'matariki-legend')
           and exists (select 1 from public.trophies where player = pg_temp.ana() and trophy = 'holiday-matariki' and season = 3),
   'Matariki Star: legend title and the gold trophy');
+select is((select max(season) from public.trophies where player = pg_temp.ana() and trophy = 'holiday-matariki-pic'), 3,
+  'the gold trophy gives the picture its gold ring');
 
 -- Only switched on by an admin, and only in its window.
 select ok(not public.holiday_running(1, 'matariki', 2027, date '2027-06-20'), 'off until an admin switches it on');

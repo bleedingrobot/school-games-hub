@@ -148,7 +148,7 @@ export function HolidayCard({ me, data, quest }: { me: string; data: MyHoliday; 
             </ol>
             {won > 0 && (
               <p className="hol__wear">
-                Wear your {quest.holiday} title and frame: <Link to="/profile#rewards">My rewards</Link>
+                Wear your {quest.holiday} title, frame and picture: <Link to="/profile#rewards">My rewards</Link>
               </p>
             )}
           </div>

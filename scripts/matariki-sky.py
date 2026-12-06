@@ -10,8 +10,8 @@ Stars (Western name in brackets) from Prof. Rangi Matamua / Wellington City Coun
 Matariki (Alcyone), Pōhutukawa (Sterope), Tupuānuku (Pleione), Tupuārangi (Atlas), Waitī (Maia), Waitā (Taygeta),
 Waipuna-ā-Rangi (Electra), Ururangi (Merope), Hiwa-i-te-rangi (Celaeno).
 
-    python3 -I scripts/matariki-sky.py      (needs Pillow; reads src/holidays/matariki-sky/, writes src/holidays/art/ and
-                                             src/avatar/art/frames/)
+    python3 -I scripts/matariki-sky.py      (needs Pillow; reads src/holidays/matariki-sky/, writes src/holidays/art/,
+                                             src/avatar/art/frames/ and src/avatar/art/pictures/)
 """
 import math
 import os
@@ -175,10 +175,19 @@ def main():
         save(t, os.path.join(TROPHIES, f'holiday-matariki-{metal}.webp'))
         save(t, os.path.join(TROPHIES, f'holiday-matariki-{metal}-small.webp'), (160, 160))
 
+    # The profile picture reward: the cluster bright above the hills before dawn (a square from the scene's starless sky).
+    s = sky('scene', (1120, 1600))
+    w, h = s.size
+    pic = s.crop((0, h - w, w, h))
+    draw_cluster(pic, w * 0.5, w * 0.31, scale=fit(w * 0.62), size=w / 380)
+    save(pic, os.path.join(PICTURES, 'quest-matariki.webp'), (512, 512))
+    save(pic, os.path.join(PICTURES, 'quest-matariki-small.webp'), (160, 160))
+
 
 # Each painted trophy's glass dome (centre x, centre y, radius) in its 512 px picture, src/holidays/matariki-sky/trophy-*.webp.
 TROPHY_DOMES = {'bronze': (256, 193, 132), 'silver': (256, 205, 122), 'gold': (256, 197, 113)}
 TROPHIES = os.path.join(ROOT, 'src', 'avatar', 'art', 'trophies')
+PICTURES = os.path.join(ROOT, 'src', 'avatar', 'art', 'pictures')
 
 
 def clear_sparkles(img, cx, cy, r):
