@@ -6,7 +6,8 @@
   "styles": {
     "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
     "plain": "Legendary fantasy game reward frame, painted with rich detail, mirror-bright polished metal with strong specular highlights and warm rim light, glittering. ",
-    "calm": "Gentle, peaceful painterly illustration, soft warm pre-dawn light glowing low behind the subject, quiet muted colours, deep dark midnight-blue background, one subject, large and centred, filling the square, bold clear silhouette, calm and respectful, made for children aged 5 to 11, no text, no letters, no numbers. "
+    "calm": "Gentle, peaceful painterly illustration, soft warm pre-dawn light glowing low behind the subject, quiet muted colours, deep dark midnight-blue background, one subject, large and centred, filling the square, bold clear silhouette, calm and respectful, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "bright": "Epic luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. "
   },
   "inbox": "~/dragon-art-inbox/profile-art/set",
   "picks": "docs/profile-art/picks.json",
@@ -1532,11 +1533,12 @@
       "folder": "pictures",
       "file": "quest-xmas",
       "max": 512,
-      "small": 160
+      "small": 160,
+      "style": "bright"
     },
     {
       "name": "quest-new-year",
-      "prompt": "A happy round brown kiwi bird wearing a striped party hat, a burst of colourful fireworks exploding in the sky behind it. Nothing else in the picture.",
+      "prompt": "A happy round brown kiwi bird, the New Zealand bird with a very long thin pointed beak, a round fuzzy pear-shaped body of shaggy brown feathers, no tail and no wings showing, strong legs, wearing a striped party hat, a burst of colourful fireworks exploding in the sky behind it. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -1545,7 +1547,8 @@
       "folder": "pictures",
       "file": "quest-new-year",
       "max": 512,
-      "small": 160
+      "small": 160,
+      "style": "bright"
     },
     {
       "name": "quest-waitangi",
@@ -1575,7 +1578,7 @@
     },
     {
       "name": "quest-anzac",
-      "prompt": "A single red poppy flower in full bloom with a dark centre and a green stem, a soft gold dawn glow on the horizon behind it. A flower only: no people, no soldiers, no weapons, no flags, no crosses. Nothing else in the picture.",
+      "prompt": "A close-up of one single red poppy flower in full bloom with a dark centre and a green stem, the flower large and filling the middle of the square, a soft gold dawn glow on the far horizon behind it. A flower only: no people, no soldiers, no weapons, no flags, no crosses. Nothing else in the picture. Absolutely no people, no children, no figures and no silhouettes anywhere in the picture.",
       "size": [
         1024,
         1024
@@ -1602,7 +1605,7 @@
     },
     {
       "name": "quest-labour",
-      "prompt": "A cheeky green kea parrot from New Zealand wearing a yellow builder's hard hat, holding a small wooden hammer in one foot, a few wooden planks and nails nearby. Nothing else in the picture.",
+      "prompt": "A cheeky green kea parrot from New Zealand wearing a yellow builder's hard hat, holding a small claw hammer with a wooden handle in one foot, a few wooden planks and nails nearby. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -1611,7 +1614,8 @@
       "folder": "pictures",
       "file": "quest-labour",
       "max": 512,
-      "small": 160
+      "small": 160,
+      "style": "bright"
     }
   ]
 }

@@ -114,5 +114,12 @@
   "season-veteran-gold": 2,
   "fame-star-bronze": 3,
   "fame-star-silver": 3,
-  "fame-star-gold": 2
+  "fame-star-gold": 2,
+  "quest-xmas": 1,
+  "quest-new-year": 1,
+  "quest-waitangi": 1,
+  "quest-easter": 2,
+  "quest-anzac": 2,
+  "quest-kings": 2,
+  "quest-labour": 1
 }
