@@ -31,6 +31,24 @@ function remember(key: string, value: number) {
 }
 
 /**
+ * Whether I won this quest on an earlier day than today. The server doesn't say when, so this browser notes the first day it
+ * saw the win; a new browser shows the won quest for that one day.
+ */
+function wonBefore(id: string, today: string): boolean {
+  const key = `quest-won-day-${id}`;
+  try {
+    const day = localStorage.getItem(key);
+    if (!day) {
+      localStorage.setItem(key, today);
+      return false;
+    }
+    return day < today;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The weekly class quest on the home page (docs/CLASS-QUESTS-PLAN.md): the quest's painting with seven day-stones across it.
  * The quest comes in the home page's one answer (my_home_page). Shows nothing when the class has no quest. Days newly lit since
  * the pupil last looked flare up; a win plays a fanfare once.
@@ -63,6 +81,9 @@ export function QuestBar({ quest: mine, moves }: { quest: MyQuest | null | undef
   }, [mine, week]);
 
   if (!mine || !kind || !week) return null;
+  // A finished quest comes off the home page (James, 6 Dec 2026 NZ): once its week is over, and once I've won it, from the day
+  // after the win (the win day keeps the fanfare and the "Use my reward" button).
+  if (!week.running || (mine.won && wonBefore(mine.quest.id, mine.today))) return null;
 
   const art = questArt(kind.id);
   const todayStone = week.days.find((d) => d.date === mine.today);
@@ -74,8 +95,7 @@ export function QuestBar({ quest: mine, moves }: { quest: MyQuest | null | undef
   const target = daily ? week.needed : (mine.target ?? kind.amount ?? 1);
   const toGo = Math.max(0, target - count);
   let todayLine: string;
-  if (!week.running) todayLine = mine.won ? 'Quest complete! Ask your teacher for the next one.' : 'This quest is over.';
-  else if (mine.won) todayLine = 'You did it! Keep playing for fun.';
+  if (mine.won) todayLine = 'You did it! Keep playing for fun.';
   else if (!daily) todayLine = `${kind.goal} this week: ${plural(toGo, 'more', 'more')} to go.`;
   else if (todayStone?.state === 'done') todayLine = 'Today done! ✓ Come back tomorrow.';
   else if (kind.rule === 'turns' && Number.isFinite(turnsLeft) && turnsLeft > 0) todayLine = `${kind.goal}: ${plural(turnsLeft, kind.unit.one, kind.unit.many)} left today.`;
