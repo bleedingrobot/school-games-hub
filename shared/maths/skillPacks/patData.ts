@@ -17,8 +17,8 @@ import type { Y6Row } from './y6Row';
 
 /** Reading a ruler and a measuring jug: Year 3 metric units, and the Year 5 test items that read a ruler and a jug. */
 const SCALE_TAGS = ['MS.Y3.MEA.ME.P1', 'MS.Y5.MEA.ME.P1'];
-/** Reading a table, a bar graph and a pictogram: the Year 5 test items that read a table and a bar graph. */
-const GRAPH_TAGS = ['MS.Y5.STA.ID.P1', 'MS.Y5.STA.ID.P2', 'MS.Y5.STA.ID.P3'];
+/** Reading a table, a bar graph and a pictogram: answering questions about a graph (Year 3) and interpreting one (Year 4). */
+const GRAPH_TAGS = ['MS.Y4.STA.ID.P3', 'MS.Y3.STA.ID.P2'];
 
 /** A typed question: whole (or decimal) answer, wrong choices only from named slips. */
 function typed(base: { parts: string[]; spoken: string; answer: number; prompt: string; figure: Figure; input?: 'decimal' }, named: Named): Made | null {

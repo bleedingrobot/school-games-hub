@@ -21,7 +21,7 @@ const SPIN_TAGS = ['MS.Y6.PRO.EP.P3', 'MS.Y6.PRO.EP.P4'];
 const MR_TAGS = ['MS.Y6.STA.DK.P2', 'MS.Y6.STA.DK.P3'];
 const PAT_TAGS = ['MS.Y6.ALG.ER.P2'];
 const TF_TAGS = ['MS.Y6.ALG.ER.P1'];
-const FA_TAGS = ['MS.Y6.NUM.RN.P9'];
+const FA_TAGS = ['MS.Y5.NUM.RN.P11'];
 
 const WORDS = ['impossible', 'unlikely', 'even chance', 'likely', 'certain'] as const;
 const NUMBERS = ['0', '0.1', '0.5', '0.9', '1'] as const;
@@ -447,10 +447,10 @@ export const CHANCE_SKILL_KEYS: Record<string, readonly string[]> = {
 export const CHANCE_SLOW_KEYS: string[] = ['mr6:mean'];
 
 export const CHANCE_LADDER: readonly Y6Row[] = [
-  { id: 'chance-words', label: 'Chance words and the 0 to 1 scale', tiny: 'Chance words', stage: 'data-chance', after: 'fdp-equivalents', tags: CHW_TAGS },
+  { id: 'chance-words', label: 'Chance words and the 0 to 1 scale', tiny: 'Chance words', stage: 'data-chance', after: 'fdp-equivalents', tags: CHW_TAGS, year: 5 },
   { id: 'spinner', label: 'Chance on a spinner', tiny: 'Spinner chance', stage: 'data-chance', after: 'chance-words', tags: SPIN_TAGS },
   { id: 'mean-range-y6', label: 'Mean and range', tiny: 'Mean and range', stage: 'data-chance', after: 'percent-of', tags: MR_TAGS },
   { id: 'pattern-next', label: 'Growing patterns', tiny: 'Growing patterns', stage: 'algebra', after: 'whole-from-fraction', tags: PAT_TAGS },
   { id: 'true-false-y6', label: 'True or false with < > ≤ ≥', tiny: 'True or false ≤ ≥', stage: 'algebra', after: 'bedmas', tags: TF_TAGS },
-  { id: 'fraction-add-y6', label: 'Adding simple fractions (½ + ¼)', tiny: 'Add simple fractions', stage: 'fractions-decimals-percentages', after: 'equivalent-fractions', tags: FA_TAGS },
+  { id: 'fraction-add-y6', label: 'Adding simple fractions (½ + ¼)', tiny: 'Add simple fractions', stage: 'fractions-decimals-percentages', after: 'equivalent-fractions', tags: FA_TAGS, year: 5 },
 ];

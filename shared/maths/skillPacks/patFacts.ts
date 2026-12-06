@@ -288,7 +288,7 @@ const multFamilies = [
 
 // ---------------------------------------------------------------- derived-facts: using a fact you know
 
-const DERV_TAGS = ['MS.Y5.NUM.OP.P2'];
+const DERV_TAGS = ['MS.Y5.NUM.OP.P3'];
 const knownFact = (a: number, b: number) => `You know ${a} × ${b} = ${a * b}.`;
 const knownSpoken = (a: number, b: number) => `You know ${a} times ${b} equals ${a * b}.`;
 const LESS_B = [4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 30, 40, 50];
