@@ -451,5 +451,5 @@ export const Y5_MEASURE_LADDER: readonly Y6Row[] = [
   { id: 'angle-types', label: 'Kinds of angles (acute, right, obtuse, reflex)', tiny: 'Kinds of angles', stage: 'measurement-geometry', after: 'perimeter', tags: ANGLE_TAGS, year: 5 },
   { id: 'metric-mm-km', label: 'Millimetres, centimetres, metres and kilometres', tiny: 'mm, cm, m, km', stage: 'measurement-geometry', after: 'angle-types', tags: METRIC_TAGS, year: 5 },
   { id: 'compass-4', label: 'Compass points and quarter turns', tiny: 'Compass turns', stage: 'measurement-geometry', after: 'metric-mm-km', tags: COMPASS_TAGS, year: 5 },
-  { id: 'clock-read', label: 'Telling the time on a clock face', tiny: 'Read a clock', stage: 'measurement-geometry', after: 'compass-4', tags: CLOCK_TAGS, year: 3 },
+  { id: 'clock-read', label: 'Telling the time on a clock face', tiny: 'Read a clock', stage: 'measurement-geometry', after: 'tables-8', tags: CLOCK_TAGS, year: 3 },
 ];

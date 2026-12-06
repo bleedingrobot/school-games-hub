@@ -223,7 +223,7 @@ const cmFamilies = [makeFamily, changeFamily];
 
 // ---------------------------------------------------------------- cube-stack: counting cubes in a stack
 
-const CS_TAGS = ['MS.Y3.MEA.ME.P4'];
+const CS_TAGS = ['MS.Y5.MEA.ME.P5'];
 
 const stack = oneKey(
   'cube4:stack',
@@ -285,7 +285,7 @@ const csFamilies = [stack, layers];
 
 // ---------------------------------------------------------------- calendar: using a calendar
 
-const CAL_TAGS = ['MS.Y4.MEA.ME.P11'];
+const CAL_TAGS = ['MS.Y3.MEA.ME.P6', 'MS.Y4.MEA.ME.P11'];
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
 /** Months with 30 or 31 days (February has its own rules and is left out). */
@@ -393,7 +393,7 @@ const calFamilies = [week, next, before];
 
 // ---------------------------------------------------------------- turns-lr: left, right and turns
 
-const TURN_TAGS = ['MS.Y4.MEA.ME.P8'];
+const TURN_TAGS = ['MS.Y3.MEA.ME.P5', 'MS.Y3.GEO.PW.P1'];
 export const ARROWS: readonly [string, string][] = [['⬆️', 'up'], ['➡️', 'right'], ['⬇️', 'down'], ['⬅️', 'left']];
 export const arrowLabel = (i: number) => `${ARROWS[mod(i, 4)][0]} ${ARROWS[mod(i, 4)][1]}`;
 export const TURN_NAMES = ['quarter turn', 'half turn', 'three-quarter turn'] as const;
@@ -509,7 +509,7 @@ const turnFamilies = [arrow, face, twice];
 
 // ---------------------------------------------------------------- symmetry: letters and mirror pictures
 
-const SYM_TAGS = ['MS.Y4.GEO.PW.P1'];
+const SYM_TAGS = ['MS.Y4.GEO.SH.P2', 'MS.Y3.GEO.SR.P1'];
 /** Letters with a line of symmetry straight down the middle, and letters without one (a hard-to-see slant or turn is not a fold). */
 export const FOLD_LETTERS = ['A', 'H', 'I', 'M', 'O', 'T', 'U', 'V', 'W', 'X', 'Y'] as const;
 export const NO_FOLD_LETTERS = ['F', 'G', 'J', 'L', 'N', 'P', 'R', 'S', 'Z'] as const;

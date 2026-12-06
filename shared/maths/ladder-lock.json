@@ -2547,6 +2547,45 @@
    ]
   },
   {
+   "id": "clock-read",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "clock5:read",
+    "clock5:words"
+   ]
+  },
+  {
+   "id": "clock-minute",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "clk4:read"
+   ]
+  },
+  {
+   "id": "time-past-to",
+   "stage": "measurement-geometry",
+   "year": 3,
+   "on": "ladder",
+   "warmUp": false,
+   "untimed": false,
+   "slow": [],
+   "keys": [
+    "pt4:to",
+    "pt4:quarter",
+    "pt4:words"
+   ]
+  },
+  {
    "id": "round-10-100",
    "stage": "rounding",
    "year": null,
@@ -3493,45 +3532,6 @@
     "comp5:quarter",
     "comp5:half",
     "comp5:three"
-   ]
-  },
-  {
-   "id": "clock-read",
-   "stage": "measurement-geometry",
-   "year": 3,
-   "on": "ladder",
-   "warmUp": false,
-   "untimed": false,
-   "slow": [],
-   "keys": [
-    "clock5:read",
-    "clock5:words"
-   ]
-  },
-  {
-   "id": "clock-minute",
-   "stage": "measurement-geometry",
-   "year": 3,
-   "on": "ladder",
-   "warmUp": false,
-   "untimed": false,
-   "slow": [],
-   "keys": [
-    "clk4:read"
-   ]
-  },
-  {
-   "id": "time-past-to",
-   "stage": "measurement-geometry",
-   "year": 3,
-   "on": "ladder",
-   "warmUp": false,
-   "untimed": false,
-   "slow": [],
-   "keys": [
-    "pt4:to",
-    "pt4:quarter",
-    "pt4:words"
    ]
   },
   {

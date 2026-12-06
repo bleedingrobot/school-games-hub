@@ -562,7 +562,7 @@ const storyFamilies = [stAdd, stTake, stThree, stTimes, stShare];
 
 // ---------------------------------------------------------------- tidy-tricks: take 99 or add 98 by tidying to 100
 
-const TIDY_TAGS = ['MS.Y4.NUM.OP.P2'];
+const TIDY_TAGS = ['MS.Y4.NUM.OP.P1', 'MS.Y4.NUM.OP.K1'];
 
 const goodMinus99 = (a: number) => isInt(a, 110, 399);
 const goodPlus98 = (a: number, b: number) => isInt(a, 110, 399) && (b === 98 || b === 99);
