@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-C3cWAN_r.js";import{T as t}from"./registry-E2IPp2p2.js";import{t as n}from"./index-BwqhpJlN.js";var r=e();function i(){return(0,r.jsx)(n,{backend:t})}export{i as PotionPlay};

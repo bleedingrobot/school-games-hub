@@ -55,6 +55,7 @@ dist-preview-starweb/
 dist-preview-bonkers/
 dist-preview-neonjump/
 dist-preview-century/
+dist-preview-potion/
 
 # Server functions are built by "Test and publish" (npm run build:functions); the bundles are not kept in git.
 supabase/functions/*/index.ts

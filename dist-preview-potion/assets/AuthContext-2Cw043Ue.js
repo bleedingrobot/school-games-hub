@@ -1,1 +1,0 @@
-import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{n as t,t as n}from"./jsx-runtime-C3cWAN_r.js";import"./supabase-BnxYaJzH.js";import"./profile-DLM-RCu2.js";var r=e(t(),1);n();var i=(0,r.createContext)(null);function a(){let e=(0,r.useContext)(i);if(!e)throw Error(`useAuth must be used inside AuthProvider`);return e}export{a as n,i as t};

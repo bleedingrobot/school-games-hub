@@ -1,1 +1,0 @@
-import{n as e}from"./help-H6VdewAl.js";function t(t,n=10){let r=n===10?t:t*10/n;return r>=e.good?`most`:r<=e.hard?`tricky`:`some`}export{t};

@@ -1,1 +1,0 @@
-var e=new URL(`century-bow-ClNmjWpt.webp`,import.meta.url).href;export{e as t};

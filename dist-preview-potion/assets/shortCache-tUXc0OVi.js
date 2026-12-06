@@ -1,1 +1,0 @@
-var e=new Map;function t(t,n){let r=Date.now(),i=e.get(t);if(i&&r-i.at<1e4)return i.value;let a=n();return e.set(t,{at:r,value:a}),a.catch(()=>{e.get(t)?.value===a&&e.delete(t)}),a}export{t};

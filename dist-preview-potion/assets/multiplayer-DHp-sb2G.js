@@ -1,1 +1,0 @@
-import{t as e}from"./supabase-BnxYaJzH.js";import"./classSettings-DO88vMSL.js";import"./profile-DLM-RCu2.js";async function t(){let t=Date.now(),{data:n,error:r}=await e.rpc(`server_time`),i=Date.now();return r||typeof n!=`string`?0:Date.parse(n)-(t+i)/2}export{t};

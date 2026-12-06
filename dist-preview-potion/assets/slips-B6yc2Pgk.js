@@ -1,1 +1,0 @@
-function e(e,t){let n=e.map(()=>null),r=0,i=!1;for(let{pick:a}of t){let t=e[r];if(!t)break;a===t.answer?(r++,i=!1):(i||(n[r]=t.kindOf(a)),i=!0)}return n}function t(e,t=3){let n=new Map;for(let t of e)t&&n.set(t,(n.get(t)??0)+1);let r=[...n.entries()].sort((e,t)=>t[1]-e[1]);return!r.length||r[0][1]<t||r[1]&&r[1][1]===r[0][1]?null:r[0][0]}export{t as n,e as t};
