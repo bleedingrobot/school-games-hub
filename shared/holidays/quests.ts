@@ -137,7 +137,7 @@ export const HOLIDAY_QUESTS: readonly HolidayQuest[] = [
     holiday: 'Waitangi Day',
     emoji: '🤝',
     windows: { 2027: { starts: '2027-02-01', ends: '2027-02-14', days: 'Saturday 6 February (holiday Monday 8 February)' } },
-    fact: 'Waitangi Day, 6 February, is New Zealand’s national day. On 6 February 1840, Te Tiriti o Waitangi (the Treaty of Waitangi) was first signed at Waitangi, in the Bay of Islands, by Māori rangatira (chiefs) and the British Crown. It is a day to think about how we live together.',
+    fact: 'Waitangi Day, 6 February, is New Zealand’s national day. On 6 February 1840 about 40 rangatira (chiefs) and William Hobson, for the British Crown, first signed Te Tiriti o Waitangi (the Treaty of Waitangi) at Waitangi in the Bay of Islands. By September more than 500 rangatira had signed, most of them the te reo Māori text, which says some things differently from the English one. It is a day to celebrate, to learn about the Treaty, and to think about how we live together.',
     token: { one: 'harakeke strand', many: 'harakeke strands' },
     meterName: 'school whāriki (woven mat)',
     milestones: [
