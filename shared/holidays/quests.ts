@@ -89,13 +89,13 @@ const GAMES: Record<string, { game: string; measure: string; emoji: string; colo
 };
 
 /** The rewards ladder for a quest of `n` challenges (holiday_rewards in the migration says the same). */
-function ladder(n: number, t: [number, number, number], first: string, frameName: string, legend: string, name: string, extra: { emoji: [string, string, string] }): HolidayReward[] {
+function ladder(n: number, t: [number, number, number], first: string, frameName: string, legend: string, name: string, extra: { emoji: [string, string, string]; pic: string }): HolidayReward[] {
   const [e1, eFrame, eLegend] = extra.emoji;
   const rows: HolidayReward[] = [
     { at: 1, emoji: e1, text: `Title: ${first}` },
-    { at: t[0], emoji: eFrame, text: `${frameName} frame + bronze ${name} trophy` },
-    { at: t[1], emoji: '🥈', text: `Silver ${name} trophy` },
-    { at: n, emoji: eLegend, text: `${legend.toUpperCase()}: title ${legend} and the gold trophy` },
+    { at: t[0], emoji: eFrame, text: `${frameName} frame + ${extra.pic} profile picture + bronze ${name} trophy` },
+    { at: t[1], emoji: '🥈', text: `Silver ${name} trophy + silver ring on your picture` },
+    { at: n, emoji: eLegend, text: `${legend.toUpperCase()}: title ${legend}, the gold trophy and a gold ring` },
   ];
   return rows;
 }
@@ -119,7 +119,7 @@ export const HOLIDAY_QUESTS: readonly HolidayQuest[] = [
       { at: 360, name: 'The grand finale' },
     ],
     challenges: [ch('toonflap', 5), ch('marble', 3), ch('diamond', 3), ch('neonjump', 2), ch('isles', 2), ch('potion', 20)],
-    rewards: ladder(6, [2, 4, 6], 'New Year Spark', 'Fireworks', 'Fireworks Legend', 'New Year', { emoji: ['🎇', '🎆', '🌟'] }),
+    rewards: ladder(6, [2, 4, 6], 'New Year Spark', 'Fireworks', 'Fireworks Legend', 'New Year', { emoji: ['🎇', '🎆', '🌟'], pic: 'New Year Kiwi' }),
     firstTitle: 'ny-spark',
     legendTitle: 'ny-legend',
     legendName: 'Fireworks Legend',
@@ -149,7 +149,7 @@ export const HOLIDAY_QUESTS: readonly HolidayQuest[] = [
       { at: 360, name: 'Woven together' },
     ],
     challenges: [ch('isles', 2), ch('marble', 3), ch('toonflap', 5), ch('diamond', 3), ch('potion', 20), ch('neonjump', 2)],
-    rewards: ladder(6, [2, 4, 6], 'Team Player', 'Harakeke', 'Kotahitanga Champion', 'Waitangi Day', { emoji: ['🤝', '🌿', '🌟'] }),
+    rewards: ladder(6, [2, 4, 6], 'Team Player', 'Harakeke', 'Kotahitanga Champion', 'Waitangi Day', { emoji: ['🤝', '🌿', '🌟'], pic: 'Tūī' }),
     firstTitle: 'waitangi-team',
     legendTitle: 'waitangi-legend',
     legendName: 'Kotahitanga Champion',
@@ -178,7 +178,7 @@ export const HOLIDAY_QUESTS: readonly HolidayQuest[] = [
       { at: 480, name: 'The golden egg' },
     ],
     challenges: [ch('toonflap', 5), ch('goblinstorm', 3), ch('archery', 2), ch('diamond', 3), ch('neonjump', 2), ch('marble', 3), ch('potion', 20), ch('isles', 2)],
-    rewards: ladder(8, [3, 5, 8], 'Egg Hunter', 'Easter Egg', 'Golden Egg Legend', 'Easter', { emoji: ['🥚', '🐣', '🐰'] }),
+    rewards: ladder(8, [3, 5, 8], 'Egg Hunter', 'Easter Egg', 'Golden Egg Legend', 'Easter', { emoji: ['🥚', '🐣', '🐰'], pic: 'Easter Bunny' }),
     firstTitle: 'easter-hunter',
     legendTitle: 'easter-legend',
     legendName: 'Golden Egg Legend',
@@ -209,7 +209,7 @@ export const HOLIDAY_QUESTS: readonly HolidayQuest[] = [
       { at: 360, name: 'We will remember them' },
     ],
     challenges: [ch('toonflap', 5), ch('marble', 3), ch('diamond', 3), ch('neonjump', 2), ch('potion', 20), ch('isles', 2)],
-    rewards: ladder(6, [2, 4, 6], 'Poppy Planter', 'Red Poppy', 'Poppy Keeper', 'ANZAC Day', { emoji: ['🕊️', '🎗️', '🕯️'] }),
+    rewards: ladder(6, [2, 4, 6], 'Poppy Planter', 'Red Poppy', 'Poppy Keeper', 'ANZAC Day', { emoji: ['🕊️', '🎗️', '🕯️'], pic: 'Dawn Poppy' }),
     firstTitle: 'anzac-planter',
     legendTitle: 'anzac-keeper',
     legendName: 'Poppy Keeper',
@@ -239,7 +239,7 @@ export const HOLIDAY_QUESTS: readonly HolidayQuest[] = [
       { at: 360, name: 'The great diamond' },
     ],
     challenges: [ch('archery', 2), ch('dragon-maths', 2), ch('goblinstorm', 3), ch('bonkers', 1), ch('diamond', 3), ch('potion', 20)],
-    rewards: ladder(6, [2, 4, 6], 'Royal Helper', 'Royal Crown', 'Crown Champion', 'King’s Birthday', { emoji: ['🛡️', '👑', '🏰'] }),
+    rewards: ladder(6, [2, 4, 6], 'Royal Helper', 'Royal Crown', 'Crown Champion', 'King’s Birthday', { emoji: ['🛡️', '👑', '🏰'], pic: 'Royal Corgi' }),
     firstTitle: 'kings-helper',
     legendTitle: 'kings-legend',
     legendName: 'Crown Champion',
@@ -281,7 +281,7 @@ export const HOLIDAY_QUESTS: readonly HolidayQuest[] = [
       ch('archery', 2, { name: 'Ururangi', about: 'the winds' }),
       ch('dragon-maths', 2, { name: 'Hiwa-i-te-rangi', about: 'wishes and dreams for the year ahead' }),
     ],
-    rewards: ladder(9, [3, 6, 9], 'Star Gazer', 'Matariki Stars', 'Nine Stars Navigator', 'Matariki', { emoji: ['🔭', '✨', '🌟'] }),
+    rewards: ladder(9, [3, 6, 9], 'Star Gazer', 'Matariki Stars', 'Nine Stars Navigator', 'Matariki', { emoji: ['🔭', '✨', '🌟'], pic: 'Matariki at Dawn' }),
     firstTitle: 'matariki-gazer',
     legendTitle: 'matariki-legend',
     legendName: 'Nine Stars Navigator',
@@ -310,7 +310,7 @@ export const HOLIDAY_QUESTS: readonly HolidayQuest[] = [
       { at: 480, name: 'Garden party' },
     ],
     challenges: [ch('toonflap', 5), ch('goblinstorm', 3), ch('diamond', 3), ch('neonjump', 2), ch('marble', 3), ch('potion', 20), ch('isles', 2), ch('bonkers', 1)],
-    rewards: ladder(8, [3, 5, 8], 'Busy Builder', 'Tool Belt', 'Eight Hour Hero', 'Labour Day', { emoji: ['🔨', '🧰', '🏡'] }),
+    rewards: ladder(8, [3, 5, 8], 'Busy Builder', 'Tool Belt', 'Eight Hour Hero', 'Labour Day', { emoji: ['🔨', '🧰', '🏡'], pic: 'Builder Kea' }),
     firstTitle: 'labour-builder',
     legendTitle: 'labour-legend',
     legendName: 'Eight Hour Hero',

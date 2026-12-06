@@ -121,7 +121,7 @@ export function XmasCard({ me, data }: { me: string; data: MyXmas }) {
             </ol>
             {won > 0 && (
               <p className="xmas__wear">
-                Wear your Christmas titles and frames: <Link to="/profile#rewards">My rewards</Link>
+                Wear your Christmas titles, frames and picture: <Link to="/profile#rewards">My rewards</Link>
               </p>
             )}
           </div>
