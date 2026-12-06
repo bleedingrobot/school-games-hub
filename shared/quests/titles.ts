@@ -116,7 +116,7 @@ export const SPECIAL_TITLES: readonly HeroTitle[] = [
   { id: 'kings-helper', name: 'Royal Helper', emoji: '🛡️', special: true, how: 'Win 1 jewel in the King’s Birthday quest.' },
   { id: 'kings-legend', name: 'Crown Champion', emoji: '👑', special: true, how: 'Win all 6 jewels in the King’s Birthday quest.' },
   { id: 'matariki-gazer', name: 'Star Gazer', emoji: '🔭', special: true, how: 'Light 1 star in the Matariki quest.' },
-  { id: 'matariki-legend', name: 'Matariki Star', emoji: '🌟', special: true, how: 'Light all 9 stars in the Matariki quest.' },
+  { id: 'matariki-legend', name: 'Nine Stars Navigator', emoji: '🌟', special: true, how: 'Light all 9 stars in the Matariki quest.' },
   { id: 'labour-builder', name: 'Busy Builder', emoji: '🔨', special: true, how: 'Finish 1 Labour Day challenge.' },
   { id: 'labour-legend', name: 'Eight Hour Hero', emoji: '🏡', special: true, how: 'Finish all 8 Labour Day challenges.' },
 ];
