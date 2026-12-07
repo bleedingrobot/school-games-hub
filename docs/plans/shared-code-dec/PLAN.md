@@ -54,8 +54,11 @@ play screen, the one-off teacher pages.
   Drop, Star Trader, Archery). The ~25 older data files whose blocks differ (queues, retries, Response objects) are left.
   Guide note: a new server function's entry.ts imports `admin` (and `rpcCaller`) from `../_shared/admin`, and its browser
   side calls `askGameFunction`; never copy the fetch block.
-- 6: waits for T4 (the 11 old teacher_<game>_class functions dropped, James's OK after 7 Dec 2026).
-- 8: PR open. docs/game-guide/ now sends new games to every shared piece above (README Never list and steps 7, 13, 14,
+- 6: not done, on purpose (7 Dec 2026 NZ). T4 went live first (PR #1260 dropped the 11 old teacher_<game>_class functions).
+  A closer look at the junior games' database functions found that of the 12 kinds (`_start`, `_finish`, `_counts`, …) only
+  `_last_played` and `_players_list` are true copies, and they are tiny hooks; the rest differ per game. Merging them gains
+  almost nothing and would change live code, so the clean-up ends here.
+- 8: LIVE 4 Dec 2026 NZ (PR #1190). docs/game-guide/ now sends new games to every shared piece above (README Never list and steps 7, 13, 14,
   15; 1-design question 3; 3-files "Reuse, don't copy" and a new "Junior teacher parts" section; 5-server "Who is
   playing", "The server connection", "Class settings on the server"; 6-art picture sizes; the migration and go-live
   templates). Also fixed: 3-files still said GitHub goes through the MCP tools (now `gh api` REST only).
