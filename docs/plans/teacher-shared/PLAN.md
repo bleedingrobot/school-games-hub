@@ -51,4 +51,4 @@ panel instead of 11 page files.
   summary for every slip kind, before and after: the HTML is identical.
 - T3b: the other nine moved the same way; all 11 src/pages/Teacher<junior game>.tsx files are gone. Same before/after
   HTML check for all 11 games: identical.
-- T4 not started: after a week with no calls to the 11 old teacher_<game>_class functions (from ~7 Dec 2026), ask James.
+- T4 LIVE 7 Dec 2026 NZ: no calls in the API logs 30 Nov-7 Dec, no callers in code or the database; James OK'd on a card. Migration 20261207160847 drops the 11 old teacher_<game>_class functions; teacher_junior_classes.test.sql now checks the numbers themselves.
