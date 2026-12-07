@@ -1,9 +1,10 @@
--- teacher_junior_classes (migration 20261130081530): one answer with every junior game's class numbers, the same as each
--- game's own teacher_<game>_class (docs/plans/teacher-shared/PLAN.md, stage T1).
+-- teacher_junior_classes (migration 20261130081530): one answer with every junior game's class numbers (docs/plans/
+-- teacher-shared/PLAN.md, stage T1). It was checked against each game's old teacher_<game>_class until those were dropped
+-- (stage T4, 7 Dec 2026); the numbers below are what they gave.
 -- Run on a throw-away copy: scripts/scratch-db.sh junior, then scripts/scratch-test.sh junior supabase/tests/database/teacher_junior_classes.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -36,18 +37,17 @@ insert into public.robin_progress (player, days_done) values (pg_temp.id('0a'), 
 insert into public.beanstalk_progress (player, days_done) values (pg_temp.id('0a'), 101), (pg_temp.id('0b'), 130);
 
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'eve@douglaspark.school.nz');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'weka', public.teacher_weka_class(current_setting('test.cls')::uuid), 'weka: the same answer as teacher_weka_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'tui', public.teacher_tui_class(current_setting('test.cls')::uuid), 'tui: the same answer as teacher_tui_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'pipi', public.teacher_pipi_class(current_setting('test.cls')::uuid), 'pipi: the same answer as teacher_pipi_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'korora', public.teacher_korora_class(current_setting('test.cls')::uuid), 'korora: the same answer as teacher_korora_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'hop', public.teacher_hop_class(current_setting('test.cls')::uuid), 'hop: the same answer as teacher_hop_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'lizard', public.teacher_lizard_class(current_setting('test.cls')::uuid), 'lizard: the same answer as teacher_lizard_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'parrot', public.teacher_parrot_class(current_setting('test.cls')::uuid), 'parrot: the same answer as teacher_parrot_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'pigeon', public.teacher_pigeon_class(current_setting('test.cls')::uuid), 'pigeon: the same answer as teacher_pigeon_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'swamphen', public.teacher_swamphen_class(current_setting('test.cls')::uuid), 'swamphen: the same answer as teacher_swamphen_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'robin', public.teacher_robin_class(current_setting('test.cls')::uuid), 'robin: the same answer as teacher_robin_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'beanstalk', public.teacher_beanstalk_class(current_setting('test.cls')::uuid), 'beanstalk: the same answer as teacher_beanstalk_class');
-select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'weka', '{"players": 2, "baskets": 1}'::jsonb, '... and the numbers are real ones (two players, one basket)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'weka', '{"players": 2, "baskets": 1}'::jsonb, 'weka: two players, 1 baskets (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'tui', '{"players": 2, "nests": 1}'::jsonb, 'tui: two players, 1 nests (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'pipi', '{"players": 2, "pearls": 1}'::jsonb, 'pipi: two players, 1 pearls (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'korora', '{"players": 2, "fish": 2}'::jsonb, 'korora: two players, 2 fish (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'hop', '{"players": 2, "jars": 2}'::jsonb, 'hop: two players, 2 jars (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'lizard', '{"players": 2, "prizes": 4}'::jsonb, 'lizard: two players, 4 prizes (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'parrot', '{"players": 2, "bells": 4}'::jsonb, 'parrot: two players, 4 bells (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'pigeon', '{"players": 2, "prizes": 5}'::jsonb, 'pigeon: two players, 5 prizes (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'swamphen', '{"players": 2, "prizes": 5}'::jsonb, 'swamphen: two players, 5 prizes (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'robin', '{"players": 2, "feasts": 6}'::jsonb, 'robin: two players, 6 feasts (whole 30-day runs added up)');
+select is(public.teacher_junior_classes(current_setting('test.cls')::uuid) -> 'beanstalk', '{"players": 2, "eggs": 7}'::jsonb, 'beanstalk: two players, 7 eggs (whole 30-day runs added up)');
 select throws_ok($$ select public.teacher_junior_classes(null) $$, '42501', null, 'no class, no answer');
 
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
