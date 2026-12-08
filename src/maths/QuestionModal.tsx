@@ -205,6 +205,20 @@ function patSentences(parts: readonly string[]): string[] | null {
   return changed ? out : null;
 }
 
+/**
+ * Equal rows typed in any game (Swamp Hen's Reed Rows skills): "Plant 4 rows of 6" is "Plant 4 rows of 6. How many
+ * shoots? ?", "Share 24 into 4 rows" is "Share 24 shoots into 4 equal rows. How many in each row? ?".
+ */
+function rowSentences(p: readonly string[]): string[] | null {
+  const at = p[0] === 'Which' && p[1] === 'is' ? 2 : 1;
+  const num = (t: string | undefined) => t !== undefined && /^\d+$/.test(t);
+  if (p[0] === 'Share' && p.length === 5 && num(p[1]) && p[2] === 'into' && num(p[3]) && p[4] === 'rows') return [`Share ${p[1]} shoots into ${p[3]} equal rows.`, 'How many in each row?', '?'];
+  if (!['Plant', 'Turn', 'Which', 'Cut'].includes(p[0]) || p.length !== at + 4 || !num(p[at]) || p[at + 1] !== 'rows' || p[at + 2] !== 'of' || !num(p[at + 3])) return null;
+  const rows = `${p[at]} rows of ${p[at + 3]}`;
+  const line = p[0] === 'Plant' ? `Plant ${rows}.` : p[0] === 'Turn' ? `Turn ${rows} round.` : p[0] === 'Cut' ? `Cut ${rows} into parts you know.` : `${rows[0].toUpperCase()}${rows.slice(1)}.`;
+  return [line, 'How many shoots?', '?'];
+}
+
 /** A real word in the question line ("Double", "Half of", "less than"), not algebra (3a) or a unit (cm). */
 const SENTENCE_WORD = /^[A-Za-z][a-z]{2,}( [a-z]+)*$/;
 
@@ -214,6 +228,8 @@ const SENTENCE_WORD = /^[A-Za-z][a-z]{2,}( [a-z]+)*$/;
  * what is drawn changes: marking, Help me and Hear it still use the question's own parts.
  */
 export function friendlyParts(parts: readonly string[]): string[] {
+  const rows = rowSentences(parts);
+  if (rows) return rows;
   const pat = patSentences(parts);
   if (pat) return pat;
   const n = parts.length;

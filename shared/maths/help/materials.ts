@@ -40,7 +40,7 @@ function countAlong(b: Blocks): string {
   return out.length > 12 ? [...out.slice(0, 3), '…', ...out.slice(-3)].join(', ') : out.join(', ');
 }
 
-const blockKey = 'Each flat is 100, each rod is 10, each little cube is 1.';
+const blockKey = 'Flats are hundreds, rods are tens and little cubes are ones.';
 const blockKeyTens = 'Each rod is 1 ten. Each little cube is 1 one.';
 
 // ---------- Base 10 blocks ----------
