@@ -21,8 +21,9 @@ function seeded(seed: number) {
 /** One key per question type: the times tables and early facts by their kind, other skills key by key. */
 export function sampleKeys(): string[] {
   const out: string[] = [];
+  // Skills beside the ladder (inAuto: false) too: any game asks them typed when a teacher picks the skill (9 Dec 2026).
   for (const skill of LADDER) {
-    if (skill.inAuto === false) continue;
+    if (!skill.built) continue;
     out.push(...skill.keys);
   }
   return out;

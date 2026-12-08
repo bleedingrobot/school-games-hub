@@ -67,6 +67,10 @@ describe('question box', () => {
     expect([['The 5th is a Wednesday', 'The 12th is a', '?'], ['A book costs 80c', 'You pay $1', 'Change', '=', '?'], ['🐶🐱🐱', 'dogs', '=', '?'], ['100 beads, 30 showing', '=', '?'], ['Cubes in all', '=', '?'], ['The day after', 'Tuesday', 'is', '?'], ['2', 'tens', '=', '?']].map((p) => friendlyParts(p).join(' '))).toEqual(
       ['The 5th is a Wednesday. The 12th is a ?', 'A book costs 80c. You pay $1. Your change is ?', '🐶🐱🐱 Dogs: ?', '30 showing. Covered: ?', 'Cubes in all: ?', 'The day after Tuesday is ?', '2 tens is ?'],
     );
+    // Equal rows typed in any game (9 Dec 2026): a question with a gap, not just "Plant 4 rows of 6".
+    expect([['Plant', '4', 'rows', 'of', '6'], ['Which', 'is', '3', 'rows', 'of', '5'], ['Share', '24', 'into', '4', 'rows']].map((p) => friendlyParts(p).join(' '))).toEqual(
+      ['Plant 4 rows of 6. How many shoots? ?', '3 rows of 5. How many shoots? ?', 'Share 24 shoots into 4 equal rows. How many in each row? ?'],
+    );
     // Every ladder question, every year (James, 5 Dec 2026: "All questions should be kid friendly not just 1-3"): no shown line
     // ends in a word label "= ?" ("Biggest = ?", "Change = ?"). Choices that run out of a phone's buttons: `npm run ladder:shots`.
     const random = seededRandom('friendly');

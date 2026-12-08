@@ -3,6 +3,7 @@
  * card. Helpers are grouped by topic, one file each.
  */
 import { ALGEBRA_HELPERS } from './algebra';
+import { BESIDE_HELPERS } from './beside';
 import { BASIC_HELPERS, countingCard } from './basic';
 import { FRACTIONS_HELPERS } from './fractions';
 import { MEASURE_HELPERS } from './measure';
@@ -24,7 +25,7 @@ import type { HelpCard, HelpContext, HelpQuestion, Helper } from './types';
 export type { HelpCard, HelpContext, HelpQuestion } from './types';
 
 /** Most specific first: the topic files' own question types before the plain sums and patterns of the basic facts. */
-const HELPERS: Helper[] = [...PAT_NUMBER_HELPERS, ...PAT_FACTS_HELPERS, ...PAT_PICTURE_HELPERS, ...PAT_DATA_HELPERS, ...YEAR1_HELPERS, ...YEAR3_FIRST_HELPERS, ...Y2_HELPERS, ...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS, ...YEAR3_HELPERS, ...Y2_LATE_HELPERS];
+const HELPERS: Helper[] = [...BESIDE_HELPERS, ...PAT_NUMBER_HELPERS, ...PAT_FACTS_HELPERS, ...PAT_PICTURE_HELPERS, ...PAT_DATA_HELPERS, ...YEAR1_HELPERS, ...YEAR3_FIRST_HELPERS, ...Y2_HELPERS, ...MEASURE_HELPERS, ...ALGEBRA_HELPERS, ...FRACTIONS_HELPERS, ...NUMBER_HELPERS, ...BASIC_HELPERS, ...YEAR3_HELPERS, ...Y2_LATE_HELPERS];
 
 /** A last step that is already a question ("Which name fits 130°?") needs no second "?" after it. */
 /** "1 tenths" is "1 tenth", "1 hundreds" is "1 hundred" (Years 4-6 review, 5 Dec 2026): one of a place is said singular. */

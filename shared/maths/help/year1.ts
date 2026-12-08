@@ -45,6 +45,8 @@ const repeating: Helper = (q) => {
   if (a === '?' || b === '?' || c === '?' || new Set([a, b, c]).size !== 3) return null;
   const at = items.indexOf('?');
   const unit = [a, b, c];
+  // Only a part of three: "■ ● ▲ ● ■ ..." repeats in fours, so the Year 2 pattern card reads it.
+  if (items.some((t, i) => t !== '?' && t !== unit[i % 3])) return null;
   return withShow(card(
     'pattern',
     'Find the part that repeats',
