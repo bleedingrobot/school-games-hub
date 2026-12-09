@@ -865,21 +865,24 @@ function LevelPic({ m }: { m: Extract<Material, { kind: 'level' }> }) {
   const cw = Math.max(s + 18, 34);
   const top = 10;
   const base = top + Math.max(...m.values) * s;
+  const mean = m.values.reduce((a, b) => a + b, 0) / m.values.length;
   const nodes: ReactNode[] = [];
   m.values.forEach((v, i) => {
     const x = 10 + i * cw + (cw - s) / 2;
     const colour = COUNTER_COLOURS[i % COUNTER_COLOURS.length];
-    // No line or dashed cubes at the mean: that would show the answer. The pupil moves the cubes.
     for (let k = 0; k < v; k++) {
-      nodes.push(<rect key={`${i}-${k}`} x={x} y={base - (k + 1) * s} width={s} height={s} fill={colour} stroke={colour} strokeWidth={0.8} />);
+      const spare = k >= mean;
+      nodes.push(<rect key={`${i}-${k}`} x={x} y={base - (k + 1) * s} width={s} height={s} fill={spare ? '#fff' : colour} stroke={colour} strokeWidth={spare ? 1.6 : 0.8} strokeDasharray={spare ? '2 2' : undefined} />);
     }
     nodes.push(<T key={`v${i}`} x={x + s / 2} y={base + 18} size={14}>{v}</T>);
   });
-  const W = 20 + m.values.length * cw + 84;
+  const lineY = base - mean * s;
+  const W = 20 + m.values.length * cw + 64;
   return (
-    <Mat w={W} h={base + 26} max={300} label={`Cube towers ${m.values.join(', ')} tall; cubes move from the tall towers to the short towers to make them all the same height`}>
+    <Mat w={W} h={base + 26} max={300} label={`Cube towers ${m.values.join(', ')} tall; the cubes above the dashed line move to the short towers to make them all the same`}>
       {nodes}
-      <T x={W - 80} y={top + 10} size={12} anchor="start" fill={RED}>same height?</T>
+      <path d={`M6 ${lineY}H${W - 66}`} stroke={RED} strokeWidth={2} strokeDasharray="6 4" />
+      <T x={W - 62} y={lineY + 4} size={12} anchor="start" fill={RED}>same?</T>
     </Mat>
   );
 }
