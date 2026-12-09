@@ -21,7 +21,7 @@ import type { AnswerResult, Question } from '../../shared/maths/skillPack';
 import { AngleNames, Figure } from './Figure';
 import { isFigure } from '../../shared/maths/figure';
 import { NumberPad } from './NumberPad';
-import { choiceForKey, useQuestionKeys } from './questionKeys';
+import { choiceForKey, typeChoice, typedForm, useQuestionKeys } from './questionKeys';
 import { ladderQuestionShown, noteLadderAnswer } from './ladderWatch';
 import { countAnswer, helpCancelled, helpKnownFacts, helpOpened, helpShown, noteQuestion, questionOpened, spendSkip, spotFromTitle, STREAK_FROM, useSkipRule } from './questionLog';
 import { ScribblePad } from './ScribblePad';
@@ -688,6 +688,11 @@ export function QuestionModal({
   helpMe?: boolean;
 }) {
   const [typed, setTyped] = useState('');
+  // Typing a number choice ("12.5"), not its place (typeChoice in questionKeys.ts).
+  const [choiceTyped, setChoiceTyped] = useState('');
+  const choicePause = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(choicePause.current), []);
+  const choiceLabelsTyped = question.choices ? (question.choiceLabels ?? question.choices.map((c) => choiceShown(question.parts, c))) : [];
   const [result, setResult] = useState<MarkedAnswer | null>(null);
   const [checking, setChecking] = useState(false);
   const [trouble, setTrouble] = useState('');
@@ -937,11 +942,36 @@ export function QuestionModal({
     }
     if (result || checking) return false;
     if (question.choices) {
+      const choices = question.choices;
       if (e.repeat) return false;
-      const choice = choiceForKey(e.key, question.choices);
-      if (choice === undefined || hint?.remove.includes(choice)) return false;
-      submit(choice);
-      return true;
+      const pickAt = (i: number | undefined) => {
+        const choice = i === undefined ? undefined : choices[i];
+        if (choice === undefined || hint?.remove.includes(choice)) return false;
+        submit(choice);
+        return true;
+      };
+      if (e.key === 'Backspace' && choiceTyped) {
+        setChoiceTyped((t) => t.slice(0, -1));
+        return true;
+      }
+      if (e.key === 'Enter' && choiceTyped) {
+        const at = choiceLabelsTyped.findIndex((l) => typedForm(l) === choiceTyped);
+        setChoiceTyped('');
+        return at >= 0 ? pickAt(at) : true;
+      }
+      if (!/^[0-9.-]$/.test(e.key)) return pickAt(choiceForKey(e.key, choices) === undefined ? undefined : Number(e.key) - 1);
+      const typedNow = typeChoice(choiceTyped, e.key, choiceLabelsTyped);
+      setChoiceTyped(typedNow.buffer);
+      window.clearTimeout(choicePause.current);
+      if (typedNow.pick !== undefined) return pickAt(typedNow.pick);
+      if (typedNow.onPause !== undefined) {
+        const at = typedNow.onPause;
+        choicePause.current = window.setTimeout(() => {
+          setChoiceTyped('');
+          pickAt(at);
+        }, 1200);
+      }
+      return typedNow.buffer !== '' || typedNow.pick !== undefined;
     }
     if (/^[0-9.]$/.test(e.key)) addDigit(e.key);
     else if (e.key === 'Backspace') back();
@@ -1199,7 +1229,7 @@ export function QuestionModal({
               <button
                 key={choice}
                 type="button"
-                className="question__choice"
+                className={`question__choice${choiceTyped && typedForm(choiceLabelsTyped[i])?.startsWith(choiceTyped) ? ' question__choice--typing' : ''}`}
                 aria-label={question.choiceLabels ? spokenLabel(question.choiceLabels[i]) : undefined}
                 disabled={!!result || checking || hint?.remove.includes(choice)}
                 data-answer={result && choice === (result.answer ?? question.answer) ? true : undefined}

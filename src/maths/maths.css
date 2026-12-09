@@ -1296,3 +1296,9 @@
 
 /* Answer key numbers are for keyboards: hidden on touch screens (PhoneKit marks the page is-touch). */
 html.is-touch .question__choice-key { display: none; }
+
+/* A number choice being typed ("12.5"): the choices it could still be light up (typeChoice in questionKeys.ts). */
+.question__choice--typing {
+  outline: 3px solid #f5b301;
+  outline-offset: 2px;
+}
