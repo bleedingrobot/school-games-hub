@@ -206,7 +206,7 @@ function DotRows({ rows, fives }: { rows: number[]; fives?: boolean }) {
   );
 }
 
-function Track({ cells, arcs }: { cells: string[]; arcs?: '+' | '−' }) {
+function Track({ cells, arcs }: { cells: string[]; arcs?: '+' | '−' | '×' }) {
   const cw = Math.max(36, ...cells.map((c) => textW(c, 9.5) + 14));
   const perRow = cells.length > 10 ? Math.ceil(cells.length / 2) : cells.length;
   const lines = Math.ceil(cells.length / perRow);

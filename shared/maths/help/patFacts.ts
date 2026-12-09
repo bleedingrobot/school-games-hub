@@ -89,12 +89,28 @@ const balanceSides: Helper = (q) => {
     const total = a + b;
     const known = p[4] === '?' ? Number(p[6]) : Number(p[4]);
     const answer = total - known;
-    return card(
+    const known10 = card(
       'balance',
       'Work out the side you know',
       [`The left side is the side you know: ${a} + ${b} = ${total}.`, `Both sides must be the same, so the other side is ${total} too.`, `${p[4] === '?' ? `? + ${known}` : `${known} + ?`} = ${total}, so ${total} − ${known} = ?`],
       [`${a} + ${b} = ${total}.`, `${total} − ${known} = ${answer}.`, answerLine(answer)],
     );
+    // "7 + 7 = 10 + ?": make a ten with one number, and see what is left of the other.
+    const big = Math.max(a, b);
+    const small = Math.min(a, b);
+    const need = 10 - big;
+    if (p[4] === '10' && p[6] === '?' && need > 0 && need < small) {
+      return {
+        ...card(
+          'balance-ten',
+          'Make a ten first',
+          [`${big} needs ${need} more to make 10.`, `Take ${need} from the ${small}: ${big} + ${need} = 10.`, `How much of the ${small} is left? ${small} − ${need} = ?`],
+          [`${big} + ${need} = 10, and ${small} − ${need} = ${small - need} is left.`, `So ${a} + ${b} = 10 + ${small - need}.`, answerLine(small - need)],
+        ),
+        also: known10,
+      };
+    }
+    return known10;
   }
   if (p.includes('?') && p.length === 5 && /find/.test(text(q)) && q.choiceLabels) {
     const nums = p.filter((x) => /^\d+$/.test(x)).map(Number);
@@ -107,7 +123,7 @@ const balanceSides: Helper = (q) => {
       takes
         ? [`Something take away ${a} makes ${t}.`, `To go back to the start, undo the take away: add the ${a} back.`, `Which choice starts at ${t} and puts ${a} back?`]
         : [`${a} and something make ${t}.`, `To find the something, undo the add: take the ${a} away from the ${t}.`, `Which choice starts at ${t} and takes ${a} away?`],
-      [takes ? `Undo take away by adding: ${t} + ${a}.` : `Undo add by taking away: ${t} − ${a}.`, right + '.', answerLine(right)],
+      [takes ? `Undo taking away by adding: ${t} + ${a}.` : `Undo adding by taking away: ${t} − ${a}.`, right + '.', answerLine(right)],
     );
   }
   return null;
@@ -125,20 +141,26 @@ const multiples: Helper = (q) => {
   const rightN = num(right)!;
   const k = Math.floor(rightN / n);
   const first = list.slice(0, 4).join(', ');
+  // The 6 to 9 tables: a times fact first (counting in 7s up to 42 is slow), counting as the second way in.
+  const fact = (kind: string, last: string, show: string[]) => card(kind, 'Use a times fact', [`A number in the ${n} times table is a times fact: some number × ${n}.`, `Use facts you know, like 5 × ${n} and 10 × ${n}, then add or take away lots of ${n}.`, last], show);
   if (m[1]) {
-    return card(
+    const counting = card(
       'multiples-not',
       `Count in ${n}s`,
       [`Three choices are in the ${n} times table. One is not.`, `Count in ${n}s: ${first} ...`, `Which choice can you not land on counting in ${n}s?`],
       [`The ${n} times table: ${list.join(', ')}.`, `${right} is between ${n * k} and ${n * (k + 1)}, so it is not in the ${n} times table.`, answerLine(right)],
     );
+    if (n < 6) return counting;
+    return { ...fact('multiples-not', `Three choices are a number × ${n}. Which choice is not?`, [`The ${n} times table: ${list.join(', ')}.`, `${right} is between ${n * k} and ${n * (k + 1)}, so it is not a times fact for ${n}.`, answerLine(right)]), also: counting };
   }
-  return card(
+  const counting = card(
     'multiples-in',
     `Count in ${n}s`,
     [`The ${n} times table goes ${first} ...`, `Choices just next to a ${n}s number are close, but they are not in the table.`, `Which choice can you land on counting in ${n}s?`],
     [`The ${n} times table: ${list.join(', ')}.`, `${k} × ${n} = ${rightN}, so ${right} is in it.`, answerLine(right)],
   );
+  if (n < 6) return counting;
+  return { ...fact('multiples-in', `Which choice is a number × ${n}?`, [`${k} × ${n} = ${rightN}, so ${right} is in the ${n} times table.`, answerLine(right)]), also: counting };
 };
 
 /** A fact you know: double it, or one group more or less. */

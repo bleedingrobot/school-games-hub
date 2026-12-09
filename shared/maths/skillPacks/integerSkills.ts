@@ -253,7 +253,7 @@ const compareDec = oneKey(
       'picked the one nearest zero': signedText(-(w - 0.5)),
       'ignored the minus sign': signedText(w + 0.5),
     };
-    const made = pick({ parts: ['Smallest', '=', '?'], spoken: `Which is the smallest of these numbers below zero?`, fact: `${signedText(right)} is the smallest` }, signedText(right), named, { slot, salt });
+    const made = pick({ parts: ['Smallest', '=', '?'], spoken: `Which is the smallest of these numbers?`, fact: `${signedText(right)} is the smallest` }, signedText(right), named, { slot, salt });
     return made ? { ...made, prompt: 'Which is the smallest?' } : null;
   },
 );

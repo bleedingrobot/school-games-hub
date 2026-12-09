@@ -42,8 +42,10 @@ const addThree: Helper = (q) => {
 const tensOnesSum: Helper = (q) => {
   const p = q.parts;
   if (p.length !== 5 || (p[1] !== '+' && p[1] !== '−') || p[3] !== '=' || p[4] !== '?') return null;
-  const n = whole(p[0]);
-  const k = whole(p[2]);
+  // 10 + 16 is 16 + 10: the ten is the one that is added.
+  const swap = p[1] === '+' && whole(p[0]) === 10 && (whole(p[2]) ?? 0) > 10 && (whole(p[2]) ?? 0) < 20;
+  const n = swap ? whole(p[2]) : whole(p[0]);
+  const k = swap ? 10 : whole(p[2]);
   if (n === null || k === null || (n < 20 && k < 10) || n < 11 || n > 99 || n % 10 === 0 || k < 1 || k > 50) return null;
   const add = p[1] === '+';
   const t = Math.floor(n / 10);
@@ -179,25 +181,38 @@ const biggestSmallest: Helper = (q) => {
   const lens = [...new Set(labels.map((l) => tidyLabel(l).length))].sort((x, y) => y - x);
   const byLen = lens.map((n) => ({ n, items: labels.filter((l) => tidyLabel(l).length === n) }));
   const digits = (n: number) => `${n} digit${n === 1 ? '' : 's'}`;
-  const first = byLen.length === 1
+  const counts = byLen.length === 1
     ? `${listOf(labels)} all have ${digits(lens[0])}.`
     : `${byLen.map(({ n, items }) => `${listOf(items)} ${items.length === 1 ? 'has' : 'have'} ${digits(n)}`).join('; ')}.`;
+  // The digit counts give away which number wins, so the card asks and Show me says.
+  const first = byLen.length === 1 ? counts : 'Count the digits in each number.';
   const edge = big ? byLen[0] : byLen[byLen.length - 1];
   const second =
     byLen.length === 1
       ? 'They all have the same number of digits, so compare them digit by digit from the left.'
       : edge.items.length === 1
-        ? `The number with the ${big ? 'most' : 'fewest'} digits is the ${word}.`
-        : `Only ${listOf(edge.items)} could be the ${word}: they have the ${big ? 'most' : 'fewest'} digits. Compare them digit by digit from the left.`;
+        ? `Which one has the ${big ? 'most' : 'fewest'} digits?`
+        : `Which numbers have the ${big ? 'most' : 'fewest'} digits? Only those could be the ${word}. Compare them digit by digit from the left.`;
   const answerNum = big ? Math.max(...(nums as number[])) : Math.min(...(nums as number[]));
   const answer = labels[(nums as number[]).indexOf(answerNum)];
-  const showLines: string[] = [];
+  const showLines: string[] = byLen.length > 1 ? [counts] : [];
   if (byLen.length > 1 && edge.items.length === 1) showLines.push(`${answer} has the ${big ? 'most' : 'fewest'} digits.`);
   else {
-    const strs = edge.items.map(tidyLabel);
-    const at = [...strs[0]].findIndex((_, i) => strs.some((s) => s[i] !== strs[0][i]));
-    const place = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'][strs[0].length - 1 - at] ?? 'digits';
-    if (at >= 0) showLines.push(`${listOf(edge.items)} ${edge.items.length === 1 ? 'has' : 'have'} the same digits until the ${place}.`, `${answer} has the ${big ? 'most' : 'fewest'} ${place}.`);
+    const names = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'];
+    let left = edge.items.map((l) => ({ l, s: tidyLabel(l) }));
+    let from = 0;
+    while (left.length > 1) {
+      const at = [...left[0].s].findIndex((_, i) => i >= from && left.some((x) => x.s[i] !== left[0].s[i]));
+      if (at < 0) break;
+      const place = names[left[0].s.length - 1 - at] ?? 'digits';
+      const bestDigit = (big ? Math.max : Math.min)(...left.map((x) => Number(x.s[at])));
+      const keep = left.filter((x) => Number(x.s[at]) === bestDigit);
+      const same = from === 0 ? 'the same digits until the' : 'the same digits again until the';
+      showLines.push(`${listOf(left.map((x) => x.l))} have ${same} ${place}.`);
+      showLines.push(keep.length === 1 ? `${keep[0].l} has the ${big ? 'most' : 'fewest'} ${place}.` : `${listOf(keep.map((x) => x.l))} tie for the ${big ? 'most' : 'fewest'} ${place}, so look at the next place.`);
+      left = keep;
+      from = at + 1;
+    }
   }
   return withShow(card('compare-120', title, first, second, last), ...showLines, answerLine(answer));
 };
@@ -393,7 +408,7 @@ const repeatNext: Helper = (q) => {
   const { shown, unit, boxes } = pt;
   const tail = shown.slice(-Math.min(unit.length, 2)).join(' ');
   const steps = [
-    `Find the part that repeats. Here ${unit.join(' ')} comes again and again.`,
+    `Find the part that repeats. Here ${unit.join(' ')} comes again and again.${boxes === 1 ? ' The box □ is the 1st one after the end. What is the 2nd?' : boxes === 2 ? ' The boxes □ □ are the 1st and 2nd ones after the end. What is the 3rd?' : ''}`,
     `The pattern ends with ${tail}. Where is that in the part ${unit.join(' ')}?`,
   ];
   steps.push(boxes === 0 ? 'Which one comes after that? ?' : `Keep counting on ${boxes + 1} along the part. Which one do you land on? ?`);

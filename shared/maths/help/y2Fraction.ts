@@ -30,7 +30,7 @@ const circleFraction: Helper = (q) => {
   const f = figureOf(q);
   const n = f?.kind === 'spinner' ? f.parts : undefined;
   const bottom = n ? `The circle is cut into ${n} equal parts: that is the bottom number (${NAMES[n] ?? `${n} parts`}).` : 'Count all the equal parts in the whole circle: that is the bottom number.';
-  const made = card('name-fractions', 'Count the parts, then the shaded parts', bottom,
+  const made = card('name-fractions', shaded ? 'Count the parts, then the shaded parts' : 'Count the parts, then the parts that are not shaded', bottom,
     shaded ? 'Now count only the shaded parts: that is the top number.' : 'Now count only the parts that are NOT shaded: that is the top number.',
     shaded ? 'How many parts are shaded? ?' : 'How many parts are not shaded? ?');
   if (!f || typeof f.parts !== 'number' || typeof f.shaded !== 'number') return made;
@@ -65,8 +65,8 @@ const biggestOrSmallest: Helper = (q) => {
   if (q.prompt !== `Which fraction is the ${big ? 'biggest' : 'smallest'}?`) return null;
   const values = ch.map((c) => valueOf(c) as number);
   const best = ch[values.indexOf(big ? Math.max(...values) : Math.min(...values))];
-  return withShow(card('fraction-compare-small', 'Picture bars: more pieces, smaller pieces',
-    'Picture bars that are all the same size, one for each fraction. Cut a bar into 2 and another into 4: the bar cut into 4 has smaller pieces.',
+  return withShow(card('fraction-compare-small', 'Look at the bars: more pieces, smaller pieces',
+    'Look at the bars: they are all the same size, one for each fraction. A bar cut into 2 and another cut into 4: the bar cut into 4 has smaller pieces.',
     'The bottom number says how many pieces the bar is cut into. The top number says how many pieces you take.',
     `Which fraction covers the ${big ? 'most' : 'least'} of its bar? ?`), `${best} covers the ${big ? 'most' : 'least'} of its bar.`, answerLine(best));
 };
@@ -76,13 +76,13 @@ const sameAsHalf: Helper = (q) => {
   if (p.length !== 3 || p[1] !== 'is the same as' || p[2] !== '?' || q.prompt !== 'Which fraction is the same?') return null;
   if (p[0] === '1/2') {
     return withShow(card('fraction-compare-small', 'Cut each piece again',
-      'Picture a bar cut into 2 equal pieces with 1 piece shaded.',
+      'Look at the bar cut into 2 equal pieces with 1 piece shaded.',
       'Now cut every piece in 2 again. The shaded part is still the same amount of the bar, it is just cut up.',
       'How many pieces does the bar have now, and how many are shaded? ?'), 'Cut each piece in 2: 2 pieces become 4 pieces, and 1 shaded becomes 2 shaded.', 'So 1/2 is the same as 2/4.', answerLine('2/4'));
   }
   if (p[0] === '2/4') {
     return withShow(card('fraction-compare-small', 'Join the pieces back up',
-      'Picture a bar cut into 4 equal pieces with 2 pieces shaded.',
+      'Look at the bar cut into 4 equal pieces with 2 pieces shaded.',
       'Join the pieces back together in pairs. Each pair is one bigger piece.',
       'How many pieces does the bar have now, and how many are shaded? ?'), 'Join the pieces in pairs: 4 pieces become 2 pieces, and 2 shaded become 1 shaded.', 'So 2/4 is the same as 1/2.', answerLine('1/2'));
   }
@@ -94,9 +94,9 @@ const moreLessHalf: Helper = (q) => {
   const more = p[0] === 'Which is more than';
   if ((!more && p[0] !== 'Which is less than') || p.length !== 3 || p[1] !== '1/2' || p[2] !== '?') return null;
   if (q.prompt !== `Which fraction is ${more ? 'more' : 'less'} than a half?`) return null;
-  const made = card('fraction-compare-small', 'Picture a bar cut in half',
-    'Picture a bar cut into 2 equal pieces. A half is 1 piece: half the bar.',
-    'Picture a bar for each choice. A bar cut into 4 pieces needs 2 pieces to make half the bar. A bar cut into 3 needs a bit more than 1.',
+  const made = card('fraction-compare-small', 'Look at the bar cut in half',
+    'Look at the bar cut into 2 equal pieces. A half is 1 piece: half the bar.',
+    'Look at a bar for each choice. A bar cut into 4 pieces needs 2 pieces to make half the bar. A bar cut into 3 needs a bit more than 1.',
     `Which choice covers ${more ? 'more' : 'less'} than half its bar? ?`);
   const fits = (q.choiceLabels ?? []).filter((c) => {
     const v = valueOf(c);
@@ -182,11 +182,11 @@ const shapeName: Helper = (q) => {
   if (p.length !== 2 || p[0] !== 'This shape is called' || p[1] !== '?' || q.prompt !== 'Tap its name.') return null;
   const f = figureOf(q);
   const steps = (f?.kind === 'shape' ? FLAT_HELP[f.name ?? ''] : f?.kind === 'solid' ? SOLID_HELP[f.name ?? ''] : undefined) ?? GENERIC;
-  const made = card('shape-names-y2', 'Look at its sides, faces and corners', ...steps);
+  const made = card('shape-names-y2', f?.kind === 'shape' ? 'Look at its sides and corners' : f?.kind === 'solid' ? 'Look at its faces and corners' : 'Look at its sides, faces and corners', ...steps);
   const name = f?.name;
   const label = (q.choiceLabels ?? []).find((l) => l === name || l.endsWith(` ${name}`));
   if (!name || !label) return made;
-  return withShow(made, SHAPE_SAY[name] ?? `Look at its sides and faces.`, `It is a ${label}.`, answerLine(label));
+  return withShow(made, SHAPE_SAY[name] ?? `Look at its sides and faces.`, `It is ${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label}.`, answerLine(label));
 };
 
 export const Y2_FRACTION_HELPERS: Helper[] = [circleFraction, wordFraction, biggestOrSmallest, sameAsHalf, moreLessHalf, shareGroup, wholeFromPart, shapeName];

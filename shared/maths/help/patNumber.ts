@@ -44,7 +44,7 @@ const between: Helper = (q) => {
     ...card(
       'between',
       'Find them on the number line',
-      [`${lo} and ${hi} are marked on the line. The numbers between them are in the gap.`, `Find each choice under the line. Is it in the gap, past ${lo} and before ${hi}?`, 'Which choice is in the gap? ?'],
+      [`${lo} and ${hi} are marked on the line. The numbers between them are in the gap.`, `Think where each choice would sit on the line. Is it in the gap, past ${lo} and before ${hi}?`, 'Which choice is in the gap? ?'],
       [`${right} is more than ${lo} and less than ${hi}.`, answerLine(right)],
     ),
     material: { kind: 'picture', picture: betweenLine(lo, hi, picks) },
@@ -139,11 +139,27 @@ const ordinals: Helper = (q) => {
     return card(
       'ordinals-big',
       behind ? 'Behind means a bigger place' : 'In front means a smaller place',
-      [`The first person is in place ${n}.`, behind ? `Behind means further back, so the place number goes up: ${n} + ${k} = ?` : `In front means nearer the start, so the place number goes down: ${n} − ${k} = ?`, 'Write that number with its ending (1st, 2nd, 3rd, or th). Which choice is it? ?'],
+      [`${/^(\w+) is \d+(?:st|nd|rd|th) in the line/.exec(q.prompt)?.[1] ?? 'The first person'} is in place ${n}.`, behind ? `Behind means further back, so the place number goes up: ${n} + ${k} = ?` : `In front means nearer the start, so the place number goes down: ${n} − ${k} = ?`, 'Write that number with its ending (1st, 2nd, 3rd, or th). Which choice is it? ?'],
       [`${n} ${behind ? '+' : '−'} ${k} = ${r}.`, answerLine(right)],
     );
   }
   return null;
+};
+
+/** 18 + 79, 56 − 19: the second number is 1 or 2 short of a ten, so use the ten and put the difference back. */
+const nearbyTen = (a: number, b: number, op: '+' | '−'): HelpCard | null => {
+  const o = b % 10;
+  if (o !== 8 && o !== 9) return null;
+  const up = b + 10 - o;
+  const d = up - b;
+  const answer = op === '+' ? a + b : a - b;
+  const via = op === '+' ? a + up : a - up;
+  return card(
+    'nearby-ten',
+    'Use a nearby ten',
+    [`${b} is ${d} less than ${up}.`, `${op === '+' ? 'Add' : 'Take away'} ${up} instead: ${a} ${op} ${up} = ?`, `${op === '+' ? `That adds ${d} too many, so take ${d} away` : `That takes ${d} too many, so add ${d} back`}. What number do you get?`],
+    [`${a} ${op} ${up} = ${via}.`, `${via} ${op === '+' ? '−' : '+'} ${d} = ${answer}.`, answerLine(answer)],
+  );
 };
 
 /** 38 + 24 (a ten is carried), 72 − 37 (rename a ten), 43 − 8. */
@@ -154,15 +170,15 @@ const twoDigit: Helper = (q) => {
     const t = b - (b % 10), o = b % 10;
     const mid = a + t;
     const toTen = 10 - (mid % 10);
-    return {
-      ...card(
-        'add-2digit',
-        'Tens first, then ones',
-        [`Split ${b} into ${t} and ${o}.`, `Add the tens first: ${a} + ${t} = ${mid}`, `Now add ${o}: ${mid} + ${toTen} makes ${mid + toTen}, then ${o - toTen} more. ${mid} + ${o} = ?`],
-        [`${a} + ${t} = ${mid}.`, `${mid} + ${toTen} = ${mid + toTen}, ${mid + toTen} + ${o - toTen} = ${a + b}.`, answerLine(a + b)],
-      ),
-      material: { kind: 'blocks' as const, set: { t: Math.floor(a / 10), o: a % 10 }, add: { t: Math.floor(b / 10), o } },
-    };
+    const tensThenOnes = card(
+      'add-2digit',
+      'Tens first, then ones',
+      [`Split ${b} into ${t} and ${o}.`, `Add the tens first: ${a} + ${t} = ${mid}`, `Now add ${o}. Can you make ${mid + toTen} first? ${mid} + ${o} = ?`],
+      [`${a} + ${t} = ${mid}.`, `${mid} + ${toTen} = ${mid + toTen}, ${mid + toTen} + ${o - toTen} = ${a + b}.`, answerLine(a + b)],
+    );
+    const material = { kind: 'blocks' as const, set: { t: Math.floor(a / 10), o: a % 10 }, add: { t: Math.floor(b / 10), o } };
+    const near = nearbyTen(a, b, '+');
+    return near ? { ...tensThenOnes, material, also: near } : { ...tensThenOnes, material };
   }
   const sub = readSum(q, '−');
   if (sub && sub.a >= 21 && sub.a <= 99 && sub.b >= 4 && sub.b <= 89 && sub.a % 10 < sub.b % 10 && sub.a > sub.b) {
@@ -178,12 +194,14 @@ const twoDigit: Helper = (q) => {
     }
     const t = b - (b % 10), o = b % 10;
     const mid = a - t;
-    return card(
+    const tensThenOnes = card(
       'take-2digit',
       'Take the tens, then the ones',
-      [`Split ${b} into ${t} and ${o}.`, `Take away the tens first: ${a} − ${t} = ${mid}`, `Now take away ${o}: ${mid} − ${mid % 10} makes ${mid - (mid % 10)}, then ${o - (mid % 10)} more. ${mid} − ${o} = ?`],
+      [`Split ${b} into ${t} and ${o}.`, `Take away the tens first: ${a} − ${t} = ${mid}`, `Now take away ${o}. Can you go down to ${mid - (mid % 10)} first? ${mid} − ${o} = ?`],
       [`${a} − ${t} = ${mid}.`, `${mid} − ${mid % 10} = ${mid - (mid % 10)}, ${mid - (mid % 10)} − ${o - (mid % 10)} = ${a - b}.`, answerLine(a - b)],
     );
+    const near = nearbyTen(a, b, '−');
+    return near ? { ...near, also: tensThenOnes } : tensThenOnes;
   }
   return null;
 };
@@ -229,22 +247,35 @@ const stories: Helper = (q) => {
     const [lots, size] = knownFactSteps(g, e) ? [g, e] : [e, g];
     const fact = knownFactSteps(lots, size);
     if (!fact) return groupsCard;
-    // The array is drawn once, on the first card (three copies filled a phone screen).
-    const { material: _drawn, ...groupsPlain } = groupsCard;
+    // The array is drawn once, on the first card (three copies filled a phone screen). The groups card matches that
+    // picture, so it comes first; the fact you know is the second way in.
     return {
-      ...card('known-fact', 'Use a fact you know', [`${g} groups of ${e} is ${g} × ${e}${lots === g ? '' : `, the same as ${lots} × ${size}`}.`, ...fact], [knownFactWork(lots, size)!, answerLine(g * e)]),
-      material,
-      also: groupsPlain,
+      ...groupsCard,
+      also: card('known-fact', 'Use a fact you know', [`${g} groups of ${e} is ${g} × ${e}${lots === g ? '' : `, the same as ${lots} × ${size}`}.`, ...fact], [knownFactWork(lots, size)!, answerLine(g * e)]),
     };
   }
   if (p.length === 4 && p[1] === 'altogether' && n.length === 3) {
     const [a, b, c] = n;
-    return card(
+    const inOrder = card(
       'story-three',
       'Add two, then add the last',
       [`All three amounts join together: ${a} + ${b} + ${c}.`, `Add the first two: ${a} + ${b} = ${a + b}`, `Now add the last one: ${a + b} + ${c} = ?`],
       [`${a} + ${b} = ${a + b}.`, `${a + b} + ${c} = ${a + b + c}.`, answerLine(a + b + c)],
     );
+    // Two of the three make a ten or a twenty (6 + 9 + 14: 6 + 14 = 20): add that pair first.
+    const pairs: [number, number, number][] = [[a, b, c], [a, c, b], [b, c, a]];
+    const pair = pairs.find(([x, y]) => (x + y) % 10 === 0);
+    if (!pair) return inOrder;
+    const [x, y, rest] = pair;
+    return {
+      ...card(
+        'story-pair',
+        'Look for a pair that makes a ten',
+        [`All three amounts join together: ${a} + ${b} + ${c}.`, `Look for two numbers that make 10 or 20 when you add them. ${x} and ${y} do: ${x} + ${y} = ?`, `Now add the other number: that answer + ${rest} = ?`],
+        [`${x} + ${y} = ${x + y}.`, `${x + y} + ${rest} = ${a + b + c}.`, answerLine(a + b + c)],
+      ),
+      also: inOrder,
+    };
   }
   if (p.length === 4 && p[1] === 'altogether' && n.length === 2) {
     const [a, b] = n;

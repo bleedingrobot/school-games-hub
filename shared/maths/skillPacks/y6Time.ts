@@ -199,7 +199,7 @@ const to12 = oneKey(
     }
     named['read the minutes the other way round'] = label12(pm ? h - 12 : h, (60 - m) % 60, pm ? 'pm' : 'am');
     const time = `${pad(h)}:${pad(m)}`;
-    const made = pick({ parts: [time, '=', '?'], spoken: `${time} in 12 hour time is what?`, fact: `${time} is ${right}` }, right, named, { slot, salt });
+    const made = pick({ parts: [time, '=', '?'], spoken: `${time} in 12-hour time is what?`, fact: `${time} is ${right}` }, right, named, { slot, salt });
     return made && { ...made, prompt: 'Which is the same time in 12-hour time?' };
   },
 );
@@ -229,7 +229,7 @@ const to24 = oneKey(
     named['read the minutes the other way round'] = c(h, (60 - m) % 60);
     const shown = label12(h12v, m, pm ? 'pm' : 'am');
     const parts = [shown, '=', '?'];
-    const made = pick({ parts, spoken: `${shown} in 24 hour time is what?`, fact: `${shown} is ${c(h)}` }, c(h), named, { slot, salt });
+    const made = pick({ parts, spoken: `${shown} in 24-hour time is what?`, fact: `${shown} is ${c(h)}` }, c(h), named, { slot, salt });
     return made && { ...made, prompt: 'Which is the same time in 24-hour time?' };
   },
 );

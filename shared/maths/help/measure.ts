@@ -45,7 +45,7 @@ const WHY: Record<string, string[]> = {
   'cm-mm': ['Look at a ruler: the little marks between 0 and 1 cm are millimetres.', 'Count the gaps from 0 to 1 cm: ?'],
   'h-min': ['The long hand goes once round the clock in 1 hour.', 'It passes every minute mark on the way: how many minutes is once round? ?'],
   'min-s': ['The second hand goes once round the clock in 1 minute.', 'How many seconds is once round? ?'],
-  'm²-cm²': ['Picture a square 1 m long and 1 m wide.', 'Each side is 100 cm, so it is 100 rows of 100 little squares.', '100 × 100 = ?'],
+  'm²-cm²': ['Picture a square 1 m long and 1 m wide.', 'The picture cuts it into 10 rows of 10 big squares. Each big square is 10 cm by 10 cm, which is 100 cm².', '100 big squares × 100 cm² = ?'],
   'cm²-mm²': ['Picture a square 1 cm long and 1 cm wide.', 'Each side is 10 mm, so it is 10 rows of 10 tiny squares.', '10 × 10 = ?'],
   'L-cm³': ['A 1 litre box is 10 cm long, 10 cm wide and 10 cm high.', 'Count the 1 cm cubes inside: 10 × 10 × 10 = ?'],
   'm³-L': ['A 1 m cube is 10 cm boxes stacked 10 long, 10 wide and 10 high.', 'Each 10 cm box holds 1 litre.', '10 × 10 × 10 = ?'],
@@ -417,12 +417,12 @@ const shapes: Helper = (q) => {
       const s0 = n[0], b0 = s0 * s0, t0 = b0 - (b0 % 10), r0 = b0 % 10;
       // A big bottom layer: two easier facts, then add.
       if (b0 > 20 && r0) {
-        return S(card('volume', 'Length × width × height', 'Volume counts the little cubes inside. A cube is as long, wide and high.',
+        return S(card('volume', 'Length × width × height', 'Volume counts the little cubes inside. A cube is the same length, width and height.',
           `The bottom layer: ${show(s0)} × ${show(s0)} = ${show(b0)} cubes.`,
           `There are ${show(s0)} layers. ${show(t0)} × ${show(s0)} = ${show(t0 * s0)} and ${r0} × ${show(s0)} = ${show(r0 * s0)}.`, `${show(t0 * s0)} + ${show(r0 * s0)} = ?`),
         `${show(t0 * s0)} + ${show(r0 * s0)} = ${sh(b0 * s0)}.`, answerLine(b0 * s0));
       }
-      return S(card('volume', 'Length × width × height', 'Volume counts the little cubes inside. A cube is as long, wide and high.',
+      return S(card('volume', 'Length × width × height', 'Volume counts the little cubes inside. A cube is the same length, width and height.',
         `The bottom layer: ${show(n[0])} × ${show(n[0])} = ${show(n[0] * n[0])} cubes.`, `There are ${show(n[0])} layers: ${show(n[0] * n[0])} × ${show(n[0])} = ?`),
       `${show(b0)} × ${show(s0)} = ${sh(b0 * s0)}.`, answerLine(b0 * s0));
     }
@@ -472,6 +472,16 @@ const angleNames: Helper = (q) => {
     q.figure ? 'Look at the angle in the picture. Is it smaller than, the same as, or bigger than a square corner (90°)?' : `Is ${n[1]}° smaller than, the same as, or bigger than a square corner (90°)?`,
     `A straight line is 180°. Is ${n[1]}° smaller than, equal to, or bigger than 180°?`, `Find that size in the pictures below. Which name fits ${n[1]}°? ?`),
   `${n[1]}° is ${d < 90 ? 'smaller than 90°' : d === 90 ? 'exactly a square corner (90°)' : d < 180 ? 'bigger than 90° but smaller than 180°' : d === 180 ? 'exactly a straight line (180°)' : 'bigger than a straight line (180°)'}.`, answerLine(labelFor(kindOf(d))));
+};
+
+const angleIsosceles: Helper = (q) => {
+  const pr = prompt(q);
+  const t = /top angle is (\d+)°/.exec(pr)?.[1];
+  if (!/isosceles/i.test(pr) || q.parts[0] !== 'Base angle' || t === undefined) return null;
+  const top = Number(t), left = 180 - top;
+  return S(card('angle-sum', 'The two base angles are equal: share what is left', 'The angles in a triangle add up to 180°.',
+    `Take away the top angle: 180 − ${top} = ${left}. That is what is left for the two base angles.`, `The two base angles are equal, so share ${left} between them: ${left} ÷ 2 = ?`),
+  `180 − ${top} = ${left}.`, `${left} ÷ 2 = ${left / 2}.`, answerLine(left / 2));
 };
 
 const angleSum: Helper = (q) => {
@@ -559,7 +569,7 @@ const compassTurn: Helper = (q) => {
   const route = Array.from({ length: k + 1 }, (_, j) => ring[(((start + (anti ? -j : j)) % 4) + 4) % 4]);
   const endAt = route[k];
   const way = `${face[1].toLowerCase()} → ${route.slice(1).join(' → ')}`;
-  const turn = (c: HelpCard): HelpCard => ({ ...c, material: { kind: 'turn', points: ring, start, steps: anti ? -k : k } });
+  const turn = (c: HelpCard): HelpCard => ({ ...c, material: { kind: 'turn', points: ring, start, steps: anti ? -k : k, hideEnd: true } });
   if (k === 2) {
     return turn(S(card('compass', 'Half turn: the other way round', 'A half turn means you face the other way. Clockwise or anticlockwise, you end up in the same place.', `Look at the compass. Put a finger on ${face[1]} and go straight across the middle to the other side.`, 'Which point do you reach? ?'),
       `A half turn is 2 quarter turns: ${way}.`, answerLine(endAt)));
@@ -978,6 +988,6 @@ const pastToWords: Helper = (q) => {
 
 export const MEASURE_HELPERS: Helper[] = [
   daysAndWeeks, mixedUnits, turnDegrees, turnName, polySides, polyName, clockMinute, pastToMinutes, pastToQuarter, pastToWords,
-  convert, elapsed, time24, clockFace, shapes, circle, angleNames, angleSum, angleNext, polygons, compass, compassTurn,
+  convert, elapsed, time24, clockFace, shapes, circle, angleNames, angleIsosceles, angleSum, angleNext, polygons, compass, compassTurn,
   coord, averages, chance, probability, percentOf,
 ];

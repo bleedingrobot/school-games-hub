@@ -38,6 +38,7 @@ export function oracle(key: string, parts: string[], prompt: string | undefined)
   if (key === 'formula:cube-vol') return nums(p)[0] ** 3;
   if (key === 'formula:cuboid-vol') return nums(p).reduce((x, y) => x * y, 1);
   if (key === 'formula:square-side') return nums(p)[0] / 4;
+  if (key === 'angle:isosceles') return (180 - Number(/top angle is (\d+)°/.exec(p)?.[1])) / 2;
   if (key.startsWith('angle:')) {
     const total = Number(parts[parts.length - 1].replace('°', ''));
     return total - degs(parts.slice(0, -1)).reduce((x, y) => x + y, 0);

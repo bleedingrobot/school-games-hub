@@ -376,7 +376,7 @@ function sentences(left: string, lv: number, right: string, rv: number, lenient:
   const wrongSigns = less ? ['>', '≥', '='] : ['<', '≤', '='];
   const names = ['turned the sign round', 'turned the sign round (or equal)', 'thought they were equal'];
   const named = Object.fromEntries(wrongSigns.map((s, i) => [names[i], s]));
-  const spoken = `${sayAlg(first)}, which sign goes in the gap, then ${sayAlg(second)}?`;
+  const spoken = `Which sign goes between ${sayAlg(first)} and ${sayAlg(second)}?`;
   const made = pick({ parts: [first, '?', second], spoken, fact: `${say(truth)} is true` }, truth, named, { slot, salt });
   return made ? { ...made, prompt: 'Which sign makes it true?' } : null;
 }

@@ -51,7 +51,8 @@ function Fan({ cx, cy, sizes, labels, start }: { cx: number; cy: number; sizes: 
   sizes.forEach((s, i) => {
     const next = at + s;
     out.push(<Arc key={`a${i}`} cx={cx} cy={cy} r={18 + (i % 2) * 4} a={at} b={next} />);
-    const p = mid(cx, cy, 44, at, next);
+    // A narrow wedge is written further out, where it is wide enough for its label to clear both lines.
+    const p = mid(cx, cy, Math.max(44, Math.min(85, 16 / Math.sin((Math.min(s, 180) * Math.PI) / 360))), at, next);
     out.push(<Label key={`l${i}`} x={p.x} y={p.y} text={labels[i] ?? ''} />);
     at = next;
     rays.push(at);

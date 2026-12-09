@@ -21,7 +21,7 @@ export type Picture =
    * A number track: one box per value, '?' boxes drawn highlighted and empty. `arcs` draws a jump arrow over each gap,
    * labelled '+?' or '−?' (the jump size is for the pupil to find), dashed into the missing box.
    */
-  | { kind: 'track'; cells: string[]; arcs?: '+' | '−' }
+  | { kind: 'track'; cells: string[]; arcs?: '+' | '−' | '×' }
   /**
    * A number line from `from` to `to` with a tick every `step`; ticks in `labels` get their number. `marks` are points on
    * the line with a short label ('8253', '−3', ''). `words` labels ticks with words instead (chance: impossible…certain).

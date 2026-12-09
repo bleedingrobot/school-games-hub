@@ -555,7 +555,12 @@ const equals = (label: string, keys: string[]): Family => ({
     const answer = equalsAnswer(key, n);
     const parts = equalsParts(key, n);
     if (key.startsWith('eqtf:')) return { parts, spoken: `True or false: ${n[0]} plus ${n[1]} equals ${n[2]} plus ${n[3]}?`, answer, pick: ['True', 'False'] };
-    return { parts, spoken: `What number keeps the see-saw level?`, answer, wrong: [answer + 1, answer - 1, answer + 2] };
+    // The sum is read aloud, with the gap first ("1 plus what equals 3"), so Bella's clips can say it; then the question.
+    const say = key.startsWith('eqmiss:') ? `${n[1]} plus what equals ${n[0]}`
+      : key.startsWith('eqswap:') ? `${n[1]} plus what equals ${n[0]} plus ${n[1]}`
+      : key.startsWith('eqboth:') ? `${n[2]} plus what equals ${n[0]} plus ${n[1]}`
+      : key.includes('-?') ? `${n[1]} minus what equals ${n[0]}` : `${n[2]} plus what equals ${n[0]} minus ${n[1]}`;
+    return { parts, spoken: `${say}? What number keeps the see-saw level?`, answer, wrong: [answer + 1, answer - 1, answer + 2] };
   },
 });
 const equalsFamilies: Record<string, Family> = {
@@ -654,7 +659,7 @@ const arrayFamilies: Record<string, Family> = {
   rows: arrayFamily('Equal rows (4 rows of 6)', 'MS.Y2.NUM.OP.P3', ROWS_KEYS, (r, c) => ['Plant', String(r), 'rows', 'of', String(c)], (r, c) => `Plant ${rowsWords(r, c)}. How many shoots?`, product, (r, c) => [r + c, (r - 1) * c, Number(`${r}${c}`), r * c + r]),
   turn: arrayFamily('The same array turned round (3 rows of 5 is 5 rows of 3)', 'MS.Y2.NUM.OP.P3', TURN_PAIRS.map(([r, c]) => `turn:${r}x${c}`), (r, c) => ['Turn', String(r), 'rows', 'of', String(c)], (r, c) => `Turn ${rowsWords(r, c)}. How many shoots?`, product, (r, c) => [r + c, (r - 1) * c, Number(`${r}${c}`), r * c + c]),
   share: arrayFamily('Sharing into equal rows (24 into 4 rows)', 'MS.Y3.NUM.OP.P4', SHARE_KEYS, (t, r) => ['Share', String(t), 'into', String(r), 'rows'], (t, r) => `${t} shoots in ${r} equal rows. How many in each row?`, (t, r) => t / r, (t, r) => [t - r, t + r, r, t / r + r]),
-  cut: arrayFamily('Cutting an array into parts you know (6 rows of 7)', 'MS.Y3.NUM.OP.P3', CUT_KEYS, (r, c) => ['Cut', String(r), 'rows', 'of', String(c)], (r, c) => `Cut ${rowsWords(r, c)} into a row you know and one more. How many shoots?`, product, (r, c) => [(r - 1) * c, r + c, r * c + 6, r * c - r]),
+  cut: arrayFamily('Cutting an array into parts you know (6 rows of 7)', 'MS.Y3.NUM.OP.P3', CUT_KEYS, (r, c) => ['Cut', String(r), 'rows', 'of', String(c)], (r, c) => `Cut ${rowsWords(r, c)}. How many shoots?`, product, (r, c) => [(r - 1) * c, r + c, r * c + 6, r * c - r]),
   which: arrayFamily('Which picture is 3 rows of 5', 'MS.Y2.NUM.OP.P3', TURN_PAIRS.map(([r, c]) => `which:${r}x${c}`), (r, c) => ['Which', 'is', String(r), 'rows', 'of', String(c)], (r, c) => `Which garden is ${rowsWords(r, c)}?`, product, (r, c) => [r + c, c * r + r, (r - 1) * c, Number(`${r}${c}`)]),
 };
 export const ARRAY_FAMILY_NAMES = Object.keys(arrayFamilies);

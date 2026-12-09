@@ -100,7 +100,7 @@ function buildPlaces(q: HelpQuestion): MaterialHelp | null {
   const what = asked === 100 ? 'hundreds' : asked === 10 ? 'tens' : 'ones';
   return {
     material: { kind: 'blocks', set: b },
-    card: card('base-ten', 'Count the blocks', [b.h ? blockKey : blockKeyTens, `Here is ${n} in blocks: ${blockWords(b)}.`, `Count the ${name}. How many ${what}? ?`], [`${n} is ${blockWords(b)}.`, answerLine(answer)]),
+    card: card('base-ten', 'Count the blocks', [b.h ? blockKey : blockKeyTens, `Here is ${n} in blocks.`, `Count the ${name}. How many ${what}? ?`], [`${n} is ${blockWords(b)}.`, answerLine(answer)]),
   };
 }
 
@@ -177,7 +177,7 @@ function blockSum(s: Sum): MaterialHelp | null {
     const name = place === 100 ? 'flat' : 'rod';
     return {
       material: { kind: 'blocks', set: { [key]: have / place }, empty: { [key]: need / place } },
-      card: card('base-ten', 'Fill the spaces', [`Each ${name} is ${place}. ${have} is ${plural(have / place, name)}.`, `${c} is ${c / place} ${name}s. The dashed spaces still need filling.`, `How many ${name}s fill the spaces, and what number is that? ?`], [`${c / place} − ${have / place} = ${need / place} ${name}s.`, answerLine(need)]),
+      card: card('base-ten', 'Fill the spaces', [`Each ${name} is ${place}. ${have} is ${plural(have / place, name)}.`, `${c} is ${plural(c / place, name)}. The dashed spaces still need filling.`, `How many ${name}s fill the spaces, and what number is that? ?`], [`${c / place} − ${have / place} = ${plural(need / place, name)}.`, answerLine(need)]),
     };
   }
   return null;
@@ -190,7 +190,7 @@ function timesTen(s: Sum): MaterialHelp | null {
   if (!isInt(n) || n < 1 || n > 10) return null;
   return {
     material: { kind: 'blocks', set: { t: n } },
-    card: card('base-ten', 'Count the rods', [`Each rod is 1 ten. Here ${n === 1 ? 'is 1 rod' : `are ${n} rods`}.`, 'Count them in tens: 10, 20, 30 …', `${plural(n, 'ten')} is ?`], [`${Array.from({ length: n }, (_, i) => (i + 1) * 10).join(', ')}.`, answerLine(n * 10)]),
+    card: card('base-ten', 'Count the rods', [`Each rod is 1 ten. Here ${n === 1 ? 'is 1 rod' : `are ${n} rods`}.`, n === 1 ? 'Count the rod in tens: 10.' : 'Count them in tens: 10, 20, 30 …', `${plural(n, 'ten')} is ?`], [`${Array.from({ length: n }, (_, i) => (i + 1) * 10).join(', ')}.`, answerLine(n * 10)]),
   };
 }
 
@@ -254,6 +254,16 @@ function tenMore(q: HelpQuestion): MaterialHelp | null {
   }
   if (change === null || start === null || change % 10 !== 0 || change === 0) return null;
   const end = start + change;
+  // "14 + 1 bundle of ten": a rod is a bundle of ten, so show the number as blocks first (the board comes after).
+  if (b && change > 0 && start >= 1 && end <= 99) {
+    const A = digitsOf(start), up = true;
+    return {
+      material: up ? { kind: 'blocks', set: A, add: { t: 1 } } : { kind: 'blocks', set: A, cross: { t: 1 } },
+      card: card('base-ten', up ? 'Add a bundle of ten' : 'Take a bundle of ten away',
+        [blockKeyTens, `${start} is ${blockWords(A)}. A bundle of ten is 1 rod.`, `${up ? 'Add 1 more rod' : 'Take 1 rod away'}. The cubes stay the same. What number is it now? ?`],
+        [`${start} ${up ? '+' : '−'} 10: ${blockWords(digitsOf(end))}.`, answerLine(end)]),
+    };
+  }
   // Teen facts ("5 + 10", "11 − 10") keep their ten-frames.
   if (!m && !b && Math.max(start, end) <= 20) return null;
   // 100 more than 147, 10 less than 891: Base 10 blocks.
@@ -271,6 +281,17 @@ function tenMore(q: HelpQuestion): MaterialHelp | null {
       [`${path.join(' → ')}.`, answerLine(end)],
     ),
   };
+}
+
+/** "Before 60 comes ?", "After 76 comes ?": the number coloured on the board, '?' on the square next to it. */
+function neighbour(q: HelpQuestion): MaterialHelp | null {
+  const m = /^(Before|After) (\d+) comes \?$/.exec(q.parts.join(' '));
+  if (!m) return null;
+  const n = Number(m[2]);
+  const ask = m[1] === 'After' ? n + 1 : n - 1;
+  if (n < 21 || ask > 100) return null;
+  const win = window([n, ask]);
+  return win ? { material: { kind: 'board', first: win.first, rows: win.rows, marks: [n], ask } } : null;
 }
 
 /** A counting pattern on the board ("40, 50, 60, ?", "1, ?, 21, 31", "15, 12, 9, ?"): the numbers coloured, '?' in its square. */
@@ -294,7 +315,7 @@ function pattern(q: HelpQuestion): MaterialHelp | null {
   const sign = at > 0 ? (step > 0 ? '+' : '−') : step > 0 ? '−' : '+';
   return {
     material: { kind: 'board', first: win.first, rows: win.rows, marks: known.map((x) => x.v), ask },
-    card: card('hundreds-board', 'See it on the hundreds board', ['The numbers are coloured on the board.', how, `Count ${size === 1 ? 'one square' : `${size} squares`} from ${from}. What number is under the ?`], [`${from} ${sign} ${size} = ${ask}.`, answerLine(ask)]),
+    card: card('hundreds-board', Math.max(...all) > 100 ? 'See it on the number board' : 'See it on the hundreds board', ['The numbers are coloured on the board.', how, `Count ${size === 1 ? 'one square' : `${size} squares`} from ${from}. What number is under the ?`], [`${from} ${sign} ${size} = ${ask}.`, answerLine(ask)]),
   };
 }
 
@@ -460,13 +481,13 @@ function calendar(q: HelpQuestion): MaterialHelp | null {
   if (month) {
     const i = MONTHS.indexOf(month[2]);
     if (i < 0) return null;
-    return { material: { kind: 'calendar', cells: MONTHS, from: i, steps: month[1] === 'after' ? 1 : -1 } };
+    return { material: { kind: 'calendar', cells: MONTHS, from: i, steps: month[1] === 'after' ? 1 : -1, noArrow: true } };
   }
   const nth = /The (\d+)(?:st|nd|rd|th) month/.exec(all);
   if (nth) {
     const n = Number(nth[1]);
     if (n < 1 || n > 12) return null;
-    return { material: { kind: 'calendar', cells: MONTHS, from: 0, steps: n - 1 } };
+    return { material: { kind: 'calendar', cells: MONTHS, from: 0, steps: n - 1, noArrow: true } };
   }
   const season = /^(\w+) is in$/.exec(q.parts[0] ?? '');
   if (season && /season/i.test(q.prompt ?? '')) {
@@ -500,6 +521,7 @@ export function materialFor(q: HelpQuestion): MaterialHelp | null {
     () => (s ? timesTen(s) : null),
     () => (s ? blockSum(s) : null),
     () => pattern(q),
+    () => neighbour(q),
     () => house(q),
     () => jumps(q),
     () => estimate(q),

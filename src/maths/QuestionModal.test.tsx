@@ -9,6 +9,7 @@ import { LADDER, questionForKey } from '../../shared/maths/ladder';
 import { seededRandom } from '../../shared/maths/serverQuestions';
 import { friendlyParts, inSentence, QuestionModal } from './QuestionModal';
 import { setHelpSink } from './questionLog';
+import { typeChoice } from './questionKeys';
 import { choiceLines, helpChunks, questionLine, sayAloud } from './readAloud';
 import { setFeedbackSink } from './questionFeedback';
 
@@ -57,6 +58,13 @@ describe('question box', () => {
       vi.unstubAllGlobals();
       cleanup();
     }
+    // Typing a number choice (James, 9 Dec 2026: typed 12.5 on a ruler question, the 1 key picked choice 1, 2.5): digits
+    // type the number; a lone digit still picks by place, on a pause or when no choice starts with it; words pick by place.
+    const labels4 = ['2.5', '12', '12.5', '25'];
+    const typeIn = (keys: string) => [...keys].reduce<ReturnType<typeof typeChoice>>((t, k) => (t.pick !== undefined ? t : typeChoice(t.buffer, k, labels4)), { buffer: '' });
+    expect([typeIn('12.5').pick, typeIn('25').pick, typeIn('4').pick]).toEqual([2, 3, 3]);
+    expect([typeIn('12'), typeIn('1')]).toMatchObject([{ buffer: '12', onPause: 1 }, { buffer: '1', onPause: 0 }]);
+    expect(typeChoice('', '2', ['north', 'south', 'east', 'west']).pick).toBe(1);
     // A lone "a" between words is the word, not algebra (James, 3 Dec 2026: "Untie a bundle").
     expect([inSentence(['Untie', 'a', 'bundle'], 1), inSentence(['3a', '+', 'a', '=', '?a'], 2), inSentence(['A', '=', '?'], 0)]).toEqual([true, false, false]);
     // Years 1-3 review (4 Dec 2026): a word label "= ?" is shown as a sentence; sums keep their equals sign.

@@ -18,7 +18,7 @@ import { PAT_DATA_HELPERS } from './patData';
 import { pictureFor } from '../pictures';
 import { sum } from './read';
 import { answerLine } from './showMe';
-import { pictureCard, SAME_AS_PICTURE } from './picture';
+import { balanceBelowZero, pictureCard, SAME_AS_PICTURE } from './picture';
 import { materialFor } from './materials';
 import type { HelpCard, HelpContext, HelpQuestion, Helper } from './types';
 
@@ -89,8 +89,13 @@ export function helpCardsFor(q: HelpQuestion, ctx: HelpContext = {}): HelpCard[]
   if (topic && !repeats && !(fromPicture && (SAME_AS_PICTURE.has(topic.title) || topic.title === fromPicture.title))) cards.push(...withAlso(topic));
   // Adding past a hundred: also make the hundred first (James, 5 Dec 2026: "skipping a number to make 100 then adding the
   // rest"), after the topic card.
+  // A balance cannot show a pan going below zero, so for a negative answer the number-line / undo card goes first.
+  if (fromPicture?.kind === 'balance' && cards.length > 1 && balanceBelowZero(pictureFor(q))) cards.reverse();
   const bridge = makeHundredCard(q);
   if (bridge && !cards.some((c) => c.kind === 'make-100')) cards.splice(Math.min(cards.length, fromPicture ? 2 : 1), 0, bridge);
+  // "? + 5 = 17" and "7 − 0": taking 5 away / taking nothing away from 17 is the quicker way in, so it goes before the frames (the frames are the drawn picture).
+  const takeAt = cards.findIndex((c) => c.kind === 'take-away' || c.title === 'Taking away 0');
+  if (fromPicture?.kind === 'frames' && takeAt > 0) cards.unshift(...cards.splice(takeAt, 1));
   if (counting && counting.steps.length) cards.push(tidy(counting));
   return withMaterial(q, cards);
 }
@@ -143,7 +148,12 @@ function withMaterial(q: HelpQuestion, cards: HelpCard[]): HelpCard[] {
   }
   const own = tidy({ ...made.card, material: made.material });
   // Counting the rods in tens says what "Count in 10s" says.
-  const rest = cards.filter((c) => c.title !== own.title && !(own.kind === 'base-ten' && /^Count in /.test(c.title)));
-  const at = above ? Math.min(1, rest.length) : 0;
+  const rest = cards.filter((c) => c.title !== own.title && !(own.kind === 'base-ten' && /^Count in /.test(c.title)) && !(own.kind === 'layers' && c.kind === 'volume'));
+  // Two numbers with no common factor: multiplying them is quicker than counting along both lines.
+  const timesFirst = own.kind === 'multiples' && /^Nothing in common/.test(rest[0]?.title ?? '');
+  // Making the towers fair is the picture of the mean: it comes before the rule "add up, then share".
+  // Facts like 300 + 400: think in tens or hundreds first, the board or blocks after.
+  const thinkFirst = rest[0]?.kind === 'tens-hundreds' && (own.kind === 'board' || own.kind === 'base-ten');
+  const at = (above || timesFirst || thinkFirst) && own.kind !== 'level' ? Math.min(1, rest.length) : 0;
   return [...rest.slice(0, at), own, ...rest.slice(at)];
 }

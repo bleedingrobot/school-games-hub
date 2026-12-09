@@ -212,8 +212,8 @@ function pctToFrac(q: HelpQuestion, P: number): HelpCard {
   if (P === 10 || P === 25 || P === 50) return withShow(card('pct-to-fraction', 'Use a percent you know', `${P}% is ${P} out of 100.`, `How many lots of ${P} make 100?`, `So ${P}% is 1 out of that many equal parts: 1/?`),
     [`${100 / P} lots of ${P} make 100, so ${P}% is 1 out of ${100 / P} equal parts: 1/${100 / P}.`], out.answer);
   return withShow(card('pct-to-fraction', 'Percent means out of 100', `% means "out of 100", so ${P}% is ${P}/100.`,
-    `${P} and 100 are both in the ${g} times table. ${g} is the biggest number that goes into both, so divide the top and the bottom by ${g}.`,
-    `${P} ÷ ${g} = ${P / g} and 100 ÷ ${g} = ${100 / g}. Write the new fraction: ?`),
+    `${P} and 100 are both in the ${g} times table. ${g} is the biggest number that goes into both.`,
+    `Divide the top and the bottom by ${g}. ${P} ÷ ${g} = ? and 100 ÷ ${g} = ?`),
     [`${P} ÷ ${g} = ${P / g} and 100 ÷ ${g} = ${100 / g}, so ${P}/100 = ${P / g}/${100 / g}.`], out.answer);
 }
 
@@ -373,6 +373,14 @@ const shift: Helper = (q) => {
     const kind = left ? 'times-decimals' : 'divide-decimals';
     const res = r9(left ? s.a * s.b! : s.a / s.b!);
     const lines = [`Each digit moves ${pl(k)} to the ${dir}.`, `${x} ${s.op} ${s.b} = ${show(res)}.`], ans = ansNum(q, res);
+    // ÷ 100 and × 1000 and the like: one × 10 or ÷ 10 at a time (a different way in from sliding on the chart).
+    if (k >= 2) {
+      const one = left ? '×' : '÷';
+      const at = (i: number) => show(r9(left ? s.a! * 10 ** i : s.a! / 10 ** i));
+      const walk = Array.from({ length: k }, (_, i) => at(i)).join(' → ');
+      return withShow(card(kind, `${one} 10, ${k} times`, `${one} ${s.b} is ${one} 10 done ${k} times.`, `${one} 10 moves every digit 1 place to the ${dir}. Do it ${k} times: ${walk} → ?`, `${at(k - 1)} ${one} 10 = ?`),
+        [`${walk} → ${show(res)}.`, `${x} ${s.op} ${s.b} = ${show(res)}.`], ans);
+    }
     if (!parts) return withShow(card(kind, title, rule, `Each digit moves ${pl(k)} to the ${dir}.`, 'Write the new number: ?'), lines, ans);
     const say = (d: Part) => `${d.digit} ${d.digit === 1 ? placeName(d.exp).one : placeName(d.exp).many}`;
     const verb = (d: Part) => (d.digit === 1 ? 'moves' : 'move');
@@ -437,7 +445,7 @@ function gapCard(q: HelpQuestion, from: number, to: number): HelpCard | null {
   const gap = r9(to - from), jump = r9(ceil - from);
   if (j2 > 0) {
     return withShow(card('count-up', `Count up to the next whole number`, `Count up from ${show(from)} to ${show(to)} in two jumps.`,
-      `First jump to ${ceil}: ${first}.${trick}`, `Then ${ceil} → ${to} is ${j2}. Add the two jumps: ? + ${j2} = ?`),
+      `First jump to ${ceil}: ${first}.${trick}`, `Then from ${ceil} to ${to} is ${j2}. Add the two jumps: ? + ${j2} = ?`),
       [`${show(from)} up to ${ceil} is ${show(jump)}.`, `${show(jump)} + ${j2} = ${show(gap)}.`], ansNum(q, gap));
   }
   return withShow(card('count-up', 'Count up to the next whole number', `Count up from ${show(from)} to ${show(to)}.`, `${first}.${trick} Write that many ${name} as a decimal: ?`),
@@ -493,7 +501,7 @@ const decimalAddSub: Helper = (q) => {
     if (Number.isInteger(a)) return null;
     const ceilB = Math.ceil(b), j2 = a - ceilB;
     const jump = r9(ceilB - b);
-    return withShow(card('count-up', 'Count up from the smaller number', `Count up from ${show(b)} to ${show(a)} in two jumps.`, `First jump to ${ceilB}: ${bt} tenths + ? tenths = 10 tenths. Write that jump as a decimal.`, `Then ${ceilB} → ${show(a)} is ${show(j2)}. Add the two jumps: ? + ${show(j2)} = ?`),
+    return withShow(card('count-up', 'Count up from the smaller number', `Count up from ${show(b)} to ${show(a)} in two jumps.`, `First jump to ${ceilB}: ${bt} tenths + ? tenths = 10 tenths. Write that jump as a decimal.`, `Then from ${ceilB} on to ${show(a)} is ${show(j2)}. Add the two jumps: ? + ${show(j2)} = ?`),
       [`${bt} tenths + ${10 - bt} tenths = 10 tenths, so the first jump is ${show(jump)}.`, `${show(jump)} + ${show(r9(j2))} = ${show(res)}.`], ans);
   }
   // Hundredths: the tenths part of the second number first, then its hundredths.
@@ -586,8 +594,8 @@ const moneyCard: Helper = (q) => {
         [`${money(C)} + ${money(G - C)} = ${money(G)}, so the change is ${money(G - C)}.`], cash(change));
     }
     const next = Math.ceil(C / 100) * 100, j2 = G - next, first = next - C;
-    if (j2 > 0) return withShow(card('money-change', 'Count up from the price', 'Change is how far you count up from the price to the money you gave.', `${money(C)} up to the next dollar, ${money(next)}: ${C % 100}c + ?c = 100c.`, `Then ${money(next)} up to ${money(G)} is ${money(j2)}. Add the two jumps: ?`),
-      [`${C % 100}c + ${first}c = 100c, so the first jump is ${first}c.`, `${money(next)} up to ${money(G)} is ${money(j2)}.`, `${first}c + ${money(j2)} = ${money(G - C)}.`], cash(change));
+    if (j2 > 0) return withShow(card('money-change', 'Count up from the price', 'Change is how far you count up from the price to the money you gave.', `From ${money(C)} up to the next dollar, ${money(next)}, is ?c. Think: ${C % 100}c + ?c = 100c.`, `Then ${money(next)} up to ${money(G)} is ${money(j2)}. Add the two jumps: ?`),
+      [`${C % 100}c + ${first}c = 100c, so from ${money(C)} up to ${money(next)} is ${first}c.`, `${money(next)} up to ${money(G)} is ${money(j2)}.`, `${first}c + ${money(j2)} = ${money(G - C)}.`], cash(change));
     return withShow(card('money-change', 'Count up from the price', `Count up from ${money(C)} to ${money(G)}.`, `${C % 100}c + ?c = 100c. Write that change: ?`),
       [`${C % 100}c + ${first}c = 100c, so the change is ${first}c: ${money(G - C)}.`], cash(change));
   }
@@ -654,8 +662,8 @@ const fractionSum: Helper = (q) => {
       const fs = fractionSteps(p);
       if (fs) {
         const topOf = (f: [number, number]) => { const ch = fs.changes.find((c) => c.d === f[1] && c.n === f[0]); return ch ? ch.n * ch.by : f[0]; };
-        const moves = fs.changes.map((c) => `${c.n}/${c.d}: × ${c.by} on the top and the bottom makes ${c.n * c.by}/${fs.bottom}.`);
-        const steps = [`The bottoms are ${fs.a[1]} and ${fs.b[1]}. Make them the same: ${fs.bottom}.`, ...moves,
+        const moves = fs.changes.map((c) => `${c.n}/${c.d}: ${c.d} × ${c.by} = ${fs.bottom}, so × ${c.by} on the top too: ${c.n} × ${c.by} = ${c.n * c.by}.`);
+        const steps = [`Find a bottom that ${fs.a[1]} and ${fs.b[1]} both go into: ${fs.bottom}.`, ...moves,
           `${fs.sign === '+' ? 'Add' : 'Take away'} just the tops; the bottom ${fs.bottom} stays.${simplest ? ' Then simplify if you can.' : ''}`,
           `${topOf(fs.a)} ${fs.sign} ${topOf(fs.b)} = ?`];
         const tA = topOf(fs.a), tB = topOf(fs.b), t = fs.sign === '+' ? tA + tB : tA - tB, out = fracAns(q, t, fs.bottom, simplest);
@@ -704,7 +712,7 @@ const equivalent: Helper = (q) => {
     if (g < 2) return null;
     const out = fracAns(q, f[0] / g, f[1] / g, true);
     return withShow(card('simplify', 'Divide the top and bottom by the same number', `${f[0]} and ${f[1]} are both in the ${g} times table. ${g} is the biggest number that goes into both.`,
-      `So divide the top and the bottom by ${g}: ${f[0]} ÷ ${g} = ${f[0] / g} and ${f[1]} ÷ ${g} = ${f[1] / g}.`, 'Write the new fraction: ?'),
+      `Divide the top and the bottom by ${g}. ${f[0]} ÷ ${g} = ? and ${f[1]} ÷ ${g} = ?`),
       [`${f[0]} ÷ ${g} = ${f[0] / g} and ${f[1]} ÷ ${g} = ${f[1] / g}, so ${p[1]} = ${f[0] / g}/${f[1] / g}.`], out.answer);
   }
   if (p.length !== 3 || p[1] !== '=') return null;
@@ -845,9 +853,8 @@ const tenthsCompare: Helper = (q) => {
   const nums = tenths as number[], best = nums.indexOf(which === 'most' ? Math.max(...nums) : Math.min(...nums));
   return withShow(card('tenths-compare', 'Count the tenths',
     'A decimal like 0.4 and a fraction like 4/10 both mean 4 tenths.',
-    `Write each one as a number of tenths: ${tenths.join(', ')} tenths.`,
-    `Which one has the ${which === 'most' ? 'most' : 'fewest'} tenths? ?`),
-    [`${nums[best]} tenths is the ${which === 'most' ? 'most' : 'fewest'}.`, `${ch[best]} is ${nums[best]} tenths.`], ansIdx(q, best));
+    `Write each one as tenths. Which has the ${which === 'most' ? 'most' : 'fewest'} tenths? ?`),
+    [`As tenths they are ${tenths.join(', ')}.`, `${nums[best]} tenths is the ${which === 'most' ? 'most' : 'fewest'}.`, `${ch[best]} is ${nums[best]} tenths.`], ansIdx(q, best));
 };
 
 const compareFractions: Helper = (q) => {
@@ -870,9 +877,9 @@ const compareFractions: Helper = (q) => {
   if (tops.every((t) => t === 1) && new Set(bottoms).size === 4) {
     const bestBottom = big ? Math.min(...bottoms) : Math.max(...bottoms), at = bottoms.indexOf(bestBottom);
     return withShow(card('fraction-compare', 'Fraction bars: more pieces, smaller pieces',
-      `Picture bars that are all the same size, cut into ${bottoms.join(', ')} equal pieces.`,
+      `Look at the bars: they are all the same size, cut into ${bottoms.join(', ')} equal pieces.`,
       'The more pieces a bar is cut into, the smaller each piece is.',
-      `Bottoms are ${bottoms.join(', ')}. ${bestBottom} is the ${big ? 'fewest' : 'most'} pieces, so its pieces are ${big ? 'biggest' : 'smallest'}.`,
+      `Bottoms are ${bottoms.join(', ')}. Which bar has the ${big ? 'fewest' : 'most'} pieces?`,
       'Which fraction is that?'),
       [`${bestBottom} is the ${big ? 'fewest' : 'most'} pieces, so its pieces are the ${big ? 'biggest' : 'smallest'}.`, `So ${ch[at]} is the ${big ? 'biggest' : 'smallest'} fraction.`], ansIdx(q, at));
   }
@@ -910,8 +917,16 @@ const wholeDollars: Helper = (q) => {
   if (p.length === 8 && p[1] === '+' && p[3] === '+' && p[5] === '=' && p[6] === '$' && p[7] === '?') {
     const [a, b, c] = [p[0], p[2], p[4]].map(dollarsOf);
     if (a === null || b === null || c === null) return null;
-    return withShow(card('money-add', 'Add them one at a time', 'Add two of the amounts first.', `$${a} + $${b} = $${a + b}.`, `Now add the last one: $${a + b} + $${c} = ?`),
+    const oneByOne = withShow(card('money-add', 'Add them one at a time', 'Add two of the amounts first.', `$${a} + $${b} = $${a + b}.`, `Now add the last one: $${a + b} + $${c} = ?`),
       [`$${a} + $${b} = $${a + b}.`, `$${a + b} + $${c} = $${a + b + c}.`], ansNum(q, a + b + c));
+    // Two amounts that make $10: add that pair first.
+    const pair = ([[a, b, c], [a, c, b], [b, c, a]] as const).find(([x, y]) => x + y === 10);
+    if (pair) {
+      const [x, y, z] = pair;
+      return { ...withShow(card('money-add', 'Look for a pair that makes $10', 'Look for two amounts that make $10.', `$${x} + $${y} = $10.`, `Now add the last one: $10 + $${z} = ?`),
+        [`$${x} + $${y} = $10.`, `$10 + $${z} = $${10 + z}.`], ansNum(q, a + b + c)), also: oneByOne };
+    }
+    return oneByOne;
   }
   // 3 × $5 = $ ?
   if (p.length === 6 && p[1] === '×' && p[3] === '=' && p[4] === '$' && p[5] === '?' && /^\d+$/.test(p[0])) {
@@ -925,7 +940,7 @@ const wholeDollars: Helper = (q) => {
     const coin = /^(\d+)c$/.exec(p[2]), total = dollarsOf(p[4]);
     if (!coin || total === null) return null;
     const c = Number(coin[1]);
-    return withShow(card('money-coins', 'Count in coins up to the cents', `${total === 1 ? '$1 is' : `$${total} is`} ${total * 100}c.`, `Count up in ${c}s: ${c}, ${c * 2}, ${c * 3}, and keep going to ${total * 100}.`, `How many ${c}c coins did you count? ?`),
+    return withShow(card('money-coins', `Count in ${c}s up to ${total * 100}c`, `${total === 1 ? '$1 is' : `$${total} is`} ${total * 100}c.`, `Count up in ${c}s: ${c}, ${c * 2}, ${c * 3}, and keep going to ${total * 100}.`, `How many ${c}c coins did you count? ?`),
       [`${total * 100} ÷ ${c} = ${r9((total * 100) / c)}, so it takes ${r9((total * 100) / c)} coins of ${c}c.`], ansNum(q, (total * 100) / c));
   }
   return null;

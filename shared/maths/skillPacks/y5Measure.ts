@@ -382,6 +382,10 @@ const read = oneKey(
 const WORD_TIMES = [0, 15, 30, 45];
 
 /** "Short hand just past 7, long hand on 3: ?" with "quarter past 7" among the choices. */
+/** "Short hand on 11," as a sentence: "The short hand is on 11". */
+const spokenShort = (short: string) =>
+  short.replace(/,$/, '').replace(/^Short hand halfway (\d+) to (\d+)$/, 'The short hand is halfway between $1 and $2').replace(/^Short hand /, 'The short hand is ');
+
 const words = oneKey(
   'clock5:words',
   "Read a clock in words (quarter past 7, half past 7, 7 o'clock)",
@@ -404,7 +408,7 @@ const words = oneKey(
     const made = pick(
       {
         parts: [short, `long hand on ${long === 0 ? 12 : long}:`, '?'],
-        spoken: `${short.replace(/,$/, '')}. The long hand is on the ${long === 0 ? 12 : long}. What time does the clock show?`,
+        spoken: `${spokenShort(short)}. The long hand is on the ${long === 0 ? 12 : long}. What time does the clock show?`,
         fact: `${short} long hand on ${long === 0 ? 12 : long} is ${right}`,
       },
       right,

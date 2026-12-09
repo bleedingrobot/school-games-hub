@@ -134,7 +134,7 @@ function array(q: HelpQuestion, p: Extract<Picture, { kind: 'array' }>): HelpCar
     // "Half of 6 = ?": 2 equal rows. Kept as an array-divide card so it still goes first.
     const all = p.rows * p.cols;
     return done(card('array-divide', 'Use the array', `The ${all} dots are in 2 equal rows.`, 'Each row is one equal group.', 'How many dots in each row? ?'),
-      ans(q, all / 2), `2 equal rows of ${show(all)} dots: ${show(all)} ÷ 2 = ${show(all / 2)} dots in each row.`);
+      ans(q, all / 2), `The ${show(all)} dots make 2 equal rows. ${show(all)} ÷ 2 = ${show(all / 2)} ${all / 2 === 1 ? 'dot' : 'dots'} in each row.`);
   }
   if (s && s.op === '÷' && s.a !== null) {
     // "16 ÷ 4 = ?": 4 equal rows, count one row; "9 ÷ 9 = ?": rows of 9, count the rows. Not counting in lots, so it goes first.
@@ -205,7 +205,7 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
     const total = a + b;
     if (small === 0) return null;
     if (total <= size) {
-      return done(card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, `Start at ${big} and count on ${small} more.`, 'How many counters? ?'),
+      return done(card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, ...(a < b ? [`Turn it round: ${a} + ${b} is the same as ${b} + ${a}.`] : []), `Start at ${big} and count on ${small} more.`, 'How many counters? ?'),
         ans(q, total), `Start at ${big} and count on ${small}: ${big} + ${small} = ${total}.`);
     }
     if (big === 10) return done(card('frames', 'A full ten-frame', 'One frame is full: that is 10.', `The other frame has ${small}.`, `10 and ${small} make ?`), ans(q, total), `10 and ${small} make ${total}.`);
@@ -222,7 +222,7 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
         return done(card('frames', 'Fill the five-frame first', `Move ${fill5} of the ${small} counters to fill the frame with ${big}.`, `Now one frame is full (5) and ${small - fill5} ${small - fill5 === 1 ? 'is' : 'are'} left.`, `5 + ${small - fill5} = ?`),
           ans(q, total), `5 + ${small - fill5} = ${total}.`);
       }
-      return done(card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, `Start at ${big} and count on ${small} more.`, 'How many counters? ?'),
+      return done(card('frames', 'Count the counters', `${a} counter${a === 1 ? '' : 's'}, then ${b} more.`, ...(a < b ? [`Turn it round: ${a} + ${b} is the same as ${b} + ${a}.`] : []), `Start at ${big} and count on ${small} more.`, 'How many counters? ?'),
         ans(q, total), `Start at ${big} and count on ${small}: ${big} + ${small} = ${total}.`);
     }
     const fill = 10 - big;
@@ -232,6 +232,10 @@ function frames(q: HelpQuestion, p: Extract<Picture, { kind: 'frames' }>): HelpC
   if (s.op === '+' && s.c !== null) {
     const known = s.a ?? s.b!;
     const value = s.c - known;
+    if (s.c > 10 && s.c < 20 && known === s.c - 10) {
+      return done(card('frames', 'A ten and the ones already there', `${s.c} is 1 ten and ${known} ones.`, `The ${known} ones are already there. How many more do you need? ?`),
+        ans(q, value), `${s.c} is 10 + ${known}, so ${known} + ${show(value)} = ${s.c}.`);
+    }
     if (s.c > 10 && known < 10) {
       return done(card('frames', 'Fill the frame, then count on', `${counters(known)} in the first frame.`,
         `Fill the first frame: ${known} and how many more make 10?`, `Then count on to ${s.c}. Add the two jumps: ?`),
@@ -300,7 +304,7 @@ function numberLine(q: HelpQuestion, p: Extract<Picture, { kind: 'number-line' }
     const between = `${show(mark.at)} is between ${show(p.from)} and ${show(p.to)}.`;
     if (Math.abs(mark.at - mid) < 1e-9) {
       return done(card('line', 'Find it on the line', between, 'It sits exactly on the middle mark, so it is not nearer to either end.',
-        'Exactly halfway: do you round up or down? Pick that end: ?'), ans(q, p.to), `${show(mark.at)} is exactly halfway, so we round up to ${show(p.to)}.`);
+        'When it is exactly halfway, we round up. Which end is that? ?'), ans(q, p.to), `${show(mark.at)} is exactly halfway, so we round up to ${show(p.to)}.`);
     }
     const end = mark.at < mid ? p.from : p.to;
     return done(card('line', 'Find it on the line', between, `The middle mark is ${show(mid)}.`, `Which end is ${show(mark.at)} nearer? ?`),
@@ -318,9 +322,9 @@ function numberLine(q: HelpQuestion, p: Extract<Picture, { kind: 'number-line' }
     const fromFrac = frac(parts[0]);
     const last = fromFrac ? 'Write that many tenths as a decimal: ?' : parts[2] === '?/10' ? 'How many tenths is that? ?/10' : 'Write that many tenths as a fraction: ?';
     const c = card('line', 'Count the tenths on the line', cut, `Count the jumps from ${show(p.from)} to the mark.`, last);
-    if (fromFrac) return done(c, ans(q, tenths / 10), `The mark is ${show(tenths)} jumps along, so ${show(tenths)} tenths = ${show(tenths / 10)}.`);
-    if (parts[2] === '?/10') return done(c, ans(q, tenths), `The mark is ${show(tenths)} jumps along, so ${show(mark.at)} = ${show(tenths)}/10.`);
-    return done(c, ans(q, tenths / 10, /\/10$/), `The mark is ${show(tenths)} jumps along, so ${show(mark.at)} = ${show(tenths)}/10.`);
+    if (fromFrac) return done(c, ans(q, tenths / 10), `The mark is ${show(tenths)} ${tenths === 1 ? 'jump' : 'jumps'} along, so ${show(tenths)} tenths = ${show(tenths / 10)}.`);
+    if (parts[2] === '?/10') return done(c, ans(q, tenths), `The mark is ${show(tenths)} ${tenths === 1 ? 'jump' : 'jumps'} along, so ${show(mark.at)} = ${show(tenths)}/10.`);
+    return done(c, ans(q, tenths / 10, /\/10$/), `The mark is ${show(tenths)} ${tenths === 1 ? 'jump' : 'jumps'} along, so ${show(mark.at)} = ${show(tenths)}/10.`);
   }
   const s = sum(q);
   if (!s || !mark) return null;
@@ -376,11 +380,19 @@ function numberLine(q: HelpQuestion, p: Extract<Picture, { kind: 'number-line' }
     const value = solve(s);
     if (p.marks && p.marks.length === 2) {
       // "1.1 − 0.5": count up from the smaller number, in tenths.
-      const mid = Math.ceil(s.b);
-      return done(card('line', 'Count up along the line', `${show(s.b)} and ${show(s.a)} are marked. Each little jump is 1 tenth.`,
-        `Count the tenths from ${show(s.b)} up to ${show(mid)}, then on to ${show(s.a)}.`, 'How many tenths in all? Write that many tenths as a decimal: ?'),
-      ans(q, value), `From ${show(s.b)} up to ${show(mid)} is ${tenthWord(Math.round((mid - s.b) * 10))}. From ${show(mid)} on to ${show(s.a)} is ${tenthWord(Math.round((s.a - mid) * 10))}.`,
+      const sa = s.a, sb = s.b, mid = Math.ceil(sb);
+      const counting = (): HelpCard => done(card('line', 'Count up along the line', `${show(sb)} and ${show(sa)} are marked. Each little jump is 1 tenth.`,
+        `Count the tenths from ${show(sb)} up to ${show(mid)}, then on to ${show(sa)}.`, 'How many tenths in all? Write that many tenths as a decimal: ?'),
+      ans(q, value), `From ${show(sb)} up to ${show(mid)} is ${tenthWord(Math.round((mid - sb) * 10))}. From ${show(mid)} on to ${show(sa)} is ${tenthWord(Math.round((sa - mid) * 10))}.`,
       `That is ${tenthWord(Math.round(value * 10))} in all, which is ${show(value)}.`);
+      // Jump to the whole number first (a short jump, then a whole-number jump); counting every tenth comes second.
+      if (!isInt(sa) && !isInt(sb) && isInt(sb * 10) && sa > mid) {
+        const bt = Math.round((sb - Math.floor(sb)) * 10), j1 = Math.round((mid - sb) * 10) / 10, j2 = Math.round((sa - mid) * 10) / 10;
+        return done({ ...card('line', 'Count up from the smaller number', `${show(sb)} and ${show(sa)} are marked. Count up from ${show(sb)} to ${show(sa)} in two jumps.`,
+          `First jump to ${mid}: ${bt} tenths + ? tenths = 10 tenths. Write that jump as a decimal.`, `Then from ${mid} on to ${show(sa)} is ${show(j2)}. Add the two jumps: ? + ${show(j2)} = ?`), also: counting() },
+        ans(q, value), `${bt} tenths + ${10 - bt} tenths = 10 tenths, so the first jump is ${show(j1)}.`, `${show(j1)} + ${show(j2)} = ${show(value)}.`);
+      }
+      return counting();
     }
     if (isInt(s.a) && s.b > 0 && s.b < 1 && isInt(s.b * 10)) {
       // "9 − 0.6": the line is the last whole, 8 to 9, in tenths.
@@ -516,7 +528,7 @@ function bars(q: HelpQuestion, p: Extract<Picture, { kind: 'bars' }>): HelpCard 
         lines.push(`All ${bar.parts} parts are the same size: ${bar.parts} × ${show(v)} = ${show(whole)}.`);
       } else {
         const one = v / bar.shaded;
-        steps.push(`So one part is ${show(v)} ÷ ${bar.shaded}${isInt(one) ? ` = ${show(one)}` : ''}.`, `The whole bar is ${bar.parts} parts: ${bar.parts} × ${isInt(one) ? show(one) : '(one part)'} = ?`);
+        steps.push(`One part is ${show(v)} ÷ ${bar.shaded}${isInt(one) ? ' = ?' : '.'}`, `The whole is ${bar.parts} parts. ${bar.parts} × (one part) = ?`);
         lines.push(`One part is ${show(v)} ÷ ${bar.shaded} = ${show(one)}.`, `The whole bar is ${bar.parts} parts: ${bar.parts} × ${show(one)} = ${show(whole)}.`);
       }
       return done(card('bars', 'Use the bar', ...steps), ans(q, whole), ...lines);
@@ -622,16 +634,16 @@ function bars(q: HelpQuestion, p: Extract<Picture, { kind: 'bars' }>): HelpCard 
     const t = Number(top[1]);
     const grp = g.n / t;
     const value = g.d / grp;
-    const lines = [`${g.n} ÷ ${t} = ${grp} parts in each group.`, `${g.d} ÷ ${grp} = ${show(value)} groups in all.`];
+    const lines = [`${g.n} ÷ ${grp} = ${t}.`, `${g.d} ÷ ${grp} = ${show(value)}.`];
+    const how = grp === 2 ? 'Halve' : `Divide by ${grp}:`;
+    const same = [`${g.n} out of ${g.d} is the same as ${t} out of how many? ${how} the top: ${g.n} ÷ ${grp} = ${t}.`.replace(`${how} the top`, grp === 2 ? 'Halve the top' : `Divide the top by ${grp}`), `${grp === 2 ? 'Halve the bottom too' : `Divide the bottom by ${grp} too`}: ${g.d} ÷ ${grp} = ?`];
     if (p.bars[1]?.fill) {
       // The 25/30 bar in groups, and the 5/? bar under it with its 5 parts as long as the 25.
       return done(card('bars', 'Use the bars', `The top bar is cut into ${g.d} parts, with ${g.n} shaded.`,
         `The bottom bar shades the same amount with just ${t} part${t === 1 ? '' : 's'}, so the ${g.n} parts make ${t === 1 ? '1 group' : `${t} equal groups`}. How many parts in ${t === 1 ? 'that' : 'each'} group?`,
         `How many groups that size make all ${g.d} parts? ${g.d} ÷ (parts in a group) = ?`), ans(q, value), ...lines);
     }
-    return done(card('bars', 'Use the bar', `The bar is cut into ${g.d} parts, with ${g.n} shaded.`,
-      `We want the ${g.n} shaded parts to make ${t} equal group${t === 1 ? '' : 's'}. How many parts go in each group?`,
-      `How many groups that size make all ${g.d} parts? ${g.d} ÷ (parts in a group) = ?`), ans(q, value), ...lines);
+    return done(card('bars', 'Use the bar', `The bar is cut into ${g.d} parts, with ${g.n} shaded.`, ...same), ans(q, value), ...lines);
   }
   if (top && isInt(Number(top[1]) / g.n)) {
     const k = Number(top[1]) / g.n;
@@ -642,7 +654,7 @@ function bars(q: HelpQuestion, p: Extract<Picture, { kind: 'bars' }>): HelpCard 
   if (parts[0] === 'Simplify') {
     const d = gcd(g.n, g.d);
     return done(card('bars', 'Use the bar', `The bar is cut into ${g.d} parts, with ${g.n} shaded.`,
-      `Join the parts into the biggest equal groups that fit the ${g.n} shaded parts and all ${g.d} parts exactly. How many parts in a group?`,
+      'Put the parts into equal groups, as big as you can, with none left over. How many parts in a group?',
       'Count the groups: shaded groups over all the groups = ?/?'),
     ans(q, g.n / g.d), `The biggest group that fits ${g.n} and ${g.d} is ${d} parts.`, `${g.n} ÷ ${d} = ${g.n / d} and ${g.d} ÷ ${d} = ${g.d / d}, so ${g.n / d}/${g.d / d}.`);
   }
@@ -748,7 +760,16 @@ function place(q: HelpQuestion): HelpCard | null {
   const written = parts.slice(2).filter((t) => t !== '+' && t !== '?').map(num);
   if (written.some((v) => v === null)) return c;
   const sumWritten = written.reduce((acc: number, v) => acc + (v ?? 0), 0);
-  return done(c, ans(q, total - sumWritten), `Take the parts that are written off ${show(total)}: ${show(total)} − ${show(sumWritten)} = ${show(total - sumWritten)}.`);
+  return done(c, ans(q, total - sumWritten), `Take the written parts off ${show(total)}: ${show(total)} − ${show(sumWritten)} = ${show(total - sumWritten)}.`);
+}
+
+/** True when taking the number off both pans would leave the other pan below zero (the picture cannot show that). */
+export function balanceBelowZero(p: Picture | null): boolean {
+  if (p?.kind !== 'balance') return false;
+  const r = num(p.right), e = parseLin(p.left);
+  if (r === null || !e || !e.op) return false;
+  const mid = e.op === '+' ? r - e.k : r + e.k;
+  return mid < 0;
 }
 
 function balance(q: HelpQuestion, p: Extract<Picture, { kind: 'balance' }>): HelpCard {
@@ -786,6 +807,18 @@ function balance(q: HelpQuestion, p: Extract<Picture, { kind: 'balance' }>): Hel
   return steps('Whatever you take off or share out on one pan, do the same to the other pan.', 'Keep going until the letter is on its own. What is it? ?');
 }
 
+/** "1 m is 100 cm. 2 m is 2 lots of 100 cm. 2 × 100 = ?" (up: "How many lots of 100 cm in 300 cm?"). Never the answer. */
+function lotsCard(q: HelpQuestion, amount: string, from: string, to: string, factor: number, down: boolean, value: number): HelpCard {
+  const lot = (n: number) => `${n} ${n === 1 ? 'lot' : 'lots'}`;
+  const n = Number(amount);
+  if (down) {
+    return done(card('ladder', 'Lots of the small unit', `1 ${from} is ${factor} ${to}.`, `${amount} ${from} is ${lot(n)} of ${factor} ${to}.`, `${amount} × ${factor} = ?`),
+      ans(q, value), `${amount} × ${factor} = ${show(value)}.`, `${amount} ${from} is ${show(value)} ${to}.`);
+  }
+  return done(card('ladder', 'Lots of the small unit', `${factor} ${from} make 1 ${to}.`, `Each lot of ${factor} ${from} is 1 ${to}.`, `How many lots of ${factor} ${from} are in ${amount} ${from}?`),
+    ans(q, value), `${amount} ÷ ${factor} = ${show(value)}, so there are ${lot(value)}.`, `${amount} ${from} is ${show(value)} ${to}.`);
+}
+
 function unitLadder(q: HelpQuestion, p: Extract<Picture, { kind: 'unit-ladder' }>): HelpCard | null {
   const [from, to] = p.highlight;
   const i = p.units.indexOf(from);
@@ -810,12 +843,22 @@ function unitLadder(q: HelpQuestion, p: Extract<Picture, { kind: 'unit-ladder' }
   const nextTo = next ? placeName(next.e + (down ? places : -places), next.digit === 1) : null;
   const also = next && nextFrom && nextTo ? { has: ` and ${next.digit} ${nextFrom}`, turns: `, and ${next.digit} ${nextFrom} into ${next.digit} ${nextTo}` } : { has: '', turns: '' };
   const digits = lead && fromName && toName ? [`${amountText} has ${lead.digit} ${fromName}${also.has}. ${op} ${factor} turns ${lead.digit} ${fromName} into ${lead.digit} ${toName}${also.turns}.`] : [];
+  // The real digits are only for Show me. The card asks where they go, so it never says the answer.
+  const asks = lead && fromName && toName
+    ? [next && nextFrom && nextTo ? `Which places do the ${lead.digit} and the ${next.digit} move to?` : `Which place does the ${lead.digit} move to?`]
+    : [];
   const main = card('ladder', 'Use the unit ladder', `Going down the ladder is ×, going up is ÷. ${from} to ${to} is ${op} ${factor}.`,
-    `${op} ${factor} moves each digit ${places} place${places === 1 ? '' : 's'} to the ${down ? 'left' : 'right'}.${short}`, ...digits, `${q.parts[0]} ${op} ${factor} = ?`);
+    `${op} ${factor} moves each digit ${places} place${places === 1 ? '' : 's'} to the ${down ? 'left' : 'right'}.${short}`, ...asks, `${q.parts[0]} ${op} ${factor} = ?`);
   const a = num(amountText);
   if (a !== null) {
     const value = down ? a * factor : a / factor;
     done(main, ans(q, value), ...digits, `${q.parts[0]} ${op} ${factor} = ${show(r6(value))} ${to}.`);
+    // A whole number of the unit (2 m, 300 cm): the concrete way in first, "lots of the small unit", then the ladder.
+    const lots = a > 0 && Number.isInteger(a) && (down || a % factor === 0) && !/^0?\.5 /.test(q.parts[0] ?? '') ? lotsCard(q, amount ?? String(a), from, to, factor, down, value) : null;
+    if (lots) {
+      lots.also = main;
+      return lots;
+    }
   }
   // A half of the big unit: halve the whole factor.
   if (down && /^0?\.5 /.test(q.parts[0] ?? '')) {
@@ -865,6 +908,8 @@ export const SAME_AS_PICTURE = new Set([
   'Closest to zero is biggest',
   'Ten and some ones',
   'Count the parts, find one part',
+  'Work back to one part',
   'Make the bottom 10',
   'Groups of 1',
+  'Each whole is a full set of parts',
 ]);
