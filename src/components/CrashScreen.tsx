@@ -5,6 +5,7 @@
  * If the crash is a game file that a newer publish replaced, it reloads once by itself to get the new version.
  */
 import { Component, type ReactNode } from 'react';
+import { reportError } from '../lib/errorLog';
 import { isChunkLoadError, isReloading, reloadForNewVersion, reloadFresh } from '../freshLoad';
 
 interface State {
@@ -22,6 +23,7 @@ export class CrashScreen extends Component<{ children: ReactNode }, State> {
   componentDidCatch(error: unknown) {
     console.error('Page crashed:', error);
     if (isReloading() || (isChunkLoadError(error) && reloadForNewVersion())) this.setState({ updating: true });
+    else reportError('crash', error);
   }
 
   render() {

@@ -3,6 +3,7 @@
  * way for every game (shared code item 5, Dec 2026; before, each game's data file had its own copy of this block).
  */
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
+import { reportError } from './errorLog';
 import { supabase } from './supabase';
 
 export interface FunctionReply {
@@ -39,6 +40,11 @@ export async function callGameFunction(
     parsed = (await response.json()) as Record<string, unknown>;
   } catch {
     // An empty or broken reply: the status still says what happened.
+  }
+  // A server error (not "busy" 503, which every game already handles) goes in Admin -> Site health.
+  if (response.status >= 500 && response.status !== 503) {
+    const said = typeof parsed.error === 'string' ? `: ${parsed.error}` : '';
+    reportError('call', `${name} answered ${response.status}${said}`, `functions/${name}`);
   }
   return { status: response.status, body: parsed };
 }

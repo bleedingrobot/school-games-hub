@@ -56,6 +56,7 @@ const AssessmentCodeBox = lazy(() => import('./assessments/CodeBox').then((m) =>
 const PupilSitting = lazy(() => import('./assessments/PupilSitting').then((m) => ({ default: m.PupilSitting })));
 const TeacherGames = lazy(() => import('./teacher/Games').then((m) => ({ default: m.TeacherGames })));
 const AdminLadderTiming = lazy(() => import('./teacher/AdminLadderTiming').then((m) => ({ default: m.AdminLadderTiming })));
+const AdminHealth = lazy(() => import('./teacher/AdminHealth').then((m) => ({ default: m.AdminHealth })));
 const AdminFeedback = lazy(() => import('./teacher/AdminFeedback').then((m) => ({ default: m.AdminFeedback })));
 const FactsCheckPage = lazy(() => import('./factscheck/FactsCheckPage').then((m) => ({ default: m.FactsCheckPage })));
 const AdminTerms = lazy(() => import('./factscheck/AdminTerms').then((m) => ({ default: m.AdminTerms })));
@@ -121,6 +122,7 @@ export function teacherRoutes() {
           <Route path="leavers" element={<AdminLeavers />} />
           <Route path="feedback" element={<AdminFeedback />} />
           <Route path="timing" element={<AdminLadderTiming />} />
+          <Route path="health" element={<AdminHealth />} />
         </Route>
       </Route>
       <Route path="teacher/:classId" element={<TeacherShell />}>
