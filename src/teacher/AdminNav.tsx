@@ -50,6 +50,7 @@ export const ADMIN_GROUPS: { title: string | null; pages: AdminPage[] }[] = [
       { to: '/teacher/admin/pulse', label: 'Pulse' },
       { to: '/teacher/admin/feedback', label: 'Question feedback' },
       { to: '/teacher/admin/timing', label: 'Ladder timing' },
+      { to: '/teacher/admin/health', label: 'Site health' },
     ],
   },
 ];
