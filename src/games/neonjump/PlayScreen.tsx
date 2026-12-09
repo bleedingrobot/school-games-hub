@@ -524,7 +524,7 @@ export function PlayScreen({ backend, start, progress, guide = false, firstTime 
       // Camera: leads a little ahead; locks to the boss arena.
       const cols = scene.cols;
       let target = s.x - cols * (s.facing > 0 ? 0.34 : 0.55);
-      const min = course.boss && g.introDone ? course.boss.arena : 0;
+      const min = course.boss && g.introDone && s.x >= course.boss.arena ? course.boss.arena : 0;
       target = Math.max(min, Math.min(course.width - cols, target));
       g.camX += (target - g.camX) * Math.min(1, real * 6);
       if (Math.abs(target - g.camX) > cols) g.camX = target;
