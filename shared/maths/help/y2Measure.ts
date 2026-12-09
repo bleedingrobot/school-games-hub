@@ -184,7 +184,7 @@ const monthSeason: Helper = (q) => {
   return withShow(card('months', 'Count on from December',
     'Each season is 3 months long. In New Zealand summer starts in December.',
     'December, January, February is summer. Then comes autumn, then winter, then spring.',
-    `Count the months in 3s from December to ${m[1]}. Which season is ${m[1]} in? ?`), `${season.name} is ${season.months.join(', ')}.`, `${m[1]} is in ${season.name}.`, answerLine(season.name));
+    `Count the months in 3s from December to ${m[1]}. Which season is ${m[1]} in? ?`), `${season.name} is ${season.months.join(', ')}.`, `${m[1]} is in ${season.name.toLowerCase()}.`, answerLine(season.name));
 };
 
 // ---------------------------------------------------------------- time units
@@ -233,7 +233,10 @@ const timeLonger: Helper = (q) => {
     const longer = labels.filter((_, i) => values[i] > limit);
     return sameUnit && longer.length === 1 ? withShow(made, fact(unit), `${longer[0]} is more than that.`, answerLine(longer[0])) : made;
   }
-  const made = card('time', 'Change it to the same unit', 'One of the choices is 1 week, 1 hour or 1 year. The others are days, minutes or months.', '1 week is 7 days. 1 hour is 60 minutes. 1 year is 12 months.', 'Which choice is the longest time? ?');
+  const odd = labels.map((l) => /^1 (week|hour|year)$/.exec(l)?.[1]).find(Boolean);
+  const made = odd
+    ? card('time', 'Change it to the same unit', `Change them to the same unit: ${fact(odd)}`, `Now compare ${odd === 'week' ? 'days' : odd === 'hour' ? 'minutes' : 'months'} with ${odd === 'week' ? 'days' : odd === 'hour' ? 'minutes' : 'months'}. Look at each choice.`, 'Which choice is the longest time? ?')
+    : card('time', 'Change it to the same unit', 'Change every choice to the same unit, such as days, minutes or months.', '1 week is 7 days. 1 hour is 60 minutes. 1 year is 12 months.', 'Which choice is the longest time? ?');
   if (!sameUnit) return made;
   const top = labels[values.indexOf(Math.max(...values))];
   return withShow(made, `In ${(conv[0] as { unit: string }).unit}: ${values.join(', ')}.`, `${top} is the longest.`, answerLine(top));

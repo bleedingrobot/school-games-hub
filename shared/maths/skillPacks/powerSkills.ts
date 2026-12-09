@@ -14,7 +14,7 @@
  *   neg-powers    (Y8) negpow:dec  negpow:exp
  */
 import { int, isInt, type Family, type Made } from '../banded';
-import { oneKey, say, withMistakes } from './generatedKit';
+import { oneKey, withMistakes } from './generatedKit';
 import { goodPick, pick, rollPick, talk } from './pickKit';
 
 const Y7_POW = ['MS.Y7.NUM.NSO.P1', 'MS.Y7.NUM.NSO.P23', 'MS.Y7.NUM.NSO.P3'];
@@ -444,7 +444,7 @@ const negExp = oneKey(
     return choose(
       [tenth(n), '=', '?'],
       'Write it as a power of 10.',
-      `${say(Number(tenth(n)))} equals 10 to the power of what?`,
+      `0 point ${'0 '.repeat(n - 1)}1 equals 10 to the power of what?`,
       pw(10, -n),
       { 'forgot the minus': pw(10, n), 'one too few': pw(10, -(n - 1)), 'one too far': pw(10, -(n + 1)), 'two too far': pw(10, -(n + 2)) },
       slot,

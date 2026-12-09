@@ -163,7 +163,7 @@ const oclock: Helper = (q) => {
   if (p.length === 3 && p[1] === 'on a digital clock is' && p[2] === '?') {
     const h = hourOf(p[0]);
     if (h === null) return null;
-    return withShow(card('clock', 'O’clock on a digital clock', 'A digital clock shows the hour first, then two dots, then the minutes.', 'At o’clock there are no minutes, so the minutes are 00.', `Which one shows ${h}, then two dots, then 00?`), `${h} o’clock has no minutes.`, `So it is ${h}:00.`, answerLine(`${h}:00`));
+    return withShow(card('clock', 'O’clock on a digital clock', 'A digital clock shows the hour first, then two dots, then the minutes.', 'At o’clock there are no minutes, so the minutes are 00.', 'Which one has the hour first, then two dots, then the minutes?'), `${h} o’clock has no minutes.`, `So it is ${h}:00.`, answerLine(`${h}:00`));
   }
   const m = p.length === 4 && p[2] === 'is' && p[3] === '?' ? /^1 hour (after|before)$/.exec(p[0]) : null;
   const h = hourOf(p[1]);
@@ -233,8 +233,8 @@ const teReoCard: Helper = (q) => {
       'Ten and some more',
       `${n} is 10 and ${n - 10}.`,
       'In te reo, 10 is tekau, and "and" is mā.',
-      `Now count ${n - 10} on your fingers in te reo: tahi, rua, toru …`,
-      'So it is tekau mā and which word?',
+      `Now count ${n - 10} on your fingers in te reo. Which word do you stop on?`,
+      'So it is tekau mā and that word. Which choice is it?',
     ), `${n} is 10 and ${n - 10}.`, `Tekau is 10, mā is "and", ${REO[n - 11]} is ${n - 10}.`, answerLine(`tekau mā ${REO[n - 11]}`));
   }
   return null;
@@ -249,13 +249,21 @@ const groups: Helper = (q) => {
   const grp = readGroups(p[0]);
   if (grp) {
     const { g, s, story: st } = grp;
-    return withShow(card(
+    // Adding the groups first (the same number again and again), counting in jumps second; counting every one is no card.
+    const sum = Array.from({ length: g }, () => s).join(' + ');
+    const addCard = withShow(card(
+      'groups-add',
+      'Add the groups',
+      `There are ${g} ${st.holders}. Each ${st.holder} has ${s} ${st.things}.`,
+      `Write one ${s} for each ${st.holder} and add them: ${sum} = ?`,
+    ), `${sum} = ${g * s}.`, answerLine(g * s));
+    const countCard = withShow(card(
       'groups',
       `Count in ${s}s`,
-      `There are ${g} ${st.holders}. Each ${st.holder} has ${s} ${st.things}.`,
-      `Touch each ${st.holder} and count on ${s} each time. Or count every one of the ${st.things}, one by one.`,
-      `How many ${st.things} altogether?`,
+      `Touch each ${st.holder} and count on ${s} each time.`,
+      `Say the numbers as you go: ${g} jumps of ${s}. How many ${st.things} altogether?`,
     ), `Count in ${s}s, ${g} times: ${countUp(s, g)}.`, answerLine(g * s));
+    return g > 1 && g <= 6 ? { ...addCard, also: countCard } : { ...countCard };
   }
   const share = readShare(p[0]);
   if (share) {

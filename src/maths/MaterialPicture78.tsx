@@ -87,19 +87,20 @@ function SievePic({ m }: { m: Extract<Material, { kind: 'sieve' }> }) {
   for (let n = 1; n <= 100; n++) {
     const x = 6 + ((n - 1) % 10) * s;
     const y = 6 + Math.floor((n - 1) / 10) * s;
-    const prime = isPrime(n);
     const ring = m.ring.includes(n);
+    // The choices are drawn plain (not crossed out, not bold) so the board does not give the answer away.
+    const prime = ring || isPrime(n);
     nodes.push(
       <g key={n}>
         <rect x={x} y={y} width={s} height={s} fill={prime ? '#fff' : '#e6e9ee'} stroke="#b7c2d0" strokeWidth={0.7} />
         {!prime && <path d={`M${x + 4} ${y + s - 4}L${x + s - 4} ${y + 4}`} stroke={GREY} strokeWidth={1} />}
-        <T x={x + s / 2} y={y + s / 2 + 4} size={n >= 100 ? 9 : 11} fill={prime ? INK : '#6b7380'} weight={prime ? 800 : 500}>{n}</T>
+        <T x={x + s / 2} y={y + s / 2 + 4} size={n >= 100 ? 9 : 11} fill={prime ? INK : '#6b7380'} weight={prime && !ring ? 800 : 500}>{n}</T>
         {ring && <rect x={x + 1.5} y={y + 1.5} width={s - 3} height={s - 3} rx={6} fill="none" stroke={YELLOW_EDGE} strokeWidth={2.5} />}
       </g>,
     );
   }
   return (
-    <Mat w={12 + 10 * s} h={12 + 10 * s} max={300} label={`Hundreds board with the numbers that 2, 3, 5 or 7 go into crossed out; ${m.ring.join(', ')} ringed`}>
+    <Mat w={12 + 10 * s} h={12 + 10 * s} max={300} label={`Hundreds board with the numbers that 2, 3, 5 or 7 go into crossed out, except the choices ${m.ring.join(', ')}, which are ringed`}>
       {nodes}
     </Mat>
   );
@@ -428,15 +429,21 @@ function ZoomPic({ m }: { m: Extract<Material, { kind: 'zoom' }> }) {
 // ---------- M11 factor tree ----------
 
 function TreePic({ m }: { m: Extract<Material, { kind: 'tree' }> }) {
-  const steps: [number, number][] = [];
+  let steps: [number, number][] = [];
   let n = m.n;
-  while (n > 1) {
-    let p = 2;
-    while (n % p) p++;
-    if (p === n) break;
-    steps.push([p, n / p]);
-    n /= p;
+  if (m.first) steps.push([m.first, m.n / m.first]);
+  else {
+    while (n > 1) {
+      let p = 2;
+      while (n % p) p++;
+      if (p === n) break;
+      steps.push([p, n / p]);
+      n /= p;
+    }
   }
+  // A picture that stops early ends in a "?" under the last number, so it does not show the finished tree.
+  const stops = m.show !== undefined && m.show < steps.length;
+  if (m.show !== undefined) steps = steps.slice(0, m.show);
   const dx = 40;
   const dy = 40;
   const nodes: ReactNode[] = [];
@@ -449,12 +456,16 @@ function TreePic({ m }: { m: Extract<Material, { kind: 'tree' }> }) {
     const ny = y + dy;
     nodes.push(<path key={`l${i}`} d={`M${x - 6} ${y + 9}L${lx + 4} ${ny - 12}M${x + 6} ${y + 9}L${rx - 4} ${ny - 12}`} stroke={INK} strokeWidth={1.5} />);
     nodes.push(
-      <g key={`p${i}`}>
-        <circle cx={lx} cy={ny} r={13} fill="#d9f2e2" stroke={GREEN} strokeWidth={2} />
-        <T x={lx} y={ny + 5} size={14} fill="#1d6b3b">{p}</T>
-      </g>,
+      m.first ? (
+        <T key={`p${i}`} x={lx} y={ny + 5} size={14}>{p}</T>
+      ) : (
+        <g key={`p${i}`}>
+          <circle cx={lx} cy={ny} r={13} fill="#d9f2e2" stroke={GREEN} strokeWidth={2} />
+          <T x={lx} y={ny + 5} size={14} fill="#1d6b3b">{p}</T>
+        </g>
+      ),
     );
-    const last = i === steps.length - 1;
+    const last = i === steps.length - 1 && !stops && !m.first;
     nodes.push(
       <g key={`r${i}`}>
         {last && <circle cx={rx} cy={ny} r={13} fill="#d9f2e2" stroke={GREEN} strokeWidth={2} />}
@@ -464,8 +475,16 @@ function TreePic({ m }: { m: Extract<Material, { kind: 'tree' }> }) {
     x = rx;
     y = ny;
   });
+  if (stops) {
+    const ny = y + dy;
+    nodes.push(<path key="ql" d={`M${x - 6} ${y + 9}L${x - dx * 0.8 + 4} ${ny - 12}M${x + 6} ${y + 9}L${x + dx * 0.8 - 4} ${ny - 12}`} stroke={INK} strokeWidth={1.5} strokeDasharray="3 3" />);
+    nodes.push(<circle key="qa" cx={x - dx * 0.8} cy={ny} r={13} fill="#fff" stroke={GREY} strokeWidth={2} strokeDasharray="3 3" />, <T key="qat" x={x - dx * 0.8} y={ny + 5} size={14}>?</T>);
+    nodes.push(<circle key="qb" cx={x + dx * 0.8} cy={ny} r={13} fill="#fff" stroke={GREY} strokeWidth={2} strokeDasharray="3 3" />, <T key="qbt" x={x + dx * 0.8} y={ny + 5} size={14}>?</T>);
+    x += dx * 0.8;
+    y = ny;
+  }
   return (
-    <Mat w={x + 40} h={y + 26} max={260} label={`Factor tree for ${m.n}: split into primes, circled in green`}>
+    <Mat w={x + 40} h={y + 26} max={260} label={m.first ? `Factor tree for ${m.n}: split into ${m.first} and ${m.n / m.first}` : stops ? `Factor tree for ${m.n}: the first split, with question marks for the rest` : `Factor tree for ${m.n}: split into primes, circled in green`}>
       {nodes}
     </Mat>
   );

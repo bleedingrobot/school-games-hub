@@ -229,7 +229,12 @@ function tree(q: HelpQuestion): MaterialHelp | null {
   const power = /^(\d+) = /.exec(q.prompt ?? '');
   const n = Number(which?.[1] ?? (power && /What is n\?/.test(q.prompt ?? '') ? power[1] : NaN));
   if (!Number.isInteger(n) || n < 4 || n > 200) return null;
-  return { material: { kind: 'tree', n } };
+  // The card asks for the rest of the tree, so the picture stops where the card does.
+  if (which) return { material: { kind: 'tree', n, show: 1 } };
+  const base = /= (\d+)([²³⁴⁵])? ×/.exec(q.prompt ?? '');
+  const first = base ? Number(base[1]) ** ({ '²': 2, '³': 3, '⁴': 4, '⁵': 5 }[base[2] ?? ''] ?? 1) : NaN;
+  if (Number.isInteger(first) && first > 1 && first < n && n % first === 0) return { material: { kind: 'tree', n, first } };
+  return { material: { kind: 'tree', n, show: 1 } };
 }
 
 // ---------- M12 zoomed rounding line ----------
@@ -260,9 +265,33 @@ function clockPart(q: HelpQuestion): MaterialHelp | null {
   return Number.isInteger(minutes) && minutes < 60 ? { material: { kind: 'clock-ring', sweep: minutes } } : null;
 }
 
+// ---------- M14 a part of a part ----------
+
+const gcdOf = (a: number, b: number): number => (b === 0 ? a : gcdOf(b, a % b));
+
+/** "3/4 × 1/4 = ?": the first fraction as a bar, every part cut smaller, and the second fraction taken from each part. */
+function partOfPart(q: HelpQuestion): MaterialHelp | null {
+  const p = q.parts;
+  if (p.length !== 5 || p[1] !== '×' || p[3] !== '=' || p[4] !== '?') return null;
+  const a = /^(\d+)\/(\d+)$/.exec(p[0]), b = /^(\d+)\/(\d+)$/.exec(p[2]);
+  if (!a || !b) return null;
+  const [n1, d1, n2, d2] = [Number(a[1]), Number(a[2]), Number(b[1]), Number(b[2])];
+  if (n1 < 1 || n2 < 1 || n1 >= d1 || n2 >= d2 || d1 * d2 > 36) return null;
+  const top = n1 * n2, bottom = d1 * d2, g = gcdOf(top, bottom);
+  const simple = g > 1 ? ` That simplifies to ${top / g}/${bottom / g}.` : '';
+  return {
+    material: { kind: 'picture', picture: { kind: 'bars', bars: [{ parts: d1, shaded: n1, label: p[0] }, { parts: bottom, shaded: n1 * d2, group: d2, label: '' }] } },
+    card: card('fraction-times', 'Part of a part', [
+      `The top bar shows ${p[0]}. On the bottom bar, every part is cut into ${d2} smaller pieces (the thick lines are the old parts).`,
+      `How many small pieces make the whole bar now? ${d1} × ${d2} = ?`,
+      `Take ${n2} of the ${d2} small pieces from each shaded part. How many small pieces did you take? ${n1} × ${n2} = ?`,
+    ], [`${d1} × ${d2} = ${bottom} small pieces in the whole bar.`, `${n1} × ${n2} = ${top} small pieces taken, so ${top}/${bottom}.${simple}`, answerLine(`${top / g}/${bottom / g}`)]),
+  };
+}
+
 /** The Years 7-8 material for a question, most specific first. Null when none fits. */
 export function materialFor78(q: HelpQuestion): MaterialHelp | null {
-  for (const rule of [zeroPairs, powers, sieve, hcfLcm, tenthBars, percentBar, tiles, chance, averages, zoom, tree, zoomLine, clockPart]) {
+  for (const rule of [zeroPairs, powers, sieve, hcfLcm, tenthBars, percentBar, tiles, chance, averages, zoom, tree, zoomLine, clockPart, partOfPart]) {
     try {
       const made = rule(q);
       if (made) return made;

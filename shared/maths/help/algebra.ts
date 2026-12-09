@@ -259,6 +259,9 @@ const trueFalse: Helper = (q) => {
   };
   if (hasSum(parts[0])) steps.push(work(parts[0], 'Left side', l));
   if (hasSum(parts[2])) steps.push(work(parts[2], 'Right side', r));
+  const choices = q.choiceLabels ?? [];
+  const meanings = [choices.includes('≤') ? '≤ means less than or equal to.' : '', choices.includes('≥') ? '≥ means more than or equal to.' : ''].filter(Boolean);
+  if (meanings.length) steps.push(meanings.join(' '));
   steps.push(`Compare ${show(l)} and ${show(r)}. Which sign fits? ?`);
   const made = card('true-false', 'Work out each side, then compare', ...steps);
   // The sign on offer that makes it true: its label is the answer.

@@ -207,7 +207,14 @@ const track: PictureRule = (q) => {
   const v = cells.map((c) => (c === '?' ? null : Number(c)));
   const i = v.findIndex((x, k) => x !== null && v[k + 1] != null);
   if (i < 0 || cells.length > 10 || v[i] === v[i + 1]) return { kind: 'track', cells };
-  return { kind: 'track', cells, arcs: v[i + 1]! > v[i]! ? '+' : '−' };
+  // Doubling or tripling (3, 6, 12, 24): the jumps are "×?", not "+?".
+  const pairs: (readonly [number, number])[] = [];
+  v.forEach((x, k) => {
+    const y = v[k + 1];
+    if (x != null && y != null) pairs.push([x, y]);
+  });
+  const times = pairs.length >= 2 && pairs.every(([a, b]) => a > 0 && b % a === 0 && b / a >= 2 && b / a === pairs[0][1] / pairs[0][0]) && pairs.some(([a, b]) => b - a !== pairs[0][1] - pairs[0][0]);
+  return { kind: 'track', cells, arcs: times ? '×' : v[i + 1]! > v[i]! ? '+' : '−' };
 };
 
 // ---------- place value, rounding, units ----------
@@ -622,7 +629,8 @@ const remainders: PictureRule = (q) => {
   const done = /^(\d+) r$/.exec(p[4] ?? '');
   if (done && p[5] === '?') {
     const rows = Number(done[1]);
-    return rows >= 1 && rows <= 12 && b <= 12 ? { kind: 'array', rows, cols: b, groups: true } : null;
+    const left = a - rows * b;
+    return rows >= 1 && rows <= 12 && b <= 12 ? { kind: 'array', rows, cols: b, groups: true, ...(left > 0 && left < b ? { extra: left } : {}) } : null;
   }
   // Rows the size of a group, the left-overs as a short last row in the other colour.
   if (p[4] === '?' && p[5] === 'r' && a >= b && b <= 12 && Math.floor(a / b) <= 12) return { kind: 'array', rows: Math.floor(a / b), cols: b, extra: a % b };
@@ -893,9 +901,10 @@ export function betweenLine(lo: number, hi: number, extra: number[] = []): Pictu
   const step = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((s) => (max - min + 2 * pad) / s <= 30) ?? 1000;
   const from = Math.max(0, Math.floor((min - pad) / step) * step);
   const to = Math.ceil((max + pad) / step) * step;
-  const every = step * 5;
+  // With the help card's choices the scale is labelled in tens (20, 30, 40) and the choices are left to the buttons.
+  const every = extra.length ? Math.max(10, Math.ceil((step * 5) / 10) * 10) : step * 5;
   const labels = Array.from({ length: Math.floor((to - from) / every) + 1 }, (_, i) => Math.ceil(from / every) * every + i * every).filter((v) => v <= to && v !== lo && v !== hi);
-  return { kind: 'number-line', from, to, step, labels: extra.length ? [] : labels, marks: [{ at: lo, label: String(lo) }, { at: hi, label: String(hi) }], ...(extra.length ? { words: extra.map((v) => ({ at: v, label: String(v) })) } : {}) };
+  return { kind: 'number-line', from, to, step, labels, marks: [{ at: lo, label: String(lo) }, { at: hi, label: String(hi) }] };
 }
 
 /** "Sam has 7 bags with 5 marbles in each bag." (story-100): the groups as an array, a ringed row per group (James, 5 Dec 2026). */

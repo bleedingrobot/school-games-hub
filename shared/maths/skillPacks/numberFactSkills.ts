@@ -284,7 +284,7 @@ const pcOff = oneKey(
     const amount = worth(p, k);
     const off = (amount * p) / 100;
     const parts = ['Sale price', '=', '$', '?'];
-    const spoken = `${p} percent off ${amount} dollars. How many dollars?`;
+    const spoken = `${p} percent off ${amount} dollars. What is the sale price in dollars?`;
     return withMistakes({ parts, spoken, answer: amount - off, prompt: `${p}% off $${show(amount)}` }, { 'gave the discount': off, 'added it on': amount + off, 'took the percent number off': amount - p, 'took off 10% only': (amount * 90) / 100, 'took it off twice': amount - 2 * off });
   },
 );
@@ -302,7 +302,7 @@ const pcMore = oneKey(
     const amount = worth(p, k);
     const extra = (amount * p) / 100;
     const parts = ['New price', '=', '$', '?'];
-    const spoken = `${p} percent more than ${amount} dollars. How many dollars?`;
+    const spoken = `${p} percent more than ${amount} dollars. What is the new price in dollars?`;
     return withMistakes({ parts, spoken, answer: amount + extra, prompt: `${p}% more than $${show(amount)}` }, { 'gave the increase': extra, 'took it off instead': amount - extra, 'added the percent number': amount + p, 'added 10% only': (amount * 110) / 100, 'added it on twice': amount + 2 * extra });
   },
 );

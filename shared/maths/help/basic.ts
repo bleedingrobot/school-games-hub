@@ -33,9 +33,10 @@ function addTo20(s: Sum): HelpCard | null {
     if (small === 0) return shown(card('facts', 'Adding 0', `Adding 0 changes nothing.`, `${a} + ${b} = ?`), ans, `${a} + ${b} = ${ans}.`);
     if (a === b && a !== 0) {
       const d = doubleSteps(a!);
-      return shown(card('doubles', 'A double', `${a} + ${a} is double ${a}.`, ...d.steps), ans, ...d.work);
+      return shown(card('doubles', d.title ?? 'A double', `${a} + ${a} is double ${a}.`, ...d.steps), ans, ...d.work);
     }
     if (big === 10) return shown(card('ten-and', 'Ten and some ones', `10 + ${small} is 1 ten and ${small} ones.`, `Say it as a teen number: 1 ten and ${small} ones is ?`), ans, `1 ten and ${small} ones is ${ans}.`);
+    if (small === 1 && big >= 3) return shown(card('one-more', 'One more', `1 more than ${big} is the next number you say when you count.`, `What comes after ${big}? ?`), ans, `1 more than ${big} is ${ans}.`);
     if (big - small === 1) return shown(card('near-doubles', 'Near double', `${small} + ${small} = ${small * 2}.`, `${big} is one more than ${small}, so add one more.`, `${small * 2} + 1 = ?`), ans, `${small} + ${small} = ${small * 2}, and one more is ${ans}.`);
     if (big + small <= 10) return shown(card('count-on', 'Count on from the bigger number', `Put ${big} in your head.`, `Count on ${small}: ${countOn(big, small)}`), ans, `Start at ${big}. Count on ${small}: ${run(big + 1, ans)}.`);
     if (big < 10) {
@@ -45,7 +46,7 @@ function addTo20(s: Sum): HelpCard | null {
     return shown(card('facts', 'Add the ones', `${big} is 1 ten and ${big - 10} ones.`, `Add the ones: ${big - 10} + ${small} = ${big - 10 + small}.`, `1 ten and ${big - 10 + small} ones is ?`), ans, `1 ten and ${big - 10 + small} ones is 10 + ${big - 10 + small} = ${ans}.`);
   }
   if (s.op === '−' && c === null) {
-    if (b === 0) return shown(card('facts', 'Taking away 0', 'Taking away 0 leaves it the same.', `${a} − 0 = ?`), ans, `${a} − 0 = ${ans}.`);
+    if (b === 0) return shown(card('facts', 'Taking away 0', 'Taking away 0 takes nothing away.', `So ${a} − 0 = ?`), ans, `${a} − 0 = ${ans}.`);
     if (b === 10 && a! >= 10) {
       // Never print the ones or "10 ones": that is the answer.
       if (a === 10) return shown(card('ten-and', 'Take the ten away', '10 is 1 ten.', 'Take that 1 ten away.', 'How many are left? ?'), ans, '10 − 10 = 0, so none are left.');
@@ -53,7 +54,8 @@ function addTo20(s: Sum): HelpCard | null {
       return shown(card('ten-and', 'Take the ten away', `${a} is 1 ten and some ones.`, 'Take the 1 ten away.', 'How many are left? ?'), ans, `${a} − 10 = ${ans}. The ones stay the same.`);
     }
     if (a === 10) return shown(card('pairs-10', 'Pairs that make 10', `${b} and what make 10?`, fingers(b!), `${b} + ? = 10`), ans, `${b} + ${ans} = 10, so 10 − ${b} = ${ans}.`);
-    if (a === 20) return shown(card('pairs-20', 'Count up to 20', `Count up from ${b} to 20.`, b! < 10 ? `${b} → 10 is ${10 - b!}, then 10 more to 20.` : `${b} → 20: how many jumps?`, `${b} + ? = 20`), ans, `${b} + ${ans} = 20, so 20 − ${b} = ${ans}.`);
+    if (b === 1) return shown(card('one-less', 'One less', `1 less than ${a} is the number you say just before ${a} when you count.`, `What comes just before ${a}? ?`), ans, `1 less than ${a} is ${ans}.`);
+    if (a === 20 && a - b! > 3) return shown(card('pairs-20', 'Count up to 20', `Count up from ${b} to 20.`, b! < 10 ? `From ${b} to 10 is ${10 - b!}, then 10 more to 20.` : `From ${b} to 20: how many jumps?`, `${b} + ? = 20`), ans, `${b} + ${ans} = 20, so 20 − ${b} = ${ans}.`);
     if (a! === b! * 2) return shown(card('doubles', 'Use a double', `Double ${b} is ${a}.`, `So ${a} − ${b} = ?`), ans, `Double ${b} is ${a}, so ${a} − ${b} = ${ans}.`);
     if (a! > 10 && b! < 10 && a! - b! < 10) {
       const toTen = a! - 10;
@@ -76,13 +78,13 @@ function addTo20(s: Sum): HelpCard | null {
     // The frames card already fills the ten, so this one takes away instead: 4 + ? = 11 is 11 − 4.
     if (known < 10 && c! > 10) {
       const toTen = c! - 10, rest = known - toTen;
-      const same = `${known} + ? = ${c} is the same as ${c} − ${known}.`;
+      const same = `${a === null ? `? + ${known}` : `${known} + ?`} = ${c} is the same as ${c} − ${known}.`;
       const fin = `${c} − ${known} = ${ans}, so ${known} + ${ans} = ${c}.`;
       if (known === 1) return shown(card('take-away', 'Take it away', same, `What is 1 less than ${c}? ?`), ans, fin);
       if (rest <= 0) return shown(card('take-away', 'Take it away', same, `${c} − ${known} = ?`), ans, fin);
       return shown(card('take-away', 'Take it away', same, `Take ${known} away from ${c}: ${c} − ${toTen} = 10, then 10 − ${rest} = ?`), ans, `${c} − ${toTen} = 10, then 10 − ${rest} = ${ans}.`, `So ${known} + ${ans} = ${c}.`);
     }
-    return shown(card('count-up', 'Count up to the total', `Start at ${known}.`, `Count up to ${c}. ${known < 10 && c! > 10 ? `${known} → 10 is ${10 - known}, then on to ${c}.` : ''}`.trim(), `How many did you count on? ?`), ans, ans === 0 ? `${known} + 0 = ${c}.` : `Count up from ${known} to ${c}: ${run(known + 1, c!)}. That is ${ans} ${ans === 1 ? 'count' : 'counts'}.`);
+    return shown(card('count-up', 'Count up to the total', `Start at ${known}.`, `Count up to ${c}. ${known < 10 && c! > 10 ? `From ${known} to 10 is ${10 - known}, then on to ${c}.` : ''}`.trim(), `How many did you count on? ?`), ans, ans === 0 ? `${known} + 0 = ${c}.` : `Count up from ${known} to ${c}: ${run(known + 1, c!)}. That is ${ans} ${ans === 1 ? 'count' : 'counts'}.`);
   }
   if (a === null) return shown(card('count-up', 'Add it back on', `Something take away ${b} leaves ${c}.`, `So it was ${c} + ${b} = ?`), ans, `${c} + ${b} = ${ans}.`);
   return shown(card('count-up', 'How far apart?', `From ${c} up to ${a}.`, `${a} − ${c} = ?`), ans, `${a} − ${c} = ${ans}.`);
@@ -100,11 +102,17 @@ function countBack(from: number, n: number): string {
 }
 
 /** Doubling `n`: the steps for the pupil, and the working finished for "Show me" (the answer line is added by the card). */
-function doubleSteps(n: number): { steps: string[]; work: string[] } {
+function doubleSteps(n: number): { steps: string[]; work: string[]; title?: string } {
   if (n <= 5) return { steps: [`Show ${n} ${n === 1 ? 'finger' : 'fingers'} on each hand.`, 'Count them all: ?'], work: [`${n} + ${n} = ${2 * n}.`] };
   if (n === 10) return { steps: ['10 is 1 ten.', 'Double 1 ten is how many tens? ?'], work: ['Double 1 ten is 2 tens, which is 20.'] };
   // From 10 + 10, so it is a different route from the fives split on the dots card.
+  if (n === 6 || n === 7) return {
+    title: 'Start from double 5',
+    steps: ['You know double 5 = 10.', `${n} is ${n - 5} more than 5, so each side has ${n - 5} extra. Double ${n - 5} = ${2 * (n - 5)}.`, `10 + ${2 * (n - 5)} = ?`],
+    work: [`10 + ${2 * (n - 5)} = ${2 * n}.`],
+  };
   if (n <= 10) return {
+    title: 'Start from double 10',
     steps: ['10 + 10 = 20.', `${n} is ${10 - n === 1 ? 'one' : 10 - n} less than 10, so take ${10 - n === 1 ? 'one' : 10 - n} off each 10.`, `20 − ${(10 - n) * 2} = ?`],
     work: [`20 − ${(10 - n) * 2} = ${2 * n}.`],
   };
@@ -150,7 +158,7 @@ const doublesWords: Helper = (q) => {
     const n = num(p[1]);
     if (n !== null && Number.isInteger(n)) {
       const d = doubleSteps(n);
-      return shown(card('doubles', 'Doubling', ...d.steps), 2 * n, ...d.work);
+      return shown(card('doubles', d.title ?? 'Doubling', ...d.steps), 2 * n, ...d.work);
     }
   }
   if (p.length === 4 && /^half of$/i.test(p[0]) && p[2] === '=' && p[3] === '?') {
@@ -183,7 +191,7 @@ function trick(n: number, t: number): { title: string; steps: string[]; work: st
     case 5: return { title: 'Half of times 10', steps: [`10 × ${n} = ${10 * n}.`, `5 is half of 10, so take half of ${10 * n}.`, `Half of ${10 * n} = ?`], work: [`Half of ${10 * n} is ${p}.`] };
     case 9: return { title: 'Times 10, take away one lot', steps: [`10 × ${n} = ${10 * n}.`, `9 lots is one lot less.`, `${10 * n} − ${n} = ?`], work: [`${10 * n} − ${n} = ${p}.`] };
     case 11: return n <= 9
-      ? { title: 'Times 11', steps: [`10 × ${n} = ${10 * n}, and one more ${n}.`, `Up to 9 × 11 the digit comes twice.`, `${10 * n} + ${n} = ?`], work: [`${10 * n} + ${n} = ${p}.`] }
+      ? { title: 'Say the digit twice', steps: [`Write the ${n} twice: ${n} and ${n} side by side.`, `What number is that? ?`], work: [`${n} and ${n} side by side is ${p}.`] }
       : { title: 'Times 10 and one more lot', steps: [`10 × ${n} = ${10 * n}.`, `One more lot of ${n}.`, `${10 * n} + ${n} = ?`], work: [`${10 * n} + ${n} = ${p}.`] };
     case 4: return { title: 'Double, then double again', steps: [`Double ${n} = ${2 * n}.`, `Double ${2 * n} = ?`], work: [`Double ${2 * n} = ${p}.`] };
     case 8: return { title: 'Double three times', steps: [`Double ${n} = ${2 * n}.`, `Double ${2 * n} = ${4 * n}.`, `Double ${4 * n} = ?`], work: [`Double ${4 * n} = ${p}.`] };
@@ -259,7 +267,7 @@ function times(a: number, b: number, ctx: HelpContext): HelpCard {
   const t = EASY.find((x) => x === a || x === b)!;
   const n = t === a ? b : a;
   const { title, steps, work } = trick(n, t);
-  const turned = t === a && a !== b && t > 1 ? [`Turn it round: ${a} × ${b} is the same as ${b} × ${a}.`] : [];
+  const turned = ((t === a && a !== b && t > 1) || (t === 2 && a !== 2 && a !== b)) && !(t === 11 && n > 9) ? [`Turn it round: ${a} × ${b} is the same as ${b} × ${a}.`] : [];
   const made = shown(card('tables', title, ...(turned.length + steps.length <= 4 ? turned : []), ...steps), a * b, ...work);
   // Doubling tricks (4 and 8 lots) also get a fact they know: 8 × 7 from 10 × 7 and 2 × 7.
   const fact = [4, 8].includes(t) && n > 2 && n !== 5 && n !== 10 ? knownFactSteps(t, n) : null;
@@ -278,6 +286,10 @@ function missingFactor(t: number, c: number, ctx: HelpContext = {}): HelpCard {
     const h = halfSteps(c);
     return shown(card('tables', 'Halve it', ...h.steps), n, ...h.work);
   }
+  // The answer is 2 (14 ÷ ? = 7): the number is double.
+  if (n === 2 && t > 2 && t !== 10) return shown(card('tables', 'Use a double', `Think of the times fact: ${t} × ? = ${c}.`, `Double ${t} is ${c}.`, `So how many lots of ${t} make ${c}? ?`), n, `Double ${t} is ${c}, so ${t} × 2 = ${c}.`, `So ${c} ÷ ${t} = ${n}.`);
+  // The answer is 10 (80 ÷ ? = 8): the times fact with 10 lots, not halving.
+  if (n === 10 && t !== 10) return shown(card('tables', 'Use a times fact', `Think of the times fact: ${t} × ? = ${c}.`, `Try 10 lots: ${t} × 10 is ${t} tens. Does that make ${c}?`, 'Write the missing number: ?'), n, `${t} × 10 is ${t} tens, which is ${c}.`, `So ${c} ÷ ${t} = ${n}.`);
   if (t === 10) return shown(card('tables', 'Take off the zero', `${c} ÷ 10 asks: how many tens are in ${c}?`, `Cover the last 0 of ${c}.`, 'What number is left? ?'), n, `Cover the last 0 of ${c} and ${n} is left.`);
   if (t === 5) {
     // The 5 times table is known: one lot less than the answer.
@@ -340,16 +352,13 @@ export function countingCard(q: HelpQuestion): HelpCard | null {
     c = s.a;
   }
   if (t < 2 || t > 12 || c % t !== 0 || c / t > 12 || c / t < 2) return null;
-  const five = 5 * t;
-  const fromFive = c >= five + 2 * t;
+  // Counting starts at 0: a "5 × t" start is already on the fact card, so this card is the plain count.
   // Show the start only, never the whole list or the lot that lands on the answer.
   const lots = c / t;
   return shown(card('skip-count', `Count in ${t}s`,
-    fromFive
-      ? `Start at 5 × ${t} = ${five}. Count on in ${t}s: ${countBy(five, t, five + t * Math.min(lots - 6, 2))}, ... Keep going until you land on ${c}.`
-      : `Count in ${t}s: ${countBy(0, t, t * Math.min(lots - 1, 3))}, ... Keep going until you land on ${c}.`,
-    fromFive ? `5 and how many more ${t}s? ?` : `How many ${t}s did you say? ?`),
-    lots, fromFive ? `5 × ${t} = ${five}, then ${countLots(6, lots, t)}.` : `${countLots(1, lots, t)}.`);
+    `Count in ${t}s: ${countBy(0, t, t * Math.min(lots - 1, 3))}, ... Keep going until you land on ${c}.`,
+    `How many ${t}s did you say? ?`),
+    lots, `${countLots(1, lots, t)}.`);
 }
 
 /** "8 (1), 16 (2), 24 (3)": counting in `step`s from lot `from` to lot `to`, each said with its lot number. */
@@ -397,7 +406,7 @@ function tables(s: Sum, ctx: HelpContext): HelpCard | null {
     }
     const fact = missingFactor(by, s.a, ctx);
     if (by === 10) return fact;
-    const made = { ...card('tables', fact.title, `Think of the times fact: ${by} × ? = ${s.a}.`, ...fact.steps.filter((step) => !step.startsWith('Which number'))), show: fact.show };
+    const made = { ...card('tables', fact.title, ...(fact.steps[0]?.startsWith('Think of the times fact') ? [] : [`Think of the times fact: ${by} × ? = ${s.a}.`]), ...fact.steps.filter((step) => !step.startsWith('Which number'))), show: fact.show };
     return fact.also ? { ...made, also: fact.also } : made;
   }
   return null;

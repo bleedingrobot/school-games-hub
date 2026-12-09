@@ -54,7 +54,7 @@ const readRuler: Helper = (q) => {
     ], [`It starts at 0 and ends at ${to}.`, answerLine(len)], material);
   }
   return card('ruler', 'Count the cm from where it starts', [
-    `The ${thing} starts at ${from}, not at 0. Reading the end number gives too much.`,
+    `The ${thing} starts at ${from}, not at 0. Don't just read the end number: the ${thing} doesn't start at 0.`,
     `Count the cm jumps from ${from} to where it ends at ${to}: ${from} to ${from + 1} is one jump.`,
     'How many jumps is that? ?',
   ], [`It goes from ${from} to ${to}.`, `${to} − ${from} = ${len}.`, answerLine(len)], material);

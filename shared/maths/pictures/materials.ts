@@ -43,11 +43,11 @@ export type Material =
    * `points` round the face, clockwise from the top (4: up/right/down/left or N/E/S/W; 8 for the compass), a hand at `start`,
    * then `steps` numbered jumps (+ clockwise, − anticlockwise). Clockwise and anticlockwise arrows are marked on the face.
    */
-  | { kind: 'turn'; points: string[]; start: number; steps: number; moves?: number[] }
-  /** A class calendar strip (the days of the week, or the months with NZ seasons): `from` lit, an arrow `steps` along. */
-  | { kind: 'calendar'; cells: string[]; from: number; steps?: number; seasons?: boolean }
-  /** A measuring tool to compare with: a 30 cm ruler, kitchen scales to 1 kg, a 1 L jug. */
-  | { kind: 'measure'; tool: 'ruler' | 'scales' | 'jug' | 'metre' }
+  | { kind: 'turn'; points: string[]; start: number; steps: number; moves?: number[]; hideEnd?: boolean }
+  /** A class calendar strip (the days of the week, or the months with NZ seasons): `from` lit, an arrow `steps` along (`noArrow`: the arrow would point at the answer, so it is left off; seasons name only the first). */
+  | { kind: 'calendar'; cells: string[]; from: number; steps?: number; seasons?: boolean; noArrow?: boolean }
+  /** A measuring tool to compare with: a 30 cm ruler, kitchen scales to 1 kg, a 1 L jug. `at` (0 to 1) is how far the needle or water goes; it is the question's amount when that fits the tool, else full. */
+  | { kind: 'measure'; tool: 'ruler' | 'scales' | 'jug' | 'metre'; at?: number }
   /**
    * Place value counters on a chart (Years 4-6): one column per heading, `counts` counters in each. `change` is one counter
    * arriving (+1) or leaving (−1) a column, with its value written on it.
@@ -62,7 +62,8 @@ export type Material =
   /** Cube towers made fair for the mean: `values` before, and the moves that even them out. */
   | { kind: 'level'; values: number[] }
   /** A month calendar: `weeks` rows of 7 days, each row bracketed "1 week", "2 weeks" … */
-  | { kind: 'month'; weeks: number }
+  /** A month calendar, a row per week. With `ask` it is a real month: day 1 sits in column `start` (0 = Mon), `given` is lit, `ask` shows '?', and only the given day's column is named. */
+  | { kind: 'month'; weeks: number; start?: number; given?: number; ask?: number }
   /** A shape with each side numbered, its name under it with the number clue in bold. */
   | { kind: 'sides'; sides: number; name: string; clue: string }
   /** A place value chart with the digits sliding `by` columns left (×) or right (÷); where they land shows '?'. */
@@ -97,7 +98,8 @@ export type Material =
   /** One unit drawn big with the small units inside: 1 cm² of mm², 1 m² of cm², a 1 litre cube of cm³. */
   | { kind: 'zoom'; unit: 'cm2' | 'm2' | 'litre' }
   /** A factor tree from `n` down to its primes (circled). */
-  | { kind: 'tree'; n: number }
+  /** show: draw only that many splits and end in a "?" (the card asks for the rest); first: one split into first and n / first. */
+  | { kind: 'tree'; n: number; show?: number; first?: number }
   /** One of the question pictures (a number line for estimating). */
   /** The te reo numbers 1 to 10 as a look-up table, number beside word (James, 5 Dec 2026). */
   | { kind: 'reo-table' }

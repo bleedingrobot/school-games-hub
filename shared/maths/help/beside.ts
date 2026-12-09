@@ -34,7 +34,7 @@ const countUp = (c: number, r: number) => {
 
 // ---------------------------------------------------------------- equal rows and arrays (Swamp Hen's Reed Rows)
 
-/** Adding the rows, or doubling for 2 rows: a second way in after counting the rows. */
+/** Doubling for 2 rows, double twice for 4, adding the rows otherwise: the way in before counting in lots. */
 function addRows(r: number, c: number): HelpCard {
   if (r === 2)
     return withShow(
@@ -46,6 +46,18 @@ function addRows(r: number, c: number): HelpCard {
       ),
       `Double ${c} = ${c * 2}.`,
       answerLine(c * 2),
+    );
+  if (r === 4)
+    return withShow(
+      card(
+        "double",
+        "Double, then double again",
+        `2 rows of ${c} is double ${c}: ${c * 2}.`,
+        `4 rows is double that. Double ${c * 2} = ?`,
+      ),
+      `Double ${c} = ${c * 2}.`,
+      `Double ${c * 2} = ${c * 4}.`,
+      answerLine(c * 4),
     );
   const adds = Array.from({ length: r }, () => String(c)).join(" + ");
   return withShow(
@@ -73,10 +85,10 @@ function plant(r: number, c: number): HelpCard {
     `${countUp(c, r)}.`,
     answerLine(r * c),
   );
-  return {
-    ...drawn(first, { kind: "array", rows: r, cols: c }),
-    also: r <= 5 ? addRows(r, c) : undefined,
-  };
+  // Doubling or adding the rows comes first; counting in lots goes last.
+  const picture: Picture = { kind: "array", rows: r, cols: c };
+  if (r > 5) return drawn(first, picture);
+  return { ...drawn(addRows(r, c), picture), also: drawn(first, picture) };
 }
 
 const arrays: Helper = (q) => {
@@ -291,7 +303,7 @@ const oddEven: Helper = (q) => {
   const steps =
     n <= 10
       ? [
-          `Put ${n} counters in pairs, two by two.`,
+          `Put ${n} ${n === 1 ? "counter" : "counters"} in pairs, two by two.`,
           "If every counter has a partner, the number is even. If one is left over, it is odd.",
           `Is ${n} odd or even? ?`,
         ]

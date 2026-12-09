@@ -34,15 +34,16 @@ function Flat({ x, y, s, tone }: { x: number; y: number; s: number; tone: Tone }
   );
 }
 
-function Rod({ x, y, s, tone }: { x: number; y: number; s: number; tone: Tone }) {
+/** A rod is 10 units long; `w` is its width, kept wide enough to see when the unit is small (many flats drawn beside it). */
+function Rod({ x, y, s, tone, w = s }: { x: number; y: number; s: number; tone: Tone; w?: number }) {
   const lines = [];
-  for (let i = 1; i < 10; i++) lines.push(`M${x} ${y + i * s}h${s}`);
+  for (let i = 1; i < 10; i++) lines.push(`M${x} ${y + i * s}h${w}`);
   return (
     <g>
-      <rect x={x} y={y} width={s} height={s * 10} rx={1} fill={fillOf(tone)} stroke={edgeOf(tone)} strokeWidth={1.2} strokeDasharray={tone === 'empty' ? '4 3' : undefined} />
+      <rect x={x} y={y} width={w} height={s * 10} rx={1} fill={fillOf(tone)} stroke={edgeOf(tone)} strokeWidth={1.2} strokeDasharray={tone === 'empty' ? '4 3' : undefined} />
       {tone !== 'empty' && <path d={lines.join('')} stroke={edgeOf(tone)} strokeWidth={0.6} />}
       {tone === 'wood' && <rect x={x + 1} y={y + 1} width={2} height={s * 10 - 2} fill={WOOD_LIGHT} />}
-      {tone === 'cross' && <Cross x={x} y={y + 4} w={s} h={s * 10 - 8} />}
+      {tone === 'cross' && <Cross x={x} y={y + 4} w={w} h={s * 10 - 8} />}
     </g>
   );
 }
@@ -93,13 +94,17 @@ function layout(b: Blocks, s: number, tones: { th?: Tone[]; h: Tone[]; t: Tone[]
   }
   if (h) x += Math.min(h, perRow) * (flatW + 4) + 6;
   const t = b.t ?? 0;
-  for (let i = 0; i < t; i++) out.push(<Rod key={`t${i}`} x={x + i * (s + 4)} y={6} s={s} tone={tones.t[i]} />);
-  if (t) x += t * (s + 4) + 6;
+  // Rods and cubes never draw thinner or smaller than MIN, so they stay visible beside a pile of flats.
+  const MIN = 9;
+  const rw = Math.max(s, MIN);
+  for (let i = 0; i < t; i++) out.push(<Rod key={`t${i}`} x={x + i * (rw + 4)} y={6} s={s} w={rw} tone={tones.t[i]} />);
+  if (t) x += t * (rw + 4) + 6;
   const o = b.o ?? 0;
   const bottom = 6 + s * 10;
-  for (let i = 0; i < o; i++) out.push(<Cube key={`o${i}`} x={x + (i % 2) * (s + 3)} y={bottom - (Math.floor(i / 2) + 1) * (s + 3) + 3} s={s} tone={tones.o[i]} />);
-  if (o) x += 2 * (s + 3);
-  return { nodes: out, x, h: Math.max(flatRows * (flatW + 4) + 2, s * 10 + 12, Math.ceil(th / 5) * (cubeW + 2) + 8) };
+  const cs = Math.max(s, MIN);
+  for (let i = 0; i < o; i++) out.push(<Cube key={`o${i}`} x={x + (i % 2) * (cs + 3)} y={bottom - (Math.floor(i / 2) + 1) * (cs + 3) + 3} s={cs} tone={tones.o[i]} />);
+  if (o) x += 2 * (cs + 3);
+  return { nodes: out, x, h: Math.max(flatRows * (flatW + 4) + 2, s * 10 + 12, 6 + Math.ceil(o / 2) * (cs + 3) + 3, Math.ceil(th / 5) * (cubeW + 2) + 8) };
 }
 
 function BlocksPic({ m }: { m: Extract<Material, { kind: 'blocks' }> }) {
@@ -446,7 +451,8 @@ function TurnPic({ m }: { m: Extract<Material, { kind: 'turn' }> }) {
     const r = 84 + (mixed && j % 2 ? 14 : 0);
     const pa = at(a + (fwd ? 0.02 : -0.02), r);
     const pb = at(b - (fwd ? 0.03 : -0.03), r);
-    const mid = at((a + b) / 2, r + 16);
+    // Two crossing arcs share one span: their number badges sit at different spots along it so neither hides the other.
+    const mid = at(mixed ? a + (b - a) * 0.3 : (a + b) / 2, r + 16);
     const tip = at(b - (fwd ? 0.03 : -0.03), r);
     const back = at(b - (fwd ? 0.07 : -0.07), r);
     const nx = tip.x - back.x, ny = tip.y - back.y;
@@ -466,8 +472,8 @@ function TurnPic({ m }: { m: Extract<Material, { kind: 'turn' }> }) {
     const lit = i === m.start;
     return (
       <g key={`p${i}`}>
-        {i === end && k > 0 && <rect x={p.x - pt.length * 4.6 - 8} y={p.y - 14} width={pt.length * 9.2 + 16} height={26} rx={13} fill="none" stroke={ORANGE} strokeWidth={2} strokeDasharray="5 4" />}
-        <T x={p.x} y={p.y + 5} size={15} fill={lit ? BLUE : INK}>{pt}</T>
+        {i === end && k > 0 && <rect x={p.x - (m.hideEnd && i !== m.start ? 1 : pt.length) * 4.6 - 8} y={p.y - 14} width={(m.hideEnd && i !== m.start ? 1 : pt.length) * 9.2 + 16} height={26} rx={13} fill="none" stroke={ORANGE} strokeWidth={2} strokeDasharray="5 4" />}
+        <T x={p.x} y={p.y + 5} size={15} fill={lit ? BLUE : INK}>{m.hideEnd && i === end && k > 0 && i !== m.start ? '?' : pt}</T>
       </g>
     );
   });
@@ -561,7 +567,7 @@ function CalendarPic({ m }: { m: Extract<Material, { kind: 'calendar' }> }) {
   const rows = Math.ceil(n / perRow);
   const H = top + rows * (h + (m.seasons ? 24 : 10)) + 16;
   let arrow: ReactNode = null;
-  if (m.steps && m.from >= 0) {
+  if (m.steps && m.from >= 0 && !m.noArrow) {
     const a = pos(m.from);
     const toIndex = (m.from + m.steps + n * 4) % n;
     const b = pos(toIndex);
@@ -583,13 +589,13 @@ function CalendarPic({ m }: { m: Extract<Material, { kind: 'calendar' }> }) {
           return (
             <g key={`${s.name}${yy}`}>
               <rect x={x1} y={yy - 18} width={x2 - x1} height={15} rx={4} fill={s.colour} />
-              <T x={(x1 + x2) / 2} y={yy - 7} size={11} fill="#fff">{s.name}</T>
+              {s.name === SEASONS[0].name && <T x={(x1 + x2) / 2} y={yy - 7} size={11} fill="#fff">{s.name}</T>}
             </g>
           );
         });
       })
     : null;
-  const label = `${months ? 'Months' : 'Days of the week'} calendar${m.from >= 0 ? `, ${m.cells[m.from]} lit` : ''}${m.steps ? `, an arrow ${Math.abs(m.steps)} ${m.steps > 0 ? 'on' : 'back'}` : ''}${m.seasons ? ', with the New Zealand seasons' : ''}`;
+  const label = `${months ? 'Months' : 'Days of the week'} calendar${m.from >= 0 ? `, ${m.cells[m.from]} lit` : ''}${m.steps && !m.noArrow ? `, an arrow ${Math.abs(m.steps)} ${m.steps > 0 ? 'on' : 'back'}` : ''}${m.seasons ? ', with the New Zealand seasons in colour; only summer is named' : ''}`;
   return (
     <Mat w={12 + perRow * (w + 4)} h={H} label={label}>
       <defs>
@@ -639,6 +645,7 @@ function MeasurePic({ m }: { m: Extract<Material, { kind: 'measure' }> }) {
   }
   if (m.tool === 'scales') {
     const c = 90;
+    const needle = (m.at ?? 1) * 2 * Math.PI;
     const marks: ReactNode[] = [];
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * 2 * Math.PI;
@@ -650,17 +657,19 @@ function MeasurePic({ m }: { m: Extract<Material, { kind: 'measure' }> }) {
       marks.push(<T key={`t${i}`} x={c + Math.sin(a) * 34} y={92 - Math.cos(a) * 34 + 4} size={9}>{i === 0 ? '0' : `${i * 100}`}</T>);
     }
     return (
-      <Mat w={180} h={170} max={200} label="Kitchen scales up to 1 kilogram, marked in 100 gram steps">
+      <Mat w={180} h={206} max={200} label="Kitchen scales up to 1 kilogram, marked in 100 gram steps">
         <rect x={30} y={8} width={120} height={14} rx={7} fill="#c9ced6" stroke="#8a929e" />
-        <rect x={20} y={30} width={140} height={130} rx={18} fill="#e9ecf1" stroke="#8a929e" strokeWidth={2} />
+        <rect x={20} y={30} width={140} height={150} rx={18} fill="#e9ecf1" stroke="#8a929e" strokeWidth={2} />
         <circle cx={c} cy={92} r={58} fill="#fff" stroke="#8a929e" strokeWidth={2} />
         {marks}
-        <path d={`M${c} 92L${c} 46`} stroke={RED} strokeWidth={3} strokeLinecap="round" />
-        <T x={c} y={150} size={12}>1 kg = 1000 g</T>
+        <path d={`M${c} 92L${c + Math.sin(needle) * 26} ${92 - Math.cos(needle) * 26}`} stroke={RED} strokeWidth={3} strokeLinecap="round" />
+        <circle cx={c} cy={92} r={4} fill={RED} />
+        <T x={c} y={198} size={12}>1 kg = 1000 g</T>
       </Mat>
     );
   }
   const lines: ReactNode[] = [];
+  const water = 150 - (m.at ?? 1) * 112;
   for (let i = 1; i <= 4; i++) {
     const y = 150 - i * 28;
     lines.push(<path key={i} d={`M40 ${y}h22`} stroke="#2f6fd6" strokeWidth={2} />);
@@ -669,7 +678,7 @@ function MeasurePic({ m }: { m: Extract<Material, { kind: 'measure' }> }) {
   return (
     <Mat w={170} h={166} max={190} label="A 1 litre measuring jug marked in 250 millilitre steps">
       <path d="M30 22 L130 22 L124 156 L36 156 Z" fill="rgba(111,168,240,0.15)" stroke="#5b6b8c" strokeWidth={2.5} />
-      <path d="M36.5 80 L127.5 80 L124 156 L36 156 Z" fill="rgba(111,168,240,0.45)" />
+      <path d={`M${30 + ((water - 22) / 134) * 6} ${water} L${130 - ((water - 22) / 134) * 6} ${water} L124 156 L36 156 Z`} fill="rgba(111,168,240,0.45)" />
       <path d="M130 40 q26 10 0 60" fill="none" stroke="#5b6b8c" strokeWidth={5} />
       {lines}
     </Mat>
@@ -774,7 +783,10 @@ function ProtractorPic({ m }: { m: Extract<Material, { kind: 'protractor' }> }) 
     ticks.push(<path key={d} d={`M${a.x} ${a.y}L${b.x} ${b.y}`} stroke="#33404f" strokeWidth={d % 30 ? 0.8 : 1.4} />);
     if (d % 30 === 0) {
       const t = at(d, r - 22);
-      ticks.push(<T key={`n${d}`} x={t.x} y={t.y + (d % 180 ? 4 : -5)} size={10} fill="#33404f" weight={600}>{d}</T>);
+      const ty = t.y + (d % 180 ? 4 : -5);
+      // The arm runs under the scale numbers: a white patch keeps the number it crosses readable.
+      if (Math.abs(d - m.deg) < 1) ticks.push(<rect key={`p${d}`} x={t.x - 11} y={ty - 10} width={22} height={13} rx={4} fill="#fff" />);
+      ticks.push(<T key={`n${d}`} x={t.x} y={ty} size={10} fill="#33404f" weight={600}>{d}</T>);
     }
   }
   const wedge = (from: number, to: number, len: number) => {
@@ -793,9 +805,9 @@ function ProtractorPic({ m }: { m: Extract<Material, { kind: 'protractor' }> }) 
       {body}
       {m.deg >= 360 ? <circle cx={c.x} cy={c.y} r={58} fill="rgba(245,184,0,0.35)" /> : <path d={wedge(0, m.deg, 58)} fill="rgba(245,184,0,0.4)" />}
       {m.rest && <path d={wedge(m.deg, 180, 58)} fill="rgba(46,158,88,0.3)" />}
-      {ticks}
       <path d={`M${c.x - (m.full ? 0 : r)} ${c.y}H${c.x + r + 6}`} stroke={INK} strokeWidth={2.5} />
       {m.deg < 360 && <path d={`M${c.x} ${c.y}L${arm.x} ${arm.y}`} stroke={RED} strokeWidth={3} strokeLinecap="round" />}
+      {ticks}
       <circle cx={c.x} cy={c.y} r={3.5} fill={INK} />
       <rect x={mid.x - 20} y={mid.y - 11} width={40} height={20} rx={10} fill="#fff" stroke="#b88a00" />
       <T x={mid.x} y={mid.y + 4} size={13}>{m.label}</T>
@@ -853,24 +865,21 @@ function LevelPic({ m }: { m: Extract<Material, { kind: 'level' }> }) {
   const cw = Math.max(s + 18, 34);
   const top = 10;
   const base = top + Math.max(...m.values) * s;
-  const mean = m.values.reduce((a, b) => a + b, 0) / m.values.length;
   const nodes: ReactNode[] = [];
   m.values.forEach((v, i) => {
     const x = 10 + i * cw + (cw - s) / 2;
     const colour = COUNTER_COLOURS[i % COUNTER_COLOURS.length];
+    // No line or dashed cubes at the mean: that would show the answer. The pupil moves the cubes.
     for (let k = 0; k < v; k++) {
-      const spare = k >= mean;
-      nodes.push(<rect key={`${i}-${k}`} x={x} y={base - (k + 1) * s} width={s} height={s} fill={spare ? '#fff' : colour} stroke={colour} strokeWidth={spare ? 1.6 : 0.8} strokeDasharray={spare ? '2 2' : undefined} />);
+      nodes.push(<rect key={`${i}-${k}`} x={x} y={base - (k + 1) * s} width={s} height={s} fill={colour} stroke={colour} strokeWidth={0.8} />);
     }
     nodes.push(<T key={`v${i}`} x={x + s / 2} y={base + 18} size={14}>{v}</T>);
   });
-  const lineY = base - mean * s;
-  const W = 20 + m.values.length * cw + 64;
+  const W = 20 + m.values.length * cw + 84;
   return (
-    <Mat w={W} h={base + 26} max={300} label={`Cube towers ${m.values.join(', ')} tall; the cubes above the dashed line move to the short towers to make them all the same`}>
+    <Mat w={W} h={base + 26} max={300} label={`Cube towers ${m.values.join(', ')} tall; cubes move from the tall towers to the short towers to make them all the same height`}>
       {nodes}
-      <path d={`M6 ${lineY}H${W - 66}`} stroke={RED} strokeWidth={2} strokeDasharray="6 4" />
-      <T x={W - 62} y={lineY + 4} size={12} anchor="start" fill={RED}>same?</T>
+      <T x={W - 80} y={top + 10} size={12} anchor="start" fill={RED}>same height?</T>
     </Mat>
   );
 }
@@ -880,13 +889,33 @@ function MonthPic({ m }: { m: Extract<Material, { kind: 'month' }> }) {
   const s = 30;
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const nodes: ReactNode[] = [];
-  days.forEach((d, i) => nodes.push(<T key={d} x={8 + i * s + s / 2} y={18} size={11} fill={RED}>{d}</T>));
+  const real = m.ask !== undefined && m.given !== undefined;
+  const start = m.start ?? 0;
+  // A real month names only the column of the day the question gives, so the headings never show the answer.
+  const anchor = real ? (start + (m.given as number) - 1) % 7 : -1;
+  days.forEach((d, i) => {
+    if (real && i !== anchor) return;
+    nodes.push(<T key={d} x={8 + i * s + s / 2} y={18} size={11} fill={RED}>{d}</T>);
+  });
   for (let w = 0; w < m.weeks; w++) {
     for (let i = 0; i < 7; i++) {
-      const n = w * 7 + i + 1;
-      const last = n === m.weeks * 7;
       const x = 8 + i * s;
       const y = 26 + w * s;
+      if (real) {
+        const n = w * 7 + i + 1 - start;
+        if (n < 1 || n > 31) continue;
+        const ask = n === m.ask;
+        const given = n === m.given;
+        nodes.push(
+          <g key={n}>
+            <rect x={x} y={y} width={s} height={s} fill={ask ? '#fff7d6' : given ? '#e3efff' : '#fff'} stroke={ask ? '#f5b800' : given ? BLUE_EDGE : '#9fb0c8'} strokeWidth={ask || given ? 2.5 : 0.8} />
+            <T x={x + s / 2} y={y + s / 2 + 5} size={13} weight={ask || given ? 800 : 500}>{ask ? '?' : n}</T>
+          </g>,
+        );
+        continue;
+      }
+      const n = w * 7 + i + 1;
+      const last = n === m.weeks * 7;
       nodes.push(
         <g key={n}>
           <rect x={x} y={y} width={s} height={s} fill={last ? '#fff7d6' : w % 2 ? '#f4f7fc' : '#fff'} stroke={last ? '#f5b800' : '#9fb0c8'} strokeWidth={last ? 2.5 : 0.8} />
@@ -894,12 +923,18 @@ function MonthPic({ m }: { m: Extract<Material, { kind: 'month' }> }) {
         </g>,
       );
     }
+    if (real) continue;
     const y = 26 + w * s;
     nodes.push(<path key={`b${w}`} d={`M${8 + 7 * s + 4} ${y + 3}h5v${s - 6}h-5`} fill="none" stroke={BLUE_EDGE} strokeWidth={2} />);
     nodes.push(<T key={`t${w}`} x={8 + 7 * s + 14} y={y + s / 2 + 5} size={12} anchor="start" fill={BLUE_EDGE}>{plural(w + 1, 'week')}</T>);
   }
   return (
-    <Mat w={8 + 7 * s + 76} h={26 + m.weeks * s + 6} max={320} label={`A month calendar with ${plural(m.weeks, 'week')}, 7 days in each row; the last day is a question mark`}>
+    <Mat
+      w={real ? 8 + 7 * s + 8 : 8 + 7 * s + 76}
+      h={26 + m.weeks * s + 6}
+      max={real ? 260 : 320}
+      label={real ? `A month calendar: the ${m.given}th is marked and the day to find is a question mark` : `A month calendar with ${plural(m.weeks, 'week')}, 7 days in each row; the last day is a question mark`}
+    >
       {nodes}
     </Mat>
   );

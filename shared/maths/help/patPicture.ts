@@ -12,6 +12,8 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 // ---------------------------------------------------------------- fraction of a group
 
+const single = (w: string) => (w === 'fish' ? 'fish' : w.endsWith('ies') ? `${w.slice(0, -3)}y` : w.replace(/s$/, ''));
+
 const groupHelp: Helper = (q) => {
   const [row, word, eq, blank] = q.parts;
   if (q.parts.length !== 4 || eq !== '=' || blank !== '?' || !row) return null;
@@ -32,7 +34,7 @@ const groupHelp: Helper = (q) => {
       not ? `Count the ones that are NOT ${name}: ${top}. That is the top number.` : `Count the ${name}: ${top}. That is the top number.`,
       'Write the top number over the bottom number. Which fraction is it? ?',
     ],
-    [`${top} of the ${n} things ${top === 1 ? 'is' : 'are'} ${word}.`, `The fraction is ${top} over ${n}.`, answerLine(`${top}/${n}`)],
+    [`${top} of the ${n} things ${top === 1 ? `is ${not ? 'not ' : ''}a ${single(name)}` : `are ${word}`}.`, `The fraction is ${top} over ${n}.`, answerLine(`${top}/${n}`)],
   );
 };
 
@@ -53,15 +55,17 @@ const coinsHelp: Helper = (q) => {
   if (labels.length !== 4 || !labels.every((l) => !Number.isNaN(total(l)))) return null;
   let want: number;
   let first: string;
+  let change = '';
   if (p[0] === 'Which coins make exactly' && p.length === 3) {
     want = cents(p[1]);
-    first = `You need exactly ${p[1]}. Add up the coins in each choice.`;
+    first = `You need exactly ${p[1]}.`;
   } else if (p.length === 5 && p[2] === 'Change' && /^You pay /.test(p[1])) {
     const price = cents(p[0].replace(/^.* costs /, ''));
     const pay = cents(p[1].replace('You pay ', ''));
     if (Number.isNaN(price) || Number.isNaN(pay)) return null;
     want = pay - price;
-    first = `Change = what you pay − the price: ${moneyLabel(pay)} − ${moneyLabel(price)} = ${moneyLabel(want)}. Add up the coins in each choice.`;
+    first = `Change is what you pay take away the price. What is ${moneyLabel(pay)} − ${moneyLabel(price)}?`;
+    change = `Change = ${moneyLabel(pay)} − ${moneyLabel(price)} = ${moneyLabel(want)}.`;
   } else return null;
   if (Number.isNaN(want)) return null;
   const line = (l: string) => `${l} = ${moneyLabel(total(l))}`;
@@ -70,8 +74,8 @@ const coinsHelp: Helper = (q) => {
   return make(
     'coins-make',
     'Add up the coins in each choice',
-    [first, `${line(labels[0])}. ${line(labels[1])}.`, `${line(labels[2])}. ${line(labels[3])}.`, `Which choice makes exactly ${moneyLabel(want)}? ?`],
-    [`${right} makes exactly ${moneyLabel(want)}.`, answerLine(right)],
+    [first, 'Add up the coins in each choice. Count the big coins first, then the small ones.', `Which choice makes exactly ${change ? 'your change' : moneyLabel(want)}? ?`],
+    [...(change ? [change] : []), `${labels.map(line).join('. ')}.`, `${right} makes exactly ${moneyLabel(want)}.`, answerLine(right)],
   );
 };
 
@@ -132,12 +136,17 @@ const calendarHelp: Helper = (q) => {
     const diff = date - last;
     const right = DAY_NAMES[mod(at + date - d0, 7)];
     const where = diff === 0 ? `The ${ord(date)} is on that list.` : diff <= 3 ? `The ${ord(date)} is ${plural(diff, 'day')} after the ${ord(last)}.` : `The ${ord(date)} is ${plural(7 - diff, 'day')} before the ${ord(last + 7)}.`;
+    // The help list stops before the asked date (it would be the answer); Show me keeps the whole list.
+    const before = same.filter((d) => d !== date);
+    const count = diff === 0 ? `Count on in 7s from the ${ord(d0)}: ${before.map(ord).join(', ')}, ... Does the list land on the ${ord(date)}?` : `Count on in 7s: ${same.map(ord).join(', ')}. Those days are all ${a[2]}s.`;
+    const last3 = diff === 0 ? `If you land on it, it is the same day of the week. What day is the ${ord(date)}? ?` : `${where} What day is the ${ord(date)}? ?`;
+    const start = mod(at - (d0 - 1), 7);
     return make(
       'calendar',
       'Jump in 7s: the same day every week',
-      [`7 days later is the same day of the week. The ${ord(d0)} is a ${a[2]}.`, `Count on in 7s: ${same.map(ord).join(', ')}. Those days are all ${a[2]}s.`, `${where} What day is the ${ord(date)}? ?`],
+      [`7 days later is the same day of the week. The ${ord(d0)} is a ${a[2]}.`, count, last3],
       [`${same.map(ord).join(', ')} are all ${a[2]}s.`, `${where}`, answerLine(right)],
-      { kind: 'month', weeks: Math.max(1, Math.min(4, Math.round((date - d0) / 7))) },
+      { kind: 'month', weeks: Math.ceil((start + date) / 7), start, given: d0, ask: date },
     );
   }
   const nextMonth = /^(\d+) (\w+) is a (\w+)$/.exec(p[1] ?? '');
@@ -194,9 +203,9 @@ const turnsHelp: Helper = (q) => {
     return make(
       'turns',
       'Turn it on the clock',
-      [`The blue hand points ${ARROWS[start][1]}, like the arrow.`, cw ? `Clockwise is the way clock hands go: ${order}.` : `Anticlockwise is the other way to clock hands: ${order}.`, `A ${turn[1]} turn is ${plural(steps, 'quarter turn')}: follow the ${plural(steps, 'orange step')} round. Which way does it point now? ?`],
+      [`The blue hand points ${ARROWS[start][1]}, like the arrow.`, cw ? `Clockwise is the way clock hands go: ${order}.` : `Anticlockwise is the other way to clock hands: ${order}.`, steps === 1 ? 'A quarter turn is one step round the clock: follow the orange step. Which way does it point now? ?' : `A ${turn[1]} turn is ${plural(steps, 'quarter turn')}: follow the ${plural(steps, 'orange step')} round. Which way does it point now? ?`],
       [`${ARROWS[start][1]} → ${route.split(' → ').slice(1).join(' → ')}.`, answerLine(right)],
-      { kind: 'turn', points: ring, start, steps: cw ? steps : -steps },
+      { kind: 'turn', points: ring, start, steps: cw ? steps : -steps, hideEnd: true },
     );
   }
   const face = /^You face (north|east|south|west)$/.exec(p[0] ?? '');
@@ -211,9 +220,9 @@ const turnsHelp: Helper = (q) => {
     return make(
       'turns',
       'Turn on the clock',
-      [`The blue hand shows where you face: ${face[1]}.`, cw ? 'Turning right is clockwise, the way clock hands go.' : 'Turning left is anticlockwise, the other way to clock hands.', `${p[1]} is ${plural(n, 'quarter turn')}: follow the ${plural(n, 'orange step')} round. Which way do you face? ?`],
+      [`The blue hand shows where you face: ${face[1]}.`, cw ? 'Turning right is clockwise, the way clock hands go.' : 'Turning left is anticlockwise, the other way to clock hands.', n === 1 ? `${p[1]} is one quarter turn: follow the orange step. Which way do you face? ?` : `${p[1]} is ${plural(n, 'quarter turn')}: follow the ${plural(n, 'orange step')} round. Which way do you face? ?`],
       [`${route}.`, answerLine(right)],
-      { kind: 'turn', points: [...COMPASS_WORDS], start: d, steps: net },
+      { kind: 'turn', points: [...COMPASS_WORDS], start: d, steps: net, hideEnd: true },
     );
   }
   const place = /^You face the (\w+)$/.exec(p[0] ?? '');
@@ -224,9 +233,9 @@ const turnsHelp: Helper = (q) => {
     return make(
       'turns',
       'Two quarter turns',
-      ['Each turn left or right is a quarter turn. Right is clockwise, left is anticlockwise.', away ? `Two turns the same way make a half turn: you face the opposite way to the ${place[1]}.` : `A turn ${t[1]} and then a turn ${t[2]} cancel out: you end where you began.`, `You started facing the ${place[1]}. Which way do you face now? ?`],
-      [away ? 'Two quarter turns the same way make a half turn.' : 'Right then left (or left then right) is back to the start.', answerLine(right)],
-      { kind: 'turn', points: [`the ${place[1]}`, 'right', 'behind', 'left'], start: 0, steps: 0, moves: [t[1] === 'right' ? 1 : -1, t[2] === 'right' ? 1 : -1] },
+      ['Each turn left or right is a quarter turn. Right is clockwise, left is anticlockwise.', away ? `Turn ${t[1]}, then ${t[1]} again: is that a half turn? Which way is the opposite of the ${place[1]}?` : `Turn ${t[1]}, then ${t[2]}: do the two turns cancel out? Are you back where you started?`, `You started facing the ${place[1]}. Which way do you face now? ?`],
+      [away ? `Two quarter turns the same way make a half turn, so you face the opposite way to the ${place[1]}.` : 'A turn right and then a turn left cancel out: you end where you began.', answerLine(right)],
+      { kind: 'turn', points: [`the ${place[1]}`, 'right', 'behind', 'left'], start: 0, steps: 0, moves: [t[1] === 'right' ? 1 : -1, t[2] === 'right' ? 1 : -1], hideEnd: true },
     );
   }
   return null;

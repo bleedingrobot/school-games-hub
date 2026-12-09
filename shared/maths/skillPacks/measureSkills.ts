@@ -128,7 +128,7 @@ const hMin = oneKey(
     if (!isInt(h, 1, 4) || !isInt(m, 5, 55) || m % 5 !== 0) return null;
     const a = h * 60 + m;
     return typed(
-      { parts: [`${h} h ${m} min`, '=', '?', 'min'], spoken: `${h} hours ${m} minutes equals how many minutes?`, answer: a },
+      { parts: [`${h} h ${m} min`, '=', '?', 'min'], spoken: `${h} ${h === 1 ? 'hour' : 'hours'} ${m} minutes equals how many minutes?`, answer: a },
       { '100 minutes in an hour': h * 100 + m, 'added the numbers': h + m, 'forgot the hours': m, 'one hour short': a - 60, 'one hour too many': a + 60 },
     );
   },
@@ -145,7 +145,7 @@ const minH = oneKey(
     if (!isInt(h, 1, 4) || !isInt(m, 5, 55) || m % 5 !== 0) return null;
     const total = h * 60 + m;
     return typed(
-      { parts: [`${total} min`, '=', `${h} h`, '?', 'min'], spoken: `${total} minutes equals ${h} hours and how many minutes?`, answer: m },
+      { parts: [`${total} min`, '=', `${h} h`, '?', 'min'], spoken: `${total} minutes equals ${h} ${h === 1 ? 'hour' : 'hours'} and how many minutes?`, answer: m },
       { '100 minutes in an hour': total - 100 * h, 'took off 100 once': total - 100, 'did not take off the hours': total, 'counted back to the next hour': 60 - m, 'left an hour in': m + 60 },
     );
   },
@@ -418,29 +418,30 @@ const pointAngle = oneKey(
   },
 );
 
-/** Isosceles triangle: base angles equal, find the top (two steps). */
+/** Isosceles triangle: the top angle is given, the two base angles are equal, find one of them (two steps). */
 const isosceles = oneKey(
   'angle:isosceles',
-  'Top angle of an isosceles triangle (base angles 70°)',
+  'A base angle of an isosceles triangle (top angle 40°)',
   Y7_ANGLE,
   1,
   (_k, r) => {
     for (;;) {
-      const b = round5(r, 40, 80);
-      if (b !== 60) return [b];
+      const t = 20 + 10 * int(r, 0, 8);
+      if (t !== 60) return [t];
     }
   },
-  (_k, [b]) => {
-    if (!isInt(b, 40, 80) || b % 5 || b === 60) return null;
+  (_k, [t]) => {
+    if (!isInt(t, 20, 100) || t % 10 || t === 60) return null;
+    const base = (180 - t) / 2;
     return typed(
       {
-        parts: [deg(b), '+', deg(b), '+', '?°', '=', '180°'],
-        spoken: `An isosceles triangle has two equal base angles of ${b} degrees. What is the top angle?`,
-        prompt: 'An isosceles triangle: the base angles are equal',
-        figure: { kind: 'triangle', angles: [deg(b), deg(b), '?'], equal: 'two' },
-        answer: 180 - 2 * b,
+        parts: ['Base angle', '=', '?°'],
+        spoken: `An isosceles triangle has a top angle of ${t} degrees. The two base angles are equal. What is one base angle?`,
+        prompt: `An isosceles triangle: the top angle is ${t}° and the two base angles are equal`,
+        figure: { kind: 'triangle', angles: ['?', '?', deg(t)], equal: 'two' },
+        answer: base,
       },
-      { 'took off one base angle only': 180 - b, 'used 360': 360 - 2 * b, 'added the base angles': 2 * b, 'used 90': 90 - b, 'gave the base angle': b },
+      { 'forgot to share': 180 - t, 'used 360': (360 - t) / 2, 'gave the top angle': t, 'halved the top angle': t / 2, 'used 90': 90 - t },
     );
   },
 );

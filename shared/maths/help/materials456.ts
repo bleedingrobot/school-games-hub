@@ -258,7 +258,7 @@ function layers(q: HelpQuestion): MaterialHelp | null {
   if (l > 6 || w > 6 || h > 6) return null;
   return {
     material: { kind: 'layers', l, w, h },
-    card: card('layers', 'Count the cubes in layers', [`One layer is ${l} by ${w}: ${l} × ${w} = ${l * w} cubes.`, `The box is ${plural(h, 'layer')} high.`, `${l * w} × ${h} = ?`], [`${l * w} cubes in each layer, ${plural(h, 'layer')}: ${l * w} × ${h} = ${l * w * h}.`, answerLine(l * w * h)]),
+    card: card('layers', 'Count the cubes in layers', [`Volume = length × width × height. One layer is ${l} by ${w}: ${l} × ${w} = ${l * w} cubes.`, `The box is ${plural(h, 'layer')} high.`, `${l * w} × ${h} = ?`], [`${l * w} cubes in each layer, ${plural(h, 'layer')}: ${l * w} × ${h} = ${l * w * h}.`, answerLine(l * w * h)]),
   };
 }
 
@@ -289,7 +289,19 @@ function measuring(q: HelpQuestion): MaterialHelp | null {
   const units = new Set([...(p[0].match(/\b(mm|cm|m|km|g|kg|mL|L)\b/g) ?? []), p[3]]);
   const has = (...u: string[]) => u.every((x) => units.has(x)) && units.size === u.length;
   const tool = has('m', 'cm') ? 'metre' : has('cm', 'mm') ? 'ruler' : has('L', 'mL') ? 'jug' : has('kg', 'g') ? 'scales' : null;
-  return tool ? { material: { kind: 'measure', tool } } : null;
+  if (!tool) return null;
+  // The scales and the jug show the question's own amount when it fits (up to 1 kg or 1 L), else they are full.
+  let at: number | undefined;
+  if (tool === 'scales' || tool === 'jug') {
+    const big = tool === 'scales' ? 'kg' : 'L';
+    const small = tool === 'scales' ? 'g' : 'mL';
+    const parts = [...p[0].matchAll(/(\d+(?:\.\d+)?)\s*(kg|g|L|mL)\b/g)];
+    if (parts.length) {
+      const amount = parts.reduce((t, m) => t + Number(m[1]) * (m[2] === big ? 1000 : m[2] === small ? 1 : 0), 0);
+      at = amount > 0 && amount <= 1000 ? amount / 1000 : 1;
+    }
+  }
+  return { material: at === undefined ? { kind: 'measure', tool } : { kind: 'measure', tool, at } };
 }
 
 // ---------- M11 month calendar ----------

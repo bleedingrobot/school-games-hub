@@ -13,11 +13,6 @@ const card = (kind: string, title: string, ...steps: string[]): HelpCard => ({ k
 const withShow = (c: HelpCard, ...lines: string[]): HelpCard => ({ ...c, show: lines });
 /** The choice that is the number `value` (as the question writes it), else the number written the usual way. */
 const labelFor = (q: { choiceLabels?: readonly string[] }, value: number) => (q.choiceLabels ?? []).find((l) => num(l) === value) ?? showNumber(value);
-/** Counting up in lots: 8, 16, 24 (the middle left out when it is long). */
-const countUp = (step: number, times: number) => {
-  const all = Array.from({ length: times }, (_, i) => step * (i + 1));
-  return (all.length > 6 ? [...all.slice(0, 3), '...', all[all.length - 1]] : all).map((n) => (typeof n === 'number' ? showNumber(n) : n)).join(', ');
-};
 /** The one true sentence of "256 > 215" style choices, or null. */
 const trueSentence = (labels: readonly string[]) => {
   const ok = labels.filter((l) => {
@@ -49,7 +44,7 @@ const tensHundreds: Helper = (q) => {
   if (!shapes.every((x) => x!.place === place) || (place !== 1 && place !== 2)) return null;
   const unit = place === 2 ? 'hundreds' : 'tens';
   const [a, b, c] = [s.a, s.b, s.c].map((v) => (v === null ? '?' : String(v / 10 ** place)));
-  const said = [s.a, s.b, s.c].filter((v) => v !== null).map((v) => `${v} is ${lots(v! / 10 ** place, place)}`).join(', ');
+  const said = [...new Set([s.a, s.b, s.c].filter((v) => v !== null))].map((v) => `${v} is ${lots(v! / 10 ** place, place)}`).join(', ');
   const missing = solve(s);
   const inUnits = missing / 10 ** place;
   const [sa, sb, sc] = [s.a, s.b, s.c].map((v) => showNumber(v === null ? inUnits : v / 10 ** place));
@@ -82,7 +77,7 @@ const tensThenOnes: Helper = (q) => {
   const { a, b } = s;
   if (a < 100 || a > 999 || b < 11 || b > 99 || b % 10 === 0) return null;
   const t = b - (b % 10);
-  return withShow(card('tens-then-ones', 'Tens first, then ones', `Split ${b} into ${t} and ${b % 10}.`, `Add the tens: ${a} + ${t} = ${a + t}`, `Now add the ${b % 10} ones: ${a + t} + ${b % 10} = ?`), `${a} + ${t} = ${a + t}.`, `${a + t} + ${b % 10} = ${a + b}.`, answerLine(a + b));
+  return withShow(card('tens-then-ones', 'Tens first, then ones', `Split ${b} into ${t} and ${b % 10}.`, `Add the tens first: ${a} + ${t} = ?`, `Now add the ${b % 10} ${b % 10 === 1 ? 'one' : 'ones'} to that answer. What number do you get?`), `${a} + ${t} = ${a + t}.`, `${a + t} + ${b % 10} = ${a + b}.`, answerLine(a + b));
 };
 
 /** 608 = 600 + ?: cover the hundreds and read what's left. */
@@ -170,7 +165,7 @@ const nameShaded: Helper = (q) => {
   if (!m) return null;
   const not = m[3] === 'not shaded';
   const top = not ? Number(m[1]) - Number(m[2]) : Number(m[2]);
-  return withShow(card('fraction-name', 'Bottom: all the parts. Top: the ones you count', `The bottom number is how many equal parts there are altogether: ${m[1]}.`, not ? `The top number is how many parts are NOT shaded. ${m[2]} of the ${m[1]} are shaded, so count the rest.` : `The top number is how many parts are shaded. Count them.`, 'Which fraction has those numbers? ?'), `${top} of the ${m[1]} parts ${not ? 'are not shaded' : 'are shaded'}.`, `So the top is ${top} and the bottom is ${m[1]}.`, answerLine(`${top}/${m[1]}`));
+  return withShow(card('fraction-name', 'Bottom: all the parts. Top: the ones you count', `The bottom number is how many equal parts there are altogether: ${m[1]}.`, not ? `The top number is how many parts are NOT shaded. ${m[2]} of the ${m[1]} are shaded, so count the rest.` : `The top number is how many parts are shaded. Count them.`, 'Which fraction has those numbers? ?'), `${top} of the ${m[1]} parts ${top === 1 ? 'is' : 'are'} ${not ? 'not shaded' : 'shaded'}.`, `So the top is ${top} and the bottom is ${m[1]}.`, answerLine(`${top}/${m[1]}`));
 };
 
 /** How many sixths make a whole? */
@@ -236,9 +231,9 @@ const TIME_HINTS: Record<string, string[]> = {
   'Weeks a year': ['A year is 365 days and a week is 7 days.', '50 weeks is 350 days. 2 more weeks makes 364 days, nearly the whole year.', 'So how many weeks is that? 50 + 2 = ?'],
   'Days a year': ['A year is 52 weeks and 1 more day.', '52 weeks is 52 × 7 = 364 days. Add the 1 more day: ?'],
   'Days a leap year': ['A leap year comes every 4 years. It has one extra day, 29 February.', 'A normal year has 365 days. 365 + 1 = ?'],
-  'Years a decade': ['"Dec" means ten, like a decagon has ten sides.', 'How many years are in a decade? ?'],
-  'Years a century': ['"Cent" means a hundred, like 100 cents make a dollar.', 'How many years are in a century? ?'],
-  'Years a millennium': ['"Mille" means a thousand, like a millimetre is a thousandth of a metre.', 'How many years are in a millennium? ?'],
+  'Years a decade': ['How many sides does a decagon have?', '"Dec" means that many. How many years are in a decade? ?'],
+  'Years a century': ['How many cents make 1 dollar?', '"Cent" means that many. How many years are in a century? ?'],
+  'Years a millennium': ['How many millimetres make 1 metre?', '"Mille" means that many. How many years are in a millennium? ?'],
 };
 
 /** The fact itself, for "Show me": [how many, a short line]. */
@@ -253,9 +248,9 @@ const TIME_ANSWERS: Record<string, [number, string]> = {
   'Weeks a year': [52, '52 weeks is 364 days, which is nearly a whole year.'],
   'Days a year': [365, '52 weeks is 364 days. Add 1 more day: 365.'],
   'Days a leap year': [366, 'A normal year is 365 days. Add 1 more day: 366.'],
-  'Years a decade': [10, '"Dec" means ten.'],
-  'Years a century': [100, '"Cent" means a hundred.'],
-  'Years a millennium': [1000, '"Mille" means a thousand.'],
+  'Years a decade': [10, 'A decagon has 10 sides, and "dec" means ten.'],
+  'Years a century': [100, '100 cents make 1 dollar, and "cent" means a hundred.'],
+  'Years a millennium': [1000, '1000 millimetres make 1 metre, and "mille" means a thousand.'],
 };
 
 /** Seconds in a minute = ? */
@@ -299,7 +294,7 @@ const areaSquares: Helper = (q) => {
   const m = /^A rectangle of squares: (\d+) rows of (\d+)\.$/.exec(q.prompt ?? '');
   if (!m || q.parts[0] !== 'Area') return null;
   const [rows, per] = [Number(m[1]), Number(m[2])];
-  return withShow(card('area', 'Count a row, then the rows', `Each row has ${m[2]} squares.`, `There are ${m[1]} rows. Count in ${m[2]}s, once for each row: ?`), `Count in ${per}s, ${rows} times: ${countUp(per, rows)}.`, answerLine(rows * per));
+  return withShow(card('area', 'Use the times fact', `Each row has ${per} squares. There are ${rows} rows.`, `${rows} rows of ${per} is ${rows} × ${per}. What is ${rows} × ${per}? ?`), `${rows} rows of ${per} is ${rows} × ${per} = ${rows * per}.`, answerLine(rows * per));
 };
 
 /** Year 3 cards that must come before the general ones (which would give these questions a harder card). */

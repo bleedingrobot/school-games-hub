@@ -545,6 +545,12 @@ export const MIRRORS: readonly [string, string, string, string][] = [
   ['↙', '↘', '↖', '↗'],
 ];
 
+/** How each mirror picture is said aloud (a voice cannot read ▶ or ↗). */
+const MIRROR_WORDS: Record<string, string> = {
+  '▶': 'a right-pointing triangle', '◀': 'a left-pointing triangle', '👉': 'a hand pointing right', '👈': 'a hand pointing left',
+  '↗': 'an arrow pointing up and right', '↖': 'an arrow pointing up and left', '↘': 'an arrow pointing down and right', '↙': 'an arrow pointing down and left',
+};
+
 const mirror = oneKey(
   'symm:mirror',
   'Picture in a mirror (▶ becomes ◀)',
@@ -555,7 +561,7 @@ const mirror = oneKey(
     if (!isInt(i, 0, MIRRORS.length - 1) || !goodPick(slot, salt)) return null;
     const [shape, mirrored, turnA, turnB] = MIRRORS[i];
     const named: Record<string, string> = { 'said it does not change': shape, 'turned it a quarter turn': turnA, 'turned it the other quarter turn': turnB };
-    const made = pick({ parts: [shape, 'in a mirror is', '?'], spoken: 'What does the picture look like in a mirror? The mirror flips left and right.', fact: `${shape} in a mirror is ${mirrored}` }, mirrored, named, { slot, salt });
+    const made = pick({ parts: [shape, 'in a mirror is', '?'], spoken: `Which is ${MIRROR_WORDS[shape] ?? 'the picture'} in a mirror? The mirror flips left and right.`, fact: `${shape} in a mirror is ${mirrored}` }, mirrored, named, { slot, salt });
     return made ? { ...made, prompt: `Which is ${shape} in a mirror?` } : null;
   },
 );
