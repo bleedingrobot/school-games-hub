@@ -119,6 +119,8 @@ $$, array[
   'maths_feedback_add', 'maths_feedback_list', 'maths_feedback_set_status',
   -- Admin > Ladder timing (20261202091436): the switched skills for everyone, the admin's list and switch.
   'ladder_timing_list', 'admin_ladder_timing', 'set_ladder_timing',
+  -- Admin > Site health (20261209162007): anyone signed in sends errors (capped); only an admin reads the list.
+  'log_site_errors', 'site_errors_list',
   'teacher_pulse',
   'assessment_selections_mine', 'assessment_selection_save', 'assessment_selection_delete', 'assessment_open', 'assessment_class_sittings', 'assessment_teacher_view', 'assessment_end', 'assessment_join', 'assessment_mine', 'assessment_save', 'assessment_hand_in',
   'assessment_class_marking', 'assessment_review', 'assessment_record_auto', 'assessment_set_mark',

@@ -890,7 +890,7 @@ export function QuestionModal({
     const marked = onSubmit(answer, ms);
     const show = (done: MarkedAnswer) => {
       setStreak(countAnswer(done.correct));
-      noteLadderAnswer({ key: shownKeys.factKey, correct: done.correct, ms, helped: wasHelped });
+      noteLadderAnswer({ key: shownKeys.factKey, ladderSkill: shownKeys.ladderSkill, correct: done.correct, ms, helped: wasHelped });
       setResult(done);
     };
     if (!('then' in marked)) {
