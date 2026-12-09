@@ -44,7 +44,7 @@ describe('ladder pop-ups', () => {
     vi.useRealTimers();
   });
 
-  it('cheer halfway, ticked off (with what is next) and fluent, once each, and only between questions', () => {
+  it('cheer halfway, ticked off (with what is next) and fluent, once each, and only between questions, in games that mark on the page or on their server', async () => {
     // Help me answers, slow answers and keys off the ladder never cheer.
     noteLadderAnswer({ key: 'not-a-key', correct: true, ms: 1000 });
     answerAll(0, true, { helped: true });
@@ -75,5 +75,14 @@ describe('ladder pop-ups', () => {
     act(() => vi.advanceTimersByTime(1500));
     expect(screen.getByRole('status').textContent).toContain('Skill ticked off!');
     expect(screen.getByRole('status').textContent).toContain('Next up:');
+
+    // A game whose server marks the answers (no fact key on the page): the ladder is read again soon after, and the change cheered.
+    const saved = keys.map((key) => ({ key, attempts: 2, correct: 2, avgMs: 1000, box: 2, lastSeen: start, quickDays: ['2026-12-01'] }));
+    setLadderCopyForTest('pupil-3', { facts: [], settings: {}, ladder }, Date.now() - 60_000, async () => ({ facts: saved, settings: {}, ladder }));
+    noteLadderAnswer({ key: undefined, ladderSkill: first.id, correct: true, ms: 1000 });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(nextCheer()?.kind).toBe('ticked');
   });
 });
