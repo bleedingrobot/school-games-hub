@@ -635,6 +635,9 @@ export function stepRun(course: Course, s: RunState, mask: number, ctx: StepCont
     } else if (bump(course, s, 'enemy', events)) return events;
   }
   if (course.boss && s.boss && !s.boss.beaten) {
+    // Into the arena: a bump now beams back to the pad, never to the last station outside it (the camera is locked to
+    // the arena, so Bit Bot vanished off the left of the screen when a bolt or the shield hit before the first dock).
+    if (s.x >= course.boss.arena && course.pad) s.respawn = -2;
     const b = bossAt(course, s)!;
     if (overlaps(b.x - b.w / 2, b.bottom - b.h, b.x + b.w / 2, b.bottom, s)) {
       if (!b.shield && s.vy > 0 && prevY <= b.bottom - b.h + 0.35) {
