@@ -7,7 +7,7 @@ import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { botRun, packInputs, unpackInputs } from './bot';
 import { addRun, buyLook, emptyProgress, levelOpen, opensTomorrow, wearLook, type Progress, type RunSummary } from './collection';
 import { BITS_A_DAY, BUMP_PENALTY_STEPS, GOLD_SLACK, RIGHT, SILVER_SLACK } from './config';
-import { decodeInputs, encodeInputs, newRun, replayRun, scoreRun, stateKey, stepRun } from './engine';
+import { bossAt, decodeInputs, encodeInputs, newRun, replayRun, scoreRun, stateKey, stepRun } from './engine';
 import { buildCourse, LEVELS } from './levels';
 import { BOT_RUNS } from './medals';
 import { doorLabels, rightLanes, slotPlan } from './maths';
@@ -83,6 +83,23 @@ describe('Neon Jump rules', () => {
     for (let i = 0; i < 600 && !events.includes('bump'); i++) events = stepRun(course, s, RIGHT, { maths: true, bossRight: [] }).map((e) => e.type);
     expect(s).toMatchObject({ bumps: 1, outcome: 'running', x: course.start.x });
     expect(scoreRun(s, { stationsRight: 0, doorsRight: 0 }).steps).toBe(s.t + BUMP_PENALTY_STEPS);
+    // A bump in a boss arena before the first dock beams back to the pad, inside the arena the camera is locked to
+    // (it used to go back to the last station, off the left of the screen: "Bit Bot vanished at the boss").
+    for (const n of [5, 10]) {
+      const c = buildCourse(LEVELS[n - 1]);
+      const b = newRun(c);
+      b.mode = 'run';
+      b.t = 1;
+      const at = bossAt(c, b, 2)!;
+      b.x = at.x;
+      b.y = at.bottom - 0.2;
+      b.safeUntil = 0;
+      b.docked.fill(true);
+      const ev = stepRun(c, b, 0, { maths: true, bossRight: [] }).map((e) => e.type);
+      expect(ev, `level ${n}`).toContain('bump');
+      expect(b.x, `level ${n}`).toBeGreaterThanOrEqual(c.boss!.arena);
+      expect(b.respawn, `level ${n}`).toBe(-2);
+    }
   });
 
   it('opens one new level a day (Unlimited today opens it now), caps replay bits, and the Workshop sells looks only', () => {
