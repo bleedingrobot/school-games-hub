@@ -1,10 +1,12 @@
 /**
  * Keeps a pupil's ladder in step while they play, so the games can cheer when it moves (ladderCheers.ts, James 5 Dec 2026).
  *
- * The website hands it a way to read the pupil's ladder (`setLadderSource`, App.tsx, pupils only). The first question box of
- * a visit reads it (and again when it is over ten minutes old); every answer the question box marks is then applied to that copy
- * with the same box rules the server uses (leitner.ts `afterAnswer`, untimed and two-step times as in recordAnswers.ts), and the
- * skill map before and after is compared. Help me answers never move the ladder, so they are left out here too.
+ * The website hands it a way to read the player's ladder (`setLadderSource`, App.tsx, pupils and teachers). The first question
+ * box of a visit reads it (and again when it is over ten minutes old). An answer the page marked (the question has its fact key)
+ * is applied to that copy with the same box rules the server uses (leitner.ts `afterAnswer`, untimed and two-step times as in
+ * recordAnswers.ts); an answer the game's server marked (no fact key on the page) makes the page read the ladder again a few
+ * seconds later (at most every 40 s). Either way the skill map before and after is compared. Help me answers never move the
+ * ladder, so they are left out here too.
  *
  * Cheers wait in a queue until the pop-up (LadderCheer.tsx) shows them between questions. Each skill cheers each kind once
  * (kept on the device per pupil), so a fact that slips and comes back doesn't cheer again.
@@ -29,6 +31,10 @@ type Source = { player: string; read: () => Promise<LadderCopy | null> };
 
 /** A copy older than this is read again when the next question box opens. */
 export const STALE_MS = 10 * 60_000;
+/** Server-marked answers: read the ladder again at most this often, */
+export const RECHECK_MS = 40_000;
+/** and no sooner than this after the answer (time for the save). */
+const SAVE_WAIT_MS = 2500;
 /** At most this many cheers wait at once (the most exciting are kept). */
 const MAX_WAITING = 2;
 
@@ -39,11 +45,14 @@ let map: StudentMap | null = null;
 let readAt = 0;
 let reading: Promise<void> | null = null;
 let queue: Cheer[] = [];
+/** Ladder answers marked by a game's server (no fact key on the page) since the last read. */
+let unseen = 0;
+let recheck: number | null = null;
 const watchers = new Set<() => void>();
 
 const changed = () => watchers.forEach((w) => w());
 
-/** Set by the website for a signed-in pupil (null for a teacher or no one). */
+/** Set by the website for whoever is signed in (null for no one). */
 export function setLadderSource(next: Source | null): void {
   if (next?.player === source?.player && !!next === !!source) {
     source = next;
@@ -56,6 +65,9 @@ export function setLadderSource(next: Source | null): void {
   readAt = 0;
   reading = null;
   queue = [];
+  unseen = 0;
+  if (recheck !== null) window.clearTimeout(recheck);
+  recheck = null;
   changed();
 }
 
@@ -64,19 +76,23 @@ function mapOf(): StudentMap | null {
   return studentMap(facts.values(), copy.ladder, copy.settings);
 }
 
-/** A question box opened: read the ladder if there is no fresh copy. Never throws. */
-export function ladderQuestionShown(now = Date.now()): Promise<void> {
-  if (!source || reading || (facts && now - readAt < STALE_MS)) return reading ?? Promise.resolve();
+/** Reads the ladder from the server. With `cheer`, the change since the copy we had is cheered (answers a game's server marked). */
+function readLadder(now: number, cheer: boolean): Promise<void> {
+  if (!source) return Promise.resolve();
+  if (reading) return reading;
   const from = source;
+  unseen = 0;
   reading = from
     .read()
     .then(
       (got) => {
         if (source !== from) return;
+        const before = map;
         copy = got;
         facts = got ? new Map(got.facts.map((f) => [f.key, f])) : null;
         map = mapOf();
         readAt = now;
+        if (cheer && before && map) addCheers(cheersBetween(before, map));
       },
       () => {
         readAt = now; // try again later, not on every question
@@ -86,6 +102,26 @@ export function ladderQuestionShown(now = Date.now()): Promise<void> {
       reading = null;
     });
   return reading;
+}
+
+/** A question box opened: read the ladder if there is no fresh copy. Never throws. */
+export function ladderQuestionShown(now = Date.now()): Promise<void> {
+  if (!source || reading || (facts && now - readAt < STALE_MS)) return reading ?? Promise.resolve();
+  return readLadder(now, !!facts);
+}
+
+/**
+ * A question the game's server marked (Potion Shop, Diamond Drop, Century Club, Class Live …) doesn't tell the page its fact, so
+ * the page can't work out the change itself: the server already saved it, so the ladder is read again soon after, at most once
+ * every `RECHECK_MS`, and the change is cheered.
+ */
+function recheckSoon(): void {
+  if (recheck !== null || typeof window === 'undefined') return;
+  const wait = Math.max(SAVE_WAIT_MS, readAt + RECHECK_MS - Date.now());
+  recheck = window.setTimeout(() => {
+    recheck = null;
+    if (unseen > 0) void readLadder(Date.now(), true);
+  }, wait);
 }
 
 /** The time under which a right answer counts as quick for this key, as the server judges it. */
@@ -116,30 +152,49 @@ function remember(player: string, ids: readonly string[]): void {
   }
 }
 
-/** A marked answer from the question box. `helped` = Help me was opened for it (it doesn't count). */
-export function noteLadderAnswer(answer: { key: string | undefined; correct: boolean; ms: number; helped?: boolean }, at = Date.now()): void {
+/**
+ * A marked answer from the question box. `helped` = Help me was opened for it (it doesn't count). `ladderSkill` without a `key`
+ * = a question the game's server marked (it keeps the fact to itself).
+ */
+export function noteLadderAnswer(
+  answer: { key: string | undefined; ladderSkill?: string; correct: boolean; ms: number; helped?: boolean },
+  at = Date.now(),
+): void {
   try {
     const { key } = answer;
-    if (!source || !facts || !map || !key || answer.helped || !isLadderKey(key)) return;
+    if (!source || !facts || !map || answer.helped) return;
     // The placement check is saved its own way and never moves the boxes.
     if (typeof window !== 'undefined' && /placement/i.test(window.location.hash)) return;
+    if (!key) {
+      if (answer.ladderSkill) {
+        unseen += 1;
+        recheckSoon();
+      }
+      return;
+    }
+    if (!isLadderKey(key)) return;
     const before = map;
     facts.set(key, afterAnswer(facts.get(key) ?? newStats(key), answer.correct, answer.ms, at, quickMsOf(key)));
     const after = mapOf();
     if (!after) return;
     map = after;
-    const seen = alreadyShown(source.player);
-    const fresh = cheersBetween(before, after).filter((c) => !seen.has(`${c.skillId}:${c.kind}`));
-    if (!fresh.length) return;
-    remember(
-      source.player,
-      fresh.map((c) => `${c.skillId}:${c.kind}`),
-    );
-    queue = mergeCheers(queue, fresh).slice(0, MAX_WAITING);
-    changed();
+    addCheers(cheersBetween(before, after));
   } catch {
     // A cheer is never worth breaking a game.
   }
+}
+
+function addCheers(found: readonly Cheer[]): void {
+  if (!source || !found.length) return;
+  const seen = alreadyShown(source.player);
+  const fresh = found.filter((c) => !seen.has(`${c.skillId}:${c.kind}`));
+  if (!fresh.length) return;
+  remember(
+    source.player,
+    fresh.map((c) => `${c.skillId}:${c.kind}`),
+  );
+  queue = mergeCheers(queue, fresh).slice(0, MAX_WAITING);
+  changed();
 }
 
 /** The cheer waiting to show, if any. */
@@ -165,8 +220,8 @@ export function useNextCheer(): Cheer | null {
 }
 
 /** For tests: start with this copy, already read. */
-export function setLadderCopyForTest(player: string, got: LadderCopy | null, now = Date.now()): void {
-  setLadderSource({ player, read: async () => got });
+export function setLadderCopyForTest(player: string, got: LadderCopy | null, now = Date.now(), read: Source['read'] = async () => got): void {
+  setLadderSource({ player, read });
   copy = got;
   facts = got ? new Map(got.facts.map((f) => [f.key, f])) : null;
   map = mapOf();
