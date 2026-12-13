@@ -39,6 +39,13 @@ import {
   GAME_BUBBLES,
   PETS,
   PET_BONUS,
+  LONGRUSH_EXTRA,
+  STAR_BOOST,
+  QUICKHANDS_SECONDS,
+  NEST_WARMTH,
+  GIFT_TIMES,
+  FAST_SECONDS,
+  STREAK_EVERY,
   RIVAL_TIMES,
   RIVAL_SECONDS,
   type GameBubble,
@@ -366,7 +373,20 @@ export const magicPerRight = (shop: Partial<Pick<Shop, 'spells'>>): number => MA
 export const magicCap = (shop: CharmShop): number => MAGIC_CAP + charmSum(shop, 'magic');
 
 /** Seconds a rush bubble brings (the moonbeam charm adds to RUSH_SECONDS). */
-export const rushSeconds = (shop: CharmShop): number => RUSH_SECONDS + charmSum(shop, 'rush');
+export const rushSeconds = (shop: CharmShop & Partial<Pick<Shop, 'spells'>>): number => RUSH_SECONDS + (LONGRUSH_EXTRA[spellLevel(shop, 'longrush')] ?? 0) + charmSum(shop, 'rush');
+/** Star charm: how many times as often the bubbles rarer than 1 in 1,000 come. */
+export const starBoost = (shop: Partial<Pick<Shop, 'spells'>>): number => STAR_BOOST[spellLevel(shop, 'star')] ?? 1;
+/** Seconds of fast fingers (Quick hands adds QUICKHANDS_SECONDS a level). */
+export const fastSeconds = (shop: Partial<Pick<Shop, 'spells'>>): number => FAST_SECONDS + QUICKHANDS_SECONDS * spellLevel(shop, 'quickhands');
+/** Right answers to hatch a Dragon egg (Warm nest). */
+export const eggWarmth = (shop: Partial<Pick<Shop, 'spells'>>): number => NEST_WARMTH[spellLevel(shop, 'nest')] ?? NEST_WARMTH[0];
+/** A streak bubble every this many right in a row (Hot streak). */
+export const streakEvery = (shop: Partial<Pick<Shop, 'spells'>>): number => STREAK_EVERY - spellLevel(shop, 'hotstreak');
+/** How many times as often a special bubble comes: charms for crazy and lucky, Game master doubles game bubbles. */
+export const specialBoost = (shop: CharmShop & Partial<Pick<Shop, 'spells'>>, kind: Special): number =>
+  kind === 'crazy' || kind === 'lucky' ? chanceCharm(shop, kind) : GAME_BUBBLES.some((g) => g.id === kind) ? 1 + spellLevel(shop, 'gamemaster') : 1;
+/** The first rare bubble Star charm helps (rarer than 1 in 1,000). */
+export const STAR_FROM = RARE_BUBBLES.findIndex((b) => b.odds > 1000);
 
 /** Coins a second the whole shop makes at full speed. */
 export const speed = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & Partial<Pick<Shop, 'crystals'>> & CharmShop): number => MAKERS.reduce((sum, _, i) => sum + kindSpeed(shop, i), 0);
@@ -669,7 +689,7 @@ export function wizardLeft(shop: Shop, now: number): number {
 
 /** Coins the wizard's challenge brings: WIZARD_SECONDS of full speed (at least 30 bursts' worth, so day one feels it), more with the dragon-fire charm. */
 export const wizardPrize = (shop: Shop): number =>
-  Math.max(speed(shop) * WIZARD_SECONDS, 30 * BURST_MIN * stoneBoost(shop.stones)) * (1 + charmSum(shop, 'wizard'));
+  Math.max(speed(shop) * WIZARD_SECONDS, 30 * BURST_MIN * stoneBoost(shop.stones)) * (1 + charmSum(shop, 'wizard')) * (GIFT_TIMES[spellLevel(shop, 'gift')] ?? 1);
 
 /** The wizard's challenge was answered at `now`: a right one brings his prize; either way he leaves and comes back later. */
 export function wizardAnswer(shop: Shop, now: number, right: boolean): { shop: Shop; prize: number } {
@@ -796,7 +816,7 @@ export const crazyLevelAt = (spells: readonly CrazySpell[], t: number): number =
   spells.reduce((most, s) => (t >= s.from && t < s.until ? Math.max(most, s.level) : most), 1);
 
 /** The rare-bubble chance `k` (on the fine grid since 1970) for a pupil's secret seed: a tier, or -1 for none. `boost` (the crystal heart charm) makes every rare one come that many times as often. */
-export function rareTier(seed: string, k: number, boost = 1): number {
+export function rareTier(seed: string, k: number, boost = 1, star = 1): number {
   if (!seed) return -1;
   // A seasonal bubble in its months comes first (its own roll, so the others' rolls are as they always were).
   if (SEASONAL_BUBBLES.length) {
@@ -806,7 +826,10 @@ export function rareTier(seed: string, k: number, boost = 1): number {
       if (b.months.includes(month) && drawFrom(`${seed}:${b.id}:${k}`) < 1 / b.odds) return RARE_BUBBLES.length + j;
     }
   }
-  return rollRare(drawFrom(`${seed}:${k}`) / boost);
+  const d = drawFrom(`${seed}:${k}`);
+  // Star charm: the very rare ones come `star` times as often (the commoner ones are rolled as always).
+  const starred = star > 1 ? rollRare(d / (boost * star)) : -1;
+  return starred >= STAR_FROM ? starred : rollRare(d / boost);
 }
 
 /** Is the rare bubble at chance `k` a shiny one? About 1 in SHINY_ODDS. */
@@ -831,11 +854,11 @@ export const rareOpen = (spells: readonly CrazySpell[], k: number): boolean => {
 };
 
 /** The rare bubbles from `from` to `to` (ms): when each floats up (ms) and which it is. Chances up to `taken` are gone. */
-export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = [], boost = 1, odds = SHINY_ODDS): { at: number; tier: number; shiny?: true }[] {
+export function rareSchedule(seed: string, from: number, to: number, taken: number, spells: readonly CrazySpell[] = [], boost = 1, odds = SHINY_ODDS, star = 1): { at: number; tier: number; shiny?: true }[] {
   const out: { at: number; tier: number; shiny?: true }[] = [];
   for (let k = Math.max(rareChance(from - LONGEST_STAY * 1000), taken + 1); k <= rareChance(to); k++) {
     if (!rareOpen(spells, k)) continue;
-    const tier = rareTier(seed, k, boost);
+    const tier = rareTier(seed, k, boost, star);
     if (tier >= 0) out.push({ at: k * RARE_STEP_MS, tier, ...(shinyAt(seed, k, odds) ? { shiny: true as const } : {}) });
   }
   return out;

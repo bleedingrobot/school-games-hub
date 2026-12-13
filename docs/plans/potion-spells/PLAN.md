@@ -32,3 +32,12 @@ Menus (Decorate, Bubble Book, How to play, the makers list where it covers the r
 ## Long brew spell (James, 6 Dec 2026 NZ)
 
 "Add a spell ... with 10 increasing levels that increases the duration your shop is speed after answering a question correctly." Id `longbrew` (11th in SHOP_SPELLS, so saves keep it by position): each level +LONGBREW_SECONDS (3) of full speed per right answer, 30 s → 60 s at level 10 (`magicPerRight`). Costs 300 → 300,000 (×~2.15 a level); every other moonstone price nudged (^0.9912) so all 55 things still fit by shop 20 (`node scripts/potion-stones.mjs`).
+
+## 7 more spells (James, 13 Dec 2026 NZ: "All 7")
+
+Ids added to the end of SHOP_SPELLS (saves keep levels by position): `longrush` (rush 45/60/90 s), `star` (bubbles rarer
+than 1 in 1,000, from `STAR_FROM` = Firefly, come 1.25/1.5/2x as often; `rareTier(..., star)` re-rolls only into those
+tiers), `quickhands` (fast fingers 40/50 s), `gamemaster` (game bubbles x2 via `specialBoost`), `nest` (egg hatches at
+15/10), `gift` (wizard's prize x1.5/x2), `hotstreak` (streak bubble every 4). None changes speed(), so no
+potion_speed() migration. Every moonstone price went to p^0.9757 (2 significant figures) so all 69 things total about
+5.05M, still affordable by shop 20 (`node scripts/potion-stones.mjs`).

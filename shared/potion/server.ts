@@ -7,8 +7,8 @@
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
-import { ALL_BUBBLES, EGG_WARMTH, GAME_BUBBLES, GAME_LIMIT_SECONDS, PETS, type GameBubble, FAST_MAX, FAST_SECONDS, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_EVERY, STREAK_STAY, TOO_QUICK_MS } from './config';
-import { addCoins, advance, bubbleStay, burstWait, callReady, callWizard, crazySeconds, luckyAnswers, netReady, rareStay, shinyOdds, spellLevel, NET_SECONDS, LONGEST_STAY, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, fastPrize, findBubble, gamePrize, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
+import { ALL_BUBBLES, GAME_BUBBLES, GAME_LIMIT_SECONDS, PETS, type GameBubble, FAST_MAX, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_STAY, TOO_QUICK_MS } from './config';
+import { addCoins, advance, eggWarmth, fastSeconds, specialBoost, starBoost, streakEvery, bubbleStay, burstWait, callReady, callWizard, crazySeconds, luckyAnswers, netReady, rareStay, shinyOdds, spellLevel, NET_SECONDS, LONGEST_STAY, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, fastPrize, findBubble, gamePrize, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -214,7 +214,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
   const realSpecial = (kind: 'crazy' | 'lucky' | 'rush' | 'fast' | GameBubble['id'], at: number | undefined, taken: number): number | null => {
     if (at === undefined || input.answer || !dayOpen) return null;
     const k = crazyChance(at);
-    return at === k * RARE_EVERY * 1000 && k > taken && specialAt(kept.rareSeed, kind, k, kind === 'crazy' || kind === 'lucky' ? chanceCharm(kept.shop, kind) : 1) && rareHere(at, gnow, bubbleStay(kept.shop)) ? k : null;
+    return at === k * RARE_EVERY * 1000 && k > taken && specialAt(kept.rareSeed, kind, k, specialBoost(kept.shop, kind)) && rareHere(at, gnow, bubbleStay(kept.shop)) ? k : null;
   };
   const crazyK = realSpecial('crazy', input.crazyAt, crazyTaken);
   if (crazyK !== null) {
@@ -239,9 +239,9 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
   // Fast fingers: FAST_SECONDS of popping (not while one is still running or waiting for its question).
   const fastK = fast ? null : realSpecial('fast', input.fastAt, fastTaken);
   if (fastK !== null) {
-    fast = { until: gnow + FAST_SECONDS * 1000 };
+    fast = { until: gnow + fastSeconds(shop) * 1000 };
     fastTaken = fastK;
-    fastPop = FAST_SECONDS;
+    fastPop = fastSeconds(shop);
   }
   // Game bubbles (docs/plans/potion-games/PLAN.md): popping one opens its game (one at a time); the egg lands in the nest.
   let gamesTaken = { ...(kept.gamesTaken ?? {}) };
@@ -282,7 +282,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
    */
   const catchRare = (at: number | undefined): { tier: number; shiny: boolean } | null => {
     const k = at === undefined ? -1 : rareChance(at);
-    const tier = at !== undefined && at === k * RARE_STEP_MS && k > rareTaken && rareOpen(kept.crazy, k) ? rareTier(kept.rareSeed, k, chanceCharm(kept.shop, 'rare')) : -1;
+    const tier = at !== undefined && at === k * RARE_STEP_MS && k > rareTaken && rareOpen(kept.crazy, k) ? rareTier(kept.rareSeed, k, chanceCharm(kept.shop, 'rare'), starBoost(kept.shop)) : -1;
     const inTime = tier >= 0 && at !== undefined && rareHere(at, gnow, rareStay(shop, tier));
     const netted = tier >= 0 && at !== undefined && !inTime && netReady(shop, gnow) && rareHere(at, gnow, rareStay(shop, tier) + NET_SECONDS);
     if (at === undefined || tier < 0 || !(inTime || netted) || rightToday >= RIGHT_PER_DAY) return null;
@@ -345,7 +345,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     const caught: { tier: number; first: boolean; shiny?: boolean }[] = [];
     for (let k = Math.max(rareChance(gnow - LONGEST_STAY * 1000), rareTaken + 1); k <= rareChance(gnow); k++) {
       if (!rareOpen(crazy, k)) continue;
-      const tier = rareTier(kept.rareSeed, k, chanceCharm(kept.shop, 'rare'));
+      const tier = rareTier(kept.rareSeed, k, chanceCharm(kept.shop, 'rare'), starBoost(kept.shop));
       if (tier < 0 || !rareHere(k * RARE_STEP_MS, gnow, rareStay(shop, tier))) continue;
       const first = timesFound(shop, tier) === 0;
       const shiny = shinyAt(kept.rareSeed, k, shinyOdds(shop));
@@ -417,7 +417,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
         // A Dragon egg landed today: each right answer warms it, EGG_WARMTH hatch a pet (the first kind not owned yet).
         if (shop.egg && shop.egg.day === day) {
           const warm = shop.egg.warm + 1;
-          if (warm >= EGG_WARMTH) {
+          if (warm >= eggWarmth(shop)) {
             const pets = [...(shop.pets ?? PETS.map(() => 0))];
             const fresh = pets.findIndex((n) => n === 0);
             hatched = fresh >= 0 ? fresh : (shop.right + warm) % PETS.length;
@@ -433,7 +433,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
         }
         // Every STREAK_EVERY right in a row, a streak bubble floats up for STREAK_STAY seconds.
         streak += 1;
-        if (streak % STREAK_EVERY === 0) streakBubble = { at: gnow, size: streak };
+        if (streak % streakEvery(shop) === 0) streakBubble = { at: gnow, size: streak };
         rightToday += 1;
         const earnedPoints = rightToday / POINTS.rightPerPoint;
         if (Number.isInteger(earnedPoints) && earnedPoints <= POINTS.answerPointsPerDay) {

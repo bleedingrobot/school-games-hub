@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_BUBBLES, CHARMS, FRONTS, SHOP_SPELLS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
+import { ALL_BUBBLES, CHARMS, DECOR, FRONTS, SHOP_SPELLS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
   magicPerRight,
+  eggWarmth,
+  fastSeconds,
+  specialBoost,
+  starBoost,
+  streakEvery,
+  STAR_FROM,
   kindSpeed,
   advance,
   bookCount,
@@ -154,11 +160,12 @@ describe('Potion Shop rules', () => {
     expect(parseActions([{ crystal: 3 }])).toEqual([{ crystal: 3 }]);
     expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
     // Decorations: spending moonstones NEVER slows the shop (James, 1 Dec 2026). Speed uses moonstones earned.
-    const busy = { ...fresh, stones: 15, owned: [12, 3, 0, 0, 0, 0, 0, 0, 0, 0] };
+    const cushion = DECOR.find((d) => d.id === 'cushion')!.cost;
+    const busy = { ...fresh, stones: cushion, owned: [12, 3, 0, 0, 0, 0, 0, 0, 0, 0] };
     const before = speed(busy);
     const decorated = applyActions(busy, [{ decor: 'cushion' }, { decor: 'cushion' }]);
     expect(decorated.done).toBe(1); // owned already: refused
-    expect(decorated.shop).toMatchObject({ stones: 15, spent: 15, decor: ['cushion'] });
+    expect(decorated.shop).toMatchObject({ stones: cushion, spent: cushion, decor: ['cushion'] });
     expect(stonesToSpend(decorated.shop)).toBe(0);
     expect(speed(decorated.shop)).toBe(before);
     expect(applyActions(decorated.shop, [{ decor: 'lanterns' }]).done).toBe(0); // can't afford
@@ -166,8 +173,8 @@ describe('Potion Shop rules', () => {
     expect(hidden.hidden).toEqual(['cushion']);
     expect(applyActions(hidden, [{ hide: 'owl', on: true }]).done).toBe(0); // not owned
     const again = openNewShop({ ...hidden, allTime: 2.7e9, earned: 2.7e9 }) as Shop; // 30 earned in all
-    expect(again).toMatchObject({ stones: 30, spent: 15, decor: ['cushion'], hidden: ['cushion'] });
-    expect(stonesToSpend(again)).toBe(15);
+    expect(again).toMatchObject({ stones: 30, spent: cushion, decor: ['cushion'], hidden: ['cushion'] });
+    expect(stonesToSpend(again)).toBe(30 - cushion);
     expect(parseActions([{ decor: 'castle' }])).toBeNull();
     expect(parseShop({ stones: 5, spent: 99, decor: ['rug', 'rug', 'nope'], hidden: ['owl', 'rug'] }, T0)).toMatchObject({
       stones: 5, spent: 5, decor: ['rug'], hidden: ['rug'],
@@ -206,6 +213,12 @@ describe('Potion Shop rules', () => {
     // Long brew (James, 6 Dec 2026 NZ): 10 levels, each right answer 3 s more full speed.
     const brewed = { ...plain, magic: 0, spells: plain.spells.map((n, i) => (SHOP_SPELLS[i].id === 'longbrew' ? 10 : n)) };
     expect([magicPerRight(plain), magicPerRight(brewed), rightAnswer(brewed).magic]).toEqual([30, 60, 60]);
+    // Spells of 13 Dec 2026 NZ (James picked all 7): their top levels.
+    const lv = (id: string, n: number) => ({ ...plain, spells: plain.spells.map((x, i) => (SHOP_SPELLS[i].id === id ? n : x)) });
+    expect([rushSeconds(lv('longrush', 3)), fastSeconds(lv('quickhands', 2)), eggWarmth(lv('nest', 2)), streakEvery(lv('hotstreak', 1)), specialBoost(lv('gamemaster', 1), 'jar'), specialBoost(lv('gamemaster', 1), 'rush'), starBoost(lv('star', 3))]).toEqual([90, 50, 10, 4, 2, 1, 2]);
+    expect(wizardPrize(lv('gift', 2))).toBeCloseTo(wizardPrize(plain) * 2);
+    const starred = (star: number) => Array.from({ length: 300_000 }, (_, k) => rareTier('seed', k, 1, star)).filter((t) => t >= STAR_FROM).length;
+    expect(starred(2) / starred(1)).toBeGreaterThan(1.6);
     expect(parseShop({ spells: [9, 'x', -1] }, T0).spells.slice(0, 3)).toEqual([2, 0, 0]);
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
     // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.
