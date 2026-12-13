@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { DECOR, FRONTS, SHOP_SPELLS, STONE_BONUS } from '../../../shared/potion/config';
-import { coinWords, nextSpell, spellLevel, stonesToSpend, type Shop } from '../../../shared/potion/engine';
+import { coinWords, decorOnSale, nextSpell, spellLevel, stonesToSpend, type Shop } from '../../../shared/potion/engine';
 import { CenturyLock } from '../../century/unlocks';
 import { hasUnlock } from '../../../shared/century/unlocks';
 import { DecorArt, frontBack, LanternArt, MoonstoneArt, TOWER_BACK_SMALL } from './art';
@@ -36,6 +36,10 @@ const DECOR_SPOTS: Record<string, { x: number; y: number; h: number; look?: 'fla
   phoenix: { x: 4.5, y: 40, h: 6 }, // far left wall, above the herb garden
   treasure: { x: 70, y: 97, h: 6.5 }, // front right of the floor
   wishstar: { x: 30, y: 15, h: 5, look: 'drift' }, // under the ceiling, between the moon brewery and the lanterns
+  // Event decorations (docs/plans/potion-more/PLAN.md)
+  sandcastle: { x: 82, y: 96, h: 6 },
+  matarikistars: { x: 70, y: 13, h: 6, look: 'drift' },
+  blossomtree: { x: 90, y: 76, h: 14 },
 };
 
 /** The decorations the pupil owns and hasn't hidden, in the room. `fresh` sparkles as it moves in. */
@@ -181,6 +185,16 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
             const owned = shop.decor.includes(d.id);
             const hidden = shop.hidden.includes(d.id);
             const short = d.cost - spend;
+            // Event decorations (docs/plans/potion-more/PLAN.md) are only on sale in their months.
+            if (!owned && !decorOnSale(d, shop.at)) {
+              return (
+                <li key={d.id} className="ps-dcard" data-event>
+                  <span className="ps-dcard__art"><DecorArt id={d.id} size={72} /></span>
+                  <b className="ps-dcard__name">{d.name}</b>
+                  <small>🎉 Event: on sale in {(d.months ?? []).map((m) => MONTHS[m - 1]).join(' and ')}</small>
+                </li>
+              );
+            }
             return (
               <li key={d.id} className="ps-dcard" data-owned={owned || undefined}>
                 <span className="ps-dcard__art"><DecorArt id={d.id} size={72} /></span>
@@ -225,7 +239,9 @@ export const canBuyFront = (shop: Shop): boolean => FRONTS.some((f) => f.cost > 
 
 /** Is there a decoration or shop front the pupil can buy now? (For the dot on the Decorate button.) */
 export const canDecorate = (shop: Shop): boolean =>
-  DECOR.some((d) => !shop.decor.includes(d.id) && d.cost <= stonesToSpend(shop)) || canBuyFront(shop);
+  DECOR.some((d) => !shop.decor.includes(d.id) && d.cost <= stonesToSpend(shop) && decorOnSale(d, shop.at)) || canBuyFront(shop);
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** Each spell's picture (an emoji for now). */
 export const SPELL_ICONS: Record<string, string> = {

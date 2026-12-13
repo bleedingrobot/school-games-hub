@@ -174,6 +174,12 @@ export const GOLD_CAULDRON = painted('decor/goldcauldron');
 /** Game bubbles' paintings (art/paint/games/<id>.webp; grizzle is the rival witch) and the pets' (art/paint/pets/<id>.webp). */
 export const gameArt = (id: string): string | undefined => painted(`games/${id}`);
 export const petArt = (id: string): string | undefined => painted(`pets/${id}`);
+/** docs/plans/potion-more/PLAN.md: customers, a grown-up pet, lab potions, sun upgrades and a few small pictures (emoji until painted). */
+export const customerArt = (id: string): string | undefined => painted(`customers/${id}`);
+export const grownPetArt = (id: string): string | undefined => painted(`pets/${id}-grown`) ?? painted(`pets/${id}`);
+export const potionArt = (id: string): string | undefined => painted(`potions/${id}`);
+export const sunArt = (id: string): string | undefined => painted(`sun/${id}`);
+export const uiArt = (id: string): string | undefined => painted(`ui/${id}`);
 
 export function MoonstoneArt({ size = 22 }: { size?: number }) {
   const src = painted('ui/moonstone');

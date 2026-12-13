@@ -26,7 +26,7 @@ function setup(over: MemoryOptions = {}) {
 }
 
 it('marks answers on the server, gives coins only for right, unhurried ones, points once per 3 right, and 100 right a day at most', async () => {
-  const { send, log, rightAnswer, wait } = setup();
+  const { send, log, rightAnswer, wait, data } = setup();
   expect((await send(null, { type: 'load' })).status).toBe(401);
   let v = (await send('pupil-a', { type: 'load' })).body;
   expect(v).toMatchObject({ version: 1, shop: { coins: 0 }, question: { slot: 0 } });
@@ -43,11 +43,32 @@ it('marks answers on the server, gives coins only for right, unhurried ones, poi
   expect(r.shop.coins).toBe(0);
   expect((await send('pupil-a', { type: 'act', version: r.version, answer: { slot: 1, value: 1 } })).status).toBe(409);
   v = r;
+  // The workshop (docs/plans/potion-more/PLAN.md): the day's first right answer brings the daily gift, each right answer
+  // works on the first order (finished, it tips), fills this week's class cauldron.
+  const extras: number[] = [];
+  const order = v.shop.orders.list[0];
   for (let i = 0; i < 10; i++) {
     wait(3);
     v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;
+    if (v.giftPaid) extras.push(v.giftPaid.coins);
+    if (v.orderPaid) extras.push(v.orderPaid.coins);
+    if (i === 0) expect(v.giftPaid).toMatchObject({ run: 1 });
   }
-  expect(v.shop.coins).toBe(60); // 10 right × the smallest burst of 6
+  let left = 10;
+  const finished = v.shop.orders.list.filter((o: { need: number }) => (left -= o.need) >= 0).length;
+  expect([extras.length, v.shop.orders.list[0].done, v.shop.week]).toEqual([1 + finished, order.need, { id: '2026-11-30', right: 10 }]);
+  expect(v.shop.coins).toBeCloseTo(60 + extras.reduce((a, b) => a + b, 0)); // 10 right × the smallest burst of 6, and the extras
+  // The class cauldron: 30 a pupil, so pupil a alone (one pupil kept) fills it at 30; the prize only once it's full, once.
+  expect((await send('pupil-a', { type: 'load' })).body.cauldron).toEqual({ filled: 10, goal: 30, claimed: false });
+  v = (await send('pupil-a', { type: 'load' })).body;
+  v = (await send('pupil-a', { type: 'act', version: v.version, cauldron: true })).body;
+  expect(v.cauldronPaid).toBeUndefined();
+  expect(v.shop.coins).toBeCloseTo(60 + extras.reduce((a, b) => a + b, 0));
+  (data.players['pupil-a'].row.shop as { week: { right: number } }).week.right = 30;
+  v = (await send('pupil-a', { type: 'load' })).body;
+  const claims = [(await send('pupil-a', { type: 'act', version: v.version, cauldron: true })).body, (await send('pupil-a', { type: 'act', version: v.version + 1, cauldron: true })).body];
+  expect([claims[0].cauldronPaid > 100, claims[0].cauldron, claims[1].cauldronPaid]).toEqual([true, { filled: 30, goal: 30, claimed: true }, undefined]);
+  v = claims[1];
   expect(v.rightToday).toBe(10);
   expect(log.points.map((p) => p.once)).toEqual(['potion-right:2026-11-30:1', 'potion-right:2026-11-30:2', 'potion-right:2026-11-30:3']);
   // 10 right in a row (after the wrong one): a streak bubble for 10 floats up; popped once while it's there, it pays.
@@ -91,6 +112,7 @@ it('marks answers on the server, gives coins only for right, unhurried ones, poi
 it('does buys in order and refuses what it can’t afford, keeps the shop working while closed, and stops a stale tab', async () => {
   const { send, rightAnswer, wait, log, data } = setup();
   let v = (await send('pupil-a', { type: 'load' })).body;
+  (data.players['pupil-a'].row.shop as { giftDay: string }).giftDay = '2026-11-30'; // today's gift taken (it would add coins)
   for (let i = 0; i < 3; i++) {
     wait(2);
     v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_BUBBLES, CHARMS, DECOR, FRONTS, SHOP_SPELLS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
+import { ALL_BUBBLES, CHARMS, DECOR, LAB_POTIONS, PETS, SUN_UPGRADES, FRONTS, SHOP_SPELLS, MAGIC_CAP, MAKERS, QUICK_BREWS, RARE_BUBBLES, RUSH_TIMES, SHINY_TIMES, SLOW_CAP, SLOW_SPEED, WIZARD_EVERY, WIZARD_FIRST, WIZARD_SECONDS, WIZARD_STAY } from './config';
 import {
   magicPerRight,
   eggWarmth,
@@ -58,6 +58,14 @@ import {
   burstWait,
   callReady,
   nextSpell,
+  dayOrders,
+  labCost,
+  petBoost,
+  petLevel,
+  prizeBoost,
+  schoolDayBefore,
+  sunGain,
+  weekId,
   type Shop,
 } from './engine';
 import { freeUntilOf, nzDayEnd } from './server';
@@ -220,6 +228,23 @@ describe('Potion Shop rules', () => {
     const starred = (star: number) => Array.from({ length: 300_000 }, (_, k) => rareTier('seed', k, 1, star)).filter((t) => t >= STAR_FROM).length;
     expect(starred(2) / starred(1)).toBeGreaterThan(1.6);
     expect(parseShop({ spells: [9, 'x', -1] }, T0).spells.slice(0, 3)).toEqual([2, 0, 0]);
+    // More to do (14 Dec 2026 NZ, docs/plans/potion-more/PLAN.md): lab, sunstones, pets growing up, event decor, orders, days.
+    const labbed = applyActions({ ...plain, coins: 10 * labCost(plain) }, [{ mix: [1, 0] }, { mix: [0, 1] }, { mix: [2, 3] }]);
+    expect([labbed.done, labbed.shop.lab.filter((n) => n).length, speed(labbed.shop) / speed(plain)]).toEqual([1, 1, 1.02]); // the same pair twice is refused
+    expect(applyActions(plain, [{ mix: [0, 1] }]).done).toBe(0); // no coins
+    expect([sunGain({ shops: 18 }), sunGain({ shops: 19 }), sunGain({ shops: 24 })]).toEqual([0, 1, 6]);
+    expect(openNewShop({ ...shop, shops: 21 })!.sunstones).toBe(3);
+    const sunny = applyActions({ ...plain, sunstones: 3 }, [{ sun: 'sunfire' }, { sun: 'sunfire' }, { sun: 'sunfire' }]);
+    expect([sunny.done, sunny.shop.sunSpent, speed(sunny.shop) / speed(plain)]).toEqual([2, 3, 1.2]);
+    expect([prizeBoost({ sun: [0, 2, 0] }), magicCap({ sun: [0, 0, 3] }) - MAGIC_CAP]).toEqual([1.2, 180]);
+    expect(parseShop({ sunstones: 2, sunSpent: 9, sun: [99] }, T0)).toMatchObject({ sunstones: 2, sunSpent: 2, sun: [SUN_UPGRADES[0].costs.length, 0, 0] });
+    const pets = { pets: PETS.map((_, i) => (i < 2 ? 1 : 0)), petXp: PETS.map((_, i) => [80, 600, 999][i] ?? 0) };
+    expect([petLevel(pets, 0), petLevel(pets, 1), petLevel(pets, 2), petBoost(pets)]).toEqual([2, 5, 0, 1 + 0.1 + 0.07]);
+    const summer = { ...plain, stones: 5000, at: Date.UTC(2027, 1, 10) }; // February in NZ
+    expect([applyActions(summer, [{ decor: 'sandcastle' }]).done, applyActions({ ...summer, at: Date.UTC(2027, 3, 10) }, [{ decor: 'sandcastle' }]).done]).toEqual([1, 0]);
+    const o = dayOrders('seed', '2026-12-14');
+    expect([o, o.list.length, o.list.every((x) => x.need >= 4 && x.need <= 10 && x.done === 0 && x.potion < LAB_POTIONS.length)]).toEqual([dayOrders('seed', '2026-12-14'), 3, true]);
+    expect([schoolDayBefore('2026-12-14'), schoolDayBefore('2026-12-15'), weekId('2026-12-20'), weekId('2026-12-14')]).toEqual(['2026-12-11', '2026-12-14', '2026-12-14', '2026-12-14']);
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
     // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.
     expect(nextStep({ ...withCoins(208, { kinds: 2 }), owned: [9, 3, 0, 0, 0, 0, 0, 0, 0, 0], magic: 60 })).toMatchObject({ kind: 'save', maker: 1 });

@@ -11,8 +11,8 @@
 import type { FactAnswer } from '../maths/leitner';
 import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import { nzDate } from '../kit/dayArc';
-import { QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, CLOVER_ANSWERS, FAST_MAX, GAME_BUBBLES, type GameBubble, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
-import { advance, chanceCharm, specialBoost, starBoost, shinyOdds, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
+import { CAULDRON_EACH, QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, CLOVER_ANSWERS, FAST_MAX, GAME_BUBBLES, type GameBubble, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
+import { weekId, advance, chanceCharm, specialBoost, starBoost, shinyOdds, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
 import { endPause, freeUntilOf, takeTurn, type Batch, type Kept } from './server';
 
 /** What is saved for a pupil: the kept turn state plus the guide flag. */
@@ -38,6 +38,25 @@ export interface PotionServices {
   awardPoints(player: string, points: number, once: string): Promise<void>;
   /** The pupil's achievement counts changed. A failure is only logged. */
   progressChanged(player: string): Promise<void>;
+  /**
+   * The class cauldron (docs/plans/potion-more/PLAN.md): right answers the pupil's class (a teacher: the first class they
+   * teach) has put in this week, and how many pupils it has. Null if there's no class or it can't be read.
+   */
+  classCauldron(player: string, week: string): Promise<{ filled: number; members: number } | null>;
+}
+
+/** The class cauldron as the pupil sees it: this week's right answers, the goal, and whether its prize is taken. */
+export interface CauldronView {
+  filled: number;
+  goal: number;
+  claimed: boolean;
+}
+
+async function cauldronOf(services: PotionServices, player: string, shop: Shop, day: string): Promise<CauldronView | null> {
+  const week = weekId(day);
+  const c = await services.classCauldron(player, week);
+  if (!c) return null;
+  return { filled: c.filled, goal: CAULDRON_EACH * Math.max(1, c.members), claimed: shop.cauldronWeek === week };
 }
 
 /** The pupil's view of their shop: everything but the questions' answers. */
@@ -261,7 +280,8 @@ export async function handlePotion(services: PotionServices, player: string, bod
     }
     // What the shop sold while the pupil was away (shown as "While you were away ...").
     const awayCoins = had.version > 0 ? Math.max(0, next.shop.coins - had.shop.coins) : 0;
-    const r = await saveAndView(next, { awayCoins });
+    const cauldron = await cauldronOf(services, player, next.shop, nzDate(new Date(now)));
+    const r = await saveAndView(next, { awayCoins, cauldron });
     // Two loads at once (a second tab opening, or a page drawn twice): the other one saved first, so show what it saved.
     if (r === 'moved' && !body.again) return handlePotion(services, player, { ...body, again: true });
     return r === 'moved' ? moved() : r;
@@ -278,8 +298,12 @@ export async function handlePotion(services: PotionServices, player: string, bod
           ? { slot: a.slot as number, value: a.value as number }
           : null;
     if (!actions || answer === null) return { status: 400, body: { error: "That couldn't be read." } };
+    // Taking the class cauldron's prize: only once the class has really filled it this week (by the database's count).
+    const claimAsked = body.cauldron === true && answer === undefined;
+    const cauldronNow = claimAsked ? await cauldronOf(services, player, had.shop, nzDate(new Date(now))) : null;
+    const cauldron = !!cauldronNow && !cauldronNow.claimed && cauldronNow.filled >= cauldronNow.goal;
 
-    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined, open: body.open === true && answer === undefined, rareAt: body.open === true && answer === undefined && Number.isFinite(body.rareAt) ? (body.rareAt as number) : undefined, close: body.close === true && answer === undefined, crazyAt: numberOr(body.crazyAt, answer), luckyAt: numberOr(body.luckyAt, answer), rushAt: numberOr(body.rushAt, answer), fastAt: numberOr(body.fastAt, answer), catchAt: numberOr(body.catchAt, answer), fastBubbles: body.open === true ? numberOr(body.fastBubbles, answer) : undefined, gameAt: gameOfBody(body.gameAt, answer), gameEnd: scoreOfBody(body.gameEnd, answer), streakAt: numberOr(body.streakAt, answer), burst: body.burst === true && answer === undefined, call: body.call === true && answer === undefined }, now, nzDate(new Date(now)));
+    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined, open: body.open === true && answer === undefined, rareAt: body.open === true && answer === undefined && Number.isFinite(body.rareAt) ? (body.rareAt as number) : undefined, close: body.close === true && answer === undefined, crazyAt: numberOr(body.crazyAt, answer), luckyAt: numberOr(body.luckyAt, answer), rushAt: numberOr(body.rushAt, answer), fastAt: numberOr(body.fastAt, answer), catchAt: numberOr(body.catchAt, answer), fastBubbles: body.open === true ? numberOr(body.fastBubbles, answer) : undefined, gameAt: gameOfBody(body.gameAt, answer), gameEnd: scoreOfBody(body.gameEnd, answer), streakAt: numberOr(body.streakAt, answer), burst: body.burst === true && answer === undefined, call: body.call === true && answer === undefined, cauldron }, now, nzDate(new Date(now)));
     if (!turn.ok && turn.why === 'day-full') return { status: 429, body: { error: 'That’s 100 right answers today, the most for one day. Your shop keeps selling: come back tomorrow!', code: 'day-full' } };
     if (!turn.ok) return { status: 409, body: { error: 'That question has already been answered. Here is the next one.', code: 'moved' } };
     let next: Saved = { ...had, ...turn.kept };
@@ -302,6 +326,11 @@ export async function handlePotion(services: PotionServices, player: string, bod
       ...(turn.hatched !== undefined ? { hatched: turn.hatched } : {}),
       ...(turn.streakPop ? { streakPop: turn.streakPop } : {}),
       ...(turn.burstPop ? { burstPop: turn.burstPop } : {}),
+      ...(turn.orderPaid ? { orderPaid: turn.orderPaid } : {}),
+      ...(turn.giftPaid ? { giftPaid: turn.giftPaid } : {}),
+      ...(turn.petGrew ? { petGrew: turn.petGrew } : {}),
+      ...(turn.cauldronPaid ? { cauldronPaid: turn.cauldronPaid } : {}),
+      ...(cauldronNow ? { cauldron: { ...cauldronNow, claimed: cauldronNow.claimed || !!turn.cauldronPaid } } : {}),
     });
     if (r === 'moved') return moved();
     if (r.status !== 200) return r;
