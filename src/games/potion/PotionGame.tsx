@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, EGG_WARMTH, GAME_BUBBLES, PETS, PET_BONUS, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_SECONDS, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_SECONDS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, GAME_BUBBLES, PETS, PET_BONUS, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -49,6 +49,9 @@ import {
   spellLevel,
   NET_SECONDS,
   timeWords,
+  eggWarmth,
+  fastSeconds,
+  rushSeconds,
 } from '../../../shared/potion/engine';
 import { nzDate } from '../../../shared/kit/dayArc';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
@@ -519,7 +522,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     setPoppedCrazy((p) => [...p.slice(-9), `game${kind}${at}`]);
     send(undefined, false, { gameAt: { kind, at } }).then((r) => {
       if (r.gamePop !== kind) return;
-      if (kind === 'egg') setToast(`🥚 A Dragon egg landed in your nest! Get ${EGG_WARMTH} answers right today to hatch it.`);
+      if (kind === 'egg') setToast(`🥚 A Dragon egg landed in your nest! Get ${eggWarmth(view?.shop ?? {})} answers right today to hatch it.`);
       else setGameKind(kind);
     }).catch(() => setProblem('Your shop couldn’t be saved just now. It will try again with your next answer.'));
   };
@@ -749,7 +752,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             {!dayFull && !view.fast && floating(view.fasts).filter((at) => !popped('fastAt', at)).map((at) => (
               <button
                 key={`fast-${at}`} type="button" className="ps-bubble ps-bubble--special ps-bubble--fast" style={{ animationDuration: `${bubbleStay(view.shop)}s`, animationDelay: `${-(gnow - at) / 1000}s` }}
-                onClick={() => popSpecial({ fastAt: at })} disabled={asking} aria-label={`A fast fingers bubble! Pop it, then pop as many bubbles as you can in ${FAST_SECONDS} seconds`}
+                onClick={() => popSpecial({ fastAt: at })} disabled={asking} aria-label={`A fast fingers bubble! Pop it, then pop as many bubbles as you can in ${fastSeconds(view.shop)} seconds`}
               >
                 <span aria-hidden="true">👆</span>
               </button>
@@ -783,7 +786,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             {!dayFull && floating(view.rushes).filter((at) => !popped('rushAt', at)).map((at) => (
               <button
                 key={`rush-${at}`} type="button" className="ps-bubble ps-bubble--special ps-bubble--rush" style={{ animationDuration: `${bubbleStay(view.shop)}s`, animationDelay: `${-(gnow - at) / 1000}s` }}
-                onClick={tapOr(`rush${at}`, () => popSpecial({ rushAt: at }))} data-taps={tapsLeft(`rush${at}`) || undefined} disabled={asking} aria-label={`A rush bubble! Pop it and every maker works ${RUSH_TIMES} times as fast for ${RUSH_SECONDS} seconds`}
+                onClick={tapOr(`rush${at}`, () => popSpecial({ rushAt: at }))} data-taps={tapsLeft(`rush${at}`) || undefined} disabled={asking} aria-label={`A rush bubble! Pop it and every maker works ${RUSH_TIMES} times as fast for ${rushSeconds(view.shop)} seconds`}
               >
                 <span aria-hidden="true">⚡×{RUSH_TIMES}</span>
               </button>
@@ -821,7 +824,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
                   {rushNow > 0 && <p className="ps-crazybadge ps-crazybadge--rush">⚡ Rush ×{RUSH_TIMES} · {rushNow} s</p>}
                   {(view.lucky ?? 0) > 0 && <p className="ps-crazybadge ps-crazybadge--lucky">🍀 Lucky ×2 · {view.lucky} left</p>}
                   {(view.streak ?? 0) >= 2 && <p className="ps-crazybadge ps-crazybadge--streak">🔥 {view.streak} in a row</p>}
-                  {eggToday && <p className="ps-crazybadge ps-crazybadge--egg">🥚 Egg {view.shop.egg!.warm}/{EGG_WARMTH} warm</p>}
+                  {eggToday && <p className="ps-crazybadge ps-crazybadge--egg">🥚 Egg {view.shop.egg!.warm}/{eggWarmth(view.shop)} warm</p>}
                   {petsOwned.length > 0 && <p className="ps-crazybadge ps-crazybadge--pets" title={petsOwned.map((p) => p.name).join(', ')}>{petsOwned.map((p) => (petArt(p.id) ? <img key={p.id} className="ps-pet" src={petArt(p.id)} alt={p.name} /> : p.emoji))} +{Math.round(petsOwned.length * PET_BONUS * 100)}%</p>}
                 </div>
               )}

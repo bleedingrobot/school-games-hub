@@ -12,7 +12,7 @@ import type { FactAnswer } from '../maths/leitner';
 import { makeRunQuestions, publicQuestion, seededRandom, type MathsContext, type PublicQuestion } from '../maths/serverQuestions';
 import { nzDate } from '../kit/dayArc';
 import { QUESTION_BATCH, RARE_AHEAD, ALL_BUBBLES, CLOVER_ANSWERS, FAST_MAX, GAME_BUBBLES, type GameBubble, LUCKY_MAX, STREAK_MAX, STREAK_STAY } from './config';
-import { advance, chanceCharm, shinyOdds, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
+import { advance, chanceCharm, specialBoost, starBoost, shinyOdds, crazySchedule, newShop, parseActions, parseShop, rareSchedule, specialSchedule, type CrazySpell, type Shop } from './engine';
 import { endPause, freeUntilOf, takeTurn, type Batch, type Kept } from './server';
 
 /** What is saved for a pupil: the kept turn state plus the guide flag. */
@@ -210,7 +210,7 @@ const gameView = (saved: Saved, version: number, now: number, gnow: number): Sho
   serverNow: now,
   rightToday: saved.day === nzDate(new Date(now)) ? saved.rightToday : 0,
   freeUntil: freeUntilOf(saved),
-  rares: rareSchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.rareTaken, saved.crazy, chanceCharm(saved.shop, 'rare'), shinyOdds(saved.shop)),
+  rares: rareSchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.rareTaken, saved.crazy, chanceCharm(saved.shop, 'rare'), shinyOdds(saved.shop), starBoost(saved.shop)),
   queued: saved.rareQueue.length,
   crazies: crazySchedule(saved.rareSeed, gnow, gnow + RARE_AHEAD * 1000, saved.crazyTaken, chanceCharm(saved.shop, 'crazy')),
   crazy: saved.crazy.filter((s) => s.until > gnow),
@@ -218,7 +218,7 @@ const gameView = (saved: Saved, version: number, now: number, gnow: number): Sho
   rareShiny: !!saved.rare && saved.rare.slot === saved.slot && saved.rare.shiny === true,
   luckies: specialSchedule(saved.rareSeed, 'lucky', gnow, gnow + RARE_AHEAD * 1000, saved.luckyTaken, chanceCharm(saved.shop, 'lucky')),
   rushes: specialSchedule(saved.rareSeed, 'rush', gnow, gnow + RARE_AHEAD * 1000, saved.rushTaken),
-  games: Object.fromEntries(GAME_BUBBLES.map((g) => [g.id, specialSchedule(saved.rareSeed, g.id, gnow, gnow + RARE_AHEAD * 1000, saved.gamesTaken[g.id] ?? -1)])),
+  games: Object.fromEntries(GAME_BUBBLES.map((g) => [g.id, specialSchedule(saved.rareSeed, g.id, gnow, gnow + RARE_AHEAD * 1000, saved.gamesTaken[g.id] ?? -1, specialBoost(saved.shop, g.id))])),
   game: saved.game && saved.game.until >= now ? saved.game.kind : null,
   fasts: specialSchedule(saved.rareSeed, 'fast', gnow, gnow + RARE_AHEAD * 1000, saved.fastTaken),
   fast: saved.fast && (saved.fast.slot === undefined ? gnow <= saved.fast.until + 5 * 60_000 : saved.fast.slot === saved.slot) ? { until: saved.fast.until, asked: saved.fast.slot !== undefined } : null,
