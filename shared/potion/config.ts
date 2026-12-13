@@ -102,6 +102,8 @@ export interface Decoration {
   name: string;
   /** Moonstones it costs. Spending never slows the shop: speed comes from moonstones earned (James, 1 Dec 2026). */
   cost: number;
+  /** Event decorations: only on sale in these NZ months (1-12); kept for good once bought. */
+  months?: readonly number[];
 }
 
 /**
@@ -135,6 +137,10 @@ export const DECOR: readonly Decoration[] = [
   { id: 'phoenix', name: 'Phoenix on a perch', cost: 27000 },
   { id: 'treasure', name: 'Moonstone treasure chest', cost: 50000 },
   { id: 'wishstar', name: 'Wishing star', cost: 76000 },
+  // Event weeks (James, 14 Dec 2026 NZ: "do them all"): one decoration on sale each term, only in its months.
+  { id: 'sandcastle', name: 'Summer sandcastle', cost: 900, months: [2, 3] },
+  { id: 'matarikistars', name: 'Matariki stars', cost: 900, months: [6, 7] },
+  { id: 'blossomtree', name: 'Blossom tree', cost: 900, months: [9, 10] },
 ];
 
 /**
@@ -335,6 +341,10 @@ export interface SeasonalBubble extends RareBubble {
  */
 export const SEASONAL_BUBBLES: readonly SeasonalBubble[] = [
   { id: 'bauble', name: 'Christmas bauble bubble', odds: 30, seconds: 6 * 60, months: [12] },
+  // Event weeks (14 Dec 2026 NZ): a bubble for each term. Only ever add to the end (the book counts by position).
+  { id: 'summer', name: 'Summer sun bubble', odds: 30, seconds: 6 * 60, months: [2, 3] },
+  { id: 'matariki', name: 'Matariki bubble', odds: 30, seconds: 6 * 60, months: [6, 7] },
+  { id: 'blossom', name: 'Spring blossom bubble', odds: 30, seconds: 6 * 60, months: [9, 10] },
 ];
 
 /** Every bubble the Bubble Book can hold, by rare tier number: the 17 rare ones, then the seasonal ones. */
@@ -452,3 +462,82 @@ export const SENSE_SECONDS = 5;
 export const NET_EVERY = 3600;
 /** The longest any bubble can still be popped after it floated up (frost + net), for the server's look-back. */
 export const LONGEST_STAY = FROST_STAY + NET_SECONDS;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// More to do (James, 14 Dec 2026 NZ: "do them all"; docs/plans/potion-more/PLAN.md)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** 1. Customer orders: ORDERS_PER_DAY customers a day; each needs some right answers and tips seconds of full speed. */
+export const CUSTOMERS: readonly { id: string; name: string; emoji: string; special?: true }[] = [
+  { id: 'grandma', name: 'Granny Wick', emoji: '👵' },
+  { id: 'knight', name: 'Sir Dent', emoji: '🛡️' },
+  { id: 'farmer', name: 'Farmer Fern', emoji: '🧑‍🌾' },
+  { id: 'apprentice', name: 'Apprentice Tam', emoji: '🧙' },
+  { id: 'troll', name: 'Bridget the troll', emoji: '🧌' },
+  { id: 'pirate', name: 'Captain Kelp', emoji: '🏴‍☠️' },
+  { id: 'mermaid', name: 'Marina the mermaid', emoji: '🧜', special: true },
+  { id: 'giant', name: 'Gus the giant', emoji: '🦶', special: true },
+  { id: 'dragonrider', name: 'Ivy the dragon rider', emoji: '🐉', special: true },
+];
+export const ORDERS_PER_DAY = 3;
+/** Right answers an order needs (from, to). */
+export const ORDER_NEED = [4, 10] as const;
+/** Seconds of full speed tipped for each right answer an order needed; special customers tip SPECIAL_TIP_TIMES as much. */
+export const ORDER_TIP_SECONDS = 45;
+export const SPECIAL_TIP_TIMES = 3;
+/** About 1 order in this many is from a special customer. */
+export const SPECIAL_ORDER_ODDS = 6;
+
+/** 2. Pets grow up: right answers each owned pet needs to reach level 1..5 (5 = grown); each level PET_LEVEL_BONUS faster. */
+export const PET_LEVELS = [25, 75, 150, 300, 500];
+export const PET_LEVEL_BONUS = 0.01;
+
+/** 3. Class cauldron: each pupil's share of the week's goal (right answers), and the prize (seconds of full speed). */
+export const CAULDRON_EACH = 30;
+export const CAULDRON_SECONDS = 15 * 60;
+
+/** 4. Potion lab: mix two ingredients to discover a potion (each pair is one potion). */
+export const LAB_INGREDIENTS: readonly { id: string; name: string; emoji: string }[] = [
+  { id: 'leaf', name: 'Moonleaf', emoji: '🌿' },
+  { id: 'sugar', name: 'Star sugar', emoji: '✨' },
+  { id: 'pepper', name: 'Dragon pepper', emoji: '🌶️' },
+  { id: 'berry', name: 'Frostberry', emoji: '🫐' },
+  { id: 'shroom', name: 'Glowshroom', emoji: '🍄' },
+  { id: 'salt', name: 'Mermaid salt', emoji: '🧂' },
+];
+/** The 15 potions, one for each pair of ingredients (a < b). Only ever add to the end (shop.lab counts by position). */
+export const LAB_POTIONS: readonly { id: string; name: string; a: number; b: number }[] = [
+  { id: 'dream', name: 'Sweet dream potion', a: 0, b: 1 },
+  { id: 'giggle', name: 'Giggle tonic', a: 0, b: 2 },
+  { id: 'breeze', name: 'Cool breeze potion', a: 0, b: 3 },
+  { id: 'whisper', name: 'Forest whisper', a: 0, b: 4 },
+  { id: 'seagreen', name: 'Sea green elixir', a: 0, b: 5 },
+  { id: 'sparkle', name: 'Sparkle fizz', a: 1, b: 2 },
+  { id: 'starjam', name: 'Starlight jam', a: 1, b: 3 },
+  { id: 'glowsyrup', name: 'Glow syrup', a: 1, b: 4 },
+  { id: 'tide', name: 'Wishing tide', a: 1, b: 5 },
+  { id: 'fireice', name: 'Fire and ice potion', a: 2, b: 3 },
+  { id: 'bounce', name: 'Bounce brew', a: 2, b: 4 },
+  { id: 'storm', name: 'Bubble storm', a: 2, b: 5 },
+  { id: 'moondew', name: 'Moon dew', a: 3, b: 4 },
+  { id: 'pearl', name: 'Snow pearl potion', a: 3, b: 5 },
+  { id: 'deepglow', name: 'Deep sea glow', a: 4, b: 5 },
+];
+/** A mix costs this many seconds of full-speed coins; each potion found makes the whole shop LAB_BONUS faster, for good. */
+export const LAB_SECONDS = 10 * 60;
+export const LAB_BONUS = 0.02;
+
+/** 5. Sunstones: from shop SUN_FROM, each new shop also gives sunstones (shop number − SUN_FROM + 1). */
+export const SUN_FROM = 20;
+export const SUN_UPGRADES: readonly { id: string; name: string; emoji: string; each: string; costs: readonly number[] }[] = [
+  { id: 'sunfire', name: 'Sun fire', emoji: '🔥', each: 'Every maker 10% faster', costs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+  { id: 'suncoin', name: 'Sun gold', emoji: '🪙', each: 'Every prize 10% bigger', costs: [2, 3, 4, 5, 6] },
+  { id: 'sunmagic', name: 'Sun glass', emoji: '⏳', each: 'Hold 1 more minute of magic', costs: [1, 2, 3, 4, 5] },
+];
+export const SUNFIRE_EACH = 0.1;
+export const SUNCOIN_EACH = 0.1;
+export const SUNMAGIC_SECONDS = 60;
+
+/** 6. Daily gift: the first right answer each day; GIFT_SECONDS of full speed for each school day in a row (at most GIFT_MAX). */
+export const GIFT_SECONDS = 60;
+export const GIFT_MAX = 10;

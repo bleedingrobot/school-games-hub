@@ -4,7 +4,7 @@
  * preview.
  */
 import type { ShopAction } from '../../../shared/potion/engine';
-import type { ShopView } from '../../../shared/potion/handle';
+import type { CauldronView, ShopView } from '../../../shared/potion/handle';
 import type { GameBubble } from '../../../shared/potion/config';
 
 export type { ShopView };
@@ -34,15 +34,26 @@ export interface ActReply extends ShopView {
   streakPop?: number;
   /** A bubble burst: how many bubbles it popped, and the rare ones it caught. */
   burstPop?: { popped: number; rares: { tier: number; first: boolean; shiny?: boolean }[] };
+  /** A customer's order was finished: which and its tip. */
+  orderPaid?: { order: number; coins: number };
+  /** The daily gift: school days in a row and its coins. */
+  giftPaid?: { run: number; coins: number };
+  /** A pet went up a level (PETS index, new level). */
+  petGrew?: { pet: number; level: number };
+  /** The class cauldron's prize was taken: its coins. */
+  cauldronPaid?: number;
+  /** The class cauldron, when the server looked at it (load and taking its prize). */
+  cauldron?: CauldronView | null;
 }
 
 /** A reply to `load`: the view and what the shop sold since the last visit. */
 export interface LoadReply extends ShopView {
   awayCoins: number;
+  cauldron?: CauldronView | null;
 }
 
 /** A bubble popped with no question (crazy, lucky, rush or the streak bubble): which, and when it floated up (ms). */
-export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { fastAt: number } | { catchAt: number } | { fastBubbles: number } | { gameAt: { kind: GameBubble['id']; at: number } } | { gameEnd: { kind: GameBubble['id']; score: number } } | { close: true } | { burst: true } | { call: true };
+export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { fastAt: number } | { catchAt: number } | { fastBubbles: number } | { gameAt: { kind: GameBubble['id']; at: number } } | { gameEnd: { kind: GameBubble['id']; score: number } } | { close: true } | { burst: true } | { call: true } | { cauldron: true };
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;

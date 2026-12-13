@@ -1,0 +1,28 @@
+# Potion Shop: more to do (James, 14 Dec 2026 NZ: "do them all")
+
+Six additions, all in one PR. Rules in `shared/potion/config.ts` (block "More to do") and `engine.ts`; server in
+`server.ts` (takeTurn) and `handle.ts`; screens in `src/games/potion/Extras.tsx` (the **Workshop** panel, 🧾 button in the
+header, pauses like every menu).
+
+1. **Customer orders**: 3 a day (`dayOrders(rareSeed, day)`, `shop.orders`), each needs 4-10 right answers; each right,
+   unhurried answer works on the first unfinished one; finished = tip of `need × 45 s` of full speed (special customers ×3,
+   about 1 in 6). Result `orderPaid`.
+2. **Pets grow up**: `shop.petXp` (+1 per right answer for each owned pet); levels at 25/75/150/300/500, each +1% shop
+   (`petBoost`). Level 5 shows `pets/<id>-grown` art. Result `petGrew`.
+3. **Class cauldron**: `shop.week {id: Monday, right}` counts right answers; SQL `potion_class_cauldron(player, week)`
+   sums classmates' shops (teacher: first class taught); goal = 30 × classmates with a shop. Shown on load
+   (`cauldron` in the reply); `{cauldron: true}` takes 15 min of full speed once a week (`shop.cauldronWeek`), server
+   checks the count first.
+4. **Potion lab**: 6 ingredients, 15 pairs = 15 potions (`shop.lab`); a mix costs 10 min of full speed; each found +2%
+   shop (`labBoost`). Action `{mix: [a, b]}`.
+5. **Sunstones**: from shop 20 each new shop gives `shops+1-19` sunstones (`sunGain`); upgrades Sun fire (+10% makers,
+   10 levels), Sun gold (+10% every seconds prize and the wizard, 5), Sun glass (+1 min magic cap, 5). Action `{sun: id}`.
+6. **Daily gift + events**: first right answer each NZ day pays `min(run,10) × 60 s`; run grows if the last gift was on or
+   after the previous school day (weekends don't break it). Event decor (900 moonstones, only on sale in their months:
+   sandcastle Feb-Mar, Matariki stars Jun-Jul, blossom tree Sep-Oct, `decorOnSale`) + 3 seasonal bubbles in the same months.
+
+Lab, pet levels and sun fire speed up `speed()` but are NOT in the `potion_speed()` SQL (same as charms and pets): the
+coins-a-second board reads a little low for those pupils.
+
+Art (painted on JamesGaming, emoji until then): `customers/<id>`, `pets/<id>-grown`, `potions/<id>`, `sun/<id>`,
+`ui/{classcauldron,sunstone,gift}`, `bubbles/{summer,matariki,blossom}`, `decor/{sandcastle,matarikistars,blossomtree}`.

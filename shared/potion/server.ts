@@ -7,8 +7,8 @@
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
-import { ALL_BUBBLES, GAME_BUBBLES, GAME_LIMIT_SECONDS, PETS, type GameBubble, FAST_MAX, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_STAY, TOO_QUICK_MS } from './config';
-import { addCoins, advance, eggWarmth, fastSeconds, specialBoost, starBoost, streakEvery, bubbleStay, burstWait, callReady, callWizard, crazySeconds, luckyAnswers, netReady, rareStay, shinyOdds, spellLevel, NET_SECONDS, LONGEST_STAY, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, fastPrize, findBubble, gamePrize, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
+import { ALL_BUBBLES, CAULDRON_SECONDS, GAME_BUBBLES, PET_LEVELS, GAME_LIMIT_SECONDS, PETS, type GameBubble, FAST_MAX, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_STAY, TOO_QUICK_MS } from './config';
+import { dayOrders, giftPrize, petLevel, schoolDayBefore, secondsPrize, weekId, addCoins, advance, eggWarmth, fastSeconds, specialBoost, starBoost, streakEvery, bubbleStay, burstWait, callReady, callWizard, crazySeconds, luckyAnswers, netReady, rareStay, shinyOdds, spellLevel, NET_SECONDS, LONGEST_STAY, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, fastPrize, findBubble, gamePrize, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -112,6 +112,8 @@ export interface TurnInput {
   burst?: boolean;
   /** The Wizard's call: the wizard comes now (once a day, sent with no answer). */
   call?: boolean;
+  /** The class cauldron's prize is taken: sent only once the caller has checked the class filled it this week. */
+  cauldron?: boolean;
 }
 
 export interface Award {
@@ -141,6 +143,14 @@ export type TurnResult =
       gamePaid?: { kind: GameBubble['id']; score: number; coins: number };
       /** A Dragon egg hatched this turn: the PETS index. */
       hatched?: number;
+      /** A customer's order was finished this turn: which order (index in today's list) and the coins tipped. */
+      orderPaid?: { order: number; coins: number };
+      /** The daily gift came with this turn's right answer: school days in a row and its coins. */
+      giftPaid?: { run: number; coins: number };
+      /** A pet went up a level this turn: the PETS index and its new level (PET_LEVELS.length = grown). */
+      petGrew?: { pet: number; level: number };
+      /** The class cauldron's prize was taken this turn: its coins. */
+      cauldronPaid?: number;
       /** The streak bubble was popped this turn: its coins. */
       streakPop?: number;
       /** A bubble burst this turn: how many bubbles it popped, and the rare ones it caught for the book. */
@@ -188,6 +198,14 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
   let shop = advance(kept.shop, now, freeUntilOf(kept));
   const acted = applyActions(shop, input.actions);
   shop = acted.shop;
+  // Customer orders: a fresh three each NZ day, made from the pupil's secret (docs/plans/potion-more/PLAN.md).
+  if (shop.orders?.day !== day) shop = { ...shop, owned: [...shop.owned], orders: dayOrders(kept.rareSeed, day) };
+  // Class cauldron: the caller checked the class filled it; its prize once a week.
+  let cauldronPaid: number | undefined;
+  if (input.cauldron && !input.answer && shop.cauldronWeek !== weekId(day)) {
+    cauldronPaid = secondsPrize(shop, CAULDRON_SECONDS);
+    shop = { ...addCoins(shop, cauldronPaid), cauldronWeek: weekId(day) };
+  }
   let rightToday = kept.day === day ? kept.rightToday : 0;
   let slot = kept.slot;
   let askedAt = kept.askedAt;
@@ -274,6 +292,9 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     shop = addCoins(shop, streakPop);
     streakBubble = null;
   }
+  let orderPaid: { order: number; coins: number } | undefined;
+  let giftPaid: { run: number; coins: number } | undefined;
+  let petGrew: { pet: number; level: number } | undefined;
   let found: { tier: number; first: boolean; shiny?: boolean } | undefined;
   const awards: Award[] = [];
   /**
@@ -425,6 +446,34 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
             shop = { ...shop, owned: [...shop.owned], pets, egg: null };
           } else shop = { ...shop, owned: [...shop.owned], egg: { day, warm } };
         }
+        // Pets grow up: every pet owned gets one more right answer towards its next level.
+        if (shop.pets.some((n) => n > 0)) {
+          const petXp = shop.petXp.map((x, i) => (shop.pets[i] > 0 ? Math.min(x + 1, PET_LEVELS[PET_LEVELS.length - 1]) : x));
+          const grownShop = { ...shop, petXp };
+          const pet = shop.pets.findIndex((_, i) => petLevel(grownShop, i) > petLevel(shop, i));
+          if (pet >= 0) petGrew = { pet, level: petLevel(grownShop, pet) };
+          shop = { ...grownShop, owned: [...shop.owned] };
+        }
+        // Customer orders: the first one not finished gets this answer; finished, its tip is paid.
+        const orders = shop.orders;
+        const o = orders ? orders.list.findIndex((x) => x.done < x.need) : -1;
+        if (orders && o >= 0) {
+          const list = orders.list.map((x, i) => (i === o ? { ...x, done: x.done + 1 } : x));
+          shop = { ...shop, owned: [...shop.owned], orders: { day: orders.day, list } };
+          if (list[o].done >= list[o].need) {
+            orderPaid = { order: o, coins: secondsPrize(shop, list[o].tip) };
+            shop = addCoins(shop, orderPaid.coins);
+          }
+        }
+        // The daily gift: the first right answer of the day; bigger for each school day in a row.
+        if (shop.giftDay !== day) {
+          const run = shop.giftDay && shop.giftDay >= schoolDayBefore(day) && shop.giftDay < day ? shop.giftRun + 1 : 1; // weekends don't break a run
+          giftPaid = { run, coins: giftPrize(shop, run) };
+          shop = { ...addCoins(shop, giftPaid.coins), giftDay: day, giftRun: run };
+        }
+        // The class cauldron: this week's right answers.
+        const wk = weekId(day);
+        shop = { ...shop, owned: [...shop.owned], week: { id: wk, right: (shop.week.id === wk ? shop.week.right : 0) + 1 } };
         // A lucky answer: its burst twice over.
         if (lucky > 0) {
           marked.lucky = burstOf(shop);
@@ -490,6 +539,10 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     ...(gamePaid ? { gamePaid } : {}),
     ...(hatched !== undefined ? { hatched } : {}),
     ...(streakPop ? { streakPop } : {}),
+    ...(orderPaid ? { orderPaid } : {}),
+    ...(giftPaid ? { giftPaid } : {}),
+    ...(petGrew ? { petGrew } : {}),
+    ...(cauldronPaid ? { cauldronPaid } : {}),
     ...(burstPop ? { burstPop } : {}),
     awards,
     countsChanged,

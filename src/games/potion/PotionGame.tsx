@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, GAME_BUBBLES, PETS, PET_BONUS, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, CUSTOMERS, GAME_BUBBLES, LAB_BONUS, LAB_POTIONS, PETS, PET_BONUS, PET_LEVELS, SUN_UPGRADES, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -52,6 +52,8 @@ import {
   eggWarmth,
   fastSeconds,
   rushSeconds,
+  labPotion,
+  sunLevel,
 } from '../../../shared/potion/engine';
 import { nzDate } from '../../../shared/kit/dayArc';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
@@ -68,6 +70,8 @@ import { PotionError, type ActReply, type BubblePop, type PotionBackend, type Sh
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
 import { GameBox } from './Games';
+import { ExtrasPanel, ordersLeft } from './Extras';
+import type { CauldronView } from '../../../shared/potion/handle';
 import { HubButtons } from './HubButtons';
 import { LANTERN, TOWER, useLooks } from './looks';
 import { TurnPhoneCard } from '../../components/PhoneKit';
@@ -171,6 +175,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const [decorTipOff, setDecorTipOff] = useState(false);
   /** The Bubble Book (rare bubbles, docs/plans/potion-bubbles/PLAN.md), and the rare bubble just popped (celebrated). */
   const [bookOpen, setBookOpen] = useState(false);
+  /** The Workshop panel (orders, pets, lab, class cauldron, sunstones) and the class cauldron as last seen. */
+  const [extrasOpen, setExtrasOpen] = useState(false);
+  const [cauldron, setCauldron] = useState<CauldronView | null>(null);
   const [found, setFound] = useState<{ tier: number; first: boolean; shiny?: boolean; key: number } | null>(null);
   const closeFound = useCallback(() => setFound(null), []);
   /** Century Club looks (free, local, never in the shop save). */
@@ -209,6 +216,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       take(r, 0);
       setView(r);
       setAwayCoins(r.awayCoins);
+      setCauldron(r.cauldron ?? null);
       setQuestionKey((k) => k + 1);
     } catch (e) {
       setProblem(e instanceof Error ? e.message : 'The potion shop couldn’t open just now.');
@@ -228,6 +236,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       try {
         const reply = await backend.act(version.current, actions, answer, open, pop);
         take(reply, actions.length);
+        if (reply.cauldron !== undefined) setCauldron(reply.cauldron);
         setView((v) => (v ? { ...reply, question: answer ? v.question : reply.question } : reply));
         return reply;
       } catch (e) {
@@ -302,7 +311,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
    * A menu over the room (Decorate, the Bubble Book, How to play, or the makers list where it covers the room) pauses
    * the game the same way (James, 5 Dec 2026: "could the game pause when a menu is open too?").
    */
-  const menuOpen = decorating || bookOpen || howTo || (drawer && !wide) || gameKind !== null;
+  const menuOpen = decorating || bookOpen || extrasOpen || howTo || (drawer && !wide) || gameKind !== null;
   const menuPause = useRef(false);
   const gnow = (asking || menuOpen) && askG.current !== null ? askG.current : now - (view?.paused ?? 0);
   useEffect(() => {
@@ -416,6 +425,31 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     setToast(`✨ ${sp.name}: ${sp.levels[spellLevel(shop, id)]}!`);
   };
 
+  /** Potion lab: two ingredients mixed (docs/plans/potion-more/PLAN.md). */
+  const mixLab = (a: number, b: number) => {
+    if (!shop || !applyActions(shop, [{ mix: [a, b] }]).done) return;
+    const i = labPotion(a, b);
+    buy({ mix: [a, b] });
+    playSound('win');
+    setToast(`⚗️ You found ${LAB_POTIONS[i].name}! Your whole shop is ${Math.round(LAB_BONUS * 100)}% faster, for good.`);
+  };
+  const buySunUp = (id: string) => {
+    if (!shop || !applyActions(shop, [{ sun: id }]).done) return;
+    buy({ sun: id });
+    playSound('win');
+    setToast(`☀️ ${SUN_UPGRADES.find((u) => u.id === id)!.name} level ${sunLevel(shop, id) + 1}!`);
+  };
+  /** The class cauldron is full: take its prize (the server checks the class's count). */
+  const claimCauldron = () => {
+    send(undefined, false, { cauldron: true }).then((r) => {
+      if (!r.cauldronPaid) return;
+      pendingBurst.current += r.cauldronPaid;
+      showBurst();
+      playSound('win');
+      setToast(`🫕 Your class filled the cauldron! +${coinWords(r.cauldronPaid)} coins.`);
+    }).catch(() => setProblem('Your shop couldn’t be saved just now. It will try again with your next answer.'));
+  };
+
   const moveIn = (action: ShopAction, id: string) => {
     if (!shop || !applyActions(shop, [action]).done) return;
     // The Ladder Tower look covers every shop front: moving into a front takes it off, or the new front never shows
@@ -439,9 +473,16 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         playSound('win');
         setToast(`🐣 Your Dragon egg hatched! A ${PETS[r.hatched].name} ${PETS[r.hatched].emoji} joins your shop: everything ${Math.round(PET_BONUS * 100)}% faster for each kind of pet.`);
       }
+      // Workshop news (docs/plans/potion-more/PLAN.md): the daily gift, a finished order, a pet growing up.
+      const news: string[] = [];
+      if (r.giftPaid) news.push(`🎁 Daily gift: +${coinWords(r.giftPaid.coins)} coins${r.giftPaid.run > 1 ? ` (${r.giftPaid.run} days in a row!)` : ''}`);
+      const order = r.orderPaid && r.shop.orders?.list[r.orderPaid.order];
+      if (r.orderPaid && order) news.push(`🧾 ${CUSTOMERS[order.who].name} tipped you ${coinWords(r.orderPaid.coins)} coins!`);
+      if (r.petGrew && PETS[r.petGrew.pet]) news.push(r.petGrew.level >= PET_LEVELS.length ? `🌟 Your ${PETS[r.petGrew.pet].name} is fully grown!` : `🐾 Your ${PETS[r.petGrew.pet].name} grew to level ${r.petGrew.level}!`);
+      if (news.length) setToast(news.join(' '));
       if (m.correct && !m.quick) {
-        playSound(m.wizard ? 'win' : 'item');
-        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0) + (m.lucky ?? 0) + (m.fast ?? 0);
+        playSound(m.wizard || r.orderPaid || r.petGrew ? 'win' : 'item');
+        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0) + (m.lucky ?? 0) + (m.fast ?? 0) + (r.giftPaid?.coins ?? 0) + (r.orderPaid?.coins ?? 0);
         if (m.rare) playSound('win');
       }
       const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && (m.rares ?? 0) > 1 ? ` and +${coinWords(m.rare)} from ${m.rares} rare bubbles!` : m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '') + (m.lucky ? ` 🍀 Lucky: +${coinWords(m.lucky)} more!` : '') + (m.fast ? ` 👆 Fast fingers: +${coinWords(m.fast)} for ${m.fastBubbles} bubble${m.fastBubbles === 1 ? '' : 's'}!` : '');
@@ -854,6 +895,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <button type="button" className="ps-btn ps-btn--glass ps-btn--book" onClick={() => setBookOpen(true)} aria-label={`Bubble Book: ${bookCount(shop)} of ${RARE_BUBBLES.length} rare bubbles found`}>
           <span aria-hidden="true">📖</span> <span className="ps-btn__word">Bubble Book</span> <small>{bookCount(shop)}/{RARE_BUBBLES.length}</small>
         </button>
+        <button type="button" className="ps-btn ps-btn--glass ps-btn--extras" onClick={() => setExtrasOpen(true)} aria-label={`Workshop: ${ordersLeft(shop)} orders to finish today`}>
+          <span aria-hidden="true">🧾</span> <span className="ps-btn__word">Workshop</span>{(ordersLeft(shop) > 0 || (cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal)) && <span className="ps-dot" aria-hidden="true" />}
+        </button>
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
       </header>
 
@@ -1001,6 +1045,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       )}
 
       {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
+      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onClose={() => setExtrasOpen(false)} />}
       {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} />}
 
       {decorating && (

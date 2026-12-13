@@ -80,5 +80,11 @@ Deno.serve(
       const { error } = await admin.rpc('game_progress_changed', { player, game: 'potion' });
       if (error) console.error(`potion: achievements failed (${error.code ?? 'unknown'})`);
     },
+    async classCauldron(player, week) {
+      const { data, error } = await admin.rpc('potion_class_cauldron', { player, week });
+      if (error || !data) return null;
+      const d = data as { filled?: unknown; members?: unknown };
+      return typeof d.filled === 'number' && typeof d.members === 'number' ? { filled: d.filled, members: d.members } : null;
+    },
   }),
 );

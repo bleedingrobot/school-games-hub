@@ -65,5 +65,10 @@ export function memoryServices(options: MemoryOptions = {}): PotionServices & { 
       options.log?.points.push({ player, points: pts, once });
     },
     progressChanged: async () => {},
+    // Everyone kept here is one class (the preview and tests).
+    classCauldron: async (_player, week) => {
+      const rows = Object.values(data.players).map((p) => (p.row.shop as { week?: { id?: string; right?: number } }).week);
+      return { filled: rows.reduce((sum, w) => sum + (w?.id === week ? (w.right ?? 0) : 0), 0), members: Math.max(1, rows.length) };
+    },
   };
 }

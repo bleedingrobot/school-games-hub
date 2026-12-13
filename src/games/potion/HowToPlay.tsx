@@ -32,6 +32,15 @@ import {
   FAST_TAPS,
   EGG_WARMTH,
   PET_BONUS,
+  ORDERS_PER_DAY,
+  PET_LEVELS,
+  PET_LEVEL_BONUS,
+  LAB_POTIONS,
+  LAB_BONUS,
+  SUN_FROM,
+  GIFT_SECONDS,
+  GIFT_MAX,
+  CAULDRON_EACH,
 } from '../../../shared/potion/config';
 import { coinWords, timeWords } from '../../../shared/potion/engine';
 import { makersWord, prizeWords } from './words';
@@ -74,6 +83,16 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
         <p>The more coins you make, the more moonstones you can earn. When a new shop would give you at least {NEW_SHOP_MIN} moonstones (and at least as many as you have), you can open one. You start again with no coins, makers or Recipes, but every moonstone makes everything {Math.round(STONE_BONUS * 100)}% faster, for ever.</p>
         <p><b>Decorate</b> your shop with moonstones: {DECOR.length} things to buy, from {DECOR[0].cost} to {coinWords(DECOR[DECOR.length - 1].cost)} moonstones. <b>Spending moonstones never slows your shop.</b> Your speed comes from every moonstone you have <b>earned</b>, so buying a decoration only changes how many you have <b>to spend</b>. Decorations stay for good, even in a new shop, and you can hide or show them.</p>
         <p><b>Spells</b> (the Spells tab next to Decorate) are bought with moonstones too and kept for good: {SHOP_SPELLS.map((sp) => sp.name).join(', ')}. They slow or freeze bubbles, pop every bubble at once, warn you just before a rare bubble comes, make crazy and lucky bubbles last longer, bring more shiny ones, call the wizard, keep half your streak after a miss, catch a rare bubble you missed, or (Long brew, 10 levels) give each right answer more seconds of full speed.</p>
+      </section>
+      <section>
+        <h2 className="ps-h2">The Workshop</h2>
+        <p><b>Customer orders</b>: {ORDERS_PER_DAY} customers come in each day. Every right answer works on the first order, and a finished order pays a tip. Special customers (a mermaid, a giant, a dragon rider) tip three times as much.</p>
+        <p><b>Daily gift</b> 🎁: your first right answer each day brings a gift of {GIFT_SECONDS} seconds of coins for each school day in a row you play (up to {GIFT_MAX}). Weekends don’t break your run.</p>
+        <p><b>Pets grow up</b>: every right answer helps each pet grow. At {PET_LEVELS.join(', ')} right answers a pet goes up a level, and each level makes your whole shop {Math.round(PET_LEVEL_BONUS * 100)}% faster. Level {PET_LEVELS.length} is fully grown.</p>
+        <p><b>Potion lab</b> ⚗️: mix two ingredients (it costs coins) to find one of {LAB_POTIONS.length} potions. Each one found makes your whole shop {Math.round(LAB_BONUS * 100)}% faster, for good.</p>
+        <p><b>Class cauldron</b> 🫕: your whole class fills it together, about {CAULDRON_EACH} right answers each a week. Fill it and everyone can take a prize. A new cauldron starts every Monday.</p>
+        <p><b>Sunstones</b> ☀️: from shop {SUN_FROM}, every new shop also brings sunstones. They buy Sun fire (faster makers), Sun gold (bigger prizes) and Sun glass (more magic), kept for good.</p>
+        <p><b>Event decorations</b> 🎉: a summer sandcastle, Matariki stars and a blossom tree are only on sale at their time of year, with their own seasonal bubbles.</p>
       </section>
       <section>
         <h2 className="ps-h2">Points</h2>
