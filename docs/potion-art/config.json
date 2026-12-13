@@ -812,6 +812,510 @@
       "folder": "pets",
       "file": "snail",
       "max": 384
+    },
+    {
+      "name": "customer-grandma",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a kind old witch grandma with round glasses, a soft grey bun under a little purple pointy hat and a cosy shawl, holding knitting needles with a half-knitted striped scarf and an empty glass potion bottle. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "grandma",
+      "max": 384
+    },
+    {
+      "name": "customer-knight",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a small cheerful young knight in shiny armour with a dented round helmet pushed up, rosy cheeks, holding an empty glass potion bottle. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "knight",
+      "max": 384
+    },
+    {
+      "name": "customer-farmer",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a jolly farmer with a wide straw hat, freckles and blue overalls, holding a big orange carrot and an empty glass potion bottle. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "farmer",
+      "max": 384
+    },
+    {
+      "name": "customer-apprentice",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a young wizard apprentice with a far too big floppy blue starry wizard hat slipping over one eye, holding a wicker shopping basket. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "apprentice",
+      "max": 384
+    },
+    {
+      "name": "customer-troll",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a gentle shy green bridge troll with big round ears, a mossy tuft of hair and a bashful smile, holding an empty glass potion bottle carefully in big hands. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "troll",
+      "max": 384
+    },
+    {
+      "name": "customer-pirate",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a jolly round pirate with a curly beard, a red bandana and a bright green parrot sitting on the shoulder, holding an empty glass potion bottle. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "pirate",
+      "max": 384
+    },
+    {
+      "name": "customer-mermaid",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a cheerful mermaid with long wavy teal hair and a seashell crown, a sparkly scaled tail curling up out of a little wooden tub of water, holding an empty glass potion bottle. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "mermaid",
+      "max": 384
+    },
+    {
+      "name": "customer-giant",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a friendly giant so big that only his huge smiling face with bushy eyebrows and one enormous open hand fit in the picture, a tiny empty glass potion bottle resting on his fingertip. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "giant",
+      "max": 384
+    },
+    {
+      "name": "customer-dragonrider",
+      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a brave young girl dragon rider with flying goggles on her head, a leather jacket and a tiny friendly red dragon sitting on her shoulder, holding a wicker shopping basket. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "customers",
+      "file": "dragonrider",
+      "max": 384
+    },
+    {
+      "name": "pet-salamander-grown",
+      "prompt": "A friendly magical potion-shop pet, a majestic grown-up fire salamander, bigger and older, glossy orange-red spotted scales, tall flames rising along its back and a blazing flame-tipped tail, proud kind eyes, a little glowing golden crown of fire on its head. Not a baby, clearly the grown-up version, still cute and friendly. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "salamander-grown",
+      "max": 384
+    },
+    {
+      "name": "pet-owl-grown",
+      "prompt": "A friendly magical potion-shop pet, a majestic grown-up moon owl, bigger and older with long elegant silvery white feathers and a glowing crescent moon mark on its chest, wise golden eyes, a soft silver moonlight aura and a little glowing silver crown. Not a baby, clearly the grown-up version, still cute and friendly. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "owl-grown",
+      "max": 384
+    },
+    {
+      "name": "pet-toad-grown",
+      "prompt": "A friendly magical potion-shop pet, a majestic grown-up potion toad, big and round with warm brown spotted skin, a large corked bubbling potion bottle strapped on its back, a wise friendly smile and a little glowing golden crown. Not a baby, clearly the grown-up version, still cute and friendly. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "toad-grown",
+      "max": 384
+    },
+    {
+      "name": "pet-dragon-grown",
+      "prompt": "A friendly magical potion-shop pet, a majestic grown-up teal dragon, bigger and older with gold-speckled teal scales, a cream belly, branching antler horns, orange back spikes and wings spread proudly, a soft golden glowing aura and a little golden crown. Not a baby, clearly the grown-up version, still cute and friendly. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "dragon-grown",
+      "max": 384
+    },
+    {
+      "name": "pet-bat-grown",
+      "prompt": "A friendly magical potion-shop pet, a majestic grown-up velvet bat with soft fluffy deep purple fur, big wings spread wide, kind shining eyes, a soft violet glowing aura and a little glowing silver crown between its ears. Not a baby, clearly the grown-up version, still cute and friendly. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "bat-grown",
+      "max": 384
+    },
+    {
+      "name": "pet-snail-grown",
+      "prompt": "A friendly magical potion-shop pet, a majestic grown-up glow snail with a huge pearly pink spiral shell glowing softly from inside, a creamy body and long eye stalks, a soft pink glowing aura and a little golden crown on its head. Not a baby, clearly the grown-up version, still cute and friendly. Single animal, centred, the whole animal visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "snail-grown",
+      "max": 384
+    },
+    {
+      "name": "classcauldron",
+      "prompt": "A huge shared magic cauldron, big round black iron cauldron with many little colourful children's handprints painted all round its side, overflowing with glowing golden potion, golden stars and sparkles bubbling up out of it. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "ui",
+      "file": "classcauldron",
+      "max": 384
+    },
+    {
+      "name": "sunstone",
+      "prompt": "A single glowing golden-orange sun gemstone, a round faceted gem shining warmly from inside, short golden rays of light all around it, a few tiny sparkles. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "ui",
+      "file": "sunstone",
+      "max": 384
+    },
+    {
+      "name": "gift",
+      "prompt": "A wrapped magic gift box in deep purple paper with a starry gold ribbon and bow, the lid slightly open with golden sparkles and light spilling out. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "ui",
+      "file": "gift",
+      "max": 384
+    },
+    {
+      "name": "sun-sunfire",
+      "prompt": "A round magical potion-shop upgrade icon, a small black cauldron with a blazing golden sun-shaped fire burning underneath it, warm orange and yellow flames and rays. Inside a soft round golden circle of light. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sun",
+      "file": "sunfire",
+      "max": 384
+    },
+    {
+      "name": "sun-suncoin",
+      "prompt": "A round magical potion-shop upgrade icon, a little pile of shiny golden coins, each coin stamped with a smiling sun shape, a warm golden glow. Inside a soft round golden circle of light. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sun",
+      "file": "suncoin",
+      "max": 384
+    },
+    {
+      "name": "sun-sunmagic",
+      "prompt": "A round magical potion-shop upgrade icon, a golden hourglass full of glowing orange sun sand trickling down, little sun sparkles around it. Inside a soft round golden circle of light. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sun",
+      "file": "sunmagic",
+      "max": 384
+    },
+    {
+      "name": "potion-dream",
+      "prompt": "A single corked magic potion bottle, a round bubble-shaped bottle of sweet dream potion, soft lavender liquid with tiny glowing crescent moons floating in it. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "dream",
+      "max": 384
+    },
+    {
+      "name": "potion-giggle",
+      "prompt": "A single corked magic potion bottle, a tall heart-shaped bottle of giggle tonic, pink fizzing liquid with little round laughing bubbles rising out of the top. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "giggle",
+      "max": 384
+    },
+    {
+      "name": "potion-breeze",
+      "prompt": "A single corked magic potion bottle, a slim teardrop-shaped bottle of cool breeze potion, pale mint liquid with swirling white wind curls inside and around it. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "breeze",
+      "max": 384
+    },
+    {
+      "name": "potion-whisper",
+      "prompt": "A single corked magic potion bottle, a squat mossy flask of forest whisper potion, deep green liquid with tiny green leaves floating in it. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "whisper",
+      "max": 384
+    },
+    {
+      "name": "potion-seagreen",
+      "prompt": "A single corked magic potion bottle, a curvy wave-shaped bottle of sea green elixir, teal liquid with a little curling wave inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "seagreen",
+      "max": 384
+    },
+    {
+      "name": "potion-sparkle",
+      "prompt": "A single corked magic potion bottle, a tall fluted bottle of sparkle fizz, bright gold liquid with fizzing golden sparks bursting up from it. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "sparkle",
+      "max": 384
+    },
+    {
+      "name": "potion-starjam",
+      "prompt": "A single corked magic potion bottle, a round glass jam jar with a cloth lid tied with string, full of purple starlight jam with tiny glowing stars in it. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "starjam",
+      "max": 384
+    },
+    {
+      "name": "potion-glowsyrup",
+      "prompt": "A single corked magic potion bottle, a chunky square bottle of glow syrup, thick amber liquid glowing warmly from inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "glowsyrup",
+      "max": 384
+    },
+    {
+      "name": "potion-tide",
+      "prompt": "A single corked magic potion bottle, an elegant swirled bottle of wishing tide potion, deep blue liquid with a tiny shooting star inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "tide",
+      "max": 384
+    },
+    {
+      "name": "potion-fireice",
+      "prompt": "A single corked magic potion bottle, a two-sided bottle of fire and ice potion, the left half red with little flames, the right half blue with ice crystals. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "fireice",
+      "max": 384
+    },
+    {
+      "name": "potion-bounce",
+      "prompt": "A single corked magic potion bottle, a ball-shaped bottle of bounce brew, orange liquid with little glowing balls of light bouncing inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "bounce",
+      "max": 384
+    },
+    {
+      "name": "potion-storm",
+      "prompt": "A single corked magic potion bottle, a tall pointed bottle of bubble storm potion, grey-blue liquid with a tiny thundercloud and a little yellow lightning bolt inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "storm",
+      "max": 384
+    },
+    {
+      "name": "potion-moondew",
+      "prompt": "A single corked magic potion bottle, a crescent-moon-shaped bottle of moon dew, shimmering silver liquid with a glowing crescent moon on the glass. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "moondew",
+      "max": 384
+    },
+    {
+      "name": "potion-pearl",
+      "prompt": "A single corked magic potion bottle, a small round pearly bottle of snow pearl potion, milky white liquid with a shining pearl inside and tiny snowflakes. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "pearl",
+      "max": 384
+    },
+    {
+      "name": "potion-deepglow",
+      "prompt": "A single corked magic potion bottle, a deep-bellied flask of deep sea glow potion, dark navy liquid with little glowing pink and blue jellyfish floating inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "potions",
+      "file": "deepglow",
+      "max": 384
+    },
+    {
+      "name": "bubble-summer",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a sunny New Zealand summer bubble, bright warm yellow and sky blue, holding a tiny golden sandy beach with a little wave, a red pohutukawa flower and a smiling sun, warm summer sparkles around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "summer",
+      "max": 384
+    },
+    {
+      "name": "bubble-matariki",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a deep night-blue bubble holding the Matariki star cluster, a little group of nine bright twinkling stars close together, soft starlight glowing out, tiny silver sparkles around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "matariki",
+      "max": 384
+    },
+    {
+      "name": "bubble-blossom",
+      "prompt": "A single round magical soap bubble floating, seen whole and centred, glossy and see-through with a bright rim of light, a soft pink spring bubble with pale pink cherry blossom petals swirling inside and a tiny fluffy white lamb, fresh springtime sparkles around it. One bubble only, the whole bubble visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bubbles",
+      "file": "blossom",
+      "max": 384
+    },
+    {
+      "name": "decor-sandcastle",
+      "prompt": "A cosy magical potion-shop decoration, a little golden sandcastle with three towers, a tiny red flag on top and seashells pressed into its walls. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "decor",
+      "file": "sandcastle",
+      "max": 384
+    },
+    {
+      "name": "decor-matarikistars",
+      "prompt": "A cosy magical potion-shop decoration, a hanging mobile of nine glowing golden-white stars dangling on thin threads from a curved wooden branch, soft starlight glow. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "decor",
+      "file": "matarikistars",
+      "max": 384
+    },
+    {
+      "name": "decor-blossomtree",
+      "prompt": "A cosy magical potion-shop decoration, a small potted blossom tree in full flower, pink and white blossoms on a curvy little trunk in a round blue pot, a few petals falling. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "decor",
+      "file": "blossomtree",
+      "max": 384
     }
   ]
 }
