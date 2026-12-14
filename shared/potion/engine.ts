@@ -893,10 +893,10 @@ export function gamePrize(shop: Shop, kind: GameBubble['id'], score: number): nu
   return secondsPrize(shop, g.prize[i] ?? 0);
 }
 
-/** Madam Grizzle's secret ingredient: your best maker works RIVAL_TIMES as fast for RIVAL_SECONDS, as coins now. */
+/** Madam Grizzle's secret ingredient: your best maker works RIVAL_TIMES as fast for RIVAL_SECONDS, as coins now (Sun gold makes it bigger, like every prize). */
 export const rivalPrize = (shop: Shop): number => {
   const best = Math.max(0, ...MAKERS.map((_, i) => kindSpeed(shop, i)));
-  return (RIVAL_TIMES - 1) * RIVAL_SECONDS * best;
+  return (RIVAL_TIMES - 1) * RIVAL_SECONDS * best * prizeBoost(shop);
 };
 
 /** Coins straight into the shop (a streak bubble's or a lucky answer's prize). */

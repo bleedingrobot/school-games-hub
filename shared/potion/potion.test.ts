@@ -68,9 +68,11 @@ import {
   weekId,
   type Shop,
 } from './engine';
-import { freeUntilOf, nzDayEnd } from './server';
+import { endPause, freeUntilOf, nzDayEnd, takeTurn, type Kept } from './server';
+import { rivalPrize } from './engine';
 
 const T0 = 1_800_000_000_000;
+const keptOf = (shop: Shop): Kept => ({ shop, version: 1, batch: null, slot: 0, askedAt: T0, day: '2027-01-15', rightToday: 0, rareSeed: 'seed', rareTaken: -1, crazy: [], crazyTaken: -1, rare: null, rareQueue: [], luckyTaken: -1, rushTaken: -1, fastTaken: -1, fast: null, gamesTaken: {}, game: null, lucky: 0, streak: 0, streakBubble: null, paused: 0, openAt: 0 });
 const withCoins = (coins: number, extra: Partial<Shop> = {}): Shop => ({ ...newShop(T0), coins, ...extra });
 
 describe('Potion Shop rules', () => {
@@ -317,5 +319,20 @@ describe('Potion Shop rules', () => {
     const lucky = (boost: number) => Array.from({ length: 20_000 }, (_, k) => specialAt('seed', 'lucky', k, boost)).filter(Boolean).length;
     expect(lucky(2) / lucky(1)).toBeGreaterThan(1.8);
     expect(Array.from({ length: 20_000 }, (_, k) => rareTier('seed', k, 2)).filter((t) => t >= 0).length / seen).toBeGreaterThan(1.8);
+    // A question or menu pauses a rush: the paused time sells at the usual speed, then the rest of the rush comes.
+    const rshop = { ...withCoins(0), owned: [10, 0, 0, 0, 0, 0, 0, 0, 0, 0], magic: 0, slowUsed: SLOW_CAP };
+    const rushed1 = popRush(rshop, T0); // 30 s of rush from T0
+    // Opened 10 s into the rush, answered 60 s later, then 60 s more: 30 s of rush in all, nothing else (no magic).
+    const paused1 = endPause({ shop: rushed1, paused: 0, openAt: T0 + 10_000 }, T0 + 70_000);
+    expect([paused1.shop.rushFrom, paused1.shop.rushUntil, paused1.paused]).toEqual([T0 + 70_000, T0 + 90_000, 60_000]);
+    expect(advance(paused1.shop, T0 + 130_000).coins).toBeCloseTo(speed(rshop) * RUSH_TIMES * 30);
+    // A buy while still paused (the makers drawer is open) sells the paused time at the usual speed too.
+    const mid1 = takeTurn({ ...keptOf(rushed1), openAt: T0 + 10_000 }, { actions: [] }, T0 + 40_000, '2027-01-15');
+    if (!mid1.ok) throw new Error('turn');
+    const after1 = endPause(mid1.kept, T0 + 70_000);
+    expect(advance(after1.shop, T0 + 130_000).coins).toBeCloseTo(speed(rshop) * RUSH_TIMES * 30);
+    // Sun gold makes Madam Grizzle's prize bigger too, like every prize.
+    const sunny1 = { ...rshop, sun: SUN_UPGRADES.map((u) => (u.id === 'suncoin' ? 2 : 0)) };
+    expect(rivalPrize(sunny1) / rivalPrize(rshop)).toBeCloseTo(prizeBoost(sunny1));
   });
 });
