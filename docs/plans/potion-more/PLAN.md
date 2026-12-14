@@ -26,3 +26,15 @@ coins-a-second board reads a little low for those pupils.
 
 Art (painted on JamesGaming, emoji until then): `customers/<id>`, `pets/<id>-grown`, `potions/<id>`, `sun/<id>`,
 `ui/{classcauldron,sunstone,gift}`, `bubbles/{summer,matariki,blossom}`, `decor/{sandcastle,matarikistars,blossomtree}`.
+
+## Sunstone spells (James, 14 Dec 2026 NZ: all 6, then all 10 more)
+Appended to `SUN_UPGRADES` (order = `shop.sun` save order), bought on the Workshop's Sunstones tab: headstart (3 levels:
+10/25/50 of the first 5 makers in each new shop), golden (once a NZ day, a 10-minute ×3 rush; spellbar button, `golden`
+request, `shop.goldenDay`), twins (1 in 4 rare finds count twice and pay twice: `rare.twin`), sunmemory (Recipes kept),
+nightshift (slow speed 5% for 12 h: `slowSpeed`/`slowCap`), busyday (4 orders, tips ×1.5), sunshower (every 10th right
+answer +10 bursts, `marked.shower`), dawn (day's first pop is a rare 1-in-100+ bubble, `shop.dawnDay`), phoenixpurse
+(new shop keeps 10% coins), crystalglow (Crystals at half the count, same price), classhero (cauldron prize ×2),
+labgenius (mix half price, +3% each), petwhisperer (2 pet xp an answer), wizardfriend (`wizardEvery` halved),
+moonmagnet (25% of each new shop's moonstones as `bonusStones`, to spend only), rushmagnet (rush bubbles twice as often).
+Quick brew got 4 more ranks (240/300/420/600 s, ×100 each). Decorate now lives in the Workshop as its first-but-one tab
+(`DecoratePanel embedded`); the header Decorate buttons are gone.

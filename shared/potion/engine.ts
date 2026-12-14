@@ -24,6 +24,15 @@ import {
   SUNCOIN_EACH,
   SUNMAGIC_SECONDS,
   GIFT_SECONDS,
+  ORDERS_MAX,
+  HEADSTART,
+  HEADSTART_KINDS,
+  NIGHT_SPEED,
+  NIGHT_CAP,
+  BUSY_TIP,
+  PHOENIX_KEEP,
+  LAB_GENIUS_BONUS,
+  MOON_MAGNET,
   GIFT_MAX,
   FRONTS,
   BURST_SECONDS,
@@ -189,10 +198,14 @@ export interface Shop {
   /** This week's right answers for the class cauldron (week = the Monday's NZ date), and the week its prize was taken. */
   week: { id: string; right: number };
   cauldronWeek: string;
+  /** Sunstone spells: the NZ day Golden hour and the Dawn bubble were last used, and moonstones to spend from Moon magnet. */
+  goldenDay: string;
+  dawnDay: string;
+  bonusStones: number;
 }
 
 export function newShop(at: number): Shop {
-  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), crystals: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0, spells: SHOP_SPELLS.map(() => 0), callDay: '', burstAt: 0, netAt: 0, pets: PETS.map(() => 0), egg: null, orders: null, petXp: PETS.map(() => 0), lab: LAB_POTIONS.map(() => 0), sunstones: 0, sunSpent: 0, sun: SUN_UPGRADES.map(() => 0), giftDay: '', giftRun: 0, week: { id: '', right: 0 }, cauldronWeek: '' };
+  return { coins: 0, earned: 0, allTime: 0, owned: MAKERS.map(() => 0), brew: 0, recipes: MAKERS.map(() => 0), crystals: MAKERS.map(() => 0), magic: 0, slowUsed: SLOW_CAP, stones: 0, spent: 0, decor: [], hidden: [], fronts: [], front: 'workshop', shops: 0, kinds: 0, right: 0, best: 0, at, wizardAt: at + WIZARD_FIRST * 1000, found: RARE_BUBBLES.map(() => 0), foundOn: RARE_BUBBLES.map(() => ''), seasonFound: SEASONAL_BUBBLES.map(() => 0), seasonFoundOn: SEASONAL_BUBBLES.map(() => ''), shiny: ALL_BUBBLES.map(() => 0), rushFrom: 0, rushUntil: 0, spells: SHOP_SPELLS.map(() => 0), callDay: '', burstAt: 0, netAt: 0, pets: PETS.map(() => 0), egg: null, orders: null, petXp: PETS.map(() => 0), lab: LAB_POTIONS.map(() => 0), sunstones: 0, sunSpent: 0, sun: SUN_UPGRADES.map(() => 0), giftDay: '', giftRun: 0, week: { id: '', right: 0 }, cauldronWeek: '', goldenDay: '', dawnDay: '', bonusStones: 0 };
 }
 
 const finite = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= min ? v : min);
@@ -212,7 +225,7 @@ export function parseShop(raw: unknown, at: number): Shop {
     recipes: MAKERS.map((_, i) => Math.min(whole((Array.isArray(r.recipes) ? r.recipes : [])[i], RECIPE_AT.length), recipesOpen(whole(owned[i], MAX_OWNED)))),
     crystals: MAKERS.map((_, i) => whole((Array.isArray(r.crystals) ? r.crystals : [])[i], CRYSTAL_AT.length)),
     magic: finite(r.magic),
-    slowUsed: Math.min(SLOW_CAP, finite(r.slowUsed, 0)),
+    slowUsed: Math.min(NIGHT_CAP, finite(r.slowUsed, 0)),
     stones: whole(r.stones, MAX_STONES),
     ...decorOf(r),
     shops: whole(r.shops, 100_000),
@@ -244,6 +257,9 @@ export function parseShop(raw: unknown, at: number): Shop {
     giftRun: whole(r.giftRun, 100_000),
     week: weekOf(r.week),
     cauldronWeek: isDay(r.cauldronWeek) ? (r.cauldronWeek as string) : '',
+    goldenDay: isDay(r.goldenDay) ? (r.goldenDay as string) : '',
+    dawnDay: isDay(r.dawnDay) ? (r.dawnDay as string) : '',
+    bonusStones: whole(r.bonusStones, MAX_STONES),
   };
   shop.sunSpent = Math.min(shop.sunSpent, shop.sunstones);
   shop.magic = Math.min(magicCap(shop), shop.magic); // the phoenix charm holds more
@@ -254,7 +270,7 @@ const isDay = (v: unknown): boolean => typeof v === 'string' && /^\d{4}-\d{2}-\d
 function ordersOf(raw: unknown): Shop['orders'] {
   const o = raw as { day?: unknown; list?: unknown } | null | undefined;
   if (!o || !isDay(o.day) || !Array.isArray(o.list)) return null;
-  const list = o.list.slice(0, ORDERS_PER_DAY).map((x) => {
+  const list = o.list.slice(0, ORDERS_MAX).map((x) => {
     const e = (x ?? {}) as Record<string, unknown>;
     const need = Math.max(1, whole(e.need, ORDER_NEED[1]));
     const done = Math.min(need, whole(e.done, need));
@@ -287,11 +303,11 @@ function decorOf(r: Record<string, unknown>): Pick<Shop, 'spent' | 'decor' | 'hi
   const fronts = ids(r.fronts, FRONT_IDS).filter((id) => id !== 'workshop');
   const front = typeof r.front === 'string' && fronts.includes(r.front) ? r.front : 'workshop';
   const stones = whole(r.stones, MAX_STONES);
-  return { spent: Math.min(stones, whole(r.spent, MAX_STONES)), decor, hidden: ids(r.hidden, DECOR_IDS).filter((id) => decor.includes(id)), fronts, front };
+  return { spent: Math.min(stones + whole(r.bonusStones, MAX_STONES), whole(r.spent, MAX_STONES)), decor, hidden: ids(r.hidden, DECOR_IDS).filter((id) => decor.includes(id)), fronts, front };
 }
 
 /** Moonstones the pupil can spend now: earned minus spent. Spending never changes speed. */
-export const stonesToSpend = (shop: Pick<Shop, 'stones' | 'spent'>): number => Math.max(0, shop.stones - shop.spent);
+export const stonesToSpend = (shop: Pick<Shop, 'stones' | 'spent'> & Partial<Pick<Shop, 'bonusStones'>>): number => Math.max(0, shop.stones + (shop.bonusStones ?? 0) - shop.spent);
 
 /** Buys a decoration with moonstones. Null for an unknown id, one already owned, or one the pupil can't afford. */
 export function buyDecor(shop: Shop, id: string): Shop | null {
@@ -375,10 +391,12 @@ export const crystalCost = (kind: number, j: number): number => twoFigures(CRYST
 export const crystalBoost = (bought: number): number => 2 ** bought;
 
 /** The next Crystal for a kind (null after the last, or before shop CRYSTAL_SHOPS): its number, price, the count that unlocks it and whether it has. */
-export function nextCrystal(shop: Pick<Shop, 'owned' | 'crystals' | 'shops'>, kind: number) {
+export function nextCrystal(shop: Pick<Shop, 'owned' | 'crystals' | 'shops'> & CharmShop, kind: number) {
   const j = shop.crystals?.[kind] ?? 0;
   if (shop.shops < CRYSTAL_SHOPS || j >= CRYSTAL_AT.length) return null;
-  return { j, name: CRYSTAL_NAMES[j], cost: crystalCost(kind, j), times: crystalBoost(j + 1), at: CRYSTAL_AT[j], open: shop.owned[kind] >= CRYSTAL_AT[j] };
+  // Crystal glow (sunstone spell): half as many makers unlock each one.
+  const at = sunHas(shop, 'crystalglow') ? CRYSTAL_AT[j] / 2 : CRYSTAL_AT[j];
+  return { j, name: CRYSTAL_NAMES[j], cost: crystalCost(kind, j), times: crystalBoost(j + 1), at, open: shop.owned[kind] >= at };
 }
 
 /** Buys a kind's next Crystal. Null if there is none left, it isn't unlocked yet, or it can't be afforded. */
@@ -428,9 +446,11 @@ export const petBoost = (shop: CharmShop): number =>
 export const petLevel = (shop: CharmShop, i: number): number =>
   (shop.pets?.[i] ?? 0) > 0 ? PET_LEVELS.filter((n) => (shop.petXp?.[i] ?? 0) >= n).length : 0;
 /** Potion lab: each potion found makes the whole shop LAB_BONUS faster. */
-export const labBoost = (shop: CharmShop): number => 1 + LAB_BONUS * (shop.lab ?? []).filter((n) => n > 0).length;
+export const labBoost = (shop: CharmShop): number => 1 + (sunHas(shop, 'labgenius') ? LAB_GENIUS_BONUS : LAB_BONUS) * (shop.lab ?? []).filter((n) => n > 0).length;
 /** Sun fire: each level makes every maker SUNFIRE_EACH faster. */
 export const sunLevel = (shop: CharmShop, id: string): number => shop.sun?.[SUN_UPGRADES.findIndex((u) => u.id === id)] ?? 0;
+/** Has the pupil bought this sunstone spell? */
+export const sunHas = (shop: CharmShop, id: string): boolean => sunLevel(shop, id) > 0;
 export const sunBoost = (shop: CharmShop): number => 1 + SUNFIRE_EACH * sunLevel(shop, 'sunfire');
 /** Sun gold: every prize (seconds-of-speed prizes and the wizard's) this many times as big. */
 export const prizeBoost = (shop: CharmShop): number => 1 + SUNCOIN_EACH * sunLevel(shop, 'suncoin');
@@ -462,7 +482,7 @@ export const eggWarmth = (shop: Partial<Pick<Shop, 'spells'>>): number => NEST_W
 export const streakEvery = (shop: Partial<Pick<Shop, 'spells'>>): number => STREAK_EVERY - spellLevel(shop, 'hotstreak');
 /** How many times as often a special bubble comes: charms for crazy and lucky, Game master doubles game bubbles. */
 export const specialBoost = (shop: CharmShop & Partial<Pick<Shop, 'spells'>>, kind: Special): number =>
-  kind === 'crazy' || kind === 'lucky' ? chanceCharm(shop, kind) : GAME_BUBBLES.some((g) => g.id === kind) ? 1 + spellLevel(shop, 'gamemaster') : 1;
+  kind === 'crazy' || kind === 'lucky' ? chanceCharm(shop, kind) : GAME_BUBBLES.some((g) => g.id === kind) ? 1 + spellLevel(shop, 'gamemaster') : kind === 'rush' && sunHas(shop, 'rushmagnet') ? 2 : 1;
 /** The first rare bubble Star charm helps (rarer than 1 in 1,000). */
 export const STAR_FROM = RARE_BUBBLES.findIndex((b) => b.odds > 1000);
 
@@ -528,17 +548,20 @@ function advancePlain(shop: Shop, to: number, freeUntil = 0): Shop {
   const slowAll = seconds - fast;
   const free = Math.min(slowAll, Math.max(0, (freeUntil - shop.at) / 1000 - fast));
   const counted = slowAll - free;
-  const slow = free + Math.min(counted, SLOW_CAP - next.slowUsed);
+  const slow = free + Math.min(counted, slowCap(next) - next.slowUsed);
   const perSecond = speed(next);
-  earn(next, perSecond * (fast + SLOW_SPEED * Math.max(0, slow)));
+  earn(next, perSecond * (fast + slowSpeed(next) * Math.max(0, slow)));
   next.magic -= fast;
-  if (counted > 0) next.slowUsed = Math.min(SLOW_CAP, next.slowUsed + counted);
+  if (counted > 0) next.slowUsed = Math.min(slowCap(next), next.slowUsed + counted);
   return next;
 }
 
 /** Has the shop stopped selling (no magic, its slow hours used up, and no full day keeping it open)? `shop` is worked out to now. */
-export const shopStopped = (shop: Pick<Shop, 'magic' | 'slowUsed' | 'at'>, freeUntil = 0): boolean =>
-  shop.magic <= 0 && shop.slowUsed >= SLOW_CAP && shop.at >= freeUntil;
+export const shopStopped = (shop: Pick<Shop, 'magic' | 'slowUsed' | 'at'> & CharmShop, freeUntil = 0): boolean =>
+  shop.magic <= 0 && shop.slowUsed >= slowCap(shop) && shop.at >= freeUntil;
+/** Slow speed (no magic) and how long it lasts: Night shift (sunstone spell) makes both bigger. */
+export const slowSpeed = (shop: CharmShop): number => (sunHas(shop, 'nightshift') ? NIGHT_SPEED : SLOW_SPEED);
+export const slowCap = (shop: CharmShop): number => (sunHas(shop, 'nightshift') ? NIGHT_CAP : SLOW_CAP);
 
 /** What one right answer does: a burst of coins and 15 seconds more magic (a too-quick one brings nothing but counts). */
 export function rightAnswer(shop: Shop, quick = false): Shop {
@@ -597,12 +620,14 @@ export function openNewShop(shop: Shop): Shop | null {
   if (!canOpenNewShop(shop)) return null;
   return {
     ...shop,
-    coins: 0,
     earned: 0,
-    owned: MAKERS.map(() => 0),
+    // Sunstone spells: Phoenix purse keeps some coins, Head start some makers, Sun memory the Recipes, Moon magnet more to spend.
+    coins: sunHas(shop, 'phoenixpurse') ? Math.floor(shop.coins * PHOENIX_KEEP) : 0,
+    owned: MAKERS.map((_, i) => (i < HEADSTART_KINDS ? HEADSTART[sunLevel(shop, 'headstart')] ?? 0 : 0)),
     brew: 0,
-    recipes: MAKERS.map(() => 0),
+    recipes: sunHas(shop, 'sunmemory') ? [...shop.recipes] : MAKERS.map(() => 0),
     stones: shop.stones + newShopGain(shop),
+    bonusStones: shop.bonusStones + (sunHas(shop, 'moonmagnet') ? Math.floor(newShopGain(shop) * MOON_MAGNET) : 0),
     shops: shop.shops + 1,
     sunstones: shop.sunstones + sunGain(shop),
   };
@@ -622,7 +647,7 @@ export function buySun(shop: Shop, id: string): Shop | null {
 
 /** What a potion-lab mix costs now: LAB_SECONDS of full speed (no prize boost). */
 export const labCost = (shop: Pick<Shop, 'owned' | 'stones' | 'recipes'> & CharmShop): number =>
-  Math.max(speed(shop) * LAB_SECONDS, (LAB_SECONDS / 7) * BURST_MIN * stoneBoost(shop.stones));
+  Math.max(speed(shop) * LAB_SECONDS, (LAB_SECONDS / 7) * BURST_MIN * stoneBoost(shop.stones)) * (sunHas(shop, 'labgenius') ? 0.5 : 1);
 /** The potion two ingredients make (LAB_POTIONS index), or -1. */
 export const labPotion = (a: number, b: number): number => LAB_POTIONS.findIndex((p) => (p.a === a && p.b === b) || (p.a === b && p.b === a));
 /** Mixes two ingredients: pays labCost and finds the potion. Null if it's known already or too dear. */
@@ -634,14 +659,15 @@ export function mixPotion(shop: Shop, a: number, b: number): Shop | null {
 }
 
 /** Today's orders (made once a day from the pupil's secret): ORDERS_PER_DAY customers, some special. */
-export function dayOrders(seed: string, day: string): NonNullable<Shop['orders']> {
-  const list = Array.from({ length: ORDERS_PER_DAY }, (_, i) => {
+export function dayOrders(seed: string, day: string, shop: CharmShop = {}): NonNullable<Shop['orders']> {
+  const busy = sunHas(shop, 'busyday');
+  const list = Array.from({ length: busy ? ORDERS_MAX : ORDERS_PER_DAY }, (_, i) => {
     const special = drawFrom(`${seed}:order:${day}:${i}:special`) < 1 / SPECIAL_ORDER_ODDS;
     const pool = CUSTOMERS.map((c, j) => ({ c, j })).filter((x) => !!x.c.special === special);
     const who = pool[Math.floor(drawFrom(`${seed}:order:${day}:${i}:who`) * pool.length)].j;
     const need = ORDER_NEED[0] + Math.floor(drawFrom(`${seed}:order:${day}:${i}:need`) * (ORDER_NEED[1] - ORDER_NEED[0] + 1));
     const potion = Math.floor(drawFrom(`${seed}:order:${day}:${i}:potion`) * LAB_POTIONS.length);
-    return { who, potion, need, done: 0, tip: need * ORDER_TIP_SECONDS * (special ? SPECIAL_TIP_TIMES : 1), paid: false };
+    return { who, potion, need, done: 0, tip: need * ORDER_TIP_SECONDS * (special ? SPECIAL_TIP_TIMES : 1) * (busy ? BUSY_TIP : 1), paid: false };
   });
   return { day, list };
 }
@@ -789,7 +815,7 @@ export function parseActions(raw: unknown): ShopAction[] | null {
     else if (typeof r.spell === 'string' && SPELL_IDS.has(r.spell)) out.push({ spell: r.spell });
     else if (Array.isArray(r.mix) && r.mix.length === 2 && r.mix.every((x) => Number.isInteger(x) && x >= 0 && x < 6)) out.push({ mix: [r.mix[0] as number, r.mix[1] as number] });
     else if (typeof r.sun === 'string' && SUN_UPGRADES.some((u) => u.id === r.sun)) out.push({ sun: r.sun });
-    else if (Number.isInteger(r.collect) && (r.collect as number) >= 0 && (r.collect as number) < ORDERS_PER_DAY) out.push({ collect: r.collect as number });
+    else if (Number.isInteger(r.collect) && (r.collect as number) >= 0 && (r.collect as number) < ORDERS_MAX) out.push({ collect: r.collect as number });
     else if (Number.isInteger(r.recipe) && (r.recipe as number) >= 0 && (r.recipe as number) < MAKERS.length) out.push({ recipe: r.recipe as number });
     else if (Number.isInteger(r.crystal) && (r.crystal as number) >= 0 && (r.crystal as number) < MAKERS.length) out.push({ crystal: r.crystal as number });
     else if (Number.isInteger(r.buy) && Number.isInteger(r.n) && (r.n as number) >= 1 && (r.n as number) <= MAX_OWNED) {
@@ -828,15 +854,17 @@ export function applyActions(shop: Shop, actions: readonly ShopAction[]): { shop
 }
 
 /** Is the wizard in the shop at `now`? (He comes every WIZARD_EVERY seconds from wizardAt and stays WIZARD_STAY.) */
+/** Seconds between the wizard's visits (Wizard friend, a sunstone spell, halves it). */
+export const wizardEvery = (shop: CharmShop): number => (sunHas(shop, 'wizardfriend') ? WIZARD_EVERY / 2 : WIZARD_EVERY);
 export function wizardHere(shop: Shop, now: number): boolean {
   if (now < shop.wizardAt) return false;
-  return ((now - shop.wizardAt) / 1000) % WIZARD_EVERY < WIZARD_STAY;
+  return ((now - shop.wizardAt) / 1000) % wizardEvery(shop) < WIZARD_STAY;
 }
 
 /** Seconds until the wizard leaves (0 if he isn't here). */
 export function wizardLeft(shop: Shop, now: number): number {
   if (!wizardHere(shop, now)) return 0;
-  return WIZARD_STAY - (((now - shop.wizardAt) / 1000) % WIZARD_EVERY);
+  return WIZARD_STAY - (((now - shop.wizardAt) / 1000) % wizardEvery(shop));
 }
 
 /** Coins the wizard's challenge brings: WIZARD_SECONDS of full speed (at least 30 bursts' worth, so day one feels it), more with the dragon-fire charm. */
@@ -846,7 +874,7 @@ export const wizardPrize = (shop: Shop): number =>
 /** The wizard's challenge was answered at `now`: a right one brings his prize; either way he leaves and comes back later. */
 export function wizardAnswer(shop: Shop, now: number, right: boolean): { shop: Shop; prize: number } {
   const prize = right ? wizardPrize(shop) : 0;
-  const next = { ...shop, owned: [...shop.owned], wizardAt: now + WIZARD_EVERY * 1000 };
+  const next = { ...shop, owned: [...shop.owned], wizardAt: now + wizardEvery(shop) * 1000 };
   if (prize) earn(next, prize);
   return { shop: next, prize };
 }
@@ -943,7 +971,7 @@ export function rareAnswer(shop: Shop, tier: number, shiny = false): { shop: Sho
 export const bookCount = (shop: Pick<Shop, 'found'>): number => shop.found.filter((n) => n > 0).length;
 
 /** A number from 0 to 1 from text: FNV-1a hash, then two mulberry32 steps (the same text always gives the same number). */
-function drawFrom(text: string): number {
+export function drawFrom(text: string): number {
   let a = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) a = Math.imul(a ^ text.charCodeAt(i), 0x01000193);
   let t = 0;

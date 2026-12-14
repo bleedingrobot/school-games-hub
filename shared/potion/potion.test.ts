@@ -66,6 +66,10 @@ import {
   schoolDayBefore,
   sunGain,
   weekId,
+  slowCap,
+  slowSpeed,
+  nextCrystal,
+  wizardEvery,
   type Shop,
 } from './engine';
 import { endPause, freeUntilOf, nzDayEnd, takeTurn, type Kept } from './server';
@@ -80,9 +84,9 @@ describe('Potion Shop rules', () => {
     expect(costOf(0, 0)).toBe(15);
     expect(costOf(0, 1)).toBeCloseTo(17.25);
     expect(bulkCost(0, 0, 3)).toBeCloseTo(15 + 17.25 + 19.8375);
-    // Late game (docs/plans/potion-late-game/PLAN.md): doublings at 75/125/175 too, Quick brew up to 180 s, 10 kinds.
+    // Late game (docs/plans/potion-late-game/PLAN.md): doublings at 75/125/175 too, Quick brew up to 600 s (4 more ranks 14 Dec 2026), 10 kinds.
     expect([74, 75, 125, 175, 200].map(doublings)).toEqual([2, 3, 5, 7, 8]);
-    expect(burstSeconds(QUICK_BREWS.length)).toBe(180);
+    expect(burstSeconds(QUICK_BREWS.length)).toBe(600);
     expect(MAKERS.map((m) => m.id).slice(-2)).toEqual(['moon', 'galaxy']);
     for (const coins of [0, 14, 15, 52.0875, 1e6, 3.3e9]) {
       for (const owned of [0, 7, 120]) {
@@ -239,13 +243,23 @@ describe('Potion Shop rules', () => {
     const sunny = applyActions({ ...plain, sunstones: 3 }, [{ sun: 'sunfire' }, { sun: 'sunfire' }, { sun: 'sunfire' }]);
     expect([sunny.done, sunny.shop.sunSpent, speed(sunny.shop) / speed(plain)]).toEqual([2, 3, 1.2]);
     expect([prizeBoost({ sun: [0, 2, 0] }), magicCap({ sun: [0, 0, 3] }) - MAGIC_CAP]).toEqual([1.2, 180]);
-    expect(parseShop({ sunstones: 2, sunSpent: 9, sun: [99] }, T0)).toMatchObject({ sunstones: 2, sunSpent: 2, sun: [SUN_UPGRADES[0].costs.length, 0, 0] });
+    expect(parseShop({ sunstones: 2, sunSpent: 9, sun: [99] }, T0)).toMatchObject({ sunstones: 2, sunSpent: 2, sun: SUN_UPGRADES.map((u, i) => (i ? 0 : u.costs.length)) });
     const pets = { pets: PETS.map((_, i) => (i < 2 ? 1 : 0)), petXp: PETS.map((_, i) => [80, 600, 999][i] ?? 0) };
     expect([petLevel(pets, 0), petLevel(pets, 1), petLevel(pets, 2), petBoost(pets)]).toEqual([2, 5, 0, 1 + 0.1 + 0.07]);
     const summer = { ...plain, stones: 5000, at: Date.UTC(2027, 1, 10) }; // February in NZ
     expect([applyActions(summer, [{ decor: 'sandcastle' }]).done, applyActions({ ...summer, at: Date.UTC(2027, 3, 10) }, [{ decor: 'sandcastle' }]).done]).toEqual([1, 0]);
     const o = dayOrders('seed', '2026-12-14');
     expect([o, o.list.length, o.list.every((x) => x.need >= 4 && x.need <= 10 && x.done === 0 && x.potion < LAB_POTIONS.length)]).toEqual([dayOrders('seed', '2026-12-14'), 3, true]);
+    // Sunstone spells (14 Dec 2026 NZ): each one checked once.
+    const withSun = (ids: string[], lv = 1) => ({ ...shop, shops: 25, coins: 1000, recipes: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0], sun: SUN_UPGRADES.map((u) => (ids.includes(u.id) ? lv : 0)) });
+    const reopened = openNewShop(withSun(['headstart', 'phoenixpurse', 'sunmemory', 'moonmagnet']))!;
+    expect([reopened.owned.slice(0, 6), reopened.coins, reopened.recipes[0], reopened.bonusStones, stonesToSpend(reopened) - stonesToSpend({ ...reopened, bonusStones: 0 })]).toEqual([[10, 10, 10, 10, 10, 0], 100, 1, 2, 2]);
+    expect(openNewShop(withSun([]))!).toMatchObject({ coins: 0, bonusStones: 0, recipes: MAKERS.map(() => 0) });
+    expect([slowCap(withSun(['nightshift'])), slowSpeed(withSun(['nightshift'])), slowCap(plain)]).toEqual([12 * 3600, 0.05, SLOW_CAP]);
+    const busy4 = dayOrders('seed', '2026-12-14', withSun(['busyday']));
+    expect([busy4.list.length, busy4.list[0].tip / o.list[0].tip]).toEqual([4, 1.5]);
+    expect([nextCrystal({ ...withSun(['crystalglow']), owned: MAKERS.map(() => 50) }, 0)!.open, nextCrystal({ ...withSun([]), owned: MAKERS.map(() => 50) }, 0)!.open]).toEqual([true, false]);
+    expect([labCost(withSun(['labgenius'])) / labCost(withSun([])), wizardEvery(withSun(['wizardfriend'])) * 2, specialBoost(withSun(['rushmagnet']), 'rush')]).toEqual([0.5, WIZARD_EVERY, 2]);
     expect([schoolDayBefore('2026-12-14'), schoolDayBefore('2026-12-15'), weekId('2026-12-20'), weekId('2026-12-14')]).toEqual(['2026-12-11', '2026-12-14', '2026-12-14', '2026-12-14']);
     expect(nextStep(withCoins(0))).toEqual({ kind: 'save', maker: 0, short: 15 });
     // James's shop: 9 cauldrons, 3 herb gardens, 208 coins. A herb garden 96 coins away beats a cauldron bought now.
