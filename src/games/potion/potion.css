@@ -727,7 +727,9 @@ i.pg-cell { cursor: default; }
 @media (max-width: 700px) { .ps-btn--extras .ps-btn__word { display: none; } }
 .ps-btn--extras { position: relative; }
 .ps-extras .ps-decorate__tabs { flex-wrap: wrap; }
-.ps-xpic { width: var(--s, 72px); height: auto; max-width: 100%; object-fit: contain; }
+.ps-xpic { width: auto; max-width: 100%; object-fit: contain; display: block; }
+/* Lab potions are big (James, 14 Dec 2026: keep the size, make the card fit): the card grows to the picture. */
+.ps-bcard__art.ps-xlab__art { width: 100%; height: 160px; }
 .ps-xpic--emoji { display: inline-block; line-height: 1.1; }
 .ps-xbar { display: block; width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
 .ps-xbar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7be0a6, #f7d36b); transition: width 0.4s; }
