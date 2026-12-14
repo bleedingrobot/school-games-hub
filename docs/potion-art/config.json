@@ -899,7 +899,7 @@
     },
     {
       "name": "customer-giant",
-      "prompt": "A friendly potion-shop customer, a cute storybook character, head and shoulders portrait, smiling warmly, a friendly giant so big that only his huge smiling face with bushy eyebrows and one enormous open hand fit in the picture, a tiny empty glass potion bottle resting on his fingertip. Single character, centred, head and shoulders with the hands visible, space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A huge friendly grown-up giant man with a big bushy brown beard and moustache, seen very close up so his enormous face fills the whole picture, the top of his head cut off by the top edge of the picture, bushy eyebrows, rosy cheeks, kind twinkling eyes and a big smile in his beard, one enormous rough hand raised holding a tiny glass potion bottle between finger and thumb, the bottle looks very very tiny next to his huge face and hand. A giant, not a child. Extreme close-up filling the frame, plain pure white background at the sides. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1067,7 +1067,7 @@
     },
     {
       "name": "potion-dream",
-      "prompt": "A single corked magic potion bottle, a round bubble-shaped bottle of sweet dream potion, soft lavender liquid with tiny glowing crescent moons floating in it. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A tall skinny glass potion vial like a long test tube, straight sides from bottom to top, very tall and very slim, standing upright on a small round foot, a small cork on top, full of soft lavender sweet dream potion with tiny glowing crescent moons floating in it. No round flask, no round belly. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1103,7 +1103,7 @@
     },
     {
       "name": "potion-whisper",
-      "prompt": "A single corked magic potion bottle, a squat mossy flask of forest whisper potion, deep green liquid with tiny green leaves floating in it. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A single magic potion bottle with an unusual shape, a square glass bottle with flat sides and sharp square corners, a box-shaped bottle, full of deep green forest whisper potion with tiny green leaves floating in it, a little moss on the cork. A cork in the top. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1115,7 +1115,7 @@
     },
     {
       "name": "potion-seagreen",
-      "prompt": "A single corked magic potion bottle, a curvy wave-shaped bottle of sea green elixir, teal liquid with a little curling wave inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A spiral conch seashell made of see-through teal glass, the seashell itself is the potion bottle, lying on its side, full of glowing sea green elixir, a cork plugging its pointed end. No round flask. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1127,7 +1127,7 @@
     },
     {
       "name": "potion-sparkle",
-      "prompt": "A single corked magic potion bottle, a tall fluted bottle of sparkle fizz, bright gold liquid with fizzing golden sparks bursting up from it. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A single magic potion bottle with an unusual shape, a flat glass bottle shaped like a big five-pointed star, the cork on the top point, full of bright gold fizzing sparkle potion with golden sparks bursting out. A cork in the top. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1151,7 +1151,7 @@
     },
     {
       "name": "potion-glowsyrup",
-      "prompt": "A single corked magic potion bottle, a chunky square bottle of glow syrup, thick amber liquid glowing warmly from inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A single magic potion bottle with an unusual shape, a tall glass syrup jug with a big curved handle on the side and a little pouring spout, like an old-fashioned syrup jug, full of thick amber glow syrup glowing warmly from inside. A cork in the top. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1163,7 +1163,7 @@
     },
     {
       "name": "potion-tide",
-      "prompt": "A single corked magic potion bottle, an elegant swirled bottle of wishing tide potion, deep blue liquid with a tiny shooting star inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A glass potion bottle whose whole body is shaped like a big curling sea wave seen from the side, the glass curves up and curls over sideways like a breaking wave with a hollow curl, white foam glass along its crest, the cork at the top of the curl, full of deep blue wishing tide potion with a tiny shooting star inside. No round flask, no round belly. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1175,7 +1175,7 @@
     },
     {
       "name": "potion-fireice",
-      "prompt": "A single corked magic potion bottle, a two-sided bottle of fire and ice potion, the left half red with little flames, the right half blue with ice crystals. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A single magic potion bottle with an unusual shape, a bottle split straight down the middle into two halves, the left half red glass full of red fire potion with little flames, the right half blue glass full of icy blue potion with ice crystals, one cork on top. A cork in the top. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1187,7 +1187,7 @@
     },
     {
       "name": "potion-bounce",
-      "prompt": "A single corked magic potion bottle, a ball-shaped bottle of bounce brew, orange liquid with little glowing balls of light bouncing inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A bright orange glass potion bottle that looks exactly like a toy bouncy ball, a perfect sphere with a thick white stripe wrapped around it like a beach ball, a tiny stubby cork, little glowing balls bouncing inside, little bounce motion lines under it. No round flask. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1199,7 +1199,7 @@
     },
     {
       "name": "potion-storm",
-      "prompt": "A single corked magic potion bottle, a tall pointed bottle of bubble storm potion, grey-blue liquid with a tiny thundercloud and a little yellow lightning bolt inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A potion bottle that is a fluffy cloud, the whole bottle is a puffy cloud shape made of grey-blue glass with rounded cloud bumps all over, a cork on top, a little yellow lightning bolt glowing inside, tiny raindrops dripping from its underside. No round flask. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1211,7 +1211,7 @@
     },
     {
       "name": "potion-moondew",
-      "prompt": "A single corked magic potion bottle, a crescent-moon-shaped bottle of moon dew, shimmering silver liquid with a glowing crescent moon on the glass. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A single magic potion bottle with an unusual shape, a glass bottle shaped like a crescent moon, curved C-shaped crescent glass standing on a little round base, the cork at the top tip, full of shimmering silver moon dew. A cork in the top. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1223,7 +1223,7 @@
     },
     {
       "name": "potion-pearl",
-      "prompt": "A single corked magic potion bottle, a small round pearly bottle of snow pearl potion, milky white liquid with a shining pearl inside and tiny snowflakes. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A single magic potion bottle with an unusual shape, a glass bottle shaped like an oyster shell, the shell open with a big shining white pearl sitting inside, the shell glass pearly white with strong blue and lilac shading and rainbow shimmer, bright and clearly coloured, not pale. A cork in the top. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1235,7 +1235,7 @@
     },
     {
       "name": "potion-deepglow",
-      "prompt": "A single corked magic potion bottle, a deep-bellied flask of deep sea glow potion, dark navy liquid with little glowing pink and blue jellyfish floating inside. A small blank paper label shape on the bottle with nothing written on it, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A single magic potion bottle with an unusual shape, a glass bottle shaped like a cute round anglerfish, dark navy glass body with little fins and a friendly face, a bright glowing light-blue lure dangling on a stalk over its head, full of deep sea glow potion. A cork in the top. No label, no text. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
@@ -1295,7 +1295,7 @@
     },
     {
       "name": "decor-matarikistars",
-      "prompt": "A cosy magical potion-shop decoration, a hanging mobile of nine glowing golden-white stars dangling on thin threads from a curved wooden branch, soft starlight glow. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "prompt": "A cosy magical potion-shop decoration, a hanging star mobile: one curved wooden branch at the top with exactly nine glowing golden-white stars hanging below it on thin threads, the nine stars hanging close together in a little cluster like the Matariki star cluster, one bigger star in the middle and eight smaller stars around it, soft starlight glow. Single object, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
       "size": [
         1024,
         1024
