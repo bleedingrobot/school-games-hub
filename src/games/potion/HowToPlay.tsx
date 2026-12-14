@@ -86,7 +86,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
       </section>
       <section>
         <h2 className="ps-h2">The Workshop</h2>
-        <p><b>Customer orders</b>: {ORDERS_PER_DAY} customers come in each day. Every right answer works on the first order, and a finished order pays a tip. Special customers (a mermaid, a giant, a dragon rider) tip three times as much.</p>
+        <p><b>Customer orders</b>: {ORDERS_PER_DAY} customers come in each day. Every right answer works on the first order. A finished order makes the Workshop button glow: tap the order to collect its tip. Special customers (a mermaid, a giant, a dragon rider) tip three times as much.</p>
         <p><b>Daily gift</b> 🎁: your first right answer each day brings a gift of {GIFT_SECONDS} seconds of coins for each school day in a row you play (up to {GIFT_MAX}). Weekends don’t break your run.</p>
         <p><b>Pets grow up</b>: every right answer helps each pet grow. At {PET_LEVELS.join(', ')} right answers a pet goes up a level, and each level makes your whole shop {Math.round(PET_LEVEL_BONUS * 100)}% faster. Level {PET_LEVELS.length} is fully grown.</p>
         <p><b>Potion lab</b> ⚗️: mix two ingredients (it costs coins) to find one of {LAB_POTIONS.length} potions. Each one found makes your whole shop {Math.round(LAB_BONUS * 100)}% faster, for good.</p>

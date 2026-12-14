@@ -741,3 +741,13 @@ i.pg-cell { cursor: default; }
 .ps-xcauldron { display: grid; justify-items: center; text-align: center; gap: 0.3rem; }
 .ps-xsun { display: flex; gap: 0.6rem; align-items: center; }
 .ps-dcard[data-event] { opacity: 0.75; }
+/* Shop level beside the title (James, 14 Dec 2026 NZ). */
+.ps-level { display: inline-block; vertical-align: middle; margin-left: 0.4rem; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.45em; font-weight: 900;
+  color: #2a1640; background: linear-gradient(180deg, #ffe9a3, #f7c948); text-shadow: none; box-shadow: 0 0 10px rgba(255, 226, 122, 0.5); }
+/* A finished order waiting to be collected: the Workshop button glows and says so. */
+.ps-btn--extras[data-ready] { border-color: #ffe27a; box-shadow: 0 0 0 2px #ffe27a, 0 0 18px #ffe27a; animation: ps-ready-glow 1.4s ease-in-out infinite; }
+@keyframes ps-ready-glow { 50% { box-shadow: 0 0 0 2px #ffe27a, 0 0 32px 6px #ffe27a; } }
+.ps-btn__ready { position: absolute; left: 50%; top: calc(100% - 9px); translate: -50% 0; white-space: nowrap; padding: 0.05rem 0.5rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 900; color: #2a1640; background: #ffe27a; pointer-events: none; z-index: 40; }
+.ps-xorder[data-ready] { border-color: #ffe27a; box-shadow: 0 0 14px rgba(255, 226, 122, 0.6); }
+@media (prefers-reduced-motion: reduce) { .ps-btn--extras[data-ready] { animation: none; } }

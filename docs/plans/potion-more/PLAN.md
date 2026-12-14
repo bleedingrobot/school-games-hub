@@ -5,8 +5,8 @@ Six additions, all in one PR. Rules in `shared/potion/config.ts` (block "More to
 header, pauses like every menu).
 
 1. **Customer orders**: 3 a day (`dayOrders(rareSeed, day)`, `shop.orders`), each needs 4-10 right answers; each right,
-   unhurried answer works on the first unfinished one; finished = tip of `need × 45 s` of full speed (special customers ×3,
-   about 1 in 6). Result `orderPaid`.
+   unhurried answer works on the first unfinished one; finished, it waits until the pupil taps it in the Workshop (button glows "Order ready!"), then tips `need × 45 s` of full speed (action `{collect: i}`, `shop.orders.list[i].paid`) (special customers ×3,
+   about 1 in 6). Result `orderReady`. Shop level ("Shop N" = shops + 1) shows beside the title.
 2. **Pets grow up**: `shop.petXp` (+1 per right answer for each owned pet); levels at 25/75/150/300/500, each +1% shop
    (`petBoost`). Level 5 shows `pets/<id>-grown` art. Result `petGrew`.
 3. **Class cauldron**: `shop.week {id: Monday, right}` counts right answers; SQL `potion_class_cauldron(player, week)`

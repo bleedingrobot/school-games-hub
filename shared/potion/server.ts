@@ -144,7 +144,7 @@ export type TurnResult =
       /** A Dragon egg hatched this turn: the PETS index. */
       hatched?: number;
       /** A customer's order was finished this turn: which order (index in today's list) and the coins tipped. */
-      orderPaid?: { order: number; coins: number };
+      orderReady?: number;
       /** The daily gift came with this turn's right answer: school days in a row and its coins. */
       giftPaid?: { run: number; coins: number };
       /** A pet went up a level this turn: the PETS index and its new level (PET_LEVELS.length = grown). */
@@ -292,7 +292,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     shop = addCoins(shop, streakPop);
     streakBubble = null;
   }
-  let orderPaid: { order: number; coins: number } | undefined;
+  let orderReady: number | undefined;
   let giftPaid: { run: number; coins: number } | undefined;
   let petGrew: { pet: number; level: number } | undefined;
   let found: { tier: number; first: boolean; shiny?: boolean } | undefined;
@@ -460,10 +460,8 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
         if (orders && o >= 0) {
           const list = orders.list.map((x, i) => (i === o ? { ...x, done: x.done + 1 } : x));
           shop = { ...shop, owned: [...shop.owned], orders: { day: orders.day, list } };
-          if (list[o].done >= list[o].need) {
-            orderPaid = { order: o, coins: secondsPrize(shop, list[o].tip) };
-            shop = addCoins(shop, orderPaid.coins);
-          }
+          // Finished: it waits in the Workshop for the pupil to tap it and collect the tip (James, 14 Dec 2026 NZ).
+          if (list[o].done >= list[o].need) orderReady = o;
         }
         // The daily gift: the first right answer of the day; bigger for each school day in a row.
         if (shop.giftDay !== day) {
@@ -539,7 +537,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     ...(gamePaid ? { gamePaid } : {}),
     ...(hatched !== undefined ? { hatched } : {}),
     ...(streakPop ? { streakPop } : {}),
-    ...(orderPaid ? { orderPaid } : {}),
+    ...(orderReady !== undefined ? { orderReady } : {}),
     ...(giftPaid ? { giftPaid } : {}),
     ...(petGrew ? { petGrew } : {}),
     ...(cauldronPaid ? { cauldronPaid } : {}),

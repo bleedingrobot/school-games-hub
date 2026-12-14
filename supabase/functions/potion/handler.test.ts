@@ -46,18 +46,25 @@ it('marks answers on the server, gives coins only for right, unhurried ones, poi
   // The workshop (docs/plans/potion-more/PLAN.md): the day's first right answer brings the daily gift, each right answer
   // works on the first order (finished, it tips), fills this week's class cauldron.
   const extras: number[] = [];
+  const ready: number[] = [];
   const order = v.shop.orders.list[0];
   for (let i = 0; i < 10; i++) {
     wait(3);
     v = (await send('pupil-a', { type: 'act', version: v.version, answer: { slot: v.question.slot, value: rightAnswer('pupil-a') } })).body;
     if (v.giftPaid) extras.push(v.giftPaid.coins);
-    if (v.orderPaid) extras.push(v.orderPaid.coins);
+    if (v.orderReady !== undefined) ready.push(v.orderReady);
     if (i === 0) expect(v.giftPaid).toMatchObject({ run: 1 });
   }
   let left = 10;
   const finished = v.shop.orders.list.filter((o: { need: number }) => (left -= o.need) >= 0).length;
-  expect([extras.length, v.shop.orders.list[0].done, v.shop.week]).toEqual([1 + finished, order.need, { id: '2026-11-30', right: 10 }]);
-  expect(v.shop.coins).toBeCloseTo(60 + extras.reduce((a, b) => a + b, 0)); // 10 right × the smallest burst of 6, and the extras
+  expect([extras.length, ready.length, v.shop.orders.list[0].done, v.shop.week]).toEqual([1, finished, order.need, { id: '2026-11-30', right: 10 }]);
+  expect(v.shop.coins).toBeCloseTo(60 + extras[0]); // 10 right × the smallest burst of 6, and the gift: finished orders wait to be tapped
+  // Tapping a finished order collects its tip, once; one not finished can't be collected.
+  const before = v.shop.coins;
+  v = (await send('pupil-a', { type: 'act', version: v.version, actions: [{ collect: 0 }, { collect: 0 }] })).body;
+  expect([v.done, v.shop.orders.list[0].paid, v.shop.coins - before > 100]).toEqual([1, true, true]);
+  expect((await send('pupil-a', { type: 'act', version: v.version, actions: [{ collect: 2 }] })).body.done).toBe(0);
+  extras.push(v.shop.coins - before);
   // The class cauldron: 30 a pupil, so pupil a alone (one pupil kept) fills it at 30; the prize only once it's full, once.
   expect((await send('pupil-a', { type: 'load' })).body.cauldron).toEqual({ filled: 10, goal: 30, claimed: false });
   v = (await send('pupil-a', { type: 'load' })).body;
