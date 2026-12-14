@@ -326,7 +326,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
       ...(turn.hatched !== undefined ? { hatched: turn.hatched } : {}),
       ...(turn.streakPop ? { streakPop: turn.streakPop } : {}),
       ...(turn.burstPop ? { burstPop: turn.burstPop } : {}),
-      ...(turn.orderPaid ? { orderPaid: turn.orderPaid } : {}),
+      ...(turn.orderReady !== undefined ? { orderReady: turn.orderReady } : {}),
       ...(turn.giftPaid ? { giftPaid: turn.giftPaid } : {}),
       ...(turn.petGrew ? { petGrew: turn.petGrew } : {}),
       ...(turn.cauldronPaid ? { cauldronPaid: turn.cauldronPaid } : {}),

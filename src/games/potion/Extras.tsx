@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { CAULDRON_SECONDS, CUSTOMERS, LAB_BONUS, LAB_INGREDIENTS, LAB_POTIONS, PETS, PET_LEVELS, PET_LEVEL_BONUS, SUN_FROM, SUN_UPGRADES } from '../../../shared/potion/config';
-import { coinWords, labCost, labPotion, petLevel, secondsPrize, sunGain, sunLevel, weekId, type Shop } from '../../../shared/potion/engine';
+import { coinWords, orderReady, ordersReady, labCost, labPotion, petLevel, secondsPrize, sunGain, sunLevel, weekId, type Shop } from '../../../shared/potion/engine';
 import { nzDate } from '../../../shared/kit/dayArc';
 import type { CauldronView } from '../../../shared/potion/handle';
 import { customerArt, grownPetArt, petArt, potionArt, sunArt, uiArt } from './art';
@@ -18,6 +18,8 @@ export interface ExtrasProps {
   onMix: (a: number, b: number) => void;
   onSun: (id: string) => void;
   onClaim: () => void;
+  /** A finished order's tip collected (its index in today's list). */
+  onCollect: (i: number) => void;
   onClose: () => void;
 }
 
@@ -29,8 +31,9 @@ function Pic({ src, emoji, size, alt = '' }: { src?: string; emoji: string; size
 
 /** Orders still to finish today (for the dot on the button). */
 export const ordersLeft = (shop: Shop): number => (shop.orders?.list ?? []).filter((o) => o.done < o.need).length;
+export { ordersReady };
 
-export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onClose }: ExtrasProps) {
+export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, onClose }: ExtrasProps) {
   const [tab, setTab] = useState<Tab>('orders');
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
@@ -50,12 +53,12 @@ export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onClose }: 
         <div className="ps-decorate__tabs" role="tablist" aria-label="Workshop">
           {tabs.map(([id, words]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} className="ps-tab" onClick={() => setTab(id)}>
-              {words}{id === 'orders' && ordersLeft(shop) > 0 && <span className="ps-dot" aria-hidden="true" />}
+              {words}{id === 'orders' && ordersReady(shop) > 0 && <span className="ps-dot" aria-hidden="true" />}
               {id === 'cauldron' && cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal && <span className="ps-dot" aria-hidden="true" />}
             </button>
           ))}
         </div>
-        {tab === 'orders' && <Orders shop={shop} />}
+        {tab === 'orders' && <Orders shop={shop} onCollect={onCollect} />}
         {tab === 'pets' && <Pets shop={shop} />}
         {tab === 'lab' && <Lab shop={shop} onMix={onMix} />}
         {tab === 'cauldron' && <Cauldron shop={shop} cauldron={cauldron} onClaim={onClaim} />}
@@ -65,23 +68,30 @@ export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onClose }: 
   );
 }
 
-function Orders({ shop }: { shop: Shop }) {
+function Orders({ shop, onCollect }: { shop: Shop; onCollect: (i: number) => void }) {
   const list = shop.orders?.list ?? [];
   return (
     <>
-      <p className="ps-decorate__note">Three customers come in each day. Every right answer works on the first order. Finish one and the customer pays a tip. Special customers tip three times as much!</p>
+      <p className="ps-decorate__note">Three customers come in each day. Every right answer works on the first order. Finish one, then tap it here to collect the customer’s tip. Special customers tip three times as much!</p>
       <ul className="ps-decorate__grid ps-xorders">
         {list.map((o, i) => {
           const c = CUSTOMERS[o.who];
           const p = LAB_POTIONS[o.potion];
           const done = o.done >= o.need;
+          const ready = orderReady(o);
           return (
-            <li key={i} className="ps-dcard ps-xorder" data-owned={done || undefined} data-special={c.special || undefined}>
+            <li key={i} className="ps-dcard ps-xorder" data-owned={o.paid || undefined} data-ready={ready || undefined} data-special={c.special || undefined}>
               <Pic src={customerArt(c.id)} emoji={c.emoji} size={72} />
               <b className="ps-dcard__name">{c.name}</b>
               <small>wants a {p.name.toLowerCase()}</small>
               <span className="ps-xbar" aria-hidden="true"><span style={{ width: `${(o.done / o.need) * 100}%` }} /></span>
-              <small>{done ? 'Done! Tip paid 🪙' : `${o.done} of ${o.need} right answers`}</small>
+              {ready ? (
+                <button type="button" className="ps-btn ps-btn--buy ps-btn--small ps-xorder__collect" onClick={() => onCollect(i)}>
+                  🪙 Collect {coinWords(secondsPrize(shop, o.tip))} coins
+                </button>
+              ) : (
+                <small>{o.paid ? 'Tip collected 🪙' : `${o.done} of ${o.need} right answers`}</small>
+              )}
               {!done && <small>Tip: {coinWords(secondsPrize(shop, o.tip))} coins{c.special ? ' ⭐' : ''}</small>}
             </li>
           );

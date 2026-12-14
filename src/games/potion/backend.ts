@@ -35,7 +35,7 @@ export interface ActReply extends ShopView {
   /** A bubble burst: how many bubbles it popped, and the rare ones it caught. */
   burstPop?: { popped: number; rares: { tier: number; first: boolean; shiny?: boolean }[] };
   /** A customer's order was finished: which and its tip. */
-  orderPaid?: { order: number; coins: number };
+  orderReady?: number;
   /** The daily gift: school days in a row and its coins. */
   giftPaid?: { run: number; coins: number };
   /** A pet went up a level (PETS index, new level). */

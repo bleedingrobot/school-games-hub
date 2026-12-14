@@ -70,7 +70,7 @@ import { PotionError, type ActReply, type BubblePop, type PotionBackend, type Sh
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
 import { GameBox } from './Games';
-import { ExtrasPanel, ordersLeft } from './Extras';
+import { ExtrasPanel, ordersReady } from './Extras';
 import type { CauldronView } from '../../../shared/potion/handle';
 import { HubButtons } from './HubButtons';
 import { LANTERN, TOWER, useLooks } from './looks';
@@ -439,6 +439,19 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     playSound('win');
     setToast(`☀️ ${SUN_UPGRADES.find((u) => u.id === id)!.name} level ${sunLevel(shop, id) + 1}!`);
   };
+  /** A finished order tapped: its tip is collected (James, 14 Dec 2026 NZ). */
+  const collectTip = (i: number) => {
+    if (!shop) return;
+    const o = shop.orders?.list[i];
+    const after = applyActions(shop, [{ collect: i }]);
+    if (!o || !after.done) return;
+    const coins = after.shop.coins - shop.coins;
+    buy({ collect: i });
+    pendingBurst.current += coins;
+    showBurst();
+    playSound('win');
+    setToast(`🧾 ${CUSTOMERS[o.who].name} tipped you ${coinWords(coins)} coins!`);
+  };
   /** The class cauldron is full: take its prize (the server checks the class's count). */
   const claimCauldron = () => {
     send(undefined, false, { cauldron: true }).then((r) => {
@@ -476,13 +489,13 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       // Workshop news (docs/plans/potion-more/PLAN.md): the daily gift, a finished order, a pet growing up.
       const news: string[] = [];
       if (r.giftPaid) news.push(`🎁 Daily gift: +${coinWords(r.giftPaid.coins)} coins${r.giftPaid.run > 1 ? ` (${r.giftPaid.run} days in a row!)` : ''}`);
-      const order = r.orderPaid && r.shop.orders?.list[r.orderPaid.order];
-      if (r.orderPaid && order) news.push(`🧾 ${CUSTOMERS[order.who].name} tipped you ${coinWords(r.orderPaid.coins)} coins!`);
+      const order = r.orderReady !== undefined ? r.shop.orders?.list[r.orderReady] : undefined;
+      if (order) news.push(`🧾 ${CUSTOMERS[order.who].name}'s order is ready! Open the Workshop to collect your tip.`);
       if (r.petGrew && PETS[r.petGrew.pet]) news.push(r.petGrew.level >= PET_LEVELS.length ? `🌟 Your ${PETS[r.petGrew.pet].name} is fully grown!` : `🐾 Your ${PETS[r.petGrew.pet].name} grew to level ${r.petGrew.level}!`);
       if (news.length) setToast(news.join(' '));
       if (m.correct && !m.quick) {
-        playSound(m.wizard || r.orderPaid || r.petGrew ? 'win' : 'item');
-        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0) + (m.lucky ?? 0) + (m.fast ?? 0) + (r.giftPaid?.coins ?? 0) + (r.orderPaid?.coins ?? 0);
+        playSound(m.wizard || order || r.petGrew ? 'win' : 'item');
+        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0) + (m.lucky ?? 0) + (m.fast ?? 0) + (r.giftPaid?.coins ?? 0);
         if (m.rare) playSound('win');
       }
       const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && (m.rares ?? 0) > 1 ? ` and +${coinWords(m.rare)} from ${m.rares} rare bubbles!` : m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '') + (m.lucky ? ` 🍀 Lucky: +${coinWords(m.lucky)} more!` : '') + (m.fast ? ` 👆 Fast fingers: +${coinWords(m.fast)} for ${m.fastBubbles} bubble${m.fastBubbles === 1 ? '' : 's'}!` : '');
@@ -886,7 +899,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
 
       <header className="ps-top">
         <HubButtons />
-        <h1 className="ps-title">Potion Shop</h1>
+        <h1 className="ps-title">Potion Shop <span className="ps-level" title="Your shop level: it goes up each time you open a new shop">Shop {shop.shops + 1}</span></h1>
         {shop.stones > 0 && (
           <button type="button" className="ps-btn ps-btn--glass ps-btn--decor" onClick={() => setDecorating(true)} aria-label={`Decorate: ${stonesToSpend(shop)} moonstones to spend`}>
             <MoonstoneArt size={20} /> <span className="ps-btn__word">Decorate</span>{canDecorate(shop) && <span className="ps-dot" aria-hidden="true" />}
@@ -895,8 +908,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <button type="button" className="ps-btn ps-btn--glass ps-btn--book" onClick={() => setBookOpen(true)} aria-label={`Bubble Book: ${bookCount(shop)} of ${RARE_BUBBLES.length} rare bubbles found`}>
           <span aria-hidden="true">📖</span> <span className="ps-btn__word">Bubble Book</span> <small>{bookCount(shop)}/{RARE_BUBBLES.length}</small>
         </button>
-        <button type="button" className="ps-btn ps-btn--glass ps-btn--extras" onClick={() => setExtrasOpen(true)} aria-label={`Workshop: ${ordersLeft(shop)} orders to finish today`}>
-          <span aria-hidden="true">🧾</span> <span className="ps-btn__word">Workshop</span>{(ordersLeft(shop) > 0 || (cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal)) && <span className="ps-dot" aria-hidden="true" />}
+        <button type="button" className="ps-btn ps-btn--glass ps-btn--extras" data-ready={ordersReady(shop) > 0 || undefined} onClick={() => setExtrasOpen(true)} aria-label={ordersReady(shop) > 0 ? `Workshop: ${ordersReady(shop)} order${ordersReady(shop) === 1 ? '' : 's'} ready to collect` : 'Workshop'}>
+          <span aria-hidden="true">🧾</span> <span className="ps-btn__word">Workshop</span>{(ordersReady(shop) > 0 || (cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal)) && <span className="ps-dot" aria-hidden="true" />}
+          {ordersReady(shop) > 0 && <span className="ps-btn__ready">Order ready!</span>}
         </button>
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
       </header>
@@ -1045,7 +1059,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       )}
 
       {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
-      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onClose={() => setExtrasOpen(false)} />}
+      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={() => setExtrasOpen(false)} />}
       {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} />}
 
       {decorating && (

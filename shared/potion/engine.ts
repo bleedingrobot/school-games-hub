@@ -174,7 +174,7 @@ export interface Shop {
   rushFrom: number;
   rushUntil: number;
   /** Today's customer orders (CUSTOMERS index, right answers needed and done, seconds tipped); paid ones stay, done. */
-  orders: { day: string; list: { who: number; potion: number; need: number; done: number; tip: number }[] } | null;
+  orders: { day: string; list: { who: number; potion: number; need: number; done: number; tip: number; paid: boolean }[] } | null;
   /** Right answers each pet has had since it hatched (PETS order): its level comes from PET_LEVELS. Kept for good. */
   petXp: number[];
   /** Potion lab: 1 for each LAB_POTIONS potion found. Kept for good. */
@@ -257,7 +257,9 @@ function ordersOf(raw: unknown): Shop['orders'] {
   const list = o.list.slice(0, ORDERS_PER_DAY).map((x) => {
     const e = (x ?? {}) as Record<string, unknown>;
     const need = Math.max(1, whole(e.need, ORDER_NEED[1]));
-    return { who: whole(e.who, CUSTOMERS.length - 1), potion: whole(e.potion, LAB_POTIONS.length - 1), need, done: Math.min(need, whole(e.done, need)), tip: whole(e.tip, 100_000) };
+    const done = Math.min(need, whole(e.done, need));
+    // Older saves paid the tip as soon as an order was done.
+    return { who: whole(e.who, CUSTOMERS.length - 1), potion: whole(e.potion, LAB_POTIONS.length - 1), need, done, tip: whole(e.tip, 100_000), paid: typeof e.paid === 'boolean' ? e.paid && done >= need : done >= need };
   });
   return { day: o.day as string, list };
 }
@@ -639,9 +641,21 @@ export function dayOrders(seed: string, day: string): NonNullable<Shop['orders']
     const who = pool[Math.floor(drawFrom(`${seed}:order:${day}:${i}:who`) * pool.length)].j;
     const need = ORDER_NEED[0] + Math.floor(drawFrom(`${seed}:order:${day}:${i}:need`) * (ORDER_NEED[1] - ORDER_NEED[0] + 1));
     const potion = Math.floor(drawFrom(`${seed}:order:${day}:${i}:potion`) * LAB_POTIONS.length);
-    return { who, potion, need, done: 0, tip: need * ORDER_TIP_SECONDS * (special ? SPECIAL_TIP_TIMES : 1) };
+    return { who, potion, need, done: 0, tip: need * ORDER_TIP_SECONDS * (special ? SPECIAL_TIP_TIMES : 1), paid: false };
   });
   return { day, list };
+}
+
+/** A finished order waiting for its tip to be collected (James, 14 Dec 2026 NZ: the pupil taps it). */
+export const orderReady = (o: { need: number; done: number; paid: boolean }): boolean => o.done >= o.need && !o.paid;
+/** Orders finished and not yet collected. */
+export const ordersReady = (shop: Pick<Shop, 'orders'>): number => (shop.orders?.list ?? []).filter(orderReady).length;
+/** Collects a finished order's tip: its seconds of full speed, as coins. Null if it isn't ready. */
+export function collectOrder(shop: Shop, i: number): Shop | null {
+  const o = shop.orders?.list[i];
+  if (!shop.orders || !o || !orderReady(o)) return null;
+  const paid = addCoins(shop, secondsPrize(shop, o.tip));
+  return { ...paid, orders: { day: shop.orders.day, list: shop.orders.list.map((x, j) => (j === i ? { ...x, paid: true } : x)) } };
 }
 
 /** The school day before `day` (Friday for a Monday or weekend day), as YYYY-MM-DD. */
@@ -752,7 +766,8 @@ export type ShopAction =
   | { crystal: number }
   | { spell: string }
   | { mix: [number, number] }
-  | { sun: string };
+  | { sun: string }
+  | { collect: number };
 
 /** At most this many actions travel with one request. */
 export const MAX_ACTIONS = 60;
@@ -774,6 +789,7 @@ export function parseActions(raw: unknown): ShopAction[] | null {
     else if (typeof r.spell === 'string' && SPELL_IDS.has(r.spell)) out.push({ spell: r.spell });
     else if (Array.isArray(r.mix) && r.mix.length === 2 && r.mix.every((x) => Number.isInteger(x) && x >= 0 && x < 6)) out.push({ mix: [r.mix[0] as number, r.mix[1] as number] });
     else if (typeof r.sun === 'string' && SUN_UPGRADES.some((u) => u.id === r.sun)) out.push({ sun: r.sun });
+    else if (Number.isInteger(r.collect) && (r.collect as number) >= 0 && (r.collect as number) < ORDERS_PER_DAY) out.push({ collect: r.collect as number });
     else if (Number.isInteger(r.recipe) && (r.recipe as number) >= 0 && (r.recipe as number) < MAKERS.length) out.push({ recipe: r.recipe as number });
     else if (Number.isInteger(r.crystal) && (r.crystal as number) >= 0 && (r.crystal as number) < MAKERS.length) out.push({ crystal: r.crystal as number });
     else if (Number.isInteger(r.buy) && Number.isInteger(r.n) && (r.n as number) >= 1 && (r.n as number) <= MAX_OWNED) {
@@ -796,6 +812,7 @@ export function applyAction(shop: Shop, action: ShopAction): Shop | null {
   if ('spell' in action) return buySpell(shop, action.spell);
   if ('mix' in action) return mixPotion(shop, action.mix[0], action.mix[1]);
   if ('sun' in action) return buySun(shop, action.sun);
+  if ('collect' in action) return collectOrder(shop, action.collect);
   return buyMakers(shop, action.buy, action.n);
 }
 
