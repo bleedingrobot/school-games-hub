@@ -70,6 +70,11 @@ export const QUICK_BREWS: readonly { cost: number; seconds: number }[] = [
   { cost: 5_000_000_000_000, seconds: 90 },
   { cost: 500_000_000_000_000, seconds: 120 },
   { cost: 50_000_000_000_000_000, seconds: 180 },
+  // Even later ranks (James, 14 Dec 2026 NZ: his Quick brew was maxed), ×100 each.
+  { cost: 5e18, seconds: 240 },
+  { cost: 5e20, seconds: 300 },
+  { cost: 5e22, seconds: 420 },
+  { cost: 5e24, seconds: 600 },
 ];
 
 /** A right answer gives the shop this many seconds of magic (full speed) ... */
@@ -480,6 +485,8 @@ export const CUSTOMERS: readonly { id: string; name: string; emoji: string; spec
   { id: 'dragonrider', name: 'Ivy the dragon rider', emoji: '🐉', special: true },
 ];
 export const ORDERS_PER_DAY = 3;
+/** With Busy day (a sunstone spell) one more. */
+export const ORDERS_MAX = 4;
 /** Right answers an order needs (from, to). */
 export const ORDER_NEED = [4, 10] as const;
 /** Seconds of full speed tipped for each right answer an order needed; special customers tip SPECIAL_TIP_TIMES as much. */
@@ -533,7 +540,38 @@ export const SUN_UPGRADES: readonly { id: string; name: string; emoji: string; e
   { id: 'sunfire', name: 'Sun fire', emoji: '🔥', each: 'Every maker 10% faster', costs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
   { id: 'suncoin', name: 'Sun gold', emoji: '🪙', each: 'Every prize 10% bigger', costs: [2, 3, 4, 5, 6] },
   { id: 'sunmagic', name: 'Sun glass', emoji: '⏳', each: 'Hold 1 more minute of magic', costs: [1, 2, 3, 4, 5] },
+  // Sunstone spells (James, 14 Dec 2026 NZ: "i like them all", then "i love them" for 10 more). Only ever add to the end.
+  { id: 'headstart', name: 'Head start', emoji: '🚀', each: 'Each new shop opens with 10, then 25, then 50 of the first five makers', costs: [3, 6, 10] },
+  { id: 'golden', name: 'Golden hour', emoji: '🌅', each: 'Once a day, tap for 10 minutes of everything ×3', costs: [8] },
+  { id: 'twins', name: 'Twin bubbles', emoji: '👯', each: 'About 1 rare bubble in 4 comes as a pair: two finds, two prizes', costs: [12] },
+  { id: 'sunmemory', name: 'Sun memory', emoji: '📜', each: 'Your Recipes stay when you open a new shop', costs: [15] },
+  { id: 'nightshift', name: 'Night shift', emoji: '🌙', each: 'While you’re away your shop sells at 5% (not 1%) for up to 12 hours', costs: [6] },
+  { id: 'busyday', name: 'Busy day', emoji: '🛎️', each: 'A 4th customer every day, and every tip 50% bigger', costs: [5] },
+  { id: 'sunshower', name: 'Sun shower', emoji: '🌦️', each: 'Every 10th right answer rains 10 bursts of coins', costs: [6] },
+  { id: 'dawn', name: 'Dawn bubble', emoji: '🌄', each: 'The first bubble you pop each day is a rare one (1 in 100 or rarer)', costs: [8] },
+  { id: 'phoenixpurse', name: 'Phoenix purse', emoji: '👛', each: 'Opening a new shop keeps 10% of your coins', costs: [10] },
+  { id: 'crystalglow', name: 'Crystal glow', emoji: '🔆', each: 'Crystals unlock at half as many makers (50, 100, 150, 200, 250)', costs: [12] },
+  { id: 'classhero', name: 'Class hero', emoji: '🦸', each: 'Your class cauldron prize is doubled', costs: [4] },
+  { id: 'labgenius', name: 'Lab genius', emoji: '🧑‍🔬', each: 'Lab mixes cost half, and each potion found makes your shop 3% faster (not 2%)', costs: [6] },
+  { id: 'petwhisperer', name: 'Pet whisperer', emoji: '🐾', each: 'Your pets grow twice as fast', costs: [5] },
+  { id: 'wizardfriend', name: 'Wizard friend', emoji: '🧙', each: 'The wizard visits twice as often', costs: [8] },
+  { id: 'moonmagnet', name: 'Moon magnet', emoji: '🧲', each: 'Each new shop gives 25% more moonstones to spend', costs: [10] },
+  { id: 'rushmagnet', name: 'Rush magnet', emoji: '⚡', each: 'Rush bubbles come twice as often', costs: [8] },
 ];
+/** Sunstone spells' numbers. */
+export const HEADSTART = [0, 10, 25, 50];
+export const HEADSTART_KINDS = 5;
+export const GOLDEN_SECONDS = 10 * 60;
+export const TWIN_ODDS = 4;
+export const NIGHT_SPEED = 0.05;
+export const NIGHT_CAP = 12 * 3600;
+export const BUSY_TIP = 1.5;
+export const SHOWER_EVERY = 10;
+export const SHOWER_BURSTS = 10;
+export const DAWN_FROM_ODDS = 100;
+export const PHOENIX_KEEP = 0.1;
+export const LAB_GENIUS_BONUS = 0.03;
+export const MOON_MAGNET = 0.25;
 export const SUNFIRE_EACH = 0.1;
 export const SUNCOIN_EACH = 0.1;
 export const SUNMAGIC_SECONDS = 60;

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { memoryServices, type MemoryOptions } from '../../../shared/potion/memoryServices';
 import { makeHandler } from './handler';
-import { EGG_WARMTH, SHOP_SPELLS } from '../../../shared/potion/config';
+import { EGG_WARMTH, RARE_BUBBLES, SHOP_SPELLS, SUN_UPGRADES } from '../../../shared/potion/config';
 import { crazyChance, gamePrize, parseShop, specialAt, type Special } from '../../../shared/potion/engine';
 
 // Potion Shop's server tests: the fairness ones (the rules have their own in shared/potion).
@@ -281,6 +281,26 @@ it('does buys in order and refuses what it can’t afford, keeps the shop workin
     s = (await send('pupil-s', { type: 'act', version: s.version, answer: { slot: s.question.slot, value: rightAnswer('pupil-s') } })).body;
   }
   expect([s.hatched, s.shop.pets[0], s.shop.egg]).toEqual([0, 1, null]);
+  // Sunstone spells on the server: Golden hour once a day, the Dawn bubble on the day's first pop, Sun shower every 10th right.
+  (data.players['pupil-s'].row.shop as { sun: number[] }).sun = SUN_UPGRADES.map((u) => (['golden', 'dawn', 'sunshower'].includes(u.id) ? 1 : 0));
+  wait(3);
+  s = (await send('pupil-s', { type: 'load' })).body;
+  wait(3);
+  s = (await send('pupil-s', { type: 'act', version: s.version, golden: true })).body;
+  wait(3);
+  expect([s.goldenPop >= 600, (await send('pupil-s', { type: 'act', version: s.version, golden: true })).body.goldenPop]).toEqual([true, undefined]);
+  wait(3);
+  s = (await send('pupil-s', { type: 'load' })).body;
+  wait(3);
+  s = (await send('pupil-s', { type: 'act', version: s.version, open: true })).body;
+  expect([RARE_BUBBLES[s.found.tier].odds >= 100, s.rare, s.shop.dawnDay]).toEqual([true, s.found.tier, s.shop.goldenDay]);
+  let showers = 0;
+  for (let i = 0; i < 10; i++) {
+    wait(3);
+    s = (await send('pupil-s', { type: 'act', version: s.version, answer: { slot: s.question.slot, value: rightAnswer('pupil-s') } })).body;
+    if (s.marked.shower) showers++;
+  }
+  expect(showers).toBe(1);
 });
 
 it('is off when the teacher has it off', async () => {

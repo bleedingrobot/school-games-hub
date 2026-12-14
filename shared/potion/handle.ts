@@ -155,7 +155,7 @@ export function parseSaved(raw: unknown, version: number, at: number): Saved {
     crazy: spellsOf(r.crazy),
     crazyTaken: Number.isInteger(r.crazyTaken) ? (r.crazyTaken as number) : -1,
     rare: rareOf(r.rare),
-    rareQueue: (Array.isArray(r.rareQueue) ? r.rareQueue : []).map((q) => rareOf({ ...(q as object), slot: 0 })).filter((q): q is NonNullable<Saved['rare']> => !!q).map(({ tier, shiny }) => ({ tier, ...(shiny ? { shiny: true } : {}) })).slice(0, 40),
+    rareQueue: (Array.isArray(r.rareQueue) ? r.rareQueue : []).map((q) => rareOf({ ...(q as object), slot: 0 })).filter((q): q is NonNullable<Saved['rare']> => !!q).map(({ tier, shiny, twin }) => ({ tier, ...(shiny ? { shiny: true } : {}), ...(twin ? { twin: true } : {}) })).slice(0, 40),
     luckyTaken: Number.isInteger(r.luckyTaken) ? (r.luckyTaken as number) : -1,
     rushTaken: Number.isInteger(r.rushTaken) ? (r.rushTaken as number) : -1,
     fastTaken: Number.isInteger(r.fastTaken) ? (r.fastTaken as number) : -1,
@@ -201,9 +201,9 @@ function streakOf(raw: unknown): Saved['streakBubble'] {
 
 /** A saved rare bubble, read safely. */
 function rareOf(raw: unknown): Saved['rare'] {
-  const r = raw as { tier?: unknown; slot?: unknown; shiny?: unknown } | null | undefined;
+  const r = raw as { tier?: unknown; slot?: unknown; shiny?: unknown; twin?: unknown } | null | undefined;
   if (!r || typeof r !== 'object' || !Number.isInteger(r.tier) || !ALL_BUBBLES[r.tier as number] || !Number.isInteger(r.slot)) return null;
-  return { tier: r.tier as number, slot: r.slot as number, ...(r.shiny === true ? { shiny: true } : {}) };
+  return { tier: r.tier as number, slot: r.slot as number, ...(r.shiny === true ? { shiny: true } : {}), ...(r.twin === true ? { twin: true } : {}) };
 }
 
 /** The saved row without its version (what goes in the jsonb column). */
@@ -236,7 +236,7 @@ const gameView = (saved: Saved, version: number, now: number, gnow: number): Sho
   rare: saved.rare && saved.rare.slot === saved.slot ? saved.rare.tier : null,
   rareShiny: !!saved.rare && saved.rare.slot === saved.slot && saved.rare.shiny === true,
   luckies: specialSchedule(saved.rareSeed, 'lucky', gnow, gnow + RARE_AHEAD * 1000, saved.luckyTaken, chanceCharm(saved.shop, 'lucky')),
-  rushes: specialSchedule(saved.rareSeed, 'rush', gnow, gnow + RARE_AHEAD * 1000, saved.rushTaken),
+  rushes: specialSchedule(saved.rareSeed, 'rush', gnow, gnow + RARE_AHEAD * 1000, saved.rushTaken, specialBoost(saved.shop, 'rush')),
   games: Object.fromEntries(GAME_BUBBLES.map((g) => [g.id, specialSchedule(saved.rareSeed, g.id, gnow, gnow + RARE_AHEAD * 1000, saved.gamesTaken[g.id] ?? -1, specialBoost(saved.shop, g.id))])),
   game: saved.game && saved.game.until >= now ? saved.game.kind : null,
   fasts: specialSchedule(saved.rareSeed, 'fast', gnow, gnow + RARE_AHEAD * 1000, saved.fastTaken),
@@ -303,7 +303,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
     const cauldronNow = claimAsked ? await cauldronOf(services, player, had.shop, nzDate(new Date(now))) : null;
     const cauldron = !!cauldronNow && !cauldronNow.claimed && cauldronNow.filled >= cauldronNow.goal;
 
-    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined, open: body.open === true && answer === undefined, rareAt: body.open === true && answer === undefined && Number.isFinite(body.rareAt) ? (body.rareAt as number) : undefined, close: body.close === true && answer === undefined, crazyAt: numberOr(body.crazyAt, answer), luckyAt: numberOr(body.luckyAt, answer), rushAt: numberOr(body.rushAt, answer), fastAt: numberOr(body.fastAt, answer), catchAt: numberOr(body.catchAt, answer), fastBubbles: body.open === true ? numberOr(body.fastBubbles, answer) : undefined, gameAt: gameOfBody(body.gameAt, answer), gameEnd: scoreOfBody(body.gameEnd, answer), streakAt: numberOr(body.streakAt, answer), burst: body.burst === true && answer === undefined, call: body.call === true && answer === undefined, cauldron }, now, nzDate(new Date(now)));
+    const turn = takeTurn(had, { actions, answer, wizard: body.wizard === true && answer !== undefined, open: body.open === true && answer === undefined, rareAt: body.open === true && answer === undefined && Number.isFinite(body.rareAt) ? (body.rareAt as number) : undefined, close: body.close === true && answer === undefined, crazyAt: numberOr(body.crazyAt, answer), luckyAt: numberOr(body.luckyAt, answer), rushAt: numberOr(body.rushAt, answer), fastAt: numberOr(body.fastAt, answer), catchAt: numberOr(body.catchAt, answer), fastBubbles: body.open === true ? numberOr(body.fastBubbles, answer) : undefined, gameAt: gameOfBody(body.gameAt, answer), gameEnd: scoreOfBody(body.gameEnd, answer), streakAt: numberOr(body.streakAt, answer), burst: body.burst === true && answer === undefined, call: body.call === true && answer === undefined, cauldron, golden: body.golden === true && answer === undefined }, now, nzDate(new Date(now)));
     if (!turn.ok && turn.why === 'day-full') return { status: 429, body: { error: 'That’s 100 right answers today, the most for one day. Your shop keeps selling: come back tomorrow!', code: 'day-full' } };
     if (!turn.ok) return { status: 409, body: { error: 'That question has already been answered. Here is the next one.', code: 'moved' } };
     let next: Saved = { ...had, ...turn.kept };
@@ -315,7 +315,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
     }
     const r = await saveAndView(next, {
       done: turn.done,
-      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick, ...(turn.marked.wizard !== undefined ? { wizard: turn.marked.wizard } : {}), ...(turn.marked.rare !== undefined ? { rare: turn.marked.rare } : {}), ...(turn.marked.rares !== undefined ? { rares: turn.marked.rares } : {}), ...(turn.marked.lucky !== undefined ? { lucky: turn.marked.lucky } : {}), ...(turn.marked.fast !== undefined ? { fast: turn.marked.fast, fastBubbles: turn.marked.fastBubbles } : {}) } } : {}),
+      ...(turn.marked ? { marked: { correct: turn.marked.correct, answer: turn.marked.answer, quick: turn.marked.quick, ...(turn.marked.wizard !== undefined ? { wizard: turn.marked.wizard } : {}), ...(turn.marked.rare !== undefined ? { rare: turn.marked.rare } : {}), ...(turn.marked.rares !== undefined ? { rares: turn.marked.rares } : {}), ...(turn.marked.lucky !== undefined ? { lucky: turn.marked.lucky } : {}), ...(turn.marked.fast !== undefined ? { fast: turn.marked.fast, fastBubbles: turn.marked.fastBubbles } : {}), ...(turn.marked.shower !== undefined ? { shower: turn.marked.shower } : {}) } } : {}),
       ...(turn.found ? { found: turn.found } : {}),
       ...(turn.crazy ? { crazyPop: turn.crazy } : {}),
       ...(turn.luckyPop ? { luckyPop: turn.luckyPop } : {}),
@@ -330,6 +330,8 @@ export async function handlePotion(services: PotionServices, player: string, bod
       ...(turn.giftPaid ? { giftPaid: turn.giftPaid } : {}),
       ...(turn.petGrew ? { petGrew: turn.petGrew } : {}),
       ...(turn.cauldronPaid ? { cauldronPaid: turn.cauldronPaid } : {}),
+      ...(turn.goldenPop ? { goldenPop: turn.goldenPop } : {}),
+      ...(turn.twin ? { twin: true } : {}),
       ...(cauldronNow ? { cauldron: { ...cauldronNow, claimed: cauldronNow.claimed || !!turn.cauldronPaid } } : {}),
     });
     if (r === 'moved') return moved();

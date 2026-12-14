@@ -5,8 +5,8 @@
  * themselves come from the server.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { MAKERS, SLOW_SPEED } from '../../../shared/potion/config';
-import { coinWords, kindSpeed, type Shop } from '../../../shared/potion/engine';
+import { MAKERS } from '../../../shared/potion/config';
+import { coinWords, kindSpeed, slowSpeed, type Shop } from '../../../shared/potion/engine';
 
 export interface Floater {
   id: number;
@@ -67,7 +67,7 @@ export function useFloaters(shop: Shop | null, paused: boolean, stopped = false)
     const t = window.setInterval(() => {
       const s = shopRef.current;
       if (!s || document.hidden) return;
-      const factor = s.magic > 0 ? 1 : stoppedRef.current ? 0 : SLOW_SPEED;
+      const factor = s.magic > 0 ? 1 : stoppedRef.current ? 0 : slowSpeed(s);
       const owned = MAKERS.map((_, i) => i).filter((i) => s.owned[i] > 0);
       const out: Omit<Floater, 'id'>[] = [];
       owned.forEach((kind) => {

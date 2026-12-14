@@ -13,7 +13,7 @@ export type { ShopView };
 export interface ActReply extends ShopView {
   done: number;
   /** `wizard`: the wizard's prize in coins (0 for a miss) when the answer was his challenge. */
-  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number; rare?: number; rares?: number; lucky?: number; fast?: number; fastBubbles?: number };
+  marked?: { correct: boolean; answer: number; quick: boolean; wizard?: number; rare?: number; rares?: number; lucky?: number; fast?: number; fastBubbles?: number; shower?: number };
   /** A rare bubble popped this turn went in the Bubble Book (`first`: the first of its kind; `shiny`: a shiny one). */
   found?: { tier: number; first: boolean; shiny?: boolean };
   /** A crazy bubble was popped: bubbles now come this many times as often. */
@@ -42,6 +42,10 @@ export interface ActReply extends ShopView {
   petGrew?: { pet: number; level: number };
   /** The class cauldron's prize was taken: its coins. */
   cauldronPaid?: number;
+  /** Golden hour started: seconds of ×3. */
+  goldenPop?: number;
+  /** The rare bubble popped came as a pair (Twin bubbles). */
+  twin?: boolean;
   /** The class cauldron, when the server looked at it (load and taking its prize). */
   cauldron?: CauldronView | null;
 }
@@ -53,7 +57,7 @@ export interface LoadReply extends ShopView {
 }
 
 /** A bubble popped with no question (crazy, lucky, rush or the streak bubble): which, and when it floated up (ms). */
-export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { fastAt: number } | { catchAt: number } | { fastBubbles: number } | { gameAt: { kind: GameBubble['id']; at: number } } | { gameEnd: { kind: GameBubble['id']; score: number } } | { close: true } | { burst: true } | { call: true } | { cauldron: true };
+export type BubblePop = { crazyAt: number } | { luckyAt: number } | { rushAt: number } | { streakAt: number } | { fastAt: number } | { catchAt: number } | { fastBubbles: number } | { gameAt: { kind: GameBubble['id']; at: number } } | { gameEnd: { kind: GameBubble['id']; score: number } } | { close: true } | { burst: true } | { call: true } | { cauldron: true } | { golden: true };
 
 export interface PotionBackend {
   load(): Promise<LoadReply>;

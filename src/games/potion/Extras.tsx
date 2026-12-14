@@ -3,14 +3,15 @@
  * pets growing up, the potion lab, the class cauldron and (from shop SUN_FROM) sunstone upgrades. Every rule is in
  * shared/potion/engine.ts; this only shows them and sends what the pupil picks.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CAULDRON_SECONDS, CUSTOMERS, LAB_BONUS, LAB_INGREDIENTS, LAB_POTIONS, PETS, PET_LEVELS, PET_LEVEL_BONUS, SUN_FROM, SUN_UPGRADES } from '../../../shared/potion/config';
 import { coinWords, orderReady, ordersReady, labCost, labPotion, petLevel, secondsPrize, sunGain, sunLevel, weekId, type Shop } from '../../../shared/potion/engine';
 import { nzDate } from '../../../shared/kit/dayArc';
 import type { CauldronView } from '../../../shared/potion/handle';
 import { customerArt, grownPetArt, petArt, potionArt, sunArt, uiArt } from './art';
 
-type Tab = 'orders' | 'pets' | 'lab' | 'cauldron' | 'sun';
+export type WorkshopTab = 'orders' | 'decorate' | 'pets' | 'lab' | 'cauldron' | 'sun';
+type Tab = WorkshopTab;
 
 export interface ExtrasProps {
   shop: Shop;
@@ -21,6 +22,11 @@ export interface ExtrasProps {
   /** A finished order's tip collected (its index in today's list). */
   onCollect: (i: number) => void;
   onClose: () => void;
+  /** The Decorate panel (decorations, shop fronts, spells), shown as the Decorate tab. */
+  decorate: ReactNode;
+  /** A dot on the Decorate tab: something can be bought. */
+  decorateDot: boolean;
+  initialTab?: WorkshopTab;
 }
 
 /** A painting if there is one, else the emoji. */
@@ -33,8 +39,8 @@ function Pic({ src, emoji, size, alt = '' }: { src?: string; emoji: string; size
 export const ordersLeft = (shop: Shop): number => (shop.orders?.list ?? []).filter((o) => o.done < o.need).length;
 export { ordersReady };
 
-export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, onClose }: ExtrasProps) {
-  const [tab, setTab] = useState<Tab>('orders');
+export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, onClose, decorate, decorateDot, initialTab = 'orders' }: ExtrasProps) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
   useEffect(() => {
@@ -42,7 +48,7 @@ export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, 
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [onClose]);
-  const tabs: [Tab, string][] = [['orders', '🧾 Orders'], ['pets', '🐾 Pets'], ['lab', '⚗️ Lab'], ['cauldron', '🫕 Class cauldron'], ['sun', '☀️ Sunstones']];
+  const tabs: [Tab, string][] = [['orders', '🧾 Orders'], ['decorate', '🌙 Decorate'], ['pets', '🐾 Pets'], ['lab', '⚗️ Lab'], ['cauldron', '🫕 Class cauldron'], ['sun', '☀️ Sunstones']];
   return (
     <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-labelledby="ps-extras-h" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <section className="ps-decorate ps-extras">
@@ -54,11 +60,13 @@ export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, 
           {tabs.map(([id, words]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} className="ps-tab" onClick={() => setTab(id)}>
               {words}{id === 'orders' && ordersReady(shop) > 0 && <span className="ps-dot" aria-hidden="true" />}
+              {id === 'decorate' && decorateDot && <span className="ps-dot" aria-hidden="true" />}
               {id === 'cauldron' && cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal && <span className="ps-dot" aria-hidden="true" />}
             </button>
           ))}
         </div>
         {tab === 'orders' && <Orders shop={shop} onCollect={onCollect} />}
+        {tab === 'decorate' && decorate}
         {tab === 'pets' && <Pets shop={shop} />}
         {tab === 'lab' && <Lab shop={shop} onMix={onMix} />}
         {tab === 'cauldron' && <Cauldron shop={shop} cauldron={cauldron} onClaim={onClaim} />}
@@ -203,7 +211,7 @@ function Sun({ shop, onSun }: { shop: Shop; onSun: (id: string) => void }) {
         <span>
           From shop {SUN_FROM}, every new shop also brings sunstones. They buy upgrades that last for good.{' '}
           {gain > 0 ? <>Your next new shop brings <b>{gain}</b>.</> : <>You’re on shop {shop.shops + 1}: {SUN_FROM - shop.shops - 1} more new shops to go.</>}
-          {' '}<b>{left}</b> to spend.
+          {' '}You have <b>{left}</b> to spend.
         </span>
       </p>
       <ul className="ps-decorate__grid ps-decorate__grid--spells">
@@ -213,8 +221,8 @@ function Sun({ shop, onSun }: { shop: Shop; onSun: (id: string) => void }) {
           return (
             <li key={u.id} className="ps-dcard ps-scard" data-owned={level > 0 || undefined}>
               <Pic src={sunArt(u.id)} emoji={u.emoji} size={56} />
-              <b className="ps-dcard__name">{u.name} ({level}/{u.costs.length})</b>
-              <small className="ps-scard__does">{u.each} each level</small>
+              <b className="ps-dcard__name">{u.name}{u.costs.length > 1 ? ` (${level}/${u.costs.length})` : ''}</b>
+              <small className="ps-scard__does">{u.each}{['sunfire', 'suncoin', 'sunmagic'].includes(u.id) ? ' each level' : ''}</small>
               {cost === undefined ? <small className="ps-dcard__owned">All yours</small> : (
                 <button type="button" className="ps-btn ps-btn--buy ps-btn--small" disabled={left < cost} onClick={() => onSun(u.id)} aria-label={`${u.name}: ${cost} sunstones`}>
                   ☀️ {level > 0 ? 'Upgrade' : 'Buy'} · {cost}

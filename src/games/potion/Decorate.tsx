@@ -81,26 +81,24 @@ export interface DecoratePanelProps {
   days: number | null;
   worn: (id: string) => boolean;
   onLook: (id: string) => void;
+  /** Shown as a tab of the Workshop: no box, header or Escape key of its own. */
+  embedded?: boolean;
 }
 
 /** The Decorate panel: moonstones earned and to spend, and a card for each decoration. */
-export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onSpell, onClose, days, worn, onLook }: DecoratePanelProps) {
+export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onSpell, onClose, days, worn, onLook, embedded }: DecoratePanelProps) {
   const spend = stonesToSpend(shop);
   const [tab, setTab] = useState<'decor' | 'fronts' | 'spells'>('decor');
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
   useEffect(() => {
+    if (embedded) return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
-  return (
-    <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-labelledby="ps-decor-h" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <section className="ps-decorate">
-        <header className="ps-decorate__top">
-          <h2 id="ps-decor-h" className="ps-h2">Decorate your shop</h2>
-          <button type="button" className="ps-btn ps-btn--small" ref={closeRef} onClick={onClose}>Done</button>
-        </header>
+  }, [onClose, embedded]);
+  const body = (
+    <>
         <p className="ps-decorate__stones">
           <MoonstoneArt size={28} />
           <span><b>{shop.stones}</b> moonstones earned: everything {Math.round(shop.stones * STONE_BONUS * 100)}% faster</span>
@@ -229,6 +227,18 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
           </li>
         </ul>
         )}
+    </>
+  );
+  // Inside the Workshop (James, 14 Dec 2026 NZ: "merge the decorate menu into the workshop menu").
+  if (embedded) return body;
+  return (
+    <div className="ps-confirmbox" role="dialog" aria-modal="true" aria-labelledby="ps-decor-h" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <section className="ps-decorate">
+        <header className="ps-decorate__top">
+          <h2 id="ps-decor-h" className="ps-h2">Decorate your shop</h2>
+          <button type="button" className="ps-btn ps-btn--small" ref={closeRef} onClick={onClose}>Done</button>
+        </header>
+        {body}
       </section>
     </div>
   );

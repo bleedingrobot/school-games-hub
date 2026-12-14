@@ -7,8 +7,8 @@
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
 import { nzDate } from '../kit/dayArc';
-import { ALL_BUBBLES, CAULDRON_SECONDS, GAME_BUBBLES, PET_LEVELS, GAME_LIMIT_SECONDS, PETS, type GameBubble, FAST_MAX, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_STAY, TOO_QUICK_MS } from './config';
-import { dayOrders, giftPrize, petLevel, schoolDayBefore, secondsPrize, weekId, addCoins, advance, eggWarmth, fastSeconds, specialBoost, starBoost, streakEvery, bubbleStay, burstWait, callReady, callWizard, crazySeconds, luckyAnswers, netReady, rareStay, shinyOdds, spellLevel, NET_SECONDS, LONGEST_STAY, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, fastPrize, findBubble, gamePrize, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
+import { ALL_BUBBLES, CAULDRON_SECONDS, DAWN_FROM_ODDS, GOLDEN_SECONDS, RARE_BUBBLES, SHOWER_BURSTS, SHOWER_EVERY, TWIN_ODDS, GAME_BUBBLES, PET_LEVELS, GAME_LIMIT_SECONDS, PETS, type GameBubble, FAST_MAX, LUCKY_MAX, PAUSE_MAX, RARE_EVERY, RIGHT_PER_DAY, MAKERS, POINTS, STREAK_STAY, TOO_QUICK_MS } from './config';
+import { drawFrom, sunHas, dayOrders, giftPrize, petLevel, schoolDayBefore, secondsPrize, weekId, addCoins, advance, eggWarmth, fastSeconds, specialBoost, starBoost, streakEvery, bubbleStay, burstWait, callReady, callWizard, crazySeconds, luckyAnswers, netReady, rareStay, shinyOdds, spellLevel, NET_SECONDS, LONGEST_STAY, chanceCharm, applyActions, bookCount, burstOf, crazyChance, crazyLevelAt, fastPrize, findBubble, gamePrize, popCrazy, popRush, rareAnswer, rareChance, rareHere, rareOpen, rareTier, RARE_STEP_MS, shinyAt, specialAt, streakPrize, timesFound, type CrazySpell, rightAnswer, wizardAnswer, wizardHere, type Shop, type ShopAction } from './engine';
 
 /** A batch of questions the server made, with the seed they were made from (kept where pupils can't read it). */
 export interface Batch {
@@ -38,9 +38,9 @@ export interface Kept {
   /** The last crazy-bubble chance popped (crazyChance), so each one can be popped once only. */
   crazyTaken: number;
   /** A popped rare bubble (ALL_BUBBLES index) and the question it was popped for: its prize comes with a right answer. */
-  rare: { tier: number; slot: number; shiny?: boolean } | null;
+  rare: { tier: number; slot: number; shiny?: boolean; twin?: boolean } | null;
   /** Rare bubbles caught by a bubble burst, waiting for their questions (each next question is one of them). */
-  rareQueue: { tier: number; shiny?: boolean }[];
+  rareQueue: { tier: number; shiny?: boolean; twin?: boolean }[];
   /** The last lucky-bubble and rush-bubble chances popped (crazyChance), so each can be popped once only. */
   luckyTaken: number;
   rushTaken: number;
@@ -126,6 +126,8 @@ export interface TurnInput {
   call?: boolean;
   /** The class cauldron's prize is taken: sent only once the caller has checked the class filled it this week. */
   cauldron?: boolean;
+  /** Golden hour (a sunstone spell): 10 minutes of everything ×3, once a NZ day (sent with no answer). */
+  golden?: boolean;
 }
 
 export interface Award {
@@ -140,7 +142,7 @@ export type TurnResult =
       kept: Kept;
       /** How many of the actions were done (the rest were refused, in order). */
       done: number;
-      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number; rare?: number; rares?: number; lucky?: number; fast?: number; fastBubbles?: number };
+      marked?: { correct: boolean; answer: number; key: string; quick: boolean; given: number; ms: number; wizard?: number; rare?: number; rares?: number; lucky?: number; fast?: number; fastBubbles?: number; shower?: number };
       /** A crazy bubble was popped this turn: how many times as often bubbles come now. */
       crazy?: number;
       /** A lucky bubble was popped this turn: right answers now waiting to pay double. */
@@ -163,6 +165,10 @@ export type TurnResult =
       petGrew?: { pet: number; level: number };
       /** The class cauldron's prize was taken this turn: its coins. */
       cauldronPaid?: number;
+      /** Golden hour started this turn: seconds of ×3. */
+      goldenPop?: number;
+      /** A rare bubble caught this turn came as a pair (Twin bubbles). */
+      twin?: boolean;
       /** The streak bubble was popped this turn: its coins. */
       streakPop?: number;
       /** A bubble burst this turn: how many bubbles it popped, and the rare ones it caught for the book. */
@@ -214,13 +220,21 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
   const acted = applyActions(shop, input.actions);
   shop = acted.shop;
   // Customer orders: a fresh three each NZ day, made from the pupil's secret (docs/plans/potion-more/PLAN.md).
-  if (shop.orders?.day !== day) shop = { ...shop, owned: [...shop.owned], orders: dayOrders(kept.rareSeed, day) };
+  if (shop.orders?.day !== day) shop = { ...shop, owned: [...shop.owned], orders: dayOrders(kept.rareSeed, day, shop) };
   // Class cauldron: the caller checked the class filled it; its prize once a week.
   let cauldronPaid: number | undefined;
   if (input.cauldron && !input.answer && shop.cauldronWeek !== weekId(day)) {
-    cauldronPaid = secondsPrize(shop, CAULDRON_SECONDS);
+    cauldronPaid = secondsPrize(shop, CAULDRON_SECONDS) * (sunHas(shop, 'classhero') ? 2 : 1);
     shop = { ...addCoins(shop, cauldronPaid), cauldronWeek: weekId(day) };
   }
+  // Golden hour: a rush of GOLDEN_SECONDS (on top of any rush running), once a day.
+  let goldenPop: number | undefined;
+  if (input.golden && !input.answer && sunHas(shop, 'golden') && shop.goldenDay !== day) {
+    const running = shop.rushUntil > now;
+    shop = { ...shop, owned: [...shop.owned], rushFrom: running ? shop.rushFrom : now, rushUntil: Math.max(now, shop.rushUntil) + GOLDEN_SECONDS * 1000, goldenDay: day };
+    goldenPop = (shop.rushUntil - now) / 1000;
+  }
+  let twin: boolean | undefined;
   let rightToday = kept.day === day ? kept.rightToday : 0;
   let slot = kept.slot;
   let askedAt = kept.askedAt;
@@ -316,7 +330,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
    * A rare bubble popped at `at`: it counts only if it really floated up then (the server's roll) and is still here by the
    * server's clock, once per bubble. Into the Bubble Book now; its prize with a right answer.
    */
-  const catchRare = (at: number | undefined): { tier: number; shiny: boolean } | null => {
+  const catchRare = (at: number | undefined): { tier: number; shiny: boolean; twin?: boolean } | null => {
     const k = at === undefined ? -1 : rareChance(at);
     const tier = at !== undefined && at === k * RARE_STEP_MS && k > rareTaken && rareOpen(kept.crazy, k) ? rareTier(kept.rareSeed, k, chanceCharm(kept.shop, 'rare'), starBoost(kept.shop)) : -1;
     const inTime = tier >= 0 && at !== undefined && rareHere(at, gnow, rareStay(shop, tier));
@@ -327,16 +341,19 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     const shiny = shinyAt(kept.rareSeed, k, shinyOdds(shop));
     const firstShiny = shiny && (shop.shiny[tier] ?? 0) === 0;
     shop = findBubble(shop, tier, day, shiny);
+    // Twin bubbles (sunstone spell): now and then a pair, two finds and (with the right answer) two prizes.
+    const pair = sunHas(kept.shop, 'twins') && drawFrom(`${kept.rareSeed}:twin:${k}`) < 1 / TWIN_ODDS;
+    if (pair) { shop = findBubble(shop, tier, day, shiny); twin = true; }
     rareTaken = k;
     found = { tier, first, ...(shiny ? { shiny: true } : {}) };
     if (first) awards.push({ points: POINTS.newBubble, once: `potion-bubble:${ALL_BUBBLES[tier].id}` });
     if (firstShiny) awards.push({ points: POINTS.newBubble, once: `potion-shiny:${ALL_BUBBLES[tier].id}` });
-    return { tier, shiny };
+    return { tier, shiny, ...(pair ? { twin: true } : {}) };
   };
   // Fast fingers: a rare bubble tapped open goes in the book now and waits for the end question.
   if (fastRunning && !input.answer && !input.open) {
     const c = catchRare(input.catchAt);
-    if (c) rareQueue = [...rareQueue, { tier: c.tier, ...(c.shiny ? { shiny: true } : {}) }].slice(-40);
+    if (c) rareQueue = [...rareQueue, { tier: c.tier, ...(c.shiny ? { shiny: true } : {}), ...(c.twin ? { twin: true } : {}) }].slice(-40);
   }
 
   // The Wizard's call: once a NZ day, the wizard comes now.
@@ -365,7 +382,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
       }
     }
     for (let k = Math.max(from, rushTaken + 1); k <= crazyChance(gnow); k++) {
-      if (specialAt(kept.rareSeed, 'rush', k) && rareHere(k * RARE_EVERY * 1000, gnow, stay)) {
+      if (specialAt(kept.rareSeed, 'rush', k, specialBoost(kept.shop, 'rush')) && rareHere(k * RARE_EVERY * 1000, gnow, stay)) {
         shop = popRush(shop, now);
         rushTaken = k;
         rushPop = (shop.rushUntil - now) / 1000;
@@ -395,7 +412,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     }
     if (!rare && rareQueue.length) {
       const [next, ...rest] = rareQueue;
-      rare = { tier: next.tier, slot: kept.slot, ...(next.shiny ? { shiny: true } : {}) };
+      rare = { tier: next.tier, slot: kept.slot, ...(next.shiny ? { shiny: true } : {}), ...(next.twin ? { twin: true } : {}) };
       rareQueue = rest;
     }
     shop = { ...shop, owned: [...shop.owned], burstAt: gnow };
@@ -424,7 +441,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     // A popped rare bubble's question: its prize if right (not too quick), and either way it's gone from the cauldron.
     // After a bubble burst, this one question collects every rare bubble it caught (James, 5 Dec 2026).
     if (rare && rare.slot === kept.slot) {
-      const all = [{ tier: rare.tier, shiny: rare.shiny === true }, ...rareQueue.map((q) => ({ tier: q.tier, shiny: q.shiny === true }))];
+      const all = [rare, ...rareQueue].flatMap((q) => Array.from({ length: q.twin ? 2 : 1 }, () => ({ tier: q.tier, shiny: q.shiny === true })));
       if (correct && !quick) {
         let prize = 0;
         for (const b of all) {
@@ -463,7 +480,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
         }
         // Pets grow up: every pet owned gets one more right answer towards its next level.
         if (shop.pets.some((n) => n > 0)) {
-          const petXp = shop.petXp.map((x, i) => (shop.pets[i] > 0 ? Math.min(x + 1, PET_LEVELS[PET_LEVELS.length - 1]) : x));
+          const petXp = shop.petXp.map((x, i) => (shop.pets[i] > 0 ? Math.min(x + (sunHas(shop, 'petwhisperer') ? 2 : 1), PET_LEVELS[PET_LEVELS.length - 1]) : x));
           const grownShop = { ...shop, petXp };
           const pet = shop.pets.findIndex((_, i) => petLevel(grownShop, i) > petLevel(shop, i));
           if (pet >= 0) petGrew = { pet, level: petLevel(grownShop, pet) };
@@ -487,6 +504,11 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
         // The class cauldron: this week's right answers.
         const wk = weekId(day);
         shop = { ...shop, owned: [...shop.owned], week: { id: wk, right: (shop.week.id === wk ? shop.week.right : 0) + 1 } };
+        // Sun shower (sunstone spell): every SHOWER_EVERY-th right answer rains SHOWER_BURSTS bursts.
+        if (sunHas(shop, 'sunshower') && shop.right % SHOWER_EVERY === 0) {
+          marked.shower = SHOWER_BURSTS * burstOf(shop);
+          shop = addCoins(shop, marked.shower);
+        }
         // A lucky answer: its burst twice over.
         if (lucky > 0) {
           marked.lucky = burstOf(shop);
@@ -508,7 +530,7 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     // A rare bubble caught by a burst: the next question is its question.
     if (!rare && rareQueue.length) {
       const [first, ...rest] = rareQueue;
-      rare = { tier: first.tier, slot, ...(first.shiny ? { shiny: true } : {}) };
+      rare = { tier: first.tier, slot, ...(first.shiny ? { shiny: true } : {}), ...(first.twin ? { twin: true } : {}) };
       rareQueue = rest;
     }
   } else if (input.open) {
@@ -517,15 +539,25 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     // server's clock, once per bubble. Into the Bubble Book now; its prize with this question's right answer.
     const c = catchRare(input.rareAt);
     if (c) {
-      if (rare && rare.slot === kept.slot) rareQueue = [{ tier: rare.tier, ...(rare.shiny ? { shiny: true } : {}) }, ...rareQueue]; // a burst's rare waits its turn
-      rare = { tier: c.tier, slot: kept.slot, ...(c.shiny ? { shiny: true } : {}) };
+      if (rare && rare.slot === kept.slot) rareQueue = [{ tier: rare.tier, ...(rare.shiny ? { shiny: true } : {}), ...(rare.twin ? { twin: true } : {}) }, ...rareQueue]; // a burst's rare waits its turn
+      rare = { tier: c.tier, slot: kept.slot, ...(c.shiny ? { shiny: true } : {}), ...(c.twin ? { twin: true } : {}) };
+    } else if (sunHas(shop, 'dawn') && shop.dawnDay !== day && !(rare && rare.slot === kept.slot) && rightToday < RIGHT_PER_DAY && input.rareAt === undefined) {
+      // Dawn bubble (sunstone spell): the day's first popped bubble is a rare one (1 in DAWN_FROM_ODDS or rarer), rarer ones less often.
+      const tiers = RARE_BUBBLES.map((b, i) => ({ i, w: 1 / b.odds })).filter((x) => RARE_BUBBLES[x.i].odds >= DAWN_FROM_ODDS);
+      let u = drawFrom(`${kept.rareSeed}:dawn:${day}`) * tiers.reduce((a, x) => a + x.w, 0);
+      const tier = (tiers.find((x) => (u -= x.w) < 0) ?? tiers[0]).i;
+      const first = timesFound(shop, tier) === 0;
+      shop = { ...findBubble(shop, tier, day, false), dawnDay: day };
+      found = { tier, first };
+      if (first) awards.push({ points: POINTS.newBubble, once: `potion-bubble:${ALL_BUBBLES[tier].id}` });
+      rare = { tier, slot: kept.slot };
     }
     // Fast fingers time is up: this question pays for every bubble popped, and collects every rare one caught.
     if (fast && fast.slot === undefined && gnow >= fast.until - 3000) {
       fast = { until: fast.until, slot: kept.slot, bubbles: Math.min(FAST_MAX, Math.max(0, Math.floor(input.fastBubbles ?? 0))) };
       if (!rare && rareQueue.length) {
         const [next, ...rest] = rareQueue;
-        rare = { tier: next.tier, slot: kept.slot, ...(next.shiny ? { shiny: true } : {}) };
+        rare = { tier: next.tier, slot: kept.slot, ...(next.shiny ? { shiny: true } : {}), ...(next.twin ? { twin: true } : {}) };
         rareQueue = rest;
       }
     }
@@ -556,6 +588,8 @@ export function takeTurn(given: Kept, input: TurnInput, now: number, day: string
     ...(giftPaid ? { giftPaid } : {}),
     ...(petGrew ? { petGrew } : {}),
     ...(cauldronPaid ? { cauldronPaid } : {}),
+    ...(goldenPop ? { goldenPop } : {}),
+    ...(twin ? { twin } : {}),
     ...(burstPop ? { burstPop } : {}),
     awards,
     countsChanged,

@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, CUSTOMERS, GAME_BUBBLES, LAB_BONUS, LAB_POTIONS, PETS, PET_BONUS, PET_LEVELS, SUN_UPGRADES, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, CUSTOMERS, GAME_BUBBLES, LAB_BONUS, LAB_POTIONS, PETS, PET_BONUS, PET_LEVELS, SUN_UPGRADES, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -56,6 +56,8 @@ import {
   rushSeconds,
   labPotion,
   sunLevel,
+  sunHas,
+  slowSpeed,
 } from '../../../shared/potion/engine';
 import { nzDate } from '../../../shared/kit/dayArc';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
@@ -72,7 +74,7 @@ import { PotionError, type ActReply, type BubblePop, type PotionBackend, type Sh
 import { FloaterLayer, useFloaters } from './Floaters';
 import { HowToPlay } from './HowToPlay';
 import { GameBox } from './Games';
-import { ExtrasPanel, ordersReady } from './Extras';
+import { ExtrasPanel, ordersReady, type WorkshopTab } from './Extras';
 import type { CauldronView } from '../../../shared/potion/handle';
 import { HubButtons } from './HubButtons';
 import { LANTERN, TOWER, useLooks } from './looks';
@@ -167,7 +169,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   /** The "All makers" list, over the workshop. On a wide screen it is always open down the right (James, 29 Nov 2026). */
   const [drawer, setDrawer] = useState(false);
   /** The Decorate panel (moonstone decorations, docs/POTION-DECOR-PLAN.md), and the one that just moved in (it sparkles). */
-  const [decorating, setDecorating] = useState(false);
+  /** The Workshop tab to open on (Decorate now lives in the Workshop, James 14 Dec 2026 NZ). */
+  const [extrasTab, setExtrasTab] = useState<WorkshopTab>('orders');
+  const openWorkshop = (tab: WorkshopTab) => { setExtrasTab(tab); setExtrasOpen(true); };
   /** A game bubble's game open over the room (docs/plans/potion-games/PLAN.md). */
   const [gameKind, setGameKind] = useState<GameBubble['id'] | null>(null);
   const [freshDecor, setFreshDecor] = useState<string | null>(null);
@@ -313,7 +317,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
    * A menu over the room (Decorate, the Bubble Book, How to play, or the makers list where it covers the room) pauses
    * the game the same way (James, 5 Dec 2026: "could the game pause when a menu is open too?").
    */
-  const menuOpen = decorating || bookOpen || extrasOpen || howTo || (drawer && !wide) || gameKind !== null;
+  const menuOpen = bookOpen || extrasOpen || howTo || (drawer && !wide) || gameKind !== null;
   const menuPause = useRef(false);
   const gnow = (asking || menuOpen) && askG.current !== null ? askG.current : now - (view?.paused ?? 0);
   useEffect(() => {
@@ -374,7 +378,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   };
 
   // Pip's tip: moonstones to spend and nothing bought with them yet (said once a visit).
-  const decorTip = !!shop && !guideOn && !decorTipOff && !decorating && !asking && shop.stones > 0 && shop.decor.length === 0 && shop.fronts.length === 0;
+  const decorTip = !!shop && !guideOn && !decorTipOff && !extrasOpen && !asking && shop.stones > 0 && shop.decor.length === 0 && shop.fronts.length === 0;
   const saidDecorTip = useRef(false);
   useEffect(() => {
     if (decorTip && !saidDecorTip.current) {
@@ -473,7 +477,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     buy(action);
     playSound('win');
     setMovingIn((n) => n + 1);
-    setDecorating(false);
+    setExtrasOpen(false);
     setToast(`Welcome to your ${FRONTS.find((f) => f.id === id)!.name.toLowerCase()}!`);
   };
 
@@ -497,10 +501,10 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       if (news.length) setToast(news.join(' '));
       if (m.correct && !m.quick) {
         playSound(m.wizard || order || r.petGrew ? 'win' : 'item');
-        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0) + (m.lucky ?? 0) + (m.fast ?? 0) + (r.giftPaid?.coins ?? 0);
+        pendingBurst.current += burstOf(r.shop) + (m.wizard ?? 0) + (m.rare ?? 0) + (m.lucky ?? 0) + (m.fast ?? 0) + (m.shower ?? 0) + (r.giftPaid?.coins ?? 0);
         if (m.rare) playSound('win');
       }
-      const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && (m.rares ?? 0) > 1 ? ` and +${coinWords(m.rare)} from ${m.rares} rare bubbles!` : m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '') + (m.lucky ? ` 🍀 Lucky: +${coinWords(m.lucky)} more!` : '') + (m.fast ? ` 👆 Fast fingers: +${coinWords(m.fast)} for ${m.fastBubbles} bubble${m.fastBubbles === 1 ? '' : 's'}!` : '');
+      const fromWizard = (m.wizard ? ` and +${coinWords(m.wizard)} from the wizard!` : '') + (m.rare && (m.rares ?? 0) > 1 ? ` and +${coinWords(m.rare)} from ${m.rares} rare bubbles!` : m.rare && rareName ? ` and +${coinWords(m.rare)} from the ${rareName}!` : '') + (m.lucky ? ` 🍀 Lucky: +${coinWords(m.lucky)} more!` : '') + (m.shower ? ` 🌦️ Sun shower: +${coinWords(m.shower)}!` : '') + (m.fast ? ` 👆 Fast fingers: +${coinWords(m.fast)} for ${m.fastBubbles} bubble${m.fastBubbles === 1 ? '' : 's'}!` : '');
       const reward = m.correct ? (m.quick ? 'A little too quick to count: take your time.' : `+${coinWords(burstOf(r.shop))} coins and ${magicPerRight(r.shop)} s of magic${fromWizard}`) : undefined;
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
@@ -515,6 +519,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       if (!r.found) return;
       // A rare bubble into the Bubble Book: Bella and a fanfare for a new one, a small sparkle for a repeat.
       setFound({ ...r.found, key: Date.now() });
+      if (r.twin) setToast('👯 Twin bubbles! Two of them: two finds, and two prizes for a right answer.');
       const b = ALL_BUBBLES[r.found.tier];
       if (r.found.first && b) {
         playSound('win');
@@ -546,6 +551,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       } else if (r.rushPop) {
         say(SAY_RUSH);
         setToast(`⚡ Rush! Every maker works ${RUSH_TIMES} times as fast for ${Math.round(r.rushPop)} seconds!`);
+      } else if (r.goldenPop) {
+        say(SAY_RUSH);
+        setToast(`🌅 Golden hour! Everything ×${RUSH_TIMES} for ${Math.round(r.goldenPop / 60)} minutes!`);
       } else if (r.fastPop) {
         fastCount.current = 0;
         setFastShown(0);
@@ -641,6 +649,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   const burstLeft = shop && burstOwned ? burstWait(shop, gnow) : Infinity;
   const callOwned = !!shop && spellLevel(shop, 'call') > 0;
   const nzToday = nzDate(new Date(now));
+  /** Golden hour (sunstone spell): its button shows once a NZ day until used. */
+  const goldenReady = !!shop && sunHas(shop, 'golden') && shop.goldenDay !== nzToday;
   // A game left open (the page was reloaded): open it again, once.
   const gameResumed = useRef(false);
   useEffect(() => {
@@ -726,7 +736,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   }
 
   const perSecond = speed(shop);
-  const shown = perSecond * (shop.magic > 0 ? 1 : stopped ? 0 : SLOW_SPEED);
+  const shown = perSecond * (shop.magic > 0 ? 1 : stopped ? 0 : slowSpeed(shop));
   const stonesNext = coinsForNewShop(shop);
   const lit = (spot: string) => (guideStep && GUIDE.find((g) => g.id === guideStep)?.spot === spot ? ' ps-lit' : '');
 
@@ -872,7 +882,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           {/* Spells the pupil owns that have a button or a line (docs/plans/potion-spells/PLAN.md). */}
           {/* The effects running now share the strip with the spells, on their own row above them, so neither covers the
               other or the bubbles (James, 4-5 Dec 2026). */}
-          {!guideOn && (hasBadges || (!dayFull && (burstOwned || callOwned))) && (
+          {!guideOn && (hasBadges || goldenReady || (!dayFull && (burstOwned || callOwned))) && (
             <div className={wide ? 'ps-spellbar' : 'ps-spellbar ps-spellbar--side'}>
               {hasBadges && (
                 <div className="ps-badges" role="status">
@@ -893,6 +903,9 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
               {!dayFull && callOwned && shop && callReady(shop, nzToday) && !wizardIn && (
                 <button type="button" className="ps-btn ps-btn--small" disabled={asking || fastOn} onClick={() => popSpecial({ call: true })}>🔔 Call the wizard</button>
               )}
+              {goldenReady && (
+                <button type="button" className="ps-btn ps-btn--small ps-btn--buy" disabled={asking || fastOn} onClick={() => popSpecial({ golden: true })}>🌅 Golden hour</button>
+              )}
             </div>
           )}
           <span className="ps-bigpot" data-gold={goldPot || undefined} data-sense={sense} aria-hidden="true">
@@ -902,16 +915,11 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       <header className="ps-top">
         <HubButtons />
         <h1 className="ps-title">Potion Shop <span className="ps-level" title="Your shop level: it goes up each time you open a new shop">Shop {shop.shops + 1}</span></h1>
-        {shop.stones > 0 && (
-          <button type="button" className="ps-btn ps-btn--glass ps-btn--decor" onClick={() => setDecorating(true)} aria-label={`Decorate: ${stonesToSpend(shop)} moonstones to spend`}>
-            <MoonstoneArt size={20} /> <span className="ps-btn__word">Decorate</span>{canDecorate(shop) && <span className="ps-dot" aria-hidden="true" />}
-          </button>
-        )}
         <button type="button" className="ps-btn ps-btn--glass ps-btn--book" onClick={() => setBookOpen(true)} aria-label={`Bubble Book: ${bookCount(shop)} of ${RARE_BUBBLES.length} rare bubbles found`}>
           <span aria-hidden="true">📖</span> <span className="ps-btn__word">Bubble Book</span> <small>{bookCount(shop)}/{RARE_BUBBLES.length}</small>
         </button>
-        <button type="button" className="ps-btn ps-btn--glass ps-btn--extras" data-ready={ordersReady(shop) > 0 || undefined} onClick={() => setExtrasOpen(true)} aria-label={ordersReady(shop) > 0 ? `Workshop: ${ordersReady(shop)} order${ordersReady(shop) === 1 ? '' : 's'} ready to collect` : 'Workshop'}>
-          <span aria-hidden="true">🧾</span> <span className="ps-btn__word">Workshop</span>{(ordersReady(shop) > 0 || (cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal)) && <span className="ps-dot" aria-hidden="true" />}
+        <button type="button" className="ps-btn ps-btn--glass ps-btn--extras" data-ready={ordersReady(shop) > 0 || undefined} onClick={() => openWorkshop(ordersReady(shop) > 0 ? 'orders' : extrasTab)} aria-label={ordersReady(shop) > 0 ? `Workshop: ${ordersReady(shop)} order${ordersReady(shop) === 1 ? '' : 's'} ready to collect` : 'Workshop'}>
+          <span aria-hidden="true">🧾</span> <span className="ps-btn__word">Workshop</span>{(ordersReady(shop) > 0 || canDecorate(shop) || (cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal)) && <span className="ps-dot" aria-hidden="true" />}
           {ordersReady(shop) > 0 && <span className="ps-btn__ready">Order ready!</span>}
         </button>
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
@@ -1015,7 +1023,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             {shop.stones > 0 && (
               <p className="ps-stones__spend">
                 <span><b>{stonesToSpend(shop)}</b> to spend on decorations</span>
-                <button type="button" className="ps-btn ps-btn--small" onClick={() => setDecorating(true)}>Decorate</button>
+                <button type="button" className="ps-btn ps-btn--small" onClick={() => openWorkshop('decorate')}>Decorate</button>
               </p>
             )}
             {canOpenNewShop(shop) ? (
@@ -1040,11 +1048,6 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
         <button type="button" className={`ps-btn ps-btn--makers${lit('shop')}`} aria-expanded={drawer} onClick={() => setDrawer((d) => !d)}>
           <span aria-hidden="true">🧪</span> All makers
         </button>
-        {shop.stones > 0 && (
-          <button type="button" className="ps-btn ps-btn--decor ps-btn--decor-low" onClick={() => setDecorating(true)} aria-label={`Decorate: ${stonesToSpend(shop)} moonstones to spend`}>
-            <MoonstoneArt size={22} />{canDecorate(shop) && <span className="ps-dot" aria-hidden="true" />}
-          </button>
-        )}
       </div>}
 
       {/* The new-shop question pops up in the middle, wherever "Open it" was tapped (James, 30 Nov 2026: on a phone it was
@@ -1061,30 +1064,17 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       )}
 
       {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
-      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={() => setExtrasOpen(false)} />}
+      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={() => setExtrasOpen(false)} initialTab={extrasTab} decorateDot={canDecorate(shop)}
+        decorate={<DecoratePanel embedded shop={shop} onBuy={buyDecor} onHide={(id, on) => buy({ hide: id, on })} onBuyFront={(id) => moveIn({ front: id }, id)} onShowFront={(id) => moveIn({ show: id }, id)} onSpell={buySpell} onClose={() => setExtrasOpen(false)} days={days} worn={looks.worn} onLook={looks.toggle} />} />}
       {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} />}
 
-      {decorating && (
-        <DecoratePanel
-          shop={shop}
-          onBuy={buyDecor}
-          onHide={(id, on) => buy({ hide: id, on })}
-          onBuyFront={(id) => moveIn({ front: id }, id)}
-          onShowFront={(id) => moveIn({ show: id }, id)}
-          onSpell={buySpell}
-          onClose={() => setDecorating(false)}
-          days={days}
-          worn={looks.worn}
-          onLook={looks.toggle}
-        />
-      )}
 
       {decorTip && !guideStep && (
         <aside className="ps-guide ps-guide--decor" aria-live="polite">
           <PipArt size={56} />
           <p>{SAY_DECORATE}</p>
           <span className="ps-guide__buttons">
-            <button type="button" className="ps-btn ps-btn--buy" onClick={() => { setDecorTipOff(true); setDecorating(true); }}>Decorate</button>
+            <button type="button" className="ps-btn ps-btn--buy" onClick={() => { setDecorTipOff(true); openWorkshop('decorate'); }}>Decorate</button>
             <button type="button" className="ps-link" onClick={() => setDecorTipOff(true)}>Not now</button>
           </span>
         </aside>
@@ -1142,7 +1132,7 @@ function CrystalRow({ shop, kind, onBuy }: { shop: Shop; kind: number; onBuy: ()
   const cry = nextCrystal(shop, kind);
   if (!cry) return have > 0 ? <span className="ps-recipe ps-crystal"><small>💎 Diamond ✓ ({2 ** have}× for good)</small></span> : null;
   const owned = shop.owned[kind];
-  const from = cry.j > 0 ? CRYSTAL_AT[cry.j - 1] : 0;
+  const from = cry.j > 0 ? CRYSTAL_AT[cry.j - 1] * (cry.at / CRYSTAL_AT[cry.j]) : 0; // Crystal glow halves both
   const share = Math.max(0, Math.min(1, (owned - from) / (cry.at - from)));
   const ready = cry.open && cry.cost <= shop.coins;
   return (
