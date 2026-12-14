@@ -271,7 +271,7 @@ export async function handlePotion(services: PotionServices, player: string, bod
 
   if (body.type === 'load' || body.type === 'guide-seen') {
     // Opening the page ends any pause left from a question open when it closed.
-    const unpaused = endPause(had, now);
+    const unpaused = endPause(had, now, freeUntilOf(had));
     let next: Saved = { ...unpaused, shop: advance(unpaused.shop, now, freeUntilOf(had)), guideSeen: had.guideSeen || body.type === 'guide-seen' };
     if (!next.batch || next.slot >= next.batch.list.length) {
       const batch = await newBatch(services, player);

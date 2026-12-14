@@ -69,12 +69,24 @@ export interface Kept {
   openAt: number;
 }
 
-/** Ends the pause of an open question at `now` (at most PAUSE_MAX s): game time moves on less, the wizard and a rush wait. */
-export function endPause<K extends Pick<Kept, 'paused' | 'openAt' | 'shop'>>(kept: K, now: number): K {
+/**
+ * Ends the pause of an open question at `now` (at most PAUSE_MAX s): game time moves on less, the wizard and a rush wait.
+ * A rush running when the question opened stops at that moment and carries on once the pause is over, so the paused time
+ * sells at the usual speed, not the rush's (before 14 Dec 2026 it sold at rush speed AND the rush was made longer).
+ */
+export function endPause<K extends Pick<Kept, 'paused' | 'openAt' | 'shop'>>(kept: K, now: number, freeUntil = 0): K {
   if (!kept.openAt) return kept;
   const d = Math.min(PAUSE_MAX * 1000, Math.max(0, now - kept.openAt));
-  const s = kept.shop;
-  const shop = { ...s, owned: [...s.owned], wizardAt: s.wizardAt + d, rushUntil: s.rushUntil > kept.openAt ? s.rushUntil + d : s.rushUntil };
+  let s = kept.shop;
+  const rushing = s.rushUntil > kept.openAt;
+  // The rush's part before the question opened is sold first, at rush speed.
+  if (rushing && s.rushFrom < kept.openAt && s.at < kept.openAt) s = advance(s, kept.openAt, freeUntil);
+  const shop = {
+    ...s,
+    owned: [...s.owned],
+    wizardAt: s.wizardAt + d,
+    ...(rushing ? { rushFrom: Math.max(s.rushFrom, kept.openAt) + d, rushUntil: s.rushUntil + d } : {}),
+  };
   return { ...kept, shop, paused: kept.paused + d, openAt: 0 };
 }
 
@@ -192,10 +204,13 @@ const MILLION = 1_000_000;
 export function takeTurn(given: Kept, input: TurnInput, now: number, day: string): TurnResult {
   const before = given.shop;
   // An answer, a close or a new question ends the pause of the question that was open.
-  const kept = input.answer || input.close || input.open ? endPause(given, now) : given;
+  const kept = input.answer || input.close || input.open ? endPause(given, now, freeUntilOf(given)) : given;
   /** Game time: the bubbles' clock, which stood still while questions were open. */
   const gnow = now - kept.paused;
-  let shop = advance(kept.shop, now, freeUntilOf(kept));
+  // Still paused (a buy from the makers drawer, say): a rush waits, so the time since the question opened sells at the usual speed.
+  const rushWaits = kept.openAt > 0 && kept.shop.rushUntil > kept.openAt;
+  const worked = advance(rushWaits ? { ...kept.shop, rushUntil: Math.max(kept.shop.rushFrom, kept.openAt) } : kept.shop, now, freeUntilOf(kept));
+  let shop = rushWaits ? { ...worked, rushFrom: kept.shop.rushFrom, rushUntil: kept.shop.rushUntil } : worked;
   const acted = applyActions(shop, input.actions);
   shop = acted.shop;
   // Customer orders: a fresh three each NZ day, made from the pupil's secret (docs/plans/potion-more/PLAN.md).

@@ -6,7 +6,7 @@
  * own a moment later.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ALL_BUBBLES, CUSTOMERS, GAME_BUBBLES, LAB_BONUS, LAB_POTIONS, PETS, PET_BONUS, PET_LEVELS, SUN_UPGRADES, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, LUCKY_ANSWERS, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
+import { ALL_BUBBLES, CUSTOMERS, GAME_BUBBLES, LAB_BONUS, LAB_POTIONS, PETS, PET_BONUS, PET_LEVELS, SUN_UPGRADES, type GameBubble, CRYSTAL_AT, CRYSTAL_NAMES, FAST_MAX, FAST_TAPS, SHOP_SPELLS, DECOR, FRONTS, RARE_BUBBLES, RARE_STAY, SENSE_SECONDS, CRAZY_MAX, CRAZY_TIMES, RUSH_TIMES, STREAK_STAY, RECIPE_AT, MAKERS, MAX_OWNED, RIGHT_PER_DAY, SLOW_SPEED, STONE_BONUS } from '../../../shared/potion/config';
 import {
   advance,
   applyActions,
@@ -49,6 +49,8 @@ import {
   spellLevel,
   NET_SECONDS,
   timeWords,
+  crazySeconds,
+  luckyAnswers,
   eggWarmth,
   fastSeconds,
   rushSeconds,
@@ -537,7 +539,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
     send(undefined, false, pop).then((r) => {
       if (r.crazyPop) {
         say(SAY_CRAZY);
-        setToast(`Crazy bubbles! ${r.crazyPop} times as many bubbles for a minute!`);
+        setToast(`Crazy bubbles! ${r.crazyPop} times as many bubbles for ${crazySeconds(view?.shop ?? {})} seconds!`);
       } else if (r.luckyPop) {
         say(SAY_LUCKY);
         setToast(`🍀 Lucky! Your next ${r.luckyPop} right answers pay double!`);
@@ -832,7 +834,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
             {!dayFull && floating(view.luckies).filter((at) => !popped('luckyAt', at)).map((at) => (
               <button
                 key={`lucky-${at}`} type="button" className="ps-bubble ps-bubble--special ps-bubble--lucky" style={{ animationDuration: `${bubbleStay(view.shop)}s`, animationDelay: `${-(gnow - at) / 1000}s` }}
-                onClick={tapOr(`lucky${at}`, () => popSpecial({ luckyAt: at }))} data-taps={tapsLeft(`lucky${at}`) || undefined} disabled={asking} aria-label={`A lucky bubble! Pop it and your next ${LUCKY_ANSWERS} right answers pay double`}
+                onClick={tapOr(`lucky${at}`, () => popSpecial({ luckyAt: at }))} data-taps={tapsLeft(`lucky${at}`) || undefined} disabled={asking} aria-label={`A lucky bubble! Pop it and your next ${luckyAnswers(view.shop)} right answers pay double`}
               >
                 <span aria-hidden="true">🍀</span>
               </button>
