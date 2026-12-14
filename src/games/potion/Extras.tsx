@@ -23,7 +23,8 @@ export interface ExtrasProps {
 
 /** A painting if there is one, else the emoji. */
 function Pic({ src, emoji, size, alt = '' }: { src?: string; emoji: string; size: number; alt?: string }) {
-  return src ? <img className="ps-xpic" src={src} alt={alt} width={size} height={size} /> : <span className="ps-xpic ps-xpic--emoji" style={{ fontSize: size * 0.7 }} aria-hidden="true">{emoji}</span>;
+  // Height fixed, width follows the picture (tall bottles stay tall), never wider than its card.
+  return src ? <img className="ps-xpic" src={src} alt={alt} style={{ height: size }} /> : <span className="ps-xpic ps-xpic--emoji" style={{ fontSize: size * 0.7 }} aria-hidden="true">{emoji}</span>;
 }
 
 /** Orders still to finish today (for the dot on the button). */
@@ -156,7 +157,7 @@ function Lab({ shop, onMix }: { shop: Shop; onMix: (a: number, b: number) => voi
       <ul className="ps-book__grid">
         {LAB_POTIONS.map((p, i) => (
           <li key={p.id} className="ps-bcard" data-found={shop.lab[i] > 0 || undefined}>
-            <span className="ps-bcard__art">{shop.lab[i] > 0 ? <Pic src={potionArt(p.id)} emoji="🧪" size={64} alt={p.name} /> : <span className="ps-bcard__unknown" aria-hidden="true">?</span>}</span>
+            <span className="ps-bcard__art ps-xlab__art">{shop.lab[i] > 0 ? <Pic src={potionArt(p.id)} emoji="🧪" size={160} alt={p.name} /> : <span className="ps-bcard__unknown" aria-hidden="true">?</span>}</span>
             <b>{shop.lab[i] > 0 ? p.name : '???'}</b>
             {shop.lab[i] > 0 && <small>{LAB_INGREDIENTS[p.a].emoji} + {LAB_INGREDIENTS[p.b].emoji}</small>}
           </li>
