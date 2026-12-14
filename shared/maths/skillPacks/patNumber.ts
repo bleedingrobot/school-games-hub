@@ -91,18 +91,19 @@ const listFamily = oneKey(
   },
 );
 
-const goodBetween = (lo: number, gap: number, off: number) => isInt(lo, 12, 490) && isInt(gap, 8, 30) && isInt(off, 3, gap - 3);
+// James, 14 Dec 2026: the two numbers closer together, and an even gap so the middle is a whole number (no halves in Help me).
+const goodBetween = (lo: number, gap: number, off: number) => isInt(lo, 12, 490) && isInt(gap, 6, 14) && gap % 2 === 0 && isInt(off, 2, gap - 2);
 
 const betweenFamily = oneKey(
   'ord3:between',
-  'The number in between (which number is between 36 and 52?)',
+  'The number in between (which number is between 36 and 46?)',
   ORD_TAGS,
   5,
   (_k, r) => {
     for (;;) {
       const lo = int(r, 0, 3) === 0 ? int(r, 100, 490) : int(r, 12, 90);
-      const gap = int(r, 8, 30);
-      const off = int(r, 3, gap - 3);
+      const gap = 2 * int(r, 3, 7);
+      const off = int(r, 2, gap - 2);
       if (goodBetween(lo, gap, off)) return [lo, gap, off, ...rollPick(r)];
     }
   },

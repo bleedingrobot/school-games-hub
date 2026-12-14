@@ -40,6 +40,8 @@ const between: Helper = (q) => {
   if (right === undefined) return null;
   // The choices on the number line, under it, with the two numbers marked above (James, 5 Dec 2026: "a number line in the help").
   const picks = q.choiceLabels.map(Number).filter((v) => Number.isFinite(v));
+  // Gaps are even since 14 Dec 2026, so the middle is whole; an odd gap (old saved question) rounds down.
+  const mid = lo + Math.floor((hi - lo) / 2);
   return {
     ...card(
       'between',
@@ -52,8 +54,8 @@ const between: Helper = (q) => {
     also: card(
       'between-middle',
       'Find the middle',
-      [`Find the difference: ${hi} − ${lo} = ${hi - lo}.`, `Halve it: half of ${hi - lo} is ${(hi - lo) % 2 ? `about ${Math.floor((hi - lo) / 2)}` : (hi - lo) / 2}.`, `Add that to the smaller number: ${lo} + ${Math.floor((hi - lo) / 2)} = ${lo + Math.floor((hi - lo) / 2)}, right in the middle. Which choice is near it, and still between ${lo} and ${hi}? ?`],
-      [`The middle is about ${lo + Math.floor((hi - lo) / 2)}. ${right} is between ${lo} and ${hi}.`, answerLine(right)],
+      [`Find the difference: ${hi} − ${lo} = ${hi - lo}.`, `Halve it: half of ${hi - lo} is ${mid - lo}.`, `Add that to the smaller number: ${lo} + ${mid - lo} = ${mid}, right in the middle. Which choice is near ${mid}, and still between ${lo} and ${hi}? ?`],
+      [`The middle is ${mid}. ${right} is between ${lo} and ${hi}.`, answerLine(right)],
     ),
   };
 };
