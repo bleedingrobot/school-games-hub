@@ -1,4 +1,4 @@
-import { MapMaker, PEOPLE, TT, X, towerRooms } from './lib.mjs';
+import { MapMaker, PEOPLE, TD, TT, X, towerRooms } from './lib.mjs';
 
 /*
  * Areas 2 to 6. Every area is about 25 x 20: you come in at the bottom (the "entrance"), a path
@@ -30,6 +30,8 @@ export function shellBeach() {
   m.sign('chest-sign-1', 21, 10, 'A chest is buried in the dunes just east of here.');
   m.sign('chest-sign-2', 7, 4, 'A chest is hiding in the corner by the sea, up north.');
   m.person('Hine', PEOPLE.woman, 18, 10, 'down', 'I counted 47 shells on the beach. Then a wave took 18 away. That leaves 29!\nThere is maths everywhere at the beach, if you look for it.');
+  m.waiting('puzzle', 'Shell hatch chest', 21, 12, { puzzle: 'rocket-hatch', text: 'Hine’s chest with a giant shell hatch inside. It has a 3-number lock.' }, 'world-done', 'A heavy box with a 3-number lock. It won’t open yet.\nMaybe once your adventures here are all done…', TD(90)); // Build the rocket (AW.2)
+  m.waiting('star', 'Falling star', 15, 11, { text: 'A falling star has crashed into the sand! It is really a little space probe, and a message blinks on it:\n"HELP! This is Planet Numora. Our two moons have lost their light. Please come, Earth trainer!"\nTo fly there you need a rocket. Go to the rocket pad in Harbour Town.' }, 'world-done', 'Just a big round rock in the sand.', X(21), X(18)); // AW.2
   m.person('Old Joe', PEOPLE.elder, 12, 11, 'right', 'What did the ocean say to the beach?\nNothing, it just waved!');
   m.person('Surfer Tui', PEOPLE.man, 6, 10, 'right', 'Tip: Water is strong against Fire, but weak against Leaf. Bring a Leaf monster if you want to beat a Water one!');
   m.trainer('Lifeguard Sam', PEOPLE.guard, 12, 8, 'left', { sight: 2, text: 'Stop right there! Nobody swims past me without a battle!', win: 'You are a strong swimmer! I mean trainer.', team: 'plusplash:9,minnowus:9', loot: 'trainer-small' });
@@ -86,6 +88,7 @@ export function fireMountain() {
   m.person('Vera', PEOPLE.woman, 8, 14, 'right', 'Times tables are quick if you know your fours: double, then double again!\n7 x 8 is 56. Just remember five, six, seven, eight: 56 = 7 x 8.');
   m.person('Ash', PEOPLE.man, 15, 11, 'down', 'What do you get if you multiply a volcano by a fish?\nI have no idea, but it is very hot!');
   m.person('Old Kui', PEOPLE.elder, 16, 3, 'down', 'Tip: Fire is strong against Ice, but weak against Water. A Water monster is a very good friend on this mountain.');
+  m.waiting('puzzle', 'Engine crate', 18, 3, { puzzle: 'rocket-engine', text: 'Old Kui’s crate with a mine engine inside. It has a 3-number lock.' }, 'world-done', 'A heavy box with a 3-number lock. It won’t open yet.\nMaybe once your adventures here are all done…', TD(90)); // Build the rocket (AW.2)
   m.trainer('Hiker Rob', PEOPLE.ranger, 10, 9, 'right', { sight: 2, text: 'I have climbed this mountain a hundred times, with my monsters. Let us battle!', win: 'Great fight! My knees are weaker than my monsters.', team: 'factorch:15,multipup:16', loot: 'trainer-small' });
   m.trainer('Firefighter Kate', PEOPLE.guard, 17, 3, 'down', { sight: 3, text: 'I put out fires all day. Now I will put out your team!', win: 'Hot stuff! You put out my fire.', team: 'squaremander:17,multipup:17', loot: 'trainer-big' });
   m.chest('Chest by the lava', 21, 12, 'balls', 'A chest sits right next to the lava. It is warm to touch. You lift the lid...');
@@ -140,6 +143,7 @@ export function snowyPeaks() {
   m.person('Skier Jo', PEOPLE.man, 17, 11, 'down', 'If 24 snowballs are shared by 6 friends, each friend gets 4. Division is just fair sharing!');
   m.person('Nana Pip', PEOPLE.elder, 12, 10, 'right', 'What do you call a snowman in July?\nA puddle!');
   m.person('Ranger Fern', PEOPLE.woman, 8, 5, 'right', 'Tip: Ice is strong against Spark, but weak against Fire. Fire monsters melt Ice monsters!');
+  m.waiting('puzzle', 'Cold tank locker', 10, 5, { puzzle: 'rocket-tank', text: 'Ranger Fern’s locker with a cold tank inside. It has a 3-number lock.' }, 'world-done', 'A heavy box with a 3-number lock. It won’t open yet.\nMaybe once your adventures here are all done…', TD(90)); // Build the rocket (AW.2)
   m.trainer('Skier Ben', PEOPLE.hooded, 16, 9, 'left', { sight: 3, text: 'I just flew down that slope. Now let me fly past your team!', win: 'Smooth moves! You carved me up.', team: 'divvy:24,sharebear:25', loot: 'trainer-small' });
   m.trainer('Snowboarder Mia', PEOPLE.woman, 9, 3, 'down', { sight: 3, text: 'Hey! Wanna race? Okay, battle instead!', win: 'Gnarly! You have got it.', team: 'remaindeer:25,divvy:26', loot: 'trainer-big' });
   m.chest('Chest in the snow drift', 22, 9, 'balls', 'A chest is poking out of the snow. You brush it off and lift the lid...');
@@ -193,6 +197,7 @@ export function glowwormCaves() {
   m.sign('chest-sign-1', 21, 12, 'A chest is glowing in the corner to the east.');
   m.sign('chest-sign-2', 9, 6, 'A chest is wedged behind the stalagmites by the Tower.');
   m.person('Glow Gran', PEOPLE.elder, 7, 12, 'down', 'Look up! Thousands of glowworms! If half of them are asleep, and a quarter are chatting, how many are awake? A quarter!');
+  m.waiting('puzzle', 'Glow light jar', 5, 12, { puzzle: 'rocket-lights', text: 'Glow Gran’s jar of the brightest glow lights. It has a 3-number lock.' }, 'world-done', 'A heavy box with a 3-number lock. It won’t open yet.\nMaybe once your adventures here are all done…', TD(90)); // Build the rocket (AW.2)
   m.person('Spelunker Bo', PEOPLE.man, 14, 11, 'left', 'Why did the fraction not go in the cave?\nIt was afraid of getting stuck on a denominator!');
   m.person('Wee Hana', PEOPLE.villager, 17, 5, 'down', 'Tip: Spark is strong against Stone, but weak against Ice. Bring an Ice monster to the caves!');
   m.trainer('Caver Pete', PEOPLE.hooded, 8, 10, 'down', { sight: 3, text: 'It is dark in here, but I can still see you coming. Battle?', win: 'You shine brighter than my torch!', team: 'fractopus:30,numeratot:31', loot: 'trainer-small' });
@@ -246,6 +251,7 @@ export function harbourCity() {
   m.sign('chest-sign-2', 4, 11, 'A chest is waiting in the corner park, to the west.');
   m.person('Shopkeeper Lu', PEOPLE.villager, 13, 11, 'down', 'A book costs $3.50 and a pen costs $1.25. That is $4.75 altogether. Money is just decimals!');
   m.person('Captain Tui', PEOPLE.elder, 15, 9, 'down', 'What kind of money do pirates love?\nBuck-aneers!');
+  m.waiting('puzzle', 'Ship’s wheel chest', 17, 8, { puzzle: 'rocket-wheel', text: 'Captain Tui’s chest with a ship’s wheel inside. It has a 3-number lock.' }, 'world-done', 'A heavy box with a 3-number lock. It won’t open yet.\nMaybe once your adventures here are all done…', TD(90)); // Build the rocket (AW.2)
   m.person('Mayor Kiri', PEOPLE.woman, 11, 5, 'left', 'Welcome to Harbour City! This is the end of the road, for now. Win the Stone badge and you will hold all six!\nTip: Stone is strong against Leaf, but weak against Spark.');
   m.trainer('Dock worker Sione', PEOPLE.man, 12, 9, 'down', { sight: 3, text: 'I carry heavy crates all day. My monsters are even stronger!', win: 'Strong! I should hire you for the docks.', team: 'pebblepoint:40,coinrock:40', loot: 'trainer-small' });
   m.trainer('Sailor Hana', PEOPLE.ranger, 13, 3, 'down', { sight: 3, text: 'Ahoy! Prepare for a battle on the high seas, well, on the quay!', win: 'Shiver me timbers! You win.', team: 'centipebble:42,pebblepoint:43', loot: 'trainer-big' });

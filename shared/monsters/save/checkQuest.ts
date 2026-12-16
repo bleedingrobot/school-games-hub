@@ -13,6 +13,7 @@
  * Items the new prizes give, items crafting may have made, and the monsters hatched are handed back
  * to checkSave, which counts them in with the battles.
  */
+import { LANDED_FLAG, ROCKET_FLAG } from '../world/planet';
 import type { Bag } from '../engine';
 import { makeMonster, type Monster } from '../rules';
 import { TYPES } from '../types';
@@ -71,7 +72,7 @@ const RECIPE_FLAGS = new Set(RECIPES.flatMap((r) => (r.flag ? [r.flag] : [])));
 
 /** Is this a flag the game can set? */
 function knownFlag(f: string, maps: Record<string, GameMap>): boolean {
-  if (REWARD_FLAGS.has(f) || RECIPE_FLAGS.has(f)) return true;
+  if (REWARD_FLAGS.has(f) || RECIPE_FLAGS.has(f) || f === LANDED_FLAG) return true;
   const [kind, ...rest] = f.split(':');
   const id = rest.join(':');
   switch (kind) {
@@ -142,6 +143,8 @@ export function questShape(raw: unknown, maps: Record<string, GameMap>): string 
   const q = raw as unknown as QuestSave;
   if (!Array.isArray(q.flags) || q.flags.length > 600 || !q.flags.every((f) => typeof f === 'string' && f.length <= 80 && knownFlag(f, maps))) return 'quest-flags';
   if (new Set(q.flags).size !== q.flags.length) return 'quest-flags';
+  // You land on Planet Numora in the rocket you built (alien world plan AW.2).
+  if (q.flags.includes(LANDED_FLAG) && !q.flags.includes(ROCKET_FLAG)) return 'quest-flags';
   if (!bitsOk(q.bits)) return 'quest-bits';
   if (!isObject(q.quests)) return 'quest-log';
   for (const [id, st] of Object.entries(q.quests)) {

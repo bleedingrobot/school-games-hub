@@ -1,4 +1,4 @@
-import { MapMaker, PEOPLE, TT, towerRooms } from './lib.mjs';
+import { MapMaker, PEOPLE, TD, TT, towerRooms } from './lib.mjs';
 
 // ───────────────────────── Area 1: Kauri Bush (Leaf) ─────────────────────────
 // Wild levels 2-6. The Leaf families live here; one of each other type's first forms pops up too.
@@ -36,6 +36,7 @@ export function kauriBush() {
   m.person('Mere', PEOPLE.elder, 15, 17, 'left', 'Tip: if a monster is nearly out of health, it is much easier to catch.\nA right answer helps too!');
   m.person('Tama', PEOPLE.man, 9, 12, 'right', 'Why was six afraid of seven?\nBecause seven eight nine!');
   m.person('Hermit', PEOPLE.hooded, 11, 6, 'right', 'Every monster asks you maths from your own maths ladder, whatever its type. The type only decides who hits who extra hard.\nBring a monster of every type, and nobody can catch you out!');
+  m.waiting('puzzle', 'Fuel seed box', 13, 7, { puzzle: 'rocket-fuel', text: 'The Hermit’s box of fuel seeds for your rocket. It has a 3-number lock.' }, 'world-done', 'A heavy box with a 3-number lock. It won’t open yet.\nMaybe once your adventures here are all done…', TD(90)); // Build the rocket (AW.2)
   m.trainer('Ranger Kiri', 96, 16, 9, 'right', { sight: 4, text: 'Hey! You there! I saw you walk past. Show me your monsters!', win: 'Great battle! You are getting good at this. Keep going!', team: 'digibud:4,plusplash:4', loot: 'trainer-small' });
   m.chest('Chest in the bush', 6, 12, 'balls', 'A wooden chest, half hidden in the grass. You lift the lid...');
   m.chest('Chest by the Tower', 17, 4, 'mixed', 'A chest sits beside the path. You lift the lid...');

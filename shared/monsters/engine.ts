@@ -58,6 +58,8 @@ export interface BattleState {
   powerUp?: AnswerResult;
   /** Monsters knocked out after fighting still share the exp (James, 28 Nov 2026). Saves from before leave it out. */
   faintedShare?: true;
+  /** The level cap for this battle: 70 once the pupil has landed on Planet Numora, else left out (50). */
+  cap?: number;
 }
 
 export interface BattleSetup {
@@ -70,6 +72,8 @@ export interface BattleSetup {
   foes: Monster[];
   /** Knocked-out fighters still get a share of the exp. New battles set it; older saved battles leave it out. */
   faintedShare?: true;
+  /** The level cap (planet.capFor): set only when it is above the Earth cap of 50. */
+  cap?: number;
 }
 
 export type BattleAction =
@@ -126,6 +130,7 @@ export function newBattle(setup: BattleSetup): { state: BattleState; events: Bat
     turn: 0,
     questions: 0,
     ...(setup.faintedShare ? { faintedShare: true as const } : {}),
+    ...(setup.cap ? { cap: setup.cap } : {}),
   };
   return { state, events: [{ kind: 'start', foe: setup.foes[0].species }] };
 }
@@ -330,7 +335,7 @@ function shareExp(s: BattleState, events: BattleEvent[]) {
   if (!sharers.length) return;
   const each = Math.max(1, Math.floor(expYield(s.foes[s.foeActive], s.kind === 'trainer') / sharers.length));
   for (const i of sharers) {
-    const result = gainExp(s.team[i], each);
+    const result = gainExp(s.team[i], each, s.cap);
     const from = s.team[i].species;
     events.push({ kind: 'exp', monster: from, amount: each });
     for (const level of result.levelUps) events.push({ kind: 'level-up', monster: result.monster.species, level });
