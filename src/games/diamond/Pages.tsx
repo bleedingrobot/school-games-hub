@@ -25,6 +25,7 @@ import type { DiamondBackend, Ended, HallRow } from './backend';
 import { ClawLooks } from './ClawLooks';
 import { Sprite } from './Sprite';
 import { KeyBadge } from '../../kit';
+import { JEWEL_PERK_SHARE, MAX_SPARKLES, PIECES, POLISH_COST, POLISH_QUESTIONS } from '../../../shared/diamond/jeweller';
 
 function Page({ id, title, onBack, backLabel = 'Back to the map', children, coins }: { id: string; title: string; onBack: () => void; backLabel?: string; children: ReactNode; coins?: number }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -551,6 +552,10 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
         <p>One fossil spot in {Math.round(1 / AMMONITE_CHANCE)} holds a shiny <strong>Golden Ammonite</strong>. Spare copies of a bone go in the <strong>Bone Box</strong>: swap 2 spare copies for a bone you’re missing. In the beds the Shop also sells the Fossil Brush and the Dig Map. One new bed a day, and passed beds are always open to replay.</p>
         <h3 className="dd-h3">The Rare Bone Book</h3>
         <p>Now and then a go in the fossil beds buries a <strong>rare find</strong>, like a Moa Egg or a Raptor Claw. It isn’t a skeleton bone. It’s buried deep, and it can crack like a rare bone. There are {RARE_FINDS.length} to find, from Uncommon to Legendary, and the rarest is the <strong>Lily White Bone</strong>: 1 go in {RARE_FINDS[RARE_FINDS.length - 1].oneIn}. Each find you dig up goes in your <strong>Rare Bone Book</strong> (in Books, on the map), kept for good. Every page shows its chance as a percentage, a fraction and “1 in …”, and how many you’d expect by now from the goes you’ve dug.</p>
+        <h3 className="dd-h3">The Jeweller’s Bench</h3>
+        <p>Every gem you bring up still pays its coins, and one also drops into your <strong>Gem Pouch</strong> (rare gems and the Heart Diamond too). At the <strong>Jeweller’s Bench</strong> (on the map, next to the Shop) you make {PIECES.length} pieces of jewellery from pouch gems and coins, from a Quartz Ring ({PIECES[0].coins} coins) to the Heart Diamond Crown ({PIECES[PIECES.length - 1].coins} coins). A few also need things from the other digs: monsters in your Monster Book, a whole skeleton, or kinds in your Star Chart.</p>
+        <p>Every new piece gets a <strong>Polish!</strong>: {POLISH_QUESTIONS} questions from your own maths. Each right answer adds a sparkle (up to {MAX_SPARKLES} ✨). A wrong answer never takes the piece away. Polish it again any time in the Jewel Case for {POLISH_COST} coins to add more sparkles.</p>
+        <p>Your pieces stay in your <strong>Jewel Case</strong> for good. Put one on Nugget and it shows on the map and in the dig. A piece with all {MAX_SPARKLES} sparkles gives +{Math.round(JEWEL_PERK_SHARE * 100)}% coins on gems while Nugget wears it.</p>
         <h3 className="dd-h3">One new level a day</h3>
         <p>You can try today’s new level as many times as you like. Once you pass it, the next level opens tomorrow. Levels you’ve passed are always open to replay. Some days your teacher may give unlimited new levels.</p>
         <h3 className="dd-h3">Stars and coins</h3>

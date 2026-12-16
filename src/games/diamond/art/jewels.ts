@@ -101,13 +101,10 @@ function star(c: Ctx, x: number, y: number, r: number) {
 }
 
 /**
- * The piece Nugget wears, small on its chest, drawn over Nugget (drawNugget's x, y and size). A painted overlay
- * (./paint/jewels/<piece id>-worn.webp) replaces the drawn one when there is one.
+ * The piece Nugget wears, small on its chest, drawn over Nugget (drawNugget's x, y and size). It is the piece's own
+ * picture (painted, once there is one), so there is no separate "wearing" painting to make.
  */
 export function drawWornJewel(c: Ctx, id: string | undefined, x: number, y: number, size: number, facing: 1 | -1 = 1) {
   if (!id || !LOOK[id]) return;
-  const at = { x: x + facing * size * 0.12, y: y - size * 0.38 };
-  const worn = paintNow('jewels', `${id}-worn`);
-  if (worn) { drawPainting(c, worn, at.x, at.y, size * 0.32, size * 0.32); return; }
-  drawJewel(c, id, at.x, at.y, size * 0.3);
+  drawJewel(c, id, x + facing * size * 0.12, y - size * 0.38, size * 0.3);
 }

@@ -155,3 +155,34 @@ Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths M
 - **Digging it up:** it's buried deep and clear of everything else, and it cracks like a rare bone (a Hold on! question; wrong drops it deeper). It banks coins and counts as a fossil.
 - **The book** (`lifetime.finds`, kept for good): one page per find with its count, first date, fun fact and chance as `8% = 8/100 ≈ 1 in 12 goes`. `lifetime.bedGoes` counts bed goes per bed, so each page can say how many finds are normal by now (chance × goes). Unfound pages show the tier, the chance and the first bed. The Lily White Bone's name stays hidden until it's found.
 
+
+## The Jeweller's Bench
+
+*Plan: [DIAMOND-JEWELLER-PLAN.md](DIAMOND-JEWELLER-PLAN.md). Numbers in `shared/diamond/jeweller.ts` (`PIECES`). Art: [diamond-jeweller-art/](diamond-jeweller-art/config.json).*
+
+- **Gem Pouch** (`lifetime.pouch`, kept for good): every gem banked in any level, cavern or bed still pays its coins and also adds one to the pouch, by kind (rare gems and the Heart Diamond too). It started empty for everyone on 17 Dec 2026 (nothing was kept before). Making a piece takes its gems out. Replays are unchanged: the pouch is filled from the replay's `caught` when the go is saved.
+- **The bench** (Jeweller's Bench tile next to the Shop): 16 pieces, each made once. A piece costs pouch gems plus coins; three also need something from the other digs, checked but never spent.
+
+| # | Piece | Gems | Coins | Also needs |
+|---|---|---|---|---|
+| 1 | Quartz Ring | 5 quartz | 20 | |
+| 2 | Jade Bangle | 5 jade | 30 | |
+| 3 | Amethyst Earrings | 4 amethyst, 4 quartz | 40 | |
+| 4 | Topaz Brooch | 4 topaz | 60 | |
+| 5 | Emerald Pendant | 4 emerald, 4 jade | 80 | |
+| 6 | Sapphire Bracelet | 4 sapphire | 100 | |
+| 7 | Ruby Ring | 3 ruby, 3 amethyst | 140 | |
+| 8 | Fire Opal Hairpin | 3 fire opal | 180 | |
+| 9 | Star Sapphire Medal | 3 star sapphire, 3 topaz | 220 | |
+| 10 | Rainbow Necklace | 2 of each of the 9 gems | 300 | |
+| 11 | Pounamu Toki | 10 jade, 3 emerald | 200 | |
+| 12 | Monster Charm | 3 sapphire | 250 | 10 kinds in the Monster Book |
+| 13 | Amber Fossil Locket | 3 fire opal | 250 | a whole skeleton in the Fossil Museum |
+| 14 | Meteorite Cufflinks | 3 star sapphire | 300 | 4 kinds in the Star Chart (`lifetime.space`, the Asteroid Mine) |
+| 15 | Rare Gem Tiara | any 3 rare gems (the commonest kinds are taken first) | 400 | |
+| 16 | Heart Diamond Crown | 1 Heart Diamond, 3 ruby, 3 fire opal, 3 star sapphire | 600 | |
+
+- **Polish!** (server action `polish`): 3 questions from the pupil's own focus, made and kept on the server the same way as Hold on!'s (`makeRunQuestions`), marked once each and recorded for the maths records. Each right answer adds a sparkle; the piece keeps its best round (0 to 3 ✨). A wrong answer never takes a piece away. The first round after making a piece is free; a re-polish costs **10 coins**. A round left half done carries on, free, next time. The questions never leave the server with their answers (`publicPlayer` strips them from every reply).
+- **Jewel Case** (`lifetime.jewels`: piece id → sparkles, date, rounds; kept for good) and **Nugget wearing** (`jewelWorn`, server action `wearJewel`, one piece at a time, kept through New Season): the worn piece shows small on Nugget on the map and in every level.
+- **Perk:** a worn piece with all 3 sparkles adds **5%** (rounded down) of the gem coins a go keeps (after the replay share), worked out on the server when the go is saved (`jewelPerkCoins`). The replay's own result never changes.
+- **Rewards:** 5 achievements (First Jewel, Five Jewels, Sparkle Master: any piece at 3 ✨, Royal Collection: all 16, Crowned: the Heart Diamond Crown) and the Jewel Case Trophy (4, 10, 16 pieces). No hub points for making a piece.

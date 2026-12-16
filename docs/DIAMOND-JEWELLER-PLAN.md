@@ -2,6 +2,8 @@
 
 *James, 17 Dec 2026 NZ: "Do all these options". Built on [DIAMOND-RULES.md](DIAMOND-RULES.md). All maths from the pupil's ladder. (rec) = Claude's call.*
 
+**Status (17 Dec 2026):** stages 1 to 4 built on branch `diamond-jeweller` (migration `20261217071058_diamond_jeweller.sql`), not merged yet. Art: drawn stand-ins; paint configs in [diamond-jeweller-art/](diamond-jeweller-art/config.json) (bench, Jewel Case, 16 pieces, trophy). Nugget wears the piece's own picture, small, so there is no separate wearing painting. "Top gem" for the crown is read as the three heavy gems (ruby, fire opal, star sapphire).
+
 ## The short version
 
 - From now on, every gem a pupil brings up still pays its coins **and** drops one into their **Gem Pouch** (kept for good, counts per gem kind). Rare gems go in too.

@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'diamond-jeweller-2026-12-17',
+    date: '2026-12-17',
+    emoji: '💍',
+    title: 'Diamond Drop: the Jeweller’s Bench',
+    text: 'Your gems now fill a Gem Pouch. Make 16 pieces of jewellery, polish them with maths and put one on Nugget!',
+    game: 'diamond',
+  },
+  {
     id: 'ladder-cheers-2026-12-06',
     date: '2026-12-06',
     emoji: '🎉',
