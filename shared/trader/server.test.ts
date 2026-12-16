@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { startFight } from './fight';
 import { makeGalaxy } from './galaxy';
-import { A3_RANK, DEFAULT_SETTINGS, applyBatch, cutlassReady, applyFight, newGame, rarePirate, rollDay, type Game, type Mark, type Reply } from './server';
+import { A3_RANK, DEFAULT_SETTINGS, applyBatch, coveOpen, cutlassReady, applyFight, newGame, rarePirate, rollDay, type Game, type Mark, type Reply } from './server';
 import { ARMADA, dogfightPlan, shownMs } from './flight';
 import { pirateBounty, settleFight } from './fight';
 import { GOVERNMENTS } from './config';
 import { CUTLASS_REWARD, KRAKEN_PEARL, KRAKEN_TENTACLES, cutlassPlanet, krakenPlanets } from './bosses';
 import { laserPower } from './fight';
+import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, wormholes } from './frontier';
+import { GOODS } from './config';
 import { CREW_BAR_TECH, CREW_JOBS, crewOffers, petForRank, rankOf } from './crew';
 import { bankSize } from './flight';
 import { repair } from './state';
@@ -133,6 +135,25 @@ describe('the server applying moves', () => {
     expect([kg.pending, kg.t.pearls, kg.feats?.kraken]).toEqual([null, 1, 1]);
     const sold = ok(applyBatch(galaxy, 'k', kg, [{ type: 'sellPearl' }], DEFAULT_SETTINGS, noMark)).game;
     expect([sold.t.pearls, sold.t.credits - kg.t.credits]).toEqual([undefined, KRAKEN_PEARL]);
+
+    // The map (A.5). Wormholes: two pairs a week, a jump with no fuel; three nebulas fog their planets until landed on.
+    const [[wa, wb]] = wormholes(galaxy, g0.t.day);
+    expect([wormholes(galaxy, g0.t.day).length, wormholeTwin(galaxy, g0.t.day, wb), wormholes(galaxy, g0.t.day + 7)]).not.toEqual([2, wa, wormholes(galaxy, g0.t.day)]);
+    const atWorm: Game = { ...g0, t: { ...g0.t, location: wa } };
+    const through = ok(applyBatch(galaxy, 'w', atWorm, [{ type: 'wormhole' }], DEFAULT_SETTINGS, noMark)).game;
+    expect([through.t.location, through.t.fuel, through.t.jumpsLeft, through.feats?.wormholes, through.visited?.includes(wb)]).toEqual([wb, g0.t.fuel, g0.t.jumpsLeft - 1, 1, true]);
+    expect(applyBatch(galaxy, 'w', through, [{ type: 'wormhole' }, { type: 'wormhole' }], DEFAULT_SETTINGS, noMark).ok).toBe(true);
+    const fog = nebulaPlanets(galaxy);
+    expect([nebulas(galaxy).length, fog.length > 0, fogged(galaxy, fog[0], [], -1), fogged(galaxy, fog[0], [fog[0]], -1)]).toEqual([3, true, true, false]);
+    // The Pirate cove: open with the password (a wanted pirate caught); every good, banned ones too; stock runs out.
+    const cove = covePlanet(galaxy);
+    const pirate: Game = { ...g0, feats: { wanted: 1 }, t: { ...g0.t, location: cove, credits: 100_000, cargo: g0.t.cargo.map(() => 0) } };
+    expect([coveOpen(g0), coveOpen(pirate), coveMarket(galaxy, 1).every((l) => l.sell > 0 && l.buy > l.sell)]).toEqual([false, true, true]);
+    const plan = GOODS.map((_, i) => (i === 0 ? 5 : 0));
+    expect(applyBatch(galaxy, 'c', { ...pirate, feats: {} }, [{ type: 'coveTrade', plan }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    const traded = ok(applyBatch(galaxy, 'c', pirate, [{ type: 'coveTrade', plan }], DEFAULT_SETTINGS, noMark)).game;
+    expect([traded.t.cargo[0], traded.cove?.bought[0], traded.feats?.cove_trades, traded.t.market]).toEqual([5, 5, 1, pirate.t.market]);
+    expect(applyBatch(galaxy, 'c', traded, [{ type: 'coveTrade', plan: GOODS.map((_, i) => (i === 0 ? 16 : 0)) }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
   });
 });
 

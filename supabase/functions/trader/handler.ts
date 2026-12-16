@@ -231,6 +231,13 @@ export function parseActions(raw: unknown): Action[] | null {
       case 'sellPearl':
         out.push({ type: 'sellPearl' });
         break;
+      case 'wormhole':
+        out.push({ type: 'wormhole' });
+        break;
+      case 'coveTrade':
+        if (!Array.isArray(a.plan)) return null;
+        out.push({ type: 'coveTrade', plan: a.plan as number[] });
+        break;
       case 'patrol': {
         const ask = parseAsk(a.ask);
         if (ask === 'bad') return null;

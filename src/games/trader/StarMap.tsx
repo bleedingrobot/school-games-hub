@@ -5,6 +5,7 @@
  * point lands, the game works out the fuel, and nothing is counted by hand. A wrong or empty spot just says so and
  * helps (which of x and y to check). (docs/TRADER-PLAN.md, section 5.)
  */
+import { fogged, nebulaOf, nebulas, wormholes } from '../../../shared/trader/frontier';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { eventLine, newsAbout, type NewsItem } from '../../../shared/trader/news';
 import { pricesAt } from '../../../shared/trader/priceGuide';
@@ -84,7 +85,9 @@ function useChartStretch(): [RefObject<HTMLDivElement | null>, number, number] {
   return [ref, k, h];
 }
 
-export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuide = null, level = 'lots', unlimited = false, focus = null, quest = null, onAim, onJump, onRefuel }: {
+export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuide = null, level = 'lots', unlimited = false, focus = null, quest = null, onAim, onJump, onRefuel, frontier = null }: {
+  /** A.5: planets landed on (nebula planets not yet landed on show as "?"), and the Pirate cove's planet once its password is known. */
+  frontier?: { visited: readonly number[]; cove: number | null } | null;
   /** An open quest (Q.2): its planets (gold rings and step numbers) and the next stop. */
   quest?: { marks: ReadonlyMap<number, { n: number[]; lines: string[] }>; stop: NextStop | null; onReveal?: (step: number) => void; job?: boolean; trail?: { who: string; trail: string } } | null;
   galaxy: Galaxy;
@@ -170,6 +173,10 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
   // Where the typed point lands on the grid (if both numbers make sense).
   const aim = aimed ? { x: X((px as number) + GRID_HALF), y: GRID_HALF - (py as number) } : null;
   const gx = guide !== null && galaxy.planets[guide] ? X(galaxy.planets[guide].x) : 0;
+  const clouds = useMemo(() => nebulas(galaxy), [galaxy]);
+  const worms = useMemo(() => wormholes(galaxy, t.day), [galaxy, t.day]);
+  const foggy = (id: number): boolean => !!frontier && fogged(galaxy, id, frontier.visited, t.location);
+  const wormOf = (id: number): number | null => worms.find((w) => w.includes(id))?.find((x) => x !== id) ?? null;
 
   return (
     <section className="st-panel st-panel--map" aria-labelledby="st-map-h">
@@ -195,6 +202,12 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
             ))}
             <text x={X(GRID_SIZE - 1) + 0.8} y={GRID_HALF - 0.25} fill="#fde047" fontSize="0.65" fontWeight="700" textAnchor="end">x</text>
             <text x={X(GRID_HALF) + 0.3} y="0.7" fill="#fde047" fontSize="0.65" fontWeight="700">y</text>
+            {frontier && clouds.map((n) => (
+              <ellipse key={n.name} cx={X(n.x)} cy={n.y} rx={n.r * sx} ry={n.r} fill={n.colour} opacity="0.22" stroke={n.colour} strokeOpacity="0.5" strokeWidth="0.06" strokeDasharray="0.3 0.2" clipPath="url(#st-gridclip)" />
+            ))}
+            {frontier && worms.map(([a, b]) => (
+              <line key={`${a}-${b}`} x1={X(galaxy.planets[a].x)} y1={galaxy.planets[a].y} x2={X(galaxy.planets[b].x)} y2={galaxy.planets[b].y} stroke="#a78bfa" strokeOpacity="0.45" strokeWidth="0.08" strokeDasharray="0.15 0.3" />
+            ))}
             <clipPath id="st-gridclip"><rect x="0" y="0" width={X(GRID_SIZE - 1)} height={GRID_SIZE - 1} /></clipPath>
             <polygon points={diamond} clipPath="url(#st-gridclip)" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" strokeWidth="0.09" strokeDasharray="0.35 0.25" />
             {guide !== null && galaxy.planets[guide] && (
@@ -224,6 +237,16 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
             const far = p.id !== t.location && d > t.fuel;
             // The next stop is the one the quest box names: a green "Next" ring, so a lower step number elsewhere isn't read as next.
             const next = !!quest?.stop && !quest.stop.clue && quest.stop.planet === p.id && p.id !== t.location;
+            const fog = foggy(p.id);
+            const worm = frontier ? wormOf(p.id) : null;
+            if (fog) {
+              return (
+                <button key={p.id} type="button" className={`st-planet st-planet--fog ${picked === p.id ? 'st-planet--picked' : ''} ${far ? 'st-planet--far' : ''}`} style={{ left: `${left(p.x)}%`, top: `${pos(p.y)}%` }} onClick={() => pick(p.id)} data-coach={`planet-${p.id}`} aria-pressed={picked === p.id} aria-label={`An unknown planet hidden in the ${nebulaOf(galaxy, p.id)?.name}${showXY ? `, x ${chartPoint(p).x}, y ${chartPoint(p).y}` : ''}. Fly there to find out.`}>
+                  <span className="st-planet__fog" aria-hidden="true">❔</span>
+                  <span className="st-planet__name">???{showXY && <span className="st-planet__xy">{coordText(p)}</span>}</span>
+                </button>
+              );
+            }
             return (
               <button
                 key={p.id}
@@ -238,6 +261,8 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
                 <img src={planetIcon(p.name)} alt="" draggable={false} />
                 {quest?.marks.has(p.id) && <span className="st-planet__quest" aria-hidden="true">★</span>}
                 {next && <span className="st-planet__next" aria-hidden="true">Next</span>}
+                {worm !== null && <span className="st-planet__worm" title={`Wormhole to ${galaxy.planets[worm].name}`} aria-hidden="true">🌀</span>}
+                {frontier?.cove === p.id && <span className="st-planet__cove" title="The Pirate cove" aria-hidden="true">🏴‍☠️</span>}
                 <span className="st-planet__name">{p.name}{showXY && <span className="st-planet__xy">{coordText(p)}</span>}</span>
               </button>
             );
@@ -300,7 +325,9 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
             checkHelp={showXY}
           />
           {ideas.length > 0 && <TripIdeas galaxy={galaxy} ideas={ideas} />}
-          {pickedPlanet
+          {pickedPlanet && foggy(pickedPlanet.id)
+            ? <div className="st-card"><h3 className="st-h3">??? <span className="st-soft">in the {nebulaOf(galaxy, pickedPlanet.id)?.name}</span></h3><p className="st-sub">A planet hidden in the nebula. Nobody knows what is there until you land on it. Nebulas sometimes hide surprises!</p></div>
+            : pickedPlanet
             ? <PlanetCard galaxy={galaxy} t={t} dest={pickedPlanet} news={newsAbout(news, pickedPlanet.id).filter((n) => n.kind !== 'event')} pushes={pushes} showXY={showXY} quest={quest?.marks.get(pickedPlanet.id)?.lines} />
             : <p className="st-sub">{showXY ? 'Tap a planet to read about it and see its coordinates.' : 'Tap a planet to read about it. Read its x and y off the grid.'}</p>}
         </div>

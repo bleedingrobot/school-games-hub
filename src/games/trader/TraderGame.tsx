@@ -6,6 +6,7 @@
  * Maths questions come from the pupil's own focus, in order, and the server marks each answer.
  */
 import { KRAKEN_PEARL, cutlassPlanet } from '../../../shared/trader/bosses';
+import { coveMarket, covePlanet, wormholeTwin } from '../../../shared/trader/frontier';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
 import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
@@ -27,7 +28,7 @@ import type { NewsItem } from '../../../shared/trader/news';
 import { schoolPushes } from '../../../shared/trader/priceGuide';
 import { runPlan } from '../../../shared/trader/plan';
 import { HoldView } from './HoldView';
-import { applyBatch, cutlassReady, type Action, type Game, type Mark, type Settings } from '../../../shared/trader/server';
+import { A3_RANK, applyBatch, coveOpen, cutlassReady, type Action, type Game, type Mark, type Settings } from '../../../shared/trader/server';
 import { emptyDesign, type SystemDesign } from '../../../shared/trader/system';
 import { type ApiResult, type JunkGates, type Loaded, type MoveReply, type TraderApi } from '../../data/trader';
 import { useAsk } from './Ask';
@@ -105,6 +106,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const [note, setNote] = useState('');
   /** A rank-up, a pet found or a pet's cheer (A.2): a banner that stays until closed. */
   const [cheer, setCheer] = useState<string | null>(null);
+  /** The Pirate cove's market is showing on the Trade screen (A.5). */
+  const [coveShown, setCoveOpen] = useState(false);
   const { soundOn } = useSound();
   const [busy, setBusy] = useState(false);
   /** The pupil's working copy of their solar system in the Forge (null: just what the game has saved). */
@@ -748,6 +751,17 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     lock.current = false;
   }
 
+  /** A trade at the Pirate cove (A.5): no maths check, no discount. */
+  async function coveTrade(plan: number[]): Promise<string | null> {
+    if (!loaded || lock.current) return null;
+    lock.current = true;
+    setBusy(true);
+    const r = await flush([{ type: 'coveTrade', plan }]);
+    setBusy(false);
+    lock.current = false;
+    return r.ok ? null : r.message;
+  }
+
   /** A Star navy patrol (A.3): run for it (a question helps) or pay the fine. */
   async function patrol(run: boolean) {
     if (!loaded || lock.current) return;
@@ -1043,7 +1057,21 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'trade' && openQuest && questClue && !questHere.steps.length && questClue.step.planet !== t.location && <QuestClue quest={openQuest} text={questClue.text} onReveal={() => reveal(questClue.step.index)} />}
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
-                {tab === 'trade' && <TradePanel galaxy={galaxy} t={t} busy={panelBusy} news={news} pushes={pushes} want={marketWant} level={level} quest={questCargoNames(galaxy, game.quests, t)} onTrade={doTrade} onPlan={setMarketPlan} onShowMap={showOnMap} />}
+                {tab === 'trade' && wormholeTwin(galaxy, t.day, t.location) !== null && (rankOf(game) >= A3_RANK || coveOpen(game)) && (
+                  <div className="st-wormcard">
+                    <span>🌀 A wormhole! It goes to <strong>{galaxy.planets[wormholeTwin(galaxy, t.day, t.location)!].name}</strong>. It uses a jump but no fuel, and nothing can stop you on the way. (Wormholes move every week.)</span>
+                    <button type="button" className="st-btn st-btn--small" disabled={panelBusy || (t.jumpsLeft < 1 && !settings.unlimited)} onClick={() => act({ type: 'wormhole' }, `Whoosh! Through the wormhole to ${galaxy.planets[wormholeTwin(galaxy, t.day, t.location)!].name}.`)}>Go through</button>
+                  </div>
+                )}
+                {tab === 'trade' && coveOpen(game) && t.location === covePlanet(galaxy) && (
+                  <div className="st-covecard">
+                    <p>🏴‍☠️ <strong>The Pirate cove.</strong> You know the password! The cove buys and sells everything, even banned goods, and there are no customs here. Prices swing a lot every day.</p>
+                    <button type="button" className="st-btn st-btn--small" onClick={() => setCoveOpen((o) => !o)}>{coveShown ? 'Back to the normal market' : 'Trade at the cove'}</button>
+                  </div>
+                )}
+                {tab === 'trade' && coveShown && coveOpen(game) && t.location === covePlanet(galaxy) ? (
+                  <TradePanel galaxy={galaxy} t={{ ...t, market: coveMarket(galaxy, t.day, game.cove?.day === t.day ? game.cove.bought : []) }} busy={panelBusy} level="off" onTrade={coveTrade} />
+                ) : tab === 'trade' && <TradePanel galaxy={galaxy} t={t} busy={panelBusy} news={news} pushes={pushes} want={marketWant} level={level} quest={questCargoNames(galaxy, game.quests, t)} onTrade={doTrade} onPlan={setMarketPlan} onShowMap={showOnMap} />}
                 {tab === 'ship' && <ShipPanel galaxy={galaxy} t={t} busy={panelBusy} suggest={suggest} askFirst={level === 'some'} forge={forgeOn} onForge={() => setTab('forge')} onAct={act} onMoon={() => void buyMoon()} captain={game?.captain} onCaptain={() => setPicking(true)} />}
                 {tab === 'ship' && <section className="st-panel"><CrewSection galaxy={galaxy} game={game} busy={panelBusy} onAct={act} /></section>}
                 {tab === 'forge' && forgeOn && <Forge saved={savedSystem} draft={design} credits={t.credits} ownsMoon={t.moon} busy={panelBusy} lessMotion={lessMotion} level={level} typing={loaded.settings.forgeTyping !== false} onDraft={setDraft} onPlan={planForge} onApply={applyForge} onPicture={savePicture} />}
@@ -1060,7 +1088,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                     bolt={bolt && loanNotNeeded(t, trips) ? "You can already fill your hold with the best buy here. You don't need a loan right now." : null}
                   />
                 )}
-                {tab === 'map' && <MapPanel galaxy={galaxy} t={t} busy={panelBusy} focus={mapFocus} news={news} pushes={pushes} guide={showFlight ? flight?.guide ?? null : null} level={level} unlimited={settings.unlimited} quest={questMap} onAim={setAimed} onJump={(d) => void jump(d)} onRefuel={(units) => act({ type: 'refuel', units }, 'Fuel bought.')} />}
+                {tab === 'map' && <MapPanel galaxy={galaxy} t={t} busy={panelBusy} focus={mapFocus} news={news} pushes={pushes} guide={showFlight ? flight?.guide ?? null : null} level={level} unlimited={settings.unlimited} quest={questMap} onAim={setAimed} onJump={(d) => void jump(d)} onRefuel={(units) => act({ type: 'refuel', units }, 'Fuel bought.')} frontier={rankOf(game) >= A3_RANK || coveOpen(game) ? { visited: game.visited ?? [], cove: coveOpen(game) ? covePlanet(galaxy) : null } : null} />}
                 {cheer && (
                   <p className="st-note st-note--float st-cheer" role="status">
                     {cheer} <button type="button" className="st-btn st-btn--small" onClick={() => setCheer(null)} aria-label="Close">✕</button>

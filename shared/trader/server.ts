@@ -10,6 +10,7 @@
 import { turnsToday } from '../unlimited';
 import { GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
+import { covePlanet, coveMarket, nebulaFind, nebulaOf, nebulaPlanets, wormholeTwin } from './frontier';
 import { CUTLASS_RANK, KRAKEN_PEARL, KRAKEN_RANK, KRAKEN_SQUEEZE, KRAKEN_TENTACLES, KRAKEN_TRIES, cutlassPlanet, krakenMeet } from './bosses';
 import { CREW_JOBS, CREW_MAX, PILOT_FLEE, TRADER_SELL_BP, crewOffers, crewWages, hasCrew, isPet, junkPet, petForRank, rankOf, type CrewMember, type PetId } from './crew';
 import { acceptDeal, encounterFor, settleCustoms, settleJunk, type Encounter } from './encounter';
@@ -95,6 +96,8 @@ export interface Game {
   pets?: PetId[];
   /** The pet riding on the bridge. Missing: none picked. */
   pet?: PetId;
+  /** What was bought at the Pirate cove today (A.5), per good, so its stock runs out. Missing: nothing yet. */
+  cove?: { day: number; bought: number[] };
   /** Crew who left this morning because their wage could not be paid (shown once). Missing: none. */
   crewLeft?: CrewMember[];
 }
@@ -203,7 +206,9 @@ export type Action =
   | { type: 'pet'; id: string }
   | { type: 'patrol'; run: boolean; ask?: Ask }
   | { type: 'kraken'; ask?: Ask; letGo?: boolean }
-  | { type: 'sellPearl' };
+  | { type: 'sellPearl' }
+  | { type: 'wormhole' }
+  | { type: 'coveTrade'; plan: number[] };
 
 export interface Outcome {
   game: Game;
@@ -499,6 +504,33 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       }
       return;
     }
+    case 'wormhole': {
+      // Through this week's wormhole (A.5): a jump, but no fuel, and nothing is met on the way.
+      const twin = wormholeTwin(galaxy, t.day, t.location);
+      if (twin === null) return refuse('There is no wormhole here.');
+      const extra = settings.unlimited === true && t.jumpsLeft < 1;
+      const moved = must(travel(galaxy, { ...t, fuel: 999, jumpsLeft: extra ? 1 : t.jumpsLeft }, twin, pushes));
+      g.t = { ...moved, fuel: t.fuel };
+      g.stats.jumps += 1;
+      bump(g, 'wormholes');
+      surveyJump(g, out);
+      noteNebula(galaxy, g, seed, out);
+      return;
+    }
+    case 'coveTrade': {
+      if (t.location !== covePlanet(galaxy) || !coveOpen(g)) return refuse('There is no cove here.');
+      const plan = action.plan;
+      if (!Array.isArray(plan) || plan.length !== GOODS.length) return refuse('That trade could not be read.');
+      plan.forEach((q) => int(q, -500, 500));
+      const bought = g.cove?.day === t.day ? g.cove.bought : GOODS.map(() => 0);
+      const done = runPlan({ ...t, market: coveMarket(galaxy, t.day, bought) }, plan);
+      if (!done.ok) return refuse(done.reason);
+      g.t = { ...done.out.state, market: t.market };
+      g.cove = { day: t.day, bought: bought.map((b, i) => b + Math.max(0, plan[i])) };
+      bump(g, 'cove_trades');
+      out.trade = { spent: done.out.spent, earned: done.out.earned, sharp: false };
+      return;
+    }
     case 'sellPearl': {
       if (!t.pearls) return refuse('You have no Kraken pearls.');
       const next: Trader = { ...t, pearls: t.pearls - 1, credits: t.credits + KRAKEN_PEARL };
@@ -682,6 +714,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       g.stats.jumps += 1;
       escortJump(galaxy, g, t.location, out);
       surveyJump(g, out);
+      noteNebula(galaxy, g, seed, out);
       // Nibs's Junk Belt: a junk run on arrival, instead of what the jump might have met.
       const belt = questStepHere(galaxy, g.t, g.quests, 'junk');
       if (belt !== null) {
@@ -801,6 +834,19 @@ export function rarePirate(galaxy: Galaxy, g: Game, tier: number, seed: string):
   if (roll !== 0) return null;
   if (GOVERNMENTS[galaxy.planets[g.t.location].government].name === 'Pirate haven') return 'armada';
   return tier >= 2 ? 'phantom' : tier === 1 ? 'mines' : null;
+}
+
+/** The Pirate cove's password (A.5): learned by catching any wanted pirate or beating a mine-layer. */
+export const coveOpen = (g: Game): boolean => featOf(g, 'wanted') > 0 || featOf(g, 'minefields') > 0;
+
+/** After landing (A.5): count nebula planets found, and now and then find a pet drifting in the nebula. */
+function noteNebula(galaxy: Galaxy, g: Game, seed: string, out: Outcome): void {
+  if (!nebulaOf(galaxy, g.t.location)) return;
+  const inFog = nebulaPlanets(galaxy);
+  setMax(g, 'nebula_planets', (g.visited ?? []).filter((p) => inFog.includes(p)).length);
+  if (!nebulaFind(seed, g.t.day, g.t.jumpNo)) return;
+  const pet = junkPet(`${seed}:${g.t.jumpNo}:nebula`, g.pets ?? [], true);
+  if (givePet(g, pet)) out.pet = pet!;
 }
 
 /** Queen Cutlass is out there (A.4): Vega's quest done, rank 6 or more, not beaten yet. */

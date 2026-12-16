@@ -21,6 +21,9 @@ export const FEATS = {
   patrols_escaped: 'Star navy patrols outrun',
   cutlass: 'Queen Cutlass beaten',
   kraken: 'Space Krakens tamed',
+  wormholes: 'Trips through a wormhole',
+  nebula_planets: 'Nebula planets found',
+  cove_trades: 'Trades at the Pirate cove',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 
