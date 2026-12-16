@@ -30,6 +30,9 @@ export const FEATS = {
   cloaks: 'Times slipped past unseen with the Cloaking device',
   nova_runs: 'Trades that helped a planet whose star is going nova',
   sieges: 'Sieges broken',
+  whales: 'Star whales built in the Forge',
+  silly: 'Silly-pack Forge pieces built (most at once, of 5)',
+  visitor_credits: 'Credits paid by Forge visitors',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

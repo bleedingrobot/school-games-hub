@@ -2,7 +2,7 @@
 import { createContext, useContext, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { checkTypedName, TYPED_NAME_MAX } from '../../../../shared/trader/names';
 import {
-  BELTS, CLOUDS, COMET_PRICE, EFFECTS, LIFE, MAX_COMETS, MAX_EFFECTS, MAX_MOONS, MOON_LOOKS, MOON_PRICE_PIECE, NAME_FIRST, NAME_SECOND, PLANETS, RINGS, SIZES, SKY_COLOURS,
+  BELTS, CHEESE_MOON, CLOUDS, COMET_PRICE, EFFECTS, LIFE, MAX_COMETS, MAX_EFFECTS, MAX_MOONS, MOON_LOOKS, MOON_PRICE_PIECE, NAME_FIRST, WHALE_COLOURS, WHALES_FACT, WHALES_PRICE, NAME_SECOND, PLANETS, RINGS, SIZES, SKY_COLOURS,
   SUNS, SURFACES, SYSTEM_TECH, TECH, TINTS, BACKGROUNDS, lifeProblem, pieceName, planetPrice,
   type BeltKind, type EffectKind, type LifeKind, type Named, type PlanetKind, type PlanetPick, type RingKind, type SunKind, type SystemDesign, type SystemTechKind, type TechKind,
 } from '../../../../shared/trader/system';
@@ -19,7 +19,7 @@ export type Sel = { k: 'sun' } | { k: 'planet'; id: number } | { k: 'extras' };
 export const STEPS: Record<Sel['k'], [string, string][]> = {
   sun: [['kind', 'Sun'], ['name', 'Name'], ['build', 'Build']],
   planet: [['type', 'Type'], ['size', 'Size'], ['looks', 'Looks'], ['effects', 'Effects'], ['life', 'Life'], ['tech', 'Technology'], ['name', 'Name'], ['build', 'Build']],
-  extras: [['belt', 'Belt'], ['comets', 'Comets'], ['sky', 'Background'], ['tech', 'System tech'], ['name', 'System name'], ['build', 'Build']],
+  extras: [['belt', 'Belt'], ['comets', 'Comets'], ['whales', 'Star whales'], ['sky', 'Background'], ['tech', 'System tech'], ['name', 'System name'], ['build', 'Build']],
 };
 
 // ——— Building blocks ———
@@ -317,7 +317,7 @@ function Looks({ p, setP, credits }: { p: PlanetPick; setP: (f: (p: PlanetPick) 
           {p.moons.map((m, n) => (
             <div key={m.id} className="stf-moon">
               <strong>{m.yours ? 'Your moon' : `Moon ${n + 1}`}</strong>
-              <Swatches label={`Look of moon ${n + 1}`} colours={MOON_NAMES.slice(0, MOON_LOOKS).map((name, i) => [name, `hsl(${i * 40} ${i % 2 ? 15 : 35}% ${55 + (i % 3) * 8}%)`] as const)} value={m.look} onPick={(look) => setP((q) => ({ ...q, moons: q.moons.map((y) => (y.id === m.id ? { ...y, look } : y)) }))} />
+              <Swatches label={`Look of moon ${n + 1}`} colours={MOON_NAMES.slice(0, MOON_LOOKS).map((name, i) => [name, i === CHEESE_MOON ? '#f5cf40' : `hsl(${i * 40} ${i % 2 ? 15 : 35}% ${55 + (i % 3) * 8}%)`] as const)} value={m.look} onPick={(look) => setP((q) => ({ ...q, moons: q.moons.map((y) => (y.id === m.id ? { ...y, look } : y)) }))} />
               <button type="button" className="st-btn st-btn--small" onClick={() => setP((q) => ({ ...q, moons: q.moons.filter((y) => y.id !== m.id) }))} aria-label={`Remove moon ${n + 1}`}>Remove</button>
             </div>
           ))}
@@ -406,6 +406,21 @@ function Extras({ id, design, onEdit, typing, credits }: { id: string; design: S
           </p>
         )}
       </div>
+    );
+  }
+  if (id === 'whales') {
+    const tones = ['#3a6fd0', '#2fb0a0', '#8a5ad8', '#e0709a', '#e0a030', '#4a5066'];
+    return (
+      <>
+        <div className="stf-choices">
+          <Choice group="whales" k="none" emoji="🚫" colour="#3a4a80" label="No whales" on={!design.whales} onClick={() => onEdit({ ...design, whales: null })} />
+          {WHALE_COLOURS.map((name, i) => (
+            <Choice key={name} group="whales" k={String(i)} emoji="🐋" colour={tones[i]} label={`${name} whales`} sub={cr(WHALES_PRICE)} on={design.whales?.colour === i} lock={short(WHALES_PRICE, !!design.whales, credits)}
+              onClick={() => onEdit({ ...design, whales: { ...(design.whales ?? {}), colour: i } })} />
+          ))}
+        </div>
+        <p className="st-good-note">🐋 A pod of three star whales swims round your system. {WHALES_FACT}</p>
+      </>
     );
   }
   if (id === 'sky') {

@@ -10,6 +10,7 @@ import { laserPower } from './fight';
 import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, wormholes } from './frontier';
 import { GOODS } from './config';
 import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
+import { CHEESE_MOON, VISITOR_MAX, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
 import { NOVA_COUNT, SIEGE_FROM, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { marketFor } from './market';
 import { buySpecial } from './state';
@@ -201,6 +202,19 @@ describe('the server applying moves', () => {
       won = ok(applyFight({ ...at, t: { ...at.t, weapons: [2] } }, 'charge', undefined, { ...DEFAULT_SETTINGS, maths: false }, noMark));
     }
     expect([won && won.ok && won.siege, won && won.ok && won.game.feats?.sieges]).toEqual([{ wins: SIEGE_WINS, broken: true, crate: 1500 }, 1]);
+
+    // Forge (A.8): the silly pack, star whales, and visitors who pay each morning.
+    const silly: SystemDesign = buildAll({
+      ...emptyDesign(), sun: { kind: 'shades', name: [0, 0] }, belt: { kind: 'ducks' }, whales: { colour: 2 },
+      planets: [{ ...newPlanet(1, 'pizza'), ring: { kind: 'partyhat', tilt: 0 }, moons: [{ id: 1, look: CHEESE_MOON }] }],
+    });
+    expect([designProblem(silly), sillyBuilt(silly)]).toEqual([null, 5]);
+    const forged = ok(applyBatch(galaxy, 'f', { ...g0, t: { ...g0.t, credits: 50_000 } }, [{ type: 'forge', design: silly }], { ...DEFAULT_SETTINGS, forge: true }, noMark)).game;
+    expect([forged.feats?.whales, forged.feats?.silly]).toEqual([1, 5]);
+    const fee = visitorFee(forged.system!);
+    const visited = rollDay(galaxy, forged, forged.t.day + 1, { ...DEFAULT_SETTINGS, forge: true });
+    expect([fee > 0 && fee <= VISITOR_MAX, visited.visitors?.credits, visited.feats?.visitor_credits]).toEqual([true, fee, fee]);
+    expect(visited.t.credits - rollDay(galaxy, forged, forged.t.day + 1, DEFAULT_SETTINGS).t.credits).toBe(fee);
   });
 });
 

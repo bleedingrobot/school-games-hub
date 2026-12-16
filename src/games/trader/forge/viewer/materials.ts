@@ -454,6 +454,12 @@ export function ringStrip(kind: string, seed: number): THREE.DataTexture {
       const hue = x * 0.85;
       const c = new THREE.Color().setHSL(hue, 0.85, 0.62);
       r = c.r; g = c.g; b = c.b; a = 0.55 + 0.4 * n;
+    } else if (kind === 'partyhat') {
+      // party streamers: bright bands of colour with a sprinkle of confetti
+      const band = Math.floor(x * 9);
+      const c = new THREE.Color().setHSL([0.95, 0.13, 0.55, 0.3, 0.75, 0.05, 0.45, 0.6, 0.85][band], 0.9, 0.6);
+      const sprinkle = at(fine, (x * 7.3) % 1) > 0.8 ? 0.4 : 0;
+      r = c.r + sprinkle; g = c.g + sprinkle; b = c.b + sprinkle; a = 0.7 + 0.3 * n;
     } else if (kind === 'double') { r = 0.85 + 0.1 * n; g = 0.8 + 0.08 * n; b = 0.72; if (x > 0.42 && x < 0.58) a = 0; }
     a *= Math.max(0, edge);
     data[i * 4] = Math.round(Math.min(1, r) * 255);

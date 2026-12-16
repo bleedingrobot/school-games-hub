@@ -68,18 +68,36 @@ const BELT_COL: Record<BeltKind, [THREE.Color, THREE.Color]> = {
   rocky: [new THREE.Color(0.42, 0.36, 0.3), new THREE.Color(0.25, 0.22, 0.2)],
   icy: [new THREE.Color(0.85, 0.92, 1.0), new THREE.Color(0.5, 0.62, 0.75)],
   golden: [new THREE.Color(1.0, 0.75, 0.3), new THREE.Color(0.55, 0.4, 0.2)],
+  ducks: [new THREE.Color(1.0, 0.85, 0.15), new THREE.Color(1.0, 0.7, 0.1)],
 };
+
+/** A rubber duck for the silly belt: a round body, a head on top at the front and a little beak, as one shape. */
+function duckGeometry(): THREE.BufferGeometry {
+  const parts = [
+    new THREE.SphereGeometry(1, 8, 6).scale(1.25, 0.8, 0.95),
+    new THREE.SphereGeometry(0.55, 8, 6).translate(0.75, 0.85, 0),
+    new THREE.ConeGeometry(0.22, 0.45, 6).rotateZ(-Math.PI / 2).translate(1.4, 0.8, 0),
+    new THREE.ConeGeometry(0.35, 0.5, 6).rotateZ(Math.PI / 2.6).translate(-1.25, 0.45, 0),
+  ].map((g) => g.toNonIndexed());
+  const pos = parts.flatMap((g) => Array.from((g.attributes.position as THREE.BufferAttribute).array as Float32Array));
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  parts.forEach((g) => g.dispose());
+  return out;
+}
 
 /** Thousands of tumbling rocks in one draw: each rock's orbit and spin worked out on the GPU. */
 export function belt(shared: Shared, d: SystemDesign, s: LevelSettings, planned: boolean): Part & { radius: number } {
   const kind = d.belt!.kind;
   const R = beltRadius(d);
   const W = beltWidth(d);
-  const n = s.asteroids;
-  const geo = new THREE.IcosahedronGeometry(1, s.level === 'incredible' ? 1 : 0);
+  const ducks = kind === 'ducks';
+  // a duck has far more corners than a rock, so there are fewer of them (and each is bigger)
+  const n = ducks ? Math.ceil(s.asteroids / 8) : s.asteroids;
+  const geo = ducks ? duckGeometry() : new THREE.IcosahedronGeometry(1, s.level === 'incredible' ? 1 : 0);
   const p = geo.attributes.position as THREE.BufferAttribute;
   const v = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) {
+  for (let i = 0; i < (ducks ? 0 : p.count); i++) {
     v.fromBufferAttribute(p, i);
     v.multiplyScalar(0.75 + 0.5 * Math.abs(Math.sin(v.x * 5.1 + v.y * 3.7) * Math.cos(v.z * 4.3)));
     p.setXYZ(i, v.x, v.y * 0.75, v.z);
@@ -95,7 +113,7 @@ export function belt(shared: Shared, d: SystemDesign, s: LevelSettings, planned:
     const g = (r() + r() + r()) / 3 - 0.5;
     const rad = R + g * W * 2;
     const big = Math.pow(r(), 9);
-    orbit.set([rad, r() * Math.PI * 2, (r() - 0.5) * 2.2 * (1 - Math.abs(g)), 0.022 + big * 0.28 + r() * 0.035], i * 4);
+    orbit.set([rad, r() * Math.PI * 2, (r() - 0.5) * 2.2 * (1 - Math.abs(g)), (0.022 + big * 0.28 + r() * 0.035) * (ducks ? 5 : 1)], i * 4);
     spinA.set([r() - 0.5, r() - 0.5, r() - 0.5, 0.3 + r() * 1.5], i * 4);
   }
   inst.setAttribute('aOrbit', new THREE.InstancedBufferAttribute(orbit, 4));
@@ -127,7 +145,7 @@ void main(){
   gl_FragColor=vec4(col,1.0);
   ${FINISH}
 }`,
-        uniforms: { ...shared, uC1: { value: c1 }, uC2: { value: c2 }, uW: { value: 0.12 }, uGlint: { value: kind === 'golden' ? 1.6 : kind === 'icy' ? 0.8 : 0.1 } },
+        uniforms: { ...shared, uC1: { value: c1 }, uC2: { value: c2 }, uW: { value: 0.12 }, uGlint: { value: kind === 'golden' ? 1.6 : kind === 'icy' ? 0.8 : ducks ? 0.6 : 0.1 } },
       });
   if (planned) inst.instanceCount = Math.min(n, 1500);
   const mesh = new THREE.Mesh(inst, mat);
@@ -263,6 +281,55 @@ void main(){ float r=length(vP.xz); float x=(r-uR.x)/(uR.y-uR.x); float a=atan(v
   const mesh = new THREE.Mesh(geo, mat);
   mesh.rotation.z = 0.18;
   return { obj: mesh, dispose: () => { geo.dispose(); mat.dispose(); } };
+}
+
+/** Star whale colours (the Forge's whale pod, A.8): body and belly. Same order as WHALE_COLOURS in shared/trader/system.ts. */
+export const WHALE_TONES: [number, number][] = [[0x3a6fd0, 0xbfe0ff], [0x2fb0a0, 0xc8fff0], [0x8a5ad8, 0xf0d8ff], [0xe0709a, 0xffe0ec], [0xe0a030, 0xfff0c0], [0x4a5066, 0xe8eef8]];
+
+/** One star whale: a long round body, a tail with two flukes and two flippers, as one shape (nose along +x). */
+function whaleGeometry(): THREE.BufferGeometry[] {
+  const body = new THREE.SphereGeometry(1, 16, 10).scale(2.2, 0.8, 0.9);
+  const tail = new THREE.ConeGeometry(0.45, 1.6, 8).rotateZ(Math.PI / 2).translate(-2.7, 0.1, 0);
+  const fluke = new THREE.SphereGeometry(1, 8, 4).scale(0.45, 0.08, 0.9).translate(-3.4, 0.15, 0);
+  const fin = new THREE.SphereGeometry(1, 8, 4).scale(0.5, 0.06, 1.5).rotateY(0.5).translate(0.6, -0.4, 0);
+  const belly = new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45).scale(2.15, 0.78, 0.87).translate(0, -0.03, 0);
+  return [body, tail, fluke, fin, belly];
+}
+
+/** A pod of three star whales swimming slowly round the system above the planets, bobbing and beating their tails. */
+export function whales(d: SystemDesign, colour: number, planned: boolean): Part {
+  const [bodyCol, bellyCol] = WHALE_TONES[colour] ?? WHALE_TONES[0];
+  const geos = whaleGeometry();
+  const skin = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.55, metalness: 0.05, emissive: new THREE.Color(bodyCol).multiplyScalar(0.25), transparent: planned, opacity: planned ? 0.45 : 1 });
+  const under = new THREE.MeshStandardMaterial({ color: bellyCol, roughness: 0.6, emissive: new THREE.Color(bellyCol).multiplyScalar(0.2), transparent: planned, opacity: planned ? 0.45 : 1 });
+  const R = Math.max(systemRadius(d) * 0.62, sunExtent(d.sun?.kind) * 2 + 10);
+  const g = new THREE.Group();
+  const pod: { w: THREE.Group; tail: THREE.Group; k: number }[] = [];
+  for (let k = 0; k < 3; k++) {
+    const w = new THREE.Group();
+    const tail = new THREE.Group();
+    w.add(new THREE.Mesh(geos[0], skin), new THREE.Mesh(geos[3], skin), new THREE.Mesh(geos[4], under));
+    tail.add(new THREE.Mesh(geos[1], skin), new THREE.Mesh(geos[2], skin));
+    w.add(tail);
+    w.scale.setScalar(k === 0 ? 2.2 : 1.6 - k * 0.15);
+    g.add(w);
+    pod.push({ w, tail, k });
+  }
+  return {
+    obj: g,
+    update: (t) => {
+      for (const { w, tail, k } of pod) {
+        const a = t * 0.035 + k * 0.16;
+        const r = R + (k === 1 ? 5 : k === 2 ? -4 : 0);
+        const y = R * 0.18 + Math.sin(t * 0.4 + k) * 1.2 + k * 2.5;
+        w.position.set(Math.cos(a) * r, y, -Math.sin(a) * r);
+        // swim along the circle: nose (+x) points the way it's going
+        w.rotation.set(0, a + Math.PI / 2, Math.sin(t * 0.4 + k + 1.2) * 0.12);
+        tail.rotation.z = Math.sin(t * 1.6 + k) * 0.25;
+      }
+    },
+    dispose: () => { geos.forEach((x) => x.dispose()); skin.dispose(); under.dispose(); },
+  };
 }
 
 /** The soft green "just right" band on the orbit plane (Forge view only). */
