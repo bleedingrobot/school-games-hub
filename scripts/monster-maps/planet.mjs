@@ -50,6 +50,7 @@ export function wobbleSwamp() {
   m.warp('to-crystal-canyons', 3, 0, 'crystal-canyons', 3, 18, 'up');
   m.warp('to-crater', 21, 19, 'crater-landing', 10, 1, 'down');
   m.welcome('swamp-sign', 22, 17, 'Wobble Swamp. Everything here wobbles, even the ground! Goo monsters love it.\nThe Goo Dome keeps the first piece of moonlight.');
+  m.puzzle('Bouncy jellies', 'jelly-bounce', 22, 15, 'Big wobbly jellies sit in a line across the mud. Some have numbers on them.'); // AW.8
   comet(m, 20, 16); // AW.7: today's comet visitor lands here some days
   m.sign('dome-sign', 11, 6, 'The Goo Dome. Beat the Dome Leader to win the Goo Star badge.');
   m.sign('hut-sign', 18, 15, 'Healing pod. Nurse Blip will heal your team for free.');
@@ -101,6 +102,7 @@ export function crystalCanyons() {
   m.warp('to-floating-rocks', 20, 0, 'floating-rocks', 20, 18, 'up');
   m.warp('to-swamp', 3, 19, 'wobble-swamp', 3, 1, 'down');
   m.welcome('canyon-sign', 5, 17, 'Crystal Canyons. The glass rocks ring when the wind blows. Crystal monsters shine everywhere!\nThe Crystal Dome keeps the second piece of moonlight.');
+  m.puzzle('Crystal beam', 'mirror-beams', 4, 15, 'A moon crystal glows at the back of a maze of crystal walls. A light beam waits to be sent in.'); // AW.8
   comet(m, 3, 16); // AW.7: today's comet visitor lands here some days
   m.sign('dome-sign', 14, 6, 'The Crystal Dome. Beat the Dome Leader to win the Crystal Star badge.');
   m.sign('hut-sign', 10, 11, 'Healing pod. Nurse Quib will heal your team for free.');
@@ -151,6 +153,7 @@ export function floatingRocks() {
   m.hut(16, 15, 19, 16, 'Nurse Zora', 'Hold on tight, it is a bit floaty in here! Let me heal your monsters.', 'left');
   m.warp('to-canyons', 20, 19, 'crystal-canyons', 20, 1, 'down');
   m.welcome('rocks-sign', 22, 17, 'Floating Rocks. Big rocks drift in the sky here. Gravity monsters push and pull them about!\nThe Gravity Dome keeps the third piece of moonlight.');
+  m.puzzle('Gravity flip', 'gravity-flip', 22, 15, 'A floating rock garden with no gravity at all. A landing pad blinks far below.'); // AW.8
   comet(m, 20, 16); // AW.7: today's comet visitor lands here some days
   m.sign('dome-sign', 15, 6, 'The Gravity Dome. Beat the Dome Leader to win the Gravity Star badge.');
   m.sign('hut-sign', 18, 15, 'Healing pod. Nurse Zora will heal your team for free.');
@@ -201,6 +204,7 @@ export function glowshroomForest() {
   m.warp('to-plasma-falls', 19, 0, 'plasma-falls', 19, 18, 'up');
   m.warp('to-floating-rocks', 4, 19, 'floating-rocks', 4, 1, 'down');
   m.welcome('forest-sign', 6, 17, 'Glowshroom Forest. Giant mushrooms glow in the dark here. Spore monsters puff about!\nThe Spore Dome keeps the fourth piece of moonlight.');
+  m.puzzle('Spore box', 'spore-count', 7, 15, 'A box made of mushroom, with a 3-number lock. The mushrooms around it glow.'); // AW.8
   comet(m, 5, 16); // AW.7: today's comet visitor lands here some days
   m.sign('dome-sign', 13, 6, 'The Spore Dome. Beat the Dome Leader to win the Spore Star badge.');
   m.sign('hut-sign', 15, 13, 'Healing pod. Nurse Mella will heal your team for free.');
@@ -249,6 +253,7 @@ export function plasmaFalls() {
   m.warp('to-dark-side', 14, 0, 'dark-side', 21, 18, 'up');
   m.warp('to-glowshroom-forest', 19, 19, 'glowshroom-forest', 19, 1, 'down');
   m.welcome('falls-sign', 21, 17, 'Plasma Falls. Waterfalls of pink light pour off the cliffs. Plasma monsters fizz and crackle!\nThe Plasma Dome keeps the fifth piece of moonlight.');
+  m.puzzle('Star stones', 'star-join', 21, 14, 'Stepping stars float across the pink falls, each with a number on it.'); // AW.8
   comet(m, 19, 16); // AW.7: today's comet visitor lands here some days
   m.sign('dome-sign', 11, 6, 'The Plasma Dome. Beat the Dome Leader to win the Plasma Star badge.');
   m.sign('hut-sign', 16, 13, 'Healing pod. Nurse Zappa will heal your team for free.');
@@ -294,6 +299,7 @@ export function darkSide() {
   m.hut(16, 15, 19, 16, 'Nurse Umbra', 'Your lantern is lovely and bright! Come in and let your monsters rest in the dark.', 'left');
   m.warp('to-plasma-falls', 21, 19, 'plasma-falls', 14, 1, 'down');
   m.welcome('dark-sign', 22, 17, 'The Dark Side. The sun never shines here, only your Star lantern. Void monsters hide in the shadows!\nThe Void Dome keeps the last piece of moonlight.');
+  m.puzzle('Moon door', 'moon-phase', 22, 15, 'A round door with three little moons on it. Each moon shows a pattern of numbers.'); // AW.8
   comet(m, 20, 16); // AW.7: today's comet visitor lands here some days
   m.sign('dome-sign', 11, 6, 'The Void Dome. Beat the Dome Leader to win the Void Star badge.');
   m.sign('hut-sign', 18, 15, 'Healing pod. Nurse Umbra will heal your team for free.');
