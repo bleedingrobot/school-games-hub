@@ -7,7 +7,7 @@
  */
 import qrcode from 'qrcode-generator';
 import { useState, type ComponentType } from 'react';
-import { DEFAULT_HUNT_LENGTH, DEFAULT_HUNT_STOPS, HUNT_LENGTHS, HUNT_POSTERS, HUNT_STAND_IN, HUNT_STOPS, qrText } from '../../../shared/classlive/hunt';
+import { DEFAULT_HUNT_LENGTH, DEFAULT_HUNT_STOPS, HUNT_LENGTHS, HUNT_POSTERS, HUNT_STAND_IN, HUNT_STOPS, qrText, type HuntMode } from '../../../shared/classlive/hunt';
 import type { HuntPublic } from '../../../shared/classlive/huntServer';
 import { useEdgeChoice } from './EdgeChoice';
 import { painted } from './paintedArt';
@@ -87,6 +87,8 @@ export function HuntCard({ busy, hostOk, onOpen, Art }: {
   const run = useEdgeChoice('hunt');
   const [stops, setStops] = useState<number>(DEFAULT_HUNT_STOPS);
   const [length, setLength] = useState<number>(DEFAULT_HUNT_LENGTH);
+  const [mode, setMode] = useState<HuntMode>('grid');
+  const [chest, setChest] = useState(false);
   const chips = <T extends number,>(label: string, list: readonly T[], value: T, set: (v: T) => void, word: (v: T) => string) => (
     <div className="cl-opt">
       <span className="cl-opt__label">{label}</span>
@@ -101,17 +103,32 @@ export function HuntCard({ busy, hostOk, onOpen, Art }: {
     <section className="cl-card cl-card--active" aria-label="Code Hunt">
       <Art pic={huntPic()} />
       <h2 className="cl-card__name">🗺️ Code Hunt</h2>
-      <p className="cl-card__blurb">A grid map treasure hunt round the school. Answer a question, get a grid square, find the poster there and scan it.</p>
+      <p className="cl-card__blurb">A map treasure hunt round the school. Answer a question, get a clue (coordinates or compass directions), find the poster and scan it.</p>
       <ul className="ch-card-how">
         <li>Put up the 10 posters first: <button type="button" className="ch-link" onClick={printPosters}>🖨 Print the posters and the map</button></li>
         <li>Pupils join on their own devices. You tap Make teams; each team's first pupil keeps their device.</li>
         <li>Every team gets its own route, so following another team never works.</li>
       </ul>
       {HUNT_STAND_IN && <p className="ch-card-note">The posters' places are stand-ins until James picks the ten spots.</p>}
+      <div className="cl-opt">
+        <span className="cl-opt__label">Clues</span>
+        <div className="cl-chips" role="group" aria-label="Clues">
+          {([['grid', '🔢 Grid Map: coordinates like F8'], ['compass', '🧭 Compass Points: Raki, Tonga, Rāwhiti, Uru']] as const).map(([v, word]) => (
+            <button key={v} type="button" className={`cl-choice ${mode === v ? 'cl-choice--on' : ''}`} aria-pressed={mode === v} onClick={() => setMode(v)}>{word}</button>
+          ))}
+        </div>
+      </div>
+      <div className="cl-opt">
+        <span className="cl-opt__label">Chest Code</span>
+        <div className="cl-chips" role="group" aria-label="Chest Code">
+          <button type="button" className={`cl-choice ${!chest ? 'cl-choice--on' : ''}`} aria-pressed={!chest} onClick={() => setChest(false)}>Off</button>
+          <button type="button" className={`cl-choice ${chest ? 'cl-choice--on' : ''}`} aria-pressed={chest} onClick={() => setChest(true)}>🔐 On: each poster gives a digit, open the chest to finish</button>
+        </div>
+      </div>
       {chips('Posters each team finds', HUNT_STOPS, stops, setStops, (v) => `${v}`)}
       {chips('Timer', HUNT_LENGTHS, length, setLength, (v) => `${v} min`)}
       {run.node}
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ stops, length, ...run.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ stops, length, mode, chest, ...run.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }
@@ -123,7 +140,7 @@ export function HuntLobbyHead({ game, showNames, byCode }: { game: HuntPublic; s
       <>
         <h1 className="cl-lobby__title">Code Hunt</h1>
         <div className="cl-lobby__fact">Teams of about 4</div>
-        <p className="cl-lobby__ask">{byCode ? 'Type the code to join.' : 'Join on your own device.'} Each team finds {game.stops} posters. When everyone is in, your teacher makes the teams.</p>
+        <p className="cl-lobby__ask">{byCode ? 'Type the code to join.' : 'Join on your own device.'} Each team finds {game.stops} posters{game.mode === 'compass' ? ' by compass' : ''}{game.chest ? ', then opens their chest' : ''}. When everyone is in, your teacher makes the teams.</p>
       </>
     );
   }

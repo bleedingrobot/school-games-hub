@@ -59,7 +59,7 @@ import { advanceStand, joinStand, newStand, standDeadline, standDone, standGo, s
 import { standPlayer, standPublic, standStep, type StandPlayer, type StandPublic } from './standServer';
 import { addHolder, cluesOnOf, headsUpDeadline, huLengthOf, huLevelOf, makeTeams, newHeadsUp, settleHeadsUp, startHeadsUp, type HeadsUpEvent, type HeadsUpGame } from './headsup';
 import { headsUpPublic, headsUpStep, type HeadsUpPlayer, type HeadsUpPublic } from './headsupServer';
-import { addHunter, huntLengthOf, huntStopsOf, makeHuntTeams, newHunt, type HuntEvent, type HuntGame } from './hunt';
+import { addHunter, huntLengthOf, huntModeOf, huntStopsOf, makeHuntTeams, newHunt, type HuntEvent, type HuntGame } from './hunt';
 import { huntPublic, huntStep, type HuntPlayer, type HuntPublic } from './huntServer';
 
 export const ACTIVITIES = ['stars', 'serpent', 'mural', 'corners', 'shark', 'ghost', 'clash', 'thrones', 'lava', 'crew', 'relay', 'jail', 'mingle', 'rocket', 'stand', 'headsup', 'hunt'] as const;
@@ -806,7 +806,7 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
     game = newHeadsUp(huLevelOf(body.level), cluesOnOf(body.cluesOn));
   } else if (activity === 'hunt') {
     // Code Hunt (docs/HUNT-PLAN.md): pupils join, then the teacher makes teams from whoever joined.
-    game = newHunt(huntStopsOf(body.stops));
+    game = newHunt(huntStopsOf(body.stops), huntModeOf(body.mode), body.chest === true);
   } else if (activity === 'stand') {
     // Stand Up If (docs/STAND-PLAN.md): every pupil on their own iPad.
     game = newStand(standLevelOf(body.level), thinkOf(body.think));

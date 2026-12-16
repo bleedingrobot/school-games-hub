@@ -5,15 +5,15 @@
  *
  * Steps (all with `team`, from the team's device): `ask` (the solver's question, or the square to find), `answer {slot,
  * answer, ms}`, `play {do: 'scan', code}` (a QR scan or the 4 typed letters), `play {do: 'skip'}` (the solver isn't
- * here). The square to find is only ever sent to that team's device. server.ts hands in its helpers (JailKit).
+ * here), `play {do: 'chest', code}` (Chest Code: the digits from every poster, to finish). The square to find is only ever sent to that team's device. server.ts hands in its helpers (JailKit).
  */
 import { liveNames } from '../liveNames';
 import { markQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import type { JailKit } from './jailServer';
 import type { Event, RoomRow, Session, StepReply } from './server';
 import {
-  answerHunt, huntAllDone, HUNT_TEAMS, huntPlaces, posterOfCode, scanHunt, skipSolver, solverOf, squareOfPoster, targetOf, WRONG_BEFORE_CLUE,
-  type HuntGame,
+  answerHunt, CHEST_TRIES_BEFORE_HELP, huntAllDone, HUNT_TEAMS, huntPlaces, openChest, posterOfCode, scanHunt, skipSolver, solverOf, squareOfPoster,
+  targetOf, WRONG_BEFORE_CLUE, type HuntGame, type HuntMode,
 } from './hunt';
 
 type Who = { id: string; name: string } | null;
@@ -28,7 +28,7 @@ export interface HuntPublicTeam {
   /** Posters found, of `of`. */
   stop: number;
   of: number;
-  phase: 'solve' | 'find';
+  phase: 'solve' | 'find' | 'chest';
   /** Finished in this place (1 first), or null. */
   place: number | null;
   /** The last poster found (index into HUNT_POSTERS), for the big screen's pin. */
@@ -40,6 +40,8 @@ export interface HuntPublicTeam {
 export interface HuntPublic {
   kind: 'hunt';
   stops: number;
+  mode: HuntMode;
+  chest: boolean;
   made: boolean;
   joined: { id: string; name: string }[];
   teams: HuntPublicTeam[];
@@ -53,7 +55,12 @@ export interface HuntPlayer {
 export interface HuntKid {
   team: number;
   solver: Who;
-  phase: 'solve' | 'find' | 'done';
+  phase: 'solve' | 'find' | 'chest' | 'done';
+  mode: HuntMode;
+  /** Compass Points: the square of the poster the team is at (the last one found), or null at the start. */
+  from: string | null;
+  /** Chest Code on, the digit the last poster gave (null before the first), and how many the chest needs. */
+  chest: { digit: number | null; got: number; need: number; tries: number; triesBeforeHelp: number; help: number[] | null } | null;
   stop: number;
   of: number;
   /** The square of the poster to find (in the find phase only). */
@@ -69,7 +76,7 @@ export function huntPublic(g: HuntGame): HuntPublic {
   const names = rosterNames(g);
   const who = (id: string | null): Who => (id ? { id, name: names[id] ?? 'A player' } : null);
   return {
-    kind: 'hunt', stops: g.stops, made: g.made,
+    kind: 'hunt', stops: g.stops, mode: g.mode ?? 'grid', chest: !!g.chest, made: g.made,
     joined: g.roster.map((p) => ({ id: p.id, name: names[p.id] ?? 'A player' })),
     teams: g.teams.map((t, i) => {
       const place = g.finished.indexOf(i);
@@ -92,6 +99,12 @@ export function huntKid(g: HuntGame, team: number): HuntKid {
   return {
     team, solver: solver && phase !== 'done' ? { id: solver, name: names[solver] ?? 'A player' } : null, phase, stop: t?.stop ?? 0, of: t?.route.length ?? 0,
     square: phase === 'find' && target !== null ? squareOfPoster(target) : null, wrong: t?.wrong ?? 0, freeAfter: WRONG_BEFORE_CLUE,
+    mode: g.mode ?? 'grid', from: t?.last ? squareOfPoster(t.last.poster) : null,
+    chest: g.chest && t?.digits ? {
+      digit: t.stop > 0 ? t.digits[t.stop - 1] : null, got: t.stop, need: t.digits.length, tries: t.chestTries ?? 0, triesBeforeHelp: CHEST_TRIES_BEFORE_HELP,
+      // Stuck: after a few wrong codes the digits show again (what they should have written down).
+      help: (t.chestTries ?? 0) >= CHEST_TRIES_BEFORE_HELP ? t.digits.slice() : null,
+    } : null,
   };
 }
 
@@ -171,6 +184,21 @@ export async function huntStep(k: JailKit, cur: RoomRow, who: string, body: Reco
     });
     if ('refuse' in done) return done.refuse;
     return reply(done.session, done.row.startedAt, await question({ ...done.row, session: done.session }));
+  }
+  if (body.do === 'chest') {
+    const done = await mutate(sv, room, (s, t) => {
+      if (s.state !== 'live' || s.game.kind !== 'hunt') return { refuse: no(409, 'This one has finished.', 'over') };
+      const out = openChest(s.game, tm, body.code, t);
+      if (!out.ok) return { refuse: no(409, WORDS[out.reason], out.reason) };
+      const events: Event[] = [...out.events];
+      if (out.right && huntAllDone(s.game)) {
+        s.state = 'over';
+        events.push({ type: 'over', t, why: 'done' });
+      }
+      return { reply: out.right, events, players: out.right ? s.game.teams[tm].order : [] };
+    });
+    if ('refuse' in done) return done.refuse;
+    return reply(done.session, done.row.startedAt, { chest: { right: done.reply } });
   }
   if (body.do !== 'scan') return no(400, "That couldn't be read.");
   const poster = posterOfCode(body.code);

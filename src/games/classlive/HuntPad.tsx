@@ -9,7 +9,7 @@
  */
 import jsQR from 'jsqr';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { HUNT_COLS, HUNT_ROWS, posterOfCode } from '../../../shared/classlive/hunt';
+import { compassWay, HUNT_COLS, HUNT_POSTERS, HUNT_ROWS, posterOfCode } from '../../../shared/classlive/hunt';
 import type { HuntKid, HuntPublic, HuntPublicTeam } from '../../../shared/classlive/huntServer';
 import type { RoomView } from '../../../shared/classlive/server';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
@@ -24,8 +24,16 @@ export const MAP_BOX = { left: 70 / 1880, top: 235 / 1580, width: 1740 / 1880, h
 
 const factOf = (q: PublicQuestion, answer: number) => q.parts.map((p) => p.replace(/\?/g, String(answer))).join(' ');
 
+/** The middle of a square, as fractions of the map (for a pin). */
+const squareMiddle = (sq: string) => ({ x: (HUNT_COLS.indexOf(sq[0]) + 0.5) / HUNT_COLS.length, y: (Number(sq.slice(1)) - 0.5) / HUNT_ROWS });
+/** Where the poster in a square is (each poster has its own square), else the square's middle. */
+const posterAt = (sq: string) => {
+  const p = HUNT_POSTERS.find((x) => x.square === sq);
+  return p ? { x: p.x, y: p.y } : squareMiddle(sq);
+};
+
 /** The school map with the grid, and (for Help) the column, then the row lit up; never the square itself. */
-export function HuntMap({ square, help, pins = [] }: { square: string | null; help: number; pins?: { x: number; y: number; colour: string; label: string }[] }) {
+export function HuntMap({ square, help, pins = [], dots = false }: { square: string | null; help: number; pins?: { x: number; y: number; colour: string; label: string }[]; dots?: boolean }) {
   const col = square ? HUNT_COLS.indexOf(square[0]) : -1;
   const row = square ? Number(square.slice(1)) - 1 : -1;
   const pc = (v: number) => `${v * 100}%`;
@@ -36,6 +44,10 @@ export function HuntMap({ square, help, pins = [] }: { square: string | null; he
       <img src={huntMap} alt="The school map, with columns A to U along the top and rows 1 to 17 down the side" />
       {col >= 0 && help >= 1 && <i className="ch-map__col" style={{ left: pc(MAP_BOX.left + col * cw), top: pc(MAP_BOX.top), width: pc(cw), height: pc(MAP_BOX.height) }} />}
       {row >= 0 && help >= 2 && <i className="ch-map__row" style={{ left: pc(MAP_BOX.left), top: pc(MAP_BOX.top + row * rh), width: pc(MAP_BOX.width), height: pc(rh) }} />}
+      {/* Compass Points: every poster's spot is marked, and the direction says which one (James, 16 Dec 2026). */}
+      {dots && HUNT_POSTERS.map((p) => (
+        <i key={p.code} className="ch-map__dot" style={{ left: pc(MAP_BOX.left + p.x * MAP_BOX.width), top: pc(MAP_BOX.top + p.y * MAP_BOX.height) }} />
+      ))}
       {pins.map((p) => (
         <b key={p.label} className="ch-map__pin" style={{ left: pc(MAP_BOX.left + p.x * MAP_BOX.width), top: pc(MAP_BOX.top + p.y * MAP_BOX.height), ['--c' as string]: p.colour }}>{p.label}</b>
       ))}
@@ -227,8 +239,21 @@ export function HuntPad({ link, room, view, setView, me }: {
     if (out.status !== 200) { setProblem(String(b.error ?? 'Try again.')); return; }
     take(b);
     setTyped('');
-    if (b.scan?.found) setNote({ text: '🎉 Found it! Pass the device to the next solver.', good: true });
+    if (b.scan?.found) setNote({ text: b.kid?.chest ? '🎉 Found it! Write down your chest digit.' : '🎉 Found it! Pass the device to the next solver.', good: true });
+    else if (b.scan && kid?.mode === 'compass') setNote({ text: 'Not this one! Go back and check your compass directions.', good: false });
     else if (b.scan) setNote({ text: `Not this one! This poster is at ${b.scan.square}. Yours is at ${kid?.square ?? 'other coordinates'}.`, good: false });
+  };
+  const [code, setCode] = useState('');
+  const openChest = async () => {
+    if (busy) return;
+    setBusy(true);
+    setProblem('');
+    const out = await send({ action: 'play', do: 'chest', code });
+    setBusy(false);
+    const b = out.body as { kid?: HuntKid; chest?: { right: boolean }; error?: string };
+    if (out.status !== 200) { setProblem(String(b.error ?? 'Try again.')); return; }
+    take(b);
+    if (!b.chest?.right) { setNote({ text: '🔒 Still locked! Check your digits and their order.', good: false }); setCode(''); }
   };
   const skip = async () => {
     const out = await send({ action: 'play', do: 'skip' });
@@ -295,8 +320,32 @@ export function HuntPad({ link, room, view, setView, me }: {
         {top}
         <div className="hu-big">
           <div className="hu-down__icon" aria-hidden="true">🏆</div>
-          <h1 className="hu-name hu-name--mid">You found every poster!</h1>
+          <h1 className="hu-name hu-name--mid">{kid?.chest || g.chest ? 'You opened the chest!' : 'You found every poster!'}</h1>
           <p className="hu-up">{t.place === 1 ? 'First team home! Amazing!' : `Finished in place ${t.place ?? ''}.`} Go back to your teacher.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (kid?.phase === 'chest' && kid.chest) {
+    const c = kid.chest;
+    return (
+      <div className="hu-pad ch-pad">
+        {top}
+        <div className="ch-chest">
+          <div className="ch-chest__icon" aria-hidden="true">🧰</div>
+          <h1 className="hu-name hu-name--mid">Open the chest!</h1>
+          <p className="hu-up">Type the {c.need} digits from your posters, in the order you found them.</p>
+          {note && <p className={`ch-note ${note.good ? 'ch-note--good' : ''}`} role="status">{note.text}</p>}
+          <form className="ch-type ch-type--chest" onSubmit={(e) => { e.preventDefault(); if (code.length === c.need) void openChest(); }}>
+            <label htmlFor="ch-chest">Chest code</label>
+            <input id="ch-chest" value={code} maxLength={c.need} inputMode="numeric" autoComplete="off" onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+            <button type="submit" className="ch-btn ch-btn--go" disabled={busy || code.length !== c.need}>🔓 Open</button>
+          </form>
+          {c.help
+            ? <p className="ch-chest__help">💡 Your digits were: <b>{c.help.join(' ')}</b></p>
+            : c.tries > 0 && <p className="hu-tip">{c.triesBeforeHelp - c.tries} more {c.triesBeforeHelp - c.tries === 1 ? 'try' : 'tries'}, then the digits show again.</p>}
+          {problem && <p className="ch-problem" role="alert">{problem}</p>}
         </div>
       </div>
     );
@@ -310,12 +359,15 @@ export function HuntPad({ link, room, view, setView, me }: {
         <div className="ch-solve">
           <p className="ch-solver">⭐ <b>{solverName}</b>, it's your turn to solve!</p>
           {note && <p className={`ch-note ${note.good ? 'ch-note--good' : ''}`} role="status">{note.text}</p>}
+          {kid?.chest && kid.chest.digit !== null && (
+            <p className="ch-digit">🔐 Poster {kid.chest.got}'s chest digit: <b>{kid.chest.digit}</b> <span>Write it down!</span></p>
+          )}
           {question ? (
             <QuestionModal
               key={question.slot}
               question={{ id: question.slot, parts: question.parts, spoken: question.spoken, prompt: question.prompt, choices: question.choices, choiceLabels: question.choiceLabels, input: question.input, maxLength: question.maxLength }}
-              title="Solve it to get your coordinates"
-              note={kid && kid.wrong > 0 ? `${kid.freeAfter - kid.wrong} more try, then you get the coordinates anyway` : `Poster ${t.stop + 1} of ${t.of}`}
+              title={kid?.mode === 'compass' && kid.from ? 'Solve it to get your compass directions' : 'Solve it to get your coordinates'}
+              note={kid && kid.wrong > 0 ? `${kid.freeAfter - kid.wrong} more try, then you get the clue anyway` : `Poster ${t.stop + 1} of ${t.of}`}
               spot="Code Hunt" inline scribble={false} onSubmit={onSubmit} onDone={onDone}
             />
           ) : <p className="hu-wait">Getting {solverName}'s question…</p>}
@@ -326,19 +378,42 @@ export function HuntPad({ link, room, view, setView, me }: {
     );
   }
 
-  // Find: the square, the map, the camera.
+  // Find: the clue (coordinates, or compass directions from the poster they're at), the map, the camera.
+  const way = kid.mode === 'compass' && kid.from && kid.square ? compassWay(kid.from, kid.square) : null;
   return (
     <div className="hu-pad ch-pad">
       {top}
       <div className="ch-find">
-        <p className="ch-find__ask">Find the poster at these coordinates</p>
-        <p className="ch-square" aria-label={`Coordinates ${kid.square ?? ''}`}>{kid.square}</p>
+        {way && kid.from ? (
+          <>
+            <p className="ch-find__ask">From the 📍 poster you're at, head</p>
+            <p className="ch-compass" aria-label={`Head ${way.head.reo}, ${way.head.en}`}>
+              <span aria-hidden="true">{way.head.arrow}</span> {way.head.reo} <small>({way.head.en})</small>
+            </p>
+            {help >= 1 && (
+              <ol className="ch-legs">
+                {way.legs.map((l) => <li key={l.point.en}>{l.point.arrow} {l.squares} {l.squares === 1 ? 'square' : 'squares'} {l.point.reo} ({l.point.en})</li>)}
+              </ol>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="ch-find__ask">Find the poster at these coordinates</p>
+            <p className="ch-square" aria-label={`Coordinates ${kid.square ?? ''}`}>{kid.square}</p>
+          </>
+        )}
         {note && <p className={`ch-note ${note.good ? 'ch-note--good' : ''}`} role="status">{note.text}</p>}
-        <HuntMap square={kid.square} help={help} />
+        {way && kid.from ? <HuntMap square={null} help={0} dots pins={[{ ...posterAt(kid.from), colour: t.colour, label: '📍 You are here' }]} /> : <HuntMap square={kid.square} help={help} />}
         <div className="ch-row">
-          <button type="button" className="ch-btn ch-btn--help" onClick={() => setHelp((h) => Math.min(2, h + 1))} disabled={help >= 2}>
-            {help === 0 ? '💡 Help me' : help === 1 ? `💡 Column ${kid.square?.[0]} is lit. Now the row?` : `💡 Row ${kid.square?.slice(1)} is lit. Where do they cross?`}
-          </button>
+          {way ? (
+            <button type="button" className="ch-btn ch-btn--help" onClick={() => setHelp(1)} disabled={help >= 1}>
+              {help === 0 ? '💡 Help me: how many squares?' : '💡 Walk these squares on the map'}
+            </button>
+          ) : (
+            <button type="button" className="ch-btn ch-btn--help" onClick={() => setHelp((h) => Math.min(2, h + 1))} disabled={help >= 2}>
+              {help === 0 ? '💡 Help me' : help === 1 ? `💡 Column ${kid.square?.[0]} is lit. Now the row?` : `💡 Row ${kid.square?.slice(1)} is lit. Where do they cross?`}
+            </button>
+          )}
           <button type="button" className="ch-btn ch-btn--go" disabled={busy} onClick={() => setScanning(true)}>📷 Scan the poster</button>
         </div>
         <form className="ch-type" onSubmit={(e) => { e.preventDefault(); if (typed.trim().length === 4) void scan(typed); }}>
