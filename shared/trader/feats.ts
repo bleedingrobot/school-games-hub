@@ -10,6 +10,11 @@ export const FEATS = {
   ships_owned: 'Ships owned at once (flown + Hangar)',
   ship_kinds: 'Different ship kinds ever owned',
   paints: 'Paint-shop looks bought',
+  rank: 'Captain rank reached (1 Cadet ... 10 Admiral of the Stars)',
+  crew_hired: 'Crew hired',
+  crew_full: 'Most crew on board at once',
+  pets: 'Ship pets found',
+  wanted: 'Wanted pirates caught',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

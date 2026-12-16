@@ -2,6 +2,7 @@
  * A trader's ship and wallet, and the things they can do at a planet: trade, refuel, mend, shop, borrow, jump.
  * Every function takes the state and gives back a new one (or a reason it can't be done). Nothing is changed in place.
  */
+import { hasCrew, type CrewMember } from './crew';
 import {
   DISCOUNT_BP,
   GOODS,
@@ -104,6 +105,8 @@ export interface Trader {
   looks?: ShipLooks;
   /** Ships kept in the Hangar, not being flown (A.1). Missing: none. Kept when the flown ship is lost. */
   hangar?: StoredShip[];
+  /** Crew hired at a bar (A.2, crew.ts). Missing: none. Paid each new day; they leave if the wage can't be paid. */
+  crew?: CrewMember[];
 }
 
 export type Result<T> = { ok: true; state: T; info?: number } | { ok: false; reason: string };
@@ -118,6 +121,7 @@ const clone = (t: Trader): Trader => ({
   market: t.market.map((m) => ({ ...m })),
   ...(t.hangar ? { hangar: t.hangar.map((h) => structuredClone(h)) } : {}),
   ...(t.looks ? { looks: { ...t.looks } } : {}),
+  ...(t.crew ? { crew: t.crew.map((c) => ({ ...c })) } : {}),
 });
 
 /** What you paid per good in total (-1: not known, for goods carried since before this was kept). */
@@ -253,12 +257,15 @@ export function refuel(t: Trader, units: number): Result<Trader> {
   return { ok: true, state: next, info: cost };
 }
 
+/** What mending this many hull points costs. An Engineer in the crew halves it (A.2), rounded up. */
+export const repairPrice = (t: Pick<Trader, 'ship' | 'crew'>, points: number): number => (hasCrew(t, 'engineer') ? Math.ceil((points * SHIPS[t.ship].repairCost) / 2) : points * SHIPS[t.ship].repairCost);
+
 /** Mend the hull. */
 export function repair(t: Trader, points: number): Result<Trader> {
   const room = SHIPS[t.ship].hull - t.hull;
   const add = Math.min(points, room);
   if (add < 1) return no('The hull is already sound.');
-  const cost = add * SHIPS[t.ship].repairCost;
+  const cost = repairPrice(t, add);
   if (cost > t.credits) return no('You cannot afford that.');
   const next = clone(t);
   next.credits -= cost;

@@ -4,6 +4,7 @@
  * without a single right answer and a poor one can lose with all of them right.
  * The browser plays it; the server plays the same rounds again from the same seed to check.
  */
+import { hasCrew, PILOT_FLEE } from './crew';
 import type { WantedStyle } from './bounty';
 import { seededRandom } from '../maths/serverQuestions';
 import {
@@ -91,7 +92,7 @@ export function fightRound(t: Trader, fight: Fight, action: FightAction, right: 
   const next: Fight = { ...fight, round: fight.round + 1, log: [] };
 
   if (action === 'flee') {
-    if (Math.floor(random() * 100) < SHIPS[t.ship].fleePct) {
+    if (Math.floor(random() * 100) < SHIPS[t.ship].fleePct + (hasCrew(t, 'pilot') ? PILOT_FLEE : 0)) {
       next.outcome = 'fled';
       next.log.push('You got away!');
       return next;

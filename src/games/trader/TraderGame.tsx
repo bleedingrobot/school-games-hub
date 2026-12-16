@@ -5,6 +5,8 @@
  * maths check), and send them together with the next trade that has a check, the next jump, or when the pupil leaves.
  * Maths questions come from the pupil's own focus, in order, and the server marks each answer.
  */
+import { CrewSection, PetIcon, RankBadge } from './Crew';
+import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
 import { setShipLooks } from './art/ships';
 import { MusicButton } from '../GameMusic';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
@@ -99,6 +101,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   }, [tab]);
   const [prefs, setPrefs] = useState(loadPrefs);
   const [note, setNote] = useState('');
+  /** A rank-up, a pet found or a pet's cheer (A.2): a banner that stays until closed. */
+  const [cheer, setCheer] = useState<string | null>(null);
   const { soundOn } = useSound();
   const [busy, setBusy] = useState(false);
   /** The pupil's working copy of their solar system in the Forge (null: just what the game has saved). */
@@ -298,6 +302,18 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (r.value.gates) setGates(r.value.gates);
       if (r.value.news) setNews(r.value.news);
       if (r.value.prices) setPrices(r.value.prices);
+      const v = r.value;
+      const petName = (id?: string) => PETS.find((p) => p.id === id);
+      if (v.rankUp) {
+        const p = petName(v.rankUp.pet);
+        setCheer(`${RANKS[v.rankUp.rank - 1]?.badge ?? '⭐'} Promoted! You are now ${RANKS[v.rankUp.rank - 1]?.name}.${p ? ` A ${p.name} ${p.icon} joins your ship!` : ''}`);
+      } else if (v.pet) {
+        const p = petName(v.pet);
+        if (p) setCheer(`${p.icon} You found a ${p.name} hiding in the junk! It joins your ship.`);
+      } else if (v.fight?.over && v.fight.fight.outcome === 'won' && v.game.pet) {
+        const p = petName(v.game.pet);
+        if (p) setCheer(`${p.icon} Your ${p.name} ${p.cheer}!`);
+      }
       setQueue([]);
       return r;
     }
@@ -934,7 +950,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         />
       ) : (
         <>
-          <Hud goal={forgeOn ? goalOf(design, t.credits, t.moon) : null} t={t} holdAfter={tab === 'trade' && marketAfter ? usedHolds(marketAfter) : null} jumpsPerDay={loaded.settings.jumpsPerDay} unlimited={loaded.settings.unlimited === true} planet={`${here.name} ${coordText(here)}`} government={GOVERNMENTS[here.government].name} onExit={onExit} help={helpButton} helpOpen={helpOpen} onHelp={() => (helpOpen ? closeHelp() : setHelpOpen(true))} captain={game?.captain} onCaptain={phase.k === 'planet' && !pending ? () => setPicking(true) : undefined} />
+          <Hud goal={forgeOn ? goalOf(design, t.credits, t.moon) : null} t={t} holdAfter={tab === 'trade' && marketAfter ? usedHolds(marketAfter) : null} jumpsPerDay={loaded.settings.jumpsPerDay} unlimited={loaded.settings.unlimited === true} planet={`${here.name} ${coordText(here)}`} government={GOVERNMENTS[here.government].name} onExit={onExit} help={helpButton} helpOpen={helpOpen} onHelp={() => (helpOpen ? closeHelp() : setHelpOpen(true))} captain={game?.captain} onCaptain={phase.k === 'planet' && !pending ? () => setPicking(true) : undefined} rank={game ? rankOf(game) : 0} pet={game?.pet} />
           {phase.k === 'planet' && !pending && tab === 'trade' && (
             // On a wide screen the hold sits over the planet, on the right (the market's own copy is hidden by CSS).
             <div className="st-holdside">
@@ -961,6 +977,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} />}
                 {tab === 'trade' && <TradePanel galaxy={galaxy} t={t} busy={panelBusy} news={news} pushes={pushes} want={marketWant} level={level} quest={questCargoNames(galaxy, game.quests, t)} onTrade={doTrade} onPlan={setMarketPlan} onShowMap={showOnMap} />}
                 {tab === 'ship' && <ShipPanel galaxy={galaxy} t={t} busy={panelBusy} suggest={suggest} askFirst={level === 'some'} forge={forgeOn} onForge={() => setTab('forge')} onAct={act} onMoon={() => void buyMoon()} captain={game?.captain} onCaptain={() => setPicking(true)} />}
+                {tab === 'ship' && <section className="st-panel"><CrewSection galaxy={galaxy} game={game} busy={panelBusy} onAct={act} /></section>}
                 {tab === 'forge' && forgeOn && <Forge saved={savedSystem} draft={design} credits={t.credits} ownsMoon={t.moon} busy={panelBusy} lessMotion={lessMotion} level={level} typing={loaded.settings.forgeTyping !== false} onDraft={setDraft} onPlan={planForge} onApply={applyForge} onPicture={savePicture} />}
                 {tab === 'gallery' && forgeOn && <Gallery api={api} lessMotion={lessMotion} />}
                 {tab === 'bank' && (
@@ -976,6 +993,11 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                   />
                 )}
                 {tab === 'map' && <MapPanel galaxy={galaxy} t={t} busy={panelBusy} focus={mapFocus} news={news} pushes={pushes} guide={showFlight ? flight?.guide ?? null : null} level={level} unlimited={settings.unlimited} quest={questMap} onAim={setAimed} onJump={(d) => void jump(d)} onRefuel={(units) => act({ type: 'refuel', units }, 'Fuel bought.')} />}
+                {cheer && (
+                  <p className="st-note st-note--float st-cheer" role="status">
+                    {cheer} <button type="button" className="st-btn st-btn--small" onClick={() => setCheer(null)} aria-label="Close">✕</button>
+                  </p>
+                )}
                 {note && <p className="st-note st-note--float" role="status">{note}</p>}
                 {t.jumpsLeft < 1 && !settings.unlimited && <p className="st-note st-note--float">That is all your jumps for today. You can still trade here. Come back tomorrow!</p>}
               </>
@@ -1126,7 +1148,10 @@ function Problem({ problem, onRetry, onExit }: { problem: { kind: string; messag
   );
 }
 
-function Hud({ goal, t, holdAfter, jumpsPerDay, unlimited, planet, government, onExit, help, helpOpen, onHelp, captain, onCaptain }: {
+function Hud({ goal, t, holdAfter, jumpsPerDay, unlimited, planet, government, onExit, help, helpOpen, onHelp, captain, onCaptain, rank, pet }: {
+  /** The captain's rank (A.2, 0 Cadet ...) and the pet on the bridge. */
+  rank: number;
+  pet?: string;
   /** The Forge goal (replaces the moon bar when the Forge is open). */
   goal: Goal | null;
   t: Game['t'];
@@ -1164,6 +1189,7 @@ function Hud({ goal, t, holdAfter, jumpsPerDay, unlimited, planet, government, o
       ) : onCaptain ? (
         <button type="button" className="st-btn st-btn--small" onClick={onCaptain}>🧑‍✈️ Choose your captain</button>
       ) : null}
+      <div className="st-hud__item" title={`Captain rank: ${RANKS[rank].name}`}><RankBadge rank={rank} size={26} /><span className="st-sr">Rank {RANKS[rank].name}</span>{pet && <PetIcon id={pet} size={24} />}</div>
       <div className="st-hud__place"><strong>{planet}</strong><span className="st-soft">{government}</span></div>
       <div className="st-hud__item" title="Your credits" data-coach="hud-credits"><span aria-hidden="true">💰</span><strong>{t.credits.toLocaleString('en-NZ')}</strong><span className="st-sr">credits</span></div>
       <div className="st-hud__item" title="Fuel: each square you fly uses 1"><span aria-hidden="true">⛽</span><strong>{t.fuel}/{tankOf(t)}</strong><span className="st-sr">fuel</span></div>

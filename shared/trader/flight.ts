@@ -4,6 +4,7 @@
  * fight the server will check. The browser reports what happened (rocks hit, shots landed, damage taken) and the server
  * keeps every number inside caps it works out from the same plan, so flying well helps but a hacked browser can't win riches.
  */
+import { hasCrew } from './crew';
 import { seededRandom } from '../maths/serverQuestions';
 import { wantedById, type WantedStyle } from './bounty';
 import {
@@ -144,9 +145,9 @@ export const shotDamage = (shot: Shot, hit: number): number =>
   shot === 'big' ? Math.round((hit * BIG_SHOT_PCT) / 100) : shot === 'triple' ? 3 * Math.max(1, Math.round((hit * TRIPLE_SHOT_PCT) / 100)) : hit;
 
 /** How many laser charges can be stored before a fight (a Laser capacitor adds one). */
-export const bankSize = (t: Pick<Trader, 'specials'>): number => (t.specials?.includes('capacitor') ? BANK_SIZE_CAPACITOR : BANK_SIZE);
+export const bankSize = (t: Pick<Trader, 'specials' | 'crew'>): number => (t.specials?.includes('capacitor') ? BANK_SIZE_CAPACITOR : BANK_SIZE) + (hasCrew(t, 'gunner') ? 1 : 0);
 /** The most charges a fight can ever gain: the store before it, plus the top-ups in a dogfight. */
-export const bankMax = (t: Pick<Trader, 'specials'>): number => bankSize(t) + DOGFIGHT_REFILLS;
+export const bankMax = (t: Pick<Trader, 'specials' | 'crew'>): number => bankSize(t) + DOGFIGHT_REFILLS;
 
 // ---------------------------------------------------------------------------------------------
 // F.3 The dogfight
