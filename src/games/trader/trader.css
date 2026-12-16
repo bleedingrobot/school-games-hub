@@ -1111,3 +1111,10 @@
 /* A.4 Kraken */
 .st-kraken { display: block; max-width: 100%; height: auto; margin: 4px auto; border-radius: 12px; }
 .st-kraken-arms { font-size: 30px; letter-spacing: 4px; margin: 6px 0; }
+/* A.5 map: nebula fog, wormholes, the Pirate cove */
+.st-planet--fog img { display: none; }
+.st-planet__fog { display: grid; place-items: center; width: 100%; aspect-ratio: 1; font-size: 1.1em; opacity: 0.8; filter: drop-shadow(0 0 6px #c084fc); }
+.st-planet__worm, .st-planet__cove { position: absolute; top: -6px; right: -8px; font-size: 14px; pointer-events: none; }
+.st-planet__cove { left: -8px; right: auto; }
+.st-wormcard, .st-covecard { border: 1px solid #a78bfa; background: rgba(167, 139, 250, 0.12); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.st-covecard { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); display: block; }

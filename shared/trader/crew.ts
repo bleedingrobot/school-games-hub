@@ -141,9 +141,9 @@ export function petForRank(rank: number): PetId | null {
 
 /** Pets found in a junk run: one in JUNK_PET_IN finished runs, from the run's seed, one not yet owned. */
 export const JUNK_PET_IN = 12;
-export function junkPet(seed: string, owned: readonly string[]): PetId | null {
+export function junkPet(seed: string, owned: readonly string[], sure = false): PetId | null {
   const random = seededRandom(`trader-pet:${seed}`);
-  if (Math.floor(random() * JUNK_PET_IN) !== 0) return null;
+  if (Math.floor(random() * JUNK_PET_IN) !== 0 && !sure) return null;
   const left = (['jelly', 'axolotl', 'slime'] as PetId[]).filter((p) => !owned.includes(p));
   return left.length ? left[Math.floor(random() * left.length)] : null;
 }
