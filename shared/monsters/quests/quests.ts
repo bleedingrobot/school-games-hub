@@ -110,6 +110,15 @@ export const QUESTS: readonly Quest[] = [
     ],
     reward: { flag: 'star-lantern' },
   },
+  {
+    // Planet Numora AW.5: Zib's last battle, then the moonlight that wakes the Star Keeper (all six Star badges: 12 in all).
+    id: 'moonlight', title: 'Bring back the moonlight', giver: 'keeper-hall:Moon altar', back: 'Go back to the Moon altar', area: 13, badges: 12,
+    steps: [
+      { do: 'beat', id: 'keeper-hall:Zib', hint: 'Beat Zib one last time in the Star Keeper’s hall' },
+      { do: 'talk', person: 'keeper-hall:Moon altar', hint: 'Put the six pieces of moonlight in the Moon altar' },
+    ],
+    reward: { flag: 'moonlight' },
+  },
 ];
 
 const QUEST_BY_ID = new Map(QUESTS.map((q) => [q.id, q]));

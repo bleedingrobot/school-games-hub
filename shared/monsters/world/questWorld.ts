@@ -10,7 +10,7 @@ import { addToBag } from './rewards';
 import { Dice } from './rng';
 import { addBits, canMake, describeBits, RECIPES, takeBits } from '../quests/bits';
 import { addEgg, daysHad, daysNeeded, EGG_LABEL, EGGS, findEgg, hatch, HATCH_SPOTS, isReady, meteorOfWeek, warmEgg } from '../quests/eggs';
-import { afterGiant, canWake, giantById, GIANTS, isAwake, type Giant } from '../quests/giants';
+import { afterGiant, canWake, giantById, GIANTS, isAwake, wakeItemWhere, type Giant } from '../quests/giants';
 import { podFlag, podsFound, puzzleById } from '../quests/puzzles';
 import { bringToBoard, canStart, jobsFor, questById, QUESTS, record, stepHint, talkTo, type Given, type Job } from '../quests/quests';
 import { emptyQuestSave, type EggKind, type ProgressEvent, type QuestSave } from '../quests/types';
@@ -143,9 +143,14 @@ export function questTalk(state: WorldState, person: Thing, opts: QuestOptions):
 export function giantTalk(state: WorldState, thing: Thing): QuestTalk {
   const giant = giantById(thing.giant ?? '')!;
   const q = questOf(state);
-  if (isAwake(q, giant)) return { state, pages: ['The way is clear now. The giant has moved off.'] };
-  if (canWake(q, giant, state.badges)) return { state, pages: [giant.asleep, `You use the ${giant.itemName}…`, `${speciesOf(giant.species).name} wakes up with a huge yawn. It looks grumpy!`], giant };
-  const extra = state.badges.includes(giant.badge) ? `The Tinker in Harbour Town could make a ${giant.itemName}.` : 'Maybe come back when you are a stronger trainer.';
+  if (isAwake(q, giant)) return { state, pages: [giant.id === 'starkeeper' ? 'The Star Keeper smiles. Both moons shine bright over Numora again, thanks to you.' : 'The way is clear now. The giant has moved off.'] };
+  if (canWake(q, giant, state.badges)) {
+    const wake = giant.id === 'starkeeper'
+      ? ['You hold up the moonlight from the six Star Domes…', 'The Star Keeper opens its eyes. "Show me you can look after the moons, Earth trainer!"']
+      : [`You use the ${giant.itemName}…`, `${speciesOf(giant.species).name} wakes up with a huge yawn. It looks grumpy!`];
+    return { state, pages: [giant.asleep, ...wake], giant };
+  }
+  const extra = state.badges.includes(giant.badge) ? wakeItemWhere(giant) : 'Maybe come back when you are a stronger trainer.';
   return { state, pages: [giant.asleep, extra] };
 }
 
@@ -309,9 +314,10 @@ export function areaHints(state: WorldState, map: GameMap, maps: Readonly<Record
   }
   for (const g of GIANTS.filter((x) => x.map === map.id)) {
     const giant = speciesOf(g.species).name;
-    if (isAwake(q, g)) hints.push(`${giant} is awake, so the way to ${maps[g.opens]?.name ?? 'the side path'} is open.`);
-    else if (!state.badges.includes(g.badge)) hints.push(`A giant monster is asleep on a side path. Win the ${TYPE_LABEL[speciesOf(g.species).type]} badge first, then find a way to wake it.`);
-    else hints.push(`A giant monster is asleep on a side path. Ask the Tinker in Harbour Town to make a ${g.itemName.toLowerCase()} to wake it.`);
+    if (g.id === 'starkeeper') continue;
+    if (isAwake(q, g)) hints.push(`${giant} is awake, so the way to ${(g.opens && maps[g.opens]?.name) ?? 'the side path'} is open.`);
+    else if (!state.badges.includes(g.badge)) hints.push(`A giant monster is asleep on a side path. Win the ${TYPE_LABEL[g.badge as keyof typeof TYPE_LABEL] ?? TYPE_LABEL[speciesOf(g.species).type]}${g.space ? ' Star' : ''} badge first, then find a way to wake it.`);
+    else hints.push(`A giant monster is asleep on a side path. ${wakeItemWhere(g)}`);
   }
   for (const nest of map.things.filter((t) => t.kind === 'nest')) {
     const found = opts.day !== undefined && q.flags.includes(`nest:${nest.id}:${weekOf(opts.day)}`);

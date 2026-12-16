@@ -35,7 +35,7 @@ import { drawFrame, paintedVersion, ringPhase, scaleFor, tileAt, twinklePhase, t
 import type { WorldSettings } from './settings';
 import { loadSheets, paintMap, TileCache } from './tiles';
 import './world.css';
-import { BlastOff } from './BlastOff';
+import { BlastOff, MoonsLit } from './BlastOff';
 import type { LaunchTo } from '../../../../shared/monsters/world/planet';
 
 export interface WorldGameProps {
@@ -99,6 +99,8 @@ export function WorldGame({
   const [scene, setScene] = useState<Scene2>({ kind: 'walk' });
   /** The rocket is blasting off to this world (alien world plan AW.2). */
   const [blast, setBlast] = useState<LaunchTo | null>(null);
+  /** The ending: the Star Keeper beaten or caught (alien world plan AW.5). */
+  const [ending, setEnding] = useState(false);
   const [talk, setTalk] = useState<TalkState | null>(null);
   const [menu, setMenu] = useState<{ page: MenuPage; from: 'menu' | 'object'; puzzle?: string } | null>(null);
   const [sheets, setSheets] = useState<TileCache | null>(null);
@@ -442,6 +444,12 @@ export function WorldGame({
       showTalk({ speaker: undefined, pages: ['Your team is tired, so you hurried back to your last healing spot. Everyone is rested and nothing was lost!'] });
       return;
     }
+    // The Star Keeper: the moons light up again.
+    if (giant?.id === 'starkeeper' && (result.outcome === 'won' || result.outcome === 'caught')) {
+      c.lock();
+      setEnding(true);
+      return;
+    }
     // The prizes were shown on the Victory page; a beaten trainer still has their say.
     if (result.outcome === 'won' && trainer) {
       showTalk({ speaker: trainer.name, pages: trainer.winPages?.length ? trainer.winPages : ['Well battled!'] });
@@ -521,6 +529,19 @@ export function WorldGame({
           aria-label={`The map of ${map.name}. Walk with the arrow keys or W A S D, or tap a spot. Press Space to talk.`}
           onPointerDown={onCanvasTap}
         />
+        {ending && (
+          <MoonsLit
+            onDone={() => {
+              setEnding(false);
+              ctrl.current!.unlock();
+              showTalk({ pages: [
+                'Both moons shine over Planet Numora again! Every alien monster wakes up happy.',
+                'Zib runs in, jumping up and down. "You did it! You are a hero of TWO worlds!"',
+                'Your rocket is still on the pad. Fly home any time, and come back to catch every alien.',
+              ] });
+            }}
+          />
+        )}
         {blast && (
           <BlastOff
             to={blast}

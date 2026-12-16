@@ -253,7 +253,9 @@ const bonusOpen = (map: string, world: WorldState) => GIANTS.every((g) => g.open
 
 /** Is this map open to you? Earth areas by badges (and bonus areas by giants), planet areas by the rocket and Star badges. */
 const areaOpen = (map: GameMap, world: WorldState) =>
-  (isPlanetArea(map.area) ? planetAreaOpen(map.area, world) : map.area <= maxAreaFor(world.badges)) && bonusOpen(map.id, world);
+  (isPlanetArea(map.area) ? planetAreaOpen(map.area, world) : map.area <= maxAreaFor(world.badges)) && bonusOpen(map.id, world)
+  // The Star Keeper's hall opens with all six Star badges (the Void badge is the last).
+  && (map.id !== 'keeper-hall' || world.badges.includes('void'));
 
 /** Above level 50 only once you have landed on Planet Numora. */
 const levelsOk = (world: WorldState) => world.quest?.flags.includes(LANDED_FLAG) || [...world.team, ...world.box].every((m) => m.level <= TUNING.earthCap);

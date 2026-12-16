@@ -37,3 +37,13 @@
 @media (prefers-reduced-motion: reduce) {
   .bo__rocket, .bo__flame, .bo__stars, .bo__planet { animation: none !important; }
 }
+/* The ending: the two moons light up (MoonsLit). */
+.bo--ending { background: radial-gradient(circle at 50% 30%, #3b2f7a 0%, #140f33 60%, #05060f 100%); }
+.bo__moon { position: absolute; top: 14%; width: 22vmin; height: 22vmin; border-radius: 50%; background: #444a66; animation: bo-moon 2.4s ease-out .4s forwards; }
+.bo__moon--a { left: 22%; }
+.bo__moon--b { right: 22%; width: 15vmin; height: 15vmin; top: 22%; animation-delay: 1.2s; }
+.bo__ending { align-self: end; margin-bottom: 18%; font-size: clamp(1.8rem, 7vmin, 3.6rem); text-align: center; }
+@keyframes bo-moon { to { background: #fff6c8; box-shadow: 0 0 60px 20px #fff6c8aa, 0 0 140px 40px #b6a8ff66; } }
+@media (prefers-reduced-motion: reduce) {
+  .bo__moon { animation: none; background: #fff6c8; box-shadow: 0 0 60px 20px #fff6c8aa; }
+}
