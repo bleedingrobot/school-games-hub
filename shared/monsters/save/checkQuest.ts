@@ -15,7 +15,7 @@
  */
 import type { Bag } from '../engine';
 import { makeMonster, type Monster } from '../rules';
-import { TYPES, type TypeId } from '../types';
+import { TYPES } from '../types';
 import { BITS, bitsForWin, RECIPES } from '../quests/bits';
 import { coldEggs, eggPool, EGGS, isReady } from '../quests/eggs';
 import { GIANTS } from '../quests/giants';
@@ -122,7 +122,7 @@ function eggRefOk(ref: string, maps: Record<string, GameMap>): boolean {
 }
 
 function bitsOk(b: unknown): b is Bits {
-  return isObject(b) && Object.entries(b).every(([k, v]) => TYPES.includes(k as TypeId) && isInt(v, 0, BITS.max));
+  return isObject(b) && Object.entries(b).every(([k, v]) => (TYPES as readonly string[]).includes(k) && isInt(v, 0, BITS.max));
 }
 
 function eggOk(e: unknown, maps: Record<string, GameMap>): e is Egg {

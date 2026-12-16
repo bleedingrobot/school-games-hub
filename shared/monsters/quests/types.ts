@@ -3,10 +3,10 @@
  * and the shapes of quests, rewards and eggs. Plain data only, like the rest of `WorldState`.
  */
 import type { Bag } from '../engine';
-import type { TypeId } from '../types';
+import type { EarthTypeId, TypeId } from '../types';
 
 /** Crafting bits, one kind per type (kawakawa leaves, shells, embers, frost crystals, glow dust, pebbles). */
-export type Bits = Partial<Record<TypeId, number>>;
+export type Bits = Partial<Record<EarthTypeId, number>>;
 
 /** Which hatching spot an egg wants: one per type. */
 export type EggKind = 'leafy' | 'water' | 'warm' | 'cold' | 'glowing' | 'stony';

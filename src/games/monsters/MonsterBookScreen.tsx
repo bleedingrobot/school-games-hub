@@ -5,7 +5,7 @@
  * attacks and when it grows. Normal HTML (buttons, a list, a live detail panel), keyboard and touch.
  */
 import { useState } from 'react';
-import { MONSTER_BOOK, speciesOf, type Rarity } from '../../../shared/monsters/monsterBook';
+import { ALIEN_BOOK, MONSTER_BOOK, speciesOf, type Rarity } from '../../../shared/monsters/monsterBook';
 import { TYPE_LABEL } from '../../../shared/monsters/types';
 import { MonsterArt } from './art/MonsterArt';
 import { TypeChip } from './ui';
@@ -68,28 +68,43 @@ function RarityChip({ rarity }: { rarity: Rarity }) {
 
 export function MonsterBookScreen({ seen, owned }: BookProps) {
   const status = (id: string): Status => (owned.includes(id) ? 'owned' : seen.includes(id) ? 'seen' : 'unknown');
+  // The alien book (Planet Numora) appears once you have met your first alien.
+  const metAlien = ALIEN_BOOK.some((s) => status(s.id) !== 'unknown');
+  const [tab, setTab] = useState<'earth' | 'alien'>('earth');
+  const BOOK = tab === 'alien' && metAlien ? ALIEN_BOOK : MONSTER_BOOK;
   const [selected, setSelected] = useState(() => (MONSTER_BOOK.find((s) => status(s.id) !== 'unknown') ?? MONSTER_BOOK[0]).id);
+  const pickTab = (t: 'earth' | 'alien') => {
+    setTab(t);
+    const book = t === 'alien' ? ALIEN_BOOK : MONSTER_BOOK;
+    setSelected((book.find((s) => status(s.id) !== 'unknown') ?? book[0]).id);
+  };
   const shown = speciesOf(selected);
   const shownStatus = status(selected);
-  const number = MONSTER_BOOK.findIndex((s) => s.id === selected) + 1;
-  const ownedCount = MONSTER_BOOK.filter((s) => status(s.id) === 'owned').length;
-  const seenCount = MONSTER_BOOK.filter((s) => status(s.id) !== 'unknown').length;
+  const number = BOOK.findIndex((s) => s.id === selected) + 1;
+  const ownedCount = BOOK.filter((s) => status(s.id) === 'owned').length;
+  const seenCount = BOOK.filter((s) => status(s.id) !== 'unknown').length;
   const before = shown.stage > 1 ? speciesOf(`${shown.family}-${shown.stage - 1}`) : null;
   const next = shown.evolvesTo ? speciesOf(shown.evolvesTo) : null;
   // Rare families have two forms and ultra rares one, so count the forms from the book itself.
-  const forms = MONSTER_BOOK.filter((s) => s.family === shown.family);
+  const forms = BOOK.filter((s) => s.family === shown.family);
 
   return (
     <div className="bk">
       <div className="bk-list">
+        {metAlien && (
+          <div className="bk-tabs" role="group" aria-label="Which book">
+            <button type="button" className="bk-tab" aria-pressed={tab === 'earth'} onClick={() => pickTab('earth')}>Earth monsters</button>
+            <button type="button" className="bk-tab" aria-pressed={tab === 'alien'} onClick={() => pickTab('alien')}>Alien monsters</button>
+          </div>
+        )}
         <p className="bk-count" aria-live="polite">
-          <strong>{ownedCount}</strong> owned · <strong>{seenCount}</strong> met · {MONSTER_BOOK.length} in all
+          <strong>{ownedCount}</strong> owned · <strong>{seenCount}</strong> met · {BOOK.length} in all
         </p>
         <p className="bk-key" aria-hidden="true">
           <RarityChip rarity="common" /> <RarityChip rarity="uncommon" /> <RarityChip rarity="rare" /> <RarityChip rarity="ultra" />
         </p>
-        <ol className="bk-grid" aria-label="All the monsters">
-          {MONSTER_BOOK.map((s, i) => {
+        <ol className="bk-grid" aria-label={BOOK === ALIEN_BOOK ? 'All the alien monsters' : 'All the monsters'}>
+          {BOOK.map((s, i) => {
             const st = status(s.id);
             return (
               <li key={s.id}>
@@ -110,7 +125,7 @@ export function MonsterBookScreen({ seen, owned }: BookProps) {
             );
           })}
         </ol>
-        <Companions />
+        {BOOK === MONSTER_BOOK && <Companions />}
       </div>
       <section className="bk-detail" aria-label="About this monster" aria-live="polite" tabIndex={0}>
         {shownStatus === 'unknown' ? (
@@ -119,7 +134,7 @@ export function MonsterBookScreen({ seen, owned }: BookProps) {
             <h3>? ? ?</h3>
             <p className="bk-sub">Number {number}</p>
             <p><RarityChip rarity={shown.rarity} /></p>
-            <p>You have not met this monster yet. Look for it in the long grass, in a Tower, or ask a trainer!</p>
+            <p>{BOOK === ALIEN_BOOK ? 'You have not met this alien yet. Look for it on Planet Numora!' : 'You have not met this monster yet. Look for it in the long grass, in a Tower, or ask a trainer!'}</p>
           </>
         ) : (
           <>

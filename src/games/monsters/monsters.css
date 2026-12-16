@@ -102,6 +102,15 @@
 .mb-chip--ice, .mb-move--ice { --c: #a5f3fc; background-color: #a5f3fc; }
 .mb-chip--spark, .mb-move--spark { --c: #fde047; background-color: #fde047; }
 .mb-chip--stone, .mb-move--stone { --c: #d6d3d1; background-color: #d6d3d1; }
+.mb-chip--goo, .mb-move--goo { --c: #bef264; background-color: #bef264; }
+.mb-chip--plasma, .mb-move--plasma { --c: #f9a8d4; background-color: #f9a8d4; }
+.mb-chip--crystal, .mb-move--crystal { --c: #ddd6fe; background-color: #ddd6fe; }
+.mb-chip--gravity, .mb-move--gravity { --c: #a5b4fc; background-color: #a5b4fc; }
+.mb-chip--spore, .mb-move--spore { --c: #5eead4; background-color: #5eead4; }
+.mb-chip--void, .mb-move--void { --c: #94a3b8; background-color: #94a3b8; }
+.bk-tabs { display: flex; gap: 8px; margin: 0 0 8px; }
+.bk-tab { font: inherit; font-weight: 800; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid #334155; background: #fff; color: #0f172a; cursor: pointer; }
+.bk-tab[aria-pressed='true'] { background: #334155; color: #fff; }
 
 .mb-bar { height: 12px; border-radius: 999px; background: #e2e8f0; border: 2px solid #334155; overflow: hidden; }
 .mb-bar > span { display: block; height: 100%; border-radius: 999px; transition: width 0.7s ease-out; }

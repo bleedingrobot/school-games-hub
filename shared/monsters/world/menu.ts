@@ -4,7 +4,7 @@
  * Every function gives back a new `WorldState` and never changes the one it is given.
  */
 import { MAX_TEAM, type ItemId } from '../engine';
-import { MONSTER_BOOK, speciesOf } from '../monsterBook';
+import { ALIEN_BOOK, isAlien, MONSTER_BOOK, speciesOf } from '../monsterBook';
 import { maxHpOf, TUNING } from '../rules';
 import { REPEL_STEPS } from './rewards';
 import type { WorldState } from './types';
@@ -80,6 +80,11 @@ export function bookStatus(state: Pick<WorldState, 'seen' | 'owned'>, species: s
   return state.owned.includes(species) ? 'owned' : state.seen.includes(species) ? 'seen' : 'unknown';
 }
 
+/** The Earth book's counts, and the alien book's (Planet Numora) on their own. */
 export function bookCounts(state: Pick<WorldState, 'seen' | 'owned'>) {
-  return { owned: state.owned.length, seen: state.seen.length, total: MONSTER_BOOK.length };
+  const earth = (ids: readonly string[]) => ids.filter((id) => !isAlien(speciesOf(id))).length;
+  return {
+    owned: earth(state.owned), seen: earth(state.seen), total: MONSTER_BOOK.length,
+    alienOwned: state.owned.length - earth(state.owned), alienSeen: state.seen.length - earth(state.seen), alienTotal: ALIEN_BOOK.length,
+  };
 }

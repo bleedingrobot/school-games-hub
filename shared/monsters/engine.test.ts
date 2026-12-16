@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { newBattle, play } from './engine';
 import { damageFor, makeMonster } from './rules';
+import { typeMultiplier } from './types';
+import { ALIEN_BOOK, MONSTER_BOOK, speciesOf } from './monsterBook';
 
 describe('damage', () => {
   const a = makeMonster('plusplash-1', 10); // water
   const normalFoe = makeMonster('digibud-1', 10); // leaf: water has no edge either way
-  it('right is normal, quick-right ×1.5, wrong a quarter; one power up boosts a whole battle', () => {
+  it('right is normal, quick-right ×1.5, wrong a quarter; one power up boosts a whole battle; two worlds of types', () => {
     const right = damageFor(a, 60, normalFoe, 'right', 0).damage;
     expect(damageFor(a, 60, normalFoe, 'quick-right', 0).damage).toBeCloseTo(right * 1.5, -1);
     expect(damageFor(a, 60, normalFoe, 'wrong', 0).damage).toBeCloseTo(right / 4, -1);
@@ -36,5 +38,20 @@ describe('damage', () => {
     };
     expect(expOf(true)).toEqual(['plusplash-1', 'digibud-1']);
     expect(expOf(false)).toEqual(['digibud-1']);
+
+    // Planet Numora (alien world plan section 3): each world keeps its own wheel, and between worlds
+    // only the Earth buddy type counts.
+    expect(typeMultiplier('goo', 'plasma')).toBe(1.5);
+    expect(typeMultiplier('plasma', 'goo')).toBe(0.75);
+    expect(typeMultiplier('void', 'goo')).toBe(1.5);
+    expect(typeMultiplier('leaf', 'spore')).toBe(1.5);
+    expect(typeMultiplier('leaf', 'goo')).toBe(1);
+    expect(typeMultiplier('spore', 'leaf')).toBe(1);
+    expect(typeMultiplier('leaf', 'water')).toBe(1.5);
+    expect(MONSTER_BOOK).toHaveLength(75);
+    expect(ALIEN_BOOK).toHaveLength(73);
+    // Aliens grow late enough that every form turns up on the planet (wild levels 46 to 70).
+    expect(speciesOf('blorbit-1').evolveAt).toBeGreaterThan(46);
+    expect(speciesOf('starkeeper-1').type2).toBe('void');
   });
 });
