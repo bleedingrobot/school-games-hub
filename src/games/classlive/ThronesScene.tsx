@@ -26,7 +26,7 @@ type Person = ScreenView['people'][number];
 type Hall = ThronesGame['hall'];
 
 const MECH_ABOUT: Record<ThroneMechanic, (w: (typeof HALL_WORDS)['castle']) => string> = {
-  items: () => 'Power-ups! Grab one, then answer a question while the music plays to switch it on.',
+  items: () => 'Power-ups! Run over one, then tap it while the music plays to switch it on.',
   storm: (w) => `${w.storm}! It slows you down.`,
   teleport: (w) => `${w.teleport}s! Step in one to warp to the other.`,
   ice: (w) => `${w.ice}! You slide and can't stop fast.`,
@@ -119,7 +119,9 @@ export function ThronesScene({ screen, game, link: baseLink, room, clock, sound,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deadline, gap, over, screen.startedAt]);
 
-  const phase = !r ? 'ready' : phaseOf(r, t);
+  // 'earn': power-up time before rounds 1, 4, 7 (games since 16 Dec 2026), then a short 'ready' before the music.
+  const phase = !r ? 'ready' : r.askTo !== undefined && t < r.askTo ? 'earn' : t < r.startAt ? 'ready' : phaseOf(r, t);
+  const askLeft = r && phase === 'earn' ? Math.max(1, Math.ceil(((r.askTo as number) - t) / 1000)) : null;
   const covered = !!r && (phase === 'music' || !r.stopped);
 
   // Banners, pops and sounds, from the screen's events (once each).
@@ -154,7 +156,8 @@ export function ThronesScene({ screen, game, link: baseLink, room, clock, sound,
         const about = mech ? MECH_ABOUT[mech](HALL_WORDS[g.hall]) : undefined;
         setTop({ key: e.seq, text: `Round ${e.n} · ${e.thrones} ${e.thrones === 1 ? 'throne' : 'thrones'}`, sub: about });
         window.setTimeout(() => setTop((x) => (x && x.key === e.seq ? null : x)), 3300);
-        say(e.n === 1 ? next('startThrones') : next('newRound'), 300);
+        const earnRound = !!g.round && g.round.n === e.n && g.round.askTo !== undefined;
+        say(earnRound ? next(e.n === 1 ? 'thronesEarnFirst' : 'thronesEarn') : e.n === 1 ? next('startThrones') : next('newRound'), 300);
         let at = 3000;
         const extra = (text: string | null) => { if (text) { say(text, at); at += 3200; } };
         if (mech) extra(lineOf(`mt_${g.hall}_${mech}`));
@@ -218,6 +221,21 @@ export function ThronesScene({ screen, game, link: baseLink, room, clock, sound,
       window.setTimeout(() => setPops((p) => p.filter((x) => !add.includes(x))), 1900);
     }
   }, [screen.events, screen.seq, sound, say]);
+
+  // Power-up time: the last seconds tick, a ten-second warning, then the usual start line when the music begins.
+  const askTold = useRef<number | null>(null);
+  useEffect(() => {
+    if (askLeft === null || askLeft === askTold.current) return;
+    askTold.current = askLeft;
+    if (askLeft <= 3) sound.play('tick');
+    if (askLeft === 10) say(next('thronesEarnHurry'), 0);
+  }, [askLeft, sound, say]);
+  const musicTold = useRef(-1);
+  useEffect(() => {
+    if (!r || r.askTo === undefined || phase !== 'music' || musicTold.current === r.n) return;
+    musicTold.current = r.n;
+    say(r.n === 1 ? next('startThrones') : next('newRound'), 100);
+  }, [phase, r, say]);
 
   // The last two seconds of the scramble tick.
   const secLeft = r && phase === 'scramble' ? Math.ceil((r.scrambleEnd - t) / 1000) : null;
@@ -294,6 +312,13 @@ export function ThronesScene({ screen, game, link: baseLink, room, clock, sound,
       </div>
 
       {!over && phase === 'ready' && <div className="mt-ready" role="status">Get ready…</div>}
+      {!over && phase === 'earn' && r && (
+        <div className="mt-earnbox" role="status" key={`ask${r.n}`}>
+          <p>⚡ Power-up time!</p>
+          <div className="mt-earnbox__n" key={askLeft}>{askLeft}</div>
+          <p>Answer questions on your device. Each right answer puts a power-up in your bag (up to 3).</p>
+        </div>
+      )}
       {!over && phase === 'music' && r && (
         <div className="mt-music" role="status" aria-label="Music playing" key="music">
           <span aria-hidden="true">🎵</span> Music playing! Keep dancing!

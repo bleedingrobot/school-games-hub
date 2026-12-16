@@ -1,11 +1,12 @@
 /**
  * Floor is Lava's part of the Class Live server (docs/LAVA-PLAN.md): what pupils and the projector see of the game, and
- * the pupil steps (`play` with grab / build / rescue, `ask` and `answer`). server.ts calls in here with its own helpers
+ * the pupil steps (`play` with grab / build / rescue / use, `ask` and `answer`). Since 16 Dec 2026 a right answer earns a
+ * brick only in the power-up time before rounds 1, 4, 7...; `play` with `use` (a tap) switches on a held power-up. server.ts calls in here with its own helpers
  * (passed in, so the two files don't import each other's values).
  */
 import { markQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
 import {
-  ANSWER_GAP_MS, climbAt, lavaAnswered, lavaBooted, lavaBoosted, lavaBuild, lavaGrab, lavaPodium, lavaQuestionFor, lavaRescue, RAFT_RIGHT,
+  ANSWER_GAP_MS, climbAt, lavaAnswered, lavaBooted, lavaBoosted, lavaBuild, lavaGrab, lavaPodium, lavaQuestionFor, lavaRescue, lavaUse, RAFT_RIGHT,
   type LavaGame, type LavaItem, type LavaMap, type LavaPower, type LavaRound, type Spot,
 } from './lava';
 import type { ClassLiveServices, Event, RoomRow, RoomView, PlayerView, Session, StepReply } from './server';
@@ -19,6 +20,8 @@ export interface LavaPublic {
   /** The board's width (height 1); missing: a square board. */
   w?: number;
   sunk: number[];
+  /** The power-up time before rounds 1, 4, 7... (ms); missing in games made before 16 Dec 2026 (questions during the run). */
+  askMs?: number;
   round: LavaPublicRound | null;
   rafted: number;
   up: number;
@@ -55,7 +58,7 @@ export function lavaPublic(g: LavaGame, players: number): LavaPublic {
         return { ...rest, items: items.filter((x) => !x.by).map(({ by: _by, ...x }) => x), ended: fell !== null, fell: fell?.length ?? 0 };
       })()
     : null;
-  return { kind: 'lava', map: g.map, ...(g.w ? { w: g.w } : {}), sunk: g.sunk, round, rafted, up: players - rafted };
+  return { kind: 'lava', map: g.map, ...(g.w ? { w: g.w } : {}), sunk: g.sunk, ...(g.askMs !== undefined ? { askMs: g.askMs } : {}), round, rafted, up: players - rafted };
 }
 
 export function lavaPlayer(s: Session, g: LavaGame, id: string, fresh: () => LavaGame['mine'][string]): LavaPlayer {
@@ -103,12 +106,20 @@ export async function lavaStep(sv: ClassLiveServices, cur: RoomRow, who: string,
     ok({ room, view: h.roomView(session, startedAt, sv.now()), me: h.playerView(session, who), now: sv.now(), ...extra });
 
   if (body.action === 'play') {
-    const at = body.grab !== undefined || body.build !== undefined ? await spotOf() : undefined;
+    const at = body.grab !== undefined || body.build !== undefined || body.use !== undefined ? await spotOf() : undefined;
     if (at === 'busy') return busy();
     const done = await h.mutate<null>(sv, room, (s, t) => {
       if (s.state !== 'live' || s.game.kind !== 'lava') return { refuse: no(409, 'This one has finished.', 'over') };
       const g = s.game;
       const mine = g.mine[who];
+      if (body.use !== undefined) {
+        // A tap on the big button: switches on the held power-up (an Ice blast cools the tiles round their saved spot).
+        if (mine && at && mine.raftIn === null) mine.spot = { x: at.x, y: at.y };
+        const out = lavaUse(g, who, s.order, t);
+        if (!out.ok) return { refuse: no(409, out.reason === 'none' ? 'No power-up to switch on.' : 'Not yet!', out.reason) };
+        const freed = out.events.flatMap((e) => (e.type === 'lava_power' && e.freed ? [e.freed] : []));
+        return { reply: null, events: out.events, players: [who, ...freed] };
+      }
       if (body.rescue !== undefined) {
         const out = lavaRescue(g, who, s.order, t);
         if (!out.ok) return { refuse: no(409, out.reason === 'no_bricks' ? `You need ${2} bricks.` : out.reason === 'nobody' ? 'Nobody needs rescuing!' : 'Not now!', out.reason) };
@@ -116,7 +127,7 @@ export async function lavaStep(sv: ClassLiveServices, cur: RoomRow, who: string,
       }
       if (body.build !== undefined) {
         const out = lavaBuild(g, who, body.build, at ?? mine?.spot, t);
-        if (!out.ok) return { refuse: no(409, out.reason === 'no_bricks' ? 'Answer a question for a brick!' : out.reason === 'far' ? 'Get closer!' : out.reason === 'solid' ? "That tile isn't lava." : 'Not now!', out.reason) };
+        if (!out.ok) return { refuse: no(409, out.reason === 'no_bricks' ? (g.askMs !== undefined ? 'No bricks! Earn them in power-up time.' : 'Answer a question for a brick!') : out.reason === 'far' ? 'Get closer!' : out.reason === 'solid' ? "That tile isn't lava." : 'Not now!', out.reason) };
         return { reply: null, events: out.events, players: [who] };
       }
       const out = lavaGrab(g, who, body.grab, at ?? mine?.spot, t);
@@ -129,7 +140,7 @@ export async function lavaStep(sv: ClassLiveServices, cur: RoomRow, who: string,
 
   const g0 = s0.game as LavaGame;
   if (body.action === 'ask') {
-    const purpose = lavaQuestionFor(g0, who);
+    const purpose = lavaQuestionFor(g0, who, cur.startedAt === null ? 0 : sv.now() - cur.startedAt);
     if (!purpose) return no(409, 'No question right now.', 'not_now');
     const question = await h.nextQuestion(sv, cur, who);
     if (question === 'busy') return busy();

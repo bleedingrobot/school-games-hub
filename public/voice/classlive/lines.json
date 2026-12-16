@@ -992,6 +992,34 @@
   "text": "A royal return from the courtyard!"
  },
  {
+  "slug": "power-up-time-answer-questions-on-your-device-every-right-answer-puts-a-power-up-in-your-bag",
+  "text": "Power-up time! Answer questions on your device. Every right answer puts a power-up in your bag."
+ },
+ {
+  "slug": "first-power-ups-answer-on-your-device-to-fill-your-bag",
+  "text": "First, power-ups! Answer on your device to fill your bag."
+ },
+ {
+  "slug": "power-up-time-royals-answer-on-your-device",
+  "text": "Power-up time, royals! Answer on your device."
+ },
+ {
+  "slug": "fill-your-bag-with-power-ups-before-the-music-starts",
+  "text": "Fill your bag with power-ups before the music starts!"
+ },
+ {
+  "slug": "quick-answer-to-fill-your-bag",
+  "text": "Quick, answer to fill your bag!"
+ },
+ {
+  "slug": "ten-seconds-left-to-fill-your-bag",
+  "text": "Ten seconds left to fill your bag!"
+ },
+ {
+  "slug": "nearly-time-to-dance-finish-your-question",
+  "text": "Nearly time to dance! Finish your question."
+ },
+ {
   "slug": "the-music-is-back-on-dance",
   "text": "The music is back on! Dance!"
  },
@@ -1004,8 +1032,8 @@
   "text": "Dance time! Keep moving!"
  },
  {
-  "slug": "power-ups-have-appeared-in-the-castle-hall-grab-one-then-answer-a-question-while-the-music-plays-to-switch-it-on",
-  "text": "Power-ups have appeared in the castle hall! Grab one, then answer a question while the music plays to switch it on."
+  "slug": "power-ups-have-appeared-in-the-castle-hall-run-over-one-then-tap-it-while-the-music-plays-to-switch-it-on",
+  "text": "Power-ups have appeared in the castle hall! Run over one, then tap it while the music plays to switch it on."
  },
  {
   "slug": "watch-out-for-the-sticky-honey-it-slows-you-down",
@@ -1024,8 +1052,8 @@
   "text": "Look out for the rolling barrel! It knocks you flying."
  },
  {
-  "slug": "power-ups-have-appeared-in-the-ice-palace-grab-one-then-answer-a-question-while-the-music-plays-to-switch-it-on",
-  "text": "Power-ups have appeared in the ice palace! Grab one, then answer a question while the music plays to switch it on."
+  "slug": "power-ups-have-appeared-in-the-ice-palace-run-over-one-then-tap-it-while-the-music-plays-to-switch-it-on",
+  "text": "Power-ups have appeared in the ice palace! Run over one, then tap it while the music plays to switch it on."
  },
  {
   "slug": "watch-out-for-the-blizzard-it-slows-you-down",
@@ -1044,8 +1072,8 @@
   "text": "Look out for the giant snowball! It knocks you flying."
  },
  {
-  "slug": "power-ups-have-appeared-in-the-temple-grab-one-then-answer-a-question-while-the-music-plays-to-switch-it-on",
-  "text": "Power-ups have appeared in the temple! Grab one, then answer a question while the music plays to switch it on."
+  "slug": "power-ups-have-appeared-in-the-temple-run-over-one-then-tap-it-while-the-music-plays-to-switch-it-on",
+  "text": "Power-ups have appeared in the temple! Run over one, then tap it while the music plays to switch it on."
  },
  {
   "slug": "watch-out-for-the-mud-pool-it-slows-you-down",
@@ -1064,8 +1092,8 @@
   "text": "Look out for the rolling boulder! It knocks you flying."
  },
  {
-  "slug": "power-ups-have-appeared-on-the-deck-grab-one-then-answer-a-question-while-the-music-plays-to-switch-it-on",
-  "text": "Power-ups have appeared on the deck! Grab one, then answer a question while the music plays to switch it on."
+  "slug": "power-ups-have-appeared-on-the-deck-run-over-one-then-tap-it-while-the-music-plays-to-switch-it-on",
+  "text": "Power-ups have appeared on the deck! Run over one, then tap it while the music plays to switch it on."
  },
  {
   "slug": "watch-out-for-the-sea-spray-it-slows-you-down",
@@ -1252,6 +1280,34 @@
   "text": "Get ready, painters!"
  },
  {
+  "slug": "power-up-time-answer-questions-on-your-device-every-right-answer-earns-a-paint-bomb",
+  "text": "Power-up time! Answer questions on your device. Every right answer earns a paint bomb."
+ },
+ {
+  "slug": "first-paint-bombs-answer-on-your-device-to-earn-up-to-three",
+  "text": "First, paint bombs! Answer on your device to earn up to three."
+ },
+ {
+  "slug": "power-up-time-answer-to-earn-paint-bombs",
+  "text": "Power-up time! Answer to earn paint bombs."
+ },
+ {
+  "slug": "earn-your-paint-bombs-before-the-painting-starts",
+  "text": "Earn your paint bombs before the painting starts!"
+ },
+ {
+  "slug": "quick-answer-to-earn-paint-bombs",
+  "text": "Quick, answer to earn paint bombs!"
+ },
+ {
+  "slug": "ten-seconds-to-earn-paint-bombs",
+  "text": "Ten seconds to earn paint bombs!"
+ },
+ {
+  "slug": "nearly-time-to-paint-finish-your-question",
+  "text": "Nearly time to paint! Finish your question."
+ },
+ {
   "slug": "ten-seconds-left-splat-splat-splat",
   "text": "Ten seconds left! Splat, splat, splat!"
  },
@@ -1336,8 +1392,8 @@
   "text": "Yellow! Yellow painted the most!"
  },
  {
-  "slug": "power-ups-have-appeared-run-over-one-then-drop-a-paint-bomb-to-switch-it-on",
-  "text": "Power-ups have appeared! Run over one, then drop a paint bomb to switch it on."
+  "slug": "power-ups-have-appeared-run-over-one-then-tap-it-to-switch-it-on",
+  "text": "Power-ups have appeared! Run over one, then tap it to switch it on."
  },
  {
   "slug": "golden-tiles-each-golden-tile-counts-three-paint-them-last",
@@ -1920,12 +1976,16 @@
   "text": "Every tile you run over turns your team colour."
  },
  {
-  "slug": "tap-the-bomb-and-answer-a-question-get-it-right-to-splat-your-colour-all-around-you-you-stand-still-while-you-answer",
-  "text": "Tap the bomb and answer a question. Get it right to splat your colour all around you! You stand still while you answer."
+  "slug": "before-each-round-answer-questions-on-your-device-every-right-answer-earns-a-paint-bomb-up-to-three",
+  "text": "Before each round, answer questions on your device. Every right answer earns a paint bomb, up to three."
  },
  {
-  "slug": "get-answers-right-in-a-row-for-a-bigger-splat",
-  "text": "Get answers right in a row for a bigger splat."
+  "slug": "while-painting-tap-the-bomb-to-splat-your-colour-all-around-you-there-are-no-questions",
+  "text": "While painting, tap the bomb to splat your colour all around you. There are no questions."
+ },
+ {
+  "slug": "run-over-a-power-up-then-tap-it-to-switch-it-on",
+  "text": "Run over a power-up, then tap it to switch it on."
  },
  {
   "slug": "when-the-time-is-up-we-count-the-paint-the-team-that-wins-the-most-rounds-wins",
@@ -1946,6 +2006,10 @@
  {
   "slug": "if-you-are-left-standing-go-to-the-courtyard-and-answer-three-questions-to-come-back-three-right-in-a-row-wins-a-crown-thief-scroll",
   "text": "If you are left standing, go to the courtyard and answer three questions to come back. Three right in a row wins a crown thief scroll!"
+ },
+ {
+  "slug": "before-some-rounds-there-is-power-up-time-answer-questions-on-your-device-to-fill-your-bag-then-tap-a-power-up-while-the-music-plays",
+  "text": "Before some rounds there is power-up time. Answer questions on your device to fill your bag, then tap a power-up while the music plays."
  },
  {
   "slug": "a-throne-is-one-crown-a-golden-throne-is-three-the-most-crowns-wins",
@@ -2152,6 +2216,34 @@
   "text": "Off we go! When a tile glows, get off it!"
  },
  {
+  "slug": "power-up-time-answer-questions-on-your-device-every-right-answer-earns-a-brick",
+  "text": "Power-up time! Answer questions on your device. Every right answer earns a brick."
+ },
+ {
+  "slug": "first-bricks-answer-on-your-device-to-earn-up-to-three",
+  "text": "First, bricks! Answer on your device to earn up to three."
+ },
+ {
+  "slug": "power-up-time-answer-to-earn-bricks",
+  "text": "Power-up time! Answer to earn bricks."
+ },
+ {
+  "slug": "earn-your-bricks-before-the-floor-glows",
+  "text": "Earn your bricks before the floor glows!"
+ },
+ {
+  "slug": "quick-answer-to-earn-bricks",
+  "text": "Quick, answer to earn bricks!"
+ },
+ {
+  "slug": "ten-seconds-to-earn-bricks",
+  "text": "Ten seconds to earn bricks!"
+ },
+ {
+  "slug": "nearly-time-to-run-finish-this-question",
+  "text": "Nearly time to run! Finish this question."
+ },
+ {
   "slug": "find-a-safe-tile",
   "text": "Find a safe tile!"
  },
@@ -2300,8 +2392,8 @@
   "text": "A wave of glow is sweeping across! Get out of its way!"
  },
  {
-  "slug": "power-ups-have-appeared-grab-one-then-answer-a-question-to-switch-it-on",
-  "text": "Power-ups have appeared! Grab one, then answer a question to switch it on."
+  "slug": "power-ups-have-appeared-run-over-one-then-tap-the-big-button-to-switch-it-on",
+  "text": "Power-ups have appeared! Run over one, then tap the big button to switch it on."
  },
  {
   "slug": "bubbles-they-slow-you-down-so-go-round-them",
@@ -2332,12 +2424,16 @@
   "text": "Fall in, and you go on the lava raft. Wait for a friend to rescue you, or answer five questions to climb back."
  },
  {
-  "slug": "answer-questions-to-earn-bricks-use-a-brick-to-build-a-bridge-over-the-lava-or-two-bricks-to-rescue-a-friend",
-  "text": "Answer questions to earn bricks. Use a brick to build a bridge over the lava, or two bricks to rescue a friend."
+  "slug": "before-some-rounds-answer-questions-on-your-device-every-right-answer-earns-a-brick-up-to-three",
+  "text": "Before some rounds, answer questions on your device. Every right answer earns a brick, up to three."
  },
  {
-  "slug": "grab-power-ups-then-answer-a-question-to-switch-them-on-stay-up-the-most-rounds-to-win",
-  "text": "Grab power-ups, then answer a question to switch them on. Stay up the most rounds to win!"
+  "slug": "during-the-run-tap-a-lava-tile-to-build-a-bridge-with-a-brick-or-use-two-bricks-to-rescue-a-friend",
+  "text": "During the run, tap a lava tile to build a bridge with a brick, or use two bricks to rescue a friend."
+ },
+ {
+  "slug": "run-over-a-power-up-to-pick-it-up-then-tap-the-big-button-to-switch-it-on-stay-up-the-most-rounds-to-win",
+  "text": "Run over a power-up to pick it up, then tap the big button to switch it on. Stay up the most rounds to win!"
  },
  {
   "slug": "today-we-are-on-volcano-island",

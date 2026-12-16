@@ -1,14 +1,16 @@
 /**
  * Floor is Lava, the pupil's device (docs/LAVA-PLAN.md): a joystick (or arrow keys / WASD) moves their own avatar at
  * once over the floor; the spot is saved about every 0.4 s (`link.move`), and the other pupils come back as dots (no
- * names). Glowing tiles sink when the countdown ends. Between runs (and on the button any time) a question earns a
- * brick or switches on a held power-up; a brick builds a bridge over lava beside you, two pull a friend off the raft.
- * On the raft: wait for a friend's rescue, or five right answers to climb back. Never shows anyone else's results.
+ * names). Glowing tiles sink when the countdown ends. Before round 1 and every third round (16 Dec 2026) there is
+ * power-up time: the device shows only questions, the next one coming by itself, and each right answer earns a brick (up
+ * to 3). During runs there are no questions: a tap builds a bridge over lava beside you, or rescues a friend (2 bricks),
+ * and a big button switches on a power-up that was run over. Games made before asked during the run. On the raft: wait
+ * for a friend's rescue, or five right answers to climb back (questions there as before). Never shows anyone else's results.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AvatarImage } from '../../avatar/AvatarImage';
 import {
-  AVATAR_R, buildTarget, GRAB_R, LAVA_POWER_WORDS, LAVA_WORDS, lavaStartSpot, MAX_BRICKS, RAFT_RIGHT, RESCUE_BRICKS, stepLava, type LavaMove, type LavaPower, type Spot,
+  asking as inPowerUpTime, AVATAR_R, buildTarget, GRAB_R, LAVA_POWER_WORDS, LAVA_WORDS, lavaStartSpot, MAX_BRICKS, RAFT_RIGHT, RESCUE_BRICKS, stepLava, type LavaMove, type LavaPower, type Spot,
 } from '../../../shared/classlive/lava';
 import type { PlayerView, RoomView } from '../../../shared/classlive/server';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
@@ -63,6 +65,9 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
   }
 
   const rafted = !!mg?.raft;
+  /** Games made since 16 Dec 2026: bricks are earned in power-up time, a tap switches on power-ups. */
+  const earnGame = pub?.askMs !== undefined;
+  const askPhase = view.state === 'live' && !!r && !r.ended && !rafted && inPowerUpTime(r, tNow());
   // The question box (liveQuestion.ts) closes by itself when the
   // game stops, after 90 s, or when the server refuses the answer. It also goes when what it was for has gone: a raft
   // question once they are off the raft (or have climbed back), and one asked between runs when the next run starts (the
@@ -70,7 +75,9 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
   const asked = useLiveQuestion<'raft' | 'power' | 'brick'>({
     toast,
     live: view.state === 'live',
-    wanted: (p) => !((p === 'raft' && !rafted) || (rafted && (mg?.raftRight ?? 0) >= RAFT_RIGHT) || (!rafted && running && wantAsk === 0)),
+    wanted: (p) => earnGame
+      ? (p === 'raft' ? rafted && (mg?.raftRight ?? 0) < RAFT_RIGHT : !rafted && !!r && !r.ended && r.askTo !== undefined && tNow() < r.startAt)
+      : !((p === 'raft' && !rafted) || (rafted && (mg?.raftRight ?? 0) >= RAFT_RIGHT) || (!rafted && running && wantAsk === 0)),
   });
   const question = asked.question;
   const purpose = asked.purpose;
@@ -112,7 +119,7 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
               const b = out.body as { me?: PlayerView; view?: RoomView };
               if (b.me) setMe(b.me);
               if (b.view) setView(() => b.view as RoomView);
-              if (out.status === 200 && b.me?.game.kind === 'lava' && b.me.game.held) toast(`${LAVA_POWER_WORDS[b.me.game.held].emoji} Got ${LAVA_POWER_WORDS[b.me.game.held].name}! Tap “Switch it on” and answer a question.`, true);
+              if (out.status === 200 && b.me?.game.kind === 'lava' && b.me.game.held) toast(`${LAVA_POWER_WORDS[b.me.game.held].emoji} Got ${LAVA_POWER_WORDS[b.me.game.held].name}! ${earnGame ? 'Tap the big button to switch it on.' : 'Tap “Switch it on” and answer a question.'}`, true);
             }, () => undefined).finally(() => { window.setTimeout(() => { grabbing.current = null; }, 600); });
           }
         }
@@ -135,6 +142,7 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
   const between = !!r && (r.ended || t >= r.runEnd);
   const wantQuestion = view.state === 'live' && !!r && !!mg && (rafted
     ? mg.raftRight < RAFT_RIGHT
+    : earnGame ? askPhase && mg.bricks < MAX_BRICKS
     : (between && (!!mg.held || mg.bricks < MAX_BRICKS)) || wantAsk > 0);
   const [askAgain, setAskAgain] = useState(0);
   useEffect(() => {
@@ -149,7 +157,7 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
       else if (wantAsk) setWantAsk(0);
     };
     void go().catch(() => undefined).finally(() => {
-      window.setTimeout(() => { asking.current = false; if (!got && (rafted || between)) setAskAgain((n) => n + 1); }, got ? 600 : 2000);
+      window.setTimeout(() => { asking.current = false; if (!got && (rafted || between || askPhase)) setAskAgain((n) => n + 1); }, got ? 600 : 2000);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantQuestion, question, room, link, rafted, askAgain]);
@@ -222,6 +230,7 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
         <h1 className="cl-c-title">You're in! Look at the big screen.</h1>
         <div className="fc-pad-me"><AvatarImage avatar={avatar ?? null} size={120} /></div>
         <p className="cl-c-say">The floor is lava! When tiles glow, run off them with the joystick (or the arrow keys) before the countdown ends.</p>
+        <p className="cl-c-say">{earnGame ? `Before some rounds, answer questions to earn bricks (up to ${MAX_BRICKS}). In the run, tap to build bridges!` : 'Answer questions to earn bricks and build bridges.'}</p>
         <p className="cl-c-say">Today's map: <b>{words.name}</b></p>
       </div>
     );
@@ -292,21 +301,54 @@ export function LavaPad({ link: baseLink, room, view, me, setMe, setView, clock,
 
   const here = pos.current.p;
   const target = mg.bricks > 0 && r ? buildTarget({ sunk: pub.sunk, w: pub.w }, { n: r.n, fell: r.ended ? [] : null }, here) : null;
-  const canAnswer = !question && (!!mg.held || mg.bricks < MAX_BRICKS);
+  const canAnswer = !earnGame && !question && (!!mg.held || mg.bricks < MAX_BRICKS);
+  const readyLeft = r && !r.ended && t < r.startAt ? Math.max(1, Math.ceil((r.startAt - t) / 1000)) : null;
+  if (askPhase && r) {
+    const askLeft = Math.max(0, Math.ceil(((r.askTo as number) - t) / 1000));
+    const full = mg.bricks >= MAX_BRICKS;
+    return (
+      <div className="cl-c-center lv-earn">
+        <header className="lv-earn__top">
+          <span>Round {r.n}</span>
+          <b>⚡ Power-up time</b>
+          <span className="lv-earn__time" aria-label={`${askLeft} seconds left`}>⏱️ {askLeft}</span>
+        </header>
+        <p className="lv-earn__role">Answer questions to earn bricks for bridges and rescues!</p>
+        <div className="lv-earn__slots" aria-label={`${mg.bricks} of ${MAX_BRICKS} bricks`}>
+          {Array.from({ length: MAX_BRICKS }, (_, i) => <span key={i} className={`lv-earn__slot ${i < mg.bricks ? 'is-on' : ''}`}>{i < mg.bricks ? '🧱' : ''}</span>)}
+        </div>
+        {question ? (
+          <div className="fc-q lv-earn__q">
+            <QuestionModal
+              key={question.slot}
+              question={{ id: question.slot, parts: question.parts, spoken: question.spoken, prompt: question.prompt, choices: question.choices, choiceLabels: question.choiceLabels, input: question.input, maxLength: question.maxLength }}
+              title="Earn a brick"
+              note="Right answer: one brick"
+              spot="Floor is Lava" inline scribble={false} onSubmit={onSubmit} onDone={onDone}
+            />
+          </div>
+        ) : (
+          <p className="cl-c-say">{full ? `You have all ${MAX_BRICKS} bricks! Get ready to run.` : 'Next question coming…'}</p>
+        )}
+        {toastBox}
+      </div>
+    );
+  }
   return (
     <div className={`fc-pad fc-pad--run lv-pad ${bw > 1 ? 'lv-pad--wide' : ''}`}>
       <header className="fc-pad__top">
         <span>Round {r?.n ?? 0}</span>
-        {left !== null ? <b className={`fc-pad__left ${left <= 3 ? 'is-low' : ''}`}>{left}</b> : <b>🌋 Look at the big screen!</b>}
+        {readyLeft !== null ? <b>Get ready… {readyLeft}</b> : left !== null ? <b className={`fc-pad__left ${left <= 3 ? 'is-low' : ''}`}>{left}</b> : <b>🌋 Look at the big screen!</b>}
         <span>✅ {mg.up}</span>
       </header>
       <div className="fc-pad__powers">
         <span className="lv-bricks" aria-label={`${mg.bricks} bricks`}>🧱 {Array.from({ length: MAX_BRICKS }, (_, i) => <i key={i} className={i < mg.bricks ? 'on' : ''} />)}</span>
-        {mg.held && <PowerCard power={mg.held} state="held" text={`In your pocket! Tap “Switch it on” and answer a question. ${LAVA_POWER_WORDS[mg.held].how}`} />}
+        {mg.held && <PowerCard power={mg.held} state="held" text={`In your pocket! ${earnGame ? 'Tap the big button to switch it on.' : 'Tap “Switch it on” and answer a question.'} ${LAVA_POWER_WORDS[mg.held].how}`} />}
         {mg.boots && <PowerCard power="boots" state="on" text="Walk on lava this round: you can't fall in." />}
         {mg.boost && <PowerCard power="speed" state="on" text={`You run faster: ${mg.speedLeft > 1 ? `this round and ${mg.speedLeft - 1} more` : 'last round of it'}.`} />}
         {mg.double && <PowerCard power="double" state="on" text="Stay up this round to score 2 points." />}
         <div className="lv-pad__bar">
+          {earnGame && mg.held && <button type="button" className="lv-btn lv-btn--big" disabled={readyLeft !== null} onClick={() => void act({ use: true }, `${LAVA_POWER_WORDS[mg.held as LavaPower].emoji} ${LAVA_POWER_WORDS[mg.held as LavaPower].name} is on! ${LAVA_POWER_WORDS[mg.held as LavaPower].how}`)}>{LAVA_POWER_WORDS[mg.held].emoji} Switch on {LAVA_POWER_WORDS[mg.held].name}</button>}
           {canAnswer && <button type="button" className="lv-btn" onClick={() => setWantAsk((n) => n + 1)}>{mg.held ? '⚡ Switch it on' : '🧮 Earn a brick'}</button>}
           {target !== null && <button type="button" className="lv-btn lv-btn--build" onClick={() => void act({ build: target }, '🧱 Bridge built!')}>🧱 Build a bridge</button>}
           {mg.bricks >= RESCUE_BRICKS && pub.rafted > 0 && <button type="button" className="lv-btn lv-btn--rescue" onClick={() => void act({ rescue: true }, '🛟 You rescued a friend!')}>🛟 Rescue a friend ({RESCUE_BRICKS} 🧱)</button>}

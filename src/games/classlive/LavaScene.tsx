@@ -2,13 +2,15 @@
  * Floor is Lava on the big screen (docs/LAVA-PLAN.md): the floor with everyone's avatar gliding between saved spots
  * (read every 0.3 s), the countdown, the glow, the crack (a shake, tiles crumbling, avatars splashing onto the raft), the
  * raft beside the floor, the rounds board and the podium. Also the teacher's setup card and the lobby's heading.
- * Rounds run on the server's clock: this asks the server (`onTick`) just after each deadline.
+ * Rounds run on the server's clock: this asks the server (`onTick`) just after each deadline. Before round 1 and every
+ * third round there is power-up time (16 Dec 2026): a countdown panel while everyone answers on their own device. The
+ * screen never shows who earned a brick.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEdgeChoice } from './EdgeChoice';
 import { AvatarImage } from '../../avatar/AvatarImage';
 import {
-  AVATAR_R, LATE_MS, LAVA_MAPS, LAVA_MECHANICS, LAVA_POWER_WORDS, LAVA_UNLOCK, LAVA_WORDS, lavaPodium, PATTERN_FROM, PATTERNS, RAFT_RIGHT,
+  ASK_CHOICES, ASK_S, AVATAR_R, LATE_MS, LAVA_MAPS, LAVA_MECHANICS, LAVA_POWER_WORDS, LAVA_UNLOCK, LAVA_WORDS, lavaPodium, MAX_BRICKS, PATTERN_FROM, PATTERNS, RAFT_RIGHT,
   RUN_DEFAULT_S, RUN_MAX_S, RUN_MIN_S, tileAt, type LavaGame, type LavaMap, type LavaMechanic, type Pattern, type Spot,
 } from '../../../shared/classlive/lava';
 import type { ScreenView } from '../../../shared/classlive/server';
@@ -23,7 +25,7 @@ const PATTERN_NAMES: Record<Pattern, string> = {
   patches: 'Glowing patches', rows: 'Stripes', checker: 'Checkerboard', ring: 'Rings', cross: 'Giant cross', islands: 'Islands', wave: 'Glow wave',
 };
 const MECH_ABOUT: Record<LavaMechanic, (w: (typeof LAVA_WORDS)['volcano']) => string> = {
-  items: () => 'Power-ups! Grab one, then answer a question to switch it on.',
+  items: () => 'Power-ups! Run over one, then tap the big button to switch it on.',
   bubbles: (w) => `${w.bubbles}! They slow you down.`,
   crust: (w) => `${w.crust}! You slide and can't stop fast.`,
   fireball: (w) => `${w.fireball}! It knocks you flying.`,
@@ -108,15 +110,20 @@ export function LavaScene({ screen, game, link: baseLink, room, clock, sound, sa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deadline, over, screen.startedAt]);
 
-  const phase = !r ? 'ready' : r.fell === null ? (t < r.runEnd ? 'run' : 'wait') : t < r.crackEnd ? 'crack' : t < r.showEnd ? 'show' : 'wait';
+  // 'ask': power-up time before the run (round 1 and every third round, games made since 16 Dec 2026); 'ready' then is the short look at the floor.
+  const phase = !r ? 'ready' : r.fell === null ? (r.askTo !== undefined && t < r.askTo ? 'ask' : t < r.startAt ? 'ready' : t < r.runEnd ? 'run' : 'wait') : t < r.crackEnd ? 'crack' : t < r.showEnd ? 'show' : 'wait';
   const secLeft = r && phase === 'run' ? Math.ceil((r.runEnd - t) / 1000) : null;
+  const askLeft = r && phase === 'ask' ? Math.max(1, Math.ceil(((r.askTo as number) - t) / 1000)) : null;
   const moment = useRef('');
   useEffect(() => {
     if (over || !r) return;
     const key = `${r.n}:${phase}`;
     if (moment.current === key) return;
     moment.current = key;
-    if (phase === 'run') {
+    if (phase === 'ask') {
+      sound.play('start');
+      say(lavaLine(r.n === 1 ? 'lavaEarnFirst' : 'lavaEarn'), 300);
+    } else if (phase === 'run') {
       sound.play('rumble');
       const fresh = LAVA_MECHANICS.find((m) => LAVA_UNLOCK[m] === r.n);
       const freshPattern = PATTERN_FROM[r.pattern] === r.n && r.n > 1;
@@ -133,11 +140,18 @@ export function LavaScene({ screen, game, link: baseLink, room, clock, sound, sa
   }, [phase, r, over, say, sound, screen.people.length]);
   const lastTick = useRef<number | null>(null);
   useEffect(() => {
-    if (secLeft === null || secLeft === lastTick.current) return;
-    lastTick.current = secLeft;
+    const s = secLeft ?? (askLeft !== null ? askLeft + 1000 : null);
+    if (s === null || s === lastTick.current) return;
+    lastTick.current = s;
+    if (askLeft !== null) {
+      if (askLeft <= 3) sound.play('tick');
+      if (askLeft === 10) say(lavaLine('lavaEarnHurry'));
+      return;
+    }
+    if (secLeft === null) return;
     if (secLeft <= 5 && secLeft > 0) sound.play(secLeft <= 3 ? 'tickLast' : 'tick');
     if (secLeft === 3) say(lavaLine('lavaHurry'));
-  }, [secLeft, sound, say]);
+  }, [secLeft, askLeft, sound, say]);
   // Late cracks light up: a rumble and a warning.
   const lateOn = !!r && r.late.length > 0 && phase === 'run' && t >= r.runEnd - LATE_MS;
   useEffect(() => {
@@ -240,6 +254,13 @@ export function LavaScene({ screen, game, link: baseLink, room, clock, sound, sa
         </aside>
       </div>
 
+      {!over && phase === 'ask' && r && (
+        <div className="lv-ready" role="status" key={`ask${r.n}`}>
+          <p>⚡ Power-up time!</p>
+          <div className="lv-ready__n" key={askLeft}>{askLeft}</div>
+          <p>Answer questions on your device. Each right answer earns a brick (up to {MAX_BRICKS}).</p>
+        </div>
+      )}
       {!over && (phase === 'ready' || (phase === 'run' && secLeft !== null)) && (
         <div className={`fc-count ${secLeft !== null && secLeft <= 3 ? 'fc-count--low' : ''}`} key={secLeft ?? 'ready'} role="timer">
           {phase === 'ready' ? 'Get ready…' : secLeft}
@@ -301,7 +322,7 @@ function LavaFinish({ screen, game, avatars, onAgain }: { screen: ScreenView; ga
     sum((id) => m(id)?.rescues) > 0 && `🛟 ${plural(sum((id) => m(id)?.rescues), 'rescue')}`,
     sum((id) => m(id)?.right) > 0 && `🧮 ${plural(sum((id) => m(id)?.right), 'right answer')}`,
   ].filter(Boolean) as string[];
-  const rounds = game.round?.n ?? 0;
+  const rounds = (game.round?.n ?? 0) - (game.round?.stopped ? 1 : 0);
   return (
     <div className="cl-finish fc-finish" role="dialog" aria-label="Finish">
       <h2 className="cl-finish__title">Floor is Lava is over!</h2>
@@ -347,7 +368,7 @@ export function LavaLobbyHead({ map }: { map: LavaMap }) {
       <h1 className="cl-lobby__title">Floor is Lava</h1>
       <div className="cl-lobby__fact">{LAVA_WORDS[map].name}</div>
       <div className="lv-lobby-floor" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</div>
-      <p className="cl-lobby__ask">When a tile glows, get off it! Answer questions to build bridges and rescue friends.</p>
+      <p className="cl-lobby__ask">When a tile glows, get off it! Answer questions before the rounds to earn bricks, then use them to build bridges and rescue friends.</p>
     </>
   );
 }
@@ -360,13 +381,14 @@ export function LavaCard({ busy, disabled, onOpen }: { busy: boolean; disabled: 
   const lavaRun = useEdgeChoice('lava');
   const [map, setMap] = useState<LavaMap | 'any'>('any');
   const [run, setRun] = useState(RUN_DEFAULT_S);
+  const [ask, setAsk] = useState<number>(ASK_S);
   const [length, setLength] = useState(5);
   const pic = painted('pick', 'lava', true) ?? painted('lava', 'lake-volcano', true);
   return (
     <section className="cl-card cl-card--active cl-card--lava" aria-label="Floor is Lava">
       <div className="cl-card__art" aria-hidden="true">{pic ? <img src={pic} alt="" loading="eager" /> : <div className="lv-card-art"><div className="lv-lobby-floor">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div></div>}</div>
       <h2 className="cl-card__name">🌋 Floor is Lava</h2>
-      <p className="cl-card__blurb">Tiles glow, then crack into the lava. Answer to build bridges and rescue friends!</p>
+      <p className="cl-card__blurb">Tiles glow, then crack into the lava. Answer before the rounds to earn bricks, then build bridges and rescue friends!</p>
       <div className="cl-opt">
         <span className="cl-opt__label">Which map?</span>
         <div className="cl-chips" role="group" aria-label="Map">
@@ -383,13 +405,19 @@ export function LavaCard({ busy, disabled, onOpen }: { busy: boolean; disabled: 
         </div>
       </div>
       <div className="cl-opt">
+        <span className="cl-opt__label">Power-up time before some rounds</span>
+        <div className="cl-chips" role="group" aria-label="Power-up time">
+          {ASK_CHOICES.map((sec) => <button key={sec} type="button" className={`cl-choice ${ask === sec ? 'cl-choice--on' : ''}`} aria-pressed={ask === sec} onClick={() => setAsk(sec)}>{sec} s</button>)}
+        </div>
+      </div>
+      <div className="cl-opt">
         <span className="cl-opt__label">Timer</span>
         <div className="cl-chips" role="group" aria-label="Timer">
           {TIMERS.map((m) => <button key={m} type="button" className={`cl-choice ${length === m ? 'cl-choice--on' : ''}`} aria-pressed={length === m} onClick={() => setLength(m)}>{m === 0 ? 'No timer' : `${m} min`}</button>)}
         </div>
       </div>
       {lavaRun.node}
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || disabled} onClick={() => onOpen({ length, run, ...(map === 'any' ? {} : { map }), ...lavaRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || disabled} onClick={() => onOpen({ length, run, ask, ...(map === 'any' ? {} : { map }), ...lavaRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }
