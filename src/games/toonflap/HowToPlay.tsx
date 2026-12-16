@@ -1,7 +1,7 @@
 /** How to play, on its own page. Every number is read from the game's settings (shared/toonflap/config.ts). */
 import { useEffect, useRef } from 'react';
-import { BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, GENTLE_SPEED, POTIONS_MAX, STEPS_PER_SECOND, TAILWIND_STEPS, UNLOCK_RUNS, EASY_LEVELS, DASH_CHECK_SECONDS, DASH_FEATHERS_MAX, SEASONAL_UNLOCK_RUNS, SKY_DASH_AFTER, SMASH_TAILWIND_STEPS } from '../../../shared/toonflap/config';
-import { LEVELS, LEVELS2 } from '../../../shared/toonflap/levels';
+import { BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, GENTLE_SPEED, POTIONS_MAX, STEPS_PER_SECOND, TAILWIND_STEPS, UNLOCK_RUNS, EASY_LEVELS, DASH_CHECK_SECONDS, DASH_FEATHERS_MAX, SEASONAL_UNLOCK_RUNS, SKY_DASH_AFTER, SMASH_TAILWIND_STEPS, BOSS_HITS, BOSS_FLYER_WINS } from '../../../shared/toonflap/config';
+import { BOSS_LEVELS, LEVELS, LEVELS2 } from '../../../shared/toonflap/levels';
 
 const sec = (steps: number) => steps / STEPS_PER_SECOND;
 
@@ -65,6 +65,22 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
               <li key={l.id}><strong>{l.name}.</strong> {l.newThing}</li>
             ))}
           </ol>
+        </section>
+        <section>
+          <h3 className="tf-h3">Boss flights 💥</h3>
+          <p>Each boss waits after a level: {BOSS_LEVELS.map((b) => `${b.boss?.name} (after ${[...LEVELS, ...LEVELS2].find((l) => l.id === b.boss?.after)?.name})`).join(', ')}. The boss hangs in the sky and throws things that push you. Fly through the <strong>right answer gap</strong> to hit it. <strong>{BOSS_HITS} hits</strong> and you win! Bumps only add time. They never end the fight. Beat a boss {BOSS_FLYER_WINS} times to unlock its flyer.</p>
+        </section>
+        <section>
+          <h3 className="tf-h3">The Weekly Cup 🏆</h3>
+          <p>Opens when you finish Donut Town. Each week has 3 levels, the same for everyone. Fly them any time from Monday to <strong>Friday 3 pm</strong>. Your best time on each one is added up, and your class board shows who is quickest. The top 3 in each class win a Toon Cup. Gentle wings flights do not count.</p>
+        </section>
+        <section>
+          <h3 className="tf-h3">The Flyer Workshop 🎨</h3>
+          <p>In the Hangar, pick a colour, a hat and a sticker for any flyer you have unlocked. Some hats and stickers are earned by beating bosses or finishing special levels. It only changes how your flyer looks, never how it flies.</p>
+        </section>
+        <section>
+          <h3 className="tf-h3">Matariki Sky ⭐ and Easter Egg Sky 🥚</h3>
+          <p>Two special skies that come once a year. <strong>Matariki Sky</strong> is a winter night sky, open in June and July. Collect the glowing stars as you fly. <strong>Easter Egg Sky</strong> is a bright spring sky, open in April. Find the hidden eggs. In both, 3 stars or eggs make a revive potion. Grab every one in a single flight to unlock a special flyer.</p>
         </section>
         <section>
           <h3 className="tf-h3">Christmas Coast 🎄</h3>

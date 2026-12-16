@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react';
 import { FLYERS, TRAILS, flyersUnlocked, finishesToUnlock, shiny, trailsUnlocked, unlockRuns, type Flyer, type Progress } from '../../../shared/toonflap/collection';
 import { screenArt } from './art/art';
 import { paintedBackground } from './MapScreen';
-import { levelById } from '../../../shared/toonflap/levels';
+import { BOSS_FLYER_WINS } from '../../../shared/toonflap/config';
+import { levelById, pickupOf, seasonWords } from '../../../shared/toonflap/levels';
+import { COLOURS, HATS, STICKERS, hatsUnlocked, stickersUnlocked, type Look } from '../../../shared/toonflap/workshop';
 import type { Picks } from './backend';
 import { CenturyLock } from '../../century/unlocks';
 import { hasUnlock } from '../../../shared/century/unlocks';
@@ -13,8 +15,9 @@ import { drawFlyer, drawTrailSwatch } from './renderer';
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A small canvas that draws a flyer (and, if given, its trail behind it) with the same code the run uses. */
-export function FlyerCanvas({ flyer, trail, gold, size, label }: { flyer: string; trail?: string | null; gold: boolean; size: number; label?: string }) {
+export function FlyerCanvas({ flyer, trail, gold, size, label, look }: { flyer: string; trail?: string | null; gold: boolean; size: number; label?: string; look?: Look }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const lookKey = `${look?.colour ?? ''}|${look?.hat ?? ''}|${look?.sticker ?? ''}`;
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
@@ -33,14 +36,14 @@ export function FlyerCanvas({ flyer, trail, gold, size, label }: { flyer: string
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, size);
         if (trail) drawTrailSwatch(ctx, trail, size * 1.1, size, t);
-        drawFlyer(ctx, flyer, trail ? size * 1.5 : size / 2, size / 2 + (still ? 0 : Math.sin(t * 3) * size * 0.03), size * 0.78, 'glide', gold, t);
+        drawFlyer(ctx, flyer, trail ? size * 1.5 : size / 2, size / 2 + (still ? 0 : Math.sin(t * 3) * size * 0.03), size * 0.78, 'glide', gold, t, look);
       }
       if (!still) raf = requestAnimationFrame(draw);
     };
     draw(0);
     if (!still) raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [flyer, trail, gold, size]);
+  }, [flyer, trail, gold, size, lookKey]);
   return <canvas ref={ref} className="tf-fcanvas" style={{ width: trail ? size * 2 : size, height: size }} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
 }
 
@@ -67,10 +70,15 @@ export function Hangar({ progress, today, picks, days, onPick, onBack }: { progr
   const how = (f: Flyer): string => {
     if (f.window) return 'Free for everyone until Boxing Day (26 December)';
     if (f.cleanOn) return `Fly ${levelById(f.cleanOn)?.name ?? ''} with no bumps (December and January)`;
-    if (f.allPresents) return `Grab every present in one flight of ${levelById(f.allPresents)?.name ?? ''} (December and January)`;
+    if (f.allPresents) {
+      const sky = levelById(f.allPresents);
+      return `Grab every ${sky ? pickupOf(sky).one : 'present'} in one flight of ${sky?.name ?? ''} (${sky ? seasonWords(sky) : ''})`;
+    }
+    if (f.bossWins) return `Beat ${levelById(f.bossWins)?.boss?.name ?? 'the boss'} ${BOSS_FLYER_WINS} times`;
     if (f.id === 'silver-screen') return 'Gold on all 10 World 2 levels';
     if (f.level === null) return 'Gold on every level';
-    const seasonal = levelById(f.level)?.months ? ' (December and January)' : '';
+    const sky = levelById(f.level);
+    const seasonal = sky?.months ? ` (${seasonWords(sky)})` : '';
     const left = finishesToUnlock(progress, f.level);
     const name = levelById(f.level)?.name ?? '';
     const runs = unlockRuns(f.level);
@@ -79,6 +87,20 @@ export function Hangar({ progress, today, picks, days, onPick, onBack }: { progr
   // Century Club looks: free, never sold, open with daily 100s.
   const larkOpen = hasUnlock(LARK_UNLOCK, days ?? 0);
   const rungOpen = hasUnlock(TRAIL_UNLOCK, days ?? 0);
+  const lookOf = (id: string): Look => picks.looks?.[id] ?? {};
+  const setLook = (id: string, next: Look) => {
+    const clean: Look = {};
+    if (next.colour) clean.colour = next.colour;
+    if (next.hat) clean.hat = next.hat;
+    if (next.sticker) clean.sticker = next.sticker;
+    const looks = { ...(picks.looks ?? {}) };
+    if (clean.colour || clean.hat || clean.sticker) looks[id] = clean;
+    else delete looks[id];
+    onPick({ ...picks, looks });
+  };
+  const canDress = picks.flyer !== LARK && flyers.includes(picks.flyer);
+  const hats = hatsUnlocked(progress);
+  const stickers = stickersUnlocked(progress);
   const current = picks.flyer === LARK ? { name: 'Ladder Lark' } : FLYERS.find((f) => f.id === picks.flyer) ?? FLYERS[0];
   return (
     <section className="tf-hangar" aria-labelledby="tf-hangar-h" style={paintedBackground(screenArt('hangar'))}>
@@ -88,13 +110,59 @@ export function Hangar({ progress, today, picks, days, onPick, onBack }: { progr
       </header>
 
       <div className="tf-hangar__now">
-        <FlyerCanvas flyer={picks.flyer} trail={picks.trail} gold={picks.flyer === LARK ? false : shiny(progress, current as Flyer)} size={96} label={`Your flyer: ${current.name}`} />
+        <FlyerCanvas flyer={picks.flyer} trail={picks.trail} gold={picks.flyer === LARK ? false : shiny(progress, current as Flyer)} size={96} label={`Your flyer: ${current.name}`} look={canDress ? lookOf(picks.flyer) : undefined} />
         <p>
           <strong>{current.name}</strong>
           <br />
           <span className="tf-dim">{picks.trail ? `Trail: ${picks.trail === RUNG_TRAIL ? 'Rainbow-rung trail' : TRAILS.find((t) => t.id === picks.trail)?.name}` : 'No trail'}. Every flyer flies the same.</span>
         </p>
       </div>
+
+      {canDress && (
+        <div className="tf-shop" role="group" aria-label="Flyer Workshop">
+          <h3 className="tf-h3">Flyer Workshop 🎨</h3>
+          <p className="tf-dim">Dress up your {current.name}. It only changes how it looks, never how it flies.</p>
+          <p className="tf-shop__label">Colour</p>
+          <div className="tf-shop__row">
+            <button type="button" className="tf-swatch tf-swatch--none" aria-pressed={!lookOf(picks.flyer).colour} onClick={() => setLook(picks.flyer, { ...lookOf(picks.flyer), colour: undefined })}>None</button>
+            {COLOURS.map((k) => (
+              <button key={k.id} type="button" className="tf-swatch" style={{ background: k.hex }} aria-label={k.name} title={k.name} aria-pressed={lookOf(picks.flyer).colour === k.id} onClick={() => setLook(picks.flyer, { ...lookOf(picks.flyer), colour: k.id })} />
+            ))}
+          </div>
+          <p className="tf-shop__label">Hat</p>
+          <div className="tf-shop__row">
+            <button type="button" className="tf-extra" aria-pressed={!lookOf(picks.flyer).hat} onClick={() => setLook(picks.flyer, { ...lookOf(picks.flyer), hat: undefined })}>
+              <span className="tf-extra__pic" aria-hidden="true">–</span><span className="tf-extra__name">No hat</span>
+            </button>
+            {HATS.map((h) => {
+              const have = hats.includes(h.id);
+              return (
+                <button key={h.id} type="button" className="tf-extra" data-locked={!have || undefined} aria-disabled={!have || undefined} aria-pressed={have ? lookOf(picks.flyer).hat === h.id : undefined} onClick={() => have && setLook(picks.flyer, { ...lookOf(picks.flyer), hat: h.id })}>
+                  <span className="tf-extra__pic" aria-hidden="true">{h.emoji}</span>
+                  <span className="tf-extra__name">{h.name}</span>
+                  {!have && <span className="tf-extra__how">{h.how}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <p className="tf-shop__label">Sticker</p>
+          <div className="tf-shop__row">
+            <button type="button" className="tf-extra" aria-pressed={!lookOf(picks.flyer).sticker} onClick={() => setLook(picks.flyer, { ...lookOf(picks.flyer), sticker: undefined })}>
+              <span className="tf-extra__pic" aria-hidden="true">–</span><span className="tf-extra__name">No sticker</span>
+            </button>
+            {STICKERS.map((st) => {
+              const have = stickers.includes(st.id);
+              return (
+                <button key={st.id} type="button" className="tf-extra" data-locked={!have || undefined} aria-disabled={!have || undefined} aria-pressed={have ? lookOf(picks.flyer).sticker === st.id : undefined} onClick={() => have && setLook(picks.flyer, { ...lookOf(picks.flyer), sticker: st.id })}>
+                  <span className="tf-extra__pic" aria-hidden="true">{st.emoji}</span>
+                  <span className="tf-extra__name">{st.name}</span>
+                  {!have && <span className="tf-extra__how">{st.how}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <h3 className="tf-h3">Flyers</h3>
       <ul className="tf-grid">
@@ -112,7 +180,7 @@ export function Hangar({ progress, today, picks, days, onPick, onBack }: { progr
                 aria-disabled={!have || undefined}
                 onClick={() => have && onPick({ ...picks, flyer: f.id })}
               >
-                <FlyerCanvas flyer={f.id} gold={have && gold} size={72} />
+                <FlyerCanvas flyer={f.id} gold={have && gold} size={72} look={have ? lookOf(f.id) : undefined} />
                 <span className="tf-card__name">{f.name}</span>
                 <span className="tf-card__sub">{have ? (gold ? 'Shiny! Gold earned' : picks.flyer === f.id ? 'Flying with this one' : 'Tap to pick') : how(f)}</span>
                 {f.drawnByPupils && <span className="tf-card__sub tf-kids">Drawn by our pupils</span>}

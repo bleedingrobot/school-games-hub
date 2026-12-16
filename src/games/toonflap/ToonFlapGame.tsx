@@ -7,6 +7,7 @@ import { useGameKeys } from '../../kit';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import { guideSkipped, readHelp, saveHelp, setGuideSkipped, showTip, voiceLine, VOICE_FOLDER, type HelpSetting } from './guide';
 import { levelByN, LEVELS } from '../../../shared/toonflap/levels';
+import { levelRecord } from '../../../shared/toonflap/collection';
 import { nzDate } from '../../../shared/kit/dayArc';
 import { ToonFlapError, type DashFinishReply, type FinishReply, type Loaded, type Picks, type StartReply, type ToonFlapBackend } from './backend';
 import { DashScreen } from './DashScreen';
@@ -87,7 +88,7 @@ export function ToonFlapGame({ backend, extra, onServer = false }: { backend: To
       const def = levelByN(n) ?? LEVELS[0];
       const r = await backend.start(def.id, gentle);
       const p = loaded?.progress;
-      const finishes = (p?.levels[def.id] ?? p?.seasonal?.[def.id])?.finishes ?? 0;
+      const finishes = p ? levelRecord(p, def.id).finishes : 0;
       const never = !p || Object.values(p.levels).every((l) => !l || l.finishes === 0);
       if (replayGuide) setGuideSkipped(false);
       setGuide(n === 1 && (replayGuide || (never && !guideSkipped())));
@@ -123,11 +124,12 @@ export function ToonFlapGame({ backend, extra, onServer = false }: { backend: To
     const c = { lark: picks.flyer === LARK, trail: picks.trail === RUNG_TRAIL };
     setCentury(c);
     saveCentury(c);
-    const saved = { flyer: c.lark ? loaded?.picks.flyer ?? 'fantail' : picks.flyer, trail: c.trail ? loaded?.picks.trail ?? null : picks.trail };
-    if (saved.flyer === loaded?.picks.flyer && saved.trail === loaded?.picks.trail) return;
+    const saved: Picks = { flyer: c.lark ? loaded?.picks.flyer ?? 'fantail' : picks.flyer, trail: c.trail ? loaded?.picks.trail ?? null : picks.trail, ...(picks.looks ? { looks: picks.looks } : {}) };
+    if (saved.flyer === loaded?.picks.flyer && saved.trail === loaded?.picks.trail && JSON.stringify(saved.looks ?? {}) === JSON.stringify(loaded?.picks.looks ?? {})) return;
     setLoaded((l) => (l ? { ...l, picks: saved } : l));
     void backend.savePicks(saved);
   };
+  const loadCup = useCallback(() => backend.cup(), [backend]);
   const shown = loaded ? withCentury(loaded.picks, century, days) : null;
 
   if (failed) {
@@ -160,7 +162,7 @@ export function ToonFlapGame({ backend, extra, onServer = false }: { backend: To
           <MapScreen
             progress={loaded.progress} today={loaded.today ?? nzDate(new Date())} winsLeft={loaded.winsLeft} dashesLeft={loaded.dashesLeft} maths={loaded.maths} gentle={gentle} onGentle={chooseGentle} onPlay={(n) => void begin(n)} onDash={() => void beginDash()}
             onHangar={() => setScreen('hangar')} onHowTo={() => setScreen('howto')} busy={busy} error={error}
-            help={help} onHelp={chooseHelp} onReplayGuide={() => void begin(1, true)} voice={voice} talk={talk}
+            help={help} onHelp={chooseHelp} onReplayGuide={() => void begin(1, true)} voice={voice} talk={talk} loadCup={loadCup}
           />
           {extra?.({ reload })}
         </>

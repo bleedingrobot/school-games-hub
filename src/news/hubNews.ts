@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'toonflap-showdowns-2026-12-17',
+    date: '2026-12-17',
+    emoji: '💥',
+    title: 'Toon Flap: Boss flights and the Weekly Cup',
+    text: 'Beat 4 bosses with right answers, race your class in the Cup and dress up your flyers!',
+    game: 'toonflap',
+  },
+  {
     id: 'toonflap-world2-2026-12-17',
     date: '2026-12-17',
     emoji: '🎬',

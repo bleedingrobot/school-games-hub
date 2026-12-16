@@ -6,10 +6,11 @@
  * Units: the course is in "units" (shared/toonflap/config.ts). The sky is SKY units tall; a thin ceiling and a ground strip
  * are drawn either side of it, so a bird touching 0 or SKY touches what the pupil sees.
  */
-import { BIRD_HALF, BIRD_SIZE, SKY, START_X, START_Y, WALL_WIDTH } from '../../../shared/toonflap/config';
+import { BIRD_HALF, BIRD_SIZE, BOSS_HITS, SKY, START_X, START_Y, WALL_WIDTH } from '../../../shared/toonflap/config';
 import { wallGaps, zoneOn, type RunState } from '../../../shared/toonflap/engine';
 import type { Course, Wall, Zone } from '../../../shared/toonflap/levels';
-import { extraArt, flyerArt, kidsArt, trailArt, uiArt, worldArt, type FlyerPose } from './art/art';
+import { COLOURS, HATS, STICKERS, type Look } from '../../../shared/toonflap/workshop';
+import { bossArt, extraArt, flyerArt, hatArt, kidsArt, stickerArt, trailArt, uiArt, worldArt, type FlyerPose } from './art/art';
 
 const TAU = Math.PI * 2;
 export const TOP_PAD = 0.25;
@@ -72,6 +73,11 @@ export interface SceneOpts {
   chase?: number;
   /** Levels with 'smash' (Brick Town): wall index to the `time` (seconds, the same clock as `time`) it was smashed. A smashed wall bursts into bricks for about a second, then isn't drawn. */
   smashed?: ReadonlyMap<number, number>;
+  /** Boss flights: right answer gaps so far (the boss's hits), and the seconds since the last hit (missing: none yet). */
+  bossHits?: number;
+  bossHurt?: number;
+  /** The player's Flyer Workshop look (colour, hat, sticker). */
+  look?: Look;
 }
 
 export function makeView(state: RunState, w: number, h: number): View {
@@ -209,6 +215,13 @@ const WORLDS: World[] = [
   { skyTop: '#3d9bff', skyBot: '#a8d8ff', ink: '#10204a', ground: '#5bb53a', groundTop: '#7b4a1f' }, // 19 Pixel Peaks
   { skyTop: '#4fc3f7', skyBot: '#c8ecfb', ink: '#1a1a1a', ground: '#2e9e3e', groundTop: '#1c7a2c' }, // 20 Brick Town
   { skyTop: '#5b2a86', skyBot: '#ff9a3c', ink: '#0d0d0d', ground: '#2a1a3a', groundTop: '#ff5a36' }, // 21 Saturday Showdown
+  // Expansion 2: the seasonal skies and the boss skies
+  { skyTop: '#0b1431', skyBot: '#2a3a73', ink: '#050810', ground: '#0b1226', groundTop: '#2c4a6a' }, // 22 Matariki Sky (winter night)
+  { skyTop: '#c9ecff', skyBot: '#ffeaf6', ink: '#4a2a3a', ground: '#bfe8a8', groundTop: '#8fd27a' }, // 23 Easter Egg Sky (pastel spring)
+  { skyTop: '#4b5568', skyBot: '#aeb7c4', ink: '#12151f', ground: '#3c4252', groundTop: '#ffd166' }, // 24 Grumble Cloud (stormy Donut Town)
+  { skyTop: '#0a0f2e', skyBot: '#3a1f6e', ink: '#02030c', ground: '#0c1030', groundTop: '#ff3e9a' }, // 25 Robo Crow (neon night)
+  { skyTop: '#f4ecd6', skyBot: '#c9bfa8', ink: '#0d0a24', ground: '#1a1030', groundTop: '#0d0a24' }, // 26 Ink Blob (inky comic sky)
+  { skyTop: '#ff9a5c', skyBot: '#ffe0a0', ink: '#2a1020', ground: '#5a2a4a', groundTop: '#ffb02e' }, // 27 Big Balloon Baron (sunset)
 ];
 /** A world's colours; a number past the list never throws (it gets the first world's). */
 const worldOf = (n: number): World => WORLDS[n - 1] ?? WORLDS[0];
@@ -224,6 +237,8 @@ interface P {
   st?: RunState;
   /** Smashed walls (Brick Town), see SceneOpts. */
   smashed?: ReadonlyMap<number, number>;
+  /** A boss flight's boss (its level id). */
+  boss?: string;
 }
 
 /** Repeats `fn` along a layer that scrolls at `factor` of the speed. */
@@ -718,6 +733,142 @@ function back(p: P) {
       });
       break;
     }
+    case 22: {
+      // Matariki Sky: a clear winter night, the Matariki star cluster rising, and dark hills
+      stars(p, 0.03, 12, '#ffffff');
+      stars(p, 0.06, 6, '#cfe0ff');
+      // a faint pale band across the sky
+      const band = c.createLinearGradient(0, sy(v, 8), v.w, sy(v, 3));
+      band.addColorStop(0, 'rgba(180,200,255,0)');
+      band.addColorStop(0.5, 'rgba(180,200,255,0.16)');
+      band.addColorStop(1, 'rgba(180,200,255,0)');
+      c.fillStyle = band;
+      c.fillRect(0, sy(v, SKY), v.w, sy(v, 0) - sy(v, SKY));
+      // the cluster: seven bright stars, softly twinkling
+      const cx = v.w * 0.72;
+      const cy = sy(v, 7.6);
+      const halo = c.createRadialGradient(cx, cy, 0, cx, cy, v.s * 1.6);
+      halo.addColorStop(0, 'rgba(255,240,170,0.5)');
+      halo.addColorStop(1, 'rgba(255,240,170,0)');
+      c.fillStyle = halo;
+      circ(c, cx, cy, v.s * 1.6);
+      c.fill();
+      [[0, 0], [0.5, -0.2], [-0.45, -0.25], [0.2, 0.4], [-0.3, 0.35], [0.85, 0.2], [-0.85, 0.1]].forEach(([dx, dy], k) => {
+        const tw = p.reduced ? 1 : 0.75 + 0.25 * Math.sin(p.time * 2 + k * 1.7);
+        c.globalAlpha = tw;
+        star(c, cx + dx * v.s * 0.7, cy + dy * v.s * 0.7, v.s * (k === 0 ? 0.2 : 0.14), 4, 0.35);
+        c.fillStyle = '#fff6c0';
+        c.fill();
+      });
+      c.globalAlpha = 1;
+      ridge(p, 0.08, '#16264a', 2.6, 0.9, 12);
+      ridge(p, 0.14, '#101b38', 1.6, 0.6, 8);
+      break;
+    }
+    case 23: {
+      // Easter Egg Sky: a pastel spring sky, soft clouds, chocolate egg towers far away
+      clouds(p, 0.04, '#ffffff', 0.9);
+      ridge(p, 0.07, '#d5f3ce', 2.2, 0.7, 10);
+      layer(p, 0.1, 5.5, (i, x0, tile) => {
+        const x = x0 + tile * (0.3 + rnd(i, 1) * 0.3);
+        const hh = (1.6 + rnd(i, 2) * 1.4) * v.s;
+        ell(c, x, g - hh * 0.5, v.s * 0.55, hh * 0.5);
+        paint(c, '#9a6a4a', 'rgba(60,30,20,0.4)', 2);
+        c.save();
+        ell(c, x, g - hh * 0.5, v.s * 0.55, hh * 0.5);
+        c.clip();
+        c.fillStyle = ['#ffb3d9', '#bde7ff', '#fff4b0'][i % 3];
+        c.fillRect(x - v.s * 0.6, g - hh * 0.6, v.s * 1.2, hh * 0.14);
+        c.restore();
+      });
+      ridge(p, 0.16, '#c4ecc0', 1.4, 0.5, 7);
+      break;
+    }
+    case 24: {
+      // Grumble's sky: a stormy dark sky over Donut Town's chimneys
+      clouds(p, 0.05, '#4e566b', 0.95);
+      clouds(p, 0.09, '#5d667c', 0.8);
+      layer(p, 0.1, 3.2, (i, x0, tile) => {
+        const h = (1.2 + rnd(i, 1) * 2.2) * v.s;
+        const x = x0 + tile * 0.1;
+        const bw = tile * 0.62;
+        c.fillStyle = '#343a4c';
+        c.fillRect(x, g - h, bw, h);
+        c.fillRect(x + bw * 0.65, g - h - v.s * 0.5, bw * 0.16, v.s * 0.5);
+        windows(c, x, g - h, bw, h, 2, Math.max(1, Math.floor(h / v.s / 0.8)), '#ffd166', i, 0.4);
+      });
+      if (!p.reduced) {
+        c.strokeStyle = 'rgba(190,210,245,0.35)';
+        c.lineWidth = 1.5;
+        for (let i = 0; i < 24; i++) {
+          const rx = ((i * 83.1 + p.time * 40) % (v.w + 60)) - 30;
+          const ry = (i * 47.3 + p.time * 300) % v.h;
+          c.beginPath();
+          c.moveTo(rx, ry);
+          c.lineTo(rx - 5, ry + 14);
+          c.stroke();
+        }
+      }
+      break;
+    }
+    case 25: {
+      // Robo Crow's sky: a neon night above Robot City
+      stars(p, 0.04, 9, '#9fe8ff');
+      layer(p, 0.1, 3, (i, x0, tile) => {
+        const h = (2 + rnd(i, 1) * 3.5) * v.s;
+        const x = x0 + tile * 0.08;
+        const bw = tile * 0.7;
+        c.fillStyle = '#10163f';
+        c.fillRect(x, g - h, bw, h);
+        c.fillStyle = i % 2 ? '#ff3e9a' : '#3ee0ff';
+        c.fillRect(x, g - h, bw, Math.max(2, v.s * 0.07));
+        windows(c, x, g - h, bw, h, 2, Math.max(1, Math.floor(h / v.s / 0.8)), i % 2 ? '#ff7ac0' : '#7ff0ff', i, 0.5);
+        if (i % 3 === 0) c.fillRect(x + bw * 0.45, g - h - v.s * 0.7, v.s * 0.06, v.s * 0.7);
+      });
+      break;
+    }
+    case 26: {
+      // Ink Blob's sky: newsprint cream with halftone clouds and ink dripping from the top
+      c.fillStyle = 'rgba(20,20,40,0.16)';
+      layer(p, 0.05, 6, (i, x0, tile) => {
+        const x = x0 + tile * (0.1 + rnd(i, 1) * 0.5);
+        const y = sy(v, 6.6 + rnd(i, 2) * 2);
+        const r = v.s * (0.9 + rnd(i, 3) * 0.5);
+        const d = Math.max(4, v.s * 0.16);
+        for (let a = -r; a < r; a += d) for (let b = -r * 0.5; b < r * 0.5; b += d) if ((a * a) / (r * r) + (b * b) / (r * r * 0.25) < 1) {
+          circ(c, x + a + (Math.round(b / d) % 2 ? d / 2 : 0), y + b, d * 0.28);
+          c.fill();
+        }
+      });
+      layer(p, 0.12, 3.4, (i, x0, tile) => {
+        const x = x0 + tile * (0.1 + rnd(i, 1) * 0.7);
+        const len = (0.8 + rnd(i, 2) * 2.2) * v.s;
+        const top = sy(v, SKY);
+        c.fillStyle = '#1a1030';
+        c.fillRect(x, top, v.s * 0.22, len);
+        circ(c, x + v.s * 0.11, top + len, v.s * 0.2);
+        c.fill();
+      });
+      break;
+    }
+    case 27: {
+      // The Baron's sky: a sunset with hot-air balloons far away
+      c.fillStyle = '#fff2b8';
+      circ(c, v.w * 0.7, sy(v, 3.2), v.s * 1.4);
+      c.fill();
+      clouds(p, 0.04, '#ffd1c4', 0.9);
+      layer(p, 0.07, 7, (i, x0, tile) => {
+        const x = x0 + tile * (0.2 + rnd(i, 1) * 0.5);
+        const y = sy(v, 5 + rnd(i, 2) * 3) + (p.reduced ? 0 : Math.sin(p.time * 0.8 + i) * 5);
+        const r = v.s * 0.55;
+        circ(c, x, y, r);
+        paint(c, ['#d6317f', '#5b2a86', '#ff7a3c'][i % 3]);
+        rr(c, x - r * 0.25, y + r * 1.2, r * 0.5, r * 0.3, 2);
+        paint(c, '#3a2208');
+      });
+      ridge(p, 0.12, '#8a3f6a', 1.4, 0.6, 9);
+      break;
+    }
     default:
       stars(p, 0.04, 9, '#ffffff');
       layer(p, 0.07, 18, (i, x0) => {
@@ -1073,6 +1224,91 @@ function mid(p: P) {
         c.fillRect(x + tile * 0.3, g - h - v.s * 0.6, v.s * 0.06, v.s * 0.6);
       });
       break;
+    case 22:
+      // dark ferny hills and little pine silhouettes (no patterns or carvings)
+      ridge(p, 0.3, '#0a1530', 0.9, 0.5, 6);
+      layer(p, 0.34, 4, (i, x0, tile) => {
+        const x = x0 + tile * (0.2 + rnd(i, 1) * 0.5);
+        const h = v.s * (0.9 + rnd(i, 2) * 0.7);
+        poly(c, [x, g - h, x - h * 0.3, g, x + h * 0.3, g]);
+        paint(c, '#06101f');
+      });
+      break;
+    case 23:
+      // a flower meadow with eggs hidden in the grass
+      layer(p, 0.3, 2.4, (i, x0, tile) => {
+        const x = x0 + tile * (0.1 + rnd(i, 1) * 0.7);
+        if (i % 3 === 0) {
+          ell(c, x, g - v.s * 0.22, v.s * 0.15, v.s * 0.2);
+          paint(c, ['#ffb3d9', '#bde7ff', '#fff4b0'][i % 4 % 3], 'rgba(60,30,20,0.35)', 1.5);
+        } else {
+          c.fillStyle = '#6fbf5a';
+          c.fillRect(x, g - v.s * 0.5, v.s * 0.05, v.s * 0.5);
+          for (let k = 0; k < 5; k++) {
+            ell(c, x + v.s * 0.025 + Math.cos((k * TAU) / 5) * v.s * 0.12, g - v.s * 0.55 + Math.sin((k * TAU) / 5) * v.s * 0.12, v.s * 0.09, v.s * 0.06, (k * TAU) / 5);
+            c.fillStyle = i % 2 ? '#ff9ccc' : '#ffffff';
+            c.fill();
+          }
+          circ(c, x + v.s * 0.025, g - v.s * 0.55, v.s * 0.06);
+          paint(c, '#ffd23f');
+        }
+      });
+      break;
+    case 24:
+      // lamp posts glowing in the gloom
+      layer(p, 0.3, 4.5, (i, x0, tile) => {
+        const x = x0 + tile * (0.3 + rnd(i, 1) * 0.3);
+        c.fillStyle = '#2a2f3d';
+        c.fillRect(x, g - v.s * 1.6, v.s * 0.1, v.s * 1.6);
+        const glow = c.createRadialGradient(x + v.s * 0.05, g - v.s * 1.65, 0, x + v.s * 0.05, g - v.s * 1.65, v.s * 0.9);
+        glow.addColorStop(0, 'rgba(255,220,110,0.65)');
+        glow.addColorStop(1, 'rgba(255,220,110,0)');
+        c.fillStyle = glow;
+        circ(c, x + v.s * 0.05, g - v.s * 1.65, v.s * 0.9);
+        c.fill();
+        circ(c, x + v.s * 0.05, g - v.s * 1.65, v.s * 0.16);
+        paint(c, '#ffe9a6');
+      });
+      break;
+    case 25:
+      // glowing antennas and little neon signs
+      layer(p, 0.3, 4, (i, x0, tile) => {
+        const x = x0 + tile * (0.2 + rnd(i, 1) * 0.5);
+        const h = v.s * (1 + rnd(i, 2));
+        c.fillStyle = '#0a0e2a';
+        c.fillRect(x, g - h, v.s * 0.08, h);
+        circ(c, x + v.s * 0.04, g - h, v.s * 0.1);
+        paint(c, i % 2 ? '#ff3e9a' : '#3ee0ff');
+        if (i % 2 === 0) {
+          rr(c, x + v.s * 0.2, g - h * 0.7, v.s * 0.9, v.s * 0.35, 6);
+          paint(c, 'rgba(10,14,42,0.9)', '#3ee0ff', 2);
+        }
+      });
+      break;
+    case 26:
+      // ink puddles on the ground
+      layer(p, 0.3, 3.4, (i, x0, tile) => {
+        const x = x0 + tile * (0.2 + rnd(i, 1) * 0.5);
+        ell(c, x, g - v.s * 0.08, v.s * (0.5 + rnd(i, 2) * 0.5), v.s * 0.14);
+        paint(c, '#1a1030');
+        ell(c, x - v.s * 0.15, g - v.s * 0.11, v.s * 0.12, v.s * 0.03);
+        c.fillStyle = 'rgba(255,255,255,0.3)';
+        c.fill();
+      });
+      break;
+    case 27:
+      // rolling hills with a couple of tiny cottages
+      ridge(p, 0.3, '#5a2a4a', 0.9, 0.5, 7);
+      layer(p, 0.34, 6, (i, x0, tile) => {
+        const x = x0 + tile * (0.2 + rnd(i, 1) * 0.5);
+        c.fillStyle = '#3a1a30';
+        c.fillRect(x, g - v.s * 0.8, v.s * 0.9, v.s * 0.8);
+        poly(c, [x - v.s * 0.1, g - v.s * 0.8, x + v.s * 0.45, g - v.s * 1.25, x + v.s, g - v.s * 0.8]);
+        paint(c, '#8a2a3a');
+        c.fillStyle = '#ffd166';
+        c.fillRect(x + v.s * 0.35, g - v.s * 0.5, v.s * 0.2, v.s * 0.25);
+      });
+      break;
     default:
       layer(p, 0.26, 8, (i, x0, tile) => {
         const x = x0 + tile * 0.3;
@@ -1188,6 +1424,12 @@ const LOOK2: Record<number, WallLook> = {
   19: { fill: '#4ec04a', alt: '#2c8a2c', cap: '#8be37f', pattern: 'pixel' },
   20: { fill: '#e53935', alt: '#c62828', cap: '#ffd600', pattern: 'bricks' },
   21: { fill: '#ff5a36', alt: '#ffb02e', cap: '#2a1a3a', pattern: 'bands' },
+  22: { fill: '#1d2a4a', alt: '#33436e', cap: '#ffd84a', pattern: 'bands' },
+  23: { fill: '#7a4a2e', alt: '#ffb3d9', cap: '#fff4b0', pattern: 'candy' },
+  24: { fill: '#59627a', alt: '#8a93ad', cap: '#ffd166', pattern: 'puffs' },
+  25: { fill: '#1b2358', alt: '#3ee0ff', cap: '#ff3e9a', pattern: 'pixel' },
+  26: { fill: '#2a1f5a', alt: '#5a4aa8', cap: '#f4ecd6', pattern: 'dots' },
+  27: { fill: '#d6317f', alt: '#ffd23f', cap: '#5b2a86', pattern: 'candy' },
 };
 const BRICK_COLOURS = ['#e53935', '#1e88e5', '#fdd835', '#43a047'];
 
@@ -1855,8 +2097,18 @@ function drawZone(p: P, z: Zone, t: number, k: number) {
     c.fillRect(x0, sy(v, SKY), x1 - x0, v.s * SKY);
     // Christmas Coast: a pupil's grumpy Santa, leaning towards the bird as if chasing it.
     const santaImg = p.n === 11 ? picture(kidsArt('santa')) : null;
-    const ghostImg = santaImg ?? picture(extraArt('ghost'));
-    if (santaImg) {
+    const throwImg = p.boss ? picture(extraArt(`throw-${p.boss.slice(5)}`)) : null;
+    const ghostImg = santaImg ?? throwImg ?? (p.boss ? null : picture(extraArt('ghost')));
+    if (p.boss && !throwImg) {
+      // a boss flight: the boss's throw (a puff, a bolt, an ink drop or a balloon) instead of a ghost
+      c.save();
+      c.translate(cx, cy);
+      c.scale(s * 0.95, s * 0.95);
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      bossThrow(c, p.boss, p.reduced ? 0 : p.time, k);
+      c.restore();
+    } else if (santaImg) {
       c.save();
       c.translate(cx, cy);
       c.rotate(wob ? Math.sin(p.time * 2.3 + k) * 0.12 : 0);
@@ -2324,6 +2576,436 @@ function drawStorm(p: P, chase: number, bx: number, by: number) {
   c.restore();
 }
 
+/* ---------- the bosses (Expansion 2): big stand-ins, drawn in unit space (about 2 across), facing left ---------- */
+
+type BossPose = 'idle' | 'hurt' | 'defeated';
+
+/** Two eyes the same way for every boss: wide and cross in idle, squeezed in a hurt, spirals when beaten. */
+function bossEye(c: Ctx, x: number, y: number, r: number, pose: BossPose, look: number, time: number) {
+  circ(c, x, y, r);
+  paint(c, '#fff', '#111', 0.05);
+  if (pose === 'hurt') {
+    c.beginPath();
+    c.moveTo(x - r * 0.6, y - r * 0.6);
+    c.lineTo(x + r * 0.6, y + r * 0.6);
+    c.moveTo(x + r * 0.6, y - r * 0.6);
+    c.lineTo(x - r * 0.6, y + r * 0.6);
+    c.lineWidth = 0.07;
+    c.strokeStyle = '#111';
+    c.stroke();
+  } else if (pose === 'defeated') {
+    c.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const a = i * 0.55 + time * 2;
+      const rr2 = r * 0.08 + (i / 24) * r * 0.72;
+      if (i === 0) c.moveTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2);
+      else c.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2);
+    }
+    c.lineWidth = 0.04;
+    c.strokeStyle = '#111';
+    c.stroke();
+  } else {
+    circ(c, x - r * 0.25 + look * r * 0.1, y + r * 0.05, r * 0.42);
+    c.fillStyle = '#111';
+    c.fill();
+  }
+}
+
+function bossGrumble(c: Ctx, pose: BossPose, time: number) {
+  const droop = pose === 'defeated' ? 0.12 : 0;
+  const puffs: Array<[number, number, number]> = [[-0.85, 0.2, 0.5], [-0.4, -0.45, 0.6], [0.2, -0.55, 0.62], [0.8, -0.1, 0.55], [0.0, 0.2, 0.7], [0.6, 0.5, 0.42], [-0.6, 0.55, 0.4]];
+  const shade = pose === 'hurt' ? ['#8a93ad', '#a4adc4'] : pose === 'defeated' ? ['#8d96ab', '#a7afc2'] : ['#4a526c', '#5d6784'];
+  for (const [x, y, r] of puffs) {
+    circ(c, x, y + droop, r);
+    c.lineWidth = 0.09;
+    c.strokeStyle = '#1d2236';
+    c.stroke();
+  }
+  for (const [x, y, r] of puffs) {
+    circ(c, x, y + droop, r);
+    c.fillStyle = y > 0.3 ? shade[0] : shade[1];
+    c.fill();
+  }
+  const look = Math.sin(time * 2) * 0.5;
+  for (const dx of [-0.4, 0.28]) {
+    bossEye(c, dx, -0.1 + droop, 0.26, pose, look, time);
+    // bushy brows (flat and worried when beaten)
+    c.beginPath();
+    if (pose === 'defeated') {
+      c.moveTo(dx - 0.25, -0.5);
+      c.lineTo(dx + 0.25, -0.42);
+    } else {
+      c.moveTo(dx - Math.sign(dx + 0.06) * 0.3, -0.5);
+      c.lineTo(dx + Math.sign(dx + 0.06) * 0.3, -0.34);
+    }
+    c.lineWidth = 0.14;
+    c.lineCap = 'round';
+    c.strokeStyle = '#1d2236';
+    c.stroke();
+  }
+  // mouth: a grumpy frown, a wail when hit, a wobbly line when beaten
+  c.beginPath();
+  if (pose === 'hurt') {
+    ell(c, -0.05, 0.38, 0.28, 0.2);
+    paint(c, '#2b1230', '#111', 0.04);
+  } else if (pose === 'defeated') {
+    c.moveTo(-0.3, 0.4 + droop);
+    c.bezierCurveTo(-0.15, 0.3, 0.05, 0.5, 0.2, 0.38);
+    c.lineWidth = 0.06;
+    c.strokeStyle = '#111';
+    c.stroke();
+  } else {
+    c.moveTo(-0.35, 0.48);
+    c.quadraticCurveTo(-0.05, 0.28, 0.25, 0.48);
+    c.lineWidth = 0.08;
+    c.strokeStyle = '#111';
+    c.stroke();
+  }
+  // rain, and a little bolt while it is grumpy
+  c.strokeStyle = 'rgba(160,200,255,0.85)';
+  c.lineWidth = 0.05;
+  for (let i = 0; i < 6; i++) {
+    const f = (time * 1.4 + i / 6) % 1;
+    c.beginPath();
+    c.moveTo(-0.7 + i * 0.28, 0.85 + f * 0.6);
+    c.lineTo(-0.73 + i * 0.28, 1.0 + f * 0.6);
+    c.stroke();
+  }
+  if (pose === 'idle' && Math.floor(time * 4) % 3 !== 0) {
+    poly(c, [0.75, 0.6, 0.55, 1.0, 0.7, 1.0, 0.5, 1.4, 0.95, 0.9, 0.8, 0.9, 0.95, 0.6]);
+    paint(c, '#ffe14d', '#7a5410', 0.03);
+  }
+}
+
+function bossCrow(c: Ctx, pose: BossPose, time: number) {
+  const flap = pose === 'defeated' ? 0.2 : Math.sin(time * 8) * 0.3;
+  const flame = pose === 'defeated' ? 0 : 0.2 + Math.abs(Math.sin(time * 18)) * 0.25;
+  // jet pack
+  rr(c, 0.5, -0.1, 0.4, 0.8, 0.1);
+  paint(c, '#4a5568', '#111', 0.05);
+  if (flame > 0) {
+    poly(c, [0.55, 0.7, 0.7, 0.7 + flame * 2, 0.85, 0.7]);
+    paint(c, '#ff9f1c', '#7a3a00', 0.03);
+  }
+  // wing
+  c.save();
+  c.translate(0.1, -0.1);
+  c.rotate(flap);
+  poly(c, [0, 0, 0.9, -0.5, 0.75, 0.1, 0.9, 0.35, 0.3, 0.45]);
+  paint(c, '#4a5568', '#111', 0.06);
+  c.restore();
+  // body and head
+  ell(c, 0.15, 0.3, 0.7, 0.55);
+  paint(c, pose === 'hurt' ? '#a9b6cc' : '#7b8aa3', '#111', 0.07);
+  for (let i = 0; i < 3; i++) {
+    circ(c, 0.0 + i * 0.22, 0.45, 0.05);
+    c.fillStyle = '#c3cde0';
+    c.fill();
+  }
+  circ(c, -0.45, -0.3, 0.42);
+  paint(c, pose === 'hurt' ? '#a9b6cc' : '#7b8aa3', '#111', 0.07);
+  poly(c, [-0.8, -0.38, -1.3, -0.2, -0.8, -0.1]);
+  paint(c, '#ffb43a', '#111', 0.05);
+  // the one big eye
+  circ(c, -0.5, -0.38, 0.2);
+  paint(c, '#fff', '#111', 0.05);
+  if (pose === 'defeated') {
+    c.beginPath();
+    c.moveTo(-0.6, -0.48);
+    c.lineTo(-0.4, -0.28);
+    c.moveTo(-0.4, -0.48);
+    c.lineTo(-0.6, -0.28);
+    c.lineWidth = 0.06;
+    c.strokeStyle = '#111';
+    c.stroke();
+  } else {
+    circ(c, -0.54, -0.38, pose === 'hurt' ? 0.05 : 0.11);
+    c.fillStyle = Math.floor(time * 6) % 2 === 0 || pose === 'idle' ? '#ff2b4a' : '#ffd0d6';
+    c.fill();
+  }
+  // antenna with a light
+  c.beginPath();
+  c.moveTo(-0.4, -0.7);
+  c.lineTo(-0.3, -1.0);
+  c.lineWidth = 0.05;
+  c.strokeStyle = '#111';
+  c.stroke();
+  circ(c, -0.3, -1.02, 0.07);
+  c.fillStyle = pose === 'defeated' ? '#555' : '#ff2b4a';
+  c.fill();
+  if (pose === 'defeated') {
+    // smoke puffs
+    for (let i = 0; i < 3; i++) {
+      const f = (time * 0.7 + i / 3) % 1;
+      circ(c, -0.2 + i * 0.1, -0.9 - f * 0.7, 0.1 + f * 0.12);
+      c.fillStyle = `rgba(90,90,100,${0.7 * (1 - f)})`;
+      c.fill();
+    }
+  }
+}
+
+function bossInk(c: Ctx, pose: BossPose, time: number) {
+  const squash = pose === 'hurt' ? 1.15 : pose === 'defeated' ? 1.35 : 1;
+  const tall = pose === 'hurt' ? 0.82 : pose === 'defeated' ? 0.5 : 1;
+  c.save();
+  c.translate(0, pose === 'defeated' ? 0.4 : 0);
+  c.scale(squash, tall);
+  c.beginPath();
+  for (let i = 0; i <= 36; i++) {
+    const a = (i / 36) * TAU;
+    const r = 0.95 + Math.sin(a * 4 + time * 3) * 0.07 + Math.sin(a * 7 - time * 2) * 0.04;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r * 0.9;
+    if (i === 0) c.moveTo(x, y);
+    else c.lineTo(x, y);
+  }
+  c.closePath();
+  paint(c, pose === 'hurt' ? '#5a4aa8' : '#2a1f5a', '#0d0a24', 0.07);
+  // drips
+  for (const [dx, len] of [[-0.5, 0.35], [0.1, 0.55], [0.55, 0.3]]) {
+    const l = len + Math.sin(time * 2 + dx * 5) * 0.06;
+    c.beginPath();
+    c.moveTo(dx - 0.1, 0.75);
+    c.quadraticCurveTo(dx - 0.08, 0.75 + l, dx, 0.82 + l);
+    c.quadraticCurveTo(dx + 0.08, 0.75 + l, dx + 0.1, 0.75);
+    c.fillStyle = '#2a1f5a';
+    c.fill();
+  }
+  ell(c, -0.5, -0.5, 0.2, 0.1, -0.5);
+  c.fillStyle = 'rgba(255,255,255,0.3)';
+  c.fill();
+  // googly eyes (they roll)
+  const roll = pose === 'idle' ? Math.sin(time * 3) : 0;
+  for (const [dx, r] of [[-0.35, 0.3], [0.25, 0.36]]) {
+    circ(c, dx, -0.15, r);
+    paint(c, '#fff', '#0d0a24', 0.05);
+    if (pose === 'idle') {
+      circ(c, dx + roll * r * 0.35, -0.15 + Math.cos(time * 3) * r * 0.2, r * 0.42);
+      c.fillStyle = '#111';
+      c.fill();
+    } else {
+      bossEye(c, dx, -0.15, r, pose, 0, time);
+    }
+  }
+  // grin
+  c.beginPath();
+  if (pose === 'defeated') {
+    c.moveTo(-0.35, 0.4);
+    c.quadraticCurveTo(0, 0.3, 0.35, 0.4);
+    c.lineWidth = 0.06;
+    c.strokeStyle = '#fff';
+    c.stroke();
+  } else if (pose === 'hurt') {
+    ell(c, 0, 0.42, 0.2, 0.15);
+    paint(c, '#0d0a24', '#fff', 0.03);
+  } else {
+    c.moveTo(-0.5, 0.3);
+    c.quadraticCurveTo(0, 0.8, 0.55, 0.3);
+    c.quadraticCurveTo(0, 0.45, -0.5, 0.3);
+    paint(c, '#fff', '#0d0a24', 0.04);
+  }
+  c.restore();
+}
+
+function bossBaron(c: Ctx, pose: BossPose, time: number) {
+  const sway = Math.sin(time * 2) * 0.05;
+  const deflate = pose === 'defeated' ? 0.7 : 1;
+  const squash = pose === 'hurt' ? 1.1 : 1;
+  c.save();
+  c.translate(0, pose === 'defeated' ? 0.25 : 0);
+  // ropes and basket
+  c.beginPath();
+  c.moveTo(-0.3, 0.7 * deflate);
+  c.lineTo(-0.35, 1.0);
+  c.moveTo(0.3, 0.7 * deflate);
+  c.lineTo(0.35, 1.0);
+  c.lineWidth = 0.05;
+  c.strokeStyle = '#5a3a1a';
+  c.stroke();
+  rr(c, -0.45, 0.98 + sway, 0.9, 0.5, 0.08);
+  paint(c, '#a56b32', '#3a2208', 0.06);
+  for (const dx of [-0.25, 0, 0.25]) {
+    c.beginPath();
+    c.moveTo(dx, 1.0 + sway);
+    c.lineTo(dx, 1.46 + sway);
+    c.lineWidth = 0.03;
+    c.strokeStyle = '#3a2208';
+    c.stroke();
+  }
+  // the balloon
+  c.save();
+  c.scale(squash, deflate * (2 - squash));
+  ell(c, 0, -0.2, 0.98, 0.98);
+  paint(c, '#e63946', '#111', 0.07);
+  c.save();
+  ell(c, 0, -0.2, 0.98, 0.98);
+  c.clip();
+  for (let i = 0; i < 5; i++) {
+    c.fillStyle = i % 2 ? '#ffd23f' : '#1d8fe0';
+    c.fillRect(-0.98 + i * 0.39, -1.3, 0.2, 2.2);
+  }
+  c.restore();
+  ell(c, 0, -0.2, 0.98, 0.98);
+  c.lineWidth = 0.07;
+  c.strokeStyle = '#111';
+  c.stroke();
+  c.restore();
+  // a tiny top hat
+  rr(c, -0.22, -1.5 * deflate - 0.05, 0.44, 0.36, 0.05);
+  paint(c, '#222', '#000', 0.04);
+  c.fillStyle = '#e63946';
+  c.fillRect(-0.22, -1.2 * deflate - 0.04, 0.44, 0.07);
+  // face
+  const fy = -0.25;
+  for (const dx of [-0.32, 0.32]) {
+    if (pose === 'idle') {
+      circ(c, dx, fy, 0.2);
+      paint(c, '#fff', '#111', 0.05);
+      circ(c, dx + 0.03, fy + 0.02, 0.09);
+      c.fillStyle = '#111';
+      c.fill();
+    } else bossEye(c, dx, fy, 0.2, pose, 0, time);
+  }
+  // monocle
+  circ(c, 0.32, fy, 0.27);
+  c.lineWidth = 0.04;
+  c.strokeStyle = '#d4a017';
+  c.stroke();
+  // the curly moustache (droops when beaten, flaps when hit)
+  const lift = pose === 'defeated' ? 0.2 : pose === 'hurt' ? -0.1 : 0;
+  c.beginPath();
+  c.moveTo(0, 0.12);
+  c.bezierCurveTo(-0.2, 0.02, -0.55, 0.05 + lift, -0.78, 0.3 + lift);
+  c.bezierCurveTo(-0.85, 0.05 + lift, -0.55, 0.25, -0.35, 0.3);
+  c.bezierCurveTo(-0.15, 0.4, 0, 0.3, 0, 0.3);
+  c.bezierCurveTo(0, 0.3, 0.15, 0.4, 0.35, 0.3);
+  c.bezierCurveTo(0.55, 0.25, 0.85, 0.05 + lift, 0.78, 0.3 + lift);
+  c.bezierCurveTo(0.55, 0.05 + lift, 0.2, 0.02, 0, 0.12);
+  paint(c, '#3a2208', '#111', 0.03);
+  c.restore();
+}
+
+/** One of a boss's throws (a boss flight's 'ghost' push zones): a puff, a bolt, an ink drop or a balloon. Unit space, about 2 across. */
+function bossThrow(c: Ctx, id: string, time: number, k: number) {
+  const bob = Math.sin(time * 3 + k) * 0.05;
+  c.translate(0, bob);
+  if (id === 'boss-grumble') {
+    const puffs: Array<[number, number, number]> = [[-0.4, 0.1, 0.4], [0, -0.2, 0.48], [0.4, 0.1, 0.4], [0, 0.15, 0.45]];
+    for (const [x, y, r] of puffs) {
+      circ(c, x, y, r);
+      c.lineWidth = 0.08;
+      c.strokeStyle = '#1d2236';
+      c.stroke();
+    }
+    for (const [x, y, r] of puffs) {
+      circ(c, x, y, r);
+      c.fillStyle = '#6b7491';
+      c.fill();
+    }
+    for (const dx of [-0.17, 0.17]) {
+      circ(c, dx, 0.0, 0.1);
+      paint(c, '#fff', '#111', 0.03);
+    }
+    c.beginPath();
+    c.moveTo(-0.28, -0.14);
+    c.lineTo(-0.06, -0.06);
+    c.moveTo(0.28, -0.14);
+    c.lineTo(0.06, -0.06);
+    c.lineWidth = 0.07;
+    c.strokeStyle = '#111';
+    c.stroke();
+  } else if (id === 'boss-crow') {
+    poly(c, [0.2, -0.9, -0.35, 0.05, -0.02, 0.05, -0.25, 0.9, 0.4, -0.1, 0.05, -0.1, 0.35, -0.9]);
+    paint(c, '#ffe14d', '#7a5410', 0.05);
+    for (let i = 0; i < 3; i++) {
+      const a = time * 6 + i * 2.1;
+      star(c, Math.cos(a) * 0.55, Math.sin(a) * 0.55, 0.1, 4, 0.4);
+      paint(c, '#fff6b0');
+    }
+  } else if (id === 'boss-ink') {
+    c.beginPath();
+    c.moveTo(0, -0.85);
+    c.bezierCurveTo(0.2, -0.4, 0.6, -0.1, 0.6, 0.25);
+    c.bezierCurveTo(0.6, 0.65, 0.3, 0.85, 0, 0.85);
+    c.bezierCurveTo(-0.3, 0.85, -0.6, 0.65, -0.6, 0.25);
+    c.bezierCurveTo(-0.6, -0.1, -0.2, -0.4, 0, -0.85);
+    paint(c, '#2a1f5a', '#0d0a24', 0.06);
+    ell(c, -0.22, 0.25, 0.1, 0.2, 0.4);
+    c.fillStyle = 'rgba(255,255,255,0.4)';
+    c.fill();
+    for (const dx of [-0.15, 0.17]) {
+      circ(c, dx, 0.35, 0.09);
+      paint(c, '#fff', '#0d0a24', 0.03);
+      circ(c, dx + 0.02, 0.36, 0.04);
+      c.fillStyle = '#111';
+      c.fill();
+    }
+  } else {
+    c.beginPath();
+    c.moveTo(0, 0.75);
+    c.bezierCurveTo(-0.1, 0.95, 0.1, 1.05, 0, 1.2);
+    c.lineWidth = 0.03;
+    c.strokeStyle = '#5a3a1a';
+    c.stroke();
+    ell(c, 0, -0.1, 0.6, 0.72);
+    paint(c, k % 2 ? '#1d8fe0' : '#e63946', '#111', 0.06);
+    ell(c, -0.2, -0.3, 0.12, 0.22, 0.4);
+    c.fillStyle = 'rgba(255,255,255,0.45)';
+    c.fill();
+    poly(c, [-0.1, 0.62, 0.1, 0.62, 0, 0.78]);
+    paint(c, k % 2 ? '#1d8fe0' : '#e63946', '#111', 0.04);
+  }
+}
+
+/**
+ * The boss, big on the right ahead of the bird. `hurtAge` is the seconds since its last hit (a big number: none yet);
+ * `hits` is how many hits so far, `win` the hits it takes to beat it. A painted picture (boss-<id>-idle/hurt/defeated) replaces the stand-in.
+ */
+function drawBoss(p: P, id: string, hits: number, hurtAge: number, win: number) {
+  const { c, v } = p;
+  const beaten = hits >= win && hurtAge > 0.9;
+  const hurt = hurtAge < 0.9 && hits > 0;
+  const pose: BossPose = beaten ? 'defeated' : hurt ? 'hurt' : 'idle';
+  const R = Math.min(v.s * 1.8, v.w * 0.17);
+  const bob = p.reduced ? 0 : Math.sin(p.time * 1.6) * v.s * 0.18;
+  const shake = hurt && !p.reduced ? Math.sin(hurtAge * 60) * v.s * 0.12 * (1 - hurtAge / 0.9) : 0;
+  const cx = v.w - R * 1.15 + shake;
+  const cy = sy(v, SKY * 0.55) + bob + (beaten && !p.reduced ? Math.min(1, (hurtAge - 0.9) * 0.5) * v.s * 0.5 : 0);
+  c.save();
+  // a white flash when it is hit
+  if (hurt) {
+    c.globalAlpha = Math.max(0, 0.55 * (1 - hurtAge / 0.5));
+    circ(c, cx, cy, R * 1.5);
+    c.fillStyle = '#ffffff';
+    c.fill();
+    c.globalAlpha = 1;
+  }
+  const img = picture(bossArt(id, pose));
+  if (img) blit(c, img, cx, cy, R * 2.4);
+  else {
+    c.translate(cx, cy);
+    c.scale(R, R);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    if (id === 'boss-grumble') bossGrumble(c, pose, p.time);
+    else if (id === 'boss-crow') bossCrow(c, pose, p.time);
+    else if (id === 'boss-ink') bossInk(c, pose, p.time);
+    else bossBaron(c, pose, p.time);
+  }
+  c.restore();
+  // a burst of stars over a fresh hit
+  if (hurt && !p.reduced) {
+    c.save();
+    c.fillStyle = '#ffd23f';
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.26 + hurtAge * 4;
+      star(c, cx + Math.cos(a) * R * 1.1, cy + Math.sin(a) * R * 0.8 - R * 0.2, R * 0.14, 5, 0.5);
+      c.fill();
+    }
+    c.restore();
+  }
+}
+
 function drawPerch(p: P, x: number, y: number, passed: boolean) {
   const { c, v } = p;
   const px = sx(v, x);
@@ -2393,9 +3075,42 @@ function drawNest(p: P, x: number) {
   }
 }
 
-/** A present to grab: James's painting, or a drawn box with a ribbon. */
+/** A pickup to grab: James's painting, or a drawn present, Matariki star or Easter egg (by world). */
 function drawPresent(p: P, x: number, y: number) {
   const { c, v } = p;
+  if (p.n === 22) {
+    const img = picture(extraArt('star-pickup'));
+    if (img) return blit(c, img, x, y, v.s * 1.1);
+    const r = v.s * 0.42;
+    const halo = c.createRadialGradient(x, y, 0, x, y, r * 1.8);
+    halo.addColorStop(0, 'rgba(255,240,170,0.6)');
+    halo.addColorStop(1, 'rgba(255,240,170,0)');
+    c.fillStyle = halo;
+    circ(c, x, y, r * 1.8);
+    c.fill();
+    star(c, x, y, r, 5, 0.45);
+    paint(c, '#ffe45e', '#a8741a', Math.max(2, v.s * 0.05));
+    return;
+  }
+  if (p.n === 23) {
+    const img = picture(extraArt('egg-pickup'));
+    if (img) return blit(c, img, x, y, v.s * 1.1);
+    const w = v.s * 0.34;
+    const h = v.s * 0.46;
+    ell(c, x, y, w, h);
+    paint(c, ['#ffb3d9', '#bde7ff', '#fff4b0', '#c9f0c0'][Math.abs(Math.round(x / 97)) % 4], '#6b3a1e', Math.max(2, v.s * 0.05));
+    c.save();
+    ell(c, x, y, w, h);
+    c.clip();
+    c.beginPath();
+    c.moveTo(x - w, y);
+    for (let i = 1; i <= 6; i++) c.lineTo(x - w + (i * w) / 3, y + (i % 2 ? v.s * 0.1 : -v.s * 0.05));
+    c.lineWidth = Math.max(3, v.s * 0.09);
+    c.strokeStyle = 'rgba(255,255,255,0.85)';
+    c.stroke();
+    c.restore();
+    return;
+  }
   const img = picture(kidsArt('present')) ?? picture(extraArt('present'));
   if (img) {
     blit(c, img, x, y, v.s * 1.1);
@@ -2442,7 +3157,7 @@ export function drawScene(c: Ctx, o: SceneOpts): View {
   const n = o.world ?? course.def.n;
   const world = worldOf(n);
   const view = makeView(st, o.w, o.h);
-  const p: P = { c, v: view, n, time: o.time, reduced: o.reduced, st, smashed: o.smashed };
+  const p: P = { c, v: view, n, time: o.time, reduced: o.reduced, st, smashed: o.smashed, boss: course.def.boss ? course.def.id : undefined };
   const v = view;
   c.save();
   if (o.shake > 0) c.translate((Math.random() - 0.5) * o.shake, (Math.random() - 0.5) * o.shake);
@@ -2461,7 +3176,7 @@ export function drawScene(c: Ctx, o: SceneOpts): View {
   if (midImg) tileOnGround(c, midImg, v, o.reduced ? 0 : view.camX * v.s * 0.4, sy(v, 0));
   else mid(p);
   // calm the back layers so the walls stand out
-  c.fillStyle = n === 9 || n === 10 || n === 6 || n === 15 ? 'rgba(10,10,40,0.12)' : 'rgba(255,255,255,0.14)';
+  c.fillStyle = n === 9 || n === 10 || n === 6 || n === 15 || n === 22 || n === 25 ? 'rgba(10,10,40,0.12)' : 'rgba(255,255,255,0.14)';
   c.fillRect(-20, -20, v.w + 40, v.h + 40);
 
   // ground
@@ -2491,6 +3206,9 @@ export function drawScene(c: Ctx, o: SceneOpts): View {
       }
     }
   }
+
+  // the boss hangs in the sky on the right, behind the walls and its throws
+  if (p.boss) drawBoss(p, p.boss, o.bossHits ?? 0, o.bossHurt ?? 99, BOSS_HITS);
 
   // zones sit behind the walls
   course.zones.forEach((z, i) => drawZone(p, z, st.t, i));
@@ -3598,31 +4316,326 @@ function superToaster(c: Ctx, pose: FlyerPose, time: number) {
   void pose;
 }
 
-/**
- * Draws one flyer centred on (x, y), fitting a square `size` wide (the hit box). Facing right. Tilt the context before calling.
- * Pose and time make it flap; `shiny` adds a gold edge and sparkles. A painted picture (art/art.ts) replaces the stand-in.
- */
-export function drawFlyer(c: Ctx, flyerId: string, x: number, y: number, size: number, pose: FlyerPose, shiny: boolean, time: number): void {
-  c.save();
-  c.translate(x, y);
-  c.lineJoin = 'round';
-  c.lineCap = 'round';
-  const u = size / 2;
-  if (shiny) {
+/* ---------- Expansion 2 flyers: seasonal skies and the boss flyers ---------- */
+
+function nightRuru(c: Ctx, pose: FlyerPose, time: number) {
+  // a round sleepy ruru with a little star on its chest
+  ell(c, -0.05, 0.05, 0.6, 0.62);
+  paint(c, '#7a5a3a', '#222', 0.06);
+  ell(c, -0.02, 0.28, 0.36, 0.34);
+  paint(c, '#e8d3ae');
+  poly(c, [-0.42, -0.5, -0.5, -0.82, -0.2, -0.58]);
+  paint(c, '#5a3d22', '#222', 0.045);
+  poly(c, [0.2, -0.58, 0.4, -0.82, 0.42, -0.44]);
+  paint(c, '#5a3d22', '#222', 0.045);
+  for (const dx of [-0.25, 0.22]) {
+    circ(c, dx, -0.22, 0.24);
+    paint(c, '#ffe9a6', '#222', 0.045);
+    // sleepy lids
+    c.fillStyle = '#7a5a3a';
     c.beginPath();
-    c.arc(0, 0, u * 1.15, 0, TAU);
-    c.fillStyle = 'rgba(255,214,64,0.28)';
+    c.arc(dx, -0.22, 0.24, Math.PI, 0);
+    c.closePath();
     c.fill();
-    c.lineWidth = Math.max(2, u * 0.12);
-    c.strokeStyle = '#ffd23f';
+    circ(c, dx + 0.04, -0.15, 0.09);
+    c.fillStyle = '#111';
+    c.fill();
+  }
+  poly(c, [0.0, -0.12, 0.1, 0.02, -0.06, 0.02]);
+  paint(c, '#ffb43a', '#222', 0.035);
+  star(c, 0, 0.3, 0.14, 5, 0.45);
+  paint(c, '#ffd84a', '#8a6a10', 0.03);
+  c.save();
+  c.translate(-0.5, 0.05);
+  c.rotate(wingAngle(pose, time));
+  ell(c, -0.12, 0.1, 0.36, 0.2, 0.3);
+  paint(c, '#5a3d22', '#222', 0.05);
+  c.restore();
+}
+
+function starKite(c: Ctx, pose: FlyerPose, time: number) {
+  // a bird-shaped kite, glowing, with a ribbon tail of tiny stars
+  const glow = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+  glow.addColorStop(0, 'rgba(255,240,150,0.55)');
+  glow.addColorStop(1, 'rgba(255,240,150,0)');
+  c.fillStyle = glow;
+  circ(c, 0, 0, 1);
+  c.fill();
+  const f = Math.sin(time * 6) * 0.08;
+  c.beginPath();
+  c.moveTo(-0.3, 0.15);
+  c.quadraticCurveTo(-0.65, 0.3 + f, -0.95, 0.1 + f * 2);
+  c.lineWidth = 0.05;
+  c.strokeStyle = '#ffe58a';
+  c.stroke();
+  for (const [x, y] of [[-0.6, 0.25 + f], [-0.9, 0.1 + f * 2]]) {
+    star(c, x, y, 0.1, 4, 0.4);
+    paint(c, '#fff6b0');
+  }
+  poly(c, [0.6, 0.0, 0.0, -0.45, -0.5, 0.0, 0.0, 0.55]);
+  paint(c, '#ffd84a', '#8a6a10', 0.06);
+  poly(c, [0.0, -0.45, -0.5, 0.0, 0.0, 0.0]);
+  paint(c, '#fff0a0');
+  poly(c, [0.6, 0.0, 0.78, 0.06, 0.6, 0.12]);
+  paint(c, '#ff9f1c', '#222', 0.03);
+  circ(c, 0.28, -0.05, 0.09);
+  paint(c, '#fff', '#222', 0.03);
+  circ(c, 0.31, -0.05, 0.04);
+  c.fillStyle = '#111';
+  c.fill();
+  c.save();
+  c.translate(-0.05, -0.1);
+  c.rotate(wingAngle(pose, time) * 0.8);
+  poly(c, [0, 0, -0.2, -0.5, 0.25, -0.2]);
+  paint(c, '#ffc53d', '#8a6a10', 0.04);
+  c.restore();
+}
+
+function bunnyCopter(c: Ctx, pose: FlyerPose, time: number) {
+  // a bunny spinning its long ears like a helicopter
+  const spin = time * 14;
+  ell(c, 0, 0.2, 0.5, 0.5);
+  paint(c, '#fff4f8', '#222', 0.06);
+  ell(c, 0.05, 0.38, 0.28, 0.26);
+  paint(c, '#ffd1e8');
+  circ(c, 0.1, -0.22, 0.32);
+  paint(c, '#fff4f8', '#222', 0.06);
+  c.save();
+  c.translate(0.1, -0.5);
+  for (const dir of [-1, 1]) {
+    c.save();
+    c.rotate(Math.sin(spin) * 0.4 * dir + dir * 1.15);
+    ell(c, 0, -0.34, 0.12, 0.38);
+    paint(c, '#fff4f8', '#222', 0.05);
+    ell(c, 0, -0.34, 0.06, 0.28);
+    paint(c, '#ffb3d9');
+    c.restore();
+  }
+  c.restore();
+  for (const dx of [0.0, 0.22]) {
+    circ(c, dx, -0.25, 0.08);
+    c.fillStyle = '#111';
+    c.fill();
+  }
+  circ(c, 0.12, -0.14, 0.06);
+  c.fillStyle = '#ff7ab0';
+  c.fill();
+  ell(c, -0.5, 0.3, 0.14, 0.14);
+  paint(c, '#fff', '#222', 0.04);
+  void pose;
+}
+
+function eggPod(c: Ctx, pose: FlyerPose, time: number) {
+  // a shiny golden egg with a chick peeking out and little wings
+  c.save();
+  c.translate(-0.45, 0.1);
+  c.rotate(wingAngle(pose, time));
+  ell(c, -0.1, 0.05, 0.3, 0.16, 0.3);
+  paint(c, '#fff4b0', '#222', 0.045);
+  c.restore();
+  ell(c, 0.05, 0.12, 0.52, 0.66);
+  paint(c, '#ffc53d', '#7a4a00', 0.06);
+  c.beginPath();
+  c.moveTo(-0.47, 0.1);
+  for (let i = 0; i <= 6; i++) c.lineTo(-0.47 + i * 0.17, 0.1 + (i % 2 ? 0.1 : -0.04));
+  c.lineWidth = 0.05;
+  c.strokeStyle = '#fff4b0';
+  c.stroke();
+  ell(c, -0.1, -0.08, 0.1, 0.2, 0.5);
+  c.fillStyle = 'rgba(255,255,255,0.5)';
+  c.fill();
+  circ(c, 0.05, -0.5, 0.26);
+  paint(c, '#ffe45e', '#222', 0.05);
+  poly(c, [0.28, -0.5, 0.46, -0.45, 0.28, -0.4]);
+  paint(c, '#ff9f1c', '#222', 0.03);
+  for (const dx of [-0.05, 0.14]) {
+    circ(c, dx, -0.56, 0.06);
+    c.fillStyle = '#111';
+    c.fill();
+  }
+  // the broken shell edge
+  poly(c, [-0.35, -0.3, -0.2, -0.42, -0.08, -0.28, 0.06, -0.4, 0.2, -0.28, 0.34, -0.4, 0.42, -0.22, 0.4, -0.1, -0.35, -0.1]);
+  paint(c, '#ffc53d', '#7a4a00', 0.05);
+}
+
+function littleGrumble(c: Ctx, pose: FlyerPose, time: number) {
+  // a small grumpy grey rain cloud with bushy eyebrows
+  const puffs: Array<[number, number, number]> = [[-0.5, 0.1, 0.38], [-0.15, -0.28, 0.45], [0.3, -0.2, 0.42], [0.55, 0.12, 0.34], [0.05, 0.12, 0.5]];
+  for (const [x, y, r] of puffs) {
+    circ(c, x, y, r);
+    c.lineWidth = 0.09;
+    c.strokeStyle = '#1d2236';
     c.stroke();
   }
+  for (const [x, y, r] of puffs) {
+    circ(c, x, y, r);
+    c.fillStyle = '#7d879f';
+    c.fill();
+  }
+  for (const dx of [-0.2, 0.28]) {
+    circ(c, dx, 0.0, 0.16);
+    paint(c, '#fff', '#1d2236', 0.04);
+    circ(c, dx + 0.04, 0.02, 0.07);
+    c.fillStyle = '#111';
+    c.fill();
+    c.beginPath();
+    c.moveTo(dx - Math.sign(dx - 0.04) * 0.2, -0.26);
+    c.lineTo(dx + Math.sign(dx - 0.04) * 0.2, -0.14);
+    c.lineWidth = 0.1;
+    c.strokeStyle = '#2b2b2b';
+    c.stroke();
+  }
+  c.beginPath();
+  c.moveTo(-0.15, 0.32);
+  c.quadraticCurveTo(0.05, 0.2, 0.25, 0.32);
+  c.lineWidth = 0.05;
+  c.strokeStyle = '#1d2236';
+  c.stroke();
+  c.strokeStyle = 'rgba(150,200,255,0.9)';
+  c.lineWidth = 0.05;
+  for (let i = 0; i < 3; i++) {
+    const f = (time * 1.6 + i / 3) % 1;
+    c.beginPath();
+    c.moveTo(-0.2 + i * 0.3, 0.55 + f * 0.3);
+    c.lineTo(-0.23 + i * 0.3, 0.68 + f * 0.3);
+    c.stroke();
+  }
+  void pose;
+}
+
+function roboCrow(c: Ctx, pose: FlyerPose, time: number) {
+  // a little clanky robot crow with a jet pack and one glowing eye
+  const flame = 0.2 + Math.abs(Math.sin(time * 18)) * 0.18;
+  poly(c, [-0.5, 0.15, -0.5 - flame * 1.6, 0.3, -0.5, 0.45]);
+  paint(c, '#ff9f1c', '#7a3a00', 0.03);
+  rr(c, -0.62, -0.1, 0.3, 0.6, 0.08);
+  paint(c, '#5a6475', '#222', 0.05);
+  ell(c, 0, 0.2, 0.55, 0.45);
+  paint(c, '#7b8aa3', '#222', 0.06);
+  ell(c, 0.05, 0.32, 0.3, 0.22);
+  paint(c, '#a9b6cc');
+  circ(c, 0.28, -0.3, 0.3);
+  paint(c, '#7b8aa3', '#222', 0.06);
+  poly(c, [0.5, -0.36, 0.85, -0.25, 0.5, -0.15]);
+  paint(c, '#ffb43a', '#222', 0.04);
+  circ(c, 0.34, -0.36, 0.12);
+  paint(c, '#fff', '#222', 0.035);
+  circ(c, 0.36, -0.36, 0.06);
+  c.fillStyle = '#ff2b4a';
+  c.fill();
+  c.beginPath();
+  c.moveTo(0.28, -0.6);
+  c.lineTo(0.22, -0.78);
+  c.lineWidth = 0.04;
+  c.strokeStyle = '#222';
+  c.stroke();
+  circ(c, 0.22, -0.8, 0.05);
+  c.fillStyle = '#ff2b4a';
+  c.fill();
+  c.save();
+  c.translate(-0.1, 0.05);
+  c.rotate(wingAngle(pose, time));
+  rr(c, -0.5, -0.06, 0.55, 0.2, 0.06);
+  paint(c, '#4a5568', '#222', 0.05);
+  c.restore();
+}
+
+function inky(c: Ctx, pose: FlyerPose, time: number) {
+  // a small wobbly ink blob with googly eyes and a cheeky grin
+  const w = Math.sin(time * 5) * 0.04;
+  c.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const a = (i / 24) * TAU;
+    const r = 0.62 + Math.sin(a * 3 + time * 3) * 0.06 + w;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r * 0.85 + 0.05;
+    if (i === 0) c.moveTo(x, y);
+    else c.lineTo(x, y);
+  }
+  c.closePath();
+  paint(c, '#2a1f5a', '#0d0a24', 0.06);
+  // a drip
+  c.beginPath();
+  c.moveTo(0.1, 0.62);
+  c.quadraticCurveTo(0.14, 0.92, 0.18, 0.95);
+  c.quadraticCurveTo(0.24, 0.9, 0.2, 0.62);
+  c.fillStyle = '#2a1f5a';
+  c.fill();
+  ell(c, -0.3, -0.25, 0.1, 0.06, -0.5);
+  c.fillStyle = 'rgba(255,255,255,0.35)';
+  c.fill();
+  for (const [dx, r, px] of [[-0.2, 0.2, 0.05], [0.22, 0.24, -0.04]]) {
+    circ(c, dx, -0.1, r);
+    paint(c, '#fff', '#0d0a24', 0.04);
+    circ(c, dx + px + Math.sin(time * 4 + dx) * 0.03, -0.06, r * 0.45);
+    c.fillStyle = '#111';
+    c.fill();
+  }
+  c.beginPath();
+  c.moveTo(-0.25, 0.22);
+  c.quadraticCurveTo(0.0, 0.5, 0.3, 0.2);
+  c.quadraticCurveTo(0.0, 0.3, -0.25, 0.22);
+  paint(c, '#fff', '#0d0a24', 0.035);
+  void pose;
+}
+
+function baronBalloon(c: Ctx, pose: FlyerPose, time: number) {
+  // a little patchwork hot-air balloon with a curly moustache
+  const sway = Math.sin(time * 3) * 0.04;
+  c.beginPath();
+  c.moveTo(-0.15, 0.4);
+  c.lineTo(-0.2, 0.62);
+  c.moveTo(0.15, 0.4);
+  c.lineTo(0.2, 0.62);
+  c.lineWidth = 0.035;
+  c.strokeStyle = '#5a3a1a';
+  c.stroke();
+  rr(c, -0.26, 0.6 + sway, 0.52, 0.32, 0.06);
+  paint(c, '#a56b32', '#3a2208', 0.05);
+  ell(c, 0, -0.1, 0.62, 0.62);
+  paint(c, '#e63946', '#222', 0.06);
+  c.save();
+  ell(c, 0, -0.1, 0.62, 0.62);
+  c.clip();
+  const cols = ['#ffd23f', '#1d8fe0', '#ffd23f', '#1d8fe0'];
+  for (let i = 0; i < 4; i++) {
+    c.fillStyle = cols[i];
+    c.fillRect(-0.62 + i * 0.31, (i % 2) * 0.3 - 0.5, 0.15, 0.4);
+  }
+  c.restore();
+  ell(c, 0, -0.1, 0.62, 0.62);
+  c.lineWidth = 0.06;
+  c.strokeStyle = '#222';
+  c.stroke();
+  for (const dx of [-0.2, 0.2]) {
+    circ(c, dx, -0.2, 0.1);
+    paint(c, '#fff', '#222', 0.035);
+    circ(c, dx + 0.02, -0.19, 0.045);
+    c.fillStyle = '#111';
+    c.fill();
+  }
+  // moustache
+  c.beginPath();
+  c.moveTo(0, 0.0);
+  c.bezierCurveTo(-0.15, -0.08, -0.4, -0.04, -0.46, 0.1);
+  c.bezierCurveTo(-0.3, 0.05, -0.15, 0.1, 0, 0.06);
+  c.bezierCurveTo(0.15, 0.1, 0.3, 0.05, 0.46, 0.1);
+  c.bezierCurveTo(0.4, -0.04, 0.15, -0.08, 0, 0.0);
+  paint(c, '#3a2208', '#111', 0.02);
+  void pose;
+}
+
+/** The flyer itself (painted or stand-in), centred on the origin and fitting a square `size` wide. */
+function flyerSprite(c: Ctx, flyerId: string, size: number, pose: FlyerPose, time: number): void {
+  const u = size / 2;
   const img = picture(flyerArt(flyerId, pose));
   if (img) {
     c.drawImage(img, -u, -u, size, size);
-  } else {
-    c.scale(u, u);
-    switch (flyerId) {
+    return;
+  }
+  c.save();
+  c.scale(u, u);
+  switch (flyerId) {
       case 'puppy-plane': puppyPlane(c, pose, time); break;
       case 'rocket-carrot': rocketCarrot(c, pose, time); break;
       case 'bathtub-boat': bathtub(c, pose, time); break;
@@ -3646,10 +4659,109 @@ export function drawFlyer(c: Ctx, flyerId: string, x: number, y: number, size: n
       case 'brick-biplane': brickBiplane(c, pose, time); break;
       case 'super-toaster': superToaster(c, pose, time); break;
       case 'century-lark': ladderLark(c, pose, time); break;
+      case 'night-ruru': nightRuru(c, pose, time); break;
+      case 'star-kite': starKite(c, pose, time); break;
+      case 'bunny-copter': bunnyCopter(c, pose, time); break;
+      case 'egg-pod': eggPod(c, pose, time); break;
+      case 'little-grumble': littleGrumble(c, pose, time); break;
+      case 'robo-crow': roboCrow(c, pose, time); break;
+      case 'inky': inky(c, pose, time); break;
+      case 'baron-balloon': baronBalloon(c, pose, time); break;
       default: fantail(c, false, pose, time);
-    }
-    c.scale(1 / u, 1 / u);
   }
+  c.restore();
+}
+
+/**
+ * Draws with a colour tint over the flyer's own shape (a see-through copy is drawn, then the colour is laid over only where
+ * it was drawn). False if there is no canvas to do it on (the flyer is then drawn plain).
+ */
+const tintCanvases = new Map<number, HTMLCanvasElement>();
+function tinted(c: Ctx, hex: string, size: number, draw: (c: Ctx) => void): boolean {
+  if (typeof document === 'undefined') return false;
+  const scale = typeof c.getTransform === 'function' ? Math.max(1, Math.hypot(c.getTransform().a, c.getTransform().b)) : 1;
+  const side = Math.max(8, Math.ceil(size * 1.7 * scale));
+  let off = tintCanvases.get(side);
+  if (!off) {
+    off = document.createElement('canvas');
+    off.width = side;
+    off.height = side;
+    tintCanvases.set(side, off);
+  }
+  const o = off.getContext('2d');
+  if (!o) return false;
+  o.setTransform(1, 0, 0, 1, 0, 0);
+  o.clearRect(0, 0, side, side);
+  o.save();
+  o.translate(side / 2, side / 2);
+  o.scale(scale, scale);
+  o.lineJoin = 'round';
+  o.lineCap = 'round';
+  draw(o);
+  o.restore();
+  o.globalCompositeOperation = 'source-atop';
+  o.globalAlpha = 0.5;
+  o.fillStyle = hex;
+  o.fillRect(0, 0, side, side);
+  o.globalAlpha = 1;
+  o.globalCompositeOperation = 'source-over';
+  c.drawImage(off, (-side / 2) / scale, (-side / 2) / scale, side / scale, side / scale);
+  return true;
+}
+
+/** A Workshop hat on top of the head (painted, or its emoji until it is painted). */
+function drawHat(c: Ctx, id: string, u: number): void {
+  const x = u * 0.2;
+  const y = -u * 0.82;
+  const img = picture(hatArt(id));
+  if (img) return blit(c, img, x, y, u * 0.95);
+  const emoji = HATS.find((h) => h.id === id)?.emoji;
+  if (emoji) emojiAt(c, emoji, x, y, u * 0.8);
+}
+
+/** A Workshop sticker, small on the body. */
+function drawSticker(c: Ctx, id: string, u: number): void {
+  const x = -u * 0.12;
+  const y = u * 0.3;
+  const img = picture(stickerArt(id));
+  if (img) return blit(c, img, x, y, u * 0.55);
+  const emoji = STICKERS.find((h) => h.id === id)?.emoji;
+  if (emoji) emojiAt(c, emoji, x, y, u * 0.45);
+}
+
+function emojiAt(c: Ctx, emoji: string, x: number, y: number, size: number): void {
+  c.save();
+  c.font = `${Math.max(8, Math.round(size))}px sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = '#000';
+  c.fillText(emoji, x, y);
+  c.restore();
+}
+
+/**
+ * Draws one flyer centred on (x, y), fitting a square `size` wide (the hit box). Facing right. Tilt the context before calling.
+ * Pose and time make it flap; `shiny` adds a gold edge and sparkles. A painted picture (art/art.ts) replaces the stand-in.
+ */
+export function drawFlyer(c: Ctx, flyerId: string, x: number, y: number, size: number, pose: FlyerPose, shiny: boolean, time: number, look?: Look): void {
+  c.save();
+  c.translate(x, y);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  const u = size / 2;
+  if (shiny) {
+    c.beginPath();
+    c.arc(0, 0, u * 1.15, 0, TAU);
+    c.fillStyle = 'rgba(255,214,64,0.28)';
+    c.fill();
+    c.lineWidth = Math.max(2, u * 0.12);
+    c.strokeStyle = '#ffd23f';
+    c.stroke();
+  }
+  const tint = look?.colour ? COLOURS.find((k) => k.id === look.colour)?.hex : undefined;
+  if (!tint || !tinted(c, tint, size, (cc) => flyerSprite(cc, flyerId, size, pose, time))) flyerSprite(c, flyerId, size, pose, time);
+  if (look?.sticker) drawSticker(c, look.sticker, u);
+  if (look?.hat) drawHat(c, look.hat, u);
   const ring = pose === 'dizzy' ? picture(extraArt('bump-stars')) : null;
   if (ring) {
     // the painted ring of stars, turning slowly above the head
@@ -3804,6 +4916,24 @@ function drawParticle(c: Ctx, id: string, x: number, y: number, r: number, k: nu
         c.fill();
         c.restore();
       }
+      break;
+    case 'star-dust':
+      // tiny twinkling stars in soft yellows and whites
+      star(c, 0, 0, r * 0.9, 4, 0.35);
+      paint(c, k > 0.5 ? '#fff6b0' : '#ffffff', '#e8c040', 1);
+      circ(c, r * 0.5, -r * 0.4, r * 0.18);
+      paint(c, 'rgba(255,255,255,0.8)');
+      break;
+    case 'jelly-beans':
+      // little bean shapes in sweet colours
+      ell(c, 0, 0, r * 0.8, r * 0.5, k * 3);
+      paint(c, ['#ff7ab8', '#ffe45e', '#8ee6c0', '#5ec8ff', '#ff9f4a'][Math.floor(k * 5) % 5], 'rgba(0,0,0,0.25)', 1);
+      ell(c, -r * 0.2, -r * 0.15, r * 0.2, r * 0.1, k * 3);
+      paint(c, 'rgba(255,255,255,0.55)');
+      break;
+    case 'thunder-bolts':
+      poly(c, [r * 0.3, -r, -r * 0.5, r * 0.1, -r * 0.05, r * 0.1, -r * 0.3, r, r * 0.55, -r * 0.2, r * 0.1, -r * 0.2]);
+      paint(c, k > 0.5 ? '#ffe14d' : '#fff6b0', '#7a5410', 1.5);
       break;
     case 'century-trail': {
       // a rainbow rung, like a ladder step

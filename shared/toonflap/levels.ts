@@ -10,7 +10,9 @@ import { MEDALS } from './medals';
 
 export type Feature = 'answer-gaps' | 'slide' | 'mixed-gaps' | 'ghosts' | 'gusts' | 'steam' | 'low-gravity' | 'underwater' | 'dark' | 'presents'
   // World 2, Toon Studios (docs/plans/toonflap-expansions/PLAN.md): one new flying thing a level.
-  | 'springs' | 'portals' | 'breathe' | 'fog' | 'flip' | 'spin' | 'updraft' | 'keys' | 'smash' | 'chase';
+  | 'springs' | 'portals' | 'breathe' | 'fog' | 'flip' | 'spin' | 'updraft' | 'keys' | 'smash' | 'chase'
+  // Expansion 2: a boss flies ahead (its throws push like ghosts); right answer gaps hit it.
+  | 'boss';
 
 export interface LevelDef {
   /** 1 to 10. */
@@ -42,6 +44,10 @@ export interface LevelDef {
   opensEarly?: string;
   /** World 2 (Toon Studios): the number pupils see (11 to 20). `n` stays the world/art number (12 to 21; 11 is Christmas Coast). */
   label?: number;
+  /** A boss flight (Expansion 2): opens once level `after` is finished; `name` is the boss. */
+  boss?: { after: string; name: string; look: string };
+  /** What a level's 'presents' are called and shown as (missing: presents). */
+  pickup?: { one: string; many: string; emoji: string };
 }
 
 export const LEVELS: readonly LevelDef[] = [
@@ -90,10 +96,31 @@ export const isWorld2 = (def: LevelDef): boolean => def.label !== undefined;
  */
 export const SEASONAL_LEVELS: readonly LevelDef[] = [
   { n: 11, id: 'xmas', name: 'Christmas Coast', world: 'a sunny Kiwi summer Christmas beach with red-flowering trees, candy canes and presents', seconds: 45, pace: 'slow', gap: 4.6, spacing: 2.4, checks: 2, answerWalls: 1, answerGaps: 2, wander: 1.8, features: ['answer-gaps', 'presents', 'ghosts'], newThing: 'Grab the presents: 3 presents make a revive potion! Grumpy Santa pushes you like the Spooky Manor ghosts. The arrows show which way.', months: [12, 1], opensEarly: '2026-11-26' },
+  // Expansion 2 (James, 17 Dec 2026): Easter in April, Matariki in June and July.
+  { n: 22, id: 'matariki', name: 'Matariki Sky', world: 'a clear winter night sky over the hills of Aotearoa, with the Matariki star cluster rising before dawn', seconds: 50, pace: 'slow', gap: 4.5, spacing: 2.3, checks: 2, answerWalls: 2, answerGaps: 2, wander: 1.8, features: ['answer-gaps', 'presents', 'dark'], newThing: 'Collect the glowing stars of Matariki: 3 stars make a revive potion! It is dark, but the gaps light up.', months: [6, 7], pickup: { one: 'star', many: 'stars', emoji: '⭐' } },
+  { n: 23, id: 'easter', name: 'Easter Egg Sky', world: 'a bright spring sky with chocolate egg towers, pastel bunting and bouncy flower meadows', seconds: 50, pace: 'slow', gap: 4.5, spacing: 2.3, checks: 2, answerWalls: 2, answerGaps: 2, wander: 1.9, features: ['answer-gaps', 'presents', 'springs'], newThing: 'Find the hidden eggs: 3 eggs make a revive potion! Springs bounce you up high.', months: [4], pickup: { one: 'egg', many: 'eggs', emoji: '🥚' } },
 ];
 
-/** Every level: the trail's 20, then the seasonal ones. */
-export const ALL_LEVELS: readonly LevelDef[] = [...LEVELS, ...LEVELS2, ...SEASONAL_LEVELS];
+/** Boss flights (Expansion 2): 3 right answer gaps beat the boss. Off the trail: they never open the next level. */
+export const BOSS_LEVELS: readonly LevelDef[] = [
+  { n: 24, id: 'boss-grumble', name: 'Grumble Cloud', world: 'a stormy cartoon sky over Donut Town', seconds: 55, pace: 'medium', gap: 4.3, spacing: 2.2, checks: 1, answerWalls: 5, answerGaps: 2, wander: 2.0, features: ['answer-gaps', 'ghosts', 'boss'], newThing: 'Grumble Cloud throws puffs that push you. Fly through 3 right answers to beat it!', boss: { after: 'donut', name: 'Grumble Cloud', look: 'a big grumpy grey rain cloud with bushy eyebrows' } },
+  { n: 25, id: 'boss-crow', name: 'Robo Crow', world: 'a neon night sky high above Robot City', seconds: 60, pace: 'medium-fast', gap: 4.0, spacing: 2.0, checks: 1, answerWalls: 5, answerGaps: 3, wander: 2.2, features: ['answer-gaps', 'ghosts', 'slide', 'boss'], newThing: 'Robo Crow throws bolts that push you, and its walls slide. 3 right answers beat it!', boss: { after: 'cosmic', name: 'Robo Crow', look: 'a clanky robot crow with a jet pack and one big glowing eye' } },
+  { n: 26, id: 'boss-ink', name: 'Ink Blob', world: 'a comic-book sky dripping with ink over Pop Art City', seconds: 60, pace: 'medium-fast', gap: 4.1, spacing: 2.0, checks: 1, answerWalls: 5, answerGaps: 3, wander: 2.2, features: ['answer-gaps', 'ghosts', 'fog', 'boss'], newThing: 'Ink Blob splats ink that pushes you, and hides walls in its fog. 3 right answers beat it!', boss: { after: 'popart', name: 'Ink Blob', look: 'a wobbly black ink blob with big googly eyes and a cheeky grin' } },
+  { n: 27, id: 'boss-baron', name: 'Big Balloon Baron', world: 'a sunset sky full of hot-air balloons over Saturday Showdown city', seconds: 65, pace: 'fast', gap: 3.9, spacing: 1.9, checks: 1, answerWalls: 5, answerGaps: 3, wander: 2.3, features: ['answer-gaps', 'ghosts', 'springs', 'boss'], newThing: 'The Baron drops balloons that push you. Bounce on springs and fly through 3 right answers to win!', boss: { after: 'showdown', name: 'Big Balloon Baron', look: 'a round moustached baron in a giant patchwork hot-air balloon' } },
+];
+
+/** Every level: the trail's 20, then the seasonal ones, then the bosses. */
+export const ALL_LEVELS: readonly LevelDef[] = [...LEVELS, ...LEVELS2, ...SEASONAL_LEVELS, ...BOSS_LEVELS];
+
+export const isBoss = (def: LevelDef): boolean => !!def.boss;
+/** What a level's pickups are called (presents unless it says). */
+export const pickupOf = (def: LevelDef): { one: string; many: string; emoji: string } => def.pickup ?? { one: 'present', many: 'presents', emoji: '🎁' };
+/** The months a seasonal level is open, in words ("December and January"). */
+export const seasonWords = (def: LevelDef): string => {
+  const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const m = (def.months ?? []).map((x) => names[x - 1]);
+  return m.length > 1 ? `${m.slice(0, -1).join(', ')} and ${m[m.length - 1]}` : (m[0] ?? '');
+};
 
 export const isSeasonal = (def: LevelDef): boolean => !!def.months;
 

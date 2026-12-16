@@ -112,7 +112,7 @@ for (const def of mod.ALL_LEVELS) {
 }
 
 if (WRITE_MEDALS) {
-  const body = Object.entries(medals).map(([id, m]) => `  ${id}: { gold: ${m.gold}, silver: ${m.silver}, goldPlain: ${m.goldPlain}, silverPlain: ${m.silverPlain} },`).join('\n');
+  const body = Object.entries(medals).map(([id, m]) => `  ${/^[a-z0-9]+$/.test(id) ? id : `'${id}'`}: { gold: ${m.gold}, silver: ${m.silver}, goldPlain: ${m.goldPlain}, silverPlain: ${m.silverPlain} },`).join('\n');
   writeFileSync('shared/toonflap/medals.ts', `/**
  * Medal times for each level, in seconds. Written by the sim: npm run toonflap:sim -- --write-medals
  * (scripts/toonflap-sim.mjs). Don't edit by hand.

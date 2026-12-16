@@ -93,6 +93,9 @@ export const UNLOCK_RUNS = { easy: 15, hard: 10 } as const;
 export const SEASONAL_UNLOCK_RUNS = 5;
 /** Pupils' rule for Christmas Coast (26 Nov 2026): this many presents make one revive potion (at most one a flight). */
 export const PRESENTS_PER_POTION = 3;
+/** Boss flights (Expansion 2): right answer gaps that beat a boss, and boss wins that unlock its flyer. */
+export const BOSS_HITS = 3;
+export const BOSS_FLYER_WINS = 5;
 /** Levels up to this one count as easy for unlocking. */
 export const EASY_LEVELS = 5;
 /** Revive potions (rare, about one a week; the sim checks): earned for this many checks right in a row (the run of right answers carries on between levels, since no level has 5 checks) or a first gold on a level. */

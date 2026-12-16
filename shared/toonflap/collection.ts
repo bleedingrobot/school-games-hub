@@ -5,8 +5,8 @@
  * The server works these out from saved runs (stage F.3, `my_toonflap()`); the preview's trial backend uses the same
  * functions, so both agree.
  */
-import { EASY_LEVELS, POTION_STREAK, POTIONS_MAX, PRESENTS_PER_POTION, SEASONAL_UNLOCK_RUNS, SKY_DASH_AFTER, UNLOCK_RUNS } from './config';
-import { inSeason, isSeasonal, isWorld2, levelById, LEVELS, LEVELS2, SEASONAL_LEVELS, TRAIL, trailPlace } from './levels';
+import { BOSS_FLYER_WINS, BOSS_HITS, EASY_LEVELS, POTION_STREAK, POTIONS_MAX, PRESENTS_PER_POTION, SEASONAL_UNLOCK_RUNS, SKY_DASH_AFTER, UNLOCK_RUNS } from './config';
+import { BOSS_LEVELS, inSeason, isBoss, isSeasonal, isWorld2, levelById, LEVELS, LEVELS2, SEASONAL_LEVELS, TRAIL, trailPlace } from './levels';
 import type { Medal } from './engine';
 
 export interface Flyer {
@@ -26,6 +26,8 @@ export interface Flyer {
   window?: { from: string; to: string };
   /** Drawn by the pupils themselves (their scanned drawing is the picture). */
   drawnByPupils?: boolean;
+  /** Unlocked by beating this boss flight `BOSS_FLYER_WINS` times. */
+  bossWins?: string;
 }
 
 export const FLYERS: readonly Flyer[] = [
@@ -60,6 +62,15 @@ export const FLYERS: readonly Flyer[] = [
   { id: 'brick-biplane', name: 'Brick Biplane', look: 'a toy-brick biplane with a little brick-figure pilot', level: 'bricks' },
   { id: 'super-toaster', name: 'Super Toaster', look: 'a flying toaster with a hero hamster in a cape', level: 'showdown' },
   { id: 'silver-screen', name: 'Silver Screen Star', look: 'a shining silver film-star fantail with a tiny clapperboard', level: null },
+  // Expansion 2 (17 Dec 2026): seasonal skies (5 finishes, or every star/egg in one flight) and a flyer for 5 wins on each boss.
+  { id: 'night-ruru', name: 'Night Ruru', look: 'a sleepy round ruru (morepork owl) with a little star on its chest', level: 'matariki' },
+  { id: 'star-kite', name: 'Star Kite', look: 'a bird-shaped kite glowing with starlight', level: null, allPresents: 'matariki' },
+  { id: 'bunny-copter', name: 'Bunny Copter', look: 'a bunny spinning its long ears like a helicopter', level: 'easter' },
+  { id: 'egg-pod', name: 'Golden Egg Pod', look: 'a shiny golden egg with a chick peeking out and little wings', level: null, allPresents: 'easter' },
+  { id: 'little-grumble', name: 'Little Grumble', look: 'a small grumpy grey rain cloud with bushy eyebrows', level: null, bossWins: 'boss-grumble' },
+  { id: 'robo-crow', name: 'Robo Crow Jr', look: 'a little clanky robot crow with a jet pack and one glowing eye', level: null, bossWins: 'boss-crow' },
+  { id: 'inky', name: 'Inky', look: 'a small wobbly ink blob with googly eyes and a cheeky grin', level: null, bossWins: 'boss-ink' },
+  { id: 'baron-balloon', name: 'Baron Balloon', look: 'a little patchwork hot-air balloon with a curly moustache', level: null, bossWins: 'boss-baron' },
 ];
 
 /** Is NZ day `today` (YYYY-MM-DD) inside a flyer's window? */
@@ -75,7 +86,9 @@ export type TrailRule =
   // World 2's own counts (17 Dec 2026).
   | { kind: 'levels2'; count: number }
   | { kind: 'checks2'; count: number }
-  | { kind: 'clean2'; count: number };
+  | { kind: 'clean2'; count: number }
+  // Expansion 2: different bosses beaten.
+  | { kind: 'bosses'; count: number };
 
 export interface Trail {
   id: string;
@@ -102,6 +115,10 @@ export const TRAILS: readonly Trail[] = [
   { id: 'pow-stars', name: 'Comic POW stars', rule: { kind: 'gold', level: 'popart' }, how: 'Gold on Pop Art City' },
   { id: 'pixel-blocks', name: 'Pixel blocks', rule: { kind: 'gold', level: 'pixel' }, how: 'Gold on Pixel Peaks' },
   { id: 'sprinkles', name: 'Candy sprinkles', rule: { kind: 'clean2', count: 15 }, how: '15 clean flights in World 2' },
+  // Expansion 2.
+  { id: 'star-dust', name: 'Star dust', rule: { kind: 'gold', level: 'matariki' }, how: 'Gold on Matariki Sky' },
+  { id: 'jelly-beans', name: 'Jelly beans', rule: { kind: 'gold', level: 'easter' }, how: 'Gold on Easter Egg Sky' },
+  { id: 'thunder-bolts', name: 'Thunder bolts', rule: { kind: 'bosses', count: 4 }, how: 'Beat all 4 bosses' },
 ];
 
 /** One level's record. */
@@ -115,6 +132,9 @@ export interface LevelRecord {
   allPresents?: number;
   /** Seasonal and World 2 levels: flights with no bumps. */
   clean?: number;
+  /** Boss flights: fights won, and won with no bumps. */
+  wins?: number;
+  cleanWins?: number;
 }
 
 /** What a pupil has done in Toon Flap: everything the unlocks are worked out from. */
@@ -147,11 +167,13 @@ export interface Progress {
   clean2?: number;
   bounces?: number;
   portals?: number;
+  /** Boss flights (Expansion 2), kept apart from the trail. */
+  bosses?: Record<string, LevelRecord>;
 }
 
 export const emptyProgress = (): Progress => ({ levels: {}, checksRight: 0, streak: 0, cleanFlights: 0, rightGaps: 0, potions: 0, potionsEarned: 0 });
 
-const record = (p: Progress, id: string): LevelRecord => p.levels[id] ?? p.world2?.[id] ?? p.seasonal?.[id] ?? { finishes: 0, best: null, bestPlain: null, medal: null };
+const record = (p: Progress, id: string): LevelRecord => p.levels[id] ?? p.world2?.[id] ?? p.seasonal?.[id] ?? p.bosses?.[id] ?? { finishes: 0, best: null, bestPlain: null, medal: null };
 /** A level's record (the trail's or a seasonal one). */
 export const levelRecord = record;
 export const levelsFinished = (p: Progress): number => LEVELS.filter((l) => record(p, l.id).finishes > 0).length;
@@ -159,6 +181,9 @@ export const golds = (p: Progress): number => LEVELS.filter((l) => record(p, l.i
 /** World 2's own: levels finished and golds. */
 export const levelsFinished2 = (p: Progress): number => LEVELS2.filter((l) => record(p, l.id).finishes > 0).length;
 export const golds2 = (p: Progress): number => LEVELS2.filter((l) => record(p, l.id).medal === 'gold').length;
+/** Different bosses beaten, and beaten with no bumps. */
+export const bossesBeaten = (p: Progress): number => BOSS_LEVELS.filter((l) => (record(p, l.id).wins ?? 0) > 0).length;
+export const bossesClean = (p: Progress): number => BOSS_LEVELS.filter((l) => (record(p, l.id).cleanWins ?? 0) > 0).length;
 
 /**
  * How far along the trail is open: a place 1 to 20 (World 2's levels are places 11 to 20, their `n` is 12 to 21). Early
@@ -179,6 +204,9 @@ export function levelOpen(p: Progress, n: number, today: string): boolean {
   // A seasonal level: open in its months to anyone who has finished Toon Garden (so the guided first go comes first).
   const seasonal = SEASONAL_LEVELS.find((l) => l.n === n);
   if (seasonal) return inSeason(seasonal, today) && record(p, LEVELS[0].id).finishes > 0;
+  // A boss flight: open once the level before it is finished.
+  const boss = BOSS_LEVELS.find((l) => l.n === n);
+  if (boss) return record(p, boss.boss!.after).finishes > 0;
   const place = trailPlace(n);
   if (place === 0) return false;
   const opened = openedLevel(p);
@@ -212,6 +240,7 @@ export function flyersUnlocked(p: Progress, today?: string): string[] {
     if (f.id === 'rainbow') return golds(p) === LEVELS.length;
     if (f.id === 'silver-screen') return golds2(p) === LEVELS2.length;
     if (f.allPresents) return (record(p, f.allPresents).allPresents ?? 0) > 0;
+    if (f.bossWins) return (record(p, f.bossWins).wins ?? 0) >= BOSS_FLYER_WINS;
     return f.level !== null && finishesToUnlock(p, f.level) === 0;
   }).map((f) => f.id);
 }
@@ -229,6 +258,7 @@ export function trailEarned(p: Progress, t: Trail): boolean {
   if (r.kind === 'levels2') return levelsFinished2(p) >= r.count;
   if (r.kind === 'checks2') return (p.checks2 ?? 0) >= r.count;
   if (r.kind === 'clean2') return (p.clean2 ?? 0) >= r.count;
+  if (r.kind === 'bosses') return bossesBeaten(p) >= r.count;
   return golds(p) === LEVELS.length;
 }
 export const trailsUnlocked = (p: Progress): string[] => TRAILS.filter((t) => trailEarned(p, t)).map((t) => t.id);
@@ -250,6 +280,8 @@ export interface RunSummary {
   /** World 2: spring bounces and portals flown through. */
   bounces?: number;
   portals?: number;
+  /** Boss flights: hits on the boss (right answer gaps). */
+  hits?: number;
 }
 
 export interface Unlocks {
@@ -265,6 +297,8 @@ export interface Unlocks {
   newLevel: boolean;
   /** This run would have opened the next level, but one already opened today. */
   levelTomorrow: boolean;
+  /** Boss flights: hits, and whether the boss was beaten (first: for the first time). */
+  boss?: { hits: number; win: boolean; first: boolean };
 }
 
 const MEDAL_RANK: Record<Medal, number> = { bronze: 1, silver: 2, gold: 3 };
@@ -278,7 +312,8 @@ export function addRun(before: Progress, run: RunSummary, today: string): { prog
   const def = levelById(run.level);
   const seasonal = !!def && isSeasonal(def);
   const world2 = !!def && isWorld2(def);
-  const n = seasonal ? 0 : trailPlace(def?.n ?? 1); // its place on the trail; a seasonal level never opens the next one
+  const boss = !!def && isBoss(def);
+  const n = seasonal || boss ? 0 : trailPlace(def?.n ?? 1); // its place on the trail; a seasonal level never opens the next one
   let opened = openedLevel(before);
   let openedDay = before.openedDay ?? null;
   // A level that was waiting for a new day opens as it is first flown.
@@ -310,6 +345,9 @@ export function addRun(before: Progress, run: RunSummary, today: string): { prog
   if (seasonal) {
     const all = (run.presentsOf ?? 0) > 0 && run.presents === run.presentsOf;
     p.seasonal = { ...before.seasonal, [run.level]: { ...rec, allPresents: (was.allPresents ?? 0) + (all ? 1 : 0), clean: (was.clean ?? 0) + (run.bumps === 0 ? 1 : 0) } };
+  } else if (boss) {
+    const win = (run.hits ?? 0) >= BOSS_HITS;
+    p.bosses = { ...before.bosses, [run.level]: { ...rec, wins: (was.wins ?? 0) + (win ? 1 : 0), cleanWins: (was.cleanWins ?? 0) + (win && run.bumps === 0 ? 1 : 0) } };
   } else if (world2) {
     p.world2 = { ...before.world2, [run.level]: { ...rec, clean: (was.clean ?? 0) + (run.bumps === 0 ? 1 : 0) } };
     p.checks2 = (before.checks2 ?? 0) + run.checks.filter(Boolean).length;
@@ -368,6 +406,7 @@ export function addRun(before: Progress, run: RunSummary, today: string): { prog
       newBest,
       newLevel,
       levelTomorrow,
+      ...(boss ? { boss: { hits: run.hits ?? 0, win: (run.hits ?? 0) >= BOSS_HITS, first: (run.hits ?? 0) >= BOSS_HITS && (was.wins ?? 0) === 0 } } : {}),
     },
   };
 }

@@ -8,7 +8,7 @@
  * - **Bella** (scripts/voice-clips.py toonflap) says only the fixed lines in `allVoiceLines()`. Maths questions and lines
  *   with changing numbers are never read aloud: `voiceLine()` gives null for anything not on the list.
  */
-import { LEVELS, SEASONAL_LEVELS, TRAIL } from '../../../shared/toonflap/levels';
+import { BOSS_LEVELS, LEVELS, SEASONAL_LEVELS, TRAIL } from '../../../shared/toonflap/levels';
 import { seasonalLine } from '../../../shared/toonflap/collection';
 import { DASH_DEF } from '../../../shared/toonflap/dash';
 import type { Medal } from '../../../shared/toonflap/engine';
@@ -60,7 +60,15 @@ export const RESULT_LINES = {
   newLevel: 'A new level is open!',
   tomorrow: 'Well done! The next level opens tomorrow. One new level opens each day.',
   allPresents: 'Every present! Merry Christmas!',
+  // Expansion 2: the seasonal skies' pickups (stars, eggs) and boss flights. Said in general, since each boss's name is on screen.
+  allFound: 'Every one! Well done!',
+  bossWin: 'You beat the boss!',
+  bossLoss: 'The boss got away! Try again.',
 } as const;
+
+/** On screen after a boss flight (the voice says the general lines above). */
+export const bossWinText = (name: string): string => `You beat ${name}!`;
+export const bossLossText = (name: string, hits: number, needed: number): string => `${hits} of ${needed} hits. ${name} got away! Try again.`;
 
 /** Sky Dash's fixed lines (stage F.7). Walls flown past change, so they are never said. */
 export const DASH_LINES = {
@@ -92,7 +100,7 @@ export function allVoiceLines(): string[] {
     ...Object.values(GUIDE),
     ...Object.values(SHORT),
     ...[...TRAIL, ...SEASONAL_LEVELS].map((l) => l.name),
-    ...[...TRAIL, ...SEASONAL_LEVELS].map((l) => l.newThing),
+    ...[...TRAIL, ...SEASONAL_LEVELS, ...BOSS_LEVELS].map((l) => l.newThing),
     ...Object.values(MEDAL_LINE),
     ...Object.values(RESULT_LINES),
     ...nextStepLines(),

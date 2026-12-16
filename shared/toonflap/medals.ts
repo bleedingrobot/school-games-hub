@@ -26,4 +26,10 @@ export const MEDALS: Readonly<Record<string, LevelMedals>> = {
   bricks: { gold: 51, silver: 62, goldPlain: 75, silverPlain: 83 },
   showdown: { gold: 60, silver: 70, goldPlain: 80, silverPlain: 88 },
   xmas: { gold: 38, silver: 49, goldPlain: 46, silverPlain: 55 },
+  matariki: { gold: 41, silver: 52, goldPlain: 51, silverPlain: 60 },
+  easter: { gold: 41, silver: 52, goldPlain: 51, silverPlain: 60 },
+  'boss-grumble': { gold: 42, silver: 53, goldPlain: 55, silverPlain: 64 },
+  'boss-crow': { gold: 48, silver: 59, goldPlain: 61, silverPlain: 70 },
+  'boss-ink': { gold: 48, silver: 59, goldPlain: 61, silverPlain: 70 },
+  'boss-baron': { gold: 52, silver: 63, goldPlain: 65, silverPlain: 74 },
 };

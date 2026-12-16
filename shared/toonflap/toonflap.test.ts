@@ -183,7 +183,7 @@ describe('Toon Flap rules', () => {
 });
 
 describe('Christmas Coast (seasonal)', () => {
-  it('opens only in December and January after Toon Garden, grabs presents, and keeps its record apart', async () => {
+  it('opens only in December and January after Toon Garden, grabs presents, and keeps its record apart (and Expansion 2: skies, bosses, workshop, cup)', async () => {
     const { SEASONAL_LEVELS, inSeason } = await import('./levels');
     const { levelRecord, nextStep, trailsUnlocked, golds } = await import('./collection');
     const xmas = SEASONAL_LEVELS[0];
@@ -220,6 +220,35 @@ describe('Christmas Coast (seasonal)', () => {
     for (let i = 0; i < 4; i++) q = addRun(q, run('xmas'), '2026-12-07').progress;
     expect(flyersUnlocked(q)).toContain('surf-sleigh');
     expect(finishesToUnlock(q, 'xmas')).toBe(0);
+
+    // Expansion 2: Matariki Sky (June, July) and Easter Egg Sky (April) work the same way, with stars and eggs.
+    const { cupLevels, cupNow } = await import('./cup');
+    const { lookAllowed, flyersDressed } = await import('./workshop');
+    const matariki = levelById('matariki')!;
+    expect([inSeason(matariki, '2027-06-01'), inSeason(matariki, '2027-07-31'), inSeason(matariki, '2027-08-01'), inSeason(levelById('easter')!, '2027-04-10')]).toEqual([true, true, false, true]);
+    expect(buildCourse(matariki).presents.length).toBeGreaterThan(5);
+    const stars = addRun(q, run('matariki', { presents: 9, presentsOf: 9 }), '2027-06-02').progress;
+    expect(flyersUnlocked(stars)).toContain('star-kite');
+    // Bosses: open after their level; 3 right answer gaps win; 5 wins unlock the boss's flyer; never open a level.
+    expect(levelOpen(q, levelById('boss-grumble')!.n, '2027-06-02')).toBe(false);
+    let b: Progress = { ...q, levels: { ...q.levels, donut: { finishes: 1, best: 50, bestPlain: null, medal: 'bronze' as const } } };
+    expect(levelOpen(b, levelById('boss-grumble')!.n, '2027-06-02')).toBe(true);
+    const lost = addRun(b, run('boss-grumble', { hits: 2 }), '2027-06-02');
+    expect(lost.unlocks.boss).toEqual({ hits: 2, win: false, first: false });
+    expect(lost.progress.opened).toBe(b.opened);
+    const won = addRun(lost.progress, run('boss-grumble', { hits: 3 }), '2027-06-02');
+    expect(won.unlocks.boss).toEqual({ hits: 3, win: true, first: true });
+    b = won.progress;
+    for (let i = 0; i < 4; i++) b = addRun(b, run('boss-grumble', { hits: 4 }), '2027-06-03').progress;
+    expect([levelRecord(b, 'boss-grumble').wins, levelRecord(b, 'boss-grumble').cleanWins, flyersUnlocked(b).includes('little-grumble')]).toEqual([5, 5, true]);
+    // Workshop: only unlocked things; the Cup: the same 3 of World 1's first 5 for a whole week, shut from Friday 3 pm.
+    expect([lookAllowed(b, { colour: 'red', hat: 'helmet', sticker: 'cloud' }), lookAllowed(emptyProgress(), { hat: 'helmet' }), lookAllowed(b, { hat: 'party', size: 2 })]).toEqual([true, false, false]);
+    expect(flyersDressed({ fantail: { hat: 'cap' }, 'puppy-plane': {} })).toBe(1);
+    const mon = cupNow(new Date('2027-03-01T00:00:00Z')); // Monday 1 pm NZ
+    expect(mon).toEqual({ week: '2027-03-01', open: true });
+    expect(cupNow(new Date('2027-03-05T02:30:00Z'))).toEqual({ week: '2027-03-01', open: false }); // Friday 3.30 pm NZ
+    expect(cupLevels(mon.week)).toHaveLength(3);
+    expect(cupLevels(mon.week)).toEqual(cupLevels('2027-03-01'));
   });
 
   it('pupils\' rules: 3 presents make a potion (one a flight), the Elf Snow Globe flies 1 to 26 December, Santa pushes', async () => {

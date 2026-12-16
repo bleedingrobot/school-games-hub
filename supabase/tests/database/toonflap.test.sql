@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh toonflap, then scripts/scratch-test.sh toonflap supabase/tests/database/toonflap.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(44);
+select plan(52);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -107,6 +107,37 @@ select is((select count(*)::integer from public.trophies where player = pg_temp.
 select public.game_progress_changed(pg_temp.id('0a'), 'toonflap');
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'toonflap-springs'), 'Spring Loaded after 100 bounces');
 select ok(not exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'toonflap-portals'), '... but not Portal Hopper with 3 portals');
+
+
+-- ---- Expansion 2, Showdowns (20261217122302): bosses, the Workshop, seasonal skies and the Weekly Cup ----
+update public.toonflap_progress set progress = progress || jsonb_build_object(
+  'bosses', jsonb_build_object('boss-grumble', jsonb_build_object('finishes', 6, 'best', 50, 'bestPlain', null, 'medal', 'silver', 'wins', 5, 'cleanWins', 1)),
+  'seasonal', jsonb_build_object('matariki', jsonb_build_object('finishes', 1, 'best', 50, 'bestPlain', null, 'medal', 'bronze', 'allPresents', 1))),
+  picks = picks || '{"looks": {"fantail": {"hat": "cap"}, "puppy-plane": {"colour": "red"}, "jet-bot": {}}}'::jsonb
+where player = pg_temp.id('0a');
+select ok(public.toonflap_counts(pg_temp.id('0a')) @>
+  '{"toonflap_bosses": 1, "toonflap_bosses_clean": 1, "toonflap_boss_wins": 5, "toonflap_boss_flyers": 1, "toonflap_dressed": 2, "toonflap_matariki_all": 1, "toonflap_easter_all": 0, "toonflap_cup_weeks": 0}'::jsonb,
+  'Expansion 2 counts: bosses, dressed flyers (an empty look doesn''t count) and Matariki stars');
+select is((select max(season) from public.trophies where player = pg_temp.id('0a') and trophy = 'toonflap-boss-belt'), 1, 'one boss beaten: the Boss Belt''s bronze step');
+
+insert into public.class_members (class_id, student_id) values
+  (current_setting('test.cls')::uuid, pg_temp.id('0a')), (current_setting('test.cls')::uuid, pg_temp.id('0b')) on conflict do nothing;
+select pg_temp.act_as_server();
+select public.toonflap_cup_save(pg_temp.id('0a'), '2026-11-30', l, 40) from unnest(array['garden', 'mesa', 'reef']) l;
+select public.toonflap_cup_save(pg_temp.id('0a'), '2026-11-30', 'garden', 30);
+select public.toonflap_cup_save(pg_temp.id('0a'), '2026-11-30', 'garden', 35);
+select public.toonflap_cup_save(pg_temp.id('0b'), '2026-11-30', l, 45) from unnest(array['garden', 'mesa', 'reef']) l;
+select is(public.toonflap_cup_board(pg_temp.id('0a'), '2026-11-30', array['garden', 'mesa', 'reef']) -> 'mine' -> 'total', '110.0'::jsonb, 'the Cup keeps each level''s best time and adds them up');
+select is(jsonb_array_length(public.toonflap_cup_board(pg_temp.id('0a'), '2026-11-30', array['garden', 'mesa', 'reef']) -> 'rows'), 2, '... and the class board has both pupils who flew all 3');
+select public.toonflap_cup_awards('2026-11-30', array['garden', 'mesa', 'reef']);
+select public.toonflap_cup_awards('2026-11-30', array['garden', 'mesa', 'reef']);
+select is((select array_agg(place order by place) from public.toonflap_cup_medals where week = '2026-11-30'), array[1, 2], 'a closed week gives each class''s top 3 a Cup medal, once');
+select is((select count(*)::integer from public.trophies where player = pg_temp.id('0a') and trophy = 'toonflap-cup'), 3, '... first place: all 3 Toon Cup steps');
+select is((select count(*)::integer from public.trophies where player = pg_temp.id('0b') and trophy = 'toonflap-cup'), 2, '... second place: bronze and silver');
+select pg_temp.reset();
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
+select throws_ok($$ select public.toonflap_cup_save(auth.uid(), '2026-11-30', 'garden', 1) $$, '42501', null, 'a pupil cannot save a Cup time themselves');
+select pg_temp.reset();
 
 select * from finish();
 rollback;

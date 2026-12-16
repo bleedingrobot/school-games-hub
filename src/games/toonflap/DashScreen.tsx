@@ -220,7 +220,7 @@ export function DashScreen({ backend, start, progress, picks, today, onFinished,
       stepTrail(g.particles, s.x, s.y, dt, s.mode === 'fly' && !g.paused);
       const pose: FlyerPose = g.dizzy > 0 ? 'dizzy' : s.mode === 'hover' && s.hover === 'perch' ? 'perched' : g.flapAnim > 0 ? 'up' : 'glide';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawScene(ctx, { course, state: s, w, h, time: g.time, reduced, shake: reduced ? 0 : g.shake * 24, flyer: flyerId, shiny, trail: picks.trail, particles: g.particles, pose, labels: null, ghostPath: false, ...(festive ? { world: 11, beat: b.pulse } : {}) });
+      drawScene(ctx, { course, state: s, w, h, time: g.time, reduced, shake: reduced ? 0 : g.shake * 24, flyer: flyerId, shiny, trail: picks.trail, particles: g.particles, pose, labels: null, ghostPath: false, look: picks.looks?.[flyerId], ...(festive ? { world: 11, beat: b.pulse } : {}) });
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);

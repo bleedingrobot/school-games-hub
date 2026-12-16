@@ -8,7 +8,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, START_X, STEPS_PER_SECOND } from '../../../shared/toonflap/config';
 import { encodeFlaps, newRun, presentsGot, stepRun, type RunState, type StepEvent } from '../../../shared/toonflap/engine';
-import { buildCourse, levelById, LEVELS, type Course } from '../../../shared/toonflap/levels';
+import { BOSS_HITS } from '../../../shared/toonflap/config';
+import { buildCourse, isBoss, levelById, LEVELS, pickupOf, type Course } from '../../../shared/toonflap/levels';
 import type { Progress } from '../../../shared/toonflap/collection';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
@@ -34,6 +35,8 @@ export function advance(course: Course, state: RunState, flapQueued: boolean, fl
   if (flap) flaps.push(state.t);
   return stepRun(course, state, flap);
 }
+
+const cap = (w: string): string => w.charAt(0).toUpperCase() + w.slice(1);
 
 const shown = (q: PublicQuestion): ShownQuestion => ({ id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels, maxLength: q.maxLength, input: q.input, figure: q.figure });
 
@@ -68,6 +71,9 @@ interface Game {
   asked: Set<number>;
   rightGaps: number;
   smashed: Map<number, number>;
+  /** Boss flights: hits on the boss, and the `time` of the last one. */
+  hits: number;
+  hurtAt: number;
 }
 
 interface Hud {
@@ -77,8 +83,10 @@ interface Hud {
   hover: RunState['hover'] | null;
   sign: number | null;
   potionUsed: boolean;
-  /** Presents grabbed so far. */
+  /** Presents (or stars, or eggs) grabbed so far. */
   gifts: number;
+  /** Boss flights: hits on the boss so far. */
+  hits: number;
 }
 
 export function PlayScreen({ backend, start, progress, picks, onFinished, onLeave, guide = false, tip = false, talk = () => undefined, onSkipGuide }: {
@@ -108,9 +116,9 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const G = useRef<Game | null>(null);
   if (G.current === null) {
-    G.current = { state: newRun(course), flaps: [], queued: false, paused: null, before: null, rightChecks: 0, potionUsed: false, shake: 0, dizzy: 0, flapAnim: 0, whoosh: 0, time: 0, seen: new Set(), bumpTold: false, pathTold: false, signTold: false, particles: [], finishing: false, asked: new Set(), rightGaps: 0, smashed: new Map() };
+    G.current = { state: newRun(course), flaps: [], queued: false, paused: null, before: null, rightChecks: 0, potionUsed: false, shake: 0, dizzy: 0, flapAnim: 0, whoosh: 0, time: 0, seen: new Set(), bumpTold: false, pathTold: false, signTold: false, particles: [], finishing: false, asked: new Set(), rightGaps: 0, smashed: new Map(), hits: 0, hurtAt: -99 };
   }
-  const [hud, setHud] = useState<Hud>({ tenths: 0, bumps: 0, perches: 0, hover: 'start', sign: null, potionUsed: false, gifts: 0 });
+  const [hud, setHud] = useState<Hud>({ tenths: 0, bumps: 0, perches: 0, hover: 'start', sign: null, potionUsed: false, gifts: 0, hits: 0 });
   const [card, setCard] = useState<number | null>(null);
   const [reading, setReading] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -123,6 +131,7 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
   const talkRef = useRef(talk);
   talkRef.current = talk;
 
+  const pick = pickupOf(def);
   const flyerId = picks.flyer;
   const shiny = isShiny(progress, FLYERS.find((f) => f.id === flyerId) ?? FLYERS[0]);
   const labels = useMemo(() => (start.maths ? start.signs.map((s) => s.labels) : null), [start]);
@@ -212,6 +221,15 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
     if (guide) say(GUIDE.start);
     else if (tip) say(def.newThing);
 
+    const boss = isBoss(def);
+    const hitBoss = () => {
+      g.hits++;
+      g.hurtAt = g.time;
+      g.shake = Math.max(g.shake, 0.3);
+      play('boom');
+      setAnnounce(g.hits >= BOSS_HITS ? `Hit! ${def.boss?.name} is beaten.` : `Hit! ${g.hits} of ${BOSS_HITS}.`);
+    };
+
     const onEvent = (ev: StepEvent) => {
       const s = g.state;
       if (ev === 'bump') {
@@ -237,12 +255,15 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
         // Ask the server straight away whether it was the right gap (World 2 needs it: smash walls, the storm cloud).
         const i = s.picks.findIndex((p, k) => p !== null && !g.asked.has(k));
         const pick = i >= 0 ? s.picks[i] : null;
+        // A boss flight with the maths off: every gap flown through is a hit (the server counts it the same way).
+        if (boss && !start.maths && i >= 0) hitBoss();
         if (i >= 0 && pick !== null && start.maths) {
           g.asked.add(i);
           const wall = course.signs[i]?.wall;
           void backend.gap(start.seed, i, pick).then((right) => {
             if (!right) return;
             g.rightGaps++;
+            if (boss) hitBoss();
             if (course.def.features.includes('smash') && wall !== undefined) {
               g.smashed.set(wall, g.time);
               g.shake = Math.max(g.shake, 0.25);
@@ -327,7 +348,7 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
       const tenths = Math.max(0, Math.floor(steps / (STEPS_PER_SECOND / 10)));
       const hover = s.mode === 'hover' ? s.hover : null;
       const gifts = presentsGot(s);
-      setHud((o) => (o.tenths === tenths && o.bumps === s.bumps && o.perches === s.perches && o.hover === hover && o.sign === sign && o.potionUsed === g.potionUsed && o.gifts === gifts ? o : { tenths, bumps: s.bumps, perches: s.perches, hover, sign, potionUsed: g.potionUsed, gifts }));
+      setHud((o) => (o.tenths === tenths && o.bumps === s.bumps && o.perches === s.perches && o.hover === hover && o.sign === sign && o.potionUsed === g.potionUsed && o.gifts === gifts && o.hits === g.hits ? o : { tenths, bumps: s.bumps, perches: s.perches, hover, sign, potionUsed: g.potionUsed, gifts, hits: g.hits }));
       if (barRef.current) barRef.current.style.width = `${Math.max(0, Math.min(1, (s.x - START_X) / (course.nestX - START_X))) * 100}%`;
 
       stepTrail(g.particles, s.x, s.y, dt, s.mode === 'fly' && !g.paused);
@@ -335,7 +356,7 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Saturday Showdown's storm cloud: closer with every bump, blown back by every right answer.
       const chase = Math.max(0, Math.min(1, 0.15 + s.bumps * 0.18 - (g.rightChecks + g.rightGaps) * 0.12));
-      drawScene(ctx, { course, state: s, w, h, time: g.time, reduced, shake: reduced ? 0 : g.shake * 24, flyer: flyerId, shiny, trail: picks.trail, particles: g.particles, pose, labels, ghostPath: def.n === 1 && helpRef.current, chase, smashed: g.smashed });
+      drawScene(ctx, { course, state: s, w, h, time: g.time, reduced, shake: reduced ? 0 : g.shake * 24, flyer: flyerId, shiny, trail: picks.trail, particles: g.particles, pose, labels, ghostPath: def.n === 1 && helpRef.current, chase, smashed: g.smashed, bossHits: g.hits, bossHurt: g.time - g.hurtAt, look: picks.looks?.[flyerId] });
       if (g.whoosh > 0 && !reduced) {
         // a few speed lines behind the bird: the pick was made, the results will say how it went
         ctx.strokeStyle = `rgba(255,255,255,${g.whoosh})`;
@@ -404,7 +425,12 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
           <div className="tf-hud__left">
             <span className="tf-time" aria-label={`Time ${sec} seconds`}>{sec}<small> s</small></span>
             <span className="tf-chip">Bumps {bumpsLeft}</span>
-            {course.presents.length > 0 && <span className="tf-chip tf-chip--gifts" aria-label={`Presents ${hud.gifts} of ${course.presents.length}`}>🎁 {hud.gifts}/{course.presents.length}</span>}
+            {isBoss(def) && (
+              <span className={`tf-chip tf-chip--boss${hud.hits >= BOSS_HITS ? ' tf-chip--boss-won' : ''}`} aria-label={`${def.boss?.name}: ${hud.hits} of ${BOSS_HITS} hits`}>
+                <strong>{def.boss?.name}</strong> 💥 {hud.hits}/{BOSS_HITS}
+              </span>
+            )}
+            {course.presents.length > 0 && <span className="tf-chip tf-chip--gifts" aria-label={`${cap(pick.many)} ${hud.gifts} of ${course.presents.length}`}>{pick.emoji} {hud.gifts}/{course.presents.length}</span>}
             {start.gentle && <span className="tf-chip" title="Gentle wings">🪶</span>}
           </div>
           <div className="tf-hud__right">

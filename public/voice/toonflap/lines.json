@@ -128,6 +128,14 @@
   "text": "Christmas Coast"
  },
  {
+  "slug": "matariki-sky",
+  "text": "Matariki Sky"
+ },
+ {
+  "slug": "easter-egg-sky",
+  "text": "Easter Egg Sky"
+ },
+ {
   "slug": "tap-to-flap-each-tap-lifts-you-up",
   "text": "Tap to flap. Each tap lifts you up."
  },
@@ -212,6 +220,30 @@
   "text": "Grab the presents: 3 presents make a revive potion! Grumpy Santa pushes you like the Spooky Manor ghosts. The arrows show which way."
  },
  {
+  "slug": "collect-the-glowing-stars-of-matariki-3-stars-make-a-revive-potion-it-is-dark-but-the-gaps-light-up",
+  "text": "Collect the glowing stars of Matariki: 3 stars make a revive potion! It is dark, but the gaps light up."
+ },
+ {
+  "slug": "find-the-hidden-eggs-3-eggs-make-a-revive-potion-springs-bounce-you-up-high",
+  "text": "Find the hidden eggs: 3 eggs make a revive potion! Springs bounce you up high."
+ },
+ {
+  "slug": "grumble-cloud-throws-puffs-that-push-you-fly-through-3-right-answers-to-beat-it",
+  "text": "Grumble Cloud throws puffs that push you. Fly through 3 right answers to beat it!"
+ },
+ {
+  "slug": "robo-crow-throws-bolts-that-push-you-and-its-walls-slide-3-right-answers-beat-it",
+  "text": "Robo Crow throws bolts that push you, and its walls slide. 3 right answers beat it!"
+ },
+ {
+  "slug": "ink-blob-splats-ink-that-pushes-you-and-hides-walls-in-its-fog-3-right-answers-beat-it",
+  "text": "Ink Blob splats ink that pushes you, and hides walls in its fog. 3 right answers beat it!"
+ },
+ {
+  "slug": "the-baron-drops-balloons-that-push-you-bounce-on-springs-and-fly-through-3-right-answers-to-win",
+  "text": "The Baron drops balloons that push you. Bounce on springs and fly through 3 right answers to win!"
+ },
+ {
   "slug": "gold-medal",
   "text": "Gold medal!"
  },
@@ -258,6 +290,18 @@
  {
   "slug": "every-present-merry-christmas",
   "text": "Every present! Merry Christmas!"
+ },
+ {
+  "slug": "every-one-well-done",
+  "text": "Every one! Well done!"
+ },
+ {
+  "slug": "you-beat-the-boss",
+  "text": "You beat the boss!"
+ },
+ {
+  "slug": "the-boss-got-away-try-again",
+  "text": "The boss got away! Try again."
  },
  {
   "slug": "tap-toon-garden-to-start",
@@ -430,6 +474,14 @@
  {
   "slug": "christmas-coast-is-here-a-special-level-for-a-little-while",
   "text": "Christmas Coast is here! A special level for a little while."
+ },
+ {
+  "slug": "matariki-sky-is-here-a-special-level-for-a-little-while",
+  "text": "Matariki Sky is here! A special level for a little while."
+ },
+ {
+  "slug": "easter-egg-sky-is-here-a-special-level-for-a-little-while",
+  "text": "Easter Egg Sky is here! A special level for a little while."
  },
  {
   "slug": "sky-dash",
