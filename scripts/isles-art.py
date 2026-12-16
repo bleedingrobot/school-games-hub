@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-COMFY = 'http://100.97.96.115:8188'
+COMFY = __import__('os').environ.get('COMFY', 'http://100.97.96.115:8188')  # on the gaming PC itself: COMFY=http://127.0.0.1:8188
 
 STYLE = 'Lush hand-painted anime background art in gouache and watercolour, soft fluffy clouds, warm nostalgic sunlight, gentle detailed scenery. '
 # The same look for pieces that are cut out, without the clouds and scenery the background wording paints behind them.
