@@ -4,7 +4,9 @@
  * the rest of the game. On a phone or a short window the gauge becomes a strip of stones you swipe sideways.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ASTEROIDS, BEDS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, LAST_LEVEL, LEVELS, isAsteroid, isBed, isCavern, levelSpec, type LevelSpec } from '../../../shared/diamond/config';
+import { ASTEROIDS, BEDS, BOSSES, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, LAST_LEVEL, LEVELS, isAsteroid, isBed, isBoss, isCavern, levelSpec, type LevelSpec } from '../../../shared/diamond/config';
+import { bossOpen, bossesOpen } from '../../../shared/diamond/progress';
+import { drawBossFace } from './art/boss';
 import { spaceGoalWords } from '../../../shared/diamond/space';
 import { drawAsteroidSign } from './art/space';
 import { bedGoalWords } from '../../../shared/diamond/fossils';
@@ -14,7 +16,7 @@ import { artLevel, caveTint, monsterUrl } from './art/monsters';
 import type { NextStep } from '../../../shared/diamond/nextStep';
 import { drawGem, drawNugget } from './art/draw';
 import { drawBoneShape } from './art/fossils';
-import { levelName, levelNumber } from './levelNames';
+import { levelName, levelNumber, playWords } from './levelNames';
 import { paintFile } from './art/paint';
 import { drawRig, type Worn } from './art/items';
 import { drawWornJewel } from './art/jewels';
@@ -29,6 +31,8 @@ import { drawPet, drawPetEgg } from './art/pets';
 
 /** The colour of each level's chamber wall, from the topsoil down to the diamond heart. */
 const CHAMBER = ['#7d4f25', '#b86236', '#7f7665', '#232b45', '#33254c', '#1b344c', '#7c6d57', '#52332d', '#331512', '#24163d'];
+/** A boss lair's colour, behind its own painting. */
+const LAIR = '#1a0906';
 
 /** A layer of the depth gauge: a strip from the middle of that level's own painting, or its colour until there is one. */
 function layerLook(level: number): string {
@@ -36,11 +40,17 @@ function layerLook(level: number): string {
   const painted = paintFile('levels', `${n}-800`);
   const tint = caveTint(level);
   const wash = tint ? `linear-gradient(${tint}, ${tint}), ` : '';
-  return painted ? `${wash}linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(${painted}) center 60% / cover, ${CHAMBER[n - 1]}` : `${wash}${CHAMBER[n - 1]}`;
+  return painted ? `${wash}linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(${painted}) center 60% / cover, ${(CHAMBER[n - 1] ?? LAIR)}` : `${wash}${(CHAMBER[n - 1] ?? LAIR)}`;
 }
 
 /** Where a pupil stands on one level or cavern. */
 export function levelState(player: Player, now: Date, unlimited: boolean, n: number, double = false) {
+  if (isBoss(n)) {
+    // A boss fight: open for good once its part's last level was passed, never limited; "passed" once beaten.
+    const b = levelSpec(n).boss!;
+    const open = bossOpen(player, b.id);
+    return { passed: open && (player.lifetime.bosses?.[b.id]?.wins ?? 0) > 0, isNext: open, nextOpen: open, stars: 0 };
+  }
   if (isAsteroid(n)) {
     const open = asteroidsOpen(player, now, unlimited, double);
     const deepest = FIRST_ASTEROID - 1 + (player.rocks?.deepest ?? 0);
@@ -69,8 +79,10 @@ const caveMonster = (spec: LevelSpec) => {
 const bedSign = (c: CanvasRenderingContext2D, size: number) => drawBoneShape(c, 50, 50, size, -0.5);
 
 type Tab = 'levels' | 'dig' | 'beds' | 'rocks';
+/** The tab a boss's lair sits at the bottom of. */
+const bossTab = (after: number): Tab => (after >= FIRST_ASTEROID ? 'rocks' : after >= FIRST_BED ? 'beds' : after >= FIRST_CAVERN ? 'dig' : 'levels');
 
-export type MapButton = 'play' | 'shop' | 'bench' | 'book' | 'how' | 'hall' | 'pet';
+export type MapButton = 'play' | 'shop' | 'bench' | 'book' | 'how' | 'hall' | 'pet' | 'bosses';
 
 export function LevelMap({
   player,
@@ -115,7 +127,7 @@ export function LevelMap({
   // Levels or the Monster Dig: one list of 10 at a time, always the one holding the chosen level.
   const fossils = fossilOpen(player);
   const rocks = asteroidOpen(player);
-  const tabOf = (n: number): Tab => (rocks && isAsteroid(n) ? 'rocks' : fossils && isBed(n) ? 'beds' : dig && isCavern(n) ? 'dig' : 'levels');
+  const tabOf = (n: number): Tab => (isBoss(n) ? bossTab(levelSpec(n).boss!.after) : rocks && isAsteroid(n) ? 'rocks' : fossils && isBed(n) ? 'beds' : dig && isCavern(n) ? 'dig' : 'levels');
   const [tab, setTab] = useState<Tab>(tabOf(selected));
   useEffect(() => setTab(tabOf(selected)), [selected, dig, fossils, rocks]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickTab = (t: Tab) => {
@@ -194,11 +206,38 @@ export function LevelMap({
           );
         };
 
+  /** A boss's lair: the stone at the bottom of its tab's gauge, with the boss's face (asleep while locked). */
+  const lair = (spec: LevelSpec) => {
+    const b = spec.boss!;
+    const open = bossOpen(player, b.id);
+    const wins = player.lifetime.bosses?.[b.id]?.wins ?? 0;
+    const state = !open ? 'locked' : wins ? `beaten ${wins} ${wins === 1 ? 'time' : 'times'}` : 'open: fight it!';
+    return (
+      <li key={spec.level} className="dd-gauge__layer dd-gauge__lair">
+        <button
+          type="button"
+          className={`dd-chamber dd-lair${open ? '' : ' is-locked'}${wins ? ' is-passed' : ''}${selected === spec.level ? ' is-selected' : ''}`}
+          onClick={() => onSelect(spec.level)}
+          aria-pressed={selected === spec.level}
+          aria-label={`Boss lair: ${b.name}, ${b.what}: ${state}`}
+        >
+          <Sprite size={40} className="dd-chamber__gem dd-lair__face" draw={(c, t) => drawBossFace(c, b.id, t, !open, still)} />
+          <span className="dd-chamber__name" aria-hidden="true">{open ? b.name : 'Boss lair'}</span>
+          <span className="dd-chamber__state" aria-hidden="true">{!open ? '🔒' : wins ? `🏆 ×${wins}` : 'Fight!'}</span>
+          <span className="dd-chamber__mini" aria-hidden="true">{!open ? '🔒' : wins ? '🏆' : '⚔️'}</span>
+        </button>
+      </li>
+    );
+  };
+  const lairOf = (t: Tab) => BOSSES.filter((spec) => bossTab(spec.boss!.after) === t).map(lair);
+  const anyBoss = bossesOpen(player).length > 0;
+  const pickBoss = pick.boss;
+
   return (
     <section className={`dd-map${still ? ' is-still' : ''}`} aria-labelledby="dd-map-title">
       {/* The chosen level's painting fills the whole window behind everything, fading in afresh when a new level is picked. */}
       <div className="dd-map__art" aria-hidden="true">
-        {pickArt ? <img key={selected} className="dd-map__paint" src={pickArt} alt="" style={{ background: `${CHAMBER[pickArtLevel - 1]} url(${paintFile('levels', `${pickArtLevel}-800`) ?? ''}) center / cover` }} /> : <div key={selected} className="dd-map__paint" style={{ background: CHAMBER[pickArtLevel - 1] }} />}
+        {pickArt ? <img key={selected} className="dd-map__paint" src={pickArt} alt="" style={{ background: `${(CHAMBER[pickArtLevel - 1] ?? LAIR)} url(${paintFile('levels', `${pickArtLevel}-800`) ?? ''}) center / cover` }} /> : <div key={selected} className="dd-map__paint" style={{ background: (CHAMBER[pickArtLevel - 1] ?? LAIR) }} />}
         <div className="dd-map__shade" />
         {!still && Array.from({ length: 14 }, (_, i) => <span key={i} className="dd-spark" style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 0.83) % 7}s`, animationDuration: `${6 + (i % 5)}s` }} />)}
       </div>
@@ -257,7 +296,7 @@ export function LevelMap({
         </div>
         <div className="dd-menu">
           <button type="button" className={`button button--play dd-btn dd-btn--big${glow === 'play' ? ' dd-glow' : ''}`} data-key="enter" onClick={() => onOpen('play')} disabled={!canPlay} aria-describedby={why ? 'dd-why' : undefined}>
-            Play {levelName(selected).toLowerCase()}
+            {playWords(selected)}
           </button>
           {why && <p id="dd-why" className="dd-why">{why}</p>}
           <div className="dd-menu__row">
@@ -277,6 +316,7 @@ export function LevelMap({
                 Pet{petBadge && <span className="dd-tile__badge">{petBadge}</span>}
               </button>
             )}
+            {anyBoss && <button type="button" className={`dd-tile dd-tile--boss${glow === 'bosses' ? ' dd-glow' : ''}`} data-key="7" onClick={() => onOpen('bosses')}><KeyBadge k="7" /><span className="dd-tile__icon" aria-hidden="true">⚔️</span><span className="dd-tile__long">Boss Hall</span><span className="dd-tile__short" aria-hidden="true">Bosses</span></button>}
           </div>
         </div>
       </div>
@@ -285,11 +325,11 @@ export function LevelMap({
       {/* The chosen level, big in the middle: the claw swinging over its gem, the place's name and how it went. */}
       <div className="dd-hero" key={selected} aria-hidden="true">
         <Sprite size={170} box={200} className="dd-hero__rig" draw={(c, t) => drawRig(c, worn, t, still, trail.current, false)} animate />
-        {pickLocked ? <span className="dd-hero__lock">🔒</span> : pick.asteroid ? <Sprite size={150} className={`dd-hero__gem${still ? '' : ' dd-float'}`} draw={(c) => drawAsteroidSign(c, 34)} /> : pick.bed ? <Sprite size={150} className={`dd-hero__gem${still ? '' : ' dd-float'}`} draw={(c) => bedSign(c, 36)} /> : pick.cavern ? <img className={`dd-hero__gem${still ? '' : ' dd-float'}`} src={monsterUrl(caveMonster(pick), false, false)} alt="" width={150} height={150} /> : <Sprite size={150} className={`dd-hero__gem${still ? '' : ' dd-float'}`} draw={(c) => drawGem(c, pick.gem, 50, 50, 40)} />}
+        {pickBoss ? <Sprite size={150} className={`dd-hero__gem${still || pickLocked ? '' : ' dd-float'}`} draw={(c, t) => drawBossFace(c, pickBoss.id, t, pickLocked, still)} animate={!still && !pickLocked} /> : pickLocked ? <span className="dd-hero__lock">🔒</span> : pick.asteroid ? <Sprite size={150} className={`dd-hero__gem${still ? '' : ' dd-float'}`} draw={(c) => drawAsteroidSign(c, 34)} /> : pick.bed ? <Sprite size={150} className={`dd-hero__gem${still ? '' : ' dd-float'}`} draw={(c) => bedSign(c, 36)} /> : pick.cavern ? <img className={`dd-hero__gem${still ? '' : ' dd-float'}`} src={monsterUrl(caveMonster(pick), false, false)} alt="" width={150} height={150} /> : <Sprite size={150} className={`dd-hero__gem${still ? '' : ' dd-float'}`} draw={(c) => drawGem(c, pick.gem, 50, 50, 40)} />}
         <p className="dd-hero__level">{levelName(selected)}</p>
-        <p className="dd-hero__place">{pickLocked ? 'Still locked' : pick.place}</p>
+        <p className="dd-hero__place">{pickBoss ? `${pickBoss.what[0].toUpperCase()}${pickBoss.what.slice(1)} · ${pick.place}` : pickLocked ? 'Still locked' : pick.place}</p>
         <p className="dd-hero__state">
-          {pickPassed ? <span className="dd-hero__stars">{'★★★'.slice(0, pickStars)}<span className="is-off">{'☆☆☆'.slice(0, 3 - pickStars)}</span></span>
+          {pickBoss ? (pickLocked ? `Pass ${levelName(pickBoss.after).toLowerCase()} to wake ${pickBoss.name}` : `Hit a weak spot ${pickBoss.health} times in ${pick.seconds} seconds`) : pickPassed ? <span className="dd-hero__stars">{'★★★'.slice(0, pickStars)}<span className="is-off">{'☆☆☆'.slice(0, 3 - pickStars)}</span></span>
             : pickNext && !sel.nextOpen ? 'Opens tomorrow' : pickNext ? (pick.asteroid ? `${spaceGoalWords(pick.asteroid.goal)} in ${pick.seconds} seconds` : pick.bed ? `${bedGoalWords(pick.bed.goal)} in ${pick.seconds} seconds` : pick.cavern ? `${goalWords(pick.cavern.goal)} in ${pick.seconds} seconds` : `Bank ${pick.target} in ${pick.seconds} seconds`) : pick.asteroid ? 'Pass the asteroids above to fly out here' : pick.bed ? 'Pass the beds above to dig down here' : pick.cavern ? 'Pass the caverns above to dig down here' : 'Pass the levels above to dig down here'}
         </p>
       </div>
@@ -315,21 +355,25 @@ export function LevelMap({
             <li className="dd-gauge__heart" aria-label={player.lifetime.found > 0 ? 'The Heart Diamond: found!' : 'The Heart Diamond waits at the bottom'}>
               <Sprite size={56} className={still ? undefined : 'dd-pulse'} draw={(c) => drawGem(c, 'heartDiamond', 50, 50, 38, { halo: true })} />
             </li>
+            {lairOf('levels')}
           </ol>
         ) : tab === 'rocks' ? (
           <ol ref={gaugeRef} className="dd-gauge dd-gauge--dig dd-gauge--rocks" aria-label="The Asteroid Mine, from the launch pad out">
             <li className="dd-dig-gate"><p className="dd-dig-gate__title">The Asteroid Mine</p></li>
             {ASTEROIDS.map(chamber)}
+            {lairOf('rocks')}
           </ol>
         ) : tab === 'beds' ? (
           <ol ref={gaugeRef} className="dd-gauge dd-gauge--dig dd-gauge--beds" aria-label="The Fossil Dig beds, from the gate down">
             <li className="dd-dig-gate"><p className="dd-dig-gate__title">The Fossil Dig</p></li>
             {BEDS.map(chamber)}
+            {lairOf('beds')}
           </ol>
         ) : (
           <ol ref={gaugeRef} className="dd-gauge dd-gauge--dig" aria-label="The Monster Dig caverns, from the gate down">
             <li className="dd-dig-gate">{paintFile('monsters', 'gate') && <img className="dd-dig-gate__art" src={paintFile('monsters', 'gate')} alt="" width={64} height={64} />}<p className="dd-dig-gate__title">The Monster Dig</p></li>
             {CAVERNS.map(chamber)}
+            {lairOf('dig')}
           </ol>
         )}
       </div>

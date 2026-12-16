@@ -4,7 +4,8 @@
  */
 import { FIRST_ASTEROID, FIRST_BED, GEMS, LAST_LEVEL, levelSpec } from './config';
 import { DIG_PAGES, bookKinds, goalWords } from './caverns';
-import { asteroidsOpen, bedsOpen, cavernsOpen, levelsOpen, nzDate, type Player } from './progress';
+import { asteroidsOpen, bedsOpen, bossesOpen, cavernsOpen, levelsOpen, nzDate, type Player } from './progress';
+import { bossLevel, bossSpec } from './bosses';
 import { spaceGoalWords } from './space';
 import { bedGoalWords, waitingBones } from './fossils';
 import { BUYABLE, priceOf, weekNumber, weeklySpecial } from './workshop';
@@ -61,6 +62,13 @@ export function nextStep(p: Player, now: Date, unlimited = false, double = false
     const spec = levelSpec(rocks.next);
     const intro = rocks.next === FIRST_ASTEROID ? 'The Asteroid Mine is open! Low gravity: things reel up faster, but watch out, they move! ' : '';
     return { text: `${intro}Asteroid ${rocks.next - FIRST_ASTEROID + 1}, ${spec.place}: ${spaceGoalWords(spec.asteroid!.goal).toLowerCase()} in ${spec.seconds} seconds.`, button: 'play', level: rocks.next };
+  }
+  // A Burrow Boss that's awake and not beaten yet (Nugget's line for it).
+  const waking = bossesOpen(p).find((id) => !(p.lifetime.bosses?.[id]?.wins));
+  if (waking) {
+    const b = bossSpec(waking);
+    const where = b.after >= FIRST_ASTEROID ? 'Asteroid Mine' : b.after >= FIRST_BED ? 'Fossil Dig' : b.after > LAST_LEVEL ? 'Monster Dig' : 'Levels';
+    return { text: `${first}${b.name} is awake at the bottom of the ${where}! Hit a glowing weak spot ${b.health} times to win the Boss Chest.`, button: 'play', level: bossLevel(waking) };
   }
   // Dig Pets: an egg waiting to hatch, then today's Treat Time.
   if (eggsWaiting(p) > 0) return { text: `${first}A Pet Egg is waiting for you! Open Pet to hatch it.`, button: 'pet' };

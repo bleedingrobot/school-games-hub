@@ -5,7 +5,7 @@
  */
 import { AUTO_FOCUS, type MathsFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
-import { ASTEROIDS, BEDS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, GEMS, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
+import { ASTEROIDS, BEDS, BOSS_IDS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, GEMS, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
 import { SPACE_FINDS } from '../../../shared/diamond/space';
 import { DIG_MONSTERS } from '../../../shared/diamond/caverns';
 import { RARE_FINDS, SKELETONS, boneId, type Museum } from '../../../shared/diamond/fossils';
@@ -60,6 +60,8 @@ export interface Trial {
     rockTo(level: number): void;
     /** Pretend this many Star Chart pages are filled (chart order). */
     starChart(kinds: number): void;
+    /** Pretend every part is passed, so all four Burrow Bosses are awake, and this many of them beaten (in order). */
+    bosses(beaten: number): void;
     /** Pretend this many rare finds are in the Rare Bone Book (commonest first), with some bed goes dug. */
     rareBoneBook(kinds: number): void;
     /** Pretend the Gem Pouch holds this many of every gem (rare gems and the Heart Diamond too), with coins to make things. */
@@ -179,6 +181,13 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         p.lifetime.bedBest = BEDS.length;
         const deepest = Math.max(0, Math.min(ASTEROIDS.length, level - FIRST_ASTEROID));
         p.rocks = { deepest, newDate: null, stars: ASTEROIDS.map((_, i) => (i < deepest ? 1 : 0)) };
+        save();
+      },
+      bosses(beaten) {
+        this.rockTo(FIRST_ASTEROID + ASTEROIDS.length);
+        const p = player();
+        p.lifetime.rockBest = ASTEROIDS.length;
+        p.lifetime.bosses = Object.fromEntries(BOSS_IDS.slice(0, beaten).map((id, i) => [id, { wins: 1 + i, best: 50 + i * 9, last: '2026-12-16' }]));
         save();
       },
       starChart(kinds) {

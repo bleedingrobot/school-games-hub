@@ -243,3 +243,37 @@ Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths M
 - **Gem coin perks** (Lucky Paw +10%, a worn 3-sparkle jewel from the Jeweller's Bench +5%): one path for both, `gemBonusCoins` in the engine. The percents are added up (both: +15%) and taken of all the gem value banked so far in the go, rounded down once, so each gem pays what that adds (small gems count too). Which perks a go has is read when it starts and kept in the save (`goPerks`: seed, pet level, jewel), so the server's replay pays exactly what the browser showed; the result says how much as `perkCoins`, and the level end shows it. The coins are in the replay's own `coins`, so a replay or a try that falls short keeps the same share of them as of the rest. A pupil with neither: nothing kept, nothing added, the very same result as before.
 - **Mood:** happy if played in the last day, sleepy after 2 days, napping after 3 (looks only, no penalty).
 - **Rewards:** 5 achievements (Hatched!, Best Friends: pet level 3, Super Pet: pet level 5, Two Pets, Treat Time: 10 days) and the Dig Pet Trophy (bronze a pet at level 3, silver a pet at level 5, gold two pets at level 5). No points.
+
+## Burrow Boss (fights 101 to 104)
+
+*Plan: [DIAMOND-BOSS-PLAN.md](DIAMOND-BOSS-PLAN.md). Numbers in `shared/diamond/config.ts` (`BOSSES`); moves in `shared/diamond/bosses.ts`.*
+
+- **Way in:** each boss's lair opens for good once its part's last level was ever passed: Grumble after level 10 (the Heart Diamond), Queen Wriggla after cavern 20 (`lifetime.caveBest`), Old Bonejaw after bed 30 (`lifetime.bedBest`), the Meteor Mole King after asteroid 40 (`lifetime.rockBest`, new). New Season never shuts one. The lair is a stone at the bottom of its tab's depth gauge; Grumble's sits under the Heart Diamond, asleep and locked until then.
+- **Level ids 101 to 104**, so a fight never clashes with the digging levels 1 to 40 (`isLevel`, `isBoss`). Fights are never limited: no daily new-level rule, no boosts, no kept field (every fight is its own seed).
+- **The fight:** 90 seconds. The boss tunnels side to side near the bottom (`patrolAt`: a bounce from the fight's seed and the tick, like a crab). It has **3 weak spots** on 8 places round its top (`ANCHORS`, from the fixed angle table). A claw that touches a weak spot is a **Strike!**: a question from the pupil's own ladder (the same maker and the same `answer` call as Hold on!; the clock stops). Right: a hit. Wrong: the boss shrugs it off. Either way that spot moves to a free place (from `STREAM.boss` and the strike count, so the replay agrees). A weak spot within reach always wins over the body; touching the body just bonks and the claw comes back empty.
+- **Rock kicks:** a few small rocks lie in the field at the start; every `kickEvery` seconds the boss kicks one up (pre-made from `STREAM.kick`: a rock can't be touched before its tick, flies 18 ticks, then lands in reach above the boss). Grab rocks that block the way, as anywhere.
+- **Question cap: 12 a fight.** After that a weak-spot hit counts on its own (`free` in the result), so a weaker pupil can still finish.
+- **Win:** the hits reach the boss's health; the spots go dark, the claw reels up and the fight ends (the time is taken at the winning hit). Stars don't apply.
+- **Coins:** a fight's coins are the chest share for the hits landed (`fightCoins`); a win is the whole chest. **One counted win a day per boss** (NZ date, `last` in the Boss Hall) keeps all of it; any other fight keeps 12% (like a replay). First ever win of a boss: 5 points and its claw look.
+- **Dig Pets and jewels in a fight:** the riding pet sits on the claw and gets its go XP like any go, but a fight is the same for everyone: no Dig Buddy seconds (always 90 s, so Speed Strike is fair), no Sniff, and no gem coin perks (no Lucky Paw or 3-sparkle jewel: a fight has no gems and its coins are the chest share). The go's `goPerks` are still kept; `startLevel` turns the powers off for levels 101 to 104, so the replay agrees.
+- **Boss Hall** (`lifetime.bosses`: boss id -> `{ wins, best, last }`, kept for good): every boss, beaten or not, wins, fastest win in seconds, whether today's chest is still there, and the claw look. On the map it is the last tile (key 7, once any lair is open), after Shop 1, Bench 2, Books 3, Hall 4, How to play 5 and Pet 6: wide, How to play | Boss Hall without a pet, or How to play | Pet with Boss Hall across the next row; narrow, one row of 6 with one of Pet or Boss Hall, two rows of 4 with both.
+
+| Boss | Fight | After | Health | Chest | Speed (units a tick) | Spot size | Kicks | Rocks at start | Claw look |
+|---|---|---|---|---|---|---|---|---|---|
+| Grumble the Giant Mole | 101 | level 10 | 6 | 100 | 1.6 | 8 | 1 every 6 s | 3 | Mole Paw |
+| Queen Wriggla, the cave worm | 102 | cavern 20 | 8 | 200 | 1.6 | 13 | 1 every 6 s | 3 | Worm Hook |
+| Old Bonejaw, the fossil dragon | 103 | bed 30 | 10 | 300 | 1.6 | 13 | 1 every 6 s | 3 | Bonejaw Talon |
+| The Meteor Mole King | 104 | asteroid 40 | 12 | 400 | 1.5 | 16 | 1 every 5 s | 4 | Meteor Grabber |
+
+**Rewards:** 7 achievements (Boss Beater, Mole Mauler, Worm Wrangler, Dragon Tamer, Mole King Crusher, Speed Strike: beat any boss with 30 s left, All Four Bosses), each with `how` and `tier`, sorts 50 to 56; the Boss Trophy (1, 3 and 4 bosses; trophy sort 295). The plan's "Dragon Talon" is called **Bonejaw Talon** (`bone-talon`), because the Workshop already sells a Dragon Talon.
+
+**Pace** (`npm run diamond:sim -- --bosses 100`, 17 Dec 2026). Win rate of one fight; the "steady Year 3 bot" is steady aim with middling maths (70% right):
+
+| Boss | good aim, strong maths | steady Year 3 | steady, weak maths | shaky, middling | Year 3: tries to first win within 3 |
+|---|---|---|---|---|---|
+| Grumble | 100% | 49% | 13% | 6% | 91% |
+| Queen Wriggla | 100% | 51% | 14% | 4% | 86% |
+| Old Bonejaw | 99% | 33% | 8% | 3% | 66% |
+| Meteor Mole King | 96% | 18% | 6% | 1% | 36% |
+
+A steady Year 3 bot beats Grumble in 1 to 3 tries (about half on the first). Weak maths makes bosses hard: the question cap of 12 is rarely reached in 90 seconds, so a wrong answer costs a strike.

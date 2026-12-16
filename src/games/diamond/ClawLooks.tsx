@@ -23,6 +23,10 @@ const HOW_TO_WIN: Record<string, string> = {
   diamond_stars: 'Win it with 3 stars on every level.',
   diamond_kinds: 'Win it by catching every kind of gem.',
   diamond_grips: 'Win it by holding on to 10 slipping gems.',
+  diamond_boss_mole: 'Win it by beating Grumble the Giant Mole.',
+  diamond_boss_worm: 'Win it by beating Queen Wriggla, the cave worm.',
+  diamond_boss_dragon: 'Win it by beating Old Bonejaw, the fossil dragon.',
+  diamond_boss_king: 'Win it by beating the Meteor Mole King.',
 };
 
 export function ClawLooks({

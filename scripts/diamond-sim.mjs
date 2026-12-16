@@ -2,6 +2,7 @@
 // how many tries levels take, and where the coins go.
 // Run from the project folder with: npm run diamond:sim  [-- --pupils 40] [-- --minutes 12] [-- --seed 1]
 // One try at each level on many seeds, by skill (for tuning targets and times): npm run diamond:sim -- --levels 200
+// Burrow Boss fights, by bot, and tries to a first win: npm run diamond:sim -- --bosses 100
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,7 +20,7 @@ const SEED = Number(option('seed', 1));
 
 const dir = mkdtempSync(join(tmpdir(), 'diamond-sim-'));
 const entryFile = join(process.cwd(), `.diamond-sim-entry-${process.pid}.ts`);
-writeFileSync(entryFile, `export { simulate, checkLevels, SKILLS, MATHS } from './shared/diamond/sim.ts';\n`);
+writeFileSync(entryFile, `export { simulate, checkLevels, checkBosses, SKILLS, MATHS } from './shared/diamond/sim.ts';\n`);
 let sim;
 try {
   const bundle = await rolldown({ input: entryFile, logLevel: 'silent' });
@@ -33,6 +34,18 @@ try {
 
 const pct = (n) => `${(n * 100).toFixed(0)}%`;
 const pad = (s, n) => String(s).padEnd(n);
+
+if (option('bosses', '')) {
+  // Burrow Boss fights (docs/DIAMOND-BOSS-PLAN.md): a steady Year 3 bot (steady aim, middling maths) should beat Grumble in 2 to 3 tries.
+  const fights = Number(option('bosses', 100));
+  console.log(`Boss fights, ${fights} fights a bot. Win rate of one fight by bot (aim/maths), then the steady Year 3 bot's tries to its first win.\n`);
+  const rows = sim.checkBosses(fights, SEED);
+  console.log(`${pad('boss', 24)}${Object.keys(rows[0].win).map((s) => pad(s, 17)).join('')}${pad('tries (mid)', 13)}${pad('≤3 tries', 10)}${pad('hits', 6)}${pad('q', 5)}win secs`);
+  for (const r of rows) {
+    console.log(`${pad(r.name, 24)}${Object.values(r.win).map((p) => pad(pct(p), 17)).join('')}${pad(r.triesMedian, 13)}${pad(pct(r.withinThree), 10)}${pad(r.hits, 6)}${pad(r.questions, 5)}${r.winSeconds ?? '-'}`);
+  }
+  process.exit(0);
+}
 
 if (option('levels', '')) {
   const seeds = Number(option('levels', 200));
