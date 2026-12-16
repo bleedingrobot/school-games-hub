@@ -116,6 +116,9 @@ export interface QuestConfig {
   ordered?: boolean;
   /** A race (the Comet Cup): the stops' legs must fit these, and refuelling after the start line sends you back to it. */
   race?: RaceLegs;
+  /** How many tries the planet search gets (default 200,000). Postie Pemberton's seven stops with no wishes tie a lot, so
+   *  the full search took ~60 ms a galaxy; 3,000 tries still find a set inside the leg rules (checked on 300 galaxies). */
+  searchCap?: number;
   steps: readonly QuestStep[];
 }
 
@@ -368,6 +371,7 @@ export const QUESTS: readonly QuestConfig[] = [
     title: "Postie Pemberton's Big Round",
     giver: 'Postie Pemberton',
     reward: 2800,
+    searchCap: 3_000,
     steps: [
       // Six parcels, any order; then back to the Star Post office.
       { kind: 'checkpoint', what: 'a parcel', parcel: true, prefer: [calm] },
@@ -560,7 +564,7 @@ function pickFor(galaxy: Galaxy, quest: QuestConfig, used: ReadonlySet<number>, 
     return pen;
   };
   const search = (k: number, score: number): void => {
-    if (++tries > 200_000 || score >= bestScore) return;
+    if (++tries > (quest.searchCap ?? 200_000) || score >= bestScore) return;
     if (k === order.length) {
       best = [...chosen];
       bestScore = score;
