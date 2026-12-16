@@ -1096,7 +1096,7 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
     }
 
     // "Start with my class": the stations typed a code, so no pupil joins on their own device.
-    if (action === 'join' && cur.session.game.kind === 'jail' && cur.session.game.stations && !cur.session.players[who]) {
+    if (action === 'join' && cur.session.game?.kind === 'jail' && cur.session.game.stations && !cur.session.players[who]) {
       return no(409, 'This game uses the jail station iPads. No need to join!', 'stations');
     }
     if (action === 'join') {
