@@ -32,6 +32,22 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'trader',
   },
   {
+    id: 'diamond-asteroid-mine-2026-12-17',
+    date: '2026-12-17',
+    emoji: '☄️',
+    title: 'Diamond Drop: the Asteroid Mine!',
+    text: 'Passed fossil bed 30? Fly to 10 asteroids, grab drifting space finds, fill a Star Chart.',
+    game: 'diamond',
+  },
+  {
+    id: 'isles-more-islands-2026-12-17',
+    date: '2026-12-17',
+    emoji: '🏝️',
+    title: 'Eight new Sky Isles',
+    text: 'Finish your island, then pick a new one: snow, beach, volcano, stars, candy and more!',
+    game: 'isles',
+  },
+  {
     id: 'ladder-cheers-2026-12-06',
     date: '2026-12-06',
     emoji: '🎉',

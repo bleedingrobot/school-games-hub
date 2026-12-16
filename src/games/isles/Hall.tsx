@@ -31,7 +31,7 @@ function Row({ entry }: { entry: Pick<HallEntry, 'name' | 'islandName' | 'keeper
       <span className="si-hall__words">
         <strong>{entry.islandName ?? (entry.me ? 'Your island' : `${entry.name}'s island`)}</strong>
         <span className="si-note">
-          {entry.islandName ? `${entry.me ? 'You' : entry.name}, ` : entry.me ? 'You, ' : ''}worth {n(entry.worth)}{entry.lit ? ', Sky Lighthouse lit' : ''}
+          {entry.islandName ? `${entry.me ? 'You' : entry.name}, ` : entry.me ? 'You, ' : ''}worth {n(entry.worth)}{entry.lit ? ', landmark finished' : ''}
         </span>
       </span>
     </li>

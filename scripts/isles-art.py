@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-COMFY = 'http://100.97.96.115:8188'
+COMFY = __import__('os').environ.get('COMFY', 'http://100.97.96.115:8188')  # on the gaming PC itself: COMFY=http://127.0.0.1:8188
 
 STYLE = 'Lush hand-painted anime background art in gouache and watercolour, soft fluffy clouds, warm nostalgic sunlight, gentle detailed scenery. '
 # The same look for pieces that are cut out, without the clouds and scenery the background wording paints behind them.
@@ -212,8 +212,15 @@ KEEPERS = {
 for _id, (_who, _wearing) in KEEPERS.items():
     PICTURES[f'keeper-{_id}'] = (PORTRAIT.format(who=_who, wearing=_wearing), SQUARE)
 
+# The expansion islands (docs/plans/isles-expansions/PLAN.md): `<theme>/<picture>`, e.g. `frost/bld-farm-1`. Bases and
+# the garden are painted over today's cut-out pictures (image-to-image), so their clearings stay where the game's spots are.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from isles_themes import THEMES, theme_pictures  # noqa: E402
 
-def graph(text: str, seed: int, size: tuple[int, int]) -> dict:
+PICTURES.update(theme_pictures(PIECE, SIDE, WIDE, SQUARE))
+
+
+def graph(text: str, seed: int, size: tuple[int, int], init: str | None = None, denoise: float = 1.0) -> dict:
     width, height = size
     base = {
         '1': {'class_type': 'UNETLoader', 'inputs': {'unet_name': 'z_image_turbo_int8_convrot.safetensors', 'weight_dtype': 'default'}},
@@ -227,9 +234,14 @@ def graph(text: str, seed: int, size: tuple[int, int]) -> dict:
     sample = lambda latent, denoise: {'class_type': 'KSampler', 'inputs': {
         'model': ['4', 0], 'positive': ['5', 0], 'negative': ['6', 0], 'latent_image': latent, 'seed': seed, 'steps': 8, 'cfg': 1.0,
         'sampler_name': 'res_multistep', 'scheduler': 'simple', 'denoise': denoise}}
+    if init:
+        # Image-to-image: start from an uploaded picture (an expansion base painted over today's base).
+        base['15'] = {'class_type': 'LoadImage', 'inputs': {'image': init}}
+        base['16'] = {'class_type': 'ImageScale', 'inputs': {'image': ['15', 0], 'upscale_method': 'lanczos', 'width': width, 'height': height, 'crop': 'center'}}
+        base['7'] = {'class_type': 'VAEEncode', 'inputs': {'pixels': ['16', 0], 'vae': ['3', 0]}}
     return {
         **base,
-        '8': sample(['7', 0], 1.0),
+        '8': sample(['7', 0], denoise),
         '9': {'class_type': 'VAEDecode', 'inputs': {'samples': ['8', 0], 'vae': ['3', 0]}},
         '11': {'class_type': 'ImageScaleBy', 'inputs': {'image': ['9', 0], 'upscale_method': 'lanczos', 'scale_by': 1.5}},
         '12': {'class_type': 'VAEEncode', 'inputs': {'pixels': ['11', 0], 'vae': ['3', 0]}},
@@ -245,18 +257,47 @@ def call(path: str, body: dict | None = None) -> dict:
         return json.loads(r.read())
 
 
+def upload_on_white(picture: str) -> str:
+    """Today's cut-out picture (src/games/isles/art/<picture>.webp) flattened onto white, sent to ComfyUI; its name there."""
+    import io
+    from PIL import Image
+    img = Image.open(ART / f'{picture}.webp').convert('RGBA')
+    # Padded to the painting's own shape (WIDE), so ComfyUI scales it without cropping or stretching the island.
+    h = round(max(img.height * 1.12, img.width * 1.08 * WIDE[1] / WIDE[0]))
+    w = round(h * WIDE[0] / WIDE[1])
+    white = Image.new('RGB', (w, h), 'white')
+    white.paste(img, ((w - img.width) // 2, (h - img.height) // 2), img)
+    buf = io.BytesIO()
+    white.save(buf, 'PNG')
+    name = f'isles-init-{picture}.png'
+    boundary = 'isles-art-boundary'
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\nContent-Type: image/png\r\n\r\n').encode() + buf.getvalue() + \
+        f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{boundary}--\r\n'.encode()
+    req = urllib.request.Request(COMFY + '/upload/image', data=body, headers={'Content-Type': f'multipart/form-data; boundary={boundary}'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())['name']
+
+
 def paint(out: Path, names: list[str], tries: int):
     out.mkdir(parents=True, exist_ok=True)
+    uploaded: dict[str, str] = {}
     for n in range(1, tries + 1):
         for name in names:
             dest = out / f'{name}-{n}.png'
             if dest.exists():
                 continue
-            words, size = PICTURES[name]
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            words, size, *init = PICTURES[name]
             seed = (sum(map(ord, name)) * 7919 + n * 104729) % 2**32
             started = time.time()
-            style = STYLE if name.startswith(('bg-', 'weather-', 'scene-', 'home-')) else PORTRAIT_STYLE if name.startswith('keeper-') else PIECE_STYLE
-            job = call('/prompt', {'prompt': graph(style + words + FRIENDLY, seed, size)})['prompt_id']
+            short = name.rsplit('/', 1)[-1]
+            style = STYLE if short.startswith(('bg-', 'weather-', 'scene-', 'home-')) else PORTRAIT_STYLE if short.startswith('keeper-') else PIECE_STYLE
+            image, denoise = None, 1.0
+            if init:
+                if init[0] not in uploaded:
+                    uploaded[init[0]] = upload_on_white(init[0])
+                image, denoise = uploaded[init[0]], init[1]
+            job = call('/prompt', {'prompt': graph(style + words + FRIENDLY, seed, size, image, denoise)})['prompt_id']
             for _ in range(300):
                 time.sleep(2)
                 done = call(f'/history/{job}').get(job)
@@ -268,7 +309,7 @@ def paint(out: Path, names: list[str], tries: int):
             q = urllib.parse.urlencode({'filename': img['filename'], 'subfolder': img['subfolder'], 'type': img['type']})
             with urllib.request.urlopen(f'{COMFY}/view?{q}', timeout=60) as r:
                 dest.write_bytes(r.read())
-            print(f'  {dest.name}  {time.time() - started:.0f}s', flush=True)
+            print(f'  {name}-{n}.png  {time.time() - started:.0f}s', flush=True)
 
 
 # --- From tries to the game (stage S.3) ---------------------------------------------------------------------------
@@ -278,13 +319,16 @@ ART = ROOT / 'src' / 'games' / 'isles' / 'art'
 INBOX = Path.home() / 'isles-art-inbox'
 PICKS = ROOT / 'docs' / 'isles-art' / 'picks.json'
 # The longest side of each cut-out piece, and the widths of the backgrounds and keeper portraits.
-PIECE_SIZE = {'base': 1200, 'bld': 384, 'pip': 320, 'boat': 480, 'dec': 256, 'walker': 128, 'icon': 160, 'gift': 160, 'lighthouse': 384}
+PIECE_SIZE = {'landmark': 384, 'base': 1200, 'bld': 384, 'pip': 320, 'boat': 480, 'dec': 256, 'walker': 128, 'icon': 160, 'gift': 160, 'lighthouse': 384}
 BG_WIDTHS = (1600, 800)
 KEEPER_SIZES = (320, 96)
 
 
 def source(name: str, n: int) -> Path:
-    """Where a try was painted: bases and buildings in levels/ (the 2 Nov rule change), keepers in keepers/, the rest in art/."""
+    """Where a try was painted: bases and buildings in levels/ (the 2 Nov rule change), keepers in keepers/, the rest in art/.
+    Expansion pictures (`<theme>/<picture>`) in themes/<theme>/."""
+    if '/' in name:
+        return INBOX / 'themes' / f'{name}-{n}.png'
     folder = 'levels' if name.startswith(('base-', 'bld-')) else 'keepers' if name.startswith('keeper-') else 'art'
     return INBOX / folder / f'{name}-{n}.png'
 
@@ -295,6 +339,9 @@ BACKGROUND = ('bg-', 'weather-', 'scene-', 'home-')
 
 
 def outputs(name: str) -> list[Path]:
+    if '/' in name:
+        theme, short = name.split('/', 1)
+        return [ART / theme / f'{short}.webp', ART / theme / f'{short}-800.webp'] if short.startswith(BACKGROUND) else [ART / theme / f'{short}.webp']
     if name == 'home-card':
         # The home page card (docs/HOME-ART-PLAN.md); it only goes in gameCardArt.ts at go-live.
         return [HOME / 'isles.webp', HOME / 'isles-small.webp']
@@ -350,9 +397,15 @@ def save(img, out: Path, quality: int):
 def tidy(names: list[str], force: bool):
     from PIL import Image
     picks = json.loads(PICKS.read_text())['picks']
-    unknown = [n for n in names if n not in picks]
+    # Expansion pictures are painted once each (James, 14 Dec 2026), so try 1 unless picks.json says otherwise.
+    themed = [n for n in PICTURES if '/' in n]
+    for n in themed:
+        picks.setdefault(n, 1)
+    unknown = [n for n in names if n not in picks and not n.endswith('/')]
     if unknown:
         sys.exit(f'Not in picks.json: {", ".join(unknown)}')
+    # `frost/` means every Frost Isle picture.
+    names = [m for n in names for m in ([x for x in themed if x.startswith(n)] if n.endswith('/') else [n])]
     for name in names or list(picks):
         outs = outputs(name)
         if not force and all(o.exists() for o in outs):
@@ -369,7 +422,7 @@ def tidy(names: list[str], force: bool):
             for out, size in zip(outs, KEEPER_SIZES):
                 save(img.resize((size, size), Image.LANCZOS), out, 80)
         else:
-            group = name.split('-', 1)[0]
+            group = name.rsplit('/', 1)[-1].split('-', 1)[0]
             save(fit(cut_out(src), PIECE_SIZE[group], by_width=group == 'base'), outs[0], 82)
 
 
@@ -386,9 +439,11 @@ if __name__ == '__main__':
     elif args[:1] == ['list']:
         print('\n'.join(PICTURES))
     elif args[:1] == ['paint'] and len(args) >= 2:
-        unknown = [a for a in args[2:] if a not in PICTURES]
+        # `frost/` means every Frost Isle picture.
+        wanted = [m for a in args[2:] for m in ([x for x in PICTURES if x.startswith(a)] if a.endswith('/') else [a])]
+        unknown = [a for a in wanted if a not in PICTURES]
         if unknown:
             sys.exit(f'Unknown: {", ".join(unknown)}')
-        paint(Path(args[1]), args[2:] or list(PICTURES), tries)
+        paint(Path(args[1]), wanted or list(PICTURES), tries)
     else:
         sys.exit(__doc__)

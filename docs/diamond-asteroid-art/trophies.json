@@ -1,0 +1,68 @@
+{
+  "game": "diamond-asteroid-trophies",
+  "filename_prefix": "diamond-asteroid/trophy",
+  "style": "epic",
+  "seed_by": "name",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, a clean picture made only of shapes and colour. ",
+    "hall": "Luminous painterly illustration of a calm place, rich saturated colour, deep midnight-blue night tones with warm golden lamplight, wide and calm, a clean picture made only of shapes and colour. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-asteroid-trophies",
+  "picks": "docs/diamond-asteroid-art/trophy-picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "star-chart-trophy-bronze",
+      "prompt": "A trophy shaped like a round star chart globe on a pedestal, a ring of little stars and a tiny comet circling the globe, a five-pointed star on the front of the pedestal, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and just a few small sparkles. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "star-chart-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "star-chart-trophy-silver",
+      "prompt": "A trophy shaped like a round star chart globe on a pedestal, a ring of little stars and a tiny comet circling the globe, a five-pointed star on the front of the pedestal, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "star-chart-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "star-chart-trophy-gold",
+      "prompt": "A trophy shaped like a round star chart globe on a pedestal, a ring of little stars and a tiny comet circling the globe, a five-pointed star on the front of the pedestal, made of dazzling polished gold, richly ornate, brilliant golden light and big bright sparkles. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "star-chart-trophy-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "star-chart",
+      "style": "hall",
+      "prompt": "The inside of a quiet space observatory at night, a huge round glass window looking out at a deep blue starry sky with a glowing nebula and a ringed planet. A big old paper star chart with lines joining the stars lies open on a wooden desk lit by a warm brass lamp, a brass telescope pointing up at the window, golden dust sparkles drifting in the air.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "star-chart",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

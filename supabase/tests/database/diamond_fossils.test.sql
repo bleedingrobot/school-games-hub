@@ -55,7 +55,7 @@ select lives_ok($$ insert into public.diamond_levels (player, seed, level, boost
   values ('00000000-0000-0000-0000-00000000000f', 1, 30, array['fossilBrush', 'digMap'], '[{}]', '[null]') $$,
   'a bed can be kept, with the Fossil Brush and Dig Map');
 select throws_ok($$ insert into public.diamond_levels (player, seed, level, boosts, questions, marks)
-  values ('00000000-0000-0000-0000-00000000000f', 2, 31, '{}', '[{}]', '[null]') $$, '23514', null, '... but not a level past the last bed');
+  values ('00000000-0000-0000-0000-00000000000f', 2, 41, '{}', '[{}]', '[null]') $$, '23514', null, '... but not a level past the last asteroid');
 
 select * from finish();
 rollback;

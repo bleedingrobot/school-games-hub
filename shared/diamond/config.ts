@@ -160,6 +160,8 @@ export interface LevelSpec {
   cavern?: CavernSpec;
   /** Fossil Dig beds (levels 21 to 30) only: fossils buried, which skeletons are found there, and the bed's goal. */
   bed?: BedSpec;
+  /** Asteroid Mine levels (31 to 40) only: space finds buried, what moves, and the level's goal. */
+  asteroid?: AsteroidSpec;
 }
 
 // ---- Monster Dig (docs/DIAMOND-MONSTERS-PLAN.md): 10 caverns below the Heart Diamond ----
@@ -260,11 +262,67 @@ export const BEDS: readonly LevelSpec[] = [
 ];
 export const FIRST_BED = LAST_CAVERN + 1;
 export const LAST_BED = LAST_CAVERN + BEDS.length;
-/** The deepest level of all. */
-export const LAST_DEPTH = LAST_BED;
 export const isBed = (level: number) => level >= FIRST_BED && level <= LAST_BED;
+
+// ---- Asteroid Mine (docs/DIAMOND-ASTEROID-PLAN.md): 10 asteroid levels below the Fossil Dig, where things move ----
+/** How rare a space find is (rarest last). Only the Star Heart is super rare. */
+export type SpaceTier = 'common' | 'uncommon' | 'rare' | 'super';
+export const SPACE_TIERS: readonly SpaceTier[] = ['common', 'uncommon', 'rare', 'super'];
+export interface SpaceGoal {
+  /** Space finds to bring up (a Shooting Star counts too). */
+  count: number;
+  /** At least one find this rare or rarer. */
+  atLeast?: SpaceTier;
+  /** Finds of at least this many different kinds. */
+  kinds?: number;
+  /** Bring up the Star Heart (level 40). */
+  heart?: true;
+}
+export interface AsteroidSpec {
+  /** Find spots (level 40's Star Heart is extra). */
+  finds: number;
+  goal: SpaceGoal;
+  /** Drift: this share of the loose things (gems, small rocks, sacks, finds) drift slowly about, this fast (field units a tick). */
+  drift?: { share: number; speed: readonly [number, number] };
+  /** Orbit rings: small rocks and a find spinning round a big rock. */
+  orbits: number;
+  /** A meteor shower sweeps through every SHOWER_EVERY ticks and knocks the loose rocks about. */
+  showers?: true;
+  /** Black Hole Edge: the finds drift slowly towards the black hole in the middle. */
+  pull?: true;
+  /** The Star Heart, deep in the middle, with big rocks orbiting round it (level 40). */
+  heart?: true;
+}
+const rock = (level: number, place: string, seconds: number, finds: number, goal: SpaceGoal, moving: Omit<AsteroidSpec, 'finds' | 'goal'>): LevelSpec => ({
+  level, place, gem: 'starSapphire', seconds, target: 0, gems: CAVE_GEMS, smallRocks: 4, bigRocks: 3, sacks: 2, crabs: 1,
+  asteroid: { finds, goal, ...moving },
+});
+const SLOW: AsteroidSpec['drift'] = { share: 0.4, speed: [0.15, 0.35] };
+const DRIFT: AsteroidSpec['drift'] = { share: 0.5, speed: [0.25, 0.55] };
+export const ASTEROIDS: readonly LevelSpec[] = [
+  rock(31, 'Launch Pad Rock', 70, 6, { count: 3 }, { drift: SLOW, orbits: 0 }),
+  rock(32, 'Moon Dust Plains', 70, 7, { count: 4 }, { drift: DRIFT, orbits: 0 }),
+  rock(33, 'Comet Tail', 75, 7, { count: 4 }, { drift: DRIFT, orbits: 1 }),
+  rock(34, 'Red Planet Rubble', 75, 8, { count: 5 }, { drift: DRIFT, orbits: 1 }),
+  rock(35, 'Crystal Asteroid', 80, 8, { count: 5, atLeast: 'uncommon' }, { orbits: 2 }),
+  rock(36, 'Ring Belt', 80, 9, { count: 5, kinds: 2 }, { orbits: 1, showers: true }),
+  rock(37, 'Nebula Cloud', 80, 9, { count: 6 }, { drift: SLOW, orbits: 0, showers: true }),
+  rock(38, 'Black Hole Edge', 85, 10, { count: 6, atLeast: 'rare' }, { orbits: 0, pull: true }),
+  rock(39, 'Solar Flare Zone', 85, 10, { count: 7 }, { orbits: 1, showers: true }),
+  rock(40, 'The Star Heart', 90, 9, { count: 0, heart: true }, { orbits: 0, heart: true }),
+];
+export const FIRST_ASTEROID = LAST_BED + 1;
+export const LAST_ASTEROID = LAST_BED + ASTEROIDS.length;
+export const isAsteroid = (level: number) => level >= FIRST_ASTEROID && level <= LAST_ASTEROID;
+/** The deepest level of all. */
+export const LAST_DEPTH = LAST_ASTEROID;
+/** Low gravity: on the asteroids everything reels up this many times as fast. */
+export const LOW_GRAVITY = 1.25;
+/** A meteor shower every this many ticks (20 seconds), on shower levels. */
+export const SHOWER_EVERY = 20 * TICKS_PER_SECOND;
+
 export const levelSpec = (level: number): LevelSpec =>
-  level > LAST_CAVERN ? BEDS[level - FIRST_BED] : level > LAST_LEVEL ? CAVERNS[level - FIRST_CAVERN] : LEVELS[level - 1];
+  level > LAST_BED ? ASTEROIDS[level - FIRST_ASTEROID] : level > LAST_CAVERN ? BEDS[level - FIRST_BED] : level > LAST_LEVEL ? CAVERNS[level - FIRST_CAVERN] : LEVELS[level - 1];
 /** A field is made again (from the next seed in line) until its gems are worth at least this many times the target. */
 export const FIELD_VALUE_MARGIN = 1.5;
 /** Big rocks placed just above the Heart Diamond on level 10 (counted in bigRocks). */
@@ -278,14 +336,14 @@ export const DIAMOND_OPENING = 6;
 /** Most Hold on! questions in one level. After that nothing slips. */
 export const QUESTION_CAP = 6;
 export const QUESTION_CAP_LAST = 8;
-export const questionCap = (level: number) => (level === LAST_LEVEL || level === LAST_CAVERN || level === LAST_BED ? QUESTION_CAP_LAST : QUESTION_CAP);
+export const questionCap = (level: number) => (level === LAST_LEVEL || level === LAST_CAVERN || level === LAST_BED || level === LAST_ASTEROID ? QUESTION_CAP_LAST : QUESTION_CAP);
 
 // ---- Stars ----
 /** Two stars: passed with at least this many seconds left. */
 export const STAR_TWO_SECONDS = 15;
 
 // ---- Boosts (the next level only, at most one of each) ----
-export type BoostId = 'strongWinch' | 'luckyCharm' | 'extraTime' | 'rockBlaster' | 'monsterLure' | 'monsterNet' | 'fossilBrush' | 'digMap';
+export type BoostId = 'strongWinch' | 'luckyCharm' | 'extraTime' | 'rockBlaster' | 'monsterLure' | 'monsterNet' | 'fossilBrush' | 'digMap' | 'tractorBeam' | 'starScanner';
 export interface Boost {
   id: BoostId;
   name: string;
@@ -297,6 +355,8 @@ export interface Boost {
   caverns?: true;
   /** Only in the Fossil Dig beds. */
   beds?: true;
+  /** Only on the Asteroid Mine's levels. */
+  asteroids?: true;
 }
 export const BOOSTS: readonly Boost[] = [
   { id: 'strongWinch', name: 'Strong Winch', base: 20, perLevel: 10, about: 'Heavy things reel up 50% faster.' },
@@ -309,14 +369,17 @@ export const BOOSTS: readonly Boost[] = [
   // Fossil Dig (docs/DIAMOND-FOSSILS-PLAN.md). Prices use the bed's number from 1 (bed 1 is level 21).
   { id: 'fossilBrush', name: 'Fossil Brush', base: 25, perLevel: 5, about: 'The first fossil that cracks comes up anyway.', beds: true },
   { id: 'digMap', name: 'Dig Map', base: 20, perLevel: 5, about: 'Shows whose bone each fossil is before you dig.', beds: true },
+  // Asteroid Mine (docs/DIAMOND-ASTEROID-PLAN.md). Prices use the asteroid's number from 1 (asteroid 1 is level 31).
+  { id: 'tractorBeam', name: 'Tractor Beam', base: 25, perLevel: 5, about: 'The first space find that wobbles comes up anyway.', asteroids: true },
+  { id: 'starScanner', name: 'Star Scanner', base: 20, perLevel: 5, about: 'Shows which space finds are buried before you drop.', asteroids: true },
 ];
 export const BOOST_IDS: readonly BoostId[] = BOOSTS.map((b) => b.id);
 /** The boosts a mystery sack can give (the first four, so sacks are as they always were). */
 export const SACK_BOOST_IDS: readonly BoostId[] = ['strongWinch', 'luckyCharm', 'extraTime', 'rockBlaster'];
 /** The boosts on sale before a level. */
-export const boostsFor = (level: number): readonly Boost[] => BOOSTS.filter((b) => (b.caverns ? isCavern(level) : b.beds ? isBed(level) : true));
+export const boostsFor = (level: number): readonly Boost[] => BOOSTS.filter((b) => (b.caverns ? isCavern(level) : b.beds ? isBed(level) : b.asteroids ? isAsteroid(level) : true));
 /** The number a boost's price is worked out from: the level, or the cavern's own number (1 to 10) in the Monster Dig. */
-export const priceLevel = (level: number) => (isBed(level) ? level - LAST_CAVERN : isCavern(level) ? level - LAST_LEVEL : level);
+export const priceLevel = (level: number) => (isAsteroid(level) ? level - LAST_BED : isBed(level) ? level - LAST_CAVERN : isCavern(level) ? level - LAST_LEVEL : level);
 /** Monster Lure: rare, giant and ultra monsters this many times as likely. */
 export const MONSTER_LURE = 1.5;
 /** Strong Winch: everything heavier than light reels this many times as fast. */
@@ -351,13 +414,14 @@ export type RareMeasure = 'diamond_rare_kinds' | 'diamond_rare_total' | 'diamond
 export type MonsterMeasure = 'diamond_monster_kinds' | 'diamond_monster_total' | 'diamond_monster_shiny' | 'diamond_monster_giant' | 'diamond_monster_ultra';
 export type FossilMeasure = 'diamond_fossil_bones' | 'diamond_fossil_skeletons' | 'diamond_fossil_half' | 'diamond_fossil_ammonite' | 'diamond_fossil_megalodon';
 export type FindMeasure = 'diamond_find_kinds' | 'diamond_find_lily';
+export type SpaceMeasure = 'diamond_space_kinds' | 'diamond_space_shooting' | 'diamond_space_heart' | 'diamond_space_dodger' | 'diamond_space_stars';
 export interface WorkshopItem {
   id: string;
   name: string;
   slot: Slot;
   rarity: Rarity;
   /** Can't be bought: comes with this achievement (or this many Monster Book kinds). */
-  earnedBy?: AchievementMeasure | 'diamond_monster_kinds' | 'diamond_fossil_skeletons';
+  earnedBy?: AchievementMeasure | 'diamond_monster_kinds' | 'diamond_fossil_skeletons' | 'diamond_space_kinds';
   /** What `earnedBy` must reach, when not ACHIEVEMENT_NEEDS's number. */
   needs?: number;
 }
@@ -407,7 +471,17 @@ export const ACHIEVEMENTS = [
   { id: 'diamond-find-hunter', name: 'Rare Bone Hunter: 4 finds', emoji: '🔍', measure: 'diamond_find_kinds', goal: 4, for: 'Dig up 4 different rare finds' },
   { id: 'diamond-find-book', name: 'Full Rare Bone Book: all 8', emoji: '📕', measure: 'diamond_find_kinds', goal: 8, for: 'Dig up all 8 rare finds' },
   { id: 'diamond-find-lily', name: 'Lily White Finder', emoji: '🤍', measure: 'diamond_find_lily', goal: 1, for: 'Dig up the Lily White Bone (1 in 200 goes!)' },
+  // Asteroid Mine (docs/DIAMOND-ASTEROID-PLAN.md): kept for good.
+  { id: 'diamond-space-first', name: 'First Meteorite', emoji: '☄️', measure: 'diamond_space_kinds', goal: 1, for: 'Bring up your first space find in the Asteroid Mine' },
+  { id: 'diamond-space-half', name: 'Half the Chart: 6 kinds', emoji: '🔭', measure: 'diamond_space_kinds', goal: 6, for: 'Find 6 different space finds for the Star Chart' },
+  { id: 'diamond-space-chart', name: 'Full Star Chart: all 12', emoji: '🌌', measure: 'diamond_space_kinds', goal: 12, for: 'Find all 12 space finds' },
+  { id: 'diamond-space-shooting', name: 'Shooting Star', emoji: '🌠', measure: 'diamond_space_shooting', goal: 1, for: 'Catch a Shooting Star (1 in 80 find spots!)' },
+  { id: 'diamond-space-heart', name: 'Star Heart', emoji: '💫', measure: 'diamond_space_heart', goal: 1, for: 'Bring up the Star Heart' },
+  { id: 'diamond-space-dodger', name: 'Shower Dodger', emoji: '🛡️', measure: 'diamond_space_dodger', goal: 1, for: 'Pass a meteor shower level without one empty drop' },
+  { id: 'diamond-space-ace', name: 'Space Ace: all 30 stars', emoji: '🚀', measure: 'diamond_space_stars', goal: 30, for: '3 stars on all 10 asteroid levels' },
 ] as const;
+/** Star Chart trophy steps: kinds of space find for bronze, silver and gold. */
+export const STAR_CHART_CUP_STEPS = [4, 8, 12] as const;
 /** Fossil Museum trophy steps: whole skeletons for bronze, silver and gold. */
 export const FOSSIL_CUP_STEPS = [3, 8, 12] as const;
 /** Monster Book trophy steps: kinds caught for bronze, silver and gold. */
@@ -416,4 +490,4 @@ export const MONSTER_CUP_STEPS = [15, 40, 75] as const;
 export const RARE_CUP_STEPS = [3, 5, 7] as const;
 
 // ---- Points (rules_fn, Stage 4) ----
-export const POINTS = { firstPass: 2, newStar: 1, diamond: 5, firstMonster: 3, firstFossil: 3 };
+export const POINTS = { firstPass: 2, newStar: 1, diamond: 5, firstMonster: 3, firstFossil: 3, firstSpace: 3 };

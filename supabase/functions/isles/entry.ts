@@ -111,6 +111,8 @@ Deno.serve(
         player, race: id, expected_version: expectedVersion, island, day, result, prize,
         post_to: post?.to ?? null, post_home_win: post?.post.homeWin ?? false, post_coins: post?.post.coins ?? 0,
       }),
+    sail: (player, expectedVersion, island, day, unlocked) =>
+      call<boolean>('record_isles_sail', { player, expected_version: expectedVersion, island, day, unlocked }),
     guideDone: (player) => call<boolean>('record_isles_guide_done', { player }),
     keeper: (player, keeper) => call<boolean>('record_isles_keeper', { player, keeper }),
     name: (player, name) => call<boolean>('record_isles_name', { player, name }),

@@ -6,9 +6,12 @@
 /** Hero levels: start at 1, a trainer stands between each pair, so 9 trainers. */
 export const MAX_LEVEL = 10;
 
-/** Adventures: one a school day, saved up for missed weekdays, never more than this waiting. */
-export const ADVENTURES_A_DAY = 1;
-export const MAX_SAVED_ADVENTURES = 3;
+/** Adventures: two a school day (James, 17 Dec 2026 NZ: "two a day"), saved up for missed weekdays, never more than this waiting. */
+export const ADVENTURES_A_DAY = 2;
+export const MAX_SAVED_ADVENTURES = 4;
+
+/** A pupil's first adventures are gentle (C1, docs/plans/bonkers-content/PLAN.md): right answers always win, no last heart lost. */
+export const GENTLE_ADVENTURES = 3;
 
 /**
  * Hearts at the start of every fight (full again each fight: nothing carries over). The monster swings back while the
@@ -30,9 +33,11 @@ export const STARS = { win: 3, bonked: 1, quest: 3 } as const;
 
 /** Stickers (for the sticker shop, stage B.2) from each fight won. */
 export const STICKERS_A_WIN = 1;
+/** A consolation sticker for a fight the monster won (C1), so every adventure buys something. */
+export const STICKERS_A_BONK = 1;
 
 /** Stars to fill the bar on each level before its trainer appears (index = level). */
-export const STARS_TO_TRAINER = [0, 22, 26, 30, 34, 38, 42, 46, 50, 54, 0];
+export const STARS_TO_TRAINER = [0, 24, 40, 50, 60, 70, 80, 90, 100, 110, 0];
 
 /** The hero's own hitting power at a level, before gear. */
 export const basePower = (level: number) => 10 + 3 * (level - 1);
@@ -81,12 +86,14 @@ export const BOOSTS = [
 export const TOUGH = {
   /**
    * The smash a question needs to finish the monster (one of these, seeded), as a multiple of the hero's power: the boost
-   * times any special move. 3: a ×3 or more; 4 and 6: a ×10 or a special move; 8: a ×10 or the Kitchen Knight's ×3 on a ×3.
-   * Harder ones (James, 29 Nov 2026: "make monsters hit harder") so even a special move doesn't always finish it.
+   * times any special move. 2: any right answer; 3: a ×3 or more; 4 and 6: a ×10 or a special move.
+   * Eased 17 Dec 2026 NZ (C1, docs/plans/bonkers-content/PLAN.md): with [3, 4, 6, 8] and counter [3, 3, 4, 4] real pupils
+   * won 53% of fights at 81% right. Sim now (special on 6 fights in 10, like real pupils): 98% won all right, 79% at 80%,
+   * 56% at 55%.
    */
-  finish: [3, 4, 6, 8],
+  finish: [2, 3, 4, 6],
   /** Hearts the monster smashes back when left standing after an answer (one of these, seeded). */
-  counter: [3, 3, 4, 4],
+  counter: [2, 2, 3, 3],
   /** Hearts at the start of a fight, and against a trainer. */
   hearts: 6,
   trainerHearts: 8,

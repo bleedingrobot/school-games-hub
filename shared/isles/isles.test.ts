@@ -2,12 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { seededRandom } from '../maths/serverQuestions';
 import { CHUNK_PRICE } from './config';
-import { coinsCollected, collect, newIsland, playTurn, room, type Action, type Island } from './engine';
+import { coinsCollected, collect, newIsland, picksLeft, playTurn, reached, room, sail, themeOf, type Action, type Island } from './engine';
 import { nextStep } from './nextStep';
 import { GULL_RIDERS, gullRiders, racerOf, raceProblem, runRace, type Racer } from './race';
 
 describe('Sky Isles rules', () => {
   it('never lets a challenger win with no answers right (James, 3 Nov 2026), never loses anything at the end of a turn, and checks the choices', () => {
+    moreIslands();
     expect(raceProblem({ ...newIsland(), turn: 1 }, GULL_RIDERS, 'me')).toBeNull();
     let wins = 0;
     for (let i = 0; i < 2000; i++) {
@@ -67,3 +68,41 @@ describe('Sky Isles rules', () => {
   });
 
 });
+
+/** More islands (docs/plans/isles-expansions/PLAN.md): one new island for each finished landmark, the islands left
+ * behind kept as they were, and the ones reached kept for good. Run inside the rules test (the test budget). */
+function moreIslands() {
+  {
+    const start: Island = { ...newIsland(), coins: 999, turnsLeft: 4 };
+    expect(sail(start, 'frost')).toBe('not-reached');
+    expect(sail(start, 'sky')).toBe('here-already');
+
+    const lit: Island = { ...start, lighthouse: 4 };
+    expect(picksLeft(lit)).toBe(1);
+    const toFrost = sail(lit, 'frost');
+    if (typeof toFrost === 'string') throw new Error(toFrost);
+    // A brand-new island with its own coins; turns stay with the pupil; Sky Isle is kept as it was.
+    expect(themeOf(toFrost.island)).toBe('frost');
+    expect(toFrost.island.coins).toBe(150);
+    expect(toFrost.island.lighthouse).toBe(0);
+    expect(toFrost.island.turnsLeft).toBe(4);
+    expect(toFrost.island.away?.sky?.coins).toBe(999);
+    expect(toFrost.unlocked).toEqual(['frost']);
+    expect(picksLeft(toFrost.island)).toBe(0);
+    expect(sail(toFrost.island, 'shore')).toBe('not-reached');
+
+    // Back to Sky Isle: everything as it was; Frost Isle kept.
+    const back = sail({ ...toFrost.island, coins: 42 }, 'sky');
+    if (typeof back === 'string') throw new Error(back);
+    expect(back.island.theme).toBeUndefined();
+    expect(back.island.coins).toBe(999);
+    expect(back.island.away?.frost?.coins).toBe(42);
+    expect(reached(back.island)).toEqual(['sky', 'frost']);
+
+    // Next season (a fresh Sky Isle): Frost Isle is still reached, and starts fresh.
+    const next = sail(newIsland(), 'frost', ['frost']);
+    if (typeof next === 'string') throw new Error(next);
+    expect(next.island.coins).toBe(150);
+    expect(picksLeft(newIsland(), ['frost'])).toBe(0);
+  }
+}

@@ -7,8 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useGameKeys } from '../../kit';
 import { type BoostId, type Slot } from '../../../shared/diamond/config';
 import { nextStep } from '../../../shared/diamond/nextStep';
-import { bedsOpen, canStart, cavernsOpen, levelsOpen, newAchievements, type Player } from '../../../shared/diamond/progress';
-import { LAST_LEVEL, isBed, isCavern } from '../../../shared/diamond/config';
+import { asteroidsOpen, bedsOpen, canStart, cavernsOpen, levelsOpen, newAchievements, type Player } from '../../../shared/diamond/progress';
+import { LAST_LEVEL, isAsteroid, isBed, isCavern } from '../../../shared/diamond/config';
 import { levelName as nameOf } from './levelNames';
 import type { DiamondBackend, Ended, Started } from './backend';
 import { LevelMap, type MapButton } from './LevelMap';
@@ -40,6 +40,9 @@ function bestLevel(p: Player, now: Date, unlimited = false, double = false): num
   // And today's new bed in the Fossil Dig.
   const beds = bedsOpen(p, now, unlimited, double);
   if (beds.next !== null && beds.nextOpen) return beds.next;
+  // And today's new asteroid in the Asteroid Mine.
+  const rocks = asteroidsOpen(p, now, unlimited, double);
+  if (rocks.next !== null && rocks.nextOpen) return rocks.next;
   if (p.deepest < LAST_LEVEL && caves.replays.length) return caves.replays[caves.replays.length - 1];
   return Math.max(1, p.deepest);
 }
@@ -130,7 +133,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
     // After a level, the shop and "again" offer the same level if it wasn't passed, else the best next one.
     // A bed or cavern passed with nothing new open stays on that level, rather than jumping back up to the last level.
     const best = bestLevel(p, now());
-    setSelected(e.result.passed && !((isBed(e.result.level) || isCavern(e.result.level)) && best === Math.max(1, p.deepest)) ? best : e.result.level);
+    setSelected(e.result.passed && !((isAsteroid(e.result.level) || isBed(e.result.level) || isCavern(e.result.level)) && best === Math.max(1, p.deepest)) ? best : e.result.level);
     go('end');
   };
 
@@ -156,7 +159,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   // A new pupil's map lights up Play until they've played once.
   const mapGlow = glow ?? (player.lifetime.plays === 0 && help !== 'off' ? 'play' : null);
   const startable = canStart(player, selected, today, unlimited, double);
-  const nextOf = (n: number) => (isBed(n) ? bedsOpen(player, today, unlimited, double) : isCavern(n) ? cavernsOpen(player, today, unlimited, double) : levelsOpen(player, today, unlimited, double)).next;
+  const nextOf = (n: number) => (isAsteroid(n) ? asteroidsOpen(player, today, unlimited, double) : isBed(n) ? bedsOpen(player, today, unlimited, double) : isCavern(n) ? cavernsOpen(player, today, unlimited, double) : levelsOpen(player, today, unlimited, double)).next;
   const why = startable ? '' : selected === nextOf(selected) ? `${nameOf(selected)} opens tomorrow.` : `${nameOf(selected)} is still locked.`;
   const againLabel = ended && ended.result.passed && selected !== ended.result.level ? `Play ${nameOf(selected).toLowerCase()}` : `Play ${nameOf(ended?.result.level ?? selected).toLowerCase()} again`;
 
@@ -214,6 +217,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           onMap={() => go('map')}
           onMuseum={() => { setBookStart('fossils'); go('book'); }}
           onFindBook={() => { setBookStart('finds'); go('book'); }}
+          onStarChart={() => { setBookStart('stars'); go('book'); }}
         />
       )}
       {screen === 'shop' && (

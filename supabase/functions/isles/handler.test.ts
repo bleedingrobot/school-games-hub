@@ -225,7 +225,7 @@ it("lets classmates visit, leave gifts and race each other's islands, never writ
   expect(JSON.stringify(sky)).not.toMatch(/coins|crystals|seed|maths/);
   // A visit is look only.
   const visit = (await send('pupil-a', { action: 'visit', who: 'pupil-b' })).body.visit;
-  expect(Object.keys(visit.look).sort()).toEqual(['decorations', 'islanders', 'lighthouse', 'spots']);
+  expect(Object.keys(visit.look).sort()).toEqual(['decorations', 'islanders', 'lighthouse', 'spots', 'theme']);
   expect((await send('pupil-a', { action: 'visit', who: 'pupil-x' })).status).toBe(404);
 
   // Gifts: free, one sent a day, three given a day; they wait in the post until Ben loads.

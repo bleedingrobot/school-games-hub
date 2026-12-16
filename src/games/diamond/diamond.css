@@ -180,6 +180,7 @@
 .dd-gauge--dig .dd-dig-gate__art { width: 44px; height: 44px; margin: 0; }
 .dd-gauge--dig .dd-dig-gate__title { margin: 0; }
 .dd-gauge--beds .dd-dig-gate { background: rgba(92, 58, 24, 0.88); }
+.dd-gauge--rocks .dd-dig-gate { background: rgba(20, 22, 64, 0.9); }
 
 /* Not wide enough for three columns: the chosen level sits above the panel, the gauge stays on the right. */
 @media (max-width: 1099px) {

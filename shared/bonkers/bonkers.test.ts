@@ -1,14 +1,18 @@
 // Smash Quest's rules (docs/BONKERS-PLAN.md): the fight replay, today's quests and adventures waiting, and the rewards.
 // The pace across a season is the sim's job (npm run bonkers:sim), not a test.
 import { describe, expect, it } from 'vitest';
-import { HEARTS, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
+import { ADVENTURES_A_DAY, GENTLE_ADVENTURES, HEARTS, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
 import { zoneById } from './content';
 import {
   adventuresWaiting, buyItem, chestPiece, wearItem, emptyProgress, heroPower, makeAdventure, parseQuest, questOptions, replay, rewardsFor,
   startHearts, starsToTrainer, type Mark, type Progress,
 } from './engine';
 
-const hero = (over: Partial<Progress> = {}): Progress => ({ ...emptyProgress(), hero: { cls: 'knight', look: 'girl' }, ...over });
+// A hero past their gentle first adventures (GENTLE_ADVENTURES), so the fights follow the usual rules.
+const hero = (over: Partial<Progress> = {}): Progress => {
+  const p = emptyProgress();
+  return { ...p, hero: { cls: 'knight', look: 'girl' }, stats: { ...p.stats, adventures: GENTLE_ADVENTURES }, ...over };
+};
 const rights = (n: number, special = false): Mark[] => Array.from({ length: n }, (_, i) => ({ right: true, special: special && i === 0 }));
 
 describe('Smash Quest rules', () => {
@@ -70,9 +74,19 @@ describe('Smash Quest rules', () => {
     expect(lost.results[0]).toMatchObject({ outcome: 'bonked' });
     expect(lost.blows[0].hurt).toBe(tough.moments![0].counter! + 2);
     expect(startHearts(tough, false)).toBe(TOUGH.hearts);
+    // A lost fight still gives a consolation sticker.
+    expect(lost.stickers).toBe(lost.results.filter((x) => x.outcome === 'bonked').length);
+
+    // A new pupil's first adventures are gentle: wrong answers never take the last heart, and any right answer wins.
+    const gentle = makeAdventure(123, quest, { ...hero(), stats: { ...hero().stats, adventures: 0 } });
+    expect(gentle.gentle).toBe(true);
+    const soft = replay(gentle, [...Array.from({ length: 6 }, () => ({ right: false, special: false })), { right: true, special: false }]);
+    expect(soft.blows.slice(0, 6).every((b) => b.hearts >= 1 && b.ended === null)).toBe(true);
+    expect(soft.results[0]).toMatchObject({ outcome: 'won' });
+    expect(makeAdventure(123, quest, hero()).gentle).toBeUndefined();
   });
 
-  it('two quests a day, the same all day; adventures wait for missed school days but never more than 3', () => {
+  it('two quests a day, the same all day; adventures wait for missed school days but never more than MAX_SAVED_ADVENTURES', () => {
     const a = questOptions('pupil-a', '2026-11-30', 1);
     expect(questOptions('pupil-a', '2026-11-30', 1)).toEqual(a);
     expect(a.every((q) => parseQuest(q.id)?.id === q.id)).toBe(true);
@@ -84,11 +98,11 @@ describe('Smash Quest rules', () => {
     expect(parseQuest('moon:wins:4:0')).toBeNull();
     expect(parseQuest('laundry:wins:9:0')).toBeNull();
 
-    // Used today's on Monday: none left Monday, one on Tuesday; a weekend adds nothing; a week off gives 3.
+    // Used today's on Monday: none left Monday, two on Tuesday; a weekend adds nothing; a week off gives the most.
     const used = { credits: 0, creditDay: '2026-11-30' }; // a Monday
-    expect(adventuresWaiting({ credits: 0, creditDay: null }, '2026-11-29')).toBe(1); // first visit, even on a Sunday
+    expect(adventuresWaiting({ credits: 0, creditDay: null }, '2026-11-29')).toBe(ADVENTURES_A_DAY); // first visit, even on a Sunday
     expect(adventuresWaiting(used, '2026-11-30')).toBe(0);
-    expect(adventuresWaiting(used, '2026-12-01')).toBe(1);
+    expect(adventuresWaiting(used, '2026-12-01')).toBe(ADVENTURES_A_DAY);
     expect(adventuresWaiting({ credits: 0, creditDay: '2026-12-04' }, '2026-12-06')).toBe(0); // Friday to Sunday
     expect(adventuresWaiting(used, '2026-12-08')).toBe(MAX_SAVED_ADVENTURES);
   });
