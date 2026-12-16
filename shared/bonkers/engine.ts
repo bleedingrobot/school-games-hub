@@ -4,12 +4,12 @@
  * reads the clock or a random number of its own: the same inputs always give the same adventure and the same result.
  */
 import {
-  ADVENTURES_A_DAY, BIG_MONSTER_HITS, GENTLE_ADVENTURES, STICKERS_A_BONK, BOSS_HITS, HEARTS, MAX_LEVEL, MAX_SAVED_ADVENTURES, MONSTER_HITS, POINTS, SPECIAL, STARS, STARS_TO_TRAINER,
+  ADVENTURES_A_DAY, BIG_MONSTER_HITS, GENTLE_ADVENTURES, LEGEND_STARS, STICKERS_A_BONK, SURPRISES, BOSS_HITS, HEARTS, MAX_LEVEL, MAX_SAVED_ADVENTURES, MONSTER_HITS, POINTS, SPECIAL, STARS, STARS_TO_TRAINER,
   STICKERS_A_WIN, TRAINER_HEARTS, TOUGH, MONSTER_SWINGS, WRONG_HEARTS, TRAINER_HITS, AUTO_BONKS, AUTO_SHARE, BOOSTS, basePower, expectedGear, FIGHTS,
   QUESTIONS_AN_ADVENTURE,
 } from './config';
 import { ALL_BOSSES } from './season';
-import { CLASSES, GEAR, LOOKS, SLOTS, TOP_TIER, openZones, shopItem, trainerFor, zoneById, type HeroClass, type Look, type ShopKind, type Slot } from './content';
+import { CLASSES, GEAR, LOOKS, SLOTS, TOP_TIER, ZONES, openZones, shopItem, trainerFor, zoneById, type HeroClass, type Look, type ShopKind, type Slot } from './content';
 
 // ---------------------------------------------------------------- progress
 
@@ -25,6 +25,8 @@ export interface Stats {
   quests: number;
   trainers: number;
   rights: number;
+  /** C2: Mystery Door sneak peeks taken (missing on older saves). */
+  peeks?: number;
 }
 
 export interface Progress {
@@ -49,6 +51,13 @@ export interface Progress {
   book?: Record<string, number>;
   /** The last day (NZ) this pupil had the class boss fight (B.3): one a Friday. */
   bossDay?: string;
+  /** C5: the victory dance worn (a 'dance' shop item), and C6: Legend ranks earned past level 10. */
+  dance?: string | null;
+  legend?: number;
+  /** C5: zones whose every Monster Book page is filled (for the Zone Explorer achievement and trophy). */
+  zonesDone?: number;
+  /** C3: golden monsters smashed, by id (kept apart from `book` so the Monster Book count stays one a kind). */
+  goldBook?: Record<string, number>;
   /** Century Chest Double Turns Day: the NZ day the extra adventure was started, and its seed (it earns no hub points). */
   doubleDay?: string;
   doubleSeed?: string;
@@ -171,7 +180,11 @@ export function questOptions(player: string, today: string, level: number, adven
   const newest = zones[zones.length - 1];
   const others = zones.slice(0, -1);
   const first = newest;
-  const second = others.length ? others[Math.floor(r() * others.length)] : newest;
+  const picked = others.length ? others[Math.floor(r() * others.length)] : newest;
+  // C2 Granny's Mystery Door: on Wednesdays the second quest is a sneak peek into the next zone not opened yet (sized
+  // to the hero's level, like every fight).
+  const peek = isMysteryDay(today) ? ZONES.find((z) => z.opens > level) : undefined;
+  const second = peek ?? picked;
   const kinds: QuestKind[] = ['wins', 'big', 'hunt'];
   const make = (zone: string, avoid?: QuestKind): Quest => {
     let kind = kinds[Math.floor(r() * kinds.length)];
@@ -185,6 +198,10 @@ export function questOptions(player: string, today: string, level: number, adven
   const b = make(second.id, second.id === first.id ? a.kind : undefined);
   return [a, b];
 }
+
+/** Wednesday (NZ day): Granny's Mystery Door is on the quest board. */
+export const isMysteryDay = (today: string) => new Date(`${today}T00:00:00Z`).getUTCDay() === MYSTERY_WEEKDAY;
+const MYSTERY_WEEKDAY = 3;
 
 /** How many it takes to finish the quest. */
 export const questTarget = (q: Quest) => (q.kind === 'wins' ? q.fights - 1 : q.kind === 'big' || q.kind === 'boss' ? 1 : 3);
@@ -205,7 +222,18 @@ export interface Foe {
   hp: number;
   /** The zone's big monster. */
   big: boolean;
+  /** C3 (docs/plans/bonkers-content/PLAN.md): a golden one (about 1 in 15): 5 stickers and a gold Monster Book page. */
+  golden?: true;
+  /** C3: a quirk that changes the fight, never the maths (content.ts QUIRKS). */
+  quirk?: Quirk;
 }
+
+export const QUIRK_IDS = ['sleepy', 'showoff', 'armoured', 'thief'] as const;
+export type Quirk = (typeof QUIRK_IDS)[number];
+export const EVENT_IDS = ['duckling', 'picnic', 'chest'] as const;
+export type WanderKind = (typeof EVENT_IDS)[number];
+/** C3: something met on the way between two fights (after fight `after`, counted from 0). */
+export interface Wander { after: number; kind: WanderKind }
 
 /** Before each question: the hero's own bonks, then the question's surprise damage boost. */
 export interface Moment {
@@ -230,6 +258,8 @@ export interface Adventure {
    * take the last heart, so a new pupil can't lose a fight.
    */
   gentle?: true;
+  /** C3: one surprise between fights, on about half of adventures. */
+  event?: Wander;
 }
 
 /** A monster's health at a level: this many ordinary right hits (`hits`), so better gear makes fights shorter. */
@@ -259,7 +289,28 @@ export function makeAdventure(seed: number, quest: Quest, p: Pick<Progress, 'her
     return { id: mon.id, name: mon.name, hp: foeHp(p.level, MONSTER_HITS[v]), big: false };
   });
   if (quest.kind === 'big') foes[foes.length - 1] = { id: zone.big.id, name: zone.big.name, hp: foeHp(p.level, BIG_MONSTER_HITS), big: true };
-  return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r), rules: 2, ...gentle };
+  const moments = makeMoments(r);
+  // C3's surprises come from their own seed, so the fights above are the same as before for the same seed.
+  const s = seeded(seed ^ SURPRISE_SEED);
+  for (const f of foes) {
+    if (f.big) continue;
+    if (s() < SURPRISES.golden) f.golden = true;
+    if (s() < SURPRISES.quirk) f.quirk = QUIRK_IDS[Math.floor(s() * QUIRK_IDS.length)];
+  }
+  const event = foes.length >= 2 && s() < SURPRISES.event ? { event: { after: Math.floor(s() * (foes.length - 1)), kind: EVENT_IDS[Math.floor(s() * EVENT_IDS.length)] } } : {};
+  return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments, rules: 2, ...gentle, ...event };
+}
+
+const SURPRISE_SEED = 0x5eed5;
+
+/**
+ * The question's moment as it plays for this foe: a gentle adventure, or a Show-off monster's first question (it's busy
+ * dancing), set up so any right answer finishes it.
+ */
+export function momentFor(adv: Pick<Adventure, 'gentle' | 'moments'>, slot: number, foe: Pick<Foe, 'quirk'> | null, fightQuestions: number): Moment {
+  const raw = adv.moments?.[slot] ?? { autos: 0, boost: 1 };
+  if (adv.gentle || (foe?.quirk === 'showoff' && fightQuestions === 0)) return { ...raw, finish: raw.boost };
+  return raw;
 }
 
 /** Before each question slot: the hero's own smashes and the surprise boost. */
@@ -303,6 +354,8 @@ export interface Blow {
   hearts: number;
   /** The fight ended on this answer. */
   ended: Outcome | null;
+  /** C3: this right answer knocked an Armoured monster's armour off instead of finishing it. */
+  cracked?: boolean;
 }
 
 export interface FightResult {
@@ -311,6 +364,8 @@ export interface FightResult {
   outcome: Outcome;
   questions: number;
   rights: number;
+  /** C3: stickers this fight gave (or a Thief took: negative). */
+  stickers?: number;
 }
 
 export type Phase = 'fight' | 'trainer' | 'done';
@@ -327,6 +382,9 @@ export interface Replay {
   specialUsed: boolean;
   /** Questions where the monster can't bonk you (Wool Whirlwind). */
   calm: number;
+  /** Questions asked in this fight so far, and whether an Armoured monster still has its armour on (C3). */
+  fightQuestions: number;
+  armour: boolean;
   results: FightResult[];
   blows: Blow[];
   /** The next question's slot. */
@@ -356,8 +414,8 @@ function questDone(adv: Adventure, results: FightResult[]): boolean {
 }
 
 /** The monster's hits on the hero while they smash, before a question: never the last heart. Tied up (Wool Whirlwind): none. */
-export function monsterSwings(hearts: number, moment: Moment, tiedUp: boolean): number {
-  if (!moment.autos || tiedUp) return 0;
+export function monsterSwings(hearts: number, moment: Moment, tiedUp: boolean, asleep = false): number {
+  if (!moment.autos || tiedUp || asleep) return 0;
   return Math.max(0, Math.min(MONSTER_SWINGS, hearts - 1));
 }
 
@@ -383,7 +441,10 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
   const { power, cls, level, stars: startStars } = adv.start;
   const tough = adv.rules === 2;
   const heartsFor = (trainer: boolean) => startHearts(adv, trainer);
-  const fresh = (foe: Foe, trainer: boolean) => ({ foe, foeHp: foe.hp, hearts: heartsFor(trainer), maxHearts: heartsFor(trainer), specialUsed: false, calm: 0, questions: 0, rights: 0 });
+  const fresh = (foe: Foe, trainer: boolean, extraHearts = 0) => ({
+    foe, foeHp: foe.hp, hearts: heartsFor(trainer) + extraHearts, maxHearts: heartsFor(trainer) + extraHearts, specialUsed: false, calm: 0,
+    questions: 0, rights: 0, armour: foe.quirk === 'armoured',
+  });
   let phase: Phase = adv.foes.length ? 'fight' : 'done';
   let fight = 0;
   let cur = adv.foes.length ? fresh(adv.foes[0], false) : null;
@@ -413,7 +474,7 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
   for (let slot = 0; slot < marks.length && cur && phase !== 'done'; slot++) {
     const mark = marks[slot];
     // The monster's swing lands while the hero smashes, before the answer (and so before any special move).
-    const swung = monsterSwings(cur.hearts, adv.moments?.[slot] ?? { autos: 0, boost: 1 }, cur.calm > 0);
+    const swung = monsterSwings(cur.hearts, adv.moments?.[slot] ?? { autos: 0, boost: 1 }, cur.calm > 0, cur.foe.quirk === 'sleepy' && cur.questions === 0);
     cur.hearts -= swung;
     const useSpecial = mark.special && !cur.specialUsed;
     if (useSpecial) cur.specialUsed = true;
@@ -427,13 +488,14 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
     }
     // The hero's own smashes first (never the last one: a question always finishes a monster) while the monster swings
     // back (never the hero's last heart), then the question.
-    const raw = adv.moments?.[slot] ?? { autos: 0, boost: 1 };
-    // A gentle adventure sets up for the boost the question has, so any right answer finishes the monster.
-    const moment = adv.gentle ? { ...raw, finish: raw.boost } : raw;
+    const moment = momentFor(adv, slot, cur.foe, cur.questions);
     const autoHit = autoSmash(power, cur.foeHp, moment);
     cur.foeHp -= autoHit;
     const hit = mark.right ? Math.round(power * moment.boost * times) : 0;
     cur.foeHp = Math.max(0, cur.foeHp - hit);
+    // An Armoured monster's first finishing blow only knocks its armour off: it's left wobbling on 1, too dazed to smash back.
+    const cracked = cur.armour && mark.right && cur.foeHp === 0;
+    if (cracked) { cur.foeHp = 1; cur.armour = false; shield = true; }
     // Rules 2: a monster left standing smashes back (more after a wrong answer), and that can take the last heart.
     // The older rules: only a wrong answer smashes back.
     const hurt = shield ? 0 : tough ? (cur.foeHp > 0 ? (moment.counter ?? 1) + (mark.right ? 0 : WRONG_HEARTS) : 0) : mark.right ? 0 : WRONG_HEARTS;
@@ -444,10 +506,14 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
     if (mark.right) cur.rights += 1;
     if (useSpecial && cls === 'ninja' && mark.right) stickers += SPECIAL.ninja.stickers;
     const ended: Outcome | null = cur.foeHp <= 0 ? 'won' : cur.hearts <= 0 ? 'bonked' : null;
-    blows.push({ slot, right: mark.right, special: useSpecial, auto: autoHit, boost: moment.boost, hit, swung, ouch, hurt, foeHp: cur.foeHp, hearts: cur.hearts, ended });
+    blows.push({ slot, right: mark.right, special: useSpecial, auto: autoHit, boost: moment.boost, hit, swung, ouch, hurt, foeHp: cur.foeHp, hearts: cur.hearts, ended, ...(cracked ? { cracked: true } : {}) });
     if (!ended) continue;
     const trainer = (phase as Phase) === 'trainer';
-    results.push({ foe: cur.foe, trainer, outcome: ended, questions: cur.questions, rights: cur.rights });
+    // C3: golden monsters and Thieves give extra stickers when smashed; a Thief that wins pinches one (never in a gentle adventure).
+    const fightStickers = trainer ? 0 : ended === 'won'
+      ? STICKERS_A_WIN + (cur.foe.golden ? SURPRISES.goldenStickers : 0) + (cur.foe.quirk === 'thief' ? SURPRISES.thiefStickers : 0)
+      : STICKERS_A_BONK - (cur.foe.quirk === 'thief' && !adv.gentle ? Math.min(stickers + STICKERS_A_BONK, SURPRISES.thiefPinch) : 0);
+    results.push({ foe: cur.foe, trainer, outcome: ended, questions: cur.questions, rights: cur.rights, ...(trainer ? {} : { stickers: fightStickers }) });
     if (trainer) {
       trainerWon = ended === 'won';
       phase = 'done';
@@ -455,9 +521,16 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
       break;
     }
     stars += ended === 'won' ? STARS.win : STARS.bonked;
-    stickers += ended === 'won' ? STICKERS_A_WIN : STICKERS_A_BONK;
+    stickers += fightStickers;
+    // C3: something met on the way to the next fight.
+    let extraHearts = 0;
+    if (adv.event?.after === fight) {
+      if (adv.event.kind === 'duckling') stars += SURPRISES.ducklingStars;
+      if (adv.event.kind === 'chest') stickers += SURPRISES.chestStickers;
+      if (adv.event.kind === 'picnic') extraHearts = SURPRISES.picnicHearts;
+    }
     fight += 1;
-    if (fight < adv.foes.length) cur = fresh(adv.foes[fight], false);
+    if (fight < adv.foes.length) cur = fresh(adv.foes[fight], false, extraHearts);
     else afterFights();
   }
   // No marks yet, and no fights at all: nothing to play.
@@ -472,6 +545,8 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
     maxHearts: cur?.maxHearts ?? heartsFor(false),
     specialUsed: cur?.specialUsed ?? false,
     calm: cur?.calm ?? 0,
+    fightQuestions: cur?.questions ?? 0,
+    armour: cur?.armour ?? false,
     results,
     blows,
     slot: marks.length,
@@ -513,13 +588,28 @@ export function rewardsFor(before: Progress, r: Replay): Rewards {
     p.stars = Math.min(p.stars, Math.max(0, starsToTrainer(p.level) - 1));
     p.stats.trainers += 1;
     levelUp = p.level;
+  } else if (p.level >= MAX_LEVEL) {
+    // C6: past level 10 the bar keeps filling, a Legend rank every LEGEND_STARS.
+    const total = p.stars + r.stars;
+    p.legend = (p.legend ?? 0) + Math.floor(total / LEGEND_STARS);
+    p.stars = total % LEGEND_STARS;
   } else {
-    p.stars = p.level >= MAX_LEVEL ? 0 : Math.min(need, p.stars + r.stars);
+    p.stars = Math.min(need, p.stars + r.stars);
   }
   // The Monster Book: every monster smashed this adventure gets a tick.
   const book = { ...(before.book ?? {}) };
   for (const f of fights) if (f.outcome === 'won' && !f.foe.id.startsWith('boss-')) book[f.foe.id] = (book[f.foe.id] ?? 0) + 1;
   p.book = book;
+  p.zonesDone = ZONES.filter((z) => [...z.monsters, z.big].every((m) => (book[m.id] ?? 0) > 0)).length;
+  // C2: an adventure in a zone not opened yet came through Granny's Mystery Door.
+  const zoneOf = fights[0] && ZONES.find((z) => [...z.monsters, z.big].some((m) => m.id === fights[0].foe.id));
+  if (zoneOf && zoneOf.opens > before.level) p.stats.peeks = (p.stats.peeks ?? 0) + 1;
+  const golds = fights.filter((f) => f.outcome === 'won' && f.foe.golden);
+  if (golds.length) {
+    const goldBook = { ...(before.goldBook ?? {}) };
+    for (const f of golds) goldBook[f.foe.id] = (goldBook[f.foe.id] ?? 0) + 1;
+    p.goldBook = goldBook;
+  }
   const gear: string[] = [];
   const chests = (r.questDone ? 1 : 0) + (r.trainerWon ? 1 : 0);
   let extraStickers = 0;
