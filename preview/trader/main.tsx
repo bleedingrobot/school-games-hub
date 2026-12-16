@@ -85,6 +85,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           <button type="button" onClick={() => { trial.tools.forceJunk(); h.reload(); }}>Space junk</button>
           <button type="button" onClick={() => { trial.tools.setSystem({ ...PRETEND_CLASSMATES[2].design, label: 'Aurora' }); h.reload(); }} title="Your system, as if built">Pretend I built a system</button>
           <button type="button" onClick={() => { trial.tools.setSystem(SILLY_SYSTEM); h.reload(); }} title="Sunglasses sun, pizza planet, cheese moon, party hat, duck belt and star whales">Pretend I built a silly system</button>
+          <button type="button" onClick={() => { trial.tools.giftFromClassmate(); h.reload(); }} title="A pretend classmate sends you a cargo gift (Trade screen)">A classmate sends a gift</button>
           <button type="button" onClick={() => void classmates(h.reload)} title="Six classmates with systems join the Gallery; some give you stickers">Pretend classmates (Gallery)</button>
           <TourButton />
           <button type="button" onClick={() => { trial.tools.endSeason(); h.reload(); }} title="Needs a built sun in the Forge: shows the New Season choice">End the season (Forge)</button>

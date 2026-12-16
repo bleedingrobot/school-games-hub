@@ -11,6 +11,7 @@ import { MINE_DEPTH, ROBOT_ZAP, WRECK_RANK, WRECK_ROOMS, canMine } from '../../.
 import { RELICS } from '../../../shared/trader/relics';
 import { SIEGE_WINS } from '../../../shared/trader/events';
 import { EventsStrip } from './Events';
+import { GiftsBox } from './Gifts';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
 import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
@@ -1114,6 +1115,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
                 {tab === 'trade' && <EventsStrip galaxy={galaxy} game={game} onShowMap={showOnMap} />}
+                {tab === 'trade' && <GiftsBox api={api} game={game} busy={panelBusy} onAct={act} />}
                 {tab === 'trade' && game.visitors ? (
                   <p className="st-note st-visitors">🔭 {game.visitors.people} tourists visited your star system this morning and paid {game.visitors.credits.toLocaleString('en-NZ')} credits to see it.</p>
                 ) : null}
