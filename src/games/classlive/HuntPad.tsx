@@ -4,7 +4,7 @@
  *
  * On the team's device, round and round until every poster is found:
  *   1. Solve: the solver (turns go round the team) answers their own ladder question.
- *   2. Find: the device shows the grid square ("F8") on the school map. Help lights the column, then the row.
+ *   2. Find: the device shows only the coordinates ("F8") and the plain map (James, 16 Dec 2026: never the square). Help lights the column, then the row.
  *   3. Scan: the camera reads the poster's QR code (or type the 4 letters). The wrong poster says where it is.
  */
 import jsQR from 'jsqr';
@@ -24,7 +24,7 @@ export const MAP_BOX = { left: 70 / 1880, top: 235 / 1580, width: 1740 / 1880, h
 
 const factOf = (q: PublicQuestion, answer: number) => q.parts.map((p) => p.replace(/\?/g, String(answer))).join(' ');
 
-/** The school map with the grid, and (for Help) the column, the row or the square lit up. */
+/** The school map with the grid, and (for Help) the column, then the row lit up; never the square itself. */
 export function HuntMap({ square, help, pins = [] }: { square: string | null; help: number; pins?: { x: number; y: number; colour: string; label: string }[] }) {
   const col = square ? HUNT_COLS.indexOf(square[0]) : -1;
   const row = square ? Number(square.slice(1)) - 1 : -1;
@@ -36,7 +36,6 @@ export function HuntMap({ square, help, pins = [] }: { square: string | null; he
       <img src={huntMap} alt="The school map, with columns A to U along the top and rows 1 to 17 down the side" />
       {col >= 0 && help >= 1 && <i className="ch-map__col" style={{ left: pc(MAP_BOX.left + col * cw), top: pc(MAP_BOX.top), width: pc(cw), height: pc(MAP_BOX.height) }} />}
       {row >= 0 && help >= 2 && <i className="ch-map__row" style={{ left: pc(MAP_BOX.left), top: pc(MAP_BOX.top + row * rh), width: pc(MAP_BOX.width), height: pc(rh) }} />}
-      {col >= 0 && row >= 0 && help >= 3 && <i className="ch-map__square" style={{ left: pc(MAP_BOX.left + col * cw), top: pc(MAP_BOX.top + row * rh), width: pc(cw), height: pc(rh) }} />}
       {pins.map((p) => (
         <b key={p.label} className="ch-map__pin" style={{ left: pc(MAP_BOX.left + p.x * MAP_BOX.width), top: pc(MAP_BOX.top + p.y * MAP_BOX.height), ['--c' as string]: p.colour }}>{p.label}</b>
       ))}
@@ -208,7 +207,7 @@ export function HuntPad({ link, room, view, setView, me }: {
     if (out.status !== 200) throw new Error(String(b.error ?? 'Try again.'));
     if (b.reason === 'answered') { take(b); throw new Error('That one was already answered. Here is the next.'); }
     pending.current = { kid: b.kid, question: b.question };
-    if (b.free) setNote({ text: "Here's your square anyway. Keep going!", good: true });
+    if (b.free) setNote({ text: "Here are your coordinates anyway. Keep going!", good: true });
     return { correct: b.right === true, fact: factOf(q, b.answer as number), boxBefore: 0, boxAfter: 0, answer: b.answer as number };
   };
   const onDone = () => {
@@ -229,7 +228,7 @@ export function HuntPad({ link, room, view, setView, me }: {
     take(b);
     setTyped('');
     if (b.scan?.found) setNote({ text: '🎉 Found it! Pass the device to the next solver.', good: true });
-    else if (b.scan) setNote({ text: `Not this one! This poster is in ${b.scan.square}. Yours is in ${kid?.square ?? 'another square'}.`, good: false });
+    else if (b.scan) setNote({ text: `Not this one! This poster is at ${b.scan.square}. Yours is at ${kid?.square ?? 'other coordinates'}.`, good: false });
   };
   const skip = async () => {
     const out = await send({ action: 'play', do: 'skip' });
@@ -315,8 +314,8 @@ export function HuntPad({ link, room, view, setView, me }: {
             <QuestionModal
               key={question.slot}
               question={{ id: question.slot, parts: question.parts, spoken: question.spoken, prompt: question.prompt, choices: question.choices, choiceLabels: question.choiceLabels, input: question.input, maxLength: question.maxLength }}
-              title="Solve it to get your grid square"
-              note={kid && kid.wrong > 0 ? `${kid.freeAfter - kid.wrong} more try, then you get the square anyway` : `Poster ${t.stop + 1} of ${t.of}`}
+              title="Solve it to get your coordinates"
+              note={kid && kid.wrong > 0 ? `${kid.freeAfter - kid.wrong} more try, then you get the coordinates anyway` : `Poster ${t.stop + 1} of ${t.of}`}
               spot="Code Hunt" inline scribble={false} onSubmit={onSubmit} onDone={onDone}
             />
           ) : <p className="hu-wait">Getting {solverName}'s question…</p>}
@@ -332,13 +331,13 @@ export function HuntPad({ link, room, view, setView, me }: {
     <div className="hu-pad ch-pad">
       {top}
       <div className="ch-find">
-        <p className="ch-find__ask">Find the poster in square</p>
-        <p className="ch-square" aria-label={`Square ${kid.square ?? ''}`}>{kid.square}</p>
+        <p className="ch-find__ask">Find the poster at these coordinates</p>
+        <p className="ch-square" aria-label={`Coordinates ${kid.square ?? ''}`}>{kid.square}</p>
         {note && <p className={`ch-note ${note.good ? 'ch-note--good' : ''}`} role="status">{note.text}</p>}
         <HuntMap square={kid.square} help={help} />
         <div className="ch-row">
-          <button type="button" className="ch-btn ch-btn--help" onClick={() => setHelp((h) => Math.min(3, h + 1))} disabled={help >= 3}>
-            {help === 0 ? '💡 Help me' : help === 1 ? `💡 Column ${kid.square?.[0]} is lit. Now the row?` : help === 2 ? `💡 Row ${kid.square?.slice(1)} is lit. Show the square?` : '💡 There it is!'}
+          <button type="button" className="ch-btn ch-btn--help" onClick={() => setHelp((h) => Math.min(2, h + 1))} disabled={help >= 2}>
+            {help === 0 ? '💡 Help me' : help === 1 ? `💡 Column ${kid.square?.[0]} is lit. Now the row?` : `💡 Row ${kid.square?.slice(1)} is lit. Where do they cross?`}
           </button>
           <button type="button" className="ch-btn ch-btn--go" disabled={busy} onClick={() => setScanning(true)}>📷 Scan the poster</button>
         </div>
