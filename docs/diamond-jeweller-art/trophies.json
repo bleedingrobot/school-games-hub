@@ -1,0 +1,53 @@
+{
+  "game": "diamond-jeweller-trophies",
+  "filename_prefix": "diamond-jeweller/trophy",
+  "style": "epic",
+  "seed_by": "name",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-jeweller-trophies",
+  "picks": "docs/diamond-jeweller-art/trophy-picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "jewel-case-trophy-bronze",
+      "prompt": "A trophy shaped like a small open jewellery box on a pedestal, a ring and a necklace spilling over its edge, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and a few small sparkles. The trophy is the only thing in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "jewel-case-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "jewel-case-trophy-silver",
+      "prompt": "A trophy shaped like a small open jewellery box on a pedestal, a ring and a necklace spilling over its edge, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. The trophy is the only thing in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "jewel-case-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "jewel-case-trophy-gold",
+      "prompt": "A trophy shaped like a small open jewellery box on a pedestal, a ring and a necklace spilling over its edge, made of shining gold set with tiny coloured gems, a rich golden glow and bursts of sparkles all around. The trophy is the only thing in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "jewel-case-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

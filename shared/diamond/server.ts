@@ -11,7 +11,11 @@
  *               replay says (a level ends once); gives points;
  *   buy, wear   the Claw Workshop;
  *   fit         the Fossil Museum's Fit the bone question for a new bone (no value: the question; a value: marks it, once);
- *   swap        the Bone Box: 2 spare copies of a bone for a missing bone of a skeleton already started.
+ *   swap        the Bone Box: 2 spare copies of a bone for a missing bone of a skeleton already started;
+ *   craft       the Jeweller's Bench: makes a piece from Gem Pouch gems and coins (docs/DIAMOND-JEWELLER-PLAN.md);
+ *   polish      Polish! for a made piece: no slot starts (or picks up) a round of 3 questions from the pupil's own focus,
+ *               made and kept on the server; a slot and value marks one answer, once, and records it for the maths records;
+ *   wearJewel   puts a made piece on Nugget (or takes it off).
  *
  * Nothing that counts comes from the browser: the seed, the questions and the marks are the server's, and the result is
  * the replay's. Progress is saved only if nothing else saved it in between (a version number), so two tabs can't both
@@ -26,8 +30,9 @@ import { SWAP_COST, canSwap, fitQuestion, fittedOf, isFind, parseBone, swapChoic
 import { SHOOTING_STAR, spaceOf } from './space';
 import { applyResult, asteroidOpen, canStart, fossilOpen, newPlayer, needsStarter, nzDate, takeBoosts, type Player } from './progress';
 import { buy, wear } from './workshop';
+import { POLISH_QUESTIONS, craft, markPolish, openRound, pieceOf, polishCost, publicPlayer, startPolish, wearJewel } from './jeweller';
 
-export type DiamondAction = 'load' | 'levelStart' | 'answer' | 'levelEnd' | 'buy' | 'wear' | 'noteSeen' | 'fit' | 'swap';
+export type DiamondAction = 'load' | 'levelStart' | 'answer' | 'levelEnd' | 'buy' | 'wear' | 'noteSeen' | 'fit' | 'swap' | 'craft' | 'polish' | 'wearJewel';
 
 /** A level as the server keeps it: the questions (with answers) never leave the server. */
 export interface StoredLevel {
@@ -152,7 +157,14 @@ async function questionsFor(services: DiamondServices, player: string, seed: num
   return questions.length ? questions : null;
 }
 
+/** Every reply goes out through here: an open Polish! round's questions (they hold their answers) never leave the server. */
 export async function handleDiamond(services: DiamondServices, player: string, body: Record<string, unknown>): Promise<DiamondReply> {
+  const r = await handle(services, player, body);
+  const p = r.body.player as Player | undefined;
+  return p && typeof p === 'object' ? { ...r, body: { ...r.body, player: publicPlayer(p) } } : r;
+}
+
+async function handle(services: DiamondServices, player: string, body: Record<string, unknown>): Promise<DiamondReply> {
   const on = await services.enabled(player);
   if (on === null) return busy();
   if (!on) return no(403, 'Diamond Drop is not switched on for your class.', { code: 'game-off' });
@@ -260,7 +272,7 @@ export async function handleDiamond(services: DiamondServices, player: string, b
       if (kept) {
         if (applied.points > 0) await services.awardPoints(player, applied.points, `diamond:${seed}`);
         await services.progressChanged(player);
-        return ok({ result, coins: applied.coins, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, newFinds: applied.newFinds, newSpace: applied.newSpace, player: applied.player });
+        return ok({ result, coins: applied.coins, perk: applied.perk, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, newFinds: applied.newFinds, newSpace: applied.newSpace, player: applied.player });
       }
     }
     return busy();
@@ -329,6 +341,79 @@ export async function handleDiamond(services: DiamondServices, player: string, b
       if (kept) {
         await services.progressChanged(player);
         return ok({ got, player: next });
+      }
+    }
+    return busy();
+  }
+
+  if (body.action === 'craft' || body.action === 'wearJewel') {
+    // The Jeweller's Bench: make a piece (gems from the pouch, coins), or put one on Nugget (null takes it off).
+    const { piece } = body;
+    if (body.action === 'craft' ? typeof piece !== 'string' || !pieceOf(piece) : !(piece === null || (typeof piece === 'string' && pieceOf(piece)))) return unreadable();
+    for (let tries = 0; tries < TRIES; tries++) {
+      const s = await services.load(player);
+      if (s === 'busy') return busy();
+      const next = body.action === 'craft' ? craft(s.player, piece as string, nzDate(now())) : wearJewel(s.player, piece as string | null);
+      if (!next) return no(400, body.action === 'craft' ? 'You can’t make that one yet.' : 'You haven’t made that piece yet.');
+      const kept = await services.save(player, s.version, next);
+      if (kept === 'busy') return busy();
+      if (kept) {
+        if (body.action === 'craft') await services.progressChanged(player);
+        return ok({ player: next });
+      }
+    }
+    return busy();
+  }
+
+  if (body.action === 'polish') {
+    // Polish! (docs/DIAMOND-JEWELLER-PLAN.md): 3 questions from the pupil's own focus, made and kept here like Hold on!'s.
+    // A right answer adds a sparkle; a wrong one never takes the piece away. A re-polish can only add sparkles.
+    const { piece, slot, value } = body;
+    if (typeof piece !== 'string' || !pieceOf(piece)) return unreadable();
+    if (slot === undefined) {
+      for (let tries = 0; tries < TRIES; tries++) {
+        const s = await services.load(player);
+        if (s === 'busy') return busy();
+        // A round left open (the pop-up closed, or the page reloaded) carries on, free.
+        const open = openRound(s.player, piece);
+        if (open?.questions) return ok({ questions: open.questions.map((q, i) => publicQuestion(q, i)), marks: open.marks, player: s.player });
+        const cost = polishCost(s.player, piece);
+        if (cost === null) return no(400, s.player.lifetime.jewels?.[piece] ? 'That piece already has every sparkle.' : 'You haven’t made that piece yet.', { code: 'polished' });
+        if (cost > s.player.coins) return no(400, `A polish costs ${cost} coins.`, { code: 'coins' });
+        const context = await services.mathsContext(player);
+        if (!context) return busy();
+        const round = Math.floor(services.random() * 2 ** 32);
+        const questions = makeRunQuestions(context, POLISH_QUESTIONS, seededRandom(`diamond-polish-${round}`));
+        const next = startPolish(s.player, piece, round, questions);
+        if (!next) return busy();
+        const kept = await services.save(player, s.version, next);
+        if (kept === 'busy') return busy();
+        if (kept) return ok({ questions: questions.map((q, i) => publicQuestion(q, i)), marks: next.polish!.marks, cost, player: next });
+      }
+      return busy();
+    }
+    if (!Number.isInteger(slot) || typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1_000_000) return no(400, 'That answer couldn’t be read.');
+    for (let tries = 0; tries < TRIES; tries++) {
+      const s = await services.load(player);
+      if (s === 'busy') return busy();
+      const round = s.player.polish;
+      if (!round || round.piece !== piece || !round.questions) return no(409, 'That polish has ended.', { code: 'gone' });
+      const marked = markQuestion(round.questions[slot as number]);
+      if (!marked) return no(400, 'That answer couldn’t be marked.');
+      const right = sameAnswer(value, marked.answer);
+      const next = markPolish(s.player, slot as number, right);
+      if (!next) return no(400, 'You’ve already answered that one.', { code: 'answered' });
+      const kept = await services.save(player, s.version, next);
+      if (kept === 'busy') return busy();
+      if (kept) {
+        const ms = typeof body.ms === 'number' && Number.isFinite(body.ms) && body.ms >= 0 ? Math.min(body.ms, MAX_ANSWER_MS) : MAX_ANSWER_MS;
+        try {
+          await services.recordAnswers(player, `diamond-polish:${round.id}:${slot}`, [{ key: marked.key, correct: right, ms: Math.round(ms), at: services.now(), ...(right ? {} : { given: value }) }]);
+        } catch {
+          // The maths records are a bonus: the polish goes on without them.
+        }
+        await services.progressChanged(player);
+        return ok({ correct: right, answer: marked.answer, sparkles: next.lifetime.jewels![piece]!.sparkles, player: next });
       }
     }
     return busy();

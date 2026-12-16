@@ -40,6 +40,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'isles',
   },
   {
+    id: 'diamond-jeweller-2026-12-17',
+    date: '2026-12-17',
+    emoji: '💍',
+    title: 'Diamond Drop: the Jeweller’s Bench',
+    text: 'Make 16 pieces of jewellery from your gems, polish them with maths and dress up Nugget!',
+    game: 'diamond',
+  },
+  {
     id: 'ladder-cheers-2026-12-06',
     date: '2026-12-06',
     emoji: '🎉',

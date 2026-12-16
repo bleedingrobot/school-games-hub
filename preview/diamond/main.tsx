@@ -67,6 +67,10 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           {[0, 3, 6, 8].map((n) => (
             <button key={`rb${n}`} type="button" data-rarebook={n} onClick={() => { trial.tools.rareBoneBook(n); trial.tools.bedTo(LAST_CAVERN + 5); h.reload(); }}>{n}</button>
           ))}
+          <p>Jeweller's Bench: fill the Gem Pouch (this many of every gem, and the Heart Diamond):</p>
+          {[0, 5, 30].map((n) => (
+            <button key={`gp${n}`} type="button" data-pouch={n} onClick={() => { trial.tools.gemPouch(n); h.reload(); }}>{n}</button>
+          ))}
           <p>Monster Book pages filled:</p>
           {[0, 10, 40, 75].map((n) => (
             <button key={`m${n}`} type="button" onClick={() => { trial.tools.monsterBook(n); h.reload(); }}>{n}</button>

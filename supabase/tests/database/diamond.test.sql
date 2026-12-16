@@ -38,7 +38,7 @@ create function pg_temp.questions() returns jsonb language sql as $$ select '[{"
 select ok(exists (select 1 from public.hub_games where id = 'diamond' and switch_column = 'diamond_enabled' and counts_fn is not null
   and rules_fn is not null and players_fn is not null and season_fn is not null and last_played_fn is not null and keep_achievements),
   'Diamond Drop is registered with its hooks, keeping achievements through New Season');
-select is((select count(*)::integer from public.achievement_types where game = 'diamond'), 36, 'with 36 achievements (six, five for rare gems, seven for the Monster Dig, seven for the Fossil Dig, four for the Rare Bone Book, seven for the Asteroid Mine)');
+select is((select count(*)::integer from public.achievement_types where game = 'diamond'), 41, 'with 41 achievements (six, five for rare gems, seven for the Monster Dig, seven for the Fossil Dig, four for the Rare Bone Book, seven for the Asteroid Mine, five for the Jeweller''s Bench)');
 select is((select diamond_enabled from public.app_settings limit 1), false, 'the game starts switched off');
 
 -- ---- Pupils can't reach anything directly ----
@@ -78,7 +78,7 @@ select is(public.diamond_level(pg_temp.id('0a'), 777) -> 'marks', '[true, null]'
 select ok(public.diamond_end(pg_temp.id('0a'), 777, 1, pg_temp.state(10, 300, 1), '[5, 90]', null, '{"diamond": true}'), 'the level ends');
 select ok(not public.diamond_end(pg_temp.id('0a'), 777, 2, pg_temp.state(10, 900, 1), '[5, 90]', null, '{"diamond": true}'), '... once');
 select is(public.diamond_counts(pg_temp.id('0a')),
-  '{"diamond_gems": 12, "diamond_grips": 2, "diamond_level": 10, "diamond_kinds": 2, "diamond_found": 1, "diamond_stars": 5, "diamond_rare_kinds": 0, "diamond_rare_total": 0, "diamond_phoenix": 0, "diamond_monster_kinds": 0, "diamond_monster_total": 0, "diamond_monster_shiny": 0, "diamond_monster_giant": 0, "diamond_monster_ultra": 0, "diamond_fossil_bones": 0, "diamond_fossil_skeletons": 0, "diamond_fossil_half": 0, "diamond_fossil_ammonite": 0, "diamond_fossil_megalodon": 0, "diamond_find_kinds": 0, "diamond_find_lily": 0, "diamond_space_kinds": 0, "diamond_space_shooting": 0, "diamond_space_heart": 0, "diamond_space_dodger": 0, "diamond_space_stars": 0}'::jsonb,
+  '{"diamond_gems": 12, "diamond_grips": 2, "diamond_level": 10, "diamond_kinds": 2, "diamond_found": 1, "diamond_stars": 5, "diamond_rare_kinds": 0, "diamond_rare_total": 0, "diamond_phoenix": 0, "diamond_monster_kinds": 0, "diamond_monster_total": 0, "diamond_monster_shiny": 0, "diamond_monster_giant": 0, "diamond_monster_ultra": 0, "diamond_fossil_bones": 0, "diamond_fossil_skeletons": 0, "diamond_fossil_half": 0, "diamond_fossil_ammonite": 0, "diamond_fossil_megalodon": 0, "diamond_find_kinds": 0, "diamond_find_lily": 0, "diamond_space_kinds": 0, "diamond_space_shooting": 0, "diamond_space_heart": 0, "diamond_space_dodger": 0, "diamond_space_stars": 0, "diamond_jewel_kinds": 0, "diamond_jewel_sparkle": 0, "diamond_jewel_crown": 0}'::jsonb,
   'the achievement counts');
 
 -- ---- The Hall, own school only ----

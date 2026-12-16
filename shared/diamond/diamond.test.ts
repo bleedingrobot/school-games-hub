@@ -7,6 +7,8 @@ import { DIG_MONSTERS, rollMonster, tierChances } from './caverns';
 import { applyResult, canStart, digOpen, fossilOpen, measures, newPlayer, newSeason, takeBoosts, type Player } from './progress';
 import { ALL_BONES, AMMONITE, BONE_COUNT, LILY_WHITE, RARE_FINDS, bedGoalMet, chanceWords, expectedFinds, findOf, fitQuestion, fractionWords, parseBone, rareFindFor } from './fossils';
 import { newFieldAfter } from './server';
+import { HEART_CROWN, PIECES, POLISH_COST, canCraft, craft, jewelPerkCoins, markPolish, polishCost, publicPlayer, startPolish, wearJewel } from './jeweller';
+import type { Question } from '../maths/skillPack';
 import { makeRandom } from './random';
 import { FIRST_ASTEROID, LAST_ASTEROID, isAsteroid } from './config';
 import { SHOOTING_STAR, STAR_HEART, spaceGoalMet, starChartKinds } from './space';
@@ -105,7 +107,8 @@ describe('Diamond Drop rules', () => {
     }
   });
 
-  it('passing, stars, and one new level a day across New Zealand midnight', () => {
+  it('passing, stars, and one new level a day across New Zealand midnight (and the Jeweller’s Bench)', () => {
+    jewellerChecks();
     // Stars from a level's end: none if not passed, 1 for passing, 2 with 15 seconds left, 3 with every kind too.
     const s = startLevel(3, 5);
     const end = s.endTick;
@@ -385,5 +388,68 @@ function asteroidChecks() {
     expect(a.points).toBe(2 + 1 + 3);
     expect(starChartKinds(newSeason(a.player))).toBe(1);
     expect(measures(a.player)).toMatchObject({ diamond_space_kinds: 1, diamond_space_shooting: 1 });
+  }
+}
+
+/** The Jeweller's Bench (docs/DIAMOND-JEWELLER-PLAN.md): the pouch fills from banked gems, pieces cost gems, coins and other digs, Polish! only adds sparkles, and a worn 3-sparkle piece adds 5% to gem coins (run inside the stars test, for the test budget). */
+function jewellerChecks() {
+  {
+    const day = new Date('2026-12-17T01:00:00Z');
+    const base = playLevel({ level: 2, seed: 3, drops: [] });
+    const go = { ...base, banked: 200, coins: 230, caught: { quartz: 6, jade: 5, moonstone: 2, heartDiamond: 1 } };
+    // Every gem banked goes in the pouch, rare gems and the Heart Diamond too; the coins are as before with nothing worn.
+    const a = applyResult({ ...newPlayer(), deepest: 9 }, go, day);
+    expect(a.player.lifetime.pouch).toEqual({ quartz: 6, jade: 5, moonstone: 2, heartDiamond: 1 });
+    expect(a).toMatchObject({ perk: 0, coins: Math.floor(230 * 0.12) });
+    expect(applyResult(a.player, go, day).player.lifetime.pouch?.quartz).toBe(12);
+
+    // Making a piece: gems out of the pouch, coins paid, once only; a wrong answer never loses it.
+    let p: Player = { ...a.player, coins: 500 };
+    expect(canCraft(p, 'amethyst-earrings')).toMatchObject({ ok: false, reason: 'gems', missing: { amethyst: 4 } });
+    p = craft(p, 'quartz-ring', '2026-12-17')!;
+    expect(p.lifetime.pouch?.quartz).toBe(1);
+    expect(p.coins).toBe(480);
+    expect(p.lifetime.jewels?.['quartz-ring']).toEqual({ sparkles: 0, date: '2026-12-17', polishes: 0 });
+    expect(craft(p, 'quartz-ring', '2026-12-17')).toBeNull();
+    expect(PIECES).toHaveLength(16);
+    // The other digs: monsters, a whole skeleton, the Star Chart's kinds. Rare gems: the commonest kinds go first.
+    const rich: Player = { ...p, coins: 2000, lifetime: { ...p.lifetime, pouch: { sapphire: 9, starSapphire: 9, moonstone: 2, phoenixGem: 1, galaxyGem: 1 } } };
+    expect(canCraft(rich, 'monster-charm')).toMatchObject({ ok: false, reason: 'needs' });
+    expect(canCraft(rich, 'meteorite-cufflinks')).toMatchObject({ ok: false, reason: 'needs' });
+    const spacey = { ...rich, lifetime: { ...rich.lifetime, space: { ironMeteorite: { count: 1, first: 'x' }, moonGlass: { count: 1, first: 'x' }, stardust: { count: 1, first: 'x' }, made: { count: 9, first: 'x' } } } };
+    expect(canCraft(spacey, 'meteorite-cufflinks')).toMatchObject({ ok: false, reason: 'needs' }); // 3 real kinds (made-up pages count as nothing)
+    expect(canCraft({ ...spacey, lifetime: { ...spacey.lifetime, space: { ...spacey.lifetime.space, cometIce: { count: 2, first: 'x' } } } }, 'meteorite-cufflinks').ok).toBe(true);
+    expect(craft(rich, 'rare-gem-tiara', '2026-12-17')!.lifetime.pouch).toMatchObject({ moonstone: 0, galaxyGem: 0, phoenixGem: 1 });
+    expect(canCraft(rich, HEART_CROWN)).toMatchObject({ reason: 'gems', missing: { heartDiamond: 1, ruby: 3, fireOpal: 3 } });
+
+    // Polish!: the first round is free, later ones cost; the piece keeps its best round, up to 3.
+    const qs = [1, 2, 3].map((id) => ({ id, parts: ['2', '×', '3'], spoken: '', factKey: 'x', answer: 6 }) as unknown as Question);
+    expect(polishCost(p, 'quartz-ring')).toBe(0);
+    p = startPolish(p, 'quartz-ring', 7, qs)!;
+    p = markPolish(markPolish(p, 0, true)!, 1, true)!;
+    expect(markPolish(p, 1, false)).toBeNull();
+    p = markPolish(p, 2, false)!;
+    expect(p.lifetime.jewels?.['quartz-ring']?.sparkles).toBe(2);
+    expect(JSON.stringify(publicPlayer(p))).not.toMatch(/answer/);
+    expect(polishCost(p, 'quartz-ring')).toBe(POLISH_COST);
+    p = startPolish(p, 'quartz-ring', 8, qs)!;
+    expect(p.coins).toBe(480 - POLISH_COST);
+    p = markPolish(p, 0, true)!;
+    expect(p.lifetime.jewels?.['quartz-ring']?.sparkles).toBe(2);
+    p = markPolish(markPolish(p, 1, true)!, 2, true)!;
+    expect(polishCost(p, 'quartz-ring')).toBeNull();
+    expect(measures(p)).toMatchObject({ diamond_jewel_kinds: 1, diamond_jewel_sparkle: 1, diamond_jewel_crown: 0 });
+
+    // The perk: only a worn piece with every sparkle, 5% of the gem coins kept, on top of the replay's own coins.
+    expect(wearJewel(p, 'ruby-ring')).toBeNull();
+    const worn = wearJewel(p, 'quartz-ring')!;
+    expect(jewelPerkCoins(worn, 200)).toBe(10);
+    expect(jewelPerkCoins({ ...worn, lifetime: { ...worn.lifetime, jewels: { 'quartz-ring': { sparkles: 2, date: '2026-12-17' } } } }, 200)).toBe(0);
+    const b = applyResult(worn, go, day);
+    expect(b.perk).toBe(Math.floor(Math.floor(200 * 0.12) * 0.05));
+    expect(b.coins).toBe(Math.floor(230 * 0.12) + b.perk);
+    // New Season keeps the pouch, the Jewel Case and what Nugget wears.
+    const fresh = newSeason(b.player);
+    expect([fresh.jewelWorn, fresh.lifetime.jewels, fresh.lifetime.pouch]).toEqual([b.player.jewelWorn, b.player.lifetime.jewels, b.player.lifetime.pouch]);
   }
 }

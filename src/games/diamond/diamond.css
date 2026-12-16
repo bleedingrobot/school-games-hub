@@ -126,6 +126,7 @@
   position: absolute; top: -9px; right: -6px; background: var(--dd-gold); color: var(--dd-gold-ink); border-radius: 999px;
   padding: 2px 8px; font-size: 0.75rem; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); white-space: nowrap;
 }
+.dd-tile--wide { grid-column: span 2; min-height: 54px; flex-direction: row; gap: 8px; }
 .dd-tile:hover { border-color: var(--dd-gold); }
 .dd-tile:active { transform: translateY(2px); box-shadow: 0 2px 0 #0d0906; }
 
@@ -260,7 +261,8 @@
   .dd-bubble__text { margin: 0; flex: 1; font-size: 0.92rem; line-height: 1.25; }
   .dd-bubble .dd-btn--small { flex: none; padding: 4px 10px; font-size: 0.85rem; }
   .dd-root .dd-map .dd-btn--big { min-height: 64px; font-size: 1.5rem; }
-  .dd-menu__row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .dd-menu__row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .dd-menu__row .dd-tile--wide { grid-column: auto; min-height: 62px; }
   .dd-tile { min-height: 62px; padding: 6px 2px; border-radius: 14px; font-size: 0.85rem; }
   .dd-tile__icon { font-size: 1.4rem; }
   .dd-tile__long { display: none; }
@@ -719,4 +721,27 @@ img.dd-mb__cover { width: 96px; height: auto; }
 /* Four book tabs on a phone: room above each name for its key number. */
 @media (max-width: 640px) {
   .dd-shoptabs[aria-label="Which book"] .dd-shoptab { padding-top: 1.4rem; }
+}
+
+/* The Jeweller's Bench (docs/DIAMOND-JEWELLER-PLAN.md): the pouch, the pieces to make, the Jewel Case and Polish!. */
+.dd-jw { background-size: cover; background-position: center; }
+.dd-jw__pouch .dd-gems { flex-wrap: wrap; }
+.dd-jw__grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.dd-jw__grid--case { background-size: cover; background-position: center; border-radius: 18px; padding: 8px; }
+.dd-jw__card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 10px; border-radius: 16px;
+  background: var(--card); color: var(--ink); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); min-width: 0;
+}
+.dd-jw__card.is-made { box-shadow: 0 0 0 2px var(--dd-gold), 0 4px 12px rgba(0, 0, 0, 0.35); }
+.dd-jw__card.is-worn { box-shadow: 0 0 0 4px var(--dd-gold), 0 0 18px rgba(255, 214, 90, 0.7); }
+.dd-jw__card.is-empty { opacity: 0.7; }
+.dd-jw__recipe { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; text-align: left; width: 100%; }
+.dd-jw__recipe li { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.dd-jw__recipe li.is-have { font-weight: 700; }
+.dd-jw__sparkles { margin: 0; font-size: 1.3rem; letter-spacing: 2px; min-height: 1.5em; }
+.dd-jw__nugget { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--card); color: var(--ink); border-radius: 16px; padding: 8px 12px; }
+.dd-jw__nugget p { flex: 1; min-width: 180px; margin: 0; }
+.dd-jw__done { text-align: center; display: flex; flex-direction: column; align-items: center; max-width: 420px; }
+@media (max-width: 520px) {
+  .dd-jw__grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 }

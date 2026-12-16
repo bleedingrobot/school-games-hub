@@ -49,6 +49,28 @@ it('marks Hold on! answers itself, once each, and says nothing of the answers fi
   // Both marked answers were recorded for the maths records, each with its own once-key.
   expect(log.answers.map((a) => [a.answers[0].correct, a.once])).toEqual([[false, `diamond:${start.seed}:0`], [true, `diamond:${start.seed}:1`]]);
 
+  // Polish! at the Jeweller's Bench: made and marked here, once each, answers never sent first, recorded for the maths records.
+  const bench = setup();
+  const { services } = bench;
+  services.data.players['pupil-j'] = { player: { ...newPlayer(), coins: 30, lifetime: { ...newPlayer().lifetime, pouch: { quartz: 5 } } }, version: 1 };
+  expect((await bench.send('pupil-j', { action: 'polish', piece: 'quartz-ring' })).status).toBe(400); // not made yet
+  expect((await bench.send('pupil-j', { action: 'craft', piece: 'quartz-ring' })).body.player).toMatchObject({ coins: 10, lifetime: { pouch: { quartz: 0 } } });
+  expect((await bench.send('pupil-j', { action: 'craft', piece: 'jade-bangle' })).status).toBe(400);
+  const polish = (await bench.send('pupil-j', { action: 'polish', piece: 'quartz-ring' })).body;
+  expect(polish.questions).toHaveLength(3);
+  expect(JSON.stringify(polish)).not.toMatch(/"answer"|factKey/);
+  const right = (slot: number) => markQuestion(services.data.players['pupil-j'].player.polish!.questions![slot])!.answer;
+  const at2 = { action: 'polish', piece: 'quartz-ring' };
+  expect((await bench.send('pupil-j', { ...at2, slot: 0, value: right(0) })).body).toMatchObject({ correct: true, sparkles: 1 });
+  expect((await bench.send('pupil-j', { ...at2, slot: 0, value: right(0) })).status).toBe(400); // once only
+  expect((await bench.send('pupil-j', { ...at2, slot: 1, value: right(1) + 1 })).body).toMatchObject({ correct: false, sparkles: 1 });
+  // Picked up again (a closed pop-up) for free, with the same questions and marks.
+  expect((await bench.send('pupil-j', at2)).body).toMatchObject({ questions: polish.questions, marks: [true, false, null] });
+  const last = (await bench.send('pupil-j', { ...at2, slot: 2, value: right(2) })).body;
+  expect(last.player.polish).not.toHaveProperty('questions');
+  expect(bench.log.answers.map((x) => x.once)).toEqual([0, 1, 2].map((n) => `diamond-polish:${services.data.players['pupil-j'].player.polish!.id}:${n}`));
+  expect((await bench.send('pupil-j', { action: 'wearJewel', piece: 'quartz-ring' })).body.player.jewelWorn).toBe('quartz-ring');
+
   // With the teacher's switch off, nothing happens.
   const off = setup({ enabled: () => false });
   expect((await off.send('pupil-a', { action: 'levelStart', level: 1, boosts: [] })).body).toMatchObject({ code: 'game-off' });

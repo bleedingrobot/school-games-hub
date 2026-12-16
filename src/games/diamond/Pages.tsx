@@ -28,6 +28,7 @@ import type { DiamondBackend, Ended, HallRow } from './backend';
 import { ClawLooks } from './ClawLooks';
 import { Sprite } from './Sprite';
 import { KeyBadge } from '../../kit';
+import { JEWEL_PERK_SHARE, MAX_SPARKLES, PIECES, POLISH_COST, POLISH_QUESTIONS } from '../../../shared/diamond/jeweller';
 
 function Page({ id, title, onBack, backLabel = 'Back to the map', children, coins }: { id: string; title: string; onBack: () => void; backLabel?: string; children: ReactNode; coins?: number }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -228,6 +229,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
             Your gems were worth {r.coins} coins. {r.passed ? 'A replay' : 'A try that falls short'} keeps {sharePercent} in every 100 ({sharePercent}%), so you kept <strong>{ended.coins}</strong>.
           </p>
         )}
+        {(ended.perk ?? 0) > 0 && <p>✨ +{ended.perk} of those from the sparkly jewel Nugget is wearing.</p>}
         {r.questions > 0 && <p>Hold on! questions: you held on {r.held} of {r.questions} times.</p>}
         {r.freeBoost && <p>A mystery sack gave you a free {BOOSTS.find((b) => b.id === r.freeBoost)?.name} for your next level.</p>}
         {ended.newLevel && r.level < LAST_LEVEL && !unlimited && !(double && (ended.player.newLevelCount ?? 1) < 2) && <p>Level {r.level + 1} opens tomorrow. You can replay any level you’ve passed for stars, gems and coins.</p>}
@@ -602,6 +604,10 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
         <p>Pass the last fossil bed ({levelSpec(LAST_BED).place}) and a mining ship lands on an asteroid, for good: {ASTEROIDS.length} asteroid levels, from {ASTEROIDS[0].place} to {ASTEROIDS[ASTEROIDS.length - 1].place}. Space finds are buried like gems, and each level has a goal, like “{spaceGoalWords(ASTEROIDS[0].asteroid!.goal)}”.</p>
         <p><strong>Things move out there!</strong> Space rocks drift slowly about, some spin round a big rock in a ring, meteor showers knock loose rocks about every 20 seconds, and at the Black Hole Edge the finds slide towards the middle. Watch, then time your drop. There’s <strong>low gravity</strong> too: everything reels up {Math.round((LOW_GRAVITY - 1) * 100)}% faster.</p>
         <p>A find may wobble loose on the way up. A Hold on! question comes up from your own maths, as with gems (at most {QUESTION_CAP} a level, {QUESTION_CAP_LAST} on the last asteroid): right, and it comes up; wrong, and it floats back down where you can grab it again. Each new kind goes in your <strong>Star Chart</strong> (in Books, on the map), kept for good, with a real space fact. There are {SPACE_FINDS.length}, and the last is the <strong>Star Heart</strong>, deep in the last asteroid with big rocks orbiting round it: drop through a gap! One find spot in {Math.round(1 / SHOOTING_STAR_CHANCE)} holds a shiny <strong>Shooting Star</strong>. In the asteroids the Shop also sells the Tractor Beam and the Star Scanner.</p>
+        <h3 className="dd-h3">The Jeweller’s Bench</h3>
+        <p>Every gem you bring up still pays its coins, and one also drops into your <strong>Gem Pouch</strong> (rare gems and the Heart Diamond too). At the <strong>Jeweller’s Bench</strong> (on the map, next to the Shop) you make {PIECES.length} pieces of jewellery from pouch gems and coins, from a Quartz Ring ({PIECES[0].coins} coins) to the Heart Diamond Crown ({PIECES[PIECES.length - 1].coins} coins). A few also need things from the other digs: monsters in your Monster Book, a whole skeleton, or kinds in your Star Chart.</p>
+        <p>Every new piece gets a <strong>Polish!</strong>: {POLISH_QUESTIONS} questions from your own maths. Each right answer adds a sparkle (up to {MAX_SPARKLES} ✨). A wrong answer never takes the piece away. Polish it again any time in the Jewel Case for {POLISH_COST} coins to add more sparkles.</p>
+        <p>Your pieces stay in your <strong>Jewel Case</strong> for good. Put one on Nugget and it shows on the map and in the dig. A piece with all {MAX_SPARKLES} sparkles gives +{Math.round(JEWEL_PERK_SHARE * 100)}% coins on gems while Nugget wears it.</p>
         <h3 className="dd-h3">One new level a day</h3>
         <p>You can try today’s new level as many times as you like. Once you pass it, the next level opens tomorrow. Levels you’ve passed are always open to replay. Some days your teacher may give unlimited new levels.</p>
         <h3 className="dd-h3">Stars and coins</h3>

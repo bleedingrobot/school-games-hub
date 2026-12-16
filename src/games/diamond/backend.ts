@@ -59,6 +59,25 @@ export interface Ended {
   newSpace?: string[];
   /** Rare Bone Book finds found for the very first time (new pages). Missing: none. */
   newFinds?: string[];
+  /** Coins from the worn 3-sparkle jewel, already in `coins`. Missing: none. */
+  perk?: number;
+  player: Player;
+}
+
+/** A Polish! round at the Jeweller's Bench: its questions (without answers) and the marks so far. */
+export interface PolishAsked {
+  questions: PublicQuestion[];
+  marks: (boolean | null)[];
+  /** Coins this round cost (missing: a round carried on, already paid for). */
+  cost?: number;
+  player: Player;
+}
+
+export interface PolishMarked {
+  correct: boolean;
+  answer: number;
+  /** The piece's sparkles now (its best round). */
+  sparkles: number;
   player: Player;
 }
 
@@ -106,6 +125,14 @@ export interface DiamondBackend {
   fitAnswer(bone: string, value: number): Promise<Reply<FitMarked>>;
   /** The Bone Box: swap 2 spare copies of a bone for a missing one of a skeleton already started. */
   swapBone(bone: string): Promise<Reply<{ got: string; player: Player }>>;
+  /** The Jeweller's Bench: make a piece from Gem Pouch gems and coins. */
+  craft(piece: string): Promise<Reply<Player>>;
+  /** Start (or carry on) a Polish! round for a made piece. */
+  polishStart(piece: string): Promise<Reply<PolishAsked>>;
+  /** Answer one Polish! question; the server marks it. */
+  polishAnswer(piece: string, slot: number, value: number, ms: number): Promise<Reply<PolishMarked>>;
+  /** Put a made piece on Nugget, or take it off (null). */
+  wearJewel(piece: string | null): Promise<Reply<Player>>;
   /** Most recent finders first. */
   hall(): Promise<Reply<HallRow[]>>;
 }
@@ -135,6 +162,10 @@ export function fromServer(send: Send, hall: DiamondBackend['hall']): DiamondBac
     fitQuestion: (bone) => ask({ action: 'fit', bone }, (b) => b.question as FitAsked),
     fitAnswer: (bone, value) => ask({ action: 'fit', bone, value }, (b) => b as unknown as FitMarked),
     swapBone: (bone) => ask({ action: 'swap', bone }, (b) => b as unknown as { got: string; player: Player }),
+    craft: (piece) => ask({ action: 'craft', piece }, (b) => b.player as Player),
+    polishStart: (piece) => ask({ action: 'polish', piece }, (b) => b as unknown as PolishAsked),
+    polishAnswer: (piece, slot, value, ms) => ask({ action: 'polish', piece, slot, value, ms }, (b) => b as unknown as PolishMarked),
+    wearJewel: (piece) => ask({ action: 'wearJewel', piece }, (b) => b.player as Player),
     noteSeen: () => ask({ action: 'noteSeen' }, (b) => b.player as Player),
     hall,
   };
