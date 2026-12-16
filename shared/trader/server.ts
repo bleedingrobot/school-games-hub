@@ -11,7 +11,8 @@ import { turnsToday } from '../unlimited';
 import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
 import { GIFT_MAX, GIFTS_KEPT, isPlayerId, type GiftOut } from './gifts';
-import { DECODE_STEPS, SCIENTIST, addNews, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
+import { ABDUCT_KEEP, ABDUCT_PULL, ABDUCT_TAKE, DRONE_BOUNTY, DRONE_HIT, DRONE_TRIES, FLEE_HIT, MIMIC_REWARD, MIMIC_STEALS, MOTHERSHIP_BOUNTY, MOTHERSHIP_HIT, POD_SAVED_CREDITS, PROBE_JUMPS, alienMeet, meetAlien, type AlienKind, type AlienPending } from './aliens';
+import { DECODE_STEPS, SCIENTIST, addNews, arrived, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
 import { FLARE_SHIELD_PCT, NOVA_GOODS, SIEGE_CRATE_CREDITS, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { isBanned } from './market';
 import { pickRelic, type RelicId } from './relics';
@@ -65,7 +66,7 @@ export type Deal = Extract<Encounter, { kind: 'trader' }>;
 /** A fight's `quest` is the step of Commander Vex's quest it is for: winning it ticks that step. */
 /** A junk run's `rights`: the answer gates flown so far, right or wrong (F.1). */
 /** A Star navy patrol (A.3): banned goods on board at a Star navy planet; run for it or pay the fine. */
-export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number } | { kind: 'patrol'; banned: number[] } | { kind: 'kraken'; left: number; tries: number } | { kind: 'wreck'; searched: number[] } | { kind: 'mine'; depth: number };
+export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number } | { kind: 'patrol'; banned: number[] } | { kind: 'kraken'; left: number; tries: number } | { kind: 'wreck'; searched: number[] } | { kind: 'mine'; depth: number } | AlienPending;
 
 /** Counts kept for points, achievements and the board (T.5). */
 export interface Stats {
@@ -227,6 +228,10 @@ export type Action =
   | { type: 'pet'; id: string }
   | { type: 'patrol'; run: boolean; ask?: Ask }
   | { type: 'kraken'; ask?: Ask; letGo?: boolean }
+  /** An alien encounter (B.2): an answer (drones, mothership, abductor), running away, or a pick of the Mimic (0 or 1). */
+  | { type: 'alien'; ask?: Ask; flee?: boolean; pick?: number }
+  /** Zap the Watcher probe following the ship (B.2): a right answer destroys it. */
+  | { type: 'probe'; ask?: Ask }
   | { type: 'sellPearl' }
   /** A cargo gift to a classmate (A.9): the server has already checked they are one. */
   | { type: 'gift'; to: string; good: number; qty: number }
@@ -261,6 +266,10 @@ export interface Outcome {
   forge?: { total: number; worth: number };
   /** The Alien Invasion (B.1): the signal heard, a Decode fragment found (its index), the aliens arriving. */
   invasion?: { signal?: true; fragment?: number; arrival?: true };
+  /** An alien met or fought (B.2). */
+  alien?: { kind: AlienKind | 'probe'; right?: boolean; left?: number; over?: boolean; won?: boolean; credits?: number; lost?: { good: number; qty: number }; caught?: boolean };
+  /** The Watcher probe zapped (or missed). */
+  probe?: { zapped: boolean };
   /** A gift sent (A.9). */
   gift?: { good: number; qty: number };
   /** A gift opened (A.9). */
@@ -557,6 +566,87 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         g.pending = { kind: 'kraken', left, tries };
         out.kraken = { right, left };
       }
+      return;
+    }
+    case 'alien': {
+      if (g.pending?.kind !== 'alien') return refuse('There are no aliens here.');
+      const a = g.pending;
+      const hurt = (n: number) => (g.t = { ...g.t, hull: Math.max(1, g.t.hull - n) });
+      if (a.alien === 'mimic') {
+        const pick = int(action.pick, 0, 1);
+        g.pending = null;
+        if (pick === a.mimicAt) {
+          g.t = { ...g.t, credits: g.t.credits + MIMIC_REWARD };
+          bump(g, 'mimics_spotted');
+          invasionNews(g, 'A Mimic was caught pretending to be a trader. Well spotted, Captain!');
+          out.alien = { kind: 'mimic', over: true, caught: true, credits: MIMIC_REWARD };
+        } else {
+          const took = Math.min(MIMIC_STEALS, g.t.credits);
+          g.t = { ...g.t, credits: g.t.credits - took };
+          out.alien = { kind: 'mimic', over: true, caught: false, credits: took };
+        }
+        return;
+      }
+      if (action.flee === true) {
+        g.pending = null;
+        hurt(FLEE_HIT);
+        if (a.alien === 'abductor') out.alien = { kind: 'abductor', over: true, won: false, lost: abduct(g, a.good) };
+        else out.alien = { kind: a.alien, over: true, won: false };
+        return;
+      }
+      const right = settings.maths ? takeAsk(g, action.ask, settings, mark, out.answers)?.right === true : true;
+      if (a.alien === 'abductor') {
+        const hold = a.hold + (right ? 1 : 0);
+        const pull = a.pull + (right ? 0 : 1);
+        if (hold >= ABDUCT_KEEP) {
+          g.pending = null;
+          g.t = { ...g.t, credits: g.t.credits + POD_SAVED_CREDITS };
+          bump(g, 'pods_saved');
+          out.alien = { kind: 'abductor', right, over: true, won: true, credits: POD_SAVED_CREDITS };
+        } else if (pull >= ABDUCT_PULL) {
+          g.pending = null;
+          out.alien = { kind: 'abductor', right, over: true, won: false, lost: abduct(g, a.good) };
+        } else {
+          g.pending = { ...a, hold, pull };
+          out.alien = { kind: 'abductor', right, left: ABDUCT_KEEP - hold };
+        }
+        return;
+      }
+      // Drones and the mothership's swarm: each right answer zaps one; a wrong one and they sting the hull.
+      const big = a.alien === 'mothership';
+      const left = right ? a.left - 1 : a.left;
+      const tries = a.tries + 1;
+      if (!right) hurt(big ? MOTHERSHIP_HIT : DRONE_HIT);
+      if (left <= 0) {
+        g.pending = null;
+        const credits = big ? MOTHERSHIP_BOUNTY : DRONE_BOUNTY * a.total;
+        g.t = { ...g.t, credits: g.t.credits + credits };
+        bump(g, 'drones_zapped', a.total);
+        if (big) {
+          bump(g, 'motherships');
+          invasionNews(g, 'A Hive mothership was driven off! Its whole swarm was zapped.');
+        }
+        out.alien = { kind: a.alien, right, left: 0, over: true, won: true, credits };
+      } else if (tries >= DRONE_TRIES + (big ? 6 : 0)) {
+        g.pending = null;
+        bump(g, 'drones_zapped', a.total - left);
+        out.alien = { kind: a.alien, right, left, over: true, won: false };
+      } else {
+        g.pending = { ...a, left, tries };
+        out.alien = { kind: a.alien, right, left };
+      }
+      return;
+    }
+    case 'probe': {
+      const probe = g.invasion?.probe;
+      if (!probe) return refuse('No probe is following you.');
+      const right = settings.maths ? takeAsk(g, action.ask, settings, mark, out.answers)?.right === true : true;
+      if (right) {
+        const { probe: _gone, ...inv } = g.invasion!;
+        g.invasion = inv;
+        bump(g, 'probes_destroyed');
+      }
+      out.probe = { zapped: right };
       return;
     }
     case 'wormhole': {
@@ -941,6 +1031,35 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
         return;
       }
+      // The Alien Invasion (B.2), after Arrival day: a Watcher probe left too long calls a mothership; else now and then an alien.
+      if (arrived(g.invasion)) {
+        const inv = g.invasion!;
+        if (inv.probe) {
+          const jumps = inv.probe.jumps - 1;
+          if (jumps <= 0) {
+            const { probe: _p, ...rest } = inv;
+            g.invasion = rest;
+            g.pending = meetAlien('mothership', `${seed}:${g.t.jumpNo}`, g.t.cargo);
+            out.alien = { kind: 'mothership' };
+            if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
+            return;
+          }
+          g.invasion = { ...inv, probe: { jumps } };
+        }
+        const met = alienMeet(seed, g.t.day, g.t.jumpNo, !!g.invasion!.probe);
+        if (met === 'probe') {
+          g.invasion = { ...g.invasion!, probe: { jumps: PROBE_JUMPS } };
+          out.alien = { kind: 'probe' };
+        } else if (met) {
+          const p = meetAlien(met, `${seed}:${g.t.day}:${g.t.jumpNo}`, g.t.cargo);
+          if (p) {
+            g.pending = p;
+            out.alien = { kind: met };
+            if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
+            return;
+          }
+        }
+      }
       // A planet under siege (A.7): pirates blockade it, so landing there means a fight, until this captain breaks it.
       const siege = siegeOf(galaxy, g.t.day);
       if (siege.on && siege.planet === g.t.location && !(g.siege?.week === siege.week && g.siege.broken)) {
@@ -1085,7 +1204,7 @@ function giveRelic(g: Game, relic: RelicId | null): RelicId | null {
 /** The moves allowed while something is happening (A.3 to A.6). */
 function pendingAllows(p: Pending, a: Action): boolean {
   if (a.type === 'cloak') return p.kind === 'fight' || p.kind === 'patrol';
-  return (p.kind === 'patrol' && a.type === 'patrol') || (p.kind === 'kraken' && a.type === 'kraken') || (p.kind === 'wreck' && a.type === 'wreck') || (p.kind === 'mine' && a.type === 'mine' && a.start !== true);
+  return (p.kind === 'patrol' && a.type === 'patrol') || (p.kind === 'kraken' && a.type === 'kraken') || (p.kind === 'alien' && a.type === 'alien') || (p.kind === 'wreck' && a.type === 'wreck') || (p.kind === 'mine' && a.type === 'mine' && a.start !== true);
 }
 
 /** Gives a pet (once), and counts it. */
@@ -1128,6 +1247,22 @@ function decodeStep(g: Game, out: Outcome): void {
     out.invasion = { ...out.invasion, arrival: true };
   }
   g.invasion = next;
+}
+
+/** An invasion news line (B.2 on), when the invasion has begun. */
+function invasionNews(g: Game, text: string): void {
+  if (g.invasion) g.invasion = addNews(g.invasion, g.t.day, text);
+}
+
+/** The Abductor takes up to ABDUCT_TAKE of one good. */
+function abduct(g: Game, good: number): { good: number; qty: number } {
+  const qty = Math.min(ABDUCT_TAKE, g.t.cargo[good]);
+  if (qty > 0) {
+    const next: Trader = { ...g.t, cargo: [...g.t.cargo] };
+    setCargo(next, good, g.t.cargo[good] - qty);
+    g.t = next;
+  }
+  return { good, qty };
 }
 
 /** "Your ship" in news lines. */

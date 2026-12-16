@@ -13,6 +13,7 @@ import { SIEGE_WINS } from '../../../shared/trader/events';
 import { EventsStrip } from './Events';
 import { GiftsBox } from './Gifts';
 import { ArrivalScene, InvasionStrip, invaded } from './Invasion';
+import { AlienPanel } from './Aliens';
 import { DECODE_STEPS, decodeTarget, decoded } from '../../../shared/trader/invasion';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
@@ -319,7 +320,9 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       const v = r.value;
       const petName = (id?: string) => PETS.find((p) => p.id === id);
       if (v.invasion?.arrival) setArrival(true);
-      if (v.invasion?.signal) {
+      if (v.alien?.kind === 'probe') {
+        setCheer('📡 A Watcher probe has started following your ship! Zap it on the Trade screen within 3 jumps, or it calls a mothership.');
+      } else if (v.invasion?.signal) {
         setCheer('📡 Your ship picked up a crackly signal from beyond the stars! Dr Ione Quill wants to decode it (see the Trade screen).');
       } else if (v.invasion?.fragment !== undefined && !v.invasion.arrival) {
         setCheer(`📡 Signal fragment ${v.invasion.fragment + 1} of ${DECODE_STEPS.length} found! ${DECODE_STEPS[v.invasion.fragment].found}`);
@@ -893,6 +896,64 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     lock.current = false;
   }
 
+  /** An alien encounter (B.2): an answer (drones, mothership, abductor), running away, or a pick of the Mimic. */
+  async function alien(move: { flee?: boolean; pick?: 0 | 1 }) {
+    if (!loaded || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    let reply: MoveReply | null = null;
+    const finish = (r: ApiResult<MoveReply>) => {
+      settle(r);
+      if (!r.ok) setNote(r.message);
+      return r.ok ? r.value : null;
+    };
+    const question = move.flee || move.pick !== undefined ? null : nextQuestion();
+    if (question) {
+      const outcome = await ask(question, 'Zap it!', 'A right answer is a hit. A wrong one and the aliens hit back.', async (value, ms) => {
+        const r = await flush([{ type: 'alien', ask: { slot: question.slot, value, ms } }]);
+        const v = finish(r);
+        if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
+        reply = v;
+        const a = v.answers[0];
+        return { right: a?.right === true, answer: a?.answer ?? 0 };
+      });
+      if (outcome === 'skipped') reply = finish(await flush([{ type: 'alien' }]));
+    } else reply = finish(await flush([{ type: 'alien', ...(move.flee ? { flee: true } : {}), ...(move.pick !== undefined ? { pick: move.pick } : {}) }]));
+    const a = (reply as MoveReply | null)?.alien;
+    if (a?.over) {
+      const lost = a.lost && a.lost.qty > 0 ? `The saucer took ${a.lost.qty} ${GOODS[a.lost.good]}.` : 'It got nothing.';
+      if (a.kind === 'mimic') setPhase({ k: 'after', title: a.caught ? 'You caught a Mimic! 👽' : 'The Mimic fooled you!', lines: [a.caught ? `It turns purple and wobbles off. The real trader gives you ${cr(a.credits ?? 0)} for spotting it.` : `It grabbed ${cr(a.credits ?? 0)} and zoomed away. Look for the odd thing next time.`] });
+      else if (a.kind === 'abductor') setPhase({ k: 'after', title: a.won ? 'Pod saved! 🛸' : 'The Abductor got away', lines: [a.won ? `You broke free of the beam. Star navy pays ${cr(a.credits ?? 0)} for the saucer's flight data.` : lost] });
+      else setPhase({ k: 'after', title: a.won ? (a.kind === 'mothership' ? 'Mothership driven off! 👾🎉' : 'Swarm zapped! 👾🎉') : 'The aliens flew off', lines: [a.won ? `Every drone is zapped. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scorched, but it is safe.'] });
+    } else if (a) setNote(a.right ? (a.kind === 'abductor' ? `🛸 Thrusters! ${a.left} more to break free.` : `👾 Zap! ${a.left} left.`) : a.kind === 'abductor' ? '🛸 The beam pulls harder!' : '👾 Ouch! They stung the hull.');
+    setBusy(false);
+    lock.current = false;
+  }
+
+  /** Zap the Watcher probe following the ship (B.2). */
+  async function zapProbe() {
+    if (!loaded || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    const question = nextQuestion();
+    let zapped = false;
+    if (question) {
+      await ask(question, 'Zap the probe!', 'A right answer destroys it. Otherwise try again before it calls its mothership.', async (value, ms) => {
+        const r = settle(await flush([{ type: 'probe', ask: { slot: question.slot, value, ms } }]));
+        if (!r.ok) throw new Error(r.message);
+        zapped = r.value.probe?.zapped === true;
+        const a = r.value.answers[0];
+        return { right: a?.right === true, answer: a?.answer ?? 0 };
+      });
+    } else {
+      const r = settle(await flush([{ type: 'probe' }]));
+      zapped = r.ok && r.value.probe?.zapped === true;
+    }
+    setNote(zapped ? '💥 Probe destroyed! No mothership this time.' : '📡 Missed! The probe is still following you.');
+    setBusy(false);
+    lock.current = false;
+  }
+
   async function buyMoon() {
     if (lock.current) return;
     lock.current = true;
@@ -980,7 +1041,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   // shows only once. It stays until closed or until the moment passes. On the planet they wait for First Flight's bubble.
   const moment: TipMoment = {
     // Vex's quest fights (gentle) skip the pirate tip: it says they take cargo, which they don't. The fight says so itself.
-    pending: phase.k === 'planet' && pending && !(pending.kind === 'fight' && pending.fight.gentle) ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' || pending.kind === 'wreck' || pending.kind === 'mine' ? 'fight' : pending.kind) : null,
+    pending: phase.k === 'planet' && pending && !(pending.kind === 'fight' && pending.fight.gentle) ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' || pending.kind === 'wreck' || pending.kind === 'mine' || pending.kind === 'alien' ? 'fight' : pending.kind) : null,
     armed: t ? (pending?.kind === 'fight' ? fightPower(t, pending.fight) : laserPower(t)) > 0 : false,
     after: phase.k === 'after' ? phase.tip ?? null : null,
     planet: phase.k === 'planet' && !pending && !flight,
@@ -1124,7 +1185,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
                 {tab === 'trade' && <EventsStrip galaxy={galaxy} game={game} onShowMap={showOnMap} />}
-                {tab === 'trade' && <InvasionStrip galaxy={galaxy} invasion={game.invasion} onShowMap={showOnMap} />}
+                {tab === 'trade' && <InvasionStrip galaxy={galaxy} invasion={game.invasion} onShowMap={showOnMap} busy={panelBusy} onZapProbe={() => void zapProbe()} />}
                 {tab === 'trade' && <GiftsBox api={api} game={game} busy={panelBusy} onAct={act} />}
                 {tab === 'trade' && game.visitors ? (
                   <p className="st-note st-visitors">🔭 {game.visitors.people} tourists visited your star system this morning and paid {game.visitors.credits.toLocaleString('en-NZ')} credits to see it.</p>
@@ -1201,6 +1262,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
             {phase.k === 'planet' && (pending?.kind === 'patrol' || (pending?.kind === 'fight' && pending.fight.round === 0 && !pending.fight.gentle && pending.quest === undefined && !pending.fight.boss)) && (t.specials ?? []).includes('cloak') && t.cloakDay !== t.day && (
               <div className="st-wormcard"><span>🫥 Your Cloaking device is charged. Slip past unseen? (Once a day.)</span><button type="button" className="st-btn st-btn--small" disabled={panelBusy} onClick={() => act({ type: 'cloak' }, '🫥 You slipped past unseen!')}>Cloak!</button></div>
             )}
+            {phase.k === 'planet' && pending?.kind === 'alien' && <AlienPanel alien={pending} busy={panelBusy} onAnswer={() => void alien({})} onFlee={() => void alien({ flee: true })} onPick={(n) => void alien({ pick: n })} />}
             {phase.k === 'planet' && pending?.kind === 'kraken' && <KrakenPanel left={pending.left} tries={pending.tries} busy={panelBusy} onPry={() => void kraken(false)} onLetGo={() => void kraken(true)} />}
             {phase.k === 'planet' && pending?.kind === 'patrol' && <PatrolPanel banned={pending.banned} t={t} busy={panelBusy} maths={settings.maths} onRun={() => void patrol(true)} onPay={() => void patrol(false)} />}
             {phase.k === 'planet' && pending?.kind === 'deal' && <DealPanel key={`${t.jumpNo}`} offer={pending.offer} here={t} busy={panelBusy} level={level} hideVerdict={coach.deals >= 3 || level === 'some'} onAccept={() => void deal(true)} onDecline={() => void deal(false)} />}
@@ -1245,7 +1307,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
           {helpOpen && (
             <HelpPanel
               step={showFlight && flight ? { say: `First Flight, step ${flight.n}: ${flight.say}`, target: flight.target } : phase.k === 'planet' && !pending ? step : null}
-              screen={phase.k === 'planet' ? (pending ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' || pending.kind === 'wreck' || pending.kind === 'mine' ? 'fight' : pending.kind) : tab) : 'other'}
+              screen={phase.k === 'planet' ? (pending ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' || pending.kind === 'wreck' || pending.kind === 'mine' || pending.kind === 'alien' ? 'fight' : pending.kind) : tab) : 'other'}
               jumpsPerDay={loaded.settings.jumpsPerDay}
               tips={tipsAgain}
               level={level}

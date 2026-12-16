@@ -1,0 +1,68 @@
+/**
+ * Alien encounters on screen (B.2, docs/plans/trader-frontier/PLAN.md): a Zorblet drone swarm or a Hive mothership's
+ * swarm, an Abductor saucer's tractor beam, and a Mimic hiding among two traders.
+ */
+import type { AlienPending } from '../../../shared/trader/aliens';
+import { ABDUCT_KEEP, ABDUCT_PULL, DRONE_BOUNTY, DRONE_TRIES, MIMIC_REWARD, MOTHERSHIP_BOUNTY, mimicCards } from '../../../shared/trader/aliens';
+import { GOODS } from '../../../shared/trader/config';
+import { invasionArt } from './art/paint';
+import { goodIcon } from './text';
+
+const cr = (n: number): string => `${n.toLocaleString('en-NZ')} cr`;
+
+export function AlienPanel({ alien, busy, onAnswer, onFlee, onPick }: { alien: AlienPending; busy: boolean; onAnswer: () => void; onFlee: () => void; onPick: (n: 0 | 1) => void }) {
+  if (alien.alien === 'mimic') {
+    const cards = mimicCards(alien, `${alien.mimicAt}:${alien.tell}`);
+    return (
+      <section className="st-panel st-panel--small st-alien" aria-labelledby="st-alien-h">
+        <h2 id="st-alien-h" className="st-h">Two traders hail you 👽❓</h2>
+        <p className="st-sub">One of them is a <strong>Mimic</strong>: an alien copying a trader. Read both cards and spot the odd thing. Catch it for {cr(MIMIC_REWARD)}; pick wrong and the Mimic sneaks off with some credits.</p>
+        <div className="st-mimic">
+          {cards.map((lines, i) => (
+            <button key={i} type="button" className="st-mimic__card" disabled={busy} onClick={() => onPick(i as 0 | 1)}>
+              <strong>Trader {i + 1}</strong>
+              <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+              <span className="st-btn st-btn--small">This one is the Mimic!</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+  if (alien.alien === 'abductor') {
+    const art = invasionArt('abductor');
+    return (
+      <section className="st-panel st-panel--small st-alien" aria-labelledby="st-alien-h">
+        <h2 id="st-alien-h" className="st-h">An Abductor saucer! 🛸</h2>
+        {art ? <img className="st-alien__pic" src={art} alt="" width={240} height={160} decoding="async" /> : null}
+        <p className="st-sub">Its tractor beam has locked on to your {goodIcon(alien.good)} {GOODS[alien.good]} pod! Get {ABDUCT_KEEP} right answers before it pulls {ABDUCT_PULL} times to keep it.</p>
+        <p className="st-alien__meter" aria-label={`Kept ${alien.hold} of ${ABDUCT_KEEP}, pulled ${alien.pull} of ${ABDUCT_PULL}`}>
+          <span>Keep: {'🟩'.repeat(alien.hold)}{'⬜'.repeat(ABDUCT_KEEP - alien.hold)}</span>
+          <span>Pull: {'🟪'.repeat(alien.pull)}{'⬜'.repeat(ABDUCT_PULL - alien.pull)}</span>
+        </p>
+        <div className="st-actions">
+          <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAnswer} data-key="yes">Fire the thrusters!</button>
+          <button type="button" className="st-btn" disabled={busy} onClick={onFlee} data-key="no">Let the pod go</button>
+        </div>
+      </section>
+    );
+  }
+  const big = alien.alien === 'mothership';
+  const art = invasionArt(big ? 'mothership' : 'drones');
+  return (
+    <section className="st-panel st-panel--small st-alien" aria-labelledby="st-alien-h">
+      <h2 id="st-alien-h" className="st-h">{big ? 'A Hive mothership! 👾' : 'A Zorblet drone swarm! 👾'}</h2>
+      {art ? <img className="st-alien__pic" src={art} alt="" width={240} height={160} decoding="async" /> : null}
+      <p className="st-sub">
+        {big ? 'The Watcher probe called its mothership, and it is pouring out drones. ' : 'Little buzzing drones surround your ship. '}
+        Each right answer zaps one; a wrong one and they sting the hull. Zap them all for {cr(big ? MOTHERSHIP_BOUNTY : DRONE_BOUNTY * alien.total)}.
+      </p>
+      <p className="st-alien__drones" aria-label={`${alien.left} of ${alien.total} drones left`}>{'👾'.repeat(alien.left)}{'💥'.repeat(alien.total - alien.left)}</p>
+      <p className="st-sub">They fly off after {DRONE_TRIES + (big ? 6 : 0)} tries ({DRONE_TRIES + (big ? 6 : 0) - alien.tries} left).</p>
+      <div className="st-actions">
+        <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAnswer} data-key="yes">Zap a drone!</button>
+        <button type="button" className="st-btn" disabled={busy} onClick={onFlee} data-key="no">Run for it (hull damage)</button>
+      </div>
+    </section>
+  );
+}

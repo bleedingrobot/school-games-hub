@@ -11,6 +11,7 @@ import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, w
 import { GOODS } from './config';
 import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
 import { decodeTarget, invasionReady } from './invasion';
+import { ABDUCT_KEEP, ABDUCT_TAKE, DRONE_BOUNTY, FLEE_HIT, MIMIC_TELLS, mimicCards } from './aliens';
 import { emptyQuests } from './quests';
 import { CHEESE_MOON, VISITOR_MAX, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
 import { NOVA_COUNT, SIEGE_FROM, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
@@ -242,6 +243,26 @@ describe('the server applying moves', () => {
     const lastLeg: Game = { ...heard.game, pending: null, invasion: { step: 4 }, t: { ...heard.game.t, location: near(rift), fuel: 99, jumpsLeft: 9 } };
     const came = ok(applyBatch(galaxy, 'i', lastLeg, [{ type: 'jump', dest: rift }], DEFAULT_SETTINGS, noMark));
     expect([came.invasion, came.game.invasion?.arrived, came.game.feats?.decoded, came.game.feats?.contact]).toEqual([{ fragment: 4, arrival: true }, lastLeg.t.day, 5, 1]);
+
+    // Aliens, wave one (B.2): a drone swarm, an Abductor, a Watcher probe that calls a mothership, a Mimic.
+    const war: Game = { ...came.game, pending: null, t: { ...came.game.t, hull: 100, cargo: came.game.t.cargo.map((_, i) => (i === 3 ? 8 : 0)) } };
+    const swarm: Game = { ...war, pending: { kind: 'alien', alien: 'drones', left: 1, total: 6, tries: 0 } };
+    const zapped = ok(applyBatch(galaxy, 'a', swarm, [{ type: 'alien' }], { ...DEFAULT_SETTINGS, maths: false }, noMark));
+    expect([zapped.alien, zapped.game.feats?.drones_zapped, zapped.game.t.credits - war.t.credits]).toEqual([{ kind: 'drones', right: true, left: 0, over: true, won: true, credits: DRONE_BOUNTY * 6 }, 6, DRONE_BOUNTY * 6]);
+    const beam: Game = { ...war, pending: { kind: 'alien', alien: 'abductor', good: 3, hold: 0, pull: 0 } };
+    const letGoPod = ok(applyBatch(galaxy, 'a', beam, [{ type: 'alien', flee: true }], DEFAULT_SETTINGS, noMark));
+    expect([letGoPod.alien?.lost, letGoPod.game.t.cargo[3], letGoPod.game.t.hull]).toEqual([{ good: 3, qty: ABDUCT_TAKE }, 8 - ABDUCT_TAKE, 100 - FLEE_HIT]);
+    const kept = ok(applyBatch(galaxy, 'a', { ...beam, pending: { kind: 'alien', alien: 'abductor', good: 3, hold: ABDUCT_KEEP - 1, pull: 0 } }, [{ type: 'alien' }], { ...DEFAULT_SETTINGS, maths: false }, noMark));
+    expect([kept.alien?.won, kept.game.t.cargo[3], kept.game.feats?.pods_saved]).toEqual([true, 8, 1]);
+    const mimic: Game = { ...war, pending: { kind: 'alien', alien: 'mimic', mimicAt: 1, tell: 2 } };
+    expect(ok(applyBatch(galaxy, 'a', mimic, [{ type: 'alien', pick: 1 }], DEFAULT_SETTINGS, noMark)).game.feats?.mimics_spotted).toBe(1);
+    expect(ok(applyBatch(galaxy, 'a', mimic, [{ type: 'alien', pick: 0 }], DEFAULT_SETTINGS, noMark)).alien?.caught).toBe(false);
+    expect(mimicCards({ kind: 'alien', alien: 'mimic', mimicAt: 1, tell: 2 }, 'x')[1]).toContain(MIMIC_TELLS[2]);
+    const watched: Game = { ...war, invasion: { ...war.invasion!, probe: { jumps: 1 } }, t: { ...war.t, location: near(rift), fuel: 99, jumpsLeft: 9 } };
+    const called = ok(applyBatch(galaxy, 'a', watched, [{ type: 'jump', dest: rift }], DEFAULT_SETTINGS, noMark));
+    expect([called.alien, called.game.pending?.kind === 'alien' && called.game.pending.alien, called.game.invasion?.probe]).toEqual([{ kind: 'mothership' }, 'mothership', undefined]);
+    const popped = ok(applyBatch(galaxy, 'a', { ...war, invasion: { ...war.invasion!, probe: { jumps: 2 } } }, [{ type: 'probe' }], { ...DEFAULT_SETTINGS, maths: false }, noMark));
+    expect([popped.probe, popped.game.invasion?.probe, popped.game.feats?.probes_destroyed]).toEqual([{ zapped: true }, undefined, 1]);
   });
 });
 

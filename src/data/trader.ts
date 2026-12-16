@@ -117,6 +117,9 @@ export interface MoveReply {
   siege?: Outcome['siege'];
   /** The Alien Invasion (B.1): the signal, a Decode fragment, Arrival day. */
   invasion?: Outcome['invasion'];
+  /** An alien met or fought, and the Watcher probe zapped (B.2). */
+  alien?: Outcome['alien'];
+  probe?: Outcome['probe'];
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */

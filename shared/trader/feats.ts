@@ -38,6 +38,11 @@ export const FEATS = {
   signal: 'Alien signal picked up (1)',
   decoded: 'Alien signal fragments decoded (of 5)',
   contact: 'Aliens arrived (1)',
+  drones_zapped: 'Zorblet drones zapped',
+  pods_saved: 'Cargo pods saved from Abductor saucers',
+  probes_destroyed: 'Watcher probes destroyed',
+  mimics_spotted: 'Mimics spotted',
+  motherships: 'Hive motherships driven off',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 
