@@ -23,7 +23,8 @@ type Step =
   | { at: 'back'; name: string };
 
 export function JailPad({ link, room, view, setView }: {
-  link: ClassLiveLink;
+  /** A signed-in station's link, or a code station's (stationLink.ts). */
+  link: Pick<ClassLiveLink, 'send'>;
   room: number | null;
   view: RoomView;
   setView: (v: RoomView) => void;

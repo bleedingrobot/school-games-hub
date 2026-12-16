@@ -3,7 +3,7 @@
  * fed with who is in jail and who has just come back in, from the room's screen row.
  */
 import { useEffect, useRef } from 'react';
-import type { JailGame } from '../../../shared/classlive/jail';
+import { stationCode, type JailGame } from '../../../shared/classlive/jail';
 import { rosterNames } from '../../../shared/classlive/jailServer';
 import type { ScreenView } from '../../../shared/classlive/server';
 import { voiceSlug } from '../../speech';
@@ -15,7 +15,7 @@ import { next, VOICE_FOLDER } from './voiceLines';
 interface Stage {
   setJail(list: { id: string; name: string }[], backs: number, how: string): void;
   backIn(name: string): void;
-  setCode(code: string | null): void;
+  setCode(code: string | null, word?: string): void;
   showOver(text: string, names: string[]): void;
   destroy(): void;
 }
@@ -30,8 +30,9 @@ function asset(file: string): string {
   return '';
 }
 
-export function JailScene({ screen, game, over, onEnd, onRelease, onAgain }: {
+export function JailScene({ screen, game, room, over, onEnd, onRelease, onAgain }: {
   screen: ScreenView;
+  room: number | null;
   game: JailGame;
   over: boolean;
   onEnd: () => void;
@@ -72,7 +73,9 @@ export function JailScene({ screen, game, over, onEnd, onRelease, onAgain }: {
     );
   }, [key]);
 
-  useEffect(() => { stage.current?.setCode(over ? null : screen.joinCode); }, [screen.joinCode, over]);
+  // "Start with my class": the station code stays up, for an iPad that joins late or reloads.
+  const stations = game.stations && room ? stationCode(room, game.stations.pin) : null;
+  useEffect(() => { stage.current?.setCode(over ? null : stations ?? screen.joinCode, stations ? 'Stations' : 'Code'); }, [screen.joinCode, stations, over]);
 
   // "<name> is back in!" once for each new comeback (not the ones from before this screen opened).
   useEffect(() => {

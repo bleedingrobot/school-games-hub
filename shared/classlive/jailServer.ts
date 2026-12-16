@@ -10,7 +10,7 @@ import { liveNames } from '../liveNames';
 import type { PublicQuestion } from '../maths/serverQuestions';
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Busy, ClassLiveServices, RoomRow, RoomView, Session, Step, StepReply } from './server';
-import { answer, freshJailMine, goIn, jailed, onRoster, undo, type JailGame, type Need } from './jail';
+import { answer, freshJailMine, goIn, jailed, onRoster, readStationCode, undo, type JailGame, type Need } from './jail';
 import type { CornerMap } from './corners';
 
 /** What pupils of the class may read: the class list (names, for the stations) and who is in jail. No scores. */
@@ -27,6 +27,8 @@ export interface JailPublic {
   mode?: 'mingle';
   level?: JailGame['level'];
   twists?: boolean;
+  /** Stations join with a code, no sign-in ("Start with my class", James, 16 Dec 2026 NZ). */
+  stations?: true;
 }
 
 /** The station's own row (the signed-in device): nothing of its own to show. */
@@ -49,8 +51,9 @@ export const rosterNames = (g: JailGame) => liveNames(Object.fromEntries(g.roste
 export function jailPublic(g: JailGame): JailPublic {
   const names = rosterNames(g);
   return {
-    kind: 'jail', map: g.map, need: g.need, roster: g.roster.map((p) => ({ id: p.id, name: names[p.id] ?? 'A player' })).sort((a, b) => a.name.localeCompare(b.name)),
-    inJail: jailed(g), backs: g.backs.length,
+    kind: 'jail', map: g.map, need: g.need,
+    roster: g.roster.filter((p) => !g.away?.includes(p.id)).map((p) => ({ id: p.id, name: names[p.id] ?? 'A player' })).sort((a, b) => a.name.localeCompare(b.name)),
+    inJail: jailed(g), backs: g.backs.length, ...(g.stations ? { stations: true as const } : {}),
     ...(g.mode ? { mode: g.mode, level: g.level, twists: g.twists } : {}),
   };
 }
@@ -70,6 +73,54 @@ export interface JailKit {
   busy(): StepReply;
   maxAnswerMs: number;
   maxPlayers: number;
+}
+
+/** What a station step needs on top of the kit: rooms, and whether the class's teacher has Class Live on. */
+export interface StationKit extends JailKit {
+  readRoom(v: unknown): number | null;
+  enabled(row: RoomRow): Promise<boolean | Busy>;
+}
+
+/** Same length, same characters (a key check that takes the same time either way). */
+function sameKey(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+
+/**
+ * A station iPad with nobody signed in ("Start with my class", James, 16 Dec 2026 NZ). `station {code}` turns the iPad
+ * into a station (back come the room and its key); after that every step carries `room` and `key`: `look` for the room,
+ * and the usual `play`, `ask`, `answer` with `as`. The key stops working when the game ends.
+ */
+export async function jailStationStep(k: StationKit, body: Record<string, unknown>): Promise<StepReply> {
+  const { sv, ok, no, busy } = k;
+  const viewOf = (row: RoomRow) => ({ room: row.id, view: k.roomView(row.session, row.startedAt, sv.now()), now: sv.now() });
+  if (body.action === 'station') {
+    const code = readStationCode(body.code);
+    const row = code ? await sv.loadRoom(code.room) : null;
+    if (row === 'busy') return busy();
+    const g = row?.session.game;
+    if (!row || !code || g?.kind !== 'jail' || !g.stations || !sameKey(g.stations.pin, code.pin) || row.session.state === 'over') {
+      return no(404, "That code didn't work. Check the big screen!", 'bad-code');
+    }
+    const on = await k.enabled(row);
+    if (on === 'busy') return busy();
+    if (!on) return no(403, 'Class Live is switched off for this class.', 'off');
+    return ok({ ...viewOf(row), key: g.stations.key });
+  }
+  const room = k.readRoom(body.room);
+  const row = room ? await sv.loadRoom(room) : null;
+  if (row === 'busy') return busy();
+  const g = row?.session.game;
+  if (!row || g?.kind !== 'jail' || !g.stations || typeof body.key !== 'string' || !sameKey(g.stations.key, body.key)) {
+    return no(403, 'This station has stopped. Type the code again.', 'gone');
+  }
+  if (body.action === 'look' || row.session.state === 'over') return ok(viewOf(row));
+  if (body.action !== 'play' && body.action !== 'ask' && body.action !== 'answer') return no(400, "That couldn't be read.");
+  const out = await jailStep(k, row, body);
+  return out.status === 200 ? out : { ...out, body: { ...out.body, ...viewOf(row) } };
 }
 
 /** Puts a pupil from the class list into the room (they tapped their name on someone's station). */

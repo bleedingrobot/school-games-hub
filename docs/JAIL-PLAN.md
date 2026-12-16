@@ -9,7 +9,7 @@ James's idea (27 Nov 2026 NZ): the class plays Four Corners for real in the room
 | Question | Answer |
 |---|---|
 | Who is on the stations? | Every pupil of the class (the class list, read when the room opens), not just pupils who joined. Tapping a name needs no sign-in. |
-| Which iPads are stations? | Any device that joined the game as usual. Pupils sign in and join, then the iPads go in the middle. |
+| Which iPads are stations? | Any device that joined the game as usual. Pupils sign in and join, then the iPads go in the middle. Or, since 16 Dec 2026, any iPad that types the station code (see "Start with my class" below). |
 | Points and maths | Go to the pupil who tapped their name (they join the room on that station the first time). Answers are recorded to them. |
 | How many right? | Teacher picks 3, 5 or 10 on the card (default 5). Not in a row. |
 | Wrong tap | "Are you <name>?" first; "Not you?" on the question screen takes the name off the jail list. The teacher can tap a name on the big screen to let someone out (no flash). |
@@ -25,6 +25,19 @@ James's idea (27 Nov 2026 NZ): the class plays Four Corners for real in the room
 - Bella: `LINES.backIn` and `HOWTO.jail` in `voiceLines.ts` (clips recorded).
 - Test: `shared/classlive/jail.test.ts` (one server test).
 - Preview: `PREVIEW=classlive npx vite --config vite.game-preview.config.ts`, pick Real-life Four Corners; pretend pupils go to jail and answer their way out.
+
+## "Start with my class": code stations, no sign-ins (James, 16 Dec 2026 NZ)
+
+An extra way to start (the sign-in way stays the first choice). James: having pupils sign in just to make the shared iPads was annoying; he wanted to type a code on about 12 iPads instead.
+
+- **Card:** "Jail station iPads": 👤 Pupils sign in and join (as before) or 🔢 Start with my class (no sign-ins), which opens with `stations: true`. "My class" only: in the lobby the class list is empty, so the server ignores it there.
+- **Open:** the class list loads as before, plus `game.stations = { pin, key }` (crypto random: a 4-digit pin and a 42-hex key). Only the teacher's screen row has them (`ScreenView.game`); the room view pupils read says only `stations: true`.
+- **Lobby (big screen):** `JailStationsLobby` in `JailCard.tsx`: the station code (room number then the pin, `stationCode`), a QR of `<site>/#/station/<code>`, and the class list to tap pupils away (teacher action `jailaway {pupil, away}`; away pupils leave the stations' list and jail, `setAway`, event `jail_away`). Tap again to put them back. The code stays in the top bar ("Stations 12345") during the game.
+- **Station page** `/#/station` (and `/#/station/<code>` from the QR), outside sign-in: `StationPage.tsx` + `stationLink.ts`. Types the code (`station {code}` → room + key, kept in this browser), then asks `look` every 2 s and shows the usual `JailPad`. Its steps go to the `classlive` function with no token and `station: true`; `handler.ts` sends them to `classLiveStationStep` (server.ts) → `jailStationStep` (jailServer.ts). Limits: 20 code tries a minute per internet address, 1500 station requests a minute per address (a school's stations share one), 60 a minute per pupil.
+- **Ends with the game:** once the room is over the code is refused and the key only gets the finished view; the station shows "Type a new code".
+- **No pop-up:** pupils' own devices get no "Join now?" for such a game (migration `20261216200104_classlive_jail_stations.sql`, `classlive_open_for` skips rooms whose view has `game.stations`), and a pupil's `join` is refused (`stations`).
+- Points, maths, trophies, the big screen and Bella are unchanged: everything still goes to the pupil who tapped their name.
+- Test: `shared/classlive/jail.test.ts` ("Start with my class"). Preview: the corner button cycles Big screen → Be a pupil → 🔒 Code station.
 
 ## Art
 
