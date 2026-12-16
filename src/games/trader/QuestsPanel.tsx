@@ -284,7 +284,7 @@ export function QuestLog({ keepsakes }: { keepsakes: string[] }) {
   );
   return (
     <Fold className="stq-log" title="🎒 Quest Log" count={`${QUESTS.filter((q) => keepsakes.includes(q.id)).length} of ${QUESTS.length}`}>
-      <p className="st-soft stq-log__sub">A keepsake for each quest you finish. You keep them, even after a New Season.</p>
+      <p className="st-soft stq-log__sub">A keepsake for each quest you finish. You keep them for good.</p>
       {row(FIRST_QUESTS)}
       {master && (
         <p className="stq-master">
