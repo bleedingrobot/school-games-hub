@@ -65,8 +65,8 @@
 .ch-compass { font-size: clamp(30px, 8vw, 54px); font-weight: 900; margin: 4px 0; line-height: 1.1; }
 .ch-compass small { font-size: 0.5em; font-weight: 700; color: #555; }
 .ch-legs { margin: 4px 0 8px; padding-left: 1.4em; font-size: 20px; font-weight: 700; text-align: left; }
-.ch-digit { background: #fff6d6; border: 3px dashed #e0a400; border-radius: 12px; padding: 8px 12px; font-size: 20px; margin: 6px 0; }
-.ch-digit b { font-size: 40px; margin: 0 6px; }
+.ch-digit { color: #3a2a00; background: #fff6d6; border: 3px dashed #e0a400; border-radius: 12px; padding: 8px 12px; font-size: 20px; margin: 6px 0; }
+.ch-digit b { font-size: 40px; margin: 0 6px; color: #b3001b; }
 .ch-digit span { display: block; font-size: 15px; color: #6b5300; }
 .ch-chest { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; text-align: center; }
 .ch-chest__icon { font-size: 72px; }
