@@ -6,7 +6,7 @@ import {
   SUNS, SURFACES, SYSTEM_TECH, TECH, TINTS, BACKGROUNDS, lifeProblem, pieceName, planetPrice,
   type BeltKind, type EffectKind, type LifeKind, type Named, type PlanetKind, type PlanetPick, type RingKind, type SunKind, type SystemDesign, type SystemTechKind, type TechKind,
 } from '../../../../shared/trader/system';
-import { GOLDEN_COMET_ART } from '../questGuide';
+import { GOLDEN_COMET_ART, RAINBOW_RING_ART } from '../questGuide';
 import { buttonArt } from './buttonArt';
 import {
   BACKGROUND_COLOURS, BACKGROUND_NAMES, BELT_COLOUR, CLOUD_NAMES, EFFECT_EMOJI, LIFE_LOOK, MOON_NAMES, PLANET_LOOK, RING_EMOJI, SKY_SWATCHES, SUN_LOOK, SURFACE_NAMES,
@@ -397,6 +397,12 @@ function Extras({ id, design, onEdit, typing, credits }: { id: string; design: S
           <p className="st-good-note stf-golden">
             {GOLDEN_COMET_ART && <img src={GOLDEN_COMET_ART} alt="" width={96} height={54} draggable={false} />}
             <span>🌟 <strong>Golden Comet</strong>: your Star Quest Hero reward. It always circles your system, free.</span>
+          </p>
+        )}
+        {design.rainbow && (
+          <p className="st-good-note stf-golden">
+            {RAINBOW_RING_ART && <img src={RAINBOW_RING_ART} alt="" width={96} height={54} draggable={false} />}
+            <span>🌈 <strong>Rainbow Ring</strong>: your Star Quest Ace reward. It always circles your sun, free.</span>
           </p>
         )}
       </div>
