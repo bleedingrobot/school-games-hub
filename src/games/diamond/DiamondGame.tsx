@@ -8,8 +8,9 @@ import { useGameKeys } from '../../kit';
 import { type BoostId, type Slot } from '../../../shared/diamond/config';
 import { nextStep } from '../../../shared/diamond/nextStep';
 import { asteroidsOpen, bedsOpen, canStart, cavernsOpen, levelsOpen, newAchievements, type Player } from '../../../shared/diamond/progress';
-import { LAST_LEVEL, isAsteroid, isBed, isCavern } from '../../../shared/diamond/config';
-import { levelName as nameOf } from './levelNames';
+import { LAST_LEVEL, isAsteroid, isBed, isBoss, isCavern } from '../../../shared/diamond/config';
+import { levelName as nameOf, playWords } from './levelNames';
+import { BossHall } from './BossHall';
 import type { DiamondBackend, Ended, Started } from './backend';
 import { LevelMap, type MapButton } from './LevelMap';
 import { GemBook, Hall, HowToPlay, LevelEnd, Shop, type BookTab, type ShopTab } from './Pages';
@@ -23,7 +24,7 @@ import { AchievementPop } from '../../achievements/AchievementPop';
 import { pretendNew } from '../../data/newAchievements';
 import './diamond.css';
 
-type Screen = 'map' | 'play' | 'end' | 'shop' | 'book' | 'how' | 'hall';
+type Screen = 'map' | 'play' | 'end' | 'shop' | 'book' | 'how' | 'hall' | 'bosses';
 
 export interface GameHandle {
   /** Load the pupil again from the backend (after a preview tool changed it). */
@@ -133,7 +134,8 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
     // After a level, the shop and "again" offer the same level if it wasn't passed, else the best next one.
     // A bed or cavern passed with nothing new open stays on that level, rather than jumping back up to the last level.
     const best = bestLevel(p, now());
-    setSelected(e.result.passed && !((isAsteroid(e.result.level) || isBed(e.result.level) || isCavern(e.result.level)) && best === Math.max(1, p.deepest)) ? best : e.result.level);
+    // A boss fight stays on that boss (rematch any time).
+    setSelected(isBoss(e.result.level) ? e.result.level : e.result.passed && !((isAsteroid(e.result.level) || isBed(e.result.level) || isCavern(e.result.level)) && best === Math.max(1, p.deepest)) ? best : e.result.level);
     go('end');
   };
 
@@ -161,7 +163,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   const startable = canStart(player, selected, today, unlimited, double);
   const nextOf = (n: number) => (isAsteroid(n) ? asteroidsOpen(player, today, unlimited, double) : isBed(n) ? bedsOpen(player, today, unlimited, double) : isCavern(n) ? cavernsOpen(player, today, unlimited, double) : levelsOpen(player, today, unlimited, double)).next;
   const why = startable ? '' : selected === nextOf(selected) ? `${nameOf(selected)} opens tomorrow.` : `${nameOf(selected)} is still locked.`;
-  const againLabel = ended && ended.result.passed && selected !== ended.result.level ? `Play ${nameOf(selected).toLowerCase()}` : `Play ${nameOf(ended?.result.level ?? selected).toLowerCase()} again`;
+  const againLabel = ended && isBoss(ended.result.level) ? `Fight ${nameOf(ended.result.level)} again` : ended && ended.result.passed && selected !== ended.result.level ? playWords(selected) : `Play ${nameOf(ended?.result.level ?? selected).toLowerCase()} again`;
 
   return (
     <div ref={rootRef} className={`dd-root${screen === 'play' ? ' dd-root--play' : screen === 'map' ? ' dd-root--map' : ''}${still ? ' dd-still' : ''}`}>
@@ -218,6 +220,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           onMuseum={() => { setBookStart('fossils'); go('book'); }}
           onFindBook={() => { setBookStart('finds'); go('book'); }}
           onStarChart={() => { setBookStart('stars'); go('book'); }}
+          onBossHall={() => go('bosses')}
         />
       )}
       {screen === 'shop' && (
@@ -244,6 +247,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
       {screen === 'book' && <GemBook player={player} backend={backend} onPlayer={setPlayer} start={bookStart} onBack={() => go('map')} onNoteSeen={() => { void backend.noteSeen().then((r) => { if (r.ok) setPlayer(r.value); }); }} />}
       {screen === 'how' && <HowToPlay onBack={() => go('map')} />}
       {screen === 'hall' && <Hall backend={backend} onBack={() => go('map')} />}
+      {screen === 'bosses' && <BossHall player={player} now={today} still={still} onFight={(level) => { setSelected(level); void start(level); }} onBack={() => go('map')} />}
       {pouch > 0 && screen === 'map' && (
         <p className="dd-pouch" role="status">
           💰 Quest pouch: +{pouch} coins!
