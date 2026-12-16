@@ -15,16 +15,16 @@ import { checkTypedName } from './names';
 // The catalogue
 // ---------------------------------------------------------------------------------------------
 
-export type SunKind = 'yellow' | 'red' | 'blue' | 'white' | 'pulsar' | 'binary' | 'blackhole' | 'baby';
+export type SunKind = 'yellow' | 'red' | 'blue' | 'white' | 'pulsar' | 'binary' | 'blackhole' | 'baby' | 'shades';
 export type PlanetKind =
   | 'rocky' | 'desert' | 'ice' | 'ocean' | 'lava' | 'jungle' | 'gas' | 'icegiant' | 'crystal' | 'toxic'
-  | 'eyeball' | 'shattered' | 'cube' | 'donut' | 'ringworld';
-export type RingKind = 'dusty' | 'icy' | 'crystal' | 'rainbow' | 'double';
+  | 'eyeball' | 'shattered' | 'cube' | 'donut' | 'ringworld' | 'pizza';
+export type RingKind = 'dusty' | 'icy' | 'crystal' | 'rainbow' | 'double' | 'partyhat';
 export type EffectKind = 'aurora' | 'lightning' | 'volcano' | 'geysers' | 'meteors' | 'glowseas' | 'islands' | 'tail';
 export type LifeKind = 'microbes' | 'plants' | 'sea' | 'animals' | 'floaters' | 'crystalfolk' | 'robots' | 'cities';
 export type TechKind = 'satellites' | 'moonbase' | 'station' | 'telescope' | 'elevator' | 'domes' | 'terraformer' | 'orbitalring' | 'engine';
 export type SystemTechKind = 'lanes' | 'miners' | 'sails' | 'dyson' | 'gate';
-export type BeltKind = 'rocky' | 'icy' | 'golden';
+export type BeltKind = 'rocky' | 'icy' | 'golden' | 'ducks';
 export type CloudKind = 'none' | 'thin' | 'thick' | 'storms' | 'spot';
 
 export interface SunInfo {
@@ -49,6 +49,7 @@ export const SUNS: Record<SunKind, SunInfo> = {
   binary: { name: 'Two suns', price: 8000, zone: [3, 5], light: 0xffe6c4, plants: 0x2f8f78, fact: 'Two stars circling each other. Most stars in the galaxy have a partner. Every planet gets two sunsets.' },
   blackhole: { name: 'Black hole', price: 12000, zone: null, light: 0xffc68a, plants: 0x6a3a8a, fact: 'So heavy that not even light escapes. A ring of hot gas glows as it swirls in, and it bends the starlight behind it.' },
   baby: { name: 'Baby star', price: 4000, zone: [2, 4], light: 0xffe0b8, plants: 0x7fa040, fact: 'A young star still wrapped in the cloud of dust and gas it was born from. Its planets are still forming.' },
+  shades: { name: 'Sunglasses sun', price: 5000, zone: [2, 3], light: 0xfff1d6, plants: 0x3f8f3a, fact: 'Made up! A star is a giant ball of glowing gas, with no face or ears to hang sunglasses on. Still, very cool.', silly: true },
 };
 
 /** Size names and how much each multiplies a planet's price by (tenths). */
@@ -86,6 +87,7 @@ export const PLANETS: Record<PlanetKind, PlanetInfo> = {
   shattered: { name: 'Shattered world', price: 3500, solid: true, water: false, life: ['microbes', 'robots'], fact: 'A planet broken into pieces by a huge crash, slowly drifting apart.' },
   cube: { name: 'Cube planet', price: 3000, solid: true, water: false, life: LAND_LIFE, fact: 'Made up! Gravity would pull a real planet this big into a ball.', silly: true },
   donut: { name: 'Donut planet', price: 4000, solid: true, water: true, life: LAND_LIFE, fact: 'Scientists have worked out a spinning donut-shaped planet could hold together. Nobody has found one.', silly: true },
+  pizza: { name: 'Pizza planet', price: 3000, solid: true, water: false, life: ['microbes', 'robots', 'cities'], fact: 'Made up! A planet this big would squash itself into rock and metal. Cheese melts at about 60 degrees, so it would never set.', silly: true },
   ringworld: { name: 'Ring world', price: 15000, solid: true, water: true, life: ['plants', 'animals', 'robots', 'cities'], fact: 'A giant band built all the way round a star. An idea from science fiction.', wonder: true },
 };
 
@@ -96,6 +98,7 @@ export const RINGS: Record<RingKind, Priced> = {
   crystal: { name: 'Crystal rings', price: 1500 },
   rainbow: { name: 'Rainbow rings', price: 1800, silly: true },
   double: { name: 'Double rings', price: 2000 },
+  partyhat: { name: 'Party hat and streamers', price: 2000, silly: true },
 };
 export const MOON_PRICE_PIECE = 700;
 
@@ -150,8 +153,13 @@ export const BELTS: Record<BeltKind, Priced> = {
   rocky: { name: 'Rocky asteroid belt', price: 1500 },
   icy: { name: 'Icy asteroid belt', price: 1800 },
   golden: { name: 'Golden asteroid belt', price: 2500 },
+  ducks: { name: 'Rubber-duck belt', price: 2500, silly: true },
 };
 export const COMET_PRICE = 1000;
+/** Star whales (A.8, docs/plans/trader-frontier/PLAN.md): a pod of three swimming round the system, in one of these colours. */
+export const WHALES_PRICE = 4000;
+export const WHALE_COLOURS = ['Blue', 'Teal', 'Purple', 'Pink', 'Gold', 'Storm grey'] as const;
+export const WHALES_FACT = 'Made up! Nothing could swim through space: there is no water or air to push against. Real whales sing songs that travel for hundreds of kilometres under the sea.';
 export const MAX_COMETS = 3;
 
 /** Looks: how many painted surfaces per planet type, colour tints, cloud kinds, sky colours, moon looks and backgrounds. */
@@ -159,7 +167,9 @@ export const SURFACES = 4;
 export const TINTS = 8;
 export const CLOUDS: CloudKind[] = ['none', 'thin', 'thick', 'storms', 'spot'];
 export const SKY_COLOURS = 8;
-export const MOON_LOOKS = 8;
+/** The last look (8) is the silly pack's Cheese moon. */
+export const MOON_LOOKS = 9;
+export const CHEESE_MOON = 8;
 export const BACKGROUNDS = 8;
 export const MAX_PLANETS = 8;
 export const MAX_MOONS = 3;
@@ -214,6 +224,7 @@ export interface PlanetPick extends Built, Named {
 export interface BeltPick extends Built { kind: BeltKind }
 export interface CometsPick extends Built { count: number }
 export interface SystemTechPick extends Built { kind: SystemTechKind }
+export interface WhalesPick extends Built { colour: number }
 
 export interface SystemDesign extends Named {
   v: 1;
@@ -231,6 +242,8 @@ export interface SystemDesign extends Named {
   golden?: true;
   /** The Rainbow Ring: given for finishing all twenty quests (docs/plans/trader-quests-4/PLAN.md, section 5). Server only. */
   rainbow?: true;
+  /** A pod of star whales (A.8). Missing or null: none. Older designs don't have the field. */
+  whales?: WhalesPick | null;
 }
 
 export const emptyDesign = (): SystemDesign => ({ v: 1, name: [0, 0], sun: null, planets: [], belt: null, beltAfter: 2, comets: null, background: 0, tech: [] });
@@ -280,6 +293,7 @@ export function designProblem(d: unknown): string | null {
   if (s.comets !== null && (!s.comets || !isInt(s.comets.count, 1, MAX_COMETS) || !bool(s.comets.built))) return bad;
   if (s.golden !== undefined && s.golden !== true) return bad;
   if (s.rainbow !== undefined && s.rainbow !== true) return bad;
+  if (s.whales != null && (typeof s.whales !== 'object' || !isInt(s.whales.colour, 0, WHALE_COLOURS.length - 1) || !bool(s.whales.built))) return bad;
   if (!Array.isArray(s.tech) || s.tech.length > Object.keys(SYSTEM_TECH).length) return bad;
   if (new Set(s.tech.map((x) => x?.kind)).size !== s.tech.length || !s.tech.every((x) => x && has(SYSTEM_TECH, x.kind) && bool(x.built))) return bad;
   const ids = new Set<number>();
@@ -309,7 +323,7 @@ export function designProblem(d: unknown): string | null {
 
 /** The rules a built piece must keep (a planned piece may break them while it's only a plan). */
 function builtProblem(s: SystemDesign): string | null {
-  const anyBuilt = s.planets.some((p) => p.built) || !!s.belt?.built || !!s.comets?.built || s.tech.some((t) => t.built);
+  const anyBuilt = s.planets.some((p) => p.built) || !!s.belt?.built || !!s.comets?.built || s.tech.some((t) => t.built) || !!s.whales?.built;
   if (anyBuilt && !s.sun?.built) return 'Build your sun first. Everything else goes round it.';
   for (let slot = 0; slot < s.planets.length; slot++) {
     const p = s.planets[slot];
@@ -393,6 +407,7 @@ function builtPieces(s: SystemDesign, ownsMoon: boolean): Map<string, { what: st
   if (s.belt?.built) add(`belt:${s.belt.kind}`, BELTS[s.belt.kind].name, BELTS[s.belt.kind].price, String(s.beltAfter));
   if (s.comets?.built) for (let i = 0; i < s.comets.count; i++) add(`comet:${i}`, 'A comet', COMET_PRICE);
   for (const t of s.tech) if (t.built) add(`stech:${t.kind}`, SYSTEM_TECH[t.kind].name, SYSTEM_TECH[t.kind].price);
+  if (s.whales?.built) add('whales', 'A pod of star whales', WHALES_PRICE, String(s.whales.colour));
   return out;
 }
 
@@ -432,6 +447,7 @@ export function buildAll(d: SystemDesign): SystemDesign {
     belt: d.belt && b(d.belt),
     comets: d.comets && b(d.comets),
     tech: d.tech.map(b),
+    ...(d.whales ? { whales: b(d.whales) } : {}),
   };
 }
 
@@ -447,6 +463,22 @@ export function systemCounts(d: SystemDesign) {
     moons: planets.reduce((n, p) => n + p.moons.filter((m) => m.built).length, 0),
     bigTech: planets.reduce((n, p) => n + p.tech.filter((t) => t.built && TECH[t.kind].tier === 3).length, 0) + d.tech.filter((t) => t.built && SYSTEM_TECH[t.kind].tier === 3).length,
   };
+}
+
+/** Forge visitors (A.8): the daily fee tourists pay to see a system, 1% of what's built, up to VISITOR_MAX. */
+export const VISITOR_MAX = 500;
+export const visitorFee = (d: SystemDesign): number => Math.min(VISITOR_MAX, Math.floor(forgeCost(emptyDesign(), d).worth / 100));
+
+/** How many of the five silly-pack pieces (A.8) are built: Sunglasses sun, Pizza planet, Cheese moon, Rubber-duck belt, Party hat. */
+export function sillyBuilt(d: SystemDesign): number {
+  const built = d.planets.filter((p) => p.built);
+  return [
+    d.sun?.built && d.sun.kind === 'shades',
+    built.some((p) => p.kind === 'pizza'),
+    built.some((p) => p.moons.some((m) => m.built && m.look === CHEESE_MOON)),
+    d.belt?.built && d.belt.kind === 'ducks',
+    built.some((p) => p.ring?.built && p.ring.kind === 'partyhat'),
+  ].filter(Boolean).length;
 }
 
 /** The system in words, for screen readers and the gallery. Only built pieces unless `withPlans`. */
@@ -469,6 +501,7 @@ export function describeSystem(d: SystemDesign, withPlans = false): string {
   if (show(d.belt)) bits.push(`A ${BELTS[d.belt!.kind].name.toLowerCase()}.`);
   const tech = d.tech.filter(show);
   if (tech.length) bits.push(`${tech.map((t) => SYSTEM_TECH[t.kind].name).join(', ')}.`);
+  if (show(d.whales)) bits.push(`A pod of ${WHALE_COLOURS[d.whales!.colour].toLowerCase()} star whales.`);
   return bits.join(' ');
 }
 

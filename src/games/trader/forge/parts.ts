@@ -98,6 +98,7 @@ export function listPieces(d: SystemDesign): Piece[] {
   }
   if (d.belt) out.push({ key: 'belt', where: 'extras', label: BELTS[d.belt.kind].name, short: 'your asteroid belt', built: !!d.belt.built, build: (x) => (x.belt ? { ...x, belt: { ...x.belt, built: true } } : x) });
   if (d.comets) out.push({ key: 'comets', where: 'extras', label: d.comets.count === 1 ? 'A comet' : `${d.comets.count} comets`, short: 'your comets', built: !!d.comets.built, build: (x) => (x.comets ? { ...x, comets: { ...x.comets, built: true } } : x) });
+  if (d.whales) out.push({ key: 'whales', where: 'extras', label: 'Star whales', short: 'your star whales', built: !!d.whales.built, build: (x) => (x.whales ? { ...x, whales: { ...x.whales, built: true } } : x) });
   for (const t of d.tech) out.push({ key: `stech-${t.kind}`, where: 'extras', label: SYSTEM_TECH[t.kind].name, short: SYSTEM_TECH[t.kind].name.toLowerCase(), built: !!t.built, build: (x) => ({ ...x, tech: x.tech.map((y) => (y.kind === t.kind ? { ...y, built: true } : y)) }) });
   return out;
 }

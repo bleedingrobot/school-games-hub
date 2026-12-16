@@ -9,7 +9,7 @@ import { DIR_UV, HUE, NOISE } from './glsl';
 
 export const KIND_ID: Record<string, number> = {
   rocky: 0, desert: 1, ice: 2, ocean: 3, lava: 4, jungle: 5, gas: 6, icegiant: 7, crystal: 8, toxic: 9, eyeball: 10,
-  shattered: 11, cube: 12, donut: 13, ringworld: 14, moon: 15,
+  shattered: 11, cube: 12, donut: 13, ringworld: 14, moon: 15, pizza: 16,
 };
 export const LIFE_ID: Record<string, number> = { none: 0, microbes: 1, plants: 2, sea: 3, animals: 4, floaters: 5, crystalfolk: 6, robots: 7, cities: 8 };
 export const CLOUD_ID: Record<string, number> = { none: 0, thin: 1, thick: 2, storms: 3, spot: 4 };
@@ -144,7 +144,8 @@ void main(){
       if(v>3.5&&v<4.5){ a=srgb(225.0,232.0,240.0); b=srgb(150.0,170.0,190.0); }
       if(v>4.5&&v<5.5){ a=srgb(230.0,200.0,90.0); b=srgb(160.0,90.0,40.0); }
       if(v>5.5&&v<6.5){ a=srgb(140.0,160.0,190.0); b=srgb(70.0,80.0,110.0); }
-      if(v>6.5){ a=srgb(235.0,200.0,120.0); b=srgb(170.0,120.0,60.0); }
+      if(v>6.5&&v<7.5){ a=srgb(235.0,200.0,120.0); b=srgb(170.0,120.0,60.0); }
+      if(v>7.5){ a=srgb(250.0,215.0,80.0); b=srgb(235.0,185.0,50.0); }
     }
     float maria=smoothstep(0.0,0.25,fbm(p*0.9+3.0,4));
     col=mix(a,b,maria*0.8);
@@ -164,6 +165,14 @@ void main(){
     if(uKind==15&&v>4.5&&v<5.5){
       float vol=smoothstep(0.1,0.0,worley(p*4.0).x);
       col=mix(col,srgb(60.0,30.0,10.0),vol); emis+=srgb(255.0,110.0,20.0)*vol*0.8;
+    }
+    if(uKind==15&&v>7.5){
+      // the cheese moon (silly pack): smooth yellow with round holes
+      vec3 hw=worley(p*2.6);
+      float hole=smoothstep(0.2,0.12,hw.x);
+      col=mix(a,b,fbm(p*3.0,3)*0.5+0.5);
+      col=mix(col,srgb(190.0,140.0,30.0),hole);
+      h=0.6-hole*0.5;
     }
     if(uKind==15&&v>3.5&&v<4.5){ float l=pow(1.0-abs(snoise(p*3.0)),14.0); col=mix(col,srgb(150.0,80.0,50.0),l*0.7); spec=0.2; }
     land=uKind==15?0.0:1.0;
@@ -313,6 +322,19 @@ void main(){
     land=ll*(1.0-wHot)*(1.0-wIce);
     float ringGlow=smoothstep(0.35,0.0,abs(c+0.05));
     col=mix(col,col*1.08,ringGlow);
+  } else if(uKind==16){
+    // pizza planet (silly pack): melted cheese, tomato sauce showing through, pepperoni and basil
+    float n=fbm(p*3.0,uOct);
+    col=mix(srgb(250.0,205.0,90.0),srgb(235.0,165.0,55.0),n*0.5+0.5);
+    float sauce=smoothstep(0.15,0.35,fbm(p*1.6+7.0,4));
+    col=mix(col,srgb(200.0,55.0,30.0),sauce*0.8);
+    vec3 pw=worley(p*2.2);
+    float pep=smoothstep(0.24,0.2,pw.x);
+    col=mix(col,srgb(165.0,35.0,30.0)*(0.85+0.2*fbm(p*12.0,2)),pep);
+    vec3 bw=worley(p*5.0+11.0);
+    float basil=smoothstep(0.1,0.07,bw.x)*step(0.7,bw.z);
+    col=mix(col,srgb(40.0,120.0,40.0),basil);
+    spec=0.35*(1.0-sauce); h=0.5+pep*0.15+n*0.1; land=1.0; vegOk=0.0;
   } else {
     // cube, donut, ring world: a friendly green-and-blue world
     float sea=uKind==14?0.05:-0.05;

@@ -8,7 +8,7 @@ import { pieceName } from '../../../../../shared/trader/system';
 import { skyArt, sunArt } from '../art';
 import { Baker } from './bake';
 import { CameraRig, type Pose, type Shot } from './camera';
-import { belt, comets, orbitLines, rainbowRing, SKY_R, sky, systemTech, zone } from './extras';
+import { belt, comets, orbitLines, rainbowRing, SKY_R, sky, systemTech, whales, zone } from './extras';
 import { judgeFrames, levelSettings, LEVELS, startLevel, type LevelSettings } from './levels';
 import { makeShared } from './materials';
 import { beltRadius, layout, orbitRadius, sunExtent, systemRadius } from './orbits';
@@ -22,7 +22,7 @@ export type { GraphicsLevel, SystemViewer, ViewerOptions } from './types';
 
 /** Painted skies are photos of the Milky Way; dimmed so the planets stand out against them. */
 const PAINTED_SKY_BRIGHT = 0.45;
-const LIGHT_GAIN: Record<string, number> = { yellow: 1.0, red: 0.95, blue: 1.2, white: 1.05, pulsar: 0.9, binary: 1.05, blackhole: 1.0, baby: 0.95 };
+const LIGHT_GAIN: Record<string, number> = { yellow: 1.0, red: 0.95, blue: 1.2, white: 1.05, pulsar: 0.9, binary: 1.05, blackhole: 1.0, baby: 0.95, shades: 1.0 };
 
 interface Piece<T> { key: string; obj: T }
 
@@ -181,6 +181,9 @@ export const createSystemViewer: CreateViewer = async (container, first, options
     extra('golden', JSON.stringify([!!d.golden, d.planets.length, d.belt, d.sun?.kind, lay]), () => (d.golden ? comets(shared, d, s, false, true) : null));
     // The Rainbow Ring (all twenty quests): round the sun.
     extra('rainbow', JSON.stringify([!!d.rainbow, d.sun?.kind, lay]), () => (d.rainbow ? rainbowRing(shared, d) : null));
+    // The star whales (A.8): a pod of three swimming round above the planets.
+    const whalesShown = d.whales && (d.whales.built || showPlans) ? d.whales : null;
+    extra('whales', JSON.stringify([whalesShown, d.sun?.kind, lay]), () => (whalesShown ? whales(d, whalesShown.colour, !whalesShown.built) : null));
     extra('tech', JSON.stringify([d.tech, d.belt, d.beltAfter, d.sun?.kind, d.planets.length, showPlans, lay]), () => (d.tech.length ? systemTech(shared, d, s, showPlans, shownPlanets) : null));
     extra('zone', JSON.stringify([showPlans, d.sun?.kind, lay]), () => (showPlans && d.sun ? zone(d) : null));
     extra('orbits', JSON.stringify([d.planets.map((p) => [p.kind, p.built]), d.sun?.kind, lay]), () => orbitLines(d, showPlans));

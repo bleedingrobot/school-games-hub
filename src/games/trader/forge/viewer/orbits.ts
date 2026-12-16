@@ -15,6 +15,7 @@ export const SUN_SIZE: Record<SunKind, { radius: number; extent: number }> = {
   binary: { radius: 2.6, extent: 8 },
   blackhole: { radius: 2.2, extent: 11 },
   baby: { radius: 3.4, extent: 7 },
+  shades: { radius: 4, extent: 6 },
 };
 
 /** Suns are drawn this much bigger than SUN_SIZE says (the sun's own pieces are made at SUN_SIZE and scaled up). */

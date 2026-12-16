@@ -42,7 +42,7 @@ export interface PlanetObject {
 }
 
 const SKIES = [0x6fb2ff, 0xffa860, 0xff7fc8, 0x7dffa0, 0xb48cff, 0x5ff0e6, 0xffd86a, 0xeaf2ff];
-const ATMO: Record<string, number> = { rocky: 0.12, desert: 0.45, ice: 0.3, ocean: 1, lava: 0.55, jungle: 1, gas: 0.85, icegiant: 0.9, crystal: 0.35, toxic: 1.3, eyeball: 0.8, shattered: 0, cube: 0.7, donut: 0.7, ringworld: 0 };
+const ATMO: Record<string, number> = { rocky: 0.12, desert: 0.45, ice: 0.3, ocean: 1, lava: 0.55, jungle: 1, gas: 0.85, icegiant: 0.9, crystal: 0.35, toxic: 1.3, eyeball: 0.8, shattered: 0, cube: 0.7, donut: 0.7, ringworld: 0, pizza: 0.2 };
 const TILTS = [0.06, 0.2, 0.42, 0.65, 0.95];
 const KIND_BASE: Record<string, number> = { gas: 0xc8a882, icegiant: 0x8cc8e0, ocean: 0x204a80, lava: 0x301810, ice: 0xd8e4f0, crystal: 0x8a6ac8, toxic: 0x707030 };
 
@@ -311,6 +311,20 @@ export function buildPlanet(p: PlanetPick, slot: number, ctx: Ctx): PlanetObject
       }
     }
     tilt.add(ringMesh);
+    if (p.ring.kind === 'partyhat') {
+      // the Party-hat planet (silly pack): a striped cone hat with a pom-pom, sitting on the north pole
+      const hatGeo = new THREE.ConeGeometry(R * 0.45, R * 1.1, 24, 1, true);
+      const hatMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.35, 0.6), side: THREE.DoubleSide });
+      const pomGeo = new THREE.SphereGeometry(R * 0.14, 12, 8);
+      const pomMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.95, 0.4) });
+      disposables.push(hatGeo, hatMat, pomGeo, pomMat);
+      const hat = new THREE.Mesh(hatGeo, hatMat);
+      hat.position.y = R * 1.4;
+      const pom = new THREE.Mesh(pomGeo, pomMat);
+      pom.position.y = R * 0.58;
+      hat.add(pom);
+      tilt.add(hat);
+    }
   }
 
   // ---- moons

@@ -363,6 +363,41 @@ void main(){
       shell.rotation.set(0.4, 0.2, 0.3);
       group.add(shell);
     }
+    if (kind === 'shades') {
+      // the silly pack's Sunglasses sun: a pair of cool shades that always faces you, just in front of the star
+      const shadesMat = new THREE.ShaderMaterial({
+        vertexShader: BILLBOARD_VERT,
+        fragmentShader: /* glsl */ `
+varying vec2 vUv;
+float lens(vec2 p){ p.x=abs(p.x)-0.42; p.y+=0.02; return length(p*vec2(1.0,1.25))-0.34; }
+void main(){
+  vec2 p=vUv;
+  float l=lens(p);
+  float bridge=max(abs(p.x)-0.1,abs(p.y-0.12+p.x*p.x*0.6)-0.035);
+  float arms=max(abs(abs(p.x)-0.86)-0.1,abs(p.y-0.16)-0.03);
+  float frame=min(abs(l)-0.035,min(bridge,arms));
+  if(l>0.0&&frame>0.0) discard;
+  vec3 c=vec3(0.02,0.02,0.05);
+  if(l<0.0) c=mix(vec3(0.05,0.05,0.12),vec3(0.35,0.3,0.6),smoothstep(-0.05,-0.3,l)*smoothstep(0.1,-0.25,p.y-p.x*0.4)*0.6);
+  float shine=step(abs(l+0.17),0.03)*step(0.15,p.y-0.0)*step(abs(p.x)-0.42,0.0);
+  c+=vec3(0.7)*shine;
+  gl_FragColor=vec4(c,1.0);
+  ${FINISH}
+}`,
+      });
+      disposables.push(shadesMat);
+      const shades = new THREE.Mesh(quad, shadesMat);
+      shades.scale.setScalar(radius * 1.15);
+      shades.renderOrder = 2;
+      group.add(shades);
+      billboards.push(shades);
+      const toCam = new THREE.Vector3();
+      updaters.push((_t, cam) => {
+        group.getWorldPosition(toCam);
+        toCam.subVectors(cam.position, toCam).normalize();
+        shades.position.copy(toCam).multiplyScalar(radius * 1.08);
+      });
+    }
     if (kind === 'baby') {
       const cloudMat = (tint: THREE.Color, seed: number, dark: boolean) =>
         new THREE.ShaderMaterial({

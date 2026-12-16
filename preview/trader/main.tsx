@@ -15,6 +15,17 @@ import { drawGalleryPicture } from '../../src/games/trader/forge/galleryPicture'
 import { ProjectorTour } from '../../src/games/trader/forge/ProjectorTour';
 import '../../src/styles.css';
 import './preview.css';
+import { buildAll, CHEESE_MOON, emptyDesign, newPlanet } from '../../shared/trader/system';
+
+/** Every silly-pack piece and a whale pod (A.8), built. */
+const SILLY_SYSTEM = buildAll({
+  ...emptyDesign(), label: 'Silly', sun: { kind: 'shades', name: [1, 1] }, belt: { kind: 'ducks' }, beltAfter: 2, whales: { colour: 3 },
+  planets: [
+    { ...newPlanet(1, 'pizza'), ring: { kind: 'partyhat', tilt: 1 }, moons: [{ id: 1, look: CHEESE_MOON }] },
+    { ...newPlanet(2, 'ocean'), size: 2 },
+    { ...newPlanet(3, 'gas'), size: 3 },
+  ],
+});
 
 const params = new URLSearchParams(location.search);
 const trial = trialBackend({ seed: params.get('seed') ?? 'preview-season' });
@@ -73,6 +84,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           ))}
           <button type="button" onClick={() => { trial.tools.forceJunk(); h.reload(); }}>Space junk</button>
           <button type="button" onClick={() => { trial.tools.setSystem({ ...PRETEND_CLASSMATES[2].design, label: 'Aurora' }); h.reload(); }} title="Your system, as if built">Pretend I built a system</button>
+          <button type="button" onClick={() => { trial.tools.setSystem(SILLY_SYSTEM); h.reload(); }} title="Sunglasses sun, pizza planet, cheese moon, party hat, duck belt and star whales">Pretend I built a silly system</button>
           <button type="button" onClick={() => void classmates(h.reload)} title="Six classmates with systems join the Gallery; some give you stickers">Pretend classmates (Gallery)</button>
           <TourButton />
           <button type="button" onClick={() => { trial.tools.endSeason(); h.reload(); }} title="Needs a built sun in the Forge: shows the New Season choice">End the season (Forge)</button>

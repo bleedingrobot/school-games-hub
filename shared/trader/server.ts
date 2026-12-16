@@ -52,7 +52,7 @@ import {
   type Result,
   type Trader,
 } from './state';
-import { designProblem, emptyDesign, forgeCost, typedNames, type SystemDesign } from './system';
+import { designProblem, emptyDesign, forgeCost, sillyBuilt, typedNames, visitorFee, type SystemDesign } from './system';
 import { seededRandom } from '../maths/serverQuestions';
 import { distance } from './galaxy';
 import { FIFTEEN, FLOAT_JUMP, PROFIT_FLOOR, QUESTS, ZIGGY_NEW, questStepHere, runParts, QUEST_POINTS, allQuestsDone, burrowCrates, clearOpen, emptyQuests, hasSmallOrder, isSmallShip, jobIndex, nextQuest, openQuestOf, profitTarget, questById, questFight, questFightHere, questReward, saleProfit, stepProblem, stepQty, wavePatch, type QuestConfig, type QuestState } from './quests';
@@ -110,6 +110,8 @@ export interface Game {
   mined?: { day: number; planets: number[] };
   /** Crew who left this morning because their wage could not be paid (shown once). Missing: none. */
   crewLeft?: CrewMember[];
+  /** Forge visitors (A.8): credits tourists paid this morning to see the pupil's system, and how many came. Cleared next day. */
+  visitors?: { credits: number; people: number };
 }
 
 /** The teacher's settings for the pupil's class, and whether maths is on for them. */
@@ -319,8 +321,16 @@ export function rollDay(galaxy: Galaxy, game: Game, day: number, settings: Setti
   t.credits -= crewWages(t);
   if (t.crew && !t.crew.length) delete t.crew;
   t.jumpsLeft = turnsToday(settings.jumpsPerDay, settings.double === true) + shipJumps(t);
-  const { doubledDay: _old, crewLeft: _gone, ...rest } = copy(game);
-  return { ...rest, t, pending: null, asked: 0, ...(settings.double === true ? { doubledDay: day } : {}), ...(left.length ? { crewLeft: left } : {}) };
+  const { doubledDay: _old, crewLeft: _gone, visitors: _seen, ...rest } = copy(game);
+  // Forge visitors (A.8): tourists pay to see a built system, 1% of what it's worth, up to VISITOR_MAX a day.
+  const fee = settings.forge && game.system?.sun?.built ? visitorFee(game.system) : 0;
+  t.credits += fee;
+  const out: Game = { ...rest, t, pending: null, asked: 0, ...(settings.double === true ? { doubledDay: day } : {}), ...(left.length ? { crewLeft: left } : {}) };
+  if (fee) {
+    out.visitors = { credits: fee, people: Math.max(2, Math.round(fee / 25)) };
+    bump(out, 'visitor_credits', fee);
+  }
+  return out;
 }
 
 export const netWorthOf = (galaxy: Galaxy, game: Game): number => netWorth(galaxy, game.t);
@@ -707,6 +717,8 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       delete system.rainbow;
       g.system = { ...system, ...(g.system?.golden ? { golden: true as const } : {}), ...(g.system?.rainbow ? { rainbow: true as const } : {}) };
       out.forge = { total: cost.total, worth: cost.worth };
+      if (g.system.whales?.built) setMax(g, 'whales', 1);
+      setMax(g, 'silly', sillyBuilt(g.system));
       return;
     }
     case 'captain':
