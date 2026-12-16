@@ -35,7 +35,7 @@ import { CornersGuide } from './CornersGuide';
 import { LavaCard, LavaLobbyHead, LavaScene } from './LavaScene';
 import { ThronesScene } from './ThronesScene';
 import { ThronesCard, ThronesLobbyHead } from './ThronesCard';
-import { JailCard, JailLobbyHead } from './JailCard';
+import { JailCard, JailLobbyHead, JailStationsLobby } from './JailCard';
 import { JailScene } from './JailScene';
 import { MingleCard, MingleLobbyHead } from './MingleCard';
 import { MingleScene } from './MingleScene';
@@ -457,7 +457,7 @@ export function Projector({ link, classId, className, sound, onShowdown }: {
       {screen && game && state === 'lobby' && room && (
         showHow
           ? <HowTo game={game} players={screen.players} muted={sound.muted} onPlay={() => { setShowHow(false); void act({ action: 'start', room }); }} onBack={() => setShowHow(false)} />
-          : <Lobby screen={screen} game={game} className={className} onStart={() => setShowHow(true)} onTeams={() => void act({ action: 'huteams', room })} />
+          : <Lobby screen={screen} game={game} room={room} className={className} onStart={() => setShowHow(true)} onTeams={() => void act({ action: 'huteams', room })} onAway={(pupil, away) => void act({ action: 'jailaway', room, pupil, away })} />
       )}
 
       {screen && serpent && (state === 'live' || state === 'over') && (
@@ -565,6 +565,7 @@ export function Projector({ link, classId, className, sound, onShowdown }: {
         <JailScene
           screen={screen}
           game={jail}
+          room={room}
           over={state === 'over'}
           onEnd={() => { if (room) void act({ action: 'end', room }); }}
           onRelease={(pupil) => { if (room) void act({ action: 'jailfree', room, pupil }); }}
@@ -1010,21 +1011,23 @@ function Chip({ p, i }: { p: ScreenView['people'][number]; i: number }) {
   );
 }
 
-function Lobby({ screen, game, className, onStart, onTeams }: { screen: ScreenView; game: ScreenView['game']; className?: string; onStart: () => void; onTeams: () => void }) {
+function Lobby({ screen, game, room, className, onStart, onTeams, onAway }: { screen: ScreenView; game: ScreenView['game']; room: number; className?: string; onStart: () => void; onTeams: () => void; onAway: (pupil: string, away: boolean) => void }) {
   const n = screen.people.length;
   // Open in the lobby: everyone types the code (no pop-up), and the real-life team games need 2 pupils to start.
   const byCode = !!screen.lobby;
   const tooFew = ((byCode && game.kind === 'rocket') || game.kind === 'headsup' || game.kind === 'hunt') && n < 2;
   // Heads Up Numbers: Make teams first (from whoever joined), then Start.
   const needTeams = (game.kind === 'headsup' || game.kind === 'hunt') && !game.made;
-  const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'hunt' ? <HuntLobbyHead game={huntPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} />) : <MuralLobbyHead />;
+  const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'hunt' ? <HuntLobbyHead game={huntPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} stations={!!game.stations} />) : <MuralLobbyHead />;
   return (
     <div className={`cl-lobby ${game.kind === 'serpent' ? 'cl-lobby--serpent' : ''}`}>
       {head}
-      {screen.lobby
+      {game.kind === 'jail' && game.stations
+        ? <JailStationsLobby game={game} room={room} onAway={onAway} />
+        : screen.lobby
         ? <div className="cl-lobby__join cl-lobby__join--code">Any class can join! <span className="cl-lobby__class">Go to the <b>Lobby</b> and type the code</span> <b className="cl-lobby__code" aria-label={`Join code ${screen.lobby.code.split('').join(' ')}`}>{screen.lobby.code}</b></div>
         : <div className="cl-lobby__join">Join now!{className ? <span className="cl-lobby__class"> {className}</span> : null}</div>}
-      <div className="cl-lobby__count" aria-live="polite">{n === 0 ? (screen.game.kind === 'stars' ? 'Waiting for the first star…' : 'Waiting for the first pupil…') : `${n} ${n === 1 ? 'pupil' : 'pupils'} joined`}</div>
+      {!(game.kind === 'jail' && game.stations) && <div className="cl-lobby__count" aria-live="polite">{n === 0 ? (screen.game.kind === 'stars' ? 'Waiting for the first star…' : 'Waiting for the first pupil…') : `${n} ${n === 1 ? 'pupil' : 'pupils'} joined`}</div>}
       <div className="cl-crowd" style={{ ['--k' as string]: Math.max(1.9, Math.min(3.6, 4 - n * 0.06)) }}>
         {screen.people.map((pp, i) => <Chip key={pp.id} p={pp} i={i} />)}
       </div>
