@@ -67,6 +67,8 @@ export interface Trial {
     setSystem(design: SystemDesign): void;
     /** Give a pretend classmate a gallery picture (a link to it). */
     classmatePicture(id: string, link: string): void;
+    /** The Alien Invasion (B.1): at this Decode step (0-4), or 5 for after Arrival day. */
+    invasion(step: number): void;
     /** A pretend classmate sends the pupil a cargo gift (A.9). */
     giftFromClassmate(): void;
     /** Pretend a New Season has started: a built system waits for the keep-or-fresh choice, and the game is cleared. Reload after. */
@@ -253,6 +255,11 @@ const trialMateId = (i: number): string => `00000000-0000-4000-8000-${String(i +
         data.mine = { wow: 3, planets: 2, amazing: 1 };
       },
       setSystem: (design) => edit((g) => void (g.system = structuredClone(design))),
+      invasion: (step) => edit((g) => {
+        g.invasion = step >= 5
+          ? { step: 5, arrived: g.t.day, news: [{ day: g.t.day, text: 'BREAKING: a purple rift tears open at the edge of the galaxy. The aliens are here! Red alert!' }] }
+          : { step, news: [{ day: g.t.day, text: 'Your ship picks up a crackly signal from beyond the stars.' }] };
+      }),
       giftFromClassmate: () => {
         const n = data.gifts.length;
         data.gifts.push({ id: n + 1, from: PRETEND_CLASSMATES[n % PRETEND_CLASSMATES.length].name, to: 'pupil', good: n % 10, qty: 1 + (n % 5), day: data.game?.game.t.day ?? 0, opened: false });

@@ -1,0 +1,59 @@
+/**
+ * The Alien Invasion on screen (B.1, docs/plans/trader-frontier/PLAN.md): the Decode quest card, the red alert bar and
+ * invasion news once the aliens are here, and the Arrival day scene. All per pupil.
+ */
+import type { Galaxy } from '../../../shared/trader/galaxy';
+import { DECODE_STEPS, SCIENTIST, arrived, decodeTarget, decoded, type Invasion } from '../../../shared/trader/invasion';
+import { invasionArt } from './art/paint';
+
+/** The Decode card (before Arrival day) or the red alert bar and the news (after). Nothing before the signal. */
+export function InvasionStrip({ galaxy, invasion, onShowMap }: { galaxy: Galaxy; invasion: Invasion | undefined; onShowMap: (planet: number) => void }) {
+  if (!invasion) return null;
+  const news = [...(invasion.news ?? [])].reverse().slice(0, 3);
+  if (!decoded(invasion)) {
+    const step = DECODE_STEPS[invasion.step];
+    const target = decodeTarget(galaxy, invasion.step);
+    const picture = invasionArt(`signal-${invasion.step}`);
+    return (
+      <section className="st-invasion st-invasion--decode" aria-label="Decode the signal">
+        {picture ? <img src={picture} alt="" width={96} height={96} className="st-invasion__pic" draggable={false} /> : <span className="st-invasion__emoji" aria-hidden="true">📡</span>}
+        <div>
+          <strong>{SCIENTIST.emoji} Decode the signal</strong> (fragment {invasion.step + 1} of {DECODE_STEPS.length}): {step.hint}
+          {target !== null && (
+            <>
+              {' '}
+              <button type="button" className="st-linkbtn" onClick={() => onShowMap(target)}>Show {galaxy.planets[target].name} on the chart</button>
+            </>
+          )}
+          {news[0] && <p className="st-invasion__news">📰 {news[0].text}</p>}
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="st-invasion st-invasion--alert" aria-label="Red alert">
+      <p className="st-invasion__alert"><span aria-hidden="true">🚨</span> RED ALERT: the aliens are in your galaxy.</p>
+      <ul className="st-invasion__list">
+        {news.map((n, i) => <li key={i}>📰 {n.text}</li>)}
+      </ul>
+    </section>
+  );
+}
+
+/** Arrival day: the chart cracks open with a purple rift and Galaxy News breaks in. Shown once, when it happens. */
+export function ArrivalScene({ onClose }: { onClose: () => void }) {
+  const picture = invasionArt('arrival');
+  return (
+    <div className="st-arrival" role="dialog" aria-modal="true" aria-label="The aliens have arrived">
+      <div className="st-arrival__rift" aria-hidden="true">{picture && <img src={picture} alt="" draggable={false} />}</div>
+      <div className="st-arrival__card">
+        <p className="st-arrival__breaking">GALAXY NEWS · BREAKING</p>
+        <h2>A purple rift has torn open the edge of the galaxy!</h2>
+        <p>{SCIENTIST.emoji} {SCIENTIST.name}: &quot;The message was real, Captain. Alien ships are pouring through. Keep trading, keep your shields up, and watch the news. The galaxy needs you.&quot;</p>
+        <button type="button" className="st-btn st-btn--primary" onClick={onClose} autoFocus>To battle stations!</button>
+      </div>
+    </div>
+  );
+}
+
+export const invaded = (invasion: Invasion | undefined): boolean => arrived(invasion);

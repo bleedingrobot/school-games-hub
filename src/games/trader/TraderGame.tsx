@@ -12,6 +12,8 @@ import { RELICS } from '../../../shared/trader/relics';
 import { SIEGE_WINS } from '../../../shared/trader/events';
 import { EventsStrip } from './Events';
 import { GiftsBox } from './Gifts';
+import { ArrivalScene, InvasionStrip, invaded } from './Invasion';
+import { DECODE_STEPS, decodeTarget, decoded } from '../../../shared/trader/invasion';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
 import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
@@ -111,6 +113,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const [note, setNote] = useState('');
   /** A rank-up, a pet found or a pet's cheer (A.2): a banner that stays until closed. */
   const [cheer, setCheer] = useState<string | null>(null);
+  /** Arrival day (B.1): the rift scene, shown once when it happens. */
+  const [arrival, setArrival] = useState(false);
   /** The Pirate cove's market is showing on the Trade screen (A.5). */
   const [coveShown, setCoveOpen] = useState(false);
   const { soundOn } = useSound();
@@ -314,7 +318,12 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (r.value.prices) setPrices(r.value.prices);
       const v = r.value;
       const petName = (id?: string) => PETS.find((p) => p.id === id);
-      if (v.rankUp) {
+      if (v.invasion?.arrival) setArrival(true);
+      if (v.invasion?.signal) {
+        setCheer('📡 Your ship picked up a crackly signal from beyond the stars! Dr Ione Quill wants to decode it (see the Trade screen).');
+      } else if (v.invasion?.fragment !== undefined && !v.invasion.arrival) {
+        setCheer(`📡 Signal fragment ${v.invasion.fragment + 1} of ${DECODE_STEPS.length} found! ${DECODE_STEPS[v.invasion.fragment].found}`);
+      } else if (v.rankUp) {
         const p = petName(v.rankUp.pet);
         setCheer(`${RANKS[v.rankUp.rank - 1]?.badge ?? '⭐'} Promoted! You are now ${RANKS[v.rankUp.rank - 1]?.name}.${p ? ` A ${p.name} ${p.icon} joins your ship!` : ''}`);
       } else if (v.relic && !v.wreck && !v.mine) {
@@ -1063,7 +1072,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const label = here && t && galaxy ? `${here.name}, a ${GOVERNMENTS[here.government].name.toLowerCase()} world. Your ${SHIPS[t.ship].name} is in orbit.` : 'Star Trader';
 
   return (
-    <div ref={root} className={`st-root ${lessMotion ? 'st-root--still' : ''}`} data-phase={pending?.kind === 'fight' ? 'fight' : phase.k} data-fly={flying ? '' : undefined}>
+    <div ref={root} className={`st-root ${lessMotion ? 'st-root--still' : ''} ${invaded(game?.invasion) ? 'st-root--invaded' : ''}`} data-phase={pending?.kind === 'fight' ? 'fight' : phase.k} data-fly={flying ? '' : undefined}>
       <SpaceCanvas ref={view} scene={scene as Scene} lessMotion={lessMotion} simple={prefs.simple} label={label} />
       {problem ? (
         <Problem problem={problem} onRetry={() => void reload()} onExit={onExit} />
@@ -1115,6 +1124,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
                 {tab === 'trade' && <EventsStrip galaxy={galaxy} game={game} onShowMap={showOnMap} />}
+                {tab === 'trade' && <InvasionStrip galaxy={galaxy} invasion={game.invasion} onShowMap={showOnMap} />}
                 {tab === 'trade' && <GiftsBox api={api} game={game} busy={panelBusy} onAct={act} />}
                 {tab === 'trade' && game.visitors ? (
                   <p className="st-note st-visitors">🔭 {game.visitors.people} tourists visited your star system this morning and paid {game.visitors.credits.toLocaleString('en-NZ')} credits to see it.</p>
@@ -1156,7 +1166,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                     bolt={bolt && loanNotNeeded(t, trips) ? "You can already fill your hold with the best buy here. You don't need a loan right now." : null}
                   />
                 )}
-                {tab === 'map' && <MapPanel galaxy={galaxy} t={t} busy={panelBusy} focus={mapFocus} news={news} pushes={pushes} guide={showFlight ? flight?.guide ?? null : null} level={level} unlimited={settings.unlimited} quest={questMap} onAim={setAimed} onJump={(d) => void jump(d)} onRefuel={(units) => act({ type: 'refuel', units }, 'Fuel bought.')} frontier={rankOf(game) >= A3_RANK || coveOpen(game) ? { visited: game.visited ?? [], cove: coveOpen(game) ? covePlanet(galaxy) : null } : null} />}
+                {tab === 'map' && <MapPanel galaxy={galaxy} t={t} busy={panelBusy} focus={mapFocus} news={news} pushes={pushes} guide={showFlight ? flight?.guide ?? null : null} level={level} unlimited={settings.unlimited} quest={questMap} onAim={setAimed} onJump={(d) => void jump(d)} onRefuel={(units) => act({ type: 'refuel', units }, 'Fuel bought.')} frontier={rankOf(game) >= A3_RANK || coveOpen(game) ? { visited: game.visited ?? [], cove: coveOpen(game) ? covePlanet(galaxy) : null, signal: game.invasion && !decoded(game.invasion) ? decodeTarget(galaxy, game.invasion.step) : null } : null} />}
+                {arrival && <ArrivalScene onClose={() => setArrival(false)} />}
                 {cheer && (
                   <p className="st-note st-note--float st-cheer" role="status">
                     {cheer} <button type="button" className="st-btn st-btn--small" onClick={() => setCheer(null)} aria-label="Close">✕</button>

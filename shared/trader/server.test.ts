@@ -4,12 +4,14 @@ import { makeGalaxy } from './galaxy';
 import { A3_RANK, DEFAULT_SETTINGS, applyBatch, coveOpen, cutlassReady, applyFight, newGame, rarePirate, rollDay, type Game, type Mark, type Reply } from './server';
 import { ARMADA, dogfightPlan, shownMs } from './flight';
 import { pirateBounty, settleFight } from './fight';
-import { GOVERNMENTS } from './config';
+import { GOVERNMENTS, SHIPS } from './config';
 import { CUTLASS_REWARD, KRAKEN_PEARL, KRAKEN_TENTACLES, cutlassPlanet, krakenPlanets } from './bosses';
 import { laserPower } from './fight';
 import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, wormholes } from './frontier';
 import { GOODS } from './config';
 import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
+import { decodeTarget, invasionReady } from './invasion';
+import { emptyQuests } from './quests';
 import { CHEESE_MOON, VISITOR_MAX, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
 import { NOVA_COUNT, SIEGE_FROM, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { marketFor } from './market';
@@ -228,6 +230,18 @@ describe('the server applying moves', () => {
     expect(applyBatch(galaxy, 'g', got, [{ type: 'openGift', id: 7, good: 4, qty: 3 }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
     const full: Game = { ...g0, t: { ...g0.t, cargo: g0.t.cargo.map((_, i) => (i === 0 ? holdsOf(g0.t) : 0)) } };
     expect(applyBatch(galaxy, 'g', full, [{ type: 'openGift', id: 8, good: 4, qty: 1 }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+
+    // The Alien Invasion (B.1): locked until rank 8 + Rust-Beard beaten + a big Hauler/Fighter; then the signal, Decode, Arrival.
+    const stag = SHIPS.findIndex((x) => x.name === 'Stag Beetle');
+    const elder: Game = { ...g0, stats: { ...g0.stats, profitableJumps: 2000 }, quests: { ...(g0.quests ?? emptyQuests()), finished: ['sable'] }, t: { ...g0.t, ship: stag, fuel: 99, jumpsLeft: 9 } };
+    expect([invasionReady(elder), invasionReady({ ...elder, t: { ...elder.t, ship: 0 } }), invasionReady({ ...elder, quests: emptyQuests() })]).toEqual([true, false, false]);
+    const near = (from: number) => galaxy.planets.filter((p) => p.id !== from).sort((a, b) => Math.hypot(a.x - galaxy.planets[from].x, a.y - galaxy.planets[from].y) - Math.hypot(b.x - galaxy.planets[from].x, b.y - galaxy.planets[from].y))[0].id;
+    const heard = ok(applyBatch(galaxy, 'i', elder, [{ type: 'jump', dest: near(elder.t.location) }], DEFAULT_SETTINGS, noMark));
+    expect([heard.invasion, heard.game.invasion?.step, heard.game.feats?.signal]).toEqual([{ signal: true }, 0, 1]);
+    const rift = decodeTarget(galaxy, 4)!;
+    const lastLeg: Game = { ...heard.game, pending: null, invasion: { step: 4 }, t: { ...heard.game.t, location: near(rift), fuel: 99, jumpsLeft: 9 } };
+    const came = ok(applyBatch(galaxy, 'i', lastLeg, [{ type: 'jump', dest: rift }], DEFAULT_SETTINGS, noMark));
+    expect([came.invasion, came.game.invasion?.arrived, came.game.feats?.decoded, came.game.feats?.contact]).toEqual([{ fragment: 4, arrival: true }, lastLeg.t.day, 5, 1]);
   });
 });
 
