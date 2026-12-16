@@ -71,6 +71,10 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           {[0, 5, 30].map((n) => (
             <button key={`gp${n}`} type="button" data-pouch={n} onClick={() => { trial.tools.gemPouch(n); h.reload(); }}>{n}</button>
           ))}
+          <p>Dig Pet: pass level 5 and give a kiwi this pet level (0: just the egg):</p>
+          {[0, 1, 3, 5].map((n) => (
+            <button key={`pet${n}`} type="button" data-pet={n} onClick={() => { trial.tools.pet(n); h.reload(); }}>{n}</button>
+          ))}
           <p>Monster Book pages filled:</p>
           {[0, 10, 40, 75].map((n) => (
             <button key={`m${n}`} type="button" onClick={() => { trial.tools.monsterBook(n); h.reload(); }}>{n}</button>

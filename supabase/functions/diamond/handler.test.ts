@@ -132,6 +132,7 @@ it('saves what its own replay says, never a total the browser sends', async () =
   const tooDear = await send('pupil-a', { action: 'levelStart', level: 2, boosts: ['strongWinch', 'luckyCharm', 'extraTime', 'rockBlaster'] });
   expect(tooDear.status).toBe(400);
   expect((await send('pupil-a', { action: 'levelStart', level: 2, boosts: ['luckyCharm', 'luckyCharm'] })).status).toBe(400);
+  await petServerChecks();
   // Quest Game Coins pouch: opened on load.
   {
     const { services } = setup();
@@ -173,3 +174,59 @@ it('saves what its own replay says, never a total the browser sends', async () =
   }
 });
 
+
+/** Dig Pets on the server (run inside the replay test, for the test budget): hatch, Treat Time marked here, and the pet's powers in the replay. */
+async function petServerChecks() {
+  const { send, services, rightAnswer, goodDrops, nextDay } = setup();
+  // A pupil who has passed level 5 has an egg; one who hasn't can't hatch.
+  expect((await send('pupil-n', { action: 'hatch', kind: 'kiwi' })).status).toBe(400);
+  const base = newPlayer();
+  services.data.players['pupil-p'] = { player: { ...base, deepest: 5, stars: base.stars.map((_, i) => (i < 5 ? 1 : 0)), lifetime: { ...base.lifetime, bestLevel: 5, plays: 9 } }, version: 1 };
+  expect((await send('pupil-p', { action: 'treat' })).body.error).toBe('Hatch a pet first.');
+  expect((await send('pupil-p', { action: 'hatch', kind: 'dragon' })).status).toBe(400);
+  expect((await send('pupil-p', { action: 'hatch', kind: 'kiwi' })).body.player.petActive).toBe('kiwi');
+  expect((await send('pupil-p', { action: 'hatch', kind: 'weta' })).status).toBe(400);
+
+  // Treat Time: 5 questions with no answers sent, marked here once each (+10 right, +2 wrong), once a day.
+  const treat = (await send('pupil-p', { action: 'treat' })).body;
+  expect(treat.questions).toHaveLength(5);
+  expect(JSON.stringify(treat.questions)).not.toMatch(/"answer"|factKey/);
+  const right = await send('pupil-p', { action: 'answer', seed: treat.seed, slot: 0, value: rightAnswer(treat.seed, 0) });
+  expect(right.body).toMatchObject({ correct: true, xp: 10 });
+  const wrong = await send('pupil-p', { action: 'answer', seed: treat.seed, slot: 1, value: rightAnswer(treat.seed, 1) + 1 });
+  expect(wrong.body).toMatchObject({ correct: false, xp: 2 });
+  expect(wrong.body.player.lifetime.pets.kiwi.xp).toBe(12);
+  expect((await send('pupil-p', { action: 'answer', seed: treat.seed, slot: 1, value: rightAnswer(treat.seed, 1) })).status).toBe(400);
+  // Coming back today carries on with the same questions; a treat is never a dig.
+  const back = (await send('pupil-p', { action: 'treat' })).body;
+  expect(back.seed).toBe(treat.seed);
+  expect(back.marks).toEqual([true, false, null, null, null]);
+  expect((await send('pupil-p', { action: 'levelEnd', seed: treat.seed, drops: [], finish: null })).body).toMatchObject({ code: 'gone' });
+
+  // A go with the pet: its level is kept with the go and the replay uses it (+3 s needs level 3, so give it 250 XP).
+  services.data.players['pupil-p'].player.lifetime.pets!.kiwi!.xp = 900;
+  const go = (await send('pupil-p', { action: 'levelStart', level: 3, boosts: [] })).body;
+  expect(go.pet).toBe(5);
+  // Starting a go closes Treat Time: the rest of today's treats are gone.
+  expect((await send('pupil-p', { action: 'treat' })).body).toMatchObject({ code: 'done' });
+  const played = botLevel(3, go.seed, [], STEADY, makeRandom(7), false, go.field, 5);
+  const end = (await send('pupil-p', { action: 'levelEnd', seed: go.seed, drops: played.drops, finish: null })).body;
+  expect(end.result).toEqual(playLevel({ level: 3, seed: go.seed, field: go.field, drops: played.drops, finish: null, marks: go.questions.map(() => false), pet: 5 }));
+  expect(end.petXp).toBe(end.result.passed ? 10 : 3);
+  // A worn 3-sparkle jewel too (Jeweller's Bench): kept with the go beside the pet, and the replay pays both perks (+15%).
+  const pp = services.data.players['pupil-p'].player;
+  services.data.players['pupil-p'].player = { ...pp, jewelWorn: 'quartz-ring', lifetime: { ...pp.lifetime, jewels: { 'quartz-ring': { sparkles: 3, date: '2026-12-17' } } } };
+  const go2 = (await send('pupil-p', { action: 'levelStart', level: 2, boosts: [] })).body;
+  expect([go2.pet, go2.jewel, go2.player.goPerks]).toEqual([5, true, { seed: go2.seed, pet: 5, jewel: true }]);
+  const played2 = botLevel(2, go2.seed, [], STEADY, makeRandom(8), false, go2.field, 5, true);
+  const end2 = (await send('pupil-p', { action: 'levelEnd', seed: go2.seed, drops: played2.drops, finish: null })).body;
+  expect(end2.result).toEqual(playLevel({ level: 2, seed: go2.seed, field: go2.field, drops: played2.drops, finish: null, marks: go2.questions.map(() => false), pet: 5, jewel: true }));
+  expect(end2.result.perkCoins).toBe(Math.floor((end2.result.banked * 15) / 100));
+  // A pupil with no pet: no pet kept, nothing extra sent.
+  nextDay();
+  const plain = (await send('pupil-n', { action: 'levelStart', level: 1, boosts: [] })).body;
+  expect(plain).not.toHaveProperty('pet');
+  expect(plain.player).not.toHaveProperty('goPerks');
+  const plainDrops = goodDrops(1, plain.seed, plain.starter);
+  expect((await send('pupil-n', { action: 'levelEnd', seed: plain.seed, drops: plainDrops.drops, finish: null })).body.petXp).toBe(0);
+}

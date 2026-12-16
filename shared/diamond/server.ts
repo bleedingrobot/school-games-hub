@@ -15,7 +15,10 @@
  *   craft       the Jeweller's Bench: makes a piece from Gem Pouch gems and coins (docs/DIAMOND-JEWELLER-PLAN.md);
  *   polish      Polish! for a made piece: no slot starts (or picks up) a round of 3 questions from the pupil's own focus,
  *               made and kept on the server; a slot and value marks one answer, once, and records it for the maths records;
- *   wearJewel   puts a made piece on Nugget (or takes it off).
+ *   wearJewel   puts a made piece on Nugget (or takes it off);
+ *   hatch       a Dig Pet from a waiting egg (docs/DIAMOND-PET-PLAN.md); pickPet chooses which pet rides on the claw;
+ *   treat       starts today's Treat Time: 5 questions from the pupil's focus, kept like a level's (as level 1, under
+ *               `Player.treatSeed`) and marked one at a time by `answer`, which gives the pet its XP.
  *
  * Nothing that counts comes from the browser: the seed, the questions and the marks are the server's, and the result is
  * the replay's. Progress is saved only if nothing else saved it in between (a version number), so two tabs can't both
@@ -28,11 +31,15 @@ import { BOOST_IDS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, LAST_DEPTH, SLOTS, 
 import { playLevel, type LevelResult } from './engine';
 import { SWAP_COST, canSwap, fitQuestion, fittedOf, isFind, parseBone, swapChoices } from './fossils';
 import { SHOOTING_STAR, spaceOf } from './space';
-import { applyResult, asteroidOpen, canStart, fossilOpen, newPlayer, needsStarter, nzDate, takeBoosts, type Player } from './progress';
+import { applyResult, asteroidOpen, canStart, fossilOpen, newPlayer, needsStarter, nzDate, perksNow, perksOfGo, takeBoosts, type Player } from './progress';
 import { buy, wear } from './workshop';
 import { POLISH_QUESTIONS, craft, markPolish, openRound, pieceOf, polishCost, publicPlayer, startPolish, wearJewel } from './jeweller';
+import { TREAT_QUESTIONS, activePet, hatchPet, isPetKind, pickPet, startTreat, treatXp } from './pets';
 
-export type DiamondAction = 'load' | 'levelStart' | 'answer' | 'levelEnd' | 'buy' | 'wear' | 'noteSeen' | 'fit' | 'swap' | 'craft' | 'polish' | 'wearJewel';
+export type DiamondAction = 'load' | 'levelStart' | 'answer' | 'levelEnd' | 'buy' | 'wear' | 'noteSeen' | 'fit' | 'swap' | 'craft' | 'polish' | 'wearJewel' | 'hatch' | 'pickPet' | 'treat';
+
+/** Treat Time's questions are kept in the levels table as a level-1 row (the table's own checks allow levels 1 to 40). */
+export const TREAT_LEVEL = 1;
 
 /** A level as the server keeps it: the questions (with answers) never leave the server. */
 export interface StoredLevel {
@@ -157,6 +164,17 @@ async function questionsFor(services: DiamondServices, player: string, seed: num
   return questions.length ? questions : null;
 }
 
+/** Treat Time's questions: the same question maker as Hold on!, from the pupil's own focus. Null if their maths can't be read. */
+async function treatQuestions(services: DiamondServices, player: string, seed: number): Promise<Question[] | null> {
+  const context = await services.mathsContext(player);
+  if (!context) return null;
+  const questions = makeRunQuestions(context, TREAT_QUESTIONS, seededRandom(`diamond-treat-${seed}`));
+  return questions.length ? questions : null;
+}
+
+/** Could this level be a Treat Time (only then is the save read on an answer)? */
+const maybeTreat = (lvl: StoredLevel) => lvl.level === TREAT_LEVEL && !lvl.starter && lvl.boosts.length === 0 && lvl.questions.length <= TREAT_QUESTIONS;
+
 /** Every reply goes out through here: an open Polish! round's questions (they hold their answers) never leave the server. */
 export async function handleDiamond(services: DiamondServices, player: string, body: Record<string, unknown>): Promise<DiamondReply> {
   const r = await handle(services, player, body);
@@ -208,13 +226,17 @@ async function handle(services: DiamondServices, player: string, body: Record<st
       // A level left unfinished comes back with the same field (no fishing for rare gems by leaving and coming back).
       const field = fieldOf(s.player, level as number) ?? seed;
       paid.player = { ...paid.player, fields: { ...(paid.player.fields ?? {}), [String(level)]: field } };
+      // The go's perks (the riding pet's level, a worn 3-sparkle jewel) are kept with it, so the replay gives the same powers
+      // and gem coins as the browser (no perks: nothing kept, and the go plays exactly as before).
+      const perks = perksNow(s.player);
+      if (perks.pet || perks.jewel) paid.player.goPerks = { seed, ...perks };
       const questions = await questionsFor(services, player, seed, level as number);
       if (!questions) return busy();
       const starter = level === 1 && needsStarter(s.player);
       const kept = await services.start(player, s.version, paid.player, { seed, level: level as number, boosts, starter, questions });
       if (kept === 'busy') return busy();
       if (kept) {
-        return ok({ seed, field, level, boosts, starter, questions: questions.map((q, slot) => publicQuestion(q, slot)), player: paid.player });
+        return ok({ seed, field, level, boosts, starter, questions: questions.map((q, slot) => publicQuestion(q, slot)), player: paid.player, ...(perks.pet ? { pet: perks.pet } : {}), ...(perks.jewel ? { jewel: true } : {}) });
       }
     }
     return busy();
@@ -241,6 +263,21 @@ async function handle(services: DiamondServices, player: string, body: Record<st
     } catch {
       // The maths records are a bonus: the game goes on without them.
     }
+    // A Treat Time answer feeds the pet: +10 right, +2 wrong (the mark above was kept once, so this happens once).
+    if (maybeTreat(lvl)) {
+      for (let tries = 0; tries < TRIES; tries++) {
+        const s = await services.load(player);
+        if (s === 'busy') return busy();
+        if (s.player.treatSeed !== seed) break;
+        const fed = treatXp(s.player, right);
+        const kept = await services.save(player, s.version, fed.player);
+        if (kept === 'busy') return busy();
+        if (kept) {
+          await services.progressChanged(player);
+          return ok({ correct: right, answer: marked.answer, xp: fed.xp, player: fed.player });
+        }
+      }
+    }
     return ok({ correct: right, answer: marked.answer });
   }
 
@@ -256,12 +293,16 @@ async function handle(services: DiamondServices, player: string, body: Record<st
       if (!lvl.open) return no(409, 'That level has already ended.', { code: 'ended' });
       const s = await services.load(player);
       if (s === 'busy') return busy();
+      // Treat Time is never a dig.
+      if (s.player.treatSeed === seed) return no(409, 'That level couldn’t be found.', { code: 'gone' });
       // The server's replay: its own seed, boosts and marks, and only the Drop ticks from the browser.
       const result = playLevel({
         level: lvl.level, seed, drops: drops as number[], finish: (finish ?? null) as number | null,
         boosts: lvl.boosts, marks: lvl.marks.map((m) => m === true), starter: lvl.starter,
         // Every go keeps its level's field in the save until it ends; a go from before that used its own seed.
         field: fieldOf(s.player, lvl.level) ?? seed,
+        // The perks kept when this go started (none kept: no pet, no sparkly jewel).
+        ...perksOfGo(s.player, seed),
       });
       const applied = applyResult(s.player, result, now(), unlimited, double);
       // A new field only after a passed go, or one that caught its rare gem or a monster. A go left or run out without
@@ -272,7 +313,7 @@ async function handle(services: DiamondServices, player: string, body: Record<st
       if (kept) {
         if (applied.points > 0) await services.awardPoints(player, applied.points, `diamond:${seed}`);
         await services.progressChanged(player);
-        return ok({ result, coins: applied.coins, perk: applied.perk, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, newFinds: applied.newFinds, newSpace: applied.newSpace, player: applied.player });
+        return ok({ result, coins: applied.coins, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, newFinds: applied.newFinds, newSpace: applied.newSpace, petXp: applied.petXp, player: applied.player });
       }
     }
     return busy();
@@ -414,6 +455,53 @@ async function handle(services: DiamondServices, player: string, body: Record<st
         }
         await services.progressChanged(player);
         return ok({ correct: right, answer: marked.answer, sparkles: next.lifetime.jewels![piece]!.sparkles, player: next });
+      }
+    }
+    return busy();
+  }
+
+  if (body.action === 'hatch' || body.action === 'pickPet') {
+    const { kind } = body;
+    if (!isPetKind(kind)) return unreadable();
+    for (let tries = 0; tries < TRIES; tries++) {
+      const s = await services.load(player);
+      if (s === 'busy') return busy();
+      const next = body.action === 'hatch' ? hatchPet(s.player, kind, nzDate(now())) : pickPet(s.player, kind);
+      if (!next) return no(400, body.action === 'hatch' ? 'There’s no egg to hatch that pet from yet.' : 'That pet hasn’t hatched yet.');
+      const kept = await services.save(player, s.version, next);
+      if (kept === 'busy') return busy();
+      if (kept) {
+        if (body.action === 'hatch') await services.progressChanged(player);
+        return ok({ player: next });
+      }
+    }
+    return busy();
+  }
+
+  if (body.action === 'treat') {
+    for (let tries = 0; tries < TRIES; tries++) {
+      const s = await services.load(player);
+      if (s === 'busy') return busy();
+      if (!activePet(s.player)) return no(400, 'Hatch a pet first.');
+      const today = nzDate(now());
+      if (s.player.treatDate === today) {
+        // Today's Treat Time, if some of it is still to answer (the pupil left and came back).
+        const open = s.player.treatSeed !== undefined ? await services.level(player, s.player.treatSeed) : null;
+        if (open === 'busy') return busy();
+        if (open && open.open && open.marks.some((m) => m === null)) {
+          return ok({ seed: open.seed, questions: open.questions.map((q, slot) => publicQuestion(q, slot)), marks: open.marks, player: s.player });
+        }
+        return no(409, 'Treat Time is done for today. Come back tomorrow!', { code: 'done' });
+      }
+      const seed = Math.floor(services.random() * 2 ** 32);
+      const questions = await treatQuestions(services, player, seed);
+      if (!questions) return busy();
+      const next = startTreat(s.player, today, seed);
+      const kept = await services.start(player, s.version, next, { seed, level: TREAT_LEVEL, boosts: [], starter: false, questions });
+      if (kept === 'busy') return busy();
+      if (kept) {
+        await services.progressChanged(player);
+        return ok({ seed, questions: questions.map((q, slot) => publicQuestion(q, slot)), marks: questions.map(() => null), player: next });
       }
     }
     return busy();

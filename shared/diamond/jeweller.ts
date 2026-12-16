@@ -86,8 +86,8 @@ export const POLISH_QUESTIONS = 3;
 export const POLISH_COST = 10;
 /** Jewel Case trophy steps: pieces made for bronze, silver and gold. */
 export const JEWEL_CUP_STEPS = [4, 10, 16] as const;
-/** Wearing a piece with every sparkle adds this share to the coins from gems (James's plan: a small perk). */
-export const JEWEL_PERK_SHARE = 0.05;
+/** Wearing a piece with every sparkle adds this percent to the coins from gems (James's plan: a small perk; engine.ts `gemBonusCoins`). */
+export const JEWEL_PERK_PERCENT = 5;
 
 // ---- The Gem Pouch ----
 
@@ -223,14 +223,13 @@ export function wearJewel(p: Player, id: string | null): Player | null {
 }
 
 /**
- * The worn-jewel perk: a piece with every sparkle (3 ✨) worn by Nugget adds 5% (rounded down) to the coins a go kept from
- * gems. `gemCoins` is those coins after the replay share. Worked out on the server from the save, so a replay is never
- * changed by it: it is added on top when the go is saved (progress.ts `applyResult`).
+ * The worn-jewel perk: is Nugget wearing a piece with every sparkle (3 ✨)? Then gems pay JEWEL_PERK_PERCENT more coins.
+ * Read once when a go starts and kept with it (`Player.goPerks`), so the server's replay pays exactly what the browser
+ * showed; the coins themselves are worked out with every other gem perk in engine.ts `gemBonusCoins`.
  */
-export function jewelPerkCoins(p: Player, gemCoins: number): number {
+export function jewelPerk(p: Player): boolean {
   const worn = p.jewelWorn ? p.lifetime.jewels?.[p.jewelWorn] : undefined;
-  if (!worn || worn.sparkles < MAX_SPARKLES || !(gemCoins > 0)) return 0;
-  return Math.floor(gemCoins * JEWEL_PERK_SHARE);
+  return !!worn && worn.sparkles >= MAX_SPARKLES;
 }
 
 // ---- Counts for achievements ----

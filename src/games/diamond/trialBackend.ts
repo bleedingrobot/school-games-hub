@@ -12,6 +12,7 @@ import { RARE_FINDS, SKELETONS, boneId, type Museum } from '../../../shared/diam
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/diamond/memoryServices';
 import { nzDate, newPlayer } from '../../../shared/diamond/progress';
 import { handleDiamond } from '../../../shared/diamond/server';
+import { EGG_LEVEL, PET_LEVEL_XP } from '../../../shared/diamond/pets';
 import { fromServer, type DiamondBackend, type HallRow } from './backend';
 
 /** The preview's pretend pupil works on times tables (with a little review), whatever the real class does. */
@@ -63,6 +64,8 @@ export interface Trial {
     rareBoneBook(kinds: number): void;
     /** Pretend the Gem Pouch holds this many of every gem (rare gems and the Heart Diamond too), with coins to make things. */
     gemPouch(each: number): void;
+    /** Pretend level 5 is passed (the Pet Egg) and, for a level above 0, a kiwi has hatched at that pet level. */
+    pet(level: number): void;
     restart(): void;
   };
 }
@@ -209,6 +212,22 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         const p = player();
         p.lifetime.pouch = Object.fromEntries([...GEMS, ...RARE_GEMS].map((g) => [g.id, g.id === 'heartDiamond' ? Math.min(each, 1) : each]));
         p.coins = Math.max(p.coins, each * 100);
+        save();
+      },
+      pet(level) {
+        const p = player();
+        p.deepest = Math.max(p.deepest, EGG_LEVEL);
+        p.stars = p.stars.map((s, i) => (i < p.deepest ? Math.max(s, 1) : s));
+        p.lifetime.bestLevel = Math.max(p.lifetime.bestLevel, EGG_LEVEL);
+        p.lifetime.plays = Math.max(p.lifetime.plays, 1);
+        delete p.treatDate;
+        if (level > 0) {
+          p.lifetime.pets = { kiwi: { xp: PET_LEVEL_XP[Math.min(level, PET_LEVEL_XP.length) - 1], hatched: '2026-12-17' } };
+          p.petActive = 'kiwi';
+        } else {
+          delete p.lifetime.pets;
+          delete p.petActive;
+        }
         save();
       },
       jumpTo(level) {

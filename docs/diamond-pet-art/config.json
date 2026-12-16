@@ -1,0 +1,181 @@
+{
+  "game": "diamond-pets",
+  "filename_prefix": "diamond-pets/img",
+  "style": "story",
+  "seed_by": "name",
+  "styles": {
+    "story": "Rich storybook game painting, warm glowing light, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, clean shapes. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-pets",
+  "picks": "docs/diamond-pet-art/picks.json",
+  "art_dir": "src/games/diamond/art/paint",
+  "pictures": [
+    {
+      "name": "pet-kiwi-baby",
+      "prompt": "A cute cartoon a fluffy baby kiwi chick, extra round and soft, with a short pale beak and big shiny eyes, sitting happily, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "kiwi-baby",
+      "max": 256
+    },
+    {
+      "name": "pet-kiwi-grown",
+      "prompt": "A cute cartoon a round brown kiwi bird with soft shaggy feathers, a long thin pale beak, small dark shiny eyes and strong little legs, standing proudly, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "kiwi-grown",
+      "max": 256
+    },
+    {
+      "name": "pet-kiwi-golden",
+      "prompt": "A cute cartoon a round brown kiwi bird with soft shaggy feathers, a long thin pale beak, small dark shiny eyes and strong little legs, its whole body shining polished gold with a warm golden glow and sparkles around it, standing proudly, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "kiwi-golden",
+      "max": 256
+    },
+    {
+      "name": "pet-tuatara-baby",
+      "prompt": "A cute cartoon a tiny baby tuatara with a big head, a short tail, a row of little soft spikes and huge friendly eyes, sitting happily, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "tuatara-baby",
+      "max": 256
+    },
+    {
+      "name": "pet-tuatara-grown",
+      "prompt": "A cute cartoon a green-grey tuatara lizard with a row of soft white spikes down its back, a long tail and bright friendly eyes, standing proudly, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "tuatara-grown",
+      "max": 256
+    },
+    {
+      "name": "pet-tuatara-golden",
+      "prompt": "A cute cartoon a green-grey tuatara lizard with a row of soft white spikes down its back, a long tail and bright friendly eyes, its whole body shining polished gold with a warm golden glow and sparkles around it, standing proudly, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "tuatara-golden",
+      "max": 256
+    },
+    {
+      "name": "pet-weta-baby",
+      "prompt": "A cute cartoon a small round baby wētā with a shiny light brown body, short legs and two curly antennae, sitting happily, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "weta-baby",
+      "max": 256
+    },
+    {
+      "name": "pet-weta-grown",
+      "prompt": "A cute cartoon a giant wētā insect with a glossy brown body, striped back, long spiky back legs and two long curving antennae, standing proudly, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "weta-grown",
+      "max": 256
+    },
+    {
+      "name": "pet-weta-golden",
+      "prompt": "A cute cartoon a giant wētā insect with a glossy brown body, striped back, long spiky back legs and two long curving antennae, its whole body shining polished gold with a warm golden glow and sparkles around it, standing proudly, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "weta-golden",
+      "max": 256
+    },
+    {
+      "name": "pet-penguin-baby",
+      "prompt": "A cute cartoon a fluffy grey-blue baby little blue penguin chick with a round white tummy and tiny flippers, sitting happily, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "penguin-baby",
+      "max": 256
+    },
+    {
+      "name": "pet-penguin-grown",
+      "prompt": "A cute cartoon a little blue penguin (kororā) with slate-blue back feathers, a white tummy, small flippers and pink feet, standing proudly, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "penguin-grown",
+      "max": 256
+    },
+    {
+      "name": "pet-penguin-golden",
+      "prompt": "A cute cartoon a little blue penguin (kororā) with slate-blue back feathers, a white tummy, small flippers and pink feet, its whole body shining polished gold with a warm golden glow and sparkles around it, standing proudly, a cheerful smile, seen from the side facing right, the whole body inside the picture, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "penguin-golden",
+      "max": 256
+    },
+    {
+      "name": "pet-egg",
+      "prompt": "One big speckled egg, cream coloured with soft blue spots, a small crack across the top with warm light glowing through it, standing upright, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "egg",
+      "max": 256
+    },
+    {
+      "name": "pet-nest",
+      "prompt": "Side-on view: a cosy underground burrow lit by a lantern, a soft round nest of ferns, moss and feathers in the middle, glowing crystals and glow-worms on the rock walls, roots hanging from the earthy ceiling, warm and calm, wide landscape.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "pets",
+      "file": "nest"
+    }
+  ]
+}

@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GEMS, RARE_GEMS, gemOf, type GemId } from '../../../shared/diamond/config';
 import {
-  JEWEL_PERK_SHARE, MAX_SPARKLES, PIECES, POLISH_COST, canCraft, jewelKinds, needsHave, polishCost, pouchCount, pouchRares, type Piece,
+  JEWEL_PERK_PERCENT, MAX_SPARKLES, PIECES, POLISH_COST, canCraft, jewelKinds, needsHave, polishCost, pouchCount, pouchRares, type Piece,
 } from '../../../shared/diamond/jeweller';
 import type { Player } from '../../../shared/diamond/progress';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
@@ -160,7 +160,7 @@ function JewelCaseView({ player, still, onWear, onPolish }: { player: Player; st
         <Sprite size={110} label={player.jewelWorn ? `Nugget wearing the ${PIECES.find((p) => p.id === player.jewelWorn)?.name}` : 'Nugget'} animate={!still} draw={(c, t) => { drawNugget(c, 46, 96, 82, player.worn.hat, 'wave', t, still); drawWornJewel(c, player.jewelWorn, 46, 96, 82); }} />
         <p className="dd-small">
           {player.jewelWorn ? `Nugget is wearing your ${PIECES.find((p) => p.id === player.jewelWorn)?.name}.` : 'Put a piece on Nugget: it shows on the map and in the dig.'}
-          {' '}A piece with all {MAX_SPARKLES} sparkles gives +{Math.round(JEWEL_PERK_SHARE * 100)}% coins on gems while Nugget wears it.
+          {' '}A piece with all {MAX_SPARKLES} sparkles gives +{JEWEL_PERK_PERCENT}% coins on gems while Nugget wears it.
         </p>
         {player.jewelWorn && <button type="button" className="button button--light dd-btn dd-btn--small" onClick={() => onWear(null)}>Take it off</button>}
       </div>
