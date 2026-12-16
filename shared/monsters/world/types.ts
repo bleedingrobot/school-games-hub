@@ -13,7 +13,7 @@ export const DELTA: Record<Dir, readonly [number, number]> = { up: [0, -1], down
 export const OPPOSITE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
 /** Things you can talk to. They all block walking. */
-export type ThingKind = 'sign' | 'person' | 'nurse' | 'box' | 'book' | 'closed' | 'trainer' | 'chest' | 'giant' | 'tinker' | 'board' | 'puzzle' | 'nest';
+export type ThingKind = 'sign' | 'person' | 'nurse' | 'box' | 'book' | 'closed' | 'trainer' | 'chest' | 'giant' | 'tinker' | 'board' | 'puzzle' | 'nest' | 'rocket' | 'star';
 
 export interface TrainerMonster {
   species: string;
@@ -53,6 +53,13 @@ export interface Thing {
   hints?: boolean;
   /** An egg nest in a bonus area: the kind of egg laid there, one a week. */
   egg?: EggKind;
+  /**
+   * A key (a badge, a quest flag, or "world-done") this thing needs before it does anything: until then it only says
+   * `locked` (and draws `lockedGid`). The falling star and the rocket-part puzzles wait for the Earth world to be done.
+   */
+  needs?: string;
+  locked?: string[];
+  lockedGid?: number;
 }
 
 /** A way on that stays closed until you hold a badge (a rope fence). The map's wall layer does not draw it; the screen does, while it is closed. */
@@ -92,7 +99,7 @@ export interface GameMap {
   name: string;
   width: number;
   height: number;
-  /** 0 for towns, 1 to 6 for an area: which wild levels and question bands the grass uses. */
+  /** 0 for Earth towns, 1 to 6 for an Earth area, 7 Crater Landing and 8 to 13 the planet regions (planet.ts). */
   area: number;
   /** Tile numbers (Tiled "gid"), width × height, row by row. 0 = nothing. */
   ground: number[];

@@ -161,6 +161,14 @@ export class MapMaker {
   /** An egg nest in a bonus area: one `egg` of that kind laid every week. Drawn as a bush until it is painted. */
   nest(name, x, y, egg, text, gid = TT(5)) { this.mark(`nest-${egg}`, x, y); this.wall(x, y, gid); this.object('nest', name, x, y, { egg, text }); }
   /** A bush or tree that hides a seed pod: put it on a tile that is already a wall, so it keeps its look. */
+  /** Planet Numora (AW.2). The rocket pad: talk to it for the World complete ticket, then to fly. */
+  rocket(name, x, y, text, gid = TD(18)) { this.mark('rocket', x, y); this.wall(x, y, gid); this.object('rocket', name, x, y, { text, gid }); }
+  /** A thing that waits for a key (`needs`): until then it is drawn as `lockedGid` and only says `locked`. */
+  waiting(kind, name, x, y, props, needs, locked, gid, lockedGid = gid) {
+    this.mark(`${kind}-waiting`, x, y);
+    this.wall(x, y, lockedGid);
+    this.object(kind, name, x, y, { ...props, gid, needs, locked, lockedGid });
+  }
   pod(name, puzzle, x, y, text) { this.object('puzzle', name, x, y, { puzzle, text }); }
   /** Opens a tile of a finished map (a border tree, say) to make a new way through. */
   open(x, y) { this.walls[this.at(x, y)] = 0; this.plan = this.plan.filter((t) => t.x !== x || t.y !== y); }

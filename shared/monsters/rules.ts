@@ -11,7 +11,10 @@ import { typeMultiplier, type TypeId } from './types';
 export type AnswerResult = 'right' | 'quick-right' | 'wrong';
 
 export const TUNING = {
-  maxLevel: 50,
+  /** The highest level anything can be: Planet Numora's cap (alien world plan section 4). */
+  maxLevel: 70,
+  /** The level cap until a pupil has landed on Planet Numora (the cap a battle uses is BattleSetup.cap). */
+  earthCap: 50,
   /** Damage = power × (attack ÷ defence) × (level + 2) ÷ 7 × this × type × answer, so hits grow with the monster. */
   damageScale: 0.3,
   /** Wild monsters and trainers hit softer than a student's team (they ask no question). */
@@ -118,11 +121,11 @@ export function catchChance(wild: Monster, answer: AnswerResult, ball: string): 
  * Puts exp on a monster and levels it up (and grows it) as far as it goes.
  * Returns what happened, for the screens.
  */
-export function gainExp(m: Monster, amount: number): { monster: Monster; levelUps: number[]; evolvedTo: string[] } {
+export function gainExp(m: Monster, amount: number, cap: number = TUNING.earthCap): { monster: Monster; levelUps: number[]; evolvedTo: string[] } {
   const out: Monster = { ...m, exp: m.exp + amount };
   const levelUps: number[] = [];
   const evolvedTo: string[] = [];
-  while (out.level < TUNING.maxLevel && out.exp >= expForLevel(out.level + 1)) {
+  while (out.level < Math.min(cap, TUNING.maxLevel) && out.exp >= expForLevel(out.level + 1)) {
     const before = maxHpOf(out);
     out.level += 1;
     levelUps.push(out.level);
