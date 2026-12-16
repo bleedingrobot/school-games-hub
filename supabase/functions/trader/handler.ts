@@ -235,6 +235,9 @@ export function parseActions(raw: unknown): Action[] | null {
         out.push({ type: 'alien', ...(ask ? { ask } : {}), ...(a.flee === true ? { flee: true } : {}), ...(typeof a.pick === 'number' ? { pick: a.pick } : {}) });
         break;
       }
+      case 'grid':
+        out.push({ type: 'grid' });
+        break;
       case 'probe': {
         const ask = parseAsk(a.ask);
         if (ask === 'bad') return null;

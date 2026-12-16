@@ -43,6 +43,8 @@ export const FEATS = {
   probes_destroyed: 'Watcher probes destroyed',
   mimics_spotted: 'Mimics spotted',
   motherships: 'Hive motherships driven off',
+  freed: 'Planets freed from the Hive (most at once)',
+  grids: 'Defence grids built (most at once)',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

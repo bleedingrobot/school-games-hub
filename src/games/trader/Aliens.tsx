@@ -5,12 +5,13 @@
 import type { AlienPending } from '../../../shared/trader/aliens';
 import { ABDUCT_KEEP, ABDUCT_PULL, DRONE_BOUNTY, DRONE_TRIES, MIMIC_REWARD, MOTHERSHIP_BOUNTY, mimicCards } from '../../../shared/trader/aliens';
 import { GOODS } from '../../../shared/trader/config';
+import { HIVE_PANELS } from '../../../shared/trader/invasion';
 import { invasionArt } from './art/paint';
 import { goodIcon } from './text';
 
 const cr = (n: number): string => `${n.toLocaleString('en-NZ')} cr`;
 
-export function AlienPanel({ alien, busy, onAnswer, onFlee, onPick }: { alien: AlienPending; busy: boolean; onAnswer: () => void; onFlee: () => void; onPick: (n: 0 | 1) => void }) {
+export function AlienPanel({ alien, busy, hive, onAnswer, onFlee, onPick }: { alien: AlienPending; busy: boolean; /** B.3: the occupied planet's name and panels broken so far. */ hive?: { name: string; panels: number }; onAnswer: () => void; onFlee: () => void; onPick: (n: 0 | 1) => void }) {
   if (alien.alien === 'mimic') {
     const cards = mimicCards(alien, `${alien.mimicAt}:${alien.tell}`);
     return (
@@ -43,6 +44,23 @@ export function AlienPanel({ alien, busy, onAnswer, onFlee, onPick }: { alien: A
         <div className="st-actions">
           <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAnswer} data-key="yes">Fire the thrusters!</button>
           <button type="button" className="st-btn" disabled={busy} onClick={onFlee} data-key="no">Let the pod go</button>
+        </div>
+      </section>
+    );
+  }
+  if (alien.alien === 'hive') {
+    const art = invasionArt('hive');
+    const broken = hive?.panels ?? 0;
+    return (
+      <section className="st-panel st-panel--small st-alien" aria-labelledby="st-alien-h">
+        <h2 id="st-alien-h" className="st-h">The Hive holds {hive?.name ?? 'this planet'}! 👾</h2>
+        {art ? <img className="st-alien__pic" src={art} alt="" width={240} height={160} decoding="async" /> : null}
+        <p className="st-sub">A purple shield covers the planet and its market is shut. Zap the {alien.total} drones guarding the next shield panel to break it. Break all {HIVE_PANELS} panels, one a visit, to free the planet.</p>
+        <p className="st-alien__meter" aria-label={`${broken} of ${HIVE_PANELS} panels broken`}>Panels: {'💔'.repeat(broken)}{'🟪'.repeat(HIVE_PANELS - broken)}</p>
+        <p className="st-alien__drones" aria-label={`${alien.left} of ${alien.total} drones left`}>{'👾'.repeat(alien.left)}{'💥'.repeat(alien.total - alien.left)}</p>
+        <div className="st-actions">
+          <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAnswer} data-key="yes">Zap a drone!</button>
+          <button type="button" className="st-btn" disabled={busy} onClick={onFlee} data-key="no">Fly away (hull damage)</button>
         </div>
       </section>
     );

@@ -10,7 +10,7 @@ import { laserPower } from './fight';
 import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, wormholes } from './frontier';
 import { GOODS } from './config';
 import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
-import { decodeTarget, invasionReady } from './invasion';
+import { HIVE_PANELS, OCCUPIED_COUNT, decodeTarget, invasionReady, isOccupied, nearFront, occupiedPlanets, warMarket } from './invasion';
 import { ABDUCT_KEEP, ABDUCT_TAKE, DRONE_BOUNTY, FLEE_HIT, MIMIC_TELLS, mimicCards } from './aliens';
 import { emptyQuests } from './quests';
 import { CHEESE_MOON, VISITOR_MAX, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
@@ -263,6 +263,25 @@ describe('the server applying moves', () => {
     expect([called.alien, called.game.pending?.kind === 'alien' && called.game.pending.alien, called.game.invasion?.probe]).toEqual([{ kind: 'mothership' }, 'mothership', undefined]);
     const popped = ok(applyBatch(galaxy, 'a', { ...war, invasion: { ...war.invasion!, probe: { jumps: 2 } } }, [{ type: 'probe' }], { ...DEFAULT_SETTINGS, maths: false }, noMark));
     expect([popped.probe, popped.game.invasion?.probe, popped.game.feats?.probes_destroyed]).toEqual([{ zapped: true }, undefined, 1]);
+
+    // Occupied planets (B.3): six held by the Hive; landing on one shuts its market and starts a panel fight.
+    const held = occupiedPlanets(galaxy);
+    expect(held.length).toBe(OCCUPIED_COUNT);
+    const toHive: Game = { ...war, t: { ...war.t, location: near(held[0]), fuel: 99, jumpsLeft: 9 } };
+    const landed = ok(applyBatch(galaxy, 'h', toHive, [{ type: 'jump', dest: held[0] }], DEFAULT_SETTINGS, noMark)).game;
+    expect([landed.pending?.kind === 'alien' && landed.pending.alien, landed.t.market.every((l) => l.sell === 0 && l.buy === 0)]).toEqual(['hive', true]);
+    const lastPanel: Game = { ...landed, invasion: { ...landed.invasion!, panels: { [String(held[0])]: HIVE_PANELS - 1 } }, pending: { kind: 'alien', alien: 'hive', planet: held[0], left: 1, total: 6, tries: 0 } };
+    const freedNow = ok(applyBatch(galaxy, 'h', lastPanel, [{ type: 'alien' }], { ...DEFAULT_SETTINGS, maths: false }, noMark));
+    expect([freedNow.freed, freedNow.game.invasion?.freed, freedNow.game.feats?.freed, isOccupied(galaxy, freedNow.game.invasion, held[0])]).toEqual([held[0], [held[0]], 1, false]);
+    const nextWeek = 7 * (Math.floor(freedNow.game.t.day / 7) + 1);
+    expect(rollDay(galaxy, freedNow.game, nextWeek, DEFAULT_SETTINGS).invasion?.freed).toEqual([]);
+    const gridded = ok(applyBatch(galaxy, 'h', { ...freedNow.game, t: { ...freedNow.game.t, credits: 5000 } }, [{ type: 'grid' }], DEFAULT_SETTINGS, noMark)).game;
+    expect([gridded.invasion?.grids, gridded.feats?.grids, rollDay(galaxy, gridded, nextWeek, DEFAULT_SETTINGS).invasion?.freed]).toEqual([[held[0]], 1, [held[0]]]);
+    const front = galaxy.planets.find((p) => nearFront(galaxy, war.invasion, p.id));
+    if (front) {
+      const line = marketFor(galaxy, front.id, war.t.day).find((l) => l.good === 6 && l.sell > 0);
+      if (line) expect(warMarket(galaxy, war.invasion, front.id, marketFor(galaxy, front.id, war.t.day))[6].sell).toBe(Math.round(line.sell * 2));
+    }
   });
 });
 

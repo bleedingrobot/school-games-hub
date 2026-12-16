@@ -120,6 +120,8 @@ export interface MoveReply {
   /** An alien met or fought, and the Watcher probe zapped (B.2). */
   alien?: Outcome['alien'];
   probe?: Outcome['probe'];
+  /** A planet freed from the Hive (B.3). */
+  freed?: number;
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */
