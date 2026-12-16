@@ -29,6 +29,15 @@ import steamValley from './steam-valley.json';
 import lagoonIsle from './lagoon-isle.json';
 import auroraHollow from './aurora-hollow.json';
 import craterLanding from './crater-landing.json';
+import glowshroomForest from './glowshroom-forest.json';
+import plasmaFalls from './plasma-falls.json';
+import darkSide from './dark-side.json';
+import dome4Hall from './dome-4-hall.json';
+import dome4Top from './dome-4-top.json';
+import dome5Hall from './dome-5-hall.json';
+import dome5Top from './dome-5-top.json';
+import dome6Hall from './dome-6-hall.json';
+import dome6Top from './dome-6-top.json';
 import wobbleSwamp from './wobble-swamp.json';
 import crystalCanyons from './crystal-canyons.json';
 import floatingRocks from './floating-rocks.json';
@@ -64,6 +73,15 @@ const RAW: Record<string, unknown> = {
   'lagoon-isle': lagoonIsle,
   'aurora-hollow': auroraHollow,
   'crater-landing': craterLanding,
+  'glowshroom-forest': glowshroomForest,
+  'plasma-falls': plasmaFalls,
+  'dark-side': darkSide,
+  'dome-4-hall': dome4Hall,
+  'dome-4-top': dome4Top,
+  'dome-5-hall': dome5Hall,
+  'dome-5-top': dome5Top,
+  'dome-6-hall': dome6Hall,
+  'dome-6-top': dome6Top,
   'wobble-swamp': wobbleSwamp,
   'crystal-canyons': crystalCanyons,
   'floating-rocks': floatingRocks,
