@@ -55,3 +55,6 @@ Fold checks into existing bonkers tests (budget 10, scripts/test-budget.test.ts)
 
 ## 6. Questions for James
 (answers go here)
+1. Fix fights first? **Yes, fix fights first** (James, 17 Dec 2026 NZ). Done in C1: TOUGH finish [2, 3, 4, 6], counter [2, 2, 3, 3]; sim (special on 6 fights in 10, like real pupils) 98% won all right, 79% at 80%, 56% at 55%.
+2. Which content first? **"All these"** (James, 17 Dec 2026 NZ): build every part, in order C1 to C6.
+3. Adventures a day? **Two a day** (James, 17 Dec 2026 NZ): ADVENTURES_A_DAY 2, up to 4 saved. Stars to each trainer raised to [24, 40, 50 … 110] so an every-day pupil reaches level 10 around school day 22 (sim), not day 10.

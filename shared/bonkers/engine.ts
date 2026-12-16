@@ -4,7 +4,7 @@
  * reads the clock or a random number of its own: the same inputs always give the same adventure and the same result.
  */
 import {
-  ADVENTURES_A_DAY, BIG_MONSTER_HITS, BOSS_HITS, HEARTS, MAX_LEVEL, MAX_SAVED_ADVENTURES, MONSTER_HITS, POINTS, SPECIAL, STARS, STARS_TO_TRAINER,
+  ADVENTURES_A_DAY, BIG_MONSTER_HITS, GENTLE_ADVENTURES, STICKERS_A_BONK, BOSS_HITS, HEARTS, MAX_LEVEL, MAX_SAVED_ADVENTURES, MONSTER_HITS, POINTS, SPECIAL, STARS, STARS_TO_TRAINER,
   STICKERS_A_WIN, TRAINER_HEARTS, TOUGH, MONSTER_SWINGS, WRONG_HEARTS, TRAINER_HITS, AUTO_BONKS, AUTO_SHARE, BOOSTS, basePower, expectedGear, FIGHTS,
   QUESTIONS_AN_ADVENTURE,
 } from './config';
@@ -108,7 +108,7 @@ export function schoolDaysBetween(from: string, to: string): number {
  */
 export function adventuresWaiting(p: Pick<Progress, 'credits' | 'creditDay'>, today: string): number {
   if (!p.creditDay) return ADVENTURES_A_DAY;
-  return Math.min(MAX_SAVED_ADVENTURES, p.credits + schoolDaysBetween(p.creditDay, today));
+  return Math.min(MAX_SAVED_ADVENTURES, p.credits + ADVENTURES_A_DAY * schoolDaysBetween(p.creditDay, today));
 }
 
 // ---------------------------------------------------------------- quests
@@ -225,20 +225,26 @@ export interface Adventure {
   foes: Foe[];
   /** 2: tougher fights (config TOUGH, 29 Nov 2026). Missing: the older one-right-answer-wins rules, kept for adventures already under way. */
   rules?: 2;
+  /**
+   * One of the pupil's first GENTLE_ADVENTURES (C1, Dec 2026): every right answer finishes the monster and it can never
+   * take the last heart, so a new pupil can't lose a fight.
+   */
+  gentle?: true;
 }
 
 /** A monster's health at a level: this many ordinary right hits (`hits`), so better gear makes fights shorter. */
 export const foeHp = (level: number, hits: number) => Math.round((basePower(level) + expectedGear(level)) * hits);
 
 /** Makes an adventure: the quest's fights, monsters picked from the seed (a hunt brings its monster 3 times). */
-export function makeAdventure(seed: number, quest: Quest, p: Pick<Progress, 'hero' | 'level' | 'gear' | 'stars'>): Adventure {
+export function makeAdventure(seed: number, quest: Quest, p: Pick<Progress, 'hero' | 'level' | 'gear' | 'stars'> & { stats?: Pick<Stats, 'adventures'> }): Adventure {
   const zone = zoneById(quest.zone);
   if (!zone || !p.hero) throw new Error('No such quest.');
   const r = seeded(seed);
+  const gentle = (p.stats?.adventures ?? 0) < GENTLE_ADVENTURES ? { gentle: true as const } : {};
   if (quest.kind === 'boss') {
     const b = ALL_BOSSES[quest.monster];
     const foes: Foe[] = [{ id: `boss-${quest.monster}`, name: b.name, hp: foeHp(p.level, BOSS_HITS), big: true }];
-    return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r), rules: 2 };
+    return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r), rules: 2, ...gentle };
   }
   const picks: number[] = [];
   for (let i = 0; i < quest.fights; i++) picks.push(Math.floor(r() * 3));
@@ -253,7 +259,7 @@ export function makeAdventure(seed: number, quest: Quest, p: Pick<Progress, 'her
     return { id: mon.id, name: mon.name, hp: foeHp(p.level, MONSTER_HITS[v]), big: false };
   });
   if (quest.kind === 'big') foes[foes.length - 1] = { id: zone.big.id, name: zone.big.name, hp: foeHp(p.level, BIG_MONSTER_HITS), big: true };
-  return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r), rules: 2 };
+  return { quest, start: { cls: p.hero.cls, level: p.level, power: heroPower(p), stars: p.stars }, foes, moments: makeMoments(r), rules: 2, ...gentle };
 }
 
 /** Before each question slot: the hero's own smashes and the surprise boost. */
@@ -421,7 +427,9 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
     }
     // The hero's own smashes first (never the last one: a question always finishes a monster) while the monster swings
     // back (never the hero's last heart), then the question.
-    const moment = adv.moments?.[slot] ?? { autos: 0, boost: 1 };
+    const raw = adv.moments?.[slot] ?? { autos: 0, boost: 1 };
+    // A gentle adventure sets up for the boost the question has, so any right answer finishes the monster.
+    const moment = adv.gentle ? { ...raw, finish: raw.boost } : raw;
     const autoHit = autoSmash(power, cur.foeHp, moment);
     cur.foeHp -= autoHit;
     const hit = mark.right ? Math.round(power * moment.boost * times) : 0;
@@ -430,7 +438,7 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
     // The older rules: only a wrong answer smashes back.
     const hurt = shield ? 0 : tough ? (cur.foeHp > 0 ? (moment.counter ?? 1) + (mark.right ? 0 : WRONG_HEARTS) : 0) : mark.right ? 0 : WRONG_HEARTS;
     const ouch = hurt > 0;
-    cur.hearts = Math.max(0, cur.hearts - hurt);
+    cur.hearts = Math.max(adv.gentle ? 1 : 0, cur.hearts - hurt);
     if (cur.calm > 0) cur.calm -= 1;
     cur.questions += 1;
     if (mark.right) cur.rights += 1;
@@ -447,7 +455,7 @@ export function replay(adv: Adventure, marks: readonly Mark[]): Replay {
       break;
     }
     stars += ended === 'won' ? STARS.win : STARS.bonked;
-    if (ended === 'won') stickers += STICKERS_A_WIN;
+    stickers += ended === 'won' ? STICKERS_A_WIN : STICKERS_A_BONK;
     fight += 1;
     if (fight < adv.foes.length) cur = fresh(adv.foes[fight], false);
     else afterFights();
