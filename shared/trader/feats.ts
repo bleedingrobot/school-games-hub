@@ -1,0 +1,30 @@
+/**
+ * Counters for Star Trader's achievements and trophies (docs/plans/trader-frontier/PLAN.md, "Shared base"). They live in
+ * the saved game as `Game.feats`; the database reads every key as the measure `trader_feat_<key>` and awards trophies from
+ * `trader_feat_rules`. Only this file writes them, and they only ever go up.
+ */
+export type Feats = Record<string, number>;
+
+/** The feats and what each counts. A key must be listed here before the game counts it. */
+export const FEATS = {
+  ships_owned: 'Ships owned at once (flown + Hangar)',
+  ship_kinds: 'Different ship kinds ever owned',
+  paints: 'Paint-shop looks bought',
+} as const;
+export type FeatKey = keyof typeof FEATS;
+
+const clean = (n: unknown): number => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+
+/** Add to a counter. */
+export function bump(g: { feats?: Feats }, key: FeatKey, by = 1): void {
+  if (by <= 0) return;
+  g.feats = { ...(g.feats ?? {}), [key]: clean(g.feats?.[key]) + Math.floor(by) };
+}
+
+/** Raise a counter to a value if it is higher (a best so far). */
+export function setMax(g: { feats?: Feats }, key: FeatKey, value: number): void {
+  if (clean(value) <= clean(g.feats?.[key])) return;
+  g.feats = { ...(g.feats ?? {}), [key]: clean(value) };
+}
+
+export const featOf = (g: { feats?: Feats }, key: FeatKey): number => clean(g.feats?.[key]);

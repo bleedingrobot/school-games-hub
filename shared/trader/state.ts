@@ -11,23 +11,29 @@ import {
   LOAN_WEEKLY_PCT,
   LOAN_WEEK_DAYS,
   MAX_PODS,
+  HANGAR_MAX,
   MOON_PRICE,
+  PAINTS,
   POD_HOLDS,
   POD_MIN_TECH,
   POD_PRICE,
   SHIELDS,
   SHIPS,
   SHIPYARD_TECH,
+  SHIP_NAME_PRICE,
+  STRIPES,
   SPECIALS,
   SPECIAL_MIN_TECH,
   type SpecialId,
   START_CREDITS,
   TANKS,
   TRADE_IN_PCT,
+  TRAILS,
   WEAPONS,
 } from './config';
 import { distance, startPlanet, type Galaxy } from './galaxy';
 import { marketFor, type MarketLine } from './market';
+import { checkTypedName } from './names';
 import type { Pushes } from './schoolMarket';
 
 export interface Loan {
@@ -37,6 +43,27 @@ export interface Loan {
   owed: number;
   /** The day it was borrowed; each full week after adds interest. */
   since: number;
+}
+
+/** A ship's paint-shop looks (A.1). Missing parts: the ship's own paint, no stripe, a plain trail, no name. */
+export interface ShipLooks {
+  paint?: string;
+  stripe?: string;
+  trail?: string;
+  name?: string;
+}
+
+/** A ship waiting in the Hangar (A.1), with everything that belongs to it. */
+export interface StoredShip {
+  ship: number;
+  hull: number;
+  fuel: number;
+  weapons: number[];
+  shields: number[];
+  pods: number;
+  tank?: number;
+  specials?: SpecialId[];
+  looks?: ShipLooks;
 }
 
 export interface Trader {
@@ -73,12 +100,25 @@ export interface Trader {
   market: MarketLine[];
   /** Gear-shop specials on board (F.5), one of each at most. Missing: none. They go with the ship to the escape pod. */
   specials?: SpecialId[];
+  /** The flown ship's paint-shop looks (A.1). Missing: none. They go into the Hangar with the ship. */
+  looks?: ShipLooks;
+  /** Ships kept in the Hangar, not being flown (A.1). Missing: none. Kept when the flown ship is lost. */
+  hangar?: StoredShip[];
 }
 
 export type Result<T> = { ok: true; state: T; info?: number } | { ok: false; reason: string };
 
 const no = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
-const clone = (t: Trader): Trader => ({ ...t, cargo: [...t.cargo], weapons: [...t.weapons], shields: [...t.shields], loan: { ...t.loan }, market: t.market.map((m) => ({ ...m })) });
+const clone = (t: Trader): Trader => ({
+  ...t,
+  cargo: [...t.cargo],
+  weapons: [...t.weapons],
+  shields: [...t.shields],
+  loan: { ...t.loan },
+  market: t.market.map((m) => ({ ...m })),
+  ...(t.hangar ? { hangar: t.hangar.map((h) => structuredClone(h)) } : {}),
+  ...(t.looks ? { looks: { ...t.looks } } : {}),
+});
 
 /** What you paid per good in total (-1: not known, for goods carried since before this was kept). */
 export const paidOf = (t: Trader): number[] => t.paid ?? t.cargo.map((q) => (q > 0 ? -1 : 0));
@@ -235,24 +275,131 @@ const gearValue = (t: Trader): number =>
     ((t.weapons.reduce((a, w) => a + WEAPONS[w].price, 0) + t.shields.reduce((a, s) => a + SHIELDS[s].price, 0) + t.pods * POD_PRICE + TANKS.slice(0, tankStep(t)).reduce((a, k) => a + k.price, 0)) * TRADE_IN_PCT) / 100,
   );
 
-/** Change ships. Your old ship and its gear are taken in part payment; the cargo must fit; gear that doesn't fit is sold. */
-export function buyShip(galaxy: Galaxy, t: Trader, ship: number): Result<Trader> {
+/** The flown ship as it would sit in the Hangar. */
+export const storedOf = (t: Trader): StoredShip => ({
+  ship: t.ship,
+  hull: t.hull,
+  fuel: t.fuel,
+  weapons: [...t.weapons],
+  shields: [...t.shields],
+  pods: t.pods,
+  ...(t.tank ? { tank: t.tank } : {}),
+  ...(t.specials?.length ? { specials: [...t.specials] } : {}),
+  ...(t.looks ? { looks: { ...t.looks } } : {}),
+});
+
+/** What a ship in the Hangar is worth when sold. */
+export const storedValue = (s: StoredShip): number => tradeInValue({ ship: s.ship, weapons: s.weapons, shields: s.shields, pods: s.pods, tank: s.tank } as Trader);
+
+/** Every ship kind this trader owns: the one flown and the Hangar's. */
+export const ownedShips = (t: Trader): number[] => [t.ship, ...(t.hangar ?? []).map((h) => h.ship)];
+
+/**
+ * Change ships. Trade in (the old ship and its gear are taken in part payment; gear that doesn't fit is sold) or, with
+ * `keep`, pay the full price and keep the old ship in the Hangar (A.1). The cargo must fit either way. A ship kind already
+ * in the Hangar is swapped to, not bought again.
+ */
+export function buyShip(galaxy: Galaxy, t: Trader, ship: number, keep = false): Result<Trader> {
   const rule = SHIPS[ship];
   if (!rule || ship === t.ship) return no('Pick a different ship.');
+  if ((t.hangar ?? []).some((h) => h.ship === ship)) return no('That ship is already in your Hangar. Swap to it there.');
   if (!hasShipyard(galaxy, t) || galaxy.planets[t.location].tech < rule.minTech) return no('This planet does not sell that ship.');
   if (usedHolds(t) > rule.holds) return no('Your cargo will not fit. Sell some first.');
-  const cost = rule.price - tradeInValue(t);
+  if (keep && (t.hangar ?? []).length >= HANGAR_MAX) return no('Your Hangar is full. Sell a ship from it first.');
+  const cost = keep ? rule.price : rule.price - tradeInValue(t);
   if (cost > t.credits) return no('You cannot afford that.');
   const next = clone(t);
+  if (keep) next.hangar = [...(next.hangar ?? []), storedOf(t)];
   next.credits -= cost;
+  delete next.looks;
+  delete next.specials;
   next.ship = ship;
   next.hull = rule.hull;
   next.weapons = [];
   next.shields = [];
   next.pods = 0;
   next.tank = 0;
-  next.fuel = Math.min(next.fuel, rule.fuelTank);
+  // A kept ship keeps its own fuel, so the new one comes with a full tank; a trade-in pours the old fuel across.
+  next.fuel = keep ? rule.fuelTank : Math.min(next.fuel, rule.fuelTank);
   return { ok: true, state: next, info: cost };
+}
+
+/** Fly a ship from the Hangar instead (A.1): free at any shipyard, if the cargo fits. The flown ship goes into its place. */
+export function swapShip(galaxy: Galaxy, t: Trader, index: number): Result<Trader> {
+  const stored = (t.hangar ?? [])[index];
+  if (!stored || !SHIPS[stored.ship]) return no('Pick a ship from your Hangar.');
+  if (!hasShipyard(galaxy, t)) return no('Ships are swapped at shipyards.');
+  const rule = SHIPS[stored.ship];
+  if (usedHolds(t) > rule.holds + stored.pods * POD_HOLDS) return no(`Your cargo will not fit in the ${rule.name}. Sell ${usedHolds(t) - rule.holds - stored.pods * POD_HOLDS} first.`);
+  const next = clone(t);
+  const hangar = [...(next.hangar ?? [])];
+  hangar[index] = storedOf(t);
+  next.hangar = hangar;
+  next.ship = stored.ship;
+  next.hull = Math.max(1, Math.min(rule.hull, stored.hull));
+  next.fuel = Math.max(0, Math.min(stored.fuel, rule.fuelTank + (stored.tank ? TANKS[Math.min(TANKS.length, stored.tank) - 1].extra : 0)));
+  next.weapons = stored.weapons.slice(0, rule.weaponSlots);
+  next.shields = stored.shields.slice(0, rule.shieldSlots);
+  next.pods = stored.pods;
+  next.tank = stored.tank ?? 0;
+  if (stored.specials?.length) next.specials = [...stored.specials];
+  else delete next.specials;
+  if (stored.looks) next.looks = { ...stored.looks };
+  else delete next.looks;
+  return { ok: true, state: next, info: 0 };
+}
+
+/** Sell a ship from the Hangar (A.1) for what it would trade in for. */
+export function sellStored(galaxy: Galaxy, t: Trader, index: number): Result<Trader> {
+  const stored = (t.hangar ?? [])[index];
+  if (!stored) return no('Pick a ship from your Hangar.');
+  if (!hasShipyard(galaxy, t)) return no('Ships are sold at shipyards.');
+  const value = storedValue(stored);
+  const next = clone(t);
+  next.hangar = (next.hangar ?? []).filter((_, i) => i !== index);
+  if (!next.hangar.length) delete next.hangar;
+  next.credits += value;
+  return { ok: true, state: next, info: value };
+}
+
+export type LookPart = 'paint' | 'stripe' | 'trail' | 'name';
+
+/** The paint shop (A.1): change one look on the flown ship. Any shipyard. Taking a look off is free. */
+export function paintShip(galaxy: Galaxy, t: Trader, part: LookPart, value: string): Result<Trader> {
+  if (!hasShipyard(galaxy, t)) return no('The paint shop is at shipyards.');
+  let price = 0;
+  let keep: string | undefined = value;
+  if (part === 'paint') {
+    const p = PAINTS.find((x) => x.id === value);
+    if (!p && value !== '') return no('That could not be read.');
+    price = p?.price ?? 0;
+    if (!p) keep = undefined;
+  } else if (part === 'stripe' || part === 'trail') {
+    const list: readonly { id: string; price: number }[] = part === 'stripe' ? STRIPES : TRAILS;
+    const p = list.find((x) => x.id === value);
+    if (!p) return no('That could not be read.');
+    price = p.price;
+    if (p.price === 0) keep = undefined;
+  } else if (part === 'name') {
+    if (value === '') {
+      keep = undefined;
+    } else {
+      const c = checkTypedName(value);
+      if (!c.ok) return no(c.say);
+      keep = c.name;
+      price = SHIP_NAME_PRICE;
+    }
+  } else return no('That could not be read.');
+  if ((t.looks?.[part] ?? undefined) === keep) return no('Your ship already looks like that.');
+  if (price > t.credits) return no('You cannot afford that.');
+  const next = clone(t);
+  next.credits -= price;
+  const looks: ShipLooks = { ...(next.looks ?? {}) };
+  if (keep === undefined) delete looks[part];
+  else looks[part] = keep;
+  if (Object.keys(looks).length) next.looks = looks;
+  else delete next.looks;
+  return { ok: true, state: next, info: price };
 }
 
 export function buyWeapon(galaxy: Galaxy, t: Trader, weapon: number): Result<Trader> {
@@ -350,7 +497,7 @@ export function repay(t: Trader, amount: number): Result<Trader> {
 /** What a trader is worth: money, ship, gear and cargo at today's local prices, less any loan. */
 export function netWorth(_galaxy: Galaxy, t: Trader): number {
   const cargo = t.cargo.reduce((sum, qty, good) => sum + qty * (t.market[good]?.sell ?? 0), 0);
-  return t.credits + tradeInValue(t) + cargo - t.loan.owed;
+  return t.credits + tradeInValue(t) + (t.hangar ?? []).reduce((a, h) => a + storedValue(h), 0) + cargo - t.loan.owed;
 }
 
 /** What a jump to a planet needs. */

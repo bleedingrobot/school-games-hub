@@ -1,7 +1,7 @@
 /** The planet's three desks: Trade (the market), Ship (the shipyard) and Bank. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  GOODS, LOAN_MAX, LOAN_WEEKLY_PCT, LOAN_WEEK_DAYS, LOAN_REPAY_SHARE_PCT, MAX_PODS, MOON_PRICE, POD_HOLDS, POD_PRICE, SHIELDS, SHIPS, TANKS, WEAPONS,
+  GOODS, HANGAR_MAX, LOAN_MAX, LOAN_WEEKLY_PCT, LOAN_WEEK_DAYS, LOAN_REPAY_SHARE_PCT, MAX_PODS, MOON_PRICE, POD_HOLDS, POD_PRICE, SHIELDS, SHIPS, TANKS, WEAPONS,
 } from '../../../shared/trader/config';
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import { marketFor } from '../../../shared/trader/market';
@@ -15,7 +15,8 @@ import { fuelCost, hasShipyard, holdsOf, tankOf, tankStep, tradeInValue, usedHol
 import { shipArt, tankArt } from './art/paint';
 import { specialArt } from './art/gearArt';
 import { SPECIAL_ICONS } from './text';
-import { drawShip, setCometPaint } from './art/ships';
+import { drawShip, setCometPaint, setShipLooks } from './art/ships';
+import { HangarSection, PaintShop, ShipBars, TypeBadge, TypeKey } from './Hangar';
 import { loadComet, saveComet } from './prefs';
 import { CenturyLock, useCenturyDays } from '../../century/unlocks';
 import { hasUnlock } from '../../../shared/century/unlocks';
@@ -28,6 +29,17 @@ import { AskBolt, BoltFace, lightUp } from './coach/CoachBar';
 import type { HelpLevel } from './coach/level';
 
 const cr = (n: number): string => `${n.toLocaleString('en-NZ')} cr`;
+
+/** A ship's extra, in a few words (A.1). */
+function perkLine(s: (typeof SHIPS)[number]): string {
+  const p = s.perks;
+  if (!p) return '';
+  if (p.jumps) return ` · +${p.jumps} jumps a day`;
+  if (p.laserPct) return ` · lasers +${p.laserPct - 100}%`;
+  if (p.sneakPct) return ` · meets ${p.sneakPct}% fewer pirates and customs`;
+  if (p.bigTarget) return ' · tougher pirates come for it';
+  return '';
+}
 
 /** What goods cost on average across the galaxy today, for "cheap here" and "dear here" tags. */
 function averages(galaxy: Galaxy, day: number): number[] {
@@ -345,9 +357,10 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
   const [cometPick, setCometPick] = useState(loadComet);
   const comet = cometPick && cometOpen;
   if (days !== null) setCometPaint(comet); // same value every render, so the canvases below draw with it
+  setShipLooks(t.looks);
   return (
     <section className="st-panel" aria-labelledby="st-ship-h" ref={box}>
-      <h2 id="st-ship-h" className="st-h">Your ship: {rule.name}</h2>
+      <h2 id="st-ship-h" className="st-h">Your ship: {t.looks?.name ? `${t.looks.name} (${rule.name})` : rule.name} <TypeBadge ship={t.ship} /></h2>
       <div className="st-shipcard">
         {shipArt(rule.name) ? (
           <img className={`st-shippaint ${comet ? 'st-shippaint--comet' : ''}`} src={shipArt(rule.name)} alt="" width={150} height={90} decoding="async" />
@@ -363,6 +376,7 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
           {stat('Trade-in value', cr(tradeInValue(t)))}
         </ul>
       </div>
+      <ShipBars ship={t.ship} />
       <p className="st-comet">
         {cometOpen ? (
           <label>
@@ -400,14 +414,19 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
         <p className="st-sub">{planet.name} has no shipyard. Shipyards are on busier, more advanced planets (tech level 4 or more).</p>
       ) : (
         <>
+          <HangarSection t={t} yard={yard} busy={busy} onAct={onAct} />
           <h3 className="st-h3">Ships for sale</h3>
+          <TypeKey />
           <ul className="st-ships" data-coach="ship-list">
             {SHIPS.map((s, i) => {
               if (i === t.ship) return null;
+              const stored = (t.hangar ?? []).some((h) => h.ship === i);
+              if (stored) return null;
               const cost = s.price - tradeInValue(t);
               const sold = planet.tech >= s.minTech;
               const fits = usedHolds(t) <= s.holds;
-              const why = !sold ? `Needs a planet of tech level ${s.minTech}` : !fits ? 'Sell some cargo first' : cost > t.credits ? 'Not enough credits' : '';
+              const why = stored ? 'In your Hangar' : !sold ? `Needs a planet of tech level ${s.minTech}` : !fits ? 'Sell some cargo first' : cost > t.credits ? 'Not enough credits' : '';
+              const keepWhy = why || ((t.hangar ?? []).length >= HANGAR_MAX ? 'Hangar full' : s.price > t.credits ? 'Not enough credits' : '');
               return (
                 <li key={s.name} className="st-shipoffer">
                   {shipArt(s.name, true) ? (
@@ -416,20 +435,27 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
                     <ShipPicture ship={i} size={120} />
                   )}
                   <div>
-                    <strong>{s.name}</strong>
+                    <strong>{s.name}</strong> <TypeBadge ship={i} />
+                    <ShipBars ship={i} />
                     <div className="st-holds">Holds {holdsOf(t)} → {s.holds} ({s.holds >= holdsOf(t) ? '+' : '−'}{Math.abs(s.holds - holdsOf(t))})</div>
-                    <div className="st-soft">{s.weaponSlots} laser · {s.shieldSlots} shields · fuel {s.fuelTank}</div>
-                    <div>{cost > 0 ? `${cr(cost)} after trading in your ${rule.name}` : `You get ${cr(-cost)} back`}</div>
+                    <div className="st-soft">{s.weaponSlots} laser · {s.shieldSlots} shields · fuel {s.fuelTank}{perkLine(s)}</div>
+                    {!stored && <div>Trade in your {rule.name}: {cost > 0 ? cr(cost) : `you get ${cr(-cost)} back`} · Keep it: {cr(s.price)}</div>}
                   </div>
-                  <button type="button" className="st-btn st-btn--primary" disabled={busy || !!why} onClick={() => onAct({ type: 'buyShip', ship: i }, `You now fly a ${s.name}!`)} aria-describedby={why ? `why-${i}` : undefined} data-coach={`ship-buy-${i}`}>
-                    Buy
-                  </button>
+                  <div className="st-hangar-btns">
+                    <button type="button" className="st-btn st-btn--primary" disabled={busy || !!why} onClick={() => onAct({ type: 'buyShip', ship: i }, `You now fly a ${s.name}!`)} aria-describedby={why ? `why-${i}` : undefined} data-coach={`ship-buy-${i}`}>
+                      Trade in
+                    </button>
+                    <button type="button" className="st-btn st-btn--small" disabled={busy || !!keepWhy} onClick={() => onAct({ type: 'buyShip', ship: i, keep: true }, `You now fly a ${s.name}! Your ${rule.name} is in the Hangar.`)}>
+                      Keep my {rule.name}
+                    </button>
+                  </div>
                   {why && <span id={`why-${i}`} className="st-soft st-why">{why}</span>}
                   {shown?.target === `ship-buy-${i}` && <Suggests s={shown!} />}
                 </li>
               );
             })}
           </ul>
+          <PaintShop t={t} busy={busy} onAct={onAct} />
           <h3 className="st-h3">Gear</h3>
           <ul className="st-gear">
             {WEAPONS.map((w, i) => {

@@ -6,7 +6,7 @@
 - Set B vote page (30 Yes of 33): https://claude.ai/artifact/Spq5cnkmSUkRvPUXVgx81H (db collection `votes`, source `/mnt/project-files/trader-aliens/`). No: Pirate truce, School front line, Class sectors.
 - James on new ships: there must be a way to pick which ship to fly for each trip, sorted into types so kids know what each is good for (the Hangar, A.1).
 
-**Status:** plan written. Nothing built yet.
+**Status:** A.1 built (Hangar, ship types, Dragonfly, Stag Beetle, Moth, Queen Ant, paint shop, feats base + Fleet trophies). Code: `state.ts` (`buyShip` keep, `swapShip`, `sellStored`, `paintShip`), `feats.ts`, `src/games/trader/Hangar.tsx`, migration `20261217103351_trader_fleet.sql`. New ships draw borrowed stand-ins (`DRAWERS`) and stand-in hold layouts until painted.
 
 ## Rules for every stage
 

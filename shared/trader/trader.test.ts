@@ -8,7 +8,10 @@ import { gateOptions } from './questions';
 import { makeGalaxy } from './galaxy';
 import { acceptDeal, settleCustoms } from './encounter';
 import { fightRound, settleFight, startFight, useItem } from './fight';
-import { buy, buyShip, buySpecial, buyTank, newTrader, paidEach, refuel, sell, tankOf, tradeInValue, type Trader } from './state';
+import { buy, buyShip, buySpecial, buyTank, netWorth, newTrader, paidEach, paintShip, refuel, sell, sellStored, swapShip, tankOf, tradeInValue, type Trader } from './state';
+import { SHIPS } from './config';
+import { encounterFor } from './encounter';
+import { laserPower } from './fight';
 
 const galaxy = makeGalaxy('test-season');
 
@@ -96,8 +99,35 @@ describe('trading', () => {
     expect(settleRun({ ...runner, hull: 3 }, plan, [], 999, 0).state.hull).toBe(1);
     expect(settleRun(runner, plan, [true, true, true], 0, 0).hullLost).toBe(0);
     expect(gateOptions({ answer: 7.5, factKey: 'x', parts: ['a'] } as never, () => 0.3)).toBeNull();
+
+    // The Hangar (A.1): keep ships, swap and sell them, paint them, and the new ships' perks.
+    const t0: Trader = { ...start, location: yard.id, credits: 100_000 };
+    const dragonfly = SHIPS.findIndex((s) => s.name === 'Dragonfly');
+    const stag = SHIPS.findIndex((s) => s.name === 'Stag Beetle');
+    const moth = SHIPS.findIndex((s) => s.name === 'Moth');
+    const queen = SHIPS.findIndex((s) => s.name === 'Queen Ant');
+    // Keep: full price, the old ship waits in the Hangar with its own fuel; trade-in works as before.
+    const kept = ok(buyShip(galaxy, { ...t0, fuel: 7 }, stag, true));
+    expect([kept.ship, kept.credits, kept.hangar?.map((h) => [h.ship, h.fuel]), kept.fuel]).toEqual([stag, 100_000 - SHIPS[stag].price, [[0, 7]], SHIPS[stag].fuelTank]);
+    expect(buyShip(galaxy, kept, 0).ok).toBe(false);
+    // Swap: free at a shipyard, the cargo must fit; each ship keeps its own hull, fuel, gear and looks.
+    const painted = ok(paintShip(galaxy, kept, 'paint', 'gold'));
+    expect(painted.looks).toEqual({ paint: 'gold' });
+    expect(paintShip(galaxy, painted, 'paint', 'gold').ok).toBe(false);
+    expect(paintShip(galaxy, painted, 'name', 'Poo').ok).toBe(false);
+    const swapped = ok(swapShip(galaxy, { ...painted, hull: 99 }, 0));
+    expect([swapped.ship, swapped.fuel, swapped.looks, swapped.hangar?.[0].ship, swapped.hangar?.[0].hull, swapped.hangar?.[0].looks]).toEqual([0, 7, undefined, stag, 99, { paint: 'gold' }]);
+    expect(netWorth(galaxy, swapped)).toBeGreaterThan(swapped.credits + tradeInValue(swapped));
+    const full = { ...painted, cargo: painted.cargo.map((_, i) => (i === 0 ? 20 : 0)) };
+    expect(swapShip(galaxy, full, 0).ok).toBe(false);
+    const sold = ok(sellStored(galaxy, swapped, 0));
+    expect([sold.hangar, sold.credits - swapped.credits]).toEqual([undefined, Math.floor((SHIPS[stag].price * 60) / 100)]);
+    // Perks: a Fighter's lasers hit harder; a Sneak meets fewer pirates and customs; the escape pod keeps the Hangar.
+    expect(laserPower({ ...kept, weapons: [0, 0] })).toBe(Math.floor(30 * 1.25));
+    const meets = (ship: number) => Array.from({ length: 400 }, (_, i) => encounterFor(galaxy, { ...t0, ship, jumpNo: i }, 'sneak')).filter((e) => e.kind === 'pirates' || e.kind === 'customs').length;
+    expect(meets(moth)).toBeLessThan(meets(dragonfly) * 0.75);
+    expect(settleFight(kept, { outcome: 'destroyed', hull: 0, tier: 0 } as never).hangar?.[0].ship).toBe(0);
+    expect(SHIPS[queen].holds).toBe(100);
   });
 });
-
-
 

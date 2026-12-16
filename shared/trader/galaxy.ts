@@ -133,7 +133,8 @@ export function isPlayable(galaxy: Galaxy): boolean {
   const { planets } = galaxy;
   if (planets.length !== PLANET_COUNT) return false;
   if (planets.filter((p) => p.tech >= SHIPYARD_TECH).length < 4) return false;
-  if (planets.filter((p) => p.tech >= SHIPS[SHIPS.length - 1].minTech).length < 2) return false;
+  // The Termite's shipyards (index 5): fixed so adding ships never changes which galaxies are playable.
+  if (planets.filter((p) => p.tech >= SHIPS[5].minTech).length < 2) return false;
   const range = SHIPS[0].fuelTank;
   const seen = new Set<number>([0]);
   const queue = [0];

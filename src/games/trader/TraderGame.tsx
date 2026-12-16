@@ -5,6 +5,7 @@
  * maths check), and send them together with the next trade that has a check, the next jump, or when the pupil leaves.
  * Maths questions come from the pupil's own focus, in order, and the server marks each answer.
  */
+import { setShipLooks } from './art/ships';
 import { MusicButton } from '../GameMusic';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -202,6 +203,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const keepsakes = useMemo(() => [...new Set([...(loaded?.questLog ?? []), ...(game?.quests?.finished ?? [])])], [loaded?.questLog, game?.quests?.finished]);
 
   const t = game?.t;
+  setShipLooks(t?.looks);
   const savedSystem = useMemo(() => game?.system ?? emptyDesign(), [game?.system]);
   const design = draft ?? savedSystem;
   const openId = game?.quests?.open ?? null;

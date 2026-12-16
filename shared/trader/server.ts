@@ -8,7 +8,8 @@
  * Maths questions are used strictly in order (`asked`), and each answer is marked by the server (`mark`).
  */
 import { turnsToday } from '../unlimited';
-import { BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
+import { BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
+import { bump, setMax, type Feats } from './feats';
 import { acceptDeal, encounterFor, settleCustoms, settleJunk, type Encounter } from './encounter';
 import { fightPower, fightRound, settleFight, startFight, useItem, type Fight, type FightAction, type FightItem } from './fight';
 import { bankMax, junkRun, junkSeed, settleLive, settleRun, type LiveReport } from './flight';
@@ -24,6 +25,11 @@ import {
   buyTank,
   buyShield,
   buyShip,
+  ownedShips,
+  paintShip,
+  sellStored,
+  swapShip,
+  type LookPart,
   buySpecial,
   buyWeapon,
   freeHolds,
@@ -78,6 +84,10 @@ export interface Game {
   bounties?: Bounties;
   /** Planets landed on by a jump, for Doctor Ziggy's survey (quests 16-20). Missing until the first jump after it came in. */
   visited?: number[];
+  /** Counters for achievements and trophies (feats.ts). Missing: none yet. */
+  feats?: Feats;
+  /** Every ship kind ever owned (A.1), for the "every ship" feats. Missing: just the one flown. */
+  shipKinds?: number[];
 }
 
 /** The teacher's settings for the pupil's class, and whether maths is on for them. */
@@ -159,7 +169,10 @@ export type Action =
   | { type: 'trade'; plan: number[]; ask?: Ask }
   | { type: 'refuel'; units: number }
   | { type: 'repair'; points: number }
-  | { type: 'buyShip'; ship: number }
+  | { type: 'buyShip'; ship: number; keep?: boolean }
+  | { type: 'swapShip'; index: number }
+  | { type: 'sellShip'; index: number }
+  | { type: 'paint'; part: LookPart; value: string }
   | { type: 'buyWeapon'; index: number }
   | { type: 'buyShield'; index: number }
   | { type: 'buyPod' }
@@ -229,9 +242,12 @@ const int = (n: unknown, lo: number, hi: number): number => (typeof n === 'numbe
 
 const copy = (g: Game): Game => structuredClone(g);
 
+/** Extra jumps a day from the ship flown when the day starts (a Scout's perk, A.1). */
+export const shipJumps = (t: Trader): number => SHIPS[t.ship]?.perks?.jumps ?? 0;
+
 export function newGame(galaxy: Galaxy, day: number, settings: Settings, pushes?: Pushes): Game {
   const t = newTrader(galaxy, day, pushes);
-  t.jumpsLeft = turnsToday(settings.jumpsPerDay, settings.double === true);
+  t.jumpsLeft = turnsToday(settings.jumpsPerDay, settings.double === true) + shipJumps(t);
   return { t, pending: null, asked: 0, ...(settings.double === true ? { doubledDay: day } : {}), stats: { jumps: 0, profitableJumps: 0, piratesBeaten: 0, wrecks: 0 } };
 }
 
@@ -248,7 +264,7 @@ export function rollDay(galaxy: Galaxy, game: Game, day: number, settings: Setti
     return game;
   }
   const t = startDay(galaxy, game.t, day, pushes);
-  t.jumpsLeft = turnsToday(settings.jumpsPerDay, settings.double === true);
+  t.jumpsLeft = turnsToday(settings.jumpsPerDay, settings.double === true) + shipJumps(t);
   const { doubledDay: _old, ...rest } = copy(game);
   return { ...rest, t, pending: null, asked: 0, ...(settings.double === true ? { doubledDay: day } : {}) };
 }
@@ -354,8 +370,24 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       g.t = must(repair(t, int(action.points, 1, 500)));
       return;
     case 'buyShip':
-      g.t = must(buyShip(galaxy, t, int(action.ship, 0, SHIPS.length - 1)));
+      g.t = must(buyShip(galaxy, t, int(action.ship, 0, SHIPS.length - 1), action.keep === true));
+      noteFleet(g);
       return;
+    case 'swapShip':
+      g.t = must(swapShip(galaxy, t, int(action.index, 0, HANGAR_MAX - 1)));
+      return;
+    case 'sellShip':
+      g.t = must(sellStored(galaxy, t, int(action.index, 0, HANGAR_MAX - 1)));
+      return;
+    case 'paint': {
+      const part = action.part;
+      if (part !== 'paint' && part !== 'stripe' && part !== 'trail' && part !== 'name') refuse('That could not be read.');
+      if (typeof action.value !== 'string' || action.value.length > 40) refuse('That could not be read.');
+      const r = must(paintShip(galaxy, t, part, action.value));
+      if (r.credits < t.credits) bump(g, 'paints');
+      g.t = r;
+      return;
+    }
     case 'buyWeapon':
       g.t = must(buyWeapon(galaxy, t, int(action.index, 0, WEAPONS.length - 1)));
       return;
@@ -613,6 +645,15 @@ function surveyJump(g: Game, out: Outcome): void {
 }
 
 /** Nibs's Junk Belt: a junk run for quest step `step` is over, flown or with Bolt. It ticks and fills the parts bin. */
+/** After a ship is bought: the fleet feats (A.1). */
+function noteFleet(g: Game): void {
+  const owned = ownedShips(g.t);
+  const kinds = [...new Set([...(g.shipKinds ?? [0]), ...owned])].sort((a, b) => a - b);
+  g.shipKinds = kinds;
+  setMax(g, 'ships_owned', owned.length);
+  setMax(g, 'ship_kinds', kinds.length);
+}
+
 function junkDone(g: Game, step: number | undefined, crates: number): void {
   const q = g.quests;
   if (step === undefined || !q?.open || questById(q.open)?.steps[step]?.kind !== 'junk' || q.done.includes(step)) return;

@@ -8,7 +8,8 @@
  * engine flames, the laser's muzzle and the shield bubble placed from points measured on each painting (PAINTED).
  * Until then, the drawn ship shows.
  */
-import { SHIPS } from '../../../../shared/trader/config';
+import { PAINTS, SHIPS } from '../../../../shared/trader/config';
+import type { ShipLooks } from '../../../../shared/trader/state';
 import { cometPaintArt, imageNow, pirateArt, shipArt } from './paint';
 import { loadComet } from '../prefs';
 import { TAU, clamp, mix, rgba } from './util';
@@ -782,7 +783,8 @@ function captain(g: CanvasRenderingContext2D, p: ShipPose): void {
 }
 
 const DRAWERS = {
-  trader: [flea, gnat, firefly, bumblebee, beetle, termite],
+  // Fleet and Frontier ships (A.1) borrow a drawn ship until their paintings are in: Dragonfly, Stag Beetle, Moth, Queen Ant.
+  trader: [flea, gnat, firefly, bumblebee, beetle, termite, flea, termite, firefly, beetle],
   pirate: [scrappy, raider, captain],
 };
 
@@ -835,13 +837,143 @@ export function shieldOf(kind: ShipKind): { rx: number; ry: number } {
   return { rx: p.length * 0.62, ry: Math.max(40, ((p.length * img.naturalHeight) / img.naturalWidth) * 0.62) };
 }
 
-function paintedShip(g: CanvasRenderingContext2D, p: PaintedShip, img: HTMLImageElement, pose: ShipPose, seed: number): void {
+function paintedShip(g: CanvasRenderingContext2D, p: PaintedShip, img: HTMLImageElement, pose: ShipPose, seed: number, trader = false): void {
   const h = (p.length * img.naturalHeight) / img.naturalWidth;
   p.engines.forEach((e, i) => {
     const [ex, ey] = onPainting(p, e);
-    flame(g, ex, ey, p.length * 0.3 * pose.thrust + 10, p.length * 0.03, pose.t, p.flame, seed + i);
+    flame(g, ex, ey, p.length * 0.3 * pose.thrust + 10, p.length * 0.03, pose.t, trader ? trailColour(p.flame, pose.t, i) : p.flame, seed + i);
+    if (trader && shipLooks.trail === 'sparkle') sparkles(g, ex, ey, p.length, pose.t, seed + i);
   });
-  g.drawImage(img, -p.length / 2, -h / 2, p.length, h);
+  if (trader && hasBodyLook()) lookedBody(g, img, p.length, h);
+  else g.drawImage(img, -p.length / 2, -h / 2, p.length, h);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The paint shop (docs/plans/trader-frontier/PLAN.md, A.1): the flown ship's colour, stripe, name and engine trail.
+// The Ship tab and the game set them from the saved game; every trader ship drawn uses them.
+// ---------------------------------------------------------------------------------------------
+let shipLooks: ShipLooks = {};
+export const setShipLooks = (looks: ShipLooks | undefined): void => {
+  shipLooks = looks ?? {};
+};
+const hasBodyLook = (): boolean => !!(shipLooks.paint || (shipLooks.stripe && shipLooks.stripe !== 'none') || shipLooks.name);
+
+/** The engine colour for the trail look. */
+function trailColour(base: string, t: number, i: number): string {
+  switch (shipLooks.trail) {
+    case 'rainbow': {
+      const hue = Math.floor((t * 120 + i * 60) % 360);
+      return hslHex(hue);
+    }
+    case 'sparkle':
+      return '#e0f2fe';
+    case 'flame':
+      return '#ff7a1a';
+    default:
+      return base;
+  }
+}
+
+function hslHex(h: number): string {
+  const f = (n: number): string => {
+    const k = (n + h / 30) % 12;
+    const c = 0.5 - 0.5 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(255 * c).toString(16).padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+function sparkles(g: CanvasRenderingContext2D, x: number, y: number, len: number, t: number, seed: number): void {
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 6; k++) {
+    const f = (t * 1.6 + k / 6 + seed * 0.13) % 1;
+    const a = 1 - f;
+    g.fillStyle = `rgba(255,255,255,${0.8 * a})`;
+    g.beginPath();
+    g.arc(x - f * len * 0.6, y + Math.sin(k * 2.3 + t * 5) * len * 0.05, 1 + 1.5 * a, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+}
+
+let lookCanvas: HTMLCanvasElement | null = null;
+/** Draw the painted body through a spare canvas so the colour, stripe and name only land on the ship itself. */
+function lookedBody(g: CanvasRenderingContext2D, img: HTMLImageElement, len: number, h: number): void {
+  const k = 3; // drawn three times bigger off-screen so it stays sharp when the view scales up
+  const w = Math.ceil(len * k);
+  const hh = Math.ceil(h * k);
+  lookCanvas ??= typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  const c = lookCanvas?.getContext('2d');
+  if (!lookCanvas || !c) {
+    g.drawImage(img, -len / 2, -h / 2, len, h);
+    return;
+  }
+  if (lookCanvas.width !== w || lookCanvas.height !== hh) {
+    lookCanvas.width = w;
+    lookCanvas.height = hh;
+  }
+  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
+  c.clearRect(0, 0, w, hh);
+  c.drawImage(img, 0, 0, w, hh);
+  c.globalCompositeOperation = 'source-atop';
+  const paint = PAINTS.find((x) => x.id === shipLooks.paint);
+  if (paint) {
+    c.globalAlpha = 0.38;
+    c.fillStyle = paint.colour;
+    c.fillRect(0, 0, w, hh);
+    c.globalAlpha = 1;
+  }
+  const stripe = shipLooks.stripe;
+  if (stripe === 'racing') {
+    c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.fillRect(0, hh * 0.44, w, hh * 0.05);
+    c.fillRect(0, hh * 0.52, w, hh * 0.05);
+  } else if (stripe === 'flames') {
+    c.fillStyle = 'rgba(255,120,20,0.9)';
+    for (let i = 0; i < 5; i++) {
+      const x0 = w * (0.12 + i * 0.07);
+      c.beginPath();
+      c.moveTo(x0, hh * 0.5);
+      c.quadraticCurveTo(x0 + w * 0.15, hh * (0.3 + i * 0.02), x0 + w * 0.32, hh * 0.45);
+      c.quadraticCurveTo(x0 + w * 0.15, hh * 0.58, x0, hh * 0.5);
+      c.fill();
+    }
+  } else if (stripe === 'stars') {
+    c.fillStyle = 'rgba(255,240,120,0.95)';
+    for (let i = 0; i < 7; i++) star(c, w * (0.2 + i * 0.09), hh * (0.42 + (i % 2) * 0.12), hh * 0.06);
+  } else if (stripe === 'checks') {
+    const s = hh * 0.06;
+    for (let x = 0; x < w; x += s)
+      for (let r = 0; r < 2; r++) {
+        c.fillStyle = (Math.floor(x / s) + r) % 2 ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.85)';
+        c.fillRect(x, hh * 0.47 + r * s, s, s);
+      }
+  }
+  if (shipLooks.name) {
+    c.globalAlpha = 1;
+    c.font = `bold ${Math.round(hh * 0.16)}px system-ui, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineWidth = hh * 0.025;
+    c.strokeStyle = 'rgba(0,0,0,0.7)';
+    c.fillStyle = '#ffffff';
+    c.strokeText(shipLooks.name, w * 0.5, hh * 0.68);
+    c.fillText(shipLooks.name, w * 0.5, hh * 0.68);
+  }
+  g.drawImage(lookCanvas, -len / 2, -h / 2, len, h);
+}
+
+function star(c: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5 - Math.PI / 2;
+    const rr = i % 2 ? r * 0.45 : r;
+    c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  c.closePath();
+  c.fill();
 }
 
 /** Draw a ship with its middle at (x, y). `scale` 1 makes a ship about 100 pixels long. */
@@ -893,7 +1025,7 @@ function drawComet(g: CanvasRenderingContext2D, t: number): void {
 export function drawShip(g: CanvasRenderingContext2D, kind: ShipKind, x: number, y: number, scale: number, pose: ShipPose): void {
   const painted = PAINTED[kind.side][kind.index];
   const img = painted && paintingOf(kind);
-  const draw = img ? (gg: CanvasRenderingContext2D, pp: ShipPose) => paintedShip(gg, painted, img, pp, kind.index * 3) : DRAWERS[kind.side][kind.index];
+  const draw = img ? (gg: CanvasRenderingContext2D, pp: ShipPose) => paintedShip(gg, painted, img, pp, kind.index * 3, kind.side === 'trader') : DRAWERS[kind.side][kind.index];
   if (!draw) return;
   g.save();
   g.translate(x, y);

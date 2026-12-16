@@ -1,4 +1,5 @@
 /** The bounty board (docs/plans/trader-flight/PLAN.md, F.6): this week's three wanted pirates and where each was last seen. */
+import { BestShip } from './Hangar';
 import { bountyBoard, caughtThisWeek, type Bounties } from '../../../shared/trader/bounty';
 import { PIRATE_TIERS } from '../../../shared/trader/config';
 import { coordText, type Galaxy } from '../../../shared/trader/galaxy';
@@ -21,6 +22,7 @@ export function BountyBoard({ galaxy, seed, day, bounties, showXY, onShowMap }: 
   return (
     <section className="stb-board st-panel" aria-label="Bounty board">
       <h3 className="stb-board__title">📜 Wanted this week: {left ? `${left} pirate${left === 1 ? '' : 's'} still out there` : 'all caught! 🎉'}</h3>
+      <BestShip type="fighter" />
       <p className="st-soft">Fly to where a pirate was last seen (or near it) to meet them. Beat them for a big bounty. A new board every week.</p>
       <div className="stb-posters">
         {board.map((p) => {
