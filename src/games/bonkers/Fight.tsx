@@ -8,6 +8,7 @@ import { useSound } from '../../sound';
 import { playBq, type BqCue } from './sfx';
 import { useEnterGoes } from './keys';
 import { HeroFigure } from './Shop';
+import { heroGlow } from './Screens';
 import { Pic, bossArt, chestArt, monsterArt, trainerArt, zoneBigArt } from './art';
 import { ALL_BOSSES } from '../../../shared/bonkers/season';
 import { CLASS_INFO, QUIRKS, WANDERS, trainerFor, zoneById, type MonsterInfo } from '../../../shared/bonkers/content';
@@ -201,7 +202,9 @@ export function Fight({ backend, progress, start, onDone }: {
   const bg = zonePic
     ? `center bottom / cover no-repeat url(${zonePic})`
     : zone ? `linear-gradient(${zone.sky[0]}, ${zone.sky[1]} 62%, ${zone.ground} 62%)` : undefined;
-  const heroPic = <HeroFigure cls={cls} look={hero.look} level={adv.start.level} hat={progress.hat} pet={progress.pet} />;
+  const heroPic = <HeroFigure cls={cls} look={hero.look} level={adv.start.level} hat={progress.hat} pet={progress.pet} glow={heroGlow(progress)} />;
+  // C5: the hero's victory dance, played on the victory screen.
+  const dancingPic = <HeroFigure cls={cls} look={hero.look} level={adv.start.level} hat={progress.hat} pet={progress.pet} glow={heroGlow(progress)} dance={progress.dance} />;
 
   // A fight just ended: say how it went before the next one (or the trainer, or the end).
   if (pause?.kind === 'ended') {
@@ -223,7 +226,7 @@ export function Fight({ backend, progress, start, onDone }: {
         </div>
         <p className="bq-victory__banner">VICTORY!</p>
         <div className="bq-victory__scene" aria-hidden="true">
-          <span className="bq-fighter__body bq-victory__hero">{heroPic}</span>
+          <span className="bq-fighter__body bq-victory__hero">{dancingPic}</span>
           <span className="bq-fighter__body bq-victory__foe"><Pic src={look.art} emoji={look.emoji} /></span>
         </div>
         <div className="bq-panel bq-center">

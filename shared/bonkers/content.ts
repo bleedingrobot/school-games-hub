@@ -250,7 +250,7 @@ export const INNKEEPER = { name: 'Granny Jetpack', emoji: '👵🏼' };
  * Banana Peel) and full chests, so about 5 a day: the first hat on day 1, a golden crown after a few weeks. Bought for
  * keeps (through New Season too); one hat and one pet worn at a time. Looks only: nothing here changes a fight.
  */
-export type ShopKind = 'hat' | 'pet';
+export type ShopKind = 'hat' | 'pet' | 'dance';
 export interface ShopItem {
   id: string;
   kind: ShopKind;
@@ -275,7 +275,47 @@ export const SHOP: ShopItem[] = [
   { id: 'pet-flying-toast', kind: 'pet', name: 'Flying Toast', emoji: '🍞', price: 25 },
   { id: 'pet-jelly-slime', kind: 'pet', name: 'Jelly Slime', emoji: '🟢', price: 35 },
   { id: 'pet-baby-dragon', kind: 'pet', name: 'Baby Dragon', emoji: '🐉', price: 50 },
+  // C5 (docs/plans/bonkers-content/PLAN.md, 17 Dec 2026 NZ): round 2, and victory dances played after every win.
+  { id: 'hat-traffic-cone', kind: 'hat', name: 'Traffic Cone', emoji: '🚧', price: 18 },
+  { id: 'hat-teapot', kind: 'hat', name: 'Teapot Helmet', emoji: '🫖', price: 22 },
+  { id: 'hat-pineapple', kind: 'hat', name: 'Pineapple Hat', emoji: '🍍', price: 28 },
+  { id: 'hat-pirate', kind: 'hat', name: 'Pirate Hat', emoji: '🏴‍☠️', price: 35 },
+  { id: 'hat-astronaut', kind: 'hat', name: 'Space Helmet', emoji: '🧑‍🚀', price: 45 },
+  { id: 'hat-cake', kind: 'hat', name: 'Birthday Cake Hat', emoji: '🎂', price: 55 },
+  { id: 'pet-snail', kind: 'pet', name: 'Racing Snail', emoji: '🐌', price: 12 },
+  { id: 'pet-penguin', kind: 'pet', name: 'Tiny Penguin', emoji: '🐧', price: 30 },
+  { id: 'pet-kiwi', kind: 'pet', name: 'Kiwi in a Scarf', emoji: '🥝', price: 40 },
+  { id: 'pet-robot', kind: 'pet', name: 'Toaster Robot', emoji: '🤖', price: 60 },
+  { id: 'dance-chicken', kind: 'dance', name: 'Chicken Dance', emoji: '🐔', price: 15 },
+  { id: 'dance-worm', kind: 'dance', name: 'The Worm', emoji: '🪱', price: 20 },
+  { id: 'dance-spin', kind: 'dance', name: 'Tornado Spin', emoji: '🌪️', price: 25 },
+  { id: 'dance-bow', kind: 'dance', name: 'Very Fancy Bow', emoji: '🙇', price: 30 },
 ];
+
+/**
+ * Gear sets (C5): all four slots at the same tier or better makes a set, with a name and a glow on the hero. Index =
+ * the lowest tier worn.
+ */
+export const GEAR_SETS = ['', 'Wobbly Set', 'Silly Set', 'Breakfast Set', 'Bouncy Set', 'Fancy Set', 'Golden Set'] as const;
+export const gearSetName = (gear: Record<Slot, number>): string | null => GEAR_SETS[Math.min(...SLOTS.map((s) => gear[s]))] || null;
+
+/**
+ * Legend ranks past level 10 (C6): the XP bar keeps filling, LEGEND_STARS a rank. After Rainbow it counts up
+ * (Rainbow Legend ×2…). Each rank's cape glows its colour.
+ */
+export const LEGEND_RANKS = [
+  { name: 'Bronze Legend', colour: '#cd7f32' },
+  { name: 'Silver Legend', colour: '#c0c8d8' },
+  { name: 'Gold Legend', colour: '#ffcc33' },
+  { name: 'Diamond Legend', colour: '#7ae8ff' },
+  { name: 'Rainbow Legend', colour: '#ff5ac8' },
+] as const;
+export function legendRank(ranks: number): { name: string; colour: string } | null {
+  if (ranks <= 0) return null;
+  const top = LEGEND_RANKS.length;
+  const r = LEGEND_RANKS[Math.min(ranks, top) - 1];
+  return ranks > top ? { ...r, name: `${r.name} ×${ranks - top + 1}` } : r;
+}
 
 export const shopItem = (id: unknown): ShopItem | undefined => (typeof id === 'string' ? SHOP.find((x) => x.id === id) : undefined);
 

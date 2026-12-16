@@ -1,8 +1,8 @@
 // Smash Quest's rules (docs/BONKERS-PLAN.md): the fight replay, today's quests and adventures waiting, and the rewards.
 // The pace across a season is the sim's job (npm run bonkers:sim), not a test.
 import { describe, expect, it } from 'vitest';
-import { ADVENTURES_A_DAY, GENTLE_ADVENTURES, HEARTS, SURPRISES, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
-import { zoneById } from './content';
+import { ADVENTURES_A_DAY, GENTLE_ADVENTURES, HEARTS, LEGEND_STARS, SURPRISES, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
+import { legendRank, zoneById } from './content';
 import {
   adventuresWaiting, buyItem, chestPiece, wearItem, emptyProgress, heroPower, makeAdventure, parseQuest, questOptions, replay, rewardsFor,
   startHearts, starsToTrainer, type Mark, type Progress,
@@ -169,6 +169,13 @@ describe('Smash Quest rules', () => {
     const lost = rewardsFor(p, r2);
     expect(lost.levelUp).toBeNull();
     expect(lost.progress.stars).toBe(starsToTrainer(1));
+
+    // C6: past level 10 the stars keep counting into Legend ranks; C5: zones with every page filled are counted.
+    const top = hero({ level: 10, stars: LEGEND_STARS - 2 });
+    const legend = rewardsFor(top, { ...r2, stars: 5, trainerMet: false, trainerWon: false });
+    expect(legend.progress).toMatchObject({ legend: 1, stars: 3 });
+    expect(legendRank(6)?.name).toBe('Rainbow Legend ×2');
+    expect(rewardsFor(hero({ book: { 'sock-goblin': 1, 'lint-monster': 1, 'angry-pegs': 1, 'odd-sock-king': 1 } }), r2).progress.zonesDone).toBe(1);
   });
 });
 

@@ -4,7 +4,7 @@
  * reads the clock or a random number of its own: the same inputs always give the same adventure and the same result.
  */
 import {
-  ADVENTURES_A_DAY, BIG_MONSTER_HITS, GENTLE_ADVENTURES, STICKERS_A_BONK, SURPRISES, BOSS_HITS, HEARTS, MAX_LEVEL, MAX_SAVED_ADVENTURES, MONSTER_HITS, POINTS, SPECIAL, STARS, STARS_TO_TRAINER,
+  ADVENTURES_A_DAY, BIG_MONSTER_HITS, GENTLE_ADVENTURES, LEGEND_STARS, STICKERS_A_BONK, SURPRISES, BOSS_HITS, HEARTS, MAX_LEVEL, MAX_SAVED_ADVENTURES, MONSTER_HITS, POINTS, SPECIAL, STARS, STARS_TO_TRAINER,
   STICKERS_A_WIN, TRAINER_HEARTS, TOUGH, MONSTER_SWINGS, WRONG_HEARTS, TRAINER_HITS, AUTO_BONKS, AUTO_SHARE, BOOSTS, basePower, expectedGear, FIGHTS,
   QUESTIONS_AN_ADVENTURE,
 } from './config';
@@ -25,6 +25,8 @@ export interface Stats {
   quests: number;
   trainers: number;
   rights: number;
+  /** C2: Mystery Door sneak peeks taken (missing on older saves). */
+  peeks?: number;
 }
 
 export interface Progress {
@@ -49,6 +51,11 @@ export interface Progress {
   book?: Record<string, number>;
   /** The last day (NZ) this pupil had the class boss fight (B.3): one a Friday. */
   bossDay?: string;
+  /** C5: the victory dance worn (a 'dance' shop item), and C6: Legend ranks earned past level 10. */
+  dance?: string | null;
+  legend?: number;
+  /** C5: zones whose every Monster Book page is filled (for the Zone Explorer achievement and trophy). */
+  zonesDone?: number;
   /** C3: golden monsters smashed, by id (kept apart from `book` so the Monster Book count stays one a kind). */
   goldBook?: Record<string, number>;
   /** Century Chest Double Turns Day: the NZ day the extra adventure was started, and its seed (it earns no hub points). */
@@ -581,13 +588,22 @@ export function rewardsFor(before: Progress, r: Replay): Rewards {
     p.stars = Math.min(p.stars, Math.max(0, starsToTrainer(p.level) - 1));
     p.stats.trainers += 1;
     levelUp = p.level;
+  } else if (p.level >= MAX_LEVEL) {
+    // C6: past level 10 the bar keeps filling, a Legend rank every LEGEND_STARS.
+    const total = p.stars + r.stars;
+    p.legend = (p.legend ?? 0) + Math.floor(total / LEGEND_STARS);
+    p.stars = total % LEGEND_STARS;
   } else {
-    p.stars = p.level >= MAX_LEVEL ? 0 : Math.min(need, p.stars + r.stars);
+    p.stars = Math.min(need, p.stars + r.stars);
   }
   // The Monster Book: every monster smashed this adventure gets a tick.
   const book = { ...(before.book ?? {}) };
   for (const f of fights) if (f.outcome === 'won' && !f.foe.id.startsWith('boss-')) book[f.foe.id] = (book[f.foe.id] ?? 0) + 1;
   p.book = book;
+  p.zonesDone = ZONES.filter((z) => [...z.monsters, z.big].every((m) => (book[m.id] ?? 0) > 0)).length;
+  // C2: an adventure in a zone not opened yet came through Granny's Mystery Door.
+  const zoneOf = fights[0] && ZONES.find((z) => [...z.monsters, z.big].some((m) => m.id === fights[0].foe.id));
+  if (zoneOf && zoneOf.opens > before.level) p.stats.peeks = (p.stats.peeks ?? 0) + 1;
   const golds = fights.filter((f) => f.outcome === 'won' && f.foe.golden);
   if (golds.length) {
     const goldBook = { ...(before.goldBook ?? {}) };
