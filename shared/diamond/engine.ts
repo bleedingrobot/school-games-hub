@@ -10,8 +10,9 @@
 import {
   DIAMOND_COINS, DIAMOND_SLIPS, EXTRA_TIME_SECONDS, FALL_DISTANCE, FIELD_H, FIELD_W, GEMS, LAST_LEVEL, LUCKY_CHARM,
   PIVOT, REEL_SPEED, ROCKS, SHOOT_SPEED, SLIP_AT, STARTER, STAR_TWO_SECONDS, STRONG_WINCH, SWING_RANGE, SWING_SPEED,
-  TICKS_PER_SECOND, CLAW_R, gemOf, isBed, isCavern, levelSpec, questionCap, type BoostId, type GemId, type Weight,
+  TICKS_PER_SECOND, CLAW_R, LOW_GRAVITY, gemOf, isAsteroid, isBed, isCavern, levelSpec, questionCap, type BoostId, type GemId, type Weight,
 } from './config';
+import { STAR_HEART_WOBBLES, spaceGoalMet, spaceRule, type Found } from './space';
 import { MEGALODON_CRACKS, bedGoalMet, fossilRule, type Dug } from './fossils';
 import { SHINY_WRIGGLE, TIER_RULES, ULTRA_WRIGGLES, goalMet as cavernGoalMet, monsterCoins, type Caught } from './caverns';
 import { direction, makeField, makeStarterField, shownAt, thingAt, type Thing } from './field';
@@ -31,6 +32,8 @@ export interface Slip {
   monster?: Caught;
   /** The fossil that cracked (Fossil Dig): its bone id. */
   fossil?: string;
+  /** The space find that wobbled loose (Asteroid Mine): its id. */
+  space?: string;
   tick: number;
   /** How far out the claw was when it slipped. */
   length: number;
@@ -67,6 +70,10 @@ export interface Shot {
   fossil?: string;
   /** The Fossil Brush saved this one's first crack. */
   brushed?: boolean;
+  /** The space find it brought up (Asteroid Mine): its id. */
+  space?: string;
+  /** The Tractor Beam saved this one's first wobble. */
+  beamed?: boolean;
 }
 
 export interface LevelState {
@@ -96,6 +103,8 @@ export interface LevelState {
   carryingMonster: Caught | null;
   /** The fossil the claw is carrying up (Fossil Dig): its bone id. */
   carryingFossil: string | null;
+  /** The space find the claw is carrying up (Asteroid Mine): its id. */
+  carryingSpace: string | null;
   weight: Weight;
   /** Lengths at which the current catch will slip, highest first. */
   slipsDue: number[];
@@ -106,10 +115,13 @@ export interface LevelState {
   blasterLeft: boolean;
   netLeft: boolean;
   brushLeft: boolean;
+  beamLeft: boolean;
   /** Monsters brought up (Monster Dig). */
   monsters: Caught[];
   /** Fossils brought up (Fossil Dig). */
   fossils: Dug[];
+  /** Space finds brought up (Asteroid Mine). */
+  space: Found[];
   banked: number;
   coins: number;
   passTick: number | null;
@@ -138,6 +150,8 @@ export interface LevelResult {
   monsters: Caught[];
   /** Fossils brought up (Fossil Dig; empty on other levels). Missing in results from before the Fossil Dig. */
   fossils?: Dug[];
+  /** Space finds brought up (Asteroid Mine; empty on other levels). Missing in results from before the Asteroid Mine. */
+  space?: Found[];
   diamond: boolean;
   /** Hold on! questions used, and how many were held. */
   questions: number;
@@ -166,8 +180,8 @@ export function startLevel(level: number, seed: number, boosts: readonly BoostId
     buried: new Set(things.map((t) => t.id)),
     tick: 0, endTick: seconds * TICKS_PER_SECOND, phase: 'swing',
     swing: 0, swingDir: 1, starterSwing: isStarter, degree: 0, length: 0,
-    grabbed: null, carrying: null, carryingMonster: null, carryingFossil: null, weight: 'empty', slipsDue: [], catchNo: 0, slotsUsed: 0, waitingSlot: null,
-    blasterLeft: boosts.includes('rockBlaster'), netLeft: boosts.includes('monsterNet'), brushLeft: boosts.includes('fossilBrush'), monsters: [], fossils: [], banked: 0, coins: 0, passTick: null, leftAtPass: 0, caught: {}, freeBoost: null,
+    grabbed: null, carrying: null, carryingMonster: null, carryingFossil: null, carryingSpace: null, weight: 'empty', slipsDue: [], catchNo: 0, slotsUsed: 0, waitingSlot: null,
+    blasterLeft: boosts.includes('rockBlaster'), netLeft: boosts.includes('monsterNet'), brushLeft: boosts.includes('fossilBrush'), beamLeft: boosts.includes('tractorBeam'), monsters: [], fossils: [], space: [], banked: 0, coins: 0, passTick: null, leftAtPass: 0, caught: {}, freeBoost: null,
     shots: [], slips: [],
   };
 }
@@ -177,7 +191,8 @@ export const clawDegree = (s: LevelState) => (s.swing - (s.swing % 10)) / 10;
 
 /** Has the level's goal been met (the target; on the last level the Heart Diamond; in a cavern or bed its own goal)? */
 function goalMet(s: LevelState): boolean {
-  const { cavern, bed } = levelSpec(s.level);
+  const { cavern, bed, asteroid } = levelSpec(s.level);
+  if (asteroid) return spaceGoalMet(asteroid.goal, s.space);
   if (cavern) return cavernGoalMet(cavern.goal, s.monsters);
   if (bed) return bedGoalMet(bed.goal, s.fossils);
   return s.level === LAST_LEVEL ? (s.caught.heartDiamond ?? 0) > 0 : s.banked >= levelSpec(s.level).target;
@@ -192,7 +207,9 @@ function swingOn(s: LevelState) {
 
 function reelSpeed(s: LevelState): number {
   const base = REEL_SPEED[s.weight];
-  return has(s, 'strongWinch') && s.weight !== 'empty' && s.weight !== 'light' ? base * STRONG_WINCH : base;
+  const winched = has(s, 'strongWinch') && s.weight !== 'empty' && s.weight !== 'light' ? base * STRONG_WINCH : base;
+  // Low gravity on the asteroids: everything reels up faster.
+  return isAsteroid(s.level) ? winched * LOW_GRAVITY : winched;
 }
 
 function tip(s: LevelState) {
@@ -262,6 +279,23 @@ function grab(s: LevelState, t: Thing) {
     }
     return;
   }
+  if (t.kind === 'space' && t.space) {
+    const f = t.space;
+    const rule = spaceRule(f);
+    s.carrying = null;
+    s.carryingSpace = f.id;
+    shot.space = f.id;
+    s.weight = rule.weight;
+    if (f.deep) s.slipsDue = STAR_HEART_WOBBLES.map(([lo, hi]) => s.length * rng.between(lo, hi));
+    else if (rng.fraction() < (has(s, 'luckyCharm') ? rule.wobble * LUCKY_CHARM : rule.wobble)) s.slipsDue = [s.length * rng.between(SLIP_AT[0], SLIP_AT[1])];
+    // The Tractor Beam holds the first wobble of the go.
+    if (s.slipsDue.length && s.beamLeft) {
+      s.beamLeft = false;
+      s.slipsDue.shift();
+      shot.beamed = true;
+    }
+    return;
+  }
   const gem = t.kind === 'crab' ? t.crab!.gem : t.gem;
   s.carrying = gem ?? null;
   shot.gem = gem;
@@ -286,6 +320,11 @@ function bank(s: LevelState) {
     if ('coins' in p) { s.coins += p.coins; shot.coins = p.coins; }
     else if ('seconds' in p) s.endTick += p.seconds * TICKS_PER_SECOND;
     else if (!s.freeBoost) s.freeBoost = p.boost;
+  } else if (s.carryingSpace && t?.space) {
+    s.space.push({ id: s.carryingSpace });
+    const coins = spaceRule(t.space).coins;
+    s.coins += coins;
+    shot.coins = coins;
   } else if (s.carryingFossil && t?.fossil) {
     s.fossils.push({ bone: s.carryingFossil });
     const coins = fossilRule(t.fossil).coins;
@@ -311,6 +350,7 @@ function bank(s: LevelState) {
   s.carrying = null;
   s.carryingMonster = null;
   s.carryingFossil = null;
+  s.carryingSpace = null;
   s.weight = 'empty';
   s.length = 0;
   s.phase = 'swing';
@@ -379,11 +419,12 @@ export function step(s: LevelState, press: 'drop' | 'finish' | null = null): voi
 
 /** The server's mark for the question the level is waiting on. Right: the claw holds on. Wrong: the gem falls back into the rock. */
 export function answer(s: LevelState, correct: boolean): void {
-  if (s.phase !== 'question' || s.waitingSlot === null || !s.grabbed || !(s.carrying || s.carryingMonster || s.carryingFossil)) return;
+  if (s.phase !== 'question' || s.waitingSlot === null || !s.grabbed || !(s.carrying || s.carryingMonster || s.carryingFossil || s.carryingSpace)) return;
   const slip: Slip = { slot: s.waitingSlot, catchNo: s.catchNo - 1, tick: s.tick, length: s.length, held: correct };
   if (s.carrying) slip.gem = s.carrying;
   if (s.carryingMonster) slip.monster = s.carryingMonster;
   if (s.carryingFossil) slip.fossil = s.carryingFossil;
+  if (s.carryingSpace) slip.space = s.carryingSpace;
   s.slips.push(slip);
   s.waitingSlot = null;
   s.phase = 'reel';
@@ -408,6 +449,8 @@ export function answer(s: LevelState, correct: boolean): void {
   let fallen: Thing;
   if (t.kind === 'monster') fallen = { id: t.id, kind: 'monster', monster: t.monster, x, y, r: t.r };
   else if (t.kind === 'fossil') fallen = { id: t.id, kind: 'fossil', fossil: t.fossil, x, y, r: t.r };
+  // A wobbling space find floats back down and stays put there (no more drifting).
+  else if (t.kind === 'space') fallen = { id: t.id, kind: 'space', space: t.space, x, y, r: t.r };
   else {
     fallen = { id: t.id, kind: 'gem', gem: s.carrying!, x, y, r: t.kind === 'crab' ? gemOf(s.carrying!).r : t.r };
     if (t.value !== undefined) fallen.value = t.value;
@@ -419,13 +462,14 @@ export function answer(s: LevelState, correct: boolean): void {
   s.carrying = null;
   s.carryingMonster = null;
   s.carryingFossil = null;
+  s.carryingSpace = null;
   s.weight = 'empty';
   s.slipsDue = [];
 }
 
 function clashes(s: LevelState, me: Thing, x: number, y: number): boolean {
   for (const o of s.things) {
-    if (o.id === me.id || !s.buried.has(o.id) || o.crab) continue;
+    if (o.id === me.id || !s.buried.has(o.id) || o.crab || o.move) continue;
     const ddx = o.x - x;
     const ddy = o.y - y;
     const need = o.r + me.r;
@@ -443,14 +487,15 @@ export function levelResult(s: LevelState): LevelResult {
     stars = 1;
     if (s.leftAtPass >= STAR_TWO_SECONDS * TICKS_PER_SECOND) {
       stars = 2;
-      // A cavern's third star: every monster in it caught; a bed's: every fossil dug up. Other levels: every kind of gem.
+      // A cavern's third star: every monster in it caught; a bed's: every fossil dug up; an asteroid's: every space find.
+      // Other levels: every kind of gem.
       const allUp = (kind: Thing['kind']) => s.things.every((t) => t.kind !== kind || !s.buried.has(t.id));
-      if (isCavern(level.level) ? allUp('monster') : isBed(level.level) ? allUp('fossil') : levelKinds(level.level).every((k) => (s.caught[k] ?? 0) > 0)) stars = 3;
+      if (isAsteroid(level.level) ? allUp('space') : isCavern(level.level) ? allUp('monster') : isBed(level.level) ? allUp('fossil') : levelKinds(level.level).every((k) => (s.caught[k] ?? 0) > 0)) stars = 3;
     }
   }
   return {
     level: s.level, seed: s.seed, banked: s.banked, coins: s.coins, passed, stars,
-    ticksLeft: Math.max(0, s.endTick - s.tick), caught: { ...s.caught }, monsters: [...s.monsters], fossils: [...s.fossils], diamond: (s.caught.heartDiamond ?? 0) > 0,
+    ticksLeft: Math.max(0, s.endTick - s.tick), caught: { ...s.caught }, monsters: [...s.monsters], fossils: [...s.fossils], space: [...s.space], diamond: (s.caught.heartDiamond ?? 0) > 0,
     questions: s.slips.length, held: s.slips.filter((x) => x.held).length, slips: s.slips, shots: s.shots,
     freeBoost: s.freeBoost, endTick: s.tick,
   };

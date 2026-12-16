@@ -68,7 +68,7 @@ export function ClawLooks({
             {isSpecial && <span className="dd-chip dd-chip--gold">Special this week</span>}
           </p>
           {it.earnedBy && !owned ? (
-            <p className="dd-item__how">{it.earnedBy === 'diamond_monster_kinds' ? `Win it by catching ${it.needs} different monsters in the Monster Dig.` : it.earnedBy === 'diamond_fossil_skeletons' ? `Win it by finishing ${it.needs} skeletons in the Fossil Museum.` : HOW_TO_WIN[it.earnedBy]}</p>
+            <p className="dd-item__how">{it.earnedBy === 'diamond_monster_kinds' ? `Win it by catching ${it.needs} different monsters in the Monster Dig.` : it.earnedBy === 'diamond_fossil_skeletons' ? `Win it by finishing ${it.needs} skeletons in the Fossil Museum.` : it.earnedBy === 'diamond_space_kinds' ? `Win it by finding ${it.needs} kinds of space find for the Star Chart.` : HOW_TO_WIN[it.earnedBy]}</p>
           ) : owned ? (
             <p className="dd-item__how">{wearing ? 'You’re wearing it.' : 'Yours.'}</p>
           ) : (
