@@ -21,7 +21,7 @@ import { LINES, next, type LineKey } from './voiceLines';
 const lineOf = (key: string): string | null => (key in LINES ? next(key as LineKey) : null);
 
 const MECH_ABOUT: Record<ClashMechanic, (w: (typeof MAP_WORDS)['park']) => string> = {
-  items: () => 'Power-ups! Run over one, then drop a bomb to switch it on.',
+  items: () => 'Power-ups! Run over one, then tap it to switch it on.',
   golden: () => 'Golden tiles! Each one counts 3.',
   portal: (w) => `${w.portal}s! Step in one to pop out of the other.`,
   goo: (w) => `${w.goo}! It slows you down.`,
@@ -129,16 +129,21 @@ export function ClashScene({ screen, game, link: baseLink, room, clock, sound, s
   }, [deadline, over, screen.startedAt]);
 
   // Sounds and Bella, once per moment.
-  const phase = !r ? 'wait' : t < r.paintFrom ? 'ready' : r.result === null ? (t < r.paintTo ? 'paint' : 'wait') : 'count';
+  // 'ask': power-up time before painting (rounds made since 16 Dec 2026), everyone answering on their own device.
+  const phase = !r ? 'wait' : r.askTo !== undefined && r.result === null && t < r.askTo ? 'ask' : t < r.paintFrom ? 'ready' : r.result === null ? (t < r.paintTo ? 'paint' : 'wait') : 'count';
   const secLeft = r && phase === 'paint' ? Math.ceil((r.paintTo - t) / 1000) : null;
   const readyLeft = r && phase === 'ready' ? Math.ceil((r.paintFrom - t) / 1000) : null;
+  const askLeft = r && phase === 'ask' ? Math.max(1, Math.ceil(((r.askTo as number) - t) / 1000)) : null;
   const moment = useRef('');
   useEffect(() => {
     if (over || !r) return;
     const key = `${r.n}:${phase}`;
     if (moment.current === key) return;
     moment.current = key;
-    if (phase === 'ready') {
+    if (phase === 'ask') {
+      sound.play('start');
+      say(lineOf(r.n === 1 ? 'clashEarnFirst' : 'clashEarn') ?? 'Power-up time! Answer questions on your device.', 300);
+    } else if (phase === 'ready') {
       const fresh = MECHANICS.find((m) => UNLOCK[m] === r.n);
       say((fresh ? lineOf(`clash_${fresh}`) : null) ?? lineOf(r.n === 1 ? 'clashStart' : 'clashReady') ?? 'Get ready to paint!', 200);
     } else if (phase === 'paint') {
@@ -156,12 +161,14 @@ export function ClashScene({ screen, game, link: baseLink, room, clock, sound, s
   }, [phase, r, over, say, sound]);
   const lastTick = useRef<number | null>(null);
   useEffect(() => {
-    const n = secLeft ?? readyLeft;
+    const n = secLeft ?? readyLeft ?? (askLeft !== null ? askLeft + 1000 : null);
     if (n === null || n === lastTick.current) return;
     lastTick.current = n;
+    if (askLeft !== null && askLeft <= 3) sound.play('tick');
+    if (askLeft === 10) say(lineOf('clashEarnHurry') ?? 'Ten seconds to earn paint bombs!');
     if (n <= 5 && n > 0) sound.play(n <= 3 ? 'tickLast' : 'tick');
     if (secLeft === 10) say(lineOf('clashTen') ?? 'Ten seconds left!');
-  }, [secLeft, readyLeft, sound, say]);
+  }, [secLeft, readyLeft, askLeft, sound, say]);
 
   // Bombs, grabs, power-ups: splats and pops (from the screen's events, once each).
   const seenSeq = useRef<number | null>(null);
@@ -230,6 +237,13 @@ export function ClashScene({ screen, game, link: baseLink, room, clock, sound, s
           </div>
         </aside>
       </div>
+      {!over && phase === 'ask' && askLeft !== null && (
+        <div className="cc-ask" role="status" key={`ask${r?.n}`}>
+          <p>⚡ Power-up time!</p>
+          <div className="cc-ask__n" key={askLeft}>{askLeft}</div>
+          <p>Answer questions on your device. Each right answer earns a paint bomb (up to 3).</p>
+        </div>
+      )}
       {!over && readyLeft !== null && <div className="cc-count" key={`r${readyLeft}`}>{readyLeft > 3 ? 'Get ready…' : readyLeft}</div>}
       {!over && secLeft !== null && secLeft <= 5 && <div className="cc-count cc-count--low cc-count--small" key={`s${secLeft}`}>{secLeft}</div>}
       {!over && phase === 'count' && r?.result && <Reveal game={game} n={r.n} score={r.result.score} winners={r.result.winners} />}

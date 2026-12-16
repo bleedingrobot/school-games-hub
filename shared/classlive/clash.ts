@@ -1,8 +1,11 @@
 /**
  * Colour Clash (docs/CLASH-PLAN.md): the rules, pure functions only. The class splits into 2 to 4 colour teams; pupils
  * run their avatars about the board (a unit square cut into GRID × GRID tiles) and every tile they cross takes their
- * team's colour. A right answer drops a paint bomb: a splat of their colour round where they stand. Short rounds, the
- * board wiped each time; the team with the most tiles wins the round, the most round wins wins the game.
+ * team's colour. Paint bombs splat their colour round where they stand. Before each round there is a short power-up
+ * time: everyone answers their own questions and each right answer earns one paint bomb (at most MAX_BOMBS). During
+ * painting there are no questions: a tap uses a bomb, or switches on a held floor power-up. (James, 16 Dec 2026 NZ: there
+ * was no time to answer while the game moved.) Short rounds, the board wiped each time; the team with the most tiles
+ * wins the round, the most round wins wins the game.
  *
  * Painting is decided in the database: a pupil's device saves its spot through classlive_clash_paint() (which moves
  * them with classlive_move and paints the tiles on the line from their last saved spot, as `lineTiles` here). Bombs are
@@ -35,7 +38,7 @@ export type ClashPower = (typeof POWERS)[number];
 export const POWER_WORDS: Record<ClashPower, { name: string; emoji: string; how: string }> = {
   brush: { name: 'Big Brush', emoji: '🖌️', how: 'Your trail is 3 tiles wide for 10 seconds.' },
   speed: { name: 'Speed Shoes', emoji: '👟', how: 'Run faster for 10 seconds.' },
-  mega: { name: 'Mega Bomb', emoji: '💥', how: 'This bomb is huge.' },
+  mega: { name: 'Mega Bomb', emoji: '💥', how: 'A huge splat where you stand.' },
   cross: { name: 'Rainbow Cross', emoji: '✚', how: 'Paints your whole row and column.' },
 };
 
@@ -68,7 +71,15 @@ export const PAINT_DEFAULT_S = 60;
 export const paintSeconds = (v: unknown): number => ((PAINT_S as readonly number[]).includes(v as number) ? (v as number) : PAINT_DEFAULT_S);
 export const TEAM_COUNTS = [2, 3, 4] as const;
 export const teamCount = (v: unknown): 2 | 3 | 4 => ((TEAM_COUNTS as readonly number[]).includes(v as number) ? (v as 2 | 3 | 4) : 4);
-export const ANSWER_GAP_MS = 1500;
+export const ANSWER_GAP_MS = 1200;
+/** Bombs a pupil can earn in one round's power-up time; unused ones don't carry to the next round. */
+export const MAX_BOMBS = 3;
+/** The power-up time before each round, in seconds: the teacher picks (20 recommended). */
+export const ASK_CHOICES = [15, 20, 30] as const;
+export const ASK_S = 20;
+export const askSecondsOf = (v: unknown): number => ((ASK_CHOICES as readonly number[]).includes(v as number) ? (v as number) : ASK_S);
+/** Least time between two taps (so a double tap doesn't use two bombs). */
+export const USE_GAP_MS = 600;
 /** Power-ups that last (Big Brush, Speed Shoes). */
 export const POWER_MS = 10_000;
 /** Bomb radius in tiles: bigger on a streak of right answers. */
@@ -84,6 +95,8 @@ export interface ClashRound {
   n: number;
   /** Times in ms since the session started. Painting is open from paintFrom to paintTo. */
   startAt: number;
+  /** The end of the power-up time (questions); missing in games made before 16 Dec 2026. Then READY_MS, then paintFrom. */
+  askTo?: number;
   paintFrom: number;
   paintTo: number;
   countEnd: number;
@@ -119,6 +132,11 @@ export interface ClashMine {
   speedTo: number | null;
   /** Bomb tiles painted (part of `painted`). */
   bombTiles: number;
+  /** Paint bombs earned this round and not used yet; and earned this round (at most MAX_BOMBS). */
+  charges: number;
+  earned: number;
+  /** When they last tapped a bomb or power-up (session time). */
+  usedAt: number;
   /** Bumped when the server moves them (each round's start), so their device snaps to `spot`. */
   placed: number;
   spot: Spot;
@@ -131,6 +149,8 @@ export interface ClashGame {
   w?: number;
   teams: 2 | 3 | 4;
   paintS: number;
+  /** The power-up time before each round (ms); missing in games made before 16 Dec 2026. */
+  askMs?: number;
   /** Epoch ms of the start, for the database's paint window. Null in the lobby. */
   zeroMs: number | null;
   round: ClashRound | null;
@@ -352,17 +372,18 @@ export function makeRound(g: ClashGame, n: number, startAt: number, random: () =
     const count = Math.max(2, Math.min(many(8), Math.round((players / 5) * w)));
     for (let i = 0; i < count; i++) items.push({ id: g.nextItem++, power: pick(POWERS, random), by: null, ...openSpot(random, hole, w) });
   }
-  const paintFrom = startAt + READY_MS;
+  const askMs = g.askMs ?? 0;
+  const paintFrom = startAt + askMs + READY_MS;
   const paintTo = paintFrom + g.paintS * 1000;
   return {
     ...(w !== 1 ? { w } : {}),
-    n, startAt, paintFrom, paintTo, countEnd: paintTo + COUNT_MS, storms, ice, teleports, roller, roller2, hole,
+    n, startAt, ...(askMs ? { askTo: startAt + askMs } : {}), paintFrom, paintTo, countEnd: paintTo + COUNT_MS, storms, ice, teleports, roller, roller2, hole,
     golden: [...new Set(golden)].filter((i) => !(hole && inFountain(i, w))), items, result: null,
   };
 }
 
-export function newClash(map: ClashMap, teams: 2 | 3 | 4, paintS: number = PAINT_DEFAULT_S, w: number = CLASH_W): ClashGame {
-  return { kind: 'clash', map, w, teams, paintS: paintSeconds(paintS), zeroMs: null, round: null, wins: [0, 0, 0, 0, 0], totals: [0, 0, 0, 0, 0], history: [], mine: {}, nextItem: 1 };
+export function newClash(map: ClashMap, teams: 2 | 3 | 4, paintS: number = PAINT_DEFAULT_S, w: number = CLASH_W, askS: number = ASK_S): ClashGame {
+  return { kind: 'clash', map, w, teams, paintS: paintSeconds(paintS), askMs: askSecondsOf(askS) * 1000, zeroMs: null, round: null, wins: [0, 0, 0, 0, 0], totals: [0, 0, 0, 0, 0], history: [], mine: {}, nextItem: 1 };
 }
 
 /** A new pupil joins the smallest team (the lowest-numbered of the smallest). */
@@ -377,7 +398,7 @@ export function teamFor(g: ClashGame): Team {
 export function freshMine(team: Team, w = 1): ClashMine {
   return {
     team, painted: 0, bombs: 0, right: 0, wrong: 0, streak: 0, bestStreak: 0, answered: 0, lastAt: -ANSWER_GAP_MS, held: null, grabs: 0, powersUsed: 0,
-    brushTo: null, speedTo: null, bombTiles: 0, placed: 0, spot: { x: w / 2, y: 0.5 },
+    brushTo: null, speedTo: null, bombTiles: 0, charges: 0, earned: 0, usedAt: -USE_GAP_MS, placed: 0, spot: { x: w / 2, y: 0.5 },
   };
 }
 
@@ -389,6 +410,8 @@ export function startSpot(team: Team, teams: number, i: number, w = 1): Spot {
 }
 
 export const painting = (r: ClashRound | null, t: number) => !!r && r.result === null && t >= r.paintFrom && t < r.paintTo;
+/** In the power-up time before painting (games made before 16 Dec 2026 have none: questions during painting). */
+export const asking = (r: Pick<ClashRound, 'startAt' | 'askTo'> & { result: unknown } | null | undefined, t: number) => !!r && r.result === null && r.askTo !== undefined && t >= r.startAt && t < r.askTo;
 export const speedy = (m: ClashMine | undefined, t: number) => !!m && m.speedTo !== null && t < m.speedTo;
 export const brushy = (m: ClashMine | undefined, t: number) => !!m && m.brushTo !== null && t < m.brushTo;
 
@@ -407,6 +430,14 @@ export const needsTiles = (g: ClashGame, t: number) => !!g.round && g.round.resu
 
 export const clashDone = (g: ClashGame, t: number) => !g.round || (g.round.result !== null && t >= g.round.countEnd);
 
+/** A new round: everyone starts with no bombs (unused ones don't carry over). */
+function freshBombs(g: ClashGame) {
+  for (const m of Object.values(g.mine)) {
+    m.charges = 0;
+    m.earned = 0;
+  }
+}
+
 /**
  * Moves the game on to time t: counts the round (from `board`, the database's tiles, and `painted`, tiles painted by
  * each pupil in the whole game), starts the next. When `last` (time is up), no new round starts.
@@ -418,10 +449,17 @@ export function advance(g: ClashGame, t: number, order: string[], board: { tiles
     if (!r) {
       if (last) break;
       g.round = makeRound(g, 1, Math.max(0, t), random, order.length);
+      freshBombs(g);
       events.push({ type: 'clash_round', t, n: 1 });
       continue;
     }
     if (r.result === null) {
+      // The session's time ran out before painting began: that round stops and doesn't count.
+      if (last && r.askTo !== undefined && t < r.paintFrom) {
+        r.result = { score: [0, 0, 0, 0, 0], tiles: [0, 0, 0, 0, 0], winners: [] };
+        r.countEnd = t;
+        continue;
+      }
       if (t < r.paintTo || !board) break;
       const { score, tiles } = scoreTiles(board.tiles, r.golden, r.hole, widthOf(g));
       const top = Math.max(...score.slice(1, g.teams + 1));
@@ -441,6 +479,7 @@ export function advance(g: ClashGame, t: number, order: string[], board: { tiles
       m.speedTo = null;
     }
     g.round = makeRound(g, r.n + 1, startAt, random, order.length);
+    freshBombs(g);
     events.push({ type: 'clash_round', t: startAt, n: r.n + 1 });
   }
   return events;
@@ -461,17 +500,29 @@ export function grab(g: ClashGame, who: string, itemId: unknown, at: Spot | unde
   return { ok: true, events: [{ type: 'clash_grab', t, pupil: who, power: item.power }] };
 }
 
-/** Can this pupil ask for a question now (painting is on)? */
-export const canAsk = (g: ClashGame, who: string, t: number) => !!g.mine[who] && painting(g.round, t);
+/**
+ * Can this pupil ask for a question now? Power-up time (rounds made since 16 Dec 2026): until they have earned
+ * MAX_BOMBS. Older games: while painting.
+ */
+export function canAsk(g: ClashGame, who: string, t: number): boolean {
+  const m = g.mine[who];
+  const r = g.round;
+  if (!m || !r) return false;
+  if (r.askTo === undefined) return painting(r, t);
+  return asking(r, t) && (m.earned ?? 0) < MAX_BOMBS && t >= m.lastAt + ANSWER_GAP_MS;
+}
 
 /**
- * A marked answer. A right one drops a paint bomb at `at` (their saved spot) and switches on a held power-up. Returns
- * the tiles to paint (the server paints them in the database).
+ * A marked answer. Power-up time: a right answer earns one paint bomb (an answer started in time still counts until
+ * painting starts); a wrong one costs nothing; no event, so the big screen never shows who earned what. Games made
+ * before 16 Dec 2026: a right answer drops a paint bomb at `at` (their saved spot) and switches on a held power-up.
+ * Returns the tiles to paint (the server paints them in the database).
  */
 export function answered(g: ClashGame, who: string, right: boolean, at: Spot | undefined, t: number): { ok: true; events: ClashEvent[]; tiles: number[] } | { ok: false; reason: 'too_soon' | 'not_now' } {
   const m = g.mine[who];
   const r = g.round;
-  if (!m || !r || !painting(r, t)) return { ok: false, reason: 'not_now' };
+  if (!m || !r) return { ok: false, reason: 'not_now' };
+  if (r.askTo !== undefined ? t < r.startAt || t >= r.paintFrom || r.result !== null || (m.earned ?? 0) >= MAX_BOMBS : !painting(r, t)) return { ok: false, reason: 'not_now' };
   if (t - m.lastAt < ANSWER_GAP_MS) return { ok: false, reason: 'too_soon' };
   m.lastAt = t;
   m.answered++;
@@ -483,6 +534,11 @@ export function answered(g: ClashGame, who: string, right: boolean, at: Spot | u
   m.right++;
   m.streak++;
   m.bestStreak = Math.max(m.bestStreak, m.streak);
+  if (r.askTo !== undefined) {
+    m.earned = (m.earned ?? 0) + 1;
+    m.charges = (m.charges ?? 0) + 1;
+    return { ok: true, events: [], tiles: [] };
+  }
   const w = widthOf(g);
   const spot = at ?? { x: w / 2, y: 0.5 };
   const power = m.held;
@@ -499,6 +555,44 @@ export function answered(g: ClashGame, who: string, right: boolean, at: Spot | u
   if (power === 'cross') tiles = [...new Set([...tiles, ...crossTiles(spot, w)])];
   if (r.hole) tiles = tiles.filter((i) => !inFountain(i, w));
   m.bombs++;
+  m.bombTiles += tiles.length;
+  events.push({ type: 'clash_bomb', t, pupil: who, team: m.team, x: spot.x, y: spot.y, r: radius, ...(power ? { power } : {}) });
+  return { ok: true, events, tiles };
+}
+
+/**
+ * A tap while painting (rounds made since 16 Dec 2026): `bomb` splats a normal paint bomb where they stand (their saved
+ * spot) and uses one earned bomb; `power` switches on the floor power-up they hold (Big Brush, Speed Shoes, Mega Bomb or
+ * Rainbow Cross; it costs no bomb). Returns the tiles to paint (the server paints them in the database).
+ */
+export function tapPower(g: ClashGame, who: string, what: unknown, at: Spot | undefined, t: number): { ok: true; events: ClashEvent[]; tiles: number[] } | { ok: false; reason: 'not_now' | 'none' | 'wrong' | 'too_soon' } {
+  const m = g.mine[who];
+  const r = g.round;
+  if (!m || !r || r.askTo === undefined || !painting(r, t)) return { ok: false, reason: 'not_now' };
+  if (what !== 'bomb' && what !== 'power') return { ok: false, reason: 'wrong' };
+  if (what === 'bomb' ? (m.charges ?? 0) < 1 : !m.held) return { ok: false, reason: 'none' };
+  if (t < (m.usedAt ?? -USE_GAP_MS) + USE_GAP_MS) return { ok: false, reason: 'too_soon' };
+  m.usedAt = t;
+  const w = widthOf(g);
+  const spot = at ?? m.spot ?? { x: w / 2, y: 0.5 };
+  const events: ClashEvent[] = [];
+  let power: ClashPower | null = null;
+  if (what === 'bomb') m.charges--;
+  else {
+    power = m.held;
+    m.held = null;
+    m.powersUsed++;
+    events.push({ type: 'clash_power', t, pupil: who, power: power as ClashPower });
+    if (power === 'brush') m.brushTo = t + POWER_MS;
+    if (power === 'speed') m.speedTo = t + POWER_MS;
+    // Big Brush and Speed Shoes just switch on.
+    if (power === 'brush' || power === 'speed') return { ok: true, events, tiles: [] };
+  }
+  const radius = bombRadius(0, power === 'mega');
+  let tiles = bombTiles(spot, radius, w);
+  if (power === 'cross') tiles = [...new Set([...tiles, ...crossTiles(spot, w)])];
+  if (r.hole) tiles = tiles.filter((i) => !inFountain(i, w));
+  if (what === 'bomb') m.bombs++;
   m.bombTiles += tiles.length;
   events.push({ type: 'clash_bomb', t, pupil: who, team: m.team, x: spot.x, y: spot.y, r: radius, ...(power ? { power } : {}) });
   return { ok: true, events, tiles };

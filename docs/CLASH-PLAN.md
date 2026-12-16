@@ -16,15 +16,27 @@ James's idea (25 Nov 2026 NZ, from the coordinator's list): kids run over tiles 
 ## Rules (shared/classlive/clash.ts)
 
 - Board: 24 rows; new games are `CLASH_W` (1.6) wide, so 38 columns (idx = row × columns + col; see "Wide map"). Games without `w` stay 24 × 24 square. Teams 1 Red, 2 Blue, 3 Green, 4 Yellow; each starts on its own side, and every round puts everyone back there.
-- Round: ready 3.5 s, paint 45/60/90 s (teacher's pick, default 60), count 7 s (reveal). Golden tiles count 3. Ties share the round. Game: most round wins, then most tiles. A timed game ends after the round that is on when time is up.
-- Bomb radius (tiles): 2.2, 2.9 on a streak of 3, 3.6 on 5, Mega Bomb 5.5. One question every 1.5 s at most; only while painting.
-- Power-ups (grab by running over, one at a time; a held power switches on with your next right answer, with the bomb): Big Brush (trail 3 wide, 10 s), Speed Shoes (10 s), Mega Bomb, Rainbow Cross (paints your row and column).
+- Round: power-up time 15/20/30 s (since 16 Dec 2026), ready 3.5 s, paint 45/60/90 s (teacher's pick, default 60), count 7 s (reveal). Golden tiles count 3. Ties share the round. Game: most round wins, then most tiles. A timed game ends after the round that is on when time is up.
+- Bomb radius (tiles): 2.2 (tapped bombs always); 2.9 on a streak of 3, 3.6 on 5 only in games made before 16 Dec 2026; Mega Bomb 5.5. One question every 1.2 s at most; only in power-up time (older games: while painting).
+- Power-ups (grab by running over, one at a time; a held power switches on with a tap since 16 Dec 2026; before, with your next right answer, with the bomb): Big Brush (trail 3 wide, 10 s), Speed Shoes (10 s), Mega Bomb, Rainbow Cross (paints your row and column).
 - Map mechanics by round: 2 power-ups, 3 golden tiles, 4 portals, 5 goo (slow), 6 slippy paint, 7 rollers, 8 fountain (middle wall, its tiles don't count), then mixes. Movement reuses Four Corners' `stepMove`.
 - Maps: Paint Park, Graffiti Rooftops, Splash Beach, Space Paint Lab (MAP_WORDS).
 
 ## Wide map (27 Nov 2026 NZ)
 
 James asked for the maps to fill the screen, as Ghost Tag does. New games are `CLASH_W` (1.6) wide and 1 high (`w` on the game and its rounds, `w` on `ClashPublic`; older games without it stay square). The paint grid covers the whole wide board: more columns, the same 24 rows, so tiles stay square (`colsOf(w)` = round(24 w) = 38 columns, 912 tiles, tile width `tileW(w)`), and painted percentages count the bigger grid. Everything that places or clamps takes the width: tileOf, tileCentre, lineTiles, bombTiles, crossTiles, inFountain (the fountain is at x = w/2), blankTiles, scoreTiles, openSpot, teleports, startSpot, golden patches, items, the pretend pupils and Clash's own `stepMove` (Four Corners' clamps to 1; the Clash copy clamps to w). A wider board gets about 1.6x the goo and slippy patches, golden patches and power-ups; still two rollers, the x one rolls the full width (`Roller.span`, period x w, same speed). The database follows in migration 20261127164215 (tile idx up to 1151, `classlive_clash_paint` and `classlive_clash_count` read `w` from the game); moves clamp to `classlive_activities.width` (20261127163618). Paintings: map-<map>-wide (docs/clash-art/config.json), the square one cropped until a wide one exists. Big screen: slimmer side panel; iPad landscape: board edge to edge with the bomb and joystick over its bottom corners.
+
+## Bombs earned before each round (16 Dec 2026 NZ)
+
+James: "there is no time to answer the maths questions during the game" (same as Ghost Tag, docs/GHOST-PLAN.md). Now each round starts with **power-up time** (`askTo` on the round; the teacher picks 15, 20 or 30 s on the card, 20 recommended, `askSecondsOf(body.ask)`, `game.askMs`):
+
+- Round timeline: `startAt` → power-up time (`askTo = startAt + askMs`) → `READY_MS` (3.5 s) → painting (`paintFrom`, `paintTo`) → count. `makeRound` puts `askMs` into `paintFrom`, so everything after shifts and **no migration is needed**: the database already reads `game.zeroMs + round.paintFrom..paintTo` from the session (`classlive_clash_paint`), and bombs and counting don't read `startAt`.
+- The pad shows only questions in power-up time (no board, no joystick), the next one coming by itself. Each right answer earns one paint bomb (`charges`), at most `MAX_BOMBS` (3) a round, whatever the ladder level. Wrong answers cost nothing. An answer started in time still counts until painting starts. The slots fill as bombs are earned. Unused bombs don't carry to the next round (reset when the round is made).
+- The big screen shows "Power-up time!" with a countdown (dark panel over the board) and Bella's `clashEarn*` lines. It never shows who earned what (no event for an earned bomb).
+- While painting `canAsk` is false: no questions. A big Bomb button (`play` with `use: 'bomb'`, `tapPower`) splats a normal bomb (radius 2.2, no streak bonus) at the saved spot through the same `classlive_clash_bomb` path as before, and uses one bomb. A held floor power-up (Big Brush, Speed Shoes, Mega Bomb, Rainbow Cross) switches on with its own button (`use: 'power'`) and costs no bomb: Big Brush and Speed Shoes start their 10 s, Mega Bomb splats radius 5.5, Rainbow Cross paints a normal bomb plus the row and column. Laptops: Space or 1 for the bomb, 2 for the power-up. The pad saves its spot before a tap.
+- A session that runs out of time during power-up time (or the ready) stops that round: no winners, not in the history, the game is over at once.
+- Pretend pupils (clashMemory.ts) answer in power-up time and tap bombs and power-ups while painting.
+- Old games in progress (no `askMs`/`askTo`) keep the old way: questions during painting, a right answer drops the bomb.
 
 ## What counts (server checks)
 

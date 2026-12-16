@@ -335,3 +335,43 @@
   .cc-pad--wide .cc-fb { top: 52px; }
 }
 .cc-board--wide .cc-dot { width: calc(2.2% / 1.6); }
+
+/* ---------- bombs earned before each round (16 Dec 2026) ---------- */
+.cc-bomb__left { display: block; font-size: 0.8em; opacity: 0.95; }
+.cc-held--tap { font: inherit; color: #fff; text-align: left; cursor: pointer; touch-action: manipulation; }
+.cc-held--tap:disabled { opacity: 0.6; cursor: default; }
+/* Power-up time on the pad: questions only, no board. */
+.cc-earn { gap: 8px; padding: 8px 12px; justify-content: flex-start; overflow-y: auto; color: #fff; }
+.cc-earn__top { display: flex; width: 100%; max-width: 720px; justify-content: space-between; align-items: center; gap: 8px; font-size: clamp(16px, 2.8vh, 24px); }
+.cc-earn__time { font-size: clamp(22px, 4vh, 36px); font-weight: 900; }
+.cc-earn__role { margin: 0; font-size: clamp(16px, 2.6vh, 22px); text-align: center; }
+.cc-earn__slots { display: flex; gap: 12px; }
+.cc-earn__slot { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; border: 3px dashed rgba(255, 255, 255, 0.4); }
+.cc-earn__slot.is-on { border: 3px solid var(--tc); background: color-mix(in srgb, var(--tc) 55%, #0f172a); box-shadow: 0 0 18px var(--tc); animation: cc-earn-pop 0.4s ease-out; }
+@keyframes cc-earn-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.2); } to { transform: scale(1); } }
+.cc-earn__q.fc-q { position: static; transform: none; width: 100%; max-width: 620px; max-height: none; animation: none; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); }
+.cc-earn__fb { min-height: 56px; }
+/* Big screen: the power-up time panel, dark so it reads over the board. */
+.cc-ask {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  pointer-events: none;
+  display: grid;
+  gap: 1vh;
+  justify-items: center;
+  text-align: center;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.88);
+  border: 3px solid #fde68a;
+  border-radius: 28px;
+  padding: 2vh 3vw;
+  max-width: 70vw;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.cc-ask p { margin: 0; font-size: clamp(18px, 4vh, 44px); font-weight: 800; }
+.cc-ask p:first-child { color: #fde68a; }
+.cc-ask__n { font-size: 22vh; font-weight: 900; line-height: 1; animation: cc-pulse 0.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .cc-earn__slot.is-on, .cc-ask__n { animation: none; } }

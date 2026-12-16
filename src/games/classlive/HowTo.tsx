@@ -159,9 +159,10 @@ export function sheetFor(game: Game): Sheet {
       steps: [
         { icon: '🕹️', text: 'You are on a colour team. Move with the joystick, or the arrow keys.', say: H[0] },
         { icon: '🎨', text: 'Every tile you run over turns your team colour.', say: H[1] },
-        { icon: '💣', text: 'Tap 💣 and answer a question: right splats your colour all around you. You stand still while you answer.', say: H[2] },
-        { icon: '🔥', text: 'Right answers in a row make a bigger splat.', say: H[3] },
-        { icon: '🏆', text: 'When the time is up we count the paint. Most rounds won wins!', say: H[4] },
+        { icon: '⚡', text: 'Before each round, answer questions on your device. Each right answer earns a paint bomb (up to 3).', say: H[2] },
+        { icon: '💣', text: 'While painting, tap 💣 to splat your colour all around you. No questions!', say: H[3] },
+        { icon: '🎁', text: 'Run over a power-up, then tap it to switch it on.', say: H[4] },
+        { icon: '🏆', text: 'When the time is up we count the paint. Most rounds won wins!', say: H[5] },
       ],
     };
   }

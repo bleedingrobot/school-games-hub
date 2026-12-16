@@ -1252,6 +1252,34 @@
   "text": "Get ready, painters!"
  },
  {
+  "slug": "power-up-time-answer-questions-on-your-device-every-right-answer-earns-a-paint-bomb",
+  "text": "Power-up time! Answer questions on your device. Every right answer earns a paint bomb."
+ },
+ {
+  "slug": "first-paint-bombs-answer-on-your-device-to-earn-up-to-three",
+  "text": "First, paint bombs! Answer on your device to earn up to three."
+ },
+ {
+  "slug": "power-up-time-answer-to-earn-paint-bombs",
+  "text": "Power-up time! Answer to earn paint bombs."
+ },
+ {
+  "slug": "earn-your-paint-bombs-before-the-painting-starts",
+  "text": "Earn your paint bombs before the painting starts!"
+ },
+ {
+  "slug": "quick-answer-to-earn-paint-bombs",
+  "text": "Quick, answer to earn paint bombs!"
+ },
+ {
+  "slug": "ten-seconds-to-earn-paint-bombs",
+  "text": "Ten seconds to earn paint bombs!"
+ },
+ {
+  "slug": "nearly-time-to-paint-finish-your-question",
+  "text": "Nearly time to paint! Finish your question."
+ },
+ {
   "slug": "ten-seconds-left-splat-splat-splat",
   "text": "Ten seconds left! Splat, splat, splat!"
  },
@@ -1336,8 +1364,8 @@
   "text": "Yellow! Yellow painted the most!"
  },
  {
-  "slug": "power-ups-have-appeared-run-over-one-then-drop-a-paint-bomb-to-switch-it-on",
-  "text": "Power-ups have appeared! Run over one, then drop a paint bomb to switch it on."
+  "slug": "power-ups-have-appeared-run-over-one-then-tap-it-to-switch-it-on",
+  "text": "Power-ups have appeared! Run over one, then tap it to switch it on."
  },
  {
   "slug": "golden-tiles-each-golden-tile-counts-three-paint-them-last",
@@ -1880,12 +1908,16 @@
   "text": "Every tile you run over turns your team colour."
  },
  {
-  "slug": "tap-the-bomb-and-answer-a-question-get-it-right-to-splat-your-colour-all-around-you-you-stand-still-while-you-answer",
-  "text": "Tap the bomb and answer a question. Get it right to splat your colour all around you! You stand still while you answer."
+  "slug": "before-each-round-answer-questions-on-your-device-every-right-answer-earns-a-paint-bomb-up-to-three",
+  "text": "Before each round, answer questions on your device. Every right answer earns a paint bomb, up to three."
  },
  {
-  "slug": "get-answers-right-in-a-row-for-a-bigger-splat",
-  "text": "Get answers right in a row for a bigger splat."
+  "slug": "while-painting-tap-the-bomb-to-splat-your-colour-all-around-you-there-are-no-questions",
+  "text": "While painting, tap the bomb to splat your colour all around you. There are no questions."
+ },
+ {
+  "slug": "run-over-a-power-up-then-tap-it-to-switch-it-on",
+  "text": "Run over a power-up, then tap it to switch it on."
  },
  {
   "slug": "when-the-time-is-up-we-count-the-paint-the-team-that-wins-the-most-rounds-wins",

@@ -1059,7 +1059,7 @@ function ClashLobbyHead({ map, teams }: { map: ClashMap; teams: number }) {
       <h1 className="cl-lobby__title">Colour Clash</h1>
       <div className="cl-lobby__fact">{CLASH_WORDS[map].name} · {teams} teams</div>
       <div className="fc-lobby-corners" aria-hidden="true">{Array.from({ length: teams }, (_, i) => <i key={i} />)}</div>
-      <p className="cl-lobby__ask">Paint the floor your team's colour. Answer maths to drop paint bombs!</p>
+      <p className="cl-lobby__ask">Paint the floor your team's colour. Answer before each round to earn paint bombs, then tap to splat!</p>
       <button type="button" className="cl-btn fc-guide-btn" onClick={() => setGuide(true)}>⚡ Power-ups and hazards</button>
     </>
   );

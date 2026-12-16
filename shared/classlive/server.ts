@@ -39,7 +39,7 @@ import {
 } from './thrones';
 import { thronesPlayer, thronesPublic, thronesStep, type ThronesPlayer, type ThronesPublic } from './thronesServer';
 import type { ClashEvent, ClashGame } from './clash';
-import { newClash, CLASH_MAPS, paintSeconds, teamCount } from './clash';
+import { newClash, CLASH_MAPS, askSecondsOf as clashAskSeconds, paintSeconds, teamCount } from './clash';
 import { clashDeadline, clashJoin, clashPlayer, clashPublic, clashStep, clashTick, type ClashPlayer, type ClashPublic } from './clashServer';
 import { BAYS, isShark, newShark, sharkAdvance, sharkJump, sharkQuestionFor, type BayMap } from './shark';
 
@@ -776,7 +776,7 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
     game = newLava(map, lavaRunSeconds(body.run), lavaAskSeconds(body.ask));
   } else if (activity === 'clash') {
     const map = CLASH_MAPS.find((m) => m === body.map) ?? CLASH_MAPS[Math.floor(random() * CLASH_MAPS.length) % CLASH_MAPS.length];
-    game = newClash(map, teamCount(body.teams), paintSeconds(body.paint));
+    game = newClash(map, teamCount(body.teams), paintSeconds(body.paint), undefined, clashAskSeconds(body.ask));
   } else if (activity === 'shark') {
     // Shark Bay (docs/SHARK-PLAN.md): Four Corners' engine with spinning quarters, boats and a shark.
     const bay = BAYS.find((m) => m === body.map) ?? BAYS[Math.floor(random() * BAYS.length) % BAYS.length];
