@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PIRATE_TIERS, RUN_ROCK_DAMAGE, SHIPS } from '../../../../shared/trader/config';
 import type { Fight } from '../../../../shared/trader/fight';
-import { BREAK_MS, WARN_MS, WARN_MS_SLOW, bossPhase, hitPirate, type ChasePlan, type DogfightPlan, type LiveReport, type Volley } from '../../../../shared/trader/flight';
+import { BREAK_MS, WARN_MS, WARN_MS_SLOW, armadaShip, bossPhase, hitPirate, phantomShows, type ChasePlan, type DogfightPlan, type LiveReport, type Volley } from '../../../../shared/trader/flight';
 import { Fx } from '../art/fx';
 import { TAU, clamp, lerp, rgba } from '../art/util';
 import { Floaters, Juice, LaneShip, LOOK_MS, REDUCED_SCROLL, REDUCED_SIZE, attachSteering, drawLanes, drawSky, laneX, makeGeo, makeStars, nearLane, runScene, sayer } from './engine';
@@ -235,7 +235,8 @@ export function Dogfight(props: DogfightProps) {
       const aimLane = nearLane(ship.pos);
       const x = laneX(geo, ship.pos);
       const y0 = geo.shipY - shipLen() * 0.5;
-      const hit = nearLane(pirPos) === aimLane;
+      // The Phantom (A.3): shots go straight through it while it has faded out.
+      const hit = nearLane(pirPos) === aimLane && phantomShows(plan, t);
       const ty = hit ? pirateY() + pirateLen() * 0.3 : -30;
       const dur = Math.abs(y0 - ty) / BOLT_PX_PER_S;
       fx.bolt(x, y0, hit ? pirateX() : x, ty, '#7dd3fc', 4, dur);
@@ -529,7 +530,10 @@ export function Dogfight(props: DogfightProps) {
           const art = plan.boss ? `rustbeard-${phase}` : undefined;
           if (ended !== 'won') {
             const grab = ended === 'time' ? Math.min(1, endClock / 900) : 0;
+            const faded = !phantomShows(plan, t);
+            if (plan.hidden) g.globalAlpha = faded ? 0.15 + 0.08 * Math.sin(clock * 9) : 1;
             drawPirateTop(g, tier, x, y + grab * geo.laneW * 0.5, pirateLen() * (1 + grab * 0.15), clock, pirateFlash, art);
+            g.globalAlpha = 1;
             if (state.pirateShield > 0 || (plan.boss && phase === 1)) {
               g.save();
               g.strokeStyle = plan.boss && phase === 1 ? `rgba(103,232,249,${0.55 + 0.25 * Math.sin(clock * 5)})` : `rgba(192,132,252,${0.2 + 0.5 * clamp(state.pirateShield / pirateShieldMax, 0, 1)})`;
@@ -643,6 +647,35 @@ export function Dogfight(props: DogfightProps) {
 
     /** A volley's warning glow and its shot. `left` is the ms until it hits; `up` fires up the screen (the chase). */
     function drawVolley(g: CanvasRenderingContext2D, v: Volley, left: number, srcX: number, srcY: number, ty: number, up: boolean): void {
+      // Minefield Mo's mines (A.3) drift slowly down their lane, so they show twice as early.
+      if (v.mine) {
+        const span = warnMs * 2;
+        if (left > span || left < -120) return;
+        const mx = laneX(geo, v.lane);
+        const my = lerp(srcY, ty, clamp(1 - left / span, 0, 1));
+        const mr = geo.laneW * 0.18;
+        g.save();
+        g.fillStyle = '#475569';
+        g.strokeStyle = `rgba(248,113,113,${0.6 + 0.4 * Math.sin(clock * 10)})`;
+        g.lineWidth = 3;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * TAU + clock;
+          g.beginPath();
+          g.moveTo(mx + Math.cos(a) * mr, my + Math.sin(a) * mr);
+          g.lineTo(mx + Math.cos(a) * mr * 1.5, my + Math.sin(a) * mr * 1.5);
+          g.stroke();
+        }
+        g.beginPath();
+        g.arc(mx, my, mr, 0, TAU);
+        g.fill();
+        g.stroke();
+        g.fillStyle = `rgba(248,113,113,${0.5 + 0.5 * Math.sin(clock * 10)})`;
+        g.beginPath();
+        g.arc(mx, my, mr * 0.35, 0, TAU);
+        g.fill();
+        g.restore();
+        return;
+      }
       if (left > warnMs || left < -120) return;
       const x = laneX(geo, v.lane);
       const colour = v.raider ? '#fb923c' : COLOURS[v.kind];
@@ -729,7 +762,7 @@ export function Dogfight(props: DogfightProps) {
       if (p0.shieldMax > 0) drawMeter(g, 8, 42, mw, 24, shield / p0.shieldMax, '#38bdf8', `Shield ${Math.ceil(shield)}`);
       if (mode === 'fight') {
         const x = w - mw - 8;
-        drawMeter(g, x, 14, mw, 24, state.pirateHull / pirateHullMax, '#ef4444', `${p0.pirateName} ${Math.ceil(state.pirateHull)}`);
+        drawMeter(g, x, 14, mw, 24, state.pirateHull / pirateHullMax, '#ef4444', plan.armada ? `${p0.pirateName}: ship ${armadaShip(state.pirateHull)} of 3` : `${p0.pirateName} ${Math.ceil(state.pirateHull)}`);
         if (pirateShieldMax > 1 || state.pirateShield > 0) drawMeter(g, x, 42, mw, 24, state.pirateShield / pirateShieldMax, '#c084fc', `Shield ${Math.ceil(state.pirateShield)}`);
       }
     }

@@ -32,8 +32,8 @@ import { useAsk } from './Ask';
 import { CaptainFace, CaptainPicker } from './Captain';
 import { StoryBook, useStoryOnce } from '../../kit';
 import { OPENING, questClips, questStoryPart } from './stories';
-import { DealPanel, FightPanel, JunkPanel, SummaryPanel } from './Encounter';
-import { fightPower, laserPower, shieldPower as shieldPowerOf } from '../../../shared/trader/fight';
+import { DealPanel, FightPanel, JunkPanel, PatrolPanel, SummaryPanel } from './Encounter';
+import { fightPower, laserPower, pirateBounty, pirateMaxHull, shieldPower as shieldPowerOf } from '../../../shared/trader/fight';
 import { hasShipyard, holdsOf, tankOf, usedHolds } from '../../../shared/trader/state';
 import { allPrices, borrowSure, fightAdvice, loanNotNeeded, nextUpgrade, starterTrade, tradeIdeas, tripSummary, upgradeGain } from './coach/advice';
 import { BoltFace, CoachBar, lightUp } from './coach/CoachBar';
@@ -59,7 +59,7 @@ import { clueNow, witnessLine, doableHere, leftBehind, nextStop, pirateHere, que
 import { BossBanner, RaceMoment, type RaceMomentKind } from './QuestFx';
 import { ACE_SET, FIFTEEN, FIRST_SET, FLOAT_JUMP, HERO_SET, NIBS_PARTS, jobIndex, openQuestOf, openQuestView, QUESTS, questById } from '../../../shared/trader/quests';
 import { UNLIMITED_LABEL } from '../../../shared/unlimited';
-import { COACH_NAME, PIRATE_NAMES } from './text';
+import { COACH_NAME, pirateName } from './text';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import './trader.css';
@@ -672,7 +672,6 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       return;
     }
     const next = r.value.fight.fight;
-    const tier = r.value.fight.tier;
     const v = view.current;
     const cur = game.t;
     if (next.log.includes('PERFECT BLOCK!') && soundOn) playSound('badge');
@@ -682,7 +681,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       const weak = move === 'charge' && ((question !== null && answered?.right !== true) || (question === null && (before.fight.bank?.[0] ?? 100) < 100));
       if (move === 'charge') {
         await v.shoot('you', { weak });
-        v.setHull('pirate', next.pirateHull / PIRATE_TIERS[tier].hull);
+        v.setHull('pirate', next.pirateHull / pirateMaxHull(next));
       }
       if (next.outcome === 'won') await v.explode('pirate');
       else if (next.outcome === 'fled') await v.flee();
@@ -708,6 +707,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     const lines = [...next.log];
     const wanted = wantedById(before.fight.wanted);
     if (next.outcome === 'won' && wanted) lines.push(`🎯 You caught ${wanted.name}! Wanted bounty: ${cr(PIRATE_TIERS[tier].bounty * WANTED_BOUNTY_MULT)}.`);
+    else if (next.outcome === 'won' && next.style === 'armada') lines.push(`⚓ The whole armada is beaten! Bounty for all three ships: ${cr(pirateBounty(next))}.`);
     else if (next.outcome === 'won') lines.push(`You earned a bounty of ${cr(PIRATE_TIERS[tier].bounty)}.`);
     if (next.outcome === 'robbed') lines.push('Some of your cargo is gone, but you still have your ship and your credits.');
     if (next.outcome === 'destroyed') lines.push('You lost your cargo and your ship, but you kept your credits. A free Flea is waiting for you.');
@@ -741,6 +741,39 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       boughtAt: r.ok && offer?.sells && t ? noteHold(m.boughtAt, before, r.value.game.t.cargo, { [offer.good]: offer.price }, t.location) : m.boughtAt,
     }));
     setNote(r.ok ? (take ? 'Deal done!' : '') : r.message);
+    setBusy(false);
+    lock.current = false;
+  }
+
+  /** A Star navy patrol (A.3): run for it (a question helps) or pay the fine. */
+  async function patrol(run: boolean) {
+    if (!loaded || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    let reply: MoveReply | null = null;
+    const finish = (r: ApiResult<MoveReply>) => {
+      settle(r);
+      if (!r.ok) setNote(r.message);
+      return r.ok ? r.value : null;
+    };
+    const question = run ? nextQuestion() : null;
+    if (question) {
+      const outcome = await ask(question, 'Full speed!', 'A right answer gives your engines a big boost.', async (value, ms) => {
+        const r = await flush([{ type: 'patrol', run: true, ask: { slot: question.slot, value, ms } }]);
+        const v = finish(r);
+        if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
+        reply = v;
+        const a = v.answers[0];
+        return { right: a?.right === true, answer: a?.answer ?? 0 };
+      });
+      if (outcome === 'skipped') reply = finish(await flush([{ type: 'patrol', run: true }]));
+    } else reply = finish(await flush([{ type: 'patrol', run }]));
+    const done = reply as MoveReply | null;
+    if (done) {
+      const c = done.customs;
+      if (done.patrol?.escaped) setPhase({ k: 'after', title: 'You outran the Star navy! 💨', lines: ['The patrol ship falls behind. Your cargo is safe, this time.'] });
+      else setPhase({ k: 'after', tip: 'customs', title: run ? 'Caught by the Star navy! 🚓' : 'Fine paid 🛃', lines: [c ? `They took ${c.taken} banned goods. Fine: ${cr(c.fine)}.` : '', 'Check what a planet bans on the star chart before you buy.'].filter(Boolean) });
+    }
     setBusy(false);
     lock.current = false;
   }
@@ -832,7 +865,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   // shows only once. It stays until closed or until the moment passes. On the planet they wait for First Flight's bubble.
   const moment: TipMoment = {
     // Vex's quest fights (gentle) skip the pirate tip: it says they take cargo, which they don't. The fight says so itself.
-    pending: phase.k === 'planet' && pending && !(pending.kind === 'fight' && pending.fight.gentle) ? (pending.kind === 'deal' ? 'deal' : pending.kind) : null,
+    pending: phase.k === 'planet' && pending && !(pending.kind === 'fight' && pending.fight.gentle) ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind) : null,
     armed: t ? (pending?.kind === 'fight' ? fightPower(t, pending.fight) : laserPower(t)) > 0 : false,
     after: phase.k === 'after' ? phase.tip ?? null : null,
     planet: phase.k === 'planet' && !pending && !flight,
@@ -1021,6 +1054,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 />
               </div>
             ))}
+            {phase.k === 'planet' && pending?.kind === 'patrol' && <PatrolPanel banned={pending.banned} t={t} busy={panelBusy} maths={settings.maths} onRun={() => void patrol(true)} onPay={() => void patrol(false)} />}
             {phase.k === 'planet' && pending?.kind === 'deal' && <DealPanel key={`${t.jumpNo}`} offer={pending.offer} here={t} busy={panelBusy} level={level} hideVerdict={coach.deals >= 3 || level === 'some'} onAccept={() => void deal(true)} onDecline={() => void deal(false)} />}
             {phase.k === 'planet' && pending?.kind === 'fight' && pending.quest !== undefined && openQuest?.steps[pending.quest]?.tier === 2 && <BossBanner still={lessMotion} />}
             {phase.k === 'planet' && pending?.kind === 'fight' && charging && <div className="st-warp" role="status">⚡ Charging the lasers…</div>}
@@ -1039,7 +1073,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                   chase={(boosted) => chasePlan(pending.fight.seed, t.ship, pending.tier, boosted)}
                   reducedMotion={lessMotion}
                   sound={soundOn}
-                  pirateName={pending.fight.boss === 'rustbeard' ? 'Rust-Beard' : wantedById(pending.fight.wanted)?.name ?? PIRATE_NAMES[pending.tier]}
+                  pirateName={pending.fight.boss === 'rustbeard' ? 'Rust-Beard' : wantedById(pending.fight.wanted)?.name ?? pirateName(pending.tier, pending.fight.style)}
                   askCharge={fightPower(t, pending.fight) > 0 ? topUp : null}
                   askBoost={boost}
                   onDone={(report) => void liveDone(report)}
@@ -1063,7 +1097,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
           {helpOpen && (
             <HelpPanel
               step={showFlight && flight ? { say: `First Flight, step ${flight.n}: ${flight.say}`, target: flight.target } : phase.k === 'planet' && !pending ? step : null}
-              screen={phase.k === 'planet' ? (pending ? (pending.kind === 'deal' ? 'deal' : pending.kind) : tab) : 'other'}
+              screen={phase.k === 'planet' ? (pending ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind) : tab) : 'other'}
               jumpsPerDay={loaded.settings.jumpsPerDay}
               tips={tipsAgain}
               level={level}

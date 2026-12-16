@@ -57,6 +57,10 @@ export const SHIP_BLURBS = [
 
 export const PIRATE_NAMES = ['Scrappy pirates', 'Pirate raiders', 'The Pirate Captain'];
 
+/** The rare pirates' names (A.3), else the tier's. */
+export const pirateName = (tier: number, style?: string): string =>
+  style === 'armada' ? 'A pirate armada' : style === 'mines' ? 'Mine-layer pirates' : style === 'phantom' ? 'A phantom ship' : PIRATE_NAMES[tier];
+
 /** The Gear-shop specials' stand-in icons (until each is painted, art/gearArt.ts). */
 export const SPECIAL_ICONS: Record<string, string> = { missile: '🚀', emp: '💥', decoy: '🎈', capacitor: '🔋' };
 

@@ -15,6 +15,10 @@ export const FEATS = {
   crew_full: 'Most crew on board at once',
   pets: 'Ship pets found',
   wanted: 'Wanted pirates caught',
+  minefields: 'Minefield pirates beaten (Minefield Mo and his kind)',
+  phantoms: 'Phantom ships beaten',
+  armadas: 'Pirate armadas beaten',
+  patrols_escaped: 'Star navy patrols outrun',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 
