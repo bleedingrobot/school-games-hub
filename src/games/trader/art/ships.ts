@@ -784,7 +784,8 @@ function captain(g: CanvasRenderingContext2D, p: ShipPose): void {
 
 const DRAWERS = {
   // Fleet and Frontier ships (A.1) borrow a drawn ship until their paintings are in: Dragonfly, Stag Beetle, Moth, Queen Ant.
-  trader: [flea, gnat, firefly, bumblebee, beetle, termite, flea, termite, firefly, beetle],
+  // The Glim Skimmer (B.5) borrows the Firefly too.
+  trader: [flea, gnat, firefly, bumblebee, beetle, termite, flea, termite, firefly, beetle, firefly],
   pirate: [scrappy, raider, captain],
 };
 

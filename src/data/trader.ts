@@ -126,6 +126,12 @@ export interface MoveReply {
   rift?: Outcome['rift'];
   glim?: true;
   convoy?: Outcome['convoy'];
+  /** B.5: alien parts picked up, alien tech built or used, new codex entries, the alien ship captured. */
+  parts?: number[];
+  built?: Outcome['built'];
+  alienTech?: Outcome['alienTech'];
+  codex?: string[];
+  captured?: true;
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */

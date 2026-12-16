@@ -11,6 +11,7 @@ import { covePlanet, nebulaPlanets } from './frontier';
 import { krakenPlanets } from './bosses';
 import { distance, startPlanet, type Galaxy } from './galaxy';
 import type { MarketLine } from './market';
+import type { AlienTechId } from './alientech';
 import { seededRandom } from '../maths/serverQuestions';
 import { ownedShips, type Trader } from './state';
 
@@ -43,6 +44,11 @@ export interface Invasion {
   glim?: true;
   claimed?: string[];
   convoy?: { ships: number; to: number };
+  /** B.5: alien parts held (units of each ALIEN_PARTS), alien tech built, the Sonic cannon, and codex entries seen. */
+  parts?: number[];
+  tech?: AlienTechId[];
+  sonic?: true;
+  codex?: string[];
   /** The invasion news so far, newest last (at most NEWS_KEPT). */
   news?: InvasionNews[];
 }

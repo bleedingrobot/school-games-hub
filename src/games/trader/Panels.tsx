@@ -419,7 +419,7 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
           <TypeKey />
           <ul className="st-ships" data-coach="ship-list">
             {SHIPS.map((s, i) => {
-              if (i === t.ship) return null;
+              if (i === t.ship || s.alien) return null;
               const stored = (t.hangar ?? []).some((h) => h.ship === i);
               if (stored) return null;
               const cost = s.price - tradeInValue(t);
