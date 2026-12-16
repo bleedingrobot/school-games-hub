@@ -6,7 +6,7 @@ https://claude.ai/artifact/3rsrBWCTUHaQKFB5kVsMfc: James voted **Yes to all 41 i
 live without stopping (standing rule, 23 Nov). Kept separate from the Star Trader alien invasion: these aliens are
 friendly monsters to catch and help. No invasion.*
 
-**Status:** AW.1-AW.6 LIVE (#1322, #1324, #1327, #1329, #1330, #1332). AW.7 in PR: comet visitor of the day (`shared/monsters/world/comet.ts`: `cometToday(day)` picks a region and an uncommon/rare alien from the NZ date, level = region top + 2; a `comet` thing "Comet crater" in each of the six regions; battle report field `comet` = the day; doesn't count towards the day's battles; win or catch sets flag `comet:<day>` (kept, their count is the comet achievement), a win pays 10 Star bits; server checks the day is today or the save's day, the foe is exactly `cometFoe`, once a day) and space weather (`meteor` crystal+gravity and rares ×1.5, `moons` rares ×2, `storm` plasma+void, `calm`) in `weather.ts`. Next: AW.8.
+**Status:** AW.1-AW.7 LIVE (#1322, #1324, #1327, #1329, #1330, #1332, #1333; comet = `world/comet.ts`, space weather in `weather.ts`). AW.8 in PR: six alien puzzle spots in `quests/puzzles.ts` (reusing the Earth puzzle kinds): `jelly-bounce` lanterns in 7s (Wobble Swamp), `mirror-beams` slide (Crystal Canyons), `gravity-flip` slide (Floating Rocks), `spore-count` lock (Glowshroom), `star-join` stones in 6s (Plasma Falls), `moon-phase` pattern lock (Dark Side); 8 Star bits each (puzzle prizes can now be `star` bits; the number door gives 3 Star bits from now). Looks in `puzzleLook.ts` (stand-in scenes until AW.11). Next: AW.9.
 
 Rules today: [MONSTER-PLAN.md](../../MONSTER-PLAN.md), [MONSTERS-QUESTS-PLAN.md](../../MONSTERS-QUESTS-PLAN.md).
 Code: `shared/monsters/` (rules, save check), `src/games/monsters/` (screens), `scripts/monster-maps/` (maps),
@@ -158,8 +158,8 @@ scene, Zib, Star Keeper, 4 trophies, market. Music: ACE-Step tracks for the plan
 | AW.4 | Glowshroom Forest, Plasma Falls, Dark Side + Domes 4-6, Star lantern, Zib battle 2 | LIVE (#1329) |
 | AW.5 | Space giants + bonus areas; Star Keeper + Zib finale + ending (`moons-lit`) | LIVE (#1332) |
 | AW.6 | Star bits, alien market, Star nets, Moon berries, meteor eggs | LIVE (#1330) |
-| AW.7 | Comet visitor of the day + space weather | PR |
-| AW.8 | Six alien puzzle spots | |
+| AW.7 | Comet visitor of the day + space weather | LIVE (#1333) |
+| AW.8 | Six alien puzzle spots | PR |
 | AW.9 | Cosmic forms + stretch questions | |
 | AW.10 | Achievements, trophies, Space Ranger title + suit look, alien board, teacher view + switch | |
 | AW.11 | Paint all art + music via Remote Control; swap stand-ins | |
