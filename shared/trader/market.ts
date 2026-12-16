@@ -28,6 +28,7 @@ import {
 } from './config';
 import type { Galaxy, Planet } from './galaxy';
 import { pushedLine } from './schoolMarket';
+import { NOVA_GOODS, eventPricePct, novaOf, novaPayPct } from './events';
 
 export interface MarketLine {
   good: number;
@@ -93,7 +94,18 @@ export function marketFor(galaxy: Galaxy, planetId: number, day: number, push?: 
       if (rule.event > 0 && event === rule.event) stock = Math.floor(stock / EVENT_STOCK_DIVISOR);
       stock = Math.max(0, stock + stockWobble);
     }
-    const line = { good, sell, buy, stock };
+    // This week's galaxy event and a star going nova (A.7).
+    const ev = eventPricePct(galaxy, day, good);
+    const nova = novaOf(galaxy, day);
+    const novaPct = nova.planet === planetId && nova.counting && (NOVA_GOODS as readonly number[]).includes(good) ? novaPayPct(nova.dayOf) : 100;
+    // After the nova the planet is evacuated: its market is empty until the next fortnight.
+    if (nova.planet === planetId && nova.closed) return { good, sell: 0, buy: 0, stock: 0 };
+    const line = ev.sell === 100 && ev.buy === 100 && novaPct === 100 ? { good, sell, buy, stock } : {
+      good,
+      sell: Math.max(1, Math.round((sell * ev.sell * novaPct) / 10_000)),
+      buy: buy > 0 ? Math.max(Math.round((sell * ev.sell * novaPct) / 10_000) + 1, Math.round((buy * ev.buy) / 100)) : 0,
+      stock,
+    };
     return push?.[good] ? pushedLine(line, push[good]) : line;
   });
 }

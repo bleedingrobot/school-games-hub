@@ -10,6 +10,7 @@
 import { turnsToday } from '../unlimited';
 import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
+import { FLARE_SHIELD_PCT, NOVA_GOODS, SIEGE_CRATE_CREDITS, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { pickRelic, type RelicId } from './relics';
 import { CRYSTAL_CREDITS, MINE_DEPTH, ORE_PER_DRILL, ROBOT_ZAP, WRECK_PICKS, WRECK_RANK, WRECK_ROOMS, canMine, wreckMeet, wreckRoom, type WreckLoot } from './salvage';
 import { covePlanet, coveMarket, nebulaFind, nebulaOf, nebulaPlanets, wormholeTwin } from './frontier';
@@ -101,6 +102,8 @@ export interface Game {
   pet?: PetId;
   /** What was bought at the Pirate cove today (A.5), per good, so its stock runs out. Missing: nothing yet. */
   cove?: { day: number; bought: number[] };
+  /** This week's siege (A.7): fights won at it, and whether it is broken. Missing: none this week. */
+  siege?: { week: number; wins: number; broken?: boolean };
   /** Relics found (A.6, relics.ts), in the order found. Missing: none. */
   relics?: RelicId[];
   /** Mines used today (A.6): once a day each. */
@@ -273,6 +276,8 @@ export interface Outcome {
   mine?: { depth: number; right?: boolean; ore?: number; credits?: number; relic?: RelicId; over: boolean };
   /** A relic found in this request (A.6), anywhere. */
   relic?: RelicId;
+  /** A siege fight won (A.7): wins so far this week, and `broken` with the crate when it is broken. */
+  siege?: { wins: number; broken?: boolean; crate?: number };
 }
 
 export type Reply = ({ ok: true } & Outcome) | { ok: false; reason: string };
@@ -411,6 +416,9 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       }
       g.t = done.out.state;
       out.trade = { spent: done.out.spent, earned: done.out.earned, sharp };
+      // Help for a star going nova (A.7): Medicine, Food or Water sold there in the countdown.
+      const nova = novaOf(galaxy, t.day);
+      if (nova.planet === t.location && nova.counting && NOVA_GOODS.some((good) => plan[good] < 0)) bump(g, 'nova_runs');
       recordPushes(g, plan, market);
       return;
     }
@@ -832,7 +840,8 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const worthBefore = netWorth(galaxy, t);
       // On an unlimited day a jump with none left goes through and the count stays at 0. (Star Trader gives no hub points.)
       const extra = settings.unlimited === true && t.jumpsLeft < 1;
-      g.t = must(travel(galaxy, extra ? { ...t, jumpsLeft: 1 } : t, int(action.dest, 0, galaxy.planets.length - 1), pushes));
+      const dest = int(action.dest, 0, galaxy.planets.length - 1);
+      g.t = must(travel(galaxy, extra ? { ...t, jumpsLeft: 1 } : t, dest, pushes));
       g.stats.jumps += 1;
       escortJump(galaxy, g, t.location, out);
       surveyJump(g, out);
@@ -870,6 +879,14 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
         return;
       }
+      // A planet under siege (A.7): pirates blockade it, so landing there means a fight, until this captain breaks it.
+      const siege = siegeOf(galaxy, g.t.day);
+      if (siege.on && siege.planet === g.t.location && !(g.siege?.week === siege.week && g.siege.broken)) {
+        g.pending = { kind: 'fight', tier: 1, fight: eventFight(galaxy, g.t.day, { ...startFight(g.t, 1, `${seed}:${g.t.jumpNo}:siege`), siege: siege.week }) };
+        out.encounter = { kind: 'pirates', tier: 1 };
+        if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
+        return;
+      }
       // A derelict wreck (A.6), from rank 3, more often in a nebula.
       if (rankOf(g) >= WRECK_RANK && wreckMeet(seed, g.t.day, g.t.jumpNo, nebulaOf(galaxy, g.t.location) !== null)) {
         g.pending = { kind: 'wreck', searched: [] };
@@ -879,7 +896,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       // A wanted pirate from the bounty board, near where they were last seen (F.6).
       const wanted = wantedMeet(galaxy, seed, g.t.day, g.t.location, g.t.jumpNo, g.bounties);
       if (wanted) {
-        g.pending = { kind: 'fight', tier: wanted.tier, fight: { ...startFight(g.t, wanted.tier, `${seed}:${g.t.jumpNo}:wanted`), wanted: wanted.id } };
+        g.pending = { kind: 'fight', tier: wanted.tier, fight: eventFight(galaxy, g.t.day, { ...startFight(g.t, wanted.tier, `${seed}:${g.t.jumpNo}:wanted`), wanted: wanted.id }) };
         out.encounter = { kind: 'pirates', tier: wanted.tier };
         if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
         return;
@@ -894,10 +911,13 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         const res = settleCustoms(g.t, e.banned);
         g.t = res.state;
         out.customs = { taken: res.taken, fine: res.fine };
+      } else if (e.kind === 'pirates' && galaxyEvent(galaxy, g.t.day).id === 'holiday') {
+        // A Pirate holiday (A.7): ordinary pirates stay at home.
+        out.encounter = { kind: 'none' };
       } else if (e.kind === 'pirates') {
         const style = rarePirate(galaxy, g, e.tier, seed);
         const tier = style === 'armada' ? 1 : e.tier;
-        g.pending = { kind: 'fight', tier, fight: startFight(g.t, tier, `${seed}:${g.t.jumpNo}`, undefined, style ?? undefined) };
+        g.pending = { kind: 'fight', tier, fight: eventFight(galaxy, g.t.day, startFight(g.t, tier, `${seed}:${g.t.jumpNo}`, undefined, style ?? undefined)) };
       }
       else if (e.kind === 'trader') g.pending = { kind: 'deal', offer: e };
       if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
@@ -985,6 +1005,12 @@ function noteNebula(galaxy: Galaxy, g: Game, seed: string, out: Outcome): void {
 
 /** Queen Cutlass is out there (A.4): Vega's quest done, rank 6 or more, not beaten yet. */
 export const cutlassReady = (galaxy: Galaxy, g: Game): boolean => (g.quests?.finished ?? []).includes('vega') && rankOf(g) >= CUTLASS_RANK && featOf(g, 'cutlass') < 1 && galaxy.planets.length > 0;
+
+/** This week's solar flare (A.7): shields start 20% stronger (the lasers are weakened in fightPower). */
+function eventFight(galaxy: Galaxy, day: number, fight: Fight): Fight {
+  if (galaxyEvent(galaxy, day).id !== 'flare') return fight;
+  return { ...fight, flare: true, shield: Math.round((fight.shield * FLARE_SHIELD_PCT) / 100) };
+}
 
 /** Gives a relic (once), and counts it (A.6). */
 function giveRelic(g: Game, relic: RelicId | null): RelicId | null {
@@ -1111,6 +1137,18 @@ export function applyFight(game: Game, action: FightMove, ask: Ask | undefined, 
     if (!over) return keep(next);
     endFight(g, next, quest);
     const done: Outcome = { game: g, answers, fight: { fight: next, tier, over } };
+    // A siege fight won (A.7): SIEGE_WINS of them break it, and a reward crate comes.
+    if (next.outcome === 'won' && next.siege !== undefined) {
+      const was = g.siege?.week === next.siege ? g.siege : { week: next.siege, wins: 0 };
+      const wins = was.wins + 1;
+      const broken = wins >= SIEGE_WINS;
+      g.siege = { week: next.siege, wins, ...(broken ? { broken: true } : {}) };
+      if (broken && !was.broken) {
+        g.t = { ...g.t, credits: g.t.credits + SIEGE_CRATE_CREDITS };
+        bump(g, 'sieges');
+        done.siege = { wins, broken: true, crate: SIEGE_CRATE_CREDITS };
+      } else done.siege = { wins };
+    }
     noteRank(g, done);
     return { ok: true, ...done };
   } catch (e) {

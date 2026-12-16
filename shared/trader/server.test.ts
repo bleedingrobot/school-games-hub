@@ -10,6 +10,8 @@ import { laserPower } from './fight';
 import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, wormholes } from './frontier';
 import { GOODS } from './config';
 import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
+import { NOVA_COUNT, SIEGE_FROM, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
+import { marketFor } from './market';
 import { buySpecial } from './state';
 import { CREW_BAR_TECH, CREW_JOBS, crewOffers, petForRank, rankOf } from './crew';
 import { bankSize } from './flight';
@@ -180,6 +182,25 @@ describe('the server applying moves', () => {
     const slipped = ok(applyBatch(galaxy, 'cl', hunted, [{ type: 'cloak' }], DEFAULT_SETTINGS, noMark)).game;
     expect([slipped.pending, slipped.feats?.cloaks]).toEqual([null, 1]);
     expect(applyBatch(galaxy, 'cl', { ...slipped, pending: hunted.pending }, [{ type: 'cloak' }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+
+    // Events (A.7). A weekly event for everyone; a nova pays more for Medicine before closing the planet; a siege.
+    expect(new Set(Array.from({ length: 30 }, (_, w) => galaxyEvent(galaxy, w * 7).id)).size).toBeGreaterThan(3);
+    const novaDay = 28;
+    const nova = novaOf(galaxy, novaDay);
+    const usual = marketFor(galaxy, nova.planet, novaDay + 9)[6].sell;
+    expect(usual === 0 || marketFor(galaxy, nova.planet, novaDay)[6].sell > usual * 1.5).toBe(true);
+    expect(marketFor(galaxy, nova.planet, novaDay + NOVA_COUNT).every((l) => l.sell === 0 && l.stock === 0)).toBe(true);
+    const sDay = 7 * 5 + SIEGE_FROM;
+    const siege = siegeOf(galaxy, sDay);
+    let sg: Game = { ...g0, t: { ...g0.t, day: sDay, location: siege.planet === 0 ? 1 : 0, fuel: 99, jumpsLeft: 9 } };
+    sg = ok(applyBatch(galaxy, 's', sg, [{ type: 'jump', dest: siege.planet }], DEFAULT_SETTINGS, noMark)).game;
+    expect(sg.pending?.kind === 'fight' && sg.pending.fight.siege).toBe(siege.week);
+    let won: Reply | null = null;
+    for (let i = 0; i < SIEGE_WINS; i++) {
+      const at: Game = { ...sg, siege: i ? won && won.ok ? won.game.siege : undefined : undefined, pending: { kind: 'fight', tier: 1, fight: { ...startFight(t, 1, `s${i}`), siege: siege.week, pirateHull: 1, pirateShield: 0 } } };
+      won = ok(applyFight({ ...at, t: { ...at.t, weapons: [2] } }, 'charge', undefined, { ...DEFAULT_SETTINGS, maths: false }, noMark));
+    }
+    expect([won && won.ok && won.siege, won && won.ok && won.game.feats?.sieges]).toEqual([{ wins: SIEGE_WINS, broken: true, crate: 1500 }, 1]);
   });
 });
 

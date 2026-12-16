@@ -6,6 +6,7 @@
  * helps (which of x and y to check). (docs/TRADER-PLAN.md, section 5.)
  */
 import { fogged, nebulaOf, nebulas, wormholes } from '../../../shared/trader/frontier';
+import { novaOf, siegeOf } from '../../../shared/trader/events';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { eventLine, newsAbout, type NewsItem } from '../../../shared/trader/news';
 import { pricesAt } from '../../../shared/trader/priceGuide';
@@ -174,6 +175,8 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
   const aim = aimed ? { x: X((px as number) + GRID_HALF), y: GRID_HALF - (py as number) } : null;
   const gx = guide !== null && galaxy.planets[guide] ? X(galaxy.planets[guide].x) : 0;
   const clouds = useMemo(() => nebulas(galaxy), [galaxy]);
+  const nova = novaOf(galaxy, t.day);
+  const siege = siegeOf(galaxy, t.day);
   const worms = useMemo(() => wormholes(galaxy, t.day), [galaxy, t.day]);
   const foggy = (id: number): boolean => !!frontier && fogged(galaxy, id, frontier.visited, t.location);
   const wormOf = (id: number): number | null => worms.find((w) => w.includes(id))?.find((x) => x !== id) ?? null;
@@ -262,6 +265,8 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
                 {quest?.marks.has(p.id) && <span className="st-planet__quest" aria-hidden="true">★</span>}
                 {next && <span className="st-planet__next" aria-hidden="true">Next</span>}
                 {worm !== null && <span className="st-planet__worm" title={`Wormhole to ${galaxy.planets[worm].name}`} aria-hidden="true">🌀</span>}
+                {(nova.counting || nova.closed) && nova.planet === p.id && <span className="st-planet__nova" title={nova.closed ? 'Evacuated: its star went nova' : 'Its star is going nova'} aria-hidden="true">{nova.closed ? '⛔' : '☄️'}</span>}
+                {siege.on && siege.planet === p.id && <span className="st-planet__siege" title="Under siege" aria-hidden="true">🏰</span>}
                 {frontier?.cove === p.id && <span className="st-planet__cove" title="The Pirate cove" aria-hidden="true">🏴‍☠️</span>}
                 <span className="st-planet__name">{p.name}{showXY && <span className="st-planet__xy">{coordText(p)}</span>}</span>
               </button>
