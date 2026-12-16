@@ -88,13 +88,15 @@ export function Shop({ progress, busy, note, onBuy, onWear, onHome }: {
 
 export function MonsterBook({ progress, onHome }: { progress: Progress; onHome: () => void }) {
   const book = progress.book ?? {};
+  const gold = progress.goldBook ?? {};
+  const golds = Object.keys(gold).length;
   const days = useCenturyDays();
   const legend = hasUnlock('bonkers-sticker', days ?? 0);
   const found = BOOK_MONSTERS.filter((m) => (book[m.id] ?? 0) > 0).length;
   return (
     <Screen label="Monster Book" pic={homeArt()} className="bq-book">
       <h1 className="bq-shout">Monster Book</h1>
-      <p className="bq-book__count"><b>{found}</b> of {BOOK_MONSTERS.length} monsters smashed</p>
+      <p className="bq-book__count"><b>{found}</b> of {BOOK_MONSTERS.length} monsters smashed{golds ? <> · ✨ <b>{golds}</b> golden</> : null}</p>
       {ZONES.map((z) => (
         <section key={z.id} className="bq-panel bq-book__zone" aria-label={z.name}>
           <h2 className="bq-book__title">{z.name}</h2>
@@ -102,11 +104,12 @@ export function MonsterBook({ progress, onHome }: { progress: Progress; onHome: 
             {[...z.monsters, z.big].map((m) => {
               const n = book[m.id] ?? 0;
               return (
-                <li key={m.id} className={`bq-page${n ? '' : ' bq-page--unknown'}${m === z.big ? ' bq-page--big' : ''}`}>
+                <li key={m.id} className={`bq-page${n ? '' : ' bq-page--unknown'}${m === z.big ? ' bq-page--big' : ''}${gold[m.id] ? ' bq-page--gold' : ''}`}>
                   <span className="bq-page__pic" aria-hidden="true"><Pic src={monsterArt(m.id)} emoji={m.emoji} /></span>
                   <strong>{n ? m.name : '???'}</strong>
                   <span className="bq-page__n">{n ? `Smashed ×${n}` : m === z.big ? 'The big one' : 'Not met yet'}</span>
                   {n > 0 && <span className="bq-page__line">“{m.ouch}”</span>}
+                  {gold[m.id] > 0 && <span className="bq-page__n">✨ Golden ×{gold[m.id]}</span>}
                 </li>
               );
             })}

@@ -1,7 +1,7 @@
 // Smash Quest's rules (docs/BONKERS-PLAN.md): the fight replay, today's quests and adventures waiting, and the rewards.
 // The pace across a season is the sim's job (npm run bonkers:sim), not a test.
 import { describe, expect, it } from 'vitest';
-import { ADVENTURES_A_DAY, GENTLE_ADVENTURES, HEARTS, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
+import { ADVENTURES_A_DAY, GENTLE_ADVENTURES, HEARTS, SURPRISES, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
 import { zoneById } from './content';
 import {
   adventuresWaiting, buyItem, chestPiece, wearItem, emptyProgress, heroPower, makeAdventure, parseQuest, questOptions, replay, rewardsFor,
@@ -84,6 +84,36 @@ describe('Smash Quest rules', () => {
     expect(soft.blows.slice(0, 6).every((b) => b.hearts >= 1 && b.ended === null)).toBe(true);
     expect(soft.results[0]).toMatchObject({ outcome: 'won' });
     expect(makeAdventure(123, quest, hero()).gentle).toBeUndefined();
+
+    // C3 monster surprises: golden monsters, quirks and wandering events come from their own seed, never the boss or big one.
+    const advs = Array.from({ length: 400 }, (_, i) => makeAdventure(1000 + i, quest, hero()));
+    const foes = advs.flatMap((x) => x.foes);
+    expect(foes.some((f) => f.golden) && foes.some((f) => f.quirk === 'armoured') && advs.some((x) => x.event)).toBe(true);
+    expect(advs.every((x) => !x.event || x.event.after < x.foes.length - 1)).toBe(true);
+    const allRight = (x: ReturnType<typeof makeAdventure>) => replay(x, Array.from({ length: 40 }, () => ({ right: true, special: false })));
+    // A golden monster smashed: 5 stickers and a gold Monster Book page.
+    const goldAdv = advs.find((x) => x.foes[0].golden && !x.foes[0].quirk)!;
+    const goldRun = allRight(goldAdv);
+    if (goldRun.results[0].outcome === 'won') {
+      expect(goldRun.results[0].stickers).toBe(1 + SURPRISES.goldenStickers);
+      expect(rewardsFor(hero(), goldRun).progress.goldBook?.[goldAdv.foes[0].id]).toBe(1);
+    }
+    // Armoured: the first finishing blow only knocks the armour off, with no smash back.
+    const armAdv = advs.find((x) => x.foes[0].quirk === 'armoured')!;
+    const crack = allRight(armAdv).blows.find((b) => b.cracked)!;
+    expect(crack).toMatchObject({ foeHp: 1, hurt: 0, ended: null });
+    // Sleepy: no swing before its first question. Show-off: the first right answer always finishes it.
+    const sleepy = advs.find((x) => x.foes[0].quirk === 'sleepy')!;
+    expect(allRight(sleepy).blows[0].swung).toBe(0);
+    const show = advs.find((x) => x.foes[0].quirk === 'showoff')!;
+    expect(allRight(show).blows[0].ended).toBe('won');
+    // A Thief that wins takes the consolation sticker.
+    const thief = advs.find((x) => x.foes[0].quirk === 'thief' && !x.foes[0].golden)!;
+    expect(replay(thief, [{ right: false, special: false }, { right: false, special: false }]).results[0]).toMatchObject({ outcome: 'bonked', stickers: 0 });
+    // A picnic between fights: 2 more hearts for the next fight.
+    const picnic = advs.find((x) => x.event?.kind === 'picnic' && x.event.after === 0)!;
+    const afterPicnic = replay(picnic, Array.from({ length: allRight(picnic).blows.findIndex((b) => b.ended) + 1 }, () => ({ right: true, special: false })));
+    expect(afterPicnic.maxHearts).toBe(TOUGH.hearts + SURPRISES.picnicHearts);
   });
 
   it('two quests a day, the same all day; adventures wait for missed school days but never more than MAX_SAVED_ADVENTURES', () => {

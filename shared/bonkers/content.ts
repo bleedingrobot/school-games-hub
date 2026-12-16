@@ -244,3 +244,18 @@ export const shopItem = (id: unknown): ShopItem | undefined => (typeof id === 's
 
 /** Every monster the Monster Book has a page for, zone by zone (the big one last). */
 export const BOOK_MONSTERS: MonsterInfo[] = ZONES.flatMap((z) => [...z.monsters, z.big]);
+
+/** Monster quirks (C3, docs/plans/bonkers-content/PLAN.md): they change the fight, never the maths. */
+export const QUIRKS: Record<'sleepy' | 'showoff' | 'armoured' | 'thief', { name: string; emoji: string; does: string }> = {
+  sleepy: { name: 'Sleepy', emoji: '😴', does: 'Too sleepy to swing at you before your first question.' },
+  showoff: { name: 'Show-off', emoji: '💃', does: 'Busy dancing: your first right answer smashes it flat.' },
+  armoured: { name: 'Armoured', emoji: '🛡️', does: 'Your first big smash knocks its armour off. Then smash it again!' },
+  thief: { name: 'Sticker Thief', emoji: '🦹', does: 'Smash it for 2 extra stickers. If it wins, it pinches your sticker!' },
+};
+
+/** Wandering events (C3): one surprise between two fights on about half of adventures. */
+export const WANDERS: Record<'duckling' | 'picnic' | 'chest', { title: string; emoji: string; line: string; gift: string }> = {
+  duckling: { title: 'A lost duckling!', emoji: '🐥', line: 'A tiny duckling is lost. You walk it home to its mum. Quack quack, thank you!', gift: '+2 stars' },
+  picnic: { title: 'Granny’s picnic!', emoji: '🧺', line: 'Granny Jetpack zooms past and drops a picnic. Scones! Jam! Extra hearts!', gift: '+2 hearts next fight' },
+  chest: { title: 'A mystery chest!', emoji: '🎁', line: 'A little chest is sitting by the path. It burps, then spits out stickers.', gift: '+2 stickers' },
+};
