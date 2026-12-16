@@ -1,7 +1,9 @@
 /**
  * Musical Thrones, the pupil's device (docs/THRONES-PLAN.md): a joystick (or arrow keys / WASD) moves their own avatar
  * at once; the spot is saved about every 0.4 s (`link.move`) and the other pupils come back as dots (no names). While the
- * music plays they dance, grab power-ups and (with a held one) answer a question to switch it on. When the music stops
+ * music plays they dance, grab power-ups and switch them on. Games since 16 Dec 2026: before rounds 1, 4, 7... there is
+ * power-up time (questions only; each right answer puts a power-up in their bag, up to 3), and during play a tap switches
+ * one on (no questions during play). Older games: answer a question to switch a held one on. When the music stops
  * the pad flashes STOP and sits the pupil on a throne they run onto. Left standing: the courtyard, three right answers
  * to come back. Never shows anyone else's results, and never the time the music stops.
  *
@@ -11,7 +13,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { AvatarImage } from '../../avatar/AvatarImage';
 import { AVATAR_R, GRAB_R, type MoveState, type Spot } from '../../../shared/classlive/corners';
 import type { PlayerView, RoomView } from '../../../shared/classlive/server';
-import { COURT_RIGHT, HALL_WORDS, hallStart, moveRound, POWER_WORDS, SIT_R, stepThrones, type ThroneRound, type ThronePower } from '../../../shared/classlive/thrones';
+import { asking as earningNow, BAG_MAX, COURT_RIGHT, HALL_WORDS, hallStart, moveRound, POWER_WORDS, SIT_R, stepThrones, type ThroneRound, type ThronePower } from '../../../shared/classlive/thrones';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { useEdgeLink } from './edgeLink';
@@ -150,15 +152,18 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
   }
   if (r && refused.current.n !== r.n) refused.current = { n: r.n, ids: new Set() };
 
-  const phase = !r ? 'ready' : t < r.musicEnd ? 'music' : t < r.scrambleEnd ? 'scramble' : 'show';
+  // 'earn': power-up time (questions only), then a short 'ready' before the music (games since 16 Dec 2026).
+  const phase = !r ? 'ready' : earningNow(r, t) ? 'earn' : t < r.startAt ? 'ready' : t < r.musicEnd ? 'music' : t < r.scrambleEnd ? 'scramble' : 'show';
+  const earnRounds = !!r && r.askTo !== undefined;
+  const bag = mg?.bag ?? [];
   const court = !!mg?.court;
   // The question box (liveQuestion.ts) closes by itself when the
   // game stops, after 90 s, when the server refuses the answer, or when what it was for has gone: a power-up question when
   // the music stops (or the power-up is gone); a courtyard one once they are out.
-  const asked = useLiveQuestion<'court' | 'power'>({
+  const asked = useLiveQuestion<'court' | 'power' | 'earn'>({
     toast,
     live: view.state === 'live',
-    wanted: (p) => !((p === 'power' && (!music || !mg?.held || court)) || (p === 'court' && !court)),
+    wanted: (p) => !((p === 'power' && (!music || !mg?.held || court)) || (p === 'court' && !court) || (p === 'earn' && (court || !r || t >= r.startAt))),
     onClosed: () => setWantPower(false),
   });
   const question = asked.question;
@@ -232,6 +237,9 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
                 if (out.status === 200 && out.me?.game.kind === 'thrones' && out.me.game.held) {
                   const p = POWER_WORDS[out.me.game.held];
                   toast(`${p.emoji} Got a ${p.name}! Press “Switch on” and answer a question while the music plays.`, true);
+                } else if (out.status === 200 && out.me?.game.kind === 'thrones' && out.me.game.bag.length) {
+                  const p = POWER_WORDS[out.me.game.bag[out.me.game.bag.length - 1]];
+                  toast(`${p.emoji} Got a ${p.name}! Tap it while the music plays to switch it on.`, true);
                 }
               }, () => undefined)
               .finally(() => { window.setTimeout(() => { grabbing.current = null; }, 600); });
@@ -293,7 +301,8 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
 
   // A question when one is due: in the courtyard (until 3 right), or a held power-up the pupil chose to switch on.
   const music = phase === 'music';
-  const wantQuestion = view.state === 'live' && !!r && (court ? (mg?.courtRight ?? 0) < COURT_RIGHT : wantPower && !!mg?.held && music && !seated);
+  const earning = phase === 'earn' && !court && bag.length < BAG_MAX;
+  const wantQuestion = view.state === 'live' && !!r && (court ? (mg?.courtRight ?? 0) < COURT_RIGHT : earnRounds ? earning : wantPower && !!mg?.held && music && !seated);
   // Bumped to ask again after an ask that brought no question (a busy server, a dropped connection).
   const [askAgain, setAskAgain] = useState(0);
   useEffect(() => {
@@ -302,14 +311,48 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
     let got = false;
     const go = async () => {
       const out = await link.send({ action: 'ask', room });
-      const b = out.body as { question?: PublicQuestion; purpose?: 'court' | 'power' };
+      const b = out.body as { question?: PublicQuestion; purpose?: 'court' | 'power' | 'earn' };
       if (out.status === 200 && b.question) { got = true; asked.start(b.question, b.purpose ?? null); }
       else if (!court) setWantPower(false);
     };
     void go().catch(() => undefined).finally(() => {
-      window.setTimeout(() => { asking.current = false; if (!got && court) setAskAgain((n) => n + 1); }, got ? 600 : 2000);
+      window.setTimeout(() => { asking.current = false; if (!got && (court || earning)) setAskAgain((n) => n + 1); }, got ? 600 : 2000);
     });
   }, [wantQuestion, question, room, link, court, askAgain]);
+  // A tap on a power-up in the bag (only while the music plays).
+  const tapBusy = useRef(false);
+  const tapPower = async (i: number) => {
+    if (tapBusy.current || room === null) return;
+    const power = bag[i];
+    tapBusy.current = true;
+    try {
+      const out = await link.send({ action: 'play', room, use: i });
+      const b = out.body as { me?: PlayerView; view?: RoomView; error?: string };
+      if (b.me) setMe(b.me);
+      if (b.view) setView(() => b.view as RoomView);
+      if (out.status === 200 && power) { toast(`${POWER_WORDS[power].emoji} ${POWER_WORDS[power].name} is on! ${POWER_WORDS[power].how}`, true); buzz(60); }
+      else toast(b.error ?? 'Try again in a moment.');
+    } catch {
+      toast('We lost the connection. Try again.');
+    } finally {
+      window.setTimeout(() => { tapBusy.current = false; }, 300);
+    }
+  };
+  // Laptops: 1, 2, 3 switch on the power-ups in the bag.
+  const keyRef = useRef<(k: string) => void>(() => undefined);
+  keyRef.current = (k: string) => {
+    const i = ['1', '2', '3'].indexOf(k);
+    if (earnRounds && i >= 0 && i < bag.length && phase === 'music' && !question) void tapPower(i);
+  };
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (!['1', '2', '3'].includes(e.key) || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+      keyRef.current(e.key);
+    };
+    window.addEventListener('keydown', down);
+    return () => window.removeEventListener('keydown', down);
+  }, []);
 
   const onSubmit = async (value: number, ms: number): Promise<MarkedAnswer> => {
     const q = question as PublicQuestion;
@@ -334,7 +377,9 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
     if (next?.view) setView(() => next.view as RoomView);
     asked.close();
     const now = next?.me?.game.kind === 'thrones' ? next.me.game : null;
-    if (now && was?.held && !now.held) toast(`${POWER_WORDS[was.held].emoji} ${POWER_WORDS[was.held].name} is on! ${POWER_WORDS[was.held].how}`, true);
+    const gotNew = now && (now.bag?.length ?? 0) > (was?.bag?.length ?? 0) ? now.bag[now.bag.length - 1] : null;
+    if (gotNew && !now?.court) { toast(`⚡ You earned a ${POWER_WORDS[gotNew].emoji} ${POWER_WORDS[gotNew].name}!${now && now.bag.length >= BAG_MAX ? ` Your bag is full. Get ready to dance!` : ''}`, true); buzz(40); }
+    else if (now && was?.held && !now.held) toast(`${POWER_WORDS[was.held].emoji} ${POWER_WORDS[was.held].name} is on! ${POWER_WORDS[was.held].how}`, true);
     else if (now && now.court && now.courtRight > (was?.courtRight ?? 0)) toast(now.courtRight >= COURT_RIGHT ? '🔓 Free! You come back soon.' : `🔑 ${now.courtRight} of ${COURT_RIGHT}!`, true);
   };
 
@@ -360,6 +405,7 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
         <h1 className="cl-c-title">You're in! Look at the big screen.</h1>
         <div className="fc-pad-me"><AvatarImage avatar={avatar ?? null} size={120} /></div>
         <p className="cl-c-say">Dance round the hall while the music plays. When it stops, run and sit on a throne! There are fewer thrones every round.</p>
+        <p className="cl-c-say">⚡ Before some rounds there is power-up time: answer questions to fill your bag with power-ups, then tap them while the music plays.</p>
         <p className="cl-c-say">Today's hall: <b>{words.name}</b></p>
         <button type="button" className="cl-btn fc-guide-btn" onClick={() => setGuide(true)}>⚡ Power-ups and hazards</button>
         {guide && <ThronesGuide hall={pub.hall} onClose={() => setGuide(false)} />}
@@ -436,10 +482,41 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
             </>
           )}
           {mg.held && <div className="mt-power mt-power--on"><span className="mt-power__pic mt-power__pic--emoji" aria-hidden="true">{POWER_WORDS[mg.held].emoji}</span><span className="mt-power__words"><b>{POWER_WORDS[mg.held].name} ready</b><span>Keep it for the next round.</span></span></div>}
+          {bag.length > 0 && <p className="cl-c-say">🎒 In your bag for later: {bag.map((p) => POWER_WORDS[p].emoji).join(' ')}</p>}
         </div>
         {toastBox}
         {questionBox}
         {flashBox}
+      </div>
+    );
+  }
+
+  if (phase === 'earn' && r) {
+    const left = Math.max(0, Math.ceil(((r.askTo as number) - t) / 1000));
+    return (
+      <div className="cl-c-center mt-earn">
+        <header className="mt-earn__top">
+          <span>Round {roundN}</span>
+          <b>⚡ Power-up time</b>
+          <span className="mt-earn__time" aria-label={`${left} seconds left`}>⏱️ {left}</span>
+        </header>
+        <p className="mt-earn__say">Every right answer puts a power-up in your bag. Tap them while the music plays!</p>
+        <div className="mt-earn__slots" aria-label={`${bag.length} of ${BAG_MAX} power-ups`}>
+          {Array.from({ length: BAG_MAX }, (_, i) => <span key={i} className={`mt-earn__slot ${i < bag.length ? 'is-on' : ''}`}>{i < bag.length ? POWER_WORDS[bag[i]].emoji : ''}</span>)}
+        </div>
+        {question ? (
+          <div className="fc-q mt-earn__q">
+            <QuestionModal
+              key={question.slot}
+              question={{ id: question.slot, parts: question.parts, spoken: question.spoken, prompt: question.prompt, choices: question.choices, choiceLabels: question.choiceLabels, input: question.input, maxLength: question.maxLength }}
+              title="Earn a power-up" note="Right answer: one power-up"
+              spot="Musical Thrones" inline scribble={false} onSubmit={onSubmit} onDone={onDone}
+            />
+          </div>
+        ) : (
+          <p className="cl-c-say">{bag.length >= BAG_MAX ? 'Your bag is full! Get ready to dance.' : 'Next question coming…'}</p>
+        )}
+        {toastBox}
       </div>
     );
   }
@@ -463,7 +540,7 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
         <span className="mt-pad__music">
           {music && <><span aria-hidden="true">🎵</span> Dance! <span className="mt-eq" aria-hidden="true"><i /><i /><i /><i /><i /></span></>}
           {phase === 'scramble' && <b>🪑 SIT!</b>}
-          {(phase === 'show' || phase === 'ready') && <b>Look at the big screen!</b>}
+          {(phase === 'show' || phase === 'ready') && <b>{r && r.askTo !== undefined && t < r.startAt ? `Get ready… ${Math.max(1, Math.ceil((r.startAt - t) / 1000))}` : 'Look at the big screen!'}</b>}
         </span>
         <span>Round {roundN}</span>
       </header>
@@ -475,6 +552,15 @@ export function ThronesPad({ link: baseLink, room, view, me, setMe, setView, clo
             <span>{POWER_WORDS[mg.held].how}</span>
           </span>
           <button type="button" className="cl-btn cl-btn--go" disabled={!music || !!question || seated} onClick={() => setWantPower(true)}>{music ? 'Switch on' : 'Wait…'}</button>
+        </div>
+      )}
+      {earnRounds && bag.length > 0 && (
+        <div className="mt-bag" role="group" aria-label="Your power-ups">
+          {bag.map((p, i) => (
+            <button key={`${i}-${p}`} type="button" className="mt-bag__btn" disabled={!music || seated || !!question} onClick={() => void tapPower(i)} title={`${i + 1} works too`}>
+              <span aria-hidden="true">{POWER_WORDS[p].emoji}</span> {POWER_WORDS[p].name}
+            </button>
+          ))}
         </div>
       )}
       {onChips.length > 0 && <div className="mt-pad__chips">{onChips.map((c) => <span key={c.key} className={`mt-chip ${c.cls ?? ''}`}>{c.text}</span>)}</div>}

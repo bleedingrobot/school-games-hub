@@ -7,7 +7,7 @@ import type { PublicQuestion } from '../maths/serverQuestions';
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
 import type { Busy, ClassLiveServices, PlayerView, RoomRow, RoomView, Session, Step, StepReply } from './server';
 import {
-  answered, bite, boosted, COURT_RIGHT, EAR_MS, freeAt, freshMine, ghostly, grab, podium, questionFor, sit, ANSWER_GAP_MS,
+  answered, bite, boosted, COURT_RIGHT, EAR_MS, freeAt, freshMine, ghostly, grab, podium, questionFor, sit, usePower, ANSWER_GAP_MS,
   type Hall, type ThroneItem, type ThronePower, type ThroneRound, type ThronesGame,
 } from './thrones';
 import type { Spot } from './corners';
@@ -41,6 +41,8 @@ export interface ThronesPlayer {
   /** Back from the courtyard at this session time (all right answers in), or null. */
   freeAt: number | null;
   held: ThronePower | null;
+  /** Power-ups to tap (games since 16 Dec 2026). */
+  bag: ThronePower[];
   boost: boolean;
   ghost: boolean;
   steal: boolean;
@@ -79,7 +81,7 @@ export function thronesPlayer(g: ThronesGame, order: string[], id: string, over:
   const n = r?.n ?? 0;
   return {
     kind: 'thrones', crowns: m.crowns, sat: m.sat, seat: m.seat, court: m.courtIn !== null, courtRight: m.courtRight, freeAt: freeAt(g, m),
-    held: m.held, boost: boosted(m, n), ghost: ghostly(m, n), steal: !!r && m.stealIn === n, shield: !!r && m.shieldIn === n,
+    held: m.held, bag: [...(m.bag ?? [])], boost: boosted(m, n), ghost: ghostly(m, n), steal: !!r && m.stealIn === n, shield: !!r && m.shieldIn === n,
     double: !!r && m.doubleIn === n, seatPower: !!r && m.seatIn === n, earAt: r && m.earIn === n ? r.musicEnd - EAR_MS : null,
     stoodLast: !!r?.standing?.includes(id), danced: !!r?.dancers.includes(id), placed: m.placed, spot: m.spot,
     nextAt: m.lastAt + ANSWER_GAP_MS, place: over ? (podium(g, order).find((x) => x.player === id)?.place ?? null) : null,
@@ -118,6 +120,18 @@ export async function thronesStep(k: ThronesKit, cur: RoomRow, who: string, body
   };
   const reply = (session: Session, startedAt: number | null, extra: Record<string, unknown> = {}) =>
     ok({ room, view: k.roomView(session, startedAt, sv.now()), me: k.playerView(session, who), now: sv.now(), ...extra });
+
+  if (body.action === 'play' && body.use !== undefined) {
+    // A tap needs no spot.
+    const done = await k.mutate(sv, room, (s, t) => {
+      if (s.state !== 'live' || s.game.kind !== 'thrones') return { refuse: no(409, 'This one has finished.', 'over') };
+      const out = usePower(s.game, who, body.use, t);
+      if (!out.ok) return { refuse: no(409, out.reason === 'on' ? "It's already on!" : out.reason === 'none' ? 'That one has gone.' : 'Only while the music plays!', out.reason) };
+      return { reply: null, events: out.events, players: [who] };
+    });
+    if ('refuse' in done) return done.refuse;
+    return reply(done.session, done.row.startedAt);
+  }
 
   if (body.action === 'play') {
     const at = await spotOf();
@@ -170,9 +184,9 @@ export async function thronesStep(k: ThronesKit, cur: RoomRow, who: string, body
   const ms = Math.round(Math.min(typeof body.ms === 'number' && Number.isFinite(body.ms) && body.ms >= 0 ? body.ms : k.maxAnswerMs, k.maxAnswerMs));
   const done = await k.mutate(sv, room, (s, t) => {
     if (s.state !== 'live' || s.game.kind !== 'thrones') return { refuse: no(409, 'This one has finished.', 'over') };
-    const purpose = questionFor(s.game, who, t);
-    if (!purpose) return { refuse: no(409, 'The music has stopped!', 'not_now') };
-    const out = answered(s.game, who, right, purpose, t, typeof body.ms === 'number' ? ms : undefined);
+    const purpose = questionFor(s.game, who, t, true);
+    if (!purpose) return { refuse: no(409, s.game.askMs !== undefined ? 'Power-up time is over!' : 'The music has stopped!', 'not_now') };
+    const out = answered(s.game, who, right, purpose, t, typeof body.ms === 'number' ? ms : undefined, () => sv.random());
     if (!out.ok) return { refuse: no(409, out.reason === 'too_soon' ? 'One at a time!' : 'No question right now.', out.reason) };
     return { reply: purpose, events: out.events, players: [who], claim: { player: who, slot: slot as number, value, right } };
   });

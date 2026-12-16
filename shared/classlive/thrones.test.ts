@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classLiveStep } from './server';
 import { PRETEND_CLASS, PRETEND_TEACHER, pretendClass, pretendClock, rng } from './pretendClass';
-import { advance, APPEAR_GAP, bite, answered, freshMine, hallStart, layThrones, makeRound, newThrones, scatterThrones, sit, stepThrones, THRONES_W, thronesFor, type ThronesGame } from './thrones';
+import { advance, APPEAR_GAP, BAG_MAX, bite, answered, freshMine, hallStart, layThrones, makeRound, newThrones, questionFor, RUN_READY_MS, scatterThrones, sit, stepThrones, THRONES_W, thronesFor, usePower, type ThronesGame } from './thrones';
 
 describe('Musical Thrones', () => {
   it('rules: fewer thrones every round, sitting first, steals and shields, the courtyard, crowns', () => {
@@ -13,6 +13,7 @@ describe('Musical Thrones', () => {
     for (const a of spots) for (const b of spots) if (a !== b) near = Math.min(near, Math.hypot(a.x - b.x, a.y - b.y));
     expect(near).toBeGreaterThan(0.08);
     const g: ThronesGame = newThrones('castle', 1); // the old square hall: these spots are all in 0..1
+    delete g.askMs; // a game from before power-up time (16 Dec 2026): questions during play
     for (const [i, id] of ['a', 'b', 'c'].entries()) g.mine[id] = freshMine(i);
     const order = ['a', 'b', 'c'];
     advance(g, 4000, order, {}, rng(2));
@@ -55,7 +56,7 @@ describe('Musical Thrones', () => {
     sit(g, 'a', th.id, th, r3.musicEnd + 50);
     expect(sit(g, 'c', th.id, th, r3.musicEnd + 100)).toMatchObject({ ok: true, bumped: 'a' });
     expect([th.by, g.mine.a.seat, g.mine.a.crowns, g.mine.c.steals]).toEqual(['c', null, 1, 1]);
-    const g2: ThronesGame = { ...newThrones('ice', 1), mine: { a: freshMine(0), b: freshMine(1) } };
+    const g2: ThronesGame = { ...newThrones('ice', 1), askMs: undefined, mine: { a: freshMine(0), b: freshMine(1) } };
     g2.round = makeRound(g2, 4, 0, rng(1), 2);
     g2.mine.a.shieldIn = 4;
     g2.mine.b.stealIn = 4;
@@ -70,13 +71,14 @@ describe('Musical Thrones', () => {
     expect(bite(g2, 'b', mm.id, mm, g2.round.musicEnd + 40)).toMatchObject({ ok: true });
     expect([g2.round.mimics!.length, g2.mine.b.courtIn, g2.mine.b.eaten, mm.ate]).toEqual([1, 4, 1, ['b']]);
     wideBoard();
+    powerUpTime();
   });
 
 
   it('server: a pretend class of 24 plays a 3 minute game on the clock, the music hides nothing it shouldn\'t, and is paid', async () => {
     const clock = pretendClock();
     const pc = pretendClass({ size: 24, seed: 21, clock, later: clock.later });
-    const room = (await classLiveStep(pc.services, PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'thrones', hall: 'pirate', length: 3 })).body.room as number;
+    const room = (await classLiveStep(pc.services, PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'thrones', hall: 'pirate', length: 3, ask: 15 })).body.room as number;
     await pc.joinAll();
     await classLiveStep(pc.services, PRETEND_TEACHER, { action: 'start', room });
     pc.play(room);
@@ -97,7 +99,7 @@ describe('Musical Thrones', () => {
     expect(counts[counts.length - 1]).toBeLessThan(counts[0]);
     const mines = Object.values(g.mine);
     expect(mines.some((m) => m.sat > 0) && mines.some((m) => m.stood > 0) && mines.some((m) => m.escapes > 0)).toBe(true);
-    expect(mines.some((m) => m.grabs > 0) && mines.some((m) => m.dances > 0)).toBe(true);
+    expect(mines.some((m) => m.grabs > 0) && mines.some((m) => m.dances > 0) && mines.some((m) => m.powersUsed > 0)).toBe(true);
     // Pupils see which thrones are taken, never by whom.
     const look = await classLiveStep(pc.services, pc.ids[0], { action: 'look', room });
     expect(JSON.stringify(look.body.view)).not.toContain(pc.ids[1]);
@@ -107,6 +109,39 @@ describe('Musical Thrones', () => {
     expect(paid.players.every((p) => p.points >= 1 && p.points <= 10 && (p.extra?.thrones_crowns ?? -1) >= 0)).toBe(true);
   });
 });
+
+/** Power-up time before rounds 1, 4, 7 (16 Dec 2026): answers fill the bag, taps switch power-ups on while the music plays. */
+function powerUpTime() {
+  const g: ThronesGame = newThrones('castle', THRONES_W, 15);
+  const order = ['a', 'b', 'c'];
+  order.forEach((id, i) => { g.mine[id] = freshMine(i, THRONES_W); });
+  advance(g, 4000, order, {}, rng(11));
+  const r = g.round!;
+  expect([r.readyAt, r.askTo, r.startAt]).toEqual([4000, 19_000, 19_000 + RUN_READY_MS]);
+  expect(questionFor(g, 'a', 5000)).toBe('earn');
+  for (let i = 0; i < BAG_MAX; i++) answered(g, 'a', true, 'earn', 5000 + i * 2000, undefined, rng(i));
+  answered(g, 'b', false, 'earn', 5000);
+  expect([g.mine.a.bag!.length, g.mine.b.bag!.length, questionFor(g, 'a', 12_000), questionFor(g, 'b', r.askTo!)]).toEqual([BAG_MAX, 0, null, null]);
+  // An answer asked in time still counts until the music starts; none during the music.
+  expect(questionFor(g, 'b', r.askTo! + 100, true)).toBe('earn');
+  expect(questionFor(g, 'b', r.startAt + 100, true)).toBe(null);
+  // A tap only while the music plays; the same power twice in a round is refused.
+  expect(usePower(g, 'a', 0, r.startAt - 1)).toEqual({ ok: false, reason: 'not_now' });
+  const first = g.mine.a.bag![0];
+  expect(usePower(g, 'a', 0, r.startAt + 100)).toMatchObject({ ok: true });
+  expect(g.mine.a.bag!.length).toBe(BAG_MAX - 1);
+  const again = g.mine.a.bag!.indexOf(first);
+  if (again >= 0) expect(usePower(g, 'a', again, r.startAt + 200)).toEqual({ ok: false, reason: 'on' });
+  expect(usePower(g, 'b', 0, r.startAt + 100)).toEqual({ ok: false, reason: 'none' });
+  // Rounds 2 and 3 have none; round 4 does.
+  expect([makeRound(g, 2, 0, rng(1), 3).askTo, makeRound(g, 3, 0, rng(1), 3).askTo, makeRound(g, 4, 0, rng(1), 3).askTo]).toEqual([undefined, undefined, 15_000]);
+  // Time up during power-up time: the round stops, nobody goes to the courtyard.
+  const g3: ThronesGame = newThrones('ice', THRONES_W, 20);
+  order.forEach((id, i) => { g3.mine[id] = freshMine(i, THRONES_W); });
+  advance(g3, 4000, order, {}, rng(12));
+  advance(g3, 9000, order, {}, rng(12), true);
+  expect([g3.round!.stopped, g3.round!.standing, order.map((id) => g3.mine[id].courtIn)]).toEqual([true, [], [null, null, null]]);
+}
 
 /** a new game is wide: spots, tiles, items and hazards stay inside 0..w, old games stay square (folded into the first test: the classlive test budget). */
 function wideBoard() {

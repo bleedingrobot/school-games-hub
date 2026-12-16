@@ -34,7 +34,7 @@ import {
 import { advanceLava, freshLavaMine, lavaDeadline, lavaDone, lavaNeedsPositions, lavaAskSeconds, lavaRunSeconds, LAVA_MAPS, newLava, type LavaEvent, type LavaGame } from './lava';
 import { lavaPlayer, lavaPublic, lavaStep, type LavaPlayer, type LavaPublic } from './lavaServer';
 import {
-  advance as thronesAdvance, freshMine as thronesFresh, HALLS, needsPositions as thronesNeedsPositions, newThrones, nextDeadline as thronesDeadline,
+  advance as thronesAdvance, freshMine as thronesFresh, HALLS, needsPositions as thronesNeedsPositions, newThrones, nextDeadline as thronesDeadline, THRONES_W, thronesAskSeconds,
   thronesDone, type ThronesEvent, type ThronesGame,
 } from './thrones';
 import { thronesPlayer, thronesPublic, thronesStep, type ThronesPlayer, type ThronesPublic } from './thronesServer';
@@ -799,7 +799,7 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
     // Maths Mingle (docs/MINGLE-PLAN.md): Real-life Four Corners' stations with its own big screen.
     game = newJail(mapOf(body.map, random), needOf(body.need), [], { level: mingleLevelOf(body.level), twists: body.twists !== false });
   } else if (activity === 'thrones') {
-    game = newThrones(HALLS.find((h) => h === body.hall) ?? HALLS[Math.floor(random() * HALLS.length) % HALLS.length]);
+    game = newThrones(HALLS.find((h) => h === body.hall) ?? HALLS[Math.floor(random() * HALLS.length) % HALLS.length], THRONES_W, thronesAskSeconds(body.ask));
   } else game = newMural(random);
   return { seed, activity, state: 'lobby', lengthMin, players: {}, order: [], game, ...(body.padMusic === true ? { padMusic: true } : {}) };
 }
