@@ -77,7 +77,7 @@ describe("Pip's guided first go", () => {
     // A full island with land still in the drift talks about the Lighthouse, not land.
     expect(goalWords(grand({ lighthouse: 2, coins: 500, crystals: 30.75, driftLeft: 2 }))).toEqual({
       label: 'Grand Isle! Sky Lighthouse: 2 of 4 stages',
-      next: 'Next: Lighthouse stage 3 costs 900 coins and 20 sky crystals. You need 400 more coins.',
+      next: 'Next: Sky Lighthouse stage 3 costs 900 coins and 20 sky crystals. You need 400 more coins.',
     });
     expect(goalWords(grand({ lighthouse: 0, coins: 600, crystals: 9.75 })).next).toContain('You need 1 more sky crystal.');
     expect(goalWords(grand({ lighthouse: 3, coins: 2000, crystals: 68 })).next).toContain('You have enough: build it on your turn!');

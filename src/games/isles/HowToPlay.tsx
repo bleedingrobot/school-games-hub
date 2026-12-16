@@ -24,6 +24,8 @@ export function HowToPlayBody() {
         <li><strong>Grow your island.</strong> Buy the land that drifts by until you have {GRAND_ISLE} building spots. Now it's a <strong>Grand Isle</strong>! That's as big as an island gets.</li>
         <li><strong>Build the Sky Lighthouse.</strong> It has {LIGHTHOUSE.length} parts. Build all {LIGHTHOUSE.length} to light it.</li>
         <li><strong>Lighthouse lit!</strong> A sky garden floats over with {GARDEN_PLACES} more places for decorations, and you win the Lighthouse picture.</li>
+        <li><strong>Pick a new island!</strong> Every finished island lets you choose a new one to build: Frost Isle, Sunny Shores, Ember Isle, Ngahere Isle, Matariki Isle, Oasis Isle, Coral Isle or Candy Isle. Each has its own landmark instead of a lighthouse. Moving on is up to you: press <strong>Not yet</strong> to stay.</li>
+        <li><strong>Sail back any time.</strong> Press <strong>My islands</strong>. Every island keeps its own coins, buildings and decorations. Your turns go with you.</li>
       </ol>
       <p>The box at the top of your island always shows how far you've got and what to do next.</p>
       <p>Nothing bad ever happens. Nobody leaves, and the weather is always good.</p>
@@ -108,8 +110,8 @@ export function HowToPlayBody() {
 
       <h3>When does it end?</h3>
       <p>
-        Your island lasts all season. When the season ends, every island that lit its Lighthouse goes in your class's Hall of the Skies forever.
-        So do the class's top 3 islands. Then everyone starts a brand new island. You keep your Sky Keeper and your island's name.
+        It doesn't! Your islands are yours to keep. When a season ends, everyone who finished a landmark that season goes in your
+        class's Hall of the Skies forever, and so do the 3 who grew their islands the most that season. Then you carry on building.
       </p>
 
       <h3>Keyboard shortcuts</h3>

@@ -34,11 +34,12 @@ Rules today: [ISLES-RULES.md](../../ISLES-RULES.md). Numbers: `shared/isles/conf
 | Kept islands | Fully playable when you sail back, nothing frozen. |
 | Decorations' helps | Belong to the island they're on (a Welcome arch on Frost Isle helps Frost Isle). |
 | Achievements | Lighthouse Keeper counts any landmark. New: **Island Hopper** (2 islands) and **Sky Explorer** (all 9). |
-| New Season | Decided by James (question card): see section 6. |
+| New Season | **Islands are kept for good** (James, 17 Dec 2026 card). A New Season only fills the Hall: each class's top 3 by worth *added that season* (all islands together) and everyone who finished a landmark that season. Turns, questions, races and news still clear; Sky Races won restart at 0. |
 
 ## 3. The nine islands and their landmarks
 
-Every island has the same 6 building jobs (shown with the same job line, so "makes 8 coins a turn" doesn't change),
+Every island has the same 6 building jobs (Pip and the job lines keep the job names, so Bella's recorded lines still
+fit; the island's own name shows beside it, e.g. "Farm (Snow greenhouse)"),
 12 decorations at the same prices with the same three helps, a 4-stage landmark at the same prices, and its own
 garden that floats in once the landmark is done.
 
@@ -145,13 +146,10 @@ ember red ...) and a coloured background, so everything works and looks differen
 | X.4 | Paint Frost Isle and Sunny Shores on JamesGaming, place spots, swap in. | art |
 | X.5 | Paint the other six islands, swap in. | art |
 
-## 6. Open questions for James (asked on cards)
+## 6. Decisions
 
-1. **New Season.** Today a New Season gives every pupil a fresh island. With nine islands, what happens?
-   - Recommended: islands reset but the unlocked ones stay unlocked, so next season a pupil can start on any island
-     they've reached (every-day pupils finish an island in about 3 weeks, so most reach only 2 islands in a season).
-   - Or: reset everything back to Sky Isle.
-   - Or: keep every island for good and seasons only fill the Hall.
-2. **Order.** Kids pick freely from all 8 (recommended), or a fixed road (Ice, Beach, Volcano ...), or a choice of two.
+1. **New Season** (card, 17 Dec 2026): keep islands for good; seasons only fill the Hall (see section 2). Built in
+   migration `20261217065135_isles_more_islands.sql` (`worth_start`, `lit_count`, `turn_start` columns).
+2. **Order:** kids pick freely from every island not reached yet (James, 16 Dec: "kids can choose").
 
 Music: Sky Isles has no music today, so none is planned; one ACE-Step track per island could be a later add-on.

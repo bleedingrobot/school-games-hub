@@ -6,7 +6,8 @@
  * Words are kept plain, for a 9-year-old reading on their own.
  */
 import { BUILD_COINS, COINS, DECORATIONS, FIRST_WIN_PRIZE, HOUSE_ROOM, LIGHTHOUSE, WORKSHOP_CRYSTALS, type PlotKind } from './config';
-import { chunkPrice, count, isGrandIsle, landCanCome, owns, placeCount, raisePrice, room, wholeCrystals, type Island } from './engine';
+import { chunkPrice, count, isGrandIsle, landCanCome, owns, placeCount, raisePrice, room, themeOf, wholeCrystals, type Island } from './engine';
+import { THEME } from './themes';
 import { GULL_RIDERS, raceProblem } from './race';
 
 export interface NextStep {
@@ -116,7 +117,7 @@ export function nextStep(island: Island, racesOn = true): NextStep {
   // The Sky Lighthouse.
   const stage = isGrandIsle(island) ? LIGHTHOUSE[island.lighthouse] : undefined;
   if (stage && island.coins >= stage.coins && island.crystals >= stage.crystals) {
-    return { say: `Build stage ${island.lighthouse + 1} of the Sky Lighthouse for ${price(stage)}!`, target: 'lighthouse' };
+    return { say: `Build stage ${island.lighthouse + 1} of the ${THEME[themeOf(island)].landmark} for ${price(stage)}!`, target: 'lighthouse' };
   }
 
   // A building worth raising (never spending what the next chunk or Lighthouse stage needs).
@@ -146,7 +147,7 @@ export function nextStep(island: Island, racesOn = true): NextStep {
       stage.coins > island.coins ? `${stage.coins - island.coins} more coins` : '',
       stage.crystals > island.crystals ? `${stage.crystals - wholeCrystals(island)} more sky crystals` : '',
     ].filter(Boolean);
-    return { say: `Save up for stage ${island.lighthouse + 1} of the Sky Lighthouse: you need ${need.join(' and ')}.`, target: 'end-turn' };
+    return { say: `Save up for stage ${island.lighthouse + 1} of the ${THEME[themeOf(island)].landmark}: you need ${need.join(' and ')}.`, target: 'end-turn' };
   }
   if (empty >= 0) {
     const kind = wantedKind(island);

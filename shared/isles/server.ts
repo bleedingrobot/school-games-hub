@@ -37,13 +37,14 @@ import {
   RACE_QUESTIONS, type DecorationId, type GiftId,
   TURNS_PER_DAY,
 } from './config';
-import { isExtraTurn, islandWorth, newDay, newIsland, playTurn, spotCount, type Action, type Island, type Problem } from './engine';
+import { isExtraTurn, islandWorth, newDay, newIsland, picksLeft, playTurn, reached, sail, spotCount, themeOf, type Action, type Island, type Problem } from './engine';
+import { isTheme, THEME } from './themes';
 import { isIslandName } from './names';
 import { GULL_RIDERS, gullRiders, racerOf, raceProblem, raceSoFar, runRace, settleRace, type Racer, type RaceProblem, type RaceResult } from './race';
 import { POINTS } from './points';
 
-export type IslesAction = 'load' | 'answer' | 'turn' | 'raceStart' | 'raceAnswer' | 'raceFinish' | 'guideDone' | 'keeper' | 'sky' | 'visit' | 'gift' | 'name' | 'hall';
-const ACTIONS: readonly string[] = ['load', 'answer', 'turn', 'raceStart', 'raceAnswer', 'raceFinish', 'guideDone', 'keeper', 'sky', 'visit', 'gift', 'name', 'hall'];
+export type IslesAction = 'load' | 'answer' | 'turn' | 'raceStart' | 'raceAnswer' | 'raceFinish' | 'guideDone' | 'keeper' | 'sky' | 'visit' | 'gift' | 'name' | 'hall' | 'sail';
+const ACTIONS: readonly string[] = ['load', 'answer', 'turn', 'raceStart', 'raceAnswer', 'raceFinish', 'guideDone', 'keeper', 'sky', 'visit', 'gift', 'name', 'hall', 'sail'];
 
 /** The pupil's saved island row. `island` is null after a New Season (a new one is made on the next load). */
 export interface SavedIsland {
@@ -59,6 +60,8 @@ export interface SavedIsland {
   keeper: string | null;
   /** The island's name (from ./names.ts), or null until the pupil picks one. */
   name: string | null;
+  /** The islands the pupil has reached (themes, not Sky Isle), kept through New Season. Missing: none. */
+  unlocked?: string[];
 }
 
 /** A stored set of questions: one for a turn, three for a race. Pupils can never read these. */
@@ -184,6 +187,8 @@ export interface IslesServices {
     player: string, id: number, expectedVersion: number, island: Island, day: number, result: RaceResult, prize: { coins: number; crystals: number },
     post: { to: string; post: PostToSend & { kind: 'raced' } } | null,
   ): Promise<boolean | 'busy'>;
+  /** Keeps the island after sailing to another one, and the islands reached, only if the island is still at `expectedVersion`. */
+  sail(player: string, expectedVersion: number, island: Island, day: number, unlocked: string[]): Promise<boolean | 'busy'>;
   guideDone(player: string): Promise<boolean | 'busy'>;
   /** Keeps the pupil's Sky Keeper (an id from KEEPERS). False if the pupil has no island yet. */
   keeper(player: string, keeper: string): Promise<boolean | 'busy'>;
@@ -234,8 +239,8 @@ export const PROBLEM_TEXT: Record<Problem | RaceProblem, string> = {
   'no-such-place': "That decoration place isn't on your island.",
   'place-taken': 'Something is already on that decoration place.',
   'already-have': 'You have that one already.',
-  'not-grand-yet': `The Sky Lighthouse needs a Grand Isle (${GRAND_ISLE} building spots).`,
-  'lighthouse-done': 'Your Sky Lighthouse is already lit!',
+  'not-grand-yet': `Your landmark needs a Grand Isle (${GRAND_ISLE} building spots).`,
+  'lighthouse-done': 'Your landmark is already finished!',
   'bad-choice': "That choice couldn't be made.",
   'raced-this-turn': "You've raced this turn. Play a turn first.",
   'no-races-left': "You've raced twice today. More races tomorrow!",
@@ -284,7 +289,7 @@ export function classmateToday(c: Classmate, today: number): Island {
 
 /** What anyone may see of an island on a visit or the class sky: never its coins, crystals or maths. */
 export function islandLook(island: Island) {
-  return { spots: island.spots, decorations: island.decorations, islanders: island.islanders, lighthouse: island.lighthouse };
+  return { spots: island.spots, decorations: island.decorations, islanders: island.islanders, lighthouse: island.lighthouse, theme: themeOf(island) };
 }
 export type IslandLook = ReturnType<typeof islandLook>;
 
@@ -506,6 +511,8 @@ export async function handleIsles(services: IslesServices, player: string, body:
       name: saved.name ?? null,
       races: settings.races,
       unlimited: settings.unlimited === true,
+      reached: reached(now, saved.unlocked ?? []),
+      picks: picksLeft(now, saved.unlocked ?? []),
       ...extra,
     });
   };
@@ -527,6 +534,18 @@ export async function handleIsles(services: IslesServices, player: string, body:
     }
     const post = opened.map(({ fromName, coins, ...p }) => ({ fromName, coins, kind: p.kind, ...(p.kind === 'gift' ? { gift: p.gift } : { homeWin: p.homeWin }) }));
     return view(island, { openRace, post, ...(pouch ? { pouch } : {}) });
+  }
+
+  if (action === 'sail') {
+    if (!isTheme(body.to)) return no(400, "That island isn't on the map.");
+    const sailed = sail(island, body.to, saved.unlocked ?? []);
+    if (sailed === 'here-already') return view(island);
+    if (sailed === 'not-reached') return no(400, `Finish your ${THEME[themeOf(island)].landmark} first to find a new island.`, { code: 'not-reached' });
+    const kept = await services.sail(player, saved.version, sailed.island, today, sailed.unlocked);
+    if (kept === 'busy') return busy();
+    if (!kept) return no(409, "Your island has moved on. Here's how it is now.", { code: 'stale' });
+    saved.unlocked = sailed.unlocked;
+    return view(sailed.island, { sailed: body.to });
   }
 
   if (action === 'answer') {
@@ -579,6 +598,7 @@ export async function handleIsles(services: IslesServices, player: string, body:
         spots: spotCount(theirs),
         decorations: theirs.decorations.filter((d) => d.place !== null).length,
         lighthouse: theirs.lighthouse,
+        theme: themeOf(theirs),
         raceWhy: !settings.races ? 'Sky Races are switched off for your class.' : race ? PROBLEM_TEXT[race] : null,
         giftWhy: gift ? GIFT_TEXT[gift] : null,
         look: islandLook(theirs),
@@ -732,8 +752,10 @@ async function again(services: IslesServices, player: string, today: number, vie
 /** A point for the turn, and more for reaching Grand Isle and for each Lighthouse stage (each once, by the island's seed). */
 async function givePoints(services: IslesServices, player: string, seed: string, before: Island, after: Island, turnPoints = true) {
   if (turnPoints) await services.awardPoints(player, POINTS.turn, `isles:${seed}:t${before.turn}`);
-  if (spotCount(before) < GRAND_ISLE && spotCount(after) >= GRAND_ISLE) await services.awardPoints(player, POINTS.grandIsle, `isles:${seed}:grand`);
+  // Each island's milestones count once (Sky Isle keeps its old keys).
+  const at = themeOf(after) === 'sky' ? '' : `${themeOf(after)}:`;
+  if (spotCount(before) < GRAND_ISLE && spotCount(after) >= GRAND_ISLE) await services.awardPoints(player, POINTS.grandIsle, `isles:${seed}:${at}grand`);
   for (let stage = before.lighthouse + 1; stage <= after.lighthouse; stage++) {
-    await services.awardPoints(player, POINTS.lighthouseStage, `isles:${seed}:light${stage}`);
+    await services.awardPoints(player, POINTS.lighthouseStage, `isles:${seed}:${at}light${stage}`);
   }
 }
