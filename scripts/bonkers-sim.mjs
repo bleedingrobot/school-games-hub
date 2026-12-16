@@ -1,5 +1,6 @@
 // Smash Quest's pace check (docs/BONKERS-PLAN.md): pupils of each kind (how often right, how often they play) go on
-// one adventure a school day, using their special move on the first question of each fight. Prints the school day each
+// ADVENTURES_A_DAY adventures a school day, using their special move on the first question of 6 fights in 10 (what real pupils did,
+// Dec 2026: 143 specials in about 224 fights). Prints the school day each
 // level is reached, fights won and how often the trainer beat them.
 // Run from the project folder: npm run bonkers:sim  [-- --json]
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -25,13 +26,16 @@ try {
 const { emptyProgress, questOptions, makeAdventure, replay, rewardsFor, seeded, config } = mod;
 
 const PUPILS = [
+  { name: 'every answer right, every day', right: 1, plays: 1 },
   { name: 'strong (90% right), every day', right: 0.9, plays: 1 },
+  { name: 'typical (80% right, like real pupils), every day', right: 0.8, plays: 1 },
   { name: 'steady (75% right), every day', right: 0.75, plays: 1 },
   { name: 'finding it hard (55% right), every day', right: 0.55, plays: 1 },
   { name: 'steady, 3 days a week', right: 0.75, plays: 0.6 },
 ];
 const SCHOOL_DAYS = 25; // the 5-week season
 const RUNS = 200;
+const SPECIAL_SHARE = 0.6;
 
 function play(pupil, run) {
   const r = seeded(run * 7919 + 13);
@@ -40,13 +44,16 @@ function play(pupil, run) {
   let fights = 0, won = 0, trainers = 0, trainerLosses = 0, questions = 0;
   for (let day = 1; day <= SCHOOL_DAYS; day++) {
     if (r() > pupil.plays) continue;
-    const quests = questOptions(`pupil${run}`, `day${day}`, p.level);
+    for (let a = 0; a < config.ADVENTURES_A_DAY; a++) {
+    const quests = questOptions(`pupil${run}`, `day${day}`, p.level, a);
     const adv = makeAdventure(Math.floor(r() * 1e9), quests[Math.floor(r() * 2)], p);
     const marks = [];
     let rep = replay(adv, marks);
+    let lastFight = -1, lastPhase = '', useSpecial = false;
     while (rep.phase !== 'done' && marks.length < config.QUESTIONS_AN_ADVENTURE) {
-      const fresh = !rep.specialUsed;
-      marks.push({ right: r() < pupil.right, special: fresh });
+      // Decide once a fight whether this pupil presses the special move this fight.
+      if (rep.fight !== lastFight || rep.phase !== lastPhase) { lastFight = rep.fight; lastPhase = rep.phase; useSpecial = r() < SPECIAL_SHARE; }
+      marks.push({ right: r() < pupil.right, special: useSpecial && !rep.specialUsed });
       rep = replay(adv, marks);
     }
     questions += marks.length;
@@ -57,6 +64,7 @@ function play(pupil, run) {
     const got = rewardsFor(p, rep);
     p = got.progress;
     if (got.levelUp && !reached[got.levelUp]) reached[got.levelUp] = day;
+    }
   }
   return { reached, level: p.level, fights, won, trainers, trainerLosses, questions, adventures: p.stats.adventures };
 }

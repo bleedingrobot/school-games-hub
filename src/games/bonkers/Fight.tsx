@@ -12,7 +12,7 @@ import { Pic, bossArt, chestArt, monsterArt, trainerArt, zoneBigArt } from './ar
 import { ALL_BOSSES } from '../../../shared/bonkers/season';
 import { CLASS_INFO, trainerFor, zoneById, type MonsterInfo } from '../../../shared/bonkers/content';
 import { autoSmash, monsterSwings, replay, startHearts, type Blow, type Foe, type Progress } from '../../../shared/bonkers/engine';
-import { BOOSTS, FOE_HEARTS, POINTS, STARS, STICKERS_A_WIN } from '../../../shared/bonkers/config';
+import { BOOSTS, FOE_HEARTS, POINTS, STARS, STICKERS_A_BONK, STICKERS_A_WIN } from '../../../shared/bonkers/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import type { AdventureView, AnswerReply, BonkersBackend } from './backend';
@@ -243,7 +243,7 @@ export function Fight({ backend, progress, start, onDone }: {
         <div className="bq-panel bq-center bq-pop">
           <h2 className="bq-h2">Smashed! {pause.foe.name} wins this one.</h2>
           <p>Nothing lost, hero. Dust yourself off!</p>
-          {!trainer && <p className="bq-big-line">✨ +{xp(STARS.bonked)} XP</p>}
+          {!trainer && <p className="bq-big-line">✨ +{xp(STARS.bonked)} XP · 🏷️ +{STICKERS_A_BONK} sticker</p>}
           {r.results.filter((x) => x.outcome !== 'won').length === 1 && tip(GRANNY.tipLost)}
           {next}
         </div>

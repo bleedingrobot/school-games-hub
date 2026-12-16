@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { replay } from '../../../shared/bonkers/engine';
+import { ADVENTURES_A_DAY } from '../../../shared/bonkers/config';
 import { memoryServices, type MemoryOptions } from '../../../shared/bonkers/memoryServices';
 import type { Settings } from '../../../shared/bonkers/server';
 import { makeHandler } from './handler';
@@ -43,7 +44,7 @@ it('picks a hero once, starts only today’s quests, marks each answer once and 
   const { send, log } = s;
   expect((await send(null, { action: 'load' })).status).toBe(401);
   const load = (await send('pupil-a', { action: 'load' })).body;
-  expect(load).toMatchObject({ waiting: 1, current: null, progress: { hero: null, level: 1 } });
+  expect(load).toMatchObject({ waiting: ADVENTURES_A_DAY, current: null, progress: { hero: null, level: 1 } });
   expect((await send('pupil-a', { action: 'start', quest: load.quests[0].id })).body.code).toBe('no-hero');
   expect((await send('pupil-a', { action: 'hero', cls: 'wizard', look: 'boy' })).status).toBe(400);
   expect((await send('pupil-a', { action: 'hero', cls: 'ninja', look: 'animal' })).status).toBe(200);
@@ -52,7 +53,7 @@ it('picks a hero once, starts only today’s quests, marks each answer once and 
 
   expect((await send('pupil-a', { action: 'start', quest: 'volcano:wins:4:0' })).body.code).toBe('stale'); // not offered today
   const start = (await send('pupil-a', { action: 'start', quest: load.quests[1].id })).body;
-  expect(start.waiting).toBe(0);
+  expect(start.waiting).toBe(ADVENTURES_A_DAY - 1);
   const cur = start.current;
   expect(cur.question.choices).toHaveLength(4); // always 4 choices
   expect(JSON.stringify(start)).not.toContain('"answer"');
@@ -83,15 +84,21 @@ it('replays the marks to save the result once, gives points once, and uses up th
   const done = (await send('pupil-a', { action: 'finish', seed: cur.seed })).body;
   expect(done.starsEarned).toBeGreaterThan(0);
   expect(done.progress.stats.adventures).toBe(1);
-  expect(done.waiting).toBe(0);
+  expect(done.waiting).toBe(ADVENTURES_A_DAY - 1);
   expect(log.points).toHaveLength(1);
   expect(log.points[0].points).toBe(done.points);
   expect((await send('pupil-a', { action: 'finish', seed: cur.seed })).body.code).toBe('ended');
   expect(log.points).toHaveLength(1);
 
-  // None left today; the teacher's Unlimited today lets them go again without using one up.
-  const next = (await send('pupil-a', { action: 'load' })).body;
+  // Use up the rest of today's; then none left, and the teacher's Unlimited today lets them go again without using one up.
+  let next = (await send('pupil-a', { action: 'load' })).body;
   expect(next.quests[0].id).not.toBe(load.quests[0].id); // new quests after each adventure
+  for (let i = 1; i < ADVENTURES_A_DAY; i++) {
+    const more = (await send('pupil-a', { action: 'start', quest: next.quests[0].id })).body.current;
+    await playThrough(send, 'pupil-a', more, () => true);
+    await send('pupil-a', { action: 'finish', seed: more.seed });
+    next = (await send('pupil-a', { action: 'load' })).body;
+  }
   expect((await send('pupil-a', { action: 'start', quest: next.quests[0].id })).body.code).toBe('done-today');
   unlimited = true;
   const extra = (await send('pupil-a', { action: 'start', quest: next.quests[0].id })).body;
@@ -114,7 +121,7 @@ it('the class boss: right answers dent it all week (up to 80%), and Friday bring
   expect(load.boss).toMatchObject({ name: 'Captain Lost Property', hp: 500, dealt: 0, beaten: false, today: true, fought: false, mega: false });
   expect(load.boss.quest.kind).toBe('boss');
   const start = (await send('pupil-a', { action: 'start', quest: load.boss.quest.id })).body;
-  expect(start.waiting).toBe(1); // the boss fight doesn't use up the day's adventure
+  expect(start.waiting).toBe(ADVENTURES_A_DAY); // the boss fight doesn't use up the day's adventures
   expect(start.current.adventure.foes).toHaveLength(1);
   await playThrough(send, 'pupil-a', start.current, () => true);
   const done = (await send('pupil-a', { action: 'finish', seed: start.current.seed })).body;
