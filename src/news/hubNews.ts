@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'isles-more-islands-2026-12-17',
+    date: '2026-12-17',
+    emoji: '🏝️',
+    title: 'Eight new Sky Isles',
+    text: 'Finish your island and pick a new one: snow, beach, volcano, rainforest, stars, desert, coral or candy!',
+    game: 'isles',
+  },
+  {
     id: 'ladder-cheers-2026-12-06',
     date: '2026-12-06',
     emoji: '🎉',
