@@ -12,7 +12,7 @@
  *  - slide:  '.' ice, '#' rock, 'S' start, 'C' the chest (sliding onto it stops you)
  *  - crates: '#' wall, '.' floor, 'P' you, 'B' a crate, 'x' a crate's place, 'X' a crate already in place
  */
-import type { TypeId } from '../types';
+import type { BitKind } from './types';
 import type { EggKind } from './types';
 
 export type PuzzleKind = 'pods' | 'stones' | 'slide' | 'lanterns' | 'lock' | 'crates' | 'glyphs';
@@ -24,8 +24,8 @@ interface Base {
   says: string;
   /** Shown after 3 tries ("show me"). */
   hint: string;
-  /** The prize the first time: a few bits of the area's type, or an egg (the bonus areas). */
-  prize: { bits: TypeId; n: number } | { egg: EggKind };
+  /** The prize the first time: a few bits of the area's type (Star bits on Planet Numora), or an egg (the bonus areas). */
+  prize: { bits: BitKind; n: number } | { egg: EggKind };
 }
 
 export type Puzzle =
@@ -149,7 +149,49 @@ export const PUZZLES: readonly Puzzle[] = [
     id: 'number-door', kind: 'glyphs', examples: 3, title: 'The alien number door',
     says: 'The door shows some alien numbers with our numbers under them. Work out which sign is which digit, then read the door’s code!',
     hint: 'Find a sign that is in the code, then look for the same sign in the examples. The digit in the same place underneath is what it means.',
-    prize: { bits: 'spark', n: 3 },
+    prize: { bits: 'star', n: 3 },
+  },
+  // The six alien puzzle spots (alien world plan section 7, stage AW.8): one in each Numora region, each gives Star bits.
+  {
+    id: 'jelly-bounce', kind: 'lanterns', numbers: [21, 7, 42, 14, 35, 28], title: 'The bouncy jellies',
+    says: 'Bounce across the swamp on the jellies, counting up in sevens, smallest first. Bounce on a wrong one and you plop back to the start!',
+    hint: 'Start with 7. The next jelly is 7 more: 14.',
+    prize: { bits: 'star', n: 8 },
+  },
+  {
+    id: 'mirror-beams', kind: 'slide', title: 'The crystal beam',
+    says: 'Send the light beam to the moon crystal! The beam shoots in a straight line until a crystal wall stops it.',
+    hint: 'Right, then down, then right, then down, then left.',
+    grid: ['S..#...', '......#', '.#.....', '...#...', '#.....#', '..#.C..', '.....#.'],
+    prize: { bits: 'star', n: 8 },
+  },
+  {
+    id: 'gravity-flip', kind: 'slide', title: 'The gravity flip',
+    says: 'No gravity here! Push off and you float until you bump into a rock. Float down to the landing pad.',
+    hint: 'Down, then left, then down, then left, then down.',
+    grid: ['..#...S', '...#...', '......#', '..#....', '.....#.', '.......', 'C.#.#..'],
+    prize: { bits: 'star', n: 8 },
+  },
+  {
+    id: 'spore-count', kind: 'lock', code: '635', title: 'The spore box',
+    says: 'Lumi’s spore box has a 3-number lock. The glowing mushrooms give the clues.',
+    clues: ['The first mushroom has 2 rows of 3 spores. How many spores?', 'The second: 15 spores shared equally between 5 mushrooms. How many on each?', 'The last number is half of 10.'],
+    hint: '2 rows of 3 is 3 + 3. 15 shared by 5 is 3 each.',
+    prize: { bits: 'star', n: 8 },
+  },
+  {
+    id: 'star-join', kind: 'stones', multipleOf: 6, title: 'Join the stars',
+    says: 'Join the stars to cross the falls! Count in 6s and only step on numbers in the 6 times table. Step up, down, left or right.',
+    hint: 'Start on the 6, then 12, 18, 24…',
+    grid: ['9 14 21 26 33 40', '6 12 15 36 42 48', '8 18 24 30 27 22', '20 3 32 16 45 50'],
+    prize: { bits: 'star', n: 8 },
+  },
+  {
+    id: 'moon-phase', kind: 'lock', code: '916', title: 'The moon door',
+    says: 'The moon door has a 3-number lock. Each moon shows a number pattern. What comes next?',
+    clues: ['Moon 1: 1, 3, 5, 7, ? (the next number)', 'Moon 2: 16, 8, 4, 2, ? (the next number)', 'Moon 3: 1, 2, 3, 4, 5, ? (the next number)'],
+    hint: 'Moon 1 goes up by 2 each time. Moon 2 halves each time.',
+    prize: { bits: 'star', n: 8 },
   },
 ];
 

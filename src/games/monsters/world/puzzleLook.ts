@@ -29,6 +29,12 @@ export const PUZZLE_LOOK: Record<string, PuzzleLook> = {
   'lagoon-stones': { scene: 'lagoon-isle', person: 'swimmer-aroha', theme: 'wood', stones: 'lagoon' },
   'aurora-slide': { scene: 'aurora-hollow', person: 'skier-jo', theme: 'ice', night: true },
   'number-door': { scene: 'crater-landing', person: 'zib', theme: 'stone', night: true },
+  'jelly-bounce': { scene: 'wobble-swamp', person: 'zib', theme: 'stone' },
+  'mirror-beams': { scene: 'crystal-canyons', person: 'zib', theme: 'ice' },
+  'gravity-flip': { scene: 'floating-rocks', person: 'zib', theme: 'ice', night: true },
+  'spore-count': { scene: 'glowshroom-forest', person: 'lumi', theme: 'stone', glow: [6, 3, 5] },
+  'star-join': { scene: 'plasma-falls', person: 'zib', theme: 'stone', stones: 'rock' },
+  'moon-phase': { scene: 'dark-side', person: 'zib', theme: 'stone', night: true },
   'steam-lock': { scene: 'steam-valley', person: 'geyser-gus', theme: 'wood', chest: true },
 };
 
