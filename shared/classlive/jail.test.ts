@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { markQuestion } from '../maths/serverQuestions';
-import { classLiveStep, type RoomView } from './server';
+import { classLiveStationStep, classLiveStep, type RoomView } from './server';
 import { PRETEND_CLASS, PRETEND_TEACHER, pretendClass, pretendClock } from './pretendClass';
-import type { JailGame } from './jail';
+import { readStationCode, stationCode, type JailGame } from './jail';
 import type { JailPublic } from './jailServer';
 import { makeCall, seeded, SIZES, type MingleCall } from './mingle';
 
@@ -67,6 +67,60 @@ describe('Real-life Four Corners', () => {
     const mine = paid.players.find((p) => p.player === kid)!;
     expect([mine.points, mine.extra]).toEqual([3, { jail_backs: 1 }]);
     expect(paid.players.find((p) => p.player === b)!.points).toBe(1);
+  });
+
+  it('"Start with my class": stations type a code (no sign-in), the teacher taps away pupils off, the code dies with the game', async () => {
+    const clock = pretendClock();
+    const pc = pretendClass({ size: 5, seed: 7, clock, later: clock.later });
+    const [a, away, , , kid] = pc.ids;
+    const step = (who: string, body: Record<string, unknown>) => classLiveStep(pc.services, who, body);
+    const station = (body: Record<string, unknown>) => classLiveStationStep(pc.services, body);
+    const room = (await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'jail', need: 3, stations: true })).body.room as number;
+    const game = () => pc.db.rooms.get(room)!.session.game as JailGame;
+    const { pin, key } = game().stations!;
+    expect([pin.length, key.length >= 32, game().roster.length]).toEqual([4, true, 5]);
+    expect(readStationCode(stationCode(room, pin))).toEqual({ room, pin });
+    expect(readStationCode('12')).toBeNull();
+    // Only the teacher's screen sees the pin and key: never the room view pupils read.
+    expect(JSON.stringify(pc.db.rooms.get(room)!.view)).not.toContain(key);
+
+    // Pupils don't join on their own devices in this game.
+    expect((await step(a, { action: 'join' })).body.reason).toBe('stations');
+
+    // A wrong code: nothing. The right code: the room and its key.
+    expect((await station({ action: 'station', code: stationCode(room, pin === '0000' ? '0001' : '0000') })).status).toBe(404);
+    const joined = await station({ action: 'station', code: stationCode(room, pin) });
+    expect([joined.status, joined.body.room, joined.body.key]).toEqual([200, room, key]);
+    expect((await station({ action: 'look', room, key: 'nope' })).status).toBe(403);
+
+    // The teacher taps a pupil away: off every station; tapped again, back.
+    await step(PRETEND_TEACHER, { action: 'jailaway', room, pupil: away, away: true });
+    const names = async () => (((await station({ action: 'look', room, key })).body.view as RoomView).game as JailPublic).roster.map((p) => p.id);
+    expect(await names()).not.toContain(away);
+    await step(PRETEND_TEACHER, { action: 'jailaway', room, pupil: away, away: false });
+    expect(await names()).toContain(away);
+    await step(PRETEND_TEACHER, { action: 'jailaway', room, pupil: away, away: true });
+
+    // Before the start: wait. Then a pupil taps their name and answers their way out on the code station.
+    expect((await station({ action: 'play', room, key, do: 'in', as: kid })).status).toBe(409);
+    await step(PRETEND_TEACHER, { action: 'start', room });
+    expect((await station({ action: 'play', room, key, do: 'in', as: away })).status).toBe(400);
+    await clock.run(clock.now() + 1000);
+    let q = (await station({ action: 'play', room, key, do: 'in', as: kid })).body.question as { slot: number };
+    for (let i = 0; i < 3; i++) {
+      await clock.run(clock.now() + 1000);
+      const right = markQuestion(pc.db.questions.get(`${room}:${kid}`)!.find((x) => x.slot === q.slot)!.question)!.answer;
+      q = (await station({ action: 'answer', room, key, as: kid, slot: q.slot, answer: right, ms: 2000 })).body.question as { slot: number };
+    }
+    expect(game().mine[kid].backs).toBe(1);
+    expect(pc.db.answers.filter((x) => x.player === kid).length).toBe(3);
+
+    // The game ends: the code and the key stop working, and the pupil who answered is paid.
+    await step(PRETEND_TEACHER, { action: 'end', room });
+    expect((await station({ action: 'station', code: stationCode(room, pin) })).status).toBe(404);
+    expect(((await station({ action: 'look', room, key })).body.view as RoomView).state).toBe('over');
+    expect((await station({ action: 'play', room, key, do: 'in', as: a })).status).toBe(200);
+    expect([...pc.db.paid.values()][0].players.find((p) => p.player === kid)!.extra).toEqual({ jail_backs: 1 });
   });
 
   it('Maths Mingle: the calls make the group size, climb each round, and left-over pupils use the same stations', async () => {

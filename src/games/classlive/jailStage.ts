@@ -396,7 +396,7 @@ const HTML = `<div class="wrap">
 <div class="app">
   <div class="top">
     <div class="logo"><span class="sq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Four Corners</div>
-    <span class="code-pill" id="codePill" hidden>Code <b id="code"></b></span>
+    <span class="code-pill" id="codePill" hidden><span id="codeWord">Code</span> <b id="code"></b></span>
     <div class="round-pill" id="roundPill">Round 1</div>
     <div class="spacer"></div>
     <button class="icon-btn" id="mapBtn" title="Change map (S)"><span id="mapName">Jungle</span></button>
@@ -1065,8 +1065,9 @@ export function mountJailStage(host, opts) {
     // A queue: two at once show one after the other (2.6 s each when busy, else the full 4.2 s).
     later(nextBack, backQueue.length ? 2600 : 4200);
   }
-  function setCode(code) {
+  function setCode(code, word) {
     $('codePill').hidden = !code;
+    $('codeWord').textContent = word || 'Code';
     $('code').textContent = code || '';
   }
   function showOver(text, names) {

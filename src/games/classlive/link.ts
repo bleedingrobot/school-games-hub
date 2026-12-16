@@ -11,7 +11,7 @@ import { memoryCrewMove, type CrewSpots } from '../../../shared/classlive/crewBo
 import { randomAvatar } from '../../avatar/avatarParts';
 import { rng } from '../../../shared/classlive/pretendClass';
 import { pretendClass, PRETEND_CLASS, PRETEND_TEACHER } from '../../../shared/classlive/pretendClass';
-import { classLiveStep, type Change, type PlayerView, type RoomView, type ScreenView } from '../../../shared/classlive/server';
+import { classLiveStationStep, classLiveStep, type Change, type PlayerView, type RoomView, type ScreenView } from '../../../shared/classlive/server';
 
 export type Reply = { status: number; body: Record<string, unknown> };
 
@@ -45,7 +45,7 @@ export interface ClashPaint { spots: { x: number; y: number }[]; round: number; 
 type Listener = { room: number; kind: 'screen' | 'room' | 'me'; me?: string; on: (x: never) => void };
 
 /** The real server steps on a pretend database, with `size` pretend pupils who join when the teacher opens a room. */
-export function pretendLink(opts: { size: number; seed?: number; me?: { id: string; name: string } }): { teacher: ClassLiveLink; pupil: ClassLiveLink; classId: string } {
+export function pretendLink(opts: { size: number; seed?: number; me?: { id: string; name: string } }): { teacher: ClassLiveLink; pupil: ClassLiveLink; classId: string; station: (body: Record<string, unknown>) => Promise<Reply> } {
   const listeners = new Set<Listener>();
   const emit = (room: number, change: Change) => {
     for (const l of listeners) {
@@ -92,5 +92,10 @@ export function pretendLink(opts: { size: number; seed?: number; me?: { id: stri
       return r ? Object.fromEntries(r.session.order.map((id) => [id, randomAvatar(rng(parseInt(id.slice(-6), 16) || 1))])) : null;
     },
   });
-  return { teacher: linkFor(PRETEND_TEACHER, true), pupil: linkFor(opts.me?.id ?? 'nobody', false), classId: PRETEND_CLASS };
+  // A code station with nobody signed in ("Start with my class"; StationPage.tsx).
+  const station = async (body: Record<string, unknown>) => {
+    await new Promise((r) => setTimeout(r, 40));
+    return classLiveStationStep(services, body);
+  };
+  return { teacher: linkFor(PRETEND_TEACHER, true), pupil: linkFor(opts.me?.id ?? 'nobody', false), classId: PRETEND_CLASS, station };
 }

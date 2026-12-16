@@ -50,11 +50,11 @@ import { advanceRelay, joinRelay, newRelay, raceCount, relayDeadline, type Relay
 import { relayPlayer, relayPublic, relayStep, type RelayPlayer, type RelayPublic } from './relayServer';
 import { advance as crewAdvance, callMeeting, crewDone, crewNick, crewPlayer, freshMine as crewFresh, meetingControl, newCrew, nextDeadline as crewDeadline, publicCrew, type CrewEvent, type CrewGame, type CrewPlayer, type PublicCrew } from './crew';
 import { crewStep } from './crewServer';
-import { mapOf, needOf, newJail, release as jailRelease, ROSTER_MAX, type JailEvent, type JailGame, type RosterPupil } from './jail';
+import { mapOf, needOf, newJail, PIN_DIGITS, release as jailRelease, ROSTER_MAX, setAway, type JailEvent, type JailGame, type RosterPupil } from './jail';
 import { mingleLevelOf } from './mingle';
 import { addRunner, newRocket, openRocket, perRunOf, settleRocket, teamCountOf, type RocketEvent, type RocketGame } from './rocket';
 import { rocketPublic, rocketStep, type RocketPlayer, type RocketPublic } from './rocketServer';
-import { jailPublic, jailStep, type JailPlayer, type JailPublic } from './jailServer';
+import { jailPublic, jailStationStep, jailStep, type JailPlayer, type JailPublic } from './jailServer';
 import { advanceStand, joinStand, newStand, standDeadline, standDone, standGo, standLevelOf, thinkOf, type StandEvent, type StandGame } from './stand';
 import { standPlayer, standPublic, standStep, type StandPlayer, type StandPublic } from './standServer';
 import { addHolder, cluesOnOf, headsUpDeadline, huLengthOf, huLevelOf, makeTeams, newHeadsUp, settleHeadsUp, startHeadsUp, type HeadsUpEvent, type HeadsUpGame } from './headsup';
@@ -853,6 +853,29 @@ function startGame(s: Session, now: number) {
   if (s.game.kind === 'mural') sizeMural(s.game, s.order.length, s.lengthMin);
 }
 
+/** A fresh station pin and key (crypto: a pin someone could guess would let them see the class list). */
+function newStations(): { pin: string; key: string } {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  const pin = String(((bytes[0] << 16) | (bytes[1] << 8) | bytes[2]) % 10 ** PIN_DIGITS).padStart(PIN_DIGITS, '0');
+  const key = Array.from(bytes.slice(3), (b) => b.toString(16).padStart(2, '0')).join('');
+  return { pin, key };
+}
+
+/**
+ * A Real-life Four Corners station iPad with nobody signed in (jailStationStep in jailServer.ts; James, 16 Dec 2026 NZ).
+ * The function lets these through without a sign-in, with their own request limits.
+ */
+export async function classLiveStationStep(sv: ClassLiveServices, body: Record<string, unknown>): Promise<StepReply> {
+  return jailStationStep({
+    sv, mutate, nextQuestion, roomView, ok, no, busy, maxAnswerMs: MAX_ANSWER_MS, maxPlayers: MAX_PLAYERS, readRoom,
+    async enabled(row) {
+      if (!row.teacher || !row.classId) return false;
+      const teach = await sv.teacherClass(row.teacher, row.classId);
+      return teach === 'busy' ? 'busy' : !!teach?.enabled;
+    },
+  }, body);
+}
+
 /** One request from a signed-in person (`who`). */
 export async function classLiveStep(sv: ClassLiveServices, who: string, body: Record<string, unknown>): Promise<StepReply> {
   const action = body.action;
@@ -873,6 +896,8 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
       const pupils = body.where === 'lobby' ? [] : sv.classPupils ? await sv.classPupils(classId) : [];
       if (pupils === 'busy') return busy();
       session.game.roster = pupils.slice(0, ROSTER_MAX).map((p) => ({ id: p.id, name: p.name.slice(0, 40) }));
+      // "Start with my class" (James, 16 Dec 2026 NZ): the station iPads type a code instead of a pupil signing in.
+      if (body.stations === true && body.where !== 'lobby' && !session.game.mode) session.game.stations = newStations();
     }
     if (session.game.kind === 'rocket' && body.where === 'lobby') {
       // A lobby game: teams fill as pupils join with the code.
@@ -913,7 +938,7 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
     return ok({ room: id, screen: change.screen, now: sv.now() });
   }
 
-  if (action === 'view' || action === 'start' || action === 'end' || action === 'spotlight' || action === 'reveal' || action === 'padmusic' || action === 'crew' || action === 'jailfree' || action === 'standgo' || action === 'huteams') {
+  if (action === 'view' || action === 'start' || action === 'end' || action === 'spotlight' || action === 'reveal' || action === 'padmusic' || action === 'crew' || action === 'jailfree' || action === 'jailaway' || action === 'standgo' || action === 'huteams') {
     const room = readRoom(body.room);
     if (!room) return no(400, "That room couldn't be found.");
     const row = await sv.loadRoom(room);
@@ -962,6 +987,11 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
         const out = body.do === 'meeting' ? callMeeting(s.game, t, s.order) : body.do === 'vote' || body.do === 'more' ? meetingControl(s.game, t, body.do) : { ok: false as const };
         if (!out.ok) return { refuse: no(409, 'Not now.', 'not_now') };
         return { reply: null, events: out.events, players: s.order };
+      }
+      if (action === 'jailaway') {
+        // "Start with my class": the teacher taps a pupil who isn't here off the stations (and taps again for back).
+        if (s.game.kind !== 'jail' || typeof body.pupil !== 'string') return { refuse: no(400, 'Pick a name.') };
+        return { reply: null, events: setAway(s.game, body.pupil, body.away !== false, t) };
       }
       if (action === 'jailfree') {
         // Real-life Four Corners: the teacher takes a name off the jail list (no flash).
@@ -1065,6 +1095,10 @@ export async function classLiveStep(sv: ClassLiveServices, who: string, body: Re
       return no(403, 'Type the code on the big screen to join.', 'code');
     }
 
+    // "Start with my class": the stations typed a code, so no pupil joins on their own device.
+    if (action === 'join' && cur.session.game.kind === 'jail' && cur.session.game.stations && !cur.session.players[who]) {
+      return no(409, 'This game uses the jail station iPads. No need to join!', 'stations');
+    }
     if (action === 'join') {
       const done = await mutate(sv, room, (s, t) => {
         if (s.state === 'over') return { refuse: no(409, 'This one has finished.', 'over') };

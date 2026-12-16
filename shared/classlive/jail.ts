@@ -59,13 +59,26 @@ export interface JailGame {
   /** Maths Mingle: the group calls' level, and whether silly twists come up. */
   level?: MingleLevel;
   twists?: boolean;
+  /**
+   * "Start with my class" (James, 16 Dec 2026 NZ): the teacher marks pupils who aren't here, and they come off the
+   * stations' list until tapped back.
+   */
+  away?: string[];
+  /**
+   * Station iPads by code, no sign-in (James, 16 Dec 2026 NZ). The code typed on a station is the room number then `pin`
+   * (`stationCode`); a station that typed it right gets `key` and sends it with every step. Only the teacher's screen
+   * sees these. Missing: stations are iPads a pupil signed in on, as before.
+   */
+  stations?: { pin: string; key: string };
 }
 
 export type JailEvent =
   | { type: 'jail_in'; t: number; pupil: string }
   | { type: 'jail_back'; t: number; pupil: string }
   /** "Not you?": the name came off the jail list without answering. */
-  | { type: 'jail_undo'; t: number; pupil: string };
+  | { type: 'jail_undo'; t: number; pupil: string }
+  /** The teacher marked a pupil away or back ("Start with my class"). `who`, not `pupil`: they needn't be in the room. */
+  | { type: 'jail_away'; t: number; who: string; away: boolean };
 
 export const needOf = (v: unknown): Need => (NEEDS as readonly number[]).includes(v as number) ? (v as Need) : DEFAULT_NEED;
 export const mapOf = (v: unknown, random: () => number): CornerMap =>
@@ -79,7 +92,33 @@ export const freshJailMine = (): JailMine => ({ inAt: null, right: 0, answered: 
 
 const mineOf = (g: JailGame, id: string) => (g.mine[id] ??= freshJailMine());
 
-export const onRoster = (g: JailGame, id: unknown): id is string => typeof id === 'string' && g.roster.some((p) => p.id === id);
+export const onRoster = (g: JailGame, id: unknown): id is string =>
+  typeof id === 'string' && g.roster.some((p) => p.id === id) && !g.away?.includes(id);
+
+/** The teacher marks a pupil away (off the stations, out of jail) or back. */
+export function setAway(g: JailGame, id: string, away: boolean, t: number): JailEvent[] {
+  if (!g.roster.some((p) => p.id === id)) return [];
+  const list = (g.away ??= []);
+  if (!away) {
+    g.away = list.filter((x) => x !== id);
+    return [{ type: 'jail_away', t, who: id, away: false }];
+  }
+  if (!list.includes(id)) list.push(id);
+  return [...undo(g, id, t), { type: 'jail_away', t, who: id, away: true }];
+}
+
+/** Digits in a station pin. */
+export const PIN_DIGITS = 4;
+/** What a teacher types on a station iPad: the room number, then the pin. */
+export const stationCode = (room: number, pin: string) => `${room}${pin}`;
+/** A typed station code back to its room and pin, or null. */
+export function readStationCode(v: unknown): { room: number; pin: string } | null {
+  if (typeof v !== 'string') return null;
+  const d = v.replace(/\s+/g, '');
+  if (!/^\d+$/.test(d) || d.length < PIN_DIGITS + 1 || d.length > PIN_DIGITS + 9) return null;
+  const room = Number(d.slice(0, -PIN_DIGITS));
+  return room > 0 && Number.isSafeInteger(room) ? { room, pin: d.slice(-PIN_DIGITS) } : null;
+}
 
 /** Who is in jail now, first in first. */
 export const jailed = (g: JailGame) =>

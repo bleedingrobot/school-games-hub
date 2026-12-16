@@ -35,6 +35,7 @@ const Leaderboard = lazy(() => import('./pages/Leaderboard').then((m) => ({ defa
 const Lobby = lazy(() => import('./pages/Lobby').then((m) => ({ default: m.Lobby })));
 const AchievementHall = lazy(() => import('./achievements/AchievementHall').then((m) => ({ default: m.AchievementHall })));
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
+const StationPage = lazy(() => import('./games/classlive/StationPage').then((m) => ({ default: m.StationPage })));
 const BadgeSignIn = lazy(() => import('./pages/BadgeSignIn').then((m) => ({ default: m.BadgeSignIn })));
 const SpaceGamePage = lazy(() => import('./pages/SpaceGamePage').then((m) => ({ default: m.SpaceGamePage })));
 const CardGamePage = lazy(() => import('./pages/CardGamePage').then((m) => ({ default: m.CardGamePage })));
@@ -165,6 +166,9 @@ export function AppRoutes() {
     <Routes>
       <Route path="/sign-in" element={<SignIn />} />
       <Route path="/badge/:code" element={<BadgeSignIn />} />
+      {/* A Real-life Four Corners jail station iPad: nobody signs in, it types the code on the big screen. */}
+      <Route path="/station" element={<Suspense fallback={null}><StationPage /></Suspense>} />
+      <Route path="/station/:code" element={<Suspense fallback={null}><StationPage /></Suspense>} />
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
