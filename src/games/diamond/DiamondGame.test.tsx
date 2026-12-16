@@ -32,5 +32,11 @@ describe('Diamond Drop screens', () => {
     // The replay brought up the big quartz from that one Drop.
     expect(screen.getByText(/Quartz × 1/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'On to the shop' })).toBeInTheDocument();
+    // The quartz also dropped into the Gem Pouch, shown at the Jeweller's Bench (a Quartz Ring needs 5).
+    await u.click(screen.getByRole('button', { name: 'Level map' }));
+    await u.click(await screen.findByRole('button', { name: /Jeweller’s Bench/ }));
+    expect(await screen.findByRole('heading', { name: 'Jeweller’s Bench', level: 2 })).toHaveFocus();
+    expect(screen.getByText('Quartz × 1')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Make it!' })[0]).toBeDisabled();
   });
 });

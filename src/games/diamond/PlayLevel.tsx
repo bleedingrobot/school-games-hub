@@ -17,6 +17,7 @@ import { levelName } from './levelNames';
 import { TIER_COLOUR, artLevel, drawMonster, monsterName, monsterUrl } from './art/monsters';
 import { Effects, NUGGET_SPOT, drawRareAura, drawRareGleam, drawAmbient, drawClaw, drawCrab, drawGem, drawNugget, drawRock, drawRope, drawSack, drawTrail, drawWideBackground, drawWinch } from './art/draw';
 import type { Worn } from './art/items';
+import { drawWornJewel } from './art/jewels';
 import { paintFile, paintNow } from './art/paint';
 import type { DiamondBackend, Ended, Started } from './backend';
 import { factText } from './factText';
@@ -57,6 +58,7 @@ export function PlayLevel({
   prefs,
   still,
   worn,
+  jewel,
   help,
   guided,
   seenTips,
@@ -70,6 +72,8 @@ export function PlayLevel({
   /** Less motion. */
   still: boolean;
   worn: Worn;
+  /** The Jewel Case piece Nugget wears (Jeweller's Bench). */
+  jewel?: string;
   /** How much Nugget helps (Lots / Some / Off). */
   help: Help;
   /** The guided first go (a new pupil's first level 1, or "Replay the guide"). */
@@ -349,6 +353,7 @@ export function PlayLevel({
       drawWinch(ctx, PIVOT.x, PIVOT.y, worn.winch, turn, time, still);
       const pose = effects.current.dancing(time) ? 'cheer' : s.phase === 'question' ? 'oops' : s.passTick !== null ? 'cheer' : 'stand';
       drawNugget(ctx, NUGGET_SPOT.x, NUGGET_SPOT.y, 80, worn.hat, pose, time, still, -1);
+      drawWornJewel(ctx, jewel, NUGGET_SPOT.x, NUGGET_SPOT.y, 80, -1);
       effects.current.draw(ctx, dt, time);
       if (tum && tumbling) {
         const k = (time - tum.start) / 0.6;

@@ -5,7 +5,7 @@
  */
 import { AUTO_FOCUS, type MathsFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
-import { BEDS, CAVERNS, FIRST_BED, FIRST_CAVERN, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
+import { BEDS, CAVERNS, FIRST_BED, FIRST_CAVERN, GEMS, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
 import { DIG_MONSTERS } from '../../../shared/diamond/caverns';
 import { RARE_FINDS, SKELETONS, boneId, type Museum } from '../../../shared/diamond/fossils';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/diamond/memoryServices';
@@ -56,6 +56,8 @@ export interface Trial {
     museum(skeletons: number): void;
     /** Pretend this many rare finds are in the Rare Bone Book (commonest first), with some bed goes dug. */
     rareBoneBook(kinds: number): void;
+    /** Pretend the Gem Pouch holds this many of every gem (rare gems and the Heart Diamond too), with coins to make things. */
+    gemPouch(each: number): void;
     restart(): void;
   };
 }
@@ -175,6 +177,12 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         p.lifetime.finds = {};
         RARE_FINDS.slice(0, kinds).forEach((f, i) => { p.lifetime.finds![f.id] = { count: 4 - (i % 4), first: '2026-12-04' }; });
         p.lifetime.bedGoes = [6, 8, 7, 5, 9, 4, 3, 2, 1, 0];
+        save();
+      },
+      gemPouch(each) {
+        const p = player();
+        p.lifetime.pouch = Object.fromEntries([...GEMS, ...RARE_GEMS].map((g) => [g.id, g.id === 'heartDiamond' ? Math.min(each, 1) : each]));
+        p.coins = Math.max(p.coins, each * 100);
         save();
       },
       jumpTo(level) {

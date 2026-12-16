@@ -191,6 +191,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
             Your gems were worth {r.coins} coins. {r.passed ? 'A replay' : 'A try that falls short'} keeps {sharePercent} in every 100 ({sharePercent}%), so you kept <strong>{ended.coins}</strong>.
           </p>
         )}
+        {(ended.perk ?? 0) > 0 && <p>✨ +{ended.perk} of those from the sparkly jewel Nugget is wearing.</p>}
         {r.questions > 0 && <p>Hold on! questions: you held on {r.held} of {r.questions} times.</p>}
         {r.freeBoost && <p>A mystery sack gave you a free {BOOSTS.find((b) => b.id === r.freeBoost)?.name} for your next level.</p>}
         {ended.newLevel && r.level < LAST_LEVEL && !unlimited && !(double && (ended.player.newLevelCount ?? 1) < 2) && <p>Level {r.level + 1} opens tomorrow. You can replay any level you’ve passed for stars, gems and coins.</p>}

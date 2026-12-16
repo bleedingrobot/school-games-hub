@@ -15,6 +15,7 @@ import { drawBoneShape } from './art/fossils';
 import { levelName, levelNumber } from './levelNames';
 import { paintFile } from './art/paint';
 import { drawRig, type Worn } from './art/items';
+import { drawWornJewel } from './art/jewels';
 import type { DiamondPrefs } from './prefs';
 import { HubLink, SoundButton } from './HubButtons';
 import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
@@ -59,7 +60,7 @@ const bedSign = (c: CanvasRenderingContext2D, size: number) => drawBoneShape(c, 
 
 type Tab = 'levels' | 'dig' | 'beds';
 
-export type MapButton = 'play' | 'shop' | 'book' | 'how' | 'hall';
+export type MapButton = 'play' | 'shop' | 'bench' | 'book' | 'how' | 'hall';
 
 export function LevelMap({
   player,
@@ -75,6 +76,7 @@ export function LevelMap({
   still,
   prefs,
   worn,
+  jewel,
   onPrefs,
 }: {
   player: Player;
@@ -93,6 +95,8 @@ export function LevelMap({
   prefs: DiamondPrefs;
   /** What's worn, with the Century Club looks on top. */
   worn: Worn;
+  /** The Jewel Case piece Nugget wears (Jeweller's Bench). */
+  jewel?: string;
   onPrefs: (p: DiamondPrefs) => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -226,7 +230,7 @@ export function LevelMap({
 
       <div className="dd-map__side">
         <div className="dd-nugget">
-          <Sprite size={150} className="dd-nugget__kiwi" draw={(c, t) => drawNugget(c, 46, 96, 82, worn.hat, glow ? 'point' : 'wave', t, still)} animate={!still} />
+          <Sprite size={150} className="dd-nugget__kiwi" draw={(c, t) => { drawNugget(c, 46, 96, 82, worn.hat, glow ? 'point' : 'wave', t, still); drawWornJewel(c, jewel, 46, 96, 82); }} animate={!still} />
           <div className="dd-bubble">
             <p className="dd-bubble__text" aria-live="polite">{step.text}</p>
             <button type="button" className="button button--light dd-btn dd-btn--small" onClick={onShowMe}>Show me</button>
@@ -239,9 +243,10 @@ export function LevelMap({
           {why && <p id="dd-why" className="dd-why">{why}</p>}
           <div className="dd-menu__row">
             <button type="button" className={`dd-tile${glow === 'shop' ? ' dd-glow' : ''}`} data-key="1" onClick={() => onOpen('shop')}><KeyBadge k="1" /><span className="dd-tile__icon" aria-hidden="true">🛒</span>Shop{player.freeBoost && <span className="dd-tile__badge">Free boost!</span>}</button>
-            <button type="button" className={`dd-tile${glow === 'book' ? ' dd-glow' : ''}`} data-key="2" onClick={() => onOpen('book')}><KeyBadge k="2" /><span className="dd-tile__icon" aria-hidden="true">📖</span>{dig ? 'Books' : 'Gem Book'}</button>
-            <button type="button" className={`dd-tile${glow === 'hall' ? ' dd-glow' : ''}`} data-key="3" onClick={() => onOpen('hall')}><KeyBadge k="3" /><span className="dd-tile__icon" aria-hidden="true">🏆</span><span className="dd-tile__long">Hall of Finders</span><span className="dd-tile__short" aria-hidden="true">Hall</span></button>
-            <button type="button" className={`dd-tile${glow === 'how' ? ' dd-glow' : ''}`} data-key="4" onClick={() => onOpen('how')}><KeyBadge k="4" /><span className="dd-tile__icon" aria-hidden="true">❓</span><span className="dd-tile__long">How to play</span><span className="dd-tile__short" aria-hidden="true">Help</span></button>
+            <button type="button" className={`dd-tile${glow === 'bench' ? ' dd-glow' : ''}`} data-key="2" onClick={() => onOpen('bench')}><KeyBadge k="2" /><span className="dd-tile__icon" aria-hidden="true">💍</span><span className="dd-tile__long">Jeweller’s Bench</span><span className="dd-tile__short" aria-hidden="true">Bench</span></button>
+            <button type="button" className={`dd-tile${glow === 'book' ? ' dd-glow' : ''}`} data-key="3" onClick={() => onOpen('book')}><KeyBadge k="3" /><span className="dd-tile__icon" aria-hidden="true">📖</span>{dig ? 'Books' : 'Gem Book'}</button>
+            <button type="button" className={`dd-tile${glow === 'hall' ? ' dd-glow' : ''}`} data-key="4" onClick={() => onOpen('hall')}><KeyBadge k="4" /><span className="dd-tile__icon" aria-hidden="true">🏆</span><span className="dd-tile__long">Hall of Finders</span><span className="dd-tile__short" aria-hidden="true">Hall</span></button>
+            <button type="button" className={`dd-tile dd-tile--wide${glow === 'how' ? ' dd-glow' : ''}`} data-key="5" onClick={() => onOpen('how')}><KeyBadge k="5" /><span className="dd-tile__icon" aria-hidden="true">❓</span><span className="dd-tile__long">How to play</span><span className="dd-tile__short" aria-hidden="true">Help</span></button>
           </div>
         </div>
       </div>
