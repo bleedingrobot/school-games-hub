@@ -5,7 +5,7 @@
 import { seededRandom } from '../maths/serverQuestions';
 import { CRYSTAL_CRACKS } from './alientech';
 
-export type AlienKind = 'drones' | 'abductor' | 'mothership' | 'mimic' | 'hive' | 'convoy' | 'crystal' | 'raid';
+export type AlienKind = 'drones' | 'abductor' | 'mothership' | 'mimic' | 'hive' | 'convoy' | 'crystal' | 'raid' | 'queen';
 
 /** An alien met on landing, waiting for the pupil. */
 export type AlienPending =
@@ -16,7 +16,9 @@ export type AlienPending =
   /** B.4: drones attack the refugee convoy being escorted; each wrong answer loses one refugee ship. */
   | { kind: 'alien'; alien: 'convoy'; left: number; total: number; ships: number; tries: number }
   /** B.5: a crystal walker; lasers bounce off, only the Sonic cannon cracks it (`left` cracks to go). */
-  | { kind: 'alien'; alien: 'crystal'; left: number; tries: number };
+  | { kind: 'alien'; alien: 'crystal'; left: number; tries: number }
+  /** B.6: the Hive Queen, in one of her four phases (QUEEN_PHASES), with right answers still needed in it. */
+  | { kind: 'alien'; alien: 'queen'; phase: number; left: number; tries: number };
 
 /** One alien encounter in ALIEN_IN landings after Arrival day. */
 export const ALIEN_IN = 3;
@@ -67,7 +69,7 @@ export const TRADER_DETAILS = [
 ] as const;
 
 /** Which alien (if any) is met on this landing: drones 35%, abductor 22%, a probe 18% (if none is following), mimic 13%, crystal walker 12%. */
-export function alienMeet(seed: string, day: number, jumpNo: number, probeFollowing: boolean): Exclude<AlienKind, 'hive' | 'convoy' | 'raid'> | 'probe' | null {
+export function alienMeet(seed: string, day: number, jumpNo: number, probeFollowing: boolean): Exclude<AlienKind, 'hive' | 'convoy' | 'raid' | 'queen'> | 'probe' | null {
   const r = seededRandom(`trader-alien:${seed}:${day}:${jumpNo}`);
   if (Math.floor(r() * ALIEN_IN) !== 0) return null;
   const x = r() * 100;
@@ -79,7 +81,7 @@ export function alienMeet(seed: string, day: number, jumpNo: number, probeFollow
 }
 
 /** A new alien encounter of this kind (the abductor goes for the good the pupil has most of). */
-export function meetAlien(kind: Exclude<AlienKind, 'hive' | 'convoy' | 'raid'>, seed: string, cargo: readonly number[]): AlienPending | null {
+export function meetAlien(kind: Exclude<AlienKind, 'hive' | 'convoy' | 'raid' | 'queen'>, seed: string, cargo: readonly number[]): AlienPending | null {
   const r = seededRandom(`trader-alien-make:${seed}:${kind}`);
   if (kind === 'drones') {
     const total = DRONES_MIN + Math.floor(r() * (DRONES_MAX - DRONES_MIN + 1));

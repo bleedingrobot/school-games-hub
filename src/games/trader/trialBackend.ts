@@ -78,6 +78,8 @@ export interface Trial {
     rift(): void;
     /** B.5: aliens raid the pupil's Forge system today (needs a built system). */
     raid(): void;
+    /** B.6: at The Far Gate in the Rift with all three alien tech built (beaten: the Queen already beaten, ending not picked). */
+    homeworld(beaten?: boolean): void;
     /** A pretend classmate sends the pupil a cargo gift (A.9). */
     giftFromClassmate(): void;
     /** Pretend a New Season has started: a built system waits for the keep-or-fresh choice, and the game is cleared. Reload after. */
@@ -279,6 +281,10 @@ const trialMateId = (i: number): string => `00000000-0000-4000-8000-${String(i +
         const galaxy = makeGalaxy(seed);
         g.t = { ...g.t, location: riftGate(galaxy), market: marketFor(galaxy, riftGate(galaxy), g.t.day), credits: Math.max(g.t.credits, 20000), fuel: Math.max(g.t.fuel, 40), jumpsLeft: Math.max(g.t.jumpsLeft, 10) };
         if (g.invasion) g.invasion = { ...g.invasion, translator: true, alienCargo: [3, 1, 0], parts: [3, 3, 4] };
+      }),
+      homeworld: (beaten) => edit((g) => {
+        g.pending = null;
+        if (g.invasion) g.invasion = { ...g.invasion, rift: 7, riftSeen: [1, 7], translator: true, tech: ['plasma', 'phase', 'warp'], ...(beaten ? { queen: true as const } : {}) };
       }),
       raid: () => edit((g) => {
         if (g.invasion) g.invasion = { ...g.invasion, raid: { day: g.t.day, defended: Math.min(RAID_DRONES - 2, forgeDefence(g.system)) } };

@@ -1205,3 +1205,16 @@
 .st-codex__pic { width: 72px; height: 72px; flex: none; border-radius: 0.5rem; display: grid; place-items: center; font-size: 2.4rem; object-fit: cover; }
 .st-codex__real { color: #a5f3fc; }
 .st-rift__workshop { border-top: 1px solid rgba(232, 121, 249, 0.35); margin: 0.5rem 0; padding-top: 0.5rem; }
+
+/* B.6: the Hive Queen, the ending choice and the parade. */
+.st-alien--queen { border-color: #e879f9; }
+.st-alien--queen .st-alien__meter { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.st-queen__done { opacity: 0.5; text-decoration: line-through; }
+.st-queen__now { font-weight: 800; color: #f0abfc; }
+.st-queen__next { opacity: 0.7; }
+.st-invasion--over { border-color: #facc15; }
+.st-rift__home { border: 1px solid rgba(232, 121, 249, 0.6); }
+.st-ending__parade { font-size: 2rem; white-space: nowrap; overflow: hidden; animation: st-parade 6s linear infinite; }
+@keyframes st-parade { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
+@media (prefers-reduced-motion: reduce) { .st-ending__parade { animation: none; } }
+.st-ending .st-arrival__rift:empty { display: none; }

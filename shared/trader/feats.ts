@@ -55,6 +55,9 @@ export const FEATS = {
   codex: 'Alien codex entries (of 8)',
   alien_forge: 'Alien Forge pack pieces built (of 5)',
   raids_beaten: 'Alien raids on your Forge system beaten',
+  queen: 'The Hive Queen beaten (1)',
+  peace: 'Chose Peace with the Hive (1)',
+  victory: 'Chose Victory over the Hive (1)',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 
