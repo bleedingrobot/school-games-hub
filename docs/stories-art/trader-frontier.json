@@ -1,0 +1,2566 @@
+{
+  "_from": "docs/plans/trader-frontier/PLAN.md. Every painted slot the Star Trader Fleet and Frontier (A.1-A.9) and Alien Invasion (B.1-B.6) work added that has no .webp yet: ranks, crew faces, pets, relics, events, bosses, specials, wanted posters, Cutlass flight art, five new ships (side view and hold top-down), the invasion pictures, the Forge silly and alien packs and 13 trophies in three metals. Cut-outs are painted on plain white; maps and ring strips are 2:1 / 4:1 textures. Paints with --style a for scenes; each picture names its own style where it is not a.",
+  "game": "trader-frontier",
+  "filename_prefix": "trader-frontier/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "a",
+  "styles": {
+    "a": "Painterly sci-fi storybook illustration, deep space blues and purples with glowing planets and warm light, cinematic, hopeful and friendly, suitable for children aged 8 to 12, no writing, no letters, no numbers, no logos anywhere. ",
+    "cutout": "Game UI icon, painterly sci-fi trading game style, one subject alone on a plain pure white background, centred, bright friendly colours, made for children aged 8 to 11, crisp edges, soft studio light, no shadow, no text, no letters, no numbers. ",
+    "ship": "Painted sci-fi spaceship game sprite, seen from the side, flat side view, nose pointing right, weathered off-white and grey hull plates with orange trim and glowing blue engines at the back, one object alone on a plain pure white background, centred, soft even light, no shadow, no text, no letters, no numbers. ",
+    "top": "Top-down 2D game sprite of a painted sci-fi spaceship, viewed from straight overhead like a floor plan, flat orthographic plan view with no perspective and no tilt, none of the ship's sides visible, mirror symmetrical top to bottom, nose pointing right, weathered off-white and grey hull plates with orange trim and glowing blue engines at the back, one object alone on a plain pure white background, centred, soft even light, no shadow, no text, no letters, no numbers. ",
+    "map": "Cinematic film concept art, richly detailed, natural colours, realistic fine detail. Seamless flat surface texture map, seen from directly above as one flat rectangular texture map that fills the whole picture edge to edge, wide 2 to 1 shape, the left and right edges continue into each other, no stars, no black space, no horizon, no ball, no text. ",
+    "button": "Game UI button picture, painterly sci-fi trading game style, one bold simple subject large and centred on a soft dark blue starry background, bright friendly colours, reads clearly at 100 pixels wide, made for children aged 8 to 11, no text, no letters, no numbers. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/stories-art-inbox/trader-frontier",
+  "picks": "docs/stories-art/trader-frontier-picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "rank-1",
+      "prompt": "A captain rank badge for Cadet: a shiny round badge with one small silver chevron and a tiny rocket, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-1",
+      "max": 256
+    },
+    {
+      "name": "rank-2",
+      "prompt": "A captain rank badge for Deckhand: a round badge with a silver anchor and a rope, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-2",
+      "max": 256
+    },
+    {
+      "name": "rank-3",
+      "prompt": "A captain rank badge for Pilot: a round badge with silver pilot wings spread either side of a small star, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-3",
+      "max": 256
+    },
+    {
+      "name": "rank-4",
+      "prompt": "A captain rank badge for Lieutenant: a round badge with a bronze medal ribbon and one gold bar, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-4",
+      "max": 256
+    },
+    {
+      "name": "rank-5",
+      "prompt": "A captain rank badge for Navigator: a round badge with a gold compass rose and a tiny planet, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-5",
+      "max": 256
+    },
+    {
+      "name": "rank-6",
+      "prompt": "A captain rank badge for Commander: a round badge with a gold star and two gold bars, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-6",
+      "max": 256
+    },
+    {
+      "name": "rank-7",
+      "prompt": "A captain rank badge for Captain: a round badge with a big gold star ringed by four small stars, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-7",
+      "max": 256
+    },
+    {
+      "name": "rank-8",
+      "prompt": "A captain rank badge for Commodore: a round badge with a glowing comet crossing a gold shield, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-8",
+      "max": 256
+    },
+    {
+      "name": "rank-9",
+      "prompt": "A captain rank badge for Admiral: a round badge with a golden crown above crossed silver rockets, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-9",
+      "max": 256
+    },
+    {
+      "name": "rank-10",
+      "prompt": "A captain rank badge for Admiral of the Stars: a grand round badge of gold and deep blue with a swirling galaxy in the middle, a gold crown on top and sparkling rays, polished metal and enamel, game medal style. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/ranks",
+      "file": "rank-10",
+      "max": 256
+    },
+    {
+      "name": "gunner-0",
+      "prompt": "Head and shoulders portrait of a brave space gunner wearing a padded helmet with a targeting visor: a friendly young woman with short red hair, warm brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "gunner-0",
+      "max": 256
+    },
+    {
+      "name": "gunner-1",
+      "prompt": "Head and shoulders portrait of a brave space gunner wearing a padded helmet with a targeting visor: a friendly older man with a grey beard, pale skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "gunner-1",
+      "max": 256
+    },
+    {
+      "name": "gunner-2",
+      "prompt": "Head and shoulders portrait of a brave space gunner wearing a padded helmet with a targeting visor: a friendly young man with curly black hair and a big smile, dark brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "gunner-2",
+      "max": 256
+    },
+    {
+      "name": "gunner-3",
+      "prompt": "Head and shoulders portrait of a brave space gunner wearing a padded helmet with a targeting visor: a friendly green alien with big gentle eyes and two little antennae, green skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "gunner-3",
+      "max": 256
+    },
+    {
+      "name": "engineer-0",
+      "prompt": "Head and shoulders portrait of a cheerful space engineer with goggles, a wrench and an oil-smudged nose: a friendly young woman with short red hair, warm brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "engineer-0",
+      "max": 256
+    },
+    {
+      "name": "engineer-1",
+      "prompt": "Head and shoulders portrait of a cheerful space engineer with goggles, a wrench and an oil-smudged nose: a friendly older man with a grey beard, pale skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "engineer-1",
+      "max": 256
+    },
+    {
+      "name": "engineer-2",
+      "prompt": "Head and shoulders portrait of a cheerful space engineer with goggles, a wrench and an oil-smudged nose: a friendly young man with curly black hair and a big smile, dark brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "engineer-2",
+      "max": 256
+    },
+    {
+      "name": "engineer-3",
+      "prompt": "Head and shoulders portrait of a cheerful space engineer with goggles, a wrench and an oil-smudged nose: a friendly green alien with big gentle eyes and two little antennae, green skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "engineer-3",
+      "max": 256
+    },
+    {
+      "name": "pilot-0",
+      "prompt": "Head and shoulders portrait of a confident space pilot in a flight cap and scarf with round flying goggles: a friendly young woman with short red hair, warm brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "pilot-0",
+      "max": 256
+    },
+    {
+      "name": "pilot-1",
+      "prompt": "Head and shoulders portrait of a confident space pilot in a flight cap and scarf with round flying goggles: a friendly older man with a grey beard, pale skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "pilot-1",
+      "max": 256
+    },
+    {
+      "name": "pilot-2",
+      "prompt": "Head and shoulders portrait of a confident space pilot in a flight cap and scarf with round flying goggles: a friendly young man with curly black hair and a big smile, dark brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "pilot-2",
+      "max": 256
+    },
+    {
+      "name": "pilot-3",
+      "prompt": "Head and shoulders portrait of a confident space pilot in a flight cap and scarf with round flying goggles: a friendly green alien with big gentle eyes and two little antennae, green skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "pilot-3",
+      "max": 256
+    },
+    {
+      "name": "trader-0",
+      "prompt": "Head and shoulders portrait of a clever space trader in a smart coat and a feathered hat holding a coin: a friendly young woman with short red hair, warm brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "trader-0",
+      "max": 256
+    },
+    {
+      "name": "trader-1",
+      "prompt": "Head and shoulders portrait of a clever space trader in a smart coat and a feathered hat holding a coin: a friendly older man with a grey beard, pale skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "trader-1",
+      "max": 256
+    },
+    {
+      "name": "trader-2",
+      "prompt": "Head and shoulders portrait of a clever space trader in a smart coat and a feathered hat holding a coin: a friendly young man with curly black hair and a big smile, dark brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "trader-2",
+      "max": 256
+    },
+    {
+      "name": "trader-3",
+      "prompt": "Head and shoulders portrait of a clever space trader in a smart coat and a feathered hat holding a coin: a friendly green alien with big gentle eyes and two little antennae, green skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "trader-3",
+      "max": 256
+    },
+    {
+      "name": "navigator-0",
+      "prompt": "Head and shoulders portrait of a dreamy space navigator holding a glowing star map and wearing a tiny telescope on a strap: a friendly young woman with short red hair, warm brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "navigator-0",
+      "max": 256
+    },
+    {
+      "name": "navigator-1",
+      "prompt": "Head and shoulders portrait of a dreamy space navigator holding a glowing star map and wearing a tiny telescope on a strap: a friendly older man with a grey beard, pale skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "navigator-1",
+      "max": 256
+    },
+    {
+      "name": "navigator-2",
+      "prompt": "Head and shoulders portrait of a dreamy space navigator holding a glowing star map and wearing a tiny telescope on a strap: a friendly young man with curly black hair and a big smile, dark brown skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "navigator-2",
+      "max": 256
+    },
+    {
+      "name": "navigator-3",
+      "prompt": "Head and shoulders portrait of a dreamy space navigator holding a glowing star map and wearing a tiny telescope on a strap: a friendly green alien with big gentle eyes and two little antennae, green skin. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/crew",
+      "file": "navigator-3",
+      "max": 256
+    },
+    {
+      "name": "cat",
+      "prompt": "A fluffy grey space cat in a tiny round glass helmet with a little tail poking out. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/pets",
+      "file": "cat",
+      "max": 256
+    },
+    {
+      "name": "puppy",
+      "prompt": "A small friendly robot puppy made of silver panels with a glowing blue nose and a wagging antenna tail. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/pets",
+      "file": "puppy",
+      "max": 256
+    },
+    {
+      "name": "jelly",
+      "prompt": "A glowing pink jellyfish floating gently with soft trailing tentacles and a happy face. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/pets",
+      "file": "jelly",
+      "max": 256
+    },
+    {
+      "name": "owl",
+      "prompt": "A round wise star owl with deep blue feathers speckled with tiny stars and big golden eyes. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/pets",
+      "file": "owl",
+      "max": 256
+    },
+    {
+      "name": "axolotl",
+      "prompt": "A smiling pink moon axolotl with feathery frills on its head, floating in a little bubble of air. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/pets",
+      "file": "axolotl",
+      "max": 256
+    },
+    {
+      "name": "kiwi",
+      "prompt": "A cute round kiwi bird wearing a small rocket backpack with a tiny flame. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/pets",
+      "file": "kiwi",
+      "max": 256
+    },
+    {
+      "name": "slime",
+      "prompt": "A bouncy sparkling blue comet slime blob with a happy face and a little glowing tail. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/pets",
+      "file": "slime",
+      "max": 256
+    },
+    {
+      "name": "dragon",
+      "prompt": "A tiny baby nebula dragon in purple and pink with swirling star patterns on its wings, puffing a small glowing star. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/pets",
+      "file": "dragon",
+      "max": 256
+    },
+    {
+      "name": "hum-stone",
+      "prompt": "A smooth grey humming stone with glowing sound-wave rings around it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "hum-stone",
+      "max": 256
+    },
+    {
+      "name": "glass-key",
+      "prompt": "A clear glass key shining like crystal with a faint rainbow glow. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "glass-key",
+      "max": 256
+    },
+    {
+      "name": "star-map",
+      "prompt": "A folded old star map with glowing dots of stars drifting off the paper. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "star-map",
+      "max": 256
+    },
+    {
+      "name": "tiny-crown",
+      "prompt": "A very tiny golden crown with small jewels, no bigger than a thumb, beside a pea for scale. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "tiny-crown",
+      "max": 256
+    },
+    {
+      "name": "echo-shell",
+      "prompt": "A pearly spiral sea shell with soft sound waves swirling out of it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "echo-shell",
+      "max": 256
+    },
+    {
+      "name": "clock-seed",
+      "prompt": "A brass clockwork acorn seed with tiny gears showing through and a small green sprout. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "clock-seed",
+      "max": 256
+    },
+    {
+      "name": "warm-egg",
+      "prompt": "A smooth warm stone egg glowing orange from inside with soft heat shimmer. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "warm-egg",
+      "max": 256
+    },
+    {
+      "name": "rainbow-feather",
+      "prompt": "A long floating feather shining with every rainbow colour. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "rainbow-feather",
+      "max": 256
+    },
+    {
+      "name": "sky-coin",
+      "prompt": "A round silver coin showing a tiny planet on its face and sparkling at the rim. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "sky-coin",
+      "max": 256
+    },
+    {
+      "name": "singing-bell",
+      "prompt": "A little golden bell with musical notes made of light floating from it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "singing-bell",
+      "max": 256
+    },
+    {
+      "name": "moon-lantern",
+      "prompt": "A round paper lantern shaped like a glowing full moon. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "moon-lantern",
+      "max": 256
+    },
+    {
+      "name": "ink-pot",
+      "prompt": "A dark blue ink pot overflowing with shimmering starry ink. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "ink-pot",
+      "max": 256
+    },
+    {
+      "name": "gear-heart",
+      "prompt": "A small heart made of interlocking brass gears with a faint pink glow. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "gear-heart",
+      "max": 256
+    },
+    {
+      "name": "comet-tear",
+      "prompt": "A single frozen drop shaped like a comet with an icy blue tail inside. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "comet-tear",
+      "max": 256
+    },
+    {
+      "name": "dream-dice",
+      "prompt": "A glowing purple dice with soft dream clouds drifting from it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "dream-dice",
+      "max": 256
+    },
+    {
+      "name": "old-robot-eye",
+      "prompt": "A big round old robot eye with a glass lens and a glowing blue pupil trailing wires. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "old-robot-eye",
+      "max": 256
+    },
+    {
+      "name": "crystal-flute",
+      "prompt": "A slender flute carved from clear violet crystal with glowing sound sparkles. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "crystal-flute",
+      "max": 256
+    },
+    {
+      "name": "mirror-shard",
+      "prompt": "A jagged shard of silver mirror reflecting a tiny starry sky. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "mirror-shard",
+      "max": 256
+    },
+    {
+      "name": "ancient-sock",
+      "prompt": "A single very old stripy sock with a patch, floating with a few sparkles. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "ancient-sock",
+      "max": 256
+    },
+    {
+      "name": "gravity-marble",
+      "prompt": "A glass marble with tiny pebbles floating in orbit around it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "gravity-marble",
+      "max": 256
+    },
+    {
+      "name": "star-diamond",
+      "prompt": "A huge sparkling diamond cut like a star shining white and pale blue. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "star-diamond",
+      "max": 256
+    },
+    {
+      "name": "nebula-jar",
+      "prompt": "A glass jar holding a swirling purple and pink nebula cloud with tiny stars. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "nebula-jar",
+      "max": 256
+    },
+    {
+      "name": "first-message",
+      "prompt": "A rolled scroll tied with ribbon with strange glowing symbols that look like swirls, not real letters. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "first-message",
+      "max": 256
+    },
+    {
+      "name": "relic-kraken-pearl",
+      "prompt": "A big shimmering pearl with a tiny glowing ocean world swirling inside it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/relics",
+      "file": "kraken-pearl",
+      "max": 256
+    },
+    {
+      "name": "event-goldrush",
+      "prompt": "A shining pile of gold ore nuggets with a pickaxe and a mine cart. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/events",
+      "file": "goldrush",
+      "max": 128
+    },
+    {
+      "name": "event-flare",
+      "prompt": "A bright orange sun with a huge curling solar flare. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/events",
+      "file": "flare",
+      "max": 128
+    },
+    {
+      "name": "event-festival",
+      "prompt": "Colourful fireworks bursting with party streamers and lanterns. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/events",
+      "file": "festival",
+      "max": 128
+    },
+    {
+      "name": "event-drought",
+      "prompt": "A cracked dry desert ground with a single empty water bucket and a hot sun. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/events",
+      "file": "drought",
+      "max": 128
+    },
+    {
+      "name": "event-holiday",
+      "prompt": "A friendly pirate ship under a beach umbrella with a deck chair and a drink. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/events",
+      "file": "holiday",
+      "max": 128
+    },
+    {
+      "name": "event-fair",
+      "prompt": "A bright striped trade fair tent with flags and little market crates. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/events",
+      "file": "fair",
+      "max": 128
+    },
+    {
+      "name": "kraken",
+      "prompt": "A giant friendly-scary space kraken with a huge purple head, big yellow eyes and long curling tentacles with glowing blue suckers, floating among stars. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/bosses",
+      "file": "kraken",
+      "max": 480
+    },
+    {
+      "name": "kraken-pearl",
+      "prompt": "A single big glowing pearl, shimmering pink and blue, held in a small open clam shell. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/bosses",
+      "file": "kraken-pearl",
+      "max": 128
+    },
+    {
+      "name": "special-tractor",
+      "prompt": "A spaceship tractor beam emitter: a round metal dish glowing with a soft green beam pulling a small crate. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/specials",
+      "file": "tractor",
+      "max": 128
+    },
+    {
+      "name": "special-cloak",
+      "prompt": "A cloaking device: a small round metal gadget with a shimmering see-through purple ripple around it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/specials",
+      "file": "cloak",
+      "max": 128
+    },
+    {
+      "name": "wanted-cutlass",
+      "prompt": "A wanted-poster style portrait of Queen Cutlass, a proud pirate queen with a feathered tricorn hat with a jewelled crown, a long red coat, a gold earring and a confident smirk, holding a glowing cutlass laser sword, head and shoulders on aged parchment. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/wanted",
+      "file": "cutlass",
+      "max": 320
+    },
+    {
+      "name": "wanted-mo",
+      "prompt": "A wanted-poster style portrait of Minefield Mo, a cheeky pirate with a spiky round hat made of little space mines, a patchy beard, a grin and goggles, head and shoulders on aged parchment. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/wanted",
+      "file": "mo",
+      "max": 320
+    },
+    {
+      "name": "wanted-phantom",
+      "prompt": "A wanted-poster style portrait of The Phantom, a spooky but friendly ghost pirate captain, see-through and glowing pale blue with a tattered tricorn hat and wispy edges, head and shoulders on aged parchment. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/wanted",
+      "file": "phantom",
+      "max": 320
+    },
+    {
+      "name": "cutlass-1",
+      "prompt": "Queen Cutlass's pirate flagship seen from directly above, nose pointing down, a sleek red and gold warship with a crown emblem, one big laser on the front, calm and tidy. Flat top-down plan view, one object alone on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/flight",
+      "file": "cutlass-1",
+      "max": 512
+    },
+    {
+      "name": "cutlass-2",
+      "prompt": "Queen Cutlass's flagship seen from directly above, nose pointing down, glowing blue shield bubble round the red and gold hull, shield plates open. Flat top-down plan view, one object alone on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/flight",
+      "file": "cutlass-2",
+      "max": 512
+    },
+    {
+      "name": "cutlass-3",
+      "prompt": "Queen Cutlass's flagship seen from directly above, nose pointing down, engines blazing orange, extra gun pods unfolded, red and gold hull glowing. Flat top-down plan view, one object alone on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/flight",
+      "file": "cutlass-3",
+      "max": 512
+    },
+    {
+      "name": "dragonfly",
+      "prompt": "The Dragonfly: a slim fast scout ship like a dragonfly with long thin glassy shimmering wings, a long narrow body and a bubble cockpit, bright green and teal. Side view, facing right.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "ship",
+      "folder": "games/trader/art/paint/ships",
+      "file": "dragonfly",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "stag-beetle",
+      "prompt": "The Stag Beetle: a tough fighter ship like a stag beetle with two big curved horn-shaped gun arms at the nose and a thick armoured shell, dark red and gold. Side view, facing right.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "ship",
+      "folder": "games/trader/art/paint/ships",
+      "file": "stag-beetle",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "moth",
+      "prompt": "The Moth: a soft sneaky ship like a moth with wide dusty grey-violet wings and feathery antenna fins, quiet small engines, a gentle glow. Side view, facing right.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "ship",
+      "folder": "games/trader/art/paint/ships",
+      "file": "moth",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "queen-ant",
+      "prompt": "The Queen Ant: a huge heavy cargo hauler like a queen ant with a big round rear cargo body, a small head cockpit, six little leg-like struts and a golden crown mark, deep orange and brown. Side view, facing right.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "ship",
+      "folder": "games/trader/art/paint/ships",
+      "file": "queen-ant",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "glim-skimmer",
+      "prompt": "The Glim Skimmer: a sleek captured alien skimmer ship made of smooth glowing violet and pink crystal, jellyfish-like curved hull and trailing light fins, glowing magenta engines. Side view, facing right.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "ship",
+      "folder": "games/trader/art/paint/ships",
+      "file": "glim-skimmer",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "dragonfly-top",
+      "prompt": "The Dragonfly seen from above: a slim fast scout ship like a dragonfly with long thin glassy shimmering wings, a long narrow body and a bubble cockpit, bright green and teal. A big open rectangular cargo deck in the middle showing a flat empty floor divided into a neat grid of square bays.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "top",
+      "folder": "games/trader/art/paint/top",
+      "file": "dragonfly",
+      "max": 1200
+    },
+    {
+      "name": "stag-beetle-top",
+      "prompt": "The Stag Beetle seen from above: a tough fighter ship like a stag beetle with two big curved horn-shaped gun arms at the nose and a thick armoured shell, dark red and gold. A big open rectangular cargo deck in the middle showing a flat empty floor divided into a neat grid of square bays.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "top",
+      "folder": "games/trader/art/paint/top",
+      "file": "stag-beetle",
+      "max": 1200
+    },
+    {
+      "name": "moth-top",
+      "prompt": "The Moth seen from above: a soft sneaky ship like a moth with wide dusty grey-violet wings and feathery antenna fins, quiet small engines, a gentle glow. A big open rectangular cargo deck in the middle showing a flat empty floor divided into a neat grid of square bays.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "top",
+      "folder": "games/trader/art/paint/top",
+      "file": "moth",
+      "max": 1200
+    },
+    {
+      "name": "queen-ant-top",
+      "prompt": "The Queen Ant seen from above: a huge heavy cargo hauler like a queen ant with a big round rear cargo body, a small head cockpit, six little leg-like struts and a golden crown mark, deep orange and brown. A big open rectangular cargo deck in the middle showing a flat empty floor divided into a neat grid of square bays.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "top",
+      "folder": "games/trader/art/paint/top",
+      "file": "queen-ant",
+      "max": 1200
+    },
+    {
+      "name": "glim-skimmer-top",
+      "prompt": "The Glim Skimmer seen from above: a sleek captured alien skimmer ship made of smooth glowing violet and pink crystal, jellyfish-like curved hull and trailing light fins, glowing magenta engines. A big open rectangular cargo deck in the middle showing a flat empty floor divided into a neat grid of square bays.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "cut",
+      "style": "top",
+      "folder": "games/trader/art/paint/top",
+      "file": "glim-skimmer",
+      "max": 1200
+    },
+    {
+      "name": "signal-0",
+      "prompt": "A faint wobbly line of green light on a radar screen in a dark space cabin, a tiny blip in the middle. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "signal-0",
+      "max": 256
+    },
+    {
+      "name": "signal-1",
+      "prompt": "A glowing radio dish pointing at the stars with a soft ring of pulsing signal waves, a message of coloured dots coming in. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "signal-1",
+      "max": 256
+    },
+    {
+      "name": "signal-2",
+      "prompt": "A computer screen decoding a strange pattern of purple blocks into a clear shape, a scientist's hand pointing at it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "signal-2",
+      "max": 256
+    },
+    {
+      "name": "signal-3",
+      "prompt": "A bright star map with a purple line drawn to one planet and glowing dots marking where the signal comes from. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "signal-3",
+      "max": 256
+    },
+    {
+      "name": "signal-4",
+      "prompt": "A huge glowing purple rift opening in space with a faint shape of ships far inside, a warning red glow. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "signal-4",
+      "max": 256
+    },
+    {
+      "name": "arrival",
+      "prompt": "A giant swirling purple and pink rift tearing open in space above a peaceful blue planet, glowing alien ships beginning to pour out, dramatic but not scary, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "arrival"
+    },
+    {
+      "name": "drones",
+      "prompt": "A swarm of small round purple Zorblet drones with one glowing eye each and little buzzing wings, floating together. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "drones",
+      "max": 480
+    },
+    {
+      "name": "abductor",
+      "prompt": "A silver flying saucer abductor with a glowing green tractor beam pointing down and a small cargo crate floating up in it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "abductor",
+      "max": 480
+    },
+    {
+      "name": "mothership",
+      "prompt": "A gigantic purple Hive mothership, a huge round organic ship with glowing cells, big spiky towers and many tiny drones around it. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "mothership",
+      "max": 640
+    },
+    {
+      "name": "crystal",
+      "prompt": "A tall friendly-scary crystal walker, a giant glittering violet crystal creature walking on four long crystal legs with cracks of light. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "crystal",
+      "max": 480
+    },
+    {
+      "name": "hive",
+      "prompt": "A big round Hive shield panel grown like a purple honeycomb wall, glowing with hexagon cells, a few cracks. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "hive",
+      "max": 480
+    },
+    {
+      "name": "raid",
+      "prompt": "A cluster of small purple Hive drones swooping down towards a glowing space-forge system with planets, sparks and lasers. On a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "raid",
+      "max": 640
+    },
+    {
+      "name": "queen-0",
+      "prompt": "The Hive Queen, a huge majestic purple insect alien queen with a crown of glowing spikes, wrapped in a round shimmering shield shell of purple light. Dramatic but friendly storybook style, suitable for young children.",
+      "size": [
+        1536,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "queen-0",
+      "max": 640
+    },
+    {
+      "name": "queen-1",
+      "prompt": "The Hive Queen calling a giant swarm of small glowing drones out of a purple hive behind her. Dramatic but friendly storybook style, suitable for young children.",
+      "size": [
+        1536,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "queen-1",
+      "max": 640
+    },
+    {
+      "name": "queen-2",
+      "prompt": "The Hive Queen with a glowing green tractor beam reaching from her claws to pull a small ship in. Dramatic but friendly storybook style, suitable for young children.",
+      "size": [
+        1536,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "queen-2",
+      "max": 640
+    },
+    {
+      "name": "queen-3",
+      "prompt": "The Hive Queen furious, glowing red and orange all over, wings spread wide, sparks flying. Dramatic but friendly storybook style, suitable for young children.",
+      "size": [
+        1536,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "queen-3",
+      "max": 640
+    },
+    {
+      "name": "ending-peace",
+      "prompt": "A friendly parade of glowing purple Hive ships and human spaceships flying side by side over a bright planet, flags and fireworks, alien and human children waving, everyone happy.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "ending-peace"
+    },
+    {
+      "name": "ending-victory",
+      "prompt": "A victory parade in space: a golden-and-white fleet of small ships flying past a giant medal-shaped star, the purple rift closing in the distance, confetti and fireworks, bright and joyful.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "ending-victory"
+    },
+    {
+      "name": "codex-drones",
+      "prompt": "A single cute round Zorblet drone, purple with one big glowing eye and tiny wings, humming musical notes. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "codex-drones",
+      "max": 256
+    },
+    {
+      "name": "codex-abductor",
+      "prompt": "A small silver flying saucer abductor with a green beam and a sticker-covered cargo pod. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "codex-abductor",
+      "max": 256
+    },
+    {
+      "name": "codex-probe",
+      "prompt": "A round Watcher probe with hundreds of tiny blinking eyes all over it like a disco ball. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "codex-probe",
+      "max": 256
+    },
+    {
+      "name": "codex-mothership",
+      "prompt": "A huge Hive mothership with its own tiny storm clouds around it, purple and glowing. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "codex-mothership",
+      "max": 256
+    },
+    {
+      "name": "codex-mimic",
+      "prompt": "A shapeshifting Mimic alien copying a space trader's shape, its reflection a little bit wrong, a wobbly purple blob in a hat. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "codex-mimic",
+      "max": 256
+    },
+    {
+      "name": "codex-hive",
+      "prompt": "A glowing purple Hive shield panel like a giant honeycomb, hexagon cells. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "codex-hive",
+      "max": 256
+    },
+    {
+      "name": "codex-crystal",
+      "prompt": "A small glittering Crystal walker with violet crystal legs and a singing sparkle around it. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "codex-crystal",
+      "max": 256
+    },
+    {
+      "name": "codex-glim",
+      "prompt": "A friendly Glim alien, a soft floating glowing jelly bubble in pink and blue with big kind eyes, changing colours. Centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "codex-glim",
+      "max": 256
+    },
+    {
+      "name": "rift-0",
+      "prompt": "Glimmerholm, a gentle pastel planet made of glowing soft bubbles, floating Glim jelly aliens drifting by A wide storybook scene, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "rift-0",
+      "max": 640
+    },
+    {
+      "name": "rift-1",
+      "prompt": "Haven-7, a hollow rocky asteroid with a cosy glowing doorway, small rebel ships parked in a hangar, lanterns and flags A wide storybook scene, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "rift-1",
+      "max": 640
+    },
+    {
+      "name": "rift-2",
+      "prompt": "Gloop, a squashed heavy purple planet with thick swirling goo clouds and a very strong pull bending the light A wide storybook scene, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "rift-2",
+      "max": 640
+    },
+    {
+      "name": "rift-3",
+      "prompt": "Shimmerreef, a glowing sea of pink and blue light with floating coral market stalls and star jelly drifting A wide storybook scene, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "rift-3",
+      "max": 640
+    },
+    {
+      "name": "rift-4",
+      "prompt": "Ember Spire, a tall glowing orange crystal tower on a small rocky world, with a market of warm glowstones at its base A wide storybook scene, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "rift-4",
+      "max": 640
+    },
+    {
+      "name": "rift-5",
+      "prompt": "Voltara, a world of constant lightning, purple storm clouds and glowing yellow plasma towers A wide storybook scene, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "rift-5",
+      "max": 640
+    },
+    {
+      "name": "rift-6",
+      "prompt": "Hollowmoon, a dark hollow moon with purple Hive cells glowing in its craters and drones swarming around A wide storybook scene, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "rift-6",
+      "max": 640
+    },
+    {
+      "name": "rift-7",
+      "prompt": "The Far Gate, a huge glowing ring-shaped gate at the edge of space, beyond it a giant shielded purple homeworld glowing A wide storybook scene, no people.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "icon",
+      "style": "a",
+      "folder": "games/trader/art/paint/invasion",
+      "file": "rift-7",
+      "max": 640
+    },
+    {
+      "name": "planet-pizza-0",
+      "prompt": "Seamless flat surface texture map of a pizza planet: a pizza with melted yellow cheese, red tomato sauce swirls, round pepperoni slices and green pepper pieces. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/planets",
+      "file": "pizza-0",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "planet-pizza-1",
+      "prompt": "Seamless flat surface texture map of a pizza planet: a pizza with bubbling cheese, mushrooms, olives and basil leaves over tomato sauce. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/planets",
+      "file": "pizza-1",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "planet-pizza-2",
+      "prompt": "Seamless flat surface texture map of a pizza planet: a pizza with pineapple chunks, ham and melted cheese. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/planets",
+      "file": "pizza-2",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "planet-pizza-3",
+      "prompt": "Seamless flat surface texture map of a pizza planet: a pizza with burnt crispy crust patches, sausage pieces and onion rings. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/planets",
+      "file": "pizza-3",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "planet-hive-0",
+      "prompt": "Seamless flat surface texture map of a Hive alien planet covered in glowing purple honeycomb cells with pink light inside. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/planets",
+      "file": "hive-0",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "planet-hive-1",
+      "prompt": "Seamless flat surface texture map of a Hive alien planet covered in dark violet organic ridges with bright magenta cell veins. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/planets",
+      "file": "hive-1",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "planet-hive-2",
+      "prompt": "Seamless flat surface texture map of a Hive alien planet covered in pale lilac waxy hexagon cells with orange glowing pits. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/planets",
+      "file": "hive-2",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "planet-hive-3",
+      "prompt": "Seamless flat surface texture map of a Hive alien planet covered in deep purple hive tunnels with green glowing spots. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/planets",
+      "file": "hive-3",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "moon-8",
+      "prompt": "Seamless flat surface texture map of a cheese moon: pale yellow Swiss cheese with lots of round holes and craters, a few little mouse-nibbled edges. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/moons",
+      "file": "8",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "moon-9",
+      "prompt": "Seamless flat surface texture map of a Glim alien moon: smooth glowing pink and blue bubbly jelly surface with soft light swirls and shimmering dots. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/moons",
+      "file": "9",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "sun-shades",
+      "prompt": "Seamless flat surface texture map of the surface of a happy golden-yellow star, boiling plasma cells, a few bright warm swirls. Fills the whole picture edge to edge.",
+      "size": [
+        1536,
+        768
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/suns",
+      "file": "shades",
+      "max": 1024,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "ring-partyhat",
+      "prompt": "Cross-section of a planet's ring: bright party streamers in stripes of red, yellow, blue, pink and green, with a few confetti dots. A flat texture of straight parallel vertical stripes that runs from the left edge to the right edge, seen straight on and filling the whole picture edge to edge, every stripe runs from the very top to the very bottom of the picture, the gaps between stripes are plain pure black.",
+      "size": [
+        1536,
+        384
+      ],
+      "kind": "texture",
+      "style": "map",
+      "folder": "games/trader/forge/art/paint/rings",
+      "file": "partyhat",
+      "max": 2048,
+      "region": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "button-sun-shades",
+      "prompt": "A smiling yellow sun wearing cool dark sunglasses.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "sun-shades",
+      "max": 512
+    },
+    {
+      "name": "button-planet-pizza",
+      "prompt": "A round pizza planet with cheese, tomato and pepperoni, floating in space.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "planet-pizza",
+      "max": 512
+    },
+    {
+      "name": "button-planet-hive",
+      "prompt": "A purple honeycomb-covered alien planet glowing softly.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "planet-hive",
+      "max": 512
+    },
+    {
+      "name": "button-ring-partyhat",
+      "prompt": "A planet with a party-streamer ring and a tiny striped party hat on top.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "ring-partyhat",
+      "max": 512
+    },
+    {
+      "name": "button-belt-ducks",
+      "prompt": "A ring of yellow rubber ducks floating in space.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "belt-ducks",
+      "max": 512
+    },
+    {
+      "name": "button-tech-spires",
+      "prompt": "Three tall glowing violet crystal spires on a small planet.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "tech-spires",
+      "max": 512
+    },
+    {
+      "name": "button-systemtech-sungrid",
+      "prompt": "A sun inside a glowing blue-white energy cage grid.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "systemtech-sungrid",
+      "max": 512
+    },
+    {
+      "name": "button-systemtech-mothership",
+      "prompt": "A captured purple Hive mothership docked in orbit with blue Resistance lights.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "systemtech-mothership",
+      "max": 512
+    },
+    {
+      "name": "button-whales-0",
+      "prompt": "A pod of three friendly blue space whales swimming among stars.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "whales-0",
+      "max": 512
+    },
+    {
+      "name": "button-whales-1",
+      "prompt": "A pod of three friendly teal space whales swimming among stars.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "whales-1",
+      "max": 512
+    },
+    {
+      "name": "button-whales-2",
+      "prompt": "A pod of three friendly purple space whales swimming among stars.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "whales-2",
+      "max": 512
+    },
+    {
+      "name": "button-whales-3",
+      "prompt": "A pod of three friendly pink space whales swimming among stars.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "whales-3",
+      "max": 512
+    },
+    {
+      "name": "button-whales-4",
+      "prompt": "A pod of three friendly gold space whales swimming among stars.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "whales-4",
+      "max": 512
+    },
+    {
+      "name": "button-whales-5",
+      "prompt": "A pod of three friendly grey space whales swimming among stars.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "button",
+      "folder": "games/trader/forge/art/paint/buttons",
+      "file": "whales-5",
+      "max": 512
+    },
+    {
+      "name": "fleet-admiral-bronze",
+      "prompt": "A tall golden trophy topped with a little fleet of ten tiny gold spaceships flying in a V, on a dark marble base, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "fleet-admiral-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "fleet-admiral-silver",
+      "prompt": "A tall golden trophy topped with a little fleet of ten tiny gold spaceships flying in a V, on a dark marble base, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "fleet-admiral-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "fleet-admiral-gold",
+      "prompt": "A tall golden trophy topped with a little fleet of ten tiny gold spaceships flying in a V, on a dark marble base, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "fleet-admiral-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "admiral-of-the-stars-bronze",
+      "prompt": "A grand trophy of an admiral's cap with a swirling galaxy badge and gold braid, on a round base, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "admiral-of-the-stars-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "admiral-of-the-stars-silver",
+      "prompt": "A grand trophy of an admiral's cap with a swirling galaxy badge and gold braid, on a round base, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "admiral-of-the-stars-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "admiral-of-the-stars-gold",
+      "prompt": "A grand trophy of an admiral's cap with a swirling galaxy badge and gold braid, on a round base, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "admiral-of-the-stars-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "pet-collector-bronze",
+      "prompt": "A trophy cup holding eight tiny space pets peeking out: a cat, a puppy, a jellyfish, an owl, an axolotl, a kiwi, a slime and a little dragon, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "pet-collector-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "pet-collector-silver",
+      "prompt": "A trophy cup holding eight tiny space pets peeking out: a cat, a puppy, a jellyfish, an owl, an axolotl, a kiwi, a slime and a little dragon, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "pet-collector-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "pet-collector-gold",
+      "prompt": "A trophy cup holding eight tiny space pets peeking out: a cat, a puppy, a jellyfish, an owl, an axolotl, a kiwi, a slime and a little dragon, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "pet-collector-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "armada-breaker-bronze",
+      "prompt": "A trophy shaped like a broken pirate flag pole with a shattered row of small pirate ships and a gold star, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "armada-breaker-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "armada-breaker-silver",
+      "prompt": "A trophy shaped like a broken pirate flag pole with a shattered row of small pirate ships and a gold star, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "armada-breaker-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "armada-breaker-gold",
+      "prompt": "A trophy shaped like a broken pirate flag pole with a shattered row of small pirate ships and a gold star, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "armada-breaker-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "queen-cutlass-bronze",
+      "prompt": "A trophy of a gold crown with a glowing laser cutlass crossed behind it, on a stand, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "queen-cutlass-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "queen-cutlass-silver",
+      "prompt": "A trophy of a gold crown with a glowing laser cutlass crossed behind it, on a stand, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "queen-cutlass-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "queen-cutlass-gold",
+      "prompt": "A trophy of a gold crown with a glowing laser cutlass crossed behind it, on a stand, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "queen-cutlass-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "kraken-tamer-bronze",
+      "prompt": "A trophy of a big shimmering pearl held up by friendly curling kraken tentacles, on a stand, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "kraken-tamer-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "kraken-tamer-silver",
+      "prompt": "A trophy of a big shimmering pearl held up by friendly curling kraken tentacles, on a stand, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "kraken-tamer-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "kraken-tamer-gold",
+      "prompt": "A trophy of a big shimmering pearl held up by friendly curling kraken tentacles, on a stand, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "kraken-tamer-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "relic-hunter-bronze",
+      "prompt": "A trophy of an ornate treasure chest overflowing with glowing ancient relics, a compass and a star map on top, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "relic-hunter-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "relic-hunter-silver",
+      "prompt": "A trophy of an ornate treasure chest overflowing with glowing ancient relics, a compass and a star map on top, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "relic-hunter-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "relic-hunter-gold",
+      "prompt": "A trophy of an ornate treasure chest overflowing with glowing ancient relics, a compass and a star map on top, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "relic-hunter-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "star-santa-bronze",
+      "prompt": "A trophy of a golden gift box with a big ribbon bow and a small shooting star, on a stand, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "star-santa-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "star-santa-silver",
+      "prompt": "A trophy of a golden gift box with a big ribbon bow and a small shooting star, on a stand, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "star-santa-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "star-santa-gold",
+      "prompt": "A trophy of a golden gift box with a big ribbon bow and a small shooting star, on a stand, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "star-santa-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "first-contact-bronze",
+      "prompt": "A trophy of a radio dish reaching up with glowing signal rings, with a tiny purple alien hand-wave shape of light above it, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "first-contact-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "first-contact-silver",
+      "prompt": "A trophy of a radio dish reaching up with glowing signal rings, with a tiny purple alien hand-wave shape of light above it, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "first-contact-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "first-contact-gold",
+      "prompt": "A trophy of a radio dish reaching up with glowing signal rings, with a tiny purple alien hand-wave shape of light above it, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "first-contact-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "liberator-bronze",
+      "prompt": "A trophy of a broken purple honeycomb shield with six glowing freed planets shining above it, on a stand, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "liberator-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "liberator-silver",
+      "prompt": "A trophy of a broken purple honeycomb shield with six glowing freed planets shining above it, on a stand, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "liberator-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "liberator-gold",
+      "prompt": "A trophy of a broken purple honeycomb shield with six glowing freed planets shining above it, on a stand, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "liberator-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "xenologist-bronze",
+      "prompt": "A trophy of an open alien field notebook shape with a magnifying glass and a glowing alien egg-like crystal, on a stand, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "xenologist-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "xenologist-silver",
+      "prompt": "A trophy of an open alien field notebook shape with a magnifying glass and a glowing alien egg-like crystal, on a stand, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "xenologist-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "xenologist-gold",
+      "prompt": "A trophy of an open alien field notebook shape with a magnifying glass and a glowing alien egg-like crystal, on a stand, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "xenologist-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "alien-ace-bronze",
+      "prompt": "A trophy of a sleek glowing violet alien spaceship with swept wings, held on a stand with golden wings behind it, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "alien-ace-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "alien-ace-silver",
+      "prompt": "A trophy of a sleek glowing violet alien spaceship with swept wings, held on a stand with golden wings behind it, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "alien-ace-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "alien-ace-gold",
+      "prompt": "A trophy of a sleek glowing violet alien spaceship with swept wings, held on a stand with golden wings behind it, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "alien-ace-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "defender-of-the-galaxy-bronze",
+      "prompt": "A grand trophy of a shining shield with a galaxy swirl and a gold star, a broken purple crown at its feet, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "defender-of-the-galaxy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "defender-of-the-galaxy-silver",
+      "prompt": "A grand trophy of a shining shield with a galaxy swirl and a gold star, a broken purple crown at its feet, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "defender-of-the-galaxy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "defender-of-the-galaxy-gold",
+      "prompt": "A grand trophy of a shining shield with a galaxy swirl and a gold star, a broken purple crown at its feet, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "defender-of-the-galaxy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
