@@ -4,23 +4,26 @@
  * game then draws its stand-in, so nothing ever breaks. Vite turns each file into its own URL, downloaded only when drawn.
  *
  * Layout (agreed with the game build, 11 Nov 2026):
- *   worlds/<1-10>/back.webp   2048 x 768, opaque, repeats left to right
- *   worlds/<1-10>/mid.webp    2048 wide, see-through above, repeats left to right, sits on the ground line
- *   worlds/<1-10>/wall-top|wall-bottom.webp   256 wide, see-through: the wall's end (bottom wall: end points up; top wall: down)
- *   worlds/<1-10>/wall-middle.webp            256 x 512, repeats top to bottom, fills the wall between its end and the edge
+ *   worlds/<1-21>/back.webp   2048 x 768, opaque, repeats left to right
+ *   worlds/<1-21>/mid.webp    2048 wide, see-through above, repeats left to right, sits on the ground line
+ *   worlds/<1-21>/wall-top|wall-bottom.webp   256 wide, see-through: the wall's end (bottom wall: end points up; top wall: down)
+ *   worlds/<1-21>/wall-middle.webp            256 x 512, repeats top to bottom, fills the wall between its end and the edge
  *   flyers/<flyerId>-<pose>.webp   256 x 256, see-through, body centred in the square (one hit box for every flyer)
  *   trails/<trailId>.webp 64, potion.webp 128, extras/<name>.webp 256, ui/<name>.webp 256, map/hangar/card(.webp)
  */
 const FILES = import.meta.glob('./**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-/** 11 is Christmas Coast (seasonal). */
-export const WORLD_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
+/** 11 is Christmas Coast (seasonal); 12 to 21 are World 2, Toon Studios. */
+export const WORLD_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] as const;
 export const WORLD_PARTS = ['back', 'mid', 'wall-top', 'wall-bottom', 'wall-middle'] as const;
 export type WorldPart = (typeof WORLD_PARTS)[number];
 export type WorldLayer = WorldPart;
 
 export const FLYER_IDS = ['fantail', 'puppy-plane', 'rocket-carrot', 'bathtub-boat', 'mousetrap-glider', 'donut-cruiser', 'mini-van',
-  'toilet-rocket', 'lava-lizard', 'jet-bot', 'saucer-kid', 'rainbow', 'surf-sleigh', 'santa-fantail', 'elf-globe', 'grumpy-santa'] as const;
+  'toilet-rocket', 'lava-lizard', 'jet-bot', 'saucer-kid', 'rainbow', 'surf-sleigh', 'santa-fantail', 'elf-globe', 'grumpy-santa',
+  // World 2, Toon Studios
+  'tin-copter', 'paper-kite', 'gummy-balloon', 'lantern-owl', 'hero-pigeon', 'unicycle-bird', 'leaf-glider', 'pixel-dragon', 'brick-biplane',
+  'super-toaster', 'silver-screen'] as const;
 /** Every flyer has glide, up (zooming upward, shown after a flap) and dizzy (after a bump); the fantail also perches and cheers. */
 export const FLYER_POSES = ['glide', 'up', 'perched', 'cheer', 'dizzy'] as const;
 export type FlyerPose = (typeof FLYER_POSES)[number];
@@ -34,9 +37,12 @@ export const POSES_PAINTED: Record<string, readonly FlyerPose[]> = {
   'grumpy-santa': ['glide'],
 };
 
-export const TRAIL_IDS = ['flowers', 'cookies', 'donut-crumbs', 'pineapples', 'cheese', 'mouse-tail', 'rainbow-stars', 'candy-canes', 'baubles'] as const;
+export const TRAIL_IDS = ['flowers', 'cookies', 'donut-crumbs', 'pineapples', 'cheese', 'mouse-tail', 'rainbow-stars', 'candy-canes', 'baubles',
+  'film-strip', 'ink-splats', 'pow-stars', 'pixel-blocks', 'sprinkles'] as const;
 /** gust: the icy wind zone; bubble: the low-gravity zone (draw it see-through); bump-stars: the ring after a bump; present: Christmas Coast's pickup. */
-export const EXTRA_IDS = ['jellyfish', 'ghost', 'steam', 'comet', 'gust', 'bubble', 'bump-stars', 'present'] as const;
+export const EXTRA_IDS = ['jellyfish', 'ghost', 'steam', 'comet', 'gust', 'bubble', 'bump-stars', 'present',
+  // World 2: springs, portal frames, keys, fog fireflies, the chasing storm cloud, the smashing bricks
+  'spring', 'portal', 'key', 'firefly', 'storm-cloud', 'brick'] as const;
 /** badge: the blank round coin behind each answer gap's number (the game writes the number). */
 export const UI_IDS = ['perch', 'nest', 'sign', 'badge'] as const;
 export const SCREENS = ['map', 'hangar', 'card', 'card-small', 'potion'] as const;

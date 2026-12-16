@@ -365,6 +365,27 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     return { status: 200, body: { correct: right, answer: marked.answer } };
   }
 
+  // An answer gap flown through (World 2, 17 Dec 2026): says at once if it was the right one, so Brick Town's wall can burst
+  // and bosses can be hit. The first pick of each gap is kept; at the finish a gap only counts if the flight's own first
+  // pick matches what was asked here, so asking about one gap and flying another earns nothing.
+  if (action === 'gap') {
+    const { seed, sign, pick } = body;
+    if (!isSeed(seed) || !Number.isInteger(sign) || !Number.isInteger(pick)) return bad();
+    const run = await services.run(player, seed);
+    if (run === 'busy') return busy();
+    if (!run || run.level === 'dash') return { status: 404, body: { error: 'That run isn’t yours.', code: 'not-yours' } };
+    const def = levelById(run.level);
+    if (!def || !run.maths) return bad();
+    const course = buildCourse(def, run.gentle);
+    const i = sign as number;
+    if (i < 0 || i >= course.signs.length || (pick as number) < 0 || (pick as number) >= course.walls[course.signs[i].wall].gaps.length) return bad();
+    const right = rightGaps(course, seed)[i] === pick;
+    const slot = slotPlan(course).checks + i;
+    const claimed = await services.claim(player, seed, slot, right);
+    if (claimed === 'busy') return busy();
+    return { status: 200, body: { right: claimed ? right : run.marks[String(slot)] === true } };
+  }
+
   if (action === 'dash') {
     const [saved, today] = await Promise.all([services.load(player), services.runsToday(player, nzDate(new Date(services.now())))]);
     if (saved === 'busy' || today === 'busy') return busy();
@@ -456,14 +477,17 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     const plan = slotPlan(course);
     const right = rightGaps(course, seed);
     const checks = course.perches.slice(0, replay.state.perches).map((_, slot) => run.marks[String(slot)] === true);
-    const gapsOk = run.maths ? gapsRight(replay.state.picks, right) : 0;
+    // A gap asked about while flying ('gap') counts only if that first answer was right too.
+    const gapsOk = run.maths ? gapsRight(replay.state.picks.map((p, i) => (run.marks[String(plan.checks + i)] === false ? null : p)), right) : 0;
     const potion = body.potion === true && saved.progress.potions > 0 && replay.state.bumps > 0;
-    const score = scoreRun(replay.state, { checksRight: checks.filter(Boolean).length, gapsRight: gapsOk, potion });
+    const score = scoreRun(replay.state, { checksRight: checks.filter(Boolean).length, gapsRight: gapsOk, potion, tailwindSteps: course.tailwind });
     const medal = medalFor(course, score.seconds, run.maths, run.gentle);
     const gifts = presentsGot(replay.state);
     const added = addRun(saved.progress, {
       level: def.id, maths: run.maths, seconds: score.seconds, medal, bumps: replay.state.bumps, checks, rightGaps: gapsOk, potionUsed: score.potion,
       ...(course.presents.length ? { presents: gifts, presentsOf: course.presents.length } : {}),
+      ...(replay.state.bounces ? { bounces: replay.state.bounces } : {}),
+      ...(replay.state.ported?.some(Boolean) ? { portals: replay.state.ported.filter(Boolean).length } : {}),
     }, nzDate(new Date(services.now())));
     const today = await services.runsToday(player, nzDate(new Date(services.now())));
     const done = await services.finish(player, seed, saved.version, added.progress, {

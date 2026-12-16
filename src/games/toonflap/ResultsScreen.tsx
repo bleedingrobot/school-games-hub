@@ -1,8 +1,8 @@
 /** The results: the time, the medal, where every second went, and what you unlocked (docs/TOON-FLAP-PLAN.md, section 7). */
 import { useEffect, useRef } from 'react';
 import { FLYERS, TRAILS, levelOpen } from '../../../shared/toonflap/collection';
-import { BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, STEPS_PER_SECOND, TAILWIND_STEPS } from '../../../shared/toonflap/config';
-import { levelByN, LEVELS } from '../../../shared/toonflap/levels';
+import { BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, SMASH_TAILWIND_STEPS, STEPS_PER_SECOND, TAILWIND_STEPS } from '../../../shared/toonflap/config';
+import { levelByN, LEVELS, TRAIL, trailPlace } from '../../../shared/toonflap/levels';
 import type { FinishReply } from './backend';
 import { FlyerCanvas, TrailCanvas } from './Hangar';
 import { MEDAL_ICON, MEDAL_WORD, PotionIcon, fmtSeconds } from './MapScreen';
@@ -49,8 +49,9 @@ export function ResultsScreen({ reply, today, level, gentle, maths, onNext, onAg
   }
   const bumps = Math.round(score.bumpSteps / BUMP_PENALTY_STEPS);
   const checks = Math.round(score.checkBonus / CHECK_BONUS_STEPS);
-  const tails = Math.round(score.tailwind / TAILWIND_STEPS);
-  const nextOpen = level < LEVELS.length && levelOpen(reply.progress, level + 1, today);
+  const tails = Math.round(score.tailwind / (def.features.includes('smash') ? SMASH_TAILWIND_STEPS : TAILWIND_STEPS));
+  const nextDef = trailPlace(level) > 0 ? TRAIL[trailPlace(level)] : undefined;
+  const nextOpen = !!nextDef && levelOpen(reply.progress, nextDef.n, today);
   const newFlyers = unlocks.flyers.map((id) => FLYERS.find((f) => f.id === id)).filter((f) => !!f);
   const newTrails = unlocks.trails.map((id) => TRAILS.find((t) => t.id === id)).filter((t) => !!t);
   const celebrate = unlocks.newLevel || newFlyers.length > 0 || newTrails.length > 0 || unlocks.potion || unlocks.newGold || unlocks.newBest;
@@ -129,7 +130,7 @@ export function ResultsScreen({ reply, today, level, gentle, maths, onNext, onAg
 
       {unlocks.levelTomorrow && <p className="tf-card-note" role="status">{RESULT_LINES.tomorrow}</p>}
       <div className="tf-row tf-row--end">
-        {nextOpen && <button type="button" className="tf-btn tf-btn--big tf-btn--play" data-key="enter" onClick={() => onNext(level + 1)}>Next level: {LEVELS[level].name}</button>}
+        {nextOpen && nextDef && <button type="button" className="tf-btn tf-btn--big tf-btn--play" data-key="enter" onClick={() => onNext(nextDef.n)}>Next level: {nextDef.name}</button>}
         <button type="button" className={nextOpen ? 'tf-btn' : 'tf-btn tf-btn--big tf-btn--play'} data-key={nextOpen ? undefined : 'enter'} onClick={onAgain}>Fly again</button>
         <button type="button" className="tf-btn tf-btn--ghost" data-key="esc" onClick={onMap}>Map</button>
       </div>

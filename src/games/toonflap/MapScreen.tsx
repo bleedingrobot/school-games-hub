@@ -1,7 +1,7 @@
-/** The map: a cartoon trail through the 10 worlds (docs/TOON-FLAP-PLAN.md, section 1). Tap a lit stop to fly it. */
+/** The map: a cartoon trail through the 10 worlds, and World 2's 10 (Toon Studios, levels 11 to 20) (docs/TOON-FLAP-PLAN.md, section 1). Tap a lit stop to fly it. */
 import { FLYERS, finishesToUnlock, levelOpen, levelRecord, nextStep, openedLevel, opensTomorrow, skyDashOpen, unlockRuns, type Progress } from '../../../shared/toonflap/collection';
-import { inSeason, LEVELS, SEASONAL_LEVELS } from '../../../shared/toonflap/levels';
-import { useEffect } from 'react';
+import { inSeason, isWorld2, levelLabel, LEVELS, LEVELS2, SEASONAL_LEVELS, TRAIL, trailPlace } from '../../../shared/toonflap/levels';
+import { useEffect, useState } from 'react';
 import { KeyBadge } from '../../kit';
 import { DASH_LINES, HELP_SETTINGS, type HelpSetting } from './guide';
 import { screenArt } from './art/art';
@@ -32,7 +32,20 @@ export const LEVEL_LOOK: Array<{ a: string; b: string; icon: string }> = [
   { a: '#1D2340', b: '#F28C38', icon: '🪐' },
   // 11: Christmas Coast (seasonal)
   { a: '#2FB7C8', b: '#D7263D', icon: '🎄' },
+  // 12 to 21: World 2, Toon Studios (levels 11 to 20)
+  { a: '#cfcfcf', b: '#3a3a3a', icon: '🎞️' },
+  { a: '#f4ecd6', b: '#d7263d', icon: '📰' },
+  { a: '#ffd1e8', b: '#9be3c8', icon: '🍬' },
+  { a: '#f29c4b', b: '#1f4d4a', icon: '🦉' },
+  { a: '#ffe14d', b: '#e8344e', icon: '💥' },
+  { a: '#4fb3a9', b: '#e2443b', icon: '🎩' },
+  { a: '#a9d6f5', b: '#7cc576', icon: '☁️' },
+  { a: '#5c94fc', b: '#4a56e8', icon: '👾' },
+  { a: '#e8b21c', b: '#d6302b', icon: '🧱' },
+  { a: '#f28a3b', b: '#5b2a86', icon: '⚡' },
 ];
+
+export const lookOf = (n: number) => LEVEL_LOOK[n - 1] ?? LEVEL_LOOK[0];
 
 export const MEDAL_ICON = { gold: '🥇', silver: '🥈', bronze: '🥉' } as const;
 export const MEDAL_WORD = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' } as const;
@@ -69,7 +82,11 @@ export function MapScreen({ progress, today, winsLeft, dashesLeft, maths, gentle
   const outOfWins = winsLeft === 0;
   const dashOpen = skyDashOpen(progress);
   const outOfDashes = dashesLeft === 0;
-  const next = LEVELS.find((l) => (progress.levels[l.id]?.finishes ?? 0) === 0 && levelOpen(progress, l.n, today));
+  const next = TRAIL.find((l) => levelRecord(progress, l.id).finishes === 0 && levelOpen(progress, l.n, today));
+  // World 2 (Toon Studios) shows once Cosmic Storm is done; the map opens on the world the pupil is flying in.
+  const world2Open = levelRecord(progress, LEVELS[LEVELS.length - 1].id).finishes > 0;
+  const [world, setWorld] = useState<1 | 2>(() => (world2Open && (!next || isWorld2(next)) ? 2 : 1));
+  const shown = world === 2 && world2Open ? LEVELS2 : LEVELS;
   return (
     <section className="tf-map" aria-labelledby="tf-map-h" style={paintedBackground(screenArt('map'))}>
       {/* A side-scrolling flyer: on a phone it plays best sideways (James, 30 Nov 2026). */}
@@ -123,7 +140,7 @@ export function MapScreen({ progress, today, winsLeft, dashesLeft, maths, gentle
       {SEASONAL_LEVELS.filter((l) => inSeason(l, today)).map((l) => {
         const rec = levelRecord(progress, l.id);
         const open = levelOpen(progress, l.n, today);
-        const look = LEVEL_LOOK[l.n - 1];
+        const look = lookOf(l.n);
         const best = maths ? rec.best : rec.bestPlain;
         const sleigh = FLYERS.find((f) => f.level === l.id);
         const left = finishesToUnlock(progress, l.id);
@@ -154,31 +171,39 @@ export function MapScreen({ progress, today, winsLeft, dashesLeft, maths, gentle
         );
       })}
 
-      <ol className="tf-trail">
-        {LEVELS.map((l) => {
-          const rec = progress.levels[l.id];
+      {world2Open && (
+        <div className="tf-worlds" role="group" aria-label="Worlds">
+          <button type="button" className="tf-btn tf-btn--small" aria-pressed={world === 1} onClick={() => setWorld(1)}>World 1: Toon Trail</button>
+          <button type="button" className="tf-btn tf-btn--small" aria-pressed={world === 2} onClick={() => setWorld(2)}>🎬 World 2: Toon Studios</button>
+        </div>
+      )}
+      <ol className="tf-trail" data-world={world}>
+        {shown.map((l) => {
+          const rec = levelRecord(progress, l.id) as ReturnType<typeof levelRecord> | undefined;
+          const num = levelLabel(l);
+          const key = world === 2 ? (num - 10) % 10 : num;
           const open = levelOpen(progress, l.n, today);
           const flyer = FLYERS.find((f) => f.level === l.id);
           const left = finishesToUnlock(progress, l.id);
           const best = maths ? rec?.best ?? null : rec?.bestPlain ?? null;
           const isNext = next?.n === l.n;
-          const look = LEVEL_LOOK[l.n - 1];
+          const look = lookOf(l.n);
           return (
             <li key={l.id} className="tf-stop" data-open={open} data-next={isNext || undefined} style={{ ['--tf-a' as string]: look.a, ['--tf-b' as string]: look.b }}>
               <button
                 type="button"
                 className="tf-stop__btn"
-                data-key={[l.n <= 9 ? String(l.n) : '', isNext ? 'enter' : ''].filter(Boolean).join(' ') || undefined}
+                data-key={[key >= 1 && key <= 9 ? String(key) : '', isNext ? 'enter' : ''].filter(Boolean).join(' ') || undefined}
                 disabled={!open || busy || outOfWins}
                 onClick={() => onPlay(l.n)}
                 aria-label={`${l.name}${open ? '' : ', locked'}${rec?.medal ? `, ${MEDAL_WORD[rec.medal]} medal` : ''}`}
               >
-                {l.n <= 9 && <KeyBadge k={String(l.n)} />}
+                {key >= 1 && key <= 9 && <KeyBadge k={String(key)} />}
                 <span className="tf-stop__node" aria-hidden="true">
                   <span className="tf-stop__icon">{open ? look.icon : '🔒'}</span>
                 </span>
                 <span className="tf-stop__body">
-                  <span className="tf-stop__name">{l.name}</span>
+                  <span className="tf-stop__name">{world === 2 && <span className="tf-stop__num">{num}</span>}{l.name}</span>
                   {open ? (
                     <>
                       <span className="tf-stop__line">
@@ -192,7 +217,7 @@ export function MapScreen({ progress, today, winsLeft, dashesLeft, maths, gentle
                       )}
                     </>
                   ) : (
-                    <span className="tf-stop__line tf-dim">{l.n === openedLevel(progress) + 1 && opensTomorrow(progress, today) ? 'Opens tomorrow. One new level a day.' : 'Locked. Finish the one before.'}</span>
+                    <span className="tf-stop__line tf-dim">{trailPlace(l.n) === openedLevel(progress) + 1 && opensTomorrow(progress, today) ? 'Opens tomorrow. One new level a day.' : 'Locked. Finish the one before.'}</span>
                   )}
                   {isNext && <span className="tf-stop__go">Fly this one!</span>}
                 </span>

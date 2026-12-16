@@ -68,6 +68,7 @@ export function Hangar({ progress, today, picks, days, onPick, onBack }: { progr
     if (f.window) return 'Free for everyone until Boxing Day (26 December)';
     if (f.cleanOn) return `Fly ${levelById(f.cleanOn)?.name ?? ''} with no bumps (December and January)`;
     if (f.allPresents) return `Grab every present in one flight of ${levelById(f.allPresents)?.name ?? ''} (December and January)`;
+    if (f.id === 'silver-screen') return 'Gold on all 10 World 2 levels';
     if (f.level === null) return 'Gold on every level';
     const seasonal = levelById(f.level)?.months ? ' (December and January)' : '';
     const left = finishesToUnlock(progress, f.level);

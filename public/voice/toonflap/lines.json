@@ -84,6 +84,46 @@
   "text": "Cosmic Storm"
  },
  {
+  "slug": "old-reel",
+  "text": "Old Reel"
+ },
+ {
+  "slug": "funny-pages",
+  "text": "Funny Pages"
+ },
+ {
+  "slug": "candy-kingdom",
+  "text": "Candy Kingdom"
+ },
+ {
+  "slug": "mystery-woods",
+  "text": "Mystery Woods"
+ },
+ {
+  "slug": "pop-art-city",
+  "text": "Pop Art City"
+ },
+ {
+  "slug": "rhyme-hills",
+  "text": "Rhyme Hills"
+ },
+ {
+  "slug": "cloud-meadow",
+  "text": "Cloud Meadow"
+ },
+ {
+  "slug": "pixel-peaks",
+  "text": "Pixel Peaks"
+ },
+ {
+  "slug": "brick-town",
+  "text": "Brick Town"
+ },
+ {
+  "slug": "saturday-showdown",
+  "text": "Saturday Showdown"
+ },
+ {
   "slug": "christmas-coast",
   "text": "Christmas Coast"
  },
@@ -126,6 +166,46 @@
  {
   "slug": "low-gravity-bubbles-make-you-float-everything-else-is-here-too",
   "text": "Low gravity bubbles make you float. Everything else is here too!"
+ },
+ {
+  "slug": "springs-on-the-ground-bounce-you-up-high-bump-a-spring-not-the-floor",
+  "text": "Springs on the ground bounce you up high. Bump a spring, not the floor!"
+ },
+ {
+  "slug": "fly-into-a-portal-panel-and-pop-out-of-another-one-higher-or-lower",
+  "text": "Fly into a portal panel and pop out of another one, higher or lower."
+ },
+ {
+  "slug": "jelly-walls-breathe-the-gap-gets-bigger-and-smaller-go-when-it-is-big",
+  "text": "Jelly walls breathe: the gap gets bigger and smaller. Go when it is big!"
+ },
+ {
+  "slug": "fog-hides-the-walls-until-they-are-close-follow-the-fireflies-to-the-next-gap",
+  "text": "Fog hides the walls until they are close. Follow the fireflies to the next gap."
+ },
+ {
+  "slug": "flip-zones-turn-gravity-upside-down-in-a-flip-zone-each-tap-pushes-you-down",
+  "text": "Flip zones turn gravity upside down. In a flip zone each tap pushes you down!"
+ },
+ {
+  "slug": "windmill-walls-spin-their-two-gaps-slide-past-each-other-pick-one-and-go",
+  "text": "Windmill walls spin. Their two gaps slide past each other. Pick one and go!"
+ },
+ {
+  "slug": "warm-air-lifts-you-gently-glide-through-without-tapping",
+  "text": "Warm air lifts you gently. Glide through without tapping!"
+ },
+ {
+  "slug": "grab-a-key-to-open-the-gate-wall-miss-it-and-squeeze-through-the-tiny-gap",
+  "text": "Grab a key to open the gate wall. Miss it and squeeze through the tiny gap."
+ },
+ {
+  "slug": "fly-through-the-right-answer-and-the-whole-wall-bursts-into-bricks-a-big-tailwind",
+  "text": "Fly through the right answer and the whole wall bursts into bricks: a big tailwind!"
+ },
+ {
+  "slug": "a-giant-storm-cloud-chases-you-right-answers-blow-it-back-everything-from-world-2-is-here-too",
+  "text": "A giant storm cloud chases you! Right answers blow it back. Everything from World 2 is here too."
  },
  {
   "slug": "grab-the-presents-3-presents-make-a-revive-potion-grumpy-santa-pushes-you-like-the-spooky-manor-ghosts-the-arrows-show-which-way",
@@ -220,6 +300,46 @@
   "text": "Fly Cosmic Storm next (level 10)."
  },
  {
+  "slug": "fly-old-reel-next-level-11",
+  "text": "Fly Old Reel next (level 11)."
+ },
+ {
+  "slug": "fly-funny-pages-next-level-12",
+  "text": "Fly Funny Pages next (level 12)."
+ },
+ {
+  "slug": "fly-candy-kingdom-next-level-13",
+  "text": "Fly Candy Kingdom next (level 13)."
+ },
+ {
+  "slug": "fly-mystery-woods-next-level-14",
+  "text": "Fly Mystery Woods next (level 14)."
+ },
+ {
+  "slug": "fly-pop-art-city-next-level-15",
+  "text": "Fly Pop Art City next (level 15)."
+ },
+ {
+  "slug": "fly-rhyme-hills-next-level-16",
+  "text": "Fly Rhyme Hills next (level 16)."
+ },
+ {
+  "slug": "fly-cloud-meadow-next-level-17",
+  "text": "Fly Cloud Meadow next (level 17)."
+ },
+ {
+  "slug": "fly-pixel-peaks-next-level-18",
+  "text": "Fly Pixel Peaks next (level 18)."
+ },
+ {
+  "slug": "fly-brick-town-next-level-19",
+  "text": "Fly Brick Town next (level 19)."
+ },
+ {
+  "slug": "fly-saturday-showdown-next-level-20",
+  "text": "Fly Saturday Showdown next (level 20)."
+ },
+ {
   "slug": "try-for-gold-on-toon-garden",
   "text": "Try for gold on Toon Garden."
  },
@@ -258,6 +378,46 @@
  {
   "slug": "try-for-gold-on-cosmic-storm",
   "text": "Try for gold on Cosmic Storm."
+ },
+ {
+  "slug": "try-for-gold-on-old-reel",
+  "text": "Try for gold on Old Reel."
+ },
+ {
+  "slug": "try-for-gold-on-funny-pages",
+  "text": "Try for gold on Funny Pages."
+ },
+ {
+  "slug": "try-for-gold-on-candy-kingdom",
+  "text": "Try for gold on Candy Kingdom."
+ },
+ {
+  "slug": "try-for-gold-on-mystery-woods",
+  "text": "Try for gold on Mystery Woods."
+ },
+ {
+  "slug": "try-for-gold-on-pop-art-city",
+  "text": "Try for gold on Pop Art City."
+ },
+ {
+  "slug": "try-for-gold-on-rhyme-hills",
+  "text": "Try for gold on Rhyme Hills."
+ },
+ {
+  "slug": "try-for-gold-on-cloud-meadow",
+  "text": "Try for gold on Cloud Meadow."
+ },
+ {
+  "slug": "try-for-gold-on-pixel-peaks",
+  "text": "Try for gold on Pixel Peaks."
+ },
+ {
+  "slug": "try-for-gold-on-brick-town",
+  "text": "Try for gold on Brick Town."
+ },
+ {
+  "slug": "try-for-gold-on-saturday-showdown",
+  "text": "Try for gold on Saturday Showdown."
  },
  {
   "slug": "every-level-done-with-gold-try-sky-dash",

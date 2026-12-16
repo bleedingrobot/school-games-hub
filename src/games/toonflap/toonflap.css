@@ -340,3 +340,8 @@
   .tf-festive__kids { font-size: 0.75rem; margin: 2px 0 0; }
   .tf-bubble { bottom: auto; top: 80px; font-size: 0.95rem; padding: 6px 14px; max-width: min(480px, 70%); }
 }
+
+/* World 2, Toon Studios (17 Dec 2026): the map's world tabs and level numbers. */
+.tf-worlds { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+.tf-worlds .tf-btn[aria-pressed='true'] { background: #22163f; color: #fff; }
+.tf-stop__num { display: inline-block; min-width: 1.6em; margin-right: 6px; padding: 0 6px; border-radius: 8px; background: rgba(0, 0, 0, 0.12); font-weight: 800; text-align: center; }

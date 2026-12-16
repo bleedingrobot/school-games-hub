@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'toonflap-world2-2026-12-17',
+    date: '2026-12-17',
+    emoji: '🎬',
+    title: 'Toon Flap World 2: Toon Studios',
+    text: 'Ten new cartoon worlds after Cosmic Storm: springs, portals, keys and upside-down flying!',
+    game: 'toonflap',
+  },
+  {
     id: 'diamond-burrow-boss-2026-12-17',
     date: '2026-12-17',
     emoji: '🥊',

@@ -2,7 +2,7 @@
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/toonflap/memoryServices';
 import { handleToonFlap } from '../../../shared/toonflap/server';
 import type { Progress } from '../../../shared/toonflap/collection';
-import { LEVELS } from '../../../shared/toonflap/levels';
+import { LEVELS, LEVELS2, TRAIL } from '../../../shared/toonflap/levels';
 import { fromServer } from './backend';
 
 interface TrialSave {
@@ -58,7 +58,9 @@ export function trialBackend({ storageKey }: { storageKey: string }) {
       const p = progress();
       const levels = { ...p.levels };
       for (const l of LEVELS) levels[l.id] = { finishes: Math.max(levels[l.id]?.finishes ?? 0, 1), best: levels[l.id]?.best ?? null, bestPlain: levels[l.id]?.bestPlain ?? null, medal: levels[l.id]?.medal ?? 'bronze' };
-      setProgress({ ...p, levels, opened: LEVELS.length });
+      const world2 = { ...p.world2 };
+      for (const l of LEVELS2) world2[l.id] = { finishes: Math.max(world2[l.id]?.finishes ?? 0, 1), best: world2[l.id]?.best ?? null, bestPlain: world2[l.id]?.bestPlain ?? null, medal: world2[l.id]?.medal ?? 'bronze' };
+      setProgress({ ...p, levels, world2, opened: TRAIL.length });
     },
     /** Jumps the pretend clock a day on, so the next level can open (only one opens a day). */
     nextDay: () => {

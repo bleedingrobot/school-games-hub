@@ -3,7 +3,7 @@
  * no bumps, to set the medal times, and (with `wobble`) to see how many bumps a less careful flyer gets.
  */
 import { BIRD_HALF, WALL_WIDTH } from './config';
-import { gapsAt, newRun, stepRun, type RunState } from './engine';
+import { newRun, stepRun, wallGaps, type RunState } from './engine';
 import type { Course } from './levels';
 
 export interface BotOptions {
@@ -14,7 +14,7 @@ export interface BotOptions {
   seed?: number;
 }
 
-const copy = (s: RunState): RunState => ({ ...s, picks: [...s.picks] });
+const copy = (s: RunState): RunState => ({ ...s, picks: [...s.picks], got: [...(s.got ?? [])], ...(s.ported ? { ported: [...s.ported] } : {}), ...(s.keys ? { keys: [...s.keys] } : {}) });
 
 /** The bot's simple rule: where to aim, and whether to flap now. */
 function aim(course: Course, s: RunState, opts: BotOptions, aimOff: number): boolean {
@@ -22,13 +22,13 @@ function aim(course: Course, s: RunState, opts: BotOptions, aimOff: number): boo
   let target = 5;
   if (wall) {
     const ahead = Math.max(0, (wall.x - s.x) / course.speed) * 60;
-    const gaps = gapsAt(wall, s.t + Math.round(ahead) + 6);
+    const gaps = wall.gate ? [wall.gate.open] : wallGaps(wall, s.t + Math.round(ahead) + 6, s);
     const pick = wall.answer !== undefined ? (opts.gaps?.[wall.answer] ?? Math.floor(gaps.length / 2)) : 0;
     target = gaps[Math.min(pick, gaps.length - 1)].y;
     // Still inside the wall before: keep to its gap until clear of it.
     const prev = course.walls[s.nextWall - 1];
     if (prev && prev.x + WALL_WIDTH >= s.x - BIRD_HALF - 0.1) {
-      const pg = gapsAt(prev, s.t);
+      const pg = wallGaps(prev, s.t, s);
       target = pg.reduce((b, g) => (Math.abs(g.y - s.y) < Math.abs(b.y - s.y) ? g : b), pg[0]).y;
     }
   }
@@ -114,7 +114,7 @@ export function planRun(course: Course, opts: { gaps?: readonly number[]; width?
         const s = copy(node.s);
         if (stepRun(course, s, flap) === 'bump') continue;
         if (s.picks.some((p, i) => p !== null && p !== want[i])) continue;
-        const key = `${s.t}|${Math.round(s.y * 30)}|${Math.round(s.vy * 4)}|${s.mode}`;
+        const key = `${s.t}|${Math.round(s.y * 30)}|${Math.round(s.vy * 4)}|${s.mode}|${(s.ported ?? []).map(Number).join('')}|${(s.keys ?? []).map(Number).join('')}`;
         if (!next.has(key)) next.set(key, { s, flap, parent: node });
       }
     }
@@ -126,7 +126,8 @@ export function planRun(course: Course, opts: { gaps?: readonly number[]; width?
         const wall = course.walls[n.s.nextWall];
         if (!wall) return Math.abs(n.s.y - 5);
         // Where the opening will be when the bird gets there (sliding walls move).
-        const gaps = gapsAt(wall, n.s.t + Math.round((Math.max(0, wall.x - n.s.x) / course.speed) * 60));
+        // A gate wall: aim for its big opening (the key sits on the way there).
+        const gaps = wall.gate ? [wall.gate.open] : wallGaps(wall, n.s.t + Math.round((Math.max(0, wall.x - n.s.x) / course.speed) * 60), n.s);
         const g = gaps[wall.answer !== undefined ? Math.min(want[wall.answer] ?? 0, gaps.length - 1) : 0];
         return Math.abs(n.s.y - g.y) + Math.abs(n.s.vy) * 0.05;
       };

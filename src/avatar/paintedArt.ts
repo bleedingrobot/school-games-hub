@@ -73,6 +73,8 @@ export const TROPHY_ART: Record<string, string> = {
   'diamond-boss': 'boss-trophy',
   'diamond-jewel-case': 'jewel-case-trophy',
   'diamond-pet': 'pet-trophy',
+  // Toon Flap World 2 (docs/toonflap-world2-art).
+  'toonflap-golden-reel': 'golden-reel',
   // Century Club (docs/century-art/config.json).
   'century-medal': 'century-medal',
   'century-cup': 'century-cup',

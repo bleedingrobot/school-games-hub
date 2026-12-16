@@ -5,10 +5,12 @@
  * practice pays off and best times are fair. Which gap of an answer wall is right comes from the run's seed instead
  * (maths.ts). A new level is a new entry in LEVELS.
  */
-import { ANSWER_GAP_MIN, BIRD_SIZE, LEAD_IN_SECONDS, NEST_AFTER, RESPAWN_LOW, SKY, START_X, STEPS_PER_SECOND, WALL_WIDTH, WINGS, type Pace } from './config';
+import { ANSWER_GAP_MIN, BIRD_SIZE, BREATHE_AMP, KEY_TINY_AWAY, KEY_TINY_GAP, LEAD_IN_SECONDS, NEST_AFTER, PORTAL_MIN_JUMP, RESPAWN_LOW, SKY, SMASH_TAILWIND_STEPS, SPIN_AMP, SPIN_GAP, START_X, STEPS_PER_SECOND, UPDRAFT_SHARE, WALL_WIDTH, WINGS, type Pace } from './config';
 import { MEDALS } from './medals';
 
-export type Feature = 'answer-gaps' | 'slide' | 'mixed-gaps' | 'ghosts' | 'gusts' | 'steam' | 'low-gravity' | 'underwater' | 'dark' | 'presents';
+export type Feature = 'answer-gaps' | 'slide' | 'mixed-gaps' | 'ghosts' | 'gusts' | 'steam' | 'low-gravity' | 'underwater' | 'dark' | 'presents'
+  // World 2, Toon Studios (docs/plans/toonflap-expansions/PLAN.md): one new flying thing a level.
+  | 'springs' | 'portals' | 'breathe' | 'fog' | 'flip' | 'spin' | 'updraft' | 'keys' | 'smash' | 'chase';
 
 export interface LevelDef {
   /** 1 to 10. */
@@ -38,6 +40,8 @@ export interface LevelDef {
   months?: readonly number[];
   /** …and also from this NZ day (YYYY-MM-DD) until its months start (James, 26 Nov 2026: open Christmas Coast now). */
   opensEarly?: string;
+  /** World 2 (Toon Studios): the number pupils see (11 to 20). `n` stays the world/art number (12 to 21; 11 is Christmas Coast). */
+  label?: number;
 }
 
 export const LEVELS: readonly LevelDef[] = [
@@ -54,6 +58,32 @@ export const LEVELS: readonly LevelDef[] = [
 ];
 
 /**
+ * World 2, Toon Studios (James, 17 Dec 2026; docs/plans/toonflap-expansions/PLAN.md): levels 11 to 20 after Cosmic Storm,
+ * each in a new cartoon style with one new flying thing. Saved under `world2` in a pupil's progress, so the first 10
+ * levels' measures (Storm Rider, All Gold, the Rainbow Toon) stay about the first 10. `n` 12 to 21 (11 is Christmas Coast).
+ */
+export const LEVELS2: readonly LevelDef[] = [
+  { n: 12, label: 11, id: 'reel', name: 'Old Reel', world: 'a 1930s black-and-white cartoon town with film scratches and bendy rubber-hose shapes', seconds: 55, pace: 'medium', gap: 4.3, spacing: 2.1, checks: 3, answerWalls: 2, answerGaps: 2, wander: 2.3, features: ['answer-gaps', 'springs'], newThing: 'Springs on the ground bounce you up high. Bump a spring, not the floor!' },
+  { n: 13, label: 12, id: 'pages', name: 'Funny Pages', world: 'a Sunday newspaper comic strip with halftone dots, panel borders and speech bubbles', seconds: 60, pace: 'medium', gap: 4.2, spacing: 2.1, checks: 3, answerWalls: 2, answerGaps: 2, wander: 2.5, features: ['answer-gaps', 'portals'], newThing: 'Fly into a portal panel and pop out of another one, higher or lower.' },
+  { n: 14, label: 13, id: 'candy', name: 'Candy Kingdom', world: 'a pastel candy land with gumdrop houses and bendy noodle shapes', seconds: 60, pace: 'medium', gap: 4.8, spacing: 2.1, checks: 3, answerWalls: 2, answerGaps: 3, wander: 2.2, features: ['answer-gaps', 'breathe'], newThing: 'Jelly walls breathe: the gap gets bigger and smaller. Go when it is big!' },
+  { n: 15, label: 14, id: 'woods', name: 'Mystery Woods', world: 'a moody autumn pine forest at dusk with a wonky cabin and blinking eyes in the bushes', seconds: 60, pace: 'medium-fast', gap: 4.0, spacing: 2.0, checks: 3, answerWalls: 3, answerGaps: 3, wander: 2.3, features: ['answer-gaps', 'fog'], newThing: 'Fog hides the walls until they are close. Follow the fireflies to the next gap.' },
+  { n: 16, label: 15, id: 'popart', name: 'Pop Art City', world: 'a comic-book city of halftone dots, colour misprints and POW bursts', seconds: 65, pace: 'medium-fast', gap: 4.3, spacing: 2.1, checks: 3, answerWalls: 3, answerGaps: 3, wander: 2.0, features: ['answer-gaps', 'flip'], newThing: 'Flip zones turn gravity upside down. In a flip zone each tap pushes you down!' },
+  { n: 17, label: 16, id: 'rhyme', name: 'Rhyme Hills', world: 'curly storybook hills with striped trees and tall wobbly towers', seconds: 65, pace: 'medium-fast', gap: 4.0, spacing: 2.0, checks: 3, answerWalls: 3, answerGaps: 3, wander: 2.0, features: ['answer-gaps', 'spin'], newThing: 'Windmill walls spin. Their two gaps slide past each other. Pick one and go!' },
+  { n: 18, label: 17, id: 'meadow', name: 'Cloud Meadow', world: 'a soft watercolour countryside with huge summer clouds and floating grassy islands', seconds: 70, pace: 'fast', gap: 3.9, spacing: 1.9, checks: 4, answerWalls: 3, answerGaps: 3, wander: 2.5, features: ['answer-gaps', 'updraft'], newThing: 'Warm air lifts you gently. Glide through without tapping!' },
+  { n: 19, label: 18, id: 'pixel', name: 'Pixel Peaks', world: 'an 8-bit retro video game world of chunky pixel mountains and blocky clouds', seconds: 70, pace: 'fast', gap: 3.8, spacing: 1.9, checks: 4, answerWalls: 3, answerGaps: 3, wander: 2.4, features: ['answer-gaps', 'keys'], newThing: 'Grab a key to open the gate wall. Miss it and squeeze through the tiny gap.' },
+  { n: 20, label: 19, id: 'bricks', name: 'Brick Town', world: 'a town built of shiny plastic toy bricks', seconds: 75, pace: 'fast', gap: 3.7, spacing: 1.8, checks: 4, answerWalls: 4, answerGaps: 3, wander: 2.5, features: ['answer-gaps', 'smash', 'slide'], newThing: 'Fly through the right answer and the whole wall bursts into bricks: a big tailwind!' },
+  { n: 21, label: 20, id: 'showdown', name: 'Saturday Showdown', world: 'a bold flat action-cartoon city with a sunset sky in bands', seconds: 80, pace: 'fast', gap: 3.6, spacing: 1.8, checks: 4, answerWalls: 4, answerGaps: 3, wander: 2.5, features: ['answer-gaps', 'chase', 'springs', 'portals', 'flip', 'mixed-gaps'], newThing: 'A giant storm cloud chases you! Right answers blow it back. Everything from World 2 is here too.' },
+];
+
+/** The whole trail, in order: World 1's 10, then World 2's 10. A level's place in it is what pupils call its number. */
+export const TRAIL: readonly LevelDef[] = [...LEVELS, ...LEVELS2];
+/** The number pupils see for a level (World 2: 11 to 20). */
+export const levelLabel = (def: LevelDef): number => def.label ?? def.n;
+/** A trail level's place, 1 to 20 (0 if it isn't on the trail). */
+export const trailPlace = (n: number): number => TRAIL.findIndex((l) => l.n === n) + 1;
+export const isWorld2 = (def: LevelDef): boolean => def.label !== undefined;
+
+/**
  * Seasonal levels (James, 25 Nov 2026): extra levels that open only at a time of year, outside the 10-level trail. They
  * don't open the next level, don't count towards "every level" (golds, the rainbow flyer, achievements) and are saved
  * under `seasonal` in a pupil's progress. Christmas Coast is a Kiwi summer Christmas, open in December and January.
@@ -62,8 +92,8 @@ export const SEASONAL_LEVELS: readonly LevelDef[] = [
   { n: 11, id: 'xmas', name: 'Christmas Coast', world: 'a sunny Kiwi summer Christmas beach with red-flowering trees, candy canes and presents', seconds: 45, pace: 'slow', gap: 4.6, spacing: 2.4, checks: 2, answerWalls: 1, answerGaps: 2, wander: 1.8, features: ['answer-gaps', 'presents', 'ghosts'], newThing: 'Grab the presents: 3 presents make a revive potion! Grumpy Santa pushes you like the Spooky Manor ghosts. The arrows show which way.', months: [12, 1], opensEarly: '2026-11-26' },
 ];
 
-/** Every level: the trail's 10, then the seasonal ones. */
-export const ALL_LEVELS: readonly LevelDef[] = [...LEVELS, ...SEASONAL_LEVELS];
+/** Every level: the trail's 20, then the seasonal ones. */
+export const ALL_LEVELS: readonly LevelDef[] = [...LEVELS, ...LEVELS2, ...SEASONAL_LEVELS];
 
 export const isSeasonal = (def: LevelDef): boolean => !!def.months;
 
@@ -91,9 +121,15 @@ export interface Wall {
   slide?: { amp: number; period: number; offset: number };
   /** Set on answer walls: which answer sign (0, 1, …) it belongs to. */
   answer?: number;
+  /** Candy Kingdom's jelly walls: the opening shrinks by up to `amp` (a share of its height) and grows back, once every `period` steps. */
+  breathe?: { amp: number; period: number; offset: number };
+  /** Rhyme Hills' windmill walls: two openings slide past each other, `amp` units either way of the middle (they merge as they cross). */
+  spin?: { amp: number; period: number; offset: number };
+  /** Pixel Peaks' gate walls: only a tiny gap (`gaps`) until key `key` is grabbed, then this big one. */
+  gate?: { key: number; open: Gap };
 }
 
-export type ZoneKind = 'ghost' | 'gust' | 'steam' | 'low-gravity';
+export type ZoneKind = 'ghost' | 'gust' | 'steam' | 'low-gravity' | 'flip' | 'updraft';
 export interface Zone {
   kind: ZoneKind;
   x0: number;
@@ -120,6 +156,28 @@ export interface Present {
   y: number;
 }
 
+/** A spring on the ground (Old Reel): touching the ground here bounces the bird up instead of bumping. */
+export interface Spring {
+  x0: number;
+  x1: number;
+}
+
+/** A portal panel (Funny Pages): flying into it at (x, y) pops the bird out at (x, toY), once. */
+export interface Portal {
+  i: number;
+  x: number;
+  y: number;
+  toY: number;
+}
+
+/** A key (Pixel Peaks): grabbing it opens gate wall `wall`. */
+export interface KeyPickup {
+  i: number;
+  x: number;
+  y: number;
+  wall: number;
+}
+
 export interface Sign {
   /** Which answer sign (0, 1, …), the same as its wall's `answer`. */
   i: number;
@@ -137,6 +195,12 @@ export interface Course {
   zones: Zone[];
   /** Presents to grab (empty on most levels). */
   presents: Present[];
+  /** World 2 things (missing on most levels). */
+  springs?: Spring[];
+  portals?: Portal[];
+  keys?: KeyPickup[];
+  /** A right answer gap takes this many steps off (missing: TAILWIND_STEPS; Brick Town's smash walls give more). */
+  tailwind?: number;
   /** The nest: crossing this x finishes the run. */
   nestX: number;
   /** Medal times for this level, seconds (medals.ts, written by the sim). */
@@ -188,6 +252,7 @@ export function buildCourse(def: LevelDef, gentle = false): Course {
   const mid = SKY / 2;
   const walls: Wall[] = [];
   let lastY = mid;
+  let gates = 0;
   for (let i = 0; i < count; i++) {
     const x = firstX + i * step;
     const answer = answerAt.indexOf(i);
@@ -214,6 +279,25 @@ export function buildCourse(def: LevelDef, gentle = false): Course {
     if (def.features.includes('slide') && i > 1 && i % 3 === 1) {
       const amp = Math.min(1.1, SKY - room - y, y - room);
       if (amp > 0.3) wall.slide = { amp, period: Math.round((3 + random() * 1.5) * STEPS_PER_SECOND), offset: Math.floor(random() * 200) };
+    }
+    // World 2 (each only on its own levels, so the first 10 courses never change).
+    if (def.features.includes('breathe') && i > 0 && i % 2 === 1) {
+      wall.breathe = { amp: BREATHE_AMP, period: Math.round((2.4 + random()) * STEPS_PER_SECOND), offset: Math.floor(random() * 200) };
+    }
+    if (def.features.includes('spin') && i > 1 && i % 3 === 2) {
+      const sh = h * SPIN_GAP / 2;
+      const amp = Math.min(SPIN_AMP, y - sh - 0.5, SKY - y - sh - 0.5);
+      if (amp > 0.6) {
+        wall.gaps = [{ y, h: h * SPIN_GAP }];
+        wall.spin = { amp, period: Math.round((3.2 + random()) * STEPS_PER_SECOND), offset: Math.floor(random() * 200) };
+      }
+    }
+    if (def.features.includes('keys') && i > 1 && i % 4 === 2 && !checkAfter.includes(i - 1) && answerAt.indexOf(i - 1) < 0) {
+      const tiny = BIRD_SIZE * KEY_TINY_GAP;
+      const away = y > mid ? -KEY_TINY_AWAY : KEY_TINY_AWAY;
+      const ty = Math.max(tiny / 2 + 0.8, Math.min(SKY - tiny / 2 - 0.8, y + away));
+      wall.gaps = [{ y: ty, h: tiny }];
+      wall.gate = { key: gates++, open: { y, h: h * 1.1 } };
     }
     walls.push(wall);
     lastY = y;
@@ -250,6 +334,26 @@ export function buildCourse(def: LevelDef, gentle = false): Course {
     }
   }
 
+  // World 2: springs, portals, flip zones, updrafts and keys, each only on its own levels.
+  const springs: Spring[] = [];
+  const portals: Portal[] = [];
+  const keys: KeyPickup[] = [];
+  const free = (i: number) => plainGaps(i) && !zones.some((z) => z.x1 > walls[i].x && z.x0 < walls[i + 1].x);
+  for (let i = 0; i < count - 1; i++) {
+    const { x0, x1 } = between(i);
+    if (def.features.includes('springs') && i % 2 === 0 && plainGaps(i)) springs.push({ x0: x0 - 0.3, x1: x1 + 0.3 });
+    const jump = walls[i + 1].gaps[0].y - walls[i].gaps[0].y;
+    if (def.features.includes('portals') && i % 2 === 1 && plainGaps(i) && Math.abs(jump) >= PORTAL_MIN_JUMP && !walls[i].gate && !walls[i + 1].gate) {
+      portals.push({ i: portals.length, x: (x0 + x1) / 2, y: walls[i].gaps[0].y, toY: walls[i + 1].gaps[0].y });
+    }
+    if (def.features.includes('updraft') && i % 3 === 0 && free(i)) zones.push({ kind: 'updraft', x0, x1, push: wings.gravity * UPDRAFT_SHARE, gravity: 1 });
+    if (def.features.includes('flip') && i % 5 === 2 && i + 2 < count - 1 && free(i) && free(i + 1) && plainGaps(i + 2)) {
+      zones.push({ kind: 'flip', x0, x1: between(i + 1).x1, gravity: -1, push: 0 });
+    }
+    const gate = walls[i + 1].gate;
+    if (gate) keys.push({ i: gate.key, x: (x0 + x1) / 2, y: (walls[i].gaps[0].y + gate.open.y) / 2, wall: i + 1 });
+  }
+
   return {
     def,
     speed,
@@ -258,6 +362,10 @@ export function buildCourse(def: LevelDef, gentle = false): Course {
     signs,
     zones,
     presents,
+    ...(springs.length ? { springs } : {}),
+    ...(portals.length ? { portals } : {}),
+    ...(keys.length ? { keys } : {}),
+    ...(def.features.includes('smash') ? { tailwind: SMASH_TAILWIND_STEPS } : {}),
     nestX: walls[count - 1].x + WALL_WIDTH + NEST_AFTER,
     medals: MEDALS[def.id] ?? { gold: def.seconds, silver: def.seconds + 10, goldPlain: def.seconds, silverPlain: def.seconds + 10 },
   };

@@ -1,7 +1,7 @@
 /** How to play, on its own page. Every number is read from the game's settings (shared/toonflap/config.ts). */
 import { useEffect, useRef } from 'react';
-import { BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, GENTLE_SPEED, POTIONS_MAX, STEPS_PER_SECOND, TAILWIND_STEPS, UNLOCK_RUNS, EASY_LEVELS, DASH_CHECK_SECONDS, DASH_FEATHERS_MAX, SEASONAL_UNLOCK_RUNS, SKY_DASH_AFTER } from '../../../shared/toonflap/config';
-import { LEVELS } from '../../../shared/toonflap/levels';
+import { BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, GENTLE_SPEED, POTIONS_MAX, STEPS_PER_SECOND, TAILWIND_STEPS, UNLOCK_RUNS, EASY_LEVELS, DASH_CHECK_SECONDS, DASH_FEATHERS_MAX, SEASONAL_UNLOCK_RUNS, SKY_DASH_AFTER, SMASH_TAILWIND_STEPS } from '../../../shared/toonflap/config';
+import { LEVELS, LEVELS2 } from '../../../shared/toonflap/levels';
 
 const sec = (steps: number) => steps / STEPS_PER_SECOND;
 
@@ -53,6 +53,15 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           <p>Finish a level to open the next one. <strong>One new level opens each day</strong>, so come back tomorrow for the next world. You can fly any open level as often as you like.</p>
           <ol className="tf-howto__levels">
             {LEVELS.map((l) => (
+              <li key={l.id}><strong>{l.name}.</strong> {l.newThing}</li>
+            ))}
+          </ol>
+        </section>
+        <section>
+          <h3 className="tf-h3">World 2: Toon Studios 🎬</h3>
+          <p>Finish Cosmic Storm to open <strong>World 2</strong>: levels 11 to 20, each in a new cartoon style with something new to fly through. Right answers still take time off, and in Brick Town the right gap bursts the whole wall for <strong>{sec(SMASH_TAILWIND_STEPS)} seconds</strong> off. Each level has its own flyer, and gold on all 10 unlocks the <strong>Silver Screen Star</strong>.</p>
+          <ol className="tf-howto__levels" start={11}>
+            {LEVELS2.map((l) => (
               <li key={l.id}><strong>{l.name}.</strong> {l.newThing}</li>
             ))}
           </ol>

@@ -6,7 +6,7 @@
  * functions, so both agree.
  */
 import { EASY_LEVELS, POTION_STREAK, POTIONS_MAX, PRESENTS_PER_POTION, SEASONAL_UNLOCK_RUNS, SKY_DASH_AFTER, UNLOCK_RUNS } from './config';
-import { inSeason, isSeasonal, levelById, LEVELS, SEASONAL_LEVELS } from './levels';
+import { inSeason, isSeasonal, isWorld2, levelById, LEVELS, LEVELS2, SEASONAL_LEVELS, TRAIL, trailPlace } from './levels';
 import type { Medal } from './engine';
 
 export interface Flyer {
@@ -48,6 +48,18 @@ export const FLYERS: readonly Flyer[] = [
   // grumpy Santa, for a flight on Christmas Coast with no bumps.
   { id: 'elf-globe', name: 'Elf Snow Globe', look: 'an elf on a Christmas tree inside a snow globe (a pupil\'s drawing)', level: null, pupils: true, drawnByPupils: true, window: { from: '11-26', to: '12-26' } },
   { id: 'grumpy-santa', name: 'Grumpy Santa', look: 'a grumpy Santa (a pupil\'s drawing)', level: null, pupils: true, drawnByPupils: true, cleanOn: 'xmas' },
+  // World 2, Toon Studios (17 Dec 2026): one a level (10 finishes each), and the Silver Screen Star for gold on all 10.
+  { id: 'tin-copter', name: 'Tin Can Copter', look: 'a bendy tin can with a propeller and a cat waving from the top', level: 'reel' },
+  { id: 'paper-kite', name: 'Paper Kite', look: 'a newspaper kite with a stripy-shirt kid holding on', level: 'pages' },
+  { id: 'gummy-balloon', name: 'Gummy Balloon', look: 'a gummy-bear hot-air balloon', level: 'candy' },
+  { id: 'lantern-owl', name: 'Lantern Owl', look: 'a round owl carrying a glowing lantern', level: 'woods' },
+  { id: 'hero-pigeon', name: 'Hero Pigeon', look: 'a pigeon in a cape and mask', level: 'popart' },
+  { id: 'unicycle-bird', name: 'Unicycle Bird', look: 'a long-legged bird on a stripy unicycle with a propeller hat', level: 'rhyme' },
+  { id: 'leaf-glider', name: 'Leaf Glider', look: 'a fluffy round forest critter riding a big leaf', level: 'meadow' },
+  { id: 'pixel-dragon', name: 'Pixel Dragon', look: 'a little 8-bit pixel dragon', level: 'pixel' },
+  { id: 'brick-biplane', name: 'Brick Biplane', look: 'a toy-brick biplane with a little brick-figure pilot', level: 'bricks' },
+  { id: 'super-toaster', name: 'Super Toaster', look: 'a flying toaster with a hero hamster in a cape', level: 'showdown' },
+  { id: 'silver-screen', name: 'Silver Screen Star', look: 'a shining silver film-star fantail with a tiny clapperboard', level: null },
 ];
 
 /** Is NZ day `today` (YYYY-MM-DD) inside a flyer's window? */
@@ -59,7 +71,11 @@ export type TrailRule =
   | { kind: 'gold'; level: string }
   | { kind: 'clean'; count: number }
   | { kind: 'all-gold' }
-  | { kind: 'presents'; count: number };
+  | { kind: 'presents'; count: number }
+  // World 2's own counts (17 Dec 2026).
+  | { kind: 'levels2'; count: number }
+  | { kind: 'checks2'; count: number }
+  | { kind: 'clean2'; count: number };
 
 export interface Trail {
   id: string;
@@ -80,6 +96,12 @@ export const TRAILS: readonly Trail[] = [
   { id: 'rainbow-stars', name: 'Rainbow stars', rule: { kind: 'all-gold' }, how: 'Gold on every level' },
   { id: 'candy-canes', name: 'Candy canes', rule: { kind: 'gold', level: 'xmas' }, how: 'Gold on Christmas Coast' },
   { id: 'baubles', name: 'Bauble lights', rule: { kind: 'presents', count: 30 }, how: 'Grab 30 presents', pupils: true },
+  // World 2, Toon Studios.
+  { id: 'film-strip', name: 'Film strip', rule: { kind: 'levels2', count: 10 }, how: 'Finish all 10 World 2 levels' },
+  { id: 'ink-splats', name: 'Ink splats', rule: { kind: 'checks2', count: 30 }, how: 'Get 30 checks right in World 2' },
+  { id: 'pow-stars', name: 'Comic POW stars', rule: { kind: 'gold', level: 'popart' }, how: 'Gold on Pop Art City' },
+  { id: 'pixel-blocks', name: 'Pixel blocks', rule: { kind: 'gold', level: 'pixel' }, how: 'Gold on Pixel Peaks' },
+  { id: 'sprinkles', name: 'Candy sprinkles', rule: { kind: 'clean2', count: 15 }, how: '15 clean flights in World 2' },
 ];
 
 /** One level's record. */
@@ -91,7 +113,7 @@ export interface LevelRecord {
   medal: Medal | null;
   /** Seasonal levels with presents: flights that grabbed every one. */
   allPresents?: number;
-  /** Seasonal levels: flights with no bumps. */
+  /** Seasonal and World 2 levels: flights with no bumps. */
   clean?: number;
 }
 
@@ -118,17 +140,30 @@ export interface Progress {
   presents?: number;
   /** Presents towards the next revive potion (pupils' rule, 26 Nov 2026: 3 presents = 1 potion), 0 to 2. */
   sack?: number;
+  /** World 2 (Toon Studios), kept apart so World 1's "every level" measures stay about the first 10. */
+  world2?: Record<string, LevelRecord>;
+  /** World 2 counts: checks right, clean flights, spring bounces and portals flown through. */
+  checks2?: number;
+  clean2?: number;
+  bounces?: number;
+  portals?: number;
 }
 
 export const emptyProgress = (): Progress => ({ levels: {}, checksRight: 0, streak: 0, cleanFlights: 0, rightGaps: 0, potions: 0, potionsEarned: 0 });
 
-const record = (p: Progress, id: string): LevelRecord => p.levels[id] ?? p.seasonal?.[id] ?? { finishes: 0, best: null, bestPlain: null, medal: null };
+const record = (p: Progress, id: string): LevelRecord => p.levels[id] ?? p.world2?.[id] ?? p.seasonal?.[id] ?? { finishes: 0, best: null, bestPlain: null, medal: null };
 /** A level's record (the trail's or a seasonal one). */
 export const levelRecord = record;
 export const levelsFinished = (p: Progress): number => LEVELS.filter((l) => record(p, l.id).finishes > 0).length;
 export const golds = (p: Progress): number => LEVELS.filter((l) => record(p, l.id).medal === 'gold').length;
+/** World 2's own: levels finished and golds. */
+export const levelsFinished2 = (p: Progress): number => LEVELS2.filter((l) => record(p, l.id).finishes > 0).length;
+export const golds2 = (p: Progress): number => LEVELS2.filter((l) => record(p, l.id).medal === 'gold').length;
 
-/** The highest level opened (early saves had no `opened`: each finish opened the next). */
+/**
+ * How far along the trail is open: a place 1 to 20 (World 2's levels are places 11 to 20, their `n` is 12 to 21). Early
+ * saves had no `opened`: each finish opened the next.
+ */
 export function openedLevel(p: Progress): number {
   if (typeof p.opened === 'number') return p.opened;
   let n = 1;
@@ -144,15 +179,17 @@ export function levelOpen(p: Progress, n: number, today: string): boolean {
   // A seasonal level: open in its months to anyone who has finished Toon Garden (so the guided first go comes first).
   const seasonal = SEASONAL_LEVELS.find((l) => l.n === n);
   if (seasonal) return inSeason(seasonal, today) && record(p, LEVELS[0].id).finishes > 0;
+  const place = trailPlace(n);
+  if (place === 0) return false;
   const opened = openedLevel(p);
-  if (n <= opened) return true;
-  return n === opened + 1 && record(p, LEVELS[opened - 1].id).finishes > 0 && p.openedDay !== today;
+  if (place <= opened) return true;
+  return place === opened + 1 && record(p, TRAIL[opened - 1].id).finishes > 0 && p.openedDay !== today;
 }
 
 /** Is a finished level's next one waiting for tomorrow? */
 export const opensTomorrow = (p: Progress, today: string): boolean => {
   const opened = openedLevel(p);
-  return opened < LEVELS.length && record(p, LEVELS[opened - 1].id).finishes > 0 && !levelOpen(p, opened + 1, today);
+  return opened < TRAIL.length && record(p, TRAIL[opened - 1].id).finishes > 0 && !levelOpen(p, TRAIL[opened].n, today);
 };
 export const skyDashOpen = (p: Progress): boolean => record(p, LEVELS[SKY_DASH_AFTER - 1].id).finishes > 0;
 
@@ -173,6 +210,7 @@ export function flyersUnlocked(p: Progress, today?: string): string[] {
     if (f.window) return inWindow(f, today);
     if (f.cleanOn) return (record(p, f.cleanOn).clean ?? 0) > 0;
     if (f.id === 'rainbow') return golds(p) === LEVELS.length;
+    if (f.id === 'silver-screen') return golds2(p) === LEVELS2.length;
     if (f.allPresents) return (record(p, f.allPresents).allPresents ?? 0) > 0;
     return f.level !== null && finishesToUnlock(p, f.level) === 0;
   }).map((f) => f.id);
@@ -188,6 +226,9 @@ export function trailEarned(p: Progress, t: Trail): boolean {
   if (r.kind === 'gold') return record(p, r.level).medal === 'gold';
   if (r.kind === 'clean') return p.cleanFlights >= r.count;
   if (r.kind === 'presents') return (p.presents ?? 0) >= r.count;
+  if (r.kind === 'levels2') return levelsFinished2(p) >= r.count;
+  if (r.kind === 'checks2') return (p.checks2 ?? 0) >= r.count;
+  if (r.kind === 'clean2') return (p.clean2 ?? 0) >= r.count;
   return golds(p) === LEVELS.length;
 }
 export const trailsUnlocked = (p: Progress): string[] => TRAILS.filter((t) => trailEarned(p, t)).map((t) => t.id);
@@ -206,6 +247,9 @@ export interface RunSummary {
   /** Presents grabbed, and how many the course had (levels with presents). */
   presents?: number;
   presentsOf?: number;
+  /** World 2: spring bounces and portals flown through. */
+  bounces?: number;
+  portals?: number;
 }
 
 export interface Unlocks {
@@ -233,7 +277,8 @@ export function addRun(before: Progress, run: RunSummary, today: string): { prog
   const p: Progress = { ...before, levels: { ...before.levels } };
   const def = levelById(run.level);
   const seasonal = !!def && isSeasonal(def);
-  const n = seasonal ? 0 : def?.n ?? 1; // a seasonal level never opens the trail's next one
+  const world2 = !!def && isWorld2(def);
+  const n = seasonal ? 0 : trailPlace(def?.n ?? 1); // its place on the trail; a seasonal level never opens the next one
   let opened = openedLevel(before);
   let openedDay = before.openedDay ?? null;
   // A level that was waiting for a new day opens as it is first flown.
@@ -243,7 +288,7 @@ export function addRun(before: Progress, run: RunSummary, today: string): { prog
   }
   let newLevel = false;
   let levelTomorrow = false;
-  if (n > 0 && n === opened && opened < LEVELS.length) {
+  if (n > 0 && n === opened && opened < TRAIL.length) {
     if (openedDay !== today) {
       opened++;
       openedDay = today;
@@ -265,8 +310,14 @@ export function addRun(before: Progress, run: RunSummary, today: string): { prog
   if (seasonal) {
     const all = (run.presentsOf ?? 0) > 0 && run.presents === run.presentsOf;
     p.seasonal = { ...before.seasonal, [run.level]: { ...rec, allPresents: (was.allPresents ?? 0) + (all ? 1 : 0), clean: (was.clean ?? 0) + (run.bumps === 0 ? 1 : 0) } };
+  } else if (world2) {
+    p.world2 = { ...before.world2, [run.level]: { ...rec, clean: (was.clean ?? 0) + (run.bumps === 0 ? 1 : 0) } };
+    p.checks2 = (before.checks2 ?? 0) + run.checks.filter(Boolean).length;
+    if (run.bumps === 0) p.clean2 = (before.clean2 ?? 0) + 1;
   } else p.levels[run.level] = rec;
   if (run.presents) p.presents = (before.presents ?? 0) + run.presents;
+  if (run.bounces) p.bounces = (before.bounces ?? 0) + run.bounces;
+  if (run.portals) p.portals = (before.portals ?? 0) + run.portals;
   let potion = false;
   const earn = () => {
     if (p.potions < POTIONS_MAX) {
@@ -326,9 +377,9 @@ export function nextStep(p: Progress, today: string): string {
   if (opensTomorrow(p, today)) return 'A new level opens tomorrow. Try for a better medal today!';
   const festive = SEASONAL_LEVELS.find((l) => levelOpen(p, l.n, today) && record(p, l.id).finishes === 0);
   if (festive) return seasonalLine(festive.name);
-  const open = LEVELS.find((l) => record(p, l.id).finishes === 0);
-  if (open) return open.n === 1 ? `Tap ${open.name} to start.` : `Fly ${open.name} next (level ${open.n}).`;
-  const notGold = LEVELS.find((l) => record(p, l.id).medal !== 'gold');
+  const open = TRAIL.find((l) => record(p, l.id).finishes === 0);
+  if (open) return open.n === 1 ? `Tap ${open.name} to start.` : `Fly ${open.name} next (level ${open.label ?? open.n}).`;
+  const notGold = TRAIL.find((l) => record(p, l.id).medal !== 'gold');
   if (notGold) return `Try for gold on ${notGold.name}.`;
   return 'Every level done with gold! Try Sky Dash.';
 }

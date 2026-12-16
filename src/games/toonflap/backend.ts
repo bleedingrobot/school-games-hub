@@ -34,6 +34,8 @@ export interface ToonFlapBackend {
   start(level: string, gentle: boolean): Promise<StartReply>;
   /** Marks a check's answer once; asking again for the same slot gives the first mark. */
   answer(seed: string, slot: number, value: number, ms: number): Promise<CheckMark>;
+  /** An answer gap was flown through: was it the right one? (The first pick of each gap is kept.) */
+  gap(seed: string, sign: number, pick: number): Promise<boolean>;
   /** `flaps` is encodeFlaps() of the step numbers. */
   finish(seed: string, flaps: string, potionUsed: boolean): Promise<FinishReply>;
   /** Sky Dash (open after level 5). */
@@ -71,6 +73,7 @@ export function fromServer(send: Send): ToonFlapBackend {
       const r = await ask({ action: 'answer', seed, slot, value, ms });
       return { correct: r.correct === true, answer: Number(r.answer) };
     },
+    gap: async (seed, sign, pick) => (await ask({ action: 'gap', seed, sign, pick })).right === true,
     finish: async (seed, flaps, potion) => {
       try {
         return (await ask({ action: 'finish', seed, flaps, potion })) as unknown as FinishReply;

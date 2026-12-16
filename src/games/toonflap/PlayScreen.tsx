@@ -64,6 +64,10 @@ interface Game {
   signTold: boolean;
   particles: TrailParticle[];
   finishing: boolean;
+  /** World 2: answer gaps already asked about, right ones so far, and Brick Town's burst walls (wall index → time). */
+  asked: Set<number>;
+  rightGaps: number;
+  smashed: Map<number, number>;
 }
 
 interface Hud {
@@ -104,7 +108,7 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const G = useRef<Game | null>(null);
   if (G.current === null) {
-    G.current = { state: newRun(course), flaps: [], queued: false, paused: null, before: null, rightChecks: 0, potionUsed: false, shake: 0, dizzy: 0, flapAnim: 0, whoosh: 0, time: 0, seen: new Set(), bumpTold: false, pathTold: false, signTold: false, particles: [], finishing: false };
+    G.current = { state: newRun(course), flaps: [], queued: false, paused: null, before: null, rightChecks: 0, potionUsed: false, shake: 0, dizzy: 0, flapAnim: 0, whoosh: 0, time: 0, seen: new Set(), bumpTold: false, pathTold: false, signTold: false, particles: [], finishing: false, asked: new Set(), rightGaps: 0, smashed: new Map() };
   }
   const [hud, setHud] = useState<Hud>({ tenths: 0, bumps: 0, perches: 0, hover: 'start', sign: null, potionUsed: false, gifts: 0 });
   const [card, setCard] = useState<number | null>(null);
@@ -230,6 +234,30 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
       } else if (ev === 'pick') {
         g.whoosh = 0.6;
         play('wormhole');
+        // Ask the server straight away whether it was the right gap (World 2 needs it: smash walls, the storm cloud).
+        const i = s.picks.findIndex((p, k) => p !== null && !g.asked.has(k));
+        const pick = i >= 0 ? s.picks[i] : null;
+        if (i >= 0 && pick !== null && start.maths) {
+          g.asked.add(i);
+          const wall = course.signs[i]?.wall;
+          void backend.gap(start.seed, i, pick).then((right) => {
+            if (!right) return;
+            g.rightGaps++;
+            if (course.def.features.includes('smash') && wall !== undefined) {
+              g.smashed.set(wall, g.time);
+              g.shake = Math.max(g.shake, 0.25);
+              play('boom');
+            }
+          }).catch(() => {
+            // Not known yet; the results still mark it.
+          });
+        }
+      } else if (ev === 'spring') {
+        play('hop');
+      } else if (ev === 'portal') {
+        play('portal');
+      } else if (ev === 'key') {
+        play('door');
       } else if (ev === 'present') {
         play('chest');
       } else if (ev === 'finish' && !g.finishing) {
@@ -305,7 +333,9 @@ export function PlayScreen({ backend, start, progress, picks, onFinished, onLeav
       stepTrail(g.particles, s.x, s.y, dt, s.mode === 'fly' && !g.paused);
       const pose: FlyerPose = g.dizzy > 0 ? 'dizzy' : s.mode === 'hover' && s.hover === 'perch' ? 'perched' : s.mode === 'done' ? 'cheer' : g.flapAnim > 0 ? 'up' : 'glide';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawScene(ctx, { course, state: s, w, h, time: g.time, reduced, shake: reduced ? 0 : g.shake * 24, flyer: flyerId, shiny, trail: picks.trail, particles: g.particles, pose, labels, ghostPath: def.n === 1 && helpRef.current });
+      // Saturday Showdown's storm cloud: closer with every bump, blown back by every right answer.
+      const chase = Math.max(0, Math.min(1, 0.15 + s.bumps * 0.18 - (g.rightChecks + g.rightGaps) * 0.12));
+      drawScene(ctx, { course, state: s, w, h, time: g.time, reduced, shake: reduced ? 0 : g.shake * 24, flyer: flyerId, shiny, trail: picks.trail, particles: g.particles, pose, labels, ghostPath: def.n === 1 && helpRef.current, chase, smashed: g.smashed });
       if (g.whoosh > 0 && !reduced) {
         // a few speed lines behind the bird: the pick was made, the results will say how it went
         ctx.strokeStyle = `rgba(255,255,255,${g.whoosh})`;

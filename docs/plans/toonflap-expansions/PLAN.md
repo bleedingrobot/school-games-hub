@@ -2,6 +2,10 @@
 
 *James, 17 Dec 2026 NZ: "also plan 2 new toon flap expansions". Nothing is built until James OKs it. His Yes/No picks are on the idea page https://claude.ai/artifact/6UUAgRmCEd9XgatpdJCxZ7 (artifact db, collection `votes`, one doc per idea id: `{vote: yes|no|"", comment, at}`). Build only the Yes cards.*
 
+**James's picks (17 Dec 2026, 11:49 AM NZ):** everything in Expansion 1 YES. Expansion 2 YES: Boss flights, Weekly Cup, Flyer Workshop, Matariki Sky, Easter Egg Sky, 10 achievements, Boss Belt + Toon Cup. NO: Race your ghost, Class ghost, Daily Toon Challenge (drop their achievements; replace with others).
+
+**Build notes (World 2, PR after #1316):** levels use `n` 12-21 (n 11 is Christmas Coast) with `label` 11-20; `TRAIL` = LEVELS + LEVELS2, `trailPlace(n)` gives 1-20. World 2 records live in `progress.world2` so World 1 SQL measures stay unchanged. New features each only draw randoms on their own levels (World 1 courses and medals unchanged). Live answer-gap check is the server `gap` action. Migration `20261217121022_toonflap_world2.sql`: 10 achievements + Golden Reel (steps) + Director's Cut (picture).
+
 Rules carried over from [TOON-FLAP-PLAN.md](../../TOON-FLAP-PLAN.md) and [TOON-FLAP-ART-PLAN.md](../../TOON-FLAP-ART-PLAN.md):
 
 - Each world borrows a cartoon **style only**, never characters, names, logos or famous props. Painting prompts describe the style and never name a show; no show screenshots or show-trained LoRAs.
@@ -78,5 +82,5 @@ If James says Yes to both, build Expansion 1 first (it gives Ink Blob and the Ba
 
 ## Open questions for James
 
-1. Which cards are Yes (idea page).
+1. ~~Which cards are Yes~~ answered 17 Dec (above).
 2. Any World 2 style he'd swap for a pupils' favourite (as the first 10 levels did).

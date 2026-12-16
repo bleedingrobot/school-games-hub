@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh toonflap, then scripts/scratch-test.sh toonflap supabase/tests/database/toonflap.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(44);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -86,11 +86,27 @@ select pg_temp.reset();
 select ok(exists (select 1 from public.hub_games where id = 'toonflap' and switch_column = 'toonflap_enabled' and counts_fn is not null
   and rules_fn is not null and players_fn is not null and season_fn = 'public.toonflap_season(uuid[])'::regprocedure and last_played_fn is not null and keep_achievements),
   'Toon Flap is registered with its hooks; New Season clears only the Sky Dash board');
-select is(public.toonflap_counts(pg_temp.id('0a')),
-  '{"toonflap_levels": 1, "toonflap_clean": 1, "toonflap_gaps": 0, "toonflap_golds": 1, "toonflap_flyers": 0}'::jsonb,
-  'one level finished, one clean flight, one gold, no flyer yet');
+select ok(public.toonflap_counts(pg_temp.id('0a')) @>
+  '{"toonflap_levels": 1, "toonflap_clean": 1, "toonflap_gaps": 0, "toonflap_golds": 1, "toonflap_flyers": 0, "toonflap2_levels": 0, "toonflap_all_golds": 1}'::jsonb,
+  'one level finished, one clean flight, one gold, no flyer yet, nothing in World 2');
 select public.game_progress_changed(pg_temp.id('0a'), 'toonflap');
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'toonflap-first'), '... and the First Flight achievement with it');
+
+
+-- ---- World 2, Toon Studios (20261217121022): its own records, measures and trophies ----
+update public.toonflap_progress set progress = progress || jsonb_build_object(
+  'world2', (select jsonb_object_agg(id, jsonb_build_object('finishes', 10, 'best', 50, 'bestPlain', null, 'medal', case when id in ('reel', 'pages', 'candy', 'woods', 'popart') then 'gold' else 'silver' end, 'clean', 1))
+    from unnest(array['reel', 'pages', 'candy', 'woods', 'popart', 'rhyme', 'meadow', 'pixel', 'bricks', 'showdown']) id),
+  'bounces', 120, 'portals', 3)
+where player = pg_temp.id('0a');
+select ok(public.toonflap_counts(pg_temp.id('0a')) @>
+  '{"toonflap_levels": 1, "toonflap2_levels": 10, "toonflap2_golds": 5, "toonflap2_flyers": 10, "toonflap_bounces": 120, "toonflap_portals": 3, "toonflap_popart_clean": 1, "toonflap_woods_clean": 1, "toonflap_all_golds": 6}'::jsonb,
+  'World 2 counts apart from World 1');
+select is((select max(season) from public.trophies where player = pg_temp.id('0a') and trophy = 'toonflap-golden-reel'), 2, 'all 10 finished and 5 golds: the Golden Reel''s silver step');
+select is((select count(*)::integer from public.trophies where player = pg_temp.id('0a') and trophy = 'toonflap-directors-cut'), 0, '... and no Director''s Cut without gold on all 20');
+select public.game_progress_changed(pg_temp.id('0a'), 'toonflap');
+select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'toonflap-springs'), 'Spring Loaded after 100 bounces');
+select ok(not exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'toonflap-portals'), '... but not Portal Hopper with 3 portals');
 
 select * from finish();
 rollback;
