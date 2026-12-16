@@ -89,6 +89,7 @@ export function HuntCard({ busy, hostOk, onOpen, Art }: {
   const [length, setLength] = useState<number>(DEFAULT_HUNT_LENGTH);
   const [mode, setMode] = useState<HuntMode>('grid');
   const [chest, setChest] = useState(false);
+  const [reo, setReo] = useState(true);
   const chips = <T extends number,>(label: string, list: readonly T[], value: T, set: (v: T) => void, word: (v: T) => string) => (
     <div className="cl-opt">
       <span className="cl-opt__label">{label}</span>
@@ -118,6 +119,15 @@ export function HuntCard({ busy, hostOk, onOpen, Art }: {
           ))}
         </div>
       </div>
+      {mode === 'compass' && (
+        <div className="cl-opt">
+          <span className="cl-opt__label">Compass words</span>
+          <div className="cl-chips" role="group" aria-label="Compass words">
+            <button type="button" className={`cl-choice ${reo ? 'cl-choice--on' : ''}`} aria-pressed={reo} onClick={() => setReo(true)}>Te reo + English: Raki (north)</button>
+            <button type="button" className={`cl-choice ${!reo ? 'cl-choice--on' : ''}`} aria-pressed={!reo} onClick={() => setReo(false)}>English only: North</button>
+          </div>
+        </div>
+      )}
       <div className="cl-opt">
         <span className="cl-opt__label">Chest Code</span>
         <div className="cl-chips" role="group" aria-label="Chest Code">
@@ -128,7 +138,7 @@ export function HuntCard({ busy, hostOk, onOpen, Art }: {
       {chips('Posters each team finds', HUNT_STOPS, stops, setStops, (v) => `${v}`)}
       {chips('Timer', HUNT_LENGTHS, length, setLength, (v) => `${v} min`)}
       {run.node}
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ stops, length, mode, chest, ...run.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ stops, length, mode, chest, reo, ...run.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }

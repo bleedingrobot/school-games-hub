@@ -164,6 +164,8 @@ export interface HuntGame {
   mode?: HuntMode;
   /** Chest Code on: each poster gives a digit, and the team opens a chest with them at the end. */
   chest?: boolean;
+  /** Compass words in te reo Māori first (James, 17 Dec 2026: a switch). Old games: on. */
+  reo?: boolean;
   made: boolean;
   teams: HuntTeam[];
   mine: Record<string, HuntMine>;
@@ -184,8 +186,8 @@ export const huntLengthOf = (v: unknown): number => ((HUNT_LENGTHS as readonly n
 export const freshHuntMine = (): HuntMine => ({ right: 0, wrong: 0, answered: 0, found: 0, lastAt: -Infinity });
 const mineOf = (g: HuntGame, id: string) => (g.mine[id] ??= freshHuntMine());
 
-export function newHunt(stops: number, mode: HuntMode = 'grid', chest = false): HuntGame {
-  return { kind: 'hunt', roster: [], stops: Math.min(huntStopsOf(stops), HUNT_POSTERS.length), mode, chest, made: false, teams: [], mine: {}, finished: [] };
+export function newHunt(stops: number, mode: HuntMode = 'grid', chest = false, reo = true): HuntGame {
+  return { kind: 'hunt', roster: [], stops: Math.min(huntStopsOf(stops), HUNT_POSTERS.length), mode, chest, reo, made: false, teams: [], mine: {}, finished: [] };
 }
 
 const shuffled = <T,>(list: T[], random: () => number): T[] => {

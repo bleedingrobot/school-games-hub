@@ -387,12 +387,12 @@ export function HuntPad({ link, room, view, setView, me }: {
         {way && kid.from ? (
           <>
             <p className="ch-find__ask">From the 📍 poster you're at, head</p>
-            <p className="ch-compass" aria-label={`Head ${way.head.reo}, ${way.head.en}`}>
-              <span aria-hidden="true">{way.head.arrow}</span> {way.head.reo} <small>({way.head.en})</small>
+            <p className="ch-compass" aria-label={kid.reo ? `Head ${way.head.reo}, ${way.head.en}` : `Head ${way.head.en}`}>
+              <span aria-hidden="true">{way.head.arrow}</span> {kid.reo ? <>{way.head.reo} <small>({way.head.en})</small></> : way.head.en[0].toUpperCase() + way.head.en.slice(1)}
             </p>
             {help >= 1 && (
               <ol className="ch-legs">
-                {way.legs.map((l) => <li key={l.point.en}>{l.point.arrow} {l.squares} {l.squares === 1 ? 'square' : 'squares'} {l.point.reo} ({l.point.en})</li>)}
+                {way.legs.map((l) => <li key={l.point.en}>{l.point.arrow} {l.squares} {l.squares === 1 ? 'square' : 'squares'} {kid.reo ? `${l.point.reo} (${l.point.en})` : l.point.en}</li>)}
               </ol>
             )}
           </>

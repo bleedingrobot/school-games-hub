@@ -806,7 +806,7 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
     game = newHeadsUp(huLevelOf(body.level), cluesOnOf(body.cluesOn));
   } else if (activity === 'hunt') {
     // Code Hunt (docs/HUNT-PLAN.md): pupils join, then the teacher makes teams from whoever joined.
-    game = newHunt(huntStopsOf(body.stops), huntModeOf(body.mode), body.chest === true);
+    game = newHunt(huntStopsOf(body.stops), huntModeOf(body.mode), body.chest === true, body.reo !== false);
   } else if (activity === 'stand') {
     // Stand Up If (docs/STAND-PLAN.md): every pupil on their own iPad.
     game = newStand(standLevelOf(body.level), thinkOf(body.think));

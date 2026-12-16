@@ -91,7 +91,9 @@ export function sheetFor(game: Game): Sheet {
         { icon: '✏️', text: 'The device says who solves. Answer your question to get coordinates, like F8.', say: H[1] },
         { icon: '🗺️', text: 'Find them on the map: the letter along the top, then the number down the side.', say: H[2] },
         { icon: '📷', text: 'Walk there, find the Code Hunt poster and scan its QR code.', say: H[3] },
-        ...(game.mode === 'compass' ? [{ icon: '🧭', text: 'After the first poster, your clue is a compass direction from where you are: Raki north, Tonga south, Rāwhiti east, Uru west.', say: HOWTO.huntCompass[0] }] : []),
+        ...(game.mode === 'compass' ? [game.reo !== false
+          ? { icon: '🧭', text: 'After the first poster, your clue is a compass direction from where you are: Raki north, Tonga south, Rāwhiti east, Uru west.', say: HOWTO.huntCompass[0] }
+          : { icon: '🧭', text: 'After the first poster, your clue is a compass direction from where you are: north, south, east or west.', say: HOWTO.huntCompass[1] }] : []),
         ...(game.chest ? [{ icon: '🧰', text: 'Every poster gives a chest digit. Write it down! At the end, type your digits in order to open your chest.', say: HOWTO.huntChest[0] }] : []),
         { icon: '🏆', text: 'The right poster gives the next solver a question. Find all your posters first to win! Walk, don\'t run.', say: H[4] },
       ],
