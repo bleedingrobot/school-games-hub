@@ -6,13 +6,15 @@
 import {
   ACHIEVEMENTS, ACHIEVEMENT_NEEDS, ASTEROIDS, BEDS, BOOSTS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, GEMS, LAST_DEPTH, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
   boostsFor, isAsteroid, isBed, isCavern, levelSpec, priceLevel,
-  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot, type SpaceMeasure,
+  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type JewelMeasure, type MonsterMeasure, type PetMeasure, type RareId, type RareMeasure, type Slot, type SpaceMeasure,
 } from './config';
 import { SHOOTING_STAR, STAR_HEART, chartKinds, spaceOf, starChartKinds } from './space';
 import { bookHas, bookKinds, bookShinies, bookTotal, type MonsterBook } from './caverns';
 import { AMMONITE, LILY_WHITE, findKinds, isFind, museumBones, museumHalf, museumSkeletons, type FindBook, type Museum } from './fossils';
+import { HEART_CROWN, addToPouch, jewelKinds, jewelPerk, jewelSparkled, type JewelCase, type PolishRound, type Pouch } from './jeweller';
 import { EXTRA_TURN_POINTS, turnsToday } from '../unlimited';
-import type { LevelResult } from './engine';
+import { bestPetLevel, goPetLevel, goXp, petsOf, type PetBook, type PetKind } from './pets';
+import type { GemPerks, LevelResult } from './engine';
 import { WORKSHOP_ITEMS } from './workshopItems';
 
 export { starChartKinds } from './space';
@@ -65,7 +67,25 @@ export interface Player {
    * James took the Fablet Rose from pupils who pressed Leave over and over to reroll it; `resets` is how many times.
    */
   note?: { kind: 'roseRemoved'; resets: number };
+  /** The Jeweller's Bench's open Polish! round (its questions stay on the server: jeweller.ts `publicPlayer`). */
+  polish?: PolishRound;
   // ---- Kept for good ----
+  /** The Jewel Case piece Nugget wears (one at a time; missing: none). Kept through New Season. */
+  jewelWorn?: string;
+  /** The Dig Pet riding on the claw (docs/DIAMOND-PET-PLAN.md). Missing: the first hatched, if any. */
+  petActive?: PetKind;
+  /** Pet XP from goes on one New Zealand day (at most DAILY_GO_XP a day). */
+  petXpDay?: { date: string; xp: number };
+  /** The New Zealand date Treat Time was last started (once a day). */
+  treatDate?: string;
+  /** The seed Treat Time's questions are kept under (in diamond_levels, like a level's), so answers give the pet XP. */
+  treatSeed?: number;
+  /**
+   * The gem coin perks the open go started with (by its seed): the riding pet's level (Lucky Paw at 5) and a worn
+   * 3-sparkle jewel. Kept at levelStart so the replay's coins match the browser's (engine.ts `gemBonusCoins`). Missing:
+   * no perks (only kept when there is one).
+   */
+  goPerks?: { seed: number; pet?: number; jewel?: boolean };
   /** Workshop upgrades bought or earned. */
   owned: string[];
   /** The upgrade worn in each slot. */
@@ -103,6 +123,14 @@ export interface Player {
     dodges?: number;
     /** The most stars ever held on the asteroid levels at once (Space Ace: 30). */
     rockStars?: number;
+    /** The Gem Pouch (Jeweller's Bench): gems banked from 17 Dec 2026 on, less those made into jewellery. Kept for good. */
+    pouch?: Pouch;
+    /** The Jewel Case: pieces made at the Jeweller's Bench, with their best Polish! sparkles. Kept for good. */
+    jewels?: JewelCase;
+    /** Dig Pets hatched, with their XP, kept for good (missing before pets). */
+    pets?: PetBook;
+    /** Days Treat Time was played, for the Treat Time achievement. */
+    treatDays?: number;
   };
 }
 
@@ -233,8 +261,23 @@ export function takeBoosts(p: Player, level: number, ids: readonly BoostId[]): {
   return { ok: true, cost, player: { ...p, coins: p.coins - cost, freeBoost: freeUsed ? null : p.freeBoost } };
 }
 
+/**
+ * The gem coin perks a go starting now gets (engine.ts `GemPerks`): the riding pet's level (Lucky Paw at 5) and a worn
+ * 3-sparkle jewel (Jeweller's Bench). Nothing for a pupil with neither.
+ */
+export function perksNow(p: Player): GemPerks {
+  const pet = goPetLevel(p);
+  return { ...(pet > 0 ? { pet } : {}), ...(jewelPerk(p) ? { jewel: true } : {}) };
+}
+
+/** The perks kept with the go of this seed when it started (`goPerks`), for the server's replay. None kept: no perks. */
+export function perksOfGo(p: Player, seed: number): GemPerks {
+  const kept = p.goPerks?.seed === seed ? p.goPerks : undefined;
+  return { ...(kept?.pet ? { pet: kept.pet } : {}), ...(kept?.jewel ? { jewel: true } : {}) };
+}
+
 /** Achievement measures (counts_fn in Stage 4). */
-export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | SpaceMeasure | 'diamond_gems' | 'diamond_level', number> {
+export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | SpaceMeasure | JewelMeasure | PetMeasure | 'diamond_gems' | 'diamond_level', number> {
   const rare = p.lifetime.rare ?? {};
   const book = p.lifetime.monsters ?? {};
   const museum = p.lifetime.fossils ?? {};
@@ -244,6 +287,12 @@ export function measures(p: Player): Record<AchievementMeasure | RareMeasure | M
     diamond_space_heart: p.lifetime.space?.[STAR_HEART]?.count ?? 0,
     diamond_space_dodger: p.lifetime.dodges ?? 0,
     diamond_space_stars: p.lifetime.rockStars ?? 0,
+    diamond_jewel_kinds: jewelKinds(p.lifetime.jewels),
+    diamond_jewel_sparkle: jewelSparkled(p.lifetime.jewels),
+    diamond_jewel_crown: p.lifetime.jewels?.[HEART_CROWN] ? 1 : 0,
+    diamond_pet_count: petsOf(p).length,
+    diamond_pet_level: bestPetLevel(p),
+    diamond_pet_treats: p.lifetime.treatDays ?? 0,
     diamond_fossil_bones: museumBones(museum),
     diamond_fossil_skeletons: museumSkeletons(museum),
     diamond_fossil_half: museumHalf(museum) ? 1 : 0,
@@ -301,6 +350,8 @@ export interface Applied {
   newFinds: string[];
   /** Space finds brought up for the very first time (new Star Chart pages). */
   newSpace: string[];
+  /** Pet XP this go gave the riding pet (0: no pet, or today's go XP all used). */
+  petXp: number;
 }
 
 /**
@@ -447,6 +498,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
     points += POINTS.firstPass;
   }
   // Full coins only for passing a new level; replays and tries that fall short keep a share (so falling short on purpose isn't a coin farm).
+  // Gem coin perks (the pet's Lucky Paw, a worn 3-sparkle jewel) are already in the replay's coins (engine.ts `gemBonusCoins`).
   const coins = newLevel ? r.coins : Math.floor(r.coins * REPLAY_COIN_SHARE);
   p.coins += coins;
   // Stars count only on levels passed (a level beyond the deepest that didn't count earns none).
@@ -473,15 +525,19 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
     if (!page) newRare.push(g.id);
     p.lifetime.rare![g.id] = { count: (page?.count ?? 0) + n, first: page?.first ?? today };
   }
+  // Every gem brought up also drops one into the Gem Pouch (Jeweller's Bench), rare gems and the Heart Diamond too.
+  if (Object.values(r.caught).some((n) => (n ?? 0) > 0)) p.lifetime.pouch = addToPouch(before.lifetime.pouch, r.caught);
   p.lifetime.grips += r.held;
   p.lifetime.plays++;
+  // The riding pet grows a little from every go (a pupil with no pet: nothing changes).
+  const pet = goXp(p, r.passed, today);
   p.lifetime.bestLevel = Math.max(p.lifetime.bestLevel, p.deepest);
   p.lifetime.bestStars = Math.max(p.lifetime.bestStars, p.stars.reduce((a, b) => a + b, 0));
   if (r.freeBoost && !p.freeBoost) p.freeBoost = r.freeBoost;
   const earned = newlyEarned(p);
   p.owned.push(...earned);
   // Extra new levels give everything but hub points.
-  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds, newSpace };
+  return { player: pet.player, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds, newSpace, petXp: pet.xp };
 }
 
 /**
@@ -491,13 +547,21 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
 export function newSeason(p: Player): Player {
   const fresh = newPlayer();
   return {
-    ...fresh, owned: [...p.owned], worn: { ...p.worn },
+    ...fresh, owned: [...p.owned], worn: { ...p.worn }, ...(p.jewelWorn ? { jewelWorn: p.jewelWorn } : {}),
     lifetime: {
       ...p.lifetime, kinds: [...p.lifetime.kinds], rare: { ...(p.lifetime.rare ?? {}) }, monsters: { ...(p.lifetime.monsters ?? {}) },
       ...(p.lifetime.fossils ? { fossils: { ...p.lifetime.fossils } } : {}),
       ...(p.lifetime.finds ? { finds: { ...p.lifetime.finds } } : {}),
       ...(p.lifetime.bedGoes ? { bedGoes: [...p.lifetime.bedGoes] } : {}),
       ...(p.lifetime.space ? { space: { ...p.lifetime.space } } : {}),
+      ...(p.lifetime.pouch ? { pouch: { ...p.lifetime.pouch } } : {}),
+      ...(p.lifetime.jewels ? { jewels: { ...p.lifetime.jewels } } : {}),
+      ...(p.lifetime.pets ? { pets: { ...p.lifetime.pets } } : {}),
     },
+    // Pets are kept for good, with today's XP and Treat Time (so a New Season can't give a second treat today).
+    ...(p.petActive ? { petActive: p.petActive } : {}),
+    ...(p.petXpDay ? { petXpDay: { ...p.petXpDay } } : {}),
+    ...(p.treatDate ? { treatDate: p.treatDate } : {}),
+    ...(p.treatSeed !== undefined ? { treatSeed: p.treatSeed } : {}),
   };
 }

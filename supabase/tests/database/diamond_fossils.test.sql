@@ -3,7 +3,7 @@
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000f', 'fi@douglaspark.school.nz');
 
@@ -50,6 +50,14 @@ where player = '00000000-0000-0000-0000-00000000000f';
 select is(pg_temp.count('diamond_find_kinds') || pg_temp.count('diamond_find_lily'), '[3, 1]'::jsonb, 'three real rare finds (made-up and empty ones count as nothing), one Lily White Bone');
 select is((select c.level from public.trophy_counts('00000000-0000-0000-0000-00000000000f') c where c.trophy = 'diamond-find-book'), 1, '... the Rare Bone Book trophy in bronze');
 select is(pg_temp.has('diamond-find-lily'), 1, '... and the Lily White Bone picture');
+
+-- The Jeweller's Bench (migration 20261217073317): real pieces only, sparkles, the crown, and the Jewel Case trophy's steps.
+update public.diamond_players set state = jsonb_build_object('lifetime', jsonb_build_object('jewels',
+  '{"quartz-ring": {"sparkles": 3, "date": "2026-12-17"}, "jade-bangle": {"sparkles": 1}, "ruby-ring": {"sparkles": "lots"}, "heart-diamond-crown": {"sparkles": 0}, "nope": {"sparkles": 3}, "topaz-brooch": 5}'::jsonb))
+where player = '00000000-0000-0000-0000-00000000000f';
+select is(pg_temp.count('diamond_jewel_kinds') || pg_temp.count('diamond_jewel_sparkle') || pg_temp.count('diamond_jewel_crown'), '[4, 1, 1]'::jsonb,
+  'four real pieces (made-up ones and odd entries count as nothing), one with 3 sparkles, and the crown');
+select is((select c.level from public.trophy_counts('00000000-0000-0000-0000-00000000000f') c where c.trophy = 'diamond-jewel-case'), 1, '... the Jewel Case trophy in bronze');
 
 select lives_ok($$ insert into public.diamond_levels (player, seed, level, boosts, questions, marks)
   values ('00000000-0000-0000-0000-00000000000f', 1, 30, array['fossilBrush', 'digMap'], '[{}]', '[null]') $$,

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { DiamondGame } from './DiamondGame';
@@ -11,7 +11,7 @@ describe('Diamond Drop screens', () => {
   // frame or two could run before the click and the claw would have swung on.
   beforeAll(() => void vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0));
 
-  it('guides a new pupil’s first go, records a Drop, and reaches the level end screen with the server’s replay', async () => {
+  it('guides a new pupil’s first go, records a Drop, and reaches the level end screen with the server’s replay; hatches a Dig Pet and starts Treat Time', async () => {
     localStorage.clear();
     const u = userEvent.setup();
     const trial = trialBackend({ now: () => Date.UTC(2026, 10, 2, 22), random: () => 0.25 });
@@ -32,5 +32,24 @@ describe('Diamond Drop screens', () => {
     // The replay brought up the big quartz from that one Drop.
     expect(screen.getByText(/Quartz × 1/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'On to the shop' })).toBeInTheDocument();
+    // The quartz also dropped into the Gem Pouch, shown at the Jeweller's Bench (a Quartz Ring needs 5).
+    await u.click(screen.getByRole('button', { name: 'Level map' }));
+    await u.click(await screen.findByRole('button', { name: /Jeweller’s Bench/ }));
+    expect(await screen.findByRole('heading', { name: 'Jeweller’s Bench', level: 2 })).toHaveFocus();
+    expect(screen.getByText('Quartz × 1')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Make it!' })[0]).toBeDisabled();
+    cleanup();
+
+    // Dig Pets: past level 5 the Pet tile has an egg; hatch a kiwi, then Treat Time asks its first question.
+    const pets = trialBackend({ now: () => Date.UTC(2026, 11, 16, 22), random: () => 0.5 });
+    pets.tools.pet(0);
+    render(<DiamondGame backend={pets.backend} />);
+    await u.click(await screen.findByRole('button', { name: /Pet\s*Egg!/ }));
+    await u.click(await screen.findByRole('button', { name: 'Hatch it!' }));
+    await u.click(screen.getByRole('button', { name: 'Hatch a Kiwi' }));
+    expect(await screen.findByText(/Your egg hatched/)).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Treat Time!' }));
+    expect(await screen.findByText(/Question 1 of 5/)).toBeInTheDocument();
+    expect(pets.log.map((r) => r.type)).toEqual(['load', 'hatch', 'treat']);
   });
 });
