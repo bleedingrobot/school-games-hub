@@ -66,7 +66,8 @@ export interface Fight {
   style?: WantedStyle;
 }
 
-export const laserPower = (t: Trader): number => t.weapons.reduce((a, w) => a + WEAPONS[w].power, 0);
+/** The ship's lasers together; a Fighter's perk makes them stronger (A.1). */
+export const laserPower = (t: Trader): number => Math.floor((t.weapons.reduce((a, w) => a + WEAPONS[w].power, 0) * (SHIPS[t.ship]?.perks?.laserPct ?? 100)) / 100);
 export const shieldPower = (t: Trader): number => t.shields.reduce((a, s) => a + SHIELDS[s].power, 0);
 
 /** The lasers in this fight: the ship's own plus any lent for it. */
@@ -220,6 +221,7 @@ export function settleFight(t: Trader, fight: Fight): Trader {
       state.pods = 0;
       state.tank = 0;
       delete state.specials;
+      delete state.looks;
       state.fuel = SHIPS[0].fuelTank;
       state.credits = Math.max(state.credits, START_CREDITS);
       break;

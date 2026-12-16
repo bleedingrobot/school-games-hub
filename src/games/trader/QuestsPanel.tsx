@@ -2,6 +2,7 @@
  * The Quests tab (docs/plans/trader-quests/PLAN.md, Q.2): five quest cards with each giver's painted face, and the open
  * quest's steps as a checklist that says exactly where to go. The server decides everything; this only shows it.
  */
+import { BestShip, bestTypeFor } from './Hangar';
 import { useState, type ReactNode } from 'react';
 import { GOODS } from '../../../shared/trader/config';
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
@@ -99,6 +100,7 @@ export function QuestsPanel({ galaxy, t, quests, keepsakes = [], allQuests = fal
         <GiverFace id={quest.id} name={quest.giver} />
         <div className="stq-card__body">
           <h3 className="stq-card__h">{status === 'locked' ? `Quest ${n}` : quest.title}</h3>
+          {status !== 'locked' && <BestShip type={bestTypeFor(quest)} />}
           <p className="stq-card__meta">
             {status === 'locked' ? (n === 6 && !firstDone ? 'Finish the first five quests to open this one.' : n === 11 && !tenDone ? 'Finish the first ten quests to open this one.' : n === 16 && !fifteenDone ? 'Finish the first fifteen quests to open this one.' : 'Finish the quest before to open this one.') : <>{quest.giver} · <strong>{pay}</strong></>}
           </p>
@@ -361,6 +363,7 @@ function Checklist({ galaxy, t, float, quest, reward, steps, busy, showXY, shown
         <GiverFace id={quest.id} name={quest.giver} size={56} />
         <div>
           <h3 id="stq-open-h" className="st-h3 stq-open__h">{quest.title}</h3>
+          <BestShip type={bestTypeFor(quest)} />
           <p className="st-soft stq-open__sub">{sub}</p>
         </div>
       </div>

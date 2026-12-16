@@ -158,16 +158,65 @@ export interface ShipRule {
    * next lane takes, and how wide the ship is for bumps (a share of a lane, 0 to 1).
    */
   handling: { slideMs: number; width: number };
+  /** What the ship is good for (the Hangar, docs/plans/trader-frontier/PLAN.md A.1): a badge and four bars. */
+  type: ShipType;
+  /** Extras some ships have: more jumps a day, stronger lasers, fewer pirates and customs, a juicier target. */
+  perks?: { jumps?: number; laserPct?: number; sneakPct?: number; bigTarget?: boolean };
 }
 
+export type ShipType = 'scout' | 'hauler' | 'fighter' | 'sneak' | 'allrounder';
+/** The ship types, in the order the Hangar and shipyard sort them, with a line on what each is good for. */
+export const SHIP_TYPES: Record<ShipType, { name: string; good: string; colour: string }> = {
+  scout: { name: 'Scout', good: 'Fast and far: long jumps on cheap fuel, best at running away.', colour: '#38bdf8' },
+  hauler: { name: 'Hauler', good: 'Carries the most cargo. Slow, and pirates love a big target.', colour: '#f59e0b' },
+  fighter: { name: 'Fighter', good: 'Strong lasers and hull. Made for pirates and bounties.', colour: '#ef4444' },
+  sneak: { name: 'Sneak', good: 'Pirates and customs find it less often. Weak if caught.', colour: '#a78bfa' },
+  allrounder: { name: 'All-rounder', good: 'A bit of everything. A good first ship.', colour: '#22c55e' },
+};
+
 export const SHIPS: readonly ShipRule[] = [
-  { name: 'Flea', holds: 10, weaponSlots: 0, shieldSlots: 0, fuelTank: 20, hull: 25, price: 0, fuelTenths: 5, repairCost: 1, minTech: 4, fleePct: 70, handling: { slideMs: 130, width: 0.42 } },
-  { name: 'Gnat', holds: 15, weaponSlots: 1, shieldSlots: 0, fuelTank: 14, hull: 100, price: 400, fuelTenths: 5, repairCost: 1, minTech: 5, fleePct: 60, handling: { slideMs: 160, width: 0.52 } },
-  { name: 'Firefly', holds: 20, weaponSlots: 1, shieldSlots: 1, fuelTank: 17, hull: 100, price: 1000, fuelTenths: 5, repairCost: 1, minTech: 5, fleePct: 55, handling: { slideMs: 170, width: 0.55 } },
-  { name: 'Bumblebee', holds: 25, weaponSlots: 1, shieldSlots: 2, fuelTank: 15, hull: 100, price: 2400, fuelTenths: 7, repairCost: 1, minTech: 5, fleePct: 50, handling: { slideMs: 210, width: 0.64 } },
-  { name: 'Beetle', holds: 50, weaponSlots: 0, shieldSlots: 0, fuelTank: 14, hull: 50, price: 3200, fuelTenths: 10, repairCost: 1, minTech: 5, fleePct: 35, handling: { slideMs: 270, width: 0.8 } },
-  { name: 'Termite', holds: 60, weaponSlots: 1, shieldSlots: 3, fuelTank: 13, hull: 200, price: 9000, fuelTenths: 15, repairCost: 2, minTech: 7, fleePct: 30, handling: { slideMs: 310, width: 0.76 } },
+  { name: 'Flea', holds: 10, weaponSlots: 0, shieldSlots: 0, fuelTank: 20, hull: 25, price: 0, fuelTenths: 5, repairCost: 1, minTech: 4, fleePct: 70, handling: { slideMs: 130, width: 0.42 }, type: 'scout' },
+  { name: 'Gnat', holds: 15, weaponSlots: 1, shieldSlots: 0, fuelTank: 14, hull: 100, price: 400, fuelTenths: 5, repairCost: 1, minTech: 5, fleePct: 60, handling: { slideMs: 160, width: 0.52 }, type: 'fighter' },
+  { name: 'Firefly', holds: 20, weaponSlots: 1, shieldSlots: 1, fuelTank: 17, hull: 100, price: 1000, fuelTenths: 5, repairCost: 1, minTech: 5, fleePct: 55, handling: { slideMs: 170, width: 0.55 }, type: 'allrounder' },
+  { name: 'Bumblebee', holds: 25, weaponSlots: 1, shieldSlots: 2, fuelTank: 15, hull: 100, price: 2400, fuelTenths: 7, repairCost: 1, minTech: 5, fleePct: 50, handling: { slideMs: 210, width: 0.64 }, type: 'allrounder' },
+  { name: 'Beetle', holds: 50, weaponSlots: 0, shieldSlots: 0, fuelTank: 14, hull: 50, price: 3200, fuelTenths: 10, repairCost: 1, minTech: 5, fleePct: 35, handling: { slideMs: 270, width: 0.8 }, type: 'hauler' },
+  { name: 'Termite', holds: 60, weaponSlots: 1, shieldSlots: 3, fuelTank: 13, hull: 200, price: 9000, fuelTenths: 15, repairCost: 2, minTech: 7, fleePct: 30, handling: { slideMs: 310, width: 0.76 }, type: 'hauler' },
+  // Fleet and Frontier ships (A.1). Added at the end so saved ship numbers never change.
+  { name: 'Dragonfly', holds: 12, weaponSlots: 0, shieldSlots: 0, fuelTank: 26, hull: 60, price: 1800, fuelTenths: 3, repairCost: 1, minTech: 5, fleePct: 80, handling: { slideMs: 120, width: 0.45 }, type: 'scout', perks: { jumps: 2 } },
+  { name: 'Stag Beetle', holds: 30, weaponSlots: 2, shieldSlots: 1, fuelTank: 15, hull: 180, price: 6500, fuelTenths: 8, repairCost: 2, minTech: 6, fleePct: 30, handling: { slideMs: 240, width: 0.7 }, type: 'fighter', perks: { laserPct: 125 } },
+  { name: 'Moth', holds: 25, weaponSlots: 0, shieldSlots: 1, fuelTank: 18, hull: 70, price: 4000, fuelTenths: 6, repairCost: 1, minTech: 5, fleePct: 70, handling: { slideMs: 180, width: 0.6 }, type: 'sneak', perks: { sneakPct: 50 } },
+  { name: 'Queen Ant', holds: 100, weaponSlots: 1, shieldSlots: 2, fuelTank: 14, hull: 260, price: 25000, fuelTenths: 20, repairCost: 3, minTech: 7, fleePct: 20, handling: { slideMs: 340, width: 0.85 }, type: 'hauler', perks: { bigTarget: true } },
 ];
+/** The most ships a Hangar keeps besides the one being flown (one of each kind). */
+export const HANGAR_MAX = 9;
+/** Paint shop looks (A.1): colours, stripes and engine trails, each with its price. Only a look. */
+export const PAINTS = [
+  { id: 'red', name: 'Rocket red', colour: '#ef4444', price: 150 },
+  { id: 'orange', name: 'Sunset orange', colour: '#f97316', price: 150 },
+  { id: 'gold', name: 'Gold', colour: '#facc15', price: 400 },
+  { id: 'green', name: 'Kiwi green', colour: '#22c55e', price: 150 },
+  { id: 'teal', name: 'Lagoon teal', colour: '#14b8a6', price: 150 },
+  { id: 'blue', name: 'Deep-space blue', colour: '#3b82f6', price: 150 },
+  { id: 'purple', name: 'Nebula purple', colour: '#a855f7', price: 200 },
+  { id: 'pink', name: 'Bubblegum pink', colour: '#ec4899', price: 200 },
+  { id: 'black', name: 'Midnight black', colour: '#111827', price: 300 },
+  { id: 'white', name: 'Snow white', colour: '#f8fafc', price: 300 },
+] as const;
+export const STRIPES = [
+  { id: 'none', name: 'No stripe', price: 0 },
+  { id: 'racing', name: 'Racing stripe', price: 120 },
+  { id: 'flames', name: 'Flames', price: 300 },
+  { id: 'stars', name: 'Stars', price: 250 },
+  { id: 'checks', name: 'Chequered', price: 200 },
+] as const;
+export const TRAILS = [
+  { id: 'plain', name: 'Plain', price: 0 },
+  { id: 'rainbow', name: 'Rainbow', price: 800 },
+  { id: 'sparkle', name: 'Sparkle', price: 500 },
+  { id: 'flame', name: 'Flame', price: 400 },
+] as const;
+/** Painting your ship's name on its side (checked like a Forge name). */
+export const SHIP_NAME_PRICE = 100;
 
 export interface GearRule {
   name: string;

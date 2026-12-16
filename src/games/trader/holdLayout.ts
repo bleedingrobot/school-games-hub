@@ -30,6 +30,11 @@ export const SHIP_HOLDS: readonly ShipHold[] = [
   /* Bumblebee */ { w: 1200, h: 670, deck: [380, 200, 785, 445], cols: 7, rows: 4, hull: [105, 565], podX: 700, podScale: 0.55 },
   /* Beetle    */ { w: 1200, h: 485, deck: [335, 90, 815, 325], cols: 10, rows: 5, hull: [18, 445], podX: 430, podScale: 0.6 },
   /* Termite   */ { w: 1200, h: 302, deck: [445, 82, 805, 218], cols: 12, rows: 5, hull: [30, 272], podX: 430, podScale: 0.55 },
+  // Fleet and Frontier ships (A.1): stand-in layouts until their top-down paintings are in, then measured on them.
+  /* Dragonfly   */ { w: 1200, h: 420, deck: [470, 130, 730, 290], cols: 4, rows: 3, hull: [60, 360], podX: 430, podScale: 0.55 },
+  /* Stag Beetle */ { w: 1200, h: 460, deck: [400, 110, 800, 350], cols: 6, rows: 5, hull: [40, 420], podX: 430, podScale: 0.55 },
+  /* Moth        */ { w: 1200, h: 520, deck: [420, 140, 780, 380], cols: 5, rows: 5, hull: [50, 470], podX: 430, podScale: 0.55 },
+  /* Queen Ant   */ { w: 1200, h: 340, deck: [260, 70, 940, 270], cols: 20, rows: 5, hull: [20, 320], podX: 430, podScale: 0.55 },
 ];
 
 /** The pod painting: its size, its open bay, and the top and bottom of its body (where the clamps meet it). */

@@ -12,6 +12,7 @@ import {
   JUNK_HULL_DAMAGE,
   JUNK_PCT,
   PIRATE_TIERS,
+  SHIPS,
   TRADER_BAD_PCT,
   TRADER_GOOD_PCT,
 } from './config';
@@ -43,9 +44,14 @@ export function encounterFor(galaxy: Galaxy, t: Trader, seed: string): Encounter
   const total = g.pirates + g.customs + g.traders;
   if (total <= 0) return { kind: 'none' };
   const pick = Math.floor(random() * total);
+  const perks = SHIPS[t.ship]?.perks;
+  // A Sneak slips past some pirates and customs (A.1). Only a Sneak rolls this, so other ships' rolls don't change.
+  if (perks?.sneakPct && pick < g.pirates + g.customs && Math.floor(random() * 100) < perks.sneakPct) return { kind: 'none' };
   if (pick < g.pirates) {
     const tiers = PIRATE_TIERS.map((tier, i) => ({ tier, i })).filter((x) => g.pirates >= x.tier.minStrength);
-    return { kind: 'pirates', tier: tiers[Math.floor(random() * tiers.length)].i };
+    const roll = (): number => tiers[Math.floor(random() * tiers.length)].i;
+    // A big Hauler is a juicy target: the tougher of two rolls (A.1).
+    return { kind: 'pirates', tier: perks?.bigTarget ? Math.max(roll(), roll()) : roll() };
   }
   if (pick < g.pirates + g.customs) {
     const banned = t.cargo.map((qty, good) => (qty > 0 && isBanned(here, good) ? good : -1)).filter((good) => good >= 0);

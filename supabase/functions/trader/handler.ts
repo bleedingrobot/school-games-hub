@@ -204,7 +204,15 @@ export function parseActions(raw: unknown): Action[] | null {
         out.push({ type: 'repair', points: a.points as number });
         break;
       case 'buyShip':
-        out.push({ type: 'buyShip', ship: a.ship as number });
+        out.push({ type: 'buyShip', ship: a.ship as number, ...(a.keep === true ? { keep: true } : {}) });
+        break;
+      case 'swapShip':
+      case 'sellShip':
+        out.push({ type: a.type, index: a.index as number });
+        break;
+      case 'paint':
+        if (typeof a.part !== 'string' || typeof a.value !== 'string' || a.value.length > 40) return null;
+        out.push({ type: 'paint', part: a.part as 'paint', value: a.value });
         break;
       case 'buyWeapon':
         out.push({ type: 'buyWeapon', index: a.index as number });
