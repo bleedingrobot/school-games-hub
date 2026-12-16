@@ -52,40 +52,48 @@
 .dd-chip--gold { background: var(--dd-gold); color: var(--dd-gold-ink); border-color: var(--dd-gold); margin-left: 6px; }
 .dd-why { margin: 4px 0 0; color: var(--dd-warn); }
 
-/* ——— Level map: the home screen (docs/DIAMOND-MENU-PLAN.md, 25 Nov 2026) ———
- * The chosen level's painting fills the whole window and sparks drift up through it. A slim bar along the top (Hub,
- * title, coins, settings, sound); under it Nugget and the buttons on a glass panel, the chosen level big in the middle,
- * and the depth gauge (Levels or Monster Dig, ten at a time) on the right. Phones get one column with the gauge as a
- * sideways strip of stones right above Play.
+/* ——— Level map: the main menu, "Big dig cards" (docs/DIAMOND-MENU-PLAN.md, redesign 2, 17 Dec 2026) ———
+ * The chosen level's painting, soft and dim, fills the window. A slim bar along the top (Hub, title, the shortcuts,
+ * coins, help, settings, sound); under it the big "Keep digging" card (the chosen level's own painting, what to do
+ * there, Play and Nugget's next-step line) and, beside it, a painted card for each dig plus the Boss Hall. Tapping a
+ * dig swaps its card grid for that dig's ten levels and its boss lair. iPads stack the two; a phone on its side keeps
+ * them side by side, smaller.
  */
 .dd-root--map { padding: 0; }
 .dd-map {
-  display: grid; gap: 12px 18px; align-items: stretch; min-height: 100dvh;
-  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr) minmax(300px, 380px);
+  display: grid; gap: 14px 18px; min-height: 100dvh;
+  grid-template-columns: minmax(340px, 1fr) minmax(0, 1.35fr);
   grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas: 'bar bar bar' 'side hero depth';
-  padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  grid-template-areas: 'bar bar' 'go digs';
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
 .dd-map__art { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--dd-bg); pointer-events: none; }
-.dd-map__paint { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.dd-map__shade {
-  position: absolute; inset: 0;
-  background:
-    linear-gradient(180deg, rgba(18, 11, 6, 0.7) 0, rgba(18, 11, 6, 0) 90px),
-    linear-gradient(90deg, rgba(18, 11, 6, 0.78) 0%, rgba(18, 11, 6, 0.25) 34%, rgba(18, 11, 6, 0.15) 62%, rgba(18, 11, 6, 0.7) 100%),
-    radial-gradient(ellipse at 50% 55%, transparent 40%, rgba(10, 6, 3, 0.6) 100%);
-}
-.dd-spark { position: absolute; bottom: -12px; width: 7px; height: 7px; border-radius: 50%; background: #fff6c8; box-shadow: 0 0 10px 3px rgba(252, 211, 77, 0.8); opacity: 0; }
+.dd-map__paint { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(10px) brightness(0.5) saturate(1.1); }
+.dd-map__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 11, 6, 0.55) 0, rgba(18, 11, 6, 0.15) 30%, rgba(18, 11, 6, 0.55) 100%); }
+.dd-spark { position: absolute; bottom: -12px; width: 6px; height: 6px; border-radius: 50%; background: #fff6c8; box-shadow: 0 0 10px 3px rgba(252, 211, 77, 0.7); opacity: 0; }
 
 /* The top bar: one row, everything 44 px tall. */
-.dd-bar { grid-area: bar; display: flex; align-items: center; gap: 10px; min-width: 0; position: relative; z-index: 3; }
+.dd-bar { grid-area: bar; display: flex; align-items: center; gap: 8px; min-width: 0; position: relative; z-index: 3; }
 .dd-bar .dd-title {
-  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: clamp(1.3rem, 3vw, 2.2rem); color: var(--dd-gold); text-shadow: 0 3px 0 #92400e, 0 6px 18px rgba(0, 0, 0, 0.7); letter-spacing: 0.5px;
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: auto;
+  font-size: clamp(1.3rem, 2.6vw, 2rem); color: var(--dd-gold); text-shadow: 0 3px 0 #92400e, 0 6px 18px rgba(0, 0, 0, 0.7); letter-spacing: 0.5px;
 }
-.dd-chip--coins { margin-left: auto; min-height: 44px; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-.dd-map .dd-chip { background: rgba(20, 13, 8, 0.78); backdrop-filter: blur(6px); font-weight: 800; }
-.dd-root .dd-map .dd-hubbtn { background: rgba(20, 13, 8, 0.78); color: #ffffff; border: 2px solid var(--dd-line); }
+.dd-shorts { display: flex; gap: 6px; }
+.dd-short {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 8px; cursor: pointer;
+  border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(20, 13, 8, 0.66); backdrop-filter: blur(8px);
+  color: #ffffff; font: inherit; font-weight: 800; font-size: 0.98rem;
+}
+.dd-short:hover { border-color: var(--dd-gold); }
+.dd-short__icon { display: grid; place-items: center; width: 26px; height: 26px; font-size: 1.25rem; line-height: 1; }
+.dd-short__badge {
+  position: absolute; top: -9px; right: -6px; background: #f43f5e; color: #ffffff; border-radius: 999px; padding: 1px 7px;
+  font-size: 0.72rem; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); white-space: nowrap;
+}
+.dd-short .kit-key { position: absolute; left: -6px; top: -8px; }
+.dd-chip--coins { min-height: 44px; font-size: 1.05rem; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.dd-map .dd-chip { background: rgba(20, 13, 8, 0.66); backdrop-filter: blur(8px); font-weight: 800; border-color: rgba(255, 255, 255, 0.22); }
+.dd-root .dd-map .dd-hubbtn { background: rgba(20, 13, 8, 0.66); backdrop-filter: blur(8px); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.22); }
 .dd-root .dd-hubbtn--round { width: 44px; min-width: 44px; padding: 0; justify-content: center; font-size: 1.15rem; }
 .dd-settings { position: relative; }
 .dd-settings > summary {
@@ -101,195 +109,185 @@
 .dd-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .dd-check input { width: 24px; height: 24px; flex: none; }
 
-/* Nugget and the buttons. */
-.dd-map__side {
-  grid-area: side; display: flex; flex-direction: column; gap: 12px; align-self: start;
-  background: rgba(20, 13, 8, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(252, 211, 77, 0.3);
-  border-radius: 24px; padding: 14px; margin-top: 30px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+/* The "Keep digging" card: the chosen level's painting with its words and Play along the bottom. */
+.dd-go {
+  grid-area: go; position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; overflow: hidden;
+  border-radius: 26px; border: 2px solid rgba(252, 211, 77, 0.75); box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55); padding: 22px; isolation: isolate;
 }
-.dd-nugget { display: flex; align-items: flex-end; gap: 4px; margin: -44px 0 0 -10px; }
-.dd-nugget > canvas { flex: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
-.dd-bubble { flex: 1; min-width: 0; background: var(--card); color: var(--ink); border-radius: 18px; padding: 10px 12px; position: relative; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
-.dd-bubble::before { content: ''; position: absolute; left: -8px; bottom: 18px; border: 8px solid transparent; border-right-color: var(--card); border-left: 0; }
-.dd-bubble__text { margin: 0 0 8px; font-weight: 700; }
-.dd-menu { display: flex; flex-direction: column; gap: 10px; }
-.dd-root .dd-map .dd-btn--big { min-height: 76px; font-size: 1.8rem; }
-.dd-menu__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.dd-tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 78px; padding: 8px;
-  border-radius: 18px; border: 2px solid var(--dd-line); background: linear-gradient(#3a2818, #22170f); color: var(--dd-ink);
-  font: inherit; font-weight: 800; font-size: 1.02rem; cursor: pointer; box-shadow: 0 4px 0 #0d0906; text-align: center;
-}
-.dd-tile__icon { font-size: 1.7rem; line-height: 1; }
-.dd-tile__short { display: none; }
-.dd-tile__badge {
-  position: absolute; top: -9px; right: -6px; background: var(--dd-gold); color: var(--dd-gold-ink); border-radius: 999px;
-  padding: 2px 8px; font-size: 0.75rem; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); white-space: nowrap;
-}
-.dd-tile--wide { grid-column: span 2; min-height: 54px; flex-direction: row; gap: 8px; }
-.dd-tile:hover { border-color: var(--dd-gold); }
-.dd-tile:active { transform: translateY(2px); box-shadow: 0 2px 0 #0d0906; }
-
-/* The chosen level, big in the middle. */
-.dd-hero { grid-area: hero; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; padding-bottom: 4vh; }
-.dd-hero p { margin: 0; text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9), 0 1px 2px #000000; }
-.dd-hero__rig { margin-bottom: -40px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
-.dd-hero__gem { filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.55)); }
-.dd-hero__lock { font-size: 5rem; line-height: 150px; }
-.dd-hero__level { font-size: 1.3rem; font-weight: 800; color: var(--dd-gold); letter-spacing: 3px; text-transform: uppercase; }
-.dd-hero__place { font-size: clamp(2.2rem, 4.6vw, 4rem); font-weight: 900; line-height: 1.05; color: #ffffff; }
-.dd-hero .dd-hero__state { margin-top: 10px; font-size: 1.3rem; font-weight: 800; background: rgba(20, 13, 8, 0.75); border-radius: 999px; padding: 6px 20px; text-shadow: none; }
-.dd-hero__stars { color: var(--dd-gold); font-size: 1.8rem; letter-spacing: 4px; }
-.dd-hero__stars .is-off { color: #8a7a6a; }
-
-/* The depth gauge: a header with the tabs and your deepest, then ten chambers that share the height. */
-.dd-depth {
-  grid-area: depth; display: flex; flex-direction: column; min-height: 0; border-radius: 22px; overflow: hidden; border: 3px solid #0d0906;
-  background: rgba(20, 13, 8, 0.85); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
-  height: calc(100dvh - 90px); position: sticky; top: 12px; align-self: start;
-}
-.dd-depth__head { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
-.dd-depth__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
-.dd-depth__tab {
-  min-height: 44px; border-radius: 12px; border: 2px solid var(--dd-line); background: rgba(58, 40, 24, 0.9); color: var(--dd-ink);
-  font: inherit; font-weight: 800; cursor: pointer; padding: 4px 4px; white-space: nowrap; font-size: 0.88rem;
-}
-.dd-depth__tab.is-on { background: var(--dd-gold); color: var(--dd-gold-ink); border-color: var(--dd-gold); }
-.dd-depth__name { margin: 4px 4px 0; font-weight: 900; color: var(--dd-gold); font-size: 1.1rem; }
-.dd-depth__deepest { margin: 0 4px; font-weight: 700; color: var(--dd-soft); font-size: 0.95rem; }
-.dd-gauge { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-.dd-gauge__sky { flex: none; height: 16px; background: linear-gradient(#7cc8f5, #c9ecff); border-bottom: 6px solid #4cae4f; }
-.dd-gauge__layer { flex: 1 0 auto; min-height: 48px; display: flex; align-items: center; padding: 2px 12px; }
-.dd-chamber {
-  display: grid; grid-template-columns: 40px 1fr auto 34px; align-items: center; gap: 8px; width: 100%; min-height: 44px;
-  background: rgba(31, 22, 16, 0.92); color: var(--dd-ink); border: 2px solid var(--dd-line); border-radius: 999px; padding: 4px 10px 4px 6px;
-  font: inherit; font-weight: 700; text-align: left; cursor: pointer; position: relative; transition: transform 0.15s;
-}
-.dd-chamber:hover { transform: translateX(-4px); border-color: var(--dd-gold); }
-.dd-chamber__num { width: 34px; height: 34px; border-radius: 50%; background: var(--dd-gold); color: var(--dd-gold-ink); display: grid; place-items: center; }
-.dd-chamber__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dd-chamber__state { color: var(--dd-gold); white-space: nowrap; }
-.dd-chamber__mini { display: none; }
-.dd-chamber__you { position: absolute; right: 48px; top: -10px; background: var(--dd-gold); color: var(--dd-gold-ink); font-size: 0.75rem; border-radius: 999px; padding: 1px 8px; }
-.dd-chamber.is-locked { background: rgba(18, 12, 8, 0.92); color: var(--dd-locked); border-style: dashed; }
-.dd-chamber.is-locked .dd-chamber__num { background: #3a2e25; color: var(--dd-locked); }
-.dd-chamber.is-locked .dd-chamber__state { color: var(--dd-locked); }
-.dd-chamber.is-tomorrow .dd-chamber__state { color: var(--dd-warn); }
-.dd-chamber.is-selected { border-color: var(--dd-gold); box-shadow: 0 0 0 3px var(--dd-gold), 0 0 22px rgba(252, 211, 77, 0.6); transform: translateX(-6px); }
-.dd-gauge__heart { flex: none; display: grid; place-items: center; padding: 4px; background: radial-gradient(circle, #6b2a5a 0%, #180f2b 70%); }
-.dd-gauge--dig .dd-dig-gate { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px; background: rgba(36, 22, 61, 0.85); }
-.dd-gauge--dig .dd-dig-gate__art { width: 44px; height: 44px; margin: 0; }
-.dd-gauge--dig .dd-dig-gate__title { margin: 0; }
-.dd-gauge--beds .dd-dig-gate { background: rgba(92, 58, 24, 0.88); }
-.dd-gauge--rocks .dd-dig-gate { background: rgba(20, 22, 64, 0.9); }
-
-/* Not wide enough for three columns: the chosen level sits above the panel, the gauge stays on the right. */
-@media (max-width: 1099px) {
-  .dd-map { grid-template-columns: minmax(300px, 1fr) minmax(280px, 360px); grid-template-rows: auto auto 1fr; grid-template-areas: 'bar bar' 'hero depth' 'side depth'; }
-  .dd-hero { padding-bottom: 0; }
-  .dd-hero .dd-hero__rig, .dd-hero .dd-hero__gem { width: 110px !important; height: 110px !important; }
-  .dd-hero__rig { margin-bottom: -26px; }
-  .dd-depth { max-height: 760px; }
+.dd-go__paint { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.dd-go::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 6, 16, 0) 25%, rgba(10, 6, 16, 0.6) 55%, rgba(10, 6, 16, 0.92) 100%); }
+.dd-go.is-locked .dd-go__paint { filter: grayscale(0.7) brightness(0.6); }
+.dd-go__tag { position: absolute; top: 16px; left: 16px; background: var(--dd-gold); color: var(--dd-gold-ink); font-weight: 900; font-size: 0.82rem; letter-spacing: 1px; text-transform: uppercase; border-radius: 999px; padding: 5px 12px; }
+.dd-go__pic { position: absolute; top: 8px; right: 18px; display: flex; flex-direction: column; align-items: center; }
+.dd-go__rig { margin-bottom: -30px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.dd-go__gem { display: block; filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.5)); }
+.dd-go__lock { font-size: 4rem; line-height: 120px; }
+.dd-go__words { display: flex; flex-direction: column; gap: 4px; }
+.dd-go__words p { margin: 0; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
+.dd-go__level { font-size: 0.95rem; font-weight: 900; color: var(--dd-gold); letter-spacing: 2px; text-transform: uppercase; }
+.dd-go__place { font-size: clamp(1.9rem, 3.4vw, 3rem); font-weight: 900; line-height: 1.05; color: #ffffff; }
+.dd-go__goal { font-size: 1.08rem; font-weight: 700; color: var(--dd-soft); }
+.dd-go__stars { color: var(--dd-gold); font-size: 1.6rem; letter-spacing: 4px; }
+.dd-go__stars .is-off, .dd-lv__state .is-off { color: rgba(255, 255, 255, 0.3); }
+.dd-root .dd-map .dd-go__play { margin-top: 10px; width: 100%; min-height: 72px; font-size: 1.7rem; }
+.dd-go .dd-why { margin: 2px 0 0; font-weight: 700; }
+.dd-nugget { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.dd-nugget__kiwi { flex: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)); }
+.dd-nugget__text { flex: 1; min-width: 0; margin: 0; font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
+.dd-nugget__show {
+  flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: #ffffff; color: #2b1300;
+  font: inherit; font-weight: 900; font-size: 0.9rem; cursor: pointer;
 }
 
-/* A tall iPad: room for the big claw and gem again. */
-@media (min-width: 721px) and (max-width: 1099px) and (min-height: 1000px) {
-  .dd-hero { padding: 4vh 0 2vh; }
-  .dd-hero .dd-hero__rig, .dd-hero .dd-hero__gem { width: 160px !important; height: 160px !important; }
-  .dd-hero__rig { margin-bottom: -36px; }
+/* The digs: a painted card each, then the Boss Hall. */
+.dd-digs { grid-area: digs; display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
+.dd-digs__head { margin: 0; font-size: 0.95rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--dd-soft); }
+.dd-digs__grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(150px, 1fr); gap: 12px; min-height: 0; }
+.dd-digcard {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 0; padding: 12px 14px; overflow: hidden;
+  border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); background-size: cover; background-position: center; color: #ffffff;
+  font: inherit; text-align: left; cursor: pointer; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); isolation: isolate;
 }
+.dd-digcard::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 6, 16, 0) 30%, rgba(10, 6, 16, 0.88)); }
+.dd-digcard:hover { border-color: var(--dd-gold); }
+.dd-digcard.is-on { border: 3px solid var(--dd-gold); box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.3), 0 8px 22px rgba(0, 0, 0, 0.45); }
+.dd-digcard.is-locked { cursor: default; filter: grayscale(0.8); }
+.dd-digcard.is-locked::before { background: rgba(10, 6, 16, 0.72); }
+.dd-digcard__sign { position: absolute; top: 10px; right: 10px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)); }
+.dd-digcard__lock { font-size: 2rem; }
+.dd-digcard__done { position: absolute; top: 12px; left: 12px; background: #4ade80; color: #052e16; font-weight: 900; font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; border-radius: 999px; padding: 3px 10px; }
+.dd-digcard__name { font-size: 1.35rem; font-weight: 900; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+.dd-digcard__line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; font-weight: 800; color: var(--dd-soft); }
+.dd-digcard__bar { display: block; height: 7px; margin-top: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.dd-digcard__bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--dd-gold), #fb923c); }
+.dd-bosses {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; cursor: pointer;
+  border-radius: 18px; border: 1px solid rgba(252, 129, 100, 0.6); background: linear-gradient(90deg, rgba(127, 29, 13, 0.85), rgba(46, 12, 22, 0.85));
+  color: #ffffff; font: inherit; font-weight: 900; font-size: 1.1rem; text-align: left;
+}
+.dd-bosses:hover { border-color: var(--dd-gold); }
+.dd-bosses__faces { display: flex; gap: 2px; }
+.dd-bosses__name { margin-right: auto; }
+.dd-bosses__count { background: #f97316; border-radius: 999px; padding: 5px 14px; font-size: 0.95rem; }
+.dd-bosses .kit-key { position: absolute; left: -6px; top: -8px; }
 
-/*
- * A phone, or a short window: one column. The gauge turns into a strip of stones you swipe sideways, right above
- * Nugget and Play, so picking and playing a level fits the first screen.
- */
-@media (max-width: 720px), (max-height: 560px) {
-  .dd-map {
-    grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'bar' 'hero' 'depth' 'side';
-    min-height: 0; gap: 10px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px));
-  }
-  .dd-map__shade { background: rgba(18, 11, 6, 0.5); }
-  .dd-bar { gap: 6px; }
-  .dd-hubbtn__word, .dd-chip__word { display: none; }
-  .dd-root .dd-map .dd-hubbtn:first-child { width: 44px; min-width: 44px; padding: 0; justify-content: center; font-size: 1.2rem; }
-  .dd-bar .dd-title { font-size: clamp(1.05rem, 4.6vw, 1.6rem); }
-  .dd-chip--coins { padding: 4px 10px; }
+/* One dig's levels: a header with the way back, then ten painted tiles and the boss lair. */
+.dd-digs__top { display: flex; align-items: center; gap: 12px; }
+.dd-root .dd-back { white-space: nowrap; flex: none; }
+.dd-digs__title { margin: 0; font-size: 1.4rem; font-weight: 900; }
+.dd-digs__deepest { margin: 0 0 0 auto; font-weight: 800; color: var(--dd-soft); }
+.dd-lvs { flex: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(96px, 1fr); gap: 10px; min-height: 0; }
+.dd-lvs > li { display: flex; min-height: 0; }
+.dd-lv {
+  position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 2px; padding: 8px; overflow: hidden;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.2); background-size: cover; background-position: center; color: #ffffff;
+  font: inherit; text-align: left; cursor: pointer; isolation: isolate;
+}
+.dd-lv::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 6, 16, 0.05), rgba(10, 6, 16, 0.85)); }
+.dd-lv:hover { border-color: var(--dd-gold); }
+.dd-lv.is-locked { background: rgba(30, 22, 38, 0.82); border-style: dashed; color: var(--dd-locked); }
+.dd-lv.is-locked::before { display: none; }
+.dd-lv.is-selected { border: 3px solid var(--dd-gold); box-shadow: 0 0 18px rgba(252, 211, 77, 0.55); }
+.dd-lv__num { position: absolute; top: 7px; left: 7px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--dd-gold); color: var(--dd-gold-ink); font-weight: 900; }
+.dd-lv.is-locked .dd-lv__num { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+.dd-lv__sign { position: absolute; top: 6px; right: 6px; }
+.dd-lv__you { position: absolute; top: 40px; left: 6px; background: var(--dd-gold); color: var(--dd-gold-ink); font-size: 0.7rem; font-weight: 900; border-radius: 999px; padding: 1px 7px; }
+.dd-lv__name { font-weight: 800; font-size: 0.85rem; line-height: 1.15; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
+.dd-lv.is-locked .dd-lv__name { align-self: center; margin-bottom: 8px; font-size: 1.2rem; }
+.dd-lv__state { color: var(--dd-gold); font-size: 0.85rem; font-weight: 900; letter-spacing: 1px; }
+.dd-lv.is-next .dd-lv__state { background: #f97316; color: #ffffff; border-radius: 999px; padding: 0 8px; letter-spacing: 0; }
+.dd-lv.is-tomorrow .dd-lv__state { color: var(--dd-warn); letter-spacing: 0; }
+.dd-heart { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 800; color: var(--dd-soft); }
+.dd-lair {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 16px; cursor: pointer;
+  border-radius: 16px; border: 1px solid rgba(252, 129, 100, 0.6); background: linear-gradient(90deg, rgba(127, 29, 13, 0.85), rgba(46, 12, 22, 0.85));
+  color: #ffffff; font: inherit; font-weight: 900; font-size: 1.05rem; text-align: left;
+}
+.dd-lair__name { margin-right: auto; }
+.dd-lair__state { background: #f97316; border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; }
+.dd-lair.is-locked { filter: grayscale(0.6); cursor: pointer; }
+.dd-lair.is-locked .dd-lair__state { background: rgba(255, 255, 255, 0.15); }
+.dd-lair.is-passed .dd-lair__state { background: var(--dd-gold); color: var(--dd-gold-ink); }
+.dd-lair.is-selected { border: 3px solid var(--dd-gold); }
+
+/* Narrower windows: the shortcuts lose their words. */
+@media (max-width: 1180px) {
+  .dd-short { padding: 0; width: 44px; justify-content: center; }
+  .dd-short__word { display: none; }
+  .dd-short__badge { top: -5px; right: -5px; font-size: 0; width: 13px; height: 13px; padding: 0; border: 2px solid #1c130d; }
+}
+/* An iPad upright (or any tall, narrow window): the Keep digging card on top, the digs under it. */
+@media (max-width: 900px) and (min-height: 700px) {
+  .dd-map { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(380px, 44vh) minmax(0, 1fr); grid-template-areas: 'bar' 'go' 'digs'; }
+  .dd-digs__grid { grid-auto-rows: minmax(170px, 1fr); }
+}
+/* A phone upright: one column that scrolls; tiles in rows of 5 still, smaller. */
+@media (max-width: 600px) {
+  .dd-map { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: 'bar' 'go' 'digs'; min-height: 0; gap: 10px; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  .dd-bar { flex-wrap: wrap; gap: 6px; }
+  .dd-hubbtn__word { display: none; }
+  .dd-root .dd-map .dd-bar > .dd-hubbtn:first-child { width: 44px; min-width: 44px; padding: 0; justify-content: center; font-size: 1.2rem; }
+  .dd-shorts { order: 9; width: 100%; justify-content: space-between; }
   .dd-settings { position: static; }
-  .dd-settings__panel { position: absolute; left: 0; right: 0; width: auto; top: calc(100% + 6px); }
-
-  .dd-hero { padding: 0; }
-  .dd-hero .dd-hero__rig, .dd-hero .dd-hero__gem { width: 84px !important; height: 84px !important; }
-  .dd-hero__rig { margin-bottom: -22px; }
-  .dd-hero__lock { font-size: 3.4rem; line-height: 84px; }
-  .dd-hero__level { font-size: 1rem; }
-  .dd-hero__place { font-size: clamp(1.6rem, 7.5vw, 2.4rem); }
-  .dd-hero .dd-hero__state { margin-top: 6px; font-size: 1.05rem; padding: 4px 14px; }
-  .dd-hero__stars { font-size: 1.4rem; }
-
-  .dd-depth { position: static; height: auto; max-height: none; border-width: 2px; border-radius: 18px; }
-  .dd-depth__head { flex-direction: row; align-items: center; justify-content: space-between; padding: 6px; }
-  .dd-depth__tabs { flex: 1 1 auto; max-width: 400px; }
-  .dd-depth__tab { min-height: 40px; font-size: 0.8rem; padding: 2px 2px; }
-  .dd-depth__deepest { font-size: 0.78rem; margin: 0 2px; max-width: 64px; }
-  .dd-depth__deepest { font-size: 0.85rem; text-align: right; }
-  .dd-gauge {
-    flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 6px; padding: 8px 8px 10px; scroll-snap-type: x proximity;
-    scrollbar-width: thin; overscroll-behavior-x: contain;
-  }
-  .dd-gauge__sky { display: none; }
-  .dd-gauge__layer { flex: none; min-height: 0; padding: 0; border-radius: 16px; scroll-snap-align: center; }
-  .dd-chamber {
-    width: 64px; height: 70px; min-height: 0; grid-template-columns: none; grid-template-rows: auto auto; justify-items: center; align-content: center;
-    gap: 2px; padding: 4px; border-radius: 16px; text-align: center; background: rgba(31, 22, 16, 0.82);
-  }
-  .dd-chamber:hover, .dd-chamber.is-selected { transform: none; }
-  .dd-chamber.is-selected { transform: translateY(-2px); }
-  .dd-chamber__name, .dd-chamber__state, .dd-chamber__gem, .dd-chamber__you { display: none; }
-  .dd-chamber__mini { display: block; font-size: 0.8rem; color: var(--dd-gold); white-space: nowrap; letter-spacing: -1px; }
-  .dd-chamber.is-locked .dd-chamber__mini { color: var(--dd-locked); }
-  .dd-chamber.is-tomorrow .dd-chamber__mini { color: var(--dd-warn); }
-  .dd-gauge__heart { border-radius: 16px; padding: 4px 6px; }
-  .dd-gauge__heart canvas { width: 44px !important; height: 44px !important; }
-  .dd-gauge--dig .dd-dig-gate { border-radius: 16px; }
-  .dd-gauge--dig .dd-dig-gate__title { display: none; }
-
-  .dd-map__side { margin-top: 0; padding: 10px; gap: 10px; border-radius: 20px; }
-  .dd-nugget { margin: 0; align-items: center; gap: 6px; }
-  .dd-nugget .dd-nugget__kiwi { width: 62px !important; height: 62px !important; }
-  .dd-bubble { padding: 6px 8px 6px 10px; border-radius: 14px; display: flex; align-items: center; gap: 8px; }
-  .dd-bubble::before { bottom: auto; top: 50%; margin-top: -8px; }
-  .dd-bubble__text { margin: 0; flex: 1; font-size: 0.92rem; line-height: 1.25; }
-  .dd-bubble .dd-btn--small { flex: none; padding: 4px 10px; font-size: 0.85rem; }
-  .dd-root .dd-map .dd-btn--big { min-height: 64px; font-size: 1.5rem; }
-  .dd-menu__row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .dd-menu__row .dd-tile--wide { grid-column: auto; flex-direction: column; min-height: 62px; gap: 2px; }
-  .dd-tile { min-height: 62px; padding: 6px 2px; border-radius: 14px; font-size: 0.85rem; }
-  .dd-tile__icon { font-size: 1.4rem; }
-  .dd-tile__long { display: none; }
-  .dd-tile__short { display: inline; }
-  .dd-tile__badge { top: -8px; right: -4px; font-size: 0.65rem; padding: 1px 6px; }
-  /* Six tiles once there's a Dig Pet: Shop, Bench, Books, Hall, Help, Pet, still one row. */
-  .dd-menu__row:has(.dd-tile--pet) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-  .dd-menu__row:has(.dd-tile--pet) .dd-tile { padding: 6px 1px; font-size: 0.8rem; }
-  .dd-menu__row:has(.dd-tile--pet) .dd-tile--pet { grid-column: auto; flex-direction: column; min-height: 62px; gap: 2px; }
-  /* Or six with the Boss Hall and no pet; with both (seven), two rows of four. */
-  .dd-menu__row:has(.dd-tile--boss) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-  .dd-menu__row:has(.dd-tile--boss) .dd-tile { padding: 6px 1px; font-size: 0.8rem; }
-  .dd-menu__row:has(.dd-tile--pet):has(.dd-tile--boss) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .dd-menu__row:has(.dd-tile--pet):has(.dd-tile--boss) .dd-tile { min-height: 54px; padding: 4px 2px; font-size: 0.85rem; }
+  .dd-settings__panel { left: 0; right: 0; width: auto; }
+  .dd-bar .dd-title { flex: 1 1 auto; font-size: 1.25rem; }
+  .dd-go { min-height: 360px; padding: 14px; }
+  .dd-go__pic { transform: scale(0.55); transform-origin: top right; }
+  .dd-go__place { font-size: 1.7rem; }
+  .dd-digcard__done { display: none; }
+  .dd-digcard__sign { transform: scale(0.7); transform-origin: top right; }
+  .dd-digs__grid { grid-auto-rows: 130px; gap: 8px; }
+  .dd-digcard__name { font-size: 1.1rem; }
+  .dd-digcard__line { font-size: 0.78rem; flex-direction: column; gap: 0; }
+  .dd-lvs { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 70px; gap: 6px; }
+  .dd-lv__name, .dd-lv__sign, .dd-lv__you { display: none; }
+  .dd-lv.is-locked .dd-lv__name { display: block; font-size: 1rem; margin: 0; }
+  .dd-lv__num { width: 26px; height: 26px; font-size: 0.85rem; }
+  .dd-lv__state { font-size: 0.7rem; }
 }
-
-/* A phone on its side: the chosen level and the strip on the left, Nugget and the buttons on the right. */
+/* A phone on its side, or any short window: still side by side, everything smaller so it fits one screen. */
 @media (max-height: 560px) and (min-width: 600px) {
-  .dd-map { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); grid-template-areas: 'bar bar' 'hero side' 'depth side'; align-items: start; }
-  .dd-hero .dd-hero__rig { display: none; }
-  .dd-hero .dd-hero__gem { width: 56px !important; height: 56px !important; }
-  .dd-hero__level { font-size: 0.9rem; }
-  .dd-hero__place { font-size: 1.6rem; }
-  .dd-nugget .dd-nugget__kiwi { width: 48px !important; height: 48px !important; }
-  .dd-root .dd-map .dd-btn--big { min-height: 56px; font-size: 1.35rem; }
-  .dd-tile { min-height: 56px; }
-  .dd-chamber { height: 62px; }
+  .dd-map { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: 'bar bar' 'go digs'; height: 100dvh; min-height: 0; gap: 8px 10px; padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  .dd-bar { gap: 5px; }
+  .dd-bar .dd-title { font-size: 1.2rem; }
+  .dd-hubbtn__word { display: none; }
+  .dd-root .dd-map .dd-bar > .dd-hubbtn:first-child { width: 40px; min-width: 40px; padding: 0; justify-content: center; }
+  .dd-root .dd-map .dd-hubbtn, .dd-short, .dd-chip--coins, .dd-settings > summary { min-height: 38px; height: 38px; }
+  .dd-root .dd-hubbtn--round, .dd-short { width: 38px; min-width: 38px; }
+  .dd-short__badge { top: -6px; right: -4px; font-size: 0; width: 11px; height: 11px; padding: 0; }
+  .dd-go { padding: 12px; border-radius: 18px; }
+  .dd-go__tag { top: 10px; left: 10px; font-size: 0.68rem; padding: 3px 9px; }
+  .dd-go__pic { top: 4px; right: 8px; transform: scale(0.55); transform-origin: top right; }
+  .dd-go__level { font-size: 0.75rem; letter-spacing: 1px; }
+  .dd-go__place { font-size: 1.45rem; }
+  .dd-go__goal { font-size: 0.85rem; }
+  .dd-go__stars { font-size: 1.15rem; }
+  .dd-root .dd-map .dd-go__play { min-height: 50px; font-size: 1.25rem; margin-top: 6px; }
+  .dd-nugget { display: none; }
+  .dd-digs { gap: 6px; }
+  .dd-digs__head { display: none; }
+  .dd-digs__grid { grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+  .dd-digcard { padding: 6px 9px; border-radius: 14px; }
+  .dd-digcard__sign { top: 5px; right: 5px; transform: scale(0.6); transform-origin: top right; }
+  .dd-digcard__done { display: none; }
+  .dd-digcard__name { font-size: 0.95rem; }
+  .dd-digcard__line { font-size: 0.72rem; }
+  .dd-digcard__bar { height: 4px; margin-top: 3px; }
+  .dd-bosses, .dd-lair { min-height: 44px; padding: 3px 12px; font-size: 0.9rem; gap: 8px; }
+  .dd-bosses__faces canvas { width: 26px !important; height: 26px !important; }
+  .dd-lair__face { width: 30px !important; height: 30px !important; }
+  .dd-bosses__count, .dd-lair__state { font-size: 0.8rem; padding: 2px 10px; }
+  .dd-digs__top { gap: 8px; }
+  .dd-digs__title { font-size: 1.05rem; }
+  .dd-digs__deepest { font-size: 0.8rem; }
+  .dd-root .dd-map .dd-back { min-height: 38px; height: 38px; padding: 0 10px; font-size: 0.85rem; }
+  .dd-lvs { grid-auto-rows: minmax(0, 1fr); gap: 5px; }
+  .dd-lv { padding: 4px 6px; border-radius: 12px; }
+  .dd-lv__name, .dd-lv__sign, .dd-lv__you { display: none; }
+  .dd-lv.is-locked .dd-lv__name { display: block; font-size: 0.9rem; margin: 0; }
+  .dd-lv__num { width: 22px; height: 22px; font-size: 0.75rem; top: 4px; left: 4px; }
+  .dd-lv__state { font-size: 0.68rem; }
+  .dd-heart { display: none; }
 }
 
 /* ——— Play ——— */
@@ -395,7 +393,8 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
   .dd-pulse { animation: dd-pulse 2.4s ease-in-out infinite; }
   .dd-target__fill { transition: width 0.25s ease-out; }
   .dd-map__paint { animation: dd-paint-in 0.7s ease-out, dd-drift 40s ease-in-out 0.7s infinite alternate; }
-  .dd-hero { animation: dd-hero-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  .dd-go__paint { animation: dd-paint-in 0.6s ease-out; }
+  .dd-go__pic { animation: dd-hero-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
   .dd-float { animation: dd-float 3s ease-in-out infinite; }
   .dd-spark { animation: dd-rise 7s linear infinite; }
   @keyframes dd-paint-in { from { opacity: 0; transform: scale(1.06); } }
@@ -608,7 +607,7 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
 .dd-pouch__ok { min-height: 44px; padding: 4px 16px; border-radius: 10px; border: 2px solid #4a3200; background: #ffc83d; color: #4a3200; font: inherit; cursor: pointer; }
 
 /* Key badges (docs/plans/game-keys/PLAN.md). */
-.dd-tile, .dd-shoptab { position: relative; }
+.dd-shoptab { position: relative; }
 
 /* ---- Monster Dig (docs/DIAMOND-MONSTERS-PLAN.md) ---- */
 .dd-mb { margin-top: 12px; }
@@ -627,10 +626,6 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
 .dd-mb-caught li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; border-radius: 12px; border: 2px solid var(--tier); background: rgba(0, 0, 0, 0.3); min-width: 96px; }
 .dd-mb-caught li.is-new { box-shadow: 0 0 14px var(--tier); }
 .dd-mb-caught__name { font-weight: 700; font-size: 0.9rem; }
-.dd-dig-gate { list-style: none; }
-.dd-dig-gate__title { margin: 6px 0 2px; text-align: center; font-weight: 800; letter-spacing: 0.04em; color: #ffe27a; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
-.dd-chamber.is-cavern .dd-chamber__gem { border-radius: 50%; }
-.dd-dig-gate__art { display: block; margin: 4px auto 0; width: 64px; height: 64px; object-fit: contain; }
 img.dd-mb__cover { width: 96px; height: auto; }
 
 /* An upright phone (James, 30 Nov 2026): the field sits in the middle and a big Drop button fills the foot of the
@@ -756,11 +751,6 @@ img.dd-mb__cover { width: 96px; height: auto; }
 }
 
 /* ---- Dig Pets (docs/DIAMOND-PET-PLAN.md) ---- */
-/* The Pet tile: a short tile beside How to play under the four tiles (How to play spans the row until there's a pet);
-   on a narrow screen it's a sixth tile in the one row. */
-.dd-menu__row .dd-tile--pet { flex-direction: row; min-height: 54px; gap: 8px; }
-.dd-menu__row:has(.dd-tile--pet) .dd-tile--wide { grid-column: auto; }
-.dd-tile--pet .dd-tile__icon canvas { display: block; }
 .dd-pet .dd-card { margin-bottom: 12px; }
 .dd-pet__egg, .dd-pet__main, .dd-pet__hatched { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .dd-pet__info { flex: 1; min-width: 200px; }
@@ -772,16 +762,6 @@ img.dd-mb__cover { width: 96px; height: auto; }
 .dd-pet__powers li.is-on { opacity: 1; }
 
 /* ---- Burrow Boss (docs/DIAMOND-BOSS-PLAN.md): lair stones, the boss's health bar, the Boss Hall and the fight's end ---- */
-/* The Boss Hall tile (key 7) comes after How to play and the Pet tile. Two to a row: How to play | Boss Hall with no
-   pet; How to play | Pet, then Boss Hall across the row, with one. */
-@media not ((max-width: 720px) or (max-height: 560px)) {
-  .dd-menu__row .dd-tile--boss { flex-direction: row; min-height: 54px; gap: 8px; }
-  .dd-menu__row:has(.dd-tile--boss) .dd-tile--wide { grid-column: auto; }
-  .dd-menu__row:has(.dd-tile--pet) .dd-tile--boss { grid-column: 1 / -1; }
-}
-.dd-gauge__lair { background: radial-gradient(circle at 50% 70%, #5a1a0c 0%, #1a0906 75%) !important; }
-.dd-lair { border-color: #ff8a3d; }
-.dd-lair.is-locked { filter: grayscale(0.7); }
 .dd-target--boss { border-color: #ff6b4a; }
 .dd-target--boss .dd-target__fill { background: linear-gradient(90deg, #d7263d, #ff8a3d); }
 .dd-boss-hall { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
