@@ -54,6 +54,15 @@ export const EARNED_PICTURES: Record<string, PictureArt> = {
   // Card P7: the painted pictures (card P2); the emoji draws if a painting is missing.
   'clan-banner': painted('🚩', 'clan-banner'),
   'isles-lighthouse': painted('🗼', 'lighthouse'),
+  // Sky Isles' new islands (docs/isles-trophies-art/config.json): one picture for each island's landmark.
+  'isles-frost-beacon': painted('🌌', 'aurora-beacon'),
+  'isles-shore-castle': painted('🏰', 'great-sandcastle'),
+  'isles-ember-phoenix': painted('🔥', 'phoenix-nest'),
+  'isles-ngahere-tree': painted('🌳', 'singing-tree'),
+  'isles-matariki-kite': painted('🪁', 'star-kite'),
+  'isles-oasis-fountain': painted('⛲', 'sun-fountain'),
+  'isles-coral-pearl': painted('🦪', 'glowing-pearl'),
+  'isles-candy-cake': painted('🎂', 'birthday-cake'),
   'mm-book': painted('📖', 'book-master'),
   'gem-crown': painted('👑', 'gem-crown'),
   'trader-blackhole': painted('🕳️', 'black-hole'),
