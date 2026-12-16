@@ -54,7 +54,7 @@ import { MapPanel } from './StarMap';
 import { QuestClue, QuestCorner, QuestDone, QuestLanding, QuestPirate, QuestsPanel, QuestWaiting } from './QuestsPanel';
 import { clueNow, witnessLine, doableHere, leftBehind, nextStop, pirateHere, questCargoNames, questFightWords, questPlanetMarks, RACE_RESET_NOTE, trailName, waitingHere, type Shown } from './questGuide';
 import { BossBanner, RaceMoment, type RaceMomentKind } from './QuestFx';
-import { FIRST_SET, FLOAT_JUMP, HERO_SET, jobIndex, openQuestOf, openQuestView, QUESTS, questById } from '../../../shared/trader/quests';
+import { ACE_SET, FIFTEEN, FIRST_SET, FLOAT_JUMP, HERO_SET, NIBS_PARTS, jobIndex, openQuestOf, openQuestView, QUESTS, questById } from '../../../shared/trader/quests';
 import { UNLIMITED_LABEL } from '../../../shared/unlimited';
 import { COACH_NAME, PIRATE_NAMES } from './text';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -459,6 +459,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (skipped) setNote(leftBehind(skipped.quest, skipped.step, skipped.planet));
       // Queen Coralia's float: it only jumps FLOAT_JUMP, so a longer jump leaves it behind.
       if (r.value.float === 'left') setNote(`🎠 That jump was too far for the Queen's float (it can only jump ${FLOAT_JUMP}). It's waiting where you left it: go back for it.`);
+      else if (r.value.explored !== undefined && galaxy) setNote(r.value.game.quests?.done.includes(0) ? `📘 ${galaxy.planets[r.value.explored]?.name} goes in the atlas! That's all four new planets: visit Doctor Ziggy.` : `📘 A new planet! ${galaxy.planets[r.value.explored]?.name} goes in Doctor Ziggy's atlas (${r.value.game.quests?.explored?.length ?? 0} of 4).`);
       else if (r.value.float === 'moved' && r.value.game.quests?.open === 'coralia' && !game?.quests?.done.includes(1) && r.value.game.quests.done.includes(1)) setNote("🎉 The float is at the parade planet! Watch out for pirates...");
     }
     setBusy(false);
@@ -502,7 +503,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     } else reply = finish(await api.junk(loaded.version));
     const done = reply as MoveReply | null;
     if (done?.junk) {
-      setPhase({ k: 'after', title: done.junk.steeredWell ? 'Smooth flying! 🚀' : 'Bump! 🪨', lines: [done.junk.steeredWell ? 'You steered round all of it.' : 'A rock scraped the hull. A little damage, nothing serious.'] });
+      setPhase({ k: 'after', title: done.junk.steeredWell ? 'Smooth flying! 🚀' : 'Bump! 🪨', lines: [done.junk.steeredWell ? 'You steered round all of it.' : 'A rock scraped the hull. A little damage, nothing serious.', ...nibsLines(game, done.game)] });
     }
     setBusy(false);
     lock.current = false;
@@ -526,6 +527,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     const j = r.value.junk;
     const lines = [(j.hullLost ?? 0) === 0 ? 'Not a scratch on the hull!' : `The hull took ${j.hullLost} damage. Mend it at a shipyard if you need to.`];
     if (j.crates) lines.push(`Salvage: +${j.crates} ${GOODS[j.good ?? 0]} in the hold.`);
+    lines.push(...nibsLines(latest.current.loaded?.game ?? null, r.value.game));
     setPhase({ k: 'after', title: (j.hullLost ?? 0) === 0 ? 'Through the junk! 🚀' : 'Through the junk, with bumps 🪨', lines });
   }
 
@@ -1023,7 +1025,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
             ))}
             {phase.k === 'after' && <SummaryPanel title={phase.title} lines={phase.lines} button="Carry on" onDone={() => { setTab('trade'); setPhase({ k: 'planet' }); }} />}
             {phase.k === 'quest' && questById(phase.id) && (
-              <QuestDone quest={questById(phase.id)!} reward={phase.reward} points={phase.points} master={FIRST_SET.includes(phase.id) && FIRST_SET.every((id) => keepsakes.includes(id)) && !(loaded?.questLog ?? []).includes(phase.id)} legend={!HERO_SET.includes(phase.id) && QUESTS.filter((c) => !HERO_SET.includes(c.id)).every((c) => keepsakes.includes(c.id)) && !(loaded?.questLog ?? []).includes(phase.id)} hero={HERO_SET.includes(phase.id) && QUESTS.every((c) => keepsakes.includes(c.id)) && !(loaded?.questLog ?? []).includes(phase.id)} still={lessMotion} next={QUESTS.find((c) => !game.quests?.finished.includes(c.id)) ?? null} onDone={() => setPhase({ k: 'planet' })} />
+              <QuestDone quest={questById(phase.id)!} reward={phase.reward} points={phase.points} master={FIRST_SET.includes(phase.id) && FIRST_SET.every((id) => keepsakes.includes(id)) && !(loaded?.questLog ?? []).includes(phase.id)} legend={!HERO_SET.includes(phase.id) && !ACE_SET.includes(phase.id) && QUESTS.filter((c) => !HERO_SET.includes(c.id) && !ACE_SET.includes(c.id)).every((c) => keepsakes.includes(c.id)) && !(loaded?.questLog ?? []).includes(phase.id)} hero={HERO_SET.includes(phase.id) && FIFTEEN.every((id) => keepsakes.includes(id)) && !(loaded?.questLog ?? []).includes(phase.id)} ace={ACE_SET.includes(phase.id) && QUESTS.every((c) => keepsakes.includes(c.id)) && !(loaded?.questLog ?? []).includes(phase.id)} still={lessMotion} next={QUESTS.find((c) => !game.quests?.finished.includes(c.id)) ?? null} onDone={() => setPhase({ k: 'planet' })} />
             )}
             {phase.k === 'moon' && (
               <SummaryPanel
@@ -1266,4 +1268,12 @@ function trophyPieces(system: SystemDesign | undefined): string | null {
   const ring = system.tech.some((t) => t.kind === 'dyson' && t.built);
   const hole = system.sun?.kind === 'blackhole' && !!system.sun.built;
   return `${ring ? 'ring' : ''}|${hole ? 'hole' : ''}`;
+}
+
+/** Nibs's parts bin after a junk run flown for his quest (quests 16-20): how full it is now, or nothing. */
+function nibsLines(before: Game | null | undefined, after: Game): string[] {
+  const q = after.quests;
+  if (q?.open !== 'nibs' || (after.quests?.parts ?? 0) === (before?.quests?.parts ?? 0)) return [];
+  const parts = Math.min(q.parts ?? 0, NIBS_PARTS);
+  return [parts >= NIBS_PARTS ? `🔧 Nibs's parts bin is full (${NIBS_PARTS} of ${NIBS_PARTS})!` : `🔧 Parts for Nibs: ${parts} of ${NIBS_PARTS} in the bin.`];
 }

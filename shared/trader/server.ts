@@ -42,13 +42,13 @@ import {
 import { designProblem, emptyDesign, forgeCost, typedNames, type SystemDesign } from './system';
 import { seededRandom } from '../maths/serverQuestions';
 import { distance } from './galaxy';
-import { FLOAT_JUMP, PROFIT_FLOOR, QUESTS, QUEST_POINTS, allQuestsDone, burrowCrates, clearOpen, emptyQuests, hasSmallOrder, isSmallShip, jobIndex, nextQuest, openQuestOf, profitTarget, questById, questFight, questFightHere, questReward, saleProfit, stepProblem, stepQty, wavePatch, type QuestConfig, type QuestState } from './quests';
+import { FIFTEEN, FLOAT_JUMP, PROFIT_FLOOR, QUESTS, ZIGGY_NEW, questStepHere, runParts, QUEST_POINTS, allQuestsDone, burrowCrates, clearOpen, emptyQuests, hasSmallOrder, isSmallShip, jobIndex, nextQuest, openQuestOf, profitTarget, questById, questFight, questFightHere, questReward, saleProfit, stepProblem, stepQty, wavePatch, type QuestConfig, type QuestState } from './quests';
 
 export type Deal = Extract<Encounter, { kind: 'trader' }>;
 
 /** A fight's `quest` is the step of Commander Vex's quest it is for: winning it ticks that step. */
 /** A junk run's `rights`: the answer gates flown so far, right or wrong (F.1). */
-export type Pending = { kind: 'junk'; rights?: boolean[] } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number };
+export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number };
 
 /** Counts kept for points, achievements and the board (T.5). */
 export interface Stats {
@@ -76,6 +76,8 @@ export interface Game {
   quests?: QuestState;
   /** Wanted pirates caught this week from the bounty board (bounty.ts). Missing until the first is caught. */
   bounties?: Bounties;
+  /** Planets landed on by a jump, for Doctor Ziggy's survey (quests 16-20). Missing until the first jump after it came in. */
+  visited?: number[];
 }
 
 /** The teacher's settings for the pupil's class, and whether maths is on for them. */
@@ -206,6 +208,10 @@ export interface Outcome {
   float?: 'moved' | 'left';
   /** All fifteen quests done in this request: the Golden Comet joined the pupil's system. */
   golden?: true;
+  /** All twenty quests done in this request: the Rainbow Ring joined the pupil's system. */
+  rainbow?: true;
+  /** Doctor Ziggy's survey: the planet just landed on was new and went in the atlas. */
+  explored?: number;
   /** Ma Burrow's crates loaded or unloaded in this request. */
   crates?: { loaded?: number; unloaded?: number };
   /** What this request's trades do to the school's market (after the pupil's daily limit). Saved with the game, never sent to the pupil. */
@@ -386,7 +392,8 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       // The Golden Comet is the server's to give (all fifteen quests): kept if it was there, never taken from the browser.
       const system = structuredClone(action.design);
       delete system.golden;
-      g.system = g.system?.golden ? { ...system, golden: true } : system;
+      delete system.rainbow;
+      g.system = { ...system, ...(g.system?.golden ? { golden: true as const } : {}), ...(g.system?.rainbow ? { rainbow: true as const } : {}) };
       out.forge = { total: cost.total, worth: cost.worth };
       return;
     }
@@ -414,6 +421,13 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       if (hasSmallOrder(next) && isSmallShip(t)) taken.small = true;
       if (next.steps.some((s) => s.kind === 'load')) Object.assign(taken, { crates: burrowCrates(t, seededRandom(`trader-burrow:${seed}:${t.day}:${t.jumpNo}`)), moved: 0, carried: 0 });
       if (next.steps.some((s) => s.kind === 'profit')) taken.profit = 0;
+      if (next.steps.some((s) => s.kind === 'junk')) taken.parts = 0;
+      if (next.steps.some((s) => s.kind === 'explore')) {
+        // Doctor Ziggy: planets never landed on count. With fewer than ZIGGY_NEW of those left, any planet new to the survey counts.
+        taken.explored = [];
+        const seen = new Set([...(g.visited ?? []), t.location]);
+        if (galaxy.planets.filter((p) => !seen.has(p.id)).length < ZIGGY_NEW) taken.anyNew = true;
+      }
       g.quests = taken;
       return;
     }
@@ -429,6 +443,8 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       if (delivering !== (action.type === 'quest-deliver')) refuse('That step could not be done that way.');
       if (step.kind === 'pirate') refuse('Chase off the pirate ship first.');
       if (step.kind === 'profit') refuse('Make the profit by trading.');
+      if (step.kind === 'explore') refuse('Land on new planets to fill the atlas.');
+      if (step.kind === 'junk') refuse('Fly the junk run first.');
       const problem = stepProblem(galaxy, t, q, index);
       if (problem) refuse(problem);
       const next = { ...t, cargo: [...t.cargo] };
@@ -467,9 +483,14 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         next.credits += reward;
         g.quests = { ...clearOpen(q), finished: [...q.finished, quest.id], lastDay: t.day };
         // All fifteen quests: the Golden Comet joins the pupil's Star Forge system, built (plan section 5).
-        if (QUESTS.every((c) => g.quests!.finished.includes(c.id)) && !g.system?.golden) {
+        if (FIFTEEN.every((id) => g.quests!.finished.includes(id)) && !g.system?.golden) {
           g.system = { ...(g.system ?? emptyDesign()), golden: true };
           out.golden = true;
+        }
+        // All twenty: the Rainbow Ring (docs/plans/trader-quests-4/PLAN.md, section 5).
+        if (QUESTS.every((c) => g.quests!.finished.includes(c.id)) && !g.system?.rainbow) {
+          g.system = { ...(g.system ?? emptyDesign()), rainbow: true };
+          out.rainbow = true;
         }
         out.quest = { finished: quest.id, reward, points: QUEST_POINTS };
       } else g.quests = { ...q, done, ...(step.fullTank ? { fuelAtStart: t.fuel } : {}), ...(step.float ? { float: t.location } : {}) };
@@ -482,9 +503,15 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const index = int(action.step, 0, 20);
       const quest = openQuestOf(galaxy, g.quests)?.quest;
       if (!quest) return refuse('Take a quest first.');
-      if (quest.steps[index]?.kind !== 'pirate') refuse('There is no pirate ship to fight.');
+      const kind = quest.steps[index]?.kind;
+      if (kind !== 'pirate' && kind !== 'junk') refuse('There is no pirate ship to fight.');
       const problem = stepProblem(galaxy, t, g.quests, index);
       if (problem) refuse(problem);
+      if (kind === 'junk') {
+        // Nibs's Junk Belt, flown from the Quests screen (the pupil was already here when the quest was taken).
+        g.pending = { kind: 'junk', quest: index };
+        return;
+      }
       startQuestFight(g, quest, index, seed);
       return;
     }
@@ -504,6 +531,15 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       g.t = must(travel(galaxy, extra ? { ...t, jumpsLeft: 1 } : t, int(action.dest, 0, galaxy.planets.length - 1), pushes));
       g.stats.jumps += 1;
       escortJump(galaxy, g, t.location, out);
+      surveyJump(g, out);
+      // Nibs's Junk Belt: a junk run on arrival, instead of what the jump might have met.
+      const belt = questStepHere(galaxy, g.t, g.quests, 'junk');
+      if (belt !== null) {
+        g.pending = { kind: 'junk', quest: belt };
+        out.encounter = { kind: 'junk' };
+        if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
+        return;
+      }
       // Commander Vex's pirates wait at their planets: a fight on arrival, instead of what the jump might have met.
       const pirate = questFightHere(galaxy, g.t, g.quests);
       const pirateQuest = openQuestOf(galaxy, g.quests)?.quest;
@@ -556,6 +592,31 @@ function escortJump(galaxy: Galaxy, g: Game, from: number, out: Outcome): void {
   }
   const arrived = float === open.planets[ei] && g.t.location === float;
   g.quests = { ...q, float, ...(arrived ? { done: [...q.done, ei].sort((a, b) => a - b) } : {}) };
+}
+
+/** Doctor Ziggy's survey and the visited list on a jump: a planet never landed on goes in the atlas (quests 16-20, rule 4). */
+function surveyJump(g: Game, out: Outcome): void {
+  const at = g.t.location;
+  const visited = g.visited ?? [];
+  const before = visited.includes(at);
+  if (!before) g.visited = [...visited, at];
+  const q = g.quests;
+  const quest = q?.open ? questById(q.open) : undefined;
+  const ei = quest ? quest.steps.findIndex((s) => s.kind === 'explore') : -1;
+  if (!q || !quest || ei < 0 || q.done.includes(ei)) return;
+  const explored = q.explored ?? [];
+  if (explored.includes(at) || (before && !q.anyNew)) return;
+  const found = [...explored, at];
+  out.explored = at;
+  const full = found.length >= (quest.steps[ei].target ?? ZIGGY_NEW);
+  g.quests = { ...q, explored: found, ...(full ? { done: [...q.done, ei].sort((a, b) => a - b) } : {}) };
+}
+
+/** Nibs's Junk Belt: a junk run for quest step `step` is over, flown or with Bolt. It ticks and fills the parts bin. */
+function junkDone(g: Game, step: number | undefined, crates: number): void {
+  const q = g.quests;
+  if (step === undefined || !q?.open || questById(q.open)?.steps[step]?.kind !== 'junk' || q.done.includes(step)) return;
+  g.quests = { ...q, parts: (q.parts ?? 0) + runParts(crates), done: [...q.done, step].sort((a, b) => a - b) };
 }
 
 /** Starts the fight with a quest pirate (step `index`). The seed changes with each try, so a retry is a new fight. */
@@ -684,7 +745,7 @@ export function applyJunk(game: Game, ask: Ask | undefined, settings: Settings, 
       // question may be a slot or two further on.
       if (ask && settings.maths && ask.slot > g.asked && ask.slot <= g.asked + 2) g.asked = ask.slot;
       const checked = takeAsk(g, ask, settings, mark, answers) ?? refuse('That could not be read.');
-      g.pending = { kind: 'junk', rights: [...rights, checked.right] };
+      g.pending = { kind: 'junk', rights: [...rights, checked.right], ...(pending.quest !== undefined ? { quest: pending.quest } : {}) };
       return { ok: true, game: g, answers, junk: { steeredWell: checked.right, gate: true } };
     }
     if (move.kind === 'finish') {
@@ -693,6 +754,7 @@ export function applyJunk(game: Game, ask: Ask | undefined, settings: Settings, 
       const res = settleRun(g.t, plan, pending.rights ?? [], bumps, crates);
       g.t = res.state;
       g.pending = null;
+      junkDone(g, pending.quest, res.crates);
       return { ok: true, game: g, answers, junk: { steeredWell: res.hullLost === 0, done: true, hullLost: res.hullLost, crates: res.crates, good: res.good } };
     }
     if (pending.rights?.length) refuse('Finish the run first.');
@@ -700,6 +762,7 @@ export function applyJunk(game: Game, ask: Ask | undefined, settings: Settings, 
     const steeredWell = !settings.maths || checked?.right === true;
     g.t = settleJunk(g.t, steeredWell);
     g.pending = null;
+    junkDone(g, pending.quest, 0);
     return { ok: true, game: g, answers, junk: { steeredWell } };
   } catch (e) {
     if (e instanceof Refused) return { ok: false, reason: e.message };

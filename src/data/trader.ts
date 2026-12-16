@@ -91,6 +91,10 @@ export interface MoveReply {
   float?: 'moved' | 'left';
   /** All fifteen quests done: the Golden Comet joined the pupil's system. */
   golden?: true;
+  /** All twenty quests done: the Rainbow Ring joined the pupil's system. */
+  rainbow?: true;
+  /** Doctor Ziggy's survey: a new planet went in the atlas on this jump. */
+  explored?: number;
   /** Ma Burrow's crates loaded or unloaded. */
   crates?: { loaded?: number; unloaded?: number };
   /** After a jump: the school news and pushes, read as the ship landed. */

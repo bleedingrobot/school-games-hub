@@ -42,7 +42,7 @@ create function pg_temp.seed(who text) returns text language sql as $$ select re
 select ok(exists (select 1 from public.hub_games where id = 'isles' and switch_column = 'isles_enabled' and counts_fn is not null
   and rules_fn is not null and players_fn is not null and season_fn is not null and last_played_fn is not null and keep_achievements),
   'Sky Isles is registered with its hooks, and achievements stay through a New Season');
-select is((select count(*)::integer from public.achievement_types where game = 'isles'), 8, 'with eight achievements');
+select is((select count(*)::integer from public.achievement_types where game = 'isles'), 12, 'with twelve achievements');
 select is((select isles_enabled from public.app_settings limit 1), false, 'the game starts switched off');
 select is((select isles_races from public.app_settings limit 1), true, '... with Sky Races on');
 
@@ -155,7 +155,7 @@ select pg_temp.reset();
 
 -- ---- Counts, and New Season ----
 select is(public.isles_counts(pg_temp.id('0a')) - 'isles_farms',
-  '{"isles_chunks": 1, "isles_islanders": 28, "isles_decorations": 0, "isles_races_won": 2, "isles_grand": 0, "isles_lighthouses": 0, "isles_gifts_sent": 0}'::jsonb,
+  '{"isles_chunks": 1, "isles_islanders": 28, "isles_decorations": 0, "isles_races_won": 2, "isles_grand": 0, "isles_lighthouses": 0, "isles_islands": 1, "isles_gifts_sent": 0}'::jsonb,
   'the achievement counts come from the island');
 select set_config('isles.room', (select id::text from public.classes where name = 'Isle Room'), false);
 -- ---- Island names, island worth and the teacher's reports (stage S.6) ----

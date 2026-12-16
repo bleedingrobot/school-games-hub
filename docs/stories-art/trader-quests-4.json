@@ -1,0 +1,380 @@
+{
+  "_from": "docs/plans/trader-quests-4/PLAN.md. Star Trader quests 16 to 20: 5 quest-giver portraits, 5 story pages a quest, the Star Quest Ace trophy and the Rainbow Ring for the Star Forge.",
+  "game": "trader-quests-4",
+  "filename_prefix": "trader-quests-4/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "a",
+  "styles": {
+    "a": "Painterly sci-fi storybook illustration, deep space blues and purples with glowing planets and warm light, cinematic, hopeful and friendly, suitable for children aged 8 to 12, no writing, no letters, no numbers, no logos anywhere. "
+  },
+  "inbox": "~/stories-art-inbox/trader-quests-4",
+  "picks": "docs/stories-art/trader-quests-4-picks.json",
+  "art_dir": "src/games/trader/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "giver-nibs",
+      "prompt": "A small cheerful rabbit mechanic with sandy-orange fur, one floppy ear and one upright ear, oil smudges on her nose, chunky goggles pushed up on her head and blue overalls with a tool belt. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-nibs",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "giver-pemberton",
+      "prompt": "A kind old snail postman with a soft green body, a big swirly golden-brown shell with a red post bag strapped to it, a little blue postie cap and round glasses. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-pemberton",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "giver-ziggy",
+      "prompt": "A friendly glowing violet jellyfish scientist floating in a clear bubble helmet, with long soft trailing tentacles, big curious eyes, holding a large open book of star maps. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-ziggy",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "giver-dusty",
+      "prompt": "A tall friendly green cactus sheriff with a few soft pink flowers on his head, a wide brown cowboy hat, a gentle smile and a gold star badge pinned to a leather vest. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-dusty",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "giver-vega",
+      "prompt": "A strong kind woman space admiral with short silver hair, warm brown skin, a crisp white and navy blue uniform with gold buttons and a gold star cap. Head and shoulders portrait, centred, plain soft starry background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "giver-vega",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "nibs-1",
+      "prompt": "A small cheerful rabbit mechanic with sandy-orange fur, one floppy ear and one upright ear, oil smudges on her nose, chunky goggles pushed up on her head and blue overalls with a tool belt, standing in a messy space workshop holding up an empty metal parts bin, looking a little sad, tools hanging on the walls, a window showing stars.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "nibs-1"
+    },
+    {
+      "name": "nibs-2",
+      "prompt": "A wide belt of floating space junk in deep space: tumbling grey rocks, old satellite panels and glowing gold supply crates drifting among them, a ringed planet behind, sense of fun adventure.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "nibs-2"
+    },
+    {
+      "name": "nibs-3",
+      "prompt": "a small friendly rounded spaceship weaving between tumbling space rocks and scooping up glowing gold crates, sparkling trail behind it, exciting and playful.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "nibs-3"
+    },
+    {
+      "name": "nibs-4",
+      "prompt": "A small cheerful rabbit mechanic with sandy-orange fur, one floppy ear and one upright ear, oil smudges on her nose, chunky goggles pushed up on her head and blue overalls with a tool belt, jumping for joy next to an overflowing bin of shiny springs, cogs and bolts in her space workshop, sparkles everywhere.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "nibs-4"
+    },
+    {
+      "name": "nibs-5",
+      "prompt": "A shiny golden spanner with a little carrot charm tied to the handle, resting on a soft blue velvet cushion, gentle sparkles, close up still life.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "nibs-5"
+    },
+    {
+      "name": "pemberton-1",
+      "prompt": "A kind old snail postman with a soft green body, a big swirly golden-brown shell with a red post bag strapped to it, a little blue postie cap and round glasses, standing on a small space post office dock looking at a tall wobbly pile of parcels, a little worried, starry sky behind.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "pemberton-1"
+    },
+    {
+      "name": "pemberton-2",
+      "prompt": "Six brightly wrapped parcels of different shapes and colours with ribbons, stacked on a space post office counter, a round window showing planets outside, cosy warm light.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "pemberton-2"
+    },
+    {
+      "name": "pemberton-3",
+      "prompt": "a small friendly rounded spaceship flying away from a little space post office with a sack of parcels, six distant planets glowing in a gentle arc across the sky.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "pemberton-3"
+    },
+    {
+      "name": "pemberton-4",
+      "prompt": "A kind old snail postman with a soft green body, a big swirly golden-brown shell with a red post bag strapped to it, a little blue postie cap and round glasses, smiling proudly beside an empty post bag while happy little aliens on a planet below wave and open presents.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "pemberton-4"
+    },
+    {
+      "name": "pemberton-5",
+      "prompt": "A brass postie's rubber stamp with a carved wooden handle and a little red wing on its side, resting on a soft green cushion with a few envelopes, close up still life.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "pemberton-5"
+    },
+    {
+      "name": "ziggy-1",
+      "prompt": "A friendly glowing violet jellyfish scientist floating in a clear bubble helmet, with long soft trailing tentacles, big curious eyes, holding a large open book of star maps, floating in a round observatory full of telescopes and star charts, showing a book with some blank pages.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ziggy-1"
+    },
+    {
+      "name": "ziggy-2",
+      "prompt": "A huge open atlas book floating in space with glowing painted planets on some pages and blank empty pages on others, swirling stars around it.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ziggy-2"
+    },
+    {
+      "name": "ziggy-3",
+      "prompt": "a small friendly rounded spaceship approaching a strange unexplored planet with purple seas and crystal hills, a spotlight beam from the ship, sense of wonder.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ziggy-3"
+    },
+    {
+      "name": "ziggy-4",
+      "prompt": "A friendly glowing violet jellyfish scientist floating in a clear bubble helmet, with long soft trailing tentacles, big curious eyes, holding a large open book of star maps, delighted, glowing brighter, surrounded by floating painted pages of colourful new planets.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ziggy-4"
+    },
+    {
+      "name": "ziggy-5",
+      "prompt": "A small leather-bound star atlas with a gold star on the cover and a violet ribbon bookmark, resting on a soft navy cushion, close up still life.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "ziggy-5"
+    },
+    {
+      "name": "dusty-1",
+      "prompt": "A tall friendly green cactus sheriff with a few soft pink flowers on his head, a wide brown cowboy hat, a gentle smile and a gold star badge pinned to a leather vest, standing in front of a dusty frontier space station at sunset, thumbs hooked in his belt, friendly and calm.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "dusty-1"
+    },
+    {
+      "name": "dusty-2",
+      "prompt": "two small mischievous purple alien twins in matching striped jumpers riding a tiny zippy two-seat spaceship, cheeky grins, arms full of lollies, zooming away from a space station with a trail of sweets behind them, playful and silly.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "dusty-2"
+    },
+    {
+      "name": "dusty-3",
+      "prompt": "a small friendly rounded spaceship chasing a tiny zippy two-seat spaceship through an asteroid field, motion streaks, exciting but friendly.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "dusty-3"
+    },
+    {
+      "name": "dusty-4",
+      "prompt": "A tall friendly green cactus sheriff with a few soft pink flowers on his head, a wide brown cowboy hat, a gentle smile and a gold star badge pinned to a leather vest, smiling beside two small mischievous purple alien twins in matching striped jumpers riding a tiny zippy two-seat spaceship, cheeky grins, looking sheepish, handing back a big bag of lollies.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "dusty-4"
+    },
+    {
+      "name": "dusty-5",
+      "prompt": "A shiny gold sheriff's star badge with five points and a tiny cactus flower engraved in the middle, resting on soft brown leather, close up still life.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "dusty-5"
+    },
+    {
+      "name": "vega-1",
+      "prompt": "A strong kind woman space admiral with short silver hair, warm brown skin, a crisp white and navy blue uniform with gold buttons and a gold star cap, on the bridge of a big friendly navy starship pointing at a glowing map, calm and brave.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "vega-1"
+    },
+    {
+      "name": "vega-2",
+      "prompt": "Three dark rusty lookout spaceships with patched red sails guarding the mouth of a giant hollow asteroid in space, a hidden pirate hideout lit inside.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "vega-2"
+    },
+    {
+      "name": "vega-3",
+      "prompt": "a big grumpy space pirate with a huge rusty-orange beard, a dented metal eyepatch and a patched red coat standing on the deck of his huge rusty pirate starship, shaking his fist, sparks and smoke around him, cartoonish not scary.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "vega-3"
+    },
+    {
+      "name": "vega-4",
+      "prompt": "a big grumpy space pirate with a huge rusty-orange beard, a dented metal eyepatch and a patched red coat sulking with folded arms behind glowing blue force-field bars in a navy cell, looking grumpy but funny, crowd of happy cheering friendly aliens and creatures outside.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "vega-4"
+    },
+    {
+      "name": "vega-5",
+      "prompt": "A gleaming gold and navy blue medal shaped like a star with a white ribbon, resting on a deep blue velvet cushion, close up still life.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "vega-5"
+    },
+    {
+      "name": "trophy-quest-ace",
+      "prompt": "A grand golden trophy shaped like a planet wrapped in a glowing rainbow ring, sitting on a dark marble base, deep blue starry background, shining and magical.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "quests",
+      "file": "trophy-quest-ace",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "forge-rainbow-ring",
+      "prompt": "A beautiful planet in deep space wrapped in a glowing ring that shimmers from gold through orange, pink, green and blue to violet, sparkling dust in the ring.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "quests",
+      "file": "forge-rainbow-ring"
+    }
+  ]
+}
