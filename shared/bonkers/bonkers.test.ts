@@ -1,8 +1,8 @@
 // Smash Quest's rules (docs/BONKERS-PLAN.md): the fight replay, today's quests and adventures waiting, and the rewards.
 // The pace across a season is the sim's job (npm run bonkers:sim), not a test.
 import { describe, expect, it } from 'vitest';
-import { ADVENTURES_A_DAY, GENTLE_ADVENTURES, HEARTS, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
-import { zoneById } from './content';
+import { ADVENTURES_A_DAY, GENTLE_ADVENTURES, HEARTS, LEGEND_STARS, SURPRISES, MAX_SAVED_ADVENTURES, POINTS, STARS, TOUGH } from './config';
+import { legendRank, zoneById } from './content';
 import {
   adventuresWaiting, buyItem, chestPiece, wearItem, emptyProgress, heroPower, makeAdventure, parseQuest, questOptions, replay, rewardsFor,
   startHearts, starsToTrainer, type Mark, type Progress,
@@ -84,6 +84,36 @@ describe('Smash Quest rules', () => {
     expect(soft.blows.slice(0, 6).every((b) => b.hearts >= 1 && b.ended === null)).toBe(true);
     expect(soft.results[0]).toMatchObject({ outcome: 'won' });
     expect(makeAdventure(123, quest, hero()).gentle).toBeUndefined();
+
+    // C3 monster surprises: golden monsters, quirks and wandering events come from their own seed, never the boss or big one.
+    const advs = Array.from({ length: 400 }, (_, i) => makeAdventure(1000 + i, quest, hero()));
+    const foes = advs.flatMap((x) => x.foes);
+    expect(foes.some((f) => f.golden) && foes.some((f) => f.quirk === 'armoured') && advs.some((x) => x.event)).toBe(true);
+    expect(advs.every((x) => !x.event || x.event.after < x.foes.length - 1)).toBe(true);
+    const allRight = (x: ReturnType<typeof makeAdventure>) => replay(x, Array.from({ length: 40 }, () => ({ right: true, special: false })));
+    // A golden monster smashed: 5 stickers and a gold Monster Book page.
+    const goldAdv = advs.find((x) => x.foes[0].golden && !x.foes[0].quirk)!;
+    const goldRun = allRight(goldAdv);
+    if (goldRun.results[0].outcome === 'won') {
+      expect(goldRun.results[0].stickers).toBe(1 + SURPRISES.goldenStickers);
+      expect(rewardsFor(hero(), goldRun).progress.goldBook?.[goldAdv.foes[0].id]).toBe(1);
+    }
+    // Armoured: the first finishing blow only knocks the armour off, with no smash back.
+    const armAdv = advs.find((x) => x.foes[0].quirk === 'armoured')!;
+    const crack = allRight(armAdv).blows.find((b) => b.cracked)!;
+    expect(crack).toMatchObject({ foeHp: 1, hurt: 0, ended: null });
+    // Sleepy: no swing before its first question. Show-off: the first right answer always finishes it.
+    const sleepy = advs.find((x) => x.foes[0].quirk === 'sleepy')!;
+    expect(allRight(sleepy).blows[0].swung).toBe(0);
+    const show = advs.find((x) => x.foes[0].quirk === 'showoff')!;
+    expect(allRight(show).blows[0].ended).toBe('won');
+    // A Thief that wins takes the consolation sticker.
+    const thief = advs.find((x) => x.foes[0].quirk === 'thief' && !x.foes[0].golden)!;
+    expect(replay(thief, [{ right: false, special: false }, { right: false, special: false }]).results[0]).toMatchObject({ outcome: 'bonked', stickers: 0 });
+    // A picnic between fights: 2 more hearts for the next fight.
+    const picnic = advs.find((x) => x.event?.kind === 'picnic' && x.event.after === 0)!;
+    const afterPicnic = replay(picnic, Array.from({ length: allRight(picnic).blows.findIndex((b) => b.ended) + 1 }, () => ({ right: true, special: false })));
+    expect(afterPicnic.maxHearts).toBe(TOUGH.hearts + SURPRISES.picnicHearts);
   });
 
   it('two quests a day, the same all day; adventures wait for missed school days but never more than MAX_SAVED_ADVENTURES', () => {
@@ -91,10 +121,13 @@ describe('Smash Quest rules', () => {
     expect(questOptions('pupil-a', '2026-11-30', 1)).toEqual(a);
     expect(a.every((q) => parseQuest(q.id)?.id === q.id)).toBe(true);
     expect(a[0].id).not.toBe(a[1].id);
-    // Level 5: the newest zone is always one of the two, and both zones are open.
+    // Level 5: the newest zone is always one of the two, and both zones are open (C4: a new zone at every level).
     const later = questOptions('pupil-a', '2026-11-30', 5);
-    expect(later[0].zone).toBe('supermarket');
+    expect(later[0].zone).toBe('beach');
     expect(later.every((q) => (zoneById(q.zone)?.opens ?? 99) <= 5)).toBe(true);
+    // C2: on Wednesdays Granny's Mystery Door offers a sneak peek into the next zone.
+    expect(questOptions('pupil-a', '2026-12-02', 5)[1].zone).toBe('supermarket');
+    expect(questOptions('pupil-a', '2026-12-02', 10).every((q) => (zoneById(q.zone)?.opens ?? 99) <= 10)).toBe(true);
     expect(parseQuest('moon:wins:4:0')).toBeNull();
     expect(parseQuest('laundry:wins:9:0')).toBeNull();
 
@@ -136,6 +169,13 @@ describe('Smash Quest rules', () => {
     const lost = rewardsFor(p, r2);
     expect(lost.levelUp).toBeNull();
     expect(lost.progress.stars).toBe(starsToTrainer(1));
+
+    // C6: past level 10 the stars keep counting into Legend ranks; C5: zones with every page filled are counted.
+    const top = hero({ level: 10, stars: LEGEND_STARS - 2 });
+    const legend = rewardsFor(top, { ...r2, stars: 5, trainerMet: false, trainerWon: false });
+    expect(legend.progress).toMatchObject({ legend: 1, stars: 3 });
+    expect(legendRank(6)?.name).toBe('Rainbow Legend ×2');
+    expect(rewardsFor(hero({ book: { 'sock-goblin': 1, 'lint-monster': 1, 'angry-pegs': 1, 'odd-sock-king': 1 } }), r2).progress.zonesDone).toBe(1);
   });
 });
 

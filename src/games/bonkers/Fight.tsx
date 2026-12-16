@@ -8,11 +8,12 @@ import { useSound } from '../../sound';
 import { playBq, type BqCue } from './sfx';
 import { useEnterGoes } from './keys';
 import { HeroFigure } from './Shop';
+import { heroGlow } from './Screens';
 import { Pic, bossArt, chestArt, monsterArt, trainerArt, zoneBigArt } from './art';
 import { ALL_BOSSES } from '../../../shared/bonkers/season';
-import { CLASS_INFO, trainerFor, zoneById, type MonsterInfo } from '../../../shared/bonkers/content';
-import { autoSmash, monsterSwings, replay, startHearts, type Blow, type Foe, type Progress } from '../../../shared/bonkers/engine';
-import { BOOSTS, FOE_HEARTS, POINTS, STARS, STICKERS_A_BONK, STICKERS_A_WIN } from '../../../shared/bonkers/config';
+import { CLASS_INFO, QUIRKS, WANDERS, trainerFor, zoneById, type MonsterInfo } from '../../../shared/bonkers/content';
+import { autoSmash, momentFor, monsterSwings, replay, startHearts, type Blow, type Foe, type Progress } from '../../../shared/bonkers/engine';
+import { BOOSTS, FOE_HEARTS, POINTS, STARS, STICKERS_A_BONK, STICKERS_A_WIN, SURPRISES } from '../../../shared/bonkers/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import type { AdventureView, AnswerReply, BonkersBackend } from './backend';
@@ -99,7 +100,7 @@ function Stage({ label, bg, top, fx, className, children }: {
   );
 }
 
-type Pause = { kind: 'ended'; blow: Blow; foe: Foe } | { kind: 'trainer' } | null;
+type Pause = { kind: 'ended'; blow: Blow; foe: Foe; index: number } | { kind: 'event' } | { kind: 'trainer' } | null;
 
 export function Fight({ backend, progress, start, onDone }: {
   backend: BonkersBackend; progress: Progress; start: AdventureView; onDone: (current: AdventureView) => Promise<void>;
@@ -122,9 +123,9 @@ export function Fight({ backend, progress, start, onDone }: {
   const adv = view.adventure;
   const r = replay(adv, view.marks);
   const slotNow = view.marks.length;
-  const moment = adv.moments?.[slotNow] ?? { autos: 0, boost: 1 };
+  const moment = momentFor(adv, slotNow, r.foe, r.fightQuestions);
   const autosNow = moment.autos;
-  const swingsNow = monsterSwings(r.hearts, moment, r.calm > 0);
+  const swingsNow = monsterSwings(r.hearts, moment, r.calm > 0, r.foe?.quirk === 'sleepy' && r.fightQuestions === 0);
   const stepsNow = autosNow + swingsNow;
   const stepShown = played.slot === slotNow ? played.n : 0;
   const ready = stepsNow === 0 || stepShown > stepsNow; // one beat after the last blow, the question pops up
@@ -160,6 +161,7 @@ export function Fight({ backend, progress, start, onDone }: {
   useEffect(() => {
     if (!soundOn || !pause) return;
     if (pause.kind === 'trainer') { playBq('trainer', foeCue); return; }
+    if (pause.kind === 'event') { playBq('chest'); return; }
     const b = pause.blow;
     const big = pause.foe.big || pause.foe.id.startsWith('trainer-');
     if (b.right) playBq(b.special ? 'special' : b.boost >= 10 ? 'mega' : 'big', { hero: cls, times: b.boost });
@@ -200,15 +202,18 @@ export function Fight({ backend, progress, start, onDone }: {
   const bg = zonePic
     ? `center bottom / cover no-repeat url(${zonePic})`
     : zone ? `linear-gradient(${zone.sky[0]}, ${zone.sky[1]} 62%, ${zone.ground} 62%)` : undefined;
-  const heroPic = <HeroFigure cls={cls} look={hero.look} level={adv.start.level} hat={progress.hat} pet={progress.pet} />;
+  const heroPic = <HeroFigure cls={cls} look={hero.look} level={adv.start.level} hat={progress.hat} pet={progress.pet} glow={heroGlow(progress)} />;
+  // C5: the hero's victory dance, played on the victory screen.
+  const dancingPic = <HeroFigure cls={cls} look={hero.look} level={adv.start.level} hat={progress.hat} pet={progress.pet} glow={heroGlow(progress)} dance={progress.dance} />;
 
   // A fight just ended: say how it went before the next one (or the trainer, or the end).
   if (pause?.kind === 'ended') {
     const look = looks(pause.foe, adv.quest.zone, adv.start.level);
     const won = pause.blow.ended === 'won';
     const trainer = pause.foe.id.startsWith('trainer-');
+    const wander = !trainer && adv.event?.after === pause.index;
     const next = (
-      <button type="button" className="bq-btn bq-btn--big bq-btn--go" onClick={() => setPause(r.phase === 'trainer' && !trainer ? { kind: 'trainer' } : null)}>
+      <button type="button" className="bq-btn bq-btn--big bq-btn--go" onClick={() => setPause(wander ? { kind: 'event' } : r.phase === 'trainer' && !trainer ? { kind: 'trainer' } : null)}>
         {r.phase === 'done' ? 'Finish the adventure' : r.phase === 'trainer' && !trainer ? 'Something’s coming…' : 'Next fight!'}
       </button>
     );
@@ -221,7 +226,7 @@ export function Fight({ backend, progress, start, onDone }: {
         </div>
         <p className="bq-victory__banner">VICTORY!</p>
         <div className="bq-victory__scene" aria-hidden="true">
-          <span className="bq-fighter__body bq-victory__hero">{heroPic}</span>
+          <span className="bq-fighter__body bq-victory__hero">{dancingPic}</span>
           <span className="bq-fighter__body bq-victory__foe"><Pic src={look.art} emoji={look.emoji} /></span>
         </div>
         <div className="bq-panel bq-center">
@@ -229,7 +234,8 @@ export function Fight({ backend, progress, start, onDone }: {
           <p className="bq-speech">{pause.foe.name}: “{look.ouch}”</p>
           <ul className="bq-victory__loot">
             {!trainer && <li className="bq-pop" style={{ animationDelay: '0.5s' }}>✨ <b>+{xp(STARS.win)}</b> XP</li>}
-            {!trainer && <li className="bq-pop" style={{ animationDelay: '0.7s' }}>🏷️ <b>+{STICKERS_A_WIN}</b> sticker</li>}
+            {!trainer && <li className="bq-pop" style={{ animationDelay: '0.7s' }}>🏷️ <b>+{STICKERS_A_WIN + (pause.foe.golden ? SURPRISES.goldenStickers : 0) + (pause.foe.quirk === 'thief' ? SURPRISES.thiefStickers : 0)}</b> stickers{pause.foe.golden ? ' (golden!)' : ''}</li>}
+            {pause.foe.golden && <li className="bq-pop" style={{ animationDelay: '0.8s' }}>📖 <b>Gold page</b> in your Monster Book!</li>}
             <li className="bq-pop" style={{ animationDelay: '0.9s' }}>❤️ <b>{pause.blow.hearts}</b> of {startHearts(adv, trainer)} hearts left</li>
             <li className="bq-pop" style={{ animationDelay: '1.1s' }}>🪙 <b>+{trainer ? POINTS.trainer : POINTS.fightWon}</b> hub points</li>
           </ul>
@@ -243,9 +249,29 @@ export function Fight({ backend, progress, start, onDone }: {
         <div className="bq-panel bq-center bq-pop">
           <h2 className="bq-h2">Smashed! {pause.foe.name} wins this one.</h2>
           <p>Nothing lost, hero. Dust yourself off!</p>
-          {!trainer && <p className="bq-big-line">✨ +{xp(STARS.bonked)} XP · 🏷️ +{STICKERS_A_BONK} sticker</p>}
+          {!trainer && (pause.foe.quirk === 'thief' && !adv.gentle
+            ? <p className="bq-big-line">✨ +{xp(STARS.bonked)} XP · 🦹 It pinched your sticker!</p>
+            : <p className="bq-big-line">✨ +{xp(STARS.bonked)} XP · 🏷️ +{STICKERS_A_BONK} sticker</p>)}
           {r.results.filter((x) => x.outcome !== 'won').length === 1 && tip(GRANNY.tipLost)}
           {next}
+        </div>
+      </Stage>
+    );
+  }
+
+  if (pause?.kind === 'event' && adv.event) {
+    const w = WANDERS[adv.event.kind];
+    return (
+      <Stage label={w.title} bg={bg} top={header} className="bq-wander" fx="flash">
+        <div className="bq-rays bq-rays--slow" aria-hidden="true" />
+        <div className="bq-solo" aria-hidden="true"><span className="bq-fighter__body bq-wander__pic">{w.emoji}</span></div>
+        <div className="bq-panel bq-center bq-pop">
+          <h2 className="bq-h2 bq-h2--shout">{w.title}</h2>
+          <p className="bq-speech">{w.line}</p>
+          <p className="bq-big-line">🎁 {w.gift}</p>
+          <button type="button" className="bq-btn bq-btn--big bq-btn--go" onClick={() => setPause(r.phase === 'trainer' ? { kind: 'trainer' } : null)}>
+            {r.phase === 'done' ? 'Finish the adventure' : r.phase === 'trainer' ? 'Something’s coming…' : 'Next fight!'}
+          </button>
         </div>
       </Stage>
     );
@@ -334,7 +360,7 @@ export function Fight({ backend, progress, start, onDone }: {
     const b = after.blows.at(-1) ?? null;
     setView(next);
     setLastBlow(b);
-    if (b?.ended) setPause({ kind: 'ended', blow: b, foe });
+    if (b?.ended) setPause({ kind: 'ended', blow: b, foe, index: r.fight });
   };
 
   return (
@@ -366,13 +392,14 @@ export function Fight({ backend, progress, start, onDone }: {
           {heroHurt && <Burst word="OUCH!" tone="ouch" />}
           {heroHurt && <span className="bq-dmg bq-dmg--ouch" aria-hidden="true">−{ouchByAnswer ? blow.hurt ?? 2 : 1} ❤️</span>}
         </div>
-        <div className={`bq-fighter bq-fighter--foe${foe.big ? ' bq-fighter--big' : ''}${foeHurt ? ' bq-wobble' : ''}${swingingNow ? ' bq-lunge bq-lunge--back' : ''}`} key={`f${fxKey}`}>
+        <div className={`bq-fighter bq-fighter--foe${foe.big ? ' bq-fighter--big' : ''}${foe.golden ? ' bq-fighter--golden' : ''}${foeHurt ? ' bq-wobble' : ''}${swingingNow ? ' bq-lunge bq-lunge--back' : ''}`} key={`f${fxKey}`}>
           <div className="bq-plate">
-            <strong>{foe.name}</strong>
+            <strong>{foe.golden ? `✨ Golden ${foe.name}` : foe.name}</strong>
+            {foe.quirk && <span className="bq-tag" title={QUIRKS[foe.quirk].does}>{QUIRKS[foe.quirk].emoji} {QUIRKS[foe.quirk].name}{foe.quirk === 'armoured' && !r.armour ? ' (armour off!)' : ''}</span>}
             <Hearts n={Math.ceil((FOE_HEARTS * hpNow) / foe.hp)} of={FOE_HEARTS} full="💜" label={`${foe.name}’s health: `} />
           </div>
           <span className="bq-fighter__body" aria-hidden="true"><Pic src={look.art} emoji={look.emoji} /></span>
-          {!blow && !ready && stepShown === 0 && r.foeHp === foe.hp && <p className="bq-bubble">“{look.line}”</p>}
+          {!blow && !ready && stepShown === 0 && r.foeHp === foe.hp && <p className="bq-bubble">“{look.line}”{foe.quirk && <><br /><small>{QUIRKS[foe.quirk].emoji} {QUIRKS[foe.quirk].does}</small></>}</p>}
           {thisSmash > 0 && <Burst word={POWS[(slotNow * 3 + stepShown) % POWS.length]} tone="hit" />}
           {thisSmash > 0 && <span className="bq-dmg" aria-hidden="true">−{thisSmash}</span>}
           {hitByAnswer && <Burst word={blow.special ? ci.move.name.toUpperCase() + '!' : `×${blow.boost} SMASH!`} tone={blow.boost >= 10 || blow.special ? 'mega' : 'hit'} big />}
@@ -384,7 +411,7 @@ export function Fight({ backend, progress, start, onDone }: {
         {answerShown && (
           <p className={`bq-blow-line${blow.right ? '' : ' bq-smash-line--ouch'}`} aria-live="polite">
             {blow.right
-              ? `${blow.special ? `${ci.move.name}! ×${blow.boost} MEGA SMASH!` : `SMASH! ×${blow.boost} damage!`}${blow.ouch ? ` …but ${foe.name} is still standing and smashes back!` : ''}`
+              ? `${blow.special ? `${ci.move.name}! ×${blow.boost} MEGA SMASH!` : `SMASH! ×${blow.boost} damage!`}${blow.cracked ? ` CLANG! Its armour flies off! Smash it again!` : blow.ouch ? ` …but ${foe.name} is still standing and smashes back!` : ''}`
               : blow.ouch ? 'Missed… and it smashed you back!' : 'Missed… but it couldn’t smash you back!'}
           </p>
         )}

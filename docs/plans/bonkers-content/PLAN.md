@@ -58,3 +58,6 @@ Fold checks into existing bonkers tests (budget 10, scripts/test-budget.test.ts)
 1. Fix fights first? **Yes, fix fights first** (James, 17 Dec 2026 NZ). Done in C1: TOUGH finish [2, 3, 4, 6], counter [2, 2, 3, 3]; sim (special on 6 fights in 10, like real pupils) 98% won all right, 79% at 80%, 56% at 55%.
 2. Which content first? **"All these"** (James, 17 Dec 2026 NZ): build every part, in order C1 to C6.
 3. Adventures a day? **Two a day** (James, 17 Dec 2026 NZ): ADVENTURES_A_DAY 2, up to 4 saved. Stars to each trainer raised to [24, 40, 50 … 110] so an every-day pupil reaches level 10 around school day 22 (sim), not day 10.
+
+## 7. Achievements and trophies (James, 17 Dec 2026 NZ: "plan achievements and trophies for all of the new changes")
+Migration `20261217073035_bonkers_content_achievements.sql`: 9 new achievements (Golden Bonker, Gold Collector 10, Through the Mystery Door, Zone Explorer 3, Dressed to Smash, Golden Set, Dance Party, Bronze Legend, Rainbow Legend), Full Monster Book raised to all 40, and 3 step trophies (Golden Book 1/10/25 golden kinds, Zone Explorer 3/6/10 zones, Smash Legend ranks 1/3/5). Measures read `progress.goldBook`, `zonesDone`, `stats.peeks`, `gear`, `legend`, `owned` (dance-*).

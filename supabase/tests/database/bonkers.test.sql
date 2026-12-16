@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh bonkers, then scripts/scratch-test.sh bonkers supabase/tests/database/bonkers.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -69,20 +69,30 @@ select pg_temp.reset();
 select ok(exists (select 1 from public.hub_games where id = 'bonkers' and switch_column = 'bonkers_enabled' and counts_fn is not null
   and rules_fn is not null and players_fn is not null and season_fn is not null and last_played_fn is not null and keep_achievements),
   'Bonkers Quest is registered with its hooks');
-select is(public.bonkers_counts(pg_temp.id('0a')), '{"bonkers_fights": 4, "bonkers_level": 2, "bonkers_quests": 0, "bonkers_book": 0, "bonkers_shop": 0}'::jsonb, 'the counts come from the progress');
+select is(public.bonkers_counts(pg_temp.id('0a')) - array['bonkers_gold', 'bonkers_zones', 'bonkers_peeks', 'bonkers_set', 'bonkers_legend', 'bonkers_dances'], '{"bonkers_fights": 4, "bonkers_level": 2, "bonkers_quests": 0, "bonkers_book": 0, "bonkers_shop": 0}'::jsonb, 'the counts come from the progress');
 
 -- ---- Achievements and the Smash Quest Trophy (migration 20261128135655) ----
-select is((select count(*)::int from public.achievement_types where game = 'bonkers'), 10, 'Smash Quest has 10 achievements');
+select is((select count(*)::int from public.achievement_types where game = 'bonkers'), 19, 'Smash Quest has 19 achievements (10, + 9 for the more-content parts)');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'bonkers-hero'), 0, 'no trophy at level 2');
 update public.bonkers_progress set progress = pg_temp.progress(7, 30) where player = pg_temp.id('0a');
 select is((select array_agg(season order by season) from public.trophies where player = pg_temp.id('0a') and trophy = 'bonkers-hero'), array[1, 2],
   'level 7 wins the bronze and silver steps of the Smash Quest Trophy');
 update public.bonkers_progress set progress = pg_temp.progress(7, 30) || '{"book": {"sock-goblin": 3, "lint-monster": 1, "angry-pegs": 0}, "owned": ["hat-party"]}'::jsonb
   where player = pg_temp.id('0a');
-select is(public.bonkers_counts(pg_temp.id('0a')) - 'bonkers_fights' - 'bonkers_level' - 'bonkers_quests', '{"bonkers_book": 2, "bonkers_shop": 1}'::jsonb,
+select is(public.bonkers_counts(pg_temp.id('0a')) - 'bonkers_fights' - 'bonkers_level' - 'bonkers_quests' - array['bonkers_gold', 'bonkers_zones', 'bonkers_peeks', 'bonkers_set', 'bonkers_legend', 'bonkers_dances'], '{"bonkers_book": 2, "bonkers_shop": 1}'::jsonb,
   'the Monster Book counts the monsters smashed, and the shop what''s bought');
 update public.bonkers_progress set progress = pg_temp.progress(7, 31) where player = pg_temp.id('0a');
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'bonkers-hero'), 2, '... and saving again wins nothing twice');
+
+-- ---- More content (migration 20261217073035): golden monsters, zones, Mystery Door, gear sets, Legend ranks, dances ----
+update public.bonkers_progress set progress = pg_temp.progress(10, 0) || '{"goldBook": {"sock-goblin": 1}, "zonesDone": 3, "legend": 3,
+  "gear": {"weapon": 2, "shoes": 2, "cape": 3, "shield": 2}, "owned": ["dance-worm", "hat-party"]}'::jsonb
+  where player = pg_temp.id('0a');
+select is(public.bonkers_counts(pg_temp.id('0a')) - 'bonkers_fights' - 'bonkers_level' - 'bonkers_quests' - 'bonkers_book' - 'bonkers_shop' - 'bonkers_peeks',
+  '{"bonkers_gold": 1, "bonkers_zones": 3, "bonkers_set": 2, "bonkers_legend": 3, "bonkers_dances": 1}'::jsonb, 'the new counts come from the progress');
+select is((select array_agg(trophy || ':' || season order by trophy, season) from public.trophies where player = pg_temp.id('0a') and trophy <> 'bonkers-hero'),
+  array['bonkers-explorer:1', 'bonkers-golden-book:1', 'bonkers-legend-rank:1', 'bonkers-legend-rank:2'],
+  'golden monsters, finished zones and Legend ranks win their trophy steps');
 
 -- ---- The class boss (migration bonkers_class_boss) ----
 insert into public.class_members (student_id, class_id) values (pg_temp.id('0a'), current_setting('test.cls')::uuid) on conflict (student_id) do nothing;
