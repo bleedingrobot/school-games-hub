@@ -351,6 +351,7 @@ export type RareMeasure = 'diamond_rare_kinds' | 'diamond_rare_total' | 'diamond
 export type MonsterMeasure = 'diamond_monster_kinds' | 'diamond_monster_total' | 'diamond_monster_shiny' | 'diamond_monster_giant' | 'diamond_monster_ultra';
 export type FossilMeasure = 'diamond_fossil_bones' | 'diamond_fossil_skeletons' | 'diamond_fossil_half' | 'diamond_fossil_ammonite' | 'diamond_fossil_megalodon';
 export type FindMeasure = 'diamond_find_kinds' | 'diamond_find_lily';
+export type PetMeasure = 'diamond_pet_count' | 'diamond_pet_level' | 'diamond_pet_treats';
 export interface WorkshopItem {
   id: string;
   name: string;
@@ -407,7 +408,15 @@ export const ACHIEVEMENTS = [
   { id: 'diamond-find-hunter', name: 'Rare Bone Hunter: 4 finds', emoji: '🔍', measure: 'diamond_find_kinds', goal: 4, for: 'Dig up 4 different rare finds' },
   { id: 'diamond-find-book', name: 'Full Rare Bone Book: all 8', emoji: '📕', measure: 'diamond_find_kinds', goal: 8, for: 'Dig up all 8 rare finds' },
   { id: 'diamond-find-lily', name: 'Lily White Finder', emoji: '🤍', measure: 'diamond_find_lily', goal: 1, for: 'Dig up the Lily White Bone (1 in 200 goes!)' },
+  // Dig Pets (docs/DIAMOND-PET-PLAN.md): kept for good.
+  { id: 'diamond-pet-hatched', name: 'Hatched!', emoji: '🥚', measure: 'diamond_pet_count', goal: 1, for: 'Hatch your first Dig Pet' },
+  { id: 'diamond-pet-friends', name: 'Best Friends: pet level 3', emoji: '🤝', measure: 'diamond_pet_level', goal: 3, for: 'Grow a Dig Pet to level 3' },
+  { id: 'diamond-pet-super', name: 'Super Pet: pet level 5', emoji: '🌟', measure: 'diamond_pet_level', goal: 5, for: 'Grow a Dig Pet to level 5' },
+  { id: 'diamond-pet-two', name: 'Two Pets', emoji: '🐾', measure: 'diamond_pet_count', goal: 2, for: 'Hatch a second Dig Pet' },
+  { id: 'diamond-pet-treats', name: 'Treat Time: 10 days', emoji: '🍪', measure: 'diamond_pet_treats', goal: 10, for: 'Play Treat Time on 10 different days' },
 ] as const;
+/** Pet trophy steps (bronze, silver, gold): a pet at level 3, a pet at level 5, two pets at level 5. */
+export const PET_CUP_STEPS = ['a pet at level 3', 'a pet at level 5', 'two pets at level 5'] as const;
 /** Fossil Museum trophy steps: whole skeletons for bronze, silver and gold. */
 export const FOSSIL_CUP_STEPS = [3, 8, 12] as const;
 /** Monster Book trophy steps: kinds caught for bronze, silver and gold. */

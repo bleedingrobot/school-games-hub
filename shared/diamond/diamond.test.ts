@@ -8,12 +8,15 @@ import { applyResult, canStart, digOpen, fossilOpen, measures, newPlayer, newSea
 import { ALL_BONES, AMMONITE, BONE_COUNT, LILY_WHITE, RARE_FINDS, bedGoalMet, chanceWords, expectedFinds, findOf, fitQuestion, fractionWords, parseBone, rareFindFor } from './fossils';
 import { newFieldAfter } from './server';
 import { makeRandom } from './random';
+import { DAILY_GO_XP, LUCKY_PAW_PERCENT, eggsWaiting, goXp, hatchPet, petLevel, pickPet, sniffTargets } from './pets';
+import { gemBonusCoins } from './engine';
 
 const steady = { wobble: 4, choice: 3, maths: 0.6 };
 
 describe('Diamond Drop rules', () => {
   it('replays a level exactly from its seed, drops, boosts and marks, so the server and the browser agree (Monster Dig caverns and Fossil Dig beds too)', () => {
     fossilDigChecks();
+    petChecks();
     const boosts: BoostId[][] = [[], ['luckyCharm'], ['strongWinch', 'extraTime'], ['rockBlaster']];
     for (let level = 1; level <= LAST_LEVEL; level++) {
       const seed = 1000 + level * 77;
@@ -320,5 +323,76 @@ function fossilDigChecks() {
     }
     expect(fitQuestion('nope-1', 5, 0)).toBeNull();
     expect(fractionWords(4, 8)).toBe('4/8 = 1/2');
+  }
+}
+
+/** Dig Pets (docs/DIAMOND-PET-PLAN.md): powers replay exactly, a pupil with no pet plays exactly as before, and pets grow and hatch by the rules (run inside the replay test, for the test budget). */
+function petChecks() {
+  {
+    for (const level of [3, 7, 10, 15, 24]) {
+      const seed = 777 + level;
+      const plain = botLevel(level, seed, [], steady, makeRandom(level));
+      const input = { level, seed, drops: plain.drops, marks: plain.marks, finish: plain.finish };
+      // No pet: the very same result as before pets, with nothing added.
+      expect(playLevel({ ...input, pet: 0 })).toEqual(plain.result);
+      expect(plain.result).not.toHaveProperty('petCoins');
+      expect(startLevel(level, seed).sniffed).toEqual([]);
+      // A level 5 pet: the same field, 3 more seconds, Lucky Paw coins on gems, and the replay agrees with the browser.
+      const withPet = botLevel(level, seed, [], steady, makeRandom(level), false, seed, 5);
+      expect(playLevel({ level, seed, drops: withPet.drops, marks: withPet.marks, finish: withPet.finish, pet: 5 })).toEqual(withPet.result);
+      expect(startLevel(level, seed, [], false, seed, 5).things).toEqual(startLevel(level, seed).things);
+      expect(startLevel(level, seed, [], false, seed, 3).endTick - startLevel(level, seed).endTick).toBe(3 * TICKS_PER_SECOND);
+      expect(startLevel(level, seed, [], false, seed, 2).endTick).toBe(startLevel(level, seed).endTick);
+      const paw = withPet.result.shots.reduce((n, sh) => n + (sh.gem && sh.banked > 0 ? Math.floor((sh.banked * LUCKY_PAW_PERCENT) / 100) : 0), 0);
+      expect(withPet.result.petCoins).toBe(paw);
+      // Sniff: 1 treasure at pet level 1, 2 from level 2, and the rare one too from level 4; never anything new in the field.
+      const things = makeField(level, seed);
+      expect(sniffTargets(things, 1)).toHaveLength(1);
+      expect(sniffTargets(things, 2)).toHaveLength(2);
+      const special = things.filter((t) => isRare(t.gem) || t.fossil?.find || t.monster?.shiny || t.monster?.tier === 'giant' || t.monster?.tier === 'ultra').map((t) => t.id);
+      expect(sniffTargets(things, 4).slice(2).sort()).toEqual(special.sort());
+    }
+    expect(gemBonusCoins(25, { pet: 5 })).toBe(2);
+    expect(gemBonusCoins(90, { pet: 5 })).toBe(9);
+    expect(gemBonusCoins(90, { pet: 4 })).toBe(0);
+    expect(gemBonusCoins(90, {})).toBe(0);
+
+    // Levels at 100, 250, 500 and 900 XP.
+    expect([0, 99, 100, 249, 250, 500, 899, 900, 5000].map(petLevel)).toEqual([1, 1, 2, 2, 3, 4, 4, 5, 5]);
+
+    // The egg comes with level 5 passed; one pet, then a second egg at pet level 5; at most two.
+    const today = '2026-12-17';
+    const fresh = newPlayer();
+    expect(eggsWaiting(fresh)).toBe(0);
+    expect(hatchPet(fresh, 'kiwi', today)).toBeNull();
+    const five: Player = { ...fresh, deepest: 5, lifetime: { ...fresh.lifetime, bestLevel: 5 } };
+    expect(eggsWaiting(five)).toBe(1);
+    const kiwi = hatchPet(five, 'kiwi', today)!;
+    expect(kiwi.lifetime.pets).toEqual({ kiwi: { xp: 0, hatched: today } });
+    expect(kiwi.petActive).toBe('kiwi');
+    expect(hatchPet(kiwi, 'weta', today)).toBeNull();
+    expect(pickPet(kiwi, 'weta')).toBeNull();
+    const grown: Player = { ...kiwi, lifetime: { ...kiwi.lifetime, pets: { kiwi: { xp: 900, hatched: today } } } };
+    const two = hatchPet(grown, 'penguin', today)!;
+    expect(two.petActive).toBe('penguin');
+    expect(pickPet(two, 'kiwi')!.petActive).toBe('kiwi');
+    expect(hatchPet(two, 'weta', today)).toBeNull();
+    expect(measures(two)).toMatchObject({ diamond_pet_count: 2, diamond_pet_level: 5, diamond_pet_treats: 0 });
+    expect(newSeason(two)).toMatchObject({ petActive: 'penguin', lifetime: { pets: two.lifetime.pets } });
+
+    // Go XP: 10 a pass, 3 otherwise, at most 60 a New Zealand day; none at all without a pet.
+    let p = kiwi;
+    let total = 0;
+    for (let i = 0; i < 8; i++) { const g = goXp(p, true, today); p = g.player; total += g.xp; }
+    expect(total).toBe(DAILY_GO_XP);
+    expect(goXp(p, false, '2026-12-18').xp).toBe(3);
+    const day = new Date('2026-12-17T01:00:00Z');
+    const result = { ...levelResult(startLevel(1, 9)), passed: false };
+    const noPet = applyResult(five, result, day);
+    expect(noPet.petXp).toBe(0);
+    expect(noPet.player).not.toHaveProperty('petXpDay');
+    const fed = applyResult(kiwi, { ...result, passed: true, stars: 1 }, day);
+    expect(fed.petXp).toBe(10);
+    expect(fed.player.lifetime.pets?.kiwi?.xp).toBe(10);
   }
 }

@@ -6,11 +6,12 @@
 import {
   ACHIEVEMENTS, ACHIEVEMENT_NEEDS, BEDS, BOOSTS, CAVERNS, FIRST_BED, FIRST_CAVERN, GEMS, LAST_BED, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
   boostsFor, isBed, isCavern, priceLevel,
-  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
+  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type MonsterMeasure, type PetMeasure, type RareId, type RareMeasure, type Slot,
 } from './config';
 import { bookHas, bookKinds, bookShinies, bookTotal, type MonsterBook } from './caverns';
 import { AMMONITE, LILY_WHITE, findKinds, isFind, museumBones, museumHalf, museumSkeletons, type FindBook, type Museum } from './fossils';
 import { EXTRA_TURN_POINTS, turnsToday } from '../unlimited';
+import { bestPetLevel, goXp, petsOf, type PetBook, type PetKind } from './pets';
 import type { LevelResult } from './engine';
 import { WORKSHOP_ITEMS } from './workshopItems';
 
@@ -61,6 +62,16 @@ export interface Player {
    */
   note?: { kind: 'roseRemoved'; resets: number };
   // ---- Kept for good ----
+  /** The Dig Pet riding on the claw (docs/DIAMOND-PET-PLAN.md). Missing: the first hatched, if any. */
+  petActive?: PetKind;
+  /** Pet XP from goes on one New Zealand day (at most DAILY_GO_XP a day). */
+  petXpDay?: { date: string; xp: number };
+  /** The New Zealand date Treat Time was last started (once a day). */
+  treatDate?: string;
+  /** The seed Treat Time's questions are kept under (in diamond_levels, like a level's), so answers give the pet XP. */
+  treatSeed?: number;
+  /** The pet's level when the open go started (by its seed), so its powers in the replay match the browser's. */
+  petGo?: { seed: number; level: number };
   /** Workshop upgrades bought or earned. */
   owned: string[];
   /** The upgrade worn in each slot. */
@@ -88,6 +99,10 @@ export interface Player {
     finds?: FindBook;
     /** Goes dug in each bed (index 0 is bed 1), kept for good: the book's "you'd expect about" line. */
     bedGoes?: number[];
+    /** Dig Pets hatched, with their XP, kept for good (missing before pets). */
+    pets?: PetBook;
+    /** Days Treat Time was played, for the Treat Time achievement. */
+    treatDays?: number;
   };
 }
 
@@ -202,11 +217,14 @@ export function takeBoosts(p: Player, level: number, ids: readonly BoostId[]): {
 }
 
 /** Achievement measures (counts_fn in Stage 4). */
-export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | 'diamond_gems' | 'diamond_level', number> {
+export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | PetMeasure | 'diamond_gems' | 'diamond_level', number> {
   const rare = p.lifetime.rare ?? {};
   const book = p.lifetime.monsters ?? {};
   const museum = p.lifetime.fossils ?? {};
   return {
+    diamond_pet_count: petsOf(p).length,
+    diamond_pet_level: bestPetLevel(p),
+    diamond_pet_treats: p.lifetime.treatDays ?? 0,
     diamond_fossil_bones: museumBones(museum),
     diamond_fossil_skeletons: museumSkeletons(museum),
     diamond_fossil_half: museumHalf(museum) ? 1 : 0,
@@ -262,6 +280,8 @@ export interface Applied {
   newBones: string[];
   /** Rare Bone Book finds dug up for the very first time (new pages). */
   newFinds: string[];
+  /** Pet XP this go gave the riding pet (0: no pet, or today's go XP all used). */
+  petXp: number;
 }
 
 /**
@@ -398,13 +418,15 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   }
   p.lifetime.grips += r.held;
   p.lifetime.plays++;
+  // The riding pet grows a little from every go (a pupil with no pet: nothing changes).
+  const pet = goXp(p, r.passed, today);
   p.lifetime.bestLevel = Math.max(p.lifetime.bestLevel, p.deepest);
   p.lifetime.bestStars = Math.max(p.lifetime.bestStars, p.stars.reduce((a, b) => a + b, 0));
   if (r.freeBoost && !p.freeBoost) p.freeBoost = r.freeBoost;
   const earned = newlyEarned(p);
   p.owned.push(...earned);
   // Extra new levels give everything but hub points.
-  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds };
+  return { player: pet.player, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds, petXp: pet.xp };
 }
 
 /**
@@ -420,6 +442,12 @@ export function newSeason(p: Player): Player {
       ...(p.lifetime.fossils ? { fossils: { ...p.lifetime.fossils } } : {}),
       ...(p.lifetime.finds ? { finds: { ...p.lifetime.finds } } : {}),
       ...(p.lifetime.bedGoes ? { bedGoes: [...p.lifetime.bedGoes] } : {}),
+      ...(p.lifetime.pets ? { pets: { ...p.lifetime.pets } } : {}),
     },
+    // Pets are kept for good, with today's XP and Treat Time (so a New Season can't give a second treat today).
+    ...(p.petActive ? { petActive: p.petActive } : {}),
+    ...(p.petXpDay ? { petXpDay: { ...p.petXpDay } } : {}),
+    ...(p.treatDate ? { treatDate: p.treatDate } : {}),
+    ...(p.treatSeed !== undefined ? { treatSeed: p.treatSeed } : {}),
   };
 }

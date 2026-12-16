@@ -59,6 +59,10 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           {[0, 3, 6, 8].map((n) => (
             <button key={`rb${n}`} type="button" data-rarebook={n} onClick={() => { trial.tools.rareBoneBook(n); trial.tools.bedTo(LAST_CAVERN + 5); h.reload(); }}>{n}</button>
           ))}
+          <p>Dig Pet: pass level 5 and give a kiwi this pet level (0: just the egg):</p>
+          {[0, 1, 3, 5].map((n) => (
+            <button key={`pet${n}`} type="button" data-pet={n} onClick={() => { trial.tools.pet(n); h.reload(); }}>{n}</button>
+          ))}
           <p>Monster Book pages filled:</p>
           {[0, 10, 40, 75].map((n) => (
             <button key={`m${n}`} type="button" onClick={() => { trial.tools.monsterBook(n); h.reload(); }}>{n}</button>

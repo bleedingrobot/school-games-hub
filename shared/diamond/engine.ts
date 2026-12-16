@@ -16,6 +16,7 @@ import { MEGALODON_CRACKS, bedGoalMet, fossilRule, type Dug } from './fossils';
 import { SHINY_WRIGGLE, TIER_RULES, ULTRA_WRIGGLES, goalMet as cavernGoalMet, monsterCoins, type Caught } from './caverns';
 import { direction, makeField, makeStarterField, shownAt, thingAt, type Thing } from './field';
 import { STREAM, makeRandom, mixSeed } from './random';
+import { petPowers, sniffTargets } from './pets';
 
 export type Phase = 'swing' | 'out' | 'reel' | 'question' | 'done';
 
@@ -119,6 +120,12 @@ export interface LevelState {
   freeBoost: BoostId | null;
   shots: Shot[];
   slips: Slip[];
+  /** The riding pet's level for this go (0: no pet), from the save at levelStart (docs/DIAMOND-PET-PLAN.md). */
+  pet: number;
+  /** Buried things the pet sniffed out: they glow for the first few seconds (looks only). */
+  sniffed: number[];
+  /** Extra coins on gems from perks so far (the pet's Lucky Paw). */
+  bonusCoins: number;
 }
 
 export interface LevelResult {
@@ -148,6 +155,23 @@ export interface LevelResult {
   freeBoost: BoostId | null;
   /** The tick the level ended. */
   endTick: number;
+  /** Coins the pet's Lucky Paw added (already in `coins`). Only on goes with a pet. */
+  petCoins?: number;
+}
+
+/** Perks that add coins to gems. A Jeweller's Bench piece can join here: every perk's percent is added up first. */
+export interface GemPerks {
+  /** The riding pet's level (Lucky Paw at level 5). */
+  pet?: number;
+}
+
+/**
+ * The extra coins a gem of `value` pays, from every perk together (the pet's Lucky Paw, +10%), rounded down once.
+ * The one place gem coin bonuses are worked out, so the browser and the server's replay agree.
+ */
+export function gemBonusCoins(value: number, perks: GemPerks): number {
+  const percent = petPowers(perks.pet ?? 0).gemBonusPercent;
+  return percent > 0 && value > 0 ? Math.floor((value * percent) / 100) : 0;
 }
 
 const has = (s: LevelState, b: BoostId) => s.boosts.includes(b);
@@ -156,11 +180,12 @@ const has = (s: LevelState, b: BoostId) => s.boosts.includes(b);
  * `field` is the seed of what's buried. It is the go's own seed unless the pupil left an earlier go of this level
  * unfinished: then the same field comes back (server.ts), so leaving and coming in again can't fish for rare gems.
  */
-export function startLevel(level: number, seed: number, boosts: readonly BoostId[] = [], starter = false, field = seed): LevelState {
+export function startLevel(level: number, seed: number, boosts: readonly BoostId[] = [], starter = false, field = seed, pet = 0): LevelState {
   const spec = levelSpec(level);
   const isStarter = starter && level === 1;
   const things = isStarter ? makeStarterField(field) : makeField(level, field, boosts.includes('monsterLure'));
-  const seconds = spec.seconds + (boosts.includes('extraTime') ? EXTRA_TIME_SECONDS : 0);
+  // The pet's Dig Buddy adds seconds; its Sniff only reads the field, so the field is the same with or without a pet.
+  const seconds = spec.seconds + (boosts.includes('extraTime') ? EXTRA_TIME_SECONDS : 0) + petPowers(pet).extraSeconds;
   return {
     level, seed, field, boosts: [...new Set(boosts)], starter: isStarter, things,
     buried: new Set(things.map((t) => t.id)),
@@ -168,7 +193,7 @@ export function startLevel(level: number, seed: number, boosts: readonly BoostId
     swing: 0, swingDir: 1, starterSwing: isStarter, degree: 0, length: 0,
     grabbed: null, carrying: null, carryingMonster: null, carryingFossil: null, weight: 'empty', slipsDue: [], catchNo: 0, slotsUsed: 0, waitingSlot: null,
     blasterLeft: boosts.includes('rockBlaster'), netLeft: boosts.includes('monsterNet'), brushLeft: boosts.includes('fossilBrush'), monsters: [], fossils: [], banked: 0, coins: 0, passTick: null, leftAtPass: 0, caught: {}, freeBoost: null,
-    shots: [], slips: [],
+    shots: [], slips: [], pet, sniffed: sniffTargets(things, pet), bonusCoins: 0,
   };
 }
 
@@ -302,7 +327,9 @@ function bank(s: LevelState) {
     const value = t?.kind === 'gem' && t.value !== undefined ? t.value : gemOf(gem).value;
     s.caught[gem] = (s.caught[gem] ?? 0) + 1;
     s.banked += value;
-    const coins = value + (gem === 'heartDiamond' ? DIAMOND_COINS : 0);
+    const bonus = gemBonusCoins(value, { pet: s.pet });
+    s.bonusCoins += bonus;
+    const coins = value + bonus + (gem === 'heartDiamond' ? DIAMOND_COINS : 0);
     s.coins += coins;
     shot.banked = value;
     shot.coins = coins;
@@ -453,6 +480,7 @@ export function levelResult(s: LevelState): LevelResult {
     ticksLeft: Math.max(0, s.endTick - s.tick), caught: { ...s.caught }, monsters: [...s.monsters], fossils: [...s.fossils], diamond: (s.caught.heartDiamond ?? 0) > 0,
     questions: s.slips.length, held: s.slips.filter((x) => x.held).length, slips: s.slips, shots: s.shots,
     freeBoost: s.freeBoost, endTick: s.tick,
+    ...(s.pet > 0 ? { petCoins: s.bonusCoins } : {}),
   };
 }
 
@@ -470,6 +498,8 @@ export interface LevelInput {
   starter?: boolean;
   /** The field's seed, if not the go's own (see startLevel). */
   field?: number;
+  /** The riding pet's level when the go started (0 or missing: no pet). */
+  pet?: number;
 }
 
 /** Most ticks a level could ever run (time, extra time and every sack's seconds), so a replay always stops. */
@@ -477,7 +507,7 @@ const MOST_TICKS = 10 * 60 * TICKS_PER_SECOND;
 
 /** Replay a whole level from its seed and what the pupil pressed. The server saves exactly this. */
 export function playLevel(input: LevelInput): LevelResult {
-  const s = startLevel(input.level, input.seed, input.boosts ?? [], input.starter ?? false, input.field ?? input.seed);
+  const s = startLevel(input.level, input.seed, input.boosts ?? [], input.starter ?? false, input.field ?? input.seed, input.pet ?? 0);
   const drops = [...input.drops].sort((a, b) => a - b);
   const marks = input.marks ?? [];
   let next = 0;

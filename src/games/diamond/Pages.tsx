@@ -10,6 +10,7 @@ import {
 import { SHINY_CHANCE, TIER_RULES, digTierOf, goalWords } from '../../../shared/diamond/caverns';
 import { AMMONITE, AMMONITE_CHANCE, BONE_COUNT, FIND_TIER_NAMES, RARE_FINDS, SKELETONS, bedGoalWords, findOf, fractionWords, parseBone } from '../../../shared/diamond/fossils';
 import { boostPrice, digOpen, fossilOpen, type Player } from '../../../shared/diamond/progress';
+import { DAILY_GO_XP, EGG_LEVEL, GO_XP, MAX_PETS, PETS, POWER_LINES, SECOND_EGG_AT, TREAT_QUESTIONS, TREAT_XP, activePet, petLevel, petOf } from '../../../shared/diamond/pets';
 import { TIER_COLOUR, monsterName, monsterUrl } from './art/monsters';
 import { MonsterBook } from './MonsterBook';
 import { FossilMuseum } from './FossilMuseum';
@@ -197,6 +198,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
         {ended.newLevel && bed && r.level < LAST_BED && !unlimited && !(double && (ended.player.beds?.newCount ?? 1) < 2) && <p>Bed {r.level - LAST_CAVERN + 1} opens tomorrow. You can replay any bed you’ve passed to dig up more bones.</p>}
         {ended.newLevel && cavern && r.level < LAST_LEVEL + 10 && !unlimited && !(double && (ended.player.caves?.newCount ?? 1) < 2) && <p>Cavern {r.level - LAST_LEVEL + 1} opens tomorrow. You can replay any cavern you’ve passed to hunt for more monsters.</p>}
         {ended.points > 0 && <p>+{ended.points} {ended.points === 1 ? 'point' : 'points'} for the hub.</p>}
+        <PetLine ended={ended} />
         {ended.earned.length > 0 && (
           <p className="dd-earned" role="status">New claw looks for you (in the Shop): {ended.earned.map((id) => itemOf(id)?.name ?? id).join(', ')}!</p>
         )}
@@ -207,6 +209,23 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
         <button type="button" className="button button--light-outline dd-btn" data-key="esc" onClick={onMap}>Level map</button>
       </div>
     </section>
+  );
+}
+
+/** What the go gave the Dig Pet: its XP, a new level, and the Lucky Paw's coins. Nothing for a pupil with no pet. */
+function PetLine({ ended }: { ended: Ended }) {
+  const pet = activePet(ended.player);
+  if (!pet) return null;
+  const name = petOf(pet.kind).name;
+  const xp = ended.petXp ?? 0;
+  const grew = xp > 0 && petLevel(pet.page.xp - xp) < pet.level;
+  const paw = ended.result.petCoins ?? 0;
+  return (
+    <>
+      {xp > 0 ? <p>Your {name} got +{xp} pet XP.</p> : <p className="dd-small">Your {name} has had all its pet XP from goes today. Try Treat Time!</p>}
+      {grew && <p className="dd-earned" role="status">Your {name} grew to level {pet.level}: {POWER_LINES[pet.level - 1].name}!</p>}
+      {paw > 0 && <p>Lucky Paw: +{paw} coins on your gems.</p>}
+    </>
   );
 }
 
@@ -550,6 +569,13 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
         <p>One fossil spot in {Math.round(1 / AMMONITE_CHANCE)} holds a shiny <strong>Golden Ammonite</strong>. Spare copies of a bone go in the <strong>Bone Box</strong>: swap 2 spare copies for a bone you’re missing. In the beds the Shop also sells the Fossil Brush and the Dig Map. One new bed a day, and passed beds are always open to replay.</p>
         <h3 className="dd-h3">The Rare Bone Book</h3>
         <p>Now and then a go in the fossil beds buries a <strong>rare find</strong>, like a Moa Egg or a Raptor Claw. It isn’t a skeleton bone. It’s buried deep, and it can crack like a rare bone. There are {RARE_FINDS.length} to find, from Uncommon to Legendary, and the rarest is the <strong>Lily White Bone</strong>: 1 go in {RARE_FINDS[RARE_FINDS.length - 1].oneIn}. Each find you dig up goes in your <strong>Rare Bone Book</strong> (in Books, on the map), kept for good. Every page shows its chance as a percentage, a fraction and “1 in …”, and how many you’d expect by now from the goes you’ve dug.</p>
+        <h3 className="dd-h3">Dig Pets</h3>
+        <p>Pass level {EGG_LEVEL} and a <strong>Pet Egg</strong> appears on the map (the Pet button). Choose who hatches: {PETS.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' or $1')}. Your pet is yours for good and rides on top of your claw.</p>
+        <p>Pets grow from pet XP: {GO_XP.passed} for a passed go and {GO_XP.other} for any other go (at most {DAILY_GO_XP} a day from goes), and from <strong>Treat Time</strong> once a day: {TREAT_QUESTIONS} questions from your own maths. Each right answer is a treat (+{TREAT_XP.right} XP); a wrong one still gives +{TREAT_XP.wrong}. Each pet level adds a power:</p>
+        <ul>
+          {POWER_LINES.map((p) => <li key={p.level}><strong>Level {p.level}, {p.name}</strong>: {p.text}</li>)}
+        </ul>
+        <p>Powers never skip a maths question. When a pet reaches level {SECOND_EGG_AT}, a second egg appears, so you can have up to {MAX_PETS} pets and choose which one rides with you.</p>
         <h3 className="dd-h3">One new level a day</h3>
         <p>You can try today’s new level as many times as you like. Once you pass it, the next level opens tomorrow. Levels you’ve passed are always open to replay. Some days your teacher may give unlimited new levels.</p>
         <h3 className="dd-h3">Stars and coins</h3>

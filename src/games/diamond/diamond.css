@@ -265,6 +265,8 @@
   .dd-tile__long { display: none; }
   .dd-tile__short { display: inline; }
   .dd-tile__badge { top: -8px; right: -4px; font-size: 0.65rem; padding: 1px 6px; }
+  .dd-menu__row:has(.dd-tile--pet) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .dd-menu__row:has(.dd-tile--pet) .dd-tile--pet { grid-column: auto; flex-direction: column; min-height: 62px; gap: 2px; }
 }
 
 /* A phone on its side: the chosen level and the strip on the left, Nugget and the buttons on the right. */
@@ -719,3 +721,17 @@ img.dd-mb__cover { width: 96px; height: auto; }
 @media (max-width: 640px) {
   .dd-shoptabs[aria-label="Which book"] .dd-shoptab { padding-top: 1.4rem; }
 }
+
+/* ---- Dig Pets (docs/DIAMOND-PET-PLAN.md) ---- */
+/* The Pet tile: a short full-width row under the four tiles (on a narrow screen it's a fifth tile). */
+.dd-menu__row .dd-tile--pet { grid-column: 1 / -1; flex-direction: row; min-height: 52px; gap: 8px; }
+.dd-tile--pet .dd-tile__icon canvas { display: block; }
+.dd-pet .dd-card { margin-bottom: 12px; }
+.dd-pet__egg, .dd-pet__main, .dd-pet__hatched { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.dd-pet__info { flex: 1; min-width: 200px; }
+.dd-pet__name { font-size: 1.3rem; font-weight: 900; margin: 0 0 4px; }
+.dd-pet__picker { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.dd-pet__picker li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin: 0; }
+.dd-pet__powers { margin: 0; padding-left: 1.2em; }
+.dd-pet__powers li { opacity: 0.6; margin: 4px 0; }
+.dd-pet__powers li.is-on { opacity: 1; }

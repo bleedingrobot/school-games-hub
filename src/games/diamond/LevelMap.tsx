@@ -20,6 +20,9 @@ import { HubLink, SoundButton } from './HubButtons';
 import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { Sprite } from './Sprite';
 import { KeyBadge } from '../../kit';
+import { activePet, eggsEarned, eggsWaiting, petMood, petsOf, treatOpen } from '../../../shared/diamond/pets';
+import { nzDate } from '../../../shared/diamond/progress';
+import { drawPet, drawPetEgg } from './art/pets';
 
 /** The colour of each level's chamber wall, from the topsoil down to the diamond heart. */
 const CHAMBER = ['#7d4f25', '#b86236', '#7f7665', '#232b45', '#33254c', '#1b344c', '#7c6d57', '#52332d', '#331512', '#24163d'];
@@ -59,7 +62,7 @@ const bedSign = (c: CanvasRenderingContext2D, size: number) => drawBoneShape(c, 
 
 type Tab = 'levels' | 'dig' | 'beds';
 
-export type MapButton = 'play' | 'shop' | 'book' | 'how' | 'hall';
+export type MapButton = 'play' | 'shop' | 'book' | 'how' | 'hall' | 'pet';
 
 export function LevelMap({
   player,
@@ -139,6 +142,11 @@ export function LevelMap({
   const pickStars = sel.stars;
   const pickArtLevel = artLevel(selected);
   const pickArt = paintFile('levels', `${pickArtLevel}`);
+  // The Pet tile: from the first Pet Egg (level 5 passed) on, with the pet's own happy or sleepy face.
+  const pet = activePet(player);
+  const showPet = eggsEarned(player) > 0 || petsOf(player).length > 0;
+  const petBadge = eggsWaiting(player) > 0 ? 'Egg!' : treatOpen(player, nzDate(now)) ? 'Treats!' : null;
+  const mood = petMood(player, nzDate(now));
 
   const chamber = (spec: LevelSpec) => {
           const n = spec.level;
@@ -242,6 +250,17 @@ export function LevelMap({
             <button type="button" className={`dd-tile${glow === 'book' ? ' dd-glow' : ''}`} data-key="2" onClick={() => onOpen('book')}><KeyBadge k="2" /><span className="dd-tile__icon" aria-hidden="true">📖</span>{dig ? 'Books' : 'Gem Book'}</button>
             <button type="button" className={`dd-tile${glow === 'hall' ? ' dd-glow' : ''}`} data-key="3" onClick={() => onOpen('hall')}><KeyBadge k="3" /><span className="dd-tile__icon" aria-hidden="true">🏆</span><span className="dd-tile__long">Hall of Finders</span><span className="dd-tile__short" aria-hidden="true">Hall</span></button>
             <button type="button" className={`dd-tile${glow === 'how' ? ' dd-glow' : ''}`} data-key="4" onClick={() => onOpen('how')}><KeyBadge k="4" /><span className="dd-tile__icon" aria-hidden="true">❓</span><span className="dd-tile__long">How to play</span><span className="dd-tile__short" aria-hidden="true">Help</span></button>
+            {showPet && (
+              <button type="button" className={`dd-tile dd-tile--pet${glow === 'pet' ? ' dd-glow' : ''}`} data-key="5" onClick={() => onOpen('pet')}>
+                <KeyBadge k="5" />
+                <span className="dd-tile__icon" aria-hidden="true">
+                  {pet
+                    ? <Sprite size={30} animate={!still} draw={(c, t) => drawPet(c, pet.kind, 50, 55, 80, pet.level, t, still, mood)} />
+                    : <Sprite size={30} animate={!still} draw={(c, t) => drawPetEgg(c, 50, 50, 80, t, still)} />}
+                </span>
+                Pet{petBadge && <span className="dd-tile__badge">{petBadge}</span>}
+              </button>
+            )}
           </div>
         </div>
       </div>

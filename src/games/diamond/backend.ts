@@ -7,6 +7,7 @@ import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { BoostId, RareId, Slot } from '../../../shared/diamond/config';
 import type { LevelResult } from '../../../shared/diamond/engine';
 import type { Player } from '../../../shared/diamond/progress';
+import type { PetKind } from '../../../shared/diamond/pets';
 
 export interface Loaded {
   player: Player;
@@ -32,12 +33,25 @@ export interface Started {
   questions: PublicQuestion[];
   /** The player after paying for boosts. */
   player: Player;
+  /** The riding Dig Pet's level for this go (missing: no pet). Its powers come from this, as in the server's replay. */
+  pet?: number;
 }
 
 export interface Marked {
   correct: boolean;
   /** The right answer, so a wrong one can be shown kindly. */
   answer: number;
+  /** Treat Time only: the pet XP this answer gave, and the saved player. */
+  xp?: number;
+  player?: Player;
+}
+
+/** Today's Treat Time: its questions (without answers) and which are answered already (a pupil who came back). */
+export interface TreatStarted {
+  seed: number;
+  questions: PublicQuestion[];
+  marks: (boolean | null)[];
+  player: Player;
 }
 
 export interface Ended {
@@ -57,6 +71,8 @@ export interface Ended {
   newBones?: string[];
   /** Rare Bone Book finds found for the very first time (new pages). Missing: none. */
   newFinds?: string[];
+  /** Pet XP the go gave the riding pet. Missing or 0: no pet, or today's go XP all used. */
+  petXp?: number;
   player: Player;
 }
 
@@ -104,6 +120,12 @@ export interface DiamondBackend {
   fitAnswer(bone: string, value: number): Promise<Reply<FitMarked>>;
   /** The Bone Box: swap 2 spare copies of a bone for a missing one of a skeleton already started. */
   swapBone(bone: string): Promise<Reply<{ got: string; player: Player }>>;
+  /** Hatch a Dig Pet from a waiting egg. */
+  hatch(kind: PetKind): Promise<Reply<Player>>;
+  /** Choose which hatched pet rides on the claw. */
+  pickPet(kind: PetKind): Promise<Reply<Player>>;
+  /** Start (or come back to) today's Treat Time. Its answers go through `answer`. */
+  treat(): Promise<Reply<TreatStarted>>;
   /** Most recent finders first. */
   hall(): Promise<Reply<HallRow[]>>;
 }
@@ -134,6 +156,9 @@ export function fromServer(send: Send, hall: DiamondBackend['hall']): DiamondBac
     fitAnswer: (bone, value) => ask({ action: 'fit', bone, value }, (b) => b as unknown as FitMarked),
     swapBone: (bone) => ask({ action: 'swap', bone }, (b) => b as unknown as { got: string; player: Player }),
     noteSeen: () => ask({ action: 'noteSeen' }, (b) => b.player as Player),
+    hatch: (kind) => ask({ action: 'hatch', kind }, (b) => b.player as Player),
+    pickPet: (kind) => ask({ action: 'pickPet', kind }, (b) => b.player as Player),
+    treat: () => ask({ action: 'treat' }, (b) => b as unknown as TreatStarted),
     hall,
   };
 }

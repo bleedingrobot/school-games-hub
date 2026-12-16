@@ -23,6 +23,8 @@ import { factText } from './factText';
 import { Sprite } from './Sprite';
 import { TIPS, guideStep, showsTip, type Help, type TipId } from './guide';
 import { stepsPerSecond, type DiamondPrefs } from './prefs';
+import { SNIFF_SECONDS, petOf, type PetKind } from '../../../shared/diamond/pets';
+import { drawPet, drawSniffGlow } from './art/pets';
 
 /** How far below the winch the claw hangs while it swings (looks only). */
 const HANG = 40;
@@ -63,8 +65,11 @@ export function PlayLevel({
   onSeen,
   onEnd,
   onTrouble,
+  petKind,
 }: {
   started: Started;
+  /** The Dig Pet riding on the claw (its level and powers come from `started.pet`). */
+  petKind?: PetKind;
   backend: DiamondBackend;
   prefs: DiamondPrefs;
   /** Less motion. */
@@ -89,7 +94,7 @@ export function PlayLevel({
   /** The level whose painting this level shows (a cavern borrows one until it has its own). */
   const art = artLevel(started.level);
   const stateRef = useRef<LevelState>(null as unknown as LevelState);
-  if (!stateRef.current) stateRef.current = startLevel(started.level, started.seed, started.boosts, started.starter, started.field ?? started.seed);
+  if (!stateRef.current) stateRef.current = startLevel(started.level, started.seed, started.boosts, started.starter, started.field ?? started.seed, started.pet ?? 0);
   const drops = useRef<number[]>([]);
   const finishAt = useRef<number | null>(null);
   const wantFinish = useRef(false);
@@ -125,6 +130,11 @@ export function PlayLevel({
     const t = window.setTimeout(() => setMonsterBanner(null), 4200);
     return () => window.clearTimeout(t);
   }, [monsterBanner]);
+  // The pet's Sniff: said once at the start (the glow is drawn on the field).
+  useEffect(() => {
+    const n = stateRef.current.sniffed.length;
+    if (n && petKind) setSay(`Your ${petOf(petKind).name} sniffed out ${n === 1 ? 'a treasure' : `${n} treasures`}! Look for the glow.`);
+  }, [petKind]);
   useEffect(() => {
     if (rareGem) setSay(`A rare gem is hiding near the bottom: a ${rareOf(rareGem).name}! ${RARE_TIER_NAME[rareOf(rareGem).tier]}, ${chanceWords(rareOf(rareGem))}.`);
   }, [rareGem]);
@@ -326,6 +336,10 @@ export function PlayLevel({
         const ahead = t.crab ? thingPos(t, s.tick + 1).x - p.x : 0;
         drawThing(ctx, t, p.x, p.y, time, ahead < 0 ? -1 : 1, shownAt(t, s.tick));
         if (digMap && t.fossil) drawFossilLabel(ctx, t.fossil.bone, p.x, p.y, t.r);
+        // Sniff: the pet's finds glow for the first seconds of the go (game time, so a pause keeps them lit).
+        if (s.tick < SNIFF_SECONDS * TICKS_PER_SECOND && s.sniffed.includes(t.id)) {
+          drawSniffGlow(ctx, p.x, p.y, t.r, time, (SNIFF_SECONDS * TICKS_PER_SECOND - s.tick) / TICKS_PER_SECOND, still);
+        }
       }
       // The claw
       const swinging = s.phase === 'swing' || s.phase === 'done';
@@ -346,6 +360,8 @@ export function PlayLevel({
       }
       const shake = s.phase === 'question' && !still ? Math.sin(time * 40) * 0.05 : 0;
       drawClaw(ctx, tx, ty, rad + shake, s.grabbed !== null, worn.head, 40, time);
+      // The Dig Pet rides on top of the claw.
+      if (petKind && s.pet > 0) drawPet(ctx, petKind, tx - dir.dx * 26, ty - dir.dy * 26 - 14, 34, s.pet, time, still);
       drawWinch(ctx, PIVOT.x, PIVOT.y, worn.winch, turn, time, still);
       const pose = effects.current.dancing(time) ? 'cheer' : s.phase === 'question' ? 'oops' : s.passTick !== null ? 'cheer' : 'stand';
       drawNugget(ctx, NUGGET_SPOT.x, NUGGET_SPOT.y, 80, worn.hat, pose, time, still, -1);
