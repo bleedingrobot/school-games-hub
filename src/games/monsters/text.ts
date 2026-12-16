@@ -100,6 +100,10 @@ export function beatsFor(events: readonly BattleEvent[], kind: BattleState['kind
         out.push({ event, text: `What? ${nameOf(event.from)} is changing!`, sub: 'evolving' });
         out.push({ event, text: `${nameOf(event.from)} grew into ${nameOf(event.to)}!`, sub: 'evolved' });
         break;
+      case 'cosmic':
+        out.push({ event, text: `What? ${nameOf(event.monster)} is glowing with starlight!`, sub: 'evolving' });
+        out.push({ event, text: `${nameOf(event.monster)} grew into its Cosmic form! It learned a Cosmic attack.`, sub: 'evolved' });
+        break;
       case 'ran':
         out.push({ event, text: 'You got away safely!' });
         break;

@@ -20,6 +20,8 @@ export interface QuestionContext {
   missingFactor?: boolean;
   /** Division questions (56 ÷ 8 = ?). Default off. */
   division?: boolean;
+  /** Only the ladder's stretch skill (the next rung up): Maths Monsters' Planet Numora power up. Null if there is none. */
+  stretchOnly?: boolean;
   /** Four choices to tap instead of typing. Default off. */
   multipleChoice?: boolean;
   /** Only facts in these mastery boxes, when there are any (e.g. [3, 4] for confidence builders). */

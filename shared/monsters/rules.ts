@@ -5,7 +5,7 @@
  * The exp curve (level³) and the idea that a catch is easier at low health are adapted from
  * Monster Tamer by Dev Share Academy (MIT, © 2024), https://github.com/devshareacademy/monster-tamer
  */
-import { speciesOf, type Species } from './monsterBook';
+import { speciesOf, type Attack, type Species } from './monsterBook';
 import { isAlienType, typeMultiplier, type TypeId } from './types';
 
 export type AnswerResult = 'right' | 'quick-right' | 'wrong';
@@ -15,6 +15,12 @@ export const TUNING = {
   maxLevel: 70,
   /** The level cap until a pupil has landed on Planet Numora (the cap a battle uses is BattleSetup.cap). */
   earthCap: 50,
+  /** Cosmic forms (alien world plan section 4): a fully grown Earth monster grows once more at this level after landing. */
+  cosmicLevel: 55,
+  /** A Cosmic form's attack, defence and health are this many times bigger. */
+  cosmicBoost: 1.15,
+  /** Its Cosmic attack hits this much harder than its type's big attack. */
+  cosmicPower: 15,
   /** Damage = power × (attack ÷ defence) × (level + 2) ÷ 7 × this × type × answer, so hits grow with the monster. */
   damageScale: 0.3,
   /** Wild monsters and trainers hit softer than a student's team (they ask no question). */
@@ -27,6 +33,8 @@ export const TUNING = {
    * every attack for the rest of that battle is times this. A wrong answer just means no extra.
    */
   powerUp: { right: 1.25, 'quick-right': 1.4, wrong: 1 } as Record<AnswerResult, number>,
+  /** A stretch power up on Planet Numora (a question from the next rung up the ladder) boosts more. */
+  stretchPowerUp: { right: 1.4, 'quick-right': 1.6, wrong: 1 } as Record<AnswerResult, number>,
   /** Exp a defeated monster gives = yield × its level ÷ 5, by its stage; trainers give more. */
   expCurve: 2.5,
   expYield: [14, 20, 27] as readonly number[],
@@ -57,6 +65,8 @@ export interface Monster {
   exp: number;
   hp: number;
   shiny?: boolean;
+  /** Grown into its Cosmic form on Planet Numora (stats ×1.15 and a Cosmic attack). */
+  cosmic?: true;
 }
 
 /**
@@ -79,7 +89,23 @@ export function makeMonster(speciesId: string, level: number, random?: () => num
   return { species: speciesId, level: lv, exp: expForLevel(lv), hp: maxHp(species, lv), ...(shiny ? { shiny } : {}) };
 }
 
-export const maxHpOf = (m: Monster) => maxHp(speciesOf(m.species), m.level);
+export const maxHpOf = (m: Monster) => (m.cosmic ? Math.round(maxHp(speciesOf(m.species), m.level) * TUNING.cosmicBoost) : maxHp(speciesOf(m.species), m.level));
+
+/** Can this monster grow into its Cosmic form now? A final-form Earth monster at the Cosmic level, with the Planet Numora cap. */
+export const canGoCosmic = (m: Monster, cap: number) => {
+  const sp = speciesOf(m.species);
+  return !m.cosmic && cap > TUNING.earthCap && sp.final && !isAlienType(sp.type) && sp.rarity !== 'ultra' && m.level >= TUNING.cosmicLevel;
+};
+
+/** A monster's attacks: its species' attacks, and a Cosmic form's own big Cosmic attack. */
+export function attacksOf(m: Monster): Attack[] {
+  const sp = speciesOf(m.species);
+  if (!m.cosmic) return sp.attacks;
+  const big = sp.attacks[sp.attacks.length - 1];
+  return [...sp.attacks, { name: `Cosmic ${big.name}`, power: big.power + TUNING.cosmicPower, anim: big.anim, ...(big.type ? { type: big.type } : {}) }];
+}
+
+const cosmicStat = (m: Monster, n: number) => (m.cosmic ? n * TUNING.cosmicBoost : n);
 
 export type Effect = 'strong' | 'weak' | 'normal';
 
@@ -101,7 +127,7 @@ export function damageFor(attacker: Monster, attackPower: number, defender: Mons
   const answerMult = answer ? TUNING.answerMultiplier[answer] : 1;
   const side = answer ? 1 : TUNING.foeDamageScale;
   const spread = 1 - roll * TUNING.damageSpread;
-  const raw = attackPower * (power(a.stats.atk, attacker.level) / power(d.stats.def, defender.level)) * TUNING.damageScale * ((attacker.level + 2) / 7) * side * typeMult * answerMult * boost * spread;
+  const raw = attackPower * (power(cosmicStat(attacker, a.stats.atk), attacker.level) / power(cosmicStat(defender, d.stats.def), defender.level)) * TUNING.damageScale * ((attacker.level + 2) / 7) * side * typeMult * answerMult * boost * spread;
   return { damage: Math.max(1, Math.floor(raw)), effect: typeMult > 1 ? 'strong' : typeMult < 1 ? 'weak' : 'normal' };
 }
 
@@ -126,7 +152,7 @@ export function catchChance(wild: Monster, answer: AnswerResult, ball: string): 
  * Puts exp on a monster and levels it up (and grows it) as far as it goes.
  * Returns what happened, for the screens.
  */
-export function gainExp(m: Monster, amount: number, cap: number = TUNING.earthCap): { monster: Monster; levelUps: number[]; evolvedTo: string[] } {
+export function gainExp(m: Monster, amount: number, cap: number = TUNING.earthCap): { monster: Monster; levelUps: number[]; evolvedTo: string[]; cosmic?: true } {
   const out: Monster = { ...m, exp: m.exp + amount };
   const levelUps: number[] = [];
   const evolvedTo: string[] = [];
@@ -142,6 +168,13 @@ export function gainExp(m: Monster, amount: number, cap: number = TUNING.earthCa
     }
     // A fainted monster stays fainted; otherwise the extra health comes in already full.
     if (out.hp > 0) out.hp += maxHpOf(out) - before;
+  }
+  // Cosmic form: as it gains exp with the planet cap (a monster already at 55 or more grows with its next win).
+  if (amount > 0 && canGoCosmic(out, cap)) {
+    const before = maxHpOf(out);
+    out.cosmic = true;
+    if (out.hp > 0) out.hp += maxHpOf(out) - before;
+    return { monster: out, levelUps, evolvedTo, cosmic: true };
   }
   return { monster: out, levelUps, evolvedTo };
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newBattle, play } from './engine';
-import { damageFor, makeMonster } from './rules';
+import { attacksOf, damageFor, expForLevel, gainExp, makeMonster, maxHpOf } from './rules';
+import { AutoPack } from '../maths/ladder';
 import { typeMultiplier } from './types';
 import { ALIEN_BOOK, MONSTER_BOOK, speciesOf } from './monsterBook';
 
@@ -53,5 +54,18 @@ describe('damage', () => {
     // Aliens grow late enough that every form turns up on the planet (wild levels 46 to 70).
     expect(speciesOf('blorbit-1').evolveAt).toBeGreaterThan(46);
     expect(speciesOf('starkeeper-1').type2).toBe('void');
+
+    // Cosmic forms (AW.9): a final Earth form at 55+ grows once it gains exp with the planet cap (not with Earth's, not an alien),
+    // with more health and a Cosmic attack; a stretch power up on the planet asks the next rung up.
+    const at55 = { ...makeMonster('digibud-3', 55), exp: expForLevel(55) };
+    const gained = expForLevel(56) - expForLevel(55);
+    expect(gainExp(at55, gained, 50).cosmic).toBeUndefined();
+    expect(gainExp(makeMonster('blorbit-3', 60), gained, 70).cosmic).toBeUndefined();
+    const cosmic = gainExp(at55, gained, 70).monster;
+    expect(cosmic.cosmic).toBe(true);
+    expect(maxHpOf(cosmic)).toBeGreaterThan(maxHpOf({ ...cosmic, cosmic: undefined }));
+    expect(attacksOf(cosmic).at(-1)!.name).toBe('Cosmic Forest Sum');
+    const ladder = new AutoPack([]);
+    expect(ladder.nextQuestion({ stretchOnly: true })!.factKey).not.toBe(ladder.nextQuestion({})!.factKey.split(':')[0]);
   });
 });
