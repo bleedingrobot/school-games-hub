@@ -141,7 +141,7 @@
     },
     {
       "name": "golden-book-bronze",
-      "prompt": "A big thick storybook standing open, a goofy monster face with googly eyes embossed on its cover, a ribbon bookmark, sparkles rising from the pages, made of warm polished bronze metal, ornate engraving, a soft warm glow. The book stands on its own. Nothing else in the picture.",
+      "prompt": "A big thick closed storybook standing upright, its front cover facing us, two big googly eyes and a wide goofy grin embossed on the cover, a ribbon bookmark hanging out of the pages, the whole book made of warm polished bronze metal, ornate engraving, a soft warm glow. The book stands on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -155,7 +155,7 @@
     },
     {
       "name": "golden-book-silver",
-      "prompt": "A big thick storybook standing open, a goofy monster face with googly eyes embossed on its cover, a ribbon bookmark, sparkles rising from the pages, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The book stands on its own. Nothing else in the picture.",
+      "prompt": "A big thick closed storybook standing upright, its front cover facing us, two big googly eyes and a wide goofy grin embossed on the cover, a ribbon bookmark hanging out of the pages, the whole book made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The book stands on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -169,7 +169,7 @@
     },
     {
       "name": "golden-book-gold",
-      "prompt": "A big thick storybook standing open, a goofy monster face with googly eyes embossed on its cover, a ribbon bookmark, sparkles rising from the pages, made of shining polished gold metal, ornate engraving, a rich golden glow. The book stands on its own. Nothing else in the picture.",
+      "prompt": "A big thick closed storybook standing upright, its front cover facing us, two big googly eyes and a wide goofy grin embossed on the cover, a ribbon bookmark hanging out of the pages, the whole book made of shining polished gold metal, ornate engraving, a rich golden glow. The book stands on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -225,7 +225,7 @@
     },
     {
       "name": "smash-legend-bronze",
-      "prompt": "A big star-shaped champion medal with a flowing superhero cape draped behind it, the cape billowing in the wind, made of warm polished bronze metal, ornate engraving, a soft warm glow. The medal stands on its own, nobody wearing it. Nothing else in the picture.",
+      "prompt": "A big star-shaped champion medal hanging from a wide red silk ribbon, the ribbon tails fluttering out to both sides like a banner, made of warm polished bronze metal, ornate engraving, a soft warm glow. Just the medal and its ribbon, an empty object lying on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -239,7 +239,7 @@
     },
     {
       "name": "smash-legend-silver",
-      "prompt": "A big star-shaped champion medal with a flowing superhero cape draped behind it, the cape billowing in the wind, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The medal stands on its own, nobody wearing it. Nothing else in the picture.",
+      "prompt": "A big star-shaped champion medal hanging from a wide red silk ribbon, the ribbon tails fluttering out to both sides like a banner, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. Just the medal and its ribbon, an empty object lying on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -253,7 +253,7 @@
     },
     {
       "name": "smash-legend-gold",
-      "prompt": "A big star-shaped champion medal with a flowing superhero cape draped behind it, the cape billowing in the wind, made of shining polished gold metal, ornate engraving, a rich golden glow. The medal stands on its own, nobody wearing it. Nothing else in the picture.",
+      "prompt": "A big star-shaped champion medal hanging from a wide red silk ribbon, the ribbon tails fluttering out to both sides like a banner, made of shining polished gold metal, ornate engraving, a rich golden glow. Just the medal and its ribbon, an empty object lying on its own. Nothing else in the picture.",
       "size": [
         1024,
         1024
