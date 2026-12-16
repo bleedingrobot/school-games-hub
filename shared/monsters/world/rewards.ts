@@ -24,7 +24,7 @@ export const LOOT: Readonly<Record<string, Bag>> = {
 /** How many steps a Repel lasts (steps in long grass, not steps anywhere). */
 export const REPEL_STEPS = 50;
 
-export const ITEM_ORDER: readonly ItemId[] = ['potion', 'super-potion', 'ball', 'great-ball', 'repel'];
+export const ITEM_ORDER: readonly ItemId[] = ['potion', 'super-potion', 'moon-berry', 'ball', 'great-ball', 'star-net', 'repel'];
 
 const NAMES: Record<ItemId, [string, string]> = {
   potion: ['potion', 'potions'],
@@ -32,6 +32,8 @@ const NAMES: Record<ItemId, [string, string]> = {
   ball: ['ball', 'balls'],
   'great-ball': ['great ball', 'great balls'],
   repel: ['Repel', 'Repels'],
+  'star-net': ['Star net', 'Star nets'],
+  'moon-berry': ['Moon berry', 'Moon berries'],
 };
 
 /** "2 potions and 3 balls". */

@@ -175,7 +175,7 @@ export interface InteractOutcome {
   challenge?: Thing;
   thing?: Thing;
   /** A screen to open once the talking is done (the monster box, the monster book, the Tinker or the notice board). */
-  open?: 'box' | 'book' | 'tinker' | 'board' | 'puzzle';
+  open?: 'box' | 'book' | 'tinker' | 'board' | 'puzzle' | 'market';
   /** The puzzle to open (with open: 'puzzle'). */
   puzzle?: string;
   /** A woken giant to battle once the talking is done. */
@@ -221,7 +221,7 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
     return { state };
   }
   if (thing.needs && !keysOf(state).includes(thing.needs)) return { state, thing, talk: { pages: thing.locked ?? [] } };
-  const speaker = thing.kind === 'person' || thing.kind === 'trainer' || thing.kind === 'nurse' ? thing.name : undefined;
+  const speaker = thing.kind === 'person' || thing.kind === 'trainer' || thing.kind === 'nurse' || thing.kind === 'market' ? thing.name : undefined;
   const say = (pages: string[]) => ({ speaker, pages: pages.map((p) => fill(p, state)) });
   if (thing.kind === 'nurse') {
     const healed: WorldState = {
@@ -244,7 +244,7 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
     const opened: WorldState = { ...state, chests: [...state.chests, thing.id], bag: addToBag(state.bag, loot) };
     return { state: opened, thing, cue: 'chest', talk: say([...thing.pages, `You found ${describeLoot(loot)}!`]) };
   }
-  if (thing.kind === 'box' || thing.kind === 'book' || thing.kind === 'tinker' || thing.kind === 'board') return { state, thing, talk: say(thing.pages), open: thing.kind };
+  if (thing.kind === 'box' || thing.kind === 'book' || thing.kind === 'tinker' || thing.kind === 'board' || thing.kind === 'market') return { state, thing, talk: say(thing.pages), open: thing.kind };
   if (thing.kind === 'sign' && thing.hints) return { state, thing, talk: say([...thing.pages, ...areaHints(state, map, opts.maps, opts)]) };
   if (thing.kind === 'nest') {
     const found = searchNest(state, thing, opts);

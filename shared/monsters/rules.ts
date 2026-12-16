@@ -6,7 +6,7 @@
  * Monster Tamer by Dev Share Academy (MIT, © 2024), https://github.com/devshareacademy/monster-tamer
  */
 import { speciesOf, type Species } from './monsterBook';
-import { typeMultiplier, type TypeId } from './types';
+import { isAlienType, typeMultiplier, type TypeId } from './types';
 
 export type AnswerResult = 'right' | 'quick-right' | 'wrong';
 
@@ -42,7 +42,10 @@ export const TUNING = {
   /** Items. */
   potionHeal: 40,
   superPotionHeal: 120,
-  ballPower: { ball: 1, 'great-ball': 1.6 } as Record<string, number>,
+  /** Planet Numora's Moon berry (alien world plan AW.6). */
+  moonBerryHeal: 60,
+  /** A Star net is a plain ball on Earth monsters and twice as good on aliens (see catchChance). */
+  ballPower: { ball: 1, 'great-ball': 1.6, 'star-net': 1 } as Record<string, number>,
   /** Chance a wild monster picks its best-looking attack instead of a random one. */
   wildSmartChance: 0.5,
   shinyChance: 1 / 64,
@@ -110,10 +113,12 @@ export function expYield(foe: Monster, trainer: boolean): number {
 
 /** The chance a ball works: easier at low health, much easier after a right answer. */
 export function catchChance(wild: Monster, answer: AnswerResult, ball: string): number {
-  const stage = speciesOf(wild.species).stage;
+  const sp = speciesOf(wild.species);
+  const stage = sp.stage;
   const hpLeft = wild.hp / maxHpOf(wild);
   const base = TUNING.catchBase + TUNING.catchLowHealthBonus * (1 - hpLeft);
-  const chance = base * TUNING.catchAnswer[answer] * TUNING.catchStage[stage - 1] * (TUNING.ballPower[ball] ?? 1);
+  const net = ball === 'star-net' && isAlienType(sp.type) ? 2 : 1;
+  const chance = base * TUNING.catchAnswer[answer] * TUNING.catchStage[stage - 1] * (TUNING.ballPower[ball] ?? 1) * net;
   return Math.min(TUNING.catchMax, Math.max(0, chance));
 }
 

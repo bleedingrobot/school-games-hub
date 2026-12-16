@@ -31,7 +31,7 @@ import { TYPE_TOPIC, typeMultiplier } from './types';
 export const MAX_TEAM = 6;
 
 /** `repel` is only used on the map (the world's Bag menu); a battle refuses it. */
-export type ItemId = 'potion' | 'super-potion' | 'ball' | 'great-ball' | 'repel';
+export type ItemId = 'potion' | 'super-potion' | 'ball' | 'great-ball' | 'repel' | 'star-net' | 'moon-berry';
 export type Bag = Partial<Record<ItemId, number>>;
 
 export type Phase = 'choose' | 'replace' | 'won' | 'lost' | 'ran' | 'caught';
@@ -83,7 +83,7 @@ export type BattleAction =
   | { kind: 'power-up'; answer: AnswerResult }
   | { kind: 'switch'; to: number }
   | { kind: 'item'; item: ItemId; target?: number }
-  | { kind: 'catch'; answer: AnswerResult; ball?: 'ball' | 'great-ball' }
+  | { kind: 'catch'; answer: AnswerResult; ball?: 'ball' | 'great-ball' | 'star-net' }
   | { kind: 'run' };
 
 export type BattleEvent =
@@ -243,7 +243,7 @@ export function play(prev: BattleState, action: BattleAction, random: () => numb
     case 'item': {
       const have = s.bag[action.item] ?? 0;
       if (have < 1) refuse('You have none of those');
-      const heal = action.item === 'potion' ? TUNING.potionHeal : action.item === 'super-potion' ? TUNING.superPotionHeal : refuse('That is not a healing item');
+      const heal = action.item === 'potion' ? TUNING.potionHeal : action.item === 'super-potion' ? TUNING.superPotionHeal : action.item === 'moon-berry' ? TUNING.moonBerryHeal : refuse('That is not a healing item');
       const target = s.team[action.target ?? s.active];
       if (!target) refuse('No such monster');
       if (target.hp <= 0) refuse('That monster is tired; a potion cannot help');

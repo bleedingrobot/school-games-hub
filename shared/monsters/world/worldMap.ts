@@ -55,6 +55,7 @@ export function worldPlaces(state: WorldState, maps: Record<string, GameMap>): P
     for (const t of [...inside.flatMap((m) => m.things), ...map.things]) {
       if (t.kind === 'nurse') pins.push({ icon: '❤️', text: map.id === 'harbour-town' ? 'Healing Centre: heals your team' : 'Nurse: heals your team' });
       else if (t.kind === 'tinker') pins.push({ icon: '🔧', text: 'The Tinker: makes things from bits' });
+      else if (t.kind === 'market') pins.push({ icon: '🛒', text: 'Alien market: Star nets, Moon berries, meteor eggs' });
       else if (t.kind === 'board') pins.push({ icon: '📋', text: 'Notice board: 3 jobs a day' });
       else if (t.kind === 'box') pins.push({ icon: '📦', text: 'Monster box' });
       else if (t.kind === 'rocket') pins.push({ icon: '🚀', text: q.flags.includes('rocket-built') ? 'The rocket: fly between Earth and Planet Numora' : 'Rocket pad (finish the whole world first)' });

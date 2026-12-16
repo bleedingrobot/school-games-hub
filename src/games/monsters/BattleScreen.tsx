@@ -156,7 +156,7 @@ interface Asking {
   band: number;
   title: string;
   note?: string;
-  action: { kind: 'fight'; attack: number } | { kind: 'catch'; ball?: 'ball' | 'great-ball' } | { kind: 'power-up'; attack: number };
+  action: { kind: 'fight'; attack: number } | { kind: 'catch'; ball?: 'ball' | 'great-ball' | 'star-net' } | { kind: 'power-up'; attack: number };
   back: Mode;
 }
 
@@ -603,7 +603,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
   }
 
   function pickItem(item: ItemId) {
-    if (item === 'ball' || item === 'great-ball') ask({ kind: 'catch', ball: item }, 'bag');
+    if (item === 'ball' || item === 'great-ball' || item === 'star-net') ask({ kind: 'catch', ball: item }, 'bag');
     else {
       setPendingItem(item);
       setMode('target');
@@ -635,7 +635,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
   const sum = mode === 'end' ? summarise(log.current) : null;
   // Worked out once when the battle ends, so the Victory page can show the prizes (the map then gives them).
   const loot = useMemo(() => (mode === 'end' && prizeFor && battle.phase !== 'ran' && battle.phase !== 'lost' ? prizeFor(resultOf()) : []), [mode]); // eslint-disable-line react-hooks/exhaustive-deps
-  const bagCount = (battle.bag.potion ?? 0) + (battle.bag['super-potion'] ?? 0) + (battle.bag.ball ?? 0) + (battle.bag['great-ball'] ?? 0);
+  const bagCount = (battle.bag.potion ?? 0) + (battle.bag['super-potion'] ?? 0) + (battle.bag['moon-berry'] ?? 0) + (battle.bag.ball ?? 0) + (battle.bag['great-ball'] ?? 0) + (battle.bag['star-net'] ?? 0);
   // The painted landscape of the place or Tower, over the colour wash (which stays as the fallback). Decoration only, so a CSS background.
   const scene = scenePic(place ?? areaInfo(battle.area)?.map ?? '');
   const sceneStyle = (scene.wide ? { '--arena-wide': `url("${scene.wide}")`, '--arena-small': `url("${scene.small}")` } : undefined) as CSSProperties | undefined;

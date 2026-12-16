@@ -64,11 +64,11 @@ export function applyItem(state: WorldState, item: ItemId, target?: number): Men
     if (state.repel > 0) return no('A Repel is still working');
     return { ok: true, state: { ...state, repel: REPEL_STEPS, bag: { ...state.bag, repel: (state.bag.repel ?? 0) - 1 } }, message: `Repel on: no wild battles for ${REPEL_STEPS} steps in long grass.` };
   }
-  if (item !== 'potion' && item !== 'super-potion') return no('That can only be used in a battle');
+  if (item !== 'potion' && item !== 'super-potion' && item !== 'moon-berry') return no('That can only be used in a battle');
   const why = canHeal(state, target ?? -1);
   if (why) return no(why);
   const m = state.team[target!];
-  const heal = Math.min(item === 'potion' ? TUNING.potionHeal : TUNING.superPotionHeal, maxHpOf(m) - m.hp);
+  const heal = Math.min(item === 'potion' ? TUNING.potionHeal : item === 'moon-berry' ? TUNING.moonBerryHeal : TUNING.superPotionHeal, maxHpOf(m) - m.hp);
   const team = state.team.map((x, i) => (i === target ? { ...x, hp: x.hp + heal } : x));
   return { ok: true, state: { ...state, team, bag: { ...state.bag, [item]: (state.bag[item] ?? 0) - 1 } }, message: `+${heal} health.` };
 }

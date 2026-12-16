@@ -6,10 +6,14 @@ import type { Bag } from '../engine';
 import type { EarthTypeId, TypeId } from '../types';
 
 /** Crafting bits, one kind per type (kawakawa leaves, shells, embers, frost crystals, glow dust, pebbles). */
-export type Bits = Partial<Record<EarthTypeId, number>>;
+/** Bits by kind: one kind per Earth type, and Star bits from aliens (Planet Numora, alien world plan AW.6). */
+export type BitKind = EarthTypeId | 'star';
+export type Bits = Partial<Record<BitKind, number>>;
 
 /** Which hatching spot an egg wants: one per type. */
-export type EggKind = 'leafy' | 'water' | 'warm' | 'cold' | 'glowing' | 'stony';
+/** Earth eggs, then Planet Numora's six meteor eggs (alien world plan AW.6). */
+export type EggKind = 'leafy' | 'water' | 'warm' | 'cold' | 'glowing' | 'stony' | MeteorKind;
+export type MeteorKind = 'jelly' | 'zappy' | 'gem' | 'floaty' | 'puffy' | 'shadow';
 
 export interface Egg {
   /** Where it came from, unique for the whole game (e.g. "quest:kauri", "nest:steam-valley:2026-11-02"). */

@@ -4,10 +4,10 @@
  * database so a Chromebook's clock can't hurry it, and only at its own hatching spot. Eggs left for
  * EGGS.coldAfter days in a row without a battle go cold and are lost, with a warning on the last day.
  */
-import { MONSTER_BOOK, RARE_FAMILIES, speciesOf, type Rarity } from '../monsterBook';
+import { ALIEN_BOOK, ALIEN_RARE_FAMILIES, MONSTER_BOOK, RARE_FAMILIES, speciesOf, type Rarity } from '../monsterBook';
 import { makeMonster, TUNING, type Monster } from '../rules';
 import type { TypeId } from '../types';
-import type { Egg, EggKind, QuestSave } from './types';
+import type { Egg, EggKind, MeteorKind, QuestSave } from './types';
 
 /** EASY TO EDIT. */
 export const EGGS = {
@@ -22,9 +22,21 @@ export const EGGS = {
   coldAfter: 4,
 };
 
-export const EGG_TYPE: Record<EggKind, TypeId> = { leafy: 'leaf', water: 'water', warm: 'fire', cold: 'ice', glowing: 'spark', stony: 'stone' };
+export const EGG_TYPE: Record<EggKind, TypeId> = {
+  leafy: 'leaf', water: 'water', warm: 'fire', cold: 'ice', glowing: 'spark', stony: 'stone',
+  jelly: 'goo', zappy: 'plasma', gem: 'crystal', floaty: 'gravity', puffy: 'spore', shadow: 'void',
+};
 
-export const EGG_LABEL: Record<EggKind, string> = { leafy: 'leafy egg', water: 'water egg', warm: 'warm egg', cold: 'cold egg', glowing: 'glowing egg', stony: 'stony egg' };
+/** The six meteor eggs, in the alien wheel's order. The alien market sells one a week, a different kind each week. */
+export const METEOR_KINDS: readonly MeteorKind[] = ['jelly', 'zappy', 'gem', 'floaty', 'puffy', 'shadow'];
+export const isMeteor = (kind: EggKind) => (METEOR_KINDS as readonly string[]).includes(kind);
+/** This week's meteor egg at the market (week as weekOf gives it). */
+export const meteorOfWeek = (week: number) => METEOR_KINDS[((week % 6) + 6) % 6];
+
+export const EGG_LABEL: Record<EggKind, string> = {
+  leafy: 'leafy egg', water: 'water egg', warm: 'warm egg', cold: 'cold egg', glowing: 'glowing egg', stony: 'stony egg',
+  jelly: 'jelly meteor egg', zappy: 'zappy meteor egg', gem: 'gem meteor egg', floaty: 'floaty meteor egg', puffy: 'puffy meteor egg', shadow: 'shadow meteor egg',
+};
 
 /** Where each kind hatches: a spot on a map (Q.4 adds the glowing rings). And what the egg says when it's ready. */
 export const HATCH_SPOTS: Record<EggKind, { map: string; spot: string; place: string; wants: string }> = {
@@ -34,17 +46,26 @@ export const HATCH_SPOTS: Record<EggKind, { map: string; spot: string; place: st
   cold: { map: 'aurora-hollow', spot: 'ice-cave', place: 'the ice cave in Aurora Hollow', wants: 'somewhere icy cold' },
   glowing: { map: 'glowworm-caves', spot: 'crystal-pool', place: 'the crystal pool in Glowworm Caves', wants: 'somewhere dark and glowing' },
   stony: { map: 'harbour-city', spot: 'quarry', place: 'the quarry in Harbour City', wants: 'somewhere rocky' },
+  jelly: { map: 'wobble-swamp', spot: 'jelly-pool', place: 'the jelly pool in Wobble Swamp', wants: 'somewhere wobbly' },
+  gem: { map: 'crystal-canyons', spot: 'ringing-rock', place: 'the ringing rock in Crystal Canyons', wants: 'somewhere that sparkles' },
+  floaty: { map: 'floating-rocks', spot: 'sky-ledge', place: 'the sky ledge on the Floating Rocks', wants: 'somewhere high and floaty' },
+  puffy: { map: 'glowshroom-forest', spot: 'mushroom-ring', place: 'the mushroom ring in Glowshroom Forest', wants: 'somewhere soft and glowing' },
+  zappy: { map: 'plasma-falls', spot: 'fizz-pool', place: 'the fizz pool at Plasma Falls', wants: 'somewhere fizzy' },
+  shadow: { map: 'dark-side', spot: 'shadow-hollow', place: 'the shadow hollow on the Dark Side', wants: 'somewhere very dark' },
 };
 
 /** The first forms an egg of this kind can hold, by rarity. Every type has an uncommon family, a rare family and an ultra rare. */
 export function eggPool(kind: EggKind): Record<'uncommon' | 'rare' | 'ultra', string[]> {
   const type = EGG_TYPE[kind];
-  const firsts = MONSTER_BOOK.filter((s) => s.stage === 1);
+  const meteor = isMeteor(kind);
+  const firsts = (meteor ? ALIEN_BOOK : MONSTER_BOOK).filter((s) => s.stage === 1);
+  const rares = meteor ? ALIEN_RARE_FAMILIES : RARE_FAMILIES;
   return {
     uncommon: firsts.filter((s) => s.rarity === 'uncommon' && s.type === type).map((s) => s.id),
     // A giant's first form hatches only from its own kind of egg (its type).
-    rare: firsts.filter((s) => s.rarity === 'rare' && s.type === type && (RARE_FAMILIES[s.family] !== undefined)).map((s) => s.id),
-    ultra: firsts.filter((s) => s.rarity === 'ultra' && (s.type === type || s.type2 === type)).map((s) => s.id),
+    rare: firsts.filter((s) => s.rarity === 'rare' && s.type === type && (rares[s.family] !== undefined)).map((s) => s.id),
+    // The Star Keeper never hatches: there is one, behind its door.
+    ultra: meteor ? [] : firsts.filter((s) => s.rarity === 'ultra' && (s.type === type || s.type2 === type)).map((s) => s.id),
   };
 }
 
@@ -53,7 +74,8 @@ export function findEgg(id: string, kind: EggKind, found: number, roll: () => nu
   const pool = eggPool(kind);
   const r = roll() * 100;
   const tier = r < EGGS.odds.uncommon ? 'uncommon' : r < EGGS.odds.uncommon + EGGS.odds.rare ? 'rare' : 'ultra';
-  const list = pool[tier];
+  // Meteor eggs have no ultra rare inside: that roll gives a rare instead.
+  const list = pool[tier].length ? pool[tier] : pool.rare;
   const pick = list[Math.floor(roll() * list.length)] ?? pool.uncommon[0];
   const shiny = roll() < TUNING.shinyChance;
   return { id, kind, species: inside ?? pick, found, ...(shiny ? { shiny: true } : {}) };

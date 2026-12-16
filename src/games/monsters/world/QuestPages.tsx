@@ -5,12 +5,12 @@
  */
 import { eggPic } from '../art/painted';
 import { BIT_NAME, canMake, describeBits, RECIPES } from '../../../../shared/monsters/quests/bits';
-import { coldWords, daysHad, daysNeeded, EGG_LABEL, eggWarmth, HATCH_SPOTS, isReady } from '../../../../shared/monsters/quests/eggs';
+import { coldWords, daysHad, daysNeeded, EGG_LABEL, eggWarmth, HATCH_SPOTS, isReady, meteorOfWeek } from '../../../../shared/monsters/quests/eggs';
 import { QUESTS } from '../../../../shared/monsters/quests/quests';
 import { TYPES } from '../../../../shared/monsters/types';
 import { spottedNote } from '../../../../shared/monsters/world/weather';
 import type { GameMap, WorldState } from '../../../../shared/monsters/world/types';
-import { boardToday, handIn, hatchHere, make, questOf, spotHere, type QuestOptions, type QuestResult } from '../../../../shared/monsters/world/questWorld';
+import { boardToday, handIn, hatchHere, make, questOf, spotHere, type QuestOptions, type QuestResult, weekOf } from '../../../../shared/monsters/world/questWorld';
 
 interface PageProps {
   world: WorldState;
@@ -18,11 +18,11 @@ interface PageProps {
 }
 
 /** Your bits, one row of chips. */
-function BitsRow({ world }: { world: WorldState }) {
+function BitsRow({ world, star = false }: { world: WorldState; star?: boolean }) {
   const bits = questOf(world).bits;
   return (
     <ul className="mq-bits" aria-label="Your bits">
-      {TYPES.map((t) => (
+      {(star ? (['star'] as const) : TYPES).map((t) => (
         <li key={t} className={`mq-bit mq-bit--${t}`}>
           <b>{bits[t] ?? 0}</b> {BIT_NAME[t][1]}
         </li>
@@ -103,29 +103,32 @@ export function EggPage({ world, apply, map, opts }: PageProps & { map: GameMap;
   );
 }
 
-export function TinkerPage({ world, apply }: PageProps) {
+/** The Tinker (Earth bits), or the alien market on Planet Numora (`market`: Star bits, alien world plan AW.6). */
+export function TinkerPage({ world, apply, market = false, opts = {} }: PageProps & { market?: boolean; opts?: QuestOptions }) {
   const q = questOf(world);
+  const week = opts.day ? weekOf(opts.day) : undefined;
   return (
     <div className="mq">
-      <BitsRow world={world} />
+      <BitsRow world={world} star={market} />
       <ul className="mq-recipes">
-        {RECIPES.filter((r) => !r.needs || r.needs.every((f) => q.flags.includes(f)) || (r.flag && q.flags.includes(r.flag))).map((r) => {
+        {RECIPES.filter((r) => !!r.market === market && (!r.needs || r.needs.every((f) => q.flags.includes(f)) || (r.flag && q.flags.includes(r.flag)))).map((r) => {
           const can = canMake(q, r);
-          const made = r.flag ? q.flags.includes(r.flag) : false;
+          // This week's meteor egg: bought once a week.
+          const made = r.flag ? q.flags.includes(r.flag) : r.meteor && week !== undefined ? q.flags.includes(`egg:market:${week}:${meteorOfWeek(week)}`) : false;
           return (
             <li key={r.id} className="mq-recipe">
               <div>
-                <strong>{r.name}</strong>
-                <small>{made ? 'Made!' : r.anyBits ? `Any ${r.anyBits} bits` : describeBits(r.cost)}</small>
+                <strong>{r.meteor && week !== undefined ? `${EGG_LABEL[meteorOfWeek(week)][0].toUpperCase()}${EGG_LABEL[meteorOfWeek(week)].slice(1)} (one a week)` : r.name}</strong>
+                <small>{made ? (market ? 'Bought!' : 'Made!') : r.anyBits ? `Any ${r.anyBits} bits` : describeBits(r.cost)}</small>
               </div>
-              <button type="button" className="mb-btn" disabled={made || 'why' in can} onClick={() => apply(make(world, r.id))}>
-                {made ? 'Made' : 'Make'}
+              <button type="button" className="mb-btn" disabled={made || 'why' in can || (r.meteor && week === undefined)} onClick={() => apply(make(world, r.id, opts))}>
+                {made ? (market ? 'Bought' : 'Made') : market ? 'Buy' : 'Make'}
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="mb-empty">Wild monsters drop bits when you win. Special parts from quests unlock more things to make.</p>
+      <p className="mb-empty">{market ? 'Alien monsters drop Star bits when you win. The drums, chimes and horns wake the sleeping space giants.' : 'Wild monsters drop bits when you win. Special parts from quests unlock more things to make.'}</p>
     </div>
   );
 }

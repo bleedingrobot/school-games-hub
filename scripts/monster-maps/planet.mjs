@@ -15,7 +15,7 @@ export function craterLanding() {
   m.spot('rocket', 10, 13, 'up');
   m.welcome('crater-sign', 13, 12, 'Crater Landing, Planet Numora. Two moons hang in the purple sky, but they have no light.\nEvery monster here is an alien. Your Earth monsters wear space helmets!');
   m.person('Zib', PEOPLE.monk, 14, 9, 'left', 'Blip blip! You are an EARTH trainer? I am Zib! I have never seen monsters like yours.\nOur two moons lost their light and all the aliens are sleepy and grumpy. Each Star Dome keeps a piece of moonlight.\nThe path north goes to Wobble Swamp, the first region. Win the Star badges in the Star Domes and bring the moonlight back!');
-  m.person('Market keeper Vex', PEOPLE.wizard, 17, 6, 'down', 'The alien market is still unpacking its crates. Come back soon for Star nets and Moon berries!');
+  m.market('Market keeper Vex', PEOPLE.wizard, 17, 6, 'down', 'Welcome to the alien market! Alien monsters drop Star bits when you beat them. Spend them here!\nStar nets catch aliens twice as well, Moon berries heal, and every week I have one meteor egg.');
   m.person('Old Orbo', PEOPLE.elder, 6, 12, 'right', 'Alien monsters have their own wheel: Goo beats Plasma, Plasma beats Crystal, Crystal beats Gravity, Gravity beats Spore, Spore beats Void, and Void beats Goo.\nYour Earth monsters each have one alien buddy type they are extra good against. Look at the two-ring wheel in your menu!');
   m.sign('north-sign', 12, 1, 'North: Wobble Swamp, the first region of Planet Numora.');
   m.warp('to-swamp', 10, 0, 'wobble-swamp', 21, 18, 'up');
@@ -53,6 +53,7 @@ export function wobbleSwamp() {
   m.trainer('Swamp ranger Quix', PEOPLE.ranger, 7, 3, 'left', { sight: 3, text: 'You smell like Earth. Like rain and toast! Let us battle!', win: 'Earth trainers are tough!', team: 'squishle:49,zappik:49', loot: 'trainer-big' });
   m.chest('Chest in the jelly', 22, 10, 'balls', 'A chest is stuck in a blob of jelly. You pull it out with a SHLURP and lift the lid...');
   m.chest('Chest by the pools', 6, 3, 'mixed', 'A chest wobbles by the jelly pools. You lift the lid...');
+  m.spot('jelly-pool', 13, 12, 'up'); // a meteor egg hatching spot (AW.6)
   m.spot('entrance', 21, 18, 'up');
   m.spot('trainer-approach', 11, 9, 'up');
   m.spot('grass-edge', 12, 14, 'down');
@@ -99,6 +100,7 @@ export function crystalCanyons() {
   m.trainer('Echo singer Vee', PEOPLE.guard, 17, 3, 'down', { sight: 3, text: 'La la LAAA! The canyon sings and so do my monsters!', win: 'What a finale!', team: 'quartzling:53,zingle:53', loot: 'trainer-big' });
   m.chest('Chest by the glass rocks', 21, 12, 'balls', 'A chest glitters between the glass rocks. You lift the lid...');
   m.chest('Chest by the Dome', 9, 4, 'super', 'A chest hides in the Dome’s shadow. You lift the lid...');
+  m.spot('ringing-rock', 6, 12, 'up'); // a meteor egg hatching spot (AW.6)
   m.spot('entrance', 3, 18, 'up');
   m.spot('trainer-approach', 12, 10, 'up');
   m.spot('grass-edge', 7, 14, 'down');
@@ -145,6 +147,7 @@ export function floatingRocks() {
   m.trainer('Sky diver Pell', PEOPLE.hooded, 9, 3, 'down', { sight: 3, text: 'I jump off rocks for fun. Then I float back up! Battle?', win: 'You brought me back down to earth. Well, to Numora!', team: 'squonk:56,tumblob:57', loot: 'trainer-small' });
   m.chest('Chest on a floating rock', 22, 9, 'balls', 'A chest bobs up and down on a little rock. You grab it and lift the lid...');
   m.chest('Chest by the path', 2, 4, 'super', 'A chest is tied to the path so it cannot float away. You lift the lid...');
+  m.spot('sky-ledge', 11, 13, 'up'); // a meteor egg hatching spot (AW.6)
   m.spot('entrance', 20, 18, 'up');
   m.spot('trainer-approach', 14, 9, 'right');
   m.spot('grass-edge', 13, 14, 'down');
@@ -191,6 +194,7 @@ export function glowshroomForest() {
   m.trainer('Glow dancer Ree', PEOPLE.woman, 20, 8, 'left', { sight: 3, text: 'Dance with me in the glow! Battle dance!', win: 'You have the moves!', team: 'mossmop:61,fungeye:61', loot: 'trainer-big' });
   m.chest('Chest under a mushroom', 22, 11, 'balls', 'A chest hides under a giant glowing mushroom. You lift the lid...');
   m.chest('Chest in the spores', 3, 4, 'super', 'A chest is covered in sparkly spores. Achoo! You lift the lid...');
+  m.spot('mushroom-ring', 7, 13, 'up'); // a meteor egg hatching spot (AW.6)
   m.spot('entrance', 4, 18, 'up');
   m.spot('trainer-approach', 8, 13, 'up');
   m.spot('grass-edge', 9, 14, 'down');
@@ -236,6 +240,7 @@ export function plasmaFalls() {
   m.trainer('Falls diver Kix', PEOPLE.guard, 11, 3, 'down', { sight: 3, text: 'I dive into the falls and come out glowing. Battle me!', win: 'You glow brighter than me now!', team: 'kitelash:64,fizzlit:65', loot: 'trainer-small' });
   m.chest('Chest by the falls', 22, 11, 'balls', 'A chest fizzes by the pink falls. You lift the lid...');
   m.chest('Chest behind the Dome', 4, 5, 'super', 'A chest sits behind the Dome. You lift the lid...');
+  m.spot('fizz-pool', 15, 13, 'up'); // a meteor egg hatching spot (AW.6)
   m.spot('entrance', 19, 18, 'up');
   m.spot('trainer-approach', 10, 10, 'down');
   m.spot('grass-edge', 10, 14, 'down');
@@ -279,6 +284,7 @@ export function darkSide() {
   m.trainer('Night watcher Oona', PEOPLE.woman, 7, 3, 'left', { sight: 3, text: 'Nobody gets near the Star Keeper without passing me!', win: 'Go on, then. The Keeper is waiting.', team: 'shadoodle:68,tumblob:68', loot: 'trainer-big' });
   m.chest('Chest in the shadows', 22, 10, 'balls', 'A chest hides in the shadows. Your lantern finds it. You lift the lid...');
   m.chest('Chest by the dark pool', 6, 3, 'super', 'A chest sits by a pool of black water. You lift the lid...');
+  m.spot('shadow-hollow', 16, 12, 'up'); // a meteor egg hatching spot (AW.6)
   m.spot('entrance', 21, 18, 'up');
   m.spot('trainer-approach', 11, 9, 'up');
   m.spot('grass-edge', 12, 14, 'down');
