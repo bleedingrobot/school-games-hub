@@ -11,7 +11,7 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
   ('trader-victor', 'trader', 'Victor', '🏆', 'trader_feat_victory', 1, 70, 'End the alien invasion with Victory in Star Trader.', 2);
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('trader-defender-of-the-galaxy', 'trader', 'Defender of the Galaxy', 'Beat the Hive Queen and end the alien invasion in Star Trader.', 'trophy', 'once', null, 292);
+  ('trader-galaxy-guardian', 'trader', 'Defender of the Galaxy', 'Beat the Hive Queen and end the alien invasion in Star Trader.', 'trophy', 'once', null, 292);
 
 insert into public.trader_feat_rules (trophy, feat, goal) values
-  ('trader-defender-of-the-galaxy', 'queen', 1);
+  ('trader-galaxy-guardian', 'queen', 1);
