@@ -155,3 +155,25 @@ Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths M
 - **Digging it up:** it's buried deep and clear of everything else, and it cracks like a rare bone (a Hold on! question; wrong drops it deeper). It banks coins and counts as a fossil.
 - **The book** (`lifetime.finds`, kept for good): one page per find with its count, first date, fun fact and chance as `8% = 8/100 ≈ 1 in 12 goes`. `lifetime.bedGoes` counts bed goes per bed, so each page can say how many finds are normal by now (chance × goes). Unfound pages show the tier, the chance and the first bed. The Lily White Bone's name stays hidden until it's found.
 
+
+## Dig Pets
+
+*Plan: [DIAMOND-PET-PLAN.md](DIAMOND-PET-PLAN.md). Numbers in `shared/diamond/pets.ts`.*
+
+- **The egg:** once a pupil has passed level 5 (ever: `lifetime.bestLevel`), a Pet Egg appears on the map's Pet tile. They hatch one of 4 pets: a kiwi, a tuatara, a wētā or a little blue penguin. Pets are kept for good (`lifetime.pets`: kind → XP and hatch date), through New Season. A second egg appears once a pet reaches level 5, so a pupil can have up to 2 and choose which one rides (`petActive`, server action `pickPet`).
+- **Riding:** the pet sits on top of the claw on every level, cavern and bed.
+- **Pet XP and levels:** levels 2 to 5 at 100, 250, 500 and 900 XP. A go gives the riding pet 10 XP if passed, 3 otherwise, at most 60 XP from goes a New Zealand day (`petXpDay`).
+- **Treat Time** (server action `treat`, once a New Zealand day, `treatDate`): 5 questions from the pupil's own ladder, made by the same question maker as Hold on! and kept like a level's (a level-1 row in `diamond_levels` with no boosts, under `treatSeed`). Each is marked on the server by `answer`, once, and recorded for the maths records: right +10 XP (a treat), wrong +2 XP, with Help me as usual. Starting a go closes the rest of that day's treats. `lifetime.treatDays` counts the days.
+- **Powers** (by the riding pet's level, kept with each go as `petGo` when it starts, so the replay matches):
+
+| Level | Power |
+|---|---|
+| 1 | Sniff: the most valuable buried treasure glows for the first 3 s of the go |
+| 2 | Sniff shows 2 |
+| 3 | Dig Buddy: +3 seconds each go |
+| 4 | Rare Nose: Sniff also shows the rare gem, a giant, ultra or shiny monster, or a Rare Bone Book find |
+| 5 | Lucky Paw: +10% coins on gems (each gem's value × 10%, rounded down; `gemBonusCoins` in the engine), and a golden look |
+
+  Sniff only reads the field, so the field is the same with or without a pet. Powers never skip a question. A pupil with no pet plays exactly as before.
+- **Mood:** happy if played in the last day, sleepy after 2 days, napping after 3 (looks only, no penalty).
+- **Rewards:** 5 achievements (Hatched!, Best Friends: pet level 3, Super Pet: pet level 5, Two Pets, Treat Time: 10 days) and the Dig Pet Trophy (bronze a pet at level 3, silver a pet at level 5, gold two pets at level 5). No points.

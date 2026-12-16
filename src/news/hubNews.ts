@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'diamond-pets-2026-12-17',
+    date: '2026-12-17',
+    emoji: '🥚',
+    title: 'Dig Pets in Diamond Drop',
+    text: 'Pass level 5 to hatch a kiwi, tuatara, wētā or little blue penguin. It rides on your claw and grows with Treat Time!',
+    game: 'diamond',
+  },
+  {
     id: 'ladder-cheers-2026-12-06',
     date: '2026-12-06',
     emoji: '🎉',

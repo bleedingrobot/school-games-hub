@@ -14,6 +14,7 @@ import type { DiamondBackend, TreatStarted } from './backend';
 import { drawPet, drawPetEgg } from './art/pets';
 import { factText } from './factText';
 import { Sprite } from './Sprite';
+import { paintFile } from './art/paint';
 
 export function PetPage({ player, backend, now, still, onPlayer, onBack }: {
   player: Player;
@@ -83,7 +84,7 @@ export function PetPage({ player, backend, now, still, onPlayer, onBack }: {
   const treatDone = treat !== null && slot === null;
 
   return (
-    <section className="dd-page dd-pet" aria-labelledby="dd-pet-title">
+    <section className="dd-page dd-pet" aria-labelledby="dd-pet-title" style={paintFile('pets', 'nest') ? { background: `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url(${paintFile('pets', 'nest')}) center / cover` } : undefined}>
       <div className="dd-page__top">
         <button type="button" className="button button--light-outline dd-btn" data-key="esc" onClick={onBack}>Back to the map</button>
         <h2 id="dd-pet-title" ref={heading} tabIndex={-1} className="dd-title">{pet ? `${petOf(pet.kind).name}’s nest` : 'Pet Egg'}</h2>

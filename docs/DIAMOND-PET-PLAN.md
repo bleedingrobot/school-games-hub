@@ -2,6 +2,8 @@
 
 *James, 17 Dec 2026 NZ: "Do all these options". Built on [DIAMOND-RULES.md](DIAMOND-RULES.md). All maths from the pupil's ladder. (rec) = Claude's call.*
 
+**Status (17 Dec 2026):** stages 1 to 4 built on branch `diamond-pet` (rules, screens, server, migration `20261217071447_diamond_pets.sql`, rule sheet); not merged yet. Art: drawn stand-ins; paint configs in [diamond-pet-art/](diamond-pet-art/) (not painted). Treat Time is kept as a level-1 row in `diamond_levels` (no table changes); each go keeps the pet's level as `petGo` so the replay matches.
+
 ## The short version
 
 - Once a pupil has passed level 5, a **Pet Egg** appears on the menu. They pick one of **4 NZ pets** to hatch: a **kiwi**, a **tuatara**, a **weta** or a **little blue penguin**. The pet is kept for good (one pet; a second egg opens at Pet level 5 so they can have up to 2 and swap between them, rec).
