@@ -139,3 +139,12 @@ export function allPaintFiles(): string[] {
  * rustbeard-1, rustbeard-2, rustbeard-3 (his three phases, seen from above, nose down) and raider. Missing: the scene draws its own.
  */
 export const flightArt = (name: string) => file('flight', slug(name));
+
+/** A captain rank badge (A.2), 0 Cadet ... 9 Admiral of the Stars. */
+export const rankArt = (rank: number) => file('ranks', `rank-${rank + 1}`);
+
+/** A crew member's face (A.2): one per job, four people each (who % 4). */
+export const crewArt = (job: string, who: number) => file('crew', `${job}-${who % 4}`);
+
+/** A ship pet (A.2) by its id. */
+export const petArt = (id: string) => file('pets', id);

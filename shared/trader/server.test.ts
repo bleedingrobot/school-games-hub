@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { startFight } from './fight';
 import { makeGalaxy } from './galaxy';
-import { DEFAULT_SETTINGS, applyFight, newGame, type Game, type Mark, type Reply } from './server';
+import { DEFAULT_SETTINGS, applyBatch, applyFight, newGame, rollDay, type Game, type Mark, type Reply } from './server';
+import { CREW_BAR_TECH, CREW_JOBS, crewOffers, petForRank, rankOf } from './crew';
+import { bankSize } from './flight';
+import { repair } from './state';
 
 const galaxy = makeGalaxy('server-test');
 const noMark: Mark = () => null;
@@ -65,6 +68,28 @@ describe('the server applying moves', () => {
     const fled = ok(applyFight(boosted, 'live', undefined, DEFAULT_SETTINGS, noMark, { report: { ms: 0, events: '', taken: 0, fled: { taken: 0 } } }));
     expect(fled.fight!.fight.outcome).toBe('fled');
     expect(fled.game.t.hull + 200).toBeGreaterThanOrEqual(t.hull);
+
+    // Ranks, crew and pets (A.2). A rank-up gives a pet every second rank, once.
+    const ranked = ok(applyBatch(galaxy, 'server-test', { ...g0, stats: { ...g0.stats, profitableJumps: 80 } }, [], DEFAULT_SETTINGS, noMark));
+    expect([rankOf(ranked.game), ranked.rankUp, ranked.game.pets, ranked.game.feats?.rank]).toEqual([2, { rank: 3, pet: 'cat' }, ['cat'], 3]);
+    expect(ok(applyBatch(galaxy, 'server-test', ranked.game, [], DEFAULT_SETTINGS, noMark)).rankUp).toBeUndefined();
+    expect([petForRank(0), petForRank(9)]).toEqual([null, 'dragon']);
+    expect(applyBatch(galaxy, 'server-test', ranked.game, [{ type: 'pet', id: 'dragon' }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    // Crew: hired at a bar (tech 3+) from today's offers, first wage paid; perks; wages each morning, unpaid crew leave.
+    const bar = galaxy.planets.find((p) => p.tech >= CREW_BAR_TECH)!;
+    const atBar: Game = { ...g0, t: { ...g0.t, location: bar.id, credits: 1000 } };
+    const offer = crewOffers(galaxy, bar.id, atBar.t.day)[0];
+    expect(applyBatch(galaxy, 'server-test', atBar, [{ type: 'hire', job: Object.keys(CREW_JOBS).find((j) => !crewOffers(galaxy, bar.id, atBar.t.day).some((o) => o.job === j))! }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    const hired = ok(applyBatch(galaxy, 'server-test', atBar, [{ type: 'hire', job: offer.job }], DEFAULT_SETTINGS, noMark)).game;
+    expect([hired.t.crew, hired.t.credits, hired.feats?.crew_hired]).toEqual([[offer], 1000 - CREW_JOBS[offer.job].wage, 1]);
+    const withCrew = (job: keyof typeof CREW_JOBS) => ({ ...hired.t, crew: [{ job, who: 0 }] });
+    expect(bankSize(withCrew('gunner'))).toBe(bankSize(hired.t) + 1);
+    const hurt = { ...withCrew('engineer'), hull: 10 };
+    expect([(repair(hurt, 10) as { info: number }).info, (repair({ ...hurt, crew: [] }, 10) as { info: number }).info]).toEqual([5, 10]);
+    const morning = rollDay(galaxy, { ...hired, t: withCrew('navigator') }, hired.t.day + 1, DEFAULT_SETTINGS);
+    expect([morning.t.credits, morning.t.jumpsLeft]).toEqual([hired.t.credits - 60, rollDay(galaxy, hired, hired.t.day + 1, DEFAULT_SETTINGS).t.jumpsLeft + 1]);
+    const broke = rollDay(galaxy, { ...hired, t: { ...hired.t, credits: 5 } }, hired.t.day + 1, DEFAULT_SETTINGS);
+    expect([broke.t.crew, broke.t.credits, broke.crewLeft]).toEqual([undefined, 5, [offer]]);
   });
 });
 

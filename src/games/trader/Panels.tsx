@@ -11,7 +11,7 @@ import { newsAbout, type NewsItem } from '../../../shared/trader/news';
 import { bestSales } from '../../../shared/trader/priceGuide';
 import { CaptainCard } from './Captain';
 import type { Pushes } from '../../../shared/trader/schoolMarket';
-import { fuelCost, hasShipyard, holdsOf, tankOf, tankStep, tradeInValue, usedHolds, type Trader } from '../../../shared/trader/state';
+import { fuelCost, hasShipyard, holdsOf, tankOf, tankStep, repairPrice, tradeInValue, usedHolds, type Trader } from '../../../shared/trader/state';
 import { shipArt, tankArt } from './art/paint';
 import { specialArt } from './art/gearArt';
 import { SPECIAL_ICONS } from './text';
@@ -395,7 +395,7 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
           Fill the tank ({tank} fuel, {cr(fuelCost(t.ship, tank))})
         </button>
         <button type="button" className="st-btn" disabled={busy || mend < 1} onClick={() => onAct({ type: 'repair', points: mend }, 'Hull mended.')} data-coach="ship-mend">
-          Mend the hull ({mend}, {cr(mend * rule.repairCost)})
+          Mend the hull ({mend}, {cr(repairPrice(t, mend))})
         </button>
       </div>
       {yard && suggest && askFirst && !asked && (

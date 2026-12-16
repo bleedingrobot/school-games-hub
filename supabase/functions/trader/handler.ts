@@ -214,6 +214,14 @@ export function parseActions(raw: unknown): Action[] | null {
         if (typeof a.part !== 'string' || typeof a.value !== 'string' || a.value.length > 40) return null;
         out.push({ type: 'paint', part: a.part as 'paint', value: a.value });
         break;
+      case 'hire':
+      case 'pet':
+        if (typeof (a.type === 'hire' ? a.job : a.id) !== 'string') return null;
+        out.push(a.type === 'hire' ? { type: 'hire', job: a.job as string } : { type: 'pet', id: a.id as string });
+        break;
+      case 'fire':
+        out.push({ type: 'fire', index: a.index as number });
+        break;
       case 'buyWeapon':
         out.push({ type: 'buyWeapon', index: a.index as number });
         break;

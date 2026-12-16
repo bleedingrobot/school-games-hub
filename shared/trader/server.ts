@@ -9,7 +9,8 @@
  */
 import { turnsToday } from '../unlimited';
 import { BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
-import { bump, setMax, type Feats } from './feats';
+import { bump, featOf, setMax, type Feats } from './feats';
+import { CREW_JOBS, CREW_MAX, TRADER_SELL_BP, crewOffers, crewWages, hasCrew, isPet, junkPet, petForRank, rankOf, type CrewMember, type PetId } from './crew';
 import { acceptDeal, encounterFor, settleCustoms, settleJunk, type Encounter } from './encounter';
 import { fightPower, fightRound, settleFight, startFight, useItem, type Fight, type FightAction, type FightItem } from './fight';
 import { bankMax, junkRun, junkSeed, settleLive, settleRun, type LiveReport } from './flight';
@@ -88,6 +89,12 @@ export interface Game {
   feats?: Feats;
   /** Every ship kind ever owned (A.1), for the "every ship" feats. Missing: just the one flown. */
   shipKinds?: number[];
+  /** Ship pets found (A.2, crew.ts), in the order found. Missing: none. */
+  pets?: PetId[];
+  /** The pet riding on the bridge. Missing: none picked. */
+  pet?: PetId;
+  /** Crew who left this morning because their wage could not be paid (shown once). Missing: none. */
+  crewLeft?: CrewMember[];
 }
 
 /** The teacher's settings for the pupil's class, and whether maths is on for them. */
@@ -188,7 +195,10 @@ export type Action =
   | { type: 'quest-pickup'; step: number }
   | { type: 'quest-deliver'; step: number }
   | { type: 'quest-fight'; step: number }
-  | { type: 'quest-drop' };
+  | { type: 'quest-drop' }
+  | { type: 'hire'; job: string }
+  | { type: 'fire'; index: number }
+  | { type: 'pet'; id: string };
 
 export interface Outcome {
   game: Game;
@@ -229,6 +239,10 @@ export interface Outcome {
   crates?: { loaded?: number; unloaded?: number };
   /** What this request's trades do to the school's market (after the pupil's daily limit). Saved with the game, never sent to the pupil. */
   pushes?: MarketPush[];
+  /** A new captain rank reached in this request (A.2): its number (1 Cadet ... 10), and the pet it gave, if any. */
+  rankUp?: { rank: number; pet?: PetId };
+  /** A pet found in this request's junk run (A.2). */
+  pet?: PetId;
 }
 
 export type Reply = ({ ok: true } & Outcome) | { ok: false; reason: string };
@@ -243,7 +257,7 @@ const int = (n: unknown, lo: number, hi: number): number => (typeof n === 'numbe
 const copy = (g: Game): Game => structuredClone(g);
 
 /** Extra jumps a day from the ship flown when the day starts (a Scout's perk, A.1). */
-export const shipJumps = (t: Trader): number => SHIPS[t.ship]?.perks?.jumps ?? 0;
+export const shipJumps = (t: Trader): number => (SHIPS[t.ship]?.perks?.jumps ?? 0) + (hasCrew(t, 'navigator') ? 1 : 0);
 
 export function newGame(galaxy: Galaxy, day: number, settings: Settings, pushes?: Pushes): Game {
   const t = newTrader(galaxy, day, pushes);
@@ -264,9 +278,14 @@ export function rollDay(galaxy: Galaxy, game: Game, day: number, settings: Setti
     return game;
   }
   const t = startDay(galaxy, game.t, day, pushes);
+  // The crew's wages for the new day (A.2). Whoever can't be paid leaves, the last hired first.
+  const left: CrewMember[] = [];
+  while ((t.crew ?? []).length && crewWages(t) > t.credits) left.unshift(t.crew!.pop()!);
+  t.credits -= crewWages(t);
+  if (t.crew && !t.crew.length) delete t.crew;
   t.jumpsLeft = turnsToday(settings.jumpsPerDay, settings.double === true) + shipJumps(t);
-  const { doubledDay: _old, ...rest } = copy(game);
-  return { ...rest, t, pending: null, asked: 0, ...(settings.double === true ? { doubledDay: day } : {}) };
+  const { doubledDay: _old, crewLeft: _gone, ...rest } = copy(game);
+  return { ...rest, t, pending: null, asked: 0, ...(settings.double === true ? { doubledDay: day } : {}), ...(left.length ? { crewLeft: left } : {}) };
 }
 
 export const netWorthOf = (galaxy: Galaxy, game: Game): number => netWorth(galaxy, game.t);
@@ -301,6 +320,7 @@ export function applyBatch(galaxy: Galaxy, galaxySeed: string, game: Game, actio
       step(galaxy, galaxySeed, g, action, settings, mark, out, market, pushes);
       if (g.t.fuel > fuel && raceBackToStart(g)) out.raceReset = true;
     }
+    noteRank(g, out);
     if (market.length) out.pushes = tidyPushes(market);
     return { ok: true, ...out };
   } catch (e) {
@@ -347,7 +367,8 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const checked = takeAsk(g, action.ask, settings, mark, out.answers);
       const sharp = checked?.right === true;
       const bp = sharp ? discountFor(worth) : 0;
-      const done = runPlan(t, plan, bp, bp);
+      // A Trader in the crew sells for 1% more (A.2).
+      const done = runPlan(t, plan, bp + (hasCrew(t, 'trader') ? TRADER_SELL_BP : 0), bp);
       if (!done.ok) return refuse(done.reason);
       // Merchant Marlo's counter: the profit from what was sold (quests 11-15, rule 3).
       const q = g.quests;
@@ -386,6 +407,39 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const r = must(paintShip(galaxy, t, part, action.value));
       if (r.credits < t.credits) bump(g, 'paints');
       g.t = r;
+      return;
+    }
+    case 'hire': {
+      const job = action.job;
+      if (typeof job !== 'string' || !(job in CREW_JOBS)) refuse('That could not be read.');
+      const offer = crewOffers(galaxy, t.location, t.day).find((c) => c.job === job) ?? refuse('Nobody here is looking for that job.');
+      if ((t.crew ?? []).length >= CREW_MAX) refuse(`Your ship has room for ${CREW_MAX} crew.`);
+      if (hasCrew(t, offer.job)) refuse('You already have one.');
+      // The first day's wage is paid when they join.
+      const wage = CREW_JOBS[offer.job].wage;
+      if (t.credits < wage) refuse('You cannot afford their wage.');
+      g.t = { ...t, credits: t.credits - wage, crew: [...(t.crew ?? []), { ...offer }] };
+      bump(g, 'crew_hired');
+      setMax(g, 'crew_full', g.t.crew!.length);
+      return;
+    }
+    case 'fire': {
+      const crew = t.crew ?? [];
+      const i = int(action.index, 0, CREW_MAX - 1);
+      if (!crew[i]) refuse('There is nobody there.');
+      const rest = crew.filter((_, j) => j !== i);
+      const next: Trader = { ...t, crew: rest };
+      if (!rest.length) delete next.crew;
+      g.t = next;
+      return;
+    }
+    case 'pet': {
+      if (action.id === '') {
+        delete g.pet;
+        return;
+      }
+      if (!isPet(action.id) || !(g.pets ?? []).includes(action.id)) refuse('You have not found that pet.');
+      g.pet = action.id as PetId;
       return;
     }
     case 'buyWeapon':
@@ -645,6 +699,33 @@ function surveyJump(g: Game, out: Outcome): void {
 }
 
 /** Nibs's Junk Belt: a junk run for quest step `step` is over, flown or with Bolt. It ticks and fills the parts bin. */
+/** Gives a pet (once), and counts it. */
+function givePet(g: Game, pet: PetId | null): boolean {
+  if (!pet || (g.pets ?? []).includes(pet)) return false;
+  g.pets = [...(g.pets ?? []), pet];
+  if (!g.pet) g.pet = pet;
+  setMax(g, 'pets', g.pets.length);
+  return true;
+}
+
+/**
+ * After any move: the captain's rank (A.2). A rank first reached is saved in the `rank` feat (1 Cadet ... 10), and every
+ * second rank gives a pet.
+ */
+function noteRank(g: Game, out: { rankUp?: { rank: number; pet?: PetId } }): void {
+  const rank = rankOf(g) + 1;
+  const was = Math.max(1, featOf(g, 'rank'));
+  if (rank <= was && featOf(g, 'rank') > 0) return;
+  setMax(g, 'rank', rank);
+  if (rank <= was) return;
+  let pet: PetId | undefined;
+  for (let r = was + 1; r <= rank; r++) {
+    const p = petForRank(r - 1);
+    if (givePet(g, p)) pet = p!;
+  }
+  out.rankUp = { rank, ...(pet ? { pet } : {}) };
+}
+
 /** After a ship is bought: the fleet feats (A.1). */
 function noteFleet(g: Game): void {
   const owned = ownedShips(g.t);
@@ -728,7 +809,9 @@ export function applyFight(game: Game, action: FightMove, ask: Ask | undefined, 
     const over = next.outcome !== 'going';
     if (!over) return keep(next);
     endFight(g, next, quest);
-    return { ok: true, game: g, answers, fight: { fight: next, tier, over } };
+    const done: Outcome = { game: g, answers, fight: { fight: next, tier, over } };
+    noteRank(g, done);
+    return { ok: true, ...done };
   } catch (e) {
     if (e instanceof Refused) return { ok: false, reason: e.message };
     throw e;
@@ -744,6 +827,7 @@ function endFight(g: Game, next: Fight, quest: number | undefined): void {
   if (next.outcome === 'won' && next.wanted) {
     const caught = caughtThisWeek(g.bounties, g.t.day);
     g.bounties = { week: weekOf(g.t.day), caught: [...caught.filter((c) => c !== next.wanted), next.wanted] };
+    bump(g, 'wanted');
   }
   // Beating a quest pirate (Vex's, Pip and Pop's, Rust-Beard) ticks its step. Losing or getting away leaves it there.
   const q = g.quests;
@@ -792,11 +876,16 @@ export function applyJunk(game: Game, ask: Ask | undefined, settings: Settings, 
     if (move.kind === 'finish') {
       const bumps = int(move.bumps, 0, 1000);
       const crates = int(move.crates, 0, 1000);
+      const seed = junkSeed(g.t);
       const res = settleRun(g.t, plan, pending.rights ?? [], bumps, crates);
       g.t = res.state;
       g.pending = null;
       junkDone(g, pending.quest, res.crates);
-      return { ok: true, game: g, answers, junk: { steeredWell: res.hullLost === 0, done: true, hullLost: res.hullLost, crates: res.crates, good: res.good } };
+      const found = junkPet(seed, g.pets ?? []);
+      const done: Outcome = { game: g, answers, junk: { steeredWell: res.hullLost === 0, done: true, hullLost: res.hullLost, crates: res.crates, good: res.good } };
+      if (givePet(g, found)) done.pet = found!;
+      noteRank(g, done);
+      return { ok: true, ...done };
     }
     if (pending.rights?.length) refuse('Finish the run first.');
     const checked = takeAsk(g, ask, settings, mark, answers);
@@ -804,7 +893,9 @@ export function applyJunk(game: Game, ask: Ask | undefined, settings: Settings, 
     g.t = settleJunk(g.t, steeredWell);
     g.pending = null;
     junkDone(g, pending.quest, 0);
-    return { ok: true, game: g, answers, junk: { steeredWell } };
+    const done: Outcome = { game: g, answers, junk: { steeredWell } };
+    noteRank(g, done);
+    return { ok: true, ...done };
   } catch (e) {
     if (e instanceof Refused) return { ok: false, reason: e.message };
     throw e;

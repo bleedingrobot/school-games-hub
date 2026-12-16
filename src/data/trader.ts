@@ -100,6 +100,10 @@ export interface MoveReply {
   /** After a jump: the school news and pushes, read as the ship landed. */
   news?: NewsItem[];
   prices?: [number, number, number][];
+  /** A new captain rank (A.2): its number (1 ... 10) and the pet it gave. */
+  rankUp?: { rank: number; pet?: string };
+  /** A pet found in a junk run (A.2). */
+  pet?: string;
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */

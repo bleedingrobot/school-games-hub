@@ -1092,3 +1092,19 @@
 .st-paint .st-chip:disabled:not(.st-chip--on) { opacity: 0.45; cursor: default; }
 .st-paint .st-input { font: inherit; font-size: 16px; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.3); color: #fff; min-width: 0; width: 12em; }
 @media (max-width: 560px) { .st-shipoffer { grid-template-columns: auto 1fr; } .st-hangar-btns { grid-column: 1 / -1; flex-direction: row; } }
+/* A.2 ranks, crew, pets */
+.st-rankcard { display: flex; gap: 12px; align-items: center; margin: 4px 0 8px; }
+.st-rankbar { display: block; max-width: 260px; margin: 6px 0 2px; }
+.st-rankbadge, .st-peticon { object-fit: contain; vertical-align: middle; }
+.st-crew { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.st-crew li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.st-crew li > span:not(.st-crewface) { flex: 1; }
+.st-crewface { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+.st-crewface--icon { display: grid; place-items: center; font-size: 28px; background: rgba(255, 255, 255, 0.08); }
+.st-h4 { margin: 8px 0 4px; font-size: 14px; color: #cbd5e1; }
+.st-pets { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.st-pet { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 84px; padding: 6px 4px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); color: inherit; font-size: 12px; text-align: center; cursor: pointer; }
+.st-pet--on { border-color: #38bdf8; box-shadow: 0 0 0 2px #38bdf8; }
+.st-pet--locked { opacity: 0.45; cursor: default; font-size: 28px; }
+.st-pet--locked span { font-size: 12px; }
+.st-cheer { background: linear-gradient(90deg, rgba(250, 204, 21, 0.25), rgba(167, 139, 250, 0.25)); border: 1px solid #facc15; }
