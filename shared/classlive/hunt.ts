@@ -77,6 +77,44 @@ export const HUNT_LENGTHS = [10, 15, 20, 30] as const;
 export const DEFAULT_HUNT_LENGTH = 20;
 /** Wrong answers at one stop before the square shows anyway (nobody gets stuck). */
 export const WRONG_BEFORE_CLUE = 2;
+
+/** How a team is told where the next poster is (James, 16 Dec 2026: Grid Map first, then Compass Points). */
+export type HuntMode = 'grid' | 'compass';
+export const HUNT_MODES: readonly HuntMode[] = ['grid', 'compass'];
+export const huntModeOf = (v: unknown): HuntMode => (v === 'compass' ? 'compass' : 'grid');
+
+/** Chest Code: wrong codes before the iPad shows the digits again. */
+export const CHEST_TRIES_BEFORE_HELP = 3;
+
+/** One compass point: te reo first, then English (the school's words). */
+export interface CompassPoint { reo: string; en: string; arrow: string }
+const POINTS: Record<string, CompassPoint> = {
+  N: { reo: 'Raki', en: 'north', arrow: '⬆️' }, S: { reo: 'Tonga', en: 'south', arrow: '⬇️' },
+  E: { reo: 'Rāwhiti', en: 'east', arrow: '➡️' }, W: { reo: 'Uru', en: 'west', arrow: '⬅️' },
+  NE: { reo: 'Raki-mā-Rāwhiti', en: 'north-east', arrow: '↗️' }, NW: { reo: 'Raki-mā-Uru', en: 'north-west', arrow: '↖️' },
+  SE: { reo: 'Tonga-mā-Rāwhiti', en: 'south-east', arrow: '↘️' }, SW: { reo: 'Tonga-mā-Uru', en: 'south-west', arrow: '↙️' },
+};
+
+/**
+ * Compass Points: from one square to another as compass moves on the map (north is straight up, so a smaller row
+ * number is north). `head` is the 8-point direction to set off in; `legs` are the squares to walk north/south, then
+ * east/west. Null when the squares are the same or can't be read.
+ */
+export function compassWay(from: string, to: string): { head: CompassPoint; legs: { point: CompassPoint; squares: number }[] } | null {
+  const c0 = HUNT_COLS.indexOf(from[0]), c1 = HUNT_COLS.indexOf(to[0]);
+  const r0 = Number(from.slice(1)), r1 = Number(to.slice(1));
+  if (c0 < 0 || c1 < 0 || !r0 || !r1) return null;
+  const east = c1 - c0, south = r1 - r0;
+  if (!east && !south) return null;
+  const ns = south < 0 ? 'N' : south > 0 ? 'S' : '';
+  const ew = east > 0 ? 'E' : east < 0 ? 'W' : '';
+  // Mostly one way (over twice the other): head that way; otherwise the in-between point.
+  const big = Math.abs(south) > 2 * Math.abs(east) ? ns : Math.abs(east) > 2 * Math.abs(south) ? ew : ns + ew;
+  const legs: { point: CompassPoint; squares: number }[] = [];
+  if (ns) legs.push({ point: POINTS[ns], squares: Math.abs(south) });
+  if (ew) legs.push({ point: POINTS[ew], squares: Math.abs(east) });
+  return { head: POINTS[big || ns || ew], legs };
+}
 /** One answer or scan at a time. */
 export const HUNT_GAP_MS = 600;
 
@@ -91,14 +129,18 @@ export interface HuntTeam {
   /** Poster indexes, in order; `stop` of them found. */
   route: number[];
   stop: number;
-  /** Answering a question, or looking for the poster. */
-  phase: 'solve' | 'find';
+  /** Answering a question, looking for the poster, or (Chest Code, all found) opening the chest. */
+  phase: 'solve' | 'find' | 'chest';
   /** Wrong answers at this stop. */
   wrong: number;
   /** Scans of the wrong poster (all game). */
   misses: number;
-  /** Session time the last poster was found, or null. */
+  /** Session time the team finished (the last poster, or the chest opened), or null. */
   doneAt: number | null;
+  /** Chest Code: one digit for each poster, in route order (empty when the chest is off). */
+  digits?: number[];
+  /** Chest Code: wrong codes typed. */
+  chestTries?: number;
   /** The last poster found (for the big screen's pin). */
   last: { poster: number; by: string; t: number } | null;
 }
@@ -118,6 +160,10 @@ export interface HuntGame {
   /** Everyone who joined (names for the teams). */
   roster: RosterPupil[];
   stops: number;
+  /** Grid Map (coordinates) or Compass Points (directions from the last poster). Old games: grid. */
+  mode?: HuntMode;
+  /** Chest Code on: each poster gives a digit, and the team opens a chest with them at the end. */
+  chest?: boolean;
   made: boolean;
   teams: HuntTeam[];
   mine: Record<string, HuntMine>;
@@ -129,7 +175,8 @@ export type HuntEvent =
   | { type: 'hunt_right'; t: number; team: number; pupil: string }
   | { type: 'hunt_found'; t: number; team: number; pupil: string; poster: number }
   | { type: 'hunt_done'; t: number; team: number; place: number }
-  | { type: 'hunt_skip'; t: number; team: number; pupil: string };
+  | { type: 'hunt_skip'; t: number; team: number; pupil: string }
+  | { type: 'hunt_chest'; t: number; team: number; right: boolean };
 
 export const huntStopsOf = (v: unknown): number => ((HUNT_STOPS as readonly number[]).includes(v as number) ? (v as number) : DEFAULT_HUNT_STOPS);
 export const huntLengthOf = (v: unknown): number => ((HUNT_LENGTHS as readonly number[]).includes(v as number) ? (v as number) : DEFAULT_HUNT_LENGTH);
@@ -137,8 +184,8 @@ export const huntLengthOf = (v: unknown): number => ((HUNT_LENGTHS as readonly n
 export const freshHuntMine = (): HuntMine => ({ right: 0, wrong: 0, answered: 0, found: 0, lastAt: -Infinity });
 const mineOf = (g: HuntGame, id: string) => (g.mine[id] ??= freshHuntMine());
 
-export function newHunt(stops: number): HuntGame {
-  return { kind: 'hunt', roster: [], stops: Math.min(huntStopsOf(stops), HUNT_POSTERS.length), made: false, teams: [], mine: {}, finished: [] };
+export function newHunt(stops: number, mode: HuntMode = 'grid', chest = false): HuntGame {
+  return { kind: 'hunt', roster: [], stops: Math.min(huntStopsOf(stops), HUNT_POSTERS.length), mode, chest, made: false, teams: [], mine: {}, finished: [] };
 }
 
 const shuffled = <T,>(list: T[], random: () => number): T[] => {
@@ -192,7 +239,10 @@ export function makeHuntTeams(g: HuntGame, random: () => number): boolean {
   const ids = shuffled(g.roster.map((p) => p.id), random);
   const n = Math.min(teamCountFor(ids.length), HUNT_POSTERS.length);
   const routes = makeRoutes(n, HUNT_POSTERS.length, g.stops, random);
-  g.teams = routes.map((route) => ({ order: [], at: 0, device: null, route, stop: 0, phase: 'solve' as const, wrong: 0, misses: 0, doneAt: null, last: null }));
+  g.teams = routes.map((route) => ({
+    order: [], at: 0, device: null, route, stop: 0, phase: 'solve' as const, wrong: 0, misses: 0, doneAt: null, last: null,
+    ...(g.chest ? { digits: route.map(() => Math.floor(random() * 10) % 10), chestTries: 0 } : {}),
+  }));
   ids.forEach((id, i) => g.teams[i % n].order.push(id));
   for (const t of g.teams) t.device = t.order[0] ?? null;
   g.made = true;
@@ -253,12 +303,31 @@ export function scanHunt(g: HuntGame, team: number, poster: number, at: number):
   t.phase = 'solve';
   t.at = t.order.length ? (t.at + 1) % t.order.length : 0;
   const events: HuntEvent[] = [{ type: 'hunt_found', t: at, team, pupil: by, poster }];
-  if (t.stop >= t.route.length) {
+  if (t.stop >= t.route.length && g.chest) t.phase = 'chest';
+  else if (t.stop >= t.route.length) {
     t.doneAt = at;
     g.finished.push(team);
     events.push({ type: 'hunt_done', t: at, team, place: g.finished.length });
   }
   return { ok: true, found: true, events };
+}
+
+/** Chest Code: the team types the digits from every poster, in order. Right opens the chest and finishes the team. */
+export function openChest(g: HuntGame, team: number, code: unknown, at: number): { ok: true; right: boolean; events: HuntEvent[] } | { ok: false; reason: HuntRefusal } {
+  const t = g.teams[team];
+  if (!t || t.doneAt !== null) return { ok: false, reason: 'done' };
+  if (t.phase !== 'chest' || !t.digits) return { ok: false, reason: 'find_first' };
+  const typed = typeof code === 'string' ? code.replace(/\D/g, '') : '';
+  const right = typed === t.digits.join('');
+  const events: HuntEvent[] = [{ type: 'hunt_chest', t: at, team, right }];
+  if (!right) {
+    t.chestTries = (t.chestTries ?? 0) + 1;
+    return { ok: true, right, events };
+  }
+  t.doneAt = at;
+  g.finished.push(team);
+  events.push({ type: 'hunt_done', t: at, team, place: g.finished.length });
+  return { ok: true, right, events };
 }
 
 /** "Not here?": the next pupil in the team solves instead (only before they've answered this stop's question). */

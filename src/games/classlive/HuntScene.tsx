@@ -108,7 +108,7 @@ export function HuntScene({ screen, game, over, muted, clock, onEnd, onAgain }: 
                 <div className="ch-dots" aria-label={`${x.stop} of ${x.of} posters found`}>
                   {Array.from({ length: x.of }, (_, k) => <i key={k} className={k < x.stop ? 'on' : ''} />)}
                 </div>
-                {!x.place && <p>{x.phase === 'solve' ? `✏️ ${shown(x.solver?.name) || 'Solving'}${shown(x.solver?.name) ? ' is solving' : ''}` : '🔎 Hunting for the poster'}</p>}
+                {!x.place && <p>{x.phase === 'chest' ? '🧰 Opening the chest' : x.phase === 'solve' ? `✏️ ${shown(x.solver?.name) || 'Solving'}${shown(x.solver?.name) ? ' is solving' : ''}` : '🔎 Hunting for the poster'}</p>}
               </li>
             );
           })}

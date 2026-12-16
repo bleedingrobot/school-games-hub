@@ -3,11 +3,11 @@ import { markQuestion } from '../maths/serverQuestions';
 import { rewardsOf } from './rewards';
 import { classLiveStep, type RoomView } from './server';
 import { PRETEND_CLASS, PRETEND_TEACHER, pretendClass, pretendClock } from './pretendClass';
-import { HUNT_POSTERS, makeRoutes, posterOfCode, qrText, squareAt, type HuntGame } from './hunt';
+import { addHunter, compassWay, HUNT_POSTERS, makeHuntTeams, makeRoutes, newHunt, openChest, posterOfCode, qrText, scanHunt, squareAt, type HuntGame } from './hunt';
 import type { HuntKid, HuntPublic } from './huntServer';
 
 describe('Code Hunt', () => {
-  it('server: posters, fair routes, Make teams, solve then find the square, wrong poster, finish, points', async () => {
+  it('server: posters, fair routes, Make teams, solve then find the square, wrong poster, finish, points; compass clues; chest code', async () => {
     // Every poster sits in the square it says, no two in one square, and its QR text reads back to it.
     expect(HUNT_POSTERS.map((p) => squareAt(p.x, p.y))).toEqual(HUNT_POSTERS.map((p) => p.square));
     expect(new Set(HUNT_POSTERS.map((p) => p.square)).size).toBe(HUNT_POSTERS.length);
@@ -87,5 +87,23 @@ describe('Code Hunt', () => {
     expect(of(t0.order[0]).extra).toMatchObject({ hunt_found: 1, hunt_wins: 1 });
     expect(of(t0.order[0]).points).toBeGreaterThanOrEqual(5);
     expect(of(game().teams[1].order[0]).extra).toMatchObject({ hunt_found: 0, hunt_wins: 0 });
+
+    // Compass Points: north is up (a smaller row), te reo first; mostly one way heads that way, else the in-between point.
+    expect(compassWay('K9', 'K3')).toMatchObject({ head: { reo: 'Raki', en: 'north' }, legs: [{ point: { en: 'north' }, squares: 6 }] });
+    expect(compassWay('K9', 'N12')).toMatchObject({ head: { reo: 'Tonga-mā-Rāwhiti' }, legs: [{ point: { reo: 'Tonga' }, squares: 3 }, { point: { reo: 'Rāwhiti' }, squares: 3 }] });
+    expect(compassWay('K9', 'B8')?.head.reo).toBe('Uru');
+    expect(compassWay('K9', 'K9')).toBeNull();
+    // Chest Code: a digit a poster; after the last poster the team must open the chest (in order) to finish.
+    const cg = newHunt(4, 'compass', true);
+    for (const id of ['a', 'b', 'c']) addHunter(cg, { id, name: id });
+    makeHuntTeams(cg, random);
+    const ct = cg.teams[0];
+    expect(ct.digits).toHaveLength(4);
+    for (const p of ct.route) { ct.phase = 'find'; scanHunt(cg, 0, p, 1); }
+    expect([ct.phase, ct.doneAt]).toEqual(['chest', null]);
+    const code = ct.digits!.join('');
+    expect(openChest(cg, 0, [...code].reverse().join('') === code ? '0000x' : [...code].reverse().join(''), 2)).toMatchObject({ ok: true, right: false });
+    expect(openChest(cg, 0, code, 3)).toMatchObject({ ok: true, right: true });
+    expect([ct.doneAt, cg.finished]).toEqual([3, [0]]);
   });
 });

@@ -265,6 +265,13 @@ export const HOWTO = {
     'Walk to that part of the school and find the Code Hunt poster. Scan its QR code with your device.',
     'The right poster gives the next solver a question. Find all your posters first to win! Walk, do not run.',
   ],
+  // Code Hunt's Compass Points clues and Chest Code (said instead of / after the grid steps).
+  huntCompass: [
+    'After the first poster, your clue is a compass direction from the poster you are at. Raki is north, Tonga is south, Rāwhiti is east, and Uru is west.',
+  ],
+  huntChest: [
+    'Every poster gives your team a chest digit. Write it down! At the end, type all your digits in order to open your chest.',
+  ],
   // Rocket Relay (docs/ROCKET-PLAN.md).
   rocket: [
     'Rocket Relay! Line up in your team at one end of the room.',
@@ -296,7 +303,7 @@ export function next(key: LineKey): string {
 
 export const allVoiceLines = (): string[] => [
   ...Object.values(LINES).flat(),
-  ...HOWTO.stars, ...HOWTO.serpent, ...Object.values(HOWTO.serpentLevel), ...HOWTO.mural, ...HOWTO.corners, ...HOWTO.shark, ...GHOST_HOWTO, ...CREW_HOWTO, ...HOWTO.clash, ...HOWTO.thrones, ...HOWTO.jail, ...HOWTO.mingle, ...Object.values(MINGLE_SIZE_LINES), ...HOWTO.rocket, ...ROCKET_MOON_LINES, ...HOWTO.stand, ...Object.values(STAND_SIGN_LINES), ...HOWTO.headsup, ...HOWTO.hunt,
+  ...HOWTO.stars, ...HOWTO.serpent, ...Object.values(HOWTO.serpentLevel), ...HOWTO.mural, ...HOWTO.corners, ...HOWTO.shark, ...GHOST_HOWTO, ...CREW_HOWTO, ...HOWTO.clash, ...HOWTO.thrones, ...HOWTO.jail, ...HOWTO.mingle, ...Object.values(MINGLE_SIZE_LINES), ...HOWTO.rocket, ...ROCKET_MOON_LINES, ...HOWTO.stand, ...Object.values(STAND_SIGN_LINES), ...HOWTO.headsup, ...HOWTO.hunt, ...HOWTO.huntCompass, ...HOWTO.huntChest,
   ...allLavaLines(),
   ...allRelayLines(),
 ];
