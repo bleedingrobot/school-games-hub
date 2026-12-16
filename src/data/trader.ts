@@ -132,6 +132,8 @@ export interface MoveReply {
   alienTech?: Outcome['alienTech'];
   codex?: string[];
   captured?: true;
+  /** B.6: the ending just picked. */
+  ending?: Outcome['ending'];
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */

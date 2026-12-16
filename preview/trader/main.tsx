@@ -97,6 +97,8 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           <button type="button" onClick={() => { trial.tools.setSystem(SILLY_SYSTEM); h.reload(); }} title="Sunglasses sun, pizza planet, cheese moon, party hat, duck belt and star whales">Pretend I built a silly system</button>
           <button type="button" onClick={() => { trial.tools.invasion(5); trial.tools.setSystem(ALIEN_SYSTEM); h.reload(); }} title="Hive planet, Glim moons, crystal spires, sun defence grid and a captured mothership">Pretend I built an alien system</button>
           <button type="button" onClick={() => { trial.tools.invasion(5); trial.tools.raid(); h.reload(); }} title="Needs a built system: aliens raid it today (Trade screen)">Alien raid on my system</button>
+          <button type="button" onClick={() => { trial.tools.invasion(5); trial.tools.rift(); trial.tools.homeworld(); h.reload(); }} title="At The Far Gate with all three alien tech: face the Hive Queen (Trade screen)">The Hive homeworld</button>
+          <button type="button" onClick={() => { trial.tools.invasion(5); trial.tools.rift(); trial.tools.homeworld(true); h.reload(); }} title="The Queen is beaten: choose Peace or Victory (Trade screen)">Queen beaten (pick the ending)</button>
           <button type="button" onClick={() => { trial.tools.invasion(1); h.reload(); }} title="The alien signal, at Decode fragment 2">Alien signal (Decode)</button>
           <button type="button" onClick={() => { trial.tools.invasion(5); h.reload(); }} title="After Arrival day: red alert">Aliens arrived</button>
           {(['drones', 'abductor', 'mothership', 'mimic', 'crystal'] as const).map((k) => (
