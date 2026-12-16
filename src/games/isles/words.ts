@@ -3,6 +3,8 @@
  * ones the server plays: what a building makes, why a button is greyed out, the collect sum and the island report.
  * Words are kept plain, for a 9-year-old reading on their own.
  */
+import { themeOf } from '../../../shared/isles/engine';
+import { THEME } from '../../../shared/isles/themes';
 import {
   BREEZE_SPEED, BUILD_COINS, COINS, GIFTS, GRAND_ISLE, HOUSE_ROOM, LIGHTHOUSE, WORKSHOP_CRYSTALS, type DecorationId,
   type GiftId, type PlotKind,
@@ -149,7 +151,7 @@ export function actionText(island: Island, action: Action): string {
       return action.place === null ? `Put ${name} on the shelf` : `Move ${name} to place ${action.place + 1}`;
     }
     case 'lighthouse':
-      return `Build stage ${island.lighthouse + 1} of the Sky Lighthouse`;
+      return `Build stage ${island.lighthouse + 1} of the ${THEME[themeOf(island)].landmark}`;
   }
 }
 
@@ -173,7 +175,7 @@ export function newsLine(item: NewsItem): string {
     case 'spots':
       return item.spots >= GRAND_ISLE ? `${item.me ? 'Your' : whose} island is a Grand Isle!` : `${item.me ? 'Your' : whose} island reached ${item.spots} building spots!`;
     case 'lighthouse':
-      return `${who} lit the Sky Lighthouse!`;
+      return `${who} finished an island's landmark!`;
     case 'decoration':
       return `New on ${whose} island: ${decoration(item.id)?.name ?? 'a decoration'}!`;
     case 'race':
@@ -199,10 +201,11 @@ export function goalWords(island: Island): { label: string; next: string } {
     return { label, next: `Next: save ${n(chunk)} coins to anchor the land drifting by. You have ${n(island.coins)}.` };
   }
   const stage = LIGHTHOUSE[island.lighthouse];
-  if (!stage) return { label: 'Sky Lighthouse lit!', next: 'Fill your sky garden with decorations, race and send gifts.' };
-  const label = `Grand Isle! Sky Lighthouse: ${island.lighthouse} of ${LIGHTHOUSE.length} stages`;
+  const theme = THEME[themeOf(island)];
+  if (!stage) return { label: `${theme.landmark} ${theme.doneWord}!`, next: 'Fill your garden with decorations, race, send gifts, or tap My islands to find a new island.' };
+  const label = `Grand Isle! ${theme.landmark}: ${island.lighthouse} of ${LIGHTHOUSE.length} stages`;
   const crystals = wholeCrystals(island);
-  const cost = `Next: Lighthouse stage ${island.lighthouse + 1} costs ${n(stage.coins)} coins and ${n(stage.crystals)} sky crystals.`;
+  const cost = `Next: ${theme.landmark} stage ${island.lighthouse + 1} costs ${n(stage.coins)} coins and ${n(stage.crystals)} sky crystals.`;
   const need = [
     island.coins < stage.coins ? plural(stage.coins - island.coins, 'more coin') : '',
     crystals < stage.crystals ? plural(stage.crystals - crystals, 'more sky crystal') : '',

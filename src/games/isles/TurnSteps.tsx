@@ -6,7 +6,8 @@
  */
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import type { DecorationId } from '../../../shared/isles/config';
-import { decoration, type Action, type Island } from '../../../shared/isles/engine';
+import { decoration, themeOf, type Action, type Island } from '../../../shared/isles/engine';
+import { THEME } from '../../../shared/isles/themes';
 import { buildChoices, upgradeChoice } from './canDo';
 import { Choice } from './Choice';
 import { PlacePicker, Shelf } from './Decorations';
@@ -259,7 +260,7 @@ export function TurnStep(p: StepProps) {
               )}
               {can.lighthouse && (
                 <Choice island={island} action={light} onChoose={p.onChoose} pip="lighthouse" lit={p.lit} kind="button--light">
-                  <span className="si-build__name">Sky Lighthouse stage {island.lighthouse + 1}</span>
+                  <span className="si-build__name">{THEME[themeOf(island)].landmark} stage {island.lighthouse + 1}</span>
                   <span className="si-build__job">{costOf(island, light)}</span>
                 </Choice>
               )}
