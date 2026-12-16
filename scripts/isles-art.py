@@ -215,7 +215,7 @@ for _id, (_who, _wearing) in KEEPERS.items():
 # The expansion islands (docs/plans/isles-expansions/PLAN.md): `<theme>/<picture>`, e.g. `frost/bld-farm-1`. Bases and
 # the garden are painted over today's cut-out pictures (image-to-image), so their clearings stay where the game's spots are.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from isles_themes import THEMES, theme_pictures  # noqa: E402
+from isles_themes import THEMES, TINT, theme_pictures  # noqa: E402
 
 PICTURES.update(theme_pictures(PIECE, SIDE, WIDE, SQUARE))
 
@@ -257,11 +257,16 @@ def call(path: str, body: dict | None = None) -> dict:
         return json.loads(r.read())
 
 
-def upload_on_white(picture: str) -> str:
-    """Today's cut-out picture (src/games/isles/art/<picture>.webp) flattened onto white, sent to ComfyUI; its name there."""
+def upload_on_white(picture: str, theme: str | None = None) -> str:
+    """Today's cut-out picture (src/games/isles/art/<picture>.webp) flattened onto white, sent to ComfyUI; its name there.
+    With a theme, recoloured to that theme's TINT first, so the painting starts from the theme's colours."""
     import io
-    from PIL import Image
+    from PIL import Image, ImageOps
     img = Image.open(ART / f'{picture}.webp').convert('RGBA')
+    if theme in TINT:
+        coloured = ImageOps.colorize(ImageOps.autocontrast(img.convert('L')), *TINT[theme]).convert('RGBA')
+        coloured.putalpha(img.getchannel('A'))
+        img = coloured
     # Padded to the painting's own shape (WIDE), so ComfyUI scales it without cropping or stretching the island.
     h = round(max(img.height * 1.12, img.width * 1.08 * WIDE[1] / WIDE[0]))
     w = round(h * WIDE[0] / WIDE[1])
@@ -269,7 +274,7 @@ def upload_on_white(picture: str) -> str:
     white.paste(img, ((w - img.width) // 2, (h - img.height) // 2), img)
     buf = io.BytesIO()
     white.save(buf, 'PNG')
-    name = f'isles-init-{picture}.png'
+    name = f'isles-init-{theme + "-" if theme else ""}{picture}.png'
     boundary = 'isles-art-boundary'
     body = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\nContent-Type: image/png\r\n\r\n').encode() + buf.getvalue() + \
         f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{boundary}--\r\n'.encode()
@@ -294,9 +299,11 @@ def paint(out: Path, names: list[str], tries: int):
             style = STYLE if short.startswith(('bg-', 'weather-', 'scene-', 'home-')) else PORTRAIT_STYLE if short.startswith('keeper-') else PIECE_STYLE
             image, denoise = None, 1.0
             if init:
-                if init[0] not in uploaded:
-                    uploaded[init[0]] = upload_on_white(init[0])
-                image, denoise = uploaded[init[0]], init[1]
+                theme = name.split('/', 1)[0] if '/' in name else None
+                key = f'{theme}/{init[0]}'
+                if key not in uploaded:
+                    uploaded[key] = upload_on_white(init[0], theme)
+                image, denoise = uploaded[key], init[1]
             job = call('/prompt', {'prompt': graph(style + words + FRIENDLY, seed, size, image, denoise)})['prompt_id']
             for _ in range(300):
                 time.sleep(2)
