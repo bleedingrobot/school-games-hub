@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-17',
     emoji: '💍',
     title: 'Diamond Drop: the Jeweller’s Bench',
-    text: 'Your gems now fill a Gem Pouch. Make 16 pieces of jewellery, polish them with maths and put one on Nugget!',
+    text: 'Make 16 pieces of jewellery from your gems, polish them with maths and dress up Nugget!',
     game: 'diamond',
   },
   {
