@@ -10,9 +10,10 @@ import { laserPower } from './fight';
 import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, wormholes } from './frontier';
 import { GOODS } from './config';
 import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
-import { decodeTarget, invasionReady } from './invasion';
+import { HIVE_PANELS, OCCUPIED_COUNT, decodeTarget, invasionReady, isOccupied, nearFront, occupiedPlanets, warMarket } from './invasion';
 import { ABDUCT_KEEP, ABDUCT_TAKE, DRONE_BOUNTY, FLEE_HIT, MIMIC_TELLS, mimicCards } from './aliens';
 import { emptyQuests } from './quests';
+import { ALIEN_BOUNTIES, ALIEN_HOLD, CONVOY_PAY, RIFT_FUEL, TRANSLATOR_PRICE, alienSellPrice, riftPrices } from './rift';
 import { CHEESE_MOON, VISITOR_MAX, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
 import { NOVA_COUNT, SIEGE_FROM, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { marketFor } from './market';
@@ -263,6 +264,52 @@ describe('the server applying moves', () => {
     expect([called.alien, called.game.pending?.kind === 'alien' && called.game.pending.alien, called.game.invasion?.probe]).toEqual([{ kind: 'mothership' }, 'mothership', undefined]);
     const popped = ok(applyBatch(galaxy, 'a', { ...war, invasion: { ...war.invasion!, probe: { jumps: 2 } } }, [{ type: 'probe' }], { ...DEFAULT_SETTINGS, maths: false }, noMark));
     expect([popped.probe, popped.game.invasion?.probe, popped.game.feats?.probes_destroyed]).toEqual([{ zapped: true }, undefined, 1]);
+
+    // Occupied planets (B.3): six held by the Hive; landing on one shuts its market and starts a panel fight.
+    const held = occupiedPlanets(galaxy);
+    expect(held.length).toBe(OCCUPIED_COUNT);
+    const toHive: Game = { ...war, t: { ...war.t, location: near(held[0]), fuel: 99, jumpsLeft: 9 } };
+    const landed = ok(applyBatch(galaxy, 'h', toHive, [{ type: 'jump', dest: held[0] }], DEFAULT_SETTINGS, noMark)).game;
+    expect([landed.pending?.kind === 'alien' && landed.pending.alien, landed.t.market.every((l) => l.sell === 0 && l.buy === 0)]).toEqual(['hive', true]);
+    const lastPanel: Game = { ...landed, invasion: { ...landed.invasion!, panels: { [String(held[0])]: HIVE_PANELS - 1 } }, pending: { kind: 'alien', alien: 'hive', planet: held[0], left: 1, total: 6, tries: 0 } };
+    const freedNow = ok(applyBatch(galaxy, 'h', lastPanel, [{ type: 'alien' }], { ...DEFAULT_SETTINGS, maths: false }, noMark));
+    expect([freedNow.freed, freedNow.game.invasion?.freed, freedNow.game.feats?.freed, isOccupied(galaxy, freedNow.game.invasion, held[0])]).toEqual([held[0], [held[0]], 1, false]);
+    const nextWeek = 7 * (Math.floor(freedNow.game.t.day / 7) + 1);
+    expect(rollDay(galaxy, freedNow.game, nextWeek, DEFAULT_SETTINGS).invasion?.freed).toEqual([]);
+    const gridded = ok(applyBatch(galaxy, 'h', { ...freedNow.game, t: { ...freedNow.game.t, credits: 5000 } }, [{ type: 'grid' }], DEFAULT_SETTINGS, noMark)).game;
+    expect([gridded.invasion?.grids, gridded.feats?.grids, rollDay(galaxy, gridded, nextWeek, DEFAULT_SETTINGS).invasion?.freed]).toEqual([[held[0]], 1, [held[0]]]);
+    const front = galaxy.planets.find((p) => nearFront(galaxy, war.invasion, p.id));
+    if (front) {
+      const line = marketFor(galaxy, front.id, war.t.day).find((l) => l.good === 6 && l.sell > 0);
+      if (line) expect(warMarket(galaxy, war.invasion, front.id, marketFor(galaxy, front.id, war.t.day))[6].sell).toBe(Math.round(line.sell * 2));
+    }
+
+    // The Rift (B.4): through the gate to Haven-7, a translator, Glim market goods sold back home, the Glim Elder, a convoy.
+    const riftSet = { ...DEFAULT_SETTINGS, maths: false };
+    const richWar: Game = { ...war, t: { ...war.t, credits: 20000, fuel: 99, jumpsLeft: 20 } };
+    expect(applyBatch(galaxy, 'r', { ...richWar, t: { ...richWar.t, location: near(rift) } }, [{ type: 'rift', to: 1 }], riftSet, noMark).ok).toBe(false);
+    const havenGame = ok(applyBatch(galaxy, 'r', richWar, [{ type: 'rift', to: 1 }, { type: 'translator' }], riftSet, noMark)).game;
+    expect([havenGame.invasion?.rift, havenGame.invasion?.translator, havenGame.t.credits, havenGame.t.fuel]).toEqual([1, true, 20000 - TRANSLATOR_PRICE, 99 - RIFT_FUEL]);
+    expect(applyBatch(galaxy, 'r', havenGame, [{ type: 'jump', dest: near(rift) }], riftSet, noMark).ok).toBe(false);
+    const reefGame = ok(applyBatch(galaxy, 'r', havenGame, [{ type: 'rift', to: 3 }, { type: 'alienGoods', good: 0, qty: 4 }], riftSet, noMark)).game;
+    expect([reefGame.invasion?.alienCargo, reefGame.t.credits]).toEqual([[4, 0, 0], havenGame.t.credits - riftPrices(3, reefGame.t.jumpNo)[0] * 4]);
+    expect(applyBatch(galaxy, 'r', reefGame, [{ type: 'alienGoods', good: 0, qty: ALIEN_HOLD }], riftSet, noMark).ok).toBe(false);
+    const glimJoined = ok(applyBatch(galaxy, 'r', reefGame, [{ type: 'rift', to: 0 }, { type: 'glimGift', good: 0 }, { type: 'glimGift', good: 0 }, { type: 'glimGift', good: 0 }], riftSet, noMark));
+    expect([glimJoined.glim, glimJoined.game.invasion?.glim, glimJoined.game.invasion?.alienCargo, glimJoined.game.feats?.glim, glimJoined.game.feats?.rift_planets]).toEqual([true, true, [1, 0, 0], 1, 3]);
+    const backHome = ok(applyBatch(galaxy, 'r', glimJoined.game, [{ type: 'rift', to: -1 }, { type: 'alienGoods', good: 0, qty: -1 }], riftSet, noMark)).game;
+    expect([backHome.invasion?.rift, backHome.invasion?.alienCargo, backHome.t.credits - glimJoined.game.t.credits, backHome.feats?.alien_goods_sold]).toEqual([undefined, [0, 0, 0], alienSellPrice(0, galaxy.planets[rift].tech, true), 1]);
+    const bountyPaid = ok(applyBatch(galaxy, 'r', { ...havenGame, feats: { ...havenGame.feats, drones_zapped: 30 } }, [{ type: 'alienBounty', id: 'b25' }], riftSet, noMark)).game;
+    expect([bountyPaid.t.credits - havenGame.t.credits, bountyPaid.invasion?.claimed]).toEqual([ALIEN_BOUNTIES[0].reward, ['b25']]);
+    expect(applyBatch(galaxy, 'r', bountyPaid, [{ type: 'alienBounty', id: 'b25' }], riftSet, noMark).ok).toBe(false);
+    const convoyJob = ok(applyBatch(galaxy, 'r', havenGame, [{ type: 'convoy' }], riftSet, noMark)).game;
+    const convoyTo = convoyJob.invasion!.convoy!;
+    const escortGame: Game = { ...convoyJob, invasion: { ...convoyJob.invasion! }, t: { ...convoyJob.t, location: near(convoyTo.to), fuel: 99, jumpsLeft: 9 } };
+    delete escortGame.invasion!.rift;
+    const convoyMet = ok(applyBatch(galaxy, 'r', escortGame, [{ type: 'jump', dest: convoyTo.to }], riftSet, noMark)).game;
+    expect([convoyMet.pending?.kind === 'alien' && convoyMet.pending.alien, convoyMet.invasion?.convoy]).toEqual(['convoy', undefined]);
+    const convoyLast: Game = { ...convoyMet, pending: { kind: 'alien', alien: 'convoy', left: 1, total: 6, ships: 3, tries: 0 } };
+    const convoySafe = ok(applyBatch(galaxy, 'r', convoyLast, [{ type: 'alien' }], riftSet, noMark));
+    expect([convoySafe.convoy, convoySafe.game.feats?.convoys]).toEqual([{ ships: 3, credits: 3 * CONVOY_PAY }, 1]);
   });
 });
 

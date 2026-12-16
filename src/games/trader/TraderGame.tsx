@@ -14,7 +14,9 @@ import { EventsStrip } from './Events';
 import { GiftsBox } from './Gifts';
 import { ArrivalScene, InvasionStrip, invaded } from './Invasion';
 import { AlienPanel } from './Aliens';
-import { DECODE_STEPS, decodeTarget, decoded } from '../../../shared/trader/invasion';
+import { DECODE_STEPS, HIVE_PANELS, decodeTarget, decoded, inRift, isOccupied, occupiedPlanets } from '../../../shared/trader/invasion';
+import { RIFT_PLANETS } from '../../../shared/trader/rift';
+import { RiftGalaxyCard, RiftPanel } from './Rift';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
 import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
@@ -320,7 +322,9 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       const v = r.value;
       const petName = (id?: string) => PETS.find((p) => p.id === id);
       if (v.invasion?.arrival) setArrival(true);
-      if (v.alien?.kind === 'probe') {
+      if (v.glim) {
+        setCheer('🫧 A Glim called Pibbli has joined your crew! Alien goods now sell for 10% more.');
+      } else if (v.alien?.kind === 'probe') {
         setCheer('📡 A Watcher probe has started following your ship! Zap it on the Trade screen within 3 jumps, or it calls a mothership.');
       } else if (v.invasion?.signal) {
         setCheer('📡 Your ship picked up a crackly signal from beyond the stars! Dr Ione Quill wants to decode it (see the Trade screen).');
@@ -924,7 +928,12 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       const lost = a.lost && a.lost.qty > 0 ? `The saucer took ${a.lost.qty} ${GOODS[a.lost.good]}.` : 'It got nothing.';
       if (a.kind === 'mimic') setPhase({ k: 'after', title: a.caught ? 'You caught a Mimic! 👽' : 'The Mimic fooled you!', lines: [a.caught ? `It turns purple and wobbles off. The real trader gives you ${cr(a.credits ?? 0)} for spotting it.` : `It grabbed ${cr(a.credits ?? 0)} and zoomed away. Look for the odd thing next time.`] });
       else if (a.kind === 'abductor') setPhase({ k: 'after', title: a.won ? 'Pod saved! 🛸' : 'The Abductor got away', lines: [a.won ? `You broke free of the beam. Star navy pays ${cr(a.credits ?? 0)} for the saucer's flight data.` : lost] });
-      else setPhase({ k: 'after', title: a.won ? (a.kind === 'mothership' ? 'Mothership driven off! 👾🎉' : 'Swarm zapped! 👾🎉') : 'The aliens flew off', lines: [a.won ? `Every drone is zapped. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scorched, but it is safe.'] });
+      else if (a.kind === 'convoy') setPhase({ k: 'after', title: a.won ? 'Refugees safe! 🚢🎉' : 'The convoy was scattered', lines: [a.won ? `${(reply as MoveReply | null)?.convoy?.ships ?? 0} refugee ships reached safety. They pay you ${cr(a.credits ?? 0)} and thank you on the news.` : 'No ships made it this time. Take another convoy from Haven-7.'] });
+      else if (a.kind === 'hive' && a.won) {
+        const v = reply as MoveReply | null;
+        const at = v?.game.t.location ?? 0;
+        setPhase({ k: 'after', title: v?.freed !== undefined ? `${galaxy?.planets[at].name ?? 'The planet'} is free! 🎉` : 'Shield panel broken! 💔', lines: v?.freed !== undefined ? [`The last panel fell and the Hive fled. Its people thank you with ${cr(a.credits ?? 0)}.`, 'Its market opens on your next visit. Build a defence grid here so the Hive can never take it back.'] : [`Bounty: ${cr(a.credits ?? 0)}. ${HIVE_PANELS - (v?.game.invasion?.panels?.[String(at)] ?? 0)} panels to go: come back another time for the next one.`] });
+      } else setPhase({ k: 'after', title: a.won ? (a.kind === 'mothership' ? 'Mothership driven off! 👾🎉' : 'Swarm zapped! 👾🎉') : 'The aliens flew off', lines: [a.won ? `Every drone is zapped. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scorched, but it is safe.'] });
     } else if (a) setNote(a.right ? (a.kind === 'abductor' ? `🛸 Thrusters! ${a.left} more to break free.` : `👾 Zap! ${a.left} left.`) : a.kind === 'abductor' ? '🛸 The beam pulls harder!' : '👾 Ouch! They stung the hull.');
     setBusy(false);
     lock.current = false;
@@ -1130,6 +1139,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const questBook = questStory ? questStoryPart(questStory.id, questStory.part) : null;
   useTraderKeys(root, !asking && !picking && !problem && !storyOpen);
   const tabs: [Tab, string][] = [['trade', 'Trade'], ['ship', 'Ship'], ['bank', 'Bank'], ['map', 'Star chart'], ['quests', openQuest ? '⭐ Quests' : 'Quests'], ['bounties', '🏴‍☠️ Bounties'], ...(forgeOn ? [['forge', '🌟 Forge'], ['gallery', '🌌 Gallery']] as [Tab, string][] : [])];
+  const riftHere = game?.invasion?.rift !== undefined ? RIFT_PLANETS[game.invasion.rift] : null;
   const label = here && t && galaxy ? `${here.name}, a ${GOVERNMENTS[here.government].name.toLowerCase()} world. Your ${SHIPS[t.ship].name} is in orbit.` : 'Star Trader';
 
   return (
@@ -1159,7 +1169,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         />
       ) : (
         <>
-          <Hud goal={forgeOn ? goalOf(design, t.credits, t.moon) : null} t={t} holdAfter={tab === 'trade' && marketAfter ? usedHolds(marketAfter) : null} jumpsPerDay={loaded.settings.jumpsPerDay} unlimited={loaded.settings.unlimited === true} planet={`${here.name} ${coordText(here)}`} government={GOVERNMENTS[here.government].name} onExit={onExit} help={helpButton} helpOpen={helpOpen} onHelp={() => (helpOpen ? closeHelp() : setHelpOpen(true))} captain={game?.captain} onCaptain={phase.k === 'planet' && !pending ? () => setPicking(true) : undefined} rank={game ? rankOf(game) : 0} pet={game?.pet} />
+          <Hud goal={forgeOn ? goalOf(design, t.credits, t.moon) : null} t={t} holdAfter={tab === 'trade' && marketAfter ? usedHolds(marketAfter) : null} jumpsPerDay={loaded.settings.jumpsPerDay} unlimited={loaded.settings.unlimited === true} planet={riftHere ? `${riftHere.emoji} ${riftHere.name}` : `${here.name} ${coordText(here)}`} government={riftHere ? 'In the Rift' : GOVERNMENTS[here.government].name} onExit={onExit} help={helpButton} helpOpen={helpOpen} onHelp={() => (helpOpen ? closeHelp() : setHelpOpen(true))} captain={game?.captain} onCaptain={phase.k === 'planet' && !pending ? () => setPicking(true) : undefined} rank={game ? rankOf(game) : 0} pet={game?.pet} />
           {phase.k === 'planet' && !pending && tab === 'trade' && (
             // On a wide screen the hold sits over the planet, on the right (the market's own copy is hidden by CSS).
             <div className="st-holdside">
@@ -1176,7 +1186,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                     </button>
                   ))}
                 </div>
-                {tipCard ?? (step && !flight && bolt && <CoachBar step={step} onShow={showMe} />)}
+                {tipCard ?? (step && !flight && bolt && !riftHere && <CoachBar step={step} onShow={showMe} />)}
                 <div className="st-focus" ref={heading} tabIndex={-1} aria-label={`${tabs.find((x) => x[0] === tab)?.[1]} screen`} />
                 {tab === 'trade' && openQuest && questHere.steps.length > 0 && <QuestLanding quest={openQuest} steps={questHere.steps} busy={panelBusy} onDo={() => void questMove(questHere.actions)} />}
                 {tab === 'trade' && openQuest && questWaiting.length > 0 && <QuestWaiting quest={openQuest} items={questWaiting} onNext={questMap?.stop && questMap.stop.planet !== t.location ? () => showOnMap(questMap.stop!.planet) : undefined} />}
@@ -1185,8 +1195,9 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
                 {tab === 'trade' && <EventsStrip galaxy={galaxy} game={game} onShowMap={showOnMap} />}
-                {tab === 'trade' && <InvasionStrip galaxy={galaxy} invasion={game.invasion} onShowMap={showOnMap} busy={panelBusy} onZapProbe={() => void zapProbe()} />}
-                {tab === 'trade' && <GiftsBox api={api} game={game} busy={panelBusy} onAct={act} />}
+                {tab === 'trade' && <InvasionStrip galaxy={galaxy} invasion={game.invasion} here={t.location} credits={t.credits} onShowMap={showOnMap} busy={panelBusy} onZapProbe={() => void zapProbe()} onGrid={() => act({ type: 'grid' }, '🛡️ Your defence grid is up! The Hive can never take this planet back.')} />}
+                {tab === 'trade' && !inRift(game.invasion) && <RiftGalaxyCard galaxy={galaxy} inv={game.invasion} t={t} busy={panelBusy} onAct={act} />}
+                {tab === 'trade' && !inRift(game.invasion) && <GiftsBox api={api} game={game} busy={panelBusy} onAct={act} />}
                 {tab === 'trade' && game.visitors ? (
                   <p className="st-note st-visitors">🔭 {game.visitors.people} tourists visited your star system this morning and paid {game.visitors.credits.toLocaleString('en-NZ')} credits to see it.</p>
                 ) : null}
@@ -1210,6 +1221,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 )}
                 {tab === 'trade' && coveShown && coveOpen(game) && t.location === covePlanet(galaxy) ? (
                   <TradePanel galaxy={galaxy} t={{ ...t, market: coveMarket(galaxy, t.day, game.cove?.day === t.day ? game.cove.bought : []) }} busy={panelBusy} level="off" onTrade={coveTrade} />
+                ) : tab === 'trade' && inRift(game.invasion) ? (
+                  <RiftPanel inv={game.invasion!} t={t} drones={featOf(game, 'drones_zapped')} busy={panelBusy} onAct={act} />
                 ) : tab === 'trade' && <TradePanel galaxy={galaxy} t={t} busy={panelBusy} news={news} pushes={pushes} want={marketWant} level={level} quest={questCargoNames(galaxy, game.quests, t)} onTrade={doTrade} onPlan={setMarketPlan} onShowMap={showOnMap} />}
                 {tab === 'ship' && <ShipPanel galaxy={galaxy} t={t} busy={panelBusy} suggest={suggest} askFirst={level === 'some'} forge={forgeOn} onForge={() => setTab('forge')} onAct={act} onMoon={() => void buyMoon()} captain={game?.captain} onCaptain={() => setPicking(true)} />}
                 {tab === 'ship' && <section className="st-panel"><CrewSection galaxy={galaxy} game={game} busy={panelBusy} onAct={act} /></section>}
@@ -1227,7 +1240,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                     bolt={bolt && loanNotNeeded(t, trips) ? "You can already fill your hold with the best buy here. You don't need a loan right now." : null}
                   />
                 )}
-                {tab === 'map' && <MapPanel galaxy={galaxy} t={t} busy={panelBusy} focus={mapFocus} news={news} pushes={pushes} guide={showFlight ? flight?.guide ?? null : null} level={level} unlimited={settings.unlimited} quest={questMap} onAim={setAimed} onJump={(d) => void jump(d)} onRefuel={(units) => act({ type: 'refuel', units }, 'Fuel bought.')} frontier={rankOf(game) >= A3_RANK || coveOpen(game) ? { visited: game.visited ?? [], cove: coveOpen(game) ? covePlanet(galaxy) : null, signal: game.invasion && !decoded(game.invasion) ? decodeTarget(galaxy, game.invasion.step) : null } : null} />}
+                {tab === 'map' && <MapPanel galaxy={galaxy} t={t} busy={panelBusy} focus={mapFocus} news={news} pushes={pushes} guide={showFlight ? flight?.guide ?? null : null} level={level} unlimited={settings.unlimited} quest={questMap} onAim={setAimed} onJump={(d) => void jump(d)} onRefuel={(units) => act({ type: 'refuel', units }, 'Fuel bought.')} frontier={rankOf(game) >= A3_RANK || coveOpen(game) ? { visited: game.visited ?? [], cove: coveOpen(game) ? covePlanet(galaxy) : null, signal: game.invasion && !decoded(game.invasion) ? decodeTarget(galaxy, game.invasion.step) : null, occupied: occupiedPlanets(galaxy).filter((p) => isOccupied(galaxy, game.invasion, p)), grids: game.invasion?.grids ?? [] } : null} />}
                 {arrival && <ArrivalScene onClose={() => setArrival(false)} />}
                 {cheer && (
                   <p className="st-note st-note--float st-cheer" role="status">
@@ -1262,7 +1275,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
             {phase.k === 'planet' && (pending?.kind === 'patrol' || (pending?.kind === 'fight' && pending.fight.round === 0 && !pending.fight.gentle && pending.quest === undefined && !pending.fight.boss)) && (t.specials ?? []).includes('cloak') && t.cloakDay !== t.day && (
               <div className="st-wormcard"><span>🫥 Your Cloaking device is charged. Slip past unseen? (Once a day.)</span><button type="button" className="st-btn st-btn--small" disabled={panelBusy} onClick={() => act({ type: 'cloak' }, '🫥 You slipped past unseen!')}>Cloak!</button></div>
             )}
-            {phase.k === 'planet' && pending?.kind === 'alien' && <AlienPanel alien={pending} busy={panelBusy} onAnswer={() => void alien({})} onFlee={() => void alien({ flee: true })} onPick={(n) => void alien({ pick: n })} />}
+            {phase.k === 'planet' && pending?.kind === 'alien' && <AlienPanel alien={pending} busy={panelBusy} hive={pending.alien === 'hive' && pending.planet !== undefined ? { name: galaxy.planets[pending.planet].name, panels: game.invasion?.panels?.[String(pending.planet)] ?? 0 } : undefined} onAnswer={() => void alien({})} onFlee={() => void alien({ flee: true })} onPick={(n) => void alien({ pick: n })} />}
             {phase.k === 'planet' && pending?.kind === 'kraken' && <KrakenPanel left={pending.left} tries={pending.tries} busy={panelBusy} onPry={() => void kraken(false)} onLetGo={() => void kraken(true)} />}
             {phase.k === 'planet' && pending?.kind === 'patrol' && <PatrolPanel banned={pending.banned} t={t} busy={panelBusy} maths={settings.maths} onRun={() => void patrol(true)} onPay={() => void patrol(false)} />}
             {phase.k === 'planet' && pending?.kind === 'deal' && <DealPanel key={`${t.jumpNo}`} offer={pending.offer} here={t} busy={panelBusy} level={level} hideVerdict={coach.deals >= 3 || level === 'some'} onAccept={() => void deal(true)} onDecline={() => void deal(false)} />}

@@ -5,13 +5,13 @@
  * It is decoration only: it never blocks a tap and is over in about two seconds.
  */
 import type { CSSProperties } from 'react';
-import { speciesOf } from '../../../shared/monsters/monsterBook';
+import { isAlien, speciesOf } from '../../../shared/monsters/monsterBook';
 import type { Monster } from '../../../shared/monsters/rules';
 import type { GameSound } from '../sounds';
 
 export interface Arrival {
   /** The colour set: rare is purple, ultra gold, shiny a rainbow (and shiny + rare or ultra is a gold rainbow). */
-  tone: 'rare' | 'ultra' | 'shiny' | 'shiny-max';
+  tone: 'rare' | 'ultra' | 'shiny' | 'shiny-max' | 'glitch';
   /** How big a fuss: 1 rare, 2 ultra or shiny, 3 shiny and rare or ultra. */
   level: 1 | 2 | 3;
   banner: string;
@@ -24,7 +24,12 @@ export interface Arrival {
 
 /** The fuss for a monster, or null for a plain common or uncommon one. */
 export function arrivalOf(monster: Pick<Monster, 'species' | 'shiny'>): Arrival | null {
-  const { rarity } = speciesOf(monster.species);
+  const sp = speciesOf(monster.species);
+  const { rarity } = sp;
+  // An alien shiny is a glitch shiny: its own glitchy banner, always the biggest fuss (alien world plan, idea 18).
+  if (monster.shiny && isAlien(sp)) {
+    return { tone: 'glitch', level: 3, banner: 'GL!TCH SHINY!', sub: rarity === 'rare' || rarity === 'ultra' ? 'and RARE!' : undefined, stars: '▚ ▞ ▚', sound: 'shiny-max', ms: 2600 };
+  }
   const special = rarity === 'rare' || rarity === 'ultra';
   const stars = rarity === 'ultra' ? '★★★' : rarity === 'rare' ? '★★' : '';
   if (monster.shiny && special) {

@@ -3,11 +3,11 @@
  * invasion news once the aliens are here, and the Arrival day scene. All per pupil.
  */
 import type { Galaxy } from '../../../shared/trader/galaxy';
-import { DECODE_STEPS, SCIENTIST, arrived, decodeTarget, decoded, type Invasion } from '../../../shared/trader/invasion';
+import { DECODE_STEPS, GRID_PRICE, OCCUPIED_COUNT, SCIENTIST, arrived, decodeTarget, decoded, isOccupied, occupiedPlanets, type Invasion } from '../../../shared/trader/invasion';
 import { invasionArt } from './art/paint';
 
 /** The Decode card (before Arrival day) or the red alert bar and the news (after). Nothing before the signal. */
-export function InvasionStrip({ galaxy, invasion, onShowMap, busy = false, onZapProbe }: { galaxy: Galaxy; invasion: Invasion | undefined; onShowMap: (planet: number) => void; busy?: boolean; onZapProbe?: () => void }) {
+export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, busy = false, onZapProbe, onGrid }: { galaxy: Galaxy; invasion: Invasion | undefined; here?: number; credits?: number; onShowMap: (planet: number) => void; busy?: boolean; onZapProbe?: () => void; onGrid?: () => void }) {
   if (!invasion) return null;
   const news = [...(invasion.news ?? [])].reverse().slice(0, 3);
   if (!decoded(invasion)) {
@@ -37,6 +37,15 @@ export function InvasionStrip({ galaxy, invasion, onShowMap, busy = false, onZap
         <p className="st-invasion__probe">
           📡 A Watcher probe is following you! Destroy it within {invasion.probe.jumps} {invasion.probe.jumps === 1 ? 'jump' : 'jumps'} or it calls a mothership.{' '}
           {onZapProbe && <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy} onClick={onZapProbe}>Zap the probe!</button>}
+        </p>
+      )}
+      <p className="st-invasion__war">
+        👾 The Hive holds {occupiedPlanets(galaxy).filter((p) => isOccupied(galaxy, invasion, p)).length} of {OCCUPIED_COUNT} planets (shown 👾 on the chart). Land on one to fight for it. Planets near them pay double for Food, Medicine and Machines.
+      </p>
+      {here !== undefined && (invasion.freed ?? []).includes(here) && !(invasion.grids ?? []).includes(here) && onGrid && (
+        <p className="st-invasion__probe">
+          🛡️ You freed {galaxy.planets[here].name}. A defence grid stops the Hive taking it back.{' '}
+          <button type="button" className="st-btn st-btn--small" disabled={busy || credits < GRID_PRICE} onClick={onGrid}>Build a grid ({GRID_PRICE.toLocaleString('en-NZ')} cr)</button>
         </p>
       )}
       <ul className="st-invasion__list">

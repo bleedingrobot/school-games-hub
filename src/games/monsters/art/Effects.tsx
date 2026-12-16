@@ -90,6 +90,36 @@ function pieces(type: TypeId, size: 1 | 2 | 3, c: Palette): ReactNode {
           ))}
         </>
       );
+    // Alien types (alien world plan): borrow the Earth effects' moves with their own shapes and colours.
+    case 'goo':
+    case 'spore':
+      return items.map((i) => (
+        <g key={i} className="fx-swirl" style={vars({ '--a': `${(i / n) * 360}deg`, '--r': `${30 + rand(i, 1) * 20}px`, '--t': `${rand(i, 2) * 0.25}s` })}>
+          <circle cx="0" cy="0" r={4 + size * 2 + rand(i, 3) * 3} fill={i % 2 ? c.main : c.accent} stroke={c.dark} strokeWidth="1.5" />
+        </g>
+      ));
+    case 'plasma':
+      return (
+        <>
+          <circle className="fx-glow" cx="60" cy="64" r={26 + size * 8} fill={c.main} opacity="0.5" />
+          {items.slice(0, size * 2 + 1).map((i) => (
+            <g key={i} className="fx-bolt" style={vars({ '--t': `${rand(i, 15) * 0.4}s` })}>
+              <Bolt x={30 + rand(i, 16) * 60} y={20 + rand(i, 17) * 44} s={0.8 + size * 0.25} rot={(rand(i, 18) - 0.5) * 50} fill={c.accent} stroke={OUTLINE} />
+            </g>
+          ))}
+        </>
+      );
+    case 'gravity':
+    case 'void':
+      return (
+        <>
+          <circle className="fx-glow" cx="60" cy="64" r={20 + size * 8} fill={c.dark} opacity="0.45" />
+          {Array.from({ length: size + 1 }, (_, i) => (
+            <circle key={i} className={`fx-ring${i ? ' fx-ring--late' : ''}`} cx="60" cy="64" r={18 + i * 8} fill="none" stroke={i % 2 ? c.accent : c.main} strokeWidth="4" />
+          ))}
+        </>
+      );
+    case 'crystal':
     case 'stone':
       return items.map((i) => (
         <g key={i} className="fx-rock" style={vars({ '--t': `${rand(i, 19) * 0.45}s`, '--spin': `${(rand(i, 20) - 0.5) * 240}deg` })}>

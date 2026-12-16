@@ -8,7 +8,7 @@ import { EGG_LABEL, HATCH_SPOTS, isReady } from './eggs';
 import { canWake, GIANTS, isAwake } from './giants';
 import { canStart, FINALE_NEEDS, jobsFor, questById, QUESTS, stepHint } from './quests';
 import type { QuestSave, Task } from './types';
-import type { TypeId } from '../types';
+import type { EarthTypeId } from '../types';
 import { AREAS } from '../world/areas';
 
 export interface NextStep {
@@ -59,9 +59,9 @@ export function nextStep(q: QuestSave, ctx: NextContext): NextStep {
       return { text: `Hatch ${missing.length === 1 ? 'one more egg' : `${missing.length} more kinds of egg`} for the Teacher in Harbour Town.` };
     }
     if (task.do === 'bring') {
-      const have = q.bits[task.type as TypeId] ?? 0;
+      const have = q.bits[task.type as EarthTypeId] ?? 0;
       const need = task.count ?? 1;
-      if (have < need) return { text: `Collect ${need - have} more ${BIT_NAME[task.type as TypeId][need - have === 1 ? 0 : 1]} for ${quest.title.toLowerCase()} (wild monsters drop them).` };
+      if (have < need) return { text: `Collect ${need - have} more ${BIT_NAME[task.type as EarthTypeId][need - have === 1 ? 0 : 1]} for ${quest.title.toLowerCase()} (wild monsters drop them).` };
     }
     return { text: fill(task, (task.count ?? 1) - st.n), target: task.person ? { person: task.person, map: mapOfPerson(task.person) } : task.map ? { map: task.map, spot: task.spot } : undefined };
   }

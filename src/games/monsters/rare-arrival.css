@@ -5,6 +5,7 @@
 .rr--shiny,
 .rr--shiny-max { --c1: #a5f3fc; --c2: #f472b6; --edge: #1e1b4b; --flash: #ffffff; --fill: linear-gradient(90deg, #f472b6, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6); }
 .rr--shiny-max { --c1: #fde68a; --edge: #451a03; }
+.rr--glitch { --c1: #a3e635; --c2: #22d3ee; --edge: #0f172a; --flash: #f0fdfa; --fill: linear-gradient(90deg, #22d3ee, #f472b6, #a3e635, #22d3ee); }
 .rr--l1 { --dur: 1.8s; }
 .rr--l2 { --dur: 2.2s; }
 .rr--l3 { --dur: 2.6s; }
@@ -168,3 +169,11 @@
   .rr--shiny .rr-banner__word, .rr--shiny-max .rr-banner__word { animation: none; }
 }
 @keyframes rr-fade { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Glitch shinies (alien world): a jumpy, colour-split banner. */
+.rr--glitch .rr-banner__word { color: #f0fdfa; text-shadow: 3px 0 #f472b6, -3px 0 #22d3ee; }
+.rr--glitch .rr-flash { background: linear-gradient(90deg, #22d3ee55, #f472b655, #a3e63555); }
+@media (prefers-reduced-motion: no-preference) {
+  .rr--glitch .rr-banner { animation: rr-glitch-jump 0.5s steps(2) 4; }
+}
+@keyframes rr-glitch-jump { 0% { translate: 3px 0; } 50% { translate: -3px 1px; } 100% { translate: 0 0; } }

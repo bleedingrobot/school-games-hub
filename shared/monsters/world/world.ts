@@ -4,7 +4,7 @@
  */
 import { healTeam, type Bag, type BattleSetup } from '../engine';
 import { speciesOf } from '../monsterBook';
-import { makeMonster, type Monster } from '../rules';
+import { makeMonster, TUNING, type Monster } from '../rules';
 import { Dice } from './rng';
 import { findSighting, nextGrassSteps, wildFor, type Sighting } from './encounters';
 import { addToBag, describeLoot, LOOT } from './rewards';
@@ -13,6 +13,7 @@ import { areaHints, battleEvents, finishGiant, giantTalk, giveOwedEggs, keysOf, 
 import { puzzleById } from '../quests/puzzles';
 import { giantFoe, type Giant } from '../quests/giants';
 import { gateAt, isBlocked, thingAt, warpAt } from './walking';
+import { capFor, LANDED_FLAG, LAUNCH, ROCKET_FLAG, worldChecklist, type LaunchTo } from './planet';
 
 export type Maps = Readonly<Record<string, GameMap>>;
 
@@ -181,6 +182,21 @@ export interface InteractOutcome {
   giant?: Giant;
   /** What the screen should make a sound for. */
   cue?: 'heal' | 'chest';
+  /** The rocket is ready: show the blast-off, then `launchTo` this world. */
+  launch?: LaunchTo;
+}
+
+/**
+ * Flies the rocket: you arrive by the rocket pad on the other world. The first landing on Planet Numora sets the
+ * "landed" flag (the level cap goes up to 70 from then on) and counts as a visit.
+ */
+export function launchTo(state: WorldState, to: LaunchTo, opts: WorldOptions): { state: WorldState; lines: string[] } {
+  const { map, spot } = LAUNCH[to];
+  const s = spotOf(opts, map, spot);
+  let next = placeAt(state, map, s.x, s.y, 'down');
+  const q = questOf(next);
+  if (to === 'numora' && !q.flags.includes(LANDED_FLAG)) next = { ...next, quest: { ...q, flags: [...q.flags, LANDED_FLAG] } };
+  return recordEvent(next, { kind: 'visit', map, spot: 'enter' }, opts);
 }
 
 /** The tile you face. */
@@ -204,6 +220,7 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
     if (gate && isBlocked(map, x, y, keysOf(state))) return { state, talk: { pages: gatePages(gate) } };
     return { state };
   }
+  if (thing.needs && !keysOf(state).includes(thing.needs)) return { state, thing, talk: { pages: thing.locked ?? [] } };
   const speaker = thing.kind === 'person' || thing.kind === 'trainer' || thing.kind === 'nurse' ? thing.name : undefined;
   const say = (pages: string[]) => ({ speaker, pages: pages.map((p) => fill(p, state)) });
   if (thing.kind === 'nurse') {
@@ -245,6 +262,20 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
     const g = giantTalk(state, thing);
     return { state: g.state, thing, talk: { pages: g.pages }, ...(g.giant ? { giant: g.giant } : {}) };
   }
+  if (thing.kind === 'rocket' || thing.kind === 'star') {
+    const q = questTalk(state, thing, opts);
+    const built = questOf(q?.state ?? state).flags.includes(ROCKET_FLAG);
+    if (thing.kind === 'rocket' && built) {
+      const to: LaunchTo = map.id === LAUNCH.numora.map ? 'earth' : 'numora';
+      const where = to === 'earth' ? 'home to Earth' : 'to Planet Numora';
+      return { state: q?.state ?? state, thing, talk: { pages: [...(q?.pages ?? []), `The rocket is fuelled and ready. Blast off ${where}!`] }, launch: to };
+    }
+    if (q) return { state: q.state, thing, talk: { pages: thing.kind === 'rocket' && !questOf(state).quests.rocket ? [ROCKET_START, ...q.pages] : q.pages } };
+    if (thing.kind === 'rocket' && !built) {
+      const left = worldChecklist(state).filter((c) => !c.done).map((c) => c.label);
+      return { state, thing, talk: { pages: [...thing.pages, `Finish the whole world first. Still to do: ${left.join('; ')}.`] } };
+    }
+  }
   if (thing.kind === 'person') {
     const q = questTalk(state, thing, opts);
     if (q) return { state: q.state, thing, talk: { speaker, pages: q.pages } };
@@ -252,12 +283,18 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
   return { state, thing, talk: say(thing.pages) };
 }
 
+/** What the rocket pad says as the Build the rocket quest starts. */
+const ROCKET_START = 'Did you hear that big THUD? A falling star crashed onto Shell Beach! Someone up there needs help. Time to build a rocket!';
+
 /** What a trainer says once today's battles are used up. */
 export const RESTING_TALK = 'Your monsters have battled lots today! Come back tomorrow and we can battle then.';
 
+/** The level cap rides on a battle only once it is above the Earth cap of 50 (so older battles stay the same). */
+const capOf = (state: WorldState): { cap?: number } => (capFor(state) > TUNING.earthCap ? { cap: capFor(state) } : {});
+
 /** The battle a wild trigger starts. */
 export function wildBattle(state: WorldState, trigger: Extract<Trigger, { kind: 'wild' }>): BattleSetup {
-  return { kind: 'wild', area: trigger.area, far: trigger.far, team: state.team, box: state.box, bag: state.bag, foes: [trigger.foe], faintedShare: true };
+  return { kind: 'wild', area: trigger.area, far: trigger.far, team: state.team, box: state.box, bag: state.bag, foes: [trigger.foe], faintedShare: true, ...capOf(state) };
 }
 
 /** The battle a trainer starts: the far half of the area, so the harder questions. */
@@ -272,13 +309,14 @@ export function trainerBattle(state: WorldState, opts: WorldOptions, trainer: Th
     bag: state.bag,
     foes: (trainer.team ?? []).map((m) => makeMonster(m.species, m.level)),
     faintedShare: true,
+    ...capOf(state),
   };
 }
 
 /** A woken giant: a wild battle (so it can be caught) with the giant, using the harder questions of its area. */
 export function giantBattle(state: WorldState, opts: WorldOptions, giant: Giant): BattleSetup {
   const map = mapOf(opts, state);
-  return { kind: 'wild', area: Math.max(map.area, 1), far: true, team: state.team, box: state.box, bag: state.bag, foes: [giantFoe(giant)], faintedShare: true };
+  return { kind: 'wild', area: Math.max(map.area, 1), far: true, team: state.team, box: state.box, bag: state.bag, foes: [giantFoe(giant)], faintedShare: true, ...capOf(state) };
 }
 
 export interface FinishedBattle {

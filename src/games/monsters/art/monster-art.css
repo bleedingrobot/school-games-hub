@@ -243,9 +243,37 @@ img.mon-art__pic {
   100% { transform: translateY(-34px) scale(1); opacity: 0; }
 }
 
+/* Glitch shinies: an alien shiny flickers like a glitchy screen and leaves a little trail of pixels (alien world plan, idea 18). */
+.mon-art--glitch { position: relative; animation: mon-glitch 2.4s steps(1) infinite; }
+.mon-art--glitch::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  bottom: 18%;
+  width: 6px;
+  height: 6px;
+  background: #22d3ee;
+  box-shadow: 10px -6px 0 #f472b6, -8px -14px 0 #a3e635, 18px -20px 0 #fff, -14px 4px 0 #c084fc;
+  opacity: 0.85;
+  pointer-events: none;
+  animation: mon-glitch-trail 1.2s steps(2) infinite;
+}
+@keyframes mon-glitch {
+  0%, 86%, 100% { filter: none; }
+  88% { filter: hue-rotate(90deg) saturate(1.6); translate: 2px 0; }
+  90% { filter: invert(0.15) hue-rotate(-60deg); translate: -2px 0; }
+  92% { filter: none; translate: 0 0; }
+}
+@keyframes mon-glitch-trail {
+  0% { transform: translate(0, 0); opacity: 0.85; }
+  50% { transform: translate(-4px, 3px); opacity: 0.4; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mon-art__pic,
-  .mon-sparkle {
+  .mon-sparkle,
+  .mon-art--glitch,
+  .mon-art--glitch::after {
     animation: none !important;
   }
   .mon-art--faint .mon-art__pic {

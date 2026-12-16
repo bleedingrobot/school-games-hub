@@ -13,7 +13,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import { speciesOf } from '../../../../shared/monsters/monsterBook';
-import type { TypeId } from '../../../../shared/monsters/types';
+import { isAlienType, type EarthTypeId } from '../../../../shared/monsters/types';
+import { alienDrawing } from './aliens';
 import {
   Bolt, Cheeks, Crystal, Eyes, Flame, Leaf, Mouth, OUTLINE, PALETTES, SHINY_PALETTES, Shadow, Sparkle, Spike,
   type Palette,
@@ -31,7 +32,7 @@ const belly = (c: Palette) => ({ fill: c.light, opacity: 0.9 });
 export const STAGE_SCALE = [0.82, 0.93, 1] as const;
 
 /** The drawing a rare or ultra rare monster borrows until it has its own: a family of the same type. */
-const STAND_IN: Record<TypeId, string> = { leaf: 'placepetal', water: 'carrycrab', fire: 'squaremander', ice: 'remaindeer', spark: 'denomibolt', stone: 'centipebble' };
+const STAND_IN: Record<EarthTypeId, string> = { leaf: 'placepetal', water: 'carrycrab', fire: 'squaremander', ice: 'remaindeer', spark: 'denomibolt', stone: 'centipebble' };
 
 const DRAWINGS: Record<string, Draw> = {
   // ---- Leaf ----
@@ -398,7 +399,7 @@ export function MonsterArt({ species, shiny, size, state = 'idle', flip, still, 
   const painted = pic && pic !== broken;
   return (
     <span
-      className={`mon-art mon-art--${state}${still ? ' mon-art--still' : ''}${nameless ? ' mon-art--nameless' : ''}${className ? ` ${className}` : ''}`}
+      className={`mon-art mon-art--${state}${still ? ' mon-art--still' : ''}${shiny && isAlienType(sp.type) ? ' mon-art--glitch' : ''}${nameless ? ' mon-art--nameless' : ''}${className ? ` ${className}` : ''}`}
       data-species={species}
       style={size ? { width: size, height: size } : undefined}
     >
@@ -425,7 +426,8 @@ function Drawing({ species, shiny, flip, label, nameless }: { species: string; s
   // Rare and ultra rare monsters have no drawing of their own yet (Q.3 paints them): they borrow a grown
   // drawing of a family of their type, and the label still gives their own name.
   const own = DRAWINGS[sp.family] as Draw | undefined;
-  const draw = own ?? DRAWINGS[STAND_IN[sp.type]];
+  const alien = alienDrawing(sp.family, sp.stage, sp.final);
+  const draw: Draw = own ?? (alien ? (_s, pal) => alien(pal) : DRAWINGS[STAND_IN[sp.type as EarthTypeId]]);
   const drawStage = own ? sp.stage : sp.final ? 3 : 2;
   const c = (shiny ? SHINY_PALETTES : PALETTES)[sp.type];
   const scale = STAGE_SCALE[sp.stage - 1];

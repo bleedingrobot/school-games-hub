@@ -5,10 +5,10 @@
  */
 import type { Bag } from '../engine';
 import { speciesOf } from '../monsterBook';
-import { TYPES, type TypeId } from '../types';
+import { isAlienType, TYPES, type EarthTypeId } from '../types';
 import type { Bits, QuestSave } from './types';
 
-export const BIT_NAME: Record<TypeId, [string, string]> = {
+export const BIT_NAME: Record<EarthTypeId, [string, string]> = {
   leaf: ['kawakawa leaf', 'kawakawa leaves'],
   water: ['shell', 'shells'],
   fire: ['ember', 'embers'],
@@ -32,6 +32,8 @@ export function bitsForWin(foes: readonly string[], trainer: boolean): Bits {
   const out: Bits = {};
   for (const id of foes) {
     const s = speciesOf(id);
+    // Aliens give Star bits instead (docs/plans/monsters-alien-world/PLAN.md section 6, stage AW.6).
+    if (isAlienType(s.type)) continue;
     const bonus = !trainer && (s.stage > 1 || s.rarity !== 'common') ? BITS.wildBonus : 0;
     out[s.type] = (out[s.type] ?? 0) + (trainer ? BITS.trainerEach : BITS.wild + bonus);
   }

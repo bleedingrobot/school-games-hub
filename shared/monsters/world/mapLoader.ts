@@ -26,6 +26,7 @@
  *
  * Text is split into pages at new lines: one page per tap.
  */
+import { ALL_BADGES } from './planet';
 import { formAt, isFamily, speciesOf } from '../monsterBook';
 import { LOOT } from './rewards';
 import { EGG_LABEL } from '../quests/eggs';
@@ -85,9 +86,11 @@ export class MapError extends Error {
   }
 }
 
-const TALKING: ThingKind[] = ['sign', 'person', 'nurse', 'box', 'book', 'closed', 'trainer', 'chest', 'giant', 'tinker', 'board', 'puzzle', 'nest'];
+const TALKING: ThingKind[] = ['sign', 'person', 'nurse', 'box', 'book', 'closed', 'trainer', 'chest', 'giant', 'tinker', 'board', 'puzzle', 'nest', 'rocket', 'star'];
 const NEEDS_FREE_TILE: ThingKind[] = ['person', 'nurse', 'trainer', 'chest', 'giant', 'tinker'];
 export const BADGES = ['leaf', 'water', 'fire', 'ice', 'spark', 'stone'] as const;
+/** What a gate can wait for: any badge, or a key item flag on the planet (planet.ts). */
+export const GATE_KEYS: readonly string[] = [...ALL_BADGES, 'rocket-built', 'moon-boots', 'star-lantern'];
 
 function props(o: { properties?: TiledProperty[] }): Record<string, string | number | boolean> {
   return Object.fromEntries((o.properties ?? []).map((p) => [p.name, p.value]));
@@ -155,7 +158,7 @@ export function parseMap(id: string, raw: TiledMap): GameMap {
   const mp = props(raw);
   const name = text(mp.name) || id;
   const area = num(mp.area, 0);
-  if (!Number.isInteger(area) || area < 0 || area > 6) problems.push('"area" must be 0 (a town) or 1 to 6');
+  if (!Number.isInteger(area) || area < 0 || area > 13) problems.push('"area" must be 0 (a town), 1 to 6 (Earth) or 7 to 13 (Planet Numora)');
   const wild = text(mp.wild).split(',').map((s) => s.trim()).filter(Boolean);
   for (const w of wild) if (!isMonsterName(w)) problems.push(`wild monster "${w}" is not in the monster book`);
 
@@ -185,7 +188,7 @@ export function parseMap(id: string, raw: TiledMap): GameMap {
     if (type === 'gate') {
       const badge = text(p.badge);
       const pages = pagesOf(p.text);
-      if (!(BADGES as readonly string[]).includes(badge)) problems.push(`${label} needs a "badge" (${BADGES.join(', ')})`);
+      if (!GATE_KEYS.includes(badge)) problems.push(`${label} needs a "badge" (${GATE_KEYS.join(', ')})`);
       if (!pages.length) problems.push(`${label} has no text`);
       if (typeof p.gid !== 'number') problems.push(`${label} needs a "gid" (the tile drawn while it is closed)`);
       gates.push({ id: `${id}:${o.name || o.id}`, x, y, badge, pages, gid: num(p.gid, 0) });
@@ -205,6 +208,17 @@ export function parseMap(id: string, raw: TiledMap): GameMap {
         else problems.push(`${label} needs a "giant" (one of ${GIANTS.map((g) => g.id).join(', ')})`);
       }
       if (kind === 'sign' && p.hints === true) thing.hints = true;
+      if (p.needs !== undefined) {
+        thing.needs = text(p.needs);
+        thing.locked = pagesOf(p.locked);
+        if (!thing.locked.length) problems.push(`${label} has "needs" but no "locked" text`);
+        if (typeof p.lockedGid === 'number') thing.lockedGid = p.lockedGid;
+        if (typeof p.gid === 'number') thing.gid = p.gid;
+      }
+      if (kind === 'rocket' || kind === 'star') {
+        if (typeof p.gid === 'number') thing.gid = p.gid;
+        else problems.push(`${label} needs a "gid" (the tile drawn for it)`);
+      }
       if (kind === 'nest') {
         if (text(p.egg) in EGG_LABEL) thing.egg = text(p.egg) as EggKind;
         else problems.push(`${label} needs an "egg" (one of ${Object.keys(EGG_LABEL).join(', ')})`);
@@ -224,8 +238,8 @@ export function parseMap(id: string, raw: TiledMap): GameMap {
         if (!thing.winPages.length) problems.push(`${label} needs "win" text (what they say after you win)`);
         thing.team = parseTeam(text(p.team), problems, label);
         if (p.badge !== undefined) {
-          if ((BADGES as readonly string[]).includes(text(p.badge))) thing.badge = text(p.badge);
-          else problems.push(`${label}: "${text(p.badge)}" is not a badge (${BADGES.join(', ')})`);
+          if (ALL_BADGES.includes(text(p.badge))) thing.badge = text(p.badge);
+          else problems.push(`${label}: "${text(p.badge)}" is not a badge (${ALL_BADGES.join(', ')})`);
         }
       }
       if (kind === 'trainer' || kind === 'chest') {
@@ -243,7 +257,7 @@ export function parseMap(id: string, raw: TiledMap): GameMap {
       }
       things.push(thing);
     } else {
-      problems.push(`${label}: "${type}" is not a kind of object (sign, person, nurse, box, book, closed, trainer, chest, giant, tinker, board, puzzle, nest, gate, warp, spot, far)`);
+      problems.push(`${label}: "${type}" is not a kind of object (sign, person, nurse, box, book, closed, trainer, chest, giant, tinker, board, puzzle, nest, rocket, star, gate, warp, spot, far)`);
     }
   }
 
