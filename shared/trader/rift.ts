@@ -84,3 +84,6 @@ export function alienSellPrice(good: number, tech: number, glim: boolean): numbe
 
 /** How many refugee ships a convoy job has (the same all day at the base). */
 export const convoySize = (seed: string, day: number): number => CONVOY_MIN + Math.floor(seededRandom(`trader-convoy:${seed}:${day}`)() * (CONVOY_MAX - CONVOY_MIN + 1));
+
+/** Fuel for a Rift hop to `to` (-1: back to the gate): heavy gravity costs more; the Warp jump (B.5) saves one. */
+export const riftHopFuel = (to: number, warp: boolean): number => Math.max(1, RIFT_FUEL + (to >= 0 ? RIFT_PLANETS[to].gravity ?? 0 : 0) - (warp ? 1 : 0));

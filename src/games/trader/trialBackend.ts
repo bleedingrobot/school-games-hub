@@ -72,8 +72,8 @@ export interface Trial {
     /** The Alien Invasion (B.1): at this Decode step (0-4), or 5 for after Arrival day. */
     invasion(step: number): void;
     /** An alien waits on the planet (B.2): drones, abductor, mothership or mimic. Needs the invasion arrived. */
-    alien(kind: 'drones' | 'abductor' | 'mothership' | 'mimic'): void;
-    /** B.4: fly the ship to the rift gate with credits, fuel and a Universal translator. Needs the invasion arrived. */
+    alien(kind: 'drones' | 'abductor' | 'mothership' | 'mimic' | 'crystal'): void;
+    /** B.4: fly the ship to the rift gate with credits, fuel, a Universal translator and (B.5) alien parts. Needs the invasion arrived. */
     rift(): void;
     /** A pretend classmate sends the pupil a cargo gift (A.9). */
     giftFromClassmate(): void;
@@ -275,7 +275,7 @@ const trialMateId = (i: number): string => `00000000-0000-4000-8000-${String(i +
         g.pending = null;
         const galaxy = makeGalaxy(seed);
         g.t = { ...g.t, location: riftGate(galaxy), market: marketFor(galaxy, riftGate(galaxy), g.t.day), credits: Math.max(g.t.credits, 20000), fuel: Math.max(g.t.fuel, 40), jumpsLeft: Math.max(g.t.jumpsLeft, 10) };
-        if (g.invasion) g.invasion = { ...g.invasion, translator: true, alienCargo: [3, 1, 0] };
+        if (g.invasion) g.invasion = { ...g.invasion, translator: true, alienCargo: [3, 1, 0], parts: [3, 3, 4] };
       }),
       giftFromClassmate: () => {
         const n = data.gifts.length;

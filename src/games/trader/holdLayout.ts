@@ -35,6 +35,7 @@ export const SHIP_HOLDS: readonly ShipHold[] = [
   /* Stag Beetle */ { w: 1200, h: 460, deck: [400, 110, 800, 350], cols: 6, rows: 5, hull: [40, 420], podX: 430, podScale: 0.55 },
   /* Moth        */ { w: 1200, h: 520, deck: [420, 140, 780, 380], cols: 5, rows: 5, hull: [50, 470], podX: 430, podScale: 0.55 },
   /* Queen Ant   */ { w: 1200, h: 340, deck: [260, 70, 940, 270], cols: 20, rows: 5, hull: [20, 320], podX: 430, podScale: 0.55 },
+  /* Glim Skimmer (B.5) */ { w: 1200, h: 460, deck: [400, 120, 800, 340], cols: 7, rows: 5, hull: [40, 420], podX: 430, podScale: 0.55 },
 ];
 
 /** The pod painting: its size, its open bay, and the top and bottom of its body (where the clamps meet it). */

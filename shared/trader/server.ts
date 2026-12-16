@@ -12,7 +12,8 @@ import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_M
 import { bump, featOf, setMax, type Feats } from './feats';
 import { GIFT_MAX, GIFTS_KEPT, isPlayerId, type GiftOut } from './gifts';
 import { ABDUCT_KEEP, ABDUCT_PULL, ABDUCT_TAKE, DRONE_BOUNTY, DRONE_HIT, DRONE_TRIES, FLEE_HIT, MIMIC_REWARD, MIMIC_STEALS, MOTHERSHIP_BOUNTY, MOTHERSHIP_HIT, POD_SAVED_CREDITS, PROBE_JUMPS, alienMeet, meetAlien, type AlienKind, type AlienPending } from './aliens';
-import { ALIEN_BOUNTIES, ALIEN_GOODS, ALIEN_HOLD, CONVOY_DRONES_EACH, CONVOY_PAY, GLIM_DELIVERIES, RIFT_FUEL, RIFT_PLANETS, TRANSLATOR_PRICE, alienSellPrice, convoySize, riftPrices } from './rift';
+import { ALIEN_PARTS, ALIEN_SHIP, CAPTURE_PRICE, CODEX, CRYSTAL_BOUNTY, CRYSTAL_HIT, CRYSTAL_TRIES, PARTS_TO_BUILD, SONIC_PRICE, TECH_ORDER, ALIEN_TECH, partDrop, type AlienTechId } from './alientech';
+import { ALIEN_BOUNTIES, ALIEN_GOODS, ALIEN_HOLD, CONVOY_DRONES_EACH, CONVOY_PAY, GLIM_DELIVERIES, RIFT_PLANETS, TRANSLATOR_PRICE, alienSellPrice, convoySize, riftHopFuel, riftPrices } from './rift';
 import { DECODE_STEPS, FREED_THANKS, inRift, riftGate, GRID_PRICE, HIVE_DRONES, HIVE_PANELS, PANEL_BOUNTY, SCIENTIST, addNews, arrived, isOccupied, retake, warMarket, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
 import { FLARE_SHIELD_PCT, NOVA_GOODS, SIEGE_CRATE_CREDITS, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { isBanned } from './market';
@@ -243,6 +244,10 @@ export type Action =
   | { type: 'translator' }
   | { type: 'alienBounty'; id: string }
   | { type: 'convoy' }
+  /** B.5, at the Resistance base: build alien tech from three matching parts, buy the Sonic cannon, rebuild a captured alien ship. */
+  | { type: 'alienBuild'; tech: AlienTechId }
+  | { type: 'sonic' }
+  | { type: 'capture' }
   /** Build a defence grid on the freed planet the ship is at (B.3). */
   | { type: 'grid' }
   | { type: 'sellPearl' }
@@ -281,6 +286,12 @@ export interface Outcome {
   invasion?: { signal?: true; fragment?: number; arrival?: true };
   /** An alien met or fought (B.2). */
   alien?: { kind: AlienKind | 'probe'; right?: boolean; left?: number; over?: boolean; won?: boolean; credits?: number; lost?: { good: number; qty: number }; caught?: boolean };
+  /** B.5: alien parts picked up (units of each ALIEN_PARTS), alien tech just built, a piece of alien tech that helped, a new codex entry, the alien ship captured. */
+  parts?: number[];
+  built?: AlienTechId;
+  alienTech?: AlienTechId;
+  codex?: string[];
+  captured?: true;
   /** B.4: a Rift planet reached, a Glim joining the crew, a convoy brought home (ships safe, credits). */
   rift?: { planet: number };
   glim?: true;
@@ -418,6 +429,7 @@ export function applyBatch(galaxy: Galaxy, galaxySeed: string, game: Game, actio
       if (g.t.fuel > fuel && raceBackToStart(g)) out.raceReset = true;
     }
     noteRank(g, out);
+    noteCodex(g, out);
     if (market.length) out.pushes = tidyPushes(market);
     return { ok: true, ...out };
   } catch (e) {
@@ -452,7 +464,7 @@ function recordPushes(g: Game, plan: readonly number[], market: MarketPush[]): v
 }
 
 /** What can be done while the ship is in the Rift (B.4): Rift moves, aliens, and looking after the ship and crew. */
-const RIFT_MOVES: ReadonlySet<Action['type']> = new Set(['rift', 'alienGoods', 'glimGift', 'translator', 'alienBounty', 'convoy', 'alien', 'probe', 'refuel', 'repair', 'hire', 'fire', 'pet', 'paint', 'forge', 'captain']);
+const RIFT_MOVES: ReadonlySet<Action['type']> = new Set(['rift', 'alienGoods', 'glimGift', 'translator', 'alienBounty', 'convoy', 'alienBuild', 'sonic', 'capture', 'alien', 'probe', 'refuel', 'repair', 'hire', 'fire', 'pet', 'paint', 'forge', 'captain']);
 
 function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: Settings, mark: Mark, out: Outcome, market: MarketPush[], pushes?: Pushes): void {
   const t = g.t;
@@ -622,7 +634,34 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         else out.alien = { kind: a.alien, over: true, won: false };
         return;
       }
+      if (a.alien === 'crystal' && !g.invasion?.sonic) return refuse('Your lasers bounce off! Only a Sonic cannon cracks a crystal walker. Fly around it.');
       const right = settings.maths ? takeAsk(g, action.ask, settings, mark, out.answers)?.right === true : true;
+      const tech = g.invasion?.tech ?? [];
+      const phase = tech.includes('phase');
+      if (!right && phase) out.alienTech = 'phase';
+      if (a.alien === 'crystal') {
+        // B.5: each right answer cracks the walker; a wrong one and it kicks the hull.
+        const left = right ? a.left - 1 : a.left;
+        const tries = a.tries + 1;
+        if (!right) hurt(phase ? Math.ceil(CRYSTAL_HIT / 2) : CRYSTAL_HIT);
+        if (left <= 0) {
+          g.pending = null;
+          g.t = { ...g.t, credits: g.t.credits + CRYSTAL_BOUNTY };
+          bump(g, 'crystals');
+          gainParts(g, `${seed}:${g.t.day}:${g.t.jumpNo}:crystal`, 2, out);
+          invasionNews(g, 'A crystal walker was shattered by a Sonic cannon. Its pieces still sing.');
+          out.alien = { kind: 'crystal', right, left: 0, over: true, won: true, credits: CRYSTAL_BOUNTY };
+        } else if (tries >= CRYSTAL_TRIES) {
+          g.pending = null;
+          out.alien = { kind: 'crystal', right, left, over: true, won: false };
+        } else {
+          g.pending = { ...a, left, tries };
+          out.alien = { kind: 'crystal', right, left };
+        }
+        return;
+      }
+      // B.5: the Plasma cannon and the Sonic cannon each zap one more drone per right answer.
+      const zap = right ? 1 + (tech.includes('plasma') ? 1 : 0) + (g.invasion?.sonic ? 1 : 0) : 0;
       if (a.alien === 'abductor') {
         const hold = a.hold + (right ? 1 : 0);
         const pull = a.pull + (right ? 0 : 1);
@@ -631,7 +670,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
           g.t = { ...g.t, credits: g.t.credits + POD_SAVED_CREDITS };
           bump(g, 'pods_saved');
           out.alien = { kind: 'abductor', right, over: true, won: true, credits: POD_SAVED_CREDITS };
-        } else if (pull >= ABDUCT_PULL) {
+        } else if (pull >= ABDUCT_PULL + (phase ? 1 : 0)) {
           g.pending = null;
           out.alien = { kind: 'abductor', right, over: true, won: false, lost: abduct(g, a.good) };
         } else {
@@ -642,7 +681,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       }
       if (a.alien === 'convoy') {
         // Each right answer zaps a drone; each wrong one, a refugee ship is lost. All drones zapped: the rest are safe.
-        const left = right ? a.left - 1 : a.left;
+        const left = Math.max(0, a.left - zap);
         const ships = right ? a.ships : a.ships - 1;
         const tries = a.tries + 1;
         const done = left <= 0 || ships <= 0 || tries >= DRONE_TRIES;
@@ -666,9 +705,9 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       }
       // Drones and the mothership's swarm: each right answer zaps one; a wrong one and they sting the hull.
       const big = a.alien === 'mothership';
-      const left = right ? a.left - 1 : a.left;
+      const left = Math.max(0, a.left - zap);
       const tries = a.tries + 1;
-      if (!right) hurt(big ? MOTHERSHIP_HIT : DRONE_HIT);
+      if (!right) hurt(Math.ceil((big ? MOTHERSHIP_HIT : DRONE_HIT) / (phase ? 2 : 1)));
       if (left <= 0) {
         g.pending = null;
         const hive = a.alien === 'hive' && a.planet !== undefined && g.invasion ? a.planet : null;
@@ -691,6 +730,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         }
         g.t = { ...g.t, credits: g.t.credits + credits };
         bump(g, 'drones_zapped', a.total);
+        gainParts(g, `${seed}:${g.t.day}:${g.t.jumpNo}:${a.alien}`, big ? 2 : 1, out);
         if (big) {
           bump(g, 'motherships');
           invasionNews(g, 'A Hive mothership was driven off! Its whole swarm was zapped.');
@@ -713,11 +753,13 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       if (inv.rift === undefined && t.location !== riftGate(galaxy)) return refuse(`The rift opens at ${galaxy.planets[riftGate(galaxy)].name}.`);
       if (to === -1 && inv.rift === undefined) return refuse('You are not in the Rift.');
       if (to === inv.rift) return refuse('You are already there.');
-      const fuel = RIFT_FUEL + (to >= 0 ? RIFT_PLANETS[to].gravity ?? 0 : 0);
+      const warp = (inv.tech ?? []).includes('warp');
+      const fuel = riftHopFuel(to, warp);
       if (t.fuel < fuel) return refuse(`That hop needs ${fuel} fuel.`);
-      const extra = settings.unlimited === true && t.jumpsLeft < 1;
+      const extra = warp || (settings.unlimited === true && t.jumpsLeft < 1);
       if (t.jumpsLeft < 1 && !extra) return refuse('No jumps left today.');
-      g.t = { ...t, fuel: t.fuel - fuel, jumpsLeft: Math.max(0, t.jumpsLeft - 1), jumpNo: t.jumpNo + 1 };
+      g.t = { ...t, fuel: t.fuel - fuel, jumpsLeft: warp ? t.jumpsLeft : Math.max(0, t.jumpsLeft - 1), jumpNo: t.jumpNo + 1 };
+      if (warp) out.alienTech = 'warp';
       if (to === -1) {
         const { rift: _r, ...home } = inv;
         g.invasion = home;
@@ -805,6 +847,47 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const choices = galaxy.planets.filter((p) => p.id !== riftGate(galaxy) && !isOccupied(galaxy, inv, p.id));
       const to = choices[Math.floor(seededRandom(`trader-convoy-to:${seed}:${t.day}:${t.jumpNo}`)() * choices.length)].id;
       g.invasion = addNews({ ...inv, convoy: { ships: convoySize(seed, t.day), to } }, t.day, `A refugee convoy is following you to ${galaxy.planets[to].name}. Keep them safe!`);
+      return;
+    }
+    case 'alienBuild': {
+      const inv = g.invasion;
+      if (!inv || inv.rift === undefined || !RIFT_PLANETS[inv.rift].base) return refuse('Alien tech is built at the Resistance base.');
+      const i = ALIEN_PARTS.findIndex((p) => p.builds === action.tech);
+      if (i < 0) return refuse('That could not be read.');
+      const id = ALIEN_PARTS[i].builds;
+      if ((inv.tech ?? []).includes(id)) return refuse(`You already have the ${ALIEN_TECH[id].name}.`);
+      const parts = ALIEN_PARTS.map((_, k) => inv.parts?.[k] ?? 0);
+      if (parts[i] < PARTS_TO_BUILD) return refuse(`You need ${PARTS_TO_BUILD} ${ALIEN_PARTS[i].name}s.`);
+      parts[i] -= PARTS_TO_BUILD;
+      const tech = TECH_ORDER.filter((x) => x === id || (inv.tech ?? []).includes(x));
+      g.invasion = addNews({ ...inv, parts, tech }, t.day, `The Resistance engineers fitted your ship with a ${ALIEN_TECH[id].name}!`);
+      setMax(g, 'alien_tech', tech.length);
+      out.built = id;
+      return;
+    }
+    case 'sonic': {
+      const inv = g.invasion;
+      if (!inv || inv.rift === undefined || !RIFT_PLANETS[inv.rift].base) return refuse('The Sonic cannon is sold at the Resistance base.');
+      if (inv.sonic) return refuse('You have one.');
+      if (t.credits < SONIC_PRICE) return refuse('Not enough credits.');
+      g.t = { ...t, credits: t.credits - SONIC_PRICE };
+      g.invasion = { ...inv, sonic: true };
+      return;
+    }
+    case 'capture': {
+      const inv = g.invasion;
+      if (!inv || inv.rift === undefined || !RIFT_PLANETS[inv.rift].base) return refuse('The captured ship is in the Resistance base\'s dock.');
+      if (t.ship === ALIEN_SHIP || (t.hangar ?? []).some((h) => h.ship === ALIEN_SHIP)) return refuse('You already have the alien ship.');
+      if ((t.hangar ?? []).length >= HANGAR_MAX) return refuse('Your Hangar is full. Sell a ship from it first.');
+      const parts = ALIEN_PARTS.map((_, k) => inv.parts?.[k] ?? 0);
+      if (parts.some((n) => n < 1)) return refuse('Rebuilding it takes one of each alien part.');
+      if (t.credits < CAPTURE_PRICE) return refuse('Not enough credits.');
+      const rule = SHIPS[ALIEN_SHIP];
+      g.t = { ...t, credits: t.credits - CAPTURE_PRICE, hangar: [...(t.hangar ?? []), { ship: ALIEN_SHIP, weapons: [], shields: [], pods: 0, hull: rule.hull, fuel: rule.fuelTank }] };
+      g.invasion = addNews({ ...inv, parts: parts.map((n) => n - 1) }, t.day, `The Resistance rebuilt a captured Hive ship for you: the ${rule.name}! It waits in your Hangar.`);
+      setMax(g, 'alien_ship', 1);
+      noteFleet(g);
+      out.captured = true;
       return;
     }
     case 'grid': {
@@ -1172,6 +1255,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       // On an unlimited day a jump with none left goes through and the count stays at 0. (Star Trader gives no hub points.)
       const extra = settings.unlimited === true && t.jumpsLeft < 1;
       const dest = int(action.dest, 0, galaxy.planets.length - 1);
+      if (SHIPS[t.ship].alien && GOVERNMENTS[galaxy.planets[dest].government].name === 'Star navy') return refuse('Star navy planets won\'t let an alien ship land. Swap ships in your Hangar first.');
       g.t = must(travel(galaxy, extra ? { ...t, jumpsLeft: 1 } : t, dest, pushes));
       g.stats.jumps += 1;
       escortJump(galaxy, g, t.location, out);
@@ -1443,6 +1527,32 @@ function decodeStep(g: Game, out: Outcome): void {
     out.invasion = { ...out.invasion, arrival: true };
   }
   g.invasion = next;
+}
+
+/** Alien parts from a beaten alien (B.5). */
+function gainParts(g: Game, seed: string, count: number, out: Outcome): void {
+  if (!g.invasion) return;
+  const got = partDrop(seed, count);
+  const held = ALIEN_PARTS.map((_, i) => (g.invasion!.parts?.[i] ?? 0) + got[i]);
+  g.invasion = { ...g.invasion, parts: held };
+  out.parts = ALIEN_PARTS.map((_, i) => (out.parts?.[i] ?? 0) + got[i]);
+}
+
+/** New alien codex entries (B.5): every alien met is scanned into the codex automatically. */
+function noteCodex(g: Game, out: Outcome): void {
+  const inv = g.invasion;
+  if (!inv || !arrived(inv)) return;
+  const seen = new Set(inv.codex ?? []);
+  const now: string[] = [];
+  const see = (id: string) => { if (!seen.has(id)) { seen.add(id); now.push(id); } };
+  if (g.pending?.kind === 'alien') see(g.pending.alien === 'convoy' ? 'drones' : g.pending.alien);
+  if (out.alien) see(out.alien.kind === 'convoy' ? 'drones' : out.alien.kind);
+  if (inv.probe) see('probe');
+  if ((inv.riftSeen ?? []).includes(0)) see('glim');
+  if (!now.length) return;
+  g.invasion = { ...inv, codex: CODEX.map((c) => c.id).filter((id) => seen.has(id)) };
+  setMax(g, 'codex', g.invasion.codex!.length);
+  out.codex = now;
 }
 
 /** An invasion news line (B.2 on), when the invasion has begun. */

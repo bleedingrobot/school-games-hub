@@ -92,9 +92,11 @@ export function HangarSection({ t, yard, busy, onAct }: { t: Trader; yard: boole
                 <button type="button" className="st-btn st-btn--primary" disabled={busy || !!why} onClick={() => onAct({ type: 'swapShip', index: i }, `You now fly the ${s.name}. Your ${SHIPS[t.ship].name} is in the Hangar.`)}>
                   Fly this
                 </button>
-                <button type="button" className="st-btn st-btn--small" disabled={busy || !yard} onClick={() => onAct({ type: 'sellShip', index: i }, `Sold the ${s.name} for ${cr(storedValue(h))}.`)}>
-                  {storedValue(h) > 0 ? `Sell ${cr(storedValue(h))}` : 'Let it go'}
-                </button>
+                {!s.alien && (
+                  <button type="button" className="st-btn st-btn--small" disabled={busy || !yard} onClick={() => onAct({ type: 'sellShip', index: i }, `Sold the ${s.name} for ${cr(storedValue(h))}.`)}>
+                    {storedValue(h) > 0 ? `Sell ${cr(storedValue(h))}` : 'Let it go'}
+                  </button>
+                )}
               </div>
               {why && <span className="st-soft st-why">{why}</span>}
             </li>

@@ -3,8 +3,9 @@
  * Watcher probes (and the mothership a probe calls), and Mimics. Pure rules; only after Arrival day (B.1).
  */
 import { seededRandom } from '../maths/serverQuestions';
+import { CRYSTAL_CRACKS } from './alientech';
 
-export type AlienKind = 'drones' | 'abductor' | 'mothership' | 'mimic' | 'hive' | 'convoy';
+export type AlienKind = 'drones' | 'abductor' | 'mothership' | 'mimic' | 'hive' | 'convoy' | 'crystal';
 
 /** An alien met on landing, waiting for the pupil. */
 export type AlienPending =
@@ -13,7 +14,9 @@ export type AlienPending =
   | { kind: 'alien'; alien: 'abductor'; good: number; hold: number; pull: number }
   | { kind: 'alien'; alien: 'mimic'; mimicAt: 0 | 1; tell: number }
   /** B.4: drones attack the refugee convoy being escorted; each wrong answer loses one refugee ship. */
-  | { kind: 'alien'; alien: 'convoy'; left: number; total: number; ships: number; tries: number };
+  | { kind: 'alien'; alien: 'convoy'; left: number; total: number; ships: number; tries: number }
+  /** B.5: a crystal walker; lasers bounce off, only the Sonic cannon cracks it (`left` cracks to go). */
+  | { kind: 'alien'; alien: 'crystal'; left: number; tries: number };
 
 /** One alien encounter in ALIEN_IN landings after Arrival day. */
 export const ALIEN_IN = 3;
@@ -63,15 +66,16 @@ export const TRADER_DETAILS = [
   'Wears a big blue hat.',
 ] as const;
 
-/** Which alien (if any) is met on this landing: drones 40%, abductor 25%, a probe 20% (if none is following), mimic 15%. */
+/** Which alien (if any) is met on this landing: drones 35%, abductor 22%, a probe 18% (if none is following), mimic 13%, crystal walker 12%. */
 export function alienMeet(seed: string, day: number, jumpNo: number, probeFollowing: boolean): Exclude<AlienKind, 'hive' | 'convoy'> | 'probe' | null {
   const r = seededRandom(`trader-alien:${seed}:${day}:${jumpNo}`);
   if (Math.floor(r() * ALIEN_IN) !== 0) return null;
   const x = r() * 100;
-  if (x < 40) return 'drones';
-  if (x < 65) return 'abductor';
-  if (x < 85) return probeFollowing ? 'drones' : 'probe';
-  return 'mimic';
+  if (x < 35) return 'drones';
+  if (x < 57) return 'abductor';
+  if (x < 75) return probeFollowing ? 'drones' : 'probe';
+  if (x < 88) return 'mimic';
+  return 'crystal';
 }
 
 /** A new alien encounter of this kind (the abductor goes for the good the pupil has most of). */
@@ -82,6 +86,7 @@ export function meetAlien(kind: Exclude<AlienKind, 'hive' | 'convoy'>, seed: str
     return { kind: 'alien', alien: 'drones', left: total, total, tries: 0 };
   }
   if (kind === 'mothership') return { kind: 'alien', alien: 'mothership', left: MOTHERSHIP_DRONES, total: MOTHERSHIP_DRONES, tries: 0 };
+  if (kind === 'crystal') return { kind: 'alien', alien: 'crystal', left: CRYSTAL_CRACKS, tries: 0 };
   if (kind === 'abductor') {
     const most = cargo.reduce((best, qty, good) => (qty > cargo[best] ? good : best), 0);
     if (!cargo[most]) return null;
