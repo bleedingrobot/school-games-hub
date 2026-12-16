@@ -155,7 +155,7 @@ select pg_temp.reset();
 
 -- ---- Counts, and New Season ----
 select is(public.isles_counts(pg_temp.id('0a')) - 'isles_farms',
-  '{"isles_chunks": 1, "isles_islanders": 28, "isles_decorations": 0, "isles_races_won": 2, "isles_grand": 0, "isles_lighthouses": 0, "isles_gifts_sent": 0}'::jsonb,
+  '{"isles_chunks": 1, "isles_islanders": 28, "isles_decorations": 0, "isles_races_won": 2, "isles_grand": 0, "isles_lighthouses": 0, "isles_islands": 1, "isles_gifts_sent": 0}'::jsonb,
   'the achievement counts come from the island');
 select set_config('isles.room', (select id::text from public.classes where name = 'Isle Room'), false);
 -- ---- Island names, island worth and the teacher's reports (stage S.6) ----
