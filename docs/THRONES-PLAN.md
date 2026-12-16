@@ -22,9 +22,30 @@ James's idea (25 Nov 2026 NZ, from the coordinator's list of map games after Fou
 - `thronesFor(n, playing, before)`: round(playing × max(0.35, 0.9 − 0.07(n − 1))), never more than last round's minus 1 (at least 2), always fewer than those playing (at least 1).
 - Sitting: the pad sends `play {sit}` when the avatar is within `SIT_R` of a free throne; the server checks the saved spot (`SIT_R + SIT_SLACK`), first come first served (compare-and-swap saves). A seated pupil's device locks.
 - Courtyard: standing in round n, sit out round n+1, back at the start of n+2 with 3 right answers (as Four Corners' jail). 3 right in a row there: a Crown thief scroll (held power).
-- Power-ups lie on the floor from round 2; carry one; a right answer while the music plays switches it on: Crown thief (sit on a taken throne to knock its sitter off and take a crown), Royal shield (can't be stolen from), Speed boots (3 rounds), Golden ear (pad buzzes 2 s before the stop), Double crown, Royal seat (put on the nearest free throne when the music stops), Ghost (through hazards, 2 rounds).
+- Power-ups lie on the floor from round 2; since 16 Dec 2026 they go in the bag and a tap switches them on (before: carry one, a right answer while the music plays switches it on): Crown thief (sit on a taken throne to knock its sitter off and take a crown), Royal shield (can't be stolen from), Speed boots (3 rounds), Golden ear (pad buzzes 2 s before the stop), Double crown, Royal seat (put on the nearest free throne when the music stops), Ghost (through hazards, 2 rounds).
 - Hazards unlock as Four Corners' (items 2, storm 3, teleport 4, ice 5, roller 6, then a mix), moved by Four Corners' `stepMove`. Each hall names them (`HALL_WORDS`).
 - Ends on the Class Live timer (the round on finishes); the teacher can end it. Podium by crowns.
+
+## Power-ups earned before rounds (16 Dec 2026 NZ)
+
+James: there was no time to answer maths questions during play (same change as Ghost Tag, docs/GHOST-PLAN.md). Rounds
+are short (7-15 s of music), so **power-up time** comes before round 1 and every 3rd round after (1, 4, 7, …;
+`hasPowerUpTime`). The teacher picks 15, 20 or 30 s on the card (20 recommended; `ask`, `thronesAskSeconds`, `game.askMs`,
+`round.readyAt..askTo`), then `RUN_READY_MS` (3.5 s), then the music (`startAt`, which the music player already follows).
+
+- The pad shows only questions; each right answer puts a random power-up in the pupil's **bag** (`mine.bag`, at most
+  `BAG_MAX` 3). Wrong answers cost nothing; a right answer at any level earns the same. An answer asked in time counts
+  until the music starts (`questionFor(..., late)`). No event, so the big screen never shows who earned what; the pupil's
+  own pad says which one they got.
+- No questions while the music plays. One big button per power-up in the bag; a tap switches it on (`play` with `use:
+  index`, `usePower`; refused if the same one is already on this round). Laptops: 1, 2, 3. Floor power-ups now go into
+  the bag too (tap to switch on). The bag carries over between rounds and into the courtyard.
+- The courtyard keeps its questions (those pupils sit the round out, so they have time); 3 right in a row puts a Crown
+  thief in the bag.
+- Big screen: a "⚡ Power-up time!" countdown (`mt-earnbox`), Bella `thronesEarn*` lines, then the usual start line when
+  the music begins.
+- Time up during power-up time: that round stops with nobody seated and nobody sent to the courtyard.
+- Games made before (no `askMs`) keep the old way: carry one, answer a question to switch it on.
 
 ## Wide map (27 Nov 2026 NZ)
 

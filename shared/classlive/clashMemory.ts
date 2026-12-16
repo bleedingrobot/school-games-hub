@@ -3,7 +3,7 @@
  * 20261125001200_classlive_clash: tiles per room and round, the painter counts, painting on a saved move, bombs and
  * the count. Kept beside memoryServices.ts (not in it) so other games' changes there don't clash.
  */
-import { lineTiles, inFountain, painting as _painting, pretendDir, stepMove, speedy, tileCount, widthOf, type ClashGame } from './clash';
+import { asking, canAsk, lineTiles, inFountain, painting as _painting, pretendDir, stepMove, speedy, tileCount, widthOf, type ClashGame } from './clash';
 import { memoryMove, type MemoryDb } from './memoryServices';
 import type { ClassLiveServices } from './server';
 import type { MoveState, Spot } from './corners';
@@ -97,8 +97,9 @@ export function memoryClashServices(db: MemoryDb, clock: { now(): number }): Pic
 type Step = (who: string, body: Record<string, unknown>) => Promise<{ status: number; body: Record<string, unknown> }>;
 
 /**
- * A pretend Colour Clash pupil: wanders the board painting (towards blank or other teams' tiles), grabs power-ups on
- * the way, and now and then stops to answer a question (right at its own rate) to drop a bomb. Moves every 200 ms.
+ * A pretend Colour Clash pupil: answers questions in the power-up time (right at its own rate) to earn bombs, then
+ * wanders the board painting (towards blank or other teams' tiles), grabs power-ups on the way and taps a bomb or a
+ * held power-up now and then. Games made before 16 Dec 2026 stop to answer a question to drop a bomb. Moves every 200 ms.
  */
 export function clashBot(o: { db: MemoryDb; room: number; id: string; skill: number; rand: () => number; now(): number; later(fn: () => void | Promise<void>, ms: number): void; step: Step }) {
   const { db, room, id, skill, rand } = o;
@@ -122,7 +123,20 @@ export function clashBot(o: { db: MemoryDb; room: number; id: string; skill: num
       m = { p: { ...mine.spot }, v: { x: 0, y: 0 } };
       placedSeen = mine.placed;
     }
-    if (r && _painting(r, t) && now >= frozenUntil) {
+    if (r && asking(r, t)) {
+      // Power-up time: answer, about one every 2 to 5 seconds.
+      if (!busy && canAsk(g, id, t) && rand() < 0.08) {
+        busy = true;
+        const asked = await o.step(id, { action: 'ask', room });
+        const q = asked.body.question as { slot: number } | undefined;
+        if (q) {
+          const kept = db.questions.get(`${room}:${id}`)?.find((k) => k.slot === q.slot);
+          const right = markQuestion(kept?.question)?.answer ?? 0;
+          await o.step(id, { action: 'answer', room, slot: q.slot, answer: rand() < skill ? right : right + 1, ms: 2500 });
+        }
+        busy = false;
+      }
+    } else if (r && _painting(r, t) && now >= frozenUntil) {
       if (Math.hypot(target.x - m.p.x, target.y - m.p.y) < 0.05 || rand() < 0.02) target = { x: 0.05 + rand() * (wide() - 0.1), y: 0.05 + rand() * 0.9 };
       const item = !mine.held ? r.items.find((x) => !x.by && Math.hypot(x.x - m!.p.x, x.y - m!.p.y) < 0.25) : undefined;
       let dir = item ? { x: item.x - m.p.x, y: item.y - m.p.y } : pretendDir(m.p, target, rand);
@@ -135,7 +149,14 @@ export function clashBot(o: { db: MemoryDb; room: number; id: string; skill: num
         await o.step(id, { action: 'play', room, grab: item.id });
         busy = false;
       }
-      if (!busy && rand() < 0.03 + (mine.held ? 0.05 : 0)) {
+      if (r.askTo !== undefined) {
+        // Tap a bomb or the held power-up now and then.
+        if (!busy && ((mine.charges ?? 0) > 0 || mine.held) && rand() < 0.05) {
+          busy = true;
+          await o.step(id, { action: 'play', room, use: mine.held && rand() < 0.5 ? 'power' : (mine.charges ?? 0) > 0 ? 'bomb' : 'power' });
+          busy = false;
+        }
+      } else if (!busy && rand() < 0.03 + (mine.held ? 0.05 : 0)) {
         busy = true;
         frozenUntil = now + 2500 + rand() * 3000;
         const asked = await o.step(id, { action: 'ask', room });

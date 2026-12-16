@@ -31,15 +31,15 @@ import {
   cornersDone, MAPS, needsPositions, runSeconds, newCorners, nextDeadline, podium, questionFor, ANSWER_GAP_MS as CORNERS_GAP_MS,
   type Corner, type CornerMap, type CornersEvent, type CornersGame, type Item, type Positions, type Power, type Round, type Spot,
 } from './corners';
-import { advanceLava, freshLavaMine, lavaDeadline, lavaDone, lavaNeedsPositions, lavaRunSeconds, LAVA_MAPS, newLava, type LavaEvent, type LavaGame } from './lava';
+import { advanceLava, freshLavaMine, lavaDeadline, lavaDone, lavaNeedsPositions, lavaAskSeconds, lavaRunSeconds, LAVA_MAPS, newLava, type LavaEvent, type LavaGame } from './lava';
 import { lavaPlayer, lavaPublic, lavaStep, type LavaPlayer, type LavaPublic } from './lavaServer';
 import {
-  advance as thronesAdvance, freshMine as thronesFresh, HALLS, needsPositions as thronesNeedsPositions, newThrones, nextDeadline as thronesDeadline,
+  advance as thronesAdvance, freshMine as thronesFresh, HALLS, needsPositions as thronesNeedsPositions, newThrones, nextDeadline as thronesDeadline, THRONES_W, thronesAskSeconds,
   thronesDone, type ThronesEvent, type ThronesGame,
 } from './thrones';
 import { thronesPlayer, thronesPublic, thronesStep, type ThronesPlayer, type ThronesPublic } from './thronesServer';
 import type { ClashEvent, ClashGame } from './clash';
-import { newClash, CLASH_MAPS, paintSeconds, teamCount } from './clash';
+import { newClash, CLASH_MAPS, askSecondsOf as clashAskSeconds, paintSeconds, teamCount } from './clash';
 import { clashDeadline, clashJoin, clashPlayer, clashPublic, clashStep, clashTick, type ClashPlayer, type ClashPublic } from './clashServer';
 import { BAYS, isShark, newShark, sharkAdvance, sharkJump, sharkQuestionFor, type BayMap } from './shark';
 
@@ -773,10 +773,10 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
     game = newCorners(map, runSeconds(body.run));
   } else if (activity === 'lava') {
     const map = LAVA_MAPS.find((m) => m === body.map) ?? LAVA_MAPS[Math.floor(random() * LAVA_MAPS.length) % LAVA_MAPS.length];
-    game = newLava(map, lavaRunSeconds(body.run));
+    game = newLava(map, lavaRunSeconds(body.run), lavaAskSeconds(body.ask));
   } else if (activity === 'clash') {
     const map = CLASH_MAPS.find((m) => m === body.map) ?? CLASH_MAPS[Math.floor(random() * CLASH_MAPS.length) % CLASH_MAPS.length];
-    game = newClash(map, teamCount(body.teams), paintSeconds(body.paint));
+    game = newClash(map, teamCount(body.teams), paintSeconds(body.paint), undefined, clashAskSeconds(body.ask));
   } else if (activity === 'shark') {
     // Shark Bay (docs/SHARK-PLAN.md): Four Corners' engine with spinning quarters, boats and a shark.
     const bay = BAYS.find((m) => m === body.map) ?? BAYS[Math.floor(random() * BAYS.length) % BAYS.length];
@@ -799,7 +799,7 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
     // Maths Mingle (docs/MINGLE-PLAN.md): Real-life Four Corners' stations with its own big screen.
     game = newJail(mapOf(body.map, random), needOf(body.need), [], { level: mingleLevelOf(body.level), twists: body.twists !== false });
   } else if (activity === 'thrones') {
-    game = newThrones(HALLS.find((h) => h === body.hall) ?? HALLS[Math.floor(random() * HALLS.length) % HALLS.length]);
+    game = newThrones(HALLS.find((h) => h === body.hall) ?? HALLS[Math.floor(random() * HALLS.length) % HALLS.length], THRONES_W, thronesAskSeconds(body.ask));
   } else game = newMural(random);
   return { seed, activity, state: 'lobby', lengthMin, players: {}, order: [], game, ...(body.padMusic === true ? { padMusic: true } : {}) };
 }

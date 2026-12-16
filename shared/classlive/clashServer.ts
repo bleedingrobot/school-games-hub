@@ -4,7 +4,7 @@
  * the views, and the pupil steps (`clashStep`).
  */
 import {
-  advance, answered, canAsk, champions, clashDone, freshMine, grab, needsTiles, nextDeadline, painting, standings, startSpot, teamFor, widthOf, ANSWER_GAP_MS,
+  advance, answered, canAsk, champions, clashDone, freshMine, grab, needsTiles, nextDeadline, painting, standings, startSpot, tapPower, teamFor, widthOf, ANSWER_GAP_MS,
   type ClashGame, type ClashItem, type ClashMap, type ClashPower, type ClashRound, type Team,
 } from './clash';
 import type { Spot } from './corners';
@@ -50,6 +50,9 @@ export interface ClashPlayer {
   place: number | null;
   grabs: number;
   powers: number;
+  /** Paint bombs held now, and earned this round (16 Dec 2026). */
+  charges: number;
+  earned: number;
 }
 
 export function clashPublic(g: ClashGame): ClashPublic {
@@ -68,7 +71,7 @@ export function clashPlayer(s: Session, g: ClashGame, id: string): ClashPlayer {
   return {
     kind: 'clash', team: m.team, painted: m.painted, bombs: m.bombs, right: m.right, wrong: m.wrong, streak: m.streak, bestStreak: m.bestStreak,
     held: m.held, brushTo: m.brushTo, speedTo: m.speedTo, nextAt: m.lastAt + ANSWER_GAP_MS, placed: m.placed ?? 0, spot: m.spot ?? startSpot(m.team, g.teams, 0, widthOf(g)),
-    place, grabs: m.grabs, powers: m.powersUsed,
+    place, grabs: m.grabs, powers: m.powersUsed, charges: m.charges ?? 0, earned: m.earned ?? 0,
   };
 }
 
@@ -122,7 +125,11 @@ const busyReply = () => no(503, 'Class Live is very busy. Try again!', 'busy');
 const MAX_ANSWER_MS = 120_000;
 const timeOf = (row: Pick<RoomRow, 'startedAt'>, now: number) => (row.startedAt === null ? 0 : Math.max(0, now - row.startedAt));
 
-/** Colour Clash's pupil steps: `play` with `grab`, `ask` and `answer` (a right answer drops a paint bomb). */
+/**
+ * Colour Clash's pupil steps: `play` with `grab` (a power-up on the board) or `use` (a tap on a paint bomb or a held
+ * power-up while painting), `ask` (a question in the power-up time before painting) and `answer` (marked here, claimed
+ * once, recorded): a right answer earns a paint bomb (16 Dec 2026; before that it dropped one at once).
+ */
 export async function clashStep(sv: ClassLiveServices, cur: RoomRow, who: string, body: Record<string, unknown>): Promise<StepReply> {
   const room = cur.id;
   const s0 = cur.session;
@@ -134,6 +141,36 @@ export async function clashStep(sv: ClassLiveServices, cur: RoomRow, who: string
   };
   const reply = (session: Session, startedAt: number | null, extra: Record<string, unknown> = {}) =>
     ok({ room, view: roomView(session, startedAt, sv.now()), me: playerView(session, who), now: sv.now(), ...extra });
+
+  /** Paints a bomb's tiles in the database (a failure is logged: the pupil keeps playing). */
+  const paintBomb = async (b: { round: number; team: Team; tiles: number[] }) => {
+    try {
+      if (s0.edge && sv.edge?.clashBomb) await sv.edge.clashBomb(room, b.round, b.team, who, b.tiles);
+      else await sv.clashBomb(room, b.round, b.team, who, b.tiles);
+    } catch {
+      console.error(`classlive: clash bomb in room ${room} failed`);
+    }
+  };
+
+  if (body.action === 'play' && body.use !== undefined) {
+    const at = await spotOf();
+    if (at === 'busy') return busyReply();
+    let bomb: { round: number; team: Team; tiles: number[] } | null = null;
+    const done = await mutateRoom(sv, room, (s, t) => {
+      if (s.state !== 'live' || s.game.kind !== 'clash') return { refuse: no(409, 'This one has finished.', 'over') };
+      const g = s.game;
+      const out = tapPower(g, who, body.use, at ?? g.mine[who]?.spot, t);
+      if (!out.ok) {
+        const say = out.reason === 'none' ? (body.use === 'power' ? 'No power-up to use.' : 'No bombs left this round.') : out.reason === 'too_soon' ? 'One at a time!' : 'Not yet!';
+        return { refuse: no(409, say, out.reason) };
+      }
+      bomb = out.tiles.length && g.round ? { round: g.round.n, team: g.mine[who].team, tiles: out.tiles } : null;
+      return { reply: null, events: out.events, players: [who] };
+    });
+    if ('refuse' in done) return done.refuse;
+    if (bomb) await paintBomb(bomb);
+    return reply(done.session, done.row.startedAt);
+  }
 
   if (body.action === 'play') {
     const at = await spotOf();
@@ -150,7 +187,7 @@ export async function clashStep(sv: ClassLiveServices, cur: RoomRow, who: string
 
   const g0 = s0.game as ClashGame;
   if (body.action === 'ask') {
-    if (!canAsk(g0, who, timeOf(cur, sv.now()))) return no(409, 'Wait for the paint to start!', 'not_now');
+    if (!canAsk(g0, who, timeOf(cur, sv.now()))) return no(409, g0.round?.askTo !== undefined ? 'Not now!' : 'Wait for the paint to start!', 'not_now');
     const question = await nextQuestionFor(sv, cur, who);
     if (question === 'busy') return busyReply();
     if (!question) return no(503, "We couldn't make a question just now.");
@@ -173,27 +210,20 @@ export async function clashStep(sv: ClassLiveServices, cur: RoomRow, who: string
     if (s.state !== 'live' || s.game.kind !== 'clash') return { refuse: no(409, 'This one has finished.', 'over') };
     const g = s.game;
     const out = answered(g, who, right, at ?? g.mine[who]?.spot, t);
-    if (!out.ok) return { refuse: no(409, out.reason === 'too_soon' ? 'One at a time!' : 'Wait for the paint to start!', out.reason) };
+    if (!out.ok) return { refuse: no(409, out.reason === 'too_soon' ? 'One at a time!' : g.round?.askTo !== undefined ? 'Power-up time is over!' : 'Wait for the paint to start!', out.reason) };
     bomb = out.tiles.length && g.round ? { round: g.round.n, team: g.mine[who].team, tiles: out.tiles } : null;
     return { reply: null, events: out.events, players: [who], claim: { player: who, slot: slot as number, value, right } };
   });
   if ('refuse' in done) return done.refuse;
   const b = bomb as { round: number; team: Team; tiles: number[] } | null;
-  if (b) {
-    try {
-      if (s0.edge && sv.edge?.clashBomb) await sv.edge.clashBomb(room, b.round, b.team, who, b.tiles);
-      else await sv.clashBomb(room, b.round, b.team, who, b.tiles);
-    } catch {
-      console.error(`classlive: clash bomb in room ${room} failed`);
-    }
-  }
+  if (b) await paintBomb(b);
   try {
     await sv.recordAnswers(who, `classlive:${room}:${s0.seed}:${slot}`, [{ key: marked.key, correct: right, ms, at: sv.now(), given: value }]);
   } catch {
     // The maths records are a bonus.
   }
   const g1 = done.session.game as ClashGame;
-  const next = done.session.state === 'live' && painting(g1.round, timeOf(done.row, sv.now())) ? await nextQuestionFor(sv, { ...done.row, session: done.session }, who) : null;
+  const next = done.session.state === 'live' && g1.round?.askTo === undefined && painting(g1.round, timeOf(done.row, sv.now())) ? await nextQuestionFor(sv, { ...done.row, session: done.session }, who) : null;
   return reply(done.session, done.row.startedAt, { right, answer: marked.answer, ...(next && next !== 'busy' ? { question: next } : {}) });
 }
 

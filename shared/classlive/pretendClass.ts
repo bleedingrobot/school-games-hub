@@ -317,9 +317,10 @@ export function pretendClass(opts: { size: number; seed: number; clock: { now():
         m = { p: { ...mine.spot }, v: { x: 0, y: 0 } };
         placedSeen = mine.placed;
       }
-      if (mine.courtIn === null && r && mine.seat === null && r.standing === null) {
+      const earning = !!r && r.askTo !== undefined && t < r.startAt;
+      if (mine.courtIn === null && r && mine.seat === null && r.standing === null && !earning) {
         const music = t < r.musicEnd;
-        const item = music && !mine.held ? r.items.find((x) => !x.by && Math.hypot(x.x - m!.p.x, x.y - m!.p.y) < 0.25) : undefined;
+        const item = music && !mine.held && (mine.bag ?? []).length < 3 ? r.items.find((x) => !x.by && Math.hypot(x.x - m!.p.x, x.y - m!.p.y) < 0.25) : undefined;
         if (music && Math.hypot(roam.x - m.p.x, roam.y - m.p.y) < 0.05) {
           const tile = r.tiles[Math.floor(rand() * r.tiles.length)];
           roam = tile && rand() < 0.5 ? { x: tile.x, y: tile.y } : { x: 0.1 + rand() * ((g.w ?? 1) - 0.2), y: 0.1 + rand() * 0.8 };
@@ -348,7 +349,16 @@ export function pretendClass(opts: { size: number; seed: number; clock: { now():
           busy = false;
         }
       }
-      const wantsQuestion = mine.courtIn !== null ? mine.courtRight < 3 && t - mine.lastAt > 3000 + rand() * 3000 : !!mine.held && !!r && t < r.musicEnd - 1500 && rand() < 0.1;
+      // Power-up time (games since 16 Dec 2026): answer for power-ups; while the music plays tap one now and then.
+      const bag = mine.bag ?? [];
+      if (!busy && g.askMs !== undefined && mine.courtIn === null && r && !r.stopped && t >= r.startAt && t < r.musicEnd - 1000 && bag.length && rand() < 0.06) {
+        busy = true;
+        await classLiveStep(services, id, { action: 'play', room, use: Math.floor(rand() * bag.length) });
+        busy = false;
+      }
+      const wantsQuestion = mine.courtIn !== null ? mine.courtRight < 3 && t - mine.lastAt > 3000 + rand() * 3000
+        : g.askMs !== undefined ? earning && !!r && r.askTo !== undefined && t < r.askTo && bag.length < 3 && t - mine.lastAt > 1500 && rand() < 0.15
+        : !!mine.held && !!r && t < r.musicEnd - 1500 && rand() < 0.1;
       if (wantsQuestion && !busy) {
         busy = true;
         const asked = await classLiveStep(services, id, { action: 'ask', room });

@@ -4,6 +4,10 @@
  * lava falls onto the lava raft. Right answers earn bricks (rebuild a sunk tile next to you, or pull a friend off the
  * raft) and switch on power-ups. On the raft you wait for a friend's rescue, or answer five right to climb back yourself.
  *
+ * Since 16 Dec 2026 NZ (James: no time to answer while running) questions come only in a "power-up time" before round 1 and
+ * then before every third round: each right answer earns a brick (hold at most MAX_BRICKS), and during runs a tap uses
+ * them, or switches on a power-up that was run over. Pupils on the raft still answer questions to climb back.
+ *
  * Movement happens on each pupil's device (`stepLava`, the same here and in the preview) and is saved through the shared
  * `classlive_move` (clamped to MAX_SPEED); the server reads the saved spots when a run ends (`advanceLava`).
  */
@@ -69,7 +73,17 @@ export const SHOW_MS = 3800;
 export const READY_MS = 4000;
 /** Right answers to climb off the raft on your own (James, 25 Nov 2026 NZ: out until a friend rescues, or 5 on your own). */
 export const RAFT_RIGHT = 5;
-export const ANSWER_GAP_MS = 1500;
+export const ANSWER_GAP_MS = 1200;
+/** Power-up time (questions that earn bricks) comes before round 1 and every POWERUP_EVERY rounds after (1, 4, 7, ...). */
+export const POWERUP_EVERY = 3;
+/** After power-up time: a short ready (look at the floor) before the run starts. */
+export const RUN_READY_MS = 3500;
+/** The power-up time the teacher picks, in seconds (20 recommended). */
+export const ASK_CHOICES = [15, 20, 30] as const;
+export const ASK_S = 20;
+export const lavaAskSeconds = (v: unknown): number => ((ASK_CHOICES as readonly number[]).includes(v as number) ? (v as number) : ASK_S);
+/** Does round n begin with power-up time (games made since 16 Dec 2026 only)? */
+export const hasPowerUpTime = (n: number) => (n - 1) % POWERUP_EVERY === 0;
 export const MAX_BRICKS = 3;
 export const RESCUE_BRICKS = 2;
 /** A sunk tile cools back to rock after this many rounds (so the floor never runs out). */
@@ -95,6 +109,10 @@ export interface LavaRound {
   n: number;
   /** The board's width (height 1); missing: a square board. */
   w?: number;
+  /** Power-up time (questions for bricks) runs from `readyAt` to `askTo`; missing in rounds without it. */
+  readyAt?: number;
+  askTo?: number;
+  /** The run starts here (after the power-up time and a short ready; when the round was made, without them). */
   startAt: number;
   runEnd: number;
   crackEnd: number;
@@ -114,6 +132,8 @@ export interface LavaRound {
   fell: string[] | null;
   /** Saved by Fire boots. */
   booted: string[];
+  /** The session's time ran out in the power-up time: nothing was scored. */
+  stopped?: true;
 }
 
 export interface LavaMine {
@@ -156,6 +176,8 @@ export interface LavaGame {
   mine: Record<string, LavaMine>;
   nextItem: number;
   runS: number;
+  /** The power-up time before rounds 1, 4, 7... (ms); missing in games made before 16 Dec 2026 (questions during the run). */
+  askMs?: number;
   /** Class totals for the end screen. */
   sankAll: number;
   builtAll: number;
@@ -432,14 +454,18 @@ export function makeLavaRound(g: LavaGame, n: number, startAt: number, random: (
     for (let i = 0; i < count; i++) items.push({ id: g.nextItem++, power: pick(LAVA_POWERS, random), by: null, ...openSpot() });
   }
   const run = g.runS * 1000;
+  // Power-up time first (rounds 1, 4, 7...), then a short ready, then the run; everything else shifts by that.
+  const readyAt = startAt;
+  const earn = g.askMs !== undefined && hasPowerUpTime(n);
+  if (earn) startAt = readyAt + (g.askMs as number) + RUN_READY_MS;
   return {
-    n, ...(g.w ? { w: g.w } : {}), startAt, runEnd: startAt + run, crackEnd: startAt + run + CRACK_MS, showEnd: startAt + run + CRACK_MS + SHOW_MS,
+    n, ...(g.w ? { w: g.w } : {}), ...(earn ? { readyAt, askTo: readyAt + (g.askMs as number) } : {}), startAt, runEnd: startAt + run, crackEnd: startAt + run + CRACK_MS, showEnd: startAt + run + CRACK_MS + SHOW_MS,
     pattern, glow: lit, late, frozen: [], bubbles, crust, fireball, items, fell: null, booted: [],
   };
 }
 
-export function newLava(map: LavaMap, runS: number = RUN_DEFAULT_S): LavaGame {
-  return { kind: 'lava', map, w: LAVA_W, round: null, sunk: Array(tilesOf(LAVA_W)).fill(0), mine: {}, nextItem: 1, runS: lavaRunSeconds(runS), sankAll: 0, builtAll: 0 };
+export function newLava(map: LavaMap, runS: number = RUN_DEFAULT_S, askS: number = ASK_S): LavaGame {
+  return { kind: 'lava', map, w: LAVA_W, round: null, sunk: Array(tilesOf(LAVA_W)).fill(0), mine: {}, nextItem: 1, runS: lavaRunSeconds(runS), askMs: lavaAskSeconds(askS) * 1000, sankAll: 0, builtAll: 0 };
 }
 
 export function freshLavaMine(i: number, w = 1): LavaMine {
@@ -448,6 +474,9 @@ export function freshLavaMine(i: number, w = 1): LavaMine {
     doubleIn: null, powersUsed: 0, grabs: 0, answered: 0, right: 0, wrong: 0, streak: 0, bestStreak: 0, lastAt: -ANSWER_GAP_MS, placed: 0, spot: lavaStartSpot(i, w),
   };
 }
+
+/** In the power-up time before a run (questions only; the floor is quiet)? */
+export const asking = (r: Pick<LavaRound, 'askTo'> | null | undefined, t: number) => !!r && r.askTo !== undefined && t < r.askTo;
 
 export const onRaft = (m: LavaMine | undefined) => !!m && m.raftIn !== null;
 export const lavaBoosted = (m: LavaMine | undefined, n: number) => !!m && m.speedTo !== null && n <= m.speedTo;
@@ -492,6 +521,13 @@ export function advanceLava(g: LavaGame, t: number, order: string[], positions: 
       continue;
     }
     if (r.fell === null) {
+      // The session's time ran out before the run began: the round stops and nothing is scored.
+      if (last && r.askTo !== undefined && t < r.startAt) {
+        r.fell = [];
+        r.stopped = true;
+        r.runEnd = r.crackEnd = r.showEnd = t;
+        break;
+      }
       if (t < r.runEnd) break;
       events.push(crack(g, r, order, positions));
       continue;
@@ -577,12 +613,18 @@ export function lavaGrab(g: LavaGame, who: string, itemId: unknown, at: Spot | u
   return { ok: true, events: [{ type: 'lava_grab', t, pupil: who, power: item.power }] };
 }
 
-/** What a question is for right now: climbing off the raft, switching on a held power-up, or earning a brick. */
-export function lavaQuestionFor(g: LavaGame, who: string): 'raft' | 'power' | 'brick' | null {
+/**
+ * What a question is for right now: climbing off the raft, or earning a brick. Games made before 16 Dec 2026 also ask
+ * during the run (a brick, or switching on a held power-up). Since then bricks come only in power-up time (`late`: an
+ * answer to a question asked in time still counts until the run starts), and a held power-up is switched on with a tap.
+ */
+export function lavaQuestionFor(g: LavaGame, who: string, t: number, late = false): 'raft' | 'power' | 'brick' | null {
   const m = g.mine[who];
   if (!m) return null;
   if (m.raftIn !== null) return m.raftRight < RAFT_RIGHT ? 'raft' : null;
-  if (!g.round) return null;
+  const r = g.round;
+  if (!r) return null;
+  if (g.askMs !== undefined) return r.askTo !== undefined && t >= (r.readyAt ?? 0) && t < (late ? r.startAt : r.askTo) && m.bricks < MAX_BRICKS ? 'brick' : null;
   if (m.held) return 'power';
   return m.bricks < MAX_BRICKS ? 'brick' : null;
 }
@@ -601,33 +643,9 @@ function nextOffRaft(g: LavaGame, order: string[], who: string): string | undefi
     .sort((a, b) => g.mine[b].raftRight - g.mine[a].raftRight || (g.mine[a].raftIn ?? 0) - (g.mine[b].raftIn ?? 0))[0];
 }
 
-/** A marked answer: on the raft it counts towards climbing back; otherwise a right one switches on a power or earns a brick. */
-export function lavaAnswered(g: LavaGame, who: string, right: boolean, order: string[], t: number, ms?: number):
-  { ok: true; purpose: 'raft' | 'power' | 'brick'; events: LavaEvent[] } | { ok: false; reason: 'too_soon' | 'not_now' } {
+/** Switches on the power-up a pupil holds (a right answer in old games, a tap since 16 Dec 2026). Their saved spot matters for an Ice blast. */
+function switchOn(g: LavaGame, who: string, order: string[], t: number): Extract<LavaEvent, { type: 'lava_power' }> {
   const m = g.mine[who];
-  const purpose = lavaQuestionFor(g, who);
-  if (!m || !purpose) return { ok: false, reason: 'not_now' };
-  if (t - m.lastAt < ANSWER_GAP_MS) return { ok: false, reason: 'too_soon' };
-  m.lastAt = t;
-  m.answered++;
-  if (right) {
-    m.right++;
-    m.streak++;
-    m.bestStreak = Math.max(m.bestStreak, m.streak);
-    if (ms !== undefined && ms >= 300 && (m.fastMs === undefined || ms < m.fastMs)) m.fastMs = ms;
-  } else {
-    m.wrong++;
-    m.streak = 0;
-  }
-  if (!right) return { ok: true, purpose, events: [] };
-  if (purpose === 'raft') {
-    m.raftRight = Math.min(RAFT_RIGHT, m.raftRight + 1);
-    return { ok: true, purpose, events: [{ type: 'raft_right', t, pupil: who, right: m.raftRight }] };
-  }
-  if (purpose === 'brick') {
-    m.bricks = Math.min(MAX_BRICKS, m.bricks + 1);
-    return { ok: true, purpose, events: [] };
-  }
   const r = g.round!;
   const power = m.held!;
   m.held = null;
@@ -657,7 +675,46 @@ export function lavaAnswered(g: LavaGame, who: string, right: boolean, order: st
       ev.freed = friend;
     }
   }
-  return { ok: true, purpose, events: [ev] };
+  return ev;
+}
+
+/** A tap on the big button during a run (or between runs): switches on the power-up they hold. */
+export function lavaUse(g: LavaGame, who: string, order: string[], t: number): { ok: true; events: LavaEvent[] } | { ok: false; reason: 'not_now' | 'none' } {
+  const m = g.mine[who];
+  const r = g.round;
+  if (!m || !r || g.askMs === undefined || m.raftIn !== null || t < r.startAt) return { ok: false, reason: 'not_now' };
+  if (!m.held) return { ok: false, reason: 'none' };
+  return { ok: true, events: [switchOn(g, who, order, t)] };
+}
+
+/** A marked answer: on the raft it counts towards climbing back; otherwise a right one switches on a power or earns a brick. */
+export function lavaAnswered(g: LavaGame, who: string, right: boolean, order: string[], t: number, ms?: number):
+  { ok: true; purpose: 'raft' | 'power' | 'brick'; events: LavaEvent[] } | { ok: false; reason: 'too_soon' | 'not_now' } {
+  const m = g.mine[who];
+  const purpose = lavaQuestionFor(g, who, t, true);
+  if (!m || !purpose) return { ok: false, reason: 'not_now' };
+  if (t - m.lastAt < ANSWER_GAP_MS) return { ok: false, reason: 'too_soon' };
+  m.lastAt = t;
+  m.answered++;
+  if (right) {
+    m.right++;
+    m.streak++;
+    m.bestStreak = Math.max(m.bestStreak, m.streak);
+    if (ms !== undefined && ms >= 300 && (m.fastMs === undefined || ms < m.fastMs)) m.fastMs = ms;
+  } else {
+    m.wrong++;
+    m.streak = 0;
+  }
+  if (!right) return { ok: true, purpose, events: [] };
+  if (purpose === 'raft') {
+    m.raftRight = Math.min(RAFT_RIGHT, m.raftRight + 1);
+    return { ok: true, purpose, events: [{ type: 'raft_right', t, pupil: who, right: m.raftRight }] };
+  }
+  if (purpose === 'brick') {
+    m.bricks = Math.min(MAX_BRICKS, m.bricks + 1);
+    return { ok: true, purpose, events: [] };
+  }
+  return { ok: true, purpose, events: [switchOn(g, who, order, t)] };
 }
 
 /** Spends a brick to rebuild a sunk tile within reach of the pupil's saved spot. */

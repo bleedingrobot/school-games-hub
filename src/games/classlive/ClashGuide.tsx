@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CLASH_MAPS, GOLDEN_WORTH, MAP_WORDS, POWERS, POWER_WORDS, UNLOCK, type ClashMap } from '../../../shared/classlive/clash';
+import { CLASH_MAPS, GOLDEN_WORTH, MAP_WORDS, MAX_BOMBS, POWERS, POWER_WORDS, UNLOCK, type ClashMap } from '../../../shared/classlive/clash';
 import { clashPowerPic } from './ClashBoard';
 import { painted } from './paintedArt';
 import './corners.css';
@@ -34,10 +34,10 @@ export function ClashGuide({ map, onClose }: { map: ClashMap; onClose: () => voi
           <h2>Power-ups and hazards</h2>
           <button type="button" className="cl-btn cl-btn--small" onClick={onClose}>Close ✕</button>
         </header>
-        <h3 className="fc-guide__title">💣 Paint bombs</h3>
-        <p className="fc-guide__note">Tap 💣 and answer a question. Right: a splat of your colour round where you stand (you stand still while you answer). Get 3 in a row for a bigger splat, 5 for a huge one.</p>
+        <h3 className="fc-guide__title">💣 Paint bombs <small>earned before each round</small></h3>
+        <p className="fc-guide__note">Before each round there is power-up time. Answer questions on your device: every right answer earns one paint bomb, up to {MAX_BOMBS}. While painting there are no questions. Tap 💣 to splat your colour round where you stand.</p>
         <h3 className="fc-guide__title">⚡ Power-ups <small>from round {UNLOCK.items}</small></h3>
-        <p className="fc-guide__note">Run over one to pick it up (you can carry one). Your next right answer switches it on, with the bomb.</p>
+        <p className="fc-guide__note">Run over one to pick it up (you can carry one). Tap it to switch it on. It doesn’t use a bomb.</p>
         <ul className="fc-guide__grid">
           {POWERS.map((p) => (
             <li key={p}>

@@ -59,7 +59,20 @@ export const SHOW_MS = 4500;
 /** A Golden ear buzzes this long before the music stops. */
 export const EAR_MS = 2000;
 export const COURT_RIGHT = 3;
-export const ANSWER_GAP_MS = 1500;
+export const ANSWER_GAP_MS = 1200;
+/**
+ * Power-up time (16 Dec 2026 NZ, James: no time to answer during play): before round 1 and every POWERUP_EVERY rounds
+ * after (1, 4, 7, ...), everyone answers their own questions; each right answer puts a power-up in their bag (at most
+ * BAG_MAX). While the music plays a tap switches one on. No questions during play (the courtyard still answers its 3).
+ */
+export const POWERUP_EVERY = 3;
+export const BAG_MAX = 3;
+/** After power-up time: a short ready before the music. */
+export const RUN_READY_MS = 3500;
+export const ASK_CHOICES = [15, 20, 30] as const;
+export const ASK_S = 20;
+export const thronesAskSeconds = (v: unknown): number => ((ASK_CHOICES as readonly number[]).includes(v as number) ? (v as number) : ASK_S);
+export const hasPowerUpTime = (n: number) => (n - 1) % POWERUP_EVERY === 0;
 /** Crowns: a throne, a golden throne, a lit dance tile when the music stops. */
 export const CROWNS = { throne: 1, golden: 3, dance: 1 } as const;
 
@@ -77,7 +90,10 @@ export interface ThroneRound {
   n: number;
   /** The hall's width (height 1); missing in rounds saved before the wide hall (square). */
   w?: number;
-  /** Times in ms since the session started. */
+  /** Times in ms since the session started. Power-up time (rounds 1, 4, 7... in games since 16 Dec 2026) runs from
+   * `readyAt` to `askTo`; the music starts at `startAt`. */
+  readyAt?: number;
+  askTo?: number;
   startAt: number;
   /** Picked when the round is made. Pupils' devices know it but never show it. */
   musicEnd: number;
@@ -116,6 +132,8 @@ export interface ThronesMine {
   courtStreak: number;
   escapes: number;
   held: ThronePower | null;
+  /** Power-ups earned in power-up time or picked up (games since 16 Dec 2026), switched on with a tap. */
+  bag?: ThronePower[];
   /** The round each switched-on power works in (speed and ghost: the last round). */
   stealIn: number | null;
   shieldIn: number | null;
@@ -152,6 +170,8 @@ export interface ThronesGame {
   round: ThroneRound | null;
   mine: Record<string, ThronesMine>;
   nextItem: number;
+  /** Power-up time before rounds 1, 4, 7... (ms); missing in games made before 16 Dec 2026 (questions during play). */
+  askMs?: number;
   /** Most steals and courtyard trips in all, for the end screen. */
   stealsAll: number;
   stoodAll: number;
@@ -374,21 +394,25 @@ export function makeRound(g: ThronesGame, n: number, startAt: number, random: ()
   }
   // Round 1 is a gentle 9 s; then anywhere from 7 to 15 s, so nobody can count it.
   const music = n === 1 ? 9000 : MUSIC_MIN_MS + Math.floor(random() * (MUSIC_MAX_MS - MUSIC_MIN_MS));
+  // Power-up time first (rounds 1, 4, 7...), then a short ready, then the music.
+  const readyAt = startAt;
+  const earn = g.askMs !== undefined && hasPowerUpTime(n);
+  if (earn) startAt = readyAt + (g.askMs as number) + RUN_READY_MS;
   const musicEnd = startAt + music;
   return {
-    n, ...(w > 1 ? { w } : {}), startAt, musicEnd, scrambleEnd: musicEnd + SCRAMBLE_MS, showEnd: musicEnd + SCRAMBLE_MS + SHOW_MS,
+    n, ...(w > 1 ? { w } : {}), ...(earn ? { readyAt, askTo: readyAt + (g.askMs as number) } : {}), startAt, musicEnd, scrambleEnd: musicEnd + SCRAMBLE_MS, showEnd: musicEnd + SCRAMBLE_MS + SHOW_MS,
     thrones, mimics: Array.from({ length: mimicsFor(n, k) }, (_, i) => ({ id: i, x: w / 2, y: 0.5, ate: [] })),
     tiles, items, storms, ice, teleports, roller, roller2, stopped: false, standing: null, dancers: [],
   };
 }
 
-export function newThrones(hall: Hall, w = THRONES_W): ThronesGame {
-  return { kind: 'thrones', hall, ...(w > 1 ? { w } : {}), round: null, mine: {}, nextItem: 1, stealsAll: 0, stoodAll: 0 };
+export function newThrones(hall: Hall, w = THRONES_W, askS: number = ASK_S): ThronesGame {
+  return { kind: 'thrones', hall, ...(w > 1 ? { w } : {}), round: null, mine: {}, nextItem: 1, askMs: thronesAskSeconds(askS) * 1000, stealsAll: 0, stoodAll: 0 };
 }
 
 export function freshMine(i: number, w = 1): ThronesMine {
   return {
-    crowns: 0, sat: 0, stood: 0, golden: 0, dances: 0, courtIn: null, courtRight: 0, courtStreak: 0, escapes: 0, held: null,
+    crowns: 0, sat: 0, stood: 0, golden: 0, dances: 0, courtIn: null, courtRight: 0, courtStreak: 0, escapes: 0, held: null, bag: [],
     stealIn: null, shieldIn: null, speedTo: null, ghostTo: null, earIn: null, doubleIn: null, seatIn: null, powersUsed: 0, grabs: 0,
     steals: 0, stolen: 0, eaten: 0, seat: null, answered: 0, right: 0, wrong: 0, streak: 0, bestStreak: 0, fastMs: null, lastAt: -ANSWER_GAP_MS,
     placed: 0, spot: hallStart(i, w),
@@ -433,6 +457,13 @@ export function advance(g: ThronesGame, t: number, order: string[], positions: P
       continue;
     }
     if (!r.stopped) {
+      // The session's time ran out before the music began: the round stops, nobody sits, nobody goes to the courtyard.
+      if (last && r.askTo !== undefined && t < r.startAt) {
+        r.stopped = true;
+        r.standing = [];
+        r.musicEnd = r.scrambleEnd = r.showEnd = t;
+        break;
+      }
       if (t < r.musicEnd) break;
       events.push(stopMusic(g, r, order, positions, random));
       continue;
@@ -606,28 +637,38 @@ export function grab(g: ThronesGame, who: string, itemId: unknown, at: Spot | un
   const r = g.round;
   const m = g.mine[who];
   if (!r || !m || r.stopped || t < r.startAt || t >= r.musicEnd || m.courtIn !== null) return { ok: false, reason: 'not_now' };
-  if (m.held) return { ok: false, reason: 'full' };
+  const bagged = g.askMs !== undefined;
+  if (bagged ? (m.bag ?? []).length >= BAG_MAX : m.held) return { ok: false, reason: 'full' };
   const item = r.items.find((x) => x.id === itemId);
   if (!item || item.by) return { ok: false, reason: 'gone' };
   if (!at || dist(at, item) > GRAB_R + AVATAR_R + 0.03) return { ok: false, reason: 'far' };
   item.by = who;
-  m.held = item.power;
+  if (bagged) (m.bag ??= []).push(item.power);
+  else m.held = item.power;
   m.grabs++;
   return { ok: true, events: [{ type: 'grab', t, pupil: who, power: item.power }] };
 }
 
-/** What a question is for: getting out of the courtyard, switching on a held power-up (while the music plays), or nothing. */
-export function questionFor(g: ThronesGame, who: string, t: number): 'court' | 'power' | null {
+/** In the power-up time before the music (questions only)? */
+export const asking = (r: Pick<ThroneRound, 'readyAt' | 'askTo'> | null | undefined, t: number) => !!r && r.askTo !== undefined && t >= (r.readyAt ?? 0) && t < r.askTo;
+
+/**
+ * What a question is for: getting out of the courtyard, earning a power-up (power-up time, games since 16 Dec 2026;
+ * `late`: an answer to a question asked in time still counts until the music starts), switching on a held power-up
+ * (older games, while the music plays), or nothing.
+ */
+export function questionFor(g: ThronesGame, who: string, t: number, late = false): 'court' | 'power' | 'earn' | null {
   const m = g.mine[who];
   if (!m) return null;
   if (m.courtIn !== null) return m.courtRight < COURT_RIGHT ? 'court' : null;
   const r = g.round;
+  if (g.askMs !== undefined) return !!r && r.askTo !== undefined && !r.stopped && t >= (r.readyAt ?? 0) && t < (late ? r.startAt : r.askTo) && (m.bag ?? []).length < BAG_MAX ? 'earn' : null;
   if (!m.held || !r || r.stopped || t >= r.musicEnd) return null;
   return 'power';
 }
 
 /** A marked answer: in the courtyard it counts towards coming back; otherwise a right one switches on the held power-up. */
-export function answered(g: ThronesGame, who: string, right: boolean, purpose: 'court' | 'power', t: number, ms?: number): { ok: true; events: ThronesEvent[] } | { ok: false; reason: 'too_soon' | 'not_now' } {
+export function answered(g: ThronesGame, who: string, right: boolean, purpose: 'court' | 'power' | 'earn', t: number, ms?: number, random: () => number = Math.random): { ok: true; events: ThronesEvent[] } | { ok: false; reason: 'too_soon' | 'not_now' } {
   const m = g.mine[who];
   if (!m) return { ok: false, reason: 'not_now' };
   if (t - m.lastAt < ANSWER_GAP_MS) return { ok: false, reason: 'too_soon' };
@@ -651,17 +692,27 @@ export function answered(g: ThronesGame, who: string, right: boolean, purpose: '
     m.courtRight = Math.min(COURT_RIGHT, m.courtRight + 1);
     m.courtStreak++;
     // Three right in a row: a Crown thief scroll to take back (James, 25 Nov 2026 NZ: "both").
-    const scroll = m.courtRight === COURT_RIGHT && m.courtStreak >= COURT_RIGHT && m.held === null;
-    if (scroll) m.held = 'steal';
+    const bagged = g.askMs !== undefined;
+    const scroll = m.courtRight === COURT_RIGHT && m.courtStreak >= COURT_RIGHT && (bagged ? (m.bag ?? []).length < BAG_MAX : m.held === null);
+    if (scroll && bagged) (m.bag ??= []).push('steal');
+    else if (scroll) m.held = 'steal';
     return { ok: true, events: [{ type: 'court_right', t, pupil: who, right: m.courtRight, scroll }] };
   }
   const r = g.round;
+  if (purpose === 'earn') {
+    // A right answer at any level earns the same: one power-up. No event: the big screen never shows who earned what.
+    if (right && (m.bag ?? []).length < BAG_MAX) (m.bag ??= []).push(pick(POWERS, random));
+    return { ok: true, events: [] };
+  }
   if (!m.held || !r || m.courtIn !== null || r.stopped) return { ok: false, reason: 'not_now' };
   if (!right) return { ok: true, events: [] };
   const power = m.held;
   m.held = null;
+  return { ok: true, events: [switchOn(m, who, power, r.n, t)] };
+}
+
+function switchOn(m: ThronesMine, who: string, power: ThronePower, n: number, t: number): ThronesEvent {
   m.powersUsed++;
-  const n = r.n;
   if (power === 'steal') m.stealIn = n;
   else if (power === 'shield') m.shieldIn = n;
   else if (power === 'speed') m.speedTo = n + 2;
@@ -669,7 +720,31 @@ export function answered(g: ThronesGame, who: string, right: boolean, purpose: '
   else if (power === 'ear') m.earIn = n;
   else if (power === 'double') m.doubleIn = n;
   else m.seatIn = n;
-  return { ok: true, events: [{ type: 'power', t, pupil: who, power }] };
+  return { type: 'power', t, pupil: who, power };
+}
+
+/** Already on this round (so a second tap doesn't waste one)? */
+export function powerOn(m: ThronesMine, power: ThronePower, n: number): boolean {
+  if (power === 'steal') return m.stealIn === n;
+  if (power === 'shield') return m.shieldIn === n;
+  if (power === 'speed') return m.speedTo !== null && n <= m.speedTo;
+  if (power === 'ghost') return m.ghostTo !== null && n <= m.ghostTo;
+  if (power === 'ear') return m.earIn === n;
+  if (power === 'double') return m.doubleIn === n;
+  return m.seatIn === n;
+}
+
+/** A tap on a power-up in the bag while the music plays (games since 16 Dec 2026): switches it on. */
+export function usePower(g: ThronesGame, who: string, index: unknown, t: number): { ok: true; events: ThronesEvent[] } | { ok: false; reason: 'not_now' | 'none' | 'on' } {
+  const m = g.mine[who];
+  const r = g.round;
+  if (!m || !r || g.askMs === undefined || m.courtIn !== null || r.stopped || t < r.startAt || t >= r.musicEnd) return { ok: false, reason: 'not_now' };
+  const bag = m.bag ?? [];
+  if (!Number.isInteger(index) || (index as number) < 0 || (index as number) >= bag.length) return { ok: false, reason: 'none' };
+  const power = bag[index as number];
+  if (powerOn(m, power, r.n)) return { ok: false, reason: 'on' };
+  bag.splice(index as number, 1);
+  return { ok: true, events: [switchOn(m, who, power, r.n, t)] };
 }
 
 /** The podium: the top 3 crown counts (ties share a place). */

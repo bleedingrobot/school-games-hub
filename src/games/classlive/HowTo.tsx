@@ -15,7 +15,7 @@ import { BAY_WORDS, isShark, SHARK } from '../../../shared/classlive/shark';
 import { HOWTO, VOICE_FOLDER } from './voiceLines';
 import { relaySheet } from './RelayCard';
 import { LAVA_HOWTO, LAVA_MAP_SAY } from './lavaVoice';
-import { LAVA_WORDS } from '../../../shared/classlive/lava';
+import { LAVA_WORDS, MAX_BRICKS } from '../../../shared/classlive/lava';
 import { ghostSheet } from './GhostCard';
 import { crewSheet } from './CrewCard';
 
@@ -131,8 +131,9 @@ export function sheetFor(game: Game): Sheet {
         { icon: '🕹️', text: 'Move your avatar with the joystick, or the arrow keys.', say: H[0] },
         { icon: '🔥', text: 'When tiles glow, get off them! When the countdown ends, they crack and sink.', say: H[1] },
         { icon: '🛶', text: 'Fall in and you wait on the raft for a friend to rescue you, or answer 5 questions to climb back.', say: H[2] },
-        { icon: '🧱', text: 'Right answers earn bricks: 1 builds a bridge over lava, 2 rescue a friend.', say: H[3] },
-        { icon: '⚡', text: 'Grab power-ups and answer to switch them on. Stay up the most rounds to win!', say: H[4] },
+        { icon: '🧮', text: `Before some rounds there is power-up time. Answer questions on your device: each right answer earns a brick (up to ${MAX_BRICKS}).`, say: H[3] },
+        { icon: '🧱', text: 'In the run, tap lava beside you to build a bridge with 1 brick, or use 2 bricks to rescue a friend.', say: H[4] },
+        { icon: '⚡', text: 'Run over a power-up, then tap the big button to switch it on. Stay up the most rounds to win!', say: H[5] },
       ],
     };
   }
@@ -145,7 +146,8 @@ export function sheetFor(game: Game): Sheet {
         { icon: '💃', text: 'Dance while the music plays. Be on a glowing dance tile when it stops for a bonus crown.', say: H[1] },
         { icon: '🪑', text: 'When the music stops, thrones pop up in new places. Run and sit on one! There are fewer every round. Careful: a throne with eyes is a hungry mimic. It eats you!', say: H[2] },
         { icon: '🏰', text: 'Left standing? Answer 3 questions in the courtyard to come back. 3 right in a row wins a 🗡️ Crown thief!', say: H[3] },
-        { icon: '👑', text: 'A throne is 1 crown, a golden throne is 3. Most crowns wins!', say: H[4] },
+        { icon: '⚡', text: 'Before some rounds: power-up time! Answer questions on your device to fill your bag (up to 3), then tap a power-up while the music plays.', say: H[4] },
+        { icon: '👑', text: 'A throne is 1 crown, a golden throne is 3. Most crowns wins!', say: H[5] },
       ],
     };
   }
@@ -158,9 +160,10 @@ export function sheetFor(game: Game): Sheet {
       steps: [
         { icon: '🕹️', text: 'You are on a colour team. Move with the joystick, or the arrow keys.', say: H[0] },
         { icon: '🎨', text: 'Every tile you run over turns your team colour.', say: H[1] },
-        { icon: '💣', text: 'Tap 💣 and answer a question: right splats your colour all around you. You stand still while you answer.', say: H[2] },
-        { icon: '🔥', text: 'Right answers in a row make a bigger splat.', say: H[3] },
-        { icon: '🏆', text: 'When the time is up we count the paint. Most rounds won wins!', say: H[4] },
+        { icon: '⚡', text: 'Before each round, answer questions on your device. Each right answer earns a paint bomb (up to 3).', say: H[2] },
+        { icon: '💣', text: 'While painting, tap 💣 to splat your colour all around you. No questions!', say: H[3] },
+        { icon: '🎁', text: 'Run over a power-up, then tap it to switch it on.', say: H[4] },
+        { icon: '🏆', text: 'When the time is up we count the paint. Most rounds won wins!', say: H[5] },
       ],
     };
   }
