@@ -8,7 +8,7 @@
 import type { Bag } from '../engine';
 import { speciesOf } from '../monsterBook';
 import type { Monster } from '../rules';
-import { TYPES, type TypeId } from '../types';
+import { TYPES, type EarthTypeId, type TypeId } from '../types';
 import { addBits, bitsForWin, hasBits, takeBits } from './bits';
 import type { Bits, Egg, ProgressEvent, Quest, QuestSave, Reward, Task } from './types';
 
@@ -266,11 +266,11 @@ export interface JobContext {
 const JOB_POOL = {
   battle: [
     (area: number): Job => ({ do: 'win', area, count: 3, hint: `Notice board: win {left} more battles in ${AREA_NAME[area]}`, reward: { items: { ball: 2 } } }),
-    (_area: number, type: TypeId): Job => ({ do: 'catch', type, count: 2, hint: `Notice board: catch {left} more ${TYPE_NAME[type]} monsters`, reward: { items: { potion: 2 } } }),
+    (_area: number, type: EarthTypeId): Job => ({ do: 'catch', type, count: 2, hint: `Notice board: catch {left} more ${TYPE_NAME[type]} monsters`, reward: { items: { potion: 2 } } }),
     (area: number): Job => ({ do: 'win', area, trainer: true, hint: `Notice board: beat a trainer in ${AREA_NAME[area]}`, reward: { items: { 'great-ball': 1 } } }),
   ],
   quiet: [
-    (_area: number, type: TypeId): Job => ({ do: 'bring', person: 'harbour-town:Notice Board', type, count: 3, hint: `Notice board: bring 3 ${TYPE_BITS[type]} to the board`, reward: { items: { 'super-potion': 1 } } }),
+    (_area: number, type: EarthTypeId): Job => ({ do: 'bring', person: 'harbour-town:Notice Board', type, count: 3, hint: `Notice board: bring 3 ${TYPE_BITS[type]} to the board`, reward: { items: { 'super-potion': 1 } } }),
     // The world sends { kind: 'visit', spot: 'enter' } when you arrive on a map.
     (area: number): Job => ({ do: 'visit', map: AREA_MAP[area], spot: 'enter', hint: `Notice board: visit ${AREA_NAME[area]}`, reward: { bits: { leaf: 2, water: 2 } } }),
   ],
@@ -278,8 +278,8 @@ const JOB_POOL = {
 
 const AREA_NAME: Record<number, string> = { 1: 'Kauri Bush', 2: 'Shell Beach', 3: 'Fire Mountain', 4: 'Snowy Peaks', 5: 'Glowworm Caves', 6: 'Harbour City' };
 const AREA_MAP: Record<number, string> = { 1: 'kauri-bush', 2: 'shell-beach', 3: 'fire-mountain', 4: 'snowy-peaks', 5: 'glowworm-caves', 6: 'harbour-city' };
-const TYPE_NAME: Record<TypeId, string> = { leaf: 'Leaf', water: 'Water', fire: 'Fire', ice: 'Ice', spark: 'Spark', stone: 'Stone' };
-const TYPE_BITS: Record<TypeId, string> = { leaf: 'kawakawa leaves', water: 'shells', fire: 'embers', ice: 'frost crystals', spark: 'glow dust', stone: 'pebbles' };
+const TYPE_NAME: Record<EarthTypeId, string> = { leaf: 'Leaf', water: 'Water', fire: 'Fire', ice: 'Ice', spark: 'Spark', stone: 'Stone' };
+const TYPE_BITS: Record<EarthTypeId, string> = { leaf: 'kawakawa leaves', water: 'shells', fire: 'embers', ice: 'frost crystals', spark: 'glow dust', stone: 'pebbles' };
 
 function hash(text: string): number {
   let h = 0x811c9dc5;
@@ -296,7 +296,7 @@ export function jobsFor(day: string, player: string, ctx: JobContext): Job[] {
   const areas = Array.from({ length: Math.min(6, Math.max(1, ctx.maxArea)) }, (_, i) => i + 1);
   const types = areas.map((a) => TYPES[a - 1]);
   const pick = <T,>(list: readonly T[], salt: string) => list[h(salt) % list.length];
-  const make = (maker: (area: number, type: TypeId) => Job, salt: string) => maker(pick(areas, `${salt}:a`), pick(types, `${salt}:t`));
+  const make = (maker: (area: number, type: EarthTypeId) => Job, salt: string) => maker(pick(areas, `${salt}:a`), pick(types, `${salt}:t`));
   const first = h('b1') % JOB_POOL.battle.length;
   const second = (first + 1 + (h('b2') % (JOB_POOL.battle.length - 1))) % JOB_POOL.battle.length;
   return [make(JOB_POOL.battle[first], 'b1'), make(JOB_POOL.battle[second], 'b2'), make(pick(JOB_POOL.quiet, 'q'), 'q')];

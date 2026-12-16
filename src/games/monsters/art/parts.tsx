@@ -23,6 +23,12 @@ export const PALETTES: Record<TypeId, Palette> = {
   ice: { main: '#a5f3fc', dark: '#0e7490', light: '#ecfeff', accent: '#3b82f6' },
   spark: { main: '#fde047', dark: '#a16207', light: '#fef9c3', accent: '#a855f7' },
   stone: { main: '#a8a29e', dark: '#44403c', light: '#e7e5e4', accent: '#f59e0b' },
+  goo: { main: '#a3e635', dark: '#4d7c0f', light: '#ecfccb', accent: '#f472b6' },
+  plasma: { main: '#f472b6', dark: '#9d174d', light: '#fce7f3', accent: '#22d3ee' },
+  crystal: { main: '#c4b5fd', dark: '#5b21b6', light: '#f5f3ff', accent: '#67e8f9' },
+  gravity: { main: '#818cf8', dark: '#3730a3', light: '#e0e7ff', accent: '#fbbf24' },
+  spore: { main: '#2dd4bf', dark: '#115e59', light: '#ccfbf1', accent: '#facc15' },
+  void: { main: '#475569', dark: '#0f172a', light: '#cbd5e1', accent: '#c084fc' },
 };
 
 /** The rare "shiny" colours: same drawing, a different colour. */
@@ -33,6 +39,13 @@ export const SHINY_PALETTES: Record<TypeId, Palette> = {
   ice: { main: '#fda4af', dark: '#9f1239', light: '#fff1f2', accent: '#facc15' },
   spark: { main: '#60a5fa', dark: '#1d4ed8', light: '#dbeafe', accent: '#f472b6' },
   stone: { main: '#fbbf24', dark: '#92400e', light: '#fef3c7', accent: '#38bdf8' },
+  // Alien shinies are "glitch" shinies: odd inverted colours, and the picture flickers (monster-art.css .mon-art--glitch).
+  goo: { main: '#e879f9', dark: '#701a75', light: '#fae8ff', accent: '#4ade80' },
+  plasma: { main: '#34d399', dark: '#065f46', light: '#d1fae5', accent: '#f43f5e' },
+  crystal: { main: '#fb923c', dark: '#7c2d12', light: '#ffedd5', accent: '#a3e635' },
+  gravity: { main: '#facc15', dark: '#713f12', light: '#fef9c3', accent: '#6366f1' },
+  spore: { main: '#f87171', dark: '#7f1d1d', light: '#fee2e2', accent: '#38bdf8' },
+  void: { main: '#f1f5f9', dark: '#64748b', light: '#ffffff', accent: '#22d3ee' },
 };
 
 export const OUTLINE = '#1e293b';

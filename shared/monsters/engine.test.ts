@@ -38,3 +38,22 @@ describe('damage', () => {
     expect(expOf(false)).toEqual(['digibud-1']);
   });
 });
+
+describe('Planet Numora types (alien world plan section 3)', () => {
+  it('each world keeps its own wheel, and between worlds only the Earth buddy type counts', async () => {
+    const { typeMultiplier } = await import('./types');
+    const { ALIEN_BOOK, MONSTER_BOOK, speciesOf } = await import('./monsterBook');
+    expect(typeMultiplier('goo', 'plasma')).toBe(1.5);
+    expect(typeMultiplier('plasma', 'goo')).toBe(0.75);
+    expect(typeMultiplier('void', 'goo')).toBe(1.5);
+    expect(typeMultiplier('leaf', 'spore')).toBe(1.5);
+    expect(typeMultiplier('leaf', 'goo')).toBe(1);
+    expect(typeMultiplier('spore', 'leaf')).toBe(1);
+    expect(typeMultiplier('leaf', 'water')).toBe(1.5);
+    expect(MONSTER_BOOK).toHaveLength(75);
+    expect(ALIEN_BOOK).toHaveLength(73);
+    // Aliens grow late enough that every form turns up on the planet (wild levels 46 to 70).
+    expect(speciesOf('blorbit-1').evolveAt).toBeGreaterThan(46);
+    expect(speciesOf('starkeeper-1').type2).toBe('void');
+  });
+});

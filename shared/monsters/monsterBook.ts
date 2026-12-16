@@ -9,7 +9,7 @@
  *    and the type's big attack once it is fully grown. (Attacks: name, power, animation id.)
  *  - `evolveAt` is the level each growth happens at: [stage 1 → 2, stage 2 → 3].
  */
-import type { TypeId } from './types';
+import { isAlienType, type TypeId } from './types';
 
 /** How often a monster turns up. Common and uncommon are the first 18 families; rare and ultra rare are new. */
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'ultra';
@@ -67,6 +67,12 @@ export const TYPE_ATTACKS: Record<TypeId, { basic: Attack; big: Attack }> = {
   ice: { basic: { name: 'Frost Share', power: 35, anim: 'ice-1' }, big: { name: 'Blizzard Split', power: 80, anim: 'ice-3' } },
   spark: { basic: { name: 'Zap Part', power: 35, anim: 'spark-1' }, big: { name: 'Thunder Whole', power: 80, anim: 'spark-3' } },
   stone: { basic: { name: 'Pebble Toss', power: 35, anim: 'stone-1' }, big: { name: 'Boulder Point', power: 80, anim: 'stone-3' } },
+  goo: { basic: { name: 'Gloop Lob', power: 35, anim: 'goo-1' }, big: { name: 'Jelly Quake', power: 80, anim: 'goo-3' } },
+  plasma: { basic: { name: 'Pink Zap', power: 35, anim: 'plasma-1' }, big: { name: 'Plasma Storm', power: 80, anim: 'plasma-3' } },
+  crystal: { basic: { name: 'Shard Ping', power: 35, anim: 'crystal-1' }, big: { name: 'Prism Blast', power: 80, anim: 'crystal-3' } },
+  gravity: { basic: { name: 'Float Bump', power: 35, anim: 'gravity-1' }, big: { name: 'Black Hole Hug', power: 80, anim: 'gravity-3' } },
+  spore: { basic: { name: 'Puff Cloud', power: 35, anim: 'spore-1' }, big: { name: 'Mushroom Bloom', power: 80, anim: 'spore-3' } },
+  void: { basic: { name: 'Shadow Blink', power: 35, anim: 'void-1' }, big: { name: 'Empty Space', power: 80, anim: 'void-3' } },
 };
 
 interface Family {
@@ -143,6 +149,52 @@ export const ULTRA_MONSTERS: Record<string, UltraMonster> = {
   equalizard: { type: 'water', type2: 'ice',   name: 'Equalizard', stats: { hp: 52, atk: 13, def: 13 }, moves: ['Balance Wave', 'Equal Frost'] },
 };
 
+/**
+ * PLANET NUMORA (docs/plans/monsters-alien-world/PLAN.md section 3). THE ALIEN NAMES FOR JAMES TO SEE. Aliens grow
+ * later than Earth monsters (wild aliens are levels 46 to 70), so every form turns up somewhere on the planet.
+ */
+export const ALIEN_FAMILIES: Record<string, Family> = {
+  blorbit:    { type: 'goo',     names: ['Blorbit', 'Blorbulon', 'Blorbazoid'],       stats: { hp: 44, atk: 11, def: 11 }, moves: ['Wobble Bop', 'Cube Squish'],      evolveAt: [52, 62] },
+  squishle:   { type: 'goo',     names: ['Squishle', 'Squashle', 'Squashlord'],       stats: { hp: 50, atk: 9,  def: 13 }, moves: ['Squish Splat', 'Slime Slam'],     evolveAt: [53, 63] },
+  gloopop:    { type: 'goo',     names: ['Gloopop', 'Gloopster', 'Gloopotron'],       stats: { hp: 38, atk: 13, def: 9 },  moves: ['Pop Drip', 'Gloop Rocket'],      evolveAt: [52, 62] },
+  zappik:     { type: 'plasma',  names: ['Zappik', 'Zapplume', 'Zapocalypse'],        stats: { hp: 38, atk: 13, def: 9 },  moves: ['Fizz Flick', 'Pink Lightning'],  evolveAt: [52, 62] },
+  kitelash:   { type: 'plasma',  names: ['Kitelash', 'Kitezap', 'Kitestorm'],         stats: { hp: 42, atk: 11, def: 11 }, moves: ['Tentacle Tug', 'Kite Crackle'],  evolveAt: [52, 63] },
+  fizzlit:    { type: 'plasma',  names: ['Fizzlit', 'Fizzbang', 'Fizzblaster'],       stats: { hp: 46, atk: 10, def: 12 }, moves: ['Bubble Burst', 'Fizz Flood'],    evolveAt: [54, 64] },
+  zingle:     { type: 'crystal', names: ['Zingle', 'Zinglaze', 'Zingleshard'],        stats: { hp: 40, atk: 12, def: 10 }, moves: ['Ring Ping', 'Glass Chime'],      evolveAt: [52, 62] },
+  glintsnail: { type: 'crystal', names: ['Glintsnail', 'Prismshell', 'Shardmonarch'], stats: { hp: 50, atk: 9,  def: 13 }, moves: ['Shell Shine', 'Slow Sparkle'],   evolveAt: [53, 63] },
+  quartzling: { type: 'crystal', names: ['Quartzling', 'Quartzbeast', 'Quartzaroo'],  stats: { hp: 44, atk: 12, def: 10 }, moves: ['Gem Jab', 'Quartz Kick'],        evolveAt: [54, 64] },
+  floatbit:   { type: 'gravity', names: ['Floatbit', 'Hoverbit', 'Orbiton'],          stats: { hp: 40, atk: 11, def: 11 }, moves: ['Drift Nudge', 'Orbit Spin'],     evolveAt: [52, 62] },
+  squonk:     { type: 'gravity', names: ['Squonk', 'Squonkle', 'Megasquonk'],         stats: { hp: 48, atk: 10, def: 13 }, moves: ['Squonk Stomp', 'Heavy Honk'],    evolveAt: [53, 63] },
+  tumblob:    { type: 'gravity', names: ['Tumblob', 'Spinblob', 'Vortiblob'],         stats: { hp: 38, atk: 13, def: 9 },  moves: ['Tumble Roll', 'Vortex Twirl'],   evolveAt: [54, 64] },
+  puffpod:    { type: 'spore',   names: ['Puffpod', 'Puffcap', 'Puffmonarch'],        stats: { hp: 42, atk: 11, def: 11 }, moves: ['Sneeze Puff', 'Cap Bonk'],       evolveAt: [52, 62] },
+  fungeye:    { type: 'spore',   names: ['Fungeye', 'Fungazer', 'Fungaloom'],         stats: { hp: 36, atk: 13, def: 9 },  moves: ['Stare Spore', 'Glow Gaze'],      evolveAt: [52, 63] },
+  mossmop:    { type: 'spore',   names: ['Mossmop', 'Mossmangle', 'Mossmonster'],     stats: { hp: 50, atk: 9,  def: 13 }, moves: ['Mop Swish', 'Moss Wrap'],       evolveAt: [54, 64] },
+  eyebob:     { type: 'void',    names: ['Eyebob', 'Eyeblink', 'Eyegazer'],           stats: { hp: 38, atk: 13, def: 9 },  moves: ['Blink Beam', 'Stare Down'],      evolveAt: [52, 62] },
+  chompuff:   { type: 'void',    names: ['Chompuff', 'Chompcloud', 'Chompstorm'],     stats: { hp: 44, atk: 12, def: 10 }, moves: ['Cloud Chomp', 'Gnash Gust'],     evolveAt: [53, 63] },
+  shadoodle:  { type: 'void',    names: ['Shadoodle', 'Shadowdle', 'Shadowlord'],     stats: { hp: 46, atk: 10, def: 12 }, moves: ['Doodle Dark', 'Shade Scribble'], evolveAt: [54, 64] },
+};
+
+/** One alien family of each type turns up less often. */
+export const ALIEN_UNCOMMON: ReadonlySet<string> = new Set(['squishle', 'fizzlit', 'quartzling', 'tumblob', 'mossmop', 'shadoodle']);
+
+/** Rare aliens (one per type) and the three sleeping space giants (the giant you wake is the second form). */
+export const ALIEN_RARE_FAMILIES: Record<string, RareFamily> = {
+  wobbluxe:  { type: 'goo',     names: ['Wobbluxe', 'Wobblumax'],   stats: { hp: 52, atk: 11, def: 13 }, moves: ['Lux Wobble', 'Max Jiggle'],        evolveAt: 58 },
+  plasmink:  { type: 'plasma',  names: ['Plasmink', 'Plasmanta'],   stats: { hp: 44, atk: 13, def: 11 }, moves: ['Ink Zap', 'Manta Surge'],          evolveAt: 58 },
+  geodon:    { type: 'crystal', names: ['Geodon', 'Geodragon'],     stats: { hp: 48, atk: 12, def: 12 }, moves: ['Geode Bite', 'Dragon Facet'],      evolveAt: 58 },
+  orbitoad:  { type: 'gravity', names: ['Orbitoad', 'Planetoad'],   stats: { hp: 50, atk: 11, def: 13 }, moves: ['Moon Hop', 'Planet Plop'],         evolveAt: 58 },
+  sporacorn: { type: 'spore',   names: ['Sporacorn', 'Sporoak'],    stats: { hp: 50, atk: 11, def: 13 }, moves: ['Acorn Puff', 'Oak Bloom'],         evolveAt: 58 },
+  nullowl:   { type: 'void',    names: ['Nullowl', 'Voidhoot'],     stats: { hp: 42, atk: 13, def: 11 }, moves: ['Null Hoot', 'Void Swoop'],         evolveAt: 58 },
+  gloopling: { type: 'goo',     names: ['Gloopling', 'Gloopzilla'], stats: { hp: 62, atk: 12, def: 14 }, moves: ['Snore Slosh', 'Giant Gloop'],      evolveAt: 62, giant: true },
+  prismite:  { type: 'crystal', names: ['Prismite', 'Prismaw'],     stats: { hp: 58, atk: 13, def: 14 }, moves: ['Sleepy Shine', 'Prism Yawn'],      evolveAt: 62, giant: true },
+  snoozlet:  { type: 'void',    names: ['Snoozlet', 'Snoozar'],     stats: { hp: 60, atk: 13, def: 13 }, moves: ['Dream Dark', 'Snooze Eclipse'],    evolveAt: 62, giant: true },
+};
+
+/** The Star Keeper: the planet's one legend, one per player (crystal and void). */
+export const ALIEN_ULTRAS: Record<string, UltraMonster> = {
+  starkeeper: { type: 'crystal', type2: 'void', name: 'Star Keeper', stats: { hp: 58, atk: 15, def: 14 }, moves: ['Moonlight Beam', 'Starless Night'] },
+};
+
 /** Moves' power: the type's basic attack is 35, then the family's two own attacks. */
 const OWN_POWER = [45, 60] as const;
 
@@ -150,8 +202,8 @@ const scaled = (stats: Stats, by: number): Stats => ({ hp: Math.round(stats.hp *
 
 function build(): Species[] {
   const out: Species[] = [];
-  for (const [family, f] of Object.entries(FAMILIES)) {
-    const rarity: Rarity = UNCOMMON.has(family) ? 'uncommon' : 'common';
+  for (const [family, f] of [...Object.entries(FAMILIES), ...Object.entries(ALIEN_FAMILIES)]) {
+    const rarity: Rarity = UNCOMMON.has(family) || ALIEN_UNCOMMON.has(family) ? 'uncommon' : 'common';
     const { basic, big } = TYPE_ATTACKS[f.type];
     const own = f.moves.map((name, i): Attack => ({ name, power: OWN_POWER[i], anim: `${f.type}-2` }));
     const idOf = (i: number) => `${family}-${i + 1}`;
@@ -173,7 +225,7 @@ function build(): Species[] {
     });
   }
   // Rare families: the first form knows the basic attack and its first move; the grown form has all four.
-  for (const [family, f] of Object.entries(RARE_FAMILIES)) {
+  for (const [family, f] of [...Object.entries(RARE_FAMILIES), ...Object.entries(ALIEN_RARE_FAMILIES)]) {
     const { basic, big } = TYPE_ATTACKS[f.type];
     const own = f.moves.map((name, i): Attack => ({ name, power: OWN_POWER[i], anim: `${f.type}-2` }));
     f.names.forEach((name, i) => {
@@ -193,7 +245,7 @@ function build(): Species[] {
     });
   }
   // Ultra rares: one own move of each type and the big attack of each type, so a pupil picks which topic to answer.
-  for (const [family, u] of Object.entries(ULTRA_MONSTERS)) {
+  for (const [family, u] of [...Object.entries(ULTRA_MONSTERS), ...Object.entries(ALIEN_ULTRAS)]) {
     out.push({
       id: `${family}-1`,
       name: u.name,
@@ -222,19 +274,31 @@ export const attackType = (species: Species, attack: Attack): TypeId => attack.t
 const GROWTH: Record<string, number[]> = {
   ...Object.fromEntries(Object.entries(FAMILIES).map(([id, f]) => [id, f.evolveAt])),
   ...Object.fromEntries(Object.entries(RARE_FAMILIES).map(([id, f]) => [id, [f.evolveAt]])),
+  ...Object.fromEntries(Object.entries(ALIEN_FAMILIES).map(([id, f]) => [id, f.evolveAt])),
+  ...Object.fromEntries(Object.entries(ALIEN_RARE_FAMILIES).map(([id, f]) => [id, [f.evolveAt]])),
 };
+const ONE_FORM = new Set([...Object.keys(ULTRA_MONSTERS), ...Object.keys(ALIEN_ULTRAS)]);
 
 /** Is this a family name (as a map's wild list or an egg uses them), rather than one fixed species? */
-export const isFamily = (id: string) => id in GROWTH || id in ULTRA_MONSTERS;
+export const isFamily = (id: string) => id in GROWTH || ONE_FORM.has(id);
 
-/** All 75 entries, family by family, first form to last: the first 18 families, the rare ones, then the ultra rares. */
-export const MONSTER_BOOK: readonly Species[] = build();
+const EVERY: readonly Species[] = build();
 
-const BY_ID = new Map(MONSTER_BOOK.map((s) => [s.id, s]));
+/** Is this an alien from Planet Numora (by its type)? */
+export const isAlien = (s: Species) => isAlienType(s.type);
+
+/** The Earth book: all 75 entries, family by family, first form to last: the first 18 families, the rare ones, then the ultra rares. */
+export const MONSTER_BOOK: readonly Species[] = EVERY.filter((s) => !isAlien(s));
+/** The alien book: 73 entries in the same order (54 aliens, 12 rare aliens and space giants, the Star Keeper). */
+export const ALIEN_BOOK: readonly Species[] = EVERY.filter(isAlien);
+/** Both books, Earth first. */
+export const ALL_MONSTERS: readonly Species[] = [...MONSTER_BOOK, ...ALIEN_BOOK];
+
+const BY_ID = new Map(EVERY.map((s) => [s.id, s]));
 
 /** The form of a family a monster of this level has (first form below its first growth level, and so on). */
 export function formAt(family: string, level: number): string {
-  if (family in ULTRA_MONSTERS) return `${family}-1`;
+  if (ONE_FORM.has(family)) return `${family}-1`;
   const at = GROWTH[family];
   if (!at) throw new Error(`No monster family "${family}" in the monster book`);
   return `${family}-${1 + at.filter((l) => level >= l).length}`;

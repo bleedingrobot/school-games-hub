@@ -401,7 +401,7 @@ export function checkSave(prev: Stored | null, raw: unknown, nowMs: number, play
     before = prev;
   } else {
     const s = item.start;
-    if (!Array.isArray(s) || s.length !== 2 || !s.every((t) => TYPES.includes(t as TypeId))) return fail('start');
+    if (!Array.isArray(s) || s.length !== 2 || !s.every((t) => (TYPES as readonly string[]).includes(t as string))) return fail('start');
     before = { world: newWorld({ maps: MAPS }, startTeam(s as [TypeId, TypeId]), w.seed), at: item.at - LIMITS.firstSaveSeconds * 1000 };
   }
   const was = before.world;
