@@ -5,11 +5,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ACHIEVEMENTS, BOOSTS, CAVERNS, DIG_TIERS, POINTS, EXTRA_TIME_SECONDS, GEMS, LAST_LEVEL, LEVELS, QUESTION_CAP, QUESTION_CAP_LAST, RARE_GEMS, RARE_TIER_NAME, RARITY_PRICE,
-  REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, BEDS, LAST_BED, LAST_CAVERN, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
+  REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, ASTEROIDS, BEDS, LAST_ASTEROID, LAST_BED, LAST_CAVERN, LOW_GRAVITY, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
 } from '../../../shared/diamond/config';
 import { SHINY_CHANCE, TIER_RULES, digTierOf, goalWords } from '../../../shared/diamond/caverns';
 import { AMMONITE, AMMONITE_CHANCE, BONE_COUNT, FIND_TIER_NAMES, RARE_FINDS, SKELETONS, bedGoalWords, findOf, fractionWords, parseBone } from '../../../shared/diamond/fossils';
-import { boostPrice, digOpen, fossilOpen, type Player } from '../../../shared/diamond/progress';
+import { asteroidOpen, boostPrice, digOpen, fossilOpen, type Player } from '../../../shared/diamond/progress';
+import { SHOOTING_STAR, SHOOTING_STAR_CHANCE, SPACE_FINDS, spaceGoalWords, spaceName, spaceOf } from '../../../shared/diamond/space';
+import { SPACE_TIER_COLOUR, drawSpaceFind } from './art/space';
+import { StarChart } from './StarChart';
 import { TIER_COLOUR, monsterName, monsterUrl } from './art/monsters';
 import { MonsterBook } from './MonsterBook';
 import { FossilMuseum } from './FossilMuseum';
@@ -51,7 +54,7 @@ const sharePercent = Math.round(REPLAY_COIN_SHARE * 100);
 
 // ————————————————————————————————————— Level end —————————————————————————————————————
 
-export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, onFindBook, againLabel }: {
+export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, onFindBook, onStarChart, againLabel }: {
   ended: Ended;
   unlimited?: boolean;
   double?: boolean;
@@ -62,6 +65,8 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   onMuseum?: () => void;
   /** Open the Rare Bone Book (to see new finds). */
   onFindBook?: () => void;
+  /** Open the Star Chart (to see new space finds). */
+  onStarChart?: () => void;
   againLabel: string;
 }) {
   const r = ended.result;
@@ -75,6 +80,9 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   useEffect(() => heading.current?.focus(), []);
   const cavern = spec.cavern;
   const bed = spec.bed;
+  const asteroid = spec.asteroid;
+  const found = r.space ?? [];
+  const newSpace = ended.newSpace ?? [];
   const name = nameOfLevel(r.level);
   const newBones = ended.newBones ?? [];
   const newFinds = ended.newFinds ?? [];
@@ -88,7 +96,8 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
       {bookDone && <GemLordWon />}
       {r.level === LAST_LEVEL && r.diamond && <p className="dd-earned" role="status">A gate has opened below the diamond: the <strong>Monster Dig</strong>! Find it at the bottom of the level map.</p>}
       {r.level === LAST_CAVERN && r.passed && ended.newLevel && <p className="dd-earned" role="status">A new dig has opened below the last cavern: the <strong>Fossil Dig</strong>! Find it on the level map, and fit your bones in the Fossil Museum.</p>}
-      {r.passed ? <Stars n={r.stars} /> : <p>{bed ? `${bedGoalWords(bed.goal)}. You dug up ${dug.length}. Try again!` : cavern ? `${goalWords(cavern.goal)}. You caught ${r.monsters.length}. Try again!` : r.level === LAST_LEVEL ? 'The Heart Diamond is still down there. Try again!' : `You banked ${r.banked} of ${spec.target}. Try again!`}</p>}
+      {r.level === LAST_BED && r.passed && ended.newLevel && <p className="dd-earned" role="status">A mining ship has landed below the last bed: the <strong>Asteroid Mine</strong>! Find it on the level map. Things move out there, so time your drops.</p>}
+      {r.passed ? <Stars n={r.stars} /> : <p>{asteroid ? `${spaceGoalWords(asteroid.goal)}. You brought up ${found.length}. Try again!` : bed ? `${bedGoalWords(bed.goal)}. You dug up ${dug.length}. Try again!` : cavern ? `${goalWords(cavern.goal)}. You caught ${r.monsters.length}. Try again!` : r.level === LAST_LEVEL ? 'The Heart Diamond is still down there. Try again!' : `You banked ${r.banked} of ${spec.target}. Try again!`}</p>}
       {cavern && r.monsters.length > 0 && (
         <div className="dd-card">
           <h3 className="dd-h3">Monsters caught</h3>
@@ -161,6 +170,34 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
           )}
         </div>
       )}
+      {asteroid && (
+        <div className="dd-card">
+          <h3 className="dd-h3">Space finds</h3>
+          {found.length === 0 ? <p>No space finds this time.</p> : (
+            <ul className="dd-mb-caught">
+              {found.map((f, i) => {
+                const find = spaceOf(f.id);
+                const tier = find?.tier ?? 'rare';
+                const isNew = newSpace.includes(f.id) && !found.slice(0, i).some((o) => o.id === f.id);
+                return (
+                  <li key={i} className={isNew ? 'is-new' : ''} style={{ ['--tier' as string]: f.id === SHOOTING_STAR ? '#fff3a0' : SPACE_TIER_COLOUR[tier] }}>
+                    <Sprite size={56} draw={(c, t) => drawSpaceFind(c, f.id, tier, 50, 50, 26, t, true)} />
+                    <span className="dd-mb-caught__name">{spaceName(f.id)}</span>
+                    <span className="dd-small">{f.id === SHOOTING_STAR ? 'A shiny! 1 in 80' : `${tier === 'super' ? 'Super rare' : tier[0].toUpperCase() + tier.slice(1)}`}</span>
+                    {isNew && <span className="dd-chip dd-chip--gold">New!</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {newSpace.map((id) => <p key={id} className="dd-earned" role="status">New in your Star Chart: <strong>{spaceName(id)}</strong>!</p>)}
+          {newSpace.length > 0 && onStarChart && (
+            <div className="dd-row">
+              <button type="button" className="button button--play dd-btn" onClick={onStarChart}>Open the Star Chart</button>
+            </div>
+          )}
+        </div>
+      )}
       {rareCaught.map((g) => (
         <div key={g.id} className={`dd-rare-won is-${g.tier}`} role="status">
           <Sprite size={110} animate draw={(c, t) => { drawRareAura(c, g.id, 50, 50, 18, t); drawGem(c, g.id, 50, 50, 22); }} />
@@ -194,6 +231,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
         {r.questions > 0 && <p>Hold on! questions: you held on {r.held} of {r.questions} times.</p>}
         {r.freeBoost && <p>A mystery sack gave you a free {BOOSTS.find((b) => b.id === r.freeBoost)?.name} for your next level.</p>}
         {ended.newLevel && r.level < LAST_LEVEL && !unlimited && !(double && (ended.player.newLevelCount ?? 1) < 2) && <p>Level {r.level + 1} opens tomorrow. You can replay any level you’ve passed for stars, gems and coins.</p>}
+        {ended.newLevel && asteroid && r.level < LAST_ASTEROID && !unlimited && !(double && (ended.player.rocks?.newCount ?? 1) < 2) && <p>Asteroid {r.level - LAST_BED + 1} opens tomorrow. You can replay any asteroid you’ve passed to find more for your Star Chart.</p>}
         {ended.newLevel && bed && r.level < LAST_BED && !unlimited && !(double && (ended.player.beds?.newCount ?? 1) < 2) && <p>Bed {r.level - LAST_CAVERN + 1} opens tomorrow. You can replay any bed you’ve passed to dig up more bones.</p>}
         {ended.newLevel && cavern && r.level < LAST_LEVEL + 10 && !unlimited && !(double && (ended.player.caves?.newCount ?? 1) < 2) && <p>Cavern {r.level - LAST_LEVEL + 1} opens tomorrow. You can replay any cavern you’ve passed to hunt for more monsters.</p>}
         {ended.points > 0 && <p>+{ended.points} {ended.points === 1 ? 'point' : 'points'} for the hub.</p>}
@@ -309,7 +347,7 @@ export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, can
 
 const prettyDate = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export type BookTab = 'gems' | 'monsters' | 'fossils' | 'finds';
+export type BookTab = 'gems' | 'monsters' | 'fossils' | 'finds' | 'stars';
 
 export function GemBook({ player, backend, onPlayer, onBack, onNoteSeen, start }: {
   player: Player;
@@ -326,8 +364,17 @@ export function GemBook({ player, backend, onPlayer, onBack, onNoteSeen, start }
   useEffect(() => { if (note) onNoteSeen?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const hasMonsters = digOpen(player) || Object.keys(player.lifetime.monsters ?? {}).length > 0;
   const hasFossils = fossilOpen(player) || Object.keys(player.lifetime.fossils ?? {}).length > 0;
-  const [tab, setTab] = useState<BookTab>(start && hasFossils ? start : digOpen(player) && !note ? 'monsters' : 'gems');
-  const tabs = hasMonsters || hasFossils ? <BookTabs tab={tab} fossils={hasFossils} monsters={hasMonsters} onPick={setTab} /> : null;
+  const hasSpace = asteroidOpen(player) || Object.keys(player.lifetime.space ?? {}).length > 0;
+  const [tab, setTab] = useState<BookTab>(start && (start === 'stars' ? hasSpace : hasFossils) ? start : digOpen(player) && !note ? 'monsters' : 'gems');
+  const tabs = hasMonsters || hasFossils || hasSpace ? <BookTabs tab={tab} fossils={hasFossils} monsters={hasMonsters} space={hasSpace} onPick={setTab} /> : null;
+  if (tabs && tab === 'stars') {
+    return (
+      <Page id="dd-book-title" title="Star Chart" onBack={onBack}>
+        {tabs}
+        <StarChart player={player} />
+      </Page>
+    );
+  }
   if (tabs && tab === 'fossils') {
     return (
       <Page id="dd-book-title" title="Fossil Museum" onBack={onBack}>
@@ -355,11 +402,12 @@ export function GemBook({ player, backend, onPlayer, onBack, onNoteSeen, start }
   return <GemPages player={player} onBack={onBack} note={note} tabs={tabs} />;
 }
 
-function BookTabs({ tab, monsters, fossils, onPick }: { tab: BookTab; monsters: boolean; fossils: boolean; onPick: (t: BookTab) => void }) {
+function BookTabs({ tab, monsters, fossils, space, onPick }: { tab: BookTab; monsters: boolean; fossils: boolean; space: boolean; onPick: (t: BookTab) => void }) {
   const list = [
     { id: 'gems' as const, name: 'Gem Book', about: 'Gems and rare gems' },
     ...(monsters ? [{ id: 'monsters' as const, name: 'Monster Book', about: 'Monsters from the Monster Dig' }] : []),
     ...(fossils ? [{ id: 'fossils' as const, name: 'Fossil Museum', about: 'Bones from the Fossil Dig' }, { id: 'finds' as const, name: 'Rare Bone Book', about: 'Rare finds from the beds' }] : []),
+    ...(space ? [{ id: 'stars' as const, name: 'Star Chart', about: 'Space finds from the Asteroid Mine' }] : []),
   ];
   return (
     <div className="dd-shoptabs" role="tablist" aria-label="Which book">
@@ -550,6 +598,10 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
         <p>One fossil spot in {Math.round(1 / AMMONITE_CHANCE)} holds a shiny <strong>Golden Ammonite</strong>. Spare copies of a bone go in the <strong>Bone Box</strong>: swap 2 spare copies for a bone you’re missing. In the beds the Shop also sells the Fossil Brush and the Dig Map. One new bed a day, and passed beds are always open to replay.</p>
         <h3 className="dd-h3">The Rare Bone Book</h3>
         <p>Now and then a go in the fossil beds buries a <strong>rare find</strong>, like a Moa Egg or a Raptor Claw. It isn’t a skeleton bone. It’s buried deep, and it can crack like a rare bone. There are {RARE_FINDS.length} to find, from Uncommon to Legendary, and the rarest is the <strong>Lily White Bone</strong>: 1 go in {RARE_FINDS[RARE_FINDS.length - 1].oneIn}. Each find you dig up goes in your <strong>Rare Bone Book</strong> (in Books, on the map), kept for good. Every page shows its chance as a percentage, a fraction and “1 in …”, and how many you’d expect by now from the goes you’ve dug.</p>
+        <h3 className="dd-h3">The Asteroid Mine</h3>
+        <p>Pass the last fossil bed ({levelSpec(LAST_BED).place}) and a mining ship lands on an asteroid, for good: {ASTEROIDS.length} asteroid levels, from {ASTEROIDS[0].place} to {ASTEROIDS[ASTEROIDS.length - 1].place}. Space finds are buried like gems, and each level has a goal, like “{spaceGoalWords(ASTEROIDS[0].asteroid!.goal)}”.</p>
+        <p><strong>Things move out there!</strong> Space rocks drift slowly about, some spin round a big rock in a ring, meteor showers knock loose rocks about every 20 seconds, and at the Black Hole Edge the finds slide towards the middle. Watch, then time your drop. There’s <strong>low gravity</strong> too: everything reels up {Math.round((LOW_GRAVITY - 1) * 100)}% faster.</p>
+        <p>A find may wobble loose on the way up. A Hold on! question comes up from your own maths, as with gems (at most {QUESTION_CAP} a level, {QUESTION_CAP_LAST} on the last asteroid): right, and it comes up; wrong, and it floats back down where you can grab it again. Each new kind goes in your <strong>Star Chart</strong> (in Books, on the map), kept for good, with a real space fact. There are {SPACE_FINDS.length}, and the last is the <strong>Star Heart</strong>, deep in the last asteroid with big rocks orbiting round it: drop through a gap! One find spot in {Math.round(1 / SHOOTING_STAR_CHANCE)} holds a shiny <strong>Shooting Star</strong>. In the asteroids the Shop also sells the Tractor Beam and the Star Scanner.</p>
         <h3 className="dd-h3">One new level a day</h3>
         <p>You can try today’s new level as many times as you like. Once you pass it, the next level opens tomorrow. Levels you’ve passed are always open to replay. Some days your teacher may give unlimited new levels.</p>
         <h3 className="dd-h3">Stars and coins</h3>
@@ -559,7 +611,7 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
         <h3 className="dd-h3">The Shop</h3>
         <p>The Shop has two tabs. <strong>Boosts</strong> help on your next level only:</p>
         <ul>
-          {BOOSTS.map((b) => <li key={b.id}><strong>{b.name}</strong> ({b.base} + {b.perLevel} × the {b.beds ? 'bed' : b.caverns ? 'cavern' : 'level'} number{b.beds ? ', beds only' : b.caverns ? ', caverns only' : ''}): {b.id === 'extraTime' ? `${EXTRA_TIME_SECONDS} more seconds.` : b.about}</li>)}
+          {BOOSTS.map((b) => <li key={b.id}><strong>{b.name}</strong> ({b.base} + {b.perLevel} × the {b.asteroids ? 'asteroid' : b.beds ? 'bed' : b.caverns ? 'cavern' : 'level'} number{b.asteroids ? ', asteroids only' : b.beds ? ', beds only' : b.caverns ? ', caverns only' : ''}): {b.id === 'extraTime' ? `${EXTRA_TIME_SECONDS} more seconds.` : b.about}</li>)}
         </ul>
         <p><strong>Claw looks</strong> are kept for good. They change how your claw looks, never how it digs: Common {RARITY_PRICE.common}, Cool {RARITY_PRICE.cool}, Epic {RARITY_PRICE.epic}, Legendary {RARITY_PRICE.legendary} coins. The special of the week costs {Math.round(SPECIAL_SHARE * 100)}% of its price. A few can’t be bought: you win them.</p>
         <h3 className="dd-h3">Achievements and points</h3>

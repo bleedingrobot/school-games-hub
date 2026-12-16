@@ -5,11 +5,12 @@
 import { COS, SIN } from './angles';
 import {
   CLAW_R, CRAB_GEM_CHANCE, CRAB_R, CRAB_SPEED, DIAMOND_CORRIDOR, DIAMOND_GUARDS, DIAMOND_OPENING, FIELD_H, FIELD_VALUE_MARGIN, FIELD_W, GAP,
-  FOSSIL_TIERS, GEMS, GROUND_Y, LAST_LEVEL, PIVOT, RARE_GEMS, REACH_SLOPE, ROCKS, SACK, SACK_BOOST_IDS, SACK_R, STARTER, SWING_RANGE, gemOf, levelSpec,
+  FOSSIL_TIERS, SPACE_TIERS, GEMS, GROUND_Y, LAST_LEVEL, PIVOT, RARE_GEMS, REACH_SLOPE, ROCKS, SACK, SACK_BOOST_IDS, SACK_R, STARTER, SWING_RANGE, gemOf, levelSpec,
   type DigTier, type GemId, type RareId, type BoostId,
 } from './config';
 import { TIER_RULES, rollMonster } from './caverns';
 import { AMMONITE, FIND_AS_FOSSIL, FOSSIL_MIN_Y, MEGALODON_DEEP, boneId, fossilRule, rareFindFor, rollFossil, type Fossil } from './fossils';
+import { HEART_RING, KNOCK, ORBIT, PULL, SPACE_MIN_Y, STAR_HEART, STAR_HEART_DEEP, moveAt, rollSpace, spaceRule, type Move, type SpaceThing } from './space';
 import { STREAM, makeRandom, mixSeed, type Random } from './random';
 
 export type SackPrize = { coins: number } | { seconds: number } | { boost: BoostId };
@@ -36,7 +37,7 @@ export interface Monster {
 
 export interface Thing {
   id: number;
-  kind: 'gem' | 'rock' | 'sack' | 'crab' | 'monster' | 'fossil';
+  kind: 'gem' | 'rock' | 'sack' | 'crab' | 'monster' | 'fossil' | 'space';
   gem?: GemId;
   /** Only the guided first go's big quartz is worth something other than its gem's value. */
   value?: number;
@@ -47,14 +48,19 @@ export interface Thing {
   monster?: Monster;
   /** A Fossil Dig bone or Golden Ammonite (levels 21 to 30). */
   fossil?: Fossil;
-  /** Where it is (a crab: where its walk starts; use `thingAt`). */
+  /** An Asteroid Mine space find, Shooting Star or the Star Heart (levels 31 to 40). */
+  space?: SpaceThing;
+  /** How it moves on an asteroid level (drift, orbit, pull or meteor knocks; see space.ts). */
+  move?: Move;
+  /** Where it is (a crab: where its walk starts; a moving thing: where it is at tick 0; use `thingAt`). */
   x: number;
   y: number;
   r: number;
 }
 
-/** Where a thing is at a tick (only crabs move: there and back along their walk). */
+/** Where a thing is at a tick (crabs walk there and back; on the asteroids things drift, orbit, slide and get knocked about). */
 export function thingAt(t: Thing, tick: number): { x: number; y: number } {
+  if (t.move) return moveAt(t.move, tick);
   if (!t.crab) return { x: t.x, y: t.y };
   const span = t.crab.xMax - t.crab.xMin;
   const p = (t.crab.phase + tick * t.crab.speed) % (2 * span);
@@ -350,6 +356,147 @@ function addRareFind(things: Thing[], level: number, seed: number): Thing[] {
   return at ? [...things, { id: things.length, kind: 'fossil', fossil, ...at, r }] : things;
 }
 
+/** The nearest two flat walks (or still spots) of two things come within `gap` of touching? */
+function near(a: Thing, x: number, y: number, r: number, gap: number): boolean {
+  const ax = Math.max(a.x, Math.min(x, a.crab ? a.crab.xMax : a.x));
+  const ddx = ax - x;
+  const ddy = a.y - y;
+  const need = a.r + r + gap;
+  return ddx * ddx + ddy * ddy < need * need;
+}
+
+/**
+ * Buries an asteroid level's space finds (Asteroid Mine, levels 31 to 40) after everything else and from their own random
+ * stream (STREAM.space), so every other level's field is made exactly as before. Orbit rings (a big rock with small rocks
+ * and a find spinning round it) come first, then the rest of the finds, rarer ones deeper. Level 40 also gets the Star
+ * Heart deep in the middle: the line down to it is cleared, and big rocks orbit round it, so the claw drops through a gap.
+ */
+function addSpace(things: Thing[], level: number, seed: number): Thing[] {
+  const spec = levelSpec(level).asteroid;
+  if (!spec) return things;
+  const rng = makeRandom(mixSeed(seed, STREAM.space));
+  let out = [...things];
+  let next = things.reduce((n, t) => Math.max(n, t.id + 1), 0);
+  const add = (t: Omit<Thing, 'id'>) => out.push({ id: next++, ...t } as Thing);
+  const bottom = (r: number) => FIELD_H - r - 6;
+  // Room kept for each ring's sweep, so nothing is buried where the ring turns.
+  const rings: Thing[] = [];
+  let clear: Thing | null = null;
+  if (spec.heart) {
+    const r = STAR_HEART_DEEP.r;
+    const ringR = HEART_RING.radius + ROCKS.big.r;
+    // Deep, but with room for its ring of big rocks above the bottom.
+    const y = rng.between(STAR_HEART_DEEP.minY, bottom(ringR));
+    const x = PIVOT.x + rng.between(-120, 120);
+    const heart = { id: -1, kind: 'space' as const, x, y, r };
+    out = out.filter((t) => !inCorridor(heart, t.x, t.y, t.r) && !near(t, x, y, ringR, GAP));
+    add({ kind: 'space', space: { id: STAR_HEART, tier: 'super', deep: true }, x, y, r });
+    clear = out[out.length - 1];
+    const dir = rng.fraction() < 0.5 ? -1 : 1;
+    const speed = dir * rng.between(HEART_RING.speed[0], HEART_RING.speed[1]);
+    const start = rng.between(0, 3600);
+    for (let i = 0; i < HEART_RING.rocks; i++) {
+      const move: Move = { kind: 'orbit', cx: x, cy: y, radius: HEART_RING.radius, deg: start + (i * 3600) / HEART_RING.rocks, speed };
+      add({ kind: 'rock', rock: 'big', ...moveAt(move, 0), r: ROCKS.big.r, move });
+    }
+    rings.push({ id: -2, kind: 'rock', x, y, r: ringR });
+  }
+  const rolled = Array.from({ length: spec.finds }, () => rollSpace(rng, level));
+  // A level that asks for a rarer find always buries at least one.
+  const need = spec.goal.atLeast;
+  if (need && !rolled.some((f) => f.id !== 'shootingStar' && SPACE_TIERS.indexOf(f.tier) >= SPACE_TIERS.indexOf(need))) rolled[0] = rollSpace(rng, level, need);
+  for (let k = 0; k < spec.orbits; k++) {
+    // A ring needs a wide round space, inside the claw's reach all the way round: it takes the first spot clear of
+    // other rings, and anything buried there before is cleared away.
+    const sweep = ORBIT.radius + ROCKS.small.r;
+    let at: { x: number; y: number } | null = null;
+    for (let i = 0; i < 60 && !at; i++) {
+      const y = rng.between(GROUND_Y + sweep + 10, bottom(sweep));
+      const [lo, hi] = rowAt(y - sweep, 4);
+      if (hi - lo <= 2 * sweep) continue;
+      const x = rng.between(lo + sweep, hi - sweep);
+      if (!overlaps(rings, x, y, sweep)) at = { x, y };
+    }
+    if (!at) continue;
+    const c = at;
+    out = out.filter((t) => !near(t, c.x, c.y, sweep, GAP));
+    add({ kind: 'rock', rock: 'big', ...at, r: ROCKS.big.r });
+    const dir = rng.fraction() < 0.5 ? -1 : 1;
+    const speed = dir * rng.between(ORBIT.speed[0], ORBIT.speed[1]);
+    const start = rng.between(0, 3600);
+    const members = ORBIT.rocks + (rolled.length ? 1 : 0);
+    for (let i = 0; i < members; i++) {
+      const move: Move = { kind: 'orbit', cx: at.x, cy: at.y, radius: ORBIT.radius, deg: start + (i * 3600) / members, speed };
+      if (i === ORBIT.rocks) {
+        const space = rolled.shift()!;
+        add({ kind: 'space', space, ...moveAt(move, 0), r: spaceRule(space).r, move });
+      } else add({ kind: 'rock', rock: 'small', ...moveAt(move, 0), r: ROCKS.small.r, move });
+    }
+    rings.push({ id: -3 - k, kind: 'rock', ...at, r: sweep });
+  }
+  for (const space of rolled) {
+    const r = spaceRule(space).r;
+    const at = spot(rng, [...out, ...rings], r, SPACE_MIN_Y[space.tier], bottom(r), clear) ?? spot(rng, [...out, ...rings], r, GROUND_Y + 20, bottom(r), clear);
+    if (at) add({ kind: 'space', space, ...at, r });
+  }
+  return out;
+}
+
+/**
+ * Sets the things on an asteroid level moving, from their own random stream (STREAM.drift): meteor showers knock the
+ * loose small rocks about (each shower's spot fixed now), the finds slide towards the black hole on Black Hole Edge, and
+ * a share of the loose things drift slowly in a little box. Things in an orbit ring already move.
+ */
+function addDrift(things: Thing[], level: number, seed: number): Thing[] {
+  const spec = levelSpec(level).asteroid;
+  if (!spec) return things;
+  const rng = makeRandom(mixSeed(seed, STREAM.drift));
+  const bottom = (r: number) => FIELD_H - r - 6;
+  const inside = (x: number, y: number, r: number) => {
+    const cy = Math.max(GROUND_Y + r, Math.min(bottom(r), y));
+    const [lo, hi] = rowAt(cy, r);
+    return { x: Math.max(lo, Math.min(hi, x)), y: cy };
+  };
+  return things.map((t) => {
+    if (t.move || t.crab || t.space?.deep) return t;
+    if (spec.showers && t.kind === 'rock' && t.rock === 'small') {
+      const at = [t.x, t.y];
+      let x = t.x, y = t.y;
+      for (let n = 0; n < SHOWERS_KEPT; n++) {
+        ({ x, y } = inside(x + rng.between(-KNOCK.dx, KNOCK.dx), y + rng.between(-KNOCK.dy, KNOCK.dy), t.r));
+        at.push(x, y);
+      }
+      return { ...t, move: { kind: 'knock', at } };
+    }
+    if (spec.pull && t.kind === 'space') {
+      const dx = PULL.x - t.x, dy = PULL.y - t.y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      const stop = rng.between(PULL.stop[0], PULL.stop[1]) + t.r;
+      const v = rng.between(PULL.speed[0], PULL.speed[1]);
+      if (d <= stop) return t;
+      return { ...t, move: { kind: 'pull', x: t.x, y: t.y, ux: dx / d, uy: dy / d, v, far: d - stop } };
+    }
+    const loose = t.kind === 'gem' || t.kind === 'sack' || t.kind === 'space' || (t.kind === 'rock' && t.rock === 'small');
+    if (!spec.drift || !loose || rng.fraction() >= spec.drift.share) return t;
+    const dx = rng.between(30, 90), dy = rng.between(8, 30);
+    const v = rng.between(spec.drift.speed[0], spec.drift.speed[1]);
+    const side = t.x < PIVOT.x ? PIVOT.x - t.x : t.x - PIVOT.x;
+    const yMin = Math.min(t.y, Math.max(GROUND_Y + t.r, t.y - dy, PIVOT.y + side / REACH_SLOPE)), yMax = Math.min(bottom(t.r), t.y + dy);
+    // The narrowest row the box reaches (higher up is narrower), so it never drifts out of the claw's reach.
+    const [lo, hi] = rowAt(yMin, t.r);
+    const xMin = Math.max(lo, Math.min(t.x, t.x - dx)), xMax = Math.min(hi, Math.max(t.x, t.x + dx));
+    const sx = Math.max(xMin, Math.min(xMax, t.x)), sy = Math.max(yMin, Math.min(yMax, t.y));
+    const wx = 2 * (xMax - xMin), wy = 2 * (yMax - yMin);
+    const px = rng.fraction() < 0.5 ? sx - xMin : wx - (sx - xMin);
+    const py = rng.fraction() < 0.5 ? sy - yMin : wy - (sy - yMin);
+    const move: Move = { kind: 'drift', xMin, xMax, yMin, yMax, vx: v, vy: v * rng.between(0.2, 0.5), px, py };
+    return { ...t, ...moveAt(move, 0), move };
+  });
+}
+
+/** Meteor showers each knocked rock has a spot for (more than any level could last). */
+const SHOWERS_KEPT = 30;
+
 /** The field for a level from its seed. Tries the next seed in line until every gem fits and the level can be passed. */
 export function makeField(level: number, seed: number, lure = false): Thing[] {
   let things: Thing[] = [];
@@ -357,8 +504,11 @@ export function makeField(level: number, seed: number, lure = false): Thing[] {
     things = buildField(level, makeRandom(mixSeed(seed, STREAM.field + attempt)));
     if (fieldOk(level, things)) break;
   }
-  return addRareFind(addFossils(addMonsters(addRare(things, seed), level, seed, lure), level, seed), level, seed);
+  return addDrift(addSpace(addRareFind(addFossils(addMonsters(addRare(things, seed), level, seed, lure), level, seed), level, seed), level, seed), level, seed);
 }
+
+/** The space finds buried in a field (Asteroid Mine). */
+export const spaceIn = (things: readonly Thing[]): Thing[] => things.filter((t) => t.kind === 'space');
 
 /** The Rare Bone Book find buried in a field, if there is one. */
 export const findIn = (things: readonly Thing[]): Thing | undefined => things.find((t) => t.kind === 'fossil' && t.fossil?.find);

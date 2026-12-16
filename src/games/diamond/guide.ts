@@ -4,7 +4,7 @@
  * can never get stuck. Help fades: lots at first, less as they play more, or the pupil picks Lots / Some / Off.
  * Nugget never helps with the maths questions.
  */
-import { BOOSTS, LAST_CAVERN, LAST_LEVEL, levelSpec, type BoostId } from '../../../shared/diamond/config';
+import { BOOSTS, LAST_BED, LAST_CAVERN, LAST_LEVEL, levelSpec, type BoostId } from '../../../shared/diamond/config';
 import { boostPrice, type Player } from '../../../shared/diamond/progress';
 
 export type Help = 'lots' | 'some' | 'off';
@@ -19,7 +19,7 @@ export function helpFor(choice: HelpChoice, plays: number): Help {
   return plays < LOTS_UNTIL ? 'lots' : plays < SOME_UNTIL ? 'some' : 'off';
 }
 
-export type TipId = 'rock' | 'passed' | 'crab' | 'sack' | 'monster' | 'fossil';
+export type TipId = 'rock' | 'passed' | 'crab' | 'sack' | 'monster' | 'fossil' | 'space' | 'shower';
 
 /** First-time tips, each shown once on this device. "Some" help keeps only the ones marked `some`. */
 export const TIPS: Record<TipId, { text: string; some: boolean }> = {
@@ -29,6 +29,8 @@ export const TIPS: Record<TipId, { text: string; some: boolean }> = {
   sack: { text: 'Mystery sacks hold coins, extra seconds or a free boost. Worth a grab!', some: false },
   monster: { text: 'Grab the monsters! If one wriggles, answer to hold on.', some: true },
   fossil: { text: 'Dig up the fossil bones! If one starts to crack, answer to hold on. Every bone is a fraction of a skeleton.', some: true },
+  space: { text: 'Things move out here! Watch where a space find is going, then drop. Low gravity reels everything up faster.', some: true },
+  shower: { text: 'A meteor shower is coming! Every 20 seconds it knocks the loose rocks about. Watch where they land.', some: true },
 };
 
 export const showsTip = (help: Help, id: TipId, seen: readonly string[]) => help !== 'off' && !seen.includes(id) && (help === 'lots' || TIPS[id].some);
@@ -73,6 +75,9 @@ export function shopAdvice(help: Help, player: Player, level: number): string | 
   const price = (id: BoostId) => (id === player.freeBoost ? 0 : boostPrice(id, level));
   const name = (id: BoostId) => BOOSTS.find((b) => b.id === id)!.name;
   const cost = (id: BoostId) => (price(id) === 0 ? `${name(id)} is free this time` : `${name(id)} costs ${price(id)} of your ${player.coins} coins, leaving ${player.coins - price(id)}`);
+  if (spec.asteroid) {
+    return `Asteroid ${level - LAST_BED} has ${spec.asteroid.finds} find spots. The Star Scanner shows what each one is, and the Tractor Beam holds your first wobble. ${cost('starScanner')}; ${cost('tractorBeam')}. You can fly without them too.`;
+  }
   if (spec.bed) {
     return `Bed ${level - LAST_CAVERN} has ${spec.bed.fossils} fossil spots. The Dig Map shows whose bone each one is, and the Fossil Brush saves your first crack. ${cost('digMap')}; ${cost('fossilBrush')}. You can dig without them too.`;
   }

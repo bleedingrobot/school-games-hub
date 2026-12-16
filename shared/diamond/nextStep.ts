@@ -2,9 +2,10 @@
  * The next-step line (docs/DIAMOND-PLAN.md, section 8): one short sentence with real names and numbers, and the button
  * it means, worked out fresh from the pupil's progress. Words a 9-year-old reads easily. Never about the maths itself.
  */
-import { FIRST_BED, GEMS, LAST_LEVEL, levelSpec } from './config';
+import { FIRST_ASTEROID, FIRST_BED, GEMS, LAST_LEVEL, levelSpec } from './config';
 import { DIG_PAGES, bookKinds, goalWords } from './caverns';
-import { bedsOpen, cavernsOpen, levelsOpen, nzDate, type Player } from './progress';
+import { asteroidsOpen, bedsOpen, cavernsOpen, levelsOpen, nzDate, type Player } from './progress';
+import { spaceGoalWords } from './space';
 import { bedGoalWords, waitingBones } from './fossils';
 import { BUYABLE, priceOf, weekNumber, weeklySpecial } from './workshop';
 
@@ -52,6 +53,13 @@ export function nextStep(p: Player, now: Date, unlimited = false, double = false
     const spec = levelSpec(beds.next);
     const intro = beds.next === FIRST_BED ? 'The Fossil Dig is open! ' : '';
     return { text: `${intro}Bed ${beds.next - FIRST_BED + 1}, ${spec.place}: ${bedGoalWords(spec.bed!.goal).toLowerCase()} in ${spec.seconds} seconds.`, button: 'play', level: beds.next };
+  }
+  // The Asteroid Mine, once the last bed is passed: today's new asteroid.
+  const rocks = asteroidsOpen(p, now, unlimited, double);
+  if (rocks.next !== null && rocks.nextOpen) {
+    const spec = levelSpec(rocks.next);
+    const intro = rocks.next === FIRST_ASTEROID ? 'The Asteroid Mine is open! Low gravity: things reel up faster, but watch out, they move! ' : '';
+    return { text: `${intro}Asteroid ${rocks.next - FIRST_ASTEROID + 1}, ${spec.place}: ${spaceGoalWords(spec.asteroid!.goal).toLowerCase()} in ${spec.seconds} seconds.`, button: 'play', level: rocks.next };
   }
   const bones = waitingBones(p.lifetime.fossils ?? {}).length;
   if (bones > 0) return { text: `You have ${bones} ${bones === 1 ? 'bone' : 'bones'} to fit in the Fossil Museum.`, button: 'museum' };

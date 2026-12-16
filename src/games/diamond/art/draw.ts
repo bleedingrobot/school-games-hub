@@ -766,7 +766,16 @@ export function drawAmbient(ctx: Ctx, cavernOrLevel: number, time: number, still
   const t = still ? 0 : time;
   const rnd = decoRandom(level * 31337);
   ctx.save();
-  if (level === 4) {
+  if (cavernOrLevel > 30) {
+    // The Asteroid Mine: stars twinkling in the dark behind the rock.
+    const sky = decoRandom(cavernOrLevel * 7919);
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 46; i++) {
+      const x = sky() * FIELD_W, y = sky() * FIELD_H, ph = sky() * 6, size = 0.8 + sky() * 2;
+      ctx.globalAlpha = still ? 0.6 : 0.3 + 0.6 * Math.abs(Math.sin(t * 1.1 + ph));
+      if (i % 9 === 0) { star(ctx, x, y, size * 2.4, 4, 0.3); ctx.fill(); } else { circle(ctx, x, y, size); ctx.fill(); }
+    }
+  } else if (level === 4) {
     for (let i = 0; i < 70; i++) {
       const x = rnd() * FIELD_W, y = 50 + rnd() * 70, ph = rnd() * 6;
       ctx.globalAlpha = still ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(t * 1.3 + ph));
@@ -969,6 +978,13 @@ export function drawRope(ctx: Ctx, x1: number, y1: number, x2: number, y2: numbe
         ctx.beginPath(); ctx.moveTo(x - px * 4, y - py * 4); ctx.lineTo(x - px * 8, y - py * 8); ctx.stroke();
       });
       break;
+    // Asteroid Mine: a laser rope, green and blue, with little bright dots running down it.
+    case 'laser-rope': {
+      const pulse = still ? 1 : 0.8 + 0.2 * Math.sin(time * 14);
+      line(10 * pulse, 'rgba(60,255,200,0.28)'); line(4, '#34f5c5'); line(1.6, '#e0fffa');
+      along(34, (x, y, i) => { ctx.fillStyle = '#a5f3fc'; circle(ctx, x + ux * ((time * 60 + i * 7) % 34), y + uy * ((time * 60 + i * 7) % 34), 2.6); ctx.fill(); });
+      break;
+    }
     case 'star-rope':
       line(4, '#facc15');
       along(30, (x, y) => { ctx.fillStyle = '#fff7c2'; star(ctx, x, y, 7, 5, 0.45); ctx.fill(); });
@@ -1039,6 +1055,21 @@ export function drawClaw(ctx: Ctx, x: number, y: number, angle: number, closed: 
         ctx.restore();
       }
       ctx.fillStyle = '#8a6a3a'; ctx.strokeStyle = '#4a3a22'; circle(ctx, 0, 3, 5); ctx.fill(); ctx.stroke();
+      break;
+    }
+    // Asteroid Mine: a little silver rocket with a flame at the top and three fins as prongs.
+    case 'rocket-claw': {
+      for (const side of [-1, 0, 1]) {
+        ctx.save(); ctx.rotate(side * (closed ? 0.12 : 0.45));
+        ctx.fillStyle = side === 0 ? '#ef4444' : '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(-4, 6); ctx.lineTo(-6, 26); ctx.lineTo(0, 34); ctx.lineTo(6, 26); ctx.lineTo(4, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 2, 7, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; circle(ctx, 0, 1, 3); ctx.fill();
+      ctx.fillStyle = Math.sin(time * 30) > 0 ? '#fb923c' : '#fde047';
+      ctx.beginPath(); ctx.moveTo(-4, -8); ctx.lineTo(0, -16 - Math.abs(Math.sin(time * 25)) * 4); ctx.lineTo(4, -8); ctx.closePath(); ctx.fill();
       break;
     }
     case 'diamond-claw': {
@@ -1271,7 +1302,7 @@ function hardHat(ctx: Ctx) {
 /** A little colour for each trail and catch effect, for the still glow and the Workshop's icons. */
 export const EFFECT_COLOUR: Record<string, string> = {
   sparkles: '#fde047', 'century-ladder-trail': '#facc15', bubbles: '#7dd3fc', flames: '#fb923c', confetti: '#f472b6', 'music-notes': '#c4b5fd',
-  fireworks: '#f87171', 'disco-ball': '#e5e7eb', 'gem-rain': '#34d399', 'trumpet-fanfare': '#fbbf24', 'happy-dance': '#fda4af', 'gem-rain-deluxe': '#a78bfa', 'amber-trail': '#f59e0b',
+  fireworks: '#f87171', 'disco-ball': '#e5e7eb', 'gem-rain': '#34d399', 'trumpet-fanfare': '#fbbf24', 'happy-dance': '#fda4af', 'gem-rain-deluxe': '#a78bfa', 'amber-trail': '#f59e0b', 'comet-trail': '#7dd3fc',
 };
 
 /**
@@ -1302,6 +1333,15 @@ export function drawTrail(ctx: Ctx, points: readonly Pt[], id: string | undefine
         const g = ctx.createRadialGradient(x + wob * 0.4, y, 0, x + wob * 0.4, y, 12 * a);
         g.addColorStop(0, '#fff3c4'); g.addColorStop(0.5, 'rgba(251,191,36,0.85)'); g.addColorStop(1, 'rgba(217,119,6,0)');
         ctx.fillStyle = g; circle(ctx, x + wob * 0.4, y, 12 * a); ctx.fill();
+        break;
+      }
+      // Asteroid Mine: a comet's glowing tail, white at the head fading to blue.
+      case 'comet-trail': {
+        const a = 1 - age;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, 14 * a + 2);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, 'rgba(125,211,252,0.85)'); g.addColorStop(1, 'rgba(59,130,246,0)');
+        ctx.fillStyle = g; circle(ctx, x, y, 14 * a + 2); ctx.fill();
+        if (i % 6 === 0) { ctx.fillStyle = '#fff'; star(ctx, x + wob, y + wob * 0.5, 3 * a + 1, 4, 0.3, time * 3 + i); ctx.fill(); }
         break;
       }
       case 'infinity-sparks': ctx.fillStyle = i % 2 ? '#fb923c' : '#38bdf8'; star(ctx, x + wob * Math.sin(time * 4 + i), y, 6 * (1 - age * 0.6), 4, 0.3, time * 3 + i); ctx.fill(); break;

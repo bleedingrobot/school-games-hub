@@ -155,3 +155,37 @@ Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths M
 - **Digging it up:** it's buried deep and clear of everything else, and it cracks like a rare bone (a Hold on! question; wrong drops it deeper). It banks coins and counts as a fossil.
 - **The book** (`lifetime.finds`, kept for good): one page per find with its count, first date, fun fact and chance as `8% = 8/100 ≈ 1 in 12 goes`. `lifetime.bedGoes` counts bed goes per bed, so each page can say how many finds are normal by now (chance × goes). Unfound pages show the tier, the chance and the first bed. The Lily White Bone's name stays hidden until it's found.
 
+
+## The Asteroid Mine (levels 31 to 40)
+
+*Plan: [DIAMOND-ASTEROID-PLAN.md](DIAMOND-ASTEROID-PLAN.md). Numbers in `shared/diamond/space.ts` and `config.ts` (`ASTEROIDS`).*
+
+- **Way in:** passing bed 30 (The Bone Heart), ever (`lifetime.bedBest`, kept through New Season). Its own save section (`rocks`): one new asteroid a day, unlimited tries, replays any time.
+- **Things move.** Every move is worked out from the level's seed and the tick (no `Math.sin`, so the server's replay matches), from new random streams (`STREAM.space`, `STREAM.drift`) so levels 1 to 30 lay out exactly as before. A share of the loose things **drift** slowly to and fro (slow 0.15 to 0.35 units a tick, faster 0.25 to 0.55); an **orbit ring** is a big rock with 2 small rocks and a find going round it; a **meteor shower** sweeps through every 20 seconds and knocks the small rocks to new spots (they slide there in 20 ticks); on Black Hole Edge (level 38) space finds creep towards the **black hole** at the bottom and stop short of it. Nothing ever leaves the claw's reach.
+- **Low gravity:** everything reels up 25% faster on asteroid levels.
+- **Space finds:** each asteroid buries 6 to 10 of them. A spot rolls a tier (common 55%, uncommon 30%, rare 15%, among the tiers the asteroid has), then a find of that tier (the one first found on this asteroid twice as likely). 1 spot in 80 is a **Shooting Star**. An asteroid whose goal needs a rarer find always buries one.
+- **Wobbles:** common 15%, uncommon 30%, rare 45%, Shooting Star 50% (Lucky Charm halves them). A wobble is a Hold on! question from the pupil's own maths (no new kinds of question), sharing the cap of 6 (8 on level 40). Wrong: the find floats back down where it can be grabbed again. The Star Heart always wobbles twice.
+- **Coins:** 5, 10, 20, 40 by tier; Shooting Star 50.
+- **Stars:** 1 pass, 2 with 15 s left, 3 also every space find on the asteroid brought up.
+- **Boosts (asteroid levels only):** Tractor Beam (the first wobble comes up anyway), 25 + 5 × level; Star Scanner (labels each space find before you drop), 20 + 5 × level.
+
+| Asteroid | Level | Place | Time | Finds | Goal | Moves |
+|---|---|---|---|---|---|---|
+| 1 | 31 | Launch Pad Rock | 70 s | 6 | 3 finds | slow drift |
+| 2 | 32 | Moon Dust Plains | 70 s | 7 | 4 | drift |
+| 3 | 33 | Comet Tail | 75 s | 7 | 4 | drift, 1 orbit |
+| 4 | 34 | Red Planet Rubble | 75 s | 8 | 5 | drift, 1 orbit |
+| 5 | 35 | Crystal Asteroid | 80 s | 8 | 5, one uncommon or rarer | 2 orbits |
+| 6 | 36 | Ring Belt | 80 s | 9 | 5 of 2 kinds | 1 orbit, showers |
+| 7 | 37 | Nebula Cloud | 80 s | 9 | 6 | slow drift, showers |
+| 8 | 38 | Black Hole Edge | 85 s | 10 | 6, one rare or rarer | black hole pull |
+| 9 | 39 | Solar Flare Zone | 85 s | 10 | 7 | 1 orbit, showers |
+| 10 | 40 | The Star Heart | 90 s | 9 + the Star Heart | bring up the Star Heart | a ring of 5 big rocks round it |
+
+**Space finds (12):** Iron Meteorite, Moon Glass, Stardust, Comet Ice (common); Mars Rock, Pallasite, Ring Shard, Space Crystal (uncommon); Nebula Opal, Black Hole Pearl, Sun Fragment (rare); the Star Heart (super rare, level 40 only, deep like the Heart Diamond). Each is found from a set asteroid.
+
+**Star Chart** (`lifetime.space`, find id → `{ count, first }`, kept for good): one page per find with a short real space fact. `starChartKinds(player)` counts its kinds. `lifetime.shootingStars` counts Shooting Stars.
+
+**Rewards:** 7 achievements (First Meteorite, Half the Chart, Full Star Chart, Shooting Star, Star Heart, Shower Dodger: pass a shower level without one empty drop, Space Ace: all 30 stars), the Star Chart Trophy (4, 8, 12 kinds), the Full Star Chart picture, 3 claw looks earned at 4, 8 and 12 kinds (Rocket Claw, Laser Rope, Comet Trail). Points: 3 for the first space find, plus the usual first pass and new stars.
+
+**Pace** (`npm run diamond:sim -- --levels 60 --from 31 --to 40`, 17 Dec 2026, middling maths): good bots pass 95% to 100% of tries, steady 90% to 100%, shaky 60% to 98%; Crystal Asteroid (2 orbits, needs an uncommon) and Solar Flare Zone (showers, 7 finds) are the hardest. Low gravity makes the Asteroid Mine a little kinder than the Fossil Dig, to make up for things moving.
