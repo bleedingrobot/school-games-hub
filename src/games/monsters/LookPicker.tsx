@@ -8,6 +8,7 @@ import { lookPic } from './art/painted';
 
 /** "girl-03" → "Girl 3". */
 export const lookName = (look: string) => {
+  if (look === 'space-suit') return 'Space suit';
   const [kind, n] = look.split('-');
   return `${kind[0].toUpperCase()}${kind.slice(1)} ${Number(n)}`;
 };
@@ -15,12 +16,13 @@ export const lookName = (look: string) => {
 /** True when at least one look has its picture (with none, the game leaves the choice out). */
 export const hasLooks = () => LOOKS.some((l) => lookPic(l));
 
-export function LookPicker({ value, onChange, legend = 'Choose your look' }: { value?: string; onChange: (look: string) => void; legend?: string }) {
+/** `extra`: earned looks shown after the 24 (the space suit, alien world AW.10). */
+export function LookPicker({ value, onChange, legend = 'Choose your look', extra = [] }: { value?: string; onChange: (look: string) => void; legend?: string; extra?: readonly string[] }) {
   return (
     <fieldset className="mp-looks">
       <legend>{legend}</legend>
       <div className="mp-looks__grid">
-        {LOOKS.map((look) => {
+        {[...LOOKS, ...extra].map((look) => {
           const pic = lookPic(look, true);
           return (
             <label key={look} className={`mp-look${value === look ? ' is-picked' : ''}`}>

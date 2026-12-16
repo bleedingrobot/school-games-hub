@@ -48,6 +48,8 @@ export interface WorldGameProps {
   fast?: boolean;
   /** Today's battle limit is reached: no wild battles and no trainers until tomorrow (Towers stay open). */
   resting?: boolean;
+  /** The teacher turned the alien world off for the class (AW.10). */
+  alienOff?: boolean;
   /** Change `nonce` to move the player: the test page's "Teleport to". */
   teleport?: { nonce: number; map: string; x: number; y: number; facing?: Dir };
   /** Change `nonce` to change the game state: the test page's "Give me all badges" and "Give me a full team and bag". */
@@ -93,7 +95,7 @@ const questKey = (w: WorldState) => {
 };
 
 export function WorldGame({
-  initial, settings, onSettingsChange, maps = WORLD_MAPS, rawMaps = RAW_MAPS, fast = false, resting = false, teleport, cheat, onBattling, onState, onBattle, onMoment, enabledTopics, random, packFor, ladder, timeScale = 1, quest = {},
+  initial, settings, onSettingsChange, maps = WORLD_MAPS, rawMaps = RAW_MAPS, fast = false, resting = false, alienOff = false, teleport, cheat, onBattling, onState, onBattle, onMoment, enabledTopics, random, packFor, ladder, timeScale = 1, quest = {},
 }: WorldGameProps) {
   const [world, setWorld] = useState<WorldState>(initial);
   const [scene, setScene] = useState<Scene2>({ kind: 'walk' });
@@ -112,7 +114,7 @@ export function WorldGame({
   const scenes = useRef(new Map<string, Scene>());
   const fade = useRef({ at: -1e9 });
   const battleKey = useRef(0);
-  const opts = useMemo<WorldOptions>(() => ({ maps, fast, resting, ...quest }), [maps, fast, resting, quest.day, quest.player, quest.playDays]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opts = useMemo<WorldOptions>(() => ({ maps, fast, resting, ...quest, ...(alienOff ? { alienOff } : {}) }), [maps, fast, resting, alienOff, quest.day, quest.player, quest.playDays]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Always-current copies, so the controller's callbacks never use an old one.
   const { soundOn } = useSound();

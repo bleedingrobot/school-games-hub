@@ -18,7 +18,7 @@ import { hasLooks, LookPicker, lookName } from '../LookPicker';
 import { MonsterBookScreen } from '../MonsterBookScreen';
 import { ITEM_LABEL } from '../text';
 import { TwoWorldChart, TypeChart } from '../TypeChart';
-import { ALL_BADGES, isWorldDone, LANDED_FLAG, ROCKET_FLAG, STAR_AREAS, worldChecklist } from '../../../../shared/monsters/world/planet';
+import { ALL_BADGES, hasSpaceSuit, isWorldDone, LANDED_FLAG, ROCKET_FLAG, SPACE_SUIT_LOOK, STAR_AREAS, worldChecklist } from '../../../../shared/monsters/world/planet';
 import { BagList, Sheet, TeamList } from '../ui';
 import type { WorldSettings } from './settings';
 import type { GameMap } from '../../../../shared/monsters/world/types';
@@ -143,6 +143,7 @@ export function MapMenu({ page, from, world, settings, onSettingsChange, onGo, o
         {page === 'look' && (
           <LookPicker
             value={world.look}
+            extra={hasSpaceSuit(world.badges) ? [SPACE_SUIT_LOOK] : []}
             onChange={(look) => {
               onChange({ ...world, look });
               setMessage(`Your look is now ${lookName(look)}.`);

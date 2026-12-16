@@ -74,7 +74,7 @@ export const HERO_TITLES: readonly HeroTitle[] = [
 
 /**
  * Special titles: won by a feat (the server adds the owned_titles row) or given by hand, never picked from a quest reward.
- * Mirrored in special_title_ids() in supabase/migrations/20261130091451_sky_isle_queen.sql (latest version; a test checks they match).
+ * Mirrored in special_title_ids() in supabase/migrations/20261217124659_monsters_alien_rewards.sql (latest version; a test checks they match).
  * Before that: 20261122000200_gem_lord.sql, 20261122000100_clan_famous.sql, 20261121000300_tess_title.sql, 20261120001600_special_titles.sql.
  */
 export const SPECIAL_TITLES: readonly HeroTitle[] = [
@@ -119,6 +119,8 @@ export const SPECIAL_TITLES: readonly HeroTitle[] = [
   { id: 'matariki-legend', name: 'Nine Stars Navigator', emoji: '🌟', special: true, how: 'Light all 9 stars in the Matariki quest.' },
   { id: 'labour-builder', name: 'Busy Builder', emoji: '🔨', special: true, how: 'Finish 1 Labour Day challenge.' },
   { id: 'labour-legend', name: 'Eight Hour Hero', emoji: '🏡', special: true, how: 'Finish all 8 Labour Day challenges.' },
+  // Maths Monsters alien world (20261217124659_monsters_alien_rewards.sql, monster_alien_rewards()).
+  { id: 'space-ranger', name: 'Space Ranger', emoji: '👩‍🚀', special: true, how: 'Beat or catch the Star Keeper on Planet Numora in Maths Monsters.' },
 ];
 
 const BY_ID = new Map([...HERO_TITLES, ...SPECIAL_TITLES].map((t) => [t.id, t]));
