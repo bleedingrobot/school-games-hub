@@ -255,7 +255,7 @@ export async function handleBonkers(services: BonkersServices, player: string, b
   if (action === 'buy' || action === 'wear') {
     const saved = await services.load(player);
     if (saved === 'busy') return busy();
-    const kind = body.kind === 'hat' || body.kind === 'pet' ? body.kind : null;
+    const kind = body.kind === 'hat' || body.kind === 'pet' || body.kind === 'dance' ? body.kind : null;
     const item = body.item === null ? null : typeof body.item === 'string' ? body.item : undefined;
     const progress = action === 'buy'
       ? (typeof item === 'string' ? buyItem(saved.progress, item) : null)

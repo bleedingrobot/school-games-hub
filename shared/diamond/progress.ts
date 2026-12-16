@@ -4,15 +4,18 @@
  * boosts, and what New Season clears and keeps. The server runs exactly these before saving.
  */
 import {
-  ACHIEVEMENTS, ACHIEVEMENT_NEEDS, BEDS, BOOSTS, CAVERNS, FIRST_BED, FIRST_CAVERN, GEMS, LAST_BED, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
-  boostsFor, isBed, isCavern, priceLevel,
-  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
+  ACHIEVEMENTS, ACHIEVEMENT_NEEDS, ASTEROIDS, BEDS, BOOSTS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, GEMS, LAST_DEPTH, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
+  boostsFor, isAsteroid, isBed, isCavern, levelSpec, priceLevel,
+  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot, type SpaceMeasure,
 } from './config';
+import { SHOOTING_STAR, STAR_HEART, chartKinds, spaceOf, starChartKinds } from './space';
 import { bookHas, bookKinds, bookShinies, bookTotal, type MonsterBook } from './caverns';
 import { AMMONITE, LILY_WHITE, findKinds, isFind, museumBones, museumHalf, museumSkeletons, type FindBook, type Museum } from './fossils';
 import { EXTRA_TURN_POINTS, turnsToday } from '../unlimited';
 import type { LevelResult } from './engine';
 import { WORKSHOP_ITEMS } from './workshopItems';
+
+export { starChartKinds } from './space';
 
 /** The New Zealand date ('YYYY-MM-DD') of a moment. Days roll over at New Zealand midnight. */
 export function nzDate(now: Date): string {
@@ -48,6 +51,8 @@ export interface Player {
   caves?: Section;
   /** The Fossil Dig this season (missing in saves from before it): beds passed (0 to 10, bed 1 is level 21), as `caves`. */
   beds?: Section;
+  /** The Asteroid Mine this season (missing in saves from before it): asteroids passed (0 to 10, asteroid 1 is level 31), as `caves`. */
+  rocks?: Section;
   /**
    * The field seed of each level (by level number) whose last go was left unfinished. The next go of that level digs
    * the same field, so leaving and coming in again never rerolls the rare gem or the monsters (James, 26 Nov 2026).
@@ -88,6 +93,16 @@ export interface Player {
     finds?: FindBook;
     /** Goes dug in each bed (index 0 is bed 1), kept for good: the book's "you'd expect about" line. */
     bedGoes?: number[];
+    /** The deepest fossil bed ever passed (1 to 10), in any season: passing bed 10 opens the Asteroid Mine for good. */
+    bedBest?: number;
+    /** The Star Chart: each space find's count and first date, kept for good (find id -> page). */
+    space?: Record<string, { count: number; first: string }>;
+    /** Shooting Stars caught, kept for good. */
+    shootingStars?: number;
+    /** Meteor shower levels passed without one empty drop (Shower Dodger). */
+    dodges?: number;
+    /** The most stars ever held on the asteroid levels at once (Space Ace: 30). */
+    rockStars?: number;
   };
 }
 
@@ -134,6 +149,17 @@ export const fossilOpen = (p: Player) => Math.max(p.lifetime.caveBest ?? 0, p.ca
 export const freshBeds = (): Section => ({ deepest: 0, newDate: null, stars: Array(BEDS.length).fill(0) as number[] });
 const bedsOf = (p: Player) => p.beds ?? freshBeds();
 
+/** The Asteroid Mine opens for good once a pupil has passed the last fossil bed (The Bone Heart), in any season (James, 17 Dec 2026). */
+export const asteroidOpen = (p: Player) => Math.max(p.lifetime.bedBest ?? 0, p.beds?.deepest ?? 0) >= BEDS.length;
+export const freshRocks = (): Section => ({ deepest: 0, newDate: null, stars: Array(ASTEROIDS.length).fill(0) as number[] });
+const rocksOf = (p: Player) => p.rocks ?? freshRocks();
+
+/** Which asteroid levels a pupil may start now (as level numbers 31 to 40), one new a day like the levels. */
+export function asteroidsOpen(p: Player, now: Date, unlimited = false, double = false): LevelsOpen {
+  if (!asteroidOpen(p)) return { replays: [], next: null, nextOpen: false };
+  return sectionOpen(rocksOf(p), FIRST_ASTEROID, ASTEROIDS.length, now, unlimited, double);
+}
+
 /** Which fossil beds a pupil may start now (as level numbers 21 to 30), one new a day like the levels. */
 export function bedsOpen(p: Player, now: Date, unlimited = false, double = false): LevelsOpen {
   if (!fossilOpen(p)) return { replays: [], next: null, nextOpen: false };
@@ -161,7 +187,13 @@ export function levelsOpen(p: Player, now: Date, unlimited = false, double = fal
 }
 
 export function canStart(p: Player, level: number, now: Date, unlimited = false, double = false): boolean {
-  if (!Number.isInteger(level) || level < 1 || level > LAST_BED) return false;
+  if (!Number.isInteger(level) || level < 1 || level > LAST_DEPTH) return false;
+  if (isAsteroid(level)) {
+    if (!asteroidOpen(p)) return false;
+    if (level < FIRST_ASTEROID + rocksOf(p).deepest) return true;
+    const open = asteroidsOpen(p, now, unlimited, double);
+    return level === open.next && open.nextOpen;
+  }
   if (isBed(level)) {
     if (!fossilOpen(p)) return false;
     if (level < FIRST_BED + bedsOf(p).deepest) return true;
@@ -202,11 +234,16 @@ export function takeBoosts(p: Player, level: number, ids: readonly BoostId[]): {
 }
 
 /** Achievement measures (counts_fn in Stage 4). */
-export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | 'diamond_gems' | 'diamond_level', number> {
+export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | SpaceMeasure | 'diamond_gems' | 'diamond_level', number> {
   const rare = p.lifetime.rare ?? {};
   const book = p.lifetime.monsters ?? {};
   const museum = p.lifetime.fossils ?? {};
   return {
+    diamond_space_kinds: starChartKinds(p),
+    diamond_space_shooting: p.lifetime.shootingStars ?? 0,
+    diamond_space_heart: p.lifetime.space?.[STAR_HEART]?.count ?? 0,
+    diamond_space_dodger: p.lifetime.dodges ?? 0,
+    diamond_space_stars: p.lifetime.rockStars ?? 0,
     diamond_fossil_bones: museumBones(museum),
     diamond_fossil_skeletons: museumSkeletons(museum),
     diamond_fossil_half: museumHalf(museum) ? 1 : 0,
@@ -262,6 +299,8 @@ export interface Applied {
   newBones: string[];
   /** Rare Bone Book finds dug up for the very first time (new pages). */
   newFinds: string[];
+  /** Space finds brought up for the very first time (new Star Chart pages). */
+  newSpace: string[];
 }
 
 /**
@@ -279,9 +318,11 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
       ...(before.lifetime.fossils || r.fossils?.length ? { fossils: { ...(before.lifetime.fossils ?? {}) } } : {}),
       ...(before.lifetime.finds ? { finds: { ...before.lifetime.finds } } : {}),
       ...(before.lifetime.bedGoes ? { bedGoes: [...before.lifetime.bedGoes] } : {}),
+      ...(before.lifetime.space ? { space: { ...before.lifetime.space } } : {}),
     },
     owned: [...before.owned],
   };
+  const newSpace: string[] = [];
   const newBones: string[] = [];
   const newFinds: string[] = [];
   const newRare: RareId[] = [];
@@ -291,7 +332,42 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   let extra = false;
   const cave = isCavern(r.level);
   const bed = isBed(r.level);
-  if (bed) {
+  const rock = isAsteroid(r.level);
+  if (rock) {
+    // The Asteroid Mine: its own deepest, date and stars, by the same rules as the caverns and beds.
+    const c = { ...rocksOf(before), stars: [...rocksOf(before).stars] };
+    const open = asteroidsOpen(before, now, unlimited, double);
+    if (r.passed && r.level === open.next && open.nextOpen) {
+      extra = c.newDate === today;
+      c.newCount = passedToday(c.newDate, c.newCount, today) + 1;
+      c.deepest++;
+      c.newDate = today;
+      newLevel = true;
+      points += POINTS.firstPass;
+    }
+    const i = r.level - FIRST_ASTEROID;
+    if (i < c.deepest && r.stars > c.stars[i]) {
+      points += (r.stars - c.stars[i]) * POINTS.newStar;
+      c.stars[i] = r.stars;
+    }
+    p.rocks = c;
+    p.lifetime.rockStars = Math.max(p.lifetime.rockStars ?? 0, c.stars.reduce((a, b) => a + b, 0));
+    // Shower Dodger: a meteor shower level passed with every drop grabbing something.
+    if (r.passed && levelSpec(r.level).asteroid?.showers && r.shots.length > 0 && r.shots.every((sh) => sh.grabbed !== null)) {
+      p.lifetime.dodges = (p.lifetime.dodges ?? 0) + 1;
+    }
+    for (const f of r.space ?? []) {
+      if (f.id === SHOOTING_STAR) { p.lifetime.shootingStars = (p.lifetime.shootingStars ?? 0) + 1; continue; }
+      if (!spaceOf(f.id)) continue;
+      const chart = (p.lifetime.space ??= {});
+      const had = chart[f.id];
+      if (!had) {
+        if (chartKinds(chart) === 0) points += POINTS.firstSpace;
+        newSpace.push(f.id);
+      }
+      chart[f.id] = { count: (had?.count ?? 0) + 1, first: had?.first ?? today };
+    }
+  } else if (bed) {
     // The Fossil Dig: its own deepest, date and stars, by the same rules as the caverns.
     const c = { ...bedsOf(before), stars: [...bedsOf(before).stars] };
     const open = bedsOpen(before, now, unlimited, double);
@@ -309,6 +385,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
       c.stars[i] = r.stars;
     }
     p.beds = c;
+    p.lifetime.bedBest = Math.max(p.lifetime.bedBest ?? 0, c.deepest);
     const goes = Array.from({ length: BEDS.length }, (_, k) => p.lifetime.bedGoes?.[k] ?? 0);
     goes[i]++;
     p.lifetime.bedGoes = goes;
@@ -373,7 +450,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   const coins = newLevel ? r.coins : Math.floor(r.coins * REPLAY_COIN_SHARE);
   p.coins += coins;
   // Stars count only on levels passed (a level beyond the deepest that didn't count earns none).
-  if (!cave && !bed && r.level <= p.deepest && r.stars > p.stars[r.level - 1]) {
+  if (!cave && !bed && !rock && r.level <= p.deepest && r.stars > p.stars[r.level - 1]) {
     points += (r.stars - p.stars[r.level - 1]) * POINTS.newStar;
     p.stars[r.level - 1] = r.stars;
   }
@@ -404,12 +481,12 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   const earned = newlyEarned(p);
   p.owned.push(...earned);
   // Extra new levels give everything but hub points.
-  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds };
+  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds, newSpace };
 }
 
 /**
- * New Season: back to level 1 (and cavern 1, and bed 1) with no coins, stars or Gem Book. Workshop upgrades, what's worn,
- * achievement totals, the rare gems, the Monster Book and the Fossil Museum stay, and so do the ways into both digs.
+ * New Season: back to level 1 (and cavern 1, bed 1 and asteroid 1) with no coins, stars or Gem Book. Workshop upgrades, what's worn,
+ * achievement totals, the rare gems, the Monster Book, the Fossil Museum and the Star Chart stay, and so do the ways into every dig.
  */
 export function newSeason(p: Player): Player {
   const fresh = newPlayer();
@@ -420,6 +497,7 @@ export function newSeason(p: Player): Player {
       ...(p.lifetime.fossils ? { fossils: { ...p.lifetime.fossils } } : {}),
       ...(p.lifetime.finds ? { finds: { ...p.lifetime.finds } } : {}),
       ...(p.lifetime.bedGoes ? { bedGoes: [...p.lifetime.bedGoes] } : {}),
+      ...(p.lifetime.space ? { space: { ...p.lifetime.space } } : {}),
     },
   };
 }

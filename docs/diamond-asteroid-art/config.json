@@ -1,0 +1,316 @@
+{
+  "game": "diamond-asteroid",
+  "filename_prefix": "diamond-asteroid/img",
+  "style": "story",
+  "seed_by": "name",
+  "styles": {
+    "story": "Rich storybook game painting, glowing starlight, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, clean picture made only of shapes and colour. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-asteroid",
+  "picks": "docs/diamond-asteroid-art/picks.json",
+  "art_dir": "src/games/diamond/art/paint",
+  "pictures": [
+    {
+      "name": "asteroid-31",
+      "prompt": "Side-on view: a cut-away of a small grey asteroid floating in space, layers of pale grey rock and craters, a rocket launch pad with a gantry tower at the top left edge, the deep blue night sky full of stars behind. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "31"
+    },
+    {
+      "name": "asteroid-32",
+      "prompt": "Side-on view: a cut-away of the Moon's ground, soft silver-grey dust layers with round craters, smooth pale boulders at the edges, a big blue Earth glowing in the black starry sky. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "32"
+    },
+    {
+      "name": "asteroid-33",
+      "prompt": "Side-on view: a cut-away of an icy comet, layers of blue-white ice and dark rock, a long glowing tail of pale blue gas streaming away across the starry sky at the top. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "33"
+    },
+    {
+      "name": "asteroid-34",
+      "prompt": "Side-on view: a cut-away of rusty red Martian rubble, layers of orange and red rock and dusty sand, tall red cliffs at the edges, a pink-orange sky with two tiny moons. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "34"
+    },
+    {
+      "name": "asteroid-35",
+      "prompt": "Side-on view: a cut-away of a crystal asteroid, layers of dark rock with clusters of glowing turquoise and violet crystals growing from the edges, sparkling starlight. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "35"
+    },
+    {
+      "name": "asteroid-36",
+      "prompt": "Side-on view: a cut-away of a rock in a planet's ring belt, many small icy rocks and golden ring dust in long bands across the edges, a huge ringed planet like Saturn low in the starry sky. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "36"
+    },
+    {
+      "name": "asteroid-37",
+      "prompt": "Side-on view: a cut-away of a rock drifting inside a nebula, soft clouds of glowing pink, purple and blue gas at the edges, layers of dark violet rock, tiny new stars twinkling. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "37"
+    },
+    {
+      "name": "asteroid-38",
+      "prompt": "Side-on view: a cut-away of a dark rock at the edge of a black hole, a swirling ring of glowing orange and purple light at the bottom middle around a round black centre, layers of dark rock stretched into curves at the edges. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "38"
+    },
+    {
+      "name": "asteroid-39",
+      "prompt": "Side-on view: a cut-away of a hot rock close to the Sun, layers of dark rock glowing orange at the cracks, huge golden solar flares arching across the top edges, a bright warm yellow glow. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "39"
+    },
+    {
+      "name": "asteroid-40",
+      "prompt": "Side-on view: a cut-away of a big round asteroid with a golden glow deep at its bottom centre, layers of dark blue rock with veins of gold, a ring of rocks circling the glow, stars all around the edges. The top fifth is a flat grey rock ledge where a little mining ship is parked, lit by soft starlight. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A quiet, empty place in deep space, only rock, stars and light.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "40"
+    },
+    {
+      "name": "space-ironMeteorite",
+      "prompt": "One lumpy iron meteorite, dark grey metal with a dimpled thumbprint surface and shiny silver patches where it has been polished. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "ironMeteorite",
+      "max": 256
+    },
+    {
+      "name": "space-moonGlass",
+      "prompt": "One small round bead of moon glass, smooth and shiny pale green, with a bright white highlight. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "moonGlass",
+      "max": 256
+    },
+    {
+      "name": "space-stardust",
+      "prompt": "One small soft round heap of glittering stardust, pink and lilac sparkles shining. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "stardust",
+      "max": 256
+    },
+    {
+      "name": "space-cometIce",
+      "prompt": "One jagged chunk of comet ice, pale blue and white with frosty edges and a little dark dust frozen inside. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "cometIce",
+      "max": 256
+    },
+    {
+      "name": "space-marsRock",
+      "prompt": "One rusty red Mars rock, rough and dusty orange-red with darker red streaks. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "marsRock",
+      "max": 256
+    },
+    {
+      "name": "space-pallasite",
+      "prompt": "One slice of a pallasite meteorite, a golden metal frame filled with glowing green olive-coloured crystal windows. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "pallasite",
+      "max": 256
+    },
+    {
+      "name": "space-ringShard",
+      "prompt": "One flat shard of icy ring rock, pale gold and cream, shining like a sliver of a planet's ring. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "ringShard",
+      "max": 256
+    },
+    {
+      "name": "space-spaceCrystal",
+      "prompt": "One tall cluster of glowing turquoise space crystals with sharp points, light shining through them. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "spaceCrystal",
+      "max": 256
+    },
+    {
+      "name": "space-nebulaOpal",
+      "prompt": "One round polished opal full of swirling pink, purple and blue colours like a nebula, with tiny stars inside. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "nebulaOpal",
+      "max": 256
+    },
+    {
+      "name": "space-blackHolePearl",
+      "prompt": "One round black pearl with a glowing purple ring of light circling around it. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "blackHolePearl",
+      "max": 256
+    },
+    {
+      "name": "space-sunFragment",
+      "prompt": "One crystal shard glowing orange and yellow like a piece of the Sun, with warm light pouring out of it. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "sunFragment",
+      "max": 256
+    },
+    {
+      "name": "space-starHeart",
+      "prompt": "One big golden five-pointed star shaped like a gem, glowing bright warm gold with a white-hot centre and rays of light. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "starHeart",
+      "max": 256
+    },
+    {
+      "name": "space-shootingStar",
+      "prompt": "One bright shooting star, a glowing pale yellow star with a long sparkly golden tail streaming behind it to the left. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "space",
+      "file": "shootingStar",
+      "max": 256
+    },
+    {
+      "name": "rocket-claw",
+      "prompt": "A three-pronged grabber claw like the claw in an arcade claw machine, built like a little silver and red rocket: a pointed red rocket nose at the top with a round porthole window, three curved silver prongs spread wide and pointing downwards, small orange flames puffing from tiny jets on the sides, hanging from a small metal ring at the top. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "heads",
+      "file": "rocket-claw",
+      "max": 256
+    },
+    {
+      "name": "laser-rope",
+      "prompt": "A glowing laser beam rope of bright cyan and white light with a thin pink sparkling glow around it, seen straight on, running vertically down the middle of a tall narrow picture from the very top edge to the very bottom edge, plain pure white background on both sides, an even repeating pattern of light pulses.",
+      "size": [
+        448,
+        1344
+      ],
+      "kind": "cut",
+      "folder": "ropes",
+      "file": "laser-rope",
+      "max": 512
+    },
+    {
+      "name": "comet-trail",
+      "prompt": "A small glowing comet, a round icy white-blue head with a long curving tail of blue and gold sparkles streaming behind it. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "icons",
+      "file": "comet-trail",
+      "max": 256
+    }
+  ]
+}

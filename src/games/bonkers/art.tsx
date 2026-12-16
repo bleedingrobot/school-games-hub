@@ -47,4 +47,4 @@ export function Pic({ src, emoji, className }: { src: string | undefined; emoji:
 }
 
 /** The sticker shop's hats and pets (ids like 'hat-viking', 'pet-hamster'). */
-export const shopArt = (id: string) => paint(`${id.startsWith('hat-') ? 'hats' : 'pets'}/${id.slice(4)}`);
+export const shopArt = (id: string) => (id.startsWith('dance-') ? paint(`dances/${id.slice(6)}`) : paint(`${id.startsWith('hat-') ? 'hats' : 'pets'}/${id.slice(4)}`));

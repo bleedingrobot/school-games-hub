@@ -36,6 +36,25 @@ export const STICKERS_A_WIN = 1;
 /** A consolation sticker for a fight the monster won (C1), so every adventure buys something. */
 export const STICKERS_A_BONK = 1;
 
+/**
+ * Monster surprises (C3, docs/plans/bonkers-content/PLAN.md): chances for each ordinary monster to be golden or have a
+ * quirk, and for an adventure to have one wandering event between fights, and what they give.
+ */
+export const SURPRISES = {
+  golden: 1 / 15,
+  quirk: 0.3,
+  event: 0.5,
+  goldenStickers: 4,
+  thiefStickers: 2,
+  thiefPinch: 1,
+  ducklingStars: 2,
+  chestStickers: 2,
+  picnicHearts: 2,
+} as const;
+
+/** Stars (10 XP each) for each Legend rank after level 10 (C6). */
+export const LEGEND_STARS = 60;
+
 /** Stars to fill the bar on each level before its trainer appears (index = level). */
 export const STARS_TO_TRAINER = [0, 24, 40, 50, 60, 70, 80, 90, 100, 110, 0];
 

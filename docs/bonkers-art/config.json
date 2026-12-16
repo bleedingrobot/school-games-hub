@@ -1776,6 +1776,424 @@
       "folder": "pets",
       "file": "baby-dragon",
       "max": 512
+    },
+    {
+      "name": "zone-playground",
+      "prompt": "A wide side-on adventure game battle background in a wild wacky school playground: wobbly giant seesaws, twisting slides, swings hanging from fluffy clouds, a huge sandpit, a climbing frame shaped like a dragon skeleton, bright blue sky. Flat open ground across the bottom third for characters to stand on, the whole place empty and quiet, nobody around. Suitable for children aged 6 to 9.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "scene",
+      "folder": "zones",
+      "file": "playground",
+      "max": 1344,
+      "style": "toon_world"
+    },
+    {
+      "name": "zone-beach",
+      "prompt": "A wide side-on adventure game battle background in a sunny New Zealand beach by a little holiday bach: golden sand, red pohutukawa trees in flower, sand dunes, a wooden bach with a deck, gentle turquoise waves, seagulls far away, summer sky. Flat open ground across the bottom third for characters to stand on, the whole place empty and quiet, nobody around. Suitable for children aged 6 to 9.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "scene",
+      "folder": "zones",
+      "file": "beach",
+      "max": 1344,
+      "style": "toon_world"
+    },
+    {
+      "name": "zone-shed",
+      "prompt": "A wide side-on adventure game battle background in a magical overgrown garden by an enormous rickety garden shed: giant vegetables, watering cans, flower pots, a winding garden path, sunflowers taller than houses, soft green afternoon light. Flat open ground across the bottom third for characters to stand on, the whole place empty and quiet, nobody around. Suitable for children aged 6 to 9.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "scene",
+      "folder": "zones",
+      "file": "shed",
+      "max": 1344,
+      "style": "toon_world"
+    },
+    {
+      "name": "zone-fridge",
+      "prompt": "A wide side-on adventure game battle background in the inside of a gigantic magical fridge: icy shelves like cliffs, frosty jars and giant cheese blocks, a glowing fridge light like a sun, snowy frost on the floor, cold blue sparkles. Flat open ground across the bottom third for characters to stand on, the whole place empty and quiet, nobody around. Suitable for children aged 6 to 9.",
+      "size": [
+        1344,
+        768
+      ],
+      "kind": "scene",
+      "folder": "zones",
+      "file": "fridge",
+      "max": 1344,
+      "style": "toon_world"
+    },
+    {
+      "name": "monster-seesaw-serpent",
+      "prompt": "A silly cartoon monster: a long bendy green snake balanced on a playground seesaw, dizzy swirly eyes, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "seesaw-serpent",
+      "max": 800
+    },
+    {
+      "name": "monster-swing-gremlin",
+      "prompt": "A silly cartoon monster: a small orange gremlin swinging wildly on a playground swing, cheeky grin, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "swing-gremlin",
+      "max": 800
+    },
+    {
+      "name": "monster-sandpit-shark",
+      "prompt": "A silly cartoon monster: a grey cartoon shark fin and goofy shark poking out of a sandpit, plastic bucket on its head, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "sandpit-shark",
+      "max": 800
+    },
+    {
+      "name": "monster-lost-hat-hydra",
+      "prompt": "A big silly boss monster: The Lost Hat Hydra: a five-headed blue hydra, every head wearing a different lost school sunhat, larger and grander than a normal monster, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1152,
+        1152
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "lost-hat-hydra",
+      "max": 800
+    },
+    {
+      "name": "monster-jandal-crab",
+      "prompt": "A silly cartoon monster: a red crab wearing four colourful jandals (flip-flops) on its legs, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "jandal-crab",
+      "max": 800
+    },
+    {
+      "name": "monster-chip-seagull",
+      "prompt": "A silly cartoon monster: a greedy cartoon seagull clutching a paper cone of hot chips, wide eyes, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "chip-seagull",
+      "max": 800
+    },
+    {
+      "name": "monster-sunblock-slime",
+      "prompt": "A silly cartoon monster: a wobbly white blob of sunscreen with a sun hat and sunglasses, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "sunblock-slime",
+      "max": 800
+    },
+    {
+      "name": "monster-captain-sandcastle",
+      "prompt": "A big silly boss monster: Captain Sandcastle: a grumpy walking sandcastle with towers, a moat belt, a little flag and a pirate captain hat, larger and grander than a normal monster, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1152,
+        1152
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "captain-sandcastle",
+      "max": 800
+    },
+    {
+      "name": "monster-lawnmower-lion",
+      "prompt": "A silly cartoon monster: a lion whose mane is a spinning lawnmower, roaring with a puff of smoke, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "lawnmower-lion",
+      "max": 800
+    },
+    {
+      "name": "monster-gnome-gang",
+      "prompt": "A silly cartoon monster: a small gang of three garden gnomes with red hats and fishing rods, mischievous faces, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "gnome-gang",
+      "max": 800
+    },
+    {
+      "name": "monster-hose-snake",
+      "prompt": "A silly cartoon monster: a green garden hose shaped like a snake, squirting a spray of water, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "hose-snake",
+      "max": 800
+    },
+    {
+      "name": "monster-compost-king",
+      "prompt": "A big silly boss monster: The Compost Heap King: a big friendly heap of compost wearing a crown of banana skins and a cape of lettuce leaves, worms peeking out, larger and grander than a normal monster, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1152,
+        1152
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "compost-king",
+      "max": 800
+    },
+    {
+      "name": "monster-fish-finger-yeti",
+      "prompt": "A silly cartoon monster: a furry yeti made of golden crumbed fish fingers, frosty breath, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "fish-finger-yeti",
+      "max": 800
+    },
+    {
+      "name": "monster-brain-freeze",
+      "prompt": "A silly cartoon monster: a pink ice cream cone monster with a shivering face and icicles, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "brain-freeze",
+      "max": 800
+    },
+    {
+      "name": "monster-leftover-lasagne",
+      "prompt": "A silly cartoon monster: a grumpy old slab of lasagne with a bit of fuzzy mould hair, wearing a tiny cardigan, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "leftover-lasagne",
+      "max": 800
+    },
+    {
+      "name": "monster-frost-fridge-giant",
+      "prompt": "A big silly boss monster: The Frost Fridge Giant: a huge icy giant made of an old fridge, frosty beard, door-shaped chest, ice cube teeth, larger and grander than a normal monster, goofy and not scary, facing slightly to the left Single character, centred, whole body visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1152,
+        1152
+      ],
+      "kind": "cut",
+      "folder": "monsters",
+      "file": "frost-fridge-giant",
+      "max": 800
+    },
+    {
+      "name": "hat-traffic-cone",
+      "prompt": "A single game item icon: an orange and white traffic cone hat, seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hats",
+      "file": "traffic-cone",
+      "max": 512,
+      "style": "toon_item"
+    },
+    {
+      "name": "hat-teapot",
+      "prompt": "A single game item icon: a china teapot worn as a helmet, with a spout and a lid, seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hats",
+      "file": "teapot",
+      "max": 512,
+      "style": "toon_item"
+    },
+    {
+      "name": "hat-pineapple",
+      "prompt": "A single game item icon: a pineapple worn as a hat, spiky green leaves on top, seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hats",
+      "file": "pineapple",
+      "max": 512,
+      "style": "toon_item"
+    },
+    {
+      "name": "hat-pirate",
+      "prompt": "A single game item icon: a black pirate tricorn hat with a skull-free gold trim and a feather, seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hats",
+      "file": "pirate",
+      "max": 512,
+      "style": "toon_item"
+    },
+    {
+      "name": "hat-astronaut",
+      "prompt": "A single game item icon: a round white space helmet with a glass visor, seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hats",
+      "file": "astronaut",
+      "max": 512,
+      "style": "toon_item"
+    },
+    {
+      "name": "hat-cake",
+      "prompt": "A single game item icon: a birthday cake worn as a hat, with candles and icing, seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hats",
+      "file": "cake",
+      "max": 512,
+      "style": "toon_item"
+    },
+    {
+      "name": "pet-snail",
+      "prompt": "A cute cartoon pet sidekick: a small racing snail with a stripy shell and a tiny racing helmet, facing slightly to the right. Single character, whole body visible with space around it, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "snail",
+      "max": 512
+    },
+    {
+      "name": "pet-penguin",
+      "prompt": "A cute cartoon pet sidekick: a tiny round penguin chick with a little scarf, facing slightly to the right. Single character, whole body visible with space around it, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "penguin",
+      "max": 512
+    },
+    {
+      "name": "pet-kiwi",
+      "prompt": "A cute cartoon pet sidekick: a round brown New Zealand kiwi bird wearing a knitted scarf, long beak, facing slightly to the right. Single character, whole body visible with space around it, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "kiwi",
+      "max": 512
+    },
+    {
+      "name": "pet-robot",
+      "prompt": "A cute cartoon pet sidekick: a tiny toaster-shaped robot with springy legs and a toast antenna, facing slightly to the right. Single character, whole body visible with space around it, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "pets",
+      "file": "robot",
+      "max": 512
+    },
+    {
+      "name": "dance-chicken",
+      "prompt": "A single game item icon: a bright dance move badge showing a rubber chicken doing a silly flapping dance, star-shaped burst behind it (no words), seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dances",
+      "file": "chicken",
+      "max": 512
+    },
+    {
+      "name": "dance-worm",
+      "prompt": "A single game item icon: a bright dance move badge showing a happy cartoon worm doing the worm dance on a disco floor (no words), seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dances",
+      "file": "worm",
+      "max": 512
+    },
+    {
+      "name": "dance-spin",
+      "prompt": "A single game item icon: a bright dance move badge showing a small whirling tornado with sparkles (no words), seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dances",
+      "file": "spin",
+      "max": 512
+    },
+    {
+      "name": "dance-bow",
+      "prompt": "A single game item icon: a bright dance move badge showing a top hat tipping in a fancy bow with sparkles (no words), seen from the front, upright, centred, on a plain pure white background, clean empty white all around. Suitable for children aged 6 to 9.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dances",
+      "file": "bow",
+      "max": 512
     }
   ]
 }

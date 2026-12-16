@@ -5,7 +5,8 @@
  */
 import { AUTO_FOCUS, type MathsFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
-import { BEDS, CAVERNS, FIRST_BED, FIRST_CAVERN, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
+import { ASTEROIDS, BEDS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
+import { SPACE_FINDS } from '../../../shared/diamond/space';
 import { DIG_MONSTERS } from '../../../shared/diamond/caverns';
 import { RARE_FINDS, SKELETONS, boneId, type Museum } from '../../../shared/diamond/fossils';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/diamond/memoryServices';
@@ -54,6 +55,10 @@ export interface Trial {
     bedTo(level: number): void;
     /** Pretend bones of this many skeletons are in the Fossil Museum (some fitted, some waiting, some spare). */
     museum(skeletons: number): void;
+    /** Pretend every level, cavern and bed is passed and asteroids above this one too (Asteroid Mine, 31 to 40). */
+    rockTo(level: number): void;
+    /** Pretend this many Star Chart pages are filled (chart order). */
+    starChart(kinds: number): void;
     /** Pretend this many rare finds are in the Rare Bone Book (commonest first), with some bed goes dug. */
     rareBoneBook(kinds: number): void;
     restart(): void;
@@ -154,6 +159,27 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         p.lifetime.caveBest = CAVERNS.length;
         const deepest = Math.max(0, Math.min(BEDS.length, level - FIRST_BED));
         p.beds = { deepest, newDate: null, stars: BEDS.map((_, i) => (i < deepest ? 1 : 0)) };
+        save();
+      },
+      rockTo(level) {
+        const p = player();
+        p.lifetime.found = Math.max(1, p.lifetime.found);
+        p.lifetime.plays = Math.max(p.lifetime.plays, 1);
+        p.deepest = LAST_LEVEL;
+        p.newLevelDate = null;
+        p.stars = p.stars.map((st) => Math.max(st, 1));
+        p.caves = { deepest: CAVERNS.length, newDate: null, stars: CAVERNS.map(() => 1) };
+        p.lifetime.caveBest = CAVERNS.length;
+        p.beds = { deepest: BEDS.length, newDate: null, stars: BEDS.map(() => 1) };
+        p.lifetime.bedBest = BEDS.length;
+        const deepest = Math.max(0, Math.min(ASTEROIDS.length, level - FIRST_ASTEROID));
+        p.rocks = { deepest, newDate: null, stars: ASTEROIDS.map((_, i) => (i < deepest ? 1 : 0)) };
+        save();
+      },
+      starChart(kinds) {
+        const p = player();
+        p.lifetime.space = Object.fromEntries(SPACE_FINDS.slice(0, kinds).map((f, i) => [f.id, { count: 1 + (i % 3), first: '2026-12-17' }]));
+        p.lifetime.shootingStars = kinds > 6 ? 1 : 0;
         save();
       },
       museum(skeletons) {
