@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-17',
     emoji: '🏝️',
     title: 'Eight new Sky Isles',
-    text: 'Finish your island and pick a new one: snow, beach, volcano, rainforest, stars, desert, coral or candy!',
+    text: 'Finish your island, then pick a new one: snow, beach, volcano, stars, candy and more!',
     game: 'isles',
   },
   {
