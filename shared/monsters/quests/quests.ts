@@ -100,6 +100,16 @@ export const QUESTS: readonly Quest[] = [
     ],
     reward: { flag: 'moon-boots' },
   },
+  {
+    // Planet Numora AW.4: the Star lantern lights the Dark Side. Lumi makes it once you hold five Star badges (11 badges in all).
+    id: 'star-lantern', title: 'The Star lantern', giver: 'glowshroom-forest:Lumi', back: 'Go back to Lumi in Glowshroom Forest', area: 11, badges: 11,
+    steps: [
+      { do: 'catch', type: 'plasma', count: 2, hint: 'Catch {left} more Plasma monsters at Plasma Falls (their sparks light the lantern)' },
+      { do: 'win', area: 12, trainer: true, count: 2, hint: 'Beat {left} more trainers at Plasma Falls to show you are brave enough' },
+      { do: 'talk', person: 'glowshroom-forest:Lumi', hint: 'Go back to Lumi for your Star lantern' },
+    ],
+    reward: { flag: 'star-lantern' },
+  },
 ];
 
 const QUEST_BY_ID = new Map(QUESTS.map((q) => [q.id, q]));

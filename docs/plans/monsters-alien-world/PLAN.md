@@ -6,7 +6,7 @@ https://claude.ai/artifact/3rsrBWCTUHaQKFB5kVsMfc: James voted **Yes to all 41 i
 live without stopping (standing rule, 23 Nov). Kept separate from the Star Trader alien invasion: these aliens are
 friendly monsters to catch and help. No invasion.*
 
-**Status:** AW.1 LIVE (#1322), AW.2 LIVE (#1324). AW.3 in PR: Wobble Swamp, Crystal Canyons, Floating Rocks (`scripts/monster-maps/planet.mjs`, areas 8-10, `PLANET_LEVELS` in bands.ts), Star Domes 1-3 (`towerRooms({ dome: true })`, ids `dome-N-hall/top`), `STAR_AREAS` in planet.ts, Moon boots quest (Zib, 8 badges: catch 2 Crystal, alien number door `number-door` kind `glyphs`), Floating Rocks gate needs `moon-boots` (server: `planetAreaOpen`), Zib battle 1 on Floating Rocks, Star badges on the Badges page, planet world map. Next: AW.4.
+**Status:** AW.1-AW.3 LIVE (#1322, #1324, #1327). AW.4 in PR: Glowshroom Forest (11), Plasma Falls (12), the Dark Side (13), Star Domes 4-6 (leaders Myco, Nova, Eclipse), Star lantern quest (Lumi, 11 badges: catch 2 Plasma, beat 2 Plasma Falls trainers), Dark Side gate needs `star-lantern`, Zib battle 2 at Plasma Falls. Star Keeper door sign only (AW.5). Order change: AW.6 (Star bits + market) goes before AW.5, because the space giants' wake-up items are made at the alien market with Star bits. Next: AW.6.
 
 Rules today: [MONSTER-PLAN.md](../../MONSTER-PLAN.md), [MONSTERS-QUESTS-PLAN.md](../../MONSTERS-QUESTS-PLAN.md).
 Code: `shared/monsters/` (rules, save check), `src/games/monsters/` (screens), `scripts/monster-maps/` (maps),
@@ -154,7 +154,7 @@ scene, Zib, Star Keeper, 4 trophies, market. Music: ACE-Step tracks for the plan
 | AW.0 | This plan | LIVE (#1321) |
 | AW.1 | Alien types, two-ring wheel, buddy rule; alien book data (73) + book tab; level cap by world; glitch shiny look; stand-in alien art; save check | LIVE (#1322) |
 | AW.2 | World complete checklist + rocket pad teaser; falling star; Build the rocket quest; blast-off scene; Crater Landing; two-way travel; helmets; `landed`; Lift-off achievement | LIVE (#1324) |
-| AW.3 | Wobble Swamp, Crystal Canyons, Floating Rocks + Domes 1-3, Moon boots, Zib battle 1, alien number door | |
+| AW.3 | Wobble Swamp, Crystal Canyons, Floating Rocks + Domes 1-3, Moon boots, Zib battle 1, alien number door | LIVE (#1327) |
 | AW.4 | Glowshroom Forest, Plasma Falls, Dark Side + Domes 4-6, Star lantern, Zib battle 2 | |
 | AW.5 | Space giants + bonus areas; Star Keeper + Zib finale + ending (`moons-lit`) | |
 | AW.6 | Star bits, alien market, Star nets, Moon berries, meteor eggs | |

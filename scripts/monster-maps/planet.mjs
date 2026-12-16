@@ -124,7 +124,7 @@ export function floatingRocks() {
   const wild = ['floatbit', 'floatbit', 'squonk', 'squonk', 'tumblob', 'tumblob', 'zingle', 'quartzling', 'puffpod', 'fungeye', 'zappik', 'fizzlit', 'eyebob', 'orbitoad'];
   const m = new MapMaker('floating-rocks', 'Region 3: Floating Rocks', 25, 20, 10, wild, 'ash');
   m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
-  m.border([[20, 19]], (x, y) => m.boulder(x, y, true));
+  m.border([[20, 19], [4, 0]], (x, y) => m.boulder(x, y, true));
   m.path(20, 12, 2, 7); m.path(10, 12, 12, 2); m.path(13, 6, 2, 8); m.path(4, 6, 11, 2); m.path(4, 2, 2, 5);
   m.rock(16, 2, 7, 4); m.rock(2, 10, 5, 3); // gaps between the floating rocks
   m.longGrass(11, 15, 5, 3); m.longGrass(2, 14, 6, 3); m.longGrass(16, 8, 6, 3); m.longGrass(6, 8, 5, 3); m.longGrass(7, 2, 3, 3);
@@ -135,7 +135,9 @@ export function floatingRocks() {
   m.welcome('rocks-sign', 22, 17, 'Floating Rocks. Big rocks drift in the sky here. Gravity monsters push and pull them about!\nThe Gravity Dome keeps the third piece of moonlight.');
   m.sign('dome-sign', 15, 6, 'The Gravity Dome. Beat the Dome Leader to win the Gravity Star badge.');
   m.sign('hut-sign', 18, 15, 'Healing pod. Nurse Zora will heal your team for free.');
-  m.sign('gate-sign', 6, 4, 'North: Glowshroom Forest. The rock bridge there is still drifting into place.');
+  m.sign('gate-sign', 6, 4, 'North-west: the rock bridge to Glowshroom Forest. You need the Gravity Star badge.');
+  m.gate('region-4-gate', 4, 1, 'gravity', 'The rock bridge drifts out of reach. A sign says: "Glowshroom Forest. Only for trainers with the Gravity Star badge!"');
+  m.warp('to-glowshroom-forest', 4, 0, 'glowshroom-forest', 4, 18, 'up');
   m.person('Hoverly', PEOPLE.man, 17, 11, 'down', 'Up here a jump takes 3 seconds up and 3 seconds down. That is 6 seconds a jump. 5 jumps is 30 seconds of flying!');
   m.person('Nana Plonk', PEOPLE.elder, 12, 10, 'right', 'What did one floating rock say to the other?\nNothing. It just hung around!');
   m.person('Ranger Drift', PEOPLE.woman, 8, 5, 'right', 'Tip: Gravity beats Spore, but Crystal cracks Gravity. A Stone monster from Earth is extra good against Gravity!');
@@ -149,6 +151,7 @@ export function floatingRocks() {
   m.spot('nurse', 20, 16, 'left');
   m.spot('chest', 22, 10, 'up');
   m.spot('dome-door', 13, 6, 'up');
+  m.spot('gate', 4, 2, 'up');
   m.scatter(14, (x, y) => m.boulder(x, y, true), { seed: 25, y0: 2 });
   m.scatter(8, (x, y) => m.stalagmite(x, y), { seed: 26 });
   m.save();
@@ -159,5 +162,138 @@ export function floatingRocks() {
     text: 'Feel heavy? That is me. I am Orbit. My monsters bend the sky itself. Try not to fall over!',
     win: 'You defied gravity! The Gravity Star badge is yours, with the third piece of moonlight. Halfway to the moons!',
     team: 'floatbit:58,squonk:59,tumblob:60',
+  });
+}
+
+// ───────────────────────── Region 4: Glowshroom Forest (Spore), area 11 ─────────────────────────
+export function glowshroomForest() {
+  const wild = ['puffpod', 'puffpod', 'fungeye', 'fungeye', 'mossmop', 'mossmop', 'floatbit', 'squonk', 'eyebob', 'shadoodle', 'glintsnail', 'kitelash', 'gloopop', 'sporacorn'];
+  const m = new MapMaker('glowshroom-forest', 'Region 4: Glowshroom Forest', 25, 20, 11, wild, 'green');
+  m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
+  m.border([[4, 19], [19, 0]], (x, y) => m.bigTree(x, y));
+  m.path(4, 12, 2, 7); m.path(4, 12, 10, 2); m.path(11, 6, 2, 8); m.path(11, 6, 10, 2); m.path(19, 2, 2, 5);
+  m.longGrass(8, 15, 5, 3); m.longGrass(2, 8, 6, 3); m.longGrass(2, 2, 6, 5); m.longGrass(15, 9, 4, 3); m.longGrass(22, 13, 2, 4);
+  m.water(17, 16, 4, 2); m.water(2, 15, 3, 2); // glowing puddles
+  m.towerBuilding(9, 1, 'dome');
+  m.warp('to-dome', 11, 5, 'dome-4-hall', 5, 7, 'up');
+  m.hut(14, 14, 13, 14, 'Nurse Mella', 'Shh, the mushrooms are sleeping. Come in and let your monsters rest.', 'right');
+  m.gate('region-5-gate', 19, 1, 'spore', 'A curtain of glowing spores blocks the way north. A sign says: "Plasma Falls. Only for trainers with the Spore Star badge!"');
+  m.warp('to-plasma-falls', 19, 0, 'plasma-falls', 19, 18, 'up');
+  m.warp('to-floating-rocks', 4, 19, 'floating-rocks', 4, 1, 'down');
+  m.welcome('forest-sign', 6, 17, 'Glowshroom Forest. Giant mushrooms glow in the dark here. Spore monsters puff about!\nThe Spore Dome keeps the fourth piece of moonlight.');
+  m.sign('dome-sign', 13, 6, 'The Spore Dome. Beat the Dome Leader to win the Spore Star badge.');
+  m.sign('hut-sign', 15, 13, 'Healing pod. Nurse Mella will heal your team for free.');
+  m.sign('gate-sign', 17, 4, 'North-east: the spore curtain to Plasma Falls. You need the Spore Star badge.');
+  m.person('Lumi', PEOPLE.wizard, 7, 6, 'right', 'I am Lumi, the lantern maker. The Dark Side never sees the sun, so nobody can go there without a Star lantern.\nCome back when you have five Star badges and I will make you one!');
+  m.person('Spudge', PEOPLE.man, 16, 11, 'down', 'Each big mushroom has 8 little mushrooms around it. 3 big ones means 24 little ones. Multiplying is just quick adding!');
+  m.person('Nana Fungi', PEOPLE.elder, 12, 10, 'right', 'Tip: Spore beats Void, but Gravity squashes Spore. A Leaf monster from Earth is extra good against Spore!');
+  m.trainer('Mushroom picker Tam', PEOPLE.ranger, 8, 12, 'down', { sight: 2, text: 'Hands off my mushrooms! Unless you beat me.', win: 'Fine, have a mushroom. Just one!', team: 'puffpod:59,fungeye:60', loot: 'trainer-small' });
+  m.trainer('Glow dancer Ree', PEOPLE.woman, 20, 8, 'left', { sight: 3, text: 'Dance with me in the glow! Battle dance!', win: 'You have the moves!', team: 'mossmop:61,fungeye:61', loot: 'trainer-big' });
+  m.chest('Chest under a mushroom', 22, 11, 'balls', 'A chest hides under a giant glowing mushroom. You lift the lid...');
+  m.chest('Chest in the spores', 3, 4, 'super', 'A chest is covered in sparkly spores. Achoo! You lift the lid...');
+  m.spot('entrance', 4, 18, 'up');
+  m.spot('trainer-approach', 8, 13, 'up');
+  m.spot('grass-edge', 9, 14, 'down');
+  m.spot('nurse', 13, 13, 'down');
+  m.spot('chest', 22, 12, 'up');
+  m.spot('dome-door', 11, 6, 'up');
+  m.spot('gate', 19, 2, 'up');
+  m.scatter(14, (x, y) => m.autumnTree(x, y), { seed: 27, y0: 2 });
+  m.scatter(8, (x, y) => m.bush(x, y), { seed: 28 });
+  m.save();
+  towerRooms({
+    dome: true, n: 4, area: 11, label: 'Spore', outside: 'glowshroom-forest', outsideX: 11, outsideY: 6, guide: 'Dome guide Puff', sprite: PEOPLE.villager, badge: 'spore',
+    hint: 'Welcome to the Spore Dome! Spore monsters smother Void monsters, but Gravity monsters squash them flat.\nThe maths in here comes from your own maths ladder. Heal up first, then climb to the Dome Leader!',
+    trainerName: 'Dome Leader Myco', trainerSprite: PEOPLE.monk,
+    text: 'Achoo! Excuse me. I am Myco of the Spore Dome. My monsters will make you sneeze all the way home!',
+    win: 'Bless you, champion! The Spore Star badge is yours, with the fourth piece of moonlight. Plasma Falls is open now.',
+    team: 'puffpod:62,mossmop:63,fungeye:64',
+  });
+}
+
+// ───────────────────────── Region 5: Plasma Falls (Plasma), area 12 ─────────────────────────
+export function plasmaFalls() {
+  const wild = ['zappik', 'zappik', 'kitelash', 'kitelash', 'fizzlit', 'fizzlit', 'blorbit', 'squishle', 'zingle', 'quartzling', 'puffpod', 'mossmop', 'chompuff', 'plasmink'];
+  const m = new MapMaker('plasma-falls', 'Region 5: Plasma Falls', 25, 20, 12, wild, 'beach');
+  m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
+  m.border([[19, 19], [14, 0]], (x, y) => m.crystal(x, y));
+  m.path(19, 12, 2, 7); m.path(6, 12, 15, 2); m.path(8, 6, 2, 8); m.path(8, 6, 8, 2); m.path(14, 1, 2, 6);
+  m.longGrass(2, 14, 5, 3); m.longGrass(9, 15, 4, 3); m.longGrass(11, 8, 3, 3); m.longGrass(2, 8, 4, 3);
+  m.water(17, 1, 7, 6); m.water(18, 8, 5, 2); // the pink falls
+  m.towerBuilding(6, 1, 'dome');
+  m.warp('to-dome', 8, 5, 'dome-5-hall', 5, 7, 'up');
+  m.hut(14, 14, 17, 14, 'Nurse Zappa', 'Bzzt! The falls are full of energy. Let me top your monsters up.', 'left');
+  m.gate('region-6-gate', 14, 1, 'star-lantern', 'Past here it is pitch black: the Dark Side. You need a Star lantern to see. Lumi in Glowshroom Forest makes them.');
+  m.warp('to-dark-side', 14, 0, 'dark-side', 21, 18, 'up');
+  m.warp('to-glowshroom-forest', 19, 19, 'glowshroom-forest', 19, 1, 'down');
+  m.welcome('falls-sign', 21, 17, 'Plasma Falls. Waterfalls of pink light pour off the cliffs. Plasma monsters fizz and crackle!\nThe Plasma Dome keeps the fifth piece of moonlight.');
+  m.sign('dome-sign', 11, 6, 'The Plasma Dome. Beat the Dome Leader to win the Plasma Star badge.');
+  m.sign('hut-sign', 16, 13, 'Healing pod. Nurse Zappa will heal your team for free.');
+  m.sign('gate-sign', 13, 4, 'North: the Dark Side. You need the Plasma Star badge and a Star lantern.');
+  m.person('Fizz', PEOPLE.man, 5, 11, 'right', 'The falls drop 100 metres. Half way down is 50 metres, a quarter is 25. I measure them every day!');
+  m.person('Old Spark', PEOPLE.elder, 12, 11, 'down', 'Tip: Plasma beats Crystal, but Goo smothers Plasma. A Water monster from Earth is extra good against Plasma!');
+  m.trainer('Zib', PEOPLE.monk, 9, 9, 'right', { sight: 3, text: 'Bleep! Earth trainer again! I trained SO hard since the Floating Rocks. Round two!', win: 'Zzzt… beaten again! You really are the best. I will see you before the Star Keeper. Last time, I promise!', team: 'zappik:64,floatbit:65,puffpod:65', loot: 'trainer-big' });
+  m.trainer('Falls diver Kix', PEOPLE.guard, 11, 3, 'down', { sight: 3, text: 'I dive into the falls and come out glowing. Battle me!', win: 'You glow brighter than me now!', team: 'kitelash:64,fizzlit:65', loot: 'trainer-small' });
+  m.chest('Chest by the falls', 22, 11, 'balls', 'A chest fizzes by the pink falls. You lift the lid...');
+  m.chest('Chest behind the Dome', 4, 5, 'super', 'A chest sits behind the Dome. You lift the lid...');
+  m.spot('entrance', 19, 18, 'up');
+  m.spot('trainer-approach', 10, 10, 'down');
+  m.spot('grass-edge', 10, 14, 'down');
+  m.spot('nurse', 17, 13, 'down');
+  m.spot('chest', 22, 12, 'up');
+  m.spot('dome-door', 8, 6, 'up');
+  m.spot('gate', 14, 2, 'up');
+  m.scatter(10, (x, y) => m.crystal(x, y), { seed: 29, y0: 2 });
+  m.scatter(8, (x, y) => m.palm(x, y), { seed: 30, y0: 2 });
+  m.save();
+  towerRooms({
+    dome: true, n: 5, area: 12, label: 'Plasma', outside: 'plasma-falls', outsideX: 8, outsideY: 6, guide: 'Dome guide Volt', sprite: PEOPLE.monk, badge: 'plasma',
+    hint: 'Welcome to the Plasma Dome! Plasma monsters melt Crystal monsters, but Goo monsters smother them.\nYour Power up question still comes from your own maths ladder. Heal up first, then climb to the Dome Leader!',
+    trainerName: 'Dome Leader Nova', trainerSprite: PEOPLE.viking,
+    text: 'Zzzap! I am Nova, the brightest Dome Leader on Numora. Let us see if you can handle the heat and the sparkle!',
+    win: 'Dazzling! The Plasma Star badge is yours, with the fifth piece of moonlight. Only the Dark Side is left!',
+    team: 'zappik:66,kitelash:67,fizzlit:68',
+  });
+}
+
+// ───────────────────────── Region 6: The Dark Side (Void), area 13 ─────────────────────────
+export function darkSide() {
+  const wild = ['eyebob', 'eyebob', 'chompuff', 'chompuff', 'shadoodle', 'shadoodle', 'tumblob', 'squonk', 'fungeye', 'puffpod', 'squishle', 'gloopop', 'fizzlit', 'nullowl'];
+  const m = new MapMaker('dark-side', 'Region 6: The Dark Side', 25, 20, 13, wild, 'cave');
+  m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
+  m.border([[21, 19]], (x, y) => m.rock(x, y));
+  m.path(20, 12, 2, 7); m.path(9, 12, 13, 2); m.path(9, 6, 2, 8); m.path(3, 6, 8, 2); m.path(3, 2, 2, 5);
+  m.longGrass(10, 15, 5, 3); m.longGrass(2, 9, 6, 2); m.longGrass(13, 7, 8, 3); m.longGrass(5, 8, 3, 1); m.longGrass(5, 2, 2, 3);
+  m.rock(15, 1, 9, 5); m.water(1, 12, 6, 6); m.rock(12, 9, 2, 2);
+  m.towerBuilding(8, 1, 'dome');
+  m.warp('to-dome', 10, 5, 'dome-6-hall', 5, 7, 'up');
+  m.hut(16, 15, 19, 16, 'Nurse Umbra', 'Your lantern is lovely and bright! Come in and let your monsters rest in the dark.', 'left');
+  m.warp('to-plasma-falls', 21, 19, 'plasma-falls', 14, 1, 'down');
+  m.welcome('dark-sign', 22, 17, 'The Dark Side. The sun never shines here, only your Star lantern. Void monsters hide in the shadows!\nThe Void Dome keeps the last piece of moonlight.');
+  m.sign('dome-sign', 11, 6, 'The Void Dome. Beat the Dome Leader to win the Void Star badge.');
+  m.sign('hut-sign', 18, 15, 'Healing pod. Nurse Umbra will heal your team for free.');
+  m.sign('keeper-sign', 5, 4, 'North: the Star Keeper’s door. It has six round holes, one for each Star badge.');
+  m.person('Gloam', PEOPLE.hooded, 18, 10, 'down', 'Out here we count the stars we cannot see. There are 1000 of them in each patch of sky. 3 patches is 3000 stars!');
+  m.person('Old Nox', PEOPLE.elder, 12, 11, 'right', 'Tip: Void beats Goo, but Spore smothers Void. A Spark monster from Earth is extra good against Void!');
+  m.trainer('Shadow hunter Vex', PEOPLE.ranger, 12, 8, 'left', { sight: 2, text: 'I can see in the dark. Can you? Battle!', win: 'Your lantern was too bright for me!', team: 'eyebob:67,chompuff:68', loot: 'trainer-small' });
+  m.trainer('Night watcher Oona', PEOPLE.woman, 7, 3, 'left', { sight: 3, text: 'Nobody gets near the Star Keeper without passing me!', win: 'Go on, then. The Keeper is waiting.', team: 'shadoodle:68,tumblob:68', loot: 'trainer-big' });
+  m.chest('Chest in the shadows', 22, 10, 'balls', 'A chest hides in the shadows. Your lantern finds it. You lift the lid...');
+  m.chest('Chest by the dark pool', 6, 3, 'super', 'A chest sits by a pool of black water. You lift the lid...');
+  m.spot('entrance', 21, 18, 'up');
+  m.spot('trainer-approach', 11, 9, 'up');
+  m.spot('grass-edge', 12, 14, 'down');
+  m.spot('nurse', 20, 16, 'left');
+  m.spot('chest', 22, 11, 'up');
+  m.spot('dome-door', 10, 6, 'up');
+  m.scatter(12, (x, y) => m.stalagmite(x, y), { seed: 31, y0: 2 });
+  m.scatter(8, (x, y) => m.boulder(x, y, true), { seed: 32 });
+  m.save();
+  towerRooms({
+    dome: true, n: 6, area: 13, label: 'Void', outside: 'dark-side', outsideX: 10, outsideY: 6, guide: 'Dome guide Hush', sprite: PEOPLE.hooded, badge: 'void',
+    hint: 'Welcome to the Void Dome! Void monsters swallow Goo monsters, but Spore monsters smother them.\nThe maths in here comes from your own maths ladder. Heal up first, then climb to the Dome Leader!',
+    trainerName: 'Dome Leader Eclipse', trainerSprite: PEOPLE.knight,
+    text: 'Welcome to the dark. I am Eclipse. My monsters have never lost in the shadows. Light your lantern and let us begin.',
+    win: 'The dark could not hide from you. The Void Star badge is yours, the last piece of moonlight! Now the Star Keeper’s door will open.',
+    team: 'eyebob:68,chompuff:69,shadoodle:70',
   });
 }
