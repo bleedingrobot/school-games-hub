@@ -40,3 +40,23 @@ export function BlastOff({ to, onDone }: { to: LaunchTo; onDone: () => void }) {
     </div>
   );
 }
+
+/**
+ * The ending (alien world plan AW.5): the Star Keeper is beaten or caught and both moons light up again.
+ * Tapping closes it; it closes by itself after a few seconds.
+ */
+export function MoonsLit({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const t = window.setTimeout(onDone, 6000);
+    return () => window.clearTimeout(t);
+  }, [onDone]);
+  return (
+    <div className="bo bo--ending" onClick={onDone} role="dialog" aria-label="The moons shine again">
+      <div className="bo__stars" aria-hidden="true" />
+      <div className="bo__moon bo__moon--a" aria-hidden="true" />
+      <div className="bo__moon bo__moon--b" aria-hidden="true" />
+      <p className="bo__count bo__ending" role="status">The moons shine again!</p>
+      <p className="bo__skip">Tap to go on</p>
+    </div>
+  );
+}

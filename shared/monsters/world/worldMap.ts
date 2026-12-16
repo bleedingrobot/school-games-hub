@@ -65,8 +65,8 @@ export function worldPlaces(state: WorldState, maps: Record<string, GameMap>): P
         const g = GIANTS.find((x) => x.id === t.giant)!;
         const awake = q.flags.includes(`woke:${g.id}`);
         pins.push(awake
-          ? { icon: '🌄', text: `The giant has woken: the way to ${maps[g.opens].name} is open` }
-          : { icon: '😴', text: `A sleeping giant blocks a path (wake it with a ${g.itemName})` });
+          ? { icon: '🌄', text: g.opens ? `The giant has woken: the way to ${maps[g.opens]?.name ?? 'a secret place'} is open` : 'The Star Keeper is awake and the moons shine again' }
+          : { icon: '😴', text: g.opens ? `A sleeping giant blocks a path (wake it with a ${g.itemName})` : 'The Star Keeper sleeps here, waiting for the moonlight' });
       } else if (t.kind === 'nest') pins.push({ icon: '🪺', text: `Egg nest: a ${EGG_LABEL[t.egg!]} each week` });
     }
     // Puzzles: one line for all of them here.
@@ -87,14 +87,15 @@ export function worldPlaces(state: WorldState, maps: Record<string, GameMap>): P
   // On Planet Numora the world map shows the planet (alien world plan AW.2); Earth is a rocket ride away.
   if (isPlanetArea(maps[state.map]?.area ?? 0)) {
     for (const map of Object.values(maps).filter((m) => isPlanetArea(m.area)).sort((a, b) => a.area - b.area)) {
-      const open = planetAreaOpen(map.area, state);
+      const giant = GIANTS.find((g) => g.opens === map.id);
+      const open = planetAreaOpen(map.area, state) && (!giant || q.flags.includes(`woke:${giant.id}`)) && (map.id !== 'keeper-hall' || state.badges.includes('void'));
       const star = STAR_AREAS.find((a) => a.map === map.id);
       // Domes are inside their region: only the outdoor maps are places.
       if (map.id.startsWith('dome-')) continue;
       const pins = open ? pinsFor(map) : [];
       if (open && star) pins.push(state.badges.includes(star.badge) ? { icon: '🏆', text: `Star Dome: ${cap(star.badge)} Star badge won` } : { icon: '🔮', text: `Star Dome: win the ${cap(star.badge)} Star badge`, todo: true });
-      const why = map.area === 10 ? 'Win the Crystal Star badge and find Moon boots' : map.area === 13 ? 'Win the Plasma Star badge and find the Star lantern' : 'Win the Star badge of the region before it';
-      out.push({ id: map.id, name: open ? map.name : 'Somewhere on the planet', open, here: here === map.id, bonus: false, opens: open ? undefined : why, pins });
+      const why = giant ? `Wake the sleeping space giant in ${maps[giant.map]?.name ?? 'a region'}` : map.id === 'keeper-hall' ? 'Win all six Star badges' : map.area === 10 ? 'Win the Crystal Star badge and find Moon boots' : map.area === 13 ? 'Win the Plasma Star badge and find the Star lantern' : 'Win the Star badge of the region before it';
+      out.push({ id: map.id, name: open ? map.name : giant ? 'A secret place' : 'Somewhere on the planet', open, here: here === map.id, bonus: !!giant, opens: open ? undefined : why, pins });
     }
     return out;
   }
@@ -110,7 +111,8 @@ export function worldPlaces(state: WorldState, maps: Record<string, GameMap>): P
     out.push({ id: a.map, name: a.name, open, here: here === a.map, bonus: false, opens: open ? undefined : `Win the ${cap(AREAS[a.area - 2].badge)} badge`, pins });
   }
   for (const g of GIANTS) {
-    const map = maps[g.opens];
+    // The space giants' places are on the planet's map.
+    const map = g.opens && !g.space ? maps[g.opens] : undefined;
     if (!map) continue;
     const open = q.flags.includes(`woke:${g.id}`);
     out.push({

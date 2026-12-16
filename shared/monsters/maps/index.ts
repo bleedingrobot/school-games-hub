@@ -29,6 +29,10 @@ import steamValley from './steam-valley.json';
 import lagoonIsle from './lagoon-isle.json';
 import auroraHollow from './aurora-hollow.json';
 import craterLanding from './crater-landing.json';
+import jellyCaves from './jelly-caves.json';
+import mirrorMaze from './mirror-maze.json';
+import moonCrater from './moon-crater.json';
+import keeperHall from './keeper-hall.json';
 import glowshroomForest from './glowshroom-forest.json';
 import plasmaFalls from './plasma-falls.json';
 import darkSide from './dark-side.json';
@@ -73,6 +77,10 @@ const RAW: Record<string, unknown> = {
   'lagoon-isle': lagoonIsle,
   'aurora-hollow': auroraHollow,
   'crater-landing': craterLanding,
+  'jelly-caves': jellyCaves,
+  'mirror-maze': mirrorMaze,
+  'moon-crater': moonCrater,
+  'keeper-hall': keeperHall,
   'glowshroom-forest': glowshroomForest,
   'plasma-falls': plasmaFalls,
   'dark-side': darkSide,

@@ -116,7 +116,7 @@ export function HowToPlayBody() {
       <section aria-labelledby="mht-giants">
         <h3 id="mht-giants">Sleeping giants</h3>
         <p>
-          {GIANTS.length} giant monsters are asleep across paths, blocking secret places. Each needs the right badge and a special item from the Tinker to wake it. Beat it or catch it and the way opens.
+          {GIANTS.filter((g) => !g.space).length} giant monsters are asleep across paths, blocking secret places. Each needs the right badge and a special item from the Tinker to wake it. Beat it or catch it and the way opens.
           A giant battle doesn’t count towards your {BATTLES_PER_DAY} a day.
         </p>
       </section>

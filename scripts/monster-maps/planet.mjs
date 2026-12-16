@@ -1,4 +1,4 @@
-import { MapMaker, PEOPLE, TD, TT, towerRooms } from './lib.mjs';
+import { MapMaker, PEOPLE, TD, TT, X, towerRooms } from './lib.mjs';
 
 /*
  * Planet Numora (docs/plans/monsters-alien-world/PLAN.md). Area 7 is Crater Landing, the planet's town; the six
@@ -63,6 +63,10 @@ export function wobbleSwamp() {
   m.spot('gate', 3, 2, 'up');
   m.scatter(14, (x, y) => m.bush(x, y), { seed: 21, y0: 2 });
   m.scatter(8, (x, y) => m.boulder(x, y), { seed: 22 });
+  // The sleeping space giant Gloopzilla blocks the way east to the Jelly Caves (AW.5).
+  m.open(24, 11);
+  m.giant('Gloopzilla', 23, 11, 'gloopzilla', X(18));
+  m.warp('to-jelly-caves', 24, 11, 'jelly-caves', 1, 7, 'right');
   m.save();
   towerRooms({
     dome: true, n: 1, area: 8, label: 'Goo', outside: 'wobble-swamp', outsideX: 10, outsideY: 6, guide: 'Dome guide Splorp', sprite: PEOPLE.villager, badge: 'goo',
@@ -110,6 +114,10 @@ export function crystalCanyons() {
   m.spot('gate', 20, 2, 'up');
   m.scatter(14, (x, y) => m.crystal(x, y), { seed: 23, y0: 2 });
   m.scatter(8, (x, y) => m.stalagmite(x, y), { seed: 24 });
+  // The sleeping space giant Prismaw blocks the way east to the Mirror Maze (AW.5).
+  m.open(24, 7);
+  m.giant('Prismaw', 23, 7, 'prismaw', X(21));
+  m.warp('to-mirror-maze', 24, 7, 'mirror-maze', 1, 7, 'right');
   m.save();
   towerRooms({
     dome: true, n: 2, area: 9, label: 'Crystal', outside: 'crystal-canyons', outsideX: 12, outsideY: 6, guide: 'Dome guide Glint', sprite: PEOPLE.monk, badge: 'crystal',
@@ -266,7 +274,7 @@ export function darkSide() {
   const wild = ['eyebob', 'eyebob', 'chompuff', 'chompuff', 'shadoodle', 'shadoodle', 'tumblob', 'squonk', 'fungeye', 'puffpod', 'squishle', 'gloopop', 'fizzlit', 'nullowl'];
   const m = new MapMaker('dark-side', 'Region 6: The Dark Side', 25, 20, 13, wild, 'cave');
   m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
-  m.border([[21, 19]], (x, y) => m.rock(x, y));
+  m.border([[21, 19], [3, 0]], (x, y) => m.rock(x, y));
   m.path(20, 12, 2, 7); m.path(9, 12, 13, 2); m.path(9, 6, 2, 8); m.path(3, 6, 8, 2); m.path(3, 2, 2, 5);
   m.longGrass(10, 15, 5, 3); m.longGrass(2, 9, 6, 2); m.longGrass(13, 7, 8, 3); m.longGrass(5, 8, 3, 1); m.longGrass(5, 2, 2, 3);
   m.rock(15, 1, 9, 5); m.water(1, 12, 6, 6); m.rock(12, 9, 2, 2);
@@ -293,6 +301,14 @@ export function darkSide() {
   m.spot('dome-door', 10, 6, 'up');
   m.scatter(12, (x, y) => m.stalagmite(x, y), { seed: 31, y0: 2 });
   m.scatter(8, (x, y) => m.boulder(x, y, true), { seed: 32 });
+  // The sleeping space giant Snoozar blocks the way east to the Moon Crater (AW.5).
+  m.open(24, 11);
+  m.giant('Snoozar', 23, 11, 'snoozar', X(19));
+  m.warp('to-moon-crater', 24, 11, 'moon-crater', 1, 7, 'right');
+  // The Star Keeper's door: open with all six Star badges (the Void badge is the last).
+  m.gate('keeper-door', 3, 1, 'void', 'A round stone door with six round holes. The holes match the six Star badges!');
+  m.warp('to-keeper-hall', 3, 0, 'keeper-hall', 7, 11, 'up');
+  m.spot('gate', 3, 2, 'up');
   m.save();
   towerRooms({
     dome: true, n: 6, area: 13, label: 'Void', outside: 'dark-side', outsideX: 10, outsideY: 6, guide: 'Dome guide Hush', sprite: PEOPLE.hooded, badge: 'void',
@@ -302,4 +318,69 @@ export function darkSide() {
     win: 'The dark could not hide from you. The Void Star badge is yours, the last piece of moonlight! Now the Star Keeper’s door will open.',
     team: 'eyebob:68,chompuff:69,shadoodle:70',
   });
+}
+
+// ───────────────────────── Bonus places behind the space giants (AW.5) ─────────────────────────
+export function jellyCaves() {
+  const wild = ['blorbit', 'squishle', 'gloopop', 'wobbluxe', 'wobbluxe', 'plasmink', 'nullowl'];
+  const m = new MapMaker('jelly-caves', 'Jelly Caves', 20, 14, 8, wild, 'green');
+  m.border([[0, 7]], (x, y) => m.bush(x, y));
+  m.path(1, 7, 10, 2); m.path(9, 3, 2, 5); m.path(9, 9, 2, 3);
+  m.water(12, 2, 5, 3); // a lake of jelly
+  m.longGrass(2, 2, 6, 4); m.longGrass(2, 10, 6, 3); m.longGrass(12, 7, 6, 5);
+  m.welcome('caves-sign', 3, 9, 'The Jelly Caves. Gloopzilla used to sleep in front of these. Rare aliens wobble about in here!');
+  m.trainer('Jelly queen Wob', PEOPLE.woman, 10, 12, 'up', { sight: 3, text: 'Welcome to my wobbly kingdom! Bow, or battle!', win: 'Fine. You may wobble here any time.', team: 'wobbluxe:52,squishle:52', loot: 'trainer-big' });
+  m.warp('to-wobble-swamp', 0, 7, 'wobble-swamp', 22, 11, 'left');
+  m.spot('entrance', 1, 7, 'right');
+  m.nest('Meteor nest', 8, 5, 'jelly', 'A sticky nest in the jelly. A meteor egg lands in it every week.');
+  m.scatter(8, (x, y) => m.bush(x, y), { seed: 33 });
+  m.save();
+}
+
+export function mirrorMaze() {
+  const wild = ['zingle', 'glintsnail', 'quartzling', 'geodon', 'geodon', 'orbitoad', 'sporacorn'];
+  const m = new MapMaker('mirror-maze', 'Mirror Maze', 20, 14, 9, wild, 'cave');
+  m.border([[0, 7]], (x, y) => m.crystal(x, y));
+  m.path(1, 7, 8, 2); m.path(7, 3, 2, 5); m.path(7, 9, 2, 3);
+  m.rock(11, 3, 7, 7);
+  m.longGrass(2, 2, 4, 4); m.longGrass(2, 10, 4, 3); m.longGrass(9, 11, 8, 2);
+  m.welcome('maze-sign', 3, 9, 'The Mirror Maze. Prismaw used to guard it. Everything shines twice in here, even the rare aliens!');
+  m.trainer('Mirror twin Lu', PEOPLE.hooded, 8, 12, 'up', { sight: 3, text: 'Did you see my twin? No? That was my reflection. Battle!', win: 'Two of me still could not beat you!', team: 'geodon:56,zingle:56', loot: 'trainer-big' });
+  m.warp('to-crystal-canyons', 0, 7, 'crystal-canyons', 22, 7, 'left');
+  m.spot('entrance', 1, 7, 'right');
+  m.nest('Meteor nest', 15, 11, 'gem', 'A nest of glass shards. A meteor egg lands in it every week.');
+  m.scatter(8, (x, y) => m.crystal(x, y), { seed: 34 });
+  m.save();
+}
+
+export function moonCrater() {
+  const wild = ['eyebob', 'chompuff', 'shadoodle', 'nullowl', 'nullowl', 'wobbluxe', 'plasmink'];
+  const m = new MapMaker('moon-crater', 'Moon Crater', 20, 14, 13, wild, 'cave');
+  m.border([[0, 7]], (x, y) => m.rock(x, y));
+  m.path(1, 7, 10, 2); m.path(9, 3, 2, 5); m.path(9, 9, 2, 3);
+  m.rock(12, 2, 5, 3);
+  m.longGrass(2, 2, 6, 4); m.longGrass(2, 10, 6, 3); m.longGrass(12, 7, 6, 5);
+  m.welcome('crater-sign', 3, 9, 'The Moon Crater. A piece of moon fell here long ago. Snoozar slept on top of it to keep it safe.');
+  m.trainer('Moon watcher Sol', PEOPLE.elder, 10, 12, 'up', { sight: 3, text: 'I have watched this crater for a hundred years. Battle me, young one!', win: 'A hundred years, and you are the best I have seen.', team: 'nullowl:68,eyebob:68', loot: 'trainer-big' });
+  m.warp('to-dark-side', 0, 7, 'dark-side', 22, 11, 'left');
+  m.spot('entrance', 1, 7, 'right');
+  m.nest('Meteor nest', 8, 5, 'shadow', 'A dark nest in the moon rock. A meteor egg lands in it every week.');
+  m.scatter(8, (x, y) => m.stalagmite(x, y), { seed: 35 });
+  m.save();
+}
+
+// ───────────────────────── The Star Keeper's hall (AW.5) ─────────────────────────
+export function keeperHall() {
+  const m = new MapMaker('keeper-hall', 'The Star Keeper’s hall', 15, 13, 13, [], 'cave');
+  m.border([[7, 12]], (x, y) => m.rock(x, y));
+  m.path(7, 2, 1, 10);
+  m.giant('Star Keeper', 7, 2, 'starkeeper', X(21));
+  m.object('star', 'Moon altar', 9, 5, { text: 'An altar with six round holes, one for each piece of moonlight. A note says: "Only a true friend of Numora may wake the Keeper."', gid: X(21) });
+  m.wall(9, 5, X(21));
+  m.trainer('Zib', PEOPLE.monk, 6, 7, 'right', { sight: 2, text: 'Earth trainer! My family has kept the moonlight for the Keeper for a thousand years. One last battle. If you win, you are a true friend of Numora!', win: 'You did it! You really are our friend. Go to the Moon altar, quick!', team: 'blorbit:69,zappik:69,floatbit:70', loot: 'tower' });
+  m.warp('to-dark-side', 7, 12, 'dark-side', 3, 1, 'down');
+  m.spot('entrance', 7, 11, 'up');
+  m.spot('altar', 8, 5, 'right');
+  m.spot('keeper', 7, 3, 'up');
+  m.save();
 }
