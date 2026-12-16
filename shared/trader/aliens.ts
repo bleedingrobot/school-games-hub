@@ -5,12 +5,12 @@
 import { seededRandom } from '../maths/serverQuestions';
 import { CRYSTAL_CRACKS } from './alientech';
 
-export type AlienKind = 'drones' | 'abductor' | 'mothership' | 'mimic' | 'hive' | 'convoy' | 'crystal';
+export type AlienKind = 'drones' | 'abductor' | 'mothership' | 'mimic' | 'hive' | 'convoy' | 'crystal' | 'raid';
 
 /** An alien met on landing, waiting for the pupil. */
 export type AlienPending =
   /** A swarm: drones, a mothership's, or (B.3) the swarm guarding a shield panel of an occupied planet. */
-  | { kind: 'alien'; alien: 'drones' | 'mothership' | 'hive'; left: number; total: number; tries: number; planet?: number }
+  | { kind: 'alien'; alien: 'drones' | 'mothership' | 'hive' | 'raid'; left: number; total: number; tries: number; planet?: number }
   | { kind: 'alien'; alien: 'abductor'; good: number; hold: number; pull: number }
   | { kind: 'alien'; alien: 'mimic'; mimicAt: 0 | 1; tell: number }
   /** B.4: drones attack the refugee convoy being escorted; each wrong answer loses one refugee ship. */
@@ -67,7 +67,7 @@ export const TRADER_DETAILS = [
 ] as const;
 
 /** Which alien (if any) is met on this landing: drones 35%, abductor 22%, a probe 18% (if none is following), mimic 13%, crystal walker 12%. */
-export function alienMeet(seed: string, day: number, jumpNo: number, probeFollowing: boolean): Exclude<AlienKind, 'hive' | 'convoy'> | 'probe' | null {
+export function alienMeet(seed: string, day: number, jumpNo: number, probeFollowing: boolean): Exclude<AlienKind, 'hive' | 'convoy' | 'raid'> | 'probe' | null {
   const r = seededRandom(`trader-alien:${seed}:${day}:${jumpNo}`);
   if (Math.floor(r() * ALIEN_IN) !== 0) return null;
   const x = r() * 100;
@@ -79,7 +79,7 @@ export function alienMeet(seed: string, day: number, jumpNo: number, probeFollow
 }
 
 /** A new alien encounter of this kind (the abductor goes for the good the pupil has most of). */
-export function meetAlien(kind: Exclude<AlienKind, 'hive' | 'convoy'>, seed: string, cargo: readonly number[]): AlienPending | null {
+export function meetAlien(kind: Exclude<AlienKind, 'hive' | 'convoy' | 'raid'>, seed: string, cargo: readonly number[]): AlienPending | null {
   const r = seededRandom(`trader-alien-make:${seed}:${kind}`);
   if (kind === 'drones') {
     const total = DRONES_MIN + Math.floor(r() * (DRONES_MAX - DRONES_MIN + 1));

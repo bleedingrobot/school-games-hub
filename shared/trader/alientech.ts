@@ -54,3 +54,8 @@ export const CODEX = [
   { id: 'glim', name: 'The Glim', emoji: '🫧', made: 'The Glim talk in colours. Bright pink means "hello"; grey means "you are standing on my foot".', real: 'Fireflies, jellyfish and some deep-sea fish really do make their own light (bioluminescence).' },
 ] as const;
 export type CodexId = (typeof CODEX)[number]['id'];
+
+/** Defend your Forge (B.5): a raid comes about one day in RAID_IN, with RAID_DRONES drones less the ones the system's tech zaps. */
+export const RAID_IN = 4;
+export const RAID_DRONES = 8;
+export const RAID_BOUNTY = 400;

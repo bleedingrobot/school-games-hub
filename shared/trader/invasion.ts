@@ -49,6 +49,8 @@ export interface Invasion {
   tech?: AlienTechId[];
   sonic?: true;
   codex?: string[];
+  /** An alien raid on the pupil's Forge system today (B.5): drones its tech already zapped. Gone the next day. */
+  raid?: { day: number; defended: number };
   /** The invasion news so far, newest last (at most NEWS_KEPT). */
   news?: InvasionNews[];
 }
