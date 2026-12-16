@@ -317,16 +317,37 @@ SIZES = ['tiny', 'small', 'medium-sized', 'large wide', 'huge grand wide']
 SPOT_COUNTS = ['six', 'eight', 'ten', 'thirteen', 'sixteen']
 
 
+# Base repaint (17 Dec 2026): the 0.66 bases stayed Sky Isle green, so bases now start with the ground and use 0.8.
+BASE_DENOISE = 0.8
+# Today's green base is recoloured to these (shadow, light) colours before image-to-image, so the paint starts from the
+# theme's ground and the clearings stay where they are.
+TINT = {
+    'frost': ('#3d5a80', '#f4f8ff'), 'shore': ('#6b4a2b', '#f3d9a0'), 'ember': ('#1c1416', '#d0643a'),
+    'ngahere': ('#1f3a1e', '#9ccf6a'), 'matariki': ('#121a45', '#6fd3c8'), 'oasis': ('#7a3f1d', '#f6cf7a'),
+    'coral': ('#2a4f7a', '#f7c9a8'), 'candy': ('#5b2d3e', '#ffd1e6'),
+}
+GROUND = {
+    'frost': 'its whole top covered in deep white snow and pale blue ice, frozen white ground everywhere',
+    'shore': 'its whole top golden beach sand with scattered seashells, warm sandy ground everywhere',
+    'ember': 'its whole top black volcanic rock with glowing orange lava cracks, dark rocky ground everywhere',
+    'ngahere': 'its whole top deep green moss and curling fern fronds, a mossy rainforest floor everywhere',
+    'matariki': 'its whole top a glowing blue-green meadow under starlight, deep blue night shadows everywhere',
+    'oasis': 'its whole top golden desert sand with rippled dunes, warm sandy ground everywhere',
+    'coral': 'its whole top pale sea-floor sand with pink and orange coral, a sandy sea floor everywhere',
+    'candy': 'its whole top smooth pink and mint-green icing, sugary icing ground everywhere',
+}
+
+
 def theme_pictures(PIECE: str, SIDE: str, WIDE, SQUARE) -> dict[str, tuple]:
     """Every expansion picture: name -> (words, size) or (words, size, init picture for image-to-image, denoise)."""
     out: dict[str, tuple] = {}
     for t, th in THEMES.items():
         alone = f' Standing alone, with only {th["foot"]} right at its foot.'
         for i, (size, n) in enumerate(zip(SIZES, SPOT_COUNTS), 1):
-            words = (f'A {size} floating island drifting in the sky, {th["top"]}, with {n} small round empty clearings spread '
+            words = (f'A {size} floating island drifting in the sky, {GROUND[t]}; {th["top"]}, with {n} small round empty clearings spread '
                      f'evenly across it, joined by winding footpaths. {th["under"].capitalize()}.')
-            out[f'{t}/base-{i}'] = (words + PIECE, WIDE, f'base-{i}', 0.66)
-        out[f'{t}/base-garden'] = (f'A small flat floating garden island, {th["top"]}, with winding paths and about twenty small round bare patches spread across it. {th["under"].capitalize()}.' + PIECE, WIDE, 'base-garden', 0.66)
+            out[f'{t}/base-{i}'] = (words + PIECE, WIDE, f'base-{i}', BASE_DENOISE)
+        out[f'{t}/base-garden'] = (f'A small flat floating garden island, {GROUND[t]}; {th["top"]}, with winding paths and about twenty small round bare patches spread across it. {th["under"].capitalize()}.' + PIECE, WIDE, 'base-garden', BASE_DENOISE)
         out[f'{t}/bld-empty'] = ('A little wooden marker post with a small blank sign, a coil of rope and a few stacked planks, ready to build.' + alone + PIECE, SQUARE)
         for kind in BUILDING_KINDS:
             for lv in range(3):
