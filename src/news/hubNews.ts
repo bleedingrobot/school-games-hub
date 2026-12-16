@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'trader-ace-quests-2026-12-17',
+    date: '2026-12-17',
+    emoji: '🚀',
+    title: 'Star Trader Ace quests',
+    text: 'Five new quests after the Hero quests. Finish all 20 to win a Rainbow Ring!',
+    game: 'trader',
+  },
+  {
     id: 'diamond-asteroid-mine-2026-12-17',
     date: '2026-12-17',
     emoji: '☄️',

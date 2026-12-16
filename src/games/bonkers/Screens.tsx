@@ -6,8 +6,8 @@ import { useEnterGoes } from './keys';
 import { HeroFigure } from './Shop';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { Pic, bossArt, chestArt, gearArt, heroArt, heroPickArt, homeArt, monsterArt, zoneArt } from './art';
-import { CLASS_INFO, CLASSES, GEAR, LOOKS, SLOTS, gearById, gearStats, type GearInfo, trainerFor, zoneById, type HeroClass, type Look } from '../../../shared/bonkers/content';
-import { MAX_LEVEL } from '../../../shared/bonkers/config';
+import { CLASS_INFO, CLASSES, GEAR, LOOKS, SLOTS, gearById, gearSetName, legendRank, gearStats, type GearInfo, trainerFor, zoneById, type HeroClass, type Look } from '../../../shared/bonkers/content';
+import { LEGEND_STARS, MAX_LEVEL } from '../../../shared/bonkers/config';
 import { heroPower, replay, starsToTrainer, type Hero, type Progress } from '../../../shared/bonkers/engine';
 import type { AdventureView, ClassBoss, FinishReply, LoadReply } from './backend';
 import { nextBossWords, type BossStop, type SeasonView } from '../../../shared/bonkers/season';
@@ -66,6 +66,9 @@ export function HeroPick({ hero, busy, onPick }: { hero: Hero | null; busy: bool
   );
 }
 
+/** C5/C6: a Legend rank's colour, or a gold glow for a full gear set. */
+export const heroGlow = (p: Progress): string | null => legendRank(p.legend ?? 0)?.colour ?? (gearSetName(p.gear) ? '#ffd23c' : null);
+
 function HeroBadge({ hero, p }: { hero: Hero; p: Progress }) {
   const ci = CLASS_INFO[hero.cls];
   return (
@@ -73,7 +76,7 @@ function HeroBadge({ hero, p }: { hero: Hero; p: Progress }) {
       <span className="bq-badge__emoji" aria-hidden="true"><Pic src={heroArt(hero.cls, hero.look, p.level)} emoji={ci.emoji[hero.look]} /></span>
       <div>
         <strong>{ci.names[hero.look]}</strong>
-        <span className="bq-badge__lvl">Level {p.level}: {levelTitle(p.level)}</span>
+        <span className="bq-badge__lvl">Level {p.level}: {legendRank(p.legend ?? 0)?.name ?? levelTitle(p.level)}</span>
         <span className="bq-badge__pow">Smash power {heroPower(p)} · {p.stickers} stickers</span>
       </div>
     </div>
@@ -81,7 +84,18 @@ function HeroBadge({ hero, p }: { hero: Hero; p: Progress }) {
 }
 
 function StarBar({ p }: { p: Progress }) {
-  if (p.level >= MAX_LEVEL) return <p className="bq-bar__done">🏆 Top level! 🏆</p>;
+  if (p.level >= MAX_LEVEL) {
+    // C6: past level 10 the bar fills towards the next Legend rank.
+    const next = legendRank((p.legend ?? 0) + 1);
+    return (
+      <div className="bq-bar bq-bar--legend">
+        <div className="bq-bar__label"><span>✨ {xp(p.stars)} / {xp(LEGEND_STARS)} XP</span><span>🏆 Next: {next?.name}</span></div>
+        <div className="bq-bar__track" role="progressbar" aria-label="XP to your next Legend rank" aria-valuemin={0} aria-valuemax={xp(LEGEND_STARS)} aria-valuenow={xp(p.stars)}>
+          <div className="bq-bar__fill" style={{ width: `${Math.min(100, (100 * p.stars) / LEGEND_STARS)}%`, background: next?.colour }} />
+        </div>
+      </div>
+    );
+  }
   const need = starsToTrainer(p.level);
   const t = trainerFor(p.level);
   return (
@@ -114,7 +128,10 @@ function Stats({ g }: { g: GearInfo }) {
 }
 
 function GearRow({ p }: { p: Progress }) {
+  const set = gearSetName(p.gear);
   return (
+    <>
+    {set && <p className="bq-gear__set">🧥 {set}! All four slots match.</p>}
     <ul className="bq-gear" aria-label="Your gear">
       {SLOTS.map((slot) => {
         const g = GEAR.find((x) => x.slot === slot && x.tier === p.gear[slot]);
@@ -127,6 +144,7 @@ function GearRow({ p }: { p: Progress }) {
         );
       })}
     </ul>
+    </>
   );
 }
 
@@ -223,7 +241,7 @@ export function Inn({ loaded, busy, note, onQuest, onChangeLook, onShop, onBook 
         <Granny line={grannySays(p, loaded.waiting)} className="bq-granny--fly" />
         {p.hero && ci && (
           <div className="bq-home__me">
-            <span className="bq-home__figure" aria-hidden="true"><HeroFigure cls={p.hero.cls} look={p.hero.look} level={p.level} hat={p.hat} pet={p.pet} /></span>
+            <span className="bq-home__figure" aria-hidden="true"><HeroFigure cls={p.hero.cls} look={p.hero.look} level={p.level} hat={p.hat} pet={p.pet} glow={heroGlow(p)} /></span>
             <span className="bq-home__lvl" aria-hidden="true">Lv {p.level}</span>
           </div>
         )}
@@ -259,7 +277,7 @@ export function Inn({ loaded, busy, note, onQuest, onChangeLook, onShop, onBook 
                 key={q.id} type="button" className="bq-quest" disabled={busy || out} onClick={() => onQuest(q.id)}
                 style={{ background: pic ? `center bottom / cover no-repeat url(${pic})` : `linear-gradient(${zone?.sky[0]}, ${zone?.sky[1]} 70%, ${zone?.ground} 70%)`, animationDelay: `${i * 0.15}s` }}
               >
-                <span className="bq-quest__zone">{zone?.name}</span>
+                <span className="bq-quest__zone">{zone && zone.opens > p.level ? `🚪 Mystery Door: ${zone.name}` : zone?.name}</span>
                 <span className="bq-quest__face" aria-hidden="true"><Pic src={mon && monsterArt(mon.id)} emoji={mon?.emoji ?? ''} /></span>
                 <span className="bq-quest__words">
                   <strong>{w.title}</strong>

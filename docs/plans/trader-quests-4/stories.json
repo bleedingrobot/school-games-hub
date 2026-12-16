@@ -1,0 +1,77 @@
+[
+ {
+  "id": "nibs",
+  "title": "Nibs and the Junk Belt",
+  "giver": "Nibs",
+  "voice": "af_jessica",
+  "lang": "en-us",
+  "kind": "Junk runs",
+  "pages": [
+   ["A rabbit with a spanner", "Hi there, captain! I'm Nibs, the best fixer in the galaxy. Well, I would be, if my parts bin wasn't empty!"],
+   ["The Junk Belt", "Out in the Junk Belt there are floating crates full of shiny spare parts. But it's full of space rocks too. Bumpy, bumpy!"],
+   ["Steer and scoop", "Fly through the junk at the three planets I've marked. Dodge the rocks, scoop up the crates, and I'll count every part!"],
+   ["A full bin!", "Look at all these shiny parts! Springs, bolts, a whole spare engine. I can fix anything now. Thank you, captain!"],
+   ["My lucky spanner", "Here's your reward, and my golden spanner. It's never met a bolt it couldn't turn. Look after it for me!"]
+  ]
+ },
+ {
+  "id": "pemberton",
+  "title": "Postie Pemberton's Big Round",
+  "giver": "Postie Pemberton",
+  "voice": "bm_daniel",
+  "lang": "en-gb",
+  "kind": "Deliveries",
+  "pages": [
+   ["Oh dear, oh dear", "Good morning, captain. Postie Pemberton, Star Post. I'm a snail, you see, and today's round is rather a long one."],
+   ["Six parcels", "Six parcels for six planets, and each one has its planet written on the label. Birthday presents, mostly. They mustn't be late!"],
+   ["Any order you like", "You may deliver them in any order you like. Every planet has a gold ring on your star map. Off you zoom, captain!"],
+   ["Every parcel home", "All six delivered! Six happy faces across the galaxy, and not one parcel squashed. That's a record for the Star Post."],
+   ["A stamp of thanks", "Here's your pay, and my very own postie's stamp. Every letter it stamps flies a little faster. Thank you, captain!"]
+  ]
+ },
+ {
+  "id": "ziggy",
+  "title": "Doctor Ziggy's Sky Survey",
+  "giver": "Doctor Ziggy",
+  "voice": "af_river",
+  "lang": "en-us",
+  "kind": "Exploring",
+  "pages": [
+   ["Blub, hello!", "Hello, captain! I'm Doctor Ziggy, star scientist. I'm making the biggest star atlas ever, but some pages are still blank."],
+   ["Somewhere new", "I need a pilot to visit planets they have never been to before. Any planets at all, as long as they're new to you!"],
+   ["Look closely", "Land on four new planets and I'll paint each one into my atlas. Who knows what you'll find out there? Good luck!"],
+   ["The atlas grows", "Four brand new pages! Purple seas, crystal hills, a planet that smells like toast. This is the best survey ever!"],
+   ["Your own atlas", "Here's your reward, and a little star atlas of your very own. Fill it with every place you go, explorer!"]
+  ]
+ },
+ {
+  "id": "dusty",
+  "title": "Sheriff Dusty and the Sneaky Twins",
+  "giver": "Sheriff Dusty",
+  "voice": "am_liam",
+  "lang": "en-us",
+  "kind": "Chases",
+  "pages": [
+   ["Howdy, captain", "Howdy, captain. I'm Sheriff Dusty. Don't mind the prickles, I'm a cactus. I've got a job for a quick pilot."],
+   ["The Sneaky Twins", "The Sneaky Twins have been pinching sweets from every space station. Trouble is, the moment they see me, they run!"],
+   ["Stay on their tail", "Find them at the planets I've marked. When they flee, chase them down. If one gets away, it'll hide one planet along."],
+   ["Caught at last", "Both twins caught! They've promised to give back every last lolly. The stations can sleep easy tonight."],
+   ["A shiny star", "Here's the reward, captain, and my spare sheriff's star. You've earned it, deputy. Ride safe out there."]
+  ]
+ },
+ {
+  "id": "vega",
+  "title": "Rust-Beard's Last Stand",
+  "giver": "Admiral Vega",
+  "voice": "af_aoede",
+  "lang": "en-us",
+  "kind": "Boss fight",
+  "pages": [
+   ["The Star Navy calls", "Captain, I'm Admiral Vega of the Star Navy. We've found Rust-Beard's secret hideout at last, and I need our bravest pilot."],
+   ["Three lookouts", "Three lookout ships guard the way in. Beat each one, and Rust-Beard will have nowhere left to hide."],
+   ["The last stand", "Then face Rust-Beard himself. He'll try every trick he knows. Take our Navy laser, and fly like you always do!"],
+   ["Locked up for good", "Rust-Beard is in a Navy cell, and his rusty ship is going for scrap. The whole galaxy is cheering for you, captain!"],
+   ["The Navy medal", "Here is your reward, and the Star Navy's medal of honour. Every quest giver you ever helped came to see you get it."]
+  ]
+ }
+]
