@@ -7,7 +7,7 @@ import { DECODE_STEPS, SCIENTIST, arrived, decodeTarget, decoded, type Invasion 
 import { invasionArt } from './art/paint';
 
 /** The Decode card (before Arrival day) or the red alert bar and the news (after). Nothing before the signal. */
-export function InvasionStrip({ galaxy, invasion, onShowMap }: { galaxy: Galaxy; invasion: Invasion | undefined; onShowMap: (planet: number) => void }) {
+export function InvasionStrip({ galaxy, invasion, onShowMap, busy = false, onZapProbe }: { galaxy: Galaxy; invasion: Invasion | undefined; onShowMap: (planet: number) => void; busy?: boolean; onZapProbe?: () => void }) {
   if (!invasion) return null;
   const news = [...(invasion.news ?? [])].reverse().slice(0, 3);
   if (!decoded(invasion)) {
@@ -33,6 +33,12 @@ export function InvasionStrip({ galaxy, invasion, onShowMap }: { galaxy: Galaxy;
   return (
     <section className="st-invasion st-invasion--alert" aria-label="Red alert">
       <p className="st-invasion__alert"><span aria-hidden="true">🚨</span> RED ALERT: the aliens are in your galaxy.</p>
+      {invasion.probe && (
+        <p className="st-invasion__probe">
+          📡 A Watcher probe is following you! Destroy it within {invasion.probe.jumps} {invasion.probe.jumps === 1 ? 'jump' : 'jumps'} or it calls a mothership.{' '}
+          {onZapProbe && <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy} onClick={onZapProbe}>Zap the probe!</button>}
+        </p>
+      )}
       <ul className="st-invasion__list">
         {news.map((n, i) => <li key={i}>📰 {n.text}</li>)}
       </ul>

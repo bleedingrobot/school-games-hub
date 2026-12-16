@@ -1170,3 +1170,14 @@
 .st-arrival__breaking { margin: 0 0 0.4rem; font-weight: 900; letter-spacing: 0.12em; color: #ff6b81; }
 .st-arrival__card h2 { margin: 0 0 0.6rem; font-size: 1.3rem; }
 @media (prefers-reduced-motion: reduce) { .st-arrival__rift::before, .st-planet__signal, .st-invasion__alert { animation: none; } }
+
+/* Aliens, wave one (B.2) */
+.st-alien { border-color: rgba(190, 120, 255, 0.6); }
+.st-alien__pic { display: block; margin: 0.3rem auto; border-radius: 12px; max-width: 100%; height: auto; }
+.st-alien__drones { font-size: 1.6rem; letter-spacing: 0.1em; text-align: center; margin: 0.3rem 0; }
+.st-alien__meter { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; font-size: 1.1rem; }
+.st-mimic { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
+.st-mimic__card { text-align: left; padding: 0.7rem 0.8rem; border-radius: 12px; border: 2px solid rgba(190, 120, 255, 0.45); background: rgba(30, 14, 60, 0.8); color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 0.4rem; }
+.st-mimic__card:hover:not(:disabled), .st-mimic__card:focus-visible { border-color: #d6a6ff; }
+.st-mimic__card ul { margin: 0; padding-left: 1.1rem; }
+.st-invasion__probe { margin: 0.2rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }

@@ -16,6 +16,7 @@ import { SchoolMarket } from '../../../shared/trader/schoolMarket';
 import { busyLunchtime } from '../../../shared/trader/sim';
 import { PICTURE_GAP_MINUTES, type StickerId } from '../../../shared/trader/gallery';
 import { PRETEND_CLASSMATES, type PretendClassmate } from './trialClassmates';
+import { meetAlien } from '../../../shared/trader/aliens';
 import type { SystemDesign } from '../../../shared/trader/system';
 import { makeHandler, type ClassSettings, type GalleryRow, type Saved, type SaveArgs, type SeasonSystem, type Services, type StoredDay } from '../../../supabase/functions/trader/handler';
 import type { Transport } from '../../data/trader';
@@ -69,6 +70,8 @@ export interface Trial {
     classmatePicture(id: string, link: string): void;
     /** The Alien Invasion (B.1): at this Decode step (0-4), or 5 for after Arrival day. */
     invasion(step: number): void;
+    /** An alien waits on the planet (B.2): drones, abductor, mothership or mimic. Needs the invasion arrived. */
+    alien(kind: 'drones' | 'abductor' | 'mothership' | 'mimic'): void;
     /** A pretend classmate sends the pupil a cargo gift (A.9). */
     giftFromClassmate(): void;
     /** Pretend a New Season has started: a built system waits for the keep-or-fresh choice, and the game is cleared. Reload after. */
@@ -259,6 +262,11 @@ const trialMateId = (i: number): string => `00000000-0000-4000-8000-${String(i +
         g.invasion = step >= 5
           ? { step: 5, arrived: g.t.day, news: [{ day: g.t.day, text: 'BREAKING: a purple rift tears open at the edge of the galaxy. The aliens are here! Red alert!' }] }
           : { step, news: [{ day: g.t.day, text: 'Your ship picks up a crackly signal from beyond the stars.' }] };
+      }),
+      alien: (kind) => edit((g) => {
+        const cargo = g.t.cargo.some((q) => q > 0) ? g.t.cargo : g.t.cargo.map((_, i) => (i === 0 ? 3 : 0));
+        if (cargo !== g.t.cargo) g.t.cargo = cargo;
+        g.pending = meetAlien(kind, `preview:${Date.now()}`, cargo);
       }),
       giftFromClassmate: () => {
         const n = data.gifts.length;

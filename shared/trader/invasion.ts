@@ -24,6 +24,8 @@ export interface Invasion {
   step: number;
   /** The day the aliens arrived (after the last fragment). Missing: not yet. */
   arrived?: number;
+  /** A Watcher probe following the ship (B.2): jumps left before it calls a mothership. */
+  probe?: { jumps: number };
   /** The invasion news so far, newest last (at most NEWS_KEPT). */
   news?: InvasionNews[];
 }

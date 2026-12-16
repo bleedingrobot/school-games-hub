@@ -229,6 +229,18 @@ export function parseActions(raw: unknown): Action[] | null {
       case 'fire':
         out.push({ type: 'fire', index: a.index as number });
         break;
+      case 'alien': {
+        const ask = parseAsk(a.ask);
+        if (ask === 'bad') return null;
+        out.push({ type: 'alien', ...(ask ? { ask } : {}), ...(a.flee === true ? { flee: true } : {}), ...(typeof a.pick === 'number' ? { pick: a.pick } : {}) });
+        break;
+      }
+      case 'probe': {
+        const ask = parseAsk(a.ask);
+        if (ask === 'bad') return null;
+        out.push({ type: 'probe', ...(ask ? { ask } : {}) });
+        break;
+      }
       case 'kraken': {
         const ask = parseAsk(a.ask);
         if (ask === 'bad') return null;
