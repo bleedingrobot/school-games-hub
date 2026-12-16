@@ -411,11 +411,11 @@ def tidy(names: list[str], force: bool):
         if not force and all(o.exists() for o in outs):
             continue
         src = source(name, picks[name])
-        if name.startswith(BACKGROUND):
+        if name.rsplit('/', 1)[-1].startswith(BACKGROUND):
             img = Image.open(src).convert('RGB')
             for out, width in zip(outs, BG_WIDTHS):
                 save(fit(img, width, by_width=True), out, 74)
-        elif name.startswith('keeper-'):
+        elif name.rsplit('/', 1)[-1].startswith('keeper-'):
             img = Image.open(src).convert('RGB')
             side = min(img.size)
             img = img.crop(((img.width - side) // 2, (img.height - side) // 2, (img.width + side) // 2, (img.height + side) // 2))
