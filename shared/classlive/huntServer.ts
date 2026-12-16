@@ -9,7 +9,7 @@
  */
 import { liveNames } from '../liveNames';
 import { markQuestion, sameAnswer, type PublicQuestion } from '../maths/serverQuestions';
-import type { JailKit } from './jailServer';
+import { sameKey, type JailKit, type StationKit } from './jailServer';
 import type { Event, RoomRow, Session, StepReply } from './server';
 import {
   answerHunt, CHEST_TRIES_BEFORE_HELP, huntAllDone, HUNT_TEAMS, huntPlaces, openChest, posterOfCode, scanHunt, skipSolver, solverOf, squareOfPoster,
@@ -34,6 +34,8 @@ export interface HuntPublicTeam {
   /** The last poster found (index into HUNT_POSTERS), for the big screen's pin. */
   lastPoster: number | null;
   lastBy: string | null;
+  /** "Start with my class": the team's iPad has typed its code. */
+  ready: boolean;
 }
 
 /** What pupils of the class may read. Never a team's square to find. */
@@ -43,6 +45,8 @@ export interface HuntPublic {
   mode: HuntMode;
   chest: boolean;
   reo: boolean;
+  /** "Start with my class": team iPads type a code, nobody signs in (also keeps the class's "Join now?" pop-up away). */
+  stations?: true;
   made: boolean;
   joined: { id: string; name: string }[];
   teams: HuntPublicTeam[];
@@ -79,15 +83,15 @@ export function huntPublic(g: HuntGame): HuntPublic {
   const names = rosterNames(g);
   const who = (id: string | null): Who => (id ? { id, name: names[id] ?? 'A player' } : null);
   return {
-    kind: 'hunt', stops: g.stops, mode: g.mode ?? 'grid', chest: !!g.chest, reo: g.reo !== false, made: g.made,
-    joined: g.roster.map((p) => ({ id: p.id, name: names[p.id] ?? 'A player' })),
+    kind: 'hunt', stops: g.stops, mode: g.mode ?? 'grid', chest: !!g.chest, reo: g.reo !== false, ...(g.stations ? { stations: true as const } : {}), made: g.made,
+    joined: (g.stations ? [] : g.roster).map((p) => ({ id: p.id, name: names[p.id] ?? 'A player' })),
     teams: g.teams.map((t, i) => {
       const place = g.finished.indexOf(i);
       return {
         name: HUNT_TEAMS[i % HUNT_TEAMS.length].name, colour: HUNT_TEAMS[i % HUNT_TEAMS.length].colour, size: t.order.length,
         order: t.order.map((id) => ({ id, name: names[id] ?? 'A player' })), device: who(t.device), solver: t.doneAt === null ? who(solverOf(t)) : null,
         stop: t.stop, of: t.route.length, phase: t.phase, place: place >= 0 ? place + 1 : null,
-        lastPoster: t.last?.poster ?? null, lastBy: t.last ? names[t.last.by] ?? null : null,
+        lastPoster: t.last?.poster ?? null, lastBy: t.last ? names[t.last.by] ?? null : null, ready: !!t.ready,
       };
     }),
   };
@@ -222,4 +226,38 @@ export async function huntStep(k: JailKit, cur: RoomRow, who: string, body: Reco
   if ('refuse' in done) return done.refuse;
   const extra = done.session.state === 'live' && done.reply?.found ? await question({ ...done.row, session: done.session }) : {};
   return reply(done.session, done.row.startedAt, { scan: done.reply, ...extra });
+}
+
+/**
+ * A Code Hunt team iPad with nobody signed in ("Start with my class", James, 17 Dec 2026; docs/HUNT-PLAN.md). `station
+ * {code}` (the room then the team's pin) makes the iPad that team's device and marks the team ready; every later step
+ * carries `room` and `key` and plays as the team's device (huntStep). The key stops working when the game ends.
+ */
+export async function huntStationStep(k: StationKit, row: RoomRow, body: Record<string, unknown>, pin: string | null): Promise<StepReply> {
+  const { sv, mutate, ok, no, busy } = k;
+  const g = row.session.game;
+  const viewOf = (r: RoomRow, team: number) => ({ room: r.id, view: k.roomView(r.session, r.startedAt, sv.now()), team, now: sv.now() });
+  if (g.kind !== 'hunt' || !g.stations) return no(404, "That code didn't work. Check the big screen!", 'bad-code');
+  if (body.action === 'station') {
+    const team = pin === null ? -1 : g.stations.teams.findIndex((x) => sameKey(x.pin, pin));
+    if (team < 0 || row.session.state === 'over') return no(404, "That code didn't work. Check the big screen!", 'bad-code');
+    const on = await k.enabled(row);
+    if (on === 'busy') return busy();
+    if (!on) return no(403, 'Class Live is switched off for this class.', 'off');
+    const done = await mutate(sv, row.id, (s, t) => {
+      if (s.game.kind !== 'hunt' || !s.game.teams[team]) return { refuse: no(404, "That code didn't work. Check the big screen!", 'bad-code') };
+      if (s.game.teams[team].ready) return { reply: null, events: [] };
+      s.game.teams[team].ready = true;
+      return { reply: null, events: [{ type: 'hunt_ready', t, team }] };
+    });
+    if ('refuse' in done) return done.refuse;
+    return ok({ ...viewOf({ ...done.row, session: done.session }, team), key: g.stations.teams[team].key });
+  }
+  const team = typeof body.key === 'string' ? g.stations.teams.findIndex((x) => sameKey(x.key, body.key as string)) : -1;
+  if (team < 0) return no(403, 'This iPad has stopped. Type the code again.', 'gone');
+  if (body.action === 'look' || row.session.state === 'over') return ok(viewOf(row, team));
+  if (body.action !== 'play' && body.action !== 'ask' && body.action !== 'answer') return no(400, "That couldn't be read.");
+  const device = g.teams[team]?.device;
+  if (!device) return no(409, 'This team has nobody in it.', 'empty');
+  return huntStep(k, row, device, { ...body, team });
 }

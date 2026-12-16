@@ -82,7 +82,7 @@ export interface StationKit extends JailKit {
 }
 
 /** Same length, same characters (a key check that takes the same time either way). */
-function sameKey(a: string, b: string) {
+export function sameKey(a: string, b: string) {
   if (a.length !== b.length) return false;
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);

@@ -58,7 +58,7 @@
   .ch-race { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ch-team--pop { animation: none; }
+  .ch-team--pop, .ch-st-team__starter { animation: none; }
 }
 
 /* Compass Points + Chest Code */
@@ -73,3 +73,18 @@
 .ch-type--chest input { font-size: 32px; letter-spacing: 0.3em; width: 8ch; text-align: center; }
 .ch-chest__help { font-size: 20px; }
 .ch-map__dot { position: absolute; width: 2.4%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #ffd400; border: 3px solid #1b1b1b; box-shadow: 0 0 0 2px #fff; }
+
+/* "Start with my class": team codes on the big screen */
+.ch-st-say { text-align: center; color: #fff; }
+.ch-st-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.ch-st-team { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border-radius: 18px; border: 4px solid; background: rgba(20, 16, 40, 0.75); color: #fff; text-align: center; }
+.ch-st-team--ready { background: rgba(20, 90, 50, 0.8); }
+.ch-st-team__name { font-size: clamp(20px, 3vh, 30px); }
+.ch-st-team__starter { font-size: clamp(22px, 3.4vh, 34px); font-weight: 900; background: #ffd54a; color: #1e1b4b; border-radius: 999px; padding: 2px 14px; animation: ch-pulse 1.2s ease-in-out infinite; }
+@keyframes ch-pulse { 50% { transform: scale(1.08); box-shadow: 0 0 18px #ffd54a; } }
+.ch-st-team--ready .ch-st-team__starter { animation: none; }
+.ch-st-team__code { font-size: clamp(34px, 6vh, 60px); letter-spacing: 0.1em; color: #ffd54a; }
+.ch-st-team__qr { width: clamp(80px, 12vh, 130px); }
+.ch-st-team__qr svg { display: block; width: 100%; height: auto; border-radius: 6px; }
+.ch-st-team__ready { font-size: clamp(28px, 4.6vh, 46px); font-weight: 900; }
+.ch-st-team__rest { font-size: clamp(13px, 1.8vh, 18px); opacity: 0.85; }

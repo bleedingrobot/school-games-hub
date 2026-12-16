@@ -41,3 +41,7 @@ Redrawn from the school's printed map (a phone photo, printed sideways), north s
 
 1. **James's ten places**: replace `place`, `x`, `y` (and `square`, which a test checks) in `HUNT_POSTERS`, set `HUNT_STAND_IN = false`. Codes stay with the poster numbers, so printed posters keep working.
 2. Later modes on the same posters (write-up): Riddle Trail + Chest Code, senior (x, y) coordinates, Compass and Turn and Walk.
+
+## Start with my class (James, 17 Dec 2026)
+
+Like Real-life Four Corners (PR #1281): the card's "Team iPads" choice "Start with my class (no sign-ins)" sends `stations: true`. The class list loads (`roster`), the teacher taps away pupils off (`jailaway` → `setHuntAway`), Make teams deals each team a pin and key (`stations.teams`) and puts every team member in the room. The big screen shows each team's starter (the device pupil, pulsing) with the team's code (room + pin) and QR. The starter types it on any iPad at `/#/station`; `classLiveStationStep` sends Code Hunt rooms to `huntStationStep` (huntServer.ts), which marks the team ✅ ready and then plays every step as the team's device. Joining on a pupil's own device is refused; the class gets no "Join now?" pop-up (`stations: true` in the view).

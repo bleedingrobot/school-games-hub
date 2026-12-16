@@ -7,14 +7,19 @@
  */
 import qrcode from 'qrcode-generator';
 import { useState, type ComponentType } from 'react';
-import { DEFAULT_HUNT_LENGTH, DEFAULT_HUNT_STOPS, HUNT_LENGTHS, HUNT_POSTERS, HUNT_STAND_IN, HUNT_STOPS, qrText, type HuntMode } from '../../../shared/classlive/hunt';
+import { DEFAULT_HUNT_LENGTH, DEFAULT_HUNT_STOPS, HUNT_LENGTHS, HUNT_POSTERS, HUNT_STAND_IN, HUNT_STOPS, HUNT_TEAMS, qrText, type HuntGame, type HuntMode } from '../../../shared/classlive/hunt';
 import type { HuntPublic } from '../../../shared/classlive/huntServer';
+import { stationCode } from '../../../shared/classlive/jail';
+import { liveNames } from '../../../shared/liveNames';
+import { QrCode } from '../../teacher/BadgeCard';
+import { stationUrl } from './JailCard';
 import { useEdgeChoice } from './EdgeChoice';
 import { painted } from './paintedArt';
 import huntMap from './art/hunt-map.svg';
 import huntMapLabelled from './art/hunt-map-labelled.svg';
 import './headsup.css';
 import './hunt.css';
+import './jail.css';
 
 export const huntPic = () => painted('pick', 'hunt', true) ?? huntMap;
 
@@ -90,6 +95,8 @@ export function HuntCard({ busy, hostOk, onOpen, Art }: {
   const [mode, setMode] = useState<HuntMode>('grid');
   const [chest, setChest] = useState(false);
   const [reo, setReo] = useState(true);
+  // "Start with my class" (James, 17 Dec 2026): the class list, tap away pupils off, team iPads type a code.
+  const [byCode, setByCode] = useState(false);
   const chips = <T extends number,>(label: string, list: readonly T[], value: T, set: (v: T) => void, word: (v: T) => string) => (
     <div className="cl-opt">
       <span className="cl-opt__label">{label}</span>
@@ -110,6 +117,14 @@ export function HuntCard({ busy, hostOk, onOpen, Art }: {
         <li>Pupils join on their own devices. You tap Make teams; each team's first pupil keeps their device.</li>
         <li>Every team gets its own route, so following another team never works.</li>
       </ul>
+      <div className="cl-opt">
+        <span className="cl-opt__label">Team iPads</span>
+        <div className="cl-chips" role="group" aria-label="Team iPads">
+          <button type="button" className={`cl-choice ${!byCode ? 'cl-choice--on' : ''}`} aria-pressed={!byCode} onClick={() => setByCode(false)}>👤 Pupils sign in and join</button>
+          <button type="button" className={`cl-choice ${byCode ? 'cl-choice--on' : ''}`} aria-pressed={byCode} onClick={() => setByCode(true)}>🔢 Start with my class (no sign-ins)</button>
+        </div>
+      </div>
+      {byCode && <p className="ch-card-note">Your class list loads: tap anyone who is away, then Make teams. One pupil from each team is picked to get an iPad, go to <b>/#/station</b> and type their team's code. "My class" only.</p>}
       {HUNT_STAND_IN && <p className="ch-card-note">The posters' places are stand-ins until James picks the ten spots.</p>}
       <div className="cl-opt">
         <span className="cl-opt__label">Clues</span>
@@ -138,13 +153,22 @@ export function HuntCard({ busy, hostOk, onOpen, Art }: {
       {chips('Posters each team finds', HUNT_STOPS, stops, setStops, (v) => `${v}`)}
       {chips('Timer', HUNT_LENGTHS, length, setLength, (v) => `${v} min`)}
       {run.node}
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ stops, length, mode, chest, reo, ...run.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ stops, length, mode, chest, reo, ...(byCode ? { stations: true } : {}), ...run.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }
 
 /** The lobby's middle: who joined, then (after Make teams) the teams and who keeps their device. */
 export function HuntLobbyHead({ game, showNames, byCode }: { game: HuntPublic; showNames: boolean; byCode?: boolean }) {
+  if (game.stations) {
+    const ready = game.teams.filter((t) => t.ready).length;
+    return (
+      <>
+        <h1 className="cl-lobby__title">Code Hunt</h1>
+        <div className="cl-lobby__fact">{game.made ? `${ready} of ${game.teams.length} iPads ready` : 'Who is here?'}</div>
+      </>
+    );
+  }
   if (!game.made) {
     return (
       <>
@@ -173,5 +197,62 @@ export function HuntLobbyHead({ game, showNames, byCode }: { game: HuntPublic; s
       </div>
       <p className="cl-lobby__ask">Sit with your team. Only the 📱 device stays out. Everyone else, put yours away! Each team finds {game.stops} posters.</p>
     </>
+  );
+}
+
+/**
+ * "Start with my class" on the teacher's screen (James, 17 Dec 2026): before Make teams, the class list (tap anyone away);
+ * after, each team's starter, its iPad code and QR, and ✅ once the iPad has typed it.
+ */
+export function HuntStationsLobby({ game, room, onAway }: { game: HuntGame; room: number; onAway: (pupil: string, away: boolean) => void }) {
+  if (!game.stations) return null;
+  const names = liveNames(Object.fromEntries(game.roster.map((p) => [p.id, p.name])));
+  if (!game.made) {
+    const list = [...game.roster].sort((a, b) => (names[a.id] ?? '').localeCompare(names[b.id] ?? ''));
+    const away = new Set(game.away ?? []);
+    return (
+      <div className="jl-st-lobby">
+        <div className="jl-st-away">
+          <div className="jl-st-away__say">{list.length - away.size} of {list.length} here. Tap anyone who is away (tap again to bring them back), then Make teams.</div>
+          <ul className="jl-st-away__names">
+            {list.map((p) => {
+              const off = away.has(p.id);
+              return (
+                <li key={p.id}>
+                  <button type="button" className={`jl-st-away__name ${off ? 'jl-st-away__name--off' : ''}`} aria-pressed={off} onClick={() => onAway(p.id, !off)}>
+                    {off ? '🚫 ' : ''}{names[p.id] ?? 'A player'}{off ? ' (away)' : ''}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="jl-st-lobby">
+      <div className="jl-st-code__say ch-st-say">Starters: get an iPad, go to <b>{`${window.location.host}${window.location.pathname}#/station`}</b> (or scan) and type your team's code.</div>
+      <div className="ch-st-teams">
+        {game.teams.map((t, i) => {
+          const st = game.stations?.teams[i];
+          const code = st ? stationCode(room, st.pin) : '';
+          const colour = HUNT_TEAMS[i % HUNT_TEAMS.length];
+          return (
+            <div key={i} className={`ch-st-team ${t.ready ? 'ch-st-team--ready' : ''}`} style={{ borderColor: colour.colour }}>
+              <b className="ch-st-team__name" style={{ color: colour.colour }}>{colour.name} team</b>
+              <span className="ch-st-team__starter">⭐ {t.device ? names[t.device] ?? 'A player' : '—'}</span>
+              {t.ready
+                ? <span className="ch-st-team__ready">✅ Ready!</span>
+                : <>
+                  <b className="ch-st-team__code" aria-label={`Code ${code.split('').join(' ')}`}>{code}</b>
+                  {code && <div className="ch-st-team__qr"><QrCode text={stationUrl(code)} label={`QR code for the ${colour.name} team iPad`} /></div>}
+                </>}
+              <span className="ch-st-team__rest">{t.order.filter((id) => id !== t.device).map((id) => names[id] ?? 'A player').join(', ')}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
