@@ -4,6 +4,7 @@
  */
 import { winningTeam } from './rocket';
 import { headsUpWinner } from './headsup';
+import { huntWinner } from './hunt';
 import { topStreak } from './stand';
 import { podium } from './corners';
 import { lavaPodium } from './lava';
@@ -51,13 +52,22 @@ export const POINTS = { joined: 1, played: 3, goal: 2, guessed: 2, max: 10 } as 
 
 export function rewardsOf(s: Session): FinishedSession {
   const g = s.game;
-  const goal = g.kind === 'stars' ? g.creature : g.kind === 'serpent' ? g.awake : g.kind === 'corners' || g.kind === 'ghost' || g.kind === 'crew' || g.kind === 'clash' || g.kind === 'thrones' || g.kind === 'lava' || g.kind === 'relay' || g.kind === 'jail' || g.kind === 'rocket' || g.kind === 'stand' || g.kind === 'headsup' ? false : g.solvers.length > 0;
+  const goal = g.kind === 'stars' ? g.creature : g.kind === 'serpent' ? g.awake : g.kind === 'corners' || g.kind === 'ghost' || g.kind === 'crew' || g.kind === 'clash' || g.kind === 'thrones' || g.kind === 'lava' || g.kind === 'relay' || g.kind === 'jail' || g.kind === 'rocket' || g.kind === 'stand' || g.kind === 'headsup' || g.kind === 'hunt' ? false : g.solvers.length > 0;
   const top = g.kind === 'corners' ? podium(g, s.order) : g.kind === 'ghost' ? ghostPodium(g, s.order) : g.kind === 'crew' ? crewPodium(g, s.order) : g.kind === 'thrones' ? thronesPodium(g, s.order) : g.kind === 'lava' ? lavaPodium(g, s.order) : g.kind === 'relay' ? relayPodium(g, s.order) : [];
   const players = s.order.map((id): PupilReward => {
     let did = false;
     const r: PupilReward = { player: id, points: 0, stars: 0, boxes: 0, head: false, tiles: 0, guessed: false, safe: 0, champion: false, escapes: 0, powers: 0 };
     let podiumPlace = false;
-    if (g.kind === 'headsup') {
+    if (g.kind === 'hunt') {
+      // Code Hunt (docs/HUNT-PLAN.md): 3 for answering right as the solver or being on a team that found a poster;
+      // +2 for the team that found all its posters first; trophies count posters found as the solver and wins.
+      const m = g.mine[id];
+      const team = g.teams.findIndex((t) => t.order.includes(id));
+      did = (m?.right ?? 0) > 0 || (m?.found ?? 0) > 0 || (team >= 0 && g.teams[team].stop > 0);
+      const won = huntWinner(g);
+      podiumPlace = did && won !== null && won === team;
+      r.extra = { hunt_found: Math.max(0, Math.min(500, m?.found ?? 0)), hunt_wins: podiumPlace ? 1 : 0 };
+    } else if (g.kind === 'headsup') {
       // Heads Up Numbers (docs/HEADSUP-PLAN.md): 3 for holding the iPad for a turn (guessing is the maths, giving clues
       // is reading it); +2 if your team guessed the most; trophies count numbers guessed and wins.
       const m = g.mine[id];

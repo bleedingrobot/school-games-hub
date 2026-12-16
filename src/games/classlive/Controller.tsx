@@ -17,6 +17,7 @@ import { ThronesPad } from './ThronesPad';
 import { JailPad } from './JailPad';
 import { RocketPad } from './RocketPad';
 import { HeadsUpPad } from './HeadsUpPad';
+import { HuntPad } from './HuntPad';
 import { StandPad } from './StandPad';
 import { useMusicOn } from './thronesMusic';
 import { ClashPad } from './ClashPad';
@@ -259,6 +260,14 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
     return (
       <Sky tint="corners" back={painted('headsup', 'back') ?? painted('stand', 'back')}>
         <PadGuard><HeadsUpPad link={link} room={room} view={view} setView={setView} clock={clock} me={mine?.player ?? me} /></PadGuard>
+      </Sky>
+    );
+  }
+  if (view.game.kind === 'hunt') {
+    // Code Hunt: every pupil joins; one device a team solves, shows the square and scans (docs/HUNT-PLAN.md).
+    return (
+      <Sky tint="corners" back={painted('hunt', 'back') ?? painted('stand', 'back')}>
+        <PadGuard><HuntPad link={link} room={room} view={view} setView={setView} me={mine?.player ?? me} /></PadGuard>
       </Sky>
     );
   }

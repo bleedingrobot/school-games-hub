@@ -42,6 +42,9 @@ import { MingleScene } from './MingleScene';
 import { RocketCard, RocketLobbyHead } from './RocketCard';
 import { RocketScene } from './RocketScene';
 import { HeadsUpCard, HeadsUpLobbyHead } from './HeadsUpCard';
+import { HuntCard, HuntLobbyHead } from './HuntCard';
+import { HuntScene } from './HuntScene';
+import { huntPublic } from '../../../shared/classlive/huntServer';
 import { HeadsUpScene } from './HeadsUpScene';
 import { headsUpPublic } from '../../../shared/classlive/headsupServer';
 import { StandCard, StandLobbyHead } from './StandCard';
@@ -398,6 +401,8 @@ export function Projector({ link, classId, className, sound, onShowdown }: {
   const stand = game?.kind === 'stand' ? game : null;
   // Heads Up Numbers: its own big screen (HeadsUpScene).
   const headsup = game?.kind === 'headsup' ? game : null;
+  // Code Hunt: its own big screen (HuntScene).
+  const hunt = game?.kind === 'hunt' ? game : null;
   const thronesMusic = useMusicOn(thrones?.round, screen?.startedAt ?? null, serverClock);
   const hall = !screen && !resuming ? painted('pick', 'hall') : null;
   // Background music for what is on screen (James, 25 Nov 2026 NZ).
@@ -413,7 +418,7 @@ export function Projector({ link, classId, className, sound, onShowdown }: {
     if (lobbyOpen) say(next('joinNow'), 400);
   }, [lobbyOpen, room, say]);
   // The classroom page has its own top bar: fold the teacher bar away (its tab stays).
-  const jailLive = (!!jail || !!rocket || !!stand || !!headsup) && state === 'live';
+  const jailLive = (!!jail || !!rocket || !!stand || !!headsup || !!hunt) && state === 'live';
   useEffect(() => { if (jailLive) setBarOpen(false); }, [jailLive]);
   useEffect(() => {
     if (state !== 'over') { setRevealed(false); setHideResults(false); }
@@ -526,6 +531,12 @@ export function Projector({ link, classId, className, sound, onShowdown }: {
           screen={screen} game={stand} over={state === 'over'} muted={muted} clock={serverClock}
           onTick={() => { if (room) void act({ action: 'view', room }); }}
           onGo={() => { if (room) void act({ action: 'standgo', room }); }}
+          onEnd={() => { if (room) void act({ action: 'end', room }); }} onAgain={forget}
+        />
+      )}
+      {screen && hunt && (state === 'live' || state === 'over') && (
+        <HuntScene
+          screen={screen} game={hunt} over={state === 'over'} muted={muted} clock={serverClock}
           onEnd={() => { if (room) void act({ action: 'end', room }); }} onAgain={forget}
         />
       )}
@@ -912,6 +923,7 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boo
           <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk || !!chosenLock} onClick={() => onOpen('shark', { length: bLength, run: bRun, ...(bBay === 'any' ? {} : { map: bBay }), ...sharkRun.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
         </section>
         )}
+        {pick === 'hunt' && <HuntCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('hunt', body)} Art={CardArt} />}
         {pick === 'headsup' && <HeadsUpCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('headsup', body)} Art={CardArt} />}
         {pick === 'stand' && <StandCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('stand', body)} Timer={TimerChips} Art={CardArt} />}
         {pick === 'rocket' && <RocketCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('rocket', body)} Timer={TimerChips} Art={CardArt} />}
@@ -1003,10 +1015,10 @@ function Lobby({ screen, game, room, className, onStart, onTeams, onAway }: { sc
   const n = screen.people.length;
   // Open in the lobby: everyone types the code (no pop-up), and the real-life team games need 2 pupils to start.
   const byCode = !!screen.lobby;
-  const tooFew = ((byCode && game.kind === 'rocket') || game.kind === 'headsup') && n < 2;
+  const tooFew = ((byCode && game.kind === 'rocket') || game.kind === 'headsup' || game.kind === 'hunt') && n < 2;
   // Heads Up Numbers: Make teams first (from whoever joined), then Start.
-  const needTeams = game.kind === 'headsup' && !game.made;
-  const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} stations={!!game.stations} />) : <MuralLobbyHead />;
+  const needTeams = (game.kind === 'headsup' || game.kind === 'hunt') && !game.made;
+  const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'hunt' ? <HuntLobbyHead game={huntPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} stations={!!game.stations} />) : <MuralLobbyHead />;
   return (
     <div className={`cl-lobby ${game.kind === 'serpent' ? 'cl-lobby--serpent' : ''}`}>
       {head}

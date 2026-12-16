@@ -157,6 +157,10 @@ export const LINES = {
   huGot: ['Got it!', 'Yes! Another one!', 'Brilliant guessing!', 'Nice one!'],
   huPass: ['Time to swap! Pass it on!', 'Pass the device to the next person!', 'Swap! Ten seconds to pass it on!'],
   huEnd: ['What a game! Great clues and great guessing!', 'Brilliant teamwork, everyone!', 'Well done! You are number mind readers!'],
+  // Code Hunt (docs/HUNT-PLAN.md).
+  huntFound: ['A team found a poster!', 'Another poster found! Great map reading!', 'Found it! On to the next one!', 'Nice work! That team cracked the grid!'],
+  huntDone: ['A team has found all its posters!', 'Treasure hunters! A team has finished!', 'Every poster found! Brilliant!'],
+  huntEnd: ['What a hunt! Great map reading, everyone!', 'Brilliant teamwork and great maths!', 'Well done, code hunters!'],
   mingleEnd: ['What a mingle! Great maths, everyone!', 'Brilliant moving and great maths!', 'That was fantastic. Well done, everyone!'],
 } as const;
 
@@ -253,6 +257,14 @@ export const HOWTO = {
     'Got it? A teammate taps Got it. Stuck? Tap Pass.',
     'Then it is time to swap! Pass the device to the next person. You have ten seconds. The team that guesses the most numbers wins!',
   ],
+  // Code Hunt (docs/HUNT-PLAN.md).
+  hunt: [
+    'Code Hunt! Sit with your team. Only one device in each team stays out. Everyone else, put yours away.',
+    'The device says who solves first. Answer your question to get a grid square, like F 8.',
+    'Find that square on the school map. Letter first, along the top. Then the number, down the side.',
+    'Walk to that part of the school and find the Code Hunt poster. Scan its QR code with your device.',
+    'The right poster gives the next solver a question. Find all your posters first to win! Walk, do not run.',
+  ],
   // Rocket Relay (docs/ROCKET-PLAN.md).
   rocket: [
     'Rocket Relay! Line up in your team at one end of the room.',
@@ -284,7 +296,7 @@ export function next(key: LineKey): string {
 
 export const allVoiceLines = (): string[] => [
   ...Object.values(LINES).flat(),
-  ...HOWTO.stars, ...HOWTO.serpent, ...Object.values(HOWTO.serpentLevel), ...HOWTO.mural, ...HOWTO.corners, ...HOWTO.shark, ...GHOST_HOWTO, ...CREW_HOWTO, ...HOWTO.clash, ...HOWTO.thrones, ...HOWTO.jail, ...HOWTO.mingle, ...Object.values(MINGLE_SIZE_LINES), ...HOWTO.rocket, ...ROCKET_MOON_LINES, ...HOWTO.stand, ...Object.values(STAND_SIGN_LINES), ...HOWTO.headsup,
+  ...HOWTO.stars, ...HOWTO.serpent, ...Object.values(HOWTO.serpentLevel), ...HOWTO.mural, ...HOWTO.corners, ...HOWTO.shark, ...GHOST_HOWTO, ...CREW_HOWTO, ...HOWTO.clash, ...HOWTO.thrones, ...HOWTO.jail, ...HOWTO.mingle, ...Object.values(MINGLE_SIZE_LINES), ...HOWTO.rocket, ...ROCKET_MOON_LINES, ...HOWTO.stand, ...Object.values(STAND_SIGN_LINES), ...HOWTO.headsup, ...HOWTO.hunt,
   ...allLavaLines(),
   ...allRelayLines(),
 ];

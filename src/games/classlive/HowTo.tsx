@@ -81,6 +81,20 @@ export function sheetFor(game: Game): Sheet {
       ],
     };
   }
+  if (game.kind === 'hunt') {
+    const H = HOWTO.hunt;
+    return {
+      title: 'How to play Code Hunt', mode: `${game.stops} posters each`, modeSay: null,
+      art: painted('pick', 'hunt', true),
+      steps: [
+        { icon: '👥', text: 'Sit with your team. Only the 📱 device stays out. Everyone else, put yours away.', say: H[0] },
+        { icon: '✏️', text: 'The device says who solves. Answer your question to get a grid square, like F8.', say: H[1] },
+        { icon: '🗺️', text: 'Find that square on the map: the letter along the top, then the number down the side.', say: H[2] },
+        { icon: '📷', text: 'Walk there, find the Code Hunt poster and scan its QR code.', say: H[3] },
+        { icon: '🏆', text: 'The right poster gives the next solver a question. Find all your posters first to win! Walk, don\'t run.', say: H[4] },
+      ],
+    };
+  }
   if (game.kind === 'rocket') {
     const H = HOWTO.rocket;
     return {

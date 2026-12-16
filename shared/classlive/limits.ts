@@ -16,7 +16,7 @@ export const isMoving = (a: string) => (MOVING as readonly string[]).includes(a)
  * big screen (James, 30 Nov 2026 NZ; every Class Live game, see the join step in server.ts). For these games that also
  * empties the class list their stations and teams are made from, so their picker always starts on "My class".
  */
-export const CODE_ONLY: readonly Activity[] = ['jail', 'mingle', 'rocket', 'stand', 'headsup'];
+export const CODE_ONLY: readonly Activity[] = ['jail', 'mingle', 'rocket', 'stand', 'headsup', 'hunt'];
 export const isCodeOnly = (a: unknown) => typeof a === 'string' && (CODE_ONLY as readonly string[]).includes(a);
 
 /** Most Class Live and Showdown games running at the same time, across the school (James, 26 Nov 2026 NZ: one). */
