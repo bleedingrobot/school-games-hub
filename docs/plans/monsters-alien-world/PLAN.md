@@ -6,7 +6,7 @@ https://claude.ai/artifact/3rsrBWCTUHaQKFB5kVsMfc: James voted **Yes to all 41 i
 live without stopping (standing rule, 23 Nov). Kept separate from the Star Trader alien invasion: these aliens are
 friendly monsters to catch and help. No invasion.*
 
-**Status:** AW.1-AW.4 and AW.6 LIVE (#1322, #1324, #1327, #1329, #1330). AW.5 in PR: space giants in `GIANTS` (`space: true`, `from: 'market'`): Gloopzilla (Wobble Swamp -> Jelly Caves), Prismaw (Crystal Canyons -> Mirror Maze), Snoozar (Dark Side -> Moon Crater), each bonus place with rare aliens, a trainer and a meteor egg nest; the Star Keeper's hall (`keeper-hall`, Void badge gate on the Dark Side) with Zib's last battle and the Moon altar quest `moonlight` (Star Keeper is a giant with `item: 'moonlight'`, no `opens`); `MoonsLit` ending. Next: AW.7.
+**Status:** AW.1-AW.6 LIVE (#1322, #1324, #1327, #1329, #1330, #1332). AW.7 in PR: comet visitor of the day (`shared/monsters/world/comet.ts`: `cometToday(day)` picks a region and an uncommon/rare alien from the NZ date, level = region top + 2; a `comet` thing "Comet crater" in each of the six regions; battle report field `comet` = the day; doesn't count towards the day's battles; win or catch sets flag `comet:<day>` (kept, their count is the comet achievement), a win pays 10 Star bits; server checks the day is today or the save's day, the foe is exactly `cometFoe`, once a day) and space weather (`meteor` crystal+gravity and rares ×1.5, `moons` rares ×2, `storm` plasma+void, `calm`) in `weather.ts`. Next: AW.8.
 
 Rules today: [MONSTER-PLAN.md](../../MONSTER-PLAN.md), [MONSTERS-QUESTS-PLAN.md](../../MONSTERS-QUESTS-PLAN.md).
 Code: `shared/monsters/` (rules, save check), `src/games/monsters/` (screens), `scripts/monster-maps/` (maps),
@@ -156,9 +156,9 @@ scene, Zib, Star Keeper, 4 trophies, market. Music: ACE-Step tracks for the plan
 | AW.2 | World complete checklist + rocket pad teaser; falling star; Build the rocket quest; blast-off scene; Crater Landing; two-way travel; helmets; `landed`; Lift-off achievement | LIVE (#1324) |
 | AW.3 | Wobble Swamp, Crystal Canyons, Floating Rocks + Domes 1-3, Moon boots, Zib battle 1, alien number door | LIVE (#1327) |
 | AW.4 | Glowshroom Forest, Plasma Falls, Dark Side + Domes 4-6, Star lantern, Zib battle 2 | LIVE (#1329) |
-| AW.5 | Space giants + bonus areas; Star Keeper + Zib finale + ending (`moons-lit`) | |
+| AW.5 | Space giants + bonus areas; Star Keeper + Zib finale + ending (`moons-lit`) | LIVE (#1332) |
 | AW.6 | Star bits, alien market, Star nets, Moon berries, meteor eggs | LIVE (#1330) |
-| AW.7 | Comet visitor of the day + space weather | |
+| AW.7 | Comet visitor of the day + space weather | PR |
 | AW.8 | Six alien puzzle spots | |
 | AW.9 | Cosmic forms + stretch questions | |
 | AW.10 | Achievements, trophies, Space Ranger title + suit look, alien board, teacher view + switch | |

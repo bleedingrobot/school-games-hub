@@ -11,6 +11,7 @@ import { MAX_TEAM } from '../../../shared/monsters/engine';
 import { TYPE_LABEL, TYPES, strongAgainst } from '../../../shared/monsters/types';
 import { EGGS, HATCH_SPOTS } from '../../../shared/monsters/quests/eggs';
 import { GIANTS } from '../../../shared/monsters/quests/giants';
+import { COMET } from '../../../shared/monsters/world/comet';
 import { QUESTS } from '../../../shared/monsters/quests/quests';
 import { TypeChart } from './TypeChart';
 
@@ -137,6 +138,11 @@ export function HowToPlayBody() {
         <p>
           Some monsters are <strong>uncommon</strong>, <strong>rare</strong> or even <strong>ultra rare</strong>, and they are a little stronger. Each place has its own weather each day, which brings out
           monsters of one type, and the notice board says which rare monster has been spotted today and where.
+        </p>
+        <p>
+          On Planet Numora there is <strong>space weather</strong> instead: a meteor shower, a double-moon night (more rare aliens), a star storm or calm skies.
+          Every day a <strong>comet</strong> lands in one region with an alien riding on it. Find the comet crater and beat it once a day for {COMET.bits} bonus Star bits.
+          A comet battle doesn’t count towards your {BATTLES_PER_DAY} a day.
         </p>
       </section>
 

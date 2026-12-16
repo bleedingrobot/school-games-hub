@@ -17,6 +17,7 @@ import { LANDED_FLAG, ROCKET_FLAG } from '../world/planet';
 import type { Bag } from '../engine';
 import { makeMonster, type Monster } from '../rules';
 import { BIT_KINDS, BITS, bitsForWin, RECIPES } from '../quests/bits';
+import { COMET } from '../world/comet';
 import { coldEggs, eggPool, EGGS, isReady, METEOR_KINDS, meteorOfWeek } from '../quests/eggs';
 import { GIANTS } from '../quests/giants';
 import { PUZZLES, puzzleById } from '../quests/puzzles';
@@ -44,6 +45,8 @@ export interface QuestBattle {
   foes: string[];
   trainer?: string;
   giant?: string;
+  /** The comet visitor's NZ day, for a comet battle. */
+  comet?: string;
 }
 
 export interface QuestChecked {
@@ -80,6 +83,7 @@ function knownFlag(f: string, maps: Record<string, GameMap>): boolean {
     case 'solved': return !!puzzleById(id);
     case 'hatched': return EGG_KINDS.includes(id as EggKind);
     case 'egg': case 'owed': return eggRefOk(id, maps);
+    case 'comet': return DAY.test(id);
     case 'nest': {
       // "nest:<thing id>:<week>"; a thing id has a colon in it ("map:name").
       const cut = id.lastIndexOf(':');
@@ -244,6 +248,15 @@ export function checkQuest(was: WorldState, w: WorldState, battles: readonly Que
 
   // Bits: no more than before plus what was won and given; what was spent pays for what was made.
   for (const b of battles) if (b.outcome === 'won') addInto(earned, bitsForWin(b.foes, !!b.trainer));
+  // The comet visitor (AW.7): beaten or caught once a day, and a win pays its bonus Star bits.
+  for (const f of newFlags) if (f.startsWith('comet:') && !battles.some((b) => b.comet === f.slice(6) && (b.outcome === 'won' || b.outcome === 'caught'))) return 'comet';
+  const cometDone = new Set<string>();
+  for (const b of battles) {
+    if (!b.comet || (b.outcome !== 'won' && b.outcome !== 'caught')) continue;
+    if (before.flags.includes(`comet:${b.comet}`) || cometDone.has(b.comet) || !has(`comet:${b.comet}`)) return 'comet';
+    cometDone.add(b.comet);
+    if (b.outcome === 'won') addInto(earned, { star: COMET.bits });
+  }
   let spent = 0;
   for (const t of BIT_KINDS) {
     const most = Math.min(BITS.max, (before.bits[t] ?? 0) + (earned[t] ?? 0));

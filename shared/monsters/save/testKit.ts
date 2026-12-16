@@ -14,7 +14,7 @@ import { maxHpOf } from '../rules';
 import { Dice } from '../world/rng';
 import { wildFor } from '../world/encounters';
 import type { Thing, WorldState } from '../world/types';
-import { finishBattle, newWorld, trainerBattle, wildBattle, type Maps } from '../world/world';
+import { cometBattle, finishBattle, newWorld, trainerBattle, wildBattle, type Maps } from '../world/world';
 import { startTeam } from '../world/start';
 import { effectiveTopic } from '../topics';
 import type { TypeId } from '../types';
@@ -162,15 +162,22 @@ export class Session {
     return this.fight(trainerBattle(this.world, { maps: this.maps }, t), t);
   }
 
+  /** Today's comet visitor (alien world AW.7), from wherever the student stands. */
+  comet(day: string): BattleReport {
+    return this.fight(cometBattle(this.world, { maps: this.maps }, day), undefined, day);
+  }
+
   /** Play wild battles the old way: a question for every attack. */
   oldStyle = false;
 
-  private fight(setup: BattleSetup, trainer: Thing | undefined): BattleReport {
-    const { report, final } = playBattle(setup, { map: this.world.map, trainer, oldStyle: this.oldStyle }, this.student, this.dice, this.clock);
+  private fight(setup: BattleSetup, trainer: Thing | undefined, comet?: string): BattleReport {
+    const played = playBattle(setup, { map: this.world.map, trainer, oldStyle: this.oldStyle }, this.student, this.dice, this.clock);
+    const { final } = played;
+    const report = comet ? { ...played.report, comet } : played.report;
     this.battles.push(report);
     const foes = setup.foes.map((f) => f.species);
     const opts = this.quest ? { maps: this.maps, ...this.quest } : undefined;
-    this.world = finishBattle(this.world, { outcome: final.phase as 'won', team: final.team, box: final.box, bag: final.bag, foes }, trainer, opts).state;
+    this.world = finishBattle(this.world, { outcome: final.phase as 'won', team: final.team, box: final.box, bag: final.bag, foes, ...(comet ? { comet } : {}) }, trainer, opts).state;
     this.clock.tick(4000);
     return report;
   }
