@@ -260,8 +260,8 @@ export const HOWTO = {
   // Code Hunt (docs/HUNT-PLAN.md).
   hunt: [
     'Code Hunt! Sit with your team. Only one device in each team stays out. Everyone else, put yours away.',
-    'The device says who solves first. Answer your question to get a grid square, like F 8.',
-    'Find that square on the school map. Letter first, along the top. Then the number, down the side.',
+    'The device says who solves first. Answer your question to get coordinates, like F 8.',
+    'Find them on the school map. Letter first, along the top. Then the number, down the side.',
     'Walk to that part of the school and find the Code Hunt poster. Scan its QR code with your device.',
     'The right poster gives the next solver a question. Find all your posters first to win! Walk, do not run.',
   ],

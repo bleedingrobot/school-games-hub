@@ -2188,12 +2188,12 @@
   "text": "Code Hunt! Sit with your team. Only one device in each team stays out. Everyone else, put yours away."
  },
  {
-  "slug": "the-device-says-who-solves-first-answer-your-question-to-get-a-grid-square-like-f-8",
-  "text": "The device says who solves first. Answer your question to get a grid square, like F 8."
+  "slug": "the-device-says-who-solves-first-answer-your-question-to-get-coordinates-like-f-8",
+  "text": "The device says who solves first. Answer your question to get coordinates, like F 8."
  },
  {
-  "slug": "find-that-square-on-the-school-map-letter-first-along-the-top-then-the-number-down-the-side",
-  "text": "Find that square on the school map. Letter first, along the top. Then the number, down the side."
+  "slug": "find-them-on-the-school-map-letter-first-along-the-top-then-the-number-down-the-side",
+  "text": "Find them on the school map. Letter first, along the top. Then the number, down the side."
  },
  {
   "slug": "walk-to-that-part-of-the-school-and-find-the-code-hunt-poster-scan-its-qr-code-with-your-device",

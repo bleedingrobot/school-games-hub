@@ -17,7 +17,7 @@ Redrawn from the school's printed map (a phone photo, printed sideways), north s
 |---|---|
 | Devices | Every pupil joins on their own device. The teacher taps Make teams (teams of about 4, at most 8 teams); each team's first pupil keeps their device and only it plays for the team. Late joiners go on the smallest team. |
 | A stop | Solve → find → scan. The solver (turns go round the team, one stop each) answers their own ladder question (way A, `nextQuestion`). Right: the device shows the next poster's grid square, big, over the map. After 2 wrong answers the square shows anyway (no point). |
-| Find | The map on the device; Help lights the column, then the row, then the square. |
+| Find | The device shows only the coordinates (like F8) and the plain map, never the square (James, 16 Dec 2026). Help lights the column, then the row. |
 | Scan | The camera reads the poster's QR (`CODEHUNT:<4 letters>`, jsQR), or the team types the 4 letters under it. The wrong poster: "Not this one! This poster is in D11. Yours is in H7." The right one: next stop, next solver. |
 | Routes | `makeRoutes`: each team its own random route of `stops` different posters, and on every leg no two teams head for the same poster (Latin rectangle), so following never works. |
 | Teacher | Posters each team finds 4, 6 (default), 8 or 10; timer 10, 15, 20 (default) or 30 min. Card prints the 10 A4 posters, the teacher's "where they go" sheet and the pupils' map. "Not here?" skips a solver. |
