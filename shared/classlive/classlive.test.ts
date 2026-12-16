@@ -155,7 +155,7 @@ describe('Class Live server', () => {
     expect(pc.db.paid.size).toBe(2);
   });
 
-  it('Mystery Mural: right answers flip a random tile, a question counts once, everyone picks a riddle at the end', async () => {
+  it('Mystery Mural: right answers flip a random tile, a question counts once, everyone picks a riddle at the end, and a 2 minute game ends on its own time', async () => {
     const clock = pretendClock();
     const pc = pretendClass({ size: 30, seed: 11, clock, later: clock.later });
     const room = (await classLiveStep(pc.services, PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'mural' })).body.room as number;
@@ -225,25 +225,23 @@ describe('Class Live server', () => {
       const q = makeQuestion({ facts: [], focus, settings: { enabledTables: [2, 5, 10] } }, `seed:${i}:0`);
       expect(q && !isUntimed(q.factKey) && markQuestion(q)).toBeTruthy();
     }
-  });
-
-  it('Mystery Mural: a 2 minute game flips until the time, then guesses for its own time, then shows the picture', async () => {
-    const clock = pretendClock();
-    const pc = pretendClass({ size: 4, seed: 5, clock, later: clock.later });
-    const room = (await classLiveStep(pc.services, PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'mural', length: 2 })).body.room as number;
-    expect(pc.db.rooms.get(room)!.session.lengthMin).toBe(2);
-    await pc.joinAll();
-    await classLiveStep(pc.services, PRETEND_TEACHER, { action: 'start', room });
-    clock.later(() => {}, 2 * 60_000 + 1000);
-    await clock.run(clock.now() + 2 * 60_000 + 1000);
-    await classLiveStep(pc.services, PRETEND_TEACHER, { action: 'view', room });
-    expect(pc.db.rooms.get(room)!.session).toMatchObject({ state: 'live', game: { phase: 'guess' } });
+    // A 2 minute game flips until the time, then guesses for its own time, then shows the picture.
+    const clock2 = pretendClock();
+    const pc2 = pretendClass({ size: 4, seed: 5, clock: clock2, later: clock2.later });
+    const room2 = (await classLiveStep(pc2.services, PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'mural', length: 2 })).body.room as number;
+    expect(pc2.db.rooms.get(room2)!.session.lengthMin).toBe(2);
+    await pc2.joinAll();
+    await classLiveStep(pc2.services, PRETEND_TEACHER, { action: 'start', room: room2 });
+    clock2.later(() => {}, 2 * 60_000 + 1000);
+    await clock2.run(clock2.now() + 2 * 60_000 + 1000);
+    await classLiveStep(pc2.services, PRETEND_TEACHER, { action: 'view', room: room2 });
+    expect(pc2.db.rooms.get(room2)!.session).toMatchObject({ state: 'live', game: { phase: 'guess' } });
     // Nobody picks: the guessing's own time ends it.
-    clock.later(() => {}, 50_000);
-    await clock.run(clock.now() + 50_000);
-    await classLiveStep(pc.services, PRETEND_TEACHER, { action: 'view', room });
-    expect(pc.db.rooms.get(room)!.session).toMatchObject({ state: 'over', game: { revealed: true } });
-    expect(pc.db.rooms.get(room)!.screen.events.at(-1)).toMatchObject({ type: 'over', why: 'time' });
+    clock2.later(() => {}, 50_000);
+    await clock2.run(clock2.now() + 50_000);
+    await classLiveStep(pc2.services, PRETEND_TEACHER, { action: 'view', room: room2 });
+    expect(pc2.db.rooms.get(room2)!.session).toMatchObject({ state: 'over', game: { revealed: true } });
+    expect(pc2.db.rooms.get(room2)!.screen.events.at(-1)).toMatchObject({ type: 'over', why: 'time' });
   });
 
   it('Four Corners: rounds run on the clock, the dice catches pupils by their saved spots, jail, power-ups, time ends it', async () => {
