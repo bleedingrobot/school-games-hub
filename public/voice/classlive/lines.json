@@ -1696,6 +1696,46 @@
   "text": "Well done! You are number mind readers!"
  },
  {
+  "slug": "a-team-found-a-poster",
+  "text": "A team found a poster!"
+ },
+ {
+  "slug": "another-poster-found-great-map-reading",
+  "text": "Another poster found! Great map reading!"
+ },
+ {
+  "slug": "found-it-on-to-the-next-one",
+  "text": "Found it! On to the next one!"
+ },
+ {
+  "slug": "nice-work-that-team-cracked-the-grid",
+  "text": "Nice work! That team cracked the grid!"
+ },
+ {
+  "slug": "a-team-has-found-all-its-posters",
+  "text": "A team has found all its posters!"
+ },
+ {
+  "slug": "treasure-hunters-a-team-has-finished",
+  "text": "Treasure hunters! A team has finished!"
+ },
+ {
+  "slug": "every-poster-found-brilliant",
+  "text": "Every poster found! Brilliant!"
+ },
+ {
+  "slug": "what-a-hunt-great-map-reading-everyone",
+  "text": "What a hunt! Great map reading, everyone!"
+ },
+ {
+  "slug": "brilliant-teamwork-and-great-maths",
+  "text": "Brilliant teamwork and great maths!"
+ },
+ {
+  "slug": "well-done-code-hunters",
+  "text": "Well done, code hunters!"
+ },
+ {
   "slug": "what-a-mingle-great-maths-everyone",
   "text": "What a mingle! Great maths, everyone!"
  },
@@ -2078,6 +2118,26 @@
  {
   "slug": "then-it-is-time-to-swap-pass-the-device-to-the-next-person-you-have-ten-seconds-the-team-that-guesses-the-most-numbers-wins",
   "text": "Then it is time to swap! Pass the device to the next person. You have ten seconds. The team that guesses the most numbers wins!"
+ },
+ {
+  "slug": "code-hunt-sit-with-your-team-only-one-device-in-each-team-stays-out-everyone-else-put-yours-away",
+  "text": "Code Hunt! Sit with your team. Only one device in each team stays out. Everyone else, put yours away."
+ },
+ {
+  "slug": "the-device-says-who-solves-first-answer-your-question-to-get-a-grid-square-like-f-8",
+  "text": "The device says who solves first. Answer your question to get a grid square, like F 8."
+ },
+ {
+  "slug": "find-that-square-on-the-school-map-letter-first-along-the-top-then-the-number-down-the-side",
+  "text": "Find that square on the school map. Letter first, along the top. Then the number, down the side."
+ },
+ {
+  "slug": "walk-to-that-part-of-the-school-and-find-the-code-hunt-poster-scan-its-qr-code-with-your-device",
+  "text": "Walk to that part of the school and find the Code Hunt poster. Scan its QR code with your device."
+ },
+ {
+  "slug": "the-right-poster-gives-the-next-solver-a-question-find-all-your-posters-first-to-win-walk-do-not-run",
+  "text": "The right poster gives the next solver a question. Find all your posters first to win! Walk, do not run."
  },
  {
   "slug": "here-we-go-the-floor-is-lava-watch-for-the-glowing-tiles",

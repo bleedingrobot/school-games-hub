@@ -39,7 +39,7 @@ export const EDGE_EVERYONE = true;
 export const EDGE_LIVE: readonly string[] = [
   'ghost', 'corners', 'thrones', 'lava', 'crew', 'shark', 'clash',
   // Games that don't move: only the room view goes through Cloudflare (C4).
-  'jail', 'relay', 'stand', 'headsup', 'mural', 'stars', 'serpent', 'rocket', 'mingle',
+  'jail', 'relay', 'stand', 'headsup', 'hunt', 'mural', 'stars', 'serpent', 'rocket', 'mingle',
   // Class Showdown's room view (C7).
   'showdown',
 ];

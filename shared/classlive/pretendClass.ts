@@ -18,6 +18,7 @@ import { clashBot } from './clashMemory';
 import { relayBot } from './relayBot';
 import { holds, standPhase } from './stand';
 import type { HeadsUpGame } from './headsup';
+import { HUNT_POSTERS, solverOf, targetOf, type HuntGame } from './hunt';
 
 export const PRETEND_TEACHER = '00000000-0000-4000-8000-00000000feed';
 export const PRETEND_CLASS = '00000000-0000-4000-8000-00000000c1a5';
@@ -69,6 +70,7 @@ export function pretendClass(opts: { size: number; seed: number; clock: { now():
       if (g.kind === 'rocket') return rocketBot(room, id, skill);
       if (g.kind === 'stand') return standBot(room, id, skill);
       if (g.kind === 'headsup') return headsUpBot(room, id, skill);
+      if (g.kind === 'hunt') return huntBot(room, id, skill);
       if (g.kind === 'relay') return relayBot({ db, services, later: opts.later, now: opts.clock.now, rand }, room, id, skill);
       if (g.kind === 'ghost') return ghostBot({ db, services, later: opts.later, now: opts.clock.now, rand }, room, id, skill);
       if (g.kind === 'mural') {
@@ -162,6 +164,40 @@ export function pretendClass(opts: { size: number; seed: number; clock: { now():
       await step({ action: 'ask' });
       const fresh = (db.rooms.get(room)?.session.game as HeadsUpGame | undefined)?.teams[team];
       opts.later(() => void tick(), fresh?.card ? 4000 + rand() * 6000 : 1000);
+    };
+    void tick();
+  };
+
+  /**
+   * A pretend Code Hunt team device (docs/HUNT-PLAN.md): only a team's first pupil's device plays. It answers the solver's
+   * question (usually right), then "walks" for a while and scans the poster (now and then the wrong one first).
+   */
+  const huntBot = (room: number, id: string, skill: number) => {
+    const tick = async (): Promise<void> => {
+      const r = db.rooms.get(room);
+      if (!r || r.session.state === 'over') return;
+      if (r.session.state !== 'live' || r.session.game.kind !== 'hunt') return void opts.later(() => void tick(), 1500);
+      const g = r.session.game as HuntGame;
+      const team = g.teams.findIndex((t) => t.device === id);
+      if (team < 0) return;
+      const t = g.teams[team];
+      const target = targetOf(t);
+      if (t.doneAt !== null || target === null) return;
+      const step = (body: Record<string, unknown>) => classLiveStep(services, id, { room, team, ...body });
+      if (t.phase === 'find') {
+        const code = rand() < 0.15 ? HUNT_POSTERS[(target + 1) % HUNT_POSTERS.length].code : HUNT_POSTERS[target].code;
+        await step({ action: 'play', do: 'scan', code });
+        return void opts.later(() => void tick(), 2000);
+      }
+      const q = (await step({ action: 'ask' })).body.question as { slot: number } | undefined;
+      const solver = solverOf(t);
+      if (!q || !solver) return void opts.later(() => void tick(), 1500);
+      const kept = db.questions.get(`${room}:${solver}`)?.find((k) => k.slot === q.slot);
+      const right = markQuestion(kept?.question)?.answer ?? 0;
+      opts.later(async () => {
+        await step({ action: 'answer', slot: q.slot, answer: rand() < skill ? right : right + 1, ms: 4000 });
+        opts.later(() => void tick(), 6000 + rand() * 10000);
+      }, 3000 + rand() * 3000);
     };
     void tick();
   };
