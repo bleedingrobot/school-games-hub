@@ -81,6 +81,13 @@ export const TROPHY_ART: Record<string, string> = {
   // Iron Thunder (docs/iron-trophies-art/config.json).
   'iron-crown': 'iron-crown',
   'iron-wrecking-crew': 'wrecking-crew',
+  // Smash Quest (docs/bonkers-trophies-art/config.json).
+  'bonkers-hero': 'smash-hero',
+  'bonkers-friday': 'friday-boss',
+  'bonkers-mega': 'mega-boss',
+  'bonkers-golden-book': 'golden-book',
+  'bonkers-explorer': 'zone-explorer',
+  'bonkers-legend-rank': 'smash-legend',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
   // Holiday quests (docs/holiday-art/config.json).

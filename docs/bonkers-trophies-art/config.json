@@ -1,0 +1,269 @@
+{
+  "_from": "docs/iron-trophies-art/config.json. Smash Quest trophies (docs/plans/bonkers-content/PLAN.md, 17 Dec 2026 NZ): all six, in bronze, silver and gold (--style epic).",
+  "game": "bonkers-trophies",
+  "filename_prefix": "bonkers-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/bonkers-trophies",
+  "picks": "docs/bonkers-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "smash-hero-bronze",
+      "prompt": "A big heroic trophy cup shaped like a saucepan, a giant rolling pin and a wooden spoon crossed behind it like swords, a star on its front, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "smash-hero-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "smash-hero-silver",
+      "prompt": "A big heroic trophy cup shaped like a saucepan, a giant rolling pin and a wooden spoon crossed behind it like swords, a star on its front, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "smash-hero-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "smash-hero-gold",
+      "prompt": "A big heroic trophy cup shaped like a saucepan, a giant rolling pin and a wooden spoon crossed behind it like swords, a star on its front, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "smash-hero-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "friday-boss-bronze",
+      "prompt": "A chunky trophy cup with two cartoon monster horns curling up from its rim and a big cracked bin-lid shield leaning on it, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "friday-boss-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "friday-boss-silver",
+      "prompt": "A chunky trophy cup with two cartoon monster horns curling up from its rim and a big cracked bin-lid shield leaning on it, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "friday-boss-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "friday-boss-gold",
+      "prompt": "A chunky trophy cup with two cartoon monster horns curling up from its rim and a big cracked bin-lid shield leaning on it, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "friday-boss-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "mega-boss-bronze",
+      "prompt": "A huge spiky champion crown sitting on top of a giant dented knight helmet, little stars bursting around it, made of warm polished bronze metal, ornate engraving, a soft warm glow. The crown and helmet stand on their own, empty, nobody wearing them. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mega-boss-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "mega-boss-silver",
+      "prompt": "A huge spiky champion crown sitting on top of a giant dented knight helmet, little stars bursting around it, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The crown and helmet stand on their own, empty, nobody wearing them. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mega-boss-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "mega-boss-gold",
+      "prompt": "A huge spiky champion crown sitting on top of a giant dented knight helmet, little stars bursting around it, made of shining polished gold metal, ornate engraving, a rich golden glow. The crown and helmet stand on their own, empty, nobody wearing them. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "mega-boss-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-book-bronze",
+      "prompt": "A big thick storybook standing open, a goofy monster face with googly eyes embossed on its cover, a ribbon bookmark, sparkles rising from the pages, made of warm polished bronze metal, ornate engraving, a soft warm glow. The book stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-book-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-book-silver",
+      "prompt": "A big thick storybook standing open, a goofy monster face with googly eyes embossed on its cover, a ribbon bookmark, sparkles rising from the pages, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The book stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-book-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-book-gold",
+      "prompt": "A big thick storybook standing open, a goofy monster face with googly eyes embossed on its cover, a ribbon bookmark, sparkles rising from the pages, made of shining polished gold metal, ornate engraving, a rich golden glow. The book stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-book-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "zone-explorer-bronze",
+      "prompt": "A rolled treasure map tied with a ribbon, a round compass resting on top of it, a little flag sticking out, made of warm polished bronze metal, ornate engraving, a soft warm glow. The map stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "zone-explorer-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "zone-explorer-silver",
+      "prompt": "A rolled treasure map tied with a ribbon, a round compass resting on top of it, a little flag sticking out, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The map stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "zone-explorer-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "zone-explorer-gold",
+      "prompt": "A rolled treasure map tied with a ribbon, a round compass resting on top of it, a little flag sticking out, made of shining polished gold metal, ornate engraving, a rich golden glow. The map stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "zone-explorer-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "smash-legend-bronze",
+      "prompt": "A big star-shaped champion medal with a flowing superhero cape draped behind it, the cape billowing in the wind, made of warm polished bronze metal, ornate engraving, a soft warm glow. The medal stands on its own, nobody wearing it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "smash-legend-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "smash-legend-silver",
+      "prompt": "A big star-shaped champion medal with a flowing superhero cape draped behind it, the cape billowing in the wind, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The medal stands on its own, nobody wearing it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "smash-legend-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "smash-legend-gold",
+      "prompt": "A big star-shaped champion medal with a flowing superhero cape draped behind it, the cape billowing in the wind, made of shining polished gold metal, ornate engraving, a rich golden glow. The medal stands on its own, nobody wearing it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "smash-legend-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
