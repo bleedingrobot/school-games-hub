@@ -2208,6 +2208,10 @@
   "text": "After the first poster, your clue is a compass direction from the poster you are at. Raki is north, Tonga is south, Rāwhiti is east, and Uru is west."
  },
  {
+  "slug": "after-the-first-poster-your-clue-is-a-compass-direction-from-the-poster-you-are-at-north-south-east-or-west",
+  "text": "After the first poster, your clue is a compass direction from the poster you are at: north, south, east or west."
+ },
+ {
   "slug": "every-poster-gives-your-team-a-chest-digit-write-it-down-at-the-end-type-all-your-digits-in-order-to-open-your-chest",
   "text": "Every poster gives your team a chest digit. Write it down! At the end, type all your digits in order to open your chest."
  },

@@ -268,6 +268,7 @@ export const HOWTO = {
   // Code Hunt's Compass Points clues and Chest Code (said instead of / after the grid steps).
   huntCompass: [
     'After the first poster, your clue is a compass direction from the poster you are at. Raki is north, Tonga is south, Rāwhiti is east, and Uru is west.',
+    'After the first poster, your clue is a compass direction from the poster you are at: north, south, east or west.',
   ],
   huntChest: [
     'Every poster gives your team a chest digit. Write it down! At the end, type all your digits in order to open your chest.',

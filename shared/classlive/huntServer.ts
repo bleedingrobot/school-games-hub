@@ -42,6 +42,7 @@ export interface HuntPublic {
   stops: number;
   mode: HuntMode;
   chest: boolean;
+  reo: boolean;
   made: boolean;
   joined: { id: string; name: string }[];
   teams: HuntPublicTeam[];
@@ -57,6 +58,8 @@ export interface HuntKid {
   solver: Who;
   phase: 'solve' | 'find' | 'chest' | 'done';
   mode: HuntMode;
+  /** Te reo compass words on. */
+  reo: boolean;
   /** Compass Points: the square of the poster the team is at (the last one found), or null at the start. */
   from: string | null;
   /** Chest Code on, the digit the last poster gave (null before the first), and how many the chest needs. */
@@ -76,7 +79,7 @@ export function huntPublic(g: HuntGame): HuntPublic {
   const names = rosterNames(g);
   const who = (id: string | null): Who => (id ? { id, name: names[id] ?? 'A player' } : null);
   return {
-    kind: 'hunt', stops: g.stops, mode: g.mode ?? 'grid', chest: !!g.chest, made: g.made,
+    kind: 'hunt', stops: g.stops, mode: g.mode ?? 'grid', chest: !!g.chest, reo: g.reo !== false, made: g.made,
     joined: g.roster.map((p) => ({ id: p.id, name: names[p.id] ?? 'A player' })),
     teams: g.teams.map((t, i) => {
       const place = g.finished.indexOf(i);
@@ -99,7 +102,7 @@ export function huntKid(g: HuntGame, team: number): HuntKid {
   return {
     team, solver: solver && phase !== 'done' ? { id: solver, name: names[solver] ?? 'A player' } : null, phase, stop: t?.stop ?? 0, of: t?.route.length ?? 0,
     square: phase === 'find' && target !== null ? squareOfPoster(target) : null, wrong: t?.wrong ?? 0, freeAfter: WRONG_BEFORE_CLUE,
-    mode: g.mode ?? 'grid', from: t?.last ? squareOfPoster(t.last.poster) : null,
+    mode: g.mode ?? 'grid', reo: g.reo !== false, from: t?.last ? squareOfPoster(t.last.poster) : null,
     chest: g.chest && t?.digits ? {
       digit: t.stop > 0 ? t.digits[t.stop - 1] : null, got: t.stop, need: t.digits.length, tries: t.chestTries ?? 0, triesBeforeHelp: CHEST_TRIES_BEFORE_HELP,
       // Stuck: after a few wrong codes the digits show again (what they should have written down).
