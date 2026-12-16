@@ -351,6 +351,7 @@ export type RareMeasure = 'diamond_rare_kinds' | 'diamond_rare_total' | 'diamond
 export type MonsterMeasure = 'diamond_monster_kinds' | 'diamond_monster_total' | 'diamond_monster_shiny' | 'diamond_monster_giant' | 'diamond_monster_ultra';
 export type FossilMeasure = 'diamond_fossil_bones' | 'diamond_fossil_skeletons' | 'diamond_fossil_half' | 'diamond_fossil_ammonite' | 'diamond_fossil_megalodon';
 export type FindMeasure = 'diamond_find_kinds' | 'diamond_find_lily';
+export type JewelMeasure = 'diamond_jewel_kinds' | 'diamond_jewel_sparkle' | 'diamond_jewel_crown';
 export interface WorkshopItem {
   id: string;
   name: string;
@@ -407,6 +408,12 @@ export const ACHIEVEMENTS = [
   { id: 'diamond-find-hunter', name: 'Rare Bone Hunter: 4 finds', emoji: '🔍', measure: 'diamond_find_kinds', goal: 4, for: 'Dig up 4 different rare finds' },
   { id: 'diamond-find-book', name: 'Full Rare Bone Book: all 8', emoji: '📕', measure: 'diamond_find_kinds', goal: 8, for: 'Dig up all 8 rare finds' },
   { id: 'diamond-find-lily', name: 'Lily White Finder', emoji: '🤍', measure: 'diamond_find_lily', goal: 1, for: 'Dig up the Lily White Bone (1 in 200 goes!)' },
+  // Jeweller's Bench (docs/DIAMOND-JEWELLER-PLAN.md): kept for good.
+  { id: 'diamond-jewel-first', name: 'First Jewel', emoji: '💍', measure: 'diamond_jewel_kinds', goal: 1, for: 'Make your first piece at the Jeweller’s Bench' },
+  { id: 'diamond-jewel-five', name: 'Five Jewels', emoji: '📿', measure: 'diamond_jewel_kinds', goal: 5, for: 'Make 5 different pieces at the Jeweller’s Bench' },
+  { id: 'diamond-jewel-sparkle', name: 'Sparkle Master', emoji: '✨', measure: 'diamond_jewel_sparkle', goal: 1, for: 'Polish a piece to 3 sparkles' },
+  { id: 'diamond-jewel-royal', name: 'Royal Collection: all 16', emoji: '🏰', measure: 'diamond_jewel_kinds', goal: 16, for: 'Make all 16 pieces for your Jewel Case' },
+  { id: 'diamond-jewel-crown', name: 'Crowned', emoji: '👑', measure: 'diamond_jewel_crown', goal: 1, for: 'Make the Heart Diamond Crown' },
 ] as const;
 /** Fossil Museum trophy steps: whole skeletons for bronze, silver and gold. */
 export const FOSSIL_CUP_STEPS = [3, 8, 12] as const;

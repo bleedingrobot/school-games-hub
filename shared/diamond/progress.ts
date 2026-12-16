@@ -6,10 +6,11 @@
 import {
   ACHIEVEMENTS, ACHIEVEMENT_NEEDS, BEDS, BOOSTS, CAVERNS, FIRST_BED, FIRST_CAVERN, GEMS, LAST_BED, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
   boostsFor, isBed, isCavern, priceLevel,
-  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
+  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type JewelMeasure, type MonsterMeasure, type RareId, type RareMeasure, type Slot,
 } from './config';
 import { bookHas, bookKinds, bookShinies, bookTotal, type MonsterBook } from './caverns';
 import { AMMONITE, LILY_WHITE, findKinds, isFind, museumBones, museumHalf, museumSkeletons, type FindBook, type Museum } from './fossils';
+import { HEART_CROWN, addToPouch, jewelKinds, jewelPerkCoins, jewelSparkled, type JewelCase, type PolishRound, type Pouch } from './jeweller';
 import { EXTRA_TURN_POINTS, turnsToday } from '../unlimited';
 import type { LevelResult } from './engine';
 import { WORKSHOP_ITEMS } from './workshopItems';
@@ -60,7 +61,11 @@ export interface Player {
    * James took the Fablet Rose from pupils who pressed Leave over and over to reroll it; `resets` is how many times.
    */
   note?: { kind: 'roseRemoved'; resets: number };
+  /** The Jeweller's Bench's open Polish! round (its questions stay on the server: jeweller.ts `publicPlayer`). */
+  polish?: PolishRound;
   // ---- Kept for good ----
+  /** The Jewel Case piece Nugget wears (one at a time; missing: none). Kept through New Season. */
+  jewelWorn?: string;
   /** Workshop upgrades bought or earned. */
   owned: string[];
   /** The upgrade worn in each slot. */
@@ -88,6 +93,12 @@ export interface Player {
     finds?: FindBook;
     /** Goes dug in each bed (index 0 is bed 1), kept for good: the book's "you'd expect about" line. */
     bedGoes?: number[];
+    /** The Gem Pouch (Jeweller's Bench): gems banked from 17 Dec 2026 on, less those made into jewellery. Kept for good. */
+    pouch?: Pouch;
+    /** The Jewel Case: pieces made at the Jeweller's Bench, with their best Polish! sparkles. Kept for good. */
+    jewels?: JewelCase;
+    /** The Star Chart (the Asteroid Mine expansion): each kind's count and first date. Kept for good. */
+    space?: Record<string, { count: number; first: string }>;
   };
 }
 
@@ -202,11 +213,14 @@ export function takeBoosts(p: Player, level: number, ids: readonly BoostId[]): {
 }
 
 /** Achievement measures (counts_fn in Stage 4). */
-export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | 'diamond_gems' | 'diamond_level', number> {
+export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | JewelMeasure | 'diamond_gems' | 'diamond_level', number> {
   const rare = p.lifetime.rare ?? {};
   const book = p.lifetime.monsters ?? {};
   const museum = p.lifetime.fossils ?? {};
   return {
+    diamond_jewel_kinds: jewelKinds(p.lifetime.jewels),
+    diamond_jewel_sparkle: jewelSparkled(p.lifetime.jewels),
+    diamond_jewel_crown: p.lifetime.jewels?.[HEART_CROWN] ? 1 : 0,
     diamond_fossil_bones: museumBones(museum),
     diamond_fossil_skeletons: museumSkeletons(museum),
     diamond_fossil_half: museumHalf(museum) ? 1 : 0,
@@ -262,6 +276,8 @@ export interface Applied {
   newBones: string[];
   /** Rare Bone Book finds dug up for the very first time (new pages). */
   newFinds: string[];
+  /** Coins from the worn 3-sparkle jewel (already in `coins`; jeweller.ts `jewelPerkCoins`). */
+  perk: number;
 }
 
 /**
@@ -370,7 +386,9 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
     points += POINTS.firstPass;
   }
   // Full coins only for passing a new level; replays and tries that fall short keep a share (so falling short on purpose isn't a coin farm).
-  const coins = newLevel ? r.coins : Math.floor(r.coins * REPLAY_COIN_SHARE);
+  // The worn jewel's perk: a share of the gem coins kept, added on top (the replay's own result never changes).
+  const perk = jewelPerkCoins(before, newLevel ? r.banked : Math.floor(r.banked * REPLAY_COIN_SHARE));
+  const coins = (newLevel ? r.coins : Math.floor(r.coins * REPLAY_COIN_SHARE)) + perk;
   p.coins += coins;
   // Stars count only on levels passed (a level beyond the deepest that didn't count earns none).
   if (!cave && !bed && r.level <= p.deepest && r.stars > p.stars[r.level - 1]) {
@@ -396,6 +414,8 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
     if (!page) newRare.push(g.id);
     p.lifetime.rare![g.id] = { count: (page?.count ?? 0) + n, first: page?.first ?? today };
   }
+  // Every gem brought up also drops one into the Gem Pouch (Jeweller's Bench), rare gems and the Heart Diamond too.
+  if (Object.values(r.caught).some((n) => (n ?? 0) > 0)) p.lifetime.pouch = addToPouch(before.lifetime.pouch, r.caught);
   p.lifetime.grips += r.held;
   p.lifetime.plays++;
   p.lifetime.bestLevel = Math.max(p.lifetime.bestLevel, p.deepest);
@@ -404,7 +424,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   const earned = newlyEarned(p);
   p.owned.push(...earned);
   // Extra new levels give everything but hub points.
-  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds };
+  return { player: p, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds, perk };
 }
 
 /**
@@ -414,12 +434,14 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
 export function newSeason(p: Player): Player {
   const fresh = newPlayer();
   return {
-    ...fresh, owned: [...p.owned], worn: { ...p.worn },
+    ...fresh, owned: [...p.owned], worn: { ...p.worn }, ...(p.jewelWorn ? { jewelWorn: p.jewelWorn } : {}),
     lifetime: {
       ...p.lifetime, kinds: [...p.lifetime.kinds], rare: { ...(p.lifetime.rare ?? {}) }, monsters: { ...(p.lifetime.monsters ?? {}) },
       ...(p.lifetime.fossils ? { fossils: { ...p.lifetime.fossils } } : {}),
       ...(p.lifetime.finds ? { finds: { ...p.lifetime.finds } } : {}),
       ...(p.lifetime.bedGoes ? { bedGoes: [...p.lifetime.bedGoes] } : {}),
+      ...(p.lifetime.pouch ? { pouch: { ...p.lifetime.pouch } } : {}),
+      ...(p.lifetime.jewels ? { jewels: { ...p.lifetime.jewels } } : {}),
     },
   };
 }
