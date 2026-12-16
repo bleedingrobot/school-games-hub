@@ -166,3 +166,16 @@ Check each pick before it goes in: if it looks like a real character or copies a
 2. Worlds 4 to 10.
 3. Trails and the potion (small, quick wins any evening).
 4. Map and Hangar.
+
+## 6. New pictures: World 2, Expansion 2, bosses, hats and stickers (158)
+
+All are in `scripts/toonflap-art.py` (same graph, fixed seeds; styles described in plain words, no show or studio names).
+
+| Group | Pictures | Notes |
+|---|---|---|
+| Worlds 12 to 27 | `w<n>-back`, `-mid`, `-wall` (48) | 12 to 21 World 2 looks (rubber-hose black and white, newspaper comic strip, pastel noodle candy, autumn dusk, pop art, curly storybook, watercolour, 8-bit pixel, toy bricks, flat action cartoon); 22 Matariki Sky (winter night sky, hills, nine-star cluster, no carvings, patterns or people); 23 Easter Egg Sky; 24 to 27 boss skies (stormy over a cheerful town, neon robot night, inky comic sky, sunset full of hot-air balloons) |
+| New flyers (glide, up, dizzy) | tin-copter, paper-kite, gummy-balloon, lantern-owl, hero-pigeon, unicycle-bird, leaf-glider, pixel-dragon, brick-biplane, super-toaster, silver-screen, night-ruru, star-kite, bunny-copter, egg-pod, little-grumble, robo-crow, inky, baron-balloon (57) | silver-screen is a plain-style fantail like rainbow |
+| New trails | film-strip, ink-splats, pow-stars, pixel-blocks, sprinkles, star-dust, jelly-beans, thunder-bolts (8) | |
+| New extras | spring, portal, key, firefly, storm-cloud, brick, star-pickup, egg-pickup, throw-grumble, throw-crow, throw-ink, throw-baron (12) | |
+| Bosses | `boss-<grumble\|crow\|ink\|baron>-<idle\|hurt\|defeated>` (12) | Facing left, one seed per boss; hurt is squashed and dizzy, defeated is flopped with a white flag. Tidied to `art/bosses/` at 256 px |
+| Hats and stickers | `hat-<id>` (10), `sticker-<id>` (11) | Plain style icons; tidied to `art/hats/` and `art/stickers/` at 128 px |
