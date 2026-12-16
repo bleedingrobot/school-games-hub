@@ -2,7 +2,7 @@
 
 *Drafted 17 Dec 2026 (NZ) after James asked for more Diamond Drop. Offered on a question card with Burrow Boss, Jeweller's Bench and Dig Pet; Asteroid Mine was the recommendation. It's the fourth part of Diamond Drop, after the Levels, [Monster Dig](DIAMOND-MONSTERS-PLAN.md) and [Fossil Dig](DIAMOND-FOSSILS-PLAN.md). Built on [DIAMOND-RULES.md](DIAMOND-RULES.md). Sunken Treasure ([DIAMOND-TREASURE-PLAN.md](DIAMOND-TREASURE-PLAN.md)) is NOT built (James, 4 Dec 2026), so Asteroid Mine takes levels 31-40.*
 
-**Status: waiting on James's pick.** *(rec)* marks a recommended choice James hasn't confirmed.
+**Status: James OK'd 17 Dec 2026 NZ ("Do all these options"); being built.** *(rec)* marks a recommended choice James hasn't confirmed.
 
 ## The short version
 
@@ -88,4 +88,4 @@ Finds pay coins by tier (5, 10, 20, 40). Duplicates pay coins too. The Star Char
 
 ## Open questions for James
 
-1. Which expansion (card in the thread, 17 Dec 2026).
+1. ~~Which expansion~~ All four, James 17 Dec 2026.
