@@ -122,6 +122,10 @@ export interface MoveReply {
   probe?: Outcome['probe'];
   /** A planet freed from the Hive (B.3). */
   freed?: number;
+  /** B.4: a Rift planet reached, a Glim joining, a convoy brought home. */
+  rift?: Outcome['rift'];
+  glim?: true;
+  convoy?: Outcome['convoy'];
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */

@@ -48,6 +48,20 @@ export function AlienPanel({ alien, busy, hive, onAnswer, onFlee, onPick }: { al
       </section>
     );
   }
+  if (alien.alien === 'convoy') {
+    return (
+      <section className="st-panel st-panel--small st-alien" aria-labelledby="st-alien-h">
+        <h2 id="st-alien-h" className="st-h">Drones attack the convoy! 🚢👾</h2>
+        <p className="st-sub">Zap every drone to bring the refugees home. Each right answer zaps one; each wrong one, a refugee ship is lost.</p>
+        <p className="st-alien__meter">Ships: {'🚢'.repeat(alien.ships)}</p>
+        <p className="st-alien__drones" aria-label={`${alien.left} of ${alien.total} drones left`}>{'👾'.repeat(alien.left)}{'💥'.repeat(alien.total - alien.left)}</p>
+        <div className="st-actions">
+          <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAnswer} data-key="yes">Zap a drone!</button>
+          <button type="button" className="st-btn" disabled={busy} onClick={onFlee} data-key="no">Scatter (the convoy is lost)</button>
+        </div>
+      </section>
+    );
+  }
   if (alien.alien === 'hive') {
     const art = invasionArt('hive');
     const broken = hive?.panels ?? 0;

@@ -90,6 +90,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           {(['drones', 'abductor', 'mothership', 'mimic'] as const).map((k) => (
             <button key={k} type="button" onClick={() => { trial.tools.invasion(5); trial.tools.alien(k); h.reload(); }}>Alien: {k}</button>
           ))}
+          <button type="button" onClick={() => { trial.tools.invasion(5); trial.tools.rift(); h.reload(); }} title="At the rift gate with credits and a translator: go through to the Rift (Trade screen)">The Rift</button>
           <button type="button" onClick={() => { trial.tools.giftFromClassmate(); h.reload(); }} title="A pretend classmate sends you a cargo gift (Trade screen)">A classmate sends a gift</button>
           <button type="button" onClick={() => void classmates(h.reload)} title="Six classmates with systems join the Gallery; some give you stickers">Pretend classmates (Gallery)</button>
           <TourButton />

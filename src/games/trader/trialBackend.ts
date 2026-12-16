@@ -17,6 +17,7 @@ import { busyLunchtime } from '../../../shared/trader/sim';
 import { PICTURE_GAP_MINUTES, type StickerId } from '../../../shared/trader/gallery';
 import { PRETEND_CLASSMATES, type PretendClassmate } from './trialClassmates';
 import { meetAlien } from '../../../shared/trader/aliens';
+import { riftGate } from '../../../shared/trader/invasion';
 import type { SystemDesign } from '../../../shared/trader/system';
 import { makeHandler, type ClassSettings, type GalleryRow, type Saved, type SaveArgs, type SeasonSystem, type Services, type StoredDay } from '../../../supabase/functions/trader/handler';
 import type { Transport } from '../../data/trader';
@@ -72,6 +73,8 @@ export interface Trial {
     invasion(step: number): void;
     /** An alien waits on the planet (B.2): drones, abductor, mothership or mimic. Needs the invasion arrived. */
     alien(kind: 'drones' | 'abductor' | 'mothership' | 'mimic'): void;
+    /** B.4: fly the ship to the rift gate with credits, fuel and a Universal translator. Needs the invasion arrived. */
+    rift(): void;
     /** A pretend classmate sends the pupil a cargo gift (A.9). */
     giftFromClassmate(): void;
     /** Pretend a New Season has started: a built system waits for the keep-or-fresh choice, and the game is cleared. Reload after. */
@@ -267,6 +270,12 @@ const trialMateId = (i: number): string => `00000000-0000-4000-8000-${String(i +
         const cargo = g.t.cargo.some((q) => q > 0) ? g.t.cargo : g.t.cargo.map((_, i) => (i === 0 ? 3 : 0));
         if (cargo !== g.t.cargo) g.t.cargo = cargo;
         g.pending = meetAlien(kind, `preview:${Date.now()}`, cargo);
+      }),
+      rift: () => edit((g) => {
+        g.pending = null;
+        const galaxy = makeGalaxy(seed);
+        g.t = { ...g.t, location: riftGate(galaxy), market: marketFor(galaxy, riftGate(galaxy), g.t.day), credits: Math.max(g.t.credits, 20000), fuel: Math.max(g.t.fuel, 40), jumpsLeft: Math.max(g.t.jumpsLeft, 10) };
+        if (g.invasion) g.invasion = { ...g.invasion, translator: true, alienCargo: [3, 1, 0] };
       }),
       giftFromClassmate: () => {
         const n = data.gifts.length;

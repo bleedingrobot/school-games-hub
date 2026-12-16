@@ -45,6 +45,10 @@ export const FEATS = {
   motherships: 'Hive motherships driven off',
   freed: 'Planets freed from the Hive (most at once)',
   grids: 'Defence grids built (most at once)',
+  rift_planets: 'Rift planets visited (of 8)',
+  glim: 'A Glim joined the crew (1)',
+  convoys: 'Refugee convoys brought home',
+  alien_goods_sold: 'Alien goods sold in the galaxy',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

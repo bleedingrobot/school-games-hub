@@ -12,7 +12,8 @@ import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_M
 import { bump, featOf, setMax, type Feats } from './feats';
 import { GIFT_MAX, GIFTS_KEPT, isPlayerId, type GiftOut } from './gifts';
 import { ABDUCT_KEEP, ABDUCT_PULL, ABDUCT_TAKE, DRONE_BOUNTY, DRONE_HIT, DRONE_TRIES, FLEE_HIT, MIMIC_REWARD, MIMIC_STEALS, MOTHERSHIP_BOUNTY, MOTHERSHIP_HIT, POD_SAVED_CREDITS, PROBE_JUMPS, alienMeet, meetAlien, type AlienKind, type AlienPending } from './aliens';
-import { DECODE_STEPS, FREED_THANKS, GRID_PRICE, HIVE_DRONES, HIVE_PANELS, PANEL_BOUNTY, SCIENTIST, addNews, arrived, isOccupied, retake, warMarket, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
+import { ALIEN_BOUNTIES, ALIEN_GOODS, ALIEN_HOLD, CONVOY_DRONES_EACH, CONVOY_PAY, GLIM_DELIVERIES, RIFT_FUEL, RIFT_PLANETS, TRANSLATOR_PRICE, alienSellPrice, convoySize, riftPrices } from './rift';
+import { DECODE_STEPS, FREED_THANKS, inRift, riftGate, GRID_PRICE, HIVE_DRONES, HIVE_PANELS, PANEL_BOUNTY, SCIENTIST, addNews, arrived, isOccupied, retake, warMarket, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
 import { FLARE_SHIELD_PCT, NOVA_GOODS, SIEGE_CRATE_CREDITS, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { isBanned } from './market';
 import { pickRelic, type RelicId } from './relics';
@@ -232,6 +233,16 @@ export type Action =
   | { type: 'alien'; ask?: Ask; flee?: boolean; pick?: number }
   /** Zap the Watcher probe following the ship (B.2): a right answer destroys it. */
   | { type: 'probe'; ask?: Ask }
+  /** B.4, the Rift: go through it (from the gate), hop between its planets, or (to -1) fly back to the gate. */
+  | { type: 'rift'; to: number }
+  /** Buy (qty > 0, at a Glim market in the Rift) or sell (qty < 0, at a galaxy planet) alien goods. */
+  | { type: 'alienGoods'; good: number; qty: number }
+  /** Give one alien good to the Glim Elder at Glimmerholm. */
+  | { type: 'glimGift'; good: number }
+  /** At the Resistance base: buy the Universal translator, claim an alien bounty, take a refugee convoy job. */
+  | { type: 'translator' }
+  | { type: 'alienBounty'; id: string }
+  | { type: 'convoy' }
   /** Build a defence grid on the freed planet the ship is at (B.3). */
   | { type: 'grid' }
   | { type: 'sellPearl' }
@@ -270,6 +281,10 @@ export interface Outcome {
   invasion?: { signal?: true; fragment?: number; arrival?: true };
   /** An alien met or fought (B.2). */
   alien?: { kind: AlienKind | 'probe'; right?: boolean; left?: number; over?: boolean; won?: boolean; credits?: number; lost?: { good: number; qty: number }; caught?: boolean };
+  /** B.4: a Rift planet reached, a Glim joining the crew, a convoy brought home (ships safe, credits). */
+  rift?: { planet: number };
+  glim?: true;
+  convoy?: { ships: number; credits: number };
   /** A planet freed from the Hive (B.3). */
   freed?: number;
   /** The Watcher probe zapped (or missed). */
@@ -436,8 +451,12 @@ function recordPushes(g: Game, plan: readonly number[], market: MarketPush[]): v
   }
 }
 
+/** What can be done while the ship is in the Rift (B.4): Rift moves, aliens, and looking after the ship and crew. */
+const RIFT_MOVES: ReadonlySet<Action['type']> = new Set(['rift', 'alienGoods', 'glimGift', 'translator', 'alienBounty', 'convoy', 'alien', 'probe', 'refuel', 'repair', 'hire', 'fire', 'pet', 'paint', 'forge', 'captain']);
+
 function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: Settings, mark: Mark, out: Outcome, market: MarketPush[], pushes?: Pushes): void {
   const t = g.t;
+  if (inRift(g.invasion) && !RIFT_MOVES.has(action.type)) refuse('You are in the Rift. Fly back through it first.');
   switch (action.type) {
     case 'trade': {
       const plan = action.plan;
@@ -621,6 +640,30 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         }
         return;
       }
+      if (a.alien === 'convoy') {
+        // Each right answer zaps a drone; each wrong one, a refugee ship is lost. All drones zapped: the rest are safe.
+        const left = right ? a.left - 1 : a.left;
+        const ships = right ? a.ships : a.ships - 1;
+        const tries = a.tries + 1;
+        const done = left <= 0 || ships <= 0 || tries >= DRONE_TRIES;
+        if (!done) {
+          g.pending = { ...a, left, ships, tries };
+          out.alien = { kind: 'convoy', right, left };
+          return;
+        }
+        g.pending = null;
+        const safe = left <= 0 ? ships : Math.max(0, Math.min(ships, Math.floor(ships / 2)));
+        const credits = safe * CONVOY_PAY;
+        g.t = { ...g.t, credits: g.t.credits + credits };
+        bump(g, 'drones_zapped', a.total - left);
+        if (safe > 0) {
+          bump(g, 'convoys');
+          invasionNews(g, `${safe} refugee ${safe === 1 ? 'ship' : 'ships'} reached safety, thanks to a brave captain.`);
+        }
+        out.alien = { kind: 'convoy', right, left, over: true, won: safe > 0, credits };
+        out.convoy = { ships: safe, credits };
+        return;
+      }
       // Drones and the mothership's swarm: each right answer zaps one; a wrong one and they sting the hull.
       const big = a.alien === 'mothership';
       const left = right ? a.left - 1 : a.left;
@@ -661,6 +704,107 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         g.pending = { ...a, left, tries };
         out.alien = { kind: a.alien, right, left };
       }
+      return;
+    }
+    case 'rift': {
+      const inv = g.invasion;
+      if (!inv || !arrived(inv)) return refuse('There is no rift.');
+      const to = int(action.to, -1, RIFT_PLANETS.length - 1);
+      if (inv.rift === undefined && t.location !== riftGate(galaxy)) return refuse(`The rift opens at ${galaxy.planets[riftGate(galaxy)].name}.`);
+      if (to === -1 && inv.rift === undefined) return refuse('You are not in the Rift.');
+      if (to === inv.rift) return refuse('You are already there.');
+      const fuel = RIFT_FUEL + (to >= 0 ? RIFT_PLANETS[to].gravity ?? 0 : 0);
+      if (t.fuel < fuel) return refuse(`That hop needs ${fuel} fuel.`);
+      const extra = settings.unlimited === true && t.jumpsLeft < 1;
+      if (t.jumpsLeft < 1 && !extra) return refuse('No jumps left today.');
+      g.t = { ...t, fuel: t.fuel - fuel, jumpsLeft: Math.max(0, t.jumpsLeft - 1), jumpNo: t.jumpNo + 1 };
+      if (to === -1) {
+        const { rift: _r, ...home } = inv;
+        g.invasion = home;
+        return;
+      }
+      const seen = [...new Set([...(inv.riftSeen ?? []), to])].sort((a, b) => a - b);
+      g.invasion = { ...inv, rift: to, riftSeen: seen };
+      setMax(g, 'rift_planets', seen.length);
+      out.rift = { planet: to };
+      if (RIFT_PLANETS[to].hive) {
+        g.pending = meetAlien('drones', `${seed}:${t.day}:${g.t.jumpNo}:rift`, g.t.cargo);
+        out.alien = { kind: 'drones' };
+      }
+      return;
+    }
+    case 'alienGoods': {
+      const inv = g.invasion;
+      if (!inv || !arrived(inv)) return refuse('There are no alien goods yet.');
+      const good = int(action.good, 0, ALIEN_GOODS.length - 1);
+      const qty = int(action.qty, -ALIEN_HOLD, ALIEN_HOLD);
+      const crate = [...(inv.alienCargo ?? ALIEN_GOODS.map(() => 0))];
+      if (qty > 0) {
+        const here = inv.rift !== undefined ? RIFT_PLANETS[inv.rift] : null;
+        if (here?.sells === undefined) return refuse('Alien goods are sold at Glim markets in the Rift.');
+        if (!inv.translator) return refuse('You need a Universal translator to trade with the Glim.');
+        if (crate.reduce((a, b) => a + b, 0) + qty > ALIEN_HOLD) return refuse(`Your alien crate holds ${ALIEN_HOLD}.`);
+        const cost = riftPrices(inv.rift!, t.jumpNo)[good] * qty;
+        if (cost > t.credits) return refuse('Not enough credits.');
+        crate[good] += qty;
+        g.t = { ...t, credits: t.credits - cost };
+      } else if (qty < 0) {
+        if (inv.rift !== undefined) return refuse('Sell alien goods back in the galaxy, where they are rare.');
+        if (isOccupied(galaxy, inv, t.location)) return refuse('The Hive holds this planet.');
+        if (crate[good] < -qty) return refuse('You don\'t have that many.');
+        crate[good] += qty;
+        const earned = alienSellPrice(good, galaxy.planets[t.location].tech, !!inv.glim) * -qty;
+        g.t = { ...t, credits: t.credits + earned };
+        bump(g, 'alien_goods_sold', -qty);
+      } else return refuse('That could not be read.');
+      g.invasion = { ...inv, alienCargo: crate };
+      return;
+    }
+    case 'glimGift': {
+      const inv = g.invasion;
+      if (!inv || inv.rift === undefined || !RIFT_PLANETS[inv.rift].glimHome) return refuse('The Glim Elder lives at Glimmerholm.');
+      if (!inv.translator) return refuse('You need a Universal translator to talk to the Glim.');
+      if (inv.glim) return refuse('A Glim is already flying with you.');
+      const good = int(action.good, 0, ALIEN_GOODS.length - 1);
+      const crate = [...(inv.alienCargo ?? ALIEN_GOODS.map(() => 0))];
+      if (crate[good] < 1) return refuse('You have none of that to give.');
+      crate[good] -= 1;
+      const help = (inv.glimHelp ?? 0) + 1;
+      let next: Invasion = { ...inv, alienCargo: crate, glimHelp: help };
+      if (help >= GLIM_DELIVERIES) {
+        next = addNews({ ...next, glim: true }, t.day, 'A Glim called Pibbli has joined your crew! Alien goods now sell for more.');
+        setMax(g, 'glim', 1);
+        out.glim = true;
+      }
+      g.invasion = next;
+      return;
+    }
+    case 'translator': {
+      const inv = g.invasion;
+      if (!inv || inv.rift === undefined || !RIFT_PLANETS[inv.rift].base) return refuse('The translator is sold at the Resistance base.');
+      if (inv.translator) return refuse('You have one.');
+      if (t.credits < TRANSLATOR_PRICE) return refuse('Not enough credits.');
+      g.t = { ...t, credits: t.credits - TRANSLATOR_PRICE };
+      g.invasion = { ...inv, translator: true };
+      return;
+    }
+    case 'alienBounty': {
+      const inv = g.invasion;
+      if (!inv || inv.rift === undefined || !RIFT_PLANETS[inv.rift].base) return refuse('Alien bounties are paid at the Resistance base.');
+      const b = ALIEN_BOUNTIES.find((x) => x.id === action.id);
+      if (!b || (inv.claimed ?? []).includes(b.id)) return refuse('That bounty could not be found.');
+      if (featOf(g, 'drones_zapped') < b.drones) return refuse(`Zap ${b.drones} drones first.`);
+      g.t = { ...t, credits: t.credits + b.reward };
+      g.invasion = { ...inv, claimed: [...(inv.claimed ?? []), b.id] };
+      return;
+    }
+    case 'convoy': {
+      const inv = g.invasion;
+      if (!inv || inv.rift === undefined || !RIFT_PLANETS[inv.rift].base) return refuse('Convoy jobs are at the Resistance base.');
+      if (inv.convoy) return refuse('You are already escorting a convoy.');
+      const choices = galaxy.planets.filter((p) => p.id !== riftGate(galaxy) && !isOccupied(galaxy, inv, p.id));
+      const to = choices[Math.floor(seededRandom(`trader-convoy-to:${seed}:${t.day}:${t.jumpNo}`)() * choices.length)].id;
+      g.invasion = addNews({ ...inv, convoy: { ships: convoySize(seed, t.day), to } }, t.day, `A refugee convoy is following you to ${galaxy.planets[to].name}. Keep them safe!`);
       return;
     }
     case 'grid': {
@@ -1081,6 +1225,15 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
             return;
           }
           g.invasion = { ...inv, probe: { jumps } };
+        }
+        // A refugee convoy reaching its planet (B.4): drones attack it as it lands.
+        const convoy = g.invasion!.convoy;
+        if (convoy && convoy.to === g.t.location) {
+          const { convoy: _c, ...rest } = g.invasion!;
+          g.invasion = rest;
+          g.pending = { kind: 'alien', alien: 'convoy', left: convoy.ships * CONVOY_DRONES_EACH, total: convoy.ships * CONVOY_DRONES_EACH, ships: convoy.ships, tries: 0 };
+          out.alien = { kind: 'convoy' };
+          return;
         }
         // An occupied planet (B.3): its market is shut and the swarm guarding a shield panel attacks. Near the front, war prices.
         g.t = { ...g.t, market: warMarket(galaxy, g.invasion, g.t.location, g.t.market) };

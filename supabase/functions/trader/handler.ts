@@ -236,7 +236,22 @@ export function parseActions(raw: unknown): Action[] | null {
         break;
       }
       case 'grid':
-        out.push({ type: 'grid' });
+      case 'translator':
+      case 'convoy':
+        out.push({ type: a.type });
+        break;
+      case 'rift':
+        out.push({ type: 'rift', to: a.to as number });
+        break;
+      case 'alienGoods':
+        out.push({ type: 'alienGoods', good: a.good as number, qty: a.qty as number });
+        break;
+      case 'glimGift':
+        out.push({ type: 'glimGift', good: a.good as number });
+        break;
+      case 'alienBounty':
+        if (typeof a.id !== 'string' || a.id.length > 20) return null;
+        out.push({ type: 'alienBounty', id: a.id });
         break;
       case 'probe': {
         const ask = parseAsk(a.ask);
