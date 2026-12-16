@@ -234,6 +234,17 @@ export function parseActions(raw: unknown): Action[] | null {
       case 'wormhole':
         out.push({ type: 'wormhole' });
         break;
+      case 'cloak':
+        out.push({ type: 'cloak' });
+        break;
+      case 'wreck':
+      case 'mine': {
+        const ask = parseAsk(a.ask);
+        if (ask === 'bad') return null;
+        if (a.type === 'wreck') out.push({ type: 'wreck', ...(a.room !== undefined ? { room: a.room as number } : {}), ...(ask ? { ask } : {}), ...(a.leave === true ? { leave: true } : {}) });
+        else out.push({ type: 'mine', ...(ask ? { ask } : {}), ...(a.start === true ? { start: true } : {}), ...(a.stop === true ? { stop: true } : {}) });
+        break;
+      }
       case 'coveTrade':
         if (!Array.isArray(a.plan)) return null;
         out.push({ type: 'coveTrade', plan: a.plan as number[] });

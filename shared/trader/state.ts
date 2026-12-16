@@ -24,7 +24,7 @@ import {
   SHIP_NAME_PRICE,
   STRIPES,
   SPECIALS,
-  SPECIAL_MIN_TECH,
+  specialTech,
   type SpecialId,
   START_CREDITS,
   TANKS,
@@ -111,6 +111,8 @@ export interface Trader {
   cutlass?: true;
   /** Kraken pearls kept (A.4). Sell one at any planet for KRAKEN_PEARL. Missing: none. */
   pearls?: number;
+  /** The day the Cloaking device was last used (A.6): once a day. Missing: never. */
+  cloakDay?: number;
 }
 
 export type Result<T> = { ok: true; state: T; info?: number } | { ok: false; reason: string };
@@ -462,7 +464,7 @@ export function buyTank(galaxy: Galaxy, t: Trader): Result<Trader> {
 export function buySpecial(galaxy: Galaxy, t: Trader, id: string): Result<Trader> {
   const rule = SPECIALS.find((s) => s.id === id);
   if (!rule) return no('That could not be read.');
-  if (!hasShipyard(galaxy, t) || galaxy.planets[t.location].tech < SPECIAL_MIN_TECH) return no('This planet does not sell that.');
+  if (!hasShipyard(galaxy, t) || galaxy.planets[t.location].tech < specialTech(rule.id)) return no('This planet does not sell that.');
   if ((t.specials ?? []).includes(rule.id)) return no('You already have one.');
   if (rule.price > t.credits) return no('You cannot afford that.');
   const next = clone(t);

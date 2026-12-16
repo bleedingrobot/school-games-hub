@@ -9,6 +9,8 @@ import { CUTLASS_REWARD, KRAKEN_PEARL, KRAKEN_TENTACLES, cutlassPlanet, krakenPl
 import { laserPower } from './fight';
 import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, wormholes } from './frontier';
 import { GOODS } from './config';
+import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
+import { buySpecial } from './state';
 import { CREW_BAR_TECH, CREW_JOBS, crewOffers, petForRank, rankOf } from './crew';
 import { bankSize } from './flight';
 import { repair } from './state';
@@ -154,6 +156,30 @@ describe('the server applying moves', () => {
     const traded = ok(applyBatch(galaxy, 'c', pirate, [{ type: 'coveTrade', plan }], DEFAULT_SETTINGS, noMark)).game;
     expect([traded.t.cargo[0], traded.cove?.bought[0], traded.feats?.cove_trades, traded.t.market]).toEqual([5, 5, 1, pirate.t.market]);
     expect(applyBatch(galaxy, 'c', traded, [{ type: 'coveTrade', plan: GOODS.map((_, i) => (i === 0 ? 16 : 0)) }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+
+    // Salvage (A.6). A wreck: up to three rooms, each one question; a right answer finds the loot, and it's over after three.
+    let wg: Game = { ...g0, pending: { kind: 'wreck', searched: [] } };
+    for (let room = 0; room < WRECK_PICKS; room++) wg = ok(applyBatch(galaxy, 'wr', wg, [{ type: 'wreck', room }], { ...DEFAULT_SETTINGS, maths: false }, noMark)).game;
+    expect([wg.pending, wg.feats?.wrecks_searched, wg.t.credits > g0.t.credits || wg.t.cargo.some((q) => q > 0) || (wg.relics ?? []).length > 0]).toEqual([null, 3, true]);
+    expect(applyBatch(galaxy, 'wr', { ...g0, pending: { kind: 'wreck', searched: [1] } }, [{ type: 'wreck', room: 1 }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    // Mining: once a day at a mining planet; right answers drill to a Star diamond, a wrong one jams it.
+    const mineAt = galaxy.planets.find((p) => canMine(galaxy, p.id))!;
+    let mg: Game = { ...g0, t: { ...g0.t, location: mineAt.id } };
+    mg = ok(applyBatch(galaxy, 'm', mg, [{ type: 'mine', start: true }], DEFAULT_SETTINGS, noMark)).game;
+    for (let i = 0; i < MINE_DEPTH; i++) mg = ok(applyBatch(galaxy, 'm', mg, [{ type: 'mine' }], { ...DEFAULT_SETTINGS, maths: false }, noMark)).game;
+    expect([mg.pending, mg.relics, mg.feats?.mined, mg.feats?.relics, mg.t.cargo[3] - g0.t.cargo[3]]).toEqual([null, ['star-diamond'], MINE_DEPTH, 1, 4]);
+    expect(applyBatch(galaxy, 'm', mg, [{ type: 'mine', start: true }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    const jam = ok(applyBatch(galaxy, 'm', { ...g0, pending: { kind: 'mine', depth: 1 } }, [{ type: 'mine', ask: { slot: 0, value: 1, ms: 900 } }], DEFAULT_SETTINGS, marker(false))).game;
+    expect(jam.pending).toBeNull();
+    // Cloaking device: slips past a pirate once a day.
+    const yard7 = galaxy.planets.find((p) => p.tech >= 7)!;
+    const cloaked = ok({ ok: true, ...{ game: g0, answers: [] } } as Reply).game;
+    const withCloak = buySpecial(galaxy, { ...cloaked.t, location: yard7.id, credits: 5000 }, 'cloak');
+    expect(withCloak.ok).toBe(true);
+    const hunted: Game = { ...g0, t: (withCloak as { state: typeof g0.t }).state, pending: { kind: 'fight', tier: 0, fight: startFight(g0.t, 0, 'cl') } };
+    const slipped = ok(applyBatch(galaxy, 'cl', hunted, [{ type: 'cloak' }], DEFAULT_SETTINGS, noMark)).game;
+    expect([slipped.pending, slipped.feats?.cloaks]).toEqual([null, 1]);
+    expect(applyBatch(galaxy, 'cl', { ...slipped, pending: hunted.pending }, [{ type: 'cloak' }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
   });
 });
 

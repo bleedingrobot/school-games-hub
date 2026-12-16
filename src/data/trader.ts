@@ -15,7 +15,7 @@ import type { PublicQuestion } from '../../shared/maths/serverQuestions';
 import type { Encounter } from '../../shared/trader/encounter';
 import type { NewsItem } from '../../shared/trader/news';
 import type { Fight } from '../../shared/trader/fight';
-import type { Action, Ask, FightExtra, FightMove, Game, Marked } from '../../shared/trader/server';
+import type { Action, Ask, FightExtra, FightMove, Game, Marked, Outcome } from '../../shared/trader/server';
 import type { GalleryEntry, StickerId } from '../../shared/trader/gallery';
 import type { SystemDesign } from '../../shared/trader/system';
 
@@ -108,6 +108,10 @@ export interface MoveReply {
   patrol?: { escaped: boolean };
   /** The Space Kraken (A.4). */
   kraken?: { right?: boolean; left?: number; won?: boolean; over?: boolean };
+  /** A.6: a wreck room searched, a drill, a relic found. */
+  wreck?: Outcome['wreck'];
+  mine?: Outcome['mine'];
+  relic?: string;
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */

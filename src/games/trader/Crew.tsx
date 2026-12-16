@@ -5,7 +5,8 @@
 import { CREW_BAR_TECH, CREW_JOBS, CREW_MAX, CREW_NAMES, PETS, RANKS, crewOffers, crewWages, rankOf, toNextRank, type CrewMember } from '../../../shared/trader/crew';
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import type { Action, Game } from '../../../shared/trader/server';
-import { crewArt, pearlArt, petArt, rankArt } from './art/paint';
+import { crewArt, pearlArt, petArt, rankArt, relicArt } from './art/paint';
+import { RELICS } from '../../../shared/trader/relics';
 import { KRAKEN_PEARL } from '../../../shared/trader/bosses';
 
 const cr = (n: number): string => `${n.toLocaleString('en-NZ')} cr`;
@@ -89,6 +90,25 @@ export function CrewSection({ galaxy, game, busy, onAct }: { galaxy: Galaxy; gam
         </>
       ) : (
         <p className="st-sub">Nobody else is looking for work here today.</p>
+      )}
+
+      <h3 className="st-h3">Relic shelf ({(game.relics ?? []).length} of {RELICS.length})</h3>
+      {(game.relics ?? []).length ? (
+        <ul className="st-relics">
+          {RELICS.map((r) =>
+            (game.relics ?? []).includes(r.id) ? (
+              <li key={r.id} className="st-relic" title={r.story}>
+                {relicArt(r.id) ? <img src={relicArt(r.id)} alt="" width={56} height={56} decoding="async" /> : <span className="st-relic__icon" aria-hidden="true">{r.icon}</span>}
+                <strong>{r.name}</strong>
+                <span className="st-soft">{r.story}</span>
+              </li>
+            ) : (
+              <li key={r.id} className="st-relic st-relic--empty" aria-label="Not found yet"><span className="st-relic__icon" aria-hidden="true">❔</span></li>
+            ),
+          )}
+        </ul>
+      ) : (
+        <p className="st-sub">No relics yet. Alien relics hide in wrecks, deep mines, nebulas and space junk.</p>
       )}
 
       {(t.cutlass || t.pearls) && (

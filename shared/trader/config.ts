@@ -320,7 +320,15 @@ export const SPECIALS = [
   { id: 'emp', name: 'EMP pulse', price: 250, what: "Knocks the pirate's shield down to nothing." },
   { id: 'decoy', name: 'Decoy', price: 120, what: 'Takes one whole pirate shot for you.' },
   { id: 'capacitor', name: 'Laser capacitor', price: 600, what: 'Stores 3 laser charges before a fight instead of 2. Kept, not used up.' },
+  // A.6: kept, never used up.
+  { id: 'tractor', name: 'Tractor beam', price: 900, minTech: 6, what: 'One more crate from every junk run, and grabs some of a beaten pirate\'s cargo. Kept.' },
+  { id: 'cloak', name: 'Cloaking device', price: 2500, minTech: 7, what: 'Once a day, slip past a pirate or a navy patrol unseen. Kept, recharges every day.' },
 ] as const;
+/** The tech level a special needs (A.6 gear needs more than the rest). */
+export const specialTech = (id: string): number => {
+  const rule = SPECIALS.find((s) => s.id === id);
+  return rule && 'minTech' in rule ? rule.minTech : SPECIAL_MIN_TECH;
+};
 export type SpecialId = (typeof SPECIALS)[number]['id'];
 export const SPECIAL_MIN_TECH = 5;
 
