@@ -31,7 +31,7 @@ import {
 } from '../engine';
 import { WORLD_MAPS } from '../maps';
 import { formAt, speciesOf } from '../monsterBook';
-import { expForLevel, makeMonster, maxHpOf, TUNING, type Monster } from '../rules';
+import { canGoCosmic, expForLevel, makeMonster, maxHpOf, TUNING, type Monster } from '../rules';
 import { TYPES, type TypeId } from '../types';
 import { BADGE_ORDER } from '../world/areas';
 import { ALL_BADGES, isPlanetArea, LANDED_FLAG, planetAreaOpen } from '../world/planet';
@@ -207,11 +207,13 @@ function monsterOk(m: unknown): m is Monster {
   if (species.stage > speciesOf(formAt(species.family, m.level)).stage) return false;
   if (!isInt(m.hp, 0, maxHpOf(m as unknown as Monster))) return false;
   if (m.shiny !== undefined && m.shiny !== true) return false;
-  return Object.keys(m).every((k) => ['species', 'level', 'exp', 'hp', 'shiny'].includes(k));
+  // A Cosmic form (alien world AW.9): a final-form Earth monster at level 55 or more (only reachable once landed).
+  if (m.cosmic !== undefined && (m.cosmic !== true || !canGoCosmic({ ...(m as unknown as Monster), cosmic: undefined }, TUNING.maxLevel))) return false;
+  return Object.keys(m).every((k) => ['species', 'level', 'exp', 'hp', 'shiny', 'cosmic'].includes(k));
 }
 
 /** One monster as the pool counts it: who, and how much exp. Health and order don't matter. */
-const signature = (m: Monster) => `${m.species}:${m.exp}${m.shiny ? ':s' : ''}`;
+const signature = (m: Monster) => `${m.species}:${m.exp}${m.shiny ? ':s' : ''}${m.cosmic ? ':c' : ''}`;
 const poolOf = (team: readonly Monster[], box: readonly Monster[]) => [...team, ...box].map(signature).sort();
 
 const bagOk = (bag: unknown): boolean =>
@@ -350,6 +352,8 @@ function replay(report: unknown, pool: string[], allowance: Bag, hatched: string
       if (state.phase === 'replace') return 'battle-step';
       const spec = questionFor(state, action);
       if (!spec || step.q === undefined) return 'battle-answer';
+      // A stretch power up (alien world AW.9): only on Planet Numora's regions and domes, and only a ladder question.
+      if (action.kind === 'power-up' && action.stretch !== undefined && (action.stretch !== true || state.area < 8 || step.q.topic !== 'ladder')) return 'battle-answer';
       const marked = markQuestion(step.q, state.area, state.far);
       if (!marked.ok) return marked.problem;
       const q = step.q;

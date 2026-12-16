@@ -562,7 +562,11 @@ export class AutoPack implements SkillPack {
   nextQuestion(ctx: QuestionContext = {}): Question | null {
     const progress = this.progress();
     const focusSpec = this.opts.focus && focusSkills(this.opts.focus).length ? this.opts.focus : null;
-    const pools = focusSpec ? focusPools(focusSpec, this.opts) : autoPools(progress, this.opts);
+    let pools = focusSpec ? focusPools(focusSpec, this.opts) : autoPools(progress, this.opts);
+    if (ctx.stretchOnly) {
+      if (!pools.stretch.length) return null;
+      pools = { focus: pools.stretch, review: [], stretch: [] };
+    }
     const focus = new Set(pools.focus);
     const hardTable = (key: string) => {
       const mul = parseFactKey(key);
@@ -578,7 +582,7 @@ export class AutoPack implements SkillPack {
     // A skipped skill's quick check (CHECK_QUESTIONS right and quick ticks it): on auto, a share of questions go to the first
     // skipped skill still being checked, a fact of it not asked yet.
     const folded = new Map(foldBondPairs(this.stats()).map((st) => [st.key, st]));
-    const checking = !focusSpec && !ctx.onlyFocus ? progress.skills.find((p) => p.passedOver && p.skill.inAuto !== false && checkState(activeKeys(p.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false), folded) === 'open') : undefined;
+    const checking = !focusSpec && !ctx.onlyFocus && !ctx.stretchOnly ? progress.skills.find((p) => p.passedOver && p.skill.inAuto !== false && checkState(activeKeys(p.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false), folded) === 'open') : undefined;
     const unasked = checking ? activeKeys(checking.skill, this.opts.enabledTables ?? TABLES, this.opts.division !== false).filter((k) => !(folded.get(k)?.attempts)) : [];
     const picked =
       unasked.length && this.random() < CHECK_SHARE
