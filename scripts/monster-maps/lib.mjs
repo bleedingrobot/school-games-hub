@@ -128,8 +128,8 @@ export class MapMaker {
    * A Topic Tower seen from outside: 5 wide and 5 tall, a blue roof over grey walls with windows,
    * the door in the middle of the bottom row at (x + 2, y + 4). Pass the door's warp yourself.
    */
-  towerBuilding(x, y) {
-    this.mark('tower', x, y, { w: 5, h: 5 });
+  towerBuilding(x, y, kind = 'tower') {
+    this.mark(kind, x, y, { w: 5, h: 5 });
     const rows = [[48, 49, 49, 49, 50], [60, 61, 61, 61, 62], [76, 77, 77, 77, 79], [88, 77, 77, 77, 88], [88, 88, 89, 88, 88]];
     rows.forEach((row, j) => row.forEach((n, i) => this.wall(x + i, y + j, TT(n))));
   }
@@ -280,8 +280,12 @@ export class MapMaker {
  * top room (the Tower trainer, who gives the badge). `area` makes the questions in the Tower
  * trainer's battle the area's far-half bands. Walks out onto `outside` (the map, the tile in front of the door).
  */
-export function towerRooms({ n, area, label, outside, outsideX, outsideY, guide, sprite, badge, trainerName, trainerSprite, text, win, team, hint }) {
-  const hall = new MapMaker(`tower-${n}-hall`, `${label} Tower`, 11, 9, area);
+export function towerRooms({ n, area, label, outside, outsideX, outsideY, guide, sprite, badge, trainerName, trainerSprite, text, win, team, hint, dome = false }) {
+  // A Star Dome on Planet Numora (alien world plan AW.3) is built the same way: `dome-N-hall` and `dome-N-top`.
+  const id = dome ? 'dome' : 'tower';
+  const place = dome ? 'Dome' : 'Tower';
+  const boss = dome ? 'Dome Leader' : 'Tower trainer';
+  const hall = new MapMaker(`${id}-${n}-hall`, `${label} ${place}`, 11, 9, area);
   hall.floor(TD(49));
   for (let x = 0; x < 11; x++) { hall.wall(x, 0, TD(40)); hall.wall(x, 1, TD(x === 2 || x === 8 ? 28 : 40)); hall.wall(x, 8, TD(40)); }
   for (let y = 2; y < 8; y++) { hall.wall(0, y, TD(40)); hall.wall(10, y, TD(40)); }
@@ -291,23 +295,25 @@ export function towerRooms({ n, area, label, outside, outsideX, outsideY, guide,
   hall.wall(5, 8, TT(89)); // the door
   hall.person(guide, sprite, 3, 4, 'right', hint);
   // The type wheel (shared/monsters/types.ts): each type is strong against the next one.
-  const wheel = ['Leaf', 'Water', 'Fire', 'Ice', 'Spark', 'Stone'];
+  // The alien wheel (Goo > Plasma > Crystal > Gravity > Spore > Void > Goo) runs the same way round.
+  const wheel = dome ? ['Goo', 'Plasma', 'Crystal', 'Gravity', 'Spore', 'Void'] : ['Leaf', 'Water', 'Fire', 'Ice', 'Spark', 'Stone'];
   const beats = wheel[(wheel.indexOf(label) + 5) % 6];
   const levels = team.split(',').map((s) => Number(s.split(':')[1]));
-  hall.sign('tower-sign', 7, 4, `${label} Tower. Climb the ladder to meet the Tower trainer and win the ${badge[0].toUpperCase()}${badge.slice(1)} badge!\nThe trainer has ${levels.length} ${label} monsters, levels ${Math.min(...levels)} to ${Math.max(...levels)}. ${beats} monsters are strong against ${label}, so bring one if you can!`, TT(83));
-  hall.wall(5, 2, TD(68)); hall.warp('up', 5, 2, `tower-${n}-top`, 5, 6, 'up');
+  const prize = dome ? `${label} Star badge` : `${badge[0].toUpperCase()}${badge.slice(1)} badge`;
+  hall.sign('tower-sign', 7, 4, `${label} ${place}. Climb the ladder to meet the ${boss} and win the ${prize}!\nThe ${dome ? 'leader' : 'trainer'} has ${levels.length} ${label} monsters, levels ${Math.min(...levels)} to ${Math.max(...levels)}. ${beats} monsters are strong against ${label}, so bring one if you can!`, TT(83));
+  hall.wall(5, 2, TD(68)); hall.warp('up', 5, 2, `${id}-${n}-top`, 5, 6, 'up');
   hall.warp('out', 5, 8, outside, outsideX, outsideY, 'down');
   hall.spot('inside', 5, 6, 'up');
   hall.save();
 
-  const top = new MapMaker(`tower-${n}-top`, `${label} Tower, top floor`, 11, 9, area);
+  const top = new MapMaker(`${id}-${n}-top`, `${label} ${place}, top floor`, 11, 9, area);
   top.floor(TD(49));
   for (let x = 0; x < 11; x++) { top.wall(x, 0, TD(40)); top.wall(x, 1, TD(x === 2 || x === 8 ? 28 : 40)); top.wall(x, 8, TD(40)); }
   for (let y = 2; y < 8; y++) { top.wall(0, y, TD(40)); top.wall(10, y, TD(40)); }
   top.wall(5, 1, TD(29));
   top.wall(2, 2, TD(64)); top.wall(8, 2, TD(64)); // pillars
   top.trainer(trainerName, trainerSprite, 5, 3, 'down', { sight: 3, text, win, team, badge, loot: 'tower' });
-  top.wall(5, 7, TD(68)); top.warp('down', 5, 7, `tower-${n}-hall`, 5, 3, 'down');
+  top.wall(5, 7, TD(68)); top.warp('down', 5, 7, `${id}-${n}-hall`, 5, 3, 'down');
   top.spot('trainer-approach', 5, 4, 'up');
   top.save();
 }

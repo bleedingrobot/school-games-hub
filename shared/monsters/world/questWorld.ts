@@ -3,7 +3,7 @@
  * say, what a battle counts for, eggs given as rewards, and today's weather for the long grass.
  * Pure, like world.ts: every function gives back a new `WorldState`.
  */
-import { formAt, RARE_FAMILIES, speciesOf } from '../monsterBook';
+import { formAt, RARE_FAMILIES, ALIEN_RARE_FAMILIES, speciesOf } from '../monsterBook';
 import { TYPE_LABEL } from '../types';
 import type { Monster } from '../rules';
 import { addToBag } from './rewards';
@@ -151,7 +151,8 @@ export function giantTalk(state: WorldState, thing: Thing): QuestTalk {
 
 /** Today in one area: its weather, and the spotted family if it is here today. */
 export function todayIn(map: GameMap, day?: string): Today | undefined {
-  if (!day || map.area < 1) return undefined;
+  // Planet Numora has its own space weather (alien world plan AW.7); none yet.
+  if (!day || map.area < 1 || map.area >= 7) return undefined;
   const spotted = spottedToday(day);
   return { weather: weatherFor(day, map.area), ...(spotted.area === map.area ? { spotted: spotted.family } : {}) };
 }
@@ -308,7 +309,7 @@ export function areaHints(state: WorldState, map: GameMap, maps: Readonly<Record
   for (const [kind, spot] of Object.entries(HATCH_SPOTS)) if (spot.map === map.id) hints.push(`A ${EGG_LABEL[kind as EggKind]} that is ready hatches here, at ${spot.place.replace(/ in .*$/, '')}.`);
   const closed = map.things.filter((t) => t.kind === 'chest' && !state.chests.includes(t.id)).length;
   hints.push(closed ? `There ${closed === 1 ? 'is 1 chest' : `are ${closed} chests`} still to find here.` : 'You have opened every chest here.');
-  if (map.wild.some((f) => RARE_FAMILIES[f] && !RARE_FAMILIES[f].giant)) hints.push('Rare monsters live here. Keep exploring the long grass!');
+  if (map.wild.some((f) => (RARE_FAMILIES[f] && !RARE_FAMILIES[f].giant) || (ALIEN_RARE_FAMILIES[f] && !ALIEN_RARE_FAMILIES[f].giant))) hints.push('Rare monsters live here. Keep exploring the long grass!');
   const today = todayIn(map, opts.day);
   if (today) {
     hints.push(`Today: ${WEATHER_LABEL[today.weather].toLowerCase()}, so ${TYPE_LABEL[WEATHER.brings[today.weather]]} monsters are out more.`);
@@ -365,7 +366,8 @@ export function podTwinkles(state: WorldState, map: GameMap): { x: number; y: nu
 export function puzzleTwinkles(state: WorldState, map: GameMap): { x: number; y: number; big: true }[] {
   const q = questOf(state);
   return map.things
-    .filter((t) => t.kind === 'puzzle' && t.puzzle && puzzleById(t.puzzle)?.kind !== 'pods' && !q.flags.includes(`solved:${t.puzzle}`))
+    // A puzzle still waiting for its key (a rocket part box before the world is done) does not sparkle yet.
+    .filter((t) => t.kind === 'puzzle' && t.puzzle && puzzleById(t.puzzle)?.kind !== 'pods' && !q.flags.includes(`solved:${t.puzzle}`) && (!t.needs || keysOf(state).includes(t.needs)))
     .map((t) => ({ x: t.x, y: t.y, big: true as const }));
 }
 

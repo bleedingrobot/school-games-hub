@@ -28,6 +28,7 @@ export const PUZZLE_LOOK: Record<string, PuzzleLook> = {
   'wharf-crates': { scene: 'harbour-city', person: 'dock-worker-sione', theme: 'wood' },
   'lagoon-stones': { scene: 'lagoon-isle', person: 'swimmer-aroha', theme: 'wood', stones: 'lagoon' },
   'aurora-slide': { scene: 'aurora-hollow', person: 'skier-jo', theme: 'ice', night: true },
+  'number-door': { scene: 'crater-landing', person: 'zib', theme: 'stone', night: true },
   'steam-lock': { scene: 'steam-valley', person: 'geyser-gus', theme: 'wood', chest: true },
 };
 

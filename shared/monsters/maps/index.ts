@@ -29,6 +29,15 @@ import steamValley from './steam-valley.json';
 import lagoonIsle from './lagoon-isle.json';
 import auroraHollow from './aurora-hollow.json';
 import craterLanding from './crater-landing.json';
+import wobbleSwamp from './wobble-swamp.json';
+import crystalCanyons from './crystal-canyons.json';
+import floatingRocks from './floating-rocks.json';
+import dome1Hall from './dome-1-hall.json';
+import dome1Top from './dome-1-top.json';
+import dome2Hall from './dome-2-hall.json';
+import dome2Top from './dome-2-top.json';
+import dome3Hall from './dome-3-hall.json';
+import dome3Top from './dome-3-top.json';
 
 const RAW: Record<string, unknown> = {
   'harbour-town': harbourTown,
@@ -55,6 +64,15 @@ const RAW: Record<string, unknown> = {
   'lagoon-isle': lagoonIsle,
   'aurora-hollow': auroraHollow,
   'crater-landing': craterLanding,
+  'wobble-swamp': wobbleSwamp,
+  'crystal-canyons': crystalCanyons,
+  'floating-rocks': floatingRocks,
+  'dome-1-hall': dome1Hall,
+  'dome-1-top': dome1Top,
+  'dome-2-hall': dome2Hall,
+  'dome-2-top': dome2Top,
+  'dome-3-hall': dome3Hall,
+  'dome-3-top': dome3Top,
 };
 
 export const WORLD_MAPS: Readonly<Record<string, GameMap>> = Object.fromEntries(

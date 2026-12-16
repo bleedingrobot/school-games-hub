@@ -10,7 +10,7 @@ import { GIANTS } from '../quests/giants';
 import { PUZZLES } from '../quests/puzzles';
 import { QUESTS } from '../quests/quests';
 import { AREAS } from './areas';
-import { isPlanetArea, planetAreaOpen } from './planet';
+import { isPlanetArea, planetAreaOpen, STAR_AREAS } from './planet';
 import { questMarks, questOf, recordEvent, type QuestOptions } from './questWorld';
 import type { GameMap, Spot, WorldState } from './types';
 
@@ -41,7 +41,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** Which place a map belongs to: a Tower's hall and top belong to their area, the Healing Centre to the town. */
 function placeOf(map: string): string {
   if (map === 'healing-centre') return 'harbour-town';
-  return AREAS.find((a) => a.towerHall === map || a.towerTop === map)?.map ?? map;
+  return AREAS.find((a) => a.towerHall === map || a.towerTop === map)?.map ?? STAR_AREAS.find((a) => a.domeHall === map || a.domeTop === map)?.map ?? map;
 }
 
 export function worldPlaces(state: WorldState, maps: Record<string, GameMap>): Place[] {
@@ -87,7 +87,13 @@ export function worldPlaces(state: WorldState, maps: Record<string, GameMap>): P
   if (isPlanetArea(maps[state.map]?.area ?? 0)) {
     for (const map of Object.values(maps).filter((m) => isPlanetArea(m.area)).sort((a, b) => a.area - b.area)) {
       const open = planetAreaOpen(map.area, state);
-      out.push({ id: map.id, name: open ? map.name : 'Somewhere on the planet', open, here: here === map.id, bonus: false, opens: open ? undefined : 'Win the Star badge before it', pins: open ? pinsFor(map) : [] });
+      const star = STAR_AREAS.find((a) => a.map === map.id);
+      // Domes are inside their region: only the outdoor maps are places.
+      if (map.id.startsWith('dome-')) continue;
+      const pins = open ? pinsFor(map) : [];
+      if (open && star) pins.push(state.badges.includes(star.badge) ? { icon: '🏆', text: `Star Dome: ${cap(star.badge)} Star badge won` } : { icon: '🔮', text: `Star Dome: win the ${cap(star.badge)} Star badge`, todo: true });
+      const why = map.area === 10 ? 'Win the Crystal Star badge and find Moon boots' : map.area === 13 ? 'Win the Plasma Star badge and find the Star lantern' : 'Win the Star badge of the region before it';
+      out.push({ id: map.id, name: open ? map.name : 'Somewhere on the planet', open, here: here === map.id, bonus: false, opens: open ? undefined : why, pins });
     }
     return out;
   }

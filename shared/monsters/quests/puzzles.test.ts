@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cratesStart, light, lockStart, push, PUZZLES, slide, slideStart, stepStone, stonesGrid, tryLock, turnDial, type CratesState, type Puzzle, type SlideDir, type SlideState } from './puzzles';
+import { cratesStart, glyphRound, glyphSolvable, light, lockStart, push, PUZZLES, slide, slideStart, stepStone, stonesGrid, tryLock, turnDial, type CratesState, type Puzzle, type SlideDir, type SlideState } from './puzzles';
 import { WORLD_MAPS } from '../maps';
 import { hatchRings, puzzleTwinkles } from '../world/questWorld';
 import type { WorldState } from '../world/types';
@@ -74,12 +74,16 @@ describe('the puzzles', () => {
         });
         expect(tryLock(p, s).done, p.id).toBe(true);
       }
+      // The alien number door: every go shows each digit of its code in an example.
+      if (p.kind === 'glyphs') for (let go = 1; go < 400; go++) expect(glyphSolvable(glyphRound(p, go)), `${p.id} go ${go}`).toBe(true);
     }
     expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(PUZZLES.length);
     // Every puzzle place (not seed pods) sparkles until it is solved.
     for (const map of Object.values(WORLD_MAPS)) {
       for (const t of map.things.filter((x) => x.kind === 'puzzle' && PUZZLES.find((p) => p.id === x.puzzle)?.kind !== 'pods')) {
-        const at = (flags: string[]) => puzzleTwinkles({ quest: { ...emptyQuestSave(), flags } } as unknown as WorldState, map).some((s) => s.x === t.x && s.y === t.y);
+        const keys = t.needs === 'world-done' ? ['woke:snorumble', 'woke:drowsea', 'woke:yawnberg', 'quest-done:finale'] : t.needs ? [t.needs] : [];
+        const badges = ['leaf', 'water', 'fire', 'ice', 'spark', 'stone'];
+        const at = (flags: string[]) => puzzleTwinkles({ badges, quest: { ...emptyQuestSave(), flags: [...keys, ...flags] } } as unknown as WorldState, map).some((s) => s.x === t.x && s.y === t.y);
         expect(at([]), t.id).toBe(true);
         expect(at([`solved:${t.puzzle}`]), t.id).toBe(false);
       }

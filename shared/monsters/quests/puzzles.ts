@@ -15,7 +15,7 @@
 import type { TypeId } from '../types';
 import type { EggKind } from './types';
 
-export type PuzzleKind = 'pods' | 'stones' | 'slide' | 'lanterns' | 'lock' | 'crates';
+export type PuzzleKind = 'pods' | 'stones' | 'slide' | 'lanterns' | 'lock' | 'crates' | 'glyphs';
 
 interface Base {
   id: string;
@@ -34,7 +34,9 @@ export type Puzzle =
   | (Base & { kind: 'slide'; grid: string[] })
   | (Base & { kind: 'lanterns'; numbers: number[] })
   | (Base & { kind: 'lock'; code: string; clues: string[] })
-  | (Base & { kind: 'crates'; grid: string[] });
+  | (Base & { kind: 'crates'; grid: string[] })
+  /** Alien numbers (Planet Numora): work out which sign is which digit from a few examples, then read the code. */
+  | (Base & { kind: 'glyphs'; examples: number });
 
 export const PUZZLES: readonly Puzzle[] = [
   {
@@ -142,6 +144,12 @@ export const PUZZLES: readonly Puzzle[] = [
     clues: ['My first number is how many sides a square has.', 'My second number is the tens digit of 305.', 'My last number is 15 take away 8.'],
     hint: 'In 305 there are 3 hundreds, 0 tens and 5 ones.',
     prize: { bits: 'stone', n: 2 },
+  },
+  {
+    id: 'number-door', kind: 'glyphs', examples: 3, title: 'The alien number door',
+    says: 'The door shows some alien numbers with our numbers under them. Work out which sign is which digit, then read the door’s code!',
+    hint: 'Find a sign that is in the code, then look for the same sign in the examples. The digit in the same place underneath is what it means.',
+    prize: { bits: 'spark', n: 3 },
   },
 ];
 
@@ -294,3 +302,56 @@ export function push(p: Extract<Puzzle, { kind: 'crates' }>, s: CratesState, dir
 /** The flag a found pod sets: "pod:<puzzle>:<thing id>". */
 export const podFlag = (puzzle: string, thingId: string) => `pod:${puzzle}:${thingId}`;
 export const podsFound = (flags: readonly string[], puzzle: string) => flags.filter((f) => f.startsWith(`pod:${puzzle}:`)).length;
+
+// ---- Alien number door ----
+
+/** One go at the alien number door: which sign stands for each digit, the examples shown, and the code to read. */
+export interface GlyphRound {
+  /** sign[d] = the sign (0 to 9, see the screen's drawings) that means digit d. */
+  sign: number[];
+  /** Example numbers, shown in alien signs above our digits. */
+  examples: number[];
+  /** The 3-digit code, shown only in alien signs. */
+  code: number;
+}
+
+/** A small seeded random number (mulberry32), so a go is the same while its screen is open. */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * New signs and a new code each go (alien world plan section 7). Every digit of the code turns up in an example,
+ * in a different place, so it can always be worked out.
+ */
+export function glyphRound(p: Extract<Puzzle, { kind: 'glyphs' }>, seed: number): GlyphRound {
+  const rand = seeded(seed * 7919 + 13);
+  const pick = (n: number) => Math.floor(rand() * n);
+  const sign = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  for (let i = 9; i > 0; i--) {
+    const j = pick(i + 1);
+    [sign[i], sign[j]] = [sign[j], sign[i]];
+  }
+  const code = 100 + pick(900);
+  const digits = String(code).split('').map(Number);
+  const examples: number[] = [];
+  for (let i = 0; i < p.examples; i++) {
+    const d = digits[i % 3];
+    // A 3-digit example with the code's digit in another place (never a leading zero).
+    let place = (i % 3 + 1 + pick(2)) % 3;
+    if (d === 0 && place === 0) place = 1 + pick(2);
+    const ex = [1 + pick(9), pick(10), pick(10)];
+    ex[place] = d;
+    examples.push(Number(ex.join('')));
+  }
+  return { sign, examples, code };
+}
+
+/** Does the example list show every digit of the code? (The test checks every go can be worked out.) */
+export const glyphSolvable = (r: GlyphRound) => String(r.code).split('').every((d) => r.examples.some((e) => String(e).includes(d)));

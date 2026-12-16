@@ -29,6 +29,11 @@ export const AREA_LEVELS: readonly (readonly [number, number])[] = [
   [2, 6], [7, 12], [13, 19], [20, 27], [28, 36], [37, 45],
 ];
 
+/** Planet Numora's six regions (areas 8 to 13), wild levels [lowest, highest] (alien world plan section 2). */
+export const PLANET_LEVELS: readonly (readonly [number, number])[] = [
+  [46, 50], [50, 54], [54, 58], [58, 62], [62, 66], [66, 70],
+];
+
 /**
  * A correct answer within this many seconds counts as quick. Judged by how hard the question is
  * (topic and band), not as a race against anyone: base + perBand × (band − 1).
