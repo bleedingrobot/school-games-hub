@@ -17,6 +17,7 @@ import type { NewsItem } from '../../shared/trader/news';
 import type { Fight } from '../../shared/trader/fight';
 import type { Action, Ask, FightExtra, FightMove, Game, Marked, Outcome } from '../../shared/trader/server';
 import type { GalleryEntry, StickerId } from '../../shared/trader/gallery';
+import type { GiftMate, GiftWaiting } from '../../shared/trader/gifts';
 import type { SystemDesign } from '../../shared/trader/system';
 
 /** Sends one request: the reply's status and body, or null if the server couldn't be reached. */
@@ -145,6 +146,8 @@ export interface TraderApi {
   chooseSeason(choice: 'keep' | 'fresh', picture?: string): Promise<ApiResult<Loaded>>;
   /** The class gallery: classmates' built systems, own first (docs/TRADER-SYSTEM-PLAN.md, section 7). */
   gallery(): Promise<ApiResult<{ systems: GalleryEntry[] }>>;
+  /** The cargo gift box (A.9): classmates to send to, and gifts waiting to be opened. */
+  gifts(): Promise<ApiResult<{ classmates: GiftMate[]; waiting: GiftWaiting[] }>>;
   /** Leave, change or (null) take back a sticker on a classmate's system. */
   sticker(owner: string, sticker: StickerId | null): Promise<ApiResult<{ sticker: StickerId | null }>>;
   /** Save the gallery picture (a base64 .webp). `saved` is false if the last one was too recent. */
@@ -174,6 +177,7 @@ export function traderApi(send: Transport): TraderApi {
     deal: (version, take) => call<MoveReply>({ action: 'deal', requestId: newRequestId(), version, take }),
     chooseSeason: (choice, picture) => call<Loaded>({ action: 'load', seasonChoice: choice, ...(picture ? { picture } : {}) }),
     gallery: () => call({ action: 'gallery' }),
+    gifts: () => call({ action: 'gifts' }),
     sticker: (owner, sticker) => call({ action: 'sticker', owner, sticker }),
     savePicture: (webp) => call({ action: 'picture', picture: webp }),
   };

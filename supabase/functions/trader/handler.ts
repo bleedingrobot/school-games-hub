@@ -14,6 +14,8 @@
  *   sticker  leave, change or take back a sticker on a classmate's system;
  *   picture  save the gallery picture the pupil's browser drew (at most once every few minutes).
  *
+ * Cargo gifts (A.9): `gifts` gives the gift box; sending and opening are `act` moves (`gift`, `openGift`).
+ *
  * The school's shared market (stage T.4): prices are read with the school's push when a pupil lands (load and jump) and
  * fixed for the visit; a trade's push on the school's prices is saved in the same database step as the game, so it counts
  * once. The news comes back in the load and jump replies the pupil already gets, never as a request of its own.
@@ -30,6 +32,7 @@ import type { FactAnswer } from '../../../shared/maths/leitner';
 import { CARRY_MAX_CREDITS } from '../../../shared/trader/config';
 import { makeGalaxy, type Galaxy } from '../../../shared/trader/galaxy';
 import { designProblem, emptyDesign, forgeCost, nameText, type SystemDesign } from '../../../shared/trader/system';
+import { isPlayerId, type GiftMate, type GiftWaiting } from '../../../shared/trader/gifts';
 import { MAX_PICTURE_BYTES, isSticker, isWebp, type GalleryEntry, type StickerId } from '../../../shared/trader/gallery';
 import {
   applyBatch,
@@ -129,6 +132,10 @@ export interface Services {
   pictureLinks(players: string[]): Promise<Record<string, string>>;
   /** Leaves (or with null takes back) a sticker: 'ok', or why not. */
   giveSticker(visitor: string, owner: string, sticker: StickerId | null): Promise<'ok' | 'own' | 'class' | 'none' | 'busy'>;
+  /** The gift box (A.9): classmates who play, and the gifts waiting for this pupil. */
+  giftBox(player: string): Promise<{ classmates: GiftMate[]; waiting: GiftWaiting[] } | 'busy'>;
+  /** One gift waiting for this pupil (not yet opened), or null. */
+  giftOf(player: string, id: number): Promise<{ good: number; qty: number } | null | 'busy'>;
   /** Notes a picture being saved now: false if the last was too recent or there is no built sun. */
   mayDraw(player: string): Promise<boolean | 'busy'>;
   /** Saves the pupil's gallery picture (replacing the last). */
@@ -245,6 +252,14 @@ export function parseActions(raw: unknown): Action[] | null {
         else out.push({ type: 'mine', ...(ask ? { ask } : {}), ...(a.start === true ? { start: true } : {}), ...(a.stop === true ? { stop: true } : {}) });
         break;
       }
+      case 'gift':
+        if (!isPlayerId(a.to)) return null;
+        out.push({ type: 'gift', to: a.to, good: a.good as number, qty: a.qty as number });
+        break;
+      case 'openGift':
+        // The good and amount come from the database (filled in before the batch is worked out).
+        out.push({ type: 'openGift', id: a.id as number, good: -1, qty: 0 });
+        break;
       case 'coveTrade':
         if (!Array.isArray(a.plan)) return null;
         out.push({ type: 'coveTrade', plan: a.plan as number[] });
@@ -469,6 +484,13 @@ export function makeHandler(services: Services) {
       return reply(409, { error: 'Your game changed on another screen. Please try again.' });
     }
 
+    if (body.action === 'gifts') {
+      // The gift box (A.9): classmates to send to and the gifts waiting to be opened.
+      const box = await services.giftBox(player);
+      if (box === 'busy') return reply(503, { error: "We couldn't load your gifts just now." });
+      return reply(200, box);
+    }
+
     if (body.action === 'gallery' || body.action === 'sticker' || body.action === 'picture') {
       if (!classSettings.forge) return reply(400, { error: 'The Star Forge is not switched on for your class.' });
       if (body.action === 'gallery') {
@@ -542,6 +564,20 @@ export function makeHandler(services: Services) {
       if (!actions) return reply(400, { error: "That couldn't be read." });
       // Only a jump needs the school's prices (for the planet it lands on).
       if (actions.some((a) => a.type === 'jump')) landed = await readMarket();
+      // Cargo gifts (A.9): only to a classmate, and an opened gift is the database's own.
+      if (actions.some((a) => a.type === 'gift')) {
+        const box = await services.giftBox(player);
+        if (box === 'busy') return reply(503, { error: "We couldn't send that just now." });
+        if (actions.some((a) => a.type === 'gift' && !box.classmates.some((m) => m.id === a.to))) return reply(400, { error: 'You can only send gifts to classmates.' });
+      }
+      for (const a of actions) {
+        if (a.type !== 'openGift') continue;
+        const gift = Number.isSafeInteger(a.id) && a.id > 0 ? await services.giftOf(player, a.id) : null;
+        if (gift === 'busy') return reply(503, { error: "We couldn't open that just now." });
+        if (!gift) return reply(400, { error: 'That gift has already been opened.' });
+        a.good = gift.good;
+        a.qty = gift.qty;
+      }
       result = applyBatch(galaxy, school.seed, saved.game, actions, classSettings, mark, landed ? pushesFrom(landed) : undefined);
     } else if (wanted === 'fight') {
       const ask = parseAsk(body.ask);

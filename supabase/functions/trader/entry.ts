@@ -190,6 +190,24 @@ Deno.serve(
       for (const row of data) if (row.path && row.signedUrl && !row.error) links[row.path.replace(/\.webp$/, '')] = row.signedUrl;
       return links;
     },
+    async giftBox(player) {
+      const { data, error } = await admin.rpc('trader_gift_box', { player });
+      if (error || !data || typeof data !== 'object') {
+        if (error) fail('trader_gift_box', error.code);
+        return 'busy';
+      }
+      const box = data as { classmates?: unknown; waiting?: unknown };
+      return { classmates: Array.isArray(box.classmates) ? box.classmates : [], waiting: Array.isArray(box.waiting) ? box.waiting : [] };
+    },
+    async giftOf(player, id) {
+      const { data, error } = await admin.rpc('trader_gift_of', { player, gift: id });
+      if (error) {
+        fail('trader_gift_of', error.code);
+        return 'busy';
+      }
+      const g = data as { good?: unknown; qty?: unknown } | null;
+      return g && typeof g.good === 'number' && typeof g.qty === 'number' ? { good: g.good, qty: g.qty } : null;
+    },
     async giveSticker(visitor, owner, sticker) {
       const { data, error } = await admin.rpc('trader_give_sticker', { visitor, owner, sticker });
       if (error) {

@@ -111,6 +111,8 @@ function world(opts: { settings?: Partial<ClassSettings>; now?: () => number } =
       });
     },
     pictureLinks: async (ids) => Object.fromEntries(ids.filter((id) => state.pictures.has(id)).map((id) => [id, `https://pics/${id}.webp`])),
+    giftBox: async (p) => ({ classmates: Object.entries(names).filter(([id]) => id !== p).map(([id, name]) => ({ id, name })), waiting: [] }),
+    giftOf: async () => null,
     giveSticker: async (visitor, owner, sticker) => {
       state.stickerCalls++;
       if (visitor === owner) return 'own';

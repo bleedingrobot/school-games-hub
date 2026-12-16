@@ -33,6 +33,8 @@ export const FEATS = {
   whales: 'Star whales built in the Forge',
   silly: 'Silly-pack Forge pieces built (most at once, of 5)',
   visitor_credits: 'Credits paid by Forge visitors',
+  gifts_sent: 'Cargo gifts sent to classmates',
+  gifts_opened: 'Cargo gifts opened',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

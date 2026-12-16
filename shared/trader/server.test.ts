@@ -13,7 +13,7 @@ import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
 import { CHEESE_MOON, VISITOR_MAX, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
 import { NOVA_COUNT, SIEGE_FROM, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { marketFor } from './market';
-import { buySpecial } from './state';
+import { buySpecial, holdsOf } from './state';
 import { CREW_BAR_TECH, CREW_JOBS, crewOffers, petForRank, rankOf } from './crew';
 import { bankSize } from './flight';
 import { repair } from './state';
@@ -215,6 +215,19 @@ describe('the server applying moves', () => {
     const visited = rollDay(galaxy, forged, forged.t.day + 1, { ...DEFAULT_SETTINGS, forge: true });
     expect([fee > 0 && fee <= VISITOR_MAX, visited.visitors?.credits, visited.feats?.visitor_credits]).toEqual([true, fee, fee]);
     expect(visited.t.credits - rollDay(galaxy, forged, forged.t.day + 1, DEFAULT_SETTINGS).t.credits).toBe(fee);
+
+    // Cargo gifts (A.9): one a day, up to 5 of a good from the hold; opening needs room in the hold, and only once.
+    const mate = '00000000-0000-4000-8000-000000000001';
+    const loadedUp: Game = { ...g0, t: { ...g0.t, cargo: g0.t.cargo.map((_, i) => (i === 2 ? 6 : 0)) } };
+    const sent = ok(applyBatch(galaxy, 'g', loadedUp, [{ type: 'gift', to: mate, good: 2, qty: 5 }], DEFAULT_SETTINGS, noMark)).game;
+    expect([sent.t.cargo[2], sent.giftOut, sent.feats?.gifts_sent]).toEqual([1, { to: mate, good: 2, qty: 5, day: g0.t.day }, 1]);
+    expect(applyBatch(galaxy, 'g', sent, [{ type: 'gift', to: mate, good: 2, qty: 1 }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    expect(applyBatch(galaxy, 'g', loadedUp, [{ type: 'gift', to: mate, good: 2, qty: 6 }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    const got = ok(applyBatch(galaxy, 'g', loadedUp, [{ type: 'openGift', id: 7, good: 4, qty: 3 }], DEFAULT_SETTINGS, noMark)).game;
+    expect([got.t.cargo[4], got.giftsOpened, got.feats?.gifts_opened]).toEqual([3, [7], 1]);
+    expect(applyBatch(galaxy, 'g', got, [{ type: 'openGift', id: 7, good: 4, qty: 3 }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    const full: Game = { ...g0, t: { ...g0.t, cargo: g0.t.cargo.map((_, i) => (i === 0 ? holdsOf(g0.t) : 0)) } };
+    expect(applyBatch(galaxy, 'g', full, [{ type: 'openGift', id: 8, good: 4, qty: 1 }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
   });
 });
 

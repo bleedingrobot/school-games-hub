@@ -1140,3 +1140,10 @@
 .st-linkbtn { background: none; border: none; color: #7dd3fc; text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
 .st-planet__nova, .st-planet__siege { position: absolute; bottom: 14px; right: -10px; font-size: 14px; pointer-events: none; }
 .st-planet__siege { left: -10px; right: auto; }
+
+/* Cargo gifts (A.9) */
+.st-gifts { margin: 0.6rem 0; padding: 0.6rem 0.8rem; border-radius: 12px; background: rgba(255, 200, 80, 0.08); border: 1px solid rgba(255, 200, 80, 0.35); }
+.st-gifts h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+.st-gift { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.3rem 0; }
+.st-gift-send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.st-gift-send select { margin-left: 0.3rem; font: inherit; padding: 0.2rem 0.3rem; border-radius: 8px; max-width: 12rem; }

@@ -10,7 +10,9 @@
 import { turnsToday } from '../unlimited';
 import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
+import { GIFT_MAX, GIFTS_KEPT, isPlayerId, type GiftOut } from './gifts';
 import { FLARE_SHIELD_PCT, NOVA_GOODS, SIEGE_CRATE_CREDITS, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
+import { isBanned } from './market';
 import { pickRelic, type RelicId } from './relics';
 import { CRYSTAL_CREDITS, MINE_DEPTH, ORE_PER_DRILL, ROBOT_ZAP, WRECK_PICKS, WRECK_RANK, WRECK_ROOMS, canMine, wreckMeet, wreckRoom, type WreckLoot } from './salvage';
 import { covePlanet, coveMarket, nebulaFind, nebulaOf, nebulaPlanets, wormholeTwin } from './frontier';
@@ -110,6 +112,10 @@ export interface Game {
   mined?: { day: number; planets: number[] };
   /** Crew who left this morning because their wage could not be paid (shown once). Missing: none. */
   crewLeft?: CrewMember[];
+  /** The cargo gift sent today (A.9): one a day. Turned into a gift row by the database when saved. */
+  giftOut?: GiftOut;
+  /** Ids of the gifts opened, newest last (at most GIFTS_KEPT). The database marks each new one opened when saved. */
+  giftsOpened?: number[];
   /** Forge visitors (A.8): credits tourists paid this morning to see the pupil's system, and how many came. Cleared next day. */
   visitors?: { credits: number; people: number };
 }
@@ -219,6 +225,10 @@ export type Action =
   | { type: 'patrol'; run: boolean; ask?: Ask }
   | { type: 'kraken'; ask?: Ask; letGo?: boolean }
   | { type: 'sellPearl' }
+  /** A cargo gift to a classmate (A.9): the server has already checked they are one. */
+  | { type: 'gift'; to: string; good: number; qty: number }
+  /** Open a waiting gift (A.9): `good` and `qty` are the database's own, filled in by the server. */
+  | { type: 'openGift'; id: number; good: number; qty: number }
   | { type: 'wormhole' }
   | { type: 'coveTrade'; plan: number[] }
   | { type: 'wreck'; room?: number; ask?: Ask; leave?: boolean }
@@ -246,6 +256,10 @@ export interface Outcome {
   deal?: { took: boolean };
   /** What a Star Forge change came to (positive: paid). */
   forge?: { total: number; worth: number };
+  /** A gift sent (A.9). */
+  gift?: { good: number; qty: number };
+  /** A gift opened (A.9). */
+  opened?: { good: number; qty: number };
   /** A quest finished in this request: its reward in credits and the hub points it earns (inside the daily cap). */
   quest?: { finished: string; reward: number; points: number };
   /** The Comet Cup went back to the start line in this request (fuel was bought after the start), for a gentle note. */
@@ -669,6 +683,35 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       g.pending = null;
       g.t = { ...t, cloakDay: t.day };
       bump(g, 'cloaks');
+      return;
+    }
+    case 'gift': {
+      if (g.giftOut?.day === t.day) return refuse('You have sent a gift today. Send another tomorrow!');
+      if (!isPlayerId(action.to)) return refuse('That classmate could not be found.');
+      const good = int(action.good, 0, GOODS.length - 1);
+      const qty = int(action.qty, 1, GIFT_MAX);
+      if (t.cargo[good] < qty) return refuse(`You don't have ${qty} ${GOODS[good]} in your hold.`);
+      if (isBanned(galaxy.planets[t.location], good)) return refuse(`${GOODS[good]} are banned here, so they can't be sent from this planet.`);
+      const next: Trader = { ...t, cargo: [...t.cargo] };
+      setCargo(next, good, t.cargo[good] - qty);
+      g.t = next;
+      g.giftOut = { to: action.to, good, qty, day: t.day };
+      bump(g, 'gifts_sent');
+      out.gift = { good, qty };
+      return;
+    }
+    case 'openGift': {
+      const id = int(action.id, 1, Number.MAX_SAFE_INTEGER);
+      if ((g.giftsOpened ?? []).includes(id)) return refuse('That gift is already open.');
+      const good = int(action.good, 0, GOODS.length - 1);
+      const qty = int(action.qty, 1, GIFT_MAX);
+      if (freeHolds(t) < qty) return refuse(`Make room for ${qty} in your hold first. The gift will wait.`);
+      const next: Trader = { ...t, cargo: [...t.cargo] };
+      setCargo(next, good, t.cargo[good] + qty);
+      g.t = next;
+      g.giftsOpened = [...(g.giftsOpened ?? []), id].slice(-GIFTS_KEPT);
+      bump(g, 'gifts_opened');
+      out.opened = { good, qty };
       return;
     }
     case 'sellPearl': {

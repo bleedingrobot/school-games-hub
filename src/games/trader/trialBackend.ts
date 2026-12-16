@@ -39,7 +39,9 @@ export interface Trial {
     /** Saved gallery pictures (as links), and when the pupil's was last saved. */
     pictures: Map<string, string>; drawnAt: number | null;
     /** The Quest Log (the database's trader_quest_log): quests ever finished, kept through restart and New Season. */
-    questLog: string[] };
+    questLog: string[];
+    /** Cargo gifts (A.9): sent and waiting, as trader_gifts holds them. */
+    gifts: { id: number; from: string; to: string; good: number; qty: number; day: number; opened: boolean }[] };
   /** Test tools for the preview (never in the real game). Each changes the pretend database; reload the game after. */
   tools: {
     give(credits: number): void;
@@ -65,6 +67,8 @@ export interface Trial {
     setSystem(design: SystemDesign): void;
     /** Give a pretend classmate a gallery picture (a link to it). */
     classmatePicture(id: string, link: string): void;
+    /** A pretend classmate sends the pupil a cargo gift (A.9). */
+    giftFromClassmate(): void;
     /** Pretend a New Season has started: a built system waits for the keep-or-fresh choice, and the game is cleared. Reload after. */
     endSeason(): void;
   };
@@ -87,8 +91,11 @@ export function trialBackend(options: TrialOptions = {}): Trial {
     pictures: new Map(),
     drawnAt: null,
     questLog: [],
+    gifts: [],
   };
-  /** The preview's pretend school: the pupil plus this many classmates (the market's depth). */
+  /** A pretend classmate's id in the gift box (gift ids must look like real ones). */
+const trialMateId = (i: number): string => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
+/** The preview's pretend school: the pupil plus this many classmates (the market's depth). */
   const SCHOOL_SIZE = 30;
   const seed = options.seed ?? 'preview-season';
   const context: MathsContext = options.maths ?? { facts: [], settings: {} };
@@ -126,10 +133,25 @@ export function trialBackend(options: TrialOptions = {}): Trial {
       if (day) Object.assign(day.answered, a.claims);
       data.requests.set(a.requestId, a.reply);
       if (a.market.length) data.market.apply(a.day, a.market, SCHOOL_SIZE);
+      // As the trader_gifts_sync trigger does: today's gift becomes a row, and newly opened gifts are marked.
+      const out = a.game.giftOut;
+      if (out && !data.gifts.some((x) => x.from === 'pupil' && x.day === out.day)) data.gifts.push({ id: data.gifts.length + 1, from: 'pupil', ...out, opened: false });
+      for (const id of a.game.giftsOpened ?? []) {
+        const x = data.gifts.find((y) => y.id === id && y.to === 'pupil');
+        if (x) x.opened = true;
+      }
       return version;
     },
     recordAnswers: async (_p, once) => {
       data.records.push({ once });
+    },
+    giftBox: async () => ({
+      classmates: PRETEND_CLASSMATES.map((c, i) => ({ id: trialMateId(i), name: c.name })),
+      waiting: data.gifts.filter((x) => x.to === 'pupil' && !x.opened).map((x) => ({ id: x.id, from: x.from, good: x.good, qty: x.qty, day: x.day })),
+    }),
+    giftOf: async (_p, id) => {
+      const x = data.gifts.find((y) => y.id === id && y.to === 'pupil' && !y.opened);
+      return x ? { good: x.good, qty: x.qty } : null;
     },
     gallery: async () => {
       const own = data.game?.game.system;
@@ -231,6 +253,10 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         data.mine = { wow: 3, planets: 2, amazing: 1 };
       },
       setSystem: (design) => edit((g) => void (g.system = structuredClone(design))),
+      giftFromClassmate: () => {
+        const n = data.gifts.length;
+        data.gifts.push({ id: n + 1, from: PRETEND_CLASSMATES[n % PRETEND_CLASSMATES.length].name, to: 'pupil', good: n % 10, qty: 1 + (n % 5), day: data.game?.game.t.day ?? 0, opened: false });
+      },
       classmatePicture: (id, link) => {
         data.pictures.set(id, link);
       },
