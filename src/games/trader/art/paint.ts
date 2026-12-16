@@ -152,3 +152,6 @@ export const petArt = (id: string) => file('pets', id);
 /** The Space Kraken (A.4) and its pearl. */
 export const krakenArt = () => file('bosses', 'kraken');
 export const pearlArt = () => file('bosses', 'kraken-pearl');
+
+/** An alien relic (A.6) by its id. */
+export const relicArt = (id: string) => file('relics', id);

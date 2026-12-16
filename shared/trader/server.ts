@@ -8,8 +8,10 @@
  * Maths questions are used strictly in order (`asked`), and each answer is marked by the server (`mark`).
  */
 import { turnsToday } from '../unlimited';
-import { GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
+import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
+import { pickRelic, type RelicId } from './relics';
+import { CRYSTAL_CREDITS, MINE_DEPTH, ORE_PER_DRILL, ROBOT_ZAP, WRECK_PICKS, WRECK_RANK, WRECK_ROOMS, canMine, wreckMeet, wreckRoom, type WreckLoot } from './salvage';
 import { covePlanet, coveMarket, nebulaFind, nebulaOf, nebulaPlanets, wormholeTwin } from './frontier';
 import { CUTLASS_RANK, KRAKEN_PEARL, KRAKEN_RANK, KRAKEN_SQUEEZE, KRAKEN_TENTACLES, KRAKEN_TRIES, cutlassPlanet, krakenMeet } from './bosses';
 import { CREW_JOBS, CREW_MAX, PILOT_FLEE, TRADER_SELL_BP, crewOffers, crewWages, hasCrew, isPet, junkPet, petForRank, rankOf, type CrewMember, type PetId } from './crew';
@@ -44,6 +46,7 @@ import {
   priceWithDiscount,
   setCargo,
   startDay,
+  tankOf,
   travel,
   type Result,
   type Trader,
@@ -58,7 +61,7 @@ export type Deal = Extract<Encounter, { kind: 'trader' }>;
 /** A fight's `quest` is the step of Commander Vex's quest it is for: winning it ticks that step. */
 /** A junk run's `rights`: the answer gates flown so far, right or wrong (F.1). */
 /** A Star navy patrol (A.3): banned goods on board at a Star navy planet; run for it or pay the fine. */
-export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number } | { kind: 'patrol'; banned: number[] } | { kind: 'kraken'; left: number; tries: number };
+export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number } | { kind: 'patrol'; banned: number[] } | { kind: 'kraken'; left: number; tries: number } | { kind: 'wreck'; searched: number[] } | { kind: 'mine'; depth: number };
 
 /** Counts kept for points, achievements and the board (T.5). */
 export interface Stats {
@@ -98,6 +101,10 @@ export interface Game {
   pet?: PetId;
   /** What was bought at the Pirate cove today (A.5), per good, so its stock runs out. Missing: nothing yet. */
   cove?: { day: number; bought: number[] };
+  /** Relics found (A.6, relics.ts), in the order found. Missing: none. */
+  relics?: RelicId[];
+  /** Mines used today (A.6): once a day each. */
+  mined?: { day: number; planets: number[] };
   /** Crew who left this morning because their wage could not be paid (shown once). Missing: none. */
   crewLeft?: CrewMember[];
 }
@@ -208,7 +215,10 @@ export type Action =
   | { type: 'kraken'; ask?: Ask; letGo?: boolean }
   | { type: 'sellPearl' }
   | { type: 'wormhole' }
-  | { type: 'coveTrade'; plan: number[] };
+  | { type: 'coveTrade'; plan: number[] }
+  | { type: 'wreck'; room?: number; ask?: Ask; leave?: boolean }
+  | { type: 'mine'; start?: boolean; stop?: boolean; ask?: Ask }
+  | { type: 'cloak' };
 
 export interface Outcome {
   game: Game;
@@ -257,6 +267,12 @@ export interface Outcome {
   patrol?: { escaped: boolean };
   /** The Space Kraken (A.4): a tentacle pried off (`right`), tentacles `left`, or it's over (`won`). */
   kraken?: { right?: boolean; left?: number; won?: boolean; over?: boolean };
+  /** A wreck room searched (A.6): right or not, a robot woke, and what was found. */
+  wreck?: { room: number; right: boolean; robot: boolean; loot: WreckLoot | null; pet?: PetId; relic?: RelicId; over: boolean };
+  /** A drill (A.6): how deep, and what came up. `over`: the run has ended. */
+  mine?: { depth: number; right?: boolean; ore?: number; credits?: number; relic?: RelicId; over: boolean };
+  /** A relic found in this request (A.6), anywhere. */
+  relic?: RelicId;
 }
 
 export type Reply = ({ ok: true } & Outcome) | { ok: false; reason: string };
@@ -329,7 +345,7 @@ export function applyBatch(galaxy: Galaxy, galaxySeed: string, game: Game, actio
     const out: Outcome = { game: g, answers: [] };
     const market: MarketPush[] = [];
     for (const action of actions) {
-      if (g.pending && !(g.pending.kind === action.type && (action.type === 'patrol' || action.type === 'kraken'))) refuse('Finish what is happening first.');
+      if (g.pending && !pendingAllows(g.pending, action)) refuse('Finish what is happening first.');
       const fuel = g.t.fuel;
       step(galaxy, galaxySeed, g, action, settings, mark, out, market, pushes);
       if (g.t.fuel > fuel && raceBackToStart(g)) out.raceReset = true;
@@ -494,6 +510,8 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         g.pending = null;
         g.t = { ...g.t, pearls: (g.t.pearls ?? 0) + 1 };
         bump(g, 'kraken');
+        const relic = giveRelic(g, (g.relics ?? []).includes('kraken-pearl') ? null : 'kraken-pearl');
+        if (relic) out.relic = relic;
         out.kraken = { right, left: 0, won: true, over: true };
       } else if (tries >= KRAKEN_TRIES) {
         g.pending = null;
@@ -529,6 +547,110 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       g.cove = { day: t.day, bought: bought.map((b, i) => b + Math.max(0, plan[i])) };
       bump(g, 'cove_trades');
       out.trade = { spent: done.out.spent, earned: done.out.earned, sharp: false };
+      return;
+    }
+    case 'wreck': {
+      if (g.pending?.kind !== 'wreck') return refuse('There is no wreck.');
+      const searched = g.pending.searched;
+      if (action.leave === true) {
+        g.pending = null;
+        return;
+      }
+      const room = int(action.room, 0, WRECK_ROOMS.length - 1);
+      if (searched.includes(room)) return refuse('You have searched that room.');
+      const right = settings.maths ? takeAsk(g, action.ask, settings, mark, out.answers)?.right === true : true;
+      const { loot, robot } = wreckRoom(`${seed}:${t.day}:${t.jumpNo}`, room);
+      const done = [...searched, room];
+      const over = done.length >= WRECK_PICKS;
+      g.pending = over ? null : { kind: 'wreck', searched: done };
+      bump(g, 'wrecks_searched');
+      const found: NonNullable<Outcome['wreck']> = { room, right, robot, loot: right ? loot : null, over };
+      if (!right) {
+        if (robot) g.t = { ...g.t, hull: Math.max(1, g.t.hull - ROBOT_ZAP) };
+      } else if (loot.kind === 'goods') {
+        const qty = Math.min(loot.qty, freeHolds(g.t));
+        if (qty > 0) {
+          const next: Trader = { ...g.t, cargo: [...g.t.cargo] };
+          setCargo(next, loot.good, next.cargo[loot.good] + qty);
+          g.t = next;
+          found.loot = { ...loot, qty };
+        } else found.loot = { kind: 'credits', amount: 100 };
+        if (qty <= 0) g.t = { ...g.t, credits: g.t.credits + 100 };
+      } else if (loot.kind === 'credits') g.t = { ...g.t, credits: g.t.credits + loot.amount };
+      else if (loot.kind === 'fuel') g.t = { ...g.t, fuel: Math.max(g.t.fuel, tankOf(g.t)) };
+      else if (loot.kind === 'pet') {
+        const pet = junkPet(`${seed}:${t.jumpNo}:${room}:wreck`, g.pets ?? [], true);
+        if (givePet(g, pet)) found.pet = pet!;
+        else found.loot = { kind: 'relic' };
+      }
+      if (found.loot?.kind === 'relic') {
+        const relic = giveRelic(g, pickRelic(`${seed}:${t.jumpNo}:${room}`, g.relics ?? []));
+        if (relic) found.relic = relic;
+        else {
+          found.loot = { kind: 'credits', amount: 300 };
+          g.t = { ...g.t, credits: g.t.credits + 300 };
+        }
+      }
+      out.wreck = found;
+      return;
+    }
+    case 'mine': {
+      if (action.start === true) {
+        if (g.pending) return refuse('Finish what is happening first.');
+        if (!canMine(galaxy, t.location)) return refuse('There is nothing to mine here.');
+        const today = g.mined?.day === t.day ? g.mined.planets : [];
+        if (today.includes(t.location)) return refuse('This mine is done for today. Come back tomorrow!');
+        g.mined = { day: t.day, planets: [...today, t.location] };
+        g.pending = { kind: 'mine', depth: 0 };
+        out.mine = { depth: 0, over: false };
+        return;
+      }
+      if (g.pending?.kind !== 'mine') return refuse('You are not mining.');
+      const depth = g.pending.depth;
+      if (action.stop === true) {
+        g.pending = null;
+        out.mine = { depth, over: true };
+        return;
+      }
+      const right = settings.maths ? takeAsk(g, action.ask, settings, mark, out.answers)?.right === true : true;
+      if (!right) {
+        g.pending = null;
+        out.mine = { depth, right, over: true };
+        return;
+      }
+      const deeper = depth + 1;
+      bump(g, 'mined');
+      const res: NonNullable<Outcome['mine']> = { depth: deeper, right, over: deeper >= MINE_DEPTH };
+      if (deeper <= 2) {
+        const ore = Math.min(ORE_PER_DRILL, freeHolds(g.t));
+        const next: Trader = { ...g.t, cargo: [...g.t.cargo] };
+        if (ore > 0) setCargo(next, ORE, next.cargo[ORE] + ore);
+        else next.credits += CRYSTAL_CREDITS / 3;
+        g.t = next;
+        res.ore = ore;
+      } else if (deeper < MINE_DEPTH) {
+        g.t = { ...g.t, credits: g.t.credits + CRYSTAL_CREDITS * (deeper - 2) };
+        res.credits = CRYSTAL_CREDITS * (deeper - 2);
+      } else {
+        const relic = giveRelic(g, (g.relics ?? []).includes('star-diamond') ? null : 'star-diamond');
+        if (relic) res.relic = relic;
+        else {
+          g.t = { ...g.t, credits: g.t.credits + 1000 };
+          res.credits = 1000;
+        }
+      }
+      g.pending = res.over ? null : { kind: 'mine', depth: deeper };
+      out.mine = res;
+      return;
+    }
+    case 'cloak': {
+      const p = g.pending;
+      if (!(t.specials ?? []).includes('cloak')) return refuse('You have no Cloaking device.');
+      if (t.cloakDay === t.day) return refuse('The Cloaking device is charging. It works again tomorrow.');
+      if (!(p?.kind === 'patrol' || (p?.kind === 'fight' && p.fight.round === 0 && !p.fight.gentle && p.quest === undefined && !p.fight.boss))) return refuse('There is nothing to hide from.');
+      g.pending = null;
+      g.t = { ...t, cloakDay: t.day };
+      bump(g, 'cloaks');
       return;
     }
     case 'sellPearl': {
@@ -748,6 +870,12 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
         return;
       }
+      // A derelict wreck (A.6), from rank 3, more often in a nebula.
+      if (rankOf(g) >= WRECK_RANK && wreckMeet(seed, g.t.day, g.t.jumpNo, nebulaOf(galaxy, g.t.location) !== null)) {
+        g.pending = { kind: 'wreck', searched: [] };
+        if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
+        return;
+      }
       // A wanted pirate from the bounty board, near where they were last seen (F.6).
       const wanted = wantedMeet(galaxy, seed, g.t.day, g.t.location, g.t.jumpNo, g.bounties);
       if (wanted) {
@@ -845,12 +973,32 @@ function noteNebula(galaxy: Galaxy, g: Game, seed: string, out: Outcome): void {
   const inFog = nebulaPlanets(galaxy);
   setMax(g, 'nebula_planets', (g.visited ?? []).filter((p) => inFog.includes(p)).length);
   if (!nebulaFind(seed, g.t.day, g.t.jumpNo)) return;
-  const pet = junkPet(`${seed}:${g.t.jumpNo}:nebula`, g.pets ?? [], true);
+  // A nebula jar the first time (A.6), then a pet or a relic.
+  const relicFirst = !(g.relics ?? []).includes('nebula-jar');
+  const pet = relicFirst ? null : junkPet(`${seed}:${g.t.jumpNo}:nebula`, g.pets ?? [], true);
   if (givePet(g, pet)) out.pet = pet!;
+  else {
+    const relic = giveRelic(g, relicFirst ? 'nebula-jar' : pickRelic(`${seed}:${g.t.jumpNo}:nebula`, g.relics ?? []));
+    if (relic) out.relic = relic;
+  }
 }
 
 /** Queen Cutlass is out there (A.4): Vega's quest done, rank 6 or more, not beaten yet. */
 export const cutlassReady = (galaxy: Galaxy, g: Game): boolean => (g.quests?.finished ?? []).includes('vega') && rankOf(g) >= CUTLASS_RANK && featOf(g, 'cutlass') < 1 && galaxy.planets.length > 0;
+
+/** Gives a relic (once), and counts it (A.6). */
+function giveRelic(g: Game, relic: RelicId | null): RelicId | null {
+  if (!relic || (g.relics ?? []).includes(relic)) return null;
+  g.relics = [...(g.relics ?? []), relic];
+  setMax(g, 'relics', g.relics.length);
+  return relic;
+}
+
+/** The moves allowed while something is happening (A.3 to A.6). */
+function pendingAllows(p: Pending, a: Action): boolean {
+  if (a.type === 'cloak') return p.kind === 'fight' || p.kind === 'patrol';
+  return (p.kind === 'patrol' && a.type === 'patrol') || (p.kind === 'kraken' && a.type === 'kraken') || (p.kind === 'wreck' && a.type === 'wreck') || (p.kind === 'mine' && a.type === 'mine' && a.start !== true);
+}
 
 /** Gives a pet (once), and counts it. */
 function givePet(g: Game, pet: PetId | null): boolean {
@@ -982,6 +1130,13 @@ function endFight(g: Game, next: Fight, quest: number | undefined): void {
     g.bounties = { week: weekOf(g.t.day), caught: [...caught.filter((c) => c !== next.wanted), next.wanted] };
     bump(g, 'wanted');
   }
+  // A Tractor beam (A.6) grabs some of a beaten pirate's dropped cargo.
+  if (next.outcome === 'won' && !next.gentle && (g.t.specials ?? []).includes('tractor') && freeHolds(g.t) > 0) {
+    const good = Math.floor(seededRandom(`trader-tractor:${next.seed}`)() * GOODS.length);
+    const grabbed: Trader = { ...g.t, cargo: [...g.t.cargo] };
+    setCargo(grabbed, good, grabbed.cargo[good] + Math.min(3, freeHolds(g.t)));
+    g.t = grabbed;
+  }
   // Queen Cutlass beaten (A.4): her laser joins the ship for good (the 5,000 cr came with settleFight).
   if (next.outcome === 'won' && next.boss === 'cutlass') {
     g.t = { ...g.t, cutlass: true };
@@ -1044,11 +1199,23 @@ export function applyJunk(game: Game, ask: Ask | undefined, settings: Settings, 
       const seed = junkSeed(g.t);
       const res = settleRun(g.t, plan, pending.rights ?? [], bumps, crates);
       g.t = res.state;
+      // A Tractor beam (A.6) pulls in one more crate.
+      if ((g.t.specials ?? []).includes('tractor') && res.crates > 0 && freeHolds(g.t) > 0) {
+        const pulled: Trader = { ...g.t, cargo: [...g.t.cargo] };
+        setCargo(pulled, res.good, pulled.cargo[res.good] + 1);
+        g.t = pulled;
+        res.crates += 1;
+      }
       g.pending = null;
       junkDone(g, pending.quest, res.crates);
       const found = junkPet(seed, g.pets ?? []);
       const done: Outcome = { game: g, answers, junk: { steeredWell: res.hullLost === 0, done: true, hullLost: res.hullLost, crates: res.crates, good: res.good } };
       if (givePet(g, found)) done.pet = found!;
+      // A relic floating in the junk (A.6): 1 finished run in 12.
+      else if (Math.floor(seededRandom(`trader-junk-relic:${seed}`)() * 12) === 0) {
+        const relic = giveRelic(g, pickRelic(`${seed}:junk`, g.relics ?? []));
+        if (relic) done.relic = relic;
+      }
       noteRank(g, done);
       return { ok: true, ...done };
     }

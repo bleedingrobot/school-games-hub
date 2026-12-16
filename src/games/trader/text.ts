@@ -62,7 +62,7 @@ export const pirateName = (tier: number, style?: string): string =>
   style === 'armada' ? 'A pirate armada' : style === 'mines' ? 'Mine-layer pirates' : style === 'phantom' ? 'A phantom ship' : PIRATE_NAMES[tier];
 
 /** The Gear-shop specials' stand-in icons (until each is painted, art/gearArt.ts). */
-export const SPECIAL_ICONS: Record<string, string> = { missile: '🚀', emp: '💥', decoy: '🎈', capacitor: '🔋' };
+export const SPECIAL_ICONS: Record<string, string> = { missile: '🚀', emp: '💥', decoy: '🎈', capacitor: '🔋', tractor: '🧲', cloak: '🫥' };
 
 /** What the pirate's glow means (F.2), for the fight panel and Bolt. */
 export const SHOT_WORDS: Record<string, { icon: string; text: string; bolt: string }> = {

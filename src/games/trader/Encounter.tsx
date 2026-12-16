@@ -5,6 +5,7 @@ import { GOODS, PIRATE_TIERS, SHIPS } from '../../../shared/trader/config';
 import type { Encounter } from '../../../shared/trader/encounter';
 import type { Fight } from '../../../shared/trader/fight';
 import { KRAKEN_TENTACLES, KRAKEN_TRIES } from '../../../shared/trader/bosses';
+import { CRYSTAL_CREDITS, MINE_DEPTH, ORE_PER_DRILL, WRECK_PICKS, WRECK_ROOMS } from '../../../shared/trader/salvage';
 import { krakenArt } from './art/paint';
 import { fightPower, pirateMaxHull, shieldPower, type FightItem } from '../../../shared/trader/fight';
 import { nextShot } from '../../../shared/trader/flight';
@@ -100,6 +101,47 @@ export function DealPanel({ offer, here, busy, hideVerdict = false, level = 'lot
   );
 }
 
+/** A derelict wreck (A.6): pick up to three rooms; each is one question. */
+export function WreckPanel({ searched, busy, onRoom, onLeave }: { searched: number[]; busy: boolean; onRoom: (room: number) => void; onLeave: () => void }) {
+  return (
+    <section className="st-panel st-panel--small" aria-labelledby="st-wreck-h">
+      <h2 id="st-wreck-h" className="st-h">A derelict wreck! 🛸</h2>
+      <p className="st-sub">An old ship drifts in the dark, nobody on board. You can search {WRECK_PICKS - searched.length} more room{WRECK_PICKS - searched.length === 1 ? '' : 's'}. Each room is one question: right finds what is there. Careful: some rooms have a sleeping robot!</p>
+      <div className="st-rooms">
+        {WRECK_ROOMS.map((r, i) => (
+          <button key={r.id} type="button" className="st-room" disabled={busy || searched.includes(i)} onClick={() => onRoom(i)}>
+            <span className="st-room__icon" aria-hidden="true">{r.icon}</span>
+            <strong>{r.name}</strong>
+            <span className="st-soft">{searched.includes(i) ? 'Searched' : r.what}</span>
+          </button>
+        ))}
+      </div>
+      <div className="st-actions">
+        <button type="button" className="st-btn" disabled={busy} onClick={onLeave}>Fly on</button>
+      </div>
+    </section>
+  );
+}
+
+/** Asteroid mining (A.6): each right answer drills deeper. Stop any time; a wrong answer ends the run. */
+export function MinePanel({ depth, busy, onDrill, onStop }: { depth: number; busy: boolean; onDrill: () => void; onStop: () => void }) {
+  const next = depth + 1;
+  const prize = next <= 2 ? `${ORE_PER_DRILL} Ore` : next < MINE_DEPTH ? `crystals worth ${CRYSTAL_CREDITS * (next - 2)} cr` : 'a rare Star diamond!';
+  return (
+    <section className="st-panel st-panel--small" aria-labelledby="st-mine-h">
+      <h2 id="st-mine-h" className="st-h">Asteroid mine ⛏️</h2>
+      <div className="st-minebar" aria-label={`Depth ${depth} of ${MINE_DEPTH}`}>
+        {Array.from({ length: MINE_DEPTH }, (_, i) => <span key={i} className={i < depth ? 'st-minebar--dug' : ''} />)}
+      </div>
+      <p className="st-sub">Depth {depth} of {MINE_DEPTH}. Next drill: {prize} A right answer drills deeper. A wrong one and the drill jams (you keep what you found). Stop any time.</p>
+      <div className="st-actions">
+        <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onDrill} data-key="yes">Drill deeper ⛏️</button>
+        <button type="button" className="st-btn" disabled={busy} onClick={onStop} data-key="no">Stop here</button>
+      </div>
+    </section>
+  );
+}
+
 /** The Space Kraken (A.4): its tentacles hold the ship. Each right answer pries one off. */
 export function KrakenPanel({ left, tries, busy, onPry, onLetGo }: { left: number; tries: number; busy: boolean; onPry: () => void; onLetGo: () => void }) {
   const art = krakenArt();
@@ -189,7 +231,7 @@ export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askF
   const shot = nextShot(fight);
   const words = SHOT_WORDS[shot];
   const bank = fight.bank ?? [];
-  const items = SPECIALS.filter((sp) => sp.id !== 'capacitor' && (t.specials ?? []).includes(sp.id) && !(fight.used ?? []).includes(sp.id as FightItem));
+  const items = SPECIALS.filter((sp) => sp.id !== 'capacitor' && sp.id !== 'tractor' && sp.id !== 'cloak' && (t.specials ?? []).includes(sp.id) && !(fight.used ?? []).includes(sp.id as FightItem));
   const wanted = wantedById(fight.wanted);
   const pirate = PIRATE_TIERS[tier];
   const armed = fightPower(t, fight) > 0;

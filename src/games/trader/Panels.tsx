@@ -6,7 +6,7 @@ import {
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import { marketFor } from '../../../shared/trader/market';
 import type { Action } from '../../../shared/trader/server';
-import { NEWS_MAX, SPECIALS, SPECIAL_MIN_TECH } from '../../../shared/trader/config';
+import { NEWS_MAX, SPECIALS, specialTech } from '../../../shared/trader/config';
 import { newsAbout, type NewsItem } from '../../../shared/trader/news';
 import { bestSales } from '../../../shared/trader/priceGuide';
 import { CaptainCard } from './Captain';
@@ -510,7 +510,7 @@ export function ShipPanel({ galaxy, t, busy, suggest = null, askFirst = false, f
           <ul className="st-gear">
             {SPECIALS.map((sp) => {
               const have = (t.specials ?? []).includes(sp.id);
-              const why = have ? 'On board' : planet.tech < SPECIAL_MIN_TECH ? `Tech level ${SPECIAL_MIN_TECH} needed` : sp.price > t.credits ? 'Not enough credits' : '';
+              const why = have ? 'On board' : planet.tech < specialTech(sp.id) ? `Tech level ${specialTech(sp.id)} needed` : sp.price > t.credits ? 'Not enough credits' : '';
               const art = specialArt(sp.id);
               return (
                 <li key={sp.id} className={have ? 'st-gear--fitted' : undefined}>

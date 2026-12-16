@@ -24,6 +24,10 @@ export const FEATS = {
   wormholes: 'Trips through a wormhole',
   nebula_planets: 'Nebula planets found',
   cove_trades: 'Trades at the Pirate cove',
+  wrecks_searched: 'Wreck rooms searched',
+  mined: 'Asteroid drills that went deeper',
+  relics: 'Alien relics found',
+  cloaks: 'Times slipped past unseen with the Cloaking device',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

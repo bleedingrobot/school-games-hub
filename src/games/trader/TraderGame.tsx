@@ -7,6 +7,8 @@
  */
 import { KRAKEN_PEARL, cutlassPlanet } from '../../../shared/trader/bosses';
 import { coveMarket, covePlanet, wormholeTwin } from '../../../shared/trader/frontier';
+import { MINE_DEPTH, ROBOT_ZAP, WRECK_RANK, WRECK_ROOMS, canMine } from '../../../shared/trader/salvage';
+import { RELICS } from '../../../shared/trader/relics';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
 import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
@@ -35,7 +37,7 @@ import { useAsk } from './Ask';
 import { CaptainFace, CaptainPicker } from './Captain';
 import { StoryBook, useStoryOnce } from '../../kit';
 import { OPENING, questClips, questStoryPart } from './stories';
-import { DealPanel, FightPanel, JunkPanel, KrakenPanel, PatrolPanel, SummaryPanel } from './Encounter';
+import { DealPanel, FightPanel, JunkPanel, KrakenPanel, MinePanel, WreckPanel, PatrolPanel, SummaryPanel } from './Encounter';
 import { fightPower, laserPower, pirateBounty, pirateMaxHull, shieldPower as shieldPowerOf } from '../../../shared/trader/fight';
 import { hasShipyard, holdsOf, tankOf, usedHolds } from '../../../shared/trader/state';
 import { allPrices, borrowSure, fightAdvice, loanNotNeeded, nextUpgrade, starterTrade, tradeIdeas, tripSummary, upgradeGain } from './coach/advice';
@@ -312,6 +314,9 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (v.rankUp) {
         const p = petName(v.rankUp.pet);
         setCheer(`${RANKS[v.rankUp.rank - 1]?.badge ?? '⭐'} Promoted! You are now ${RANKS[v.rankUp.rank - 1]?.name}.${p ? ` A ${p.name} ${p.icon} joins your ship!` : ''}`);
+      } else if (v.relic && !v.wreck && !v.mine) {
+        const rel = RELICS.find((x) => x.id === v.relic);
+        if (rel) setCheer(`${rel.icon} You found an alien relic: ${rel.name}! It is on your Relic shelf (Ship screen).`);
       } else if (v.pet) {
         const p = petName(v.pet);
         if (p) setCheer(`${p.icon} You found a ${p.name} hiding in the junk! It joins your ship.`);
@@ -751,6 +756,53 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     lock.current = false;
   }
 
+  /** A.6: one question for a wreck room or a drill (or none: leave, stop, start), then what it came to. */
+  async function salvage(action: Extract<Action, { type: 'wreck' } | { type: 'mine' }>, title: string, why: string) {
+    if (!loaded || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    let reply: MoveReply | null = null;
+    const finish = (r: ApiResult<MoveReply>) => {
+      settle(r);
+      if (!r.ok) setNote(r.message);
+      return r.ok ? r.value : null;
+    };
+    const asks = (action.type === 'wreck' && action.room !== undefined) || (action.type === 'mine' && !action.start && !action.stop);
+    const question = asks ? nextQuestion() : null;
+    if (question) {
+      const outcome = await ask(question, title, why, async (value, ms) => {
+        const r = await flush([{ ...action, ask: { slot: question.slot, value, ms } }]);
+        const v = finish(r);
+        if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
+        reply = v;
+        const a = v.answers[0];
+        return { right: a?.right === true, answer: a?.answer ?? 0 };
+      });
+      if (outcome === 'skipped') reply = finish(await flush([action]));
+    } else reply = finish(await flush([action]));
+    const v = reply as MoveReply | null;
+    const w = v?.wreck;
+    if (w) {
+      const room = WRECK_ROOMS[w.room].name;
+      const l = w.loot;
+      const found = !w.right ? (w.robot ? `🤖 A robot woke up and zapped you (-${ROBOT_ZAP} hull)! You found nothing.` : `You found nothing in the ${room}.`)
+        : w.relic ? `🗿 A relic: ${RELICS.find((r) => r.id === w.relic)?.name}! It goes on your Relic shelf.`
+        : w.pet ? `🐾 A ship pet was hiding in the ${room}!`
+        : l?.kind === 'goods' ? `📦 ${l.qty} ${GOODS[l.good]}!` : l?.kind === 'credits' ? `💰 ${cr(l.amount)}!` : l?.kind === 'fuel' ? '⛽ Fuel: your tank is full!' : '';
+      const robotOff = w.right && w.robot ? '🤖 A robot woke up, but your right answer switched it off. ' : '';
+      if (w.over) setPhase({ k: 'after', title: 'Wreck searched 🛸', lines: [`${robotOff}${found}`] });
+      else setNote(`${room}: ${robotOff}${found}`);
+    }
+    const m = v?.mine;
+    if (m && action.type === 'mine' && !action.start) {
+      const got = m.relic ? '💎 A Star diamond! It goes on your Relic shelf.' : m.ore ? `⛏️ ${m.ore} Ore!` : m.credits ? `💎 Crystals: ${cr(m.credits)}!` : '';
+      if (m.over) setPhase({ k: 'after', title: m.right === false ? 'The drill jammed ⛏️' : 'Mining done ⛏️', lines: [got || 'You keep everything you dug up.', `You reached depth ${m.depth} of ${MINE_DEPTH}.`] });
+      else setNote(got);
+    }
+    setBusy(false);
+    lock.current = false;
+  }
+
   /** A trade at the Pirate cove (A.5): no maths check, no discount. */
   async function coveTrade(plan: number[]): Promise<string | null> {
     if (!loaded || lock.current) return null;
@@ -914,7 +966,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   // shows only once. It stays until closed or until the moment passes. On the planet they wait for First Flight's bubble.
   const moment: TipMoment = {
     // Vex's quest fights (gentle) skip the pirate tip: it says they take cargo, which they don't. The fight says so itself.
-    pending: phase.k === 'planet' && pending && !(pending.kind === 'fight' && pending.fight.gentle) ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' ? 'fight' : pending.kind) : null,
+    pending: phase.k === 'planet' && pending && !(pending.kind === 'fight' && pending.fight.gentle) ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' || pending.kind === 'wreck' || pending.kind === 'mine' ? 'fight' : pending.kind) : null,
     armed: t ? (pending?.kind === 'fight' ? fightPower(t, pending.fight) : laserPower(t)) > 0 : false,
     after: phase.k === 'after' ? phase.tip ?? null : null,
     planet: phase.k === 'planet' && !pending && !flight,
@@ -1057,6 +1109,12 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'trade' && openQuest && questClue && !questHere.steps.length && questClue.step.planet !== t.location && <QuestClue quest={openQuest} text={questClue.text} onReveal={() => reveal(questClue.step.index)} />}
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
+                {tab === 'trade' && canMine(galaxy, t.location) && rankOf(game) >= WRECK_RANK && !(game.mined?.day === t.day && game.mined.planets.includes(t.location)) && (
+                  <div className="st-wormcard">
+                    <span>⛏️ This planet has an asteroid mine. Drill for Ore, crystals and maybe a Star diamond! (Once a day.)</span>
+                    <button type="button" className="st-btn st-btn--small" disabled={panelBusy} onClick={() => void salvage({ type: 'mine', start: true }, '', '')}>Start mining</button>
+                  </div>
+                )}
                 {tab === 'trade' && wormholeTwin(galaxy, t.day, t.location) !== null && (rankOf(game) >= A3_RANK || coveOpen(game)) && (
                   <div className="st-wormcard">
                     <span>🌀 A wormhole! It goes to <strong>{galaxy.planets[wormholeTwin(galaxy, t.day, t.location)!].name}</strong>. It uses a jump but no fuel, and nothing can stop you on the way. (Wormholes move every week.)</span>
@@ -1117,6 +1175,11 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 />
               </div>
             ))}
+            {phase.k === 'planet' && pending?.kind === 'wreck' && <WreckPanel searched={pending.searched} busy={panelBusy} onRoom={(room) => void salvage({ type: 'wreck', room }, `Searching the ${WRECK_ROOMS[room].name}`, 'A right answer finds what is there.')} onLeave={() => void salvage({ type: 'wreck', leave: true }, '', '')} />}
+            {phase.k === 'planet' && pending?.kind === 'mine' && <MinePanel depth={pending.depth} busy={panelBusy} onDrill={() => void salvage({ type: 'mine' }, 'Drilling deeper', 'A right answer drills deeper. Wrong jams the drill.')} onStop={() => void salvage({ type: 'mine', stop: true }, '', '')} />}
+            {phase.k === 'planet' && (pending?.kind === 'patrol' || (pending?.kind === 'fight' && pending.fight.round === 0 && !pending.fight.gentle && pending.quest === undefined && !pending.fight.boss)) && (t.specials ?? []).includes('cloak') && t.cloakDay !== t.day && (
+              <div className="st-wormcard"><span>🫥 Your Cloaking device is charged. Slip past unseen? (Once a day.)</span><button type="button" className="st-btn st-btn--small" disabled={panelBusy} onClick={() => act({ type: 'cloak' }, '🫥 You slipped past unseen!')}>Cloak!</button></div>
+            )}
             {phase.k === 'planet' && pending?.kind === 'kraken' && <KrakenPanel left={pending.left} tries={pending.tries} busy={panelBusy} onPry={() => void kraken(false)} onLetGo={() => void kraken(true)} />}
             {phase.k === 'planet' && pending?.kind === 'patrol' && <PatrolPanel banned={pending.banned} t={t} busy={panelBusy} maths={settings.maths} onRun={() => void patrol(true)} onPay={() => void patrol(false)} />}
             {phase.k === 'planet' && pending?.kind === 'deal' && <DealPanel key={`${t.jumpNo}`} offer={pending.offer} here={t} busy={panelBusy} level={level} hideVerdict={coach.deals >= 3 || level === 'some'} onAccept={() => void deal(true)} onDecline={() => void deal(false)} />}
@@ -1161,7 +1224,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
           {helpOpen && (
             <HelpPanel
               step={showFlight && flight ? { say: `First Flight, step ${flight.n}: ${flight.say}`, target: flight.target } : phase.k === 'planet' && !pending ? step : null}
-              screen={phase.k === 'planet' ? (pending ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' ? 'fight' : pending.kind) : tab) : 'other'}
+              screen={phase.k === 'planet' ? (pending ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' || pending.kind === 'wreck' || pending.kind === 'mine' ? 'fight' : pending.kind) : tab) : 'other'}
               jumpsPerDay={loaded.settings.jumpsPerDay}
               tips={tipsAgain}
               level={level}
