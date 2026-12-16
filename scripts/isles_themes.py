@@ -78,7 +78,7 @@ THEMES: dict[str, dict] = {
             'balloon': 'A big colourful diamond kite flying on a string tied to a wooden peg',
             'rainbow': 'A small garden gate under an arch of water spray from a friendly whale with a rainbow in the spray',
             'flags': 'A tall pole with bright colourful beach bunting fluttering',
-            'arch': 'A welcome arch made of colourful surfboards',
+            'arch': 'An arch made of colourful surfboards with bright painted stripes, a garland of seashells hanging across the top',
             'telescope': 'A shiny brass spyglass on a little wooden stand, pointing out to sea',
         },
         'landmark': [
@@ -109,12 +109,12 @@ THEMES: dict[str, dict] = {
             'lantern': 'A small stone lantern with a glowing orange lava light inside',
             'cherry': 'A small bush covered in bright flame-coloured flowers',
             'chimes': 'Shiny black obsidian wind chimes hanging from a little iron frame',
-            'bridge': 'A little arched stone footbridge over a tiny glowing lava stream',
+            'bridge': 'A little arched stone footbridge over a tiny glowing lava stream, a small glowing stone lantern sitting at the top of its arch',
             'fountain': 'A small geyser spouting a tall puff of white steam from a stone ring',
             'balloon': 'A small brass steam balloon with copper pipes and a basket, tied down by ropes',
             'rainbow': 'A small stone gate under an arch glowing orange and gold like warm lava',
             'flags': 'A tall iron pole with bright red and orange flags shaped like flames',
-            'arch': 'A welcome gate made of tall dark basalt columns',
+            'arch': 'A gate of two tall dark basalt columns joined by a rough stone beam, glowing orange stones at their feet',
             'telescope': 'A shiny copper telescope on a little stone platform, pointing at the sky',
         },
         'landmark': [
@@ -145,7 +145,7 @@ THEMES: dict[str, dict] = {
             'lantern': 'A small lantern jar with tiny blue glow-worm lights inside',
             'cherry': 'A small young kauri tree',
             'chimes': 'A little wooden bird feeder with a friendly tūī bird with a white throat tuft',
-            'bridge': 'A little rope and plank bridge between two mossy posts',
+            'bridge': 'A little rope and plank bridge strung between two mossy wooden posts, a lantern hanging from the middle of the rope, ferns at each end',
             'fountain': 'A small waterfall splashing over mossy rocks into a clear pool',
             'balloon': 'A big round nest in a small tree with a friendly kererū wood pigeon in it',
             'rainbow': 'A small gate under an arch of giant green fern fronds',
@@ -181,12 +181,12 @@ THEMES: dict[str, dict] = {
             'lantern': 'A glowing round paper lantern on a little wooden post',
             'cherry': 'A small tree with glowing silver leaves',
             'chimes': 'Little star-shaped wind chimes hanging from a wooden frame, softly glowing',
-            'bridge': 'A little arched footbridge glowing with soft silver moonlight',
+            'bridge': 'An empty little arched wooden footbridge glowing with soft silver moonlight, tiny star lanterns on its rails',
             'fountain': 'A small round stone wishing well with starlight sparkling in the water',
             'balloon': 'A friendly little ruru owl sitting on a carved wooden perch',
             'rainbow': 'A small gate under an arch of nine glowing stars',
             'flags': 'A tall pole with deep blue flags with golden stars on them',
-            'arch': 'A welcome gate hung with glowing paper lanterns',
+            'arch': 'A wooden gate hung with round glowing paper lanterns, little silver stars on its posts',
             'telescope': 'A shiny brass star telescope on a little round platform, pointing at the stars',
         },
         'landmark': [
@@ -213,11 +213,11 @@ THEMES: dict[str, dict] = {
         },
         'decor': {
             'flowers': 'A small group of round cactus plants in clay pots, one with a pink flower',
-            'bench': 'A colourful woven rug with soft cushions on it',
+            'bench': 'A colourful woven rug with three soft cushions and a shiny brass teapot on it',
             'lantern': 'A shiny brass lantern with star-shaped holes and a warm glow',
             'cherry': 'A small palm tree with dates hanging under its leaves',
             'chimes': 'Little brass bells hanging from a wooden frame',
-            'bridge': 'A little arched sandstone footbridge over a tiny water channel',
+            'bridge': 'An empty little arched sandstone footbridge over a tiny water channel, palm fronds beside it',
             'fountain': 'A small round tiled pool of clear blue water with a little fountain',
             'balloon': 'A colourful patterned flying carpet hovering just above the ground',
             'rainbow': 'A small gate under an arch shaped like golden sun rays',
@@ -226,7 +226,7 @@ THEMES: dict[str, dict] = {
             'telescope': 'A sandstone sundial on a little round platform with a brass pointer',
         },
         'landmark': [
-            'The first stage of a big fountain: a wide round basin of blue and gold tiles, dry, with scaffolding',
+            'The first stage of a big fountain: a wide round dry basin of blue and gold tiles, wooden scaffolding planks and a neat stack of spare tiles beside it',
             'A half-built big tiled fountain with a short carved sandstone column in the middle',
             'A nearly finished big tiled fountain with a tall carved sandstone column topped with a golden sun, still dry',
             'A finished big tiled fountain with a golden sun on top, sparkling water bursting high into the air, flowers and palms blooming around it',
@@ -313,6 +313,8 @@ LEVEL_WORDS = [
     'A single bigger {d}, with more rooms and more detail.',
     'A single grand large {d}, the biggest and most impressive version, with extra towers and lots of detail.',
 ]
+# The top dock had 'extra towers' and came out as a lighthouse (17 Dec 2026), so it grows longer and busier instead.
+DOCK_TOP = 'A single grand long {d}, the biggest and most impressive version, a long wide jetty with crates, coiled ropes and lanterns on posts.'
 SIZES = ['tiny', 'small', 'medium-sized', 'large wide', 'huge grand wide']
 SPOT_COUNTS = ['six', 'eight', 'ten', 'thirteen', 'sixteen']
 
@@ -354,7 +356,7 @@ def theme_pictures(PIECE: str, SIDE: str, WIDE, SQUARE) -> dict[str, tuple]:
                 if kind == 'house' and 'house_levels' in th:
                     words = th['house_levels'][lv] + '.'
                 else:
-                    words = LEVEL_WORDS[lv].format(d=th['buildings'][kind])
+                    words = (DOCK_TOP if kind == 'dock' and lv == 2 else LEVEL_WORDS[lv]).format(d=th['buildings'][kind])
                 out[f'{t}/bld-{kind}-{lv + 1}'] = (words + alone + PIECE, SQUARE)
         for d in DECOR_IDS:
             out[f'{t}/dec-{d}'] = (th['decor'][d] + ', small and charming.' + alone + PIECE, SQUARE)
