@@ -10,7 +10,9 @@
   "portrait": "Bold game character portrait, painterly digital art, cartoon style with clean shapes and dramatic lighting, chrome, rust and fire colours, sunset and floodlight colours, friendly and exciting, for a children's racing game, no text, no letters, no numbers, no logos, no writing. ",
   "icon": "Bold game icon, painterly digital art, chunky clean shapes, chrome, rust and fire colours, dramatic glow, for a children's racing game, no text, no letters, no numbers, no logos. ",
   "cutout": "Friendly cartoon game character, painterly digital art with clean shapes and soft shading, bold colours, single character, centred, upper body visible with space around it, on a plain pure white background, clean empty white all around, no shadow, no text, no letters, no numbers. ",
-  "card": "Wide game title picture, bright flat storybook style with bold clean shapes, bold loud industrial racing, rust, chrome and fire, glowing sunset colours, lively and exciting, no text, no letters, no numbers, no logos. "
+  "card": "Wide game title picture, bright flat storybook style with bold clean shapes, bold loud industrial racing, rust, chrome and fire, glowing sunset colours, lively and exciting, no text, no letters, no numbers, no logos. ",
+  "texture": "Seamless flat material texture for a 3D racing game car, seen flat and straight on in even soft light, no perspective, no shadows, the texture fills the whole picture edge to edge, painterly digital art with crisp detail, no text, no letters, no numbers, no logos. ",
+  "emblem": "Bold round racing car door badge, painterly digital art cartoon style, chunky clean shapes, thick dark outline round the whole badge, bright bold colours, friendly and exciting, for a children's racing game, one round badge centred with space around it, on a plain pure white background, clean empty white all around, no shadow, no text, no letters, no numbers, no writing. "
  },
  "inbox": "~/dragon-art-inbox/iron-art",
  "picks": "docs/iron-art/picks.json",
@@ -525,6 +527,230 @@
    "max": 512,
    "style": "icon",
    "small": 256
+  },
+  {
+   "name": "skin-sprint",
+   "prompt": "Very pale light grey painted car body metal, a little chipped and scuffed, sprinkles of small dried mud spots and gravel chips, faint panel seams, mostly clean pale grey.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "texture",
+   "folder": "skins",
+   "file": "sprint",
+   "max": 512,
+   "blend": true,
+   "style": "texture"
+  },
+  {
+   "name": "skin-muscle",
+   "prompt": "Very pale light grey glossy car paint on smooth metal, soft polished sheen streaks, a few fine swirl scratches, mostly clean smooth pale grey.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "texture",
+   "folder": "skins",
+   "file": "muscle",
+   "max": 512,
+   "blend": true,
+   "style": "texture"
+  },
+  {
+   "name": "skin-heavy",
+   "prompt": "Very pale light grey painted heavy steel plates joined by rows of round rivets, a few dents, light rust streaks and grime at the seams, mostly pale grey.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "texture",
+   "folder": "skins",
+   "file": "heavy",
+   "max": 512,
+   "blend": true,
+   "style": "texture"
+  },
+  {
+   "name": "skin-dark",
+   "prompt": "Dark gunmetal steel plating with bolts, ribbed grille slots and oily grime, mid grey and dark grey.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "texture",
+   "folder": "skins",
+   "file": "dark",
+   "max": 512,
+   "blend": true,
+   "style": "texture"
+  },
+  {
+   "name": "skin-chrome",
+   "prompt": "Brushed shiny chrome metal with fine straight brushed lines, bright highlights and a few small scratches, silver grey.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "texture",
+   "folder": "skins",
+   "file": "chrome",
+   "max": 512,
+   "blend": true,
+   "style": "texture"
+  },
+  {
+   "name": "skin-glass",
+   "prompt": "Dark tinted car windscreen glass with soft diagonal white light reflection streaks and a thin film of dust, dark grey.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "texture",
+   "folder": "skins",
+   "file": "glass",
+   "max": 512,
+   "blend": true,
+   "style": "texture"
+  },
+  {
+   "name": "skin-tread",
+   "prompt": "Chunky black off-road tyre tread rubber with deep blocky zigzag tread lugs in rows running left to right, dark grey rubber.",
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "texture",
+   "folder": "skins",
+   "file": "tread",
+   "max": 512,
+   "blend": true,
+   "style": "texture"
+  },
+  {
+   "name": "emblem-mudlark",
+   "prompt": "Car door badge: a cheeky green frog with racing goggles splashing in brown mud, on a brown and green badge.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "mudlark",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
+  },
+  {
+   "name": "emblem-sandflea",
+   "prompt": "Car door badge: a bouncy yellow flea with big googly goggles leaping over sand dunes, on a sandy orange badge.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "sandflea",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
+  },
+  {
+   "name": "emblem-barebones",
+   "prompt": "Car door badge: a crossed pair of white cartoon dog bones with a red lightning bolt through them, on a red badge.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "barebones",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
+  },
+  {
+   "name": "emblem-inferno",
+   "prompt": "Car door badge: a fierce cartoon fireball with angry eyebrows and a big grin, orange and red flames, on a dark red badge.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "inferno",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
+  },
+  {
+   "name": "emblem-chromedome",
+   "prompt": "Car door badge: a shiny chrome racing helmet with a blue visor and a sparkle, on a blue badge.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "chromedome",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
+  },
+  {
+   "name": "emblem-nighthawk",
+   "prompt": "Car door badge: a purple hawk swooping with wings spread wide, on a black and purple night badge with a crescent moon.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "nighthawk",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
+  },
+  {
+   "name": "emblem-bigstomp",
+   "prompt": "Car door badge: a huge blue cartoon dinosaur foot stomping down with dust clouds, on a blue and yellow badge.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "bigstomp",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
+  },
+  {
+   "name": "emblem-roadtitan",
+   "prompt": "Car door badge: a charging orange cartoon rhino with steam puffing from its nose, on an orange and grey badge.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "roadtitan",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
+  },
+  {
+   "name": "emblem-hookjaw",
+   "prompt": "Car door badge: a grinning green cartoon crocodile biting a big steel tow hook, on a green and black badge.",
+   "size": [
+    896,
+    896
+   ],
+   "kind": "cut",
+   "folder": "emblems",
+   "file": "hookjaw",
+   "max": 256,
+   "cut_by": "white",
+   "style": "emblem"
   }
  ]
 }
