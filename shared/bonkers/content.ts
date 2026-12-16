@@ -86,7 +86,17 @@ export const ZONES: ZoneInfo[] = [
     big: m('odd-sock-king', 'The Odd Sock King', '👑', '#7a5cd6', 'He has one sock of every kind. He wants yours.', 'My kingdom… for a matching pair!'),
   },
   {
-    id: 'custard', name: 'Custard Caves', opens: 2, sky: ['#ffe8a8', '#fff5d6'], ground: '#f2cf5a',
+    // C4 (docs/plans/bonkers-content/PLAN.md, 17 Dec 2026 NZ): four new zones, one opening at every level.
+    id: 'playground', name: 'Playground of Peril', opens: 2, sky: ['#bde4ff', '#effaff'], ground: '#e8c27a',
+    monsters: [
+      m('seesaw-serpent', 'Seesaw Serpent', '🎢', '#5ac85a', 'Up it goes. Down it goes. It never stops going.', 'I feel… a bit… seasick…'),
+      m('swing-gremlin', 'Swing Gremlin', '😈', '#e8703a', 'It swings higher than anyone is allowed to.', 'Wheeee… oof. Off I fall.'),
+      m('sandpit-shark', 'Sandpit Shark', '🦈', '#8a9aaa', 'Dun-dun. Dun-dun. It swims through the sandpit.', 'Sand in my gills! Bleurgh!'),
+    ],
+    big: m('lost-hat-hydra', 'The Lost Hat Hydra', '🧢', '#3f7fe8', 'Five heads. Every one wearing somebody’s lost sunhat.', 'Fine! Take your hats back!'),
+  },
+  {
+    id: 'custard', name: 'Custard Caves', opens: 3, sky: ['#ffe8a8', '#fff5d6'], ground: '#f2cf5a',
     monsters: [
       m('jelly-knight', 'Jelly Knight', '🍮', '#e8506a', 'It wobbles bravely. It wobbles a lot.', 'Wobble… wobble… flop.'),
       m('grumpy-teapot', 'Grumpy Teapot', '🫖', '#d9895a', 'It is short and stout and VERY cross.', 'Tip me over and pour me out!'),
@@ -95,7 +105,7 @@ export const ZONES: ZoneInfo[] = [
     big: m('custard-blob', 'Big Custard Blob', '🟡', '#f0b429', 'It is warm. It is lumpy. It is coming for you.', 'Glorp. Glorp. Glorp.'),
   },
   {
-    id: 'bouncy', name: 'Bouncy Castle Ruins', opens: 3, sky: ['#c9d8ff', '#eef2ff'], ground: '#ff9fb0',
+    id: 'bouncy', name: 'Bouncy Castle Ruins', opens: 4, sky: ['#c9d8ff', '#eef2ff'], ground: '#ff9fb0',
     monsters: [
       m('balloon-ogre', 'Balloon Ogre', '🎈', '#e84a4a', 'A huge ogre made of party balloons. It squeaks when it walks.', 'POP! Oh no, that was my arm.'),
       m('trampoline-troll', 'Trampoline Troll', '🤸', '#5ac85a', 'It boings at you from every direction.', 'Boing… boing… bonk.'),
@@ -104,7 +114,16 @@ export const ZONES: ZoneInfo[] = [
     big: m('bouncy-dragon', 'The Bouncy Dragon', '🐉', '#3fbf8f', 'An inflatable dragon. Its roar is mostly wheezing.', 'Pssssssssssssss…'),
   },
   {
-    id: 'supermarket', name: 'Supermarket of Doom', opens: 5, sky: ['#d6f5e3', '#f2fff7'], ground: '#c9c9c9',
+    id: 'beach', name: 'Bach Beach Bother', opens: 5, sky: ['#a8e4ff', '#e8f8ff'], ground: '#f2dca0',
+    monsters: [
+      m('jandal-crab', 'Jandal Crab', '🦀', '#e85a3a', 'It wears four jandals and slaps them all at once.', 'Flip-flop… flip… flop.'),
+      m('chip-seagull', 'Chip-Stealing Seagull', '🐦', '#c8c8d8', 'MINE? MINE? MINE? It wants your hot chips.', 'Mine… not mine… sorry.'),
+      m('sunblock-slime', 'Sunblock Slime', '🧴', '#ffffff', 'A big white blob. Slip, slop, SLIME.', 'You forgot to rub me in!'),
+    ],
+    big: m('captain-sandcastle', 'Captain Sandcastle', '🏰', '#e8b45a', 'A sandcastle with a moat, a flag and a very bad temper.', 'The tide! The tide is coming in!'),
+  },
+  {
+    id: 'supermarket', name: 'Supermarket of Doom', opens: 6, sky: ['#d6f5e3', '#f2fff7'], ground: '#c9c9c9',
     monsters: [
       m('trolley-beast', 'Trolley Beast', '🛒', '#8a9aaa', 'It has one wobbly wheel and a bad attitude.', 'Clatter! Clang! Squeak!'),
       m('shouty-banana', 'Shouty Banana', '🍌', '#f5d63c', 'IT ONLY KNOWS HOW TO SHOUT.', 'I’M… OKAY… THANKS.'),
@@ -113,7 +132,7 @@ export const ZONES: ZoneInfo[] = [
     big: m('manager-of-mayhem', 'The Manager of Mayhem', '🧾', '#b84ad8', 'Clean-up on aisle you!', 'Store… closing… early…'),
   },
   {
-    id: 'toiletroll', name: 'Toilet Roll Towers', opens: 6, sky: ['#e6dcff', '#f7f3ff'], ground: '#f2f2f2',
+    id: 'toiletroll', name: 'Toilet Roll Towers', opens: 7, sky: ['#e6dcff', '#f7f3ff'], ground: '#f2f2f2',
     monsters: [
       m('roll-mummy', 'Roll Mummy', '🧻', '#e8e0d0', 'It is wrapped in two-ply. It is very soft and very angry.', 'Unravelling… unravelling…'),
       m('bubble-bath-beast', 'Bubble Bath Beast', '🫧', '#8fd8ff', 'A giant blob of bubbles that smells of strawberries.', 'Pop… pop… pop… pop.'),
@@ -122,13 +141,31 @@ export const ZONES: ZoneInfo[] = [
     big: m('plunger-pirate', 'The Plunger Pirate', '🪠', '#c43c3c', 'Arr! It sticks its plunger on everything.', 'Shloop! Unstuck!'),
   },
   {
-    id: 'volcano', name: 'Volcano of Slight Annoyance', opens: 8, sky: ['#ffc9a8', '#ffe8da'], ground: '#c8643c',
+    id: 'shed', name: 'Garden Shed of Secrets', opens: 8, sky: ['#cfe8c0', '#f0fae8'], ground: '#7aa85a',
+    monsters: [
+      m('lawnmower-lion', 'Lawnmower Lion', '🦁', '#e8a83a', 'Its mane is freshly mowed. It roars like an engine.', 'Splutter… cough… out of petrol.'),
+      m('gnome-gang', 'Garden Gnome Gang', '🍄', '#e84a4a', 'Five gnomes with fishing rods. None of them have caught a fish.', 'We’re just… garden ornaments now.'),
+      m('hose-snake', 'Hose Snake', '🐍', '#3fb04a', 'It squirts cold water at the worst moment.', 'Pssssht… all out of water.'),
+    ],
+    big: m('compost-king', 'The Compost Heap King', '🥬', '#6a5a3a', 'A crown of banana skins. A cape of old lettuce. A smell of… worms.', 'I shall return… as lovely soil.'),
+  },
+  {
+    id: 'volcano', name: 'Volcano of Slight Annoyance', opens: 9, sky: ['#ffc9a8', '#ffe8da'], ground: '#c8643c',
     monsters: [
       m('toaster-dragon', 'Toaster Dragon', '🍞', '#e8a040', 'It breathes toast. Slightly burnt toast.', 'Ding! I’m done.'),
       m('lava-lamp', 'Lava Lamp', '🪔', '#ff5a8a', 'Groovy, gloopy and grumpy.', 'Bloop… bloop… switched off.'),
       m('hot-sauce-hydra', 'Hot Sauce Hydra', '🌶️', '#e83a2a', 'Three heads, all spicy, none polite.', 'Water! WATER!'),
     ],
     big: m('mild-dragon', 'The Dragon of Mild Inconvenience', '🐲', '#d84a3a', 'It’s not evil. It just keeps parking in your spot.', 'Fine. FINE. I’ll move.'),
+  },
+  {
+    id: 'fridge', name: 'Fridge Frontier', opens: 10, sky: ['#d8f2ff', '#f5fcff'], ground: '#cfe6f2',
+    monsters: [
+      m('fish-finger-yeti', 'Fish Finger Yeti', '🐟', '#f2a83a', 'A huge furry beast made of frozen fish fingers.', 'Crunchy on the outside…'),
+      m('brain-freeze', 'Brain-Freeze Ice Cream', '🍦', '#ffb0d8', 'One lick and your head goes OWWW.', 'I’m… melting… drip.'),
+      m('leftover-lasagne', 'Leftover Lasagne', '🍝', '#e8703a', 'It’s been at the back of the fridge since last term.', 'Throw me out! I deserve it.'),
+    ],
+    big: m('frost-fridge-giant', 'The Frost Fridge Giant', '🧊', '#7ac8f2', 'Shut the door! You’re letting all the cold out!', 'Defrosting… defrosting… drip.'),
   },
 ];
 

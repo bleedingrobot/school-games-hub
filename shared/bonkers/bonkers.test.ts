@@ -121,10 +121,13 @@ describe('Smash Quest rules', () => {
     expect(questOptions('pupil-a', '2026-11-30', 1)).toEqual(a);
     expect(a.every((q) => parseQuest(q.id)?.id === q.id)).toBe(true);
     expect(a[0].id).not.toBe(a[1].id);
-    // Level 5: the newest zone is always one of the two, and both zones are open.
+    // Level 5: the newest zone is always one of the two, and both zones are open (C4: a new zone at every level).
     const later = questOptions('pupil-a', '2026-11-30', 5);
-    expect(later[0].zone).toBe('supermarket');
+    expect(later[0].zone).toBe('beach');
     expect(later.every((q) => (zoneById(q.zone)?.opens ?? 99) <= 5)).toBe(true);
+    // C2: on Wednesdays Granny's Mystery Door offers a sneak peek into the next zone.
+    expect(questOptions('pupil-a', '2026-12-02', 5)[1].zone).toBe('supermarket');
+    expect(questOptions('pupil-a', '2026-12-02', 10).every((q) => (zoneById(q.zone)?.opens ?? 99) <= 10)).toBe(true);
     expect(parseQuest('moon:wins:4:0')).toBeNull();
     expect(parseQuest('laundry:wins:9:0')).toBeNull();
 

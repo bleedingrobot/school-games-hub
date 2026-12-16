@@ -9,7 +9,7 @@ import {
   QUESTIONS_AN_ADVENTURE,
 } from './config';
 import { ALL_BOSSES } from './season';
-import { CLASSES, GEAR, LOOKS, SLOTS, TOP_TIER, openZones, shopItem, trainerFor, zoneById, type HeroClass, type Look, type ShopKind, type Slot } from './content';
+import { CLASSES, GEAR, LOOKS, SLOTS, TOP_TIER, ZONES, openZones, shopItem, trainerFor, zoneById, type HeroClass, type Look, type ShopKind, type Slot } from './content';
 
 // ---------------------------------------------------------------- progress
 
@@ -173,7 +173,11 @@ export function questOptions(player: string, today: string, level: number, adven
   const newest = zones[zones.length - 1];
   const others = zones.slice(0, -1);
   const first = newest;
-  const second = others.length ? others[Math.floor(r() * others.length)] : newest;
+  const picked = others.length ? others[Math.floor(r() * others.length)] : newest;
+  // C2 Granny's Mystery Door: on Wednesdays the second quest is a sneak peek into the next zone not opened yet (sized
+  // to the hero's level, like every fight).
+  const peek = isMysteryDay(today) ? ZONES.find((z) => z.opens > level) : undefined;
+  const second = peek ?? picked;
   const kinds: QuestKind[] = ['wins', 'big', 'hunt'];
   const make = (zone: string, avoid?: QuestKind): Quest => {
     let kind = kinds[Math.floor(r() * kinds.length)];
@@ -187,6 +191,10 @@ export function questOptions(player: string, today: string, level: number, adven
   const b = make(second.id, second.id === first.id ? a.kind : undefined);
   return [a, b];
 }
+
+/** Wednesday (NZ day): Granny's Mystery Door is on the quest board. */
+export const isMysteryDay = (today: string) => new Date(`${today}T00:00:00Z`).getUTCDay() === MYSTERY_WEEKDAY;
+const MYSTERY_WEEKDAY = 3;
 
 /** How many it takes to finish the quest. */
 export const questTarget = (q: Quest) => (q.kind === 'wins' ? q.fights - 1 : q.kind === 'big' || q.kind === 'boss' ? 1 : 3);

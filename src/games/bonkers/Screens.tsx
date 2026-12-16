@@ -259,7 +259,7 @@ export function Inn({ loaded, busy, note, onQuest, onChangeLook, onShop, onBook 
                 key={q.id} type="button" className="bq-quest" disabled={busy || out} onClick={() => onQuest(q.id)}
                 style={{ background: pic ? `center bottom / cover no-repeat url(${pic})` : `linear-gradient(${zone?.sky[0]}, ${zone?.sky[1]} 70%, ${zone?.ground} 70%)`, animationDelay: `${i * 0.15}s` }}
               >
-                <span className="bq-quest__zone">{zone?.name}</span>
+                <span className="bq-quest__zone">{zone && zone.opens > p.level ? `🚪 Mystery Door: ${zone.name}` : zone?.name}</span>
                 <span className="bq-quest__face" aria-hidden="true"><Pic src={mon && monsterArt(mon.id)} emoji={mon?.emoji ?? ''} /></span>
                 <span className="bq-quest__words">
                   <strong>{w.title}</strong>
