@@ -74,9 +74,19 @@ export const shieldPower = (t: Trader): number => t.shields.reduce((a, s) => a +
 /** The lasers in this fight: the ship's own plus any lent for it. */
 export const fightPower = (t: Trader, fight: Pick<Fight, 'lent'>): number => laserPower(t) + (fight.lent ?? 0);
 
-export function startFight(t: Trader, tier: number, seed: string, quest?: { lent: number }): Fight {
+/** A pirate armada's whole hull (A.3): kept here so fight.ts doesn't need flight.ts. */
+const ARMADA_HULL = PIRATE_TIERS[0].hull * 2 + PIRATE_TIERS[1].hull;
+
+/** The pirate's full hull in this fight (an armada is three ships). */
+export const pirateMaxHull = (fight: Pick<Fight, 'tier' | 'style'>): number => (fight.style === 'armada' ? ARMADA_HULL : PIRATE_TIERS[fight.tier].hull);
+
+/** What beating this pirate pays: an armada pays for all three ships, a wanted pirate WANTED_BOUNTY_MULT times. */
+export const pirateBounty = (fight: Pick<Fight, 'tier' | 'style' | 'wanted'>): number =>
+  fight.style === 'armada' ? PIRATE_TIERS[0].bounty * 2 + PIRATE_TIERS[1].bounty : PIRATE_TIERS[fight.tier].bounty * (fight.wanted ? WANTED_BOUNTY_MULT : 1);
+
+export function startFight(t: Trader, tier: number, seed: string, quest?: { lent: number }, style?: WantedStyle): Fight {
   const pirate = PIRATE_TIERS[tier];
-  const fight: Fight = { seed, tier, round: 0, pirateHull: pirate.hull, pirateShield: pirate.shield, hull: t.hull, shield: shieldPower(t), outcome: 'going', log: [] };
+  const fight: Fight = { seed, tier, round: 0, pirateHull: style === 'armada' ? ARMADA_HULL : pirate.hull, pirateShield: pirate.shield, hull: t.hull, shield: shieldPower(t), outcome: 'going', log: [], ...(style ? { style } : {}) };
   return quest ? { ...fight, lent: quest.lent, gentle: true } : fight;
 }
 
@@ -207,7 +217,7 @@ export function settleFight(t: Trader, fight: Fight): Trader {
   switch (fight.outcome) {
     case 'won':
       // A wanted pirate from the bounty board pays WANTED_BOUNTY_MULT times their tier's bounty (F.6).
-      state.credits += PIRATE_TIERS[fight.tier].bounty * (fight.wanted ? WANTED_BOUNTY_MULT : 1);
+      state.credits += pirateBounty(fight);
       break;
     case 'robbed':
       state.cargo.forEach((q, good) => setCargo(state, good, q - Math.floor((q * PIRATE_LOOT_PCT) / 100)));

@@ -104,6 +104,8 @@ export interface MoveReply {
   rankUp?: { rank: number; pet?: string };
   /** A pet found in a junk run (A.2). */
   pet?: string;
+  /** A Star navy patrol chase (A.3). */
+  patrol?: { escaped: boolean };
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */

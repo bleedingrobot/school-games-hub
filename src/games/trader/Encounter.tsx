@@ -4,14 +4,14 @@ import './fightui.css';
 import { GOODS, PIRATE_TIERS, SHIPS } from '../../../shared/trader/config';
 import type { Encounter } from '../../../shared/trader/encounter';
 import type { Fight } from '../../../shared/trader/fight';
-import { fightPower, shieldPower, type FightItem } from '../../../shared/trader/fight';
+import { fightPower, pirateMaxHull, shieldPower, type FightItem } from '../../../shared/trader/fight';
 import { nextShot } from '../../../shared/trader/flight';
 import { NAVY_LASER } from '../../../shared/trader/quests';
 import type { Trader } from '../../../shared/trader/state';
 import { dealAdvice, type FightAdvice } from './coach/advice';
 import { BoltFace } from './coach/CoachBar';
 import type { HelpLevel } from './coach/level';
-import { COACH_NAME, PIRATE_NAMES, SHOT_WORDS, SPECIAL_ICONS, goodIcon } from './text';
+import { COACH_NAME, pirateName, SHOT_WORDS, SPECIAL_ICONS, goodIcon } from './text';
 import { SPECIALS } from '../../../shared/trader/config';
 import { wantedById } from '../../../shared/trader/bounty';
 
@@ -98,6 +98,24 @@ export function DealPanel({ offer, here, busy, hideVerdict = false, level = 'lot
   );
 }
 
+/** A Star navy patrol (A.3): banned goods are on board. Run for it, or pay the fine as customs would. */
+export function PatrolPanel({ banned, t, busy, maths, onRun, onPay }: { banned: number[]; t: Trader; busy: boolean; maths: boolean; onRun: () => void; onPay: () => void }) {
+  const carried = banned.filter((g) => t.cargo[g] > 0);
+  return (
+    <section className="st-panel st-panel--small" aria-labelledby="st-patrol-h">
+      <h2 id="st-patrol-h" className="st-h">Star navy patrol! 🚓</h2>
+      <p className="st-sub">
+        This is a Star navy planet, and you are carrying banned goods: {carried.map((g) => `${goodIcon(g)} ${t.cargo[g]} ${GOODS[g]}`).join(', ')}. A patrol ship is coming to check your hold.
+      </p>
+      <p className="st-sub">Run for it to keep your cargo: fast ships and a Pilot help{maths ? ', and a right answer gives your engines a big boost' : ''}. If they catch you, they take the goods and fine you. Or pay the fine now.</p>
+      <div className="st-actions">
+        <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onRun} data-key="yes">Run for it! 💨</button>
+        <button type="button" className="st-btn" disabled={busy} onClick={onPay} data-key="no">Pay the fine</button>
+      </div>
+    </section>
+  );
+}
+
 /**
  * The perfect block (F.2): a ring closes on the ship; a tap as it meets the ship blocks the whole shot. The window is
  * generous (300 ms, 600 ms with less motion). Missing it is an ordinary raised shield.
@@ -161,13 +179,13 @@ export function FightPanel({ t, fight, tier, log, busy, advice: suggestion, askF
   const advice = suggestion && (!askFirst || asked) ? suggestion : null;
   return (
     <section className="st-panel st-panel--fight" aria-labelledby="st-fight-h">
-      <h2 id="st-fight-h" className="st-h">{quest?.title || (wanted ? `WANTED: ${wanted.name}! ☠️` : `${PIRATE_NAMES[tier]} attack! ☠️`)}</h2>
+      <h2 id="st-fight-h" className="st-h">{quest?.title || (wanted ? `WANTED: ${wanted.name}! ☠️` : `${pirateName(tier, fight.style)} attack! ☠️`)}</h2>
       {ring && <BlockRing slow={slow} onDone={(perfect) => { setRing(false); onAct('shield', perfect); }} />}
       {fight.gentle && <p className="st-sub stq-fight">{quest?.line ?? `⭐ One of the Rust Raiders! Commander Vex's ${NAVY_LASER.name} is fitted for this fight. If you lose, they take nothing.`}</p>}
       <div className="st-meters">
         <Meter label="Your hull" value={fight.hull} max={ship.hull} tone="hull" />
         {shieldMax > 0 && <Meter label="Your shields" value={fight.shield} max={shieldMax} tone="shield" />}
-        <Meter label={`${pirate.name} hull`} value={fight.pirateHull} max={pirate.hull} tone="pirate" />
+        <Meter label={`${pirate.name} hull`} value={fight.pirateHull} max={pirateMaxHull(fight)} tone="pirate" />
       </div>
       <p className="st-soft st-fight-round">Round {Math.min(fight.round + 1, 6)} of 6</p>
       <p className={`stb-tell stb-tell--${shot}`} aria-live="polite"><span aria-hidden="true">{words.icon}</span> The pirate is glowing: <strong>{words.text}</strong> next{bolt ? <span className="stb-tell__bolt"> {COACH_NAME}: {words.bolt}</span> : null}</p>

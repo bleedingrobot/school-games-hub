@@ -222,6 +222,12 @@ export function parseActions(raw: unknown): Action[] | null {
       case 'fire':
         out.push({ type: 'fire', index: a.index as number });
         break;
+      case 'patrol': {
+        const ask = parseAsk(a.ask);
+        if (ask === 'bad') return null;
+        out.push({ type: 'patrol', run: a.run === true, ...(ask ? { ask } : {}) });
+        break;
+      }
       case 'buyWeapon':
         out.push({ type: 'buyWeapon', index: a.index as number });
         break;

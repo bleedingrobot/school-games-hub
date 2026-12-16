@@ -7,8 +7,11 @@ import { seededRandom } from '../maths/serverQuestions';
 import { GOVERNMENTS, PIRATE_TIERS, WANTED_AT_PCT, WANTED_BOUNTY_MULT, WANTED_NEAR, WANTED_NEAR_PCT } from './config';
 import { distance, type Galaxy } from './galaxy';
 
-/** How a wanted pirate fights in a dogfight: zigzag (moves a lot), sniper (big shots), swarm (triple shots). */
-export type WantedStyle = 'zigzag' | 'sniper' | 'swarm';
+/**
+ * How a pirate fights in a dogfight: zigzag (moves a lot), sniper (big shots), swarm (triple shots), and from A.3 mines
+ * (Minefield Mo: slow mines drift down the lanes), phantom (only hit while it shows) and armada (three ships in a row).
+ */
+export type WantedStyle = 'zigzag' | 'sniper' | 'swarm' | 'mines' | 'phantom' | 'armada';
 
 export interface WantedPirate {
   id: string;
@@ -29,6 +32,9 @@ export const WANTED: readonly WantedPirate[] = [
   { id: 'moonrat', name: 'Captain Moonrat', tier: 2, style: 'swarm', crime: 'Tried to steal a whole moon.' },
   { id: 'grumble', name: 'Admiral Grumble', tier: 2, style: 'sniper', crime: 'Grumbles at traders, then robs them.' },
   { id: 'kai', name: 'Black-Comet Kai', tier: 2, style: 'zigzag', crime: 'Fastest pirate in the galaxy. Never caught.' },
+  // A.3
+  { id: 'mo', name: 'Minefield Mo', tier: 1, style: 'mines', crime: 'Leaves space mines on the busiest trade lanes.' },
+  { id: 'phantom', name: 'The Phantom', tier: 2, style: 'phantom', crime: 'A ghost ship that fades away when you aim at it.' },
 ];
 
 export const wantedById = (id: string | undefined): WantedPirate | undefined => WANTED.find((w) => w.id === id);

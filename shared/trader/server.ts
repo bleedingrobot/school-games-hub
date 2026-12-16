@@ -8,13 +8,13 @@
  * Maths questions are used strictly in order (`asked`), and each answer is marked by the server (`mark`).
  */
 import { turnsToday } from '../unlimited';
-import { BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
+import { GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
-import { CREW_JOBS, CREW_MAX, TRADER_SELL_BP, crewOffers, crewWages, hasCrew, isPet, junkPet, petForRank, rankOf, type CrewMember, type PetId } from './crew';
+import { CREW_JOBS, CREW_MAX, PILOT_FLEE, TRADER_SELL_BP, crewOffers, crewWages, hasCrew, isPet, junkPet, petForRank, rankOf, type CrewMember, type PetId } from './crew';
 import { acceptDeal, encounterFor, settleCustoms, settleJunk, type Encounter } from './encounter';
 import { fightPower, fightRound, settleFight, startFight, useItem, type Fight, type FightAction, type FightItem } from './fight';
 import { bankMax, junkRun, junkSeed, settleLive, settleRun, type LiveReport } from './flight';
-import { caughtThisWeek, wantedMeet, weekOf, type Bounties } from './bounty';
+import { caughtThisWeek, wantedById, wantedMeet, weekOf, type Bounties } from './bounty';
 import type { Galaxy } from './galaxy';
 import { isCaptain } from './captains';
 import { discountFor, runPlan } from './plan';
@@ -55,7 +55,8 @@ export type Deal = Extract<Encounter, { kind: 'trader' }>;
 
 /** A fight's `quest` is the step of Commander Vex's quest it is for: winning it ticks that step. */
 /** A junk run's `rights`: the answer gates flown so far, right or wrong (F.1). */
-export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number };
+/** A Star navy patrol (A.3): banned goods on board at a Star navy planet; run for it or pay the fine. */
+export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number } | { kind: 'patrol'; banned: number[] };
 
 /** Counts kept for points, achievements and the board (T.5). */
 export interface Stats {
@@ -198,7 +199,8 @@ export type Action =
   | { type: 'quest-drop' }
   | { type: 'hire'; job: string }
   | { type: 'fire'; index: number }
-  | { type: 'pet'; id: string };
+  | { type: 'pet'; id: string }
+  | { type: 'patrol'; run: boolean; ask?: Ask };
 
 export interface Outcome {
   game: Game;
@@ -243,6 +245,8 @@ export interface Outcome {
   rankUp?: { rank: number; pet?: PetId };
   /** A pet found in this request's junk run (A.2). */
   pet?: PetId;
+  /** A Star navy patrol chase (A.3): got away with the goods, or caught (then `customs` says what was taken). */
+  patrol?: { escaped: boolean };
 }
 
 export type Reply = ({ ok: true } & Outcome) | { ok: false; reason: string };
@@ -315,7 +319,7 @@ export function applyBatch(galaxy: Galaxy, galaxySeed: string, game: Game, actio
     const out: Outcome = { game: g, answers: [] };
     const market: MarketPush[] = [];
     for (const action of actions) {
-      if (g.pending) refuse('Finish what is happening first.');
+      if (g.pending && !(g.pending.kind === 'patrol' && action.type === 'patrol')) refuse('Finish what is happening first.');
       const fuel = g.t.fuel;
       step(galaxy, galaxySeed, g, action, settings, mark, out, market, pushes);
       if (g.t.fuel > fuel && raceBackToStart(g)) out.raceReset = true;
@@ -440,6 +444,27 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       }
       if (!isPet(action.id) || !(g.pets ?? []).includes(action.id)) refuse('You have not found that pet.');
       g.pet = action.id as PetId;
+      return;
+    }
+    case 'patrol': {
+      if (g.pending?.kind !== 'patrol') return refuse('There is no patrol.');
+      const banned = g.pending.banned;
+      g.pending = null;
+      if (action.run === true) {
+        // Run for it: the ship's speed, a Pilot, and a right answer (always, with maths off) help.
+        const right = settings.maths ? takeAsk(g, action.ask, settings, mark, out.answers)?.right === true : true;
+        const chance = Math.min(90, SHIPS[t.ship].fleePct + (hasCrew(t, 'pilot') ? PILOT_FLEE : 0) + (right ? PATROL_RIGHT_BONUS : 0));
+        const roll = Math.floor(seededRandom(`trader-patrol:${seed}:${t.jumpNo}:${t.day}`)() * 100);
+        if (roll < chance) {
+          out.patrol = { escaped: true };
+          bump(g, 'patrols_escaped');
+          return;
+        }
+        out.patrol = { escaped: false };
+      }
+      const res = settleCustoms(g.t, banned);
+      g.t = res.state;
+      out.customs = { taken: res.taken, fine: res.fine };
       return;
     }
     case 'buyWeapon':
@@ -646,11 +671,18 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const e = encounterFor(galaxy, g.t, seed);
       out.encounter = e;
       if (e.kind === 'junk') g.pending = { kind: 'junk' };
-      else if (e.kind === 'customs') {
+      else if (e.kind === 'customs' && GOVERNMENTS[galaxy.planets[g.t.location].government].name === 'Star navy' && rankOf(g) >= A3_RANK && e.banned.some((good) => g.t.cargo[good] > 0)) {
+        // A Star navy patrol (A.3): the pupil chooses to run for it or pay the fine.
+        g.pending = { kind: 'patrol', banned: e.banned };
+      } else if (e.kind === 'customs') {
         const res = settleCustoms(g.t, e.banned);
         g.t = res.state;
         out.customs = { taken: res.taken, fine: res.fine };
-      } else if (e.kind === 'pirates') g.pending = { kind: 'fight', tier: e.tier, fight: startFight(g.t, e.tier, `${seed}:${g.t.jumpNo}`) };
+      } else if (e.kind === 'pirates') {
+        const style = rarePirate(galaxy, g, e.tier, seed);
+        const tier = style === 'armada' ? 1 : e.tier;
+        g.pending = { kind: 'fight', tier, fight: startFight(g.t, tier, `${seed}:${g.t.jumpNo}`, undefined, style ?? undefined) };
+      }
       else if (e.kind === 'trader') g.pending = { kind: 'deal', offer: e };
       if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
       return;
@@ -699,6 +731,23 @@ function surveyJump(g: Game, out: Outcome): void {
 }
 
 /** Nibs's Junk Belt: a junk run for quest step `step` is over, flown or with Bolt. It ticks and fills the parts bin. */
+/** From this rank (index 3, Lieutenant) the A.3 pirates and Star navy patrols turn up. */
+export const A3_RANK = 3;
+/** A right answer when running from a patrol adds this to the chance of getting away. */
+export const PATROL_RIGHT_BONUS = 30;
+
+/**
+ * A rare pirate (A.3) instead of an ordinary one, for captains of rank A3_RANK or more: at a Pirate haven 1 jump in 8
+ * meets an armada; elsewhere 1 in 8 meets a minefield layer (tier 1+) or a phantom (tier 2). Null: an ordinary pirate.
+ */
+export function rarePirate(galaxy: Galaxy, g: Game, tier: number, seed: string): 'mines' | 'phantom' | 'armada' | null {
+  if (rankOf(g) < A3_RANK) return null;
+  const roll = Math.floor(seededRandom(`trader-rare:${seed}:${g.t.jumpNo}:${g.t.day}`)() * 8);
+  if (roll !== 0) return null;
+  if (GOVERNMENTS[galaxy.planets[g.t.location].government].name === 'Pirate haven') return 'armada';
+  return tier >= 2 ? 'phantom' : tier === 1 ? 'mines' : null;
+}
+
 /** Gives a pet (once), and counts it. */
 function givePet(g: Game, pet: PetId | null): boolean {
   if (!pet || (g.pets ?? []).includes(pet)) return false;
@@ -828,6 +877,13 @@ function endFight(g: Game, next: Fight, quest: number | undefined): void {
     const caught = caughtThisWeek(g.bounties, g.t.day);
     g.bounties = { week: weekOf(g.t.day), caught: [...caught.filter((c) => c !== next.wanted), next.wanted] };
     bump(g, 'wanted');
+  }
+  // The A.3 pirates, however they were met.
+  const style = next.style ?? wantedById(next.wanted)?.style;
+  if (next.outcome === 'won') {
+    if (style === 'mines') bump(g, 'minefields');
+    if (style === 'phantom') bump(g, 'phantoms');
+    if (style === 'armada') bump(g, 'armadas');
   }
   // Beating a quest pirate (Vex's, Pip and Pop's, Rust-Beard) ticks its step. Losing or getting away leaves it there.
   const q = g.quests;

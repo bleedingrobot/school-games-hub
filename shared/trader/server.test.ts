@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { startFight } from './fight';
 import { makeGalaxy } from './galaxy';
-import { DEFAULT_SETTINGS, applyBatch, applyFight, newGame, rollDay, type Game, type Mark, type Reply } from './server';
+import { A3_RANK, DEFAULT_SETTINGS, applyBatch, applyFight, newGame, rarePirate, rollDay, type Game, type Mark, type Reply } from './server';
+import { ARMADA, dogfightPlan, shownMs } from './flight';
+import { pirateBounty, settleFight } from './fight';
+import { GOVERNMENTS } from './config';
 import { CREW_BAR_TECH, CREW_JOBS, crewOffers, petForRank, rankOf } from './crew';
 import { bankSize } from './flight';
 import { repair } from './state';
@@ -90,6 +93,27 @@ describe('the server applying moves', () => {
     expect([morning.t.credits, morning.t.jumpsLeft]).toEqual([hired.t.credits - 60, rollDay(galaxy, hired, hired.t.day + 1, DEFAULT_SETTINGS).t.jumpsLeft + 1]);
     const broke = rollDay(galaxy, { ...hired, t: { ...hired.t, credits: 5 } }, hired.t.day + 1, DEFAULT_SETTINGS);
     expect([broke.t.crew, broke.t.credits, broke.crewLeft]).toEqual([undefined, 5, [offer]]);
+
+    // New pirates (A.3): an armada is three ships' hull and bounty; mines and a fading Phantom in the dogfight.
+    const armada = startFight(t, 1, 'arm', undefined, 'armada');
+    expect([armada.pirateHull, pirateBounty(armada), settleFight(t, { ...armada, outcome: 'won' }).credits - t.credits]).toEqual([ARMADA.hull, ARMADA.bounty, ARMADA.bounty]);
+    expect(dogfightPlan(t, startFight(t, 1, 'mo', undefined, 'mines')).volleys.some((v) => v.mine)).toBe(true);
+    const ghost = dogfightPlan(t, startFight(t, 2, 'ph', undefined, 'phantom'));
+    expect(ghost.hidden!.length > 3 && shownMs(ghost, ghost.ms) < ghost.ms * 0.8).toBe(true);
+    // Only from rank 4; a Pirate haven sends armadas.
+    const veteran: Game = { ...g0, stats: { ...g0.stats, profitableJumps: 200 } };
+    const rolls = (gm: Game) => Array.from({ length: 80 }, (_, i) => rarePirate(galaxy, { ...gm, t: { ...gm.t, jumpNo: i } }, 2, 's'));
+    expect([rolls(g0).every((r) => r === null), rankOf(veteran) >= A3_RANK, rolls(veteran).includes('phantom')]).toEqual([true, true, true]);
+    const haven = galaxy.planets.find((p) => GOVERNMENTS[p.government].name === 'Pirate haven');
+    if (haven) expect(rolls({ ...veteran, t: { ...veteran.t, location: haven.id } }).includes('armada')).toBe(true);
+    // Star navy patrol: pay the fine, or run (a right answer helps); getting away keeps the goods.
+    const caught: Game = { ...g0, t: { ...g0.t, cargo: g0.t.cargo.map((_, i) => (i === 0 ? 5 : 0)), credits: 500 }, pending: { kind: 'patrol', banned: [0] } };
+    const paid = ok(applyBatch(galaxy, 'server-test', caught, [{ type: 'patrol', run: false }], DEFAULT_SETTINGS, noMark));
+    expect([paid.game.pending, paid.game.t.cargo[0], paid.customs?.taken]).toEqual([null, 0, 5]);
+    expect(applyBatch(galaxy, 'server-test', caught, [{ type: 'refuel', units: 1 }], DEFAULT_SETTINGS, noMark).ok).toBe(false);
+    const runs = Array.from({ length: 30 }, (_, i) => ok(applyBatch(galaxy, `s${i}`, caught, [{ type: 'patrol', run: true, ask: { slot: 0, value: 1, ms: 900 } }], DEFAULT_SETTINGS, marker(true))));
+    const away = runs.find((r) => r.patrol?.escaped)!;
+    expect([away.game.t.cargo[0], away.game.feats?.patrols_escaped, runs.some((r) => r.patrol?.escaped === false && r.customs?.taken === 5)]).toEqual([5, 1, true]);
   });
 });
 

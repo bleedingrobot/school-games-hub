@@ -5,7 +5,7 @@ import { PIRATE_TIERS } from '../../../shared/trader/config';
 import { coordText, type Galaxy } from '../../../shared/trader/galaxy';
 import { wantedArt } from './art/gearArt';
 
-const STYLE_WORDS = { zigzag: 'Zigzags all over the sky', sniper: 'Fires big shots', swarm: 'Fires triple shots' } as const;
+const STYLE_WORDS = { zigzag: 'Zigzags all over the sky', sniper: 'Fires big shots', swarm: 'Fires triple shots', mines: 'Drops space mines in your lane', phantom: 'Fades away, so hit it while it shows', armada: 'Three ships, one after another' } as const;
 
 export function BountyBoard({ galaxy, seed, day, bounties, showXY, onShowMap }: {
   galaxy: Galaxy;

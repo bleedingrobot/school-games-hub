@@ -163,6 +163,8 @@ export interface Volley {
   dmg: number;
   /** Fired by one of Rust-Beard's two raiders in his last stand (only once phase 3 has started). */
   raider?: boolean;
+  /** Minefield Mo's mine (A.3): drifts slowly down its lane, so it can be seen a long way off. */
+  mine?: boolean;
 }
 
 export interface DogfightPlan {
@@ -181,6 +183,10 @@ export interface DogfightPlan {
   full: number;
   /** Rust-Beard's three phases (F.6). */
   boss: boolean;
+  /** The Phantom (A.3): times it fades out (from, to ms). Laser hits only land while it shows. */
+  hidden?: [number, number][];
+  /** A pirate armada (A.3): the hull left when the 2nd and 3rd ship arrive (the browser shows "Ship 2 of 3"). */
+  armada?: [number, number];
 }
 
 export const BREAK_MS = 3000;
@@ -215,8 +221,13 @@ export function dogfightPlan(t: Trader, fight: Fight): DogfightPlan {
   const volleys: Volley[] = times.map((at) => {
     const kind = shotKind(random, fight.tier, true, style);
     const hit = Math.max(1, Math.round(each * (0.75 + random() * 0.5)));
+    // Minefield Mo: every second shot is a mine instead, dropped in a lane the pirate is not in.
+    if (style === 'mines' && random() < 0.5) return { at, kind: 'normal' as Shot, lane: ((laneAt(at) + 1 + Math.floor(random() * 2)) % LANES) as Lane, dmg: hit, mine: true };
     return { at, kind, lane: laneAt(at), dmg: shotDamage(kind, hit) };
   });
+  // The Phantom fades out for 1.5 to 2.5 s every 4 to 5 s.
+  const hidden: [number, number][] = [];
+  if (style === 'phantom') for (let at = 3000 + Math.floor(random() * 1000); at < ms; at += 4000 + Math.floor(random() * 1000)) hidden.push([at, at + 1500 + Math.floor(random() * 1000)]);
   if (boss) {
     // Phase 3: two scrappy raiders join in from 60% of the way through, small shots at a random lane.
     const small = Math.max(1, Math.round((2.6 * PIRATE_TIERS[0].power) / 14));
@@ -226,8 +237,27 @@ export function dogfightPlan(t: Trader, fight: Fight): DogfightPlan {
     volleys.sort((a, b) => a.at - b.at);
   }
   const power = powerIn(t, fight);
-  return { ms, volleys, path, breaks, autoEvery: AUTO_EVERY, autoDmg: power > 0 ? Math.max(1, Math.round(power * 0.1)) : 0, beamGap: BEAM_GAP, full: power * LASER_DAMAGE_MULT, boss };
+  return {
+    ms, volleys, path, breaks, autoEvery: AUTO_EVERY, autoDmg: power > 0 ? Math.max(1, Math.round(power * 0.1)) : 0, beamGap: BEAM_GAP, full: power * LASER_DAMAGE_MULT, boss,
+    ...(hidden.length ? { hidden } : {}),
+    ...(style === 'armada' ? { armada: armadaSplits() } : {}),
+  };
 }
+
+/** The Phantom is showing at `at` (ms). */
+export const phantomShows = (plan: Pick<DogfightPlan, 'hidden'>, at: number): boolean => !(plan.hidden ?? []).some(([a, b]) => at >= a && at < b);
+
+/** How long the Phantom showed in the first `ms`. */
+export function shownMs(plan: Pick<DogfightPlan, 'hidden'>, ms: number): number {
+  return ms - (plan.hidden ?? []).reduce((a, [from, to]) => a + Math.max(0, Math.min(to, ms) - Math.min(from, ms)), 0);
+}
+
+/** A pirate armada (A.3): two scrappy pirates then a raider, one after the other. Its whole hull and bounty. */
+export const ARMADA = { hull: PIRATE_TIERS[0].hull * 2 + PIRATE_TIERS[1].hull, bounty: PIRATE_TIERS[0].bounty * 2 + PIRATE_TIERS[1].bounty } as const;
+/** The hull left when ship 2 and ship 3 arrive. */
+export const armadaSplits = (): [number, number] => [ARMADA.hull - PIRATE_TIERS[0].hull, PIRATE_TIERS[1].hull];
+/** Which armada ship (1 to 3) is fighting, from the hull left. */
+export const armadaShip = (hullLeft: number): 1 | 2 | 3 => (hullLeft > armadaSplits()[0] ? 1 : hullLeft > armadaSplits()[1] ? 2 : 3);
 
 /** Rust-Beard's phase from his hull: 1 shields up (lasers do half), 2 engines open (beams double), 3 last stand. */
 export const bossPhase = (pirateHull: number, maxHull: number): 1 | 2 | 3 => (pirateHull > (maxHull * 2) / 3 ? 1 : pirateHull > maxHull / 3 ? 2 : 3);
@@ -321,7 +351,8 @@ export function settleLive(t: Trader, fight: Fight, report: LiveReport, mathsOff
   const ms = Math.round(clamp(report.ms, 0, plan.ms));
   // Maths off: every charge is full, the store and all its top-ups.
   const bank = mathsOff ? Array.from({ length: bankMax(t) }, () => 100) : fight.bank ?? [];
-  const autoMax = plan.autoDmg > 0 ? Math.floor(ms / plan.autoEvery) + 1 : 0;
+  // The Phantom: auto-fire only lands while it shows.
+  const autoMax = plan.autoDmg > 0 ? Math.floor(shownMs(plan, ms) / plan.autoEvery) + 1 : 0;
   const beamMax = Math.min(bank.length, Math.floor(ms / plan.beamGap) + 1);
   let hits = 0;
   let beams = 0;
