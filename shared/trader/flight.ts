@@ -25,6 +25,7 @@ import {
 } from './config';
 import type { Fight } from './fight';
 import { laserPower } from './lasers';
+import { FLARE_LASER_PCT } from './events';
 import { freeHolds, setCargo, type Trader } from './state';
 
 export const LANES = 3;
@@ -198,7 +199,7 @@ const AUTO_EVERY = 600;
 const BEAM_GAP = 1500;
 
 /** The lasers in a fight: the ship's own plus any lent (Commander Vex's Navy laser). */
-const powerIn = (t: Trader, fight: Fight): number => laserPower(t) + (fight.lent ?? 0);
+const powerIn = (t: Trader, fight: Fight): number => Math.floor(((laserPower(t) + (fight.lent ?? 0)) * (fight.flare ? FLARE_LASER_PCT : 100)) / 100);
 
 export function dogfightPlan(t: Trader, fight: Fight): DogfightPlan {
   const random = seededRandom(`trader-dogfight:${fight.seed}`);

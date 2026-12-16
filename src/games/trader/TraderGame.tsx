@@ -9,6 +9,8 @@ import { KRAKEN_PEARL, cutlassPlanet } from '../../../shared/trader/bosses';
 import { coveMarket, covePlanet, wormholeTwin } from '../../../shared/trader/frontier';
 import { MINE_DEPTH, ROBOT_ZAP, WRECK_RANK, WRECK_ROOMS, canMine } from '../../../shared/trader/salvage';
 import { RELICS } from '../../../shared/trader/relics';
+import { SIEGE_WINS } from '../../../shared/trader/events';
+import { EventsStrip } from './Events';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
 import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
@@ -720,6 +722,8 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     else if (next.outcome === 'won' && next.boss === 'cutlass') lines.push(`👑 Reward: ${cr(pirateBounty(next))}, and her Cutlass laser is yours. It fits on any ship without a slot!`);
     else if (next.outcome === 'won' && next.style === 'armada') lines.push(`⚓ The whole armada is beaten! Bounty for all three ships: ${cr(pirateBounty(next))}.`);
     else if (next.outcome === 'won') lines.push(`You earned a bounty of ${cr(PIRATE_TIERS[tier].bounty)}.`);
+    if (reply.siege?.broken) lines.push(`🏰 You broke the siege! Reward crate: ${cr(reply.siege.crate ?? 0)}.`);
+    else if (reply.siege) lines.push(`🏰 Siege fight won: ${reply.siege.wins} of ${SIEGE_WINS}. Land here again to fight the next pirate.`);
     if (next.outcome === 'robbed') lines.push('Some of your cargo is gone, but you still have your ship and your credits.');
     if (next.outcome === 'destroyed') lines.push('You lost your cargo and your ship, but you kept your credits. A free Flea is waiting for you.');
     if (next.outcome === 'knocked') lines.push('Fix your hull at a shipyard if you need to, then fight them again from the Trade screen.');
@@ -1109,6 +1113,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'trade' && openQuest && questClue && !questHere.steps.length && questClue.step.planet !== t.location && <QuestClue quest={openQuest} text={questClue.text} onReveal={() => reveal(questClue.step.index)} />}
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
+                {tab === 'trade' && <EventsStrip galaxy={galaxy} game={game} onShowMap={showOnMap} />}
                 {tab === 'trade' && canMine(galaxy, t.location) && rankOf(game) >= WRECK_RANK && !(game.mined?.day === t.day && game.mined.planets.includes(t.location)) && (
                   <div className="st-wormcard">
                     <span>⛏️ This planet has an asteroid mine. Drill for Ore, crystals and maybe a Star diamond! (Once a day.)</span>

@@ -155,3 +155,6 @@ export const pearlArt = () => file('bosses', 'kraken-pearl');
 
 /** An alien relic (A.6) by its id. */
 export const relicArt = (id: string) => file('relics', id);
+
+/** A weekly galaxy event's banner (A.7) by its id. */
+export const eventArt = (id: string) => file('events', id);

@@ -28,6 +28,8 @@ export const FEATS = {
   mined: 'Asteroid drills that went deeper',
   relics: 'Alien relics found',
   cloaks: 'Times slipped past unseen with the Cloaking device',
+  nova_runs: 'Trades that helped a planet whose star is going nova',
+  sieges: 'Sieges broken',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

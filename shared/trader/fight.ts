@@ -22,6 +22,7 @@ import {
 } from './config';
 import { nextShot, shotDamage } from './flight';
 import { laserPower } from './lasers';
+import { FLARE_LASER_PCT } from './events';
 import { CUTLASS_HULL_PCT, CUTLASS_REWARD } from './bosses';
 import { setCargo, type Trader } from './state';
 
@@ -64,6 +65,10 @@ export interface Fight {
   boss?: 'rustbeard' | 'cutlass';
   /** A pirate from the bounty board (F.6): their id, for the bounty. */
   wanted?: string;
+  /** A solar flare this week (A.7): lasers weaker (the shields were made stronger when the fight started). */
+  flare?: boolean;
+  /** A siege fight (A.7): the week of the siege, so a win counts towards breaking it. */
+  siege?: number;
   /** A quest pirate that flies like a wanted one (the Sneaky Twins zigzag, quests 16-20). */
   style?: WantedStyle;
 }
@@ -73,7 +78,7 @@ export { laserPower };
 export const shieldPower = (t: Trader): number => t.shields.reduce((a, s) => a + SHIELDS[s].power, 0);
 
 /** The lasers in this fight: the ship's own plus any lent for it. */
-export const fightPower = (t: Trader, fight: Pick<Fight, 'lent'>): number => laserPower(t) + (fight.lent ?? 0);
+export const fightPower = (t: Trader, fight: Pick<Fight, 'lent' | 'flare'>): number => Math.floor(((laserPower(t) + (fight.lent ?? 0)) * (fight.flare ? FLARE_LASER_PCT : 100)) / 100);
 
 /** A pirate armada's whole hull (A.3): kept here so fight.ts doesn't need flight.ts. */
 const ARMADA_HULL = PIRATE_TIERS[0].hull * 2 + PIRATE_TIERS[1].hull;

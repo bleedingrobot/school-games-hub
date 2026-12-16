@@ -112,6 +112,8 @@ export interface MoveReply {
   wreck?: Outcome['wreck'];
   mine?: Outcome['mine'];
   relic?: string;
+  /** A siege fight won (A.7). */
+  siege?: Outcome['siege'];
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */
