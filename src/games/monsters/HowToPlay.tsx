@@ -12,6 +12,7 @@ import { TYPE_LABEL, TYPES, strongAgainst } from '../../../shared/monsters/types
 import { EGGS, HATCH_SPOTS } from '../../../shared/monsters/quests/eggs';
 import { GIANTS } from '../../../shared/monsters/quests/giants';
 import { COMET } from '../../../shared/monsters/world/comet';
+import { TUNING } from '../../../shared/monsters/rules';
 import { QUESTS } from '../../../shared/monsters/quests/quests';
 import { TypeChart } from './TypeChart';
 
@@ -143,6 +144,10 @@ export function HowToPlayBody() {
           On Planet Numora there is <strong>space weather</strong> instead: a meteor shower, a double-moon night (more rare aliens), a star storm or calm skies.
           Every day a <strong>comet</strong> lands in one region with an alien riding on it. Find the comet crater and beat it once a day for {COMET.bits} bonus Star bits.
           A comet battle doesn’t count towards your {BATTLES_PER_DAY} a day.
+        </p>
+        <p>
+          On the planet your monsters can grow to level {TUNING.maxLevel}. A fully grown Earth monster at level {TUNING.cosmicLevel} or more grows into its <strong>Cosmic form</strong>: stronger, glowing with stars, and with a new Cosmic attack.
+          The Power up there is a <strong>Stretch power up</strong>: a question from your next step up the maths ladder, for an even bigger boost.
         </p>
       </section>
 
