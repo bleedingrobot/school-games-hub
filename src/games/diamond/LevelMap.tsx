@@ -27,6 +27,8 @@ import { KeyBadge } from '../../kit';
 
 /** The colour of each level's chamber wall, from the topsoil down to the diamond heart. */
 const CHAMBER = ['#7d4f25', '#b86236', '#7f7665', '#232b45', '#33254c', '#1b344c', '#7c6d57', '#52332d', '#331512', '#24163d'];
+/** A boss lair's colour, behind its own painting. */
+const LAIR = '#1a0906';
 
 /** A layer of the depth gauge: a strip from the middle of that level's own painting, or its colour until there is one. */
 function layerLook(level: number): string {
@@ -34,7 +36,7 @@ function layerLook(level: number): string {
   const painted = paintFile('levels', `${n}-800`);
   const tint = caveTint(level);
   const wash = tint ? `linear-gradient(${tint}, ${tint}), ` : '';
-  return painted ? `${wash}linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(${painted}) center 60% / cover, ${CHAMBER[n - 1]}` : `${wash}${CHAMBER[n - 1]}`;
+  return painted ? `${wash}linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)), url(${painted}) center 60% / cover, ${(CHAMBER[n - 1] ?? LAIR)}` : `${wash}${(CHAMBER[n - 1] ?? LAIR)}`;
 }
 
 /** Where a pupil stands on one level or cavern. */
@@ -223,7 +225,7 @@ export function LevelMap({
     <section className={`dd-map${still ? ' is-still' : ''}`} aria-labelledby="dd-map-title">
       {/* The chosen level's painting fills the whole window behind everything, fading in afresh when a new level is picked. */}
       <div className="dd-map__art" aria-hidden="true">
-        {pickArt ? <img key={selected} className="dd-map__paint" src={pickArt} alt="" style={{ background: `${CHAMBER[pickArtLevel - 1]} url(${paintFile('levels', `${pickArtLevel}-800`) ?? ''}) center / cover` }} /> : <div key={selected} className="dd-map__paint" style={{ background: CHAMBER[pickArtLevel - 1] }} />}
+        {pickArt ? <img key={selected} className="dd-map__paint" src={pickArt} alt="" style={{ background: `${(CHAMBER[pickArtLevel - 1] ?? LAIR)} url(${paintFile('levels', `${pickArtLevel}-800`) ?? ''}) center / cover` }} /> : <div key={selected} className="dd-map__paint" style={{ background: (CHAMBER[pickArtLevel - 1] ?? LAIR) }} />}
         <div className="dd-map__shade" />
         {!still && Array.from({ length: 14 }, (_, i) => <span key={i} className="dd-spark" style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 0.83) % 7}s`, animationDuration: `${6 + (i % 5)}s` }} />)}
       </div>

@@ -9,6 +9,7 @@ import { bossOpen, nzDate, type Player } from '../../../shared/diamond/progress'
 import { bossesBeaten } from '../../../shared/diamond/bosses';
 import { WORKSHOP_ITEMS } from '../../../shared/diamond/workshopItems';
 import { drawBossFace } from './art/boss';
+import { paintFile } from './art/paint';
 import { levelName } from './levelNames';
 import { Sprite } from './Sprite';
 
@@ -20,7 +21,7 @@ export function BossHall({ player, now, still, onFight, onBack }: { player: Play
   const today = nzDate(now);
   const cup = BOSS_CUP_STEPS.filter((n) => beaten >= n).length;
   return (
-    <section className="dd-page" aria-labelledby="dd-bosses-title">
+    <section className="dd-page dd-boss-hall-page" aria-labelledby="dd-bosses-title" style={paintFile('bosses', 'hall') ? { background: `linear-gradient(rgba(10,5,3,0.55), rgba(10,5,3,0.75)), url(${paintFile('bosses', 'hall')}) center / cover` } : undefined}>
       <div className="dd-page__top">
         <button type="button" className="button button--light-outline dd-btn" data-key="enter esc" onClick={onBack}>Back to the map</button>
         <h2 id="dd-bosses-title" ref={heading} tabIndex={-1} className="dd-title">Boss Hall</h2>

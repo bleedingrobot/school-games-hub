@@ -189,3 +189,36 @@ Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths M
 **Rewards:** 7 achievements (First Meteorite, Half the Chart, Full Star Chart, Shooting Star, Star Heart, Shower Dodger: pass a shower level without one empty drop, Space Ace: all 30 stars), the Star Chart Trophy (4, 8, 12 kinds), the Full Star Chart picture, 3 claw looks earned at 4, 8 and 12 kinds (Rocket Claw, Laser Rope, Comet Trail). Points: 3 for the first space find, plus the usual first pass and new stars.
 
 **Pace** (`npm run diamond:sim -- --levels 60 --from 31 --to 40`, 17 Dec 2026, middling maths): good bots pass 95% to 100% of tries, steady 90% to 100%, shaky 60% to 98%; Crystal Asteroid (2 orbits, needs an uncommon) and Solar Flare Zone (showers, 7 finds) are the hardest. Low gravity makes the Asteroid Mine a little kinder than the Fossil Dig, to make up for things moving.
+
+## Burrow Boss (fights 101 to 104)
+
+*Plan: [DIAMOND-BOSS-PLAN.md](DIAMOND-BOSS-PLAN.md). Numbers in `shared/diamond/config.ts` (`BOSSES`); moves in `shared/diamond/bosses.ts`.*
+
+- **Way in:** each boss's lair opens for good once its part's last level was ever passed: Grumble after level 10 (the Heart Diamond), Queen Wriggla after cavern 20 (`lifetime.caveBest`), Old Bonejaw after bed 30 (`lifetime.bedBest`), the Meteor Mole King after asteroid 40 (`lifetime.rockBest`, new). New Season never shuts one. The lair is a stone at the bottom of its tab's depth gauge; Grumble's sits under the Heart Diamond, asleep and locked until then.
+- **Level ids 101 to 104**, so a fight never clashes with the digging levels 1 to 40 (`isLevel`, `isBoss`). Fights are never limited: no daily new-level rule, no boosts, no kept field (every fight is its own seed).
+- **The fight:** 90 seconds. The boss tunnels side to side near the bottom (`patrolAt`: a bounce from the fight's seed and the tick, like a crab). It has **3 weak spots** on 8 places round its top (`ANCHORS`, from the fixed angle table). A claw that touches a weak spot is a **Strike!**: a question from the pupil's own ladder (the same maker and the same `answer` call as Hold on!; the clock stops). Right: a hit. Wrong: the boss shrugs it off. Either way that spot moves to a free place (from `STREAM.boss` and the strike count, so the replay agrees). A weak spot within reach always wins over the body; touching the body just bonks and the claw comes back empty.
+- **Rock kicks:** a few small rocks lie in the field at the start; every `kickEvery` seconds the boss kicks one up (pre-made from `STREAM.kick`: a rock can't be touched before its tick, flies 18 ticks, then lands in reach above the boss). Grab rocks that block the way, as anywhere.
+- **Question cap: 12 a fight.** After that a weak-spot hit counts on its own (`free` in the result), so a weaker pupil can still finish.
+- **Win:** the hits reach the boss's health; the spots go dark, the claw reels up and the fight ends (the time is taken at the winning hit). Stars don't apply.
+- **Coins:** a fight's coins are the chest share for the hits landed (`fightCoins`); a win is the whole chest. **One counted win a day per boss** (NZ date, `last` in the Boss Hall) keeps all of it; any other fight keeps 12% (like a replay). First ever win of a boss: 5 points and its claw look.
+- **Boss Hall** (`lifetime.bosses`: boss id -> `{ wins, best, last }`, kept for good): every boss, beaten or not, wins, fastest win in seconds, whether today's chest is still there, and the claw look.
+
+| Boss | Fight | After | Health | Chest | Speed (units a tick) | Spot size | Kicks | Rocks at start | Claw look |
+|---|---|---|---|---|---|---|---|---|---|
+| Grumble the Giant Mole | 101 | level 10 | 6 | 100 | 1.6 | 8 | 1 every 6 s | 3 | Mole Paw |
+| Queen Wriggla, the cave worm | 102 | cavern 20 | 8 | 200 | 1.6 | 13 | 1 every 6 s | 3 | Worm Hook |
+| Old Bonejaw, the fossil dragon | 103 | bed 30 | 10 | 300 | 1.6 | 13 | 1 every 6 s | 3 | Bonejaw Talon |
+| The Meteor Mole King | 104 | asteroid 40 | 12 | 400 | 1.5 | 16 | 1 every 5 s | 4 | Meteor Grabber |
+
+**Rewards:** 7 achievements (Boss Beater, Mole Mauler, Worm Wrangler, Dragon Tamer, Mole King Crusher, Speed Strike: beat any boss with 30 s left, All Four Bosses), each with `how` and `tier`, sorts 50 to 56; the Boss Trophy (1, 3 and 4 bosses; trophy sort 295). The plan's "Dragon Talon" is called **Bonejaw Talon** (`bone-talon`), because the Workshop already sells a Dragon Talon.
+
+**Pace** (`npm run diamond:sim -- --bosses 100`, 17 Dec 2026). Win rate of one fight; the "steady Year 3 bot" is steady aim with middling maths (70% right):
+
+| Boss | good aim, strong maths | steady Year 3 | steady, weak maths | shaky, middling | Year 3: tries to first win within 3 |
+|---|---|---|---|---|---|
+| Grumble | 100% | 49% | 13% | 6% | 91% |
+| Queen Wriggla | 100% | 51% | 14% | 4% | 86% |
+| Old Bonejaw | 99% | 33% | 8% | 3% | 66% |
+| Meteor Mole King | 96% | 18% | 6% | 1% | 36% |
+
+A steady Year 3 bot beats Grumble in 1 to 3 tries (about half on the first). Weak maths makes bosses hard: the question cap of 12 is rarely reached in 90 seconds, so a wrong answer costs a strike.

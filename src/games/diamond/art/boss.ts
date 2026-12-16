@@ -114,9 +114,15 @@ export function drawWeakSpot(c: Ctx, id: BossId, x: number, y: number, reach: nu
   const pulse = still ? 1 : 0.85 + 0.15 * Math.sin(t * 6);
   const glow = LOOK[id].glow;
   c.save();
-  const g = c.createRadialGradient(x, y, 0, x, y, reach * 1.4 * pulse);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, glow); g.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = g; circle(c, x, y, reach * 1.4 * pulse); c.fill();
+  const img = paintNow('bosses', 'weak-spot');
+  if (img) {
+    const size = reach * 2.4 * pulse;
+    c.drawImage(img, x - size / 2, y - size / 2, size, size);
+  } else {
+    const g = c.createRadialGradient(x, y, 0, x, y, reach * 1.4 * pulse);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, glow); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; circle(c, x, y, reach * 1.4 * pulse); c.fill();
+  }
   // A ring and a cross: a target, so it reads without colour too.
   c.strokeStyle = '#fff'; c.lineWidth = 2.5;
   circle(c, x, y, reach * 0.8); c.stroke();

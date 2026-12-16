@@ -97,7 +97,7 @@ export function PlayLevel({
   const asteroid = spec.asteroid;
   /** A Burrow Boss fight (levels 101 to 104). */
   const boss = spec.boss;
-  /** The level whose look the background and its sparkles borrow (a boss's lair: its part's last level). */
+  /** The level whose sparkles a fight's lair borrows (its part's last level: stars in the Asteroid Mine's). */
   const scene = boss ? boss.after : started.level;
   /** Star Scanner: show which space find each one is. */
   const scanner = started.boosts.includes('starScanner');
@@ -360,7 +360,7 @@ export function PlayLevel({
         const b = bg.getContext('2d');
         if (b) {
           b.setTransform(scale, 0, 0, scale, ox, oy);
-          bgPainted = drawWideBackground(b, scene, big, scale, { x0: -ox / scale, y0: -oy / scale, x1: (pw - ox) / scale, y1: (ph - oy) / scale });
+          bgPainted = drawWideBackground(b, started.level, big, scale, { x0: -ox / scale, y0: -oy / scale, x1: (pw - ox) / scale, y1: (ph - oy) / scale });
         }
         bgKey = key;
       }

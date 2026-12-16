@@ -91,8 +91,8 @@ export const CAVE_TINT = ['rgba(60,160,70,0.22)', 'rgba(40,120,200,0.22)', 'rgba
 
 /** The level whose look a level is drawn with: its own, or the borrowed one for a cavern with no painting yet. */
 export function artLevel(level: number): number {
-  // A boss's lair borrows the look of its part's last level until it has its own painting.
-  if (isBoss(level)) return artLevel(levelSpec(level).boss!.after);
+  // A boss's lair (paint/levels/101.webp to 104.webp) borrows the look of its part's last level until it has its own painting.
+  if (isBoss(level)) return paintFile('levels', String(level)) ? level : artLevel(levelSpec(level).boss!.after);
   if (level < FIRST_CAVERN) return level;
   if (level >= FIRST_ASTEROID) return asteroidBorrow(level);
   if (level >= FIRST_BED) return bedBorrow(level);
@@ -100,7 +100,7 @@ export function artLevel(level: number): number {
 }
 
 /** A colour wash over a cavern or bed that has no painting of its own (none for levels 1 to 10). */
-export const caveTint = (level: number) => (isBoss(level) ? 'rgba(70,10,0,0.35)' : level >= FIRST_ASTEROID ? asteroidTint(level) : level >= FIRST_BED ? bedTint(level) : level >= FIRST_CAVERN && !paintFile('levels', String(level)) ? CAVE_TINT[level - FIRST_CAVERN] : null);
+export const caveTint = (level: number) => (isBoss(level) ? (paintFile('levels', String(level)) ? null : 'rgba(70,10,0,0.35)') : level >= FIRST_ASTEROID ? asteroidTint(level) : level >= FIRST_BED ? bedTint(level) : level >= FIRST_CAVERN && !paintFile('levels', String(level)) ? CAVE_TINT[level - FIRST_CAVERN] : null);
 
 /** How rare it looks to a pupil: "Rare · 14% of monsters". */
 export const tierWords = (tier: DigTier) => TIER_RULES[tier].name;
