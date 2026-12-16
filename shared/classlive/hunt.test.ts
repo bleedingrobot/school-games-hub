@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { markQuestion } from '../maths/serverQuestions';
 import { rewardsOf } from './rewards';
-import { classLiveStep, type RoomView } from './server';
+import { classLiveStationStep, classLiveStep, type RoomView } from './server';
+import { stationCode } from './jail';
 import { PRETEND_CLASS, PRETEND_TEACHER, pretendClass, pretendClock } from './pretendClass';
 import { addHunter, compassWay, HUNT_POSTERS, makeHuntTeams, makeRoutes, newHunt, openChest, posterOfCode, qrText, scanHunt, squareAt, type HuntGame } from './hunt';
 import type { HuntKid, HuntPublic } from './huntServer';
 
 describe('Code Hunt', () => {
-  it('server: posters, fair routes, Make teams, solve then find the square, wrong poster, finish, points; compass clues; chest code', async () => {
+  it('server: posters, fair routes, Make teams, solve then find the square, wrong poster, finish, points; compass clues; chest code; start with my class', async () => {
     // Every poster sits in the square it says, no two in one square, and its QR text reads back to it.
     expect(HUNT_POSTERS.map((p) => squareAt(p.x, p.y))).toEqual(HUNT_POSTERS.map((p) => p.square));
     expect(new Set(HUNT_POSTERS.map((p) => p.square)).size).toBe(HUNT_POSTERS.length);
@@ -105,5 +106,25 @@ describe('Code Hunt', () => {
     expect(openChest(cg, 0, [...code].reverse().join('') === code ? '0000x' : [...code].reverse().join(''), 2)).toMatchObject({ ok: true, right: false });
     expect(openChest(cg, 0, code, 3)).toMatchObject({ ok: true, right: true });
     expect([ct.doneAt, cg.finished]).toEqual([3, [0]]);
+
+    // "Start with my class": the class list loads, away pupils are left out, each team's iPad types its own code.
+    const sroom = (await step(PRETEND_TEACHER, { action: 'open', classId: PRETEND_CLASS, activity: 'hunt', stops: 4, stations: true })).body.room as number;
+    const sg = () => pc.db.rooms.get(sroom)!.session.game as HuntGame;
+    expect([sg().roster.length, sg().stations]).toEqual([9, { teams: [] }]);
+    expect((await step(pc.ids[0], { action: 'join', room: sroom })).status).toBe(409);
+    expect((await step(PRETEND_TEACHER, { action: 'jailaway', room: sroom, pupil: pc.ids[8], away: true })).status).toBe(200);
+    await step(PRETEND_TEACHER, { action: 'huteams', room: sroom });
+    expect(sg().teams.flatMap((t) => t.order)).not.toContain(pc.ids[8]);
+    const pins = sg().stations!.teams.map((x) => x.pin);
+    expect(new Set(pins).size).toBe(sg().teams.length);
+    const station = (body: Record<string, unknown>) => classLiveStationStep(pc.services, body);
+    expect((await station({ action: 'station', code: stationCode(sroom, pins[0] === '0000' ? '0001' : '0000') })).status).toBe(404);
+    const got = await station({ action: 'station', code: stationCode(sroom, pins[1]) });
+    expect([got.status, got.body.team, sg().teams[1].ready, sg().teams[0].ready]).toEqual([200, 1, true, undefined]);
+    const key = got.body.key as string;
+    expect((await station({ action: 'look', room: sroom, key: 'nope' })).status).toBe(403);
+    await step(PRETEND_TEACHER, { action: 'start', room: sroom });
+    const sq = await station({ action: 'ask', room: sroom, key, team: 0 });
+    expect([sq.status, (sq.body.kid as HuntKid).team, !!sq.body.question]).toEqual([200, 1, true]);
   });
 });

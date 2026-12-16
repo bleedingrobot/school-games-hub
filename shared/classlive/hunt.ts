@@ -143,6 +143,8 @@ export interface HuntTeam {
   chestTries?: number;
   /** The last poster found (for the big screen's pin). */
   last: { poster: number; by: string; t: number } | null;
+  /** "Start with my class": the team's iPad typed its code (James, 17 Dec 2026). */
+  ready?: boolean;
 }
 
 export interface HuntMine {
@@ -166,6 +168,14 @@ export interface HuntGame {
   chest?: boolean;
   /** Compass words in te reo Māori first (James, 17 Dec 2026: a switch). Old games: on. */
   reo?: boolean;
+  /**
+   * "Start with my class" (James, 17 Dec 2026; like Real-life Four Corners): the class list loads, the teacher taps away
+   * pupils off, Make teams picks a starter for each team, who types their team's code on any iPad (/#/station). Each
+   * team's pin and key (only the teacher's screen sees these) are dealt at Make teams. Missing: pupils sign in and join.
+   */
+  stations?: { teams: { pin: string; key: string }[] };
+  /** Pupils the teacher marked away ("Start with my class"): left out of the teams. */
+  away?: string[];
   made: boolean;
   teams: HuntTeam[];
   mine: Record<string, HuntMine>;
@@ -178,7 +188,10 @@ export type HuntEvent =
   | { type: 'hunt_found'; t: number; team: number; pupil: string; poster: number }
   | { type: 'hunt_done'; t: number; team: number; place: number }
   | { type: 'hunt_skip'; t: number; team: number; pupil: string }
-  | { type: 'hunt_chest'; t: number; team: number; right: boolean };
+  | { type: 'hunt_chest'; t: number; team: number; right: boolean }
+  | { type: 'hunt_ready'; t: number; team: number }
+  /** "Start with my class": the teacher marked a pupil away or back (`who`: they aren't in the room). */
+  | { type: 'hunt_away'; t: number; who: string; away: boolean };
 
 export const huntStopsOf = (v: unknown): number => ((HUNT_STOPS as readonly number[]).includes(v as number) ? (v as number) : DEFAULT_HUNT_STOPS);
 export const huntLengthOf = (v: unknown): number => ((HUNT_LENGTHS as readonly number[]).includes(v as number) ? (v as number) : DEFAULT_HUNT_LENGTH);
@@ -238,7 +251,8 @@ export function addHunter(g: HuntGame, p: RosterPupil) {
 /** The teacher's Make teams: whoever joined, shuffled, teams of about 4 (at most 8, so never more teams than posters). */
 export function makeHuntTeams(g: HuntGame, random: () => number): boolean {
   if (g.made || g.roster.length < 2) return false;
-  const ids = shuffled(g.roster.map((p) => p.id), random);
+  const ids = shuffled(g.roster.filter((p) => !g.away?.includes(p.id)).map((p) => p.id), random);
+  if (ids.length < 2) return false;
   const n = Math.min(teamCountFor(ids.length), HUNT_POSTERS.length);
   const routes = makeRoutes(n, HUNT_POSTERS.length, g.stops, random);
   g.teams = routes.map((route) => ({
@@ -330,6 +344,14 @@ export function openChest(g: HuntGame, team: number, code: unknown, at: number):
   g.finished.push(team);
   events.push({ type: 'hunt_done', t: at, team, place: g.finished.length });
   return { ok: true, right, events };
+}
+
+/** "Start with my class": the teacher taps a pupil who is away (left out of the teams), or back. Before Make teams only. */
+export function setHuntAway(g: HuntGame, id: string, away: boolean): boolean {
+  if (g.made || !g.roster.some((p) => p.id === id)) return false;
+  const list = g.away ?? [];
+  g.away = away ? [...list.filter((x) => x !== id), id] : list.filter((x) => x !== id);
+  return true;
 }
 
 /** "Not here?": the next pupil in the team solves instead (only before they've answered this stop's question). */

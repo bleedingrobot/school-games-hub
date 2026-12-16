@@ -9,6 +9,8 @@ import { useParams } from 'react-router';
 import type { JailPublic } from '../../../shared/classlive/jailServer';
 import type { RoomView } from '../../../shared/classlive/server';
 import { useKeepAwake } from '../../lib/keepAwake';
+import type { HuntPublic } from '../../../shared/classlive/huntServer';
+import { HuntPad } from './HuntPad';
 import { JailPad } from './JailPad';
 import { PadGuard } from './PadGuard';
 import { painted } from './paintedArt';
@@ -20,12 +22,14 @@ const KEPT = 'classlive-jail-station';
 /** How often a station asks for the room (the jail list, the start, the end). */
 const LOOK_MS = 2000;
 
-type Kept = { room: number; key: string };
+/** `team`: a Code Hunt team iPad (huntStationStep), not a jail station. */
+type Kept = { room: number; key: string; team?: number };
 
 function readKept(): Kept | null {
   try {
     const v = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Partial<Kept> | null;
-    return v && Number.isSafeInteger(v.room) && typeof v.key === 'string' ? { room: v.room as number, key: v.key } : null;
+    return v && Number.isSafeInteger(v.room) && typeof v.key === 'string'
+      ? { room: v.room as number, key: v.key, ...(Number.isInteger(v.team) ? { team: v.team } : {}) } : null;
   } catch {
     return null;
   }
@@ -60,9 +64,9 @@ export function StationPage({ call = stationCall }: { call?: StationSend } = {})
     setProblem('');
     const out = await call({ action: 'station', code: code.replace(/\s+/g, '') });
     setBusy(false);
-    const b = out.body as { room?: number; key?: string; view?: RoomView; error?: string };
+    const b = out.body as { room?: number; key?: string; team?: number; view?: RoomView; error?: string };
     if (out.status !== 200 || !b.room || !b.key) { setProblem(String(b.error ?? 'That code didn’t work. Try again.')); return; }
-    const k = { room: b.room, key: b.key };
+    const k: Kept = { room: b.room, key: b.key, ...(typeof b.team === 'number' ? { team: b.team } : {}) };
     keep(k);
     setKept(k);
     if (b.view) setView(b.view);
@@ -93,6 +97,19 @@ export function StationPage({ call = stationCall }: { call?: StationSend } = {})
     return () => { dead = true; window.clearTimeout(timer); };
   }, [link, forget]);
 
+  const hunt = view?.game.kind === 'hunt' ? (view.game as HuntPublic) : null;
+  if (link && kept && view && hunt) {
+    // Code Hunt (James, 17 Dec 2026): this iPad is its team's device, nobody signed in.
+    const device = hunt.teams[kept.team ?? -1]?.device?.id ?? null;
+    return (
+      <div className="cl-c">
+        <div className="cl-c-body">
+          <PadGuard><HuntPad link={link} room={kept.room} view={view} setView={setView} me={device} station /></PadGuard>
+          {view.state === 'over' && <button type="button" className="cl-btn jl-station__new" onClick={() => forget()}>Type a new code</button>}
+        </div>
+      </div>
+    );
+  }
   const g = view?.game.kind === 'jail' ? (view.game as JailPublic) : null;
   const back = g ? painted('jail', `station-${g.map}`) ?? painted('corners', `jail-${g.map}`) ?? painted('corners', `back-${g.map}`) : null;
 
@@ -117,14 +134,14 @@ export function StationPage({ call = stationCall }: { call?: StationSend } = {})
           className="jl-station__entry"
           onSubmit={(e) => { e.preventDefault(); if (!busy && typed.trim()) void tryCode(typed); }}
         >
-          <h1>🔒 Jail station</h1>
-          <p>Type the station code from the big screen. Nobody needs to sign in on this iPad.</p>
+          <h1>🔢 Type the code</h1>
+          <p>Type the code from the big screen (a jail station or your Code Hunt team). Nobody needs to sign in on this iPad.</p>
           <input
             className="jl-station__input" inputMode="numeric" autoComplete="off" maxLength={14} value={typed}
             onChange={(e) => setTyped(e.target.value.replace(/[^\d]/g, ''))} aria-label="Station code" placeholder="Code" autoFocus
           />
           {problem && <p className="jl-problem" role="alert">{problem}</p>}
-          <button type="submit" className="cl-btn cl-btn--go" disabled={busy || !typed.trim()}>{busy ? 'One moment…' : 'Make this a jail station'}</button>
+          <button type="submit" className="cl-btn cl-btn--go" disabled={busy || !typed.trim()}>{busy ? 'One moment…' : 'Go'}</button>
           {kept && !view && <p className="jl-wait">Finding the game…</p>}
         </form>
       </div>

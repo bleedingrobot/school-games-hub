@@ -149,13 +149,15 @@ function Places({ g, mine }: { g: HuntPublic; mine: number }) {
   );
 }
 
-export function HuntPad({ link, room, view, setView, me }: {
-  link: ClassLiveLink;
+export function HuntPad({ link, room, view, setView, me, station }: {
+  link: Pick<ClassLiveLink, 'send'>;
   room: number | null;
   view: RoomView;
   setView: (v: RoomView) => void;
-  /** This pupil's id. */
+  /** This pupil's id (on a team iPad with nobody signed in: the team's device pupil). */
   me: string | null;
+  /** A "Start with my class" team iPad (StationPage). */
+  station?: boolean;
 }) {
   const g = view.game as HuntPublic;
   const team = g.teams.findIndex((x) => x.order.some((p) => p.id === me));
@@ -305,8 +307,8 @@ export function HuntPad({ link, room, view, setView, me }: {
         {top}
         <div className="hu-big">
           <p className="hu-up">Team {t.name}</p>
-          <h1 className="hu-name hu-name--mid">📱 Keep this device</h1>
-          <p className="hu-tip">It's your team's only device. Everyone else in your team puts theirs away.</p>
+          <h1 className="hu-name hu-name--mid">{station ? '✅ Ready!' : '📱 Keep this device'}</h1>
+          <p className="hu-tip">{station ? `This is Team ${t.name}'s iPad. Go and sit with your team.` : "It's your team's only device. Everyone else in your team puts theirs away."}</p>
           <TeamList t={t} me={me} />
           <p className="hu-wait">Waiting for your teacher to press Start…</p>
         </div>

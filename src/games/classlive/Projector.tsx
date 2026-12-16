@@ -42,7 +42,7 @@ import { MingleScene } from './MingleScene';
 import { RocketCard, RocketLobbyHead } from './RocketCard';
 import { RocketScene } from './RocketScene';
 import { HeadsUpCard, HeadsUpLobbyHead } from './HeadsUpCard';
-import { HuntCard, HuntLobbyHead } from './HuntCard';
+import { HuntCard, HuntLobbyHead, HuntStationsLobby } from './HuntCard';
 import { HuntScene } from './HuntScene';
 import { huntPublic } from '../../../shared/classlive/huntServer';
 import { HeadsUpScene } from './HeadsUpScene';
@@ -1015,7 +1015,11 @@ function Lobby({ screen, game, room, className, onStart, onTeams, onAway }: { sc
   const n = screen.people.length;
   // Open in the lobby: everyone types the code (no pop-up), and the real-life team games need 2 pupils to start.
   const byCode = !!screen.lobby;
-  const tooFew = ((byCode && game.kind === 'rocket') || game.kind === 'headsup' || game.kind === 'hunt') && n < 2;
+  // Code Hunt "Start with my class": the class list (less anyone away) makes the teams, nobody joins.
+  const huntSt = game.kind === 'hunt' && !!game.stations;
+  const tooFew = huntSt
+    ? game.roster.length - (game.away?.length ?? 0) < 2
+    : ((byCode && game.kind === 'rocket') || game.kind === 'headsup' || game.kind === 'hunt') && n < 2;
   // Heads Up Numbers: Make teams first (from whoever joined), then Start.
   const needTeams = (game.kind === 'headsup' || game.kind === 'hunt') && !game.made;
   const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'hunt' ? <HuntLobbyHead game={huntPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} stations={!!game.stations} />) : <MuralLobbyHead />;
@@ -1024,13 +1028,17 @@ function Lobby({ screen, game, room, className, onStart, onTeams, onAway }: { sc
       {head}
       {game.kind === 'jail' && game.stations
         ? <JailStationsLobby game={game} room={room} onAway={onAway} />
+        : game.kind === 'hunt' && game.stations
+        ? <HuntStationsLobby game={game} room={room} onAway={onAway} />
         : screen.lobby
         ? <div className="cl-lobby__join cl-lobby__join--code">Any class can join! <span className="cl-lobby__class">Go to the <b>Lobby</b> and type the code</span> <b className="cl-lobby__code" aria-label={`Join code ${screen.lobby.code.split('').join(' ')}`}>{screen.lobby.code}</b></div>
         : <div className="cl-lobby__join">Join now!{className ? <span className="cl-lobby__class"> {className}</span> : null}</div>}
-      {!(game.kind === 'jail' && game.stations) && <div className="cl-lobby__count" aria-live="polite">{n === 0 ? (screen.game.kind === 'stars' ? 'Waiting for the first star…' : 'Waiting for the first pupil…') : `${n} ${n === 1 ? 'pupil' : 'pupils'} joined`}</div>}
-      <div className="cl-crowd" style={{ ['--k' as string]: Math.max(1.9, Math.min(3.6, 4 - n * 0.06)) }}>
-        {screen.people.map((pp, i) => <Chip key={pp.id} p={pp} i={i} />)}
-      </div>
+      {!(game.kind === 'jail' && game.stations) && !huntSt && <div className="cl-lobby__count" aria-live="polite">{n === 0 ? (screen.game.kind === 'stars' ? 'Waiting for the first star…' : 'Waiting for the first pupil…') : `${n} ${n === 1 ? 'pupil' : 'pupils'} joined`}</div>}
+      {!huntSt && (
+        <div className="cl-crowd" style={{ ['--k' as string]: Math.max(1.9, Math.min(3.6, 4 - n * 0.06)) }}>
+          {screen.people.map((pp, i) => <Chip key={pp.id} p={pp} i={i} />)}
+        </div>
+      )}
       {needTeams
         ? <button type="button" className="cl-btn cl-btn--go cl-btn--big" disabled={tooFew} title={tooFew ? 'At least 2 pupils need to join first' : undefined} onClick={onTeams}>👥 Make teams</button>
         : <button type="button" className="cl-btn cl-btn--go cl-btn--big" disabled={tooFew} title={tooFew ? 'At least 2 pupils need to join with the code first' : undefined} onClick={onStart}>Start</button>}
