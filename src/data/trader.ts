@@ -115,6 +115,8 @@ export interface MoveReply {
   relic?: string;
   /** A siege fight won (A.7). */
   siege?: Outcome['siege'];
+  /** The Alien Invasion (B.1): the signal, a Decode fragment, Arrival day. */
+  invasion?: Outcome['invasion'];
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */

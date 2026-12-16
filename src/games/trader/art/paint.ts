@@ -158,3 +158,5 @@ export const relicArt = (id: string) => file('relics', id);
 
 /** A weekly galaxy event's banner (A.7) by its id. */
 export const eventArt = (id: string) => file('events', id);
+/** The Alien Invasion (Set B): signal pictures `signal-0` ... `signal-4`, the Arrival day rift `arrival`, and later aliens. */
+export const invasionArt = (id: string) => file('invasion', id);

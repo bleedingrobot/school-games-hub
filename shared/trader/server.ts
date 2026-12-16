@@ -11,6 +11,7 @@ import { turnsToday } from '../unlimited';
 import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
 import { GIFT_MAX, GIFTS_KEPT, isPlayerId, type GiftOut } from './gifts';
+import { DECODE_STEPS, SCIENTIST, addNews, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
 import { FLARE_SHIELD_PCT, NOVA_GOODS, SIEGE_CRATE_CREDITS, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { isBanned } from './market';
 import { pickRelic, type RelicId } from './relics';
@@ -112,6 +113,8 @@ export interface Game {
   mined?: { day: number; planets: number[] };
   /** Crew who left this morning because their wage could not be paid (shown once). Missing: none. */
   crewLeft?: CrewMember[];
+  /** The Alien Invasion (Set B), per pupil. Missing: not unlocked yet. */
+  invasion?: Invasion;
   /** The cargo gift sent today (A.9): one a day. Turned into a gift row by the database when saved. */
   giftOut?: GiftOut;
   /** Ids of the gifts opened, newest last (at most GIFTS_KEPT). The database marks each new one opened when saved. */
@@ -256,6 +259,8 @@ export interface Outcome {
   deal?: { took: boolean };
   /** What a Star Forge change came to (positive: paid). */
   forge?: { total: number; worth: number };
+  /** The Alien Invasion (B.1): the signal heard, a Decode fragment found (its index), the aliens arriving. */
+  invasion?: { signal?: true; fragment?: number; arrival?: true };
   /** A gift sent (A.9). */
   gift?: { good: number; qty: number };
   /** A gift opened (A.9). */
@@ -596,6 +601,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const over = done.length >= WRECK_PICKS;
       g.pending = over ? null : { kind: 'wreck', searched: done };
       bump(g, 'wrecks_searched');
+      if (g.invasion && DECODE_STEPS[g.invasion.step]?.key === 'wreck') decodeStep(g, out);
       const found: NonNullable<Outcome['wreck']> = { room, right, robot, loot: right ? loot : null, over };
       if (!right) {
         if (robot) g.t = { ...g.t, hull: Math.max(1, g.t.hull - ROBOT_ZAP) };
@@ -901,6 +907,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       escortJump(galaxy, g, t.location, out);
       surveyJump(g, out);
       noteNebula(galaxy, g, seed, out);
+      noteInvasion(galaxy, g, out);
       // Nibs's Junk Belt: a junk run on arrival, instead of what the jump might have met.
       const belt = questStepHere(galaxy, g.t, g.quests, 'junk');
       if (belt !== null) {
@@ -1094,6 +1101,38 @@ function givePet(g: Game, pet: PetId | null): boolean {
  * After any move: the captain's rank (A.2). A rank first reached is saved in the `rank` feat (1 Cadet ... 10), and every
  * second rank gives a pet.
  */
+/** After a landing (B.1): the signal once the invasion is open, and a Decode fragment where one is waiting. */
+function noteInvasion(galaxy: Galaxy, g: Game, out: Outcome): void {
+  if (!g.invasion) {
+    if (!invasionReady(g)) return;
+    g.invasion = addNews({ step: 0 }, g.t.day, `${shipOf(g)} picks up a crackly signal from beyond the stars. ${SCIENTIST.name} wants to decode it.`);
+    setMax(g, 'signal', 1);
+    out.invasion = { signal: true };
+    return;
+  }
+  if (decoded(g.invasion)) return;
+  const target = decodeTarget(galaxy, g.invasion.step);
+  if (target !== null && g.t.location === target) decodeStep(g, out);
+}
+
+/** A Decode fragment found; the last one brings the aliens (Arrival day). */
+function decodeStep(g: Game, out: Outcome): void {
+  const inv = g.invasion!;
+  const found = DECODE_STEPS[inv.step];
+  let next = addNews({ ...inv, step: inv.step + 1 }, g.t.day, `Fragment ${inv.step + 1} of ${DECODE_STEPS.length}: ${found.found}`);
+  setMax(g, 'decoded', next.step);
+  out.invasion = { ...(out.invasion ?? {}), fragment: inv.step };
+  if (decoded(next)) {
+    next = addNews({ ...next, arrived: g.t.day }, g.t.day, 'BREAKING: a purple rift tears open at the edge of the galaxy. The aliens are here! Red alert!');
+    setMax(g, 'contact', 1);
+    out.invasion = { ...out.invasion, arrival: true };
+  }
+  g.invasion = next;
+}
+
+/** "Your ship" in news lines. */
+const shipOf = (g: Game): string => `Your ${SHIPS[g.t.ship]?.name ?? 'ship'}`;
+
 function noteRank(g: Game, out: { rankUp?: { rank: number; pet?: PetId } }): void {
   const rank = rankOf(g) + 1;
   const was = Math.max(1, featOf(g, 'rank'));

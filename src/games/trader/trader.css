@@ -1147,3 +1147,26 @@
 .st-gift { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.3rem 0; }
 .st-gift-send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .st-gift-send select { margin-left: 0.3rem; font: inherit; padding: 0.2rem 0.3rem; border-radius: 8px; max-width: 12rem; }
+
+/* The Alien Invasion (B.1) */
+.st-planet__signal { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 15px; pointer-events: none; animation: st-signal 1.4s ease-in-out infinite; }
+@keyframes st-signal { 50% { opacity: 0.45; transform: translateX(-50%) scale(1.2); } }
+.st-invasion { display: flex; gap: 0.7rem; align-items: flex-start; margin: 0.6rem 0; padding: 0.6rem 0.8rem; border-radius: 12px; border: 1px solid rgba(190, 120, 255, 0.55); background: linear-gradient(120deg, rgba(90, 30, 140, 0.45), rgba(20, 10, 40, 0.6)); }
+.st-invasion__pic { border-radius: 10px; flex: none; }
+.st-invasion__emoji { font-size: 2rem; flex: none; }
+.st-invasion__news { margin: 0.35rem 0 0; font-size: 0.9rem; opacity: 0.9; }
+.st-invasion--alert { flex-direction: column; gap: 0.3rem; border-color: rgba(255, 70, 90, 0.7); }
+.st-invasion__alert { margin: 0; font-weight: 800; color: #ffb0bc; letter-spacing: 0.03em; animation: st-alert 1.2s steps(2, jump-none) infinite; }
+@keyframes st-alert { 50% { color: #ff5068; } }
+.st-invasion__list { margin: 0; padding-left: 0.2rem; list-style: none; font-size: 0.9rem; }
+.st-root--invaded::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(ellipse at 85% 10%, rgba(150, 60, 230, 0.22), transparent 55%), radial-gradient(ellipse at 10% 90%, rgba(120, 40, 200, 0.18), transparent 50%); }
+.st-root--invaded.st-root--still::before { animation: none; }
+.st-arrival { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(8, 2, 20, 0.82); }
+.st-arrival__rift { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.st-arrival__rift::before { content: ''; position: absolute; left: 50%; top: -10%; width: 14px; height: 120%; transform: translateX(-50%) rotate(14deg); background: linear-gradient(#fff, #d18bff 30%, #7a2cff 70%, transparent); box-shadow: 0 0 40px 18px rgba(170, 80, 255, 0.6); animation: st-rift 1.6s ease-out both; }
+.st-arrival__rift img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+@keyframes st-rift { from { height: 0; opacity: 0; } to { height: 120%; opacity: 1; } }
+.st-arrival__card { position: relative; max-width: 34rem; margin: 1rem; padding: 1.2rem 1.4rem; border-radius: 16px; background: rgba(20, 8, 40, 0.92); border: 2px solid #b36bff; text-align: center; }
+.st-arrival__breaking { margin: 0 0 0.4rem; font-weight: 900; letter-spacing: 0.12em; color: #ff6b81; }
+.st-arrival__card h2 { margin: 0 0 0.6rem; font-size: 1.3rem; }
+@media (prefers-reduced-motion: reduce) { .st-arrival__rift::before, .st-planet__signal, .st-invasion__alert { animation: none; } }

@@ -35,6 +35,9 @@ export const FEATS = {
   visitor_credits: 'Credits paid by Forge visitors',
   gifts_sent: 'Cargo gifts sent to classmates',
   gifts_opened: 'Cargo gifts opened',
+  signal: 'Alien signal picked up (1)',
+  decoded: 'Alien signal fragments decoded (of 5)',
+  contact: 'Aliens arrived (1)',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 
