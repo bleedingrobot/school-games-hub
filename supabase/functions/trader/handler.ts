@@ -241,6 +241,7 @@ export function parseActions(raw: unknown): Action[] | null {
       case 'sonic':
       case 'capture':
       case 'defend':
+      case 'queen':
         out.push({ type: a.type });
         break;
       case 'rift':
@@ -248,6 +249,10 @@ export function parseActions(raw: unknown): Action[] | null {
         break;
       case 'alienGoods':
         out.push({ type: 'alienGoods', good: a.good as number, qty: a.qty as number });
+        break;
+      case 'ending':
+        if (a.pick !== 'peace' && a.pick !== 'victory') return null;
+        out.push({ type: 'ending', pick: a.pick });
         break;
       case 'alienBuild':
         if (a.tech !== 'plasma' && a.tech !== 'phase' && a.tech !== 'warp') return null;

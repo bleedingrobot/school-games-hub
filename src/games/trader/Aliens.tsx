@@ -7,6 +7,7 @@ import { ABDUCT_KEEP, ABDUCT_PULL, DRONE_BOUNTY, DRONE_TRIES, MIMIC_REWARD, MOTH
 import { GOODS } from '../../../shared/trader/config';
 import { HIVE_PANELS } from '../../../shared/trader/invasion';
 import { CRYSTAL_BOUNTY, CRYSTAL_CRACKS, RAID_BOUNTY } from '../../../shared/trader/alientech';
+import { DEFENDER_TITLE, QUEEN_PHASES, QUEEN_REWARD } from '../../../shared/trader/queen';
 import { invasionArt } from './art/paint';
 import { goodIcon } from './text';
 
@@ -59,6 +60,25 @@ export function AlienPanel({ alien, busy, hive, sonic, onAnswer, onFlee, onPick 
         <div className="st-actions">
           <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAnswer} data-key="yes">Zap a drone!</button>
           <button type="button" className="st-btn" disabled={busy} onClick={onFlee} data-key="no">Scatter (the convoy is lost)</button>
+        </div>
+      </section>
+    );
+  }
+  if (alien.alien === 'queen') {
+    const rule = QUEEN_PHASES[alien.phase];
+    const art = invasionArt(`queen-${alien.phase}`) ?? invasionArt('queen');
+    return (
+      <section className="st-panel st-panel--small st-alien st-alien--queen" aria-labelledby="st-alien-h">
+        <h2 id="st-alien-h" className="st-h">The Hive Queen! 👑👾</h2>
+        {art ? <img className="st-alien__pic" src={art} alt="" width={320} height={200} decoding="async" /> : null}
+        <p className="st-alien__meter" aria-label={`Phase ${alien.phase + 1} of ${QUEEN_PHASES.length}`}>
+          {QUEEN_PHASES.map((p, i) => <span key={p.name} className={i < alien.phase ? 'st-queen__done' : i === alien.phase ? 'st-queen__now' : 'st-queen__next'}>{p.emoji} {p.name}</span>)}
+        </p>
+        <p className="st-sub"><strong>Phase {alien.phase + 1}: {rule.name}.</strong> {rule.say} {alien.left} more right {alien.left === 1 ? 'answer' : 'answers'} to go.</p>
+        <p className="st-sub">Beat all four phases for {cr(QUEEN_REWARD)} and the title {DEFENDER_TITLE}. If it goes badly she pulls back to rest: nothing is lost, and you can try again.</p>
+        <div className="st-actions">
+          <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAnswer} data-key="yes">Attack!</button>
+          <button type="button" className="st-btn" disabled={busy} onClick={onFlee} data-key="no">Retreat for now</button>
         </div>
       </section>
     );

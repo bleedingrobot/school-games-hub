@@ -13,6 +13,7 @@ import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
 import { HIVE_PANELS, OCCUPIED_COUNT, decodeTarget, invasionReady, isOccupied, nearFront, occupiedPlanets, warMarket } from './invasion';
 import { ABDUCT_KEEP, ABDUCT_TAKE, DRONE_BOUNTY, DRONE_HIT, FLEE_HIT, MIMIC_TELLS, mimicCards } from './aliens';
 import { emptyQuests } from './quests';
+import { HOMEWORLD_GATE, QUEEN_PHASES, QUEEN_REWARD, QUEEN_TRIES } from './queen';
 import { ALIEN_SHIP, CODEX, RAID_BOUNTY, RAID_DRONES } from './alientech';
 import { ALIEN_BOUNTIES, ALIEN_HOLD, CONVOY_PAY, RIFT_FUEL, TRANSLATOR_PRICE, alienSellPrice, riftPrices } from './rift';
 import { CHEESE_MOON, GLIM_MOON, VISITOR_MAX, alienBuilt, forgeDefence, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
@@ -348,6 +349,23 @@ describe('the server applying moves', () => {
     expect([defending.pending?.kind === 'alien' && defending.pending.alien, defending.pending?.kind === 'alien' && 'left' in defending.pending && defending.pending.left, defending.invasion?.raid]).toEqual(['raid', RAID_DRONES - 5, undefined]);
     const lastRaider = ok(applyBatch(galaxy, 'f', { ...defending, pending: { kind: 'alien', alien: 'raid', left: 1, total: 3, tries: 0 } }, [{ type: 'alien' }], { ...forgeSet, maths: false }, noMark));
     expect([lastRaider.alien?.credits, lastRaider.game.feats?.raids_beaten]).toEqual([RAID_BOUNTY, 1]);
+
+    // The Hive Queen and the ending (B.6): shielded until all three alien tech are built; four phases; Peace or Victory.
+    const farGate: Game = { ...havenGame, invasion: { ...havenGame.invasion!, rift: HOMEWORLD_GATE } };
+    expect(applyBatch(galaxy, 'q', farGate, [{ type: 'queen' }], riftSet, noMark).ok).toBe(false);
+    const armed: Game = { ...farGate, invasion: { ...farGate.invasion!, tech: ['plasma', 'phase', 'warp'] } };
+    const facing = ok(applyBatch(galaxy, 'q', armed, [{ type: 'queen' }], riftSet, noMark)).game;
+    expect(facing.pending).toEqual({ kind: 'alien', alien: 'queen', phase: 0, left: QUEEN_PHASES[0].hits, tries: 0 });
+    const nextPhase = ok(applyBatch(galaxy, 'q', { ...facing, pending: { kind: 'alien', alien: 'queen', phase: 0, left: 1, tries: 3 } }, [{ type: 'alien' }], riftSet, noMark));
+    expect([nextPhase.alien?.phase, nextPhase.alien?.left]).toEqual([1, QUEEN_PHASES[1].hits]);
+    const queenBeaten = ok(applyBatch(galaxy, 'q', { ...facing, pending: { kind: 'alien', alien: 'queen', phase: 3, left: 1, tries: 20 } }, [{ type: 'alien' }], riftSet, noMark));
+    expect([queenBeaten.alien?.won, queenBeaten.alien?.credits, queenBeaten.game.invasion?.queen, queenBeaten.game.feats?.queen]).toEqual([true, QUEEN_REWARD, true, 1]);
+    const rested = ok(applyBatch(galaxy, 'q', { ...facing, pending: { kind: 'alien', alien: 'queen', phase: 2, left: 3, tries: QUEEN_TRIES - 1 } }, [{ type: 'alien' }], DEFAULT_SETTINGS, marker(false)));
+    expect([rested.alien?.won, rested.game.invasion?.queen, rested.game.t.hull > 0]).toEqual([false, undefined, true]);
+    const peaceful = ok(applyBatch(galaxy, 'q', queenBeaten.game, [{ type: 'ending', pick: 'peace' }, { type: 'rift', to: -1 }, { type: 'alienGoods', good: 0, qty: 1 }], riftSet, noMark)).game;
+    expect([peaceful.invasion?.ending, peaceful.feats?.peace, peaceful.invasion?.alienCargo?.[0], isOccupied(galaxy, peaceful.invasion, held[1])]).toEqual(['peace', 1, (queenBeaten.game.invasion?.alienCargo?.[0] ?? 0) + 1, false]);
+    const victorious = ok(applyBatch(galaxy, 'q', peaceful, [{ type: 'ending', pick: 'victory' }], riftSet, noMark)).game;
+    expect([victorious.invasion?.ending, victorious.feats?.victory, applyBatch(galaxy, 'q', victorious, [{ type: 'rift', to: 1 }], riftSet, noMark).ok]).toEqual(['victory', 1, false]);
   });
 });
 

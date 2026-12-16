@@ -7,7 +7,8 @@ import type { Galaxy } from '../../../shared/trader/galaxy';
 import { arrived, riftGate, type Invasion } from '../../../shared/trader/invasion';
 import { ALIEN_BOUNTIES, ALIEN_GOODS, ALIEN_HOLD, GLIM_DELIVERIES, RIFT_PLANETS, TRANSLATOR_PRICE, alienSellPrice, riftHopFuel, riftPrices } from '../../../shared/trader/rift';
 import type { Action } from '../../../shared/trader/server';
-import { ALIEN_PARTS, ALIEN_SHIP, ALIEN_TECH, CAPTURE_PRICE, PARTS_TO_BUILD, SONIC_PRICE } from '../../../shared/trader/alientech';
+import { peacePrice } from '../../../shared/trader/queen';
+import { ALIEN_PARTS, ALIEN_SHIP, ALIEN_TECH, CAPTURE_PRICE, PARTS_TO_BUILD, SONIC_PRICE, TECH_ORDER } from '../../../shared/trader/alientech';
 import { SHIPS } from '../../../shared/trader/config';
 import type { Trader } from '../../../shared/trader/state';
 import { invasionArt } from './art/paint';
@@ -18,7 +19,7 @@ type Act = (action: Action, done: string) => void;
 const crateOf = (inv: Invasion): number[] => inv.alienCargo ?? ALIEN_GOODS.map(() => 0);
 
 /** The Rift planet the ship is at, and where it can hop. Shown in place of the market while in the Rift. */
-export function RiftPanel({ inv, t, drones, busy, onAct }: { inv: Invasion; t: Trader; drones: number; busy: boolean; onAct: Act }) {
+export function RiftPanel({ inv, t, drones, busy, onAct, onQueen }: { inv: Invasion; t: Trader; drones: number; busy: boolean; onAct: Act; /** B.6: start the Hive Queen fight. */ onQueen: () => void }) {
   const at = inv.rift ?? 0;
   const p = RIFT_PLANETS[at];
   const crate = crateOf(inv);
@@ -56,6 +57,20 @@ export function RiftPanel({ inv, t, drones, busy, onAct }: { inv: Invasion; t: T
               {ALIEN_GOODS.map((g, i) => (
                 <button key={g.id} type="button" className="st-btn st-btn--small" disabled={busy || crate[i] < 1} onClick={() => onAct({ type: 'glimGift', good: i }, `You gave the Elder 1 ${g.name}. The Glim glow with thanks!`)}>Give 1 {g.emoji} {g.name}</button>
               ))}
+            </>
+          )}
+        </div>
+      )}
+
+      {p.far && (
+        <div className="st-rift__box st-rift__home">
+          <h3>👑 The Hive homeworld</h3>
+          {inv.queen ? (
+            <p className="st-sub">The Queen is beaten. The homeworld glows a calm purple now.</p>
+          ) : (
+            <>
+              <p className="st-sub">A huge purple world glows beyond the gate, the home of the Hive Queen. {(inv.tech ?? []).length < TECH_ORDER.length ? `A giant shield covers it: only all three pieces of alien tech can get you through (you have ${(inv.tech ?? []).length} of ${TECH_ORDER.length}; build them at Haven-7).` : 'Your alien tech hums: the shield parts for you. Are you ready?'}</p>
+              <button type="button" className="st-btn st-btn--primary" disabled={busy || (inv.tech ?? []).length < TECH_ORDER.length} onClick={onQueen}>👑 Face the Hive Queen</button>
             </>
           )}
         </div>
@@ -110,16 +125,25 @@ export function RiftGalaxyCard({ galaxy, inv, t, busy, onAct }: { galaxy: Galaxy
   const gate = riftGate(galaxy);
   const tech = galaxy.planets[t.location].tech;
   const warp = (inv.tech ?? []).includes('warp');
-  if (t.location !== gate && !crate.some((n) => n > 0) && !inv.convoy) return null;
+  const peace = inv.ending === 'peace';
+  const open = inv.ending !== 'victory';
+  const used = crate.reduce((a, b) => a + b, 0);
+  if (!(open && t.location === gate) && !crate.some((n) => n > 0) && !inv.convoy && !peace) return null;
   return (
     <div className="st-invasion st-invasion--decode st-rift__card">
       <div>
-        {t.location === gate && (
+        {open && t.location === gate && (
           <p className="st-rift__line">
             <span>🌀 <strong>The Rift</strong> is open here: eight alien planets lie beyond it.</span>
             <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy || t.fuel < riftHopFuel(1, warp)} onClick={() => onAct({ type: 'rift', to: 1 }, 'Through the rift! You arrive at Haven-7, the Resistance base.')}>Go through ({riftHopFuel(1, warp)} fuel)</button>
           </p>
         )}
+        {peace && ALIEN_GOODS.map((g, i) => (
+          <p key={`buy-${g.id}`} className="st-rift__line">
+            <span>🕊️ Alien shop: {g.emoji} {g.name} for <strong>{cr(peacePrice(g.buy))}</strong>.</span>
+            <button type="button" className="st-btn st-btn--small" disabled={busy || used >= ALIEN_HOLD || t.credits < peacePrice(g.buy)} onClick={() => onAct({ type: 'alienGoods', good: i, qty: 1 }, `Bought 1 ${g.name} from the alien shop.`)}>Buy 1</button>
+          </p>
+        ))}
         {inv.convoy && <p className="st-sub">🚢 {inv.convoy.ships} refugee ships are following you to <strong>{galaxy.planets[inv.convoy.to].name}</strong>.</p>}
         {ALIEN_GOODS.map((g, i) => crate[i] > 0 && (
           <p key={g.id} className="st-rift__line">
