@@ -240,6 +240,7 @@ export function parseActions(raw: unknown): Action[] | null {
       case 'convoy':
       case 'sonic':
       case 'capture':
+      case 'defend':
         out.push({ type: a.type });
         break;
       case 'rift':

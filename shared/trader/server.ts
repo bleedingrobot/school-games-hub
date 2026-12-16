@@ -12,7 +12,7 @@ import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_M
 import { bump, featOf, setMax, type Feats } from './feats';
 import { GIFT_MAX, GIFTS_KEPT, isPlayerId, type GiftOut } from './gifts';
 import { ABDUCT_KEEP, ABDUCT_PULL, ABDUCT_TAKE, DRONE_BOUNTY, DRONE_HIT, DRONE_TRIES, FLEE_HIT, MIMIC_REWARD, MIMIC_STEALS, MOTHERSHIP_BOUNTY, MOTHERSHIP_HIT, POD_SAVED_CREDITS, PROBE_JUMPS, alienMeet, meetAlien, type AlienKind, type AlienPending } from './aliens';
-import { ALIEN_PARTS, ALIEN_SHIP, CAPTURE_PRICE, CODEX, CRYSTAL_BOUNTY, CRYSTAL_HIT, CRYSTAL_TRIES, PARTS_TO_BUILD, SONIC_PRICE, TECH_ORDER, ALIEN_TECH, partDrop, type AlienTechId } from './alientech';
+import { RAID_BOUNTY, RAID_DRONES, RAID_IN, ALIEN_PARTS, ALIEN_SHIP, CAPTURE_PRICE, CODEX, CRYSTAL_BOUNTY, CRYSTAL_HIT, CRYSTAL_TRIES, PARTS_TO_BUILD, SONIC_PRICE, TECH_ORDER, ALIEN_TECH, partDrop, type AlienTechId } from './alientech';
 import { ALIEN_BOUNTIES, ALIEN_GOODS, ALIEN_HOLD, CONVOY_DRONES_EACH, CONVOY_PAY, GLIM_DELIVERIES, RIFT_PLANETS, TRANSLATOR_PRICE, alienSellPrice, convoySize, riftHopFuel, riftPrices } from './rift';
 import { DECODE_STEPS, FREED_THANKS, inRift, riftGate, GRID_PRICE, HIVE_DRONES, HIVE_PANELS, PANEL_BOUNTY, SCIENTIST, addNews, arrived, isOccupied, retake, warMarket, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
 import { FLARE_SHIELD_PCT, NOVA_GOODS, SIEGE_CRATE_CREDITS, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
@@ -58,7 +58,7 @@ import {
   type Result,
   type Trader,
 } from './state';
-import { designProblem, emptyDesign, forgeCost, sillyBuilt, typedNames, visitorFee, type SystemDesign } from './system';
+import { designProblem, emptyDesign, forgeCost, sillyBuilt, alienBuilt, usesAlienPack, forgeDefence, typedNames, visitorFee, type SystemDesign } from './system';
 import { seededRandom } from '../maths/serverQuestions';
 import { distance } from './galaxy';
 import { FIFTEEN, FLOAT_JUMP, PROFIT_FLOOR, QUESTS, ZIGGY_NEW, questStepHere, runParts, QUEST_POINTS, allQuestsDone, burrowCrates, clearOpen, emptyQuests, hasSmallOrder, isSmallShip, jobIndex, nextQuest, openQuestOf, profitTarget, questById, questFight, questFightHere, questReward, saleProfit, stepProblem, stepQty, wavePatch, type QuestConfig, type QuestState } from './quests';
@@ -248,6 +248,8 @@ export type Action =
   | { type: 'alienBuild'; tech: AlienTechId }
   | { type: 'sonic' }
   | { type: 'capture' }
+  /** B.5: fight off the alien raid on the pupil's Forge system today. */
+  | { type: 'defend' }
   /** Build a defence grid on the freed planet the ship is at (B.3). */
   | { type: 'grid' }
   | { type: 'sellPearl' }
@@ -392,6 +394,15 @@ export function rollDay(galaxy: Galaxy, game: Game, day: number, settings: Setti
   if (out.invasion && arrived(out.invasion) && Math.floor(day / 7) !== Math.floor(game.t.day / 7)) {
     const back = retake(galaxy, out.invasion, day);
     if (back) out.invasion = back.inv;
+  }
+  // Defend your Forge (B.5): now and then aliens raid a built system for the day; its built tech zaps some first.
+  if (out.invasion?.raid) {
+    const { raid: _r, ...calm } = out.invasion;
+    out.invasion = calm;
+  }
+  if (out.invasion && arrived(out.invasion) && settings.forge && game.system?.sun?.built && Math.floor(seededRandom(`trader-raid:${day}:${game.stats.jumps}`)() * RAID_IN) === 0) {
+    const defended = Math.min(RAID_DRONES - 2, forgeDefence(game.system));
+    out.invasion = addNews({ ...out.invasion, raid: { day, defended } }, day, `Alien drones are raiding your Forge system! Its tech zapped ${defended}. Defend it from the Trade screen.`);
   }
   return out;
 }
@@ -711,7 +722,11 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       if (left <= 0) {
         g.pending = null;
         const hive = a.alien === 'hive' && a.planet !== undefined && g.invasion ? a.planet : null;
-        let credits = big ? MOTHERSHIP_BOUNTY : hive !== null ? PANEL_BOUNTY : DRONE_BOUNTY * a.total;
+        let credits = big ? MOTHERSHIP_BOUNTY : hive !== null ? PANEL_BOUNTY : a.alien === 'raid' ? RAID_BOUNTY : DRONE_BOUNTY * a.total;
+        if (a.alien === 'raid') {
+          bump(g, 'raids_beaten');
+          invasionNews(g, 'The raid on your Forge system was beaten off. Your people are safe!');
+        }
         if (hive !== null) {
           // A shield panel broken (B.3); the last one frees the planet.
           const inv = g.invasion!;
@@ -888,6 +903,16 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       setMax(g, 'alien_ship', 1);
       noteFleet(g);
       out.captured = true;
+      return;
+    }
+    case 'defend': {
+      const raid = g.invasion?.raid;
+      if (!raid || raid.day !== t.day) return refuse('No aliens are raiding your Forge system.');
+      const { raid: _r, ...inv } = g.invasion!;
+      g.invasion = inv;
+      const left = RAID_DRONES - raid.defended;
+      g.pending = { kind: 'alien', alien: 'raid', left, total: left, tries: 0 };
+      out.alien = { kind: 'raid' };
       return;
     }
     case 'grid': {
@@ -1109,6 +1134,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       if (!settings.forge) refuse('The Star Forge is not open yet.');
       const problem = designProblem(action.design);
       if (problem) refuse(problem);
+      if (usesAlienPack(action.design) && !arrived(g.invasion)) refuse('The Alien Forge pack opens once the aliens have arrived.');
       if (settings.forgeTyping === false && typedNames(action.design).some((n) => !typedNames(g.system ?? emptyDesign()).includes(n))) refuse('Pick names from the lists for now.');
       const cost = forgeCost(g.system ?? emptyDesign(), action.design, t.moon);
       if (cost.total > t.credits) refuse(`You need ${(cost.total - t.credits).toLocaleString('en-NZ')} more credits.`);
@@ -1121,6 +1147,7 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       out.forge = { total: cost.total, worth: cost.worth };
       if (g.system.whales?.built) setMax(g, 'whales', 1);
       setMax(g, 'silly', sillyBuilt(g.system));
+      setMax(g, 'alien_forge', alienBuilt(g.system));
       return;
     }
     case 'captain':
@@ -1544,9 +1571,12 @@ function noteCodex(g: Game, out: Outcome): void {
   if (!inv || !arrived(inv)) return;
   const seen = new Set(inv.codex ?? []);
   const now: string[] = [];
-  const see = (id: string) => { if (!seen.has(id)) { seen.add(id); now.push(id); } };
-  if (g.pending?.kind === 'alien') see(g.pending.alien === 'convoy' ? 'drones' : g.pending.alien);
-  if (out.alien) see(out.alien.kind === 'convoy' ? 'drones' : out.alien.kind);
+  const see = (kind: string) => {
+    const id = kind === 'convoy' || kind === 'raid' ? 'drones' : kind;
+    if (!seen.has(id) && CODEX.some((c) => c.id === id)) { seen.add(id); now.push(id); }
+  };
+  if (g.pending?.kind === 'alien') see(g.pending.alien);
+  if (out.alien) see(out.alien.kind);
   if (inv.probe) see('probe');
   if ((inv.riftSeen ?? []).includes(0)) see('glim');
   if (!now.length) return;

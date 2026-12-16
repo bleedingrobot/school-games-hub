@@ -342,6 +342,27 @@ export function domes(R: number, seed: number): Part {
   return { obj: mesh, dispose: () => disposeAll(mesh) };
 }
 
+/** Crystal spires (Alien Forge pack, B.5): glowing purple crystals growing out of the ground. */
+export function spires(R: number, seed: number): Part {
+  const r = rng(seed);
+  const geos: THREE.BufferGeometry[] = [];
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < 14; i++) {
+    const dir = new THREE.Vector3(r() - 0.5, (r() - 0.5) * 1.4, r() - 0.5).normalize();
+    const h = R * (0.08 + r() * 0.14);
+    const c = new THREE.ConeGeometry(R * (0.015 + r() * 0.02), h, 5);
+    c.translate(0, h / 2, 0);
+    c.rotateX((r() - 0.5) * 0.5);
+    c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, dir));
+    c.translate(dir.x * R * 0.99, dir.y * R * 0.99, dir.z * R * 0.99);
+    geos.push(c.toNonIndexed());
+  }
+  const geo = mergeGeometries(geos)!;
+  geos.forEach((x) => x.dispose());
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xd0a0ff, metalness: 0.2, roughness: 0.1, emissive: new THREE.Color(0.6, 0.25, 1.0), emissiveIntensity: 1.1, flatShading: true }));
+  return { obj: mesh, dispose: () => disposeAll(mesh) };
+}
+
 export function terraformer(R: number, time: { value: number }): Part {
   const g = new THREE.Group();
   const tower = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.015, R * 0.04, R * 0.14, 8), metal(0xb8c4b0));

@@ -6,7 +6,7 @@ import type { AlienPending } from '../../../shared/trader/aliens';
 import { ABDUCT_KEEP, ABDUCT_PULL, DRONE_BOUNTY, DRONE_TRIES, MIMIC_REWARD, MOTHERSHIP_BOUNTY, mimicCards } from '../../../shared/trader/aliens';
 import { GOODS } from '../../../shared/trader/config';
 import { HIVE_PANELS } from '../../../shared/trader/invasion';
-import { CRYSTAL_BOUNTY, CRYSTAL_CRACKS } from '../../../shared/trader/alientech';
+import { CRYSTAL_BOUNTY, CRYSTAL_CRACKS, RAID_BOUNTY } from '../../../shared/trader/alientech';
 import { invasionArt } from './art/paint';
 import { goodIcon } from './text';
 
@@ -100,14 +100,15 @@ export function AlienPanel({ alien, busy, hive, sonic, onAnswer, onFlee, onPick 
     );
   }
   const big = alien.alien === 'mothership';
-  const art = invasionArt(big ? 'mothership' : 'drones');
+  const raid = alien.alien === 'raid';
+  const art = invasionArt(big ? 'mothership' : raid ? 'raid' : 'drones');
   return (
     <section className="st-panel st-panel--small st-alien" aria-labelledby="st-alien-h">
-      <h2 id="st-alien-h" className="st-h">{big ? 'A Hive mothership! 👾' : 'A Zorblet drone swarm! 👾'}</h2>
+      <h2 id="st-alien-h" className="st-h">{big ? 'A Hive mothership! 👾' : raid ? 'Raiders over your Forge system! 👾' : 'A Zorblet drone swarm! 👾'}</h2>
       {art ? <img className="st-alien__pic" src={art} alt="" width={240} height={160} decoding="async" /> : null}
       <p className="st-sub">
-        {big ? 'The Watcher probe called its mothership, and it is pouring out drones. ' : 'Little buzzing drones surround your ship. '}
-        Each right answer zaps a drone; a wrong one and they sting the hull. Zap them all for {cr(big ? MOTHERSHIP_BOUNTY : DRONE_BOUNTY * alien.total)}.
+        {big ? 'The Watcher probe called its mothership, and it is pouring out drones. ' : raid ? 'Drones are buzzing round your own solar system! Your tech zapped some; now it is up to you. ' : 'Little buzzing drones surround your ship. '}
+        Each right answer zaps a drone; a wrong one and they sting the hull. Zap them all for {cr(big ? MOTHERSHIP_BOUNTY : raid ? RAID_BOUNTY : DRONE_BOUNTY * alien.total)}.
       </p>
       <p className="st-alien__drones" aria-label={`${alien.left} of ${alien.total} drones left`}>{'👾'.repeat(alien.left)}{'💥'.repeat(alien.total - alien.left)}</p>
       <p className="st-sub">They fly off after {DRONE_TRIES + (big ? 6 : 0)} tries ({DRONE_TRIES + (big ? 6 : 0) - alien.tries} left).</p>

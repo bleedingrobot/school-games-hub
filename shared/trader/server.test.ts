@@ -13,9 +13,9 @@ import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
 import { HIVE_PANELS, OCCUPIED_COUNT, decodeTarget, invasionReady, isOccupied, nearFront, occupiedPlanets, warMarket } from './invasion';
 import { ABDUCT_KEEP, ABDUCT_TAKE, DRONE_BOUNTY, DRONE_HIT, FLEE_HIT, MIMIC_TELLS, mimicCards } from './aliens';
 import { emptyQuests } from './quests';
-import { ALIEN_SHIP, CODEX } from './alientech';
+import { ALIEN_SHIP, CODEX, RAID_BOUNTY, RAID_DRONES } from './alientech';
 import { ALIEN_BOUNTIES, ALIEN_HOLD, CONVOY_PAY, RIFT_FUEL, TRANSLATOR_PRICE, alienSellPrice, riftPrices } from './rift';
-import { CHEESE_MOON, VISITOR_MAX, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
+import { CHEESE_MOON, GLIM_MOON, VISITOR_MAX, alienBuilt, forgeDefence, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
 import { NOVA_COUNT, SIEGE_FROM, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { marketFor } from './market';
 import { buySpecial, holdsOf } from './state';
@@ -330,6 +330,24 @@ describe('the server applying moves', () => {
     if (navy) expect(applyBatch(galaxy, 'c', { ...war, t: { ...war.t, ship: ALIEN_SHIP, location: near(navy.id), fuel: 99, jumpsLeft: 9 } }, [{ type: 'jump', dest: navy.id }], riftSet, noMark).ok).toBe(false);
     expect(applyBatch(galaxy, 'c', { ...war, t: { ...war.t, credits: 99999 } }, [{ type: 'buyShip', ship: ALIEN_SHIP }], riftSet, noMark).ok).toBe(false);
     expect([CODEX.length, havenGame.invasion?.codex]).toEqual([8, ['drones']]);
+
+    // The Alien Forge pack and Defend your Forge (B.5 part 2): locked until the aliens arrive; a built system gets raided.
+    const alienSys: SystemDesign = buildAll({
+      ...emptyDesign(), sun: { kind: 'yellow', name: [0, 0] }, tech: [{ kind: 'sungrid' }, { kind: 'mothership' }],
+      planets: [{ ...newPlanet(1, 'hive'), tech: [{ kind: 'spires' }], moons: [{ id: 1, look: GLIM_MOON }] }],
+    });
+    const forgeSet = { ...DEFAULT_SETTINGS, forge: true };
+    expect([designProblem(alienSys), alienBuilt(alienSys), forgeDefence(alienSys)]).toEqual([null, 5, 5]);
+    expect(applyBatch(galaxy, 'f', { ...g0, t: { ...g0.t, credits: 90_000 } }, [{ type: 'forge', design: alienSys }], forgeSet, noMark).ok).toBe(false);
+    const alienForged = ok(applyBatch(galaxy, 'f', { ...war, pending: null, t: { ...war.t, credits: 90_000 } }, [{ type: 'forge', design: alienSys }], forgeSet, noMark)).game;
+    expect(alienForged.feats?.alien_forge).toBe(5);
+    let raided: Game | null = null;
+    for (let d = 1; d < 40 && !raided; d++) { const r = rollDay(galaxy, alienForged, alienForged.t.day + d, forgeSet); if (r.invasion?.raid) raided = r; }
+    expect(raided?.invasion?.raid?.defended).toBe(Math.min(RAID_DRONES - 2, 5));
+    const defending = ok(applyBatch(galaxy, 'f', raided!, [{ type: 'defend' }], forgeSet, noMark)).game;
+    expect([defending.pending?.kind === 'alien' && defending.pending.alien, defending.pending?.kind === 'alien' && 'left' in defending.pending && defending.pending.left, defending.invasion?.raid]).toEqual(['raid', RAID_DRONES - 5, undefined]);
+    const lastRaider = ok(applyBatch(galaxy, 'f', { ...defending, pending: { kind: 'alien', alien: 'raid', left: 1, total: 3, tries: 0 } }, [{ type: 'alien' }], { ...forgeSet, maths: false }, noMark));
+    expect([lastRaider.alien?.credits, lastRaider.game.feats?.raids_beaten]).toEqual([RAID_BOUNTY, 1]);
   });
 });
 

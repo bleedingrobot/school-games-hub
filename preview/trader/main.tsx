@@ -15,7 +15,7 @@ import { drawGalleryPicture } from '../../src/games/trader/forge/galleryPicture'
 import { ProjectorTour } from '../../src/games/trader/forge/ProjectorTour';
 import '../../src/styles.css';
 import './preview.css';
-import { buildAll, CHEESE_MOON, emptyDesign, newPlanet } from '../../shared/trader/system';
+import { buildAll, CHEESE_MOON, GLIM_MOON, emptyDesign, newPlanet } from '../../shared/trader/system';
 
 /** Every silly-pack piece and a whale pod (A.8), built. */
 const SILLY_SYSTEM = buildAll({
@@ -23,6 +23,16 @@ const SILLY_SYSTEM = buildAll({
   planets: [
     { ...newPlanet(1, 'pizza'), ring: { kind: 'partyhat', tilt: 1 }, moons: [{ id: 1, look: CHEESE_MOON }] },
     { ...newPlanet(2, 'ocean'), size: 2 },
+    { ...newPlanet(3, 'gas'), size: 3 },
+  ],
+});
+
+const ALIEN_SYSTEM = buildAll({
+  ...emptyDesign(), label: 'Alien', sun: { kind: 'blue', name: [2, 1] }, beltAfter: 3,
+  tech: [{ kind: 'sungrid' }, { kind: 'mothership' }],
+  planets: [
+    { ...newPlanet(1, 'hive'), tech: [{ kind: 'spires' }], moons: [{ id: 1, look: GLIM_MOON }] },
+    { ...newPlanet(2, 'ocean'), size: 2, moons: [{ id: 2, look: GLIM_MOON }] },
     { ...newPlanet(3, 'gas'), size: 3 },
   ],
 });
@@ -85,6 +95,8 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           <button type="button" onClick={() => { trial.tools.forceJunk(); h.reload(); }}>Space junk</button>
           <button type="button" onClick={() => { trial.tools.setSystem({ ...PRETEND_CLASSMATES[2].design, label: 'Aurora' }); h.reload(); }} title="Your system, as if built">Pretend I built a system</button>
           <button type="button" onClick={() => { trial.tools.setSystem(SILLY_SYSTEM); h.reload(); }} title="Sunglasses sun, pizza planet, cheese moon, party hat, duck belt and star whales">Pretend I built a silly system</button>
+          <button type="button" onClick={() => { trial.tools.invasion(5); trial.tools.setSystem(ALIEN_SYSTEM); h.reload(); }} title="Hive planet, Glim moons, crystal spires, sun defence grid and a captured mothership">Pretend I built an alien system</button>
+          <button type="button" onClick={() => { trial.tools.invasion(5); trial.tools.raid(); h.reload(); }} title="Needs a built system: aliens raid it today (Trade screen)">Alien raid on my system</button>
           <button type="button" onClick={() => { trial.tools.invasion(1); h.reload(); }} title="The alien signal, at Decode fragment 2">Alien signal (Decode)</button>
           <button type="button" onClick={() => { trial.tools.invasion(5); h.reload(); }} title="After Arrival day: red alert">Aliens arrived</button>
           {(['drones', 'abductor', 'mothership', 'mimic', 'crystal'] as const).map((k) => (

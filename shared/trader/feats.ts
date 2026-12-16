@@ -53,6 +53,8 @@ export const FEATS = {
   alien_tech: 'Alien tech built (of 3)',
   alien_ship: 'Captured alien ship rebuilt (1)',
   codex: 'Alien codex entries (of 8)',
+  alien_forge: 'Alien Forge pack pieces built (of 5)',
+  raids_beaten: 'Alien raids on your Forge system beaten',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

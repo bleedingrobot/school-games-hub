@@ -27,7 +27,9 @@ interface Confirm {
   cheer: string;
 }
 
-export function Forge({ saved, draft, credits, ownsMoon, busy, lessMotion, level, typing = true, onDraft, onPlan, onApply, onPicture }: {
+export function Forge({ saved, draft, credits, ownsMoon, busy, lessMotion, level, typing = true, alienPack = false, onDraft, onPlan, onApply, onPicture }: {
+  /** The Alien Forge pack (B.5) is open: the aliens have arrived. */
+  alienPack?: boolean;
   /** The class lets pupils type names (the teacher's switch). */
   typing?: boolean;
   /** What the game has saved, and the pupil's working copy. */
@@ -202,7 +204,7 @@ export function Forge({ saved, draft, credits, ownsMoon, busy, lessMotion, level
               <button type="button" className="st-btn st-btn--small" onClick={() => setPeek(null)}>Back to my plan</button>
             </div>
           )}
-          {sel && <Picker sel={sel} design={draft} step={step} onStep={setStep} onEdit={edit} onPeek={(design, ask) => { if (!designProblem(design)) setPeek({ ...ask, design }); }} onBuild={askBuild} onRemovePlanet={askRemove} onMove={(id, by) => edit(movePlanet(draft, id, by))} options={options} credits={credits} busy={busy || working} typing={typing} />}
+          {sel && <Picker sel={sel} design={draft} alienPack={alienPack} step={step} onStep={setStep} onEdit={edit} onPeek={(design, ask) => { if (!designProblem(design)) setPeek({ ...ask, design }); }} onBuild={askBuild} onRemovePlanet={askRemove} onMove={(id, by) => edit(movePlanet(draft, id, by))} options={options} credits={credits} busy={busy || working} typing={typing} />}
           {sel && <Facts sel={sel} design={draft} planet={planetAt} />}
         </div>
       </div>

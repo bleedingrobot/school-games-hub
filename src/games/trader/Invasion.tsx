@@ -4,11 +4,11 @@
  */
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import { DECODE_STEPS, GRID_PRICE, OCCUPIED_COUNT, SCIENTIST, arrived, decodeTarget, decoded, isOccupied, occupiedPlanets, type Invasion } from '../../../shared/trader/invasion';
-import { CODEX } from '../../../shared/trader/alientech';
+import { CODEX, RAID_BOUNTY, RAID_DRONES } from '../../../shared/trader/alientech';
 import { invasionArt } from './art/paint';
 
 /** The Decode card (before Arrival day) or the red alert bar and the news (after). Nothing before the signal. */
-export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, busy = false, onZapProbe, onGrid }: { galaxy: Galaxy; invasion: Invasion | undefined; here?: number; credits?: number; onShowMap: (planet: number) => void; busy?: boolean; onZapProbe?: () => void; onGrid?: () => void }) {
+export function InvasionStrip({ galaxy, invasion, here, day, credits = 0, onShowMap, busy = false, onZapProbe, onGrid, onDefend }: { galaxy: Galaxy; invasion: Invasion | undefined; here?: number; /** Today (for a Forge raid, B.5). */ day?: number; credits?: number; onShowMap: (planet: number) => void; busy?: boolean; onZapProbe?: () => void; onGrid?: () => void; onDefend?: () => void }) {
   if (!invasion) return null;
   const news = [...(invasion.news ?? [])].reverse().slice(0, 3);
   if (!decoded(invasion)) {
@@ -38,6 +38,12 @@ export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, 
         <p className="st-invasion__probe">
           📡 A Watcher probe is following you! Destroy it within {invasion.probe.jumps} {invasion.probe.jumps === 1 ? 'jump' : 'jumps'} or it calls a mothership.{' '}
           {onZapProbe && <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy} onClick={onZapProbe}>Zap the probe!</button>}
+        </p>
+      )}
+      {invasion.raid && invasion.raid.day === day && onDefend && (
+        <p className="st-invasion__probe">
+          🌟 Alien drones are raiding your Forge system! Its tech zapped {invasion.raid.defended} already; {RAID_DRONES - invasion.raid.defended} are left. Beat them off for {RAID_BOUNTY.toLocaleString('en-NZ')} cr.{' '}
+          <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy} onClick={onDefend}>Defend my system!</button>
         </p>
       )}
       <p className="st-invasion__war">
