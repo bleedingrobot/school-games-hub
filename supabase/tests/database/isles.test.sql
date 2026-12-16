@@ -182,9 +182,9 @@ select is((public.teacher_isles_student(pg_temp.id('0a')) ->> 'turns')::integer,
 select pg_temp.reset();
 
 select public.isles_season(array[pg_temp.id('0a'), pg_temp.id('0b')]);
-select ok((select island is null and season = 2 from public.isles_islands where player = pg_temp.id('0a'))
+select ok((select island is not null and season = 2 and (island ->> 'racesWon')::integer = 0 from public.isles_islands where player = pg_temp.id('0a'))
   and not exists (select 1 from public.isles_turns where player = pg_temp.id('0a'))
-  and not exists (select 1 from public.isles_races where player = pg_temp.id('0a')), 'a New Season empties the island and clears its turns and races');
+  and not exists (select 1 from public.isles_races where player = pg_temp.id('0a')), 'a New Season keeps the island for good (James, 17 Dec 2026) and clears its turns and races');
 
 select is((select (e -> 'entries')::text from jsonb_array_elements(public.isles_hall(pg_temp.id('0b'))) e),
   jsonb_build_array(jsonb_build_object('name', (select display_name from public.profiles where id = pg_temp.id('0a')), 'islandName', 'Cloudberry Hollow',

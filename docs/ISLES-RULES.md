@@ -6,7 +6,7 @@
 
 ## A new island
 
-**At the start of each season:**
+**A brand-new island** (a pupil's first, or a new island picked after a landmark; islands are kept through New Season since 17 Dec 2026):
 - 6 building spots: Farm, House, Mine, Farm, Dock and 1 empty spot. Spots are kept in the order they were claimed.
 - Every building starts at level 1.
 - 150 coins, 20 islanders, 0 sky crystals.
@@ -102,6 +102,18 @@ A Sky Race (if one is left today), or End turn. Then the end of the turn:
 - **Island worth,** for the Hall of the Skies: 10 a spot, 5 a building level, 1 for every 5 islanders, a tenth of each decoration's coin price, 50 a Lighthouse stage. Never anything about maths.
 - **The Hall of the Skies** (stage S.6): at each New Season, each class's top 3 islands by island worth, and every island that lit its Sky Lighthouse, go in the class's Hall for good (only islands that played a turn that season). Pupils see their own class's Hall, and who is ahead this season, from the Class sky; teachers see it in the Sky Isles drawer and under "Seasons and end of year".
 - **Island names** (stage S.6): picked from made-up names (a first word and a place word, `shared/isles/names.ts`), six at a time with "Show other names"; never typed. Kept through New Season, like the Sky Keeper.
+
+## More islands (17 Dec 2026, docs/plans/isles-expansions/PLAN.md)
+
+- Finishing an island's landmark (the Sky Lighthouse on Sky Isle) lets the pupil pick **one new island** from the ones
+  not reached yet: Frost Isle, Sunny Shores, Ember Isle, Ngahere Isle, Matariki Isle, Oasis Isle, Coral Isle, Candy Isle.
+  Each has its own 4-stage landmark at the Lighthouse's prices. "Not yet" keeps them where they are.
+- A new island starts like a new season's island (6 spots, 150 coins, 20 islanders). **Each island keeps its own coins,
+  crystals, buildings and decorations.** Turns, drift and races belong to the pupil, whichever island they're on.
+- **My islands** sails to any island reached, any time, free (no turn). The island left behind is kept as it was.
+- Classmates see and race the island a pupil is on now.
+- **New Season keeps every island** (James, 17 Dec 2026). The Hall ranks the worth added that season across all islands,
+  and lists everyone who finished a landmark that season.
 
 ## Sky Races
 
