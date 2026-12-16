@@ -11,7 +11,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import {
-  cratesStart, crateSpots, light, lockStart, push, puzzleById, slide, slideStart, stepStone, stonesGrid, tryLock, turnDial,
+  cratesStart, crateSpots, glyphRound, light, lockStart, push, puzzleById, slide, slideStart, stepStone, stonesGrid, tryLock, turnDial,
   type CratesState, type LanternState, type LockState, type Puzzle, type SlideDir, type SlideState, type StonesState,
 } from '../../../../shared/monsters/quests/puzzles';
 import type { WorldState } from '../../../../shared/monsters/world/types';
@@ -289,6 +289,82 @@ function Lock({ p, report, look, sfx }: BoardProps<'lock'>) {
   );
 }
 
+// ---- Alien number door ----
+
+/** The ten alien number signs: little line drawings in a 20 x 20 box. Which digit each means changes every go. */
+const SIGNS = [
+  'M4 16 L10 4 L16 16 Z',
+  'M4 4 L16 16 M16 4 L4 16',
+  'M10 3 A7 7 0 1 0 10.1 3 M10 8 L10 12',
+  'M4 10 L16 10 M10 4 L10 16 M5 5 L7 7',
+  'M4 15 Q10 2 16 15',
+  'M5 4 L15 4 L5 16 L15 16',
+  'M10 3 L10 17 M5 7 Q10 12 15 7',
+  'M4 6 L16 6 M4 14 L16 14 M10 6 L10 14',
+  'M6 4 A4 4 0 1 1 6.1 4 M14 16 L14 10',
+  'M3 10 Q6.5 3 10 10 T17 10',
+];
+
+function Sign({ n }: { n: number }) {
+  return (
+    <svg className="mz-sign" viewBox="0 0 20 20" width="34" height="34" aria-hidden="true">
+      <path d={SIGNS[n]} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Glyphs({ p, report, sfx }: BoardProps<'glyphs'>) {
+  const [go, setGo] = useState(() => 1 + Math.floor(Math.random() * 1000));
+  const [tries, setTries] = useState(0);
+  const [digits, setDigits] = useState([0, 0, 0]);
+  const [done, setDone] = useState(false);
+  const round = glyphRound(p, go);
+  const alien = (n: number) => String(n).split('').map((d, i) => <Sign key={i} n={round.sign[Number(d)]} />);
+  const turn = (i: number, by: 1 | -1) => { setDigits(digits.map((d, j) => (j === i ? (d + by + 10) % 10 : d))); sfx('tap'); };
+  const check = () => {
+    const right = Number(digits.join('')) === round.code;
+    const t = tries + 1;
+    setTries(t);
+    if (right) setDone(true);
+    sfx(right ? 'door' : 'knock');
+    report({ tries: t, done: right, note: right ? undefined : 'Bzzt! The door flashes red. New signs are on the door now. Try again!' });
+    // A wrong code changes the signs, so guessing never wins.
+    if (!right) { setGo(go + 1); setDigits([0, 0, 0]); }
+  };
+  return (
+    <div className="mz-lockwrap mz-glyphs">
+      <ul className="mz-glyph-examples" aria-label="Alien numbers with our numbers under them">
+        {round.examples.map((e, i) => (
+          <li key={`${e}-${i}`} className="mz-glyph-example">
+            <span className="mz-glyph-row" aria-hidden="true">{alien(e)}</span>
+            <b className="mz-glyph-ours" aria-label={`means ${e}`}>{String(e).split('').map((d, i) => <span key={i}>{d}</span>)}</b>
+          </li>
+        ))}
+      </ul>
+      <div className={`mz-lock${done ? ' is-open' : ''}${tries ? ` is-wrong-${tries % 2}` : ''}`}>
+        <p className="mz-glyph-code">
+          <span className="mz-sr">The door’s code in alien signs. The examples show what each sign means.</span>
+          <span className="mz-glyph-row mz-glyph-row--big" aria-hidden="true">{alien(round.code)}</span>
+        </p>
+        <div className="mz-dials" role="group" aria-label="Our number for the code">
+          {digits.map((d, i) => (
+            <div key={i} className="mz-dial">
+              <button type="button" className="mz-knob" aria-label={`Digit ${i + 1} up`} onClick={() => turn(i, 1)}>▲</button>
+              <output className="mz-drum" aria-label={`Digit ${i + 1}`}>
+                <span aria-hidden="true">{(d + 9) % 10}</span>
+                <span key={d} className="mz-drum__now">{d}</span>
+                <span aria-hidden="true">{(d + 1) % 10}</span>
+              </output>
+              <button type="button" className="mz-knob" aria-label={`Digit ${i + 1} down`} onClick={() => turn(i, -1)}>▼</button>
+            </div>
+          ))}
+        </div>
+        <button type="button" className="mz-btn mz-btn--gold" onClick={check} disabled={done}>Open the door</button>
+      </div>
+    </div>
+  );
+}
+
 // ---- Crates ----
 
 function Crates({ p, report, me, sfx }: BoardProps<'crates'>) {
@@ -394,6 +470,7 @@ export function PuzzlePage({ world, apply, id, opts, onDone }: { world: WorldSta
     slide: p.kind === 'slide' && <Slide p={p} report={report} look={look} me={me} sfx={sfx} />,
     lock: p.kind === 'lock' && <Lock p={p} report={report} look={look} me={me} sfx={sfx} />,
     crates: p.kind === 'crates' && <Crates p={p} report={report} look={look} me={me} sfx={sfx} />,
+    glyphs: p.kind === 'glyphs' && <Glyphs p={p} report={report} look={look} me={me} sfx={sfx} />,
     pods: null,
   };
   return (

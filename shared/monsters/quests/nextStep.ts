@@ -10,6 +10,7 @@ import { canStart, FINALE_NEEDS, jobsFor, questById, QUESTS, stepHint } from './
 import type { QuestSave, Task } from './types';
 import type { EarthTypeId } from '../types';
 import { AREAS } from '../world/areas';
+import { STAR_AREAS } from '../world/planet';
 
 export interface NextStep {
   text: string;
@@ -30,7 +31,7 @@ const fill = (t: Task, left: number) => t.hint.replace('{left}', String(left));
 const mapOfPerson = (id: string) => id.split(':')[0];
 
 /** A map's place name for a sentence: "Kauri Bush", or "Harbour Town" for the starting town. */
-const placeName = (map: string) => AREAS.find((a) => a.map === map)?.name ?? 'Harbour Town';
+const placeName = (map: string) => AREAS.find((a) => a.map === map)?.name ?? STAR_AREAS.find((a) => a.map === map)?.name ?? (map === 'crater-landing' ? 'Crater Landing' : 'Harbour Town');
 
 /** A person's name in a sentence: "the Hermit" and "the Teacher" are jobs, not names. */
 const personName = (id: string) => {

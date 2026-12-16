@@ -4,6 +4,7 @@
  */
 import { TUNING } from '../rules';
 import { BADGE_ORDER } from './areas';
+import type { AlienTypeId } from '../types';
 
 /** The Star badges, in the order the Star Domes give them (region 1 to 6: Wobble Swamp ... the Dark Side). */
 export const STAR_BADGES = ['goo', 'crystal', 'gravity', 'spore', 'plasma', 'void'] as const;
@@ -16,6 +17,21 @@ export const WORLD_DONE_FLAGS = ['woke:snorumble', 'woke:drowsea', 'woke:yawnber
 export const WORLD_DONE_KEY = 'world-done';
 /** Set by the Build the rocket quest. Opens the rocket pad and the first planet areas. */
 export const ROCKET_FLAG = 'rocket-built';
+/** Key items (quest flags) for the planet: Moon boots open Floating Rocks, the Star lantern lights the Dark Side. */
+export const MOON_BOOTS = 'moon-boots';
+export const STAR_LANTERN = 'star-lantern';
+
+/** The six regions, like the Earth AREAS: each with its Star Dome (a hall, then the top where the Dome Leader waits). */
+export interface StarArea { area: number; map: string; name: string; type: AlienTypeId; badge: string; domeHall: string; domeTop: string }
+export const STAR_AREAS: readonly StarArea[] = [
+  { area: 8, map: 'wobble-swamp', name: 'Wobble Swamp', type: 'goo', badge: 'goo', domeHall: 'dome-1-hall', domeTop: 'dome-1-top' },
+  { area: 9, map: 'crystal-canyons', name: 'Crystal Canyons', type: 'crystal', badge: 'crystal', domeHall: 'dome-2-hall', domeTop: 'dome-2-top' },
+  { area: 10, map: 'floating-rocks', name: 'Floating Rocks', type: 'gravity', badge: 'gravity', domeHall: 'dome-3-hall', domeTop: 'dome-3-top' },
+  { area: 11, map: 'glowshroom-forest', name: 'Glowshroom Forest', type: 'spore', badge: 'spore', domeHall: 'dome-4-hall', domeTop: 'dome-4-top' },
+  { area: 12, map: 'plasma-falls', name: 'Plasma Falls', type: 'plasma', badge: 'plasma', domeHall: 'dome-5-hall', domeTop: 'dome-5-top' },
+  { area: 13, map: 'dark-side', name: 'The Dark Side', type: 'void', badge: 'void', domeHall: 'dome-6-hall', domeTop: 'dome-6-top' },
+];
+
 /** Set the first time a pupil lands on the planet: from then on the level cap is 70. */
 export const LANDED_FLAG = 'landed';
 
@@ -51,11 +67,16 @@ export const starCount = (badges: readonly string[]) => {
 
 /**
  * Is a planet area open to you? Earth areas are left to the Earth rules (always true here). Crater Landing (7) and
- * Wobble Swamp (8) need the rocket; each region after that needs the Star badge of the one before.
+ * Wobble Swamp (8) need the rocket; each region after that needs the Star badge of the one before (plus Moon boots
+ * from Floating Rocks on, and the Star lantern for the Dark Side).
  */
 export function planetAreaOpen(area: number, s: Held): boolean {
   if (!isPlanetArea(area)) return true;
-  if (!flagsOf(s).includes(ROCKET_FLAG)) return false;
+  const flags = flagsOf(s);
+  if (!flags.includes(ROCKET_FLAG)) return false;
+  // Floating Rocks and past need Moon boots; the Dark Side needs the Star lantern too.
+  if (area >= 10 && !flags.includes(MOON_BOOTS)) return false;
+  if (area >= 13 && !flags.includes(STAR_LANTERN)) return false;
   return area <= PLANET_AREA + 1 || starCount(s.badges) >= area - (PLANET_AREA + 1);
 }
 

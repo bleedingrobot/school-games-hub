@@ -90,6 +90,16 @@ export const QUESTS: readonly Quest[] = [
     ],
     reward: { flag: 'rocket-built' },
   },
+  {
+    // Planet Numora AW.3: Moon boots open Floating Rocks. Zib gives it once you hold two Star badges (8 badges in all).
+    id: 'moon-boots', title: 'Moon boots', giver: 'crater-landing:Zib', back: 'Go back to Zib in Crater Landing', area: 7, badges: 8,
+    steps: [
+      { do: 'catch', type: 'crystal', count: 2, hint: 'Catch {left} more Crystal monsters in Crystal Canyons (the boots need crystal soles!)' },
+      { do: 'solve', id: 'number-door', hint: 'Open the alien number door in Crater Landing, where the Moon boots are kept' },
+      { do: 'talk', person: 'crater-landing:Zib', hint: 'Bring the Moon boots to Zib to fit them' },
+    ],
+    reward: { flag: 'moon-boots' },
+  },
 ];
 
 const QUEST_BY_ID = new Map(QUESTS.map((q) => [q.id, q]));

@@ -18,7 +18,7 @@ import { hasLooks, LookPicker, lookName } from '../LookPicker';
 import { MonsterBookScreen } from '../MonsterBookScreen';
 import { ITEM_LABEL } from '../text';
 import { TwoWorldChart, TypeChart } from '../TypeChart';
-import { isWorldDone, LANDED_FLAG, ROCKET_FLAG, worldChecklist } from '../../../../shared/monsters/world/planet';
+import { ALL_BADGES, isWorldDone, LANDED_FLAG, ROCKET_FLAG, STAR_AREAS, worldChecklist } from '../../../../shared/monsters/world/planet';
 import { BagList, Sheet, TeamList } from '../ui';
 import type { WorldSettings } from './settings';
 import type { GameMap } from '../../../../shared/monsters/world/types';
@@ -107,7 +107,7 @@ export function MapMenu({ page, from, world, settings, onSettingsChange, onGo, o
               <button key={p} type="button" className={`mb-btn mm-main__btn mm-main__btn--${p}`} onClick={() => onGo(p)}>
                 {TITLES[p]}
                 {p === 'book' && <small>{bookCounts(world).owned} owned · {bookCounts(world).seen} met</small>}
-                {p === 'badges' && <small>{world.badges.length} of {AREAS.length}</small>}
+                {p === 'badges' && <small>{world.badges.length} of {landed ? ALL_BADGES.length : AREAS.length}</small>}
                 {p === 'look' && <small>{world.look ? lookName(world.look) : 'Not chosen yet'}</small>}
                 {p === 'quests' && <small>{Object.keys(questOf(world).quests).length} going</small>}
                 {p === 'eggs' && <small>{questOf(world).eggs.length} of 3</small>}
@@ -273,6 +273,28 @@ function BadgesPage({ world }: { world: WorldState }) {
         );
       })}
     </ul>
+    {/* Planet Numora's Star badges, once you have landed (alien world plan AW.3). */}
+    {questOf(world).flags.includes(LANDED_FLAG) && (
+      <ul className="mm-badges mm-badges--star" aria-label="Star badges">
+        {STAR_AREAS.map((a) => {
+          const has = world.badges.includes(a.badge);
+          const pic = badgePic(a.badge);
+          return (
+            <li key={a.badge} className={`mm-badge${has ? ' is-earned' : ''}`}>
+              {pic ? (
+                <img className="mm-badge__pic" src={pic} alt="" decoding="async" draggable={false} />
+              ) : (
+                <span className={`mm-badge__medal mm-badge__medal--${a.type}`} aria-hidden="true">{has ? '✦' : ''}</span>
+              )}
+              <span className="mm-badge__text">
+                <strong>{TYPE_LABEL[a.type]} Star badge</strong>
+                <small>{has ? 'Earned!' : `Win it in the ${TYPE_LABEL[a.type]} Dome, ${a.name}`}</small>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    )}
     </>
   );
 }

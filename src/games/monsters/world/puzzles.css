@@ -239,3 +239,12 @@
 .mz-grid--wharf::before { right: 1%; bottom: 1%; width: 13%; height: 13%; background-image: var(--mz-boat, none); animation: mz-bob 2.6s ease-in-out infinite; }
 .mz-grid--wharf::after { left: 1.5%; top: 1.5%; width: 11%; height: 11%; background-image: var(--mz-rope, none); }
 .mz-cell--wall.is-post::after { content: ''; position: absolute; inset: 22%; background: var(--mz-bollard, none) center / contain no-repeat; }
+
+/* The alien number door (Planet Numora, alien world plan AW.3). */
+.mz-glyph-examples { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 0 12px; padding: 0; }
+.mz-glyph-example { display: grid; gap: 2px; justify-items: center; padding: 8px 10px; border-radius: 12px; background: #1d1640cc; color: #b9ff8a; }
+.mz-glyph-row { display: flex; gap: 2px; }
+.mz-glyph-row--big .mz-sign { width: 48px; height: 48px; color: #8cf6ff; }
+.mz-glyph-ours { display: flex; gap: 2px; color: #fff; font-size: 1.3rem; }
+.mz-glyph-ours span { width: 34px; text-align: center; }
+.mz-glyph-code { display: flex; justify-content: center; margin: 0 0 8px; padding: 8px; border-radius: 14px; background: #120c2acc; }

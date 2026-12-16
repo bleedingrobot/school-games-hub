@@ -2,7 +2,7 @@
  * Wild battles in long grass, and trainers who spot you. All the numbers a person might want to
  * change are in ENCOUNTERS. No browser, no clock: random numbers come from a seeded `Dice`.
  */
-import { AREA_LEVELS } from '../bands';
+import { AREA_LEVELS, PLANET_LEVELS } from '../bands';
 import { formAt, isFamily, speciesOf, type Rarity } from '../monsterBook';
 import { makeMonster, type Monster } from '../rules';
 import type { Dice } from './rng';
@@ -29,7 +29,7 @@ export function nextGrassSteps(dice: Dice, fast: boolean): number {
 
 /** The wild levels for an area: its range cut in half, the near half (by town) then the far half. */
 export function wildLevels(area: number, far: boolean): [number, number] {
-  const [low, high] = AREA_LEVELS[Math.min(Math.max(area, 1), AREA_LEVELS.length) - 1];
+  const [low, high] = area >= 8 ? PLANET_LEVELS[Math.min(area - 8, PLANET_LEVELS.length - 1)] : AREA_LEVELS[Math.min(Math.max(area, 1), AREA_LEVELS.length) - 1];
   const mid = Math.round((low + high) / 2);
   return far ? [mid, high] : [low, mid];
 }

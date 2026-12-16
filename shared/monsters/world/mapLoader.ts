@@ -122,7 +122,7 @@ export function parseTeam(value: string, problems: string[], who: string): Train
       problems.push(`${who}: "${name}" is not in the monster book`);
       continue;
     }
-    if (!Number.isInteger(n) || n < 1 || n > 50) problems.push(`${who}: "${part}" needs a level from 1 to 50`);
+    if (!Number.isInteger(n) || n < 1 || n > 70) problems.push(`${who}: "${part}" needs a level from 1 to 70`);
     else team.push({ species: isFamily(name) ? formAt(name, n) : name, level: n });
   }
   if (!team.length) problems.push(`${who}: a trainer needs a team ("family:level,...")`);
