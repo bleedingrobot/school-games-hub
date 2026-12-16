@@ -6,7 +6,7 @@ https://claude.ai/artifact/3rsrBWCTUHaQKFB5kVsMfc: James voted **Yes to all 41 i
 live without stopping (standing rule, 23 Nov). Kept separate from the Star Trader alien invasion: these aliens are
 friendly monsters to catch and help. No invasion.*
 
-**Status:** AW.1-AW.3 LIVE (#1322, #1324, #1327). AW.4 in PR: Glowshroom Forest (11), Plasma Falls (12), the Dark Side (13), Star Domes 4-6 (leaders Myco, Nova, Eclipse), Star lantern quest (Lumi, 11 badges: catch 2 Plasma, beat 2 Plasma Falls trainers), Dark Side gate needs `star-lantern`, Zib battle 2 at Plasma Falls. Star Keeper door sign only (AW.5). Order change: AW.6 (Star bits + market) goes before AW.5, because the space giants' wake-up items are made at the alien market with Star bits. Next: AW.6.
+**Status:** AW.1-AW.4 LIVE (#1322, #1324, #1327, #1329). AW.6 in PR: Star bits (`BitKind` 'star', `BIT_KINDS`; aliens drop them by the Earth rule), alien market (thing kind `market`, Vex in Crater Landing, `RECIPES` with `market: true`): Star net (ballPower x2 on aliens), Moon berry (heals 60), weekly meteor egg (`market:<week>:<kind>`, kind rotates by week), Jelly drum / Crystal chime / Moon horn (flags `made:*`, for AW.5's space giants). Six meteor egg kinds (jelly, zappy, gem, floaty, puffy, shadow) with hatching spots in the six regions; no ultra inside. Server: Star bits in the spend check, market egg costs 30. Next: AW.5.
 
 Rules today: [MONSTER-PLAN.md](../../MONSTER-PLAN.md), [MONSTERS-QUESTS-PLAN.md](../../MONSTERS-QUESTS-PLAN.md).
 Code: `shared/monsters/` (rules, save check), `src/games/monsters/` (screens), `scripts/monster-maps/` (maps),
@@ -155,7 +155,7 @@ scene, Zib, Star Keeper, 4 trophies, market. Music: ACE-Step tracks for the plan
 | AW.1 | Alien types, two-ring wheel, buddy rule; alien book data (73) + book tab; level cap by world; glitch shiny look; stand-in alien art; save check | LIVE (#1322) |
 | AW.2 | World complete checklist + rocket pad teaser; falling star; Build the rocket quest; blast-off scene; Crater Landing; two-way travel; helmets; `landed`; Lift-off achievement | LIVE (#1324) |
 | AW.3 | Wobble Swamp, Crystal Canyons, Floating Rocks + Domes 1-3, Moon boots, Zib battle 1, alien number door | LIVE (#1327) |
-| AW.4 | Glowshroom Forest, Plasma Falls, Dark Side + Domes 4-6, Star lantern, Zib battle 2 | |
+| AW.4 | Glowshroom Forest, Plasma Falls, Dark Side + Domes 4-6, Star lantern, Zib battle 2 | LIVE (#1329) |
 | AW.5 | Space giants + bonus areas; Star Keeper + Zib finale + ending (`moons-lit`) | |
 | AW.6 | Star bits, alien market, Star nets, Moon berries, meteor eggs | |
 | AW.7 | Comet visitor of the day + space weather | |

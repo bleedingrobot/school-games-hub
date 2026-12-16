@@ -9,7 +9,7 @@ import type { Monster } from '../rules';
 import { addToBag } from './rewards';
 import { Dice } from './rng';
 import { addBits, canMake, describeBits, RECIPES, takeBits } from '../quests/bits';
-import { addEgg, daysHad, daysNeeded, EGG_LABEL, EGGS, findEgg, hatch, HATCH_SPOTS, isReady, warmEgg } from '../quests/eggs';
+import { addEgg, daysHad, daysNeeded, EGG_LABEL, EGGS, findEgg, hatch, HATCH_SPOTS, isReady, meteorOfWeek, warmEgg } from '../quests/eggs';
 import { afterGiant, canWake, giantById, GIANTS, isAwake, type Giant } from '../quests/giants';
 import { podFlag, podsFound, puzzleById } from '../quests/puzzles';
 import { bringToBoard, canStart, jobsFor, questById, QUESTS, record, stepHint, talkTo, type Given, type Job } from '../quests/quests';
@@ -163,15 +163,26 @@ export function todayIn(map: GameMap, day?: string): Today | undefined {
 export type QuestResult = { ok: true; state: WorldState; message: string } | { ok: false; why: string };
 
 /** Makes something at the Tinker. An egg warmer is used straight away on the first egg that isn't warmed yet. */
-export function make(state: WorldState, recipeId: string): QuestResult {
+export function make(state: WorldState, recipeId: string, opts: QuestOptions = {}): QuestResult {
   const recipe = RECIPES.find((r) => r.id === recipeId);
   if (!recipe) return { ok: false, why: 'The Tinker does not know how to make that.' };
   const q = questOf(state);
   if (recipe.warmer && !q.eggs.some((e) => !e.warmed)) return { ok: false, why: 'You have no egg that needs warming.' };
   const can = canMake(q, recipe);
   if ('why' in can) return { ok: false, why: can.why };
+  if (recipe.meteor) {
+    // The alien market's meteor egg: one a week, a different kind each week, only with room in the basket.
+    if (!opts.day) return { ok: false, why: 'The market is not open yet.' };
+    const week = weekOf(opts.day);
+    const ref = `market:${week}:${meteorOfWeek(week)}`;
+    if (q.flags.includes(`egg:${ref}`)) return { ok: false, why: 'You bought this week’s meteor egg already. A new one comes next week!' };
+    if (q.eggs.length >= EGGS.basket) return { ok: false, why: 'Your egg basket is full. Hatch an egg first!' };
+    const lines: string[] = [];
+    const paid: WorldState = { ...state, quest: { ...q, bits: takeBits(q.bits, can.cost) } };
+    return { ok: true, state: giveEgg(paid, ref, opts, lines), message: lines.join(' ') };
+  }
   let next: QuestSave = { ...q, bits: takeBits(q.bits, can.cost) };
-  let message = `The Tinker made you a ${recipe.name}!`;
+  let message = recipe.market ? `You bought a ${recipe.name}!` : `The Tinker made you a ${recipe.name}!`;
   if (recipe.flag) next = { ...next, flags: [...next.flags, recipe.flag] };
   if (recipe.warmer) {
     const egg = next.eggs.find((e) => !e.warmed)!;

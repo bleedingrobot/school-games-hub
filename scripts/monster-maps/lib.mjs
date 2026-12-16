@@ -154,6 +154,8 @@ export class MapMaker {
   giant(name, x, y, giant, gid) { this.object('giant', name, x, y, { giant, gid, text: 'Zzz…' }); }
   /** The Tinker, who makes things from bits. */
   tinker(name, sprite, x, y, facing, text) { this.object('tinker', name, x, y, { sprite, facing, text }); }
+  /** The alien market on Planet Numora (AW.6): sells things for Star bits. */
+  market(name, sprite, x, y, facing, text) { this.object('market', name, x, y, { sprite, facing, text }); }
   /** The notice board: three small jobs a day. */
   board(name, x, y, text, gid = TT(83)) { this.mark('board', x, y); this.wall(x, y, gid); this.object('board', name, x, y, { text }); }
   /** A puzzle (shared/monsters/quests/puzzles.ts) that opens when you face it; drawn as a sign until it is painted. */

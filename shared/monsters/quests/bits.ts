@@ -6,9 +6,13 @@
 import type { Bag } from '../engine';
 import { speciesOf } from '../monsterBook';
 import { isAlienType, TYPES, type EarthTypeId } from '../types';
-import type { Bits, QuestSave } from './types';
+import type { BitKind, Bits, QuestSave } from './types';
 
-export const BIT_NAME: Record<EarthTypeId, [string, string]> = {
+/** Every kind of bit: the six Earth kinds, then Star bits (aliens drop them). */
+export const BIT_KINDS: readonly BitKind[] = [...TYPES, 'star'];
+
+export const BIT_NAME: Record<BitKind, [string, string]> = {
+  star: ['Star bit', 'Star bits'],
   leaf: ['kawakawa leaf', 'kawakawa leaves'],
   water: ['shell', 'shells'],
   fire: ['ember', 'embers'],
@@ -33,30 +37,30 @@ export function bitsForWin(foes: readonly string[], trainer: boolean): Bits {
   for (const id of foes) {
     const s = speciesOf(id);
     // Aliens give Star bits instead (docs/plans/monsters-alien-world/PLAN.md section 6, stage AW.6).
-    if (isAlienType(s.type)) continue;
+    const kind: BitKind = isAlienType(s.type) ? 'star' : (s.type as EarthTypeId);
     const bonus = !trainer && (s.stage > 1 || s.rarity !== 'common') ? BITS.wildBonus : 0;
-    out[s.type] = (out[s.type] ?? 0) + (trainer ? BITS.trainerEach : BITS.wild + bonus);
+    out[kind] = (out[kind] ?? 0) + (trainer ? BITS.trainerEach : BITS.wild + bonus);
   }
   return out;
 }
 
 export function addBits(have: Bits, more: Bits): Bits {
   const out: Bits = { ...have };
-  for (const t of TYPES) if (more[t]) out[t] = Math.min(BITS.max, (out[t] ?? 0) + more[t]!);
+  for (const t of BIT_KINDS) if (more[t]) out[t] = Math.min(BITS.max, (out[t] ?? 0) + more[t]!);
   return out;
 }
 
-export const hasBits = (have: Bits, need: Bits) => TYPES.every((t) => (have[t] ?? 0) >= (need[t] ?? 0));
+export const hasBits = (have: Bits, need: Bits) => BIT_KINDS.every((t) => (have[t] ?? 0) >= (need[t] ?? 0));
 
 export function takeBits(have: Bits, need: Bits): Bits {
   const out: Bits = { ...have };
-  for (const t of TYPES) if (need[t]) out[t] = (out[t] ?? 0) - need[t]!;
+  for (const t of BIT_KINDS) if (need[t]) out[t] = (out[t] ?? 0) - need[t]!;
   return out;
 }
 
 /** "3 embers and 2 shells". */
 export function describeBits(bits: Bits): string {
-  const parts = TYPES.filter((t) => (bits[t] ?? 0) > 0).map((t) => `${bits[t]} ${BIT_NAME[t][bits[t] === 1 ? 0 : 1]}`);
+  const parts = BIT_KINDS.filter((t) => (bits[t] ?? 0) > 0).map((t) => `${bits[t]} ${BIT_NAME[t][bits[t] === 1 ? 0 : 1]}`);
   if (parts.length <= 1) return parts[0] ?? 'nothing';
   return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }
@@ -74,6 +78,10 @@ export interface Recipe {
   flag?: string;
   /** One day fewer for one egg. */
   warmer?: true;
+  /** Sold at the alien market in Crater Landing (Planet Numora), not made by the Tinker. */
+  market?: true;
+  /** A meteor egg (one a week from the market). */
+  meteor?: true;
 }
 
 export const RECIPES: readonly Recipe[] = [
@@ -85,6 +93,13 @@ export const RECIPES: readonly Recipe[] = [
   { id: 'tide-bell', name: 'Tide bell', cost: { water: 8, stone: 6 }, needs: ['part:lifeguard'], flag: 'made:tide-bell' },
   { id: 'frost-horn', name: 'Frost horn', cost: { ice: 8, spark: 6 }, needs: ['part:cave-guide'], flag: 'made:frost-horn' },
   { id: 'egg-warmer', name: 'Egg warmer', cost: { fire: 6, leaf: 4 }, warmer: true },
+  // The alien market (alien world plan AW.6): Star bits only.
+  { id: 'star-net', name: 'Star net', cost: { star: 5 }, items: { 'star-net': 1 }, market: true },
+  { id: 'moon-berry', name: 'Moon berry', cost: { star: 4 }, items: { 'moon-berry': 1 }, market: true },
+  { id: 'meteor-egg', name: 'Meteor egg (one a week)', cost: { star: 30 }, meteor: true, market: true },
+  { id: 'jelly-drum', name: 'Jelly drum', cost: { star: 25 }, flag: 'made:jelly-drum', market: true },
+  { id: 'crystal-chime', name: 'Crystal chime', cost: { star: 25 }, flag: 'made:crystal-chime', market: true },
+  { id: 'moon-horn', name: 'Moon horn', cost: { star: 30 }, flag: 'made:moon-horn', market: true },
 ];
 
 /** The bits "any 3 bits" takes: one at a time from whichever kind you have most of. */
@@ -92,7 +107,7 @@ function anyBitsCost(have: Bits, n: number): Bits | null {
   const left: Bits = { ...have };
   const cost: Bits = {};
   for (let i = 0; i < n; i++) {
-    const t = [...TYPES].sort((a, b) => (left[b] ?? 0) - (left[a] ?? 0))[0];
+    const t = [...TYPES].sort((a, b) => (left[b] ?? 0) - (left[a] ?? 0))[0]; // never Star bits: they are for the market
     if (!left[t]) return null;
     left[t]! -= 1;
     cost[t] = (cost[t] ?? 0) + 1;

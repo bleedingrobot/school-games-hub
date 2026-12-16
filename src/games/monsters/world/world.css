@@ -347,3 +347,11 @@
 .mm-badge.is-earned .mm-badge__medal--spore { background: #c2733a; }
 .mm-badge.is-earned .mm-badge__medal--plasma { background: #e0479e; }
 .mm-badge.is-earned .mm-badge__medal--void { background: #2b2346; }
+/* Star bits and meteor eggs (Planet Numora, alien world plan AW.6). */
+.mq-bit--star { background: #ede9fe; }
+.mq-egg--jelly .mq-egg__shape { background: radial-gradient(circle at 35% 30%, #fff8, transparent 40%), #86d94a; }
+.mq-egg--zappy .mq-egg__shape { background: radial-gradient(circle at 35% 30%, #fff8, transparent 40%), #f472b6; }
+.mq-egg--gem .mq-egg__shape { background: radial-gradient(circle at 35% 30%, #fff8, transparent 40%), #67e8f9; }
+.mq-egg--floaty .mq-egg__shape { background: radial-gradient(circle at 35% 30%, #fff8, transparent 40%), #a78bfa; }
+.mq-egg--puffy .mq-egg__shape { background: radial-gradient(circle at 35% 30%, #fff8, transparent 40%), #fb923c; }
+.mq-egg--shadow .mq-egg__shape { background: radial-gradient(circle at 35% 30%, #fff5, transparent 40%), #3b2f5c; }
