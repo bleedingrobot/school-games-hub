@@ -272,6 +272,11 @@
   .dd-menu__row:has(.dd-tile--pet) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
   .dd-menu__row:has(.dd-tile--pet) .dd-tile { padding: 6px 1px; font-size: 0.8rem; }
   .dd-menu__row:has(.dd-tile--pet) .dd-tile--pet { grid-column: auto; flex-direction: column; min-height: 62px; gap: 2px; }
+  /* Or six with the Boss Hall and no pet; with both (seven), two rows of four. */
+  .dd-menu__row:has(.dd-tile--boss) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .dd-menu__row:has(.dd-tile--boss) .dd-tile { padding: 6px 1px; font-size: 0.8rem; }
+  .dd-menu__row:has(.dd-tile--pet):has(.dd-tile--boss) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .dd-menu__row:has(.dd-tile--pet):has(.dd-tile--boss) .dd-tile { min-height: 54px; padding: 4px 2px; font-size: 0.85rem; }
 }
 
 /* A phone on its side: the chosen level and the strip on the left, Nugget and the buttons on the right. */
@@ -765,3 +770,24 @@ img.dd-mb__cover { width: 96px; height: auto; }
 .dd-pet__powers { margin: 0; padding-left: 1.2em; }
 .dd-pet__powers li { opacity: 0.6; margin: 4px 0; }
 .dd-pet__powers li.is-on { opacity: 1; }
+
+/* ---- Burrow Boss (docs/DIAMOND-BOSS-PLAN.md): lair stones, the boss's health bar, the Boss Hall and the fight's end ---- */
+/* The Boss Hall tile (key 7) comes after How to play and the Pet tile. Two to a row: How to play | Boss Hall with no
+   pet; How to play | Pet, then Boss Hall across the row, with one. */
+@media not ((max-width: 720px) or (max-height: 560px)) {
+  .dd-menu__row .dd-tile--boss { flex-direction: row; min-height: 54px; gap: 8px; }
+  .dd-menu__row:has(.dd-tile--boss) .dd-tile--wide { grid-column: auto; }
+  .dd-menu__row:has(.dd-tile--pet) .dd-tile--boss { grid-column: 1 / -1; }
+}
+.dd-gauge__lair { background: radial-gradient(circle at 50% 70%, #5a1a0c 0%, #1a0906 75%) !important; }
+.dd-lair { border-color: #ff8a3d; }
+.dd-lair.is-locked { filter: grayscale(0.7); }
+.dd-target--boss { border-color: #ff6b4a; }
+.dd-target--boss .dd-target__fill { background: linear-gradient(90deg, #d7263d, #ff8a3d); }
+.dd-boss-hall { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.dd-boss-card { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 16px; background: rgba(20, 10, 8, 0.72); border: 2px solid #ff8a3d; }
+.dd-boss-card.is-locked { border-color: #666; opacity: 0.85; }
+.dd-boss-card.is-beaten { border-color: var(--dd-gold); }
+.dd-boss-card__body p { margin: 4px 0; }
+.dd-boss-end { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.dd-boss-end__chest { font-size: 64px; margin: 0; }

@@ -1,0 +1,53 @@
+{
+  "game": "diamond-boss-trophies",
+  "filename_prefix": "diamond-boss/trophy",
+  "style": "epic",
+  "seed_by": "name",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, a clean picture made only of shapes and colour. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-boss-trophies",
+  "picks": "docs/diamond-boss-art/trophy-picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "boss-trophy-bronze",
+      "prompt": "A trophy cup with two handles shaped like crossed digging claws, a little mole head with a crown on the front of the cup, four small round gems around the rim, on a sturdy pedestal, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and just a few small sparkles. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "boss-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "boss-trophy-silver",
+      "prompt": "A trophy cup with two handles shaped like crossed digging claws, a little mole head with a crown on the front of the cup, four small round gems around the rim, on a sturdy pedestal, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "boss-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "boss-trophy-gold",
+      "prompt": "A trophy cup with two handles shaped like crossed digging claws, a little mole head with a crown on the front of the cup, four small round gems around the rim, on a sturdy pedestal, made of dazzling polished gold, richly ornate, brilliant golden light and big bright sparkles. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "boss-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

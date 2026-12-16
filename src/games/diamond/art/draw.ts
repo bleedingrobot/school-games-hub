@@ -1043,6 +1043,22 @@ export function drawClaw(ctx: Ctx, x: number, y: number, angle: number, closed: 
   };
   switch (id) {
     case 'golden-claw': prongs('#facc15', '#854d0e', '#fff7c2'); break;
+    // Burrow Boss looks (stand-ins until painted, docs/diamond-boss-art/): each boss's first win gives one.
+    case 'mole-paw': prongs('#c79a6a', '#4a2e14', '#f3d2b0'); ctx.fillStyle = '#f39ab2'; circle(ctx, 0, 3, 3); ctx.fill(); break;
+    case 'worm-hook': {
+      ctx.strokeStyle = '#5b1838'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, 20); ctx.arc(-7, 20, 7, 0, closed ? Math.PI * 0.6 : Math.PI); ctx.stroke();
+      ctx.strokeStyle = '#f2a6c8'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, 20); ctx.arc(-7, 20, 7, 0, closed ? Math.PI * 0.6 : Math.PI); ctx.stroke();
+      ctx.fillStyle = '#ffd54a'; circle(ctx, 0, 2, 5); ctx.fill();
+      break;
+    }
+    case 'bone-talon': prongs('#f1ead2', '#6b5d3d', '#ff7a3d'); break;
+    case 'meteor-grabber': {
+      prongs('#7d76a8', '#16142a', '#ff8a3d');
+      ctx.fillStyle = Math.sin(time * 8) > 0 ? '#ff8a3d' : '#ffd54a'; circle(ctx, 0, 3, 4); ctx.fill();
+      break;
+    }
     // Monster Dig: Fractopus's purple tentacle-tipped claw.
     case 'fractopus-claw': prongs('#c084fc', '#581c87', '#f0abfc'); break;
     // Fossil Dig: curved raptor talons.

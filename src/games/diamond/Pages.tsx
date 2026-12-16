@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ACHIEVEMENTS, BOOSTS, CAVERNS, DIG_TIERS, POINTS, EXTRA_TIME_SECONDS, GEMS, LAST_LEVEL, LEVELS, QUESTION_CAP, QUESTION_CAP_LAST, RARE_GEMS, RARE_TIER_NAME, RARITY_PRICE,
-  REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, ASTEROIDS, BEDS, LAST_ASTEROID, LAST_BED, LAST_CAVERN, LOW_GRAVITY, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
+  BOSSES, BOSS_QUESTION_CAP, BOSS_SECONDS, SPEED_STRIKE_SECONDS, REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, ASTEROIDS, BEDS, LAST_ASTEROID, LAST_BED, LAST_CAVERN, LOW_GRAVITY, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
 } from '../../../shared/diamond/config';
 import { SHINY_CHANCE, TIER_RULES, digTierOf, goalWords } from '../../../shared/diamond/caverns';
 import { AMMONITE, AMMONITE_CHANCE, BONE_COUNT, FIND_TIER_NAMES, RARE_FINDS, SKELETONS, bedGoalWords, findOf, fractionWords, parseBone } from '../../../shared/diamond/fossils';
@@ -13,6 +13,7 @@ import { asteroidOpen, boostPrice, digOpen, fossilOpen, type Player } from '../.
 import { SHOOTING_STAR, SHOOTING_STAR_CHANCE, SPACE_FINDS, spaceGoalWords, spaceName, spaceOf } from '../../../shared/diamond/space';
 import { SPACE_TIER_COLOUR, drawSpaceFind } from './art/space';
 import { StarChart } from './StarChart';
+import { BossEnd } from './BossEnd';
 import { DAILY_GO_XP, EGG_LEVEL, GO_XP, MAX_PETS, PETS, POWER_LINES, SECOND_EGG_AT, TREAT_QUESTIONS, TREAT_XP, activePet, petLevel, petOf, petPowers } from '../../../shared/diamond/pets';
 import { TIER_COLOUR, monsterName, monsterUrl } from './art/monsters';
 import { MonsterBook } from './MonsterBook';
@@ -56,7 +57,7 @@ const sharePercent = Math.round(REPLAY_COIN_SHARE * 100);
 
 // ————————————————————————————————————— Level end —————————————————————————————————————
 
-export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, onFindBook, onStarChart, againLabel }: {
+export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, onFindBook, onStarChart, onBossHall, againLabel }: {
   ended: Ended;
   unlimited?: boolean;
   double?: boolean;
@@ -69,6 +70,8 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   onFindBook?: () => void;
   /** Open the Star Chart (to see new space finds). */
   onStarChart?: () => void;
+  /** Open the Boss Hall (after a boss fight). */
+  onBossHall?: () => void;
   againLabel: string;
 }) {
   const r = ended.result;
@@ -80,6 +83,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   const bookDone = newRare.size > 0 && RARE_GEMS.every((g) => ended.player.lifetime.rare?.[g.id]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
+  if (spec.boss) return <BossEnd ended={ended} againLabel={againLabel} onAgain={onAgain} onMap={onMap} onShop={onShop} onBossHall={onBossHall} />;
   const cavern = spec.cavern;
   const bed = spec.bed;
   const asteroid = spec.asteroid;
@@ -644,6 +648,10 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           {POWER_LINES.map((p) => <li key={p.level}><strong>Level {p.level}, {p.name}</strong>: {p.text}</li>)}
         </ul>
         <p>Powers never skip a maths question. When a pet reaches level {SECOND_EGG_AT}, a second egg appears, so you can have up to {MAX_PETS} pets and choose which one rides with you.</p>
+        <h3 className="dd-h3">Burrow Bosses</h3>
+        <p>A boss sleeps at the bottom of each part of the dig: {BOSSES.map((b) => `${b.boss!.name} (${b.boss!.what}, after ${nameOfLevel(b.boss!.after).toLowerCase()})`).join(', ')}. Once you’ve passed that part’s last level, its <strong>lair</strong> opens for good: find it at the bottom of the level map.</p>
+        <p>The boss tunnels side to side with <strong>3 glowing weak spots</strong>. Drop the claw on one for a <strong>Strike!</strong>: a question from your own maths (the clock waits). Right, and it’s a big hit. Wrong, and the boss shrugs it off and the spot moves. Hitting the boss anywhere else just bonks off. Every few seconds it kicks a rock up into the field: grab rocks that get in your way. Hit it {BOSSES.map((b) => b.boss!.health).join(', ')} times (boss by boss) in {BOSS_SECONDS} seconds to win. After {BOSS_QUESTION_CAP} questions in a fight, a weak-spot hit counts without one.</p>
+        <p>Your first win of each boss each day opens its <strong>Boss Chest</strong> ({BOSSES.map((b) => b.boss!.chest).join(', ')} coins). Rematches any time, for fun and a faster time (they keep {Math.round(REPLAY_COIN_SHARE * 100)}% of the chest). Your first win of each boss gives you its claw look. The <strong>Boss Hall</strong> (on the map) shows every boss, your wins and your fastest time. Beat one with {SPEED_STRIKE_SECONDS} seconds left for <strong>Speed Strike</strong>! Your Dig Pet rides along, but pet powers and jewel perks rest in a boss fight: it’s the same fight for everyone.</p>
         <h3 className="dd-h3">One new level a day</h3>
         <p>You can try today’s new level as many times as you like. Once you pass it, the next level opens tomorrow. Levels you’ve passed are always open to replay. Some days your teacher may give unlimited new levels.</p>
         <h3 className="dd-h3">Stars and coins</h3>

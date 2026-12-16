@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'diamond-burrow-boss-2026-12-17',
+    date: '2026-12-17',
+    emoji: '🥊',
+    title: 'Diamond Drop: Burrow Bosses!',
+    text: 'Beat Diamond Drop’s 4 Burrow Bosses: drop the claw on weak spots, answer, win chests!',
+    game: 'diamond',
+  },
+  {
     id: 'trader-ace-quests-2026-12-17',
     date: '2026-12-17',
     emoji: '🚀',

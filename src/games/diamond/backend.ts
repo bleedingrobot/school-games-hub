@@ -6,7 +6,7 @@
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import type { BoostId, RareId, Slot } from '../../../shared/diamond/config';
 import type { LevelResult } from '../../../shared/diamond/engine';
-import type { Player } from '../../../shared/diamond/progress';
+import type { BossWin, Player } from '../../../shared/diamond/progress';
 import type { PetKind } from '../../../shared/diamond/pets';
 
 export interface Loaded {
@@ -75,6 +75,8 @@ export interface Ended {
   newSpace?: string[];
   /** Rare Bone Book finds found for the very first time (new pages). Missing: none. */
   newFinds?: string[];
+  /** Boss fights only: the win, today's counted chest, the first win and a new fastest time. */
+  boss?: BossWin;
   /** Pet XP the go gave the riding pet. Missing or 0: no pet, or today's go XP all used. */
   petXp?: number;
   player: Player;

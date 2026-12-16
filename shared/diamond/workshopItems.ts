@@ -21,6 +21,11 @@ export const WORKSHOP_ITEMS: readonly WorkshopItem[] = [
   { id: 'fractopus-claw', name: 'Fractopus Claw', slot: 'head', rarity: 'epic', earnedBy: 'diamond_monster_kinds', needs: 10 },
   { id: 'raptor-claw', name: 'Raptor Claw', slot: 'head', rarity: 'epic', earnedBy: 'diamond_fossil_skeletons', needs: 3 },
   { id: 'rocket-claw', name: 'Rocket Claw', slot: 'head', rarity: 'epic', earnedBy: 'diamond_space_kinds', needs: 4 },
+  // Burrow Boss (docs/DIAMOND-BOSS-PLAN.md): each boss's first win gives its claw look.
+  { id: 'mole-paw', name: 'Mole Paw', slot: 'head', rarity: 'epic', earnedBy: 'diamond_boss_mole', needs: 1 },
+  { id: 'worm-hook', name: 'Worm Hook', slot: 'head', rarity: 'epic', earnedBy: 'diamond_boss_worm', needs: 1 },
+  { id: 'bone-talon', name: 'Bonejaw Talon', slot: 'head', rarity: 'epic', earnedBy: 'diamond_boss_dragon', needs: 1 },
+  { id: 'meteor-grabber', name: 'Meteor Grabber', slot: 'head', rarity: 'legendary', earnedBy: 'diamond_boss_king', needs: 1 },
   // rope: the line the claw hangs from
   { id: 'rainbow-rope', name: 'Rainbow Rope', slot: 'rope', rarity: 'epic' },
   { id: 'jungle-vine', name: 'Jungle Vine', slot: 'rope', rarity: 'cool' },

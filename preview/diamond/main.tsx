@@ -55,6 +55,10 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
             <button key={`a${n}`} type="button" data-asteroid={n} onClick={() => { trial.tools.rockTo(LAST_BED + n); h.reload(); }}>{n}</button>
           ))}
+          <p>Burrow Boss: wake all four bosses, with this many beaten:</p>
+          {[0, 1, 3, 4].map((n) => (
+            <button key={`boss${n}`} type="button" data-bosses={n} onClick={() => { trial.tools.bosses(n); h.reload(); }}>{n}</button>
+          ))}
           <p>Star Chart pages filled:</p>
           {[0, 4, 12].map((n) => (
             <button key={`s${n}`} type="button" onClick={() => { trial.tools.starChart(n); h.reload(); }}>{n}</button>

@@ -5,8 +5,8 @@
  */
 import {
   ACHIEVEMENTS, ACHIEVEMENT_NEEDS, ASTEROIDS, BEDS, BOOSTS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, GEMS, LAST_DEPTH, LAST_LEVEL, POINTS, RARE_GEMS, RARE_IDS, REPLAY_COIN_SHARE,
-  boostsFor, isAsteroid, isBed, isCavern, levelSpec, priceLevel,
-  type AchievementMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type JewelMeasure, type MonsterMeasure, type PetMeasure, type RareId, type RareMeasure, type Slot, type SpaceMeasure,
+  BOSS_IDS, boostsFor, bossSpec, isAsteroid, isBed, isBoss, isCavern, levelSpec, priceLevel,
+  type AchievementMeasure, type BossId, type BossMeasure, type BoostId, type FindMeasure, type FossilMeasure, type GemId, type JewelMeasure, type MonsterMeasure, type PetMeasure, type RareId, type RareMeasure, type Slot, type SpaceMeasure,
 } from './config';
 import { SHOOTING_STAR, STAR_HEART, chartKinds, spaceOf, starChartKinds } from './space';
 import { bookHas, bookKinds, bookShinies, bookTotal, type MonsterBook } from './caverns';
@@ -16,6 +16,7 @@ import { EXTRA_TURN_POINTS, turnsToday } from '../unlimited';
 import { bestPetLevel, goPetLevel, goXp, petsOf, type PetBook, type PetKind } from './pets';
 import type { GemPerks, LevelResult } from './engine';
 import { WORKSHOP_ITEMS } from './workshopItems';
+import { bossesBeaten, isSpeedStrike, winSeconds, type BossHall } from './bosses';
 
 export { starChartKinds } from './space';
 
@@ -123,6 +124,10 @@ export interface Player {
     dodges?: number;
     /** The most stars ever held on the asteroid levels at once (Space Ace: 30). */
     rockStars?: number;
+    /** The deepest asteroid ever passed (1 to 10), in any season: passing asteroid 10 opens the Meteor Mole King's fight for good. */
+    rockBest?: number;
+    /** The Boss Hall: each Burrow Boss's wins, fastest win (seconds) and the NZ date of its last counted win, kept for good. */
+    bosses?: BossHall;
     /** The Gem Pouch (Jeweller's Bench): gems banked from 17 Dec 2026 on, less those made into jewellery. Kept for good. */
     pouch?: Pouch;
     /** The Jewel Case: pieces made at the Jeweller's Bench, with their best Polish! sparkles. Kept for good. */
@@ -182,6 +187,24 @@ export const asteroidOpen = (p: Player) => Math.max(p.lifetime.bedBest ?? 0, p.b
 export const freshRocks = (): Section => ({ deepest: 0, newDate: null, stars: Array(ASTEROIDS.length).fill(0) as number[] });
 const rocksOf = (p: Player) => p.rocks ?? freshRocks();
 
+/**
+ * Burrow Boss (docs/DIAMOND-BOSS-PLAN.md): each boss's fight opens for good once its part's last level was ever passed
+ * (in any season): Grumble after the Heart Diamond (level 10), Queen Wriggla after cavern 20, Old Bonejaw after bed 30,
+ * the Meteor Mole King after asteroid 40. Fights are never limited: rematches any time.
+ */
+export function bossOpen(p: Player, id: BossId): boolean {
+  const after = bossSpec(id).after;
+  if (after === LAST_LEVEL) return digOpen(p) || p.lifetime.bestLevel >= LAST_LEVEL;
+  if (after === LAST_CAVERN_LEVEL) return fossilOpen(p);
+  if (after === LAST_BED_LEVEL) return asteroidOpen(p);
+  return Math.max(p.lifetime.rockBest ?? 0, p.rocks?.deepest ?? 0) >= ASTEROIDS.length;
+}
+const LAST_CAVERN_LEVEL = LAST_LEVEL + CAVERNS.length;
+const LAST_BED_LEVEL = LAST_CAVERN_LEVEL + BEDS.length;
+/** The bosses whose fights are open to this pupil. */
+export const bossesOpen = (p: Player): BossId[] => BOSS_IDS.filter((id) => bossOpen(p, id));
+const bossAt = (level: number): BossId => levelSpec(level).boss!.id;
+
 /** Which asteroid levels a pupil may start now (as level numbers 31 to 40), one new a day like the levels. */
 export function asteroidsOpen(p: Player, now: Date, unlimited = false, double = false): LevelsOpen {
   if (!asteroidOpen(p)) return { replays: [], next: null, nextOpen: false };
@@ -215,6 +238,7 @@ export function levelsOpen(p: Player, now: Date, unlimited = false, double = fal
 }
 
 export function canStart(p: Player, level: number, now: Date, unlimited = false, double = false): boolean {
+  if (isBoss(level)) return bossOpen(p, bossAt(level));
   if (!Number.isInteger(level) || level < 1 || level > LAST_DEPTH) return false;
   if (isAsteroid(level)) {
     if (!asteroidOpen(p)) return false;
@@ -277,11 +301,19 @@ export function perksOfGo(p: Player, seed: number): GemPerks {
 }
 
 /** Achievement measures (counts_fn in Stage 4). */
-export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | SpaceMeasure | JewelMeasure | PetMeasure | 'diamond_gems' | 'diamond_level', number> {
+export function measures(p: Player): Record<AchievementMeasure | RareMeasure | MonsterMeasure | FossilMeasure | FindMeasure | SpaceMeasure | JewelMeasure | PetMeasure | BossMeasure | 'diamond_gems' | 'diamond_level', number> {
   const rare = p.lifetime.rare ?? {};
+  const hall = p.lifetime.bosses ?? {};
+  const beaten = (id: BossId) => ((hall[id]?.wins ?? 0) > 0 ? 1 : 0);
   const book = p.lifetime.monsters ?? {};
   const museum = p.lifetime.fossils ?? {};
   return {
+    diamond_boss_kinds: bossesBeaten(hall),
+    diamond_boss_mole: beaten('grumble'),
+    diamond_boss_worm: beaten('wriggla'),
+    diamond_boss_dragon: beaten('bonejaw'),
+    diamond_boss_king: beaten('moleKing'),
+    diamond_boss_speed: BOSS_IDS.filter((id) => isSpeedStrike(hall[id]?.best)).length,
     diamond_space_kinds: starChartKinds(p),
     diamond_space_shooting: p.lifetime.shootingStars ?? 0,
     diamond_space_heart: p.lifetime.space?.[STAR_HEART]?.count ?? 0,
@@ -352,6 +384,22 @@ export interface Applied {
   newSpace: string[];
   /** Pet XP this go gave the riding pet (0: no pet, or today's go XP all used). */
   petXp: number;
+  /** Boss fights only: how the fight went for the Boss Hall. */
+  boss?: BossWin;
+}
+
+/** What a boss fight's end means: a win, whether it was today's counted one (the chest), the first ever, and a new best time. */
+export interface BossWin {
+  id: BossId;
+  won: boolean;
+  /** Today's first win of this boss (NZ date): the Boss Chest's coins. */
+  counted: boolean;
+  /** The very first win of this boss: its claw look. */
+  first: boolean;
+  /** Seconds the win took on the clock (a win only). */
+  seconds?: number;
+  /** A faster win than ever before (not the first). */
+  record: boolean;
 }
 
 /**
@@ -374,6 +422,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
     owned: [...before.owned],
   };
   const newSpace: string[] = [];
+  let bossWin: BossWin | undefined;
   const newBones: string[] = [];
   const newFinds: string[] = [];
   const newRare: RareId[] = [];
@@ -384,7 +433,24 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   const cave = isCavern(r.level);
   const bed = isBed(r.level);
   const rock = isAsteroid(r.level);
-  if (rock) {
+  const fight = isBoss(r.level);
+  if (fight) {
+    // A Burrow Boss: one counted win a day (NZ date) gives the chest; rematches any time keep a share like a replay.
+    const id = bossAt(r.level);
+    const hall = { ...(before.lifetime.bosses ?? {}) };
+    const had = hall[id] ?? { wins: 0 };
+    const won = r.passed;
+    const counted = won && had.last !== today;
+    const seconds = won ? winSeconds(r.boss?.left ?? 0, levelSpec(r.level).seconds) : undefined;
+    const record = won && had.wins > 0 && (had.best === undefined || seconds! < had.best);
+    if (won) {
+      hall[id] = { wins: had.wins + 1, best: had.best === undefined ? seconds : Math.min(had.best, seconds!), last: counted ? today : had.last };
+      if (had.wins === 0) points += POINTS.firstBoss;
+      p.lifetime.bosses = hall;
+    }
+    newLevel = counted;
+    bossWin = { id, won, counted, first: won && had.wins === 0, record, ...(seconds !== undefined ? { seconds } : {}) };
+  } else if (rock) {
     // The Asteroid Mine: its own deepest, date and stars, by the same rules as the caverns and beds.
     const c = { ...rocksOf(before), stars: [...rocksOf(before).stars] };
     const open = asteroidsOpen(before, now, unlimited, double);
@@ -402,6 +468,7 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
       c.stars[i] = r.stars;
     }
     p.rocks = c;
+    p.lifetime.rockBest = Math.max(p.lifetime.rockBest ?? 0, c.deepest);
     p.lifetime.rockStars = Math.max(p.lifetime.rockStars ?? 0, c.stars.reduce((a, b) => a + b, 0));
     // Shower Dodger: a meteor shower level passed with every drop grabbing something.
     if (r.passed && levelSpec(r.level).asteroid?.showers && r.shots.length > 0 && r.shots.every((sh) => sh.grabbed !== null)) {
@@ -527,17 +594,19 @@ export function applyResult(before: Player, r: LevelResult, now: Date, unlimited
   }
   // Every gem brought up also drops one into the Gem Pouch (Jeweller's Bench), rare gems and the Heart Diamond too.
   if (Object.values(r.caught).some((n) => (n ?? 0) > 0)) p.lifetime.pouch = addToPouch(before.lifetime.pouch, r.caught);
-  p.lifetime.grips += r.held;
+  // Strike! answers aren't grips (Firm Grip is for slipping gems).
+  if (!fight) p.lifetime.grips += r.held;
   p.lifetime.plays++;
-  // The riding pet grows a little from every go (a pupil with no pet: nothing changes).
-  const pet = goXp(p, r.passed, today);
   p.lifetime.bestLevel = Math.max(p.lifetime.bestLevel, p.deepest);
   p.lifetime.bestStars = Math.max(p.lifetime.bestStars, p.stars.reduce((a, b) => a + b, 0));
   if (r.freeBoost && !p.freeBoost) p.freeBoost = r.freeBoost;
-  const earned = newlyEarned(p);
-  p.owned.push(...earned);
+  // The riding pet grows a little from every go, boss fights too (a pupil with no pet: nothing changes). After the lines
+  // above, because it hands back a copy of the player.
+  const pet = goXp(p, r.passed, today);
+  const earned = newlyEarned(pet.player);
+  pet.player.owned.push(...earned);
   // Extra new levels give everything but hub points.
-  return { player: pet.player, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel, earned, newRare, newMonsters, newBones, newFinds, newSpace, petXp: pet.xp };
+  return { player: pet.player, coins, points: extra ? EXTRA_TURN_POINTS : points, newLevel: fight ? false : newLevel, earned, newRare, newMonsters, newBones, newFinds, newSpace, petXp: pet.xp, ...(bossWin ? { boss: bossWin } : {}) };
 }
 
 /**
@@ -554,6 +623,7 @@ export function newSeason(p: Player): Player {
       ...(p.lifetime.finds ? { finds: { ...p.lifetime.finds } } : {}),
       ...(p.lifetime.bedGoes ? { bedGoes: [...p.lifetime.bedGoes] } : {}),
       ...(p.lifetime.space ? { space: { ...p.lifetime.space } } : {}),
+      ...(p.lifetime.bosses ? { bosses: { ...p.lifetime.bosses } } : {}),
       ...(p.lifetime.pouch ? { pouch: { ...p.lifetime.pouch } } : {}),
       ...(p.lifetime.jewels ? { jewels: { ...p.lifetime.jewels } } : {}),
       ...(p.lifetime.pets ? { pets: { ...p.lifetime.pets } } : {}),
