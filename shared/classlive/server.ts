@@ -43,7 +43,7 @@ import { newClash, CLASH_MAPS, paintSeconds, teamCount } from './clash';
 import { clashDeadline, clashJoin, clashPlayer, clashPublic, clashStep, clashTick, type ClashPlayer, type ClashPublic } from './clashServer';
 import { BAYS, isShark, newShark, sharkAdvance, sharkJump, sharkQuestionFor, type BayMap } from './shark';
 
-import { advance as ghostAdvance, freshMine as ghostFresh, ghostDone, ghostPlayer, MAPS as GHOST_MAPS, needsPositions as ghostNeeds, newGhost, nextDeadline as ghostDeadline, publicGhost, type GhostEvent, type GhostGame, type GhostPlayer, type PublicGhost } from './ghost';
+import { advance as ghostAdvance, askSecondsOf, freshMine as ghostFresh, ghostDone, ghostPlayer, MAPS as GHOST_MAPS, needsPositions as ghostNeeds, newGhost, nextDeadline as ghostDeadline, publicGhost, type GhostEvent, type GhostGame, type GhostPlayer, type PublicGhost } from './ghost';
 import { ghostStep } from './ghostServer';
 import { EDGE_LIVE, edgeSync, type EdgeServices } from './edge';
 import { advanceRelay, joinRelay, newRelay, raceCount, relayDeadline, type RelayEvent, type RelayGame } from './relay';
@@ -698,7 +698,7 @@ export async function mutate<T>(sv: ClassLiveServices, room: number, step: Step<
     if ((g1.kind === 'corners' || g1.kind === 'clash') && events.some((e) => e.type === 'roll' || e.type === 'clash_count' || e.type === 'clash_round' || e.type === 'round' || e.type === 'over')) for (const id of s.order) changed.add(id);
     // Glitches: roles, meetings (the ballot), reveals and rounds change everyone's own row.
     if (g1.kind === 'crew' && events.some((e) => e.type === 'c_round' || e.type === 'c_meeting' || e.type === 'c_vote' || e.type === 'c_out' || e.type === 'c_resume' || e.type === 'c_end' || e.type === 'over')) for (const id of s.order) changed.add(id);
-    if (g1.kind === 'ghost' && events.some((e) => e.type === 'g_round' || e.type === 'g_end' || e.type === 'over' || (e.type === 'g_grab' && e.froze > 0))) for (const id of s.order) changed.add(id);
+    if (g1.kind === 'ghost' && events.some((e) => e.type === 'g_round' || e.type === 'g_end' || e.type === 'over' || (e.type === 'g_grab' && e.froze > 0) || (e.type === 'g_frost' && e.froze > 0))) for (const id of s.order) changed.add(id);
     if (g1.kind === 'relay') {
       // A new race (new teams) or a race's end changes everyone's row; a new turn changes that team's.
       if (events.some((e) => e.type === 'relay_race' || e.type === 'relay_end' || e.type === 'relay_go' || e.type === 'over')) for (const id of s.order) changed.add(id);
@@ -767,7 +767,7 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
   } else if (activity === 'crew') {
     game = newCrew('factory', random);
   } else if (activity === 'ghost') {
-    game = newGhost(GHOST_MAPS.find((m) => m === body.map) ?? GHOST_MAPS[Math.floor(random() * GHOST_MAPS.length) % GHOST_MAPS.length]);
+    game = newGhost(GHOST_MAPS.find((m) => m === body.map) ?? GHOST_MAPS[Math.floor(random() * GHOST_MAPS.length) % GHOST_MAPS.length], askSecondsOf(body.ask));
   } else if (activity === 'corners') {
     const map = MAPS.find((m) => m === body.map) ?? MAPS[Math.floor(random() * MAPS.length) % MAPS.length];
     game = newCorners(map, runSeconds(body.run));

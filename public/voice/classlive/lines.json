@@ -24,6 +24,34 @@
   "text": "Get ready for the next round!"
  },
  {
+  "slug": "power-up-time-answer-questions-on-your-device-every-right-answer-earns-a-power-up",
+  "text": "Power-up time! Answer questions on your device. Every right answer earns a power-up."
+ },
+ {
+  "slug": "first-power-ups-answer-on-your-device-to-earn-up-to-three",
+  "text": "First, power-ups! Answer on your device to earn up to three."
+ },
+ {
+  "slug": "power-up-time-answer-on-your-device",
+  "text": "Power-up time! Answer on your device."
+ },
+ {
+  "slug": "earn-your-power-ups-before-the-ghosts-wake-up",
+  "text": "Earn your power-ups before the ghosts wake up!"
+ },
+ {
+  "slug": "quick-answer-to-earn-power-ups",
+  "text": "Quick, answer to earn power-ups!"
+ },
+ {
+  "slug": "ten-seconds-to-earn-power-ups",
+  "text": "Ten seconds to earn power-ups!"
+ },
+ {
+  "slug": "nearly-time-to-run-finish-your-question",
+  "text": "Nearly time to run! Finish your question."
+ },
+ {
   "slug": "ghosts-go-and-get-them",
   "text": "Ghosts, go and get them!"
  },
@@ -1808,12 +1836,16 @@
   "text": "A few players start as ghosts. If a ghost touches you, you become a ghost too."
  },
  {
-  "slug": "answer-a-question-right-to-turn-invisible-for-five-seconds-ghosts-cannot-catch-you-then",
-  "text": "Answer a question right to turn invisible for five seconds. Ghosts cannot catch you then!"
+  "slug": "before-each-round-answer-questions-on-your-device-every-right-answer-earns-a-power-up-up-to-three",
+  "text": "Before each round, answer questions on your device. Every right answer earns a power-up, up to three."
  },
  {
-  "slug": "ghosts-answer-questions-too-for-a-speed-dash-or-a-lantern-that-finds-invisible-players",
-  "text": "Ghosts answer questions too, for a speed dash or a lantern that finds invisible players."
+  "slug": "during-the-chase-tap-a-power-up-vanish-makes-you-invisible-and-a-frost-bomb-freezes-ghosts-near-you",
+  "text": "During the chase, tap a power-up. Vanish makes you invisible, and a frost bomb freezes ghosts near you."
+ },
+ {
+  "slug": "ghosts-get-a-speed-dash-or-a-lantern-that-finds-invisible-players",
+  "text": "Ghosts get a speed dash, or a lantern that finds invisible players."
  },
  {
   "slug": "the-last-one-standing-wins-the-round-win-the-most-rounds-to-win-the-game",

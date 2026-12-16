@@ -4,7 +4,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { MAPS, MAP_WORDS, MECHANICS, POWERS, POWER_WORDS, UNLOCK, type GhostGame, type GhostMap } from '../../../shared/classlive/ghost';
+import { ASK_CHOICES, ASK_S, MAPS, MAP_WORDS, MAX_CHARGES, MECHANICS, POWERS, POWER_WORDS, UNLOCK, USE_WORDS, type GhostGame, type GhostMap } from '../../../shared/classlive/ghost';
 import { useEdgeChoice } from './EdgeChoice';
 import { ghostPic, powerPicG } from './GhostBoard';
 import { MECH_ABOUT } from './GhostScene';
@@ -23,6 +23,7 @@ export function GhostPickCard({ busy, hostOk, onOpen, timer, art }: {
 }) {
   const [map, setMap] = useState<GhostMap | 'any'>('any');
   const [length, setLength] = useState(5);
+  const [ask, setAsk] = useState<number>(ASK_S);
   const [help, setHelp] = useState(false);
   // The "Run it on" choice for James, to compare Cloudflare with the school server (EdgeChoice.tsx).
   const run = useEdgeChoice('ghost');
@@ -30,7 +31,7 @@ export function GhostPickCard({ busy, hostOk, onOpen, timer, art }: {
     <section className="cl-card cl-card--active cl-card--ghost" aria-label="Ghost Tag">
       {art(painted('pick', 'ghost', true) ?? painted('ghost', 'map-graveyard', true))}
       <h2 className="cl-card__name">👻 Ghost Tag</h2>
-      <p className="cl-card__blurb">Run from the ghosts! Get caught and you become one. A right answer makes you invisible.</p>
+      <p className="cl-card__blurb">Run from the ghosts! Get caught and you become one. Answer before each round to earn power-ups, then tap them in the chase.</p>
       <button type="button" className="cl-btn cl-btn--small fc-guide-btn fc-guide-btn--card" onClick={() => setHelp(true)}>👻 How it works</button>
       {help && <GhostHelp map={map === 'any' ? MAPS[0] : map} onClose={() => setHelp(false)} />}
       <div className="cl-opt">
@@ -42,9 +43,17 @@ export function GhostPickCard({ busy, hostOk, onOpen, timer, art }: {
           ))}
         </div>
       </div>
+      <div className="cl-opt">
+        <span className="cl-opt__label">Power-up time before each round</span>
+        <div className="cl-chips" role="group" aria-label="Power-up time">
+          {ASK_CHOICES.map((sec) => (
+            <button key={sec} type="button" className={`cl-choice ${ask === sec ? 'cl-choice--on' : ''}`} aria-pressed={ask === sec} onClick={() => setAsk(sec)}>{sec} s</button>
+          ))}
+        </div>
+      </div>
       {timer(length, setLength)}
       {run.node}
-      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, ...(map === 'any' ? {} : { map }), ...run.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
+      <button type="button" className="cl-btn cl-btn--go" disabled={busy || !hostOk} onClick={() => onOpen({ length, ask, ...(map === 'any' ? {} : { map }), ...run.extra })}>{busy ? 'Opening…' : 'Open the room'}</button>
     </section>
   );
 }
@@ -71,9 +80,10 @@ export function ghostSheet(game: GhostGame) {
     steps: [
       { icon: '🕹️', text: 'Steer your avatar with the joystick, or the arrow keys.', say: H[0] },
       { icon: '👻', text: 'A few players start as ghosts. If a ghost touches you, you become a ghost too.', say: H[1] },
-      { icon: '✨', text: 'Answer a question right to turn invisible for 5 seconds. Ghosts can’t catch you then!', say: H[2] },
-      { icon: '🏮', text: 'Ghosts answer too: a speed dash, or a lantern that finds invisible players.', say: H[3] },
-      { icon: '🏆', text: 'The last one standing wins the round. Win the most rounds to win!', say: H[4] },
+      { icon: '⚡', text: `Before each round, answer questions on your device. Each right answer earns a power-up (up to ${MAX_CHARGES}).`, say: H[2] },
+      { icon: '✨', text: 'In the chase, tap a power-up: Vanish (invisible for 5 seconds) or a Frost bomb (freezes ghosts near you).', say: H[3] },
+      { icon: '🏮', text: 'Ghosts get a Ghost dash, or a Lantern that finds invisible players.', say: H[4] },
+      { icon: '🏆', text: 'The last one standing wins the round. Win the most rounds to win!', say: H[5] },
     ],
   };
 }
@@ -95,11 +105,16 @@ export function GhostHelp({ map, onClose }: { map: GhostMap; onClose: () => void
         </header>
         <ul className="fc-guide__grid">
           <li><Pic src={ghostPic('sheet')} emoji="👻" /><b>Ghosts</b><span>Touch a player to make them a ghost too. Ghosts float through {w.stones.toLowerCase()}.</span></li>
-          <li><Pic src={ghostPic('vanish')} emoji="✨" /><b>Vanish</b><span>Answer a question right: invisible for 5 seconds.</span></li>
-          <li><Pic src={ghostPic('dash')} emoji="💨" /><b>Ghost dash</b><span>A ghost’s right answer: a burst of speed.</span></li>
-          <li><Pic src={ghostPic('lantern')} emoji="🏮" /><b>Lantern</b><span>A ghost’s next right answer: it can see (and catch) invisible players near it.</span></li>
         </ul>
-        <h3 className="fc-guide__title">🎁 Power-ups <small>from round {UNLOCK.items}</small></h3>
+        <h3 className="fc-guide__title">⚡ Earn power-ups <small>before each round</small></h3>
+        <p className="fc-guide__note">Before each chase there is power-up time. Answer questions on your device: every right answer earns one power-up, up to {MAX_CHARGES}. In the chase there are no questions, just tap a button to use one.</p>
+        <ul className="fc-guide__grid">
+          <li><Pic src={ghostPic('vanish')} emoji="✨" /><b>{USE_WORDS.vanish.name}</b><span>{USE_WORDS.vanish.how}</span></li>
+          <li><Pic src={powerPicG('freeze')} emoji="❄️" /><b>{USE_WORDS.freeze.name}</b><span>{USE_WORDS.freeze.how}</span></li>
+          <li><Pic src={ghostPic('dash')} emoji="💨" /><b>{USE_WORDS.dash.name} <small>ghosts</small></b><span>{USE_WORDS.dash.how}</span></li>
+          <li><Pic src={ghostPic('lantern')} emoji="🏮" /><b>{USE_WORDS.lantern.name} <small>ghosts</small></b><span>{USE_WORDS.lantern.how}</span></li>
+        </ul>
+        <h3 className="fc-guide__title">🎁 Power-ups on the map <small>from round {UNLOCK.items}</small></h3>
         <p className="fc-guide__note">Run over one to use it straight away. Only players who aren’t ghosts can pick them up.</p>
         <ul className="fc-guide__grid">
           {POWERS.map((p) => <li key={p}><Pic src={powerPicG(p)} emoji={POWER_WORDS[p].emoji} /><b>{POWER_WORDS[p].name}</b><span>{POWER_WORDS[p].how}</span></li>)}

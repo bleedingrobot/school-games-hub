@@ -61,7 +61,8 @@ export function GhostScene({ screen, game, link: baseLink, room, clock, sound, s
     return () => { live = false; };
   }, [room, count, link]);
 
-  const phase: 'wait' | 'ready' | 'hunt' | 'show' = !r ? 'wait' : r.done ? 'show' : t < r.startAt ? 'ready' : 'hunt';
+  // 'ask': power-up time before the chase (rounds made since 16 Dec 2026), everyone answering on their own device.
+  const phase: 'wait' | 'ask' | 'ready' | 'hunt' | 'show' = !r ? 'wait' : r.done ? 'show' : r.askTo !== undefined && t < r.askTo ? 'ask' : t < r.startAt ? 'ready' : 'hunt';
   const running = phase === 'ready' || phase === 'hunt';
   // Before-and-after numbers for the Cloudflare pilot (netStats.ts).
   const netStats = useNetStats(baseLink, room, 'screen', screen.state === 'live', over, !!screen.edge);
@@ -129,8 +130,11 @@ export function GhostScene({ screen, game, link: baseLink, room, clock, sound, s
     const key = `${r.n}:${phase}`;
     if (moment.current === key) return;
     moment.current = key;
-    if (phase === 'ready') {
+    if (phase === 'ask') {
       sound.play('start');
+      say(lineOf(r.n === 1 ? 'ghostEarnFirst' : 'ghostEarn') ?? 'Power-up time! Answer questions on your device.', 300);
+    } else if (phase === 'ready') {
+      if (r.askTo === undefined) sound.play('start');
       const fresh = MECHANICS.find((m) => UNLOCK[m] === r.n);
       say((fresh ? lineOf(`mech_ghost_${fresh}`) : null) ?? lineOf(r.n === 1 ? 'ghostStart' : 'ghostRound') ?? 'Get ready!', 300);
     } else if (phase === 'hunt') {
@@ -151,15 +155,18 @@ export function GhostScene({ screen, game, link: baseLink, room, clock, sound, s
   }, [phase, left, r, say]);
   const secLeft = r && phase === 'hunt' ? Math.max(0, Math.ceil((r.endAt - t) / 1000)) : null;
   const readyLeft = r && phase === 'ready' ? Math.max(1, Math.ceil((r.startAt - t) / 1000)) : null;
+  const askLeft = r && phase === 'ask' ? Math.max(1, Math.ceil(((r.askTo as number) - t) / 1000)) : null;
   const lastSec = useRef<number | null>(null);
   useEffect(() => {
-    const s = secLeft ?? readyLeft;
+    const s = secLeft ?? readyLeft ?? (askLeft !== null ? askLeft + 1000 : null);
     if (s === null || s === lastSec.current) return;
     lastSec.current = s;
+    if (askLeft !== null && askLeft <= 3) sound.play('tick');
+    if (askLeft === 10) say(lineOf('ghostEarnHurry') ?? 'Ten seconds to earn power-ups!');
     if (readyLeft !== null && readyLeft <= 3) sound.play('tick');
     if (secLeft !== null && secLeft <= 5 && secLeft > 0) sound.play(secLeft <= 3 ? 'tickLast' : 'tick');
     if (secLeft === 10) say(lineOf('ghostHurry') ?? 'Ten seconds left!');
-  }, [secLeft, readyLeft, sound, say]);
+  }, [secLeft, readyLeft, askLeft, sound, say]);
 
   // Catches, vanishes and power-ups: pops on the board (from the screen's events, once each); Bella now and then.
   const seenSeq = useRef<number | null>(null);
@@ -262,6 +269,14 @@ export function GhostScene({ screen, game, link: baseLink, room, clock, sound, s
       </div>
 
       {!over && phase === 'wait' && <div className="fc-count" role="status">{screen.people.length < 2 ? 'Waiting for 2 players…' : 'Get ready…'}</div>}
+      {!over && phase === 'ask' && r && (
+        <div className="gt-ready gt-ready--earn" role="status" key={`ask${r.n}`}>
+          <p>⚡ Power-up time!</p>
+          <div className="gt-ready__n" key={askLeft}>{askLeft}</div>
+          <p>Answer questions on your device. Each right answer earns a power-up (up to 3).</p>
+          {starters.length > 0 && screen.showNames && <p className="gt-ready__who">👻 Starting as ghosts: {starters.map((p) => p.name).join(', ')}</p>}
+        </div>
+      )}
       {!over && phase === 'ready' && r && (
         <div className="gt-ready" role="status" key={r.n}>
           <div className="gt-ready__n" key={readyLeft}>{readyLeft}</div>

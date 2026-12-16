@@ -1,9 +1,10 @@
 /**
  * Ghost Tag (Class Live activity `ghost`, docs/GHOST-PLAN.md): every pupil runs their own avatar around a spooky map.
- * A few start each round as ghosts; a ghost that touches a pupil turns them into a ghost too. A right answer makes a
- * pupil invisible for a few seconds (ghosts can't catch them); a ghost's right answer gives a speed dash or a lantern
- * that shows invisible pupils near it. The round ends with the last one standing (or the survivors when its time is
- * up); then new ghosts are picked. Pure rules: the server (shared/classlive/server.ts) and the screens share them.
+ * A few start each round as ghosts; a ghost that touches a pupil turns them into a ghost too. Before each round there
+ * is a short power-up time: everyone answers their own questions and each right answer earns one power-up (at most
+ * MAX_CHARGES). During the chase there are no questions: a tap uses a power-up (pupils: vanish or frost bomb; ghosts:
+ * speed dash or lantern). James, 16 Dec 2026 NZ: there was no time to answer while being chased. The round ends with
+ * the last one standing (or the survivors when its time is up); then new ghosts are picked. Pure rules: the server (shared/classlive/server.ts) and the screens share them.
  *
  * Times are ms since the session started. Positions are board units (a unit square), as Four Corners.
  *
@@ -39,6 +40,24 @@ export const POWER_WORDS: Record<GhostPower, { name: string; emoji: string; how:
   freeze: { name: 'Frost bomb', emoji: '❄️', how: 'Ghosts near you freeze solid for a moment.' },
 };
 
+/** Power-ups earned before a round and used with a tap during it (16 Dec 2026). Pupils and ghosts have their own two. */
+export const USES = ['vanish', 'freeze', 'dash', 'lantern'] as const;
+export type GhostUse = (typeof USES)[number];
+export const RUNNER_USES: readonly GhostUse[] = ['vanish', 'freeze'];
+export const GHOST_USES: readonly GhostUse[] = ['dash', 'lantern'];
+export const USE_WORDS: Record<GhostUse, { name: string; emoji: string; how: string }> = {
+  vanish: { name: 'Vanish', emoji: '✨', how: 'Invisible for 5 seconds. Ghosts can’t catch you.' },
+  freeze: { name: 'Frost bomb', emoji: '❄️', how: 'Ghosts near you freeze for a moment.' },
+  dash: { name: 'Ghost dash', emoji: '💨', how: 'A burst of speed for 3 seconds.' },
+  lantern: { name: 'Lantern', emoji: '🏮', how: 'See and catch invisible players near you.' },
+};
+/** Most power-ups a player can earn in one round's power-up time. */
+export const MAX_CHARGES = 3;
+/** The power-up time before each round, in seconds: the teacher picks (30 recommended). */
+export const ASK_CHOICES = [20, 30, 45] as const;
+export const ASK_S = 30;
+export const askSecondsOf = (v: unknown) => ((ASK_CHOICES as readonly number[]).includes(v as number) ? (v as number) : ASK_S);
+
 // ---- Sizes and speeds ----
 
 export const AVATAR_R = 0.03;
@@ -66,7 +85,7 @@ export const KNOCK_MS = 500;
 
 // ---- Times ----
 
-/** From a round being made to the ghosts being let out of the crypt. */
+/** From the power-up time ending (or the round being made) to the ghosts being let out of the crypt. */
 export const READY_MS = 4000;
 /** Longest a round runs once the ghosts are out. */
 export const ROUND_MS = 90_000;
@@ -85,7 +104,9 @@ export const BOOTS_MS = 5000;
 export const FREEZE_MS = 2500;
 export const FREEZE_R = 0.25;
 /** Least time between two answers (a wrong one too). */
-export const ANSWER_GAP_MS = 1500;
+export const ANSWER_GAP_MS = 1200;
+/** Between two taps of a power-up button (so a double tap doesn't use two). */
+export const USE_GAP_MS = 600;
 
 /** Ghosts at the start of a round: one for every 10 pupils (James, 25 Nov 2026 NZ), at least 1, never everyone. */
 export const ghostCount = (players: number) => (players < 2 ? 0 : Math.max(1, Math.min(players - 1, Math.ceil(players / 10))));
@@ -96,8 +117,10 @@ export interface GhostItem extends Spot { id: number; power: GhostPower; by: str
 
 export interface GhostRound {
   n: number;
-  /** The round was made (pupils placed); ghosts are let out at `startAt`. */
+  /** The round was made (pupils placed); power-up time until `askTo`, then ghosts are let out at `startAt`. */
   readyAt: number;
+  /** The end of the power-up time (questions); missing in games made before 16 Dec 2026. */
+  askTo?: number;
   startAt: number;
   /** The round's time runs out here (survivors win). */
   endAt: number;
@@ -131,8 +154,16 @@ export interface GhostMine {
   frozenTo: number;
   bootsTo: number;
   shield: boolean;
-  /** Ghost right answers alternate: even a dash, odd a lantern. */
+  /** Ghost right answers alternate: even a dash, odd a lantern (games before 16 Dec 2026). */
   ghostRight: number;
+  /** Power-ups earned this round and not used yet. */
+  charges: number;
+  /** Power-ups earned this round (at most MAX_CHARGES). */
+  earned: number;
+  /** When they last used one (session time). */
+  usedAt: number;
+  /** Power-ups used, all game. */
+  uses: number;
   spot: Spot;
   /** Bumped each time the server moves them (a new round); their device snaps to `spot`. */
   placed: number;
@@ -164,6 +195,8 @@ export interface GhostGame {
   map: GhostMap;
   /** The map's width (height 1); missing in square games made before 26 Nov 2026. */
   w?: number;
+  /** The power-up time before each round (ms); missing in games made before 16 Dec 2026. */
+  askMs?: number;
   round: GhostRound | null;
   mine: Record<string, GhostMine>;
   nextItem: number;
@@ -178,6 +211,7 @@ export type GhostEvent =
   | { type: 'g_dash'; t: number; pupil: string }
   | { type: 'g_lantern'; t: number; pupil: string }
   | { type: 'g_grab'; t: number; pupil: string; power: GhostPower; froze: number }
+  | { type: 'g_frost'; t: number; pupil: string; froze: number }
   | { type: 'g_end'; t: number; n: number; why: 'last' | 'time' | 'all'; winners: string[] };
 
 const dist = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -187,8 +221,8 @@ const clampW = (v: number, w: number) => Math.min(w - AVATAR_R, Math.max(AVATAR_
 export const widthOf = (x: { w?: number } | null | undefined) => x?.w ?? 1;
 const pick = <T>(list: readonly T[], random: () => number): T => list[Math.floor(random() * list.length) % list.length];
 
-export function newGhost(map: GhostMap): GhostGame {
-  return { kind: 'ghost', map, w: GHOST_W, round: null, mine: {}, nextItem: 1 };
+export function newGhost(map: GhostMap, askS: number = ASK_S): GhostGame {
+  return { kind: 'ghost', map, w: GHOST_W, askMs: askSecondsOf(askS) * 1000, round: null, mine: {}, nextItem: 1 };
 }
 
 /** A spot round the edge of the map, spread by number (pupils start here). */
@@ -208,6 +242,7 @@ export function cryptSpot(i: number, of: number, w = 1): Spot {
 export function freshMine(i: number, of = 30, w = 1): GhostMine {
   return {
     ghost: false, caughtAt: null, caughtBy: null, hideTo: 0, dashTo: 0, lanternTo: 0, frozenTo: 0, bootsTo: 0, shield: false, ghostRight: 0,
+    charges: 0, earned: 0, usedAt: -USE_GAP_MS, uses: 0,
     spot: edgeSpot(i, of, w), placed: 0, lastAt: -ANSWER_GAP_MS, answered: 0, right: 0, wrong: 0, streak: 0, bestStreak: 0,
     tags: 0, crowns: 0, caught: 0, starts: 0, vanishes: 0, grabs: 0, shieldSaves: 0, aliveMs: 0, last: null,
   };
@@ -295,15 +330,18 @@ export function makeRound(g: GhostGame, n: number, readyAt: number, order: strin
   order.forEach((id) => {
     const m = (g.mine[id] ??= freshMine(order.indexOf(id), order.length));
     const ghost = starters.includes(id);
-    Object.assign(m, { ghost, caughtAt: null, caughtBy: null, hideTo: 0, dashTo: 0, lanternTo: 0, frozenTo: 0, bootsTo: 0, shield: false });
+    // Power-ups are earned fresh each round (unused ones don't carry over).
+    Object.assign(m, { ghost, caughtAt: null, caughtBy: null, hideTo: 0, dashTo: 0, lanternTo: 0, frozenTo: 0, bootsTo: 0, shield: false, charges: 0, earned: 0, lastAt: -ANSWER_GAP_MS });
     if (ghost) m.starts++;
     m.spot = ghost ? cryptSpot(starters.indexOf(id), starters.length, w) : edgeSpot(humans.indexOf(id), humans.length, w);
     // Off a stone.
     for (const s of stones) if (dist(m.spot, s) < s.r + AVATAR_R) m.spot = { x: clampW(m.spot.x, w), y: clamp01(s.y + (m.spot.y < s.y ? -1 : 1) * (s.r + AVATAR_R + 0.005)) };
     m.placed++;
   });
+  const askMs = g.askMs ?? 0;
+  const startAt = readyAt + askMs + READY_MS;
   return {
-    n, readyAt, startAt: readyAt + READY_MS, endAt: readyAt + READY_MS + ROUND_MS, starters, ...(w !== 1 ? { w } : {}), humans: humans.length,
+    n, readyAt, ...(askMs ? { askTo: readyAt + askMs } : {}), startAt, endAt: startAt + ROUND_MS, starters, ...(w !== 1 ? { w } : {}), humans: humans.length,
     stones, slows, teleports, bats, fog: has.has('fog'), items, done: null, showEnd: null,
   };
 }
@@ -359,7 +397,8 @@ export function advance(g: GhostGame, t: number, order: string[], positions: Rec
     if (!r.done) {
       if (r.humans >= 2 && left.length <= 1) endRound(g, r, t, left.length ? 'last' : 'all', left, order, events);
       else if (r.humans < 2 && left.length === 0) endRound(g, r, t, 'all', [], order, events);
-      else if (t >= r.endAt || last) endRound(g, r, Math.min(t, r.endAt), 'time', left, order, events);
+      // The session's time ran out before the chase began: the round stops with no winners.
+      else if (t >= r.endAt || last) endRound(g, r, Math.min(t, r.endAt), 'time', t < r.startAt ? [] : left, order, events);
     }
     return events;
   }
@@ -415,27 +454,41 @@ function endRound(g: GhostGame, r: GhostRound, t: number, why: 'last' | 'time' |
     if (!m) continue;
     if (!m.ghost) {
       m.aliveMs += Math.max(0, t - r.startAt);
-      m.crowns++;
-      m.last = why === 'last' ? 'last' : 'survived';
+      if (winners.includes(id)) {
+        m.crowns++;
+        m.last = why === 'last' ? 'last' : 'survived';
+      } else m.last = null;
     } else m.last = r.starters.includes(id) ? 'ghost' : 'caught';
   }
   events.push({ type: 'g_end', t, n: r.n, why, winners: [...winners] });
 }
 
-/** Can this player get a question now? Pupils: not while invisible. Ghosts: not while frozen. Only while a hunt is on. */
+/** In the power-up time before the chase (games made before 16 Dec 2026 have none: questions during the chase). */
+export const asking = (r: Pick<GhostRound, 'readyAt' | 'askTo'> & { done: unknown } | null | undefined, t: number) => !!r && !r.done && r.askTo !== undefined && t >= r.readyAt && t < r.askTo;
+
+/**
+ * Can this player get a question now? Only in the power-up time, until they have earned MAX_CHARGES. (Games made
+ * before 16 Dec 2026: pupils not while invisible, ghosts not while frozen, during the round.)
+ */
 export function canAsk(g: GhostGame, who: string, t: number): boolean {
   const r = g.round;
   const m = g.mine[who];
   if (!r || r.done || !m || t < r.readyAt) return false;
   if (t < m.lastAt + ANSWER_GAP_MS) return false;
+  if (r.askTo !== undefined) return t < r.askTo && (m.earned ?? 0) < MAX_CHARGES;
   return m.ghost ? m.frozenTo <= t : m.hideTo <= t;
 }
 
-/** A marked answer: a pupil's right answer makes them invisible; a ghost's gives a dash, then a lantern, in turn. */
-export function answered(g: GhostGame, who: string, right: boolean, t: number): { ok: true; events: GhostEvent[]; gave: 'hide' | 'dash' | 'lantern' | null } | { ok: false; reason: 'too_soon' | 'not_now' } {
+/**
+ * A marked answer. Power-up time: a right answer earns one power-up (an answer started in time still counts until the
+ * ghosts are out). Games made before 16 Dec 2026: a pupil's right answer makes them invisible; a ghost's gives a dash,
+ * then a lantern, in turn.
+ */
+export function answered(g: GhostGame, who: string, right: boolean, t: number): { ok: true; events: GhostEvent[]; gave: 'hide' | 'dash' | 'lantern' | 'charge' | null } | { ok: false; reason: 'too_soon' | 'not_now' } {
   const m = g.mine[who];
   const r = g.round;
   if (!m || !r || r.done) return { ok: false, reason: 'not_now' };
+  if (r.askTo !== undefined && (t < r.readyAt || t >= r.startAt || (m.earned ?? 0) >= MAX_CHARGES)) return { ok: false, reason: 'not_now' };
   if (t < m.lastAt + ANSWER_GAP_MS) return { ok: false, reason: 'too_soon' };
   m.lastAt = t;
   m.answered++;
@@ -447,6 +500,12 @@ export function answered(g: GhostGame, who: string, right: boolean, t: number): 
   m.right++;
   m.streak++;
   m.bestStreak = Math.max(m.bestStreak, m.streak);
+  if (r.askTo !== undefined) {
+    // The big screen never shows who earned what: no event.
+    m.earned = (m.earned ?? 0) + 1;
+    m.charges = (m.charges ?? 0) + 1;
+    return { ok: true, events: [], gave: 'charge' };
+  }
   if (!m.ghost) {
     m.hideTo = Math.max(t, r.startAt) + HIDE_MS;
     m.vanishes++;
@@ -457,6 +516,39 @@ export function answered(g: GhostGame, who: string, right: boolean, t: number): 
   if (dash) m.dashTo = Math.max(t, r.startAt) + DASH_MS;
   else m.lanternTo = Math.max(t, r.startAt) + LANTERN_MS;
   return { ok: true, events: [{ type: dash ? 'g_dash' : 'g_lantern', t, pupil: who }], gave: dash ? 'dash' : 'lantern' };
+}
+
+/**
+ * A tap on a power-up button during the chase: uses one earned power-up. Pupils: vanish or frost bomb (freezes ghosts
+ * near their saved spot); ghosts: speed dash or lantern. Not before the ghosts are out, not while frozen, and not the
+ * same one again while it is still on.
+ */
+export function usePower(g: GhostGame, who: string, power: unknown, at: Spot | undefined, t: number): { ok: true; events: GhostEvent[] } | { ok: false; reason: 'not_now' | 'none' | 'wrong' | 'on' | 'too_soon' } {
+  const r = g.round;
+  const m = g.mine[who];
+  if (!r || r.done || !m || t < r.startAt) return { ok: false, reason: 'not_now' };
+  const p = USES.find((u) => u === power);
+  if (!p || !(m.ghost ? GHOST_USES : RUNNER_USES).includes(p)) return { ok: false, reason: 'wrong' };
+  if ((m.charges ?? 0) < 1) return { ok: false, reason: 'none' };
+  if (t < (m.usedAt ?? -USE_GAP_MS) + USE_GAP_MS) return { ok: false, reason: 'too_soon' };
+  if (m.ghost && m.frozenTo > t) return { ok: false, reason: 'not_now' };
+  if ((p === 'vanish' && m.hideTo > t) || (p === 'dash' && m.dashTo > t) || (p === 'lantern' && m.lanternTo > t)) return { ok: false, reason: 'on' };
+  if (p === 'freeze' && !at) return { ok: false, reason: 'not_now' };
+  m.charges--;
+  m.usedAt = t;
+  m.uses = (m.uses ?? 0) + 1;
+  if (p === 'vanish') {
+    m.hideTo = t + HIDE_MS;
+    m.vanishes++;
+    return { ok: true, events: [{ type: 'g_vanish', t, pupil: who }] };
+  }
+  if (p === 'dash') { m.dashTo = t + DASH_MS; return { ok: true, events: [{ type: 'g_dash', t, pupil: who }] }; }
+  if (p === 'lantern') { m.lanternTo = t + LANTERN_MS; return { ok: true, events: [{ type: 'g_lantern', t, pupil: who }] }; }
+  let froze = 0;
+  for (const gm of Object.values(g.mine)) {
+    if (gm.ghost && dist(gm.spot, at as Spot) <= FREEZE_R) { gm.frozenTo = t + FREEZE_MS; froze++; }
+  }
+  return { ok: true, events: [{ type: 'g_frost', t, pupil: who, froze }] };
 }
 
 /** A pupil (not a ghost) runs over a power-up: checked against their saved spot. A frost bomb freezes ghosts near. */
@@ -609,7 +701,7 @@ export function publicGhost(g: GhostGame, order: string[]): PublicGhost {
   return {
     kind: 'ghost', map: g.map, ...(g.w ? { w: g.w } : {}), humans: left, ghosts: order.length - left,
     round: r ? {
-      n: r.n, ...(r.w ? { w: r.w } : {}), readyAt: r.readyAt, startAt: r.startAt, endAt: r.endAt, humans: r.humans, stones: r.stones, slows: r.slows, teleports: r.teleports,
+      n: r.n, ...(r.w ? { w: r.w } : {}), readyAt: r.readyAt, ...(r.askTo !== undefined ? { askTo: r.askTo } : {}), startAt: r.startAt, endAt: r.endAt, humans: r.humans, stones: r.stones, slows: r.slows, teleports: r.teleports,
       bats: r.bats, fog: r.fog, showEnd: r.showEnd, items: r.items.filter((x) => !x.by).map(({ by: _by, ...x }) => x),
       done: r.done ? { at: r.done.at, why: r.done.why, winners: r.done.winners.length } : null,
     } : null,
@@ -625,6 +717,8 @@ export interface GhostPlayer {
   caughtAt: number | null;
   hideTo: number; dashTo: number; lanternTo: number; frozenTo: number; bootsTo: number; shield: boolean;
   spot: Spot; placed: number; nextAt: number;
+  /** Power-ups held now, and earned this round (16 Dec 2026). */
+  charges: number; earned: number;
   /** Won the round that just ended (or survived it). */
   last: GhostMine['last'];
   crowns: number; tags: number;
@@ -637,7 +731,7 @@ export function ghostPlayer(g: GhostGame, id: string, order: string[], over: boo
   const starter = !!g.round?.starters.includes(id);
   return {
     kind: 'ghost', ghost: m.ghost, caught: m.ghost && !starter, caughtAt: m.caughtAt, hideTo: m.hideTo, dashTo: m.dashTo, lanternTo: m.lanternTo,
-    frozenTo: m.frozenTo, bootsTo: m.bootsTo, shield: m.shield, spot: m.spot, placed: m.placed, nextAt: m.lastAt + ANSWER_GAP_MS, last: m.last,
+    frozenTo: m.frozenTo, bootsTo: m.bootsTo, shield: m.shield, spot: m.spot, placed: m.placed, nextAt: m.lastAt + ANSWER_GAP_MS, charges: m.charges ?? 0, earned: m.earned ?? 0, last: m.last,
     crowns: m.crowns, tags: m.tags, place: over ? (podium(g, order).find((x) => x.player === id)?.place ?? null) : null,
     stats: { right: m.right, wrong: m.wrong, bestStreak: m.bestStreak, vanishes: m.vanishes, grabs: m.grabs, shieldSaves: m.shieldSaves, caught: m.caught, aliveS: Math.round(m.aliveMs / 1000) },
   };

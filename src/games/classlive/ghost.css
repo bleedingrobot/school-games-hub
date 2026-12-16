@@ -114,6 +114,8 @@
 }
 .gt-ready__n { font-size: 22vh; font-weight: 900; line-height: 1; animation: fc-newin 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); color: #e9d5ff; }
 .gt-ready p { font-size: clamp(18px, 4vh, 44px); font-weight: 800; margin: 0; }
+.gt-ready--earn { background: rgba(30, 27, 75, 0.82); border: 3px solid #fde68a; border-radius: 28px; padding: 2vh 3vw; max-width: 70vw; }
+.gt-ready--earn p:first-child { color: #fde68a; }
 .gt-ready__who { font-size: clamp(14px, 2.6vh, 30px) !important; opacity: 0.9; }
 .gt-banner {
   position: fixed;
@@ -164,6 +166,21 @@
 }
 .gt-power--ghost { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #1e1b4b; box-shadow: 0 6px 0 #475569, 0 0 24px rgba(226, 232, 240, 0.7); }
 .gt-power:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+/* Earned power-ups during the chase (16 Dec 2026): two big buttons and how many are left. */
+.gt-uses { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gt-use { min-width: 120px; min-height: 68px; font-size: 20px; }
+.gt-uses__left { font-size: 26px; font-weight: 900; color: #fde68a; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+/* Power-up time before each round: questions only, no map. */
+.gt-earn { gap: 8px; padding: 8px 12px; justify-content: flex-start; overflow-y: auto; }
+.gt-earn__top { display: flex; width: 100%; max-width: 720px; justify-content: space-between; align-items: center; font-size: clamp(16px, 2.8vh, 24px); }
+.gt-earn__time { font-size: clamp(22px, 4vh, 36px); font-weight: 900; }
+.gt-earn__role { margin: 0; font-size: clamp(16px, 2.6vh, 22px); text-align: center; }
+.gt-earn__slots { display: flex; gap: 12px; }
+.gt-earn__slot { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; border: 3px dashed rgba(255, 255, 255, 0.4); }
+.gt-earn__slot.is-on { border: 3px solid #fde68a; background: linear-gradient(135deg, #a855f7, #6366f1); box-shadow: 0 0 18px rgba(250, 204, 21, 0.7); animation: gt-earn-pop 0.4s ease-out; }
+@keyframes gt-earn-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.2); } to { transform: scale(1); } }
+.gt-earn__q.fc-q { position: static; transform: none; width: 100%; max-width: 620px; max-height: none; animation: none; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); }
+@media (max-width: 500px) { .gt-use { min-width: 0; font-size: 17px; padding: 0 12px; } }
 .gt-flash {
   position: fixed;
   inset: 0;
@@ -183,7 +200,7 @@
 @keyframes gt-flash { 0% { opacity: 0; transform: scale(1.3); } 15% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .gt-token--ghost, .gt-warp, .gt-bats span, .gt-lobby-ghosts i { animation: none; }
+  .gt-token--ghost, .gt-warp, .gt-bats span, .gt-lobby-ghosts i, .gt-earn__slot.is-on { animation: none; }
 }
 
 /* ---------- the wide map (26 Nov 2026: fills a widescreen projector and a landscape iPad) ---------- */
@@ -208,6 +225,7 @@
   .gt-pad--wide .gt-controls { position: fixed; inset: auto 0 0 0; padding: 0 max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-bottom)); pointer-events: none; z-index: 5; }
   .gt-pad--wide .gt-controls > * { pointer-events: auto; }
   .gt-pad--wide .gt-power { opacity: 0.92; }
+  .gt-pad--wide .gt-uses { flex-direction: column; align-items: flex-start; }
   .gt-pad--wide .fc-stick { opacity: 0.8; }
 }
 .gt-board--wide .fc-dot { width: calc(3% / 1.6); }

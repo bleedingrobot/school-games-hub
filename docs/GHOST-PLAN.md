@@ -22,9 +22,28 @@ James's idea (25 Nov 2026 NZ, from the coordinator's list after Four Corners): e
 - Round end: `humans >= 2` at the start and at most 1 left → `last` (that pupil wins, or `all` if the last ones were caught together); a round that started with 1 pupil ends when they're caught; the round's time → `time` (every survivor wins). Winners get a crown. Then `SHOW_MS` (6.5 s) and a new round; starters are those who started fewest times.
 - When the session's time is up, a round that is on ends at once (`last` flag) and the game is over after its show.
 - Score: crowns (rounds won), then catches. Podium shares ties.
-- Maths: way A from the pupil's focus, kept and marked on the server (`ghostServer.ts`), recorded with `recordAnswers`. One question at a time, 1.5 s after the last answer; not while invisible or frozen.
+- Maths: way A from the pupil's focus, kept and marked on the server (`ghostServer.ts`), recorded with `recordAnswers`. Since 16 Dec 2026 only in the power-up time before each round (below); games made before asked during the chase.
 - Mechanics (`UNLOCK`): stones from round 1 (pupils bump, ghosts float through); power-ups 2 (garlic shield bounces one catch, speed boots, frost bomb freezes ghosts within 0.25 for 2.5 s; used at once, pupils only); teleports 3; sticky patches 4 (pupils only, half speed); fog 5 (the big screen hides pupils from 12 s into the hunt); bats 6 (a swarm crosses the map and knocks pupils flying). From round 7 a mix of 2 to 4.
 - Map words (`MAP_WORDS`): Moonlit Graveyard, Haunted Mansion, Pumpkin Patch, Ghost Ship.
+
+## Power-ups earned before each round (16 Dec 2026 NZ)
+
+James: "there is no time to answer the maths questions during the game". Now each round starts with **power-up time**
+(`askTo` on the round; the teacher picks 20, 30 or 45 s on the card, 30 recommended, `askSecondsOf(body.ask)`, `game.askMs`):
+
+- Pupils are placed and ghosts picked first, so each device says "You start as a ghost" or "You are a runner". The
+  device shows only questions (no map, no joystick); the next one comes by itself. Each right answer earns one power-up
+  (`charges`), at most `MAX_CHARGES` (3) a round. A right answer at any level earns the same; wrong answers cost nothing.
+  An answer started in time still counts until the ghosts are out. A pupil who earns none still plays.
+- The big screen shows a countdown ("Power-up time!") and Bella's `ghostEarn*` lines. It never shows who earned what
+  (no event for an earned power-up).
+- Then `READY_MS` (4 s) with ghosts in the crypt, then the chase. No questions in the chase: `canAsk` is false. Big
+  buttons use one power-up each (`play` with `use`, `usePower`): runners **Vanish** (invisible 5 s) and **Frost bomb**
+  (freezes ghosts within 0.25 of the saved spot, event `g_frost`); ghosts **Ghost dash** and **Lantern**. A caught pupil
+  keeps what they have left, as ghost powers. Laptops: Space or 1, and 2. Unused power-ups don't carry to the next round.
+- A session that runs out of time during power-up time stops that round with no winners (no crowns).
+- Map power-ups (garlic, boots, frost) from round 2 are unchanged.
+- Old games in progress (no `askTo`) keep the old way: questions during the chase.
 
 ## Wide map (26 Nov 2026 NZ)
 

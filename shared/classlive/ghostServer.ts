@@ -1,10 +1,11 @@
 /**
  * Ghost Tag's pupil steps (docs/GHOST-PLAN.md), beside the other Class Live steps in server.ts: `play` with `grab` (a
- * power-up, checked against the saved spot), `ask` (a question when one is allowed) and `answer` (marked here, claimed
- * once, recorded): a pupil's right answer makes them invisible, a ghost's gives a dash or a lantern.
+ * power-up on the map, checked against the saved spot) or `use` (a tap on an earned power-up), `ask` (a question in
+ * the power-up time before the chase) and `answer` (marked here, claimed once, recorded): a right answer earns one
+ * power-up (16 Dec 2026; before that it made a pupil invisible, or gave a ghost a dash or a lantern).
  */
 import { markQuestion, sameAnswer } from '../maths/serverQuestions';
-import { answered, canAsk, grab, type GhostGame } from './ghost';
+import { answered, canAsk, grab, usePower, type GhostGame } from './ghost';
 import { busy, mutate, nextQuestion, no, ok, playerView, roomSpots, roomView, timeOf, type ClassLiveServices, type RoomRow, type Session, type StepReply } from './server';
 
 const MAX_ANSWER_MS = 120_000;
@@ -15,6 +16,22 @@ export async function ghostStep(sv: ClassLiveServices, cur: RoomRow, who: string
   if (s0.state !== 'live') return no(409, s0.state === 'lobby' ? 'Wait for the start!' : 'This one has finished.', s0.state);
   const reply = (session: Session, startedAt: number | null, extra: Record<string, unknown> = {}) =>
     ok({ room, view: roomView(session, startedAt, sv.now()), me: playerView(session, who), now: sv.now(), ...extra });
+
+  if (body.action === 'play' && body.use !== undefined) {
+    const all = await roomSpots(sv, s0, room);
+    if (all === 'busy') return busy();
+    const done = await mutate(sv, room, (s, t) => {
+      if (s.state !== 'live' || s.game.kind !== 'ghost') return { refuse: no(409, 'This one has finished.', 'over') };
+      const out = usePower(s.game, who, body.use, all[who] ?? s.game.mine[who]?.spot, t);
+      if (!out.ok) {
+        const say = out.reason === 'none' ? 'No power-ups left this round.' : out.reason === 'on' ? "It's already on!" : out.reason === 'wrong' ? 'That one is for the other side.' : out.reason === 'too_soon' ? 'One at a time!' : 'Not yet!';
+        return { refuse: no(409, say, out.reason) };
+      }
+      return { reply: null, events: out.events, players: [who] };
+    });
+    if ('refuse' in done) return done.refuse;
+    return reply(done.session, done.row.startedAt);
+  }
 
   if (body.action === 'play') {
     if (body.grab === undefined) return no(400, "That couldn't be read.");
