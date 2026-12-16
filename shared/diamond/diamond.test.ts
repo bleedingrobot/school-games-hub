@@ -12,6 +12,11 @@ import { FIRST_ASTEROID, LAST_ASTEROID, isAsteroid } from './config';
 import { SHOOTING_STAR, STAR_HEART, spaceGoalMet, starChartKinds } from './space';
 import { asteroidOpen, nzDate } from './progress';
 import { thingAt } from './field';
+import { BOSSES, BOSS_QUESTION_CAP, FIRST_BOSS, LAST_BOSS, LAST_ASTEROID as DEEPEST, boostsFor, isLevel } from './config';
+import { planBossDrop } from './bot';
+import { answer } from './engine';
+import { bossOpen, bossesOpen } from './progress';
+import { KICK_FLIGHT } from './bosses';
 
 const steady = { wobble: 4, choice: 3, maths: 0.6 };
 
@@ -19,6 +24,7 @@ describe('Diamond Drop rules', () => {
   it('replays a level exactly from its seed, drops, boosts and marks, so the server and the browser agree (Monster Dig caverns and Fossil Dig beds too)', () => {
     fossilDigChecks();
     asteroidChecks();
+    bossChecks();
     const boosts: BoostId[][] = [[], ['luckyCharm'], ['strongWinch', 'extraTime'], ['rockBlaster']];
     for (let level = 1; level <= LAST_LEVEL; level++) {
       const seed = 1000 + level * 77;
@@ -385,5 +391,89 @@ function asteroidChecks() {
     expect(a.points).toBe(2 + 1 + 3);
     expect(starChartKinds(newSeason(a.player))).toBe(1);
     expect(measures(a.player)).toMatchObject({ diamond_space_kinds: 1, diamond_space_shooting: 1 });
+  }
+}
+
+/**
+ * Burrow Boss (docs/DIAMOND-BOSS-PLAN.md): levels 1 to 40 lay out and play exactly as before it, fights replay exactly
+ * with the boss, its spots and its rocks moving, Strike! questions stop at 12 (then hits count on their own), each boss
+ * opens after its part's last level for good, and one win a day per boss counts for the chest (run inside the replay test).
+ */
+function bossChecks() {
+  {
+    const fnv = (s: string, h: number) => { for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; };
+    let h = 2166136261, lure = 2166136261, play = 2166136261;
+    for (let level = 1; level <= DEEPEST; level++) {
+      for (let seed = 1; seed <= 6; seed++) h = fnv(JSON.stringify(makeField(level, seed * 7919 + level)), h);
+      lure = fnv(JSON.stringify(makeField(level, 99 + level, true)), lure);
+      play = fnv(JSON.stringify(botLevel(level, 555 + level, [], { wobble: 4, choice: 3, maths: 0.6 }, makeRandom(level)).result), play);
+    }
+    // Hashes of every field (and a bot's go) on levels 1 to 40 before Burrow Boss (17 Dec 2026): a change here would move pupils' gems.
+    expect([h, lure, play]).toEqual([3164042848, 692762146, 388188277]);
+
+    expect([isLevel(LAST_BOSS), isLevel(LAST_BOSS + 1), isLevel(DEEPEST + 1), boostsFor(FIRST_BOSS).length, questionCap(FIRST_BOSS)]).toEqual([true, false, false, 0, BOSS_QUESTION_CAP]);
+    for (const spec of BOSSES) {
+      const level = spec.level;
+      const seed = 9100 + level;
+      const played = botLevel(level, seed, [], steady, makeRandom(level));
+      expect(playLevel({ level, seed, drops: played.drops, marks: played.marks, finish: played.finish })).toEqual(played.result);
+      const field = makeField(level, seed);
+      expect(field.filter((t) => t.kind === 'boss')).toHaveLength(1);
+      expect(field.filter((t) => t.kind === 'spot')).toHaveLength(3);
+      // Kicked rocks can't be touched before they're kicked, and land inside the claw's reach.
+      for (const t of field.filter((x) => x.kick)) {
+        const at = thingAt(t, t.kick!.at + KICK_FLIGHT);
+        expect(Math.abs(at.x - 500)).toBeLessThanOrEqual(2.2 * (at.y - 40) + 0.01);
+        expect(t.kick!.at).toBeGreaterThan(0);
+      }
+      expect(played.result.boss).toMatchObject({ health: spec.boss!.health });
+      expect(played.result.stars).toBeLessThanOrEqual(1);
+    }
+
+    // A sharp bot strikes over and over. Every answer wrong: 12 questions, then each strike is a hit on its own.
+    const sharp = { wobble: 0, choice: 1, maths: 0 };
+    const level = FIRST_BOSS + 3;
+    const s = startLevel(level, 77);
+    let press = -1;
+    while (s.phase !== 'done') {
+      if (s.phase === 'question') { answer(s, false); continue; }
+      if (s.phase === 'swing' && press < s.tick) press = s.tick + planBossDrop(s, sharp, makeRandom(s.tick));
+      step(s, s.phase === 'swing' && press === s.tick ? 'drop' : null);
+    }
+    const r = levelResult(s);
+    expect(r.questions).toBe(BOSS_QUESTION_CAP);
+    expect(r.held).toBe(0);
+    expect(r.boss!.hits).toBe(r.boss!.free);
+    expect(r.boss!.free).toBeGreaterThan(0);
+    expect(r.shots.filter((x) => x.strike).length).toBe(BOSS_QUESTION_CAP + r.boss!.free);
+
+    // Each boss opens after its part's last level, for good (New Season too).
+    let p: Player = newPlayer();
+    expect(bossesOpen(p)).toEqual([]);
+    expect(canStart(p, FIRST_BOSS, new Date())).toBe(false);
+    p = { ...p, lifetime: { ...p.lifetime, found: 1, caveBest: 10, bedBest: 10 } };
+    expect(bossesOpen(newSeason(p))).toEqual(['grumble', 'wriggla', 'bonejaw']);
+    const day = new Date('2026-12-18T00:00:00+13:00');
+    p = { ...p, rocks: { deepest: 9, newDate: '2026-12-10', stars: Array(10).fill(1) } };
+    p = applyResult(p, { ...playLevel({ level: LAST_ASTEROID, seed: 1, drops: [] }), passed: true, stars: 1 }, day).player;
+    expect(p.lifetime.rockBest).toBe(10);
+    expect(bossOpen(newSeason(p), 'moleKing')).toBe(true);
+    expect(canStart(newSeason(p), LAST_BOSS, day)).toBe(true);
+
+    // One counted win a day per boss: the chest, the claw look and points the first time; a rematch keeps a share.
+    const win = (left: number) => ({ ...playLevel({ level: FIRST_BOSS, seed: 3, drops: [] }), passed: true, coins: 100, boss: { hits: 6, free: 0, health: 6, left: left * TICKS_PER_SECOND } });
+    const a = applyResult(p, win(20), day);
+    expect(a.boss).toMatchObject({ id: 'grumble', counted: true, first: true, seconds: 70 });
+    expect([a.coins, a.points, a.newLevel]).toEqual([100, 5, false]);
+    expect(a.earned).toContain('mole-paw');
+    expect(a.player.lifetime.bosses!.grumble).toEqual({ wins: 1, best: 70, last: nzDate(day) });
+    const b = applyResult(a.player, win(35), day);
+    expect(b.boss).toMatchObject({ counted: false, first: false, record: true, seconds: 55 });
+    expect([b.coins, b.points]).toEqual([12, 0]);
+    expect(measures(b.player)).toMatchObject({ diamond_boss_kinds: 1, diamond_boss_mole: 1, diamond_boss_speed: 1, diamond_boss_king: 0 });
+    expect(applyResult(b.player, win(1), new Date('2026-12-19T00:00:00+13:00')).boss).toMatchObject({ counted: true, record: false });
+    const lost = applyResult(b.player, { ...playLevel({ level: FIRST_BOSS, seed: 4, drops: [] }), coins: 50 }, day);
+    expect([lost.coins, lost.boss?.won, lost.player.lifetime.bosses!.grumble!.wins]).toEqual([6, false, 2]);
+    expect(newSeason(b.player).lifetime.bosses!.grumble!.wins).toBe(2);
   }
 }

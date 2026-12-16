@@ -20,7 +20,7 @@
 import type { FactAnswer } from '../maths/leitner';
 import { makeRunQuestions, markQuestion, publicQuestion, sameAnswer, seededRandom, type MathsContext } from '../maths/serverQuestions';
 import type { Question } from '../maths/skillPack';
-import { BOOST_IDS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, LAST_DEPTH, SLOTS, isAsteroid, isBed, isCavern, isRare, questionCap, type BoostId, type GemId, type Slot } from './config';
+import { BOOST_IDS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, SLOTS, isAsteroid, isBed, isBoss, isCavern, isLevel, isRare, questionCap, type BoostId, type GemId, type Slot } from './config';
 import { playLevel, type LevelResult } from './engine';
 import { SWAP_COST, canSwap, fitQuestion, fittedOf, isFind, parseBone, swapChoices } from './fossils';
 import { SHOOTING_STAR, spaceOf } from './space';
@@ -176,12 +176,15 @@ export async function handleDiamond(services: DiamondServices, player: string, b
   if (body.action === 'levelStart') {
     const level = body.level;
     const boosts = readBoosts(body.boosts ?? []);
-    if (!Number.isInteger(level) || (level as number) < 1 || (level as number) > LAST_DEPTH || !boosts) return unreadable();
+    // A digging level (1 to 40) or a Burrow Boss fight (101 to 104).
+    if (!isLevel(level as number) || !boosts) return unreadable();
     for (let tries = 0; tries < TRIES; tries++) {
       const s = await services.load(player);
       if (s === 'busy') return busy();
       if (!canStart(s.player, level as number, now(), unlimited, double)) {
-        const locked = isAsteroid(level as number)
+        const locked = isBoss(level as number)
+          ? true
+          : isAsteroid(level as number)
           ? !asteroidOpen(s.player) || (level as number) > FIRST_ASTEROID + (s.player.rocks?.deepest ?? 0)
           : isBed(level as number)
           ? !fossilOpen(s.player) || (level as number) > FIRST_BED + (s.player.beds?.deepest ?? 0)
@@ -194,8 +197,9 @@ export async function handleDiamond(services: DiamondServices, player: string, b
       if (!paid.ok) return no(400, paid.reason === 'coins' ? 'Not enough coins for those boosts.' : 'Those boosts can’t be used.');
       const seed = Math.floor(services.random() * 2 ** 32);
       // A level left unfinished comes back with the same field (no fishing for rare gems by leaving and coming back).
-      const field = fieldOf(s.player, level as number) ?? seed;
-      paid.player = { ...paid.player, fields: { ...(paid.player.fields ?? {}), [String(level)]: field } };
+      // A boss fight has nothing rare to fish for: every fight is its own seed.
+      const field = isBoss(level as number) ? seed : fieldOf(s.player, level as number) ?? seed;
+      if (!isBoss(level as number)) paid.player = { ...paid.player, fields: { ...(paid.player.fields ?? {}), [String(level)]: field } };
       const questions = await questionsFor(services, player, seed, level as number);
       if (!questions) return busy();
       const starter = level === 1 && needsStarter(s.player);
@@ -260,7 +264,7 @@ export async function handleDiamond(services: DiamondServices, player: string, b
       if (kept) {
         if (applied.points > 0) await services.awardPoints(player, applied.points, `diamond:${seed}`);
         await services.progressChanged(player);
-        return ok({ result, coins: applied.coins, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, newFinds: applied.newFinds, newSpace: applied.newSpace, player: applied.player });
+        return ok({ result, coins: applied.coins, points: applied.points, newLevel: applied.newLevel, earned: applied.earned, newRare: applied.newRare, newMonsters: applied.newMonsters, newBones: applied.newBones, newFinds: applied.newFinds, newSpace: applied.newSpace, ...(applied.boss ? { boss: applied.boss } : {}), player: applied.player });
       }
     }
     return busy();

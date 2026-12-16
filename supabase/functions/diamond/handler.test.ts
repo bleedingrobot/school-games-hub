@@ -110,6 +110,27 @@ it('saves what its own replay says, never a total the browser sends', async () =
   const tooDear = await send('pupil-a', { action: 'levelStart', level: 2, boosts: ['strongWinch', 'luckyCharm', 'extraTime', 'rockBlaster'] });
   expect(tooDear.status).toBe(400);
   expect((await send('pupil-a', { action: 'levelStart', level: 2, boosts: ['luckyCharm', 'luckyCharm'] })).status).toBe(400);
+  // Burrow Boss: Grumble's fight (level 101) is locked until the Heart Diamond; then 12 Strike! questions, no boosts, and the
+  // server's replay of the fight decides the win, the chest and the Boss Hall.
+  {
+    const { send, services, rightAnswer } = setup();
+    expect((await send('pupil-b', { action: 'levelStart', level: 101, boosts: [] })).body).toMatchObject({ code: 'not-open' });
+    expect((await send('pupil-b', { action: 'levelStart', level: 105, boosts: [] })).status).toBe(400);
+    const me = services.data.players['pupil-b'] ?? { player: newPlayer(), version: 1 };
+    services.data.players['pupil-b'] = { ...me, player: { ...me.player, deepest: 10, lifetime: { ...me.player.lifetime, found: 1, bestLevel: 10 } } };
+    expect((await send('pupil-b', { action: 'levelStart', level: 101, boosts: ['extraTime'] })).status).toBe(400);
+    const go = (await send('pupil-b', { action: 'levelStart', level: 101, boosts: [] })).body;
+    expect(go.questions).toHaveLength(12);
+    expect(go.player.fields?.['101']).toBeUndefined();
+    for (let slot = 0; slot < 12; slot++) await send('pupil-b', { action: 'answer', seed: go.seed, slot, value: rightAnswer(go.seed, slot) });
+    const { drops } = botLevel(101, go.seed, [], { wobble: 0, choice: 1, maths: 1 }, makeRandom(3));
+    const end = (await send('pupil-b', { action: 'levelEnd', seed: go.seed, drops, finish: null })).body;
+    expect(end.result.passed).toBe(true);
+    expect(end.boss).toMatchObject({ id: 'grumble', won: true, counted: true, first: true });
+    expect(end.coins).toBe(100);
+    expect(end.player.lifetime.bosses.grumble.wins).toBe(1);
+    expect(end.player.owned).toContain('mole-paw');
+  }
   // Quest Game Coins pouch: opened on load.
   {
     const { services } = setup();

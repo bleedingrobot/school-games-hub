@@ -3,7 +3,7 @@
  * of Diamond Drop on 2, 3 to 4, or 5 school days a week, with the one-new-level-a-day rule, buying boosts and Workshop
  * upgrades. It reports how long the climb to the Heart Diamond takes, how many tries levels take, and the coin flow.
  */
-import { BOOSTS, LAST_LEVEL, RARITY_PRICE, TICKS_PER_SECOND, levelSpec, type BoostId } from './config';
+import { BOOSTS, BOSSES, LAST_LEVEL, RARITY_PRICE, TICKS_PER_SECOND, levelSpec, type BoostId } from './config';
 import { botLevel, type Skill } from './bot';
 import { applyResult, boostPrice, levelsOpen, needsStarter, newPlayer, nzDate, takeBoosts, type Player } from './progress';
 import { makeRandom, mixSeed, type Random } from './random';
@@ -245,3 +245,64 @@ export function checkLevels(seeds: number, seed = 1, from = 1, to = LAST_LEVEL):
 /** Boost prices on every level, for the rule sheet. */
 export const boostTable = () => BOOSTS.map((b) => ({ name: b.name, prices: Array.from({ length: LAST_LEVEL }, (_, l) => boostPrice(b.id, l + 1)) }));
 export const RARITIES = RARITY_PRICE;
+
+export interface BossCheck {
+  level: number;
+  name: string;
+  /** Share of single fights won, by bot (skill/maths). */
+  win: Record<string, number>;
+  /** A steady Year 3 bot (steady aim, middling maths): middle tries to its first win, and the share who win within 3. */
+  triesMedian: number;
+  withinThree: number;
+  /** Middle hits landed and Strike! questions, steady Year 3 bot. */
+  hits: number;
+  questions: number;
+  /** Middle seconds a steady Year 3 bot's wins took. */
+  winSeconds: number | null;
+}
+
+/** Boss fights (`npm run diamond:sim -- --bosses 100`): win rates by bot, and tries a steady Year 3 bot takes to win. */
+export function checkBosses(fights: number, seed = 1): BossCheck[] {
+  const out: BossCheck[] = [];
+  const bots: Record<string, Skill> = {
+    'good/strong': { ...SKILLS.good, maths: MATHS.strong },
+    'steady/middling': { ...SKILLS.steady, maths: MATHS.middling },
+    'steady/weak': { ...SKILLS.steady, maths: MATHS.weak },
+    'shaky/middling': { ...SKILLS.shaky, maths: MATHS.middling },
+  };
+  for (const spec of BOSSES) {
+    const level = spec.level;
+    const win: Record<string, number> = {};
+    const hits: number[] = [];
+    const questions: number[] = [];
+    const secs: number[] = [];
+    for (const [name, skill] of Object.entries(bots)) {
+      let n = 0;
+      for (let i = 0; i < fights; i++) {
+        const { result } = botLevel(level, mixSeed(seed + 11, level * 1000 + i), [], skill, makeRandom(mixSeed(seed, level * 100_000 + i)));
+        if (result.passed) n++;
+        if (name === 'steady/middling') {
+          hits.push(result.boss!.hits);
+          questions.push(result.questions);
+          if (result.passed) secs.push(Math.ceil((spec.seconds * TICKS_PER_SECOND - result.boss!.left) / TICKS_PER_SECOND));
+        }
+      }
+      win[name] = n / fights;
+    }
+    // Pupils trying again until they win (at most 10 tries).
+    const tries: number[] = [];
+    for (let i = 0; i < fights; i++) {
+      let t = 1;
+      for (; t <= 10; t++) {
+        const { result } = botLevel(level, mixSeed(seed + 23, level * 7000 + i * 11 + t), [], bots['steady/middling'], makeRandom(mixSeed(seed + 5, i * 31 + t)));
+        if (result.passed) break;
+      }
+      tries.push(t);
+    }
+    out.push({
+      level, name: spec.boss!.name, win, triesMedian: median(tries) ?? 0, withinThree: tries.filter((t) => t <= 3).length / tries.length,
+      hits: median(hits) ?? 0, questions: median(questions) ?? 0, winSeconds: median(secs),
+    });
+  }
+  return out;
+}
