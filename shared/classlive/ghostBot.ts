@@ -3,7 +3,7 @@
  * `?pretend=30` preview and the tests (docs/GHOST-PLAN.md).
  */
 import { markQuestion } from '../maths/serverQuestions';
-import { canAsk, isFrozen, LANTERN_R, pretendDir, speedOf, stepGhost, type GhostGame, type GhostMove } from './ghost';
+import { asking, canAsk, GHOST_USES, isFrozen, LANTERN_R, pretendDir, RUNNER_USES, speedOf, stepGhost, type GhostGame, type GhostMove } from './ghost';
 import { memoryMove, type MemoryDb } from './memoryServices';
 import { classLiveStep, type ClassLiveServices } from './server';
 
@@ -38,8 +38,9 @@ export function memoryGhostMove(db: MemoryDb, now: number, room: number, player:
 }
 
 /**
- * A pretend Ghost Tag pupil: runs away from the nearest ghost (or chases the nearest pupil as a ghost), grabs power-ups
- * on the way, and now and then answers a question (right at its own rate). Moves every 200 ms as a device.
+ * A pretend Ghost Tag pupil: answers questions in the power-up time (right at its own rate), then runs away from the
+ * nearest ghost (or chases the nearest pupil as a ghost), grabs power-ups on the way and now and then taps one it
+ * earned. Moves every 200 ms as a device.
  */
 export function ghostBot(o: { db: MemoryDb; services: ClassLiveServices; later: (fn: () => void | Promise<void>, ms: number) => void; now: () => number; rand: () => number }, room: number, id: string, skill: number) {
   const { db, services, later, rand } = o;
@@ -61,7 +62,20 @@ export function ghostBot(o: { db: MemoryDb; services: ClassLiveServices; later: 
       m = { p: { ...mine.spot }, v: { x: 0, y: 0 } };
       placedSeen = mine.placed;
     }
-    if (r && !r.done) {
+    if (r && !r.done && asking(r, t)) {
+      // Power-up time: answer, about one every 2 to 5 seconds.
+      if (!busy && canAsk(g, id, t) && rand() < 0.08) {
+        busy = true;
+        const asked = await classLiveStep(services, id, { action: 'ask', room });
+        const q = asked.body.question as { slot: number } | undefined;
+        if (q) {
+          const kept = db.questions.get(`${room}:${id}`)?.find((k) => k.slot === q.slot);
+          const right = markQuestion(kept?.question)?.answer ?? 0;
+          await classLiveStep(services, id, { action: 'answer', room, slot: q.slot, answer: rand() < skill ? right : right + 1, ms: 2500 });
+        }
+        busy = false;
+      }
+    } else if (r && !r.done) {
       const others = (seen?.spots ?? []).map(([x, y, k]) => ({ p: { x, y }, ghost: k === 1 || k === 2 }));
       const item = !mine.ghost ? r.items.find((x) => !x.by && Math.hypot(x.x - m!.p.x, x.y - m!.p.y) < 0.2) : undefined;
       let dir = item ? { x: item.x - m.p.x, y: item.y - m.p.y } : pretendDir(m.p, mine.ghost, others, rand, r.w ?? 1);
@@ -75,15 +89,12 @@ export function ghostBot(o: { db: MemoryDb; services: ClassLiveServices; later: 
         await classLiveStep(services, id, { action: 'play', room, grab: item.id });
         busy = false;
       }
-      if (!busy && canAsk(g, id, t) && t >= r.startAt && rand() < 0.04) {
+      // Tap an earned power-up now and then: pupils when a ghost is near, ghosts when a pupil is.
+      const near = others.some((x) => x.ghost !== mine.ghost && Math.hypot(x.p.x - m!.p.x, x.p.y - m!.p.y) < 0.2);
+      if (!busy && (mine.charges ?? 0) > 0 && t >= r.startAt && !isFrozen(mine, t) && near && rand() < 0.15) {
         busy = true;
-        const asked = await classLiveStep(services, id, { action: 'ask', room });
-        const q = asked.body.question as { slot: number } | undefined;
-        if (q) {
-          const kept = db.questions.get(`${room}:${id}`)?.find((k) => k.slot === q.slot);
-          const right = markQuestion(kept?.question)?.answer ?? 0;
-          await classLiveStep(services, id, { action: 'answer', room, slot: q.slot, answer: rand() < skill ? right : right + 1, ms: 2500 });
-        }
+        const uses = mine.ghost ? GHOST_USES : RUNNER_USES;
+        await classLiveStep(services, id, { action: 'play', room, use: uses[Math.floor(rand() * uses.length) % uses.length] });
         busy = false;
       }
     }

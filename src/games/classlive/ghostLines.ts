@@ -5,6 +5,9 @@
 export const GHOST_LINES = {
   ghostStart: ['Ghost Tag is on! Run from the ghosts!', 'Here we go! Do not let the ghosts catch you!', 'The ghosts are waking up. Run!'],
   ghostRound: ['New round! New ghosts!', 'Everyone back! The ghosts are in the crypt.', 'Get ready for the next round!'],
+  ghostEarnFirst: ['Power-up time! Answer questions on your device. Every right answer earns a power-up.', 'First, power-ups! Answer on your device to earn up to three.'],
+  ghostEarn: ['Power-up time! Answer on your device.', 'Earn your power-ups before the ghosts wake up!', 'Quick, answer to earn power-ups!'],
+  ghostEarnHurry: ['Ten seconds to earn power-ups!', 'Nearly time to run! Finish your question.'],
   ghostHunt: ['Ghosts, go and get them!', 'The ghosts are out! Run!', 'Here they come! Run, run, run!'],
   ghostTag: ['Caught! Another ghost!', 'Boo! Got one!', 'Oh no, you are a ghost now!', 'Another one joins the ghosts!'],
   ghostVanish: ['Poof! Invisible!', 'Now you see them, now you do not!', 'Vanished!'],
@@ -28,7 +31,8 @@ export const GHOST_LINES = {
 export const GHOST_HOWTO = [
   'Steer your avatar with the joystick, or the arrow keys.',
   'A few players start as ghosts. If a ghost touches you, you become a ghost too.',
-  'Answer a question right to turn invisible for five seconds. Ghosts cannot catch you then!',
-  'Ghosts answer questions too, for a speed dash or a lantern that finds invisible players.',
+  'Before each round, answer questions on your device. Every right answer earns a power-up, up to three.',
+  'During the chase, tap a power-up. Vanish makes you invisible, and a frost bomb freezes ghosts near you.',
+  'Ghosts get a speed dash, or a lantern that finds invisible players.',
   'The last one standing wins the round. Win the most rounds to win the game!',
 ] as const;
