@@ -88,7 +88,7 @@ function useChartStretch(): [RefObject<HTMLDivElement | null>, number, number] {
 
 export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuide = null, level = 'lots', unlimited = false, focus = null, quest = null, onAim, onJump, onRefuel, frontier = null }: {
   /** A.5: planets landed on (nebula planets not yet landed on show as "?"), and the Pirate cove's planet once its password is known. */
-  frontier?: { visited: readonly number[]; cove: number | null; /** The Decode quest's next planet (B.1). */ signal?: number | null } | null;
+  frontier?: { visited: readonly number[]; cove: number | null; /** The Decode quest's next planet (B.1). */ signal?: number | null; /** B.3: planets the Hive holds, and the pupil's defence grids. */ occupied?: readonly number[]; grids?: readonly number[] } | null;
   /** An open quest (Q.2): its planets (gold rings and step numbers) and the next stop. */
   quest?: { marks: ReadonlyMap<number, { n: number[]; lines: string[] }>; stop: NextStop | null; onReveal?: (step: number) => void; job?: boolean; trail?: { who: string; trail: string } } | null;
   galaxy: Galaxy;
@@ -268,6 +268,8 @@ export function MapPanel({ galaxy, t, busy, news = [], pushes, guide: flightGuid
                 {(nova.counting || nova.closed) && nova.planet === p.id && <span className="st-planet__nova" title={nova.closed ? 'Evacuated: its star went nova' : 'Its star is going nova'} aria-hidden="true">{nova.closed ? '⛔' : '☄️'}</span>}
                 {siege.on && siege.planet === p.id && <span className="st-planet__siege" title="Under siege" aria-hidden="true">🏰</span>}
                 {frontier?.cove === p.id && <span className="st-planet__cove" title="The Pirate cove" aria-hidden="true">🏴‍☠️</span>}
+                {frontier?.occupied?.includes(p.id) && <span className="st-planet__hive" title="Held by the Hive" aria-hidden="true">👾</span>}
+                {frontier?.grids?.includes(p.id) && <span className="st-planet__grid" title="Your defence grid guards it" aria-hidden="true">🛡️</span>}
                 {frontier?.signal === p.id && <span className="st-planet__signal" title="A piece of the alien signal is here" aria-hidden="true">📡</span>}
                 <span className="st-planet__name">{p.name}{showXY && <span className="st-planet__xy">{coordText(p)}</span>}</span>
               </button>

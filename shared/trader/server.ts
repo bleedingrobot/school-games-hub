@@ -12,7 +12,7 @@ import { ORE, GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_M
 import { bump, featOf, setMax, type Feats } from './feats';
 import { GIFT_MAX, GIFTS_KEPT, isPlayerId, type GiftOut } from './gifts';
 import { ABDUCT_KEEP, ABDUCT_PULL, ABDUCT_TAKE, DRONE_BOUNTY, DRONE_HIT, DRONE_TRIES, FLEE_HIT, MIMIC_REWARD, MIMIC_STEALS, MOTHERSHIP_BOUNTY, MOTHERSHIP_HIT, POD_SAVED_CREDITS, PROBE_JUMPS, alienMeet, meetAlien, type AlienKind, type AlienPending } from './aliens';
-import { DECODE_STEPS, SCIENTIST, addNews, arrived, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
+import { DECODE_STEPS, FREED_THANKS, GRID_PRICE, HIVE_DRONES, HIVE_PANELS, PANEL_BOUNTY, SCIENTIST, addNews, arrived, isOccupied, retake, warMarket, decodeTarget, decoded, invasionReady, type Invasion } from './invasion';
 import { FLARE_SHIELD_PCT, NOVA_GOODS, SIEGE_CRATE_CREDITS, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
 import { isBanned } from './market';
 import { pickRelic, type RelicId } from './relics';
@@ -232,6 +232,8 @@ export type Action =
   | { type: 'alien'; ask?: Ask; flee?: boolean; pick?: number }
   /** Zap the Watcher probe following the ship (B.2): a right answer destroys it. */
   | { type: 'probe'; ask?: Ask }
+  /** Build a defence grid on the freed planet the ship is at (B.3). */
+  | { type: 'grid' }
   | { type: 'sellPearl' }
   /** A cargo gift to a classmate (A.9): the server has already checked they are one. */
   | { type: 'gift'; to: string; good: number; qty: number }
@@ -268,6 +270,8 @@ export interface Outcome {
   invasion?: { signal?: true; fragment?: number; arrival?: true };
   /** An alien met or fought (B.2). */
   alien?: { kind: AlienKind | 'probe'; right?: boolean; left?: number; over?: boolean; won?: boolean; credits?: number; lost?: { good: number; qty: number }; caught?: boolean };
+  /** A planet freed from the Hive (B.3). */
+  freed?: number;
   /** The Watcher probe zapped (or missed). */
   probe?: { zapped: boolean };
   /** A gift sent (A.9). */
@@ -357,6 +361,11 @@ export function rollDay(galaxy: Galaxy, game: Game, day: number, settings: Setti
   if (fee) {
     out.visitors = { credits: fee, people: Math.max(2, Math.round(fee / 25)) };
     bump(out, 'visitor_credits', fee);
+  }
+  // A new week of the invasion (B.3): the Hive retakes a freed planet with no defence grid.
+  if (out.invasion && arrived(out.invasion) && Math.floor(day / 7) !== Math.floor(game.t.day / 7)) {
+    const back = retake(galaxy, out.invasion, day);
+    if (back) out.invasion = back.inv;
   }
   return out;
 }
@@ -619,7 +628,24 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       if (!right) hurt(big ? MOTHERSHIP_HIT : DRONE_HIT);
       if (left <= 0) {
         g.pending = null;
-        const credits = big ? MOTHERSHIP_BOUNTY : DRONE_BOUNTY * a.total;
+        const hive = a.alien === 'hive' && a.planet !== undefined && g.invasion ? a.planet : null;
+        let credits = big ? MOTHERSHIP_BOUNTY : hive !== null ? PANEL_BOUNTY : DRONE_BOUNTY * a.total;
+        if (hive !== null) {
+          // A shield panel broken (B.3); the last one frees the planet.
+          const inv = g.invasion!;
+          const panels = (inv.panels?.[String(hive)] ?? 0) + 1;
+          const name = galaxy.planets[hive].name;
+          if (panels >= HIVE_PANELS) {
+            const rest = { ...(inv.panels ?? {}) };
+            delete rest[String(hive)];
+            g.invasion = addNews({ ...inv, panels: rest, freed: [...(inv.freed ?? []), hive] }, g.t.day, `${name} is free! The Hive's last shield panel fell, and its people are cheering. Its market opens on your next visit.`);
+            credits += FREED_THANKS;
+            setMax(g, 'freed', g.invasion.freed!.length);
+            out.freed = hive;
+          } else {
+            g.invasion = addNews({ ...inv, panels: { ...(inv.panels ?? {}), [String(hive)]: panels } }, g.t.day, `Shield panel ${panels} of ${HIVE_PANELS} over ${name} is broken.`);
+          }
+        }
         g.t = { ...g.t, credits: g.t.credits + credits };
         bump(g, 'drones_zapped', a.total);
         if (big) {
@@ -635,6 +661,16 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         g.pending = { ...a, left, tries };
         out.alien = { kind: a.alien, right, left };
       }
+      return;
+    }
+    case 'grid': {
+      const inv = g.invasion;
+      if (!inv || !(inv.freed ?? []).includes(t.location)) return refuse('A defence grid goes on a planet you have freed.');
+      if ((inv.grids ?? []).includes(t.location)) return refuse('This planet already has your defence grid.');
+      if (t.credits < GRID_PRICE) return refuse(`A defence grid costs ${GRID_PRICE.toLocaleString('en-NZ')} credits.`);
+      g.t = { ...t, credits: t.credits - GRID_PRICE };
+      g.invasion = addNews({ ...inv, grids: [...(inv.grids ?? []), t.location] }, t.day, `Your defence grid now guards ${galaxy.planets[t.location].name}. The Hive can't take it back.`);
+      setMax(g, 'grids', g.invasion.grids!.length);
       return;
     }
     case 'probe': {
@@ -1045,6 +1081,13 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
             return;
           }
           g.invasion = { ...inv, probe: { jumps } };
+        }
+        // An occupied planet (B.3): its market is shut and the swarm guarding a shield panel attacks. Near the front, war prices.
+        g.t = { ...g.t, market: warMarket(galaxy, g.invasion, g.t.location, g.t.market) };
+        if (isOccupied(galaxy, g.invasion, g.t.location)) {
+          g.pending = { kind: 'alien', alien: 'hive', planet: g.t.location, left: HIVE_DRONES, total: HIVE_DRONES, tries: 0 };
+          out.alien = { kind: 'hive' };
+          return;
         }
         const met = alienMeet(seed, g.t.day, g.t.jumpNo, !!g.invasion!.probe);
         if (met === 'probe') {

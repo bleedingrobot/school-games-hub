@@ -1181,3 +1181,8 @@
 .st-mimic__card:hover:not(:disabled), .st-mimic__card:focus-visible { border-color: #d6a6ff; }
 .st-mimic__card ul { margin: 0; padding-left: 1.1rem; }
 .st-invasion__probe { margin: 0.2rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
+/* Occupied planets (B.3) */
+.st-planet__hive { position: absolute; bottom: 14px; left: -10px; font-size: 14px; pointer-events: none; filter: drop-shadow(0 0 4px #b36bff); }
+.st-planet__grid { position: absolute; bottom: 14px; left: -10px; font-size: 13px; pointer-events: none; }
+.st-invasion__war { margin: 0; font-size: 0.92rem; }
