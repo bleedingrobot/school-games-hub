@@ -31,7 +31,7 @@ import {
   cornersDone, MAPS, needsPositions, runSeconds, newCorners, nextDeadline, podium, questionFor, ANSWER_GAP_MS as CORNERS_GAP_MS,
   type Corner, type CornerMap, type CornersEvent, type CornersGame, type Item, type Positions, type Power, type Round, type Spot,
 } from './corners';
-import { advanceLava, freshLavaMine, lavaDeadline, lavaDone, lavaNeedsPositions, lavaRunSeconds, LAVA_MAPS, newLava, type LavaEvent, type LavaGame } from './lava';
+import { advanceLava, freshLavaMine, lavaDeadline, lavaDone, lavaNeedsPositions, lavaAskSeconds, lavaRunSeconds, LAVA_MAPS, newLava, type LavaEvent, type LavaGame } from './lava';
 import { lavaPlayer, lavaPublic, lavaStep, type LavaPlayer, type LavaPublic } from './lavaServer';
 import {
   advance as thronesAdvance, freshMine as thronesFresh, HALLS, needsPositions as thronesNeedsPositions, newThrones, nextDeadline as thronesDeadline,
@@ -773,7 +773,7 @@ export function newSession(body: Record<string, unknown>, seed: number, random: 
     game = newCorners(map, runSeconds(body.run));
   } else if (activity === 'lava') {
     const map = LAVA_MAPS.find((m) => m === body.map) ?? LAVA_MAPS[Math.floor(random() * LAVA_MAPS.length) % LAVA_MAPS.length];
-    game = newLava(map, lavaRunSeconds(body.run));
+    game = newLava(map, lavaRunSeconds(body.run), lavaAskSeconds(body.ask));
   } else if (activity === 'clash') {
     const map = CLASH_MAPS.find((m) => m === body.map) ?? CLASH_MAPS[Math.floor(random() * CLASH_MAPS.length) % CLASH_MAPS.length];
     game = newClash(map, teamCount(body.teams), paintSeconds(body.paint));

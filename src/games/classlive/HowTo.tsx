@@ -15,7 +15,7 @@ import { BAY_WORDS, isShark, SHARK } from '../../../shared/classlive/shark';
 import { HOWTO, VOICE_FOLDER } from './voiceLines';
 import { relaySheet } from './RelayCard';
 import { LAVA_HOWTO, LAVA_MAP_SAY } from './lavaVoice';
-import { LAVA_WORDS } from '../../../shared/classlive/lava';
+import { LAVA_WORDS, MAX_BRICKS } from '../../../shared/classlive/lava';
 import { ghostSheet } from './GhostCard';
 import { crewSheet } from './CrewCard';
 
@@ -131,8 +131,9 @@ export function sheetFor(game: Game): Sheet {
         { icon: '🕹️', text: 'Move your avatar with the joystick, or the arrow keys.', say: H[0] },
         { icon: '🔥', text: 'When tiles glow, get off them! When the countdown ends, they crack and sink.', say: H[1] },
         { icon: '🛶', text: 'Fall in and you wait on the raft for a friend to rescue you, or answer 5 questions to climb back.', say: H[2] },
-        { icon: '🧱', text: 'Right answers earn bricks: 1 builds a bridge over lava, 2 rescue a friend.', say: H[3] },
-        { icon: '⚡', text: 'Grab power-ups and answer to switch them on. Stay up the most rounds to win!', say: H[4] },
+        { icon: '🧮', text: `Before some rounds there is power-up time. Answer questions on your device: each right answer earns a brick (up to ${MAX_BRICKS}).`, say: H[3] },
+        { icon: '🧱', text: 'In the run, tap lava beside you to build a bridge with 1 brick, or use 2 bricks to rescue a friend.', say: H[4] },
+        { icon: '⚡', text: 'Run over a power-up, then tap the big button to switch it on. Stay up the most rounds to win!', say: H[5] },
       ],
     };
   }

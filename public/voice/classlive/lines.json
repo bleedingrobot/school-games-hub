@@ -2092,6 +2092,34 @@
   "text": "Off we go! When a tile glows, get off it!"
  },
  {
+  "slug": "power-up-time-answer-questions-on-your-device-every-right-answer-earns-a-brick",
+  "text": "Power-up time! Answer questions on your device. Every right answer earns a brick."
+ },
+ {
+  "slug": "first-bricks-answer-on-your-device-to-earn-up-to-three",
+  "text": "First, bricks! Answer on your device to earn up to three."
+ },
+ {
+  "slug": "power-up-time-answer-to-earn-bricks",
+  "text": "Power-up time! Answer to earn bricks."
+ },
+ {
+  "slug": "earn-your-bricks-before-the-floor-glows",
+  "text": "Earn your bricks before the floor glows!"
+ },
+ {
+  "slug": "quick-answer-to-earn-bricks",
+  "text": "Quick, answer to earn bricks!"
+ },
+ {
+  "slug": "ten-seconds-to-earn-bricks",
+  "text": "Ten seconds to earn bricks!"
+ },
+ {
+  "slug": "nearly-time-to-run-finish-this-question",
+  "text": "Nearly time to run! Finish this question."
+ },
+ {
   "slug": "find-a-safe-tile",
   "text": "Find a safe tile!"
  },
@@ -2240,8 +2268,8 @@
   "text": "A wave of glow is sweeping across! Get out of its way!"
  },
  {
-  "slug": "power-ups-have-appeared-grab-one-then-answer-a-question-to-switch-it-on",
-  "text": "Power-ups have appeared! Grab one, then answer a question to switch it on."
+  "slug": "power-ups-have-appeared-run-over-one-then-tap-the-big-button-to-switch-it-on",
+  "text": "Power-ups have appeared! Run over one, then tap the big button to switch it on."
  },
  {
   "slug": "bubbles-they-slow-you-down-so-go-round-them",
@@ -2272,12 +2300,16 @@
   "text": "Fall in, and you go on the lava raft. Wait for a friend to rescue you, or answer five questions to climb back."
  },
  {
-  "slug": "answer-questions-to-earn-bricks-use-a-brick-to-build-a-bridge-over-the-lava-or-two-bricks-to-rescue-a-friend",
-  "text": "Answer questions to earn bricks. Use a brick to build a bridge over the lava, or two bricks to rescue a friend."
+  "slug": "before-some-rounds-answer-questions-on-your-device-every-right-answer-earns-a-brick-up-to-three",
+  "text": "Before some rounds, answer questions on your device. Every right answer earns a brick, up to three."
  },
  {
-  "slug": "grab-power-ups-then-answer-a-question-to-switch-them-on-stay-up-the-most-rounds-to-win",
-  "text": "Grab power-ups, then answer a question to switch them on. Stay up the most rounds to win!"
+  "slug": "during-the-run-tap-a-lava-tile-to-build-a-bridge-with-a-brick-or-use-two-bricks-to-rescue-a-friend",
+  "text": "During the run, tap a lava tile to build a bridge with a brick, or use two bricks to rescue a friend."
+ },
+ {
+  "slug": "run-over-a-power-up-to-pick-it-up-then-tap-the-big-button-to-switch-it-on-stay-up-the-most-rounds-to-win",
+  "text": "Run over a power-up to pick it up, then tap the big button to switch it on. Stay up the most rounds to win!"
  },
  {
   "slug": "today-we-are-on-volcano-island",

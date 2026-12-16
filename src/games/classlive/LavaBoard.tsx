@@ -14,7 +14,7 @@ export const lavaPowerPic = (p: LavaPower) => painted('lava-fx', `power-${p}`);
 export const lavaFxPic = (map: LavaMap, h: 'bubbles' | 'crust' | 'fireball' | 'raft') => painted('lava-fx', `${map}-${h}`);
 
 /** What the floor needs of a round (the pupils' copy has these). */
-export type FloorRound = Pick<LavaRound, 'n' | 'startAt' | 'runEnd' | 'crackEnd' | 'showEnd' | 'glow' | 'late' | 'frozen' | 'bubbles' | 'crust' | 'fireball'> & {
+export type FloorRound = Pick<LavaRound, 'n' | 'askTo' | 'startAt' | 'runEnd' | 'crackEnd' | 'showEnd' | 'glow' | 'late' | 'frozen' | 'bubbles' | 'crust' | 'fireball'> & {
   /** The board's width (height 1); missing: square. */
   w?: number;
   items: { id: number; x: number; y: number; power: LavaPower }[];
@@ -42,7 +42,9 @@ function Disc({ x, y, r, className, pic, children, spin }: { x: number; y: numbe
 export function tileLooks(sunk: number[], r: FloorRound | null, t: number): string[] {
   const n = r?.n ?? 0;
   const sinkingNow = new Set(r && r.ended ? sinking(r) : []);
-  const glowNow = new Set(r && !r.ended ? [...r.glow, ...(t >= r.runEnd - LATE_MS ? r.late : [])] : []);
+  // Power-up time (16 Dec 2026): the floor stays quiet until it is over.
+  const quiet = !!r && r.askTo !== undefined && t < r.askTo;
+  const glowNow = new Set(r && !r.ended && !quiet ? [...r.glow, ...(t >= r.runEnd - LATE_MS ? r.late : [])] : []);
   const frozen = new Set(r?.frozen ?? []);
   return Array.from({ length: sunk.length }, (_, i) => {
     if (r && r.ended && sinkingNow.has(i)) return t < r.crackEnd ? 'is-cracking' : 'is-lava';
@@ -92,12 +94,12 @@ export function LavaBoard({ map, w = 1, sunk, round, t, children, onTile, target
       </div>
       {round?.bubbles.map((b, i) => <Disc key={`b${i}`} {...b} className="lv-bubbles" pic={lavaFxPic(map, 'bubbles')}><i /><i /><i /></Disc>)}
       {round?.crust.map((c, i) => <Disc key={`c${i}`} {...c} className="lv-crust" pic={lavaFxPic(map, 'crust')} />)}
-      {round && !round.ended && round.items.map((it) => (
+      {round && !round.ended && !(round.askTo !== undefined && t < round.askTo) && round.items.map((it) => (
         <Disc key={`it${it.id}`} x={it.x} y={it.y} r={GRAB_R * 0.75} className="lv-item">
           {lavaPowerPic(it.power) ? <img src={lavaPowerPic(it.power) as string} alt="" /> : <span aria-hidden="true">{LAVA_POWER_WORDS[it.power].emoji}</span>}
         </Disc>
       ))}
-      {round?.fireball && t < round.runEnd + 200 && (() => {
+      {round?.fireball && t >= (round.askTo ?? 0) && t < round.runEnd + 200 && (() => {
         const p = fireballAt(round.fireball, t);
         const f = round.fireball;
         const spin = (((f.axis === 'x' ? p.x : p.y) / (2 * Math.PI * f.r)) * 360) % 360;

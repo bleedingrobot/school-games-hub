@@ -1,10 +1,11 @@
 /**
- * A pretend Floor is Lava pupil (for `?pretend=30` and the tests): runs for a rock tile that won't sink (now and then too
- * slowly), grabs power-ups, answers for bricks and builds, switches on what it holds, and answers its way off the raft.
+ * A pretend Floor is Lava pupil (for `?pretend=30` and the tests): answers questions in the power-up time (right at its
+ * own rate) to earn bricks, runs for a rock tile that won't sink (now and then too slowly), grabs power-ups, builds,
+ * taps to switch on what it holds, and answers its way off the raft. Games made before 16 Dec 2026 asked during the run.
  * Moves every 200 ms as a device would.
  */
 import { markQuestion } from '../maths/serverQuestions';
-import { buildTarget, lavaBooted, lavaBoosted, lavaPretendDir, safeTarget, stepLava, type LavaMove, type Spot } from './lava';
+import { asking, buildTarget, lavaBooted, lavaBoosted, lavaPretendDir, MAX_BRICKS, safeTarget, stepLava, type LavaMove, type Spot } from './lava';
 import { memoryMove, type MemoryDb } from './memoryServices';
 import { classLiveStep, type ClassLiveServices } from './server';
 
@@ -37,7 +38,8 @@ export function lavaBot(o: { db: MemoryDb; services: ClassLiveServices; later: L
       target = null;
       dawdle = rand() > skill;
     }
-    if (mine.raftIn === null && r && r.fell === null && t < r.runEnd) {
+    const earn = g.askMs !== undefined;
+    if (mine.raftIn === null && r && r.fell === null && t >= r.startAt && t < r.runEnd) {
       // Pick a safe tile once a moment has passed (pupils look first), and look again when the late cracks show.
       if (t > r.startAt + 600 && (!target || (r.late.length && t > r.runEnd - 3000 && rand() < 0.05))) target = safeTarget(g, r, m.p, rand, t > r.runEnd - 3000);
       const item = !mine.held ? r.items.find((x) => !x.by && Math.hypot(x.x - m!.p.x, x.y - m!.p.y) < 0.2) : undefined;
@@ -63,11 +65,20 @@ export function lavaBot(o: { db: MemoryDb; services: ClassLiveServices; later: L
         await classLiveStep(services, id, { action: 'play', room, rescue: true });
         busy = false;
       }
+      // Tap to switch on a power-up it picked up.
+      if (earn && mine.held && !busy && rand() < 0.08) {
+        busy = true;
+        await classLiveStep(services, id, { action: 'play', room, use: true });
+        busy = false;
+      }
     }
     const between = !!r && r.fell !== null;
     const wantsQuestion = mine.raftIn !== null
       ? mine.raftRight < 3 && t - mine.lastAt > 3000 + rand() * 3000
-      : !!r && (between || !!mine.held) && t - mine.lastAt > 2500 && rand() < 0.15;
+      : earn
+        // Power-up time: one question about every 2 to 5 seconds, until it holds the most bricks.
+        ? asking(r, t) && !!r && !r.fell && mine.bricks < MAX_BRICKS && t - mine.lastAt > 1500 && rand() < 0.1
+        : !!r && (between || !!mine.held) && t - mine.lastAt > 2500 && rand() < 0.15;
     if (wantsQuestion && !busy) {
       busy = true;
       const asked = await classLiveStep(services, id, { action: 'ask', room });

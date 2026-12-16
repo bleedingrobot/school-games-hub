@@ -153,6 +153,24 @@
 .lv-lobby-floor i:nth-child(5n) { opacity: 0.15; }
 
 /* the pupil's pad */
+.lv-btn--big { padding: 16px 28px; font-size: 22px; min-height: 64px; }
+/* Power-up time: questions only, no floor (16 Dec 2026). */
+.lv-earn { gap: 8px; padding: 8px 12px; justify-content: flex-start; overflow-y: auto; }
+.lv-earn__top { display: flex; width: 100%; max-width: 720px; justify-content: space-between; align-items: center; font-size: clamp(16px, 2.8vh, 24px); }
+.lv-earn__time { font-size: clamp(22px, 4vh, 36px); font-weight: 900; }
+.lv-earn__role { margin: 0; font-size: clamp(16px, 2.6vh, 22px); text-align: center; }
+.lv-earn__slots { display: flex; gap: 12px; }
+.lv-earn__slot { width: 64px; height: 40px; border-radius: 8px; display: grid; place-items: center; font-size: 24px; border: 3px dashed rgba(255, 255, 255, 0.4); }
+.lv-earn__slot.is-on { border: 3px solid #fde68a; background: linear-gradient(180deg, #f87171, #b91c1c); box-shadow: 0 0 18px rgba(250, 204, 21, 0.7); animation: lv-earn-pop 0.4s ease-out; }
+@keyframes lv-earn-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.2); } to { transform: scale(1); } }
+.lv-earn__q.fc-q { position: static; transform: none; width: 100%; max-width: 620px; max-height: none; animation: none; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); }
+@media (prefers-reduced-motion: reduce) { .lv-earn__slot.is-on { animation: none; } }
+/* The big screen's power-up time panel: dark so it reads over the floor. */
+.lv-ready { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30; text-align: center; color: #fff; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8); pointer-events: none; background: rgba(40, 12, 8, 0.86); border: 3px solid #fde68a; border-radius: 28px; padding: 2vh 3vw; max-width: 70vw; }
+.lv-ready p { font-size: clamp(18px, 4vh, 44px); font-weight: 800; margin: 0; }
+.lv-ready p:first-child { color: #fde68a; }
+.lv-ready__n { font-size: 22vh; font-weight: 900; line-height: 1; color: #fdba74; animation: lv-ready-n 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes lv-ready-n { from { transform: scale(0.4); opacity: 0; } }
 .lv-pad__bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
 .lv-bricks { display: flex; gap: 4px; align-items: center; color: #fff; font-weight: 800; }
 .lv-bricks i { width: 22px; height: 14px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.3); }

@@ -18,16 +18,39 @@ It is a Class Live map game built on Four Corners (docs/CORNERS-PLAN.md): same j
 ## Rules (shared/classlive/lava.ts)
 
 - Floor: 8 × 8 tiles over the unit square. Pupils start on solid tiles in the middle.
-- A round: **ready** (4 s, first round only), **run** (the teacher picks 5 to 10 s on the card, default 7), **crack** (2.2 s), **show** (3.8 s). Glowing tiles are chosen on the server when the round is made; positions are read when the run ends.
+- A round: **power-up time** and a short ready (rounds 1, 4, 7... since 16 Dec 2026, below), **ready** (4 s, first round only), **run** (the teacher picks 5 to 10 s on the card, default 7), **crack** (2.2 s), **show** (3.8 s). Glowing tiles are chosen on the server when the round is made; positions are read when the run ends.
 - Glow share rises from 30% to at most 60%, always keeping at least max(20% of tiles, players / 2 + 4) solid. Cracked tiles stay lava for 2 rounds (`COOL_ROUNDS`), then come back.
 - Patterns by round: 1 patches, 3 rows, 4 checker, 5 ring, 6 cross, 8 islands, 10 wave; later rounds mix.
 - Mechanics by round: 2 power-ups, 3 bubbles (slow), 5 crust (slide), 7 rolling fireball (knocks you flying), 9 late tiles (more tiles glow 3 s before the end). Each map renames them (`LAVA_WORDS`).
 - Lava is a wall while you run (you can't walk onto it) unless you have Fire boots.
 - Score: +1 a round you stay up (+2 with Double star). Most rounds up wins; ties share the podium.
 - The raft: fall in and you sit on it. A friend can rescue you (2 bricks, or a Rescue rope), or answer 5 questions right on the raft to climb back at the start of the next round.
-- Bricks: one right answer = one brick, at most 3. Build: tap a lava tile within reach (0.24). Questions come every 1.5 s at most.
-- Power-ups (grab by running over, switched on by a right answer): Fire boots (lava can't hurt you this round), Ice blast (cools glowing tiles near you), Speed boost (1.6× for 3 rounds), Double star, Rescue rope (frees a friend for free).
+- Bricks: one right answer = one brick, at most 3. Build: tap a lava tile within reach (0.24). Since 16 Dec 2026 right answers earn bricks only in power-up time before rounds (below); games made before asked during the run, every 1.5 s at most.
+- Power-ups (grab by running over; switched on by a tap on a big button since 16 Dec 2026, before that by a right answer): Fire boots (lava can't hurt you this round), Ice blast (cools glowing tiles near you), Speed boost (1.6× for 3 rounds), Double star, Rescue rope (frees a friend for free).
 - Rewards: podium +2 points, achievements Lava Survivor (25 rounds), Lava Champion (1 win), Bridge Builder (20 tiles rebuilt), Lava Lifeguard (5 rescues). Counts go through `PupilReward.extra` (`lava_rounds`, `lava_wins`, `lava_built`, `lava_rescues`).
+
+## Bricks earned before rounds (16 Dec 2026 NZ)
+
+James: "kids have no time to answer maths questions during the moving games" (same change as Ghost Tag, docs/GHOST-PLAN.md).
+Rounds are short (about 14 s), so power-up time is not before every round. It comes before **round 1 and then every 3rd
+round (1, 4, 7, ...)**, `hasPowerUpTime(n)`. The teacher picks 15, 20 or 30 s on the card (20 recommended,
+`lavaAskSeconds(body.ask)`, `game.askMs`):
+
+- The round has `readyAt` and `askTo`; the run starts at `startAt = askTo + RUN_READY_MS` (3.5 s, a look at the floor), and
+  `runEnd`, `crackEnd`, `showEnd` shift by that. Rounds 2, 3, 5, 6... have none and start as before.
+- In power-up time a pupil's device shows only questions (no floor, no joystick); the next one comes by itself. Each
+  right answer earns one brick (any ladder level earns the same), until they hold `MAX_BRICKS` (3); bricks left over
+  carry on to the next round as before. Wrong answers cost nothing. An answer to a question asked in time still counts until the run
+  starts (`lavaQuestionFor(..., late)`). The device shows the brick slots filling.
+- The big screen shows a dark "Power-up time!" countdown panel and Bella's `lavaEarn*` lines. It never shows who earned
+  what: an earned brick has no event. The floor is quiet meanwhile (no glow, power-ups or fireball until `askTo`).
+- During the run and between runs there are no questions for pupils on the floor. Bricks are used by tapping: a lava tile
+  within reach builds, 2 bricks rescue a friend. A power-up that was run over is switched on with a tap on a big button
+  (`play` with `use: true`, `lavaUse`, from `startAt`), not a right answer.
+- Pupils on the raft keep their way back: questions on the raft, also in the run (they are out of play, so they have time).
+- A session that runs out of time before the run begins stops that round (`stopped`) and awards nothing for it.
+- Pretend pupils answer in power-up time (about one question every 2 to 5 s), then build, rescue and tap power-ups.
+- Games made before (no `askMs`) keep asking during the run.
 
 ## Wide map (27 Nov 2026 NZ)
 
@@ -50,7 +73,7 @@ Volcano Island, Dragon's Lair, Lava Forge, Lava Planet (the teacher picks, or a 
 | File | What |
 |---|---|
 | `shared/classlive/lava.ts` | rules, rounds, moving, cracking, bricks, power-ups (pure) |
-| `shared/classlive/lavaServer.ts` | server steps (grab, build, rescue, ask, answer) and the views |
+| `shared/classlive/lavaServer.ts` | server steps (grab, build, rescue, use, ask, answer) and the views |
 | `shared/classlive/lavaPretend.ts` | pretend pupils for the preview page |
 | `shared/classlive/lava.test.ts` | 1 test (rules + a pretend class of 20) |
 | `src/games/classlive/LavaBoard.tsx`, `LavaScene.tsx`, `LavaPad.tsx`, `lava.css`, `lavaVoice.ts` | floor, big screen, pupil pad, look, Bella's lines |

@@ -6,6 +6,9 @@ import type { LavaMap, Pattern } from '../../../shared/classlive/lava';
 
 export const LAVA_LINES = {
   startLava: ['Here we go! The floor is lava! Watch for the glowing tiles!', 'Floor is Lava is on! Stay off the glowing tiles!', 'Off we go! When a tile glows, get off it!'],
+  lavaEarnFirst: ['Power-up time! Answer questions on your device. Every right answer earns a brick.', 'First, bricks! Answer on your device to earn up to three.'],
+  lavaEarn: ['Power-up time! Answer to earn bricks.', 'Earn your bricks before the floor glows!', 'Quick, answer to earn bricks!'],
+  lavaEarnHurry: ['Ten seconds to earn bricks!', 'Nearly time to run! Finish this question.'],
   lavaRun: ['Find a safe tile!', 'Off the glowing tiles, quick!', 'Move, move! Find solid rock!'],
   lavaHurry: ['Three seconds! Get off the glow!', 'Hurry! The floor is about to crack!', 'Quick, the tiles are going to break!'],
   lavaCrack: ['Crack! There goes the floor!', 'Rumble, crack, splash!', 'Down they go into the lava!'],
@@ -23,7 +26,7 @@ export const LAVA_LINES = {
   pattern_cross: ['A giant cross is glowing! Get out of the middle lines!'],
   pattern_islands: ['Islands! Only a few small islands will stay up!'],
   pattern_wave: ['A wave of glow is sweeping across! Get out of its way!'],
-  lava_items: ['Power-ups have appeared! Grab one, then answer a question to switch it on.'],
+  lava_items: ['Power-ups have appeared! Run over one, then tap the big button to switch it on.'],
   lava_bubbles: ['Bubbles! They slow you down, so go round them.'],
   lava_crust: ['Slippery patches! You slide when you step on them.'],
   lava_fireball: ['A rolling fireball! It will knock you flying, maybe into the lava!'],
@@ -36,8 +39,9 @@ export const LAVA_HOWTO = [
   'Run round the floor with the joystick, or the arrow keys.',
   'When tiles glow, get off them! When the countdown ends, they crack and sink into the lava.',
   'Fall in, and you go on the lava raft. Wait for a friend to rescue you, or answer five questions to climb back.',
-  'Answer questions to earn bricks. Use a brick to build a bridge over the lava, or two bricks to rescue a friend.',
-  'Grab power-ups, then answer a question to switch them on. Stay up the most rounds to win!',
+  'Before some rounds, answer questions on your device. Every right answer earns a brick, up to three.',
+  'During the run, tap a lava tile to build a bridge with a brick, or use two bricks to rescue a friend.',
+  'Run over a power-up to pick it up, then tap the big button to switch it on. Stay up the most rounds to win!',
 ];
 
 /** Each map's own welcome (for How to play). */
