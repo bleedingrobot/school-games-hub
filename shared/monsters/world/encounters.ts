@@ -41,7 +41,8 @@ export const wildSpecies = (entry: string, level: number) => (isFamily(entry) ? 
 export function wildWeight(entry: string, today?: Today): number {
   const species = speciesOf(wildSpecies(entry, 1));
   let w = ENCOUNTERS.rarityWeight[species.rarity];
-  if (today && WEATHER.brings[today.weather] === species.type) w *= WEATHER.boost;
+  if (today && WEATHER.brings[today.weather].includes(species.type)) w *= WEATHER.boost;
+  if (today && species.rarity !== 'common') w *= WEATHER.rares[today.weather] ?? 1;
   if (today?.spotted === species.family) w *= WEATHER.spottedBoost;
   return w;
 }

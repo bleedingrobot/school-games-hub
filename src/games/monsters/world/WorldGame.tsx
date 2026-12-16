@@ -15,7 +15,7 @@ import { RAW_MAPS, WORLD_MAPS } from '../../../../shared/monsters/maps';
 import type { TiledMap } from '../../../../shared/monsters/world/mapLoader';
 import type { Dir, GameMap, Thing, WorldState } from '../../../../shared/monsters/world/types';
 import { arrivalOf } from '../RareArrival';
-import { badgeName, finishBattle, launchTo, giantBattle, meet, placeAt, trainerBattle, wildBattle, type InteractOutcome, type Maps, type WorldOptions } from '../../../../shared/monsters/world/world';
+import { badgeName, cometBattle, finishBattle, launchTo, giantBattle, meet, placeAt, trainerBattle, wildBattle, type InteractOutcome, type Maps, type WorldOptions } from '../../../../shared/monsters/world/world';
 import type { Giant } from '../../../../shared/monsters/quests/giants';
 import { coldEggs, coldWords, eggWarmth } from '../../../../shared/monsters/quests/eggs';
 import { nextStep } from '../../../../shared/monsters/quests/nextStep';
@@ -79,7 +79,7 @@ interface TalkState {
   after?: () => void;
 }
 
-type Scene2 = { kind: 'walk' } | { kind: 'flash'; setup: BattleSetup; trainer?: Thing; giant?: Giant } | { kind: 'battle'; setup: BattleSetup; trainer?: Thing; giant?: Giant; key: number };
+type Scene2 = { kind: 'walk' } | { kind: 'flash'; setup: BattleSetup; trainer?: Thing; giant?: Giant; comet?: string } | { kind: 'battle'; setup: BattleSetup; trainer?: Thing; giant?: Giant; comet?: string; key: number };
 
 const KEYS: Record<string, Dir> = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
@@ -127,7 +127,7 @@ export function WorldGame({
 
   const ctrl = useRef<WalkController | null>(null);
 
-  const startBattle = useCallback((setup: BattleSetup, trainer?: Thing, giant?: Giant) => {
+  const startBattle = useCallback((setup: BattleSetup, trainer?: Thing, giant?: Giant, comet?: string) => {
     const ts = live.current.timeScale;
     cue('flash');
     // You have now met these monsters: they go in the monster book even if you run away.
@@ -141,10 +141,10 @@ export function WorldGame({
       window.matchMedia?.('(max-width: 900px)').matches ? scene.small : scene.wide,
       trainer && personPic(trainer.name),
     );
-    const go = () => setScene({ kind: 'battle', setup, trainer, giant, key: ++battleKey.current });
+    const go = () => setScene({ kind: 'battle', setup, trainer, giant, comet, key: ++battleKey.current });
     if (ts === 0) go();
     else {
-      setScene({ kind: 'flash', setup, trainer, giant });
+      setScene({ kind: 'flash', setup, trainer, giant, comet });
       window.setTimeout(go, 520 * ts);
     }
   }, [cue]);
@@ -176,6 +176,8 @@ export function WorldGame({
             ? () => startBattle(trainerBattle(ctrl.current!.state, opts, out.challenge!), out.challenge)
             : out.giant
               ? () => startBattle(giantBattle(ctrl.current!.state, opts, out.giant!), undefined, out.giant)
+              : out.comet
+              ? () => startBattle(cometBattle(ctrl.current!.state, opts, out.comet!), undefined, undefined, out.comet)
               : out.open
               ? () => setMenu({ page: out.open!, from: 'object', puzzle: out.puzzle })
               : out.launch
@@ -409,8 +411,9 @@ export function WorldGame({
   const settle = (result: BattleResult) => {
     const trainer = scene.kind === 'battle' ? scene.trainer : undefined;
     const giant = scene.kind === 'battle' ? scene.giant : undefined;
+    const comet = scene.kind === 'battle' ? scene.comet : undefined;
     const foes = scene.kind === 'battle' ? scene.setup.foes : [];
-    return finishBattle(ctrl.current!.state, { ...result, foes: foes.map((f) => f.species), ...(result.outcome === 'caught' ? { caught: foes[0] } : {}), ...(giant ? { giant } : {}) }, trainer, opts);
+    return finishBattle(ctrl.current!.state, { ...result, foes: foes.map((f) => f.species), ...(result.outcome === 'caught' ? { caught: foes[0] } : {}), ...(giant ? { giant } : {}), ...(comet ? { comet } : {}) }, trainer, opts);
   };
   /** The prize lines for the Victory page: a trainer's items, a badge, then bits and quest news. */
   const prizeFor = (result: BattleResult): string[] => {
@@ -428,10 +431,11 @@ export function WorldGame({
     const c = ctrl.current!;
     const trainer = scene.kind === 'battle' ? scene.trainer : undefined;
     const giant = scene.kind === 'battle' ? scene.giant : undefined;
+    const comet = scene.kind === 'battle' ? scene.comet : undefined;
     if (scene.kind === 'battle') {
       live.current.onBattle?.(
         {
-          id: crypto.randomUUID(), map: c.state.map, ...(trainer ? { trainer: trainer.id } : {}), ...(giant ? { giant: giant.id } : {}),
+          id: crypto.randomUUID(), map: c.state.map, ...(trainer ? { trainer: trainer.id } : {}), ...(giant ? { giant: giant.id } : {}), ...(comet ? { comet } : {}),
           setup: structuredClone(scene.setup), steps: result.steps, outcome: result.outcome,
         },
         trainer,

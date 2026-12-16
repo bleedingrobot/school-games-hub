@@ -14,6 +14,7 @@ import { afterGiant, canWake, giantById, GIANTS, isAwake, wakeItemWhere, type Gi
 import { podFlag, podsFound, puzzleById } from '../quests/puzzles';
 import { bringToBoard, canStart, jobsFor, questById, QUESTS, record, stepHint, talkTo, type Given, type Job } from '../quests/quests';
 import { emptyQuestSave, type EggKind, type ProgressEvent, type QuestSave } from '../quests/types';
+import { cometToday } from './comet';
 import { spottedToday, WEATHER, WEATHER_LABEL, weatherFor, type Today } from './weather';
 import { AREAS } from './areas';
 import { isWorldDone, WORLD_DONE_KEY } from './planet';
@@ -156,8 +157,9 @@ export function giantTalk(state: WorldState, thing: Thing): QuestTalk {
 
 /** Today in one area: its weather, and the spotted family if it is here today. */
 export function todayIn(map: GameMap, day?: string): Today | undefined {
-  // Planet Numora has its own space weather (alien world plan AW.7); none yet.
-  if (!day || map.area < 1 || map.area >= 7) return undefined;
+  // Towns have no weather; Planet Numora's regions (8-13) have space weather (alien world plan AW.7).
+  if (!day || map.area < 1 || map.area === 7) return undefined;
+  if (map.area >= 8) return { weather: weatherFor(day, map.area) };
   const spotted = spottedToday(day);
   return { weather: weatherFor(day, map.area), ...(spotted.area === map.area ? { spotted: spotted.family } : {}) };
 }
@@ -327,9 +329,16 @@ export function areaHints(state: WorldState, map: GameMap, maps: Readonly<Record
   const closed = map.things.filter((t) => t.kind === 'chest' && !state.chests.includes(t.id)).length;
   hints.push(closed ? `There ${closed === 1 ? 'is 1 chest' : `are ${closed} chests`} still to find here.` : 'You have opened every chest here.');
   if (map.wild.some((f) => (RARE_FAMILIES[f] && !RARE_FAMILIES[f].giant) || (ALIEN_RARE_FAMILIES[f] && !ALIEN_RARE_FAMILIES[f].giant))) hints.push('Rare monsters live here. Keep exploring the long grass!');
+  if (map.area >= 8 && opts.day) {
+    const c = cometToday(opts.day);
+    hints.push(c.map === map.id ? 'Today’s comet has landed here! Find the comet crater.' : `Today’s comet landed in ${c.place}.`);
+  }
   const today = todayIn(map, opts.day);
   if (today) {
-    hints.push(`Today: ${WEATHER_LABEL[today.weather].toLowerCase()}, so ${TYPE_LABEL[WEATHER.brings[today.weather]]} monsters are out more.`);
+    const brings = WEATHER.brings[today.weather].map((t) => TYPE_LABEL[t]).join(' and ');
+    const rares = WEATHER.rares[today.weather] ? 'rare monsters' : '';
+    const more = [brings && `${brings} monsters`, rares].filter(Boolean).join(' and ');
+    hints.push(`Today: ${WEATHER_LABEL[today.weather].toLowerCase()}${more ? `, so ${more} are out more` : ', so nothing special is about'}.`);
     if (today.spotted) hints.push(`${speciesOf(formAt(today.spotted, 1)).name} has been spotted here today!`);
   }
   const pages: string[] = [];

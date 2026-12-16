@@ -43,6 +43,7 @@ import type { GameMap, Thing, WorldState } from '../world/types';
 import { newWorld, refreshBook } from '../world/world';
 import { keysOf } from '../world/questWorld';
 import { GIANTS, giantById, giantFoe } from '../quests/giants';
+import { cometFoe, cometToday } from '../world/comet';
 import { nzDay } from '../world/battleCap';
 import { checkQuest, CRAFTED_ITEMS, questShape } from './checkQuest';
 import { markQuestion, packOfReport, quickMsOfReport, type QuestionReport } from './verify';
@@ -68,6 +69,8 @@ export interface BattleReport {
   trainer?: string;
   /** The sleeping giant's id, for a giant battle (it doesn't count towards the day's battles). */
   giant?: string;
+  /** The NZ day of the comet visitor, for a comet battle (alien world AW.7; it doesn't count towards the day's battles either). */
+  comet?: string;
   setup: BattleSetup;
   steps: BattleStep[];
   outcome: BattleOutcome;
@@ -282,7 +285,7 @@ interface ReplayedBattle {
 }
 
 /** Plays one reported battle with the rules, checking each question and each random number. Returns a problem code or the result. */
-function replay(report: unknown, pool: string[], allowance: Bag, hatched: string[], landed: boolean): ReplayedBattle | string {
+function replay(report: unknown, pool: string[], allowance: Bag, hatched: string[], landed: boolean, days: readonly string[]): ReplayedBattle | string {
   if (!isObject(report) || typeof report.id !== 'string' || !UUID.test(report.id)) return 'battle';
   const r = report as unknown as BattleReport;
   const map = typeof r.map === 'string' ? MAPS[r.map] : undefined;
@@ -291,7 +294,12 @@ function replay(report: unknown, pool: string[], allowance: Bag, hatched: string
   const setup = r.setup;
 
   // Where the battle was: the foes must be the ones this map can give.
-  if (setup.kind === 'wild' && r.giant !== undefined) {
+  if (setup.kind === 'wild' && r.comet !== undefined) {
+    // The comet visitor: on the day the save was made (or today), at that day's comet crater, exactly as cometFoe makes it.
+    if (typeof r.comet !== 'string' || !days.includes(r.comet) || r.giant !== undefined || r.trainer !== undefined) return 'battle-setup';
+    if (map.id !== cometToday(r.comet).map || setup.area !== map.area || setup.far !== true) return 'battle-setup';
+    if (!Array.isArray(setup.foes) || JSON.stringify(setup.foes) !== JSON.stringify([cometFoe(r.comet)])) return 'battle-foe';
+  } else if (setup.kind === 'wild' && r.giant !== undefined) {
     // A sleeping giant: on its own map, exactly as giantFoe makes it.
     const giant = typeof r.giant === 'string' ? giantById(r.giant) : undefined;
     if (!giant || r.trainer !== undefined || map.id !== giant.map || setup.area !== Math.max(map.area, 1) || setup.far !== true) return 'battle-setup';
@@ -367,7 +375,7 @@ function replay(report: unknown, pool: string[], allowance: Bag, hatched: string
     if (used !== draws.length) return 'battle-random';
   }
   if (!['won', 'lost', 'ran', 'caught'].includes(state.phase) || state.phase !== r.outcome) return 'battle-outcome';
-  return { report: r, final: state, answers, wild: setup.kind === 'wild' && r.giant === undefined };
+  return { report: r, final: state, answers, wild: setup.kind === 'wild' && r.giant === undefined && r.comet === undefined };
 }
 
 /**
@@ -449,7 +457,7 @@ export function checkSave(prev: Stored | null, raw: unknown, nowMs: number, play
   const questBattles = item.battles.map((b) => {
     const r = (isObject(b) ? b : {}) as Partial<BattleReport>;
     const foes = Array.isArray(r.setup?.foes) ? r.setup.foes.map((f) => (isObject(f) && typeof f.species === 'string' && speciesKnown(f.species) ? f.species : '')).filter(Boolean) : [];
-    return { outcome: String(r.outcome), foes, trainer: typeof r.trainer === 'string' ? r.trainer : undefined, giant: typeof r.giant === 'string' ? r.giant : undefined };
+    return { outcome: String(r.outcome), foes, trainer: typeof r.trainer === 'string' ? r.trainer : undefined, giant: typeof r.giant === 'string' ? r.giant : undefined, comet: typeof r.comet === 'string' ? r.comet : undefined };
   });
   const quest = checkQuest(was, w, questBattles, { player, today, saveDay: nzDay(item.at), playDaysBefore, playDays });
   if (typeof quest === 'string') return fail(quest);
@@ -473,7 +481,7 @@ export function checkSave(prev: Stored | null, raw: unknown, nowMs: number, play
   let wildBattles = 0;
   const seenIds = new Set<string>();
   for (const raw of item.battles) {
-    const out = replay(raw, pool, battleAllowance(), hatched, !!w.quest?.flags.includes(LANDED_FLAG));
+    const out = replay(raw, pool, battleAllowance(), hatched, !!w.quest?.flags.includes(LANDED_FLAG), [today, nzDay(item.at)]);
     if (typeof out === 'string') return fail(out);
     if (seenIds.has(out.report.id)) return fail('battle');
     seenIds.add(out.report.id);
@@ -484,7 +492,7 @@ export function checkSave(prev: Stored | null, raw: unknown, nowMs: number, play
     }
     pool = poolOf(out.final.team, out.final.box);
     if (out.wild) wildBattles += 1;
-    if (out.report.outcome === 'won' && out.report.giant === undefined) {
+    if (out.report.outcome === 'won' && out.report.giant === undefined && out.report.comet === undefined) {
       if (out.wild) summary.wildWins += 1;
       else {
         summary.trainerWins += 1;
