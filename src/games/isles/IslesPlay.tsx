@@ -36,6 +36,9 @@ import { Say, cheerLine, nextTurnLine, useIslesVoice } from './voice';
 import { actionText, collectLines, goalWords, n, plural, postLine, reportLines } from './words';
 import { useOpenFromHub } from '../../multiplayer/useAskFromHub';
 import { useIslesKeys } from './keys';
+import { Voyage } from './Voyage';
+import { themeOf } from '../../../shared/isles/engine';
+import { THEME, type ThemeId } from '../../../shared/isles/themes';
 import './isles.css';
 
 type Screen =
@@ -50,9 +53,10 @@ type Screen =
   | { kind: 'visit'; who: string }
   | { kind: 'hall' }
   | { kind: 'name' }
+  | { kind: 'islands' }
   | { kind: 'howto'; back: Screen };
 
-const HEADINGS: Record<Exclude<Screen['kind'], 'race' | 'keeper' | 'sky' | 'visit' | 'hall' | 'name'>, string> = {
+const HEADINGS: Record<Exclude<Screen['kind'], 'race' | 'keeper' | 'sky' | 'visit' | 'hall' | 'name' | 'islands'>, string> = {
   loading: 'Sky Isles',
   problem: 'Sky Isles',
   home: 'My island',
@@ -142,6 +146,8 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
   /** Coins from a quest's Game Coins pouch, opened as the island loaded. */
   const [pouch, setPouch] = useState(0);
   const [busy, setBusy] = useState(false);
+  /** "Not yet" to a new island: the offer waits on the My islands button until Sky Isles is opened again. */
+  const [notYet, setNotYet] = useState(false);
   const voice = useIslesVoice();
   const [problem, setProblem] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -296,6 +302,20 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
     }
   };
 
+  /** Sails to another island (never uses a turn): the server sends the island the pupil is on now. */
+  const sailTo = async (to: ThemeId) => {
+    setBusy(true);
+    try {
+      const reply = (await backend.send({ action: 'sail', to })) as unknown as IslandView;
+      setView((v) => (v ? { ...v, ...reply, report: undefined, post: undefined, pouch: undefined } : v));
+      setScreen({ kind: 'home' });
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   /** The guide is finished or skipped: the server remembers, so it doesn't come back on another Chromebook. */
   const finishGuide = () => {
     void backend.send({ action: 'guideDone' }).catch(() => undefined);
@@ -372,6 +392,25 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
     return (
       <div className="si">
         <NamePicker current={view.name} busy={busy} onChoose={(name) => void saveName(name)} onBack={() => setScreen({ kind: 'home' })} />
+        {problem && <p className="si-problem" role="alert">{problem}</p>}
+      </div>
+    );
+  }
+
+  if (screen.kind === 'islands') {
+    return (
+      <div className="si">
+        <Voyage
+          here={themeOf(view.island)}
+          reached={view.reached ?? ['sky']}
+          picks={view.picks ?? 0}
+          busy={busy}
+          onSail={(to) => void sailTo(to)}
+          onBack={() => {
+            setNotYet(true);
+            setScreen({ kind: 'home' });
+          }}
+        />
         {problem && <p className="si-problem" role="alert">{problem}</p>}
       </div>
     );
@@ -620,10 +659,24 @@ function IslesScreens({ backend = liveIsles }: { backend?: IslesBackend; level?:
                           Sky Race
                         </button>
                       )}
+                      {((view.reached?.length ?? 1) > 1 || (view.picks ?? 0) > 0) && (
+                        <button type="button" className="button button--light" onClick={() => setScreen({ kind: 'islands' })}>My islands</button>
+                      )}
                       <button type="button" className="button button--light" data-key="sky" aria-keyshortcuts="C" onClick={() => setScreen({ kind: 'sky' })}>Class sky</button>
                       <button type="button" className="button button--light" data-key="howto" aria-keyshortcuts="H" onClick={() => setScreen({ kind: 'howto', back: { kind: 'home' } })}>How to play</button>
                     </div>
                     {problem && <p className="si-problem" role="alert">{problem}</p>}
+                  </section>
+                )}
+
+                {screen.kind === 'home' && !cheer && !notYet && (view.picks ?? 0) > 0 && (
+                  <section className="si-panel si-cheer si-newisle" aria-label="A new island">
+                    <h3>🌊 A new island has drifted into view!</h3>
+                    <p>{THEME[themeOf(island)].done} You can pick a new island to build next. This island stays just as it is, and you can sail back any time.</p>
+                    <div className="si-row">
+                      <button type="button" className="button button--primary" onClick={() => setScreen({ kind: 'islands' })}>Choose an island</button>
+                      <button type="button" className="button button--light" onClick={() => setNotYet(true)}>Not yet</button>
+                    </div>
                   </section>
                 )}
 

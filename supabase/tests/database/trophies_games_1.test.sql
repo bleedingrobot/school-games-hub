@@ -58,8 +58,10 @@ select is(pg_temp.wins('0a', 'isles-lighthouse'), 1, '... once an island');
 select public.isles_season(array[pg_temp.id('0a'), pg_temp.id('0b')]);
 select is(pg_temp.seasons('0a', 'isles-keeper'), '1', 'a class top-three island at New Season gives the Keeper''s Medal for that island');
 select is(pg_temp.seasons('0b', 'isles-keeper'), '1', '... to every island in the top three');
-update public.isles_islands set island = '{"lighthouse": 4, "turn": 1, "spots": []}' where player = pg_temp.id('0a');
-select is(pg_temp.seasons('0a', 'isles-lighthouse'), '1,2', 'the next island''s Lighthouse counts again');
+-- Islands are kept for good now: sailing to a new island starts its landmark at 0.
+update public.isles_islands set island = '{"lighthouse": 0, "turn": 11, "spots": [], "theme": "frost"}' where player = pg_temp.id('0a');
+update public.isles_islands set island = '{"lighthouse": 4, "turn": 12, "spots": [], "theme": "frost"}' where player = pg_temp.id('0a');
+select is(pg_temp.seasons('0a', 'isles-lighthouse'), '1,2', 'the next island''s landmark counts again');
 
 -- ---- Royal Decree ----
 insert into public.decree_reigns (player, look, reign) values (pg_temp.id('0b'), 'ruler-girl-1', '{}');

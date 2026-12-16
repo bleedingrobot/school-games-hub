@@ -178,6 +178,13 @@ export function memoryServices(options: MemoryOptions = {}): IslesServices & { d
       saved();
       return true;
     },
+    async sail(player, expectedVersion, island, day, unlocked) {
+      const mine = data.islands[player];
+      if (!mine?.island || mine.version !== expectedVersion) return false;
+      Object.assign(mine, { island: copy(island), day, version: mine.version + 1, unlocked: [...unlocked] });
+      saved();
+      return true;
+    },
     async guideDone(player) {
       const mine = data.islands[player];
       if (mine) mine.guideDone = true;

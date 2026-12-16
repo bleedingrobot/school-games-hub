@@ -7,10 +7,11 @@
  */
 import { useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { DECORATION_PLACES, GRAND_ISLE, type PlotOrEmpty } from '../../../shared/isles/config';
-import { decoration, hasGarden, type Island } from '../../../shared/isles/engine';
+import { decoration, hasGarden, themeOf, type Island } from '../../../shared/isles/engine';
+import { THEME, type ThemeId } from '../../../shared/isles/themes';
 import {
   BASE_ASPECT, DECOR_PLACES, GARDEN_ASPECT, GARDEN_SPOTS, SPOTS, backgroundArt, baseArt, baseFor, buildingArt, decorArt, gardenArt,
-  coinArt, keeperArt, lighthouseArt, walkerArt,
+  coinArt, keeperArt, lighthouseArt, themeLook, walkerArt,
 } from './art';
 import { LookoutPicture } from './lookout';
 import { DECOR_EMOJI, KIND_NAME } from './words';
@@ -66,7 +67,12 @@ const NEW_LAND_SPARKS = [
 /** How far in front of a clearing walkers stroll (in % of the base's height). */
 const WALK_AHEAD = 7;
 
-export const spotName = (kind: PlotOrEmpty, level: number) => (kind === 'empty' ? 'Empty spot' : `${KIND_NAME[kind]}, level ${level}`);
+/** "Farm, level 2"; on another island with its own name too: "Farm (Snow greenhouse), level 2". */
+export const spotName = (kind: PlotOrEmpty, level: number, theme: ThemeId = 'sky') => {
+  if (kind === 'empty') return 'Empty spot';
+  const own = THEME[theme].buildings[kind];
+  return `${KIND_NAME[kind]}${own !== KIND_NAME[kind] ? ` (${own})` : ''}, level ${level}`;
+};
 
 /** How many little islanders stroll about: more islanders, more walkers, up to 8. */
 export const walkerCount = (islanders: number) => Math.min(8, Math.max(1, Math.floor(islanders / 15)));
@@ -146,7 +152,12 @@ export function IslandPicture({
 }) {
   const base = baseFor(island.spots.length);
   const places = SPOTS[base];
-  const bg = backgroundArt('island');
+  // Which island this is (Sky Isle, Frost Isle ...): its own pictures, or Sky Isle's with its stand-in look.
+  const theme = themeOf(island);
+  const standIn = themeLook(theme);
+  const tint = standIn.filter ? ({ filter: standIn.filter } as CSSProperties) : {};
+  const landmark = THEME[theme].landmark;
+  const bg = backgroundArt('island', theme);
   const shown = island.spots.slice(0, places.length);
   const extra = island.spots.length - shown.length;
   const keeperSrc = keeper ? keeperArt(keeper, true) : undefined;
@@ -170,7 +181,7 @@ export function IslandPicture({
   const front = (p: [number, number]) => ({ y: p[1] + WALK_AHEAD, z: Math.round(p[1] + WALK_AHEAD) + 10 });
 
   const decorPicture = (d: (typeof decor)[number]) => {
-    const name = decoration(d.id)?.name ?? 'Decoration';
+    const name = THEME[theme].decorations[d.id] ?? decoration(d.id)?.name ?? 'Decoration';
     if (d.id === 'balloon' && !d.at.garden) {
       const { x, y } = d.at;
       const to = balloonFloat(x, y);
@@ -186,7 +197,7 @@ export function IslandPicture({
               <path d={`M${x} ${y} Q${sag.x} ${sag.y} ${to.x} ${to.y - 0.5}`} vectorEffect="non-scaling-stroke" />
             </svg>
             <span className="si-balloon__pic" style={{ left: `${to.x}%`, top: `${to.y}%` }}>
-              <Art src={decorArt(d.id)} fallback={<span className="si-decor__drawn" aria-hidden="true">{DECOR_EMOJI[d.id]}</span>} />
+              <Art src={decorArt(d.id, theme)} fallback={<span className="si-decor__drawn" aria-hidden="true">{DECOR_EMOJI[d.id]}</span>} />
             </span>
           </span>
         </span>
@@ -197,7 +208,7 @@ export function IslandPicture({
         {/* A decoration makes its corner of the island glow and twinkle (James: "a much bigger effect on the island"). */}
         <span className="si-decor__halo" aria-hidden="true" />
         <span className="si-decor__pic" style={{ animationDelay: `${-(d.i % 5) * 0.8}s` }}>
-          <Art src={decorArt(d.id)} fallback={<span className="si-decor__drawn" aria-hidden="true">{DECOR_EMOJI[d.id]}</span>} />
+          <Art src={decorArt(d.id, theme)} fallback={<span className="si-decor__drawn" aria-hidden="true">{DECOR_EMOJI[d.id]}</span>} />
         </span>
         {[0, 1, 2].map((t) => <span key={t} className="si-decor__twinkle" style={{ animationDelay: `${t * 0.9 + (d.i % 4) * 0.35}s` }} aria-hidden="true" />)}
       </span>
@@ -205,16 +216,22 @@ export function IslandPicture({
   };
 
   return (
-    <div className={`si-stage${garden || extra > 0 ? ' si-stage--tall' : ''}`} style={{ '--si-bg': bg.wide ? `url(${bg.wide})` : 'none', '--si-bg-small': bg.small ? `url(${bg.small})` : 'none' } as CSSProperties}>
-      <div className="si-isle" style={{ aspectRatio: String(BASE_ASPECT[base]), '--si-aspect': BASE_ASPECT[base] } as CSSProperties}>
-        <Art src={baseArt(base)} className="si-isle__base" fallback={<div className="si-isle__drawn" aria-hidden="true" />} />
+    <div
+      className={`si-stage si-theme--${theme}${garden || extra > 0 ? ' si-stage--tall' : ''}`}
+      style={{
+        '--si-bg': bg.wide ? `url(${bg.wide})` : standIn.sky ?? 'none',
+        '--si-bg-small': bg.small ? `url(${bg.small})` : standIn.sky ?? 'none',
+      } as CSSProperties}
+    >
+      <div className="si-isle" style={{ aspectRatio: String(BASE_ASPECT[base]), '--si-aspect': BASE_ASPECT[base], ...tint } as CSSProperties}>
+        <Art src={baseArt(base, theme)} className="si-isle__base" fallback={<div className="si-isle__drawn" aria-hidden="true" />} />
         {island.lighthouse > 0 && (
           <Art
-            src={lighthouseArt(island.lighthouse)}
+            src={lighthouseArt(island.lighthouse, theme)}
             className={`si-lighthouse-pic${island.lighthouse >= 4 ? ' si-lighthouse-pic--lit' : ''}`}
-            alt={`Sky Lighthouse, stage ${island.lighthouse} of 4`}
+            alt={`${landmark}, stage ${island.lighthouse} of 4`}
             fallback={(
-              <div className="si-lighthouse" style={{ '--si-stage': island.lighthouse } as CSSProperties} aria-label={`Sky Lighthouse, stage ${island.lighthouse} of 4`} role="img">
+              <div className="si-lighthouse" style={{ '--si-stage': island.lighthouse } as CSSProperties} aria-label={`${landmark}, stage ${island.lighthouse} of 4`} role="img">
                 <span className="si-lighthouse__light" />
               </div>
             )}
@@ -223,12 +240,12 @@ export function IslandPicture({
         {shown.map((spot, i) => {
           const [x, y] = places[i];
           const width = BUILDING_WIDTH[base] * LEVEL_GROWTH[spot.kind === 'empty' ? 0 : spot.level];
-          const name = spotName(spot.kind, spot.level);
+          const name = spotName(spot.kind, spot.level, theme);
           const counting = popOrder.includes(i);
           const style = { left: `${x}%`, top: `${y}%`, width: `${width}%`, zIndex: Math.round(y) + 10, ...(counting ? { '--si-pop-delay': popDelay(i) } : {}) } as CSSProperties;
           const art = (
             <Art
-              src={buildingArt(spot.kind, spot.level)}
+              src={buildingArt(spot.kind, spot.level, theme)}
               fallback={<span className={`si-spot__drawn si-kind--${spot.kind}`} aria-hidden="true">{spot.kind === 'empty' ? '+' : `${KIND_NAME[spot.kind][0]}${spot.level}`}</span>}
             />
           );
@@ -260,7 +277,7 @@ export function IslandPicture({
             } as CSSProperties}
             aria-hidden="true"
           >
-            <Art src={walkerArt(w.i)} fallback={<span className={`si-walker__drawn si-walker__drawn--${w.i % 4}`} />} />
+            <Art src={walkerArt(w.i, theme)} fallback={<span className={`si-walker__drawn si-walker__drawn--${w.i % 4}`} />} />
           </span>
         ))}
         {fresh.map((spot) => {
@@ -303,8 +320,8 @@ export function IslandPicture({
         {keeperSrc && <img className="si-isle__keeper" src={keeperSrc} alt="Your Sky Keeper" />}
       </div>
       {garden && (
-        <div className="si-garden" style={{ aspectRatio: String(GARDEN_ASPECT) }} role="group" aria-label="Your sky garden">
-          <Art src={gardenArt()} className="si-isle__base" fallback={<div className="si-isle__drawn" aria-hidden="true" />} />
+        <div className="si-garden" style={{ aspectRatio: String(GARDEN_ASPECT), ...tint }} role="group" aria-label="Your sky garden">
+          <Art src={gardenArt(theme)} className="si-isle__base" fallback={<div className="si-isle__drawn" aria-hidden="true" />} />
           {decor.filter((d) => d.at.garden).map(decorPicture)}
           {choosing.filter((p) => placeAt(base, p).garden).map((p) => {
             const at = placeAt(base, p);
@@ -314,7 +331,7 @@ export function IslandPicture({
       )}
       {onDrift && island.driftLeft > 0 && (
         <button type="button" className={`si-drift${lit === 'drift' ? ' si-lit' : ''}`} data-pip="drift" onClick={onDrift} aria-label={`A chunk of land is drifting by (${island.driftLeft} in the drift). Tap to anchor it.`}>
-          <Art src={baseArt(0)} fallback={<span className="si-isle__drawn si-drift__drawn" aria-hidden="true" />} />
+          <Art src={baseArt(0, theme)} fallback={<span className="si-isle__drawn si-drift__drawn" aria-hidden="true" />} />
           <span className="si-drift__count">{island.driftLeft}</span>
         </button>
       )}
@@ -324,7 +341,7 @@ export function IslandPicture({
             const i = places.length + j;
             return (
               <button key={i} type="button" className={`si-more__spot${lit === `spot-${i}` ? ' si-lit' : ''}`} data-pip={`spot-${i}`} aria-pressed={selected === i} disabled={!onSpot || (tappable !== undefined && !tappable.includes(i))} onClick={() => onSpot?.(i)}>
-                Spot {i + 1}: {spotName(spot.kind, spot.level)}
+                Spot {i + 1}: {spotName(spot.kind, spot.level, theme)}
               </button>
             );
           })}

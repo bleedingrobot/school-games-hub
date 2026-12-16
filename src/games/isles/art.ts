@@ -6,17 +6,32 @@
  * Vite turns each file into its own URL, and the browser only downloads a picture when a screen shows it.
  */
 import { BASES, KEEPERS, type DecorationId, type PlotOrEmpty } from '../../../shared/isles/config';
+import { THEME, type ThemeId } from '../../../shared/isles/themes';
 
 const FILES = import.meta.glob('./art/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 const file = (name: string): string | undefined => FILES[`./art/${name}.webp`];
+
+/**
+ * An island's own picture (art/<theme>/<name>.webp, docs/plans/isles-expansions/PLAN.md), or Sky Isle's until it's
+ * painted (the island then wears its stand-in look, `themeLook`).
+ */
+const themed = (theme: ThemeId, name: string): string | undefined => (theme === 'sky' ? undefined : file(`${theme}/${name}`)) ?? file(name);
+
+/** Has this island been painted yet? Until it is, Sky Isle's pictures are shown with the island's colour filter. */
+export const isPainted = (theme: ThemeId) => theme === 'sky' || !!file(`${theme}/base-1`);
+
+/** The stand-in look for an island not painted yet: a colour filter on Sky Isle's pictures and a background. */
+export function themeLook(theme: ThemeId): { filter?: string; sky?: string } {
+  return isPainted(theme) ? {} : { filter: THEME[theme].filter, sky: THEME[theme].sky };
+}
 
 /** The island base for this many building spots: Little, Growing, Big, Large or Grand (0 to 4). */
 export function baseFor(spots: number): number {
   const i = BASES.findIndex((most) => spots <= most);
   return i === -1 ? BASES.length - 1 : i;
 }
-export const baseArt = (base: number) => file(`base-${base + 1}`);
+export const baseArt = (base: number, theme: ThemeId = 'sky') => themed(theme, `base-${base + 1}`);
 /** Each base's width over its height, as cut out (so the spots line up before the picture has loaded). */
 export const BASE_ASPECT = [1008 / 720, 1108 / 788, 1143 / 819, 1200 / 756, 1200 / 768];
 
@@ -54,20 +69,20 @@ export const GARDEN_SPOTS: [number, number][] = [
   [79, 17], [66, 8], [35, 38], [70, 41], [50, 30], [88, 35], [8, 28], [22, 45], [93, 28], [47, 6],
 ];
 export const GARDEN_ASPECT = 1175 / 767;
-export const gardenArt = () => file('base-garden');
+export const gardenArt = (theme: ThemeId = 'sky') => themed(theme, 'base-garden');
 
-export const decorArt = (id: DecorationId) => file(`dec-${id}`);
+export const decorArt = (id: DecorationId, theme: ThemeId = 'sky') => themed(theme, `dec-${id}`);
 /** The Century Club's Ladder Lookout (a look only, kept on the device: lookout.tsx). */
 export const lookoutArt = () => file('century-lookout');
 /** The islanders who stroll the paths (six painted walkers, used in turn). */
 export const WALKERS = 6;
-export const walkerArt = (i: number) => file(`walker-${(i % WALKERS) + 1}`);
+export const walkerArt = (i: number, theme: ThemeId = 'sky') => themed(theme, `walker-${(i % WALKERS) + 1}`);
 export const crystalArt = () => file('icon-crystal');
 export const coinArt = () => file('icon-coin');
 /** The three gifts a pupil can leave on a classmate's island (GIFTS). */
 export const giftArt = (id: string) => file(`gift-${id}`);
 
-export const buildingArt = (kind: PlotOrEmpty, level: number) => (kind === 'empty' ? file('bld-empty') : file(`bld-${kind}-${Math.max(1, level)}`));
+export const buildingArt = (kind: PlotOrEmpty, level: number, theme: ThemeId = 'sky') => themed(theme, kind === 'empty' ? 'bld-empty' : `bld-${kind}-${Math.max(1, level)}`);
 
 export type PipPose = 'wave' | 'point' | 'cheer' | 'think';
 export const pipArt = (pose: PipPose) => file(`pip-${pose}`);
@@ -77,21 +92,29 @@ export type BoatColour = 'red' | 'blue' | 'yellow' | 'gulls';
 export const boatArt = (colour: BoatColour) => file(`boat-${colour}`);
 
 export type Background = 'island' | 'sky' | 'race';
-const wideAndSmall = (name: string) => {
-  const wide = file(name);
-  return { wide, small: file(`${name}-800`) ?? wide };
+const wideAndSmall = (name: string, theme: ThemeId = 'sky') => {
+  const wide = theme === 'sky' ? file(name) : file(`${theme}/${name}`);
+  return { wide, small: (theme === 'sky' ? file(`${name}-800`) : file(`${theme}/${name}-800`)) ?? wide };
 };
-/** A background: the full-size one and a smaller copy for phones (either may be missing). */
-export const backgroundArt = (id: Background): { wide?: string; small?: string } => wideAndSmall(`bg-${id}`);
+/** A background: the full-size one and a smaller copy for phones (either may be missing: an island not painted yet
+ * shows its stand-in sky colours instead). */
+export const backgroundArt = (id: Background, theme: ThemeId = 'sky'): { wide?: string; small?: string } => wideAndSmall(`bg-${id}`, theme);
 
 /** The weather card on the turn report (WEATHER), full-size and small. */
 export const weatherArt = (id: string) => wideAndSmall(`weather-${id}`);
 /** The resting island at night, the season's end, and the Hall of the Skies. */
-export type Scene = 'night' | 'season' | 'hall';
-export const sceneArt = (id: Scene) => wideAndSmall(`scene-${id}`);
+export type Scene = 'night' | 'season' | 'hall' | 'landmark';
+export const sceneArt = (id: Scene, theme: ThemeId = 'sky') => {
+  const own = theme === 'sky' ? null : wideAndSmall(`scene-${id}`, theme);
+  return own?.wide ? own : wideAndSmall(`scene-${id === 'landmark' ? 'season' : id}`);
+};
 
 /** The Sky Lighthouse at stage 1 to 4 (LIGHTHOUSE), on the Grand Isle. */
-export const lighthouseArt = (stage: number) => file(`lighthouse-${Math.min(4, Math.max(1, stage))}`);
+export const lighthouseArt = (stage: number, theme: ThemeId = 'sky') => {
+  const n = Math.min(4, Math.max(1, stage));
+  // Each island's own landmark (Aurora Beacon, Great Sandcastle ...); none until it's painted (the drawn one shows).
+  return theme === 'sky' ? file(`lighthouse-${n}`) : file(`${theme}/landmark-${n}`);
+};
 
 /** A Sky Keeper portrait (320 px), or its 96 px copy for small places. */
 export const keeperArt = (id: string, small = false) => (KEEPERS.includes(id) ? file(`keepers/${id}${small ? '-96' : ''}`) : undefined);

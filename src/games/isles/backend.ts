@@ -8,6 +8,7 @@ import type { GiftId } from '../../../shared/isles/config';
 import type { IslandLook, NewsItem, ShownQuestion } from '../../../shared/isles/server';
 
 export type { NewsItem };
+import type { ThemeId } from '../../../shared/isles/themes';
 
 export interface IslesBackend {
   /** The preview: saved in this browser only, no points. */
@@ -62,6 +63,9 @@ export interface IslandView {
   post?: PostShown[];
   /** A quest's Game Coins pouch opened by this load (already in the island's coins). */
   pouch?: { amount: number };
+  /** The islands the pupil can sail to (Sky Isle first), and new islands they may pick now (a finished landmark). */
+  reached?: ThemeId[];
+  picks?: number;
 }
 
 /** A gift, or a classmate's race against this island, as opened from the post. */

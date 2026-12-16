@@ -15,6 +15,7 @@ import {
   TURNS_PER_DAY, WEATHER, WEATHER_CHANCE, WORKSHOP_CRYSTALS,
   type DecorationId, type PlotKind, type PlotOrEmpty, type Weather,
 } from './config';
+import { THEMES, type ThemeId } from './themes';
 
 /** One building spot. An empty spot is level 0; a building is level 1 to MAX_LEVEL. */
 export interface Spot {
@@ -59,6 +60,21 @@ export interface Island {
   racedTurn: number;
   /** Races won this season. */
   racesWon: number;
+  /** Which island the pupil is on now (missing: Sky Isle). The fields above from `spots` to `lighthouse` are this
+   * island's; turns, drift and races are the pupil's, whichever island they're on. */
+  theme?: ThemeId;
+  /** The pupil's other islands this season, kept exactly as they were left (docs/plans/isles-expansions/PLAN.md). */
+  away?: Partial<Record<ThemeId, Land>>;
+}
+
+/** One island's own things: what stays behind when the pupil sails to another island. */
+export interface Land {
+  spots: Spot[];
+  coins: number;
+  crystals: number;
+  islanders: number;
+  decorations: Decoration[];
+  lighthouse: number;
 }
 
 /** What a turn collected, for the browser's sum line: coins from each kind of building, the fair wind's extra coins
@@ -202,6 +218,63 @@ export function newIsland(): Island {
     racedTurn: -1,
     racesWon: 0,
   };
+}
+
+// --- More islands (docs/plans/isles-expansions/PLAN.md) --------------------------------------------------------------
+
+export const themeOf = (island: Island): ThemeId => island.theme ?? 'sky';
+
+/** A brand-new island's own things. */
+export function newLand(): Land {
+  const { spots, coins, crystals, islanders, decorations, lighthouse } = newIsland();
+  return { spots, coins, crystals, islanders, decorations, lighthouse };
+}
+
+const landOf = (island: Island): Land => ({
+  spots: island.spots, coins: island.coins, crystals: island.crystals, islanders: island.islanders, decorations: island.decorations, lighthouse: island.lighthouse,
+});
+
+/** Every island the pupil has this season, the one they're on first. */
+export function lands(island: Island): { theme: ThemeId; land: Land; here: boolean }[] {
+  const away = Object.entries(island.away ?? {}) as [ThemeId, Land][];
+  return [{ theme: themeOf(island), land: landOf(island), here: true }, ...away.filter(([t]) => t !== themeOf(island)).map(([theme, land]) => ({ theme, land, here: false }))];
+}
+
+/** Has this island's landmark been finished (all 4 stages)? */
+export const landmarkDone = (land: { lighthouse: number }) => land.lighthouse >= LIGHTHOUSE.length;
+
+/**
+ * The islands the pupil can sail to: Sky Isle, the ones they reached in an earlier season (`unlocked`, kept through New
+ * Season) and the ones they have this season.
+ */
+export function reached(island: Island, unlocked: readonly string[] = []): ThemeId[] {
+  const have = new Set<string>(['sky', ...unlocked, ...lands(island).map((l) => l.theme)]);
+  return THEMES.filter((t) => have.has(t));
+}
+
+/** New islands the pupil may pick now: one for every landmark finished this season, less the islands already picked. */
+export function picksLeft(island: Island, unlocked: readonly string[] = []): number {
+  const finished = lands(island).filter((l) => landmarkDone(l.land)).length;
+  return Math.max(0, finished - (reached(island, unlocked).length - 1));
+}
+
+export type SailProblem = 'here-already' | 'not-reached';
+
+/**
+ * Sails to another island. The island the pupil leaves is kept as it is; an island reached but not started this season
+ * is brand new; a new island needs a pick (a finished landmark). Turns, drift and races go with the pupil. Gives the
+ * island and the pupil's islands reached (to keep through New Season).
+ */
+export function sail(island: Island, to: ThemeId, unlocked: readonly string[] = []): { island: Island; unlocked: ThemeId[] } | SailProblem {
+  if (to === themeOf(island)) return 'here-already';
+  const wasReached = reached(island, unlocked).includes(to);
+  if (!wasReached && picksLeft(island, unlocked) < 1) return 'not-reached';
+  const away = { ...(island.away ?? {}), [themeOf(island)]: landOf(island) };
+  const land = away[to] ?? newLand();
+  delete away[to];
+  const next: Island = { ...island, ...land, theme: to, away };
+  if (to === 'sky') delete next.theme;
+  return { island: next, unlocked: reached(next, [...unlocked, to]).filter((t) => t !== 'sky') };
 }
 
 /**
