@@ -124,7 +124,7 @@ export const QUEST_STORIES: Record<string, Story> = {
     { title: 'The rules', emoji: '⛽', text: 'Fly from the start line, past the checkpoint, to the finish line on one tank of fuel. Refuel and you go back to the start. Plan your jumps!' },
     { title: 'Three, two, one', emoji: '🚦', text: 'Fill your tank right to the top, captain. Engines roaring, crowd cheering. Three, two, one... go, go, go!' },
     { title: 'Across the line!', emoji: '🏁', text: "And they're over the finish line! What a race! What a pilot! The whole crowd is on its feet, captain!" },
-    { title: 'Champion', emoji: '🥇', text: 'The Comet Cup is yours, champion! Polish it every day, and come back next season to defend your title!' },
+    { title: 'Champion', emoji: '🥇', text: 'The Comet Cup is yours, champion! Polish it every day, and keep flying to defend your title!' },
   ]),
   pippop: questStory('pippop', "Pip and Pop's Runaway Pets", ['#140a1e', '#5a3a6a'], [
     { title: 'Oh no!', emoji: '🐰', text: "Hi, captain! I'm Pip! And I'm Pop! We're twins! We were feeding our pets, and somebody left the space gate open. Whoops!" },

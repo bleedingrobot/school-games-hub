@@ -34,6 +34,8 @@ Today a pupil playing 4 days a week buys the moon around day 16 to 25 of a 35-da
 
 ### 1.2 What happens at a New Season
 
+> **No longer used (James, 17 Dec 2026 NZ): Star Trader has no season.** New Season (Admin → End of year) does not touch Star Trader any more (`hub_games.season_fn` is null, migration `20261217095905_trader_no_season.sql`); games, systems, credits, quests and trophies are kept for good and every school stays on trader season 1. The choice screen below (`forge/SeasonChoice.tsx`, `trader_season()`) is left in the code but can no longer be reached.
+
 **The pupil chooses (James, 3 Nov 2026).** At the start of a new season each pupil who built a system gets a choice screen:
 
 | Choice | The system | Ship and credits | Kept for good |
