@@ -107,6 +107,10 @@ export interface Trader {
   hangar?: StoredShip[];
   /** Crew hired at a bar (A.2, crew.ts). Missing: none. Paid each new day; they leave if the wage can't be paid. */
   crew?: CrewMember[];
+  /** Queen Cutlass's laser, won by beating her (A.4): it never needs a slot. Missing: not won. */
+  cutlass?: true;
+  /** Kraken pearls kept (A.4). Sell one at any planet for KRAKEN_PEARL. Missing: none. */
+  pearls?: number;
 }
 
 export type Result<T> = { ok: true; state: T; info?: number } | { ok: false; reason: string };

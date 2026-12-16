@@ -5,6 +5,8 @@
  * maths check), and send them together with the next trade that has a check, the next jump, or when the pupil leaves.
  * Maths questions come from the pupil's own focus, in order, and the server marks each answer.
  */
+import { KRAKEN_PEARL, cutlassPlanet } from '../../../shared/trader/bosses';
+import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
 import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
 import { setShipLooks } from './art/ships';
@@ -25,14 +27,14 @@ import type { NewsItem } from '../../../shared/trader/news';
 import { schoolPushes } from '../../../shared/trader/priceGuide';
 import { runPlan } from '../../../shared/trader/plan';
 import { HoldView } from './HoldView';
-import { applyBatch, type Action, type Game, type Mark, type Settings } from '../../../shared/trader/server';
+import { applyBatch, cutlassReady, type Action, type Game, type Mark, type Settings } from '../../../shared/trader/server';
 import { emptyDesign, type SystemDesign } from '../../../shared/trader/system';
 import { type ApiResult, type JunkGates, type Loaded, type MoveReply, type TraderApi } from '../../data/trader';
 import { useAsk } from './Ask';
 import { CaptainFace, CaptainPicker } from './Captain';
 import { StoryBook, useStoryOnce } from '../../kit';
 import { OPENING, questClips, questStoryPart } from './stories';
-import { DealPanel, FightPanel, JunkPanel, PatrolPanel, SummaryPanel } from './Encounter';
+import { DealPanel, FightPanel, JunkPanel, KrakenPanel, PatrolPanel, SummaryPanel } from './Encounter';
 import { fightPower, laserPower, pirateBounty, pirateMaxHull, shieldPower as shieldPowerOf } from '../../../shared/trader/fight';
 import { hasShipyard, holdsOf, tankOf, usedHolds } from '../../../shared/trader/state';
 import { allPrices, borrowSure, fightAdvice, loanNotNeeded, nextUpgrade, starterTrade, tradeIdeas, tripSummary, upgradeGain } from './coach/advice';
@@ -707,6 +709,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     const lines = [...next.log];
     const wanted = wantedById(before.fight.wanted);
     if (next.outcome === 'won' && wanted) lines.push(`🎯 You caught ${wanted.name}! Wanted bounty: ${cr(PIRATE_TIERS[tier].bounty * WANTED_BOUNTY_MULT)}.`);
+    else if (next.outcome === 'won' && next.boss === 'cutlass') lines.push(`👑 Reward: ${cr(pirateBounty(next))}, and her Cutlass laser is yours. It fits on any ship without a slot!`);
     else if (next.outcome === 'won' && next.style === 'armada') lines.push(`⚓ The whole armada is beaten! Bounty for all three ships: ${cr(pirateBounty(next))}.`);
     else if (next.outcome === 'won') lines.push(`You earned a bounty of ${cr(PIRATE_TIERS[tier].bounty)}.`);
     if (next.outcome === 'robbed') lines.push('Some of your cargo is gone, but you still have your ship and your credits.');
@@ -722,7 +725,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
     setPhase({
       k: 'after',
       ...(next.outcome === 'destroyed' ? { tip: 'wrecked' as const } : next.outcome === 'robbed' ? { tip: 'robbed' as const } : {}),
-      title: next.outcome === 'won' ? (before.fight.boss === 'rustbeard' ? 'You beat Rust-Beard! 🏴‍☠️🎉' : wanted ? `${wanted.name} caught! 🎯` : 'You beat the pirates! 🎉') : next.outcome === 'fled' ? 'You got away! 💨' : next.outcome === 'destroyed' ? 'Escape pod! 🛟' : next.outcome === 'knocked' ? 'Knocked about, but nothing taken' : 'The pirates took some cargo',
+      title: next.outcome === 'won' ? (before.fight.boss === 'rustbeard' ? 'You beat Rust-Beard! 🏴‍☠️🎉' : before.fight.boss === 'cutlass' ? 'You beat Queen Cutlass! 👑🎉' : wanted ? `${wanted.name} caught! 🎯` : 'You beat the pirates! 🎉') : next.outcome === 'fled' ? 'You got away! 💨' : next.outcome === 'destroyed' ? 'Escape pod! 🛟' : next.outcome === 'knocked' ? 'Knocked about, but nothing taken' : 'The pirates took some cargo',
       lines,
     });
   }
@@ -774,6 +777,38 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (done.patrol?.escaped) setPhase({ k: 'after', title: 'You outran the Star navy! 💨', lines: ['The patrol ship falls behind. Your cargo is safe, this time.'] });
       else setPhase({ k: 'after', tip: 'customs', title: run ? 'Caught by the Star navy! 🚓' : 'Fine paid 🛃', lines: [c ? `They took ${c.taken} banned goods. Fine: ${cr(c.fine)}.` : '', 'Check what a planet bans on the star chart before you buy.'].filter(Boolean) });
     }
+    setBusy(false);
+    lock.current = false;
+  }
+
+  /** The Space Kraken (A.4): each right answer pries a tentacle off; or let it win and fly off. */
+  async function kraken(letGo: boolean) {
+    if (!loaded || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    let reply: MoveReply | null = null;
+    const finish = (r: ApiResult<MoveReply>) => {
+      settle(r);
+      if (!r.ok) setNote(r.message);
+      return r.ok ? r.value : null;
+    };
+    const question = letGo ? null : nextQuestion();
+    if (question) {
+      const outcome = await ask(question, 'Pry a tentacle off!', 'A right answer pulls one tentacle off. A wrong one and it squeezes.', async (value, ms) => {
+        const r = await flush([{ type: 'kraken', ask: { slot: question.slot, value, ms } }]);
+        const v = finish(r);
+        if (!v) throw new Error(r.ok ? 'Something went wrong.' : r.message);
+        reply = v;
+        const a = v.answers[0];
+        return { right: a?.right === true, answer: a?.answer ?? 0 };
+      });
+      if (outcome === 'skipped') reply = finish(await flush([{ type: 'kraken' }]));
+    } else reply = finish(await flush([{ type: 'kraken', ...(letGo ? { letGo: true } : {}) }]));
+    const k = (reply as MoveReply | null)?.kraken;
+    if (k?.over) {
+      if (k.won) setPhase({ k: 'after', title: 'You tamed the Space Kraken! 🦑🎉', lines: ['Every tentacle is off. It swims away and leaves a shining Kraken pearl behind.', `Sell the pearl for ${cr(KRAKEN_PEARL)} on the Ship screen, or keep it.`] });
+      else setPhase({ k: 'after', title: 'The Kraken let go', lines: ['It knocked your ship about and swam off. Nothing was taken.'] });
+    } else if (k) setNote(k.right ? `🦑 A tentacle is off! ${k.left} to go.` : `🦑 Squeeze! It still has ${k.left} tentacles on.`);
     setBusy(false);
     lock.current = false;
   }
@@ -865,7 +900,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   // shows only once. It stays until closed or until the moment passes. On the planet they wait for First Flight's bubble.
   const moment: TipMoment = {
     // Vex's quest fights (gentle) skip the pirate tip: it says they take cargo, which they don't. The fight says so itself.
-    pending: phase.k === 'planet' && pending && !(pending.kind === 'fight' && pending.fight.gentle) ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind) : null,
+    pending: phase.k === 'planet' && pending && !(pending.kind === 'fight' && pending.fight.gentle) ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' ? 'fight' : pending.kind) : null,
     armed: t ? (pending?.kind === 'fight' ? fightPower(t, pending.fight) : laserPower(t)) > 0 : false,
     after: phase.k === 'after' ? phase.tip ?? null : null,
     planet: phase.k === 'planet' && !pending && !flight,
@@ -1007,7 +1042,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'trade' && openQuest && questPirate && <QuestPirate quest={openQuest} busy={panelBusy} onFight={() => void questMove([{ type: 'quest-fight', step: questPirate.index }])} />}
                 {tab === 'trade' && openQuest && questClue && !questHere.steps.length && questClue.step.planet !== t.location && <QuestClue quest={openQuest} text={questClue.text} onReveal={() => reveal(questClue.step.index)} />}
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
-                {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} />}
+                {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
                 {tab === 'trade' && <TradePanel galaxy={galaxy} t={t} busy={panelBusy} news={news} pushes={pushes} want={marketWant} level={level} quest={questCargoNames(galaxy, game.quests, t)} onTrade={doTrade} onPlan={setMarketPlan} onShowMap={showOnMap} />}
                 {tab === 'ship' && <ShipPanel galaxy={galaxy} t={t} busy={panelBusy} suggest={suggest} askFirst={level === 'some'} forge={forgeOn} onForge={() => setTab('forge')} onAct={act} onMoon={() => void buyMoon()} captain={game?.captain} onCaptain={() => setPicking(true)} />}
                 {tab === 'ship' && <section className="st-panel"><CrewSection galaxy={galaxy} game={game} busy={panelBusy} onAct={act} /></section>}
@@ -1054,6 +1089,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 />
               </div>
             ))}
+            {phase.k === 'planet' && pending?.kind === 'kraken' && <KrakenPanel left={pending.left} tries={pending.tries} busy={panelBusy} onPry={() => void kraken(false)} onLetGo={() => void kraken(true)} />}
             {phase.k === 'planet' && pending?.kind === 'patrol' && <PatrolPanel banned={pending.banned} t={t} busy={panelBusy} maths={settings.maths} onRun={() => void patrol(true)} onPay={() => void patrol(false)} />}
             {phase.k === 'planet' && pending?.kind === 'deal' && <DealPanel key={`${t.jumpNo}`} offer={pending.offer} here={t} busy={panelBusy} level={level} hideVerdict={coach.deals >= 3 || level === 'some'} onAccept={() => void deal(true)} onDecline={() => void deal(false)} />}
             {phase.k === 'planet' && pending?.kind === 'fight' && pending.quest !== undefined && openQuest?.steps[pending.quest]?.tier === 2 && <BossBanner still={lessMotion} />}
@@ -1073,7 +1109,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                   chase={(boosted) => chasePlan(pending.fight.seed, t.ship, pending.tier, boosted)}
                   reducedMotion={lessMotion}
                   sound={soundOn}
-                  pirateName={pending.fight.boss === 'rustbeard' ? 'Rust-Beard' : wantedById(pending.fight.wanted)?.name ?? pirateName(pending.tier, pending.fight.style)}
+                  pirateName={pending.fight.boss === 'rustbeard' ? 'Rust-Beard' : pending.fight.boss === 'cutlass' ? 'Queen Cutlass' : wantedById(pending.fight.wanted)?.name ?? pirateName(pending.tier, pending.fight.style)}
                   askCharge={fightPower(t, pending.fight) > 0 ? topUp : null}
                   askBoost={boost}
                   onDone={(report) => void liveDone(report)}
@@ -1097,7 +1133,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
           {helpOpen && (
             <HelpPanel
               step={showFlight && flight ? { say: `First Flight, step ${flight.n}: ${flight.say}`, target: flight.target } : phase.k === 'planet' && !pending ? step : null}
-              screen={phase.k === 'planet' ? (pending ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind) : tab) : 'other'}
+              screen={phase.k === 'planet' ? (pending ? (pending.kind === 'deal' || pending.kind === 'patrol' ? 'deal' : pending.kind === 'kraken' ? 'fight' : pending.kind) : tab) : 'other'}
               jumpsPerDay={loaded.settings.jumpsPerDay}
               tips={tipsAgain}
               level={level}

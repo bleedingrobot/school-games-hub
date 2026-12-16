@@ -18,10 +18,11 @@ import {
   SHIPS,
   START_CREDITS,
   WANTED_BOUNTY_MULT,
-  WEAPONS,
   WRONG_SHOT_PCT,
 } from './config';
 import { nextShot, shotDamage } from './flight';
+import { laserPower } from './lasers';
+import { CUTLASS_HULL_PCT, CUTLASS_REWARD } from './bosses';
 import { setCargo, type Trader } from './state';
 
 export type FightAction = 'charge' | 'shield' | 'flee';
@@ -60,7 +61,7 @@ export interface Fight {
   /** A Decoy is out: it takes the pirate's next shot (turn-based). */
   decoy?: boolean;
   /** Rust-Beard's quest fight, in three phases (F.6). */
-  boss?: 'rustbeard';
+  boss?: 'rustbeard' | 'cutlass';
   /** A pirate from the bounty board (F.6): their id, for the bounty. */
   wanted?: string;
   /** A quest pirate that flies like a wanted one (the Sneaky Twins zigzag, quests 16-20). */
@@ -68,7 +69,7 @@ export interface Fight {
 }
 
 /** The ship's lasers together; a Fighter's perk makes them stronger (A.1). */
-export const laserPower = (t: Trader): number => Math.floor((t.weapons.reduce((a, w) => a + WEAPONS[w].power, 0) * (SHIPS[t.ship]?.perks?.laserPct ?? 100)) / 100);
+export { laserPower };
 export const shieldPower = (t: Trader): number => t.shields.reduce((a, s) => a + SHIELDS[s].power, 0);
 
 /** The lasers in this fight: the ship's own plus any lent for it. */
@@ -78,11 +79,12 @@ export const fightPower = (t: Trader, fight: Pick<Fight, 'lent'>): number => las
 const ARMADA_HULL = PIRATE_TIERS[0].hull * 2 + PIRATE_TIERS[1].hull;
 
 /** The pirate's full hull in this fight (an armada is three ships). */
-export const pirateMaxHull = (fight: Pick<Fight, 'tier' | 'style'>): number => (fight.style === 'armada' ? ARMADA_HULL : PIRATE_TIERS[fight.tier].hull);
+export const pirateMaxHull = (fight: Pick<Fight, 'tier' | 'style' | 'boss'>): number =>
+  fight.style === 'armada' ? ARMADA_HULL : fight.boss === 'cutlass' ? Math.round((PIRATE_TIERS[fight.tier].hull * CUTLASS_HULL_PCT) / 100) : PIRATE_TIERS[fight.tier].hull;
 
 /** What beating this pirate pays: an armada pays for all three ships, a wanted pirate WANTED_BOUNTY_MULT times. */
-export const pirateBounty = (fight: Pick<Fight, 'tier' | 'style' | 'wanted'>): number =>
-  fight.style === 'armada' ? PIRATE_TIERS[0].bounty * 2 + PIRATE_TIERS[1].bounty : PIRATE_TIERS[fight.tier].bounty * (fight.wanted ? WANTED_BOUNTY_MULT : 1);
+export const pirateBounty = (fight: Pick<Fight, 'tier' | 'style' | 'wanted' | 'boss'>): number =>
+  fight.boss === 'cutlass' ? CUTLASS_REWARD : fight.style === 'armada' ? PIRATE_TIERS[0].bounty * 2 + PIRATE_TIERS[1].bounty : PIRATE_TIERS[fight.tier].bounty * (fight.wanted ? WANTED_BOUNTY_MULT : 1);
 
 export function startFight(t: Trader, tier: number, seed: string, quest?: { lent: number }, style?: WantedStyle): Fight {
   const pirate = PIRATE_TIERS[tier];

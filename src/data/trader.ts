@@ -106,6 +106,8 @@ export interface MoveReply {
   pet?: string;
   /** A Star navy patrol chase (A.3). */
   patrol?: { escaped: boolean };
+  /** The Space Kraken (A.4). */
+  kraken?: { right?: boolean; left?: number; won?: boolean; over?: boolean };
 }
 
 /** Space junk: Bolt flying (steered well or not), an answer gate in a junk run, or the run's end (F.1). */
