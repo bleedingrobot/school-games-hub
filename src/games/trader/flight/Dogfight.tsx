@@ -202,7 +202,7 @@ export function Dogfight(props: DogfightProps) {
     const setPhase = (next: 1 | 2 | 3, first = false): void => {
       if (next <= phase && !first) return;
       phase = next;
-      const text = next === 1 ? 'Shields up! Dodge his volleys' : next === 2 ? 'Engines open! Beams do DOUBLE' : 'Last stand!';
+      const text = next === 1 ? `Shields up! Dodge ${plan.who === 'cutlass' ? 'her' : 'his'} volleys` : next === 2 ? 'Engines open! Beams do DOUBLE' : 'Last stand!';
       floaters.add(text, geo.w / 2, geo.h * 0.42, next === 3 ? '#fca5a5' : '#fde047', 38, 2.2);
       say('badge');
       if (next === 3) raidersIn = 0.001;
@@ -527,7 +527,7 @@ export function Dogfight(props: DogfightProps) {
           // The pirate (and Rust-Beard's raiders), the telegraphs, then your ship.
           const x = pirateX();
           const y = pirateY();
-          const art = plan.boss ? `rustbeard-${phase}` : undefined;
+          const art = plan.boss ? `${plan.who ?? 'rustbeard'}-${phase}` : undefined;
           if (ended !== 'won') {
             const grab = ended === 'time' ? Math.min(1, endClock / 900) : 0;
             const faded = !phantomShows(plan, t);
@@ -577,7 +577,7 @@ export function Dogfight(props: DogfightProps) {
           const wy = geo.shipY - (cplan.ms + 600 - ct) * geo.px;
           if (wy > -geo.laneW) drawWarpGate(g, laneX(geo, 1), wy, geo.laneW * 2.2, clock, ended === 'chase-done' ? clamp(endClock / END_MS, 0, 1) : 0);
           const by = geo.shipY + geo.laneW * 0.72;
-          drawPirateTop(g, tier, pirateX(), by, pirateLen() * 0.85, clock, pirateFlash, plan.boss ? `rustbeard-${phase}` : undefined, true);
+          drawPirateTop(g, tier, pirateX(), by, pirateLen() * 0.85, clock, pirateFlash, plan.boss ? `${plan.who ?? 'rustbeard'}-${phase}` : undefined, true);
           cplan.shots.forEach((v, i) => {
             if (cShots[i]?.done && ct - v.at > 120) return;
             drawVolley(g, v, v.at - ct, pirateX(), by, geo.shipY, true);

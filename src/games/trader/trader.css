@@ -1108,3 +1108,6 @@
 .st-pet--locked { opacity: 0.45; cursor: default; font-size: 28px; }
 .st-pet--locked span { font-size: 12px; }
 .st-cheer { background: linear-gradient(90deg, rgba(250, 204, 21, 0.25), rgba(167, 139, 250, 0.25)); border: 1px solid #facc15; }
+/* A.4 Kraken */
+.st-kraken { display: block; max-width: 100%; height: auto; margin: 4px auto; border-radius: 12px; }
+.st-kraken-arms { font-size: 30px; letter-spacing: 4px; margin: 6px 0; }

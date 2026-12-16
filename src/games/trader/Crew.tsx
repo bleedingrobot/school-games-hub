@@ -5,7 +5,8 @@
 import { CREW_BAR_TECH, CREW_JOBS, CREW_MAX, CREW_NAMES, PETS, RANKS, crewOffers, crewWages, rankOf, toNextRank, type CrewMember } from '../../../shared/trader/crew';
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import type { Action, Game } from '../../../shared/trader/server';
-import { crewArt, petArt, rankArt } from './art/paint';
+import { crewArt, pearlArt, petArt, rankArt } from './art/paint';
+import { KRAKEN_PEARL } from '../../../shared/trader/bosses';
 
 const cr = (n: number): string => `${n.toLocaleString('en-NZ')} cr`;
 
@@ -88,6 +89,19 @@ export function CrewSection({ galaxy, game, busy, onAct }: { galaxy: Galaxy; gam
         </>
       ) : (
         <p className="st-sub">Nobody else is looking for work here today.</p>
+      )}
+
+      {(t.cutlass || t.pearls) && (
+        <>
+          <h3 className="st-h3">Boss prizes</h3>
+          {t.cutlass && <p className="st-sub">👑 Queen Cutlass's laser: as strong as a Military laser, and it needs no slot.</p>}
+          {t.pearls ? (
+            <p className="st-sub">
+              {pearlArt() ? <img src={pearlArt()} alt="" width={32} height={32} className="st-peticon" /> : '🫧'} Kraken pearls: {t.pearls}{' '}
+              <button type="button" className="st-btn st-btn--small" disabled={busy} onClick={() => onAct({ type: 'sellPearl' }, `Pearl sold for ${cr(KRAKEN_PEARL)}!`)}>Sell one ({cr(KRAKEN_PEARL)})</button>
+            </p>
+          ) : null}
+        </>
       )}
 
       <h3 className="st-h3">Ship pets ({pets.length} of {PETS.length})</h3>

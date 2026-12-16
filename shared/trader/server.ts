@@ -10,9 +10,10 @@
 import { turnsToday } from '../unlimited';
 import { GOVERNMENTS, BIG_TRADE_CREDITS, CARRY_MAX_CREDITS, GOODS, HANGAR_MAX, JUMPS_PER_DAY, MAX_PODS, SHIELDS, SHIPS, WEAPONS, WRONG_SHOT_PCT } from './config';
 import { bump, featOf, setMax, type Feats } from './feats';
+import { CUTLASS_RANK, KRAKEN_PEARL, KRAKEN_RANK, KRAKEN_SQUEEZE, KRAKEN_TENTACLES, KRAKEN_TRIES, cutlassPlanet, krakenMeet } from './bosses';
 import { CREW_JOBS, CREW_MAX, PILOT_FLEE, TRADER_SELL_BP, crewOffers, crewWages, hasCrew, isPet, junkPet, petForRank, rankOf, type CrewMember, type PetId } from './crew';
 import { acceptDeal, encounterFor, settleCustoms, settleJunk, type Encounter } from './encounter';
-import { fightPower, fightRound, settleFight, startFight, useItem, type Fight, type FightAction, type FightItem } from './fight';
+import { fightPower, fightRound, pirateMaxHull, settleFight, startFight, useItem, type Fight, type FightAction, type FightItem } from './fight';
 import { bankMax, junkRun, junkSeed, settleLive, settleRun, type LiveReport } from './flight';
 import { caughtThisWeek, wantedById, wantedMeet, weekOf, type Bounties } from './bounty';
 import type { Galaxy } from './galaxy';
@@ -56,7 +57,7 @@ export type Deal = Extract<Encounter, { kind: 'trader' }>;
 /** A fight's `quest` is the step of Commander Vex's quest it is for: winning it ticks that step. */
 /** A junk run's `rights`: the answer gates flown so far, right or wrong (F.1). */
 /** A Star navy patrol (A.3): banned goods on board at a Star navy planet; run for it or pay the fine. */
-export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number } | { kind: 'patrol'; banned: number[] };
+export type Pending = { kind: 'junk'; rights?: boolean[]; quest?: number } | { kind: 'deal'; offer: Deal } | { kind: 'fight'; tier: number; fight: Fight; quest?: number } | { kind: 'patrol'; banned: number[] } | { kind: 'kraken'; left: number; tries: number };
 
 /** Counts kept for points, achievements and the board (T.5). */
 export interface Stats {
@@ -200,7 +201,9 @@ export type Action =
   | { type: 'hire'; job: string }
   | { type: 'fire'; index: number }
   | { type: 'pet'; id: string }
-  | { type: 'patrol'; run: boolean; ask?: Ask };
+  | { type: 'patrol'; run: boolean; ask?: Ask }
+  | { type: 'kraken'; ask?: Ask; letGo?: boolean }
+  | { type: 'sellPearl' };
 
 export interface Outcome {
   game: Game;
@@ -247,6 +250,8 @@ export interface Outcome {
   pet?: PetId;
   /** A Star navy patrol chase (A.3): got away with the goods, or caught (then `customs` says what was taken). */
   patrol?: { escaped: boolean };
+  /** The Space Kraken (A.4): a tentacle pried off (`right`), tentacles `left`, or it's over (`won`). */
+  kraken?: { right?: boolean; left?: number; won?: boolean; over?: boolean };
 }
 
 export type Reply = ({ ok: true } & Outcome) | { ok: false; reason: string };
@@ -319,7 +324,7 @@ export function applyBatch(galaxy: Galaxy, galaxySeed: string, game: Game, actio
     const out: Outcome = { game: g, answers: [] };
     const market: MarketPush[] = [];
     for (const action of actions) {
-      if (g.pending && !(g.pending.kind === 'patrol' && action.type === 'patrol')) refuse('Finish what is happening first.');
+      if (g.pending && !(g.pending.kind === action.type && (action.type === 'patrol' || action.type === 'kraken'))) refuse('Finish what is happening first.');
       const fuel = g.t.fuel;
       step(galaxy, galaxySeed, g, action, settings, mark, out, market, pushes);
       if (g.t.fuel > fuel && raceBackToStart(g)) out.raceReset = true;
@@ -465,6 +470,40 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
       const res = settleCustoms(g.t, banned);
       g.t = res.state;
       out.customs = { taken: res.taken, fine: res.fine };
+      return;
+    }
+    case 'kraken': {
+      if (g.pending?.kind !== 'kraken') return refuse('There is no Kraken.');
+      const k = g.pending;
+      if (action.letGo === true) {
+        g.pending = null;
+        out.kraken = { over: true, won: false };
+        return;
+      }
+      // Each right answer pries a tentacle off; a wrong one and it squeezes (never below 1 hull).
+      const right = settings.maths ? takeAsk(g, action.ask, settings, mark, out.answers)?.right === true : true;
+      const left = right ? k.left - 1 : k.left;
+      const tries = k.tries + 1;
+      if (!right) g.t = { ...g.t, hull: Math.max(1, g.t.hull - KRAKEN_SQUEEZE) };
+      if (left <= 0) {
+        g.pending = null;
+        g.t = { ...g.t, pearls: (g.t.pearls ?? 0) + 1 };
+        bump(g, 'kraken');
+        out.kraken = { right, left: 0, won: true, over: true };
+      } else if (tries >= KRAKEN_TRIES) {
+        g.pending = null;
+        out.kraken = { right, left, won: false, over: true };
+      } else {
+        g.pending = { kind: 'kraken', left, tries };
+        out.kraken = { right, left };
+      }
+      return;
+    }
+    case 'sellPearl': {
+      if (!t.pearls) return refuse('You have no Kraken pearls.');
+      const next: Trader = { ...t, pearls: t.pearls - 1, credits: t.credits + KRAKEN_PEARL };
+      if (!next.pearls) delete next.pearls;
+      g.t = next;
       return;
     }
     case 'buyWeapon':
@@ -660,6 +699,22 @@ function step(galaxy: Galaxy, seed: string, g: Game, action: Action, settings: S
         if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
         return;
       }
+      // Queen Cutlass (A.4) waits at her haven once Vega's quest is done, from rank 6, until she is beaten.
+      if (cutlassReady(galaxy, g) && g.t.location === cutlassPlanet(galaxy)) {
+        const f = startFight(g.t, 2, `${seed}:${g.t.jumpNo}:${g.t.day}:cutlass`);
+        const fight: Fight = { ...f, boss: 'cutlass', gentle: true };
+        fight.pirateHull = pirateMaxHull(fight);
+        g.pending = { kind: 'fight', tier: 2, fight };
+        out.encounter = { kind: 'pirates', tier: 2 };
+        if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
+        return;
+      }
+      // The Space Kraken (A.4) in the far corners, from rank 5.
+      if (rankOf(g) >= KRAKEN_RANK && krakenMeet(galaxy, seed, g.t.location, g.t.day, g.t.jumpNo)) {
+        g.pending = { kind: 'kraken', left: KRAKEN_TENTACLES, tries: 0 };
+        if (netWorth(galaxy, g.t) > worthBefore) g.stats.profitableJumps += 1;
+        return;
+      }
       // A wanted pirate from the bounty board, near where they were last seen (F.6).
       const wanted = wantedMeet(galaxy, seed, g.t.day, g.t.location, g.t.jumpNo, g.bounties);
       if (wanted) {
@@ -747,6 +802,9 @@ export function rarePirate(galaxy: Galaxy, g: Game, tier: number, seed: string):
   if (GOVERNMENTS[galaxy.planets[g.t.location].government].name === 'Pirate haven') return 'armada';
   return tier >= 2 ? 'phantom' : tier === 1 ? 'mines' : null;
 }
+
+/** Queen Cutlass is out there (A.4): Vega's quest done, rank 6 or more, not beaten yet. */
+export const cutlassReady = (galaxy: Galaxy, g: Game): boolean => (g.quests?.finished ?? []).includes('vega') && rankOf(g) >= CUTLASS_RANK && featOf(g, 'cutlass') < 1 && galaxy.planets.length > 0;
 
 /** Gives a pet (once), and counts it. */
 function givePet(g: Game, pet: PetId | null): boolean {
@@ -877,6 +935,11 @@ function endFight(g: Game, next: Fight, quest: number | undefined): void {
     const caught = caughtThisWeek(g.bounties, g.t.day);
     g.bounties = { week: weekOf(g.t.day), caught: [...caught.filter((c) => c !== next.wanted), next.wanted] };
     bump(g, 'wanted');
+  }
+  // Queen Cutlass beaten (A.4): her laser joins the ship for good (the 5,000 cr came with settleFight).
+  if (next.outcome === 'won' && next.boss === 'cutlass') {
+    g.t = { ...g.t, cutlass: true };
+    bump(g, 'cutlass');
   }
   // The A.3 pirates, however they were met.
   const style = next.style ?? wantedById(next.wanted)?.style;

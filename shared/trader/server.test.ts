@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { startFight } from './fight';
 import { makeGalaxy } from './galaxy';
-import { A3_RANK, DEFAULT_SETTINGS, applyBatch, applyFight, newGame, rarePirate, rollDay, type Game, type Mark, type Reply } from './server';
+import { A3_RANK, DEFAULT_SETTINGS, applyBatch, cutlassReady, applyFight, newGame, rarePirate, rollDay, type Game, type Mark, type Reply } from './server';
 import { ARMADA, dogfightPlan, shownMs } from './flight';
 import { pirateBounty, settleFight } from './fight';
 import { GOVERNMENTS } from './config';
+import { CUTLASS_REWARD, KRAKEN_PEARL, KRAKEN_TENTACLES, cutlassPlanet, krakenPlanets } from './bosses';
+import { laserPower } from './fight';
 import { CREW_BAR_TECH, CREW_JOBS, crewOffers, petForRank, rankOf } from './crew';
 import { bankSize } from './flight';
 import { repair } from './state';
@@ -114,6 +116,23 @@ describe('the server applying moves', () => {
     const runs = Array.from({ length: 30 }, (_, i) => ok(applyBatch(galaxy, `s${i}`, caught, [{ type: 'patrol', run: true, ask: { slot: 0, value: 1, ms: 900 } }], DEFAULT_SETTINGS, marker(true))));
     const away = runs.find((r) => r.patrol?.escaped)!;
     expect([away.game.t.cargo[0], away.game.feats?.patrols_escaped, runs.some((r) => r.patrol?.escaped === false && r.customs?.taken === 5)]).toEqual([5, 1, true]);
+
+    // Bosses (A.4). Queen Cutlass: after Vega's quest and rank 6, at her haven; beating her pays and gives her laser.
+    const captain: Game = { ...g0, stats: { ...g0.stats, profitableJumps: 600 }, quests: { finished: ['vega'], done: [] } as never };
+    expect([cutlassReady(galaxy, g0), cutlassReady(galaxy, captain)]).toEqual([false, true]);
+    const queen: Game = { ...captain, pending: { kind: 'fight', tier: 2, fight: { ...startFight(t, 2, 'q'), boss: 'cutlass', gentle: true, pirateHull: 1, pirateShield: 0 } } };
+    const crowned = ok(applyFight({ ...queen, t }, 'charge', undefined, { ...DEFAULT_SETTINGS, maths: false }, noMark)).game;
+    expect([crowned.t.cutlass, crowned.t.credits - t.credits, crowned.feats?.cutlass, cutlassReady(galaxy, crowned), laserPower(crowned.t) - laserPower(t)]).toEqual([true, CUTLASS_REWARD, 1, false, 35]);
+    expect(galaxy.planets[cutlassPlanet(galaxy)]).toBeTruthy();
+    // The Kraken: each right answer pries a tentacle off; a wrong one squeezes; all off wins a pearl worth KRAKEN_PEARL.
+    expect(krakenPlanets(galaxy)).toHaveLength(4);
+    let kg: Game = { ...g0, pending: { kind: 'kraken', left: KRAKEN_TENTACLES, tries: 0 } };
+    kg = ok(applyBatch(galaxy, 'k', kg, [{ type: 'kraken', ask: { slot: kg.asked, value: 1, ms: 900 } }], DEFAULT_SETTINGS, marker(false))).game;
+    expect([kg.pending, kg.t.hull]).toEqual([{ kind: 'kraken', left: KRAKEN_TENTACLES, tries: 1 }, g0.t.hull - 5]);
+    for (let i = 0; i < KRAKEN_TENTACLES; i++) kg = ok(applyBatch(galaxy, 'k', kg, [{ type: 'kraken' }], { ...DEFAULT_SETTINGS, maths: false }, noMark)).game;
+    expect([kg.pending, kg.t.pearls, kg.feats?.kraken]).toEqual([null, 1, 1]);
+    const sold = ok(applyBatch(galaxy, 'k', kg, [{ type: 'sellPearl' }], DEFAULT_SETTINGS, noMark)).game;
+    expect([sold.t.pearls, sold.t.credits - kg.t.credits]).toEqual([undefined, KRAKEN_PEARL]);
   });
 });
 

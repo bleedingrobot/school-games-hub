@@ -22,9 +22,9 @@ import {
   RUN_ROCK_DAMAGE,
   SHIPS,
   TRIPLE_SHOT_PCT,
-  WEAPONS,
 } from './config';
 import type { Fight } from './fight';
+import { laserPower } from './lasers';
 import { freeHolds, setCargo, type Trader } from './state';
 
 export const LANES = 3;
@@ -181,8 +181,10 @@ export interface DogfightPlan {
   beamGap: number;
   /** A full laser shot (a beam on a full charge). */
   full: number;
-  /** Rust-Beard's three phases (F.6). */
+  /** Rust-Beard's three phases (F.6), and Queen Cutlass's (A.4). */
   boss: boolean;
+  /** Which boss, for the pictures. */
+  who?: 'rustbeard' | 'cutlass';
   /** The Phantom (A.3): times it fades out (from, to ms). Laser hits only land while it shows. */
   hidden?: [number, number][];
   /** A pirate armada (A.3): the hull left when the 2nd and 3rd ship arrive (the browser shows "Ship 2 of 3"). */
@@ -196,12 +198,12 @@ const AUTO_EVERY = 600;
 const BEAM_GAP = 1500;
 
 /** The lasers in a fight: the ship's own plus any lent (Commander Vex's Navy laser). */
-const powerIn = (t: Trader, fight: Fight): number => t.weapons.reduce((a, w) => a + WEAPONS[w].power, 0) + (fight.lent ?? 0);
+const powerIn = (t: Trader, fight: Fight): number => laserPower(t) + (fight.lent ?? 0);
 
 export function dogfightPlan(t: Trader, fight: Fight): DogfightPlan {
   const random = seededRandom(`trader-dogfight:${fight.seed}`);
   const pirate = PIRATE_TIERS[fight.tier];
-  const boss = fight.boss === 'rustbeard';
+  const boss = fight.boss === 'rustbeard' || fight.boss === 'cutlass';
   const style = fight.style ?? wantedById(fight.wanted)?.style;
   const ms = fight.tier >= 2 ? 45_000 : 40_000;
   const breaks = [1, 2, 3].map((i) => Math.round((ms * i) / 4));
@@ -240,6 +242,7 @@ export function dogfightPlan(t: Trader, fight: Fight): DogfightPlan {
   return {
     ms, volleys, path, breaks, autoEvery: AUTO_EVERY, autoDmg: power > 0 ? Math.max(1, Math.round(power * 0.1)) : 0, beamGap: BEAM_GAP, full: power * LASER_DAMAGE_MULT, boss,
     ...(hidden.length ? { hidden } : {}),
+    ...(fight.boss ? { who: fight.boss } : {}),
     ...(style === 'armada' ? { armada: armadaSplits() } : {}),
   };
 }
@@ -358,7 +361,8 @@ export function settleLive(t: Trader, fight: Fight, report: LiveReport, mathsOff
   let beams = 0;
   let decoy = false;
   const owns = (id: 'missile' | 'emp' | 'decoy'): boolean => (t.specials ?? []).includes(id) && !next.used!.includes(id);
-  const deal = (amount: number, beam: boolean): void => hitPirate(next, plan, pirate.hull, amount, beam);
+  const maxHull = fight.style === 'armada' || fight.boss === 'cutlass' ? Math.max(pirate.hull, fight.pirateHull) : pirate.hull;
+  const deal = (amount: number, beam: boolean): void => hitPirate(next, plan, maxHull, amount, beam);
   for (const ev of String(report.events ?? '').slice(0, 600)) {
     if (next.pirateHull <= 0) break;
     if (ev === 'h' && hits < autoMax) {

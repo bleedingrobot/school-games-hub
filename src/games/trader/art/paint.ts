@@ -148,3 +148,7 @@ export const crewArt = (job: string, who: number) => file('crew', `${job}-${who 
 
 /** A ship pet (A.2) by its id. */
 export const petArt = (id: string) => file('pets', id);
+
+/** The Space Kraken (A.4) and its pearl. */
+export const krakenArt = () => file('bosses', 'kraken');
+export const pearlArt = () => file('bosses', 'kraken-pearl');

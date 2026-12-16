@@ -4,6 +4,8 @@ import './fightui.css';
 import { GOODS, PIRATE_TIERS, SHIPS } from '../../../shared/trader/config';
 import type { Encounter } from '../../../shared/trader/encounter';
 import type { Fight } from '../../../shared/trader/fight';
+import { KRAKEN_TENTACLES, KRAKEN_TRIES } from '../../../shared/trader/bosses';
+import { krakenArt } from './art/paint';
 import { fightPower, pirateMaxHull, shieldPower, type FightItem } from '../../../shared/trader/fight';
 import { nextShot } from '../../../shared/trader/flight';
 import { NAVY_LASER } from '../../../shared/trader/quests';
@@ -93,6 +95,24 @@ export function DealPanel({ offer, here, busy, hideVerdict = false, level = 'lot
       <div className="st-actions">
         <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAccept} data-key="yes">Take the deal</button>
         <button type="button" className="st-btn" disabled={busy} onClick={onDecline} data-key="no">No thanks</button>
+      </div>
+    </section>
+  );
+}
+
+/** The Space Kraken (A.4): its tentacles hold the ship. Each right answer pries one off. */
+export function KrakenPanel({ left, tries, busy, onPry, onLetGo }: { left: number; tries: number; busy: boolean; onPry: () => void; onLetGo: () => void }) {
+  const art = krakenArt();
+  return (
+    <section className="st-panel st-panel--small" aria-labelledby="st-kraken-h">
+      <h2 id="st-kraken-h" className="st-h">The Space Kraken! 🦑</h2>
+      {art ? <img className="st-kraken" src={art} alt="" width={240} height={160} decoding="async" /> : null}
+      <p className="st-sub">Giant tentacles have grabbed your ship! Pry them off one by one: each right answer pulls one off. A wrong answer and it squeezes the hull.</p>
+      <p className="st-kraken-arms" aria-label={`${left} tentacles left`}>{'🦑'.repeat(left)}</p>
+      <p className="st-sub">{left} of {KRAKEN_TENTACLES} tentacles still holding on. It lets go by itself after {KRAKEN_TRIES} tries ({KRAKEN_TRIES - tries} left).</p>
+      <div className="st-actions">
+        <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onPry} data-key="yes">Pry a tentacle off!</button>
+        <button type="button" className="st-btn" disabled={busy} onClick={onLetGo} data-key="no">Wriggle free (it wins)</button>
       </div>
     </section>
   );
