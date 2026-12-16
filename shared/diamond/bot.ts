@@ -2,12 +2,12 @@
  * Bot pupils for the simulator: they aim (well or badly), press Drop a little early or late, and answer Hold on!
  * questions right as often as their maths accuracy says. They play through the same engine the server replays.
  */
-import { LAST_LEVEL, REEL_SPEED, isCavern, ROCKS, SHOOT_SPEED, STARTER, SWING_RANGE, SWING_SPEED, gemOf, type BoostId, type Weight } from './config';
+import { CLAW_R, FIELD_H, FIELD_W, LAST_LEVEL, PIVOT, REEL_SPEED, isBoss, isCavern, ROCKS, SHOOT_SPEED, STARTER, SWING_RANGE, SWING_SPEED, gemOf, type BoostId, type Weight } from './config';
 import { answer, levelKinds, levelResult, startLevel, step, type LevelResult, type LevelState } from './engine';
 import { TIER_RULES } from './caverns';
 import { fossilRule } from './fossils';
 import { spaceRule } from './space';
-import { firstHit, shownAt, type Thing } from './field';
+import { direction, firstHit, shownAt, thingAt, type Thing } from './field';
 import type { Random } from './random';
 
 export interface Skill {
@@ -101,9 +101,49 @@ export function planDrop(s: LevelState, skill: Skill, rng: Random): number {
   return Math.max(0, k);
 }
 
+/**
+ * Boss fights: the boss and its spots move, so the bot works out where the claw would really meet them, tick by tick, as
+ * the engine does. A weak spot is what it wants; a rock is worth clearing now and then; the boss's body is a waste.
+ */
+export function planBossDrop(s: LevelState, skill: Skill, rng: Random): number {
+  const period = Math.ceil((4 * SWING_RANGE) / SWING_SPEED);
+  const angles = swingAhead(s, period);
+  const live = s.things.filter((t) => s.buried.has(t.id));
+  const options: { k: number; score: number }[] = [];
+  for (let k = 0; k < period; k++) {
+    const { dx, dy } = direction(angles[k]);
+    let length = 0;
+    let hit: Thing | null = null;
+    let j = 0;
+    for (; ; j++) {
+      length += SHOOT_SPEED;
+      const x = PIVOT.x + length * dx, y = PIVOT.y + length * dy;
+      const tick = s.tick + k + j;
+      let best: Thing | null = null, bestD = 0, spot: Thing | null = null;
+      for (const t of live) {
+        if (!shownAt(t, tick)) continue;
+        const p = thingAt(t, tick);
+        const d2 = (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y);
+        const reach = t.r + CLAW_R;
+        if (d2 > reach * reach) continue;
+        if (!best || d2 < bestD) { best = t; bestD = d2; }
+        if (t.kind === 'spot') spot = t;
+      }
+      hit = spot ?? best;
+      if (hit || x < 0 || x > FIELD_W || y > FIELD_H) break;
+    }
+    const back = length / (hit?.kind === 'rock' ? REEL_SPEED.rockSmall : REEL_SPEED.empty);
+    const value = hit?.kind === 'spot' ? 100 : hit?.kind === 'rock' ? 25 : 0;
+    options.push({ k, score: value / (k + j + back + 1) });
+  }
+  options.sort((a, b) => b.score - a.score);
+  const pick = options[rng.int(Math.min(skill.choice, options.length))];
+  return Math.max(0, pick.k + Math.round(rng.between(-skill.wobble, skill.wobble)));
+}
+
 /** Play a whole level as a bot. Returns the result, the presses and the marks (so a replay can be checked). */
-export function botLevel(level: number, seed: number, boosts: readonly BoostId[], skill: Skill, rng: Random, starter = false, field = seed): { result: LevelResult; drops: number[]; marks: boolean[]; finish: number | null } {
-  const s = startLevel(level, seed, boosts, starter, field);
+export function botLevel(level: number, seed: number, boosts: readonly BoostId[], skill: Skill, rng: Random, starter = false, field = seed, pet = 0, jewel = false): { result: LevelResult; drops: number[]; marks: boolean[]; finish: number | null } {
+  const s = startLevel(level, seed, boosts, starter, field, pet, jewel);
   const drops: number[] = [];
   const marks: boolean[] = [];
   let finish: number | null = null;
@@ -123,7 +163,7 @@ export function botLevel(level: number, seed: number, boosts: readonly BoostId[]
         press = 'finish';
         finish = s.tick;
       } else {
-        if (pressAt < s.tick) pressAt = s.tick + planDrop(s, skill, rng);
+        if (pressAt < s.tick) pressAt = s.tick + (isBoss(level) ? planBossDrop(s, skill, rng) : planDrop(s, skill, rng));
         if (pressAt === s.tick) { press = 'drop'; drops.push(s.tick); }
       }
     }

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FOOD, LOLLIES, MEDICINE, ORE, SHIPS, WATER } from './config';
 import { chartPoint, distance, makeGalaxy } from './galaxy';
 import { isBanned, marketFor } from './market';
-import { FIRST_SET, FLOAT_JUMP, HERO_SET, JOB_MIN_LEG, JOB_PAY, NAVY_LASER, QUESTS, allQuestsDone, sharesPlanet, makeJobs, withJobs, QUEST_MAX_LEG, QUEST_POINTS, nearestSellers, nextQuest, openQuestView, questLegs, questPlanets, questReward, trailClue } from './quests';
-import { DEFAULT_SETTINGS, applyBatch, applyFight, newGame, type Action, type Game, type Reply } from './server';
+import { ACE_SET, FIFTEEN, FIRST_SET, FLOAT_JUMP, HERO_SET, NIBS_PARTS, NIBS_RUN_PARTS, ZIGGY_NEW, JOB_MIN_LEG, JOB_PAY, NAVY_LASER, QUESTS, allQuestsDone, sharesPlanet, makeJobs, withJobs, QUEST_MAX_LEG, QUEST_POINTS, nearestSellers, nextQuest, openQuestView, questLegs, questPlanets, questReward, trailClue } from './quests';
+import { DEFAULT_SETTINGS, applyBatch, applyFight, applyJunk, newGame, type Action, type Game, type Reply } from './server';
 
 import { freeHolds, setCargo, usedHolds } from './state';
 import { settleCustoms } from './encounter';
@@ -44,6 +44,17 @@ function finish(g: Game, quest: number): Reply {
     if (step.kind === 'buy-deliver') setCargo(game.t, step.good!, game.t.cargo[step.good!] + 20);
     // Queen Coralia's float comes along (as if flown there in short hops).
     if (step.kind === 'escort') game = { ...game, quests: { ...game.quests!, float: planets[quest][i] } };
+    // Doctor Ziggy's new planets (as if landed on).
+    if (step.kind === 'explore') {
+      game = { ...game, quests: { ...game.quests!, explored: [1, 2, 3, 4], done: [...game.quests!.done, i] } };
+      continue;
+    }
+    // Nibs's Junk Belt: the run starts from the Quests screen here, and Bolt flies it.
+    if (step.kind === 'junk') {
+      if (game.quests?.done.includes(i)) continue;
+      game = ok(applyJunk(ok(run(game, { type: 'quest-fight', step: i })), undefined, { ...DEFAULT_SETTINGS, maths: false }, noMark));
+      continue;
+    }
     if (step.kind === 'pirate') {
       // Vex's pirates are fought, not tapped: a full hull each time (as if mended at a shipyard), until it is won.
       for (let tries = 0; !game.quests?.done.includes(i); tries++) {
@@ -66,12 +77,13 @@ describe('Star Trader quests', () => {
     // Each quest's planets come from the galaxy: the same planets for the same galaxy, the right kinds where they exist, every stop within a jump of the last, on many galaxies.
     {
       expect(questPlanets(makeGalaxy(SEED))).toEqual(planets);
-      expect(QUESTS.map((q) => q.id)).toEqual(['zuzu', 'sprocket', 'nettle', 'vex', 'kai', 'puddle', 'gorbo', 'zip', 'pippop', 'sable', 'burrow', 'marlo', 'hoot', 'ember', 'coralia']);
+      expect(QUESTS.map((q) => q.id)).toEqual(['zuzu', 'sprocket', 'nettle', 'vex', 'kai', 'puddle', 'gorbo', 'zip', 'pippop', 'sable', 'burrow', 'marlo', 'hoot', 'ember', 'coralia', 'nibs', 'pemberton', 'ziggy', 'dusty', 'vega']);
       expect(FIRST_SET).toEqual(QUESTS.slice(0, 5).map((q) => q.id));
       // Quests 6 to 10 never move the first five's planets (taken on main before they were added, 22 Nov 2026).
       expect(planets.slice(0, 5)).toEqual([[16, 13, 15, 0], [14, 2, 22, 4, 3], [9, 9, 9], [15, 16, 5, 0], [7, 10, 20, 6]]);
       let firstFive = 0;
       let tenHash = 0;
+      let heroHash = 0;
       let firstChoice = 0;
       let steps = 0;
       for (let i = 0; i < 300; i++) {
@@ -79,6 +91,7 @@ describe('Star Trader quests', () => {
         const all = questPlanets(g);
         for (const id of all.slice(0, 5).flat()) firstFive = (firstFive * 31 + id + 1) % 1_000_000_007;
         for (const id of all.slice(5, 10).flat()) tenHash = (tenHash * 31 + id + 1) % 1_000_000_007;
+        for (const id of all.slice(10, 15).flat()) heroHash = (heroHash * 31 + id + 1) % 1_000_000_007;
         // Hero quests: Ma Burrow's new home 3 to 8 from the old; Queen Coralia's parade 14 to 20 from the palace, and
         // reachable in hops of FLOAT_JUMP or less (Bolt's hop line always has a next planet).
         const [burrow, , , , coralia] = all.slice(10);
@@ -128,6 +141,8 @@ describe('Star Trader quests', () => {
       expect(firstFive).toBe(477336869);
       // Quests 11 to 15 never move quests 6 to 10's planets (taken on main before they were added, 3 Dec 2026).
       expect(tenHash).toBe(692740280);
+      // Quests 16 to 20 never move quests 11 to 15's planets (taken on main before they were added, 17 Dec 2026).
+      expect(heroHash).toBe(950655253);
     }
 
     // opens quests one at a time, in order, at most one new one a day, and an old save without quests still loads.
@@ -400,7 +415,7 @@ describe('Star Trader quests', () => {
       expect(nextQuest({ ...five.quests!, lastDay: 10 }, 10)).toBeNull();
       expect(refused(run(five, { type: 'quest-take', id: 'gorbo' }))).toMatch(/not open/);
       const order = QUESTS.slice(5).map((_, k) => nextQuest({ ...five.quests!, finished: [...FIRST_SET, ...QUESTS.slice(5, 5 + k).map((c) => c.id)] }, 10)?.id);
-      expect(order).toEqual(['puddle', 'gorbo', 'zip', 'pippop', 'sable', 'burrow', 'marlo', 'hoot', 'ember', 'coralia']);
+      expect(order).toEqual(['puddle', 'gorbo', 'zip', 'pippop', 'sable', 'burrow', 'marlo', 'hoot', 'ember', 'coralia', 'nibs', 'pemberton', 'ziggy', 'dusty', 'vega']);
       const after = (...more: string[]): Game => ({ ...fresh(), quests: { open: null, done: [], finished: [...FIRST_SET, ...more], lastDay: 9 } });
       const take = (g: Game, id: string): Game => ok(run(g, { type: 'quest-take', id }));
 
@@ -479,7 +494,7 @@ describe('Star Trader quests', () => {
       const ten = ['zuzu', 'sprocket', 'nettle', 'vex', 'kai', 'puddle', 'gorbo', 'zip', 'pippop', 'sable'];
       const hero = (...more: string[]): Game => ({ ...fresh(), quests: { open: null, done: [], finished: [...ten, ...more], lastDay: 9 } });
       const take = (g: Game, id: string): Game => ok(run(g, { type: 'quest-take', id }));
-      expect(HERO_SET).toEqual(QUESTS.slice(10).map((q) => q.id));
+      expect(HERO_SET).toEqual(QUESTS.slice(10, 15).map((q) => q.id));
       expect(nextQuest({ open: null, done: [], finished: ten.slice(0, 9), lastDay: 1 }, 5)?.id).toBe('sable');
       expect(nextQuest(hero().quests, 10)?.id).toBe('burrow');
 
@@ -574,7 +589,74 @@ describe('Star Trader quests', () => {
       // (A bigger ship for the whole parade, as for Rust-Beard in Captain Sable's quest.)
       const cr = finish(take({ ...hero('burrow', 'marlo', 'hoot', 'ember'), t: { ...fresh().t, ship: 1, hull: SHIPS[1].hull } }, 'coralia'), 14);
       expect(cr.ok && cr.quest?.reward).toBe(2500);
-      expect(nextQuest(ok(cr).quests, 99)).toBeNull();
+      expect(nextQuest(ok(cr).quests, 99)?.id).toBe('nibs');
+      // All fifteen: the Golden Comet (not waiting for quests 16 to 20).
+      expect(cr.ok && cr.golden).toBe(true);
+      expect(ok(cr).system?.golden).toBe(true);
+    }
+
+    // Quests 16 to 20, the Ace quests (docs/plans/trader-quests-4/PLAN.md): built on junk runs and fights, no maths of their own.
+    {
+      const ace = (...more: string[]): Game => ({ ...fresh(), quests: { open: null, done: [], finished: [...FIFTEEN, ...more], lastDay: 9 }, system: { ...fresh().system!, golden: true } as Game['system'] });
+      const take = (g: Game, id: string): Game => ok(run(g, { type: 'quest-take', id }));
+      expect(ACE_SET).toEqual(QUESTS.slice(15).map((q) => q.id));
+      expect(nextQuest(ace().quests, 10)?.id).toBe('nibs');
+
+      // Nibs: arriving at a Junk Belt planet starts a junk run; finishing it (Bolt flying: no crates) ticks the step and
+      // puts at least NIBS_RUN_PARTS in the bin, so three runs fill it.
+      const belt = planets[15];
+      let n = take(ace(), 'nibs');
+      expect(n.quests?.parts).toBe(0);
+      expect(refused(run(at(n, belt[0]), { type: 'quest-pickup', step: 0 }))).toMatch(/junk run/);
+      const from = galaxy.planets.find((p) => p.id !== belt[0] && distance(p, galaxy.planets[belt[0]]) <= n.t.fuel)!;
+      n = ok(run({ ...at(n, from.id), t: { ...at(n, from.id).t, fuel: 99 } }, { type: 'jump', dest: belt[0] }));
+      expect(n.pending).toMatchObject({ kind: 'junk', quest: 0 });
+      n = ok(applyJunk(n, undefined, { ...DEFAULT_SETTINGS, maths: false }, noMark));
+      expect(n.quests).toMatchObject({ parts: NIBS_RUN_PARTS, done: [0] });
+      const nr = finish(n, 15);
+      expect(nr.ok && nr.quest?.reward).toBe(2600);
+      expect(NIBS_RUN_PARTS * 3).toBe(NIBS_PARTS);
+
+      // Postie Pemberton: six parcels in any order, then back to the Star Post.
+      let pm = take(ace('nibs'), 'pemberton');
+      for (const i of [5, 2, 0, 4, 1]) pm = ok(run(at(pm, planets[16][i]), { type: 'quest-pickup', step: i }));
+      expect(refused(run(at(pm, planets[16][6]), { type: 'quest-deliver', step: 6 }))).toMatch(/other steps/);
+      pm = ok(run(at(pm, planets[16][3]), { type: 'quest-pickup', step: 3 }));
+      const pr = run(at(pm, planets[16][6]), { type: 'quest-deliver', step: 6 });
+      expect(pr.ok && pr.quest?.reward).toBe(2800);
+
+      // Doctor Ziggy: planets never landed on count (once each); one already visited doesn't.
+      let z = take({ ...ace('nibs', 'pemberton'), visited: [7] }, 'ziggy');
+      expect(z.quests?.explored).toEqual([]);
+      const jumpTo = (g: Game, dest: number): Reply => run({ ...g, pending: null, t: { ...g.t, fuel: 99, jumpsLeft: 99 } }, { type: 'jump', dest });
+      const seen = ok(jumpTo(z, 7));
+      expect(seen.quests?.explored).toEqual([]);
+      const fresh4 = galaxy.planets.map((p) => p.id).filter((id) => id !== 7 && id !== z.t.location).slice(0, ZIGGY_NEW);
+      for (const id of fresh4) {
+        const r = jumpTo(z, id);
+        expect(r.ok && r.explored).toBe(id);
+        z = ok(r);
+      }
+      expect(z.quests?.done).toEqual([0]);
+      expect(z.visited).toEqual(expect.arrayContaining(fresh4));
+      const zr = run(at({ ...z, pending: null }, planets[17][1]), { type: 'quest-deliver', step: 1 });
+      expect(zr.ok && zr.quest?.reward).toBe(3000);
+
+      // Sheriff Dusty: the twins are quest fights that zigzag like a wanted pirate.
+      const d = take(ace('nibs', 'pemberton', 'ziggy'), 'dusty');
+      const twin = ok(run(at(d, planets[18][0]), { type: 'quest-fight', step: 0 }));
+      expect(twin.pending?.kind === 'fight' && twin.pending.fight).toMatchObject({ style: 'zigzag', lent: NAVY_LASER.power });
+      const dr = finish({ ...d, t: { ...d.t, ship: 1, hull: SHIPS[1].hull } }, 18);
+      expect(dr.ok && dr.quest?.reward).toBe(3200);
+
+      // Admiral Vega: three lookouts in order, then Rust-Beard's boss fight; finishing all twenty gives the Rainbow Ring.
+      const v = take({ ...ace('nibs', 'pemberton', 'ziggy', 'dusty'), t: { ...fresh().t, ship: 1, hull: SHIPS[1].hull } }, 'vega');
+      expect(refused(run(at(v, planets[19][3]), { type: 'quest-fight', step: 3 }))).toMatch(/in order/);
+      const vr = finish(v, 19);
+      expect(vr.ok && vr.quest?.reward).toBe(3500);
+      expect(vr.ok && vr.rainbow).toBe(true);
+      expect(ok(vr).system).toMatchObject({ golden: true, rainbow: true });
+      expect(nextQuest(ok(vr).quests, 99)).toBeNull();
     }
   });
 });

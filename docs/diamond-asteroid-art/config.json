@@ -170,7 +170,7 @@
     },
     {
       "name": "space-marsRock",
-      "prompt": "One rusty red Mars rock, rough and dusty orange-red with darker red streaks. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "prompt": "One lumpy, jagged chunk of rusty red rock with sharp broken edges and flat faces, dusty orange-red with darker red streaks, like a stone picked up from the ground. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
       "size": [
         1024,
         1024
@@ -194,7 +194,7 @@
     },
     {
       "name": "space-ringShard",
-      "prompt": "One flat shard of icy ring rock, pale gold and cream, shining like a sliver of a planet's ring. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "prompt": "One thin curved sliver of icy rock shaped like a narrow crescent, pale gold and cream bands along it, glittering ice crystals on its surface, a flat broken shard. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
       "size": [
         1024,
         1024
@@ -278,7 +278,7 @@
     },
     {
       "name": "rocket-claw",
-      "prompt": "A three-pronged grabber claw like the claw in an arcade claw machine, built like a little silver and red rocket: a pointed red rocket nose at the top with a round porthole window, three curved silver prongs spread wide and pointing downwards, small orange flames puffing from tiny jets on the sides, hanging from a small metal ring at the top. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "prompt": "A shiny silver grabber claw with three long curved silver prongs spread wide and pointing downwards like an arcade claw machine claw, the top of the claw is a small red rocket body with a pointed nose cone and a round porthole window, tiny orange flames puffing sideways from two little side jets, a small metal ring on the very top. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
       "size": [
         1024,
         1024

@@ -2,7 +2,16 @@
 
 16 Dec 2026. James asked for more Star Trader content and picked "Quests 16-20 plan" (question card, 16 Dec 2026). All 15 quests (three sets) and the flight update (junk runs, dogfights, flee chase, bounty board) are live, so keen pupils have nothing new to chase.
 
-**Status:** plan only, waiting on James's OK. Nothing built.
+**Status:** James OK'd all five (question card, 17 Dec 2026 NZ). Stories ([stories.json](stories.json)), voices, paintings ([docs/stories-art/trader-quests-4.json](../../stories-art/trader-quests-4.json), one try each on the gaming PC) and R.1 to R.4 built together in one PR (migration `20261217071611_trader_quest_ace.sql`).
+
+**How it was built (differences from the first draft below):**
+- **Nibs:** each finished junk run (flown, or Bolt flying) ticks its planet and adds what it scooped up, at least `NIBS_RUN_PARTS` (4), to the bin, so the three runs always fill the 12-part bin (no extra runs, no small-ship size). A run starts on arrival, or from the Quests tab's button if you were already there.
+- **Postie Pemberton:** the parcels come with the quest (no pick-up, no holds); six `checkpoint` steps with `parcel: true`, any order, then back to the Star Post office.
+- **Doctor Ziggy:** a new `visited` list in the save (planets landed on by a jump, from now on). Planets landed on before this went live count as new once. With fewer than 4 never-visited planets left when taken (`anyNew`), any planet new to the survey counts.
+- **Sheriff Dusty:** the twins are quest fights that zigzag like a wanted pirate (`Fight.style`). A loss or getting away leaves the twin at the same planet to try again (the "hides one planet along" idea was left out: quest planets are fixed per school).
+- **Admiral Vega:** ordered; she waits at Rust-Beard's hideout. Rust-Beard uses the F.5 three-phase boss fight.
+- **Golden Comet** now waits for the first fifteen only (`FIFTEEN`); the **Rainbow Ring** (`SystemDesign.rainbow`, server only) is a glowing gold-to-violet ring round the sun in the Forge.
+- **Voices:** Nibs `af_jessica`, Pemberton `bm_daniel` (en-gb), Ziggy `af_river`, Dusty `am_liam`, Vega `af_aoede`.
 
 The earlier sets are in [../trader-quests/PLAN.md](../trader-quests/PLAN.md), [../trader-quests-2/PLAN.md](../trader-quests-2/PLAN.md) and [../trader-quests-3/PLAN.md](../trader-quests-3/PLAN.md). Everything there still holds (fixed planets per school, one quest at a time, gold rings, Bolt's next stop, gentle quest fights with the Navy laser lent, drop any time, a quest a day, teachers can open any quest).
 

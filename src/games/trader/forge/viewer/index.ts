@@ -8,7 +8,7 @@ import { pieceName } from '../../../../../shared/trader/system';
 import { skyArt, sunArt } from '../art';
 import { Baker } from './bake';
 import { CameraRig, type Pose, type Shot } from './camera';
-import { belt, comets, orbitLines, SKY_R, sky, systemTech, zone } from './extras';
+import { belt, comets, orbitLines, rainbowRing, SKY_R, sky, systemTech, zone } from './extras';
 import { judgeFrames, levelSettings, LEVELS, startLevel, type LevelSettings } from './levels';
 import { makeShared } from './materials';
 import { beltRadius, layout, orbitRadius, sunExtent, systemRadius } from './orbits';
@@ -179,6 +179,8 @@ export const createSystemViewer: CreateViewer = async (container, first, options
     extra('comets', JSON.stringify([cometsShown, d.planets.length, d.belt, d.sun?.kind, lay]), () => (cometsShown ? comets(shared, d, s, !cometsShown.built) : null));
     // The Golden Comet (all fifteen quests): one gold comet, on its own loop, beside any bought ones.
     extra('golden', JSON.stringify([!!d.golden, d.planets.length, d.belt, d.sun?.kind, lay]), () => (d.golden ? comets(shared, d, s, false, true) : null));
+    // The Rainbow Ring (all twenty quests): round the sun.
+    extra('rainbow', JSON.stringify([!!d.rainbow, d.sun?.kind, lay]), () => (d.rainbow ? rainbowRing(shared, d) : null));
     extra('tech', JSON.stringify([d.tech, d.belt, d.beltAfter, d.sun?.kind, d.planets.length, showPlans, lay]), () => (d.tech.length ? systemTech(shared, d, s, showPlans, shownPlanets) : null));
     extra('zone', JSON.stringify([showPlans, d.sun?.kind, lay]), () => (showPlans && d.sun ? zone(d) : null));
     extra('orbits', JSON.stringify([d.planets.map((p) => [p.kind, p.built]), d.sun?.kind, lay]), () => orbitLines(d, showPlans));

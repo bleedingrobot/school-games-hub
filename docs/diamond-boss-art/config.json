@@ -1,0 +1,225 @@
+{
+  "game": "diamond-boss",
+  "filename_prefix": "diamond-boss/img",
+  "style": "story",
+  "seed_by": "name",
+  "styles": {
+    "story": "Rich storybook game painting, warm lantern light, soft painterly edges, bright saturated colours, friendly and exciting for children aged 8 to 12, clean picture made only of shapes and colour. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-boss",
+  "picks": "docs/diamond-boss-art/picks.json",
+  "art_dir": "src/games/diamond/art/paint",
+  "pictures": [
+    {
+      "name": "lair-101",
+      "prompt": "Side-on view: Grumble's Burrow: a cut-away of deep brown earth under the Heart Diamond's cave, thick tree roots twisting through the walls, piles of loose soil and pebbles, a giant mole-sized tunnel running across the bottom, warm golden lantern light. The top fifth is a flat rock ledge where a little mining winch stands, lit by warm lantern light. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A big round burrow opening at the bottom middle, glowing from inside.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "101"
+    },
+    {
+      "name": "lair-102",
+      "prompt": "Side-on view: Queen Wriggla's Nest: a cut-away of a damp purple-pink cave, smooth round worm tunnels looping through the walls, glowing pink mushrooms and dripping stalactites at the edges, soft magenta light. The top fifth is a flat rock ledge where a little mining winch stands, lit by warm lantern light. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A big round burrow opening at the bottom middle, glowing from inside.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "102"
+    },
+    {
+      "name": "lair-103",
+      "prompt": "Side-on view: Old Bonejaw's Lair: a cut-away of pale sandstone layers full of giant fossil ribs and bones set into the walls, a huge fossil dragon skull shape at the left edge, embers glowing orange in cracks, dusty amber light. The top fifth is a flat rock ledge where a little mining winch stands, lit by warm lantern light. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A big round burrow opening at the bottom middle, glowing from inside.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "103"
+    },
+    {
+      "name": "lair-104",
+      "prompt": "Side-on view: The Meteor Crater: a cut-away of a dark asteroid crater, glowing orange meteor rocks and craters at the edges, the starry night sky and a ringed planet above, a deep round crater bowl at the bottom, purple and orange light. The top fifth is a flat rock ledge where a little mining winch stands, lit by warm lantern light. The middle of the picture is calm, smooth and low-detail with soft dark colour, detail only at the edges and the bottom, wide landscape. A big round burrow opening at the bottom middle, glowing from inside.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "levels",
+      "file": "104"
+    },
+    {
+      "name": "boss-grumble",
+      "prompt": "A giant friendly-grumpy cartoon mole called Grumble, round chubby brown furry body, a big pink star-shaped nose, tiny squinting eyes, huge pale pink digging paws with long claws held up, a little miner's helmet with a lamp, standing upright facing the viewer. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "grumble",
+      "max": 384
+    },
+    {
+      "name": "boss-grumble-dizzy",
+      "prompt": "A giant friendly-grumpy cartoon mole called Grumble, round chubby brown furry body, a big pink star-shaped nose, tiny squinting eyes, huge pale pink digging paws with long claws held up, a little miner's helmet with a lamp, standing upright sitting down, dizzy, swirly spiral eyes, little yellow stars circling its head, its tongue poking out. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "grumble-dizzy",
+      "max": 384
+    },
+    {
+      "name": "boss-wriggla",
+      "prompt": "A giant cartoon cave worm queen called Queen Wriggla, a long pink and purple striped segmented body curled in a big S shape, a round head with big round shiny eyes and a cheeky grumpy frown, a small golden crown with pink gems, rearing up facing the viewer. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "wriggla",
+      "max": 384
+    },
+    {
+      "name": "boss-wriggla-dizzy",
+      "prompt": "A giant cartoon cave worm queen called Queen Wriggla, a long pink and purple striped segmented body curled in a big S shape, a round head with big friendly-cross eyes, a small golden crown with pink gems, rearing up sitting down, dizzy, swirly spiral eyes, little yellow stars circling its head, its tongue poking out. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "wriggla-dizzy",
+      "max": 384
+    },
+    {
+      "name": "boss-bonejaw",
+      "prompt": "A giant cartoon fossil dragon called Old Bonejaw, made of cream-coloured bones like a museum skeleton, a long toothy skull with curled horns, glowing orange eyes, bony wings folded, a long bony tail, standing on four legs facing the viewer, a few small embers floating around it. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "bonejaw",
+      "max": 384
+    },
+    {
+      "name": "boss-bonejaw-dizzy",
+      "prompt": "A giant cartoon fossil dragon called Old Bonejaw, made of cream-coloured bones like a museum skeleton, a long toothy skull with curled horns, glowing orange eyes, bony wings folded, a long bony tail, standing on four legs sitting down, dizzy, swirly spiral eyes, little yellow stars circling its head, its tongue poking out, a few small embers floating around it. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "bonejaw-dizzy",
+      "max": 384
+    },
+    {
+      "name": "boss-moleKing",
+      "prompt": "A giant cartoon space mole king called the Meteor Mole King, round dark purple-grey furry body, a big pink nose, a crown made of three glowing orange meteor rocks, a royal cape speckled with stars, big digging paws, standing upright facing the viewer. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "moleKing",
+      "max": 384
+    },
+    {
+      "name": "boss-moleKing-dizzy",
+      "prompt": "A giant cartoon space mole king called the Meteor Mole King, round dark purple-grey furry body, a big pink nose, a crown made of three glowing orange meteor rocks, a royal cape speckled with stars, big digging paws, standing upright sitting down, dizzy, swirly spiral eyes, little yellow stars circling its head, its tongue poking out. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "moleKing-dizzy",
+      "max": 384
+    },
+    {
+      "name": "weak-spot",
+      "prompt": "A round glowing target crystal: a bright white-gold centre, rings of warm golden light around it, little sparkles, like a shining bullseye gem. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "weak-spot",
+      "max": 128
+    },
+    {
+      "name": "boss-hall",
+      "prompt": "Front view: a grand underground hall carved into the rock, four big stone arches in a row, each arch with an empty plinth and a hanging banner (brown, pink, cream and purple), warm torch light, gold trim, a red carpet down the middle, wide landscape, calm and low-detail in the middle.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "bosses",
+      "file": "hall"
+    },
+    {
+      "name": "mole-paw",
+      "prompt": "A grabber claw like the claw in an arcade claw machine made from a giant brown mole's paw: a wide flat pink palm with soft brown fur on the back, three long curved pale pink claws pointing straight downwards, hanging from a small metal ring at the top. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "heads",
+      "file": "mole-paw",
+      "max": 256
+    },
+    {
+      "name": "worm-hook",
+      "prompt": "A grabber hook like an arcade claw made from a pink and purple striped worm curled into a hook shape, a tiny golden crown at the top, hanging from a small metal ring at the top. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "heads",
+      "file": "worm-hook",
+      "max": 256
+    },
+    {
+      "name": "bone-talon",
+      "prompt": "A three-pronged grabber claw like the claw in an arcade claw machine made of cream-coloured fossil dragon bones, three curved bony talons pointing downwards with glowing orange tips, hanging from a small metal ring at the top. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "heads",
+      "file": "bone-talon",
+      "max": 256
+    },
+    {
+      "name": "meteor-grabber",
+      "prompt": "A three-pronged grabber claw like the claw in an arcade claw machine made of dark purple space metal, a glowing orange meteor rock in the middle, three curved prongs pointing downwards with tiny star sparkles, hanging from a small metal ring at the top. Single object, centred, the whole object visible with space around it, on a plain pure white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "heads",
+      "file": "meteor-grabber",
+      "max": 256
+    }
+  ]
+}

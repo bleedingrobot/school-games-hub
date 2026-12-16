@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
-import { FIELD_H, FIELD_W, LAST_LEVEL, PIVOT, RARE_TIER_NAME, TICKS_PER_SECOND, chanceWords, gemOf, isRare, levelSpec, rareOf, type DigTier, type GemId, type RareId } from '../../../shared/diamond/config';
+import { CLAW_R, FIELD_H, FIELD_W, LAST_LEVEL, PIVOT, RARE_TIER_NAME, TICKS_PER_SECOND, chanceWords, gemOf, isRare, levelSpec, rareOf, type DigTier, type GemId, type RareId } from '../../../shared/diamond/config';
 import { TIER_RULES, digTierOf, goalWords, type Caught } from '../../../shared/diamond/caverns';
 import { answer as answerSlip, startLevel, step, type LevelState, type Phase } from '../../../shared/diamond/engine';
 import { AMMONITE, FIND_TIER_NAMES, chanceWords as findChance, findOf, isFind } from '../../../shared/diamond/fossils';
@@ -16,15 +16,20 @@ import { drawFind, drawFossil, drawFossilLabel, fossilName } from './art/fossils
 import { drawBlackHole, drawShower, drawSpaceFind, drawSpaceLabel } from './art/space';
 import { SHOOTING_STAR, STAR_HEART, showerNow, spaceName } from '../../../shared/diamond/space';
 import { levelName } from './levelNames';
+import { drawBoss, drawWeakSpot } from './art/boss';
+import { patrolDir } from '../../../shared/diamond/bosses';
 import { TIER_COLOUR, artLevel, drawMonster, monsterName, monsterUrl } from './art/monsters';
 import { Effects, NUGGET_SPOT, drawRareAura, drawRareGleam, drawAmbient, drawClaw, drawCrab, drawGem, drawNugget, drawRock, drawRope, drawSack, drawTrail, drawWideBackground, drawWinch } from './art/draw';
 import type { Worn } from './art/items';
+import { drawWornJewel } from './art/jewels';
 import { paintFile, paintNow } from './art/paint';
 import type { DiamondBackend, Ended, Started } from './backend';
 import { factText } from './factText';
 import { Sprite } from './Sprite';
 import { TIPS, guideStep, showsTip, type Help, type TipId } from './guide';
 import { stepsPerSecond, type DiamondPrefs } from './prefs';
+import { SNIFF_SECONDS, petOf, type PetKind } from '../../../shared/diamond/pets';
+import { drawPet, drawSniffGlow } from './art/pets';
 
 /** How far below the winch the claw hangs while it swings (looks only). */
 const HANG = 40;
@@ -38,6 +43,8 @@ interface Hud {
   fossils: number;
   /** Space finds brought up (Asteroid Mine). */
   space: number;
+  /** Hits on the boss (boss fights). */
+  hits: number;
   coins: number;
   passed: boolean;
   busy: boolean;
@@ -51,6 +58,7 @@ const hudOf = (s: LevelState): Hud => ({
   monsters: s.monsters.length,
   fossils: s.fossils.length,
   space: s.space.length,
+  hits: s.bossHits,
   coins: s.coins,
   passed: s.passTick !== null,
   busy: s.phase !== 'swing',
@@ -62,19 +70,25 @@ export function PlayLevel({
   prefs,
   still,
   worn,
+  jewel,
   help,
   guided,
   seenTips,
   onSeen,
   onEnd,
   onTrouble,
+  petKind,
 }: {
   started: Started;
+  /** The Dig Pet riding on the claw (its level and powers come from `started.pet`). */
+  petKind?: PetKind;
   backend: DiamondBackend;
   prefs: DiamondPrefs;
   /** Less motion. */
   still: boolean;
   worn: Worn;
+  /** The Jewel Case piece Nugget wears (Jeweller's Bench). */
+  jewel?: string;
   /** How much Nugget helps (Lots / Some / Off). */
   help: Help;
   /** The guided first go (a new pupil's first level 1, or "Replay the guide"). */
@@ -90,6 +104,10 @@ export function PlayLevel({
   const cavern = spec.cavern;
   const bed = spec.bed;
   const asteroid = spec.asteroid;
+  /** A Burrow Boss fight (levels 101 to 104). */
+  const boss = spec.boss;
+  /** The level whose sparkles a fight's lair borrows (its part's last level: stars in the Asteroid Mine's). */
+  const scene = boss ? boss.after : started.level;
   /** Star Scanner: show which space find each one is. */
   const scanner = started.boosts.includes('starScanner');
   /** Dig Map: show whose bone each buried fossil is. */
@@ -97,7 +115,7 @@ export function PlayLevel({
   /** The level whose painting this level shows (a cavern borrows one until it has its own). */
   const art = artLevel(started.level);
   const stateRef = useRef<LevelState>(null as unknown as LevelState);
-  if (!stateRef.current) stateRef.current = startLevel(started.level, started.seed, started.boosts, started.starter, started.field ?? started.seed);
+  if (!stateRef.current) stateRef.current = startLevel(started.level, started.seed, started.boosts, started.starter, started.field ?? started.seed, started.pet ?? 0, started.jewel ?? false);
   const drops = useRef<number[]>([]);
   const finishAt = useRef<number | null>(null);
   const wantFinish = useRef(false);
@@ -133,6 +151,11 @@ export function PlayLevel({
     const t = window.setTimeout(() => setMonsterBanner(null), 4200);
     return () => window.clearTimeout(t);
   }, [monsterBanner]);
+  // The pet's Sniff: said once at the start (the glow is drawn on the field).
+  useEffect(() => {
+    const n = stateRef.current.sniffed.length;
+    if (n && petKind) setSay(`Your ${petOf(petKind).name} sniffed out ${n === 1 ? 'a treasure' : `${n} treasures`}! Look for the glow.`);
+  }, [petKind]);
   useEffect(() => {
     if (rareGem) setSay(`A rare gem is hiding near the bottom: a ${rareOf(rareGem).name}! ${RARE_TIER_NAME[rareOf(rareGem).tier]}, ${chanceWords(rareOf(rareGem))}.`);
   }, [rareGem]);
@@ -152,12 +175,18 @@ export function PlayLevel({
   const pausedRef = useRef(false);
   pausedRef.current = paused || slot !== null;
   const tumble = useRef<Tumble | null>(null);
+  /** When the boss was last hit (seconds since the start), for its red flash. */
+  const hitAt = useRef(-10);
   const effects = useRef(new Effects());
   const t0 = useRef(performance.now());
 
   useEffect(() => heading.current?.focus(), []);
   useEffect(() => {
     // The caverns' tip shows once on this device whatever the help setting: it's new to everyone who gets this far.
+    if (boss) {
+      if (!seen.current.has('boss')) { seen.current.add('boss'); setTip(TIPS.boss.text); onSeen('boss'); }
+      return;
+    }
     if (asteroid) {
       if (scanner) {
         // The Star Scanner reads out what's buried before the first drop.
@@ -179,9 +208,9 @@ export function PlayLevel({
       return;
     }
     if (spec.crabs > 0) showTip('crab');
-  }, [spec.crabs, showTip, cavern, bed, asteroid, scanner, onSeen]);
+  }, [spec.crabs, showTip, cavern, bed, asteroid, boss, scanner, onSeen]);
   useEffect(() => {
-    if (hud.passed && !last) showTip('passed');
+    if (hud.passed && !last && !boss) showTip('passed');
   }, [hud.passed, last, showTip]);
   const endGuide = useCallback(() => {
     setGuiding(false);
@@ -254,7 +283,12 @@ export function PlayLevel({
       for (; announced < done; announced++) {
         const shot = s.shots[announced];
         const now = (performance.now() - t0.current) / 1000;
-        if (shot.space) {
+        if (shot.bonk) {
+          setSay(`Bonk! The claw bounced off ${boss?.name}. Aim for a glowing weak spot.`);
+        } else if (shot.strike === 'free') {
+          hitAt.current = now;
+          setSay(`Strike! A hit on ${boss?.name}. ${Math.max(0, (boss?.health ?? 0) - s.bossHits)} to go.`);
+        } else if (shot.space) {
           effects.current.spawn(worn.catch, PIVOT.x, PIVOT.y + 20, now, still);
           const up = s.space.length;
           if (shot.space === SHOOTING_STAR) setSay(`A Shooting Star! Only 1 find spot in 80 has one. ${up} brought up.`);
@@ -313,6 +347,10 @@ export function PlayLevel({
       else if (t.kind === 'fossil' && t.fossil) drawFossil(c, t.fossil, x, y, t.r, time, still);
       else if (t.kind === 'space' && t.space) drawSpaceFind(c, t.space.id, t.space.tier, x, y, t.r, time, still);
       else if (t.kind === 'monster' && t.monster) drawMonster(c, t.monster, x, y, t.r, time, still, dir, out);
+      else if (t.kind === 'boss' && boss && t.patrol) {
+        const s = stateRef.current;
+        drawBoss(c, boss.id, x, y, t.r, time, still, patrolDir(t.patrol, s.tick), s.passTick !== null, Math.max(0, 1 - (time - hitAt.current) * 2));
+      } else if (t.kind === 'spot' && boss) drawWeakSpot(c, boss.id, x, y, t.r + CLAW_R, time, still);
     };
 
     const render = (dt: number) => {
@@ -344,17 +382,23 @@ export function PlayLevel({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(bg, 0, 0);
       ctx.setTransform(scale, 0, 0, scale, ox, oy);
-      drawAmbient(ctx, started.level, time, still);
+      drawAmbient(ctx, scene, time, still);
       if (asteroid?.pull) drawBlackHole(ctx, time, still);
       const tum = tumble.current;
       const tumbling = tum && time - tum.start < 0.6;
       for (const t of s.things) {
         if (!s.buried.has(t.id) || (tumbling && t.id === tum!.id)) continue;
+        // A rock the boss hasn't kicked up yet isn't there.
+        if (t.kick && !shownAt(t, s.tick)) continue;
         const p = thingPos(t, s.tick);
         const ahead = t.crab ? thingPos(t, s.tick + 1).x - p.x : 0;
         drawThing(ctx, t, p.x, p.y, time, ahead < 0 ? -1 : 1, shownAt(t, s.tick));
         if (digMap && t.fossil) drawFossilLabel(ctx, t.fossil.bone, p.x, p.y, t.r);
         if (scanner && t.space) drawSpaceLabel(ctx, t.space.id, p.x, p.y, t.r);
+        // Sniff: the pet's finds glow for the first seconds of the go (game time, so a pause keeps them lit).
+        if (s.tick < SNIFF_SECONDS * TICKS_PER_SECOND && s.sniffed.includes(t.id)) {
+          drawSniffGlow(ctx, p.x, p.y, t.r, time, (SNIFF_SECONDS * TICKS_PER_SECOND - s.tick) / TICKS_PER_SECOND, still);
+        }
       }
       // A meteor shower sweeping through (the rocks it knocks move by the rules; these streaks are only the look).
       const shower = asteroid?.showers ? showerNow(s.tick) : null;
@@ -378,9 +422,12 @@ export function PlayLevel({
       }
       const shake = s.phase === 'question' && !still ? Math.sin(time * 40) * 0.05 : 0;
       drawClaw(ctx, tx, ty, rad + shake, s.grabbed !== null, worn.head, 40, time);
+      // The Dig Pet rides on top of the claw.
+      if (petKind && s.pet > 0) drawPet(ctx, petKind, tx - dir.dx * 26, ty - dir.dy * 26 - 14, 34, s.pet, time, still);
       drawWinch(ctx, PIVOT.x, PIVOT.y, worn.winch, turn, time, still);
       const pose = effects.current.dancing(time) ? 'cheer' : s.phase === 'question' ? 'oops' : s.passTick !== null ? 'cheer' : 'stand';
       drawNugget(ctx, NUGGET_SPOT.x, NUGGET_SPOT.y, 80, worn.hat, pose, time, still, -1);
+      drawWornJewel(ctx, jewel, NUGGET_SPOT.x, NUGGET_SPOT.y, 80, -1);
       effects.current.draw(ctx, dt, time);
       if (tum && tumbling) {
         const k = (time - tum.start) / 0.6;
@@ -409,7 +456,7 @@ export function PlayLevel({
         }
         setHud((h) => {
           const n = hudOf(s);
-          return n.seconds === h.seconds && n.banked === h.banked && n.coins === h.coins && n.passed === h.passed && n.busy === h.busy ? h : n;
+          return n.seconds === h.seconds && n.hits === h.hits && n.banked === h.banked && n.coins === h.coins && n.passed === h.passed && n.busy === h.busy ? h : n;
         });
         const phase = s.phase as Phase;
         if (phase === 'question' && s.waitingSlot !== null) setSlot(s.waitingSlot);
@@ -434,6 +481,16 @@ export function PlayLevel({
 
   const onAnswered = (result: MarkedAnswer) => {
     const s = stateRef.current;
+    if (s.strikeSpot !== null && boss) {
+      answerSlip(s, result.correct);
+      if (result.correct) hitAt.current = (performance.now() - t0.current) / 1000;
+      setSay(result.correct
+        ? s.passTick !== null ? `${boss.name} is beaten! Dizzy!` : `Strike! A big hit on ${boss.name}. ${Math.max(0, boss.health - s.bossHits)} to go.`
+        : `${boss.name} shrugged it off, and the weak spot moved. Find it again!`);
+      setHud(hudOf(s));
+      setSlot(null);
+      return;
+    }
     const carrying = s.carrying;
     const wriggler = s.carryingMonster;
     const cracker = s.carryingFossil;
@@ -455,13 +512,20 @@ export function PlayLevel({
     setSlot(null);
   };
 
-  const target = last ? 1 : asteroid ? Math.max(1, asteroid.goal.count) : bed ? Math.max(1, bed.goal.count) : cavern ? cavern.goal.count : spec.target;
+  // A question slot with no question (the maths maker gave fewer than the cap): it counts as not answered, as the server's replay does.
+  const answeredRef = useRef(onAnswered);
+  answeredRef.current = onAnswered;
+  useEffect(() => {
+    if (slot !== null && !started.questions[slot]) answeredRef.current({ correct: false, fact: '', boxBefore: 0, boxAfter: 0 });
+  }, [slot, started.questions]);
+
+  const target = boss ? boss.health : last ? 1 : asteroid ? Math.max(1, asteroid.goal.count) : bed ? Math.max(1, bed.goal.count) : cavern ? cavern.goal.count : spec.target;
   const guide = guiding ? guideStep({ drops: drops.current.length, banked: hud.banked, passed: hud.passed, busy: hud.busy, target: spec.target }) : null;
-  const progress = last ? (hud.passed ? 1 : 0) : asteroid ? (hud.passed ? 1 : asteroid.goal.heart ? 0 : Math.min(0.95, hud.space / target)) : bed ? (hud.passed ? 1 : bed.goal.megalodon ? 0 : Math.min(0.95, hud.fossils / target)) : cavern ? (hud.passed ? 1 : Math.min(0.95, hud.monsters / target)) : Math.min(1, hud.banked / target);
+  const progress = boss ? Math.max(0, 1 - hud.hits / boss.health) : last ? (hud.passed ? 1 : 0) : asteroid ? (hud.passed ? 1 : asteroid.goal.heart ? 0 : Math.min(0.95, hud.space / target)) : bed ? (hud.passed ? 1 : bed.goal.megalodon ? 0 : Math.min(0.95, hud.fossils / target)) : cavern ? (hud.passed ? 1 : Math.min(0.95, hud.monsters / target)) : Math.min(1, hud.banked / target);
   const wriggling = stateRef.current.carryingMonster;
   const cracking = stateRef.current.carryingFossil;
   const wobbling = stateRef.current.carryingSpace;
-  const goalText = asteroid ? (hud.passed ? 'Goal met!' : asteroid.goal.heart ? 'Bring up the Star Heart' : `${hud.space} / ${asteroid.goal.count} finds${asteroid.goal.kinds ? ` · ${asteroid.goal.kinds} kinds` : ''}${asteroid.goal.atLeast ? ` · 1 ${asteroid.goal.atLeast} or rarer` : ''}`) : bed ? (hud.passed ? 'Goal met!' : bed.goal.megalodon ? 'Bring up the Megalodon bone' : `${hud.fossils} / ${bed.goal.count} fossils${bed.goal.skeletons ? ` · ${bed.goal.skeletons} kinds` : ''}${bed.goal.atLeast ? ` · 1 ${bed.goal.atLeast} or rarer` : ''}`) : cavern ? (hud.passed ? 'Goal met!' : `${goalWords(cavern.goal)} · ${hud.monsters} caught`) : null;
+  const goalText = boss ? (hud.passed ? `${boss.name} is beaten!` : `${boss.name}: ${boss.health - hud.hits} of ${boss.health} hits left`) : asteroid ? (hud.passed ? 'Goal met!' : asteroid.goal.heart ? 'Bring up the Star Heart' : `${hud.space} / ${asteroid.goal.count} finds${asteroid.goal.kinds ? ` · ${asteroid.goal.kinds} kinds` : ''}${asteroid.goal.atLeast ? ` · 1 ${asteroid.goal.atLeast} or rarer` : ''}`) : bed ? (hud.passed ? 'Goal met!' : bed.goal.megalodon ? 'Bring up the Megalodon bone' : `${hud.fossils} / ${bed.goal.count} fossils${bed.goal.skeletons ? ` · ${bed.goal.skeletons} kinds` : ''}${bed.goal.atLeast ? ` · 1 ${bed.goal.atLeast} or rarer` : ''}`) : cavern ? (hud.passed ? 'Goal met!' : `${goalWords(cavern.goal)} · ${hud.monsters} caught`) : null;
 
   return (
     <section className="dd-play" aria-labelledby="dd-play-title">
@@ -484,7 +548,7 @@ export function PlayLevel({
         <div className="dd-hud__item dd-hud__coins" aria-label={`${hud.coins} coins this level`}>
           <span aria-hidden="true">🪙</span> {hud.coins}
         </div>
-        <div className={`dd-target${guide?.glow === 'bar' ? ' dd-glow' : ''}`} role="img" aria-label={goalText ?? (last ? (hud.passed ? 'Heart Diamond caught!' : 'Goal: catch the Heart Diamond') : `${hud.banked} of ${target} gem coins`)}>
+        <div className={`dd-target${boss ? ' dd-target--boss' : ''}${guide?.glow === 'bar' ? ' dd-glow' : ''}`} role="img" aria-label={goalText ?? (last ? (hud.passed ? 'Heart Diamond caught!' : 'Goal: catch the Heart Diamond') : `${hud.banked} of ${target} gem coins`)}>
           <div className={`dd-target__fill${hud.passed ? ' is-done' : ''}`} style={{ width: `${progress * 100}%` }} />
           <span className="dd-target__text">{goalText ?? (last ? (hud.passed ? 'Heart Diamond caught!' : 'Catch the Heart Diamond') : `${hud.banked} / ${target}`)}</span>
         </div>
@@ -527,7 +591,7 @@ export function PlayLevel({
         >
           Drop
         </button>
-        {hud.passed && !last && (
+        {hud.passed && !last && !boss && (
           <button type="button" className={`button button--play dd-btn${guide?.glow === 'finish' ? ' dd-glow' : ''}`} onClick={finish} disabled={checking}>
             Finish
           </button>
@@ -548,13 +612,13 @@ export function PlayLevel({
         </div>
       )}
 
-      {checking && <p className="dd-checking" role="status">{asteroid ? 'Counting your space finds…' : bed ? 'Counting your fossils…' : 'Counting your gems…'}</p>}
+      {checking && <p className="dd-checking" role="status">{boss ? 'The referee is checking the fight…' : asteroid ? 'Counting your space finds…' : bed ? 'Counting your fossils…' : 'Counting your gems…'}</p>}
 
       {shown && (
         <QuestionModal
           question={shown}
-          title={wriggling ? 'It’s wriggling!' : cracking ? 'It’s cracking!' : wobbling ? 'It’s wobbling loose!' : 'Hold on!'}
-          note={wobbling ? `The ${spaceName(wobbling)} is wobbling loose in the low gravity! Answer to hold on. The clock waits for you.` : cracking ? `The ${fossilName(cracking)} is cracking! Answer to hold on. The clock waits for you.` : wriggling ? `${monsterName(wriggling.species)} is trying to wriggle free! Answer to hold on. The clock waits for you.` : hud.passed ? 'Answer to keep your grip.' : 'Slippery! Answer to keep your grip. The clock waits for you.'}
+          title={boss && stateRef.current.strikeSpot !== null ? 'Strike!' : wriggling ? 'It’s wriggling!' : cracking ? 'It’s cracking!' : wobbling ? 'It’s wobbling loose!' : 'Hold on!'}
+          note={boss && stateRef.current.strikeSpot !== null ? `You hit ${boss.name}’s weak spot! Answer right for a big hit. The clock waits for you.` : wobbling ? `The ${spaceName(wobbling)} is wobbling loose in the low gravity! Answer to hold on. The clock waits for you.` : cracking ? `The ${fossilName(cracking)} is cracking! Answer to hold on. The clock waits for you.` : wriggling ? `${monsterName(wriggling.species)} is trying to wriggle free! Answer to hold on. The clock waits for you.` : hud.passed ? 'Answer to keep your grip.' : 'Slippery! Answer to keep your grip. The clock waits for you.'}
           onSubmit={onSubmit}
           onDone={onAnswered}
           spot="diamond-hold-on"

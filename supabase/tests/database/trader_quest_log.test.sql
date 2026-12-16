@@ -2,11 +2,12 @@
 -- (supabase/migrations/20261121000500_trader_quest_log.sql). Pupils can't reach the log; a save that finishes a quest
 -- logs it once with 2 hub points (a save sent twice, or the same game saved again, earns once); a New Season clears the
 -- game but keeps the log; all five in one season gives the trophy and the achievement. R.4 (20261122000600): quests 6 to
--- 10 log with points too, five of any ten is not Master, and all ten in a season is Star Quest Legend.
+-- 10 log with points too, five of any ten is not Master, and all ten in a season is Star Quest Legend. Hero (all fifteen,
+-- 20261203124720) and Ace (all twenty, 20261217071611).
 -- Run on a throw-away copy: scripts/scratch-test.sh <name> supabase/tests/database/trader_quest_log.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -77,7 +78,7 @@ select is((select count(*)::integer from public.trophies t where t.player = pg_t
   'all ten in a season: the Star Quest Legend trophy');
 select ok(exists (select 1 from public.achievements a where a.player = pg_temp.id('0b') and a.achievement = 'trader-quest-legend'),
   '... and the Star Quest Legend achievement');
-select is(public.trader_counts(pg_temp.id('0b')), '{"trader_quests": 5, "trader_quests_all": 10, "trader_quests_hero": 10}'::jsonb, 'Master counts the first five, Legend the first ten, Hero all');
+select is(public.trader_counts(pg_temp.id('0b')), '{"trader_quests": 5, "trader_quests_all": 10, "trader_quests_hero": 10, "trader_quests_ace": 10}'::jsonb, 'Master counts the first five, Legend the first ten, Hero the first fifteen, Ace all');
 
 -- ---- Hero quests 11 to 15, Star Quest Hero (20261203124720) ----
 select pg_temp.save('0b', 4, '["zuzu","sprocket","nettle","vex","kai","puddle","gorbo","zip","pippop","sable","burrow","marlo","hoot","ember"]', 'req-b5-xxxx', 3);
@@ -88,7 +89,16 @@ select is((select count(*)::integer from public.trophies t where t.player = pg_t
   'all fifteen in a season: the Star Quest Hero trophy');
 select ok(exists (select 1 from public.achievements a where a.player = pg_temp.id('0b') and a.achievement = 'trader-quest-hero'),
   '... and the Star Quest Hero achievement');
-select is(public.trader_counts(pg_temp.id('0b')), '{"trader_quests": 5, "trader_quests_all": 10, "trader_quests_hero": 15}'::jsonb, 'Hero counts all fifteen');
+select is(public.trader_counts(pg_temp.id('0b')), '{"trader_quests": 5, "trader_quests_all": 10, "trader_quests_hero": 15, "trader_quests_ace": 15}'::jsonb, 'Hero counts all fifteen');
+
+-- ---- Ace quests 16 to 20, Star Quest Ace (20261217071611) ----
+select pg_temp.save('0b', 6, '["zuzu","sprocket","nettle","vex","kai","puddle","gorbo","zip","pippop","sable","burrow","marlo","hoot","ember","coralia","nibs","pemberton","ziggy","dusty"]', 'req-b7-xxxx', 3);
+select is((select count(*)::integer from public.trophies t where t.player = pg_temp.id('0b') and t.trophy = 'trader-quest-ace'), 0,
+  'nineteen quests: no Star Quest Ace yet');
+select pg_temp.save('0b', 7, '["zuzu","sprocket","nettle","vex","kai","puddle","gorbo","zip","pippop","sable","burrow","marlo","hoot","ember","coralia","nibs","pemberton","ziggy","dusty","vega"]', 'req-b8-xxxx', 3);
+select is((select count(*)::integer from public.trophies t where t.player = pg_temp.id('0b') and t.trophy = 'trader-quest-ace' and t.season = 3), 1,
+  'all twenty in a season: the Star Quest Ace trophy');
+select is(public.trader_counts(pg_temp.id('0b')), '{"trader_quests": 5, "trader_quests_all": 10, "trader_quests_hero": 15, "trader_quests_ace": 20}'::jsonb, 'Ace counts all twenty');
 
 select * from finish();
 rollback;

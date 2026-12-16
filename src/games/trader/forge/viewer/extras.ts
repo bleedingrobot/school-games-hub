@@ -235,6 +235,36 @@ void main(){ vec2 c=gl_PointCoord*2.0-1.0; float r=dot(c,c); if(r>1.0) discard;
   };
 }
 
+/**
+ * The Rainbow Ring (all twenty Star Trader quests, docs/plans/trader-quests-4/PLAN.md section 5): a glowing ring round the
+ * sun, gold on the inside through to violet on the outside, slightly tilted and shimmering slowly. It can't be bought.
+ */
+export function rainbowRing(shared: Shared, d: SystemDesign): Part {
+  // Between the sun and the first planet's orbit (orbitBase: extent x 1.15 + 8).
+  const inner = sunExtent(d.sun?.kind) * 1.2 + 1.5;
+  const width = 4.5;
+  const geo = new THREE.RingGeometry(inner, inner + width, 256, 1);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: /* glsl */ `varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: /* glsl */ `uniform vec2 uR; uniform float uTime; varying vec3 vP;
+vec3 hue(float h){ return clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0); }
+void main(){ float r=length(vP.xz); float x=(r-uR.x)/(uR.y-uR.x); float a=atan(vP.z,vP.x+1e-6);
+  float edge=smoothstep(0.0,0.12,x)*smoothstep(1.0,0.88,x);
+  float shimmer=0.75+0.25*sin(a*24.0-uTime*0.8+x*6.0);
+  vec3 col=hue(0.13+x*0.67)*1.6;
+  gl_FragColor=vec4(col*edge*shimmer*0.55,1.0); ${FINISH} }`,
+    uniforms: { uR: { value: new THREE.Vector2(inner, inner + width) }, uTime: shared.uTime },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.z = 0.18;
+  return { obj: mesh, dispose: () => { geo.dispose(); mat.dispose(); } };
+}
+
 /** The soft green "just right" band on the orbit plane (Forge view only). */
 export function zone(d: SystemDesign): Part | null {
   const z = zoneBand(d);

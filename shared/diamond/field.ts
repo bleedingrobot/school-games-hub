@@ -5,12 +5,13 @@
 import { COS, SIN } from './angles';
 import {
   CLAW_R, CRAB_GEM_CHANCE, CRAB_R, CRAB_SPEED, DIAMOND_CORRIDOR, DIAMOND_GUARDS, DIAMOND_OPENING, FIELD_H, FIELD_VALUE_MARGIN, FIELD_W, GAP,
-  FOSSIL_TIERS, SPACE_TIERS, GEMS, GROUND_Y, LAST_LEVEL, PIVOT, RARE_GEMS, REACH_SLOPE, ROCKS, SACK, SACK_BOOST_IDS, SACK_R, STARTER, SWING_RANGE, gemOf, levelSpec,
+  FOSSIL_TIERS, SPACE_TIERS, GEMS, GROUND_Y, LAST_LEVEL, PIVOT, RARE_GEMS, REACH_SLOPE, ROCKS, SACK, SACK_BOOST_IDS, SACK_R, STARTER, SWING_RANGE, TICKS_PER_SECOND, gemOf, levelSpec,
   type DigTier, type GemId, type RareId, type BoostId,
 } from './config';
 import { TIER_RULES, rollMonster } from './caverns';
 import { AMMONITE, FIND_AS_FOSSIL, FOSSIL_MIN_Y, MEGALODON_DEEP, boneId, fossilRule, rareFindFor, rollFossil, type Fossil } from './fossils';
 import { HEART_RING, KNOCK, ORBIT, PULL, SPACE_MIN_Y, STAR_HEART, STAR_HEART_DEEP, moveAt, rollSpace, spaceRule, type Move, type SpaceThing } from './space';
+import { ANCHORS, KICK_FLIGHT, SPOTS, anchorAt, kickAt, patrolAt, spotAt, type Kick, type Patrol, type WeakSpot } from './bosses';
 import { STREAM, makeRandom, mixSeed, type Random } from './random';
 
 export type SackPrize = { coins: number } | { seconds: number } | { boost: BoostId };
@@ -37,7 +38,7 @@ export interface Monster {
 
 export interface Thing {
   id: number;
-  kind: 'gem' | 'rock' | 'sack' | 'crab' | 'monster' | 'fossil' | 'space';
+  kind: 'gem' | 'rock' | 'sack' | 'crab' | 'monster' | 'fossil' | 'space' | 'boss' | 'spot';
   gem?: GemId;
   /** Only the guided first go's big quartz is worth something other than its gem's value. */
   value?: number;
@@ -52,6 +53,12 @@ export interface Thing {
   space?: SpaceThing;
   /** How it moves on an asteroid level (drift, orbit, pull or meteor knocks; see space.ts). */
   move?: Move;
+  /** A Burrow Boss's body (boss fights, levels 101 to 104): it tunnels side to side, and the claw bonks off it. */
+  patrol?: Patrol;
+  /** A boss's glowing weak spot: it rides on the boss; touching it is a Strike! (see bosses.ts). */
+  spot?: WeakSpot;
+  /** A rock the boss kicks up: it can't be touched before it's kicked, then flies onto its spot. */
+  kick?: Kick;
   /** Where it is (a crab: where its walk starts; a moving thing: where it is at tick 0; use `thingAt`). */
   x: number;
   y: number;
@@ -61,6 +68,9 @@ export interface Thing {
 /** Where a thing is at a tick (crabs walk there and back; on the asteroids things drift, orbit, slide and get knocked about). */
 export function thingAt(t: Thing, tick: number): { x: number; y: number } {
   if (t.move) return moveAt(t.move, tick);
+  if (t.spot) return spotAt(t.spot, tick);
+  if (t.patrol) return patrolAt(t.patrol, tick);
+  if (t.kick) return kickAt(t.kick, tick);
   if (!t.crab) return { x: t.x, y: t.y };
   const span = t.crab.xMax - t.crab.xMin;
   const p = (t.crab.phase + tick * t.crab.speed) % (2 * span);
@@ -69,6 +79,7 @@ export function thingAt(t: Thing, tick: number): { x: number; y: number } {
 
 /** Can the claw touch it at this tick? Everything can, except a popping monster while it's burrowed away. */
 export function shownAt(t: Thing, tick: number): boolean {
+  if (t.kick) return tick >= t.kick.at;
   const pop = t.monster?.pop;
   if (!pop) return true;
   return (tick + pop.phase) % (pop.on + pop.off) < pop.on;
@@ -497,8 +508,53 @@ function addDrift(things: Thing[], level: number, seed: number): Thing[] {
 /** Meteor showers each knocked rock has a spot for (more than any level could last). */
 const SHOWERS_KEPT = 30;
 
+/**
+ * A boss fight's field (levels 101 to 104), from the fight's own streams (STREAM.boss, STREAM.kick): the boss tunnelling
+ * side to side near the bottom, its 3 weak spots on different anchors, a few small rocks lying in the field, and the rocks
+ * it will kick up (one batch every `kickEvery` seconds, each landing above the boss within the claw's reach).
+ */
+function makeBossField(level: number, seed: number): Thing[] {
+  const spec = levelSpec(level);
+  const b = spec.boss!;
+  const rng = makeRandom(mixSeed(seed, STREAM.boss));
+  const things: Thing[] = [];
+  const add = (t: Omit<Thing, 'id'>) => things.push({ id: things.length, ...t } as Thing);
+  const patrol: Patrol = { xMin: b.xMin, xMax: b.xMax, y: b.y, speed: b.speed, phase: rng.between(0, 2 * (b.xMax - b.xMin)) };
+  add({ kind: 'boss', patrol, ...patrolAt(patrol, 0), r: b.r });
+  const anchors: number[] = [];
+  while (anchors.length < SPOTS) {
+    const a = rng.int(ANCHORS.length);
+    if (!anchors.includes(a)) anchors.push(a);
+  }
+  for (const anchor of anchors) {
+    const weak: WeakSpot = { patrol, anchor, ...anchorAt(b, anchor) };
+    add({ kind: 'spot', spot: weak, ...spotAt(weak, 0), r: b.spot });
+  }
+  // Rocks are kept clear of the boss's whole tunnel, so they never sit on top of it.
+  const top = b.y - b.r - b.spot - ROCKS.small.r - 12;
+  for (let n = 0; n < b.rocks; n++) {
+    const at = spot(rng, things.filter((t) => t.kind === 'rock'), ROCKS.small.r, GROUND_Y + 60, top, null);
+    if (at) add({ kind: 'rock', rock: 'small', ...at, r: ROCKS.small.r });
+  }
+  const kicks = makeRandom(mixSeed(seed, STREAM.kick));
+  const every = b.kickEvery * TICKS_PER_SECOND;
+  const last = spec.seconds * TICKS_PER_SECOND - KICK_FLIGHT;
+  for (let at = every; at <= last; at += every) {
+    const from = patrolAt(patrol, at);
+    for (let n = 0; n < b.kick; n++) {
+      const y = kicks.between(GROUND_Y + 80, top);
+      const [lo, hi] = rowAt(y, ROCKS.small.r);
+      const x = Math.max(lo, Math.min(hi, from.x + kicks.between(-260, 260)));
+      const kick: Kick = { at, fx: from.x, fy: from.y - b.r, x, y };
+      add({ kind: 'rock', rock: 'small', kick, x, y, r: ROCKS.small.r });
+    }
+  }
+  return things;
+}
+
 /** The field for a level from its seed. Tries the next seed in line until every gem fits and the level can be passed. */
 export function makeField(level: number, seed: number, lure = false): Thing[] {
+  if (levelSpec(level).boss) return makeBossField(level, seed);
   let things: Thing[] = [];
   for (let attempt = 0; attempt < 60; attempt++) {
     things = buildField(level, makeRandom(mixSeed(seed, STREAM.field + attempt)));

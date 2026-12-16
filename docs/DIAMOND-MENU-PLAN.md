@@ -28,3 +28,23 @@ paintings already there.
 
 Kept as they were: keys (Enter plays, 1-4 tiles), "Show me" glow, the painting behind, the hero level, the 🎵
 music button (bottom-left, from GamePage) and the sound switch, the Monster Dig gate picture.
+
+## Redesign 2: "Big dig cards" (17 Dec 2026 NZ)
+
+James, 17 Dec 2026: "Diamond Drop needs a UI redesign for the main menu, cleaner and clearer and modern, show me some
+screen shot ideas so I can pick". Four mock-ups (A panels + dock, B big dig cards, C app tab bar, D tidy-up) are in
+project files `diamond-menu-2/`; James picked **B**. What was wrong after four new digs: seven tiles, dig tab names cut
+off ("Monster Di", "Asteroid M"), Nugget's bubble repeating the level's own words.
+
+- **Top bar:** Hub, title, shortcuts (Shop 1, Bench 2, Books 3, Pet 6, Hall 4; words hidden under 1180 px, badges
+  become a dot), coins, ❓ How to play (5), ⚙️ settings, sound, full screen.
+- **Keep digging card (left):** the chosen level's own painting, a tag (Keep digging / Play again / Tomorrow / Locked /
+  Boss fight), the claw over its gem, dig · level name, place, goal or stars, Play, then Nugget's next-step line with
+  Show me (the line says "Your next new … is ready" when it would only repeat the card).
+- **Digs (right):** a painted card per dig (The Dig, Monster Dig, Fossil Dig, Asteroid Mine) with progress, locked ones
+  say what opens them; the Boss Hall strip (key 7) under them once a boss is awake. Tapping a dig shows its ten
+  levels as painted tiles (5 × 2) and its boss lair, with "← All digs". Before the Monster Dig opens (one dig only),
+  The Dig's levels show straight away, with the Heart Diamond line.
+- iPad upright: the card on top, digs under. Phone sideways: side by side, smaller, Nugget hidden. Phone upright: one
+  scrolling column (the "turn your phone" card still asks first).
+- Code: `LevelMap.tsx` (DIGS list, `view` state), `diamond.css` "Level map" section. No new art.

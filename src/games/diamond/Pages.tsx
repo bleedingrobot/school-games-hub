@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ACHIEVEMENTS, BOOSTS, CAVERNS, DIG_TIERS, POINTS, EXTRA_TIME_SECONDS, GEMS, LAST_LEVEL, LEVELS, QUESTION_CAP, QUESTION_CAP_LAST, RARE_GEMS, RARE_TIER_NAME, RARITY_PRICE,
-  REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, ASTEROIDS, BEDS, LAST_ASTEROID, LAST_BED, LAST_CAVERN, LOW_GRAVITY, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
+  BOSSES, BOSS_QUESTION_CAP, BOSS_SECONDS, SPEED_STRIKE_SECONDS, REPLAY_COIN_SHARE, SACK, SPECIAL_SHARE, ASTEROIDS, BEDS, LAST_ASTEROID, LAST_BED, LAST_CAVERN, LOW_GRAVITY, STAR_TWO_SECONDS, boostsFor, chanceWords, levelSpec, type BoostId, type RareGem, type Slot,
 } from '../../../shared/diamond/config';
 import { SHINY_CHANCE, TIER_RULES, digTierOf, goalWords } from '../../../shared/diamond/caverns';
 import { AMMONITE, AMMONITE_CHANCE, BONE_COUNT, FIND_TIER_NAMES, RARE_FINDS, SKELETONS, bedGoalWords, findOf, fractionWords, parseBone } from '../../../shared/diamond/fossils';
@@ -13,6 +13,8 @@ import { asteroidOpen, boostPrice, digOpen, fossilOpen, type Player } from '../.
 import { SHOOTING_STAR, SHOOTING_STAR_CHANCE, SPACE_FINDS, spaceGoalWords, spaceName, spaceOf } from '../../../shared/diamond/space';
 import { SPACE_TIER_COLOUR, drawSpaceFind } from './art/space';
 import { StarChart } from './StarChart';
+import { BossEnd } from './BossEnd';
+import { DAILY_GO_XP, EGG_LEVEL, GO_XP, MAX_PETS, PETS, POWER_LINES, SECOND_EGG_AT, TREAT_QUESTIONS, TREAT_XP, activePet, petLevel, petOf, petPowers } from '../../../shared/diamond/pets';
 import { TIER_COLOUR, monsterName, monsterUrl } from './art/monsters';
 import { MonsterBook } from './MonsterBook';
 import { FossilMuseum } from './FossilMuseum';
@@ -28,6 +30,7 @@ import type { DiamondBackend, Ended, HallRow } from './backend';
 import { ClawLooks } from './ClawLooks';
 import { Sprite } from './Sprite';
 import { KeyBadge } from '../../kit';
+import { JEWEL_PERK_PERCENT, MAX_SPARKLES, PIECES, POLISH_COST, POLISH_QUESTIONS, jewelPerk } from '../../../shared/diamond/jeweller';
 
 function Page({ id, title, onBack, backLabel = 'Back to the map', children, coins }: { id: string; title: string; onBack: () => void; backLabel?: string; children: ReactNode; coins?: number }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -54,7 +57,7 @@ const sharePercent = Math.round(REPLAY_COIN_SHARE * 100);
 
 // ————————————————————————————————————— Level end —————————————————————————————————————
 
-export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, onFindBook, onStarChart, againLabel }: {
+export function LevelEnd({ ended, unlimited = false, double = false, onShop, onAgain, onMap, onMuseum, onFindBook, onStarChart, onBossHall, againLabel }: {
   ended: Ended;
   unlimited?: boolean;
   double?: boolean;
@@ -67,6 +70,8 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   onFindBook?: () => void;
   /** Open the Star Chart (to see new space finds). */
   onStarChart?: () => void;
+  /** Open the Boss Hall (after a boss fight). */
+  onBossHall?: () => void;
   againLabel: string;
 }) {
   const r = ended.result;
@@ -78,6 +83,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
   const bookDone = newRare.size > 0 && RARE_GEMS.every((g) => ended.player.lifetime.rare?.[g.id]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
+  if (spec.boss) return <BossEnd ended={ended} againLabel={againLabel} onAgain={onAgain} onMap={onMap} onShop={onShop} onBossHall={onBossHall} />;
   const cavern = spec.cavern;
   const bed = spec.bed;
   const asteroid = spec.asteroid;
@@ -228,6 +234,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
             Your gems were worth {r.coins} coins. {r.passed ? 'A replay' : 'A try that falls short'} keeps {sharePercent} in every 100 ({sharePercent}%), so you kept <strong>{ended.coins}</strong>.
           </p>
         )}
+        <PerkLine ended={ended} />
         {r.questions > 0 && <p>Hold on! questions: you held on {r.held} of {r.questions} times.</p>}
         {r.freeBoost && <p>A mystery sack gave you a free {BOOSTS.find((b) => b.id === r.freeBoost)?.name} for your next level.</p>}
         {ended.newLevel && r.level < LAST_LEVEL && !unlimited && !(double && (ended.player.newLevelCount ?? 1) < 2) && <p>Level {r.level + 1} opens tomorrow. You can replay any level you’ve passed for stars, gems and coins.</p>}
@@ -235,6 +242,7 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
         {ended.newLevel && bed && r.level < LAST_BED && !unlimited && !(double && (ended.player.beds?.newCount ?? 1) < 2) && <p>Bed {r.level - LAST_CAVERN + 1} opens tomorrow. You can replay any bed you’ve passed to dig up more bones.</p>}
         {ended.newLevel && cavern && r.level < LAST_LEVEL + 10 && !unlimited && !(double && (ended.player.caves?.newCount ?? 1) < 2) && <p>Cavern {r.level - LAST_LEVEL + 1} opens tomorrow. You can replay any cavern you’ve passed to hunt for more monsters.</p>}
         {ended.points > 0 && <p>+{ended.points} {ended.points === 1 ? 'point' : 'points'} for the hub.</p>}
+        <PetLine ended={ended} />
         {ended.earned.length > 0 && (
           <p className="dd-earned" role="status">New claw looks for you (in the Shop): {ended.earned.map((id) => itemOf(id)?.name ?? id).join(', ')}!</p>
         )}
@@ -245,6 +253,33 @@ export function LevelEnd({ ended, unlimited = false, double = false, onShop, onA
         <button type="button" className="button button--light-outline dd-btn" data-key="esc" onClick={onMap}>Level map</button>
       </div>
     </section>
+  );
+}
+
+/**
+ * The gem coin perks' share of the coins (engine.ts `gemBonusCoins`, already counted above): the Dig Pet's Lucky Paw and
+ * the sparkly jewel Nugget wears. Nothing on a go with neither.
+ */
+function PerkLine({ ended }: { ended: Ended }) {
+  const perk = ended.result.perkCoins ?? 0;
+  if (perk <= 0) return null;
+  const pet = activePet(ended.player);
+  const names = [pet && petPowers(pet.level).gemBonusPercent > 0 ? `${petOf(pet.kind).name}’s Lucky Paw` : null, jewelPerk(ended.player) ? 'the sparkly jewel Nugget is wearing' : null].filter(Boolean);
+  return <p>✨ +{perk} coins on your gems from {names.length ? names.join(' and ') : 'your perks'}.</p>;
+}
+
+/** What the go gave the Dig Pet: its XP and a new level. Nothing for a pupil with no pet. */
+function PetLine({ ended }: { ended: Ended }) {
+  const pet = activePet(ended.player);
+  if (!pet) return null;
+  const name = petOf(pet.kind).name;
+  const xp = ended.petXp ?? 0;
+  const grew = xp > 0 && petLevel(pet.page.xp - xp) < pet.level;
+  return (
+    <>
+      {xp > 0 ? <p>Your {name} got +{xp} pet XP.</p> : <p className="dd-small">Your {name} has had all its pet XP from goes today. Try Treat Time!</p>}
+      {grew && <p className="dd-earned" role="status">Your {name} grew to level {pet.level}: {POWER_LINES[pet.level - 1].name}!</p>}
+    </>
   );
 }
 
@@ -602,6 +637,21 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
         <p>Pass the last fossil bed ({levelSpec(LAST_BED).place}) and a mining ship lands on an asteroid, for good: {ASTEROIDS.length} asteroid levels, from {ASTEROIDS[0].place} to {ASTEROIDS[ASTEROIDS.length - 1].place}. Space finds are buried like gems, and each level has a goal, like “{spaceGoalWords(ASTEROIDS[0].asteroid!.goal)}”.</p>
         <p><strong>Things move out there!</strong> Space rocks drift slowly about, some spin round a big rock in a ring, meteor showers knock loose rocks about every 20 seconds, and at the Black Hole Edge the finds slide towards the middle. Watch, then time your drop. There’s <strong>low gravity</strong> too: everything reels up {Math.round((LOW_GRAVITY - 1) * 100)}% faster.</p>
         <p>A find may wobble loose on the way up. A Hold on! question comes up from your own maths, as with gems (at most {QUESTION_CAP} a level, {QUESTION_CAP_LAST} on the last asteroid): right, and it comes up; wrong, and it floats back down where you can grab it again. Each new kind goes in your <strong>Star Chart</strong> (in Books, on the map), kept for good, with a real space fact. There are {SPACE_FINDS.length}, and the last is the <strong>Star Heart</strong>, deep in the last asteroid with big rocks orbiting round it: drop through a gap! One find spot in {Math.round(1 / SHOOTING_STAR_CHANCE)} holds a shiny <strong>Shooting Star</strong>. In the asteroids the Shop also sells the Tractor Beam and the Star Scanner.</p>
+        <h3 className="dd-h3">The Jeweller’s Bench</h3>
+        <p>Every gem you bring up still pays its coins, and one also drops into your <strong>Gem Pouch</strong> (rare gems and the Heart Diamond too). At the <strong>Jeweller’s Bench</strong> (on the map, next to the Shop) you make {PIECES.length} pieces of jewellery from pouch gems and coins, from a Quartz Ring ({PIECES[0].coins} coins) to the Heart Diamond Crown ({PIECES[PIECES.length - 1].coins} coins). A few also need things from the other digs: monsters in your Monster Book, a whole skeleton, or kinds in your Star Chart.</p>
+        <p>Every new piece gets a <strong>Polish!</strong>: {POLISH_QUESTIONS} questions from your own maths. Each right answer adds a sparkle (up to {MAX_SPARKLES} ✨). A wrong answer never takes the piece away. Polish it again any time in the Jewel Case for {POLISH_COST} coins to add more sparkles.</p>
+        <p>Your pieces stay in your <strong>Jewel Case</strong> for good. Put one on Nugget and it shows on the map and in the dig. A piece with all {MAX_SPARKLES} sparkles gives +{JEWEL_PERK_PERCENT}% coins on gems while Nugget wears it (on top of a Dig Pet’s Lucky Paw).</p>
+        <h3 className="dd-h3">Dig Pets</h3>
+        <p>Pass level {EGG_LEVEL} and a <strong>Pet Egg</strong> appears on the map (the Pet button). Choose who hatches: {PETS.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' or $1')}. Your pet is yours for good and rides on top of your claw.</p>
+        <p>Pets grow from pet XP: {GO_XP.passed} for a passed go and {GO_XP.other} for any other go (at most {DAILY_GO_XP} a day from goes), and from <strong>Treat Time</strong> once a day: {TREAT_QUESTIONS} questions from your own maths. Each right answer is a treat (+{TREAT_XP.right} XP); a wrong one still gives +{TREAT_XP.wrong}. Each pet level adds a power:</p>
+        <ul>
+          {POWER_LINES.map((p) => <li key={p.level}><strong>Level {p.level}, {p.name}</strong>: {p.text}</li>)}
+        </ul>
+        <p>Powers never skip a maths question. When a pet reaches level {SECOND_EGG_AT}, a second egg appears, so you can have up to {MAX_PETS} pets and choose which one rides with you.</p>
+        <h3 className="dd-h3">Burrow Bosses</h3>
+        <p>A boss sleeps at the bottom of each part of the dig: {BOSSES.map((b) => `${b.boss!.name} (${b.boss!.what}, after ${nameOfLevel(b.boss!.after).toLowerCase()})`).join(', ')}. Once you’ve passed that part’s last level, its <strong>lair</strong> opens for good: find it at the bottom of the level map.</p>
+        <p>The boss tunnels side to side with <strong>3 glowing weak spots</strong>. Drop the claw on one for a <strong>Strike!</strong>: a question from your own maths (the clock waits). Right, and it’s a big hit. Wrong, and the boss shrugs it off and the spot moves. Hitting the boss anywhere else just bonks off. Every few seconds it kicks a rock up into the field: grab rocks that get in your way. Hit it {BOSSES.map((b) => b.boss!.health).join(', ')} times (boss by boss) in {BOSS_SECONDS} seconds to win. After {BOSS_QUESTION_CAP} questions in a fight, a weak-spot hit counts without one.</p>
+        <p>Your first win of each boss each day opens its <strong>Boss Chest</strong> ({BOSSES.map((b) => b.boss!.chest).join(', ')} coins). Rematches any time, for fun and a faster time (they keep {Math.round(REPLAY_COIN_SHARE * 100)}% of the chest). Your first win of each boss gives you its claw look. The <strong>Boss Hall</strong> (on the map) shows every boss, your wins and your fastest time. Beat one with {SPEED_STRIKE_SECONDS} seconds left for <strong>Speed Strike</strong>! Your Dig Pet rides along, but pet powers and jewel perks rest in a boss fight: it’s the same fight for everyone.</p>
         <h3 className="dd-h3">One new level a day</h3>
         <p>You can try today’s new level as many times as you like. Once you pass it, the next level opens tomorrow. Levels you’ve passed are always open to replay. Some days your teacher may give unlimited new levels.</p>
         <h3 className="dd-h3">Stars and coins</h3>

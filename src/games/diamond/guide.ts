@@ -19,7 +19,7 @@ export function helpFor(choice: HelpChoice, plays: number): Help {
   return plays < LOTS_UNTIL ? 'lots' : plays < SOME_UNTIL ? 'some' : 'off';
 }
 
-export type TipId = 'rock' | 'passed' | 'crab' | 'sack' | 'monster' | 'fossil' | 'space' | 'shower';
+export type TipId = 'rock' | 'passed' | 'crab' | 'sack' | 'monster' | 'fossil' | 'space' | 'shower' | 'boss';
 
 /** First-time tips, each shown once on this device. "Some" help keeps only the ones marked `some`. */
 export const TIPS: Record<TipId, { text: string; some: boolean }> = {
@@ -31,6 +31,7 @@ export const TIPS: Record<TipId, { text: string; some: boolean }> = {
   fossil: { text: 'Dig up the fossil bones! If one starts to crack, answer to hold on. Every bone is a fraction of a skeleton.', some: true },
   space: { text: 'Things move out here! Watch where a space find is going, then drop. Low gravity reels everything up faster.', some: true },
   shower: { text: 'A meteor shower is coming! Every 20 seconds it knocks the loose rocks about. Watch where they land.', some: true },
+  boss: { text: 'Drop the claw on a glowing weak spot for a Strike! Answer right for a big hit. Grab the rocks it kicks up if they get in the way.', some: true },
 };
 
 export const showsTip = (help: Help, id: TipId, seen: readonly string[]) => help !== 'off' && !seen.includes(id) && (help === 'lots' || TIPS[id].some);
@@ -75,6 +76,7 @@ export function shopAdvice(help: Help, player: Player, level: number): string | 
   const price = (id: BoostId) => (id === player.freeBoost ? 0 : boostPrice(id, level));
   const name = (id: BoostId) => BOOSTS.find((b) => b.id === id)!.name;
   const cost = (id: BoostId) => (price(id) === 0 ? `${name(id)} is free this time` : `${name(id)} costs ${price(id)} of your ${player.coins} coins, leaving ${player.coins - price(id)}`);
+  if (spec.boss) return `No boosts in a boss fight: just you, the claw and ${spec.boss.name}. Aim for the glowing weak spots!`;
   if (spec.asteroid) {
     return `Asteroid ${level - LAST_BED} has ${spec.asteroid.finds} find spots. The Star Scanner shows what each one is, and the Tractor Beam holds your first wobble. ${cost('starScanner')}; ${cost('tractorBeam')}. You can fly without them too.`;
   }

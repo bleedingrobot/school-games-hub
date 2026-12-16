@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh t1, then scripts/scratch-test.sh t1 supabase/tests/database/trophies_games_1.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -61,7 +61,10 @@ select is(pg_temp.seasons('0b', 'isles-keeper'), '1', '... to every island in th
 -- Islands are kept for good now: sailing to a new island starts its landmark at 0.
 update public.isles_islands set island = '{"lighthouse": 0, "turn": 11, "spots": [], "theme": "frost"}' where player = pg_temp.id('0a');
 update public.isles_islands set island = '{"lighthouse": 4, "turn": 12, "spots": [], "theme": "frost"}' where player = pg_temp.id('0a');
-select is(pg_temp.seasons('0a', 'isles-lighthouse'), '1,2', 'the next island''s landmark counts again');
+select is(pg_temp.seasons('0a', 'isles-lighthouse') || '/' || pg_temp.wins('0a', 'isles-frost-beacon'), '1/1',
+  'the next island''s landmark gives its own picture (the Lighthouse picture stays Sky Isle''s)');
+update public.isles_islands set island = '{"lighthouse": 4, "turn": 13, "spots": [], "theme": "shore", "away": {"sky": {"lighthouse": 4}, "frost": {"lighthouse": 4}}}' where player = pg_temp.id('0a');
+select is(pg_temp.wins('0a', 'isles-shore-castle') || '/' || pg_temp.wins('0a', 'isles-sky-master'), '1/1', '... and 3 landmarks give Master of the Skies in bronze');
 
 -- ---- Royal Decree ----
 insert into public.decree_reigns (player, look, reign) values (pg_temp.id('0b'), 'ruler-girl-1', '{}');

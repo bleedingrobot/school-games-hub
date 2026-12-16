@@ -5,13 +5,14 @@
  */
 import { AUTO_FOCUS, type MathsFocus } from '../../../shared/maths/focus';
 import type { MathsContext } from '../../../shared/maths/serverQuestions';
-import { ASTEROIDS, BEDS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
+import { ASTEROIDS, BEDS, BOSS_IDS, CAVERNS, FIRST_ASTEROID, FIRST_BED, FIRST_CAVERN, GEMS, LAST_LEVEL, RARE_GEMS } from '../../../shared/diamond/config';
 import { SPACE_FINDS } from '../../../shared/diamond/space';
 import { DIG_MONSTERS } from '../../../shared/diamond/caverns';
 import { RARE_FINDS, SKELETONS, boneId, type Museum } from '../../../shared/diamond/fossils';
 import { emptyData, memoryServices, type MemoryData } from '../../../shared/diamond/memoryServices';
 import { nzDate, newPlayer } from '../../../shared/diamond/progress';
 import { handleDiamond } from '../../../shared/diamond/server';
+import { EGG_LEVEL, PET_LEVEL_XP } from '../../../shared/diamond/pets';
 import { fromServer, type DiamondBackend, type HallRow } from './backend';
 
 /** The preview's pretend pupil works on times tables (with a little review), whatever the real class does. */
@@ -59,8 +60,14 @@ export interface Trial {
     rockTo(level: number): void;
     /** Pretend this many Star Chart pages are filled (chart order). */
     starChart(kinds: number): void;
+    /** Pretend every part is passed, so all four Burrow Bosses are awake, and this many of them beaten (in order). */
+    bosses(beaten: number): void;
     /** Pretend this many rare finds are in the Rare Bone Book (commonest first), with some bed goes dug. */
     rareBoneBook(kinds: number): void;
+    /** Pretend the Gem Pouch holds this many of every gem (rare gems and the Heart Diamond too), with coins to make things. */
+    gemPouch(each: number): void;
+    /** Pretend level 5 is passed (the Pet Egg) and, for a level above 0, a kiwi has hatched at that pet level. */
+    pet(level: number): void;
     restart(): void;
   };
 }
@@ -176,6 +183,13 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         p.rocks = { deepest, newDate: null, stars: ASTEROIDS.map((_, i) => (i < deepest ? 1 : 0)) };
         save();
       },
+      bosses(beaten) {
+        this.rockTo(FIRST_ASTEROID + ASTEROIDS.length);
+        const p = player();
+        p.lifetime.rockBest = ASTEROIDS.length;
+        p.lifetime.bosses = Object.fromEntries(BOSS_IDS.slice(0, beaten).map((id, i) => [id, { wins: 1 + i, best: 50 + i * 9, last: '2026-12-16' }]));
+        save();
+      },
       starChart(kinds) {
         const p = player();
         p.lifetime.space = Object.fromEntries(SPACE_FINDS.slice(0, kinds).map((f, i) => [f.id, { count: 1 + (i % 3), first: '2026-12-17' }]));
@@ -201,6 +215,28 @@ export function trialBackend(options: TrialOptions = {}): Trial {
         p.lifetime.finds = {};
         RARE_FINDS.slice(0, kinds).forEach((f, i) => { p.lifetime.finds![f.id] = { count: 4 - (i % 4), first: '2026-12-04' }; });
         p.lifetime.bedGoes = [6, 8, 7, 5, 9, 4, 3, 2, 1, 0];
+        save();
+      },
+      gemPouch(each) {
+        const p = player();
+        p.lifetime.pouch = Object.fromEntries([...GEMS, ...RARE_GEMS].map((g) => [g.id, g.id === 'heartDiamond' ? Math.min(each, 1) : each]));
+        p.coins = Math.max(p.coins, each * 100);
+        save();
+      },
+      pet(level) {
+        const p = player();
+        p.deepest = Math.max(p.deepest, EGG_LEVEL);
+        p.stars = p.stars.map((s, i) => (i < p.deepest ? Math.max(s, 1) : s));
+        p.lifetime.bestLevel = Math.max(p.lifetime.bestLevel, EGG_LEVEL);
+        p.lifetime.plays = Math.max(p.lifetime.plays, 1);
+        delete p.treatDate;
+        if (level > 0) {
+          p.lifetime.pets = { kiwi: { xp: PET_LEVEL_XP[Math.min(level, PET_LEVEL_XP.length) - 1], hatched: '2026-12-17' } };
+          p.petActive = 'kiwi';
+        } else {
+          delete p.lifetime.pets;
+          delete p.petActive;
+        }
         save();
       },
       jumpTo(level) {

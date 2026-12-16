@@ -2,6 +2,8 @@
 
 *James, 17 Dec 2026 NZ: "Do all these options" (Asteroid Mine, Burrow Boss, Jeweller's Bench, Dig Pet). Built on [DIAMOND-RULES.md](DIAMOND-RULES.md). All maths comes from the pupil's own ladder (the same question maker as Hold on!). (rec) = Claude's call, James can change it.*
 
+**Status: built on branch `diamond-boss` (migration `20261217080706_diamond_boss.sql`), waiting for review. Paintings not made yet (prompts in [docs/diamond-boss-art/](diamond-boss-art/)); the game draws stand-ins until they arrive. Rules: [DIAMOND-RULES.md](DIAMOND-RULES.md#burrow-boss-fights-101-to-104).**
+
 ## The short version
 
 - **Four bosses**, one at the bottom of each part of Diamond Drop. A boss opens for good once the pupil has passed that part's last level (in any season):

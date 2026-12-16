@@ -162,6 +162,8 @@ export interface LevelSpec {
   bed?: BedSpec;
   /** Asteroid Mine levels (31 to 40) only: space finds buried, what moves, and the level's goal. */
   asteroid?: AsteroidSpec;
+  /** Burrow Boss fights (levels 101 to 104) only: the boss, its health, how it moves and its chest. */
+  boss?: BossSpec;
 }
 
 // ---- Monster Dig (docs/DIAMOND-MONSTERS-PLAN.md): 10 caverns below the Heart Diamond ----
@@ -321,8 +323,61 @@ export const LOW_GRAVITY = 1.25;
 /** A meteor shower every this many ticks (20 seconds), on shower levels. */
 export const SHOWER_EVERY = 20 * TICKS_PER_SECOND;
 
+// ---- Burrow Boss (docs/DIAMOND-BOSS-PLAN.md): a boss at the bottom of each part, fought with weak-spot Strikes ----
+export type BossId = 'grumble' | 'wriggla' | 'bonejaw' | 'moleKing';
+export interface BossSpec {
+  id: BossId;
+  name: string;
+  /** What it is, for a pupil ("the Giant Mole"). */
+  what: string;
+  /** Opens for good once this level (the last of its part) was ever passed. */
+  after: number;
+  /** Hits on a weak spot to win. */
+  health: number;
+  /** Boss Chest coins for the day's counted win. */
+  chest: number;
+  /** Body size, and where it tunnels: side to side between xMin and xMax at depth y, `speed` field units a tick. */
+  r: number;
+  y: number;
+  xMin: number;
+  xMax: number;
+  speed: number;
+  /** It kicks up `kick` rocks into the field every `kickEvery` seconds. */
+  kickEvery: number;
+  kick: number;
+  /** Small rocks lying in the field when the fight starts. */
+  rocks: number;
+  /** Weak spot size (smaller is harder to hit). */
+  spot: number;
+  /** The claw look (Workshop item id) its first win gives. */
+  claw: string;
+}
+/** The boss fights' level ids: well clear of the digging levels (1 to 40), so they never clash. */
+export const FIRST_BOSS = 101;
+const boss = (level: number, place: string, spec: BossSpec): LevelSpec => ({
+  level, place, gem: 'starSapphire', seconds: BOSS_SECONDS, target: 0, gems: [], smallRocks: 0, bigRocks: 0, sacks: 0, crabs: 0, boss: spec,
+});
+/** Every boss fight lasts this long (the clock stops for Strike! questions). */
+export const BOSS_SECONDS = 90;
+export const BOSSES: readonly LevelSpec[] = [
+  boss(101, 'Grumble’s Burrow', { id: 'grumble', name: 'Grumble', what: 'the Giant Mole', after: 10, health: 6, chest: 100, r: 70, y: 575, xMin: 260, xMax: 740, speed: 1.6, kickEvery: 6, kick: 1, rocks: 3, spot: 8, claw: 'mole-paw' }),
+  boss(102, 'Wriggla’s Nest', { id: 'wriggla', name: 'Queen Wriggla', what: 'the cave worm', after: 20, health: 8, chest: 200, r: 66, y: 570, xMin: 230, xMax: 770, speed: 1.6, kickEvery: 6, kick: 1, rocks: 3, spot: 13, claw: 'worm-hook' }),
+  boss(103, 'Bonejaw’s Lair', { id: 'bonejaw', name: 'Old Bonejaw', what: 'the fossil dragon', after: 30, health: 10, chest: 300, r: 64, y: 565, xMin: 210, xMax: 790, speed: 1.6, kickEvery: 6, kick: 1, rocks: 3, spot: 13, claw: 'bone-talon' }),
+  boss(104, 'The Meteor Crater', { id: 'moleKing', name: 'The Meteor Mole King', what: 'king of the asteroid moles', after: 40, health: 12, chest: 400, r: 62, y: 560, xMin: 200, xMax: 800, speed: 1.5, kickEvery: 5, kick: 1, rocks: 4, spot: 16, claw: 'meteor-grabber' }),
+];
+export const LAST_BOSS = FIRST_BOSS + BOSSES.length - 1;
+export const isBoss = (level: number) => level >= FIRST_BOSS && level <= LAST_BOSS;
+export const BOSS_IDS: readonly BossId[] = BOSSES.map((b) => b.boss!.id);
+export const bossSpec = (id: BossId): BossSpec => BOSSES.find((b) => b.boss!.id === id)!.boss!;
+/** A level any pupil might ask to start: a digging level or a boss fight. */
+export const isLevel = (level: number) => Number.isInteger(level) && ((level >= 1 && level <= LAST_DEPTH) || isBoss(level));
+/** Most Strike! questions in one fight. After that a weak-spot hit counts without a question. */
+export const BOSS_QUESTION_CAP = 12;
+/** Speed Strike: beat a boss with at least this many seconds left. */
+export const SPEED_STRIKE_SECONDS = 30;
+
 export const levelSpec = (level: number): LevelSpec =>
-  level > LAST_BED ? ASTEROIDS[level - FIRST_ASTEROID] : level > LAST_CAVERN ? BEDS[level - FIRST_BED] : level > LAST_LEVEL ? CAVERNS[level - FIRST_CAVERN] : LEVELS[level - 1];
+  isBoss(level) ? BOSSES[level - FIRST_BOSS] : level > LAST_BED ? ASTEROIDS[level - FIRST_ASTEROID] : level > LAST_CAVERN ? BEDS[level - FIRST_BED] : level > LAST_LEVEL ? CAVERNS[level - FIRST_CAVERN] : LEVELS[level - 1];
 /** A field is made again (from the next seed in line) until its gems are worth at least this many times the target. */
 export const FIELD_VALUE_MARGIN = 1.5;
 /** Big rocks placed just above the Heart Diamond on level 10 (counted in bigRocks). */
@@ -336,7 +391,7 @@ export const DIAMOND_OPENING = 6;
 /** Most Hold on! questions in one level. After that nothing slips. */
 export const QUESTION_CAP = 6;
 export const QUESTION_CAP_LAST = 8;
-export const questionCap = (level: number) => (level === LAST_LEVEL || level === LAST_CAVERN || level === LAST_BED || level === LAST_ASTEROID ? QUESTION_CAP_LAST : QUESTION_CAP);
+export const questionCap = (level: number) => (isBoss(level) ? BOSS_QUESTION_CAP : level === LAST_LEVEL || level === LAST_CAVERN || level === LAST_BED || level === LAST_ASTEROID ? QUESTION_CAP_LAST : QUESTION_CAP);
 
 // ---- Stars ----
 /** Two stars: passed with at least this many seconds left. */
@@ -377,7 +432,7 @@ export const BOOST_IDS: readonly BoostId[] = BOOSTS.map((b) => b.id);
 /** The boosts a mystery sack can give (the first four, so sacks are as they always were). */
 export const SACK_BOOST_IDS: readonly BoostId[] = ['strongWinch', 'luckyCharm', 'extraTime', 'rockBlaster'];
 /** The boosts on sale before a level. */
-export const boostsFor = (level: number): readonly Boost[] => BOOSTS.filter((b) => (b.caverns ? isCavern(level) : b.beds ? isBed(level) : b.asteroids ? isAsteroid(level) : true));
+export const boostsFor = (level: number): readonly Boost[] => (isBoss(level) ? [] : BOOSTS).filter((b) => (b.caverns ? isCavern(level) : b.beds ? isBed(level) : b.asteroids ? isAsteroid(level) : true));
 /** The number a boost's price is worked out from: the level, or the cavern's own number (1 to 10) in the Monster Dig. */
 export const priceLevel = (level: number) => (isAsteroid(level) ? level - LAST_BED : isBed(level) ? level - LAST_CAVERN : isCavern(level) ? level - LAST_LEVEL : level);
 /** Monster Lure: rare, giant and ultra monsters this many times as likely. */
@@ -415,13 +470,18 @@ export type MonsterMeasure = 'diamond_monster_kinds' | 'diamond_monster_total' |
 export type FossilMeasure = 'diamond_fossil_bones' | 'diamond_fossil_skeletons' | 'diamond_fossil_half' | 'diamond_fossil_ammonite' | 'diamond_fossil_megalodon';
 export type FindMeasure = 'diamond_find_kinds' | 'diamond_find_lily';
 export type SpaceMeasure = 'diamond_space_kinds' | 'diamond_space_shooting' | 'diamond_space_heart' | 'diamond_space_dodger' | 'diamond_space_stars';
+export type BossMeasure = 'diamond_boss_kinds' | 'diamond_boss_mole' | 'diamond_boss_worm' | 'diamond_boss_dragon' | 'diamond_boss_king' | 'diamond_boss_speed';
+/** Each boss's own achievement measure (1 once it has been beaten). */
+export const BOSS_MEASURE: Record<BossId, BossMeasure> = { grumble: 'diamond_boss_mole', wriggla: 'diamond_boss_worm', bonejaw: 'diamond_boss_dragon', moleKing: 'diamond_boss_king' };
+export type JewelMeasure = 'diamond_jewel_kinds' | 'diamond_jewel_sparkle' | 'diamond_jewel_crown';
+export type PetMeasure = 'diamond_pet_count' | 'diamond_pet_level' | 'diamond_pet_treats';
 export interface WorkshopItem {
   id: string;
   name: string;
   slot: Slot;
   rarity: Rarity;
   /** Can't be bought: comes with this achievement (or this many Monster Book kinds). */
-  earnedBy?: AchievementMeasure | 'diamond_monster_kinds' | 'diamond_fossil_skeletons' | 'diamond_space_kinds';
+  earnedBy?: AchievementMeasure | 'diamond_monster_kinds' | 'diamond_fossil_skeletons' | 'diamond_space_kinds' | BossMeasure;
   /** What `earnedBy` must reach, when not ACHIEVEMENT_NEEDS's number. */
   needs?: number;
 }
@@ -479,7 +539,31 @@ export const ACHIEVEMENTS = [
   { id: 'diamond-space-heart', name: 'Star Heart', emoji: '💫', measure: 'diamond_space_heart', goal: 1, for: 'Bring up the Star Heart' },
   { id: 'diamond-space-dodger', name: 'Shower Dodger', emoji: '🛡️', measure: 'diamond_space_dodger', goal: 1, for: 'Pass a meteor shower level without one empty drop' },
   { id: 'diamond-space-ace', name: 'Space Ace: all 30 stars', emoji: '🚀', measure: 'diamond_space_stars', goal: 30, for: '3 stars on all 10 asteroid levels' },
+  // Burrow Boss (docs/DIAMOND-BOSS-PLAN.md): kept for good.
+  { id: 'diamond-boss-first', name: 'Boss Beater', emoji: '🥊', measure: 'diamond_boss_kinds', goal: 1, for: 'Beat your first Burrow Boss' },
+  { id: 'diamond-boss-mole', name: 'Mole Mauler', emoji: '🐹', measure: 'diamond_boss_mole', goal: 1, for: 'Beat Grumble the Giant Mole' },
+  { id: 'diamond-boss-worm', name: 'Worm Wrangler', emoji: '🪱', measure: 'diamond_boss_worm', goal: 1, for: 'Beat Queen Wriggla, the cave worm' },
+  { id: 'diamond-boss-dragon', name: 'Dragon Tamer', emoji: '🐉', measure: 'diamond_boss_dragon', goal: 1, for: 'Beat Old Bonejaw, the fossil dragon' },
+  { id: 'diamond-boss-king', name: 'Mole King Crusher', emoji: '👑', measure: 'diamond_boss_king', goal: 1, for: 'Beat the Meteor Mole King' },
+  { id: 'diamond-boss-speed', name: 'Speed Strike', emoji: '⚡', measure: 'diamond_boss_speed', goal: 1, for: 'Beat any boss with 30 seconds left' },
+  { id: 'diamond-boss-all', name: 'All Four Bosses', emoji: '🏆', measure: 'diamond_boss_kinds', goal: 4, for: 'Beat all four Burrow Bosses' },
+  // Jeweller's Bench (docs/DIAMOND-JEWELLER-PLAN.md): kept for good.
+  { id: 'diamond-jewel-first', name: 'First Jewel', emoji: '💍', measure: 'diamond_jewel_kinds', goal: 1, for: 'Make your first piece at the Jeweller’s Bench' },
+  { id: 'diamond-jewel-five', name: 'Five Jewels', emoji: '📿', measure: 'diamond_jewel_kinds', goal: 5, for: 'Make 5 different pieces at the Jeweller’s Bench' },
+  { id: 'diamond-jewel-sparkle', name: 'Sparkle Master', emoji: '✨', measure: 'diamond_jewel_sparkle', goal: 1, for: 'Polish a piece to 3 sparkles' },
+  { id: 'diamond-jewel-royal', name: 'Royal Collection: all 16', emoji: '🏰', measure: 'diamond_jewel_kinds', goal: 16, for: 'Make all 16 pieces for your Jewel Case' },
+  { id: 'diamond-jewel-crown', name: 'Crowned', emoji: '👑', measure: 'diamond_jewel_crown', goal: 1, for: 'Make the Heart Diamond Crown' },
+  // Dig Pets (docs/DIAMOND-PET-PLAN.md): kept for good.
+  { id: 'diamond-pet-hatched', name: 'Hatched!', emoji: '🥚', measure: 'diamond_pet_count', goal: 1, for: 'Hatch your first Dig Pet' },
+  { id: 'diamond-pet-friends', name: 'Best Friends: pet level 3', emoji: '🤝', measure: 'diamond_pet_level', goal: 3, for: 'Grow a Dig Pet to level 3' },
+  { id: 'diamond-pet-super', name: 'Super Pet: pet level 5', emoji: '🌟', measure: 'diamond_pet_level', goal: 5, for: 'Grow a Dig Pet to level 5' },
+  { id: 'diamond-pet-two', name: 'Two Pets', emoji: '🐾', measure: 'diamond_pet_count', goal: 2, for: 'Hatch a second Dig Pet' },
+  { id: 'diamond-pet-treats', name: 'Treat Time: 10 days', emoji: '🍪', measure: 'diamond_pet_treats', goal: 10, for: 'Play Treat Time on 10 different days' },
 ] as const;
+/** Boss trophy steps: bosses beaten for bronze, silver and gold. */
+export const BOSS_CUP_STEPS = [1, 3, 4] as const;
+/** Pet trophy steps (bronze, silver, gold): a pet at level 3, a pet at level 5, two pets at level 5. */
+export const PET_CUP_STEPS = ['a pet at level 3', 'a pet at level 5', 'two pets at level 5'] as const;
 /** Star Chart trophy steps: kinds of space find for bronze, silver and gold. */
 export const STAR_CHART_CUP_STEPS = [4, 8, 12] as const;
 /** Fossil Museum trophy steps: whole skeletons for bronze, silver and gold. */
@@ -490,4 +574,4 @@ export const MONSTER_CUP_STEPS = [15, 40, 75] as const;
 export const RARE_CUP_STEPS = [3, 5, 7] as const;
 
 // ---- Points (rules_fn, Stage 4) ----
-export const POINTS = { firstPass: 2, newStar: 1, diamond: 5, firstMonster: 3, firstFossil: 3, firstSpace: 3 };
+export const POINTS = { firstPass: 2, newStar: 1, diamond: 5, firstMonster: 3, firstFossil: 3, firstSpace: 3, firstBoss: 5 };

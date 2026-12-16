@@ -1,0 +1,53 @@
+{
+  "game": "diamond-pets-trophies",
+  "filename_prefix": "diamond-pets/trophy",
+  "style": "epic",
+  "seed_by": "name",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-pets-trophies",
+  "picks": "docs/diamond-pet-art/trophy-picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "pet-trophy-bronze",
+      "prompt": "A trophy cup standing on a pedestal, a little kiwi bird and a speckled egg sitting on top of the cup, a paw print on the front of the pedestal, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and just a few small sparkles. One trophy, centred.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "pet-trophy-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "pet-trophy-silver",
+      "prompt": "A trophy cup standing on a pedestal, a little round brown kiwi bird with a long thin beak and a speckled egg sitting on top of the cup, a paw print on the front of the pedestal, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. One trophy, centred.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "pet-trophy-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "pet-trophy-gold",
+      "prompt": "A trophy cup standing on a pedestal, a little kiwi bird and a speckled egg sitting on top of the cup, a paw print on the front of the pedestal, made of dazzling polished gold, richly ornate, brilliant golden light and big bright sparkles. One trophy, centred.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "pet-trophy-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

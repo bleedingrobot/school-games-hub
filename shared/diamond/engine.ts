@@ -10,13 +10,16 @@
 import {
   DIAMOND_COINS, DIAMOND_SLIPS, EXTRA_TIME_SECONDS, FALL_DISTANCE, FIELD_H, FIELD_W, GEMS, LAST_LEVEL, LUCKY_CHARM,
   PIVOT, REEL_SPEED, ROCKS, SHOOT_SPEED, SLIP_AT, STARTER, STAR_TWO_SECONDS, STRONG_WINCH, SWING_RANGE, SWING_SPEED,
-  TICKS_PER_SECOND, CLAW_R, LOW_GRAVITY, gemOf, isAsteroid, isBed, isCavern, levelSpec, questionCap, type BoostId, type GemId, type Weight,
+  TICKS_PER_SECOND, CLAW_R, LOW_GRAVITY, gemOf, isAsteroid, isBoss, isBed, isCavern, levelSpec, questionCap, type BoostId, type GemId, type Weight,
 } from './config';
 import { STAR_HEART_WOBBLES, spaceGoalMet, spaceRule, type Found } from './space';
 import { MEGALODON_CRACKS, bedGoalMet, fossilRule, type Dug } from './fossils';
 import { SHINY_WRIGGLE, TIER_RULES, ULTRA_WRIGGLES, goalMet as cavernGoalMet, monsterCoins, type Caught } from './caverns';
 import { direction, makeField, makeStarterField, shownAt, thingAt, type Thing } from './field';
+import { anchorAt, fightCoins, nextAnchor, spotAt } from './bosses';
 import { STREAM, makeRandom, mixSeed } from './random';
+import { petPowers, sniffTargets } from './pets';
+import { JEWEL_PERK_PERCENT } from './jeweller';
 
 export type Phase = 'swing' | 'out' | 'reel' | 'question' | 'done';
 
@@ -34,6 +37,8 @@ export interface Slip {
   fossil?: string;
   /** The space find that wobbled loose (Asteroid Mine): its id. */
   space?: string;
+  /** A Strike! on a boss's weak spot (boss fights): `held` is a hit. */
+  strike?: true;
   tick: number;
   /** How far out the claw was when it slipped. */
   length: number;
@@ -74,6 +79,9 @@ export interface Shot {
   space?: string;
   /** The Tractor Beam saved this one's first wobble. */
   beamed?: boolean;
+  /** Boss fights: the claw bonked off the boss's body, or struck a weak spot (a hit, a miss, or a hit past the question cap). */
+  bonk?: boolean;
+  strike?: 'hit' | 'miss' | 'free';
 }
 
 export interface LevelState {
@@ -122,6 +130,11 @@ export interface LevelState {
   fossils: Dug[];
   /** Space finds brought up (Asteroid Mine). */
   space: Found[];
+  /** Boss fights: hits landed on weak spots (free ones too), hits past the question cap, weak spots touched, and the spot waiting on a Strike! question. */
+  bossHits: number;
+  freeHits: number;
+  strikes: number;
+  strikeSpot: number | null;
   banked: number;
   coins: number;
   passTick: number | null;
@@ -131,6 +144,14 @@ export interface LevelState {
   freeBoost: BoostId | null;
   shots: Shot[];
   slips: Slip[];
+  /** The riding pet's level for this go (0: no pet), from the save at levelStart (docs/DIAMOND-PET-PLAN.md). */
+  pet: number;
+  /** Buried things the pet sniffed out: they glow for the first few seconds (looks only). */
+  sniffed: number[];
+  /** A worn 3-sparkle jewel for this go (Jeweller's Bench), from the save at levelStart. */
+  jewel: boolean;
+  /** Extra coins on gems from perks so far (the pet's Lucky Paw, a worn 3-sparkle jewel). */
+  bonusCoins: number;
 }
 
 export interface LevelResult {
@@ -153,7 +174,9 @@ export interface LevelResult {
   /** Space finds brought up (Asteroid Mine; empty on other levels). Missing in results from before the Asteroid Mine. */
   space?: Found[];
   diamond: boolean;
-  /** Hold on! questions used, and how many were held. */
+  /** Boss fights only: hits landed (free ones past the question cap too), of the boss's health. */
+  boss?: { hits: number; free: number; health: number; /** Ticks left on the clock at the winning hit. */ left: number };
+  /** Hold on! questions used (Strike! questions too), and how many were held (or hit). */
   questions: number;
   held: number;
   slips: Slip[];
@@ -162,6 +185,30 @@ export interface LevelResult {
   freeBoost: BoostId | null;
   /** The tick the level ended. */
   endTick: number;
+  /** Coins the gem perks added (the pet's Lucky Paw, a worn 3-sparkle jewel; already in `coins`). Only on goes with a pet or a sparkly jewel. */
+  perkCoins?: number;
+}
+
+/** Perks that add coins to gems. Every perk's percent is added up first. */
+export interface GemPerks {
+  /** The riding pet's level (Lucky Paw at level 5: +10%). */
+  pet?: number;
+  /** A worn 3-sparkle jewel (Jeweller's Bench: +5%). */
+  jewel?: boolean;
+}
+
+/** Every gem perk's percent, added up (0: none). */
+export const gemPerkPercent = (perks: GemPerks): number =>
+  petPowers(perks.pet ?? 0).gemBonusPercent + (perks.jewel ? JEWEL_PERK_PERCENT : 0);
+
+/**
+ * The extra coins `value` worth of gems pays, from every perk together (the pet's Lucky Paw +10%, a worn 3-sparkle jewel
+ * +5%), rounded down once. A go works it out on all the gem value banked so far, so small gems add up too (`bank`).
+ * The one place gem coin bonuses are worked out, so the browser and the server's replay agree.
+ */
+export function gemBonusCoins(value: number, perks: GemPerks): number {
+  const percent = gemPerkPercent(perks);
+  return percent > 0 && value > 0 ? Math.floor((value * percent) / 100) : 0;
 }
 
 const has = (s: LevelState, b: BoostId) => s.boosts.includes(b);
@@ -170,19 +217,22 @@ const has = (s: LevelState, b: BoostId) => s.boosts.includes(b);
  * `field` is the seed of what's buried. It is the go's own seed unless the pupil left an earlier go of this level
  * unfinished: then the same field comes back (server.ts), so leaving and coming in again can't fish for rare gems.
  */
-export function startLevel(level: number, seed: number, boosts: readonly BoostId[] = [], starter = false, field = seed): LevelState {
+export function startLevel(level: number, seed: number, boosts: readonly BoostId[] = [], starter = false, field = seed, pet = 0, jewel = false): LevelState {
   const spec = levelSpec(level);
   const isStarter = starter && level === 1;
   const things = isStarter ? makeStarterField(field) : makeField(level, field, boosts.includes('monsterLure'));
-  const seconds = spec.seconds + (boosts.includes('extraTime') ? EXTRA_TIME_SECONDS : 0);
+  // The pet's Dig Buddy adds seconds; its Sniff only reads the field, so the field is the same with or without a pet.
+  // A boss fight is the same for everyone: the pet rides along, but no Dig Buddy, Sniff or gem perks (no gems there anyway).
+  const fight = isBoss(level);
+  const seconds = spec.seconds + (boosts.includes('extraTime') ? EXTRA_TIME_SECONDS : 0) + (fight ? 0 : petPowers(pet).extraSeconds);
   return {
     level, seed, field, boosts: [...new Set(boosts)], starter: isStarter, things,
     buried: new Set(things.map((t) => t.id)),
     tick: 0, endTick: seconds * TICKS_PER_SECOND, phase: 'swing',
     swing: 0, swingDir: 1, starterSwing: isStarter, degree: 0, length: 0,
     grabbed: null, carrying: null, carryingMonster: null, carryingFossil: null, carryingSpace: null, weight: 'empty', slipsDue: [], catchNo: 0, slotsUsed: 0, waitingSlot: null,
-    blasterLeft: boosts.includes('rockBlaster'), netLeft: boosts.includes('monsterNet'), brushLeft: boosts.includes('fossilBrush'), beamLeft: boosts.includes('tractorBeam'), monsters: [], fossils: [], space: [], banked: 0, coins: 0, passTick: null, leftAtPass: 0, caught: {}, freeBoost: null,
-    shots: [], slips: [],
+    blasterLeft: boosts.includes('rockBlaster'), netLeft: boosts.includes('monsterNet'), brushLeft: boosts.includes('fossilBrush'), beamLeft: boosts.includes('tractorBeam'), monsters: [], fossils: [], space: [], bossHits: 0, freeHits: 0, strikes: 0, strikeSpot: null, banked: 0, coins: 0, passTick: null, leftAtPass: 0, caught: {}, freeBoost: null,
+    shots: [], slips: [], pet, sniffed: fight ? [] : sniffTargets(things, pet), jewel: jewel && !fight, bonusCoins: 0,
   };
 }
 
@@ -191,7 +241,8 @@ export const clawDegree = (s: LevelState) => (s.swing - (s.swing % 10)) / 10;
 
 /** Has the level's goal been met (the target; on the last level the Heart Diamond; in a cavern or bed its own goal)? */
 function goalMet(s: LevelState): boolean {
-  const { cavern, bed, asteroid } = levelSpec(s.level);
+  const { cavern, bed, asteroid, boss } = levelSpec(s.level);
+  if (boss) return s.bossHits >= boss.health;
   if (asteroid) return spaceGoalMet(asteroid.goal, s.space);
   if (cavern) return cavernGoalMet(cavern.goal, s.monsters);
   if (bed) return bedGoalMet(bed.goal, s.fossils);
@@ -341,7 +392,10 @@ function bank(s: LevelState) {
     const value = t?.kind === 'gem' && t.value !== undefined ? t.value : gemOf(gem).value;
     s.caught[gem] = (s.caught[gem] ?? 0) + 1;
     s.banked += value;
-    const coins = value + (gem === 'heartDiamond' ? DIAMOND_COINS : 0);
+    // Gem perks on everything banked so far, less what earlier gems already paid (rounded down once for the go).
+    const bonus = gemBonusCoins(s.banked, { pet: s.pet, jewel: s.jewel }) - s.bonusCoins;
+    s.bonusCoins += bonus;
+    const coins = value + bonus + (gem === 'heartDiamond' ? DIAMOND_COINS : 0);
     s.coins += coins;
     shot.banked = value;
     shot.coins = coins;
@@ -355,8 +409,8 @@ function bank(s: LevelState) {
   s.length = 0;
   s.phase = 'swing';
   if (s.passTick === null && goalMet(s)) { s.passTick = s.tick; s.leftAtPass = s.endTick - s.tick; }
-  // The last level ends as soon as the Heart Diamond is up.
-  if (s.level === LAST_LEVEL && goalMet(s)) s.phase = 'done';
+  // The last level ends as soon as the Heart Diamond is up, and a boss fight once the claw is back up after the winning hit.
+  if ((s.level === LAST_LEVEL || isBoss(s.level)) && goalMet(s)) s.phase = 'done';
 }
 
 /**
@@ -379,6 +433,8 @@ export function step(s: LevelState, press: 'drop' | 'finish' | null = null): voi
     const at = tip(s);
     let hit: Thing | null = null;
     let hitD2 = 0;
+    // A weak spot within reach beats the boss's body behind it (only boss fights have spots).
+    let spot: Thing | null = null;
     for (const t of s.things) {
       if (!s.buried.has(t.id) || !shownAt(t, s.tick)) continue;
       const p = thingAt(t, s.tick);
@@ -387,8 +443,11 @@ export function step(s: LevelState, press: 'drop' | 'finish' | null = null): voi
       const d2 = ddx * ddx + ddy * ddy;
       const reach = t.r + CLAW_R;
       if (d2 <= reach * reach && (!hit || d2 < hitD2)) { hit = t; hitD2 = d2; }
+      if (t.kind === 'spot' && d2 <= reach * reach) spot = t;
     }
-    if (hit) grab(s, hit);
+    if (spot) hit = spot;
+    if (hit?.kind === 'boss' || hit?.kind === 'spot') strike(s, hit);
+    else if (hit) grab(s, hit);
     else if (at.x < 0 || at.x > FIELD_W || at.y > FIELD_H) {
       const shot = s.shots[s.shots.length - 1];
       shot.turnTick = s.tick;
@@ -417,8 +476,68 @@ export function step(s: LevelState, press: 'drop' | 'finish' | null = null): voi
   }
 }
 
+/**
+ * The claw touched the boss (boss fights). Its body: it bonks off and comes back empty. A weak spot: a Strike! question
+ * (the clock stops), or past the question cap a hit straight away. Either way the claw reels back up empty.
+ */
+function strike(s: LevelState, t: Thing) {
+  const shot = s.shots[s.shots.length - 1];
+  shot.turnTick = s.tick;
+  shot.length = s.length;
+  shot.grabbed = t.id;
+  shot.kind = t.kind;
+  s.phase = 'reel';
+  s.weight = 'empty';
+  s.grabbed = null;
+  s.slipsDue = [];
+  if (t.kind === 'boss') { shot.bonk = true; return; }
+  if (s.slotsUsed < questionCap(s.level)) {
+    s.strikeSpot = t.id;
+    s.waitingSlot = s.slotsUsed++;
+    s.phase = 'question';
+    return;
+  }
+  shot.strike = 'free';
+  s.freeHits++;
+  struck(s, t.id, true);
+}
+
+/** A weak spot was struck: a hit takes one off the boss's health; either way the spot moves to a new place on the boss (from the seed). */
+function struck(s: LevelState, id: number, hit: boolean) {
+  const b = levelSpec(s.level).boss!;
+  if (hit) {
+    s.bossHits++;
+    s.coins = fightCoins(b, s.bossHits);
+  }
+  const i = s.things.findIndex((o) => o.id === id);
+  const t = s.things[i];
+  const rng = makeRandom(mixSeed(s.seed, STREAM.boss + 1 + s.strikes));
+  s.strikes++;
+  const taken = s.things.filter((o) => o.spot && o.id !== id).map((o) => o.spot!.anchor);
+  const anchor = nextAnchor(rng, taken, t.spot!.anchor);
+  const weak = { ...t.spot!, anchor, ...anchorAt(b, anchor) };
+  s.things[i] = { ...t, spot: weak, ...spotAt(weak, s.tick) };
+  if (s.passTick === null && goalMet(s)) {
+    s.passTick = s.tick;
+    s.leftAtPass = s.endTick - s.tick;
+    // Beaten: the weak spots go dark.
+    for (const o of s.things) if (o.spot) s.buried.delete(o.id);
+  }
+}
+
 /** The server's mark for the question the level is waiting on. Right: the claw holds on. Wrong: the gem falls back into the rock. */
 export function answer(s: LevelState, correct: boolean): void {
+  if (s.phase === 'question' && s.waitingSlot !== null && s.strikeSpot !== null) {
+    // A Strike! question: right is a hit; wrong, and the boss shrugs it off (the spot moves).
+    s.slips.push({ slot: s.waitingSlot, catchNo: s.catchNo, tick: s.tick, length: s.length, held: correct, strike: true });
+    s.shots[s.shots.length - 1].strike = correct ? 'hit' : 'miss';
+    const id = s.strikeSpot;
+    s.strikeSpot = null;
+    s.waitingSlot = null;
+    s.phase = 'reel';
+    struck(s, id, correct);
+    return;
+  }
   if (s.phase !== 'question' || s.waitingSlot === null || !s.grabbed || !(s.carrying || s.carryingMonster || s.carryingFossil || s.carryingSpace)) return;
   const slip: Slip = { slot: s.waitingSlot, catchNo: s.catchNo - 1, tick: s.tick, length: s.length, held: correct };
   if (s.carrying) slip.gem = s.carrying;
@@ -485,7 +604,8 @@ export function levelResult(s: LevelState): LevelResult {
   let stars: LevelResult['stars'] = 0;
   if (passed) {
     stars = 1;
-    if (s.leftAtPass >= STAR_TWO_SECONDS * TICKS_PER_SECOND) {
+    // A boss fight has no stars: a win is a win (its time goes in the Boss Hall).
+    if (!level.boss && s.leftAtPass >= STAR_TWO_SECONDS * TICKS_PER_SECOND) {
       stars = 2;
       // A cavern's third star: every monster in it caught; a bed's: every fossil dug up; an asteroid's: every space find.
       // Other levels: every kind of gem.
@@ -498,6 +618,8 @@ export function levelResult(s: LevelState): LevelResult {
     ticksLeft: Math.max(0, s.endTick - s.tick), caught: { ...s.caught }, monsters: [...s.monsters], fossils: [...s.fossils], space: [...s.space], diamond: (s.caught.heartDiamond ?? 0) > 0,
     questions: s.slips.length, held: s.slips.filter((x) => x.held).length, slips: s.slips, shots: s.shots,
     freeBoost: s.freeBoost, endTick: s.tick,
+    ...(level.boss ? { boss: { hits: s.bossHits, free: s.freeHits, health: level.boss.health, left: s.leftAtPass } } : {}),
+    ...(!level.boss && (s.pet > 0 || s.jewel) ? { perkCoins: s.bonusCoins } : {}),
   };
 }
 
@@ -515,6 +637,10 @@ export interface LevelInput {
   starter?: boolean;
   /** The field's seed, if not the go's own (see startLevel). */
   field?: number;
+  /** The riding pet's level when the go started (0 or missing: no pet). */
+  pet?: number;
+  /** A worn 3-sparkle jewel when the go started (missing: none). */
+  jewel?: boolean;
 }
 
 /** Most ticks a level could ever run (time, extra time and every sack's seconds), so a replay always stops. */
@@ -522,7 +648,7 @@ const MOST_TICKS = 10 * 60 * TICKS_PER_SECOND;
 
 /** Replay a whole level from its seed and what the pupil pressed. The server saves exactly this. */
 export function playLevel(input: LevelInput): LevelResult {
-  const s = startLevel(input.level, input.seed, input.boosts ?? [], input.starter ?? false, input.field ?? input.seed);
+  const s = startLevel(input.level, input.seed, input.boosts ?? [], input.starter ?? false, input.field ?? input.seed, input.pet ?? 0, input.jewel ?? false);
   const drops = [...input.drops].sort((a, b) => a - b);
   const marks = input.marks ?? [];
   let next = 0;
