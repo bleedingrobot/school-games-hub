@@ -473,6 +473,8 @@ export type SpaceMeasure = 'diamond_space_kinds' | 'diamond_space_shooting' | 'd
 export type BossMeasure = 'diamond_boss_kinds' | 'diamond_boss_mole' | 'diamond_boss_worm' | 'diamond_boss_dragon' | 'diamond_boss_king' | 'diamond_boss_speed';
 /** Each boss's own achievement measure (1 once it has been beaten). */
 export const BOSS_MEASURE: Record<BossId, BossMeasure> = { grumble: 'diamond_boss_mole', wriggla: 'diamond_boss_worm', bonejaw: 'diamond_boss_dragon', moleKing: 'diamond_boss_king' };
+export type JewelMeasure = 'diamond_jewel_kinds' | 'diamond_jewel_sparkle' | 'diamond_jewel_crown';
+export type PetMeasure = 'diamond_pet_count' | 'diamond_pet_level' | 'diamond_pet_treats';
 export interface WorkshopItem {
   id: string;
   name: string;
@@ -545,9 +547,23 @@ export const ACHIEVEMENTS = [
   { id: 'diamond-boss-king', name: 'Mole King Crusher', emoji: '👑', measure: 'diamond_boss_king', goal: 1, for: 'Beat the Meteor Mole King' },
   { id: 'diamond-boss-speed', name: 'Speed Strike', emoji: '⚡', measure: 'diamond_boss_speed', goal: 1, for: 'Beat any boss with 30 seconds left' },
   { id: 'diamond-boss-all', name: 'All Four Bosses', emoji: '🏆', measure: 'diamond_boss_kinds', goal: 4, for: 'Beat all four Burrow Bosses' },
+  // Jeweller's Bench (docs/DIAMOND-JEWELLER-PLAN.md): kept for good.
+  { id: 'diamond-jewel-first', name: 'First Jewel', emoji: '💍', measure: 'diamond_jewel_kinds', goal: 1, for: 'Make your first piece at the Jeweller’s Bench' },
+  { id: 'diamond-jewel-five', name: 'Five Jewels', emoji: '📿', measure: 'diamond_jewel_kinds', goal: 5, for: 'Make 5 different pieces at the Jeweller’s Bench' },
+  { id: 'diamond-jewel-sparkle', name: 'Sparkle Master', emoji: '✨', measure: 'diamond_jewel_sparkle', goal: 1, for: 'Polish a piece to 3 sparkles' },
+  { id: 'diamond-jewel-royal', name: 'Royal Collection: all 16', emoji: '🏰', measure: 'diamond_jewel_kinds', goal: 16, for: 'Make all 16 pieces for your Jewel Case' },
+  { id: 'diamond-jewel-crown', name: 'Crowned', emoji: '👑', measure: 'diamond_jewel_crown', goal: 1, for: 'Make the Heart Diamond Crown' },
+  // Dig Pets (docs/DIAMOND-PET-PLAN.md): kept for good.
+  { id: 'diamond-pet-hatched', name: 'Hatched!', emoji: '🥚', measure: 'diamond_pet_count', goal: 1, for: 'Hatch your first Dig Pet' },
+  { id: 'diamond-pet-friends', name: 'Best Friends: pet level 3', emoji: '🤝', measure: 'diamond_pet_level', goal: 3, for: 'Grow a Dig Pet to level 3' },
+  { id: 'diamond-pet-super', name: 'Super Pet: pet level 5', emoji: '🌟', measure: 'diamond_pet_level', goal: 5, for: 'Grow a Dig Pet to level 5' },
+  { id: 'diamond-pet-two', name: 'Two Pets', emoji: '🐾', measure: 'diamond_pet_count', goal: 2, for: 'Hatch a second Dig Pet' },
+  { id: 'diamond-pet-treats', name: 'Treat Time: 10 days', emoji: '🍪', measure: 'diamond_pet_treats', goal: 10, for: 'Play Treat Time on 10 different days' },
 ] as const;
 /** Boss trophy steps: bosses beaten for bronze, silver and gold. */
 export const BOSS_CUP_STEPS = [1, 3, 4] as const;
+/** Pet trophy steps (bronze, silver, gold): a pet at level 3, a pet at level 5, two pets at level 5. */
+export const PET_CUP_STEPS = ['a pet at level 3', 'a pet at level 5', 'two pets at level 5'] as const;
 /** Star Chart trophy steps: kinds of space find for bronze, silver and gold. */
 export const STAR_CHART_CUP_STEPS = [4, 8, 12] as const;
 /** Fossil Museum trophy steps: whole skeletons for bronze, silver and gold. */

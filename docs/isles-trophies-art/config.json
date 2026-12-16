@@ -1,0 +1,159 @@
+{
+  "_from": "docs/profile-art/config.json (style epic). Sky Isles new islands' trophies (docs/plans/isles-expansions/PLAN.md section 7): a picture for each landmark and Master of the Skies in three metals.",
+  "game": "isles-trophies",
+  "filename_prefix": "isles-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/isles-trophies",
+  "picks": "docs/isles-trophies-art/picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "aurora-beacon",
+      "prompt": "A tall spire of clear glowing blue ice on a tiny floating snowy sky island, green and violet northern lights flowing up from the crystal at its tip across a starry sky. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "aurora-beacon",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "great-sandcastle",
+      "prompt": "A giant golden sandcastle with tall towers and seashell windows on a tiny floating sandy sky island, a bright flag flying on top, sparkling sea spray around it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "great-sandcastle",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "phoenix-nest",
+      "prompt": "A friendly baby phoenix bird made of red and gold flames spreading its wings above a golden nest on a tiny floating volcanic sky island. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "phoenix-nest",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "singing-tree",
+      "prompt": "A huge magnificent kauri tree in full bloom with glowing golden flowers on a tiny floating mossy sky island, friendly tūī and kererū birds singing in its branches. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "singing-tree",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "star-kite",
+      "prompt": "A giant woven flax kite decorated with feathers flying high above a tiny floating sky island at night, nine bright stars glowing in a cluster above it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "star-kite",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "sun-fountain",
+      "prompt": "A big tiled fountain topped with a golden sun on a tiny floating desert sky island with palm trees, sparkling water bursting high into the air. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "sun-fountain",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "glowing-pearl",
+      "prompt": "A giant open clam shell holding a huge glowing pearl in a pink coral palace, bubbles and light rays all around. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "glowing-pearl",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "birthday-cake",
+      "prompt": "A giant three-layer birthday cake with pink icing and sprinkles, its tall candles lit and colourful fireworks popping above it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "birthday-cake",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "sky-master-bronze",
+      "prompt": "A magnificent trophy cup made of warm polished bronze metal, with nine tiny floating islands circling its rim and a little lighthouse on top, ornate engraving, a soft glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "sky-master-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "sky-master-silver",
+      "prompt": "A magnificent trophy cup made of gleaming polished silver metal, with nine tiny floating islands circling its rim and a little lighthouse on top, ornate engraving, a soft glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "sky-master-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "sky-master-gold",
+      "prompt": "A magnificent trophy cup made of shining polished gold metal, with nine tiny floating islands circling its rim and a little lighthouse on top, ornate engraving, a soft glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "sky-master-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

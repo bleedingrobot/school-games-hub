@@ -126,6 +126,7 @@
   position: absolute; top: -9px; right: -6px; background: var(--dd-gold); color: var(--dd-gold-ink); border-radius: 999px;
   padding: 2px 8px; font-size: 0.75rem; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); white-space: nowrap;
 }
+.dd-tile--wide { grid-column: span 2; min-height: 54px; flex-direction: row; gap: 8px; }
 .dd-tile:hover { border-color: var(--dd-gold); }
 .dd-tile:active { transform: translateY(2px); box-shadow: 0 2px 0 #0d0906; }
 
@@ -260,13 +261,22 @@
   .dd-bubble__text { margin: 0; flex: 1; font-size: 0.92rem; line-height: 1.25; }
   .dd-bubble .dd-btn--small { flex: none; padding: 4px 10px; font-size: 0.85rem; }
   .dd-root .dd-map .dd-btn--big { min-height: 64px; font-size: 1.5rem; }
-  .dd-menu__row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .dd-menu__row:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .dd-menu__row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .dd-menu__row .dd-tile--wide { grid-column: auto; flex-direction: column; min-height: 62px; gap: 2px; }
   .dd-tile { min-height: 62px; padding: 6px 2px; border-radius: 14px; font-size: 0.85rem; }
   .dd-tile__icon { font-size: 1.4rem; }
   .dd-tile__long { display: none; }
   .dd-tile__short { display: inline; }
   .dd-tile__badge { top: -8px; right: -4px; font-size: 0.65rem; padding: 1px 6px; }
+  /* Six tiles once there's a Dig Pet: Shop, Bench, Books, Hall, Help, Pet, still one row. */
+  .dd-menu__row:has(.dd-tile--pet) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .dd-menu__row:has(.dd-tile--pet) .dd-tile { padding: 6px 1px; font-size: 0.8rem; }
+  .dd-menu__row:has(.dd-tile--pet) .dd-tile--pet { grid-column: auto; flex-direction: column; min-height: 62px; gap: 2px; }
+  /* Or six with the Boss Hall and no pet; with both (seven), two rows of four. */
+  .dd-menu__row:has(.dd-tile--boss) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .dd-menu__row:has(.dd-tile--boss) .dd-tile { padding: 6px 1px; font-size: 0.8rem; }
+  .dd-menu__row:has(.dd-tile--pet):has(.dd-tile--boss) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .dd-menu__row:has(.dd-tile--pet):has(.dd-tile--boss) .dd-tile { min-height: 54px; padding: 4px 2px; font-size: 0.85rem; }
 }
 
 /* A phone on its side: the chosen level and the strip on the left, Nugget and the buttons on the right. */
@@ -722,8 +732,53 @@ img.dd-mb__cover { width: 96px; height: auto; }
   .dd-shoptabs[aria-label="Which book"] .dd-shoptab { padding-top: 1.4rem; }
 }
 
+/* The Jeweller's Bench (docs/DIAMOND-JEWELLER-PLAN.md): the pouch, the pieces to make, the Jewel Case and Polish!. */
+.dd-jw { background-size: cover; background-position: center; }
+.dd-jw__pouch .dd-gems { flex-wrap: wrap; }
+.dd-jw__grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.dd-jw__grid--case { background-size: cover; background-position: center; border-radius: 18px; padding: 8px; }
+.dd-jw__card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 12px 10px; border-radius: 16px;
+  background: var(--card); color: var(--ink); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); min-width: 0;
+}
+.dd-jw__card.is-made { box-shadow: 0 0 0 2px var(--dd-gold), 0 4px 12px rgba(0, 0, 0, 0.35); }
+.dd-jw__card.is-worn { box-shadow: 0 0 0 4px var(--dd-gold), 0 0 18px rgba(255, 214, 90, 0.7); }
+.dd-jw__card.is-empty { opacity: 0.7; }
+.dd-jw__recipe { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; text-align: left; width: 100%; }
+.dd-jw__recipe li { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.dd-jw__recipe li.is-have { font-weight: 700; }
+.dd-jw__sparkles { margin: 0; font-size: 1.3rem; letter-spacing: 2px; min-height: 1.5em; }
+.dd-jw__nugget { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--card); color: var(--ink); border-radius: 16px; padding: 8px 12px; }
+.dd-jw__nugget p { flex: 1; min-width: 180px; margin: 0; }
+.dd-jw__done { text-align: center; display: flex; flex-direction: column; align-items: center; max-width: 420px; }
+@media (max-width: 520px) {
+  .dd-jw__grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+}
+
+/* ---- Dig Pets (docs/DIAMOND-PET-PLAN.md) ---- */
+/* The Pet tile: a short tile beside How to play under the four tiles (How to play spans the row until there's a pet);
+   on a narrow screen it's a sixth tile in the one row. */
+.dd-menu__row .dd-tile--pet { flex-direction: row; min-height: 54px; gap: 8px; }
+.dd-menu__row:has(.dd-tile--pet) .dd-tile--wide { grid-column: auto; }
+.dd-tile--pet .dd-tile__icon canvas { display: block; }
+.dd-pet .dd-card { margin-bottom: 12px; }
+.dd-pet__egg, .dd-pet__main, .dd-pet__hatched { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.dd-pet__info { flex: 1; min-width: 200px; }
+.dd-pet__name { font-size: 1.3rem; font-weight: 900; margin: 0 0 4px; }
+.dd-pet__picker { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.dd-pet__picker li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; margin: 0; }
+.dd-pet__powers { margin: 0; padding-left: 1.2em; }
+.dd-pet__powers li { opacity: 0.6; margin: 4px 0; }
+.dd-pet__powers li.is-on { opacity: 1; }
+
 /* ---- Burrow Boss (docs/DIAMOND-BOSS-PLAN.md): lair stones, the boss's health bar, the Boss Hall and the fight's end ---- */
-@media not ((max-width: 720px) or (max-height: 560px)) { .dd-menu__row > .dd-tile:nth-child(5) { grid-column: 1 / -1; } }
+/* The Boss Hall tile (key 7) comes after How to play and the Pet tile. Two to a row: How to play | Boss Hall with no
+   pet; How to play | Pet, then Boss Hall across the row, with one. */
+@media not ((max-width: 720px) or (max-height: 560px)) {
+  .dd-menu__row .dd-tile--boss { flex-direction: row; min-height: 54px; gap: 8px; }
+  .dd-menu__row:has(.dd-tile--boss) .dd-tile--wide { grid-column: auto; }
+  .dd-menu__row:has(.dd-tile--pet) .dd-tile--boss { grid-column: 1 / -1; }
+}
 .dd-gauge__lair { background: radial-gradient(circle at 50% 70%, #5a1a0c 0%, #1a0906 75%) !important; }
 .dd-lair { border-color: #ff8a3d; }
 .dd-lair.is-locked { filter: grayscale(0.7); }

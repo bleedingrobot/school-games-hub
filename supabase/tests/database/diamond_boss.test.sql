@@ -1,4 +1,4 @@
--- Diamond Drop Burrow Boss (migration 20261217073130_diamond_boss.sql): the new counts, the Boss trophy's three steps,
+-- Diamond Drop Burrow Boss (migration 20261217080706_diamond_boss.sql): the new counts, the Boss trophy's three steps,
 -- boss fights (ids 101 to 104) kept with up to 12 Strike! questions, and the asteroid best kept for good.
 -- Run with: npm run test:db  (needs the local Supabase copy running: npx supabase start)
 begin;

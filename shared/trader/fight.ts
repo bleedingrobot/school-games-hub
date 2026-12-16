@@ -4,6 +4,7 @@
  * without a single right answer and a poor one can lose with all of them right.
  * The browser plays it; the server plays the same rounds again from the same seed to check.
  */
+import type { WantedStyle } from './bounty';
 import { seededRandom } from '../maths/serverQuestions';
 import {
   FIGHT_ROUNDS,
@@ -61,6 +62,8 @@ export interface Fight {
   boss?: 'rustbeard';
   /** A pirate from the bounty board (F.6): their id, for the bounty. */
   wanted?: string;
+  /** A quest pirate that flies like a wanted one (the Sneaky Twins zigzag, quests 16-20). */
+  style?: WantedStyle;
 }
 
 export const laserPower = (t: Trader): number => t.weapons.reduce((a, w) => a + WEAPONS[w].power, 0);

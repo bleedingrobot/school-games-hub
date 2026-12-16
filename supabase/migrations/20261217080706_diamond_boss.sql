@@ -12,6 +12,9 @@
 --   4. Trigger        on diamond_players, like the Star Chart's. A trophy that fails never stops a save.
 --   5. Way in         lifetime.rockBest from this season's asteroids, so New Season never shuts the Mole King's lair.
 --   No back-award: nobody has fought a boss yet.
+--   Runs after the Asteroid Mine, Jeweller's Bench and Dig Pets migrations: diamond_counts keeps all their keys (space,
+--   jewel, pet), achievement sorts carry on after theirs (50 to 56; pets end at 46), trophy sort 295 (theirs: 289, 291 to
+--   293). Their Treat Time level-1 rows still fit the level check. Neither changed diamond_start.
 
 -- ---------------------------------------------------------------------------
 -- 1. Levels
@@ -114,8 +117,14 @@ as $$
     'diamond_space_shooting', public.diamond_whole(d.state #>> '{lifetime,shootingStars}'),
     'diamond_space_heart', public.diamond_whole(d.state #>> '{lifetime,space,starHeart,count}'),
     'diamond_space_dodger', public.diamond_whole(d.state #>> '{lifetime,dodges}'),
-    'diamond_space_stars', least(30, public.diamond_whole(d.state #>> '{lifetime,rockStars}')))
-  -- ---- Burrow Boss (20261217073130_diamond_boss.sql): keep these six keys together when rebasing ----
+    'diamond_space_stars', least(30, public.diamond_whole(d.state #>> '{lifetime,rockStars}')),
+    'diamond_jewel_kinds', (select count(*) from public.diamond_jewel_case(d.state)),
+    'diamond_jewel_sparkle', (select count(*) from public.diamond_jewel_case(d.state) j where j.sparkles >= 3),
+    'diamond_jewel_crown', (select count(*) from public.diamond_jewel_case(d.state) j where j.piece = 'heart-diamond-crown'),
+    'diamond_pet_count', (select count(*) from public.diamond_pet_levels(d.state)),
+    'diamond_pet_level', (select coalesce(max(p.level), 0) from public.diamond_pet_levels(d.state) p),
+    'diamond_pet_treats', case when coalesce(d.state #>> '{lifetime,treatDays}', '') ~ '^[0-9]+$' then (d.state #>> '{lifetime,treatDays}')::integer else 0 end)
+  -- ---- Burrow Boss (20261217080706_diamond_boss.sql): keep these six keys together when rebasing ----
   || jsonb_build_object(
     'diamond_boss_kinds', public.diamond_boss_kinds(d.state),
     'diamond_boss_mole', least(1, public.diamond_boss_wins(d.state, 'grumble')),

@@ -1,0 +1,231 @@
+{
+  "game": "diamond-jeweller",
+  "filename_prefix": "diamond-jeweller/img",
+  "style": "jewel",
+  "seed_by": "name",
+  "styles": {
+    "jewel": "Rich storybook game painting of a single piece of jewellery, warm glowing light, gleaming metal and bright sparkling gems, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, the whole piece large and centred. ",
+    "room": "Rich storybook game painting, warm glowing lamplight, soft painterly edges, bright saturated colours, friendly and magical for children aged 8 to 12, wide landscape. "
+  },
+  "inbox": "~/dragon-art-inbox/diamond-jeweller",
+  "picks": "docs/diamond-jeweller-art/picks.json",
+  "art_dir": "src/games/diamond/art/paint",
+  "pictures": [
+    {
+      "name": "bench",
+      "style": "room",
+      "prompt": "A cosy jeweller's workbench in a cave workshop, seen from the front: a wooden bench with small tools, a brass magnifying lamp, little trays of coloured gems and a velvet cloth, glowing lanterns on the rock walls. The middle of the picture is calm and soft, with detail at the edges.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "jewels",
+      "file": "bench"
+    },
+    {
+      "name": "case",
+      "style": "room",
+      "prompt": "The inside of an open jewellery case lined with deep red velvet, rows of soft empty velvet cushions in a neat grid, a polished wooden frame with brass corners, warm light falling across it. The cushions are smooth and plain, waiting for jewellery.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "jewels",
+      "file": "case"
+    },
+    {
+      "name": "jewel-quartz-ring",
+      "prompt": "A slim silver ring set with one clear, sparkling quartz crystal, like a raindrop. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "quartz-ring",
+      "max": 512
+    },
+    {
+      "name": "jewel-jade-bangle",
+      "prompt": "A smooth round bangle carved from pale green jade, glossy and cool. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "jade-bangle",
+      "max": 512
+    },
+    {
+      "name": "jewel-amethyst-earrings",
+      "prompt": "A pair of silver drop earrings, each with a purple amethyst crystal hanging below a tiny clear quartz bead. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "amethyst-earrings",
+      "max": 512
+    },
+    {
+      "name": "jewel-topaz-brooch",
+      "prompt": "A golden flower-shaped brooch with six honey-orange topaz petals around a gold centre. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "topaz-brooch",
+      "max": 512
+    },
+    {
+      "name": "jewel-emerald-pendant",
+      "prompt": "A deep green emerald pendant cut with clipped corners, hanging from a fine gold chain with a small jade bead above it. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "emerald-pendant",
+      "max": 512
+    },
+    {
+      "name": "jewel-sapphire-bracelet",
+      "prompt": "A silver bracelet with a curved row of five round bright blue sapphires. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "sapphire-bracelet",
+      "max": 512
+    },
+    {
+      "name": "jewel-ruby-ring",
+      "prompt": "A gold ring with a red triangle-cut ruby in the middle and two small purple amethysts on either side. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "ruby-ring",
+      "max": 512
+    },
+    {
+      "name": "jewel-fire-opal-hairpin",
+      "prompt": "A long golden hairpin topped with an oval orange fire opal full of flickering red and yellow flecks. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "fire-opal-hairpin",
+      "max": 512
+    },
+    {
+      "name": "jewel-star-sapphire-medal",
+      "prompt": "A round gold medal on a short pink ribbon, with a domed deep blue star sapphire in the middle showing a white six-pointed star, and four small golden topaz around the rim. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "star-sapphire-medal",
+      "max": 512
+    },
+    {
+      "name": "jewel-rainbow-necklace",
+      "prompt": "A gold necklace hanging in a u shape with nine different gems in a row: clear quartz, green jade, purple amethyst, orange topaz, green emerald, blue sapphire, red ruby, orange fire opal and a dark blue star sapphire. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "rainbow-necklace",
+      "max": 512
+    },
+    {
+      "name": "jewel-pounamu-toki",
+      "prompt": "A new zealand pounamu toki pendant: a smooth deep green greenstone adze blade shape on a plaited cord, polished and glowing. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "pounamu-toki",
+      "max": 512
+    },
+    {
+      "name": "jewel-monster-charm",
+      "prompt": "A silver charm shaped like a friendly round blue monster face with big eyes and a little sapphire on its chin, hanging from a small ring. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "monster-charm",
+      "max": 512
+    },
+    {
+      "name": "jewel-amber-fossil-locket",
+      "prompt": "An oval gold locket opened to show a window of golden amber with a tiny curled fossil shell inside. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "amber-fossil-locket",
+      "max": 512
+    },
+    {
+      "name": "jewel-meteorite-cufflinks",
+      "prompt": "A pair of round silver cufflinks made from dark speckled meteorite stone, each with a small dark blue star sapphire in the middle. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "meteorite-cufflinks",
+      "max": 512
+    },
+    {
+      "name": "jewel-rare-gem-tiara",
+      "prompt": "A silver tiara with three rare gems on its points: a glowing pale moonstone, a swirling purple and blue galaxy gem and a golden sunstone. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "rare-gem-tiara",
+      "max": 512
+    },
+    {
+      "name": "jewel-heart-diamond-crown",
+      "prompt": "A royal gold crown with a big sparkling pale pink heart-shaped diamond at the front, and a ring of red rubies, orange fire opals and dark blue star sapphires around the band. Only the jewellery, on a plain white background.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "jewels",
+      "file": "heart-diamond-crown",
+      "max": 512
+    }
+  ]
+}

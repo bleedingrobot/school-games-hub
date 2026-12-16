@@ -37,6 +37,8 @@ export const TROPHY_ART: Record<string, string> = {
   'chess-knight': 'champions-knight',
   'checkers-king': 'champions-king',
   '101-shark': 'card-shark',
+  // Sky Isles (docs/isles-trophies-art/config.json).
+  'isles-sky-master': 'sky-master',
   'pc-cup': 'clash-cup',
   'space-wormhole': 'wormhole',
   'mm-league': 'league-champion',
@@ -50,6 +52,7 @@ export const TROPHY_ART: Record<string, string> = {
   'trader-quest-master': 'star-quest-master',
   'trader-quest-legend': 'star-quest-legend',
   'trader-quest-hero': 'star-quest-hero',
+  'trader-quest-ace': 'star-quest-ace',
   'isles-keeper': 'keepers-medal',
   'training-shield': 'times-tables-shield',
   'quick-looks-gate': 'garden-gate',
@@ -68,6 +71,8 @@ export const TROPHY_ART: Record<string, string> = {
   'diamond-find-book': 'rare-bone-book-trophy',
   'diamond-star-chart': 'star-chart-trophy',
   'diamond-boss': 'boss-trophy',
+  'diamond-jewel-case': 'jewel-case-trophy',
+  'diamond-pet': 'pet-trophy',
   // Century Club (docs/century-art/config.json).
   'century-medal': 'century-medal',
   'century-cup': 'century-cup',

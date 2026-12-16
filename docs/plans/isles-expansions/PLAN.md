@@ -153,3 +153,19 @@ ember red ...) and a coloured background, so everything works and looks differen
 2. **Order:** kids pick freely from every island not reached yet (James, 16 Dec: "kids can choose").
 
 Music: Sky Isles has no music today, so none is planned; one ACE-Step track per island could be a later add-on.
+
+## 7. Achievements and trophies (James, 17 Dec 2026)
+
+Migration `20261217073105_isles_island_rewards.sql`. Counts now cover every island a pupil has.
+
+| Kind | Name | How |
+|---|---|---|
+| Achievement 🧭 | Island Hopper | Finish an island and sail to a new one (2 islands) |
+| Achievement 🗺️ | Island Explorer | Reach 5 islands |
+| Achievement 🌏 | Sky Explorer | Reach all 9 islands |
+| Achievement 🏗️ | Landmark Builder | Finish 3 islands' landmarks |
+| Achievement 🗼 | Lighthouse Keeper (reworded) | Finish any island's landmark |
+| Picture trophy ×8 | Aurora Beacon, Great Sandcastle, Phoenix, Singing Tree, Star Kite, Sun Fountain, Glowing Pearl, Birthday Cake | Finish that island's landmark (once each) |
+| Trophy | Master of the Skies | Landmarks finished: 3 bronze, 6 silver, all 9 gold |
+
+The Lighthouse picture stays Sky Isle's. Art: `docs/isles-trophies-art/config.json` (11 paintings, `scripts/game_art.py isles-trophies paint ... --tries 1`).

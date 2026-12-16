@@ -54,6 +54,8 @@ export const QUEST_VOICES: Record<string, string> = {
   puddle: 'am_eric', gorbo: 'am_onyx', zip: 'am_fenrir', pippop: 'af_nicole', sable: 'bf_emma',
   // Quests 11 to 15 (the plan's picks, 1 Dec 2026).
   burrow: 'af_sarah', marlo: 'bm_lewis', hoot: 'bm_fable', ember: 'af_kore', coralia: 'bf_alice',
+  // Quests 16 to 20 (the plan's picks, 16 Dec 2026).
+  nibs: 'af_jessica', pemberton: 'bm_daniel', ziggy: 'af_river', dusty: 'am_liam', vega: 'af_aoede',
 };
 /** Quests read by more than one voice, page by page (all in the quest's one clip folder): the twins, Pip (af_nicole) on
  *  pages 1, 3 and 5 and Pop (af_bella) on 2 and 4. scripts/voice-clips.py has the same list (LINE_VOICES), checked by the voice test. */
@@ -173,6 +175,42 @@ export const QUEST_STORIES: Record<string, Story> = {
     { title: "Someone is watching", emoji: '🏴‍☠️', text: "There are whispers that Rust-Beard is back, with friends. Stay close to my float, captain. The whole galaxy is watching." },
     { title: "Hooray for the parade!", emoji: '🎆', text: "You beat Rust-Beard and both his raiders! The fireworks are bursting, the bands are playing, and the crowd is cheering your name!" },
     { title: "Hero of the stars", emoji: '🏅', text: "Here's your reward, captain, and my coral star medal. From today, you are a hero of the whole galaxy!" },
+  ]),
+  // Quests 16 to 20, the Ace quests (docs/plans/trader-quests-4/PLAN.md, R.3).
+  nibs: questStory('nibs', 'Nibs and the Junk Belt', ['#14100a', '#5a3a1a'], [
+    { title: "A rabbit with a spanner", emoji: '🐰', text: "Hi there, captain! I'm Nibs, the best fixer in the galaxy. Well, I would be, if my parts bin wasn't empty!" },
+    { title: "The Junk Belt", emoji: '🪨', text: "Out in the Junk Belt there are floating crates full of shiny spare parts. But it's full of space rocks too. Bumpy, bumpy!" },
+    { title: "Steer and scoop", emoji: '🚀', text: "Fly through the junk at the three planets I've marked. Dodge the rocks, scoop up the crates, and I'll count every part!" },
+    { title: "A full bin!", emoji: '🔩', text: "Look at all these shiny parts! Springs, bolts, a whole spare engine. I can fix anything now. Thank you, captain!" },
+    { title: "My lucky spanner", emoji: '🔧', text: "Here's your reward, and my golden spanner. It's never met a bolt it couldn't turn. Look after it for me!" },
+  ]),
+  pemberton: questStory('pemberton', "Postie Pemberton's Big Round", ['#0a1410', '#2a5a3a'], [
+    { title: "Oh dear, oh dear", emoji: '🐌', text: "Good morning, captain. Postie Pemberton, Star Post. I'm a snail, you see, and today's round is rather a long one." },
+    { title: "Six parcels", emoji: '📦', text: "Six parcels for six planets, and each one has its planet written on the label. Birthday presents, mostly. They mustn't be late!" },
+    { title: "Any order you like", emoji: '🗺️', text: "You may deliver them in any order you like. Every planet has a gold ring on your star map. Off you zoom, captain!" },
+    { title: "Every parcel home", emoji: '🎁', text: "All six delivered! Six happy faces across the galaxy, and not one parcel squashed. That's a record for the Star Post." },
+    { title: "A stamp of thanks", emoji: '📮', text: "Here's your pay, and my very own postie's stamp. Every letter it stamps flies a little faster. Thank you, captain!" },
+  ]),
+  ziggy: questStory('ziggy', "Doctor Ziggy's Sky Survey", ['#0e0a1e', '#4a2a7a'], [
+    { title: "Blub, hello!", emoji: '🪼', text: "Hello, captain! I'm Doctor Ziggy, star scientist. I'm making the biggest star atlas ever, but some pages are still blank." },
+    { title: "Somewhere new", emoji: '📖', text: "I need a pilot to visit planets they have never been to before. Any planets at all, as long as they're new to you!" },
+    { title: "Look closely", emoji: '🔭', text: "Land on four new planets and I'll paint each one into my atlas. Who knows what you'll find out there? Good luck!" },
+    { title: "The atlas grows", emoji: '🌍', text: "Four brand new pages! Purple seas, crystal hills, a planet that smells like toast. This is the best survey ever!" },
+    { title: "Your own atlas", emoji: '📘', text: "Here's your reward, and a little star atlas of your very own. Fill it with every place you go, explorer!" },
+  ]),
+  dusty: questStory('dusty', 'Sheriff Dusty and the Sneaky Twins', ['#1a1005', '#7a4a1a'], [
+    { title: "Howdy, captain", emoji: '🌵', text: "Howdy, captain. I'm Sheriff Dusty. Don't mind the prickles, I'm a cactus. I've got a job for a quick pilot." },
+    { title: "The Sneaky Twins", emoji: '🍬', text: "The Sneaky Twins have been pinching sweets from every space station. Trouble is, the moment they see me, they run!" },
+    { title: "Stay on their tail", emoji: '💨', text: "Find them at the planets I've marked. When they flee, chase them down. If one gets away, it'll hide one planet along." },
+    { title: "Caught at last", emoji: '🤠', text: "Both twins caught! They've promised to give back every last lolly. The stations can sleep easy tonight." },
+    { title: "A shiny star", emoji: '⭐', text: "Here's the reward, captain, and my spare sheriff's star. You've earned it, deputy. Ride safe out there." },
+  ]),
+  vega: questStory('vega', "Rust-Beard's Last Stand", ['#050a1a', '#1a2a5a'], [
+    { title: "The Star Navy calls", emoji: '🎖️', text: "Captain, I'm Admiral Vega of the Star Navy. We've found Rust-Beard's secret hideout at last, and I need our bravest pilot." },
+    { title: "Three lookouts", emoji: '🛰️', text: "Three lookout ships guard the way in. Beat each one, and Rust-Beard will have nowhere left to hide." },
+    { title: "The last stand", emoji: '☠️', text: "Then face Rust-Beard himself. He'll try every trick he knows. Take our Navy laser, and fly like you always do!" },
+    { title: "Locked up for good", emoji: '🔒', text: "Rust-Beard is in a Navy cell, and his rusty ship is going for scrap. The whole galaxy is cheering for you, captain!" },
+    { title: "The Navy medal", emoji: '🏅', text: "Here is your reward, and the Star Navy's medal of honour. Every quest giver you ever helped came to see you get it." },
   ]),
 };
 

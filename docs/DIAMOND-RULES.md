@@ -190,6 +190,60 @@ Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths M
 
 **Pace** (`npm run diamond:sim -- --levels 60 --from 31 --to 40`, 17 Dec 2026, middling maths): good bots pass 95% to 100% of tries, steady 90% to 100%, shaky 60% to 98%; Crystal Asteroid (2 orbits, needs an uncommon) and Solar Flare Zone (showers, 7 finds) are the hardest. Low gravity makes the Asteroid Mine a little kinder than the Fossil Dig, to make up for things moving.
 
+## The Jeweller's Bench
+
+*Plan: [DIAMOND-JEWELLER-PLAN.md](DIAMOND-JEWELLER-PLAN.md). Numbers in `shared/diamond/jeweller.ts` (`PIECES`). Art: [diamond-jeweller-art/](diamond-jeweller-art/config.json).*
+
+- **Gem Pouch** (`lifetime.pouch`, kept for good): every gem banked in any level, cavern or bed still pays its coins and also adds one to the pouch, by kind (rare gems and the Heart Diamond too). It started empty for everyone on 17 Dec 2026 (nothing was kept before). Making a piece takes its gems out. Replays are unchanged: the pouch is filled from the replay's `caught` when the go is saved.
+- **The bench** (Jeweller's Bench tile next to the Shop): 16 pieces, each made once. A piece costs pouch gems plus coins; three also need something from the other digs, checked but never spent.
+
+| # | Piece | Gems | Coins | Also needs |
+|---|---|---|---|---|
+| 1 | Quartz Ring | 5 quartz | 20 | |
+| 2 | Jade Bangle | 5 jade | 30 | |
+| 3 | Amethyst Earrings | 4 amethyst, 4 quartz | 40 | |
+| 4 | Topaz Brooch | 4 topaz | 60 | |
+| 5 | Emerald Pendant | 4 emerald, 4 jade | 80 | |
+| 6 | Sapphire Bracelet | 4 sapphire | 100 | |
+| 7 | Ruby Ring | 3 ruby, 3 amethyst | 140 | |
+| 8 | Fire Opal Hairpin | 3 fire opal | 180 | |
+| 9 | Star Sapphire Medal | 3 star sapphire, 3 topaz | 220 | |
+| 10 | Rainbow Necklace | 2 of each of the 9 gems | 300 | |
+| 11 | Pounamu Toki | 10 jade, 3 emerald | 200 | |
+| 12 | Monster Charm | 3 sapphire | 250 | 10 kinds in the Monster Book |
+| 13 | Amber Fossil Locket | 3 fire opal | 250 | a whole skeleton in the Fossil Museum |
+| 14 | Meteorite Cufflinks | 3 star sapphire | 300 | 4 kinds in the Star Chart (`lifetime.space`, the Asteroid Mine) |
+| 15 | Rare Gem Tiara | any 3 rare gems (the commonest kinds are taken first) | 400 | |
+| 16 | Heart Diamond Crown | 1 Heart Diamond, 3 ruby, 3 fire opal, 3 star sapphire | 600 | |
+
+- **Polish!** (server action `polish`): 3 questions from the pupil's own focus, made and kept on the server the same way as Hold on!'s (`makeRunQuestions`), marked once each and recorded for the maths records. Each right answer adds a sparkle; the piece keeps its best round (0 to 3 ✨). A wrong answer never takes a piece away. The first round after making a piece is free; a re-polish costs **10 coins**. A round left half done carries on, free, next time. The questions never leave the server with their answers (`publicPlayer` strips them from every reply).
+- **Jewel Case** (`lifetime.jewels`: piece id → sparkles, date, rounds; kept for good) and **Nugget wearing** (`jewelWorn`, server action `wearJewel`, one piece at a time, kept through New Season): the worn piece shows small on Nugget on the map and in every level.
+- **Perk:** a worn piece with all 3 sparkles adds **5%** to the coins from gems (`JEWEL_PERK_PERCENT`). Whether it is on is read when a go starts and kept with it (`goPerks`, like the Dig Pet's level), and the replay pays it together with any Lucky Paw: see **Gem coin perks** under Dig Pets.
+- **Rewards:** 5 achievements (First Jewel, Five Jewels, Sparkle Master: any piece at 3 ✨, Royal Collection: all 16, Crowned: the Heart Diamond Crown) and the Jewel Case Trophy (4, 10, 16 pieces). No hub points for making a piece.
+
+## Dig Pets
+
+*Plan: [DIAMOND-PET-PLAN.md](DIAMOND-PET-PLAN.md). Numbers in `shared/diamond/pets.ts`.*
+
+- **The egg:** once a pupil has passed level 5 (ever: `lifetime.bestLevel`), a Pet Egg appears on the map's Pet tile. They hatch one of 4 pets: a kiwi, a tuatara, a wētā or a little blue penguin. Pets are kept for good (`lifetime.pets`: kind → XP and hatch date), through New Season. A second egg appears once a pet reaches level 5, so a pupil can have up to 2 and choose which one rides (`petActive`, server action `pickPet`).
+- **Riding:** the pet sits on top of the claw on every level, cavern, bed and asteroid.
+- **Pet XP and levels:** levels 2 to 5 at 100, 250, 500 and 900 XP. A go gives the riding pet 10 XP if passed, 3 otherwise, at most 60 XP from goes a New Zealand day (`petXpDay`).
+- **Treat Time** (server action `treat`, once a New Zealand day, `treatDate`): 5 questions from the pupil's own ladder, made by the same question maker as Hold on! and kept like a level's (a level-1 row in `diamond_levels` with no boosts, under `treatSeed`). Each is marked on the server by `answer`, once, and recorded for the maths records: right +10 XP (a treat), wrong +2 XP, with Help me as usual. Starting a go closes the rest of that day's treats. `lifetime.treatDays` counts the days.
+- **Powers** (by the riding pet's level, kept with each go in `goPerks` when it starts, so the replay matches):
+
+| Level | Power |
+|---|---|
+| 1 | Sniff: the most valuable buried treasure (gem, monster, bone or space find) glows for the first 3 s of the go |
+| 2 | Sniff shows 2 |
+| 3 | Dig Buddy: +3 seconds each go |
+| 4 | Rare Nose: Sniff also shows the rare gem, a giant, ultra or shiny monster, a Rare Bone Book find or a Shooting Star |
+| 5 | Lucky Paw: +10% coins on gems (see Gem coin perks), and a golden look |
+
+  Sniff only reads the field, so the field is the same with or without a pet. Powers never skip a question. A pupil with no pet plays exactly as before.
+- **Gem coin perks** (Lucky Paw +10%, a worn 3-sparkle jewel from the Jeweller's Bench +5%): one path for both, `gemBonusCoins` in the engine. The percents are added up (both: +15%) and taken of all the gem value banked so far in the go, rounded down once, so each gem pays what that adds (small gems count too). Which perks a go has is read when it starts and kept in the save (`goPerks`: seed, pet level, jewel), so the server's replay pays exactly what the browser showed; the result says how much as `perkCoins`, and the level end shows it. The coins are in the replay's own `coins`, so a replay or a try that falls short keeps the same share of them as of the rest. A pupil with neither: nothing kept, nothing added, the very same result as before.
+- **Mood:** happy if played in the last day, sleepy after 2 days, napping after 3 (looks only, no penalty).
+- **Rewards:** 5 achievements (Hatched!, Best Friends: pet level 3, Super Pet: pet level 5, Two Pets, Treat Time: 10 days) and the Dig Pet Trophy (bronze a pet at level 3, silver a pet at level 5, gold two pets at level 5). No points.
+
 ## Burrow Boss (fights 101 to 104)
 
 *Plan: [DIAMOND-BOSS-PLAN.md](DIAMOND-BOSS-PLAN.md). Numbers in `shared/diamond/config.ts` (`BOSSES`); moves in `shared/diamond/bosses.ts`.*
@@ -201,7 +255,8 @@ Opens for good once a pupil has caught the Heart Diamond. Ten caverns of Maths M
 - **Question cap: 12 a fight.** After that a weak-spot hit counts on its own (`free` in the result), so a weaker pupil can still finish.
 - **Win:** the hits reach the boss's health; the spots go dark, the claw reels up and the fight ends (the time is taken at the winning hit). Stars don't apply.
 - **Coins:** a fight's coins are the chest share for the hits landed (`fightCoins`); a win is the whole chest. **One counted win a day per boss** (NZ date, `last` in the Boss Hall) keeps all of it; any other fight keeps 12% (like a replay). First ever win of a boss: 5 points and its claw look.
-- **Boss Hall** (`lifetime.bosses`: boss id -> `{ wins, best, last }`, kept for good): every boss, beaten or not, wins, fastest win in seconds, whether today's chest is still there, and the claw look.
+- **Dig Pets and jewels in a fight:** the riding pet sits on the claw and gets its go XP like any go, but a fight is the same for everyone: no Dig Buddy seconds (always 90 s, so Speed Strike is fair), no Sniff, and no gem coin perks (no Lucky Paw or 3-sparkle jewel: a fight has no gems and its coins are the chest share). The go's `goPerks` are still kept; `startLevel` turns the powers off for levels 101 to 104, so the replay agrees.
+- **Boss Hall** (`lifetime.bosses`: boss id -> `{ wins, best, last }`, kept for good): every boss, beaten or not, wins, fastest win in seconds, whether today's chest is still there, and the claw look. On the map it is the last tile (key 7, once any lair is open), after Shop 1, Bench 2, Books 3, Hall 4, How to play 5 and Pet 6: wide, How to play | Boss Hall without a pet, or How to play | Pet with Boss Hall across the next row; narrow, one row of 6 with one of Pet or Boss Hall, two rows of 4 with both.
 
 | Boss | Fight | After | Health | Chest | Speed (units a tick) | Spot size | Kicks | Rocks at start | Claw look |
 |---|---|---|---|---|---|---|---|---|---|

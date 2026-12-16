@@ -21,12 +21,15 @@ import { patrolDir } from '../../../shared/diamond/bosses';
 import { TIER_COLOUR, artLevel, drawMonster, monsterName, monsterUrl } from './art/monsters';
 import { Effects, NUGGET_SPOT, drawRareAura, drawRareGleam, drawAmbient, drawClaw, drawCrab, drawGem, drawNugget, drawRock, drawRope, drawSack, drawTrail, drawWideBackground, drawWinch } from './art/draw';
 import type { Worn } from './art/items';
+import { drawWornJewel } from './art/jewels';
 import { paintFile, paintNow } from './art/paint';
 import type { DiamondBackend, Ended, Started } from './backend';
 import { factText } from './factText';
 import { Sprite } from './Sprite';
 import { TIPS, guideStep, showsTip, type Help, type TipId } from './guide';
 import { stepsPerSecond, type DiamondPrefs } from './prefs';
+import { SNIFF_SECONDS, petOf, type PetKind } from '../../../shared/diamond/pets';
+import { drawPet, drawSniffGlow } from './art/pets';
 
 /** How far below the winch the claw hangs while it swings (looks only). */
 const HANG = 40;
@@ -67,19 +70,25 @@ export function PlayLevel({
   prefs,
   still,
   worn,
+  jewel,
   help,
   guided,
   seenTips,
   onSeen,
   onEnd,
   onTrouble,
+  petKind,
 }: {
   started: Started;
+  /** The Dig Pet riding on the claw (its level and powers come from `started.pet`). */
+  petKind?: PetKind;
   backend: DiamondBackend;
   prefs: DiamondPrefs;
   /** Less motion. */
   still: boolean;
   worn: Worn;
+  /** The Jewel Case piece Nugget wears (Jeweller's Bench). */
+  jewel?: string;
   /** How much Nugget helps (Lots / Some / Off). */
   help: Help;
   /** The guided first go (a new pupil's first level 1, or "Replay the guide"). */
@@ -106,7 +115,7 @@ export function PlayLevel({
   /** The level whose painting this level shows (a cavern borrows one until it has its own). */
   const art = artLevel(started.level);
   const stateRef = useRef<LevelState>(null as unknown as LevelState);
-  if (!stateRef.current) stateRef.current = startLevel(started.level, started.seed, started.boosts, started.starter, started.field ?? started.seed);
+  if (!stateRef.current) stateRef.current = startLevel(started.level, started.seed, started.boosts, started.starter, started.field ?? started.seed, started.pet ?? 0, started.jewel ?? false);
   const drops = useRef<number[]>([]);
   const finishAt = useRef<number | null>(null);
   const wantFinish = useRef(false);
@@ -142,6 +151,11 @@ export function PlayLevel({
     const t = window.setTimeout(() => setMonsterBanner(null), 4200);
     return () => window.clearTimeout(t);
   }, [monsterBanner]);
+  // The pet's Sniff: said once at the start (the glow is drawn on the field).
+  useEffect(() => {
+    const n = stateRef.current.sniffed.length;
+    if (n && petKind) setSay(`Your ${petOf(petKind).name} sniffed out ${n === 1 ? 'a treasure' : `${n} treasures`}! Look for the glow.`);
+  }, [petKind]);
   useEffect(() => {
     if (rareGem) setSay(`A rare gem is hiding near the bottom: a ${rareOf(rareGem).name}! ${RARE_TIER_NAME[rareOf(rareGem).tier]}, ${chanceWords(rareOf(rareGem))}.`);
   }, [rareGem]);
@@ -381,6 +395,10 @@ export function PlayLevel({
         drawThing(ctx, t, p.x, p.y, time, ahead < 0 ? -1 : 1, shownAt(t, s.tick));
         if (digMap && t.fossil) drawFossilLabel(ctx, t.fossil.bone, p.x, p.y, t.r);
         if (scanner && t.space) drawSpaceLabel(ctx, t.space.id, p.x, p.y, t.r);
+        // Sniff: the pet's finds glow for the first seconds of the go (game time, so a pause keeps them lit).
+        if (s.tick < SNIFF_SECONDS * TICKS_PER_SECOND && s.sniffed.includes(t.id)) {
+          drawSniffGlow(ctx, p.x, p.y, t.r, time, (SNIFF_SECONDS * TICKS_PER_SECOND - s.tick) / TICKS_PER_SECOND, still);
+        }
       }
       // A meteor shower sweeping through (the rocks it knocks move by the rules; these streaks are only the look).
       const shower = asteroid?.showers ? showerNow(s.tick) : null;
@@ -404,9 +422,12 @@ export function PlayLevel({
       }
       const shake = s.phase === 'question' && !still ? Math.sin(time * 40) * 0.05 : 0;
       drawClaw(ctx, tx, ty, rad + shake, s.grabbed !== null, worn.head, 40, time);
+      // The Dig Pet rides on top of the claw.
+      if (petKind && s.pet > 0) drawPet(ctx, petKind, tx - dir.dx * 26, ty - dir.dy * 26 - 14, 34, s.pet, time, still);
       drawWinch(ctx, PIVOT.x, PIVOT.y, worn.winch, turn, time, still);
       const pose = effects.current.dancing(time) ? 'cheer' : s.phase === 'question' ? 'oops' : s.passTick !== null ? 'cheer' : 'stand';
       drawNugget(ctx, NUGGET_SPOT.x, NUGGET_SPOT.y, 80, worn.hat, pose, time, still, -1);
+      drawWornJewel(ctx, jewel, NUGGET_SPOT.x, NUGGET_SPOT.y, 80, -1);
       effects.current.draw(ctx, dt, time);
       if (tum && tumbling) {
         const k = (time - tum.start) / 0.6;

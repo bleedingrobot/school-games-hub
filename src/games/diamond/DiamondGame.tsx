@@ -15,6 +15,9 @@ import type { DiamondBackend, Ended, Started } from './backend';
 import { LevelMap, type MapButton } from './LevelMap';
 import { GemBook, Hall, HowToPlay, LevelEnd, Shop, type BookTab, type ShopTab } from './Pages';
 import { PlayLevel } from './PlayLevel';
+import { JewellerBench, type BenchTab } from './JewellerBench';
+import { PetPage } from './PetPage';
+import { activePet } from '../../../shared/diamond/pets';
 import { helpFor, shopAdvice, type TipId } from './guide';
 import { useCenturyDays } from '../../century/unlocks';
 import { centuryWorn } from './centuryLooks';
@@ -24,7 +27,7 @@ import { AchievementPop } from '../../achievements/AchievementPop';
 import { pretendNew } from '../../data/newAchievements';
 import './diamond.css';
 
-type Screen = 'map' | 'play' | 'end' | 'shop' | 'book' | 'how' | 'hall' | 'bosses';
+type Screen = 'map' | 'play' | 'end' | 'shop' | 'book' | 'how' | 'hall' | 'bosses' | 'bench' | 'pet';
 
 export interface GameHandle {
   /** Load the pupil again from the backend (after a preview tool changed it). */
@@ -56,6 +59,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   const [basket, setBasket] = useState<BoostId[]>([]);
   const [shopTab, setShopTab] = useState<ShopTab>('boosts');
   /** The Books page opens on this tab (the level end's Fossil Museum button), else on its usual one. */
+  const [benchTab, setBenchTab] = useState<BenchTab>('bench');
   const [bookStart, setBookStart] = useState<BookTab | undefined>(undefined);
   const [started, setStarted] = useState<Started | null>(null);
   const [ended, setEnded] = useState<Ended | null>(null);
@@ -140,7 +144,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   };
 
   const showMe = () => {
-    const b: MapButton = step.button === 'workshop' ? 'shop' : step.button === 'museum' ? 'book' : 'play';
+    const b: MapButton = step.button === 'workshop' ? 'shop' : step.button === 'museum' ? 'book' : step.button === 'pet' ? 'pet' : 'play';
     if (step.level) setSelected(step.level);
     setGlow(b);
     window.clearTimeout(glowTimer.current);
@@ -181,6 +185,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
             // The map's Shop opens on claw looks when that's what the next-step line is about.
             if (b === 'shop') setShopTab(step.button === 'workshop' ? 'looks' : 'boosts');
             if (b === 'book') setBookStart(undefined);
+            if (b === 'bench') setBenchTab('bench');
             go(b);
           }}
           step={step}
@@ -189,6 +194,7 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           still={still}
           prefs={prefs}
           worn={centuryWorn(player.worn, prefs.century, centuryDays)}
+          jewel={player.jewelWorn}
           onPrefs={setPrefs}
         />
       )}
@@ -200,12 +206,14 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
           prefs={prefs}
           still={still}
           worn={centuryWorn(player.worn, prefs.century, centuryDays)}
+          jewel={player.jewelWorn}
           help={help}
           guided={started.level === 1 && (started.starter || prefs.guideAgain)}
           seenTips={prefs.seenTips}
           onSeen={onSeen}
           onEnd={onEnd}
           onTrouble={setTrouble}
+          petKind={activePet(player)?.kind}
         />
       )}
       {screen === 'end' && ended && (
@@ -245,7 +253,9 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
         />
       )}
       {screen === 'book' && <GemBook player={player} backend={backend} onPlayer={setPlayer} start={bookStart} onBack={() => go('map')} onNoteSeen={() => { void backend.noteSeen().then((r) => { if (r.ok) setPlayer(r.value); }); }} />}
+      {screen === 'bench' && <JewellerBench player={player} backend={backend} onPlayer={setPlayer} tab={benchTab} onTab={setBenchTab} still={still} onBack={() => go('map')} />}
       {screen === 'how' && <HowToPlay onBack={() => go('map')} />}
+      {screen === 'pet' && <PetPage player={player} backend={backend} now={today} still={still} onPlayer={setPlayer} onBack={() => go('map')} />}
       {screen === 'hall' && <Hall backend={backend} onBack={() => go('map')} />}
       {screen === 'bosses' && <BossHall player={player} now={today} still={still} onFight={(level) => { setSelected(level); void start(level); }} onBack={() => go('map')} />}
       {pouch > 0 && screen === 'map' && (

@@ -9,8 +9,9 @@ import { bossLevel, bossSpec } from './bosses';
 import { spaceGoalWords } from './space';
 import { bedGoalWords, waitingBones } from './fossils';
 import { BUYABLE, priceOf, weekNumber, weeklySpecial } from './workshop';
+import { activePet, eggsWaiting, petOf, treatOpen } from './pets';
 
-export type StepButton = 'play' | 'replay' | 'workshop' | 'museum';
+export type StepButton = 'play' | 'replay' | 'workshop' | 'museum' | 'pet';
 
 export interface NextStep {
   text: string;
@@ -69,6 +70,10 @@ export function nextStep(p: Player, now: Date, unlimited = false, double = false
     const where = b.after >= FIRST_ASTEROID ? 'Asteroid Mine' : b.after >= FIRST_BED ? 'Fossil Dig' : b.after > LAST_LEVEL ? 'Monster Dig' : 'Levels';
     return { text: `${first}${b.name} is awake at the bottom of the ${where}! Hit a glowing weak spot ${b.health} times to win the Boss Chest.`, button: 'play', level: bossLevel(waking) };
   }
+  // Dig Pets: an egg waiting to hatch, then today's Treat Time.
+  if (eggsWaiting(p) > 0) return { text: `${first}A Pet Egg is waiting for you! Open Pet to hatch it.`, button: 'pet' };
+  const pet = activePet(p);
+  if (pet && treatOpen(p, nzDate(now))) return { text: `${first}Treat Time! Feed your ${petOf(pet.kind).name} 5 treats to help it grow.`, button: 'pet' };
   const bones = waitingBones(p.lifetime.fossils ?? {}).length;
   if (bones > 0) return { text: `You have ${bones} ${bones === 1 ? 'bone' : 'bones'} to fit in the Fossil Museum.`, button: 'museum' };
   if (caves.replays.length && open.next === null) {
