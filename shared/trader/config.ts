@@ -162,9 +162,11 @@ export interface ShipRule {
   type: ShipType;
   /** Extras some ships have: more jumps a day, stronger lasers, fewer pirates and customs, a juicier target. */
   perks?: { jumps?: number; laserPct?: number; sneakPct?: number; bigTarget?: boolean };
+  /** The captured alien ship (B.5): never sold in a shipyard and can't be sold; the Star navy won't let it land. */
+  alien?: true;
 }
 
-export type ShipType = 'scout' | 'hauler' | 'fighter' | 'sneak' | 'allrounder';
+export type ShipType = 'scout' | 'hauler' | 'fighter' | 'sneak' | 'allrounder' | 'alien';
 /** The ship types, in the order the Hangar and shipyard sort them, with a line on what each is good for. */
 export const SHIP_TYPES: Record<ShipType, { name: string; good: string; colour: string }> = {
   scout: { name: 'Scout', good: 'Fast and far: long jumps on cheap fuel, best at running away.', colour: '#38bdf8' },
@@ -172,6 +174,7 @@ export const SHIP_TYPES: Record<ShipType, { name: string; good: string; colour: 
   fighter: { name: 'Fighter', good: 'Strong lasers and hull. Made for pirates and bounties.', colour: '#ef4444' },
   sneak: { name: 'Sneak', good: 'Pirates and customs find it less often. Weak if caught.', colour: '#a78bfa' },
   allrounder: { name: 'All-rounder', good: 'A bit of everything. A good first ship.', colour: '#22c55e' },
+  alien: { name: 'Alien', good: 'Captured from the Hive: glowing and very fast. Star navy planets won\'t let it land.', colour: '#e879f9' },
 };
 
 export const SHIPS: readonly ShipRule[] = [
@@ -186,6 +189,8 @@ export const SHIPS: readonly ShipRule[] = [
   { name: 'Stag Beetle', holds: 30, weaponSlots: 2, shieldSlots: 1, fuelTank: 15, hull: 180, price: 6500, fuelTenths: 8, repairCost: 2, minTech: 6, fleePct: 30, handling: { slideMs: 240, width: 0.7 }, type: 'fighter', perks: { laserPct: 125 } },
   { name: 'Moth', holds: 25, weaponSlots: 0, shieldSlots: 1, fuelTank: 18, hull: 70, price: 4000, fuelTenths: 6, repairCost: 1, minTech: 5, fleePct: 70, handling: { slideMs: 180, width: 0.6 }, type: 'sneak', perks: { sneakPct: 50 } },
   { name: 'Queen Ant', holds: 100, weaponSlots: 1, shieldSlots: 2, fuelTank: 14, hull: 260, price: 25000, fuelTenths: 20, repairCost: 3, minTech: 7, fleePct: 20, handling: { slideMs: 340, width: 0.85 }, type: 'hauler', perks: { bigTarget: true } },
+  // The captured alien ship (B.5): rebuilt at the Resistance base, never in a shipyard (minTech 99), can't be sold (price 0).
+  { name: 'Glim Skimmer', holds: 35, weaponSlots: 2, shieldSlots: 2, fuelTank: 30, hull: 150, price: 0, fuelTenths: 3, repairCost: 2, minTech: 99, fleePct: 85, handling: { slideMs: 110, width: 0.5 }, type: 'alien', perks: { jumps: 1 }, alien: true },
 ];
 /** The most ships a Hangar keeps besides the one being flown (one of each kind). */
 export const HANGAR_MAX = 9;

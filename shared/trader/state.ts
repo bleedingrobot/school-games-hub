@@ -318,6 +318,8 @@ export function buyShip(galaxy: Galaxy, t: Trader, ship: number, keep = false): 
   if ((t.hangar ?? []).some((h) => h.ship === ship)) return no('That ship is already in your Hangar. Swap to it there.');
   if (!hasShipyard(galaxy, t) || galaxy.planets[t.location].tech < rule.minTech) return no('This planet does not sell that ship.');
   if (usedHolds(t) > rule.holds) return no('Your cargo will not fit. Sell some first.');
+  if (rule.alien) return no('This planet does not sell that ship.');
+  if (SHIPS[t.ship].alien && !keep) return no('The captured alien ship can\'t be traded in. Buy the new ship and keep this one.');
   if (keep && (t.hangar ?? []).length >= HANGAR_MAX) return no('Your Hangar is full. Sell a ship from it first.');
   const cost = keep ? rule.price : rule.price - tradeInValue(t);
   if (cost > t.credits) return no('You cannot afford that.');
@@ -366,6 +368,7 @@ export function swapShip(galaxy: Galaxy, t: Trader, index: number): Result<Trade
 export function sellStored(galaxy: Galaxy, t: Trader, index: number): Result<Trader> {
   const stored = (t.hangar ?? [])[index];
   if (!stored) return no('Pick a ship from your Hangar.');
+  if (SHIPS[stored.ship]?.alien) return no('The captured alien ship can\'t be sold. It stays in your Hangar.');
   if (!hasShipyard(galaxy, t)) return no('Ships are sold at shipyards.');
   const value = storedValue(stored);
   const next = clone(t);

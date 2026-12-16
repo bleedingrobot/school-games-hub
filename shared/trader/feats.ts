@@ -49,6 +49,10 @@ export const FEATS = {
   glim: 'A Glim joined the crew (1)',
   convoys: 'Refugee convoys brought home',
   alien_goods_sold: 'Alien goods sold in the galaxy',
+  crystals: 'Crystal walkers shattered',
+  alien_tech: 'Alien tech built (of 3)',
+  alien_ship: 'Captured alien ship rebuilt (1)',
+  codex: 'Alien codex entries (of 8)',
 } as const;
 export type FeatKey = keyof typeof FEATS;
 

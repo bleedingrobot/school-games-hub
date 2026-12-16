@@ -87,7 +87,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           <button type="button" onClick={() => { trial.tools.setSystem(SILLY_SYSTEM); h.reload(); }} title="Sunglasses sun, pizza planet, cheese moon, party hat, duck belt and star whales">Pretend I built a silly system</button>
           <button type="button" onClick={() => { trial.tools.invasion(1); h.reload(); }} title="The alien signal, at Decode fragment 2">Alien signal (Decode)</button>
           <button type="button" onClick={() => { trial.tools.invasion(5); h.reload(); }} title="After Arrival day: red alert">Aliens arrived</button>
-          {(['drones', 'abductor', 'mothership', 'mimic'] as const).map((k) => (
+          {(['drones', 'abductor', 'mothership', 'mimic', 'crystal'] as const).map((k) => (
             <button key={k} type="button" onClick={() => { trial.tools.invasion(5); trial.tools.alien(k); h.reload(); }}>Alien: {k}</button>
           ))}
           <button type="button" onClick={() => { trial.tools.invasion(5); trial.tools.rift(); h.reload(); }} title="At the rift gate with credits and a translator: go through to the Rift (Trade screen)">The Rift</button>

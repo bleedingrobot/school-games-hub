@@ -5,8 +5,10 @@
  */
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import { arrived, riftGate, type Invasion } from '../../../shared/trader/invasion';
-import { ALIEN_BOUNTIES, ALIEN_GOODS, ALIEN_HOLD, GLIM_DELIVERIES, RIFT_FUEL, RIFT_PLANETS, TRANSLATOR_PRICE, alienSellPrice, riftPrices } from '../../../shared/trader/rift';
+import { ALIEN_BOUNTIES, ALIEN_GOODS, ALIEN_HOLD, GLIM_DELIVERIES, RIFT_PLANETS, TRANSLATOR_PRICE, alienSellPrice, riftHopFuel, riftPrices } from '../../../shared/trader/rift';
 import type { Action } from '../../../shared/trader/server';
+import { ALIEN_PARTS, ALIEN_SHIP, ALIEN_TECH, CAPTURE_PRICE, PARTS_TO_BUILD, SONIC_PRICE } from '../../../shared/trader/alientech';
+import { SHIPS } from '../../../shared/trader/config';
 import type { Trader } from '../../../shared/trader/state';
 import { invasionArt } from './art/paint';
 
@@ -23,6 +25,7 @@ export function RiftPanel({ inv, t, drones, busy, onAct }: { inv: Invasion; t: T
   const used = crate.reduce((a, b) => a + b, 0);
   const prices = riftPrices(at, t.jumpNo);
   const art = invasionArt(`rift-${at}`);
+  const warp = (inv.tech ?? []).includes('warp');
   return (
     <section className="st-panel st-rift" aria-labelledby="st-rift-h">
       <h2 id="st-rift-h" className="st-h">{p.emoji} {p.name} <span className="st-soft">(in the Rift)</span></h2>
@@ -77,6 +80,7 @@ export function RiftPanel({ inv, t, drones, busy, onAct }: { inv: Invasion; t: T
               </p>
             );
           })}
+          <AlienWorkshop inv={inv} t={t} busy={busy} onAct={onAct} />
           <p className="st-rift__line">
             <span>🚢 Refugee convoys: lead refugee ships to a safe planet in the galaxy. Drones will attack when you land: each one saved pays 300 cr.</span>
             <button type="button" className="st-btn st-btn--small" disabled={busy || !!inv.convoy} onClick={() => onAct({ type: 'convoy' }, 'The refugee convoy is following you. Fly back through the Rift and lead them home!')}>{inv.convoy ? 'Convoy following' : 'Take a convoy'}</button>
@@ -88,11 +92,11 @@ export function RiftPanel({ inv, t, drones, busy, onAct }: { inv: Invasion; t: T
         <h3>Hop to</h3>
         <div className="st-rift__hops">
           {RIFT_PLANETS.map((q, i) => i === at ? null : (
-            <button key={q.name} type="button" className="st-btn st-btn--small" disabled={busy || t.fuel < RIFT_FUEL + (q.gravity ?? 0)} onClick={() => onAct({ type: 'rift', to: i }, `You hop to ${q.name}.`)}>
-              {q.emoji} {q.name} ({RIFT_FUEL + (q.gravity ?? 0)} fuel){(inv.riftSeen ?? []).includes(i) ? '' : ' ✨'}
+            <button key={q.name} type="button" className="st-btn st-btn--small" disabled={busy || t.fuel < riftHopFuel(i, warp)} onClick={() => onAct({ type: 'rift', to: i }, `You hop to ${q.name}.`)}>
+              {q.emoji} {q.name} ({riftHopFuel(i, warp)} fuel){(inv.riftSeen ?? []).includes(i) ? '' : ' ✨'}
             </button>
           ))}
-          <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy || t.fuel < RIFT_FUEL} onClick={() => onAct({ type: 'rift', to: -1 }, 'You fly back through the rift into the galaxy.')}>🌀 Back to the galaxy ({RIFT_FUEL} fuel)</button>
+          <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy || t.fuel < riftHopFuel(-1, warp)} onClick={() => onAct({ type: 'rift', to: -1 }, 'You fly back through the rift into the galaxy.')}>🌀 Back to the galaxy ({riftHopFuel(-1, warp)} fuel)</button>
         </div>
       </div>
     </section>
@@ -105,6 +109,7 @@ export function RiftGalaxyCard({ galaxy, inv, t, busy, onAct }: { galaxy: Galaxy
   const crate = crateOf(inv);
   const gate = riftGate(galaxy);
   const tech = galaxy.planets[t.location].tech;
+  const warp = (inv.tech ?? []).includes('warp');
   if (t.location !== gate && !crate.some((n) => n > 0) && !inv.convoy) return null;
   return (
     <div className="st-invasion st-invasion--decode st-rift__card">
@@ -112,7 +117,7 @@ export function RiftGalaxyCard({ galaxy, inv, t, busy, onAct }: { galaxy: Galaxy
         {t.location === gate && (
           <p className="st-rift__line">
             <span>🌀 <strong>The Rift</strong> is open here: eight alien planets lie beyond it.</span>
-            <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy || t.fuel < RIFT_FUEL} onClick={() => onAct({ type: 'rift', to: 1 }, 'Through the rift! You arrive at Haven-7, the Resistance base.')}>Go through ({RIFT_FUEL} fuel)</button>
+            <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy || t.fuel < riftHopFuel(1, warp)} onClick={() => onAct({ type: 'rift', to: 1 }, 'Through the rift! You arrive at Haven-7, the Resistance base.')}>Go through ({riftHopFuel(1, warp)} fuel)</button>
           </p>
         )}
         {inv.convoy && <p className="st-sub">🚢 {inv.convoy.ships} refugee ships are following you to <strong>{galaxy.planets[inv.convoy.to].name}</strong>.</p>}
@@ -123,6 +128,36 @@ export function RiftGalaxyCard({ galaxy, inv, t, busy, onAct }: { galaxy: Galaxy
           </p>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** B.5, at the Resistance base: alien parts, alien tech to build, the Sonic cannon, and the captured alien ship. */
+function AlienWorkshop({ inv, t, busy, onAct }: { inv: Invasion; t: Trader; busy: boolean; onAct: Act }) {
+  const parts = ALIEN_PARTS.map((_, i) => inv.parts?.[i] ?? 0);
+  const tech = inv.tech ?? [];
+  const haveShip = t.ship === ALIEN_SHIP || (t.hangar ?? []).some((h) => h.ship === ALIEN_SHIP);
+  return (
+    <div className="st-rift__workshop">
+      <p className="st-sub">🔧 Alien parts (from beaten aliens): {ALIEN_PARTS.map((p, i) => `${p.emoji} ${parts[i]} ${p.name}`).join(' · ')}</p>
+      {ALIEN_PARTS.map((p, i) => {
+        const id = p.builds;
+        const has = tech.includes(id);
+        return (
+          <p key={id} className="st-rift__line">
+            <span>{ALIEN_TECH[id].emoji} <strong>{ALIEN_TECH[id].name}</strong>{has ? ' ✓ fitted' : ''}: {ALIEN_TECH[id].what}</span>
+            {!has && <button type="button" className="st-btn st-btn--small" disabled={busy || parts[i] < PARTS_TO_BUILD} onClick={() => onAct({ type: 'alienBuild', tech: id }, `${ALIEN_TECH[id].name} fitted!`)}>Build ({PARTS_TO_BUILD} {p.emoji})</button>}
+          </p>
+        );
+      })}
+      <p className="st-rift__line">
+        <span>🔊 <strong>Sonic cannon</strong>{inv.sonic ? ' ✓ fitted' : ''}: cracks crystal walkers and zaps an extra drone. No use against pirates.</span>
+        {!inv.sonic && <button type="button" className="st-btn st-btn--small" disabled={busy || t.credits < SONIC_PRICE} onClick={() => onAct({ type: 'sonic' }, 'Sonic cannon fitted! Crystal walkers, beware.')}>Buy ({cr(SONIC_PRICE)})</button>}
+      </p>
+      <p className="st-rift__line">
+        <span>🛸 <strong>Captured Hive ship</strong>{haveShip ? ' ✓ yours' : ''}: the engineers can rebuild it as the {SHIPS[ALIEN_SHIP].name}, a glowing fast Alien-type ship, for one of each part and {cr(CAPTURE_PRICE)}.</span>
+        {!haveShip && <button type="button" className="st-btn st-btn--small" disabled={busy || parts.some((n) => n < 1) || t.credits < CAPTURE_PRICE} onClick={() => onAct({ type: 'capture' }, 'The alien ship is yours! It waits in your Hangar.')}>Rebuild it</button>}
+      </p>
     </div>
   );
 }

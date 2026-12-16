@@ -11,8 +11,9 @@ import { coveMarket, covePlanet, fogged, nebulaPlanets, nebulas, wormholeTwin, w
 import { GOODS } from './config';
 import { MINE_DEPTH, WRECK_PICKS, canMine } from './salvage';
 import { HIVE_PANELS, OCCUPIED_COUNT, decodeTarget, invasionReady, isOccupied, nearFront, occupiedPlanets, warMarket } from './invasion';
-import { ABDUCT_KEEP, ABDUCT_TAKE, DRONE_BOUNTY, FLEE_HIT, MIMIC_TELLS, mimicCards } from './aliens';
+import { ABDUCT_KEEP, ABDUCT_TAKE, DRONE_BOUNTY, DRONE_HIT, FLEE_HIT, MIMIC_TELLS, mimicCards } from './aliens';
 import { emptyQuests } from './quests';
+import { ALIEN_SHIP, CODEX } from './alientech';
 import { ALIEN_BOUNTIES, ALIEN_HOLD, CONVOY_PAY, RIFT_FUEL, TRANSLATOR_PRICE, alienSellPrice, riftPrices } from './rift';
 import { CHEESE_MOON, VISITOR_MAX, buildAll, designProblem, emptyDesign, newPlanet, sillyBuilt, visitorFee, type SystemDesign } from './system';
 import { NOVA_COUNT, SIEGE_FROM, SIEGE_WINS, galaxyEvent, novaOf, siegeOf } from './events';
@@ -310,6 +311,25 @@ describe('the server applying moves', () => {
     const convoyLast: Game = { ...convoyMet, pending: { kind: 'alien', alien: 'convoy', left: 1, total: 6, ships: 3, tries: 0 } };
     const convoySafe = ok(applyBatch(galaxy, 'r', convoyLast, [{ type: 'alien' }], riftSet, noMark));
     expect([convoySafe.convoy, convoySafe.game.feats?.convoys]).toEqual([{ ships: 3, credits: 3 * CONVOY_PAY }, 1]);
+
+    // Alien tech (B.5): parts from beaten aliens, building tech at Haven-7, the Sonic cannon and crystal walkers, the alien ship, the codex.
+    expect(zapped.parts?.reduce((x, y) => x + y, 0)).toBe(1);
+    const walker: Game = { ...war, pending: { kind: 'alien', alien: 'crystal', left: 1, tries: 0 } };
+    expect(applyBatch(galaxy, 'c', walker, [{ type: 'alien' }], riftSet, noMark).ok).toBe(false);
+    const cracked = ok(applyBatch(galaxy, 'c', { ...walker, invasion: { ...walker.invasion!, sonic: true } }, [{ type: 'alien' }], riftSet, noMark));
+    expect([cracked.alien?.won, cracked.game.feats?.crystals, cracked.game.invasion?.parts?.reduce((x, y) => x + y, 0), cracked.codex]).toEqual([true, 1, 2, ['crystal']]);
+    const shop: Game = { ...havenGame, invasion: { ...havenGame.invasion!, parts: [4, 1, 1] } };
+    const fitted = ok(applyBatch(galaxy, 'c', shop, [{ type: 'alienBuild', tech: 'plasma' }, { type: 'sonic' }, { type: 'capture' }], riftSet, noMark));
+    expect([fitted.game.invasion?.tech, fitted.game.invasion?.sonic, fitted.game.invasion?.parts, fitted.captured, fitted.game.t.hangar?.some((h) => h.ship === ALIEN_SHIP), fitted.game.feats?.alien_tech, fitted.game.feats?.alien_ship]).toEqual([['plasma'], true, [0, 0, 0], true, true, 1, 1]);
+    expect(applyBatch(galaxy, 'c', shop, [{ type: 'alienBuild', tech: 'warp' }], riftSet, noMark).ok).toBe(false);
+    const blasted = ok(applyBatch(galaxy, 'c', { ...swarm, invasion: { ...swarm.invasion!, tech: ['plasma'], sonic: true }, pending: { kind: 'alien', alien: 'drones', left: 5, total: 6, tries: 0 } }, [{ type: 'alien' }], riftSet, noMark));
+    expect(blasted.alien?.left).toBe(2);
+    const shielded = ok(applyBatch(galaxy, 'c', { ...swarm, invasion: { ...swarm.invasion!, tech: ['phase'] } }, [{ type: 'alien' }], DEFAULT_SETTINGS, marker(false)));
+    expect([war.t.hull - shielded.game.t.hull, shielded.alienTech]).toEqual([Math.ceil(DRONE_HIT / 2), 'phase']);
+    const navy = galaxy.planets.find((p) => GOVERNMENTS[p.government].name === 'Star navy' && p.id !== war.t.location);
+    if (navy) expect(applyBatch(galaxy, 'c', { ...war, t: { ...war.t, ship: ALIEN_SHIP, location: near(navy.id), fuel: 99, jumpsLeft: 9 } }, [{ type: 'jump', dest: navy.id }], riftSet, noMark).ok).toBe(false);
+    expect(applyBatch(galaxy, 'c', { ...war, t: { ...war.t, credits: 99999 } }, [{ type: 'buyShip', ship: ALIEN_SHIP }], riftSet, noMark).ok).toBe(false);
+    expect([CODEX.length, havenGame.invasion?.codex]).toEqual([8, ['drones']]);
   });
 });
 

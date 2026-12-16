@@ -238,6 +238,8 @@ export function parseActions(raw: unknown): Action[] | null {
       case 'grid':
       case 'translator':
       case 'convoy':
+      case 'sonic':
+      case 'capture':
         out.push({ type: a.type });
         break;
       case 'rift':
@@ -245,6 +247,10 @@ export function parseActions(raw: unknown): Action[] | null {
         break;
       case 'alienGoods':
         out.push({ type: 'alienGoods', good: a.good as number, qty: a.qty as number });
+        break;
+      case 'alienBuild':
+        if (a.tech !== 'plasma' && a.tech !== 'phase' && a.tech !== 'warp') return null;
+        out.push({ type: 'alienBuild', tech: a.tech });
         break;
       case 'glimGift':
         out.push({ type: 'glimGift', good: a.good as number });

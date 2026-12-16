@@ -6,12 +6,13 @@ import type { AlienPending } from '../../../shared/trader/aliens';
 import { ABDUCT_KEEP, ABDUCT_PULL, DRONE_BOUNTY, DRONE_TRIES, MIMIC_REWARD, MOTHERSHIP_BOUNTY, mimicCards } from '../../../shared/trader/aliens';
 import { GOODS } from '../../../shared/trader/config';
 import { HIVE_PANELS } from '../../../shared/trader/invasion';
+import { CRYSTAL_BOUNTY, CRYSTAL_CRACKS } from '../../../shared/trader/alientech';
 import { invasionArt } from './art/paint';
 import { goodIcon } from './text';
 
 const cr = (n: number): string => `${n.toLocaleString('en-NZ')} cr`;
 
-export function AlienPanel({ alien, busy, hive, onAnswer, onFlee, onPick }: { alien: AlienPending; busy: boolean; /** B.3: the occupied planet's name and panels broken so far. */ hive?: { name: string; panels: number }; onAnswer: () => void; onFlee: () => void; onPick: (n: 0 | 1) => void }) {
+export function AlienPanel({ alien, busy, hive, sonic, onAnswer, onFlee, onPick }: { alien: AlienPending; busy: boolean; /** B.5: the pupil has the Sonic cannon (needed for crystal walkers). */ sonic?: boolean; /** B.3: the occupied planet's name and panels broken so far. */ hive?: { name: string; panels: number }; onAnswer: () => void; onFlee: () => void; onPick: (n: 0 | 1) => void }) {
   if (alien.alien === 'mimic') {
     const cards = mimicCards(alien, `${alien.mimicAt}:${alien.tell}`);
     return (
@@ -62,6 +63,25 @@ export function AlienPanel({ alien, busy, hive, onAnswer, onFlee, onPick }: { al
       </section>
     );
   }
+  if (alien.alien === 'crystal') {
+    const art = invasionArt('crystal');
+    return (
+      <section className="st-panel st-panel--small st-alien" aria-labelledby="st-alien-h">
+        <h2 id="st-alien-h" className="st-h">A crystal walker! 💎</h2>
+        {art ? <img className="st-alien__pic" src={art} alt="" width={240} height={160} decoding="async" /> : null}
+        {sonic ? (
+          <p className="st-sub">A giant singing crystal stomps towards you. Lasers bounce off, but your Sonic cannon can crack it: {CRYSTAL_CRACKS} right answers shatter it for {cr(CRYSTAL_BOUNTY)} and two alien parts.</p>
+        ) : (
+          <p className="st-sub">A giant singing crystal stomps towards you. Your lasers bounce right off! Only a <strong>Sonic cannon</strong> (sold at the Resistance base in the Rift) can crack one. Fly around it for now.</p>
+        )}
+        {sonic && <p className="st-alien__drones" aria-label={`${alien.left} of ${CRYSTAL_CRACKS} cracks to go`}>{'💎'.repeat(alien.left)}{'✨'.repeat(CRYSTAL_CRACKS - alien.left)}</p>}
+        <div className="st-actions">
+          {sonic && <button type="button" className="st-btn st-btn--primary" disabled={busy} onClick={onAnswer} data-key="yes">Fire the Sonic cannon!</button>}
+          <button type="button" className={`st-btn ${sonic ? '' : 'st-btn--primary'}`} disabled={busy} onClick={onFlee} data-key="no">Fly around it (hull damage)</button>
+        </div>
+      </section>
+    );
+  }
   if (alien.alien === 'hive') {
     const art = invasionArt('hive');
     const broken = hive?.panels ?? 0;
@@ -87,7 +107,7 @@ export function AlienPanel({ alien, busy, hive, onAnswer, onFlee, onPick }: { al
       {art ? <img className="st-alien__pic" src={art} alt="" width={240} height={160} decoding="async" /> : null}
       <p className="st-sub">
         {big ? 'The Watcher probe called its mothership, and it is pouring out drones. ' : 'Little buzzing drones surround your ship. '}
-        Each right answer zaps one; a wrong one and they sting the hull. Zap them all for {cr(big ? MOTHERSHIP_BOUNTY : DRONE_BOUNTY * alien.total)}.
+        Each right answer zaps a drone; a wrong one and they sting the hull. Zap them all for {cr(big ? MOTHERSHIP_BOUNTY : DRONE_BOUNTY * alien.total)}.
       </p>
       <p className="st-alien__drones" aria-label={`${alien.left} of ${alien.total} drones left`}>{'👾'.repeat(alien.left)}{'💥'.repeat(alien.total - alien.left)}</p>
       <p className="st-sub">They fly off after {DRONE_TRIES + (big ? 6 : 0)} tries ({DRONE_TRIES + (big ? 6 : 0) - alien.tries} left).</p>

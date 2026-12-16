@@ -4,6 +4,7 @@
  */
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import { DECODE_STEPS, GRID_PRICE, OCCUPIED_COUNT, SCIENTIST, arrived, decodeTarget, decoded, isOccupied, occupiedPlanets, type Invasion } from '../../../shared/trader/invasion';
+import { CODEX } from '../../../shared/trader/alientech';
 import { invasionArt } from './art/paint';
 
 /** The Decode card (before Arrival day) or the red alert bar and the news (after). Nothing before the signal. */
@@ -51,6 +52,7 @@ export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, 
       <ul className="st-invasion__list">
         {news.map((n, i) => <li key={i}>📰 {n.text}</li>)}
       </ul>
+      <Codex seen={invasion.codex ?? []} />
     </section>
   );
 }
@@ -72,3 +74,28 @@ export function ArrivalScene({ onClose }: { onClose: () => void }) {
 }
 
 export const invaded = (invasion: Invasion | undefined): boolean => arrived(invasion);
+
+/** The alien codex (B.5): every alien met is scanned in, with a made-up fact and a real space fact. */
+function Codex({ seen }: { seen: readonly string[] }) {
+  return (
+    <details className="st-codex">
+      <summary>📖 Alien codex ({seen.length} of {CODEX.length})</summary>
+      <ul className="st-codex__list">
+        {CODEX.map((c) => {
+          if (!seen.includes(c.id)) return <li key={c.id} className="st-codex__entry st-codex__entry--unknown"><span className="st-codex__pic" aria-hidden="true">❓</span><div><strong>Not met yet</strong></div></li>;
+          const picture = invasionArt(`codex-${c.id}`);
+          return (
+            <li key={c.id} className="st-codex__entry">
+              {picture ? <img className="st-codex__pic" src={picture} alt="" width={72} height={72} loading="lazy" decoding="async" /> : <span className="st-codex__pic" aria-hidden="true">{c.emoji}</span>}
+              <div>
+                <strong>{c.name}</strong>
+                <p>{c.made}</p>
+                <p className="st-codex__real">🔭 Real space fact: {c.real}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}

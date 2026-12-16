@@ -1194,3 +1194,14 @@
 .st-rift__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.3rem 0; }
 .st-rift__hops { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .st-rift__card > div { flex: 1; }
+
+/* B.5: the alien codex and the Resistance workshop. */
+.st-codex { margin-top: 0.5rem; }
+.st-codex summary { cursor: pointer; font-weight: 700; }
+.st-codex__list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.st-codex__entry { display: flex; gap: 0.6rem; align-items: flex-start; background: rgba(15, 23, 42, 0.55); border-radius: 0.6rem; padding: 0.5rem; }
+.st-codex__entry p { margin: 0.2rem 0 0; font-size: 0.9rem; }
+.st-codex__entry--unknown { opacity: 0.55; align-items: center; }
+.st-codex__pic { width: 72px; height: 72px; flex: none; border-radius: 0.5rem; display: grid; place-items: center; font-size: 2.4rem; object-fit: cover; }
+.st-codex__real { color: #a5f3fc; }
+.st-rift__workshop { border-top: 1px solid rgba(232, 121, 249, 0.35); margin: 0.5rem 0; padding-top: 0.5rem; }

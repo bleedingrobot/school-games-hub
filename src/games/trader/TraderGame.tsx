@@ -16,6 +16,7 @@ import { ArrivalScene, InvasionStrip, invaded } from './Invasion';
 import { AlienPanel } from './Aliens';
 import { DECODE_STEPS, HIVE_PANELS, decodeTarget, decoded, inRift, isOccupied, occupiedPlanets } from '../../../shared/trader/invasion';
 import { RIFT_PLANETS } from '../../../shared/trader/rift';
+import { ALIEN_PARTS, ALIEN_TECH, CODEX } from '../../../shared/trader/alientech';
 import { RiftGalaxyCard, RiftPanel } from './Rift';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
@@ -322,7 +323,14 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       const v = r.value;
       const petName = (id?: string) => PETS.find((p) => p.id === id);
       if (v.invasion?.arrival) setArrival(true);
-      if (v.glim) {
+      if (v.captured) {
+        setCheer('🛸 The Resistance rebuilt a captured Hive ship for you: the Glim Skimmer! Swap to it in your Hangar (Ship screen).');
+      } else if (v.built) {
+        setCheer(`${ALIEN_TECH[v.built].emoji} ${ALIEN_TECH[v.built].name} fitted! ${ALIEN_TECH[v.built].what}`);
+      } else if (v.codex?.length) {
+        const c = CODEX.find((x) => x.id === v.codex![0]);
+        if (c) setCheer(`📖 New alien codex entry: ${c.emoji} ${c.name}! Read it in the Alien codex on the Trade screen.`);
+      } else if (v.glim) {
         setCheer('🫧 A Glim called Pibbli has joined your crew! Alien goods now sell for 10% more.');
       } else if (v.alien?.kind === 'probe') {
         setCheer('📡 A Watcher probe has started following your ship! Zap it on the Trade screen within 3 jumps, or it calls a mothership.');
@@ -933,8 +941,11 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         const v = reply as MoveReply | null;
         const at = v?.game.t.location ?? 0;
         setPhase({ k: 'after', title: v?.freed !== undefined ? `${galaxy?.planets[at].name ?? 'The planet'} is free! 🎉` : 'Shield panel broken! 💔', lines: v?.freed !== undefined ? [`The last panel fell and the Hive fled. Its people thank you with ${cr(a.credits ?? 0)}.`, 'Its market opens on your next visit. Build a defence grid here so the Hive can never take it back.'] : [`Bounty: ${cr(a.credits ?? 0)}. ${HIVE_PANELS - (v?.game.invasion?.panels?.[String(at)] ?? 0)} panels to go: come back another time for the next one.`] });
-      } else setPhase({ k: 'after', title: a.won ? (a.kind === 'mothership' ? 'Mothership driven off! 👾🎉' : 'Swarm zapped! 👾🎉') : 'The aliens flew off', lines: [a.won ? `Every drone is zapped. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scorched, but it is safe.'] });
-    } else if (a) setNote(a.right ? (a.kind === 'abductor' ? `🛸 Thrusters! ${a.left} more to break free.` : `👾 Zap! ${a.left} left.`) : a.kind === 'abductor' ? '🛸 The beam pulls harder!' : '👾 Ouch! They stung the hull.');
+      } else if (a.kind === 'crystal') setPhase({ k: 'after', title: a.won ? 'Crystal walker shattered! 💎✨' : 'You flew around the crystal walker', lines: [a.won ? `It shatters into singing pieces. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scratched, but it is safe.'] });
+      else setPhase({ k: 'after', title: a.won ? (a.kind === 'mothership' ? 'Mothership driven off! 👾🎉' : 'Swarm zapped! 👾🎉') : 'The aliens flew off', lines: [a.won ? `Every drone is zapped. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scorched, but it is safe.'] });
+      const got = (reply as MoveReply | null)?.parts;
+      if (got?.some((n) => n > 0)) setNote(`🔧 Alien parts picked up: ${ALIEN_PARTS.map((p, i) => (got[i] ? `${got[i]} ${p.emoji} ${p.name}` : '')).filter(Boolean).join(', ')}. Build alien tech at Haven-7 in the Rift.`);
+    } else if (a) setNote(a.right ? (a.kind === 'abductor' ? `🛸 Thrusters! ${a.left} more to break free.` : a.kind === 'crystal' ? `💎 Crack! ${a.left} more to shatter it.` : `👾 Zap! ${a.left} left.`) : a.kind === 'abductor' ? '🛸 The beam pulls harder!' : '👾 Ouch! They stung the hull.');
     setBusy(false);
     lock.current = false;
   }
@@ -1275,7 +1286,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
             {phase.k === 'planet' && (pending?.kind === 'patrol' || (pending?.kind === 'fight' && pending.fight.round === 0 && !pending.fight.gentle && pending.quest === undefined && !pending.fight.boss)) && (t.specials ?? []).includes('cloak') && t.cloakDay !== t.day && (
               <div className="st-wormcard"><span>🫥 Your Cloaking device is charged. Slip past unseen? (Once a day.)</span><button type="button" className="st-btn st-btn--small" disabled={panelBusy} onClick={() => act({ type: 'cloak' }, '🫥 You slipped past unseen!')}>Cloak!</button></div>
             )}
-            {phase.k === 'planet' && pending?.kind === 'alien' && <AlienPanel alien={pending} busy={panelBusy} hive={pending.alien === 'hive' && pending.planet !== undefined ? { name: galaxy.planets[pending.planet].name, panels: game.invasion?.panels?.[String(pending.planet)] ?? 0 } : undefined} onAnswer={() => void alien({})} onFlee={() => void alien({ flee: true })} onPick={(n) => void alien({ pick: n })} />}
+            {phase.k === 'planet' && pending?.kind === 'alien' && <AlienPanel alien={pending} busy={panelBusy} sonic={!!game.invasion?.sonic} hive={pending.alien === 'hive' && pending.planet !== undefined ? { name: galaxy.planets[pending.planet].name, panels: game.invasion?.panels?.[String(pending.planet)] ?? 0 } : undefined} onAnswer={() => void alien({})} onFlee={() => void alien({ flee: true })} onPick={(n) => void alien({ pick: n })} />}
             {phase.k === 'planet' && pending?.kind === 'kraken' && <KrakenPanel left={pending.left} tries={pending.tries} busy={panelBusy} onPry={() => void kraken(false)} onLetGo={() => void kraken(true)} />}
             {phase.k === 'planet' && pending?.kind === 'patrol' && <PatrolPanel banned={pending.banned} t={t} busy={panelBusy} maths={settings.maths} onRun={() => void patrol(true)} onPay={() => void patrol(false)} />}
             {phase.k === 'planet' && pending?.kind === 'deal' && <DealPanel key={`${t.jumpNo}`} offer={pending.offer} here={t} busy={panelBusy} level={level} hideVerdict={coach.deals >= 3 || level === 'some'} onAccept={() => void deal(true)} onDecline={() => void deal(false)} />}
