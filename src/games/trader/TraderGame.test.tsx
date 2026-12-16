@@ -134,14 +134,14 @@ describe('The Star Forge (S.4)', () => {
     await screen.findByRole('heading', { name: 'Quests' });
     expect(document.querySelector('.stq-board')).toBeTruthy();
     expect(screen.queryByText('📖 Quest stories')).toBeNull();
-    // R.2: quests 6 to 10 wait under "More quests" till the first five are done. Drop-downs keep the tab short: a set
+    // R.2: quests 6 to 10 (and 11 to 15, 16 to 20) wait under "More quests" till the first five are done. Drop-downs keep the tab short: a set
     // with nothing to do yet starts closed, shows only its next locked quest, and counts the rest.
     expect(screen.getByText('✨ More quests')).toBeTruthy();
     expect((screen.getByText('✨ More quests').closest('details') as HTMLDetailsElement).open).toBe(false);
     expect((screen.getByText('⭐ First quests').closest('details') as HTMLDetailsElement).open).toBe(true);
     expect(screen.getByRole('heading', { name: 'Quest 6' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Quest 10' })).toBeNull();
-    expect(screen.getAllByText('🔒 4 more after that')).toHaveLength(2);
+    expect(screen.getAllByText('🔒 4 more after that')).toHaveLength(3);
     expect(screen.getByText('Finish the first five quests to open this one.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Take quest' }));
     const book = await screen.findByRole('dialog', { name: "Grandma Zuzu's Big Party" });
@@ -229,7 +229,7 @@ describe('The Star Forge (S.4)', () => {
     render(<QuestLog keepsakes={[...FIRST_SET]} />);
     expect(screen.getByText('🌟 Star Quest Master!')).toBeTruthy();
     expect(document.querySelectorAll('.stq-keep--got')).toHaveLength(5);
-    expect(screen.getAllByText('Not yet')).toHaveLength(10);
+    expect(screen.getAllByText('Not yet')).toHaveLength(15);
     expect(screen.queryByText(/Star Quest Legend/)).toBeNull();
     cleanup();
     // R.4: all ten keepsakes (the Rain-drop to the Treasure coin) and the Star Quest Legend line.
@@ -238,6 +238,15 @@ describe('The Star Forge (S.4)', () => {
     expect(screen.queryByText(/Star Quest Hero/)).toBeNull();
     for (const k of ['💧 Rain-drop', '🥄 Golden spoon', '🏆 Comet Cup', '🐾 Pet collar', '🪙 Treasure coin']) expect(screen.getByText(k)).toBeTruthy();
     expect(screen.getByText('💜 Star Quest Legend!')).toBeTruthy();
+    cleanup();
+    // Quests 16 to 20 (docs/plans/trader-quests-4/PLAN.md): Hero stays on the first fifteen; all twenty is Star Quest Ace.
+    render(<QuestLog keepsakes={QUESTS.slice(0, 15).map((q) => q.id)} />);
+    expect(screen.getByText('🌟 Star Quest Hero!')).toBeTruthy();
+    expect(screen.queryByText(/Star Quest Ace/)).toBeNull();
+    cleanup();
+    render(<QuestLog keepsakes={QUESTS.map((q) => q.id)} />);
+    for (const k of ['🔧 Golden spanner', "📮 Postie's stamp", '📘 Star atlas', "⭐ Sheriff's star", '🎖️ Navy medal']) expect(screen.getByText(k)).toBeTruthy();
+    expect(screen.getByText('🚀 Star Quest Ace!')).toBeTruthy();
     cleanup();
     // R.4: the tenth quest's Quest complete: the Legend moment plays first; a key skips it without pressing Carry on.
     const carryOn = vi.fn();

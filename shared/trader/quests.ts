@@ -13,6 +13,7 @@ import { chartPoint, coordText, distance, startPlanet, type Galaxy, type Planet 
 import { isBanned, marketFor, type MarketLine } from './market';
 import { freeHolds, holdsOf, paidOf, tankOf, type Trader } from './state';
 import { startFight, type Fight } from './fight';
+import type { WantedStyle } from './bounty';
 
 /** Every stop is at most this far (fuel) from the one before, so any ship (the smallest tank is 13) does it in one jump. */
 export const QUEST_MAX_LEG = 12;
@@ -32,7 +33,13 @@ const GOV = Object.fromEntries(GOVERNMENTS.map((g, i) => [g.name, i])) as Record
 /** Resource indexes (config.ts RESOURCES). */
 const RES = { minerals: 1, poorMinerals: 2, desert: 3, water: 4, animals: 5, lifeless: 6, poorSoil: 7, richSoil: 8, artistic: 9, warlike: 10, herbs: 12 } as const;
 
-export type StepKind = 'pickup' | 'buy-deliver' | 'pirate' | 'clue' | 'checkpoint' | 'deliver' | 'load' | 'profit' | 'escort';
+export type StepKind = 'pickup' | 'buy-deliver' | 'pirate' | 'clue' | 'checkpoint' | 'deliver' | 'load' | 'profit' | 'escort' | 'junk' | 'explore';
+
+/** Nibs's parts bin (quests 16-20, rule 2): each junk run adds what it scooped up, at least NIBS_RUN_PARTS, so three fill it. */
+export const NIBS_PARTS = 12;
+export const NIBS_RUN_PARTS = 4;
+/** Doctor Ziggy's survey: new planets to land on (quests 16-20, rule 4). */
+export const ZIGGY_NEW = 4;
 
 /** Queen Coralia's parade float can only jump this far (fuel); a longer jump leaves it behind (quests 11-15, rule 6). */
 export const FLOAT_JUMP = 8;
@@ -86,6 +93,10 @@ export interface QuestStep {
   float?: boolean;
   /** pirate: one of back-to-back waves; losing any sends you back to the first (Queen Coralia's parade). */
   wave?: boolean;
+  /** checkpoint: a parcel handed over here (Postie Pemberton's round, any order). */
+  parcel?: boolean;
+  /** pirate: how the pirate flies in a dogfight (the Sneaky Twins zigzag), as a wanted pirate's style does. */
+  style?: WantedStyle;
 }
 
 /** The Comet Cup's legs: each from `min` to `max` fuel, `total` at most for the whole race (the smallest tank is 13). */
@@ -337,6 +348,75 @@ export const QUESTS: readonly QuestConfig[] = [
       { kind: 'deliver', what: 'Queen Coralia', same: 1, prefer: [] },
     ],
   },
+  // ----- Quests 16 to 20, the Ace quests (docs/plans/trader-quests-4/PLAN.md): built on the flight update (junk runs,
+  // dogfights), still no maths of their own. -----
+  {
+    id: 'nibs',
+    title: 'Nibs and the Junk Belt',
+    giver: 'Nibs',
+    reward: 2600,
+    steps: [
+      // Arriving at each Junk Belt planet starts a junk run; finishing it ticks the step and fills the parts bin.
+      { kind: 'junk', what: 'the Junk Belt', prefer: [hasRes(RES.lifeless), hasRes(RES.poorMinerals), hasRes(RES.desert)] },
+      { kind: 'junk', what: 'the Junk Belt', prefer: [hasRes(RES.lifeless), hasRes(RES.poorMinerals), hasRes(RES.desert)] },
+      { kind: 'junk', what: 'the Junk Belt', prefer: [hasRes(RES.lifeless), hasRes(RES.poorMinerals), hasRes(RES.desert)] },
+      { kind: 'deliver', what: "Nibs's workshop", prefer: [hasRes(RES.minerals), techAtLeast(5), calm] },
+    ],
+  },
+  {
+    id: 'pemberton',
+    title: "Postie Pemberton's Big Round",
+    giver: 'Postie Pemberton',
+    reward: 2800,
+    steps: [
+      // Six parcels, any order; then back to the Star Post office.
+      { kind: 'checkpoint', what: 'a parcel', parcel: true, prefer: [calm] },
+      { kind: 'checkpoint', what: 'a parcel', parcel: true, prefer: [calm] },
+      { kind: 'checkpoint', what: 'a parcel', parcel: true, prefer: [] },
+      { kind: 'checkpoint', what: 'a parcel', parcel: true, prefer: [] },
+      { kind: 'checkpoint', what: 'a parcel', parcel: true, prefer: [] },
+      { kind: 'checkpoint', what: 'a parcel', parcel: true, prefer: [] },
+      { kind: 'deliver', what: 'Postie Pemberton', prefer: [isGov('Class vote', 'Merchant guild'), calm] },
+    ],
+  },
+  {
+    id: 'ziggy',
+    title: "Doctor Ziggy's Sky Survey",
+    giver: 'Doctor Ziggy',
+    reward: 3000,
+    steps: [
+      // Land on ZIGGY_NEW planets never visited before (any), then report at the observatory.
+      { kind: 'explore', what: 'new planets', target: ZIGGY_NEW, same: 1, prefer: [] },
+      { kind: 'deliver', what: 'Doctor Ziggy', prefer: [isGov("Scientists' council"), techAtLeast(6), techAtLeast(4)] },
+    ],
+  },
+  {
+    id: 'dusty',
+    title: 'Sheriff Dusty and the Sneaky Twins',
+    giver: 'Sheriff Dusty',
+    reward: 3200,
+    steps: [
+      // The twins zigzag like a wanted pirate; a loss (or fleeing) leaves them there to try again.
+      { kind: 'pirate', what: 'a Sneaky Twin', tier: 1, style: 'zigzag', prefer: PIRATEY },
+      { kind: 'pirate', what: 'a Sneaky Twin', tier: 1, style: 'zigzag', prefer: PIRATEY },
+      { kind: 'deliver', what: 'Sheriff Dusty', prefer: [hasRes(RES.desert), calm] },
+    ],
+  },
+  {
+    id: 'vega',
+    title: "Rust-Beard's Last Stand",
+    giver: 'Admiral Vega',
+    reward: 3500,
+    ordered: true,
+    steps: [
+      { kind: 'pirate', what: 'a lookout', tier: 1, prefer: PIRATEY },
+      { kind: 'pirate', what: 'a lookout', tier: 1, prefer: PIRATEY },
+      { kind: 'pirate', what: 'a lookout', tier: 1, prefer: PIRATEY },
+      // Rust-Beard's hideout: his three-phase boss fight, then Admiral Vega meets you there.
+      { kind: 'pirate', what: 'Rust-Beard', tier: 2, prefer: [isGov('Pirate haven'), hasRes(RES.lifeless)] },
+      { kind: 'deliver', what: 'Admiral Vega', same: 3, prefer: [] },
+    ],
+  },
 ];
 
 /** The first five quests: today's jobs come on and Star Quest Master is earned when these are done (not all ten). */
@@ -346,6 +426,10 @@ export const FIRST_QUESTS: readonly QuestConfig[] = QUESTS.filter((q) => FIRST_S
 /** Quests 6 to 10 ("More quests") and 11 to 15 ("Hero quests"), for the Quests tab's headings. */
 export const SECOND_SET: readonly string[] = ['puddle', 'gorbo', 'zip', 'pippop', 'sable'];
 export const HERO_SET: readonly string[] = ['burrow', 'marlo', 'hoot', 'ember', 'coralia'];
+/** Quests 16 to 20 ("Ace quests"). */
+export const ACE_SET: readonly string[] = ['nibs', 'pemberton', 'ziggy', 'dusty', 'vega'];
+/** Quests 1 to 15: finishing them all gives Star Quest Hero and the Golden Comet. */
+export const FIFTEEN: readonly string[] = QUESTS.map((q) => q.id).filter((id) => !ACE_SET.includes(id));
 
 export const questById = (id: string): QuestConfig | undefined => QUESTS.find((q) => q.id === id);
 
@@ -549,6 +633,11 @@ export interface QuestState {
   profit?: number;
   /** Queen Coralia: the planet the parade float is at, once it has joined. */
   float?: number;
+  /** Nibs: parts in the bin from the junk runs. */
+  parts?: number;
+  /** Doctor Ziggy: new planets landed on for the survey, and whether any planet counts (fewer than ZIGGY_NEW were new when taken). */
+  explored?: number[];
+  anyNew?: boolean;
 }
 
 /** The lowest Marlo's counter goes. */
@@ -557,7 +646,7 @@ export const PROFIT_FLOOR = -999;
 /** A quest state with nothing of the open quest left in it (taking, dropping or finishing a quest). */
 export function clearOpen(q: QuestState): QuestState {
   const c: QuestState = { ...q, open: null, done: [] };
-  for (const k of ['small', 'fuelAtStart', 'crates', 'moved', 'carried', 'profit', 'float'] as const) delete c[k];
+  for (const k of ['small', 'fuelAtStart', 'crates', 'moved', 'carried', 'profit', 'float', 'parts', 'explored', 'anyNew'] as const) delete c[k];
   return c;
 }
 
@@ -646,6 +735,10 @@ export function stepProblem(galaxy: Galaxy, t: Trader, q: QuestState | undefined
     const left = profitTarget(step, q.small) - (q.profit ?? 0);
     return left > 0 ? `Make ${left} more credits of profit by trading.` : null;
   }
+  if (step.kind === 'explore') {
+    const left = (step.target ?? ZIGGY_NEW) - (q.explored?.length ?? 0);
+    return left > 0 ? `Land on ${left} more new planet${left === 1 ? '' : 's'}.` : null;
+  }
   if (t.location !== planet.id) return `Fly to ${planet.name} first.`;
   if (step.kind === 'escort' && q.float !== planet.id) return "Bring the Queen's float with you (it can only jump 8).";
   if (step.fullTank && t.fuel < tankOf(t)) return `Fill your tank to the top first (${t.fuel} of ${tankOf(t)}).`;
@@ -671,14 +764,26 @@ export const questPirateTier = (quest: QuestConfig, step: number): number => que
 
 /** The open quest's pirate step waiting at the ship's planet, ready to fight (null: none). */
 export function questFightHere(galaxy: Galaxy, t: Trader, q: QuestState | undefined): number | null {
+  return questStepHere(galaxy, t, q, 'pirate');
+}
+
+/** The open quest's step of this kind ready at the ship's planet (a pirate to fight, a Junk Belt to fly), or null. */
+export function questStepHere(galaxy: Galaxy, t: Trader, q: QuestState | undefined, kind: 'pirate' | 'junk'): number | null {
   const quest = openQuestOf(galaxy, q)?.quest;
   if (!quest) return null;
-  const i = quest.steps.findIndex((s, index) => s.kind === 'pirate' && stepProblem(galaxy, t, q, index) === null);
+  const i = quest.steps.findIndex((s, index) => s.kind === kind && stepProblem(galaxy, t, q, index) === null);
   return i < 0 ? null : i;
 }
 
+/** Parts a finished junk run puts in Nibs's bin: what it scooped up, at least NIBS_RUN_PARTS (Bolt flying scoops none). */
+export const runParts = (crates: number): number => Math.max(NIBS_RUN_PARTS, crates);
+
 /** A quest fight against the pirate ship of step `step`, with the Navy laser lent and a gentle loss. */
-export const questFight = (t: Trader, quest: QuestConfig, step: number, seed: string): Fight => startFight(t, questPirateTier(quest, step), seed, { lent: NAVY_LASER.power });
+export function questFight(t: Trader, quest: QuestConfig, step: number, seed: string): Fight {
+  const f = startFight(t, questPirateTier(quest, step), seed, { lent: NAVY_LASER.power });
+  const style = quest.steps[step]?.style;
+  return style ? { ...f, style } : f;
+}
 
 /**
  * Lumi's clue: the move on the star chart from one planet to another, "From here, go 3 right and 2 down." Only shown,
@@ -720,6 +825,10 @@ export interface StepView {
   load?: { total: number; moved: number; carried: number; unloading: boolean };
   /** profit (Merchant Marlo): profit made so far and the target. */
   profit?: { made: number; target: number };
+  /** explore (Doctor Ziggy): new planets landed on so far, and how many are wanted. */
+  explore?: { found: number[]; target: number };
+  /** junk (Nibs): parts in the bin and the bin's size. */
+  parts?: { have: number; target: number };
   /** Why it can't be done here and now, or null if it can. */
   problem: string | null;
 }
@@ -747,6 +856,8 @@ export function openQuestView(galaxy: Galaxy, t: Trader, q: QuestState | undefin
       ...(step.kind === 'buy-deliver' ? { qty: stepQty(step, q.small), have: t.cargo[step.good ?? 0] ?? 0 } : {}),
       ...(step.kind === 'load' ? { load: { total: q.crates ?? 0, moved: q.moved ?? 0, carried: q.carried ?? 0, unloading: t.location === planets[step.unloadAt ?? index] } } : {}),
       ...(step.kind === 'profit' ? { profit: { made: q.profit ?? 0, target: profitTarget(step, q.small) } } : {}),
+      ...(step.kind === 'explore' ? { explore: { found: q.explored ?? [], target: step.target ?? ZIGGY_NEW } } : {}),
+      ...(step.kind === 'junk' ? { parts: { have: q.parts ?? 0, target: NIBS_PARTS } } : {}),
       problem: q.done.includes(index) ? null : stepProblem(galaxy, t, q, index),
     };
   });

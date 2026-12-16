@@ -195,7 +195,7 @@ export function dogfightPlan(t: Trader, fight: Fight): DogfightPlan {
   const random = seededRandom(`trader-dogfight:${fight.seed}`);
   const pirate = PIRATE_TIERS[fight.tier];
   const boss = fight.boss === 'rustbeard';
-  const style = wantedById(fight.wanted)?.style;
+  const style = fight.style ?? wantedById(fight.wanted)?.style;
   const ms = fight.tier >= 2 ? 45_000 : 40_000;
   const breaks = [1, 2, 3].map((i) => Math.round((ms * i) / 4));
   const inBreak = (at: number): boolean => breaks.some((b) => at >= b - 500 && at < b + BREAK_MS);

@@ -5,10 +5,10 @@
 import { useState, type ReactNode } from 'react';
 import { GOODS } from '../../../shared/trader/config';
 import { coordText, distance, type Galaxy } from '../../../shared/trader/galaxy';
-import { allQuestsDone, FIRST_SET, FLOAT_JUMP, HERO_SET, SECOND_SET, hasSmallOrder, isSmallShip, jobId, jobIndex, jobPay, NAVY_LASER, nearestSellers, nextQuest, openQuestView, questReward, FIRST_QUESTS, QUESTS, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
+import { ACE_SET, allQuestsDone, FIRST_SET, FIFTEEN, FLOAT_JUMP, HERO_SET, SECOND_SET, hasSmallOrder, isSmallShip, jobId, jobIndex, jobPay, NAVY_LASER, nearestSellers, nextQuest, openQuestView, questReward, FIRST_QUESTS, QUESTS, trailClue, type QuestConfig, type QuestState, type StepView } from '../../../shared/trader/quests';
 import type { Action } from '../../../shared/trader/server';
 import { tankOf, type Trader } from '../../../shared/trader/state';
-import { boardArt, doneOf, giverArt, isHidden, isTrail, isWaiting, isWitnessTrail, HERO_ART, KEEPSAKES, landingLine, LEGEND_ART, MASTER_ART, pirateWords, raceFuel, stepWords, trailName, type Shown } from './questGuide';
+import { boardArt, doneOf, giverArt, isHidden, isTrail, isWaiting, isWitnessTrail, ACE_ART, HERO_ART, KEEPSAKES, landingLine, LEGEND_ART, MASTER_ART, pirateWords, raceFuel, stepWords, trailName, type Shown } from './questGuide';
 import type { StoryPage } from '../../../shared/kit/stories';
 import { pageReader, QUEST_STORIES } from './stories';
 import { LegendMoment } from './QuestFx';
@@ -20,7 +20,9 @@ const MORE_QUESTS: readonly QuestConfig[] = QUESTS.filter((q) => SECOND_SET.incl
 /** Quests 11 to 15, under "Hero quests" (docs/plans/trader-quests-3/PLAN.md). */
 const HERO_QUESTS: readonly QuestConfig[] = QUESTS.filter((q) => HERO_SET.includes(q.id));
 /** The first ten quests: Star Quest Legend. */
-const TEN_QUESTS: readonly QuestConfig[] = QUESTS.filter((q) => !HERO_SET.includes(q.id));
+const TEN_QUESTS: readonly QuestConfig[] = QUESTS.filter((q) => !HERO_SET.includes(q.id) && !ACE_SET.includes(q.id));
+/** Quests 16 to 20, under "Ace quests" (docs/plans/trader-quests-4/PLAN.md). */
+const ACE_QUESTS: readonly QuestConfig[] = QUESTS.filter((q) => ACE_SET.includes(q.id));
 
 export type QuestStatus = 'done' | 'open' | 'ready' | 'tomorrow' | 'locked';
 
@@ -85,6 +87,7 @@ export function QuestsPanel({ galaxy, t, quests, keepsakes = [], allQuests = fal
   const shelf = QUESTS.filter((c) => QUEST_STORIES[c.id] && (quests?.finished.includes(c.id) || quests?.open === c.id));
   const firstDone = FIRST_SET.every((id) => quests?.finished.includes(id));
   const tenDone = TEN_QUESTS.every((c) => quests?.finished.includes(c.id));
+  const fifteenDone = FIFTEEN.every((id) => quests?.finished.includes(id));
   const statusOf = (quest: QuestConfig) => questStatus(quest, quests, t.day, allQuests);
   const card = (quest: QuestConfig, n: number) => {
     const status = statusOf(quest);
@@ -97,7 +100,7 @@ export function QuestsPanel({ galaxy, t, quests, keepsakes = [], allQuests = fal
         <div className="stq-card__body">
           <h3 className="stq-card__h">{status === 'locked' ? `Quest ${n}` : quest.title}</h3>
           <p className="stq-card__meta">
-            {status === 'locked' ? (n === 6 && !firstDone ? 'Finish the first five quests to open this one.' : n === 11 && !tenDone ? 'Finish the first ten quests to open this one.' : 'Finish the quest before to open this one.') : <>{quest.giver} · <strong>{pay}</strong></>}
+            {status === 'locked' ? (n === 6 && !firstDone ? 'Finish the first five quests to open this one.' : n === 11 && !tenDone ? 'Finish the first ten quests to open this one.' : n === 16 && !fifteenDone ? 'Finish the first fifteen quests to open this one.' : 'Finish the quest before to open this one.') : <>{quest.giver} · <strong>{pay}</strong></>}
           </p>
           <p className="stq-card__state">
             {status === 'done' && <span className="stq-pill stq-pill--done">✓ Done</span>}
@@ -126,6 +129,7 @@ export function QuestsPanel({ galaxy, t, quests, keepsakes = [], allQuests = fal
       <QuestSet title="⭐ First quests" sub="Start here: five quests to learn the galaxy." list={FIRST_QUESTS} from={1} statusOf={statusOf} card={card} />
       <QuestSet title="✨ More quests" sub="Bigger adventures for bigger rewards. They open one a day after the first five." list={MORE_QUESTS} from={FIRST_QUESTS.length + 1} statusOf={statusOf} card={card} />
       <QuestSet title="🌟 Hero quests" sub="The biggest adventures in the galaxy. They open one a day after the first ten." list={HERO_QUESTS} from={TEN_QUESTS.length + 1} statusOf={statusOf} card={card} hero />
+      <QuestSet title="🚀 Ace quests" sub="Fly the Junk Belt, chase down crooks and face Rust-Beard one last time. They open one a day after the first fifteen." list={ACE_QUESTS} from={TEN_QUESTS.length + HERO_QUESTS.length + 1} statusOf={statusOf} card={card} hero />
       {allQuestsDone(quests) && <Jobs galaxy={galaxy} t={t} quests={quests!} busy={busy} showXY={showXY} onQuest={onQuest} onShowMap={onShowMap} />}
       <QuestLog keepsakes={keepsakes} />
       {onStory && shelf.length > 0 && (
@@ -261,7 +265,8 @@ function QuestSet({ title, sub, list, from, statusOf, card, hero = false }: { ti
 export function QuestLog({ keepsakes }: { keepsakes: string[] }) {
   const master = FIRST_QUESTS.every((q) => keepsakes.includes(q.id));
   const legend = TEN_QUESTS.every((q) => keepsakes.includes(q.id));
-  const hero = QUESTS.every((q) => keepsakes.includes(q.id));
+  const hero = FIFTEEN.every((id) => keepsakes.includes(id));
+  const ace = QUESTS.every((q) => keepsakes.includes(q.id));
   const row = (list: readonly QuestConfig[]) => (
     <ul className="stq-log__list">
       {list.map((q) => {
@@ -302,6 +307,14 @@ export function QuestLog({ keepsakes }: { keepsakes: string[] }) {
           <span><strong>🌟 Star Quest Hero!</strong> You finished all fifteen quests. Your trophy is on your profile, and the Golden Comet is in your Star Forge.</span>
         </p>
       )}
+      <h4 className="stq-log__more">Ace quests</h4>
+      {row(ACE_QUESTS)}
+      {ace && (
+        <p className="stq-master stq-legend stq-hero-line stq-ace-line">
+          {ACE_ART.small && <img className="stq-master__pic" src={ACE_ART.small} alt="" width={64} height={64} draggable={false} />}
+          <span><strong>🚀 Star Quest Ace!</strong> You finished all twenty quests. Your trophy is on your profile, and the Rainbow Ring circles your Star Forge sun.</span>
+        </p>
+      )}
     </Fold>
   );
 }
@@ -333,6 +346,11 @@ function Checklist({ galaxy, t, float, quest, reward, steps, busy, showXY, shown
     : quest.id === 'burrow' ? "Load the crates at the old home, fly them to the new home and unload. Then go back for more, until every crate is moved."
     : quest.id === 'marlo' ? 'Trade as you always do. Every sale adds its profit to the counter. Then report to Marlo.'
     : isWitnessTrail(quest) ? 'Visit each witness in order. Each one tells you where the thief went next.'
+    : quest.id === 'nibs' ? 'Fly to each Junk Belt planet: the junk run starts as you arrive. Scoop up crates to fill the parts bin, then take it to Nibs.'
+    : quest.id === 'pemberton' ? 'Deliver the six parcels in any order you like (gold rings on the star chart), then go back to the Star Post.'
+    : quest.id === 'ziggy' ? "Fly anywhere you've never been before. Every new planet you land on goes in Ziggy's atlas. Then visit Ziggy."
+    : quest.id === 'dusty' ? 'Find each Sneaky Twin at its planet and catch them in a fight. Then take them to Sheriff Dusty.'
+    : quest.id === 'vega' ? "Beat the three lookouts in order, then Rust-Beard at his hideout. Admiral Vega meets you there."
     : quest.id === 'coralia' ? `Pick up the float at the palace, then fly it to the parade planet in jumps of ${FLOAT_JUMP} or less. Then guard the parade!`
     : 'Do the steps in any order. The last one waits for the rest. Gold rings on the star chart show where.';
   // Goods wanted at more than one planet (Mayor Puddle's Water) are shopped for once, on the first of those steps.
@@ -378,6 +396,18 @@ function Checklist({ galaxy, t, float, quest, reward, steps, busy, showXY, shown
                     <span className="stq-meter__text">⚖️ {s.profit.made} of {s.profit.target} profit</span>
                   </div>
                 )}
+                {!s.done && s.parts && (
+                  <div className="stq-meter" role="img" aria-label={`${s.parts.have} of ${s.parts.target} parts in the bin`}>
+                    <span className="stq-meter__fill" style={{ width: `${Math.min(100, (s.parts.have / s.parts.target) * 100)}%` }} />
+                    <span className="stq-meter__text">🔧 {Math.min(s.parts.have, s.parts.target)} of {s.parts.target} parts in the bin</span>
+                  </div>
+                )}
+                {!s.done && s.explore && (
+                  <div className="stq-meter" role="img" aria-label={`${s.explore.found.length} of ${s.explore.target} new planets`}>
+                    <span className="stq-meter__fill" style={{ width: `${Math.min(100, (s.explore.found.length / s.explore.target) * 100)}%` }} />
+                    <span className="stq-meter__text">📘 {s.explore.found.length} of {s.explore.target} new planets{s.explore.found.length ? `: ${s.explore.found.map((id) => galaxy.planets[id]?.name).join(', ')}` : ''}</span>
+                  </div>
+                )}
                 {!s.done && s.load && (
                   <div className="stq-meter" role="img" aria-label={`${s.load.moved} of ${s.load.total} crates moved`}>
                     <span className="stq-meter__fill" style={{ width: `${Math.min(100, (s.load.moved / Math.max(1, s.load.total)) * 100)}%` }} />
@@ -389,7 +419,7 @@ function Checklist({ galaxy, t, float, quest, reward, steps, busy, showXY, shown
                     {float === t.location ? `🎠 The float is with you. Jumps of ${FLOAT_JUMP} or less keep it with you.` : <>🎠 The float is waiting on <button type="button" className="stq-link" onClick={() => onShowMap(float)}>{galaxy.planets[float]?.name}</button>. Go back for it.</>}
                   </p>
                 )}
-                {!s.done && (!hidden || here) && s.kind !== 'profit' && (
+                {!s.done && (!hidden || here) && s.kind !== 'profit' && s.kind !== 'explore' && (
                   <p className="stq-step__where">
                     {s.kind === 'buy-deliver' && !step.hands ? 'Hand over at ' : 'at '}
                     <button type="button" className="stq-link" onClick={() => onShowMap(s.planet)}>{s.name}{showXY ? ` ${s.coords}` : ''}</button>
@@ -413,8 +443,8 @@ function Checklist({ galaxy, t, float, quest, reward, steps, busy, showXY, shown
                   <p className="st-warn">{s.problem} <button type="button" className="stq-link" onClick={() => onTab('trade')}>Sell something on the Trade screen</button></p>
                 )}
               </div>
-              {!s.done && s.problem === null && s.kind !== 'profit' && (
-                <button type="button" className="st-btn st-btn--primary stq-step__btn" disabled={busy} data-coach="quest-step" onClick={() => onQuest([s.kind === 'pirate' ? { type: 'quest-fight', step: s.index } : s.kind === 'buy-deliver' || s.kind === 'deliver' ? { type: 'quest-deliver', step: s.index } : { type: 'quest-pickup', step: s.index }])}>
+              {!s.done && s.problem === null && s.kind !== 'profit' && s.kind !== 'explore' && (
+                <button type="button" className="st-btn st-btn--primary stq-step__btn" disabled={busy} data-coach="quest-step" onClick={() => onQuest([s.kind === 'pirate' || s.kind === 'junk' ? { type: 'quest-fight', step: s.index } : s.kind === 'buy-deliver' || s.kind === 'deliver' ? { type: 'quest-deliver', step: s.index } : { type: 'quest-pickup', step: s.index }])}>
                   {words.button}
                 </button>
               )}
@@ -555,9 +585,9 @@ export function QuestClue({ quest, text, onReveal }: { quest: QuestConfig; text:
 }
 
 /** The short "Quest complete!" moment. For the tenth quest, the Star Quest Legend moment plays first. */
-export function QuestDone({ quest, reward, points = 0, master = false, legend = false, hero = false, still = false, next, onDone }: { quest: QuestConfig; reward: number; points?: number; master?: boolean; legend?: boolean; hero?: boolean; still?: boolean; next: QuestConfig | null; onDone: () => void }) {
+export function QuestDone({ quest, reward, points = 0, master = false, legend = false, hero = false, ace = false, still = false, next, onDone }: { quest: QuestConfig; reward: number; points?: number; master?: boolean; legend?: boolean; hero?: boolean; ace?: boolean; still?: boolean; next: QuestConfig | null; onDone: () => void }) {
   const k = KEEPSAKES[quest.id];
-  const [fx, setFx] = useState(legend || hero);
+  const [fx, setFx] = useState(legend || hero || ace);
   return (
     <section className="st-panel st-panel--small stq-done" aria-labelledby="stq-done-h">
       {fx && <LegendMoment still={still} onDone={() => setFx(false)} />}
@@ -576,6 +606,12 @@ export function QuestDone({ quest, reward, points = 0, master = false, legend = 
         <p className="stq-master stq-legend stq-hero-line">
           {HERO_ART.small && <img className="stq-master__pic" src={HERO_ART.small} alt="" width={56} height={56} draggable={false} />}
           <span><strong>🌟 Star Quest Hero!</strong> All fifteen quests done. Your trophy is on your profile, and a Golden Comet now circles your Star Forge system.</span>
+        </p>
+      )}
+      {ace && (
+        <p className="stq-master stq-legend stq-hero-line stq-ace-line">
+          {ACE_ART.small && <img className="stq-master__pic" src={ACE_ART.small} alt="" width={56} height={56} draggable={false} />}
+          <span><strong>🚀 Star Quest Ace!</strong> All twenty quests done. Your trophy is on your profile, and a Rainbow Ring now circles your Star Forge sun.</span>
         </p>
       )}
       <p className="st-sub">{quest.giver} says thank you, Captain!</p>
