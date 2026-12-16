@@ -8,12 +8,17 @@ import { applyResult, canStart, digOpen, fossilOpen, measures, newPlayer, newSea
 import { ALL_BONES, AMMONITE, BONE_COUNT, LILY_WHITE, RARE_FINDS, bedGoalMet, chanceWords, expectedFinds, findOf, fitQuestion, fractionWords, parseBone, rareFindFor } from './fossils';
 import { newFieldAfter } from './server';
 import { makeRandom } from './random';
+import { FIRST_ASTEROID, LAST_ASTEROID, isAsteroid } from './config';
+import { SHOOTING_STAR, STAR_HEART, spaceGoalMet, starChartKinds } from './space';
+import { asteroidOpen, nzDate } from './progress';
+import { thingAt } from './field';
 
 const steady = { wobble: 4, choice: 3, maths: 0.6 };
 
 describe('Diamond Drop rules', () => {
   it('replays a level exactly from its seed, drops, boosts and marks, so the server and the browser agree (Monster Dig caverns and Fossil Dig beds too)', () => {
     fossilDigChecks();
+    asteroidChecks();
     const boosts: BoostId[][] = [[], ['luckyCharm'], ['strongWinch', 'extraTime'], ['rockBlaster']];
     for (let level = 1; level <= LAST_LEVEL; level++) {
       const seed = 1000 + level * 77;
@@ -320,5 +325,65 @@ function fossilDigChecks() {
     }
     expect(fitQuestion('nope-1', 5, 0)).toBeNull();
     expect(fractionWords(4, 8)).toBe('4/8 = 1/2');
+  }
+}
+
+/**
+ * Asteroid Mine: levels 1 to 30 dig exactly the fields they did before it (new random streams only), asteroid levels replay
+ * exactly with everything moving, and the mine opens after bed 30 for good and fills a Star Chart (run inside the replay test).
+ */
+function asteroidChecks() {
+  {
+    const fnv = (s: string, h: number) => { for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; };
+    let h = 2166136261;
+    for (let level = 1; level <= LAST_BED; level++) for (let seed = 1; seed <= 6; seed++) h = fnv(JSON.stringify(makeField(level, seed * 7919 + level)), h);
+    let lure = 2166136261;
+    for (let level = 1; level <= LAST_BED; level++) lure = fnv(JSON.stringify(makeField(level, 99 + level, true)), lure);
+    // Hashes of every field before the Asteroid Mine (main, 17 Dec 2026): a change here would move pupils' gems.
+    expect([h, lure]).toEqual([3544012407, 1934719228]);
+
+    // Every asteroid level replays exactly, things move (and stay inside the claw's reach), with the asteroid boosts on.
+    for (let level = FIRST_ASTEROID; level <= LAST_ASTEROID; level++) {
+      const seed = 7000 + level * 13;
+      const boosts: BoostId[] = level % 2 ? ['tractorBeam'] : ['starScanner', 'luckyCharm'];
+      const played = botLevel(level, seed, boosts, steady, makeRandom(level));
+      expect(playLevel({ level, seed, drops: played.drops, boosts, marks: played.marks, finish: played.finish })).toEqual(played.result);
+      const field = makeField(level, seed);
+      const spec = levelSpec(level).asteroid!;
+      expect(field.filter((t) => t.kind === 'space').length).toBeGreaterThanOrEqual(spec.finds - 1);
+      const moving = field.filter((t) => t.move);
+      expect(moving.length).toBeGreaterThan(0);
+      for (const t of moving) for (const tick of [0, 450, 1200, 2400]) {
+        const at = thingAt(t, tick);
+        expect(Math.abs(at.x - 500)).toBeLessThanOrEqual(2.2 * (at.y - 40) + 0.01);
+        expect(at.y).toBeLessThanOrEqual(FIELD_H);
+      }
+      if (spec.heart) expect(field.filter((t) => t.space?.id === STAR_HEART && t.space.deep)).toHaveLength(1);
+    }
+    expect(isAsteroid(LAST_BED)).toBe(false);
+    expect(questionCap(LAST_ASTEROID)).toBe(8);
+    expect(spaceGoalMet({ count: 2, kinds: 2 }, [{ id: 'moonGlass' }, { id: SHOOTING_STAR }])).toBe(false);
+    expect(spaceGoalMet({ count: 1, atLeast: 'rare' }, [{ id: 'nebulaOpal' }])).toBe(true);
+
+    // Locked until bed 30 is passed; then open for good, after New Season too; finds fill the Star Chart.
+    const day = new Date('2026-12-17T00:00:00+13:00');
+    let p: Player = { ...newPlayer(), beds: { deepest: 9, newDate: '2026-12-10', stars: Array(10).fill(1) } };
+    p = { ...p, lifetime: { ...p.lifetime, caveBest: 10 } };
+    expect(canStart(p, FIRST_ASTEROID, day)).toBe(false);
+    p = applyResult(p, { ...playLevel({ level: LAST_BED, seed: 1, drops: [] }), passed: true, stars: 1 }, day).player;
+    expect(p.lifetime.bedBest).toBe(10);
+    expect(asteroidOpen(newSeason(p))).toBe(true);
+    const next = new Date('2026-12-18T00:00:00+13:00');
+    expect(canStart(newSeason(p), FIRST_ASTEROID, next)).toBe(true);
+    expect(canStart(newSeason(p), FIRST_ASTEROID + 1, next)).toBe(false);
+    const found = { ...playLevel({ level: FIRST_ASTEROID, seed: 2, drops: [] }), passed: true, stars: 1 as const, space: [{ id: 'ironMeteorite' }, { id: 'ironMeteorite' }, { id: SHOOTING_STAR }] };
+    const a = applyResult(p, found, next);
+    expect(a.newSpace).toEqual(['ironMeteorite']);
+    expect(a.player.lifetime.space!.ironMeteorite).toEqual({ count: 2, first: nzDate(next) });
+    expect(a.player.lifetime.shootingStars).toBe(1);
+    expect(a.player.rocks!.deepest).toBe(1);
+    expect(a.points).toBe(2 + 1 + 3);
+    expect(starChartKinds(newSeason(a.player))).toBe(1);
+    expect(measures(a.player)).toMatchObject({ diamond_space_kinds: 1, diamond_space_shooting: 1 });
   }
 }

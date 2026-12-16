@@ -7,7 +7,7 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { LAST_CAVERN, LAST_LEVEL } from '../../shared/diamond/config';
+import { LAST_BED, LAST_CAVERN, LAST_LEVEL } from '../../shared/diamond/config';
 import { DiamondGame } from '../../src/games/diamond/DiamondGame';
 import { trialBackend } from '../../src/games/diamond/trialBackend';
 import '../../src/styles.css';
@@ -50,6 +50,14 @@ createRoot(document.getElementById('root') as HTMLElement).render(
           <p>Fossil Dig: find the diamond, pass the caverns and jump to bed:</p>
           {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
             <button key={`b${n}`} type="button" data-bed={n} onClick={() => { trial.tools.bedTo(LAST_CAVERN + n); h.reload(); }}>{n}</button>
+          ))}
+          <p>Asteroid Mine: pass everything above and jump to asteroid:</p>
+          {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+            <button key={`a${n}`} type="button" data-asteroid={n} onClick={() => { trial.tools.rockTo(LAST_BED + n); h.reload(); }}>{n}</button>
+          ))}
+          <p>Star Chart pages filled:</p>
+          {[0, 4, 12].map((n) => (
+            <button key={`s${n}`} type="button" onClick={() => { trial.tools.starChart(n); h.reload(); }}>{n}</button>
           ))}
           <p>Fossil Museum: skeletons with bones (some fitted, some waiting):</p>
           {[0, 3, 12].map((n) => (

@@ -6,6 +6,7 @@ import { LAST_LEVEL, REEL_SPEED, isCavern, ROCKS, SHOOT_SPEED, STARTER, SWING_RA
 import { answer, levelKinds, levelResult, startLevel, step, type LevelResult, type LevelState } from './engine';
 import { TIER_RULES } from './caverns';
 import { fossilRule } from './fossils';
+import { spaceRule } from './space';
 import { firstHit, shownAt, type Thing } from './field';
 import type { Random } from './random';
 
@@ -35,6 +36,12 @@ function worth(s: LevelState, t: Thing | null, length: number, wait: number, mat
     const rule = fossilRule(t.fossil);
     weight = rule.weight;
     value = t.fossil.deep ? 10_000 : (60 + rule.coins) * (1 - rule.crack * (1 - maths));
+  }
+  else if (t?.kind === 'space' && t.space) {
+    // Space finds are what an asteroid is for; the Star Heart is the whole of level 40.
+    const rule = spaceRule(t.space);
+    weight = rule.weight;
+    value = t.space.deep ? 10_000 : (60 + rule.coins) * (1 - rule.wobble * (1 - maths));
   }
   else if (t) {
     const gem = t.kind === 'crab' ? t.crab!.gem : t.gem;
