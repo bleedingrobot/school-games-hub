@@ -28,6 +28,7 @@ import tower6Top from './tower-6-top.json';
 import steamValley from './steam-valley.json';
 import lagoonIsle from './lagoon-isle.json';
 import auroraHollow from './aurora-hollow.json';
+import craterLanding from './crater-landing.json';
 
 const RAW: Record<string, unknown> = {
   'harbour-town': harbourTown,
@@ -53,6 +54,7 @@ const RAW: Record<string, unknown> = {
   'steam-valley': steamValley,
   'lagoon-isle': lagoonIsle,
   'aurora-hollow': auroraHollow,
+  'crater-landing': craterLanding,
 };
 
 export const WORLD_MAPS: Readonly<Record<string, GameMap>> = Object.fromEntries(

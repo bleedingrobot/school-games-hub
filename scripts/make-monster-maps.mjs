@@ -10,6 +10,7 @@ import { harbourTown, healingCentre } from './monster-maps/town.mjs';
 import { kauriBush } from './monster-maps/area1.mjs';
 import { fireMountain, glowwormCaves, harbourCity, shellBeach, snowyPeaks } from './monster-maps/areas.mjs';
 import { auroraHollow, lagoonIsle, steamValley } from './monster-maps/bonus.mjs';
+import { craterLanding } from './monster-maps/planet.mjs';
 
 harbourTown();
 healingCentre();
@@ -22,3 +23,4 @@ harbourCity();
 steamValley();
 lagoonIsle();
 auroraHollow();
+craterLanding();

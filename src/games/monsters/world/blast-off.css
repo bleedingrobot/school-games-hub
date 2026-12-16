@@ -1,0 +1,39 @@
+/* The rocket blast-off (BlastOff.tsx). */
+.bo {
+  position: absolute; inset: 0; z-index: 30; overflow: hidden; cursor: pointer;
+  background: radial-gradient(circle at 50% 120%, #2b3d7a 0%, #10163a 55%, #05060f 100%);
+  display: grid; place-items: center; color: #fff;
+}
+.bo--earth { background: radial-gradient(circle at 50% 120%, #3c6e3a 0%, #17305c 55%, #05060f 100%); }
+.bo__stars {
+  position: absolute; inset: -100% 0 0; opacity: .9;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 30% 70%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 35%, #cfe 50%, transparent 51%), radial-gradient(2px 2px at 80% 15%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 70% 85%, #fdf 50%, transparent 51%), radial-gradient(2px 2px at 92% 55%, #fff 50%, transparent 51%);
+  background-size: 260px 260px;
+}
+.bo.is-flying .bo__stars { animation: bo-stars 3.2s linear forwards; }
+.bo__planet {
+  position: absolute; left: 50%; bottom: -60%; width: 90vmin; height: 90vmin; translate: -50% 0; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle at 35% 30%, #c8f56a, #5bb83a 40%, #6a2bb0 100%);
+  box-shadow: 0 0 60px #8cf6ff88;
+}
+.bo--earth .bo__planet { background: radial-gradient(circle at 35% 30%, #9fe0ff, #2f7ad0 45%, #2f8a3a 100%); }
+.bo.is-flying .bo__planet { animation: bo-planet 3.2s ease-in forwards; }
+.bo__rocket { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; animation: bo-shake .12s linear infinite; }
+.bo.is-flying .bo__rocket { animation: bo-lift 3.2s cubic-bezier(.5, 0, .7, 1) forwards; }
+.bo__flame { transform-origin: 30px 94px; animation: bo-flame .1s linear infinite alternate; }
+.bo__count { position: relative; font-size: clamp(3rem, 14vmin, 8rem); font-weight: 900; margin: 0; text-shadow: 0 4px 0 #0008; }
+.bo.is-flying .bo__count { font-size: clamp(1.6rem, 6vmin, 3rem); align-self: start; margin-top: 12%; }
+.bo__skip { position: absolute; bottom: 8px; right: 12px; margin: 0; font-size: .85rem; opacity: .7; }
+.bo.is-still .bo__rocket, .bo.is-still .bo__flame, .bo.is-still .bo__stars, .bo.is-still .bo__planet { animation: none; }
+.bo.is-still .bo__planet { opacity: 1; bottom: -55%; }
+@keyframes bo-shake { 0%, 100% { translate: -50% 0; } 50% { translate: calc(-50% + 2px) 1px; } }
+@keyframes bo-flame { from { transform: scaleY(.8); } to { transform: scaleY(1.25); } }
+@keyframes bo-lift { 0% { bottom: 14%; } 60% { bottom: 70%; } 100% { bottom: 40%; scale: .6; } }
+@keyframes bo-stars { to { translate: 0 50%; } }
+@keyframes bo-planet { 0%, 55% { opacity: 0; bottom: -90%; } 100% { opacity: 1; bottom: -45%; } }
+@media (prefers-reduced-motion: reduce) {
+  .bo__rocket, .bo__flame, .bo__stars, .bo__planet { animation: none !important; }
+}

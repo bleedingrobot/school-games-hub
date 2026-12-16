@@ -17,7 +17,8 @@ import { HowToPlayBody } from '../HowToPlay';
 import { hasLooks, LookPicker, lookName } from '../LookPicker';
 import { MonsterBookScreen } from '../MonsterBookScreen';
 import { ITEM_LABEL } from '../text';
-import { TypeChart } from '../TypeChart';
+import { TwoWorldChart, TypeChart } from '../TypeChart';
+import { isWorldDone, LANDED_FLAG, ROCKET_FLAG, worldChecklist } from '../../../../shared/monsters/world/planet';
 import { BagList, Sheet, TeamList } from '../ui';
 import type { WorldSettings } from './settings';
 import type { GameMap } from '../../../../shared/monsters/world/types';
@@ -62,6 +63,8 @@ function puzzleScene(id: string): CSSProperties {
 export function MapMenu({ page, from, world, settings, onSettingsChange, onGo, onClose, onChange, onTravel, map, questOpts = {}, puzzle }: MapMenuProps) {
   const root = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState('');
+  // Once you have landed on Planet Numora the wheel shows both worlds.
+  const landed = questOf(world).flags.includes(LANDED_FLAG);
   const back = () => (page === 'main' || from === 'object' ? onClose() : onGo(page === 'types' ? 'settings' : 'main'));
 
   // Each page puts the keyboard on its first button, so a screen reader reads from the top.
@@ -98,7 +101,7 @@ export function MapMenu({ page, from, world, settings, onSettingsChange, onGo, o
         {page === 'main' && (
           <div className="mm-home">
           {/* The strong and weak wheel, beside the menu (James, 26 Nov 2026); above it on a narrow phone. */}
-          <div className="mm-home__chart"><TypeChart /></div>
+          <div className="mm-home__chart">{landed ? <TwoWorldChart /> : <TypeChart />}</div>
           <nav aria-label="Menu" className="mm-main">
             {(['team', 'bag', 'world', 'quests', 'eggs', 'book', 'badges', 'settings', 'howto', ...(hasLooks() ? ['look' as const] : [])] as const).map((p) => (
               <button key={p} type="button" className={`mb-btn mm-main__btn mm-main__btn--${p}`} onClick={() => onGo(p)}>
@@ -135,7 +138,7 @@ export function MapMenu({ page, from, world, settings, onSettingsChange, onGo, o
           />
         )}
         {page === 'howto' && <HowToPlayBody />}
-        {page === 'types' && <TypeChart />}
+        {page === 'types' && (landed ? <><TypeChart /><TwoWorldChart /></> : <TypeChart />)}
         {page === 'look' && (
           <LookPicker
             value={world.look}
@@ -234,7 +237,22 @@ function BagPage({ world, apply }: { world: WorldState; apply: (r: MenuResult) =
 }
 
 function BadgesPage({ world }: { world: WorldState }) {
+  const ticket = worldChecklist(world);
+  const built = questOf(world).flags.includes(ROCKET_FLAG);
   return (
+    <>
+    {/* The World complete ticket (alien world plan AW.2): finish all of it and the way to Planet Numora opens. */}
+    <section className="mm-ticket" aria-label="World complete">
+      <h3>{built ? 'World complete! Your rocket is ready on the Harbour Town pad.' : isWorldDone(world) ? 'World complete! Something fell onto Shell Beach…' : 'World complete ticket'}</h3>
+      <ul>
+        {ticket.map((c) => (
+          <li key={c.label} className={c.done ? 'is-done' : undefined}>
+            <span aria-hidden="true">{c.done ? '✓' : '○'}</span> {c.label}
+            <span className="sr-only">{c.done ? ' (done)' : ' (not done yet)'}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
     <ul className="mm-badges" aria-label="Badges">
       {AREAS.map((a) => {
         const has = world.badges.includes(a.badge);
@@ -255,5 +273,6 @@ function BadgesPage({ world }: { world: WorldState }) {
         );
       })}
     </ul>
+    </>
   );
 }

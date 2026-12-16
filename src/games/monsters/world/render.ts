@@ -6,6 +6,7 @@
 import { cameraFor } from '../../../../shared/monsters/world/walking';
 import type { GameMap } from '../../../../shared/monsters/world/types';
 import { leadFollower } from '../../../../shared/monsters/world/areas';
+import { keysOf } from '../../../../shared/monsters/world/questWorld';
 import { DEFAULT_LOOK, mapPic, monsterPic, propPic, slug, walkerPic } from '../art/painted';
 import type { WalkView } from './controller';
 import { TILE, type TileCache } from './tiles';
@@ -128,7 +129,13 @@ export function drawFrame(ctx: CanvasRenderingContext2D, f: FrameInput) {
     const t = cache.tile(gid);
     if (t) ctx.drawImage(t, 0, 0, TILE, TILE, px, py, TILE * S, TILE * S);
   };
-  for (const g of map.gates) if (!view.state.badges.includes(g.badge)) stamp(g.gid, g.x, g.y, 'gate');
+  const keys = keysOf(view.state);
+  for (const g of map.gates) if (!keys.includes(g.badge)) stamp(g.gid, g.x, g.y, 'gate');
+  // Planet Numora (AW.2): things that wait for the world to be finished (a heavy box, a big round rock), and the rocket.
+  for (const t of map.things) {
+    if (t.kind === 'rocket' && t.gid) stamp(t.gid, t.x, t.y, view.state.quest?.flags.includes('rocket-built') ? 'rocket' : 'rocket-pad');
+    else if (t.needs && t.gid) stamp(keys.includes(t.needs) ? t.gid : (t.lockedGid ?? t.gid), t.x, t.y, keys.includes(t.needs) ? (t.kind === 'star' ? 'falling-star' : undefined) : 'heavy-box');
+  }
   for (const t of map.things) if (t.kind === 'chest' && t.gid) stamp(view.state.chests.includes(t.id) ? t.openGid! : t.gid, t.x, t.y, view.state.chests.includes(t.id) ? 'chest-open' : 'chest');
   for (const t of map.things) if (t.kind === 'giant' && t.gid && !view.state.quest?.flags.includes(`woke:${t.giant}`)) stamp(t.gid, t.x, t.y, `giant-${t.giant}`);
 

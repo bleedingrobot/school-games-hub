@@ -34,6 +34,7 @@ import { formAt, speciesOf } from '../monsterBook';
 import { expForLevel, makeMonster, maxHpOf, TUNING, type Monster } from '../rules';
 import { TYPES, type TypeId } from '../types';
 import { BADGE_ORDER } from '../world/areas';
+import { ALL_BADGES, isPlanetArea, LANDED_FLAG, planetAreaOpen } from '../world/planet';
 import { ENCOUNTERS, wildLevels, wildSpecies } from '../world/encounters';
 import { isBlocked } from '../world/walking';
 import { addToBag, ITEM_ORDER, LOOT } from '../world/rewards';
@@ -197,8 +198,9 @@ function monsterOk(m: unknown): m is Monster {
     return false;
   }
   if (!isInt(m.level, 1, TUNING.maxLevel) || !isInt(m.exp, 0, 10_000_000)) return false;
-  // Its level has to be the one its exp makes (and it cannot be grown further than its level allows).
-  if (m.exp < expForLevel(m.level) || (m.level < TUNING.maxLevel && m.exp >= expForLevel(m.level + 1))) return false;
+  // Its level has to be the one its exp makes (and it cannot be grown further than its level allows). At the Earth
+  // cap (50) exp keeps adding up, ready for the planet (alien world plan AW.2).
+  if (m.exp < expForLevel(m.level) || (m.level < TUNING.maxLevel && m.level !== TUNING.earthCap && m.exp >= expForLevel(m.level + 1))) return false;
   if (species.stage > speciesOf(formAt(species.family, m.level)).stage) return false;
   if (!isInt(m.hp, 0, maxHpOf(m as unknown as Monster))) return false;
   if (m.shiny !== undefined && m.shiny !== true) return false;
@@ -223,7 +225,7 @@ function worldShape(w: unknown): string | null {
   if (!Array.isArray(world.box) || world.box.length > LIMITS.maxBox || !world.box.every(monsterOk)) return 'box';
   if (!bagOk(world.bag)) return 'bag';
   for (const key of ['beaten', 'badges', 'seen', 'owned', 'chests', 'paid'] as const) if (!isStringArray(world[key])) return 'sets';
-  if (new Set(world.badges).size !== world.badges.length || !world.badges.every((b) => BADGE_ORDER.includes(b))) return 'badges';
+  if (new Set(world.badges).size !== world.badges.length || !world.badges.every((b) => ALL_BADGES.includes(b))) return 'badges';
   if (!isObject(world.heal) || typeof world.heal.map !== 'string' || !MAPS[world.heal.map] || !isInt(world.heal.x, 0, 200) || !isInt(world.heal.y, 0, 200) || !DIRS.includes(world.heal.facing)) return 'heal';
   if (!isInt(world.seed, 0, 0xffffffff) || !isInt(world.grassSteps, 0, 100) || !isInt(world.repel, 0, 1000) || !isInt(world.steps, 0, 1e9)) return 'counters';
   const sorted = (a: string[]) => a.every((s, i) => i === 0 || a[i - 1] < s);
@@ -234,10 +236,11 @@ function worldShape(w: unknown): string | null {
   if (world.look !== undefined && !LOOKS.includes(world.look)) return 'look';
   const quest = questShape(world.quest, MAPS);
   if (quest) return quest;
+  if (!levelsOk(world)) return 'team';
   const here = MAPS[world.map];
   if (!world.beaten.every((b) => TRAINER_MAP.get(b) === here.id)) return 'beaten';
   // You can only be in an area you have opened, standing on a tile you can stand on.
-  if (here.area > maxAreaFor(world.badges) || !bonusOpen(here.id, world)) return 'area-locked';
+  if (!areaOpen(here, world)) return 'area-locked';
   if (isBlocked(here, world.x, world.y, keysOf(world)) || here.things.some((t) => t.x === world.x && t.y === world.y)) return 'tile';
   // The last healing spot is next to a nurse.
   const healMap = MAPS[world.heal.map];
@@ -247,6 +250,13 @@ function worldShape(w: unknown): string | null {
 
 /** A bonus area is open once its giant is woken. */
 const bonusOpen = (map: string, world: WorldState) => GIANTS.every((g) => g.opens !== map || !!world.quest?.flags.includes(`woke:${g.id}`));
+
+/** Is this map open to you? Earth areas by badges (and bonus areas by giants), planet areas by the rocket and Star badges. */
+const areaOpen = (map: GameMap, world: WorldState) =>
+  (isPlanetArea(map.area) ? planetAreaOpen(map.area, world) : map.area <= maxAreaFor(world.badges)) && bonusOpen(map.id, world);
+
+/** Above level 50 only once you have landed on Planet Numora. */
+const levelsOk = (world: WorldState) => world.quest?.flags.includes(LANDED_FLAG) || [...world.team, ...world.box].every((m) => m.level <= TUNING.earthCap);
 
 function speciesKnown(id: string): boolean {
   try {
@@ -270,7 +280,7 @@ interface ReplayedBattle {
 }
 
 /** Plays one reported battle with the rules, checking each question and each random number. Returns a problem code or the result. */
-function replay(report: unknown, pool: string[], allowance: Bag, hatched: string[]): ReplayedBattle | string {
+function replay(report: unknown, pool: string[], allowance: Bag, hatched: string[], landed: boolean): ReplayedBattle | string {
   if (!isObject(report) || typeof report.id !== 'string' || !UUID.test(report.id)) return 'battle';
   const r = report as unknown as BattleReport;
   const map = typeof r.map === 'string' ? MAPS[r.map] : undefined;
@@ -305,6 +315,8 @@ function replay(report: unknown, pool: string[], allowance: Bag, hatched: string
 
   if (!Array.isArray(setup.team) || !setup.team.every(monsterOk) || (setup.box !== undefined && (!Array.isArray(setup.box) || !setup.box.every(monsterOk)))) return 'battle-setup';
   if (setup.bag !== undefined && !bagOk(setup.bag)) return 'battle-setup';
+  // The level cap goes up to 70 only once you have landed on Planet Numora.
+  if (setup.cap !== undefined && (setup.cap !== TUNING.maxLevel || !landed)) return 'battle-setup';
   // It starts with exactly the monsters you held after the battle before, and no more items than you could have.
   if (!takeHatched(poolOf(setup.team, setup.box ?? []), pool, hatched)) return 'pool-mismatch';
   for (const id of ITEM_ORDER) if ((setup.bag?.[id] ?? 0) > (allowance[id] ?? 0)) return 'bag';
@@ -459,7 +471,7 @@ export function checkSave(prev: Stored | null, raw: unknown, nowMs: number, play
   let wildBattles = 0;
   const seenIds = new Set<string>();
   for (const raw of item.battles) {
-    const out = replay(raw, pool, battleAllowance(), hatched);
+    const out = replay(raw, pool, battleAllowance(), hatched, !!w.quest?.flags.includes(LANDED_FLAG));
     if (typeof out === 'string') return fail(out);
     if (seenIds.has(out.report.id)) return fail('battle');
     seenIds.add(out.report.id);
@@ -506,7 +518,7 @@ export function checkSave(prev: Stored | null, raw: unknown, nowMs: number, play
   // Chests are in areas you have opened.
   for (const c of newChests) {
     const map = Object.values(MAPS).find((m) => m.things.some((t) => t.id === c))!;
-    if (map.area > maxAreaFor(w.badges) || !bonusOpen(map.id, w)) return fail('area-locked');
+    if (!areaOpen(map, w)) return fail('area-locked');
   }
   // A Tower battle can only be won in its own map, which the badge must be the right one for (the loader already ties them).
 

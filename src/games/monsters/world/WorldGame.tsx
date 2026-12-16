@@ -15,7 +15,7 @@ import { RAW_MAPS, WORLD_MAPS } from '../../../../shared/monsters/maps';
 import type { TiledMap } from '../../../../shared/monsters/world/mapLoader';
 import type { Dir, GameMap, Thing, WorldState } from '../../../../shared/monsters/world/types';
 import { arrivalOf } from '../RareArrival';
-import { badgeName, finishBattle, giantBattle, meet, placeAt, trainerBattle, wildBattle, type InteractOutcome, type Maps, type WorldOptions } from '../../../../shared/monsters/world/world';
+import { badgeName, finishBattle, launchTo, giantBattle, meet, placeAt, trainerBattle, wildBattle, type InteractOutcome, type Maps, type WorldOptions } from '../../../../shared/monsters/world/world';
 import type { Giant } from '../../../../shared/monsters/quests/giants';
 import { coldEggs, coldWords, eggWarmth } from '../../../../shared/monsters/quests/eggs';
 import { nextStep } from '../../../../shared/monsters/quests/nextStep';
@@ -35,6 +35,8 @@ import { drawFrame, paintedVersion, ringPhase, scaleFor, tileAt, twinklePhase, t
 import type { WorldSettings } from './settings';
 import { loadSheets, paintMap, TileCache } from './tiles';
 import './world.css';
+import { BlastOff } from './BlastOff';
+import type { LaunchTo } from '../../../../shared/monsters/world/planet';
 
 export interface WorldGameProps {
   initial: WorldState;
@@ -56,7 +58,7 @@ export interface WorldGameProps {
   /** A battle is over: what happened in it (for saving), and the trainer if it was a trainer battle. Called before the world carries on. */
   onBattle?: (report: BattleReport, trainer?: Thing) => void;
   /** Something worth saving just happened (the nurse healed the team). */
-  onMoment?: (kind: 'heal') => void;
+  onMoment?: (kind: 'heal' | 'launch') => void;
   /** The topics the teacher left on (every topic when left out). */
   enabledTopics?: readonly TopicId[];
   /** Tests pass a fixed random source and fake questions. */
@@ -95,6 +97,8 @@ export function WorldGame({
 }: WorldGameProps) {
   const [world, setWorld] = useState<WorldState>(initial);
   const [scene, setScene] = useState<Scene2>({ kind: 'walk' });
+  /** The rocket is blasting off to this world (alien world plan AW.2). */
+  const [blast, setBlast] = useState<LaunchTo | null>(null);
   const [talk, setTalk] = useState<TalkState | null>(null);
   const [menu, setMenu] = useState<{ page: MenuPage; from: 'menu' | 'object'; puzzle?: string } | null>(null);
   const [sheets, setSheets] = useState<TileCache | null>(null);
@@ -172,6 +176,11 @@ export function WorldGame({
               ? () => startBattle(giantBattle(ctrl.current!.state, opts, out.giant!), undefined, out.giant)
               : out.open
               ? () => setMenu({ page: out.open!, from: 'object', puzzle: out.puzzle })
+              : out.launch
+              ? () => {
+                  ctrl.current!.lock();
+                  setBlast(out.launch!);
+                }
               : undefined,
         });
       },
@@ -512,6 +521,21 @@ export function WorldGame({
           aria-label={`The map of ${map.name}. Walk with the arrow keys or W A S D, or tap a spot. Press Space to talk.`}
           onPointerDown={onCanvasTap}
         />
+        {blast && (
+          <BlastOff
+            to={blast}
+            onDone={() => {
+              const landed = launchTo(ctrl.current!.state, blast, opts);
+              setBlast(null);
+              ctrl.current!.jump(landed.state);
+              ctrl.current!.unlock();
+              cue('door');
+              live.current.onMoment?.('launch');
+              const hello = blast === 'numora' ? ['Welcome to Planet Numora! Everything here is alien: the monsters, the plants, even the rocks.', 'Your Earth monsters get space helmets. Out here a different type wheel counts.'] : ['Home sweet Earth! The rocket is parked on the pad. Hop in any time to fly back.'];
+              showTalk({ pages: [...hello, ...landed.lines] });
+            }}
+          />
+        )}
         {!sheets && <p className="mw-loading">{loadError ? 'The map pictures did not load. Try reloading.' : 'Loading the map…'}</p>}
         <div className="mw-hud">
           <HubButtons />

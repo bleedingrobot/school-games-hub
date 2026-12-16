@@ -75,6 +75,21 @@ export const QUESTS: readonly Quest[] = [
     ],
     reward: { flag: 'finale-egg' },
   },
+  {
+    // Planet Numora (docs/plans/monsters-alien-world/PLAN.md, AW.2): starts once the Earth world is finished.
+    id: 'rocket', title: 'Build the rocket', giver: 'harbour-town:Rocket pad', back: 'Go back to the rocket pad in Harbour Town', area: 0, badges: 6,
+    needs: ['woke:snorumble', 'woke:drowsea', 'woke:yawnberg', 'quest-done:finale'],
+    steps: [
+      { do: 'solve', id: 'rocket-fuel', hint: 'Open the Hermit’s fuel seed box in Kauri Bush' },
+      { do: 'solve', id: 'rocket-hatch', hint: 'Open Hine’s shell hatch chest on Shell Beach' },
+      { do: 'solve', id: 'rocket-engine', hint: 'Open Old Kui’s engine crate on Fire Mountain' },
+      { do: 'solve', id: 'rocket-tank', hint: 'Open Ranger Fern’s cold tank locker on Snowy Peaks' },
+      { do: 'solve', id: 'rocket-lights', hint: 'Open Glow Gran’s glow light jar in the Glowworm Caves' },
+      { do: 'solve', id: 'rocket-wheel', hint: 'Open Captain Tui’s ship’s wheel chest in Harbour City' },
+      { do: 'talk', person: 'harbour-town:Rocket pad', hint: 'Take all six parts to the rocket pad in Harbour Town' },
+    ],
+    reward: { flag: 'rocket-built' },
+  },
 ];
 
 const QUEST_BY_ID = new Map(QUESTS.map((q) => [q.id, q]));

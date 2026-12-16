@@ -6,13 +6,14 @@
  * you hold its badge, because from then on a pupil can make its item and wake it.
  */
 import { GIANTS } from '../quests/giants';
-import { BADGES } from './mapLoader';
+import { GATE_KEYS } from './mapLoader';
+import { LAUNCH, WORLD_DONE_KEY } from './planet';
 import { DIRS, DELTA, type GameMap } from './types';
 import { inMap, isBlocked, warpAt } from './walking';
 
-export function checkWorld(maps: Record<string, GameMap>, start: { map: string; spot: string }, badges: readonly string[] = BADGES): string[] {
+export function checkWorld(maps: Record<string, GameMap>, start: { map: string; spot: string }, badges: readonly string[] = GATE_KEYS): string[] {
   const problems: string[] = [];
-  const keys = [...badges, ...GIANTS.filter((g) => badges.includes(g.badge)).map((g) => `woke:${g.id}`)];
+  const keys = [...badges, ...GIANTS.filter((g) => badges.includes(g.badge)).map((g) => `woke:${g.id}`), ...(badges.includes('rocket-built') ? [WORLD_DONE_KEY] : [])];
   for (const m of Object.values(maps)) {
     for (const w of m.warps) {
       const to = maps[w.to];
@@ -21,7 +22,7 @@ export function checkWorld(maps: Record<string, GameMap>, start: { map: string; 
         continue;
       }
       if (!inMap(to, w.toX, w.toY)) problems.push(`${w.id} lands outside "${w.to}" (${w.toX},${w.toY})`);
-      else if (isBlocked(to, w.toX, w.toY, BADGES)) problems.push(`${w.id} lands on a blocked tile of "${w.to}" (${w.toX},${w.toY})`);
+      else if (isBlocked(to, w.toX, w.toY, GATE_KEYS)) problems.push(`${w.id} lands on a blocked tile of "${w.to}" (${w.toX},${w.toY})`);
       else if (warpAt(to, w.toX, w.toY)) problems.push(`${w.id} lands on another door (${w.toX},${w.toY}), you'd be sent straight back`);
     }
   }
@@ -51,6 +52,14 @@ export function checkWorld(maps: Record<string, GameMap>, start: { map: string; 
       const nx = x + DELTA[d][0];
       const ny = y + DELTA[d][1];
       if (!isBlocked(map, nx, ny, keys)) queue.push([id, nx, ny]);
+      // The rocket (Planet Numora) is a door between the worlds once it is built.
+      const rocket = map.things.find((t) => t.kind === 'rocket' && t.x === nx && t.y === ny);
+      if (rocket && keys.includes('rocket-built')) {
+        const to = LAUNCH[id === LAUNCH.numora.map ? 'earth' : 'numora'];
+        const spot = maps[to.map]?.spots.find((sp) => sp.name === to.spot);
+        if (spot) queue.push([to.map, spot.x, spot.y]);
+        else problems.push(`the rocket on "${id}" has nowhere to land ("${to.spot}" on "${to.map}")`);
+      }
     }
   }
 

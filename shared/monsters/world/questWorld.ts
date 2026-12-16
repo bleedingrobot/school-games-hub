@@ -16,6 +16,7 @@ import { bringToBoard, canStart, jobsFor, questById, QUESTS, record, stepHint, t
 import { emptyQuestSave, type EggKind, type ProgressEvent, type QuestSave } from '../quests/types';
 import { spottedToday, WEATHER, WEATHER_LABEL, weatherFor, type Today } from './weather';
 import { AREAS } from './areas';
+import { isWorldDone, WORLD_DONE_KEY } from './planet';
 import type { GameMap, Thing, WorldState } from './types';
 
 /** What a game knows about today that the save doesn't: the NZ day, the pupil, and the play days the database has counted. */
@@ -27,8 +28,11 @@ export interface QuestOptions {
 
 export const questOf = (state: WorldState): QuestSave => state.quest ?? emptyQuestSave();
 
-/** What you hold for opening the way: badges, and quest flags (a woken giant). */
-export const keysOf = (state: Pick<WorldState, 'badges' | 'quest'>): string[] => (state.quest?.flags.length ? [...state.badges, ...state.quest.flags] : state.badges);
+/** What you hold for opening the way: badges, quest flags (a woken giant), and "world-done" once the Earth world is finished. */
+export const keysOf = (state: Pick<WorldState, 'badges' | 'quest'>): string[] => {
+  const keys = state.quest?.flags.length ? [...state.badges, ...state.quest.flags] : state.badges;
+  return isWorldDone(state) ? [...keys, WORLD_DONE_KEY] : keys;
+};
 
 const maxArea = (state: WorldState) => Math.min(6, state.badges.length + 1);
 

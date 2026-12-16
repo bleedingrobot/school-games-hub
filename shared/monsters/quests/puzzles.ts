@@ -99,6 +99,50 @@ export const PUZZLES: readonly Puzzle[] = [
     hint: 'Half of 8 is 4. So the second number is 4 + 3.',
     prize: { egg: 'warm' },
   },
+  // Build the rocket (alien world plan, AW.2): each old friend keeps one rocket part in a box with a 3-number lock.
+  // They only open once the Earth world is finished (the map things need "world-done").
+  {
+    id: 'rocket-fuel', kind: 'lock', code: '582', title: 'The fuel seed box',
+    says: 'The Hermit keeps the rocket’s fuel seeds in a box with a 3-number lock. Work out each number.',
+    clues: ['My first number is 10 take away 5.', 'My second number is double 4.', 'My last number is half of 4.'],
+    hint: '10 − 5 = 5. Double 4 is 4 + 4.',
+    prize: { bits: 'leaf', n: 2 },
+  },
+  {
+    id: 'rocket-hatch', kind: 'lock', code: '936', title: 'The shell hatch chest',
+    says: 'Hine’s chest holds a hatch made of giant shells. It has a 3-number lock.',
+    clues: ['My first number is 3 groups of 3.', 'My second number is 1 less than 4.', 'My last number is how many sides a hexagon has.'],
+    hint: '3 groups of 3 is 3 + 3 + 3. A hexagon is like a honeycomb cell.',
+    prize: { bits: 'water', n: 2 },
+  },
+  {
+    id: 'rocket-engine', kind: 'lock', code: '748', title: 'The old engine crate',
+    says: 'Old Kui’s crate holds a mine engine strong enough for a rocket. Crack the 3-number lock.',
+    clues: ['My first number is half of 14.', 'My second number is 2 times 2.', 'My last number is 24 shared between 3.'],
+    hint: 'Half of 14 is 7. 24 shared between 3 is 8 each.',
+    prize: { bits: 'fire', n: 2 },
+  },
+  {
+    id: 'rocket-tank', kind: 'lock', code: '265', title: 'The cold tank locker',
+    says: 'Ranger Fern’s locker holds a tank that keeps the fuel icy cold. It has a 3-number lock.',
+    clues: ['My first number is 12 shared between 6.', 'My second number is 3 + 3.', 'My last number is how many 5s make 25.'],
+    hint: '12 shared between 6 is 2 each. 5, 10, 15, 20, 25: count the jumps.',
+    prize: { bits: 'ice', n: 2 },
+  },
+  {
+    id: 'rocket-lights', kind: 'lock', code: '819', title: 'The glow light jar',
+    says: 'Glow Gran keeps the brightest glowworm lights in a jar with a 3-number lock.',
+    clues: ['My first number is 2 groups of 4.', 'My second number is 10 shared between 10.', 'My last number is 3 times 3.'],
+    hint: '2 groups of 4 is 4 + 4. 10 shared between 10 is 1 each.',
+    prize: { bits: 'spark', n: 2 },
+  },
+  {
+    id: 'rocket-wheel', kind: 'lock', code: '407', title: 'The ship’s wheel chest',
+    says: 'Captain Tui’s chest holds a ship’s wheel to steer the rocket. It has a 3-number lock.',
+    clues: ['My first number is how many sides a square has.', 'My second number is the tens digit of 305.', 'My last number is 15 take away 8.'],
+    hint: 'In 305 there are 3 hundreds, 0 tens and 5 ones.',
+    prize: { bits: 'stone', n: 2 },
+  },
 ];
 
 const BY_ID = new Map(PUZZLES.map((p) => [p.id, p]));

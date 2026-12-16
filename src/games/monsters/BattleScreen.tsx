@@ -8,6 +8,7 @@
  * a forced "choose your next monster", or the Victory celebration. Enter always picks the best
  * choice: the strongest move, the healthiest monster, the most hurt one to heal, Continue.
  */
+import { isPlanetArea } from '../../../shared/monsters/world/planet';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Question, SkillPack } from '../../../shared/maths/skillPack';
 import { makePack, type TopicId } from '../../../shared/maths/skillPacks';
@@ -16,7 +17,7 @@ import {
   type Bag, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type ItemId,
 } from '../../../shared/monsters/engine';
 import { bandFor } from '../../../shared/monsters/bands';
-import { speciesOf } from '../../../shared/monsters/monsterBook';
+import { isAlien, speciesOf } from '../../../shared/monsters/monsterBook';
 import type { BattleStep } from '../../../shared/monsters/save/check';
 import { quickMsOfReport, type QuestionReport } from '../../../shared/monsters/save/verify';
 import { effectiveTopic } from '../../../shared/monsters/topics';
@@ -32,7 +33,7 @@ import { lookPic, monsterPic, personPic, preload, scenePic } from './art/painted
 import { loadMonsterSettings, saveMonsterSettings, type MonsterSettings } from './settings';
 import { beatsFor, ITEM_LABEL, nameOf, type Beat } from './text';
 import { ArrivalBanner, ArrivalBurst, arrivalOf } from './RareArrival';
-import { TypeChart } from './TypeChart';
+import { TwoWorldChart, TypeChart } from './TypeChart';
 import { BagList, NameCard, Sheet, summarise, TeamList } from './ui';
 import { Victory } from './Victory';
 import './art/monster-art.css';
@@ -673,6 +674,8 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
         </div>
         <div className={`mb-me${evolving ? ' is-evolving' : ''}${playerPic && intro ? ' is-gone' : ''}`}>
           <MonsterArt species={mine.species} shiny={mine.shiny} state={myLook} />
+          {/* An Earth monster on Planet Numora wears a space helmet (alien world plan AW.2). Decorative. */}
+          {isPlanetArea(setup.area) && !isAlien(speciesOf(mine.species)) && <span className="mb-helmet" aria-hidden="true" />}
           {fx?.side === 'you' && <AttackEffect key={fx.id} anim={fx.anim} />}
           {popsFor('you').map((p) => (p.kind === 'crit' ? <CriticalPop key={p.id} /> : <DamageNumber key={p.id} amount={p.amount ?? 0} effect={p.effect} heal={p.kind === 'heal'} />))}
           {pops.some((p) => p.side === 'you' && p.kind === 'num') && <HitFlash key={pops.filter((p) => p.side === 'you').at(-1)!.id} />}
@@ -831,7 +834,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
 
       {showChart && (
         <Sheet title="Strong and weak" reading onBack={closeChart}>
-          <TypeChart />
+          {isPlanetArea(setup.area) ? <TwoWorldChart /> : <TypeChart />}
         </Sheet>
       )}
     </section>

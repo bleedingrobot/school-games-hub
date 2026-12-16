@@ -498,3 +498,10 @@
   .mb-foe, .mb-me { width: min(56cqh, 38cqw); }
   .mb-card { width: clamp(140px, 44cqw, 220px); }
 }
+
+/* An Earth monster on Planet Numora wears a glass space helmet (alien world plan AW.2). */
+.mb-helmet {
+  position: absolute; left: 50%; top: 2%; width: 78%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 32% 26%, #ffffffb0 0 9%, transparent 10%), radial-gradient(circle at 50% 50%, #bfefff22 60%, #9fe3ff66 72%, #e8f8ffcc 74%, transparent 76%);
+  box-shadow: inset 0 0 0 3px #e8f8ffaa;
+}

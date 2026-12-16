@@ -10,6 +10,7 @@ import { GIANTS } from '../quests/giants';
 import { PUZZLES } from '../quests/puzzles';
 import { QUESTS } from '../quests/quests';
 import { AREAS } from './areas';
+import { isPlanetArea, planetAreaOpen } from './planet';
 import { questMarks, questOf, recordEvent, type QuestOptions } from './questWorld';
 import type { GameMap, Spot, WorldState } from './types';
 
@@ -56,6 +57,7 @@ export function worldPlaces(state: WorldState, maps: Record<string, GameMap>): P
       else if (t.kind === 'tinker') pins.push({ icon: '🔧', text: 'The Tinker: makes things from bits' });
       else if (t.kind === 'board') pins.push({ icon: '📋', text: 'Notice board: 3 jobs a day' });
       else if (t.kind === 'box') pins.push({ icon: '📦', text: 'Monster box' });
+      else if (t.kind === 'rocket') pins.push({ icon: '🚀', text: q.flags.includes('rocket-built') ? 'The rocket: fly between Earth and Planet Numora' : 'Rocket pad (finish the whole world first)' });
       else if (marks.has(t.id)) pins.push({ icon: '❗', text: `${t.name} needs your help`, todo: true });
       else if (QUESTS.some((qu) => qu.giver === t.id)) pins.push({ icon: '🙂', text: t.name });
       else if (t.kind === 'giant') {
@@ -81,6 +83,14 @@ export function worldPlaces(state: WorldState, maps: Record<string, GameMap>): P
     return pins;
   };
 
+  // On Planet Numora the world map shows the planet (alien world plan AW.2); Earth is a rocket ride away.
+  if (isPlanetArea(maps[state.map]?.area ?? 0)) {
+    for (const map of Object.values(maps).filter((m) => isPlanetArea(m.area)).sort((a, b) => a.area - b.area)) {
+      const open = planetAreaOpen(map.area, state);
+      out.push({ id: map.id, name: open ? map.name : 'Somewhere on the planet', open, here: here === map.id, bonus: false, opens: open ? undefined : 'Win the Star badge before it', pins: open ? pinsFor(map) : [] });
+    }
+    return out;
+  }
   const town = maps['harbour-town'];
   if (town) out.push({ id: town.id, name: town.name, open: true, here: here === town.id, bonus: false, pins: pinsFor(town, maps['healing-centre'] ? [maps['healing-centre']] : []) });
   for (const a of AREAS) {

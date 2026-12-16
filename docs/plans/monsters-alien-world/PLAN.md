@@ -6,7 +6,7 @@ https://claude.ai/artifact/3rsrBWCTUHaQKFB5kVsMfc: James voted **Yes to all 41 i
 live without stopping (standing rule, 23 Nov). Kept separate from the Star Trader alien invasion: these aliens are
 friendly monsters to catch and help. No invasion.*
 
-**Status:** AW.1 (alien types, wheel, alien book, stand-in drawings, glitch look) in PR. Next: AW.2.
+**Status:** AW.1 LIVE (#1322). AW.2 in PR: World complete ticket (Badges page), rocket pad (Harbour Town 10,16) gives the Build the rocket quest once the world is done, six locked part boxes (`needs: world-done`), falling-star probe on Shell Beach (story), BlastOff.tsx, Crater Landing (area 7), two-way rocket, helmets in planet battles, `landed` flag -> cap 70 (`BattleSetup.cap`, server checks). Lift-off achievement moved to AW.10 with the rest. Next: AW.3.
 
 Rules today: [MONSTER-PLAN.md](../../MONSTER-PLAN.md), [MONSTERS-QUESTS-PLAN.md](../../MONSTERS-QUESTS-PLAN.md).
 Code: `shared/monsters/` (rules, save check), `src/games/monsters/` (screens), `scripts/monster-maps/` (maps),
@@ -152,7 +152,7 @@ scene, Zib, Star Keeper, 4 trophies, market. Music: ACE-Step tracks for the plan
 | Stage | What | Status |
 |---|---|---|
 | AW.0 | This plan | LIVE (#1321) |
-| AW.1 | Alien types, two-ring wheel, buddy rule; alien book data (73) + book tab; level cap by world; glitch shiny look; stand-in alien art; save check | |
+| AW.1 | Alien types, two-ring wheel, buddy rule; alien book data (73) + book tab; level cap by world; glitch shiny look; stand-in alien art; save check | LIVE (#1322) |
 | AW.2 | World complete checklist + rocket pad teaser; falling star; Build the rocket quest; blast-off scene; Crater Landing; two-way travel; helmets; `landed`; Lift-off achievement | |
 | AW.3 | Wobble Swamp, Crystal Canyons, Floating Rocks + Domes 1-3, Moon boots, Zib battle 1, alien number door | |
 | AW.4 | Glowshroom Forest, Plasma Falls, Dark Side + Domes 4-6, Star lantern, Zib battle 2 | |
