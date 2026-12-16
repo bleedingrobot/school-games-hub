@@ -1186,3 +1186,11 @@
 .st-planet__hive { position: absolute; bottom: 14px; left: -10px; font-size: 14px; pointer-events: none; filter: drop-shadow(0 0 4px #b36bff); }
 .st-planet__grid { position: absolute; bottom: 14px; left: -10px; font-size: 13px; pointer-events: none; }
 .st-invasion__war { margin: 0; font-size: 0.92rem; }
+
+/* The Rift (B.4) */
+.st-rift { border-color: rgba(190, 120, 255, 0.6); background: linear-gradient(160deg, rgba(60, 20, 110, 0.85), rgba(14, 8, 30, 0.9)); }
+.st-rift__box { margin-top: 0.6rem; padding: 0.5rem 0.7rem; border-radius: 10px; background: rgba(255, 255, 255, 0.05); }
+.st-rift__box h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+.st-rift__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.3rem 0; }
+.st-rift__hops { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.st-rift__card > div { flex: 1; }

@@ -32,6 +32,17 @@ export interface Invasion {
   freed?: number[];
   panels?: Record<string, number>;
   grids?: number[];
+  /** B.4, the Rift: the Rift planet the ship is at (missing: in the galaxy), Rift planets seen, the alien crate (units of
+   *  each ALIEN_GOODS), the Universal translator, deliveries to the Glim Elder, a Glim on board, alien bounties claimed,
+   *  and a refugee convoy being escorted to a galaxy planet. */
+  rift?: number;
+  riftSeen?: number[];
+  alienCargo?: number[];
+  translator?: true;
+  glimHelp?: number;
+  glim?: true;
+  claimed?: string[];
+  convoy?: { ships: number; to: number };
   /** The invasion news so far, newest last (at most NEWS_KEPT). */
   news?: InvasionNews[];
 }
@@ -145,3 +156,7 @@ export function retake(galaxy: Galaxy, inv: Invasion, day: number): { inv: Invas
   const next = addNews({ ...inv, freed: (inv.freed ?? []).filter((p) => p !== planet), panels }, day, `The Hive took ${galaxy.planets[planet].name} back! A defence grid would keep a freed planet safe.`);
   return { inv: next, planet };
 }
+
+/** The planet in the galaxy where the rift opens (B.4): the Kraken's corner, where the last fragment was found. */
+export const riftGate = (galaxy: Galaxy): number => decodeTarget(galaxy, DECODE_STEPS.length - 1) ?? 0;
+export const inRift = (inv: Invasion | undefined): boolean => inv?.rift !== undefined;
