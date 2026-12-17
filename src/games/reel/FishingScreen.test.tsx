@@ -46,19 +46,19 @@ describe('Reel Bay trip', () => {
     expect(done.coins).toBeGreaterThan(0);
     expect(done.progress.trips).toBe(1);
     expect(done.progress.guideDone).toBe(true);
-  });
-
-  it('the dock opens the Wharf and says what opens each locked spot', () => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    const loaded: LoadReply = {
-      enabled: true, maths: true, gentle: false, progress: { ...emptyProgress(), trips: 1, coins: 120 }, today: '2026-12-20', nextStep: 'Try the Rocks: different fish live there', pointTripsLeft: 8,
-    };
-    render(<Dock loaded={loaded} onGo={() => undefined} onShed={() => undefined} onLog={() => undefined} onHowTo={() => undefined} busy={false} error={null} />);
-    expect(screen.getByRole('button', { name: /^The Wharf/ })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /The Harbour.*Locked: Buy the Dinghy to open/ })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /The Deep.*Locked: Buy the Launch to open/ })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Night.*Locked: needs the lantern/ })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Go fishing: The Wharf, Morning/ })).toBeEnabled();
-    expect(screen.getByText('Try the Rocks: different fish live there')).toBeInTheDocument();
+    // the dock opens the Wharf and says what opens each locked spot
+    {
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+      const loaded: LoadReply = {
+        enabled: true, maths: true, gentle: false, progress: { ...emptyProgress(), trips: 1, coins: 120 }, today: '2026-12-20', nextStep: 'Try the Rocks: different fish live there', pointTripsLeft: 8,
+      };
+      render(<Dock loaded={loaded} onGo={() => undefined} onShed={() => undefined} onLog={() => undefined} onHowTo={() => undefined} busy={false} error={null} />);
+      expect(screen.getByRole('button', { name: /^The Wharf/ })).toBeEnabled();
+      expect(screen.getByRole('button', { name: /The Harbour.*Locked: Buy the Dinghy to open/ })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /The Deep.*Locked: Buy the Launch to open/ })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /Night.*Locked: needs the lantern/ })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /Go fishing: The Wharf, Morning/ })).toBeEnabled();
+      expect(screen.getByText('Try the Rocks: different fish live there')).toBeInTheDocument();
+    }
   });
 });

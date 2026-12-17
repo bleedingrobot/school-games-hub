@@ -8,11 +8,11 @@ describe('a quest week', () => {
     expect(w.days[6].date).toBe('2026-12-03');
     expect(w).toMatchObject({ done: 2, left: 4, running: true, outOfReach: false });
     expect(weekday('2026-11-30')).toBe('Mon');
-  });
-
-  it('says when 5 days can no longer be reached, and when the quest is over', () => {
-    expect(questWeek('2026-11-18', '2026-11-22', ['2026-11-18'], 5).outOfReach).toBe(true);
-    const over = questWeek('2026-11-18', addDays('2026-11-18', 8), ['2026-11-18'], 5);
-    expect(over).toMatchObject({ running: false, left: 0, outOfReach: false });
+    // says when 5 days can no longer be reached, and when the quest is over
+    {
+      expect(questWeek('2026-11-18', '2026-11-22', ['2026-11-18'], 5).outOfReach).toBe(true);
+      const over = questWeek('2026-11-18', addDays('2026-11-18', 8), ['2026-11-18'], 5);
+      expect(over).toMatchObject({ running: false, left: 0, outOfReach: false });
+    }
   });
 });
