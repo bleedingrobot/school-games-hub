@@ -6,7 +6,8 @@
   "styles": {
     "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. ",
     "tile": "Flat top-down seamless tiling texture seen straight from above, completely flat surface filling the whole picture, even all over, no perspective, no horizon, no border, soft painterly storybook game art, warm sunny light, rich saturated colours, no text, no letters, no numbers. ",
-    "cutout": "Single storybook game sprite, soft painterly digital painting, warm sunny light from the top left, rich saturated colours, clean rounded shapes, the whole object visible with space around it, centred, standing upright seen from the front and slightly above, on a plain pure white background, clean empty white all around, no shadow on the ground, no ground, no grass under it, no text. "
+    "cutout": "Single storybook game sprite, soft painterly digital painting, warm sunny light from the top left, rich saturated colours, clean rounded shapes, the whole object visible with space around it, centred, standing upright seen from the front and slightly above, on a plain pure white background, clean empty white all around, no shadow on the ground, no ground, no grass under it, no text. ",
+    "crop": "Realistic detailed botanical painting of a real garden plant, true-to-life shape, leaves and colours exactly like the real plant, natural soft daylight, crisp clean edges, a single plant standing upright seen from the side and slightly above, the whole plant visible with space around it, centred, on a plain pure white background, clean empty white all around, the stem ends in a clean flat cut at the bottom, no soil, no ground, no pot, no shadow, no text. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters",
   "inbox": "~/dragon-art-inbox/hollow-art",
@@ -145,6 +146,524 @@
       "folder": "trees",
       "file": "bush",
       "max": 512,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-sprout",
+      "prompt": "a tiny young seedling sprout with two small round bright green seed leaves on a short stem.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "sprout",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-wheat-1",
+      "prompt": "A young wheat plant, a small tuft of thin bright green grass-like blades.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "wheat-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-wheat-2",
+      "prompt": "A wheat plant with tall green stalks and long green ears of grain just forming.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "wheat-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-wheat-3",
+      "prompt": "A clump of ripe golden wheat, tall golden stalks with heavy golden ears of grain and long whiskers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "wheat-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-carrot-1",
+      "prompt": "A young carrot seedling with a few small feathery green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "carrot-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-carrot-2",
+      "prompt": "A carrot plant with a bushy tuft of feathery fern-like green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "carrot-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-carrot-3",
+      "prompt": "A carrot plant with a big bushy tuft of feathery green leaves and the thick bright orange top of the carrot root showing clearly at the bottom of the stems.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "carrot-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-corn-1",
+      "prompt": "A young sweet corn plant with a few long broad green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "corn-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-corn-2",
+      "prompt": "A tall sweet corn plant with long arching green leaves and a tassel starting at the top.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "corn-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-corn-3",
+      "prompt": "A tall ripe sweet corn plant with long green leaves, a golden tassel on top and two big corn cobs in green husks with the yellow kernels peeking out.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "corn-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-tomato-1",
+      "prompt": "A young tomato plant with a few jagged green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "tomato-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-tomato-2",
+      "prompt": "A bushy tomato plant tied to a wooden stake with small yellow flowers and small green tomatoes.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "tomato-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-tomato-3",
+      "prompt": "A bushy tomato plant tied to a wooden stake, heavy with clusters of shiny ripe red tomatoes.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "tomato-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-strawberry-1",
+      "prompt": "A young strawberry plant with a few three-part toothed leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "strawberry-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-strawberry-2",
+      "prompt": "A low strawberry plant with toothed three-part leaves and small white flowers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "strawberry-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-strawberry-3",
+      "prompt": "A low strawberry plant with toothed three-part leaves and many plump shiny ripe red strawberries hanging down.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "strawberry-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-potato-1",
+      "prompt": "A young potato plant with a few soft green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "potato-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-potato-2",
+      "prompt": "A bushy potato plant with soft green leaves and small white and purple flowers.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "potato-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-potato-3",
+      "prompt": "A bushy potato plant with soft green leaves and a little pile of golden brown potatoes at its foot.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "potato-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-sunflower-1",
+      "prompt": "A young sunflower plant with two big heart-shaped leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "sunflower-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-sunflower-2",
+      "prompt": "A tall sunflower plant with big leaves and a green closed flower bud on top.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "sunflower-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-sunflower-3",
+      "prompt": "A very tall sunflower plant with big leaves and one huge bright yellow sunflower head with a brown seed centre.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "sunflower-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-pumpkin-1",
+      "prompt": "A young pumpkin vine with a few big round lobed leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "pumpkin-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-pumpkin-2",
+      "prompt": "A pumpkin vine with big lobed leaves, curly tendrils, orange-yellow flowers and a small green pumpkin.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "pumpkin-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-pumpkin-3",
+      "prompt": "A big round ripe orange pumpkin with a green stalk, sitting among big lobed green pumpkin leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "pumpkin-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-blueberry-1",
+      "prompt": "A young blueberry bush with a few small oval leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "blueberry-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-blueberry-2",
+      "prompt": "A small blueberry bush with small oval leaves and clusters of little white bell flowers and green berries.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "blueberry-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-blueberry-3",
+      "prompt": "A small blueberry bush with small oval leaves and many clusters of ripe dusty dark blue blueberries.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "blueberry-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-cabbage-1",
+      "prompt": "A young cabbage plant with a few round blue-green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "cabbage-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-cabbage-2",
+      "prompt": "A cabbage plant with broad blue-green leaves starting to fold into a head.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "cabbage-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-cabbage-3",
+      "prompt": "A big round ripe green cabbage, a tight firm head wrapped in broad blue-green outer leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "cabbage-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-watermelon-1",
+      "prompt": "A young watermelon vine with a few lobed green leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "watermelon-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-watermelon-2",
+      "prompt": "A watermelon vine with deeply lobed leaves, curly tendrils, small yellow flowers and a small striped melon.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "watermelon-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-watermelon-3",
+      "prompt": "A big ripe oval watermelon with dark green stripes on light green skin, lying among deeply lobed watermelon leaves.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "watermelon-3",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-rose-1",
+      "prompt": "A young rose plant with a few toothed green leaves on a thorny stem.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "rose-1",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-rose-2",
+      "prompt": "A rose bush with toothed green leaves and tight red rose buds.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "rose-2",
+      "max": 384,
+      "biggest_only": true
+    },
+    {
+      "name": "crop-rose-3",
+      "prompt": "A rose bush with toothed green leaves and several open deep red roses in full bloom.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "crop",
+      "folder": "crops",
+      "file": "rose-3",
+      "max": 384,
       "biggest_only": true
     }
   ]
