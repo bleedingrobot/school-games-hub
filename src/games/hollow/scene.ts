@@ -9,7 +9,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { BUILDINGS, CROPS, MAX_PLOTS, SLOW_SPEED } from '../../../shared/hollow/config';
 import { cropOf, isRipe, recipeOf, type Farm } from '../../../shared/hollow/engine';
-import { buildGround, paintedTree } from './ground';
+import { buildGround, paintedCrop, paintedTree } from './ground';
 
 const MODEL_URLS = import.meta.glob('./models/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const url = (name: string) => MODEL_URLS[`./models/${name}.glb`];
@@ -330,10 +330,11 @@ export class FarmScene {
         const old = g.getObjectByName('crop');
         if (old) g.remove(old);
         if (c) {
-          const crop = this.part(`crop-${c.id}`, `crop-${c.id}-${stage}`);
+          const painted = paintedCrop(c.id, stage);
+          const crop = painted ?? this.part(`crop-${c.id}`, `crop-${c.id}-${stage}`);
           if (crop) {
             crop.name = 'crop';
-            crop.scale.multiplyScalar(this.cropScale(c.id));
+            if (!painted) crop.scale.multiplyScalar(this.cropScale(c.id));
             g.add(crop);
             if (!this.plotKeys[i] && this.drawn) g.userData.pop = performance.now();
           }

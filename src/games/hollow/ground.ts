@@ -136,7 +136,22 @@ let shadowTex: THREE.CanvasTexture | null | undefined;
  * under it; null until that painting exists (the 3D model stands in).
  */
 export function paintedTree(name: string, height: number): THREE.Object3D | null {
-  const u = paintUrl(`trees/${name}`);
+  const s = paintedSprite(`trees/${name}`, height);
+  if (!s) return null;
+  const g = new THREE.Group();
+  g.add(s);
+  if (shadowTex === undefined) shadowTex = softMask(true, 0.9);
+  if (shadowTex) {
+    const sh = flat(height * 0.7, height * 0.45, new THREE.MeshBasicMaterial({ color: '#203a10', alphaMap: shadowTex, transparent: true, opacity: 0.35, depthWrite: false }), 0.4, 0.02, 0.2);
+    sh.raycast = () => {};
+    g.add(sh);
+  }
+  return g;
+}
+
+/** One painted cut-out (e.g. 'trees/oak', 'crops/corn-3') standing at its foot, `height` units tall; null until painted. */
+function paintedSprite(name: string, height: number): THREE.Sprite | null {
+  const u = paintUrl(name);
   if (!u) return null;
   let mat = spriteMats.get(name);
   if (!mat) {
@@ -148,7 +163,6 @@ export function paintedTree(name: string, height: number): THREE.Object3D | null
     mat = new THREE.SpriteMaterial({ map: t, alphaTest: 0.4, fog: true });
     spriteMats.set(name, mat);
   }
-  const g = new THREE.Group();
   const s = new THREE.Sprite(mat);
   s.center.set(0.5, 0.02);
   s.userData.h = height;
@@ -156,12 +170,38 @@ export function paintedTree(name: string, height: number): THREE.Object3D | null
   s.scale.set(img?.width ? (height * img.width) / img.height : height, height, 1);
   s.raycast = () => {};
   sprites.set(name, [...(sprites.get(name) ?? []), s]);
-  g.add(s);
-  if (shadowTex === undefined) shadowTex = softMask(true, 0.9);
-  if (shadowTex) {
-    const sh = flat(height * 0.7, height * 0.45, new THREE.MeshBasicMaterial({ color: '#203a10', alphaMap: shadowTex, transparent: true, opacity: 0.35, depthWrite: false }), 0.4, 0.02, 0.2);
-    sh.raycast = () => {};
-    g.add(sh);
+  return s;
+}
+
+/** How tall each crop stands when ripe (units; a plot is about 2 wide), and how many plants fill a plot. */
+const CROP_LOOK: Record<string, { h: number; n: number }> = {
+  wheat: { h: 1.3, n: 3 }, carrot: { h: 0.85, n: 3 }, corn: { h: 2.3, n: 3 }, tomato: { h: 1.5, n: 2 }, strawberry: { h: 0.7, n: 3 },
+  potato: { h: 1.0, n: 2 }, sunflower: { h: 2.6, n: 2 }, pumpkin: { h: 1.0, n: 1 }, blueberry: { h: 1.3, n: 2 }, cabbage: { h: 0.9, n: 2 },
+  watermelon: { h: 0.9, n: 1 }, rose: { h: 1.4, n: 2 },
+};
+const STAGE_H = [0.3, 0.45, 0.75, 1];
+const SPOTS: Record<number, [number, number][]> = {
+  1: [[0, 0]],
+  2: [[-0.45, -0.15], [0.45, 0.15]],
+  3: [[-0.6, -0.3], [0.6, -0.3], [0, 0.3]],
+};
+
+/**
+ * A plot's painted plants (docs/hollow-art/config.json, folder crops) at growth `stage` 0-3: a seedling at 0, then the
+ * crop's own young, growing and ripe paintings. Null until that painting exists (the 3D model stands in).
+ */
+export function paintedCrop(id: string, stage: number): THREE.Object3D | null {
+  const look = CROP_LOOK[id] ?? { h: 1, n: 2 };
+  const name = stage <= 0 ? 'crops/sprout' : `crops/${id}-${stage}`;
+  if (!paintUrl(name)) return null;
+  const n = stage <= 0 ? 3 : look.n;
+  const h = stage <= 0 ? 0.35 : look.h * STAGE_H[stage];
+  const g = new THREE.Group();
+  for (const [x, z] of SPOTS[n]) {
+    const s = paintedSprite(name, h);
+    if (!s) return null;
+    s.position.set(x, 0.05, z);
+    g.add(s);
   }
   return g;
 }
