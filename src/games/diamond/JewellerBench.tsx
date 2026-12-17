@@ -103,7 +103,7 @@ export function JewellerBench({ player, backend, onPlayer, onBack, tab, onTab, s
                       {recipeLines(piece, player).map((l) => (
                         <li key={l.text} className={l.have >= l.need ? 'is-have' : ''}>
                           {l.gem && <Sprite size={18} draw={(c) => drawGem(c, l.gem!, 50, 50, 40)} />}
-                          {l.text} <span className="dd-soft">({l.have >= l.need ? '✓' : `you have ${l.have}`})</span>
+                          {l.text} <span className={`dd-jw__have ${l.have >= l.need ? 'is-ok' : 'is-short'}`}>{l.have >= l.need ? '✓ got it' : `you have ${l.have}`}</span>
                         </li>
                       ))}
                     </ul>
@@ -135,10 +135,10 @@ function GemPouch({ player }: { player: Player }) {
   return (
     <section className="dd-card dd-jw__pouch" aria-labelledby="dd-jw-pouch">
       <h3 id="dd-jw-pouch" className="dd-h3">👝 Your Gem Pouch</h3>
-      <p className="dd-small dd-soft">Every gem you bring up also drops one in here. Rare gems and the Heart Diamond too.</p>
+      <p className="dd-small dd-jw__muted">Every gem you bring up also drops one in here. Rare gems and the Heart Diamond too.</p>
       <ul className="dd-gems">
         {kinds.map((g) => (
-          <li key={g} className={pouchCount(pouch, g) ? '' : 'dd-soft'}>
+          <li key={g} className={pouchCount(pouch, g) ? '' : 'dd-jw__none'}>
             <Sprite size={30} draw={(c) => drawGem(c, g, 50, 50, 38)} />
             <span>{gemOf(g).name} × {pouchCount(pouch, g)}</span>
           </li>
@@ -179,8 +179,8 @@ function JewelCaseView({ player, still, onWear, onPolish }: { player: Player; st
             <li key={piece.id} className={`dd-jw__card is-made${worn ? ' is-worn' : ''}`}>
               <Sprite size={84} label="" animate={!still && j.sparkles > 0} draw={(c, t) => drawJewel(c, piece.id, 50, 50, 84, j.sparkles, t)} />
               <h3 className="dd-fm__name">{piece.name}</h3>
-              <p className="dd-jw__sparkles" aria-label={sparkleWords(j.sparkles)}>{'✨'.repeat(j.sparkles)}<span className="dd-soft">{'·'.repeat(MAX_SPARKLES - j.sparkles)}</span></p>
-              <p className="dd-small dd-soft">{piece.about} Made {prettyDate(j.date)}.</p>
+              <p className="dd-jw__sparkles" aria-label={sparkleWords(j.sparkles)}>{'✨'.repeat(j.sparkles)}<span className="dd-jw__muted">{'·'.repeat(MAX_SPARKLES - j.sparkles)}</span></p>
+              <p className="dd-small dd-jw__muted">{piece.about} Made {prettyDate(j.date)}.</p>
               <div className="dd-row">
                 {cost !== null && (
                   <button type="button" className="button button--primary dd-btn dd-btn--small" disabled={cost > player.coins} onClick={() => onPolish(piece.id)}>
@@ -256,7 +256,7 @@ function PolishPopup({ piece, backend, onPlayer, onClose }: { piece: string; bac
           <>
             <Sprite size={130} label={`${name}, ${sparkleWords(sparkles)}`} animate draw={(c, t) => drawJewel(c, piece, 50, 50, 80, sparkles, t)} />
             <p>{sparkleWords(sparkles)[0].toUpperCase() + sparkleWords(sparkles).slice(1)}{sparkles >= MAX_SPARKLES ? ': as sparkly as it gets!' : `. Polish it again in the Jewel Case for ${POLISH_COST} coins to add more.`}</p>
-            <p className="dd-small dd-soft">It’s in your Jewel Case for good.</p>
+            <p className="dd-small dd-jw__muted">It’s in your Jewel Case for good.</p>
           </>
         )}
         <div className="dd-row"><button type="button" className="button button--play dd-btn" data-key="enter" onClick={onClose}>OK</button></div>
