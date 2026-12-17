@@ -26,6 +26,10 @@ describe('maths rewards', () => {
     expect(state.mana - start).toBe(190);
     expect(state.wellLeft).toBe(0);
     expect(state.stats).toMatchObject({ wellAsked: 3, wellRight: 3 });
+    // All three right: the Lucky chest drops a free grade 1 or 2 gem in the bag.
+    const free = state.inventory.filter(Boolean);
+    expect(free).toHaveLength(1);
+    expect(free[0]!.grade).toBeLessThanOrEqual(2);
 
     const other = newGame(STRAIGHT);
     act(other, { type: 'well-answer', correct: true });
@@ -34,5 +38,7 @@ describe('maths rewards', () => {
     expect(other.mana).toBe(before);
     expect(other.wellStreak).toBe(0);
     expect(other.stats).toMatchObject({ wellAsked: 2, wellRight: 1 });
+    act(other, { type: 'well-answer', correct: true });
+    expect(other.inventory.filter(Boolean)).toHaveLength(0); // one wrong: no chest
   });
 });

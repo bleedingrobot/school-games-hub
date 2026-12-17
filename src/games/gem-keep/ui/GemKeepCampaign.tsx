@@ -7,7 +7,8 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CAMPAIGN } from '../../../../shared/gem-keep/levels';
-import { AUTO_FOCUS, currentFocus, focusKey, focusNote, makeFocusPack, type MathsFocus } from '../../../../shared/maths/focus';
+import { NO_LADDER } from '../../../../shared/maths/place';
+import { AUTO_FOCUS, currentFocus as anyFocus, focusKey, focusNote, hasFocus, makeFocusPack, type MathsFocus } from '../../../../shared/maths/focus';
 import { showingPack, type ShowingPack, type ShownAnswer } from '../../../../shared/maths/claim';
 import type { FactStats } from '../../../../shared/maths/leitner';
 import type { SkillPack } from '../../../../shared/maths/skillPack';
@@ -28,6 +29,17 @@ export interface FinishedLevel extends LevelEnd {
   levelId: string;
   asked: number;
   right: number;
+}
+
+/**
+ * Gem Keep always asks from the maths ladder (James, 17 Dec 2026), whatever the class's auto switch says: a teacher's or the
+ * pupil's own focus still picks ladder skills, as in every game; with none, the pupil's place on the ladder.
+ */
+function currentFocus(focus: MathsFocus | null | undefined): MathsFocus {
+  const now: MathsFocus = anyFocus(focus);
+  const ladder = now.ladder ?? NO_LADDER;
+  if (hasFocus(now) || ladder.on) return now;
+  return { ...anyFocus(focus), ladder: { ...ladder, on: true } };
 }
 
 /** Answers and right answers in all the records so far. */
@@ -86,7 +98,7 @@ export function GemKeepCampaign({
   const [progress, setProgress] = useState<CampaignProgress>(() => initialProgress ?? loadProgress());
   const [playing, setPlaying] = useState<number | null>(null);
   // One set of maths records for the whole visit, so mastery carries from level to level. The pack follows the maths focus:
-  // the campaign's times tables with none, the focus with one. It changes only between levels.
+  // the pupil's ladder place with no focus (always on in Gem Keep), the focus with one. It changes only between levels.
   const packOptions = { enabledTables: settings.enabledTables, division: settings.division };
   const [packFocus, setPackFocus] = useState<MathsFocus>(() => currentFocus(focus));
   // Answers carry the question as shown, so the server marks them itself.
