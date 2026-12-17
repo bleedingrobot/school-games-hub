@@ -1,9 +1,10 @@
--- Deepglow (migration 20261218013440, id deepglow): progress, runs, the switches, the hub hooks and the trophies.
+-- Deepglow (migration 20261218013440, id deepglow): progress, runs, the switches, the hub hooks and the trophies; the deeper
+-- floors' achievements and Deep Delver trophy (20261218061336_deepglow_deeper.sql).
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh deepglow, then scripts/scratch-test.sh deepglow supabase/tests/database/deepglow.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(46);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -82,7 +83,7 @@ select ok(exists (select 1 from public.hub_games where id = 'deepglow' and switc
   'Deepglow is registered with its hooks and keeps its achievements through New Season');
 select is(public.deepglow_counts(pg_temp.id('0a')),
   '{"deepglow_floors": 2, "deepglow_popped": 120, "deepglow_bosses": 1, "deepglow_chests": 7, "deepglow_gems_total": 900, "deepglow_epics": 1,
-    "deepglow_flawless": 1, "deepglow_golds": 1, "deepglow_heroes": 2, "deepglow_upgrades": 3}'::jsonb,
+    "deepglow_flawless": 1, "deepglow_golds": 1, "deepglow_heroes": 2, "deepglow_upgrades": 3, "deepglow_deeper": 0, "deepglow_deeper_golds": 0}'::jsonb,
   'two floors cleared, the Mushroom King beaten, Gloomlings, chests, gems, an epic, flawless, a gold, two heroes and upgrades');
 select public.game_progress_changed(pg_temp.id('0a'), 'deepglow');
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'deepglow-first-glow')
@@ -101,6 +102,28 @@ select ok(public.deepglow_save_progress(pg_temp.id('0a'), 3, (select jsonb_build
 select pg_temp.reset();
 select is((select array_agg(trophy order by trophy) from public.trophies where player = pg_temp.id('0a') and trophy in ('deepglow-trophy', 'golden-lantern')),
   array['deepglow-trophy', 'golden-lantern'], '... which gives the Golden Lantern too');
+
+-- ---- The deeper floors ('13' to '24'): achievements and the Deep Delver trophy in steps ----
+select pg_temp.act_as_server();
+select ok(public.deepglow_save_progress(pg_temp.id('0a'), 4, (select jsonb_build_object('floors',
+  (select jsonb_object_agg(n::text, jsonb_build_object('clears', 1, 'medal', case when n <= 12 then 'gold' else 'bronze' end)) from generate_series(1, 16) n)))),
+  'a save with 4 deeper floors cleared lands');
+select pg_temp.reset();
+select is((select array_agg(season order by season) from public.trophies where player = pg_temp.id('0a') and trophy = 'deep-delver'),
+  array[1], '4 deeper floors give the Deep Delver bronze (step 1)');
+select pg_temp.act_as_server();
+select ok(public.deepglow_save_progress(pg_temp.id('0a'), 5, (select jsonb_build_object('floors',
+  (select jsonb_object_agg(n::text, jsonb_build_object('clears', 1, 'medal', 'gold')) from generate_series(1, 24) n)))), 'a save with all 24 floors gold lands');
+select pg_temp.reset();
+select is((select array_agg(season order by season) from public.trophies where player = pg_temp.id('0a') and trophy = 'deep-delver'),
+  array[1, 2, 3], '... all 12 deeper floors give silver and gold too');
+select is(public.deepglow_counts(pg_temp.id('0a')) - array['deepglow_popped', 'deepglow_chests', 'deepglow_gems_total', 'deepglow_epics', 'deepglow_flawless', 'deepglow_heroes', 'deepglow_upgrades'],
+  '{"deepglow_floors": 24, "deepglow_bosses": 3, "deepglow_golds": 12, "deepglow_deeper": 12, "deepglow_deeper_golds": 12}'::jsonb,
+  'deeper floors count as floors cleared and as deeper clears and golds, not as bosses or Golden Lantern golds');
+select public.game_progress_changed(pg_temp.id('0a'), 'deepglow');
+select is((select array_agg(achievement order by achievement collate "C") from public.achievements where player = pg_temp.id('0a') and achievement like 'deepglow-deeper%'),
+  array['deepglow-deeper', 'deepglow-deeper-12', 'deepglow-deeper-6', 'deepglow-deeper-gold'], '... and the 4 deeper achievements with them');
+select is((select count(*)::int from public.achievement_types where game = 'deepglow'), 16, 'Deepglow has 16 achievements (12 + the deeper 4)');
 
 -- ---- The teacher's read of one pupil, and the shared functions ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');

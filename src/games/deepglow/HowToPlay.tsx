@@ -4,7 +4,7 @@ import { FLOORS } from '../../../shared/deepglow/floors';
 import { PipFace } from './Pip';
 import { RARITY_COLOUR, type RarityName } from './items';
 import { rarityLabel } from './Portraits';
-import { howToPlay } from './words';
+import { DEEPER_WORDS, howToPlay } from './words';
 
 const RARITIES: RarityName[] = ['common', 'magic', 'rare', 'epic'];
 
@@ -40,6 +40,7 @@ export function HowToPlay({ onBack, onReplayGuide, busy = false, talk }: { onBac
                 {FLOORS.map((f) => <li key={f.id}><strong>{f.name}.</strong> {f.news}</li>)}
               </ol>
             )}
+            {h.id === 'floors' && <p><strong>{DEEPER_WORDS.title}.</strong> {DEEPER_WORDS.howTo}</p>}
           </section>
         ))}
       </div>

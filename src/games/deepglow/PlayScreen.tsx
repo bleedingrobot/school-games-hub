@@ -778,7 +778,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
             <span className="dg-health__n">{hud.hp}</span>
           </div>
           <span className="dg-chip" aria-label={`${hud.gems} gems this floor`}><span className="dg-ico dg-ico--gem" aria-hidden="true" />{hud.gems}</span>
-          <span className="dg-chip dg-chip--floor">{def.n}. {def.name.replace(/^Boss: /, '')}</span>
+          <span className="dg-chip dg-chip--floor">{def.base !== undefined ? `Deeper ${def.base}` : def.n}. {def.name.replace(/^Boss: /, '').replace(/^Deeper: /, '')}</span>
           {start.gentle && <span className="dg-chip" title="Gentle mode" aria-label="Gentle mode">🪶</span>}
         </div>
         <div className="dg-hud__right">

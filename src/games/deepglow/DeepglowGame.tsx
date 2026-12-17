@@ -10,7 +10,7 @@ import { useGameKeys, useSeenKinds } from '../../kit';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import { floorOpen, floorRecord, nextStep, type Progress } from '../../../shared/deepglow/collection';
 import { fixCamp } from '../../../shared/deepglow/camp';
-import { FLOORS, floorByN } from '../../../shared/deepglow/floors';
+import { ALL_FLOORS, FLOORS, floorByN, floorTitle } from '../../../shared/deepglow/floors';
 import type { HeroId } from '../../../shared/deepglow/heroes';
 import type { DeepglowBackend, FinishReply, LoadReply, PublicProgress, StartReply } from './api';
 import { Camp, HeroPick } from './Camp';
@@ -39,9 +39,9 @@ const readGentle = (): boolean => {
 
 /** The floor "Go down" goes to from the camp: the first open one not yet cleared, else the furthest open one. */
 export function goDownFloor(p: Progress, today: string, unlimited: boolean, double: boolean): number {
-  const fresh = FLOORS.find((f) => floorRecord(p, f.id).clears === 0 && floorOpen(p, f.n, today, unlimited, double));
+  const fresh = ALL_FLOORS.find((f) => floorRecord(p, f.id).clears === 0 && floorOpen(p, f.n, today, unlimited, double));
   if (fresh) return fresh.n;
-  return [...FLOORS].reverse().find((f) => floorOpen(p, f.n, today, unlimited, double))?.n ?? 1;
+  return [...ALL_FLOORS].reverse().find((f) => floorOpen(p, f.n, today, unlimited, double))?.n ?? 1;
 }
 
 export function DeepglowGame({ backend, extra, onServer = false }: {
@@ -197,7 +197,7 @@ export function DeepglowGame({ backend, extra, onServer = false }: {
             onProgress={setProgress} onBack={toMap} mathsOn={loaded.maths} talk={talk}
             tipSeen={tips.has} markTip={tips.mark}
             nextLine={nextStep(progress, loaded.today, loaded.unlimited, double)}
-            goDownLabel={`Floor ${downDef.n}: ${downDef.name}`}
+            goDownLabel={floorTitle(downDef)}
             onGoDown={() => void begin(downTo)}
           />
         )}

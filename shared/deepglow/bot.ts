@@ -13,6 +13,8 @@
  *   BotOptions { right, firstRun, maths, seed, maxSteps, every }
  *   botDecide(course, s, memo) -> command (0: none), BotMemo, newMemo()
  *   midLoadout(hero) -> Loadout   power 3, health 3, a rare weapon (what the tests play in normal mode)
+ *   strongLoadout(hero) -> Loadout   power 5, health 5, an epic weapon and rare armour (what a pupil has after floor 12: the
+ *   deeper floors' normal-mode check)
  */
 import { BOSSES, HOP, POTION, SKILL_1, SKILL_2 } from './config';
 import { startLoadout, type Loadout } from './camp';
@@ -45,6 +47,11 @@ export interface BotResult {
 /** A rare tier-2 sword a pupil has after a week or so. */
 const RARE_SWORD: Item = { id: 'mid:0', slot: 'weapon', rarity: 'rare', tier: 2, name: 'Sharp Iron Sword of the Bear', power: 10, health: 10, speed: 0, luck: 0 };
 export const midLoadout = (hero: HeroId = 'knight'): Loadout => ({ ...startLoadout(hero), power: 3, health: 3, items: [{ ...RARE_SWORD }] });
+
+/** After floor 12: an epic tier-3 blade and rare tier-3 armour. */
+const EPIC_BLADE: Item = { id: 'strong:0', slot: 'weapon', rarity: 'epic', tier: 3, name: 'Mighty Steel Blade of the Bear', power: 18, health: 14, speed: 0, luck: 0 };
+const RARE_COAT: Item = { id: 'strong:1', slot: 'armour', rarity: 'rare', tier: 3, name: 'Brave Plate Coat of Speed', power: 0, health: 52, speed: 7, luck: 0 };
+export const strongLoadout = (hero: HeroId = 'knight'): Loadout => ({ ...startLoadout(hero), power: 5, health: 5, lantern: 2, items: [{ ...EPIC_BLADE }, { ...RARE_COAT }] });
 
 export interface BotMemo {
   last: number;

@@ -4,14 +4,15 @@
  * everything out from replayed runs; the preview uses the same functions.
  *
  * The saved progress JSON is read by the database's achievement counts, so these field names are fixed:
- *   floors."1".."12".{ clears, best (pop rate 0..1), medal, bestGems }, gems (to spend), gemsTotal, popped, chests (opened),
+ *   floors."1".."24".{ clears, best (pop rate 0..1), medal, bestGems }, gems (to spend), gemsTotal, popped, chests (opened),
  *   epics (found), flawless (clears with no damage), upgrades (bought at the Smith), heroesCleared (heroes that cleared a floor),
  *   guideDone, firstClearDay, camp, bag, gemsBanked { day, n }, runs (saved), ask (the Smith question in play: see server.ts).
  *
  * Exports (keep stable):
  *   Progress, FloorRecord, RunSummary, Unlocks, Ask
- *   emptyProgress(), readProgress(raw), publicProgress(p), floorRecord(p, id), floorsCleared(p), golds(p), bossesBeaten(p)
- *   floorOpen(p, n, today, unlimited?, double?), opensTomorrow(p, today, unlimited?, double?), gemsLeftToday(p, today)
+ *   emptyProgress(), readProgress(raw), publicProgress(p), floorRecord(p, id), floorsCleared(p), golds(p), bossesBeaten(p) (these
+ *   three: floors 1 to 12), deeperCleared(p), deeperGolds(p), deeperOpen(p) (floor 12 cleared: the deeper floors show)
+ *   floorOpen(p, n, today, unlimited?, double?) (n 1 to 24: deeper floors 13 to 24 follow floor 12, one a day), opensTomorrow(p, today, unlimited?, double?), gemsLeftToday(p, today)
  *   addRun(p, run, today, unlimited?, double?) -> { progress, unlocks }
  *   buy(p, upgrade) (counts `upgrades`), equip(p, itemId), unequip(p, slot), salvage(p, itemId), pickHero(p, hero) -> Progress | CampRefusal
  *   (camp.ts does the sums)
@@ -23,7 +24,7 @@ import {
   type CampRefusal, type CampState, type Upgrade,
 } from './camp';
 import type { Medal } from './engine';
-import { FLOORS, floorById } from './floors';
+import { ALL_FLOORS, DEEPER, FLOORS, floorById, type FloorDef } from './floors';
 import { isHeroId, type HeroId } from './heroes';
 import { isItem, itemScore, salvageValue, SLOTS, type Item } from './loot';
 import { turnsToday } from '../unlimited';
@@ -101,6 +102,10 @@ export const floorRecord = (p: Progress, id: string): FloorRecord => ({ ...blank
 export const floorsCleared = (p: Progress): number => FLOORS.filter((f) => floorRecord(p, f.id).clears > 0).length;
 export const golds = (p: Progress): number => FLOORS.filter((f) => floorRecord(p, f.id).medal === 'gold').length;
 export const bossesBeaten = (p: Progress): number => FLOORS.filter((f) => f.boss && floorRecord(p, f.id).clears > 0).length;
+export const deeperCleared = (p: Progress): number => DEEPER.filter((f) => floorRecord(p, f.id).clears > 0).length;
+export const deeperGolds = (p: Progress): number => DEEPER.filter((f) => floorRecord(p, f.id).medal === 'gold').length;
+/** The deeper floors show once floor 12 is cleared. */
+export const deeperOpen = (p: Progress): boolean => floorRecord(p, FLOORS[FLOORS.length - 1].id).clears > 0;
 
 const newToday = (p: Progress, day: string): number => Object.values(p.firstClearDay).filter((d) => d === day).length;
 
@@ -109,10 +114,10 @@ const newToday = (p: Progress, day: string): number => Object.values(p.firstClea
  * "Unlimited today". A floor once cleared stays open. A Double Turns Day (`double`) lets two new floors open today.
  */
 export function floorOpen(p: Progress, n: number, today: string, unlimited = false, double = false): boolean {
-  const def = FLOORS.find((f) => f.n === n);
+  const def = ALL_FLOORS.find((f) => f.n === n);
   if (!def) return false;
   if (n === 1 || floorRecord(p, def.id).clears > 0) return true;
-  const before = FLOORS.find((f) => f.n === n - 1)!;
+  const before = ALL_FLOORS.find((f) => f.n === n - 1)!;
   if (floorRecord(p, before.id).clears === 0) return false;
   const day = p.firstClearDay[before.id];
   return unlimited || !day || day < today || newToday(p, today) < turnsToday(1, double);
@@ -120,9 +125,9 @@ export function floorOpen(p: Progress, n: number, today: string, unlimited = fal
 
 /** Is the next floor waiting for tomorrow (the one before it cleared today)? */
 export function opensTomorrow(p: Progress, today: string, unlimited = false, double = false): boolean {
-  const next = FLOORS.find((f) => !floorOpen(p, f.n, today, unlimited, double));
+  const next = ALL_FLOORS.find((f) => !floorOpen(p, f.n, today, unlimited, double));
   if (!next) return false;
-  const before = FLOORS.find((f) => f.n === next.n - 1);
+  const before = ALL_FLOORS.find((f) => f.n === next.n - 1);
   return !!before && floorRecord(p, before.id).clears > 0;
 }
 
@@ -223,8 +228,8 @@ export function addRun(before: Progress, run: RunSummary, today: string, unlimit
   p.camp.potions = Math.max(0, Math.min(3, Math.floor(run.potionsLeft)));
   if (cleared && run.flawless) p.flawless = was0.flawless + 1;
   const n = def?.n ?? 0;
-  const nextOpenNow = cleared && n > 0 && n < FLOORS.length && floorOpen(p, n + 1, today, unlimited, double);
-  const wasOpen = n > 0 && n < FLOORS.length && floorOpen(was0, n + 1, today, unlimited, double);
+  const nextOpenNow = cleared && n > 0 && n < ALL_FLOORS.length && floorOpen(p, n + 1, today, unlimited, double);
+  const wasOpen = n > 0 && n < ALL_FLOORS.length && floorOpen(was0, n + 1, today, unlimited, double);
   return {
     progress: p,
     unlocks: {
@@ -232,7 +237,7 @@ export function addRun(before: Progress, run: RunSummary, today: string, unlimit
       newGold: cleared && run.medal === 'gold' && was.medal !== 'gold',
       newMedal: cleared && medal !== was.medal,
       newFloor: nextOpenNow && !wasOpen,
-      floorTomorrow: firstClear && n < FLOORS.length && !nextOpenNow,
+      floorTomorrow: firstClear && n < ALL_FLOORS.length && !nextOpenNow,
       bossDown: firstClear && !!def?.boss,
       fainted: !cleared,
       gemsEarned: run.gems, gemsBanked: banked, replay, capped: banked < kept, salvaged, salvageGems,
@@ -287,23 +292,29 @@ function affordable(p: Progress): string | null {
 /** The map's and camp's next-step line: one action, in a pupil's words. */
 export function nextStep(raw: Progress, today: string, unlimited = false, double = false): string {
   const p = readProgress(raw);
-  const open = FLOORS.find((f) => floorOpen(p, f.n, today, unlimited, double) && floorRecord(p, f.id).clears === 0);
+  const open = ALL_FLOORS.find((f) => floorOpen(p, f.n, today, unlimited, double) && floorRecord(p, f.id).clears === 0);
   if (open && open.n === 1) return `Go down to floor 1: ${open.name}`;
   const item = betterItem(p);
   if (item) return `Equip your new ${item.name}`;
   const buyLine = affordable(p);
   if (buyLine) return buyLine;
-  if (open) return `Go down to floor ${open.n}: ${open.name}`;
-  const notGold = FLOORS.find((f) => floorRecord(p, f.id).clears > 0 && floorRecord(p, f.id).medal !== 'gold');
+  if (open) return goDownLine(open);
+  // Golds on floors 1 to 12 first, then on the deeper floors.
+  const notGold = ALL_FLOORS.find((f) => floorRecord(p, f.id).clears > 0 && floorRecord(p, f.id).medal !== 'gold');
   if (opensTomorrow(p, today, unlimited, double)) {
     return notGold ? `A new floor opens tomorrow. ${goldHint(p, notGold.id)}` : 'A new floor opens tomorrow. Play again for more gems!';
   }
   if (notGold) return goldHint(p, notGold.id);
-  return 'Gold on every floor! You beat the Ember Golem.';
+  return deeperGolds(p) === DEEPER.length ? 'Gold on every deeper floor too! You are a true Deep Delver.' : 'Gold on every floor! You beat the Ember Golem.';
 }
+
+/** "Go down to floor 3: Mushroom Hollow", or "Go deeper: Deeper 3, Mushroom Hollow". */
+export const goDownLine = (def: FloorDef): string =>
+  def.base !== undefined ? `Go deeper: Deeper ${def.base}, ${def.name.replace(/^Deeper: /, '')}` : `Go down to floor ${def.n}: ${def.name}`;
 
 function goldHint(p: Progress, id: string): string {
   const def = floorById(id)!;
-  return floorRecord(p, id).best < 0.85 ? `Gold on ${def.name} needs 85% of the Gloomlings popped (not in Gentle mode).` : `Gold on ${def.name} needs half your health left (not in Gentle mode).`;
+  const name = def.base !== undefined ? `Deeper ${def.base}` : def.name;
+  return floorRecord(p, id).best < 0.85 ? `Gold on ${name} needs 85% of the Gloomlings popped (not in Gentle mode).` : `Gold on ${name} needs half your health left (not in Gentle mode).`;
 }
 

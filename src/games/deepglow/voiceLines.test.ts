@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { voiceLinesSuite } from '../../kit/voiceLinesSuite';
-import { addRun, emptyProgress, nextStep } from '../../../shared/deepglow/collection';
-import { FLOORS } from '../../../shared/deepglow/floors';
+import { addRun, emptyProgress, goDownLine, nextStep } from '../../../shared/deepglow/collection';
+import { DEEPER, FLOORS } from '../../../shared/deepglow/floors';
 import { voiceSlug } from '../../speech';
 import { allVoiceLines, voiceLine } from './voiceLines';
 
@@ -26,7 +26,9 @@ describe('Deepglow voice lines', () => {
       expect(voiceLine(f.name)).not.toBeNull();
       p = addRun(p, { floor: f.id, hero: 'knight', maths: true, gentle: false, outcome: 'cleared', medal: 'bronze', popped: 5, poppable: 10, gems: 0, chestsOpened: 0, loot: [], potionsLeft: 0, flawless: false }, day).progress;
     }
-    expect(voiceLine(nextStep(p, '2027-01-01'))).not.toBeNull();
+    // After floor 12 the line points to the first deeper floor. 
+    expect(nextStep(p, '2027-01-01')).toBe(goDownLine(DEEPER[0]));
+    expect(voiceLine(goDownLine(DEEPER[0]))).not.toBeNull();
     expect(voiceLine('6 × 7 = ?')).toBeNull();
     expect(voiceLine('You collected 214 gems')).toBeNull();
   });

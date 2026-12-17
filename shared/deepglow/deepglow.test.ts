@@ -1,18 +1,22 @@
 // Deepglow's rules and server (docs/plans/deepglow/CONTRACT.md). The bot plays every floor (a few seconds in all), so the tests
 // prove each floor can be cleared with the starting camp (each hero) in Gentle mode and a mid camp in normal mode, every answer
 // right or wrong, floors 1 to 3 with the starting camp in normal mode, and that a replay of the encoded inputs gives the same
-// state. The server test uses memoryServices. Two tests (as Falcon's): the game's budget is 8 across rules, server function and screens.
+// state. The 12 deeper floors (13 to 24) build, are floor k's rooms one tier harder, are cleared by the bot (mid camp Gentle,
+// strong camp normal), open only after floor 12 one a day, and old saves read the same. The server test uses memoryServices. Two tests (as Falcon's): the game's budget is 8 across rules, server function and screens.
 import { describe, expect, it } from 'vitest';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
-import { botDecide, botRun, midLoadout, newMemo } from './bot';
+import { botDecide, botRun, midLoadout, newMemo, strongLoadout } from './bot';
 import { buyUpgrade, equipItem, loadoutFrom, pickHero, salvage, startLoadout, statsOf, unequip, type Loadout } from './camp';
-import { addRun, betterItem, emptyProgress, floorOpen, gemsLeftToday, nextStep, opensTomorrow, readProgress, type Progress, type RunSummary } from './collection';
-import { BAG_SIZE, BOSS_STUN_HIT, CHEST_CONSOLATION, DOOR_TRIES, FIRST_RUN_FLOOR, GEMS_A_DAY, MAX_INPUT_TEXT, MAX_RUN_STEPS, POTION, QUIT, SKILL_1, TELEGRAPH_S } from './config';
+import {
+  addRun, betterItem, deeperCleared, deeperOpen, emptyProgress, floorOpen, gemsLeftToday, goDownLine, golds, nextStep, opensTomorrow, readProgress,
+  type Progress, type RunSummary,
+} from './collection';
+import { BAG_SIZE, BOSSES, BOSS_STUN_HIT, CRITTERS, DEEP, FLOOR_HP_GROWTH, CHEST_CONSOLATION, DOOR_TRIES, FIRST_RUN_FLOOR, GEMS_A_DAY, MAX_INPUT_TEXT, MAX_RUN_STEPS, POTION, QUIT, SKILL_1, TELEGRAPH_S } from './config';
 import {
   BOSS_TARGET, bossBar, decodeInputs, encodeInputs, makeTap, medalFor, newRun, replayRun, resolveQuestion, stateKey, stepRun, tapTile, type RunState,
 } from './engine';
-import { buildCourse, checkCourse, FLOORS, type Course } from './floors';
+import { ALL_FLOORS, buildCourse, checkCourse, DEEPER, floorById, FLOORS, floorTitle, type Course } from './floors';
 import { HERO_IDS, type HeroId } from './heroes';
 import { rarityWeights, rollLoot, salvageValue, type Item } from './loot';
 import { rightFrom, slotOf, slotPlan } from './maths';
@@ -248,6 +252,66 @@ function rulesChecks(): void {
       expect(nextStep({ ...afterOne, bag: [sword] }, D1)).toBe(`Equip your new ${sword.name}`);
       expect(betterItem({ ...afterOne, bag: [sword], camp: { ...afterOne.camp, equipped: { ...afterOne.camp.equipped, [sword.slot]: sword.id } } })).toBeNull();
       expect(nextStep({ ...afterOne, gems: 0 }, D1)).toBe('A new floor opens tomorrow. Gold on First Light needs half your health left (not in Gentle mode).');
+    }
+    {
+      // Deeper floors (stage 4): ids 13 to 24, floor k's rooms again with more critters, one tier harder; floors 1 to 12 untouched.
+      expect(DEEPER.map((d) => [d.id, d.base, d.cave, d.rooms, d.chests, d.doors, d.boss ?? null, d.quiet])).toEqual(
+        FLOORS.map((f) => [String(f.n + 12), f.n, f.cave, f.rooms, f.chests, f.doors, f.boss ?? null, false]));
+      expect([ALL_FLOORS.length, floorById('13')?.name, floorTitle(DEEPER[3]), floorTitle(FLOORS[3])]).toEqual([24, 'Deeper: First Light', 'Deeper 4: Mushroom King', 'Floor 4: Boss: Mushroom King']);
+      DEEPER.forEach((def, i) => {
+        const course = buildCourse(def);
+        const base = buildCourse(FLOORS[i]);
+        expect(checkCourse(course), `deeper ${def.n}`).toEqual([]);
+        expect(course.map.rooms, `deeper ${def.n}`).toEqual(base.map.rooms);
+        expect(course.critters.length, `deeper ${def.n}`).toBeGreaterThan(base.critters.length);
+        expect(course.critters.some((c) => c.sleepy) || course.quietSteps > 0).toBe(false);
+        expect(slotPlan(course)).toEqual(slotPlan(base));
+        // A tier harder: critters (and the boss) have more health; the bot clears it with a mid camp in Gentle and a strong
+        // camp in normal mode, answers right or wrong, and the server's replay matches.
+        const k = newRun(course, midLoadout(), { seed: '1' }).critters[0];
+        expect(k.maxHp).toBe(Math.round(CRITTERS[k.kind].hp * (1 + FLOOR_HP_GROWTH * i) * DEEP.hp));
+        if (def.boss) expect(newRun(course, midLoadout(), { seed: '1' }).boss!.maxHp).toBe(Math.round(BOSSES[def.boss].hp * DEEP.bossHp));
+        for (const [camp, gentle, right] of [[midLoadout, true, true], [strongLoadout, false, i % 2 === 0]] as const) {
+          const c = buildCourse(def, gentle);
+          const hero = HERO_IDS[(i + (gentle ? 0 : 1)) % 3];
+          const seed = `8${def.n}0${hero.length}`;
+          const run = botRun(c, camp(hero), { right, seed });
+          expect(run.state.outcome, `deeper ${def.n} ${hero} ${gentle}`).toBe('cleared');
+          const replay = replayRun(c, camp(hero), decodeInputs(encodeInputs(run.cmds)) ?? [], run.rights, { seed });
+          expect([replay.valid, stateKey(replay.state)]).toEqual([true, stateKey(run.state)]);
+          // Chests roll as if one cave further down.
+          for (const item of run.state.loot) {
+            const chest = Number(item.id.split(':')[1]);
+            expect(item).toEqual(rollLoot(seed, chest, i + 1 + DEEP.lootFloors, !!def.boss && chest === c.chests.length - 1));
+          }
+        }
+      });
+      // Opening: only after floor 12, one a day (Unlimited today: straight away); the next-step line and the results point on.
+      const D = (d: number) => `2026-11-${String(d).padStart(2, '0')}`;
+      const done = (floor: string, extra: Partial<RunSummary> = {}): RunSummary => ({
+        floor, hero: 'knight', maths: true, gentle: false, outcome: 'cleared', medal: 'gold', popped: 10, poppable: 10, gems: 0, chestsOpened: 0, loot: [],
+        potionsLeft: 0, flawless: false, ...extra,
+      });
+      let g = emptyProgress();
+      for (const f of FLOORS.slice(0, 11)) g = addRun(g, done(f.id), D(f.n)).progress;
+      expect([deeperOpen(g), floorOpen(g, 13, D(28), true)]).toEqual([false, false]);
+      const twelve = addRun(g, done('12'), D(20));
+      expect(twelve.unlocks).toMatchObject({ firstClear: true, floorTomorrow: true, newFloor: false });
+      g = twelve.progress;
+      expect([deeperOpen(g), floorOpen(g, 13, D(20)), opensTomorrow(g, D(20)), floorOpen(g, 13, D(20), true), floorOpen(g, 13, D(21)), floorOpen(g, 14, D(21))])
+        .toEqual([true, false, true, true, true, false]);
+      expect(nextStep(g, D(21))).toBe(goDownLine(DEEPER[0]));
+      expect(goDownLine(DEEPER[0])).toBe('Go deeper: Deeper 1, First Light');
+      g = addRun(g, done('13', { medal: 'silver' }), D(21)).progress;
+      expect([floorOpen(g, 14, D(21)), floorOpen(g, 14, D(21), false, true), floorOpen(g, 14, D(22)), deeperCleared(g), golds(g)]).toEqual([false, true, true, 1, 12]);
+      expect(nextStep(g, D(21))).toBe('A new floor opens tomorrow. Gold on Deeper 1 needs half your health left (not in Gentle mode).');
+      let last = twelve.unlocks;
+      for (const f of DEEPER.slice(1)) ({ progress: g, unlocks: last } = addRun(g, done(f.id), `2026-12-${String(f.n).padStart(2, '0')}`));
+      expect([deeperCleared(g), last.floorTomorrow, opensTomorrow(g, '2026-12-31'), nextStep(g, '2026-12-31')]).toEqual([12, false, false, 'Gold on Deeper 1 needs half your health left (not in Gentle mode).']);
+      // An old save (floors 1 to 12 only) reads exactly as before.
+      const old = JSON.parse(JSON.stringify(twelve.progress)) as Progress;
+      expect(readProgress(old)).toEqual(old);
+      expect(deeperCleared(readProgress(old))).toBe(0);
     }
   }
 }
