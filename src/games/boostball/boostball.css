@@ -180,3 +180,4 @@
   .bb-toast { animation: none; }
   .bb-btn { transition: none; }
 }
+.bb-nowrap { white-space: nowrap; }

@@ -754,3 +754,8 @@
 
 /* Boost Ball: KICKOFF's free-play training keys (ball front, pop up …) are left out: kids use free play to drive about. */
 .kui .fp-grid { display: none; }
+
+/* Boost Ball on touch screens: the stick and buttons take the bottom corners, so the boost dial moves to the top right and the
+   "Ball cam: Space" hint (a key) is hidden. */
+:root.is-touch .kui .boost { bottom: auto; top: calc(2 * var(--kr)); width: calc(15 * var(--kr)); height: calc(15 * var(--kr)); }
+:root.is-touch .kui .bc { display: none; }

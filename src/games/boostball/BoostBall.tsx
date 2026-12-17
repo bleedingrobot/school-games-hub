@@ -24,6 +24,7 @@ import { TouchPad, useTouchScreen } from './TouchPad';
 import { voiceLine } from './voiceLines';
 import { factText, GUIDE, GUIDE_ORDER, KICKOFF_NOTE, KICKOFF_TITLE, PAD_NOTE, PAD_TITLE, SAY, VOICE_FOLDER, type GuideStep } from './words';
 import { CreditsLine } from './Credits';
+import { TurnPhoneCard, useTouchScreen as useTouchClass } from '../../components/PhoneKit';
 import './boostball.css';
 
 type Screen = 'home' | 'quick' | 'garage' | 'howto' | 'guide' | 'match' | 'results' | 'freeplay';
@@ -58,6 +59,7 @@ export function BoostBall({ backend, onServer = false, extra }: { backend: Backe
   const runRef = useRef<StartReply | null>(null);
   const rightRef = useRef(0);
   const touch = useTouchScreen();
+  useTouchClass();
   const { soundOn } = useSound();
   const voice = useReadAloud({ defaultOn: true });
   const voiceOn = useRef(voice.on);
@@ -347,7 +349,7 @@ export function BoostBall({ backend, onServer = false, extra }: { backend: Backe
             {now ? (
               <button type="button" className="bb-btn bb-btn--go bb-btn--big" disabled={busy || outOfGoes || !engineReady} onClick={() => void playMatch({ kind: 'league' })}>
                 ▶ Play round {now.round + 1} of the {now.cup.name}
-                <small>{now.cup.size} v {now.cup.size}</small>
+                <small className="bb-nowrap">{now.cup.size} v {now.cup.size}</small>
               </button>
             ) : (
               <p className="bb-champ">🏆 Champion! You won every cup.</p>
@@ -451,7 +453,7 @@ export function BoostBall({ backend, onServer = false, extra }: { backend: Backe
 const levelOf = (skill: number) => (QUICK_LEVELS.find((l) => Math.abs(l.skill - skill) < 0.001) ?? QUICK_LEVELS[0]).id;
 
 function Window({ children }: { children: ReactNode }) {
-  return <div className="bb-window">{children}</div>;
+  return <div className="bb-window">{children}<TurnPhoneCard want="landscape" game="boostball" /></div>;
 }
 
 /** The four cups, three rounds each: done, now, still to come. */
