@@ -12,7 +12,7 @@ import { BOSSES } from '../../../shared/falcon/config';
 import { FAR_FROM, SECTORS, WAVES } from '../../../shared/falcon/waves';
 import { KeyBadge, PointingHand } from '../../kit';
 import type { LoadReply } from './api';
-import { screenUrl } from './art';
+import { islandUrl, screenUrl } from './art';
 import { HubButtons } from './HubButtons';
 import { KeaFace } from './Kea';
 import { SECTOR_LINE, SECTOR_NEW } from './words';
@@ -119,7 +119,11 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo,
               {SECTOR_NEW[si + 1] && <p className="ff-sector__new">{SECTOR_NEW[si + 1]}</p>}
               {lock && <p className="ff-sector__lock" role="note"><span aria-hidden="true">🔒</span> {lock}</p>}
               <div className="ff-sector__board">
-                <span className="ff-island" aria-hidden="true" />
+                {islandUrl(si + 1) ? (
+                  <img className="ff-island ff-island--painted" src={islandUrl(si + 1)} alt="" aria-hidden="true" loading="lazy" />
+                ) : (
+                  <span className="ff-island" aria-hidden="true" />
+                )}
                 <svg className="ff-sector__trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                   <path d={PATH} className="ff-trace ff-trace--base" vectorEffect="non-scaling-stroke" />
                 </svg>

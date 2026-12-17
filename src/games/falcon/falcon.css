@@ -129,6 +129,7 @@
 @media (max-width: 480px) { .ff-tabs { display: grid; grid-template-columns: 1fr 1fr; } .ff-tab { padding: 6px 10px; } .ff-tab__name { font-size: 0.95rem; } }
 .ff-sector__new { margin: 2px 0 0; font-size: 0.82rem; font-weight: 800; color: var(--ff-gold); }
 .ff-sector__lock { margin: 6px 0 0; padding: 4px 10px; border-radius: 10px; background: rgba(255, 210, 58, 0.18); border: 2px dashed rgba(255, 210, 58, 0.8); font-weight: 800; font-size: 0.9rem; }
+.ff-island.ff-island--painted { inset: -4% 8%; width: 84%; height: 108%; object-fit: contain; background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 6px 10px rgba(0, 30, 60, 0.35)); }
 .ff-sector[data-locked] .ff-island { filter: saturate(0.45) brightness(0.8); }
 .ff-sector--4 .ff-island { background: #2fa38c; box-shadow: 0 0 0 7px #7fd6c6, 0 0 0 15px rgba(150, 240, 225, 0.35); border-radius: 50% 50% 46% 54% / 52% 48% 54% 46%; }
 .ff-sector--5 .ff-island { background: #7a7fa0; box-shadow: 0 0 0 7px #4a4f78, 0 0 0 15px rgba(255, 235, 120, 0.3); border-radius: 44% 56% 52% 48% / 54% 46% 50% 50%; }

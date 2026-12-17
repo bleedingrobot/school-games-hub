@@ -26,6 +26,7 @@
  *   enemies/queen.webp                          the Far Islands bosses (whole body; their parts are drawn on top)
  *   items/rocket.webp                            a rocket from the Rocket pods
  *   items/crate.webp, items/star.webp
+ *   map/<ground name>.webp                       each area's painted island on the map (islandUrl), 10
  *   guide/kea.webp                               Kea the kea parrot mechanic (shown in the speech bubble)
  */
 const FILES = import.meta.glob('./art/paint/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -39,6 +40,8 @@ const GROUND_NAMES = [
   'sunny-bay', 'bush-ranges', 'fire-mountain', 'kelp-coast', 'thunder-plains', 'frozen-south', 'red-canyon', 'scrap-city', 'moonlight-bay', 'swarm-fortress',
 ] as const;
 /** A sector's painted ground strip (1 to 10). */
+/** A sector's painted map island (1 to 10), shown on its map panel instead of the drawn blob. */
+export const islandUrl = (sector: number): string | undefined => artUrl(`map/${GROUND_NAMES[Math.max(0, Math.min(GROUND_NAMES.length - 1, sector - 1))]}`);
 export const groundUrl = (sector: number): string | undefined => artUrl(`ground/${GROUND_NAMES[Math.max(0, Math.min(GROUND_NAMES.length - 1, sector - 1))]}`);
 
 
