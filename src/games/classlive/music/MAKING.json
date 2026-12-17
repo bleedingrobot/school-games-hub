@@ -1039,5 +1039,15 @@
     "name": "game-hollow",
     "model": "not made here: \"Champ de tournesol\" by Komiku, CC0 1.0 (https://opengameart.org/content/champ-de-tournesol), as used by Harvest Hollow (MIT, KrasimirKralev/harvest-hollow); re-encoded to 96 kb/s mp3",
     "seconds": 116
+  },
+  {
+    "name": "game-boostball",
+    "model": "not made here: \"Elevate\" by Fupi (instrument tracks), CC0 1.0, https://opengameart.org/content/elevate-instrument-tracks, from KICKOFF's music (patch.gg blendi/kickoff); loudness-matched with ffmpeg loudnorm",
+    "prompt": "",
+    "seed": 0,
+    "bpm": 0,
+    "seconds": 161.4,
+    "take_kept": 1,
+    "lufs_target": -18
   }
 ]

@@ -1,0 +1,4 @@
+.bb-ptools { margin: 12px 0 0; background: #fff; border: 2px solid #ff8a1f; border-radius: 12px; padding: 4px 10px; font: 14px system-ui, sans-serif; color: #0f172a; }
+.bb-ptools summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 700; }
+.bb-ptools p { margin: 4px 0; }
+.bb-ptools button { margin: 3px; min-height: 40px; padding: 2px 12px; border-radius: 8px; border: 1px solid #1f6fb0; background: #e6f3ff; cursor: pointer; font: inherit; color: #0f172a; }

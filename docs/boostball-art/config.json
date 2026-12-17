@@ -1,0 +1,26 @@
+{
+  "_from": "docs/falcon-art/config.json. docs/BOOSTBALL-ART-PLAN.md. Boost Ball's own 3D art is KICKOFF's (public/boostball); only the home card is painted here.",
+  "game": "boostball",
+  "filename_prefix": "boostball/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, people, faces on cars, eyes on cars, existing game characters, copyrighted characters, brand logos",
+  "inbox": "~/dragon-art-inbox/boostball-art",
+  "picks": "docs/boostball-art/picks.json",
+  "art_dir": "src/games/boostball/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-boostball",
+      "prompt": "A wide stadium scene: a sporty little racing car with four big wheels, windows and a roof, like a real toy car seen from the side, a rocket booster on its back blasting an orange flame; the car is a machine with headlights only, no face, no eyes, no mouth, no cartoon character, jumping through the air towards a giant white and black football above a big green pitch with white lines, a white goal frame in the distance, colourful crowd stands as soft colour blobs far away, sunny blue sky with fluffy clouds, storybook landscape, no people in front, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "boostball"
+    }
+  ]
+}
