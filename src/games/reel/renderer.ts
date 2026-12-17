@@ -313,6 +313,18 @@ export const initialView = (): FishView => ({
 
 interface Pt { x: number; y: number }
 
+/**
+ * Where the float ends up when the fish is reeled right in, as shares of the screen, per spot: still in the water in each
+ * painting, never up on the sand, the rocks, the wharf planks or the boat (James, 18 Dec 2026: fish were dragged over the sand).
+ */
+const NEAR_POINT: Record<SpotId, Pt> = {
+  wharf: { x: 0.56, y: 0.62 },
+  beach: { x: 0.4, y: 0.56 },
+  rocks: { x: 0.52, y: 0.64 },
+  harbour: { x: 0.6, y: 0.7 },
+  deep: { x: 0.45, y: 0.6 },
+};
+
 export class FishScene {
   w = 390;
   h = 844;
@@ -332,7 +344,8 @@ export class FishScene {
   floatAt(d: number): Pt & { s: number } {
     const k = 1 - Math.max(0, Math.min(15, d)) / 15;
     const e = Math.sqrt(k);
-    return { x: this.w * (0.3 + 0.36 * k), y: this.h * (0.53 + 0.31 * e), s: Math.min(this.w, this.h * 1.1) * (0.07 + 0.07 * k) };
+    const near = NEAR_POINT[this.spot];
+    return { x: this.w * (0.3 + (near.x - 0.3) * k), y: this.h * (0.53 + (near.y - 0.53) * e), s: Math.min(this.w, this.h * 1.1) * (0.07 + 0.07 * k) };
   }
 
   rodBase(): Pt { return { x: this.w * 0.93, y: this.h * 1.02 }; }
