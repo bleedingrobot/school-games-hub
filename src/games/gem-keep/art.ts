@@ -12,7 +12,7 @@ const FILES = import.meta.glob('./art/**/*.webp', { eager: true, query: '?url', 
 const file = (group: string, name: string): string | undefined => FILES[`./art/${group}/${name}.webp`];
 
 /** Levels with a painted board: "level-1" … "level-10". */
-export const BOARD_LEVELS = Array.from({ length: 10 }, (_, i) => i + 1);
+export const BOARD_LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 export const SPRITES = [
   'tower-1',
   'tower-2',
@@ -28,6 +28,17 @@ export const SPRITES = [
   'boss',
   'keep',
   'rock',
+  // World 2 (docs/plans/gem-keep-world2/ART.md).
+  'gem-purple',
+  'bat',
+  'slime',
+  'slimeling',
+  'beetle',
+  'mole',
+  'thief',
+  'amp',
+  'rubble',
+  'lava',
 ] as const;
 export type SpriteName = (typeof SPRITES)[number];
 
@@ -35,7 +46,7 @@ export type SpriteName = (typeof SPRITES)[number];
 export const ART_NAMES: Record<string, string[]> = {
   boards: BOARD_LEVELS.flatMap((n) => [`board-level-${n}`, `board-level-${n}-800`]),
   sprites: [...SPRITES],
-  campaign: ['campaign', 'campaign-800'],
+  campaign: ['campaign', 'campaign-800', 'campaign-2', 'campaign-2-800'],
 };
 
 /** A level's board, the big one or the copy for small screens (either may be missing). */
@@ -51,7 +62,25 @@ export const spriteUrl = (name: SpriteName) => file('sprites', name);
 export const gemSpriteUrl = (colour: Colour) => file('sprites', `gem-${colour}`);
 /** A Keep look's picture (W.9 paints them: "keep-treehouse" …); the castle is the 'keep' sprite. */
 export const keepLookUrl = (look: string) => (look === 'castle' ? spriteUrl('keep') : file('sprites', `keep-${look}`));
-export const campaignUrl = (small: boolean) => (small ? (file('campaign', 'campaign-800') ?? file('campaign', 'campaign')) : file('campaign', 'campaign'));
+/** A world's map painting (World 2 is "campaign-2"). */
+export function campaignUrl(small: boolean, world: 1 | 2 = 1): string | undefined {
+  const name = world === 2 ? 'campaign-2' : 'campaign';
+  return small ? (file('campaign', `${name}-800`) ?? file('campaign', name)) : file('campaign', name);
+}
+
+/** World 2's stops on its painting: round the left loop from the castle, then the right loop, ending at the Heart Chamber. */
+export const CAMPAIGN_MARKERS_2: [number, number][] = [
+  [0.46, 0.41],
+  [0.36, 0.36],
+  [0.21, 0.25],
+  [0.22, 0.47],
+  [0.38, 0.59],
+  [0.55, 0.59],
+  [0.62, 0.24],
+  [0.83, 0.25],
+  [0.85, 0.56],
+  [0.67, 0.8],
+];
 
 /**
  * Where each level's marker sits on the campaign painting, as a share of its width and height (0–1).

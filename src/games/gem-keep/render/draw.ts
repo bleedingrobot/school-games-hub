@@ -466,6 +466,20 @@ function drawAmp(ctx: CanvasRenderingContext2D, tower: Tower, glow: boolean, fx:
   roundRect(ctx, cx - TILE * 1.45, cy - TILE * 1.45, TILE * 2.9, TILE * 2.9, 16);
   ctx.stroke();
   ctx.setLineDash([]);
+  const painted = spritePicture('amp');
+  if (painted) {
+    drawGlow(ctx, '#ffd23f', cx, cy, TILE * 0.8, 0.35 * p);
+    drawStanding(ctx, painted, cx, (tower.y + 1) * TILE, ART.tower * TILE, 0.35);
+  } else drawCodeAmp(ctx, cx, cy, p);
+  if (glow) {
+    ctx.strokeStyle = '#ffd23f';
+    ctx.lineWidth = 4;
+    roundRect(ctx, cx - 25, cy - 22, 50, 48, 12);
+    ctx.stroke();
+  }
+}
+
+function drawCodeAmp(ctx: CanvasRenderingContext2D, cx: number, cy: number, p: number) {
   ctx.fillStyle = 'rgba(29, 27, 58, 0.3)';
   ctx.beginPath();
   ctx.ellipse(cx, cy + 20, 20, 6, 0, 0, Math.PI * 2);
@@ -483,12 +497,6 @@ function drawAmp(ctx: CanvasRenderingContext2D, tower: Tower, glow: boolean, fx:
   ctx.arc(cx, cy - 16, 8 + 2 * p, 0, Math.PI * 2);
   ctx.fill();
   drawGlow(ctx, '#ffd23f', cx, cy - 16, 22, 0.5 * p);
-  if (glow) {
-    ctx.strokeStyle = '#ffd23f';
-    ctx.lineWidth = 4;
-    roundRect(ctx, cx - 25, cy - 22, 50, 48, 12);
-    ctx.stroke();
-  }
 }
 
 /** The pool of light a gem casts on the ground around its tower: bigger and brighter by grade. */
@@ -912,10 +920,19 @@ export function drawFrame(
 
 /** Rubble and lava vents (stand-ins until the cave boards are painted). Drawn every frame: rubble can be cleared. */
 function drawCavePieces(ctx: CanvasRenderingContext2D, state: GameState, fx: Fx) {
+  const rubble = spritePicture('rubble');
+  const lava = spritePicture('lava');
   for (let y = 0; y < GRID_ROWS; y++) {
     for (let x = 0; x < GRID_COLUMNS; x++) {
       const g = state.ground[y][x];
-      if (g === 'rubble') {
+      if (g === 'rubble' && rubble) {
+        drawStanding(ctx, rubble, (x + 0.5) * TILE, (y + 1) * TILE, ART.rock * TILE, 0.4);
+      } else if (g === 'lava' && lava) {
+        const vent = state.vents.find((v) => v.x === x && v.y === y);
+        const soon = vent ? Math.max(0, 1 - (vent.next - state.time) / 4) : 0;
+        drawGlow(ctx, '#ff6b1a', (x + 0.5) * TILE, (y + 0.5) * TILE, TILE * (0.6 + 0.5 * soon), 0.5 + 0.4 * pulse(fx, x + y));
+        drawStanding(ctx, lava, (x + 0.5) * TILE, (y + 1) * TILE, ART.rock * TILE, 0.4);
+      } else if (g === 'rubble') {
         ctx.fillStyle = '#6b5e55';
         for (const [dx, dy, r] of [[0.3, 0.6, 0.2], [0.65, 0.55, 0.24], [0.48, 0.32, 0.18]] as const) {
           ctx.beginPath();

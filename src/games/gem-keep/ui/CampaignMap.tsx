@@ -10,7 +10,7 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { CAMPAIGN } from "../../../../shared/gem-keep/levels";
 import { WORLD_SIZE, worldOf } from "../../../../shared/gem-keep/config";
 import { KeyBadge } from "../../../kit";
-import { CAMPAIGN_MARKERS, campaignUrl } from "../art";
+import { CAMPAIGN_MARKERS, CAMPAIGN_MARKERS_2, campaignUrl } from "../art";
 import { KEEP_LOOKS, type KeepLook } from "../../../../shared/gem-keep/modes";
 import { isUnlocked, totalStars, type CampaignProgress } from "../progress";
 import { TEXT } from "../strings";
@@ -74,10 +74,10 @@ export function CampaignMap({
   const world2Open = open[WORLD_SIZE] ?? false;
   const [world, setWorld] = useState<1 | 2>(worldOf(Math.max(0, next)));
   const shownLevels = CAMPAIGN.map((_, i) => i).filter((i) => worldOf(i) === world);
-  const painting = world === 1 ? campaignUrl(false) : null;
+  const painting = campaignUrl(false, world);
   const wide = useWide();
   const trailStyle = painting
-    ? ({ "--gk-map-small": `url(${campaignUrl(true)})` } as React.CSSProperties)
+    ? ({ "--gk-map-small": `url(${campaignUrl(true, world)})` } as React.CSSProperties)
     : undefined;
   return (
     <section
@@ -129,6 +129,9 @@ export function CampaignMap({
       )}
       {painting && wide ? (
         <PaintedWorld
+          key={world}
+          first={world === 2 ? WORLD_SIZE : 0}
+          markers={world === 2 ? CAMPAIGN_MARKERS_2 : CAMPAIGN_MARKERS}
           painting={painting}
           progress={progress}
           open={open}
@@ -220,6 +223,8 @@ function Stars({ stars, className }: { stars: number; className: string }) {
 
 /** The painting with a gem button per level on its trail, and one card about the level shown. */
 function PaintedWorld({
+  first,
+  markers,
   painting,
   progress,
   open,
@@ -232,6 +237,9 @@ function PaintedWorld({
 }: {
   heroic: string[];
   onHeroic?: (index: number) => void;
+  /** The world's first level (0 or 10) and where its ten stops sit on the painting. */
+  first: number;
+  markers: [number, number][];
   painting: string;
   progress: CampaignProgress;
   open: boolean[];
@@ -241,12 +249,12 @@ function PaintedWorld({
   taleWords?: (index: number) => string;
 }) {
   // The card shows the level pointed at, otherwise the one focused or picked (the next level to start with).
-  const [picked, setPicked] = useState(Math.min(WORLD_SIZE - 1, Math.max(0, next)));
+  const [picked, setPicked] = useState(Math.min(first + WORLD_SIZE - 1, Math.max(first, next)));
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? picked;
   const level = CAMPAIGN[shown];
   const stars = progress[level.id]?.stars ?? 0;
-  const route = CAMPAIGN_MARKERS.slice(0, WORLD_SIZE)
+  const route = markers.slice(0, WORLD_SIZE)
     .map(([x, y]) => `${(x * 100).toFixed(2)},${(y * 100).toFixed(2)}`)
     .join(" ");
   return (
@@ -265,8 +273,9 @@ function PaintedWorld({
           <polyline className="gk-world__route-dots" points={route} />
         </svg>
         <ol className="gk-world__stops">
-          {CAMPAIGN.slice(0, WORLD_SIZE).map((l, i) => {
-            const [x, y] = CAMPAIGN_MARKERS[i] ?? [0.5, 0.5];
+          {CAMPAIGN.slice(first, first + WORLD_SIZE).map((l, k) => {
+            const i = first + k;
+            const [x, y] = markers[k] ?? [0.5, 0.5];
             const s = progress[l.id]?.stars ?? 0;
             return (
               <li
@@ -276,7 +285,7 @@ function PaintedWorld({
                 <button
                   type="button"
                   className="gk-gemstop"
-                  data-key={i < 9 ? String(i + 1) : undefined}
+                  data-key={k < 9 ? String(k + 1) : undefined}
                   aria-label={TEXT.stopLabel(i + 1, l.name, s, !open[i])}
                   aria-describedby="gk-world-card"
                   aria-pressed={i === picked}
