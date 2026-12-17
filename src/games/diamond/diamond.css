@@ -90,7 +90,6 @@
   position: absolute; top: -9px; right: -6px; background: #f43f5e; color: #ffffff; border-radius: 999px; padding: 1px 7px;
   font-size: 0.72rem; font-weight: 900; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); white-space: nowrap;
 }
-.dd-short .kit-key { position: absolute; left: -6px; top: -8px; }
 .dd-chip--coins { min-height: 44px; font-size: 1.05rem; font-variant-numeric: tabular-nums; margin-left: 4px; }
 .dd-map .dd-chip { background: rgba(20, 13, 8, 0.66); backdrop-filter: blur(8px); font-weight: 800; border-color: rgba(255, 255, 255, 0.22); }
 .dd-root .dd-map .dd-hubbtn { background: rgba(20, 13, 8, 0.66); backdrop-filter: blur(8px); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.22); }
@@ -169,7 +168,6 @@
 .dd-bosses__faces { display: flex; gap: 2px; }
 .dd-bosses__name { margin-right: auto; }
 .dd-bosses__count { background: #f97316; border-radius: 999px; padding: 5px 14px; font-size: 0.95rem; }
-.dd-bosses .kit-key { position: absolute; left: -6px; top: -8px; }
 
 /* One dig's levels: a header with the way back, then ten painted tiles and the boss lair. */
 .dd-digs__top { display: flex; align-items: center; gap: 12px; }
