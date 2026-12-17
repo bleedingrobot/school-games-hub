@@ -49,6 +49,7 @@ const UNITS: Record<string, string> = {
   circuit: 'races',
   iron: 'races',
   falcon: 'flights',
+  hollow: 'days played',
   mine: 'runs',
   starweb: 'skies finished',
   century: 'days played',

@@ -97,7 +97,8 @@
     "iron:preview": "vite build --config vite.iron-preview.config.ts",
     "showdown:preview": "PREVIEW=showdown vite build --config vite.game-preview.config.ts",
     "potion:sim": "node scripts/potion-sim.mjs",
-    "potion:preview": "PREVIEW=potion vite build --config vite.game-preview.config.ts"
+    "potion:preview": "PREVIEW=potion vite build --config vite.game-preview.config.ts",
+    "hollow:preview": "PREVIEW=hollow vite build --config vite.game-preview.config.ts"
   },
   "engines": {
     "node": ">=22"
