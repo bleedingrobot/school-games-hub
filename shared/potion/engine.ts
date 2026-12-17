@@ -50,6 +50,8 @@ import {
   CRYSTAL_SHOPS,
   RECIPE_COST,
   RECIPE_X,
+  NEW_SHOP_EASY_FROM,
+  NEW_SHOP_EASY_SHARE,
   NEW_SHOP_MIN,
   QUICK_BREWS,
   RARE_BUBBLES,
@@ -603,15 +605,19 @@ export const stonesFor = (allTime: number): number => Math.floor(Math.cbrt(Math.
 /** Moonstones a new shop would add now. */
 export const newShopGain = (shop: Pick<Shop, 'allTime' | 'stones'>): number => Math.max(0, stonesFor(shop.allTime) - shop.stones);
 
-/** A new shop is allowed once it adds at least 10 moonstones and at least as many as you have (so it at least doubles them). */
-export const canOpenNewShop = (shop: Pick<Shop, 'allTime' | 'stones'>): boolean => {
-  const gain = newShopGain(shop);
-  return gain >= NEW_SHOP_MIN && gain >= shop.stones;
-};
+type ShopStones = Pick<Shop, 'allTime' | 'stones'> & Partial<Pick<Shop, 'shops'>>;
+
+/** Fewest moonstones a new shop must add: 10, and as many as you have (so it doubles them), or from Shop
+ * NEW_SHOP_EASY_FROM on half as many (so later shops don't each take 4 times as long). */
+export const newShopNeed = (shop: Pick<Shop, 'stones'> & Partial<Pick<Shop, 'shops'>>): number =>
+  Math.max(NEW_SHOP_MIN, Math.ceil(shop.stones * ((shop.shops ?? 0) + 1 >= NEW_SHOP_EASY_FROM ? NEW_SHOP_EASY_SHARE : 1)));
+
+/** A new shop is allowed once it adds at least newShopNeed moonstones. */
+export const canOpenNewShop = (shop: ShopStones): boolean => newShopGain(shop) >= newShopNeed(shop);
 
 /** All-time coins needed before a new shop is allowed (for the "next new shop" bar). */
-export function coinsForNewShop(shop: Pick<Shop, 'stones'>): number {
-  const total = shop.stones + Math.max(NEW_SHOP_MIN, shop.stones);
+export function coinsForNewShop(shop: Pick<Shop, 'stones'> & Partial<Pick<Shop, 'shops'>>): number {
+  const total = shop.stones + newShopNeed(shop);
   return total ** 3 * STONE_DIVISOR;
 }
 

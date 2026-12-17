@@ -31,6 +31,7 @@ import {
   burstSeconds,
   doublings,
   canOpenNewShop,
+  coinsForNewShop,
   coinWords,
   costOf,
   maxAfford,
@@ -173,6 +174,9 @@ describe('Potion Shop rules', () => {
     expect(parseShop({ crystals: [9, 2, 'x'] }, T0).crystals.slice(0, 3)).toEqual([5, 2, 0]);
     expect(parseActions([{ crystal: 3 }])).toEqual([{ crystal: 3 }]);
     expect(canOpenNewShop(fresh)).toBe(false); // the next one needs 20 in all, 8 times the coins
+    // From Shop 15 a new shop needs only half as many as you have (James, 18 Dec 2026 NZ: Shop 19 dragged).
+    const late = { stones: 1000, allTime: 1500 ** 3 * 1e5 };
+    expect([canOpenNewShop({ ...late, shops: 13 }), canOpenNewShop({ ...late, shops: 14 }), coinsForNewShop({ stones: 1000, shops: 14 })]).toEqual([false, true, 1500 ** 3 * 1e5]);
     // Decorations: spending moonstones NEVER slows the shop (James, 1 Dec 2026). Speed uses moonstones earned.
     const cushion = DECOR.find((d) => d.id === 'cushion')!.cost;
     const busy = { ...fresh, stones: cushion, owned: [12, 3, 0, 0, 0, 0, 0, 0, 0, 0] };

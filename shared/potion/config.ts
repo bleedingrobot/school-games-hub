@@ -99,8 +99,13 @@ export const SLOW_CAP = 8 * 3600;
 export const STONE_DIVISOR = 100_000;
 /** Each moonstone makes every shop this much faster (10%). */
 export const STONE_BONUS = 0.1;
-/** Opening a new shop must add at least this many moonstones, and at least as many as you have. */
+/** Opening a new shop must add at least this many moonstones, and at least as many as you have ... */
 export const NEW_SHOP_MIN = 10;
+/** ... but from this shop number on ("Shop N" = shops opened + 1), only this share of what you have. Each doubling needs
+ * 8 times the coins but only makes you twice as fast, so every shop took about 4 times as long as the one before and
+ * Shop 19 dragged (James, 18 Dec 2026 NZ). Half as many needs 3.4 times the coins for 1.5 times the speed: about 2.25 times. */
+export const NEW_SHOP_EASY_FROM = 15;
+export const NEW_SHOP_EASY_SHARE = 0.5;
 
 export interface Decoration {
   id: string;
