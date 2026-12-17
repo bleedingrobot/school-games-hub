@@ -54,6 +54,48 @@
       "file": "tinytown-trophy-gold",
       "max": 512,
       "small": 160
+    },
+    {
+      "name": "tinytown-five-bronze",
+      "prompt": "Close-up of a trophy: a round globe-like map with five tiny islands on it, each island with a little house, held up on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "tinytown-five-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "tinytown-five-silver",
+      "prompt": "Close-up of a trophy: a round globe-like map with five tiny islands on it, each island with a little house, held up on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "tinytown-five-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "tinytown-five-gold",
+      "prompt": "Close-up of a trophy: a round globe-like map with five tiny islands on it, each island with a little house, held up on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining rich gold metal, ornate engraving, a bright golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "tinytown-five-gold",
+      "max": 512,
+      "small": 160
     }
   ]
 }

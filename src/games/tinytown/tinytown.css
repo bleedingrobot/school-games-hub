@@ -104,6 +104,35 @@
 }
 .tt-credit { font-size: 0.85rem; color: #4a5468; }
 
+/* The Maps sheet: a card a map, open ones with Go, locked ones with their goal and a bar. */
+.tt-btn--new { background: #c9f2b8; animation: tt-pulse 1.2s ease-in-out infinite; }
+.tt-maps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.tt-map {
+  display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px;
+  background: #ffffff; border: 2px solid #1d2433;
+}
+.tt-map--here { background: #fff4c4; }
+.tt-map--locked { background: #ece8e0; color: #4a5468; }
+.tt-map__pic {
+  flex: none; width: 76px; height: 56px; border-radius: 10px; border: 2px solid #1d2433;
+  display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+  background-size: cover; background-position: center;
+}
+.tt-map__pic--1 { background-color: #8fd18a; }
+.tt-map__pic--2 { background-color: #b9e07a; }
+.tt-map__pic--3 { background-color: #7cc6e8; }
+.tt-map__pic--4 { background-color: #5fc0c0; }
+.tt-map__pic--5 { background-color: #a7a3b8; }
+.tt-map--locked .tt-map__pic { filter: grayscale(0.8) brightness(0.85); }
+.tt-map__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.95rem; }
+.tt-map__text b { font-size: 1.05rem; }
+.tt-map__count { font-size: 0.85rem; color: #4a5468; }
+.tt-map__bar { position: relative; display: block; height: 20px; border-radius: 10px; background: #d8d2c6; overflow: hidden; border: 1.5px solid #1d2433; }
+.tt-map__bar > span { display: block; height: 100%; background: #ffcc1f; }
+.tt-map__bar em { position: absolute; inset: 0; text-align: center; font-style: normal; font-weight: 800; font-size: 0.8rem; line-height: 17px; }
+.tt-sheet .tt-map__go { display: inline-flex; width: auto; margin: 0; flex: none; }
+.tt-map__here { flex: none; font-weight: 800; font-size: 0.85rem; padding: 4px 8px; }
+
 @media (max-width: 520px) {
   .tt-hud { top: calc(54px + env(safe-area-inset-top)); gap: 4px; }
   .tt-btn { padding: 6px 10px; font-size: 0.95rem; }
