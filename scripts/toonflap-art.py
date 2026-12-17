@@ -207,16 +207,16 @@ WORLDS = {
          'a swirly sky', 'a row of curly striped bushes, toadstools, little fences and flower swirls along the ground',
          'a very tall thick wobbly storybook tower striped in red and cream with a curly pointed roof'),
     18: ('a wide soft watercolour countryside with rolling green fields, huge soft summer clouds and a few floating grassy islands with '
-         'little trees', 'a row of soft wildflowers, hay bales, round bushes and little stone walls along the ground',
+         'little trees', 'a row of many closely packed round leafy bushes, big hay bales, clumps of wildflowers and low stone walls with bold clear shapes and strong colour, filling the whole ground',
          'a very tall thick floating grassy rock pillar with a leafy tree on top and hanging green vines'),
     19: ('a wide 8-bit video game landscape of chunky pixel mountains, blocky square clouds, pixel hills and a bright pixel sun',
-         'a row of chunky pixel bushes, pixel blocks, small pixel pipes and pixel flowers along the ground',
-         'a very tall thick pixel pipe in bright green with a chunky lip at the top'),
+         'a row of chunky pixel bushes, pixel rocks, pixel blocks and pixel flowers along the ground',
+         'a very tall thick column of chunky stacked pixel stone blocks in grey and brown with a little tuft of pixel grass on top'),
     20: ('a wide town built of shiny plastic toy bricks, brick houses with studs, a brick bridge, brick trees and a sky of pale blue baseplate',
          'a row of small brick houses, brick bushes, brick fences and brick flowers along the ground',
          'a very tall thick tower of stacked red, yellow and blue toy bricks with round studs on top'),
     21: ('a wide bold flat action-cartoon city of angular towers and bridges against a sunset sky in clean bands of gold, orange, magenta '
-         'and purple', 'a row of angular rooftops, water tanks, antennas and billboard frames without writing along the bottom',
+         'and purple', 'a row of many closely packed solid dark navy and purple angular rooftops, water tanks and antennas, bold solid shapes filling the whole bottom',
          'a very tall thick angular steel tower in navy and orange with a bright round light on top'),
     # Expansion 2: the seasonal skies.
     22: ('a wide clear winter night sky over rolling dark hills of New Zealand, a small bright cluster of nine twinkling stars rising '
@@ -228,7 +228,7 @@ WORLDS = {
          'a very tall thick tower of stacked pastel foil-wrapped chocolate eggs in pink, mint, lilac and yellow with a big bow on top'),
     # Expansion 2: the boss skies.
     24: ('a wide stormy sky of heavy dark grey-purple clouds with flickers of lightning above a cheerful cartoon town of colourful '
-         'rooftops, chimneys and lamp posts', 'a row of colourful rooftops, chimneys, water tanks and television aerials along the bottom',
+         'rooftops, chimneys and lamp posts', 'a row of many closely packed bright solid red, teal and yellow rooftops with chimneys and television aerials, bold solid colours filling the whole bottom',
          'a very tall thick stack of puffy dark grey storm clouds with a yellow zigzag lightning flash through the middle'),
     25: ('a wide neon night sky high above a robot city, glowing towers far below, gears, floating lights, sparkling stars and sky-bridges',
          'a row of small glowing rooftops, antennas, pipes and signal lights along the bottom',
@@ -282,20 +282,20 @@ FLYERS = {
     'silver-screen': (None, 'a cute round cartoon fantail bird made of shining silver feathers like an old film star, big friendly cartoon eyes, '
                       'a tiny beak, a big spread silver fan-shaped tail, and a tiny black and white clapperboard held under one wing'),
     # Expansion 2: seasonal flyers and the boss flyers.
-    'night-ruru': (22, 'a sleepy round brown ruru owl with big golden eyes, soft speckled feathers and a little glowing gold star on its chest'),
+    'night-ruru': (None, 'a sleepy round brown ruru owl with big golden eyes, soft speckled feathers and a little glowing gold star on its chest'),
     'star-kite': (22, 'a kite shaped like a bird glowing softly with golden starlight, sparkling dust trailing from its tail and a long ribbon of tiny stars'),
     'bunny-copter': (23, 'a fluffy white bunny with long pink-lined ears spinning round like helicopter blades, a little yellow bow tie'),
     'egg-pod': (23, 'a shiny golden egg with little feathered wings, a fluffy yellow chick peeking out of a round hole in the top'),
-    'little-grumble': (24, 'a small grumpy grey rain cloud with big bushy eyebrows, a little frown and tiny raindrops falling from it'),
+    'little-grumble': (24, 'a small grumpy grey rain cloud whose whole body is one round puffy cloud, the face drawn on the cloud itself with big bushy eyebrows and a little frown, tiny stubby cloud arms, tiny raindrops falling from it'),
     'robo-crow': (25, 'a little clanky robot crow of navy metal with a small jet pack and one big glowing cyan eye, bolts on its wings'),
     'inky': (26, 'a small wobbly black ink blob with big googly eyes and a cheeky grin, a few drips and splats around it'),
     'baron-balloon': (27, 'a little round patchwork hot-air balloon in red, yellow and teal patches with a tiny basket and a big curly moustache'),
 }
 # The bosses (art.ts BOSS_IDS): level id -> (world n, look from shared/toonflap/levels.ts BOSS_LEVELS boss.look, written out as a design).
 BOSSES = {
-    'boss-grumble': (24, 'a big friendly-silly grumpy grey rain cloud with huge bushy eyebrows, a wobbly pout, chubby cheeks and a few raindrops dripping from its bottom'),
+    'boss-grumble': (24, 'a big friendly-silly grumpy grey rain cloud whose whole body is one huge round puffy cloud, the face drawn on the cloud itself with huge bushy eyebrows, a wobbly pout and chubby cheeks, two stubby puffy cloud arms, a few raindrops dripping from its bottom'),
     'boss-crow': (25, 'a big clanky navy-blue robot crow with a round chubby body, a pair of jet pack nozzles, big bolted metal wings, a goofy beak and one big glowing cyan eye'),
-    'boss-ink': (26, 'a big wobbly black ink blob with huge googly eyes, a cheeky wide grin, drippy edges and a few ink splats around it'),
+    'boss-ink': (26, 'a big wobbly black ink blob whose whole body is one round glossy blob of ink, huge googly eyes and a cheeky wide grin on the blob itself, two stubby drippy blob arms, drippy edges and a few ink splats around it'),
     'boss-baron': (27, 'a round jolly baron with a big curly moustache, a feathered hat and a tiny monocle, standing in the basket of a giant patchwork hot-air balloon in red, yellow and teal'),
 }
 BOSS_POSES = {
@@ -339,12 +339,12 @@ EXTRAS = {
     'spring': (12, 'a bouncy coiled metal spring bounce pad on a round flat base, squashed a little, with a small puff of dust'),
     'portal': (13, 'an upright rectangular comic panel frame with a thick black border and a swirling blue and magenta whirl in the middle, little sparkles'),
     'key': (19, 'a chunky golden pixel key with a round head and square teeth, shining'),
-    'firefly': (15, 'a friendly firefly with a round glowing yellow tail, little wings and a soft golden glow around it'),
+    'firefly': (None, 'a friendly firefly with a round glowing yellow tail, little wings and a soft golden glow around it'),
     'storm-cloud': (21, 'a goofy dark purple-grey storm cloud with a smirking face, sharp eyebrows and little lightning zigzags'),
     'brick': (20, 'a single chunky bright red toy brick with round studs on top, a little tilted, glossy'),
     'star-pickup': (22, 'a plump glowing golden five-pointed star with a soft halo and tiny sparkles'),
     'egg-pickup': (23, 'a shiny pastel painted egg with pink and mint zigzag stripes, a gold bow and a white sparkle'),
-    'throw-grumble': (24, 'a plump chunky raindrop with a tiny cross angry face, a little splash at its tip'),
+    'throw-grumble': (24, 'a small round puffy grey storm-cloud puff with a tiny cross face and three raindrops falling from it'),
     'throw-crow': (25, 'a chunky metal gear with bolts and a little cyan glow, spinning'),
     'throw-ink': (26, 'a glossy black ink blob splat with a cheeky face and a few drips'),
     'throw-baron': (27, 'a round striped sandbag tied with a little rope, bulging and heavy'),
@@ -356,10 +356,10 @@ HATS = {
     'bow': 'a big red satin bow with two loops and two ribbon tails',
     'top-hat': 'a tall black top hat with a red ribbon band',
     'crown': 'a golden crown with five points, round red and blue jewels and a little cushion at the base',
-    'helmet': 'a round yellow hero helmet with a small red star on the front and a chin strap',
+    'helmet': 'a shiny round yellow hero helmet shown on its own as a single object, seen from the side, a small red star on the front and a chin strap',
     'wizard': 'a tall pointed purple wizard hat with golden stars and moons and a wide curled brim',
     'santa': 'a red Santa hat with a fluffy white brim and a white pom-pom',
-    'bunny-ears': 'a pair of tall white bunny ears with pink insides on a little pastel headband',
+    'bunny-ears': 'a thin curved pastel pink headband arc shown on its own as a single object, with two tall white bunny ears with pink insides standing up from it',
     'beanie': 'a cosy knitted teal winter beanie with a stripy cuff and a big woolly pom-pom',
 }
 STICKERS = {
