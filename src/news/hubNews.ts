@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'falcon-new-game-2026-12-17',
+    date: '2026-12-17',
+    emoji: '✈️',
+    title: 'New game: Falcon Flight',
+    text: 'Fly over the islands, pop the robot Swarm and open supply crates with maths!',
+    game: 'falcon',
+  },
+  {
     id: 'gem-keep-book-2026-12-17',
     date: '2026-12-17',
     emoji: '📖',

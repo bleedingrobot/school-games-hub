@@ -1,8 +1,7 @@
 /**
- * Is Falcon Flight in the hub at all? Off until the main thread turns it on after the merge (docs/game-guide/8-going-live.md).
- * `VITE_FALCON_ON=true` in .env.local shows it on your own computer. Even when on, the card hides until the teacher switches
- * the game on for the class.
+ * Is Falcon Flight in the hub at all? On for pupils since 17 Dec 2026. `VITE_FALCON_ON=true` in .env.local shows it on your own
+ * computer. Even when on, the card hides until the teacher switches the game on for the class.
  */
-const FALCON_ON = false;
+const FALCON_ON = true; // on for pupils 17 Dec 2026 NZ
 
 export const falconOn = (): boolean => FALCON_ON || import.meta.env.VITE_FALCON_ON === 'true';
