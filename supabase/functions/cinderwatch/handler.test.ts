@@ -3,7 +3,7 @@ import { markQuestion } from '../../../shared/maths/serverQuestions';
 import { memoryServices, type MemoryLog } from '../../../shared/cinderwatch/memoryServices';
 import type { KeptBattle } from '../../../shared/cinderwatch/server';
 import { LANDS, MAX_FLAMES, MIN_SECONDS_PER_WAVE, POINTS, QUESTIONS_PER_BATTLE } from '../../../shared/cinderwatch/config';
-import { addBattle, emptyProgress, furthestOpen, landOpen, landsWon, nextStep, readProgress } from '../../../shared/cinderwatch/progress';
+import { addBattle, emptyProgress, furthestOpen, landOpen, landsWon, nextStep, opensTomorrow, readProgress } from '../../../shared/cinderwatch/progress';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from './handler';
 
 // Cinderwatch's server tests: the request checks, then whole battles (the progress rules have their own test in shared/cinderwatch).
@@ -69,6 +69,10 @@ it('checks each request (sign-in, POST, body, too many asks, teacher switch) and
   expect((await play('pupil-a', win)).body.code).toBe('ended');
   expect(log.points).toEqual([{ player: 'pupil-a', points: 13, once: `cinderwatch:${seed}` }]);
 
+  // One new land a day: land 2 opens tomorrow (NZ), and the map says so.
+  expect((await play('pupil-a', { type: 'start', land: 2 })).body.code).toBe('locked');
+  expect((await play('pupil-a', { type: 'load' })).body.nextStep).toMatch(/^Frostfall opens tomorrow/);
+  wait(24 * 60 * 60);
   // Land 2 is open now; a battle finished too fast for its waves is refused, a loss is saved with points for its waves.
   const s2 = (await play('pupil-a', { type: 'start', land: 2 })).body.seed;
   expect((await play('pupil-a', { type: 'finish', seed: s2, won: false, waves: 3, flames: 0, slain: 40 })).body.code).toBe('too-fast');
@@ -76,25 +80,31 @@ it('checks each request (sign-in, POST, body, too many asks, teacher switch) and
   const lost = await play('pupil-a', { type: 'finish', seed: s2, won: false, waves: 3, flames: 0, slain: 40 });
   expect(lost.body).toMatchObject({ won: false, firstWin: false, opened: null, points: 3 });
   const load = await play('pupil-a', { type: 'load' });
-  expect(load.body.progress.lands).toEqual({ 1: { plays: 1, wins: 1, best: 5, bestFlames: 20 }, 2: { plays: 1, wins: 0, best: 3, bestFlames: 0 } });
+  expect(load.body.progress.lands).toEqual({ 1: { plays: 1, wins: 1, best: 5, bestFlames: 20, wonOn: '2026-12-01' }, 2: { plays: 1, wins: 0, best: 3, bestFlames: 0 } });
   expect(load.body.nextStep).toMatch(/Frost Jotun in Frostfall/);
 
   // Progress: lands open in order, records kept, odd saves read safely, always a next step.
+  const D1 = '2027-02-01', D2 = '2027-02-02';
   let p = emptyProgress();
-  expect(LANDS.map((l) => landOpen(p, l.n))).toEqual(LANDS.map((l) => l.n === 1));
-  expect(landOpen(p, 6)).toBe(false);
-  expect(nextStep(p)).toMatch(/Ashen Pass/);
-  p = addBattle(p, { land: 1, won: false, waves: 2, flames: 0, slain: 30, builds: 4 }).progress;
-  expect(landOpen(p, 2)).toBe(false);
-  const won = addBattle(p, { land: 1, won: true, waves: 5, flames: 12, slain: 80, builds: 9 });
+  expect(LANDS.map((l) => landOpen(p, l.n, D1))).toEqual(LANDS.map((l) => l.n === 1));
+  expect(landOpen(p, 6, D1)).toBe(false);
+  expect(nextStep(p, D1)).toMatch(/Ashen Pass/);
+  p = addBattle(p, { land: 1, won: false, waves: 2, flames: 0, slain: 30, builds: 4 }, D1).progress;
+  expect(landOpen(p, 2, D1)).toBe(false);
+  const won = addBattle(p, { land: 1, won: true, waves: 5, flames: 12, slain: 80, builds: 9 }, D1);
   expect(won).toMatchObject({ firstWin: true, opened: 2 });
   p = won.progress;
-  expect(p.lands['1']).toEqual({ plays: 2, wins: 1, best: 5, bestFlames: 12 });
-  expect(addBattle(p, { land: 1, won: true, waves: 5, flames: 3, slain: 1, builds: 1 }).firstWin).toBe(false);
-  for (const l of LANDS) p = addBattle(p, { land: l.n, won: true, waves: 5, flames: MAX_FLAMES, slain: 1, builds: 2 }).progress;
-  expect([landsWon(p), furthestOpen(p), p.flawless, p.builds]).toEqual([LANDS.length, LANDS.length, LANDS.length, 13 + 2 * LANDS.length]);
-  expect(nextStep(p)).toMatch(/perfectly/);
-  expect(addBattle(p, { land: 5, won: true, waves: 5, flames: 20, slain: 1, builds: 2 }).opened).toBeNull();
+  expect(p.lands['1']).toEqual({ plays: 2, wins: 1, best: 5, bestFlames: 12, wonOn: D1 });
+  // The next land opens the day after the first win; a later win never moves that day.
+  expect([landOpen(p, 2, D1), opensTomorrow(p, 2, D1), landOpen(p, 2, D2), furthestOpen(p, D2)]).toEqual([false, true, true, 2]);
+  expect(nextStep(p, D1)).toMatch(/^Frostfall opens tomorrow/);
+  expect(addBattle(p, { land: 1, won: true, waves: 5, flames: 3, slain: 1, builds: 1 }, D2)).toMatchObject({ firstWin: false, progress: { lands: { 1: { wonOn: D1 } } } });
+  // An old save (no day kept) leaves its next land open.
+  expect(landOpen(readProgress({ lands: { 1: { plays: 1, wins: 1 } } }), 2, D1)).toBe(true);
+  for (const l of LANDS) p = addBattle(p, { land: l.n, won: true, waves: 5, flames: MAX_FLAMES, slain: 1, builds: 2 }, D1).progress;
+  expect([landsWon(p), furthestOpen(p, D2), p.flawless, p.builds]).toEqual([LANDS.length, LANDS.length, LANDS.length, 13 + 2 * LANDS.length]);
+  expect(nextStep(p, D2)).toMatch(/perfectly/);
+  expect(addBattle(p, { land: 5, won: true, waves: 5, flames: 20, slain: 1, builds: 2 }, D2).opened).toBeNull();
   // A broken or old save never breaks the game.
   expect(readProgress(null)).toEqual(emptyProgress());
   expect(readProgress({ battles: -3, wins: 'x', lands: { 1: { plays: 2, best: 99 }, 99: { plays: 1 } }, guideDone: 1 })).toEqual({

@@ -181,7 +181,7 @@ export async function handleCinderwatch(services: CinderwatchServices, player: s
     const [settings, saved, finished] = await Promise.all([services.settings(player), loadSaved(services, player), services.finishedToday(player, day)]);
     if (!settings || saved === 'busy' || finished === 'busy') return busy();
     const reply: LoadReply = {
-      enabled: settings.enabled, progress: saved.progress, today: day, nextStep: nextStep(saved.progress),
+      enabled: settings.enabled, progress: saved.progress, today: day, nextStep: nextStep(saved.progress, day),
       pointBattlesLeft: Math.max(0, POINT_BATTLES_A_DAY - finished),
     };
     return ok(reply);
@@ -206,8 +206,8 @@ export async function handleCinderwatch(services: CinderwatchServices, player: s
     if (!land) return bad();
     const saved = await loadSaved(services, player);
     if (saved === 'busy') return busy();
-    if (!landOpen(saved.progress, land.n)) {
-      return { status: 409, body: { error: 'That land opens when you win the land before it.', code: 'locked' } };
+    if (!landOpen(saved.progress, land.n, today())) {
+      return { status: 409, body: { error: 'That land opens the day after you win the land before it.', code: 'locked' } };
     }
     const context = await services.maths(player);
     if (context === 'busy') return busy();
@@ -264,7 +264,7 @@ export async function handleCinderwatch(services: CinderwatchServices, player: s
     const earns = finished !== 'busy' && finished < POINT_BATTLES_A_DAY;
     const summary = { land: battle.land, won, waves, flames: won ? flames : 0, slain: Math.min(MAX_SLAIN, slain), builds: right };
     let current = saved;
-    let added = addBattle(current.progress, summary);
+    let added = addBattle(current.progress, summary, day);
     const pointsFor = (firstWin: boolean) => (earns ? waves * POINTS.wave + (won ? POINTS.win : 0) + (firstWin ? POINTS.firstWin : 0) : 0);
     // If the save moved on meanwhile (the guide in another tab saved first), load it again and redo the sum.
     for (let tries = 0; ; tries++) {
@@ -275,14 +275,14 @@ export async function handleCinderwatch(services: CinderwatchServices, player: s
       if (fresh === 'busy' || other === 'busy') return busy();
       if (!other || !other.open || tries >= 2) return { status: 409, body: { error: 'That battle is already saved.', code: 'ended' } };
       current = fresh;
-      added = addBattle(current.progress, summary);
+      added = addBattle(current.progress, summary, day);
     }
     const points = pointsFor(added.firstWin);
     if (points > 0) await services.awardPoints(player, points, `cinderwatch:${seed}`);
     await services.progressChanged(player);
     const reply: FinishReply = {
       won, waves, flames: summary.flames, slain: summary.slain, right, points, firstWin: added.firstWin, opened: added.opened,
-      progress: added.progress, nextStep: nextStep(added.progress),
+      progress: added.progress, nextStep: nextStep(added.progress, day),
     };
     return ok(reply);
   }
