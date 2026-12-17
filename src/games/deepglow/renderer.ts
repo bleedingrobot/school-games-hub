@@ -379,6 +379,8 @@ export class Scene {
     v.doors.forEach((d, i) => {
       const p = this.toScreen(d.tx, d.ty);
       const across = this.isWall(d.tx, d.ty - 1) || this.isWall(d.tx, d.ty + 1);
+      // An opened rune door leaves nothing behind: the way is simply clear.
+      if (v.doorsOpen[i] === true) return;
       things.push({ d: d.tx + d.ty + 0.5, draw: () => drawDoor(ctx, p.x, p.y, z, time, v.doorsOpen[i] === true, across, v.doorTries[i] ?? 0) });
     });
     v.chests.forEach((c, i) => {
