@@ -15,3 +15,11 @@ One try each (James, 14 Dec 2026), repaint only weak ones. Until painted the car
 - **Trophy:** Cozy Island Cup (`cozy-island-cup`), a cup with a little palm island, cottage and leaping fish on its rim, in bronze, silver and gold (docs/cozy-trophies-art/config.json, --style epic). One try each, all kept.
 - **Music:** `src/games/classlive/music/game-cozy.mp3`, calm ukulele and marimba, 84.6 s, -18 LUFS, no dropouts (silencedetect); prompt in MAKING.json.
 - Achievements keep their emoji in the shared painted medallion frames, like every other game.
+
+## Looks better (18 Dec 2026 NZ)
+
+James: "can we paint cosy island so it looks better". The 3D island stays code-made (its low-poly look is the game);
+the plain parts were the journals (colour swatches and "? ? ?"). Now painted (docs/cozy-collect-art/config.json, one try
+each, 3 repainted for cut-off edges): 21 fish, 12 birds, 8 dishes, 9 plants as cut-outs in src/games/cozy/art/, shown in
+the fish journal, bird journal and cookbook (dark shapes until found) and in new-find messages, plus a painted loading
+cover. Journals moved clear of the Hub buttons.

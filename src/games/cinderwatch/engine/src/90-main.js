@@ -147,7 +147,8 @@ function frame(now) {
 }
 
 function boot() {
-  if (window.matchMedia && matchMedia('(pointer: coarse)').matches && !HASH.noscale) R.quality = .85;
+  // Games Hub (James, 18 Dec 2026 NZ): the school's iPads are new, so touch screens start at full quality too; the game still
+  // lowers its own quality if it runs slow.
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) FX.shakeK = .25;
   initRenderer(); initMaterials(); resizeRenderer(); initLights(); initFX(); initWeather(); initKits(); UI.init();
   KIT.marker = new PartBatch(S => {

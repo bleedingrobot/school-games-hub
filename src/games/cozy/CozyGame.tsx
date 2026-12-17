@@ -15,8 +15,12 @@ import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { CozyError, type CozyBackend, type LoadReply, type VisitReply } from './backend';
 import { HubButtons } from './HubButtons';
 import { startIsland, type IslandHandle } from './island';
+import { islandPicture } from './island/art';
 import { GUIDE, GUIDE_DONE, HOW_TO_PLAY, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
 import './cozy.css';
+
+/** The painted island behind "Rowing to the island…" (docs/cozy-collect-art/config.json). */
+const COVER = islandPicture('scenes', 'cover-800');
 
 const shown = (q: PublicQuestion): ShownQuestion => ({
   id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
@@ -189,7 +193,7 @@ export function CozyGame({ backend, trial = false }: { backend: CozyBackend; tri
     <div className="ci-window">
       <div className="ci-stage" ref={stage} />
       {status.kind !== 'ready' && (
-        <div className="ci-cover">
+        <div className="ci-cover ci-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
           <div className="ci-card" role="status">
             {status.kind === 'loading' && <p>Rowing to the island…</p>}
             {status.kind === 'off' && <p>Your teacher has turned Cozy Island off for now.</p>}

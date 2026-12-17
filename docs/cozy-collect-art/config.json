@@ -1,0 +1,628 @@
+{
+  "_from": "docs/potion-art/config.json. Cozy Island collectables (journals: fish, birds, dishes, plants) + loading cover (docs/COZY-ART-PLAN.md). One try each.",
+  "game": "cozy-collect",
+  "filename_prefix": "cozy-collect/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "c",
+  "seed_by": "name+style",
+  "styles": {
+    "c": "Warm cosy storybook digital painting, soft painterly brushwork, gentle warm light, rich friendly colours, rounded cute shapes, children's picture book look, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, extra limbs, deformed, photo, realistic, frightening, people, existing game characters, ugly",
+  "inbox": "~/dragon-art-inbox/cozy-collect",
+  "picks": "docs/cozy-collect-art/picks.json",
+  "art_dir": "src/games/cozy/art",
+  "pictures": [
+    {
+      "name": "fish-bluegill",
+      "prompt": "A cosy storybook painting of a small round bluegill sunfish, blue-grey body with an orange belly and a dark ear spot, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "bluegill",
+      "max": 256
+    },
+    {
+      "name": "fish-perch",
+      "prompt": "A cosy storybook painting of a yellow perch fish with dark green vertical stripes and orange-red fins, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "perch",
+      "max": 256
+    },
+    {
+      "name": "fish-rainbow-trout",
+      "prompt": "A cosy storybook painting of a rainbow trout, silvery green with a pink rainbow stripe along its side and little dark spots, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "rainbow-trout",
+      "max": 256
+    },
+    {
+      "name": "fish-golden-koi",
+      "prompt": "A cosy storybook painting of a shining golden koi carp with flowing fins and soft cream patches, glowing slightly, very special, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "golden-koi",
+      "max": 256
+    },
+    {
+      "name": "fish-crappie",
+      "prompt": "A cosy storybook painting of a crappie fish, silvery with speckled dark green spots and a tall rounded back fin, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "crappie",
+      "max": 256
+    },
+    {
+      "name": "fish-cherry-salmon",
+      "prompt": "A cosy storybook painting of a cherry salmon, silvery pink with soft cherry-blossom pink markings, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "cherry-salmon",
+      "max": 256
+    },
+    {
+      "name": "fish-northern-pike",
+      "prompt": "A cosy storybook painting of a long northern pike fish, olive green with pale bean-shaped spots and a long snout, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "northern-pike",
+      "max": 256
+    },
+    {
+      "name": "fish-golden-trout",
+      "prompt": "A cosy storybook painting of a golden trout, bright gold body with a red stripe and orange belly, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "golden-trout",
+      "max": 256
+    },
+    {
+      "name": "fish-largemouth-bass",
+      "prompt": "A cosy storybook painting of a largemouth bass, green with a dark wavy side stripe and a big wide mouth, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "largemouth-bass",
+      "max": 256
+    },
+    {
+      "name": "fish-pufferfish",
+      "prompt": "A cosy storybook painting of a cute puffed-up round pufferfish with little soft spines, sandy yellow with brown spots, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "pufferfish",
+      "max": 256
+    },
+    {
+      "name": "fish-catfish",
+      "prompt": "A cosy storybook painting of a friendly catfish, smooth grey-brown with long whiskers, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "catfish",
+      "max": 256
+    },
+    {
+      "name": "fish-mahi-mahi",
+      "prompt": "A cosy storybook painting of a mahi-mahi fish, bright green and gold with blue speckles and a tall blunt head, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "mahi-mahi",
+      "max": 256
+    },
+    {
+      "name": "fish-common-carp",
+      "prompt": "A cosy storybook painting of a common carp, bronze-gold with big scales and small whiskers, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "common-carp",
+      "max": 256
+    },
+    {
+      "name": "fish-brown-trout",
+      "prompt": "A cosy storybook painting of a brown trout, golden brown with dark spots and red spots ringed in pale halos, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "brown-trout",
+      "max": 256
+    },
+    {
+      "name": "fish-sockeye-salmon",
+      "prompt": "A cosy storybook painting of a sockeye salmon in bright red with a green head and hooked jaw, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "sockeye-salmon",
+      "max": 256
+    },
+    {
+      "name": "fish-sturgeon",
+      "prompt": "A cosy storybook painting of a sturgeon, long grey fish with rows of bony plates along its back and a pointed snout, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "sturgeon",
+      "max": 256
+    },
+    {
+      "name": "fish-whitefish",
+      "prompt": "A cosy storybook painting of a lake whitefish, plain silvery white with a small head, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "whitefish",
+      "max": 256
+    },
+    {
+      "name": "fish-smelt",
+      "prompt": "A cosy storybook painting of a small slim smelt fish, see-through silvery green with a shiny stripe, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "smelt",
+      "max": 256
+    },
+    {
+      "name": "fish-arctic-char",
+      "prompt": "A cosy storybook painting of an arctic char, dark green back with pale spots and a bright orange-red belly, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "arctic-char",
+      "max": 256
+    },
+    {
+      "name": "fish-burbot",
+      "prompt": "A cosy storybook painting of a burbot, long mottled brown fish with one chin whisker, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "burbot",
+      "max": 256
+    },
+    {
+      "name": "fish-aurora-koi",
+      "prompt": "A cosy storybook painting of a magical aurora koi carp shimmering with green, teal and purple northern-lights colours, glowing, very rare, seen from the side, swimming happily. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "fish",
+      "file": "aurora-koi",
+      "max": 256
+    },
+    {
+      "name": "birds-sparrow",
+      "prompt": "A cosy storybook painting of a little house sparrow, brown and buff with a grey cap, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "sparrow",
+      "max": 256
+    },
+    {
+      "name": "birds-robin",
+      "prompt": "A cosy storybook painting of a European robin, round with an orange-red breast and brown back, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "robin",
+      "max": 256
+    },
+    {
+      "name": "birds-blue-tit",
+      "prompt": "A cosy storybook painting of a blue tit, blue cap and wings with a yellow belly and white cheeks, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "blue-tit",
+      "max": 256
+    },
+    {
+      "name": "birds-goldfinch",
+      "prompt": "A cosy storybook painting of a goldfinch, bright yellow body with black wings and cap, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "goldfinch",
+      "max": 256
+    },
+    {
+      "name": "birds-cardinal",
+      "prompt": "A cosy storybook painting of a northern cardinal, bright red with a pointy crest and black face mask, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "cardinal",
+      "max": 256
+    },
+    {
+      "name": "birds-kingfisher",
+      "prompt": "A cosy storybook painting of a kingfisher, brilliant turquoise blue back and orange chest with a long beak, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "kingfisher",
+      "max": 256
+    },
+    {
+      "name": "birds-barn-swallow",
+      "prompt": "A cosy storybook painting of a barn swallow, glossy dark blue back, rust-red throat and long forked tail, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "barn-swallow",
+      "max": 256
+    },
+    {
+      "name": "birds-hummingbird",
+      "prompt": "A cosy storybook painting of a tiny hummingbird, shiny green with a ruby throat, wings a blur, by a flower, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "hummingbird",
+      "max": 256
+    },
+    {
+      "name": "birds-blue-jay",
+      "prompt": "A cosy storybook painting of a blue jay, bright blue and white with a crest and black necklace, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "blue-jay",
+      "max": 256
+    },
+    {
+      "name": "birds-waxwing",
+      "prompt": "A cosy storybook painting of a cedar waxwing, soft tan with a crest, black eye mask and yellow tail tip, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "waxwing",
+      "max": 256
+    },
+    {
+      "name": "birds-snow-bunting",
+      "prompt": "A cosy storybook painting of a snow bunting, mostly white with black and brown wing patches, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "snow-bunting",
+      "max": 256
+    },
+    {
+      "name": "birds-barn-owl",
+      "prompt": "A cosy storybook painting of a barn owl, heart-shaped white face and golden buff wings, big dark eyes, friendly, perched on a short twig. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "birds",
+      "file": "barn-owl",
+      "max": 256
+    },
+    {
+      "name": "dishes-campfire-grilled-fish",
+      "prompt": "A cosy storybook painting of a whole grilled fish on a little wooden board with lemon slices and herbs, gently steaming. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dishes",
+      "file": "campfire-grilled-fish",
+      "max": 256
+    },
+    {
+      "name": "dishes-tomato-fish-stew",
+      "prompt": "A cosy storybook painting of a bowl of red tomato fish stew with chunks of fish and herbs, steaming. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dishes",
+      "file": "tomato-fish-stew",
+      "max": 256
+    },
+    {
+      "name": "dishes-cedar-plank-salmon",
+      "prompt": "A cosy storybook painting of a pink salmon fillet roasting on a cedar wood plank with a lemon wedge. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dishes",
+      "file": "cedar-plank-salmon",
+      "max": 256
+    },
+    {
+      "name": "dishes-pumpkin-soup",
+      "prompt": "A cosy storybook painting of a bowl of bright orange pumpkin soup with a swirl of cream and toasted seeds, steaming. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dishes",
+      "file": "pumpkin-soup",
+      "max": 256
+    },
+    {
+      "name": "dishes-skillet-strawberry-cake",
+      "prompt": "A cosy storybook painting of a golden cake in a small cast iron skillet topped with fresh strawberries. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dishes",
+      "file": "skillet-strawberry-cake",
+      "max": 256
+    },
+    {
+      "name": "dishes-grilled-watermelon-skewers",
+      "prompt": "A cosy storybook painting of three wooden skewers of grilled watermelon chunks with charred stripes on a plate. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dishes",
+      "file": "grilled-watermelon-skewers",
+      "max": 256
+    },
+    {
+      "name": "dishes-toasted-sunflower-seeds",
+      "prompt": "A cosy storybook painting of a small wooden bowl of toasted sunflower seeds with a sunflower head beside it. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dishes",
+      "file": "toasted-sunflower-seeds",
+      "max": 256
+    },
+    {
+      "name": "dishes-fish-treat-for-mochi",
+      "prompt": "A cosy storybook painting of a little cat food dish with a tiny cooked fish treat and a paw print pattern on the dish. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "dishes",
+      "file": "fish-treat-for-mochi",
+      "max": 256
+    },
+    {
+      "name": "plants-daisy",
+      "prompt": "A cosy storybook painting of a cluster of white daisies with yellow centres in a little soil mound. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "daisy",
+      "max": 256
+    },
+    {
+      "name": "plants-tulip",
+      "prompt": "A cosy storybook painting of pink tulips with green leaves growing in a little soil mound. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "tulip",
+      "max": 256
+    },
+    {
+      "name": "plants-tomato",
+      "prompt": "A cosy storybook painting of a tomato plant with shiny ripe red tomatoes on green vines. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "tomato",
+      "max": 256
+    },
+    {
+      "name": "plants-sunflower",
+      "prompt": "A cosy storybook painting of a tall happy sunflower with a big yellow head and green leaves. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "sunflower",
+      "max": 256
+    },
+    {
+      "name": "plants-moonflower",
+      "prompt": "A cosy storybook painting of a glowing pale blue moonflower bloom on a vine, softly shining as if at night. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "moonflower",
+      "max": 256
+    },
+    {
+      "name": "plants-strawberry",
+      "prompt": "A cosy storybook painting of a strawberry plant with ripe red strawberries and white flowers. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "strawberry",
+      "max": 256
+    },
+    {
+      "name": "plants-watermelon",
+      "prompt": "A cosy storybook painting of a round striped green watermelon on its vine with a slice cut open showing red. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "watermelon",
+      "max": 256
+    },
+    {
+      "name": "plants-pumpkin",
+      "prompt": "A cosy storybook painting of a big round orange pumpkin on its vine with curly tendrils. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "pumpkin",
+      "max": 256
+    },
+    {
+      "name": "plants-snowdrop",
+      "prompt": "A cosy storybook painting of little white snowdrop flowers drooping on green stems with a dusting of snow. Single subject, centred, the whole thing visible with space around it, on a plain pure white background, clean empty white all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "plants",
+      "file": "snowdrop",
+      "max": 256
+    },
+    {
+      "name": "cover",
+      "prompt": "A cosy little island in a calm turquoise sea at golden morning: a white cottage with a red roof and a chimney, green grass with pine trees and round trees, a sandy beach, a wooden dock with a small rowing boat, a ginger cat sitting on the dock, lily pads, soft pink and peach clouds, gentle light, peaceful and inviting, low-poly toy-like shapes softened by painterly light, calm open sky in the upper middle.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "scenes",
+      "file": "cover"
+    }
+  ]
+}
