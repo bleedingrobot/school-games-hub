@@ -15,9 +15,9 @@ export const GUIDE_STEPS: readonly GuideStep[] = ['launch', 'slide', 'nitro', 'c
 export const SAYS: Record<GuideStep, { title: string; keys: string; touch: string }> = {
   launch: { title: 'Launch', keys: 'Wait for GREEN, then hold ↑. Too early and you stall!', touch: 'Wait for GREEN. Your car goes by itself!' },
   slide: { title: 'Powerslide', keys: 'In a bend, hold Shift while you steer. Let go when the sparks turn blue: BOOST!', touch: 'In a bend, hold SLIDE while you steer. Let go when the sparks turn blue: BOOST!' },
-  nitro: { title: 'Nitro', keys: 'Purple cans fill your nitro. Press B on a straight!', touch: 'Purple cans fill your nitro. Press NITRO on a straight!' },
+  nitro: { title: 'Nitro', keys: 'Purple cans fill your nitro. Press E on a straight!', touch: 'Purple cans fill your nitro. Press NITRO on a straight!' },
   crate: { title: 'Weapon crate', keys: 'Smash a yellow ? crate and answer the maths. Quick answers give THREE weapons!', touch: 'Smash a yellow ? crate and answer the maths. Quick answers give THREE weapons!' },
-  fire: { title: 'Fire!', keys: 'Press Space to fire at the car ahead!', touch: 'Press FIRE to hit the car ahead!' },
+  fire: { title: 'Fire!', keys: 'Press Q to fire at the car ahead!', touch: 'Press FIRE to hit the car ahead!' },
   finish: { title: 'Race!', keys: 'That’s everything, driver. Now get to the line first!', touch: 'That’s everything, driver. Now get to the line first!' },
 };
 
