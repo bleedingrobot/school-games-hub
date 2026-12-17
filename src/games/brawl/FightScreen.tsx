@@ -241,7 +241,7 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const scene = new Scene(rival.league);
     const fx = new Fx(reduced);
-    preload([`arena/${['rookie-yard', 'neon-city', 'sky-tower'][rival.league - 1]}`, 'guide/sue']);
+    preload([`arena/${['rookie-yard', 'neon-city', 'sky-tower'][rival.league - 1]}`, 'guide/sue', ...['hero', String(rival.n)].flatMap((r) => ['head', 'body', 'glove', 'boot'].map((p) => `parts/${r}/${p}`))]);
     const resize = () => {
       const r = stage.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
