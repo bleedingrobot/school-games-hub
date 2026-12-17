@@ -10,7 +10,8 @@ import {
 } from '../../../shared/deepglow/config';
 import { UPGRADES } from '../../../shared/deepglow/camp';
 import { HEROES, type HeroId, type SkillKind } from '../../../shared/deepglow/heroes';
-import { FLOORS } from '../../../shared/deepglow/floors';
+import { DEEPER, FLOORS } from '../../../shared/deepglow/floors';
+import { goDownLine } from '../../../shared/deepglow/collection';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/deepglow/';
@@ -75,6 +76,24 @@ export const CAVE_LINE: Record<number, string> = {
   3: 'Ember Depths: warm rock and glowing lava.',
 };
 
+/**
+ * The deeper floors (stage 4: after floor 12, floor k's course one tier harder). Shown on the map, not read aloud yet: these
+ * lines have no clips (voiceLines.ts leaves them out until they are recorded).
+ */
+export const DEEPER_WORDS = {
+  title: 'Deeper',
+  line: 'The same caves, one step harder: tougher Gloomlings, better treasure. One new deeper floor opens each day.',
+  caveName: { 1: 'Deeper Mossglow', 2: 'Deeper Crystal', 3: 'Deeper Embers' } as Record<number, string>,
+  cave: {
+    1: 'Deeper Mossglow: the slimes have grown big and grumpy.',
+    2: 'Deeper Crystal: sharper crystals and colder halls.',
+    3: 'Deeper Embers: the lava runs hotter.',
+  } as Record<number, string>,
+  howTo: 'After floor 12, a deeper version of every floor opens, one a day: the same rooms with tougher, more Gloomlings, better treasure and more gems. The bosses come back stronger.',
+  /** Results, the first time floor 12 is cleared. */
+  unlocked: 'The deeper floors are open! Tougher Gloomlings, better treasure.',
+} as const;
+
 /** Each hero's card words. */
 export const HERO_WORDS: Record<HeroId, { name: string; what: string; icon: string }> = {
   knight: { name: HEROES.knight.name, what: 'Sword, close up. Quick hits.', icon: '🗡️' },
@@ -121,11 +140,19 @@ export function nextStepLines(): string[] {
     `Gold on ${f.name} needs 85% of the Gloomlings popped (not in Gentle mode).`,
     `Gold on ${f.name} needs half your health left (not in Gentle mode).`,
   ]);
+  const deeperGold = DEEPER.flatMap((f) => [
+    `Gold on Deeper ${f.base} needs 85% of the Gloomlings popped (not in Gentle mode).`,
+    `Gold on Deeper ${f.base} needs half your health left (not in Gentle mode).`,
+  ]);
   return [
     ...FLOORS.map((f) => `Go down to floor ${f.n}: ${f.name}`),
     'A new floor opens tomorrow. Play again for more gems!',
     ...gold,
     ...gold.map((g) => `A new floor opens tomorrow. ${g}`),
     'Gold on every floor! You beat the Ember Golem.',
+    ...DEEPER.map((f) => goDownLine(f)),
+    ...deeperGold,
+    ...deeperGold.map((g) => `A new floor opens tomorrow. ${g}`),
+    'Gold on every deeper floor too! You are a true Deep Delver.',
   ];
 }

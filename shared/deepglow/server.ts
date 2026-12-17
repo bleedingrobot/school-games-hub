@@ -6,7 +6,7 @@
  *
  * Actions (`body.type`; `body.action` works too):
  *   load    -> LoadReply     progress (without the kept Smith question), the class's switches, the NZ day, what opens tomorrow
- *   start   {floor, gentle} -> StartReply   a fresh seed, the loadout from the saved camp and bag (kept with the run), and one
+ *   start   {floor, gentle} -> StartReply   (floor: "1" to "24"; 13 to 24 are the deeper floors) a fresh seed, the loadout from the saved camp and bag (kept with the run), and one
  *           question per slot in the floor's slot plan (maths.ts) from the pupil's own focus (way A); none with maths off. The
  *           questions are kept with the run; the browser gets only what to show. `gentle` is also forced by "gentle for all".
  *   answer  {seed, slot, value, ms} -> AnswerReply   marks a slot once and records it (once = `${seed}:${slot}`)
@@ -76,7 +76,7 @@ export interface MathsContext {
 
 /** A run as it's kept: everything needed to mark and replay it. */
 export interface KeptRun {
-  /** Floor id, "1" to "12". */
+  /** Floor id, "1" to "12", or "13" to "24" for the deeper floors (floors.ts DEEPER). */
   floor: string;
   gentle: boolean;
   maths: boolean;

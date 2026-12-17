@@ -28,7 +28,7 @@ import {
   MAX_RUN_STEPS, PEBBLE, POTION, POTION_CAP, POTION_EVERY, POTION_HEAL, QUIT, REPATH_STEPS, SHARD, SILVER_RATE, SKILL_1, SKILL_2,
   STEPS_PER_SECOND, TAP_BASE, TAP_R, TELEGRAPH_S, TRAIL, WAKE_FRIENDS, type BossKind, type BossMove, type CritterKind,
 } from './config';
-import type { Course } from './floors';
+import { floorTier, type Course, type FloorTier } from './floors';
 import { BASH_STUN_S, HEAL_SHARE, HEROES, NOVA_SLOW, type HeroId, type SkillKind } from './heroes';
 import { rollLoot, type Item } from './loot';
 import { slotOf } from './maths';
@@ -301,10 +301,11 @@ export function decodeInputs(text: string): Array<[number, number]> | null {
 export function newRun(course: Course, loadout: Loadout, opts: RunOptions): RunState {
   const stats = statsOf(loadout);
   const hero = HEROES[loadout.hero] ?? HEROES.knight;
-  const n = course.def.n;
-  const critters: CritterState[] = course.critters.map((c, id) => makeCritter(id, c.kind, c.tx, c.ty, c.room, n, !!c.sleepy, false));
+  const tier = floorTier(course.def);
+  const critters: CritterState[] = course.critters.map((c, id) => makeCritter(id, c.kind, c.tx, c.ty, c.room, tier, !!c.sleepy, false));
   const rooms = course.map.rooms.length;
   const b = course.boss;
+  const bossHp = b ? Math.round(BOSSES[b.kind].hp * tier.bossHp) : 0;
   return {
     step: 0, seed: opts.seed, hero: hero.id, x: course.start.tx, y: course.start.ty, hp: stats.maxHp, maxHp: stats.maxHp, power: stats.power,
     speed: stats.speed, luck: stats.luck, lanternR: stats.lanternR, range: hero.range, facing: 1,
@@ -313,7 +314,7 @@ export function newRun(course: Course, loadout: Loadout, opts: RunOptions): RunS
     doorsOpen: course.doors.map(() => false), doorTries: course.doors.map(() => 0), chestsOpen: course.chests.map(() => false),
     chestRight: course.chests.map(() => null), revealed: Array.from({ length: rooms }, (_, i) => i === 0),
     boss: b ? {
-      kind: b.kind, x: b.tx, y: b.ty, hp: BOSSES[b.kind].hp, maxHp: BOSSES[b.kind].hp, phase: 0, phases: BOSSES[b.kind].phases, move: 'idle', moveIx: 0,
+      kind: b.kind, x: b.tx, y: b.ty, hp: bossHp, maxHp: bossHp, phase: 0, phases: BOSSES[b.kind].phases, move: 'idle', moveIx: 0,
       nextAt: 0, stunUntil: 0, awake: false, alive: true, hidden: false, summons: 0, tele: [], facing: -1, hurtAt: -99,
     } : null,
     stairsShown: !b, potions: Math.max(0, Math.min(POTION_CAP, Math.floor(loadout.potions || 0))), potionsUsed: 0, gems: 0, popped: 0,
@@ -322,12 +323,14 @@ export function newRun(course: Course, loadout: Loadout, opts: RunOptions): RunS
   };
 }
 
-function makeCritter(id: number, kind: CritterKind, x: number, y: number, room: number, floorN: number, sleepy: boolean, summoned: boolean): CritterState {
+/** A critter on a floor of this tier (floors.ts floorTier: deeper floors multiply health, damage and gems; floors 1 to 12 by 1). */
+function makeCritter(id: number, kind: CritterKind, x: number, y: number, room: number, tier: FloorTier, sleepy: boolean, summoned: boolean): CritterState {
   const def = CRITTERS[kind];
-  const hp = Math.round(def.hp * (1 + FLOOR_HP_GROWTH * (floorN - 1)));
+  const floorN = tier.growthN;
+  const hp = Math.round(def.hp * (1 + FLOOR_HP_GROWTH * (floorN - 1)) * tier.hp);
   return {
     id, kind, x, y, hp, maxHp: hp, awake: summoned, alive: true, stunUntil: 0, slowUntil: 0, facing: 1, room, sleepy, summoned,
-    damage: def.damage * (1 + FLOOR_DAMAGE_GROWTH * (floorN - 1)), gems: Math.round(def.gems * (1 + FLOOR_GEM_GROWTH * (floorN - 1))),
+    damage: def.damage * (1 + FLOOR_DAMAGE_GROWTH * (floorN - 1)) * tier.damage, gems: Math.round(def.gems * (1 + FLOOR_GEM_GROWTH * (floorN - 1)) * tier.gems),
     readyAt: 0, windupAt: 0, act: 0, actAt: 0, ax: x, ay: y, hopAt: 0, hvx: 0, hvy: 0, downUntil: 0, revived: false, trailAt: 0, hurtAt: -99,
     path: [], repathAt: 0,
   };
@@ -831,14 +834,14 @@ function hurtBoss(c: Ctx, amount: number): void {
 }
 
 function bossDown(c: Ctx): void {
-  const { s } = c;
+  const { course, s } = c;
   const b = s.boss!;
   b.hp = 0;
   b.alive = false;
   b.tele = [];
   b.move = 'idle';
   if (s.target === BOSS_TARGET) s.target = null;
-  const gems = Math.round(BOSSES[b.kind].gems * (1 + s.luck / 100));
+  const gems = Math.round(BOSSES[b.kind].gems * floorTier(course.def).gems * (1 + s.luck / 100));
   s.gems += gems;
   s.stairsShown = true;
   c.emit({ kind: 'boss-down', x: b.x, y: b.y, text: BOSSES[b.kind].name });
@@ -882,7 +885,7 @@ export function resolveQuestion(course: Course, s: RunState, right: boolean): Ru
   if (p.kind === 'chest') {
     s.chestRight[p.index] = right;
     if (right) {
-      const item = rollLoot(s.seed, p.index, course.def.n, !!course.boss && p.index === course.chests.length - 1);
+      const item = rollLoot(s.seed, p.index, floorTier(course.def).lootN, !!course.boss && p.index === course.chests.length - 1);
       s.loot.push(item);
       c.emit({ kind: 'loot', x: p.x, y: p.y, id: p.index, text: item.name });
     } else {
@@ -1125,7 +1128,7 @@ function bossAct(c: Ctx): void {
         const v = SHARD.speed * course.speedScale;
         // Four shards (straight, then slanted, by turns), all eight in the last phase.
         const dirs = b.phase >= 2 ? DIR8 : DIR8.filter((_, i) => i % 2 === b.moveIx % 2);
-        for (const [dx, dy] of dirs) s.shots.push({ kind: 'shard', x: b.x, y: b.y, vx: dx * v, vy: dy * v, until: t + S(SHARD.life / course.speedScale), damage: SHARD.damage });
+        for (const [dx, dy] of dirs) s.shots.push({ kind: 'shard', x: b.x, y: b.y, vx: dx * v, vy: dy * v, until: t + S(SHARD.life / course.speedScale), damage: SHARD.damage * floorTier(course.def).bossDamage });
         c.emit({ kind: 'shot', x: b.x, y: b.y, id: BOSS_TARGET, text: 'shards' });
       } else if (dist(r.x, r.y, s.x, s.y) <= r.r + 0.2) hurtHero(c, r.damage, r.x, r.y, r.kind);
     }
@@ -1154,7 +1157,7 @@ function bossAct(c: Ctx): void {
   const tele = S(TELEGRAPH_S / course.speedScale);
   const gap = S(def.gap[Math.min(b.phase, def.gap.length - 1)]);
   const ring = (kind: BossMove, x: number, y: number, at: number) =>
-    b.tele.push({ kind, x, y, r: def.radius[kind] ?? 1, from: t, at, damage: def.damage[kind] ?? 0 });
+    b.tele.push({ kind, x, y, r: def.radius[kind] ?? 1, from: t, at, damage: (def.damage[kind] ?? 0) * floorTier(course.def).bossDamage });
   const inRoom = (x: number, y: number) => ({
     x: Math.max(room.x + 0.5, Math.min(room.x + room.w - 1.5, x)), y: Math.max(room.y + 0.5, Math.min(room.y + room.h - 1.5, y)),
   });
@@ -1181,7 +1184,7 @@ function bossAct(c: Ctx): void {
     for (const [dx, dy] of [DIR8[0], DIR8[4]]) {
       const spot = nearestWalkable(course, s, Math.round(b.x + dx * 1.5), Math.round(b.y + dy * 1.5));
       if (!spot) continue;
-      const k = makeCritter(s.nextId++, 'slime', spot.tx, spot.ty, course.map.rooms.length - 1, course.def.n, false, true);
+      const k = makeCritter(s.nextId++, 'slime', spot.tx, spot.ty, course.map.rooms.length - 1, floorTier(course.def), false, true);
       k.readyAt = t + S(1);
       s.critters.push(k);
       s.poppable++;

@@ -14,7 +14,7 @@
  *   BossKind, BossMove, BossDef, BOSSES, TELEGRAPH_S, BOSS_DAZE_S, BOSS_WRONG_DAZE_S
  *   FIRST_RUN_FLOOR, QUIET_S, GENTLE_DAMAGE, GENTLE_SPEED, SILVER_RATE, GOLD_RATE, GOLD_HEALTH
  *   POINTS, POINT_RUNS_A_DAY, RUNS_A_DAY, GEMS_A_DAY, REPLAY_SHARE, CHEST_CONSOLATION, DOOR_TRIES, POTION_HEAL, POTION_CAP,
- *   BAG_SIZE, BOSS_STUN_HIT, DIR8
+ *   BAG_SIZE, BOSS_STUN_HIT, DIR8, DEEP
  */
 
 /** The run always moves forward this many steps a second. */
@@ -87,6 +87,14 @@ export const CRITTERS: Record<CritterKind, CritterDef> = {
 export const FLOOR_HP_GROWTH = 0.09;
 export const FLOOR_DAMAGE_GROWTH = 0.08;
 export const FLOOR_GEM_GROWTH = 0.15;
+/**
+ * Deeper floors (13 to 24, floors.ts DEEPER): floor k's course one tier harder. Critters have `hp` times the health and hit
+ * `damage` times as hard as on floor k, drop `gems` times the gems, and each kind comes `more` more of them (rounded up); the
+ * bosses have `bossHp` times the health and hit `bossDamage` times as hard and drop `gems` times the gems. Chests roll loot as if
+ * `lootFloors` floors further down (one cave). Floors 1 to 12 never read these.
+ */
+export const DEEP = { hp: 1.6, damage: 1.4, gems: 1.5, more: 0.25, bossHp: 1.5, bossDamage: 1.3, lootFloors: 4 } as const;
+
 /** A critter that wakes wakes the others in its room within this many tiles. */
 export const WAKE_FRIENDS = 4.5;
 

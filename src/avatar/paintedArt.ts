@@ -127,6 +127,7 @@ export const TROPHY_ART: Record<string, string> = {
   // Deepglow (docs/deepglow-trophies-art/config.json).
   'deepglow-trophy': 'deepglow-trophy',
   'golden-lantern': 'golden-lantern',
+  'deep-delver': 'deep-delver',
   // Cinderwatch (docs/cinderwatch-art/config.json).
   'cinderwatch-keeper': 'cinderwatch-keeper',
   'golden-beacon': 'golden-beacon',

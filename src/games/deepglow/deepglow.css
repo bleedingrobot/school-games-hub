@@ -370,3 +370,12 @@
 }
 .dg-root [tabindex='-1']:focus { outline: none; }
 .dg-tapplay .dg-hand { margin-right: 2px; }
+
+/* Deeper floors (stage 4): the same three caves, darker, under the first row. */
+.dg-deeper { margin-top: 16px; padding: 10px 12px 12px; border-radius: 22px; background: rgba(4, 6, 20, 0.55); border: 2px solid rgba(190, 150, 255, 0.55); }
+.dg-deeper__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.dg-deeper__title { margin: 0; font-size: 1.4rem; font-family: var(--h-display, 'Trebuchet MS', Verdana, sans-serif); color: #d9c4ff; }
+.dg-deeper__line { margin: 0; flex: 1 1 240px; color: var(--dg-soft); font-size: 0.9rem; }
+.dg-cave--deep { background: rgba(6, 8, 24, 0.85); border-color: rgba(190, 150, 255, 0.6); }
+.dg-cave--deep .dg-cave__rock { filter: brightness(0.6) saturate(0.85) hue-rotate(-12deg); }
+.dg-cave--deep[data-locked] .dg-cave__rock { filter: brightness(0.42) saturate(0.35); }
