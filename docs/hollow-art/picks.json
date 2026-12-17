@@ -1,3 +1,7 @@
 {
-  "home-hollow": 1
+  "home-hollow": 1,
+  "tile-grass": 1,
+  "tile-path": 1,
+  "tile-soil": 1,
+  "horizon": 1
 }
