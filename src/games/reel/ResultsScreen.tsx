@@ -19,6 +19,14 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 
 const WHY: Record<Exclude<TripResult['outcome'], 'caught'>, string> = { missed: 'stole the bait', snapped: 'snapped the line', escaped: 'got away' };
 
+/** "2 got away, 1 stole the bait": each reason once, with how many (not the same words over and over). */
+const whyLost = (outcomes: (keyof typeof WHY)[]): string => {
+  const n = new Map<keyof typeof WHY, number>();
+  for (const o of outcomes) n.set(o, (n.get(o) ?? 0) + 1);
+  const parts = [...n].map(([o, k]) => (n.size === 1 && k === outcomes.length ? WHY[o] : `${k} ${WHY[o]}`));
+  return parts.join(', ');
+};
+
 export function ResultsScreen({ reply, onAgain, onDock, onShed, talk }: {
   reply: FinishReply | null;
   onAgain: () => void;
@@ -108,7 +116,7 @@ export function ResultsScreen({ reply, onAgain, onDock, onShed, talk }: {
       <div className="rb-stand__foot">
         {lost.length > 0 && (
           <p className="rb-lost">
-            {lost.length === 1 ? '1 cast' : `${lost.length} casts`} didn’t make it into the bin: {lost.map((r) => WHY[r.outcome as keyof typeof WHY]).join(', ')}.
+            {lost.length === 1 ? '1 cast' : `${lost.length} casts`} didn’t make it into the bin: {whyLost(lost.map((r) => r.outcome as keyof typeof WHY))}.
           </p>
         )}
         <p className="rb-found">

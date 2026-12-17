@@ -38,6 +38,8 @@ export function TackleShed({ progress, backend, firstTime, onProgress, onBack, o
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const gear = progress.gear;
+  /** The level just bought (from the server's reply), so the message names the new step, not the next one. */
+  const boughtLevel = useRef<number | null>(null);
   useEffect(() => {
     if (!tipSeen('shed')) {
       markTip(['shed']);
@@ -155,14 +157,17 @@ export function TackleShed({ progress, backend, firstTime, onProgress, onBack, o
             } catch (e) {
               fail(e);
             }
-            if (r?.progress) onProgress(r.progress);
+            if (r?.progress) {
+              onProgress(r.progress);
+              if (r.correct) boughtLevel.current = r.progress.gear[asked.item];
+            }
             const answer = r?.answer ?? NaN;
             return { correct: r?.correct === true, fact: factText(asked.q.parts, answer), boxBefore: 0, boxAfter: 0, answer, ...(r?.correct ? { reward: 'Bought!' } : {}) };
           }}
           onDone={(res) => {
             const item = asked.item;
             setAsked(null);
-            if (res.correct) setMessage({ text: `You got the ${stepWord(item, (gear[item] | 0) + 1)}!`, tone: 'good' });
+            if (res.correct) setMessage({ text: `You got the ${stepWord(item, boughtLevel.current ?? (gear[item] | 0))}!`, tone: 'good' });
             else setMessage((m) => m ?? { text: `Not quite. ${res.fact ? `${res.fact}. ` : ''}Want to try again?`, tone: 'bad', retry: item });
           }}
         />

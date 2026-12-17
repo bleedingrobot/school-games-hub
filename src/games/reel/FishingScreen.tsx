@@ -724,7 +724,7 @@ export function FishingScreen({ backend, start, log, guide = false, talk = () =>
         {start.gentle && <span className="rb-chip" title="Gentle mode" aria-label="Gentle mode">🪶</span>}
       </div>
       <div className="rb-hud rb-hud--right" data-rbui>
-        {guiding && <button type="button" className="rb-btn rb-btn--small rb-btn--ghost" onClick={skipGuide}>Skip guide</button>}
+        {guiding && !bubble && <button type="button" className="rb-btn rb-btn--small rb-btn--ghost" onClick={skipGuide}>Skip guide</button>}
         <button type="button" className="rb-btn rb-btn--small" onClick={openMenu} aria-label="Pause"><span aria-hidden="true">⏸</span> Pause</button>
       </div>
 

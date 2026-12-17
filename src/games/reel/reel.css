@@ -317,6 +317,8 @@
   .rb-dockbar { padding-left: 8px; padding-right: 8px; }
   .rb-go { width: 100%; font-size: 1.05rem; }
   .rb-hud--left { max-width: calc(100% - 128px); }
+  /* The top bar is full on a phone: Gus's bubble has its own Skip guide. */
+  .rb-hud--right .rb-btn--ghost { display: none; }
   .rb-stand .rb-top { padding-top: 116px; }
 }
 
