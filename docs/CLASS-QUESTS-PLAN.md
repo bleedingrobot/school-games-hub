@@ -236,7 +236,7 @@ a normal day's play; weekly totals are about two to four days' worth, so a misse
 
 ## Boost Ball (17 Dec 2026 NZ)
 
-In the game's own migration (20261218041318_boostball.sql). Any finished match counts (8 matches a day); a quit match doesn't.
+In the game's own migration (20261218042102_boostball.sql). Any finished match counts (8 matches a day); a quit match doesn't.
 
 | Game | Quest | Kind | To finish | Counted by |
 |---|---|---|---|---|

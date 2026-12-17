@@ -1,0 +1,381 @@
+/**
+ * Harvest Hollow's rules (docs/HOLLOW-PLAN.md): pure functions the server decides with and the browser predicts with.
+ * Times are server time in ms. Growing is counted in seconds of full speed: rain gives full speed, no rain gives
+ * SLOW_SPEED for at most SLOW_CAP after the rain stopped.
+ */
+import { seededRandom } from '../maths/serverQuestions';
+import {
+  BUILDINGS, CROPS, ITEM_IDS, MAX_ACTIONS, MAX_LEVEL, MAX_PLOTS, ORDER_BONUS, ORDER_SLOTS, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT,
+  SKIP_WAIT, SLOW_CAP, SLOW_SPEED, START_PLOTS, TIP_BASE, TOWNSFOLK, itemSell, itemXp, levelXp, plotCost, type Recipe,
+} from './config';
+
+export interface Plot {
+  /** The crop growing, or null for bare soil. */
+  crop: string | null;
+  /** Seconds of full-speed growing done (ripe at the crop's `grow`). */
+  grown: number;
+}
+
+export interface Job {
+  recipe: string;
+  grown: number;
+}
+
+export interface Order {
+  /** Which order this is (the farm's count when it was made). */
+  n: number;
+  who: string;
+  items: Record<string, number>;
+  coins: number;
+  xp: number;
+}
+
+export interface Farm {
+  coins: number;
+  /** XP into this level. */
+  xp: number;
+  level: number;
+  plots: Plot[];
+  barn: Record<string, number>;
+  /** Buildings owned, each with its jobs (up to its slots). */
+  buildings: Record<string, Job[]>;
+  /** The orders board: an order, or null while a skipped slot waits (until `orderWait[i]`). */
+  orders: (Order | null)[];
+  orderWait: number[];
+  /** Orders made so far (the next one's number). */
+  made: number;
+  /** The orders' secret (each order comes from it and its number). */
+  seed: string;
+  /** Rain lasts until this time. */
+  rainUntil: number;
+  /** Worked out up to this time. */
+  at: number;
+  /** All-time counts (achievements and the teacher's columns). */
+  harvested: number;
+  ordersDone: number;
+  /** Highest level reached (levels only go up; kept for points). */
+  best: number;
+}
+
+export type Action =
+  | { t: 'plant'; plot: number; crop: string }
+  | { t: 'harvest'; plot: number }
+  | { t: 'sell'; item: string; n: number }
+  | { t: 'fill'; slot: number }
+  | { t: 'skip'; slot: number }
+  | { t: 'plot' }
+  | { t: 'build'; id: string }
+  | { t: 'make'; b: string; recipe: string }
+  | { t: 'collect'; b: string };
+
+export const cropOf = (id: string | null) => CROPS.find((c) => c.id === id);
+export const buildingOf = (id: string) => BUILDINGS.find((b) => b.id === id);
+export const recipeOf = (b: string, id: string): Recipe | undefined => buildingOf(b)?.recipes.find((r) => r.id === id);
+
+export const isRipe = (p: Plot): boolean => {
+  const c = cropOf(p.crop);
+  return !!c && p.grown >= c.grow;
+};
+
+/** Seconds of full-speed growing between `from` and `to` (ms). */
+export function growthBetween(from: number, to: number, rainUntil: number): number {
+  if (to <= from) return 0;
+  const full = Math.max(0, Math.min(to, rainUntil) - from);
+  const slowStart = Math.max(from, rainUntil);
+  const slowEnd = Math.min(to, rainUntil + SLOW_CAP * 1000);
+  const slow = Math.max(0, slowEnd - slowStart) * SLOW_SPEED;
+  return (full + slow) / 1000;
+}
+
+/** Seconds of rain left at `now`. */
+export const rainLeft = (farm: Farm, now: number): number => Math.max(0, (farm.rainUntil - now) / 1000);
+
+/** The farm worked out to `now`: crops and jobs grown, waiting order slots refilled. */
+export function advance(farm: Farm, now: number): Farm {
+  if (now <= farm.at) return farm;
+  const g = growthBetween(farm.at, now, farm.rainUntil);
+  const plots = farm.plots.map((p) => {
+    const c = cropOf(p.crop);
+    return c && p.grown < c.grow ? { ...p, grown: Math.min(c.grow, p.grown + g) } : p;
+  });
+  const buildings: Record<string, Job[]> = {};
+  for (const [b, jobs] of Object.entries(farm.buildings)) {
+    buildings[b] = jobs.map((j) => {
+      const r = recipeOf(b, j.recipe);
+      return r && j.grown < r.time ? { ...j, grown: Math.min(r.time, j.grown + g) } : j;
+    });
+  }
+  let next: Farm = { ...farm, plots, buildings, at: now };
+  next = refill(next, now);
+  return next;
+}
+
+/** Items an order may ask for at this farm (crops unlocked; things its buildings can make). */
+export function orderPool(farm: Farm): string[] {
+  const crops = CROPS.filter((c) => c.level <= farm.level).map((c) => c.id);
+  const made = BUILDINGS.filter((b) => farm.buildings[b.id]).flatMap((b) => b.recipes.filter((r) => r.level <= farm.level).map((r) => r.makes));
+  return [...crops, ...new Set(made)];
+}
+
+/** Order number `n` for this farm (the same farm and number always give the same order). */
+export function makeOrder(farm: Farm, n: number): Order {
+  const rnd = seededRandom(`${farm.seed}:${n}`);
+  const pool = orderPool(farm);
+  const kinds = Math.min(pool.length, 1 + Math.floor(rnd() * Math.min(3, 1 + Math.floor(farm.level / 3))));
+  const items: Record<string, number> = {};
+  const left = [...pool];
+  // Newer things turn up a little more often, so orders keep up with the farm.
+  for (let i = 0; i < kinds && left.length; i++) {
+    const k = Math.min(left.length - 1, Math.floor(Math.pow(rnd(), 0.7) * left.length));
+    const id = left.splice(left.length - 1 - k, 1)[0];
+    const product = PRODUCTS.some((p) => p.id === id);
+    items[id] = product ? 1 + Math.floor(rnd() * 2) : 2 + Math.floor(rnd() * (3 + Math.floor(farm.level / 3)));
+  }
+  const value = Object.entries(items).reduce((s, [id, q]) => s + itemSell(id) * q, 0);
+  const xp = Object.entries(items).reduce((s, [id, q]) => s + itemXp(id) * q, 0);
+  return {
+    n,
+    who: TOWNSFOLK[Math.floor(rnd() * TOWNSFOLK.length)].id,
+    items,
+    coins: Math.round(value * ORDER_BONUS) + 5,
+    xp: xp + 2 + farm.level,
+  };
+}
+
+function refill(farm: Farm, now: number): Farm {
+  if (!farm.orders.some((o, i) => !o && (farm.orderWait[i] ?? 0) <= now)) return farm;
+  let made = farm.made;
+  const orders = farm.orders.map((o, i) => {
+    if (o || (farm.orderWait[i] ?? 0) > now) return o;
+    return makeOrder(farm, made++);
+  });
+  return { ...farm, orders, made };
+}
+
+/** A brand-new farm. */
+export function newFarm(at: number, seed: string): Farm {
+  const base: Farm = {
+    coins: 20,
+    xp: 0,
+    level: 1,
+    plots: Array.from({ length: START_PLOTS }, (_, i) => ({ crop: i < 2 ? 'wheat' : null, grown: i < 2 ? 30 : 0 })),
+    barn: {},
+    buildings: {},
+    orders: Array.from({ length: ORDER_SLOTS }, () => null),
+    orderWait: Array.from({ length: ORDER_SLOTS }, () => 0),
+    made: 0,
+    seed,
+    rainUntil: at,
+    at,
+    harvested: 0,
+    ordersDone: 0,
+    best: 1,
+  };
+  return refill(base, at);
+}
+
+function addXp(farm: Farm, xp: number): Farm {
+  let { level, xp: have } = farm;
+  have += xp;
+  while (level < MAX_LEVEL && have >= levelXp(level)) {
+    have -= levelXp(level);
+    level++;
+  }
+  if (level >= MAX_LEVEL) have = Math.min(have, levelXp(MAX_LEVEL));
+  return { ...farm, level, xp: have, best: Math.max(farm.best, level) };
+}
+
+const take = (barn: Record<string, number>, needs: Readonly<Record<string, number>>): Record<string, number> | null => {
+  const out = { ...barn };
+  for (const [id, n] of Object.entries(needs)) {
+    if ((out[id] ?? 0) < n) return null;
+    out[id] -= n;
+    if (!out[id]) delete out[id];
+  }
+  return out;
+};
+
+/** One action at the farm's own time (call `advance` first). Null if it can't be done. */
+export function act(farm: Farm, a: Action): Farm | null {
+  switch (a.t) {
+    case 'plant': {
+      const p = farm.plots[a.plot];
+      const c = cropOf(a.crop);
+      if (!p || p.crop || !c || c.level > farm.level || farm.coins < c.seed) return null;
+      const plots = farm.plots.slice();
+      plots[a.plot] = { crop: c.id, grown: 0 };
+      return { ...farm, plots, coins: farm.coins - c.seed };
+    }
+    case 'harvest': {
+      const p = farm.plots[a.plot];
+      const c = p && cropOf(p.crop);
+      if (!p || !c || !isRipe(p)) return null;
+      const plots = farm.plots.slice();
+      plots[a.plot] = { crop: null, grown: 0 };
+      const barn = { ...farm.barn, [c.id]: (farm.barn[c.id] ?? 0) + c.yield };
+      return addXp({ ...farm, plots, barn, harvested: farm.harvested + c.yield }, c.xp * c.yield);
+    }
+    case 'sell': {
+      const have = farm.barn[a.item] ?? 0;
+      if (!Number.isInteger(a.n) || a.n < 1 || a.n > have) return null;
+      const barn = { ...farm.barn, [a.item]: have - a.n };
+      if (!barn[a.item]) delete barn[a.item];
+      return { ...farm, barn, coins: farm.coins + itemSell(a.item) * a.n };
+    }
+    case 'fill': {
+      const o = farm.orders[a.slot];
+      if (!o) return null;
+      const barn = take(farm.barn, o.items);
+      if (!barn) return null;
+      const orders = farm.orders.slice();
+      orders[a.slot] = null;
+      const orderWait = farm.orderWait.slice();
+      orderWait[a.slot] = 0;
+      const filled = addXp({ ...farm, barn, orders, orderWait, coins: farm.coins + o.coins, ordersDone: farm.ordersDone + 1 }, o.xp);
+      return refill(filled, farm.at);
+    }
+    case 'skip': {
+      if (!farm.orders[a.slot]) return null;
+      const orders = farm.orders.slice();
+      orders[a.slot] = null;
+      const orderWait = farm.orderWait.slice();
+      orderWait[a.slot] = farm.at + SKIP_WAIT * 1000;
+      return { ...farm, orders, orderWait };
+    }
+    case 'plot': {
+      if (farm.plots.length >= MAX_PLOTS) return null;
+      const cost = plotCost(farm.plots.length);
+      if (farm.coins < cost) return null;
+      return { ...farm, coins: farm.coins - cost, plots: [...farm.plots, { crop: null, grown: 0 }] };
+    }
+    case 'build': {
+      const b = buildingOf(a.id);
+      if (!b || farm.buildings[b.id] || b.level > farm.level || farm.coins < b.cost) return null;
+      return { ...farm, coins: farm.coins - b.cost, buildings: { ...farm.buildings, [b.id]: [] } };
+    }
+    case 'make': {
+      const b = buildingOf(a.b);
+      const r = recipeOf(a.b, a.recipe);
+      const jobs = farm.buildings[a.b];
+      if (!b || !r || !jobs || r.level > farm.level || jobs.length >= b.slots) return null;
+      const barn = take(farm.barn, r.needs);
+      if (!barn) return null;
+      return { ...farm, barn, buildings: { ...farm.buildings, [a.b]: [...jobs, { recipe: r.id, grown: 0 }] } };
+    }
+    case 'collect': {
+      const jobs = farm.buildings[a.b];
+      if (!jobs) return null;
+      const done = jobs.filter((j) => j.grown >= (recipeOf(a.b, j.recipe)?.time ?? Infinity));
+      if (!done.length) return null;
+      const barn = { ...farm.barn };
+      let xp = 0;
+      for (const j of done) {
+        const r = recipeOf(a.b, j.recipe) as Recipe;
+        barn[r.makes] = (barn[r.makes] ?? 0) + 1;
+        xp += itemXp(r.makes);
+      }
+      return addXp({ ...farm, barn, buildings: { ...farm.buildings, [a.b]: jobs.filter((j) => !done.includes(j)) } }, xp);
+    }
+  }
+}
+
+/** Actions in order, each skipped if it can't be done. `done` counts the ones that were. */
+export function applyActions(farm: Farm, actions: readonly Action[]): { farm: Farm; done: number } {
+  let f = farm;
+  let done = 0;
+  for (const a of actions) {
+    const next = act(f, a);
+    if (next) {
+      f = next;
+      done++;
+    }
+  }
+  return { farm: f, done };
+}
+
+/** A right answer: rain (up to RAIN_MAX stored) and a coin tip. */
+export function rightAnswer(farm: Farm, now: number): Farm {
+  const rainUntil = Math.min(Math.max(farm.rainUntil, now) + RAIN_PER_RIGHT * 1000, now + RAIN_MAX * 1000);
+  return { ...farm, rainUntil, coins: farm.coins + tipOf(farm) };
+}
+
+export const tipOf = (farm: Farm): number => TIP_BASE + farm.level;
+
+/** Reads actions sent by the browser safely. Null if they can't be read. */
+export function parseActions(raw: unknown): Action[] | null {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_ACTIONS) return null;
+  const out: Action[] = [];
+  const int = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1000;
+  const str = (v: unknown) => typeof v === 'string' && v.length < 30;
+  for (const r of raw) {
+    const a = r as Record<string, unknown>;
+    if (!a || typeof a !== 'object') return null;
+    if (a.t === 'plant' && int(a.plot) && str(a.crop)) out.push({ t: 'plant', plot: a.plot as number, crop: a.crop as string });
+    else if (a.t === 'harvest' && int(a.plot)) out.push({ t: 'harvest', plot: a.plot as number });
+    else if (a.t === 'sell' && str(a.item) && ITEM_IDS.includes(a.item as string) && Number.isInteger(a.n) && (a.n as number) > 0 && (a.n as number) <= 100_000) out.push({ t: 'sell', item: a.item as string, n: a.n as number });
+    else if ((a.t === 'fill' || a.t === 'skip') && int(a.slot)) out.push({ t: a.t, slot: a.slot as number });
+    else if (a.t === 'plot') out.push({ t: 'plot' });
+    else if (a.t === 'build' && str(a.id)) out.push({ t: 'build', id: a.id as string });
+    else if (a.t === 'make' && str(a.b) && str(a.recipe)) out.push({ t: 'make', b: a.b as string, recipe: a.recipe as string });
+    else if (a.t === 'collect' && str(a.b)) out.push({ t: 'collect', b: a.b as string });
+    else return null;
+  }
+  return out;
+}
+
+const num = (v: unknown, d: number, min = 0, max = Number.MAX_SAFE_INTEGER) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : d;
+
+/** Reads a saved farm safely (the database keeps it as jsonb). A missing or broken one starts fresh. */
+export function parseFarm(raw: unknown, at: number, seed: string): Farm {
+  const r = raw as Record<string, unknown> | null;
+  if (!r || typeof r !== 'object' || !Array.isArray(r.plots)) return newFarm(at, seed);
+  const plots = (r.plots as unknown[]).slice(0, MAX_PLOTS).map((p) => {
+    const q = p as { crop?: unknown; grown?: unknown } | null;
+    const c = q && typeof q.crop === 'string' ? cropOf(q.crop) : undefined;
+    return c ? { crop: c.id, grown: num(q?.grown, 0, 0, c.grow) } : { crop: null, grown: 0 };
+  });
+  while (plots.length < START_PLOTS) plots.push({ crop: null, grown: 0 });
+  const barn: Record<string, number> = {};
+  for (const [k, v] of Object.entries((r.barn as object) ?? {})) if (ITEM_IDS.includes(k) && Number.isInteger(v) && (v as number) > 0) barn[k] = v as number;
+  const buildings: Record<string, Job[]> = {};
+  for (const b of BUILDINGS) {
+    const jobs = (r.buildings as Record<string, unknown> | undefined)?.[b.id];
+    if (!Array.isArray(jobs)) continue;
+    buildings[b.id] = jobs
+      .map((j) => j as { recipe?: unknown; grown?: unknown })
+      .filter((j) => typeof j?.recipe === 'string' && !!recipeOf(b.id, j.recipe as string))
+      .map((j) => ({ recipe: j.recipe as string, grown: num(j.grown, 0, 0, recipeOf(b.id, j.recipe as string)?.time) }))
+      .slice(0, b.slots);
+  }
+  const orders = Array.from({ length: ORDER_SLOTS }, (_, i) => {
+    const o = (r.orders as unknown[] | undefined)?.[i] as Order | null | undefined;
+    if (!o || typeof o !== 'object' || typeof o.items !== 'object' || !o.items) return null;
+    const items: Record<string, number> = {};
+    for (const [k, v] of Object.entries(o.items)) if (ITEM_IDS.includes(k) && Number.isInteger(v) && v > 0) items[k] = v;
+    if (!Object.keys(items).length) return null;
+    return { n: num(o.n, 0), who: typeof o.who === 'string' ? o.who : TOWNSFOLK[0].id, items, coins: num(o.coins, 0, 0, 1e9), xp: num(o.xp, 0, 0, 1e6) };
+  });
+  const waits = Array.isArray(r.orderWait) ? (r.orderWait as unknown[]) : [];
+  return {
+    coins: num(r.coins, 0, 0, 1e12),
+    xp: num(r.xp, 0),
+    level: Math.round(num(r.level, 1, 1, MAX_LEVEL)),
+    plots,
+    barn,
+    buildings,
+    orders,
+    orderWait: Array.from({ length: ORDER_SLOTS }, (_, i) => num(waits[i], 0)),
+    made: Math.round(num(r.made, 0)),
+    seed: typeof r.seed === 'string' && r.seed ? r.seed : seed,
+    rainUntil: num(r.rainUntil, at),
+    at: num(r.at, at),
+    harvested: Math.round(num(r.harvested, 0)),
+    ordersDone: Math.round(num(r.ordersDone, 0)),
+    best: Math.round(num(r.best, 1, 1, MAX_LEVEL)),
+  };
+}
+
+/** The measures the database's `hollow_counts` reads (keep the two the same). */
+export const countsOf = (farm: Farm) => ({ hollow_level: farm.best, hollow_orders: farm.ordersDone, hollow_harvest: farm.harvested });
