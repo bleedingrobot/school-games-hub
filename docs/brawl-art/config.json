@@ -1,11 +1,12 @@
 {
-  "_from": "docs/game-guide/templates/art-config.json and docs/falcon-art/config.json. docs/BRAWL-ART-PLAN.md",
+  "_from": "docs/game-guide/templates/art-config.json and docs/falcon-art/config.json. docs/BRAWL-ART-PLAN.md Trophies (Bolt Brawlers Belt, Golden Gloves in bronze, silver and gold) are in docs/brawl-trophies-art/config.json.",
   "game": "brawl",
   "filename_prefix": "brawl/img",
   "style": "s",
   "styles": {
     "s": "Bright cartoon video game art for children, chunky toy robots, glossy plastic and painted metal, soft painterly shading, glowing neon pink, purple and cyan lights, clean bold shapes, rich saturated colours, friendly and fun, digital painting, no text. ",
-    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing particles and lens sparkles, mirror-bright metal, rich saturated colour, deep midnight-blue and violet background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no face, no text, no letters, no numbers. "
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing particles and lens sparkles, mirror-bright metal, rich saturated colour, deep midnight-blue and violet background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no face, no text, no letters, no numbers. ",
+    "bg": "Bright cartoon video game background art for children, an empty place with nobody in it, glossy plastic and painted metal props, soft painterly shading, glowing neon pink, purple and cyan lights, clean bold shapes, rich saturated colours, friendly and fun, digital painting, no text. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, blood, gore, injured people, weapons pointed at people, people, existing game characters, copyrighted characters, Street Fighter, Mortal Kombat",
   "inbox": "~/dragon-art-inbox/brawl-art",
@@ -25,69 +26,75 @@
     },
     {
       "name": "arena-rookie-yard",
-      "prompt": "A scrapyard arena at sunset: piles of old toy parts and tyres, a crane silhouette, a huge orange and pink sky with a big low sun, a glowing orange floor line, empty fighting ring in the middle, wide game background, no robots, no characters, no text.",
+      "prompt": "A scrapyard arena at sunset: piles of old toy parts and tyres, a crane silhouette, a huge orange and pink sky with a big low sun, a glowing orange floor line, empty fighting ring in the middle, wide game background, completely empty of robots, figures, characters, creatures and people, nobody standing anywhere, no text.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "arena",
-      "file": "rookie-yard"
+      "file": "rookie-yard",
+      "style": "bg"
     },
     {
       "name": "arena-neon-city",
-      "prompt": "A rooftop arena at night in a neon city: glowing pink, cyan and yellow signs (blank glowing shapes, no letters), tall towers with lit windows, a big moon, a glowing pink floor line, empty fighting ring in the middle, wide game background, no robots, no characters, no text.",
+      "prompt": "A rooftop arena at night in a neon city: glowing pink, cyan and yellow signs (blank glowing shapes, no letters), tall towers with lit windows, a big moon, a glowing pink floor line, empty fighting ring in the middle, wide game background, completely empty of robots, figures, characters, creatures and people, nobody standing anywhere, no text.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "arena",
-      "file": "neon-city"
+      "file": "neon-city",
+      "style": "bg"
     },
     {
       "name": "arena-sky-tower",
-      "prompt": "A bright arena high above the clouds on top of a tall tower: fluffy white clouds all around, a blue sky with a big sun, shining metal floor with glowing white lines, distant spires with pink lights, empty fighting ring in the middle, wide game background, no robots, no characters, no text.",
+      "prompt": "A bright arena high above the clouds on top of a tall tower: fluffy white clouds all around, a blue sky with a big sun, shining metal floor with glowing white lines, distant spires with pink lights, empty fighting ring in the middle, wide game background, completely empty of robots, figures, characters, creatures and people, nobody standing anywhere, no text.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "arena",
-      "file": "sky-tower"
+      "file": "sky-tower",
+      "style": "bg"
     },
     {
       "name": "back-ladder",
-      "prompt": "A tall glowing neon tower seen from below at night, three bright floors lit in orange, pink and cyan, searchlights and sparks, purple sky, wide game background with calm dark space in the middle for buttons, no robots, no characters, no text.",
+      "prompt": "A tall glowing neon tower seen from below at night, three bright floors lit in orange, pink and cyan, searchlights and sparks, purple sky, wide game background with calm dark space in the middle for buttons, completely empty of robots, figures, characters, creatures and people, nobody standing anywhere, no text.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "back",
-      "file": "ladder"
+      "file": "ladder",
+      "style": "bg"
     },
     {
       "name": "back-garage",
-      "prompt": "A cosy robot garage workshop: a workbench with spanners, bolts, springs and gears, a hanging lamp, shelves of robot parts, a glowing pink neon strip, a clean floor, wide game background with calm space in the middle, no robots, no characters, no text.",
+      "prompt": "A cosy robot garage workshop: a workbench with spanners, bolts, springs and gears, a hanging lamp, shelves of robot parts, a glowing pink neon strip, a clean floor, wide game background with calm space in the middle, completely empty of robots, figures, characters, creatures and people, nobody standing anywhere, no text.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "back",
-      "file": "garage"
+      "file": "garage",
+      "style": "bg"
     },
     {
       "name": "back-results",
-      "prompt": "A celebration stage with colourful spotlights, drifting confetti and sparkles, purple and pink light beams, a soft glowing floor, wide game background with calm space in the middle, no robots, no characters, no text.",
+      "prompt": "A celebration stage with colourful spotlights, drifting confetti and sparkles, purple and pink light beams, a soft glowing floor, wide game background with calm space in the middle, completely empty of robots, figures, characters, creatures and people, nobody standing anywhere, no text.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "back",
-      "file": "results"
+      "file": "results",
+      "style": "bg"
     },
     {
       "name": "rival-1",
@@ -223,7 +230,7 @@
     },
     {
       "name": "rival-12",
-      "prompt": "Mega Bolt: a giant dark navy toy robot champion with gold trim and a gold lightning bolt on its chest, wide powerful body, glowing gold visor, huge gold boxing gloves, a bolt-shaped antenna, heroic and friendly, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "Mega Bolt: a giant dark navy toy robot champion with smooth rounded armour, a big round metal dome head whose whole face is one wide glowing gold visor screen, no human face, no mouth, no nose, nobody inside, gold trim and a gold lightning bolt on its round chest, huge round gold boxing gloves, a bolt-shaped antenna, heroic and friendly, a soft rounded cartoon toy, not a transformer, no car parts, no horns, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
@@ -256,34 +263,6 @@
       "folder": "guide",
       "file": "sue",
       "max": 512
-    },
-    {
-      "name": "trophy-belt",
-      "prompt": "Close-up of a trophy: a championship belt with a big shiny round gold plate in the middle with a lightning bolt on it and bolts around the edge, on a stepped trophy stand with a plain smooth base, no writing, polished metal, a soft glow. The trophy stands on its own. Nothing else in the picture.",
-      "size": [
-        1024,
-        1024
-      ],
-      "kind": "icon",
-      "style": "epic",
-      "folder": "trophies",
-      "file": "bolt-brawlers-belt",
-      "max": 512,
-      "small": 160
-    },
-    {
-      "name": "trophy-golden-gloves",
-      "prompt": "Close-up of a trophy: a pair of big shiny golden boxing gloves hanging together on a round stepped trophy stand with a plain smooth base, no writing, polished gold metal, a soft glow. The trophy stands on its own. Nothing else in the picture.",
-      "size": [
-        1024,
-        1024
-      ],
-      "kind": "icon",
-      "style": "epic",
-      "folder": "trophies",
-      "file": "golden-gloves",
-      "max": 512,
-      "small": 160
     }
   ]
 }
