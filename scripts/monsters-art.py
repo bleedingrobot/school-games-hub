@@ -45,6 +45,8 @@ GROUPS = {'monster': 'monsters', 'person': 'people', 'avatar': 'looks', 'scene':
 OVERRIDES: dict[str, str] = {
     'monster-remaindeer-2': 'union',  # rembg faded the icy tip of the right antler
     'person-wee-hana': 'glow',  # rembg dropped the whole torch flame
+    'monster-floatbit-1': 'flat',  # rembg made the pale lavender body see-through (alien world)
+    'monster-orbitoad-1': 'flat',  # the same
 }
 # Pictures with a second, smaller figure beside the real one: keep only the biggest piece.
 ONE_FIGURE = {'monster-digibud-2-shiny'}  # a baby digibud stands beside it

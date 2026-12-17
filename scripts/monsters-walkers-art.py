@@ -5,6 +5,8 @@ Walking characters and map props for Maths Monsters, painted on the gaming PC's 
   python scripts/monsters-walkers-art.py people [names]   every portrait in art/painted/people -> walkers/
   python scripts/monsters-walkers-art.py props            chest, chest-open, gate -> art/painted/props/
   python scripts/monsters-walkers-art.py sheets           contact sheets in docs/monsters-art-test/
+  python scripts/monsters-walkers-art.py --from-raw DIR [names]   cut the pushed walker-<slug>.png turnaround sheets in DIR (and
+                                                          prop-<name>.png into props/, 128 square) instead of painting them
 Each character is painted once as a turnaround sheet (front, side walking right, back in one picture), so all
 its views are the same person; the sheet is cut in three and left is right mirrored. Who they are and what they
 wear comes from scripts/monsters-walkers.json (name -> [who, what]), written from the portraits.
@@ -30,6 +32,8 @@ SEED = 11
 SEEDS = {'nurse-joy': 12, 'surfer-tui': 12}  # first tries came out see-through
 # The model sometimes paints the middle figure walking left: these were checked by eye and their left and right swapped.
 FACES_LEFT = {'girl-02', 'tower-trainer-aroha', 'tower-trainer-maia', 'tower-trainer-moana'}
+# Same for the alien world sheets painted elsewhere (--from-raw), checked by eye on the contact sheet.
+FACES_LEFT_RAW = {'echo-singer-vee', 'glow-dancer-ree', 'moon-watcher-sol', 'old-orbo', 'dome-guide-splorp', 'dome-leader-eclipse', 'dome-leader-gloria', 'shadow-hunter-vex', 'space-suit'}
 TURN = ('a character turnaround sheet for a cosy top-down RPG game: the same {who} drawn three times side by side in one row, '
         'on the left a front view facing the viewer, in the middle a side view in profile walking towards the right, on the right a back view facing away from the viewer. '
         '{what}. Each figure full body from head to shoes, cute small proportions with a slightly large head, the same clothes and colours in all three, '
@@ -90,6 +94,43 @@ def walker(name):
         if d == 'right':
             save_webp(img.transpose(Image.FLIP_LEFT_RIGHT), files['left'], 40000)
     print('made', name, flush=True)
+
+def cut_sheet(sheet_path, name, flip_right=False):
+    """Cuts a pushed turnaround sheet in thirds and writes the four walker files for `name`."""
+    RAW.mkdir(parents=True, exist_ok=True)
+    sheet = Image.open(sheet_path).convert('RGB')
+    third = sheet.width // 3
+    for k, d in enumerate(('down', 'right', 'up')):
+        part = RAW / f'{name}-{d}.png'
+        sheet.crop((k * third, 0, (k + 1) * third, sheet.height)).save(part)
+        img = fit_walker(cutout(part))
+        if d == 'right' and flip_right:
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        save_webp(img, WALK / f'{name}-{d}.webp', 40000)
+        if d == 'right':
+            save_webp(img.transpose(Image.FLIP_LEFT_RIGHT), WALK / f'{name}-left.webp', 40000)
+    print('cut', name, flush=True)
+
+def from_raw(raw_dir, names):
+    raw_dir = Path(raw_dir)
+    for f in sorted(raw_dir.glob('walker-*.png')):
+        name = f.stem[len('walker-'):]
+        if names and name not in names:
+            continue
+        cut_sheet(f, name, name in FACES_LEFT or name in FACES_LEFT_RAW)
+    PROPS.mkdir(parents=True, exist_ok=True)
+    for f in sorted(raw_dir.glob('prop-*.png')):
+        name = f.stem[len('prop-'):]
+        if names and name not in names:
+            continue
+        save_webp(fit128(cutout(f)), PROPS / f'{name}.webp', 60000); print('prop', name, flush=True)
+
+def fit128(cut):
+    s = min(124 / cut.width, 124 / cut.height)
+    cut = cut.resize((max(1, round(cut.width * s)), max(1, round(cut.height * s))), Image.LANCZOS)
+    out = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
+    out.paste(cut, ((128 - cut.width) // 2, (128 - cut.height) // 2), cut)
+    return out
 
 def look_names():
     return [f'{b}-{i:02d}' for b in ('boy', 'girl') for i in range(1, 13)]
@@ -159,7 +200,9 @@ def sheets():
 
 if __name__ == '__main__':
     cmd, rest = sys.argv[1], sys.argv[2:]
-    if cmd == 'looks':
+    if cmd == '--from-raw':
+        from_raw(rest[0], rest[1:])
+    elif cmd == 'looks':
         for n in rest or look_names():
             walker(n)
     elif cmd == 'people':

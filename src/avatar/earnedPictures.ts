@@ -64,6 +64,7 @@ export const EARNED_PICTURES: Record<string, PictureArt> = {
   'isles-coral-pearl': painted('🦪', 'glowing-pearl'),
   'isles-candy-cake': painted('🎂', 'birthday-cake'),
   'mm-book': painted('📖', 'book-master'),
+  'mm-aliens': painted('🪐', 'alien-collector'),
   'gem-crown': painted('👑', 'gem-crown'),
   'trader-blackhole': painted('🕳️', 'black-hole'),
   'diamond-heart': painted('💎', 'heart-diamond'),

@@ -6,6 +6,8 @@ Runs on this computer; the painting happens in ComfyUI on James's gaming PC.
   python scripts/monsters-map-paint.py parts [name]   paint the textures and sprites the maps need (skips ones already made)
   python scripts/monsters-map-paint.py map <id>|all   build a painted map from its paint plan
   python scripts/monsters-map-paint.py map indoor     build the 13 indoor rooms (Healing Centre, tower halls and tops) from their tile maps
+  python scripts/monsters-map-paint.py planet-parts   turn the raw Planet Numora maptex-/mapspr- pictures into parts (tex-<name>.png, alien-<name>.png)
+  python scripts/monsters-map-paint.py map planet     build the 23 Planet Numora maps (11 outdoor + 12 Star Dome rooms)
   python scripts/monsters-map-paint.py sheet          a contact sheet of every part
 
 Each map's plan (scripts/monster-maps/paint-plans/<id>.json, written by `node scripts/make-monster-maps.mjs`) says
@@ -215,8 +217,77 @@ BIOMES = {
 # What each marked thing is drawn with: (parts to pick from, height in squares or None for a width, tiles tall it covers).
 ONE = {'tree': None, 'bush': None, 'snowPine': ['pine-snow'], 'snowBush': ['bush-snow'], 'boulder': ['rock-snow'], 'boulderDark': ['boulder-dark'],
        'stalagmite': ['stalagmite'], 'crystal': ['crystal'], 'autumnSmall': ['tree-autumn'], 'sign': ['sign-a', 'sign-b'], 'board': ['board'],
-       'box': ['monster-box'], 'book': ['monster-book'], 'nest-warm': ['nest-warm'], 'nest-water': ['nest-water'], 'nest-cold': ['nest-cold']}
+       'box': ['monster-box'], 'book': ['monster-book'], 'nest-warm': ['nest-warm'], 'nest-water': ['nest-water'], 'nest-cold': ['nest-cold'],
+       'nest-jelly': ['alien-nest-jelly'], 'nest-gem': ['alien-nest-gem'], 'nest-shadow': ['alien-nest-shadow']}
 TALL = {'bigTree': None, 'snowTree': ['tall-snow'], 'palm': ['nikau'], 'autumnTree': ['tree-autumn']}
+
+# ---------- Planet Numora (alien world): the same maker, new parts ----------
+# The raw pictures are painted by the alien art run (maptex-<name>.png, mapspr-<name>.png). `planet-parts` makes them into
+# docs/monsters-art/map-parts/tex-<name>.png (made seamless) and alien-<name>.png (cut out). Alien sprites carry an `alien-`
+# prefix so they never overwrite an Earth part (sign-a, stalagmite...).
+ALIEN_RAW = Path('/tmp/alien2/art-inbox/monsters-alien')
+def _pb(prefix, trees, bush, dome, rock, use=None, house='alien-pod', long=None, water=None, ground=None, path=None):
+    return {'ground': ground or f'{prefix}-ground', 'path': path or f'{prefix}-path', 'long': long or f'{prefix}-long', 'water': water or f'{prefix}-water',
+            'trees': [f'alien-{t}' for t in trees], 'bush': [f'alien-{t}' for t in bush], 'dome': f'alien-star-dome-{dome}' if dome else None,
+            'rock': rock, 'house': house, 'puzzle': ['alien-puzzle-sign'], 'sign': ['alien-sign-a', 'alien-sign-b'],
+            'use': {**{k: [f'alien-{n}' for n in v] for k, v in (use or {}).items()}}}
+BIOMES.update({
+    'crater': _pb('crater', ['stalagmite'], ['crystal-violet'], None, 'rockwall-moon', long='crater-ground', water='crater-path',
+                  use={'crystal': ['crystal-violet', 'crystal-cyan'], 'stalagmite': ['stalagmite']}),
+    'swamp': _pb('swamp', ['tree-swamp-a', 'tree-swamp-b'], ['bush-swamp', 'boulder-swamp'], 'goo', 'rockwall-moon'),
+    'canyon': _pb('canyon', ['tree-canyon-a', 'tree-canyon-b'], ['bush-canyon', 'boulder-canyon'], 'crystal', 'rockwall-crystal',
+                  use={'crystal': ['crystal-cyan', 'crystal-violet', 'crystal-pink'], 'stalagmite': ['stalagmite']}),
+    'sky': _pb('sky', ['tree-sky-a', 'tree-sky-b'], ['bush-sky', 'boulder-sky'], 'gravity', 'rockwall-moon', use={'boulderDark': ['boulder-sky']}),
+    'glow': _pb('glow', ['tree-glow-a', 'tree-glow-b'], ['bush-glow', 'boulder-glow'], 'spore', 'rockwall-dark', use={'autumnTree': ['tree-glow-b']}),
+    'plasma': _pb('plasma', ['tree-plasma-a', 'tree-plasma-b'], ['bush-plasma', 'boulder-plasma'], 'plasma', 'rockwall-crystal',
+                  use={'crystal': ['crystal-pink', 'crystal-violet']}),
+    'dark': _pb('dark', ['tree-dark-a', 'tree-dark-b'], ['bush-dark', 'boulder-dark'], 'void', 'rockwall-dark', use={'stalagmite': ['stalagmite']}),
+    # the moon crater: the dark side's parts with pale moon rock round the edge
+    'moon': _pb('dark', ['tree-dark-a', 'tree-dark-b'], ['bush-dark', 'boulder-dark'], 'void', 'rockwall-moon', use={'stalagmite': ['stalagmite']}),
+    # the Star Keeper's hall: the keeper's pale floor with a deep navy walkway
+    'keeper': _pb('dark', ['tree-dark-a'], ['boulder-dark'], 'void', 'rockwall-dark', ground='floor-keeper', path='floor-void', long='floor-keeper', water='floor-void'),
+})
+PLANET_MAPS = ['crater-landing', 'wobble-swamp', 'jelly-caves', 'crystal-canyons', 'mirror-maze', 'floating-rocks', 'glowshroom-forest', 'plasma-falls',
+               'dark-side', 'moon-crater', 'keeper-hall']
+DOMES = ['goo', 'crystal', 'gravity', 'spore', 'plasma', 'void']   # Star Dome 1..6, same order as planet.mjs
+DOME_ROOMS = [f'dome-{n}-{r}' for n in range(1, 7) for r in ('hall', 'top')]
+ROOM_THEME.update({f'dome-{n}-{r}': t for n, t in enumerate(DOMES, 1) for r in ('hall', 'top')})
+# The Earth room parts (cupboard, barrel...) are not in the repo, so a dome room borrows alien parts or draws a plain one.
+PLANET_ALIAS = {'cupboard': 'alien-stalagmite', 'barrel': 'alien-crystal-cyan',
+                **{f'{k}-{t}': f'alien-{k}-{t}' for t in DOMES for k in ('banner', 'statue')}}
+def _draw_door():
+    im = Image.new('RGBA', (512, 768), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((20, 20, 492, 768), 230, fill=(170, 190, 215, 255)); d.rounded_rectangle((60, 60, 452, 768), 200, fill=(40, 30, 90, 255))
+    for i in range(14): d.ellipse((250 - 8 + (i * 97) % 300 - 150, 100 + (i * 131) % 600, 250 + 4 + (i * 97) % 300 - 150, 112 + (i * 131) % 600), fill=(255, 240, 160, 255))
+    return im
+def _draw_window():
+    im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((30, 30, 482, 482), 200, fill=(190, 200, 225, 255)); d.rounded_rectangle((70, 70, 442, 442), 170, fill=(20, 25, 80, 255))
+    for x, y in [(160, 190), (300, 150), (340, 300), (200, 340), (250, 240)]: d.ellipse((x - 8, y - 8, x + 8, y + 8), fill=(255, 250, 200, 255))
+    return im
+def _draw_ladder_up():
+    im = Image.new('RGBA', (256, 768), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for x in (50, 190): d.rounded_rectangle((x - 14, 0, x + 14, 768), 12, fill=(150, 170, 200, 255), outline=(70, 80, 120, 255), width=4)
+    for y in range(40, 768, 90): d.rounded_rectangle((40, y - 10, 200, y + 10), 8, fill=(200, 215, 240, 255), outline=(70, 80, 120, 255), width=3)
+    return im
+def _draw_ladder_down():
+    im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((20, 20, 492, 492), 40, fill=(150, 170, 200, 255)); d.rounded_rectangle((60, 60, 452, 452), 24, fill=(15, 15, 50, 255))
+    for y in (150, 260, 370): d.rounded_rectangle((110, y - 12, 402, y + 12), 10, fill=(200, 215, 240, 255))
+    return im
+PLANET_DRAWN = {'door-in': _draw_door, 'window': _draw_window, 'ladder-up': _draw_ladder_up, 'ladder-down': _draw_ladder_down}
+
+def planet_parts():
+    """Raw alien maptex-/mapspr- pictures → PARTS: textures made seamless (tex-<name>.png), sprites cut out (alien-<name>.png). Skips ones already made."""
+    PARTS.mkdir(parents=True, exist_ok=True)
+    for f in sorted(ALIEN_RAW.glob('maptex-*.png')):
+        d = PARTS / f'tex-{f.name[len("maptex-"):]}'
+        if d.exists(): continue
+        tileable(Image.open(f)).save(d, optimize=True); print(d.name, flush=True)
+    for f in sorted(ALIEN_RAW.glob('mapspr-*.png')):
+        d = PARTS / f'alien-{f.name[len("mapspr-"):]}'
+        if d.exists(): continue
+        cutout(f, d); print(d.name, flush=True)
 
 # ---------- building a map ----------
 def smooth(t): t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
@@ -276,12 +347,14 @@ def ground(plan, b):
     area(rects(plan['things'], 'ice'), 'ice', 41, grow=0.0, blur=10, wob=0.2, rim_w=10, rim_k=0.15, shore=(200, 220, 240), foam=False)
     area(rects(plan['things'], 'water'), b['water'], 31)
     area(rects(plan['things'], 'lava'), 'lava', 51, rim_k=0.4, shore=(40, 20, 10), foam=False)
-    area(rects(plan['things'], 'rock'), 'rockwall', 61, grow=0.08, blur=8, wob=0.3, rim_w=14, rim_k=-0.25, shore=(10, 15, 25), foam=False, scale=0.6)
+    area(rects(plan['things'], 'rock'), b.get('rock', 'rockwall'), 61, grow=0.08, blur=8, wob=0.3, rim_w=14, rim_k=-0.25, shore=(10, 15, 25), foam=False, scale=0.6)
     return Image.fromarray(img.clip(0, 255).astype(np.uint8))
 
 _spr = {}
 def sprite(name):
-    if name not in _spr: _spr[name] = Image.open(PARTS / f'{name}.png').convert('RGBA')
+    if name not in _spr:
+        f = PARTS / f'{PLANET_ALIAS.get(name, name)}.png'
+        _spr[name] = Image.open(f).convert('RGBA') if f.exists() or name not in PLANET_DRAWN else PLANET_DRAWN[name]()
     return _spr[name]
 def fit(im, w=None, h=None):
     if h: w = round(im.width * h / im.height)
@@ -311,28 +384,29 @@ def paint_map(map_id):
         k, x, y = t['kind'], t['x'], t['y']
         cx = x * S + 32
         if k in ONE or k.startswith('puzzle-'):
-            names = ONE.get(k) or (b['trees'] if k == 'tree' else b['bush'] if k == 'bush' else ['sign-a', 'sign-b'])
+            names = b.get('use', {}).get(k) or ONE.get(k) or (b['trees'] if k == 'tree' else b['bush'] if k == 'bush' else b.get('puzzle') or ['sign-a', 'sign-b'])
             n = pick(names, i)
             treeish = k in ('tree', 'snowPine', 'autumnSmall', 'stalagmite')
             if treeish:
                 ht = (88 if edge(x, y) else 112) + int(rng.integers(-10, 12))
                 sp = fit(sprite(n), h=ht)
-            elif k in ('sign', 'board') or k.startswith('puzzle-'): sp = fit(sprite(n), w=58 if k != 'board' else 70)
+            elif k in ('sign', 'board') or k.startswith('puzzle-'): sp = fit(sprite(n), w=(66 if n == 'alien-puzzle-sign' else 58) if k != 'board' else 70)
             else: sp = fit(sprite(n), w=int(76 + rng.integers(0, 14)))
             if rng.random() < 0.5 and k not in ('sign', 'board', 'box', 'book'): sp = sp.transpose(Image.FLIP_LEFT_RIGHT)
             base = y * S + 60
             cut = sp.height - 40 if treeish else (sp.height - 24 if k in ('bush', 'snowBush') else None)
             items.append((base + (1000 if k in ('sign', 'board') else 0), sp, cx - sp.width // 2, base - sp.height, cut, (cx, base - 2, 30 if treeish else 24, 8)))
         elif k in TALL:
-            names = TALL[k] or b['trees']
+            names = b.get('use', {}).get(k) or TALL[k] or b['trees']
             sp = fit(sprite(pick(names, i)), h=200 + int(rng.integers(-12, 14)))
             if rng.random() < 0.5: sp = sp.transpose(Image.FLIP_LEFT_RIGHT)
             base = y * S + 62
             items.append((base, sp, cx - sp.width // 2, base - sp.height, sp.height - 48, (cx, base, 36, 10)))
-        elif k in ('house', 'tower'):
-            n = 'tower' if k == 'tower' else ('house-red' if t.get('roof') == 'red' else 'house-blue')
+        elif k in ('house', 'tower', 'dome'):
+            n = b['dome'] if k == 'dome' else b['house'] if k == 'house' and b.get('house') else 'tower' if k == 'tower' else ('house-red' if t.get('roof') == 'red' else 'house-blue')
             tw, th = t['w'], t['h']
             sp = fit(sprite(n), w=tw * S + 20)
+            if n.startswith('alien-') and sp.height > th * S + 24: sp = fit(sprite(n), h=th * S + 24)
             base = (y + th) * S + 4
             items.append((base, sp, x * S - 10, base - sp.height, int(sp.height * 0.6), None))
         elif k == 'fence':
@@ -456,7 +530,8 @@ def sheet():
 if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'parts': parts(*(sys.argv[2:3]))
+    elif cmd == 'planet-parts': planet_parts()
     elif cmd == 'map':
-        ids = {'all': OUTDOOR, 'indoor': INDOOR}.get(sys.argv[2], sys.argv[2:])
-        [paint_room(m) if m in INDOOR else paint_map(m) for m in ids]
+        ids = {'all': OUTDOOR, 'indoor': INDOOR, 'planet': PLANET_MAPS + DOME_ROOMS}.get(sys.argv[2], sys.argv[2:])
+        [paint_room(m) if m in INDOOR + DOME_ROOMS else paint_map(m) for m in ids]
     elif cmd == 'sheet': sheet()
