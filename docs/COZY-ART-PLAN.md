@@ -23,3 +23,7 @@ the plain parts were the journals (colour swatches and "? ? ?"). Now painted (do
 each, 3 repainted for cut-off edges): 21 fish, 12 birds, 8 dishes, 9 plants as cut-outs in src/games/cozy/art/, shown in
 the fish journal, bird journal and cookbook (dark shapes until found) and in new-find messages, plus a painted loading
 cover. Journals moved clear of the Hub buttons.
+
+## Painted island tiles (18 Dec 2026 NZ)
+
+10 texture tiles (grass, sand, foliage, pine, bark, wood, roof, wall, stone, soil), config docs/cozy-paint-art/config.json, one try each, foliage repainted once (visible grid). Applied by island/paint.ts by palette colour (PAINT_KINDS in world.ts).

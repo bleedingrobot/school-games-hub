@@ -1506,7 +1506,6 @@ export function installWorld(Cozy, THREE) {
     const kettle = { x: table.x - 0.12, y: table.y + 0.1 };
     batch.cylinder(PALETTE.metal, 0.1, 0.09, 0.14, [kettle.x, kettle.y, tableTop + 0.07], 10, null, { metalness: 0.5, roughness: 0.35 });
     batch.cylinder(PALETTE.metal, 0.05, 0, 0.05, [kettle.x, kettle.y, tableTop + 0.165], 10, null, { metalness: 0.5, roughness: 0.35 });
-    batch.cylinder(PALETTE.white, 0.04, 0.045, 0.07, [table.x + 0.12, table.y - 0.1, tableTop + 0.035], 10);
     batch.frame = null;
 
     // window glows + porch light
@@ -1532,6 +1531,17 @@ export function installWorld(Cozy, THREE) {
     const pathStart = toWorld(halfX + porchDepth + 0.5, 0, 0);
     places.kettle = toV(kettleWorld.x, kettleWorld.y, kettleWorld.z);
     places.cup = toV(cupWorld.x, cupWorld.y, cupWorld.z);
+    // The cup is its own mesh so it only shows once tea is made (hidden again after the last sip).
+    const cup = new THREE.Group();
+    const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.07, 10), material(PALETTE.white));
+    const cupTea = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.005, 10), new THREE.MeshStandardMaterial({ color: '#B5763A', roughness: 0.4 }));
+    cupTea.position.y = 0.033;
+    cup.add(cupBody, cupTea);
+    cup.position.copy(places.cup).add(new THREE.Vector3(0, -0.045, 0));
+    cup.visible = false;
+    world.scene.add(cup);
+    world.teaCup = cup;
+    world.teaCupTea = cupTea;
     places.teaSpot = toV(tea.x, tea.y, tea.z);
     places.teaFrom = toV(teaFrom.x, teaFrom.y, teaFrom.z);
     places.pathStart2 = { x: pathStart.x, y: pathStart.y };

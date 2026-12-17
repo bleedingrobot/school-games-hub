@@ -195,8 +195,8 @@ export function installActivities(Cozy, THREE) {
         }
         bed.tag.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -100%)`;
         const stage = bed.model.stage(now);
-        const text = stage === 'bloomed' ? `${seed.name} is ready!`
-          : stage === 'thirsty' ? (bed.model.growth(now) < 0.01 ? `${seed.name} · needs water` : `${seed.name} · thirsty, water me`)
+        const text = stage === 'bloomed' ? `${seed.name} is ready to pick!`
+          : stage === 'thirsty' ? (bed.model.growth(now) < 0.01 ? `${seed.name} · hold to water` : `${seed.name} · thirsty, hold to water`)
             : `${seed.name} · ${formatMinutes(bed.model.minutesLeft(now))} left`;
         if (text !== bed.tagText || bed.tagSeed !== seed.id) {
           bed.tagText = text;
@@ -590,6 +590,7 @@ export function installActivities(Cozy, THREE) {
       return kg;
     }
 
+    const fishTag = floatTag(game);
     const activity = {
       id: 'fishing', name: 'Fishing', key: 1,
       station: places.playerSpot, focus: places.playerSpot, from: places.fishingFrom, distance: 9, pitch: 0.42,
@@ -801,6 +802,13 @@ export function installActivities(Cozy, THREE) {
         }
         positions.needsUpdate = true;
 
+        const fishText = !active ? null : {
+          idle: '🎣 Click to cast',
+          waiting: '⏳ Wait for the big dip...',
+          bite: '❗ Bite! Click now!',
+          reeling: state.tension > 0.75 ? '✋ Let go! Too tight' : '🎣 Hold to reel in',
+        }[state.mode];
+        fishTag.place(fishText ? (state.mode === 'idle' ? places.rodTip : bobber.position) : null, fishText, 0.5);
         if (active) {
           ui.setText(els.hint, state.message);
           ui.show(els.bars, state.mode === 'reeling' || state.mode === 'asking');
@@ -826,6 +834,7 @@ export function installActivities(Cozy, THREE) {
   function createGarden(game) {
     const places = game.world.places;
     const beds = new BedSet(game, places.gardenPlots, 'garden', 0);
+    const plantTag = floatTag(game);
     const els = { title: ui.el('garden-seed'), sub: ui.el('garden-sub'), thirsty: ui.el('garden-thirsty'), bar: ui.el('garden-water') };
     let rainCheck = 0;
 
@@ -865,8 +874,12 @@ export function installActivities(Cozy, THREE) {
         beds.updateLabels(active || cam.distanceTo(beds.beds[0].visual.root.position) < 16);
         rainWatering(dt);
         if (!active) {
+          plantTag.place(null);
           return;
         }
+        const emptyBed = beds.beds.find((bed) => !bed.model.seed);
+        const seedNow = beds.currentSeed();
+        plantTag.place(emptyBed && seedNow ? emptyBed.visual.root.position : null, seedNow ? `🌱 Click to plant ${seedNow.name}` : '', 0.7);
         const hovered = beds.interact(dt, true, true);
         ui.tooltip(hovered ? beds.status(hovered, true, true) : null);
         const label = beds.seedLabel();
@@ -883,9 +896,9 @@ export function installActivities(Cozy, THREE) {
   // ================================================================== 3. Tea porch + guided breathing
 
   const TEAS = [
-    { name: 'Chamomile', mood: 'Calm and sleepy', phases: [4, 4, 6, 0], cycles: 4, color: 'rgba(242, 204, 115, 0.55)' },
-    { name: 'Green tea', mood: 'Ready to learn', phases: [4, 4, 4, 4], cycles: 3, color: 'rgba(158, 209, 115, 0.55)' },
-    { name: 'Peppermint', mood: 'Fresh and cool', phases: [4, 2, 5, 0], cycles: 4, color: 'rgba(140, 219, 184, 0.55)' },
+    { name: 'Chamomile', mood: 'Calm and sleepy', phases: [4, 4, 6, 0], cycles: 4, color: 'rgba(242, 204, 115, 0.55)', cup: '#D9A845' },
+    { name: 'Green tea', mood: 'Ready to learn', phases: [4, 4, 4, 4], cycles: 3, color: 'rgba(158, 209, 115, 0.55)', cup: '#8DB85A' },
+    { name: 'Peppermint', mood: 'Fresh and cool', phases: [4, 2, 5, 0], cycles: 4, color: 'rgba(140, 219, 184, 0.55)', cup: '#6FBF96' },
   ];
   const PHASE_LABELS = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
 
@@ -897,6 +910,7 @@ export function installActivities(Cozy, THREE) {
       count: ui.el('breath-count'), cycle: ui.el('breath-cycle'),
     };
     const s = { step: 'choose', tea: 0, timer: 0, phase: 0, phaseTimer: 0, cycle: 0, scale: 0.35, sips: 0, startTime: 0, steamTimer: 0 };
+    const teaTag = floatTag(game);
 
     const startPhase = () => {
       const tea = TEAS[s.tea];
@@ -925,12 +939,22 @@ export function installActivities(Cozy, THREE) {
         const input = game.input;
         const pressed = active && input.primaryPressed;
         s.steamTimer -= dt;
+        // The cup only sits on the table once the tea is poured, and goes once it is drunk.
+        const cupOut = s.step === 'steeping' || s.step === 'ready';
+        if (game.world.teaCup) {
+          game.world.teaCup.visible = cupOut;
+          if (cupOut) {
+            game.world.teaCupTea.material.color.set(TEAS[s.tea].cup);
+            game.world.teaCupTea.position.y = s.step === 'ready' ? 0.012 + 0.021 * (s.sips / 3) : 0.033;
+          }
+        }
         const steamSource = s.step === 'heating' ? places.kettle : (s.step === 'steeping' || s.step === 'ready') ? places.cup : null;
         if (steamSource && s.steamTimer <= 0) {
           s.steamTimer = s.step === 'heating' ? 0.12 + 0.4 * (1 - s.timer / 6) : 0.35;
           Cozy.world.FX.puff(steamSource.clone().add(new THREE.Vector3(Cozy.rand(-0.03, 0.03), 0, Cozy.rand(-0.03, 0.03))), '#FFFFFF', 0.35);
         }
         if (!active) {
+          teaTag.place(null);
           return;
         }
         const tea = TEAS[s.tea];
@@ -1035,6 +1059,13 @@ export function installActivities(Cozy, THREE) {
           ui.setText(els.sub, texts[1]);
           ui.bar(els.bar, s.timer / 6);
         }
+        const tagText = {
+          choose: `🍵 Click to brew ${tea.name}`,
+          heating: '♨️ Kettle warming...',
+          ready: `☕ Click to sip! (${s.sips} left)`,
+          done: '🍵 Click to make another cup',
+        }[s.step];
+        teaTag.place(s.step === 'steeping' ? null : s.step === 'ready' ? places.cup : places.kettle, tagText, 0.45);
       },
     };
   }
@@ -1181,6 +1212,7 @@ export function installActivities(Cozy, THREE) {
       ui.setText(ui.el('bird-journal-title'), `Bird journal  ${seenCount()}/${BIRDS.length}`);
     }
 
+    const birdTag = floatTag(game);
     return {
       id: 'birds', name: 'Birdwatching', key: 4,
       station: places.feederSpot, focus: places.feederSpot, from: places.birdFrom, distance: 5, pitch: 0.26,
@@ -1260,6 +1292,7 @@ export function installActivities(Cozy, THREE) {
         }
 
         if (!active) {
+          birdTag.place(null);
           return;
         }
         if (game.input.pressed('KeyJ')) {
@@ -1269,6 +1302,12 @@ export function installActivities(Cozy, THREE) {
           }
         }
         ui.show(els.journal, showJournal);
+        const perched = birds.find((b) => b.mode === 'perched' && !b.held);
+        if (perched) {
+          birdTag.place(perched.model.group.position, '📷 Click the bird!', 0.35);
+        } else {
+          birdTag.place(birds.some((b) => b.held) ? null : places.feederSpot, '🐦 Wait for a bird...', 1.4);
+        }
         const hit = game.pick(birds.map((b) => b.model.hit));
         const hovered = hit ? birds.find((b) => b.model.hit === hit.object) : null;
         ui.tooltip(hovered ? `${hovered.species.name} - click to take a photo` : null);
@@ -1311,6 +1350,7 @@ export function installActivities(Cozy, THREE) {
     const places = game.world.places;
     const els = { title: ui.el('view-title'), sub: ui.el('view-sub'), bar: ui.el('view-bar') };
     const s = { step: 'rest', timer: 0, index: 0 };
+    const viewTag = floatTag(game);
     return {
       id: 'viewpoint', name: 'Sunset Viewpoint', key: 5,
       station: places.viewpointSpot, focus: places.viewpointSpot, from: places.viewpointFrom, distance: 3.5, pitch: 0.12,
@@ -1321,6 +1361,8 @@ export function installActivities(Cozy, THREE) {
       },
       exit() {},
       update(dt, time, active) {
+        viewTag.place(active && (s.step === 'offer' || s.step === 'done') ? places.viewpointSpot : null,
+          s.step === 'offer' ? '🙆 Click for a stretch' : '👀 Click to rest your eyes again', 1.2);
         if (!active) {
           return;
         }
@@ -1757,6 +1799,8 @@ export function installActivities(Cozy, THREE) {
       }
     });
 
+    const catTag = floatTag(game);
+
     function friendship() {
       return Math.min(5, Math.floor(progress.get('cat_pets') / 8) + progress.get('cat_treats'));
     }
@@ -1782,6 +1826,9 @@ export function installActivities(Cozy, THREE) {
       },
 
       update(dt, time) {
+        // new players: a hint over Mochi until they have petted her a few times
+        const near = game.world.camera.position.distanceTo(cat.root.position) < 11;
+        catTag.place(near && progress.get('cat_pets') < 3 ? cat.root.position : null, `🐱 Click to pet ${CAT_NAME}`, 0.75);
         if (state.sayLater) {
           state.sayLater.at -= dt;
           if (state.sayLater.at <= 0) {
@@ -1860,5 +1907,12 @@ export function installActivities(Cozy, THREE) {
     SEEDS, FISH, RARITY, BIRDS,
     fishSpeciesCount: () => fishBook.speciesCount(),
     birdSpeciesCount: () => BIRDS.filter((b) => progress.get('bird_' + b.name) > 0).length,
+    /** What's been found so far, for the Goals list (CozyGame). */
+    collections: () => ({
+      fish: [fishBook.speciesCount(), FISH.length],
+      birds: [BIRDS.filter((b) => progress.get('bird_' + b.name) > 0).length, BIRDS.length],
+      dishes: [RECIPES.filter((r) => progress.get('dish_' + r.id) > 0).length, RECIPES.length],
+      plants: [SEEDS.filter((seed) => progress.get('harvest_' + seed.name) > 0).length, SEEDS.length],
+    }),
   };
 }
