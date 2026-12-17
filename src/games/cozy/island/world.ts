@@ -4,6 +4,7 @@
    Adapted from Cozy Island by Juwen Lie (MIT). Changes: three r186 module import (passed in), sized from its
    container, no village homesteads, smaller shadow map on small screens. */
 import { groundPainted, paintIsland } from './paint';
+import { buildBackdrop as buildPaintedBackdrop, hasBackdrop } from './sky';
 
 export function installWorld(Cozy, THREE) {
 
@@ -656,7 +657,11 @@ export function installWorld(Cozy, THREE) {
     buildPaths(world, batch);
     buildNature(world, batch);
     buildFishingProps(world, batch);
-    buildBackdrop(world, batch);
+    if (hasBackdrop()) {
+      buildPaintedBackdrop(THREE, world);
+    } else {
+      buildBackdrop(world, batch);
+    }
     batch.build(scene);
     buildFireflies(world);
     buildSeasonal(world);
@@ -769,6 +774,9 @@ export function installWorld(Cozy, THREE) {
 
     world.night = key.night;
     world.glow = key.glow;
+    if (world.backdrop) {
+      world.backdrop.update(key, rain);
+    }
     world.stars.material.opacity = Math.pow(key.night, 1.5) * 0.9 * (1 - rain);
     world.stars.visible = key.night > 0.02;
     for (const glow of world.windowGlows) {
