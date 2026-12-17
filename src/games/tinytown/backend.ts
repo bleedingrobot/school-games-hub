@@ -5,18 +5,19 @@
  */
 import { askGameFunction } from '../../lib/gameFunction';
 import type { Progress } from '../../../shared/tinytown/progress';
-import type { AnswerReply, CartReply, FinishReply, LoadReply, Reply, SaveReply } from '../../../shared/tinytown/server';
+import type { AnswerReply, CartReply, FinishReply, LoadReply, MapState, Reply, SaveReply } from '../../../shared/tinytown/server';
 
-export type { AnswerReply, CartReply, FinishReply, LoadReply, SaveReply };
+export type { AnswerReply, CartReply, FinishReply, LoadReply, MapState, SaveReply };
 
 export interface TinyTownBackend {
-  load(): Promise<LoadReply>;
+  /** Loads map `map`'s town (map 1 if not given or not open) and every map's state. */
+  load(map?: number): Promise<LoadReply>;
   /** A new brick cart: its seed and questions (none with maths off). */
   cart(): Promise<CartReply>;
   answer(seed: string, slot: number, value: number, ms: number): Promise<AnswerReply>;
   finish(seed: string): Promise<FinishReply>;
   /** Saves the town (Little City's town code). Refused with code 'bricks' if it uses more bricks than were earned. */
-  save(code: string): Promise<SaveReply>;
+  save(code: string, map: number): Promise<SaveReply>;
   guideDone(): Promise<Progress>;
 }
 
@@ -39,11 +40,11 @@ export function fromServer(send: Send): TinyTownBackend {
     );
   }
   return {
-    load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
+    load: async (map) => (await ask({ type: 'load', ...(map ? { map } : {}) })) as unknown as LoadReply,
     cart: async () => (await ask({ type: 'cart' })) as unknown as CartReply,
     answer: async (seed, slot, value, ms) => (await ask({ type: 'answer', seed, slot, value, ms })) as unknown as AnswerReply,
     finish: async (seed) => (await ask({ type: 'finish', seed })) as unknown as FinishReply,
-    save: async (code) => (await ask({ type: 'save', code })) as unknown as SaveReply,
+    save: async (code, map) => (await ask({ type: 'save', code, map })) as unknown as SaveReply,
     guideDone: async () => (await ask({ type: 'guide' })).progress as Progress,
   };
 }

@@ -17,6 +17,7 @@ import { createTownView, type CameraPose } from '../../../../vendor/littlecity/s
 import { columnTops, fitTops } from '../../../../vendor/littlecity/src/render/camera';
 import { createGovernor, deviceLevel, startLevel } from '../../../../vendor/littlecity/src/render/quality';
 import type { ShapePlan } from '../../../../vendor/littlecity/src/resolve/plan';
+import { findIsland, runSearch, type IslandKind } from '../../../../vendor/littlecity/src/terrain/kinds';
 import { generateTerrain, initialWorld, NEW_ISLAND_GEN, terrainOf, type TerrainGen } from '../../../../vendor/littlecity/src/terrain/terrain';
 import { dressDue } from '../../../../vendor/littlecity/src/ui/growth';
 import { createInterface, type Interface } from '../../../../vendor/littlecity/src/ui/interface';
@@ -37,6 +38,8 @@ export interface CityOptions {
   host: HTMLElement;
   /** The pupil's saved town (Little City's town code), or null for a fresh island. */
   code: string | null;
+  /** The kind of island a fresh one is (shared/tinytown/maps.ts); null or left out for any. */
+  kind?: IslandKind | null;
   /** Asked before every edit with the world it would make (bricks). */
   guard(next: World, now: World): EditResult;
   /** The town changed: its code and the world (to count bricks), a moment after the last change. */
@@ -75,7 +78,8 @@ const SAVE_AFTER_MS = 2500;
 export function startCity(opts: CityOptions): City {
   setFestivalStyle(festivalStyleFor('en'));
   const read = opts.code ? decodeTown(opts.code) : null;
-  let start: GameStart = read?.ok ? townOf(read.world) : freshIsland(newSeed());
+  const freshSeed = (): number => (opts.kind ? runSearch(findIsland(opts.kind, newSeed())).seed : newSeed());
+  let start: GameStart = read?.ok ? townOf(read.world) : freshIsland(freshSeed(), NEW_ISLAND_GEN);
   let disposed = false;
 
   const canvas = document.createElement('canvas');

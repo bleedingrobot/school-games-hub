@@ -13,14 +13,17 @@
  *   answer  {seed, slot, value, ms} -> AnswerReply   marks one question once and records it
  *   finish  {seed} -> FinishReply   closes the cart: bricks for its right answers (an unanswered question counts wrong), saved
  *                             with the progress; points for the day's first POINT_CARTS_A_DAY carts
- *   save    {code} -> SaveReply   the town, as Little City's town code: read back and its bricks counted (bricks.ts). Refused
- *                             (code 'bricks') if it uses more bricks than the pupil has earned and more than the saved town did.
+ *   save    {code, map} -> SaveReply   a map's town, as Little City's town code: read back and its bricks counted (bricks.ts).
+ *                             Refused (code 'bricks') if all the maps together would use more bricks than the pupil has earned
+ *                             and this map more than it did; refused (code 'locked') on a map not open yet. Enough pieces on a
+ *                             map opens the next one (maps.ts).
+ *   load    {map} as above, with that map's town (map 1 if not given or not open) and every map's state.
  *   guide   -> { progress }   the first-go guide is done
  *
  * Nothing that counts comes from the browser: the server makes and marks every question and counts every brick.
  *
  * Exports (keep stable): handleTinyTown, TinyTownServices, Settings, MathsContext, Saved, unplayed, KeptCart, CartsToday,
- * Reply, LoadReply, CartReply, AnswerReply, FinishReply, SaveReply, makeCartQuestions.
+ * Reply, LoadReply, MapState, CartReply, AnswerReply, FinishReply, SaveReply, makeCartQuestions.
  */
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { MathsFocus } from '../maths/focus';
@@ -31,6 +34,7 @@ import { nzDate } from '../kit/dayArc';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { turnsToday } from '../unlimited';
 import { readTown } from './bricks';
+import { isMapId, MAP_COUNT, MAPS, unlockedBy } from './maps';
 import { CART_QUESTIONS, CARTS_A_DAY, POINT_CARTS_A_DAY, POINTS } from './config';
 import { addCart, emptyProgress, nextStep, readProgress, type Progress } from './progress';
 
@@ -40,8 +44,10 @@ export interface Saved {
   town: string | null;
   /** Goes up by one on every save; a save is kept only if it still matches (0: no save yet). */
   version: number;
+  /** Bricks used on maps 2 to 5 (map id -> pieces), as last saved. Map 1 is `town`. */
+  maps: Record<string, number>;
 }
-export const unplayed = (): Saved => ({ progress: emptyProgress(), town: null, version: 0 });
+export const unplayed = (): Saved => ({ progress: emptyProgress(), town: null, version: 0, maps: {} });
 
 export interface Settings {
   enabled: boolean;
@@ -88,8 +94,10 @@ export interface TinyTownServices {
   /** Closes an open cart with its result and saves the progress, together. False if it was closed or the version moved on. */
   finishCart(player: string, seed: string, version: number, progress: Progress, right: number, bricks: number): Promise<boolean | 'busy'>;
   saveProgress(player: string, version: number, progress: Progress): Promise<boolean | 'busy'>;
-  /** Saves the town with its piece count and the progress, together. False if the version moved on. */
-  saveTown(player: string, version: number, progress: Progress, town: string, pieces: number): Promise<boolean | 'busy'>;
+  /** The town code of map 2 to 5, or null before its first save. */
+  mapTown(player: string, map: number): Promise<string | null | 'busy'>;
+  /** Saves a map's town with its piece count and the progress, together. False if the version moved on. */
+  saveTown(player: string, version: number, progress: Progress, town: string, pieces: number, map: number): Promise<boolean | 'busy'>;
   recordAnswers(player: string, once: string, answers: FactAnswer[]): Promise<void>;
   awardPoints(player: string, points: number, once: string): Promise<void>;
   progressChanged(player: string): Promise<void>;
@@ -106,14 +114,25 @@ export interface LoadReply {
   unlimited: boolean;
   double: boolean;
   progress: Progress;
+  /** The map whose town this is. */
+  map: number;
   town: string | null;
-  /** Bricks the saved town uses. */
+  /** Bricks this map's saved town uses. */
   used: number;
+  /** Bricks the other maps use. */
+  othersUsed: number;
+  maps: MapState[];
   today: string;
   /** Carts left today (null: Unlimited today). */
   cartsLeft: number | null;
   pointCartsLeft: number;
   nextStep: string;
+}
+
+export interface MapState {
+  id: number;
+  open: boolean;
+  used: number;
 }
 
 export interface CartReply {
@@ -139,7 +158,10 @@ export interface FinishReply {
 
 export interface SaveReply {
   used: number;
+  othersUsed: number;
   progress: Progress;
+  /** A map this save opened. */
+  unlocked?: number;
 }
 
 const MAX_ANSWER_MS = 120_000;
@@ -169,8 +191,17 @@ const isSeed = (v: unknown): v is string => typeof v === 'string' && /^[0-9]{6,1
 
 async function loadSaved(services: TinyTownServices, player: string): Promise<Saved | 'busy'> {
   const s = await services.load(player);
-  return s === 'busy' ? s : { ...s, progress: readProgress(s.progress) };
+  return s === 'busy' ? s : { ...s, progress: readProgress(s.progress), maps: s.maps ?? {} };
 }
+
+/** Bricks each map uses, by map id (map 1 counted from its code). */
+function usedByMap(saved: Saved): number[] {
+  const out = [0];
+  out.push(saved.town ? (readTown(saved.town)?.used ?? 0) : 0);
+  for (let id = 2; id <= MAP_COUNT; id++) out.push(Math.max(0, Math.floor(Number(saved.maps[String(id)] ?? 0)) || 0));
+  return out;
+}
+const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
 
 const rightIn = (cart: KeptCart): number =>
   cart.maths ? cart.questions.reduce((n, _q, i) => n + (cart.marks[String(i)] === true ? 1 : 0), 0) : CART_QUESTIONS;
@@ -218,11 +249,21 @@ export async function handleTinyTown(services: TinyTownServices, player: string,
     }
     const [saved, carts] = await Promise.all([loadSaved(services, player), services.cartsToday(player, day)]);
     if (saved === 'busy' || carts === 'busy') return busy();
-    const used = saved.town ? (readTown(saved.town)?.used ?? 0) : 0;
+    const map = isMapId(body.map) && body.map <= saved.progress.maps ? body.map : 1;
+    let town = saved.town;
+    if (map > 1) {
+      const t = await services.mapTown(player, map);
+      if (t === 'busy') return busy();
+      town = t;
+    }
+    const byMap = usedByMap(saved);
+    const used = map > 1 ? (town ? (readTown(town)?.used ?? 0) : 0) : byMap[1]!;
+    const total = sum(byMap) - byMap[map]! + used;
     const cartsLeft = unlimited ? null : Math.max(0, allowance - carts.started);
     const reply: LoadReply = {
-      enabled: settings.enabled, maths: settings.maths, unlimited, double, progress: saved.progress, town: saved.town, used, today: day,
-      cartsLeft, pointCartsLeft: Math.max(0, POINT_CARTS_A_DAY - carts.finished), nextStep: nextStep(saved.progress, used, cartsLeft),
+      enabled: settings.enabled, maths: settings.maths, unlimited, double, progress: saved.progress, map, town, used,
+      othersUsed: total - used, maps: MAPS.map((m) => ({ id: m.id, open: m.id <= saved.progress.maps, used: m.id === map ? used : byMap[m.id]! })),
+      today: day, cartsLeft, pointCartsLeft: Math.max(0, POINT_CARTS_A_DAY - carts.finished), nextStep: nextStep(saved.progress, total, cartsLeft),
     };
     return ok(reply);
   }
@@ -316,21 +357,27 @@ export async function handleTinyTown(services: TinyTownServices, player: string,
   }
 
   if (action === 'save') {
+    const map = body.map === undefined ? 1 : body.map;
+    if (!isMapId(map)) return bad();
     const read = readTown(body.code);
     if (!read) return bad('That town couldn’t be read.');
     for (let tries = 0; tries < 3; tries++) {
       const saved = await loadSaved(services, player);
       if (saved === 'busy') return busy();
-      const before = saved.town ? (readTown(saved.town)?.used ?? 0) : 0;
-      if (read.used > saved.progress.bricksEarned && read.used > before) {
+      if (map > saved.progress.maps) return { status: 409, body: { error: 'That map isn’t open yet.', code: 'locked' } };
+      const byMap = usedByMap(saved);
+      const before = byMap[map]!;
+      const others = sum(byMap) - before;
+      if (others + read.used > saved.progress.bricksEarned && read.used > before) {
         return { status: 409, body: { error: 'Your town needs more bricks than you have. Get more bricks first!', code: 'bricks', progress: saved.progress, used: before } };
       }
-      const progress: Progress = { ...saved.progress, piecesBest: Math.max(saved.progress.piecesBest, read.used) };
-      const done = await services.saveTown(player, saved.version, progress, body.code as string, read.used);
+      const opens = unlockedBy(map, read.used, saved.progress.maps);
+      const progress: Progress = { ...saved.progress, piecesBest: Math.max(saved.progress.piecesBest, read.used), maps: opens ?? saved.progress.maps };
+      const done = await services.saveTown(player, saved.version, progress, body.code as string, read.used, map);
       if (done === 'busy') return busy();
       if (done) {
-        if (progress.piecesBest > saved.progress.piecesBest) await services.progressChanged(player);
-        const reply: SaveReply = { used: read.used, progress };
+        if (progress.piecesBest > saved.progress.piecesBest || opens) await services.progressChanged(player);
+        const reply: SaveReply = { used: read.used, othersUsed: others, progress, ...(opens ? { unlocked: opens } : {}) };
         return ok(reply);
       }
     }

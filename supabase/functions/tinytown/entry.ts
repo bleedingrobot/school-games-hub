@@ -61,7 +61,9 @@ Deno.serve(
     finishCart: (player, seed, version, progress, right, bricks) =>
       call<boolean>('tinytown_finish_cart', { player, seed, version, progress, right_count: right, bricks }),
     saveProgress: (player, version, progress) => call<boolean>('tinytown_save_progress', { player, version, progress }),
-    saveTown: (player, version, progress, town, pieces) => call<boolean>('tinytown_save_town', { player, version, progress, town, pieces }),
+    mapTown: (player, map) => call<string | null>('tinytown_map_town', { player, map }),
+    saveTown: (player, version, progress, town, pieces, map) =>
+      call<boolean>('tinytown_save_map', { player, version, progress, town, pieces, map }),
     async recordAnswers(player, once, answers) {
       await recordMathsAnswers((name, args) => admin.rpc(name, args), player, answers, once, 'tinytown');
     },

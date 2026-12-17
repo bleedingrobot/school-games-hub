@@ -161,3 +161,32 @@ describe('Tiny Town server', () => {
     }
   });
 });
+
+describe('Tiny Town maps', () => {
+  it('opens each map from pieces on the one before, keeps maps locked till then, and shares the bricks across every map', async () => {
+    const services = memoryServices({ settings: () => ({ enabled: true, maths: true }), now: () => Date.UTC(2026, 11, 1, 1) });
+    const send = async (body: Record<string, unknown>) => handleTinyTown(services, 'p1', body);
+    const first = (await send({ type: 'load', map: 2 })).body as unknown as LoadReply;
+    expect(first).toMatchObject({ map: 1, othersUsed: 0 });
+    expect(first.maps.map((m) => m.open)).toEqual([true, false, false, false, false]);
+    expect((await send({ type: 'save', code: encodeTown(townWith(5, 3)), map: 2 })).body.code).toBe('locked');
+    expect((await send({ type: 'save', code: encodeTown(townWith(5, 3)), map: 9 })).status).toBe(400);
+
+    // 30 pieces on Home Island opens map 2 (once); the 40 start bricks are shared, so map 2 has 10 left.
+    expect((await send({ type: 'save', code: encodeTown(townWith(30)) })).body).toMatchObject({ used: 30, unlocked: 2 });
+    expect((await send({ type: 'save', code: encodeTown(townWith(30)), map: 1 })).body.unlocked).toBeUndefined();
+    expect((await send({ type: 'save', code: encodeTown(townWith(START_BRICKS - 29, 3)), map: 2 })).body.code).toBe('bricks');
+    expect((await send({ type: 'save', code: encodeTown(townWith(START_BRICKS - 30, 3)), map: 2 })).body).toMatchObject({ used: 10, othersUsed: 30 });
+    const two = (await send({ type: 'load', map: 2 })).body as unknown as LoadReply;
+    expect(two).toMatchObject({ map: 2, used: 10, othersUsed: 30 });
+    expect(two.town).not.toBeNull();
+    expect(two.maps.map((m) => m.used)).toEqual([30, 10, 0, 0, 0]);
+    expect(((await send({ type: 'load' })).body as unknown as LoadReply).used).toBe(30);
+
+    // With more bricks, 50 pieces on map 2 opens map 3; building on Home Island never opens map 3.
+    services.data.players.p1!.progress.bricksEarned = 500;
+    expect((await send({ type: 'save', code: encodeTown(townWith(60)), map: 1 })).body.unlocked).toBeUndefined();
+    expect((await send({ type: 'save', code: encodeTown(townWith(50, 3)), map: 2 })).body).toMatchObject({ unlocked: 3, othersUsed: 60 });
+    expect(((await send({ type: 'load', map: 3 })).body as unknown as LoadReply).progress.maps).toBe(3);
+  });
+});

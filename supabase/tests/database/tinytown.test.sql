@@ -1,8 +1,8 @@
--- Tiny Town (migration 20261218042235, id tinytown): saves, carts, the switches, the hub hooks, the trophy and the quests.
+-- Tiny Town (migrations 20261218042235 and 20261218095216 maps, id tinytown): saves, carts, the switches, the hub hooks, the trophy and the quests.
 -- Run on a throw-away copy: scripts/scratch-db.sh tinytown, then scripts/scratch-test.sh tinytown supabase/tests/database/tinytown.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -46,13 +46,18 @@ select is(public.tinytown_finish_cart(pg_temp.ana(), '123456', 0, '{"bricksEarne
 select is(public.tinytown_finish_cart(pg_temp.ana(), '123456', 1, '{"bricksEarned":50}', 1, 5), false, '... once');
 select is(public.tinytown_save_town(pg_temp.ana(), 1, '{"bricksEarned":45,"carts":1,"perfect":0,"piecesBest":500}', 'code', 500), true, 'a town saves at the right version');
 select is(public.tinytown_save_town(pg_temp.ana(), 1, '{}', 'code', 1), false, '... and not at an old one');
+select is(public.tinytown_save_map(pg_temp.ana(), 2, '{"bricksEarned":45,"carts":1,"perfect":0,"piecesBest":500,"maps":5}', 'code2', 30, 3), true, 'map 3 saves its own town');
+select is(public.tinytown_save_map(pg_temp.ana(), 2, '{}', 'x', 1, 3), false, '... at the right version only');
+select is(public.tinytown_map_town(pg_temp.ana(), 3), 'code2', 'map 3''s town reads back');
+select is(public.tinytown_load(pg_temp.ana()) -> 'maps', '{"3": 30}'::jsonb, 'load counts the pieces on each map');
 select pg_temp.reset();
 
 -- ---- Hooks, trophy and quest ----
 select is((public.tinytown_counts(pg_temp.ana()) ->> 'tinytown_pieces')::int, 500, 'the biggest town counts');
 select ok(exists (select 1 from public.trophies t where t.player = pg_temp.ana() and t.trophy = 'tinytown-trophy')
+          and exists (select 1 from public.trophies t where t.player = pg_temp.ana() and t.trophy = 'tinytown-five')
           and (select coalesce(sum(n), 0) from public.quest_tallies q where q.player = pg_temp.ana() and q.measure = 'tinytown_carts') = 1,
-          'a 500-piece town wins the trophy, and the finished cart counts for the quest');
+          'a 500-piece town and five maps win the trophies, and the finished cart counts for the quest');
 
 select * from finish();
 rollback;
