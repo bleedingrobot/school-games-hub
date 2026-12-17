@@ -14,5 +14,6 @@ in on its own. Files go to `src/games/reel/art/paint/<file>.webp` (names in `src
 | Fish | fish-<id> for the 22 catches (side view, facing left) | cut out of white | 1024×768 → 512 |
 | People | gus (the gull), moana, tama | cut out of white | 1024×1024 → 512 |
 | Home card | reel | card | 1536×864 |
+| Fishing kit | float, rod (upright, reel 0.24 up), gull-fly (the gulls over the bay) | cut out of white | 1024 square, rod 640×1536 |
 
 One try per picture first, then repaint only the weak ones (James, 14 Dec 2026).

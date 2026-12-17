@@ -11,7 +11,10 @@ import type { Fx } from './effects';
 
 const TAU = Math.PI * 2;
 /** How far up the painted rod its reel sits (share of the painting's height from the bottom). */
-const ROD_REEL_AT = 0.22;
+const ROD_REEL_AT = 0.24;
+/** Where the painted rod's handle end and tip sit across the painting (share of its width). */
+const ROD_BUTT_X = 0.15;
+const ROD_TIP_X = 0.4;
 
 interface Look {
   skyTop: string;
@@ -457,19 +460,22 @@ export class FishScene {
     const dx = tip.x - base.x;
     const dy = tip.y - base.y;
     const len = Math.hypot(dx, dy) * 1.12;
-    const rw = len * (rod.naturalWidth / rod.naturalHeight);
+    // A touch wider than painted so the slim rod still reads on a big screen.
+    const rw = len * (rod.naturalWidth / rod.naturalHeight) * 1.3;
     ctx.save();
     ctx.translate(base.x, base.y);
-    ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
+    // The painted rod leans a little (its handle 0.15 and its tip 0.40 of the way across), so turn that lean out too.
+    ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2 - Math.atan2((ROD_TIP_X - ROD_BUTT_X) * rw, len));
     // The painting's bottom sits a little below the screen edge so the tip meets the line.
-    ctx.drawImage(rod, -rw / 2, -len + len * 0.11, rw, len);
+    ctx.drawImage(rod, -ROD_BUTT_X * rw, -len + len * 0.11, rw, len);
     if (v.reeling) {
-      // A turning glint on the reel while winding.
+      // A turning glint on the reel (it sticks out to the right) while winding.
       const ry = -len * (ROD_REEL_AT - 0.11);
+      const rx = (0.66 - ROD_BUTT_X) * rw;
       const a = v.time * 14;
       ctx.fillStyle = '#ff8a2a';
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * rw * 0.22, ry + Math.sin(a) * rw * 0.22, Math.max(3, rw * 0.06), 0, TAU);
+      ctx.arc(rx + Math.cos(a) * rw * 0.14, ry + Math.sin(a) * rw * 0.14, Math.max(3, rw * 0.05), 0, TAU);
       ctx.fill();
     }
     ctx.restore();

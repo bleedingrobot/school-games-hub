@@ -254,7 +254,7 @@ export function drawFloat(ctx: CanvasRenderingContext2D, x: number, y: number, s
     // James's painted float: ball and antenna about 1.15 s tall, its red-white middle near the water line.
     const fh = s * 1.15;
     const fw = fh * (art.naturalWidth / art.naturalHeight);
-    ctx.drawImage(art, x - fw / 2, y + dip * s - s * 0.98, fw, fh);
+    ctx.drawImage(art, x - fw / 2, y + dip * s - s * 1.12, fw, fh);
     return;
   }
   ctx.save();
