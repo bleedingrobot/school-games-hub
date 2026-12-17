@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-17',
     emoji: '💎',
     title: 'Gem Keep: free gem making and Lucky chests',
-    text: 'Make and combine gems with no question first. Get all 3 Mana Well questions right for a Lucky chest!',
+    text: 'Make and combine gems with no question. All 3 Mana Well questions right? A Lucky chest!',
     game: 'gem-keep',
   },
   {
