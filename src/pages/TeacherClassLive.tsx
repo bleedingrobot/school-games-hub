@@ -1,11 +1,12 @@
 /**
- * Class Live for teachers: /teacher/:classId/classlive (the class comes from the teacher header). One page for every class
+ * Class Live for teachers: /teacher/:classId/classlive (the class comes from the teacher header, or the page's own
+ * "Which class?" chips, James 18 Dec 2026 NZ). One page for every class
  * game (James, 24 Nov 2026): Star Web, Serpent Chain, Mystery Mural and Class Showdown share one picker; Showdown's own
  * projector takes over once one of its arenas is opened, and goes back to the picker when it is done.
  */
 import { useKeepAwake } from '../lib/keepAwake';
 import { lazy, Suspense, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Projector } from '../games/classlive/Projector';
 import { liveClassLiveLink } from '../games/classlive/liveLink';
 import { makeClassLiveSound } from '../games/classlive/audio';
@@ -18,7 +19,8 @@ const TeacherShowdown = lazy(() => import('./TeacherShowdown').then((m) => ({ de
 
 export function TeacherClassLive() {
   useKeepAwake();
-  const { classId, current } = useTeacherClass();
+  const { classId, current, classes } = useTeacherClass();
+  const navigate = useNavigate();
   const sound = useMemo(() => makeClassLiveSound(), []);
   const [params] = useSearchParams();
   const showdownSwitch = useShowdownClassSwitch(classId ?? '');
@@ -35,6 +37,12 @@ export function TeacherClassLive() {
   }
   return (
     <Projector key={classId} link={liveClassLiveLink} classId={classId} className={current?.name} sound={sound}
-      onShowdown={showdown ? (start) => setBattle({ start }) : null} />
+      onShowdown={showdown ? (start) => setBattle({ start }) : null}
+      classes={classes}
+      // Another class from the picker: same page, same game picked (James, 18 Dec 2026 NZ).
+      onClass={(id) => {
+        const pick = new URLSearchParams(window.location.search).get('pick');
+        navigate(`/teacher/${id}/classlive${pick ? `?pick=${encodeURIComponent(pick)}` : ''}`);
+      }} />
   );
 }

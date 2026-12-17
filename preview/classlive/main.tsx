@@ -25,7 +25,9 @@ function Page() {
   return (
     <>
       <div style={{ display: view === 'big' ? 'contents' : 'none' }}>
-        <Projector link={teacher} classId={classId} className="Room 4 (pretend)" sound={sound} onShowdown={(s) => console.log("showdown", JSON.stringify(s))} />
+        <Projector link={teacher} classId={classId} className="Room 4 (pretend)" sound={sound} onShowdown={(s) => console.log("showdown", JSON.stringify(s))}
+          classes={[{ id: classId, name: 'Room 4 (pretend)', teaching: true }, { id: 'room-7', name: 'Room 7', teaching: true }, { id: 'room-9', name: 'Room 9', teaching: false }]}
+          onClass={(id) => console.log('class', id)} />
       </div>
       <div style={{ display: view === 'ipad' ? 'contents' : 'none' }}>
         <Controller link={pupil} me={ME} />
