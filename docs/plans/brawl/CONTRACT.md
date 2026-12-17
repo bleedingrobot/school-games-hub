@@ -45,8 +45,8 @@ fight seed (an integer the server makes). All state is a plain JSON-able object 
 - **No motion inputs:** SPECIAL alone = Spark Ball (neon-fist fireball), UP+SPECIAL = Rocket Uppercut (uppercut), DOWN+SPECIAL
   = Spin Kick (spinKick), each only if owned in the loadout (else plain Spark Ball). Keep neon-fist's cancels (normal into
   special), damage scaling, hit stop, guard rules (high/low/overhead), juggle gravity, input buffer, KO, rounds, timer.
-- Rounds: `ROUND_SECONDS = 60`, best of 3 (`WINS_NEEDED = 2`, up to 3 rounds; a draw round gives nobody a point; after 3
-  rounds without a winner the pupil loses... no: the one with more round wins, ties go to more total power left, then rival).
+- Rounds: `ROUND_SECONDS = 60`, best of 3 (`WINS_NEEDED = 2`, up to 3 rounds; a timed-out round goes to more power left (as a %), an exact
+  tie gives nobody the round; after 3 rounds the one with more round wins takes the match, a tie goes to the rival).
 - **Loadout** changes the pupil: `maxHp` (armour), damage multiplier (core), meter gain multiplier (charger), owned specials.
   Rival stats from `rivals.ts`: hp, damage mult, speed mult, cpu style numbers, whether it uses Super.
 - **Gentle mode:** rival damage × `GENTLE_DAMAGE = 0.6`, cpu reaction slower / blocks less (numbers in config).
