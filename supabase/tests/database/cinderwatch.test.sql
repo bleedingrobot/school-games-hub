@@ -1,9 +1,9 @@
--- Cinderwatch (migration 20261217235154, id cinderwatch): progress, battles, the switch, the hub hooks, trophies and quests.
+-- Cinderwatch (migrations 20261217235154 and 20261218093812 more lands, id cinderwatch): progress, battles, the switch, the hub hooks, trophies and quests.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh cinderwatch, then scripts/scratch-test.sh cinderwatch supabase/tests/database/cinderwatch.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -83,6 +83,14 @@ select pg_temp.act_as_server();
 select ok(public.cinderwatch_save_progress(pg_temp.id('0a'), 2, pg_temp.progress(5, true)), 'a save with every land won flawlessly lands');
 select pg_temp.reset();
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'golden-beacon'), 1, '... which gives the Golden Beacon');
+
+-- ---- More lands (20261218093812): battles on lands 1 to 20, and the Beacon of Twenty ----
+select pg_temp.act_as_server();
+select ok(public.cinderwatch_start(pg_temp.id('0b'), '777777', 20, '[]'), 'a battle can start on land 20');
+select throws_ok($$ select public.cinderwatch_start(pg_temp.id('0b'), '777778', 21, '[]') $$, '22023', null, '... but not on land 21');
+select ok(public.cinderwatch_save_progress(pg_temp.id('0a'), 3, pg_temp.progress(20, false)), 'a save with all twenty lands won');
+select pg_temp.reset();
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'cinderwatch-twenty'), 1, '... gives the Beacon of Twenty');
 
 select * from finish();
 rollback;

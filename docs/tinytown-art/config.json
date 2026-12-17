@@ -33,6 +33,66 @@
       ],
       "kind": "card",
       "file": "tinytown"
+    },
+    {
+      "name": "map-home-island",
+      "prompt": "A tiny storybook diorama island floating in a calm blue sea, seen from slightly above at an angle, soft painterly picture-book style with gentle ink outlines, warm sunny light, a small round green grassy island with a sandy beach, a few round trees, a tiny wooden jetty, flat gentle ground, no buildings yet, no people, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "1",
+      "max": 512
+    },
+    {
+      "name": "map-rolling-hills",
+      "prompt": "A tiny storybook diorama island floating in a calm blue sea, seen from slightly above at an angle, soft painterly picture-book style with gentle ink outlines, warm sunny light, an island of soft rolling green hills and little valleys, wildflowers and round trees on the slopes, a winding dirt path over the hills, no buildings, no people, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "2",
+      "max": 512
+    },
+    {
+      "name": "map-river-valley",
+      "prompt": "A tiny storybook diorama island floating in a calm blue sea, seen from slightly above at an angle, soft painterly picture-book style with gentle ink outlines, warm sunny light, an island split by a wide sparkling blue river running right across it through a green valley, grassy banks on both sides, reeds and trees by the water, no bridges, no buildings, no people, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "3",
+      "max": 512
+    },
+    {
+      "name": "map-island-chain",
+      "prompt": "A tiny storybook diorama island floating in a calm blue sea, seen from slightly above at an angle, soft painterly picture-book style with gentle ink outlines, warm sunny light, a chain of five little green islands with sandy beaches scattered in a turquoise lagoon, shallow water between them, palm and round trees, no buildings, no people, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "4",
+      "max": 512
+    },
+    {
+      "name": "map-big-mountain",
+      "prompt": "A tiny storybook diorama island floating in a calm blue sea, seen from slightly above at an angle, soft painterly picture-book style with gentle ink outlines, warm sunny light, an island with one tall rocky grey mountain peak in the middle with a little snow on top, green forest around its lower slopes, rocky cliffs, no buildings, no people, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "scene",
+      "folder": "maps",
+      "file": "5",
+      "max": 512
     }
   ],
   "comfy": "http://127.0.0.1:8188"

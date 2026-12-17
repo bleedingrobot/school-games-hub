@@ -131,6 +131,7 @@ export const TROPHY_ART: Record<string, string> = {
   // Cinderwatch (docs/cinderwatch-art/config.json).
   'cinderwatch-keeper': 'cinderwatch-keeper',
   'golden-beacon': 'golden-beacon',
+  'cinderwatch-twenty': 'cinderwatch-twenty',
   // Bolt Brawlers (docs/brawl-trophies-art/config.json).
   'bolt-brawlers-belt': 'bolt-brawlers-belt',
   'golden-gloves': 'golden-gloves',

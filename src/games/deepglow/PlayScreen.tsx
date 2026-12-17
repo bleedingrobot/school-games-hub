@@ -333,7 +333,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     const scene = new Scene(course.map);
     const fx = new Fx(reduced);
     const cave = ['mossglow', 'crystal', 'ember'][def.cave - 1];
-    preload([`heroes/${g.state.hero}`, `tiles/${cave}-floor`, `tiles/${cave}-wall`, 'props/chest', 'props/chest-open', 'props/door', 'props/stairs', ...def.critters.map((c) => `critters/${c.kind}`), ...(def.boss ? [`bosses/${def.boss}`] : [])]);
+    preload([`back/play-${cave}`, `heroes/${g.state.hero}`, `tiles/${cave}-floor`, `tiles/${cave}-wall`, 'props/chest', 'props/chest-open', 'props/door', 'props/stairs', ...def.critters.map((c) => `critters/${c.kind}`), ...(def.boss ? [`bosses/${def.boss}`] : [])]);
     const resize = () => {
       const r = stage.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);

@@ -26,6 +26,11 @@ README). Credit is on the How to play sheet (`CREDIT` in src/games/tinytown/word
 4. Teacher: Games table switch, maths switch drawer, Progress column (pieces in biggest town), summary line.
 5. Voice: Bella clips in public/voice/tinytown (20 lines). Preview: `PREVIEW=tinytown npx vite --config vite.game-preview.config.ts`.
 6. Art (docs/TINYTOWN-ART-PLAN.md): home card, Pip, trophy (3 metals), 2 quest paintings.
+7. Five maps (James, 17 Dec 2026 NZ; shared/tinytown/maps.ts, migration `20261218095216_tinytown_maps.sql`): Home Island,
+   Rolling Hills (hills), River Valley (valley), Island Chain (islands), Big Mountain (mountain), each a fresh Little City island
+   of that kind. Map N+1 opens when map N holds 30 / 50 / 80 / 120 pieces and stays open (progress.maps). Bricks are shared:
+   the server counts every map against bricks earned. Map 1 stays in tinytown_saves.town; maps 2-5 in tinytown_towns. Maps
+   sheet (🗺️ Maps), Pip's "You opened ..." line, achievements Explorer (2) / Voyager (4) / Five Towns (5), Five Towns Trophy.
 
 ## Later ideas (not built)
 Class town gallery (visit classmates' towns read-only), seasonal pieces, a "special building" achievement per Little City combo.

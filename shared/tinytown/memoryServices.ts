@@ -20,6 +20,8 @@ export interface MemoryCart {
 
 export interface MemoryData {
   players: Record<string, Saved & { pieces?: number }>;
+  /** Towns of maps 2 to 5: player -> map id -> town code. */
+  towns?: Record<string, Record<string, string>>;
   carts: MemoryCart[];
   facts: Record<string, FactStats[]>;
 }
@@ -95,7 +97,16 @@ export function memoryServices(options: MemoryOptions = {}): TinyTownServices & 
       return true;
     },
     saveProgress: async (player, version, progress) => write(player, version, { progress }),
-    saveTown: async (player, version, progress, town, pieces) => write(player, version, { progress, town, pieces }),
+    mapTown: async (player, map) => data.towns?.[player]?.[String(map)] ?? null,
+    saveTown: async (player, version, progress, town, pieces, map) => {
+      if (map === 1) return write(player, version, { progress, town, pieces });
+      const maps = { ...(data.players[player]?.maps ?? {}), [String(map)]: pieces };
+      if (!write(player, version, { progress, maps })) return false;
+      data.towns = data.towns ?? {};
+      data.towns[player] = { ...(data.towns[player] ?? {}), [String(map)]: town };
+      changed();
+      return true;
+    },
     recordAnswers: async (player, once, answers) => {
       options.log?.answers.push({ player, once, answers });
     },

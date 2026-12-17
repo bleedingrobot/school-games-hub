@@ -4,6 +4,7 @@
  *
  * Exports (keep stable): Progress, emptyProgress, readProgress, cartBricks, addCart, nextStep, NEXT_STEPS
  */
+import { MAP_COUNT } from './maps';
 import { BRICKS_PER_RIGHT, CART_QUESTIONS, NO_MATHS_CART, PERFECT_BONUS, START_BRICKS } from './config';
 
 export interface Progress {
@@ -19,9 +20,11 @@ export interface Progress {
   piecesBest: number;
   /** The first-go guide has been seen (or skipped). */
   guideDone: boolean;
+  /** The highest map open (1 to 5, maps.ts). A map stays open once opened. */
+  maps: number;
 }
 
-export const emptyProgress = (): Progress => ({ bricksEarned: START_BRICKS, carts: 0, perfect: 0, right: 0, piecesBest: 0, guideDone: false });
+export const emptyProgress = (): Progress => ({ bricksEarned: START_BRICKS, carts: 0, perfect: 0, right: 0, piecesBest: 0, guideDone: false, maps: 1 });
 
 const whole = (v: unknown, min = 0): number => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.floor(v)) : min);
 
@@ -35,6 +38,7 @@ export function readProgress(raw: unknown): Progress {
     right: whole(p.right),
     piecesBest: whole(p.piecesBest),
     guideDone: p.guideDone === true,
+    maps: Math.min(MAP_COUNT, whole(p.maps, 1)),
   };
 }
 
