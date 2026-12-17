@@ -1,0 +1,143 @@
+{
+  "_from": "docs/falcon-trophies-art/config.json. Far Islands trophies (A.5): Swarm Queen's Crown (falcon-queen), Far Islands Ace (falcon-far-ace), Boss Rush Champion (falcon-boss-rush).",
+  "game": "falcon-trophies",
+  "filename_prefix": "falcon-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/falcon-trophies-2",
+  "picks": "docs/falcon-far-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "falcon-queen-bronze",
+      "prompt": "Close-up of a trophy: a royal crown with tiny propellers around its rim, sitting on a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-queen-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-queen-silver",
+      "prompt": "Close-up of a trophy: a royal crown with tiny propellers around its rim, sitting on a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-queen-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-queen-gold",
+      "prompt": "Close-up of a trophy: a royal crown with tiny propellers around its rim, sitting on a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a bright golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-queen-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-far-ace-bronze",
+      "prompt": "Close-up of a trophy: a small sleek jet aeroplane flying above seven tiny islands on a round trophy stand with a plain smooth base, a machine not a bird, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-far-ace-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-far-ace-silver",
+      "prompt": "Close-up of a trophy: a small sleek jet aeroplane flying above seven tiny islands on a round trophy stand with a plain smooth base, a machine not a bird, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-far-ace-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-far-ace-gold",
+      "prompt": "Close-up of a trophy: a small sleek jet aeroplane flying above seven tiny islands on a round trophy stand with a plain smooth base, a machine not a bird, no writing, made of shining polished gold metal, ornate engraving, a bright golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-far-ace-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-boss-rush-bronze",
+      "prompt": "Close-up of a trophy: a stacked tower of ten little robot boss heads with a small jet aeroplane on top, on a round trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-boss-rush-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-boss-rush-silver",
+      "prompt": "Close-up of a trophy: a stacked tower of ten little robot boss heads with a small jet aeroplane on top, on a round trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-boss-rush-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-boss-rush-gold",
+      "prompt": "Close-up of a trophy: a stacked tower of ten little robot boss heads with a small jet aeroplane on top, on a round trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a bright golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-boss-rush-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

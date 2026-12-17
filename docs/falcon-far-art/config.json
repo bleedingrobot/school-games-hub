@@ -1,0 +1,488 @@
+{
+  "_from": "docs/falcon-art/config.json. Far Islands art (docs/plans/falcon-areas/PLAN.md stage A.6) plus map islands for all 10 areas.",
+  "game": "falcon",
+  "filename_prefix": "falcon/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, top-down view from high above, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, guns pointed at people, people, existing game characters, copyrighted characters, military aircraft insignia",
+  "inbox": "~/dragon-art-inbox/falcon-art-2",
+  "picks": "docs/falcon-far-art/picks.json",
+  "art_dir": "src/games/falcon/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "map-sunny-bay",
+      "prompt": "A tiny map island for a game's world map: a small round tropical island with golden beaches, palm trees and a little harbour with wooden jetties, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "sunny-bay",
+      "max": 512
+    },
+    {
+      "name": "map-bush-ranges",
+      "prompt": "A tiny map island for a game's world map: a green island covered in thick native bush and ferns, with a winding river and a waterfall, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "bush-ranges",
+      "max": 512
+    },
+    {
+      "name": "map-fire-mountain",
+      "prompt": "A tiny map island for a game's world map: an island with a friendly smoking volcano, dark rock and glowing orange lava streams, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "fire-mountain",
+      "max": 512
+    },
+    {
+      "name": "map-kelp-coast",
+      "prompt": "A tiny map island for a game's world map: a ring of turquoise shallows with swaying kelp forest, a sunken wooden shipwreck and a friendly whale tail, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "kelp-coast",
+      "max": 512
+    },
+    {
+      "name": "map-thunder-plains",
+      "prompt": "A tiny map island for a game's world map: an island of wide golden grassland under a small purple storm cloud with a bright lightning bolt, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "thunder-plains",
+      "max": 512
+    },
+    {
+      "name": "map-frozen-south",
+      "prompt": "A tiny map island for a game's world map: an island of white ice and blue icebergs with a few tiny penguins, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "frozen-south",
+      "max": 512
+    },
+    {
+      "name": "map-red-canyon",
+      "prompt": "A tiny map island for a game's world map: an island of red rock canyons and sand dunes with a little green palm oasis, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "red-canyon",
+      "max": 512
+    },
+    {
+      "name": "map-scrap-city",
+      "prompt": "A tiny map island for a game's world map: an island town of purple robot factories, chimneys, conveyor belts and little robot trains, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "scrap-city",
+      "max": 512
+    },
+    {
+      "name": "map-moonlight-bay",
+      "prompt": "A tiny map island for a game's world map: a night-time bay island with glowing windows in a little town, under a big moon and stars, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "moonlight-bay",
+      "max": 512
+    },
+    {
+      "name": "map-swarm-fortress",
+      "prompt": "A tiny map island for a game's world map: a floating purple robot fortress on top of fluffy clouds, with turbines and flags, seen from above at a slight angle, a cute diorama, bright and friendly, no people. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "map",
+      "file": "swarm-fortress",
+      "max": 512
+    },
+    {
+      "name": "ground-kelp-coast",
+      "prompt": "Kelp Coast: clear blue sea with dark green kelp forests, sandy shallows, coral, a sunken shipwreck and a pod of grey whales under the water, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "kelp-coast"
+    },
+    {
+      "name": "ground-thunder-plains",
+      "prompt": "Thunder Plains: wide golden grassland with winding dirt tracks, small ponds and lone trees, under the shadow of purple storm clouds, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "thunder-plains"
+    },
+    {
+      "name": "ground-frozen-south",
+      "prompt": "Frozen South: dark blue sea full of white pack ice, icebergs and snowy ice shelves with small penguin colonies, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "frozen-south"
+    },
+    {
+      "name": "ground-red-canyon",
+      "prompt": "Red Canyon: red rock canyons, orange sand dunes, dry riverbeds and one green palm oasis, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "red-canyon"
+    },
+    {
+      "name": "ground-scrap-city",
+      "prompt": "Scrap City: a friendly purple robot factory town with rooftops, conveyor belts, rail tracks, chimneys and scrap yards, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "scrap-city"
+    },
+    {
+      "name": "ground-moonlight-bay",
+      "prompt": "Moonlight Bay at night: dark blue sea, small islands with glowing warm town lights, moonlight shimmering on the water, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "moonlight-bay"
+    },
+    {
+      "name": "ground-swarm-fortress",
+      "prompt": "the Swarm Sky Fortress: purple metal decks, landing pads, gun turrets and turbines floating among fluffy white clouds, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "swarm-fortress"
+    },
+    {
+      "name": "back-map-far",
+      "prompt": "An old sea chart of seven far-away islands (kelp coast, storm plains, ice, red canyon, robot city, night bay, a sky fortress on clouds), parchment edges, a dotted flight path, little clouds. Wide game background, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "map-far"
+    },
+    {
+      "name": "enemies-sub",
+      "prompt": "a small purple robot submarine with a periscope and a round porthole, cute not scary, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "sub",
+      "max": 512
+    },
+    {
+      "name": "enemies-kite",
+      "prompt": "a purple robot kite with a crackling electric ribbon tail, cute not scary, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "kite",
+      "max": 512
+    },
+    {
+      "name": "enemies-skater",
+      "prompt": "a small purple robot on ice skates with a scarf, cute not scary, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "skater",
+      "max": 512
+    },
+    {
+      "name": "enemies-burrower",
+      "prompt": "a small purple mole-like digging robot with a drill nose popping out of sand, cute not scary, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "burrower",
+      "max": 512
+    },
+    {
+      "name": "enemies-fixer",
+      "prompt": "a small purple robot drone holding a spanner with a green repair light, cute not scary, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "fixer",
+      "max": 512
+    },
+    {
+      "name": "enemies-lantern",
+      "prompt": "a small purple robot drone carrying a glowing paper lantern, cute not scary, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "lantern",
+      "max": 512
+    },
+    {
+      "name": "enemies-shieldbot",
+      "prompt": "a small purple robot with a glowing blue hexagon shield bubble generator on its back, cute not scary, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "shieldbot",
+      "max": 512
+    },
+    {
+      "name": "enemies-octopus",
+      "prompt": "Iron Octopus boss: a huge purple robot octopus made of scrap metal with eight segmented arms and a glowing core, cute-scary for children, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "octopus",
+      "max": 900
+    },
+    {
+      "name": "enemies-stormkite",
+      "prompt": "Storm Kite boss: a giant purple robot kite with crackling lightning rods and a glowing core, cute-scary for children, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "stormkite",
+      "max": 900
+    },
+    {
+      "name": "enemies-walrus",
+      "prompt": "Walrus Plough boss: a huge purple robot walrus with a snow-plough blade and tusks, cute-scary for children, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "walrus",
+      "max": 900
+    },
+    {
+      "name": "enemies-drill",
+      "prompt": "Sand Drill boss: a huge purple robot drill worm with a big spinning drill head, cute-scary for children, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "drill",
+      "max": 900
+    },
+    {
+      "name": "enemies-crane",
+      "prompt": "Mega Crane boss: a huge purple robot crane with a wrecking ball on a chain, cute-scary for children, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "crane",
+      "max": 900
+    },
+    {
+      "name": "enemies-owl",
+      "prompt": "Owl-bot boss: a huge purple robot owl with big glowing yellow eyes and metal wings, cute-scary for children, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "owl",
+      "max": 900
+    },
+    {
+      "name": "enemies-queen",
+      "prompt": "Swarm Queen boss: a huge purple robot queen bee-like machine with a crown, turbines and a glowing core, cute-scary for children, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "queen",
+      "max": 900
+    },
+    {
+      "name": "hero-paint-ocean",
+      "prompt": "a small friendly toy jet aeroplane shaped like a falcon, painted ocean blue with white wave stripes, a machine not a bird, no feathers, smooth rounded metal body, cockpit canopy, swept wings spread wide and tail fins, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "paint-ocean",
+      "max": 512
+    },
+    {
+      "name": "hero-paint-storm",
+      "prompt": "a small friendly toy jet aeroplane shaped like a falcon, painted dark purple with bright yellow lightning stripes, a machine not a bird, no feathers, smooth rounded metal body, cockpit canopy, swept wings spread wide and tail fins, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "paint-storm",
+      "max": 512
+    },
+    {
+      "name": "hero-paint-snow",
+      "prompt": "a small friendly toy jet aeroplane shaped like a falcon, painted snow white with pale blue trim, a machine not a bird, no feathers, smooth rounded metal body, cockpit canopy, swept wings spread wide and tail fins, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "paint-snow",
+      "max": 512
+    },
+    {
+      "name": "hero-paint-sand",
+      "prompt": "a small friendly toy jet aeroplane shaped like a falcon, painted desert sand yellow with red stripes, a machine not a bird, no feathers, smooth rounded metal body, cockpit canopy, swept wings spread wide and tail fins, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "paint-sand",
+      "max": 512
+    },
+    {
+      "name": "hero-paint-rust",
+      "prompt": "a small friendly toy jet aeroplane shaped like a falcon, painted rusty orange-brown with metal rivets, a machine not a bird, no feathers, smooth rounded metal body, cockpit canopy, swept wings spread wide and tail fins, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "paint-rust",
+      "max": 512
+    },
+    {
+      "name": "hero-paint-night",
+      "prompt": "a small friendly toy jet aeroplane shaped like a falcon, painted midnight blue with glowing cyan lines, a machine not a bird, no feathers, smooth rounded metal body, cockpit canopy, swept wings spread wide and tail fins, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "paint-night",
+      "max": 512
+    },
+    {
+      "name": "hero-paint-gold",
+      "prompt": "a small friendly toy jet aeroplane shaped like a falcon, painted shining royal gold with purple trim, a machine not a bird, no feathers, smooth rounded metal body, cockpit canopy, swept wings spread wide and tail fins, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "paint-gold",
+      "max": 512
+    },
+    {
+      "name": "items-rocket",
+      "prompt": "a small cartoon rocket missile with orange fins and a bright flame, pointing straight up, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "rocket",
+      "max": 512
+    }
+  ]
+}
