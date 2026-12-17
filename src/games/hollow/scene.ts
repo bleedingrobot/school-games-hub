@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
-import { BUILDINGS, CROPS, MAX_PLOTS } from '../../../shared/hollow/config';
+import { BUILDINGS, CROPS, MAX_PLOTS, SLOW_SPEED } from '../../../shared/hollow/config';
 import { cropOf, isRipe, recipeOf, type Farm } from '../../../shared/hollow/engine';
 import { buildGround } from './ground';
 
@@ -79,6 +79,9 @@ export class FarmScene {
   private ready: Promise<void>;
   private ground: THREE.Mesh;
   private fieldRows: (rows: number) => void = () => {};
+  /** Every model is in (a farm drawn before then would have plots with no soil). */
+  private loaded = false;
+  private drawn = false;
   private down: { x: number; y: number; t: number } | null = null;
   private farm: Farm | null = null;
   private now = 0;
@@ -208,6 +211,7 @@ export class FarmScene {
           }),
       ),
     );
+    this.loaded = true;
     this.dress();
     if (this.farm) this.show(this.farm, this.now);
   }
@@ -279,7 +283,7 @@ export class FarmScene {
   show(farm: Farm, now: number) {
     this.farm = farm;
     this.now = now;
-    if (!this.models.size) return;
+    if (!this.loaded) return;
     // Plots: one group each, its crop model at the stage it has grown to.
     for (let i = 0; i < farm.plots.length; i++) {
       if (!this.plots[i]) {
@@ -307,6 +311,7 @@ export class FarmScene {
             crop.name = 'crop';
             crop.scale.multiplyScalar(this.cropScale(c.id));
             g.add(crop);
+            if (!this.plotKeys[i] && this.drawn) g.userData.pop = performance.now();
           }
         }
         this.plotKeys[i] = key;
@@ -369,6 +374,7 @@ export class FarmScene {
     }
     this.rainOn = farm.rainUntil > now ? 1 : 0;
     this.updateLabels(farm);
+    this.drawn = true;
   }
 
   private cropScales = new Map<string, number>();
@@ -394,6 +400,19 @@ export class FarmScene {
     want.set('orders', { text: '📋 Orders', at: v(SPOTS.orders[0], 3.2, SPOTS.orders[1]), cls: 'place' });
     want.set('barn', { text: '🏠 Barn', at: v(SPOTS.barn[0], 7.5, SPOTS.barn[1]), cls: 'place' });
     want.set('well', { text: '💧 Rain well', at: v(SPOTS.well[0], 4, SPOTS.well[1]), cls: 'place' });
+    // Every plot says what it's doing: empty, growing (time left at today's speed) or ready.
+    const raining = farm.rainUntil > this.now;
+    farm.plots.forEach((pl, i) => {
+      const at = plotSpot(i);
+      const c = cropOf(pl.crop);
+      if (!c) want.set(`plot${i}`, { text: 'Plant here', at: v(at.x, 0.9, at.z), cls: 'empty' });
+      else if (isRipe(pl)) want.set(`plot${i}`, { text: `✨ ${c.name} ready`, at: v(at.x, 2.2, at.z), cls: 'ripe' });
+      else {
+        const left = Math.ceil((c.grow - pl.grown) / (raining ? 1 : SLOW_SPEED));
+        const time = left >= 3600 ? `${Math.floor(left / 3600)} h ${Math.ceil((left % 3600) / 60)} min` : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        want.set(`plot${i}`, { text: `${raining ? '🌧️' : '🌱'} ${time}`, at: v(at.x, 1.8, at.z), cls: raining ? 'wet' : 'grow' });
+      }
+    });
     if (farm.plots.length < MAX_PLOTS) {
       const p = plotSpot(farm.plots.length);
       want.set('buyplot', { text: '➕ Plot', at: v(p.x, 2, p.z), cls: 'small' });
@@ -547,6 +566,10 @@ export class FarmScene {
       if (!crop) continue;
       const ripe = g.userData.ripe === true;
       crop.position.y = ripe ? Math.abs(Math.sin(t * 3 + g.position.x)) * 0.12 : 0;
+      // Just planted: the plot hops so the tap shows.
+      const since = typeof g.userData.pop === 'number' ? (nowMs - g.userData.pop) / 1000 : 9;
+      const hop = since < 0.6 ? Math.sin((since / 0.6) * Math.PI) * 0.25 : 0;
+      g.scale.setScalar(1 + hop);
     }
     // Hens peck and potter; cows wander slowly.
     for (const a of this.animals) {

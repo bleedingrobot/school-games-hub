@@ -40,6 +40,10 @@
 .hh-label--buy { background: #fff3b0; border-color: #e0a92a; }
 .hh-label--locked { opacity: 0.7; background: rgba(240, 240, 240, 0.85); border-color: #999; font-size: 0.72rem; }
 .hh-label--ready { background: #c6f3a6; border-color: #3f9a2b; animation: hh-bob 1s ease-in-out infinite; }
+.hh-label--empty { font-size: 0.68rem; background: rgba(255, 248, 225, 0.8); border-color: #b9894f; color: #6b4a22; }
+.hh-label--grow { font-size: 0.7rem; background: rgba(236, 250, 222, 0.92); border-color: #6aa84f; }
+.hh-label--wet { font-size: 0.7rem; background: rgba(222, 240, 255, 0.95); border-color: #4a90d9; }
+.hh-label--ripe { font-size: 0.72rem; background: #fff3b0; border-color: #e0a92a; font-weight: 800; }
 .hh-label--place { background: rgba(255, 255, 255, 0.95); }
 @keyframes hh-bob { 50% { margin-top: -5px; } }
 
