@@ -9,7 +9,7 @@
  * show; the screen empties it.
  */
 import { ENEMIES, GEM, HEALTH_PER_WAVE, KEEP_HEALTH, MANA, MATHS, STARS, STEP, TOWER, type EnemyKind } from './config';
-import { combineCost, combined, combineProblem, shotStats, type Colour, type Gem, type ShotStats } from './gems';
+import { COLOURS, combineCost, combined, combineProblem, shotStats, type Colour, type Gem, type ShotStats } from './gems';
 import { groundOf, pathShape, pointAlong, type Ground, type LevelData, type PathShape, type Tile } from './level';
 
 export type Targeting = 'first' | 'strongest';
@@ -57,6 +57,8 @@ export type GameEvent =
   | { type: 'leak'; kind: EnemyKind; damage: number }
   | { type: 'wave-start'; wave: number; surge: number }
   | { type: 'well'; correct: boolean; mana: number; streak: number }
+  /** All of a Mana Well round right: a free gem dropped into the bag (none when the bag is full). */
+  | { type: 'chest'; gem: Gem | null }
   | { type: 'keep-low' }
   | { type: 'shield'; healed: number }
   | { type: 'wave-clear'; wave: number; mana: number }
@@ -86,6 +88,8 @@ export interface GameState {
   wellLeft: number;
   /** Right answers in a row at the Mana Well. */
   wellStreak: number;
+  /** Right answers in this break's Mana Well round (all of them right drops the Lucky chest). */
+  wellRoundRight: number;
   /** Extra damage this wave from the Wave Gate (0.25 = +25%). */
   surge: number;
   /** 'ready' until the Keep first drops low; then 'offered' until the student answers; then 'used'. */
@@ -160,6 +164,7 @@ export function newGame(level: LevelData, seed = 1): GameState {
     stars: 0,
     wellLeft: MATHS.well.questions,
     wellStreak: 0,
+    wellRoundRight: 0,
     surge: 0,
     shield: 'ready',
     nextId: 1,
@@ -296,10 +301,12 @@ export function act(state: GameState, action: Action): ActResult {
         mana = MATHS.well.mana + (state.wellStreak >= MATHS.well.streakFrom ? MATHS.well.streakBonus : 0);
         earn(state, mana);
         state.stats.wellMana += mana;
+        state.wellRoundRight++;
       } else {
         state.wellStreak = 0;
       }
       state.events.push({ type: 'well', correct: action.correct, mana, streak: state.wellStreak });
+      if (state.wellLeft === 0 && state.wellRoundRight === MATHS.well.questions) luckyChest(state);
       return OK;
     }
     case 'shield': {
@@ -312,6 +319,16 @@ export function act(state: GameState, action: Action): ActResult {
       return OK;
     }
   }
+}
+
+/** Lucky chest: a free grade 1 or 2 gem of a random colour, if the bag has room. */
+function luckyChest(state: GameState) {
+  const slot = freeSlot(state);
+  const grade = random(state) < MATHS.chest.grade2 ? 2 : 1;
+  const colour = COLOURS[Math.floor(random(state) * COLOURS.length)];
+  const gem: Gem | null = slot < 0 ? null : { id: state.nextId++, grade, colours: [colour] };
+  if (gem) state.inventory[slot] = gem;
+  state.events.push({ type: 'chest', gem });
 }
 
 function startWave(state: GameState, surge: number) {
@@ -499,6 +516,7 @@ export function step(state: GameState) {
     state.events.push({ type: 'wave-clear', wave: state.wave, mana: MANA.waveClear });
     state.surge = 0;
     state.wellLeft = MATHS.well.questions;
+    state.wellRoundRight = 0;
     if (state.wave >= state.level.waves.length) {
       const left = state.keep / KEEP_HEALTH;
       state.stars = left >= STARS.three ? 3 : left >= STARS.two ? 2 : 1;

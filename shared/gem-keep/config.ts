@@ -95,6 +95,8 @@ export const MATHS = {
    * Three questions (James, 20 Nov 2026): all three right gives 190 mana, the same as ten right in a row did before.
    */
   well: { questions: 3, mana: 60, streakFrom: 3, streakBonus: 10 },
+  /** Lucky chest (James, 17 Dec 2026): all of a Mana Well round right drops a free gem, grade 2 this share of the time. */
+  chest: { grade2: 0.35 },
   /** Wave Gate before a boss wave: 3 questions. 3 right = Power Surge (+25% damage that wave), 2 right = +10%. */
   gate: { questions: 3, surge: [0, 0, 0.1, 0.25] as const },
   /** Keep Shield: once a level, when the Keep drops below this share, 5 quick questions, each right one heals this share. */
@@ -104,8 +106,6 @@ export const MATHS = {
    * pass mark teachers set is still out of 10 (5 to 10), so `keyRightNeeded` halves it: 8 out of 10 is 4 out of 5.
    */
   key: { questions: 5, passMark: 8 },
-  /** Gem Forge: combining gems of this grade asks facts from these mastery boxes (none listed = any). */
-  combineBoxes: { 1: [3, 4], 2: [], 3: [0, 1, 2], 4: [0, 1, 2] } as Record<number, number[]>,
   /** Challenge mode: the game keeps running at this share of its speed while a question is up. */
   challengeSpeed: 0.5,
 };

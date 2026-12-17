@@ -1,5 +1,5 @@
 /**
- * The campaign map: ten levels along a trail, with stars, the times tables each one
+ * The campaign map: ten levels along a trail, with stars, and each one
  * practises, and locks until the level before's Level Key is passed.
  *
  * With the painted night map (art.ts), wide screens get the painting with a small gem button for each
@@ -8,7 +8,6 @@
  */
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { CAMPAIGN } from "../../../../shared/gem-keep/levels";
-import { campaignTables } from "../../../../shared/maths/selector";
 import { KeyBadge } from "../../../kit";
 import { CAMPAIGN_MARKERS, campaignUrl } from "../art";
 import { isUnlocked, totalStars, type CampaignProgress } from "../progress";
@@ -103,7 +102,6 @@ export function CampaignMap({
         >
           {CAMPAIGN.map((level, i) => {
             const stars = progress[level.id]?.stars ?? 0;
-            const tables = campaignTables(i + 1);
             return (
               <li key={level.id}>
                 <button
@@ -114,7 +112,7 @@ export function CampaignMap({
                   data-next={
                     (i === next && !progress[level.id]?.keyPassed) || undefined
                   }
-                  aria-label={`${TEXT.levelLabel(i + 1, level.name)}. ${TEXT.levelStars(stars)}. ${TEXT.tablesLabel(tables)}.${open[i] ? "" : ` ${TEXT.locked(i)}.`}`}
+                  aria-label={`${TEXT.levelLabel(i + 1, level.name)}. ${TEXT.levelStars(stars)}.${open[i] ? "" : ` ${TEXT.locked(i)}.`}`}
                   title={open[i] ? level.intro : TEXT.locked(i)}
                   onClick={() => onPlay(i)}
                 >
@@ -123,7 +121,6 @@ export function CampaignMap({
                     {i + 1}
                   </span>
                   <span className="gk-stop__name">{level.name}</span>
-                  <span className="gk-stop__tables">{TEXT.tables(tables)}</span>
                   <Stars stars={stars} className="gk-stop__stars" />
                   {taleWon[i] && <span className="gk-stop__tale" title="Tale challenge won">📜</span>}
                   {!open[i] && (
@@ -243,9 +240,6 @@ function PaintedWorld({
         <h2>{level.name}</h2>
         {level.intro && <p>{level.intro}</p>}
         <p className="gk-world__meta">
-          <span className="gk-stop__tables">
-            {TEXT.tables(campaignTables(shown + 1))}
-          </span>
           <Stars stars={stars} className="gk-world__stars" />
         </p>
         {taleWords && open[shown] && (

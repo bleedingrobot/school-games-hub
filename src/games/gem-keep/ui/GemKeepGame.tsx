@@ -39,8 +39,6 @@ type Selection = { kind: 'tile'; x: number; y: number } | { kind: 'tower'; x: nu
 /** The maths question round on screen, if any. */
 type Quiz =
   | { kind: 'well'; count: number }
-  | { kind: 'forge'; colour: Colour; into: { x: number; y: number } | null }
-  | { kind: 'combine'; from: GemPlace; onto: GemPlace; grade: number }
   | { kind: 'gate' }
   | { kind: 'shield' }
   | { kind: 'key' }
@@ -50,6 +48,8 @@ function gemAt(state: GameState, place: GemPlace): Gem | null {
   if ('slot' in place) return state.inventory[place.slot];
   return towerAt(state, place.x, place.y)?.gem ?? null;
 }
+
+const gemCount = (state: GameState) => state.inventory.filter(Boolean).length;
 
 function groundName(state: GameState, x: number, y: number): string {
   const tower = towerAt(state, x, y);
@@ -174,8 +174,7 @@ export function GemKeepGame({
     [engine, say],
   );
 
-  // Combining asks a question first (harder facts for bigger gems). Problems are caught
-  // before asking, so nobody answers a question for nothing.
+  // Combining happens straight away: no question (James, 17 Dec 2026: less maths for crafting gems).
   const combineInto = useCallback(
     (onto: GemPlace) => {
       if (!combining) return false;
@@ -185,10 +184,13 @@ export function GemKeepGame({
       const problem = combineProblem(a, b);
       if (problem) say(REFUSALS[problem]);
       else if (engine.state.mana < combineCost(a.grade)) say(REFUSALS['no-mana']);
-      else openQuiz({ kind: 'combine', from: combining, onto, grade: a.grade });
+      else if (run({ type: 'combine', from: combining, onto })) {
+        setCombining(null);
+        setSelection('slot' in onto ? { kind: 'gem', slot: onto.slot } : { kind: 'tower', x: onto.x, y: onto.y });
+      }
       return true;
     },
-    [combining, engine, say, openQuiz],
+    [combining, engine, say, run],
   );
 
   // Calm mode pauses the game while a question is up; Challenge mode slows it down.
@@ -281,7 +283,7 @@ export function GemKeepGame({
     if (state.mana < GEM.createCost) return say(REFUSALS['no-mana']);
     // Forging with an empty tower chosen puts the new gem straight in.
     const into = selection?.kind === 'tower' && !towerAt(state, selection.x, selection.y)?.gem ? { x: selection.x, y: selection.y } : null;
-    openQuiz({ kind: 'forge', colour, into });
+    forgeNow(colour, into);
   }
 
   function forgeNow(colour: Colour, into: { x: number; y: number } | null) {
@@ -323,36 +325,16 @@ export function GemKeepGame({
             note={(_, right) => TEXT.wellNote(right)}
             onMarked={(result) => {
               const before = engine.state.mana;
+              const gemsBefore = gemCount(engine.state);
               run({ type: 'well-answer', correct: result.correct });
-              return result.correct ? TEXT.wellReward(engine.state.mana - before, engine.state.wellStreak) : undefined;
+              if (!result.correct) return undefined;
+              const reward = TEXT.wellReward(engine.state.mana - before, engine.state.wellStreak);
+              const lucky = engine.state.wellLeft === 0 && engine.state.wellRoundRight === MATHS.well.questions;
+              return lucky ? `${reward} ${TEXT.chest(gemCount(engine.state) > gemsBefore)}` : reward;
             }}
             onFinish={closeQuiz}
             onClose={closeQuiz}
             closeLabel={TEXT.wellDone}
-          />
-        );
-      case 'forge':
-      case 'combine':
-        return (
-          <MathsRound
-            key={quizNumber}
-            {...common}
-            ctx={quiz.kind === 'combine' && MATHS.combineBoxes[quiz.grade]?.length ? { ...ctx, boxes: MATHS.combineBoxes[quiz.grade] } : ctx}
-            count={1}
-            title={quiz.kind === 'forge' ? TEXT.forgeTitle(quiz.colour) : TEXT.combineTitle}
-            note={() => TEXT.forgeNote}
-            onFinish={({ right }) => {
-              setQuiz(null);
-              if (!right) return say(TEXT.forgeMissed);
-              if (quiz.kind === 'forge') return forgeNow(quiz.colour, quiz.into);
-              if (run({ type: 'combine', from: quiz.from, onto: quiz.onto })) {
-                setCombining(null);
-                const onto = quiz.onto;
-                setSelection('slot' in onto ? { kind: 'gem', slot: onto.slot } : { kind: 'tower', x: onto.x, y: onto.y });
-              }
-            }}
-            onClose={closeQuiz}
-            closeLabel={TEXT.cancel}
           />
         );
       case 'gate':
