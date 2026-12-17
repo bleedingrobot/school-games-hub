@@ -2,7 +2,7 @@
 
 ## Tests
 
-- **How many:** [docs/TESTING.md](../TESTING.md) "How many" is the rule (older and junior games differ). `scripts/test-budget.test.ts` enforces it: a new game id gets 8 unless it's added there (junior games: add the id to `JUNIOR`). The database test file doesn't count.
+- **How many:** [docs/TESTING.md](../TESTING.md) "How many" is the rule (older and junior games differ). `scripts/test-budget.test.ts` enforces it: a new game id gets 8 unless it's added there (junior games: add the id to `JUNIOR`). The database test file doesn't count. Whole suite: each new game raises the cap by 5 (James, 18 Dec 2026): add 5 to the total in `scripts/test-budget.test.ts` and docs/TESTING.md in the game's PR.
 - **While you work:** `npx vitest run shared/<id> src/games/<id> supabase/functions/<id>`.
 - **Before the PR:** `npm run typecheck`, `npm run test:changed` (it also runs the test-budget check, the most common PR failure) and `npm run build`. Don't run `test:all` locally: the PR's Site checks run every test, split across 4 machines. A busy-machine timeout that passes alone with `--testTimeout=30000`: say so in the PR.
 - **A test still sees an old file list** (the home-card check in `src/games/art.test.ts` after moving a card into `src/assets/home/`): vitest keeps a module cache in `node_modules/.vitest-cache` that doesn't notice a file added to an `import.meta.glob` folder. Delete that folder and run again. CI starts fresh, so it never hits this.

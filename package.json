@@ -100,7 +100,9 @@
     "iron:preview": "vite build --config vite.iron-preview.config.ts",
     "showdown:preview": "PREVIEW=showdown vite build --config vite.game-preview.config.ts",
     "potion:sim": "node scripts/potion-sim.mjs",
-    "potion:preview": "PREVIEW=potion vite build --config vite.game-preview.config.ts"
+    "potion:preview": "PREVIEW=potion vite build --config vite.game-preview.config.ts",
+    "deepglow:sim": "node scripts/deepglow-sim.mjs",
+    "deepglow:preview": "PREVIEW=deepglow PREVIEW_INLINE=1 vite build --config vite.game-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-deepglow deepglow-test-page.html"
   },
   "engines": {
     "node": ">=22"

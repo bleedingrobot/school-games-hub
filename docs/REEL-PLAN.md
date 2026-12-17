@@ -9,7 +9,7 @@ bite (`Bites.js`), the line-tension fight (`CatchMinigame.js`), fish sizes and p
 Ported code keeps the MIT notice (`shared/reel/TIDEWATER-LICENSE.md`); the fish, places, people, art and maths are our own.*
 
 Id `reel`, CSS prefix `.rb-`, card group `'easy-maths'`, Years 3 to 6, older-pupil route (copies Falcon Flight, which copies
-Neon Jump). Build contract: [plans/reel/CONTRACT.md](plans/reel/CONTRACT.md). Migration number: `20261218002824`.
+Neon Jump). Build contract: [plans/reel/CONTRACT.md](plans/reel/CONTRACT.md). Migration number: `20261218035237`.
 
 **Status:** being built (17 Dec 2026 NZ).
 

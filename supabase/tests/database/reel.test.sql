@@ -1,4 +1,4 @@
--- Reel Bay (migration 20261218002824, id reel): progress, trips, the switches, the hub hooks and the trophies.
+-- Reel Bay (migration 20261218035237, id reel): progress, trips, the switches, the hub hooks and the trophies.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh reel, then scripts/scratch-test.sh reel supabase/tests/database/reel.test.sql
 begin;

@@ -24,6 +24,30 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'deepglow-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏮',
+    title: 'New game: Deepglow',
+    text: 'Dive into glowing caves, open treasure chests and beat the bosses, all with maths!',
+    game: 'deepglow',
+  },
+  {
+    id: 'brawl-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🤖',
+    title: 'New game: Bolt Brawlers',
+    text: 'Build a robot, beat 12 rival robots and answer a maths question to fire your Super move!',
+    game: 'brawl',
+  },
+  {
+    id: 'cozy-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏝️',
+    title: 'New game: Cozy Island',
+    text: 'Fish, grow a garden, cook and spot birds on your own island, all with maths!',
+    game: 'cozy',
+  },
+  {
     id: 'cinderwatch-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🔥',

@@ -9,7 +9,7 @@ source is cloned at `/tmp/ext/tidewater/src/game/` (`Bites.js`, `CatchMinigame.j
 source and "MIT, see TIDEWATER-LICENSE.md".
 
 Id `reel`, name **Reel Bay**, guide **Gus the gull**, fish buyer **Aunty Moana** (fish stand), shopkeeper **Tama** (tackle
-shed), CSS prefix `.rb-`, card group `'easy-maths'`. Migration `supabase/migrations/20261218002824_reel.sql`.
+shed), CSS prefix `.rb-`, card group `'easy-maths'`. Migration `supabase/migrations/20261218035237_reel.sql`.
 
 ## Files and owners
 
@@ -116,7 +116,7 @@ kingfish of 25 kg snaps 5 kg line under the bot; replay == live (same inputs, sa
 the server: right answer hooks, wrong misses, finish twice counts once, too-fast finish refused, every ladder skill markable
 (copy Falcon's).
 
-## Database (one migration, `20261218002824_reel.sql`)
+## Database (one migration, `20261218035237_reel.sql`)
 
 Copy `20261217151112_falcon.sql` (+ the falcon pulse migration if the trips need it) and change names: `reel_saves`,
 `reel_trips` (seed, spot, time, questions jsonb, answers, results jsonb, coins int, fish int, started_at, finished_at),

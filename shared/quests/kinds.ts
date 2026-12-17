@@ -77,6 +77,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('potion-total', 'Master Brewer', 'potion', 'Potion Shop', 'easy', 'total', 101, 'Get 101 right answers', 'right answer', 'right answers', '⚗️'),
   k('bonkers-daily', 'Daily Smash', 'bonkers', 'Smash Quest', 'easy', 'days', 1, 'Finish 1 adventure (win or lose)', 'adventure', 'adventures', '💥'),
   k('bonkers-total', 'Smash Week', 'bonkers', 'Smash Quest', 'easy', 'total', 4, 'Finish 4 adventures (win or lose)', 'adventure', 'adventures', '🔨'),
+  k('deepglow-daily', 'Daily Delve', 'deepglow', 'Deepglow', 'easy', 'days', 2, 'Finish 2 floors (cleared or not)', 'floor', 'floors', '🏮'),
+  k('deepglow-total', 'Deep Explorer', 'deepglow', 'Deepglow', 'easy', 'total', 8, 'Finish 8 floors (replays count)', 'floor', 'floors', '💠'),
   k('neonjump-daily', 'Daily Jump', 'neonjump', 'Neon Jump', 'easy', 'days', 2, 'Finish 2 levels (replays count)', 'level', 'levels', '⚡'),
   k('neonjump-total', 'Neon Week', 'neonjump', 'Neon Jump', 'easy', 'total', 10, 'Finish 10 levels (replays count)', 'level', 'levels', '🤖'),
   k('falcon-daily', 'Daily Patrol', 'falcon', 'Falcon Flight', 'easy', 'days', 2, 'Finish 2 flights (any result)', 'flight', 'flights', '🦅'),
@@ -95,6 +97,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('orderup-total', 'Order Week', 'orderup', 'Order Up', 'easy', 'total', 4, 'Finish 4 sets of orders (any result)', 'set', 'sets', '📦'),
   k('cinderwatch-daily', 'Daily Watch', 'cinderwatch', 'Cinderwatch', 'easy', 'days', 1, 'Finish 1 battle (win or lose)', 'battle', 'battles', '🔥'),
   k('cinderwatch-total', 'Beacon Week', 'cinderwatch', 'Cinderwatch', 'easy', 'total', 6, 'Finish 6 battles (win or lose)', 'battle', 'battles', '🏰'),
+  k('cozy-daily', 'Island Day', 'cozy', 'Cozy Island', 'easy', 'days', 1, 'Finish 1 island visit (any result)', 'visit', 'visits', '🏝️'),
+  k('cozy-total', 'Island Week', 'cozy', 'Cozy Island', 'easy', 'total', 5, 'Finish 5 island visits (any result)', 'visit', 'visits', '🎣'),
   k('reel-daily', 'Daily Catch', 'reel', 'Reel Bay', 'easy', 'days', 1, 'Finish 1 fishing trip', 'trip', 'trips', '🎣'),
   k('reel-total', 'Big Haul', 'reel', 'Reel Bay', 'easy', 'total', 8, 'Finish 8 fishing trips', 'trip', 'trips', '🐟'),
 ];
