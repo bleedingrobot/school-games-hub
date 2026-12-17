@@ -56,7 +56,7 @@
     },
     {
       "name": "chapter-15",
-      "prompt": "Show the scene only, with no words anywhere. Tiny glow fish live in Crystal Lake. Lightning in the water would scare them. Win without purple gems.",
+      "prompt": "Show the scene only, with no words anywhere. Tiny glow fish live in Crystal Lake. Lightning in the water would scare them. Win without purple gems. A wide full-bleed landscape painting, the cave scene runs right off all four edges of the picture.",
       "size": [
         1216,
         688
@@ -78,7 +78,7 @@
     },
     {
       "name": "chapter-17",
-      "prompt": "Show the scene only, with no words anywhere. Near the lava, green poison bubbles boil over and make a terrible smell. Win without green gems.",
+      "prompt": "Show the scene only, with no words anywhere. Near the lava, green poison bubbles boil over and make a terrible smell. Win without green gems. The painting fills the whole picture edge to edge, with no border, no frame and no white edges.",
       "size": [
         1216,
         688
@@ -89,7 +89,7 @@
     },
     {
       "name": "chapter-18",
-      "prompt": "Show the scene only, with no words anywhere. The Thief's forge is dark and full of tricks. Let no more than 3 enemies reach the Keep.",
+      "prompt": "Show the scene only, with no words anywhere. The Thief's forge is dark and full of tricks. Let no more than 3 enemies reach the Keep. A wide full-bleed landscape painting, the cave scene runs right off all four edges of the picture.",
       "size": [
         1216,
         688
@@ -155,7 +155,7 @@
     },
     {
       "name": "tale-14",
-      "prompt": "Show the scene only, with no words anywhere. The old miners give you a lantern and a map. \"His hideout is past the lake,\" they whisper.",
+      "prompt": "Show the scene only, with no words anywhere. In a dark mine cave, kindly old miners hand a child a glowing lantern and a rolled-up map, pointing towards a far-off underground lake. The painting fills the whole picture edge to edge, with no border, no frame and no white edges.",
       "size": [
         1216,
         688
@@ -166,7 +166,7 @@
     },
     {
       "name": "tale-15",
-      "prompt": "Show the scene only, with no words anywhere. Rockjaw the Mole King dusts off his crown. \"Fine! The Thief promised me shiny gems, but he never paid me anyway.\"",
+      "prompt": "Show the scene only, with no words anywhere. Rockjaw the Mole King, a big grumpy cartoon mole wearing a crown, folds his arms and turns away sulkily in a dark cave lit by lanterns. The painting fills the whole picture edge to edge, with no border, no frame and no white edges.",
       "size": [
         1216,
         688
@@ -177,7 +177,7 @@
     },
     {
       "name": "tale-16",
-      "prompt": "Show the scene only, with no words anywhere. The happy roots wriggle aside and open a tunnel straight down. You can feel warm air coming up from below.",
+      "prompt": "Show the scene only, with no words anywhere. The happy roots wriggle aside and open a tunnel straight down. You can feel warm air coming up from below. The painting fills the whole picture edge to edge, with no border, no frame and no white edges.",
       "size": [
         1216,
         688
@@ -199,7 +199,7 @@
     },
     {
       "name": "tale-18",
-      "prompt": "Show the scene only, with no words anywhere. You find the Thief's workshop full of stolen gems. You send them all home to their owners, one by one.",
+      "prompt": "Show the scene only, with no words anywhere. You find the Thief's workshop full of stolen gems. You send them all home to their owners, one by one. The painting fills the whole picture edge to edge, with no border, no frame and no white edges.",
       "size": [
         1216,
         688
@@ -221,7 +221,7 @@
     },
     {
       "name": "tale-20",
-      "prompt": "Show the scene only, with no words anywhere. The Gem Thief drops the Heart Gem. \"All right, all right, you win!\" It glows so brightly the whole cave lights up.",
+      "prompt": "Show the scene only, with no words anywhere. The sneaky masked Gem Thief drops a huge glowing Heart Gem, which shines so brightly the whole crystal cave lights up. The painting fills the whole picture edge to edge, with no border, no frame and no white edges.",
       "size": [
         1216,
         688
@@ -243,7 +243,7 @@
     },
     {
       "name": "thief-2",
-      "prompt": "Show the scene only, with no words anywhere. Then the floor cracks open. Out pops someone in a black mask, holding a sack. \"Ooh, shiny!\" he giggles. The Gem Thief is a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a sack, cheeky not scary.",
+      "prompt": "Show the scene only, with no words anywhere. The cave floor cracks open and out pops the Gem Thief, a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a sack, giggling, cheeky not scary. The painting fills the whole picture edge to edge, with no border, no frame and no white edges.",
       "size": [
         1216,
         688
@@ -254,7 +254,7 @@
     },
     {
       "name": "thief-3",
-      "prompt": "Show the scene only, with no words anywhere. He grabs the Heart Gem and dives back down the hole. \"Catch me if you can!\" It is the Gem Thief! The Gem Thief is a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a sack, cheeky not scary.",
+      "prompt": "Show the scene only, with no words anywhere. The Gem Thief, a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, grabs a big glowing heart-shaped gem and dives back down a hole in the cave floor, cheeky not scary. The painting fills the whole picture edge to edge, with no border, no frame and no white edges.",
       "size": [
         1216,
         688
@@ -298,7 +298,7 @@
     },
     {
       "name": "ending2-3",
-      "prompt": "Show the scene only, with no words anywhere. Your name gets a second page in the big book of Keepers: \"Keeper of the Underdeep.\"",
+      "prompt": "Show the scene only, with no words anywhere. A huge old magic book lies open on a stone stand in a crystal cave, glowing gems and a lantern around it, the pages shining with golden light and little stars, no writing on the pages. A wide full-bleed landscape painting, the cave scene runs right off all four edges of the picture.",
       "size": [
         1216,
         688
@@ -332,7 +332,7 @@
     },
     {
       "name": "bat",
-      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small cheeky cave bat with big ears and wide wings, purple-grey fur, flying, cartoon game enemy, friendly not scary.",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small cheeky cartoon cave bat with big ears and wide purple-grey wings spread out, flying, friendly not scary. Full body game sprite shown by itself with plenty of empty plain pale lavender space all around it, nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -344,7 +344,7 @@
     },
     {
       "name": "slime",
-      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A round wobbly green slime blob with two big eyes and a goofy grin, shiny and squishy.",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A round wobbly green slime blob with two big eyes and a goofy grin, shiny and squishy, sitting on nothing. Full body game sprite shown by itself with plenty of empty plain pale lavender space all around it, nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -356,7 +356,7 @@
     },
     {
       "name": "slimeling",
-      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A tiny round green slime blob with big eyes, half the size of a big slime, cute.",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A tiny round green slime blob with big cute eyes, shiny and squishy, sitting on nothing. Full body game sprite shown by itself with plenty of empty plain pale lavender space all around it, nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -368,7 +368,7 @@
     },
     {
       "name": "beetle",
-      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A chunky shell beetle with a thick shiny bronze armoured shell and little legs, game enemy, friendly not scary.",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A chunky shell beetle with a thick shiny bronze armoured shell and little legs, game enemy, friendly not scary. Just the thing itself standing alone on the flat lavender background: no badge, no sticker, no card, no border, no backdrop scene behind it.",
       "size": [
         1024,
         1024
@@ -392,7 +392,7 @@
     },
     {
       "name": "thief",
-      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. The Gem Thief: a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a bulging sack of gems over his shoulder, cheeky grin, cartoon boss.",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. The Gem Thief: a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a bulging sack of gems over his shoulder, cheeky grin, cartoon boss. Just the thing itself standing alone on the flat lavender background: no badge, no sticker, no card, no border, no backdrop scene behind it.",
       "size": [
         1024,
         1024
@@ -428,7 +428,7 @@
     },
     {
       "name": "lava",
-      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small round lava vent in dark rock, bubbling bright orange lava in the middle, flat, fits one square tile.",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small round lava vent in dark rock, bubbling bright orange lava in the middle, flat, fits one square tile. Just the thing itself standing alone on the flat lavender background: no badge, no sticker, no card, no border, no backdrop scene behind it.",
       "size": [
         1024,
         1024
@@ -452,7 +452,7 @@
     },
     {
       "name": "keep-lighthouse",
-      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small striped red and white stone lighthouse with a glowing lamp room on top, round door at the bottom.",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small striped red and white stone lighthouse with a glowing lamp room on top, round door at the bottom. Just the thing itself standing alone on the flat lavender background: no badge, no sticker, no card, no border, no backdrop scene behind it.",
       "size": [
         1024,
         1024
@@ -476,7 +476,7 @@
     },
     {
       "name": "keep-mushroom",
-      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A fat red-and-white spotted mushroom house with a round door and windows glowing warm, a little chimney.",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A fat red-and-white spotted mushroom house with a round door and windows glowing warm, a little chimney. Just the thing itself standing alone on the flat lavender background: no badge, no sticker, no card, no border, no backdrop scene behind it.",
       "size": [
         1024,
         1024
