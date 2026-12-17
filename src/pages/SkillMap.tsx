@@ -65,6 +65,7 @@ const LADDER_GAMES = [
   'Toon Flap',
   'Neon Jump',
   'Falcon Flight',
+  'Cinderwatch',
   'Gem Keep',
   'Clan Quest',
   'Star Trader',
