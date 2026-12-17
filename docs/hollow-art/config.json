@@ -4,7 +4,8 @@
   "filename_prefix": "hollow/img",
   "style": "s",
   "styles": {
-    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. "
+    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. ",
+    "tile": "Flat top-down seamless tiling texture seen straight from above, completely flat surface filling the whole picture, even all over, no perspective, no horizon, no border, soft painterly storybook game art, warm sunny light, rich saturated colours, no text, no letters, no numbers. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters",
   "inbox": "~/dragon-art-inbox/hollow-art",
@@ -21,6 +22,59 @@
       ],
       "kind": "card",
       "file": "hollow"
+    },
+    {
+      "name": "tile-grass",
+      "prompt": "Seamless tile: lush soft green meadow grass seen from straight above, painted brush strokes of light and dark green grass blades, a few tiny white and yellow clover flowers scattered evenly, gentle sunlit patches. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": "ground",
+      "file": "grass",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-path",
+      "prompt": "Seamless tile: a sandy light brown packed dirt farm path seen from straight above, small rounded pebbles and a few tufts of grass, soft painted texture. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": "ground",
+      "file": "path",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-soil",
+      "prompt": "Seamless tile: rich dark brown tilled farm soil seen from straight above, soft crumbly earth with gentle furrow lines running left to right, a few tiny pebbles, soft painted texture. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": "ground",
+      "file": "soil",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "horizon",
+      "prompt": "A wide panorama of the countryside seen from a farm: gentle rolling green hills, round leafy trees and woods, a far blue mountain line, fluffy white clouds in a soft blue sky, warm sunny light, storybook landscape painting, the bottom edge is green grass, no buildings, no people, no animals, no text.",
+      "size": [
+        1536,
+        512
+      ],
+      "kind": "scene",
+      "folder": "sky",
+      "file": "horizon"
     }
   ]
 }

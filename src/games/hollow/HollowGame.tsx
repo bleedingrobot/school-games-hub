@@ -268,7 +268,10 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
         setToast(`${c.name}: ${secondsWords(left)} more in the rain${farm.rainUntil > now() ? '' : ' (slow without rain)'}.`);
       } else {
         const s = cropOf(seed);
-        if (s && doAction({ t: 'plant', plot: p.i, crop: s.id })) sfx('plant');
+        if (s && doAction({ t: 'plant', plot: p.i, crop: s.id })) {
+          sfx('plant');
+          setToast(`🌱 ${s.name} planted! It grows fastest in the rain.`);
+        }
         else setToast(s ? `${s.name} seeds cost ${s.seed} coins. Sell crops or fill orders for more.` : 'Pick a seed first.');
       }
     } else if (p.kind === 'well') ask();
@@ -294,15 +297,8 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
-  const onDone = () => {
-    const q = nextQuestion.current;
-    nextQuestion.current = null;
-    if (q) setView((v) => (v ? { ...v, question: q } : v));
-    setQuestionKey((k) => k + 1);
-    // Keep the rain coming: the next question follows straight away until the pupil closes it.
-    if (q && (view?.rightToday ?? 0) < RIGHT_PER_DAY) send(undefined, true).catch(() => undefined);
-    else setAsking(false);
-  };
+  // One question per tap of the cloud (James, 18 Dec 2026 NZ: less maths): the pop-up closes after each answer.
+  const onDone = () => closeQuestion();
   const closeQuestion = () => {
     setAsking(false);
     const q = nextQuestion.current;
