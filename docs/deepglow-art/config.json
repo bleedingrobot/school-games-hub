@@ -271,7 +271,7 @@
     },
     {
       "name": "prop-stairs",
-      "prompt": "Video game object, stone stairs going down into a hole in a cave floor, glowing with soft golden-white light from below, seen from a three-quarter view from slightly above (isometric game angle). Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game object, a round dark hole in a flat patch of stone cave floor with grey stone steps going DOWN into it, the steps sink downwards and disappear into the darkness of the hole, soft blue-green glowing light rising up out of the hole, seen from a three-quarter view from slightly above (isometric game angle), flat ground, no mound, no hill, no steps going up. Single game sprite on a plain pure white background, clean empty white all around, centred, whole object visible, no text.",
       "size": [
         1024,
         1024
