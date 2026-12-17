@@ -227,8 +227,29 @@
     transform: translate(-50%, 0);
   }
 }
+/* The island's journals open on the right, under our Hub buttons (not behind them). Phones: clear of our button column. */
+.ci-window .ci-root #ci-fish-journal,
+.ci-window .ci-root #ci-bird-journal,
+.ci-window .ci-root #ci-cook-book {
+  top: 128px;
+  max-height: calc(100% - 290px);
+  overflow-y: auto;
+}
+@media (max-width: 760px) {
+  .ci-window .ci-root #ci-fish-journal,
+  .ci-window .ci-root #ci-bird-journal,
+  .ci-window .ci-root #ci-cook-book {
+    top: calc(max(8px, env(safe-area-inset-top)) + 70px);
+    right: 64px;
+    max-height: calc(100% - 250px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ci-hbtn {
     transition: none;
   }
+}
+.ci-cover--painted {
+  background-size: cover;
+  background-position: center;
 }

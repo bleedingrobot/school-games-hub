@@ -606,3 +606,13 @@
 @media (prefers-reduced-motion: reduce) {
   .ci-root *, .ci-root *::before, .ci-root *::after { transition: none !important; animation: none !important; }
 }
+
+/* Painted fish, birds, dishes and plants (./island/art.ts): round pictures in the journals and new-find messages. */
+.ci-root .ci-pic { width: 44px; height: 44px; flex: none; object-fit: contain; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 250, 238, 0.95) 55%, rgba(255, 250, 238, 0.5)); }
+.ci-root .ci-pic--unknown { filter: brightness(0) opacity(0.28); background: rgba(var(--ink-rgb), 0.06); }
+.ci-root .ci-fish-row .ci-pic { margin: -4px 0; }
+.ci-root .ci-row.ci-row--pic { justify-content: flex-start; align-items: center; gap: 10px; }
+.ci-root #ci-toast.ci-toast--pic { display: flex; align-items: center; gap: 12px; text-align: left; }
+.ci-root #ci-toast .ci-pic { width: 64px; height: 64px; }
+.ci-root .ci-fish-row:has(.ci-pic) { grid-template-columns: 44px 1fr auto; }

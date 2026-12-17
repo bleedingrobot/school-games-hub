@@ -645,12 +645,16 @@ export function installCore(Cozy, env) {
         toast.classList.remove('ci-visible');
       }
     },
-    toast(text, seconds) {
+    toast(text, seconds, picture) {
       const toast = this.el('toast');
       if (!toast || Cozy.dead) {
         return;
       }
       toast.textContent = forScreen(text);
+      toast.classList.toggle('ci-toast--pic', !!picture);
+      if (picture) {
+        toast.prepend(picture);
+      }
       toast.classList.add('ci-visible');
       this.toastTimer = seconds || 4;
     },
