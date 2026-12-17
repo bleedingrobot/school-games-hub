@@ -9,6 +9,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { BUILDINGS, CROPS, MAX_PLOTS } from '../../../shared/hollow/config';
 import { cropOf, isRipe, recipeOf, type Farm } from '../../../shared/hollow/engine';
+import { buildGround } from './ground';
 
 const MODEL_URLS = import.meta.glob('./models/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const url = (name: string) => MODEL_URLS[`./models/${name}.glb`];
@@ -77,6 +78,7 @@ export class FarmScene {
   private start = performance.now();
   private ready: Promise<void>;
   private ground: THREE.Mesh;
+  private fieldRows: (rows: number) => void = () => {};
   private down: { x: number; y: number; t: number } | null = null;
   private farm: Farm | null = null;
   private now = 0;
@@ -113,17 +115,17 @@ export class FarmScene {
     this.sun.shadow.bias = -0.0005;
     this.scene.add(this.sun);
 
-    // Grass, a soil field and a path.
-    this.ground = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshLambertMaterial({ color: '#7cbf4e' }));
-    this.ground.rotation.x = -Math.PI / 2;
-    this.ground.receiveShadow = true;
-    this.scene.add(this.ground);
-    const path = new THREE.Mesh(new THREE.PlaneGeometry(3, 40), new THREE.MeshLambertMaterial({ color: '#d9c08f' }));
-    path.rotation.x = -Math.PI / 2;
-    path.rotation.z = Math.PI / 2;
-    path.position.set(0, 0.012, -7);
-    path.receiveShadow = true;
-    this.scene.add(path);
+    // Painted grass, path, soil field, yards and the countryside all round (ground.ts; plain colours until painted).
+    const rows = Math.ceil(MAX_PLOTS / COLS);
+    const yards: [number, number, number][] = [
+      [...SPOTS.farmhouse.slice(0, 2), 3.6], [...SPOTS.barn.slice(0, 2), 4], [...SPOTS.bakery.slice(0, 2), 2.8],
+      [...SPOTS.coop.slice(0, 2), 2.6], [...SPOTS.cowshed.slice(0, 2), 3], [...SPOTS.kitchen.slice(0, 2), 2.8],
+      [...SPOTS.market.slice(0, 2), 2.6], [...SPOTS.well.slice(0, 2), 1.8],
+    ] as [number, number, number][];
+    const ground = buildGround(this.renderer.capabilities.getMaxAnisotropy(), [0, FIELD_Z - 1.5 * GAP, COLS * GAP + 1.6, GAP, rows], yards);
+    this.fieldRows = ground.fieldRows;
+    this.ground = ground.grass;
+    this.scene.add(this.ground, ...ground.extras);
 
     // Rain: falling streaks over the farm, shown while it rains.
     const drops = 1400;
@@ -313,6 +315,7 @@ export class FarmScene {
     }
     // The sign for the next plot to buy.
     this.forSale.visible = farm.plots.length < MAX_PLOTS;
+    this.fieldRows(Math.ceil(farm.plots.length / COLS));
     if (this.forSale.visible) this.forSale.position.copy(plotSpot(farm.plots.length));
 
     // Buildings: owned ones solid, ones to buy as a see-through ghost.
