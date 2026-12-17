@@ -276,7 +276,7 @@ export class Scene {
     const z = this.z;
     this.light(v);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    drawVoid(ctx, this.w, this.h, v.cave);
+    drawVoid(ctx, this.w, this.h, v.cave, this.camX, this.camY);
     ctx.save();
     ctx.translate(look.shakeX, look.shakeY);
     const b = this.bounds();

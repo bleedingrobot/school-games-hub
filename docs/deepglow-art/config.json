@@ -57,6 +57,39 @@
       "file": "title"
     },
     {
+      "name": "back-play-mossglow",
+      "prompt": "A vast dark underground cavern far away in the distance: faint mossy green rock walls, hanging roots and ferns, a few soft glowing mushrooms, blue-green glow-worm lights like faint stars on the cave ceiling, misty green haze. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no floor in the middle, no path, no characters, no text, painted as a distant blurred background.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "play-mossglow"
+    },
+    {
+      "name": "back-play-crystal",
+      "prompt": "A vast dark underground ice cavern far away in the distance: faint blue and violet crystal spires, frozen icicles, a dim frozen waterfall, cold mist, a few soft blue crystal glints like faint stars. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no floor in the middle, no path, no characters, no text, painted as a distant blurred background.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "play-crystal"
+    },
+    {
+      "name": "back-play-ember",
+      "prompt": "A vast dark underground volcanic cavern far away in the distance: faint black basalt columns, thin dim rivers of orange lava far below, drifting embers and warm smoky haze, a few soft orange glints. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no floor in the middle, no path, no characters, no text, painted as a distant blurred background.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "play-ember"
+    },
+    {
       "name": "hero-knight",
       "prompt": "Video game hero character, a brave young knight child in shiny silver armour with a blue tunic, a small round helmet, holding a short sword and a little lantern on the belt, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, standing ready, facing down and to the right. No plants, no bushes, no ground. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
       "size": [
