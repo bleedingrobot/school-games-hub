@@ -38,7 +38,7 @@ export const cozyIsland: GameDefinition = {
   Play: CozyPlay,
   ranked: false,
   noBots: true,
-  group: 'easy-maths',
+  group: 'complex-maths',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {
