@@ -244,6 +244,13 @@
     max-height: calc(100% - 250px);
   }
 }
+@media (min-width: 961px) {
+  /* Wide screens: the visit dots sit beside the buttons in one row, so the top right isn't stacked two deep. */
+  .ci-top {
+    flex-direction: row;
+    align-items: center;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ci-hbtn {
     transition: none;
