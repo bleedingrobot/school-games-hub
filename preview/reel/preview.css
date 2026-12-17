@@ -1,0 +1,8 @@
+html, body { margin: 0; min-height: 100%; }
+body { background: #0a3a63; }
+.rbp-tools { position: fixed; right: 8px; bottom: 8px; z-index: 60; max-width: 340px; background: #fff; border: 2px solid #e8574a; border-radius: 12px; padding: 4px 10px; font: 14px system-ui, sans-serif; color: #0f172a; }
+.rbp-tools summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.rbp-tools p { margin: 4px 0; }
+.rbp-tools button { margin: 3px; min-height: 44px; padding: 2px 12px; border-radius: 8px; border: 1px solid #0f8fb8; background: #e6f7ff; cursor: pointer; font: inherit; color: #0f172a; }
+.rbp-tools { right: 4px; bottom: auto; top: 50%; max-width: min(340px, calc(100vw - 8px)); opacity: 0.85; }
+.rbp-tools:not([open]) summary { min-width: 44px; justify-content: center; }

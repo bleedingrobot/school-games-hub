@@ -1,0 +1,6 @@
+html, body { margin: 0; min-height: 100%; }
+body { background: #0d1638; }
+.dgp-tools { position: relative; margin: 12px auto 16px; max-width: 520px; background: #fff; border: 2px solid #2bb58c; border-radius: 12px; padding: 4px 10px; font: 14px system-ui, sans-serif; color: #0f172a; }
+.dgp-tools summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.dgp-tools p { margin: 4px 0; }
+.dgp-tools button { margin: 3px; min-height: 44px; padding: 2px 12px; border-radius: 8px; border: 1px solid #2a2f7a; background: #e6fff6; cursor: pointer; font: inherit; color: #0f172a; }

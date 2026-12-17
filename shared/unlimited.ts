@@ -24,6 +24,7 @@ export const UNLIMITED_GAMES = [
   { id: 'falcon', name: 'Falcon Flight', lifts: 'new waves' },
   { id: 'boostball', name: 'Boost Ball', lifts: 'matches' },
   { id: 'brawl', name: 'Bolt Brawlers', lifts: 'new rivals' },
+  { id: 'deepglow', name: 'Deepglow', lifts: 'new floors' },
 ] as const;
 
 export type UnlimitedGame = (typeof UNLIMITED_GAMES)[number]['id'];

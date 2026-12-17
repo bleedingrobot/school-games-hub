@@ -1,4 +1,4 @@
--- Boost Ball (migration 20261218013639, id boostball): progress, matches, the switch, the hub hooks and the trophies.
+-- Boost Ball (migration 20261218041318, id boostball): progress, matches, the switch, the hub hooks and the trophies.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh boostball, then scripts/scratch-test.sh boostball supabase/tests/database/boostball.test.sql
 begin;

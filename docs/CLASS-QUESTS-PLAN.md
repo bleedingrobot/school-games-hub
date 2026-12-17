@@ -236,7 +236,7 @@ a normal day's play; weekly totals are about two to four days' worth, so a misse
 
 ## Boost Ball (17 Dec 2026 NZ)
 
-In the game's own migration (20261218013639_boostball.sql). Any finished match counts (8 matches a day); a quit match doesn't.
+In the game's own migration (20261218041318_boostball.sql). Any finished match counts (8 matches a day); a quit match doesn't.
 
 | Game | Quest | Kind | To finish | Counted by |
 |---|---|---|---|---|
@@ -250,3 +250,12 @@ Migration 20261218001930_brawl.sql (with the game).
 |---|---|---|---|---|
 | Bolt Brawlers | **Daily Sparring** | days | Finish **2 fights** (any result), 5 of 7 days | `brawl_runs` closed with a finish time (10 fights a day) |
 | Bolt Brawlers | **Brawl Week** | total | Finish **8 fights** this week | same |
+
+## Cozy Island (17 Dec 2026 NZ)
+
+In the game's own migration, 20261218012309_cozy.sql (tested in supabase/tests/database/cozy.test.sql). A visit is six maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Kind | To finish | Counted by |
+|---|---|---|---|---|
+| Cozy Island | **Island Day** | days | Finish **1 visit** (any result), 5 of 7 days | `cozy_visits` closed with a finish time |
+| Cozy Island | **Island Week** | total | Finish **5 visits** this week | same |

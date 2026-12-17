@@ -124,9 +124,15 @@ export const TROPHY_ART: Record<string, string> = {
   // Boost Ball (docs/boostball-trophies-art/config.json).
   'boostball-champions': 'boostball-champions',
   'boostball-golden-boot': 'golden-boot',
+  // Deepglow (docs/deepglow-trophies-art/config.json).
+  'deepglow-trophy': 'deepglow-trophy',
+  'golden-lantern': 'golden-lantern',
   // Cinderwatch (docs/cinderwatch-art/config.json).
   'cinderwatch-keeper': 'cinderwatch-keeper',
   'golden-beacon': 'golden-beacon',
+  // Bolt Brawlers (docs/brawl-trophies-art/config.json).
+  'bolt-brawlers-belt': 'bolt-brawlers-belt',
+  'golden-gloves': 'golden-gloves',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
   // Holiday quests (docs/holiday-art/config.json).

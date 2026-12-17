@@ -4,7 +4,7 @@
 
 James asked for a game from patch.gg's **KICKOFF** by blendi (https://patch.gg/games/blendi/kickoff) on 17 Dec 2026 and
 picked the name **Boost Ball** on a card. Game id `boostball`, CSS prefix `.bb-`, card group `'easy-maths'`, Years 3 to 6.
-Migration number when written: `20261218013639` (check again before the PR: `node scripts/migration-numbers.mjs`).
+Migration number when written: `20261218041318` (check again before the PR: `node scripts/migration-numbers.mjs`).
 
 **Boost Ball** is rocket-car football: drive a boosting car up the walls, jump, fly, and hit a giant ball into the other
 team's goal, alone or with computer team-mates against computer teams.

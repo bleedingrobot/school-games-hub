@@ -1,0 +1,23 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. docs/COZY-ART-PLAN.md. Only the home card is painted: the island itself is drawn in code (3D).",
+  "game": "cozy",
+  "filename_prefix": "cozy/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright flat storybook landscape illustration for a children's game, soft painterly shading, clean simple shapes, rich warm colours, calm sky at the top, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, people's faces, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/cozy-art",
+  "picks": "docs/cozy-art/picks.json",
+  "art_dir": "src/games/cozy/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-cozy",
+      "prompt": "A small round green island in a calm turquoise sea, seen from a little above: a white cottage with a terracotta red roof and a chimney, dark green pine trees and round leafy trees, a sandy beach ring with grey rocks, a wooden dock with a fishing rod and a little rowing boat, a ginger cat sitting on the dock, lily pads on the water, soft afternoon light, wide landscape picture for a game title card, no text.",
+      "size": [1536, 864],
+      "kind": "card",
+      "file": "cozy"
+    }
+  ]
+}
