@@ -25,6 +25,8 @@ export interface WorldOptions extends QuestOptions {
   fast?: boolean;
   /** Today's battle limit is reached (battleCap.ts): no wild battles and no trainers. Tower trainers still battle. */
   resting?: boolean;
+  /** The teacher turned the alien world off for the class (AW.10): the rocket stays on Earth. */
+  alienOff?: boolean;
 }
 
 export const START_BAG: Bag = { potion: 5, ball: 10 };
@@ -272,6 +274,7 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
     const built = questOf(q?.state ?? state).flags.includes(ROCKET_FLAG);
     if (thing.kind === 'rocket' && built) {
       const to: LaunchTo = map.id === LAUNCH.numora.map ? 'earth' : 'numora';
+      if (to === 'numora' && opts.alienOff) return { state: q?.state ?? state, thing, talk: { pages: [...(q?.pages ?? []), 'The rocket is ready, but your teacher has paused trips to Planet Numora for now. Ask them about it!'] } };
       const where = to === 'earth' ? 'home to Earth' : 'to Planet Numora';
       return { state: q?.state ?? state, thing, talk: { pages: [...(q?.pages ?? []), `The rocket is fuelled and ready. Blast off ${where}!`] }, launch: to };
     }

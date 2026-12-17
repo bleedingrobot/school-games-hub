@@ -132,7 +132,7 @@ select is((select count(*)::integer from public.achievements where player = pg_t
 select pg_temp.save('d', 5, owned => 75, seen => 75, badges => 6, finals => 6);
 select is((select count(*)::integer from public.achievements where player = pg_temp.id('d') and achievement like 'mm-%'), 8,
   'saving again does not earn them twice');
-select is((select count(*)::integer from public.achievement_types where game = 'monsters'), 13, 'there are thirteen to earn (five for quests)');
+select is((select count(*)::integer from public.achievement_types where game = 'monsters'), 25, 'there are twenty-five to earn (five for quests, twelve on Planet Numora)');
 
 -- ---- The "most monsters" board ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
@@ -172,8 +172,8 @@ select throws_ok($$ select public.teacher_set_monsters('{"enabled":true,"topics"
   'at least one topic stays on');
 select throws_ok($$ select public.teacher_set_monsters('{"enabled":true,"topics":["pizza"]}', target_class => current_setting('test.cls')::uuid) $$, '22023', null, 'unknown topics are refused');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
-select is((select count(*)::integer from jsonb_array_elements(public.my_progress() -> 'achievements') a where a ->> 'game' = 'monsters'), 13,
-  'students see the thirteen achievements while the game is on');
+select is((select count(*)::integer from jsonb_array_elements(public.my_progress() -> 'achievements') a where a ->> 'game' = 'monsters'), 25,
+  'students see the twenty-five achievements while the game is on');
 select is(public.progress_rules() -> 'monsters', '{"wildWinsPerPoint":3,"trainerWin":3,"badge":8}'::jsonb, '... and the points rules');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e', 'mr.teacher@douglaspark.school.nz');
 select is(public.teacher_set_monsters('{"enabled":false,"topics":["add-sub","fractions"]}', target_class => current_setting('test.cls')::uuid) ->> 'enabled', 'false', 'and off again');

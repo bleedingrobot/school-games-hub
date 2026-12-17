@@ -6,7 +6,7 @@ https://claude.ai/artifact/3rsrBWCTUHaQKFB5kVsMfc: James voted **Yes to all 41 i
 live without stopping (standing rule, 23 Nov). Kept separate from the Star Trader alien invasion: these aliens are
 friendly monsters to catch and help. No invasion.*
 
-**Status:** AW.1-AW.8 LIVE (#1322, #1324, #1327, #1329, #1330, #1332, #1333, #1334). AW.9 in PR: Cosmic forms (`Monster.cosmic`; `canGoCosmic`/`attacksOf` in `rules.ts`: final-form Earth monster, level ≥ 55, grows when it gains exp with the planet cap; ×1.15 atk/def/hp and a `Cosmic <big attack>` +15 power; engine event `cosmic`; save check allows `cosmic` only on final Earth forms at 55+ and the pool signature carries it; starry glow `.mb-me.is-cosmic`) and Stretch power ups (`QuestionContext.stretchOnly` makes `AutoPack` ask only the next rung; on maps with area ≥ 8 the power up asks it when there is one, action `{ kind: 'power-up', stretch: true }`, ×1.4 / quick ×1.6 via `TUNING.stretchPowerUp`; server allows `stretch` only at area ≥ 8 on a ladder question). Next: AW.10.
+**Status:** AW.1-AW.9 LIVE (#1322, #1324, #1327, #1329, #1330, #1332, #1333, #1334, #1337). AW.10 in PR: migration `20261217124659_monsters_alien_rewards.sql`: `monster_alien_counts(world)` read from the saved world (no new count columns) and added to `monster_quest_counts`; 12 achievements (`mm-lift-off` … `mm-star-keeper`, sorts 14-25); trophies `mm-space`, `mm-stars`, `mm-aliens` (picture), `mm-two-worlds` plus the special title `space-ranger` and `monster_saves.landed_at`, all from the BEFORE trigger `monster_alien_rewards`; `monster_alien_board(scope, which)` (Leaderboard → Maths Monsters → Most aliens / First to land, with the who-filter); `teacher_monster_aliens(class)` table and the `app_settings.monsters_alien` switch (`teacher_set_monsters_alien`) on the Monsters teacher settings (off = the rocket stays on Earth; client-side only); space suit look (`SPACE_SUIT_LOOK`, all six Star badges, save-checked). Trophy art is not mapped in `src/avatar/paintedArt.ts` yet (AW.11). Next: AW.11.
 
 Rules today: [MONSTER-PLAN.md](../../MONSTER-PLAN.md), [MONSTERS-QUESTS-PLAN.md](../../MONSTERS-QUESTS-PLAN.md).
 Code: `shared/monsters/` (rules, save check), `src/games/monsters/` (screens), `scripts/monster-maps/` (maps),
@@ -160,8 +160,8 @@ scene, Zib, Star Keeper, 4 trophies, market. Music: ACE-Step tracks for the plan
 | AW.6 | Star bits, alien market, Star nets, Moon berries, meteor eggs | LIVE (#1330) |
 | AW.7 | Comet visitor of the day + space weather | LIVE (#1333) |
 | AW.8 | Six alien puzzle spots | LIVE (#1334) |
-| AW.9 | Cosmic forms + stretch questions | PR |
-| AW.10 | Achievements, trophies, Space Ranger title + suit look, alien board, teacher view + switch | |
+| AW.9 | Cosmic forms + stretch questions | LIVE (#1337) |
+| AW.10 | Achievements, trophies, Space Ranger title + suit look, alien board, teacher view + switch | PR |
 | AW.11 | Paint all art + music via Remote Control; swap stand-ins | |
 
 Every stage: save check + tests for what it adds (Monsters test budget is full: extend existing tests rather than add

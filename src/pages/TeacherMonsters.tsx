@@ -12,11 +12,11 @@ import { EARLY_FACTS } from '../../shared/maths/skillPacks/earlyFacts';
 import { GENERATED } from '../../shared/maths/skillPacks/generated';
 import { speciesOf } from '../../shared/monsters/monsterBook';
 import {
-  fetchClassMonsters, fetchMonstersSettings, fetchStudentMonsters,
+  fetchClassAliens, fetchClassMonsters, fetchMonstersAlien, fetchMonstersSettings, fetchStudentMonsters, saveMonstersAlien, type AlienStudent,
   type ClassMonsters, type StudentMonsters,
 } from '../data/monsters';
 import { FriendlyError } from '../data/profile';
-import { useSetting } from '../teacher/Settings';
+import { SettingToggle, useSetting } from '../teacher/Settings';
 import { whenPlayed } from './Dashboard';
 import type { HardestRow, TeacherAlert } from '../games/types';
 import { refusalAlerts } from '../teacher/alerts';
@@ -69,6 +69,7 @@ export function MonstersTeacherSettings({ classId }: { classId: string }) {
   return (
     <>
       <MonstersTopicsPanel classId={classId} />
+      <MonstersAlienPanel classId={classId} />
       <MonstersClassReport classId={classId} />
     </>
   );
@@ -88,6 +89,81 @@ function MonstersTopicsPanel({ classId }: { classId: string }) {
       </p>
       {settings.value?.enabled === false && (
         <p className="panel__empty">Maths Monsters is off for this class, so this only matters once it’s on.</p>
+      )}
+    </section>
+  );
+}
+
+/**
+ * The alien world (docs/plans/monsters-alien-world/PLAN.md AW.10): the switch that keeps a class on Earth, and where each
+ * student is: Earth finished, landed, Star badges, aliens in the book, comet visitors, the Star Keeper.
+ */
+function MonstersAlienPanel({ classId }: { classId: string }) {
+  const alien = useSetting(() => fetchMonstersAlien(classId), [classId]);
+  const [rows, setRows] = useState<AlienStudent[] | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  useEffect(() => {
+    let current = true;
+    setRows(null);
+    setFailed(null);
+    fetchClassAliens(classId)
+      .then((r) => current && setRows(r))
+      .catch((error) => current && setFailed(errorText(error)));
+    return () => {
+      current = false;
+    };
+  }, [classId]);
+  const yes = (on: boolean) => (on ? '✓' : '–');
+  return (
+    <section className="panel gk-teacher" aria-labelledby="mm-alien-title">
+      <h2 id="mm-alien-title" className="panel__title">
+        Maths Monsters: the alien world
+      </h2>
+      <p>
+        Students who finish the whole Earth world (all 6 Tower badges, the 3 sleeping giants and the Teacher’s big question) can build a rocket and fly to
+        <strong> Planet Numora</strong>, where every monster is an alien. Turn this off to keep the class on Earth for now.
+      </p>
+      <SettingToggle
+        label="Alien world"
+        about="On: students who finish Earth can fly to Planet Numora. Off: the rocket stays on its pad. Nothing is lost either way."
+        value={alien.value}
+        loadFailed={alien.failed}
+        save={(on) => saveMonstersAlien(on, classId)}
+      />
+      {failed ? (
+        <p className="panel__empty">{failed}</p>
+      ) : !rows ? (
+        <p className="panel__empty">Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="panel__empty">No students in this class have started Maths Monsters yet.</p>
+      ) : (
+        <table className="stats-table">
+          <caption>Where each student is</caption>
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Earth done</th>
+              <th scope="col">Landed</th>
+              <th scope="col">Star badges</th>
+              <th scope="col">Aliens</th>
+              <th scope="col">Comets</th>
+              <th scope="col">Star Keeper</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.realName || r.name}>
+                <th scope="row">{r.name}{r.realName && r.realName !== r.name ? <small> ({r.realName})</small> : null}</th>
+                <td>{yes(r.earthDone)}</td>
+                <td>{yes(r.landed)}</td>
+                <td>{r.starBadges} of 6</td>
+                <td>{r.aliens}</td>
+                <td>{r.comets}</td>
+                <td>{yes(r.keeper)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );

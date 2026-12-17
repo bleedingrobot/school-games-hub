@@ -105,5 +105,9 @@ describe('a save the rules cannot have produced is refused', () => {
     c.walk(4);
     c.comet(day);
     refused(checkSave(stored(comet), c.save(), c.clock.now(), 'p'), 'comet');
+    // AW.10: the space suit look needs all six Star badges (this pupil has five).
+    const suit = structuredClone(comet);
+    suit.world.look = 'space-suit';
+    refused(checkSave(before, suit, c.clock.now(), 'p'), 'look');
   });
 });
