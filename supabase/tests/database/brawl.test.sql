@@ -1,4 +1,4 @@
--- Bolt Brawlers (migration 20261217234120, id brawl): progress, fights, the switches, the hub hooks and the trophies.
+-- Bolt Brawlers (migration 20261218001930, id brawl): progress, fights, the switches, the hub hooks and the trophies.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh brawl, then scripts/scratch-test.sh brawl supabase/tests/database/brawl.test.sql
 begin;

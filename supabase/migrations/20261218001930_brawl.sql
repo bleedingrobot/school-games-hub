@@ -382,10 +382,33 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
 
 -- Century Chests can give a Bonus Turns Day in Bolt Brawlers too (mirrors UNLIMITED_GAMES; shared/century/choices.test.ts checks).
 -- The newest list ends 'falcon' (20261217151112_falcon.sql).
-select pg_temp.edit_function('public.century_turns_games()', array[array[
-  E'''falcon''',
-  E'''falcon'',\n    ''brawl'''
-]]);
+-- Century Club chest Bonus Turns games: the newest body (20261217151112_falcon.sql) plus Bolt Brawlers, made whole so
+-- shared/century/choices.test.ts can read the list from the newest migration that makes it.
+create or replace function public.century_turns_games()
+returns text[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select array[
+    'dragon-maths',
+    'clan-quest',
+    'monsters',
+    'diamond',
+    'trader',
+    'isles',
+    'goblinstorm',
+    'toonflap',
+    'marble',
+    'circuit',
+    'bonkers',
+    'neonjump',
+    'iron',
+    'falcon',
+    'brawl'
+  ]::text[]
+$$;
+revoke execute on function public.century_turns_games() from public, anon, authenticated;
 
 -- Site Pulse: every finished fight counts from brawl_runs, and Bolt Brawlers' scored_games rows (the day's first point fights)
 -- are left out so a fight isn't counted twice. The newest body is 20261217161020_falcon_pulse.sql.
@@ -495,3 +518,26 @@ grant execute on function
   public.brawl_finish(uuid, text, integer, jsonb, text, text, text, integer, integer, integer, integer, integer, integer, integer),
   public.brawl_save_progress(uuid, integer, jsonb)
 to service_role;
+
+-- Class quests (James, 17 Dec 2026: every new maths game). Same pattern as 20261217234604_falcon_iron_more_quests.sql:
+-- brawl-daily finish 2 fights on 5 of 7 days, brawl-total finish 8 fights in the week (10 fights a day). Any result counts,
+-- replays count; never wins or right answers. A watcher error never loses a save.
+insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
+  ('brawl-daily', 'brawl_enabled', 282, 'days', 'brawl_finishes', 2),
+  ('brawl-total', 'brawl_enabled', 283, 'total', 'brawl_finishes', 8);
+
+create function public.brawl_quest_tally()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if old.open and not new.open and new.finished_at is not null then
+    perform public.quest_add(new.player, 'brawl_finishes', 1);
+  end if;
+  return null;
+exception when others then
+  raise warning 'a Bolt Brawlers quest tally failed (%)', sqlstate;
+  return null;
+end;
+$$;
+create trigger quest_tally_when_saved after update of open on public.brawl_runs
+for each row execute function public.brawl_quest_tally();
+revoke execute on function public.brawl_quest_tally() from public, anon, authenticated;

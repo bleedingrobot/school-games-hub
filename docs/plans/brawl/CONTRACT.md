@@ -12,7 +12,7 @@ has frame data, physics, rules; `docs/ENGINEERING.md` explains it). Keep the cre
 `// Adapted from neon-fist (https://github.com/developerrutu/neon-fist), MIT licence © 2026 Rutu (developerrutu). See NEON-FIST-LICENSE.txt.`
 
 Id `brawl`, name **Bolt Brawlers**, helper character **Sprocket Sue** (garage mechanic robot), currency **bolts**, CSS prefix
-`.bb-`, card group `'easy-maths'`. Migration `supabase/migrations/20261217234120_brawl.sql`.
+`.bb-`, card group `'easy-maths'`. Migration `supabase/migrations/20261218001930_brawl.sql`.
 
 ## Files and owners
 
@@ -101,7 +101,7 @@ supersLanded, supers: boolean[], unlocks, progress }`, `shop {ask:partId}|{answe
 `guide`. `BrawlServices` mirrors `FalconServices`. Settings: `enabled`, `maths` (`brawl_maths` via `parseMathsSwitch`),
 `gentle` (class), `unlimited`, `double` (`turnDay(row, 'brawl')`). `memoryServices.ts` as Falcon's.
 
-## Database (one migration, `20261217234120_brawl.sql`)
+## Database (one migration, `20261218001930_brawl.sql`)
 
 Copy `20261217151112_falcon.sql` (and the later falcon migrations for anything newer: `ls supabase/migrations | grep falcon`)
 and change names: `brawl_saves`, `brawl_runs` (`loadout jsonb`, `outcome text`, `rounds_won int`, `rounds_lost int`, `hits int`,

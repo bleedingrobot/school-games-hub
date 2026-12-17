@@ -5,7 +5,7 @@
 `shared/brawl/NEON-FIST-LICENSE.txt` and the engine file headers). His picks on question cards: the name **Bolt Brawlers**, and
 maths as **Super charge + Garage**. Build right through to live, stand-in art, then paint via Remote Control on JamesGaming.
 Id `brawl`, CSS prefix `.bb-`, card group `'easy-maths'`, Years 3 to 6, older-pupil route (copies Falcon Flight file for file).
-Build contract: [plans/brawl/CONTRACT.md](plans/brawl/CONTRACT.md). Migration number: `20261217234120`.*
+Build contract: [plans/brawl/CONTRACT.md](plans/brawl/CONTRACT.md). Migration number: `20261218001930`.*
 
 **Status:** being built (17 Dec 2026 NZ).
 
@@ -133,7 +133,7 @@ column shows rivals beaten; settings: maths switch, gentle mode for all; Today `
 
 - Function `brawl`: `load`, `start` {rival, gentle} (fresh seed, loadout, Super questions kept), `answer` {seed, slot,
   value, ms}, `finish` {seed, inputs} (replays the fight with the kept marks), `shop` {ask}/{answer}/{sell}/{fit}, `guide`.
-- Tables (migration `20261217234120_brawl.sql`): `brawl_saves`, `brawl_runs`. `scored_games` through `add_game_points`.
+- Tables (migration `20261218001930_brawl.sql`): `brawl_saves`, `brawl_runs`. `scored_games` through `add_game_points`.
 - About 5 calls a fight; a class of 28 for 15 minutes is under 1,000 small calls.
 
 ## 8. Stages

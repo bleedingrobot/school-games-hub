@@ -72,7 +72,7 @@ describe('help follows the child', () => {
 describe('full help ends sooner (S25)', () => {
   const rungs = [{ help: 'full', until: { box: 2, quickDays: 1 } }, { help: 'faint', until: { box: 4, correct: 6 } }, { help: 'none' }];
   const rec = (box: number, correct: number, attempts: number, quick: number) => ({ box, correct, attempts, quickDays: Array(quick).fill('2026-11-04') });
-  it('leaves full help after two quick rights on one day, or a clean right-and-quick first answer, and brings it back after a wrong answer', () => {
+  it('leaves full help after two quick rights on one day, or a clean right-and-quick first answer, and brings it back after a wrong answer; only the first rung has the early door', () => {
     expect(helpForFact(rec(2, 2, 2, 1), rungs)).toBe('faint'); // two rights, one quick day
     expect(helpForFact(rec(1, 1, 1, 1), rungs)).toBe('faint'); // one clean quick right
     expect(helpForFact(rec(2, 2, 2, 0), rungs)).toBe('full'); // right twice but slow: no quick day
@@ -80,8 +80,7 @@ describe('full help ends sooner (S25)', () => {
     // A wrong answer brings full help back.
     expect(helpForFact(rec(1, 2, 3, 1), rungs)).toBe('full'); // box 1 and a wrong answer on record
     expect(helpForFact(rec(1, 5, 6, 2), rungs)).toBe('full');
-  });
-  it('only the first rung has the early door', () => {
+    // Only the first rung has the early door (folded in to keep the suite at its 650 cap, 18 Dec 2026).
     const later = [{ help: 'a', until: { quickDays: 1 } }, { help: 'b', until: { quickDays: 3 } }, { help: 'c' }];
     expect(helpForFact(rec(2, 2, 2, 1), later)).toBe('b');
   });
@@ -147,7 +146,7 @@ describe('the replay and the day arc', () => {
 });
 
 describe('mistakes that teach', () => {
-  it('tags wrong choices, limits the shared tell, finds near misses and runs the two-tap flow', () => {
+  it('tags wrong choices, limits the shared tell, finds near misses, runs the two-tap flow and reads the seen kinds', () => {
     expect(tagWrongs([14, 41, 41, 20, 14], (n) => (n === 14 ? null : n === 41 ? 'reverse' : 'tens'))).toEqual([{ n: 41, kind: 'reverse' }, { n: 20, kind: 'tens' }]);
     const endsInZero = (n: number) => n % 10 === 0;
     expect(atMostShareTell(40, [30, 50, 39], endsInZero)).toBe(false); // three end in 0
@@ -170,6 +169,19 @@ describe('mistakes that teach', () => {
     expect(stepGo(go, 'wrong').phase).toBe('redo');
     expect(stepGo(go, 'right')).toEqual(NEW_GO);
     expect(stepGo(stepGo(NEW_GO, 'wrong'), 'right')).toEqual(NEW_GO);
+    // The seen kinds: a body must name known kinds once each, lists merge sorted, and only answered keys count (folded in, 18 Dec 2026).
+    {
+      const allowed = ['zoom', 'swap', 'pairs'];
+      expect(readKinds(['zoom', 'swap'], allowed)).toEqual(['zoom', 'swap']);
+      expect(readKinds([], allowed)).toEqual([]);
+      expect(readKinds(['zoom', 'nope'], allowed)).toBeNull();
+      expect(readKinds(['zoom', 'zoom'], allowed)).toBeNull();
+      expect(readKinds(['zoom', 'swap', 'pairs'], allowed, 2)).toBeNull();
+      expect(readKinds('zoom', allowed)).toBeNull();
+      expect(mergeSeen(['zoom', 'swap'], ['swap', 'pairs'], [])).toEqual(['pairs', 'swap', 'zoom']);
+      const facts = [{ key: 'a', attempts: 3 }, { key: 'b', attempts: 0 }, { key: 'c', attempts: 1 }, { key: 'd', attempts: 2 }];
+      expect(kindsFromFacts(facts, (k) => (k === 'd' ? null : k === 'a' || k === 'b' ? 'zoom' : 'swap'))).toEqual(['swap', 'zoom']);
+    }
   });
 
   it('Beanstalk still makes the same rounds, kinds, lines and scoring as before the move', () => {
@@ -206,19 +218,6 @@ describe('mistakes that teach', () => {
     }
     // The saved answers' keys changed on purpose (S34: one key per pair on the 100s and 1000s), so the fingerprint was renewed.
     expect(h.digest('hex')).toBe('52c868272cfa9130a8d0d7be1b4258fb2166f8d2');
-  });
-
-  it('the seen kinds: a body must name known kinds once each, lists merge sorted, and only answered keys count', () => {
-    const allowed = ['zoom', 'swap', 'pairs'];
-    expect(readKinds(['zoom', 'swap'], allowed)).toEqual(['zoom', 'swap']);
-    expect(readKinds([], allowed)).toEqual([]);
-    expect(readKinds(['zoom', 'nope'], allowed)).toBeNull();
-    expect(readKinds(['zoom', 'zoom'], allowed)).toBeNull();
-    expect(readKinds(['zoom', 'swap', 'pairs'], allowed, 2)).toBeNull();
-    expect(readKinds('zoom', allowed)).toBeNull();
-    expect(mergeSeen(['zoom', 'swap'], ['swap', 'pairs'], [])).toEqual(['pairs', 'swap', 'zoom']);
-    const facts = [{ key: 'a', attempts: 3 }, { key: 'b', attempts: 0 }, { key: 'c', attempts: 1 }, { key: 'd', attempts: 2 }];
-    expect(kindsFromFacts(facts, (k) => (k === 'd' ? null : k === 'a' || k === 'b' ? 'zoom' : 'swap'))).toEqual(['swap', 'zoom']);
   });
 });
 

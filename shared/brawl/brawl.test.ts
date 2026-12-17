@@ -17,8 +17,16 @@ const fight = (rival: string, extra: Partial<FightSummary> = {}): FightSummary =
   rival, gentle: false, maths: true, outcome: 'won', medal: 'bronze', hpLeftPct: 40, bolts: 150, hits: 20, bestCombo: 3, supersLanded: 1, flawlessRounds: 0, ...extra,
 });
 
-describe('Bolt Brawlers rules', () => {
-  it('fights: the bot beats every rival the contract names (Supers right or wrong), replays are the same fight, a Super pauses for its answer, the first fight keeps 20 power, and inputs are sent as changes and refused when bad', () => {
+describe('Bolt Brawlers rules and server', () => {
+  const setup = (settings?: MemoryOptions['settings']) => {
+    const clock = { now: Date.UTC(2026, 11, 1, 0, 0, 0) };
+    const log: NonNullable<MemoryOptions['log']> = { answers: [], points: [] };
+    const services = memoryServices({ now: () => clock.now, random: seededRandom('brawl-server'), log, settings });
+    const call = (player: string, body: Record<string, unknown>) => handleBrawl(services, player, body);
+    return { clock, log, services, call };
+  };
+
+  it('fights: the bot beats every rival the contract names (Supers right or wrong), replays are the same fight, a Super pauses for its answer, the first fight keeps 20 power, and inputs are sent as changes and refused when bad', async () => {
     // Every rival in Gentle with the starting loadout, rivals 1-4 normal with it, all 12 normal with everything bought.
     const plans: Array<[Loadout, boolean, number]> = [[START_LOADOUT, true, 12], [START_LOADOUT, false, 4], [FULL_LOADOUT, false, 12]];
     for (const rival of RIVALS) {
@@ -87,19 +95,8 @@ describe('Bolt Brawlers rules', () => {
     expect(encodeInputs(masks)).toBe('0:0,2:2,3:i,4:0,5:-');
     expect(decodeInputs(encodeInputs(masks))).toEqual(masks);
     for (const badText of ['', '0:0', '1:0,2:-', '0:zzzz,1:-', `0:0,${(6 * 3600 + 1).toString(36)}:-`, 'x'.repeat(MAX_INPUT_TEXT + 1)]) expect(decodeInputs(badText), badText).toBeNull();
-  });
-});
-
-describe('Bolt Brawlers server', () => {
-  const setup = (settings?: MemoryOptions['settings']) => {
-    const clock = { now: Date.UTC(2026, 11, 1, 0, 0, 0) };
-    const log: NonNullable<MemoryOptions['log']> = { answers: [], points: [] };
-    const services = memoryServices({ now: () => clock.now, random: seededRandom('brawl-server'), log, settings });
-    const call = (player: string, body: Record<string, unknown>) => handleBrawl(services, player, body);
-    return { clock, log, services, call };
-  };
-
-  it('server: progress (one new rival a day, two on a Double Turns Day, rematch bolts capped, medals kept), the Garage’s prices and next step, every ladder skill markable; then load, start, answer, finish (replayed, too fast and other pupils refused), one new rival a day, and the Garage ask, answer, sell and fit', async () => {
+    // Server.
+    {
     {
       const D1 = '2026-12-01';
       const D2 = '2026-12-02';
@@ -219,5 +216,6 @@ describe('Bolt Brawlers server', () => {
     off.services.data.players.ben = { version: 1, progress: { ...emptyProgress(), guideDone: true, bolts: 200 } };
     expect((await off.call('ben', { type: 'shop', ask: 'paint-red' })).body).toMatchObject({ bought: true, progress: { bolts: 120, gear: { paint: 'red' } } });
     expect(((await off.call('ben', { type: 'start', rival: '1' })).body as unknown as StartReply).supers).toEqual([]);
+    }
   });
 });
