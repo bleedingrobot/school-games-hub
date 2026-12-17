@@ -17,6 +17,7 @@
  *                                             the Gloomlings, facing down-right
  *   bosses/king.webp, bosses/wyrm.webp, bosses/golem.webp
  *                                             the Mushroom King, the Crystal Wyrm, the Ember Golem
+ *   back/play-<cave>.webp                    the dim far-off cave behind a floor (cave mossglow, crystal or ember)
  *   props/chest.webp, props/chest-open.webp   a treasure chest shut and open
  *   props/door.webp                           a rune door (shut; an open door is drawn as an empty arch)
  *   props/stairs.webp                         the glowing stairs down
@@ -36,6 +37,7 @@ export const caveName = (cave: number): CaveName => CAVE_NAMES[Math.max(0, Math.
 
 export type SpriteName =
   | `heroes/${string}` | `critters/${string}` | `bosses/${string}` | `items/${string}`
+  | `back/play-${CaveName}`
   | 'props/chest' | 'props/chest-open' | 'props/door' | 'props/stairs' | 'guide/pip'
   | `tiles/${CaveName}-floor` | `tiles/${CaveName}-wall`;
 
