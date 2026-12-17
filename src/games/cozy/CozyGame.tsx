@@ -7,9 +7,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, type Activity } from '../../../shared/cozy/config';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { AchievementPop } from '../../achievements/AchievementPop';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
+import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { CozyError, type CozyBackend, type LoadReply, type VisitReply } from './backend';
 import { HubButtons } from './HubButtons';
 import { startIsland, type IslandHandle } from './island';
@@ -35,13 +37,17 @@ interface Asking {
 
 type Status = { kind: 'loading' } | { kind: 'off' } | { kind: 'failed'; why: string } | { kind: 'ready'; data: LoadReply };
 
-export function CozyGame({ backend }: { backend: CozyBackend }) {
+/** `trial`: the preview's own pretend backend, so nothing is asked of the server for new achievements or trophies. */
+export function CozyGame({ backend, trial = false }: { backend: CozyBackend; trial?: boolean }) {
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   const [asking, setAsking] = useState<Asking | null>(null);
   const [answered, setAnswered] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [guide, setGuide] = useState<number | null>(null);
   const [help, setHelp] = useState(false);
+  /** Goes up when a question closes after the server marked it, so the achievement pop-up and Trophy won line look again. */
+  const [earnKey, setEarnKey] = useState<number | null>(null);
+  const marked = useRef(false);
   const { soundOn } = useSound();
 
   const stage = useRef<HTMLDivElement>(null);
@@ -134,6 +140,10 @@ export function CozyGame({ backend }: { backend: CozyBackend }) {
     const resolve = resolver.current;
     resolver.current = null;
     setAsking(null);
+    if (marked.current) {
+      marked.current = false;
+      setEarnKey((k) => (k ?? 0) + 1);
+    }
     island.current?.setPaused(false);
     resolve?.(right);
   }
@@ -142,6 +152,7 @@ export function CozyGame({ backend }: { backend: CozyBackend }) {
     try {
       const r = await backend.answer(a.seed, a.question.slot, value, ms, a.activity);
       const v = visit.current;
+      if (!r.again) marked.current = true;
       if (v && v.seed === a.seed && !r.again) {
         v.answered = a.question.slot + 1;
         setAnswered(v.answered);
@@ -204,6 +215,8 @@ export function CozyGame({ backend }: { backend: CozyBackend }) {
             <HubButtons onHelp={() => setHelp(true)} />
           </div>
           {toast && <p className="ci-toast" role="status">{toast}</p>}
+          <AchievementPop games={['cozy']} watch={earnKey} off={trial} />
+          <TrophyWonLine games={['cozy']} watch={earnKey} off={trial} />
         </>
       )}
       {asking && (

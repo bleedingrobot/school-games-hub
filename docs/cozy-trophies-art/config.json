@@ -1,0 +1,59 @@
+{
+  "_from": "docs/tinytown-trophies-art/config.json. Cozy Island Cup (docs/COZY-ART-PLAN.md) in bronze, silver and gold (--style epic).",
+  "game": "cozy-trophies",
+  "filename_prefix": "cozy-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/cozy-trophies",
+  "picks": "docs/cozy-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "cozy-island-cup-bronze",
+      "prompt": "Close-up of a trophy: a big rounded cup with two curly handles, and sitting on its rim a tiny round island with one leaning palm tree, a little cottage with a round roof, and a small fish leaping beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cozy-island-cup-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "cozy-island-cup-silver",
+      "prompt": "Close-up of a trophy: a big rounded cup with two curly handles, and sitting on its rim a tiny round island with one leaning palm tree, a little cottage with a round roof, and a small fish leaping beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cozy-island-cup-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "cozy-island-cup-gold",
+      "prompt": "Close-up of a trophy: a big rounded cup with two curly handles, and sitting on its rim a tiny round island with one leaning palm tree, a little cottage with a round roof, and a small fish leaping beside it, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining gold metal, ornate engraving, a brilliant golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cozy-island-cup-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

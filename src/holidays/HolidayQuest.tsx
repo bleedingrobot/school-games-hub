@@ -52,7 +52,8 @@ export const questStyle = (q: Quest, banner?: string) =>
     ...(banner ? { '--hol-banner': `url(${banner})` } : {}),
   }) as CSSProperties;
 
-export function HolidayQuest({ me }: { me: string }) {
+/** `onFound` hears whether there is a card to show (the home page's Quests panel counts it). */
+export function HolidayQuest({ me, onFound }: { me: string; onFound?: (found: boolean) => void }) {
   const [data, setData] = useState<MyHoliday | null>(null);
   const on = !!questOn(nzToday());
   useEffect(() => {
@@ -66,6 +67,7 @@ export function HolidayQuest({ me }: { me: string }) {
     };
   }, [me, on]);
   const quest = data && holidayQuest(data.quest);
+  useEffect(() => onFound?.(!!quest), [quest, onFound]);
   return data && quest ? <HolidayCard me={me} data={data} quest={quest} /> : null;
 }
 

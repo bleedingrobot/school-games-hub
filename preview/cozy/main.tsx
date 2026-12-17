@@ -16,7 +16,7 @@ if (new URLSearchParams(location.search).has('restart')) trial.restart();
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <SoundProvider>
-      <CozyGame backend={trial.backend} />
+      <CozyGame backend={trial.backend} trial />
     </SoundProvider>
   </StrictMode>,
 );

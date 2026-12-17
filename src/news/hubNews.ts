@@ -30,6 +30,12 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'Bolt Brawlers: Champion mode',
     text: 'Beat Mega Bolt, then fight gold-trimmed Champion rivals for new paints and a crown!',
     game: 'brawl',
+    id: 'cozy-cup-music-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏆',
+    title: 'Cozy Island: a trophy and music',
+    text: 'Visit on 20 different days to win the Cozy Island Cup. Plus calm island music!',
+    game: 'cozy',
   },
   {
     id: 'tinytown-new-game-2026-12-18',
@@ -46,6 +52,14 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'New game: Boost Ball',
     text: 'Drive a rocket car and score goals! Right answers fill up your boost.',
     game: 'boostball',
+  },
+  {
+    id: 'hollow-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🌾',
+    title: 'New game: Harvest Hollow',
+    text: 'Grow a 3D farm! Right answers make it rain, and rain makes your crops grow fast.',
+    game: 'hollow',
   },
   {
     id: 'reel-new-game-2026-12-18',
