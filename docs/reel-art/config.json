@@ -230,7 +230,7 @@
     },
     {
       "name": "fish-conger",
-      "prompt": "a conger eel, a long grey snake-like eel with a fin along its back, friendly face. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "a conger eel, a long grey snake-like eel with a fin along its back, friendly face. Only the one eel and nothing else, no other fish. A single eel seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
       "size": [
         1024,
         768
@@ -322,7 +322,7 @@
     },
     {
       "name": "spot-deep",
-      "prompt": "Looking out over the open deep blue ocean from the deck of a white fishing launch: the boat's rail and deck in the bottom of the picture, deep dark-blue rolling swell, a far island on the horizon, an albatross gliding. Wide side view, the sea fills the lower half of the picture, calm sky at the top, nothing in the middle of the water, room for a fishing line and float, no people, no boats in the middle, no text.",
+      "prompt": "Looking out over the open deep blue ocean from the empty deck of a white fishing launch: the boat's rail and deck in the bottom of the picture with nobody on board, deep dark-blue rolling swell, a far island on the horizon, an albatross gliding. Wide side view, the sea fills the lower half of the picture, calm sky at the top, nothing in the middle of the water, room for a fishing line and float, no people, no children, no boats in the middle, no text.",
       "size": [
         1536,
         864
@@ -366,7 +366,7 @@
     },
     {
       "name": "gus",
-      "prompt": "Gus, a cheerful cartoon red-billed seagull with a little blue sailor's cap, standing and waving one wing, friendly, full body, front view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "Gus, a cheerful cartoon New Zealand red-billed gull: white head and white body, pale grey wings with black wing tips, a bright red beak and red legs, wearing a little blue sailor's cap, standing and waving one wing, friendly, full body, front view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
@@ -378,7 +378,7 @@
     },
     {
       "name": "moana",
-      "prompt": "Aunty Moana, a warm smiling Māori woman in her fifties running a fish stand, wearing a blue apron and a sun hat, holding a fish on a scale, cartoon storybook style, head and shoulders, front view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "Aunty Moana, a warm smiling Māori woman in her fifties who runs a fish stand, wearing a plain blue apron with no writing and a sun hat, holding up one silver fish, cartoon storybook style, head and shoulders portrait only, front view, no stall, no beach, no scenery. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
@@ -390,7 +390,7 @@
     },
     {
       "name": "tama",
-      "prompt": "Tama, a friendly young cartoon shopkeeper with curly hair, a green fishing vest with many pockets, holding a fishing reel and grinning, storybook style, head and shoulders, front view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "Tama, a friendly grown-up young man in his twenties, a cartoon tackle shop keeper with curly hair and a short beard, a green fishing vest with many pockets, holding a fishing reel and grinning, storybook style, head and shoulders portrait, front view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
