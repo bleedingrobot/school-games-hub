@@ -1,0 +1,490 @@
+{
+  "game": "gem-keep-world2",
+  "filename_prefix": "gem-keep-world2/img",
+  "style": "night",
+  "seed_by": "name",
+  "styles": {
+    "night": "Crystal Night style: rich painterly fantasy game art, enchanted twilight, glowing gems are the light, deep blues and violets with warm lantern glow, bright clear shapes, friendly and exciting for children aged 7 to 11, a clean picture made only of shapes and colour. "
+  },
+  "inbox": "~/dragon-art-inbox/gem-keep-world2",
+  "picks": "docs/gem-keep-world2-art/picks.json",
+  "art_dir": "src/games/gem-keep/art",
+  "pictures": [
+    {
+      "name": "chapter-11",
+      "prompt": "Show the scene only, with no words anywhere. The Gem Thief's bats carry messages down to his hideout. Let no more than 3 get past, so he can't hear you coming.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-11-1"
+    },
+    {
+      "name": "chapter-12",
+      "prompt": "Show the scene only, with no words anywhere. The giant puffballs are full of fizzy spores. One spark and they go BANG. Keep the red fire gems out of your towers.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-12-1"
+    },
+    {
+      "name": "chapter-13",
+      "prompt": "Show the scene only, with no words anywhere. Bat Bridge is made of old crumbly stone. Build no more than 10 towers or it might fall into the dark.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-13-1"
+    },
+    {
+      "name": "chapter-14",
+      "prompt": "Show the scene only, with no words anywhere. Every bump in the mine echoes all the way to the Thief. Keep the Keep strong: finish at 70 or more.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-14-1"
+    },
+    {
+      "name": "chapter-15",
+      "prompt": "Show the scene only, with no words anywhere. Tiny glow fish live in Crystal Lake. Lightning in the water would scare them. Win without purple gems.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-15-1"
+    },
+    {
+      "name": "chapter-16",
+      "prompt": "Show the scene only, with no words anywhere. The tree roots are holding up the cave roof. Build no more than 12 towers, so you don't cut too many.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-16-1"
+    },
+    {
+      "name": "chapter-17",
+      "prompt": "Show the scene only, with no words anywhere. Near the lava, green poison bubbles boil over and make a terrible smell. Win without green gems.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-17-1"
+    },
+    {
+      "name": "chapter-18",
+      "prompt": "Show the scene only, with no words anywhere. The Thief's forge is dark and full of tricks. Let no more than 3 enemies reach the Keep.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-18-1"
+    },
+    {
+      "name": "chapter-19",
+      "prompt": "Show the scene only, with no words anywhere. The Frozen Deep is slippery and cold. Keep the Keep warm and strong: finish at 60 or more.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-19-1"
+    },
+    {
+      "name": "chapter-20",
+      "prompt": "Show the scene only, with no words anywhere. The Heart Gem glows on a stone table, and the Gem Thief is waiting. Finish with the Keep at 50 or more to win it back.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-chapter-20-1"
+    },
+    {
+      "name": "tale-11",
+      "prompt": "Show the scene only, with no words anywhere. Only a few bats got through, and they forgot their messages. The Gem Thief still has no idea you are coming.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-11-1"
+    },
+    {
+      "name": "tale-12",
+      "prompt": "Show the scene only, with no words anywhere. Not one puffball popped. The mushroom folk wave their caps and show you a secret path deeper down.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-12-1"
+    },
+    {
+      "name": "tale-13",
+      "prompt": "Show the scene only, with no words anywhere. The bridge creaks, but it holds. On the far side you find a dropped mitten with a gem stuck to it. The Thief was here!",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-13-1"
+    },
+    {
+      "name": "tale-14",
+      "prompt": "Show the scene only, with no words anywhere. The old miners give you a lantern and a map. \"His hideout is past the lake,\" they whisper.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-14-1"
+    },
+    {
+      "name": "tale-15",
+      "prompt": "Show the scene only, with no words anywhere. Rockjaw the Mole King dusts off his crown. \"Fine! The Thief promised me shiny gems, but he never paid me anyway.\"",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-15-1"
+    },
+    {
+      "name": "tale-16",
+      "prompt": "Show the scene only, with no words anywhere. The happy roots wriggle aside and open a tunnel straight down. You can feel warm air coming up from below.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-16-1"
+    },
+    {
+      "name": "tale-17",
+      "prompt": "Show the scene only, with no words anywhere. The bog stays calm. The lava snakes bow politely, and one of them points the way to the forge.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-17-1"
+    },
+    {
+      "name": "tale-18",
+      "prompt": "Show the scene only, with no words anywhere. You find the Thief's workshop full of stolen gems. You send them all home to their owners, one by one.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-18-1"
+    },
+    {
+      "name": "tale-19",
+      "prompt": "Show the scene only, with no words anywhere. The ice melts a little. Behind it is a glowing red door, warm to touch. The Heart Chamber is just beyond.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-19-1"
+    },
+    {
+      "name": "tale-20",
+      "prompt": "Show the scene only, with no words anywhere. The Gem Thief drops the Heart Gem. \"All right, all right, you win!\" It glows so brightly the whole cave lights up.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-tale-20-1"
+    },
+    {
+      "name": "thief-1",
+      "prompt": "Show the scene only, with no words anywhere. The valley is safe and everyone is having a party. On top of the Keep, the Heart Gem glows brighter than ever. The Gem Thief is a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a sack, cheeky not scary.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-thief-1"
+    },
+    {
+      "name": "thief-2",
+      "prompt": "Show the scene only, with no words anywhere. Then the floor cracks open. Out pops someone in a black mask, holding a sack. \"Ooh, shiny!\" he giggles. The Gem Thief is a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a sack, cheeky not scary.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-thief-2"
+    },
+    {
+      "name": "thief-3",
+      "prompt": "Show the scene only, with no words anywhere. He grabs the Heart Gem and dives back down the hole. \"Catch me if you can!\" It is the Gem Thief! The Gem Thief is a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a sack, cheeky not scary.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-thief-3"
+    },
+    {
+      "name": "thief-4",
+      "prompt": "Show the scene only, with no words anywhere. Without the Heart Gem, the Keep will slowly go dark. Grab a lantern, Keeper. Into the caves below! The Gem Thief is a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a sack, cheeky not scary.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-thief-4"
+    },
+    {
+      "name": "ending2-1",
+      "prompt": "Show the scene only, with no words anywhere. You carry the Heart Gem up out of the caves and set it back on top of the Keep. The whole valley glows again.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-ending-2-1"
+    },
+    {
+      "name": "ending2-2",
+      "prompt": "Show the scene only, with no words anywhere. The Gem Thief says sorry and gives back everything he took. He even promises to only collect shiny pebbles from now on.",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-ending-2-2"
+    },
+    {
+      "name": "ending2-3",
+      "prompt": "Show the scene only, with no words anywhere. Your name gets a second page in the big book of Keepers: \"Keeper of the Underdeep.\"",
+      "size": [
+        1216,
+        688
+      ],
+      "kind": "scene",
+      "folder": "story",
+      "file": "gemkeep-ending-2-3"
+    },
+    {
+      "name": "campaign-2",
+      "prompt": "A top-down painted map of the Underdeep, a huge underground cave world under a castle, seen from above: a winding glowing trail of ten stops going down through mushroom caverns, a stone bridge over a dark chasm, a crystal lake, tangled tree roots, lava rivers, a forge, an ice cave and at the bottom a glowing red heart chamber. Deep blues and purples with glowing crystals lighting the way.",
+      "size": [
+        1536,
+        960
+      ],
+      "kind": "scene",
+      "folder": "campaign",
+      "file": "campaign-2"
+    },
+    {
+      "name": "gem-purple",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A cut purple gemstone shaped like a lightning bolt crystal, faceted, glowing violet with tiny sparks inside.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "gem-purple",
+      "max": 128
+    },
+    {
+      "name": "bat",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small cheeky cave bat with big ears and wide wings, purple-grey fur, flying, cartoon game enemy, friendly not scary.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "bat",
+      "max": 160
+    },
+    {
+      "name": "slime",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A round wobbly green slime blob with two big eyes and a goofy grin, shiny and squishy.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "slime",
+      "max": 160
+    },
+    {
+      "name": "slimeling",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A tiny round green slime blob with big eyes, half the size of a big slime, cute.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "slimeling",
+      "max": 112
+    },
+    {
+      "name": "beetle",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A chunky shell beetle with a thick shiny bronze armoured shell and little legs, game enemy, friendly not scary.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "beetle",
+      "max": 176
+    },
+    {
+      "name": "mole",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. Rockjaw the Mole King: a big round mole with a small gold crown, huge digging claws and a grumpy face, wearing a little royal cape, cartoon boss.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "mole",
+      "max": 256
+    },
+    {
+      "name": "thief",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. The Gem Thief: a small sneaky goblin-like figure in a black eye mask and a dark hooded cape, holding a bulging sack of gems over his shoulder, cheeky grin, cartoon boss.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "thief",
+      "max": 256
+    },
+    {
+      "name": "amp",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. An Amplifier tower: a short round stone tower with a glowing golden ring and a tuning-fork shaped crystal antenna on top, humming with soft light.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "amp",
+      "max": 256
+    },
+    {
+      "name": "rubble",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small heap of broken grey cave rocks and pebbles, flat, fits one square tile.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "rubble",
+      "max": 160
+    },
+    {
+      "name": "lava",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small round lava vent in dark rock, bubbling bright orange lava in the middle, flat, fits one square tile.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "lava",
+      "max": 160
+    },
+    {
+      "name": "keep-treehouse",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A cosy treehouse fort in a big oak tree with a rope ladder, round windows glowing warm, little flag on top.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "keep-treehouse",
+      "max": 320
+    },
+    {
+      "name": "keep-lighthouse",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A small striped red and white stone lighthouse with a glowing lamp room on top, round door at the bottom.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "keep-lighthouse",
+      "max": 320
+    },
+    {
+      "name": "keep-crystal",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A tall tower made of glowing blue and purple crystal spires, with a little door and windows, magical.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "keep-crystal",
+      "max": 320
+    },
+    {
+      "name": "keep-mushroom",
+      "prompt": "One object only, centred, on a plain flat pale lavender background, seen from slightly above like a game piece. A fat red-and-white spotted mushroom house with a round door and windows glowing warm, a little chimney.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "sprites",
+      "file": "keep-mushroom",
+      "max": 320
+    }
+  ]
+}

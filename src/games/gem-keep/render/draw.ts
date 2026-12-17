@@ -10,7 +10,9 @@ import { ENEMIES, GRID_COLUMNS, GRID_ROWS, TILE, type EnemyKind } from '../../..
 import { lightOf, type Enemy, type GameState, type Tower } from '../../../../shared/gem-keep/engine';
 import { shotStats, type Colour, type Gem } from '../../../../shared/gem-keep/gems';
 import { pathShape, pathTiles, pointAlong } from '../../../../shared/gem-keep/level';
-import { boardUrl, gemSpriteUrl, picture, spritePicture, SPRITES, type SpriteName } from '../art';
+import { boardUrl, gemSpriteUrl, keepLookUrl, picture, spritePicture, SPRITES, type SpriteName } from '../art';
+
+const keepLookPicture = (look: string) => { const url = keepLookUrl(look); return url ? picture(url) : null; };
 import { GEM_COLOURS, traceShape } from './shapes';
 
 export const WIDTH = GRID_COLUMNS * TILE;
@@ -75,6 +77,8 @@ export interface Fx {
   facing: Map<number, 1 | -1>;
   /** When the Keep stops shaking. */
   shakeUntil: number;
+  /** The Keep look picked (shared/gem-keep/modes.ts KEEP_LOOKS). */
+  look?: string;
 }
 
 export const newFx = (): Fx => ({ now: 0, reducedMotion: false, night: false, flashes: new Map(), facing: new Map(), shakeUntil: 0 });
@@ -217,20 +221,37 @@ function drawKeep(ctx: CanvasRenderingContext2D, state: GameState, fx: Fx) {
   const shaking = fx.now < fx.shakeUntil && !fx.reducedMotion;
   const dx = shaking ? Math.sin(fx.now * 70) * 3 : 0;
   const cx = (c + 0.5) * TILE + dx;
-  const img = spritePicture('keep');
+  const look = fx.look && fx.look !== 'castle' ? fx.look : null;
+  const img = look ? keepLookPicture(look) : spritePicture('keep');
   if (fx.night) {
     // Warm light from the windows, dimming as the Keep is hurt.
     const share = Math.max(0, state.keep) / 100;
     if (share > 0) drawGlow(ctx, '#ffb84d', cx, r * TILE + TILE * 0.35, TILE * (0.7 + 0.5 * share), 0.25 + 0.45 * share);
   }
   if (img) {
-    drawSprite(ctx, 'keep:art', ART.keep * TILE, cx, (r + 1) * TILE - (ART.keep * TILE) / 2, (k, mid) => {
+    drawSprite(ctx, `keep:${look ?? 'art'}`, ART.keep * TILE, cx, (r + 1) * TILE - (ART.keep * TILE) / 2, (k, mid) => {
       const s = ART.keep * TILE;
       k.drawImage(img, mid - s / 2, mid - s / 2, s, s);
     });
+  } else if (look) {
+    drawLookKeep(ctx, look, cx, (r + 0.5) * TILE);
   } else {
     drawCodeKeep(ctx, cx, (r + 0.5) * TILE);
   }
+}
+
+const LOOK_EMOJI: Record<string, string> = { treehouse: '🌳', lighthouse: '🗼', crystal: '💎', mushroom: '🍄' };
+
+/** A Keep look before its painting comes: its picture as a big emoji on a shadow. */
+function drawLookKeep(ctx: CanvasRenderingContext2D, look: string, cx: number, cy: number) {
+  ctx.fillStyle = 'rgba(29, 27, 58, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + TILE * 0.42, TILE * 0.55, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = `${Math.round(TILE * 1.05)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(LOOK_EMOJI[look] ?? '🏰', cx, cy);
 }
 
 function drawCodeKeep(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
