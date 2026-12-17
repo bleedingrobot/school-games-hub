@@ -409,6 +409,43 @@
       ],
       "kind": "card",
       "file": "reel"
+    },
+    {
+      "name": "float",
+      "prompt": "a classic round fishing float bobber, a glossy ball whose top half is bright red and bottom half is white, a thin dark band where the colours meet, and a short bright yellow stick antenna sticking straight up from the top, soft shine, seen from the side. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "float",
+      "max": 256
+    },
+    {
+      "name": "rod",
+      "prompt": "a fishing rod standing perfectly straight and upright, vertical, tip at the very top: a long slim tapering glossy brown wooden rod with thin gold thread wraps and small silver ring line guides, a cork handle at the bottom with a rubber end cap, and a shiny silver and red spinning reel with a small handle fixed just above the cork handle. Whole rod in view from the cork end to the tip, straight, not bent, no fishing line, no person, no hands. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        640,
+        1536
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "rod",
+      "max": 1024,
+      "biggest_only": true
+    },
+    {
+      "name": "gull-fly",
+      "prompt": "a white New Zealand red-billed gull flying with both wings spread wide open, grey on top of the wings with black wing tips, small red beak and red legs tucked in, seen from the side and a little below, friendly cartoon bird. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "gull-fly",
+      "max": 256
     }
   ]
 }
