@@ -585,7 +585,9 @@ function drawBackgroundOf(ctx: Ctx, level: number, big: boolean): boolean {
     }
     return true;
   }
-  const look = LOOKS[level - 1];
+  // Levels past 10 (caverns, beds, asteroids, boss lairs) draw from a painting; while it is still loading (or if it
+  // fails) they borrow the Diamond Heart's look, so a frame never throws and stops the game drawing (Burrow Boss, 17 Dec 2026).
+  const look = LOOKS[Math.min(Math.max(level, 1), LOOKS.length) - 1];
   const rnd = decoRandom(level * 104729);
   const W = FIELD_W, H = FIELD_H;
   ctx.save();

@@ -133,7 +133,7 @@ export function PlayLevel({
   const [rareBanner, setRareBanner] = useState<{ gem: RareId; caught: boolean; key: number } | null>(rareGem ? { gem: rareGem, caught: false, key: 0 } : null);
   useEffect(() => {
     if (!rareBanner) return;
-    const t = window.setTimeout(() => setRareBanner(null), rareBanner.caught ? 4200 : 4800);
+    const t = window.setTimeout(() => setRareBanner(null), rareBanner.caught ? 2900 : 4800);
     return () => window.clearTimeout(t);
   }, [rareBanner]);
   // Rare Bone Book: a banner when a rare find is brought up (epic and legendary ones get the long, full show).
@@ -148,7 +148,7 @@ export function PlayLevel({
   const [monsterBanner, setMonsterBanner] = useState<{ m: Caught & { tier: DigTier }; caught: boolean; key: number } | null>(special ? { m: special, caught: false, key: 0 } : null);
   useEffect(() => {
     if (!monsterBanner) return;
-    const t = window.setTimeout(() => setMonsterBanner(null), 4200);
+    const t = window.setTimeout(() => setMonsterBanner(null), monsterBanner.caught ? 2900 : 4200);
     return () => window.clearTimeout(t);
   }, [monsterBanner]);
   // The pet's Sniff: said once at the start (the glow is drawn on the field).
