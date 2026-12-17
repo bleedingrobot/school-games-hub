@@ -11,6 +11,8 @@
  *   rivals/1.webp ... rivals/12.webp            each rival's portrait (ladder card, versus screen) (rivalUrl)
  *   hero/robot.webp                             the pupil's robot portrait (versus screen, garage)
  *   guide/sue.webp                              Sprocket Sue the garage mechanic (speech bubble)
+ *   parts/<hero|1..12>/{head,body,glove,boot}.webp  each fighter's painted parts, drawn on the moving skeleton (sprites.ts);
+ *                                               the hero's are white and tinted to the paint colour (docs/brawl-parts-art)
  *   (the two trophies are in src/avatar/art/trophies, from docs/brawl-trophies-art)
  */
 const FILES = import.meta.glob('./art/paint/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;

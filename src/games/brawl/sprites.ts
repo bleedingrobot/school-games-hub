@@ -527,12 +527,12 @@ export function drawRobot(ctx: CanvasRenderingContext2D, d: RobotDraw): void {
       ctx.fillRect(-120, -200, 240, 210);
     }
     const boot = (hip: Pt, at: Pt) => {
-      limb(ctx, hip, at, 11, '#aeb7c2', '#566573');
-      part(ctx, bootPic, at[0] + 6, at[1] - 6, 40, 26, 0, k, dim);
+      limb(ctx, hip, [at[0], at[1] - 8], 15, '#8f9aa8', '#3d4852');
+      part(ctx, bootPic, at[0] + 4, at[1] - 14, 40, 38, 0, k, dim);
     };
     const fist = (at: Pt, sh: Pt, r: number) => {
-      limb(ctx, sh, at, 8, '#aeb7c2', '#566573');
-      part(ctx, glovePic, at[0], at[1], r * 2.6, r * 2.6, Math.atan2(at[1] - sh[1], at[0] - sh[0]) * 0.6, k, dim);
+      limb(ctx, sh, at, 11, '#8f9aa8', '#3d4852');
+      part(ctx, glovePic, at[0], at[1], r * 2.8, r * 2.8, Math.atan2(at[1] - sh[1], at[0] - sh[0]) * 0.6, k, dim);
     };
     boot(hipB, pose.bf);
     fist(pose.gb, sB, 14);
