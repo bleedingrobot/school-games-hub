@@ -4,6 +4,7 @@ import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import type { Claimed, KeptVisit, Saved } from '../../../shared/cozy/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
 import { admin, rpcCaller } from '../_shared/admin';
@@ -14,6 +15,7 @@ declare const Deno: {
 };
 
 const call = rpcCaller('cozy');
+const settingsRow = settingsReader('cozy', (player) => admin.rpc('settings_of', { player }).maybeSingle());
 
 Deno.serve(
   makeHandler({
@@ -21,13 +23,9 @@ Deno.serve(
     random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
     userIdFor: userIdFromToken(admin.auth),
     async settings(player) {
-      // The switches of this pupil's class (or their school's default if they have no class).
-      const { data, error } = await admin.rpc('settings_of', { player }).maybeSingle();
-      if (error || !data) {
-        console.error(`cozy: settings failed (${error?.code ?? 'none'})`);
-        return null;
-      }
-      return { enabled: (data as { cozy_enabled?: boolean }).cozy_enabled === true };
+      // The switches of this pupil's class (or their school's default if they have no class), read once a request.
+      const row = await settingsRow(player);
+      return row ? { enabled: row.cozy_enabled === true } : null;
     },
     load: (player) => call<Saved | null>('cozy_load', { player }),
     async maths(player) {
