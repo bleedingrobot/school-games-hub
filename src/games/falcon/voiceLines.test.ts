@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { voiceLinesSuite } from '../../kit/voiceLinesSuite';
 import { addFlight, emptyProgress, nextStep } from '../../../shared/falcon/collection';
 import { WAVES } from '../../../shared/falcon/waves';
 import { voiceSlug } from '../../speech';
 import { allVoiceLines, voiceLine } from './voiceLines';
 
-// Not counted in the test budget (scripts/test-budget.test.ts). The clips aren't recorded yet, so this does not use the kit's
-// voiceLinesSuite (which fails while a line has no clip); swap to `voiceLinesSuite('falcon', allVoiceLines, …)` when
-// `python3 -I scripts/voice-clips.py falcon` has made them.
+// The list scripts/voice-clips.py records. After changing a line, rewrite it with
+//   WRITE_VOICE_LINES=1 npx vitest run src/games/falcon/voiceLines.test.ts
+// then make the new clips with scripts/voice-clips.py falcon.
+voiceLinesSuite('falcon', allVoiceLines, { title: 'Falcon Flight voice clips' });
+
 describe('Falcon Flight voice lines', () => {
   it('gives every line its own clip name, says each new wave’s next-step line, and never a maths question or a changing number', () => {
     const slugs = allVoiceLines().map((l) => voiceSlug(l));
