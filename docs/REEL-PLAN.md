@@ -11,7 +11,7 @@ Ported code keeps the MIT notice (`shared/reel/TIDEWATER-LICENSE.md`); the fish,
 Id `reel`, CSS prefix `.rb-`, card group `'easy-maths'`, Years 3 to 6, older-pupil route (copies Falcon Flight, which copies
 Neon Jump). Build contract: [plans/reel/CONTRACT.md](plans/reel/CONTRACT.md). Migration number: `20261218035237`.
 
-**Status:** being built (17 Dec 2026 NZ).
+**Status:** LIVE and on for pupils 18 Dec 2026 NZ (PR #1367, switch-on PR follows it).
 
 ## The short version
 
