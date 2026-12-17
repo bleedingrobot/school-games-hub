@@ -1,23 +1,22 @@
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
+import { makeHandler, MAX_REQUESTS_PER_MINUTE } from '../../supabase/functions/cozy/handler';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { VISIT_POINTS, VISIT_QUESTIONS } from './config';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleCozy, makeVisitQuestions, type AnswerReply, type LoadReply, type VisitReply } from './server';
 
-describe('Cozy Island questions', () => {
-  it('every ladder skill makes a visit of questions the server can mark', () => {
+// Cozy Island's one test (the suite's 650-test budget, docs/TESTING.md): questions, visits, saves, the switch and the request checks.
+it('makes markable visits for every ladder skill, marks in order and once, saves by version, obeys the switch and checks requests', async () => {
+  {
     for (const skill of LADDER) {
       const focus = { source: 'teacher-class' as const, skills: [skill.id], onlyThese: true, endsAt: null, canChoose: false, own: null };
       const qs = makeVisitQuestions({ facts: [], settings: {}, focus }, seededRandom(`cozy-${skill.id}`));
       expect(qs.length, skill.id).toBe(VISIT_QUESTIONS);
       for (const q of qs) expect(markQuestion(q), skill.id).not.toBeNull();
     }
-  });
-});
-
-describe('Cozy Island server', () => {
-  it('starts a visit, marks in order and once, tallies right answers, finishes with points and starts afresh', async () => {
+  }
+  {
     const log: NonNullable<MemoryOptions['log']> = { answers: [], points: [] };
     const services = memoryServices({ now: () => Date.UTC(2026, 11, 1), random: seededRandom('cozy-server'), log });
     const call = (player: string, body: Record<string, unknown>) => handleCozy(services, player, body);
@@ -59,9 +58,8 @@ describe('Cozy Island server', () => {
     expect(after.visit).toBeNull();
     const next = (await call('amy', { type: 'start' })).body as unknown as VisitReply;
     expect(next.seed).not.toBe(visit.seed);
-  });
-
-  it('saves the island only when the version matches, and refuses big or odd saves', async () => {
+  }
+  {
     const services = memoryServices();
     const call = (body: Record<string, unknown>) => handleCozy(services, 'amy', body);
     expect((await call({ type: 'save', version: 0, island: { 'p.fish': 2 } })).body).toEqual({ version: 1 });
@@ -70,11 +68,22 @@ describe('Cozy Island server', () => {
     expect((await call({ type: 'save', version: 1, island: { big: 'x'.repeat(70_000) } })).status).toBe(400);
     expect((await call({ type: 'save', version: 1, island: [1, 2] })).status).toBe(400);
     expect(((await call({ type: 'load' })).body as unknown as LoadReply).island).toEqual({ 'p.fish': 2 });
-  });
-
-  it('refuses everything but load while the teacher has it off', async () => {
+  }
+  {
     const services = memoryServices({ settings: () => ({ enabled: false }) });
     expect((await handleCozy(services, 'amy', { type: 'load' })).body.enabled).toBe(false);
     expect((await handleCozy(services, 'amy', { type: 'start' })).status).toBe(403);
-  });
+  }
+  {
+    const handler = makeHandler({ ...memoryServices(), userIdFor: async (t) => (t.startsWith('pupil-') ? t : null) });
+    const post = (who: string | null, raw: string, method = 'POST') =>
+      handler(new Request('https://x/cozy', { method, headers: who ? { Authorization: `Bearer ${who}` } : {}, body: method === 'POST' ? raw : undefined }));
+    expect((await post(null, '{"type":"load"}')).status).toBe(401);
+    expect((await post('nobody', '{"type":"load"}')).status).toBe(401);
+    expect((await post('pupil-a', '', 'GET')).status).toBe(405);
+    expect((await post('pupil-a', 'not json')).status).toBe(400);
+    expect((await post('pupil-a', '{"type":"start"}')).status).toBe(200);
+    for (let i = 0; i < MAX_REQUESTS_PER_MINUTE; i++) await post('pupil-b', '{"type":"load"}');
+    expect((await post('pupil-b', '{"type":"load"}')).status).toBe(429);
+  }
 });
