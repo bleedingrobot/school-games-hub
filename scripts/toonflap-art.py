@@ -135,7 +135,9 @@ THING = {
     23: 'Bright pastel spring picture-book style, soft rounded shapes, thin light outlines, flat pastel lemon, pink, mint and lilac, '
         'shiny foil highlights, little round dot eyes. ',
 }
-THING[24] = THING[5]
+# Not THING[5] itself: its people wording gave Grumble a little peach body under the cloud (17 Dec 2026).
+THING[24] = ('1990s American prime-time sitcom cel animation style, thin even dark brown outlines, flat cel colours with one '
+             'hard-edged shadow tone, huge round bulging white eyes that touch each other with tiny dot pupils. ')
 THING[25] = THING[9]
 THING[26] = THING[16]
 THING[27] = THING[21]
