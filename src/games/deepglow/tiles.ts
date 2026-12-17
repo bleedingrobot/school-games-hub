@@ -165,6 +165,34 @@ export function drawVoid(ctx: CanvasRenderingContext2D, w: number, h: number, ca
   ctx.fillRect(0, 0, w, h);
 }
 
+/**
+ * The far-off cave painted into the darkness (the renderer's dark layer, before the lantern and rooms are cut out of it):
+ * the cave's own backdrop (back/play-<cave>.webp), faint and drifting a little with the camera so it reads as far away,
+ * with a dark edge so the lit rooms stay the brightest thing on screen. `camX`/`camY` are the camera in world pixels.
+ */
+export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, cave: number, camX: number, camY: number, alpha: number): void {
+  const c = look(cave);
+  const img = picture(`back/play-${caveName(cave)}`);
+  if (!img) return;
+  // Cover the screen with room to drift: 12% bigger than cover, moved by 4% of the camera, held inside the margin.
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * 1.12;
+  const iw = img.naturalWidth * scale;
+  const ih = img.naturalHeight * scale;
+  const mx = (iw - w) / 2;
+  const my = (ih - h) / 2;
+  const dx = Math.max(-mx, Math.min(mx, -camX * 0.04));
+  const dy = Math.max(-my, Math.min(my, -camY * 0.04));
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(img, (w - iw) / 2 + dx, (h - ih) / 2 + dy, iw, ih);
+  ctx.restore();
+  const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.75);
+  g.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  g.addColorStop(1, c.void);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
 /** The glowing stairs down: a hole with steps and a light column. `shown` false on a boss floor before the boss falls. */
 export function drawStairs(ctx: CanvasRenderingContext2D, sx: number, sy: number, z: number, time: number, shown = true): void {
   if (!shown) return;

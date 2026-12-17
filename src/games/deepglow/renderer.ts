@@ -11,7 +11,7 @@ import { glow, OUTLINE, sparkle, TAU, type Pose } from './drawKit';
 import type { Fx, ToScreen } from './effects';
 import { drawGroundItem, type RarityName } from './items';
 import { BOSS_SIZE, drawBoss, drawChest, drawCritter, drawHero } from './sprites';
-import { drawDoor, drawFloor, drawGlowWorms, drawStairs, drawVoid, drawWall, WALL_HEIGHT } from './tiles';
+import { drawDoor, drawFloor, drawGlowWorms, drawStairs, drawBackdrop, drawVoid, drawWall, WALL_HEIGHT } from './tiles';
 
 export interface ViewActor {
   id: number;
@@ -493,6 +493,7 @@ export class Scene {
       dc.clearRect(0, 0, this.w, this.h);
       dc.fillStyle = 'rgba(2, 4, 14, 0.94)';
       dc.fillRect(0, 0, this.w, this.h);
+      drawBackdrop(dc, this.w, this.h, v.cave, this.camX, this.camY, 0.5);
       dc.globalCompositeOperation = 'destination-out';
       dc.translate(look.shakeX, look.shakeY);
       const seenPath = new Path2D();
