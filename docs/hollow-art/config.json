@@ -5,7 +5,8 @@
   "style": "s",
   "styles": {
     "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. ",
-    "tile": "Flat top-down seamless tiling texture seen straight from above, completely flat surface filling the whole picture, even all over, no perspective, no horizon, no border, soft painterly storybook game art, warm sunny light, rich saturated colours, no text, no letters, no numbers. "
+    "tile": "Flat top-down seamless tiling texture seen straight from above, completely flat surface filling the whole picture, even all over, no perspective, no horizon, no border, soft painterly storybook game art, warm sunny light, rich saturated colours, no text, no letters, no numbers. ",
+    "cutout": "Single storybook game sprite, soft painterly digital painting, warm sunny light from the top left, rich saturated colours, clean rounded shapes, the whole object visible with space around it, centred, standing upright seen from the front and slightly above, on a plain pure white background, clean empty white all around, no shadow on the ground, no ground, no grass under it, no text. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters",
   "inbox": "~/dragon-art-inbox/hollow-art",
@@ -75,6 +76,76 @@
       "kind": "scene",
       "folder": "sky",
       "file": "horizon"
+    },
+    {
+      "name": "tree-apple",
+      "prompt": "A round leafy apple tree with a sturdy brown trunk and a big fluffy green crown dotted with shiny red apples. The trunk ends in a clean flat cut with nothing under it, no grass, no soil patch, no base. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "trees",
+      "file": "apple",
+      "max": 512,
+      "biggest_only": true
+    },
+    {
+      "name": "tree-cherry",
+      "prompt": "A round cherry blossom tree with a sturdy brown trunk and a big fluffy crown of soft pink blossom. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "trees",
+      "file": "cherry",
+      "max": 512,
+      "biggest_only": true
+    },
+    {
+      "name": "tree-oak",
+      "prompt": "A big round leafy oak tree with a sturdy brown trunk and a fluffy rich green crown. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "trees",
+      "file": "oak",
+      "max": 512,
+      "biggest_only": true
+    },
+    {
+      "name": "tree-pine",
+      "prompt": "A tall pointed green pine tree with layered dark green branches and a short brown trunk. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "trees",
+      "file": "pine",
+      "max": 512,
+      "biggest_only": true
+    },
+    {
+      "name": "tree-bush",
+      "prompt": "A round fluffy green bush with a few tiny white flowers. The trunk ends in a clean flat cut with nothing under it, no grass, no soil patch, no base. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "cutout",
+      "folder": "trees",
+      "file": "bush",
+      "max": 512,
+      "biggest_only": true
     }
   ]
 }

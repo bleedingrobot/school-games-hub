@@ -1,6 +1,6 @@
 /** How to play, over the farm. Every number is read from the game's settings (shared/hollow/config.ts). */
 import { useEffect, useRef } from 'react';
-import { BUILDINGS, CROPS, MAX_LEVEL, MAX_PLOTS, ORDER_SLOTS, POINTS, RAIN_MAX, RAIN_PER_RIGHT, RIGHT_PER_DAY, SLOW_CAP, SLOW_SPEED, START_PLOTS } from '../../../shared/hollow/config';
+import { BUILDINGS, CROPS, MAX_LEVEL, MAX_PLOTS, ORDER_SLOTS, ORDERS_PER_DAY, POINTS, RAIN_MAX, RAIN_PER_RIGHT, RIGHT_PER_DAY, SLOW_CAP, SLOW_SPEED, START_PLOTS } from '../../../shared/hollow/config';
 
 export function HowToPlay({ onClose }: { onClose: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -19,7 +19,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       <ul className="hh-howto__list">
         {CROPS.map((c) => <li key={c.id}><b>{c.name}</b> (level {c.level}): seeds {c.seed} coins, gives {c.yield}, sells for {c.sell} each</li>)}
       </ul>
-      <p>The <b>market stand</b> buys anything for coins. The <b>orders board</b> has {ORDER_SLOTS} orders from the townsfolk: they pay much more, and give XP to level up. Skip an order you don’t like and a new one comes a minute later.</p>
+      <p>The <b>market stand</b> buys anything for coins. The <b>orders board</b> has {ORDER_SLOTS} orders from the townsfolk: they pay much more, and give XP to level up. Skip an order you don’t like and a new one comes a minute later. You can fill {ORDERS_PER_DAY} orders a day.</p>
       <h2 className="hh-h3">Animals and workshops</h2>
       <ul className="hh-howto__list">
         {BUILDINGS.map((b) => <li key={b.id}><b>{b.emoji} {b.name}</b> (level {b.level}, {b.cost} coins): {b.blurb}</li>)}
