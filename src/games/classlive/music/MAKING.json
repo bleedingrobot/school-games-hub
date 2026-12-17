@@ -1051,6 +1051,17 @@
     "lufs_target": -18
   },
   {
+    "name": "game-reel",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "calm happy seaside fishing tune, ukulele and acoustic guitar, soft steel drum, gentle shaker, light bass, sunny New Zealand bay, relaxed and cheerful, steady unbroken groove, continuous gentle beat, no stops, no breaks, instrumental, loops cleanly, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo",
+    "seed": 42424,
+    "bpm": 0,
+    "seconds": 88.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "17 Dec 2026, JamesGaming. One take (James's one-try rule); silencedetect -40 dB/0.08 s found no mid-track dropouts, only the 0.25 s lead-in and the 0.42 s tail. No tempo asked."
+  },
+  {
     "name": "game-cozy",
     "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
     "prompt": "calm cozy island tune, gentle ukulele and soft marimba, light warm acoustic guitar, soft shaker and gentle hand percussion, relaxed seaside afternoon, peaceful and happy, 92 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, no stops, no breaks",

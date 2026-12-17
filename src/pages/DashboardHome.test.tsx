@@ -98,7 +98,15 @@ describe('the home page in one request', () => {
     // The compact page (James, 17 Dec 2026): the same games as small tiles that play in one tap, and no extras below.
     cleanup();
     localStorage.setItem('home-layout:me', JSON.stringify({ collapsed: ['view:compact'], pinned: [] }));
-    await show(busyPupil());
+    // Every quest sits in one Quests panel that folds like the game sections (James, 17 Dec 2026).
+    const quester = busyPupil();
+    quester.jobs.my_class_quests = [{ quest: { id: 'q1', kind: 'clans', startsOn: '2026-10-12', endsOn: '2026-10-18', daysNeeded: 5, rule: 'turns' }, today: '2026-10-15', days: ['2026-10-13'], won: false, classWon: 0, questsDone: 0 }];
+    await show(quester);
+    const quests = screen.getByRole('button', { name: /Quests/ });
+    expect(document.getElementById('games-quests')).toContainElement(screen.getByRole('region', { name: /^Class quest: Clan Quest/ }));
+    await act(() => quests.click());
+    expect(quests).toHaveTextContent('1 quest');
+    expect(localStorage.getItem('home-layout:me')).toContain('quests');
     expect(screen.getByRole('link', { name: /^Play Maths Monsters/ })).toHaveAttribute('href', '/monsters');
     expect(screen.queryByRole('region', { name: 'Recent games' })).not.toBeInTheDocument();
     expect(screen.queryAllByRole('heading', { level: 3 }).map((h) => h.textContent)).not.toContain('Maths Monsters');
