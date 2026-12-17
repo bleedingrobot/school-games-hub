@@ -70,10 +70,10 @@ export interface Ground {
  * the gap between rows and the most rows.
  */
 export function buildGround(anisotropy: number, field: [number, number, number, number, number], yards: [number, number, number][]): Ground {
-  const grassTex = tile('ground/grass', 22, 22, anisotropy);
+  const grassTex = tile('ground/grass', 48, 48, anisotropy);
   const grass = new THREE.Mesh(
     new THREE.CircleGeometry(90, 48),
-    new THREE.MeshLambertMaterial(grassTex ? { map: grassTex, color: '#ffffff' } : { color: '#7cbf4e' }),
+    new THREE.MeshLambertMaterial(grassTex ? { map: grassTex, color: '#dcefc4' } : { color: '#7cbf4e' }),
   );
   grass.rotation.x = -Math.PI / 2;
   grass.receiveShadow = true;

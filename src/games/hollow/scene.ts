@@ -405,12 +405,12 @@ export class FarmScene {
     farm.plots.forEach((pl, i) => {
       const at = plotSpot(i);
       const c = cropOf(pl.crop);
-      if (!c) want.set(`plot${i}`, { text: 'Plant here', at: v(at.x, 0.9, at.z), cls: 'empty' });
-      else if (isRipe(pl)) want.set(`plot${i}`, { text: `✨ ${c.name} ready`, at: v(at.x, 2.2, at.z), cls: 'ripe' });
+      if (!c) want.set(`plot${i}`, { text: '＋ plant', at: v(at.x, 0.6, at.z), cls: 'empty' });
+      else if (isRipe(pl)) want.set(`plot${i}`, { text: '✨ ready', at: v(at.x, 1.6, at.z), cls: 'ripe' });
       else {
         const left = Math.ceil((c.grow - pl.grown) / (raining ? 1 : SLOW_SPEED));
         const time = left >= 3600 ? `${Math.floor(left / 3600)} h ${Math.ceil((left % 3600) / 60)} min` : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-        want.set(`plot${i}`, { text: `${raining ? '🌧️' : '🌱'} ${time}`, at: v(at.x, 1.8, at.z), cls: raining ? 'wet' : 'grow' });
+        want.set(`plot${i}`, { text: `${raining ? '🌧️' : '🌱'} ${time}`, at: v(at.x, 1.2, at.z), cls: raining ? 'wet' : 'grow' });
       }
     });
     if (farm.plots.length < MAX_PLOTS) {
