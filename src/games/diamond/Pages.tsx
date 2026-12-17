@@ -29,7 +29,6 @@ import type { DiamondBackend, Ended, HallRow } from './backend';
 
 import { ClawLooks } from './ClawLooks';
 import { Sprite } from './Sprite';
-import { KeyBadge } from '../../kit';
 import { JEWEL_PERK_PERCENT, MAX_SPARKLES, PIECES, POLISH_COST, POLISH_QUESTIONS, jewelPerk } from '../../../shared/diamond/jeweller';
 
 function Page({ id, title, onBack, backLabel = 'Back to the map', children, coins }: { id: string; title: string; onBack: () => void; backLabel?: string; children: ReactNode; coins?: number }) {
@@ -330,7 +329,6 @@ export function Shop({ player, level, tab, onTab, basket, onToggle, onStart, can
       <div className="dd-shoptabs" role="tablist" aria-label="What to buy">
         {(['boosts', 'looks'] as const).map((t, i) => (
           <button key={t} type="button" role="tab" data-key={String(i + 1)} id={`dd-shoptab-${t}`} aria-selected={tab === t} aria-controls="dd-shoptab-panel" className={`dd-shoptab${tab === t ? ' is-on' : ''}`} onClick={() => onTab(t)}>
-            <KeyBadge k={String(i + 1)} />
             <span className="dd-shoptab__name">{t === 'boosts' ? `Boosts for ${levelName}` : 'Claw looks'}</span>
             <span className="dd-shoptab__about">{t === 'boosts' ? 'Help on your next go' : 'Kept for good'}</span>
           </button>
@@ -448,7 +446,6 @@ function BookTabs({ tab, monsters, fossils, space, onPick }: { tab: BookTab; mon
     <div className="dd-shoptabs" role="tablist" aria-label="Which book">
       {list.map((t, i) => (
         <button key={t.id} type="button" role="tab" data-key={String(i + 1)} aria-selected={tab === t.id} className={`dd-shoptab${tab === t.id ? ' is-on' : ''}`} onClick={() => onPick(t.id)}>
-          <KeyBadge k={String(i + 1)} />
           <span className="dd-shoptab__name">{t.name}</span>
           <span className="dd-shoptab__about">{t.about}</span>
         </button>
