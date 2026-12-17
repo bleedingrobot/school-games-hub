@@ -181,6 +181,228 @@
       "file": "golden-beacon-gold",
       "max": 512,
       "small": 160
+    },
+    {
+      "name": "land-moss",
+      "prompt": "Mossvale: a bright green forest of round mossy oak trees, a lazy stream, glowing fireflies, a winding dirt road, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-moss",
+      "style": "s"
+    },
+    {
+      "name": "land-amber",
+      "prompt": "Amberwood: an autumn forest with orange and red leafy trees, fallen leaves on a winding dirt road, warm golden light, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-amber",
+      "style": "s"
+    },
+    {
+      "name": "land-crystal",
+      "prompt": "Crystal Peaks: violet snowy mountains with tall glowing purple crystals, a winding snowy road, pink and purple sky, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-crystal",
+      "style": "s"
+    },
+    {
+      "name": "land-glow",
+      "prompt": "Glowshroom Glade: a dark blue night swamp lit by giant glowing cyan mushrooms, a wooden plank road over the water, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-glow",
+      "style": "s"
+    },
+    {
+      "name": "land-canyon",
+      "prompt": "Redrock Canyon: tall red rock cliffs and arches under a bright blue sky, a winding sandy road, a few green bushes, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-canyon",
+      "style": "s"
+    },
+    {
+      "name": "land-glacier",
+      "prompt": "Icefang Glacier: a deep blue glacier with sharp ice spikes in a snowy blizzard, a winding icy road, snowy pine trees, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-glacier",
+      "style": "s"
+    },
+    {
+      "name": "land-rift",
+      "prompt": "Obsidian Rift: shiny black glass rocks and glowing purple lava rivers, a winding stone road, purple night sky, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-rift",
+      "style": "s"
+    },
+    {
+      "name": "land-downs",
+      "prompt": "Bramble Downs: rolling bright green hills on a sunny afternoon, hedges and bramble bushes, a winding dirt road, fluffy clouds, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-downs",
+      "style": "s"
+    },
+    {
+      "name": "land-moor",
+      "prompt": "Ghostlight Moor: a misty teal moor at night with floating friendly teal lights, old standing stones, a winding road, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-moor",
+      "style": "s"
+    },
+    {
+      "name": "land-savanna",
+      "prompt": "Golden Savanna: tall golden grass and flat-topped acacia trees, a winding sandy road, warm sunset sky, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-savanna",
+      "style": "s"
+    },
+    {
+      "name": "land-blossom",
+      "prompt": "Blossom Vale: pink cherry blossom trees, pink petals floating in the air, green grass, a winding path, soft pink sky, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-blossom",
+      "style": "s"
+    },
+    {
+      "name": "land-storm",
+      "prompt": "Stormcrag: grey rocky crags under dark thunder clouds with a bright lightning bolt, rain, a winding stone road, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-storm",
+      "style": "s"
+    },
+    {
+      "name": "land-gloop",
+      "prompt": "Gloopmire: a bubbling lime-green slime bog with big bubbles, twisted green trees, a wooden plank road, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-gloop",
+      "style": "s"
+    },
+    {
+      "name": "land-star",
+      "prompt": "Starfall Plain: a purple night plain under a sky full of shooting stars, glowing blue grass, a winding road, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-star",
+      "style": "s"
+    },
+    {
+      "name": "land-crown",
+      "prompt": "Embercrown: a great volcano crown with golden-red glowing lava, black rocks, a winding stone road up to the top, a small stone watchtower with a glowing orange beacon, bright and friendly, not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-crown",
+      "style": "s"
+    },
+    {
+      "name": "cinderwatch-twenty-bronze",
+      "prompt": "Close-up of a trophy: a tall crown of twenty small flames in a ring around a glowing beacon bowl, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cinderwatch-twenty-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "cinderwatch-twenty-silver",
+      "prompt": "Close-up of a trophy: a tall crown of twenty small flames in a ring around a glowing beacon bowl, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cinderwatch-twenty-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "cinderwatch-twenty-gold",
+      "prompt": "Close-up of a trophy: a tall crown of twenty small flames in a ring around a glowing beacon bowl, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cinderwatch-twenty-gold",
+      "max": 512,
+      "small": 160
     }
   ]
 }
