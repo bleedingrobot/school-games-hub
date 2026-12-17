@@ -134,7 +134,7 @@
     },
     {
       "name": "ground-kelp-coast",
-      "prompt": "Kelp Coast: clear blue sea with dark green kelp forests, sandy shallows, coral, a sunken shipwreck and a pod of grey whales under the water, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "prompt": "Kelp Coast: a dense underwater kelp forest seen straight down through clear shallow turquoise water, long tangled ribbons of golden-brown and dark green kelp everywhere, patches of pale sand and rocks between them, a few small fish, flat top-down map view with no sky and no horizon, no whales, no boats, filling the whole picture edge to edge, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
       "size": [
         768,
         1536
@@ -200,7 +200,7 @@
     },
     {
       "name": "ground-swarm-fortress",
-      "prompt": "the Swarm Sky Fortress: one huge continuous purple metal deck covering most of the picture, with plates, pipes, vents, landing pads, small gun turrets and turbines, a few gaps showing fluffy white clouds far below, filling the whole picture edge to edge, seen straight down from high above, irregular layout, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "prompt": "the Swarm Sky Fortress: a close-up of part of a huge busy purple robot factory roof seen straight down from high above, the roof runs off every edge of the picture so no outer edge of the building is visible, criss-crossing metal walkways, pipes, glowing vents, hatches, landing pads, small turrets and spinning fans spread unevenly all over, a few irregular holes showing white clouds far below, flat top-down map view with no sky and no horizon, no single big shape, no symmetry, filling the whole picture edge to edge, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
       "size": [
         768,
         1536
