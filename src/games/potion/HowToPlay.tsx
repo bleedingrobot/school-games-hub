@@ -1,7 +1,7 @@
 /** How to play, on its own page. Every number is read from the game's settings (shared/potion/config.ts). */
 import { useEffect, useRef } from 'react';
 import {
-  BURST_SECONDS, COST_GROWTH, DECOR, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MILESTONES, NEW_SHOP_MIN, RECIPE_AT, RECIPE_X, POINTS, QUICK_BREWS, SLOW_CAP, SLOW_SPEED, STONE_BONUS,
+  BURST_SECONDS, COST_GROWTH, DECOR, MAGIC_CAP, MAGIC_PER_RIGHT, MAKERS, MILESTONES, NEW_SHOP_EASY_FROM, NEW_SHOP_MIN, RECIPE_AT, RECIPE_X, POINTS, QUICK_BREWS, SLOW_CAP, SLOW_SPEED, STONE_BONUS,
   WIZARD_EVERY,
   WIZARD_STAY,
   RIGHT_PER_DAY,
@@ -81,7 +81,7 @@ export function HowToPlay({ onBack, onReplayGuide }: { onBack: () => void; onRep
       </section>
       <section>
         <h2 className="ps-h2">Moonstones and a new shop</h2>
-        <p>The more coins you make, the more moonstones you can earn. When a new shop would give you at least {NEW_SHOP_MIN} moonstones (and at least as many as you have), you can open one. You start again with no coins, makers or Recipes, but every moonstone makes everything {Math.round(STONE_BONUS * 100)}% faster, for ever.</p>
+        <p>The more coins you make, the more moonstones you can earn. When a new shop would give you at least {NEW_SHOP_MIN} moonstones (and at least as many as you have, or half as many from Shop {NEW_SHOP_EASY_FROM}), you can open one. You start again with no coins, makers or Recipes, but every moonstone makes everything {Math.round(STONE_BONUS * 100)}% faster, for ever.</p>
         <p><b>Decorate</b> your shop with moonstones (the Decorate tab in the Workshop 🧾): {DECOR.length} things to buy, from {DECOR[0].cost} to {coinWords(DECOR[DECOR.length - 1].cost)} moonstones. <b>Spending moonstones never slows your shop.</b> Your speed comes from every moonstone you have <b>earned</b>, so buying a decoration only changes how many you have <b>to spend</b>. Decorations stay for good, even in a new shop, and you can hide or show them.</p>
         <p><b>Spells</b> (the Spells tab inside Decorate) are bought with moonstones too and kept for good: {SHOP_SPELLS.map((sp) => sp.name).join(', ')}. They slow or freeze bubbles, pop every bubble at once, warn you just before a rare bubble comes, make crazy and lucky bubbles last longer, bring more shiny ones, call the wizard, keep half your streak after a miss, catch a rare bubble you missed, or (Long brew, 10 levels) give each right answer more seconds of full speed.</p>
       </section>

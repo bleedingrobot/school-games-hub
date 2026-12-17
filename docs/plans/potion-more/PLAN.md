@@ -38,3 +38,9 @@ labgenius (mix half price, +3% each), petwhisperer (2 pet xp an answer), wizardf
 moonmagnet (25% of each new shop's moonstones as `bonusStones`, to spend only), rushmagnet (rush bubbles twice as often).
 Quick brew got 4 more ranks (240/300/420/600 s, ×100 each). Decorate now lives in the Workshop as its first-but-one tab
 (`DecoratePanel embedded`); the header Decorate buttons are gone.
+
+## Later shops quicker (James, 18 Dec 2026 NZ: "level 19 is a drag")
+Moonstones = cube root of all-time coins, so doubling them needs 8 times the coins but only doubles the speed: every
+shop took about 4 times as long as the one before. From Shop 15 (`NEW_SHOP_EASY_FROM`) a new shop needs only half as
+many moonstones as you have (`NEW_SHOP_EASY_SHARE`, `newShopNeed`): about 2.25 times as long each. Moonstones still come
+from all-time coins, so nothing is given away; you just reach the next shop (and sunstones from Shop 20) sooner.
