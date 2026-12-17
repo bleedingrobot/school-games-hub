@@ -379,3 +379,20 @@
 .dg-cave--deep { background: rgba(6, 8, 24, 0.85); border-color: rgba(190, 150, 255, 0.6); }
 .dg-cave--deep .dg-cave__rock { filter: brightness(0.6) saturate(0.85) hue-rotate(-12deg); }
 .dg-cave--deep[data-locked] .dg-cave__rock { filter: brightness(0.42) saturate(0.35); }
+
+/* Combat feedback: a skill button pulses when used, shakes when it can't go yet, glows when it's ready again; a big countdown
+   while it cools; the health bar shakes when the hero is hit. (Reduced motion turns the animations off, above.) */
+.dg-skill__count { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; font-size: 1.9rem; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #16206a, 0 0 8px rgba(0, 0, 0, 0.8); pointer-events: none; font-variant-numeric: tabular-nums; }
+.dg-skill[data-cool] { filter: saturate(0.35) brightness(0.85); }
+.dg-skill[data-cool] > .dg-skill__count { opacity: 1; }
+.dg-skill--used { animation: dg-skillused 0.35s ease-out; }
+.dg-skill--nope { animation: dg-nope 0.3s ease-in-out; }
+.dg-skill--ready { animation: dg-skillready 0.6s ease-out; }
+.dg-health--hit { animation: dg-nope 0.28s ease-in-out; border-color: #ff6a8a; }
+.dg-health--low.dg-health--hit { animation: dg-nope 0.28s ease-in-out, dg-warn 0.7s ease-in-out infinite; }
+@keyframes dg-skillused { 0% { transform: scale(1); } 30% { transform: scale(1.22); box-shadow: 0 4px 0 #16206a, 0 0 28px rgba(255, 240, 160, 1); } 100% { transform: scale(1); } }
+@keyframes dg-nope { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes dg-skillready { 0% { box-shadow: 0 4px 0 #16206a, 0 0 0 rgba(255, 240, 160, 0); } 40% { box-shadow: 0 4px 0 #16206a, 0 0 30px rgba(255, 240, 160, 1); transform: scale(1.1); } 100% { box-shadow: 0 4px 0 #16206a, 0 8px 16px rgba(0, 10, 40, 0.5); transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .dg-root .dg-skill--used, .dg-root .dg-skill--nope, .dg-root .dg-skill--ready, .dg-root .dg-health--hit { animation: none !important; }
+}

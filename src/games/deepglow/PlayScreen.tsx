@@ -15,7 +15,7 @@ import {
   type RunEvent, type RunState,
 } from '../../../shared/deepglow/engine';
 import { buildCourse, floorById, FLOORS, type Course } from '../../../shared/deepglow/floors';
-import { HEROES } from '../../../shared/deepglow/heroes';
+import { HEROES, type SkillKind } from '../../../shared/deepglow/heroes';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { FirstTimeTip } from '../../kit';
@@ -30,7 +30,7 @@ import { ItemIcon, rarityLabel } from './Portraits';
 import { Scene, type View, type ViewActor, type ViewRing } from './renderer';
 import { sfx, type DeepglowSfx } from './sfx';
 import { critterColour } from './sprites';
-import { PIP, SHORT, SKILL_WORDS } from './words';
+import { COMBAT, PIP, SHORT, SKILL_WORDS } from './words';
 
 const STEP_MS = 1000 / STEPS_PER_SECOND;
 const MAX_STEPS_A_FRAME = 4;
@@ -102,6 +102,17 @@ interface Game {
   flash: number;
   heroAttack: number;
   lastAttackAt: number;
+  /** Where the hero's last swing went (tiles), and where the last hit on the hero came from (looks only). */
+  aim: { x: number; y: number } | null;
+  hurtFrom: { x: number; y: number } | null;
+  /** Seconds the rules wait after a hit lands (hit-stop: the hit feels solid). Only real time waits; steps stay the same. */
+  hitStop: number;
+  /** Which way the hero is drawn facing on screen (the rules' facing is east/west on the map, not left/right on screen). */
+  face: number;
+  /** This step's hits came from a skill (bigger numbers, a bigger sound). */
+  bigStep: boolean;
+  /** This step's hits (a skill's effect points at what it hit). */
+  stepHits: RunEvent[];
   lastBolts: number;
   prev: { x: number; y: number; critters: Array<{ x: number; y: number }>; bx: number; by: number };
   moving: number;
@@ -125,10 +136,21 @@ interface Hud {
   gems: number;
   potions: number;
   ready: [number, number];
+  /** Whole seconds until each skill is ready (0: ready). */
+  left: [number, number];
   boss: ReturnType<typeof bossBar>;
   low: boolean;
   waiting: boolean;
 }
+
+/** Each hero's hit: the spark colour and the sound (a sword clink, a frost crack, a shield thump). */
+const HIT_STYLE: Record<string, { spark: string; sound: DeepglowSfx }> = {
+  knight: { spark: '#dff0ff', sound: 'hitSword' },
+  mage: { spark: '#9fe8ff', sound: 'hitIce' },
+  guardian: { spark: '#ffc46a', sound: 'hitThud' },
+};
+/** Each skill's colour (its effects and its name over the hero). */
+const SKILL_COLOUR: Record<SkillKind, string> = { spin: '#9fd0ff', dash: '#ffe07a', nova: '#9fe8ff', blink: '#d4b8ff', bash: '#ffb44a', heal: '#7dffa8' };
 
 const RING_COLOUR: Record<string, string> = {
   spore: '#c77bff', bonk: '#ff7a4a', slam: '#ff5a3a', bite: '#ff6a8a', burrow: '#6ab0ff', shards: '#8fd8ff', rocks: '#ffa040', summon: '#9fffb0',
@@ -161,7 +183,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
   if (G.current === null) {
     const state = newRun(course, start.loadout, { seed: start.seed, firstRun: start.firstRun, maths: start.maths });
     G.current = {
-      state, cmds: new Commands(), paused: null, started: false, time: 0, shake: 0, hurt: 0, flash: 0, heroAttack: 0, lastAttackAt: 0, lastBolts: 0,
+      state, cmds: new Commands(), paused: null, started: false, time: 0, shake: 0, hurt: 0, flash: 0, heroAttack: 0, lastAttackAt: 0, lastBolts: 0, aim: null, hurtFrom: null, hitStop: 0, bigStep: false, stepHits: [], face: 1,
       prev: { x: state.x, y: state.y, critters: state.critters.map((k) => ({ x: k.x, y: k.y })), bx: state.boss?.x ?? 0, by: state.boss?.y ?? 0 },
       moving: 0, tapMark: null, drops: [], end: null, finishing: false, reply: undefined, replied: false, guideStep: guide ? 'hello' : 'done',
       lowHealth: false, lastHint: -99, keyDir: null, keyAt: 0, finger: { down: false, tx: -1, ty: -1, at: 0 },
@@ -169,7 +191,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
   }
   const g = G.current;
   const heroDef = HEROES[g.state.hero];
-  const [hud, setHud] = useState<Hud>({ hp: g.state.hp, maxHp: g.state.maxHp, gems: 0, potions: g.state.potions, ready: [1, 1], boss: null, low: false, waiting: true });
+  const [hud, setHud] = useState<Hud>({ hp: g.state.hp, maxHp: g.state.maxHp, gems: 0, potions: g.state.potions, ready: [1, 1], left: [0, 0], boss: null, low: false, waiting: true });
   const [question, setQuestion] = useState<{ q: PublicQuestion; kind: 'chest' | 'door' | 'boss'; tries: number } | null>(null);
   const [menu, setMenu] = useState<'menu' | 'leave' | null>(null);
   const [bubble, setBubble] = useState<string | null>(null);
@@ -194,6 +216,18 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
   const sendRef = useRef<(() => Promise<void>) | null>(null);
   const resolveRef = useRef<(right: boolean) => void>(() => undefined);
   const finishRef = useRef<() => void>(() => undefined);
+  /** A skill button or key: used, or a "not ready" nudge (set by the loop, which has the effects and sounds). */
+  const skillRef = useRef<(k: 0 | 1) => void>(() => undefined);
+  const skillBtns = useRef<Array<HTMLButtonElement | null>>([null, null]);
+  const healthRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<{ ready: [number, number] }>({ ready: [1, 1] });
+  /** Restarts a one-shot CSS animation class on an element (a button pulse or shake, the health bar shake). */
+  const replay = (el: Element | null | undefined, cls: string) => {
+    if (!el) return;
+    el.classList.remove(cls);
+    void (el as HTMLElement).offsetWidth;
+    el.classList.add(cls);
+  };
 
   const say = (text: string, ms = 5000) => {
     talkRef.current(text);
@@ -245,7 +279,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       if (g.paused) return;
       if (k === '1' || k === '2') {
         e.preventDefault();
-        g.cmds.push(k === '1' ? SKILL_1 : SKILL_2);
+        if (!e.repeat) skillRef.current(k === '1' ? 0 : 1);
         return;
       }
       if (k === 'q') {
@@ -388,10 +422,20 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
             snd('bash');
             break;
           }
+          // Every other hit is the hero's (a swing, a bolt or a skill): a burst, a number, the hero's own hit sound, a tiny stop.
           const boss = ev.id === BOSS_TARGET;
-          fx.hit(w.x, w.y - (boss ? 60 : 22));
-          if ((ev.amount ?? 0) > 0) fx.damage(w.x, w.y - (boss ? 90 : 40), ev.amount ?? 0, 'hit');
-          snd('hit', boss ? 1.1 : 0.9, boss ? 0.7 : 1);
+          const big = g.bigStep;
+          const style = HIT_STYLE[s.hero] ?? HIT_STYLE.knight;
+          const hy = w.y - (boss ? 60 : 24);
+          fx.hit(w.x, hy, style.spark);
+          fx.star(w.x, hy, big ? style.spark : '#ffffff', big ? 30 : boss ? 22 : 16);
+          if (big) fx.burst(w.x, hy, style.spark, 12, 160, 3);
+          if (s.hero === 'mage') fx.burst(w.x, hy, '#bff4ff', 6, 90, 2.4);
+          if ((ev.amount ?? 0) > 0) fx.damage(w.x, w.y - (boss ? 100 : 58), ev.amount ?? 0, big ? 'big' : 'hit');
+          snd(big ? 'hitBig' : style.sound, boss ? 1.1 : 0.9, boss ? 0.8 : 1);
+          g.hitStop = Math.max(g.hitStop, big ? 0.08 : s.hero === 'mage' ? 0.025 : 0.05);
+          if (s.hero === 'guardian') fx.ring(w.x, w.y, style.spark, 36, true);
+          if (s.hero === 'guardian' || big) shake(big ? 0.12 : 0.05);
           break;
         }
         case 'pop': {
@@ -410,6 +454,8 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           break;
         case 'hurt':
           g.hurt = 1;
+          g.hurtFrom = { x: ev.x, y: ev.y };
+          if (!reduced) replay(healthRef.current, 'dg-health--hit');
           fx.damage(world(s.x, s.y).x, world(s.x, s.y).y - 70, Math.max(1, Math.round(ev.amount ?? 0)), 'hurt');
           shake(ev.text === 'slam' || ev.text === 'bonk' || ev.text === 'rocks' ? 0.35 : 0.15);
           snd('hurt');
@@ -419,7 +465,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
             fx.text(w.x, w.y - 50, SHORT.potionFound, '#ff9ab8', true);
             snd('potion', 0.7, 1.3);
           } else {
-            fx.damage(w.x, w.y - 70, Math.round(ev.amount ?? 0), 'heal');
+            if ((ev.amount ?? 0) > 0) fx.damage(w.x, w.y - 70, Math.round(ev.amount ?? 0), 'heal');
             fx.burst(w.x, w.y - 30, '#7dffa8', 14, 100, 3);
             snd(ev.text === 'heal' ? 'heal' : 'potion');
             if (ev.text === 'drink') talkRef.current(SHORT.potion);
@@ -431,11 +477,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
             snd('bossPhase', 0.8, 1.3);
             break;
           }
-          const kind = ev.text ?? '';
-          const colour = kind === 'nova' ? '#9fe8ff' : kind === 'heal' ? '#7dffa8' : kind === 'blink' ? '#d4b8ff' : '#ffe07a';
-          fx.swirl(w.x, w.y, colour, kind === 'nova' ? 80 : 56);
-          if (kind === 'bash' || kind === 'dash') shake(0.15);
-          snd((['spin', 'dash', 'nova', 'blink', 'bash', 'heal'].includes(kind) ? kind : 'spin') as DeepglowSfx);
+          skillFx(ev);
           break;
         }
         case 'question':
@@ -522,6 +564,139 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           break;
         default:
           break;
+      }
+    };
+
+    /** A skill went off: its name over the hero, its own big effect and sound, and the button pulses. */
+    const skillFx = (ev: RunEvent) => {
+      const s = g.state;
+      const kind = (ev.text ?? 'spin') as SkillKind;
+      const words = SKILL_WORDS[kind];
+      const colour = SKILL_COLOUR[kind] ?? '#ffe07a';
+      const k = ev.id === 1 ? 1 : 0;
+      const h = world(s.x, s.y);
+      const reach = heroDef.skills[k].reach;
+      fx.callout(h.x, h.y - 112, `${words?.name ?? kind}!`, colour);
+      setAnnounce(words?.name ?? kind);
+      replay(skillBtns.current[k], 'dg-skill--used');
+      // What the skill hit first (the rules may already have dropped a popped target).
+      const first = g.stepHits[0];
+      const foe = first ? (first.id !== undefined ? spotOf(first.id) : null) ?? { x: first.x, y: first.y } : null;
+      const foeStanding = first?.id !== undefined && (first.id === BOSS_TARGET ? !!s.boss?.alive : !critterGone(s.critters[first.id]));
+      if (kind === 'spin') {
+        fx.slash(h.x, h.y - 18, 0, colour, 'spin', reach * 45);
+        fx.slash(h.x, h.y - 18, Math.PI, '#ffffff', 'spin', reach * 34);
+        fx.swirl(h.x, h.y, colour, reach * 45);
+        shake(0.12);
+      } else if (kind === 'dash') {
+        const from = world(g.prev.x, g.prev.y);
+        fx.streak(from.x, from.y - 24, h.x, h.y - 24, colour);
+        fx.puff(from.x, from.y - 6, 'rgba(255,255,255,0.7)', 4);
+        if (foe) fx.slash(h.x, h.y - 24, angleTo(s.x, s.y, foe.x, foe.y), colour, 'arc', 42);
+        g.aim = foe;
+        g.heroAttack = 1;
+        shake(0.18);
+      } else if (kind === 'nova') {
+        fx.slash(h.x, h.y - 4, 0, colour, 'spin', reach * 45);
+        fx.ring(h.x, h.y, colour, reach * 45, true);
+        fx.ring(h.x, h.y, '#ffffff', reach * 34, true);
+        fx.burst(h.x, h.y - 20, colour, 28, 260, 3.5);
+        fx.burst(h.x, h.y - 20, '#ffffff', 10, 160, 2.5);
+        g.heroAttack = 1;
+        g.aim = null;
+        if (!reduced) g.flash = Math.max(g.flash, 0.25);
+        shake(0.12);
+      } else if (kind === 'blink') {
+        const from = world(g.prev.x, g.prev.y);
+        fx.puff(from.x, from.y - 14, colour, 6);
+        fx.burst(from.x, from.y - 24, colour, 14, 120, 3);
+        fx.streak(from.x, from.y - 24, h.x, h.y - 24, colour);
+        fx.burst(h.x, h.y - 24, '#ffffff', 12, 140, 2.6);
+        fx.ring(h.x, h.y, colour, 40, true);
+      } else if (kind === 'bash') {
+        if (foe) {
+          const f = world(foe.x, foe.y);
+          fx.slash(h.x, h.y - 20, angleTo(s.x, s.y, foe.x, foe.y), colour, 'thrust', 46);
+          fx.ring(f.x, f.y, colour, 50, true);
+          if (foeStanding && first?.id !== BOSS_TARGET) fx.text(f.x, f.y - 76, COMBAT.stunned, '#ffe46a', true);
+        }
+        g.aim = foe;
+        g.heroAttack = 1;
+        shake(0.22);
+      } else if (kind === 'heal') {
+        fx.ring(h.x, h.y, colour, 60, true);
+        fx.ring(h.x, h.y - 40, colour, 50, false);
+        fx.burst(h.x, h.y - 40, colour, 18, 90, 3.5);
+        for (let i = 0; i < 3; i++) fx.puff(h.x + (i - 1) * 14, h.y - 30, 'rgba(125, 255, 168, 0.8)', 2);
+      }
+      if (kind === 'nova' && g.stepHits.length > 0) fx.text(h.x, h.y - 84, COMBAT.slowed, '#bff4ff', false, 'frozen');
+      snd(kind as DeepglowSfx);
+    };
+
+    /** A skill that can't go yet (still cooling down, or nothing close enough): the button shakes, a soft sound, a word. */
+    const nope = (k: 0 | 1, why: string) => {
+      replay(skillBtns.current[k], 'dg-skill--nope');
+      snd('notReady', 0.8);
+      const h = world(g.state.x, g.state.y);
+      fx.text(h.x, h.y - 84, why, '#e8eefc', false, 'nope');
+    };
+    skillRef.current = (k: 0 | 1) => {
+      const s = g.state;
+      if (g.paused || s.outcome !== 'playing' || g.end !== null) return;
+      if (s.step < s.cooldowns[k]) {
+        nope(k, COMBAT.notReady);
+        return;
+      }
+      // Glow Heal with full hearts would only waste it.
+      if (heroDef.skills[k].kind === 'heal' && s.hp >= s.maxHp) {
+        nope(k, COMBAT.full);
+        return;
+      }
+      g.cmds.push(k === 0 ? SKILL_1 : SKILL_2);
+    };
+
+    /** Where a critter (by id) or the boss is now, in tiles (null: gone). */
+    const spotOf = (id: number): { x: number; y: number } | null => {
+      const s = g.state;
+      if (id === BOSS_TARGET) return s.boss ? { x: s.boss.x, y: s.boss.y } : null;
+      const k = s.critters[id];
+      return k ? { x: k.x, y: k.y } : null;
+    };
+    /** The screen angle from one tile spot to another. */
+    const angleTo = (ax: number, ay: number, bx: number, by: number) => {
+      const a = world(ax, ay);
+      const b = world(bx, by);
+      return Math.atan2(b.y - a.y, b.x - a.x);
+    };
+
+    /** The hero swung (or cast): a lunge toward the target, the weapon's arc in the air, and the swing sound. */
+    let swingSide = false;
+    const swingFx = (target: number | null) => {
+      const s = g.state;
+      const aim = target !== null ? spotOf(target) : null;
+      g.heroAttack = 1;
+      g.aim = aim;
+      const h = world(s.x, s.y);
+      if (s.hero === 'mage') {
+        // The staff flares and the bolt leaves it.
+        const tip = { x: h.x + s.facing * 14, y: h.y - 52 };
+        fx.burst(tip.x, tip.y, '#bff4ff', 8, 90, 2.6);
+        fx.star(tip.x, tip.y, '#bff4ff', 14);
+        snd('bolt', 0.9);
+        return;
+      }
+      const ang = aim ? angleTo(s.x, s.y, aim.x, aim.y) : g.face > 0 ? 0.4 : Math.PI - 0.4;
+      // The swing sits between the hero and the target, so it reads as the hit going in.
+      const a = aim ? world(aim.x, aim.y) : h;
+      const cx = h.x + (a.x - h.x) * 0.35;
+      const cy = h.y + (a.y - h.y) * 0.35;
+      if (s.hero === 'guardian') {
+        fx.slash(cx, cy - 28, ang, '#ffc46a', 'thrust', 58);
+        snd('swingHeavy', 0.9);
+      } else {
+        swingSide = !swingSide;
+        fx.slash(cx, cy - 32, ang, '#a8d4ff', 'arc', 50, swingSide);
+        snd('swing', 0.9);
       }
     };
 
@@ -614,20 +789,29 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
 
       let alpha = 1;
       if (!g.paused && g.started && s.outcome === 'playing') {
-        acc += real * 1000;
+        // Hit-stop: real time waits a moment after a hit lands (the step count, and so the replay, is the same).
+        if (g.hitStop > 0) g.hitStop = Math.max(0, g.hitStop - real);
+        else acc += real * 1000;
         let steps = 0;
         while (acc >= STEP_MS && steps < MAX_STEPS_A_FRAME && !g.paused && s.outcome === 'playing' && !s.pending) {
           acc -= STEP_MS;
           steps++;
           g.prev = { x: s.x, y: s.y, critters: s.critters.map((k) => ({ x: k.x, y: k.y })), bx: s.boss?.x ?? 0, by: s.boss?.y ?? 0 };
           const cmd = g.cmds.take(s.step);
+          const targetBefore = s.target;
+          const skillK = cmd === SKILL_1 ? 0 : cmd === SKILL_2 ? 1 : -1;
+          const coolBefore = skillK >= 0 && s.step < s.cooldowns[skillK as 0 | 1];
           const events = stepRun(course, s, cmd);
+          g.bigStep = events.some((e) => e.kind === 'skill' && e.id !== BOSS_TARGET && e.text !== 'heal');
+          g.stepHits = events.filter((e) => e.kind === 'hit' && !e.text);
           if (s.attackAt !== g.lastAttackAt) {
+            // A swing or a cast this step (the rules don't send an event for it; the next swing's step changed).
             g.lastAttackAt = s.attackAt;
-            g.heroAttack = 1;
-            snd(heroDef.projectile ? 'bolt' : 'swing', 0.8);
+            swingFx(s.target ?? targetBefore);
           }
           for (const ev of events) onEvent(ev);
+          // A skill pressed with nothing for it to do (no critter close for Dash, Bash or Blink): say so, softly.
+          if (skillK >= 0 && !events.some((e) => e.kind === 'skill' && e.id === skillK)) nope(skillK as 0 | 1, coolBefore ? COMBAT.notReady : COMBAT.noneNear[heroDef.skills[skillK as 0 | 1].kind] ?? COMBAT.notReady);
           if (s.pending && g.paused !== 'question') openQuestion();
         }
         if (steps >= MAX_STEPS_A_FRAME) acc = 0;
@@ -671,11 +855,20 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       const hp = Math.max(0, Math.round(s.hp));
       const low = s.hp < s.maxHp * 0.35 && s.outcome === 'playing';
       const ready: [number, number] = [skillReady(s, 0), skillReady(s, 1)];
+      const left: [number, number] = [0, 1].map((k) => Math.max(0, Math.ceil((s.cooldowns[k] - s.step) / STEPS_PER_SECOND))) as [number, number];
+      for (const k of [0, 1] as const) {
+        // A skill ready again: its button gives a little glow and a soft ping.
+        if (ready[k] >= 1 && hudRef.current.ready[k] < 1 && s.outcome === 'playing') {
+          replay(skillBtns.current[k], 'dg-skill--ready');
+          snd('skillReady', 0.6);
+        }
+      }
       const bb = bossBar(s);
       const waiting = !g.started;
-      setHud((o) => (o.hp === hp && o.maxHp === s.maxHp && o.gems === s.gems && o.potions === s.potions && o.ready[0] === ready[0] && o.ready[1] === ready[1]
+      setHud((o) => (o.hp === hp && o.maxHp === s.maxHp && o.gems === s.gems && o.potions === s.potions && o.ready[0] === ready[0] && o.ready[1] === ready[1] && o.left[0] === left[0] && o.left[1] === left[1]
         && o.low === low && o.waiting === waiting && o.boss?.hp === bb?.hp && o.boss?.alive === bb?.alive && !!o.boss === !!bb
-        ? o : { hp, maxHp: s.maxHp, gems: s.gems, potions: s.potions, ready, boss: bb, low, waiting }));
+        ? o : { hp, maxHp: s.maxHp, gems: s.gems, potions: s.potions, ready, left, boss: bb, low, waiting }));
+      hudRef.current = { ready };
       raf = requestAnimationFrame(frame);
     };
 
@@ -772,7 +965,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
 
       <div className="dg-hud dg-hud--top" data-dgplay>
         <div className="dg-hud__left">
-          <div className={`dg-health${hud.low ? ' dg-health--low' : ''}`} role="meter" aria-label="Health" aria-valuemin={0} aria-valuemax={hud.maxHp} aria-valuenow={hud.hp}>
+          <div ref={healthRef} className={`dg-health${hud.low ? ' dg-health--low' : ''}`} role="meter" aria-label="Health" aria-valuemin={0} aria-valuemax={hud.maxHp} aria-valuenow={hud.hp}>
             <span aria-hidden="true">❤️</span>
             <span className="dg-health__bar"><span className="dg-health__fill" style={{ width: `${hpPct}%` }} /></span>
             <span className="dg-health__n">{hud.hp}</span>
@@ -808,13 +1001,15 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           const w = SKILL_WORDS[sk.kind];
           return (
             <button
-              key={sk.id} type="button" className="dg-skill" onClick={() => press(i === 0 ? SKILL_1 : SKILL_2)} data-cool={r < 1 || undefined}
-              style={{ ['--dg-ready' as string]: String(r) }} aria-label={`${w.name}${r < 1 ? ', cooling down' : ''}. Key ${i + 1}`}
+              key={sk.id} ref={(el) => { skillBtns.current[i] = el; }} type="button" className="dg-skill" onClick={() => skillRef.current(i === 0 ? 0 : 1)}
+              data-cool={r < 1 || undefined} onAnimationEnd={(e) => e.currentTarget.classList.remove('dg-skill--used', 'dg-skill--nope', 'dg-skill--ready')}
+              style={{ ['--dg-ready' as string]: String(r) }} aria-label={`${w.name}${r < 1 ? `, ready in ${hud.left[i]} seconds` : ''}. Key ${i + 1}`}
             >
               <span className="dg-skill__ring" aria-hidden="true" />
               <span className="dg-skill__key" aria-hidden="true">{i + 1}</span>
               <span className="dg-skill__icon" aria-hidden="true">{w.icon}</span>
               <span className="dg-skill__word" aria-hidden="true">{w.short}</span>
+              {r < 1 && hud.left[i] > 0 && <span className="dg-skill__count" aria-hidden="true">{hud.left[i]}</span>}
             </button>
           );
         })}
@@ -926,6 +1121,16 @@ function buildView(course: Course, g: Game, alpha: number, scene: Scene): View {
   const hx = near(g.prev.x, g.prev.y, s.x, s.y) ? lerp(g.prev.x, s.x) : s.x;
   const hy = near(g.prev.x, g.prev.y, s.x, s.y) ? lerp(g.prev.y, s.y) : s.y;
   const moving = s.path.length > 0;
+  // Left or right on screen is (x − y) on the map: face the target, else the way the hero walks, else as before.
+  const screenX = (x: number, y: number) => x - y;
+  const tgt = s.target === null ? null : s.target === BOSS_TARGET ? s.boss : s.critters[s.target];
+  const faceTo = tgt ? screenX(tgt.x, tgt.y) - screenX(s.x, s.y) : moving ? screenX(s.path[0].x, s.path[0].y) - screenX(s.x, s.y) : 0;
+  if (Math.abs(faceTo) > 0.05) g.face = faceTo > 0 ? 1 : -1;
+  const faceHero = (x: number, y: number, awake: boolean, fallback: number) => {
+    if (!awake) return fallback;
+    const d = screenX(s.x, s.y) - screenX(x, y);
+    return Math.abs(d) > 0.05 ? (d > 0 ? 1 : -1) : fallback;
+  };
   const hurtK = (at: number) => Math.max(0, 1 - (s.step - at) / 6);
   const critters: ViewActor[] = [];
   const rings: ViewRing[] = [];
@@ -939,7 +1144,7 @@ function buildView(course: Course, g: Game, alpha: number, scene: Scene): View {
     const windup = k.windupAt > s.step ? Math.max(0, 1 - (k.windupAt - s.step) / Math.max(1, S(def.windup))) : 0;
     if (k.act === 1) rings.push({ x: k.ax, y: k.ay, r: HOP.r, k: Math.max(0, Math.min(1, 1 - (k.actAt - s.step) / Math.max(1, S(HOP.windup)))), colour: '#ff9a6a' });
     critters.push({
-      id: k.id, kind: k.kind, x, y, alive: true, awake: k.awake, hurt: hurtK(k.hurtAt), facing: k.facing, moving: k.awake && !!p && (p.x !== k.x || p.y !== k.y),
+      id: k.id, kind: k.kind, x, y, alive: true, awake: k.awake, hurt: hurtK(k.hurtAt), facing: faceHero(k.x, k.y, k.awake && !critterGone(k), k.facing), moving: k.awake && !!p && (p.x !== k.x || p.y !== k.y),
       stunned: k.stunUntil > s.step, slowed: k.slowUntil > s.step, windup, down: critterGone(k),
     });
   }
@@ -949,7 +1154,7 @@ function buildView(course: Course, g: Game, alpha: number, scene: Scene): View {
     const x = near(g.prev.bx, g.prev.by, b.x, b.y) ? lerp(g.prev.bx, b.x) : b.x;
     const y = near(g.prev.bx, g.prev.by, b.x, b.y) ? lerp(g.prev.by, b.y) : b.y;
     boss = {
-      id: -1, kind: b.kind, x, y, alive: true, awake: b.awake, hurt: hurtK(b.hurtAt), facing: b.facing, moving: b.awake && (g.prev.bx !== b.x || g.prev.by !== b.y),
+      id: -1, kind: b.kind, x, y, alive: true, awake: b.awake, hurt: hurtK(b.hurtAt), facing: faceHero(b.x, b.y, b.awake, b.facing), moving: b.awake && (g.prev.bx !== b.x || g.prev.by !== b.y),
       stunned: b.stunUntil > s.step, slowed: false, windup: 0, phase: b.phase, under: b.hidden,
     };
     for (const t of b.tele) {
@@ -987,10 +1192,21 @@ function buildView(course: Course, g: Game, alpha: number, scene: Scene): View {
   return {
     map: course.map, cave: course.def.cave, stairs: course.stairs, stairsShown: s.stairsShown,
     chests: course.chests, chestsOpen: s.chestsOpen, doors: course.doors, doorsOpen: s.doorsOpen, doorTries: s.doorTries, revealed: s.revealed,
-    hero: { id: s.hero, x: hx, y: hy, facing: s.facing, moving, attack: g.heroAttack, hurt: Math.min(1, g.hurt * 1.5), alpha: s.outcome === 'fainted' ? Math.max(0.2, 1 - (g.end ?? 0)) : 1 },
+    hero: {
+      id: s.hero, x: hx, y: hy, facing: g.face, moving, attack: g.heroAttack, hurt: Math.min(1, g.hurt * 1.5), alpha: s.outcome === 'fainted' ? Math.max(0.2, 1 - (g.end ?? 0)) : 1,
+      aim: g.aim, hurtFrom: g.hurtFrom,
+    },
     critters, boss,
     shots: s.shots.map((sh) => ({ x: sh.x, y: sh.y, kind: sh.kind })),
-    bolts: s.bolts.map((bo) => ({ x: bo.x, y: bo.y })),
+    bolts: s.bolts.map((bo) => {
+      // Which way the bolt is flying (toward its target), for its frosty tail.
+      const t = bo.target === BOSS_TARGET ? s.boss : s.critters[bo.target];
+      if (!t) return { x: bo.x, y: bo.y };
+      const dx = t.x - bo.x;
+      const dy = t.y - bo.y;
+      const d = Math.sqrt(dx * dx + dy * dy) || 1;
+      return { x: bo.x, y: bo.y, tx: dx / d, ty: dy / d };
+    }),
     fires: s.trails.map((t) => ({ x: t.x, y: t.y, r: TRAIL.r, k: Math.max(0, Math.min(1, 1 - (t.until - s.step) / S(TRAIL.life))) })),
     rings, target, tapMark: g.tapMark, drops: g.drops, lanternR: s.lanternR, point,
   };

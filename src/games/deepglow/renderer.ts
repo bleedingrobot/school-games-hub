@@ -7,7 +7,7 @@
  */
 import { screenToTile, TILE_H, TILE_W, tileToScreen } from '../../../shared/deepglow/iso';
 import type { DungeonMap } from '../../../shared/deepglow/procgen';
-import { glow, OUTLINE, TAU } from './drawKit';
+import { glow, OUTLINE, sparkle, TAU, type Pose } from './drawKit';
 import type { Fx, ToScreen } from './effects';
 import { drawGroundItem, type RarityName } from './items';
 import { BOSS_SIZE, drawBoss, drawChest, drawCritter, drawHero } from './sprites';
@@ -52,12 +52,20 @@ export interface View {
   doorsOpen: readonly boolean[];
   doorTries: readonly number[];
   revealed: readonly boolean[];
-  hero: { id: string; x: number; y: number; facing: number; moving: boolean; attack: number; hurt: number; alpha: number };
+  /**
+   * `attack` is 1 at a swing (or cast) and falls to 0; `aim` is where that swing went (tiles). `hurtFrom` is where the last
+   * hit on the hero came from, so the hero is knocked back from it (looks only).
+   */
+  hero: {
+    id: string; x: number; y: number; facing: number; moving: boolean; attack: number; hurt: number; alpha: number;
+    aim?: { x: number; y: number } | null; hurtFrom?: { x: number; y: number } | null;
+  };
   critters: readonly ViewActor[];
   boss: (ViewActor & { phase: number; under: boolean }) | null;
   /** Enemy pebbles and shards (round, dark outline), the mage's ice bolts (long pale) and imp fire spots. */
   shots: ReadonlyArray<{ x: number; y: number; kind: 'pebble' | 'shard' }>;
-  bolts: ReadonlyArray<{ x: number; y: number }>;
+  /** `tx`, `ty`: which way the bolt flies (a unit step in tiles), for its tail. */
+  bolts: ReadonlyArray<{ x: number; y: number; tx?: number; ty?: number }>;
   fires: ReadonlyArray<{ x: number; y: number; r: number; k: number }>;
   rings: readonly ViewRing[];
   /** The critter the hero is fighting. */
@@ -93,6 +101,32 @@ export interface Look {
 
 /** Actors are drawn this much bigger than wyrdloom's tile-sized placeholders, so a child can tap them. */
 const ACTOR = 1.35;
+
+/** How far each hero leans into a swing (iso pixels), and how much it tips (radians). The mage only leans a little to cast. */
+const LUNGE: Record<string, { reach: number; tip: number; squash: number }> = {
+  knight: { reach: 11, tip: 0.2, squash: 0.04 },
+  mage: { reach: 4, tip: 0.1, squash: 0 },
+  guardian: { reach: 14, tip: 0.12, squash: 0.08 },
+};
+
+/** A swing's shape over time: snaps forward in the first fifth, eases back over the rest (0..1, from `attack` 1 → 0). */
+export function lungeCurve(attack: number): number {
+  if (attack <= 0) return 0;
+  const t = 1 - Math.min(1, attack);
+  if (t < 0.2) return t / 0.2;
+  const u = (t - 0.2) / 0.8;
+  return 1 - u * u * (3 - 2 * u);
+}
+
+/** The unit screen direction from a to b (tile positions), or (0, 0). */
+function screenDir(ax: number, ay: number, bx: number, by: number): { x: number; y: number } {
+  const a = tileToScreen(ax, ay);
+  const b = tileToScreen(bx, by);
+  const dx = b.sx - a.sx;
+  const dy = b.sy - a.sy;
+  const d = Math.sqrt(dx * dx + dy * dy);
+  return d > 0.001 ? { x: dx / d, y: dy / d } : { x: 0, y: 0 };
+}
 
 export class Scene {
   w = 1;
@@ -370,6 +404,7 @@ export class Scene {
           const lean = c.windup > 0 ? Math.sin(c.windup * Math.PI) * 4 * z * c.facing : 0;
           drawCritter(ctx, c.kind, p.x + lean, p.y + (c.down ? 6 * z : 0), z * ACTOR * (c.down ? 0.8 : 1), {
             time, facing: c.facing, awake: c.awake, hurt: c.hurt, moving: c.moving, seed: c.id, stunned: c.stunned, slowed: c.slowed, alpha: c.down ? 0.6 : 1,
+            pose: this.hitPose(v, c.x, c.y, c.hurt, 8, look.reduced) ?? (c.moving && !look.reduced ? { dy: -Math.abs(Math.sin(time * 10 + c.id)) * 2.5 * z, sx: 1 + Math.sin(time * 20 + c.id) * 0.03, sy: 1 - Math.sin(time * 20 + c.id) * 0.03 } : undefined),
           });
         },
       });
@@ -377,11 +412,13 @@ export class Scene {
     if (v.boss && v.boss.alive) {
       const bo = v.boss;
       const p = this.toScreen(bo.x, bo.y);
-      things.push({ d: bo.x + bo.y, draw: () => drawBoss(ctx, bo.kind, p.x, p.y, z * ACTOR, { time, facing: bo.facing, hurt: bo.hurt, stunned: bo.stunned, phase: bo.phase, under: bo.under, moving: bo.moving }) });
+      const pose = this.hitPose(v, bo.x, bo.y, bo.hurt, 4, look.reduced);
+      things.push({ d: bo.x + bo.y, draw: () => drawBoss(ctx, bo.kind, p.x, p.y, z * ACTOR, { time, facing: bo.facing, hurt: bo.hurt, stunned: bo.stunned, phase: bo.phase, under: bo.under, moving: bo.moving, pose }) });
     }
     {
       const p = this.toScreen(hx, hy);
-      things.push({ d: hx + hy + 0.01, draw: () => drawHero(ctx, v.hero.id, p.x, p.y, z * ACTOR, { time, facing: v.hero.facing, moving: v.hero.moving, attack: v.hero.attack, hurt: v.hero.hurt, alpha: v.hero.alpha }) });
+      const pose = this.heroPose(v, look.reduced, time);
+      things.push({ d: hx + hy + 0.01, draw: () => drawHero(ctx, v.hero.id, p.x, p.y, z * ACTOR, { time, facing: v.hero.facing, moving: v.hero.moving, attack: v.hero.attack, hurt: v.hero.hurt, alpha: v.hero.alpha, pose }) });
     }
     for (const s of v.shots) {
       const p = this.toScreen(s.x, s.y);
@@ -415,11 +452,28 @@ export class Scene {
         draw: () => {
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          glow(ctx, p.x, p.y - 20 * z, 16 * z, 'rgba(150, 230, 255, 0.9)');
-          ctx.fillStyle = '#eafcff';
+          // A frosty tail behind the bolt, pointing back the way it came.
+          const dir = bolt.tx !== undefined && bolt.ty !== undefined ? screenDir(0, 0, bolt.tx, bolt.ty) : { x: 0, y: 0 };
+          const ang = Math.atan2(dir.y, dir.x);
+          const by = p.y - 20 * z;
+          if (dir.x || dir.y) {
+            const g = ctx.createLinearGradient(p.x, by, p.x - dir.x * 46 * z, by - dir.y * 46 * z);
+            g.addColorStop(0, 'rgba(190, 245, 255, 0.95)');
+            g.addColorStop(1, 'rgba(120, 200, 255, 0)');
+            ctx.strokeStyle = g;
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 9 * z;
+            ctx.beginPath();
+            ctx.moveTo(p.x, by);
+            ctx.lineTo(p.x - dir.x * 46 * z, by - dir.y * 46 * z);
+            ctx.stroke();
+          }
+          glow(ctx, p.x, by, 22 * z, 'rgba(150, 230, 255, 0.95)');
+          ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.ellipse(p.x, p.y - 20 * z, 7 * z, 4 * z, 0, 0, TAU);
+          ctx.ellipse(p.x, by, 10 * z, 5 * z, ang, 0, TAU);
           ctx.fill();
+          sparkle(ctx, p.x, by, 9 * z, '#dffaff');
           ctx.restore();
         },
       });
@@ -552,6 +606,51 @@ export class Scene {
       ctx.fillStyle = `rgba(255, 255, 240, ${0.5 * look.flash})`;
       ctx.fillRect(0, 0, this.w, this.h);
     }
+  }
+
+  /**
+   * A critter or boss just hit: knocked back a few pixels away from the hero, squashed, and washed white (looks only; with
+   * reduced motion only a softer flash).
+   */
+  private hitPose(v: View, x: number, y: number, hurt: number, push: number, reduced: boolean): Pose | undefined {
+    if (hurt <= 0) return undefined;
+    if (reduced) return { tint: '#ffffff', tintA: hurt * 0.5 };
+    const d = screenDir(v.hero.x, v.hero.y, x, y);
+    const k = hurt * hurt;
+    return { dx: d.x * push * k * this.z, dy: d.y * push * k * this.z * 0.6, sx: 1 + 0.16 * k, sy: 1 - 0.12 * k, tint: '#ffffff', tintA: Math.min(0.9, hurt * 1.1) };
+  }
+
+  /** The hero's swing (a lunge and lean toward the target) and hurt (a red wash and a push back from the hit). */
+  private heroPose(v: View, reduced: boolean, time: number): Pose | undefined {
+    const h = v.hero;
+    const look = LUNGE[h.id] ?? LUNGE.knight;
+    const pose: Pose = {};
+    const l = h.aim ? lungeCurve(h.attack) : 0;
+    if (l > 0 && h.aim && !reduced) {
+      const d = screenDir(h.x, h.y, h.aim.x, h.aim.y);
+      pose.dx = d.x * look.reach * l * this.z;
+      pose.dy = d.y * look.reach * l * this.z * 0.6;
+      pose.rot = (d.x >= 0 ? 1 : -1) * look.tip * l;
+      pose.sx = 1 + look.squash * l;
+      pose.sy = 1 - look.squash * l;
+    }
+    // The paintings don't walk, so a walking hero hops a little and rocks side to side.
+    if (h.moving && !reduced) {
+      const ph = time * 12;
+      pose.dy = (pose.dy ?? 0) - Math.abs(Math.sin(ph)) * 3 * this.z;
+      pose.rot = (pose.rot ?? 0) + Math.sin(ph) * 0.05;
+    }
+    if (h.hurt > 0) {
+      pose.tint = '#ff2a4a';
+      pose.tintA = Math.min(0.5, h.hurt * 0.55);
+      if (!reduced && h.hurtFrom) {
+        const d = screenDir(h.hurtFrom.x, h.hurtFrom.y, h.x, h.y);
+        const k = h.hurt * h.hurt;
+        pose.dx = (pose.dx ?? 0) + d.x * 6 * k * this.z + Math.sin(time * 70) * 1.5 * k * this.z;
+        pose.dy = (pose.dy ?? 0) + d.y * 4 * k * this.z;
+      }
+    }
+    return pose.tintA || pose.dx || pose.dy || pose.rot ? pose : undefined;
   }
 
   /** The lantern (or a found room) has shown this tile. */

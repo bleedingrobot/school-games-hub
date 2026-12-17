@@ -4,17 +4,68 @@ import { picture, type SpriteName } from './art';
 export const TAU = Math.PI * 2;
 export const OUTLINE = '#1c1438';
 
+/**
+ * How a painting is posed this frame (looks only): moved by (dx, dy) screen pixels, tipped by `rot` radians round its feet,
+ * squashed by (sx, sy), and washed toward `tint` by `tintA` (0..1: a white hit flash, a red hurt flash).
+ */
+export interface Pose {
+  dx?: number;
+  dy?: number;
+  rot?: number;
+  sx?: number;
+  sy?: number;
+  tint?: string;
+  tintA?: number;
+}
+
 /** Draws a painting with its bottom centre at (x, y), `w` pixels wide (keeping its shape). True if it was drawn. */
-export function pic(ctx: CanvasRenderingContext2D, name: SpriteName, x: number, y: number, w: number, flip = false): boolean {
+export function pic(ctx: CanvasRenderingContext2D, name: SpriteName, x: number, y: number, w: number, flip = false, pose?: Pose): boolean {
   const img = picture(name);
   if (!img) return false;
   const h = w * (img.naturalHeight / img.naturalWidth);
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(x + (pose?.dx ?? 0), y + (pose?.dy ?? 0));
+  if (pose?.rot) ctx.rotate(pose.rot);
+  if (pose && (pose.sx !== undefined || pose.sy !== undefined)) ctx.scale(pose.sx ?? 1, pose.sy ?? 1);
   if (flip) ctx.scale(-1, 1);
   ctx.drawImage(img, -w / 2, -h, w, h);
+  const a = pose?.tintA ?? 0;
+  if (a > 0.01 && pose?.tint) {
+    const sil = silhouette(img, pose.tint);
+    if (sil) {
+      ctx.globalAlpha *= Math.min(1, a);
+      ctx.drawImage(sil, -w / 2, -h, w, h);
+    }
+  }
   ctx.restore();
   return true;
+}
+
+/** A painting's shape filled with one colour (made once per picture and colour), for hit flashes. */
+const silhouettes = new Map<HTMLImageElement, Map<string, HTMLCanvasElement | null>>();
+function silhouette(img: HTMLImageElement, colour: string): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  let byColour = silhouettes.get(img);
+  if (!byColour) {
+    byColour = new Map();
+    silhouettes.set(img, byColour);
+  }
+  let c = byColour.get(colour);
+  if (c === undefined) {
+    c = document.createElement('canvas');
+    // Half size is plenty for a flash that lasts a fifth of a second.
+    c.width = Math.max(1, Math.round(img.naturalWidth / 2));
+    c.height = Math.max(1, Math.round(img.naturalHeight / 2));
+    const x = c.getContext('2d');
+    if (x) {
+      x.drawImage(img, 0, 0, c.width, c.height);
+      x.globalCompositeOperation = 'source-in';
+      x.fillStyle = colour;
+      x.fillRect(0, 0, c.width, c.height);
+    } else c = null;
+    byColour.set(colour, c);
+  }
+  return c;
 }
 
 export function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {

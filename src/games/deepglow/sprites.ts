@@ -7,7 +7,7 @@
  * (sx, sy) and `z` screen pixels to one iso pixel (a tile is 64 iso pixels wide). A painting (art.ts) replaces the drawing when
  * one has loaded.
  */
-import { ball, ellipse, eyes, glow, OUTLINE, paint, pic, poly, rrect, smile, sparkle, TAU } from './drawKit';
+import { ball, ellipse, eyes, glow, OUTLINE, paint, pic, poly, rrect, smile, sparkle, TAU, type Pose } from './drawKit';
 
 export interface ActorLook {
   time: number;
@@ -25,6 +25,8 @@ export interface ActorLook {
   /** Stunned (stars spin round its head) or slowed (frosty). */
   stunned?: boolean;
   slowed?: boolean;
+  /** This frame's lunge, lean, squash and flash (renderer.ts works it out; looks only). */
+  pose?: Pose;
 }
 
 /** The soft shadow under everything that stands on the floor. */
@@ -65,12 +67,13 @@ export function drawHero(ctx: CanvasRenderingContext2D, hero: string, sx: number
   const f = (o.facing ?? 1) >= 0 ? 1 : -1;
   ctx.save();
   ctx.globalAlpha = o.alpha ?? 1;
-  shadow(ctx, sx, sy, z, 13);
-  if (pic(ctx, `heroes/${id}`, sx, sy + 2 * z, 54 * z, f < 0)) {
-    hurtFlash(ctx, sx, sy, z, o.hurt ?? 0, 22);
+  shadow(ctx, sx + (o.pose?.dx ?? 0), sy + (o.pose?.dy ?? 0), z, 13);
+  if (pic(ctx, `heroes/${id}`, sx, sy + 2 * z, 54 * z, f < 0, o.pose)) {
     ctx.restore();
     return;
   }
+  sx += o.pose?.dx ?? 0;
+  sy += o.pose?.dy ?? 0;
   const c = HERO_COLOURS[id];
   const bob = o.moving ? Math.abs(Math.sin(o.time * 12)) * 3 : Math.sin(o.time * 2.4) * 0.8;
   const swing = o.attack ?? 0;
@@ -204,10 +207,12 @@ export function drawCritter(ctx: CanvasRenderingContext2D, kind: string, sx: num
   ctx.save();
   ctx.globalAlpha = o.alpha ?? 1;
   const flying = kind === 'bat' || kind === 'wisp';
+  sx += o.pose?.dx ?? 0;
+  sy += o.pose?.dy ?? 0;
   shadow(ctx, sx, sy, z, flying ? 8 : 11);
-  if (pic(ctx, `critters/${kind}`, sx, sy + 2 * z, 44 * z, f < 0)) {
+  if (pic(ctx, `critters/${kind}`, sx, sy + 2 * z, 44 * z, f < 0, o.pose && { ...o.pose, dx: 0, dy: 0 })) {
     if (o.stunned) stunStars(ctx, sx, sy - 34 * z, z, o.time);
-    hurtFlash(ctx, sx, sy, z, o.hurt ?? 0, 16);
+    hurtFlash(ctx, sx, sy, z, (o.hurt ?? 0) * 0.6, 16);
     ctx.restore();
     return;
   }
@@ -439,9 +444,9 @@ export function drawBoss(ctx: CanvasRenderingContext2D, kind: string, sx: number
     ctx.restore();
     return;
   }
-  if (pic(ctx, `bosses/${k}`, sx, sy + 4 * z, 120 * z, f < 0)) {
+  if (pic(ctx, `bosses/${k}`, sx, sy + 4 * z, 120 * z, f < 0, o.pose)) {
     if (o.stunned) stunStars(ctx, sx, sy - 100 * z, z * 2, t);
-    hurtFlash(ctx, sx, sy, z, o.hurt ?? 0, 50);
+    hurtFlash(ctx, sx, sy, z, (o.hurt ?? 0) * 0.6, 50);
     ctx.restore();
     return;
   }

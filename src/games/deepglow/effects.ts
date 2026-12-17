@@ -44,7 +44,29 @@ interface Popup {
   colour: string;
   life: number;
   max: number;
-  big: boolean;
+  /** Font size (iso pixels) and how far it rises. */
+  size: number;
+  rise: number;
+  /** A newer popup with the same tag replaces this one (so "Not ready yet" never stacks). */
+  tag?: string;
+}
+/**
+ * A swing drawn in the air (looks only): `arc` a sword's crescent toward `ang`, `spin` a full circle round the hero, `thrust`
+ * a shield's wide push toward `ang`, `star` a burst where a hit lands, `line` a streak from (x, y) to (x2, y2) (dash, blink).
+ */
+interface Slash {
+  x: number;
+  y: number;
+  x2: number;
+  y2: number;
+  ang: number;
+  r: number;
+  life: number;
+  max: number;
+  colour: string;
+  kind: 'arc' | 'spin' | 'thrust' | 'star' | 'line';
+  /** Sweeps the other way (every other knight swing). */
+  back: boolean;
 }
 interface Ring {
   x: number;
@@ -67,6 +89,7 @@ export class Fx {
   gems: GemFly[] = [];
   popups: Popup[] = [];
   rings: Ring[] = [];
+  slashes: Slash[] = [];
   private lastGem = 0;
   /** Gems that reached the hero since the screen last asked (for a little chime). */
   landed = 0;
@@ -127,17 +150,47 @@ export class Fx {
   ring(x: number, y: number, colour: string, r = 40, flat = true): void {
     this.rings.push({ x, y, colour, life: 0.5, max: 0.5, r, flat });
   }
-  /** Wyrdloom's damage number. `kind`: a hit on a critter, its last hit (pop), or the hero hurt / healed. */
-  damage(x: number, y: number, amount: number, kind: 'hit' | 'pop' | 'hurt' | 'heal' = 'hit'): void {
+  /**
+   * Wyrdloom's damage number. `kind`: a hit on a critter, a big hit (a skill), its last hit (pop), or the hero hurt / healed.
+   * Numbers drift a little sideways so a quick run of hits doesn't stack into one blob.
+   */
+  damage(x: number, y: number, amount: number, kind: 'hit' | 'big' | 'pop' | 'hurt' | 'heal' = 'hit'): void {
     if (this.popups.length > 30) this.popups.shift();
-    const colour = kind === 'pop' ? '#ff9a3a' : kind === 'hurt' ? '#ff6a8a' : kind === 'heal' ? '#7dffa8' : '#ffe9a0';
-    const text = kind === 'hurt' ? `-${amount}` : kind === 'heal' ? `+${amount}` : String(amount);
-    this.popups.push({ x: x + (Math.random() - 0.5) * 10, y: y - 8, text, colour, life: POPUP_LIFE, max: POPUP_LIFE, big: kind === 'pop' });
+    const colour = kind === 'pop' ? '#ff9a3a' : kind === 'big' ? '#ffb43a' : kind === 'hurt' ? '#ff6a8a' : kind === 'heal' ? '#7dffa8' : '#ffe9a0';
+    const text = kind === 'hurt' ? `-${amount}` : kind === 'heal' ? `+${amount}` : kind === 'big' ? `${amount}!` : String(amount);
+    const size = kind === 'big' ? 24 : kind === 'pop' || kind === 'hurt' ? 20 : 18;
+    this.popups.push({ x: x + (Math.random() - 0.5) * 22, y: y - 8, text, colour, life: POPUP_LIFE, max: POPUP_LIFE, size, rise: POPUP_RISE * (kind === 'big' ? 1.3 : 1) });
   }
   /** A word floating up (a loot name, "+5 gems", "Stunned!"). */
-  text(x: number, y: number, text: string, colour = '#ffffff', big = false): void {
+  text(x: number, y: number, text: string, colour = '#ffffff', big = false, tag?: string): void {
+    if (tag) this.popups = this.popups.filter((p) => p.tag !== tag);
     if (this.popups.length > 30) this.popups.shift();
-    this.popups.push({ x, y, text, colour, life: big ? 1.6 : 1.1, max: big ? 1.6 : 1.1, big });
+    this.popups.push({ x, y, text, colour, life: big ? 1.6 : 1.1, max: big ? 1.6 : 1.1, size: big ? 20 : 16, rise: POPUP_RISE, tag });
+  }
+  /** A skill's name called out over the hero ("Spin!"): big, pops in, rises slowly. */
+  callout(x: number, y: number, text: string, colour: string): void {
+    this.popups = this.popups.filter((p) => p.tag !== 'callout' && p.tag !== 'nope');
+    this.popups.push({ x, y, text, colour, life: 1.2, max: 1.2, size: 28, rise: 22, tag: 'callout' });
+  }
+  /** A sword's crescent swung toward `ang` (screen radians), `r` iso pixels out from (x, y). */
+  slash(x: number, y: number, ang: number, colour: string, kind: 'arc' | 'spin' | 'thrust' = 'arc', r = 34, back = false): void {
+    if (this.slashes.length > 24) this.slashes.shift();
+    const life = kind === 'spin' ? 0.38 : kind === 'thrust' ? 0.24 : 0.2;
+    this.slashes.push({ x, y, x2: x, y2: y, ang, r, life, max: life, colour, kind, back });
+  }
+  /** A quick bright burst where a hit lands (bigger for a big hit). */
+  star(x: number, y: number, colour = '#ffffff', r = 16): void {
+    if (this.slashes.length > 24) this.slashes.shift();
+    this.slashes.push({ x, y, x2: x, y2: y, ang: Math.random() * TAU, r, life: 0.16, max: 0.16, colour, kind: 'star', back: false });
+  }
+  /** A fading streak from one spot to another (the knight's dash, the mage's blink), with sparks along it. */
+  streak(x: number, y: number, x2: number, y2: number, colour: string): void {
+    this.slashes.push({ x, y, x2, y2, ang: 0, r: 10, life: 0.35, max: 0.35, colour, kind: 'line', back: false });
+    const n = this.n(10);
+    for (let i = 0; i < n; i++) {
+      const k = i / n;
+      this.add({ x: x + (x2 - x) * k, y: y + (y2 - y) * k, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 30, life: 0.3 + Math.random() * 0.3, colour, size: 2.6, kind: 'glow', gravity: 0 });
+    }
   }
   /** A skill's swirl: a ring of dashes round the hero. */
   swirl(x: number, y: number, colour: string, r = 60): void {
@@ -198,6 +251,8 @@ export class Fx {
     this.popups = this.popups.filter((t) => t.life > 0);
     for (const r of this.rings) r.life -= dt;
     this.rings = this.rings.filter((r) => r.life > 0);
+    for (const sl of this.slashes) sl.life -= dt;
+    this.slashes = this.slashes.filter((sl) => sl.life > 0);
   }
 
   /** The world part (under the darkness): rings on the floor. */
@@ -229,6 +284,8 @@ export class Fx {
       ctx.arc(v.x(r.x), v.y(r.y), Math.max(1, r.r * k * v.z), 0, TAU);
       ctx.stroke();
     }
+    for (const sl of this.slashes) drawSlash(ctx, v, sl);
+    ctx.globalAlpha = 1;
     for (const p of this.particles) {
       const k = Math.max(0, p.life / p.max);
       ctx.globalAlpha = p.kind === 'smoke' ? k * 0.45 : k;
@@ -263,7 +320,7 @@ export class Fx {
     for (const t of this.popups) {
       const k = 1 - t.life / t.max;
       ctx.globalAlpha = Math.max(0, 1 - k * k);
-      const size = Math.round((t.big ? 20 : 15) * Math.max(0.9, v.z) * (k < 0.12 ? 1 + (0.12 - k) * 3 : 1));
+      const size = Math.round(t.size * Math.max(0.9, v.z) * (k < 0.12 ? 1 + (0.12 - k) * (t.size >= 24 ? 5 : 3) : 1));
       ctx.font = `900 ${size}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -271,13 +328,105 @@ export class Fx {
       ctx.strokeStyle = 'rgba(26, 24, 20, 0.9)';
       ctx.lineJoin = 'round';
       const x = v.x(t.x);
-      const y = v.y(t.y) - POPUP_RISE * v.z * k;
+      const y = v.y(t.y) - t.rise * v.z * Math.sqrt(k);
       ctx.strokeText(t.text, x, y);
       ctx.fillStyle = t.colour;
       ctx.fillText(t.text, x, y);
     }
     ctx.restore();
   }
+}
+
+/** One swing in the air. Sizes are iso pixels; the swing sits at chest height and is squashed a little (the floor is seen at an angle). */
+function drawSlash(ctx: CanvasRenderingContext2D, v: ToScreen, sl: Slash): void {
+  const k = 1 - sl.life / sl.max;
+  const x = v.x(sl.x);
+  const y = v.y(sl.y);
+  const r = sl.r * v.z;
+  ctx.save();
+  ctx.lineCap = 'round';
+  if (sl.kind === 'line') {
+    ctx.globalAlpha = (1 - k) * 0.8;
+    ctx.strokeStyle = sl.colour;
+    ctx.lineWidth = Math.max(2, 14 * v.z * (1 - k));
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(v.x(sl.x2), v.y(sl.y2));
+    ctx.stroke();
+    ctx.globalAlpha = (1 - k);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1, 4 * v.z * (1 - k));
+    ctx.stroke();
+  } else if (sl.kind === 'star') {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 1 - k;
+    ctx.fillStyle = sl.colour;
+    ctx.translate(x, y);
+    ctx.rotate(sl.ang);
+    const R = r * (0.6 + k * 0.8);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU;
+      const rr = i % 2 === 0 ? R : R * 0.28;
+      ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // A crescent: thick in the middle and thin at the ends, swept in fast and fading. Light body, white edge, dark rim so it
+    // shows on bright floors too.
+    const spin = sl.kind === 'spin';
+    const half = spin ? Math.PI : sl.kind === 'thrust' ? 0.8 : 1.25;
+    const dir = sl.back ? -1 : 1;
+    const start = spin ? sl.ang : sl.ang - half * dir;
+    const sweep = (spin ? TAU : half * 2) * dir;
+    const head = Math.min(1, k * (spin ? 1.7 : 3.2));
+    const tail = spin ? Math.max(0, head - 0.85) : 0;
+    const reach = sl.kind === 'thrust' ? r * (0.75 + k * 0.45) : r;
+    const thick = reach * (sl.kind === 'thrust' ? 0.5 : spin ? 0.3 : 0.38);
+    const fade = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
+    ctx.translate(x, y);
+    ctx.scale(1, spin ? 0.5 : 0.72);
+    const N = 24;
+    const pts: Array<[number, number, number]> = [];
+    for (let i = 0; i <= N; i++) {
+      const u = tail + ((head - tail) * i) / N;
+      const a = start + sweep * u;
+      // Thickest just behind the leading edge.
+      const along = (u - tail) / Math.max(0.001, head - tail);
+      const w = thick * Math.sin(Math.PI * Math.min(1, along * 0.85 + 0.08));
+      pts.push([a, reach, w]);
+    }
+    const shape = () => {
+      ctx.beginPath();
+      for (const [a, rr] of pts) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      for (let i = pts.length - 1; i >= 0; i--) {
+        const [a, rr, w] = pts[i];
+        ctx.lineTo(Math.cos(a) * (rr - w), Math.sin(a) * (rr - w));
+      }
+      ctx.closePath();
+    };
+    ctx.globalAlpha = fade;
+    ctx.lineJoin = 'round';
+    shape();
+    ctx.strokeStyle = 'rgba(20, 24, 60, 0.55)';
+    ctx.lineWidth = Math.max(2, 3.5 * v.z);
+    ctx.stroke();
+    ctx.fillStyle = sl.colour;
+    ctx.fill();
+    // The bright edge.
+    ctx.beginPath();
+    for (const [a, rr] of pts) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(2, 3 * v.z);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = fade * 0.25;
+    shape();
+    ctx.fillStyle = sl.colour;
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 const performanceNow = (): number => (typeof performance !== 'undefined' ? performance.now() : 0);

@@ -58,6 +58,16 @@ export const SHORT = {
   room: 'A new room!',
 } as const;
 
+/** Words that flash up over the hero in a fight (shown only, never spoken, so they need no voice clips). */
+export const COMBAT = {
+  notReady: 'Not ready yet',
+  /** A skill pressed with nothing for it to do. */
+  noneNear: { dash: 'Nothing awake to dash at!', bash: 'Get closer to a critter!', blink: 'Nothing to hop away from!' } as Partial<Record<string, string>>,
+  full: 'Hearts are full!',
+  stunned: 'Stunned!',
+  slowed: 'Frozen!',
+} as const;
+
 export const MEDAL_LINE = { gold: 'Gold medal!', silver: 'Silver medal!', bronze: 'Bronze medal!' } as const;
 
 export const RESULT_LINES = {
