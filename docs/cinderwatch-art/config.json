@@ -7,7 +7,6 @@
   "seed_by": "name+style",
   "styles": {
     "s": "Bright storybook fantasy video game art for children, soft painterly shading, glowing warm light, clean shapes, rich saturated colours, friendly and inviting, no text. ",
-    "scene": "Epic vibrant painterly game key art, wide cinematic banner, rich saturated colour, dramatic glowing light, sense of adventure and motion, friendly and heroic, made for children aged 8 to 11, no blood, no gore, no text, no letters, no numbers anywhere. ",
     "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, guns pointed at people, people, existing game characters, copyrighted characters, guns, blood, skulls",
@@ -98,30 +97,6 @@
       "folder": "games/cinderwatch/art",
       "file": "land-dunes",
       "style": "s"
-    },
-    {
-      "name": "quest-cinderwatch-daily",
-      "prompt": "A small friendly stone watchtower with a bright orange beacon fire on top at sunrise, little cartoon towers with flags guarding a winding road, sparkling embers in the air, bright and fun, no words.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-cinderwatch-daily",
-      "style": "scene"
-    },
-    {
-      "name": "quest-cinderwatch-total",
-      "prompt": "A wide cartoon picture of five glowing beacon fires lit one after another along a winding road across ash hills, snowy peaks, a swamp, a volcano and golden desert, a proud stone tower in front, bright and fun, no words.",
-      "size": [
-        1536,
-        640
-      ],
-      "kind": "scene",
-      "folder": "quests/art",
-      "file": "quest-cinderwatch-total",
-      "style": "scene"
     },
     {
       "name": "cinderwatch-keeper-bronze",

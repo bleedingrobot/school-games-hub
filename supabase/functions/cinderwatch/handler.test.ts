@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import { markQuestion } from '../../../shared/maths/serverQuestions';
 import { memoryServices, type MemoryLog } from '../../../shared/cinderwatch/memoryServices';
 import type { KeptBattle } from '../../../shared/cinderwatch/server';
-import { MIN_SECONDS_PER_WAVE, POINTS, QUESTIONS_PER_BATTLE } from '../../../shared/cinderwatch/config';
+import { LANDS, MAX_FLAMES, MIN_SECONDS_PER_WAVE, POINTS, QUESTIONS_PER_BATTLE } from '../../../shared/cinderwatch/config';
+import { addBattle, emptyProgress, furthestOpen, landOpen, landsWon, nextStep, readProgress } from '../../../shared/cinderwatch/progress';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from './handler';
 
 // Cinderwatch's server tests: the request checks, then whole battles (the progress rules have their own test in shared/cinderwatch).
@@ -23,7 +24,7 @@ function setup(enabled = true) {
   return { send, post, log, answerOf, wait: (s: number) => (clock += s * 1000) };
 }
 
-it('checks each request: sign-in, POST, a readable body, too many asks, and the teacher switch', async () => {
+it('checks each request (sign-in, POST, body, too many asks, teacher switch) and plays a battle through', async () => {
   const { send, post } = setup();
   expect((await send(null, { type: 'load' })).status).toBe(401);
   expect((await send('nobody', { type: 'load' })).status).toBe(401);
@@ -35,47 +36,68 @@ it('checks each request: sign-in, POST, a readable body, too many asks, and the 
   const off = setup(false);
   expect((await off.send('pupil-a', { type: 'load' })).body.enabled).toBe(false);
   expect((await off.send('pupil-a', { type: 'start', land: 1 })).body.code).toBe('off');
-});
 
-it('plays a battle: locked lands refused, answers marked once and recorded, a win checked, saved once with points, and the next land opens', async () => {
-  const { send, log, answerOf, wait } = setup();
-  expect((await send('pupil-a', { type: 'start', land: 2 })).body.code).toBe('locked');
-  const start = await send('pupil-a', { type: 'start', land: 1 });
+  // A battle: locked lands refused, answers marked once and recorded, a win checked, saved once with points, next land opens.
+  const { send: play, log, answerOf, wait } = setup();
+  expect((await play('pupil-a', { type: 'start', land: 2 })).body.code).toBe('locked');
+  const start = await play('pupil-a', { type: 'start', land: 1 });
   expect(start.status).toBe(200);
   const { seed, questions, firstBattle } = start.body;
   expect(firstBattle).toBe(true);
   expect(questions).toHaveLength(QUESTIONS_PER_BATTLE);
   expect(JSON.stringify(questions)).not.toMatch(/"answer"|factKey/);
   // Another pupil can't use this battle.
-  expect((await send('pupil-z', { type: 'answer', seed, slot: 0, value: 1, ms: 900 })).body.code).toBe('not-yours');
+  expect((await play('pupil-z', { type: 'answer', seed, slot: 0, value: 1, ms: 900 })).body.code).toBe('not-yours');
 
   // One right answer, then a win is refused (no towers, no win)...
   const a0 = await answerOf('pupil-a', seed, 0);
-  expect((await send('pupil-a', { type: 'answer', seed, slot: 0, value: a0, ms: 2000 })).body).toEqual({ correct: true, answer: a0 });
-  expect((await send('pupil-a', { type: 'answer', seed, slot: 0, value: a0 + 1, ms: 2000 })).body).toMatchObject({ correct: true, again: true });
-  expect((await send('pupil-a', { type: 'answer', seed, slot: 1, value: (await answerOf('pupil-a', seed, 1)) + 1, ms: 3000 })).body.correct).toBe(false);
+  expect((await play('pupil-a', { type: 'answer', seed, slot: 0, value: a0, ms: 2000 })).body).toEqual({ correct: true, answer: a0 });
+  expect((await play('pupil-a', { type: 'answer', seed, slot: 0, value: a0 + 1, ms: 2000 })).body).toMatchObject({ correct: true, again: true });
+  expect((await play('pupil-a', { type: 'answer', seed, slot: 1, value: (await answerOf('pupil-a', seed, 1)) + 1, ms: 3000 })).body.correct).toBe(false);
   expect(log.answers.map((a) => a.answers[0].correct)).toEqual([true, false]);
   expect(log.answers[1].answers[0].given).toBeDefined();
   wait(5 * MIN_SECONDS_PER_WAVE + 1);
   const win = { type: 'finish', seed, won: true, waves: 5, flames: 20, slain: 90 };
-  expect((await send('pupil-a', win)).body.code).toBe('not-done');
+  expect((await play('pupil-a', win)).body.code).toBe('not-done');
   // ...a second right answer makes it count. Odd claims are refused.
-  await send('pupil-a', { type: 'answer', seed, slot: 2, value: await answerOf('pupil-a', seed, 2), ms: 1000 });
-  expect((await send('pupil-a', { ...win, waves: 4 })).body.code).toBe('bad');
-  expect((await send('pupil-a', { ...win, flames: 0 })).body.code).toBe('bad');
-  const done = await send('pupil-a', win);
+  await play('pupil-a', { type: 'answer', seed, slot: 2, value: await answerOf('pupil-a', seed, 2), ms: 1000 });
+  expect((await play('pupil-a', { ...win, waves: 4 })).body.code).toBe('bad');
+  expect((await play('pupil-a', { ...win, flames: 0 })).body.code).toBe('bad');
+  const done = await play('pupil-a', win);
   expect(done.body).toMatchObject({ won: true, right: 2, firstWin: true, opened: 2, points: 5 * POINTS.wave + POINTS.win + POINTS.firstWin });
   expect(done.body.progress).toMatchObject({ battles: 1, wins: 1, builds: 2, flawless: 1, guideDone: true });
-  expect((await send('pupil-a', win)).body.code).toBe('ended');
+  expect((await play('pupil-a', win)).body.code).toBe('ended');
   expect(log.points).toEqual([{ player: 'pupil-a', points: 13, once: `cinderwatch:${seed}` }]);
 
   // Land 2 is open now; a battle finished too fast for its waves is refused, a loss is saved with points for its waves.
-  const s2 = (await send('pupil-a', { type: 'start', land: 2 })).body.seed;
-  expect((await send('pupil-a', { type: 'finish', seed: s2, won: false, waves: 3, flames: 0, slain: 40 })).body.code).toBe('too-fast');
+  const s2 = (await play('pupil-a', { type: 'start', land: 2 })).body.seed;
+  expect((await play('pupil-a', { type: 'finish', seed: s2, won: false, waves: 3, flames: 0, slain: 40 })).body.code).toBe('too-fast');
   wait(3 * MIN_SECONDS_PER_WAVE);
-  const lost = await send('pupil-a', { type: 'finish', seed: s2, won: false, waves: 3, flames: 0, slain: 40 });
+  const lost = await play('pupil-a', { type: 'finish', seed: s2, won: false, waves: 3, flames: 0, slain: 40 });
   expect(lost.body).toMatchObject({ won: false, firstWin: false, opened: null, points: 3 });
-  const load = await send('pupil-a', { type: 'load' });
+  const load = await play('pupil-a', { type: 'load' });
   expect(load.body.progress.lands).toEqual({ 1: { plays: 1, wins: 1, best: 5, bestFlames: 20 }, 2: { plays: 1, wins: 0, best: 3, bestFlames: 0 } });
   expect(load.body.nextStep).toMatch(/Frost Jotun in Frostfall/);
+
+  // Progress: lands open in order, records kept, odd saves read safely, always a next step.
+  let p = emptyProgress();
+  expect(LANDS.map((l) => landOpen(p, l.n))).toEqual([true, false, false, false, false]);
+  expect(landOpen(p, 6)).toBe(false);
+  expect(nextStep(p)).toMatch(/Ashen Pass/);
+  p = addBattle(p, { land: 1, won: false, waves: 2, flames: 0, slain: 30, builds: 4 }).progress;
+  expect(landOpen(p, 2)).toBe(false);
+  const won = addBattle(p, { land: 1, won: true, waves: 5, flames: 12, slain: 80, builds: 9 });
+  expect(won).toMatchObject({ firstWin: true, opened: 2 });
+  p = won.progress;
+  expect(p.lands['1']).toEqual({ plays: 2, wins: 1, best: 5, bestFlames: 12 });
+  expect(addBattle(p, { land: 1, won: true, waves: 5, flames: 3, slain: 1, builds: 1 }).firstWin).toBe(false);
+  for (const l of LANDS) p = addBattle(p, { land: l.n, won: true, waves: 5, flames: MAX_FLAMES, slain: 1, builds: 2 }).progress;
+  expect([landsWon(p), furthestOpen(p), p.flawless, p.builds]).toEqual([5, 5, 5, 23]);
+  expect(nextStep(p)).toMatch(/perfectly/);
+  expect(addBattle(p, { land: 5, won: true, waves: 5, flames: 20, slain: 1, builds: 2 }).opened).toBeNull();
+  // A broken or old save never breaks the game.
+  expect(readProgress(null)).toEqual(emptyProgress());
+  expect(readProgress({ battles: -3, wins: 'x', lands: { 1: { plays: 2, best: 99 }, 9: { plays: 1 } }, guideDone: 1 })).toEqual({
+    ...emptyProgress(), lands: { 1: { plays: 2, wins: 0, best: 5, bestFlames: 0 } },
+  });
 });
