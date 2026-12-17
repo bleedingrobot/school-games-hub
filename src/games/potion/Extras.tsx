@@ -26,6 +26,8 @@ export interface ExtrasProps {
   decorate: ReactNode;
   /** A dot on the Decorate tab: something can be bought. */
   decorateDot: boolean;
+  /** Told each tab the pupil opens (so Decorate's dot can stop once it's been looked at). */
+  onTab?: (tab: WorkshopTab) => void;
   initialTab?: WorkshopTab;
 }
 
@@ -39,8 +41,9 @@ function Pic({ src, emoji, size, alt = '' }: { src?: string; emoji: string; size
 export const ordersLeft = (shop: Shop): number => (shop.orders?.list ?? []).filter((o) => o.done < o.need).length;
 export { ordersReady };
 
-export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, onClose, decorate, decorateDot, initialTab = 'orders' }: ExtrasProps) {
+export function ExtrasPanel({ shop, cauldron, onMix, onSun, onClaim, onCollect, onClose, decorate, decorateDot, onTab, initialTab = 'orders' }: ExtrasProps) {
   const [tab, setTab] = useState<Tab>(initialTab);
+  useEffect(() => onTab?.(tab), [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => closeRef.current?.focus(), []);
   useEffect(() => {
