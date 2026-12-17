@@ -1,5 +1,6 @@
 import { useSound } from '../../sound';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
+import { MusicButton } from '../GameMusic';
 
 /**
  * Cozy Island fills the whole window, over the hub's bar (James, 18 Nov 2026: like Star Trader), so the way back to the
@@ -17,6 +18,7 @@ export function HubButtons({ onHelp }: { onHelp: () => void }) {
       >
         <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span><span className="ci-sr">Sound</span>
       </button>
+      <MusicButton className="ci-hbtn" />
       <PhoneFullScreenButton className="ci-hbtn" />
     </span>
   );

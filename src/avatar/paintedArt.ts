@@ -133,6 +133,8 @@ export const TROPHY_ART: Record<string, string> = {
   // Bolt Brawlers (docs/brawl-trophies-art/config.json).
   'bolt-brawlers-belt': 'bolt-brawlers-belt',
   'golden-gloves': 'golden-gloves',
+  // Cozy Island (docs/cozy-trophies-art/config.json).
+  'cozy-island-cup': 'cozy-island-cup',
   // Harvest Hollow (docs/hollow-trophies-art/config.json).
   'hollow-farm': 'harvest-hollow',
   // Christmas Spirit (docs/xmas-art/config.json).

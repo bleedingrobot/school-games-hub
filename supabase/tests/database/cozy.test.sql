@@ -1,9 +1,9 @@
--- Cozy Island (migration 20261218012309, id cozy): saves, visits, the switch and the hub hooks.
+-- Cozy Island (migrations 20261218012309 and 20261218061309 for its trophy, id cozy): saves, visits, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh cozy, then scripts/scratch-test.sh cozy supabase/tests/database/cozy.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -68,6 +68,12 @@ select is(public.cozy_counts(pg_temp.id('0a')) -> 'cozy_visits', '1'::jsonb, 'it
 select public.game_progress_changed(pg_temp.id('0a'), 'cozy');
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'cozy-first')
   and exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'cozy-fish1'), '... and Island Visitor and First Catch with it');
+
+-- ---- The Cozy Island Cup: 20 different days ----
+update public.cozy_saves set days = 19 where player = pg_temp.id('0a');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'cozy-island-cup'), 0, 'no Cozy Island Cup at 19 days');
+update public.cozy_saves set days = 20 where player = pg_temp.id('0a');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'cozy-island-cup'), 1, '... and the Cup on the 20th day');
 
 -- ---- Class quests: a finished visit counts, a replaced one doesn't ----
 select is((select count(*)::int from public.quest_kinds where id like 'cozy-%'), 2, 'Cozy Island has its two class quests');
