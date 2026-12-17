@@ -27,3 +27,7 @@ cover. Journals moved clear of the Hub buttons.
 ## Painted island tiles (18 Dec 2026 NZ)
 
 10 texture tiles (grass, sand, foliage, pine, bark, wood, roof, wall, stone, soil), config docs/cozy-paint-art/config.json, one try each, foliage repainted once (visible grid). Applied by island/paint.ts by palette colour (PAINT_KINDS in world.ts).
+
+## Painted distance + clouds (18 Dec 2026 NZ)
+
+James on the Sunset view: "can we paint something better for this?". docs/cozy-sky-art/config.json (one try; islands repainted once): mountains, hills, islands (cut-outs, left/right edges faded to see-through after tidy), cloud-big, cloud-long. island/sky.ts puts a far ring of mountains/hills (r ~130) and a near ring of islands (r ~100) on the sea, with scene fog + night dimming, and 9 clouds inside the sky dome. The old grey pyramids only show if the pictures are missing.

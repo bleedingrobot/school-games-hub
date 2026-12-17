@@ -35,7 +35,7 @@ export function buildBackdrop(THREE: Three, world: any): void {
     if (!textures[name]) {
       const t = loader.load(url(name)!, (loaded: any) => {
         // size each plane by the picture's own shape once it has loaded
-        for (const mesh of meshes) {
+        for (const mesh of [...meshes, ...clouds]) {
           if (mesh.userData.picture === name) {
             mesh.scale.x = mesh.scale.y * (loaded.image.width / Math.max(1, loaded.image.height));
           }
@@ -48,6 +48,9 @@ export function buildBackdrop(THREE: Three, world: any): void {
     return textures[name];
   };
   const meshes: any[] = [];
+  const clouds: any[] = [];
+  // how much of each picture's bottom to sink under the sea (the hills keep a strip of painted shore)
+  const SINK: Record<string, number> = { mountains: 0.03, hills: 0.17, islands: 0.1 };
 
   // far ring: mountains and hills all the way round, overlapping a little so there are no gaps
   const far = ['mountains', 'hills'].filter((n) => url(n));
@@ -58,7 +61,7 @@ export function buildBackdrop(THREE: Three, world: any): void {
       name: far[k % far.length],
       angle: (k / farCount) * Math.PI * 2 + (rand(k) - 0.5) * 0.12,
       radius: 128 + rand(k + 50) * 12,
-      height: 26 + rand(k + 90) * 14,
+      height: 13 + rand(k + 90) * 6,
       order: 0,
     });
   }
@@ -70,7 +73,7 @@ export function buildBackdrop(THREE: Three, world: any): void {
         name: 'islands',
         angle: ((k + 0.5) / nearCount) * Math.PI * 2 + (rand(k + 200) - 0.5) * 0.5,
         radius: 100 + rand(k + 300) * 8,
-        height: 9 + rand(k + 400) * 4,
+        height: 4.5 + rand(k + 400) * 1.5,
         order: 1,
       });
     }
@@ -84,9 +87,10 @@ export function buildBackdrop(THREE: Three, world: any): void {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.userData.picture = piece.name;
     mesh.userData.noOcclude = true;
-    mesh.position.set(Math.cos(piece.angle) * piece.radius, -1.2, Math.sin(piece.angle) * piece.radius);
+    const base = -1.2 - piece.height * (SINK[piece.name] ?? 0);
+    mesh.position.set(Math.cos(piece.angle) * piece.radius, base, Math.sin(piece.angle) * piece.radius);
     mesh.scale.set(piece.height * 2.4, piece.height, 1);
-    mesh.lookAt(0, -1.2, 0);
+    mesh.lookAt(0, base, 0);
     // a random mirror so repeats look different
     if (rand(piece.angle * 10) > 0.5) mesh.scale.x *= -1;
     mesh.renderOrder = -0.8 + piece.order * 0.05;  // far ring first, then the islands, before the island itself
@@ -94,13 +98,12 @@ export function buildBackdrop(THREE: Three, world: any): void {
     meshes.push(mesh);
   }
   // keep the mirror when the loader resizes a plane
-  for (const mesh of meshes) mesh.userData.mirror = Math.sign(mesh.scale.x);
+  for (const mesh of [...meshes, ...clouds]) mesh.userData.mirror = mesh.userData.mirror ?? Math.sign(mesh.scale.x);
   const resize = () => {
-    for (const mesh of meshes) mesh.scale.x = Math.abs(mesh.scale.x) * mesh.userData.mirror;
+    for (const mesh of [...meshes, ...clouds]) mesh.scale.x = Math.abs(mesh.scale.x) * (mesh.userData.mirror ?? 1);
   };
 
   // clouds inside the sky dome (it follows the camera)
-  const clouds: any[] = [];
   const cloudNames = ['cloud-big', 'cloud-long'].filter((n) => url(n));
   if (cloudNames.length) {
     const count = 9;
@@ -112,7 +115,7 @@ export function buildBackdrop(THREE: Three, world: any): void {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
       mesh.userData.picture = name;
       const angle = (k / count) * Math.PI * 2 + rand(k + 600) * 0.4;
-      const lift = THREE.MathUtils.degToRad(7 + rand(k + 700) * 16);
+      const lift = THREE.MathUtils.degToRad(5 + rand(k + 700) * 10);
       const distance = 320;
       mesh.position.set(Math.cos(angle) * Math.cos(lift) * distance, Math.sin(lift) * distance, Math.sin(angle) * Math.cos(lift) * distance);
       const size = 55 + rand(k + 800) * 45;
@@ -131,7 +134,7 @@ export function buildBackdrop(THREE: Three, world: any): void {
     update(key: any, rain: number) {
       resize();
       const night = key.night;
-      dim.setRGB(1, 1, 1).multiplyScalar(1 - 0.55 * night);
+      dim.setRGB(1, 1, 1).multiplyScalar(1 - 0.72 * night);
       for (const mesh of meshes) mesh.material.color.copy(dim);
       for (const cloud of clouds) {
         cloud.material.color.copy(key.mid).lerp(new THREE.Color(1, 1, 1), 0.55).multiplyScalar(1 - 0.7 * night);
