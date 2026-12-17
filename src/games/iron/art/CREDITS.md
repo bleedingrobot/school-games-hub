@@ -15,3 +15,5 @@ new code written for Iron Thunder (see the header of `shared/iron/physics.ts`).
 Stage 2 has no paintings or recordings: the cars are built in code from boxes, the track and scenery from its simple
 shape, the textures are drawn in the browser, and the sounds are made in the browser. Stage 5 adds paintings (made on
 the school's own computer), music and voice, listed here when they arrive.
+
+Car skins (`paint/skins/`) and door badges (`paint/emblems/`): painted 17 Dec 2026 in ComfyUI on James's PC from docs/iron-art/config.json; skins turned grey by scripts/iron-skins.py.

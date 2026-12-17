@@ -145,7 +145,7 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
     setBusy(special ?? 'none');
     try {
       onProgress(await backend.shopFit(special as SpecialKind | null));
-      setMessage({ text: special ? `${gearById(special)?.name} is fitted.` : 'No special weapon fitted.', tone: 'plain' });
+      setMessage({ text: special ? `${gearById(special)?.name} is fitted.` : 'Special weapon off. You fly with just your guns. Tap Fit it to put it back.', tone: 'plain' });
     } catch (e) {
       fail(e);
     }
@@ -243,7 +243,15 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
             })}
           </ul>
           {gear.fitted && (
-            <button type="button" className="ff-btn ff-btn--small ff-btn--ghost" disabled={busy !== null} onClick={() => void fit(null)}>Take the special off</button>
+            <div className="ff-unfit">
+              <p className="ff-dim">
+                Your special weapon is <strong>{gearById(gear.fitted)?.name}</strong>. It fires extra shots on top of your guns.
+                Taking it off means you fly with just your guns. You still own it and can fit it again for free.
+              </p>
+              <button type="button" className="ff-btn ff-btn--small ff-btn--ghost" disabled={busy !== null} onClick={() => void fit(null)}>
+                Fly without {gearById(gear.fitted)?.name}
+              </button>
+            </div>
           )}
           {!mathsOn && <p className="ff-dim">Your teacher has maths off, so buying needs no question.</p>}
           {unlimited && <p className="ff-dim">Unlimited today.</p>}
