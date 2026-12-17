@@ -75,6 +75,8 @@
 .tt-pip--good { background: #e3f8d8; }
 .tt-pip--bad { background: #ffe6d6; }
 .tt-pipface { flex: none; object-fit: contain; }
+/* Pip steps aside while Little City's own card (welcome, What's new) is open, so the card can be read. */
+.tt-town:has(.lc-welcome) ~ .tt-pip { display: none; }
 .tt-pip__x {
   position: absolute; top: 2px; right: 2px; width: 28px; height: 28px;
   border: 0; background: transparent; font: inherit; font-size: 1.3rem; font-weight: 800; cursor: pointer; color: #1d2433;
