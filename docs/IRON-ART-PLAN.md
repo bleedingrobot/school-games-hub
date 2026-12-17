@@ -51,6 +51,6 @@ physics are untouched); `src/games/iron/cars.ts` now wraps every part in a paint
   placed on both sides of the car's biggest painted box, over any Garage decal.
 - A missing skin or badge leaves that part plain (the old look), so code and paintings can go live separately.
 
-Paint (on JamesGaming, `C:\Users\Giant\Games Hub`, one try each first, then repaint weak ones):
+Painted 17 Dec 2026 NZ (sprint, dark, glass, tread, muscle repainted once; muscle is still near flat, which suits glossy paint). Paint (on JamesGaming, `C:\Users\Giant\Games Hub`, one try each first, then repaint weak ones):
 `python scripts/game_art.py iron paint <out> skin-sprint skin-muscle skin-heavy skin-dark skin-chrome skin-glass skin-tread emblem-mudlark emblem-sandflea emblem-barebones emblem-inferno emblem-chromedome emblem-nighthawk emblem-bigstomp emblem-roadtitan emblem-hookjaw --tries 1`
 then add the picks to `iron-art/picks.json`, `game_art.py iron tidy`, `python3 -I scripts/iron-skins.py`.

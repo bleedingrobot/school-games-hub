@@ -116,11 +116,15 @@ function partGeometry(p: Part): THREE.BufferGeometry {
   if (p.tilt) g.rotateZ(p.tilt);
   g.translate(...p.at);
   const c = new THREE.Color(p.colour);
-  const colours = new Float32Array(g.attributes.position.count * 3);
-  for (let i = 0; i < colours.length; i += 3) {
-    colours[i] = c.r;
-    colours[i + 1] = c.g;
-    colours[i + 2] = c.b;
+  const pos = g.attributes.position;
+  const colours = new Float32Array(pos.count * 3);
+  // Painted shading: each part darkens towards its bottom edge (lamps glow evenly).
+  const lo = p.at[1] - p.size[1] / 2;
+  for (let i = 0; i < pos.count; i++) {
+    const k = p.glow ? 1 : 0.7 + 0.3 * Math.min(1, Math.max(0, (pos.getY(i) - lo) / p.size[1]));
+    colours[i * 3] = c.r * k;
+    colours[i * 3 + 1] = c.g * k;
+    colours[i * 3 + 2] = c.b * k;
   }
   g.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   boxUv(g);
@@ -378,10 +382,18 @@ function badges(def: CarDef, parts: Part[], paint: string): THREE.Mesh[] {
   if (!mat || !body) return [];
   const [len, h, wide] = body.size;
   const size = Math.min(h * 0.92, len * 0.3, 0.8);
+  const x = body.at[0] + len * 0.1;
+  const y = body.at[1];
+  // Sit it on the outermost part it would be hidden behind (a tow truck's side panels), not inside it.
+  const over = (a: number, half: number, at: number, sz: number) => Math.abs(a - at) < half + sz / 2;
+  const out = Math.max(
+    body.at[2] + wide / 2,
+    ...parts.filter((p) => !p.glow && p.at[2] >= 0 && over(x, size / 2, p.at[0], p.size[0]) && over(y, size / 2, p.at[1], p.size[1])).map((p) => p.at[2] + p.size[2] / 2),
+  );
   return [1, -1].map((side) => {
     const b = new THREE.Mesh(badgeGeo, mat);
     b.scale.set(size, size, 1);
-    b.position.set(body.at[0] + len * 0.1, body.at[1], body.at[2] + side * (wide / 2 + 0.03));
+    b.position.set(x, y, side * (out + 0.03));
     if (side < 0) b.rotation.y = Math.PI;
     return b;
   });
