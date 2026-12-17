@@ -9,7 +9,7 @@ credit. Name: James picked **Deepglow** (17 Dec, after "Glowdeep" on the card). 
 `'easy-maths'`, Years 3 to 6, older-pupil route (copies Falcon Flight, which copies Neon Jump). Build contract:
 [plans/deepglow/CONTRACT.md](plans/deepglow/CONTRACT.md). Migration number: `20261218013440`.*
 
-**Status:** being built (17 Dec 2026 NZ).
+**Status:** LIVE and on for pupils 18 Dec 2026 NZ (build PR #1375 with painted art, switch-on PR after it). Next: stage 4 Deeper floors.
 
 ## The short version
 

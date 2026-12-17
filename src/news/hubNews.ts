@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'deepglow-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏮',
+    title: 'New game: Deepglow',
+    text: 'Dive into glowing caves, open treasure chests and beat the bosses, all with maths!',
+    game: 'deepglow',
+  },
+  {
     id: 'brawl-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🤖',
