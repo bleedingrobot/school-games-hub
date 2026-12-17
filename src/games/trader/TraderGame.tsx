@@ -24,6 +24,7 @@ import { CrewSection, PetIcon, RankBadge } from './Crew';
 import { PETS, RANKS, rankOf } from '../../../shared/trader/crew';
 import { setShipLooks } from './art/ships';
 import { MusicButton } from '../GameMusic';
+import { trackUrl, useMusic } from '../classlive/music';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTraderKeys } from './keys';
@@ -243,6 +244,13 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   );
   const here = galaxy && t ? galaxy.planets[t.location] : null;
   const pending = game?.pending ?? null;
+  // The invasion's own track while the aliens are here (B.1), over the game's usual one; nothing until it's made.
+  useMusic(invaded(game?.invasion) && trackUrl('game-trader-invasion') ? 'game-trader-invasion' : null, true);
+  // Sirens when aliens show up (B.2): once for each new alien encounter.
+  const alienKey = pending?.kind === 'alien' ? `${game?.t.day}-${game?.t.location}-${pending.alien}` : null;
+  useEffect(() => {
+    if (alienKey && soundOn) playSound('siren');
+  }, [alienKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const jumpsMade = game?.stats.jumps ?? 0;
   // How much Bolt helps (section 6): the pupil's pick, or Lots for the first 30 jumps and Some after.
   const level = helpLevel(coach.level, jumpsMade);
@@ -324,7 +332,10 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
       if (r.value.prices) setPrices(r.value.prices);
       const v = r.value;
       const petName = (id?: string) => PETS.find((p) => p.id === id);
-      if (v.invasion?.arrival) setArrival(true);
+      if (v.invasion?.arrival) {
+        setArrival(true);
+        if (soundOn) playSound('siren');
+      }
       if (v.captured) {
         setCheer('🛸 The Resistance rebuilt a captured Hive ship for you: the Glim Skimmer! Swap to it in your Hangar (Ship screen).');
       } else if (v.built) {
