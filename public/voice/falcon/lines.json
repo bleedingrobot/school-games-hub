@@ -52,6 +52,122 @@
   "text": "Guide skipped. You can replay it from How to play."
  },
  {
+  "slug": "bubble-subs-only-take-hits-while-they-are-up-wait-for-the-bubbles",
+  "text": "Bubble Subs only take hits while they are up. Wait for the bubbles!"
+ },
+ {
+  "slug": "spark-kites-leave-a-crackling-trail-keep-clear-of-the-sparks",
+  "text": "Spark Kites leave a crackling trail. Keep clear of the sparks!"
+ },
+ {
+  "slug": "ice-skaters-slide-fast-shoot-them-as-they-zoom-past",
+  "text": "Ice Skaters slide fast. Shoot them as they zoom past."
+ },
+ {
+  "slug": "burrowers-hide-in-the-sand-shoot-them-when-they-pop-up",
+  "text": "Burrowers hide in the sand. Shoot them when they pop up!"
+ },
+ {
+  "slug": "fix-it-drones-heal-hurt-robots-nearby-pop-them-first",
+  "text": "Fix-it Drones heal hurt robots nearby. Pop them first!"
+ },
+ {
+  "slug": "lantern-drones-light-up-the-dark-around-them",
+  "text": "Lantern Drones light up the dark around them."
+ },
+ {
+  "slug": "shield-bots-protect-the-robots-near-them-pop-the-shield-bot-first",
+  "text": "Shield Bots protect the robots near them. Pop the Shield Bot first!"
+ },
+ {
+  "slug": "some-robots-fly-up-from-below-watch-the-bottom-edge",
+  "text": "Some robots fly up from below. Watch the bottom edge!"
+ },
+ {
+  "slug": "a-whirlpool-pulls-your-plane-in-fly-out-of-the-swirl",
+  "text": "A whirlpool pulls your plane in. Fly out of the swirl!"
+ },
+ {
+  "slug": "lightning-when-a-column-flashes-move-away",
+  "text": "Lightning! When a column flashes, move away."
+ },
+ {
+  "slug": "icy-wind-pushes-you-sideways-steer-against-it",
+  "text": "Icy wind pushes you sideways. Steer against it!"
+ },
+ {
+  "slug": "dust-devils-push-you-away-keep-your-distance",
+  "text": "Dust devils push you away. Keep your distance."
+ },
+ {
+  "slug": "sparks-rise-from-the-chimneys-after-a-flash-move-aside",
+  "text": "Sparks rise from the chimneys after a flash. Move aside!"
+ },
+ {
+  "slug": "searchlights-call-more-drones-if-they-see-you",
+  "text": "Searchlights call more drones if they see you."
+ },
+ {
+  "slug": "cannons-flash-first-then-fire-a-line-of-shots",
+  "text": "Cannons flash first, then fire a line of shots."
+ },
+ {
+  "slug": "great-job-the-iron-octopus-is-down",
+  "text": "Great job! The Iron Octopus is down!"
+ },
+ {
+  "slug": "wow-you-tamed-the-storm-kite",
+  "text": "Wow! You tamed the Storm Kite!"
+ },
+ {
+  "slug": "the-walrus-plough-has-stopped-nice-flying",
+  "text": "The Walrus Plough has stopped. Nice flying!"
+ },
+ {
+  "slug": "you-stopped-the-sand-drill-brilliant",
+  "text": "You stopped the Sand Drill. Brilliant!"
+ },
+ {
+  "slug": "the-mega-crane-has-fallen-well-done",
+  "text": "The Mega Crane has fallen. Well done!"
+ },
+ {
+  "slug": "you-caught-the-owl-bot-in-the-dark-amazing",
+  "text": "You caught the Owl-bot in the dark. Amazing!"
+ },
+ {
+  "slug": "the-queen-is-beaten-the-swarm-is-friendly-now-they-just-wanted-friends",
+  "text": "The Queen is beaten! The Swarm is friendly now. They just wanted friends!"
+ },
+ {
+  "slug": "the-swarm-is-running-away-across-the-sea-follow-them-to-the-kelp-coast",
+  "text": "The Swarm is running away across the sea! Follow them to the Kelp Coast."
+ },
+ {
+  "slug": "the-swarm-is-hiding-in-the-storm-clouds-hold-on-tight",
+  "text": "The Swarm is hiding in the storm clouds. Hold on tight!"
+ },
+ {
+  "slug": "the-swarm-flew-far-south-over-the-ice",
+  "text": "The Swarm flew far south, over the ice."
+ },
+ {
+  "slug": "the-swarm-is-digging-into-the-red-canyon",
+  "text": "The Swarm is digging into the red canyon."
+ },
+ {
+  "slug": "the-swarm-s-factories-someone-is-giving-the-orders-here",
+  "text": "The Swarm’s factories! Someone is giving the orders here."
+ },
+ {
+  "slug": "it-is-dark-in-the-bay-the-swarm-keeps-going",
+  "text": "It is dark in the bay. The Swarm keeps going."
+ },
+ {
+  "slug": "this-is-the-swarm-queen-s-fortress-she-is-waiting-for-you",
+  "text": "This is the Swarm Queen’s fortress. She is waiting for you!"
+ },
+ {
   "slug": "guns-up",
   "text": "Guns up!"
  },

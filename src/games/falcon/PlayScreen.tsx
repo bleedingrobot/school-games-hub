@@ -9,7 +9,7 @@
  * never recorded, so the replay sees exactly the steps played here.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PLANE_SPEED, SHIELD_BY_LEVEL, STEPS_PER_SECOND } from '../../../shared/falcon/config';
+import { FIELD_H, PLANE_SPEED, SHIELD_BY_LEVEL, STEPS_PER_SECOND } from '../../../shared/falcon/config';
 import {
   bombFlash, bombsLeft, encodeInputs, gunLevel, makeMask, newFlight, resolveCrate, shieldFraction, stepFlight,
   type FlightEvent, type FlightState,
@@ -27,7 +27,8 @@ import type { FalconBackend, FinishReply, StartReply } from './api';
 import { Fx } from './effects';
 import { KeaFace, KeaSays } from './Kea';
 import { layoutFor, Scene, type Layout } from './renderer';
-import { KEA, PRIZE_LINE, PRIZE_SUB, SHORT } from './words';
+import { storyKey } from './hints';
+import { KEA, KEA_CHEER, KEA_HAZARD, KEA_ROBOT, KEA_STORY, PRIZE_LINE, PRIZE_SUB, SHORT } from './words';
 
 const STEP_MS = 1000 / STEPS_PER_SECOND;
 const MAX_STEPS_A_FRAME = 5;
@@ -114,6 +115,8 @@ interface Game {
   guideStep: 'hello' | 'fly' | 'done';
   flyTime: number;
   lastSound: Record<string, number>;
+  /** When (g.time) Kea last showed a new-thing hint, so two never stack. */
+  lastHint: number;
 }
 
 interface Hud {
@@ -158,7 +161,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     G.current = {
       state: newFlight(course, start.loadout, { firstFlight: start.firstFlight, maths: start.maths }), hands: new Hands(), masks: [], crateRight: [],
       paused: null, started: false, time: 0, shake: 0, hurt: 0, bank: 0, lastX: 0, limp: null, clear: null, reply: undefined, replied: false,
-      finishing: false, cratesRight: 0, introDone: false, seenCrate: false, lowShield: false, guideStep: guide ? 'hello' : 'done', flyTime: 0, lastSound: {},
+      finishing: false, cratesRight: 0, introDone: false, seenCrate: false, lowShield: false, guideStep: guide ? 'hello' : 'done', flyTime: 0, lastSound: {}, lastHint: -99,
     };
   }
   const [hud, setHud] = useState<Hud>({ shield: start.loadout.shield, maxShield: SHIELD_BY_LEVEL[start.loadout.shield - 1] ?? 100, low: false, stars: 0, bombs: start.loadout.bombs, gun: start.loadout.guns, ready: true, boss: false });
@@ -305,6 +308,14 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     g.hands.y = g.state.y;
 
     if (guide) say(touchy ? KEA.hello : KEA.helloKeys, 0);
+    else {
+      // The first wave of a Far Islands area: one short story line from Kea (once, until the wave is cleared).
+      const sk = storyKey(def.n, def.sector);
+      if (sk && !seen?.(sk) && KEA_STORY[def.sector]) {
+        markSeen?.([sk]);
+        say(KEA_STORY[def.sector], 7000);
+      }
+    }
 
     // Pointer: the stage's canvas turns a finger or mouse point into the plane's target.
     const rect = () => stage.getBoundingClientRect();
@@ -402,7 +413,9 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           fx.firework(ev.x + 1.4, ev.y + 0.6, '#ff8fd0');
           shake(0.7);
           showBanner(SHORT.bossBeaten, 'boss', undefined, 2200);
-          talkRef.current(SHORT.bossBeaten);
+          // A Far Islands boss gets Kea's cheer (the Swarm Queen's is the happy ending); the others the plain line.
+          if (ev.kind && KEA_CHEER[ev.kind] && !guidingRef.current) setTimeout(() => say(KEA_CHEER[ev.kind as string], 6500), 1400);
+          else talkRef.current(SHORT.bossBeaten);
           setBoss(false);
           play('ultra');
           break;
@@ -570,6 +583,27 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
         else showTip('shield', KEA.shield);
       }
       if (g.flyTime > 6 && bombsLeft(s) > 0 && !guidingRef.current) showTip('bomb', KEA.bomb);
+      // The first time each new robot or hazard shows up (Far Islands): Kea's hint, one at a time.
+      if (!guidingRef.current && g.started && !g.paused && g.time - g.lastHint > 8) {
+        let key: string | null = null;
+        let text = '';
+        const hintFor = (k: string, t: string | undefined) => {
+          if (key === null && t && !seen?.(k)) {
+            key = k;
+            text = t;
+          }
+        };
+        for (const f of s.foes) {
+          if (f.hp <= 0) continue;
+          if (f.wait > 0) hintFor('robot-below', KEA_ROBOT.below);
+          else if (f.y > 0.2 && f.y < FIELD_H - 0.2) hintFor(`robot-${f.kind}`, KEA_ROBOT[f.kind]);
+        }
+        for (const h of s.hazards) hintFor(`hazard-${h.kind}`, KEA_HAZARD[h.kind]);
+        if (key) {
+          g.lastHint = g.time;
+          showTip(key, text);
+        }
+      }
 
       // Effects clocks.
       g.shake = Math.max(0, g.shake - real);

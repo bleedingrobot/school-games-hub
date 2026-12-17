@@ -800,7 +800,7 @@ export class Scene {
     } else {
       drawBossBody(ctx, b.kind, v.x(box.x), v.y(box.y), T, box.w, box.h, f.time, false);
       for (const p of parts) {
-        drawBossPart(ctx, p, v.x(p.x), v.y(p.y), T, Math.atan2(s.y - p.y, s.x - p.x), f.time);
+        drawBossPart(ctx, { ...p, boss: b.kind }, v.x(p.x), v.y(p.y), T, Math.atan2(s.y - p.y, s.x - p.x), f.time);
       }
     }
     // The boss's health bar across the top: this phase's parts.

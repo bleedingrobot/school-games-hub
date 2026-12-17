@@ -16,6 +16,7 @@ import { HubButtons } from './HubButtons';
 import { MapScreen } from './MapScreen';
 import { PlayScreen } from './PlayScreen';
 import { ResultsScreen } from './ResultsScreen';
+import { hintsSeenFrom } from './hints';
 import { voiceLine } from './voiceLines';
 import { VOICE_FOLDER } from './words';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -41,6 +42,7 @@ const seenFrom = (p: Pub): string[] => [
   ...(p.bombsUsed > 0 ? ['bomb'] : []),
   ...(p.flights >= 2 ? ['shield'] : []),
   ...(p.flights > 0 ? ['hangar'] : []),
+  ...hintsSeenFrom(p as Progress),
   ...(p.gear.guns > 1 || p.gear.shield > 1 || p.gear.wingmates > 0 || p.gear.owned.spread + p.gear.owned.homing + p.gear.owned.laser > 0 ? ['shop'] : []),
 ];
 

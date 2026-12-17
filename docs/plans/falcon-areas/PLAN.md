@@ -3,7 +3,10 @@
 Status: planned 17 Dec 2026 NZ from James's votes; building stage by stage (branch `claude/project-thread-myaymv`).
 **A.1 done** (17 Dec): engine, 7 robots, robots from below, 7 hazards (each warns 1 s first), 7 boss moves, waves 13-40 in
 sectors 4-10, Far Islands unlock, server replays 13-40, the bot clears all 40 waves in the sim; stand-in drawings and a plain
-list of the Far Islands areas on the map (A.2 makes them proper); Bella clips for the new wave names and lines. Next: A.2.
+list of the Far Islands areas on the map (A.2 makes them proper); Bella clips for the new wave names and lines.
+**A.2 done** (17 Dec): Far Islands map page with a Home/Far switch (locked areas say which boss opens them), Kea's hints for each new
+robot and hazard (once, from what is cleared), boss cheers, an area story line on each area's first wave, clearer stand-in drawings
+(`spritesFar.ts`), expected painting names in art.ts, a What's new line, Bella clips. Next: A.3.
 
 Vote page: https://claude.ai/artifact/WqiS87HRQABAfeJgyAmwqh (picks in its db `votes`).
 James's picks (17 Dec, 5:31pm NZ): YES to everything below. NO Daily Sky. "Two new waves a day in holidays" not voted: not built.

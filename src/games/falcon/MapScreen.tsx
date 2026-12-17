@@ -1,18 +1,21 @@
 /**
- * The map: a flight path over the three sectors (Sunny Bay, Bush Ranges, Fire Mountain) with the 12 waves as stops along it
- * (docs/FALCON-PLAN.md section 1). Once the Scrap King is beaten the seven Far Islands areas (waves 13 to 40) are listed below
- * them the same way (a stand-in: stage A.2 of docs/plans/falcon-areas/PLAN.md builds the proper Far Islands map). Open stops glow, cleared ones show their medal, the next one waits for tomorrow when one new
- * wave has opened today, and a plane marks where you are. The next-step line always says one thing to do.
+ * The map: a flight path over the three Home Islands sectors (Sunny Bay, Bush Ranges, Fire Mountain) with the 12 waves as stops
+ * along it (docs/FALCON-PLAN.md section 1). Once the Scrap King is beaten a second page, the Far Islands (areas 4 to 10, waves 13
+ * to 40, docs/plans/falcon-areas/PLAN.md), opens, and two tabs switch between the pages (before that the Far Islands tab is
+ * shown locked and says what opens it). A locked area says which boss opens it. Open stops glow, cleared ones show their medal,
+ * the next one waits for tomorrow when one new wave has opened today, and a plane marks where you are. The next-step line always
+ * says one thing to do.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { farIslandsOpen, golds, nextStep, opensTomorrow, waveOpen, waveRecord } from '../../../shared/falcon/collection';
+import { BOSSES } from '../../../shared/falcon/config';
 import { FAR_FROM, SECTORS, WAVES } from '../../../shared/falcon/waves';
 import { KeyBadge, PointingHand } from '../../kit';
 import type { LoadReply } from './api';
 import { screenUrl } from './art';
 import { HubButtons } from './HubButtons';
 import { KeaFace } from './Kea';
-import { SECTOR_LINE } from './words';
+import { SECTOR_LINE, SECTOR_NEW } from './words';
 
 export const MEDAL_WORD = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' } as const;
 
@@ -41,14 +44,29 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo,
   const next = WAVES.find((w) => waveRecord(progress, w.id).clears === 0 && open(w.n));
   const tomorrow = opensTomorrow(progress, today, unlimited, double) ? WAVES.find((w) => !open(w.n)) : undefined;
   const never = progress.flights === 0 && WAVES.every((w) => waveRecord(progress, w.id).clears === 0);
-  const back = screenUrl('map', true);
   const goldCount = golds(progress);
   const canGentle = !loaded.gentle;
   const far = farIslandsOpen(progress);
-  const farSector = WAVES.find((w) => w.n === FAR_FROM)?.sector ?? SECTORS.length + 1;
   const goldOf = far ? WAVES.length : FAR_FROM - 1;
+  // Opens on the page where the next wave is.
+  const [page, setPage] = useState<'home' | 'far'>(() => (far && (next === undefined || next.n >= FAR_FROM) ? 'far' : 'home'));
+  const showing = far ? page : 'home';
+  const back = (showing === 'far' && screenUrl('map-far', true)) || screenUrl('map', true);
+  const farSector = WAVES.find((w) => w.n === FAR_FROM)?.sector ?? SECTORS.length + 1;
+  const homeCleared = WAVES.filter((w) => w.n < FAR_FROM && waveRecord(progress, w.id).clears > 0).length;
+  const farCleared = WAVES.filter((w) => w.n >= FAR_FROM && waveRecord(progress, w.id).clears > 0).length;
+  const sectors = SECTORS.map((name, si) => ({ name, sector: si + 1 })).filter((x) => (showing === 'far' ? x.sector >= farSector : x.sector < farSector));
+  /** What opens an area: the boss before it (the Scrap King for the first Far Islands area), or tomorrow. */
+  const lockOf = (sector: number): string | null => {
+    const first = WAVES.find((w) => w.sector === sector);
+    if (!first || waveRecord(progress, first.id).clears > 0 || open(first.n)) return null;
+    const before = WAVES.find((w) => w.n === first.n - 1);
+    if (before && waveRecord(progress, before.id).clears > 0) return 'A new wave opens tomorrow.';
+    const boss = WAVES.find((w) => w.sector === sector - 1 && w.boss) ?? WAVES.find((w) => w.n === FAR_FROM - 1);
+    return boss?.boss ? `Beat the ${BOSSES[boss.boss.kind].name} to open this area.` : null;
+  };
   return (
-    <section className="ff-map" aria-labelledby="ff-map-h" style={back ? { ['--ff-back' as string]: `url(${back})` } : undefined}>
+    <section className={`ff-map${showing === 'far' ? ' ff-map--far' : ''}`} aria-labelledby="ff-map-h" style={back ? { ['--ff-back' as string]: `url(${back})` } : undefined}>
       <header className="ff-top">
         <div className="ff-top__title">
           <h2 id="ff-map-h" className="ff-logo">Falcon <span>Flight</span></h2>
@@ -73,18 +91,33 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo,
 
       {error && <p className="ff-error" role="alert">{error}</p>}
 
-      <div className="ff-sectors">
-        {SECTORS.map((name, si) => {
-          if (!far && si + 1 >= farSector) return null;
+      <div className="ff-tabs" role="group" aria-label="Which islands">
+        <button type="button" className="ff-tab" aria-pressed={showing === 'home'} onClick={() => setPage('home')}>
+          <span className="ff-tab__name">Home Islands</span>
+          <span className="ff-tab__count">{homeCleared}/{FAR_FROM - 1}</span>
+        </button>
+        <button type="button" className="ff-tab ff-tab--far" aria-pressed={showing === 'far'} aria-disabled={!far || undefined} onClick={() => far && setPage('far')}>
+          <span className="ff-tab__name">{far ? '🏝️' : '🔒'} Far Islands</span>
+          <span className="ff-tab__count">{far ? `${farCleared}/${WAVES.length - FAR_FROM + 1}` : `Beat the ${BOSSES.king.name}`}</span>
+        </button>
+      </div>
+      {!far && <p className="ff-tabnote">Beat the {BOSSES.king.name} at the end of the Home Islands to open seven new areas.</p>}
+
+      <div className={`ff-sectors${showing === 'far' ? ' ff-sectors--far' : ''}`}>
+        {sectors.map(({ name, sector }) => {
+          const si = sector - 1;
           const waves = WAVES.filter((w) => w.sector === si + 1);
           const cleared = waves.filter((w) => waveRecord(progress, w.id).clears > 0).length;
+          const lock = lockOf(si + 1);
           return (
-            <section key={name} className={`ff-sector ff-sector--${si + 1}`} aria-label={`${name}, ${cleared} of ${waves.length} waves cleared`}>
+            <section key={name} className={`ff-sector ff-sector--${si + 1}`} data-locked={lock ? true : undefined} aria-label={`${name}, ${cleared} of ${waves.length} waves cleared${lock ? `. ${lock}` : ''}`}>
               <header className="ff-sector__head">
                 <h3 className="ff-sector__name">{name}</h3>
                 <span className="ff-sector__count">{cleared}/{waves.length}</span>
               </header>
               <p className="ff-sector__line">{SECTOR_LINE[si + 1]}</p>
+              {SECTOR_NEW[si + 1] && <p className="ff-sector__new">{SECTOR_NEW[si + 1]}</p>}
+              {lock && <p className="ff-sector__lock" role="note"><span aria-hidden="true">🔒</span> {lock}</p>}
               <div className="ff-sector__board">
                 <span className="ff-island" aria-hidden="true" />
                 <svg className="ff-sector__trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

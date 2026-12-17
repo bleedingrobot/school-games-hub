@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'falcon-far-islands-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏝️',
+    title: 'Falcon Flight: the Far Islands',
+    text: 'Beat the Scrap King to open 7 new areas and 28 new waves!',
+    game: 'falcon',
+  },
+  {
     id: 'toonflap-showdowns-2026-12-17',
     date: '2026-12-17',
     emoji: '💥',

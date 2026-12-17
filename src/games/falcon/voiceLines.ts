@@ -4,11 +4,15 @@
  */
 import { SECTORS, WAVES } from '../../../shared/falcon/waves';
 import { BOSSES } from '../../../shared/falcon/config';
-import { howToPlay, KEA, MEDAL_LINE, nextStepLines, PRIZE_LINE, RESULT_LINES, SECTOR_LINE, SHORT } from './words';
+import { howToPlay, KEA, KEA_CHEER, KEA_HAZARD, KEA_ROBOT, KEA_STORY, MEDAL_LINE, nextStepLines, PRIZE_LINE, RESULT_LINES, SECTOR_LINE, SHORT } from './words';
 
 export function allVoiceLines(): string[] {
   const lines = [
     ...Object.values(KEA),
+    ...Object.values(KEA_ROBOT),
+    ...Object.values(KEA_HAZARD),
+    ...Object.values(KEA_CHEER),
+    ...Object.values(KEA_STORY),
     ...Object.values(SHORT),
     ...Object.values(PRIZE_LINE),
     ...Object.values(BOSSES).map((b) => b.name),

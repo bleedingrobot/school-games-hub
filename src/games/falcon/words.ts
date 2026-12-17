@@ -77,6 +77,63 @@ export const SECTOR_LINE: Record<number, string> = {
   10: 'Swarm Sky Fortress: the Swarm Queen’s home in the clouds.',
 };
 
+/** What is new in each Far Islands area, shown on the map (words on the screen, not read aloud). */
+export const SECTOR_NEW: Record<number, string> = {
+  4: 'New: Bubble Subs and whirlpools',
+  5: 'New: Spark Kites and lightning',
+  6: 'New: Ice Skaters and icy wind',
+  7: 'New: Burrowers and dust devils',
+  8: 'New: Fix-it Drones and chimney sparks',
+  9: 'New: Lantern Drones and searchlights',
+  10: 'New: Shield Bots and cannon rows',
+};
+
+/**
+ * Kea's hint the first time a new robot or hazard shows up in a flight (Far Islands). The key is the robot's or hazard's kind;
+ * `below` is the first robot that flies up from the bottom edge. No maths and no numbers in any of them.
+ */
+export const KEA_ROBOT: Record<string, string> = {
+  sub: 'Bubble Subs only take hits while they are up. Wait for the bubbles!',
+  kite: 'Spark Kites leave a crackling trail. Keep clear of the sparks!',
+  skater: 'Ice Skaters slide fast. Shoot them as they zoom past.',
+  burrower: 'Burrowers hide in the sand. Shoot them when they pop up!',
+  fixer: 'Fix-it Drones heal hurt robots nearby. Pop them first!',
+  lantern: 'Lantern Drones light up the dark around them.',
+  shieldbot: 'Shield Bots protect the robots near them. Pop the Shield Bot first!',
+  below: 'Some robots fly up from below. Watch the bottom edge!',
+};
+export const KEA_HAZARD: Record<string, string> = {
+  whirlpool: 'A whirlpool pulls your plane in. Fly out of the swirl!',
+  lightning: 'Lightning! When a column flashes, move away.',
+  wind: 'Icy wind pushes you sideways. Steer against it!',
+  devil: 'Dust devils push you away. Keep your distance.',
+  sparks: 'Sparks rise from the chimneys after a flash. Move aside!',
+  searchlight: 'Searchlights call more drones if they see you.',
+  cannon: 'Cannons flash first, then fire a line of shots.',
+};
+
+/** Kea cheers after each Far Islands boss. The Swarm Queen's is the happy ending: the Swarm turns friendly. */
+export const KEA_CHEER: Record<string, string> = {
+  octopus: 'Great job! The Iron Octopus is down!',
+  stormkite: 'Wow! You tamed the Storm Kite!',
+  walrus: 'The Walrus Plough has stopped. Nice flying!',
+  drill: 'You stopped the Sand Drill. Brilliant!',
+  crane: 'The Mega Crane has fallen. Well done!',
+  owl: 'You caught the Owl-bot in the dark. Amazing!',
+  queen: 'The Queen is beaten! The Swarm is friendly now. They just wanted friends!',
+};
+
+/** One short story line on the first wave of each Far Islands area (the Swarm flees, the Queen, the happy ending comes after). */
+export const KEA_STORY: Record<number, string> = {
+  4: 'The Swarm is running away across the sea! Follow them to the Kelp Coast.',
+  5: 'The Swarm is hiding in the storm clouds. Hold on tight!',
+  6: 'The Swarm flew far south, over the ice.',
+  7: 'The Swarm is digging into the red canyon.',
+  8: 'The Swarm’s factories! Someone is giving the orders here.',
+  9: 'It is dark in the bay. The Swarm keeps going.',
+  10: 'This is the Swarm Queen’s fortress. She is waiting for you!',
+};
+
 /** How to play, one block per heading. Every number comes from the game's settings. */
 export function howToPlay(): Array<{ id: string; title: string; text: string }> {
   const shield = SHIELD_BY_LEVEL.join(', ');

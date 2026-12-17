@@ -6,40 +6,11 @@
  * crates are yellow squares with a cross (colour-blind safe).
  */
 import type { BossKind } from '../../../shared/falcon/config';
-import { picture, type SpriteName } from './art';
+import type { SpriteName } from './art';
+import { drawFarAir, drawFarBoss, drawFarGround, drawFarPart } from './spritesFar';
+import { ball, ellipse, OUTLINE, pic, rrect, TAU, visor } from './drawKit';
 
-export const TAU = Math.PI * 2;
-
-/** Draws a painting centred at (x, y), `w` field units wide (keeping its shape), turned by `rot`. True if it was drawn. */
-function pic(ctx: CanvasRenderingContext2D, name: SpriteName, x: number, y: number, w: number, T: number, rot = 0): boolean {
-  const img = picture(name);
-  if (!img) return false;
-  const pw = w * T;
-  const ph = pw * (img.naturalHeight / img.naturalWidth);
-  ctx.save();
-  ctx.translate(x, y);
-  if (rot) ctx.rotate(rot);
-  ctx.drawImage(img, -pw / 2, -ph / 2, pw, ph);
-  ctx.restore();
-  return true;
-}
-
-function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-}
-
-function rrect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-const OUTLINE = '#2a1550';
+export { TAU };
 
 // ---- the plane -------------------------------------------------------------------------------------------------------------
 
@@ -163,38 +134,6 @@ const BODY: Record<string, [string, string]> = {
   shieldbot: ['#9fd8ff', '#2a6ab0'],
 };
 
-function visor(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, time: number): void {
-  ctx.fillStyle = '#a8e6ff';
-  ctx.strokeStyle = OUTLINE;
-  ctx.lineWidth = Math.max(1.5, h * 0.12);
-  rrect(ctx, x - w / 2, y - h / 2, w, h, h / 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
-  rrect(ctx, x - w * 0.38, y - h * 0.32, w * 0.34, h * 0.22, h * 0.1);
-  ctx.fill();
-  // Two eyes inside the visor, looking down the screen.
-  ctx.fillStyle = '#1b2b5a';
-  const blink = Math.sin(time * 2 + x) > 0.97 ? 0.15 : 1;
-  ctx.beginPath();
-  ctx.ellipse(x - w * 0.18, y + h * 0.05, w * 0.07, h * 0.2 * blink, 0, 0, TAU);
-  ctx.ellipse(x + w * 0.18, y + h * 0.05, w * 0.07, h * 0.2 * blink, 0, 0, TAU);
-  ctx.fill();
-}
-
-function ball(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, c: [string, string]): void {
-  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-  g.addColorStop(0, c[0]);
-  g.addColorStop(1, c[1]);
-  ctx.fillStyle = g;
-  ctx.strokeStyle = OUTLINE;
-  ctx.lineWidth = Math.max(2, r * 0.12);
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
-}
-
 /** `surface`: a sub's or burrower's cycle (0 under, 1 coming up, 2 up); `shielded`: a shield bot covers it. */
 export type FoeLook = { kind: string; r: number; hurt: number; hp: number; maxHp: number; age: number; mode: number; px: number; py: number; surface?: number; shielded?: boolean };
 
@@ -261,6 +200,8 @@ export function drawSwarm(ctx: CanvasRenderingContext2D, x: number, y: number, T
       ctx.fill();
       ctx.fillStyle = f.mode === 1 && Math.sin(time * 8) > 0 ? '#ffd27a' : '#7a5ac0';
       ctx.fillRect(-r * 0.2, r * 0.42, r * 0.4, r * 0.1);
+    } else if (f.kind === 'kite' || f.kind === 'fixer' || f.kind === 'lantern' || f.kind === 'shieldbot') {
+      drawFarAir(ctx, f.kind, r, time);
     } else {
       if (f.kind === 'zig') {
         // Swing blades on the sides.
@@ -443,21 +384,23 @@ export function drawGround(ctx: CanvasRenderingContext2D, x: number, y: number, 
       ctx.restore();
       return;
     }
-    if (f.kind === 'tank' || f.kind === 'skater' || f.kind === 'burrower') {
-      ctx.fillStyle = f.kind === 'skater' ? '#bfe8ff' : f.kind === 'burrower' ? '#c0703a' : '#3c3358';
+    if (f.kind === 'sub' || f.kind === 'skater' || f.kind === 'burrower') {
+      drawFarGround(ctx, f.kind, r, aim, time, f.hp);
+    } else if (f.kind === 'tank') {
+      ctx.fillStyle = '#3c3358';
       for (const d of [-1, 1]) {
         rrect(ctx, d * r * 0.85 - r * 0.22, -r * 1.0, r * 0.44, r * 2.0, r * 0.18);
         ctx.fill();
         ctx.stroke();
       }
-      ctx.fillStyle = f.kind === 'skater' ? '#7fb8e0' : f.kind === 'burrower' ? '#a8603a' : '#8f7fb8';
+      ctx.fillStyle = '#8f7fb8';
       rrect(ctx, -r * 0.8, -r * 0.85, r * 1.6, r * 1.7, r * 0.3);
       ctx.fill();
       ctx.stroke();
-    } else if (f.kind === 'boat' || f.kind === 'sub') {
+    } else if (f.kind === 'boat') {
       const g = ctx.createLinearGradient(0, -r, 0, r);
-      g.addColorStop(0, f.kind === 'sub' ? '#f0c64a' : '#d9a066');
-      g.addColorStop(1, f.kind === 'sub' ? '#a8801a' : '#a8703a');
+      g.addColorStop(0, '#d9a066');
+      g.addColorStop(1, '#a8703a');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(0, -r * 1.35);
@@ -492,6 +435,8 @@ export function drawGround(ctx: CanvasRenderingContext2D, x: number, y: number, 
       ctx.stroke();
     }
     // The gun, turned toward the plane.
+    const far = f.kind === 'sub' || f.kind === 'skater' || f.kind === 'burrower';
+    if (!far) {
     ctx.save();
     ctx.rotate(aim);
     ctx.fillStyle = '#4a3a78';
@@ -502,6 +447,7 @@ export function drawGround(ctx: CanvasRenderingContext2D, x: number, y: number, 
     ctx.restore();
     ball(ctx, 0, 0, r * 0.5, ['#c8a8f8', '#6a3aa8']);
     visor(ctx, 0, 0, r * 0.62, r * 0.28, time);
+    }
     ctx.restore();
   }
   if (f.hurt < 4) {
@@ -656,6 +602,8 @@ export function drawLaser(ctx: CanvasRenderingContext2D, x: number, yTop: number
 
 export interface PartLook {
   id: string;
+  /** The boss it belongs to (Far Islands bosses draw their own parts). */
+  boss?: string;
   x: number;
   y: number;
   r: number;
@@ -682,58 +630,9 @@ export function drawBossBody(ctx: CanvasRenderingContext2D, kind: BossKind, x: n
   const far = FAR_BOSS_COLOUR[kind];
   if (far) {
     if (pic(ctx, `enemies/${kind}` as SpriteName, x, y, w, T)) return;
-    // Stand-in (stage A.2 draws them properly): a rounded body in the area's colours with the Swarm's visor.
-    const W = w * T;
-    const H = h * T;
     ctx.save();
     ctx.translate(x, y);
-    ctx.lineWidth = Math.max(3, T * 0.1);
-    ctx.strokeStyle = OUTLINE;
-    const g = ctx.createLinearGradient(0, -H / 2, 0, H / 2);
-    g.addColorStop(0, far[0]);
-    g.addColorStop(1, far[1]);
-    ctx.fillStyle = flash ? '#ffffff' : g;
-    if (kind === 'stormkite' || kind === 'queen') {
-      ctx.beginPath();
-      ctx.moveTo(0, -H * 0.5);
-      ctx.lineTo(W * 0.45, -H * 0.05);
-      ctx.lineTo(0, H * 0.45);
-      ctx.lineTo(-W * 0.45, -H * 0.05);
-      ctx.closePath();
-    } else ellipse(ctx, 0, 0, W * 0.4, H * 0.42);
-    ctx.fill();
-    ctx.stroke();
-    if (kind === 'queen') {
-      ctx.fillStyle = '#ffd23a';
-      for (let i = -2; i <= 2; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * W * 0.06 - W * 0.03, -H * 0.42);
-        ctx.lineTo(i * W * 0.06, -H * 0.6);
-        ctx.lineTo(i * W * 0.06 + W * 0.03, -H * 0.42);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
-    if (kind === 'octopus') {
-      ctx.strokeStyle = far[1];
-      ctx.lineWidth = Math.max(3, T * 0.18);
-      for (let i = -3; i <= 3; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * W * 0.08, H * 0.3);
-        ctx.quadraticCurveTo(i * W * 0.12 + Math.sin(time * 3 + i) * T * 0.3, H * 0.55, i * W * 0.1, H * 0.7);
-        ctx.stroke();
-      }
-    }
-    if (kind === 'owl') {
-      for (const d of [-1, 1]) {
-        ctx.fillStyle = '#ffd23a';
-        ctx.beginPath();
-        ctx.arc(d * W * 0.12, -H * 0.12, T * 0.32, 0, TAU);
-        ctx.fill();
-        ctx.stroke();
-      }
-    } else visorStrip(ctx, 0, -H * 0.15, W * 0.3, H * 0.12, time);
+    drawFarBoss(ctx, kind, w * T, h * T, time, flash, T);
     ctx.restore();
     return;
   }
@@ -912,8 +811,11 @@ export function drawBossPart(ctx: CanvasRenderingContext2D, p: PartLook, x: numb
     ctx.restore();
     return;
   }
+  const farPart = p.boss ? drawFarPart(ctx, p.boss, p.id, r, p.exposed, aim, time) : false;
   const core = p.id === 'core';
-  if (core) {
+  if (farPart) {
+    // drawn above
+  } else if (core) {
     const pulse = 0.85 + 0.15 * Math.sin(time * 6);
     const g = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.2);
     g.addColorStop(0, '#ffffff');
