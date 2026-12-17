@@ -22,9 +22,7 @@ describe('game registry', () => {
     expect(findGame('dragon-maths')?.ranked).toBe(false);
     expect(findGame('clan-quest')?.ranked).toBe(false);
     expect(findGame('bond-match')?.ranked).toBe(false);
-  });
-
-  it('gives every game a unique, URL-safe id, and every maths game notes its questions', () => {
+    // Every game has a unique, URL-safe id, and every maths game notes its questions.
     const ids = GAMES.map((g) => g.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z0-9][a-z0-9-]*$/);
@@ -47,21 +45,19 @@ describe('game registry', () => {
     expect(silent).toEqual([]);
   });
 
-  it('puts every game in a dashboard group, with the Foundational games in learning order', () => {
+  it('puts every game in a dashboard group (Foundational in learning order), and teacher switches and parts say so themselves', () => {
     const inGroup = (group: string) => ALL_GAMES.filter((g) => g.group === group).map((g) => g.id);
     expect(inGroup('no-maths')).toEqual(['chess', 'checkers', '101', 'power-clash']);
     expect(inGroup('foundational')).toEqual(['robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen']);
-    expect(inGroup('easy-maths')).toEqual(['space', 'gem-keep', 'marble', 'bond-match', 'mine', 'archery', 'diamond', 'isles', 'decree', 'toonflap', 'goblinstorm', 'bonkers', 'neonjump', 'falcon']);
+    expect(inGroup('easy-maths')).toEqual(['space', 'gem-keep', 'marble', 'bond-match', 'mine', 'archery', 'diamond', 'isles', 'decree', 'toonflap', 'goblinstorm', 'bonkers', 'neonjump', 'falcon', 'tinytown']);
     expect(inGroup('complex-maths')).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'trader', 'circuit', 'showdown', 'classlive', 'starweb', 'potion', 'iron', 'kingdom']);
     // Activities have no group: they are listed on the Activities page, not the home page.
     expect(ALL_GAMES.filter((g) => !g.group).map((g) => g.id)).toEqual(['glyph', 'orderup']);
     expect(ALL_GAMES.filter((g) => g.activity).map((g) => g.id)).toEqual(['glyph', 'orderup']);
-  });
-
-  it('the games with a teacher switch and teacher parts say so themselves', () => {
-    expect(ALL_GAMES.filter((g) => g.teacherSwitch).map((g) => g.id)).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'kingdom']);
+    // The games with a teacher switch and teacher parts say so themselves.
+    expect(ALL_GAMES.filter((g) => g.teacherSwitch).map((g) => g.id)).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'kingdom', 'tinytown']);
     // The teacher contract (docs/TEACHER-VIEW-PLAN.md, stage 3).
-    expect(ALL_GAMES.filter((g) => g.teacher).map((g) => g.id)).toEqual(['space', 'gem-keep', 'monsters', 'dragon-maths', 'clan-quest', 'marble', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'kingdom']);
+    expect(ALL_GAMES.filter((g) => g.teacher).map((g) => g.id)).toEqual(['space', 'gem-keep', 'monsters', 'dragon-maths', 'clan-quest', 'marble', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'kingdom', 'tinytown']);
   });
 });
 

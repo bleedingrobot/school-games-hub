@@ -1,0 +1,38 @@
+{
+  "_from": "docs/falcon-art/config.json. docs/TINYTOWN-ART-PLAN.md",
+  "game": "tinytown",
+  "filename_prefix": "tinytown/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, guns pointed at people, people, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/tinytown-art",
+  "picks": "docs/tinytown-art/picks.json",
+  "art_dir": "src/games/tinytown/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "guide-pip",
+      "prompt": "Pip, a friendly cartoon pukeko bird (deep blue feathers, bright red beak and forehead shield, long orange legs) wearing a small yellow builder's hard hat and holding one red toy brick, cheerful, front view, head and body. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "guide",
+      "file": "pip",
+      "max": 512
+    },
+    {
+      "name": "home-tinytown",
+      "prompt": "A tiny hand-drawn island town seen from slightly above: colourful little houses with red and blue roofs, a stone bridge over a winding stream, a lighthouse, trees and a small windmill on a green island in a calm blue sea, a little cart of red toy bricks on a path, warm sunny light, gentle ink outlines like a picture book, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "tinytown"
+    }
+  ]
+}

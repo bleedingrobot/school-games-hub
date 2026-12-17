@@ -723,6 +723,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-orderup-total"
+    },
+    {
+      "name": "quest-tinytown-daily",
+      "prompt": "A wide cartoon picture of a little wooden cart piled high with bright red toy bricks rolling into a tiny seaside town of colourful houses on a green island, a friendly blue pukeko bird in a yellow hard hat pushing it, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tinytown-daily"
+    },
+    {
+      "name": "quest-tinytown-total",
+      "prompt": "A wide cartoon picture of a busy tiny island town being built: colourful houses, a little bridge, winding roads, trees and a lighthouse, stacks of red toy bricks and small cranes, seen from slightly above on a sunny day, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-tinytown-total"
     }
   ]
 }

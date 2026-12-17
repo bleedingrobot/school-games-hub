@@ -91,6 +91,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('glyph-total', 'Temple Week', 'glyph', 'Glyph Gates', 'easy', 'total', 4, 'Finish 4 temple goes (any result)', 'go', 'goes', '🏛️'),
   k('orderup-daily', 'Daily Order', 'orderup', 'Order Up', 'easy', 'days', 1, 'Finish 1 set of orders (any result)', 'set', 'sets', '🛒'),
   k('orderup-total', 'Order Week', 'orderup', 'Order Up', 'easy', 'total', 4, 'Finish 4 sets of orders (any result)', 'set', 'sets', '📦'),
+  k('tinytown-daily', 'Daily Bricks', 'tinytown', 'Tiny Town', 'easy', 'days', 1, 'Finish 1 brick cart', 'cart', 'carts', '🧱'),
+  k('tinytown-total', 'Town Builder', 'tinytown', 'Tiny Town', 'easy', 'total', 8, 'Finish 8 brick carts', 'cart', 'carts', '🏘️'),
 ];
 
 export const questKind = (id: string | null | undefined): QuestKindInfo | undefined => QUEST_KINDS.find((q) => q.id === id);
