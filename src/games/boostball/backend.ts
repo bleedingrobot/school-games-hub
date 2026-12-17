@@ -21,39 +21,46 @@ export class BoostballError extends Error {
 
 export type Send = (body: Record<string, unknown>) => Promise<Reply>;
 
-/** The real school server. */
-const send: Send = (body) => askGameFunction('boostball', body, 'Boost Ball couldn’t be reached. Check the internet and try again.', 20_000);
-
-async function ask(body: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const r = await send(body);
-  if (r.status === 200) return r.body;
-  throw new BoostballError(
-    typeof r.body.error === 'string' ? r.body.error : 'Something went wrong. Please try again soon.',
-    typeof r.body.code === 'string' ? r.body.code : undefined,
-  );
-}
-const progress = (r: Record<string, unknown>) => r.progress as PublicProgress;
-
-export const loadBoostball = async (): Promise<LoadReply> => (await ask({ type: 'load' })) as unknown as LoadReply;
-export const startMatch = async (opts: StartOptions): Promise<StartReply> => (await ask({ type: 'start', ...opts })) as unknown as StartReply;
-/** Marks a slot's answer once (slots 0..15 kickoffs, 16..23 maths pads); asking again gives the first mark. */
-export const answerSlot = async (seed: string, slot: number, value: number, ms: number): Promise<AnswerReply> =>
-  (await ask({ type: 'answer', seed, slot, value, ms })) as unknown as AnswerReply;
-/** Null: the server couldn't check the match (it isn't saved): `too-fast` or `not-done`. */
-export async function finishMatch(seed: string, goalsFor: number, goalsAgainst: number): Promise<FinishReply | null> {
-  try {
-    return (await ask({ type: 'finish', seed, goalsFor, goalsAgainst })) as unknown as FinishReply;
-  } catch (e) {
-    if (e instanceof BoostballError && (e.code === 'not-done' || e.code === 'too-fast')) return null;
-    throw e;
+/** Every call Boost Ball's screens make, on whatever answers `send`: the school's server, or the preview's pretend one. */
+export function makeBackend(send: Send) {
+  async function ask(body: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const r = await send(body);
+    if (r.status === 200) return r.body;
+    throw new BoostballError(
+      typeof r.body.error === 'string' ? r.body.error : 'Something went wrong. Please try again soon.',
+      typeof r.body.code === 'string' ? r.body.code : undefined,
+    );
   }
+  const progress = (r: Record<string, unknown>) => r.progress as PublicProgress;
+  return {
+    load: async (): Promise<LoadReply> => (await ask({ type: 'load' })) as unknown as LoadReply,
+    start: async (opts: StartOptions): Promise<StartReply> => (await ask({ type: 'start', ...opts })) as unknown as StartReply,
+    /** Marks a slot's answer once (slots 0..15 kickoffs, 16..23 maths pads); asking again gives the first mark. */
+    answer: async (seed: string, slot: number, value: number, ms: number): Promise<AnswerReply> =>
+      (await ask({ type: 'answer', seed, slot, value, ms })) as unknown as AnswerReply,
+    /** Null: the server couldn't check the match (it isn't saved): `too-fast` or `not-done`. */
+    async finish(seed: string, goalsFor: number, goalsAgainst: number): Promise<FinishReply | null> {
+      try {
+        return (await ask({ type: 'finish', seed, goalsFor, goalsAgainst })) as unknown as FinishReply;
+      } catch (e) {
+        if (e instanceof BoostballError && (e.code === 'not-done' || e.code === 'too-fast')) return null;
+        throw e;
+      }
+    },
+    /** Closes an open match without a result (it still counts as a go used today). */
+    quit: async (seed: string): Promise<PublicProgress> => progress(await ask({ type: 'quit', seed })),
+    /** A Garage buy: a question for that item (right buys, wrong keeps the coins). */
+    shopAsk: async (item: string): Promise<ShopReply> => (await ask({ type: 'shop', ask: item })) as unknown as ShopReply,
+    shopAnswer: async (value: number, ms: number): Promise<ShopReply> => (await ask({ type: 'shop', answer: value, ms })) as unknown as ShopReply,
+    /** Fits an owned car, paint or boost colour. Free, no question. */
+    fit: async (item: string): Promise<PublicProgress> => progress(await ask({ type: 'shop', fit: item })),
+    /** The guided first go is done (or skipped): it isn't offered again on any device. */
+    guideDone: async (): Promise<PublicProgress> => progress(await ask({ type: 'guide' })),
+  };
 }
-/** Closes an open match without a result (it still counts as a go used today). */
-export const quitMatch = async (seed: string): Promise<PublicProgress> => progress(await ask({ type: 'quit', seed }));
-/** A Garage buy: a question for that item (right buys, wrong keeps the coins). */
-export const shopAsk = async (item: string): Promise<ShopReply> => (await ask({ type: 'shop', ask: item })) as unknown as ShopReply;
-export const shopAnswer = async (value: number, ms: number): Promise<ShopReply> => (await ask({ type: 'shop', answer: value, ms })) as unknown as ShopReply;
-/** Fits an owned car, paint or boost colour. Free, no question. */
-export const shopFit = async (item: string): Promise<PublicProgress> => progress(await ask({ type: 'shop', fit: item }));
-/** The guided first go is done (or skipped): it isn't offered again on any device. */
-export const guideDone = async (): Promise<PublicProgress> => progress(await ask({ type: 'guide' }));
+
+export type Backend = ReturnType<typeof makeBackend>;
+
+/** The real school server. */
+export const liveBackend: Backend = makeBackend((body) =>
+  askGameFunction('boostball', body, 'Boost Ball couldn’t be reached. Check the internet and try again.', 20_000));
