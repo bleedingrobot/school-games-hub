@@ -195,7 +195,7 @@ export function paintedCrop(id: string, stage: number): THREE.Object3D | null {
   const name = stage <= 0 ? 'crops/sprout' : `crops/${id}-${stage}`;
   if (!paintUrl(name)) return null;
   const n = stage <= 0 ? 3 : look.n;
-  const h = stage <= 0 ? 0.35 : look.h * STAGE_H[stage];
+  const h = (stage <= 0 ? 0.35 : look.h * STAGE_H[stage]) * 1.45;
   const g = new THREE.Group();
   for (const [x, z] of SPOTS[n]) {
     const s = paintedSprite(name, h);
