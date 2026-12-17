@@ -20,6 +20,7 @@ import { FOCUS_PACKS, isFocusKey, packIdOfKey, type FocusPackId } from '../maths
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import type { LevelData } from './level';
 import { CAMPAIGN, findLevel } from './levels';
+import { BOOK_KEYS, ENDLESS, ENDLESS_LEVEL, heroicLevel, isBookKey, isKeepLook, type KeepLook } from './modes';
 
 export interface RunItem {
   type: 'run';
@@ -77,7 +78,18 @@ export interface ImportItem {
  * before 20 Oct 2026. Both are only accepted until `OLD_SAVES_UNTIL`, for saves still waiting on a device or a tab left open
  * with the old page: they take the browser's word, so after that they are refused.
  */
-export type SaveItem = RunItem | KeyItem | FactsItem | AnswersItem | ImportItem;
+/**
+ * World 2's extras (docs/plans/gem-keep-world2/PLAN.md, W.6-W.7): new Gem Book pages, the Keep look picked, an Endless Depths
+ * go (best wave kept) or a Heroic level won. The database checks they were earned (World 2 open, enough stars, 3 stars on
+ * the level, level 12 won); these checks only make sure they could be true.
+ */
+export type ExtraItem =
+  | { type: 'book'; keys: string[] }
+  | { type: 'look'; look: KeepLook }
+  | { type: 'endless'; wave: number; gameSeconds: number }
+  | { type: 'heroic'; levelId: string; gameSeconds: number };
+
+export type SaveItem = RunItem | KeyItem | FactsItem | AnswersItem | ImportItem | ExtraItem;
 
 export interface SaveRequest {
   items: SaveItem[];
@@ -90,6 +102,7 @@ export type ItemResult =
   | { type: 'facts'; changed: number }
   | { type: 'answers'; added: number }
   | { type: 'import'; status: 'imported' | 'skipped' }
+  | { type: 'book' | 'look' | 'endless' | 'heroic'; status: string }
   | { type: 'invalid'; problem: string };
 
 export interface SaveResponse {
@@ -284,6 +297,24 @@ export function checkItem(raw: unknown, nowMs: number): Checked<SaveItem> {
       return checkAnswers(x, nowMs);
     case 'import':
       return checkImport(x);
+    case 'book':
+      return Array.isArray(x.keys) && x.keys.length > 0 && x.keys.length <= BOOK_KEYS.length && x.keys.every(isBookKey)
+        ? { ok: true, item: { type: 'book', keys: [...new Set(x.keys as string[])] } }
+        : { ok: false, problem: 'book' };
+    case 'look':
+      return isKeepLook(x.look) ? { ok: true, item: { type: 'look', look: x.look } } : { ok: false, problem: 'look' };
+    case 'endless':
+      return isInt(x.wave, 1, ENDLESS_LEVEL.waves.length) && isInt(x.gameSeconds, 0, 6 * 3600)
+        && x.gameSeconds >= (x.wave - 1) * ENDLESS.secondsPerWave
+        ? { ok: true, item: { type: 'endless', wave: x.wave, gameSeconds: x.gameSeconds } }
+        : { ok: false, problem: 'endless' };
+    case 'heroic': {
+      const found = typeof x.levelId === 'string' ? findLevel(x.levelId) : null;
+      if (!found || !isInt(x.gameSeconds, 0, 6 * 3600) || x.gameSeconds < minWinSeconds(heroicLevel(found.level))) {
+        return { ok: false, problem: 'heroic' };
+      }
+      return { ok: true, item: { type: 'heroic', levelId: found.level.id, gameSeconds: x.gameSeconds } };
+    }
     default:
       return { ok: false, problem: 'type' };
   }

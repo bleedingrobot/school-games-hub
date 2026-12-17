@@ -3,6 +3,8 @@ import { MATHS } from './config';
 import { act, ampBoost, hit, newGame, spawnEnemy, step, trackLength } from './engine';
 import { isPrism, mixName, shotStats } from './gems';
 import { type LevelData } from './level';
+import { BOOK_KEYS, ENDLESS, ENDLESS_LEVEL, heroicLevel, PRISM_KEYS } from './modes';
+import { checkItem } from './save';
 
 /** A straight path along row 5, left to right, with the Keep at the end. */
 const STRAIGHT: LevelData = {
@@ -52,6 +54,19 @@ describe('the rules', () => {
     act(w2, { type: 'build', x: 4, y: 4, amp: true });
     expect(ampBoost(w2, w2.towers[0])).toBeCloseTo(0.15);
     expect(act(w2, { type: 'create', colour: 'purple' }).ok).toBe(true);
+    // Every gem made goes in the Gem Book list once; the saves check book pages, Heroic and Endless.
+    act(w2, { type: 'create', colour: 'purple' });
+    expect(w2.stats.made).toEqual(['purple:1']);
+    expect(BOOK_KEYS).toHaveLength(174);
+    expect(PRISM_KEYS).toEqual([3, 4, 5, 6, 7].map((g) => `red+blue+green+yellow:${g}`));
+    expect(checkItem({ type: 'book', keys: ['purple:1', 'red+blue:2'] }, 0).ok).toBe(true);
+    expect(checkItem({ type: 'book', keys: ['red+blue:1'] }, 0).ok).toBe(false); // a mix starts at grade 2
+    expect(checkItem({ type: 'look', look: 'lighthouse' }, 0).ok).toBe(true);
+    expect(checkItem({ type: 'endless', wave: 20, gameSeconds: 30 }, 0).ok).toBe(false); // too quick
+    expect(checkItem({ type: 'endless', wave: 20, gameSeconds: 900 }, 0).ok).toBe(true);
+    expect(checkItem({ type: 'heroic', levelId: 'level-3', gameSeconds: 1 }, 0).ok).toBe(false);
+    expect(heroicLevel(STRAIGHT).toughness).toBeCloseTo(1.35);
+    expect(ENDLESS_LEVEL.waves).toHaveLength(ENDLESS.waves);
     const a = spawnEnemy(w2, 'walker', 0, 4);
     const b = spawnEnemy(w2, 'walker', 0, 5);
     const c = spawnEnemy(w2, 'walker', 0, 6);

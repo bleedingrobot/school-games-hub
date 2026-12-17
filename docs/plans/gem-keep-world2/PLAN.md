@@ -1,6 +1,6 @@
 # Gem Keep World 2: the Underdeep
 
-**Status:** W.1 LIVE (PR #1343). W.2-W.4 LIVE (PR #1344): engine, enemies, cave pieces, levels 11-20. W.5 (World 2 in the campaign, map switch, Gem Thief story, Tale part 2, Gem Crown World 1 only) in PR. Toughness tuned with `autoplay` (sensible bot, 80% right, grade 5 only): bot keeps 34-100 health.
+**Status:** W.1 LIVE (PR #1343). W.2-W.4 LIVE (PR #1344): engine, enemies, cave pieces, levels 11-20. W.5 LIVE (PR #1345): World 2 in the campaign, map switch, Gem Thief story, Tale part 2, Gem Crown World 1 only. W.6-W.8 (Gem Book, Keep looks, Endless Depths, Heroic; `shared/gem-keep/modes.ts`, table `gem_keep_extras`, save items book/look/endless/heroic, no points for Heroic or Endless goes, their answers still count on the ladder; 10 achievements via `gem_keep_counts` in hub_games, trophies gk-deep-crown, gk-heart-gem, gk-prisms, gk-endless steps 10/20/30) in one PR. Trophy and Keep look paintings come in W.9 (stand-ins: emoji looks, default trophy art). W.9 painting list ready: `ART.md` (64 pictures + cave music), waiting for James to free the gaming PC. Toughness tuned with `autoplay` (sensible bot, 80% right, grade 5 only): bot keeps 34-100 health.
 
 James voted on 42 ideas on 17 Dec 2026 NZ (vote page https://claude.ai/artifact/SRbHh871G5PgpfFAVo4177, votes in its db). He also asked, for the whole game: **no questions for making or combining gems**, and **every question from the maths ladder**, in both worlds.
 

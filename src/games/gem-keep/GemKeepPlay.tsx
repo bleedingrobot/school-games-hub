@@ -10,6 +10,8 @@ import { TEXT } from './strings';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { GemKeepCampaign, type FinishedLevel } from './ui/GemKeepCampaign';
+import type { GemKeepExtras } from '../../../shared/gem-keep/modes';
+import type { ExtraItem } from '../../../shared/gem-keep/save';
 
 /**
  * Gem Keep for the signed-in student: their saved progress, maths records and the teacher's
@@ -58,6 +60,14 @@ export function GemKeepPlay() {
   );
 
   const onProgress = useCallback((progress: CampaignProgress) => keepCopy({ progress }), [keepCopy]);
+  const onExtras = useCallback((extras: GemKeepExtras) => keepCopy({ extras }), [keepCopy]);
+  const onExtra = useCallback(
+    (item: ExtraItem) => {
+      enqueue(player, item);
+      flush();
+    },
+    [player, flush],
+  );
   const onLevelEnd = useCallback(
     (level: FinishedLevel) => {
       enqueue(player, { type: 'run', runId: crypto.randomUUID(), ...level });
@@ -102,6 +112,9 @@ export function GemKeepPlay() {
       note={offline ? TEXT.savingLater : TEXT.savedAccount}
       onProgress={onProgress}
       onLevelEnd={onLevelEnd}
+      initialExtras={data.extras}
+      onExtra={onExtra}
+      onExtras={onExtras}
       onKey={onKey}
       onAnswers={onAnswers}
       // Local browser checks drive the game through this. Left out of the real site.

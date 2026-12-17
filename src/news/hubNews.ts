@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'gem-keep-book-2026-12-17',
+    date: '2026-12-17',
+    emoji: '📖',
+    title: 'Gem Keep: Gem Book, Keep looks, Heroic and Endless',
+    text: 'Fill the Gem Book, earn Keep looks with stars, and try Heroic and Endless Depths!',
+    game: 'gem-keep',
+  },
+  {
     id: 'gem-keep-world2-2026-12-17',
     date: '2026-12-17',
     emoji: '🕳️',

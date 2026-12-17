@@ -29,6 +29,8 @@ export interface LevelEnd {
   waves: number;
   /** Seconds of play (game time). */
   gameSeconds: number;
+  /** Gem Book keys of every gem made (not saved with the run: the campaign sends new ones as a 'book' item). */
+  made?: string[];
 }
 
 /** Remembers "Brighter map" on this device. */
@@ -76,8 +78,11 @@ export function GemKeepGame({
   onNext,
   onMap,
   extras = false,
+  look,
 }: {
   level: LevelData;
+  /** The Keep look picked (shared/gem-keep/modes.ts). */
+  look?: string;
   /** World 2's extras in a World 1 level: the pupil has won level 11. */
   extras?: boolean;
   /** Which campaign level this is: decides the times tables asked. */
@@ -106,7 +111,7 @@ export function GemKeepGame({
   /** Back to the campaign map. */
   onMap?: () => void;
 }) {
-  const [engine] = useState(() => new GameEngine(level, Math.floor(Math.random() * 1e9), { extras }));
+  const [engine] = useState(() => new GameEngine(level, Math.floor(Math.random() * 1e9), { extras, look }));
   const [pack] = useState<SkillPack>(() => givenPack ?? new TimesTables());
   const [quiz, setQuiz] = useState<Quiz>(null);
   // Every round gets a new number, so a new round never carries over the last one's answers.
@@ -209,7 +214,7 @@ export function GemKeepGame({
       reported.current = true;
       const won = state.phase === 'won';
       if (won) onWin?.(state.stars, state);
-      onEnd?.({ result: won ? 'won' : 'lost', stars: won ? state.stars : 0, waves: state.wave, gameSeconds: Math.round(state.time) });
+      onEnd?.({ result: won ? 'won' : 'lost', stars: won ? state.stars : 0, waves: state.wave, gameSeconds: Math.round(state.time), made: [...state.stats.made] });
     }
     if (!over) reported.current = false;
   });

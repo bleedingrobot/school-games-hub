@@ -9,7 +9,7 @@
  * show; the screen empties it.
  */
 import { BOSSES, CAVE, ENEMIES, GEM, HEALTH_PER_WAVE, KEEP_HEALTH, MANA, MATHS, SPECIALS, STARS, STEP, TOWER, type EnemyKind } from './config';
-import { BASIC_COLOURS, combineCost, combined, combineProblem, shotStats, type Colour, type Gem, type ShotStats } from './gems';
+import { BASIC_COLOURS, bookKey, combineCost, combined, combineProblem, shotStats, type Colour, type Gem, type ShotStats } from './gems';
 import { groundOf, pathShape, pointAlong, type Ground, type LevelData, type PathShape, type Tile } from './level';
 
 export type Targeting = 'first' | 'strongest';
@@ -133,6 +133,8 @@ export interface GameState {
     wellMana: number;
     wellAsked: number;
     wellRight: number;
+    /** Every gem made this level, as Gem Book keys ("red+blue:3"), each once. */
+    made: string[];
   };
 }
 
@@ -179,6 +181,8 @@ export type ActResult = { ok: true } | { ok: false; reason: Refusal };
 export interface GameOptions {
   /** World 2's extras in a World 1 level (the pupil has won level 11). */
   extras?: boolean;
+  /** The Keep look the pupil picked (drawing only: the game plays the same). */
+  look?: string;
 }
 
 export function newGame(level: LevelData, seed = 1, options: GameOptions = {}): GameState {
@@ -210,7 +214,7 @@ export function newGame(level: LevelData, seed = 1, options: GameOptions = {}): 
     random: seed >>> 0,
     vents: ventsOf(level),
     events: [],
-    stats: { kills: 0, leaked: 0, manaEarned: 0, manaSpent: 0, wellMana: 0, wellAsked: 0, wellRight: 0 },
+    stats: { kills: 0, leaked: 0, manaEarned: 0, manaSpent: 0, wellMana: 0, wellAsked: 0, wellRight: 0, made: [] },
   };
 }
 
@@ -298,6 +302,7 @@ export function act(state: GameState, action: Action): ActResult {
       if (slot < 0) return refuse('inventory-full');
       if (!spend(state, GEM.createCost)) return refuse('no-mana');
       state.inventory[slot] = { id: state.nextId++, grade: 1, colours: [action.colour] };
+      noteMade(state, state.inventory[slot]!);
       return OK;
     }
     case 'place': {
@@ -330,7 +335,9 @@ export function act(state: GameState, action: Action): ActResult {
       if (problem) return refuse(problem);
       if (!spend(state, combineCost(a.grade))) return refuse('no-mana');
       putGem(state, action.from, null);
-      putGem(state, action.onto, combined(a, b, state.nextId++));
+      const made = combined(a, b, state.nextId++);
+      putGem(state, action.onto, made);
+      noteMade(state, made);
       return OK;
     }
     case 'start-wave': {
@@ -377,13 +384,19 @@ export function act(state: GameState, action: Action): ActResult {
   }
 }
 
+/** Writes a new gem into this level's Gem Book list. */
+function noteMade(state: GameState, gem: Gem) {
+  const key = bookKey(gem);
+  if (!state.stats.made.includes(key)) state.stats.made.push(key);
+}
+
 /** Lucky chest: a free grade 1 or 2 gem of a random colour, if the bag has room. */
 function luckyChest(state: GameState) {
   const slot = freeSlot(state);
   const grade = random(state) < MATHS.chest.grade2 ? 2 : 1;
   const colour = BASIC_COLOURS[Math.floor(random(state) * BASIC_COLOURS.length)];
   const gem: Gem | null = slot < 0 ? null : { id: state.nextId++, grade, colours: [colour] };
-  if (gem) state.inventory[slot] = gem;
+  if (gem) { state.inventory[slot] = gem; noteMade(state, gem); }
   state.events.push({ type: 'chest', gem });
 }
 
