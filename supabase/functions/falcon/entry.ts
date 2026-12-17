@@ -35,8 +35,7 @@ Deno.serve(
         maths: parseMathsSwitch(row.falcon_maths) !== 'off',
         gentle: row.falcon_gentle === true,
         // Unlimited today and a Century Chest Double Turns Day (an unlimited day beats it).
-        // 'falcon' joins UNLIMITED_GAMES in shared/unlimited.ts (the main thread's one-liner); `as never` keeps this compiling before and after.
-        ...turnDay(row, 'falcon' as never),
+        ...turnDay(row, 'falcon'),
       };
     },
     async load(player) {

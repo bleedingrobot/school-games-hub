@@ -460,6 +460,35 @@ for each row
 execute function public.falcon_save_trophies();
 
 -- ---------------------------------------------------------------------------
+-- Century Chests can give a Bonus Turns Day in Falcon Flight too (mirrors UNLIMITED_GAMES; shared/century/choices.test.ts checks)
+-- ---------------------------------------------------------------------------
+
+create or replace function public.century_turns_games()
+returns text[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select array[
+    'dragon-maths',
+    'clan-quest',
+    'monsters',
+    'diamond',
+    'trader',
+    'isles',
+    'goblinstorm',
+    'toonflap',
+    'marble',
+    'circuit',
+    'bonkers',
+    'neonjump',
+    'iron',
+    'falcon'
+  ]::text[]
+$$;
+revoke execute on function public.century_turns_games() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Who can call what
 -- ---------------------------------------------------------------------------
 
