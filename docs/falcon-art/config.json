@@ -14,7 +14,7 @@
   "pictures": [
     {
       "name": "ground-sunny-bay",
-      "prompt": "Sunny Bay: turquoise sea with gentle waves, small green islands with golden sandy beaches and palm-like trees, a little harbour with wooden jetties, seen straight down from high above. A tall seamless vertical strip that tiles top to bottom (top edge matches bottom edge), map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "prompt": "Sunny Bay: a tall portrait map of turquoise sea with gentle waves filling the whole picture edge to edge, scattered small green islands of different sizes with golden sandy beaches and palm trees, a little harbour with wooden jetties on one island, seen straight down from high above, natural and irregular, no roads, no straight lines, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
       "size": [
         768,
         1536
@@ -36,7 +36,7 @@
     },
     {
       "name": "ground-fire-mountain",
-      "prompt": "Fire Mountain: grey ash plains, snowy mountain peaks and a glowing orange lava lake with dark volcanic rock, small steam vents, seen straight down from high above. A tall seamless vertical strip that tiles top to bottom (top edge matches bottom edge), map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "prompt": "Fire Mountain: a tall portrait map of a volcanic land filling the whole picture edge to edge, grey ash plains and dark volcanic rock, a few snowy mountain peaks, one big winding river of glowing orange lava with a lava lake, small steam vents, seen straight down from high above, natural and irregular, nothing in rows, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
       "size": [
         768,
         1536
@@ -80,7 +80,7 @@
     },
     {
       "name": "hero-falcon",
-      "prompt": "a small friendly orange falcon-shaped propeller-free jet plane with a rounded nose, cream belly stripe, wings spread, seen straight down from above, nose pointing up. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "a small friendly orange toy jet aeroplane shaped like a falcon, a machine not a bird, no feathers, smooth rounded metal body, cockpit canopy, cream stripe, swept wings spread wide and tail fins, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
@@ -92,7 +92,7 @@
     },
     {
       "name": "hero-falcon-bank",
-      "prompt": "the same small orange falcon-shaped jet plane banking slightly, seen from above, nose pointing up. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "the same small friendly orange toy jet aeroplane shaped like a falcon, a machine not a bird, no feathers, cockpit canopy, cream stripe, tilting its wings slightly in a gentle bank, seen from directly above (top-down plan view), nose pointing straight up to the top of the picture. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
@@ -104,7 +104,7 @@
     },
     {
       "name": "hero-wingmate",
-      "prompt": "a tiny round blue helper drone with little wings and a friendly light, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "a tiny round blue helper drone with two little wings and a friendly glowing light on top, floating alone, seen from above. Nothing else in the picture, no plants, no ground. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
