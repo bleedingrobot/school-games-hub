@@ -27,7 +27,7 @@
     },
     {
       "name": "backdrop-islands",
-      "prompt": "A chain of small distant green hilly islands with rounded pine and leafy trees, a little white lighthouse on one island, soft hazy blue-green shading. Seen from far away across the sea, side view, the whole thing visible from left edge to right edge with a flat straight bottom edge where it meets the sea, on a plain pure white background, clean empty white sky all around, no sea, no water, no sky colour. Suitable for children aged 7 to 12.",
+      "prompt": "A chain of small distant green hilly islands with rounded pine and leafy trees, a little white lighthouse on one island, soft hazy blue-green shading. Seen from far away across the sea, side view, the whole thing visible from left edge to right edge with a flat straight bottom edge where it meets the sea, on a plain pure white background, clean empty white sky all around, no sea, no water, no reflections, no beach, no shore, the land simply ends in a straight flat line at the bottom, no sky colour. Suitable for children aged 7 to 12.",
       "size": [
         1536,
         512
@@ -39,7 +39,7 @@
     },
     {
       "name": "backdrop-hills",
-      "prompt": "Wide distant rolling hills and rocky sea cliffs, misty blue-green and lavender layers, one taller rounded peak in the middle, soft haze. Seen from far away across the sea, side view, the whole thing visible from left edge to right edge with a flat straight bottom edge where it meets the sea, on a plain pure white background, clean empty white sky all around, no sea, no water, no sky colour. Suitable for children aged 7 to 12.",
+      "prompt": "Wide distant rolling hills and rocky sea cliffs, misty blue-green and lavender layers, one taller rounded peak in the middle, soft haze. Seen from far away across the sea, side view, the whole thing visible from left edge to right edge with a flat straight bottom edge where it meets the sea, on a plain pure white background, clean empty white sky all around, no sea, no water, no reflections, no beach, no shore, the land simply ends in a straight flat line at the bottom, no sky colour. Suitable for children aged 7 to 12.",
       "size": [
         1536,
         640
