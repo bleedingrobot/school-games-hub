@@ -6,7 +6,6 @@
  */
 import {
   BOMB_CAP, CRATE_CONSOLATION, CRATE_SHIELD, GENTLE_DAMAGE, GENTLE_SHOT, GOLD_RATE, RUNS_A_DAY, SHIELD_BY_LEVEL, SILVER_RATE,
-  STARS_A_DAY,
 } from '../../../shared/falcon/config';
 import type { Medal } from '../../../shared/falcon/engine';
 import { GEAR } from '../../../shared/falcon/gear';
