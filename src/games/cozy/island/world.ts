@@ -3,6 +3,8 @@
    Layout constants use Blender axes (x, y on the ground, z up); toV() converts to three.js (y up).
    Adapted from Cozy Island by Juwen Lie (MIT). Changes: three r186 module import (passed in), sized from its
    container, no village homesteads, smaller shadow map on small screens. */
+import { groundPainted, paintIsland } from './paint';
+
 export function installWorld(Cozy, THREE) {
 
   const C = {
@@ -40,6 +42,15 @@ export function installWorld(Cozy, THREE) {
     bush: '#6FA36B', pink: '#F4A6C0', yellow: '#FFE08A', white: '#FFF6E8', lily: '#5E9E5A',
     lantern: '#FFB45E', metal: '#8A9BA8', bobberRed: '#E4473C', cork: '#C9A27A', soil: '#6B4A35',
     teal: '#5FA8A0', mountain: '#8E9FC4', skin: '#F2C9A5', shirt: '#7A9CC6', hat: '#E8C170',
+  };
+
+  /** Which painted tile (./paint.ts) each palette colour wears. */
+  const PAINT_KINDS = {
+    [PALETTE.leaf]: 'foliage', [PALETTE.leafAlt]: 'foliage', [PALETTE.bush]: 'foliage', [PALETTE.lily]: 'foliage',
+    [PALETTE.pine]: 'pine', [PALETTE.trunk]: 'bark',
+    [PALETTE.wood]: 'wood', [PALETTE.woodDark]: 'wood', [PALETTE.cork]: 'wood',
+    [PALETTE.roof]: 'roof', [PALETTE.wall]: 'wall',
+    [PALETTE.stone]: 'stone', [PALETTE.rock]: 'stone', [PALETTE.soil]: 'soil',
   };
 
   /** Season looks. Materials are recoloured in place (the batched meshes share them), so a season
@@ -636,6 +647,7 @@ export function installWorld(Cozy, THREE) {
     buildRainbow(world);
     world.cat = buildCat(world);
     applySeason(world, Cozy.season.current());
+    paintIsland(THREE, renderer, world.terrain, materialCache, PAINT_KINDS);
     updateDaylight(world, 0, true);
 
     world.resize = (w, h) => {
@@ -1149,6 +1161,33 @@ export function installWorld(Cozy, THREE) {
     }
     terrain.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     terrain.computeVertexNormals();
+    // Painted ground (./paint.ts): soft rolling ground, its colours and the grass/sand edge blended between triangles.
+    let shared = null;
+    if (groundPainted()) {
+      const groups = new Map();
+      for (let i = 0; i < positions.count; i++) {
+        const key = `${positions.getX(i).toFixed(3)},${positions.getZ(i).toFixed(3)}`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(i);
+      }
+      shared = [...groups.values()];
+      const normals = terrain.attributes.normal;
+      const n = new THREE.Vector3();
+      for (const group of shared) {
+        n.set(0, 0, 0);
+        for (const i of group) n.x += normals.getX(i), n.y += normals.getY(i), n.z += normals.getZ(i);
+        n.normalize();
+        for (const i of group) normals.setXYZ(i, n.x, n.y, n.z);
+      }
+      const grassy = new Float32Array(positions.count);
+      faces.forEach((face, f) => { for (let k = 0; k < 3; k++) grassy[f * 3 + k] = face.kind === 'grass' ? 1 : 0; });
+      for (const group of shared) {
+        let sum = 0;
+        for (const i of group) sum += grassy[i];
+        for (const i of group) grassy[i] = sum / group.length;
+      }
+      terrain.setAttribute('paintGrass', new THREE.BufferAttribute(grassy, 1));
+    }
     const terrainMesh = new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({
       vertexColors: true, flatShading: true, roughness: 0.95,
     }));
@@ -1157,6 +1196,7 @@ export function installWorld(Cozy, THREE) {
     scene.add(terrainMesh);
     world.terrain = terrainMesh;
     world.terrainFaces = faces;
+    world.terrainShared = shared;
     paintTerrain(world, SEASON_LOOKS.summer);
 
     const seabed = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), material(PALETTE.seabed));
@@ -1193,6 +1233,15 @@ export function installWorld(Cozy, THREE) {
         colors.setXYZ(f * 3 + k, color.r, color.g, color.b);
       }
     });
+    if (world.terrainShared) {
+      // painted ground: each corner takes the average colour of the triangles around it, so there are no hard facets
+      for (const group of world.terrainShared) {
+        let r = 0, g = 0, b = 0;
+        for (const i of group) r += colors.getX(i), g += colors.getY(i), b += colors.getZ(i);
+        const n = group.length;
+        for (const i of group) colors.setXYZ(i, r / n, g / n, b / n);
+      }
+    }
     colors.needsUpdate = true;
   }
 
