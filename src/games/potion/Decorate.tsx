@@ -83,10 +83,12 @@ export interface DecoratePanelProps {
   onLook: (id: string) => void;
   /** Shown as a tab of the Workshop: no box, header or Escape key of its own. */
   embedded?: boolean;
+  /** Things already looked at (see newToBuy): the Shop fronts dot shows only for a new one. */
+  seen?: readonly string[];
 }
 
 /** The Decorate panel: moonstones earned and to spend, and a card for each decoration. */
-export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onSpell, onClose, days, worn, onLook, embedded }: DecoratePanelProps) {
+export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, onSpell, onClose, days, worn, onLook, embedded, seen }: DecoratePanelProps) {
   const spend = stonesToSpend(shop);
   const [tab, setTab] = useState<'decor' | 'fronts' | 'spells'>('decor');
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -108,7 +110,7 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
         <div className="ps-decorate__tabs" role="tablist" aria-label="What to buy">
           <button type="button" role="tab" aria-selected={tab === 'decor'} className="ps-tab" onClick={() => setTab('decor')}>Decorations</button>
           <button type="button" role="tab" aria-selected={tab === 'fronts'} className="ps-tab" onClick={() => setTab('fronts')}>
-            Shop fronts{canBuyFront(shop) && <span className="ps-dot" aria-hidden="true" />}
+            Shop fronts{newToBuy(shop, seen ?? []).some((id) => id.startsWith('front:')) && <span className="ps-dot" aria-hidden="true" />}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'spells'} className="ps-tab" onClick={() => setTab('spells')}>Spells</button>
         </div>
@@ -247,9 +249,19 @@ export function DecoratePanel({ shop, onBuy, onHide, onBuyFront, onShowFront, on
 /** Is there a shop front the pupil can buy now? */
 export const canBuyFront = (shop: Shop): boolean => FRONTS.some((f) => f.cost > 0 && !shop.fronts.includes(f.id) && f.cost <= stonesToSpend(shop));
 
-/** Is there a decoration or shop front the pupil can buy now? (For the dot on the Decorate button.) */
+/** Is there a decoration or shop front the pupil can buy now? */
 export const canDecorate = (shop: Shop): boolean =>
   DECOR.some((d) => !shop.decor.includes(d.id) && d.cost <= stonesToSpend(shop) && decorOnSale(d, shop.at)) || canBuyFront(shop);
+
+/** Ids of the decorations and shop fronts the pupil could buy now. */
+export const decorToBuy = (shop: Shop): string[] => [
+  ...DECOR.filter((d) => !shop.decor.includes(d.id) && d.cost <= stonesToSpend(shop) && decorOnSale(d, shop.at)).map((d) => d.id),
+  ...FRONTS.filter((f) => f.cost > 0 && !shop.fronts.includes(f.id) && f.cost <= stonesToSpend(shop)).map((f) => `front:${f.id}`),
+];
+
+/** The gold dot on Decorate (and the Workshop button) only shows for something newly affordable: once the pupil has
+ * looked at Decorate, things they chose not to buy stop lighting it up (James, 18 Dec 2026 NZ: "constantly shows"). */
+export const newToBuy = (shop: Shop, seen: readonly string[]): string[] => decorToBuy(shop).filter((id) => !seen.includes(id));
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
