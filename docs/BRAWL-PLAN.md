@@ -7,7 +7,7 @@ maths as **Super charge + Garage**. Build right through to live, stand-in art, t
 Id `brawl`, CSS prefix `.bb-`, card group `'easy-maths'`, Years 3 to 6, older-pupil route (copies Falcon Flight file for file).
 Build contract: [plans/brawl/CONTRACT.md](plans/brawl/CONTRACT.md). Migration number: `20261218001930`.*
 
-**Status:** being built (17 Dec 2026 NZ).
+**Status:** built and LIVE 18 Dec 2026 NZ (PR #1373), switched on for pupils with Bella's voice clips (switch-on PR). Paintings and music on branch `claude/brawl-art` (painted on JamesGaming), merged in their own PR.
 
 ## The short version
 
