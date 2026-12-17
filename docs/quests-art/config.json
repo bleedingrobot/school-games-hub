@@ -591,6 +591,138 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-neonjump-total"
+    },
+    {
+      "name": "quest-falcon-daily",
+      "prompt": "A wide cartoon picture of a brave little falcon pilot in a small rocket-powered jet swooping over sunny floating islands and glittering clouds, golden star crates drifting past, bright and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-falcon-daily"
+    },
+    {
+      "name": "quest-falcon-total",
+      "prompt": "A wide cartoon sky full of fun: a small falcon jet leaving a long curling trail of sparkles across a bright sunset sky, little islands and a lighthouse below, crates and stars floating in a line, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-falcon-total"
+    },
+    {
+      "name": "quest-iron-daily",
+      "prompt": "A wide cartoon picture of chunky colourful monster-truck racers bursting off a start line on a dusty dirt track, a chequered flag waving, dust clouds and sparks, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-iron-daily"
+    },
+    {
+      "name": "quest-iron-total",
+      "prompt": "A wide cartoon picture of a pack of big-wheeled cartoon racing trucks thundering round a winding track with ramps and a golden trophy at the finish, crowd of cheering cartoon animals, bright and bold, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-iron-total"
+    },
+    {
+      "name": "quest-starweb-daily",
+      "prompt": "A wide cartoon night sky with glowing stars joined by shimmering golden threads into a sparkling web pattern, a friendly little space spider weaving among the stars, deep blue and purple, bright and magical, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-starweb-daily"
+    },
+    {
+      "name": "quest-starweb-total",
+      "prompt": "A wide cartoon picture of a huge glittering star web stretched across a galaxy, many constellation shapes lit up in gold and cyan, a small friendly spider with a lantern on a thread, magical and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-starweb-total"
+    },
+    {
+      "name": "quest-circuit-daily",
+      "prompt": "A wide cartoon picture of a little electric race car zooming along a glowing neon road with a battery bolt trailing behind it, bright signal lights and a chequered finish arch, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-circuit-daily"
+    },
+    {
+      "name": "quest-circuit-total",
+      "prompt": "A wide cartoon picture of a winding glowing neon race road through hills and tunnels, a small electric car with sparks speeding along, medals and batteries floating by, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-circuit-total"
+    },
+    {
+      "name": "quest-glyph-daily",
+      "prompt": "A wide cartoon picture of an ancient jungle temple doorway with glowing carved glyph stones in a row, a young explorer with a lantern holding up a glowing stone, vines and golden light, bright and mysterious but friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-glyph-daily"
+    },
+    {
+      "name": "quest-glyph-total",
+      "prompt": "A wide cartoon picture of a grand jungle temple with nine glowing glyph walls inside, golden light beams, little explorers walking through a great stone gate, bright and magical, not scary, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-glyph-total"
+    },
+    {
+      "name": "quest-orderup-daily",
+      "prompt": "A wide cartoon picture of a busy friendly little shop counter with a smiling shopkeeper packing paper bags with fruit, bread and milk, shelves of colourful goods, bright and cosy, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-orderup-daily"
+    },
+    {
+      "name": "quest-orderup-total",
+      "prompt": "A wide cartoon picture of a row of neatly packed paper shopping bags lined up on a long counter, a happy delivery cart and a stack of tidy boxes, fresh fruit and vegetables, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-orderup-total"
     }
   ]
 }
