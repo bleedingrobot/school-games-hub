@@ -125,7 +125,12 @@ export function ResultsScreen({ reply, wave, gentle, maths, today, unlimited, do
             <p className="ff-found__row">
               <span className="ff-ico ff-ico--star" aria-hidden="true" /> You have <strong>{reply.progress.stars}</strong> stars to spend
             </p>
-            {unlocks.capped && <p className="ff-found__row ff-dim">Today’s replay stars are full. New waves always pay in full.</p>}
+            {unlocks.replay && !unlocks.capped && (
+              <p className="ff-found__row">Replay: you keep a quarter of the stars ({unlocks.starsBanked} of {unlocks.starsEarned}). New waves pay in full.</p>
+            )}
+            {unlocks.capped && (
+              <p className="ff-found__row"><strong>Today’s replay stars are used up</strong>, so this flight banked {unlocks.starsBanked}. They come back tomorrow, and new waves always pay in full.</p>
+            )}
             {!limped && pct < 60 && <p className="ff-found__row ff-dim">Pop 60% of the Swarm for silver.</p>}
             {!limped && pct >= 60 && pct < 85 && <p className="ff-found__row ff-dim">Pop 85% and keep half your shield for gold.</p>}
           </div>

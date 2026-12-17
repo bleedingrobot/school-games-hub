@@ -16,7 +16,7 @@
  *   buyItem(p, id), sellItem(p, id), fitItem(p, special) -> Progress | HangarRefusal   (gear.ts does the sums)
  *   nextStep(p, today, unlimited?, double?) -> string
  */
-import { STARS_A_DAY } from './config';
+import { REPLAY_SHARE, STARS_A_DAY } from './config';
 import type { Medal } from './engine';
 import { buyGear, emptyGear, fitSpecial, gearById, nextLevel, priceOf, sellGear, type GearId, type GearState, type HangarRefusal } from './gear';
 import { turnsToday } from '../unlimited';
@@ -143,6 +143,9 @@ export interface Unlocks {
   /** Stars this flight collected, and how many were banked (replays: capped a day). */
   starsEarned: number;
   starsBanked: number;
+  /** A replay of a wave already beaten: it keeps REPLAY_SHARE of its stars. */
+  replay: boolean;
+  /** Today's replay stars ran out (STARS_A_DAY). */
   capped: boolean;
 }
 
@@ -163,10 +166,13 @@ export function addFlight(before: Progress, flight: FlightSummary, today: string
     p.waves[flight.wave] = { clears: was.clears + 1, best: Math.max(was.best, Math.round(rate * 1000) / 1000), medal, bestStars: Math.max(was.bestStars, flight.stars) };
     if (firstClear) p.firstClearDay[flight.wave] = today;
   }
-  // Stars: a first clear always pays in full; everything else banks up to STARS_A_DAY a day.
-  let banked = flight.stars;
+  // Stars: a first clear always pays in full. A replay of a wave already beaten keeps a quarter (James, 17 Dec 2026), and
+  // everything that isn't a first clear banks up to STARS_A_DAY a day.
+  const replay = was.clears > 0;
+  const kept = replay ? Math.ceil(flight.stars * REPLAY_SHARE) : flight.stars;
+  let banked = kept;
   if (!firstClear) {
-    banked = Math.min(flight.stars, starsLeftToday(before, today));
+    banked = Math.min(kept, starsLeftToday(before, today));
     const had = before.starsBanked.day === today ? before.starsBanked.n : 0;
     p.starsBanked = { day: today, n: had + banked };
   }
@@ -195,7 +201,8 @@ export function addFlight(before: Progress, flight: FlightSummary, today: string
       limped: !cleared,
       starsEarned: flight.stars,
       starsBanked: banked,
-      capped: banked < flight.stars,
+      replay,
+      capped: banked < kept,
     },
   };
 }
