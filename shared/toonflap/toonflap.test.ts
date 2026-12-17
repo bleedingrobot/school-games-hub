@@ -2,10 +2,10 @@
 // Playing every level to the end is the sim's job (npm run toonflap:sim), not a test.
 import { describe, expect, it } from 'vitest';
 import { botRun } from './bot';
-import { addRun, emptyProgress, finishesToUnlock, flyersUnlocked, levelOpen, unlockRuns, type RunSummary } from './collection';
+import { addRun, emptyProgress, finishesToUnlock, flyersUnlocked, levelOpen, unlockRuns, type Progress, type RunSummary } from './collection';
 import { BUMP_PENALTY_STEPS, DASH_MAX_SECONDS, MAX_RUN_STEPS, POTIONS_MAX, STEPS_PER_SECOND, WALL_WIDTH } from './config';
-import { decodeFlaps, encodeFlaps, medalFor, newRun, replayRun, scoreRun, stepRun, type RunState } from './engine';
-import { buildCourse, LEVELS } from './levels';
+import { decodeFlaps, encodeFlaps, medalFor, newRun, replayRun, scoreRun, stepRun, wallGaps, type RunState } from './engine';
+import { buildCourse, levelById, LEVELS, LEVELS2 } from './levels';
 import { buildDashCourse, earnFeather, newDash, stepDash } from './dash';
 import { gapLabels, gapsRight, rightGaps } from './maths';
 
@@ -79,7 +79,7 @@ describe('Toon Flap rules', () => {
     expect(perfect.seconds).toBe(perfect.steps / STEPS_PER_SECOND);
   });
 
-  it('opens one new level a day, unlocks a flyer after 15 finishes (10 on harder levels), and caps potions', () => {
+  it('opens one new level a day (World 2 after Cosmic Storm), unlocks a flyer after 15 finishes (10 on harder levels), and caps potions', () => {
     const finish = (level: string, extra: Partial<RunSummary> = {}): RunSummary => ({ level, maths: true, seconds: 40, medal: 'bronze', bumps: 1, checks: [true], rightGaps: 0, potionUsed: false, ...extra });
     const D1 = '2026-11-11';
     const D2 = '2026-11-12';
@@ -111,6 +111,42 @@ describe('Toon Flap rules', () => {
     expect(p.potions).toBe(POTIONS_MAX);
     expect(addRun(p, finish('garden', { medal: 'gold' }), D2).unlocks.potion).toBe(false);
     expect(addRun(p, finish('mesa', { potionUsed: true, bumps: 1 }), D2).progress.potions).toBe(POTIONS_MAX - 1);
+    // World 2 (Toon Studios) opens after Cosmic Storm, keeps its records apart; springs, keys and flip zones work.
+    {
+    const run = (level: string): RunSummary => ({ level, maths: true, seconds: 50, medal: 'gold', bumps: 0, checks: [true], rightGaps: 0, potionUsed: false, bounces: 2 });
+    let p: Progress = { ...emptyProgress(), opened: 10, openedDay: '2027-02-01' };
+    for (const l of LEVELS) p = { ...p, levels: { ...p.levels, [l.id]: { finishes: 1, best: 40, bestPlain: null, medal: 'gold' } } };
+    expect(levelOpen(p, LEVELS2[0].n, '2027-02-01')).toBe(false); // one new level a day
+    expect(levelOpen(p, LEVELS2[0].n, '2027-02-02')).toBe(true);
+    p = addRun(p, run('reel'), '2027-02-02').progress;
+    expect(p.levels.reel).toBeUndefined();
+    expect(p.world2?.reel?.finishes).toBe(1);
+    expect(p.bounces).toBe(2);
+    expect(p.opened).toBe(11);
+    expect(levelOpen(p, LEVELS2[1].n, '2027-02-03')).toBe(true);
+    // A spring on the ground bounces instead of bumping.
+    const reel = buildCourse(levelById('reel')!);
+    const sp = reel.springs![0];
+    const s = { ...newRun(reel), mode: 'fly' as const, x: (sp.x0 + sp.x1) / 2, y: 0.32, vy: -5 };
+    expect(stepRun(reel, s, false)).toBe('spring');
+    expect(s.vy).toBeGreaterThan(0);
+    expect(s.bumps).toBe(0);
+    // A key opens its gate wall's big opening.
+    const pixel = buildCourse(levelById('pixel')!);
+    const key = pixel.keys![0];
+    const gate = pixel.walls[key.wall];
+    const k = { ...newRun(pixel), mode: 'fly' as const, x: key.x - 0.05, y: key.y, vy: 0 };
+    expect(wallGaps(gate, 0, k)[0].h).toBeLessThan(gate.gate!.open.h);
+    stepRun(pixel, k, true);
+    expect(k.keys![0]).toBe(true);
+    expect(wallGaps(gate, 0, k)).toEqual([gate.gate!.open]);
+    // In a flip zone a flap pushes down.
+    const pop = buildCourse(levelById('popart')!);
+    const flip = pop.zones.find((z) => z.kind === 'flip')!;
+    const f = { ...newRun(pop), mode: 'fly' as const, x: flip.x0 + 0.5, y: 5, vy: 0 };
+    stepRun(pop, f, true);
+    expect(f.vy).toBeLessThan(0);
+    }
   });
   it('after bumping an answer wall, every answer (top, middle and bottom) can still be reached', () => {
     // A simple flyer aiming for gap `want`: flap whenever it is falling below a target height near the gap's middle.
@@ -147,7 +183,8 @@ describe('Toon Flap rules', () => {
 });
 
 describe('Christmas Coast (seasonal)', () => {
-  it('opens only in December and January after Toon Garden, grabs presents, and keeps its record apart', async () => {
+  it('opens only in December and January after Toon Garden, grabs presents, keeps its record apart, and applies the pupils’ rules: 3 presents make a potion (one a flight), the Elf Snow Globe flies 1 to 26 December, Santa pushes', async () => {
+    {
     const { SEASONAL_LEVELS, inSeason } = await import('./levels');
     const { levelRecord, nextStep, trailsUnlocked, golds } = await import('./collection');
     const xmas = SEASONAL_LEVELS[0];
@@ -184,9 +221,37 @@ describe('Christmas Coast (seasonal)', () => {
     for (let i = 0; i < 4; i++) q = addRun(q, run('xmas'), '2026-12-07').progress;
     expect(flyersUnlocked(q)).toContain('surf-sleigh');
     expect(finishesToUnlock(q, 'xmas')).toBe(0);
-  });
 
-  it('pupils\' rules: 3 presents make a potion (one a flight), the Elf Snow Globe flies 1 to 26 December, Santa pushes', async () => {
+    // Expansion 2: Matariki Sky (June, July) and Easter Egg Sky (April) work the same way, with stars and eggs.
+    const { cupLevels, cupNow } = await import('./cup');
+    const { lookAllowed, flyersDressed } = await import('./workshop');
+    const matariki = levelById('matariki')!;
+    expect([inSeason(matariki, '2027-06-01'), inSeason(matariki, '2027-07-31'), inSeason(matariki, '2027-08-01'), inSeason(levelById('easter')!, '2027-04-10')]).toEqual([true, true, false, true]);
+    expect(buildCourse(matariki).presents.length).toBeGreaterThan(5);
+    const stars = addRun(q, run('matariki', { presents: 9, presentsOf: 9 }), '2027-06-02').progress;
+    expect(flyersUnlocked(stars)).toContain('star-kite');
+    // Bosses: open after their level; 3 right answer gaps win; 5 wins unlock the boss's flyer; never open a level.
+    expect(levelOpen(q, levelById('boss-grumble')!.n, '2027-06-02')).toBe(false);
+    let b: Progress = { ...q, levels: { ...q.levels, donut: { finishes: 1, best: 50, bestPlain: null, medal: 'bronze' as const } } };
+    expect(levelOpen(b, levelById('boss-grumble')!.n, '2027-06-02')).toBe(true);
+    const lost = addRun(b, run('boss-grumble', { hits: 2 }), '2027-06-02');
+    expect(lost.unlocks.boss).toEqual({ hits: 2, win: false, first: false });
+    expect(lost.progress.opened).toBe(b.opened);
+    const won = addRun(lost.progress, run('boss-grumble', { hits: 3 }), '2027-06-02');
+    expect(won.unlocks.boss).toEqual({ hits: 3, win: true, first: true });
+    b = won.progress;
+    for (let i = 0; i < 4; i++) b = addRun(b, run('boss-grumble', { hits: 4 }), '2027-06-03').progress;
+    expect([levelRecord(b, 'boss-grumble').wins, levelRecord(b, 'boss-grumble').cleanWins, flyersUnlocked(b).includes('little-grumble')]).toEqual([5, 5, true]);
+    // Workshop: only unlocked things; the Cup: the same 3 of World 1's first 5 for a whole week, shut from Friday 3 pm.
+    expect([lookAllowed(b, { colour: 'red', hat: 'helmet', sticker: 'cloud' }), lookAllowed(emptyProgress(), { hat: 'helmet' }), lookAllowed(b, { hat: 'party', size: 2 })]).toEqual([true, false, false]);
+    expect(flyersDressed({ fantail: { hat: 'cap' }, 'puppy-plane': {} })).toBe(1);
+    const mon = cupNow(new Date('2027-03-01T00:00:00Z')); // Monday 1 pm NZ
+    expect(mon).toEqual({ week: '2027-03-01', open: true });
+    expect(cupNow(new Date('2027-03-05T02:30:00Z'))).toEqual({ week: '2027-03-01', open: false }); // Friday 3.30 pm NZ
+    expect(cupLevels(mon.week)).toHaveLength(3);
+    expect(cupLevels(mon.week)).toEqual(cupLevels('2027-03-01'));
+    }
+    {
     const { SEASONAL_LEVELS } = await import('./levels');
     const { trailsUnlocked } = await import('./collection');
     const run = (extra: Partial<RunSummary> = {}): RunSummary => ({ level: 'xmas', maths: true, seconds: 50, medal: 'bronze', bumps: 1, checks: [], rightGaps: 0, potionUsed: false, presentsOf: 8, ...extra });
@@ -208,5 +273,6 @@ describe('Christmas Coast (seasonal)', () => {
     expect(flyersUnlocked(p)).toContain('grumpy-santa');
     expect(trailsUnlocked(p)).toContain('baubles'); // 30 presents
     expect(buildCourse(SEASONAL_LEVELS[0]).zones.some((z) => z.kind === 'ghost')).toBe(true);
+    }
   });
 });

@@ -1,13 +1,13 @@
 /** The results: the time, the medal, where every second went, and what you unlocked (docs/TOON-FLAP-PLAN.md, section 7). */
 import { useEffect, useRef } from 'react';
 import { FLYERS, TRAILS, levelOpen } from '../../../shared/toonflap/collection';
-import { BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, STEPS_PER_SECOND, TAILWIND_STEPS } from '../../../shared/toonflap/config';
-import { levelByN, LEVELS } from '../../../shared/toonflap/levels';
+import { BOSS_HITS, BUMP_PENALTY_STEPS, CHECK_BONUS_STEPS, SMASH_TAILWIND_STEPS, STEPS_PER_SECOND, TAILWIND_STEPS } from '../../../shared/toonflap/config';
+import { levelByN, LEVELS, pickupOf, TRAIL, trailPlace } from '../../../shared/toonflap/levels';
 import type { FinishReply } from './backend';
 import { FlyerCanvas, TrailCanvas } from './Hangar';
 import { MEDAL_ICON, MEDAL_WORD, PotionIcon, fmtSeconds } from './MapScreen';
 import { factText } from './PlayScreen';
-import { MEDAL_LINE, RESULT_LINES } from './guide';
+import { bossLossText, bossWinText, MEDAL_LINE, RESULT_LINES } from './guide';
 
 const secs = (steps: number) => (steps / STEPS_PER_SECOND).toFixed(1);
 
@@ -29,12 +29,17 @@ export function ResultsScreen({ reply, today, level, gentle, maths, onNext, onAg
     if (!reply.valid) return talk?.(RESULT_LINES.notChecked);
     const u = reply.unlocks;
     const allGifts = !!reply.presents && reply.presents.got === reply.presents.of;
-    const news = u.levelTomorrow ? RESULT_LINES.tomorrow : u.newLevel ? RESULT_LINES.newLevel : u.flyers.length ? RESULT_LINES.flyer : allGifts ? RESULT_LINES.allPresents : u.flyers.length ? RESULT_LINES.flyer : u.newGold ? RESULT_LINES.newGold : u.potion ? RESULT_LINES.potion : u.trails.length ? RESULT_LINES.trail : null;
+    const pickLine = levelByN(level)?.id === 'xmas' ? RESULT_LINES.allPresents : RESULT_LINES.allFound;
+    const bossLine = u.boss ? (u.boss.win ? RESULT_LINES.bossWin : RESULT_LINES.bossLoss) : null;
+    const news = bossLine && !u.flyers.length ? bossLine : u.levelTomorrow ? RESULT_LINES.tomorrow : u.newLevel ? RESULT_LINES.newLevel : u.flyers.length ? RESULT_LINES.flyer : allGifts ? pickLine : u.flyers.length ? RESULT_LINES.flyer : u.newGold ? RESULT_LINES.newGold : u.potion ? RESULT_LINES.potion : u.trails.length ? RESULT_LINES.trail : null;
     talk?.(news ?? MEDAL_LINE[reply.medal]);
     // Said once, as the results open.
   }, []);
   const def = levelByN(level) ?? LEVELS[0];
   const { score, unlocks } = reply;
+  const pick = pickupOf(def);
+  const bossName = def.boss?.name ?? def.name;
+  const giftFlyer = FLYERS.find((f) => f.allPresents === def.id);
   if (!reply.valid) {
     return (
       <section className="tf-results" aria-labelledby="tf-res-h">
@@ -49,8 +54,9 @@ export function ResultsScreen({ reply, today, level, gentle, maths, onNext, onAg
   }
   const bumps = Math.round(score.bumpSteps / BUMP_PENALTY_STEPS);
   const checks = Math.round(score.checkBonus / CHECK_BONUS_STEPS);
-  const tails = Math.round(score.tailwind / TAILWIND_STEPS);
-  const nextOpen = level < LEVELS.length && levelOpen(reply.progress, level + 1, today);
+  const tails = Math.round(score.tailwind / (def.features.includes('smash') ? SMASH_TAILWIND_STEPS : TAILWIND_STEPS));
+  const nextDef = trailPlace(level) > 0 ? TRAIL[trailPlace(level)] : undefined;
+  const nextOpen = !!nextDef && levelOpen(reply.progress, nextDef.n, today);
   const newFlyers = unlocks.flyers.map((id) => FLYERS.find((f) => f.id === id)).filter((f) => !!f);
   const newTrails = unlocks.trails.map((id) => TRAILS.find((t) => t.id === id)).filter((t) => !!t);
   const celebrate = unlocks.newLevel || newFlyers.length > 0 || newTrails.length > 0 || unlocks.potion || unlocks.newGold || unlocks.newBest;
@@ -101,9 +107,22 @@ export function ResultsScreen({ reply, today, level, gentle, maths, onNext, onAg
 
       {reply.presents && (
         <p className="tf-gifts" role="status">
-          🎁 {reply.presents.got === reply.presents.of ? `Every present! All ${reply.presents.of}.` : `${reply.presents.got} of ${reply.presents.of} presents.`}
-          {reply.presents.got < reply.presents.of && !reply.progress.seasonal?.[def.id]?.allPresents ? ' Grab them all in one flight to unlock the Santa Fantail.' : ''}
+          {pick.emoji} {reply.presents.got === reply.presents.of ? `Every ${pick.one}! All ${reply.presents.of}.` : `${reply.presents.got} of ${reply.presents.of} ${pick.many}.`}
+          {reply.presents.got < reply.presents.of && giftFlyer && !reply.progress.seasonal?.[def.id]?.allPresents ? ` Grab them all in one flight to unlock the ${giftFlyer.name}.` : ''}
         </p>
+      )}
+
+      {unlocks.boss && (
+        <div className={unlocks.boss.win ? 'tf-party tf-bossline tf-bossline--win' : 'tf-card-note tf-bossline'} role="status">
+          {unlocks.boss.win ? (
+            <>
+              <p className="tf-party__line">💥 {bossWinText(bossName)}</p>
+              {unlocks.boss.first && <p className="tf-party__line">🎉 Your very first win against {bossName}! Beat it again to earn its flyer.</p>}
+            </>
+          ) : (
+            <p><strong>{bossLossText(bossName, Math.min(unlocks.boss.hits, BOSS_HITS), BOSS_HITS)}</strong></p>
+          )}
+        </div>
       )}
 
       {celebrate && (
@@ -129,7 +148,7 @@ export function ResultsScreen({ reply, today, level, gentle, maths, onNext, onAg
 
       {unlocks.levelTomorrow && <p className="tf-card-note" role="status">{RESULT_LINES.tomorrow}</p>}
       <div className="tf-row tf-row--end">
-        {nextOpen && <button type="button" className="tf-btn tf-btn--big tf-btn--play" data-key="enter" onClick={() => onNext(level + 1)}>Next level: {LEVELS[level].name}</button>}
+        {nextOpen && nextDef && <button type="button" className="tf-btn tf-btn--big tf-btn--play" data-key="enter" onClick={() => onNext(nextDef.n)}>Next level: {nextDef.name}</button>}
         <button type="button" className={nextOpen ? 'tf-btn' : 'tf-btn tf-btn--big tf-btn--play'} data-key={nextOpen ? undefined : 'enter'} onClick={onAgain}>Fly again</button>
         <button type="button" className="tf-btn tf-btn--ghost" data-key="esc" onClick={onMap}>Map</button>
       </div>

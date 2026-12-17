@@ -64,6 +64,7 @@ const LADDER_GAMES = [
   'Marble Rush',
   'Toon Flap',
   'Neon Jump',
+  'Falcon Flight',
   'Gem Keep',
   'Clan Quest',
   'Star Trader',

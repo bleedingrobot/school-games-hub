@@ -979,5 +979,38 @@
     "lufs_target": -18,
     "bitrate": "96k",
     "note": "2 Dec 2026, Iron Thunder Stage 5. 2 seeds (11117, 42424); every 42424 take had a near-silent gap, so 11117 kept. Trimmed, 0.3 s fade in, 2 s fade out, 96 kbps."
+  },
+  {
+    "name": "game-falcon",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "bright adventurous flying tune, soaring over sunny islands, heroic brass melody, strings, light snare, glockenspiel sparkle, 124 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "seed": 42424,
+    "bpm": 124,
+    "seconds": 88.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "17 Dec 2026, JamesGaming. One take (James's one-try rule); silencedetect -40 dB/0.08 s found no mid-track dropouts, only the 0.45 s lead-in and the 0.6 s tail. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-falcon-boss",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "big exciting boss battle in the sky, pounding taiko and big drums, driving strings, bold brass, synth pulse, energetic and heroic not scary, 140 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "seed": 42424,
+    "bpm": 140,
+    "seconds": 88.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "17 Dec 2026, JamesGaming. One take (James's one-try rule); silencedetect -40 dB/0.08 s found no mid-track dropouts, only the 0.45 s lead-in and the 0.6 s tail. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-trader-invasion",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "tense pulsing space alert, mysterious alien synth arpeggios, red alert mood but still fun and adventurous, driving bass pulse, steady electronic drums, 128 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "seed": 42424,
+    "bpm": 128,
+    "seconds": 88.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "17 Dec 2026, JamesGaming. Star Trader alien invasion. One take (James's one-try rule); silencedetect -40 dB/0.08 s found no dropouts at all, only the last 0.09 s of the fade. bpm is the asked tempo, not measured."
   }
 ]

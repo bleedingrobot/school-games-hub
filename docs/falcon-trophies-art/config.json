@@ -1,0 +1,101 @@
+{
+  "_from": "docs/bonkers-trophies-art/config.json. Falcon Flight trophies (docs/FALCON-ART-PLAN.md): Falcon Flight Trophy and Golden Falcon, in bronze, silver and gold (--style epic).",
+  "game": "falcon-trophies",
+  "filename_prefix": "falcon-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/falcon-trophies",
+  "picks": "docs/falcon-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "falcon-flight-bronze",
+      "prompt": "Close-up of a trophy: a small sleek jet aeroplane shaped like a falcon, smooth metal fuselage, swept metal wings, a cockpit canopy and tail fins, a machine not a bird, no feathers, mounted on a short pole on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-flight-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-flight-silver",
+      "prompt": "Close-up of a trophy: a small sleek jet aeroplane shaped like a falcon, smooth metal fuselage, swept metal wings, a cockpit canopy and tail fins, a machine not a bird, no feathers, mounted on a short pole on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-flight-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "falcon-flight-gold",
+      "prompt": "Close-up of a trophy: a small sleek jet aeroplane shaped like a falcon, smooth metal fuselage, swept metal wings, a cockpit canopy and tail fins, a machine not a bird, no feathers, mounted on a short pole on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "falcon-flight-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-falcon-bronze",
+      "prompt": "Close-up of a round medal with a falcon head embossed on its face and a pair of spread feathered wings sweeping out from both sides of the medal, hanging from a short ribbon, made of warm polished bronze metal, ornate engraving, a soft warm glow. The medal stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-falcon-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-falcon-silver",
+      "prompt": "Close-up of a round medal with a falcon head embossed on its face and a pair of spread feathered wings sweeping out from both sides of the medal, hanging from a short ribbon, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The medal stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-falcon-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-falcon-gold",
+      "prompt": "Close-up of a round medal with a falcon head embossed on its face and a pair of spread feathered wings sweeping out from both sides of the medal, hanging from a short ribbon, made of shining polished gold metal, ornate engraving, a rich golden glow. The medal stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-falcon-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

@@ -43,6 +43,9 @@ export const TROPHY_ART: Record<string, string> = {
   'space-wormhole': 'wormhole',
   'mm-league': 'league-champion',
   'mm-shiny': 'shiny-star',
+  'mm-space': 'space-explorer',
+  'mm-stars': 'star-champion',
+  'mm-two-worlds': 'two-world-champion',
   'marble-cup': 'marble-cup',
   'bond-star': 'bond-star',
   'mine-lamp': 'miners-lamp',
@@ -53,6 +56,20 @@ export const TROPHY_ART: Record<string, string> = {
   'trader-quest-legend': 'star-quest-legend',
   'trader-quest-hero': 'star-quest-hero',
   'trader-quest-ace': 'star-quest-ace',
+  // Star Trader frontier + alien invasion (docs/stories-art/trader-frontier.json).
+  'trader-fleet-admiral': 'fleet-admiral',
+  'trader-admiral-stars': 'admiral-of-the-stars',
+  'trader-pet-collector': 'pet-collector',
+  'trader-armada-breaker': 'armada-breaker',
+  'trader-queen-cutlass': 'queen-cutlass',
+  'trader-kraken-tamer': 'kraken-tamer',
+  'trader-relic-hunter': 'relic-hunter',
+  'trader-star-santa': 'star-santa',
+  'trader-first-contact': 'first-contact',
+  'trader-liberator': 'liberator',
+  'trader-xenologist': 'xenologist',
+  'trader-alien-ace': 'alien-ace',
+  'trader-galaxy-guardian': 'defender-of-the-galaxy',
   'isles-keeper': 'keepers-medal',
   'training-shield': 'times-tables-shield',
   'quick-looks-gate': 'garden-gate',
@@ -78,6 +95,10 @@ export const TROPHY_ART: Record<string, string> = {
   'gk-endless': 'endless-keeper',
   'diamond-jewel-case': 'jewel-case-trophy',
   'diamond-pet': 'pet-trophy',
+  // Toon Flap World 2 (docs/toonflap-world2-art).
+  'toonflap-golden-reel': 'golden-reel',
+  'toonflap-boss-belt': 'boss-belt',
+  'toonflap-cup-champion': 'toon-cup',
   // Century Club (docs/century-art/config.json).
   'century-medal': 'century-medal',
   'century-cup': 'century-cup',
@@ -93,6 +114,9 @@ export const TROPHY_ART: Record<string, string> = {
   'bonkers-golden-book': 'golden-book',
   'bonkers-explorer': 'zone-explorer',
   'bonkers-legend-rank': 'smash-legend',
+  // Falcon Flight (docs/falcon-trophies-art/config.json).
+  'falcon-flight': 'falcon-flight',
+  'golden-falcon': 'golden-falcon',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
   // Holiday quests (docs/holiday-art/config.json).

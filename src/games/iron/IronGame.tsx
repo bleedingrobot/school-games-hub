@@ -1145,7 +1145,7 @@ function Garage(props: {
           </small>
         </button>
         <p className="ir-keys kb-hint">
-          <kbd>↑</kbd> <kbd>↓</kbd> race · <kbd>←</kbd> <kbd>→</kbd> car · <kbd>T</kbd> track · <kbd>Enter</kbd> go · in the race: <kbd>Shift</kbd> slide · <kbd>B</kbd> nitro · <kbd>Space</kbd> fire
+          <kbd>↑</kbd> <kbd>↓</kbd> race · <kbd>←</kbd> <kbd>→</kbd> car · <kbd>T</kbd> track · <kbd>Enter</kbd> go · in the race: <kbd>Shift</kbd> slide · <kbd>E</kbd> nitro · <kbd>Q</kbd> fire
         </p>
         <div className="ir-go__row">
         <button type="button" className="ir-glass ir-guidebtn" onClick={props.onGuide} disabled={props.starting || !save}>
@@ -1266,7 +1266,7 @@ function WeaponSlot({ hud }: { hud: Hud }) {
       </span>
       {wp && hud.count > 1 && <b className="ir-weapon__count">×{hud.count}</b>}
       <span className="ir-weapon__name">{hud.spinning ? 'Rolling…' : wp ? wp.name : 'Smash a ? crate'}</span>
-      {wp && <span className="ir-weapon__key kb-hint"><kbd>Space</kbd>{wp.id === 'oil' && <> · <kbd>↓</kbd>+<kbd>Space</kbd> armour</>}</span>}
+      <span className="ir-weapon__key kb-hint"><kbd>Q</kbd> fire{wp?.id === 'oil' && <> · <kbd>↓</kbd>+<kbd>Q</kbd> armour</>}</span>
     </div>
   );
 }
@@ -1336,7 +1336,7 @@ function RaceHud({ hud, shout, race, you, controls, mode, ghost }: {
         {hud.oily > 0 && <div className="ir-oily" role="status">🛢️ Oily tyres: {hud.oily} s</div>}
         <div className="ir-meters">
           <div className="ir-meter ir-meter--nitro" title="Nitro">
-            <span>NITRO</span>
+            <span>NITRO <kbd className="kb-hint">E</kbd></span>
             <span className="ir-meter__bar"><span style={{ width: `${(hud.nitro / 20) * 100}%` }} /></span>
           </div>
           <div className={`ir-meter ir-meter--slide is-${hud.slide}`} title="Powerslide">

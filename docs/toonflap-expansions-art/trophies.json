@@ -1,0 +1,144 @@
+{
+  "game": "toonflap-trophies",
+  "filename_prefix": "toonflap/trophy",
+  "style": "epic",
+  "seed_by": "name",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly cartoon art, a radiant sunburst of light rays behind the subject, glowing particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one single object standing alone, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, a clean picture made only of shapes and colour. "
+  },
+  "inbox": "~/dragon-art-inbox/toonflap-trophies",
+  "picks": "docs/toonflap-expansions-art/trophy-picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "golden-reel-bronze",
+      "prompt": "A trophy shaped like an old-fashioned round film reel standing upright on a stepped pedestal, a curl of film strip looping around it, a small star on top, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and just a few small sparkles. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "golden-reel-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-reel-silver",
+      "prompt": "A trophy shaped like an old-fashioned round film reel standing upright on a stepped pedestal, a curl of film strip looping around it, a small star on top, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "golden-reel-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-reel-gold",
+      "prompt": "A trophy shaped like an old-fashioned round film reel standing upright on a stepped pedestal, a curl of film strip looping around it, a small star on top, made of shining polished gold, richly decorated, a dazzling warm golden glow and bursts of sparkles all around. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "golden-reel-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "boss-belt-bronze",
+      "prompt": "A big champion's belt seen from directly above, lying flat in a wide horseshoe curve on a dark velvet tabletop, close up, filling the picture, a large round shield-shaped buckle in the middle with a cartoon lightning bolt and four little round gems around it, wide strap with studs, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and just a few small sparkles. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "boss-belt-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "boss-belt-silver",
+      "prompt": "A big champion's belt seen from directly above, lying flat in a wide horseshoe curve on a dark velvet tabletop, close up, filling the picture, a large round shield-shaped buckle in the middle with a cartoon lightning bolt and four little round gems around it, wide strap with studs, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "boss-belt-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "boss-belt-gold",
+      "prompt": "A big champion's belt seen from directly above, lying flat in a wide horseshoe curve on a dark velvet tabletop, close up, filling the picture, a large round shield-shaped buckle in the middle with a cartoon lightning bolt and four little round gems around it, wide strap with studs, made of shining polished gold, richly decorated, a dazzling warm golden glow and bursts of sparkles all around. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "boss-belt-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "toon-cup-bronze",
+      "prompt": "A tall two-handled trophy cup with little cartoon bird wings on its handles and a tiny fantail bird perched on its lid, on a round pedestal, made of warm reddish-brown bronze metal, sturdy with hammered marks, a soft amber glow and just a few small sparkles. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "toon-cup-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "toon-cup-silver",
+      "prompt": "A tall two-handled trophy cup with little cartoon bird wings on its handles and a tiny fantail bird perched on its lid, on a round pedestal, made of bright gleaming silver, finely engraved, a cool blue-white glow and frosty sparkles all around. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "toon-cup-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "toon-cup-gold",
+      "prompt": "A tall two-handled trophy cup with little cartoon bird wings on its handles and a tiny fantail bird perched on its lid, on a round pedestal, made of shining polished gold, richly decorated, a dazzling warm golden glow and bursts of sparkles all around. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "toon-cup-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "directors-cut",
+      "prompt": "A gold movie clapperboard with its striped top snapped open and a shining gold film reel side by side on a small round red velvet stand, a little gold star on top of the clapperboard, close up, the objects alone, warm golden glow. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "directors-cut",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

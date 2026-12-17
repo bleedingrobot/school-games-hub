@@ -126,7 +126,8 @@ export type GameSound =
   | 'rare'
   | 'ultra'
   | 'shiny'
-  | 'shiny-max';
+  | 'shiny-max'
+  | 'siren';
 
 export function playSound(sound: GameSound) {
   switch (sound) {
@@ -159,6 +160,13 @@ export function playSound(sound: GameSound) {
       return;
     case 'zap':
       return tone(1200, 0.18, 0.12, 'square', 0.3);
+    case 'siren':
+      // Star Trader's alien alarm: two rising-and-falling wails.
+      [0, 900].forEach((ms) => {
+        setTimeout(() => tone(480, 0.45, 0.1, 'sawtooth', 1.8), ms);
+        setTimeout(() => tone(860, 0.45, 0.1, 'sawtooth', 0.56), ms + 450);
+      });
+      return;
     case 'shield':
       tone(440, 0.3, 0.14, 'sine', 1.5);
       return setTimeout(() => tone(660, 0.25, 0.12, 'sine', 1.5), 90);

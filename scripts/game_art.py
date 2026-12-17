@@ -396,11 +396,14 @@ def tidy(c: dict, style: str, force: bool, dry: bool):
             if p.get('small'):
                 save(fit(img, p['small']), outs[1], quality['icon'])
         else:
-            if session is None:
-                from rembg import new_session
-                session = new_session('isnet-general-use')
-            from rembg import remove
-            cut = white_key(img.convert('RGB')) if p.get('cut_by') == 'white' else remove(img.convert('RGB'), session=session, alpha_matting=True)
+            if p.get('cut_by') == 'white':
+                cut = white_key(img.convert('RGB'))
+            else:
+                # rembg only for a cut it needs (a white-keyed cut runs without it installed).
+                from rembg import new_session, remove
+                if session is None:
+                    session = new_session('isnet-general-use')
+                cut = remove(img.convert('RGB'), session=session, alpha_matting=True)
             if p.get('biggest_only'):
                 cut = biggest_only(cut)
             cut = trim(punch_middle(cut, img.convert('RGB')) if p.get('hollow') else fill_holes(cut, img.convert('RGB')))

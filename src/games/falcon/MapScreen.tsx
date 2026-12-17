@@ -1,0 +1,147 @@
+/**
+ * The map: a flight path over the three sectors (Sunny Bay, Bush Ranges, Fire Mountain) with the 12 waves as stops along it
+ * (docs/FALCON-PLAN.md section 1). Open stops glow, cleared ones show their medal, the next one waits for tomorrow when one new
+ * wave has opened today, and a plane marks where you are. The next-step line always says one thing to do.
+ */
+import { useEffect } from 'react';
+import { golds, nextStep, opensTomorrow, waveOpen, waveRecord } from '../../../shared/falcon/collection';
+import { SECTORS, WAVES } from '../../../shared/falcon/waves';
+import { KeyBadge, PointingHand } from '../../kit';
+import type { LoadReply } from './api';
+import { screenUrl } from './art';
+import { HubButtons } from './HubButtons';
+import { KeaFace } from './Kea';
+import { SECTOR_LINE } from './words';
+
+export const MEDAL_WORD = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' } as const;
+
+/** The four stops of each sector sit along a curve inside its panel (percent of the panel). */
+const SPOTS = [{ x: 16, y: 66 }, { x: 38, y: 30 }, { x: 62, y: 68 }, { x: 84, y: 32 }] as const;
+
+const PATH = `M ${SPOTS[0].x} ${SPOTS[0].y} C 22 25, 28 20, ${SPOTS[1].x} ${SPOTS[1].y} S 52 78, ${SPOTS[2].x} ${SPOTS[2].y} S 80 22, ${SPOTS[3].x} ${SPOTS[3].y}`;
+
+export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo, busy, error, voice, talk }: {
+  loaded: LoadReply;
+  gentle: boolean;
+  onGentle: (on: boolean) => void;
+  onPlay: (n: number) => void;
+  onHangar: () => void;
+  onHowTo: () => void;
+  busy: boolean;
+  error: string | null;
+  voice?: { on: boolean; setOn: (on: boolean) => void; available: boolean };
+  talk?: (text: string) => void;
+}) {
+  const { progress, today, unlimited } = loaded;
+  const double = loaded.double === true;
+  const step = nextStep(progress, today, unlimited, double);
+  useEffect(() => talk?.(step), [step, talk]);
+  const open = (n: number) => waveOpen(progress, n, today, unlimited, double);
+  const next = WAVES.find((w) => waveRecord(progress, w.id).clears === 0 && open(w.n));
+  const tomorrow = opensTomorrow(progress, today, unlimited, double) ? WAVES.find((w) => !open(w.n)) : undefined;
+  const never = progress.flights === 0 && WAVES.every((w) => waveRecord(progress, w.id).clears === 0);
+  const back = screenUrl('map', true);
+  const goldCount = golds(progress);
+  const canGentle = !loaded.gentle;
+  return (
+    <section className="ff-map" aria-labelledby="ff-map-h" style={back ? { ['--ff-back' as string]: `url(${back})` } : undefined}>
+      <header className="ff-top">
+        <div className="ff-top__title">
+          <h2 id="ff-map-h" className="ff-logo">Falcon <span>Flight</span></h2>
+          <p className="ff-next" role="status"><KeaFace size={26} /> {loaded.goesLeft === 0 ? 'That’s all your flights for today. Come back tomorrow!' : step}</p>
+          {loaded.goesLeft !== null && loaded.goesLeft > 0 && <p className="ff-goes">{loaded.goesLeft} {loaded.goesLeft === 1 ? 'flight' : 'flights'} left today</p>}
+        </div>
+        <div className="ff-top__buttons">
+          <span className="ff-wallet" aria-label={`${progress.stars} stars to spend, ${goldCount} of 12 gold medals`}>
+            <span><span className="ff-ico ff-ico--star" aria-hidden="true" />{progress.stars}</span>
+            <span><span className="ff-ico ff-ico--medal" aria-hidden="true" />{goldCount}/12</span>
+          </span>
+          <button type="button" className="ff-btn" data-key="h" onClick={onHangar}>Hangar</button>
+          <button type="button" className="ff-btn ff-btn--ghost" data-key="i" onClick={onHowTo}>How to play</button>
+          {voice?.available && (
+            <button type="button" className="ff-btn ff-btn--ghost" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)}>
+              {voice.on ? '🗣️ Voice on' : '🔈 Voice off'}
+            </button>
+          )}
+          <HubButtons />
+        </div>
+      </header>
+
+      {error && <p className="ff-error" role="alert">{error}</p>}
+
+      <div className="ff-sectors">
+        {SECTORS.map((name, si) => {
+          const waves = WAVES.filter((w) => w.sector === si + 1);
+          const cleared = waves.filter((w) => waveRecord(progress, w.id).clears > 0).length;
+          return (
+            <section key={name} className={`ff-sector ff-sector--${si + 1}`} aria-label={`${name}, ${cleared} of ${waves.length} waves cleared`}>
+              <header className="ff-sector__head">
+                <h3 className="ff-sector__name">{name}</h3>
+                <span className="ff-sector__count">{cleared}/{waves.length}</span>
+              </header>
+              <p className="ff-sector__line">{SECTOR_LINE[si + 1]}</p>
+              <div className="ff-sector__board">
+                <span className="ff-island" aria-hidden="true" />
+                <svg className="ff-sector__trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={PATH} className="ff-trace ff-trace--base" vectorEffect="non-scaling-stroke" />
+                </svg>
+                <ol className="ff-stops">
+                  {waves.map((w, i) => {
+                    const rec = waveRecord(progress, w.id);
+                    const isOpen = open(w.n);
+                    const isNext = next?.n === w.n;
+                    const isTomorrow = tomorrow?.n === w.n;
+                    const state = rec.clears > 0 ? 'done' : isOpen ? 'open' : isTomorrow ? 'tomorrow' : 'locked';
+                    const tapHere = isNext && never && w.n === 1;
+                    return (
+                      <li key={w.id} className="ff-stop" style={{ left: `${SPOTS[i].x}%`, top: `${SPOTS[i].y}%` }}>
+                        <button
+                          type="button"
+                          className="ff-stopbtn"
+                          data-state={state}
+                          data-next={isNext || undefined}
+                          data-key={[w.n <= 9 ? String(w.n) : '', isNext ? 'enter' : ''].filter(Boolean).join(' ') || undefined}
+                          disabled={!isOpen || busy}
+                          onClick={() => onPlay(w.n)}
+                          aria-label={`Wave ${w.n}, ${w.name}${w.boss ? ', boss' : ''}${isOpen ? '' : isTomorrow ? ', opens tomorrow' : ', locked'}${rec.medal ? `, ${MEDAL_WORD[rec.medal]} medal` : ''}`}
+                        >
+                          {w.n <= 9 && isOpen && <KeyBadge k={String(w.n)} />}
+                          <span className="ff-stopbtn__dot" aria-hidden="true">
+                            <span className="ff-stopbtn__n">{isOpen ? w.n : '🔒'}</span>
+                            {rec.medal && <span className={`ff-medal ff-medal--${rec.medal}`} />}
+                            {isNext && !never && <span className="ff-stopbtn__plane">✈️</span>}
+                          </span>
+                          <span className="ff-stopbtn__name">{w.name}</span>
+                          <span className="ff-stopbtn__line">
+                            {state === 'done' && <span className="ff-stopbtn__best">{Math.round(rec.best * 100)}% popped</span>}
+                            {state === 'open' && !tapHere && <span className="ff-stopbtn__go">{isNext ? 'Fly!' : 'Open'}</span>}
+                            {state === 'tomorrow' && <span className="ff-stopbtn__dim">Opens tomorrow</span>}
+                            {w.boss && state !== 'done' && <span className="ff-stopbtn__boss">Boss!</span>}
+                          </span>
+                          {tapHere && <span className="ff-tapplay"><PointingHand prefix="ff" /> Tap to fly</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <div className="ff-mapfoot">
+        <label className="ff-gentle">
+          <input type="checkbox" checked={gentle || loaded.gentle} disabled={!canGentle} onChange={(e) => onGentle(e.target.checked)} />
+          <span>
+            <strong>Gentle mode 🪶</strong>
+            <small>{canGentle ? 'Slower, softer red shots. Gold needs normal mode.' : 'Your teacher has gentle mode on for the class.'}</small>
+          </span>
+        </label>
+        <p className="ff-mapfoot__note">
+          {loaded.unlimited ? '♾️ Unlimited today: the next wave opens as soon as you clear one.' : double ? '2️⃣ Double Turns Day: two new waves and twice the flights today.' : 'One new wave opens each day. Replays are always free.'}
+        </p>
+      </div>
+    </section>
+  );
+}

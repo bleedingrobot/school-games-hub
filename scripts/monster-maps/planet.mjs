@@ -14,6 +14,7 @@ function comet(m, x, y) {
 
 export function craterLanding() {
   const m = new MapMaker('crater-landing', 'Crater Landing', 22, 16, 7, [], 'cave');
+  m.paintBiome = 'crater';
   m.border([[10, 0], [11, 0]], (x, y) => m.crystal(x, y));
   m.path(10, 0, 2, 13); m.path(3, 10, 16, 2); m.path(4, 6, 3, 4);
   m.hut(3, 3, 6, 6, 'Nurse Pip', 'Welcome to the healing pod! Space travel is tiring for monsters.', 'right');
@@ -38,6 +39,7 @@ export function craterLanding() {
 export function wobbleSwamp() {
   const wild = ['blorbit', 'blorbit', 'squishle', 'squishle', 'gloopop', 'gloopop', 'zappik', 'kitelash', 'puffpod', 'floatbit', 'eyebob', 'chompuff', 'zingle', 'wobbluxe'];
   const m = new MapMaker('wobble-swamp', 'Region 1: Wobble Swamp', 25, 20, 8, wild, 'green');
+  m.paintBiome = 'swamp';
   m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
   m.border([[21, 19], [3, 0]], (x, y) => m.bush(x, y));
   m.path(20, 12, 2, 7); m.path(9, 12, 13, 2); m.path(9, 6, 2, 8); m.path(3, 6, 8, 2); m.path(3, 2, 2, 5);
@@ -90,6 +92,7 @@ export function wobbleSwamp() {
 export function crystalCanyons() {
   const wild = ['zingle', 'zingle', 'glintsnail', 'glintsnail', 'quartzling', 'quartzling', 'blorbit', 'gloopop', 'fungeye', 'mossmop', 'floatbit', 'squonk', 'fizzlit', 'geodon'];
   const m = new MapMaker('crystal-canyons', 'Region 2: Crystal Canyons', 25, 20, 9, wild, 'cave');
+  m.paintBiome = 'canyon';
   m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
   m.border([[3, 19], [20, 0]], (x, y) => m.crystal(x, y));
   m.path(3, 12, 2, 7); m.path(3, 12, 12, 2); m.path(12, 6, 2, 8); m.path(12, 6, 10, 2); m.path(19, 2, 2, 5);
@@ -143,6 +146,7 @@ export function crystalCanyons() {
 export function floatingRocks() {
   const wild = ['floatbit', 'floatbit', 'squonk', 'squonk', 'tumblob', 'tumblob', 'zingle', 'quartzling', 'puffpod', 'fungeye', 'zappik', 'fizzlit', 'eyebob', 'orbitoad'];
   const m = new MapMaker('floating-rocks', 'Region 3: Floating Rocks', 25, 20, 10, wild, 'ash');
+  m.paintBiome = 'sky';
   m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
   m.border([[20, 19], [4, 0]], (x, y) => m.boulder(x, y, true));
   m.path(20, 12, 2, 7); m.path(10, 12, 12, 2); m.path(13, 6, 2, 8); m.path(4, 6, 11, 2); m.path(4, 2, 2, 5);
@@ -192,6 +196,7 @@ export function floatingRocks() {
 export function glowshroomForest() {
   const wild = ['puffpod', 'puffpod', 'fungeye', 'fungeye', 'mossmop', 'mossmop', 'floatbit', 'squonk', 'eyebob', 'shadoodle', 'glintsnail', 'kitelash', 'gloopop', 'sporacorn'];
   const m = new MapMaker('glowshroom-forest', 'Region 4: Glowshroom Forest', 25, 20, 11, wild, 'green');
+  m.paintBiome = 'glow';
   m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
   m.border([[4, 19], [19, 0]], (x, y) => m.bigTree(x, y));
   m.path(4, 12, 2, 7); m.path(4, 12, 10, 2); m.path(11, 6, 2, 8); m.path(11, 6, 10, 2); m.path(19, 2, 2, 5);
@@ -241,6 +246,7 @@ export function glowshroomForest() {
 export function plasmaFalls() {
   const wild = ['zappik', 'zappik', 'kitelash', 'kitelash', 'fizzlit', 'fizzlit', 'blorbit', 'squishle', 'zingle', 'quartzling', 'puffpod', 'mossmop', 'chompuff', 'plasmink'];
   const m = new MapMaker('plasma-falls', 'Region 5: Plasma Falls', 25, 20, 12, wild, 'beach');
+  m.paintBiome = 'plasma';
   m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
   m.border([[19, 19], [14, 0]], (x, y) => m.crystal(x, y));
   m.path(19, 12, 2, 7); m.path(6, 12, 15, 2); m.path(8, 6, 2, 8); m.path(8, 6, 8, 2); m.path(14, 1, 2, 6);
@@ -289,6 +295,7 @@ export function plasmaFalls() {
 export function darkSide() {
   const wild = ['eyebob', 'eyebob', 'chompuff', 'chompuff', 'shadoodle', 'shadoodle', 'tumblob', 'squonk', 'fungeye', 'puffpod', 'squishle', 'gloopop', 'fizzlit', 'nullowl'];
   const m = new MapMaker('dark-side', 'Region 6: The Dark Side', 25, 20, 13, wild, 'cave');
+  m.paintBiome = 'dark';
   m.object('far', 'far half', 0, 0, {}, { w: 25, h: 10 });
   m.border([[21, 19], [3, 0]], (x, y) => m.rock(x, y));
   m.path(20, 12, 2, 7); m.path(9, 12, 13, 2); m.path(9, 6, 2, 8); m.path(3, 6, 8, 2); m.path(3, 2, 2, 5);
@@ -342,6 +349,7 @@ export function darkSide() {
 export function jellyCaves() {
   const wild = ['blorbit', 'squishle', 'gloopop', 'wobbluxe', 'wobbluxe', 'plasmink', 'nullowl'];
   const m = new MapMaker('jelly-caves', 'Jelly Caves', 20, 14, 8, wild, 'green');
+  m.paintBiome = 'swamp';
   m.border([[0, 7]], (x, y) => m.bush(x, y));
   m.path(1, 7, 10, 2); m.path(9, 3, 2, 5); m.path(9, 9, 2, 3);
   m.water(12, 2, 5, 3); // a lake of jelly
@@ -358,6 +366,7 @@ export function jellyCaves() {
 export function mirrorMaze() {
   const wild = ['zingle', 'glintsnail', 'quartzling', 'geodon', 'geodon', 'orbitoad', 'sporacorn'];
   const m = new MapMaker('mirror-maze', 'Mirror Maze', 20, 14, 9, wild, 'cave');
+  m.paintBiome = 'canyon';
   m.border([[0, 7]], (x, y) => m.crystal(x, y));
   m.path(1, 7, 8, 2); m.path(7, 3, 2, 5); m.path(7, 9, 2, 3);
   m.rock(11, 3, 7, 7);
@@ -374,6 +383,7 @@ export function mirrorMaze() {
 export function moonCrater() {
   const wild = ['eyebob', 'chompuff', 'shadoodle', 'nullowl', 'nullowl', 'wobbluxe', 'plasmink'];
   const m = new MapMaker('moon-crater', 'Moon Crater', 20, 14, 13, wild, 'cave');
+  m.paintBiome = 'moon';
   m.border([[0, 7]], (x, y) => m.rock(x, y));
   m.path(1, 7, 10, 2); m.path(9, 3, 2, 5); m.path(9, 9, 2, 3);
   m.rock(12, 2, 5, 3);
@@ -390,6 +400,7 @@ export function moonCrater() {
 // ───────────────────────── The Star Keeper's hall (AW.5) ─────────────────────────
 export function keeperHall() {
   const m = new MapMaker('keeper-hall', 'The Star Keeper’s hall', 15, 13, 13, [], 'cave');
+  m.paintBiome = 'keeper';
   m.border([[7, 12]], (x, y) => m.rock(x, y));
   m.path(7, 2, 1, 10);
   m.giant('Star Keeper', 7, 2, 'starkeeper', X(21));

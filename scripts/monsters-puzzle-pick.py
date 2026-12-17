@@ -21,7 +21,7 @@ paint = importlib.util.module_from_spec(spec); spec.loader.exec_module(paint)
 SIZE = {
  'bank': (256, 768), 'door-arch': (800, 600), 'lock-door': (800, 600), 'tag': (256, 128), 'sign': (512, 256),
  'glowworm': (128, 256), 'drum': (128, 256), 'chest-lock': (320, 320), 'cave-roof': (512, 512),
- 'seed-pod': (128, 128), 'puzzle-sign': (128, 128), **{f'bit-{t}': (128, 128) for t in ('leaf', 'water', 'fire', 'ice', 'spark', 'stone')},
+ 'seed-pod': (128, 128), 'puzzle-sign': (128, 128), **{f'bit-{t}': (128, 128) for t in ('leaf', 'water', 'fire', 'ice', 'spark', 'stone', 'star')},
 }
 MAXKB = {'door-arch': 90, 'lock-door': 90, 'bank': 60}
 
@@ -49,7 +49,7 @@ def save_webp(im, dest, maxkb):
         if dest.stat().st_size <= maxkb * 1000: break
 
 def pick(raw, n):
-    kind = paint.ITEMS[n][0]
+    kind = paint.ITEMS[n][0] if n in paint.ITEMS else 'sprite'  # bit-star was painted outside paint.ITEMS
     w, h = SIZE.get(n, (256, 256))
     src = raw / f'{n}.png'
     if kind == 'tile':

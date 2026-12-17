@@ -3,6 +3,7 @@
  * still matches, a seed used once per pupil, a check marked once, a run finished once). The preview's trial backend keeps
  * this in the browser; the server function's tests use it in place of the database.
  */
+import type { CupRow } from './cup';
 import type { FactAnswer, FactStats } from '../maths/leitner';
 import { nzDate } from '../kit/dayArc';
 import { DASH_BOARD_SIZE } from './config';
@@ -25,6 +26,8 @@ export interface MemoryData {
   recorded: string[];
   /** Sky Dash season bests (everyone here is one class; the preview adds made-up classmates). */
   dashBests?: Record<string, number>;
+  /** Weekly Cup best times: week -> player -> level -> seconds. */
+  cup?: Record<string, Record<string, Record<string, number>>>;
 }
 
 export interface MemoryOptions {
@@ -116,6 +119,26 @@ export function memoryServices(options: MemoryOptions = {}): ToonFlapServices & 
       });
       return { rows: rows.slice(0, DASH_BOARD_SIZE), mine: rows.find((x) => x.me) ?? null };
     },
+    async cupSave(player, week, level, seconds) {
+      data.cup ??= {};
+      const mine = ((data.cup[week] ??= {})[player] ??= {});
+      mine[level] = Math.min(mine[level] ?? Infinity, seconds);
+      saved();
+    },
+    async cupBoard(player, week, levels) {
+      const all = Object.entries(data.cup?.[week] ?? {})
+        .filter(([, t]) => levels.every((l) => t[l] !== undefined))
+        .map(([who, t]) => ({ who, total: Math.round(levels.reduce((sum, l) => sum + t[l], 0) * 10) / 10 }))
+        .sort((a, b) => a.total - b.total);
+      const rows: CupRow[] = [];
+      let place = 0;
+      all.forEach((r, i) => {
+        if (i === 0 || r.total > all[i - 1].total) place = i + 1;
+        rows.push({ place, name: r.who === player ? 'You' : r.who, total: r.total, me: r.who === player });
+      });
+      return { rows: rows.slice(0, DASH_BOARD_SIZE), mine: rows.find((x) => x.me) ?? null, times: copy(data.cup?.[week]?.[player] ?? {}) };
+    },
+    cupAwards: async () => undefined,
     async savePicks(player, picks) {
       const had = data.players[player] ?? unplayed();
       data.players[player] = { ...had, picks: { ...picks } };

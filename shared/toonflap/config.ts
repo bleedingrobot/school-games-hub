@@ -62,6 +62,25 @@ export type Pace = keyof typeof WINGS;
 /** Bubble Reef's underwater flaps: gentler gravity and fall. */
 export const UNDERWATER = { gravity: 0.7, lift: 0.8, maxFall: 0.7 };
 
+/**
+ * World 2, Toon Studios (docs/plans/toonflap-expansions/PLAN.md). Springs bounce the bird up at this share of a flap's
+ * top speed; jelly walls shrink by up to BREATHE_AMP of their opening; windmill walls have two openings this share of a
+ * normal one, swinging up to SPIN_AMP units; updrafts push up this share of gravity; gate walls have a tiny gap (in bird
+ * heights) this far from the big one; a portal only goes where the next opening is at least this far up or down; Brick
+ * Town's smash walls give a bigger tailwind.
+ */
+export const SPRING_BOUNCE = 1.5;
+export const BREATHE_AMP = 0.32;
+export const SPIN_GAP = 0.85;
+export const SPIN_AMP = 1.7;
+export const UPDRAFT_SHARE = 0.8;
+export const KEY_TINY_GAP = 2.2;
+export const KEY_TINY_AWAY = 2.2;
+export const PORTAL_MIN_JUMP = 1.2;
+export const SMASH_TAILWIND_STEPS = 3 * 60;
+/** How close the bird's middle must come to a key's or portal's middle. */
+export const PICKUP_REACH = 0.6;
+
 /** Answer walls: 2 or 3 gaps spread up the sky, each this tall at least. */
 export const ANSWER_GAP_MIN = { 2: 2.6, 3: 2.2 } as const;
 
@@ -74,6 +93,9 @@ export const UNLOCK_RUNS = { easy: 15, hard: 10 } as const;
 export const SEASONAL_UNLOCK_RUNS = 5;
 /** Pupils' rule for Christmas Coast (26 Nov 2026): this many presents make one revive potion (at most one a flight). */
 export const PRESENTS_PER_POTION = 3;
+/** Boss flights (Expansion 2): right answer gaps that beat a boss, and boss wins that unlock its flyer. */
+export const BOSS_HITS = 3;
+export const BOSS_FLYER_WINS = 5;
 /** Levels up to this one count as easy for unlocking. */
 export const EASY_LEVELS = 5;
 /** Revive potions (rare, about one a week; the sim checks): earned for this many checks right in a row (the run of right answers carries on between levels, since no level has 5 checks) or a first gold on a level. */

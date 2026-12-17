@@ -5,7 +5,7 @@
  * Robin's Berry Basket (shared/robin/server.ts).
  *
  *   load    the pupil's progress (levels, medals, flyers, trails, potions), their flyer and trail, the class's switches and the NZ day (one new level opens a day);
- *   picks   saves the flyer and trail (only ones the pupil has unlocked);
+ *   picks   saves the flyer and trail (only ones the pupil has unlocked), and Flyer Workshop looks (colour, hat, sticker);
  *   start   makes the run's questions from the pupil's own focus (way A) with a fresh seed and keeps them: one per check,
  *           and a short confidence-builder fact per answer sign (with its gap labels; the right gap comes from the seed);
  *           the browser gets only what to show;
@@ -19,6 +19,8 @@
  *   dash-finish  replays the dash with the server's marks (a right check is a spare feather) and the potion if one was
  *           brought and held, saves the walls flown past, the season best for the class board, and points;
  *   board   the class's Sky Dash board this season: the top ten and your own place.
+ *   cup     the Weekly Cup (cup.ts): this week's 3 levels, the class board and your times; a closed week's Toon Cups are
+ *           given out here (once a week, for the whole school). A finished level flight on a Cup level counts by itself.
  *
  * Nothing that counts comes from the browser: not the time, the gaps flown through, the checks, or the potions held.
  */
@@ -35,12 +37,16 @@ import { turnsToday } from '../unlimited';
 import { BREAK_AFTER_RUNS, DASH_POINTS, DASHES_A_DAY, WINS_A_DAY, POINT_RUNS_A_DAY, POINTS, SIGN_SECONDS, STEPS_PER_SECOND } from './config';
 import { buildDashCourse, dashWalls, replayDash } from './dash';
 import { decodeFlaps, medalFor, presentsGot, replayRun, scoreRun, type Medal, type Score } from './engine';
-import { buildCourse, inSeason, isSeasonal, levelById, type Course } from './levels';
+import { buildCourse, inSeason, isBoss, isSeasonal, levelById, seasonWords, type Course } from './levels';
+import { lookAllowed, type Look } from './workshop';
+import { cupLevels, cupNow, cupOpen, weekBefore, type CupBoard } from './cup';
 import { gapLabels, gapsRight, rightGaps, slotPlan } from './maths';
 
 export interface Picks {
   flyer: string;
   trail: string | null;
+  /** Flyer Workshop: each unlocked flyer's colour, hat and sticker (missing: none dressed). */
+  looks?: Record<string, Look>;
 }
 
 export interface Saved {
@@ -162,6 +168,12 @@ export interface ToonFlapServices {
   dashFinish(player: string, seed: string, version: number, progress: Progress, result: FinishedDash): Promise<{ before: number } | false | 'busy'>;
   /** The class's Sky Dash board this season (pupils only). */
   board(player: string): Promise<DashBoard | 'busy'>;
+  /** Keeps a pupil's best time on a Weekly Cup level this week (week = its Monday). */
+  cupSave(player: string, week: string, level: string, seconds: number): Promise<void>;
+  /** The class's Weekly Cup board for a week, and this pupil's own times. */
+  cupBoard(player: string, week: string, levels: string[]): Promise<Pick<CupBoard, 'rows' | 'mine' | 'times'> | 'busy'>;
+  /** Gives a closed week's Toon Cups to each class's top 3 (safe to call again). A failure is only logged. */
+  cupAwards(week: string, levels: string[]): Promise<void>;
   /** Adds answers to the pupil's maths records (sent twice, counted once, by `once`). A failure is only logged. */
   recordAnswers(player: string, once: string, answers: FactAnswer[]): Promise<void>;
   /** Points inside the hub's daily cap (once per `once`). A failure is only logged. */
@@ -267,7 +279,9 @@ const isFlyer = (v: unknown): v is string => typeof v === 'string' && /^[a-z-]{2
 function keptPicks(saved: Saved, today: string): Picks {
   const flyer = flyersUnlocked(saved.progress, today).includes(saved.picks.flyer) ? saved.picks.flyer : 'fantail';
   const trail = saved.picks.trail !== null && trailsUnlocked(saved.progress).includes(saved.picks.trail) ? saved.picks.trail : null;
-  return { flyer, trail };
+  const flyers = flyersUnlocked(saved.progress, today);
+  const looks = Object.fromEntries(Object.entries(saved.picks.looks ?? {}).filter(([id, l]) => flyers.includes(id) && lookAllowed(saved.progress, l)));
+  return { flyer, trail, ...(Object.keys(looks).length ? { looks } : {}) };
 }
 
 export async function handleToonFlap(services: ToonFlapServices, player: string, body: Record<string, unknown>): Promise<Reply> {
@@ -289,11 +303,26 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     const flyer = body.flyer;
     const trail = body.trail === null ? null : body.trail;
     if (!isFlyer(flyer) || (trail !== null && !isFlyer(trail))) return bad();
-    if (!flyersUnlocked(saved.progress, nzDate(new Date(services.now()))).includes(flyer) || (trail !== null && !trailsUnlocked(saved.progress).includes(trail))) {
+    const unlocked = flyersUnlocked(saved.progress, nzDate(new Date(services.now())));
+    if (!unlocked.includes(flyer) || (trail !== null && !trailsUnlocked(saved.progress).includes(trail))) {
       return { status: 409, body: { error: 'That one isn’t unlocked yet.', code: 'locked' } };
     }
-    const ok = await services.savePicks(player, { flyer, trail });
-    return ok === 'busy' ? busy() : { status: 200, body: { picks: { flyer, trail } } };
+    // Workshop looks: missing keeps the saved ones; each must be for an unlocked flyer and made of unlocked things.
+    let looks = saved.picks.looks;
+    if (body.looks !== undefined) {
+      if (!body.looks || typeof body.looks !== 'object' || Array.isArray(body.looks)) return bad();
+      const sent = Object.entries(body.looks as Record<string, unknown>);
+      if (sent.length > 60) return bad();
+      for (const [id, look] of sent) {
+        if (!unlocked.includes(id) || !lookAllowed(saved.progress, look)) return { status: 409, body: { error: 'That one isn’t unlocked yet.', code: 'locked' } };
+      }
+      looks = Object.fromEntries(sent.filter(([, l]) => Object.keys(l as object).length > 0)) as Record<string, Look>;
+    }
+    const picks: Picks = { flyer, trail, ...(looks && Object.keys(looks).length ? { looks } : {}) };
+    const ok = await services.savePicks(player, picks);
+    if (ok === 'busy') return busy();
+    if (body.looks !== undefined) await services.progressChanged(player); // Workshop Wizard
+    return { status: 200, body: { picks } };
   }
 
   if (action === 'start') {
@@ -302,9 +331,12 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     const gentle = body.gentle === true;
     const [saved, today] = await Promise.all([services.load(player), services.runsToday(player, nzDate(new Date(services.now())))]);
     if (saved === 'busy' || today === 'busy') return busy();
-    if (isSeasonal(def) && !inSeason(def, nzDate(new Date(services.now())))) return { status: 409, body: { error: `${def.name} is a special level for December and January.`, code: 'locked' } };
+    if (isSeasonal(def) && !inSeason(def, nzDate(new Date(services.now())))) return { status: 409, body: { error: `${def.name} is a special level for ${seasonWords(def)}.`, code: 'locked' } };
     if (!levelOpen(saved.progress, def.n, nzDate(new Date(services.now())))) {
-      return { status: 409, body: { error: isSeasonal(def) ? 'Finish Toon Garden first, then this special level opens.' : 'That level isn’t open yet. One new level opens each day.', code: 'locked' } };
+      const why = isSeasonal(def) ? 'Finish Toon Garden first, then this special level opens.'
+        : isBoss(def) ? `Finish ${levelById(def.boss!.after)?.name ?? 'the level before'} first, then ${def.name} comes out to fight.`
+          : 'That level isn’t open yet. One new level opens each day.';
+      return { status: 409, body: { error: why, code: 'locked' } };
     }
     if (today.started >= BREAK_AFTER_RUNS) return { status: 429, body: { error: 'Time for a break? Your wings need a rest. Come back tomorrow!', code: 'break' } };
     if (!settings.unlimited && today.wins >= turnsToday(WINS_A_DAY, settings.double === true)) return { status: 429, body: { error: `That’s ${turnsToday(WINS_A_DAY, settings.double === true)} wins today. Great flying! Come back tomorrow.`, code: 'done-today' } };
@@ -363,6 +395,27 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     const time = typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, Math.min(MAX_ANSWER_MS, Math.round(ms))) : MAX_ANSWER_MS;
     await services.recordAnswers(player, `${seed}:${n}`, [{ key: marked.key, correct: right, ms: time, at: services.now(), ...(right ? {} : { given: value }) }]);
     return { status: 200, body: { correct: right, answer: marked.answer } };
+  }
+
+  // An answer gap flown through (World 2, 17 Dec 2026): says at once if it was the right one, so Brick Town's wall can burst
+  // and bosses can be hit. The first pick of each gap is kept; at the finish a gap only counts if the flight's own first
+  // pick matches what was asked here, so asking about one gap and flying another earns nothing.
+  if (action === 'gap') {
+    const { seed, sign, pick } = body;
+    if (!isSeed(seed) || !Number.isInteger(sign) || !Number.isInteger(pick)) return bad();
+    const run = await services.run(player, seed);
+    if (run === 'busy') return busy();
+    if (!run || run.level === 'dash') return { status: 404, body: { error: 'That run isn’t yours.', code: 'not-yours' } };
+    const def = levelById(run.level);
+    if (!def || !run.maths) return bad();
+    const course = buildCourse(def, run.gentle);
+    const i = sign as number;
+    if (i < 0 || i >= course.signs.length || (pick as number) < 0 || (pick as number) >= course.walls[course.signs[i].wall].gaps.length) return bad();
+    const right = rightGaps(course, seed)[i] === pick;
+    const slot = slotPlan(course).checks + i;
+    const claimed = await services.claim(player, seed, slot, right);
+    if (claimed === 'busy') return busy();
+    return { status: 200, body: { right: claimed ? right : run.marks[String(slot)] === true } };
   }
 
   if (action === 'dash') {
@@ -430,6 +483,17 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     return { status: 200, body: reply as unknown as Record<string, unknown> };
   }
 
+  if (action === 'cup') {
+    const { week, open } = cupNow(new Date(services.now()));
+    const levels = cupLevels(week);
+    const closed = open ? weekBefore(week) : week;
+    await services.cupAwards(closed, cupLevels(closed));
+    const board = await services.cupBoard(player, week, levels);
+    if (board === 'busy') return busy();
+    const reply: CupBoard = { week, levels, open, ...board };
+    return { status: 200, body: reply as unknown as Record<string, unknown> };
+  }
+
   if (action === 'board') {
     const board = await services.board(player);
     return board === 'busy' ? busy() : { status: 200, body: board as unknown as Record<string, unknown> };
@@ -456,14 +520,19 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     const plan = slotPlan(course);
     const right = rightGaps(course, seed);
     const checks = course.perches.slice(0, replay.state.perches).map((_, slot) => run.marks[String(slot)] === true);
-    const gapsOk = run.maths ? gapsRight(replay.state.picks, right) : 0;
+    // A gap asked about while flying ('gap') counts only if that first answer was right too.
+    const gapsOk = run.maths ? gapsRight(replay.state.picks.map((p, i) => (run.marks[String(plan.checks + i)] === false ? null : p)), right) : 0;
     const potion = body.potion === true && saved.progress.potions > 0 && replay.state.bumps > 0;
-    const score = scoreRun(replay.state, { checksRight: checks.filter(Boolean).length, gapsRight: gapsOk, potion });
+    const score = scoreRun(replay.state, { checksRight: checks.filter(Boolean).length, gapsRight: gapsOk, potion, tailwindSteps: course.tailwind });
     const medal = medalFor(course, score.seconds, run.maths, run.gentle);
     const gifts = presentsGot(replay.state);
     const added = addRun(saved.progress, {
       level: def.id, maths: run.maths, seconds: score.seconds, medal, bumps: replay.state.bumps, checks, rightGaps: gapsOk, potionUsed: score.potion,
       ...(course.presents.length ? { presents: gifts, presentsOf: course.presents.length } : {}),
+      ...(replay.state.bounces ? { bounces: replay.state.bounces } : {}),
+      ...(replay.state.ported?.some(Boolean) ? { portals: replay.state.ported.filter(Boolean).length } : {}),
+      // A boss is hit by each right answer gap (with maths off, by each answer wall flown through).
+      ...(isBoss(def) ? { hits: run.maths ? gapsOk : replay.state.picks.filter((x) => x !== null).length } : {}),
     }, nzDate(new Date(services.now())));
     const today = await services.runsToday(player, nzDate(new Date(services.now())));
     const done = await services.finish(player, seed, saved.version, added.progress, {
@@ -471,6 +540,9 @@ export async function handleToonFlap(services: ToonFlapServices, player: string,
     });
     if (done === 'busy') return busy();
     if (!done) return { status: 409, body: { error: 'That run is already saved.', code: 'ended' } };
+    // The Weekly Cup: a flight (not Gentle wings) on one of this week's levels counts while it is open.
+    const cup = cupNow(new Date(services.now()));
+    if (cup.open && !run.gentle && cupOpen(added.progress) && cupLevels(cup.week).includes(def.id)) await services.cupSave(player, cup.week, def.id, score.seconds);
     // The answer gaps count as maths answers too (picked while flying, so counted as steady, not quick).
     if (run.maths) {
       const gapAnswers: FactAnswer[] = [];
