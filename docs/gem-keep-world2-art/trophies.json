@@ -4,7 +4,7 @@
   "style": "epic",
   "seed_by": "name",
   "styles": {
-    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, a clean picture made only of shapes and colour. "
+    "epic": "Epic fantasy treasure illustration of a single object, luminous painterly art, a radiant sunburst of light rays behind the object, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background filling the whole square edge to edge, bold clear silhouette, a clean picture made only of shapes and colour. "
   },
   "inbox": "~/dragon-art-inbox/gem-keep-world2-trophies",
   "picks": "docs/gem-keep-world2-art/trophy-picks.json",
@@ -12,7 +12,7 @@
   "pictures": [
     {
       "name": "deep-crown-bronze",
-      "prompt": "A royal crown made of dark cave crystal and warm reddish-brown bronze metal, hammered marks, a soft amber glow, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
+      "prompt": "Close-up of a royal crown made of dark cave crystal and warm reddish-brown bronze metal, hammered marks, a soft amber glow, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -25,7 +25,7 @@
     },
     {
       "name": "heart-gem-bronze",
-      "prompt": "A big glowing heart-shaped red gem held in a trophy stand of warm reddish-brown bronze metal, hammered marks, a soft amber glow, a tiny black mask hanging off one side. Large and centred, filling the square.",
+      "prompt": "Close-up of a big glowing heart-shaped red gem held in a trophy stand of warm reddish-brown bronze metal, hammered marks, a soft amber glow. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -38,7 +38,7 @@
     },
     {
       "name": "prism-collection-bronze",
-      "prompt": "A trophy case of warm reddish-brown bronze metal, hammered marks, a soft amber glow holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
+      "prompt": "Close-up of a trophy case of warm reddish-brown bronze metal, hammered marks, a soft amber glow holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -51,7 +51,7 @@
     },
     {
       "name": "endless-keeper-bronze",
-      "prompt": "A trophy cup of warm reddish-brown bronze metal, hammered marks, a soft amber glow with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square.",
+      "prompt": "Close-up of a trophy cup of warm reddish-brown bronze metal, hammered marks, a soft amber glow with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square. The dark background runs right off all four edges.",
       "size": [
         1024,
         1024
@@ -64,7 +64,7 @@
     },
     {
       "name": "deep-crown-silver",
-      "prompt": "A royal crown made of dark cave crystal and bright polished silver metal, cool blue shine, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
+      "prompt": "Close-up of a royal crown made of dark cave crystal and bright polished silver metal, cool blue shine, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -77,7 +77,7 @@
     },
     {
       "name": "heart-gem-silver",
-      "prompt": "A big glowing heart-shaped red gem held in a trophy stand of bright polished silver metal, cool blue shine, a tiny black mask hanging off one side. Large and centred, filling the square.",
+      "prompt": "Close-up of a big glowing heart-shaped red gem held in a trophy stand of bright polished silver metal, cool blue shine. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -90,7 +90,7 @@
     },
     {
       "name": "prism-collection-silver",
-      "prompt": "A trophy case of bright polished silver metal, cool blue shine holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
+      "prompt": "Close-up of a trophy case of bright polished silver metal, cool blue shine holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -103,7 +103,7 @@
     },
     {
       "name": "endless-keeper-silver",
-      "prompt": "A trophy cup of bright polished silver metal, cool blue shine with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square.",
+      "prompt": "Close-up of a trophy cup of bright polished silver metal, cool blue shine with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -116,7 +116,7 @@
     },
     {
       "name": "deep-crown-gold",
-      "prompt": "A royal crown made of dark cave crystal and shining gold metal, brilliant sparkles and a radiant glow, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
+      "prompt": "Close-up of a royal crown made of dark cave crystal and shining gold metal, brilliant sparkles and a radiant glow, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -129,7 +129,7 @@
     },
     {
       "name": "heart-gem-gold",
-      "prompt": "A big glowing heart-shaped red gem held in a trophy stand of shining gold metal, brilliant sparkles and a radiant glow, a tiny black mask hanging off one side. Large and centred, filling the square.",
+      "prompt": "Close-up of a big glowing heart-shaped red gem held in a trophy stand of shining gold metal, brilliant sparkles and a radiant glow. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -142,7 +142,7 @@
     },
     {
       "name": "prism-collection-gold",
-      "prompt": "A trophy case of shining gold metal, brilliant sparkles and a radiant glow holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
+      "prompt": "Close-up of a trophy case of shining gold metal, brilliant sparkles and a radiant glow holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
       "size": [
         1024,
         1024
@@ -155,7 +155,7 @@
     },
     {
       "name": "endless-keeper-gold",
-      "prompt": "A trophy cup of shining gold metal, brilliant sparkles and a radiant glow with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square.",
+      "prompt": "Close-up of a trophy cup of shining gold metal, brilliant sparkles and a radiant glow with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square.",
       "size": [
         1024,
         1024
