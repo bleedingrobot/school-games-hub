@@ -72,6 +72,66 @@
   "text": "Duskmesa. Desert dunes at dusk. Mummies and scarabs. The boss is the Buried King."
  },
  {
+  "slug": "mossvale-a-green-mossy-forest-slimes-toads-and-spiders-the-boss-is-the-moss-giant",
+  "text": "Mossvale. A green mossy forest. Slimes, toads and spiders. The boss is the Moss Giant."
+ },
+ {
+  "slug": "amberwood-an-autumn-wood-wolves-ghouls-and-bats-the-boss-is-the-pumpkin-ogre",
+  "text": "Amberwood. An autumn wood. Wolves, ghouls and bats. The boss is the Pumpkin Ogre."
+ },
+ {
+  "slug": "crystal-peaks-purple-snow-and-crystals-golems-and-gargoyles-the-boss-is-the-crystal-colossus",
+  "text": "Crystal Peaks. Purple snow and crystals. Golems and gargoyles. The boss is the Crystal Colossus."
+ },
+ {
+  "slug": "glowshroom-glade-glowing-mushrooms-at-night-spiders-and-wisps-the-boss-is-the-glow-queen",
+  "text": "Glowshroom Glade. Glowing mushrooms at night. Spiders and wisps. The boss is the Glow Queen."
+ },
+ {
+  "slug": "redrock-canyon-red-cliffs-wolves-scarabs-and-sappers-the-boss-is-the-rock-jotun",
+  "text": "Redrock Canyon. Red cliffs. Wolves, scarabs and sappers. The boss is the Rock Jotun."
+ },
+ {
+  "slug": "icefang-glacier-a-blizzard-on-the-ice-snow-wolves-and-slimes-the-boss-is-the-ice-spider-queen",
+  "text": "Icefang Glacier. A blizzard on the ice. Snow wolves and slimes. The boss is the Ice Spider Queen."
+ },
+ {
+  "slug": "obsidian-rift-purple-lava-and-black-glass-gargoyles-and-wraiths-the-boss-is-the-shadow-colossus",
+  "text": "Obsidian Rift. Purple lava and black glass. Gargoyles and wraiths. The boss is the Shadow Colossus."
+ },
+ {
+  "slug": "bramble-downs-sunny-green-hills-toads-wolves-and-ghouls-the-boss-is-the-bramble-ogre",
+  "text": "Bramble Downs. Sunny green hills. Toads, wolves and ghouls. The boss is the Bramble Ogre."
+ },
+ {
+  "slug": "ghostlight-moor-a-misty-moor-wraiths-and-necromancers-the-boss-is-the-phantom-giant",
+  "text": "Ghostlight Moor. A misty moor. Wraiths and necromancers. The boss is the Phantom Giant."
+ },
+ {
+  "slug": "golden-savanna-tall-golden-grass-wolves-and-mummies-the-boss-is-the-sun-king",
+  "text": "Golden Savanna. Tall golden grass. Wolves and mummies. The boss is the Sun King."
+ },
+ {
+  "slug": "blossom-vale-pink-blossom-trees-slimes-toads-and-spiders-the-boss-is-the-petal-queen",
+  "text": "Blossom Vale. Pink blossom trees. Slimes, toads and spiders. The boss is the Petal Queen."
+ },
+ {
+  "slug": "stormcrag-thunder-and-rain-on-the-crags-gargoyles-and-golems-the-boss-is-the-storm-jotun",
+  "text": "Stormcrag. Thunder and rain on the crags. Gargoyles and golems. The boss is the Storm Jotun."
+ },
+ {
+  "slug": "gloopmire-a-bubbling-green-bog-lots-of-slimes-the-boss-is-the-gloop-ogre",
+  "text": "Gloopmire. A bubbling green bog. Lots of slimes. The boss is the Gloop Ogre."
+ },
+ {
+  "slug": "starfall-plain-shooting-stars-at-night-wisps-wraiths-and-golems-the-boss-is-the-star-golem",
+  "text": "Starfall Plain. Shooting stars at night. Wisps, wraiths and golems. The boss is the Star Golem."
+ },
+ {
+  "slug": "embercrown-the-last-land-a-volcano-crown-everything-comes-the-boss-is-the-ember-king",
+  "text": "Embercrown. The last land: a volcano crown. Everything comes. The boss is the Ember King."
+ },
+ {
   "slug": "monsters-walk-along-the-road-to-the-beacon-each-one-that-gets-there-puts-out-a-flame-you-have-20-flames",
   "text": "Monsters walk along the road to the beacon. Each one that gets there puts out a flame. You have 20 flames."
  },
@@ -124,6 +184,66 @@
   "text": "Beat the Buried King in Duskmesa to open the next land."
  },
  {
+  "slug": "beat-the-moss-giant-in-mossvale-to-open-the-next-land",
+  "text": "Beat the Moss Giant in Mossvale to open the next land."
+ },
+ {
+  "slug": "beat-the-pumpkin-ogre-in-amberwood-to-open-the-next-land",
+  "text": "Beat the Pumpkin Ogre in Amberwood to open the next land."
+ },
+ {
+  "slug": "beat-the-crystal-colossus-in-crystal-peaks-to-open-the-next-land",
+  "text": "Beat the Crystal Colossus in Crystal Peaks to open the next land."
+ },
+ {
+  "slug": "beat-the-glow-queen-in-glowshroom-glade-to-open-the-next-land",
+  "text": "Beat the Glow Queen in Glowshroom Glade to open the next land."
+ },
+ {
+  "slug": "beat-the-rock-jotun-in-redrock-canyon-to-open-the-next-land",
+  "text": "Beat the Rock Jotun in Redrock Canyon to open the next land."
+ },
+ {
+  "slug": "beat-the-ice-spider-queen-in-icefang-glacier-to-open-the-next-land",
+  "text": "Beat the Ice Spider Queen in Icefang Glacier to open the next land."
+ },
+ {
+  "slug": "beat-the-shadow-colossus-in-obsidian-rift-to-open-the-next-land",
+  "text": "Beat the Shadow Colossus in Obsidian Rift to open the next land."
+ },
+ {
+  "slug": "beat-the-bramble-ogre-in-bramble-downs-to-open-the-next-land",
+  "text": "Beat the Bramble Ogre in Bramble Downs to open the next land."
+ },
+ {
+  "slug": "beat-the-phantom-giant-in-ghostlight-moor-to-open-the-next-land",
+  "text": "Beat the Phantom Giant in Ghostlight Moor to open the next land."
+ },
+ {
+  "slug": "beat-the-sun-king-in-golden-savanna-to-open-the-next-land",
+  "text": "Beat the Sun King in Golden Savanna to open the next land."
+ },
+ {
+  "slug": "beat-the-petal-queen-in-blossom-vale-to-open-the-next-land",
+  "text": "Beat the Petal Queen in Blossom Vale to open the next land."
+ },
+ {
+  "slug": "beat-the-storm-jotun-in-stormcrag-to-open-the-next-land",
+  "text": "Beat the Storm Jotun in Stormcrag to open the next land."
+ },
+ {
+  "slug": "beat-the-gloop-ogre-in-gloopmire-to-open-the-next-land",
+  "text": "Beat the Gloop Ogre in Gloopmire to open the next land."
+ },
+ {
+  "slug": "beat-the-star-golem-in-starfall-plain-to-open-the-next-land",
+  "text": "Beat the Star Golem in Starfall Plain to open the next land."
+ },
+ {
+  "slug": "beat-the-ember-king-in-embercrown-to-open-the-next-land",
+  "text": "Beat the Ember King in Embercrown to open the next land."
+ },
+ {
   "slug": "every-land-is-won-try-to-win-ashen-pass-without-losing-a-single-flame",
   "text": "Every land is won! Try to win Ashen Pass without losing a single flame."
  },
@@ -142,6 +262,66 @@
  {
   "slug": "every-land-is-won-try-to-win-duskmesa-without-losing-a-single-flame",
   "text": "Every land is won! Try to win Duskmesa without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-mossvale-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Mossvale without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-amberwood-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Amberwood without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-crystal-peaks-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Crystal Peaks without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-glowshroom-glade-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Glowshroom Glade without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-redrock-canyon-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Redrock Canyon without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-icefang-glacier-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Icefang Glacier without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-obsidian-rift-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Obsidian Rift without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-bramble-downs-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Bramble Downs without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-ghostlight-moor-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Ghostlight Moor without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-golden-savanna-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Golden Savanna without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-blossom-vale-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Blossom Vale without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-stormcrag-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Stormcrag without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-gloopmire-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Gloopmire without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-starfall-plain-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Starfall Plain without losing a single flame."
+ },
+ {
+  "slug": "every-land-is-won-try-to-win-embercrown-without-losing-a-single-flame",
+  "text": "Every land is won! Try to win Embercrown without losing a single flame."
  },
  {
   "slug": "you-have-guarded-every-beacon-perfectly-play-any-land-for-fun-and-points",
