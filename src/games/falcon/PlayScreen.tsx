@@ -194,8 +194,12 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     clearTimeout(bubbleTimer.current);
     if (ms) bubbleTimer.current = setTimeout(() => setBubble(null), ms);
   };
+  // Tips shown this flight: the seen list from the parent updates a render later, so without this a tip checked every frame
+  // (the bomb tip) came straight back after Got it / X (James, 17 Dec 2026).
+  const tipsShown = useRef(new Set<string>());
   const showTip = (kind: string, text: string) => {
-    if (seen?.(kind)) return;
+    if (tipsShown.current.has(kind) || seen?.(kind)) return;
+    tipsShown.current.add(kind);
     markSeen?.([kind]);
     talkRef.current(text);
     setTip(text);
