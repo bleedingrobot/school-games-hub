@@ -11,7 +11,7 @@
 import { BOSSES, BURROW, CRANE, ENEMIES, FIELD_H, FIELD_W, FIXER, HAZARDS, type EnemyKind } from '../../../shared/falcon/config';
 import { beamX, bossBox, bossParts, craneBall, laserBeam, planeSafe, surfaceMode, wingPositions, type FlightState } from '../../../shared/falcon/engine';
 import type { Course, Sector } from '../../../shared/falcon/waves';
-import { groundPicture, groundUrl, picture } from './art';
+import { groundPicture, groundUrl } from './art';
 import type { Fx, ToScreen } from './effects';
 import { star } from './effects';
 import {
