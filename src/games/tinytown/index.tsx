@@ -41,7 +41,7 @@ export const tinytown: GameDefinition = {
   Play: TinyTownPlay,
   ranked: false,
   noBots: true,
-  group: 'easy-maths',
+  group: 'complex-maths',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {

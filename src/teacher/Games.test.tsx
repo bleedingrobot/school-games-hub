@@ -251,7 +251,9 @@ describe('the Games table', () => {
     expect(screen.getByText(/On for Room 12:/)).toBeInTheDocument();
     const foundational = GAMES.filter((g) => g.group === 'foundational');
     const foundationalOn = foundational.filter((g) => ['weka', 'tui'].includes(g.id)).length;
-    expect(within(t).getByText(`${foundationalOn} of ${foundational.length} on`)).toBeInTheDocument();
+    // Scoped to its own section head: another section can have the same count.
+    const foundationalHead = within(t).getByRole('columnheader', { name: /^Foundational skills/ });
+    expect(within(foundationalHead).getByText(`${foundationalOn} of ${foundational.length} on`)).toBeInTheDocument();
     expect(within(t).getByText(`0 of ${GAMES.filter((g) => g.group === 'no-maths').length} on`)).toBeInTheDocument();
     }
     {

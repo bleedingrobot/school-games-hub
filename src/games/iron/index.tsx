@@ -44,7 +44,7 @@ export const ironThunder: GameDefinition = {
   Play: IronPlay,
   ranked: false,
   noBots: true,
-  group: 'complex-maths',
+  group: 'easy-maths',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useIronClassSwitch, save: saveIronEnabled, about: IRON_ABOUT },
