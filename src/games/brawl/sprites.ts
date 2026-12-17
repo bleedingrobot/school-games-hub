@@ -1,0 +1,533 @@
+// Adapted from neon-fist (https://github.com/developerrutu/neon-fist), MIT licence © 2026 Rutu (developerrutu). See NEON-FIST-LICENSE.txt.
+/**
+ * Bolt Brawlers' drawn stand-in robots (docs/BRAWL-PLAN.md section 6): chunky cartoon toy robots with a boxy body, round head,
+ * visor, big gloves and an antenna. The pupil's robot wears its paint colour and head top; each rival has its own colour, trim
+ * and shape from rivals.ts. A knocked-out robot is powered down (dim visor, crossed eyes, a drooping antenna), never hurt-looking.
+ * Poses follow the engine's animation names and frames (moves.ts ANIM): `drawRobot` reads `anim`, `animFrame`, `move`,
+ * `moveFrame` and the state of a fighter. Drawing only: nothing here touches the fight's rules or uses its random numbers.
+ * Local space: the feet's middle is (0, 0), x grows toward the opponent, y grows down (so up is negative), the robot is about
+ * 150 units tall (the engine's hurtboxes).
+ */
+import type { AnimName, MoveKey } from '../../../shared/brawl/moves';
+import { ORANGE, PAINTS } from '../../../shared/brawl/garage';
+import type { RivalLook } from '../../../shared/brawl/rivals';
+import { rivalByN } from '../../../shared/brawl/rivals';
+
+export interface RobotLook extends RivalLook {
+  /** The pupil's head top id (antenna, mohawk, cap, crown, horns, propeller) or null. */
+  top?: string | null;
+  /** Visor eye colour. */
+  eyes?: string;
+}
+
+export interface RobotDraw {
+  x: number;
+  y: number;
+  face: 1 | -1;
+  anim: AnimName;
+  animFrame: number;
+  move: MoveKey | null;
+  moveFrame: number;
+  /** White hit flash steps left. */
+  flash: number;
+  /** Can't be hit (a Super's rush): shown glowing. */
+  invuln?: boolean;
+  /** Seconds, for idle bobbing, propellers and the aura. */
+  time: number;
+  look: RobotLook;
+  /** Powered down for good (the match is over and this robot lost). */
+  down?: boolean;
+  /** Scales the whole robot on top of look.size. */
+  scale?: number;
+}
+
+/** "#rrggbb" (or rgb(...)) mixed toward white (k > 0) or black (k < 0). */
+export function shade(color: string, k: number): string {
+  const ch = color.startsWith('#')
+    ? [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
+    : (color.match(/\d+/g) ?? ['0', '0', '0']).slice(0, 3).map(Number);
+  const out = ch.map((v) => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)));
+  return `rgb(${out[0]},${out[1]},${out[2]})`;
+}
+
+type Pt = readonly [number, number];
+interface Pose {
+  /** Sideways lean of the upper body (forward is +). */
+  lean: number;
+  /** 0 standing up to 1 crouching. */
+  crouch: number;
+  /** The whole robot rotates this many radians about its feet (negative falls backwards). */
+  rot: number;
+  /** Gloves (front = nearest the opponent), absolute local points. */
+  gf: Pt;
+  gb: Pt;
+  /** Feet, absolute local points. */
+  ff: Pt;
+  bf: Pt;
+  /** Eyes: 'open' | 'squint' | 'happy' | 'x'. */
+  eyes: 'open' | 'squint' | 'happy' | 'x';
+  /** Extra stretch up (a Rocket Uppercut). */
+  rise?: number;
+  /** A spinning move turns the body this much (radians). */
+  spin?: number;
+  /** Aura glow 0..1 (the Super). */
+  glow?: number;
+}
+
+const GUARD_F: Pt = [38, -104];
+const GUARD_B: Pt = [22, -96];
+const STAND_FF: Pt = [16, 0];
+const STAND_BF: Pt = [-16, 0];
+
+/** The pose of a fighter this frame. */
+export function poseFor(d: Pick<RobotDraw, 'anim' | 'animFrame' | 'move' | 'moveFrame' | 'time'>): Pose {
+  const f = d.animFrame;
+  const base: Pose = { lean: 0, crouch: 0, rot: 0, gf: GUARD_F, gb: GUARD_B, ff: STAND_FF, bf: STAND_BF, eyes: 'open' };
+  const pick = (list: Array<Partial<Pose>>): Pose => ({ ...base, ...(list[f] ?? {}) } as Pose);
+  const bob = [0, -2, -4, -2][f % 4] ?? 0;
+  switch (d.anim) {
+    case 'idle':
+      return { ...base, gf: [GUARD_F[0], GUARD_F[1] + bob], gb: [GUARD_B[0], GUARD_B[1] + bob * 0.6] };
+    case 'walk':
+    case 'back': {
+      const s = d.anim === 'walk' ? 1 : -1;
+      const sw = [0, 1, 0, -1][f % 4];
+      return { ...base, lean: s * 3, ff: [16 + sw * 16, -Math.max(0, sw) * 10], bf: [-16 - sw * 16, -Math.max(0, -sw) * 10], gf: [GUARD_F[0] - sw * 3, GUARD_F[1] + Math.abs(sw) * -3], gb: [GUARD_B[0] + sw * 3, GUARD_B[1]] };
+    }
+    case 'crouch':
+      return { ...base, crouch: 1, gf: [40, -64], gb: [22, -58], ff: [24, 0], bf: [-24, 0] };
+    case 'jump':
+      return { ...base, ff: [18, -24], bf: [-12, -34], gf: [38, -122], gb: [20, -114] };
+    case 'fall':
+      return { ...base, ff: [14, -14], bf: [-14, -22], gf: [36, -112], gb: [20, -106] };
+    case 'block':
+      return { ...base, lean: -3, gf: [32, -122], gb: [24, -112], ff: [14, 0], bf: [-20, 0] };
+    case 'crouchBlock':
+      return { ...base, crouch: 1, lean: -2, gf: [32, -80], gb: [24, -70], ff: [24, 0], bf: [-24, 0] };
+    case 'hit':
+      return { ...base, lean: -9, rot: f === 0 ? -0.1 : -0.18, gf: [18, -88], gb: [8, -78], eyes: 'squint', ff: [18, 0], bf: [-22, 0] };
+    case 'ko':
+      return { ...base, rot: [-0.55, -1.15, -1.5][f] ?? -1.5, lean: -4, eyes: 'x', gf: [26, -86], gb: [10, -76], ff: [20, -6], bf: [-14, 0] };
+    case 'win':
+      return { ...base, eyes: 'happy', gf: [30, -158 - (f === 0 ? 0 : 10)], gb: [-4, -160 + (f === 0 ? 0 : 10)], ff: [16, f === 0 ? 0 : -6], bf: [-16, f === 0 ? 0 : -6] };
+    case 'punch':
+      return pick([
+        { lean: -5, gf: [8, -100], gb: [34, -102], ff: [22, 0], bf: [-22, 0] },
+        { lean: 12, gf: [86, -98], gb: [10, -96], ff: [30, 0], bf: [-20, 0] },
+        { lean: 4, gf: [50, -100], gb: [24, -98], ff: [22, 0], bf: [-18, 0] },
+      ]);
+    case 'kick':
+      return pick([
+        { lean: -6, ff: [8, -34], gf: [30, -112], gb: [14, -108] },
+        { lean: -10, ff: [84, -78], bf: [-18, 0], gf: [20, -122], gb: [4, -112] },
+        { lean: -2, ff: [36, -30], gf: [30, -110], gb: [16, -104] },
+      ]);
+    case 'crouchKick':
+      return pick([
+        { crouch: 1, ff: [10, -10], gf: [34, -66], gb: [18, -58] },
+        { crouch: 1, lean: -6, ff: [86, -14], bf: [-22, 0], gf: [30, -70], gb: [14, -60] },
+        { crouch: 1, ff: [40, -6], gf: [34, -66], gb: [18, -58] },
+      ]);
+    case 'jumpKick':
+      return { ...base, lean: -8, ff: [70, -58], bf: [-14, -36], gf: [24, -128], gb: [6, -120] };
+    case 'fireball':
+      return pick([
+        { lean: -8, gf: [4, -104], gb: [-2, -96], ff: [20, 0], bf: [-24, 0] },
+        { lean: 12, gf: [74, -108], gb: [62, -100], ff: [28, 0], bf: [-22, 0] },
+        { lean: 6, gf: [58, -106], gb: [46, -98], ff: [24, 0], bf: [-20, 0] },
+      ]);
+    case 'uppercut':
+      return pick([
+        { crouch: 0.7, lean: 4, gf: [40, -52], gb: [18, -70], ff: [24, 0], bf: [-24, 0] },
+        { lean: 8, rise: 18, gf: [44, -176], gb: [14, -118], ff: [16, -22], bf: [-14, -30] },
+        { lean: 4, rise: 8, gf: [38, -158], gb: [16, -110], ff: [16, -12], bf: [-14, -18] },
+      ]);
+    case 'spinKick': {
+      const turn = (d.moveFrame || 0) * 0.55;
+      return { ...base, spin: turn, lean: 0, gf: [30, -110], gb: [-30, -110], ff: [78, -76], bf: [-78, -76], eyes: 'squint' };
+    }
+    case 'super':
+      return pick([
+        { crouch: 0.5, lean: -8, gf: [0, -80], gb: [-6, -74], glow: 1, eyes: 'squint', ff: [24, 0], bf: [-24, 0] },
+        { lean: 24, rot: 0.34, gf: [96, -100], gb: [70, -104], ff: [-10, -14], bf: [-34, -6], glow: 1 },
+        { lean: 6, gf: [52, -102], gb: [28, -98], glow: 0.5 },
+      ]);
+    default:
+      return base;
+  }
+}
+
+/** A thick rounded line with an outline: arms, legs, antennas. */
+function limb(ctx: CanvasRenderingContext2D, a: Pt, b: Pt, w: number, fill: string, edge: string): void {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = w + 4;
+  ctx.beginPath();
+  ctx.moveTo(a[0], a[1]);
+  ctx.lineTo(b[0], b[1]);
+  ctx.stroke();
+  ctx.strokeStyle = fill;
+  ctx.lineWidth = w;
+  ctx.stroke();
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** A big boxing glove: a round fist with a cuff and a highlight. */
+function glove(ctx: CanvasRenderingContext2D, at: Pt, shoulder: Pt, fill: string, edge: string, cuff: string, r = 15): void {
+  limb(ctx, shoulder, at, 8, '#aeb7c2', '#566573');
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(at[0], at[1], r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = cuff;
+  ctx.beginPath();
+  ctx.arc(at[0] - r * 0.55, at[1], r * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(at[0] + r * 0.2, at[1] - r * 0.45, r * 0.38, r * 0.2, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function foot(ctx: CanvasRenderingContext2D, hip: Pt, at: Pt, fill: string, edge: string, trim: string): void {
+  limb(ctx, hip, at, 11, '#aeb7c2', '#566573');
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 3;
+  roundRect(ctx, at[0] - 9, at[1] - 9, 30, 15, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = trim;
+  roundRect(ctx, at[0] - 9, at[1] - 1, 30, 6, 3);
+  ctx.fill();
+}
+
+function top(ctx: CanvasRenderingContext2D, id: string | null | undefined, time: number, edge: string): void {
+  // The head's top is at (0, -24) in head space.
+  const line = (w: number) => {
+    ctx.lineWidth = w;
+    ctx.strokeStyle = edge;
+  };
+  switch (id) {
+    case 'mohawk':
+      ctx.fillStyle = '#ff3fa4';
+      line(2);
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 7 - 5, -22);
+        ctx.lineTo(i * 7, -42 + Math.abs(i) * 4);
+        ctx.lineTo(i * 7 + 5, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      break;
+    case 'cap':
+      ctx.fillStyle = '#e0372d';
+      line(2.5);
+      ctx.beginPath();
+      ctx.arc(0, -14, 22, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      roundRect(ctx, 6, -18, 28, 7, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(0, -30, 3, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case 'crown':
+      ctx.fillStyle = '#ffd23a';
+      line(2.5);
+      ctx.beginPath();
+      ctx.moveTo(-18, -20);
+      ctx.lineTo(-20, -42);
+      ctx.lineTo(-9, -32);
+      ctx.lineTo(0, -46);
+      ctx.lineTo(9, -32);
+      ctx.lineTo(20, -42);
+      ctx.lineTo(18, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ff3fa4';
+      ctx.beginPath();
+      ctx.arc(0, -29, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case 'horns':
+      ctx.fillStyle = '#f4ecd8';
+      line(2.5);
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * 12, -20);
+        ctx.quadraticCurveTo(s * 30, -26, s * 24, -46);
+        ctx.quadraticCurveTo(s * 18, -30, s * 6, -24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      break;
+    case 'propeller': {
+      limb(ctx, [0, -22], [0, -34], 4, '#aeb7c2', '#566573');
+      const w = Math.cos(time * 28) * 22;
+      ctx.fillStyle = '#7be0ff';
+      line(2);
+      ctx.beginPath();
+      ctx.ellipse(0, -36, Math.max(3, Math.abs(w)), 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    }
+    default: {
+      // The standard antenna with a glowing bulb.
+      limb(ctx, [0, -22], [-3, -40], 3.5, '#aeb7c2', '#566573');
+      ctx.fillStyle = id === 'antenna' ? '#ff5ab0' : '#ffe14a';
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-3, -43, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+}
+
+/** The robot's head, with the visor and eyes (head space: the head's middle is (0, 0)). */
+function head(ctx: CanvasRenderingContext2D, d: RobotDraw, pose: Pose, col: (h: string, k?: number) => string, powered: boolean): void {
+  const { look } = d;
+  const body = col(look.colour, 0.08);
+  const edge = shade(look.trim, -0.25);
+  const wide = look.shape === 'wide' ? 4 : look.shape === 'tall' ? -2 : 0;
+  ctx.fillStyle = body;
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  if (look.shape === 'box') roundRect(ctx, -24 - wide, -24, 48 + wide * 2, 46, 14);
+  else ctx.ellipse(0, 0, 24 + wide, look.shape === 'tall' ? 27 : 24, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(-6, -14, 11, 5, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+  if (look.shape === 'spiky') {
+    ctx.fillStyle = col(look.trim);
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 2;
+    for (const [sx, sy, ang] of [[-14, -20, -0.5], [0, -26, 0], [14, -20, 0.5]] as const) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(-5, 2);
+      ctx.lineTo(0, -15);
+      ctx.lineTo(5, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  // Visor.
+  ctx.fillStyle = powered ? '#150c30' : '#2a2540';
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 2.5;
+  roundRect(ctx, -6, -9, 36, 19, 9.5);
+  ctx.fill();
+  ctx.stroke();
+  const eye = powered ? look.eyes ?? '#7be0ff' : '#6a6480';
+  ctx.fillStyle = eye;
+  ctx.strokeStyle = eye;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (const ex of [6, 20]) {
+    if (pose.eyes === 'x') {
+      ctx.beginPath();
+      ctx.moveTo(ex - 3.5, -3.5);
+      ctx.lineTo(ex + 3.5, 3.5);
+      ctx.moveTo(ex + 3.5, -3.5);
+      ctx.lineTo(ex - 3.5, 3.5);
+      ctx.stroke();
+    } else if (pose.eyes === 'happy') {
+      ctx.beginPath();
+      ctx.arc(ex, 3, 4, Math.PI, 0);
+      ctx.stroke();
+    } else if (pose.eyes === 'squint') {
+      ctx.fillRect(ex - 4, -1.5, 8, 3.5);
+    } else {
+      ctx.beginPath();
+      ctx.arc(ex, 0.5, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(ex + 1.4, -0.8, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = eye;
+    }
+  }
+  // Rivals and the pupil: a head top. A powered-down antenna droops.
+  if (d.look.top !== undefined || look.shape !== 'spiky') {
+    ctx.save();
+    if (!powered) {
+      ctx.rotate(-0.5);
+    }
+    top(ctx, d.look.top, d.time, edge);
+    ctx.restore();
+  }
+}
+
+/** Draws one robot at its feet (d.x, d.y) in stage units. The caller has set up the stage's scale. */
+export function drawRobot(ctx: CanvasRenderingContext2D, d: RobotDraw): void {
+  const pose = poseFor(d);
+  const k = d.flash > 0 ? Math.min(0.8, d.flash / 6) : 0;
+  const col = (hex: string, lift = 0): string => (k > 0 ? shade(shade(hex, lift), k) : shade(hex, lift));
+  const { look } = d;
+  const size = (look.size ?? 1) * (d.scale ?? 1);
+  const powered = d.anim !== 'ko' && !d.down;
+  const edge = shade(look.trim, -0.35);
+  const wideBody = look.shape === 'wide' ? 8 : look.shape === 'tall' ? -4 : 0;
+  const bodyW = 27 + wideBody;
+
+  ctx.save();
+  ctx.translate(d.x, d.y);
+  ctx.scale(d.face * size, size);
+  // Lying flat after a power-down: lift the body so it rests on the floor.
+  const lie = Math.min(1, Math.abs(pose.rot) / 1.5);
+  ctx.translate(0, -24 * lie);
+  ctx.rotate(pose.rot);
+  if (pose.spin) {
+    ctx.translate(0, -70);
+    ctx.rotate(pose.spin);
+    ctx.translate(0, 70);
+  }
+  // A glow behind a robot that can't be hit (the Super).
+  if (pose.glow || d.invuln) {
+    const g = ctx.createRadialGradient(10, -80, 10, 10, -80, 120);
+    g.addColorStop(0, `rgba(255, 240, 140, ${0.55 * (pose.glow ?? 0.6)})`);
+    g.addColorStop(1, 'rgba(255, 140, 220, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-120, -220, 280, 280);
+  }
+
+  const crouch = pose.crouch;
+  const hipY = -52 + 32 * crouch;
+  const hipF: Pt = [10, hipY];
+  const hipB: Pt = [-10, hipY];
+  const lean = pose.lean;
+  const rise = pose.rise ?? 0;
+  const shoulderY = -92 + 30 * crouch - rise * 0.2;
+  const sF: Pt = [lean + 22, shoulderY];
+  const sB: Pt = [lean + 4, shoulderY];
+
+  const trim = col(look.trim);
+  // Back limbs first.
+  foot(ctx, hipB, pose.bf, col(look.trim, 0.1), edge, col(look.colour, -0.2));
+  glove(ctx, pose.gb, sB, col(shade(look.trim, 0.25)), edge, trim, 14);
+
+  // Torso.
+  ctx.save();
+  ctx.translate(lean, 0);
+  const torsoTop = shoulderY - 6;
+  const torsoBottom = hipY + 6;
+  ctx.fillStyle = col(look.colour);
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 3.5;
+  if (look.shape === 'round') {
+    ctx.beginPath();
+    ctx.ellipse(0, (torsoTop + torsoBottom) / 2, bodyW + 2, (torsoBottom - torsoTop) / 2 + 3, 0, 0, Math.PI * 2);
+  } else roundRect(ctx, -bodyW, torsoTop, bodyW * 2, torsoBottom - torsoTop, 10);
+  ctx.fill();
+  ctx.stroke();
+  // Belt, chest plate and bolts.
+  ctx.fillStyle = trim;
+  roundRect(ctx, -bodyW + 3, torsoBottom - 14, bodyW * 2 - 6, 9, 3);
+  ctx.fill();
+  ctx.fillStyle = col(look.colour, 0.25);
+  roundRect(ctx, -bodyW + 9, torsoTop + 7, bodyW * 2 - 18, Math.max(10, torsoBottom - torsoTop - 28), 6);
+  ctx.fill();
+  ctx.fillStyle = powered ? '#ffe14a' : '#6a6480';
+  ctx.beginPath();
+  ctx.arc(0, torsoTop + 7 + (torsoBottom - torsoTop - 28) / 2 + 3, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  if (look.shape === 'spiky') {
+    ctx.fillStyle = trim;
+    for (const sx of [-bodyW + 2, bodyW - 2]) {
+      ctx.beginPath();
+      ctx.moveTo(sx - 5, torsoTop + 4);
+      ctx.lineTo(sx, torsoTop - 12);
+      ctx.lineTo(sx + 5, torsoTop + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Head.
+  ctx.save();
+  ctx.translate(lean + 4, torsoTop - 22 - rise * 0.15 + (look.shape === 'tall' ? -3 : 0));
+  head(ctx, d, pose, col, powered);
+  ctx.restore();
+
+  // Front limbs last.
+  foot(ctx, hipF, pose.ff, col(look.trim, 0.1), edge, col(look.colour, -0.2));
+  glove(ctx, pose.gf, sF, col(look.colour === '#ff8a1f' ? '#e0372d' : shade(look.trim, 0.35)), edge, trim, 16);
+  ctx.restore();
+}
+
+/** The Spark Ball: a glowing orb with a trail (stage units). */
+export function drawSpark(ctx: CanvasRenderingContext2D, x: number, y: number, vx: number, owner: 0 | 1, time: number): void {
+  const c = owner === 0 ? ['#fff6a0', '#ffb02a', '255,176,42'] : ['#ffd0f0', '#ff3fa4', '255,63,164'];
+  const dir = vx >= 0 ? 1 : -1;
+  const g = ctx.createRadialGradient(x, y, 2, x, y, 38);
+  g.addColorStop(0, `rgba(${c[2]},0.9)`);
+  g.addColorStop(1, `rgba(${c[2]},0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(x - 40, y - 40, 80, 80);
+  for (let i = 1; i <= 4; i++) {
+    ctx.fillStyle = `rgba(${c[2]},${0.45 - i * 0.09})`;
+    ctx.beginPath();
+    ctx.arc(x - dir * i * 12, y + Math.sin(time * 20 + i) * 3, 14 - i * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = c[1];
+  ctx.strokeStyle = c[0];
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(x, y, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(x + dir * 3, y - 3, 6, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** The pupil's robot in its paint colour and head top. */
+export function pupilLook(paint: string, topId: string | null): RobotLook {
+  const colour = (paint === ORANGE.id ? ORANGE : PAINTS.find((p) => p.id === paint) ?? ORANGE).colour;
+  return { colour, trim: shade(colour, -0.45), shape: 'box', size: 1, top: topId, eyes: '#7be0ff' };
+}
+
+/** A rival's robot (rival 1 to 12). */
+export function rivalLook(n: number): RobotLook {
+  const r = rivalByN(n);
+  return { ...(r?.look ?? { colour: '#7a8b99', trim: '#3d4852', shape: 'box', size: 1 }), eyes: '#ff7ad0' };
+}
