@@ -4,11 +4,25 @@
  */
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import { DECODE_STEPS, GRID_PRICE, OCCUPIED_COUNT, SCIENTIST, arrived, decodeTarget, decoded, isOccupied, occupiedPlanets, type Invasion } from '../../../shared/trader/invasion';
-import { CODEX } from '../../../shared/trader/alientech';
+import { CODEX, RAID_BOUNTY, RAID_DRONES } from '../../../shared/trader/alientech';
+import { DEFENDER_TITLE, ENDINGS, type Ending } from '../../../shared/trader/queen';
 import { invasionArt } from './art/paint';
+import { speak, stopSpeaking } from '../../speech';
+import { useEffect } from 'react';
+import { ARRIVAL_LINE, NEWS_VOICE_FOLDER, newsVoiceLine } from './newsVoice';
+
+/** 🔊 Bella reads a news line (her clip when there is one, else the device's voice). */
+function HearNews({ text }: { text: string }) {
+  const say = newsVoiceLine(text);
+  return (
+    <button type="button" className="st-linkbtn st-invasion__hear" aria-label="Hear the news" title="Hear the news" onClick={() => (say ? speak(say, NEWS_VOICE_FOLDER) : speak(text))}>
+      🔊
+    </button>
+  );
+}
 
 /** The Decode card (before Arrival day) or the red alert bar and the news (after). Nothing before the signal. */
-export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, busy = false, onZapProbe, onGrid }: { galaxy: Galaxy; invasion: Invasion | undefined; here?: number; credits?: number; onShowMap: (planet: number) => void; busy?: boolean; onZapProbe?: () => void; onGrid?: () => void }) {
+export function InvasionStrip({ galaxy, invasion, here, day, credits = 0, onShowMap, busy = false, onZapProbe, onGrid, onDefend, onEnding }: { galaxy: Galaxy; invasion: Invasion | undefined; here?: number; /** Today (for a Forge raid, B.5). */ day?: number; credits?: number; onShowMap: (planet: number) => void; busy?: boolean; onZapProbe?: () => void; onGrid?: () => void; onDefend?: () => void; /** B.6: pick or change the ending. */ onEnding?: (pick: Ending) => void }) {
   if (!invasion) return null;
   const news = [...(invasion.news ?? [])].reverse().slice(0, 3);
   if (!decoded(invasion)) {
@@ -26,7 +40,38 @@ export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, 
               <button type="button" className="st-linkbtn" onClick={() => onShowMap(target)}>Show {galaxy.planets[target].name} on the chart</button>
             </>
           )}
-          {news[0] && <p className="st-invasion__news">📰 {news[0].text}</p>}
+          {news[0] && <p className="st-invasion__news">📰 {news[0].text} <HearNews text={news[0].text} /></p>}
+        </div>
+      </section>
+    );
+  }
+  if (invasion.queen) {
+    const now = invasion.ending;
+    const other: Ending | null = now ? (now === 'peace' ? 'victory' : 'peace') : null;
+    return (
+      <section className="st-invasion st-invasion--decode st-invasion--over" aria-label="The invasion is over">
+        <div>
+          <strong>👑 The Hive Queen is beaten! You are a {DEFENDER_TITLE}.</strong>
+          {!now ? (
+            <>
+              <p className="st-sub">How should the invasion end? Both are good, and the Glim will let you change your mind later.</p>
+              {(Object.keys(ENDINGS) as Ending[]).map((k) => (
+                <p key={k} className="st-rift__line">
+                  <span>{ENDINGS[k].emoji} <strong>{ENDINGS[k].name}</strong>: {ENDINGS[k].what}</span>
+                  {onEnding && <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy} onClick={() => onEnding(k)}>Choose {ENDINGS[k].name}</button>}
+                </p>
+              ))}
+            </>
+          ) : (
+            <>
+              <p className="st-sub">{ENDINGS[now].emoji} You chose <strong>{ENDINGS[now].name}</strong>. {ENDINGS[now].what}</p>
+              {other && onEnding && <button type="button" className="st-linkbtn" disabled={busy} onClick={() => onEnding(other)}>🫧 Ask the Glim Elder to change it to {ENDINGS[other].name}</button>}
+            </>
+          )}
+          <ul className="st-invasion__list">
+            {news.slice(0, 2).map((n, i) => <li key={i}>📰 {n.text} <HearNews text={n.text} /></li>)}
+          </ul>
+          <Codex seen={invasion.codex ?? []} />
         </div>
       </section>
     );
@@ -40,6 +85,12 @@ export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, 
           {onZapProbe && <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy} onClick={onZapProbe}>Zap the probe!</button>}
         </p>
       )}
+      {invasion.raid && invasion.raid.day === day && onDefend && (
+        <p className="st-invasion__probe">
+          🌟 Alien drones are raiding your Forge system! Its tech zapped {invasion.raid.defended} already; {RAID_DRONES - invasion.raid.defended} are left. Beat them off for {RAID_BOUNTY.toLocaleString('en-NZ')} cr.{' '}
+          <button type="button" className="st-btn st-btn--small st-btn--primary" disabled={busy} onClick={onDefend}>Defend my system!</button>
+        </p>
+      )}
       <p className="st-invasion__war">
         👾 The Hive holds {occupiedPlanets(galaxy).filter((p) => isOccupied(galaxy, invasion, p)).length} of {OCCUPIED_COUNT} planets (shown 👾 on the chart). Land on one to fight for it. Planets near them pay double for Food, Medicine and Machines.
       </p>
@@ -50,7 +101,7 @@ export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, 
         </p>
       )}
       <ul className="st-invasion__list">
-        {news.map((n, i) => <li key={i}>📰 {n.text}</li>)}
+        {news.map((n, i) => <li key={i}>📰 {n.text} <HearNews text={n.text} /></li>)}
       </ul>
       <Codex seen={invasion.codex ?? []} />
     </section>
@@ -60,6 +111,10 @@ export function InvasionStrip({ galaxy, invasion, here, credits = 0, onShowMap, 
 /** Arrival day: the chart cracks open with a purple rift and Galaxy News breaks in. Shown once, when it happens. */
 export function ArrivalScene({ onClose }: { onClose: () => void }) {
   const picture = invasionArt('arrival');
+  useEffect(() => {
+    speak(ARRIVAL_LINE, NEWS_VOICE_FOLDER);
+    return stopSpeaking;
+  }, []);
   return (
     <div className="st-arrival" role="dialog" aria-modal="true" aria-label="The aliens have arrived">
       <div className="st-arrival__rift" aria-hidden="true">{picture && <img src={picture} alt="" draggable={false} />}</div>
@@ -73,7 +128,7 @@ export function ArrivalScene({ onClose }: { onClose: () => void }) {
   );
 }
 
-export const invaded = (invasion: Invasion | undefined): boolean => arrived(invasion);
+export const invaded = (invasion: Invasion | undefined): boolean => arrived(invasion) && !invasion?.queen;
 
 /** The alien codex (B.5): every alien met is scanned in, with a made-up fact and a real space fact. */
 function Codex({ seen }: { seen: readonly string[] }) {
@@ -97,5 +152,30 @@ function Codex({ seen }: { seen: readonly string[] }) {
         })}
       </ul>
     </details>
+  );
+}
+
+/** B.6: the ending just picked, shown once: a victory parade, or the Hive opening its shops. */
+export function EndingScene({ pick, onClose }: { pick: Ending; onClose: () => void }) {
+  const picture = invasionArt(`ending-${pick}`);
+  useEffect(() => {
+    speak(pick === 'peace' ? 'Peace! The Hive lays down its drones and opens alien shops on every planet.' : 'Victory! The Rift is closed for good, and the whole galaxy holds a parade.', NEWS_VOICE_FOLDER);
+    return stopSpeaking;
+  }, [pick]);
+  return (
+    <div className="st-arrival st-ending" role="dialog" aria-modal="true" aria-label={ENDINGS[pick].name}>
+      <div className="st-arrival__rift" aria-hidden="true">{picture && <img src={picture} alt="" draggable={false} />}</div>
+      <div className="st-arrival__card">
+        <p className="st-arrival__breaking">GALAXY NEWS · {pick === 'victory' ? 'VICTORY' : 'PEACE'}</p>
+        <h2>{pick === 'victory' ? 'The Rift is closed. The galaxy is safe!' : 'Peace! The Hive will trade, not fight.'}</h2>
+        {pick === 'victory' ? (
+          <p className="st-ending__parade" aria-hidden="true">🚀🎉🛸🎊🚀🎉🛸🎊🚀</p>
+        ) : (
+          <p className="st-ending__parade" aria-hidden="true">👾🕊️🫧🛍️👾🕊️🫧🛍️</p>
+        )}
+        <p>{SCIENTIST.emoji} {SCIENTIST.name}: &quot;{pick === 'victory' ? 'Every planet is cheering your name, Captain. There is a parade on every world tonight!' : 'The Glim helped the Hive see sense. Look for alien shops on every planet now.'}&quot;</p>
+        <button type="button" className="st-btn st-btn--primary" onClick={onClose} autoFocus>Hooray!</button>
+      </div>
+    </div>
   );
 }

@@ -86,8 +86,8 @@ export class MapError extends Error {
   }
 }
 
-const TALKING: ThingKind[] = ['sign', 'person', 'nurse', 'box', 'book', 'closed', 'trainer', 'chest', 'giant', 'tinker', 'board', 'puzzle', 'nest', 'rocket', 'star'];
-const NEEDS_FREE_TILE: ThingKind[] = ['person', 'nurse', 'trainer', 'chest', 'giant', 'tinker'];
+const TALKING: ThingKind[] = ['sign', 'person', 'nurse', 'box', 'book', 'closed', 'trainer', 'chest', 'giant', 'tinker', 'board', 'puzzle', 'nest', 'rocket', 'star', 'market', 'comet'];
+const NEEDS_FREE_TILE: ThingKind[] = ['person', 'nurse', 'trainer', 'chest', 'giant', 'tinker', 'market'];
 export const BADGES = ['leaf', 'water', 'fire', 'ice', 'spark', 'stone'] as const;
 /** What a gate can wait for: any badge, or a key item flag on the planet (planet.ts). */
 export const GATE_KEYS: readonly string[] = [...ALL_BADGES, 'rocket-built', 'moon-boots', 'star-lantern'];
@@ -215,7 +215,7 @@ export function parseMap(id: string, raw: TiledMap): GameMap {
         if (typeof p.lockedGid === 'number') thing.lockedGid = p.lockedGid;
         if (typeof p.gid === 'number') thing.gid = p.gid;
       }
-      if (kind === 'rocket' || kind === 'star') {
+      if (kind === 'rocket' || kind === 'star' || kind === 'comet') {
         if (typeof p.gid === 'number') thing.gid = p.gid;
         else problems.push(`${label} needs a "gid" (the tile drawn for it)`);
       }
@@ -227,7 +227,7 @@ export function parseMap(id: string, raw: TiledMap): GameMap {
         if (puzzleById(text(p.puzzle))) thing.puzzle = text(p.puzzle);
         else problems.push(`${label}: "${text(p.puzzle)}" is not a puzzle in quests/puzzles.ts`);
       }
-      if (kind === 'person' || kind === 'trainer' || kind === 'nurse' || kind === 'tinker') {
+      if (kind === 'person' || kind === 'trainer' || kind === 'nurse' || kind === 'tinker' || kind === 'market') {
         if (typeof p.sprite !== 'number') problems.push(`${label} needs a "sprite" number`);
         else thing.sprite = p.sprite;
         if (!o.name) problems.push(`${label} needs a name`);

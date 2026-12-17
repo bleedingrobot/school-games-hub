@@ -141,7 +141,7 @@ export function TeamList({ team, active, action, onPick }: TeamListProps) {
   );
 }
 
-const BATTLE_ITEMS: ItemId[] = ['potion', 'super-potion', 'ball', 'great-ball'];
+const BATTLE_ITEMS: ItemId[] = ['potion', 'super-potion', 'moon-berry', 'ball', 'great-ball', 'star-net'];
 
 /**
  * The bag. In a battle (`wild`: balls work against a wild monster only). On the map menu pass
@@ -152,7 +152,7 @@ export function BagList({ bag, wild, onPick, items = BATTLE_ITEMS, ballNote = 'C
     <ul className="mb-bag">
       {items.map((item) => {
         const count = bag[item] ?? 0;
-        const isBall = item === 'ball' || item === 'great-ball';
+        const isBall = item === 'ball' || item === 'great-ball' || item === 'star-net';
         const blocked = isBall && !wild;
         const pic = itemPic(item);
         return (

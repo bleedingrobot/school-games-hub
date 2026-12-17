@@ -9,11 +9,12 @@ import type { Monster } from '../rules';
 import { addToBag } from './rewards';
 import { Dice } from './rng';
 import { addBits, canMake, describeBits, RECIPES, takeBits } from '../quests/bits';
-import { addEgg, daysHad, daysNeeded, EGG_LABEL, EGGS, findEgg, hatch, HATCH_SPOTS, isReady, warmEgg } from '../quests/eggs';
-import { afterGiant, canWake, giantById, GIANTS, isAwake, type Giant } from '../quests/giants';
+import { addEgg, daysHad, daysNeeded, EGG_LABEL, EGGS, findEgg, hatch, HATCH_SPOTS, isReady, meteorOfWeek, warmEgg } from '../quests/eggs';
+import { afterGiant, canWake, giantById, GIANTS, isAwake, wakeItemWhere, type Giant } from '../quests/giants';
 import { podFlag, podsFound, puzzleById } from '../quests/puzzles';
 import { bringToBoard, canStart, jobsFor, questById, QUESTS, record, stepHint, talkTo, type Given, type Job } from '../quests/quests';
 import { emptyQuestSave, type EggKind, type ProgressEvent, type QuestSave } from '../quests/types';
+import { cometToday } from './comet';
 import { spottedToday, WEATHER, WEATHER_LABEL, weatherFor, type Today } from './weather';
 import { AREAS } from './areas';
 import { isWorldDone, WORLD_DONE_KEY } from './planet';
@@ -143,16 +144,22 @@ export function questTalk(state: WorldState, person: Thing, opts: QuestOptions):
 export function giantTalk(state: WorldState, thing: Thing): QuestTalk {
   const giant = giantById(thing.giant ?? '')!;
   const q = questOf(state);
-  if (isAwake(q, giant)) return { state, pages: ['The way is clear now. The giant has moved off.'] };
-  if (canWake(q, giant, state.badges)) return { state, pages: [giant.asleep, `You use the ${giant.itemName}…`, `${speciesOf(giant.species).name} wakes up with a huge yawn. It looks grumpy!`], giant };
-  const extra = state.badges.includes(giant.badge) ? `The Tinker in Harbour Town could make a ${giant.itemName}.` : 'Maybe come back when you are a stronger trainer.';
+  if (isAwake(q, giant)) return { state, pages: [giant.id === 'starkeeper' ? 'The Star Keeper smiles. Both moons shine bright over Numora again, thanks to you.' : 'The way is clear now. The giant has moved off.'] };
+  if (canWake(q, giant, state.badges)) {
+    const wake = giant.id === 'starkeeper'
+      ? ['You hold up the moonlight from the six Star Domes…', 'The Star Keeper opens its eyes. "Show me you can look after the moons, Earth trainer!"']
+      : [`You use the ${giant.itemName}…`, `${speciesOf(giant.species).name} wakes up with a huge yawn. It looks grumpy!`];
+    return { state, pages: [giant.asleep, ...wake], giant };
+  }
+  const extra = state.badges.includes(giant.badge) ? wakeItemWhere(giant) : 'Maybe come back when you are a stronger trainer.';
   return { state, pages: [giant.asleep, extra] };
 }
 
 /** Today in one area: its weather, and the spotted family if it is here today. */
 export function todayIn(map: GameMap, day?: string): Today | undefined {
-  // Planet Numora has its own space weather (alien world plan AW.7); none yet.
-  if (!day || map.area < 1 || map.area >= 7) return undefined;
+  // Towns have no weather; Planet Numora's regions (8-13) have space weather (alien world plan AW.7).
+  if (!day || map.area < 1 || map.area === 7) return undefined;
+  if (map.area >= 8) return { weather: weatherFor(day, map.area) };
   const spotted = spottedToday(day);
   return { weather: weatherFor(day, map.area), ...(spotted.area === map.area ? { spotted: spotted.family } : {}) };
 }
@@ -163,15 +170,26 @@ export function todayIn(map: GameMap, day?: string): Today | undefined {
 export type QuestResult = { ok: true; state: WorldState; message: string } | { ok: false; why: string };
 
 /** Makes something at the Tinker. An egg warmer is used straight away on the first egg that isn't warmed yet. */
-export function make(state: WorldState, recipeId: string): QuestResult {
+export function make(state: WorldState, recipeId: string, opts: QuestOptions = {}): QuestResult {
   const recipe = RECIPES.find((r) => r.id === recipeId);
   if (!recipe) return { ok: false, why: 'The Tinker does not know how to make that.' };
   const q = questOf(state);
   if (recipe.warmer && !q.eggs.some((e) => !e.warmed)) return { ok: false, why: 'You have no egg that needs warming.' };
   const can = canMake(q, recipe);
   if ('why' in can) return { ok: false, why: can.why };
+  if (recipe.meteor) {
+    // The alien market's meteor egg: one a week, a different kind each week, only with room in the basket.
+    if (!opts.day) return { ok: false, why: 'The market is not open yet.' };
+    const week = weekOf(opts.day);
+    const ref = `market:${week}:${meteorOfWeek(week)}`;
+    if (q.flags.includes(`egg:${ref}`)) return { ok: false, why: 'You bought this week’s meteor egg already. A new one comes next week!' };
+    if (q.eggs.length >= EGGS.basket) return { ok: false, why: 'Your egg basket is full. Hatch an egg first!' };
+    const lines: string[] = [];
+    const paid: WorldState = { ...state, quest: { ...q, bits: takeBits(q.bits, can.cost) } };
+    return { ok: true, state: giveEgg(paid, ref, opts, lines), message: lines.join(' ') };
+  }
   let next: QuestSave = { ...q, bits: takeBits(q.bits, can.cost) };
-  let message = `The Tinker made you a ${recipe.name}!`;
+  let message = recipe.market ? `You bought a ${recipe.name}!` : `The Tinker made you a ${recipe.name}!`;
   if (recipe.flag) next = { ...next, flags: [...next.flags, recipe.flag] };
   if (recipe.warmer) {
     const egg = next.eggs.find((e) => !e.warmed)!;
@@ -298,9 +316,10 @@ export function areaHints(state: WorldState, map: GameMap, maps: Readonly<Record
   }
   for (const g of GIANTS.filter((x) => x.map === map.id)) {
     const giant = speciesOf(g.species).name;
-    if (isAwake(q, g)) hints.push(`${giant} is awake, so the way to ${maps[g.opens]?.name ?? 'the side path'} is open.`);
-    else if (!state.badges.includes(g.badge)) hints.push(`A giant monster is asleep on a side path. Win the ${TYPE_LABEL[speciesOf(g.species).type]} badge first, then find a way to wake it.`);
-    else hints.push(`A giant monster is asleep on a side path. Ask the Tinker in Harbour Town to make a ${g.itemName.toLowerCase()} to wake it.`);
+    if (g.id === 'starkeeper') continue;
+    if (isAwake(q, g)) hints.push(`${giant} is awake, so the way to ${(g.opens && maps[g.opens]?.name) ?? 'the side path'} is open.`);
+    else if (!state.badges.includes(g.badge)) hints.push(`A giant monster is asleep on a side path. Win the ${TYPE_LABEL[g.badge as keyof typeof TYPE_LABEL] ?? TYPE_LABEL[speciesOf(g.species).type]}${g.space ? ' Star' : ''} badge first, then find a way to wake it.`);
+    else hints.push(`A giant monster is asleep on a side path. ${wakeItemWhere(g)}`);
   }
   for (const nest of map.things.filter((t) => t.kind === 'nest')) {
     const found = opts.day !== undefined && q.flags.includes(`nest:${nest.id}:${weekOf(opts.day)}`);
@@ -310,9 +329,16 @@ export function areaHints(state: WorldState, map: GameMap, maps: Readonly<Record
   const closed = map.things.filter((t) => t.kind === 'chest' && !state.chests.includes(t.id)).length;
   hints.push(closed ? `There ${closed === 1 ? 'is 1 chest' : `are ${closed} chests`} still to find here.` : 'You have opened every chest here.');
   if (map.wild.some((f) => (RARE_FAMILIES[f] && !RARE_FAMILIES[f].giant) || (ALIEN_RARE_FAMILIES[f] && !ALIEN_RARE_FAMILIES[f].giant))) hints.push('Rare monsters live here. Keep exploring the long grass!');
+  if (map.area >= 8 && opts.day) {
+    const c = cometToday(opts.day);
+    hints.push(c.map === map.id ? 'Today’s comet has landed here! Find the comet crater.' : `Today’s comet landed in ${c.place}.`);
+  }
   const today = todayIn(map, opts.day);
   if (today) {
-    hints.push(`Today: ${WEATHER_LABEL[today.weather].toLowerCase()}, so ${TYPE_LABEL[WEATHER.brings[today.weather]]} monsters are out more.`);
+    const brings = WEATHER.brings[today.weather].map((t) => TYPE_LABEL[t]).join(' and ');
+    const rares = WEATHER.rares[today.weather] ? 'rare monsters' : '';
+    const more = [brings && `${brings} monsters`, rares].filter(Boolean).join(' and ');
+    hints.push(`Today: ${WEATHER_LABEL[today.weather].toLowerCase()}${more ? `, so ${more} are out more` : ', so nothing special is about'}.`);
     if (today.spotted) hints.push(`${speciesOf(formAt(today.spotted, 1)).name} has been spotted here today!`);
   }
   const pages: string[] = [];

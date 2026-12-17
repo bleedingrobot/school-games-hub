@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { checkSave, type Checked, type SaveItem, type Stored } from './check';
 import { Session } from './testKit';
+import { WORLD_MAPS } from '../maps/index';
+import { makeMonster } from '../rules';
+import { nzDay } from '../world/battleCap';
+import { cometToday } from '../world/comet';
 
 const ok = (c: Checked) => {
   if (!c.ok) throw new Error(`refused: ${c.problem}`);
@@ -78,5 +82,32 @@ describe('a save the rules cannot have produced is refused', () => {
     step.q!.given = step.q!.given + 7;
     step.action = { ...step.action, answer: 'right' } as typeof step.action;
     refused(checkSave(prev, lied, s.clock.now()), 'battle-answer');
+
+    // Alien world AW.7: today's comet visitor is accepted once, with its flag; not on another day, and not twice a day.
+    const c = new Session();
+    c.save();
+    const day = nzDay(c.clock.now());
+    const crater = WORLD_MAPS[cometToday(day).map].things.find((t) => t.kind === 'comet')!;
+    const team = ['blorbit-3', 'zappik-3', 'glintsnail-3'].map((sp) => makeMonster(sp, 70));
+    const species = team.map((m) => m.species);
+    c.world = { ...c.world, map: crater.id.split(':')[0], x: crater.x, y: crater.y + 1, team, box: [], badges: [...c.world.badges, 'leaf', 'water', 'fire', 'ice', 'spark', 'stone', 'goo', 'crystal', 'gravity', 'spore', 'plasma'],
+      owned: [...c.world.owned, ...species], seen: [...c.world.seen, ...species], quest: { flags: ['rocket-built', 'landed', 'moon-boots', 'star-lantern'], bits: {}, quests: {}, eggs: [] } };
+    const before: Stored = { world: structuredClone(c.world), at: c.clock.now() };
+    c.quest = { day, player: 'p', playDays: 1 };
+    c.walk(4);
+    c.comet(day);
+    const comet = c.save();
+    expect(ok(checkSave(before, comet, c.clock.now(), 'p')).summary.wildWins).toBe(0);
+    expect(comet.world.quest!.flags).toContain(`comet:${day}`);
+    const otherDay = structuredClone(comet);
+    otherDay.battles[0].comet = '2026-01-01';
+    expect(checkSave(before, otherDay, c.clock.now(), 'p').ok).toBe(false);
+    c.walk(4);
+    c.comet(day);
+    refused(checkSave(stored(comet), c.save(), c.clock.now(), 'p'), 'comet');
+    // AW.10: the space suit look needs all six Star badges (this pupil has five).
+    const suit = structuredClone(comet);
+    suit.world.look = 'space-suit';
+    refused(checkSave(before, suit, c.clock.now(), 'p'), 'look');
   });
 });

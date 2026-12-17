@@ -540,6 +540,41 @@ void main(){ float r=length(vUv); if(r>1.0) discard; float a=atan(vUv.y,vUv.x+1e
     parts.push({ obj: new THREE.Object3D(), update: (t) => (ring.rotation.y = t * 0.03), dispose: () => { geo.dispose(); mat.dispose(); mesh.dispose(); frame.geometry.dispose(); (frame.material as THREE.Material).dispose(); } });
   }
 
+  if (show('sungrid')) {
+    // Sun defence grid (Alien Forge pack, B.5): a glowing cage of beams round the sun.
+    const R = sunR * 1.45 + 1.5;
+    const cage = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(R, 1)), new THREE.LineBasicMaterial({ color: new THREE.Color(0.4, 1.6, 2.0), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const nodes = new THREE.Points(new THREE.IcosahedronGeometry(R, 1), new THREE.PointsMaterial({ color: new THREE.Color(1.2, 2.0, 2.4), size: 0.9, sizeAttenuation: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const grid = new THREE.Group();
+    grid.add(cage, nodes);
+    if (planned('sungrid')) holo(grid, 'sungrid');
+    g.add(grid);
+    parts.push({ obj: new THREE.Object3D(), update: (t) => { grid.rotation.y = t * 0.08; grid.rotation.x = Math.sin(t * 0.2) * 0.1; (cage.material as THREE.LineBasicMaterial).opacity = 0.4 + 0.2 * Math.sin(t * 2.0); }, dispose: () => { cage.geometry.dispose(); (cage.material as THREE.Material).dispose(); nodes.geometry.dispose(); (nodes.material as THREE.Material).dispose(); } });
+  }
+
+  if (show('mothership')) {
+    // A captured Hive mothership (Alien Forge pack, B.5) cruising round the edge of the system.
+    const ship = new THREE.Group();
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x3a1a55, metalness: 0.6, roughness: 0.35, emissive: new THREE.Color(0.25, 0.05, 0.4), emissiveIntensity: 0.6 });
+    const hull = new THREE.Mesh(new THREE.SphereGeometry(3.2, 32, 16), hullMat);
+    hull.scale.set(1, 0.32, 1);
+    const domeMat = new THREE.MeshStandardMaterial({ color: 0xc8a0ff, metalness: 0.1, roughness: 0.1, emissive: new THREE.Color(0.7, 0.3, 1.0), emissiveIntensity: 0.9, transparent: true, opacity: 0.85 });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), domeMat);
+    dome.position.y = 0.6;
+    const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.6, 2.2) });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.12, 6, 64), ringMat);
+    ring.rotation.x = Math.PI / 2;
+    ship.add(hull, dome, ring);
+    ship.scale.setScalar(1.6);
+    if (planned('mothership')) holo(ship, 'mothership');
+    const pivot = new THREE.Group();
+    const far = systemRadius(d) + 6;
+    ship.position.set(far, 4, 0);
+    pivot.add(ship);
+    g.add(pivot);
+    parts.push({ obj: new THREE.Object3D(), update: (t) => { pivot.rotation.y = t * 0.02 + 1.1; ship.rotation.y = t * 0.4; ship.position.y = 4 + Math.sin(t * 0.7) * 0.5; }, dispose: () => ship.traverse((x) => { const m = x as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material)?.dispose?.(); }) });
+  }
+
   return {
     obj: g,
     update: (t, cam) => parts.forEach((p) => p.update?.(t, cam)),

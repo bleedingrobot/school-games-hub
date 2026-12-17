@@ -196,7 +196,8 @@ describe('the server', () => {
 });
 
 describe('help for each kind of go', () => {
-  it('keeps a hard kind’s help while another kind fades over two good days', async () => {
+  it('keeps a hard kind’s help while another kind fades over two good days, and starts a kind that is not in the map at the whole-child level', async () => {
+    {
     let seedCounter = 0.21;
     let clock = Date.parse('2026-11-09T02:00:00Z');
     const data = emptyData();
@@ -225,9 +226,8 @@ describe('help for each kind of go', () => {
     expect(Object.keys(levels).length).toBeGreaterThan(1);
     // The saved map comes back with the load.
     expect((await handlePigeon(services, 'p1', { action: 'load' })).body.kindLevels).toEqual(levels);
-  });
-
-  it('starts a kind that is not in the map at the whole-child level', () => {
+    }
+    {
     const kindLevels = { place: { level: 1, goodInRow: 0 } };
     const round = makeRound(9, [], { step: 3, level: 4, kindLevels });
     const kinds = new Set(round.goes.map((g) => g.kind));
@@ -236,6 +236,7 @@ describe('help for each kind of go', () => {
     // The teacher's setting still wins, and the guided first go stays at the top.
     expect(makeRound(9, [], { step: 3, level: 4, help: 'off', kindLevels }).goes.every((g) => g.l === 0)).toBe(true);
     expect(makeRound(9, [], { guided: true, level: 2, kindLevels }).goes[0].l).toBe(5);
+    }
   });
 });
 

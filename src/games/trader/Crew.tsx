@@ -2,6 +2,7 @@
  * Captain ranks, crew and ship pets (docs/plans/trader-frontier/PLAN.md, A.2), on the Ship screen: the rank card, the
  * crew on board and the bar's people looking for work, and the pets found so far (one rides on the bridge).
  */
+import { DEFENDER_TITLE } from '../../../shared/trader/queen';
 import { CREW_BAR_TECH, CREW_JOBS, CREW_MAX, CREW_NAMES, PETS, RANKS, crewOffers, crewWages, rankOf, toNextRank, type CrewMember } from '../../../shared/trader/crew';
 import type { Galaxy } from '../../../shared/trader/galaxy';
 import type { Action, Game } from '../../../shared/trader/server';
@@ -44,6 +45,7 @@ export function CrewSection({ galaxy, game, busy, onAct }: { galaxy: Galaxy; gam
         <RankBadge rank={rank} size={56} />
         <div>
           <strong>{RANKS[rank].name}</strong> <span className="st-soft">(rank {rank + 1} of {RANKS.length})</span>
+          {game.invasion?.queen && <div className="st-good-note">🎖️ {DEFENDER_TITLE}: you beat the Hive Queen and saved the galaxy.</div>}
           {next ? (
             <>
               <div className="st-bars__track st-rankbar" aria-hidden="true"><span className="st-bars__fill" style={{ width: `${Math.round((next.got / next.of) * 100)}%` }} /></div>

@@ -13,7 +13,7 @@ export const DELTA: Record<Dir, readonly [number, number]> = { up: [0, -1], down
 export const OPPOSITE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
 /** Things you can talk to. They all block walking. */
-export type ThingKind = 'sign' | 'person' | 'nurse' | 'box' | 'book' | 'closed' | 'trainer' | 'chest' | 'giant' | 'tinker' | 'board' | 'puzzle' | 'nest' | 'rocket' | 'star';
+export type ThingKind = 'sign' | 'person' | 'nurse' | 'box' | 'book' | 'closed' | 'trainer' | 'chest' | 'giant' | 'tinker' | 'board' | 'puzzle' | 'nest' | 'rocket' | 'star' | 'market' | 'comet';
 
 export interface TrainerMonster {
   species: string;

@@ -6,7 +6,7 @@ https://claude.ai/artifact/3rsrBWCTUHaQKFB5kVsMfc: James voted **Yes to all 41 i
 live without stopping (standing rule, 23 Nov). Kept separate from the Star Trader alien invasion: these aliens are
 friendly monsters to catch and help. No invasion.*
 
-**Status:** AW.1 LIVE (#1322), AW.2 LIVE (#1324). AW.3 in PR: Wobble Swamp, Crystal Canyons, Floating Rocks (`scripts/monster-maps/planet.mjs`, areas 8-10, `PLANET_LEVELS` in bands.ts), Star Domes 1-3 (`towerRooms({ dome: true })`, ids `dome-N-hall/top`), `STAR_AREAS` in planet.ts, Moon boots quest (Zib, 8 badges: catch 2 Crystal, alien number door `number-door` kind `glyphs`), Floating Rocks gate needs `moon-boots` (server: `planetAreaOpen`), Zib battle 1 on Floating Rocks, Star badges on the Badges page, planet world map. Next: AW.4.
+**Status:** AW.1-AW.9 LIVE (#1322, #1324, #1327, #1329, #1330, #1332, #1333, #1334, #1337). AW.10 in PR: migration `20261217124659_monsters_alien_rewards.sql`: `monster_alien_counts(world)` read from the saved world (no new count columns) and added to `monster_quest_counts`; 12 achievements (`mm-lift-off` … `mm-star-keeper`, sorts 14-25); trophies `mm-space`, `mm-stars`, `mm-aliens` (picture), `mm-two-worlds` plus the special title `space-ranger` and `monster_saves.landed_at`, all from the BEFORE trigger `monster_alien_rewards`; `monster_alien_board(scope, which)` (Leaderboard → Maths Monsters → Most aliens / First to land, with the who-filter); `teacher_monster_aliens(class)` table and the `app_settings.monsters_alien` switch (`teacher_set_monsters_alien`) on the Monsters teacher settings (off = the rocket stays on Earth; client-side only); space suit look (`SPACE_SUIT_LOOK`, all six Star badges, save-checked). Trophy art is not mapped in `src/avatar/paintedArt.ts` yet (AW.11). Next: AW.11.
 
 Rules today: [MONSTER-PLAN.md](../../MONSTER-PLAN.md), [MONSTERS-QUESTS-PLAN.md](../../MONSTERS-QUESTS-PLAN.md).
 Code: `shared/monsters/` (rules, save check), `src/games/monsters/` (screens), `scripts/monster-maps/` (maps),
@@ -154,14 +154,14 @@ scene, Zib, Star Keeper, 4 trophies, market. Music: ACE-Step tracks for the plan
 | AW.0 | This plan | LIVE (#1321) |
 | AW.1 | Alien types, two-ring wheel, buddy rule; alien book data (73) + book tab; level cap by world; glitch shiny look; stand-in alien art; save check | LIVE (#1322) |
 | AW.2 | World complete checklist + rocket pad teaser; falling star; Build the rocket quest; blast-off scene; Crater Landing; two-way travel; helmets; `landed`; Lift-off achievement | LIVE (#1324) |
-| AW.3 | Wobble Swamp, Crystal Canyons, Floating Rocks + Domes 1-3, Moon boots, Zib battle 1, alien number door | |
-| AW.4 | Glowshroom Forest, Plasma Falls, Dark Side + Domes 4-6, Star lantern, Zib battle 2 | |
-| AW.5 | Space giants + bonus areas; Star Keeper + Zib finale + ending (`moons-lit`) | |
-| AW.6 | Star bits, alien market, Star nets, Moon berries, meteor eggs | |
-| AW.7 | Comet visitor of the day + space weather | |
-| AW.8 | Six alien puzzle spots | |
-| AW.9 | Cosmic forms + stretch questions | |
-| AW.10 | Achievements, trophies, Space Ranger title + suit look, alien board, teacher view + switch | |
+| AW.3 | Wobble Swamp, Crystal Canyons, Floating Rocks + Domes 1-3, Moon boots, Zib battle 1, alien number door | LIVE (#1327) |
+| AW.4 | Glowshroom Forest, Plasma Falls, Dark Side + Domes 4-6, Star lantern, Zib battle 2 | LIVE (#1329) |
+| AW.5 | Space giants + bonus areas; Star Keeper + Zib finale + ending (`moons-lit`) | LIVE (#1332) |
+| AW.6 | Star bits, alien market, Star nets, Moon berries, meteor eggs | LIVE (#1330) |
+| AW.7 | Comet visitor of the day + space weather | LIVE (#1333) |
+| AW.8 | Six alien puzzle spots | LIVE (#1334) |
+| AW.9 | Cosmic forms + stretch questions | LIVE (#1337) |
+| AW.10 | Achievements, trophies, Space Ranger title + suit look, alien board, teacher view + switch | PR |
 | AW.11 | Paint all art + music via Remote Control; swap stand-ins | |
 
 Every stage: save check + tests for what it adds (Monsters test budget is full: extend existing tests rather than add

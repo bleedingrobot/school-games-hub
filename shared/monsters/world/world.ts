@@ -3,7 +3,7 @@
  * Every function takes a `WorldState` and gives back a new one (the old one is never changed).
  */
 import { healTeam, type Bag, type BattleSetup } from '../engine';
-import { speciesOf } from '../monsterBook';
+import { formAt, speciesOf } from '../monsterBook';
 import { makeMonster, TUNING, type Monster } from '../rules';
 import { Dice } from './rng';
 import { findSighting, nextGrassSteps, wildFor, type Sighting } from './encounters';
@@ -14,6 +14,8 @@ import { puzzleById } from '../quests/puzzles';
 import { giantFoe, type Giant } from '../quests/giants';
 import { gateAt, isBlocked, thingAt, warpAt } from './walking';
 import { capFor, LANDED_FLAG, LAUNCH, ROCKET_FLAG, worldChecklist, type LaunchTo } from './planet';
+import { COMET, cometFlag, cometFoe, cometToday } from './comet';
+import { addBits } from '../quests/bits';
 
 export type Maps = Readonly<Record<string, GameMap>>;
 
@@ -23,6 +25,8 @@ export interface WorldOptions extends QuestOptions {
   fast?: boolean;
   /** Today's battle limit is reached (battleCap.ts): no wild battles and no trainers. Tower trainers still battle. */
   resting?: boolean;
+  /** The teacher turned the alien world off for the class (AW.10): the rocket stays on Earth. */
+  alienOff?: boolean;
 }
 
 export const START_BAG: Bag = { potion: 5, ball: 10 };
@@ -175,7 +179,7 @@ export interface InteractOutcome {
   challenge?: Thing;
   thing?: Thing;
   /** A screen to open once the talking is done (the monster box, the monster book, the Tinker or the notice board). */
-  open?: 'box' | 'book' | 'tinker' | 'board' | 'puzzle';
+  open?: 'box' | 'book' | 'tinker' | 'board' | 'puzzle' | 'market';
   /** The puzzle to open (with open: 'puzzle'). */
   puzzle?: string;
   /** A woken giant to battle once the talking is done. */
@@ -184,6 +188,8 @@ export interface InteractOutcome {
   cue?: 'heal' | 'chest';
   /** The rocket is ready: show the blast-off, then `launchTo` this world. */
   launch?: LaunchTo;
+  /** Today's comet visitor is here and ready to battle (the NZ day). */
+  comet?: string;
 }
 
 /**
@@ -221,7 +227,7 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
     return { state };
   }
   if (thing.needs && !keysOf(state).includes(thing.needs)) return { state, thing, talk: { pages: thing.locked ?? [] } };
-  const speaker = thing.kind === 'person' || thing.kind === 'trainer' || thing.kind === 'nurse' ? thing.name : undefined;
+  const speaker = thing.kind === 'person' || thing.kind === 'trainer' || thing.kind === 'nurse' || thing.kind === 'market' ? thing.name : undefined;
   const say = (pages: string[]) => ({ speaker, pages: pages.map((p) => fill(p, state)) });
   if (thing.kind === 'nurse') {
     const healed: WorldState = {
@@ -244,7 +250,7 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
     const opened: WorldState = { ...state, chests: [...state.chests, thing.id], bag: addToBag(state.bag, loot) };
     return { state: opened, thing, cue: 'chest', talk: say([...thing.pages, `You found ${describeLoot(loot)}!`]) };
   }
-  if (thing.kind === 'box' || thing.kind === 'book' || thing.kind === 'tinker' || thing.kind === 'board') return { state, thing, talk: say(thing.pages), open: thing.kind };
+  if (thing.kind === 'box' || thing.kind === 'book' || thing.kind === 'tinker' || thing.kind === 'board' || thing.kind === 'market') return { state, thing, talk: say(thing.pages), open: thing.kind };
   if (thing.kind === 'sign' && thing.hints) return { state, thing, talk: say([...thing.pages, ...areaHints(state, map, opts.maps, opts)]) };
   if (thing.kind === 'nest') {
     const found = searchNest(state, thing, opts);
@@ -262,11 +268,13 @@ export function interact(state: WorldState, opts: WorldOptions): InteractOutcome
     const g = giantTalk(state, thing);
     return { state: g.state, thing, talk: { pages: g.pages }, ...(g.giant ? { giant: g.giant } : {}) };
   }
+  if (thing.kind === 'comet') return { state, thing, ...cometTalk(state, map, opts) };
   if (thing.kind === 'rocket' || thing.kind === 'star') {
     const q = questTalk(state, thing, opts);
     const built = questOf(q?.state ?? state).flags.includes(ROCKET_FLAG);
     if (thing.kind === 'rocket' && built) {
       const to: LaunchTo = map.id === LAUNCH.numora.map ? 'earth' : 'numora';
+      if (to === 'numora' && opts.alienOff) return { state: q?.state ?? state, thing, talk: { pages: [...(q?.pages ?? []), 'The rocket is ready, but your teacher has paused trips to Planet Numora for now. Ask them about it!'] } };
       const where = to === 'earth' ? 'home to Earth' : 'to Planet Numora';
       return { state: q?.state ?? state, thing, talk: { pages: [...(q?.pages ?? []), `The rocket is fuelled and ready. Blast off ${where}!`] }, launch: to };
     }
@@ -319,6 +327,22 @@ export function giantBattle(state: WorldState, opts: WorldOptions, giant: Giant)
   return { kind: 'wild', area: Math.max(map.area, 1), far: true, team: state.team, box: state.box, bag: state.bag, foes: [giantFoe(giant)], faintedShare: true, ...capOf(state) };
 }
 
+/** The comet crater: today's visitor, if the comet landed here and you haven't beaten it yet today. */
+function cometTalk(state: WorldState, map: GameMap, opts: WorldOptions): { talk: Talk; comet?: string } {
+  if (!opts.day) return { talk: { pages: ['A round crater. Comets sometimes land here!'] } };
+  const c = cometToday(opts.day);
+  const name = speciesOf(formAt(c.family, c.level)).name;
+  if (c.map !== map.id) return { talk: { pages: ['A round crater, still warm. Comets sometimes land here!', `Today’s comet landed in ${c.place}, with ${name} riding on it.`] } };
+  if (questOf(state).flags.includes(cometFlag(opts.day))) return { talk: { pages: [`${name} waves from its comet. Come back tomorrow: a new comet lands somewhere on Numora every day!`] } };
+  return { talk: { pages: [`WHOOSH! A comet has landed, and a wild ${name} (level ${c.level}) rides on it!`, `Beat it for ${COMET.bits} bonus Star bits. You can battle a comet visitor once a day.`] }, comet: opts.day };
+}
+
+/** The battle with today's comet visitor (it doesn't count towards the day's battles). */
+export function cometBattle(state: WorldState, opts: WorldOptions, day: string): BattleSetup {
+  const map = mapOf(opts, state);
+  return { kind: 'wild', area: map.area, far: true, team: state.team, box: state.box, bag: state.bag, foes: [cometFoe(day)], faintedShare: true, ...capOf(state) };
+}
+
 export interface FinishedBattle {
   outcome: 'won' | 'lost' | 'ran' | 'caught';
   team: Monster[];
@@ -328,6 +352,8 @@ export interface FinishedBattle {
   foes?: string[];
   caught?: Monster;
   giant?: Giant;
+  /** The comet visitor's NZ day, for a comet battle. */
+  comet?: string;
 }
 
 export interface BattlePrize {
@@ -370,6 +396,11 @@ export function finishBattle(state: WorldState, result: FinishedBattle, trainer?
     const map = mapOf(opts, state);
     if (result.giant) next = finishGiant(next, result.giant, result.outcome);
     const lines: string[] = [];
+    if (result.comet && (result.outcome === 'won' || result.outcome === 'caught') && !questOf(next).flags.includes(cometFlag(result.comet))) {
+      const q = questOf(next);
+      next = { ...next, quest: { ...q, flags: [...q.flags, cometFlag(result.comet)], ...(result.outcome === 'won' ? { bits: addBits(q.bits, { star: COMET.bits }) } : {}) } };
+      lines.push(result.outcome === 'won' ? `Comet bonus: ${COMET.bits} Star bits!` : 'You caught the comet visitor!');
+    }
     for (const ev of battleEvents(map, result.outcome, result.foes ?? [], trainer, result.caught)) {
       const r = recordEvent(next, ev, opts);
       next = r.state;

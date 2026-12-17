@@ -2,7 +2,7 @@
 import { createContext, useContext, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { checkTypedName, TYPED_NAME_MAX } from '../../../../shared/trader/names';
 import {
-  BELTS, CHEESE_MOON, CLOUDS, COMET_PRICE, EFFECTS, LIFE, MAX_COMETS, MAX_EFFECTS, MAX_MOONS, MOON_LOOKS, MOON_PRICE_PIECE, NAME_FIRST, WHALE_COLOURS, WHALES_FACT, WHALES_PRICE, NAME_SECOND, PLANETS, RINGS, SIZES, SKY_COLOURS,
+  BELTS, CHEESE_MOON, GLIM_MOON, CLOUDS, COMET_PRICE, EFFECTS, LIFE, MAX_COMETS, MAX_EFFECTS, MAX_MOONS, MOON_LOOKS, MOON_PRICE_PIECE, NAME_FIRST, WHALE_COLOURS, WHALES_FACT, WHALES_PRICE, NAME_SECOND, PLANETS, RINGS, SIZES, SKY_COLOURS,
   SUNS, SURFACES, SYSTEM_TECH, TECH, TINTS, BACKGROUNDS, lifeProblem, pieceName, planetPrice,
   type BeltKind, type EffectKind, type LifeKind, type Named, type PlanetKind, type PlanetPick, type RingKind, type SunKind, type SystemDesign, type SystemTechKind, type TechKind,
 } from '../../../../shared/trader/system';
@@ -133,7 +133,9 @@ export function NamePicker({ value, onChange, what, typing }: { value: Named; on
 
 // ——— The picker ———
 
-export function Picker({ sel, design, step, onStep, onEdit: edit, onPeek, onBuild, onRemovePlanet, onMove, options, credits, busy, typing }: {
+export function Picker({ sel, design, step, onStep, onEdit: edit, onPeek, onBuild, onRemovePlanet, onMove, options, credits, busy, typing, alienPack = false }: {
+  /** The Alien Forge pack (B.5): its pieces show only once the aliens have arrived. */
+  alienPack?: boolean;
   sel: Sel;
   /** The class lets pupils type names. */
   typing: boolean;
@@ -202,8 +204,8 @@ export function Picker({ sel, design, step, onStep, onEdit: edit, onPeek, onBuil
 
         {planet && id === 'type' && (
           <div className="stf-choices">
-            {(Object.keys(PLANETS) as PlanetKind[]).map((kind) => (
-              <Choice key={kind} group="planet" k={kind} emoji={PLANET_LOOK[kind].emoji} colour={PLANET_LOOK[kind].colour} label={PLANETS[kind].name} tag={PLANETS[kind].silly ? 'Made up!' : undefined}
+            {(Object.keys(PLANETS) as PlanetKind[]).filter((k) => alienPack || !PLANETS[k].alien).map((kind) => (
+              <Choice key={kind} group="planet" k={kind} emoji={PLANET_LOOK[kind].emoji} colour={PLANET_LOOK[kind].colour} label={PLANETS[kind].name} tag={PLANETS[kind].alien ? 'Alien!' : PLANETS[kind].silly ? 'Made up!' : undefined}
                 sub={cr(planetPrice({ kind, size: planet.size }))} on={planet.kind === kind} lock={short(planetPrice({ kind, size: planet.size }), planet.kind === kind, credits)} onClick={() => setP((p) => fitPlanet({ ...p, kind }))} />
             ))}
           </div>
@@ -215,7 +217,7 @@ export function Picker({ sel, design, step, onStep, onEdit: edit, onPeek, onBuil
             ))}
           </div>
         )}
-        {planet && id === 'looks' && <Looks p={planet} setP={setP} credits={credits} />}
+        {planet && id === 'looks' && <Looks p={planet} setP={setP} credits={credits} alienPack={alienPack} />}
         {planet && id === 'effects' && (
           <>
             <p className="st-soft">Pick up to {MAX_EFFECTS}.</p>
@@ -237,7 +239,7 @@ export function Picker({ sel, design, step, onStep, onEdit: edit, onPeek, onBuil
             {[1, 2, 3].map((tier) => (
               <Group key={tier} title={`Tier ${tier}`} hint={tier === 3 ? '(the showpieces)' : undefined}>
                 <div className="stf-choices">
-                  {(Object.keys(TECH) as TechKind[]).filter((k) => TECH[k].tier === tier).map((kind) => {
+                  {(Object.keys(TECH) as TechKind[]).filter((k) => TECH[k].tier === tier && (alienPack || !TECH[k].alien)).map((kind) => {
                     const on = planet.tech.some((t) => t.kind === kind);
                     const need = TECH[kind].needs;
                     const why = on ? null : need === 'solid' && !PLANETS[planet.kind].solid ? 'Needs solid ground' : need === 'moon' && !planet.moons.length ? 'Needs a moon first' : null;
@@ -253,7 +255,7 @@ export function Picker({ sel, design, step, onStep, onEdit: edit, onPeek, onBuil
         )}
         {planet && id === 'name' && <NamePicker key={planet.id} what="This planet" typing={typing} value={planet} onChange={(n) => setP((p) => withNames(p, n))} />}
 
-        {sel.k === 'extras' && <Extras id={id} design={design} onEdit={onEdit} typing={typing} credits={credits} />}
+        {sel.k === 'extras' && <Extras id={id} design={design} onEdit={onEdit} typing={typing} credits={credits} alienPack={alienPack} />}
 
         {id === 'build' && <BuildStep options={options.filter((o) => sameWhere(o.piece.where, sel))} credits={credits} busy={busy} onBuild={onBuild} />}
       </div>
@@ -269,7 +271,7 @@ export function Picker({ sel, design, step, onStep, onEdit: edit, onPeek, onBuil
 
 const sameWhere = (w: Where, sel: Sel): boolean => (sel.k === 'sun' ? w === 'sun' : sel.k === 'extras' ? w === 'extras' : w === sel.id);
 
-function Looks({ p, setP, credits }: { p: PlanetPick; setP: (f: (p: PlanetPick) => PlanetPick) => void; credits: number }) {
+function Looks({ p, setP, credits, alienPack }: { p: PlanetPick; setP: (f: (p: PlanetPick) => PlanetPick) => void; credits: number; alienPack: boolean }) {
   const wonder = !!PLANETS[p.kind].wonder;
   return (
     <>
@@ -317,7 +319,7 @@ function Looks({ p, setP, credits }: { p: PlanetPick; setP: (f: (p: PlanetPick) 
           {p.moons.map((m, n) => (
             <div key={m.id} className="stf-moon">
               <strong>{m.yours ? 'Your moon' : `Moon ${n + 1}`}</strong>
-              <Swatches label={`Look of moon ${n + 1}`} colours={MOON_NAMES.slice(0, MOON_LOOKS).map((name, i) => [name, i === CHEESE_MOON ? '#f5cf40' : `hsl(${i * 40} ${i % 2 ? 15 : 35}% ${55 + (i % 3) * 8}%)`] as const)} value={m.look} onPick={(look) => setP((q) => ({ ...q, moons: q.moons.map((y) => (y.id === m.id ? { ...y, look } : y)) }))} />
+              <Swatches label={`Look of moon ${n + 1}`} colours={MOON_NAMES.slice(0, alienPack || m.look === GLIM_MOON ? MOON_LOOKS : GLIM_MOON).map((name, i) => [name, i === GLIM_MOON ? '#c070f0' : i === CHEESE_MOON ? '#f5cf40' : `hsl(${i * 40} ${i % 2 ? 15 : 35}% ${55 + (i % 3) * 8}%)`] as const)} value={m.look} onPick={(look) => setP((q) => ({ ...q, moons: q.moons.map((y) => (y.id === m.id ? { ...y, look } : y)) }))} />
               <button type="button" className="st-btn st-btn--small" onClick={() => setP((q) => ({ ...q, moons: q.moons.filter((y) => y.id !== m.id) }))} aria-label={`Remove moon ${n + 1}`}>Remove</button>
             </div>
           ))}
@@ -364,7 +366,7 @@ function LifeStep({ planet, slot, design, setP, credits }: { planet: PlanetPick;
   );
 }
 
-function Extras({ id, design, onEdit, typing, credits }: { id: string; design: SystemDesign; onEdit: (d: SystemDesign) => void; typing: boolean; credits: number }) {
+function Extras({ id, design, onEdit, typing, credits, alienPack }: { id: string; design: SystemDesign; onEdit: (d: SystemDesign) => void; typing: boolean; credits: number; alienPack: boolean }) {
   if (id === 'belt') {
     return (
       <>
@@ -438,7 +440,7 @@ function Extras({ id, design, onEdit, typing, credits }: { id: string; design: S
         {[1, 2, 3].map((tier) => (
           <Group key={tier} title={`Tier ${tier}`} hint={tier === 3 ? '(the showpieces)' : undefined}>
             <div className="stf-choices">
-              {(Object.keys(SYSTEM_TECH) as SystemTechKind[]).filter((k) => SYSTEM_TECH[k].tier === tier).map((kind) => {
+              {(Object.keys(SYSTEM_TECH) as SystemTechKind[]).filter((k) => SYSTEM_TECH[k].tier === tier && (alienPack || !SYSTEM_TECH[k].alien)).map((kind) => {
                 const on = design.tech.some((t) => t.kind === kind);
                 const need = SYSTEM_TECH[kind].needs;
                 const why = on ? null : need === 'belt' && !design.belt ? 'Needs an asteroid belt' : need === 'twoPlanets' && design.planets.length < 2 ? 'Needs two planets' : null;

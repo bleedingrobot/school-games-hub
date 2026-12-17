@@ -1,5 +1,5 @@
 /**
- * The campaign map: ten levels along a trail, with stars, the times tables each one
+ * The campaign map: ten levels a world along a trail (World 2, the Underdeep, once level 11 opens), with stars, and each one
  * practises, and locks until the level before's Level Key is passed.
  *
  * With the painted night map (art.ts), wide screens get the painting with a small gem button for each
@@ -8,9 +8,10 @@
  */
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { CAMPAIGN } from "../../../../shared/gem-keep/levels";
-import { campaignTables } from "../../../../shared/maths/selector";
+import { WORLD_SIZE, worldOf } from "../../../../shared/gem-keep/config";
 import { KeyBadge } from "../../../kit";
 import { CAMPAIGN_MARKERS, campaignUrl } from "../art";
+import { KEEP_LOOKS, type KeepLook } from "../../../../shared/gem-keep/modes";
 import { isUnlocked, totalStars, type CampaignProgress } from "../progress";
 import { TEXT } from "../strings";
 import { HubButtons } from "./HubButtons";
@@ -38,8 +39,22 @@ export function CampaignMap({
   taleWon = [],
   taleWords,
   taleButton,
+  heroic = [],
+  onHeroic,
+  endless,
+  look = 'castle',
+  onLook,
 }: {
   progress: CampaignProgress;
+  /** Level ids won on Heroic (a purple 4th star). */
+  heroic?: string[];
+  /** Plays a 3-star level on Heroic. */
+  onHeroic?: (index: number) => void;
+  /** Endless Depths, once level 12 is won: the best wave and how to start. */
+  endless?: { best: number; onPlay: () => void };
+  /** The Keep look picked, and picking another. */
+  look?: KeepLook;
+  onLook?: (look: KeepLook) => void;
   /** Which levels' Tale challenges are won (docs/plans/stories/PLAN.md, ST.4). */
   taleWon?: boolean[];
   /** A level's Tale challenge, in words. */
@@ -55,7 +70,11 @@ export function CampaignMap({
   const open = CAMPAIGN.map((_, i) => isUnlocked(progress, IDS, i));
   // The furthest open level that hasn't been won yet glows.
   const next = open.lastIndexOf(true);
-  const painting = campaignUrl(false);
+  // World 2 (the Underdeep) opens with level 11; the map shows one world at a time, starting on the newest level's.
+  const world2Open = open[WORLD_SIZE] ?? false;
+  const [world, setWorld] = useState<1 | 2>(worldOf(Math.max(0, next)));
+  const shownLevels = CAMPAIGN.map((_, i) => i).filter((i) => worldOf(i) === world);
+  const painting = world === 1 ? campaignUrl(false) : null;
   const wide = useWide();
   const trailStyle = painting
     ? ({ "--gk-map-small": `url(${campaignUrl(true)})` } as React.CSSProperties)
@@ -64,13 +83,36 @@ export function CampaignMap({
     <section
       className="gk-campaign"
       data-night={painting ? true : undefined}
+      data-deep={world === 2 || undefined}
       data-world={(painting && wide) || undefined}
       aria-labelledby="gk-map-title"
     >
       <header className="gk-campaign__head">
         <div>
-          <h1 id="gk-map-title">{TEXT.mapTitle}</h1>
-          <p>{TEXT.mapIntro}</p>
+          <h1 id="gk-map-title">{world === 2 ? TEXT.mapTitle2 : TEXT.mapTitle}</h1>
+          <p>{world === 2 ? TEXT.mapIntro2 : TEXT.mapIntro}</p>
+          {onLook && (
+            <span className="gk-looks" role="group" aria-label={TEXT.looksLabel}>
+              {KEEP_LOOKS.map((l) => {
+                const open = totalStars(progress) >= l.stars;
+                return (
+                  <button key={l.id} type="button" className="button gk-looks__button" aria-pressed={look === l.id} disabled={!open}
+                    title={open ? l.name : TEXT.lookLocked(l.stars)} onClick={() => onLook(l.id)}>
+                    <span aria-hidden="true">{open ? l.emoji : '🔒'}</span> {l.name}
+                  </button>
+                );
+              })}
+            </span>
+          )}
+          {world2Open && (
+            <span className="gk-worlds" role="group" aria-label={TEXT.worldsLabel}>
+              {([1, 2] as const).map((w) => (
+                <button key={w} type="button" className="button gk-worlds__button" aria-pressed={world === w} onClick={() => setWorld(w)}>
+                  {TEXT.worldName(w)}
+                </button>
+              ))}
+            </span>
+          )}
         </div>
         <span className="gk-campaign__side">
           <span className="gk-campaign__total">
@@ -94,6 +136,8 @@ export function CampaignMap({
           onPlay={onPlay}
           taleWon={taleWon}
           taleWords={taleWords}
+          heroic={heroic}
+          onHeroic={onHeroic}
         />
       ) : (
         <ol
@@ -101,41 +145,59 @@ export function CampaignMap({
           data-painted={painting ? true : undefined}
           style={trailStyle}
         >
-          {CAMPAIGN.map((level, i) => {
+          {shownLevels.map((i) => {
+            const level = CAMPAIGN[i];
+            const k = i % WORLD_SIZE;
             const stars = progress[level.id]?.stars ?? 0;
-            const tables = campaignTables(i + 1);
             return (
               <li key={level.id}>
                 <button
                   type="button"
                   className="gk-stop"
-                  data-key={i < 9 ? String(i + 1) : undefined}
+                  data-key={k < 9 ? String(k + 1) : undefined}
                   disabled={!open[i]}
                   data-next={
                     (i === next && !progress[level.id]?.keyPassed) || undefined
                   }
-                  aria-label={`${TEXT.levelLabel(i + 1, level.name)}. ${TEXT.levelStars(stars)}. ${TEXT.tablesLabel(tables)}.${open[i] ? "" : ` ${TEXT.locked(i)}.`}`}
+                  aria-label={`${TEXT.levelLabel(i + 1, level.name)}. ${TEXT.levelStars(stars)}.${open[i] ? "" : ` ${TEXT.locked(i)}.`}`}
                   title={open[i] ? level.intro : TEXT.locked(i)}
                   onClick={() => onPlay(i)}
                 >
-                  {i < 9 && <KeyBadge k={String(i + 1)} />}
+                  {k < 9 && <KeyBadge k={String(k + 1)} />}
                   <span className="gk-stop__number" aria-hidden="true">
                     {i + 1}
                   </span>
                   <span className="gk-stop__name">{level.name}</span>
-                  <span className="gk-stop__tables">{TEXT.tables(tables)}</span>
                   <Stars stars={stars} className="gk-stop__stars" />
                   {taleWon[i] && <span className="gk-stop__tale" title="Tale challenge won">📜</span>}
+                  {heroic.includes(level.id) && <span className="gk-stop__heroic" title={TEXT.heroicWon}>★</span>}
                   {!open[i] && (
                     <span className="gk-stop__lock">
                       <span aria-hidden="true">🔒</span> {TEXT.locked(i)}
                     </span>
                   )}
                 </button>
+                {onHeroic && stars === 3 && (
+                  <button type="button" className="button gk-heroic" data-won={heroic.includes(level.id) || undefined}
+                    title={TEXT.heroicAbout} onClick={() => onHeroic(i)}>⚔️ {TEXT.heroic}</button>
+                )}
               </li>
             );
           })}
         </ol>
+      )}
+      {world === 2 && world2Open && (
+        <div className="gk-endless">
+          <h2>🕳️ {TEXT.endlessName}</h2>
+          {endless ? (
+            <>
+              <p>{TEXT.endlessAbout(endless.best)}</p>
+              <button type="button" className="button button--play" onClick={endless.onPlay}>{TEXT.endlessName}</button>
+            </>
+          ) : (
+            <p>🔒 {TEXT.endlessLocked}</p>
+          )}
+        </div>
       )}
       <p className="gk-campaign__note" role="status">
         {note}
@@ -165,7 +227,11 @@ function PaintedWorld({
   onPlay,
   taleWon,
   taleWords,
+  heroic,
+  onHeroic,
 }: {
+  heroic: string[];
+  onHeroic?: (index: number) => void;
   painting: string;
   progress: CampaignProgress;
   open: boolean[];
@@ -175,12 +241,12 @@ function PaintedWorld({
   taleWords?: (index: number) => string;
 }) {
   // The card shows the level pointed at, otherwise the one focused or picked (the next level to start with).
-  const [picked, setPicked] = useState(Math.max(0, next));
+  const [picked, setPicked] = useState(Math.min(WORLD_SIZE - 1, Math.max(0, next)));
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? picked;
   const level = CAMPAIGN[shown];
   const stars = progress[level.id]?.stars ?? 0;
-  const route = CAMPAIGN_MARKERS.slice(0, CAMPAIGN.length)
+  const route = CAMPAIGN_MARKERS.slice(0, WORLD_SIZE)
     .map(([x, y]) => `${(x * 100).toFixed(2)},${(y * 100).toFixed(2)}`)
     .join(" ");
   return (
@@ -199,7 +265,7 @@ function PaintedWorld({
           <polyline className="gk-world__route-dots" points={route} />
         </svg>
         <ol className="gk-world__stops">
-          {CAMPAIGN.map((l, i) => {
+          {CAMPAIGN.slice(0, WORLD_SIZE).map((l, i) => {
             const [x, y] = CAMPAIGN_MARKERS[i] ?? [0.5, 0.5];
             const s = progress[l.id]?.stars ?? 0;
             return (
@@ -232,6 +298,7 @@ function PaintedWorld({
                     <i key={n} data-on={n <= s || undefined} />
                   ))}
                   {taleWon[i] && <b className="gk-gemstop__tale">📜</b>}
+                  {heroic.includes(l.id) && <b className="gk-gemstop__heroic">★</b>}
                 </span>
               </li>
             );
@@ -243,9 +310,6 @@ function PaintedWorld({
         <h2>{level.name}</h2>
         {level.intro && <p>{level.intro}</p>}
         <p className="gk-world__meta">
-          <span className="gk-stop__tables">
-            {TEXT.tables(campaignTables(shown + 1))}
-          </span>
           <Stars stars={stars} className="gk-world__stars" />
         </p>
         {taleWords && open[shown] && (
@@ -262,7 +326,12 @@ function PaintedWorld({
           >
             {TEXT.playLevel(shown + 1)}
           </button>
-        ) : (
+        ) : null}
+        {open[shown] && onHeroic && stars === 3 ? (
+          <button type="button" className="button gk-heroic" data-won={heroic.includes(level.id) || undefined}
+            title={TEXT.heroicAbout} onClick={() => onHeroic(shown)}>⚔️ {TEXT.heroic}{heroic.includes(level.id) ? ' ★' : ''}</button>
+        ) : null}
+        {open[shown] ? null : (
           <p className="gk-world__lock">
             <span aria-hidden="true">🔒</span> {TEXT.locked(shown)}
           </p>

@@ -4,7 +4,7 @@ import { LADDER } from '../maths/ladder';
 import { markQuestion } from '../maths/serverQuestions';
 import { ladderSkillOf } from '../maths/untimed';
 import { centuryView, hideAnswer, isTimedSkill, makeSet, showAnswer, skillsFor } from './choices';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { UNLIMITED_GAMES } from '../unlimited';
 import { checkpointsPassed } from './config';
 import { CHEST_GAMES } from './rewards';
@@ -57,7 +57,10 @@ describe('Century Club choices', () => {
     expect(checkpointsPassed(20, 60)).toEqual([25, 50]);
     expect(checkpointsPassed(100, 120)).toEqual([]);
     // A chest's Bonus Turns games match the database's list, and every chest game gives something.
-    const sql = readFileSync(new URL('../../supabase/migrations/20261203063340_century_chests.sql', import.meta.url), 'utf8');
+    // The newest migration that (re)makes century_turns_games() holds the list.
+    const dir = new URL('../../supabase/migrations/', import.meta.url);
+    const newest = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().filter((f) => readFileSync(new URL(f, dir), 'utf8').includes('function public.century_turns_games()')).pop()!;
+    const sql = readFileSync(new URL(newest, dir), 'utf8');
     const list = sql.slice(sql.indexOf('century_turns_games()\nreturns'), sql.indexOf(']::text[]'));
     expect([...list.matchAll(/'([a-z-]+)'/g)].map((m) => m[1])).toEqual(UNLIMITED_GAMES.map((g) => g.id));
     expect(CHEST_GAMES.every((g) => g.lifts || g.pouch)).toBe(true);

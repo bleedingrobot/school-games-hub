@@ -23,7 +23,7 @@ import type { TopicId } from '../maths/skillPacks';
 import { bandFor, quickSeconds } from './bands';
 import { attackType, speciesOf, type Attack } from './monsterBook';
 import {
-  catchChance, damageFor, expYield, gainExp, makeMonster, maxHpOf, TUNING,
+  attacksOf, catchChance, damageFor, expYield, gainExp, makeMonster, maxHpOf, TUNING,
   type AnswerResult, type Effect, type Monster,
 } from './rules';
 import { TYPE_TOPIC, typeMultiplier } from './types';
@@ -31,7 +31,7 @@ import { TYPE_TOPIC, typeMultiplier } from './types';
 export const MAX_TEAM = 6;
 
 /** `repel` is only used on the map (the world's Bag menu); a battle refuses it. */
-export type ItemId = 'potion' | 'super-potion' | 'ball' | 'great-ball' | 'repel';
+export type ItemId = 'potion' | 'super-potion' | 'ball' | 'great-ball' | 'repel' | 'star-net' | 'moon-berry';
 export type Bag = Partial<Record<ItemId, number>>;
 
 export type Phase = 'choose' | 'replace' | 'won' | 'lost' | 'ran' | 'caught';
@@ -56,6 +56,8 @@ export interface BattleState {
   questions: number;
   /** The battle's "Power up!" answer, once it is asked (before its first attack). */
   powerUp?: AnswerResult;
+  /** The power up asked the next rung up the ladder (Planet Numora, alien world AW.9): it boosts more. */
+  stretch?: true;
   /** Monsters knocked out after fighting still share the exp (James, 28 Nov 2026). Saves from before leave it out. */
   faintedShare?: true;
   /** The level cap for this battle: 70 once the pupil has landed on Planet Numora, else left out (50). */
@@ -80,10 +82,10 @@ export type BattleAction =
   /** `answer` is left out once the power up is answered (it counts instead); old saves carry one per attack. */
   | { kind: 'fight'; attack: number; answer?: AnswerResult }
   /** The battle's one question, asked before its first attack. Takes no turn: the foe does not act. */
-  | { kind: 'power-up'; answer: AnswerResult }
+  | { kind: 'power-up'; answer: AnswerResult; stretch?: true }
   | { kind: 'switch'; to: number }
   | { kind: 'item'; item: ItemId; target?: number }
-  | { kind: 'catch'; answer: AnswerResult; ball?: 'ball' | 'great-ball' }
+  | { kind: 'catch'; answer: AnswerResult; ball?: 'ball' | 'great-ball' | 'star-net' }
   | { kind: 'run' };
 
 export type BattleEvent =
@@ -99,6 +101,8 @@ export type BattleEvent =
   | { kind: 'exp'; monster: string; amount: number }
   | { kind: 'level-up'; monster: string; level: number }
   | { kind: 'evolved'; from: string; to: string }
+  /** Grew into its Cosmic form (alien world AW.9). */
+  | { kind: 'cosmic'; monster: string }
   | { kind: 'ran' }
   | { kind: 'won' }
   | { kind: 'lost' };
@@ -205,6 +209,7 @@ export function play(prev: BattleState, action: BattleAction, random: () => numb
     if (!['right', 'quick-right', 'wrong'].includes(action.answer)) refuse('Unknown answer result');
     s.questions += 1;
     s.powerUp = action.answer;
+    if (action.stretch) s.stretch = true;
     events.push({ kind: 'power-up', answer: action.answer });
     return { state: s, events };
   }
@@ -214,14 +219,14 @@ export function play(prev: BattleState, action: BattleAction, random: () => numb
 
   switch (action.kind) {
     case 'fight': {
-      const attack = speciesOf(me().species).attacks[action.attack];
+      const attack = attacksOf(me())[action.attack];
       if (!attack) refuse('That monster has no such attack');
       const type = attackType(speciesOf(me().species), attack);
       let hit: ReturnType<typeof damageFor>;
       if (action.answer === undefined) {
         // Attacks ask nothing: the opening power up boosts them all.
         if (s.powerUp === undefined) refuse('Answer the power up question first');
-        hit = damageFor(me(), attack.power, foe(), 'right', random(), type, s.powerUp ? TUNING.powerUp[s.powerUp] : 1);
+        hit = damageFor(me(), attack.power, foe(), 'right', random(), type, s.powerUp ? (s.stretch ? TUNING.stretchPowerUp : TUNING.powerUp)[s.powerUp] : 1);
       } else {
         if (!['right', 'quick-right', 'wrong'].includes(action.answer)) refuse('Unknown answer result');
         s.questions += 1;
@@ -243,7 +248,7 @@ export function play(prev: BattleState, action: BattleAction, random: () => numb
     case 'item': {
       const have = s.bag[action.item] ?? 0;
       if (have < 1) refuse('You have none of those');
-      const heal = action.item === 'potion' ? TUNING.potionHeal : action.item === 'super-potion' ? TUNING.superPotionHeal : refuse('That is not a healing item');
+      const heal = action.item === 'potion' ? TUNING.potionHeal : action.item === 'super-potion' ? TUNING.superPotionHeal : action.item === 'moon-berry' ? TUNING.moonBerryHeal : refuse('That is not a healing item');
       const target = s.team[action.target ?? s.active];
       if (!target) refuse('No such monster');
       if (target.hp <= 0) refuse('That monster is tired; a potion cannot help');
@@ -344,6 +349,7 @@ function shareExp(s: BattleState, events: BattleEvent[]) {
       events.push({ kind: 'evolved', from: name, to });
       name = to;
     }
+    if (result.cosmic) events.push({ kind: 'cosmic', monster: name });
     s.team[i] = result.monster;
   }
 }

@@ -15,7 +15,7 @@ import { RAW_MAPS, WORLD_MAPS } from '../../../../shared/monsters/maps';
 import type { TiledMap } from '../../../../shared/monsters/world/mapLoader';
 import type { Dir, GameMap, Thing, WorldState } from '../../../../shared/monsters/world/types';
 import { arrivalOf } from '../RareArrival';
-import { badgeName, finishBattle, launchTo, giantBattle, meet, placeAt, trainerBattle, wildBattle, type InteractOutcome, type Maps, type WorldOptions } from '../../../../shared/monsters/world/world';
+import { badgeName, cometBattle, finishBattle, launchTo, giantBattle, meet, placeAt, trainerBattle, wildBattle, type InteractOutcome, type Maps, type WorldOptions } from '../../../../shared/monsters/world/world';
 import type { Giant } from '../../../../shared/monsters/quests/giants';
 import { coldEggs, coldWords, eggWarmth } from '../../../../shared/monsters/quests/eggs';
 import { nextStep } from '../../../../shared/monsters/quests/nextStep';
@@ -35,7 +35,7 @@ import { drawFrame, paintedVersion, ringPhase, scaleFor, tileAt, twinklePhase, t
 import type { WorldSettings } from './settings';
 import { loadSheets, paintMap, TileCache } from './tiles';
 import './world.css';
-import { BlastOff } from './BlastOff';
+import { BlastOff, MoonsLit } from './BlastOff';
 import type { LaunchTo } from '../../../../shared/monsters/world/planet';
 
 export interface WorldGameProps {
@@ -48,6 +48,8 @@ export interface WorldGameProps {
   fast?: boolean;
   /** Today's battle limit is reached: no wild battles and no trainers until tomorrow (Towers stay open). */
   resting?: boolean;
+  /** The teacher turned the alien world off for the class (AW.10). */
+  alienOff?: boolean;
   /** Change `nonce` to move the player: the test page's "Teleport to". */
   teleport?: { nonce: number; map: string; x: number; y: number; facing?: Dir };
   /** Change `nonce` to change the game state: the test page's "Give me all badges" and "Give me a full team and bag". */
@@ -79,7 +81,7 @@ interface TalkState {
   after?: () => void;
 }
 
-type Scene2 = { kind: 'walk' } | { kind: 'flash'; setup: BattleSetup; trainer?: Thing; giant?: Giant } | { kind: 'battle'; setup: BattleSetup; trainer?: Thing; giant?: Giant; key: number };
+type Scene2 = { kind: 'walk' } | { kind: 'flash'; setup: BattleSetup; trainer?: Thing; giant?: Giant; comet?: string } | { kind: 'battle'; setup: BattleSetup; trainer?: Thing; giant?: Giant; comet?: string; key: number };
 
 const KEYS: Record<string, Dir> = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
@@ -93,12 +95,14 @@ const questKey = (w: WorldState) => {
 };
 
 export function WorldGame({
-  initial, settings, onSettingsChange, maps = WORLD_MAPS, rawMaps = RAW_MAPS, fast = false, resting = false, teleport, cheat, onBattling, onState, onBattle, onMoment, enabledTopics, random, packFor, ladder, timeScale = 1, quest = {},
+  initial, settings, onSettingsChange, maps = WORLD_MAPS, rawMaps = RAW_MAPS, fast = false, resting = false, alienOff = false, teleport, cheat, onBattling, onState, onBattle, onMoment, enabledTopics, random, packFor, ladder, timeScale = 1, quest = {},
 }: WorldGameProps) {
   const [world, setWorld] = useState<WorldState>(initial);
   const [scene, setScene] = useState<Scene2>({ kind: 'walk' });
   /** The rocket is blasting off to this world (alien world plan AW.2). */
   const [blast, setBlast] = useState<LaunchTo | null>(null);
+  /** The ending: the Star Keeper beaten or caught (alien world plan AW.5). */
+  const [ending, setEnding] = useState(false);
   const [talk, setTalk] = useState<TalkState | null>(null);
   const [menu, setMenu] = useState<{ page: MenuPage; from: 'menu' | 'object'; puzzle?: string } | null>(null);
   const [sheets, setSheets] = useState<TileCache | null>(null);
@@ -110,7 +114,7 @@ export function WorldGame({
   const scenes = useRef(new Map<string, Scene>());
   const fade = useRef({ at: -1e9 });
   const battleKey = useRef(0);
-  const opts = useMemo<WorldOptions>(() => ({ maps, fast, resting, ...quest }), [maps, fast, resting, quest.day, quest.player, quest.playDays]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opts = useMemo<WorldOptions>(() => ({ maps, fast, resting, ...quest, ...(alienOff ? { alienOff } : {}) }), [maps, fast, resting, alienOff, quest.day, quest.player, quest.playDays]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Always-current copies, so the controller's callbacks never use an old one.
   const { soundOn } = useSound();
@@ -125,7 +129,7 @@ export function WorldGame({
 
   const ctrl = useRef<WalkController | null>(null);
 
-  const startBattle = useCallback((setup: BattleSetup, trainer?: Thing, giant?: Giant) => {
+  const startBattle = useCallback((setup: BattleSetup, trainer?: Thing, giant?: Giant, comet?: string) => {
     const ts = live.current.timeScale;
     cue('flash');
     // You have now met these monsters: they go in the monster book even if you run away.
@@ -139,10 +143,10 @@ export function WorldGame({
       window.matchMedia?.('(max-width: 900px)').matches ? scene.small : scene.wide,
       trainer && personPic(trainer.name),
     );
-    const go = () => setScene({ kind: 'battle', setup, trainer, giant, key: ++battleKey.current });
+    const go = () => setScene({ kind: 'battle', setup, trainer, giant, comet, key: ++battleKey.current });
     if (ts === 0) go();
     else {
-      setScene({ kind: 'flash', setup, trainer, giant });
+      setScene({ kind: 'flash', setup, trainer, giant, comet });
       window.setTimeout(go, 520 * ts);
     }
   }, [cue]);
@@ -174,6 +178,8 @@ export function WorldGame({
             ? () => startBattle(trainerBattle(ctrl.current!.state, opts, out.challenge!), out.challenge)
             : out.giant
               ? () => startBattle(giantBattle(ctrl.current!.state, opts, out.giant!), undefined, out.giant)
+              : out.comet
+              ? () => startBattle(cometBattle(ctrl.current!.state, opts, out.comet!), undefined, undefined, out.comet)
               : out.open
               ? () => setMenu({ page: out.open!, from: 'object', puzzle: out.puzzle })
               : out.launch
@@ -407,8 +413,9 @@ export function WorldGame({
   const settle = (result: BattleResult) => {
     const trainer = scene.kind === 'battle' ? scene.trainer : undefined;
     const giant = scene.kind === 'battle' ? scene.giant : undefined;
+    const comet = scene.kind === 'battle' ? scene.comet : undefined;
     const foes = scene.kind === 'battle' ? scene.setup.foes : [];
-    return finishBattle(ctrl.current!.state, { ...result, foes: foes.map((f) => f.species), ...(result.outcome === 'caught' ? { caught: foes[0] } : {}), ...(giant ? { giant } : {}) }, trainer, opts);
+    return finishBattle(ctrl.current!.state, { ...result, foes: foes.map((f) => f.species), ...(result.outcome === 'caught' ? { caught: foes[0] } : {}), ...(giant ? { giant } : {}), ...(comet ? { comet } : {}) }, trainer, opts);
   };
   /** The prize lines for the Victory page: a trainer's items, a badge, then bits and quest news. */
   const prizeFor = (result: BattleResult): string[] => {
@@ -426,10 +433,11 @@ export function WorldGame({
     const c = ctrl.current!;
     const trainer = scene.kind === 'battle' ? scene.trainer : undefined;
     const giant = scene.kind === 'battle' ? scene.giant : undefined;
+    const comet = scene.kind === 'battle' ? scene.comet : undefined;
     if (scene.kind === 'battle') {
       live.current.onBattle?.(
         {
-          id: crypto.randomUUID(), map: c.state.map, ...(trainer ? { trainer: trainer.id } : {}), ...(giant ? { giant: giant.id } : {}),
+          id: crypto.randomUUID(), map: c.state.map, ...(trainer ? { trainer: trainer.id } : {}), ...(giant ? { giant: giant.id } : {}), ...(comet ? { comet } : {}),
           setup: structuredClone(scene.setup), steps: result.steps, outcome: result.outcome,
         },
         trainer,
@@ -440,6 +448,12 @@ export function WorldGame({
     setScene({ kind: 'walk' });
     if (result.outcome === 'lost') {
       showTalk({ speaker: undefined, pages: ['Your team is tired, so you hurried back to your last healing spot. Everyone is rested and nothing was lost!'] });
+      return;
+    }
+    // The Star Keeper: the moons light up again.
+    if (giant?.id === 'starkeeper' && (result.outcome === 'won' || result.outcome === 'caught')) {
+      c.lock();
+      setEnding(true);
       return;
     }
     // The prizes were shown on the Victory page; a beaten trainer still has their say.
@@ -521,6 +535,19 @@ export function WorldGame({
           aria-label={`The map of ${map.name}. Walk with the arrow keys or W A S D, or tap a spot. Press Space to talk.`}
           onPointerDown={onCanvasTap}
         />
+        {ending && (
+          <MoonsLit
+            onDone={() => {
+              setEnding(false);
+              ctrl.current!.unlock();
+              showTalk({ pages: [
+                'Both moons shine over Planet Numora again! Every alien monster wakes up happy.',
+                'Zib runs in, jumping up and down. "You did it! You are a hero of TWO worlds!"',
+                'Your rocket is still on the pad. Fly home any time, and come back to catch every alien.',
+              ] });
+            }}
+          />
+        )}
         {blast && (
           <BlastOff
             to={blast}

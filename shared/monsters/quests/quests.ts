@@ -100,6 +100,25 @@ export const QUESTS: readonly Quest[] = [
     ],
     reward: { flag: 'moon-boots' },
   },
+  {
+    // Planet Numora AW.4: the Star lantern lights the Dark Side. Lumi makes it once you hold five Star badges (11 badges in all).
+    id: 'star-lantern', title: 'The Star lantern', giver: 'glowshroom-forest:Lumi', back: 'Go back to Lumi in Glowshroom Forest', area: 11, badges: 11,
+    steps: [
+      { do: 'catch', type: 'plasma', count: 2, hint: 'Catch {left} more Plasma monsters at Plasma Falls (their sparks light the lantern)' },
+      { do: 'win', area: 12, trainer: true, count: 2, hint: 'Beat {left} more trainers at Plasma Falls to show you are brave enough' },
+      { do: 'talk', person: 'glowshroom-forest:Lumi', hint: 'Go back to Lumi for your Star lantern' },
+    ],
+    reward: { flag: 'star-lantern' },
+  },
+  {
+    // Planet Numora AW.5: Zib's last battle, then the moonlight that wakes the Star Keeper (all six Star badges: 12 in all).
+    id: 'moonlight', title: 'Bring back the moonlight', giver: 'keeper-hall:Moon altar', back: 'Go back to the Moon altar', area: 13, badges: 12,
+    steps: [
+      { do: 'beat', id: 'keeper-hall:Zib', hint: 'Beat Zib one last time in the Star Keeper’s hall' },
+      { do: 'talk', person: 'keeper-hall:Moon altar', hint: 'Put the six pieces of moonlight in the Moon altar' },
+    ],
+    reward: { flag: 'moonlight' },
+  },
 ];
 
 const QUEST_BY_ID = new Map(QUESTS.map((q) => [q.id, q]));

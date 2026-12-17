@@ -12,6 +12,7 @@ import { krakenPlanets } from './bosses';
 import { distance, startPlanet, type Galaxy } from './galaxy';
 import type { MarketLine } from './market';
 import type { AlienTechId } from './alientech';
+import type { Ending } from './queen';
 import { seededRandom } from '../maths/serverQuestions';
 import { ownedShips, type Trader } from './state';
 
@@ -49,6 +50,11 @@ export interface Invasion {
   tech?: AlienTechId[];
   sonic?: true;
   codex?: string[];
+  /** An alien raid on the pupil's Forge system today (B.5): drones its tech already zapped. Gone the next day. */
+  raid?: { day: number; defended: number };
+  /** B.6: the Hive Queen beaten (the invasion is over), and the ending picked (missing: not picked yet). */
+  queen?: true;
+  ending?: Ending;
   /** The invasion news so far, newest last (at most NEWS_KEPT). */
   news?: InvasionNews[];
 }
@@ -136,7 +142,10 @@ export function occupiedPlanets(galaxy: Galaxy): number[] {
 
 /** Is this planet held by the Hive for this pupil right now? */
 export const isOccupied = (galaxy: Galaxy, inv: Invasion | undefined, planet: number): boolean =>
-  arrived(inv) && occupiedPlanets(galaxy).includes(planet) && !(inv!.freed ?? []).includes(planet);
+  arrived(inv) && !inv!.queen && occupiedPlanets(galaxy).includes(planet) && !(inv!.freed ?? []).includes(planet);
+
+/** The Hive Queen is beaten (B.6): no more alien attacks, occupied planets or war prices. */
+export const invasionOver = (inv: Invasion | undefined): boolean => !!inv?.queen;
 
 /** Is this planet near the front (close to a planet still occupied)? */
 export function nearFront(galaxy: Galaxy, inv: Invasion | undefined, planet: number): boolean {

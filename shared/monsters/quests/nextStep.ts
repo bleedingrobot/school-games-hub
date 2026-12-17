@@ -69,8 +69,10 @@ export function nextStep(q: QuestSave, ctx: NextContext): NextStep {
   // 4. A wake-up item you could make now.
   for (const g of GIANTS) {
     if (isAwake(q, g) || !ctx.badges.includes(g.badge)) continue;
-    const recipe = RECIPES.find((r) => r.flag === g.item)!;
+    const recipe = RECIPES.find((r) => r.flag === g.item);
+    if (!recipe) continue; // the Star Keeper's moonlight comes from a quest
     const can = canMake(q, recipe);
+    if ('cost' in can && recipe.market) return { text: `You have enough Star bits! Buy the ${recipe.name} from Market keeper Vex in Crater Landing.`, target: { person: 'crater-landing:Market keeper Vex', map: 'crater-landing' } };
     if ('cost' in can) return { text: `You have enough bits! Ask the Tinker in Harbour Town to make the ${recipe.name}.`, target: { person: 'harbour-town:Tinker', map: 'harbour-town' } };
     if (recipe.needs?.every((f) => q.flags.includes(f))) return { text: `Collect bits for the ${recipe.name}: ${describeBits(recipe.cost)}.` };
   }

@@ -21,7 +21,7 @@ import { isAlien, speciesOf } from '../../../shared/monsters/monsterBook';
 import type { BattleStep } from '../../../shared/monsters/save/check';
 import { quickMsOfReport, type QuestionReport } from '../../../shared/monsters/save/verify';
 import { effectiveTopic } from '../../../shared/monsters/topics';
-import { maxHpOf, type AnswerResult, type Monster } from '../../../shared/monsters/rules';
+import { attacksOf, maxHpOf, type AnswerResult, type Monster } from '../../../shared/monsters/rules';
 import { TYPE_LABEL, typeMultiplier, type TypeId } from '../../../shared/monsters/types';
 import { areaInfo } from '../../../shared/monsters/world/areas';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
@@ -115,6 +115,8 @@ export function calloutFor(beat: Beat | undefined): { text: string; tone: string
       return { text: 'Level up!', tone: 'power' };
     case 'evolved':
       return beat?.sub === 'evolving' ? { text: 'Evolving…', tone: 'evo' } : { text: 'Evolved!', tone: 'evo' };
+    case 'cosmic':
+      return beat?.sub === 'evolving' ? { text: 'Starlight…', tone: 'evo' } : { text: 'Cosmic!', tone: 'evo' };
     case 'won':
       return { text: 'Victory!', tone: 'win' };
     case 'switch':
@@ -152,11 +154,13 @@ export interface LadderMaths {
 
 interface Asking {
   question: Question;
+  /** A stretch power up (Planet Numora). */
+  stretch?: true;
   topic: TopicId | 'ladder';
   band: number;
   title: string;
   note?: string;
-  action: { kind: 'fight'; attack: number } | { kind: 'catch'; ball?: 'ball' | 'great-ball' } | { kind: 'power-up'; attack: number };
+  action: { kind: 'fight'; attack: number } | { kind: 'catch'; ball?: 'ball' | 'great-ball' | 'star-net' } | { kind: 'power-up'; attack: number };
   back: Mode;
 }
 
@@ -337,6 +341,16 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
           play_('cosmic');
         }
         break;
+      case 'cosmic':
+        if (beat.sub === 'evolved') {
+          setShown((s) => {
+            const n = clone(s);
+            n.team[memberOf(e.monster)].cosmic = true;
+            return n;
+          });
+          play_('cosmic');
+        }
+        break;
       case 'won':
         play_('win');
         break;
@@ -468,7 +482,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
     }
     const wanted = questionFor(battle, action);
     if (!wanted) return;
-    const title = action.kind === 'fight' ? speciesOf(activeMonster(battle).species).attacks[action.attack].name
+    const title = action.kind === 'fight' ? attacksOf(activeMonster(battle))[action.attack].name
       : action.kind === 'power-up' ? 'Power up!' : `Catch ${nameOf(activeFoe(battle).species)}`;
     const note = action.kind === 'catch' ? 'A right answer makes the catch much more likely'
       : action.kind === 'power-up' ? `Get it right and every attack hits harder this battle${settings.calm ? '' : ' (even harder if you’re quick)'}`
@@ -476,9 +490,12 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
     const answerless = (r: AnswerResult) => ({ ...action, answer: r }) as BattleAction;
     if (ladder) {
       // The student's own place on the maths ladder, whatever the monster's type.
-      const question = ladder.pack.nextQuestion({ multipleChoice: settings.multipleChoice, enabledTables: ladder.enabledTables, division: ladder.division });
+      const ctx = { multipleChoice: settings.multipleChoice, enabledTables: ladder.enabledTables, division: ladder.division };
+      // On Planet Numora the power up stretches: a question from the next rung up, for a bigger boost (alien world AW.9).
+      const stretched = action.kind === 'power-up' && battle.area >= 8 ? ladder.pack.nextQuestion({ ...ctx, stretchOnly: true }) : null;
+      const question = stretched ?? ladder.pack.nextQuestion(ctx);
       if (!question) return run(answerless('right'), undefined, thenOf(action));
-      setAsking({ question, topic: 'ladder', band: 0, title, note, action, back });
+      setAsking({ question, topic: 'ladder', band: 0, title: stretched ? 'Stretch power up!' : title, note: stretched ? `A question from your next step up. Get it right for a super boost${settings.calm ? '' : ' (even more if you’re quick)'}` : note, action, back, ...(stretched ? { stretch: true } : {}) });
       setMode('question');
       return;
     }
@@ -522,7 +539,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
     ],
     [foeIsTrainer],
   );
-  const attacks = speciesOf(activeMonster(battle).species).attacks;
+  const attacks = attacksOf(activeMonster(battle));
   const best = bestAttack(attacks, speciesOf(activeFoe(battle).species).type);
   /** Enter's monster to send out: the healthiest one still standing. */
   const healthiest = () => {
@@ -603,7 +620,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
   }
 
   function pickItem(item: ItemId) {
-    if (item === 'ball' || item === 'great-ball') ask({ kind: 'catch', ball: item }, 'bag');
+    if (item === 'ball' || item === 'great-ball' || item === 'star-net') ask({ kind: 'catch', ball: item }, 'bag');
     else {
       setPendingItem(item);
       setMode('target');
@@ -635,7 +652,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
   const sum = mode === 'end' ? summarise(log.current) : null;
   // Worked out once when the battle ends, so the Victory page can show the prizes (the map then gives them).
   const loot = useMemo(() => (mode === 'end' && prizeFor && battle.phase !== 'ran' && battle.phase !== 'lost' ? prizeFor(resultOf()) : []), [mode]); // eslint-disable-line react-hooks/exhaustive-deps
-  const bagCount = (battle.bag.potion ?? 0) + (battle.bag['super-potion'] ?? 0) + (battle.bag.ball ?? 0) + (battle.bag['great-ball'] ?? 0);
+  const bagCount = (battle.bag.potion ?? 0) + (battle.bag['super-potion'] ?? 0) + (battle.bag['moon-berry'] ?? 0) + (battle.bag.ball ?? 0) + (battle.bag['great-ball'] ?? 0) + (battle.bag['star-net'] ?? 0);
   // The painted landscape of the place or Tower, over the colour wash (which stays as the fallback). Decoration only, so a CSS background.
   const scene = scenePic(place ?? areaInfo(battle.area)?.map ?? '');
   const sceneStyle = (scene.wide ? { '--arena-wide': `url("${scene.wide}")`, '--arena-small': `url("${scene.small}")` } : undefined) as CSSProperties | undefined;
@@ -672,7 +689,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
           {popsFor('foe').map((p) => (p.kind === 'crit' ? <CriticalPop key={p.id} /> : <DamageNumber key={p.id} amount={p.amount ?? 0} effect={p.effect} heal={p.kind === 'heal'} />))}
           {pops.some((p) => p.side === 'foe' && p.kind === 'num') && <HitFlash key={pops.filter((p) => p.side === 'foe').at(-1)!.id} />}
         </div>
-        <div className={`mb-me${evolving ? ' is-evolving' : ''}${playerPic && intro ? ' is-gone' : ''}`}>
+        <div className={`mb-me${evolving ? ' is-evolving' : ''}${playerPic && intro ? ' is-gone' : ''}${mine.cosmic ? ' is-cosmic' : ''}`}>
           <MonsterArt species={mine.species} shiny={mine.shiny} state={myLook} />
           {/* An Earth monster on Planet Numora wears a space helmet (alien world plan AW.2). Decorative. */}
           {isPlanetArea(setup.area) && !isAlien(speciesOf(mine.species)) && <span className="mb-helmet" aria-hidden="true" />}
@@ -825,7 +842,7 @@ export function BattleScreen({ setup, settings: given, onSettingsChange, onFinis
             return { ...marked, reward };
           }}
           onDone={(marked) => run(
-            (asking.action.kind === 'power-up' ? { kind: 'power-up', answer: judged.current } : { ...asking.action, answer: judged.current }) as BattleAction,
+            (asking.action.kind === 'power-up' ? { kind: 'power-up', answer: judged.current, ...(asking.stretch ? { stretch: true } : {}) } : { ...asking.action, answer: judged.current }) as BattleAction,
             marked.correct ? undefined : marked.fact,
             thenOf(asking.action),
           )}

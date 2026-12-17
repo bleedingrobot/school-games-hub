@@ -18,12 +18,12 @@ import { checkTypedName } from './names';
 export type SunKind = 'yellow' | 'red' | 'blue' | 'white' | 'pulsar' | 'binary' | 'blackhole' | 'baby' | 'shades';
 export type PlanetKind =
   | 'rocky' | 'desert' | 'ice' | 'ocean' | 'lava' | 'jungle' | 'gas' | 'icegiant' | 'crystal' | 'toxic'
-  | 'eyeball' | 'shattered' | 'cube' | 'donut' | 'ringworld' | 'pizza';
+  | 'eyeball' | 'shattered' | 'cube' | 'donut' | 'ringworld' | 'pizza' | 'hive';
 export type RingKind = 'dusty' | 'icy' | 'crystal' | 'rainbow' | 'double' | 'partyhat';
 export type EffectKind = 'aurora' | 'lightning' | 'volcano' | 'geysers' | 'meteors' | 'glowseas' | 'islands' | 'tail';
 export type LifeKind = 'microbes' | 'plants' | 'sea' | 'animals' | 'floaters' | 'crystalfolk' | 'robots' | 'cities';
-export type TechKind = 'satellites' | 'moonbase' | 'station' | 'telescope' | 'elevator' | 'domes' | 'terraformer' | 'orbitalring' | 'engine';
-export type SystemTechKind = 'lanes' | 'miners' | 'sails' | 'dyson' | 'gate';
+export type TechKind = 'satellites' | 'moonbase' | 'station' | 'telescope' | 'elevator' | 'domes' | 'terraformer' | 'orbitalring' | 'engine' | 'spires';
+export type SystemTechKind = 'lanes' | 'miners' | 'sails' | 'dyson' | 'gate' | 'sungrid' | 'mothership';
 export type BeltKind = 'rocky' | 'icy' | 'golden' | 'ducks';
 export type CloudKind = 'none' | 'thin' | 'thick' | 'storms' | 'spot';
 
@@ -67,6 +67,8 @@ export interface PlanetInfo {
   life: LifeKind[];
   fact: string;
   silly?: true;
+  /** The Alien Forge pack (B.5): only once the aliens have arrived. */
+  alien?: true;
   /** A built ring round the sun (a tier 3 wonder): no rings or moons of its own. */
   wonder?: true;
 }
@@ -87,11 +89,12 @@ export const PLANETS: Record<PlanetKind, PlanetInfo> = {
   shattered: { name: 'Shattered world', price: 3500, solid: true, water: false, life: ['microbes', 'robots'], fact: 'A planet broken into pieces by a huge crash, slowly drifting apart.' },
   cube: { name: 'Cube planet', price: 3000, solid: true, water: false, life: LAND_LIFE, fact: 'Made up! Gravity would pull a real planet this big into a ball.', silly: true },
   donut: { name: 'Donut planet', price: 4000, solid: true, water: true, life: LAND_LIFE, fact: 'Scientists have worked out a spinning donut-shaped planet could hold together. Nobody has found one.', silly: true },
+  hive: { name: 'Hive planet', price: 6000, solid: true, water: false, life: ['microbes', 'crystalfolk', 'robots'], fact: 'Made up! A world grown by the Hive, covered in glowing purple cells. Real honeybees build six-sided cells because the shape holds the most honey for the least wax.', alien: true },
   pizza: { name: 'Pizza planet', price: 3000, solid: true, water: false, life: ['microbes', 'robots', 'cities'], fact: 'Made up! A planet this big would squash itself into rock and metal. Cheese melts at about 60 degrees, so it would never set.', silly: true },
   ringworld: { name: 'Ring world', price: 15000, solid: true, water: true, life: ['plants', 'animals', 'robots', 'cities'], fact: 'A giant band built all the way round a star. An idea from science fiction.', wonder: true },
 };
 
-export interface Priced { name: string; price: number; silly?: true }
+export interface Priced { name: string; price: number; silly?: true; /** The Alien Forge pack (B.5): only once the aliens have arrived. */ alien?: true }
 export const RINGS: Record<RingKind, Priced> = {
   dusty: { name: 'Dusty rings', price: 800 },
   icy: { name: 'Icy rings', price: 1000 },
@@ -138,6 +141,7 @@ export const TECH: Record<TechKind, TechInfo> = {
   terraformer: { name: 'Terraformer', price: 5000, tier: 2, needs: 'solid' },
   orbitalring: { name: 'Orbital ring', price: 20000, tier: 3 },
   engine: { name: 'Planet engine', price: 10000, tier: 3, needs: 'solid' },
+  spires: { name: 'Crystal spires', price: 4500, tier: 2, needs: 'solid', alien: true },
 };
 
 export interface SystemTechInfo extends Priced { tier: 1 | 2 | 3; needs?: 'belt' | 'twoPlanets' }
@@ -147,6 +151,8 @@ export const SYSTEM_TECH: Record<SystemTechKind, SystemTechInfo> = {
   miners: { name: 'Asteroid miners', price: 3000, tier: 2, needs: 'belt' },
   gate: { name: 'Star gate', price: 12000, tier: 3 },
   dyson: { name: 'Dyson ring', price: 15000, tier: 3 },
+  sungrid: { name: 'Sun defence grid', price: 6000, tier: 2, alien: true },
+  mothership: { name: 'Captured mothership', price: 9000, tier: 3, alien: true },
 };
 
 export const BELTS: Record<BeltKind, Priced> = {
@@ -167,9 +173,10 @@ export const SURFACES = 4;
 export const TINTS = 8;
 export const CLOUDS: CloudKind[] = ['none', 'thin', 'thick', 'storms', 'spot'];
 export const SKY_COLOURS = 8;
-/** The last look (8) is the silly pack's Cheese moon. */
-export const MOON_LOOKS = 9;
+/** Look 8 is the silly pack's Cheese moon; look 9 the Alien Forge pack's Glim moon (B.5). */
+export const MOON_LOOKS = 10;
 export const CHEESE_MOON = 8;
+export const GLIM_MOON = 9;
 export const BACKGROUNDS = 8;
 export const MAX_PLANETS = 8;
 export const MAX_MOONS = 3;
@@ -479,6 +486,32 @@ export function sillyBuilt(d: SystemDesign): number {
     d.belt?.built && d.belt.kind === 'ducks',
     built.some((p) => p.ring?.built && p.ring.kind === 'partyhat'),
   ].filter(Boolean).length;
+}
+
+/** How many of the five Alien Forge pack pieces (B.5) are built: Hive planet, Glim moon, Crystal spires, Sun defence grid, Captured mothership. */
+export function alienBuilt(d: SystemDesign): number {
+  const built = d.planets.filter((p) => p.built);
+  return [
+    built.some((p) => p.kind === 'hive'),
+    built.some((p) => p.moons.some((m) => m.built && m.look === GLIM_MOON)),
+    built.some((p) => p.tech.some((t) => t.built && t.kind === 'spires')),
+    d.tech.some((t) => t.built && t.kind === 'sungrid'),
+    d.tech.some((t) => t.built && t.kind === 'mothership'),
+  ].filter(Boolean).length;
+}
+
+/** Does the design use any Alien Forge pack piece (built or planned)? */
+export function usesAlienPack(d: SystemDesign): boolean {
+  return d.planets.some((p) => p.kind === 'hive' || p.moons.some((m) => m.look === GLIM_MOON) || p.tech.some((t) => t.kind === 'spires')) || d.tech.some((t) => t.kind === 'sungrid' || t.kind === 'mothership');
+}
+
+/** How well a built system fights off an alien raid (B.5): each built tech piece zaps a drone first, the defence grid three. */
+export function forgeDefence(d: SystemDesign | null | undefined): number {
+  if (!d) return 0;
+  const planetTech = d.planets.filter((p) => p.built).reduce((n, p) => n + p.tech.filter((t) => t.built).length, 0);
+  const systemTech = d.tech.filter((t) => t.built).length;
+  const grid = d.tech.some((t) => t.built && t.kind === 'sungrid') ? 2 : 0;
+  return planetTech + systemTech + grid;
 }
 
 /** The system in words, for screen readers and the gallery. Only built pieces unless `withPlans`. */

@@ -1,6 +1,6 @@
 /**
- * Keys and touch into one input a step (docs/IRON-PLAN.md, section 5): arrows or W A S D, Shift to powerslide, B for
- * nitro, Space for the weapon (Stage 3). On a touch screen the car accelerates by itself; big left and right buttons
+ * Keys and touch into one input a step (docs/IRON-PLAN.md, section 5): arrows or W A S D, Shift to powerslide, E for
+ * nitro and Q for the weapon, next to W A S D (James, 17 Dec 2026; B, N and Space still work too). On a touch screen the car accelerates by itself; big left and right buttons
  * steer, and Brake, Slide and Nitro buttons sit on the right.
  */
 import type { Input } from '../../../shared/iron/inputs';
@@ -8,7 +8,7 @@ import type { Input } from '../../../shared/iron/inputs';
 type Key = 'left' | 'right' | 'gas' | 'brake' | 'slide' | 'nitro' | 'fire';
 const KEYS: Record<string, Key> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake',
-  KeyS: 'brake', ShiftLeft: 'slide', ShiftRight: 'slide', KeyB: 'nitro', KeyN: 'nitro', Space: 'fire',
+  KeyS: 'brake', ShiftLeft: 'slide', ShiftRight: 'slide', KeyE: 'nitro', KeyQ: 'fire', KeyB: 'nitro', KeyN: 'nitro', Space: 'fire',
 };
 
 export class Controls {

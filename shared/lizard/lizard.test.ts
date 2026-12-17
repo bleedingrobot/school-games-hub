@@ -162,7 +162,8 @@ describe('the server', () => {
     expect(slipSummary([])).toEqual({ wrong: 0, top: null, count: 0 });
   });
 
-  it('keeps a hard kind at its level while another kind fades over two good days', async () => {
+  it('keeps a hard kind at its level while another kind fades over two good days, starts a kind that is not in the map at the whole-child level, and keeps the first go of the first round at the top', async () => {
+    {
     let seedCounter = 0.21;
     let clock = Date.parse('2026-11-08T02:00:00Z');
     const data = emptyData();
@@ -188,9 +189,8 @@ describe('the server', () => {
     expect(map[easy].level).toBeLessThan(5);
     // The new round shows each kind at its own level.
     for (const go of round.goes.slice(1)) expect(go.l).toBe(map[go.kind]?.level ?? round.level);
-  });
-
-  it('starts a kind that is not in the map at the whole-child level, and keeps the first go of the first round at the top', async () => {
+    }
+    {
     const r = makeRound(5, [], { step: 3, level: 3, kindLevels: { build: { level: 1, goodInRow: 0 } } });
     for (const g of r.goes) expect(g.l).toBe(g.kind === 'build' ? 1 : 3);
     const guided = makeRound(5, [], { step: 1, level: 3, guided: true, kindLevels: { build: { level: 0, goodInRow: 0 } } });
@@ -204,6 +204,7 @@ describe('the server', () => {
     const map = (await handleLizard(services, 'p1', { action: 'load' })).body.kindLevels as Record<string, { level: number }>;
     expect(Object.keys(map).length).toBeGreaterThan(0);
     for (const k of Object.values(map)) expect(k.level).toBe(3);
+    }
   });
 });
 

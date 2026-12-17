@@ -8,5 +8,8 @@
  "podium": 1, "chief": 2,
  "weapon-oil": 2, "weapon-missile": 2, "weapon-ball": 2, "weapon-turbo": 2, "weapon-hook": 2,
  "weapon-scrambler": 1, "weapon-crusher": 2, "weapon-drone": 2, "weapon-emp": 1, "weapon-girder": 2,
- "cup-scrap": 1, "cup-furnace": 1, "cup-dust": 2, "cup-harbour": 1, "cup-crown": 1
+ "cup-scrap": 1, "cup-furnace": 1, "cup-dust": 2, "cup-harbour": 1, "cup-crown": 1,
+ "skin-sprint": 2, "skin-muscle": 2, "skin-heavy": 1, "skin-dark": 2, "skin-chrome": 1, "skin-glass": 2, "skin-tread": 2,
+ "emblem-mudlark": 1, "emblem-sandflea": 1, "emblem-barebones": 1, "emblem-inferno": 1, "emblem-chromedome": 1,
+ "emblem-nighthawk": 1, "emblem-bigstomp": 1, "emblem-roadtitan": 1, "emblem-hookjaw": 1
 }

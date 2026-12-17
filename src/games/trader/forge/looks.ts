@@ -13,7 +13,7 @@ export const PLANET_LOOK: Record<PlanetKind, Look> = {
   lava: { emoji: '🌋', colour: '#e2531c' }, jungle: { emoji: '🌴', colour: '#2f8f3a' }, gas: { emoji: '🪐', colour: '#d9b38a' }, icegiant: { emoji: '🔷', colour: '#6fd0d9' },
   crystal: { emoji: '💎', colour: '#b48cf5' }, toxic: { emoji: '☣️', colour: '#8fb832' }, eyeball: { emoji: '👁️', colour: '#5aa0a8' }, shattered: { emoji: '💥', colour: '#9a8a7a' },
   cube: { emoji: '🟦', colour: '#4f7fd0' }, donut: { emoji: '🍩', colour: '#d98fb0' }, ringworld: { emoji: '💍', colour: '#c0c8d8' },
-  pizza: { emoji: '🍕', colour: '#f0b040' },
+  pizza: { emoji: '🍕', colour: '#f0b040' }, hive: { emoji: '👾', colour: '#9a3fd0' },
 };
 export const LIFE_LOOK: Record<LifeKind, Look> = {
   microbes: { emoji: '🦠', colour: '#7fd06a' }, plants: { emoji: '🌿', colour: '#3f8f3a' }, sea: { emoji: '🐙', colour: '#3a7fd0' }, animals: { emoji: '🦌', colour: '#b0804a' },
@@ -22,9 +22,11 @@ export const LIFE_LOOK: Record<LifeKind, Look> = {
 export const TECH_LOOK: Record<TechKind, Look> = {
   satellites: { emoji: '🛰️', colour: '#8ea0b8' }, moonbase: { emoji: '🏠', colour: '#a0a8b8' }, station: { emoji: '🏗️', colour: '#b0b8c8' }, telescope: { emoji: '🔭', colour: '#7f9ad0' },
   elevator: { emoji: '🛗', colour: '#8ab0c8' }, domes: { emoji: '🏟️', colour: '#7fc0d0' }, terraformer: { emoji: '🌱', colour: '#5fb06a' }, orbitalring: { emoji: '⭕', colour: '#e0c060' }, engine: { emoji: '🔥', colour: '#f08040' },
+  spires: { emoji: '💠', colour: '#c08cf5' },
 };
 export const SYSTEM_TECH_LOOK: Record<SystemTechKind, Look> = {
   lanes: { emoji: '🛣️', colour: '#7fb0e0' }, sails: { emoji: '⛵', colour: '#f0e0b0' }, miners: { emoji: '⛏️', colour: '#c0a060' }, gate: { emoji: '🌀', colour: '#8f7ff0' }, dyson: { emoji: '🔆', colour: '#ffd070' },
+  sungrid: { emoji: '🛡️', colour: '#60e0f0' }, mothership: { emoji: '🛸', colour: '#b060e0' },
 };
 export const EFFECT_EMOJI: Record<EffectKind, string> = { aurora: '🌌', lightning: '⚡', volcano: '🌋', geysers: '💦', meteors: '☄️', glowseas: '✨', islands: '🏝️', tail: '💨' };
 export const RING_EMOJI: Record<RingKind, string> = { dusty: '🪐', icy: '❄️', crystal: '💎', rainbow: '🌈', double: '⭕', partyhat: '🥳' };
@@ -39,6 +41,6 @@ export const SKY_SWATCHES: [string, string][] = [
 ];
 export const BACKGROUND_NAMES = ['Deep dark', 'Purple nebula', 'Milky Way', 'Close galaxy', 'Blue mist', 'Red dust', 'Green glow', 'Golden cloud'];
 export const BACKGROUND_COLOURS = ['#05060f', '#3a1a5a', '#2a3050', '#4a2a6a', '#1a3a5a', '#5a2020', '#1a4a3a', '#5a4a1a'];
-export const MOON_NAMES = ['Grey', 'Cratered', 'Dusty', 'Icy', 'Golden', 'Rusty', 'Bluish', 'Dark', 'Cheese'];
+export const MOON_NAMES = ['Grey', 'Cratered', 'Dusty', 'Icy', 'Golden', 'Rusty', 'Bluish', 'Dark', 'Cheese', 'Glim'];
 export const SURFACE_NAMES = ['Look 1', 'Look 2', 'Look 3', 'Look 4'];
 export const CLOUD_NAMES: Record<string, string> = { none: 'No clouds', thin: 'Thin clouds', thick: 'Thick clouds', storms: 'Swirling storms', spot: 'Giant storm spot' };

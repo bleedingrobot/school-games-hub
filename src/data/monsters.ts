@@ -278,6 +278,58 @@ export async function fetchMonstersBoard(): Promise<MonstersRow[]> {
   return data as MonstersRow[];
 }
 
+// ---------------------------------------------------------------------------
+// The alien world (docs/plans/monsters-alien-world/PLAN.md AW.10, migration 20261217124659_monsters_alien_rewards.sql)
+// ---------------------------------------------------------------------------
+
+export interface AlienBoardRow {
+  place: number;
+  name: string;
+  avatar: unknown;
+  /** Alien monsters in the book. */
+  aliens: number;
+  /** When they first landed on Planet Numora, if they have. */
+  landed_at: string | null;
+  is_me: boolean;
+}
+
+/** "Most aliens caught" or "First to land": the top 10, and the caller if they are further down. */
+export async function fetchAlienBoard(scope: string, which: 'aliens' | 'landed'): Promise<AlienBoardRow[]> {
+  const { data, error } = await supabase.rpc('monster_alien_board' as never, { scope, which } as never);
+  if (error || !data) throw new FriendlyError('We couldn’t load the leaderboard.');
+  return data as AlienBoardRow[];
+}
+
+export interface AlienStudent {
+  name: string;
+  realName: string;
+  earthDone: boolean;
+  landed: boolean;
+  starBadges: number;
+  aliens: number;
+  comets: number;
+  keeper: boolean;
+}
+
+export async function fetchClassAliens(classId: string): Promise<AlienStudent[]> {
+  const { data, error } = await supabase.rpc('teacher_monster_aliens' as never, { target_class: classId } as never);
+  if (error || !data) fail(error, 'We couldn’t load the alien world for this class.');
+  return data as AlienStudent[];
+}
+
+/** Is the alien world on for the class (the pupil's own, or a teacher's class)? On unless a teacher turned it off. */
+export async function fetchMonstersAlien(classId?: string | null): Promise<boolean> {
+  const row = await readSettings(['monsters_alien'], classId);
+  if (!row) throw new FriendlyError('We couldn’t load this setting.');
+  return (row as Record<string, unknown>).monsters_alien !== false;
+}
+
+export async function saveMonstersAlien(enabled: boolean, classId: string): Promise<void> {
+  const { error } = await supabase.rpc('teacher_set_monsters_alien' as never, { enabled, target_class: classId } as never);
+  forgetSettings();
+  if (error) throw new FriendlyError('We couldn’t change that.');
+}
+
 export interface TopicLine {
   pack: TopicId;
   students: number;

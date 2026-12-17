@@ -16,9 +16,9 @@
 import { LANDED_FLAG, ROCKET_FLAG } from '../world/planet';
 import type { Bag } from '../engine';
 import { makeMonster, type Monster } from '../rules';
-import { TYPES } from '../types';
-import { BITS, bitsForWin, RECIPES } from '../quests/bits';
-import { coldEggs, eggPool, EGGS, isReady } from '../quests/eggs';
+import { BIT_KINDS, BITS, bitsForWin, RECIPES } from '../quests/bits';
+import { COMET } from '../world/comet';
+import { coldEggs, eggPool, EGGS, isReady, METEOR_KINDS, meteorOfWeek } from '../quests/eggs';
 import { GIANTS } from '../quests/giants';
 import { PUZZLES, puzzleById } from '../quests/puzzles';
 import { jobsFor, questById, questPoints, QUESTS } from '../quests/quests';
@@ -45,6 +45,8 @@ export interface QuestBattle {
   foes: string[];
   trainer?: string;
   giant?: string;
+  /** The comet visitor's NZ day, for a comet battle. */
+  comet?: string;
 }
 
 export interface QuestChecked {
@@ -57,7 +59,7 @@ export interface QuestChecked {
   questPoints: number;
 }
 
-export const CRAFTED_ITEMS = ['potion', 'ball', 'repel', 'great-ball'] as const;
+export const CRAFTED_ITEMS = ['potion', 'ball', 'repel', 'great-ball', 'star-net', 'moon-berry'] as const;
 /** The cheapest crafted item costs this many bits. */
 const CHEAPEST = 3;
 const WARMER_COST = 10;
@@ -65,7 +67,7 @@ const WARMER_COST = 10;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const isInt = (n: unknown, min: number, max: number): n is number => typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max;
 const isObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
-const EGG_KINDS: readonly EggKind[] = ['leafy', 'water', 'warm', 'cold', 'glowing', 'stony'];
+const EGG_KINDS: readonly EggKind[] = ['leafy', 'water', 'warm', 'cold', 'glowing', 'stony', ...METEOR_KINDS];
 
 const REWARD_FLAGS = new Set(QUESTS.flatMap((q) => (q.reward.flag ? [q.reward.flag] : [])));
 const RECIPE_FLAGS = new Set(RECIPES.flatMap((r) => (r.flag ? [r.flag] : [])));
@@ -81,6 +83,7 @@ function knownFlag(f: string, maps: Record<string, GameMap>): boolean {
     case 'solved': return !!puzzleById(id);
     case 'hatched': return EGG_KINDS.includes(id as EggKind);
     case 'egg': case 'owed': return eggRefOk(id, maps);
+    case 'comet': return DAY.test(id);
     case 'nest': {
       // "nest:<thing id>:<week>"; a thing id has a colon in it ("map:name").
       const cut = id.lastIndexOf(':');
@@ -115,6 +118,8 @@ function eggRefOk(ref: string, maps: Record<string, GameMap>): boolean {
     const p = puzzleById(parts[1]);
     return !!p && 'egg' in p.prize && p.prize.egg === kind;
   }
+  // A meteor egg bought at the alien market: "market:<week>:<this week's kind>".
+  if (parts[0] === 'market' && parts.length === 3) return /^\d{1,6}$/.test(parts[1]) && meteorOfWeek(Number(parts[1])) === kind;
   const nest = nestRef(ref);
   if (nest) {
     return /^\d{1,6}$/.test(nest.week) && Object.values(maps).some((m) => m.things.some((t) => t.id === nest.thing && t.kind === 'nest' && t.egg === kind));
@@ -123,7 +128,7 @@ function eggRefOk(ref: string, maps: Record<string, GameMap>): boolean {
 }
 
 function bitsOk(b: unknown): b is Bits {
-  return isObject(b) && Object.entries(b).every(([k, v]) => (TYPES as readonly string[]).includes(k) && isInt(v, 0, BITS.max));
+  return isObject(b) && Object.entries(b).every(([k, v]) => (BIT_KINDS as readonly string[]).includes(k) && isInt(v, 0, BITS.max));
 }
 
 function eggOk(e: unknown, maps: Record<string, GameMap>): e is Egg {
@@ -163,12 +168,12 @@ export function questShape(raw: unknown, maps: Record<string, GameMap>): string 
 }
 
 const addInto = (into: Bits, more: Bits | undefined) => {
-  for (const t of TYPES) if (more?.[t]) into[t] = (into[t] ?? 0) + more[t]!;
+  for (const t of BIT_KINDS) if (more?.[t]) into[t] = (into[t] ?? 0) + more[t]!;
 };
 const addItems = (into: Bag, more: Bag | undefined) => {
   for (const [k, v] of Object.entries(more ?? {})) into[k as keyof Bag] = (into[k as keyof Bag] ?? 0) + (v ?? 0);
 };
-const sumBits = (b: Bits) => TYPES.reduce((n, t) => n + (b[t] ?? 0), 0);
+const sumBits = (b: Bits) => BIT_KINDS.reduce((n, t) => n + (b[t] ?? 0), 0);
 const dayBefore = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 const maxAreaOf = (badges: readonly string[]) => Math.min(6, badges.length + 1);
 
@@ -243,8 +248,17 @@ export function checkQuest(was: WorldState, w: WorldState, battles: readonly Que
 
   // Bits: no more than before plus what was won and given; what was spent pays for what was made.
   for (const b of battles) if (b.outcome === 'won') addInto(earned, bitsForWin(b.foes, !!b.trainer));
+  // The comet visitor (AW.7): beaten or caught once a day, and a win pays its bonus Star bits.
+  for (const f of newFlags) if (f.startsWith('comet:') && !battles.some((b) => b.comet === f.slice(6) && (b.outcome === 'won' || b.outcome === 'caught'))) return 'comet';
+  const cometDone = new Set<string>();
+  for (const b of battles) {
+    if (!b.comet || (b.outcome !== 'won' && b.outcome !== 'caught')) continue;
+    if (before.flags.includes(`comet:${b.comet}`) || cometDone.has(b.comet) || !has(`comet:${b.comet}`)) return 'comet';
+    cometDone.add(b.comet);
+    if (b.outcome === 'won') addInto(earned, { star: COMET.bits });
+  }
   let spent = 0;
-  for (const t of TYPES) {
+  for (const t of BIT_KINDS) {
     const most = Math.min(BITS.max, (before.bits[t] ?? 0) + (earned[t] ?? 0));
     if ((now.bits[t] ?? 0) > most) return 'quest-bits';
     spent += Math.max(0, (before.bits[t] ?? 0) + (earned[t] ?? 0) - (now.bits[t] ?? 0));
@@ -252,6 +266,8 @@ export function checkQuest(was: WorldState, w: WorldState, battles: readonly Que
   for (const f of newFlags) {
     const r = RECIPES.find((x) => x.flag === f);
     if (r) spent -= sumBits(r.cost);
+    // A meteor egg from the alien market costs Star bits.
+    if (f.startsWith('egg:market:')) spent -= sumBits(RECIPES.find((x) => x.meteor)!.cost);
   }
 
   // Eggs gone cold (by the day the save was made) can't be kept or hatched.

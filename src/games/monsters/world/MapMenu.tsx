@@ -18,7 +18,7 @@ import { hasLooks, LookPicker, lookName } from '../LookPicker';
 import { MonsterBookScreen } from '../MonsterBookScreen';
 import { ITEM_LABEL } from '../text';
 import { TwoWorldChart, TypeChart } from '../TypeChart';
-import { ALL_BADGES, isWorldDone, LANDED_FLAG, ROCKET_FLAG, STAR_AREAS, worldChecklist } from '../../../../shared/monsters/world/planet';
+import { ALL_BADGES, hasSpaceSuit, isWorldDone, LANDED_FLAG, ROCKET_FLAG, SPACE_SUIT_LOOK, STAR_AREAS, worldChecklist } from '../../../../shared/monsters/world/planet';
 import { BagList, Sheet, TeamList } from '../ui';
 import type { WorldSettings } from './settings';
 import type { GameMap } from '../../../../shared/monsters/world/types';
@@ -31,7 +31,7 @@ import { fastTravel } from '../../../../shared/monsters/world/worldMap';
 import { WORLD_MAPS } from '../../../../shared/monsters/maps';
 import { puzzleById } from '../../../../shared/monsters/quests/puzzles';
 
-export type MenuPage = 'main' | 'team' | 'bag' | 'book' | 'badges' | 'settings' | 'box' | 'howto' | 'look' | 'quests' | 'eggs' | 'tinker' | 'board' | 'puzzle' | 'world' | 'types';
+export type MenuPage = 'main' | 'team' | 'bag' | 'book' | 'badges' | 'settings' | 'box' | 'howto' | 'look' | 'quests' | 'eggs' | 'tinker' | 'board' | 'puzzle' | 'world' | 'types' | 'market';
 
 export interface MapMenuProps {
   page: MenuPage;
@@ -52,7 +52,7 @@ export interface MapMenuProps {
   puzzle?: string;
 }
 
-const TITLES: Record<MenuPage, string> = { main: 'Menu', team: 'Team', bag: 'Bag', book: 'Monster book', badges: 'Badges', settings: 'Settings', types: 'Strong and weak', box: 'Monster box', howto: 'How to play', look: 'Change my look', quests: 'Quests', eggs: 'Egg basket', tinker: 'The Tinker', board: 'Notice board', puzzle: 'Puzzle', world: 'World map' };
+const TITLES: Record<MenuPage, string> = { main: 'Menu', team: 'Team', bag: 'Bag', book: 'Monster book', badges: 'Badges', settings: 'Settings', types: 'Strong and weak', box: 'Monster box', howto: 'How to play', look: 'Change my look', quests: 'Quests', eggs: 'Egg basket', tinker: 'The Tinker', market: 'Alien market', board: 'Notice board', puzzle: 'Puzzle', world: 'World map' };
 
 /** The puzzle screens stand in front of the area's painted landscape (docs/MONSTERS-PUZZLE-ART-PLAN.md). */
 function puzzleScene(id: string): CSSProperties {
@@ -125,6 +125,7 @@ export function MapMenu({ page, from, world, settings, onSettingsChange, onGo, o
         {page === 'quests' && <QuestLogPage world={world} />}
         {page === 'eggs' && map && <EggPage world={world} apply={apply} map={map} opts={questOpts} />}
         {page === 'tinker' && <TinkerPage world={world} apply={apply} />}
+        {page === 'market' && <TinkerPage world={world} apply={apply} market opts={questOpts} />}
         {page === 'board' && <BoardPage world={world} apply={apply} opts={questOpts} />}
         {page === 'puzzle' && puzzle && <PuzzlePage world={world} apply={apply} id={puzzle} opts={questOpts} onDone={onClose} />}
         {page === 'world' && (
@@ -142,6 +143,7 @@ export function MapMenu({ page, from, world, settings, onSettingsChange, onGo, o
         {page === 'look' && (
           <LookPicker
             value={world.look}
+            extra={hasSpaceSuit(world.badges) ? [SPACE_SUIT_LOOK] : []}
             onChange={(look) => {
               onChange({ ...world, look });
               setMessage(`Your look is now ${lookName(look)}.`);
@@ -226,7 +228,7 @@ function BagPage({ world, apply }: { world: WorldState; apply: (r: MenuResult) =
         onPick={(it) => {
           setNote('');
           if (it === 'repel') apply(applyItem(world, 'repel'));
-          else if (it === 'potion' || it === 'super-potion') {
+          else if (it === 'potion' || it === 'super-potion' || it === 'moon-berry') {
             if (hurt) setItem(it);
             else setNote('Nobody needs it right now: every monster is at full health or tired out (a rest at a healing spot helps those).');
           }

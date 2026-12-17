@@ -2,7 +2,7 @@
  * Every word a student sees in Gem Keep, in one place (NZ English). Te reo Māori could be
  * added later by swapping this file.
  */
-import type { Colour } from '../../../shared/gem-keep/gems';
+import { gradeWord, mixName, type Colour } from '../../../shared/gem-keep/gems';
 import type { Refusal, Targeting } from '../../../shared/gem-keep/engine';
 import type { EnemyKind } from '../../../shared/gem-keep/config';
 
@@ -26,11 +26,18 @@ export const TEXT = {
   bag: 'Your gems',
   bagEmpty: 'Empty',
   emptySlot: (n: number) => `Gem slot ${n}, empty`,
-  gemName: (grade: number, colours: Colour[]) =>
-    `Grade ${grade} ${colours.map((c) => COLOUR_NAMES[c].toLowerCase()).join(' and ')} gem`,
+  gemName: (grade: number, colours: Colour[]) => {
+    const name = mixName({ colours });
+    const word = gradeWord(grade);
+    const plain = colours.map((c) => COLOUR_NAMES[c].toLowerCase()).join(' and ');
+    return `${word ? `${word} grade ${grade}` : `Grade ${grade}`} ${name ? `${name} gem (${plain})` : `${plain} gem`}`;
+  },
   cost: (mana: number) => `${mana} mana`,
   build: (cost: number) => `Build a tower (${cost} mana)`,
   buildHint: 'Towers go on grass. Then put a gem in it.',
+  buildAmp: (cost: number) => `Build an Amplifier (${cost} mana)`,
+  amp: 'Amplifier',
+  ampAbout: (share: number) => `Towers next to it (sides and corners) hit ${Math.round(share * 100)}% harder. Holds no gem.`,
   cantBuild: "You can't build here. Pick a grass tile.",
   tower: (level: number) => `Tower, level ${level}`,
   towerEmpty: 'No gem yet. Tap a gem in your bag, or forge one.',
@@ -61,7 +68,25 @@ export const TEXT = {
   tileLabel: (x: number, y: number, what: string) => `Column ${x + 1}, row ${y + 1}: ${what}`,
   // The campaign map.
   mapTitle: 'Gem Keep',
-  mapIntro: 'Defend the Keep with gems, powered by your times tables. Pass a Level Key to open the next level.',
+  mapTitle2: 'Gem Keep: the Underdeep',
+  mapIntro2: 'The Gem Thief took the Heart Gem down into the caves. Follow the tunnels and get it back!',
+  worldsLabel: 'Pick a world',
+  bookButton: (n: number, of: number) => `Gem Book ${n}/${of}`,
+  bookTitle: 'Gem Book',
+  bookIntro: (n: number, of: number) => `${n} of ${of} gems found. Make a gem in any level to fill in its page.`,
+  bookGem: 'Gem',
+  bookMissing: 'Not made yet',
+  bookLocked: 'Opens in World 2',
+  looksLabel: 'Keep look',
+  lookLocked: (stars: number) => `Needs ${stars} stars`,
+  heroic: 'Heroic',
+  heroicAbout: 'Play it again, tougher and with less mana, for a purple star.',
+  heroicWon: 'Heroic star won',
+  endlessName: 'Endless Depths',
+  endlessAbout: (best: number) => `The waves never stop. How deep can you go?${best ? ` Your best: wave ${best}.` : ''}`,
+  endlessLocked: 'Win level 12 to open the Endless Depths',
+  worldName: (w: 1 | 2) => (w === 1 ? '🏰 World 1' : '🕳️ World 2'),
+  mapIntro: 'Defend the Keep with gems, powered by your maths. Pass a Level Key to open the next level.',
   totalStars: (n: number, of: number) => `${n} of ${of} stars`,
   levelLabel: (n: number, name: string) => `Level ${n}: ${name}`,
   levelStars: (n: number) => (n === 1 ? '1 star' : `${n} stars`),
@@ -69,8 +94,6 @@ export const TEXT = {
   stopLabel: (n: number, name: string, stars: number, locked: boolean) =>
     `Level ${n}, ${name}, ${stars === 1 ? '1 star' : `${stars} stars`}${locked ? ', locked' : ''}`,
   playLevel: (n: number) => `Play level ${n}`,
-  tables: (tables: number[]) => tables.map((t) => `×${t}`).join(' '),
-  tablesLabel: (tables: number[]) => `Times tables: ${tables.join(', ')}`,
   savedHere: 'Your progress is saved on this device.',
   focusAllLevels: 'The maths in every level follows this. Levels unlock the same way as always.',
   savedAccount: 'Your progress is saved to your account, so it follows you to any device.',
@@ -86,10 +109,15 @@ export const TEXT = {
   wellNote: (right: number) => `Right answers give mana. ${right} right so far.`,
   wellDone: 'Back to the game',
   wellReward: (mana: number, streak: number) => `+${mana} mana${streak >= 3 ? ` · ${streak} in a row!` : ''}`,
-  forgeTitle: (colour: Colour) => `Gem Forge: ${COLOUR_NAMES[colour].toLowerCase()} gem`,
-  combineTitle: 'Gem Forge: combine',
-  forgeNote: 'Answer to forge it.',
-  forgeMissed: 'Not this time, and nothing was spent. Try again for a new question!',
+  rubbleTitle: 'Clear the rubble',
+  rubbleNote: () => 'Answer to smash the rocks and free this spot.',
+  rubbleCleared: 'Smash! The spot is free to build on.',
+  rubbleStays: 'The rubble stays for now. Tap it to try another question.',
+  stolen: (gem: string) => `The Gem Thief stole your ${gem.toLowerCase()}!`,
+  stolenNone: 'The Gem Thief found your bag empty!',
+  smoke: 'Smoke bomb! Towers near the Gem Thief stop for a moment.',
+  dig: 'Rockjaw dug underground! Watch where he pops up.',
+  chest: (gotGem: boolean) => (gotGem ? 'All 3 right: a Lucky chest! A free gem is in your bag.' : 'All 3 right: a Lucky chest! Your bag is full, so it stayed shut.'),
   gateTitle: 'Wave Gate',
   gateNote: (asked: number, right: number) => `A boss is coming! Question ${asked + 1} of 3 · ${right} right`,
   surge: (share: number) => (share >= 0.25 ? 'Power Surge! Towers hit 25% harder this wave.' : share > 0 ? 'Towers hit 10% harder this wave.' : 'Here comes the boss!'),
@@ -107,7 +135,7 @@ export const TEXT = {
   keyPractise: 'Facts to practise:',
 } as const;
 
-export const COLOUR_NAMES: Record<Colour, string> = { red: 'Red', blue: 'Blue', green: 'Green', yellow: 'Yellow' };
+export const COLOUR_NAMES: Record<Colour, string> = { red: 'Red', blue: 'Blue', green: 'Green', yellow: 'Yellow', purple: 'Purple' };
 
 /** What each colour does, and its shape (so it can be told apart without colour). */
 export const COLOUR_INFO: Record<Colour, { power: string; shape: string }> = {
@@ -115,6 +143,7 @@ export const COLOUR_INFO: Record<Colour, { power: string; shape: string }> = {
   blue: { power: 'Slows enemies', shape: 'circle' },
   green: { power: 'Poisons', shape: 'hexagon' },
   yellow: { power: 'Big hits', shape: 'star' },
+  purple: { power: 'Lightning jumps', shape: 'diamond' },
 };
 
 export const ENEMY_NAMES: Record<EnemyKind, string> = {
@@ -123,6 +152,12 @@ export const ENEMY_NAMES: Record<EnemyKind, string> = {
   brute: 'Brute',
   swarm: 'Swarm',
   boss: 'Boss',
+  bat: 'Bat',
+  slime: 'Slime',
+  slimeling: 'Little slime',
+  beetle: 'Shell beetle',
+  mole: 'Rockjaw the Mole King',
+  thief: 'The Gem Thief',
 };
 
 export const REFUSALS: Record<Refusal, string> = {
@@ -136,9 +171,12 @@ export const REFUSALS: Record<Refusal, string> = {
   'inventory-full': 'Your gem bag is full. Put a gem in a tower or combine two.',
   'same-gem': 'Pick a different gem to combine with.',
   'different-grades': 'Only gems of the same grade can combine.',
-  'max-grade': 'Grade 5 is the biggest a gem can get!',
+  'max-grade': 'That gem is as big as it can get here!',
   'wave-running': 'A wave is already coming.',
   'no-more-waves': 'That was the last wave.',
   'well-empty': 'The Mana Well is resting until the next wave.',
   'no-shield': 'The Keep Shield has already been used.',
+  'amp-tower': 'An Amplifier holds no gem. It powers up the towers next to it.',
+  'locked': 'That opens in World 2.',
+  'no-rubble': 'There is no rubble there.',
 };

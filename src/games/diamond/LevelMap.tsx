@@ -26,7 +26,6 @@ import type { DiamondPrefs } from './prefs';
 import { HubLink, SoundButton } from './HubButtons';
 import { PhoneFullScreenButton, TurnPhoneCard } from '../../components/PhoneKit';
 import { Sprite } from './Sprite';
-import { KeyBadge } from '../../kit';
 import { activePet, eggsEarned, eggsWaiting, petMood, petsOf, treatOpen } from '../../../shared/diamond/pets';
 import { nzDate } from '../../../shared/diamond/progress';
 import { drawPet, drawPetEgg } from './art/pets';
@@ -183,10 +182,10 @@ export function LevelMap({
         : spec.cavern ? <img className={className} src={monsterUrl(caveMonster(spec))} alt="" width={size} height={size} />
           : <Sprite size={size} className={className} draw={(c) => drawGem(c, spec.gem, 50, 52, 38)} />;
 
-  /** A shortcut in the top bar: a picture and a word (just the picture on a phone). */
+  /** A shortcut in the top bar: a picture and a word (just the picture on a phone). Its number key still works, but no
+   * number shows on it: James found the numbers confusing (17 Dec 2026). */
   const shortcut = (b: MapButton, key: string, icon: ReactNode, word: string, badge?: string | null, label?: string) => (
     <button type="button" className={`dd-short${glow === b ? ' dd-glow' : ''}`} data-key={key} onClick={() => onOpen(b)} aria-label={label} title={label ?? word}>
-      <KeyBadge k={key} />
       <span className="dd-short__icon" aria-hidden="true">{icon}</span>
       <span className="dd-short__word">{word}</span>
       {badge && <span className="dd-short__badge">{badge}</span>}
@@ -383,7 +382,6 @@ export function LevelMap({
             <div className="dd-digs__grid">{DIGS.map(digCard)}</div>
             {anyBoss && (
               <button type="button" className={`dd-bosses${glow === 'bosses' ? ' dd-glow' : ''}`} data-key="7" onClick={() => onOpen('bosses')}>
-                <KeyBadge k="7" />
                 <span className="dd-bosses__faces" aria-hidden="true">
                   {BOSSES.map((b) => <Sprite key={b.level} size={36} draw={(c, t) => drawBossFace(c, b.boss!.id, t, !bossOpen(player, b.boss!.id), still)} />)}
                 </span>

@@ -11,6 +11,10 @@ export const STAR_BADGES = ['goo', 'crystal', 'gravity', 'spore', 'plasma', 'voi
 /** Every badge there is: the six Earth badges, then the six Star badges. */
 export const ALL_BADGES: readonly string[] = [...BADGE_ORDER, ...STAR_BADGES];
 
+/** The space suit player look (alien world AW.10): earned with all six Star badges. */
+export const SPACE_SUIT_LOOK = 'space-suit';
+export const hasSpaceSuit = (badges: readonly string[]) => STAR_BADGES.every((b) => badges.includes(b));
+
 /** The quest flags the Earth world needs besides its six badges: every sleeping giant woken and the Teacher's big question. */
 export const WORLD_DONE_FLAGS = ['woke:snorumble', 'woke:drowsea', 'woke:yawnberg', 'quest-done:finale'] as const;
 /** A made-up key (never saved): held once the Earth world is finished, so falling-star things show and open. */

@@ -10,6 +10,7 @@
  * so Gem Keep still opens with everything in place when the server can't be reached.
  */
 import type { SaveItem, SaveResponse } from '../../shared/gem-keep/save';
+import { NO_EXTRAS, parseExtras, type GemKeepExtras } from '../../shared/gem-keep/modes';
 import { AUTO_FOCUS, parseFocus, type MathsFocus } from '../../shared/maths/focus';
 import type { FactStats } from '../../shared/maths/leitner';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
@@ -29,6 +30,8 @@ export interface GemKeepData {
   focus: MathsFocus;
   /** The class trial's progress on this device may still be brought in. */
   canImport: boolean;
+  /** World 2 extras: Gem Book, Keep look, best Endless Depths wave, Heroic wins. */
+  extras?: GemKeepExtras;
 }
 
 interface ServerData {
@@ -184,6 +187,9 @@ export async function loadGemKeep(player: string): Promise<GemKeepData & { offli
         if (!again.error && again.data) loaded = fromServer(again.data as ServerData);
       }
     }
+    // World 2 extras (Gem Book, Keep look, Endless Depths, Heroic): a failure here never stops Gem Keep opening.
+    const extras = await supabase.rpc('my_gem_keep_extras');
+    loaded = { ...loaded, extras: extras.error ? (read<GemKeepData>(copyKey(player))?.extras ?? NO_EXTRAS) : parseExtras(extras.data) };
     saveCopy(player, loaded);
     return { ...loaded, offline: false };
   } catch {

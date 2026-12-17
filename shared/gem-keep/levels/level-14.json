@@ -1,0 +1,37 @@
+{
+  "id": "level-14",
+  "name": "Echo Mine",
+  "intro": "Old mine tunnels. Enemies inside a tunnel can't be hit, so guard the openings. Shell beetles need poison or a big hit!",
+  "world": 2,
+  "toughness": 1.2,
+  "startMana": 180,
+  "map": [
+    "^..............^",
+    "................",
+    "................",
+    ".............#..",
+    "..#.....#.......",
+    "................",
+    "................",
+    "................",
+    "................",
+    "........^.....#."
+  ],
+  "paths": [
+    [[-1, 7], [5, 7], [5, 1], [11, 1], [11, 7], [15, 7]]
+  ],
+  "tunnels": [{"path": 0, "from": 7, "to": 11}, {"path": 0, "from": 16, "to": 19}],
+  "waves": [
+    {"groups": [{"kind": "walker", "count": 10, "gap": 0.7}]},
+    {"groups": [{"kind": "beetle", "count": 4, "gap": 1.5}, {"kind": "walker", "count": 6, "gap": 0.7, "delay": 3}]},
+    {"groups": [{"kind": "walker", "count": 12, "gap": 0.5}, {"kind": "bat", "count": 6, "gap": 0.6, "delay": 4}]},
+    {"groups": [{"kind": "beetle", "count": 6, "gap": 1.2}, {"kind": "runner", "count": 6, "gap": 0.5, "delay": 4}]},
+    {"groups": [{"kind": "boss", "count": 1, "gap": 1}, {"kind": "beetle", "count": 4, "gap": 1.2, "delay": 3}]},
+    {"groups": [{"kind": "slime", "count": 8, "gap": 0.8}, {"kind": "bat", "count": 8, "gap": 0.5, "delay": 4}]},
+    {"groups": [{"kind": "beetle", "count": 8, "gap": 1.0}, {"kind": "swarm", "count": 20, "gap": 0.3, "delay": 4}]},
+    {"groups": [{"kind": "walker", "count": 16, "gap": 0.4}, {"kind": "brute", "count": 3, "gap": 3, "delay": 4}, {"kind": "beetle", "count": 4, "gap": 1, "delay": 6}]},
+    {"groups": [{"kind": "bat", "count": 12, "gap": 0.4}, {"kind": "slime", "count": 8, "gap": 0.8, "delay": 3}]},
+    {"groups": [{"kind": "walker", "count": 16, "gap": 0.4}, {"kind": "beetle", "count": 8, "gap": 0.9, "delay": 4}]},
+    {"groups": [{"kind": "boss", "count": 2, "gap": 6}, {"kind": "beetle", "count": 6, "gap": 1.0, "delay": 3}]}
+  ]
+}

@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { GEM, KEEP_HEALTH, keyRightNeeded, MATHS, SPEEDS, TOWER } from '../../../../shared/gem-keep/config';
 import { canBuildOn, isBossWave, towerAt, type Action, type GemPlace, type GameState } from '../../../../shared/gem-keep/engine';
-import { combineCost, combineProblem, COLOURS, shotStats, type Colour, type Gem } from '../../../../shared/gem-keep/gems';
+import { BASIC_COLOURS, combineCost, combineProblem, COLOURS, shotStats, type Colour, type Gem } from '../../../../shared/gem-keep/gems';
 import type { LevelData } from '../../../../shared/gem-keep/level';
 import type { QuestionContext, SkillPack } from '../../../../shared/maths/skillPack';
 import { TimesTables } from '../../../../shared/maths/skillPacks/timesTables';
@@ -29,6 +29,8 @@ export interface LevelEnd {
   waves: number;
   /** Seconds of play (game time). */
   gameSeconds: number;
+  /** Gem Book keys of every gem made (not saved with the run: the campaign sends new ones as a 'book' item). */
+  made?: string[];
 }
 
 /** Remembers "Brighter map" on this device. */
@@ -39,11 +41,10 @@ type Selection = { kind: 'tile'; x: number; y: number } | { kind: 'tower'; x: nu
 /** The maths question round on screen, if any. */
 type Quiz =
   | { kind: 'well'; count: number }
-  | { kind: 'forge'; colour: Colour; into: { x: number; y: number } | null }
-  | { kind: 'combine'; from: GemPlace; onto: GemPlace; grade: number }
   | { kind: 'gate' }
   | { kind: 'shield' }
   | { kind: 'key' }
+  | { kind: 'rubble'; x: number; y: number }
   | null;
 
 function gemAt(state: GameState, place: GemPlace): Gem | null {
@@ -51,10 +52,13 @@ function gemAt(state: GameState, place: GemPlace): Gem | null {
   return towerAt(state, place.x, place.y)?.gem ?? null;
 }
 
+const gemCount = (state: GameState) => state.inventory.filter(Boolean).length;
+
 function groundName(state: GameState, x: number, y: number): string {
   const tower = towerAt(state, x, y);
+  if (tower?.amp) return TEXT.amp;
   if (tower) return tower.gem ? `tower with a ${TEXT.gemName(tower.gem.grade, tower.gem.colours).toLowerCase()}` : 'empty tower';
-  return { grass: 'grass', rock: 'rocks', water: 'water', path: 'path', keep: 'the Keep' }[state.ground[y][x]];
+  return { grass: 'grass', rock: 'rocks', water: 'water', path: 'path', keep: 'the Keep', rubble: 'rubble (tap to clear it)', lava: 'a lava vent' }[state.ground[y][x]];
 }
 
 export function GemKeepGame({
@@ -73,8 +77,14 @@ export function GemKeepGame({
   onKeyResult,
   onNext,
   onMap,
+  extras = false,
+  look,
 }: {
   level: LevelData;
+  /** The Keep look picked (shared/gem-keep/modes.ts). */
+  look?: string;
+  /** World 2's extras in a World 1 level: the pupil has won level 11. */
+  extras?: boolean;
   /** Which campaign level this is: decides the times tables asked. */
   levelNumber?: number;
   settings?: GemKeepSettings;
@@ -101,7 +111,7 @@ export function GemKeepGame({
   /** Back to the campaign map. */
   onMap?: () => void;
 }) {
-  const [engine] = useState(() => new GameEngine(level, Math.floor(Math.random() * 1e9)));
+  const [engine] = useState(() => new GameEngine(level, Math.floor(Math.random() * 1e9), { extras, look }));
   const [pack] = useState<SkillPack>(() => givenPack ?? new TimesTables());
   const [quiz, setQuiz] = useState<Quiz>(null);
   // Every round gets a new number, so a new round never carries over the last one's answers.
@@ -174,21 +184,23 @@ export function GemKeepGame({
     [engine, say],
   );
 
-  // Combining asks a question first (harder facts for bigger gems). Problems are caught
-  // before asking, so nobody answers a question for nothing.
+  // Combining happens straight away: no question (James, 17 Dec 2026: less maths for crafting gems).
   const combineInto = useCallback(
     (onto: GemPlace) => {
       if (!combining) return false;
       const a = gemAt(engine.state, combining);
       const b = gemAt(engine.state, onto);
       if (!a || !b) return false;
-      const problem = combineProblem(a, b);
+      const problem = combineProblem(a, b, engine.state.maxGrade);
       if (problem) say(REFUSALS[problem]);
       else if (engine.state.mana < combineCost(a.grade)) say(REFUSALS['no-mana']);
-      else openQuiz({ kind: 'combine', from: combining, onto, grade: a.grade });
+      else if (run({ type: 'combine', from: combining, onto })) {
+        setCombining(null);
+        setSelection('slot' in onto ? { kind: 'gem', slot: onto.slot } : { kind: 'tower', x: onto.x, y: onto.y });
+      }
       return true;
     },
-    [combining, engine, say, openQuiz],
+    [combining, engine, say, run],
   );
 
   // Calm mode pauses the game while a question is up; Challenge mode slows it down.
@@ -202,7 +214,7 @@ export function GemKeepGame({
       reported.current = true;
       const won = state.phase === 'won';
       if (won) onWin?.(state.stars, state);
-      onEnd?.({ result: won ? 'won' : 'lost', stars: won ? state.stars : 0, waves: state.wave, gameSeconds: Math.round(state.time) });
+      onEnd?.({ result: won ? 'won' : 'lost', stars: won ? state.stars : 0, waves: state.wave, gameSeconds: Math.round(state.time), made: [...state.stats.made] });
     }
     if (!over) reported.current = false;
   });
@@ -211,6 +223,17 @@ export function GemKeepGame({
   useEffect(() => {
     if (!quiz && state.shield === 'offered' && state.phase === 'wave') openQuiz({ kind: 'shield' });
   });
+
+  // World 2's tricks, said out loud.
+  useEffect(
+    () =>
+      engine.on('game', (event) => {
+        if (event.type === 'stolen') say(event.gem ? TEXT.stolen(TEXT.gemName(event.gem.grade, event.gem.colours)) : TEXT.stolenNone);
+        else if (event.type === 'smoke') say(TEXT.smoke);
+        else if (event.type === 'dig' && !event.up) say(TEXT.dig);
+      }),
+    [engine, say],
+  );
 
   // Taps on the map.
   useEffect(
@@ -231,12 +254,15 @@ export function GemKeepGame({
         if (same) setSelection(null);
         else if (tower) setSelection({ kind: 'tower', x, y });
         else if (canBuildOn(s, [x, y])) setSelection({ kind: 'tile', x, y });
-        else {
+        else if (s.ground[y]?.[x] === 'rubble' && s.phase !== 'won' && s.phase !== 'lost') {
+          setSelection(null);
+          openQuiz({ kind: 'rubble', x, y });
+        } else {
           setSelection(null);
           say(TEXT.cantBuild);
         }
       }),
-    [engine, selection, combining, combineInto, run, say],
+    [engine, selection, combining, combineInto, run, say, openQuiz],
   );
 
   // What the map highlights.
@@ -281,7 +307,7 @@ export function GemKeepGame({
     if (state.mana < GEM.createCost) return say(REFUSALS['no-mana']);
     // Forging with an empty tower chosen puts the new gem straight in.
     const into = selection?.kind === 'tower' && !towerAt(state, selection.x, selection.y)?.gem ? { x: selection.x, y: selection.y } : null;
-    openQuiz({ kind: 'forge', colour, into });
+    forgeNow(colour, into);
   }
 
   function forgeNow(colour: Colour, into: { x: number; y: number } | null) {
@@ -323,36 +349,32 @@ export function GemKeepGame({
             note={(_, right) => TEXT.wellNote(right)}
             onMarked={(result) => {
               const before = engine.state.mana;
+              const gemsBefore = gemCount(engine.state);
               run({ type: 'well-answer', correct: result.correct });
-              return result.correct ? TEXT.wellReward(engine.state.mana - before, engine.state.wellStreak) : undefined;
+              if (!result.correct) return undefined;
+              const reward = TEXT.wellReward(engine.state.mana - before, engine.state.wellStreak);
+              const lucky = engine.state.wellLeft === 0 && engine.state.wellRoundRight === MATHS.well.questions;
+              return lucky ? `${reward} ${TEXT.chest(gemCount(engine.state) > gemsBefore)}` : reward;
             }}
             onFinish={closeQuiz}
             onClose={closeQuiz}
             closeLabel={TEXT.wellDone}
           />
         );
-      case 'forge':
-      case 'combine':
+      case 'rubble':
         return (
           <MathsRound
             key={quizNumber}
             {...common}
-            ctx={quiz.kind === 'combine' && MATHS.combineBoxes[quiz.grade]?.length ? { ...ctx, boxes: MATHS.combineBoxes[quiz.grade] } : ctx}
+            ctx={ctx}
             count={1}
-            title={quiz.kind === 'forge' ? TEXT.forgeTitle(quiz.colour) : TEXT.combineTitle}
-            note={() => TEXT.forgeNote}
+            title={TEXT.rubbleTitle}
+            note={TEXT.rubbleNote}
             onFinish={({ right }) => {
               setQuiz(null);
-              if (!right) return say(TEXT.forgeMissed);
-              if (quiz.kind === 'forge') return forgeNow(quiz.colour, quiz.into);
-              if (run({ type: 'combine', from: quiz.from, onto: quiz.onto })) {
-                setCombining(null);
-                const onto = quiz.onto;
-                setSelection('slot' in onto ? { kind: 'gem', slot: onto.slot } : { kind: 'tower', x: onto.x, y: onto.y });
-              }
+              run({ type: 'clear', x: quiz.x, y: quiz.y, right: right > 0 });
+              say(right > 0 ? TEXT.rubbleCleared : TEXT.rubbleStays);
             }}
-            onClose={closeQuiz}
-            closeLabel={TEXT.cancel}
           />
         );
       case 'gate':
@@ -582,7 +604,7 @@ export function GemKeepGame({
               {TEXT.forge} <span className="gk-cost">{TEXT.cost(GEM.createCost)}</span>
             </h2>
             <div className="gk-forge">
-              {COLOURS.map((colour) => (
+              {COLOURS.filter((c) => state.extras || BASIC_COLOURS.includes(c)).map((colour) => (
                 <button
                   key={colour}
                   type="button"
@@ -644,7 +666,7 @@ function ChosenPanel({
         <GemLine gem={gem} />
         <p>{TEXT.placeHint}</p>
         <div className="gk-actions">
-          {gem.grade < GEM.maxGrade && (
+          {gem.grade < state.maxGrade && (
             <button type="button" className="button gk-small" onClick={() => onCombine({ slot: selection.slot })}>
               {TEXT.combine}
             </button>
@@ -672,6 +694,16 @@ function ChosenPanel({
           >
             {TEXT.build(TOWER.buildCost)}
           </button>
+          {state.extras && (
+            <button
+              type="button"
+              className="button gk-small"
+              disabled={state.mana < TOWER.ampCost}
+              onClick={() => run({ type: 'build', x, y, amp: true })}
+            >
+              {TEXT.buildAmp(TOWER.ampCost)}
+            </button>
+          )}
           <button type="button" className="button gk-small" onClick={onCancel}>
             {TEXT.cancel}
           </button>
@@ -680,6 +712,14 @@ function ChosenPanel({
     );
   }
 
+  if (tower.amp) {
+    return (
+      <section className="gk-chosen" aria-label={TEXT.amp}>
+        <h2 className="gk-section__title">{TEXT.amp}</h2>
+        <p>{TEXT.ampAbout(TOWER.ampBoost)}</p>
+      </section>
+    );
+  }
   const stats = tower.gem ? shotStats(tower.gem, tower.level) : null;
   const upgradeCost = TOWER.upgradeCost[tower.level - 1];
   return (
@@ -701,7 +741,7 @@ function ChosenPanel({
         ) : (
           <span className="gk-max">{TEXT.maxLevel}</span>
         )}
-        {tower.gem && tower.gem.grade < GEM.maxGrade && (
+        {tower.gem && tower.gem.grade < state.maxGrade && (
           <button type="button" className="button gk-small" onClick={() => onCombine({ x, y })}>
             {TEXT.combine}
           </button>

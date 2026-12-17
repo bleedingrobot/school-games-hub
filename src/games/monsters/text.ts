@@ -10,6 +10,8 @@ export const ITEM_LABEL: Record<ItemId, string> = {
   ball: 'Ball',
   'great-ball': 'Great ball',
   repel: 'Repel',
+  'star-net': 'Star net',
+  'moon-berry': 'Moon berry',
 };
 export const ITEM_NOTE: Record<ItemId, string> = {
   potion: 'Heals 40 health',
@@ -17,6 +19,8 @@ export const ITEM_NOTE: Record<ItemId, string> = {
   ball: 'Catch a wild monster',
   'great-ball': 'Catches more often',
   repel: 'No wild battles for 50 steps in long grass',
+  'star-net': 'Catches aliens twice as often',
+  'moon-berry': 'Heals 60 health',
 };
 
 /** One step the student reads and taps through. `sub` marks the two halves of an evolution. */
@@ -95,6 +99,10 @@ export function beatsFor(events: readonly BattleEvent[], kind: BattleState['kind
       case 'evolved':
         out.push({ event, text: `What? ${nameOf(event.from)} is changing!`, sub: 'evolving' });
         out.push({ event, text: `${nameOf(event.from)} grew into ${nameOf(event.to)}!`, sub: 'evolved' });
+        break;
+      case 'cosmic':
+        out.push({ event, text: `What? ${nameOf(event.monster)} is glowing with starlight!`, sub: 'evolving' });
+        out.push({ event, text: `${nameOf(event.monster)} grew into its Cosmic form! It learned a Cosmic attack.`, sub: 'evolved' });
         break;
       case 'ran':
         out.push({ event, text: 'You got away safely!' });

@@ -1,0 +1,40 @@
+{
+  "id": "level-19",
+  "name": "Frozen Deep",
+  "intro": "Icy, dark caves with two ways in. Light up both paths!",
+  "world": 2,
+  "toughness": 1.1,
+  "startMana": 180,
+  "dark": true,
+  "map": [
+    "................",
+    "..............~~",
+    "................",
+    "........#.......",
+    ".............#.^",
+    ".~~.............",
+    ".~~.....*.......",
+    "....#...........",
+    "................",
+    "^...........#..."
+  ],
+  "paths": [
+    [[-1, 2], [6, 2], [6, 5], [11, 5]],
+    [[16, 8], [9, 8], [9, 7], [11, 7], [11, 5]]
+  ],
+  "tunnels": [{"path": 1, "from": 2, "to": 5}],
+  "waves": [
+    {"groups": [{"kind": "walker", "count": 12, "gap": 0.6}]},
+    {"groups": [{"kind": "bat", "count": 12, "gap": 0.5}, {"kind": "slime", "count": 4, "gap": 1.0, "delay": 3}]},
+    {"groups": [{"kind": "beetle", "count": 8, "gap": 1.0}, {"kind": "walker", "count": 8, "gap": 0.5, "delay": 3}]},
+    {"groups": [{"kind": "slime", "count": 10, "gap": 0.7}, {"kind": "runner", "count": 10, "gap": 0.4, "delay": 4}]},
+    {"groups": [{"kind": "boss", "count": 2, "gap": 6}, {"kind": "bat", "count": 10, "gap": 0.4, "delay": 3}]},
+    {"groups": [{"kind": "walker", "count": 20, "gap": 0.35}, {"kind": "swarm", "count": 24, "gap": 0.3, "delay": 4}]},
+    {"groups": [{"kind": "beetle", "count": 10, "gap": 0.8}, {"kind": "bat", "count": 14, "gap": 0.35, "delay": 4}]},
+    {"groups": [{"kind": "slime", "count": 12, "gap": 0.6}, {"kind": "brute", "count": 4, "gap": 3, "delay": 4}]},
+    {"groups": [{"kind": "walker", "count": 22, "gap": 0.3}, {"kind": "runner", "count": 14, "gap": 0.35, "delay": 4}]},
+    {"groups": [{"kind": "bat", "count": 20, "gap": 0.3}, {"kind": "beetle", "count": 10, "gap": 0.8, "delay": 3}]},
+    {"groups": [{"kind": "slime", "count": 14, "gap": 0.5}, {"kind": "swarm", "count": 30, "gap": 0.25, "delay": 4}, {"kind": "brute", "count": 5, "gap": 2.5, "delay": 6}]},
+    {"groups": [{"kind": "boss", "count": 2, "gap": 6}, {"kind": "beetle", "count": 8, "gap": 0.8, "delay": 3}, {"kind": "bat", "count": 10, "gap": 0.4, "delay": 6}]}
+  ]
+}

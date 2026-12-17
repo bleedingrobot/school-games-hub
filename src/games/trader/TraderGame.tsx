@@ -12,11 +12,12 @@ import { RELICS } from '../../../shared/trader/relics';
 import { SIEGE_WINS } from '../../../shared/trader/events';
 import { EventsStrip } from './Events';
 import { GiftsBox } from './Gifts';
-import { ArrivalScene, InvasionStrip, invaded } from './Invasion';
+import { ArrivalScene, EndingScene, InvasionStrip, invaded } from './Invasion';
 import { AlienPanel } from './Aliens';
-import { DECODE_STEPS, HIVE_PANELS, decodeTarget, decoded, inRift, isOccupied, occupiedPlanets } from '../../../shared/trader/invasion';
+import { DECODE_STEPS, HIVE_PANELS, arrived, decodeTarget, decoded, inRift, isOccupied, occupiedPlanets } from '../../../shared/trader/invasion';
 import { RIFT_PLANETS } from '../../../shared/trader/rift';
 import { ALIEN_PARTS, ALIEN_TECH, CODEX } from '../../../shared/trader/alientech';
+import { DEFENDER_TITLE, ENDINGS, QUEEN_PHASES, type Ending } from '../../../shared/trader/queen';
 import { RiftGalaxyCard, RiftPanel } from './Rift';
 import { featOf } from '../../../shared/trader/feats';
 import { CrewSection, PetIcon, RankBadge } from './Crew';
@@ -119,6 +120,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   const [cheer, setCheer] = useState<string | null>(null);
   /** Arrival day (B.1): the rift scene, shown once when it happens. */
   const [arrival, setArrival] = useState(false);
+  const [ending, setEnding] = useState<Ending | null>(null);
   /** The Pirate cove's market is showing on the Trade screen (A.5). */
   const [coveShown, setCoveOpen] = useState(false);
   const { soundOn } = useSound();
@@ -387,16 +389,17 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** A quiet move: checked now with the shared rules, shown at once, and sent with the next request. */
-  function act(action: Action, done: string) {
-    if (!loaded || !galaxy || !settings || !game) return;
+  function act(action: Action, done: string): boolean {
+    if (!loaded || !galaxy || !settings || !game) return false;
     const r = applyBatch(galaxy, loaded.galaxySeed, game, [action], settings, noMark);
     if (!r.ok) {
       setNote(r.reason);
-      return;
+      return false;
     }
     setQueue((q) => [...q, action]);
     // The Comet Cup is flown on one tank: fuel bought after the start line sends it back there (gently).
     setNote(r.raceReset ? RACE_RESET_NOTE : done);
+    return true;
   }
 
   /** A free change to the pupil's system plan: checked now, shown at once and sent with the next request (a newer plan replaces an older one waiting). */
@@ -941,11 +944,14 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
         const v = reply as MoveReply | null;
         const at = v?.game.t.location ?? 0;
         setPhase({ k: 'after', title: v?.freed !== undefined ? `${galaxy?.planets[at].name ?? 'The planet'} is free! 🎉` : 'Shield panel broken! 💔', lines: v?.freed !== undefined ? [`The last panel fell and the Hive fled. Its people thank you with ${cr(a.credits ?? 0)}.`, 'Its market opens on your next visit. Build a defence grid here so the Hive can never take it back.'] : [`Bounty: ${cr(a.credits ?? 0)}. ${HIVE_PANELS - (v?.game.invasion?.panels?.[String(at)] ?? 0)} panels to go: come back another time for the next one.`] });
-      } else if (a.kind === 'crystal') setPhase({ k: 'after', title: a.won ? 'Crystal walker shattered! 💎✨' : 'You flew around the crystal walker', lines: [a.won ? `It shatters into singing pieces. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scratched, but it is safe.'] });
+      } else if (a.kind === 'queen') setPhase({ k: 'after', title: a.won ? 'The Hive Queen is beaten! 👑🎉' : 'The Queen pulled back to rest', lines: a.won ? [`The galaxy is saved! The Resistance pays you ${cr(a.credits ?? 0)}, and you are now a ${DEFENDER_TITLE}.`, 'Now choose how the invasion ends, on the Trade screen: Peace or Victory.'] : ['Nothing is lost. Mend your ship and try again when you are ready.'] });
+      else if (a.kind === 'raid') setPhase({ k: 'after', title: a.won ? 'Your system is safe! 🌟' : 'The raiders flew off', lines: [a.won ? `Every raider is zapped. Your people thank you with ${cr(a.credits ?? 0)}.` : 'They did no harm this time. Build more tech in the Forge: each piece zaps a raider for you.'] });
+      else if (a.kind === 'crystal') setPhase({ k: 'after', title: a.won ? 'Crystal walker shattered! 💎✨' : 'You flew around the crystal walker', lines: [a.won ? `It shatters into singing pieces. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scratched, but it is safe.'] });
       else setPhase({ k: 'after', title: a.won ? (a.kind === 'mothership' ? 'Mothership driven off! 👾🎉' : 'Swarm zapped! 👾🎉') : 'The aliens flew off', lines: [a.won ? `Every drone is zapped. Bounty: ${cr(a.credits ?? 0)}.` : 'Your ship is a bit scorched, but it is safe.'] });
       const got = (reply as MoveReply | null)?.parts;
       if (got?.some((n) => n > 0)) setNote(`🔧 Alien parts picked up: ${ALIEN_PARTS.map((p, i) => (got[i] ? `${got[i]} ${p.emoji} ${p.name}` : '')).filter(Boolean).join(', ')}. Build alien tech at Haven-7 in the Rift.`);
-    } else if (a) setNote(a.right ? (a.kind === 'abductor' ? `🛸 Thrusters! ${a.left} more to break free.` : a.kind === 'crystal' ? `💎 Crack! ${a.left} more to shatter it.` : `👾 Zap! ${a.left} left.`) : a.kind === 'abductor' ? '🛸 The beam pulls harder!' : '👾 Ouch! They stung the hull.');
+    } else if (a && a.kind === 'queen') setNote(a.right ? (a.phase !== undefined && a.left === QUEEN_PHASES[a.phase]?.hits ? `💥 Phase cleared! Now: ${QUEEN_PHASES[a.phase].emoji} ${QUEEN_PHASES[a.phase].name}.` : `💥 Hit! ${a.left} more in this phase.`) : '👑 The Queen strikes back! Your hull took a hit.');
+    else if (a) setNote(a.right ? (a.kind === 'abductor' ? `🛸 Thrusters! ${a.left} more to break free.` : a.kind === 'crystal' ? `💎 Crack! ${a.left} more to shatter it.` : `👾 Zap! ${a.left} left.`) : a.kind === 'abductor' ? '🛸 The beam pulls harder!' : '👾 Ouch! They stung the hull.');
     setBusy(false);
     lock.current = false;
   }
@@ -1206,7 +1212,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'quests' && <QuestsPanel galaxy={galaxy} t={t} quests={game.quests} keepsakes={keepsakes} allQuests={settings.allQuests === true} busy={panelBusy} showXY={level !== 'off'} shown={trailShown} onReveal={reveal} onQuest={(a) => void questMove(a)} onTab={setTab} onShowMap={showOnMap} onStory={(id, part) => setQuestStory({ id, part })} />}
                 {tab === 'bounties' && <BountyBoard galaxy={galaxy} seed={loaded.galaxySeed} day={t.day} bounties={game.bounties} showXY={level !== 'off'} onShowMap={showOnMap} cutlass={cutlassReady(galaxy, game) || featOf(game, 'cutlass') > 0 ? { planet: cutlassPlanet(galaxy), beaten: featOf(game, 'cutlass') > 0 } : null} />}
                 {tab === 'trade' && <EventsStrip galaxy={galaxy} game={game} onShowMap={showOnMap} />}
-                {tab === 'trade' && <InvasionStrip galaxy={galaxy} invasion={game.invasion} here={t.location} credits={t.credits} onShowMap={showOnMap} busy={panelBusy} onZapProbe={() => void zapProbe()} onGrid={() => act({ type: 'grid' }, '🛡️ Your defence grid is up! The Hive can never take this planet back.')} />}
+                {tab === 'trade' && <InvasionStrip galaxy={galaxy} invasion={game.invasion} here={t.location} day={t.day} onEnding={(pick) => { if (act({ type: 'ending', pick }, `${ENDINGS[pick].emoji} You chose ${ENDINGS[pick].name}.`)) setEnding(pick); }} onDefend={() => act({ type: 'defend' }, '👾 Raiders incoming! Zap them to save your system.')} credits={t.credits} onShowMap={showOnMap} busy={panelBusy} onZapProbe={() => void zapProbe()} onGrid={() => act({ type: 'grid' }, '🛡️ Your defence grid is up! The Hive can never take this planet back.')} />}
                 {tab === 'trade' && !inRift(game.invasion) && <RiftGalaxyCard galaxy={galaxy} inv={game.invasion} t={t} busy={panelBusy} onAct={act} />}
                 {tab === 'trade' && !inRift(game.invasion) && <GiftsBox api={api} game={game} busy={panelBusy} onAct={act} />}
                 {tab === 'trade' && game.visitors ? (
@@ -1233,11 +1239,11 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 {tab === 'trade' && coveShown && coveOpen(game) && t.location === covePlanet(galaxy) ? (
                   <TradePanel galaxy={galaxy} t={{ ...t, market: coveMarket(galaxy, t.day, game.cove?.day === t.day ? game.cove.bought : []) }} busy={panelBusy} level="off" onTrade={coveTrade} />
                 ) : tab === 'trade' && inRift(game.invasion) ? (
-                  <RiftPanel inv={game.invasion!} t={t} drones={featOf(game, 'drones_zapped')} busy={panelBusy} onAct={act} />
+                  <RiftPanel inv={game.invasion!} t={t} drones={featOf(game, 'drones_zapped')} busy={panelBusy} onAct={act} onQueen={() => act({ type: 'queen' }, '👑 Your alien tech parts the shield... The Hive Queen rises to meet you!')} />
                 ) : tab === 'trade' && <TradePanel galaxy={galaxy} t={t} busy={panelBusy} news={news} pushes={pushes} want={marketWant} level={level} quest={questCargoNames(galaxy, game.quests, t)} onTrade={doTrade} onPlan={setMarketPlan} onShowMap={showOnMap} />}
                 {tab === 'ship' && <ShipPanel galaxy={galaxy} t={t} busy={panelBusy} suggest={suggest} askFirst={level === 'some'} forge={forgeOn} onForge={() => setTab('forge')} onAct={act} onMoon={() => void buyMoon()} captain={game?.captain} onCaptain={() => setPicking(true)} />}
                 {tab === 'ship' && <section className="st-panel"><CrewSection galaxy={galaxy} game={game} busy={panelBusy} onAct={act} /></section>}
-                {tab === 'forge' && forgeOn && <Forge saved={savedSystem} draft={design} credits={t.credits} ownsMoon={t.moon} busy={panelBusy} lessMotion={lessMotion} level={level} typing={loaded.settings.forgeTyping !== false} onDraft={setDraft} onPlan={planForge} onApply={applyForge} onPicture={savePicture} />}
+                {tab === 'forge' && forgeOn && <Forge saved={savedSystem} draft={design} alienPack={arrived(game?.invasion)} credits={t.credits} ownsMoon={t.moon} busy={panelBusy} lessMotion={lessMotion} level={level} typing={loaded.settings.forgeTyping !== false} onDraft={setDraft} onPlan={planForge} onApply={applyForge} onPicture={savePicture} />}
                 {tab === 'gallery' && forgeOn && <Gallery api={api} lessMotion={lessMotion} />}
                 {tab === 'bank' && (
                   <BankPanel
@@ -1253,6 +1259,7 @@ export function TraderGame({ api, onExit, extra, startAt = 'title', onServer = f
                 )}
                 {tab === 'map' && <MapPanel galaxy={galaxy} t={t} busy={panelBusy} focus={mapFocus} news={news} pushes={pushes} guide={showFlight ? flight?.guide ?? null : null} level={level} unlimited={settings.unlimited} quest={questMap} onAim={setAimed} onJump={(d) => void jump(d)} onRefuel={(units) => act({ type: 'refuel', units }, 'Fuel bought.')} frontier={rankOf(game) >= A3_RANK || coveOpen(game) ? { visited: game.visited ?? [], cove: coveOpen(game) ? covePlanet(galaxy) : null, signal: game.invasion && !decoded(game.invasion) ? decodeTarget(galaxy, game.invasion.step) : null, occupied: occupiedPlanets(galaxy).filter((p) => isOccupied(galaxy, game.invasion, p)), grids: game.invasion?.grids ?? [] } : null} />}
                 {arrival && <ArrivalScene onClose={() => setArrival(false)} />}
+                {ending && <EndingScene pick={ending} onClose={() => setEnding(null)} />}
                 {cheer && (
                   <p className="st-note st-note--float st-cheer" role="status">
                     {cheer} <button type="button" className="st-btn st-btn--small" onClick={() => setCheer(null)} aria-label="Close">✕</button>
