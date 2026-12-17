@@ -30,6 +30,7 @@ export interface DeepglowBackend {
   shopEquip(itemId: string): Promise<PublicProgress>;
   shopUnequip(slot: Slot): Promise<PublicProgress>;
   shopSalvage(itemId: string): Promise<PublicProgress>;
+  shopSalvageAll(): Promise<PublicProgress>;
   shopHero(hero: HeroId): Promise<PublicProgress>;
   /** The guided first go is done (or skipped): it isn't offered again on any device. */
   guideDone(): Promise<PublicProgress>;
@@ -72,6 +73,7 @@ export function fromServer(send: Send): DeepglowBackend {
     shopEquip: async (itemId) => progress(await ask({ type: 'shop', equip: itemId })),
     shopUnequip: async (slot) => progress(await ask({ type: 'shop', unequip: slot })),
     shopSalvage: async (itemId) => progress(await ask({ type: 'shop', salvage: itemId })),
+    shopSalvageAll: async () => progress(await ask({ type: 'shop', salvageAll: true })),
     shopHero: async (hero) => progress(await ask({ type: 'shop', hero })),
     guideDone: async () => progress(await ask({ type: 'guide' })),
   };

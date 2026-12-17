@@ -489,3 +489,6 @@
 @media (prefers-reduced-motion: reduce) {
   .dg-root .dg-skill--used, .dg-root .dg-skill--nope, .dg-root .dg-skill--ready, .dg-root .dg-health--hit { animation: none !important; }
 }
+
+.dg-bag__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.dg-bag__all { flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }

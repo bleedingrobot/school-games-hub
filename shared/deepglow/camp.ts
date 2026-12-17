@@ -6,8 +6,8 @@
  *   Upgrade, UPGRADES (levels, prices, words), upgradeById(id), levelOf(camp, id), nextLevel(camp, id), priceOf(camp, id) -> gems | null
  *   CampState, emptyCamp(), fixCamp(raw), Loadout, startLoadout(hero), loadoutFrom(camp, bag) -> Loadout, statsOf(loadout) -> Stats
  *   Stats { maxHp, power, speed, luck, lanternR }
- *   Camp ({ gems, camp, bag }), CampRefusal, buyUpgrade(p, id), equipItem(p, itemId), unequip(p, slot), salvage(p, itemId), pickHero(p, hero)
- *     -> the same object with the change | CampRefusal { refused: 'unknown' | 'maxed' | 'gems' | 'not-owned' | 'equipped' }
+ *   Camp ({ gems, camp, bag }), CampRefusal, buyUpgrade(p, id), equipItem(p, itemId), unequip(p, slot), salvage(p, itemId), salvageAll(p), pickHero(p, hero)
+ *     -> the same object with the change | CampRefusal { refused: 'unknown' | 'maxed' | 'gems' | 'not-owned' | 'equipped' | 'nothing' }
  *
  * The saved shape (contract): camp = { hero, heroesPicked, power 1..5, health 1..5, lantern 1..3, potions 0..3,
  * equipped: { weapon, armour, charm: item id | null } }. Potions are bought one at a time (60 gems, up to 3) and used up in a run.
@@ -142,7 +142,7 @@ export interface Camp {
   camp: CampState;
   bag: Item[];
 }
-export type CampRefusal = { refused: 'unknown' | 'maxed' | 'gems' | 'not-owned' | 'equipped' };
+export type CampRefusal = { refused: 'unknown' | 'maxed' | 'gems' | 'not-owned' | 'equipped' | 'nothing' };
 
 export function buyUpgrade<P extends Camp>(p: P, id: string): P | CampRefusal {
   const def = upgradeById(id);
@@ -178,6 +178,15 @@ export function salvage<P extends Camp>(p: P, itemId: string): P | CampRefusal {
   const camp = fixCamp(p.camp);
   if (SLOTS.some((s) => camp.equipped[s] === item.id)) return { refused: 'equipped' };
   return { ...p, gems: p.gems + salvageValue(item), bag: p.bag.filter((i) => i.id !== itemId) };
+}
+
+/** Salvages every bag item that isn't worn, in one go ('nothing' if all of them are worn). */
+export function salvageAll<P extends Camp>(p: P): P | CampRefusal {
+  const camp = fixCamp(p.camp);
+  const worn = new Set(SLOTS.map((s) => camp.equipped[s]).filter((id): id is string => !!id));
+  const spare = p.bag.filter((i) => !worn.has(i.id));
+  if (spare.length === 0) return { refused: 'nothing' };
+  return { ...p, gems: p.gems + spare.reduce((t, i) => t + salvageValue(i), 0), bag: p.bag.filter((i) => worn.has(i.id)) };
 }
 
 /** Picks (or swaps to) a hero: free, any time at camp. */

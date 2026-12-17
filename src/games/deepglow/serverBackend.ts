@@ -35,6 +35,7 @@ export function fromServer(send: Send): DeepglowBackend {
     shopEquip: async (itemId) => (await ask({ type: 'shop', equip: itemId })).progress as PublicProgress,
     shopUnequip: async (slot) => (await ask({ type: 'shop', unequip: slot })).progress as PublicProgress,
     shopSalvage: async (itemId) => (await ask({ type: 'shop', salvage: itemId })).progress as PublicProgress,
+    shopSalvageAll: async () => (await ask({ type: 'shop', salvageAll: true })).progress as PublicProgress,
     shopHero: async (hero) => (await ask({ type: 'shop', hero })).progress as PublicProgress,
     guideDone: async () => (await ask({ type: 'guide' })).progress as PublicProgress,
   };

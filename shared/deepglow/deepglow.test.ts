@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { botDecide, botRun, midLoadout, newMemo, strongLoadout } from './bot';
-import { buyUpgrade, equipItem, loadoutFrom, pickHero, salvage, startLoadout, statsOf, unequip, type Loadout } from './camp';
+import { buyUpgrade, equipItem, loadoutFrom, pickHero, salvage, salvageAll, startLoadout, statsOf, unequip, type Loadout } from './camp';
 import {
   addRun, betterItem, deeperCleared, deeperOpen, emptyProgress, floorOpen, gemsLeftToday, goDownLine, golds, nextStep, opensTomorrow, readProgress,
   type Progress, type RunSummary,
@@ -213,6 +213,11 @@ function rulesChecks(): void {
       expect(statsOf(startLoadout('guardian')).maxHp).toBe(130);
       const off = step(unequip(p, sword.slot));
       expect(step(salvage(off, sword.id))).toMatchObject({ gems: off.gems + salvageValue(sword), bag: [] });
+      // Salvage all: everything not worn goes, the worn one stays; nothing to salvage is refused.
+      expect(step(salvageAll(off))).toMatchObject({ gems: off.gems + salvageValue(sword), bag: [] });
+      const spare = { ...sword, id: 'spare' };
+      expect(step(salvageAll({ ...p, bag: [sword, spare] }))).toMatchObject({ gems: p.gems + salvageValue(spare), bag: [sword] });
+      expect(salvageAll(p)).toEqual({ refused: 'nothing' });
       expect([step(pickHero(p, 'mage')).camp.hero, step(pickHero(p, 'mage')).camp.heroesPicked, pickHero(p, 'dragon')]).toEqual(['mage', true, { refused: 'unknown' }]);
 
       // Progress: one new floor a day (two on a Double Turns Day, all on Unlimited today).
