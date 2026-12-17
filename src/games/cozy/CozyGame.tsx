@@ -13,6 +13,7 @@ import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { CozyError, type CozyBackend, type LoadReply, type VisitReply } from './backend';
+import { Goals } from './Goals';
 import { HubButtons } from './HubButtons';
 import { startIsland, type IslandHandle } from './island';
 import { islandPicture } from './island/art';
@@ -49,6 +50,7 @@ export function CozyGame({ backend, trial = false }: { backend: CozyBackend; tri
   const [toast, setToast] = useState<string | null>(null);
   const [guide, setGuide] = useState<number | null>(null);
   const [help, setHelp] = useState(false);
+  const [goals, setGoals] = useState(false);
   /** Goes up when a question closes after the server marked it, so the achievement pop-up and Trophy won line look again. */
   const [earnKey, setEarnKey] = useState<number | null>(null);
   const marked = useRef(false);
@@ -60,6 +62,9 @@ export function CozyGame({ backend, trial = false }: { backend: CozyBackend; tri
   const resolver = useRef<((right: boolean) => void) | null>(null);
   const version = useRef(0);
   const saving = useRef<Promise<void>>(Promise.resolve());
+
+  /** Fresh tallies for the Goals list (the same numbers the achievements count). */
+  const loadTallies = useCallback(async () => (await backend.load()).tallies ?? null, [backend]);
 
   const load = useCallback(async () => {
     setStatus({ kind: 'loading' });
@@ -137,7 +142,7 @@ export function CozyGame({ backend, trial = false }: { backend: CozyBackend; tri
   }, [ready, ask, save]);
 
   useEffect(() => island.current?.setSound(soundOn), [soundOn, ready]);
-  useEffect(() => island.current?.setPaused(asking !== null || guide !== null || help), [asking, guide, help]);
+  useEffect(() => island.current?.setPaused(asking !== null || guide !== null || help || goals), [asking, guide, help, goals]);
   useEffect(() => () => stopSpeaking(), []);
 
   function finishAsk(right: boolean) {
@@ -216,7 +221,7 @@ export function CozyGame({ backend, trial = false }: { backend: CozyBackend; tri
               ))}
               <span className="ci-visit__words">{visitLine(answered)}</span>
             </span>
-            <HubButtons onHelp={() => setHelp(true)} />
+            <HubButtons onHelp={() => setHelp(true)} onGoals={() => setGoals(true)} />
           </div>
           {toast && <p className="ci-toast" role="status">{toast}</p>}
           <AchievementPop games={['cozy']} watch={earnKey} off={trial} />
@@ -248,6 +253,13 @@ export function CozyGame({ backend, trial = false }: { backend: CozyBackend; tri
             </div>
           </div>
         </div>
+      )}
+      {goals && (
+        <Goals
+          load={loadTallies}
+          collections={island.current?.collections() ?? null}
+          onClose={() => setGoals(false)}
+        />
       )}
       {help && (
         <div className="ci-cover ci-cover--soft" onClick={() => setHelp(false)}>

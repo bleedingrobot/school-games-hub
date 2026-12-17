@@ -1,0 +1,157 @@
+{
+  "_from": "docs/hollow-art/config.json tiles. Cozy Island painted 3D island (src/games/cozy/island/paint.ts).",
+  "game": "cozy-paint",
+  "filename_prefix": "cozy-paint/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "tile",
+  "seed_by": "name+style",
+  "styles": {
+    "tile": "Flat top-down seamless tiling texture seen straight from above, completely flat surface filling the whole picture, even all over, no perspective, no horizon, no border, soft painterly storybook game art, warm sunny light, rich saturated colours, no text, no letters, no numbers. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/cozy-paint",
+  "picks": "docs/cozy-paint-art/picks.json",
+  "art_dir": "src/games/cozy/art/paint",
+  "pictures": [
+    {
+      "name": "tile-grass",
+      "prompt": "Seamless tile: lush soft green island grass seen from straight above, painted brush strokes of light and dark green grass blades, a few tiny white and yellow flowers scattered evenly, gentle sunlit patches. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "grass",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-sand",
+      "prompt": "Seamless tile: warm pale golden beach sand seen from straight above, soft painted ripples and tiny scattered pebbles and shell bits. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "sand",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-foliage",
+      "prompt": "Seamless tile: dense clusters of soft round green leaves seen close up, painted leaf shapes in light and dark greens with sunlit highlights. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "foliage",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-pine",
+      "prompt": "Seamless tile: dense soft pine needles and small fir twigs seen close up, painted in deep and light greens. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "pine",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-bark",
+      "prompt": "Seamless tile: tree bark seen close up, painted vertical grooves and ridges in warm browns. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "bark",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-wood",
+      "prompt": "Seamless tile: weathered wooden planks seen straight on, painted wood grain and knots in warm honey browns, planks running side to side. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "wood",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-roof",
+      "prompt": "Seamless tile: rows of overlapping rounded clay roof tiles seen straight on, painted in warm terracotta reds. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "roof",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-wall",
+      "prompt": "Seamless tile: soft cream painted plaster wall seen straight on, gentle brush texture and faint warm patches. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "wall",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-stone",
+      "prompt": "Seamless tile: rough grey stone surface seen close up, painted cracks, speckles and soft lichen spots. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "stone",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-soil",
+      "prompt": "Seamless tile: rich dark brown garden soil seen from straight above, painted soft clumps and furrows. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "soil",
+      "max": 512,
+      "blend": true
+    }
+  ]
+}

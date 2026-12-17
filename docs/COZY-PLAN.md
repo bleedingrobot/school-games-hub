@@ -54,3 +54,11 @@ Migration `20261218012309_cozy.sql`: `cozy_saves` (island save + tallies), `cozy
 ## Stage results
 
 - Laptop (1366×768) and phone (390×844): fishing reached the question, a right answer landed the fish and moved the visit dots; no console errors; nothing scrolls sideways.
+
+## Painted island, labels and Goals (18 Dec 2026 NZ)
+
+- Painted island: 10 seamless tiles (docs/cozy-paint-art, src/games/cozy/art/paint/) laid on the low-poly island by `island/paint.ts` (triplanar shader, tile divided by its average colour so palette + season colours stay). No UVs needed.
+- Floating labels (`floatTag` in activities.ts): planted beds (seed, time left, hold to water, ready), empty bed "Click to plant", fishing (cast / wait / bite / reel), birds, tea (brew / sip / another cup), sunset (stretch / rest again), cooking (chop / fan / cook), Mochi (until petted 3 times).
+- Tea cup is its own mesh (`world.teaCup`): only on the table from pouring to the last sip; tea level drops per sip.
+- 🏆 Goals panel (Goals.tsx): the 8 achievements + Cozy Island Cup with how-to lines and progress, plus the four collections. Keep GOALS in step with the migration's achievements.
+- Centred activity title hidden (the side rail shows it); visit dots + buttons share one row on wide screens.

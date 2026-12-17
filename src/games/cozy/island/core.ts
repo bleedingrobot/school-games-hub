@@ -618,6 +618,8 @@ export function installCore(Cozy, env) {
 
   const UI = {
     touchScreen: TOUCH_SCREEN,
+    /** The island's root element (for labels that float over the 3D scene). */
+    root,
     /** The island's own elements: id "fish-hint" is #ci-fish-hint inside the island root. */
     el(id) {
       return root.querySelector('#ci-' + id);

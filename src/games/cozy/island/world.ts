@@ -3,6 +3,8 @@
    Layout constants use Blender axes (x, y on the ground, z up); toV() converts to three.js (y up).
    Adapted from Cozy Island by Juwen Lie (MIT). Changes: three r186 module import (passed in), sized from its
    container, no village homesteads, smaller shadow map on small screens. */
+import { groundPainted, paintIsland } from './paint';
+
 export function installWorld(Cozy, THREE) {
 
   const C = {
@@ -40,6 +42,15 @@ export function installWorld(Cozy, THREE) {
     bush: '#6FA36B', pink: '#F4A6C0', yellow: '#FFE08A', white: '#FFF6E8', lily: '#5E9E5A',
     lantern: '#FFB45E', metal: '#8A9BA8', bobberRed: '#E4473C', cork: '#C9A27A', soil: '#6B4A35',
     teal: '#5FA8A0', mountain: '#8E9FC4', skin: '#F2C9A5', shirt: '#7A9CC6', hat: '#E8C170',
+  };
+
+  /** Which painted tile (./paint.ts) each palette colour wears. */
+  const PAINT_KINDS = {
+    [PALETTE.leaf]: 'foliage', [PALETTE.leafAlt]: 'foliage', [PALETTE.bush]: 'foliage', [PALETTE.lily]: 'foliage',
+    [PALETTE.pine]: 'pine', [PALETTE.trunk]: 'bark',
+    [PALETTE.wood]: 'wood', [PALETTE.woodDark]: 'wood', [PALETTE.cork]: 'wood',
+    [PALETTE.roof]: 'roof', [PALETTE.wall]: 'wall',
+    [PALETTE.stone]: 'stone', [PALETTE.rock]: 'stone', [PALETTE.soil]: 'soil',
   };
 
   /** Season looks. Materials are recoloured in place (the batched meshes share them), so a season
@@ -429,6 +440,22 @@ export function installWorld(Cozy, THREE) {
       });
       this.root.add(this.drop);
 
+      // A planted bed looks planted (James, 18 Dec 2026 NZ): a dark raked mound and a little seed marker in the
+      // plant's colour, from the moment the seed goes in.
+      this.planted = new THREE.Group();
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), material('#4A2F20'));
+      mound.scale.set(0.34, 0.07, 0.26);
+      mound.receiveShadow = true;
+      this.planted.add(mound);
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 5), material(PALETTE.cork));
+      stick.position.set(0.24, 0.21, 0.12);
+      this.markerMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 });
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.015), this.markerMaterial);
+      flag.position.set(0.24, 0.38, 0.12);
+      stick.castShadow = flag.castShadow = true;
+      this.planted.add(stick, flag);
+      this.root.add(this.planted);
+
       // invisible, generous click box
       this.hit = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.6),
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
@@ -441,8 +468,10 @@ export function installWorld(Cozy, THREE) {
       this.hasPlant = hasPlant;
       this.bloomSize = bloomSize || 0;
       this.parts.visible = hasPlant;
+      this.planted.visible = hasPlant;
       if (hasPlant && bloomColor) {
         this.bloomMaterial.color.set(bloomColor);
+        this.markerMaterial.color.set(bloomColor);
       }
     }
 
@@ -458,10 +487,10 @@ export function installWorld(Cozy, THREE) {
       this.droop += ((thirsty && growth > 0.01 ? 0.3 : 0) - this.droop) * 0.05;
       this.parts.rotation.z = this.droop + Math.sin(time * 1.3 + this.swayPhase) * 0.05 * eased;
 
-      const height = 0.03 + (0.45 - 0.03) * eased;
+      const height = 0.09 + (0.45 - 0.09) * eased;  // a sprout you can see straight away
       this.stem.scale.set(0.015, height / 2, 0.015);
       this.stem.position.y = height / 2;
-      const leaf = 0.02 + 0.14 * eased;
+      const leaf = 0.05 + 0.11 * eased;
       this.leafLeft.scale.set(leaf, leaf * 0.35, leaf * 0.6);
       this.leafRight.scale.set(leaf, leaf * 0.35, leaf * 0.6);
       this.leafLeft.position.set(-leaf * 0.45, height * 0.45, 0);
@@ -636,6 +665,7 @@ export function installWorld(Cozy, THREE) {
     buildRainbow(world);
     world.cat = buildCat(world);
     applySeason(world, Cozy.season.current());
+    paintIsland(THREE, renderer, world.terrain, materialCache, PAINT_KINDS);
     updateDaylight(world, 0, true);
 
     world.resize = (w, h) => {
@@ -1149,6 +1179,33 @@ export function installWorld(Cozy, THREE) {
     }
     terrain.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     terrain.computeVertexNormals();
+    // Painted ground (./paint.ts): soft rolling ground, its colours and the grass/sand edge blended between triangles.
+    let shared = null;
+    if (groundPainted()) {
+      const groups = new Map();
+      for (let i = 0; i < positions.count; i++) {
+        const key = `${positions.getX(i).toFixed(3)},${positions.getZ(i).toFixed(3)}`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(i);
+      }
+      shared = [...groups.values()];
+      const normals = terrain.attributes.normal;
+      const n = new THREE.Vector3();
+      for (const group of shared) {
+        n.set(0, 0, 0);
+        for (const i of group) n.x += normals.getX(i), n.y += normals.getY(i), n.z += normals.getZ(i);
+        n.normalize();
+        for (const i of group) normals.setXYZ(i, n.x, n.y, n.z);
+      }
+      const grassy = new Float32Array(positions.count);
+      faces.forEach((face, f) => { for (let k = 0; k < 3; k++) grassy[f * 3 + k] = face.kind === 'grass' ? 1 : 0; });
+      for (const group of shared) {
+        let sum = 0;
+        for (const i of group) sum += grassy[i];
+        for (const i of group) grassy[i] = sum / group.length;
+      }
+      terrain.setAttribute('paintGrass', new THREE.BufferAttribute(grassy, 1));
+    }
     const terrainMesh = new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({
       vertexColors: true, flatShading: true, roughness: 0.95,
     }));
@@ -1157,6 +1214,7 @@ export function installWorld(Cozy, THREE) {
     scene.add(terrainMesh);
     world.terrain = terrainMesh;
     world.terrainFaces = faces;
+    world.terrainShared = shared;
     paintTerrain(world, SEASON_LOOKS.summer);
 
     const seabed = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), material(PALETTE.seabed));
@@ -1193,6 +1251,15 @@ export function installWorld(Cozy, THREE) {
         colors.setXYZ(f * 3 + k, color.r, color.g, color.b);
       }
     });
+    if (world.terrainShared) {
+      // painted ground: each corner takes the average colour of the triangles around it, so there are no hard facets
+      for (const group of world.terrainShared) {
+        let r = 0, g = 0, b = 0;
+        for (const i of group) r += colors.getX(i), g += colors.getY(i), b += colors.getZ(i);
+        const n = group.length;
+        for (const i of group) colors.setXYZ(i, r / n, g / n, b / n);
+      }
+    }
     colors.needsUpdate = true;
   }
 
@@ -1439,7 +1506,6 @@ export function installWorld(Cozy, THREE) {
     const kettle = { x: table.x - 0.12, y: table.y + 0.1 };
     batch.cylinder(PALETTE.metal, 0.1, 0.09, 0.14, [kettle.x, kettle.y, tableTop + 0.07], 10, null, { metalness: 0.5, roughness: 0.35 });
     batch.cylinder(PALETTE.metal, 0.05, 0, 0.05, [kettle.x, kettle.y, tableTop + 0.165], 10, null, { metalness: 0.5, roughness: 0.35 });
-    batch.cylinder(PALETTE.white, 0.04, 0.045, 0.07, [table.x + 0.12, table.y - 0.1, tableTop + 0.035], 10);
     batch.frame = null;
 
     // window glows + porch light
@@ -1465,6 +1531,17 @@ export function installWorld(Cozy, THREE) {
     const pathStart = toWorld(halfX + porchDepth + 0.5, 0, 0);
     places.kettle = toV(kettleWorld.x, kettleWorld.y, kettleWorld.z);
     places.cup = toV(cupWorld.x, cupWorld.y, cupWorld.z);
+    // The cup is its own mesh so it only shows once tea is made (hidden again after the last sip).
+    const cup = new THREE.Group();
+    const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.07, 10), material(PALETTE.white));
+    const cupTea = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.005, 10), new THREE.MeshStandardMaterial({ color: '#B5763A', roughness: 0.4 }));
+    cupTea.position.y = 0.033;
+    cup.add(cupBody, cupTea);
+    cup.position.copy(places.cup).add(new THREE.Vector3(0, -0.045, 0));
+    cup.visible = false;
+    world.scene.add(cup);
+    world.teaCup = cup;
+    world.teaCupTea = cupTea;
     places.teaSpot = toV(tea.x, tea.y, tea.z);
     places.teaFrom = toV(teaFrom.x, teaFrom.y, teaFrom.z);
     places.pathStart2 = { x: pathStart.x, y: pathStart.y };

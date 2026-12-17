@@ -32,6 +32,7 @@ export interface IslandHandle {
   setSound(on: boolean): void;
   /** Leave any activity and go back to the island view. */
   backToIsland(): void;
+  collections(): IslandCollections | null;
 }
 
 interface IslandInternals {
@@ -41,6 +42,9 @@ interface IslandInternals {
   backToIsland(): void;
   debug: unknown;
 }
+
+/** How many of each kind have been found (found, out of). */
+export interface IslandCollections { fish: [number, number]; birds: [number, number]; dishes: [number, number]; plants: [number, number] }
 
 const internals = new WeakMap<IslandHandle, IslandInternals>();
 
@@ -88,6 +92,10 @@ export function startIsland(container: HTMLElement, saved: Record<string, unknow
     },
     backToIsland() {
       if (!destroyed) running.backToIsland();
+    },
+    collections() {
+      const a = Cozy.activities as { collections?: () => IslandCollections } | undefined;
+      return destroyed || !a?.collections ? null : a.collections();
     },
   };
   internals.set(handle, running);
