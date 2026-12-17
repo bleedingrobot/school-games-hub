@@ -52,7 +52,7 @@ Deno.serve(
     },
     start: (player, seed, trip) =>
       call<boolean>('reel_start', {
-        player, seed, spot: trip.spot, time: trip.time, gentle: trip.gentle, maths: trip.maths, first_trip: trip.firstTrip, stats: trip.stats, bites: trip.bites, questions: trip.questions,
+        player, seed, spot: trip.spot, trip_time: trip.time, gentle: trip.gentle, maths: trip.maths, first_trip: trip.firstTrip, stats: trip.stats, bites: trip.bites, questions: trip.questions,
       }),
     run: (player, seed) => call<KeptTrip | null>('reel_run', { player, seed }),
     claim: (player, seed, slot, right) => call<boolean>('reel_claim', { player, seed, slot, right_answer: right }),

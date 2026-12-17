@@ -82,7 +82,7 @@ $$;
 
 -- Keeps a new trip and closes any other open one. False if the pupil has used this seed before.
 create function public.reel_start(
-  player uuid, seed text, spot text, time text, gentle boolean, maths boolean, first_trip boolean, stats jsonb, bites jsonb, questions jsonb
+  player uuid, seed text, spot text, trip_time text, gentle boolean, maths boolean, first_trip boolean, stats jsonb, bites jsonb, questions jsonb
 )
 returns boolean
 language plpgsql
@@ -95,7 +95,7 @@ begin
      or jsonb_typeof(stats) is distinct from 'object' or gentle is null or maths is null or first_trip is null
      or seed is null or length(seed) not between 4 and 64
      or spot is null or spot not in ('wharf', 'beach', 'rocks', 'harbour', 'deep')
-     or time is null or time not in ('morning', 'day', 'evening', 'night') then
+     or trip_time is null or trip_time not in ('morning', 'day', 'evening', 'night') then
     raise exception 'That trip is not right.' using errcode = '22023';
   end if;
   if exists (select 1 from public.reel_trips r where r.player = reel_start.player and r.seed = reel_start.seed) then
@@ -105,7 +105,7 @@ begin
   delete from public.reel_trips r
   where r.player = reel_start.player and not r.open and r.started_at < now() - interval '60 days';
   insert into public.reel_trips (player, seed, spot, time, gentle, maths, first_trip, stats, bites, questions)
-  values (player, seed, spot, time, gentle, maths, first_trip, stats, bites, questions);
+  values (player, seed, spot, trip_time, gentle, maths, first_trip, stats, bites, questions);
   return true;
 end;
 $$;
