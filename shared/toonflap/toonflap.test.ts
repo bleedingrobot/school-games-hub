@@ -183,12 +183,8 @@ describe('Toon Flap rules', () => {
 });
 
 describe('Christmas Coast (seasonal)', () => {
-<<<<<<< HEAD
-  it('opens only in December and January after Toon Garden, grabs presents, and keeps its record apart (and Expansion 2: skies, bosses, workshop, cup)', async () => {
-=======
   it('opens only in December and January after Toon Garden, grabs presents, keeps its record apart, and applies the pupils’ rules: 3 presents make a potion (one a flight), the Elf Snow Globe flies 1 to 26 December, Santa pushes', async () => {
     {
->>>>>>> origin/main
     const { SEASONAL_LEVELS, inSeason } = await import('./levels');
     const { levelRecord, nextStep, trailsUnlocked, golds } = await import('./collection');
     const xmas = SEASONAL_LEVELS[0];
@@ -225,7 +221,6 @@ describe('Christmas Coast (seasonal)', () => {
     for (let i = 0; i < 4; i++) q = addRun(q, run('xmas'), '2026-12-07').progress;
     expect(flyersUnlocked(q)).toContain('surf-sleigh');
     expect(finishesToUnlock(q, 'xmas')).toBe(0);
-<<<<<<< HEAD
 
     // Expansion 2: Matariki Sky (June, July) and Easter Egg Sky (April) work the same way, with stars and eggs.
     const { cupLevels, cupNow } = await import('./cup');
@@ -255,13 +250,8 @@ describe('Christmas Coast (seasonal)', () => {
     expect(cupNow(new Date('2027-03-05T02:30:00Z'))).toEqual({ week: '2027-03-01', open: false }); // Friday 3.30 pm NZ
     expect(cupLevels(mon.week)).toHaveLength(3);
     expect(cupLevels(mon.week)).toEqual(cupLevels('2027-03-01'));
-  });
-
-  it('pupils\' rules: 3 presents make a potion (one a flight), the Elf Snow Globe flies 1 to 26 December, Santa pushes', async () => {
-=======
     }
     {
->>>>>>> origin/main
     const { SEASONAL_LEVELS } = await import('./levels');
     const { trailsUnlocked } = await import('./collection');
     const run = (extra: Partial<RunSummary> = {}): RunSummary => ({ level: 'xmas', maths: true, seconds: 50, medal: 'bronze', bumps: 1, checks: [], rightGaps: 0, potionUsed: false, presentsOf: 8, ...extra });

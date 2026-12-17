@@ -24,7 +24,6 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
-<<<<<<< HEAD
     id: 'toonflap-showdowns-2026-12-17',
     date: '2026-12-17',
     emoji: '💥',
@@ -39,7 +38,8 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'Toon Flap World 2: Toon Studios',
     text: 'Ten new cartoon worlds after Cosmic Storm: springs, portals, keys and upside-down flying!',
     game: 'toonflap',
-=======
+  },
+  {
     id: 'falcon-new-game-2026-12-17',
     date: '2026-12-17',
     emoji: '✈️',
@@ -70,7 +70,6 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'Gem Keep: free gem making and Lucky chests',
     text: 'Make and combine gems with no question. All 3 Mana Well questions right? A Lucky chest!',
     game: 'gem-keep',
->>>>>>> origin/main
   },
   {
     id: 'diamond-burrow-boss-2026-12-17',
