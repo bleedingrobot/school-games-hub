@@ -67,6 +67,7 @@ const LADDER_GAMES = [
   'Falcon Flight',
   'Bolt Brawlers',
   'Cinderwatch',
+  'Cozy Island',
   'Gem Keep',
   'Clan Quest',
   'Star Trader',
