@@ -152,14 +152,16 @@ export class Scene {
       // outside the field (where nothing flies) with a soft glowing edge. Each side copy is shifted up the course so the
       // pattern doesn't repeat side by side, and every other painted strip is mirrored so its edges meet.
       const span = FIELD_W * T;
-      const cols = Math.ceil(ox / span);
-      for (let n = -cols; n <= cols; n++) {
-        if (n === 0) continue;
-        const dx = n * span;
-        const shift = n * 5.3;
-        const sv: ToScreen = { x: (fx) => v.x(fx) + dx, y: v.y, T };
-        this.drawGroundLayer(ctx, scroll + shift, sv, w, h, n % 2 !== 0);
-        this.drawClouds(ctx, scroll + shift, sv, 1.35, 0.6, f.time, false);
+      if (!this.drawSideStrips(ctx, scroll, v, h)) {
+        const cols = Math.ceil(ox / span);
+        for (let n = -cols; n <= cols; n++) {
+          if (n === 0) continue;
+          const dx = n * span;
+          const shift = n * 5.3;
+          const sv: ToScreen = { x: (fx) => v.x(fx) + dx, y: v.y, T };
+          this.drawGroundLayer(ctx, scroll + shift, sv, w, h);
+          this.drawClouds(ctx, scroll + shift, sv, 1.35, 0.6, f.time, false);
+        }
       }
       ctx.fillStyle = 'rgba(4, 22, 44, 0.34)';
       ctx.fillRect(-20, -20, ox + 20, h + 40);
@@ -284,7 +286,42 @@ export class Scene {
     }
   }
 
-  private drawGroundLayer(ctx: CanvasRenderingContext2D, scroll: number, v: ToScreen, w: number, h: number, mirror = false): void {
+  /**
+   * Wide screens with a painted ground: each side shows ONE copy of the strip, mirrored at the field's edge (so the land
+   * carries straight on across the edge) and drawn SIDE_ZOOM times bigger and softly blurred, like land seen out of focus.
+   * The river or coast never repeats side by side (James, 17 Dec 2026: River Valley looked tiled). False: nothing painted.
+   */
+  private drawSideStrips(ctx: CanvasRenderingContext2D, scroll: number, v: ToScreen, h: number): boolean {
+    const img = picture(`ground/${['sunny-bay', 'bush-ranges', 'fire-mountain'][this.sector - 1]}` as never);
+    if (!img || !groundUrl(this.sector)) return false;
+    const Z = 2.4;
+    const T = this.T;
+    const span = FIELD_W * T;
+    const tileW = span * Z;
+    const tileH = (img.naturalHeight / img.naturalWidth) * tileW;
+    const x0 = v.x(0);
+    const off = (((scroll * T) % tileH) + tileH) % tileH;
+    ctx.save();
+    if ('filter' in ctx) ctx.filter = `blur(${Math.max(2, Math.round(T * 0.12))}px)`;
+    for (const side of [-1, 1] as const) {
+      ctx.save();
+      ctx.beginPath();
+      if (side < 0) ctx.rect(-20, -20, x0 + 20, h + 40);
+      else ctx.rect(x0 + span, -20, this.layout.w - x0 - span + 20, h + 40);
+      ctx.clip();
+      // Mirror about the field edge: the edge column of the copy matches the field's edge column.
+      const edge = side < 0 ? x0 : x0 + span;
+      ctx.translate(edge, 0);
+      ctx.scale(-1, 1);
+      const sx = side < 0 ? 0 : -tileW;
+      for (let y = -tileH + off - tileH; y < h + tileH; y += tileH) ctx.drawImage(img, sx, y, tileW, tileH + 1);
+      ctx.restore();
+    }
+    ctx.restore();
+    return true;
+  }
+
+  private drawGroundLayer(ctx: CanvasRenderingContext2D, scroll: number, v: ToScreen, w: number, h: number): void {
     const img = picture(`ground/${['sunny-bay', 'bush-ranges', 'fire-mountain'][this.sector - 1]}` as never);
     if (img && groundUrl(this.sector)) {
       // A painted strip, 9 units wide and tall enough to repeat.
@@ -293,13 +330,7 @@ export class Scene {
       const x0 = v.x(0);
       const span = FIELD_W * this.T;
       for (let y = -tileH + off; y < FIELD_H + (h - this.layout.oy) / this.T + tileH; y += tileH) {
-        if (mirror) {
-          ctx.save();
-          ctx.translate(x0 + span, 0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(img, 0, v.y(y), span, tileH * this.T + 1);
-          ctx.restore();
-        } else ctx.drawImage(img, x0, v.y(y), span, tileH * this.T + 1);
+        ctx.drawImage(img, x0, v.y(y), span, tileH * this.T + 1);
       }
       return;
     }
