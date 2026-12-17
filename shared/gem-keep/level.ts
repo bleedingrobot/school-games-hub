@@ -27,7 +27,8 @@ export interface LevelData {
   toughness?: number;
   /**
    * One string per row, one letter per tile: '.' grass (you can build here), '^' rocks and
-   * '~' water (you can't). Path tiles are worked out from `paths`, so draw them as '.'.
+   * '~' water (you can't), '#' rubble (one right answer clears it to grass), '*' a lava vent.
+   * Path tiles are worked out from `paths`, so draw them as '.'.
    */
   map: string[];
   /**
@@ -37,6 +38,12 @@ export interface LevelData {
   paths: Tile[][];
   startMana?: number;
   waves: { groups: WaveGroup[] }[];
+  /** 2 for the Underdeep (levels 11 to 20): purple gems, the Amplifier and grades 6 and 7. Default 1. */
+  world?: number;
+  /** A dark cave: towers only see enemies inside a tower's light. */
+  dark?: boolean;
+  /** Stretches of a path inside a tunnel, in tiles from its start: enemies there can't be shot. */
+  tunnels?: { path: number; from: number; to: number }[];
 }
 
 /** A path ready to walk: its corners as points (tile centres) and its length. */
@@ -86,12 +93,12 @@ export function pathTiles(corners: Tile[]): Tile[] {
 export const onGrid = ([c, r]: Tile) => c >= 0 && c < GRID_COLUMNS && r >= 0 && r < GRID_ROWS;
 
 /** What's on each tile, as a grid [row][column]. */
-export type Ground = 'grass' | 'rock' | 'water' | 'path' | 'keep';
+export type Ground = 'grass' | 'rock' | 'water' | 'path' | 'keep' | 'rubble' | 'lava';
+
+const GROUND_OF: Record<string, Ground> = { '^': 'rock', '~': 'water', '#': 'rubble', '*': 'lava' };
 
 export function groundOf(level: LevelData): Ground[][] {
-  const ground: Ground[][] = level.map.map((row) =>
-    [...row].map((ch) => (ch === '^' ? 'rock' : ch === '~' ? 'water' : 'grass')),
-  );
+  const ground: Ground[][] = level.map.map((row) => [...row].map((ch) => GROUND_OF[ch] ?? 'grass'));
   for (const corners of level.paths) {
     for (const tile of pathTiles(corners)) if (onGrid(tile)) ground[tile[1]][tile[0]] = 'path';
     const [kc, kr] = corners[corners.length - 1];
@@ -106,7 +113,7 @@ export function checkLevel(level: LevelData): string[] {
   if (level.map.length !== GRID_ROWS) problems.push(`The map needs ${GRID_ROWS} rows, not ${level.map.length}.`);
   level.map.forEach((row, r) => {
     if (row.length !== GRID_COLUMNS) problems.push(`Row ${r + 1} needs ${GRID_COLUMNS} tiles, not ${row.length}.`);
-    if (/[^.^~]/.test(row)) problems.push(`Row ${r + 1} has a letter that isn't . ^ or ~.`);
+    if (/[^.^~#*]/.test(row)) problems.push(`Row ${r + 1} has a letter that isn't . ^ ~ # or *.`);
   });
   if (problems.length) return problems;
   if (level.paths.length === 0) problems.push('There are no paths.');
@@ -128,6 +135,10 @@ export function checkLevel(level: LevelData): string[] {
     keeps.add(String(corners[corners.length - 1]));
   });
   if (keeps.size > 1) problems.push('Every path must end at the same Keep.');
+  for (const t of level.tunnels ?? []) {
+    const path = level.paths[t.path];
+    if (!path || !(t.from >= 0 && t.to > t.from && t.to < pathShape(path).length - 1)) problems.push('A tunnel is off its path, or reaches the Keep.');
+  }
   if (level.waves.length === 0) problems.push('There are no waves.');
   if (level.toughness !== undefined && !(level.toughness > 0 && level.toughness <= 5)) problems.push('Toughness must be between 0 and 5.');
   level.waves.forEach((wave, w) => {

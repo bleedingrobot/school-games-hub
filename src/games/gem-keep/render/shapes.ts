@@ -9,6 +9,7 @@ export const GEM_COLOURS: Record<Colour, { fill: string; light: string; dark: st
   blue: { fill: '#2f80ed', light: '#b5d4ff', dark: '#123f86' },
   green: { fill: '#22a86a', light: '#a8f0c8', dark: '#0d5a35' },
   yellow: { fill: '#f5b800', light: '#fff1a8', dark: '#8a5a00' },
+  purple: { fill: '#9b4fd6', light: '#e2c4ff', dark: '#4b1a78' },
 };
 
 /** The shape's corners around (0, 0), fitting a circle of radius 1. Null means a circle. */
@@ -22,6 +23,9 @@ export function shapePoints(colour: Colour): [number, number][] | null {
       return [0, 1, 2, 3, 4, 5].map((i) => polar((i * Math.PI) / 3, 0.95));
     case 'yellow':
       return Array.from({ length: 10 }, (_, i) => polar(-Math.PI / 2 + (i * Math.PI) / 5, i % 2 ? 0.45 : 1.05));
+    case 'purple':
+      // A lightning-bolt diamond: tall and thin.
+      return [[0, -1.05], [0.6, 0], [0, 1.05], [-0.6, 0]];
   }
 }
 

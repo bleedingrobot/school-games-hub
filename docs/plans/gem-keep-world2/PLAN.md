@@ -1,6 +1,6 @@
 # Gem Keep World 2: the Underdeep
 
-**Status:** W.1 in PR (17 Dec 2026 NZ). Nothing else built yet.
+**Status:** W.1 LIVE (PR #1343). W.2-W.4 (engine, enemies, cave pieces, levels 11-20 as `WORLD_2`, not in the campaign yet) in PR. Toughness tuned with `autoplay` (sensible bot, 80% right, grade 5 only): bot keeps 34-100 health.
 
 James voted on 42 ideas on 17 Dec 2026 NZ (vote page https://claude.ai/artifact/SRbHh871G5PgpfFAVo4177, votes in its db). He also asked, for the whole game: **no questions for making or combining gems**, and **every question from the maths ladder**, in both worlds.
 

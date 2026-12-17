@@ -211,6 +211,7 @@ export function GemKeepCampaign({
           key={level.id}
           level={level}
           levelNumber={playing + 1}
+          extras={(progress['level-11']?.stars ?? 0) > 0}
           settings={settings}
           pack={pack}
           onEngine={onEngine}

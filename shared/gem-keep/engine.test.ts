@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MATHS } from './config';
-import { act, newGame } from './engine';
+import { act, ampBoost, hit, newGame, spawnEnemy, step, trackLength } from './engine';
+import { isPrism, mixName, shotStats } from './gems';
 import { type LevelData } from './level';
 
 /** A straight path along row 5, left to right, with the Keep at the end. */
@@ -13,8 +14,8 @@ const STRAIGHT: LevelData = {
   waves: [{ groups: [{ kind: 'walker', count: 1, gap: 0 }] }, { groups: [{ kind: 'walker', count: 1, gap: 0 }] }],
 };
 
-describe('maths rewards', () => {
-  it('the Mana Well pays for right answers, adds a streak bonus, and never takes mana for wrong ones', () => {
+describe('the rules', () => {
+  it('the Mana Well pays and drops Lucky chests; World 2 gems, the Amplifier and new enemies work', () => {
     const state = newGame(STRAIGHT);
     const start = state.mana;
     act(state, { type: 'well-answer', correct: true });
@@ -40,5 +41,45 @@ describe('maths rewards', () => {
     expect(other.stats).toMatchObject({ wellAsked: 2, wellRight: 1 });
     act(other, { type: 'well-answer', correct: true });
     expect(other.inventory.filter(Boolean)).toHaveLength(0); // one wrong: no chest
+
+    // World 2: purple lightning, the Amplifier, grade 7, and the new enemies' tricks.
+    const w1 = newGame(STRAIGHT);
+    expect(act(w1, { type: 'create', colour: 'purple' })).toEqual({ ok: false, reason: 'locked' });
+    expect(act(w1, { type: 'build', x: 3, y: 4, amp: true })).toEqual({ ok: false, reason: 'locked' });
+    const w2 = newGame({ ...STRAIGHT, world: 2 });
+    expect(w2.maxGrade).toBe(7);
+    act(w2, { type: 'build', x: 3, y: 4 });
+    act(w2, { type: 'build', x: 4, y: 4, amp: true });
+    expect(ampBoost(w2, w2.towers[0])).toBeCloseTo(0.15);
+    expect(act(w2, { type: 'create', colour: 'purple' }).ok).toBe(true);
+    const a = spawnEnemy(w2, 'walker', 0, 4);
+    const b = spawnEnemy(w2, 'walker', 0, 5);
+    const c = spawnEnemy(w2, 'walker', 0, 6);
+    hit(w2, a, shotStats({ id: 0, grade: 1, colours: ['purple'] }, 1), ['purple']);
+    expect(b.health).toBeLessThan(b.maxHealth);
+    expect(c.health).toBeLessThan(c.maxHealth);
+    expect(isPrism({ colours: ['red', 'blue', 'green', 'yellow'] })).toBe(true);
+    expect(mixName({ colours: ['red', 'blue'] })).toBe('Frostfire');
+
+    // Slimes split, beetles have a shell, bats fly straight and Rockjaw digs under.
+    const bent: LevelData = { ...STRAIGHT, world: 2, paths: [[[-1, 1], [8, 1], [8, 8], [15, 8]]] };
+    const s = newGame(bent);
+    s.phase = 'wave';
+    s.spawns = [{ at: 999, kind: 'walker', path: 0 }];
+    const slime = spawnEnemy(s, 'slime', 0, 3);
+    slime.health = 0;
+    step(s);
+    expect(s.enemies.filter((e) => e.kind === 'slimeling')).toHaveLength(2);
+    const beetle = spawnEnemy(s, 'beetle', 0, 2);
+    const plain = { ...shotStats({ id: 0, grade: 1, colours: ['blue'] }, 1), critChance: 0 };
+    hit(s, beetle, plain, ['blue']);
+    expect(beetle.maxHealth - beetle.health).toBeCloseTo(plain.damage / 2);
+    hit(s, beetle, shotStats({ id: 0, grade: 1, colours: ['green'] }, 1), ['green']);
+    expect(beetle.shell).toBe(false);
+    const bat = spawnEnemy(s, 'bat', 0, 0);
+    expect(trackLength(s, bat)).toBeLessThan(s.paths[0].length);
+    const mole = spawnEnemy(s, 'mole', 0, s.paths[0].length * 0.44);
+    for (let i = 0; i < 60; i++) step(s);
+    expect(mole.dug).toBe(true);
   });
 });
