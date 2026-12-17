@@ -99,6 +99,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('cinderwatch-total', 'Beacon Week', 'cinderwatch', 'Cinderwatch', 'easy', 'total', 6, 'Finish 6 battles (win or lose)', 'battle', 'battles', '🏰'),
   k('cozy-daily', 'Island Day', 'cozy', 'Cozy Island', 'easy', 'days', 1, 'Finish 1 island visit (any result)', 'visit', 'visits', '🏝️'),
   k('cozy-total', 'Island Week', 'cozy', 'Cozy Island', 'easy', 'total', 5, 'Finish 5 island visits (any result)', 'visit', 'visits', '🎣'),
+  k('reel-daily', 'Daily Catch', 'reel', 'Reel Bay', 'easy', 'days', 1, 'Finish 1 fishing trip', 'trip', 'trips', '🎣'),
+  k('reel-total', 'Big Haul', 'reel', 'Reel Bay', 'easy', 'total', 8, 'Finish 8 fishing trips', 'trip', 'trips', '🐟'),
 ];
 
 export const questKind = (id: string | null | undefined): QuestKindInfo | undefined => QUEST_KINDS.find((q) => q.id === id);

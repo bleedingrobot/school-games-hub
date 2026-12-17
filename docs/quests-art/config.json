@@ -811,6 +811,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-deepglow-total"
+    },
+    {
+      "name": "quest-reel-daily",
+      "prompt": "A bright cartoon wooden wharf on a sunny New Zealand bay, a happy child holding a bending fishing rod as a silver fish leaps from turquoise water, a red and white float, a seagull on a post, pohutukawa trees on the headland, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-reel-daily"
+    },
+    {
+      "name": "quest-reel-total",
+      "prompt": "A wide scenic picture of a little New Zealand fishing bay at golden hour seen from the beach: a small wooden fishing boat pulled up on the golden sand, a white chilly bin overflowing with freshly caught snapper and kahawai, a wooden fish market stall with a striped awning and a little pile of gold coins on its counter, seagulls flying over turquoise water, red pohutukawa trees on the headland, nobody there, the fish are ordinary fish and nothing has a face, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-reel-total"
     }
   ]
 }
