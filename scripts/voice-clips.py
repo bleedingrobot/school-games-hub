@@ -54,6 +54,7 @@ VOICES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'
 
 # How Kokoro should say words it gets wrong: te reo Māori names, spelt the way they sound.
 SAY_AS = {
+    'hāpuku': 'hah-poo-koo',  # Reel Bay (17 Dec 2026)
     'Matariki': 'Mah-tah-ree-kee',  # Potion Shop's Matariki bubble (14 Dec 2026)
     'Tūī': 'Too-ee',
     'Kererū': 'Keh-reh-roo',

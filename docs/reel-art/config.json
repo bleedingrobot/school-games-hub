@@ -1,0 +1,414 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. docs/REEL-ART-PLAN.md",
+  "game": "reel",
+  "filename_prefix": "reel/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, New Zealand coast, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening, gore, blood, hooks in mouths, dead fish, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/reel-art",
+  "picks": "docs/reel-art/picks.json",
+  "art_dir": "src/games/reel/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "fish-sprat",
+      "prompt": "a tiny slim silver sprat with a blue-green back and big eye. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-sprat",
+      "max": 512
+    },
+    {
+      "name": "fish-spotty",
+      "prompt": "a small spotty wrasse fish, greenish-brown with one dark spot on its side and pale belly. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-spotty",
+      "max": 512
+    },
+    {
+      "name": "fish-mullet",
+      "prompt": "a yellow-eyed mullet, slim silver-grey fish with bright yellow eyes. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-mullet",
+      "max": 512
+    },
+    {
+      "name": "fish-kahawai",
+      "prompt": "a kahawai, a strong torpedo-shaped silver fish with a blue-green back covered in dark spots. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-kahawai",
+      "max": 512
+    },
+    {
+      "name": "fish-snapper",
+      "prompt": "a New Zealand snapper, pinky-red fish with tiny bright blue spots and a high forehead. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-snapper",
+      "max": 512
+    },
+    {
+      "name": "fish-gurnard",
+      "prompt": "a red gurnard, red-orange fish with big wing-like green-blue pectoral fins spread out and a bony head. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-gurnard",
+      "max": 512
+    },
+    {
+      "name": "fish-flounder",
+      "prompt": "a sand flounder, a flat oval sandy-brown flatfish with both eyes on one side, seen from above. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-flounder",
+      "max": 512
+    },
+    {
+      "name": "fish-trevally",
+      "prompt": "a trevally, a deep-bodied silvery blue-green fish with a yellow stripe and a dark spot near the gill. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-trevally",
+      "max": 512
+    },
+    {
+      "name": "fish-kingfish",
+      "prompt": "a yellowtail kingfish, a big powerful sleek fish, blue-green back, white belly, bright yellow tail and a yellow stripe. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-kingfish",
+      "max": 512
+    },
+    {
+      "name": "fish-bluecod",
+      "prompt": "a blue cod, a chunky fish with blue-grey and brown mottled body, thick lips and big eyes. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-bluecod",
+      "max": 512
+    },
+    {
+      "name": "fish-parore",
+      "prompt": "a parore, an oval grey-green fish with dark vertical stripes. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-parore",
+      "max": 512
+    },
+    {
+      "name": "fish-moki",
+      "prompt": "a red moki, an oval fish with bold red-brown and cream vertical bands. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-moki",
+      "max": 512
+    },
+    {
+      "name": "fish-wrasse",
+      "prompt": "a banded wrasse, a colourful fish with orange, green and dark bands. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-wrasse",
+      "max": 512
+    },
+    {
+      "name": "fish-butterfish",
+      "prompt": "a butterfish, a long slim dark blue-green fish with a smooth body. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-butterfish",
+      "max": 512
+    },
+    {
+      "name": "fish-johndory",
+      "prompt": "a John dory, a thin tall olive-gold fish with long spiky back fins and a big dark spot ringed in yellow on its side. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-johndory",
+      "max": 512
+    },
+    {
+      "name": "fish-tarakihi",
+      "prompt": "a tarakihi, a silver deep-bodied fish with a black band behind the head. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-tarakihi",
+      "max": 512
+    },
+    {
+      "name": "fish-hapuku",
+      "prompt": "a big hāpuku groper, a huge heavy grey-brown fish with a wide mouth and a jutting lower jaw. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-hapuku",
+      "max": 512
+    },
+    {
+      "name": "fish-bluenose",
+      "prompt": "a bluenose, a big deep-water fish with a blue-grey body and a rounded blunt nose and large eyes. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-bluenose",
+      "max": 512
+    },
+    {
+      "name": "fish-conger",
+      "prompt": "a conger eel, a long grey snake-like eel with a fin along its back, friendly face. Only the one eel and nothing else, no other fish. A single eel seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-conger",
+      "max": 512
+    },
+    {
+      "name": "fish-octopus",
+      "prompt": "a friendly orange-red octopus with curling arms and big eyes. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-octopus",
+      "max": 512
+    },
+    {
+      "name": "fish-albacore",
+      "prompt": "an albacore tuna, a sleek torpedo-shaped tuna with a dark blue back, silver belly and very long pectoral fins. A single fish seen from the side, facing left, whole body in view, swimming pose, natural colours made a little brighter. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-albacore",
+      "max": 512
+    },
+    {
+      "name": "fish-gumboot",
+      "prompt": "an old black rubber gumboot dripping with water with a bit of seaweed on it, funny. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        768
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "fish-gumboot",
+      "max": 512
+    },
+    {
+      "name": "spot-wharf",
+      "prompt": "Looking out to sea from the end of an old wooden wharf in a sunny New Zealand bay: weathered wooden planks and posts in the bottom of the picture, turquoise water, a green headland with red-flowering pōhutukawa trees, a few gulls. Wide side view, the sea fills the lower half of the picture, calm sky at the top, nothing in the middle of the water, room for a fishing line and float, no people, no boats in the middle, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "spot-wharf"
+    },
+    {
+      "name": "spot-beach",
+      "prompt": "Looking out to sea from a golden sand beach in a sunny New Zealand bay: wet sand and small waves breaking in the bottom of the picture, turquoise water, a far green headland, a driftwood log at one side. Wide side view, the sea fills the lower half of the picture, calm sky at the top, nothing in the middle of the water, room for a fishing line and float, no people, no boats in the middle, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "spot-beach"
+    },
+    {
+      "name": "spot-rocks",
+      "prompt": "Looking out to sea from dark rocky ledges in a sunny New Zealand bay: grey-brown rocks with rock pools and kelp in the bottom of the picture, clear blue-green water with a reef showing below the surface. Wide side view, the sea fills the lower half of the picture, calm sky at the top, nothing in the middle of the water, room for a fishing line and float, no people, no boats in the middle, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "spot-rocks"
+    },
+    {
+      "name": "spot-harbour",
+      "prompt": "Looking out over a wide calm harbour from a small wooden dinghy: the dinghy's wooden bow and side in the bottom corner, calm blue water, green hills and a little town with a lighthouse far away. Wide side view, the sea fills the lower half of the picture, calm sky at the top, nothing in the middle of the water, room for a fishing line and float, no people, no boats in the middle, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "spot-harbour"
+    },
+    {
+      "name": "spot-deep",
+      "prompt": "Looking out over the open deep blue ocean from the empty deck of a white fishing launch: the boat's rail and deck in the bottom of the picture with nobody on board, deep dark-blue rolling swell, a far island on the horizon, an albatross gliding. Wide side view, the sea fills the lower half of the picture, calm sky at the top, nothing in the middle of the water, room for a fishing line and float, no people, no children, no boats in the middle, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "spot-deep"
+    },
+    {
+      "name": "dock-bay",
+      "prompt": "A bright storybook map-like view from high above of a whole New Zealand bay: a wooden wharf with a little fish stand and a tackle shed on the left, a golden beach in the middle, dark rocks on the right, a calm harbour behind with a small dinghy, and deep blue open sea at the top with a fishing launch, pōhutukawa trees and green hills, turquoise water, no text, no labels.",
+      "size": [
+        1536,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "dock-bay"
+    },
+    {
+      "name": "stand",
+      "prompt": "A cheerful seaside fish stand on a beach: a wooden counter with ice and a set of hanging scales, a striped awning, buckets, a chalkboard with no writing, sunny day, bay behind, no people, no text. Wide picture.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "stand"
+    },
+    {
+      "name": "shed",
+      "prompt": "Inside a cosy wooden tackle shed by the sea: fishing rods on the wall, reels on shelves, coils of line, lanterns, a small dinghy outside the open door, warm light, no people, no text, wide picture.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "",
+      "file": "shed"
+    },
+    {
+      "name": "gus",
+      "prompt": "Gus, a cheerful cartoon New Zealand red-billed gull: white head and white body, pale grey wings with black wing tips, a bright red beak and red legs, wearing a little blue sailor's cap, standing and waving one wing, friendly, full body, front view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "gus",
+      "max": 512
+    },
+    {
+      "name": "moana",
+      "prompt": "Aunty Moana, a warm smiling Māori woman in her fifties who runs a fish stand, wearing a plain blue apron with no writing and a sun hat, holding up one silver fish, cartoon storybook style, head and shoulders portrait only, front view, no stall, no beach, no scenery. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "moana",
+      "max": 512
+    },
+    {
+      "name": "tama",
+      "prompt": "Tama, a friendly grown-up young man in his twenties, a cartoon tackle shop keeper with curly hair and a short beard, a green fishing vest with many pockets, holding a fishing reel and grinning, storybook style, head and shoulders portrait, front view. Single game picture on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "",
+      "file": "tama",
+      "max": 512
+    },
+    {
+      "name": "home-reel",
+      "prompt": "A wooden wharf at golden hour over a turquoise New Zealand bay, a red and white fishing float on the water, a silver kahawai leaping out of the sea with a splash, a seagull on a wharf post, red-flowering pōhutukawa on the green headland, storybook landscape, no people, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "reel"
+    }
+  ]
+}

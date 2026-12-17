@@ -50,6 +50,8 @@ const UNITS: Record<string, string> = {
   iron: 'races',
   falcon: 'flights',
   cinderwatch: 'battles',
+  cozy: 'visits',
+  reel: 'trips',
   hollow: 'days played',
   mine: 'runs',
   starweb: 'skies finished',

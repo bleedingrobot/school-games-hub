@@ -1,4 +1,4 @@
--- Harvest Hollow (migration 20261217235636, id hollow): the farm row, the switch and the hub hooks.
+-- Harvest Hollow (migration 20261218041340, id hollow): the farm row, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly (the row holds the questions' answers); the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh hollow, then scripts/scratch-test.sh hollow supabase/tests/database/hollow.test.sql
 begin;

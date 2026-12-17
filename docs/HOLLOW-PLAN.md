@@ -2,7 +2,7 @@
 
 **Status (18 Dec 2026 NZ): built, PR open, switched off for pupils until it is merged and checked (then a switch-on PR).
 Home card, 2 quest paintings and 3 trophy paintings to paint on JamesGaming (docs/HOLLOW-ART-PLAN.md).**
-Id `hollow`, CSS prefix `.hh-`, function `hollow`, migration `20261217235636_hollow.sql`, group easy-maths (Years 3 to 6).
+Id `hollow`, CSS prefix `.hh-`, function `hollow`, migration `20261218041340_hollow.sql`, group easy-maths (Years 3 to 6).
 
 ## 1. Where it comes from
 

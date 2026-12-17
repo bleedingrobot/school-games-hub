@@ -1,0 +1,334 @@
+[
+ {
+  "slug": "hi-i-m-gus-welcome-to-reel-bay-let-s-catch-your-first-fish-together",
+  "text": "Hi, I’m Gus! Welcome to Reel Bay. Let’s catch your first fish together!"
+ },
+ {
+  "slug": "tap-go-fishing-the-wharf-is-all-ready-for-you",
+  "text": "Tap Go fishing. The Wharf is all ready for you."
+ },
+ {
+  "slug": "hold-anywhere-on-the-screen-then-let-go-to-cast",
+  "text": "Hold anywhere on the screen, then let go to cast."
+ },
+ {
+  "slug": "hold-the-space-bar-then-let-go-to-cast",
+  "text": "Hold the space bar, then let go to cast."
+ },
+ {
+  "slug": "now-wait-watch-the-float-for-a-bite",
+  "text": "Now wait. Watch the float for a bite!"
+ },
+ {
+  "slug": "a-bite-answer-the-question-to-hook-the-fish",
+  "text": "A bite! Answer the question to hook the fish."
+ },
+ {
+  "slug": "hold-to-reel-it-in-keep-the-line-in-the-green-zone",
+  "text": "Hold to reel it in. Keep the line in the green zone!"
+ },
+ {
+  "slug": "hold-the-space-bar-to-reel-it-in-keep-the-line-in-the-green-zone",
+  "text": "Hold the space bar to reel it in. Keep the line in the green zone!"
+ },
+ {
+  "slug": "it-s-pulling-hard-let-go-for-a-moment-and-ease-off",
+  "text": "It’s pulling hard! Let go for a moment and ease off."
+ },
+ {
+  "slug": "the-line-is-going-slack-hold-to-reel",
+  "text": "The line is going slack. Hold to reel!"
+ },
+ {
+  "slug": "oh-no-the-line-snapped-ease-off-sooner-next-time",
+  "text": "Oh no, the line snapped! Ease off sooner next time."
+ },
+ {
+  "slug": "it-threw-the-hook-keep-the-line-tight-next-time",
+  "text": "It threw the hook! Keep the line tight next time."
+ },
+ {
+  "slug": "the-fish-stole-the-bait-look-at-the-answer-then-try-the-next-cast",
+  "text": "The fish stole the bait. Look at the answer, then try the next cast."
+ },
+ {
+  "slug": "you-caught-one-into-the-chilly-bin-it-goes",
+  "text": "You caught one! Into the chilly bin it goes."
+ },
+ {
+  "slug": "aunty-moana-buys-your-fish-let-s-sell-them",
+  "text": "Aunty Moana buys your fish. Let’s sell them!"
+ },
+ {
+  "slug": "tama-sells-better-tackle-each-buy-has-one-quick-question",
+  "text": "Tama sells better tackle. Each buy has one quick question."
+ },
+ {
+  "slug": "better-line-a-faster-reel-and-a-bigger-bait-box-all-help-you-catch-more",
+  "text": "Better line, a faster reel and a bigger bait box all help you catch more."
+ },
+ {
+  "slug": "it-s-dark-some-fish-only-bite-at-night",
+  "text": "It’s dark! Some fish only bite at night."
+ },
+ {
+  "slug": "guide-skipped-you-can-replay-it-from-how-to-play",
+  "text": "Guide skipped. You can replay it from How to play."
+ },
+ {
+  "slug": "bite",
+  "text": "Bite!"
+ },
+ {
+  "slug": "strike",
+  "text": "Strike!"
+ },
+ {
+  "slug": "fish-on",
+  "text": "Fish on!"
+ },
+ {
+  "slug": "it-stole-the-bait",
+  "text": "It stole the bait!"
+ },
+ {
+  "slug": "ease-off",
+  "text": "Ease off!"
+ },
+ {
+  "slug": "reel",
+  "text": "Reel!"
+ },
+ {
+  "slug": "caught",
+  "text": "Caught!"
+ },
+ {
+  "slug": "new-fish",
+  "text": "New fish!"
+ },
+ {
+  "slug": "new-record",
+  "text": "New record!"
+ },
+ {
+  "slug": "that-s-your-last-cast-off-to-the-fish-stand",
+  "text": "That’s your last cast. Off to the fish stand!"
+ },
+ {
+  "slug": "an-old-gumboot-funny",
+  "text": "An old gumboot! Funny."
+ },
+ {
+  "slug": "welcome-to-my-fish-stand",
+  "text": "Welcome to my fish stand!"
+ },
+ {
+  "slug": "no-fish-this-time-try-again-you-ll-get-one",
+  "text": "No fish this time. Try again, you’ll get one!"
+ },
+ {
+  "slug": "we-couldn-t-check-that-trip-so-it-wasn-t-saved-please-try-again",
+  "text": "We couldn’t check that trip, so it wasn’t saved. Please try again."
+ },
+ {
+  "slug": "fish-from-the-old-wooden-wharf",
+  "text": "Fish from the old wooden wharf."
+ },
+ {
+  "slug": "cast-from-the-golden-sand",
+  "text": "Cast from the golden sand."
+ },
+ {
+  "slug": "reef-fish-hide-in-the-rocks",
+  "text": "Reef fish hide in the rocks."
+ },
+ {
+  "slug": "row-out-into-the-harbour",
+  "text": "Row out into the harbour."
+ },
+ {
+  "slug": "deep-water-giant-fish",
+  "text": "Deep water, giant fish."
+ },
+ {
+  "slug": "finish-one-trip-to-open",
+  "text": "Finish one trip to open"
+ },
+ {
+  "slug": "buy-the-dinghy-to-open",
+  "text": "Buy the Dinghy to open"
+ },
+ {
+  "slug": "buy-the-launch-to-open",
+  "text": "Buy the Launch to open"
+ },
+ {
+  "slug": "tap-a-sign-on-the-bay-then-pick-morning-day-evening-or-night-different-fish-live-in-different-water-and-bite-best-at-different-times-night-needs-the-lantern",
+  "text": "Tap a sign on the bay, then pick Morning, Day, Evening or Night. Different fish live in different water and bite best at different times. Night needs the lantern."
+ },
+ {
+  "slug": "hold-anywhere-on-the-screen-or-hold-the-space-bar-a-power-ring-fills-up-let-go-to-cast-the-float-out-onto-the-water",
+  "text": "Hold anywhere on the screen, or hold the space bar. A power ring fills up. Let go to cast the float out onto the water."
+ },
+ {
+  "slug": "watch-the-float-bob-when-it-dives-a-fish-has-bitten-the-game-stops-and-asks-one-maths-question-a-right-answer-hooks-the-fish-a-wrong-answer-means-it-steals-the-bait-and-the-right-answer-is-shown",
+  "text": "Watch the float bob. When it dives, a fish has bitten! The game stops and asks one maths question. A right answer hooks the fish. A wrong answer means it steals the bait, and the right answer is shown."
+ },
+ {
+  "slug": "hold-anywhere-hold-the-space-bar-or-hold-the-big-reel-button-to-wind-the-line-in-watch-the-tension-bar-and-keep-the-line-in-the-green-zone-in-the-zone-the-fish-gets-tired-fastest",
+  "text": "Hold anywhere, hold the space bar, or hold the big Reel button to wind the line in. Watch the tension bar and keep the line in the green zone. In the zone the fish gets tired fastest."
+ },
+ {
+  "slug": "if-the-line-stays-too-tight-for-0-45-seconds-it-snaps-if-it-stays-too-slack-for-4-seconds-the-fish-throws-the-hook-when-the-fish-surges-and-pulls-hard-let-go-for-a-moment-to-ease-off",
+  "text": "If the line stays too tight for 0.45 seconds it snaps. If it stays too slack for 4 seconds the fish throws the hook. When the fish surges and pulls hard, let go for a moment to ease off."
+ },
+ {
+  "slug": "every-fish-you-land-shows-its-picture-name-length-weight-and-coins-a-new-kind-goes-in-your-fish-log-and-a-heavier-one-is-a-new-record-bronze-silver-and-gold-medals-show-how-big-it-was",
+  "text": "Every fish you land shows its picture, name, length, weight and coins. A new kind goes in your fish log, and a heavier one is a new record. Bronze, silver and gold medals show how big it was."
+ },
+ {
+  "slug": "at-the-end-of-the-trip-aunty-moana-buys-everything-in-your-chilly-bin-for-coins-bigger-fish-earn-more",
+  "text": "At the end of the trip, Aunty Moana buys everything in your chilly bin for coins. Bigger fish earn more."
+ },
+ {
+  "slug": "spend-coins-on-stronger-line-a-faster-reel-a-better-rod-and-a-bigger-bait-box-buy-the-dinghy-the-launch-a-lantern-and-a-fish-finder-each-buy-asks-one-quick-question",
+  "text": "Spend coins on stronger line, a faster reel, a better rod and a bigger bait box. Buy the dinghy, the launch, a lantern and a fish finder. Each buy asks one quick question."
+ },
+ {
+  "slug": "your-first-trip-is-at-the-wharf-in-the-morning-with-4-casts-gus-guides-you-and-the-fish-can-t-snap-the-line",
+  "text": "Your first trip is at the Wharf in the morning with 4 casts. Gus guides you, and the fish can’t snap the line."
+ },
+ {
+  "slug": "when-your-teacher-turns-on-gentle-mode-the-green-zone-is-much-wider-from-15-percent-to-95-percent-and-the-line-never-snaps",
+  "text": "When your teacher turns on gentle mode, the green zone is much wider (from 15 percent to 95 percent) and the line never snaps."
+ },
+ {
+  "slug": "each-finished-trip-earns-points-for-the-hub-and-so-does-each-new-kind-of-fish-for-your-first-8-trips-each-day",
+  "text": "Each finished trip earns points for the hub, and so does each new kind of fish, for your first 8 trips each day."
+ },
+ {
+  "slug": "go-fishing-at-the-wharf",
+  "text": "Go fishing at the Wharf"
+ },
+ {
+  "slug": "buy-the-dinghy-for-250-coins-to-fish-the-harbour",
+  "text": "Buy the Dinghy for 250 coins to fish the Harbour"
+ },
+ {
+  "slug": "buy-the-launch-for-800-coins-to-fish-the-deep",
+  "text": "Buy the Launch for 800 coins to fish the Deep"
+ },
+ {
+  "slug": "buy-10-kg-line-for-60-coins-so-bigger-fish-can-t-snap-it",
+  "text": "Buy 10 kg line for 60 coins so bigger fish can’t snap it"
+ },
+ {
+  "slug": "buy-20-kg-line-for-200-coins-so-bigger-fish-can-t-snap-it",
+  "text": "Buy 20 kg line for 200 coins so bigger fish can’t snap it"
+ },
+ {
+  "slug": "try-the-rocks-different-fish-live-there",
+  "text": "Try the Rocks: different fish live there"
+ },
+ {
+  "slug": "fish-at-night-with-the-lantern-to-find-the-conger-eel",
+  "text": "Fish at night with the lantern to find the conger eel"
+ },
+ {
+  "slug": "your-fish-log-is-full-go-for-gold-size-medals",
+  "text": "Your fish log is full! Go for gold size medals"
+ },
+ {
+  "slug": "buy-the-lantern-for-150-coins-to-fish-at-night",
+  "text": "Buy the lantern for 150 coins to fish at night"
+ },
+ {
+  "slug": "find-the-sprat-to-fill-your-fish-log",
+  "text": "Find the sprat to fill your fish log"
+ },
+ {
+  "slug": "find-the-spotty-to-fill-your-fish-log",
+  "text": "Find the spotty to fill your fish log"
+ },
+ {
+  "slug": "find-the-yellow-eyed-mullet-to-fill-your-fish-log",
+  "text": "Find the yellow-eyed mullet to fill your fish log"
+ },
+ {
+  "slug": "find-the-kahawai-to-fill-your-fish-log",
+  "text": "Find the kahawai to fill your fish log"
+ },
+ {
+  "slug": "find-the-snapper-to-fill-your-fish-log",
+  "text": "Find the snapper to fill your fish log"
+ },
+ {
+  "slug": "find-the-red-gurnard-to-fill-your-fish-log",
+  "text": "Find the red gurnard to fill your fish log"
+ },
+ {
+  "slug": "find-the-sand-flounder-to-fill-your-fish-log",
+  "text": "Find the sand flounder to fill your fish log"
+ },
+ {
+  "slug": "find-the-trevally-to-fill-your-fish-log",
+  "text": "Find the trevally to fill your fish log"
+ },
+ {
+  "slug": "find-the-yellowtail-kingfish-to-fill-your-fish-log",
+  "text": "Find the yellowtail kingfish to fill your fish log"
+ },
+ {
+  "slug": "find-the-blue-cod-to-fill-your-fish-log",
+  "text": "Find the blue cod to fill your fish log"
+ },
+ {
+  "slug": "find-the-parore-to-fill-your-fish-log",
+  "text": "Find the parore to fill your fish log"
+ },
+ {
+  "slug": "find-the-red-moki-to-fill-your-fish-log",
+  "text": "Find the red moki to fill your fish log"
+ },
+ {
+  "slug": "find-the-banded-wrasse-to-fill-your-fish-log",
+  "text": "Find the banded wrasse to fill your fish log"
+ },
+ {
+  "slug": "find-the-butterfish-to-fill-your-fish-log",
+  "text": "Find the butterfish to fill your fish log"
+ },
+ {
+  "slug": "find-the-john-dory-to-fill-your-fish-log",
+  "text": "Find the john dory to fill your fish log"
+ },
+ {
+  "slug": "find-the-tarakihi-to-fill-your-fish-log",
+  "text": "Find the tarakihi to fill your fish log"
+ },
+ {
+  "slug": "find-the-hapuku-to-fill-your-fish-log",
+  "text": "Find the hāpuku to fill your fish log"
+ },
+ {
+  "slug": "find-the-bluenose-to-fill-your-fish-log",
+  "text": "Find the bluenose to fill your fish log"
+ },
+ {
+  "slug": "find-the-conger-eel-to-fill-your-fish-log",
+  "text": "Find the conger eel to fill your fish log"
+ },
+ {
+  "slug": "find-the-octopus-to-fill-your-fish-log",
+  "text": "Find the octopus to fill your fish log"
+ },
+ {
+  "slug": "find-the-albacore-tuna-to-fill-your-fish-log",
+  "text": "Find the albacore tuna to fill your fish log"
+ },
+ {
+  "slug": "fish-the-deep-for-a-giant-hapuku",
+  "text": "Fish the Deep for a giant hāpuku"
+ }
+]

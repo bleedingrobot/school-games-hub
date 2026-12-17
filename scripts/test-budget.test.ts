@@ -104,6 +104,7 @@ it('every game and part of the site is within its test budget (docs/TESTING.md)'
     .filter(([area, n]) => n > (BUDGET[area] ?? 8))
     .map(([area, n]) => `${area}: ${n} tests, budget ${BUDGET[area] ?? 8}`);
   expect(over, 'Over budget: delete weaker tests to make room (docs/TESTING.md)').toEqual([]);
-  // The whole suite stays small too.
-  expect([...counts.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(650);
+  // The whole suite stays small too: 650, plus 5 for each new game James agreed on 18 Dec 2026 NZ
+  // (Reel Bay, Deepglow, Bolt Brawlers, Cinderwatch, Tiny Town, Boost Ball, Harvest Hollow, Cozy Island).
+  expect([...counts.values()].reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(690);
 });
