@@ -789,6 +789,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-cozy-total"
+    },
+    {
+      "name": "quest-deepglow-daily",
+      "prompt": "A wide cartoon picture of a young explorer with a glowing lantern stepping down mossy stone steps into a cave whose ceiling sparkles with blue-green glow-worm lights, a little treasure chest glowing gold ahead, round friendly cave critters peeking from behind crystals, bright and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-deepglow-daily"
+    },
+    {
+      "name": "quest-deepglow-total",
+      "prompt": "A wide cartoon picture of a deep cave seen from the side, a winding path going down through three layers: mossy green caves at the top, shining blue crystal caves in the middle, warm orange ember caves at the bottom, a tiny explorer with a lantern at the top, glow-worm lights sparkling, bright and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-deepglow-total"
     }
   ]
 }

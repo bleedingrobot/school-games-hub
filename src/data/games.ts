@@ -54,6 +54,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   falcon: 'falcon_enabled',
   brawl: 'brawl_enabled',
   cinderwatch: 'cinderwatch_enabled',
+  deepglow: 'deepglow_enabled',
   cozy: 'cozy_enabled',
 };
 
