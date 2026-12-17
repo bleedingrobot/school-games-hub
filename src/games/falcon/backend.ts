@@ -29,6 +29,8 @@ export interface FalconBackend {
   shopSell(item: string): Promise<PublicProgress>;
   /** Fits an owned special (spread, homing, laser) or none. */
   shopFit(special: SpecialKind | null): Promise<PublicProgress>;
+  /** Picks a paint job won by beating a Far Islands boss (or null for the plain plane). Free, no question. */
+  shopPaint(paint: string | null): Promise<PublicProgress>;
   /** The guided first go is done (or skipped): it isn't offered again on any device. */
   guideDone(): Promise<PublicProgress>;
 }
@@ -69,6 +71,7 @@ export function fromServer(send: Send): FalconBackend {
     shopAnswer: async (value, ms) => (await ask({ type: 'shop', answer: value, ms })) as unknown as ShopReply,
     shopSell: async (item) => progress(await ask({ type: 'shop', sell: item })),
     shopFit: async (special) => progress(await ask({ type: 'shop', fit: special })),
+    shopPaint: async (paint) => progress(await ask({ type: 'shop', paint })),
     guideDone: async () => progress(await ask({ type: 'guide' })),
   };
 }
@@ -85,5 +88,6 @@ export const finishFlight = (seed: string, inputs: string): Promise<FinishReply 
 export const shopAsk = (item: string): Promise<ShopReply> => liveFalcon.shopAsk(item);
 export const shopAnswer = (value: number, ms: number): Promise<ShopReply> => liveFalcon.shopAnswer(value, ms);
 export const shopSell = (item: string): Promise<PublicProgress> => liveFalcon.shopSell(item);
+export const shopPaint = (paint: string | null): Promise<PublicProgress> => liveFalcon.shopPaint(paint);
 export const shopFit = (special: SpecialKind | null): Promise<PublicProgress> => liveFalcon.shopFit(special);
 export const guideDone = (): Promise<PublicProgress> => liveFalcon.guideDone();

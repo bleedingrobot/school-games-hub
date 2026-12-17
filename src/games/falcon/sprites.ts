@@ -5,51 +5,27 @@
  * loaded (art.ts). Shapes are never the only clue: enemy shots are round with a dark outline, yours are long pale dashes,
  * crates are yellow squares with a cross (colour-blind safe).
  */
-import { picture, type SpriteName } from './art';
+import type { BossKind } from '../../../shared/falcon/config';
+import type { SpriteName } from './art';
+import { drawFarAir, drawFarBoss, drawFarGround, drawFarPart } from './spritesFar';
+import { ball, ellipse, OUTLINE, pic, rrect, TAU, visor } from './drawKit';
 
-export const TAU = Math.PI * 2;
-
-/** Draws a painting centred at (x, y), `w` field units wide (keeping its shape), turned by `rot`. True if it was drawn. */
-function pic(ctx: CanvasRenderingContext2D, name: SpriteName, x: number, y: number, w: number, T: number, rot = 0): boolean {
-  const img = picture(name);
-  if (!img) return false;
-  const pw = w * T;
-  const ph = pw * (img.naturalHeight / img.naturalWidth);
-  ctx.save();
-  ctx.translate(x, y);
-  if (rot) ctx.rotate(rot);
-  ctx.drawImage(img, -pw / 2, -ph / 2, pw, ph);
-  ctx.restore();
-  return true;
-}
-
-function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number): void {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-}
-
-function rrect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-const OUTLINE = '#2a1550';
+export { TAU };
 
 // ---- the plane -------------------------------------------------------------------------------------------------------------
 
 /** The falcon plane: nose up. `bank` -1 (left) to 1 (right) leans it; `wing` shrinks it for a wingmate; `glow` pulses the engine. */
-export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, o: { bank?: number; time: number; scale?: number; alpha?: number; wing?: boolean; smoke?: boolean }): void {
+export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, o: { bank?: number; time: number; scale?: number; alpha?: number; wing?: boolean; smoke?: boolean; paint?: string | null }): void {
   const s = (o.scale ?? 1) * T;
   const bank = o.bank ?? 0;
   ctx.save();
   ctx.globalAlpha = o.alpha ?? 1;
   ctx.translate(x, y);
   ctx.rotate(bank * 0.28);
+  if (!o.wing && o.paint && pic(ctx, `hero/paint-${o.paint}` as SpriteName, 0, 0, 1.5 * (o.scale ?? 1), T)) {
+    ctx.restore();
+    return;
+  }
   if (!o.wing && pic(ctx, bank > 0.35 ? 'hero/falcon-bank' : 'hero/falcon', 0, 0, 1.5 * (o.scale ?? 1), T)) {
     ctx.restore();
     return;
@@ -59,9 +35,20 @@ export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, 
     return;
   }
   ctx.scale(1 - Math.abs(bank) * 0.12, 1);
-  const body = o.wing ? '#4fb6ff' : '#ff8f24';
-  const dark = o.wing ? '#1f6aa8' : '#b8520a';
-  const light = o.wing ? '#a9e0ff' : '#ffc46b';
+  const look = !o.wing && o.paint ? PAINT_LOOK[o.paint] : undefined;
+  const body = o.wing ? '#4fb6ff' : look?.body ?? '#ff8f24';
+  const dark = o.wing ? '#1f6aa8' : look?.dark ?? '#b8520a';
+  const light = o.wing ? '#a9e0ff' : look?.light ?? '#ffc46b';
+  if (look?.glow) {
+    // Night glow: a soft light round the plane.
+    const g = ctx.createRadialGradient(0, 0, 0.1 * s, 0, 0, 1.0 * s);
+    g.addColorStop(0, look.glow);
+    g.addColorStop(1, 'rgba(120, 255, 200, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.0 * s, 0, TAU);
+    ctx.fill();
+  }
   // Ground shadow.
   ctx.fillStyle = 'rgba(0, 40, 60, 0.18)';
   ellipse(ctx, 0.2 * s, 0.32 * s, 0.5 * s, 0.4 * s);
@@ -120,6 +107,31 @@ export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.fillStyle = '#fff1d0';
   ellipse(ctx, 0, 0.12 * s, 0.08 * s, 0.28 * s);
   ctx.fill();
+  if (look?.stripe) {
+    // A stripe down the wings and body (Storm stripe), or sparkles (Royal gold).
+    ctx.fillStyle = look.stripe;
+    for (const d of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0.26 * d * s, -0.06 * s);
+      ctx.lineTo(0.5 * d * s, 0.1 * s);
+      ctx.lineTo(0.42 * d * s, 0.17 * s);
+      ctx.lineTo(0.22 * d * s, 0.04 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillRect(-0.03 * s, -0.12 * s, 0.06 * s, 0.5 * s);
+  }
+  if (o.paint === 'gold') {
+    ctx.fillStyle = '#ffffff';
+    const tw = Math.sin(o.time * 6);
+    for (const [px, py] of [[-0.55, 0.12], [0.5, 0.2], [0, -0.05]] as const) {
+      ctx.globalAlpha = (o.alpha ?? 1) * (0.5 + 0.5 * Math.sin(o.time * 6 + px * 9));
+      ctx.beginPath();
+      ctx.arc(px * s, py * s, 0.04 * s * (1 + tw * 0.2), 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = o.alpha ?? 1;
+  }
   // Head, beak and eyes: a cheerful falcon looking ahead.
   ctx.fillStyle = body;
   ctx.beginPath();
@@ -147,6 +159,17 @@ export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.restore();
 }
 
+/** The paint jobs' stand-in colours (gear.ts PAINTS): body, dark edge, light trim, an optional stripe and glow. */
+export const PAINT_LOOK: Record<string, { body: string; dark: string; light: string; stripe?: string; glow?: string }> = {
+  ocean: { body: '#2f8fe0', dark: '#124a8a', light: '#9fe0ff' },
+  storm: { body: '#6a5ab8', dark: '#2a1f70', light: '#c8bff0', stripe: '#ffe24a' },
+  snow: { body: '#eef6fc', dark: '#6a8aa8', light: '#ffffff' },
+  sand: { body: '#e0b070', dark: '#8a5a22', light: '#fbe6b8' },
+  rust: { body: '#b8582a', dark: '#5a2410', light: '#e8a070' },
+  night: { body: '#2a2f78', dark: '#0e1040', light: '#7a90ff', glow: 'rgba(120, 255, 200, 0.45)' },
+  gold: { body: '#ffc928', dark: '#9a6a00', light: '#fff2a0' },
+};
+
 // ---- the Swarm -------------------------------------------------------------------------------------------------------------
 
 const BODY: Record<string, [string, string]> = {
@@ -156,41 +179,14 @@ const BODY: Record<string, [string, string]> = {
   shooter: ['#a56be8', '#53208f'],
   mine: ['#8a55c4', '#3d1a70'],
   carrier: ['#9c64dc', '#4a1c84'],
+  kite: ['#ffe27a', '#c08a10'],
+  fixer: ['#8ee8a0', '#2f8f50'],
+  lantern: ['#fff2a8', '#d09a2a'],
+  shieldbot: ['#9fd8ff', '#2a6ab0'],
 };
 
-function visor(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, time: number): void {
-  ctx.fillStyle = '#a8e6ff';
-  ctx.strokeStyle = OUTLINE;
-  ctx.lineWidth = Math.max(1.5, h * 0.12);
-  rrect(ctx, x - w / 2, y - h / 2, w, h, h / 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
-  rrect(ctx, x - w * 0.38, y - h * 0.32, w * 0.34, h * 0.22, h * 0.1);
-  ctx.fill();
-  // Two eyes inside the visor, looking down the screen.
-  ctx.fillStyle = '#1b2b5a';
-  const blink = Math.sin(time * 2 + x) > 0.97 ? 0.15 : 1;
-  ctx.beginPath();
-  ctx.ellipse(x - w * 0.18, y + h * 0.05, w * 0.07, h * 0.2 * blink, 0, 0, TAU);
-  ctx.ellipse(x + w * 0.18, y + h * 0.05, w * 0.07, h * 0.2 * blink, 0, 0, TAU);
-  ctx.fill();
-}
-
-function ball(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, c: [string, string]): void {
-  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-  g.addColorStop(0, c[0]);
-  g.addColorStop(1, c[1]);
-  ctx.fillStyle = g;
-  ctx.strokeStyle = OUTLINE;
-  ctx.lineWidth = Math.max(2, r * 0.12);
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
-}
-
-export type FoeLook = { kind: string; r: number; hurt: number; hp: number; maxHp: number; age: number; mode: number; px: number; py: number };
+/** `surface`: a sub's or burrower's cycle (0 under, 1 coming up, 2 up); `shielded`: a shield bot covers it. */
+export type FoeLook = { kind: string; r: number; hurt: number; hp: number; maxHp: number; age: number; mode: number; px: number; py: number; surface?: number; shielded?: boolean };
 
 /** An air Swarm robot (drone, zig, diver, shooter, mine, carrier) at pixel (x, y). `r` is its body radius in field units. */
 export function drawSwarm(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, f: FoeLook, time: number): void {
@@ -255,6 +251,8 @@ export function drawSwarm(ctx: CanvasRenderingContext2D, x: number, y: number, T
       ctx.fill();
       ctx.fillStyle = f.mode === 1 && Math.sin(time * 8) > 0 ? '#ffd27a' : '#7a5ac0';
       ctx.fillRect(-r * 0.2, r * 0.42, r * 0.4, r * 0.1);
+    } else if (f.kind === 'kite' || f.kind === 'fixer' || f.kind === 'lantern' || f.kind === 'shieldbot') {
+      drawFarAir(ctx, f.kind, r, time);
     } else {
       if (f.kind === 'zig') {
         // Swing blades on the sides.
@@ -297,6 +295,51 @@ export function drawSwarm(ctx: CanvasRenderingContext2D, x: number, y: number, T
         ctx.fill();
         ctx.stroke();
       }
+      if (f.kind === 'kite') {
+        // A diamond kite sail behind the body, crackling.
+        ctx.fillStyle = '#ffd23a';
+        ctx.strokeStyle = OUTLINE;
+        ctx.lineWidth = Math.max(1.5, r * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.7);
+        ctx.lineTo(r * 1.2, -r * 0.2);
+        ctx.lineTo(0, r * 0.6);
+        ctx.lineTo(-r * 1.2, -r * 0.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (f.kind === 'fixer') {
+        // A spanner on each side.
+        ctx.strokeStyle = '#2f8f50';
+        ctx.lineWidth = Math.max(2, r * 0.2);
+        for (const d of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(d * r * 0.8, 0);
+          ctx.lineTo(d * r * 1.4, r * 0.3 * Math.sin(time * 8));
+          ctx.stroke();
+        }
+      }
+      if (f.kind === 'lantern') {
+        // A warm glow.
+        const g = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 2.4);
+        g.addColorStop(0, 'rgba(255, 230, 140, 0.55)');
+        g.addColorStop(1, 'rgba(255, 230, 140, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 2.4, 0, TAU);
+        ctx.fill();
+      }
+      if (f.kind === 'shieldbot') {
+        // Its shield ring, the size of what it covers.
+        ctx.strokeStyle = 'rgba(150, 220, 255, 0.55)';
+        ctx.lineWidth = Math.max(2, r * 0.1);
+        ctx.setLineDash([r * 0.4, r * 0.25]);
+        ctx.beginPath();
+        ctx.arc(0, 0, T * 2.0, time * 0.5, time * 0.5 + TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
       // Antenna.
       ctx.strokeStyle = OUTLINE;
       ctx.lineWidth = Math.max(1.5, r * 0.08);
@@ -322,7 +365,36 @@ export function drawSwarm(ctx: CanvasRenderingContext2D, x: number, y: number, T
     ctx.fill();
     ctx.restore();
   }
-  if (f.maxHp >= 14 && f.hp < f.maxHp) hpBar(ctx, x, y - r * 1.5, r * 1.8, f.hp / f.maxHp, T);
+  if (f.shielded) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(160, 225, 255, 0.25)';
+    ctx.strokeStyle = 'rgba(200, 240, 255, 0.9)';
+    ctx.lineWidth = Math.max(2, r * 0.1);
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.35, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  if ((f.maxHp >= 14 || f.kind === 'fixer' || f.kind === 'shieldbot') && f.hp < f.maxHp) hpBar(ctx, x, y - r * 1.5, r * 1.8, f.hp / f.maxHp, T);
+}
+
+/** A robot from below waiting under the bottom edge: a flashing warning chevron at the edge. */
+export function drawBelowWarning(ctx: CanvasRenderingContext2D, x: number, yEdge: number, T: number, time: number): void {
+  if (Math.floor(time * 6) % 2 === 1) return;
+  ctx.save();
+  ctx.translate(x, yEdge - T * 0.45);
+  ctx.fillStyle = '#ff4a3a';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = Math.max(2, T * 0.06);
+  ctx.beginPath();
+  ctx.moveTo(-T * 0.4, T * 0.2);
+  ctx.lineTo(0, -T * 0.25);
+  ctx.lineTo(T * 0.4, T * 0.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
 export function hpBar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, k: number, T: number): void {
@@ -349,7 +421,23 @@ export function drawGround(ctx: CanvasRenderingContext2D, x: number, y: number, 
     ctx.fillStyle = 'rgba(0, 40, 30, 0.2)';
     ellipse(ctx, r * 0.25, r * 0.4, r * 1.3, r * 0.9);
     ctx.fill();
-    if (f.kind === 'tank') {
+    if ((f.kind === 'sub' || f.kind === 'burrower') && (f.surface ?? 2) < 2) {
+      // Under the water or sand: only ripples or a mound show; coming up, bubbles or a shaking mound (the warning).
+      const up = f.surface === 1;
+      const sub = f.kind === 'sub';
+      ctx.fillStyle = sub ? `rgba(220, 250, 255, ${up ? 0.7 : 0.25})` : `rgba(190, 120, 70, ${up ? 0.9 : 0.45})`;
+      const shake = up ? Math.sin(time * 40) * r * 0.08 : 0;
+      for (let i = 0; i < (up ? 5 : 2); i++) {
+        ctx.beginPath();
+        ctx.arc(shake + Math.sin(i * 2.1 + time * 3) * r * 0.6, Math.cos(i * 1.7 + time * 2) * r * 0.5, r * (sub ? 0.18 : 0.45), 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+    if (f.kind === 'sub' || f.kind === 'skater' || f.kind === 'burrower') {
+      drawFarGround(ctx, f.kind, r, aim, time, f.hp);
+    } else if (f.kind === 'tank') {
       ctx.fillStyle = '#3c3358';
       for (const d of [-1, 1]) {
         rrect(ctx, d * r * 0.85 - r * 0.22, -r * 1.0, r * 0.44, r * 2.0, r * 0.18);
@@ -398,6 +486,8 @@ export function drawGround(ctx: CanvasRenderingContext2D, x: number, y: number, 
       ctx.stroke();
     }
     // The gun, turned toward the plane.
+    const far = f.kind === 'sub' || f.kind === 'skater' || f.kind === 'burrower';
+    if (!far) {
     ctx.save();
     ctx.rotate(aim);
     ctx.fillStyle = '#4a3a78';
@@ -408,6 +498,7 @@ export function drawGround(ctx: CanvasRenderingContext2D, x: number, y: number, 
     ctx.restore();
     ball(ctx, 0, 0, r * 0.5, ['#c8a8f8', '#6a3aa8']);
     visor(ctx, 0, 0, r * 0.62, r * 0.28, time);
+    }
     ctx.restore();
   }
   if (f.hurt < 4) {
@@ -493,9 +584,26 @@ export function drawCrate(ctx: CanvasRenderingContext2D, x: number, y: number, T
 // ---- shots -----------------------------------------------------------------------------------------------------------------
 
 /** An enemy shot: round, red-orange, with a dark outline. */
-export function drawEnemyShot(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, time: number): void {
+export function drawEnemyShot(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, time: number, kind?: string): void {
   const r = 0.19 * T * (1 + 0.06 * Math.sin(time * 14 + x * 0.1));
-  ctx.fillStyle = '#ff5a2a';
+  if (kind === 'spark') {
+    // A crackle spark: a yellow star with a dark outline (still round enough to read as a shot).
+    ctx.fillStyle = '#fff27a';
+    ctx.strokeStyle = '#5a2a00';
+    ctx.lineWidth = Math.max(2, r * 0.3);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + time * 9;
+      const rr = i % 2 === 0 ? r * 1.15 : r * 0.55;
+      if (i === 0) ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      else ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    return;
+  }
+  ctx.fillStyle = kind === 'snow' ? '#ffffff' : '#ff5a2a';
   ctx.strokeStyle = '#3a0a10';
   ctx.lineWidth = Math.max(2, r * 0.38);
   ctx.beginPath();
@@ -511,7 +619,48 @@ export function drawEnemyShot(ctx: CanvasRenderingContext2D, x: number, y: numbe
 /** Your shot: a long pale-yellow dash along its way (homing sparks are rounder). */
 export function drawPlayerShot(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, vx: number, vy: number, kind: string): void {
   const len = Math.sqrt(vx * vx + vy * vy) || 1;
-  const L = (kind === 'homing' ? 0.3 : kind === 'wing' ? 0.34 : 0.5) * T;
+  if (kind === 'rocket') {
+    // A little rocket: a red-and-white body, a pointed nose and a flame behind it.
+    const a = Math.atan2(vy, vx) + Math.PI / 2;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    ctx.fillStyle = '#ffb030';
+    ctx.beginPath();
+    ctx.moveTo(-T * 0.07, T * 0.3);
+    ctx.lineTo(0, T * (0.62 + 0.12 * Math.sin(x * 0.7 + y)));
+    ctx.lineTo(T * 0.07, T * 0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1.5, T * 0.04);
+    ctx.strokeStyle = '#3a1020';
+    ctx.fillStyle = '#ffffff';
+    rrect(ctx, -T * 0.09, -T * 0.22, T * 0.18, T * 0.52, T * 0.05);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e04030';
+    ctx.beginPath();
+    ctx.moveTo(-T * 0.09, -T * 0.22);
+    ctx.lineTo(0, -T * 0.42);
+    ctx.lineTo(T * 0.09, -T * 0.22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e04030';
+    for (const d of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(d * T * 0.09, T * 0.12);
+      ctx.lineTo(d * T * 0.2, T * 0.3);
+      ctx.lineTo(d * T * 0.09, T * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
+  const L = (kind === 'homing' ? 0.3 : kind === 'wing' ? 0.34 : kind === 'tail' ? 0.36 : 0.5) * T;
   const dx = (vx / len) * L;
   const dy = (vy / len) * L;
   ctx.lineCap = 'round';
@@ -545,6 +694,8 @@ export function drawLaser(ctx: CanvasRenderingContext2D, x: number, yTop: number
 
 export interface PartLook {
   id: string;
+  /** The boss it belongs to (Far Islands bosses draw their own parts). */
+  boss?: string;
   x: number;
   y: number;
   r: number;
@@ -555,8 +706,53 @@ export interface PartLook {
   hurt: number;
 }
 
+/** The Far Islands bosses' stand-in colours (light, dark). */
+const FAR_BOSS_COLOUR: Partial<Record<BossKind, [string, string]>> = {
+  octopus: ['#6ad0d8', '#1d6a80'],
+  stormkite: ['#ffe27a', '#6a5ab0'],
+  walrus: ['#e0f2ff', '#7a8aa8'],
+  drill: ['#e8a060', '#7a3a1a'],
+  crane: ['#ffb347', '#6a4a2a'],
+  owl: ['#b8a0e8', '#2a1a58'],
+  queen: ['#ffe08a', '#8a3ab0'],
+};
+
 /** The body of a boss behind its parts. `x, y` is its middle in pixels; `w, h` its size in field units. */
-export function drawBossBody(ctx: CanvasRenderingContext2D, kind: 'crab' | 'moa' | 'king', x: number, y: number, T: number, w: number, h: number, time: number, flash: boolean): void {
+export function drawBossBody(ctx: CanvasRenderingContext2D, kind: BossKind, x: number, y: number, T: number, w: number, h: number, time: number, flash: boolean): void {
+  const far = FAR_BOSS_COLOUR[kind];
+  if (far) {
+    if (pic(ctx, `enemies/${kind}` as SpriteName, x, y, w, T)) return;
+    ctx.save();
+    ctx.translate(x, y);
+    drawFarBoss(ctx, kind, w * T, h * T, time, flash, T);
+    ctx.restore();
+    return;
+  }
+  drawHomeBossBody(ctx, kind as 'crab' | 'moa' | 'king', x, y, T, w, h, time, flash);
+}
+
+/** The owl's eyes in the dark (its warning before a swoop) and the column it will swoop down. */
+export function drawOwlEyes(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, bottom: number, time: number): void {
+  ctx.save();
+  ctx.fillStyle = `rgba(255, 220, 80, ${0.12 + 0.08 * Math.sin(time * 10)})`;
+  ctx.fillRect(x - T * 2.9, y, T * 5.8, bottom - y);
+  for (const d of [-1, 1]) {
+    ctx.fillStyle = '#ffe24a';
+    ctx.strokeStyle = '#2a1550';
+    ctx.lineWidth = Math.max(2, T * 0.06);
+    ctx.beginPath();
+    ctx.arc(x + d * T * 0.6, y, T * 0.34, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1b2b5a';
+    ctx.beginPath();
+    ctx.arc(x + d * T * 0.6, y + T * 0.06, T * 0.14, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawHomeBossBody(ctx: CanvasRenderingContext2D, kind: 'crab' | 'moa' | 'king', x: number, y: number, T: number, w: number, h: number, time: number, flash: boolean): void {
   if (pic(ctx, `enemies/${kind}` as SpriteName, x, y, w, T)) return;
   const W = w * T;
   const H = h * T;
@@ -707,8 +903,11 @@ export function drawBossPart(ctx: CanvasRenderingContext2D, p: PartLook, x: numb
     ctx.restore();
     return;
   }
+  const farPart = p.boss ? drawFarPart(ctx, p.boss, p.id, r, p.exposed, aim, time) : false;
   const core = p.id === 'core';
-  if (core) {
+  if (farPart) {
+    // drawn above
+  } else if (core) {
     const pulse = 0.85 + 0.15 * Math.sin(time * 6);
     const g = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.2);
     g.addColorStop(0, '#ffffff');

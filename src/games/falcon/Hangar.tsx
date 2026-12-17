@@ -5,15 +5,17 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { SHIELD_BY_LEVEL } from '../../../shared/falcon/config';
-import { GEAR, gearById, levelOf, loadoutFrom, nextLevel, priceOf, sellValue, type GearId, type GearItem, type SpecialKind } from '../../../shared/falcon/gear';
-import type { Progress } from '../../../shared/falcon/collection';
+import { BOSSES } from '../../../shared/falcon/config';
+import { GEAR, PAINTS, gearById, levelOf, loadoutFrom, nextLevel, paintById, priceOf, sellValue, type GearId, type GearItem, type SpecialKind } from '../../../shared/falcon/gear';
+import { farIslandsOpen, paintsWon, type Progress } from '../../../shared/falcon/collection';
+import { waveByN } from '../../../shared/falcon/waves';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { FirstTimeTip } from '../../kit';
 import type { FalconBackend, ShopReply } from './api';
 import { screenUrl } from './art';
 import { KeaFace } from './Kea';
-import { drawFalcon } from './sprites';
+import { drawFalcon, PAINT_LOOK } from './sprites';
 import { factText } from './PlayScreen';
 import { KEA } from './words';
 
@@ -53,14 +55,16 @@ function PlanePreview({ progress }: { progress: Pub }) {
       ctx.stroke();
       const bob = still ? 0 : Math.sin(t * 2.5) * 3;
       for (let i = 0; i < load.wingmates; i++) drawFalcon(ctx, w / 2 + (i === 0 ? -86 : 86), h * 0.52 + 14 + bob, 100, { time: t, scale: 0.55, wing: true });
-      drawFalcon(ctx, w / 2, h * 0.5 + bob, 100, { time: t });
+      drawFalcon(ctx, w / 2, h * 0.5 + bob, 100, { time: t, paint: load.paint });
       if (!still) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [load.wingmates]);
-  return <canvas ref={ref} className="ff-preview" style={{ width: 300, height: 190 }} role="img" aria-label={`Your plane: guns level ${load.guns}${load.special ? `, ${gearById(load.special)?.name} level ${load.specialLevel}` : ''}, shield level ${load.shield}, ${load.wingmates} wingmates, ${load.bombs} bombs`} />;
+  }, [load.wingmates, load.paint]);
+  return <canvas ref={ref} className="ff-preview" style={{ width: 300, height: 190 }} role="img" aria-label={`Your plane: guns level ${load.guns}${load.special ? `, ${gearById(load.special)?.name} level ${load.specialLevel}` : ''}, shield level ${load.shield}, ${load.wingmates} wingmates, ${load.bombs} bombs${load.magnet ? `, Star magnet level ${load.magnet}` : ''}${load.tail ? `, Tail gun level ${load.tail}` : ''}${load.paint ? `, ${paintById(load.paint)?.name} paint` : ''}`} />;
 }
+
+const PAINT_CHIP: Record<string, string> = Object.fromEntries(Object.entries(PAINT_LOOK).map(([k, v]) => [k, v.body]));
 
 const stepWord = (item: GearItem, level: number): string => (item.id === 'bomb' ? `${level}` : `level ${level}`);
 
@@ -102,6 +106,19 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
     }
     // Said once, as the Hangar opens.
   }, []);
+
+  const farOpen = farIslandsOpen(progress as Progress);
+  const won = paintsWon(progress as Progress);
+  const paint = async (id: string | null) => {
+    setBusy(`paint-${id ?? 'none'}`);
+    try {
+      onProgress(await backend.shopPaint(id));
+      setMessage({ text: id ? `${paintById(id)?.name} paint is on.` : 'Plain orange plane.', tone: 'plain' });
+    } catch (e) {
+      fail(e);
+    }
+    setBusy(null);
+  };
 
   const fail = (e: unknown) => {
     setMessage({ text: e instanceof Error && e.message ? e.message : 'That didn’t work. Please try again.', tone: 'bad' });
@@ -177,10 +194,13 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
           <PlanePreview progress={progress} />
           <ul className="ff-loadout" aria-label="Your plane">
             <li>Guns: level {gear.guns}</li>
-            <li>Special: {gear.fitted && gear.owned[gear.fitted] > 0 ? `${gearById(gear.fitted)?.name} ${gear.owned[gear.fitted]}` : 'none fitted'}</li>
+            <li>Special: {gear.fitted && (gear.owned[gear.fitted] ?? 0) > 0 ? `${gearById(gear.fitted)?.name} ${gear.owned[gear.fitted]}` : 'none fitted'}</li>
             <li>Shield: {SHIELD_BY_LEVEL[gear.shield - 1]}</li>
             <li>Bombs: {gear.bombs}</li>
             <li>Wingmates: {gear.wingmates}</li>
+            {farOpen && <li>Star magnet: {gear.magnet ? `level ${gear.magnet}` : 'none'}</li>}
+            {farOpen && <li>Tail gun: {gear.tail ? `level ${gear.tail}` : 'none'}</li>}
+            {gear.paint && <li>Paint: {paintById(gear.paint)?.name}</li>}
           </ul>
         </div>
         <div className="ff-hg__shop">
@@ -201,6 +221,7 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
               const afford = price !== null && progress.stars >= price;
               const worth = sellValue(gear, item.id);
               const special = item.slot === 'special';
+              const locked = item.far === true && !farOpen;
               const fitted = special && gear.fitted === item.id && level > 0;
               return (
                 <li key={item.id} className="ff-gearcard" data-fitted={fitted || undefined}>
@@ -212,7 +233,9 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
                   </div>
                   <p className="ff-gearcard__what">{item.what}</p>
                   <div className="ff-gearcard__buttons">
-                    {next !== null && price !== null ? (
+                    {locked ? (
+                      <span className="ff-maxed ff-lockedgear">🔒 Opens when you beat the {BOSSES.king.name}</span>
+                    ) : next !== null && price !== null ? (
                       <button
                         type="button" className="ff-btn ff-btn--buy" disabled={busy !== null || !afford} onClick={() => void buy(item.id)}
                         aria-label={afford ? `Buy ${item.name} ${stepWord(item, next)} for ${price} stars` : `${item.name} ${stepWord(item, next)} costs ${price} stars: you need ${price - progress.stars} more`}
@@ -242,6 +265,31 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
               );
             })}
           </ul>
+          {farOpen && (
+            <section className="ff-paints" aria-labelledby="ff-paints-h">
+              <h3 id="ff-paints-h" className="ff-h3">Paint jobs</h3>
+              <p className="ff-dim">Just for looks. Beat a Far Islands boss to win its paint. Picking one is free.</p>
+              <div className="ff-paints__row">
+                <button type="button" className="ff-paint" aria-pressed={!gear.paint} disabled={busy !== null} onClick={() => void paint(null)}>
+                  <span className="ff-paint__chip" style={{ background: '#ff8f24' }} aria-hidden="true" />Plain
+                </button>
+                {PAINTS.map((p) => {
+                  const has = won.includes(p.id);
+                  const boss = waveByN(p.wave)?.boss;
+                  return (
+                    <button
+                      key={p.id} type="button" className="ff-paint" aria-pressed={gear.paint === p.id} disabled={busy !== null || !has} onClick={() => void paint(p.id)}
+                      aria-label={has ? `${p.name} paint` : `${p.name} paint: beat the ${boss ? BOSSES[boss.kind].name : 'boss'} to win it`}
+                    >
+                      <span className="ff-paint__chip" style={{ background: PAINT_CHIP[p.id] }} aria-hidden="true" />
+                      {p.name}
+                      {!has && <small>🔒 {boss ? BOSSES[boss.kind].name : ''}</small>}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           {gear.fitted && (
             <div className="ff-unfit">
               <p className="ff-dim">

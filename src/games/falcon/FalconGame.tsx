@@ -15,7 +15,9 @@ import { HowToPlay } from './HowToPlay';
 import { HubButtons } from './HubButtons';
 import { MapScreen } from './MapScreen';
 import { PlayScreen } from './PlayScreen';
-import { ResultsScreen } from './ResultsScreen';
+import { ModeResults, ResultsScreen } from './ResultsScreen';
+import type { ModeId } from '../../../shared/falcon/modes';
+import { hintsSeenFrom } from './hints';
 import { voiceLine } from './voiceLines';
 import { VOICE_FOLDER } from './words';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -41,6 +43,7 @@ const seenFrom = (p: Pub): string[] => [
   ...(p.bombsUsed > 0 ? ['bomb'] : []),
   ...(p.flights >= 2 ? ['shield'] : []),
   ...(p.flights > 0 ? ['hangar'] : []),
+  ...hintsSeenFrom(p as Progress),
   ...(p.gear.guns > 1 || p.gear.shield > 1 || p.gear.wingmates > 0 || p.gear.owned.spread + p.gear.owned.homing + p.gear.owned.laser > 0 ? ['shop'] : []),
 ];
 
@@ -69,6 +72,8 @@ export function FalconGame({ backend, extra, onServer = false, autopilot }: {
   const [gentle, setGentle] = useState(readGentle);
   const [run, setRun] = useState<StartReply | null>(null);
   const [wave, setWave] = useState(1);
+  /** A Boss Rush or Endless Skies run (null: a wave). */
+  const [mode, setMode] = useState<ModeId | null>(null);
   const [guide, setGuide] = useState(false);
   const [reply, setReply] = useState<{ reply: FinishReply | null } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -100,21 +105,22 @@ export function FalconGame({ backend, extra, onServer = false, autopilot }: {
     }
   };
 
-  const begin = async (n: number, replayGuide = false) => {
+  const begin = async (n: number, replayGuide = false, modeId: ModeId | null = null) => {
     setBusy(true);
     setError(null);
     try {
       const def = waveByN(n) ?? WAVES[0];
-      const r = await backend.start(def.id, gentle || loaded?.gentle === true);
+      const r = await backend.start(modeId ?? def.id, gentle || loaded?.gentle === true);
       const p = loaded?.progress as Progress | undefined;
-      setGuide(n === 1 && (replayGuide || (!!p && !p.guideDone && p.flights === 0 && waveRecord(p, def.id).clears === 0)));
+      setMode(modeId);
+      setGuide(!modeId && n === 1 && (replayGuide || (!!p && !p.guideDone && p.flights === 0 && waveRecord(p, def.id).clears === 0)));
       setRun(r);
       setReply(null);
       setLoaded((l) => (l && l.goesLeft !== null ? { ...l, goesLeft: Math.max(0, l.goesLeft - 1) } : l));
       setWave(n);
       setScreen('play');
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : 'Couldn’t start that wave. Please try again.');
+      setError(e instanceof Error && e.message ? e.message : `Couldn’t start that ${modeId ? 'flight' : 'wave'}. Please try again.`);
       setScreen('map');
     }
     setBusy(false);
@@ -159,7 +165,7 @@ export function FalconGame({ backend, extra, onServer = false, autopilot }: {
         {screen === 'map' && (
           <>
             <MapScreen
-              loaded={loaded} gentle={gentle} onGentle={chooseGentle} onPlay={(n) => void begin(n)} busy={busy} error={error}
+              loaded={loaded} gentle={gentle} onGentle={chooseGentle} onPlay={(n) => void begin(n)} onMode={(id) => void begin(0, false, id)} busy={busy} error={error}
               onHangar={() => setScreen('hangar')} onHowTo={() => setScreen('howto')} voice={voice} talk={talk}
             />
             {extra?.({ reload })}
@@ -199,7 +205,13 @@ export function FalconGame({ backend, extra, onServer = false, autopilot }: {
             }}
           />
         )}
-        {screen === 'results' && reply && run && (
+        {screen === 'results' && reply && run && mode && (
+          <ModeResults
+            reply={reply.reply} mode={mode} gentle={run.gentle} maths={run.maths} talk={talk}
+            onAgain={() => void begin(0, false, mode)} onHangar={() => setScreen('hangar')} onMap={() => { setScreen('map'); reload(); }}
+          />
+        )}
+        {screen === 'results' && reply && run && !mode && (
           <ResultsScreen
             reply={reply.reply} wave={wave} gentle={run.gentle} maths={run.maths} today={loaded.today} unlimited={loaded.unlimited} double={loaded.double === true} talk={talk}
             onNext={(n) => void begin(n)} onAgain={() => void begin(wave)} onHangar={() => setScreen('hangar')} onMap={() => { setScreen('map'); reload(); }}

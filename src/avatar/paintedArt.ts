@@ -117,6 +117,10 @@ export const TROPHY_ART: Record<string, string> = {
   // Falcon Flight (docs/falcon-trophies-art/config.json).
   'falcon-flight': 'falcon-flight',
   'golden-falcon': 'golden-falcon',
+  // Far Islands trophies (painted into avatar/art/trophies as <id>-<metal>.webp; none shows until the file exists).
+  'falcon-queen': 'falcon-queen',
+  'falcon-far-ace': 'falcon-far-ace',
+  'falcon-boss-rush': 'falcon-boss-rush',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
   // Holiday quests (docs/holiday-art/config.json).
