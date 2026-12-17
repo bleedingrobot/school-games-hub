@@ -1,0 +1,186 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. docs/CINDERWATCH-ART-PLAN.md",
+  "game": "cinderwatch",
+  "filename_prefix": "cinderwatch/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "seed_by": "name+style",
+  "styles": {
+    "s": "Bright storybook fantasy video game art for children, soft painterly shading, glowing warm light, clean shapes, rich saturated colours, friendly and inviting, no text. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, guns pointed at people, people, existing game characters, copyrighted characters, guns, blood, skulls",
+  "inbox": "~/dragon-art-inbox/cinderwatch",
+  "picks": "docs/cinderwatch-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-cinderwatch",
+      "prompt": "A cosy fantasy stone watchtower on a hill with a big glowing orange beacon fire on top, small friendly stone towers with flags around a winding dirt path, cute cartoon goblins far away on the path, dusk sky with warm orange and purple clouds, seen from a high three-quarter angle, a game title card picture with clear empty sky at the top, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "cinderwatch",
+      "style": "s"
+    },
+    {
+      "name": "map",
+      "prompt": "A wide storybook game board of one invented kingdom (not planet Earth, no real continents) seen from above on old parchment colours: a grey ash valley, snowy frost mountains, a green misty swamp, a red volcano land and golden desert mesas joined by one winding road, a glowing beacon tower in the middle, soft and friendly, no words, no labels.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "map",
+      "style": "s"
+    },
+    {
+      "name": "land-ashen",
+      "prompt": "Ashen Pass: a grey rocky mountain pass covered in soft pale ash, dead silver trees, a winding dirt road, a small stone watchtower with a glowing orange beacon, warm sunset light, friendly and calm, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-ashen",
+      "style": "s"
+    },
+    {
+      "name": "land-frost",
+      "prompt": "Frostfall: a snowy valley with icy blue pine trees, a frozen lake, a winding snowy road, a small stone watchtower with a glowing orange beacon, falling snowflakes, bright and friendly, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-frost",
+      "style": "s"
+    },
+    {
+      "name": "land-fen",
+      "prompt": "Mirefen: a green misty swamp with lily pads, twisted mossy trees, glowing fireflies, a wooden plank road over the water, a small stone watchtower with a glowing orange beacon, friendly and magical, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-fen",
+      "style": "s"
+    },
+    {
+      "name": "land-ember",
+      "prompt": "Emberscar: a red volcanic land with glowing lava rivers, black rocks, a winding stone road, an erupting volcano far away, a small stone watchtower with a glowing orange beacon, bright and exciting not scary, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-ember",
+      "style": "s"
+    },
+    {
+      "name": "land-dunes",
+      "prompt": "Duskmesa: golden desert mesas and sand dunes at dusk, cacti, ancient sandstone ruins, a winding sandy road, a small stone watchtower with a glowing orange beacon, purple and orange sky, friendly, no people, no words.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "games/cinderwatch/art",
+      "file": "land-dunes",
+      "style": "s"
+    },
+    {
+      "name": "cinderwatch-keeper-bronze",
+      "prompt": "Close-up of a trophy: a small stone watchtower with a flickering flame on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cinderwatch-keeper-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "cinderwatch-keeper-silver",
+      "prompt": "Close-up of a trophy: a small stone watchtower with a flickering flame on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cinderwatch-keeper-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "cinderwatch-keeper-gold",
+      "prompt": "Close-up of a trophy: a small stone watchtower with a flickering flame on top, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "cinderwatch-keeper-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-beacon-bronze",
+      "prompt": "Close-up of a trophy: a big round beacon bowl full of bright dancing fire, on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-beacon-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-beacon-silver",
+      "prompt": "Close-up of a trophy: a big round beacon bowl full of bright dancing fire, on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming polished silver metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-beacon-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-beacon-gold",
+      "prompt": "Close-up of a trophy: a big round beacon bowl full of bright dancing fire, on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a soft warm glow.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-beacon-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}

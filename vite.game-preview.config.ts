@@ -21,6 +21,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   clans: { inlineAlways: true }, // every painting built in
   monsters: { inlineKeepsParts: true }, // its one-file wrapper loads the parts itself
   boostball: { voice: true }, // the stadium, cars and sounds (public/boostball) and the voice clips
+  cinderwatch: { voice: true }, // the 3D battle (public/cinderwatch) and the voice clips
 };
 
 const name = process.env.PREVIEW ?? '';

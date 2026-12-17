@@ -53,6 +53,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   iron: 'iron_enabled',
   falcon: 'falcon_enabled',
   boostball: 'boostball_enabled',
+  cinderwatch: 'cinderwatch_enabled',
 };
 
 /**

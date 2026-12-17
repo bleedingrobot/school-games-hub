@@ -725,6 +725,28 @@
       "file": "quest-orderup-total"
     },
     {
+      "name": "quest-cinderwatch-daily",
+      "prompt": "A small friendly stone watchtower with a bright orange beacon fire on top at sunrise, little cartoon towers with flags guarding a winding road, sparkling embers in the air, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cinderwatch-daily"
+    },
+    {
+      "name": "quest-cinderwatch-total",
+      "prompt": "A wide cartoon picture of five glowing beacon fires lit one after another along a winding road across ash hills, snowy peaks, a swamp, a volcano and golden desert, a proud stone tower in front, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cinderwatch-total"
+    },
+    {
       "name": "quest-boostball-daily",
       "prompt": "A wide storybook painting of a small white toy rally buggy seen from behind, driving away, a rocket booster on its back blasting an orange flame, leaping towards a giant white football on a green stadium pitch under a sunny sky, the crowd as soft colour blobs far away, vehicle only, not a character, no face, no eyes, bright and friendly, no words.",
       "size": [

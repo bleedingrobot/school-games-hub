@@ -24,6 +24,7 @@ import { pictureOf } from '../avatar/earnedPictures';
 import type { MyTrophy } from '../data/trophies';
 import { gameLabel } from '../games/registry';
 import { useThemeTrial } from '../theme/hubTheme';
+import { useHomeLayout } from '../data/homeLayout';
 import { TrophyCabinet, useMyTrophies } from '../trophies/TrophyCabinet';
 import { clanSeasonLine, seasonHeroLine } from '../trophies/cabinet';
 import { HeroTitleLine, TitlePicker, useMyTitles } from '../quests/HeroTitles';
@@ -47,8 +48,8 @@ const OPTION_LABELS: Record<string, string> = {
 };
 
 /** The folds, top to bottom. Their ids are also the page's anchors (/profile#stats, /profile#theme). */
-type FoldId = 'trophies' | 'rewards' | 'stats' | 'theme';
-const FOLD_IDS: FoldId[] = ['trophies', 'rewards', 'stats', 'theme'];
+type FoldId = 'trophies' | 'rewards' | 'stats' | 'theme' | 'home';
+const FOLD_IDS: FoldId[] = ['trophies', 'rewards', 'stats', 'theme', 'home'];
 
 function errorText(error: unknown) {
   return error instanceof FriendlyError ? error.message : 'Something went wrong. Please try again.';
@@ -121,6 +122,7 @@ export function Profile() {
   const [theme, setTheme] = useState<HubTheme>(savedTheme);
   const [themeStatus, setThemeStatus] = useState<string | null>(null);
   const { setTrial } = useThemeTrial();
+  const homeView = useHomeLayout(profile?.id);
   useEffect(() => {
     return () => {
       setTrial(null);
@@ -319,6 +321,22 @@ export function Profile() {
           <p className="avatar-maker__status" role="status">
             {themeStatus}
           </p>
+        </fieldset>
+      </Fold>
+
+      {/* The compact home page (James, 17 Dec 2026). The home page's Compact button changes the same thing. */}
+      <Fold id="home" title="🏠 Home page" count={homeView.compact ? 'Compact' : 'Full'} open={open.has('home')} onToggle={toggle}>
+        <fieldset className="choice-group">
+          <legend className="sr-only">Home page size</legend>
+          <p className="theme-picker__help">Compact shows every game as a small picture, so they all fit on one screen.</p>
+          <div className="choice-group__chips">
+            {([['Full', false], ['Compact', true]] as const).map(([label, on]) => (
+              <label key={label} className="chip">
+                <input type="radio" name="home-view" checked={homeView.compact === on} onChange={() => homeView.setCompact(on)} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
       </Fold>
     </div>

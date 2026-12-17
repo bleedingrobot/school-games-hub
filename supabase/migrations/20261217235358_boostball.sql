@@ -461,8 +461,8 @@ to service_role;
 -- day's first point matches write one). By exact edit, so other games' edits to the same body are kept.
 select pg_temp.edit_function('public.pulse_plays(integer)', array[
   array[
-    E'    where s.game not in (',
-    E'    where s.game <> ''boostball'' and s.game not in ('
+    E's.game not in (',
+    E's.game not in (''boostball'', '
   ],
   array[
     E'    union all select ''marble'', r.player, r.created_at from public.marble_runs r\n',
