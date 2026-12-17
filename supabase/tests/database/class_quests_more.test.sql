@@ -39,7 +39,7 @@ create function pg_temp.quest(class_no text, which text) returns uuid language s
   returning id
 $$;
 
-select is((select count(*)::integer from public.quest_kinds), 66, '66 quests: the 3 first ones, 27 new, Goblin Storm''s 2 (20261120000400), Potion Shop''s and Smash Quest''s 2 each, Neon Jump''s 2, 12 for six more games (20261217234604), Cinderwatch''s 2, Bolt Brawlers'' 2, Cozy Island''s 2 (20261218012309), Deepglow''s 2, Reel Bay''s 2, Harvest Hollow''s 2, Tiny Town''s 2, Tiny Town''s 2');
+select is((select count(*)::integer from public.quest_kinds), 64, '64 quests: the 3 first ones, 27 new, Goblin Storm''s 2 (20261120000400), Potion Shop''s and Smash Quest''s 2 each, Neon Jump''s 2, 12 for six more games (20261217234604), Cinderwatch''s 2, Bolt Brawlers'' 2, Cozy Island''s 2 (20261218012309), Deepglow''s 2, Reel Bay''s 2, Harvest Hollow''s 2, Tiny Town''s 2');
 
 -- ---- Nothing is kept without a quest ----
 select public.quest_add(pg_temp.id('a'), 'marble_runs', 3);
