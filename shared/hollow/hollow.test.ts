@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CROPS, RAIN_MAX, RAIN_PER_RIGHT, SLOW_CAP, SLOW_SPEED } from './config';
-import { act, advance, applyActions, growthBetween, makeOrder, newFarm, parseActions, parseFarm, rightAnswer, type Farm } from './engine';
+import { CROPS, ORDERS_PER_DAY, RAIN_MAX, RAIN_PER_RIGHT, SLOW_CAP, SLOW_SPEED } from './config';
+import { act, advance, ordersLeftToday, applyActions, growthBetween, makeOrder, newFarm, parseActions, parseFarm, rightAnswer, type Farm } from './engine';
 import { handleHollow } from './handle';
 import { memoryServices } from './memoryServices';
 
@@ -46,6 +46,11 @@ describe('Harvest Hollow rules', () => {
     expect(filled.ordersDone).toBe(1);
     expect(filled.orders[0]).not.toBeNull();
     expect(filled.orders[0]!.n).not.toBe(o.n);
+    expect(ordersLeftToday(filled, T0)).toBe(ORDERS_PER_DAY - 1);
+    // The day's last order is used up: no more until the next NZ day.
+    const used: Farm = { ...rich, day: filled.day, dayOrders: ORDERS_PER_DAY };
+    expect(act(used, { t: 'fill', slot: 0 })).toBeNull();
+    expect(ordersLeftToday(used, T0 + 86_400_000)).toBe(ORDERS_PER_DAY);
     // A broken save reads as a fresh farm; a good one survives a round trip.
     expect(parseFarm(null, T0, 's').plots).toHaveLength(6);
     expect(parseFarm(JSON.parse(JSON.stringify(filled)), T0, 's')).toEqual(filled);

@@ -3,5 +3,10 @@
   "tile-grass": 1,
   "tile-path": 1,
   "tile-soil": 1,
-  "horizon": 1
+  "horizon": 1,
+  "tree-apple": 2,
+  "tree-cherry": 1,
+  "tree-oak": 1,
+  "tree-pine": 1,
+  "tree-bush": 2
 }

@@ -3,9 +3,10 @@
  * Times are server time in ms. Growing is counted in seconds of full speed: rain gives full speed, no rain gives
  * SLOW_SPEED for at most SLOW_CAP after the rain stopped.
  */
+import { nzDate } from '../kit/dayArc';
 import { seededRandom } from '../maths/serverQuestions';
 import {
-  BUILDINGS, CROPS, ITEM_IDS, MAX_ACTIONS, MAX_LEVEL, MAX_PLOTS, ORDER_BONUS, ORDER_SLOTS, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT,
+  BUILDINGS, CROPS, ITEM_IDS, MAX_ACTIONS, MAX_LEVEL, MAX_PLOTS, ORDER_BONUS, ORDER_SLOTS, ORDERS_PER_DAY, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT,
   SKIP_WAIT, SLOW_CAP, SLOW_SPEED, START_PLOTS, TIP_BASE, TOWNSFOLK, itemSell, itemXp, levelXp, plotCost, type Recipe,
 } from './config';
 
@@ -53,6 +54,9 @@ export interface Farm {
   /** All-time counts (achievements and the teacher's columns). */
   harvested: number;
   ordersDone: number;
+  /** NZ day ('2026-12-18') of the last filled order, and how many were filled that day (ORDERS_PER_DAY a day). */
+  day: string;
+  dayOrders: number;
   /** Highest level reached (levels only go up; kept for points). */
   best: number;
 }
@@ -109,6 +113,10 @@ export function advance(farm: Farm, now: number): Farm {
   next = refill(next, now);
   return next;
 }
+
+/** Orders still to fill today (NZ day) at time `now`. */
+export const ordersLeftToday = (farm: Farm, now: number): number =>
+  Math.max(0, ORDERS_PER_DAY - (farm.day === nzDate(new Date(now)) ? farm.dayOrders : 0));
 
 /** Items an order may ask for at this farm (crops unlocked; things its buildings can make). */
 export function orderPool(farm: Farm): string[] {
@@ -169,6 +177,8 @@ export function newFarm(at: number, seed: string): Farm {
     at,
     harvested: 0,
     ordersDone: 0,
+    day: '',
+    dayOrders: 0,
     best: 1,
   };
   return refill(base, at);
@@ -224,14 +234,14 @@ export function act(farm: Farm, a: Action): Farm | null {
     }
     case 'fill': {
       const o = farm.orders[a.slot];
-      if (!o) return null;
+      if (!o || ordersLeftToday(farm, farm.at) <= 0) return null;
       const barn = take(farm.barn, o.items);
       if (!barn) return null;
       const orders = farm.orders.slice();
       orders[a.slot] = null;
       const orderWait = farm.orderWait.slice();
       orderWait[a.slot] = 0;
-      const filled = addXp({ ...farm, barn, orders, orderWait, coins: farm.coins + o.coins, ordersDone: farm.ordersDone + 1 }, o.xp);
+      const filled = addXp({ ...farm, barn, orders, orderWait, coins: farm.coins + o.coins, ordersDone: farm.ordersDone + 1, day: nzDate(new Date(farm.at)), dayOrders: ORDERS_PER_DAY - ordersLeftToday(farm, farm.at) + 1 }, o.xp);
       return refill(filled, farm.at);
     }
     case 'skip': {
@@ -373,6 +383,8 @@ export function parseFarm(raw: unknown, at: number, seed: string): Farm {
     at: num(r.at, at),
     harvested: Math.round(num(r.harvested, 0)),
     ordersDone: Math.round(num(r.ordersDone, 0)),
+    day: typeof r.day === 'string' ? r.day : '',
+    dayOrders: Math.round(num(r.dayOrders, 0, 0, ORDERS_PER_DAY)),
     best: Math.round(num(r.best, 1, 1, MAX_LEVEL)),
   };
 }
