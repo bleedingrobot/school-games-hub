@@ -21,7 +21,7 @@ export function allVoiceLines(): string[] {
     ...nextStepLines(),
     ...DEEPER.map((f) => f.name),
     ...DEEPER.map((f) => f.news),
-    DEEPER_WORDS.line, DEEPER_WORDS.howTo, DEEPER_WORDS.unlocked,
+    DEEPER_WORDS.line, DEEPER_WORDS.howTo, DEEPER_WORDS.unlocked, DEEPER_WORDS.locked,
     ...Object.values(DEEPER_WORDS.cave),
   ];
   return [...new Set(lines)];

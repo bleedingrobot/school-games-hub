@@ -307,6 +307,18 @@
       "max": 320
     },
     {
+      "name": "prop-smith",
+      "prompt": "A friendly cartoon weta (a big New Zealand cave cricket with long feelers) as a blacksmith, standing on its back legs, wearing a small brown leather apron, holding a little hammer raised, standing beside a dark iron anvil, three-quarter view facing left, warm and cheerful. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body and anvil visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "props",
+      "file": "smith",
+      "max": 320
+    },
+    {
       "name": "prop-stairs",
       "prompt": "Video game object, a round dark hole in a flat patch of stone cave floor with grey stone steps going DOWN into it, the steps sink downwards and disappear into the darkness of the hole, soft blue-green glowing light rising up out of the hole, seen from a three-quarter view from slightly above (isometric game angle), flat ground, no mound, no hill, no steps going up. Single game sprite on a plain pure white background, clean empty white all around, centred, whole object visible, no text.",
       "size": [

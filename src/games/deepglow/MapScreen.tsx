@@ -2,7 +2,7 @@
  * The cave map (docs/DEEPGLOW-PLAN.md section 1): a path winding down through the three caves (Mossglow Caves, Crystal Deep,
  * Ember Depths) with the 12 floors as stops. Open stops glow, cleared ones show their medal, the next one waits for tomorrow
  * when one new floor has opened today, and a bouncing "Play" pip marks where to go. The next-step line always says one thing to do.
- * Once floor 12 is cleared a "Deeper" row of the same three caves (darker) shows the 12 deeper floors, opening one a day too.
+ * A "Deeper" row (locked until floor 12 is cleared) of the same three caves (darker) shows the 12 deeper floors, opening one a day too.
  */
 import { useEffect } from 'react';
 import { deeperGolds, deeperOpen, floorOpen, floorRecord, golds, nextStep } from '../../../shared/deepglow/collection';
@@ -61,7 +61,7 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onCamp, onHowTo, b
   const open = (n: number) => floorOpen(p, n, today, unlimited, double);
   const next = ALL_FLOORS.find((f) => floorRecord(p, f.id).clears === 0 && open(f.n));
   const tomorrow = loaded.opensTomorrow ? ALL_FLOORS.find((f) => !open(f.n)) : undefined;
-  const showDeeper = deeperOpen(p);
+  const deeperIsOpen = deeperOpen(p);
   const never = progress.runs === 0 && FLOORS.every((f) => floorRecord(p, f.id).clears === 0);
   const goldCount = golds(p);
   const canGentle = !loaded.gentle;
@@ -101,11 +101,11 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onCamp, onHowTo, b
         ))}
       </div>
 
-      {showDeeper && (
-        <section className="dg-deeper" aria-labelledby="dg-deeper-h">
+      {(
+        <section className="dg-deeper" data-locked={deeperIsOpen ? undefined : ''} aria-labelledby="dg-deeper-h">
           <header className="dg-deeper__head">
             <h3 id="dg-deeper-h" className="dg-deeper__title"><span className="dg-deeper__ribbon">{DEEPER_WORDS.title}</span></h3>
-            <p className="dg-deeper__line">{DEEPER_WORDS.line}</p>
+            <p className="dg-deeper__line">{deeperIsOpen ? DEEPER_WORDS.line : DEEPER_WORDS.locked}</p>
             <span className="dg-wallet" aria-label={`${deeperGolds(p)} of ${DEEPER.length} deeper gold medals`}>
               <span><span className="dg-ico dg-ico--medal" aria-hidden="true" />{deeperGolds(p)}/{DEEPER.length}</span>
             </span>
