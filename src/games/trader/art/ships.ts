@@ -808,6 +808,11 @@ export const PAINTED: Record<ShipKind['side'], readonly PaintedShip[]> = {
     { length: 110, engines: [[0.08, 0], [0.11, 0.1]], gun: [0.63, -0.18], flame: '#7dd3fc' }, // Bumblebee
     { length: 116, engines: [[0.15, 0]], gun: [0.99, 0.13], flame: '#7dd3fc' }, // Beetle
     { length: 130, engines: [[0.05, -0.03], [0.08, -0.02], [0.11, -0.01]], gun: [0.45, -0.18], flame: '#7dd3fc' }, // Termite
+    { length: 104, engines: [[0.16, -0.01], [0.22, 0.09]], gun: [0.99, 0.03], flame: '#7dd3fc' }, // Dragonfly
+    { length: 124, engines: [[0.07, 0.04], [0.17, 0.04]], gun: [0.94, 0.05], flame: '#7dd3fc' }, // Stag Beetle
+    { length: 112, engines: [[0.17, 0.07], [0.17, 0.17]], gun: [0.99, 0.11], flame: '#7dd3fc' }, // Moth
+    { length: 140, engines: [[0.04, -0.03], [0.11, -0.03]], gun: [0.96, -0.02], flame: '#7dd3fc' }, // Queen Ant
+    { length: 126, engines: [[0.23, -0.12], [0.23, 0]], gun: [0.99, -0.06], flame: '#e879f9' }, // Glim Skimmer
   ],
   pirate: [
     { length: 104, engines: [[0.19, 0]], gun: [0.99, 0.05], flame: '#f87171' }, // Scrappy pirate
