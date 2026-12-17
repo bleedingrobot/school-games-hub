@@ -1,5 +1,5 @@
 {
-  "_from": "docs/game-guide/templates/art-config.json and docs/falcon-art/config.json. docs/BRAWL-ART-PLAN.md",
+  "_from": "docs/game-guide/templates/art-config.json and docs/falcon-art/config.json. docs/BRAWL-ART-PLAN.md Trophies (Bolt Brawlers Belt, Golden Gloves in bronze, silver and gold) are in docs/brawl-trophies-art/config.json.",
   "game": "brawl",
   "filename_prefix": "brawl/img",
   "style": "s",
@@ -256,34 +256,6 @@
       "folder": "guide",
       "file": "sue",
       "max": 512
-    },
-    {
-      "name": "trophy-belt",
-      "prompt": "Close-up of a trophy: a championship belt with a big shiny round gold plate in the middle with a lightning bolt on it and bolts around the edge, on a stepped trophy stand with a plain smooth base, no writing, polished metal, a soft glow. The trophy stands on its own. Nothing else in the picture.",
-      "size": [
-        1024,
-        1024
-      ],
-      "kind": "icon",
-      "style": "epic",
-      "folder": "trophies",
-      "file": "bolt-brawlers-belt",
-      "max": 512,
-      "small": 160
-    },
-    {
-      "name": "trophy-golden-gloves",
-      "prompt": "Close-up of a trophy: a pair of big shiny golden boxing gloves hanging together on a round stepped trophy stand with a plain smooth base, no writing, polished gold metal, a soft glow. The trophy stands on its own. Nothing else in the picture.",
-      "size": [
-        1024,
-        1024
-      ],
-      "kind": "icon",
-      "style": "epic",
-      "folder": "trophies",
-      "file": "golden-gloves",
-      "max": 512,
-      "small": 160
     }
   ]
 }

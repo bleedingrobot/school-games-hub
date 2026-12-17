@@ -1,0 +1,101 @@
+{
+  "_from": "docs/falcon-trophies-art/config.json. Bolt Brawlers trophies (docs/BRAWL-ART-PLAN.md): Bolt Brawlers Belt and Golden Gloves, in bronze, silver and gold (--style epic).",
+  "game": "brawl-trophies",
+  "filename_prefix": "brawl-trophies/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/brawl-trophies",
+  "picks": "docs/brawl-trophies-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "bolt-brawlers-belt-bronze",
+      "prompt": "Close-up of a trophy: a wide championship wrestling belt with a big shiny round plate in the middle showing a lightning bolt, small bolts and rivets around its edge, the belt curled around and resting on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "bolt-brawlers-belt-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "bolt-brawlers-belt-silver",
+      "prompt": "Close-up of a trophy: a wide championship wrestling belt with a big shiny round plate in the middle showing a lightning bolt, small bolts and rivets around its edge, the belt curled around and resting on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "bolt-brawlers-belt-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "bolt-brawlers-belt-gold",
+      "prompt": "Close-up of a trophy: a wide championship wrestling belt with a big shiny round plate in the middle showing a lightning bolt, small bolts and rivets around its edge, the belt curled around and resting on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "bolt-brawlers-belt-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-gloves-bronze",
+      "prompt": "Close-up of a trophy: a pair of big puffy boxing gloves hanging together by their laces, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-gloves-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-gloves-silver",
+      "prompt": "Close-up of a trophy: a pair of big puffy boxing gloves hanging together by their laces, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-gloves-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "golden-gloves-gold",
+      "prompt": "Close-up of a trophy: a pair of big puffy boxing gloves hanging together by their laces, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "golden-gloves-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
