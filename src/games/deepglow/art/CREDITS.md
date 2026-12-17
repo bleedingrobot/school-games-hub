@@ -6,3 +6,5 @@ Turbo), from the prompts in `docs/deepglow-art/config.json`, picks in `docs/deep
 quest pictures from `docs/quests-art/config.json`. Made for School Games Hub; no outside artwork.
 
 The stairs (going down into a hole) and the Deep Delver trophy (bronze, silver, gold) were painted the same way on 18 Dec 2026.
+
+The far-off cave backdrops behind each floor (back/play-mossglow, play-crystal, play-ember) were painted the same way on 18 Dec 2026.

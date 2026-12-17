@@ -5,7 +5,8 @@
   "style": "s",
   "styles": {
     "s": "Bright storybook video game art for children, soft painterly shading, glowing magical light in a cave, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. ",
-    "c": "Bright storybook video game art for children, soft painterly shading, clean shapes, rich saturated colours, friendly and inviting, digital painting, a single object alone on plain white, no scenery, no cave walls, no text. "
+    "c": "Bright storybook video game art for children, soft painterly shading, clean shapes, rich saturated colours, friendly and inviting, digital painting, a single object alone on plain white, no scenery, no cave walls, no text. ",
+    "d": "Dark moody painterly background art for a children's game, very dim and soft, out of focus, gentle haze, muted colours, calm and quiet, digital painting, no text. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, gore, blood, existing game characters, copyrighted characters",
   "inbox": "~/dragon-art-inbox/deepglow-art",
@@ -58,36 +59,39 @@
     },
     {
       "name": "back-play-mossglow",
-      "prompt": "A vast dark underground cavern far away in the distance: faint mossy green rock walls, hanging roots and ferns, a few soft glowing mushrooms, blue-green glow-worm lights like faint stars on the cave ceiling, misty green haze. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no floor in the middle, no path, no characters, no text, painted as a distant blurred background.",
+      "prompt": "Looking straight at the far back wall of a vast dark underground cavern far away in the distance: faint mossy green rock walls, hanging roots and ferns, a few soft glowing mushrooms, blue-green glow-worm lights like faint stars on the cave ceiling, misty green haze. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no ground or floor visible anywhere, no path, no river, nothing in the foreground, the middle is mostly empty dark haze, no characters, no text, painted as a distant blurred background.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "back",
-      "file": "play-mossglow"
+      "file": "play-mossglow",
+      "style": "d"
     },
     {
       "name": "back-play-crystal",
-      "prompt": "A vast dark underground ice cavern far away in the distance: faint blue and violet crystal spires, frozen icicles, a dim frozen waterfall, cold mist, a few soft blue crystal glints like faint stars. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no floor in the middle, no path, no characters, no text, painted as a distant blurred background.",
+      "prompt": "Looking straight at the far back wall of a vast dark underground ice cavern far away in the distance: faint blue and violet crystal spires, frozen icicles, a dim frozen waterfall, cold mist, a few soft blue crystal glints like faint stars. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no ground or floor visible anywhere, no path, no river, nothing in the foreground, the middle is mostly empty dark haze, no characters, no text, painted as a distant blurred background.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "back",
-      "file": "play-crystal"
+      "file": "play-crystal",
+      "style": "d"
     },
     {
       "name": "back-play-ember",
-      "prompt": "A vast dark underground volcanic cavern far away in the distance: faint black basalt columns, thin dim rivers of orange lava far below, drifting embers and warm smoky haze, a few soft orange glints. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no floor in the middle, no path, no characters, no text, painted as a distant blurred background.",
+      "prompt": "Looking straight at the far back wall of a vast dark underground volcanic cavern far away in the distance: faint black basalt columns, thin dim rivers of orange lava far below, drifting embers and warm smoky haze, a few soft orange glints. Very dark and soft, mostly deep shadow with only faint far-away shapes and a few gentle points of light, low contrast, no ground or floor visible anywhere, no path, no river, nothing in the foreground, the middle is mostly empty dark haze, no characters, no text, painted as a distant blurred background.",
       "size": [
         1536,
         864
       ],
       "kind": "scene",
       "folder": "back",
-      "file": "play-ember"
+      "file": "play-ember",
+      "style": "d"
     },
     {
       "name": "hero-knight",
