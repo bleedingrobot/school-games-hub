@@ -61,6 +61,19 @@ export const RESULT_LINES = {
   shop: 'Spend your bolts in the Garage.',
 } as const;
 
+/** Champion mode (docs/plans/brawl-champion/PLAN.md): the Ladder's tab, the Results and the Garage's rival paints. */
+export const CHAMPION_WORDS = {
+  tab: 'Champion',
+  ladderTab: 'Ladder',
+  intro: 'Champion mode: every rival is back with a gold trim. They hit harder, think faster and all use a Super.',
+  oneADay: 'One new Champion rematch opens each day. Champion wins pay one and a half times the bolts.',
+  win: 'Champion win!',
+  newPaint: 'You unlocked a rival paint for your robot!',
+  next: 'A new Champion rematch is open!',
+  tomorrow: 'Well done! The next Champion rematch opens tomorrow.',
+  paints: 'Beat a rival’s Champion rematch to unlock its colour. Free to fit.',
+} as const;
+
 /** The three leagues' one-line descriptions (the ladder). */
 export const LEAGUE_LINE: Record<number, string> = {
   1: 'Rookie Yard: a scrapyard at sunset.',
@@ -84,6 +97,7 @@ export function howToPlay(): Array<{ id: string; title: string; text: string }> 
     { id: 'garage', title: 'The Garage', text: `Spend bolts on ${special('uppercut')}, ${special('spin')}, armour plating (power ${ARMOUR_HP.join(', ')}), a power core (damage times ${CORE_DAMAGE.join(', ')}) and a Super charger (the bar fills times ${CHARGER_GAIN.join(', ')}). Each buy asks one quick question first. You can sell parts for half their price.` },
     { id: 'paint', title: 'Paint and tops', text: `Choose from ${PAINTS.length + 1} paint colours and ${TOPS.length} head tops. They are just for looks. Picking one you own is free.` },
     { id: 'gentle', title: 'Gentle mode', text: `The rival thinks slower, blocks less and deals ${pct(GENTLE_DAMAGE)} damage. Winning still opens the next rival. Gold needs normal mode.` },
+    { id: 'champion', title: 'Champion mode', text: 'Beat Mega Bolt to open Champion mode. Every rival comes back tougher, with a gold trim. One opens each day. Champion wins pay more bolts and unlock rival paints.' },
     { id: 'ladder', title: 'The Neon Tower', text: `${RIVALS.length} rivals in 3 leagues, with a champion at the end of each. One new rival opens each day. Rematches are always free and give bolts, up to ${BOLTS_A_DAY} a day. You get ${RUNS_A_DAY} fights a day.` },
   ];
 }
@@ -105,5 +119,9 @@ export function nextStepLines(): string[] {
     ...RIVALS.map((r) => `A new rival opens tomorrow. ${goldHint(r.name)}`),
     ...RIVALS.map((r) => goldHint(r.name)),
     'Gold on every rival! You are the Tower Legend.',
+    ...RIVALS.map((r) => `Champion rematch ${r.n}: ${r.name}`),
+    'A new Champion rematch opens tomorrow. Fight again for more bolts!',
+    ...RIVALS.map((r) => `Champion gold on ${r.name} needs a 2-0 win with half your power left.`),
+    'Champion gold on every rival! You wear the Champion Crown.',
   ];
 }

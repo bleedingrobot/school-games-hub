@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { botFight } from './bot';
-import { addFight, emptyProgress, nextStep, opensTomorrow, rivalOpen, type FightSummary, type Progress } from './collection';
+import { addFight, champOpen, champOpensTomorrow, emptyProgress, nextStep, opensTomorrow, readProgress, rivalOpen, type FightSummary, type Progress } from './collection';
 import { BOLTS_A_DAY, BTN, FIRST_FIGHT_FLOOR, MAX_INPUT_TEXT, METER_MAX, SUPER_MISS_METER, SUPER_SLOTS } from './config';
 import { decodeInputs, encodeInputs, medalFor, newFight, replayFight, resolveSuper, stateKey, stepFight, type FightState } from './engine';
-import { buyPart, FULL_LOADOUT, loadoutFrom, sellPart, START_LOADOUT, type Loadout } from './garage';
+import { buyPart, fitLook, FULL_LOADOUT, loadoutFrom, sellPart, START_LOADOUT, type Loadout } from './garage';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleBrawl, makeAskQuestion, makeRunQuestions, type FinishReply, type StartReply } from './server';
-import { RIVALS } from './rivals';
+import { championOf, RIVALS } from './rivals';
 
 const fight = (rival: string, extra: Partial<FightSummary> = {}): FightSummary => ({
   rival, gentle: false, maths: true, outcome: 'won', medal: 'bronze', hpLeftPct: 40, bolts: 150, hits: 20, bestCombo: 3, supersLanded: 1, flawlessRounds: 0, ...extra,
@@ -43,6 +43,26 @@ describe('Bolt Brawlers rules and server', () => {
         }
       }
     }
+    // Champion rematches: tougher rivals (1.3× damage, faster, more blocking, a Super each), still beaten by the bot in Gentle with
+    // everything bought, Supers right or wrong; the replay is the same fight, and a champion win pays 1.5× bolts.
+    for (const rival of RIVALS) {
+      const c = championOf(rival);
+      expect([c.damage, c.usesSuper, c.cpu.react <= rival.cpu.react, c.cpu.block > rival.cpu.block, c.look.trim]).toEqual([Math.round(rival.damage * 1.3 * 100) / 100, true, true, true, '#f5c518']);
+      for (const right of [true, false]) {
+        const label = `champion ${rival.n} supers ${right ? 'right' : 'wrong'}`;
+        const run = botFight(rival.n, FULL_LOADOUT, { gentle: true, champion: true, superRight: right, seed: rival.n * 11 });
+        expect([run.state.outcome, run.state.champion], label).toEqual(['won', true]);
+        const replay = replayFight(rival.n, FULL_LOADOUT, decodeInputs(encodeInputs(run.masks)) ?? [], run.superRight, { gentle: true, champion: true, seed: rival.n * 11 });
+        expect([replay.valid, stateKey(replay.state)], label).toEqual([true, stateKey(run.state)]);
+        expect(replayFight(rival.n, FULL_LOADOUT, run.masks, run.superRight, { gentle: true, seed: rival.n * 11 }).state.champion, label).toBe(false);
+      }
+    }
+    {
+      const c = botFight(3, FULL_LOADOUT, { gentle: true, champion: true, seed: 5 }).state;
+      const base = c.hitsLanded * 2 + c.roundsWon * 20 + c.supersLanded * 10 + 60;
+      expect(c.boltsGot).toBe(Math.round(base * 1.5));
+    }
+
     // A lost replay of the same inputs against the wrong seed is a different fight; a cut-short one is not valid.
     const one = botFight(1, START_LOADOUT, { seed: 3 });
     expect(medalFor(one.state)).toBe('gold');
@@ -140,6 +160,32 @@ describe('Bolt Brawlers rules and server', () => {
       expect(nextStep({ ...won, bolts: 0 }, D1)).toBe('A new rival opens tomorrow. Gold on Rusty needs a 2-0 win with half your power left.');
       expect(nextStep({ ...won, bolts: 0 }, D2)).toBe('Fight rival 2: Clank');
     }
+    {
+      // Champion mode: shut until Mega Bolt is beaten, then one Champion rematch a day in ladder order (Unlimited / Double Turns as
+      // rivals); its own medals; a first champion win pays in full, unlocks that rival's paint (fitted free) and counts by league.
+      const D1 = '2026-12-01';
+      const D2 = '2026-12-02';
+      const all: Progress['rivals'] = {};
+      for (const r of RIVALS) all[r.id] = { wins: 1, losses: 0, medal: 'bronze', bestHp: 10, firstWinDay: D1 };
+      expect(champOpen({ ...emptyProgress(), rivals: { ...all, '12': { ...all['12'], wins: 0 } } }, 1, D1)).toBe(false);
+      let c: Progress = { ...emptyProgress(), rivals: all };
+      expect([champOpen(c, 1, D1), champOpen(c, 2, D1), champOpensTomorrow(c, D1), nextStep({ ...c, bolts: 0 }, D1)]).toEqual([true, false, false, 'Champion rematch 1: Rusty']);
+      const w = addFight(c, fight('1', { champion: true, medal: 'silver', bolts: 300 }), D1);
+      expect(w.unlocks).toMatchObject({ champion: true, champFirstWin: true, firstWin: false, champTomorrow: true, newPaint: 'rival-1', boltsBanked: 300 });
+      c = w.progress;
+      expect([c.champ['1'], c.rivals['1'].medal, c.champWins, c.champYard, c.paintsRival, c.gear.paints.includes('rival-1')]).toEqual([
+        { wins: 1, medal: 'silver', firstWinDay: D1 }, 'bronze', 1, 1, ['rival-1'], true,
+      ]);
+      expect([champOpen(c, 2, D1), champOpensTomorrow(c, D1), champOpen(c, 2, D2), champOpen(c, 2, D1, true), champOpen(c, 2, D1, false, true)]).toEqual([false, true, true, true, true]);
+      expect(nextStep({ ...c, bolts: 0 }, D1)).toBe('A new Champion rematch opens tomorrow. Fight again for more bolts!');
+      const again2 = addFight({ ...c, boltsBanked: { day: D1, n: BOLTS_A_DAY - 10 } }, fight('1', { champion: true, bolts: 300 }), D1);
+      expect([again2.unlocks.boltsBanked, again2.unlocks.newPaint, again2.progress.champWins, again2.progress.paintsRival]).toEqual([10, null, 2, ['rival-1']]);
+      expect(addFight(c, fight('1', { champion: true, outcome: 'lost', medal: null }), D1).progress.champ['1'].wins).toBe(1);
+      const fitted = fitLook(c, { paint: 'rival-1' });
+      expect('refused' in fitted ? fitted : fitted.gear.paint).toBe('rival-1');
+      expect(fitLook(emptyProgress(), { paint: 'rival-1' })).toEqual({ refused: 'not-owned' });
+      expect(readProgress({ ...emptyProgress(), gear: { ...emptyProgress().gear, paints: ['orange'] }, paintsRival: ['rival-5'] }).gear.paints).toEqual(['orange', 'rival-5']);
+    }
     // Every ladder skill makes Super questions the server can mark (Garage questions come from the same picker).
     for (const skill of LADDER) {
       const focus = { source: 'teacher-class' as const, skills: [skill.id], onlyThese: true, endsAt: null, canChoose: false, own: null };
@@ -216,6 +262,20 @@ describe('Bolt Brawlers rules and server', () => {
     off.services.data.players.ben = { version: 1, progress: { ...emptyProgress(), guideDone: true, bolts: 200 } };
     expect((await off.call('ben', { type: 'shop', ask: 'paint-red' })).body).toMatchObject({ bought: true, progress: { bolts: 120, gear: { paint: 'red' } } });
     expect(((await off.call('ben', { type: 'start', rival: '1' })).body as unknown as StartReply).supers).toEqual([]);
+    // A Champion rematch through the server: refused until Mega Bolt is beaten, kept with the fight, replayed as a champion fight.
+    expect((await off.call('ben', { type: 'start', rival: '1', champion: true })).body.code).toBe('locked');
+    const beaten: Progress['rivals'] = {};
+    for (const r of RIVALS) beaten[r.id] = { wins: 1, losses: 0, medal: 'bronze', bestHp: 10, firstWinDay: '2026-11-01' };
+    off.services.data.players.ben = { version: 2, progress: { ...off.services.data.players.ben.progress, rivals: beaten, gear: { armour: 4, core: 3, charger: 3, uppercut: true, spin: true, paints: ['orange', 'teal'], tops: ['crown'], paint: 'teal', top: 'crown' } } };
+    expect((await off.call('ben', { type: 'load' })).body).toMatchObject({ champion: { open: true, rivals: ['1'], opensTomorrow: false } });
+    expect((await off.call('ben', { type: 'start', rival: '2', champion: true })).body.code).toBe('locked');
+    const cs = (await off.call('ben', { type: 'start', rival: '1', champion: true, gentle: true })).body as unknown as StartReply;
+    expect([cs.champion, cs.loadout]).toEqual([true, FULL_LOADOUT]);
+    const cbot = botFight(1, cs.loadout, { seed: cs.seed, gentle: true, champion: true, maths: false });
+    off.clock.now += 400_000;
+    const cf = (await off.call('ben', { type: 'finish', seed: cs.seed, inputs: encodeInputs(cbot.masks) })).body as unknown as FinishReply;
+    expect([cf.outcome, cf.bolts, cf.unlocks.champFirstWin, cf.unlocks.newPaint, cf.progress.champ['1']?.wins]).toEqual(['won', cbot.state.boltsGot, true, 'rival-1', 1]);
+    expect((await off.call('ben', { type: 'shop', fit: { paint: 'rival-1' } })).body).toMatchObject({ progress: { gear: { paint: 'rival-1' } } });
     }
   });
 });

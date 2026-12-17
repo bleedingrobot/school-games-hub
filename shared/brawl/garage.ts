@@ -13,7 +13,9 @@
  *   priceOf(gear, id) -> bolts | null, sellValue(gear, id) -> bolts | null
  *   Garage ({ bolts, gear }), GarageRefusal, buyPart(g, id), sellPart(g, id), fitLook(g, { paint?, top? })
  *   specialsOwned(gear) -> 1..3 (the Spark Ball counts)
+ *   RIVAL_PAINTS, rivalPaintId(n), paintColour(id)   Champion mode: a rival's colour, unlocked (free) by its first Champion win
  */
+import { RIVALS } from './rivals';
 
 /** What a fight starts with (fixed for the fight). */
 export interface Loadout {
@@ -61,6 +63,19 @@ export const PAINTS: ReadonlyArray<{ id: string; name: string; colour: string }>
   { id: 'chrome', name: 'Chrome', colour: '#c9d1d9' },
 ];
 export const ORANGE = { id: DEFAULT_PAINT, name: 'Orange', colour: '#ff8a1f' } as const;
+/** Rival paints ('rival-1'..'rival-12'): each rival's own colour, unlocked by beating its Champion rematch. Never bought or sold. */
+const RIVAL_PAINT_NAMES = [
+  'Rusty Red', 'Clank Grey', 'Sprocket Green', 'Boiler Red', 'Zappa Yellow', 'Widget Teal', 'Mag-Lev Steel', 'Volt Purple', 'Hydra Green',
+  'Toaster Orange', 'Chrome Silver', 'Mega Bolt Navy',
+];
+export const rivalPaintId = (n: number): string => `rival-${n}`;
+export const RIVAL_PAINTS: ReadonlyArray<{ id: string; name: string; colour: string; rival: number }> = RIVALS.map((r, i) => ({
+  id: rivalPaintId(r.n), name: RIVAL_PAINT_NAMES[i] ?? r.name, colour: r.look.colour, rival: r.n,
+}));
+/** Any paint's colour (orange for an unknown id). */
+export const paintColour = (id: string): string =>
+  (id === DEFAULT_PAINT ? ORANGE : PAINTS.find((p) => p.id === id) ?? RIVAL_PAINTS.find((p) => p.id === id) ?? ORANGE).colour;
+
 /** The 6 head tops (120 bolts each). */
 export const TOPS: ReadonlyArray<{ id: string; name: string }> = [
   { id: 'antenna', name: 'Antenna' },
@@ -219,7 +234,7 @@ export function sellPart<G extends Garage>(h: G, id: string): G | GarageRefusal 
 export function fitLook<G extends Garage>(h: G, look: { paint?: string; top?: string | null }): G | GarageRefusal {
   const g = copyGear(h.gear);
   if (look.paint !== undefined) {
-    if (look.paint !== DEFAULT_PAINT && !PAINTS.some((p) => p.id === look.paint)) return { refused: 'unknown' };
+    if (look.paint !== DEFAULT_PAINT && !PAINTS.some((p) => p.id === look.paint) && !RIVAL_PAINTS.some((p) => p.id === look.paint)) return { refused: 'unknown' };
     if (!g.paints.includes(look.paint)) return { refused: 'not-owned' };
     g.paint = look.paint;
   }

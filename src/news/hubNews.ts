@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'brawl-champion-2026-12-18',
+    date: '2026-12-18',
+    emoji: '👑',
+    title: 'Bolt Brawlers: Champion mode',
+    text: 'Beat Mega Bolt, then fight gold-trimmed Champion rivals for new paints and a crown!',
+    game: 'brawl',
+  },
+  {
     id: 'tinytown-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🏘️',

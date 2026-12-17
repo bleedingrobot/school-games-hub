@@ -6,9 +6,11 @@
  *
  * Actions (`body.type`; `body.action` works too):
  *   load    -> LoadReply     progress (without the kept Garage question), the class's switches, the NZ day, what opens tomorrow
- *   start   {rival, gentle} -> StartReply   (rival "1".."12" or 1..12) a fresh seed, the loadout from the saved gear (kept with the
+ *   start   {rival, gentle, champion?} -> StartReply   (rival "1".."12" or 1..12) a fresh seed, the loadout from the saved gear (kept with the
  *           fight), and SUPER_SLOTS questions from the pupil's own focus (way A), one per Super ask in order. The questions are
  *           kept with the fight; the browser gets only what to show. `gentle` is also forced by a class "gentle for all".
+ *           `champion: true` is a Champion rematch (docs/plans/brawl-champion/PLAN.md): only once Mega Bolt is beaten, one new
+ *           one a day (champOpen). It is kept in the run's loadout JSON (`loadout.champion`), so the database needs no change.
  *   answer  {seed, slot, value, ms} -> AnswerReply   marks a Super slot once and records it (slot = the Super ask's index)
  *   finish  {seed, inputs} -> FinishReply   replays the inputs with the kept Super marks (an unanswered slot counts wrong; maths
  *           off: every Super right), no faster than real time allows, saves the fight with the new progress (bolts capped for
@@ -34,7 +36,8 @@ import { nzDate } from '../kit/dayArc';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { turnsToday } from '../unlimited';
 import {
-  addFight, boltsLeftToday, buyItem, emptyProgress, fitItem, nextStep, opensTomorrow, publicProgress, readProgress, rivalOpen, sellItem, type Progress, type Unlocks,
+  addFight, boltsLeftToday, buyItem, champOpen, champOpensTomorrow, championOpen, emptyProgress, fitItem, nextStep, opensTomorrow, publicProgress, readProgress,
+  rivalOpen, RIVAL_IDS, sellItem, type Progress, type Unlocks,
 } from './collection';
 import { POINT_RUNS_A_DAY, POINTS, RUNS_A_DAY, STEPS_PER_SECOND } from './config';
 import { decodeInputs, fightSeed, medalFor, replayFight, type Medal } from './engine';
@@ -80,8 +83,8 @@ export interface KeptRun {
   gentle: boolean;
   maths: boolean;
   firstFight: boolean;
-  /** The loadout from the saved gear when the fight started (fixed for the fight). */
-  loadout: Loadout;
+  /** The loadout from the saved gear when the fight started (fixed for the fight); `champion` marks a Champion rematch. */
+  loadout: Loadout & { champion?: boolean };
   /** SUPER_SLOTS questions, one per Super ask in order (empty with maths off). */
   questions: Question[];
   /** Each Super answer marked so far, by slot. */
@@ -158,6 +161,8 @@ export interface LoadReply {
   today: string;
   opensTomorrow: boolean;
   nextStep: string;
+  /** Champion mode: open (Mega Bolt beaten), which Champion rematches are open now (rival ids), and whether one opens tomorrow. */
+  champion: { open: boolean; rivals: string[]; opensTomorrow: boolean };
   /** Fights left today that still earn hub points, goes left today (null: Unlimited today) and bolts rematches can still bank today. */
   pointRunsLeft: number;
   goesLeft: number | null;
@@ -167,6 +172,8 @@ export interface LoadReply {
 export interface StartReply {
   seed: string;
   rival: string;
+  /** A Champion rematch. */
+  champion: boolean;
   gentle: boolean;
   maths: boolean;
   loadout: Loadout;
@@ -278,6 +285,10 @@ export async function handleBrawl(services: BrawlServices, player: string, body:
       opensTomorrow: opensTomorrow(saved.progress, day, unlimited, double), nextStep: nextStep(saved.progress, day, unlimited, double),
       pointRunsLeft: Math.max(0, POINT_RUNS_A_DAY - runs.finished), boltsLeftToday: boltsLeftToday(saved.progress, day),
       goesLeft: unlimited ? null : Math.max(0, turnsToday(RUNS_A_DAY, double) - runs.started),
+      champion: {
+        open: championOpen(saved.progress), rivals: RIVAL_IDS.filter((_id, i) => champOpen(saved.progress, i + 1, day, unlimited, double)),
+        opensTomorrow: champOpensTomorrow(saved.progress, day, unlimited, double),
+      },
     };
     return ok(reply);
   }
@@ -305,9 +316,14 @@ export async function handleBrawl(services: BrawlServices, player: string, body:
     const def = rivalFrom(body.rival);
     if (!def) return bad();
     const gentle = body.gentle === true || settings.gentle === true;
+    const champion = body.champion === true;
     const saved = await loadSaved(services, player);
     if (saved === 'busy') return busy();
-    if (!rivalOpen(saved.progress, def.n, today(), unlimited, double)) {
+    if (champion && !champOpen(saved.progress, def.n, today(), unlimited, double)) {
+      const why = championOpen(saved.progress) ? 'That Champion rematch isn’t open yet. One opens each day.' : 'Beat Mega Bolt to open Champion mode.';
+      return { status: 409, body: { error: why, code: 'locked' } };
+    }
+    if (!champion && !rivalOpen(saved.progress, def.n, today(), unlimited, double)) {
       return { status: 409, body: { error: 'That rival isn’t open yet. One new rival opens each day.', code: 'locked' } };
     }
     if (!unlimited) {
@@ -326,10 +342,12 @@ export async function handleBrawl(services: BrawlServices, player: string, body:
     }
     const loadout = loadoutFrom(saved.progress.gear);
     const firstFight = saved.progress.fights === 0 && !saved.progress.guideDone;
-    const kept = await services.start(player, seed, { rival: def.id, gentle, maths: settings.maths, firstFight, loadout, questions });
+    const kept = await services.start(player, seed, {
+      rival: def.id, gentle, maths: settings.maths, firstFight, loadout: champion ? { ...loadout, champion: true } : loadout, questions,
+    });
     if (kept === 'busy') return busy();
     if (!kept) return again();
-    const reply: StartReply = { seed, rival: def.id, gentle, maths: settings.maths, loadout, supers: questions.map((q, slot) => publicQuestion(q, slot)), firstFight };
+    const reply: StartReply = { seed, rival: def.id, champion, gentle, maths: settings.maths, loadout, supers: questions.map((q, slot) => publicQuestion(q, slot)), firstFight };
     return ok(reply);
   }
 
@@ -368,8 +386,10 @@ export async function handleBrawl(services: BrawlServices, player: string, body:
     if (!run.open) return { status: 409, body: { error: 'That fight is already saved.', code: 'ended' } };
     const def = rivalById(run.rival);
     if (!def) return bad();
-    const replay = replayFight(def.n, run.loadout, masks, superRightFrom(run.marks, run.maths), {
-      gentle: run.gentle, maths: run.maths, firstFight: run.firstFight, seed: fightSeed(seed),
+    const { champion: champValue, ...loadout } = run.loadout ?? ({} as KeptRun['loadout']);
+    const champion = champValue === true;
+    const replay = replayFight(def.n, loadout, masks, superRightFrom(run.marks, run.maths), {
+      gentle: run.gentle, champion, maths: run.maths, firstFight: run.firstFight, seed: fightSeed(seed),
     });
     if (!replay.valid) return { status: 422, body: { error: 'That fight couldn’t be checked.', code: 'not-done' } };
     const s = replay.state;
@@ -383,7 +403,7 @@ export async function handleBrawl(services: BrawlServices, player: string, body:
     const medal = medalFor(s);
     const summary = {
       rival: def.id, gentle: run.gentle, maths: run.maths, outcome, medal, hpLeftPct: s.hpLeftPct, bolts: s.boltsGot, hits: s.hitsLanded,
-      bestCombo: s.bestCombo, supersLanded: s.supersLanded, flawlessRounds: s.flawlessRounds,
+      bestCombo: s.bestCombo, supersLanded: s.supersLanded, flawlessRounds: s.flawlessRounds, champion,
     } as const;
     // Finishing any fight ends the guided first fight. If the save moved on meanwhile (the Garage or the guide in another tab
     // saved first), load it again and redo the sum, so a finished fight is never lost to a version clash.
@@ -404,7 +424,7 @@ export async function handleBrawl(services: BrawlServices, player: string, body:
     }
     const finishedToday = runs === 'busy' ? POINT_RUNS_A_DAY : runs.finished;
     if (outcome === 'won' && finishedToday < POINT_RUNS_A_DAY) {
-      const points = POINTS.finish + (added.unlocks.firstWin ? POINTS.firstWin : 0) + (added.unlocks.newGold ? POINTS.newGold : 0);
+      const points = POINTS.finish + (added.unlocks.firstWin || added.unlocks.champFirstWin ? POINTS.firstWin : 0) + (added.unlocks.newGold ? POINTS.newGold : 0);
       await services.awardPoints(player, points, `brawl:${seed}`);
     }
     await services.progressChanged(player);

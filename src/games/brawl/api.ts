@@ -14,7 +14,7 @@ export type PublicProgress = Omit<Progress, 'ask'>;
 export interface BrawlBackend {
   load(): Promise<LoadReply>;
   /** A fresh fight against a rival ("1" to "12"): its seed, loadout and the Super questions. `gentle` is the pupil's choice. */
-  start(rival: string, gentle: boolean): Promise<StartReply>;
+  start(rival: string, gentle: boolean, champion?: boolean): Promise<StartReply>;
   /** Marks a Super answer once (slot = the Super's order); asking again gives the first mark. */
   answer(seed: string, slot: number, value: number, ms: number): Promise<AnswerReply>;
   /** `inputs` is encodeInputs() of every step's mask. Null: the server couldn't check the fight (it isn't saved). */

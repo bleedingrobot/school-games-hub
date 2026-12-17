@@ -136,6 +136,17 @@
 .bb-rivalbtn[data-next] { border-color: var(--bb-gold); animation: bb-glow 1.4s ease-in-out infinite; }
 .bb-rivalbtn:not(:disabled):hover { transform: translateY(-2px); }
 .bb-rivalbtn .kit-key { top: -8px; right: -4px; left: auto; }
+/* Champion mode (docs/plans/brawl-champion/PLAN.md): a tab once Mega Bolt is beaten, and gold-trimmed rival cards. */
+.bb-tabs { display: flex; gap: 8px; justify-content: center; margin: 8px 0 4px; }
+.bb-tab { min-height: 44px; padding: 6px 18px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.4); background: rgba(20, 8, 50, 0.82); color: #fff; font: inherit; font-weight: 900; cursor: pointer; }
+.bb-tab[aria-pressed='true'] { border-color: var(--bb-gold); background: rgba(80, 50, 0, 0.85); color: var(--bb-gold); }
+.bb-tab:focus-visible { outline: 3px solid var(--bb-gold); outline-offset: 3px; }
+.bb-champintro { max-width: 720px; margin: 4px auto 8px; padding: 6px 12px; border-radius: 12px; text-align: center; background: rgba(60, 36, 0, 0.82); color: #ffe9a8; }
+.bb-rivalbtn[data-crown] { border-color: var(--bb-gold); box-shadow: 0 0 0 2px rgba(255, 210, 58, 0.7), 0 0 16px rgba(255, 210, 58, 0.35); background-image: linear-gradient(160deg, rgba(255, 210, 58, 0.22), transparent 60%); }
+.bb-rivalbtn[data-crown] .bb-rivalbtn__pic > img { filter: sepia(0.45) saturate(1.5) hue-rotate(-8deg) drop-shadow(0 0 6px rgba(255, 210, 58, 0.8)); }
+.bb-rivalbtn[data-crown][data-state='locked'] .bb-rivalbtn__pic > img, .bb-rivalbtn[data-crown][data-state='tomorrow'] .bb-rivalbtn__pic > img { filter: sepia(0.45) saturate(0.6); }
+.bb-rivalbtn__crown { position: absolute; top: -6px; left: -4px; font-size: 22px; filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.6)); }
+.bb-rivalbtn__champ { color: var(--bb-gold); font-weight: 900; }
 .bb-medal { position: absolute; right: -6px; top: -4px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.6); }
 .bb-medal--gold { background: radial-gradient(circle at 35% 35%, #fff6b0, #ffc23a 55%, #b37a00); }
 .bb-medal--silver { background: radial-gradient(circle at 35% 35%, #ffffff, #c6d0e0 55%, #7a8699); }

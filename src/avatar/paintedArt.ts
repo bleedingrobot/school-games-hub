@@ -133,6 +133,8 @@ export const TROPHY_ART: Record<string, string> = {
   // Bolt Brawlers (docs/brawl-trophies-art/config.json).
   'bolt-brawlers-belt': 'bolt-brawlers-belt',
   'golden-gloves': 'golden-gloves',
+  // Bolt Brawlers Champion mode (docs/brawl-champion-trophies-art/config.json; none shows until the file exists).
+  'champion-crown': 'champion-crown',
   // Harvest Hollow (docs/hollow-trophies-art/config.json).
   'hollow-farm': 'harvest-hollow',
   // Christmas Spirit (docs/xmas-art/config.json).

@@ -1,9 +1,11 @@
 # Bolt Brawlers: Champion mode (after rival 12)
 
 *James, 18 Dec 2026 NZ: "Sort the small extras" (the Prompts board's "after rival 12" part). Built straight to live on the
-recommended set, no vote page. Migration `20261218061202_brawl_champion.sql`.*
+recommended set, no vote page. Migration `20261218062108_brawl_champion.sql`.*
 
-**Status:** being built.
+**Status:** built (rules, server, screens, migration, voice lines, What's new). The Champion Crown's painting is still to be made
+from docs/brawl-champion-trophies-art/config.json (it shows the drawn stand-in until then). A Champion rematch is kept in the
+fight's `brawl_runs.loadout` JSON (`"champion": true`), so the start and finish functions are unchanged.
 
 ## What pupils get
 

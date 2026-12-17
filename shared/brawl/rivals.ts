@@ -5,7 +5,11 @@
  *
  * Rivals 1 to 3 are for 8-year-olds: slow to react, barely block, soft hits.
  *
- * Exports (keep stable): CpuStyle, RivalLook, RivalDef, RIVALS, LEAGUES, rivalByN(n), rivalById(id).
+ * Champion mode (docs/plans/brawl-champion/PLAN.md): once Mega Bolt is beaten each rival has a Champion rematch, the same robot
+ * with a gold trim that hits 1.3× harder, thinks faster, blocks more and always has a Super (`championOf`).
+ *
+ * Exports (keep stable): CpuStyle, RivalLook, RivalDef, RIVALS, LEAGUES, rivalByN(n), rivalById(id), CHAMPION, championOf(def),
+ * fightRival(n, champion).
  */
 
 /** How the computer player fights (all chances are per decision, 0 to 1). */
@@ -152,3 +156,25 @@ export const RIVALS: readonly RivalDef[] = [
 
 export const rivalByN = (n: number): RivalDef | undefined => RIVALS.find((r) => r.n === n);
 export const rivalById = (id: string): RivalDef | undefined => RIVALS.find((r) => r.id === id);
+
+/** Champion rematch tuning: × damage, × react steps (rounded, at least `minReact`), + block chance (at most `maxBlock`), gold trim. */
+export const CHAMPION = { damage: 1.3, react: 0.75, minReact: 4, block: 0.15, maxBlock: 0.8, trim: '#f5c518' } as const;
+
+/** A rival's Champion rematch: 1.3× damage, faster reactions, more blocking, and a Super (no question for the rival). */
+export function championOf(def: RivalDef): RivalDef {
+  const react = Math.max(CHAMPION.minReact, Math.round(def.cpu.react * CHAMPION.react));
+  const block = Math.min(CHAMPION.maxBlock, Math.round((def.cpu.block + CHAMPION.block) * 100) / 100);
+  return {
+    ...def,
+    damage: Math.round(def.damage * CHAMPION.damage * 100) / 100,
+    usesSuper: true,
+    superPerFight: Math.max(1, def.superPerFight),
+    cpu: { ...def.cpu, react, block },
+    look: { ...def.look, trim: CHAMPION.trim },
+  };
+}
+
+const CHAMPIONS: readonly RivalDef[] = RIVALS.map(championOf);
+
+/** The rival a fight is against: the normal one, or its Champion rematch. */
+export const fightRival = (n: number, champion = false): RivalDef | undefined => (champion ? CHAMPIONS : RIVALS).find((r) => r.n === n);

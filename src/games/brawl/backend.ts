@@ -23,7 +23,7 @@ export interface Look {
 export interface BrawlBackend {
   load(): Promise<LoadReply>;
   /** A fresh fight against a rival ("1" to "12"). `gentle` is forced on by a class "gentle for all". */
-  start(rival: string, gentle: boolean): Promise<StartReply>;
+  start(rival: string, gentle: boolean, champion?: boolean): Promise<StartReply>;
   /** Marks a Super answer once (slot = the Super ask's index); asking again gives the first mark. */
   answer(seed: string, slot: number, value: number, ms: number): Promise<AnswerReply>;
   /** `inputs` is encodeInputs() of every step's input. Null: the server couldn't check the fight (it isn't saved). */
@@ -60,7 +60,7 @@ export function fromServer(send: Send): BrawlBackend {
   const progress = (r: Record<string, unknown>) => r.progress as PublicProgress;
   return {
     load: async () => (await ask({ type: 'load' })) as unknown as LoadReply,
-    start: async (rival, gentle) => (await ask({ type: 'start', rival, gentle })) as unknown as StartReply,
+    start: async (rival, gentle, champion) => (await ask({ type: 'start', rival, gentle, ...(champion ? { champion: true } : {}) })) as unknown as StartReply,
     answer: async (seed, slot, value, ms) => (await ask({ type: 'answer', seed, slot, value, ms })) as unknown as AnswerReply,
     finish: async (seed, inputs) => {
       try {
@@ -85,7 +85,7 @@ export const liveBrawl: BrawlBackend = fromServer((body) =>
 );
 
 export const loadBrawl = (): Promise<LoadReply> => liveBrawl.load();
-export const startFight = (rival: string, gentle: boolean): Promise<StartReply> => liveBrawl.start(rival, gentle);
+export const startFight = (rival: string, gentle: boolean, champion = false): Promise<StartReply> => liveBrawl.start(rival, gentle, champion);
 export const answerSuper = (seed: string, slot: number, value: number, ms: number): Promise<AnswerReply> => liveBrawl.answer(seed, slot, value, ms);
 export const finishFight = (seed: string, inputs: string): Promise<FinishReply | null> => liveBrawl.finish(seed, inputs);
 export const shopAsk = (item: string): Promise<ShopReply> => liveBrawl.shopAsk(item);
