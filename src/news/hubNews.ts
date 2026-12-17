@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'boostball-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🚀',
+    title: 'New game: Boost Ball',
+    text: 'Drive a rocket car and score goals! Right answers fill up your boost.',
+    game: 'boostball',
+  },
+  {
     id: 'reel-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🎣',
