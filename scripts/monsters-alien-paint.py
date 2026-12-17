@@ -86,7 +86,7 @@ FAMILIES = {
     'fungeye': ('spore', ['a small mushroom with one big round eye in its cap', 'a mushroom with many small eyes on little stalks around its cap', 'a big glowing mushroom with one huge friendly eye and glowing spots']),
     'mossmop': ('spore', ['a small walking mop of green moss with hair over its eyes and tiny feet', 'a mop-like creature with long moss strands waving like tentacles', 'a big shaggy hulking moss monster with glowing eyes peeking out of its moss']),
     'eyebob': ('void', ['a small floating eyeball, one big round indigo eye with little wings of dark mist', 'a floating eyeball with eyelids and two small eyeballs orbiting beside it', 'a giant floating eye with long lashes and a swirling galaxy pupil']),
-    'chompuff': ('void', ['a small fluffy dark cloud with a big toothy grin and two eyes', 'a bigger storm cloud with rows of friendly sharp teeth and sparkling rain', 'a huge thundercloud with a giant toothy grin, lightning flickering inside it']),
+    'chompuff': ('void', ['a small fluffy dark cloud with a big toothy grin and two eyes', 'one single bigger storm cloud creature with a face in the cloud, rows of friendly sharp teeth and sparkling rain, nothing else under it', 'one single huge thundercloud creature with a giant toothy grin in the cloud, lightning flickering inside it, nothing under it']),
     'shadoodle': ('void', ['a small scribble creature drawn like a doodle in dark ink with glowing eyes', 'a smoky shadow doodle with a wavy body and long scribbly arms', 'a shadow lord with a swirling cape of darkness full of tiny stars']),
 }
 RARE = {
@@ -139,7 +139,7 @@ PEOPLE = [
     ('Nurse Mella', 'friendly alien nurse woman', 'warm orange skin, a white and green nurse uniform with a heart badge, a mushroom-print nurse cap'),
     ('Nurse Zappa', 'friendly alien nurse man', 'hot pink skin, a white and magenta nurse uniform with a heart badge, a nurse cap with a little zigzag'),
     ('Nurse Umbra', 'friendly alien nurse woman', 'deep indigo skin with tiny star freckles, a white and dark blue nurse uniform with a glowing heart badge, a little white cap'),
-    ('Jelly fan Bop', 'bouncy grown-up alien trainer man', 'bright lime green skin, a green and pink bouncy-castle-print jacket, jelly cube hat, trainers'),
+    ('Jelly fan Bop', 'bouncy grown-up alien trainer man', 'warm orange skin, two eyes, a round bald head with one short curly antenna, a green and pink bouncy-castle-print jacket, a wobbly pink jelly cube hat, trainers'),
     ('Swamp ranger Quix', 'sturdy grown-up alien ranger woman', 'teal skin, a green ranger coat, rubber waders, a wide-brimmed hat with a feather'),
     ('Gem hunter Lix', 'adventurous grown-up alien explorer man', 'pale blue skin, a brown explorer vest covered in pockets, a pickaxe on his back, a headlamp, sturdy boots'),
     ('Echo singer Vee', 'grown-up alien singer woman', 'light cyan skin, long glittering silver hair, a shimmering glass-blue gown, a little crystal microphone'),
@@ -152,7 +152,7 @@ PEOPLE = [
     ('Jelly queen Wob', 'grand grown-up alien queen woman', 'bright pink jelly-like skin, a wobbly jelly crown, a glossy lime and pink gown, a jelly sceptre'),
     ('Mirror twin Lu', 'mysterious grown-up alien person', 'pale silver-blue skin, a shimmering mirror-patterned coat, a mirror mask pushed up on the forehead, glittering boots'),
     ('Moon watcher Sol', 'ancient wise alien elder', 'pale blue skin, a very long silver beard, a dark robe with two moons embroidered, a telescope in one hand'),
-    ('Dome guide Splorp', 'friendly alien dome guide', 'lime green skin, a bright teal tunic with a goo droplet badge, a clipboard, a happy grin'),
+    ('Dome guide Splorp', 'friendly alien dome guide', 'soft pink skin, two eyes, long floppy ears, a round bald head with no helmet, a bright teal tunic with a goo droplet badge, a clipboard, a happy grin'),
     ('Dome guide Glint', 'friendly alien dome guide', 'light cyan skin, a pale blue tunic with a crystal badge, hair of crystal spikes'),
     ('Dome guide Heft', 'friendly alien dome guide', 'soft lilac skin, a lilac tunic with a ringed-planet badge, floating hair'),
     ('Dome guide Puff', 'friendly alien dome guide', 'warm orange skin, a green tunic with a mushroom badge, a puffy hat'),
