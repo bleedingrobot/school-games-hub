@@ -1,0 +1,325 @@
+/* Reel Bay. Every class starts with .rb- and nothing here styles a bare element or a shared class. */
+
+/* The full-window layer (docs/game-guide/3-files-and-clashes.md "Full window"). */
+.rb-window {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #0a5a86;
+}
+.rb-root {
+  --rb-coral: #ff6a4a;
+  --rb-gold: #ffd23a;
+  --rb-sky: #8fe6ff;
+  --rb-ink: #ffffff;
+  --rb-soft: #d6f1fb;
+  --rb-panel: rgba(6, 52, 86, 0.86);
+  --rb-wood: #9a6a3c;
+  --rb-pad: 14px;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100%;
+  color: var(--rb-ink);
+  font-family: var(--h-body, 'Segoe UI', Tahoma, system-ui, sans-serif);
+  line-height: 1.4;
+  isolation: isolate;
+}
+.rb-root *, .rb-root *::before, .rb-root *::after { box-sizing: border-box; }
+.rb-root[data-screen='fish'], .rb-root[data-screen='dock'] { height: 100dvh; min-height: 0; overflow: hidden; }
+.rb-root--text { padding: 24px var(--rb-pad); }
+
+.rb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+.rb-dim { color: var(--rb-soft); }
+.rb-h { margin: 0; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.1; }
+.rb-h:focus, .rb-logo:focus, .rb-card__name:focus { outline: none; }
+.rb-h:focus-visible, .rb-logo:focus-visible, .rb-card__name:focus-visible { outline: 3px solid var(--rb-gold); outline-offset: 4px; border-radius: 6px; }
+.rb-h3 { margin: 14px 0 6px; font-size: 1.15rem; color: #fff; display: flex; align-items: center; gap: 8px; }
+.rb-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.rb-row--end { justify-content: flex-end; margin-top: 12px; }
+.rb-error { color: #fff; background: #9a1f2e; border: 2px solid #ff9aa8; border-radius: 12px; padding: 8px 12px; font-weight: 700; margin: 8px 0; position: relative; z-index: 3; }
+.rb-loading { display: flex; align-items: center; gap: 12px; font-size: 1.2rem; }
+.rb-loading__float { display: inline-block; font-size: 1.8rem; animation: rb-bob 1.6s ease-in-out infinite; }
+
+/* Buttons */
+.rb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 8px 16px;
+  border: 2px solid #ffffff; border-radius: 14px;
+  background: linear-gradient(#1fa5cf, #0f78a8); color: #fff;
+  font: inherit; font-weight: 800; text-decoration: none; cursor: pointer;
+  box-shadow: 0 3px 0 #08496b, 0 6px 14px rgba(0, 30, 50, 0.35);
+  transition: transform 0.08s, box-shadow 0.15s;
+}
+.rb-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.rb-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #08496b; }
+.rb-btn:disabled { opacity: 0.55; cursor: default; }
+.rb-btn:focus-visible, .rb-sign:focus-visible, .rb-time:focus-visible, .rb-reelbtn:focus-visible, .rb-say:focus-visible { outline: 3px solid var(--rb-gold); outline-offset: 3px; }
+.rb-btn--ghost { background: rgba(6, 44, 74, 0.72); border-color: rgba(255, 255, 255, 0.6); box-shadow: none; }
+.rb-btn--play, .rb-btn--buy { background: linear-gradient(#ff8a5a, #e0482a); border-color: #fff0e0; box-shadow: 0 3px 0 #8a2412, 0 6px 14px rgba(120, 30, 10, 0.4); }
+.rb-btn--small { padding: 4px 12px; font-size: 0.95rem; min-height: 44px; }
+.rb-btn--big { font-size: 1.15rem; padding: 10px 22px; }
+.rb-hubbtns { display: inline-flex; gap: 8px; }
+.rb-show-phone { display: none; font-size: 1.3rem; }
+.rb-top__hub { display: flex; gap: 8px; align-items: center; }
+.rb-sign .kit-key { top: -9px; left: -9px; right: auto; }
+
+.rb-ico { display: inline-block; width: 1em; height: 1em; margin-right: 4px; vertical-align: -0.12em; }
+.rb-ico--coin { background: radial-gradient(circle at 35% 35%, #fff6b0, #ffc23a 55%, #b37a00); border-radius: 50%; border: 1.5px solid #fff; }
+
+.rb-say { margin-left: auto; min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 1.1rem; cursor: pointer; color: #fff; }
+
+/* -------------------------------------------------------------------------------------------------- top bar -- */
+.rb-top { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; padding: var(--rb-pad); }
+.rb-top__title { min-width: 0; }
+.rb-top__buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.rb-logo {
+  margin: 0; font-family: var(--h-display, 'Trebuchet MS', Verdana, sans-serif); font-weight: 900;
+  font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1; letter-spacing: 0.03em; color: #fff;
+  text-shadow: 0 3px 0 #08496b, 0 0 18px rgba(0, 30, 60, 0.5);
+}
+.rb-logo span { color: var(--rb-coral); text-shadow: 0 3px 0 #08496b, 0 0 18px rgba(0, 30, 60, 0.5); }
+.rb-next {
+  display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 4px 14px 4px 6px; border-radius: 999px;
+  background: rgba(6, 44, 74, 0.84); border: 2px solid rgba(255, 210, 58, 0.85); font-weight: 700; max-width: 100%;
+}
+.rb-wallet { display: inline-flex; gap: 12px; padding: 8px 12px; min-height: 44px; align-items: center; border-radius: 12px; background: rgba(6, 44, 74, 0.84); border: 1px solid rgba(255, 255, 255, 0.35); font-weight: 800; font-variant-numeric: tabular-nums; }
+.rb-wallet--big { font-size: 1.4rem; border-color: var(--rb-gold); }
+
+/* The text screens: painted-water backdrops behind the shed, the log and How to play. */
+.rb-shed, .rb-log, .rb-howto, .rb-stand { position: relative; min-height: 100dvh; padding: 0 0 20px; display: flex; flex-direction: column; gap: 10px; }
+.rb-shed::before, .rb-log::before, .rb-howto::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse at 15% 90%, rgba(255, 255, 255, 0.18), transparent 40%),
+    radial-gradient(ellipse at 85% 10%, rgba(255, 255, 255, 0.16), transparent 35%),
+    linear-gradient(#35c0dc, #0d6a9a);
+}
+.rb-shed::before { background: radial-gradient(ellipse at 80% 10%, rgba(255, 220, 150, 0.22), transparent 40%), linear-gradient(#8a5a30, #4a2e18); }
+.rb-shed > *:not(.rb-top) { margin-left: var(--rb-pad); margin-right: var(--rb-pad); position: relative; z-index: 1; }
+
+/* ---------------------------------------------------------------------------------------------------- dock -- */
+.rb-dock { position: absolute; inset: 0; overflow: hidden; }
+.rb-dock__scene { position: absolute; inset: 0; z-index: 0; }
+.rb-dock__canvas { display: block; width: 100%; height: 100%; }
+.rb-signs { position: absolute; inset: 0; z-index: 2; list-style: none; margin: 0; padding: 0; pointer-events: none; }
+.rb-signwrap { position: absolute; left: var(--lx); top: var(--ly); transform: translate(-50%, -100%); pointer-events: none; }
+@media (max-aspect-ratio: 21/20) { .rb-signwrap { left: var(--px); top: var(--py); } }
+.rb-sign {
+  position: relative; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  min-width: 120px; max-width: 190px; min-height: 52px; padding: 6px 12px 7px; margin: 0;
+  border: 3px solid #5a3a1c; border-radius: 12px; font: inherit; color: #3a2210; cursor: pointer; text-align: center;
+  background: linear-gradient(#f2cf94, #d9a45e); box-shadow: 0 4px 0 #5a3a1c, 0 8px 16px rgba(0, 30, 50, 0.4);
+  transition: transform 0.12s;
+}
+.rb-sign::after { content: ''; position: absolute; left: 50%; bottom: -16px; width: 10px; height: 14px; background: #5a3a1c; transform: translateX(-50%); border-radius: 0 0 3px 3px; }
+.rb-sign:hover:not(:disabled) { transform: translateY(-2px); }
+.rb-sign__name { font-weight: 900; font-size: 1.05rem; line-height: 1.1; }
+.rb-sign__line { font-size: 0.78rem; font-weight: 700; color: #6a4420; line-height: 1.15; }
+.rb-sign[data-state='chosen'] { border-color: #fff; background: linear-gradient(#fff2b0, #ffd23a); box-shadow: 0 4px 0 #b8860b, 0 0 0 4px rgba(255, 255, 255, 0.7), 0 0 26px rgba(255, 230, 120, 0.9); transform: scale(1.06); animation: rb-glow 1.6s ease-in-out infinite; }
+.rb-sign[data-state='locked'] { background: linear-gradient(#b8aa98, #8a7a68); border-color: #4a3e32; color: #2a2118; cursor: default; }
+.rb-sign[data-state='locked'] .rb-sign__line { color: #2a2118; }
+.rb-sign[data-state='later'] { background: linear-gradient(#e3d6bd, #c4b08c); border-color: #6a5a40; cursor: default; }
+.rb-sign:disabled:not([data-state='locked']):not([data-state='later']) { opacity: 0.6; cursor: default; }
+
+.rb-dockbar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px;
+  padding: 10px var(--rb-pad) calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, rgba(4, 38, 66, 0.82) 38%);
+}
+.rb-times { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.rb-time {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 78px; min-height: 52px; padding: 4px 10px;
+  border: 2px solid rgba(255, 255, 255, 0.7); border-radius: 14px; background: rgba(6, 44, 74, 0.82); color: #fff; font: inherit; font-weight: 800; cursor: pointer; font-size: 0.95rem;
+}
+.rb-time small { font-size: 0.65rem; font-weight: 700; color: var(--rb-soft); }
+.rb-time[aria-pressed='true'] { background: linear-gradient(#fff2b0, #ffd23a); color: #3a2210; border-color: #fff; box-shadow: 0 0 18px rgba(255, 230, 120, 0.8); }
+.rb-time:disabled { opacity: 0.55; cursor: default; }
+.rb-dockbar__first { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 14px 4px 6px; border-radius: 999px; background: rgba(6, 44, 74, 0.88); border: 2px solid var(--rb-gold); font-weight: 700; }
+.rb-finder { flex-basis: 100%; margin: 0; text-align: center; font-weight: 700; font-size: 0.9rem; padding: 4px 12px; border-radius: 12px; background: rgba(6, 44, 74, 0.82); }
+.rb-go { max-width: 100%; }
+
+/* --------------------------------------------------------------------------------------------- tackle shed -- */
+.rb-shed__msg { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 12px; font-weight: 800; background: rgba(6, 44, 74, 0.86); border: 2px solid rgba(255, 255, 255, 0.5); }
+.rb-shed__msg--good { border-color: #6ae890; }
+.rb-shed__msg--bad { border-color: #ff9aa8; }
+.rb-gear { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.rb-gearcard { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 18px; background: linear-gradient(#fff3d6, #f2d49a); color: #3a2210; border: 3px solid #5a3a1c; box-shadow: 0 5px 0 #3a2210, 0 10px 18px rgba(0, 0, 0, 0.3); }
+.rb-gearcard__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rb-gearcard__name { font-weight: 900; font-size: 1.15rem; }
+.rb-gearcard__have { margin: 0; font-size: 0.95rem; }
+.rb-gearcard__what { margin: 0; color: #5a3a1c; font-size: 0.92rem; flex: 1; }
+.rb-pips { display: inline-flex; gap: 4px; }
+.rb-pip { width: 12px; height: 12px; border-radius: 50%; background: rgba(90, 58, 28, 0.25); border: 2px solid #5a3a1c; }
+.rb-pip--on { background: var(--rb-coral); }
+.rb-maxed { align-self: flex-start; padding: 8px 14px; border-radius: 12px; background: #3a8a50; color: #fff; font-weight: 900; }
+.rb-gearcard .rb-btn--buy { align-self: stretch; flex-direction: column; gap: 0; text-align: center; line-height: 1.2; }
+.rb-buy__price { display: inline-flex; align-items: center; font-size: 0.95rem; }
+
+/* ------------------------------------------------------------------------------------------------ fish log -- */
+.rb-logcards { list-style: none; margin: 0; padding: 0 var(--rb-pad); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 12px; position: relative; z-index: 1; }
+.rb-logcard { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border-radius: 16px; background: rgba(6, 44, 74, 0.8); border: 2px solid rgba(255, 255, 255, 0.35); text-align: center; }
+.rb-logcard[data-seen] { background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(214, 241, 251, 0.95)); color: #07344f; border-color: #fff; }
+.rb-logcard__name { margin: 4px 0 0; font-weight: 900; }
+.rb-logcard__reo { margin: 0; font-style: italic; font-size: 0.9rem; color: #2a6a8a; }
+.rb-logcard__line { margin: 0; font-size: 0.85rem; font-weight: 700; }
+.rb-medal { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 900; text-transform: capitalize; border: 1.5px solid rgba(0, 0, 0, 0.3); }
+.rb-medal--bronze { background: #e8a068; color: #4a2410; }
+.rb-medal--silver { background: #dfe6ee; color: #2a3744; }
+.rb-medal--gold { background: #ffd23a; color: #5a3a00; }
+.rb-pill { display: inline-block; padding: 2px 12px; border-radius: 999px; font-weight: 900; font-size: 0.9rem; background: #e6f7ff; color: #07344f; border: 2px solid #8fd8f0; }
+.rb-pill--new { background: #ffd23a; color: #5a3a00; border-color: #fff; animation: rb-pop 0.5s ease-out; }
+.rb-pill--record { background: #8af0a0; color: #0c4a22; border-color: #fff; animation: rb-pop 0.5s ease-out; }
+
+/* ------------------------------------------------------------------------------------------------- how to play -- */
+.rb-howto__body { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; padding: 0 var(--rb-pad); position: relative; z-index: 1; }
+.rb-howto__card { padding: 4px 14px 12px; border-radius: 16px; background: rgba(6, 44, 74, 0.86); border: 2px solid rgba(255, 255, 255, 0.35); }
+.rb-howto__card p { margin: 0; }
+
+/* ------------------------------------------------------------------------------------------------ fish stand -- */
+.rb-stand { background: linear-gradient(#8fe0f2 0%, #bdeeff 28%, #4cc1d6 28%, #1a8ab8 46%, #c98a54 46%, #8a5a30 100%); }
+.rb-awning { position: absolute; left: 0; right: 0; top: 0; height: 112px; z-index: 0; background: repeating-linear-gradient(90deg, #ff6a4a 0 44px, #ffffff 44px 88px); border-bottom: 6px solid #8a2412; box-shadow: 0 8px 14px rgba(0, 30, 50, 0.35); clip-path: polygon(0 0, 100% 0, 100% 78%, 96% 100%, 88% 78%, 80% 100%, 72% 78%, 64% 100%, 56% 78%, 48% 100%, 40% 78%, 32% 100%, 24% 78%, 16% 100%, 8% 78%, 0 100%); }
+.rb-stand .rb-top { padding-top: 120px; }
+.rb-stand .rb-logo { font-size: clamp(1.5rem, 4.4vw, 2.6rem); }
+.rb-stand__card { position: relative; z-index: 2; margin: 130px var(--rb-pad) 0; max-width: 520px; padding: 16px; border-radius: 18px; background: rgba(6, 44, 74, 0.92); border: 3px solid var(--rb-gold); }
+.rb-stand__counter { position: relative; z-index: 2; flex: 1; margin: 0 var(--rb-pad); padding: 12px; border-radius: 16px 16px 0 0; background: linear-gradient(#c88a52, #9a6a3c); border: 3px solid #5a3a1c; border-bottom: 0; min-height: 150px; }
+.rb-stand__wait { margin: 0; padding: 8px; font-weight: 800; }
+.rb-stand__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.rb-sold { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px; border-radius: 14px; background: linear-gradient(#ffffff, #d6f1fb); color: #07344f; border: 2px solid #fff; animation: rb-slide 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25); text-align: center; }
+.rb-sold p { margin: 0; }
+.rb-sold__name { font-weight: 900; }
+.rb-sold__line { font-size: 0.85rem; font-weight: 700; }
+.rb-sold__coins { display: flex; align-items: center; font-weight: 900; font-size: 1.15rem; color: #7a5200; }
+.rb-sold .rb-pill { margin-top: 3px; font-size: 0.8rem; }
+.rb-flycoins { position: absolute; right: 90px; top: -70px; z-index: 5; pointer-events: none; }
+.rb-flycoin { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6b0, #ffc23a 55%, #b37a00); border: 2px solid #fff; animation: rb-fly 0.9s ease-in forwards; animation-delay: var(--d); margin-left: var(--x); opacity: 0; }
+.rb-stand__foot { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 4px; padding: 10px var(--rb-pad) 16px; background: #8a5a30; border-top: 3px solid #5a3a1c; }
+.rb-lost { margin: 0; color: #fff; font-weight: 700; }
+.rb-found { margin: 0; font-weight: 700; min-height: 1.4em; }
+
+/* --------------------------------------------------------------------------------------------------- the trip -- */
+.rb-play { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.rb-stage { position: absolute; inset: 0; }
+.rb-canvas { display: block; width: 100%; height: 100%; }
+.rb-hud { position: absolute; z-index: 3; top: 8px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.rb-hud > * { pointer-events: auto; }
+.rb-hud--left { left: 8px; max-width: calc(100% - 140px); }
+.rb-hud--right { right: 8px; justify-content: flex-end; max-width: 60%; }
+.rb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; background: rgba(6, 44, 74, 0.82); border: 1px solid rgba(255, 255, 255, 0.45); font-weight: 900; font-size: 1rem; font-variant-numeric: tabular-nums; min-height: 36px; }
+.rb-chip--casts { gap: 3px; padding: 4px 8px; }
+.rb-bait { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); font-size: 0.95rem; line-height: 1; }
+.rb-bait--now { background: var(--rb-gold); color: #3a2210; box-shadow: 0 0 10px rgba(255, 230, 120, 0.9); }
+.rb-bait--caught { background: #8af0a0; }
+.rb-bait--snapped, .rb-bait--missed, .rb-bait--escaped { background: #ffb4a8; }
+
+.rb-fighthud { position: absolute; z-index: 3; left: 0; right: 0; top: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 10px; pointer-events: none; }
+.rb-meter { position: relative; width: min(100%, 560px); height: 34px; border-radius: 999px; background: linear-gradient(90deg, #4aa0d8 0%, #4aa0d8 12%, rgba(6, 44, 74, 0.8) 12% 100%); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0, 30, 50, 0.45); overflow: hidden; }
+.rb-meter__band { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, #4ee07a 0 8px, #36c862 8px 16px); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6); }
+.rb-meter__danger { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(135deg, #ff5a4a 0 8px, #c8281c 8px 16px); }
+.rb-meter__needle { position: absolute; top: -3px; bottom: -3px; width: 8px; margin-left: -4px; border-radius: 4px; background: #fff; border: 2px solid #07344f; box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); z-index: 2; }
+.rb-meter__slack, .rb-meter__snap { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.7rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; z-index: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.rb-meter__slack { left: 10px; }
+.rb-meter__snap { right: 10px; }
+.rb-meter--hot { animation: rb-shake 0.18s linear infinite; border-color: #ff8a7a; }
+.rb-gauges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; width: min(100%, 560px); }
+.rb-gauge { display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(6, 44, 74, 0.8); font-size: 0.85rem; font-weight: 800; flex: 1 1 200px; }
+.rb-gauge__label { white-space: nowrap; }
+.rb-gauge__bar { position: relative; flex: 1; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.25); overflow: hidden; min-width: 40px; }
+.rb-gauge__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; }
+.rb-gauge__fill--line { background: linear-gradient(90deg, #7be0ff, #4aa0d8); }
+.rb-gauge__fill--tired { background: linear-gradient(90deg, #ffd23a, #ff8a2a); }
+.rb-gauge__n { font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 4.8em; text-align: right; }
+.rb-warn { display: none; padding: 4px 18px; border-radius: 999px; background: #ff4a3a; color: #fff; font-weight: 900; font-size: 1.2rem; border: 3px solid #fff; animation: rb-pulse 0.4s ease-in-out infinite alternate; }
+.rb-warn--on { display: block; }
+
+.rb-reelbtn {
+  position: absolute; z-index: 4; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  min-width: 170px; min-height: 84px; padding: 10px 28px; border-radius: 999px; border: 4px solid #fff; cursor: pointer; touch-action: none;
+  background: radial-gradient(circle at 50% 30%, #ff9a6a, #e0482a 70%); color: #fff; font: inherit; font-size: 1.8rem; font-weight: 900; letter-spacing: 0.06em;
+  box-shadow: 0 6px 0 #8a2412, 0 12px 24px rgba(120, 30, 10, 0.5); user-select: none; -webkit-user-select: none;
+}
+.rb-reelbtn:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 3px 0 #8a2412; }
+.rb-prompt { position: absolute; z-index: 2; left: 50%; top: 18%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; text-align: center; width: calc(100% - 24px); max-width: 560px; }
+.rb-prompt__sub { font-size: clamp(1.3rem, 4.2vw, 2.4rem); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #08496b, 0 0 20px rgba(0, 30, 70, 0.7); }
+.rb-prompt__text { padding: 6px 16px; border-radius: 999px; background: rgba(6, 44, 74, 0.85); font-weight: 800; border: 2px solid var(--rb-gold); animation: rb-glow 1.4s ease-in-out infinite; }
+.rb-play[data-phase='fight'] .rb-prompt { top: auto; bottom: 120px; }
+.rb-play[data-phase='fight'] .rb-prompt__sub { display: none; }
+.rb-banner { position: absolute; left: 0; right: 0; top: 30%; z-index: 5; display: flex; flex-direction: column; align-items: center; pointer-events: none; text-align: center; animation: rb-banner 1.6s ease-out forwards; padding: 0 10px; }
+.rb-banner__text { font-size: clamp(2rem, 7vw, 3.8rem); font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: 2px #08496b; paint-order: stroke fill; text-shadow: 0 4px 0 #08496b, 0 0 24px var(--rb-sky); }
+.rb-banner__sub { margin-top: 8px; padding: 4px 14px; border-radius: 999px; background: rgba(6, 44, 74, 0.9); font-weight: 900; color: var(--rb-gold); }
+.rb-banner--bad .rb-banner__text { -webkit-text-stroke-color: #7a1a10; text-shadow: 0 4px 0 #7a1a10, 0 0 24px #ff8a7a; }
+.rb-banner--plain .rb-banner__text { font-size: clamp(1.4rem, 4vw, 2.2rem); -webkit-text-stroke-width: 1.5px; }
+.rb-talk { position: absolute; z-index: 4; left: 10px; top: 58px; max-width: min(440px, calc(100% - 20px)); pointer-events: none; }
+.rb-play[data-phase='fight'] .rb-talk { top: auto; bottom: 126px; left: 8px; max-width: min(340px, calc(50% - 100px)); }
+.rb-talk > * { pointer-events: auto; }
+.rb-gussays { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; animation: rb-drop 0.3s ease-out; }
+.rb-gussays .rb-gus { animation: rb-bob 2.4s ease-in-out infinite; flex: none; }
+.rb-bubble { flex: 1 1 200px; margin: 0; padding: 8px 12px; border-radius: 16px; background: #fffbea; color: #2a1a00; border: 3px solid var(--rb-coral); font-weight: 700; box-shadow: 0 4px 14px rgba(0, 30, 50, 0.4); }
+.rb-coach { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 16px; background: #fffbea; color: #2a1a00; border: 3px solid var(--rb-coral); box-shadow: 0 4px 14px rgba(0, 30, 50, 0.4); animation: rb-drop 0.3s ease-out; }
+.rb-coach__say { flex: 1 1 180px; margin: 0; font-weight: 700; }
+.rb-tip__btns { display: flex; gap: 6px; align-items: center; }
+.rb-tip__count { font-size: 0.8rem; color: #6a4a10; }
+.rb-soft { color: #6a4a10; }
+.rb-tip--inline { margin: 0; animation: none; }
+.rb-coach .rb-btn { color: #fff; }
+.rb-coach .rb-tip__x { color: #2a1a00; background: none; border: 0; box-shadow: none; }
+.rb-tip__x { min-width: 44px; min-height: 44px; border: 0; background: transparent; font-size: 1.2rem; cursor: pointer; color: #2a1a00; box-shadow: none; }
+
+.rb-cardwrap { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 14px; background: rgba(4, 30, 56, 0.55); overflow-y: auto; }
+.rb-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(100%, 360px); padding: 16px 18px 18px; border-radius: 22px; background: linear-gradient(#ffffff, #d6f1fb); color: #07344f; border: 5px solid #fff; box-shadow: 0 0 0 4px var(--rb-coral), 0 16px 40px rgba(0, 20, 40, 0.6); animation: rb-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); text-align: center; }
+.rb-card__tag { margin: 0; }
+.rb-card__name { margin: 4px 0 0; font-size: 1.8rem; line-height: 1.1; }
+.rb-card__reo { margin: 0; font-style: italic; color: #2a6a8a; font-weight: 700; }
+.rb-card__stats { margin: 0; font-weight: 900; font-size: 1.2rem; }
+.rb-card__coins { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0 0 8px; font-weight: 900; font-size: 1.15rem; color: #7a5200; }
+.rb-confirm { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 16px; background: rgba(4, 30, 56, 0.7); }
+.rb-confirm__box { max-width: 380px; padding: 18px 20px; border-radius: 18px; background: #07456f; border: 3px solid var(--rb-coral); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5); }
+.rb-confirm__box p { margin: 0 0 10px; }
+.rb-gus, .rb-folk { flex: none; }
+
+@keyframes rb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes rb-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 230, 120, 0.6); } 50% { box-shadow: 0 0 0 7px rgba(255, 230, 120, 0); } }
+@keyframes rb-drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rb-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes rb-slide { from { transform: translateX(-60px) scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rb-fly { 0% { transform: translate(0, 100px) scale(1); opacity: 1; } 100% { transform: translate(40px, -40px) scale(0.5); opacity: 0; } }
+@keyframes rb-banner { 0% { transform: scale(2); opacity: 0; } 15% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1.05); opacity: 0; } }
+@keyframes rb-pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes rb-shake { 0% { transform: translateX(-1px); } 50% { transform: translateX(1px); } 100% { transform: translateX(-1px); } }
+
+/* Phones, upright */
+@media (max-width: 760px) {
+  .rb-logo { font-size: 1.9rem; }
+  .rb-top { padding: 10px; gap: 8px; }
+  .rb-top__buttons { justify-content: flex-start; }
+  .rb-hide-phone { display: none; }
+  .rb-show-phone { display: inline; }
+  /* The dock's top: the name and the hub buttons on one row, then the next-step line, then the buttons. */
+  .rb-dock .rb-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'logo hub' 'next next' 'nav nav'; align-items: center; }
+  .rb-dock .rb-top__title { display: contents; }
+  .rb-dock .rb-logo { grid-area: logo; }
+  .rb-dock .rb-next { grid-area: next; margin: 0; justify-self: start; }
+  .rb-dock .rb-top__hub { grid-area: hub; }
+  .rb-dock .rb-top__buttons { grid-area: nav; gap: 6px; }
+  .rb-dock .rb-logo { font-size: 1.6rem; white-space: nowrap; }
+  .rb-dock .rb-top__buttons .rb-btn { font-size: 0.92rem; padding: 6px 10px; }
+  .rb-dock .rb-top__hub { gap: 5px; }
+  .rb-dock .rb-top__hub .rb-btn { min-width: 40px; padding: 6px 8px; }
+  .rb-play[data-phase='fight'] .rb-talk { top: 204px; bottom: auto; left: 8px; max-width: calc(100% - 16px); }
+  .rb-play[data-phase='fight'] .rb-gussays .rb-gus { width: 36px; height: 36px; }
+  .rb-btn { padding: 6px 12px; }
+  .rb-sign { min-width: 104px; max-width: 150px; padding: 5px 8px 6px; }
+  .rb-sign__name { font-size: 0.95rem; }
+  .rb-sign__line { font-size: 0.7rem; }
+  .rb-time { min-width: 70px; }
+  .rb-dockbar { padding-left: 8px; padding-right: 8px; }
+  .rb-go { width: 100%; font-size: 1.05rem; }
+  .rb-hud--left { max-width: calc(100% - 128px); }
+  .rb-stand .rb-top { padding-top: 116px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-root *, .rb-root *::before, .rb-root *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

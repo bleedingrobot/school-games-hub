@@ -591,6 +591,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-neonjump-total"
+    },
+    {
+      "name": "quest-reel-daily",
+      "prompt": "A bright cartoon wooden wharf on a sunny New Zealand bay, a happy child holding a bending fishing rod as a silver fish leaps from turquoise water, a red and white float, a seagull on a post, pohutukawa trees on the headland, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-reel-daily"
+    },
+    {
+      "name": "quest-reel-total",
+      "prompt": "A wide cartoon picture of a busy little fishing bay at golden hour, a small boat coming home with a full chilly bin of colourful fish, a cheerful fish stand on the beach with coins, seagulls overhead, turquoise water and golden sand, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-reel-total"
     }
   ]
 }
