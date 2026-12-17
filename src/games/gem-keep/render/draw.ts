@@ -7,10 +7,10 @@
  * 'lighter' blending from pre-drawn gradients (never shadowBlur, which is slow on Chromebooks).
  */
 import { ENEMIES, GRID_COLUMNS, GRID_ROWS, TILE, type EnemyKind } from '../../../../shared/gem-keep/config';
-import type { Enemy, GameState, Tower } from '../../../../shared/gem-keep/engine';
+import { lightOf, type Enemy, type GameState, type Tower } from '../../../../shared/gem-keep/engine';
 import { shotStats, type Colour, type Gem } from '../../../../shared/gem-keep/gems';
-import { pathTiles, pointAlong } from '../../../../shared/gem-keep/level';
-import { boardUrl, gemSpriteUrl, picture, spritePicture, type SpriteName } from '../art';
+import { pathShape, pathTiles, pointAlong } from '../../../../shared/gem-keep/level';
+import { boardUrl, gemSpriteUrl, picture, spritePicture, SPRITES, type SpriteName } from '../art';
 import { GEM_COLOURS, traceShape } from './shapes';
 
 export const WIDTH = GRID_COLUMNS * TILE;
@@ -31,6 +31,9 @@ const ART = {
 };
 /** Enemy pictures painted facing left (the rest face right). Flipped so every enemy faces where it walks. */
 const ART_FACES_LEFT = new Set<EnemyKind>(['runner', 'boss']);
+
+/** An enemy's painting, if it has one yet (World 2's are drawn in code until they're painted). */
+const enemyPicture = (kind: EnemyKind) => ((SPRITES as readonly string[]).includes(kind) ? spritePicture(kind as SpriteName) : null);
 
 export interface Particle {
   x: number;
@@ -132,7 +135,8 @@ function drawCodeGround(ctx: CanvasRenderingContext2D, state: GameState) {
     for (let x = 0; x < GRID_COLUMNS; x++) {
       const px = x * TILE;
       const py = y * TILE;
-      ctx.fillStyle = (x + y) % 2 ? '#bfe3a5' : '#c9e9b1';
+      const cave = (state.level.world ?? 1) >= 2;
+      ctx.fillStyle = cave ? ((x + y) % 2 ? '#4a3f5c' : '#544868') : (x + y) % 2 ? '#bfe3a5' : '#c9e9b1';
       ctx.fillRect(px, py, TILE, TILE);
       if (state.ground[y][x] === 'water') {
         ctx.fillStyle = '#7cc4ef';
@@ -394,6 +398,7 @@ function gemSpot(tower: Tower): { x: number; y: number; art: boolean } {
 function drawTower(ctx: CanvasRenderingContext2D, tower: Tower, glow: boolean, fx: Fx) {
   const cx = (tower.x + 0.5) * TILE;
   const cy = (tower.y + 0.5) * TILE;
+  if (tower.amp) return drawAmp(ctx, tower, glow, fx);
   const img = spritePicture(`tower-${tower.level}` as SpriteName);
   if (img) {
     const { s, top } = towerTop(tower);
@@ -421,6 +426,42 @@ function drawTower(ctx: CanvasRenderingContext2D, tower: Tower, glow: boolean, f
       drawSprite(ctx, `gem:${gem.colours.join('+')}:${gem.grade}`, 44, spot.x, spot.y, (c, mid) => drawGem(c, gem, mid, mid, r));
     }
   }
+  if (glow) {
+    ctx.strokeStyle = '#ffd23f';
+    ctx.lineWidth = 4;
+    roundRect(ctx, cx - 25, cy - 22, 50, 48, 12);
+    ctx.stroke();
+  }
+}
+
+/** The Amplifier (a stand-in until it's painted): a gold pylon with a pulsing ring that reaches the towers around it. */
+function drawAmp(ctx: CanvasRenderingContext2D, tower: Tower, glow: boolean, fx: Fx) {
+  const cx = (tower.x + 0.5) * TILE;
+  const cy = (tower.y + 0.5) * TILE;
+  const p = pulse(fx, tower.x * 5 + tower.y);
+  ctx.strokeStyle = `rgba(255, 210, 63, ${0.25 + 0.25 * p})`;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 6]);
+  roundRect(ctx, cx - TILE * 1.45, cy - TILE * 1.45, TILE * 2.9, TILE * 2.9, 16);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(29, 27, 58, 0.3)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 20, 20, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#7a5a12';
+  ctx.beginPath();
+  ctx.moveTo(cx - 16, cy + 20);
+  ctx.lineTo(cx + 16, cy + 20);
+  ctx.lineTo(cx + 7, cy - 14);
+  ctx.lineTo(cx - 7, cy - 14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ffd23f';
+  ctx.beginPath();
+  ctx.arc(cx, cy - 16, 8 + 2 * p, 0, Math.PI * 2);
+  ctx.fill();
+  drawGlow(ctx, '#ffd23f', cx, cy - 16, 22, 0.5 * p);
   if (glow) {
     ctx.strokeStyle = '#ffd23f';
     ctx.lineWidth = 4;
@@ -473,6 +514,12 @@ const ENEMY_LOOK: Record<EnemyKind, { body: string; dark: string }> = {
   brute: { body: '#6d6875', dark: '#36323d' },
   swarm: { body: '#3d3a4b', dark: '#1d1b26' },
   boss: { body: '#d62839', dark: '#6e0d17' },
+  bat: { body: '#5b4a7a', dark: '#241a36' },
+  slime: { body: '#7ee06b', dark: '#2f8a3a' },
+  slimeling: { body: '#a8f08f', dark: '#3f9a45' },
+  beetle: { body: '#3a7d8c', dark: '#123a44' },
+  mole: { body: '#8a6a4a', dark: '#3d2a18' },
+  thief: { body: '#2d2a3e', dark: '#0d0b16' },
 };
 
 function paintEnemyBody(ctx: CanvasRenderingContext2D, kind: EnemyKind, cx: number, cy: number) {
@@ -486,9 +533,36 @@ function paintEnemyBody(ctx: CanvasRenderingContext2D, kind: EnemyKind, cx: numb
   if (kind === 'brute') ctx.roundRect(cx - r, cy - r, r * 2, r * 2, r * 0.45);
   else if (kind === 'runner') {
     ctx.ellipse(cx, cy, r * 1.15, r * 0.85, 0, 0, Math.PI * 2);
+  } else if (kind === 'slime' || kind === 'slimeling') {
+    ctx.ellipse(cx, cy + r * 0.2, r * 1.1, r * 0.8, 0, 0, Math.PI * 2);
+  } else if (kind === 'bat') {
+    // Wings either side of a small body.
+    for (const side of [-1, 1]) {
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + side * r * 1.9, cy - r * 0.7);
+      ctx.lineTo(cx + side * r * 1.4, cy + r * 0.1);
+      ctx.lineTo(cx + side * r * 1.6, cy + r * 0.5);
+      ctx.closePath();
+    }
+    ctx.moveTo(cx + r * 0.8, cy);
+    ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2);
   } else ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
-  if (kind === 'boss') {
+  if (kind === 'beetle') {
+    // The shell's split down the middle.
+    ctx.strokeStyle = '#0b2a31';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx, cy + r);
+    ctx.stroke();
+  }
+  if (kind === 'thief') {
+    // A mask across the eyes.
+    ctx.fillStyle = '#c0392b';
+    ctx.fillRect(cx - r * 0.75, cy - r * 0.3, r * 1.5, r * 0.4);
+  }
+  if (kind === 'boss' || kind === 'mole') {
     ctx.fillStyle = '#ffd23f';
     ctx.beginPath();
     ctx.moveTo(cx - r * 0.6, cy - r * 0.7);
@@ -563,7 +637,16 @@ function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, state: GameState, fx
   ctx.ellipse(cx, e.y * TILE + r * 0.85, r * 0.9, r * 0.3, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const img = spritePicture(e.kind);
+  const img = enemyPicture(e.kind);
+  const hidden = (e.hiddenUntil ?? 0) > time;
+  if (hidden) {
+    // Rockjaw underground: just a moving mound of dirt.
+    ctx.fillStyle = '#5a4128';
+    ctx.beginPath();
+    ctx.ellipse(cx, e.y * TILE + r * 0.4, r * 0.9, r * 0.45, 0, Math.PI, 0);
+    ctx.fill();
+    return;
+  }
   const flashing = (fx.flashes.get(e.id) ?? 0) > fx.now;
   if (img) {
     const d = r * ART.enemy;
@@ -691,6 +774,8 @@ export function drawFrame(
   };
   if (view.hoverTile && !sameTile(view.selectedTile, ...view.hoverTile)) tileHighlight(view.hoverTile, 'rgba(255,255,255,0.8)', 3);
 
+  drawCavePieces(ctx, state, fx);
+
   // Gems light the ground around their towers.
   if (fx.night) for (const tower of state.towers) drawTowerLight(ctx, tower, fx);
 
@@ -768,6 +853,9 @@ export function drawFrame(
     ctx.fill();
   }
 
+  drawTunnelRoofs(ctx, state);
+  if (state.level.dark) drawDarkness(ctx, state);
+
   for (const p of particles) {
     if (p.life <= 0) continue;
     const fade = Math.min(1, (p.life / p.max) * 1.5);
@@ -799,6 +887,98 @@ export function drawFrame(
 
   tileHighlight(view.selectedTile, '#ffd23f', 4);
   tileHighlight(view.cursor, '#ff6b00', 4);
+}
+
+/** Rubble and lava vents (stand-ins until the cave boards are painted). Drawn every frame: rubble can be cleared. */
+function drawCavePieces(ctx: CanvasRenderingContext2D, state: GameState, fx: Fx) {
+  for (let y = 0; y < GRID_ROWS; y++) {
+    for (let x = 0; x < GRID_COLUMNS; x++) {
+      const g = state.ground[y][x];
+      if (g === 'rubble') {
+        ctx.fillStyle = '#6b5e55';
+        for (const [dx, dy, r] of [[0.3, 0.6, 0.2], [0.65, 0.55, 0.24], [0.48, 0.32, 0.18]] as const) {
+          ctx.beginPath();
+          ctx.arc((x + dx) * TILE, (y + dy) * TILE, r * TILE, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.beginPath();
+        ctx.arc((x + 0.45) * TILE, (y + 0.28) * TILE, 0.07 * TILE, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (g === 'lava') {
+        const vent = state.vents.find((v) => v.x === x && v.y === y);
+        const soon = vent ? Math.max(0, 1 - (vent.next - state.time) / 4) : 0;
+        drawGlow(ctx, '#ff6b1a', (x + 0.5) * TILE, (y + 0.5) * TILE, TILE * (0.6 + 0.5 * soon), 0.5 + 0.4 * pulse(fx, x + y));
+        ctx.fillStyle = '#3a1a10';
+        ctx.beginPath();
+        ctx.ellipse((x + 0.5) * TILE, (y + 0.55) * TILE, TILE * 0.36, TILE * 0.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ff8a2b';
+        ctx.beginPath();
+        ctx.ellipse((x + 0.5) * TILE, (y + 0.55) * TILE, TILE * 0.22, TILE * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+}
+
+/** Tunnel roofs over their stretch of path: enemies inside are hidden (and can't be shot). */
+function drawTunnelRoofs(ctx: CanvasRenderingContext2D, state: GameState) {
+  for (const t of state.level.tunnels ?? []) {
+    const shape = pathShape(state.level.paths[t.path]);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const trace = () => {
+      ctx.beginPath();
+      for (let d = t.from; d <= t.to + 0.001; d += 0.25) {
+        const p = pointAlong(shape, Math.min(d, t.to));
+        if (d === t.from) ctx.moveTo(p.x * TILE, p.y * TILE);
+        else ctx.lineTo(p.x * TILE, p.y * TILE);
+      }
+    };
+    trace();
+    ctx.strokeStyle = '#2a2233';
+    ctx.lineWidth = TILE * 0.98;
+    ctx.stroke();
+    trace();
+    ctx.strokeStyle = '#3d3349';
+    ctx.lineWidth = TILE * 0.7;
+    ctx.stroke();
+  }
+}
+
+/** A dark cave: black everywhere except the pools of light round each tower. */
+let darkCanvas: HTMLCanvasElement | null = null;
+function drawDarkness(ctx: CanvasRenderingContext2D, state: GameState) {
+  if (typeof document === 'undefined') return;
+  darkCanvas ??= document.createElement('canvas');
+  const c = darkCanvas;
+  if (c.width !== WIDTH) {
+    c.width = WIDTH;
+    c.height = HEIGHT;
+  }
+  const k = c.getContext('2d');
+  if (!k) return;
+  k.globalCompositeOperation = 'source-over';
+  k.clearRect(0, 0, WIDTH, HEIGHT);
+  k.fillStyle = 'rgba(4, 2, 12, 0.78)';
+  k.fillRect(0, 0, WIDTH, HEIGHT);
+  k.globalCompositeOperation = 'destination-out';
+  const pools = [...state.towers.map((t) => ({ x: (t.x + 0.5) * TILE, y: (t.y + 0.5) * TILE, r: lightOf(t) * TILE })),
+    ...state.vents.map((v) => ({ x: (v.x + 0.5) * TILE, y: (v.y + 0.5) * TILE, r: TILE * 0.9 }))];
+  // The Keep glows a little too, so you can see what you're defending.
+  const keep = state.level.paths[0][state.level.paths[0].length - 1];
+  pools.push({ x: (keep[0] + 0.5) * TILE, y: (keep[1] + 0.5) * TILE, r: TILE * 1.3 });
+  for (const p of pools) {
+    const g = k.createRadialGradient(p.x, p.y, p.r * 0.55, p.x, p.y, p.r);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    k.fillStyle = g;
+    k.beginPath();
+    k.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    k.fill();
+  }
+  ctx.drawImage(c, 0, 0, WIDTH, HEIGHT);
 }
 
 /** The colour for a particle from this gem. */

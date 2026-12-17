@@ -1,0 +1,36 @@
+{
+  "id": "level-15",
+  "name": "Crystal Lake",
+  "intro": "A shining underground lake. Rockjaw the Mole King lives here, and he digs!",
+  "world": 2,
+  "toughness": 0.75,
+  "startMana": 180,
+  "map": [
+    "^...............",
+    "................",
+    "................",
+    "..............#.",
+    "......~~~~......",
+    "......~~~~......",
+    "..............#.",
+    "................",
+    "................",
+    ".....#.........^"
+  ],
+  "paths": [
+    [[-1, 4], [3, 4], [3, 1], [12, 1], [12, 8], [2, 8], [2, 6]]
+  ],
+  "waves": [
+    {"groups": [{"kind": "walker", "count": 10, "gap": 0.6}]},
+    {"groups": [{"kind": "bat", "count": 8, "gap": 0.6}, {"kind": "slime", "count": 4, "gap": 1.0, "delay": 3}]},
+    {"groups": [{"kind": "beetle", "count": 6, "gap": 1.0}, {"kind": "walker", "count": 8, "gap": 0.6, "delay": 3}]},
+    {"groups": [{"kind": "walker", "count": 12, "gap": 0.5}, {"kind": "runner", "count": 8, "gap": 0.5, "delay": 4}]},
+    {"groups": [{"kind": "boss", "count": 2, "gap": 6}, {"kind": "bat", "count": 8, "gap": 0.5, "delay": 3}]},
+    {"groups": [{"kind": "slime", "count": 8, "gap": 0.8}, {"kind": "beetle", "count": 6, "gap": 1.0, "delay": 4}]},
+    {"groups": [{"kind": "walker", "count": 16, "gap": 0.4}, {"kind": "swarm", "count": 22, "gap": 0.3, "delay": 4}, {"kind": "brute", "count": 3, "gap": 3, "delay": 6}]},
+    {"groups": [{"kind": "bat", "count": 14, "gap": 0.4}, {"kind": "beetle", "count": 6, "gap": 1.0, "delay": 3}]},
+    {"groups": [{"kind": "slime", "count": 10, "gap": 0.8}, {"kind": "runner", "count": 10, "gap": 0.4, "delay": 4}]},
+    {"groups": [{"kind": "walker", "count": 18, "gap": 0.4}, {"kind": "brute", "count": 4, "gap": 3, "delay": 4}]},
+    {"groups": [{"kind": "mole", "count": 1, "gap": 1}, {"kind": "walker", "count": 10, "gap": 0.5, "delay": 4}, {"kind": "beetle", "count": 4, "gap": 1.0, "delay": 8}]}
+  ]
+}

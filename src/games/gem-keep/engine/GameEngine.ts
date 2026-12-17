@@ -4,7 +4,7 @@
  * events below, and reads `engine.state` whenever `version` changes.
  */
 import { GRID_COLUMNS, GRID_ROWS, MATHS, STEP, TILE } from '../../../../shared/gem-keep/config';
-import { act, newGame, step, type Action, type ActResult, type GameEvent, type GameState } from '../../../../shared/gem-keep/engine';
+import { act, newGame, step, type GameOptions, type Action, type ActResult, type GameEvent, type GameState } from '../../../../shared/gem-keep/engine';
 import type { LevelData } from '../../../../shared/gem-keep/level';
 import { hasBoard, onPictureLoaded, preloadLevel } from '../art';
 import { clearSprites, drawFrame, drawGround, HEIGHT, newFx, WIDTH, type Fx, type Particle, type View } from '../render/draw';
@@ -65,8 +65,9 @@ export class GameEngine {
   constructor(
     private level: LevelData,
     private seed = 1,
+    private options: GameOptions = {},
   ) {
-    this.state = newGame(level, seed);
+    this.state = newGame(level, seed, options);
   }
 
   on<K extends keyof EngineEvents>(event: K, listener: Listener<EngineEvents[K]>): () => void {
@@ -104,7 +105,7 @@ export class GameEngine {
 
   /** Starts the level again from the beginning. */
   restart() {
-    this.state = newGame(this.level, ++this.seed);
+    this.state = newGame(this.level, ++this.seed, this.options);
     this.particles.length = 0;
     this.paused = false;
     this.renderGround();
@@ -312,12 +313,43 @@ export class GameEngine {
           break;
         }
         case 'kill':
-          this.burst(event.x * TILE, event.y * TILE, '#ffffff', event.kind === 'boss' ? 24 : 8, 3);
+          this.burst(event.x * TILE, event.y * TILE, '#ffffff', event.kind === 'boss' || event.kind === 'mole' || event.kind === 'thief' ? 24 : 8, 3);
           this.floatText(event.x * TILE, event.y * TILE - 10, `+${event.mana}`, '#c8b6ff', 16);
           important = true;
           break;
         case 'shot':
           break;
+        case 'lava':
+          this.burst(event.x * TILE, event.y * TILE, ['#ff6b1a', '#ffb347', '#ffd23f'], 14, 4);
+          this.ring(event.x * TILE, event.y * TILE, '#ff8a2b', event.radius * TILE);
+          break;
+        case 'cleared':
+          if (event.right) this.burst(event.x * TILE + TILE / 2, event.y * TILE + TILE / 2, ['#6b5e55', '#a89a8e'], 16, 4);
+          break;
+        case 'smoke':
+          this.burst(event.x * TILE, event.y * TILE, ['#5c5870', '#8e8aa3', '#2d2a3e'], 26, 6);
+          this.ring(event.x * TILE, event.y * TILE, '#8e8aa3', event.radius * TILE);
+          break;
+        case 'dig':
+          this.burst(event.x * TILE, event.y * TILE, ['#5a4128', '#8a6a4a'], 16, 4);
+          break;
+        case 'split':
+          this.burst(event.x * TILE, event.y * TILE, ['#7ee06b', '#a8f08f'], 10, 3);
+          break;
+        case 'crack':
+          this.ring(event.x * TILE, event.y * TILE, '#9fe3f0', 18);
+          this.floatText(event.x * TILE, event.y * TILE - 12, 'Crack!', '#9fe3f0', 14);
+          break;
+        case 'zap': {
+          // Purple lightning: sparks along the jump.
+          const { from, to } = event;
+          for (let k = 0; k <= 4; k++) {
+            const t = k / 4;
+            this.burst((from.x + (to.x - from.x) * t) * TILE, (from.y + (to.y - from.y) * t) * TILE, GEM_COLOURS.purple.light, 2, 2);
+          }
+          this.ring(to.x * TILE, to.y * TILE, GEM_COLOURS.purple.light, 14);
+          break;
+        }
         case 'leak':
           if (!this.reducedMotion) this.fx.shakeUntil = this.fx.now + 0.35;
           important = true;

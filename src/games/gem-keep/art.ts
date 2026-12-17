@@ -45,7 +45,8 @@ export function boardUrl(levelId: string, small: boolean): string | undefined {
 }
 export const hasBoard = (levelId: string) => !!boardUrl(levelId, false) || !!boardUrl(levelId, true);
 export const spriteUrl = (name: SpriteName) => file('sprites', name);
-export const gemSpriteUrl = (colour: Colour) => spriteUrl(`gem-${colour}`);
+/** A gem colour's picture (purple has none yet: drawn in code until it's painted). */
+export const gemSpriteUrl = (colour: Colour) => file('sprites', `gem-${colour}`);
 export const campaignUrl = (small: boolean) => (small ? (file('campaign', 'campaign-800') ?? file('campaign', 'campaign')) : file('campaign', 'campaign'));
 
 /**
