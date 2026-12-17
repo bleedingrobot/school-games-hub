@@ -24,6 +24,22 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'toonflap-showdowns-2026-12-17',
+    date: '2026-12-17',
+    emoji: '💥',
+    title: 'Toon Flap: Boss flights and the Weekly Cup',
+    text: 'Beat 4 bosses with right answers, race your class in the Cup and dress up your flyers!',
+    game: 'toonflap',
+  },
+  {
+    id: 'toonflap-world2-2026-12-17',
+    date: '2026-12-17',
+    emoji: '🎬',
+    title: 'Toon Flap World 2: Toon Studios',
+    text: 'Ten new cartoon worlds after Cosmic Storm: springs, portals, keys and upside-down flying!',
+    game: 'toonflap',
+  },
+  {
     id: 'falcon-new-game-2026-12-17',
     date: '2026-12-17',
     emoji: '✈️',

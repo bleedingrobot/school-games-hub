@@ -55,7 +55,41 @@ SCENE = {
     11: 'Classic 1960s stop-motion holiday TV special look, a handmade miniature set of felt, clay, painted wood and cotton wool, soft '
         'fuzzy fabric textures, warm studio lighting with gentle soft shadows, chunky rounded handmade shapes, cheerful colours of '
         'bright crimson red, sea turquoise, golden sand, leaf green and summer sky blue. ',
+    # World 2, Toon Studios (levels 12 to 21; plan docs/plans/toonflap-expansions/PLAN.md). Styles in plain words, no names.
+    12: '1930s black-and-white rubber-hose cartoon background, grayscale only in soft charcoal, silver and cream tones, bendy tube-like '
+        'shapes with a gentle wobble, thin film scratches, speckles and a soft flicker of old film grain, a cheerful old town. ',
+    13: 'Sunday newspaper comic strip art, cream newsprint paper, small halftone dot shading, a limited set of flat printed inks in '
+        'cyan, magenta, yellow and black, thin confident ink lines, loose panel borders, a round blank speech bubble. ',
+    14: 'Bright pastel noodle-limb cartoon background, candy colours of bubblegum pink, mint, lemon, lilac and sky blue, soft thick '
+        'rounded outlines, glossy sugary highlights, bendy wobbly noodle shapes, a sweet cheerful candy land. ',
+    15: 'Moody autumn dusk cartoon background painted in soft gradients, russet orange, amber, deep violet and blue-grey mist, dark '
+        'rounded silhouettes with warm lit windows, thick drifting mist, silly-spooky and not scary. ',
+    16: 'Comic-book pop art, big halftone dots, bold thick black outlines, flat primary colours of red, yellow, blue and black on '
+        'cream paper, colour layers printed slightly off to one side, bright starburst shapes. ',
+    17: 'Curly storybook picture-book art, hand-inked wobbly lines, crayon-like fills with visible texture, warm cream paper, '
+        'stripes and swirls everywhere, rounded curly hills, in cheerful red, teal, mustard and plum. ',
+    18: 'Soft watercolour countryside art, loose wet washes with soft blooming edges, visible paper grain, no outlines, gentle '
+        'greens, sky blue and warm white, huge soft summer clouds, a calm dreamy afternoon. ',
+    19: '8-bit retro video game art, big chunky square pixels with hard stair-step edges, a small palette of bright flat colours '
+        'with no smoothing, blocky clouds and mountains, sky blue, grass green, brick orange and white. ',
+    20: 'Shiny plastic toy-brick world, every shape built from glossy interlocking bricks with round studs on top, bright primary '
+        'red, yellow, blue, green and white plastic, soft toy-shop lighting, tiny reflections, a tidy playroom feel. ',
+    21: 'Bold flat action cartoon art of the early 2000s, thick even dark outlines, flat colour with one hard-edged shadow tone, '
+        'angular strong shapes, sunset sky in clean bands of gold, orange, magenta and deep purple. ',
+    # Expansion 2: two seasonal skies.
+    22: 'Calm painterly storybook night sky, soft gradients from deep midnight blue to teal and violet near the horizon, rolling '
+        'dark blue-green hills in layers, a small bright cluster of nine twinkling stars rising low in the sky, a sprinkle of '
+        'tiny soft stars, a thin silvery moon, gentle and peaceful. ',
+    23: 'Bright pastel spring picture-book art, soft rounded shapes with thin light outlines, flat pastel colours of lemon, '
+        'baby pink, mint, lilac and sky blue, shiny foil highlights, a happy sunny morning. ',
 }
+# The boss skies reuse their city's look (the boss comes from that world), with a stormy sky for Grumble.
+SCENE[24] = SCENE[5].replace('a clean cyan-blue sky with big soft fluffy white clouds that have no outlines',
+                             'a dramatic stormy sky of heavy dark grey-purple clouds with a yellow lightning glow')
+assert SCENE[24] != SCENE[5]
+SCENE[25] = SCENE[9]
+SCENE[26] = SCENE[16]
+SCENE[27] = SCENE[21]
 THING = {
     1: 'Flat modern preschool TV cartoon style, simple soft rounded flat shapes with no outlines, a slightly darker edge colour, warm soft '
        'pastel colours, one soft shadow tone. ',
@@ -76,7 +110,37 @@ THING = {
     10: SCENE[10].replace('deep space blue with ', ''),
     11: 'Classic 1960s stop-motion holiday TV special style, a handmade puppet of felt, clay and painted wood, soft fuzzy fabric '
         'textures, chunky rounded shapes, warm studio lighting with soft shadows, little round shiny button eyes. ',
+    12: '1930s black-and-white rubber-hose cartoon style, grayscale only in charcoal, silver and cream, thick black outlines, bendy '
+        'tube-like arms and legs, round white glove hands, big pie-cut eyes, a soft flicker of old film grain. ',
+    13: 'Sunday newspaper comic strip style, cream newsprint paper, small halftone dot shading, flat printed inks in cyan, magenta, '
+        'yellow and black, thin confident ink outlines, simple round eyes. ',
+    14: 'Bright pastel noodle-limb cartoon style, bubblegum pink, mint, lemon and lilac, soft thick rounded outlines, glossy sugary '
+        'highlights, bendy noodle arms and legs, big round shiny eyes. ',
+    15: 'Moody autumn dusk cartoon style, thick dark brown outlines, flat colour with soft glowing light, russet, amber and deep '
+        'violet, big round glowing eyes. ',
+    16: 'Comic-book pop art style, big halftone dots, bold thick black outlines, flat primary red, yellow, blue and black, colour '
+        'layers printed slightly off to one side, simple round eyes. ',
+    17: 'Curly storybook picture-book style, hand-inked wobbly outlines, crayon-like fills with texture, warm cream paper, stripes '
+        'and swirls, red, teal, mustard and plum, small round dot eyes. ',
+    18: 'Soft watercolour style, loose wet washes with soft blooming edges, visible paper grain, fine pencil outlines, gentle greens, '
+        'sky blue and warm white, kind round dot eyes. ',
+    19: '8-bit retro video game sprite style, big chunky square pixels with hard stair-step edges, a small palette of bright flat '
+        'colours, no smoothing, square pixel eyes. ',
+    20: 'Shiny plastic toy-brick style, every shape built from glossy interlocking bricks with round studs on top, bright primary '
+        'red, yellow, blue, green and white plastic, small reflections, simple printed dot eyes. ',
+    21: 'Bold flat action cartoon style of the early 2000s, thick even dark outlines, flat colour with one hard-edged shadow tone, '
+        'angular strong shapes, sharp expressive eyes. ',
+    22: 'Calm painterly storybook night style, soft gradients, deep midnight blue, teal and violet with warm golden glows, rounded '
+        'friendly shapes, little round shiny eyes. ',
+    23: 'Bright pastel spring picture-book style, soft rounded shapes, thin light outlines, flat pastel lemon, pink, mint and lilac, '
+        'shiny foil highlights, little round dot eyes. ',
 }
+# Not THING[5] itself: its people wording gave Grumble a little peach body under the cloud (17 Dec 2026).
+THING[24] = ('1990s American prime-time sitcom cel animation style, thin even dark brown outlines, flat cel colours with one '
+             'hard-edged shadow tone, huge round bulging white eyes that touch each other with tiny dot pupils. ')
+THING[25] = THING[9]
+THING[26] = THING[16]
+THING[27] = THING[21]
 import re as _re
 # Walls and ground rows use the look without any eye or character wording: with it, the model gave every rock a face.
 PROP = {n: _re.sub(r'(,\s*|\.\s*)?[^,.]*\b(eyes|hands|poses|expressive|slapstick|elastic)\b[^,.]*', '', t).strip(' ,.') + '. '
@@ -125,6 +189,58 @@ WORLDS = {
          'headland far off, a clear summer sky', 'a row of little sand dunes with grass tufts, wrapped presents with ribbons, a small '
          'decorated Christmas tree in a pot, a pair of beach jandals and a sandcastle with a gold star on top along the sand',
          'a very tall thick red and white striped candy cane pole wound with shiny green tinsel, a big red ribbon bow and a gold star on top'),
+    # World 2, Toon Studios.
+    12: ('a wide old black-and-white cartoon town of bendy rubber-hose houses, a wobbly clock tower, a bumpy cobbled street, lamp posts and '
+         'puffy clouds, in soft greys with film scratches', 'a row of bendy lamp posts, wobbly barrels, round bushes and little picket fences along the ground',
+         'a very tall bendy grey brick chimney stack with a round top and a puff of smoke curl'),
+    13: ('a wide Sunday comic strip town on newsprint paper, a row of simple flat houses, trees and hills drawn with halftone dot shading, '
+         'little blank round speech bubbles floating in the sky', 'a row of flat comic-strip bushes, mailboxes, benches and fences along the ground',
+         'a very tall thick comic-panel tower made of stacked blank square panels with thick black borders and halftone shading'),
+    14: ('a wide pastel candy kingdom of gumdrop houses, lollipop trees, swirly noodle hills, a chocolate river and pink cotton-candy clouds',
+         'a row of gumdrops, lollipops, jelly mounds and candy swirls along the ground',
+         'a very tall thick pink and white candy stick tower with spiral stripes and a big round gumdrop on top'),
+    15: ('a wide autumn pine forest at dusk, a wonky wooden cabin with one glowing window, misty ground, orange and purple trees and a '
+         'low pale moon', 'a row of pumpkins, leaf piles, mossy logs, toadstools and little bushes along the forest floor',
+         'a very tall thick twisty dark pine trunk with a few orange autumn leaves and a knot hole'),
+    16: ('a wide comic-book city of tall simple towers with halftone dot shading and bold outlines, yellow starburst shapes in a red and '
+         'blue sky, little blank speech bursts', 'a row of small flat city buildings, fire hydrants, mailboxes and street lamps along the ground',
+         'a very tall thick comic-book skyscraper in red and yellow with rows of square windows, halftone shading and a short antenna on top'),
+    17: ('wide curly storybook hills in stripes of green and mustard, striped round trees, tall wobbly storybook towers with curly roofs and '
+         'a swirly sky', 'a row of curly striped bushes, toadstools, little fences and flower swirls along the ground',
+         'a very tall thick wobbly storybook tower striped in red and cream with a curly pointed roof'),
+    18: ('a wide soft watercolour countryside with rolling green fields, huge soft summer clouds and a few floating grassy islands with '
+         'little trees', 'a row of many closely packed round leafy bushes, big hay bales, clumps of wildflowers and low stone walls with bold clear shapes and strong colour, filling the whole ground',
+         'a very tall thick floating grassy rock pillar with a leafy tree on top and hanging green vines'),
+    19: ('a wide 8-bit video game landscape of chunky pixel mountains, blocky square clouds, pixel hills and a bright pixel sun',
+         'a row of chunky pixel bushes, pixel rocks, pixel blocks and pixel flowers along the ground',
+         'a very tall thick column of chunky stacked pixel stone blocks in grey and brown with a little tuft of pixel grass on top'),
+    20: ('a wide town built of shiny plastic toy bricks, brick houses with studs, a brick bridge, brick trees and a sky of pale blue baseplate',
+         'a row of small brick houses, brick bushes, brick fences and brick flowers along the ground',
+         'a very tall thick tower of stacked red, yellow and blue toy bricks with round studs on top'),
+    21: ('a wide bold flat action-cartoon city of angular towers and bridges against a sunset sky in clean bands of gold, orange, magenta '
+         'and purple', 'a row of many closely packed solid dark navy and purple angular rooftops, water tanks and antennas, bold solid shapes filling the whole bottom',
+         'a very tall thick angular steel tower in navy and orange with a bright round light on top'),
+    # Expansion 2: the seasonal skies.
+    22: ('a wide clear winter night sky over rolling dark hills of New Zealand, a small bright cluster of nine twinkling stars rising '
+         'before dawn, a thin silver moon, soft wisps of cloud, a calm lake reflecting the stars',
+         'a row of low dark flax bushes, tussock grass, round grey boulders and little ferns along the hilltops',
+         'a very tall thick frosty blue-grey rock pillar with a snowy top and a few tiny golden stars glowing near the top'),
+    23: ('a wide bright spring sky over bouncy flower meadows, towers of shiny foil-wrapped chocolate eggs, strings of pastel bunting, '
+         'fluffy white clouds and a rainbow', 'a row of big tulips, daisies, painted eggs in grass nests and little bunting flags along the meadow',
+         'a very tall thick tower of stacked pastel foil-wrapped chocolate eggs in pink, mint, lilac and yellow with a big bow on top'),
+    # Expansion 2: the boss skies.
+    24: ('a wide stormy sky of heavy dark grey-purple clouds with flickers of lightning above a cheerful cartoon town of colourful '
+         'rooftops, chimneys and lamp posts', 'a row of many closely packed bright solid red, teal and yellow rooftops with chimneys and television aerials, bold solid colours filling the whole bottom',
+         'a very tall thick stack of puffy dark grey storm clouds with a yellow zigzag lightning flash through the middle'),
+    25: ('a wide neon night sky high above a robot city, glowing towers far below, gears, floating lights, sparkling stars and sky-bridges',
+         'a row of small glowing rooftops, antennas, pipes and signal lights along the bottom',
+         'a very tall thick rounded robot tower of navy metal with rows of glowing cyan windows, big gears and a pink glowing antenna on top'),
+    26: ('a wide comic-book sky of cream paper with big halftone dots, dripping black ink streaks, colourful starbursts and little blank '
+         'speech bursts above a comic city', 'a row of flat comic buildings with halftone shading, ink puddles and ink drips along the bottom',
+         'a very tall thick column of dripping black ink with halftone dot shading and a yellow starburst on top'),
+    27: ('a wide sunset sky in bands of gold, orange, magenta and purple, full of colourful patchwork hot-air balloons of many sizes '
+         'drifting above a flat action-cartoon city', 'a row of angular rooftops, flagpoles with bunting and tiny balloons tied to chimneys along the bottom',
+         'a very tall thick tower of three stacked striped hot-air balloons in red, yellow and teal tied together with rope'),
 }
 
 # Art plan section 5a. (level style, rider and craft). Riders are our own made-up characters.
@@ -153,6 +269,41 @@ FLYERS = {
     'santa-fantail': (None, 'a cute round cartoon New Zealand fantail bird, grey-brown back, cream-yellow belly, a white eyebrow stripe, '
                       'big friendly cartoon eyes, a tiny beak and a big spread fan-shaped tail with white edges, wearing a little red '
                       'Santa hat with a white fluffy brim and pom-pom'),
+    # World 2 (Toon Studios): one per level, keyed to the level's world number.
+    'tin-copter': (12, 'a bendy dented tin can with a little spinning propeller on top and a round-faced cat waving from the opening, '
+                   'a curly cat tail hanging out'),
+    'paper-kite': (13, 'a big diamond-shaped newspaper kite with a long tail of paper bows, a kid in a stripy shirt holding on tight and grinning'),
+    'gummy-balloon': (14, 'a plump see-through orange gummy-bear shaped hot-air balloon with a tiny wicker basket, a stripy candy rope and a happy face'),
+    'lantern-owl': (15, 'a round fluffy brown owl with big round eyes carrying a little glowing golden lantern in its claws, wings spread'),
+    'hero-pigeon': (16, 'a plump grey pigeon wearing a flowing red cape and a small blue mask, one wing stretched forward in a hero pose'),
+    'unicycle-bird': (17, 'a tall long-legged bird with a curly crest balancing on a red and white stripy unicycle, wearing a little propeller hat'),
+    'leaf-glider': (18, 'a fluffy round forest critter with big ears and a bushy tail riding a big green leaf like a hang glider'),
+    'pixel-dragon': (19, 'a little green dragon with tiny wings and a curly tail, a happy square face and a puff of pixel sparks'),
+    'brick-biplane': (20, 'a bright red toy-brick biplane with two yellow brick wings and a spinning propeller, a little round-headed brick figure pilot in goggles'),
+    'super-toaster': (21, 'a shiny chrome flying toaster with two little wings and a rocket flame, a tiny hero hamster in a red cape popping out of the top'),
+    'silver-screen': (None, 'a cute round cartoon fantail bird made of shining silver feathers like an old film star, big friendly cartoon eyes, '
+                      'a tiny beak, a big spread silver fan-shaped tail, and a tiny black and white clapperboard held under one wing'),
+    # Expansion 2: seasonal flyers and the boss flyers.
+    'night-ruru': (None, 'a sleepy round brown ruru owl with big golden eyes, soft speckled feathers and a little glowing gold star on its chest'),
+    'star-kite': (22, 'a kite shaped like a bird glowing softly with golden starlight, sparkling dust trailing from its tail and a long ribbon of tiny stars'),
+    'bunny-copter': (23, 'a fluffy white bunny with long pink-lined ears spinning round like helicopter blades, a little yellow bow tie'),
+    'egg-pod': (23, 'a shiny golden egg with little feathered wings, a fluffy yellow chick peeking out of a round hole in the top'),
+    'little-grumble': (24, 'a small grumpy grey rain cloud whose whole body is one round puffy cloud, the face drawn on the cloud itself with big bushy eyebrows and a little frown, tiny stubby cloud arms, tiny raindrops falling from it'),
+    'robo-crow': (25, 'a little clanky robot crow of navy metal with a small jet pack and one big glowing cyan eye, bolts on its wings'),
+    'inky': (26, 'a small wobbly black ink blob with big googly eyes and a cheeky grin, a few drips and splats around it'),
+    'baron-balloon': (27, 'a little round patchwork hot-air balloon in red, yellow and teal patches with a tiny basket and a big curly moustache'),
+}
+# The bosses (art.ts BOSS_IDS): level id -> (world n, look from shared/toonflap/levels.ts BOSS_LEVELS boss.look, written out as a design).
+BOSSES = {
+    'boss-grumble': (24, 'a big friendly-silly grumpy grey rain cloud whose whole body is one huge round puffy cloud, the face drawn on the cloud itself with huge bushy eyebrows, a wobbly pout and chubby cheeks, two stubby puffy cloud arms, a few raindrops dripping from its bottom'),
+    'boss-crow': (25, 'a big clanky navy-blue robot crow with a round chubby body, a pair of jet pack nozzles, big bolted metal wings, a goofy beak and one big glowing cyan eye'),
+    'boss-ink': (26, 'a big wobbly black ink blob whose whole body is one round glossy blob of ink, huge googly eyes and a cheeky wide grin on the blob itself, two stubby drippy blob arms, drippy edges and a few ink splats around it'),
+    'boss-baron': (27, 'a round jolly baron with a big curly moustache, a feathered hat and a tiny monocle, standing in the basket of a giant patchwork hot-air balloon in red, yellow and teal'),
+}
+BOSS_POSES = {
+    'idle': 'a big grumpy-silly grin, arms up ready to throw something, bouncing a little',
+    'hurt': 'squashed flat and wobbly after being hit, spiral dizzy eyes, little stars circling its head',
+    'defeated': 'flopped down and deflated, tired droopy eyes, one little arm waving a small white flag',
 }
 # Poses share a seed so they look alike. Birds get two flaps; everything else flies in one picture (code tilts it).
 BIRD_POSES = {'glide': 'gliding with wings spread out flat', 'up': 'flapping with both wings raised high above its back'}
@@ -166,6 +317,14 @@ TRAILS = {
     'mouse-tail': 'a short curly pink mouse tail with a little heart at the tip',
     'rainbow-stars': 'a plump rainbow-coloured five-pointed star',
     'candy-canes': 'a small red and white striped candy cane with a tiny green bow',
+    'film-strip': 'a short curl of black film strip with three little square frames and white sprocket holes',
+    'ink-splats': 'a glossy black ink splat with a few little drips',
+    'pow-stars': 'a spiky yellow and red comic burst shape with a bold black outline',
+    'pixel-blocks': 'a chunky square pixel block in bright green and yellow',
+    'sprinkles': 'a little cluster of rainbow sprinkles on a pink icing dot',
+    'star-dust': 'a small golden star with a few tiny sparkles floating around it',
+    'jelly-beans': 'a plump shiny jelly bean in bright orange with a white highlight',
+    'thunder-bolts': 'a zigzag yellow lightning bolt with a thin orange outline',
 }
 EXTRAS = {
     'jellyfish': (3, 'a goofy pink jellyfish with a round wobbly bell and curly tentacles, big happy eyes, floating alone'),
@@ -178,6 +337,45 @@ EXTRAS = {
     'bump-stars': (None, 'a little ring of five spinning yellow cartoon stars and tiny swirls, the kind seen after a bonk'),
     # The Christmas level's pickup (25 Nov 2026).
     'present': (11, 'a small square wrapped Christmas present box in shiny red paper with a gold ribbon tied in a big bow on top'),
+    # World 2 (Toon Studios) and Expansion 2.
+    'spring': (12, 'a bouncy coiled metal spring bounce pad on a round flat base, squashed a little, with a small puff of dust'),
+    'portal': (13, 'an upright rectangular comic panel frame with a thick black border and a swirling blue and magenta whirl in the middle, little sparkles'),
+    'key': (19, 'a chunky golden pixel key with a round head and square teeth, shining'),
+    'firefly': (None, 'a friendly firefly with a round glowing yellow tail, little wings and a soft golden glow around it'),
+    'storm-cloud': (21, 'a goofy dark purple-grey storm cloud with a smirking face, sharp eyebrows and little lightning zigzags'),
+    'brick': (20, 'a single chunky bright red toy brick with round studs on top, a little tilted, glossy'),
+    'star-pickup': (22, 'a plump glowing golden five-pointed star with a soft halo and tiny sparkles'),
+    'egg-pickup': (23, 'a shiny pastel painted egg with pink and mint zigzag stripes, a gold bow and a white sparkle'),
+    'throw-grumble': (24, 'a small round puffy grey storm-cloud puff with a tiny cross face and three raindrops falling from it'),
+    'throw-crow': (25, 'a chunky metal gear with bolts and a little cyan glow, spinning'),
+    'throw-ink': (26, 'a glossy black ink blob splat with a cheeky face and a few drips'),
+    'throw-baron': (27, 'a round striped sandbag tied with a little rope, bulging and heavy'),
+}
+# Workshop (shared/toonflap/workshop.ts): a hat or a sticker, one small chunky icon in the plain style.
+HATS = {
+    'party': 'a pointed party hat in pink and yellow stripes with a fluffy pom-pom and little stars',
+    'cap': 'a blue baseball cap with a round button on top and a curved peak',
+    'bow': 'a big red satin bow with two loops and two ribbon tails',
+    'top-hat': 'a tall black top hat with a red ribbon band',
+    'crown': 'a golden crown with five points, round red and blue jewels and a little cushion at the base',
+    'helmet': 'a shiny round yellow hero helmet shown on its own as a single object, seen from the side, a small red star on the front and a chin strap',
+    'wizard': 'a tall pointed purple wizard hat with golden stars and moons and a wide curled brim',
+    'santa': 'a red Santa hat with a fluffy white brim and a white pom-pom',
+    'bunny-ears': 'a thin curved pastel pink headband arc shown on its own as a single object, with two tall white bunny ears with pink insides standing up from it',
+    'beanie': 'a cosy knitted teal winter beanie with a stripy cuff and a big woolly pom-pom',
+}
+STICKERS = {
+    'heart': 'a plump shiny red heart with a white highlight',
+    'star': 'a plump golden five-pointed star with a white highlight',
+    'bolt': 'a bright yellow lightning bolt with an orange edge',
+    'film': 'a small square of film strip with three frames and white sprocket holes, a little star in the middle frame',
+    'pow': 'a spiky yellow and red comic explosion burst with a bold outline, blank in the middle',
+    'rainbow': 'a bright rainbow arch in red, orange, yellow, green, blue and purple with a puffy white cloud at each end',
+    'cloud': 'a dark grey storm cloud with a yellow lightning bolt below it',
+    'gear': 'a chunky silver gear with a round hole in the middle',
+    'ink': 'a glossy black ink splat with a few drips',
+    'balloon': 'a round shiny red balloon with a white highlight and a curly string',
+    'medal': 'a round golden medal with a star in the middle, hanging from a red and blue ribbon',
 }
 
 SQUARE = (832, 832)
@@ -225,6 +423,15 @@ PICTURES['potion'] = (PLAIN + 'A round glass cartoon potion bottle with a cork, 
                       'and a soft glow, a single icon.' + SPRITE, SQUARE, None)
 for e, (lvl, words) in EXTRAS.items():
     PICTURES[f'extra-{e}'] = ((THING[lvl] if lvl else PLAIN) + words.capitalize() + '.' + SPRITE + KIDS, SQUARE, None)
+for b, (n, words) in BOSSES.items():
+    for pose, how in BOSS_POSES.items():
+        # Same seed across a boss's three poses (seed_for), and the boss faces left, towards the player who flies right.
+        PICTURES[f'{b}-{pose}'] = (THING[n] + f'{words.capitalize()}, {how}. A big friendly silly villain for young children, cheerful and not scary. '
+                                   'Side view, the whole body turned to face left.' + SPRITE + KIDS, SQUARE, None)
+for h, words in HATS.items():
+    PICTURES[f'hat-{h}'] = (PLAIN + words.capitalize() + ', a single small chunky icon.' + SPRITE, SQUARE, None)
+for k, words in STICKERS.items():
+    PICTURES[f'sticker-{k}'] = (PLAIN + words.capitalize() + ', a single small chunky icon.' + SPRITE, SQUARE, None)
 PICTURES['ui-perch'] = (PLAIN + 'A short wooden post with a little red and yellow triangle flag on top, a checkpoint marker.' + SPRITE, SQUARE, None)
 PICTURES['ui-nest'] = (PLAIN + 'A round cosy bird nest of woven twigs and soft feathers, seen from the side, a finish line goal.' + SPRITE, SQUARE, None)
 PICTURES['ui-badge'] = (PLAIN + 'A blank round bright yellow badge coin with a thick orange rim and nothing written on it.' + SPRITE, SQUARE, None)
@@ -244,7 +451,7 @@ PICTURES['card'] = (PLAIN + 'Wide game card scene, 16:9: a cute round grey-brown
 
 def seed_for(name: str, n: int) -> int:
     # Poses of one flyer share a seed (the part before the pose), so they look alike.
-    base = name.rsplit('-', 1)[0] if name.endswith(('-glide', '-up', '-perched', '-cheer', '-dizzy')) else name
+    base = name.rsplit('-', 1)[0] if name.endswith(('-glide', '-up', '-perched', '-cheer', '-dizzy', '-idle', '-hurt', '-defeated')) else name
     return (sum(map(ord, base)) * 7919 + n * 104729) % 2**32
 
 
@@ -413,6 +620,12 @@ def tidy(force: bool):
             kind, size, quality = 'flyers', 256, 82
             if name.startswith('trail-'):
                 kind, size, name = 'trails', 64, name[6:]
+            elif name.startswith('boss-'):
+                kind = 'bosses'  # bosses/boss-grumble-idle.webp: the name stays whole
+            elif name.startswith('hat-'):
+                kind, size = 'hats', 128
+            elif name.startswith('sticker-'):
+                kind, size = 'stickers', 128
             elif name.startswith('extra-'):
                 kind, name = 'extras', name[6:]
             elif name.startswith('ui-'):

@@ -8,6 +8,7 @@ import { turnDay } from '../../../shared/unlimited';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
+import type { CupBoard } from '../../../shared/toonflap/cup';
 import { admin, rpcCaller } from '../_shared/admin';
 
 declare const Deno: {
@@ -74,6 +75,15 @@ Deno.serve(
       return done === 'busy' ? 'busy' : (done ?? false);
     },
     board: (player) => call<DashBoard>('toonflap_dash_board', { player }),
+    async cupSave(player, week, level, seconds) {
+      const { error } = await admin.rpc('toonflap_cup_save', { player, week, level, seconds });
+      if (error) console.error(`toonflap: cup save failed (${error.code ?? 'unknown'})`);
+    },
+    cupBoard: (player, week, levels) => call<Pick<CupBoard, 'rows' | 'mine' | 'times'>>('toonflap_cup_board', { player, week, levels }),
+    async cupAwards(week, levels) {
+      const { error } = await admin.rpc('toonflap_cup_awards', { week, levels });
+      if (error) console.error(`toonflap: cup awards failed (${error.code ?? 'unknown'})`);
+    },
     async recordAnswers(player, once, answers) {
       // Saved the one approved way: per pack, each pack's own quick time, and counted for the teacher's focus results.
       await recordMathsAnswers((name, args) => admin.rpc(name, args), player, answers, once, 'toonflap');

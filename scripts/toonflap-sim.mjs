@@ -70,9 +70,9 @@ for (const def of mod.ALL_LEVELS) {
   row.wobblyBumps = wobbly / 20;
   // Medals. Gold: a perfect run with every bonus (or every flying second, maths off), rounded up.
   // Silver: SILVER_BUMPS bumps (each 3 s plus about the time to fly back) and SILVER_MISSES missed bonuses.
-  const bonus = sec(course.perches.length * config.CHECK_BONUS_STEPS + course.signs.length * config.TAILWIND_STEPS);
+  const bonus = sec(course.perches.length * config.CHECK_BONUS_STEPS + course.signs.length * (course.tailwind ?? config.TAILWIND_STEPS));
   const bumpCost = sec(config.BUMP_PENALTY_STEPS) + def.spacing * config.RESPAWN_BACK;
-  const miss = config.SILVER_MISSES * (course.signs.length ? sec(config.TAILWIND_STEPS) : sec(config.CHECK_BONUS_STEPS));
+  const miss = config.SILVER_MISSES * (course.signs.length ? sec(course.tailwind ?? config.TAILWIND_STEPS) : sec(config.CHECK_BONUS_STEPS));
   const gold = Math.ceil(sec(flying) - bonus + 0.5);
   const goldPlain = Math.ceil(sec(flying) + 0.5);
   medals[def.id] = {
@@ -112,7 +112,7 @@ for (const def of mod.ALL_LEVELS) {
 }
 
 if (WRITE_MEDALS) {
-  const body = Object.entries(medals).map(([id, m]) => `  ${id}: { gold: ${m.gold}, silver: ${m.silver}, goldPlain: ${m.goldPlain}, silverPlain: ${m.silverPlain} },`).join('\n');
+  const body = Object.entries(medals).map(([id, m]) => `  ${/^[a-z0-9]+$/.test(id) ? id : `'${id}'`}: { gold: ${m.gold}, silver: ${m.silver}, goldPlain: ${m.goldPlain}, silverPlain: ${m.silverPlain} },`).join('\n');
   writeFileSync('shared/toonflap/medals.ts', `/**
  * Medal times for each level, in seconds. Written by the sim: npm run toonflap:sim -- --write-medals
  * (scripts/toonflap-sim.mjs). Don't edit by hand.

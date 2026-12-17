@@ -38,4 +38,5 @@ export const saveCentury = (c: CenturyPicks) => {
 export const withCentury = (saved: Picks, c: CenturyPicks, days: number | null): Picks => ({
   flyer: c.lark && hasUnlock(LARK_UNLOCK, days ?? 0) ? LARK : saved.flyer,
   trail: c.trail && hasUnlock(TRAIL_UNLOCK, days ?? 0) ? RUNG_TRAIL : saved.trail,
+  ...(saved.looks ? { looks: saved.looks } : {}),
 });

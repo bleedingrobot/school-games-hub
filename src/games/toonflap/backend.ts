@@ -6,8 +6,9 @@
  */
 import type { DashBoard, DashFinishReply, FinishReply, GapSign, Picks, Reply, StartReply } from '../../../shared/toonflap/server';
 import type { Progress } from '../../../shared/toonflap/collection';
+import type { CupBoard } from '../../../shared/toonflap/cup';
 
-export type { DashBoard, DashFinishReply, FinishReply, GapSign, Picks, StartReply };
+export type { CupBoard, DashBoard, DashFinishReply, FinishReply, GapSign, Picks, StartReply };
 
 export interface Loaded {
   enabled: boolean;
@@ -34,6 +35,8 @@ export interface ToonFlapBackend {
   start(level: string, gentle: boolean): Promise<StartReply>;
   /** Marks a check's answer once; asking again for the same slot gives the first mark. */
   answer(seed: string, slot: number, value: number, ms: number): Promise<CheckMark>;
+  /** An answer gap was flown through: was it the right one? (The first pick of each gap is kept.) */
+  gap(seed: string, sign: number, pick: number): Promise<boolean>;
   /** `flaps` is encodeFlaps() of the step numbers. */
   finish(seed: string, flaps: string, potionUsed: boolean): Promise<FinishReply>;
   /** Sky Dash (open after level 5). */
@@ -41,6 +44,8 @@ export interface ToonFlapBackend {
   /** `potion`: the pupil brought a revive potion (the server uses it only on a bump nothing else saved). Null: not checked. */
   dashFinish(seed: string, flaps: string, potion: boolean): Promise<DashFinishReply | null>;
   board(): Promise<DashBoard>;
+  /** The Weekly Cup: this week's 3 levels, your times, and the class board. */
+  cup(): Promise<CupBoard>;
 }
 
 /** A refusal or failure, with words a child (or their teacher) can be shown. */
@@ -64,13 +69,14 @@ export function fromServer(send: Send): ToonFlapBackend {
   return {
     load: async () => (await ask({ action: 'load' })) as unknown as Loaded,
     savePicks: async (picks) => {
-      await ask({ action: 'picks', flyer: picks.flyer, trail: picks.trail });
+      await ask({ action: 'picks', flyer: picks.flyer, trail: picks.trail, ...(picks.looks ? { looks: picks.looks } : {}) });
     },
     start: async (level, gentle) => (await ask({ action: 'start', level, gentle })) as unknown as StartReply,
     answer: async (seed, slot, value, ms) => {
       const r = await ask({ action: 'answer', seed, slot, value, ms });
       return { correct: r.correct === true, answer: Number(r.answer) };
     },
+    gap: async (seed, sign, pick) => (await ask({ action: 'gap', seed, sign, pick })).right === true,
     finish: async (seed, flaps, potion) => {
       try {
         return (await ask({ action: 'finish', seed, flaps, potion })) as unknown as FinishReply;
@@ -92,5 +98,6 @@ export function fromServer(send: Send): ToonFlapBackend {
       }
     },
     board: async () => (await ask({ action: 'board' })) as unknown as DashBoard,
+    cup: async () => (await ask({ action: 'cup' })) as unknown as CupBoard,
   };
 }
