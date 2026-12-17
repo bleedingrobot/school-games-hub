@@ -14,13 +14,13 @@
  *   three: floors 1 to 12), deeperCleared(p), deeperGolds(p), deeperOpen(p) (floor 12 cleared: the deeper floors show)
  *   floorOpen(p, n, today, unlimited?, double?) (n 1 to 24: deeper floors 13 to 24 follow floor 12, one a day), opensTomorrow(p, today, unlimited?, double?), gemsLeftToday(p, today)
  *   addRun(p, run, today, unlimited?, double?) -> { progress, unlocks }
- *   buy(p, upgrade) (counts `upgrades`), equip(p, itemId), unequip(p, slot), salvage(p, itemId), pickHero(p, hero) -> Progress | CampRefusal
+ *   buy(p, upgrade) (counts `upgrades`), equip(p, itemId), unequip(p, slot), salvage(p, itemId), salvageAll(p), pickHero(p, hero) -> Progress | CampRefusal
  *   (camp.ts does the sums)
  *   betterItem(p) -> an unequipped bag item better than what is worn (or null), nextStep(p, today, unlimited?, double?) -> string
  */
 import { BAG_SIZE, GEMS_A_DAY, REPLAY_SHARE } from './config';
 import {
-  buyUpgrade, emptyCamp, equipItem, fixCamp, pickHero as campPickHero, priceOf, salvage as campSalvage, unequip as campUnequip, upgradeById,
+  buyUpgrade, emptyCamp, equipItem, fixCamp, pickHero as campPickHero, priceOf, salvage as campSalvage, salvageAll as campSalvageAll, unequip as campUnequip, upgradeById,
   type CampRefusal, type CampState, type Upgrade,
 } from './camp';
 import type { Medal } from './engine';
@@ -254,6 +254,7 @@ export function buy(p: Progress, id: string): Progress | CampRefusal {
 export const equip = (p: Progress, itemId: string): Progress | CampRefusal => equipItem(readProgress(p), itemId);
 export const unequip = (p: Progress, slot: string): Progress | CampRefusal => campUnequip(readProgress(p), slot);
 export const salvage = (p: Progress, itemId: string): Progress | CampRefusal => campSalvage(readProgress(p), itemId);
+export const salvageAll = (p: Progress): Progress | CampRefusal => campSalvageAll(readProgress(p));
 export const pickHero = (p: Progress, hero: string): Progress | CampRefusal => campPickHero(readProgress(p), hero);
 
 /** An item in the bag that is better than what is worn in its slot (the best such), or null. */

@@ -17,7 +17,7 @@
  *                            it buys straight away: { bought: true, item, progress }.
  *           {answer: value, ms} -> { correct, answer, bought, item, progress }   right buys the asked upgrade (price checked again),
  *                            wrong clears the ask. Records the answer (once = `${ask.at}:${upgrade}`).
- *           {equip: itemId} | {unequip: slot} | {salvage: itemId} | {hero: id} -> { progress }   no question
+ *           {equip: itemId} | {unequip: slot} | {salvage: itemId} | {salvageAll: true} | {hero: id} -> { progress }   no question
  *   guide   -> { progress }   the guided first go is done (progress.guideDone = true)
  *
  * Nothing that counts comes from the browser: not the gems, medal, loot or health; only the inputs, which the server replays.
@@ -35,7 +35,7 @@ import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '..
 import { turnsToday } from '../unlimited';
 import { loadoutFrom, priceOf, upgradeById, type Loadout } from './camp';
 import {
-  addRun, buy, emptyProgress, equip, floorOpen, gemsLeftToday, nextStep, opensTomorrow, pickHero, publicProgress, readProgress, salvage, unequip,
+  addRun, buy, emptyProgress, equip, floorOpen, gemsLeftToday, nextStep, opensTomorrow, pickHero, publicProgress, readProgress, salvage, salvageAll, unequip,
   type Progress, type Unlocks,
 } from './collection';
 import { POINT_RUNS_A_DAY, POINTS, RUNS_A_DAY, STEPS_PER_SECOND } from './config';
@@ -218,6 +218,7 @@ const REFUSALS: Record<string, string> = {
   gems: 'Not enough gems yet.',
   'not-owned': 'That isn’t in your bag.',
   equipped: 'Take it off before you salvage it.',
+  nothing: 'Everything in your bag is being worn.',
 };
 
 /** Questions from the focus pack, never one the server can't mark. */
@@ -475,6 +476,7 @@ async function shop(services: DeepglowServices, player: string, body: Record<str
   if (typeof body.equip === 'string') return change(equip(p, body.equip));
   if (typeof body.unequip === 'string') return change(unequip(p, body.unequip));
   if (typeof body.salvage === 'string') return change(salvage(p, body.salvage));
+  if (body.salvageAll === true) return change(salvageAll(p));
   if (typeof body.hero === 'string') return change(pickHero(p, body.hero));
   return bad();
 }

@@ -31,6 +31,8 @@ export interface DeepglowBackend {
   shopUnequip(slot: Slot): Promise<PublicProgress>;
   /** Salvages a bag item (never an equipped one) for gems (free). */
   shopSalvage(itemId: string): Promise<PublicProgress>;
+  /** Salvages every bag item that isn't worn (free). */
+  shopSalvageAll(): Promise<PublicProgress>;
   /** Swaps to another hero (free). */
   shopHero(hero: HeroId): Promise<PublicProgress>;
   /** The guided first go is done (or skipped): it isn't offered again on any device. */

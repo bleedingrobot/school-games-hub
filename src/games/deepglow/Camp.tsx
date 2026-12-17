@@ -95,6 +95,7 @@ export function Camp({ progress, backend, firstTime, onProgress, onBack, onGoDow
   const [asked, setAsked] = useState<{ upgrade: Upgrade; q: PublicQuestion } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [salvaging, setSalvaging] = useState<string | null>(null);
+  const [salvagingAll, setSalvagingAll] = useState(false);
   const [tip, setTip] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const camp = fixCamp(progress.camp);
@@ -147,6 +148,9 @@ export function Camp({ progress, backend, firstTime, onProgress, onBack, onGoDow
   const pickedItem = progress.bag.find((i) => i.id === picked) ?? null;
   const worn = (slot: Slot) => progress.bag.find((i) => i.id === camp.equipped[slot]) ?? null;
   const isWorn = (i: Item) => camp.equipped[i.slot] === i.id;
+  /** Everything in the bag not being worn: what "Salvage all unworn" would turn into gems. */
+  const spare = progress.bag.filter((i) => !isWorn(i));
+  const spareGems = spare.reduce((t, i) => t + salvageValue(i), 0);
   const back = screenUrl('camp', true);
 
   return (
@@ -234,7 +238,21 @@ export function Camp({ progress, backend, firstTime, onProgress, onBack, onGoDow
           </section>
 
           <section className="dg-panel" aria-labelledby="dg-bag-h">
-            <h3 id="dg-bag-h" className="dg-h3">Treasure <span className="dg-dim">({progress.bag.length} of {BAG_SIZE} in the bag)</span></h3>
+            <div className="dg-bag__head">
+              <h3 id="dg-bag-h" className="dg-h3">Treasure <span className="dg-dim">({progress.bag.length} of {BAG_SIZE} in the bag)</span></h3>
+              {spare.length > 0 && (salvagingAll ? (
+                <span className="dg-row dg-bag__all">
+                  <span>Salvage {spare.length} {spare.length === 1 ? 'item' : 'items'} you aren’t wearing for {spareGems} gems?</span>
+                  <button type="button" className="dg-btn dg-btn--small dg-btn--glow" disabled={busy !== null}
+                    onClick={() => { setSalvagingAll(false); setPicked(null); void run('salvage-all', () => backend.shopSalvageAll(), `Salvaged ${spare.length} ${spare.length === 1 ? 'item' : 'items'}. +${spareGems} gems.`); }}>Salvage all</button>
+                  <button type="button" className="dg-btn dg-btn--small dg-btn--ghost" onClick={() => setSalvagingAll(false)}>Keep them</button>
+                </span>
+              ) : (
+                <button type="button" className="dg-btn dg-btn--small dg-btn--ghost" disabled={busy !== null} onClick={() => setSalvagingAll(true)}>
+                  Salvage all unworn · {spareGems} gems
+                </button>
+              ))}
+            </div>
             <div className="dg-equipped" role="group" aria-label="Worn">
               {SLOTS.map((slot) => {
                 const w = worn(slot);
