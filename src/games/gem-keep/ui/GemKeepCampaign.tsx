@@ -7,7 +7,8 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CAMPAIGN } from '../../../../shared/gem-keep/levels';
-import { WORLD_SIZE } from '../../../../shared/gem-keep/config';
+import { WORLD_SIZE, worldOf } from '../../../../shared/gem-keep/config';
+import { trackUrl, useMusic } from '../../classlive/music';
 import { NO_LADDER } from '../../../../shared/maths/place';
 import { AUTO_FOCUS, currentFocus as anyFocus, focusKey, focusNote, hasFocus, makeFocusPack, type MathsFocus } from '../../../../shared/maths/focus';
 import { showingPack, type ShowingPack, type ShownAnswer } from '../../../../shared/maths/claim';
@@ -230,6 +231,9 @@ export function GemKeepCampaign({
   // level shows blurred behind everything, so no hub colour shows round the edges.
   const level = playing === null ? null : mode === 'endless' ? ENDLESS_LEVEL : mode === 'heroic' ? heroicLevel(CAMPAIGN[playing]) : CAMPAIGN[playing];
   const campaignLevel = playing === null ? null : CAMPAIGN[playing];
+  // The Underdeep's own music in World 2 levels and the Endless Depths, once it's made (World 1 keeps the game's track).
+  const deep = mode === 'endless' || (playing !== null && worldOf(playing) === 2);
+  useMusic(deep && trackUrl('game-gem-keep-deep') ? 'game-gem-keep-deep' : null, true);
   const root = useRef<HTMLDivElement>(null);
   useGameKeys(root, !storyOpen);
   const backdrop = campaignLevel ? boardUrl(mode === 'endless' ? ENDLESS.opensAfter : campaignLevel.id, true) : campaignUrl(true);
