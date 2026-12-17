@@ -1,6 +1,6 @@
 # Cozy Island (id `cozy`)
 
-**Status (17 Dec 2026 NZ):** built (island, server, database, quests, Bella clips); first PR going live with the code switch off, then switched on. Home card and quest pictures painted on JamesGaming.
+**Status (18 Dec 2026 NZ):** LIVE and on for pupils (#1376 game, #1378 switch-on). Part 2: the Cozy Island Cup trophy (visit on 20 different days, migration 20261218061309_cozy_trophy.sql, painted in three metals), its own music (`game-cozy.mp3`, ACE-Step), achievement and trophy pop-ups after each marked question, 🎵 button, and island messages moved clear of the buttons on upright iPads.
 
 James, 17 Dec 2026 ~11:55pm NZ: "Last one" (github.com/juw12), then pointed at https://juw12.github.io/p/cozy-island/. He picked the name **Cozy Island** (kept the original) on a card, and asked: "make sure we plan how the maths is getting in".
 
