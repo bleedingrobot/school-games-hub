@@ -1,0 +1,431 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. docs/DEEPGLOW-ART-PLAN.md",
+  "game": "deepglow",
+  "filename_prefix": "deepglow/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright storybook video game art for children, soft painterly shading, glowing magical light in a cave, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, gore, blood, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/deepglow-art",
+  "picks": "docs/deepglow-art/picks.json",
+  "art_dir": "src/games/deepglow/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-deepglow",
+      "prompt": "A young explorer child with a glowing lantern standing at the mouth of a huge cave whose ceiling is covered in tiny blue-green glow-worm lights, friendly round cave critters with big eyes peeking from behind glowing crystals, a treasure chest glowing gold on a rock, mossy stones, magical and cosy, storybook landscape, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "deepglow"
+    },
+    {
+      "name": "back-map",
+      "prompt": "A tall cross-section of an enormous underground cave going down in three layers: mossy green caves with ferns and mushrooms at the top, shining blue ice-crystal caverns in the middle, warm orange glowing ember caves with lava at the bottom, a winding stone path with little landings zig-zagging down through all three, blue-green glow-worm lights sparkling on the ceilings, no characters, no text.",
+      "size": [
+        864,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "map"
+    },
+    {
+      "name": "back-camp",
+      "prompt": "A cosy explorers' camp inside a cave: a small campfire, a tent, a blacksmith's anvil and forge with glowing coals, a wooden rack of swords and shields, a treasure bag, lanterns hanging on posts, a cave ceiling sparkling with blue-green glow-worm lights, wide view, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "camp"
+    },
+    {
+      "name": "back-title",
+      "prompt": "A magical deep cave full of blue-green glow-worm lights hanging like stars from the ceiling, glowing crystals and soft mist, an underground pool reflecting the lights, wide calm view, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "title"
+    },
+    {
+      "name": "hero-knight",
+      "prompt": "Video game hero character, a brave young knight child in shiny silver armour with a blue tunic, a small round helmet, holding a short sword and a little lantern on the belt, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, standing ready, facing down and to the right. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "heroes",
+      "file": "knight",
+      "max": 384
+    },
+    {
+      "name": "hero-mage",
+      "prompt": "Video game hero character, a young frost mage child in a pale blue hooded robe with snowflake patterns, holding a crystal staff glowing icy blue, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, standing ready, facing down and to the right. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "heroes",
+      "file": "mage",
+      "max": 384
+    },
+    {
+      "name": "hero-guardian",
+      "prompt": "Video game hero character, a sturdy young guardian child in golden-brown armour with a big round shield with a glowing sun mark, holding a small warhammer, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, standing ready, facing down and to the right. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "heroes",
+      "file": "guardian",
+      "max": 384
+    },
+    {
+      "name": "critter-slime",
+      "prompt": "Video game monster, a round green jelly slime blob with a moss tuft on top, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, cute and friendly for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "critters",
+      "file": "slime",
+      "max": 320
+    },
+    {
+      "name": "critter-bat",
+      "prompt": "Video game monster, a small purple cave bat with round wings spread, fluffy, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, cute and friendly for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "critters",
+      "file": "bat",
+      "max": 320
+    },
+    {
+      "name": "critter-hopper",
+      "prompt": "Video game monster, a little red-capped mushroom creature with tiny legs, hopping, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, cute and friendly for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "critters",
+      "file": "hopper",
+      "max": 320
+    },
+    {
+      "name": "critter-crab",
+      "prompt": "Video game monster, a small crab made of shiny blue crystal with sparkly claws, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, cute and friendly for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "critters",
+      "file": "crab",
+      "max": 320
+    },
+    {
+      "name": "critter-wisp",
+      "prompt": "Video game monster, a floating frosty white-blue ghostly wisp with a snowflake glow, not scary, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, cute and friendly for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "critters",
+      "file": "wisp",
+      "max": 320
+    },
+    {
+      "name": "critter-imp",
+      "prompt": "Video game monster, a little cheeky orange ember imp with small flame hair and tiny horns, not scary, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, cute and friendly for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "critters",
+      "file": "imp",
+      "max": 320
+    },
+    {
+      "name": "critter-bones",
+      "prompt": "Video game monster, a funny cartoon skeleton with a wobbly round skull and a goofy grin, holding a bone club, silly not scary, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, cute and friendly for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "critters",
+      "file": "bones",
+      "max": 320
+    },
+    {
+      "name": "critter-archer",
+      "prompt": "Video game monster, a small goblin-like cave critter in a leaf hood holding a slingshot with glowing pebbles, cute not scary, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, cute and friendly for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "critters",
+      "file": "archer",
+      "max": 320
+    },
+    {
+      "name": "boss-king",
+      "prompt": "Video game boss monster, a giant mushroom king with a huge spotted red cap like a crown, a mossy beard, tiny arms holding a mushroom sceptre, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, big and impressive but not frightening, for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "king",
+      "max": 512
+    },
+    {
+      "name": "boss-wyrm",
+      "prompt": "Video game boss monster, a big friendly-looking serpent dragon made of glowing blue crystal, coiled, with crystal spikes on its back, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, big and impressive but not frightening, for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "wyrm",
+      "max": 512
+    },
+    {
+      "name": "boss-golem",
+      "prompt": "Video game boss monster, a huge round golem made of dark rock with glowing orange lava cracks and big stone fists, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, big and impressive but not frightening, for children. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "bosses",
+      "file": "golem",
+      "max": 512
+    },
+    {
+      "name": "prop-chest",
+      "prompt": "Video game object, a closed wooden treasure chest with gold bands and a glowing keyhole, seen from a three-quarter view from slightly above (isometric game angle). Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "props",
+      "file": "chest",
+      "max": 320
+    },
+    {
+      "name": "prop-chest-open",
+      "prompt": "Video game object, an open wooden treasure chest with gold bands, golden light and sparkles coming out, seen from a three-quarter view from slightly above (isometric game angle). Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "props",
+      "file": "chest-open",
+      "max": 320
+    },
+    {
+      "name": "prop-door",
+      "prompt": "Video game object, a stone archway with a heavy round stone door covered in glowing blue rune circles, seen from a three-quarter view from slightly above (isometric game angle). Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "props",
+      "file": "door",
+      "max": 320
+    },
+    {
+      "name": "prop-stairs",
+      "prompt": "Video game object, stone stairs going down into a hole in a cave floor, glowing with soft golden-white light from below, seen from a three-quarter view from slightly above (isometric game angle). Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "props",
+      "file": "stairs",
+      "max": 320
+    },
+    {
+      "name": "item-weapon-1",
+      "prompt": "Video game loot icon, a rusty little dagger, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "weapon-1",
+      "max": 192
+    },
+    {
+      "name": "item-weapon-2",
+      "prompt": "Video game loot icon, a plain iron sword, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "weapon-2",
+      "max": 192
+    },
+    {
+      "name": "item-weapon-3",
+      "prompt": "Video game loot icon, a polished steel sword, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "weapon-3",
+      "max": 192
+    },
+    {
+      "name": "item-weapon-4",
+      "prompt": "Video game loot icon, a sword with a glowing blue crystal blade, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "weapon-4",
+      "max": 192
+    },
+    {
+      "name": "item-armour-1",
+      "prompt": "Video game loot icon, a padded cloth tunic, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "armour-1",
+      "max": 192
+    },
+    {
+      "name": "item-armour-2",
+      "prompt": "Video game loot icon, a chain-mail vest, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "armour-2",
+      "max": 192
+    },
+    {
+      "name": "item-armour-3",
+      "prompt": "Video game loot icon, a shiny plate armour chest piece, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "armour-3",
+      "max": 192
+    },
+    {
+      "name": "item-armour-4",
+      "prompt": "Video game loot icon, crystal armour chest piece glowing blue, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "armour-4",
+      "max": 192
+    },
+    {
+      "name": "item-charm-1",
+      "prompt": "Video game loot icon, a small tin charm on a string, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "charm-1",
+      "max": 192
+    },
+    {
+      "name": "item-charm-2",
+      "prompt": "Video game loot icon, a silver charm with a moon, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "charm-2",
+      "max": 192
+    },
+    {
+      "name": "item-charm-3",
+      "prompt": "Video game loot icon, a gold charm with a sun, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "charm-3",
+      "max": 192
+    },
+    {
+      "name": "item-charm-4",
+      "prompt": "Video game loot icon, a glowing glow-worm charm in a crystal, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "charm-4",
+      "max": 192
+    },
+    {
+      "name": "guide-pip",
+      "prompt": "A cute little glow-worm character with a round soft glowing blue-green body, big shiny friendly eyes and a happy smile, its tail glowing like a lantern, looking at the viewer. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "guide",
+      "file": "pip",
+      "max": 256
+    }
+  ]
+}
