@@ -66,6 +66,7 @@ const LADDER_GAMES = [
   'Neon Jump',
   'Falcon Flight',
   'Boost Ball',
+  'Bolt Brawlers',
   'Cinderwatch',
   'Gem Keep',
   'Clan Quest',

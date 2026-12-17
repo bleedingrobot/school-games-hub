@@ -236,9 +236,17 @@ a normal day's play; weekly totals are about two to four days' worth, so a misse
 
 ## Boost Ball (17 Dec 2026 NZ)
 
-In the game's own migration (20261217235358_boostball.sql). Any finished match counts (8 matches a day); a quit match doesn't.
+In the game's own migration (20261218013639_boostball.sql). Any finished match counts (8 matches a day); a quit match doesn't.
 
 | Game | Quest | Kind | To finish | Counted by |
 |---|---|---|---|---|
 | Boost Ball | **Daily Kickoff** | days | Finish **2 matches** (any result), 5 of 7 days | `boostball_matches` closed with a finish time |
 | Boost Ball | **Boost Week** | total | Finish **8 matches** this week | same |
+## Bolt Brawlers (18 Dec 2026 NZ)
+
+Migration 20261218001930_brawl.sql (with the game).
+
+| Game | Quest | Rule | Target | Counted from |
+|---|---|---|---|---|
+| Bolt Brawlers | **Daily Sparring** | days | Finish **2 fights** (any result), 5 of 7 days | `brawl_runs` closed with a finish time (10 fights a day) |
+| Bolt Brawlers | **Brawl Week** | total | Finish **8 fights** this week | same |

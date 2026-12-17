@@ -357,7 +357,7 @@ select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, 
 ]]);
 
 -- The Century Chests' Bonus Turns Day list (mirrors UNLIMITED_GAMES; shared/century/choices.test.ts reads the newest copy of this
--- function, so the whole list is written out, as the newest one (20261217151112_falcon.sql) plus Boost Ball).
+-- function, so the whole list is written out, as the newest one (20261218001930_brawl.sql) plus Boost Ball).
 create or replace function public.century_turns_games()
 returns text[]
 language sql
@@ -379,7 +379,8 @@ as $$
     'neonjump',
     'iron',
     'falcon',
-    'boostball'
+    'boostball',
+    'brawl'
   ]::text[]
 $$;
 

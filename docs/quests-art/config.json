@@ -747,6 +747,28 @@
       "file": "quest-cinderwatch-total"
     },
     {
+      "name": "quest-brawl-daily",
+      "prompt": "A wide cartoon picture of two chunky friendly toy robots, one orange and one teal, sparring with big puffy boxing gloves in a glowing neon arena, little bolts and sparks bouncing around, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-brawl-daily"
+    },
+    {
+      "name": "quest-brawl-total",
+      "prompt": "A wide cartoon picture of a proud little orange toy robot holding up a shiny golden belt on a neon stage, cheering robot crowd silhouettes, confetti made of bolts and springs, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-brawl-total"
+    },
+    {
       "name": "quest-boostball-daily",
       "prompt": "A wide storybook painting of a small white toy rally buggy seen from behind, driving away, a rocket booster on its back blasting an orange flame, leaping towards a giant white football on a green stadium pitch under a sunny sky, the crowd as soft colour blobs far away, vehicle only, not a character, no face, no eyes, bright and friendly, no words.",
       "size": [
