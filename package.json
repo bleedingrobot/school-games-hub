@@ -83,6 +83,7 @@
     "neonjump:sim": "node scripts/neonjump-sim.mjs",
     "neonjump:preview": "PREVIEW=neonjump PREVIEW_INLINE=1 vite build --config vite.game-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-neonjump neon-jump-test-page.html",
     "falcon:sim": "node scripts/falcon-sim.mjs",
+    "brawl:sim": "node scripts/brawl-sim.mjs",
     "reel:sim": "node scripts/reel-sim.mjs",
     "reel:preview": "PREVIEW=reel PREVIEW_INLINE=1 vite build --config vite.game-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-reel reel-bay-test-page.html",
     "falcon:preview": "PREVIEW=falcon PREVIEW_INLINE=1 vite build --config vite.game-preview.config.ts && node scripts/inline-monsters-preview.mjs dist-preview-falcon falcon-flight-test-page.html",

@@ -353,8 +353,8 @@ select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[
 -- one) are left out. The newest body is 20261217161020_falcon_pulse.sql.
 select pg_temp.edit_function('public.pulse_plays(integer)', array[
   array[
-    E'''neonjump'', ''falcon'')',
-    E'''neonjump'', ''falcon'', ''reel'')'
+    E'''falcon'', ''brawl'')',
+    E'''falcon'', ''brawl'', ''reel'')'
   ],
   array[
     E'    union all select ''falcon'', r.player, r.finished_at from public.falcon_runs r where r.finished_at is not null\n',
