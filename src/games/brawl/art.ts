@@ -3,7 +3,7 @@
  * optional: the canvas draws a code stand-in (renderer.ts, sprites.ts) until a picture has loaded, so a missing or slow file
  * never breaks a screen. Vite turns each file into its own URL; a picture downloads only when something first asks for it.
  *
- * Expected files under art/paint/ (all .webp; none exist yet):
+ * Expected files under art/paint/ (all .webp):
  *   back/ladder.webp, back/ladder-800.webp      the Neon Tower ladder's backdrop   (screenUrl)
  *   back/garage.webp, back/garage-800.webp      the Garage                         (screenUrl)
  *   back/results.webp, back/results-800.webp    behind the results                 (screenUrl)
@@ -11,7 +11,7 @@
  *   rivals/1.webp ... rivals/12.webp            each rival's portrait (ladder card, versus screen) (rivalUrl)
  *   hero/robot.webp                             the pupil's robot portrait (versus screen, garage)
  *   guide/sue.webp                              Sprocket Sue the garage mechanic (speech bubble)
- *   trophies/belt.webp, trophies/golden-gloves.webp   the two trophies (moved to src/avatar/art/trophies when tidied)
+ *   (the two trophies are in src/avatar/art/trophies, from docs/brawl-trophies-art)
  */
 const FILES = import.meta.glob('./art/paint/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
