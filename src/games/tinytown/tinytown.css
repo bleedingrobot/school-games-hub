@@ -137,6 +137,8 @@
   .tt-hud { top: calc(54px + env(safe-area-inset-top)); gap: 4px; }
   .tt-btn { padding: 6px 10px; font-size: 0.95rem; }
   .tt-pip { top: calc(166px + env(safe-area-inset-top)); }
+  .tt-map__pic { width: 52px; height: 44px; }
+  .tt-map { gap: 8px; padding: 6px; }
 }
 
 @keyframes tt-bob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 6px)); } }
