@@ -1,0 +1,77 @@
+{
+  "_from": "docs/cozy-paint-art/config.json. Cozy Island distant backdrop (ring of painted mountains/islands/hills) + sky clouds, replacing the flat grey low-poly pyramids. One try each.",
+  "game": "cozy-sky",
+  "filename_prefix": "cozy-sky/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "s",
+  "seed_by": "name+style",
+  "styles": {
+    "s": "Cosy storybook digital painting, soft painterly brushwork, gentle warm evening light, soft pastel colours, children's picture book look, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening, people, animals, existing game characters, sea, water, boats, sky gradient, frame, border",
+  "inbox": "~/dragon-art-inbox/cozy-sky",
+  "picks": "docs/cozy-sky-art/picks.json",
+  "art_dir": "src/games/cozy/art/sky",
+  "pictures": [
+    {
+      "name": "backdrop-mountains",
+      "prompt": "A long, wide range of distant soft blue-lilac mountains with a few gentle snowy peaks and soft hazy shading, layered ridges getting paler towards the back. Seen from far away across the sea, side view, the whole thing visible from left edge to right edge with a flat straight bottom edge where it meets the sea, on a plain pure white background, clean empty white sky all around, no sea, no water, no sky colour. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "cut",
+      "folder": ".",
+      "file": "mountains",
+      "max": 1600
+    },
+    {
+      "name": "backdrop-islands",
+      "prompt": "A chain of small distant green hilly islands with rounded pine and leafy trees, a little white lighthouse on one island, soft hazy blue-green shading. Seen from far away across the sea, side view, the whole thing visible from left edge to right edge with a flat straight bottom edge where it meets the sea, on a plain pure white background, clean empty white sky all around, no sea, no water, no sky colour. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        512
+      ],
+      "kind": "cut",
+      "folder": ".",
+      "file": "islands",
+      "max": 1600
+    },
+    {
+      "name": "backdrop-hills",
+      "prompt": "Wide distant rolling hills and rocky sea cliffs, misty blue-green and lavender layers, one taller rounded peak in the middle, soft haze. Seen from far away across the sea, side view, the whole thing visible from left edge to right edge with a flat straight bottom edge where it meets the sea, on a plain pure white background, clean empty white sky all around, no sea, no water, no sky colour. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "cut",
+      "folder": ".",
+      "file": "hills",
+      "max": 1600
+    },
+    {
+      "name": "cloud-big",
+      "prompt": "One big soft fluffy cumulus cloud, puffy rounded painted shapes, creamy white with soft peach and lilac shading underneath. Single cloud, centred, the whole cloud visible with space around it, on a plain flat mid blue background, clean empty blue all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1024,
+        640
+      ],
+      "kind": "cut",
+      "folder": ".",
+      "file": "cloud-big",
+      "max": 768
+    },
+    {
+      "name": "cloud-long",
+      "prompt": "One long thin soft painted stratus cloud streak, wispy rounded edges, creamy white with soft pink and lilac shading. Single cloud, centred, the whole cloud visible with space around it, on a plain flat mid blue background, clean empty blue all around. Suitable for children aged 7 to 12.",
+      "size": [
+        1536,
+        512
+      ],
+      "kind": "cut",
+      "folder": ".",
+      "file": "cloud-long",
+      "max": 768
+    }
+  ]
+}
