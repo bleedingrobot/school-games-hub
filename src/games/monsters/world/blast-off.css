@@ -47,3 +47,6 @@
 @media (prefers-reduced-motion: reduce) {
   .bo__moon { animation: none; background: #fff6c8; box-shadow: 0 0 60px 20px #fff6c8aa; }
 }
+/* The painted two-moons picture (AW.11) fills the card; the words sit on a dark band so they read. */
+.bo.is-painted { background-size: cover; background-position: center; }
+.bo.is-painted .bo__ending, .bo.is-painted .bo__skip { background: rgb(5 6 15 / .55); padding: .2em .6em; border-radius: .5em; }

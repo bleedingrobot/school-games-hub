@@ -34,7 +34,7 @@ export const lookPic = (look: string, small?: boolean) => sized('looks', look, s
 export const DEFAULT_LOOK = LOOKS[0];
 
 /** Which landscape a map's battles are in: its own for the places, one per Topic Tower for both its rooms. */
-export const sceneFor = (map: string) => map.match(/^(tower-\d+)-/)?.[1] ?? map;
+export const sceneFor = (map: string) => map.match(/^((?:tower|dome)-\d+)-/)?.[1] ?? map;
 
 /** A battle background for a map: the full-size one and a smaller copy for phones (either may be missing). */
 export function scenePic(map: string): { wide?: string; small?: string } {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { LaunchTo } from '../../../../shared/monsters/world/planet';
+import { scenePic } from '../art/painted';
 import './blast-off.css';
 
 /**
@@ -46,15 +47,23 @@ export function BlastOff({ to, onDone }: { to: LaunchTo; onDone: () => void }) {
  * Tapping closes it; it closes by itself after a few seconds.
  */
 export function MoonsLit({ onDone }: { onDone: () => void }) {
+  const { wide, small } = scenePic('moons-lit');
+  const pic = (typeof window !== 'undefined' && window.innerWidth < 700 ? small : wide) ?? wide;
   useEffect(() => {
     const t = window.setTimeout(onDone, 6000);
     return () => window.clearTimeout(t);
   }, [onDone]);
   return (
-    <div className="bo bo--ending" onClick={onDone} role="dialog" aria-label="The moons shine again">
-      <div className="bo__stars" aria-hidden="true" />
-      <div className="bo__moon bo__moon--a" aria-hidden="true" />
-      <div className="bo__moon bo__moon--b" aria-hidden="true" />
+    <div
+      className={`bo bo--ending${pic ? ' is-painted' : ''}`}
+      style={pic ? { backgroundImage: `url(${pic})` } : undefined}
+      onClick={onDone}
+      role="dialog"
+      aria-label="The moons shine again"
+    >
+      {!pic && <div className="bo__stars" aria-hidden="true" />}
+      {!pic && <div className="bo__moon bo__moon--a" aria-hidden="true" />}
+      {!pic && <div className="bo__moon bo__moon--b" aria-hidden="true" />}
       <p className="bo__count bo__ending" role="status">The moons shine again!</p>
       <p className="bo__skip">Tap to go on</p>
     </div>

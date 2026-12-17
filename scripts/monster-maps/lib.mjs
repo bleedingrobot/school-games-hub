@@ -48,6 +48,8 @@ export class MapMaker {
     Object.assign(this, { id, name, width, height, area, wild, biome: BIOMES[biome], biomeName: biome });
     /** What stands where, in words, for the map painter (scripts/monsters-map-paint.py): [kind, x, y, extra]. */
     this.plan = [];
+    /** The painter's biome when it differs from the tile biome (Planet Numora's own looks: swamp, canyon, sky...). */
+    this.paintBiome = null;
     this.ground = new Array(width * height).fill(0);
     this.walls = new Array(width * height).fill(0);
     this.grass = new Array(width * height).fill(0);
@@ -272,7 +274,7 @@ export class MapMaker {
     // The painter's plan: the biome, which squares are path and long grass, and what stands where.
     if (this.pathCells) this.#pathsToExits();
     const paths = [...(this.pathCells ?? [])].sort((a, b) => a - b);
-    const plan = { id: this.id, width: this.width, height: this.height, biome: this.biomeName, paths, grass: this.grass.flatMap((g, i) => (g ? [i] : [])), things: this.plan };
+    const plan = { id: this.id, width: this.width, height: this.height, biome: this.paintBiome ?? this.biomeName, paths, grass: this.grass.flatMap((g, i) => (g ? [i] : [])), things: this.plan };
     writeFileSync(new URL(`./paint-plans/${this.id}.json`, import.meta.url), JSON.stringify(plan) + '\n');
   }
 }

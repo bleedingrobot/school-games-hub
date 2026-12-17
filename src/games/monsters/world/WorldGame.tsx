@@ -37,6 +37,7 @@ import { loadSheets, paintMap, TileCache } from './tiles';
 import './world.css';
 import { BlastOff, MoonsLit } from './BlastOff';
 import type { LaunchTo } from '../../../../shared/monsters/world/planet';
+import { trackUrl, useMusic, type Track } from '../../classlive/music';
 
 export interface WorldGameProps {
   initial: WorldState;
@@ -107,6 +108,11 @@ export function WorldGame({
   const [menu, setMenu] = useState<{ page: MenuPage; from: 'menu' | 'object'; puzzle?: string } | null>(null);
   const [sheets, setSheets] = useState<TileCache | null>(null);
   const [loadError, setLoadError] = useState(false);
+  // Planet Numora's own music (AW.11): the Star Domes, the Star Keeper's hall, and the planet outside. Earth keeps the
+  // game's track (GameMusic on the game page); a missing file falls back to it too.
+  const area = WORLD_MAPS[world.map]?.area ?? 0;
+  const planetTrack: Track | null = world.map === 'keeper-hall' ? 'game-monsters-keeper' : world.map.startsWith('dome-') ? 'game-monsters-dome' : area >= 7 ? 'game-monsters-numora' : null;
+  useMusic(planetTrack && trackUrl(planetTrack) ? planetTrack : null, true);
 
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
