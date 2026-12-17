@@ -3,7 +3,7 @@
  * picture is optional: the canvas draws a code stand-in (tiles.ts, sprites.ts, items.ts) until a picture has loaded, so a missing
  * or slow file never breaks a screen. Vite turns each file into its own URL; a picture downloads only when something first asks.
  *
- * Expected files under art/paint/ (all .webp; none exist yet):
+ * Files under art/paint/ (all .webp; painted 18 Dec 2026, docs/deepglow-art):
  *   back/map.webp, back/map-800.webp          the cave map behind the floor path               (screenUrl)
  *   back/camp.webp, back/camp-800.webp        the camp: the Smith's forge by a glowing pool     (screenUrl)
  *   back/title.webp, back/title-800.webp      behind How to play, the hero pick and the results (screenUrl)
