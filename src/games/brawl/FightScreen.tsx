@@ -22,7 +22,7 @@ import { useSound } from '../../sound';
 import type { BrawlBackend, FinishReply, StartReply } from './api';
 import { preload } from './art';
 import { Fx } from './effects';
-import { Hands, keyBit } from './hands';
+import { Hands, backBlock, keyBit } from './hands';
 import { Pad } from './PadSwitch';
 import { RobotCanvas } from './RobotCanvas';
 import { Scene } from './renderer';
@@ -414,7 +414,9 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
         while (acc >= STEP_MS && steps < MAX_STEPS_A_FRAME * speed && !g.paused && !s.finished) {
           acc -= STEP_MS;
           steps++;
-          const mask = autopilot ? botMask(s, g.prevMask, 0) : g.hands.mask();
+          const mask = autopilot
+            ? botMask(s, g.prevMask, 0)
+            : backBlock(g.hands.mask(), s.fighters[0].face, s.fighters[1].move !== null || s.projectiles.some((p) => p.owner === 1));
           g.prevMask = mask;
           g.masks.push(mask);
           const events = stepFight(s, mask);

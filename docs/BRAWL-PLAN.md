@@ -125,7 +125,7 @@ column shows rivals beaten; settings: maths switch, gentle mode for all; Today `
 
 - One full-window layer (`.bb-window`); the arena is a 16:9 stage that fills the window (painting edge to edge, `cover`), HUD
   on top, ⌂ Hub and sound on the painting. Upright phones: the stage fits the width and the touch pad sits below.
-- Keys: A/D or ←/→ walk, W/↑ jump, S/↓ crouch, J punch, K kick, L block, I or Space special, U or Enter super, P/Esc pause.
+- Keys (made simpler 18 Dec 2026 after James found the old J/K/L/I/U keys very hard): ←/→ walk, ↑ jump, ↓ duck, Z punch, X kick, C special, Space or Enter super, hold the arrow away from the rival to block (V or Shift also block), P/Esc pause. WASD and the old J/K/L/I/U keys still work.
 - Flashy: hit sparks, hit stop, screen shake, camera zoom (neon-fist), Super cut-in banner, POWERED DOWN slow-mo, bolts
   showering. Reduced motion: no shake, fewer particles.
 

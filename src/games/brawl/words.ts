@@ -19,7 +19,7 @@ const pct = (x: number) => `${Math.round(x * 100)} percent`;
 export const SUE = {
   hello: 'Hi, I’m Sprocket Sue! I built your robot. Let’s fight Rusty!',
   helloPunch: 'Tap Punch to hit Rusty. Walk up close first!',
-  helloKeys: 'Use A and D to walk and J to punch. Walk up close to Rusty first!',
+  helloKeys: 'Use the arrow keys to walk and Z to punch. Walk up close to Rusty first!',
   block: 'Hold Block when Rusty swings. It stops the hit!',
   meter: 'Your Super bar is full! Tap SUPER!',
   paused: 'The fight is paused. Take your time.',
@@ -87,12 +87,12 @@ const PART_WORD: Record<string, string> = { uppercut: 'Rocket Uppercut', spin: '
 export function howToPlay(): Array<{ id: string; title: string; text: string }> {
   const special = (id: string) => PARTS.find((p) => p.id === id)?.name ?? PART_WORD[id];
   return [
-    { id: 'move', title: 'Move', text: 'Use the arrow keys or A and D to walk, W or the up arrow to jump and S or the down arrow to crouch. On a touch screen, use the D-pad on the left.' },
-    { id: 'hit', title: 'Hit', text: 'J or Punch is a quick hit. K or Kick is slower and hits harder. Jump and kick to hit from above. Crouch and kick for a low kick.' },
-    { id: 'block', title: 'Block', text: 'Hold L or Block to stop a hit. Stand to block high hits. Crouch to block low kicks. Blocking is never free, so watch for the rival’s moves.' },
-    { id: 'special', title: 'Special', text: `Tap I, Space or Special to throw a Spark Ball. With ${special('uppercut')} you can press up and Special for a rising hit. With ${special('spin')} you can press down and Special for a spinning kick. No tricky moves to remember.` },
+    { id: 'move', title: 'Move', text: 'Use the arrow keys to walk. Press up to jump and down to duck. On a touch screen, use the D-pad on the left.' },
+    { id: 'hit', title: 'Hit', text: 'Z or Punch is a quick hit. X or Kick is slower and hits harder. Jump and kick to hit from above. Duck and kick for a low kick.' },
+    { id: 'block', title: 'Block', text: 'Hold the arrow away from the rival to block, or hold V or Block. Stand to block high hits. Duck to block low kicks. Blocking is never free, so watch for the rival’s moves.' },
+    { id: 'special', title: 'Special', text: `Tap C or Special to throw a Spark Ball. With ${special('uppercut')} you can press up and Special for a rising hit. With ${special('spin')} you can press down and Special for a spinning kick. No tricky moves to remember.` },
     { id: 'rounds', title: 'Rounds', text: `Each round is ${ROUND_SECONDS} seconds. Power down the rival, or have more power left when the time is up, to win the round. Win ${WINS_NEEDED} rounds to win the fight.` },
-    { id: 'super', title: 'Super charge', text: `Hitting and getting hit fills the Super bar. When it is full, the SUPER button glows. Tap it for one maths question. A right answer unleashes a big Super move that can’t be blocked. A wrong answer shows the right answer, and the bar drops to ${Math.round((SUPER_MISS_METER / METER_MAX) * 100)} percent.` },
+    { id: 'super', title: 'Super charge', text: `Hitting and getting hit fills the Super bar. When it is full, press Space or tap SUPER for one maths question. A right answer unleashes a big Super move that can’t be blocked. A wrong answer shows the right answer, and the bar drops to ${Math.round((SUPER_MISS_METER / METER_MAX) * 100)} percent.` },
     { id: 'medals', title: 'Medals', text: `Win a fight for bronze. Win both rounds for silver. Win both rounds with at least ${GOLD_HP_PCT} percent of your power left for gold. Gold needs normal mode.` },
     { id: 'garage', title: 'The Garage', text: `Spend bolts on ${special('uppercut')}, ${special('spin')}, armour plating (power ${ARMOUR_HP.join(', ')}), a power core (damage times ${CORE_DAMAGE.join(', ')}) and a Super charger (the bar fills times ${CHARGER_GAIN.join(', ')}). Each buy asks one quick question first. You can sell parts for half their price.` },
     { id: 'paint', title: 'Paint and tops', text: `Choose from ${PAINTS.length + 1} paint colours and ${TOPS.length} head tops. They are just for looks. Picking one you own is free.` },
