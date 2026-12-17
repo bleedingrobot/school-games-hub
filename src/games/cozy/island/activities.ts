@@ -251,6 +251,68 @@ export function installActivities(Cozy, THREE) {
       sound.stopLoop('pour');
       this.wateringProgress = 0;
     }
+
+    /** Little floating tags above every planted bed: what's growing, how long is left, thirsty or ready. */
+    showTags(visible) {
+      if (!this.tagLayer) {
+        const anchor = ui.el('tooltip');
+        if (!anchor || !anchor.parentElement) {
+          return;
+        }
+        this.tagLayer = document.createElement('div');
+        this.tagLayer.className = 'ci-bed-tags';
+        anchor.parentElement.insertBefore(this.tagLayer, anchor);
+        this.tagPoint = new THREE.Vector3();
+      }
+      this.tagLayer.style.display = visible ? '' : 'none';
+      if (!visible) {
+        return;
+      }
+      const now = this.clock();
+      const camera = this.game.world.camera;
+      const canvas = this.game.world.renderer.domElement;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      for (const bed of this.beds) {
+        if (!bed.tag) {
+          bed.tag = document.createElement('div');
+          bed.tag.className = 'ci-bed-tag';
+          bed.tag.innerHTML = '<span class="ci-bed-tag-dot"></span><span class="ci-bed-tag-text"></span>'
+            + '<span class="ci-bed-tag-bar"><span class="ci-bed-tag-fill"></span></span>';
+          this.tagLayer.appendChild(bed.tag);
+        }
+        const seed = bed.model.seed;
+        const point = this.tagPoint.copy(bed.visual.root.position);
+        point.y += 0.55 + bed.model.growth(now) * 0.35;
+        point.project(camera);
+        if (!seed || point.z > 1) {
+          bed.tag.style.display = 'none';
+          continue;
+        }
+        const stage = bed.model.stage(now);
+        const growth = bed.model.growth(now);
+        let text;
+        if (stage === 'bloomed') {
+          text = `${seed.name} is ready to pick!`;
+        } else if (stage === 'thirsty') {
+          text = growth < 0.01 ? `${seed.name} seed: needs water` : `${seed.name} is thirsty`;
+        } else {
+          text = `${seed.name} · ${formatMinutes(bed.model.minutesLeft(now))} left`;
+        }
+        if (bed.tagText !== text) {
+          bed.tagText = text;
+          bed.tag.querySelector('.ci-bed-tag-text').textContent = text;
+          bed.tag.querySelector('.ci-bed-tag-dot').style.background = seed.color;
+        }
+        if (bed.tagStage !== stage) {
+          bed.tagStage = stage;
+          bed.tag.dataset.stage = stage;
+        }
+        bed.tag.querySelector('.ci-bed-tag-fill').style.width = `${Math.round(growth * 100)}%`;
+        bed.tag.style.display = '';
+        bed.tag.style.transform = `translate(${((point.x + 1) / 2) * width}px, ${((1 - point.y) / 2) * height}px) translate(-50%, -100%)`;
+      }
+    }
   }
 
   // ================================================================== 1. Fishing
@@ -774,6 +836,7 @@ export function installActivities(Cozy, THREE) {
       update(dt, time, active) {
         beds.updateVisuals(time);
         rainWatering(dt);
+        beds.showTags(active);
         if (!active) {
           return;
         }
