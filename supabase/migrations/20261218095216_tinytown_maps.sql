@@ -75,8 +75,8 @@ begin
   if not found then
     return false;
   end if;
-  insert into public.tinytown_towns (player, map, town, pieces) values (player, map, town, pieces)
-  on conflict (player, map) do update set town = excluded.town, pieces = excluded.pieces, updated_at = now();
+  insert into public.tinytown_towns (player, map, town, pieces) values (tinytown_save_map.player, tinytown_save_map.map, tinytown_save_map.town, tinytown_save_map.pieces)
+  on conflict on constraint tinytown_towns_pkey do update set town = excluded.town, pieces = excluded.pieces, updated_at = now();
   return true;
 end;
 $$;
