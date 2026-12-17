@@ -7,7 +7,7 @@
 import { sharedAudio } from '../../lib/audio';
 
 export type DeepglowSfx =
-  | 'swing' | 'bolt' | 'hit' | 'popSmall' | 'popBig' | 'gem' | 'step'
+  | 'swing' | 'swingHeavy' | 'bolt' | 'hit' | 'hitSword' | 'hitIce' | 'hitThud' | 'hitBig' | 'notReady' | 'skillReady' | 'popSmall' | 'popBig' | 'gem' | 'step'
   | 'chestOpen' | 'chestRight' | 'chestWrong' | 'doorOpen' | 'doorShut'
   | 'hurt' | 'lowHealth' | 'potion' | 'spin' | 'dash' | 'nova' | 'blink' | 'bash' | 'heal'
   | 'bossRoar' | 'bossPhase' | 'bossDown' | 'slam' | 'pebble' | 'stairs' | 'room' | 'faint';
@@ -15,7 +15,7 @@ export type DeepglowSfx =
 const MAX_VOICES = 14;
 /** Fewest seconds between two of the same sound. */
 const GAP: Partial<Record<DeepglowSfx, number>> = {
-  swing: 0.12, bolt: 0.12, hit: 0.05, popSmall: 0.05, popBig: 0.1, gem: 0.035, step: 0.2, hurt: 0.15, lowHealth: 1.5, pebble: 0.2, room: 0.5,
+  swing: 0.12, swingHeavy: 0.15, bolt: 0.12, hit: 0.05, hitSword: 0.05, hitIce: 0.05, hitThud: 0.06, hitBig: 0.08, notReady: 0.25, skillReady: 0.2, popSmall: 0.05, popBig: 0.1, gem: 0.035, step: 0.2, hurt: 0.15, lowHealth: 1.5, pebble: 0.2, room: 0.5,
   bossPhase: 0.3, chestOpen: 0.3, slam: 0.3,
 };
 /** Sounds that matter more: they may use a few voices past the cap. */
@@ -122,6 +122,43 @@ export function sfx(name: DeepglowSfx, opts: { vol?: number; pitch?: number } = 
     switch (name) {
       case 'swing':
         puff(b, o, 0.14, 0.12, 'bandpass', 2400, 700, 0, 2, 0.02);
+        break;
+      case 'swingHeavy':
+        // The guardian's shield shove: a lower, fuller whoosh.
+        puff(b, o, 0.2, 0.15, 'bandpass', 1200, 300, 0, 1.6, 0.03);
+        break;
+      case 'hitSword':
+        // A bright clink and a slap.
+        tone(b, o, 1250, 0.09, 0.07, 'triangle', 0.7);
+        tone(b, o, 2500, 0.06, 0.025, 'sine', 0.9, 0.005);
+        puff(b, o, 0.08, 0.1, 'highpass', 2600, 1200);
+        tone(b, o, 260, 0.08, 0.09, 'triangle', 0.5);
+        break;
+      case 'hitIce':
+        // Frost cracking: two glassy pings over a crunch.
+        tone(b, o, 1760, 0.12, 0.05, 'sine', 0.8);
+        tone(b, o, 2640, 0.1, 0.03, 'sine', 0.85, 0.03);
+        puff(b, o, 0.12, 0.09, 'highpass', 4000, 1800);
+        break;
+      case 'hitThud':
+        // A heavy shield thump.
+        tone(b, o, 150, 0.16, 0.2, 'sine', 0.45);
+        puff(b, o, 0.12, 0.12, 'lowpass', 1400, 250);
+        break;
+      case 'hitBig':
+        // A big hit (a skill landing): a deep boom under a crack.
+        tone(b, o, 110, 0.3, 0.22, 'sine', 0.4);
+        puff(b, o, 0.22, 0.16, 'lowpass', 3000, 200);
+        tone(b, o, 900, 0.08, 0.05, 'square', 0.5);
+        break;
+      case 'notReady':
+        // Soft and kind: a little low "bwop" (a skill still cooling down, or nothing close enough).
+        tone(b, o, 260, 0.12, 0.06, 'sine', 0.75);
+        tone(b, o, 200, 0.12, 0.05, 'sine', 0.8, 0.08);
+        break;
+      case 'skillReady':
+        tone(b, o, 1175, 0.1, 0.035, 'sine');
+        tone(b, o, 1568, 0.14, 0.03, 'sine', 1, 0.06);
         break;
       case 'bolt':
         tone(b, o, 1400, 0.16, 0.06, 'sine', 0.6);
