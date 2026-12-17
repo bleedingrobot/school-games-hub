@@ -30,6 +30,8 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'Bolt Brawlers: Champion mode',
     text: 'Beat Mega Bolt, then fight gold-trimmed Champion rivals for new paints and a crown!',
     game: 'brawl',
+  },
+  {
     id: 'cozy-cup-music-2026-12-18',
     date: '2026-12-18',
     emoji: '🏆',
