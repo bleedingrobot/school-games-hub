@@ -1,0 +1,135 @@
+{
+  "_from": "docs/isles-trophies-art/config.json (style epic). Far-point profile pictures for the new games (20261218112603_new_games_far_rewards.sql): one gold picture per game. One try each, repaint only weak ones (James 14 Dec 2026). Painted in two runs: the figures (flame-warden, bolt-champion, sky-ace) in style epic, the rest with --style epic-object, then the epic-object picks copied into <inbox>/epic/ so tidy finds them. Round 2: style bright (no collectible-card / for-children / silhouette words: they painted card frames and a child silhouette) for bolt-champion, harvest-legend, island-keeper, legend-of-the-bay, rocket-superstar; bright try 1 copied into epic/ as try 3.",
+  "game": "far-rewards",
+  "filename_prefix": "far-rewards/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "epic",
+  "seed_by": "name+style",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "epic-object": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one shining object, large and centred, filling the square, bold clear silhouette, bright and magical, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "bright": "Luminous painterly fantasy game art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, rich saturated colour, deep dark midnight-blue and violet jewel-toned background reaching every edge of the square, one subject, large and centred, close-up, bright and cheerful, no people, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/far-rewards",
+  "picks": "docs/far-rewards-art/picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "flame-warden",
+      "prompt": "A brave young hero in glowing ember armour holding a tall bright beacon torch high, standing on a stone watchtower, warm orange fire light and floating sparks around them. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "flame-warden",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "legend-of-the-bay",
+      "prompt": "A giant shining golden kingfish leaping out of sparkling blue sea water, a fishing line and glowing bobber beside it, spray drops catching the light. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "legend-of-the-bay",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "mayor-five-towns",
+      "prompt": "A cheerful tiny toy town on a round floating island: colourful little houses, a town hall with a clock tower and a golden mayor top hat resting on its roof. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "mayor-five-towns",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "harvest-legend",
+      "prompt": "A huge overflowing golden harvest basket full of giant pumpkins, carrots, corn and red apples, with golden wheat sheaves standing behind it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "harvest-legend",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "island-keeper",
+      "prompt": "A cosy little tropical island with a round wooden cottage, a palm tree, a lantern glowing at the door and a small rowing boat on calm turquoise water. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "island-keeper",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "lantern-of-the-deep",
+      "prompt": "A glowing magic miner lantern with a bright blue crystal flame inside, hanging in a dark cave, glowing purple and teal crystals around it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "lantern-of-the-deep",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "bolt-champion",
+      "prompt": "A friendly chunky red metal robot boxer with a square metal head, round glowing blue eyes, a little antenna and riveted metal arms, big red boxing gloves raised in victory, a plain shiny golden champion belt with a lightning-bolt shaped buckle around its waist, lightning bolts crackling around it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "bolt-champion",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "rocket-superstar",
+      "prompt": "A sporty racing car with four big wheels and blue flames blasting from rocket boosters on its back, jumping up to hit a giant glowing football, a golden star trail behind it. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "rocket-superstar",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "sky-ace",
+      "prompt": "A heroic golden falcon with wings spread wide, wearing small pilot goggles, soaring through bright clouds with a glowing star badge on its chest. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "pictures",
+      "file": "sky-ace",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
