@@ -1,4 +1,9 @@
 {
   "guide-pip": 2,
-  "home-tinytown": 1
+  "home-tinytown": 1,
+  "map-home-island": 1,
+  "map-rolling-hills": 1,
+  "map-river-valley": 1,
+  "map-island-chain": 1,
+  "map-big-mountain": 1
 }
