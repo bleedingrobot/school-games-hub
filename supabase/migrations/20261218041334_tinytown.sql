@@ -338,13 +338,13 @@ begin
 end;
 $$;
 
--- Unlimited today: the newest list ends 'neonjump', 'iron', 'falcon' (20261217151112_falcon.sql).
+-- Unlimited today: the newest list has 'falcon', 'deepglow', 'brawl' (20261218013440_deepglow.sql).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
-  E'''iron'', ''falcon''',
-  E'''iron'', ''falcon'', ''tinytown'''
+  E'''falcon'', ''deepglow'', ''brawl''',
+  E'''falcon'', ''deepglow'', ''brawl'', ''tinytown'''
 ]]);
 
--- The Progress tab's "Other games" column: pieces in the biggest town. The newest body ends with the falcon block.
+-- The Progress tab's "Other games" column: pieces in the biggest town. The falcon block is still in the newest body (20261218035237_reel.sql adds after it too).
 select pg_temp.edit_function('public.teacher_progress_other_games(uuid)', array[array[
   E'        from public.falcon_saves f join students s on s.id = f.player\n',
   E'        from public.falcon_saves f join students s on s.id = f.player\n'
@@ -372,7 +372,7 @@ $$;
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('tinytown-trophy', 'tinytown', 'Tiny Town Trophy', 'Build a town of 500 pieces in Tiny Town.', 'trophy', 'once', null, 390);
+  ('tinytown-trophy', 'tinytown', 'Tiny Town Trophy', 'Build a town of 500 pieces in Tiny Town.', 'trophy', 'once', null, 460);
 
 create function public.tinytown_save_trophies()
 returns trigger
@@ -404,8 +404,8 @@ execute function public.tinytown_save_trophies();
 -- ---------------------------------------------------------------------------
 
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('tinytown-daily', 'tinytown_enabled', 260, 'days', 'tinytown_carts', 1),
-  ('tinytown-total', 'tinytown_enabled', 261, 'total', 'tinytown_carts', 8);
+  ('tinytown-daily', 'tinytown_enabled', 340, 'days', 'tinytown_carts', 1),
+  ('tinytown-total', 'tinytown_enabled', 341, 'total', 'tinytown_carts', 8);
 
 create function public.tinytown_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$
@@ -447,6 +447,8 @@ as $$
     'neonjump',
     'iron',
     'falcon',
+    'brawl',
+    'deepglow',
     'tinytown'
   ]::text[]
 $$;

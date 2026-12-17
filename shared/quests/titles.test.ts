@@ -43,16 +43,16 @@ describe('Hero Titles', () => {
     expect(questOn('2027-06-25')?.quest.id).toBe('matariki');
     expect(questOn('2027-08-01')).toBeUndefined();
     expect(holidayMeter(HOLIDAY_QUESTS[0], 45)).toMatchObject({ reached: 2, next: { at: 90 } });
-  });
-
-  it('has ids an avatar can carry, no repeats, and is read from an avatar', () => {
-    const all = [...HERO_TITLES, ...SPECIAL_TITLES];
-    for (const t of all) expect(t.id).toMatch(/^[a-z0-9-]{1,24}$/);
-    expect(new Set(all.map((t) => t.id)).size).toBe(all.length);
-    expect(new Set(all.map((t) => t.name)).size).toBe(all.length);
-    expect(titleOf({ kind: 'cat', title: 'moon-walker' })?.name).toBe('Moon Walker');
-    expect(titleOf({ title: 'ultimate-dragon-slayer' })).toMatchObject({ name: 'Ultimate Dragon Slayer', special: true });
-    expect(titleOf({ title: 'the-best' })).toBeUndefined();
-    expect(titleOf(null)).toBeUndefined();
+    // has ids an avatar can carry, no repeats, and is read from an avatar
+    {
+      const all = [...HERO_TITLES, ...SPECIAL_TITLES];
+      for (const t of all) expect(t.id).toMatch(/^[a-z0-9-]{1,24}$/);
+      expect(new Set(all.map((t) => t.id)).size).toBe(all.length);
+      expect(new Set(all.map((t) => t.name)).size).toBe(all.length);
+      expect(titleOf({ kind: 'cat', title: 'moon-walker' })?.name).toBe('Moon Walker');
+      expect(titleOf({ title: 'ultimate-dragon-slayer' })).toMatchObject({ name: 'Ultimate Dragon Slayer', special: true });
+      expect(titleOf({ title: 'the-best' })).toBeUndefined();
+      expect(titleOf(null)).toBeUndefined();
+    }
   });
 });

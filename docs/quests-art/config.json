@@ -725,6 +725,116 @@
       "file": "quest-orderup-total"
     },
     {
+      "name": "quest-cinderwatch-daily",
+      "prompt": "A small friendly stone watchtower with a bright orange beacon fire on top at sunrise, little cartoon towers with flags guarding a winding road, sparkling embers in the air, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cinderwatch-daily"
+    },
+    {
+      "name": "quest-cinderwatch-total",
+      "prompt": "A wide cartoon picture of five glowing beacon fires lit one after another along a winding road across ash hills, snowy peaks, a swamp, a volcano and golden desert, a proud stone tower in front, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cinderwatch-total"
+    },
+    {
+      "name": "quest-brawl-daily",
+      "prompt": "A wide cartoon picture of two chunky friendly toy robots, one orange and one teal, sparring with big puffy boxing gloves in a glowing neon arena, little bolts and sparks bouncing around, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-brawl-daily"
+    },
+    {
+      "name": "quest-brawl-total",
+      "prompt": "A wide cartoon picture of a proud little orange toy robot holding up a shiny golden belt on a neon stage, cheering robot crowd silhouettes, confetti made of bolts and springs, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-brawl-total"
+    },
+    {
+      "name": "quest-cozy-daily",
+      "prompt": "A wide cartoon picture of a small sunny island with a little red-roofed cottage, a wooden dock with a fishing rod, a ginger cat sitting on the dock, flowers in a garden and a calm turquoise sea, soft morning light, cozy and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cozy-daily"
+    },
+    {
+      "name": "quest-cozy-total",
+      "prompt": "A wide cartoon picture of a cozy island at golden sunset: a campfire with a cooking pot, a basket of fish and vegetables, birds flying over pine trees, a ginger cat curled up by the fire, a small rowing boat at the dock, warm and peaceful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cozy-total"
+    },
+    {
+      "name": "quest-deepglow-daily",
+      "prompt": "A wide cartoon picture of a young explorer with a glowing lantern stepping down mossy stone steps into a cave whose ceiling sparkles with blue-green glow-worm lights, a little treasure chest glowing gold ahead, round friendly cave critters peeking from behind crystals, bright and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-deepglow-daily"
+    },
+    {
+      "name": "quest-deepglow-total",
+      "prompt": "A wide cartoon picture of a deep cave seen from the side, a winding path going down through three layers: mossy green caves at the top, shining blue crystal caves in the middle, warm orange ember caves at the bottom, a tiny explorer with a lantern at the top, glow-worm lights sparkling, bright and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-deepglow-total"
+    },
+    {
+      "name": "quest-reel-daily",
+      "prompt": "A bright cartoon wooden wharf on a sunny New Zealand bay, a happy child holding a bending fishing rod as a silver fish leaps from turquoise water, a red and white float, a seagull on a post, pohutukawa trees on the headland, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-reel-daily"
+    },
+    {
+      "name": "quest-reel-total",
+      "prompt": "A wide scenic picture of a little New Zealand fishing bay at golden hour seen from the beach: a small wooden fishing boat pulled up on the golden sand, a white chilly bin overflowing with freshly caught snapper and kahawai, a wooden fish market stall with a striped awning and a little pile of gold coins on its counter, seagulls flying over turquoise water, red pohutukawa trees on the headland, nobody there, the fish are ordinary fish and nothing has a face, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-reel-total"
+    },
+    {
       "name": "quest-tinytown-daily",
       "prompt": "A wide cartoon picture of a little wooden cart piled high with bright red toy bricks rolling into a tiny seaside town of colourful houses on a green island, a friendly blue pukeko bird in a yellow hard hat pushing it, bright and cheerful, no words.",
       "size": [
