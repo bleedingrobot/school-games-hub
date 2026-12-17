@@ -410,6 +410,16 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           fx.burst(ev.x, ev.y, '#ff8a3a', 12, 4);
           play('zap', 0.1);
           break;
+        case 'zap':
+          // A lightning column strikes (it flashed for a second first).
+          shake(0.25);
+          play('zap', 0.12);
+          break;
+        case 'alarm':
+          // Seen by a searchlight: more drones are coming.
+          fx.ring(ev.x, ev.y, '#ff5a46', 2);
+          play('alert', 0.1);
+          break;
         case 'crate': {
           if (ev.pending) break;
           const prize = ev.prize ?? 'guns';

@@ -13,13 +13,14 @@
  * three distances in eight directions), and for each works out how close every enemy shot and body would come to the plane on
  * the way and a little after (exact closest approach of straight-line motion over the next 0.9 s). The cheapest place wins:
  * mostly a clear one, then one under the most useful enemy (a crate first, the boss's open part, else the nearest in front).
- * It uses only the public state, so it is no better placed than a pupil.
+ * It uses only the public state, so it is no better placed than a pupil. Hazards about to act (lightning, cannon rows, chimney
+ * sparks, searchlights, dust devils, whirlpools, the owl's swoop) are places it keeps out of; the crane's ball is a body to dodge.
  */
 import {
-  BOSSES, BOSS_ENTRY_SPEED, ENEMIES, FIELD_H, FIELD_W, PLANE_MARGIN_BOTTOM, PLANE_MARGIN_TOP, PLANE_MARGIN_X, PLANE_R, PLANE_SPEED,
-  PLAYER_SHOT_SPEED, SHOT_R, ZIG_VX,
+  BOSSES, BOSS_ENTRY_SPEED, ENEMIES, FIELD_H, FIELD_W, HAZARDS, KITE, OWL, PLANE_MARGIN_BOTTOM, PLANE_MARGIN_TOP, PLANE_MARGIN_X, PLANE_R,
+  PLANE_SPEED, PLAYER_SHOT_SPEED, SHOT_R, ZIG_VX,
 } from './config';
-import { makeMask, newFlight, resolveCrate, stepFlight, type FlightState } from './engine';
+import { beamX, craneBall, makeMask, newFlight, partOpen, resolveCrate, stepFlight, surfaceMode, type FlightState } from './engine';
 import type { Loadout } from './gear';
 import type { Course } from './waves';
 
@@ -75,12 +76,57 @@ interface Mover {
 /** How a foe moves right now (units/s). */
 function velocityOf(f: { kind: string; vx: number; vy: number; mode: number }): [number, number] {
   switch (f.kind) {
-    case 'zig': return [f.mode * ZIG_VX, ENEMIES.zig.speed];
+    case 'zig': return [f.mode * ZIG_VX, f.vy];
+    case 'kite': return [f.mode * KITE.vx, f.vy];
     case 'shooter':
-    case 'carrier': return f.mode === 1 ? [0, 0] : [f.vx, ENEMIES[f.kind].speed];
+    case 'carrier':
+    case 'fixer':
+    case 'shieldbot': return f.mode === 1 ? [0, 0] : [f.vx, ENEMIES[f.kind].speed];
     case 'mine': return [f.vx, ENEMIES.mine.speed];
     default: return [f.vx, f.vy];
   }
+}
+
+/** A place to keep out of (a hazard about to act): a box, or a circle when `r` is set. */
+interface Zone {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  weight: number;
+}
+
+function hazardZones(s: FlightState): Zone[] {
+  const zones: Zone[] = [];
+  const all = (x0: number, x1: number, y0: number, y1: number, weight: number) => zones.push({ x0, x1, y0, y1, weight });
+  for (const h of s.hazards) {
+    switch (h.kind) {
+      case 'lightning': {
+        const w = HAZARDS.lightning.half + PLANE_R + 0.35;
+        all(h.x - w, h.x + w, -1, FIELD_H + 1, 90);
+        break;
+      }
+      case 'cannon':
+        all(-1, FIELD_W + 1, h.y - 0.75, h.y + 0.75, h.warn > 0 ? 60 : 40);
+        break;
+      case 'sparks':
+        all(h.x - 1.7, h.x + 1.7, 9, FIELD_H + 1, 50);
+        break;
+      case 'searchlight':
+        if (h.warn === 0 && h.cd === 0) all(beamX(h) - 1.0, beamX(h) + 1.0, -1, FIELD_H + 1, 12);
+        break;
+      case 'whirlpool':
+        all(h.x - 1.4, h.x + 1.4, h.y - 1.4, h.y + 1.4, 8);
+        break;
+      case 'devil':
+        all(h.x - 1.6, h.x + 1.6, h.y - 1.6, h.y + 1.6, 30);
+        break;
+      default:
+    }
+  }
+  const b = s.boss;
+  if (b && b.kind === 'owl' && (b.move === 2 || b.move === 3)) all(b.tx - 3.0, b.tx + 3.0, b.y, FIELD_H + 1, 90);
+  return zones;
 }
 
 export function botDecide(course: Course, s: FlightState): { x: number; y: number; bomb: boolean } {
@@ -89,14 +135,17 @@ export function botDecide(course: Course, s: FlightState): { x: number; y: numbe
   for (const f of s.foes) {
     const def = ENEMIES[f.kind];
     if (f.hp <= 0 || def.ground || f.kind === 'crate') continue;
-    if (Math.abs(f.x - s.x) > 6 || f.y > s.y + 2.5 || f.y < s.y - 9) continue;
+    if (Math.abs(f.x - s.x) > 6 || (f.y > s.y + 2.5 && f.vy >= 0) || f.y < s.y - 9) continue;
     const [vx, vy] = velocityOf(f);
     movers.push({ x: f.x, y: f.y, vx, vy, r: def.r + PLANE_R * 0.8 + MARGIN + 0.05, weight: DANGER_BODY });
   }
   const b = s.boss;
-  if (b && !b.beaten) {
+  const ball = craneBall(s);
+  if (ball) movers.push({ x: ball.x, y: ball.y, vx: s.boss!.evx, vy: s.boss!.evy, r: ball.r + PLANE_R * 0.8 + MARGIN + 0.15, weight: DANGER_BODY });
+  if (b && !b.beaten && !b.hidden) {
+    const swoop = b.kind === 'owl' && b.move === 3 ? OWL.swoop : 0;
     BOSSES[b.kind].parts.forEach((p, i) => {
-      if (b.parts[i].alive) movers.push({ x: b.x + p.dx, y: b.y + p.dy, vx: 0, vy: b.arrived ? 0 : BOSS_ENTRY_SPEED, r: p.r + PLANE_R * 0.8 + MARGIN + 0.1, weight: DANGER_BODY });
+      if (b.parts[i].alive) movers.push({ x: b.x + p.dx, y: b.y + p.dy, vx: 0, vy: b.arrived ? swoop : BOSS_ENTRY_SPEED, r: p.r + PLANE_R * 0.8 + MARGIN + 0.1, weight: DANGER_BODY });
     });
   }
   const shotR = SHOT_R + PLANE_R + MARGIN;
@@ -105,10 +154,12 @@ export function botDecide(course: Course, s: FlightState): { x: number; y: numbe
   // What to line up under.
   let tx = s.x;
   let have = false;
-  if (b && b.arrived && !b.beaten) {
+  const zones = hazardZones(s);
+  if (b && b.arrived && !b.beaten && !b.hidden) {
     let best = Infinity;
-    BOSSES[b.kind].parts.forEach((p, i) => {
-      if (!b.parts[i].alive || p.phase !== b.phase) return;
+    const bd = BOSSES[b.kind];
+    bd.parts.forEach((p, i) => {
+      if (!partOpen(b, bd, i)) return;
       const d = Math.abs(b.x + p.dx - s.x);
       if (d < best) {
         best = d;
@@ -120,12 +171,14 @@ export function botDecide(course: Course, s: FlightState): { x: number; y: numbe
   if (!have) {
     let best = Infinity;
     for (const f of s.foes) {
-      if (f.hp <= 0 || f.y < 0.6 || f.y > s.y - 0.4) continue;
+      if (f.hp <= 0 || f.y < 0.6 || f.y > s.y - 0.4 || surfaceMode(f) === 0 || f.wait > 0) continue;
       const lead = (s.y - f.y) / PLAYER_SHOT_SPEED;
       const [vx] = velocityOf(f);
       const fx = f.x + vx * lead;
       let score = Math.abs(fx - s.x) + (s.y - f.y) * 0.35;
       if (f.kind === 'crate') score -= 4;
+      if (f.kind === 'shieldbot' || f.kind === 'fixer') score -= 2.5;
+      if (f.shielded) score += 3;
       if (score < best) {
         best = score;
         tx = fx;
@@ -167,6 +220,12 @@ export function botDecide(course: Course, s: FlightState): { x: number; y: numbe
     };
     for (const sh of shots) consider(sh.x, sh.y, sh.vx, sh.vy, shotR, DANGER_SHOT);
     for (const m of movers) consider(m.x, m.y, m.vx, m.vy, m.r, m.weight);
+    for (const z of zones) {
+      const mx2 = (s.x + cx) / 2;
+      const my2 = (s.y + cy) / 2;
+      if (cx > z.x0 && cx < z.x1 && cy > z.y0 && cy < z.y1) danger += z.weight;
+      else if (mx2 > z.x0 && mx2 < z.x1 && my2 > z.y0 && my2 < z.y1) danger += z.weight * 0.5;
+    }
     const cost = danger + Math.abs(cx - tx) * 1.0 + Math.abs(cy - PREFER_Y) * 0.12 + dist * 0.02;
     if (cost < bestCost) {
       bestCost = cost;

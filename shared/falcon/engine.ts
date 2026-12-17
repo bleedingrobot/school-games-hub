@@ -14,7 +14,11 @@
  *   encodeInputs(masks) -> string, decodeInputs(text) -> number[] | null, makeMask(x, y, bomb, touching), maskTarget(mask)
  *   stateKey(s)   a short text of the state (determinism checks)
  *   drawing helpers: scrollOf, groundY, gunLevel, bombsLeft, bossParts, bossBox, wingPositions, laserBeam, planeSafe,
- *                    bombFlash
+ *                    bombFlash, partOpen, surfaceMode, foeOpen, beamX, craneBall
+ *
+ * The Far Islands (docs/plans/falcon-areas/PLAN.md): new robots (see config.ts EnemyKind), robots from below (they wait
+ * BELOW_WARN steps under the bottom edge, `foe.wait`, then fly up), hazards in `state.hazards` (each shows its warning while
+ * `warn` > 0 and only then acts), and boss moves (BossDef.move; BossState.move/moveT/hidden, the crane's ball in ex/ey).
  *
  * Coordinates: the field is FIELD_W × FIELD_H, y grows down. Foes, enemy shots and your bullets are in screen coordinates
  * (`x`, `y` = their middle). A ground thing (tank, boat, turret) is created when the scroll reaches its worldY and is then
@@ -29,15 +33,17 @@
  * Events (type, x, y, and): 'shot' (an enemy volley; kind = pattern, amount = shots), 'hit' (your bullet hit; kind = what),
  * 'pop' (kind), 'star' (amount), 'crate' (index, prize, right, pending), 'bomb', 'plane-hit' (amount = shield lost, kind =
  * 'shot' | 'ram'), 'boss-in' (kind, name), 'boss-part' (kind, name = part id), 'boss-phase' (amount = new phase), 'boss-down',
- * 'burst' (a mine), 'launch' (a carrier's drone), 'flyoff', 'clear', 'limp'.
+ * 'burst' (a mine or the Sand Drill coming up), 'launch' (a carrier's drone), 'flyoff', 'clear', 'limp', 'heal' (a fix-it drone
+ * mended a robot), 'alarm' (a searchlight saw the plane), 'zap' (lightning strikes), 'surface' (a sub or burrower starts coming up).
  */
 import {
-  BOMB_BIT, BOMB_CAP, BOMB_DAMAGE, BOMB_FLASH_STEPS, BOSSES, BOSS_ENTRY_SPEED, BOSS_START_Y, CARRIER, CRATE_CONSOLATION, CRATE_SHIELD,
-  DIRS, DT, ENEMIES, FIELD_H, FIELD_W, FIRST_FLIGHT_FLOOR, FLYOFF_SPEED, FLYOFF_STEPS, GOLD_RATE, GOLD_SHIELD, GROUND_ENTRY_Y,
-  GROUND_FIRE_Y, GUN_LEVEL_MAX, HIT_SAFE_STEPS, HOMING_SPEED, HOMING_TURN, INPUT_SCALE, LEAVE_MARGIN, MAX_FLIGHT_STEPS, MAX_INPUT_TEXT,
-  MAX_QX, MAX_QY, MINE_FUSE, PLANE_MARGIN_BOTTOM, PLANE_MARGIN_TOP, PLANE_MARGIN_X, PLANE_R, PLANE_SPEED, PLANE_START,
-  PLAYER_SHOT_R, PLAYER_SHOT_SPEED, RAM_DAMAGE, ROT, SCROLL_SPEED, SHOOTER, SHOT_DAMAGE, SHOT_R, SILVER_RATE, SPAWN_Y, TOUCH_BIT,
-  WING_INTERVAL, WING_OFFSET, ZIG_HALF, ZIG_VX, type BossKind, type EnemyKind, type ShotPattern,
+  BELOW_WARN, BELOW_Y, BOMB_BIT, BOMB_CAP, BOMB_DAMAGE, BOMB_FLASH_STEPS, BOSSES, BOSS_ENTRY_SPEED, BOSS_GLIDE, BOSS_START_Y, BURROW,
+  CARRIER, CRANE, CRATE_CONSOLATION, CRATE_SHIELD, DIRS, DT, ENEMIES, FIELD_H, FIELD_W, FIRST_FLIGHT_FLOOR, FIXER, FLYOFF_SPEED,
+  FLYOFF_STEPS, GOLD_RATE, GOLD_SHIELD, GROUND_ENTRY_Y, GROUND_FIRE_Y, GUN_LEVEL_MAX, HAZARD_WARN, HAZARDS, HIT_SAFE_STEPS,
+  HOMING_SPEED, HOMING_TURN, INPUT_SCALE, KITE, LEAVE_MARGIN, MAX_FLIGHT_STEPS, MAX_INPUT_TEXT, MAX_QX, MAX_QY, MINE_FUSE, OWL,
+  PLANE_MARGIN_BOTTOM, PLANE_MARGIN_TOP, PLANE_MARGIN_X, PLANE_R, PLANE_SPEED, PLANE_START, PLAYER_SHOT_R, PLAYER_SHOT_SPEED,
+  RAM_DAMAGE, RAM_POPS, ROT, SCROLL_SPEED, SHIELDBOT, SHOOTER, SHOT_DAMAGE, SHOT_R, SILVER_RATE, SPAWN_Y, SURFACE, TOUCH_BIT,
+  WING_INTERVAL, WING_OFFSET, ZIG_HALF, ZIG_VX, type BossDef, type BossKind, type EnemyKind, type HazardKind, type ShotPattern,
 } from './config';
 import { GUN_LEVELS, SPECIALS, WING_DAMAGE, shieldMax, type Loadout } from './gear';
 import type { Course, CourseSpawn, Prize } from './waves';
@@ -65,14 +71,37 @@ export interface Foe {
   prize?: Prize;
   /** Steps since your bullet last hit it (for a hit flash); 99 = long ago. */
   hurt: number;
+  /** A robot from below: steps it still waits under the bottom edge (its warning) before it flies up. */
+  wait: number;
+  /** A shield bot is near it: your shots bounce off. */
+  shielded: boolean;
 }
 
-/** An enemy round shot. */
+/** An enemy round shot. `life`: steps left for one that fades (a spark kite's crackle); `kind` is only for drawing. */
 export interface Shot {
   x: number;
   y: number;
   vx: number;
   vy: number;
+  life?: number;
+  kind?: 'spark' | 'snow';
+}
+
+/**
+ * A hazard on the screen. `warn` counts down the warning (nothing happens while it is above 0); `n` counts the steps it has been
+ * acting (and, for a cannon, `cd` the shots fired; for a searchlight, `cd` the rest after calling drones).
+ */
+export interface HazardState {
+  id: number;
+  kind: HazardKind;
+  x: number;
+  y: number;
+  dir: 1 | -1;
+  age: number;
+  warn: number;
+  n: number;
+  cd: number;
+  done: boolean;
 }
 
 /** Your bullet. `kind`: 'gun', 'spread', 'homing' or 'wing' (for drawing). */
@@ -106,6 +135,20 @@ export interface BossState {
   phase: number;
   parts: PartState[];
   beaten: boolean;
+  /** Special moves: which step of the move (burrow: 0 fight, 1 sinking, 2 under, 3 coming up; owl: 0 fight, 1 hiding, 2 eyes, 3 swoop, 4 climb) and steps in it. */
+  move: number;
+  moveT: number;
+  /** Under the sand or hidden in the dark: can't be hit, can't bump you, doesn't fire. */
+  hidden: boolean;
+  /** Where a burrowing boss comes up next / where the owl swoops; how many times it has burrowed; a swaying fraction (queen). */
+  tx: number;
+  k: number;
+  sw: number;
+  /** The crane's wrecking ball (middle and speed). */
+  ex: number;
+  ey: number;
+  evx: number;
+  evy: number;
 }
 
 export interface FlightState {
@@ -135,8 +178,10 @@ export interface FlightState {
   shots: Shot[];
   bullets: Bullet[];
   boss: BossState | null;
+  hazards: HazardState[];
   spawnIdx: number;
   groundIdx: number;
+  hazardIdx: number;
   nextId: number;
   gunCd: number;
   specialCd: number;
@@ -158,7 +203,7 @@ export interface FlightState {
 export interface FlightEvent {
   type:
     | 'shot' | 'hit' | 'pop' | 'star' | 'crate' | 'bomb' | 'plane-hit' | 'boss-in' | 'boss-part' | 'boss-phase' | 'boss-down'
-    | 'burst' | 'launch' | 'flyoff' | 'clear' | 'limp';
+    | 'burst' | 'launch' | 'flyoff' | 'clear' | 'limp' | 'heal' | 'alarm' | 'zap' | 'surface';
   x: number;
   y: number;
   kind?: string;
@@ -273,8 +318,40 @@ export function bossParts(s: FlightState): Array<{ id: string; x: number; y: num
   const def = BOSSES[b.kind];
   return def.parts.map((p, i) => ({
     id: p.id, x: b.x + p.dx, y: b.y + p.dy, r: p.r, hp: b.parts[i].hp, maxHp: p.hp, alive: b.parts[i].alive,
-    exposed: b.parts[i].alive && p.phase === b.phase, hurt: b.parts[i].hurt, phase: p.phase,
+    exposed: partOpen(b, def, i), hurt: b.parts[i].hurt, phase: p.phase,
   }));
+}
+
+/** Can your shots hurt this boss part now (alive, its phase, not hidden, and for the octopus the arm that is up)? */
+export function partOpen(b: BossState, def: BossDef, i: number): boolean {
+  const p = def.parts[i];
+  if (!b.parts[i].alive || p.phase !== b.phase || b.hidden) return false;
+  if (def.move === 'arms') for (let j = 0; j < i; j++) if (def.parts[j].phase === b.phase && b.parts[j].alive) return false;
+  return true;
+}
+
+/** A sub's or burrower's place in its cycle: 0 under, 1 coming up (the warning), 2 up (can be hit). Other robots: always 2. */
+export function surfaceMode(f: { kind: EnemyKind; age: number }): 0 | 1 | 2 {
+  if (f.kind !== 'sub' && f.kind !== 'burrower') return 2;
+  const c = SURFACE[f.kind];
+  const ph = f.age % (c.hidden + c.warn + c.up);
+  return ph < c.hidden ? 0 : ph < c.hidden + c.warn ? 1 : 2;
+}
+/** Can your shots hurt this robot now? */
+export const foeOpen = (f: Foe): boolean => f.wait === 0 && surfaceMode(f) === 2;
+
+/** The searchlight beam's middle now. */
+export function beamX(h: HazardState): number {
+  const c = HAZARDS.searchlight;
+  return h.x + c.sway * triangle(Math.max(0, h.n) + c.period / 4, c.period);
+}
+
+/** The crane's wrecking ball (null: no crane, or beaten), and whether it is resting (glowing before its next swing). */
+export function craneBall(s: FlightState): { x: number; y: number; r: number; resting: boolean } | null {
+  const b = s.boss;
+  if (!b || b.kind !== 'crane' || b.beaten) return null;
+  const ph = b.arrived ? b.age % (CRANE.rest + CRANE.swings * CRANE.period) : 0;
+  return { x: b.ex, y: b.ey, r: CRANE.r, resting: ph < CRANE.rest };
 }
 export const bossBox = (s: FlightState): { x: number; y: number; w: number; h: number; name: string; phase: number; phases: number } | null =>
   s.boss ? { x: s.boss.x, y: s.boss.y, w: BOSSES[s.boss.kind].w, h: BOSSES[s.boss.kind].h, name: BOSSES[s.boss.kind].name, phase: s.boss.phase, phases: BOSSES[s.boss.kind].phases } : null;
@@ -287,7 +364,7 @@ export function newFlight(_course: Course, loadout: Loadout, opts: FlightOptions
     step: 0, outcome: 'flying', loadout: { ...loadout }, firstFlight: opts.firstFlight === true, maths: opts.maths !== false,
     scroll: 0, scrolling: true, x: PLANE_START.x, y: PLANE_START.y, shield: maxShield, maxShield, safeUntil: 0,
     bombs: loadout.bombs, crateBombs: 0, stockUsed: 0, bombsUsed: 0, bombFlash: 0, gunBoost: 0,
-    foes: [], shots: [], bullets: [], boss: null, spawnIdx: 0, groundIdx: 0, nextId: 1, gunCd: 1, specialCd: 20, wingCd: 10,
+    foes: [], shots: [], bullets: [], boss: null, hazards: [], spawnIdx: 0, groundIdx: 0, hazardIdx: 0, nextId: 1, gunCd: 1, specialCd: 20, wingCd: 10,
     prevBomb: false, popped: 0, poppable: 0, starsGot: 0, hits: 0, crates: [], cratesOpened: 0, pendingCrate: null, flyoff: 0,
   };
 }
@@ -329,6 +406,18 @@ function fireShots(course: Course, s: FlightState, ev: FlightEvent[], x: number,
       add(d[0], d[1]);
     }
     n = 8;
+  } else if (pattern === 'spray5') {
+    for (const k of [-6, -3, 0, 3, 6]) {
+      const d = DIRS[(k + 64) % 64];
+      add(d[0], d[1]);
+    }
+    n = 5;
+  } else if (pattern === 'spiral') {
+    for (let k = 0; k < 3; k++) {
+      const d = DIRS[(k * 21 + spin * 5) % 64];
+      add(d[0], d[1]);
+    }
+    n = 3;
   } else {
     add(0, 1, -0.8);
     add(0, 1);
@@ -378,7 +467,7 @@ function makeFoe(s: FlightState, kind: EnemyKind, x: number, y: number): Foe {
   const def = ENEMIES[kind];
   return {
     id: s.nextId++, kind, x, y, vx: 0, vy: def.speed, hp: def.hp, maxHp: def.hp, age: 0, fire: Math.floor(def.fireEvery * 0.7),
-    mode: kind === 'zig' ? (x < FIELD_W / 2 ? 1 : -1) : 0, hold: 0, launched: 0, hurt: 99,
+    mode: kind === 'zig' || kind === 'kite' ? (x < FIELD_W / 2 ? 1 : -1) : 0, hold: 0, launched: 0, hurt: 99, wait: 0, shielded: false,
   };
 }
 
@@ -392,7 +481,13 @@ function spawn(s: FlightState, sp: CourseSpawn): void {
     f.vx = (dx / len) * ENEMIES.diver.speed;
     f.vy = (dy / len) * ENEMIES.diver.speed;
   }
-  if (sp.kind === 'zig') f.vx = 0;
+  if (sp.kind === 'zig' || sp.kind === 'kite') f.vx = 0;
+  if (sp.below) {
+    // From below: it waits just under the bottom edge (a flashing warning), then flies up.
+    f.y = BELOW_Y;
+    f.vy = -ENEMIES[sp.kind].speed;
+    f.wait = BELOW_WARN;
+  }
   if (sp.prize) f.prize = sp.prize;
   if (sp.kind !== 'crate') s.poppable++;
   s.foes.push(f);
@@ -449,14 +544,21 @@ export function stepFlight(course: Course, s: FlightState, mask: number, ctx: Fl
     s.boss = {
       kind, x: FIELD_W / 2, y: BOSS_START_Y, age: 0, arrived: false, phase: 1, beaten: false,
       parts: def.parts.map((p) => ({ id: p.id, hp: p.hp, maxHp: p.hp, alive: true, fire: p.offset, fired: 0, hurt: 99 })),
+      move: 0, moveT: 0, hidden: false, tx: FIELD_W / 2, k: 0, sw: 0.25, ex: FIELD_W / 2, ey: BOSS_START_Y + CRANE.drop + CRANE.length, evx: 0, evy: 0,
     };
     s.scrolling = false;
     ev.push({ type: 'boss-in', x: FIELD_W / 2, y: 0, kind, name: def.name });
   }
 
+  while (s.hazardIdx < course.hazards.length && course.hazards[s.hazardIdx].step <= t) {
+    const h = course.hazards[s.hazardIdx++];
+    addHazard(s, h.kind, h.x, h.y, h.dir);
+  }
+
   const quiet = t < course.quietSteps || s.flyoff > 0;
   updateFoes(course, s, ev, scrollDy, quiet);
   if (s.boss) updateBoss(course, s, ev, quiet);
+  if (s.hazards.length > 0) updateHazards(course, s, ev, scrollDy, quiet);
 
   // Enemy shots move.
   let k = 0;
@@ -464,6 +566,7 @@ export function stepFlight(course: Course, s: FlightState, mask: number, ctx: Fl
     const sh = s.shots[i];
     sh.x += sh.vx * DT;
     sh.y += sh.vy * DT;
+    if (sh.life !== undefined && --sh.life <= 0) continue;
     if (sh.x > -1 && sh.x < FIELD_W + 1 && sh.y > -1 && sh.y < FIELD_H + 1) s.shots[k++] = sh;
   }
   s.shots.length = k;
@@ -504,12 +607,12 @@ function useBomb(s: FlightState, ev: FlightEvent[]): void {
   s.bombsUsed++;
   s.bombFlash = BOMB_FLASH_STEPS;
   s.shots.length = 0;
-  for (const f of s.foes) if (f.y > -0.5 && f.y < FIELD_H) hitFoe(f, BOMB_DAMAGE);
+  for (const f of s.foes) if (f.y > -0.5 && f.y < FIELD_H && foeOpen(f) && !f.shielded) hitFoe(f, BOMB_DAMAGE);
   const b = s.boss;
   if (b && b.arrived) {
     const def = BOSSES[b.kind];
-    def.parts.forEach((p, i) => {
-      if (b.parts[i].alive && p.phase === b.phase) hurtPart(b, i, BOMB_DAMAGE);
+    def.parts.forEach((_p, i) => {
+      if (partOpen(b, def, i)) hurtPart(b, i, BOMB_DAMAGE);
     });
   }
   ev.push({ type: 'bomb', x: s.x, y: s.y });
@@ -524,27 +627,48 @@ function hurtPart(b: BossState, i: number, dmg: number): void {
   b.parts[i].hurt = 0;
 }
 
+const HOVER: Partial<Record<EnemyKind, { stopY: number; hold: number }>> = { shooter: SHOOTER, carrier: CARRIER, fixer: FIXER, shieldbot: SHIELDBOT };
+
 function updateFoes(course: Course, s: FlightState, ev: FlightEvent[], scrollDy: number, quiet: boolean): void {
+  let menders = false;
+  let shielders = false;
   for (let i = 0; i < s.foes.length; i++) {
     const f = s.foes[i];
     const def = ENEMIES[f.kind];
     f.age++;
     if (f.hurt < 99) f.hurt++;
+    if (f.wait > 0) {
+      // A robot from below shows its warning under the bottom edge before it flies up.
+      f.wait--;
+      continue;
+    }
+    if (f.kind === 'fixer' && f.hp > 0) menders = true;
+    if (f.kind === 'shieldbot' && f.hp > 0) shielders = true;
+    const hover = HOVER[f.kind];
     switch (f.kind) {
       case 'zig':
-        if ((f.age % ZIG_HALF) === 0 || f.x < 0.6 || f.x > FIELD_W - 0.6) f.mode = f.x < 0.6 ? 1 : f.x > FIELD_W - 0.6 ? -1 : -f.mode;
-        f.vx = f.mode * ZIG_VX;
+      case 'kite': {
+        const half = f.kind === 'zig' ? ZIG_HALF : KITE.half;
+        if ((f.age % half) === 0 || f.x < 0.6 || f.x > FIELD_W - 0.6) f.mode = f.x < 0.6 ? 1 : f.x > FIELD_W - 0.6 ? -1 : -f.mode;
+        f.vx = f.mode * (f.kind === 'zig' ? ZIG_VX : KITE.vx);
         f.x += f.vx * DT;
-        f.y += def.speed * DT;
+        f.y += f.vy * DT;
+        // A spark kite's crackle trail: sparks that hang in the air for a moment and hurt.
+        if (f.kind === 'kite' && !quiet && f.hp > 0 && f.age % KITE.every === 0 && f.y > 0.2 && f.y < FIELD_H - 0.2) {
+          s.shots.push({ x: f.x, y: f.y, vx: 0, vy: KITE.drift, life: KITE.life, kind: 'spark' });
+        }
         break;
+      }
       case 'shooter':
-      case 'carrier': {
-        const hover = f.kind === 'shooter' ? SHOOTER : CARRIER;
+      case 'carrier':
+      case 'fixer':
+      case 'shieldbot': {
+        const h = hover!;
         if (f.mode === 0) {
           f.y += def.speed * DT;
-          if (f.y >= hover.stopY) {
+          if (f.y >= h.stopY) {
             f.mode = 1;
-            f.hold = hover.hold;
+            f.hold = h.hold;
           }
         } else if (f.mode === 1) {
           if (--f.hold <= 0) f.mode = 2;
@@ -561,6 +685,7 @@ function updateFoes(course: Course, s: FlightState, ev: FlightEvent[], scrollDy:
       }
       case 'tank':
       case 'boat':
+      case 'skater':
         f.y += scrollDy;
         f.x += f.vx * DT;
         if (f.x < 1 || f.x > FIELD_W - 1) f.vx = -f.vx;
@@ -568,6 +693,17 @@ function updateFoes(course: Course, s: FlightState, ev: FlightEvent[], scrollDy:
       case 'turret':
         f.y += scrollDy;
         break;
+      case 'sub':
+      case 'burrower': {
+        f.y += scrollDy;
+        const c = SURFACE[f.kind];
+        const ph = f.age % (c.hidden + c.warn + c.up);
+        if (ph === c.hidden) ev.push({ type: 'surface', x: f.x, y: f.y, kind: f.kind });
+        if (ph === c.hidden + c.warn + c.fireAt && !quiet && f.hp > 0 && f.y > GROUND_FIRE_Y.min && f.y < GROUND_FIRE_Y.max) {
+          fireShots(course, s, ev, f.x, f.y, def.pattern!, def.shotSpeed, f.id);
+        }
+        break;
+      }
       case 'mine':
         f.x += f.vx * DT;
         f.y += def.speed * DT;
@@ -577,7 +713,7 @@ function updateFoes(course: Course, s: FlightState, ev: FlightEvent[], scrollDy:
         }
         break;
       default:
-        // drone, diver, crate: a straight line at their velocity.
+        // drone, diver, lantern, crate: a straight line at their velocity.
         f.x += f.vx * DT;
         f.y += f.vy * DT;
     }
@@ -591,7 +727,170 @@ function updateFoes(course: Course, s: FlightState, ev: FlightEvent[], scrollDy:
       }
     }
   }
+  if (menders) mend(s, ev);
+  if (shielders || s.foes.some((f) => f.shielded)) shieldFoes(s);
 }
+
+/** Fix-it drones mend every hurt robot near them (not crates, not each other). */
+function mend(s: FlightState, ev: FlightEvent[]): void {
+  const r2 = FIXER.r * FIXER.r;
+  for (const m of s.foes) {
+    if (m.kind !== 'fixer' || m.hp <= 0 || m.wait > 0 || m.age % FIXER.every !== 0 || m.y < 0) continue;
+    for (const f of s.foes) {
+      if (f.kind === 'fixer' || f.kind === 'crate' || f.hp <= 0 || f.hp >= f.maxHp) continue;
+      const dx = f.x - m.x;
+      const dy = f.y - m.y;
+      if (dx * dx + dy * dy < r2) {
+        f.hp = Math.min(f.maxHp, f.hp + FIXER.heal);
+        ev.push({ type: 'heal', x: f.x, y: f.y, kind: f.kind });
+      }
+    }
+  }
+}
+
+/** Every robot near a shield bot (not crates, not shield bots) is shielded this step. */
+function shieldFoes(s: FlightState): void {
+  const r2 = SHIELDBOT.r * SHIELDBOT.r;
+  for (const f of s.foes) {
+    f.shielded = false;
+    if (f.kind === 'shieldbot' || f.kind === 'crate' || f.hp <= 0) continue;
+    for (const g of s.foes) {
+      if (g.kind !== 'shieldbot' || g.hp <= 0 || g.wait > 0) continue;
+      const dx = f.x - g.x;
+      const dy = f.y - g.y;
+      if (dx * dx + dy * dy < r2) {
+        f.shielded = true;
+        break;
+      }
+    }
+  }
+}
+
+// ---- hazards ---------------------------------------------------------------------------------------------------------------
+
+function addHazard(s: FlightState, kind: HazardKind, x: number, y: number, dir: 1 | -1): void {
+  s.hazards.push({ id: s.nextId++, kind, x, y, dir, age: 0, warn: HAZARD_WARN, n: 0, cd: 0, done: false });
+}
+
+const clampPlane = (s: FlightState): void => {
+  s.x = Math.max(PLANE_MARGIN_X, Math.min(FIELD_W - PLANE_MARGIN_X, s.x));
+  s.y = Math.max(PLANE_MARGIN_TOP, Math.min(FIELD_H - PLANE_MARGIN_BOTTOM, s.y));
+};
+
+/** Every hazard warns for HAZARD_WARN steps, then acts. Pushes and pulls move the plane a little; it can always fly out. */
+function updateHazards(course: Course, s: FlightState, ev: FlightEvent[], scrollDy: number, quiet: boolean): void {
+  const flying = s.flyoff === 0;
+  for (const h of s.hazards) {
+    h.age++;
+    if (h.kind === 'whirlpool') h.y += scrollDy;
+    if (h.warn > 0) {
+      h.warn--;
+      continue;
+    }
+    h.n++;
+    switch (h.kind) {
+      case 'whirlpool': {
+        const c = HAZARDS.whirlpool;
+        if (h.n >= c.life || h.y > FIELD_H + 2.5) h.done = true;
+        const dx = h.x - s.x;
+        const dy = h.y - s.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (flying && d < c.r && d > 0.05) {
+          const k = c.pull * (1 - (d / c.r) * 0.5) * DT;
+          s.x += (dx / d) * k;
+          s.y += (dy / d) * k;
+        }
+        break;
+      }
+      case 'lightning': {
+        const c = HAZARDS.lightning;
+        if (h.n === 1) ev.push({ type: 'zap', x: h.x, y: FIELD_H / 2 });
+        if (flying && Math.abs(s.x - h.x) < c.half + PLANE_R) hurtPlane(course, s, ev, c.damage, 'zap');
+        if (h.n >= c.strike) h.done = true;
+        break;
+      }
+      case 'wind': {
+        const c = HAZARDS.wind;
+        if (flying && Math.abs(s.y - h.y) < c.half) s.x += h.dir * c.push * DT;
+        if (h.n >= c.life) h.done = true;
+        break;
+      }
+      case 'devil': {
+        const c = HAZARDS.devil;
+        h.x += h.dir * c.speed * DT;
+        h.y += c.drift * DT;
+        const dx = s.x - h.x;
+        const dy = s.y - h.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (flying && d < c.reach) {
+          const k = c.push * DT;
+          if (d > 0.05) {
+            s.x += (dx / d) * k;
+            s.y += (dy / d) * k;
+          } else s.x += h.dir * k;
+        }
+        if (h.x < -1.5 || h.x > FIELD_W + 1.5 || h.y > FIELD_H + 1.5) h.done = true;
+        break;
+      }
+      case 'sparks': {
+        const c = HAZARDS.sparks;
+        // Two rows of sparks rise from the chimney, half a second apart.
+        if ((h.n === 1 || h.n === 30) && !quiet) {
+          const sp = c.speed * course.shotScale;
+          for (let k = 0; k < c.count; k++) s.shots.push({ x: h.x + (k - (c.count - 1) / 2) * c.gap, y: FIELD_H + 0.3, vx: 0, vy: -sp, kind: 'spark' });
+          ev.push({ type: 'shot', x: h.x, y: FIELD_H, kind: 'sparks', amount: c.count });
+        }
+        if (h.n >= 30) h.done = true;
+        break;
+      }
+      case 'searchlight': {
+        const c = HAZARDS.searchlight;
+        if (h.cd > 0) h.cd--;
+        else if (flying && Math.abs(s.x - beamX(h)) < c.half + PLANE_R) {
+          // Seen! A few more drones come.
+          for (let k = 0; k < c.drones; k++) {
+            const f = makeFoe(s, 'drone', Math.max(0.9, Math.min(FIELD_W - 0.9, s.x + (k - (c.drones - 1) / 2) * 1.5)), SPAWN_Y - k * 0.6);
+            s.poppable++;
+            s.foes.push(f);
+          }
+          h.cd = c.cooldown;
+          ev.push({ type: 'alarm', x: beamX(h), y: 1 });
+        }
+        if (h.n >= c.life) h.done = true;
+        break;
+      }
+      case 'cannon': {
+        const c = HAZARDS.cannon;
+        if ((h.n - 1) % c.every === 0 && h.cd < c.shots) {
+          h.cd++;
+          if (!quiet) {
+            const sp = c.speed * course.shotScale;
+            s.shots.push({ x: h.dir > 0 ? -0.4 : FIELD_W + 0.4, y: h.y, vx: h.dir * sp, vy: 0 });
+            if (h.cd === 1) ev.push({ type: 'shot', x: h.dir > 0 ? 0 : FIELD_W, y: h.y, kind: 'cannon', amount: c.shots });
+          }
+        }
+        if (h.cd >= c.shots) h.done = true;
+        break;
+      }
+    }
+  }
+  if (flying) clampPlane(s);
+  let k = 0;
+  for (const h of s.hazards) if (!h.done) s.hazards[k++] = h;
+  s.hazards.length = k;
+}
+
+// ---- the boss ------------------------------------------------------------------------------------------------------------
+
+/** Moves a boss with a special move toward `x` at most BOSS_GLIDE units/s. */
+const glide = (b: BossState, x: number): void => {
+  const step = BOSS_GLIDE * DT;
+  b.x += Math.max(-step, Math.min(step, x - b.x));
+};
+const triFrac = (f: number): number => {
+  const ph = f - Math.floor(f);
+  return ph < 0.5 ? ph * 4 - 1 : 3 - ph * 4;
+};
 
 function updateBoss(course: Course, s: FlightState, ev: FlightEvent[], quiet: boolean): void {
   const b = s.boss!;
@@ -605,19 +904,149 @@ function updateBoss(course: Course, s: FlightState, ev: FlightEvent[], quiet: bo
       b.arrived = true;
       b.age = 0;
     }
+    if (def.move === 'crane') swingBall(b, 0);
     return;
   }
-  b.x = FIELD_W / 2 + def.sway * triangle(b.age, def.period);
+  let fights = true;
+  switch (def.move) {
+    case 'burrow':
+      fights = burrow(course, s, ev, b, def);
+      break;
+    case 'owl':
+      fights = owl(s, b, def);
+      break;
+    case 'queen': {
+      const ps = def.phaseSway![b.phase - 1];
+      b.sw += 1 / ps.period;
+      glide(b, FIELD_W / 2 + ps.sway * triFrac(b.sw));
+      break;
+    }
+    case undefined:
+      b.x = FIELD_W / 2 + def.sway * triangle(b.age, def.period);
+      break;
+    default:
+      b.x = FIELD_W / 2 + def.sway * triangle(b.age, def.period);
+  }
+  if (def.move === 'crane') swingBall(b, b.age);
   if (b.beaten) return;
+  if (!quiet && fights && (def.move === 'lightning' || def.move === 'spray') && ++b.moveT >= def.moveEvery!) {
+    b.moveT = 0;
+    if (def.move === 'lightning') addHazard(s, 'lightning', Math.max(0.6, Math.min(FIELD_W - 0.6, s.x)), 0, 1);
+    else {
+      fireShots(course, s, ev, b.x, b.y + def.h * 0.45, 'spray5', 2.4, 0);
+      for (let i = s.shots.length - 5; i < s.shots.length; i++) s.shots[i].kind = 'snow';
+    }
+  }
+  if (!fights || quiet) return;
   def.parts.forEach((p, i) => {
     const ps = b.parts[i];
-    if (!ps.alive || p.phase !== b.phase || !p.pattern || p.every === 0) return;
-    if (quiet) return;
+    if (!p.pattern || p.every === 0 || !partOpen(b, def, i)) return;
     if (--ps.fire <= 0) {
       fireShots(course, s, ev, b.x + p.dx, b.y + p.dy + p.r * 0.6, p.pattern, p.shotSpeed, ps.fired++);
       ps.fire = p.every;
     }
   });
+}
+
+/** The crane's wrecking ball: hangs still (glowing) for CRANE.rest steps, then swings CRANE.swings times. */
+function swingBall(b: BossState, age: number): void {
+  const ph = age % (CRANE.rest + CRANE.swings * CRANE.period);
+  const a = ph < CRANE.rest ? 0 : CRANE.amp * triFrac((ph - CRANE.rest) / CRANE.period + 0.25);
+  const i = Math.floor(a);
+  const fr = a - i;
+  const d0 = DIRS[(i + 64) % 64];
+  const d1 = DIRS[(i + 65) % 64];
+  let dx = d0[0] + (d1[0] - d0[0]) * fr;
+  let dy = d0[1] + (d1[1] - d0[1]) * fr;
+  const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  dx /= len;
+  dy /= len;
+  const x = b.x + dx * CRANE.length;
+  const y = b.y + CRANE.drop + dy * CRANE.length;
+  b.evx = (x - b.ex) / DT;
+  b.evy = (y - b.ey) / DT;
+  b.ex = x;
+  b.ey = y;
+}
+
+/** Sand Drill: fights, sinks, waits under, shows where it will come up, then bursts up there with a ring of shots. */
+function burrow(course: Course, s: FlightState, ev: FlightEvent[], b: BossState, def: BossDef): boolean {
+  b.moveT++;
+  if (b.move === 0) {
+    glide(b, b.tx + def.sway * triangle(b.age, def.period));
+    if (b.moveT >= def.moveEvery! && !b.beaten) {
+      b.move = 1;
+      b.moveT = 0;
+      b.hidden = true;
+    }
+    return true;
+  }
+  if (b.move === 1 && b.moveT >= BURROW.sink) {
+    b.move = 2;
+    b.moveT = 0;
+  } else if (b.move === 2 && b.moveT >= BURROW.under) {
+    b.move = 3;
+    b.moveT = 0;
+    b.tx = BURROW.xs[b.k++ % BURROW.xs.length];
+    b.x = b.tx;
+  } else if (b.move === 3 && b.moveT >= BURROW.rise) {
+    b.move = 0;
+    b.moveT = 0;
+    b.hidden = false;
+    b.age = 0;
+    b.x = b.tx - def.sway;
+    if (!b.beaten && s.flyoff === 0) {
+      fireShots(course, s, ev, b.x, b.y, 'ring8', 2.2, b.k);
+      ev.push({ type: 'burst', x: b.x, y: b.y });
+    }
+  }
+  return false;
+}
+
+/** Owl-bot: fights, hides, shows its eyes over where the plane was, swoops down there and climbs back. */
+function owl(s: FlightState, b: BossState, def: BossDef): boolean {
+  b.moveT++;
+  switch (b.move) {
+    case 0:
+      glide(b, FIELD_W / 2 + def.sway * triangle(b.age, def.period));
+      if (b.moveT >= def.moveEvery! && !b.beaten) {
+        b.move = 1;
+        b.moveT = 0;
+        b.hidden = true;
+      }
+      return true;
+    case 1:
+      if (b.moveT >= OWL.hide) {
+        b.move = 2;
+        b.moveT = 0;
+        b.tx = Math.max(OWL.minX, Math.min(OWL.maxX, s.x));
+        b.x = b.tx;
+      }
+      return false;
+    case 2:
+      if (b.moveT >= OWL.eyes) {
+        b.move = 3;
+        b.moveT = 0;
+        b.hidden = false;
+      }
+      return false;
+    case 3:
+      b.y += OWL.swoop * DT;
+      if (b.y >= OWL.low) {
+        b.y = OWL.low;
+        b.move = 4;
+        b.moveT = 0;
+      }
+      return false;
+    default:
+      b.y -= OWL.climb * DT;
+      if (b.y <= def.y) {
+        b.y = def.y;
+        b.move = 0;
+        b.moveT = 0;
+      }
+      return false;
+  }
 }
 
 // ---- your guns -------------------------------------------------------------------------------------------------------------
@@ -673,7 +1102,7 @@ function steerHoming(s: FlightState, b: Bullet): void {
   let tx = 0;
   let ty = 0;
   for (const f of s.foes) {
-    if (f.kind === 'crate' || f.hp <= 0 || f.y < 0.2 || f.y > b.y) continue;
+    if (f.kind === 'crate' || f.hp <= 0 || f.y < 0.2 || f.y > b.y || !foeOpen(f)) continue;
     const d = (f.x - b.x) * (f.x - b.x) + (f.y - b.y) * (f.y - b.y);
     if (d < best) {
       best = d;
@@ -683,8 +1112,9 @@ function steerHoming(s: FlightState, b: Bullet): void {
   }
   const bo = s.boss;
   if (bo && bo.arrived && !bo.beaten) {
-    BOSSES[bo.kind].parts.forEach((p, i) => {
-      if (!bo.parts[i].alive || p.phase !== bo.phase) return;
+    const bd = BOSSES[bo.kind];
+    bd.parts.forEach((p, i) => {
+      if (!partOpen(bo, bd, i)) return;
       const px = bo.x + p.dx;
       const py = bo.y + p.dy;
       const d = (px - b.x) * (px - b.x) + (py - b.y) * (py - b.y);
@@ -705,7 +1135,7 @@ function steerHoming(s: FlightState, b: Bullet): void {
 }
 
 function bulletHits(s: FlightState, ev: FlightEvent[]): void {
-  const bo = s.boss && s.boss.arrived && !s.boss.beaten ? s.boss : null;
+  const bo = s.boss && s.boss.arrived && !s.boss.beaten && !s.boss.hidden ? s.boss : null;
   const bossDef = bo ? BOSSES[bo.kind] : null;
   let k = 0;
   for (let i = 0; i < s.bullets.length; i++) {
@@ -713,13 +1143,16 @@ function bulletHits(s: FlightState, ev: FlightEvent[]): void {
     let used = false;
     for (let j = 0; j < s.foes.length && !used; j++) {
       const f = s.foes[j];
-      if (f.hp <= 0) continue;
+      if (f.hp <= 0 || !foeOpen(f)) continue;
       const r = ENEMIES[f.kind].r + PLAYER_SHOT_R;
       const dx = f.x - b.x;
       const dy = f.y - b.y;
       if (dx * dx + dy * dy < r * r && f.y > -0.3) {
-        hitFoe(f, b.dmg);
-        ev.push({ type: 'hit', x: b.x, y: b.y, kind: f.kind });
+        if (f.shielded) ev.push({ type: 'hit', x: b.x, y: b.y, kind: 'shielded' });
+        else {
+          hitFoe(f, b.dmg);
+          ev.push({ type: 'hit', x: b.x, y: b.y, kind: f.kind });
+        }
         used = true;
       }
     }
@@ -732,8 +1165,9 @@ function bulletHits(s: FlightState, ev: FlightEvent[]): void {
         const dx = bo.x + def.dx - b.x;
         const dy = bo.y + def.dy - b.y;
         if (dx * dx + dy * dy < r * r) {
-          if (def.phase === bo.phase) hurtPart(bo, p, b.dmg);
-          ev.push({ type: 'hit', x: b.x, y: b.y, kind: def.phase === bo.phase ? 'boss' : 'shielded' });
+          const open = partOpen(bo, bossDef, p);
+          if (open) hurtPart(bo, p, b.dmg);
+          ev.push({ type: 'hit', x: b.x, y: b.y, kind: open ? 'boss' : 'shielded' });
           used = true;
         }
       }
@@ -749,7 +1183,7 @@ function laserTick(s: FlightState, ev: FlightEvent[]): void {
   if (!beam || s.step % SPECIALS.laser.interval !== 0) return;
   const dmg = SPECIALS.laser.damage[s.loadout.specialLevel - 1];
   for (const f of s.foes) {
-    if (f.hp <= 0 || f.y < 0.1) continue;
+    if (f.hp <= 0 || f.y < 0.1 || !foeOpen(f) || f.shielded) continue;
     const r = ENEMIES[f.kind].r;
     if (Math.abs(f.x - beam.x) < beam.w + r && f.y + r > beam.y0 && f.y - r < beam.y1) {
       hitFoe(f, dmg);
@@ -758,8 +1192,9 @@ function laserTick(s: FlightState, ev: FlightEvent[]): void {
   }
   const bo = s.boss;
   if (bo && bo.arrived && !bo.beaten) {
-    BOSSES[bo.kind].parts.forEach((p, i) => {
-      if (!bo.parts[i].alive || p.phase !== bo.phase) return;
+    const bd = BOSSES[bo.kind];
+    bd.parts.forEach((p, i) => {
+      if (!partOpen(bo, bd, i)) return;
       const px = bo.x + p.dx;
       const py = bo.y + p.dy;
       if (Math.abs(px - beam.x) < beam.w + p.r && py + p.r > beam.y0 && py - p.r < beam.y1) {
@@ -869,14 +1304,14 @@ function planeHits(course: Course, s: FlightState, ev: FlightEvent[]): void {
     const dy = f.y - s.y;
     if (dx * dx + dy * dy < r * r && hurtPlane(course, s, ev, RAM_DAMAGE, 'ram')) {
       if (s.outcome !== 'flying') return;
-      if (f.kind === 'drone' || f.kind === 'zig' || f.kind === 'diver' || f.kind === 'mine') {
+      if (RAM_POPS.has(f.kind)) {
         f.hp = -1000;
         popFoe(course, s, ev, f);
       }
     }
   }
   const b = s.boss;
-  if (b) {
+  if (b && !b.hidden) {
     const def = BOSSES[b.kind];
     for (let p = 0; p < def.parts.length; p++) {
       if (!b.parts[p].alive) continue;
@@ -889,6 +1324,14 @@ function planeHits(course: Course, s: FlightState, ev: FlightEvent[]): void {
       }
     }
   }
+  // The crane's wrecking ball.
+  const ball = craneBall(s);
+  if (ball && s.outcome === 'flying') {
+    const r = ball.r + PLANE_R * 0.8;
+    const dx = ball.x - s.x;
+    const dy = ball.y - s.y;
+    if (dx * dx + dy * dy < r * r) hurtPlane(course, s, ev, RAM_DAMAGE, 'ram');
+  }
 }
 
 /** Takes away the fallen and the gone. */
@@ -899,6 +1342,7 @@ function tidy(s: FlightState): void {
     // Dead ones are -1000; a crate that has to wait its turn to open is between -500 and 0 and stays.
     if (f.hp <= -500) continue;
     if (f.y > FIELD_H + LEAVE_MARGIN || f.x < -LEAVE_MARGIN - 1 || f.x > FIELD_W + LEAVE_MARGIN + 1 || f.y < -6) continue;
+    if (f.vy < 0 && f.wait === 0 && f.y < -LEAVE_MARGIN) continue; // a robot from below flew off the top
     s.foes[k++] = f;
   }
   s.foes.length = k;
@@ -945,5 +1389,5 @@ export const stateKey = (s: FlightState): string =>
   [
     s.step, s.outcome, s.x.toFixed(5), s.y.toFixed(5), s.shield, s.popped, s.poppable, s.starsGot, s.hits, s.bombs, s.bombsUsed, s.gunBoost,
     s.foes.length, s.shots.length, s.bullets.length, s.cratesOpened, s.crates.map((c) => (c ? 1 : 0)).join(''), s.scroll.toFixed(4),
-    s.boss ? `${s.boss.phase}:${s.boss.parts.map((p) => p.hp).join('/')}` : '',
+    s.boss ? `${s.boss.phase}:${s.boss.parts.map((p) => p.hp).join('/')}:${s.boss.x.toFixed(4)}:${s.boss.move}` : '', s.hazards.length,
   ].join('|');

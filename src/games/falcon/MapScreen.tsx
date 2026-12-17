@@ -1,11 +1,12 @@
 /**
  * The map: a flight path over the three sectors (Sunny Bay, Bush Ranges, Fire Mountain) with the 12 waves as stops along it
- * (docs/FALCON-PLAN.md section 1). Open stops glow, cleared ones show their medal, the next one waits for tomorrow when one new
+ * (docs/FALCON-PLAN.md section 1). Once the Scrap King is beaten the seven Far Islands areas (waves 13 to 40) are listed below
+ * them the same way (a stand-in: stage A.2 of docs/plans/falcon-areas/PLAN.md builds the proper Far Islands map). Open stops glow, cleared ones show their medal, the next one waits for tomorrow when one new
  * wave has opened today, and a plane marks where you are. The next-step line always says one thing to do.
  */
 import { useEffect } from 'react';
-import { golds, nextStep, opensTomorrow, waveOpen, waveRecord } from '../../../shared/falcon/collection';
-import { SECTORS, WAVES } from '../../../shared/falcon/waves';
+import { farIslandsOpen, golds, nextStep, opensTomorrow, waveOpen, waveRecord } from '../../../shared/falcon/collection';
+import { FAR_FROM, SECTORS, WAVES } from '../../../shared/falcon/waves';
 import { KeyBadge, PointingHand } from '../../kit';
 import type { LoadReply } from './api';
 import { screenUrl } from './art';
@@ -43,6 +44,9 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo,
   const back = screenUrl('map', true);
   const goldCount = golds(progress);
   const canGentle = !loaded.gentle;
+  const far = farIslandsOpen(progress);
+  const farSector = WAVES.find((w) => w.n === FAR_FROM)?.sector ?? SECTORS.length + 1;
+  const goldOf = far ? WAVES.length : FAR_FROM - 1;
   return (
     <section className="ff-map" aria-labelledby="ff-map-h" style={back ? { ['--ff-back' as string]: `url(${back})` } : undefined}>
       <header className="ff-top">
@@ -52,9 +56,9 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo,
           {loaded.goesLeft !== null && loaded.goesLeft > 0 && <p className="ff-goes">{loaded.goesLeft} {loaded.goesLeft === 1 ? 'flight' : 'flights'} left today</p>}
         </div>
         <div className="ff-top__buttons">
-          <span className="ff-wallet" aria-label={`${progress.stars} stars to spend, ${goldCount} of 12 gold medals`}>
+          <span className="ff-wallet" aria-label={`${progress.stars} stars to spend, ${goldCount} of ${goldOf} gold medals`}>
             <span><span className="ff-ico ff-ico--star" aria-hidden="true" />{progress.stars}</span>
-            <span><span className="ff-ico ff-ico--medal" aria-hidden="true" />{goldCount}/12</span>
+            <span><span className="ff-ico ff-ico--medal" aria-hidden="true" />{goldCount}/{goldOf}</span>
           </span>
           <button type="button" className="ff-btn" data-key="h" onClick={onHangar}>Hangar</button>
           <button type="button" className="ff-btn ff-btn--ghost" data-key="i" onClick={onHowTo}>How to play</button>
@@ -71,6 +75,7 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo,
 
       <div className="ff-sectors">
         {SECTORS.map((name, si) => {
+          if (!far && si + 1 >= farSector) return null;
           const waves = WAVES.filter((w) => w.sector === si + 1);
           const cleared = waves.filter((w) => waveRecord(progress, w.id).clears > 0).length;
           return (

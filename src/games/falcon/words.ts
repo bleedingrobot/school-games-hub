@@ -9,7 +9,7 @@ import {
 } from '../../../shared/falcon/config';
 import type { Medal } from '../../../shared/falcon/engine';
 import { GEAR } from '../../../shared/falcon/gear';
-import { SECTORS, WAVES, type Prize } from '../../../shared/falcon/waves';
+import { FAR_FROM, WAVES, type Prize } from '../../../shared/falcon/waves';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/falcon/';
@@ -68,6 +68,13 @@ export const SECTOR_LINE: Record<number, string> = {
   1: 'Sunny Bay: sea, sand and little islands.',
   2: 'Bush Ranges: rivers, bush and green hills.',
   3: 'Fire Mountain: snow peaks and volcanoes.',
+  4: 'Kelp Coast: kelp forests, whales and old shipwrecks.',
+  5: 'Thunder Plains: storm clouds and wild lightning.',
+  6: 'Frozen South: pack ice, penguins and icy wind.',
+  7: 'Red Canyon: red rock, sand and dust devils.',
+  8: 'Scrap City: the Swarm’s factories and chimneys.',
+  9: 'Moonlight Bay: a dark bay under the moon.',
+  10: 'Swarm Sky Fortress: the Swarm Queen’s home in the clouds.',
 };
 
 /** How to play, one block per heading. Every number comes from the game's settings. */
@@ -80,11 +87,11 @@ export function howToPlay(): Array<{ id: string; title: string; text: string }> 
     { id: 'shield', title: 'Shield', text: `Red shots and bumping a robot wear your shield down. It starts at ${SHIELD_BY_LEVEL[0]}. If it hits zero you limp home. You still keep every star.` },
     { id: 'bombs', title: 'Bombs', text: `Tap Bomb, or press B or Shift. A bomb wipes out every enemy shot and hurts everything on the screen. You can hold ${BOMB_CAP} at most.` },
     { id: 'crates', title: 'Supply crates', text: `Shoot a yellow crate to open it. The game stops and asks one maths question. A right answer gives a prize for this wave: stronger guns, ${CRATE_SHIELD} shield back, or a bomb. A wrong answer shows the right one and gives ${CRATE_CONSOLATION} stars.` },
-    { id: 'bosses', title: 'Bosses', text: 'Waves 4, 8 and 12 end with a boss. Knock off its guns first. Then the glowing core can be hurt. Bosses cost you shield but they can’t win.' },
+    { id: 'bosses', title: 'Bosses', text: 'Every fourth wave ends with a boss. Knock off its guns first. Then the glowing core can be hurt. Bosses cost you shield but they can’t win.' },
     { id: 'medals', title: 'Medals', text: `Clear a wave for bronze. Pop ${pct(SILVER_RATE)} of the Swarm for silver. Pop ${pct(GOLD_RATE)} and keep at least half your shield for gold. Gold needs normal mode.` },
     { id: 'hangar', title: 'The Hangar', text: `Spend stars on twin guns, ${specials}, shield plating (${shield}), bombs and wingmates. Each buy asks one quick question first. You can sell gear for half its price.` },
     { id: 'gentle', title: 'Gentle mode', text: `Red shots fly at ${pct(GENTLE_SHOT)} speed and take ${pct(GENTLE_DAMAGE)} of the shield. Clearing a wave still opens the next one. Gold needs normal mode.` },
-    { id: 'waves', title: 'Twelve waves', text: `${SECTORS.join(', ')}: four waves each. One new wave opens each day and you can fly any open wave as often as you like. Replays of a beaten wave keep a quarter of their stars. You get ${RUNS_A_DAY} flights a day.` },
+    { id: 'waves', title: 'Forty waves', text: `${FAR_FROM - 1} waves in the Home Islands. Beat the Scrap King to open ${WAVES.length - FAR_FROM + 1} more in the Far Islands. One new wave opens each day. Replays of a beaten wave keep a quarter of their stars. You get ${RUNS_A_DAY} flights a day.` },
   ];
 }
 
@@ -96,6 +103,6 @@ export function nextStepLines(): string[] {
     'A new wave opens tomorrow. Fly again for more stars!',
     ...WAVES.map((w) => `Gold on ${w.name} needs 85% of the Swarm popped.`),
     ...WAVES.map((w) => `Gold on ${w.name} needs half your shield left.`),
-    'Every wave done with gold! You beat the Scrap King.',
+    'Every wave done with gold! You beat the Swarm Queen.',
   ];
 }

@@ -4,13 +4,14 @@
  * replayed flights; the preview uses the same functions.
  *
  * The saved progress JSON is read by the database's achievement counts, so these field names are fixed:
- *   waves."1".."12".{ clears, best (pop rate 0..1), medal, bestStars }, stars (to spend), starsTotal, popped, crates, bombsUsed,
+ *   waves."1".."40".{ clears, best (pop rate 0..1), medal, bestStars }, stars (to spend), starsTotal, popped, crates, bombsUsed,
  *   flawless, guideDone, firstClearDay, gear { guns, shield, wingmates, owned { spread, homing, laser }, fitted, bombs },
  *   starsBanked { day, n }. Also kept: flights (every flight saved) and ask (the Hangar question in play: see server.ts).
  *
  * Exports (keep stable):
  *   Progress, WaveRecord, FlightSummary, Unlocks, Ask
  *   emptyProgress(), waveRecord(p, id), wavesCleared(p), golds(p), bossesBeaten(p), publicProgress(p)
+ *   farIslandsOpen(p), areaWaves(sector)
  *   waveOpen(p, n, today, unlimited?, double?), opensTomorrow(p, today, unlimited?, double?), starsLeftToday(p, today)
  *   addFlight(p, flight, today, unlimited?, double?) -> { progress, unlocks }
  *   buyItem(p, id), sellItem(p, id), fitItem(p, special) -> Progress | HangarRefusal   (gear.ts does the sums)
@@ -21,7 +22,7 @@ import type { Medal } from './engine';
 import { buyGear, emptyGear, fitSpecial, gearById, nextLevel, priceOf, sellGear, type GearId, type GearState, type HangarRefusal } from './gear';
 import { turnsToday } from '../unlimited';
 import type { Question } from '../maths/skillPack';
-import { WAVES, waveById } from './waves';
+import { FAR_FROM, WAVES, waveById, type WaveDef } from './waves';
 
 export interface WaveRecord {
   clears: number;
@@ -79,12 +80,19 @@ export const wavesCleared = (p: Progress): number => WAVES.filter((w) => waveRec
 export const golds = (p: Progress): number => WAVES.filter((w) => waveRecord(p, w.id).medal === 'gold').length;
 export const bossesBeaten = (p: Progress): number => WAVES.filter((w) => w.boss && waveRecord(p, w.id).clears > 0).length;
 
+/** Beating the Scrap King (the last Home Islands wave) opens the Far Islands map. */
+export const farIslandsOpen = (p: Progress): boolean => waveRecord(p, String(FAR_FROM - 1)).clears > 0;
+/** The waves of one sector (area), in order. */
+export const areaWaves = (sector: number): WaveDef[] => WAVES.filter((w) => w.sector === sector);
+
 /** New waves first cleared on NZ day `day`. */
 const newToday = (p: Progress, day: string): number => Object.values(p.firstClearDay).filter((d) => d === day).length;
 
 /**
  * Wave 1 is always open. Wave n opens on an NZ day after the day wave n−1 was first cleared, or straight away on the teacher's
  * "Unlimited today". A wave once cleared stays open. A Century Chest Double Turns Day (`double`) lets two new waves open today.
+ * The same chain runs through the Far Islands: wave 13 needs the Scrap King (wave 12) beaten, and the first wave of each Far
+ * Islands area needs the boss wave before it beaten, still one new wave a day across all 40.
  */
 export function waveOpen(p: Progress, n: number, today: string, unlimited = false, double = false): boolean {
   const def = WAVES.find((w) => w.n === n);
@@ -240,7 +248,7 @@ export function nextStep(p: Progress, today: string, unlimited = false, double =
     return notGold ? `A new wave opens tomorrow. ${goldHint(p, notGold.id)}` : 'A new wave opens tomorrow. Fly again for more stars!';
   }
   if (notGold) return goldHint(p, notGold.id);
-  return 'Every wave done with gold! You beat the Scrap King.';
+  return 'Every wave done with gold! You beat the Swarm Queen.';
 }
 
 function goldHint(p: Progress, id: string): string {
