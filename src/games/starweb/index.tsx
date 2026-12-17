@@ -46,7 +46,7 @@ export const starWeb: GameDefinition = {
   Play: StarWebPlay,
   ranked: false,
   noBots: true,
-  group: 'complex-maths',
+  group: 'easy-maths',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {

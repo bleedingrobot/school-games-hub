@@ -41,7 +41,7 @@ export const showdown: GameDefinition = {
   Play: ShowdownPage,
   ranked: false,
   noBots: true,
-  group: 'complex-maths',
+  group: 'easy-maths',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useShowdownClassSwitch, save: saveShowdownEnabled, about: SHOWDOWN_ABOUT },

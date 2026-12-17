@@ -43,7 +43,7 @@ export const cinderwatch: GameDefinition = {
   Play: CinderwatchPlay,
   ranked: false,
   noBots: true,
-  group: 'easy-maths',
+  group: 'complex-maths',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {
