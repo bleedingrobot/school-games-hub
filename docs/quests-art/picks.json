@@ -47,5 +47,17 @@
   "quest-bonkers-daily": 5,
   "quest-bonkers-total": 4,
   "quest-neonjump-daily": 1,
-  "quest-neonjump-total": 1
+  "quest-neonjump-total": 1,
+  "quest-falcon-daily": 1,
+  "quest-falcon-total": 1,
+  "quest-iron-daily": 2,
+  "quest-iron-total": 3,
+  "quest-starweb-daily": 1,
+  "quest-starweb-total": 1,
+  "quest-circuit-daily": 2,
+  "quest-circuit-total": 2,
+  "quest-glyph-daily": 2,
+  "quest-glyph-total": 1,
+  "quest-orderup-daily": 1,
+  "quest-orderup-total": 1
 }
