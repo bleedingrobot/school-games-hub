@@ -41,7 +41,7 @@ Older-pupil route, **way A**: the `cozy` function makes every question from the 
 
 ## Server, data and cost
 
-Migration `20261217235830_cozy.sql`: `cozy_saves` (island save + tallies), `cozy_visits` (questions + marks; closed visits over 60 days deleted), `cozy_enabled`, `teacher_set_cozy`, hub hooks, achievements, Progress tab block, class quests (Island Day: 1 visit on 5 of 7 days; Island Week: 5 visits). Function `supabase/functions/cozy/`. A visit is ~8 calls; island saves are debounced 2 s. Pulse counts it from the one points row per finished visit.
+Migration `20261218012309_cozy.sql`: `cozy_saves` (island save + tallies), `cozy_visits` (questions + marks; closed visits over 60 days deleted), `cozy_enabled`, `teacher_set_cozy`, hub hooks, achievements, Progress tab block, class quests (Island Day: 1 visit on 5 of 7 days; Island Week: 5 visits). Function `supabase/functions/cozy/`. A visit is ~8 calls; island saves are debounced 2 s. Pulse counts it from the one points row per finished visit.
 
 ## Stages
 

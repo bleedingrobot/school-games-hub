@@ -1,4 +1,4 @@
--- Cozy Island (migration 20261217235830, id cozy): saves, visits, the switch and the hub hooks.
+-- Cozy Island (migration 20261218012309, id cozy): saves, visits, the switch and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh cozy, then scripts/scratch-test.sh cozy supabase/tests/database/cozy.test.sql
 begin;

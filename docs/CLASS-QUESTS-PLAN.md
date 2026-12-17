@@ -236,7 +236,7 @@ a normal day's play; weekly totals are about two to four days' worth, so a misse
 
 ## Cozy Island (17 Dec 2026 NZ)
 
-In the game's own migration, 20261217235830_cozy.sql (tested in supabase/tests/database/cozy.test.sql). A visit is six maths moments; it counts when its last answer closes it, right or wrong.
+In the game's own migration, 20261218012309_cozy.sql (tested in supabase/tests/database/cozy.test.sql). A visit is six maths moments; it counts when its last answer closes it, right or wrong.
 
 | Game | Quest | Kind | To finish | Counted by |
 |---|---|---|---|---|
