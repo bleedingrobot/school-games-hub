@@ -211,6 +211,22 @@
     padding: 0;
   }
 }
+@media (min-width: 761px) and (max-width: 960px) {
+  /* Upright iPads: the island's top strip has its menu on the left and our buttons on the right, with no room between,
+     so its little messages show at the bottom middle instead of over both. */
+  .ci-window .ci-root.ci-in-activity #ci-toast {
+    top: 112px;
+    max-width: calc(100% - 320px);
+  }
+  .ci-window .ci-root:not(.ci-in-activity) #ci-toast {
+    top: auto;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 8px);
+    transform: translate(-50%, 10px);
+  }
+  .ci-window .ci-root #ci-toast.ci-visible {
+    transform: translate(-50%, 0);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ci-hbtn {
     transition: none;
