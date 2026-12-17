@@ -131,7 +131,7 @@ begin
   end if;
   done := (select count(*) from jsonb_object_keys(v.marks)) >= jsonb_array_length(v.questions);
 
-  insert into public.cozy_saves as s (player) values (cozy_claim.player) on conflict (player) do nothing;
+  insert into public.cozy_saves as s (player) values (cozy_claim.player) on conflict on constraint cozy_saves_pkey do nothing;
   update public.cozy_saves s
   set fish = s.fish + case when right_answer and activity = 'fish' then 1 else 0 end,
       garden = s.garden + case when right_answer and activity = 'garden' then 1 else 0 end,
