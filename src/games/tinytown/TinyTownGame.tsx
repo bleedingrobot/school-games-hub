@@ -9,16 +9,17 @@ import type { World } from '../../../vendor/littlecity/src/core/world';
 import { budgetGuard, bricksUsed } from '../../../shared/tinytown/bricks';
 import { CART_QUESTIONS } from '../../../shared/tinytown/config';
 import { nextStep, type Progress } from '../../../shared/tinytown/progress';
+import { goalText, mapInfo, MAPS } from '../../../shared/tinytown/maps';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import { gated } from '../../lib/calls';
 import { PhoneFullScreenButton } from '../../components/PhoneKit';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
 import { AchievementPop } from '../../achievements/AchievementPop';
-import { TinyTownError, type CartReply, type FinishReply, type LoadReply, type TinyTownBackend } from './backend';
+import { TinyTownError, type CartReply, type FinishReply, type LoadReply, type MapState, type TinyTownBackend } from './backend';
 import { voiceLine } from './voiceLines';
 import { artUrl } from './art';
-import { CREDIT, howToPlay, PIP, VOICE_FOLDER } from './words';
+import { CREDIT, howToPlay, mapOpenLine, PIP, VOICE_FOLDER } from './words';
 import type { City } from './city/boot';
 import './tinytown.css';
 
@@ -28,13 +29,19 @@ export function factText(parts: readonly string[], answer: number): string {
   return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
 }
 
-type Sheet = null | 'howto' | 'welcome';
+type Sheet = null | 'howto' | 'welcome' | 'maps';
 
 export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownBackend; onServer?: boolean }) {
   const [loaded, setLoaded] = useState<LoadReply | null>(null);
   const [failed, setFailed] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [used, setUsed] = useState(0);
+  /** Bricks the other maps use (the bricks are shared). */
+  const [othersUsed, setOthersUsed] = useState(0);
+  const [maps, setMaps] = useState<MapState[]>([]);
+  const [switching, setSwitching] = useState(false);
+  /** Goes up each time a town is loaded, so the city starts again. */
+  const [cityKey, setCityKey] = useState(0);
   const [cartsLeft, setCartsLeft] = useState<number | null>(null);
   const [cart, setCart] = useState<{ reply: CartReply; slot: number; right: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,6 +55,8 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
   const cityRef = useRef<City | null>(null);
   const progressRef = useRef<Progress | null>(null);
   progressRef.current = progress;
+  const othersRef = useRef(0);
+  othersRef.current = othersUsed;
   const voice = useReadAloud({ defaultOn: true });
   const talk = useCallback((text: string, tone?: 'good' | 'bad') => {
     setSay({ text, tone });
@@ -56,35 +65,46 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
   }, [voice.on]);
   useEffect(() => stopSpeaking, []);
 
+  const took = useCallback((r: LoadReply) => {
+    setLoaded(r);
+    setProgress(r.progress);
+    setUsed(r.used);
+    setOthersUsed(r.othersUsed);
+    setMaps(r.maps);
+    setCartsLeft(r.cartsLeft);
+    setCityReady(false);
+    setCityKey((k) => k + 1);
+  }, []);
   const load = useCallback(() => {
     setFailed(false);
     backend.load().then((r) => {
-      setLoaded(r);
-      setProgress(r.progress);
-      setUsed(r.used);
-      setCartsLeft(r.cartsLeft);
+      took(r);
       if (!r.progress.guideDone && r.enabled) setSheet('welcome');
     }, () => setFailed(true));
-  }, [backend]);
+  }, [backend, took]);
   useEffect(load, [load]);
 
   // Saving the town: the newest code waits while one save is out; a refusal (too many bricks) reloads the save.
-  const pending = useRef<string | null>(null);
+  const pending = useRef<{ code: string; map: number } | null>(null);
   const sendSave = useCallback(async (): Promise<void> => {
-    const code = pending.current;
-    if (code === null) return;
+    const waiting = pending.current;
+    if (waiting === null) return;
+    const { code, map } = waiting;
     const out = await gated('tinytown-save', async () => {
       pending.current = null;
       try {
-        const r = await backend.save(code);
+        const r = await backend.save(code, map);
         setProgress(r.progress);
+        setOthersUsed(r.othersUsed);
+        setMaps((ms) => ms.map((m) => (m.id === map ? { ...m, used: r.used } : r.unlocked === m.id ? { ...m, open: true } : m)));
+        if (r.unlocked) talk(mapOpenLine(r.unlocked), 'good');
         return r;
       } catch (e) {
         if (e instanceof TinyTownError && e.code === 'bricks') {
           talk(PIP.noBricks, 'bad');
           return { used: 0, progress: progressRef.current } as never;
         }
-        if (pending.current === null) pending.current = code;
+        if (pending.current === null) pending.current = waiting;
         throw e;
       }
     }, 3000);
@@ -99,13 +119,15 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
     let city: City | null = null;
     let gone = false;
     const host = hostRef.current;
-    const guard = budgetGuard(() => progressRef.current?.bricksEarned ?? 0);
+    const guard = budgetGuard(() => (progressRef.current?.bricksEarned ?? 0) - othersRef.current);
+    const map = loaded.map;
     import('./city/boot')
       .then(({ startCity }) => {
         if (gone) return;
         city = startCity({
           host,
           code: loaded.town,
+          kind: mapInfo(map).kind,
           guard(next: World, now: World) {
             const verdict = guard(next, now);
             if (!verdict.ok) setNudge((n) => n + 1);
@@ -113,7 +135,7 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
           },
           onChange(code, world) {
             setUsed(bricksUsed(world));
-            pending.current = code;
+            pending.current = { code, map };
             void sendSave();
           },
           onReady: () => setCityReady(true),
@@ -126,9 +148,9 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
       city?.dispose();
       cityRef.current = null;
     };
-    // The town starts once, from the first load.
+    // The town starts again only when a town is loaded (the first load, or another map).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, loaded === null]);
+  }, [enabled, cityKey]);
 
   // The bricks count follows each change straight away (a quick count of the town in this browser, no server call).
   useEffect(() => {
@@ -183,6 +205,28 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
     setBusy(false);
   };
 
+  /** Saves this map now, then loads map `id` and draws it. */
+  const goToMap = async (id: number) => {
+    if (switching || !loaded) return;
+    setSheet(null);
+    if (id === loaded.map) return;
+    setSwitching(true);
+    cityRef.current?.flush();
+    for (let i = 0; i < 20 && pending.current !== null; i++) {
+      await sendSave();
+      if (pending.current !== null) await new Promise((r) => setTimeout(r, 500));
+    }
+    try {
+      const r = await backend.load(id);
+      took(r);
+      setFinished(null);
+      talk(r.town ? PIP.maps : PIP.newMap);
+    } catch {
+      setSay({ text: 'Couldn’t open that map. Please try again.', tone: 'bad' });
+    }
+    setSwitching(false);
+  };
+
   const afterCart = (done: FinishReply) => {
     setProgress(done.progress);
     setCartsLeft(done.cartsLeft);
@@ -227,8 +271,9 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
     );
   }
 
-  const left = Math.max(0, progress.bricksEarned - used);
-  const step = nextStep(progress, used, cartsLeft);
+  const left = Math.max(0, progress.bricksEarned - othersUsed - used);
+  const step = nextStep(progress, used + othersUsed, cartsLeft);
+  const here = mapInfo(loaded.map);
   const q = cart ? cart.reply.questions[cart.slot] : null;
   return (
     <Window>
@@ -242,6 +287,9 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
         </span>
         <button type="button" className={`tt-btn tt-btn--go${left <= 5 && cartsLeft !== 0 ? ' tt-btn--pulse' : ''}`} disabled={busy || cartsLeft === 0} onClick={() => void getBricks()}>
           Get bricks{cartsLeft !== null ? ` (${cartsLeft} left)` : ''}
+        </button>
+        <button type="button" className={`tt-btn tt-btn--small${maps.some((m) => m.open && m.used === 0 && m.id > 1) ? ' tt-btn--new' : ''}`} disabled={switching} onClick={() => { cityRef.current?.flush(); setSheet('maps'); }} title={here.name}>
+          <span aria-hidden="true">🗺️</span> Maps
         </button>
         <button type="button" className="tt-btn tt-btn--small" onClick={() => setSheet('howto')} aria-label="How to play">?</button>
         <button type="button" className="tt-btn tt-btn--small" aria-pressed={voice.on} onClick={() => voice.setOn(!voice.on)} title="Pip’s voice">{voice.on ? '🗣️' : '🔇'}</button>
@@ -281,6 +329,40 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
           <p>{PIP.special}</p>
         </Sheet>
       )}
+      {sheet === 'maps' && (
+        <Sheet onClose={() => setSheet(null)} label={`Stay on ${here.name}`}>
+          <h2>Your maps</h2>
+          <p>{PIP.maps}</p>
+          <ul className="tt-maps">
+            {MAPS.map((m) => {
+              const state = maps.find((x) => x.id === m.id);
+              const open = state?.open === true;
+              const before = maps.find((x) => x.id === m.id - 1);
+              const toGo = !open && before?.open ? Math.min(before.used, m.goal) : 0;
+              const pic = artUrl(`maps/${m.id}`);
+              return (
+                <li key={m.id} className={`tt-map${open ? '' : ' tt-map--locked'}${m.id === loaded.map ? ' tt-map--here' : ''}`}>
+                  <span className={`tt-map__pic tt-map__pic--${m.id}`} style={pic ? { backgroundImage: `url(${pic})` } : undefined} aria-hidden="true">{open ? '' : '🔒'}</span>
+                  <span className="tt-map__text">
+                    <b>{m.name}</b>
+                    <span>{open ? m.blurb : goalText(m.id)}</span>
+                    {open && <span className="tt-map__count">{state?.used ? `${state.used} pieces` : 'Not built yet'}</span>}
+                    {!open && before?.open && (
+                      <span className="tt-map__bar" role="progressbar" aria-valuemin={0} aria-valuemax={m.goal} aria-valuenow={toGo} aria-label={`${toGo} of ${m.goal} pieces`}>
+                        <span style={{ width: `${(100 * toGo) / m.goal}%` }} /><em>{toGo} / {m.goal}</em>
+                      </span>
+                    )}
+                  </span>
+                  {open && (m.id === loaded.map
+                    ? <span className="tt-map__here">You’re here</span>
+                    : <button type="button" className="tt-btn tt-btn--go tt-map__go" disabled={switching} onClick={() => void goToMap(m.id)}>Go</button>)}
+                </li>
+              );
+            })}
+          </ul>
+        </Sheet>
+      )}
+      {switching && <p className="tt-card tt-loading" role="status">Sailing to your next island…</p>}
       {sheet === 'howto' && (
         <Sheet onClose={() => setSheet(null)} label="Back to my town">
           <h2>How to play</h2>
@@ -290,8 +372,8 @@ export function TinyTownGame({ backend, onServer = false }: { backend: TinyTownB
           <p className="tt-credit">{CREDIT}</p>
         </Sheet>
       )}
-      <TrophyWonLine games={['tinytown']} watch={finished} off={!onServer} />
-      <AchievementPop games={['tinytown']} watch={finished ?? progress.piecesBest} off={!onServer} />
+      <TrophyWonLine games={['tinytown']} watch={finished ?? progress.maps} off={!onServer} />
+      <AchievementPop games={['tinytown']} watch={finished ?? `${progress.piecesBest}:${progress.maps}`} off={!onServer} />
     </Window>
   );
 }

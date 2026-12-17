@@ -40,6 +40,14 @@
   "text": "Try putting pieces together to make special buildings."
  },
  {
+  "slug": "each-map-is-its-own-island-your-bricks-work-on-every-map",
+  "text": "Each map is its own island. Your bricks work on every map."
+ },
+ {
+  "slug": "a-brand-new-island-every-piece-you-build-here-uses-your-bricks-too",
+  "text": "A brand new island! Every piece you build here uses your bricks too."
+ },
+ {
   "slug": "tap-a-house-on-the-bottom-bar-then-tap-the-island-to-build",
   "text": "Tap a house on the bottom bar, then tap the island to build."
  },
@@ -60,6 +68,22 @@
   "text": "No brick carts left today. Build with the bricks you have!"
  },
  {
+  "slug": "you-opened-rolling-hills-tap-maps-to-go-there",
+  "text": "You opened Rolling Hills! Tap Maps to go there."
+ },
+ {
+  "slug": "you-opened-river-valley-tap-maps-to-go-there",
+  "text": "You opened River Valley! Tap Maps to go there."
+ },
+ {
+  "slug": "you-opened-island-chain-tap-maps-to-go-there",
+  "text": "You opened Island Chain! Tap Maps to go there."
+ },
+ {
+  "slug": "you-opened-big-mountain-tap-maps-to-go-there",
+  "text": "You opened Big Mountain! Tap Maps to go there."
+ },
+ {
   "slug": "pick-a-piece-on-the-bottom-bar-then-tap-the-island-to-put-it-down-houses-next-to-each-other-grow-into-a-town",
   "text": "Pick a piece on the bottom bar, then tap the island to put it down. Houses next to each other grow into a town."
  },
@@ -74,6 +98,10 @@
  {
   "slug": "some-pieces-turn-into-special-buildings-when-you-put-them-together-like-a-lighthouse-by-the-sea-open-the-almanac-in-the-menu-to-see-them-all",
   "text": "Some pieces turn into special buildings when you put them together, like a lighthouse by the sea. Open the Almanac in the menu to see them all."
+ },
+ {
+  "slug": "build-enough-pieces-on-a-map-to-open-the-next-one-there-are-five-maps-each-a-new-kind-of-island-tap-maps-to-move-between-them",
+  "text": "Build enough pieces on a map to open the next one. There are five maps, each a new kind of island. Tap Maps to move between them."
  },
  {
   "slug": "drag-to-turn-the-island-pinch-or-scroll-to-zoom-and-tap-the-plane-to-fly-down-into-your-town",
