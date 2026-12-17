@@ -99,53 +99,139 @@
 .dg-map::after, .dg-camp::after, .dg-results::after, .dg-heropick::after, .dg-howto::after { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(4, 10, 24, 0.1), rgba(4, 10, 24, 0.45)); pointer-events: none; }
 
 /* ---------------------------------------------------------------------------------------------------------- map -- */
-.dg-caves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
-@media (max-width: 960px) { .dg-caves { grid-template-columns: minmax(0, 1fr); } }
-.dg-cave { padding: 10px 12px 12px; border-radius: 20px; background: var(--dg-panel); border: 2px solid rgba(255, 255, 255, 0.35); box-shadow: 0 6px 18px rgba(0, 10, 30, 0.4); }
-.dg-cave--1 { border-color: rgba(140, 240, 120, 0.7); }
-.dg-cave--2 { border-color: rgba(140, 200, 255, 0.7); }
-.dg-cave--3 { border-color: rgba(255, 170, 90, 0.75); }
-.dg-cave__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.dg-cave__name { margin: 0; font-size: 1.3rem; font-family: var(--h-display, 'Trebuchet MS', Verdana, sans-serif); }
-.dg-cave__count { font-weight: 900; color: var(--dg-gold); font-variant-numeric: tabular-nums; }
-.dg-cave__line { margin: 2px 0 0; color: var(--dg-soft); font-size: 0.9rem; }
-.dg-cave__lock { margin: 6px 0 0; padding: 4px 10px; border-radius: 10px; background: rgba(255, 210, 58, 0.16); border: 2px dashed rgba(255, 210, 58, 0.8); font-weight: 800; font-size: 0.9rem; }
-.dg-cave__board { position: relative; margin-top: 6px; aspect-ratio: 5 / 3.4; min-height: 220px; border-radius: 16px; overflow: hidden; }
-.dg-cave__rock { position: absolute; inset: 0; border-radius: 16px; }
-.dg-cave--1 .dg-cave__rock { background: radial-gradient(ellipse at 50% 60%, #3f8a46, #1f4a2a 70%, #0e2416); }
-.dg-cave--2 .dg-cave__rock { background: radial-gradient(ellipse at 50% 60%, #3a6ac0, #1f3470 70%, #0c1638); }
-.dg-cave--3 .dg-cave__rock { background: radial-gradient(ellipse at 50% 60%, #b8582a, #6a2a14 70%, #2a0c06); }
-.dg-cave__rock::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 15%, rgba(200, 255, 240, 0.9) 0 1.5px, transparent 2.5px) 0 0 / 37px 29px, radial-gradient(circle at 70% 25%, rgba(200, 255, 240, 0.7) 0 1px, transparent 2px) 0 0 / 23px 31px; mask-image: linear-gradient(#000, transparent 60%); }
+.dg-caves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 960px) { .dg-caves { grid-template-columns: minmax(0, 1fr); width: min(640px, 100%); margin: 0 auto; } }
+
+/* A cave panel: a stone frame with a glowing cave-coloured rim, the cave's name on a ribbon, then the painted board. */
+.dg-cave {
+  --dg-cave: #8cf078; --dg-cave-deep: #1f4a2a; --dg-cave-ink: #10331a;
+  position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px; border-radius: 24px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dg-cave-deep) 55%, #0a1224), #070c1a 70%);
+  border: 3px solid color-mix(in srgb, var(--dg-cave) 75%, transparent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 22px color-mix(in srgb, var(--dg-cave) 35%, transparent), 0 10px 24px rgba(0, 8, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.dg-cave--2 { --dg-cave: #8cc8ff; --dg-cave-deep: #1f3470; --dg-cave-ink: #0e1d48; }
+.dg-cave--3 { --dg-cave: #ffaa5a; --dg-cave-deep: #6a2a14; --dg-cave-ink: #3e1406; }
+.dg-cave__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.dg-cave__name { margin: 0; min-width: 0; font-size: 1.15rem; font-family: var(--h-display, 'Trebuchet MS', Verdana, sans-serif); line-height: 1.1; }
+/* The ribbon: a cave-coloured banner with notched tails. */
+.dg-cave__ribbon {
+  position: relative; display: inline-block; padding: 6px 22px 7px; color: #fff; letter-spacing: 0.02em; white-space: nowrap;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dg-cave) 70%, #fff 10%), color-mix(in srgb, var(--dg-cave) 55%, var(--dg-cave-deep)));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+  text-shadow: 0 2px 0 var(--dg-cave-ink), 0 0 8px rgba(0, 0, 0, 0.4);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+}
+.dg-cave__count { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border-radius: 999px; background: rgba(4, 10, 24, 0.75); border: 1px solid color-mix(in srgb, var(--dg-cave) 55%, transparent); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dg-cave__medals { display: inline-flex; gap: 3px; }
+.dg-cave__pip { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.35); }
+.dg-cave__pip--gold { border-color: #fff6c8; background: radial-gradient(circle at 35% 35%, #fff6b0, #ffc23a 55%, #b37a00); }
+.dg-cave__pip--silver { border-color: #fff; background: radial-gradient(circle at 35% 35%, #ffffff, #c6d0e0 55%, #7a8699); }
+.dg-cave__pip--bronze { border-color: #ffe0c4; background: radial-gradient(circle at 35% 35%, #ffd2a8, #d1833f 55%, #8a4b1a); }
+.dg-cave__tally { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: var(--dg-gold); }
+.dg-cave__line { margin: 0; padding: 0 6px; color: var(--dg-soft); font-size: 0.86rem; font-style: italic; text-align: center; }
+
+/* The board: the painting (back/cave-<cave>.webp, 3:2), or a cave-coloured stand-in until it lands. */
+.dg-cave__board { position: relative; container-type: inline-size; aspect-ratio: 3 / 2; min-height: 220px; border-radius: 16px; overflow: hidden; border: 2px solid rgba(0, 0, 0, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.dg-cave__rock { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 55% at 50% 58%, color-mix(in srgb, var(--dg-cave) 45%, var(--dg-cave-deep)), var(--dg-cave-deep) 62%, #050a14); }
+.dg-cave__rock::before { content: ''; position: absolute; inset: 0; background:
+  radial-gradient(ellipse 30% 22% at 8% 0%, rgba(0, 0, 0, 0.55), transparent 70%),
+  radial-gradient(ellipse 24% 26% at 46% -4%, rgba(0, 0, 0, 0.5), transparent 70%),
+  radial-gradient(ellipse 30% 20% at 92% 2%, rgba(0, 0, 0, 0.55), transparent 70%),
+  radial-gradient(ellipse 60% 18% at 50% 104%, rgba(0, 0, 0, 0.6), transparent 70%); }
+.dg-cave__rock::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 15%, color-mix(in srgb, var(--dg-cave) 60%, #fff) 0 1.2px, transparent 2.2px) 0 0 / 41px 33px, radial-gradient(circle at 70% 25%, rgba(220, 255, 245, 0.55) 0 1px, transparent 2px) 0 0 / 29px 37px; mask-image: linear-gradient(#000, transparent 55%); opacity: 0.8; }
 .dg-cave__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.dg-cave[data-locked] .dg-cave__rock { filter: saturate(0.4) brightness(0.7); }
-.dg-cave__trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.dg-trace { fill: none; stroke-linecap: round; stroke: rgba(255, 240, 180, 0.85); stroke-width: 4; stroke-dasharray: 2 10; }
+/* A soft vignette over the painting so the stones and labels read. */
+.dg-cave__shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(2, 6, 16, 0.6)); box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.55); }
+.dg-cave[data-locked] { border-color: rgba(200, 210, 230, 0.35); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 10px 24px rgba(0, 8, 24, 0.55); }
+.dg-cave[data-locked] .dg-cave__rock { filter: saturate(0.35) brightness(0.62); }
+.dg-cave[data-locked] .dg-cave__ribbon { filter: saturate(0.4) brightness(0.8) drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45)); }
+
+/* The path between stops: a soft glow under a solid line. Bright where cleared, gold and flowing to the next stop, dim dashes beyond. */
+.dg-cave__trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dg-trace path { fill: none; stroke-linecap: round; }
+.dg-trace__glow { stroke-width: 14; }
+.dg-trace__core { stroke-width: 4; }
+.dg-trace--done .dg-trace__glow { stroke: color-mix(in srgb, var(--dg-cave) 45%, transparent); filter: blur(3px); }
+.dg-trace--done .dg-trace__core { stroke: color-mix(in srgb, var(--dg-cave) 50%, #fff); }
+.dg-trace--open .dg-trace__glow { stroke: rgba(255, 210, 58, 0.4); filter: blur(3px); }
+.dg-trace--open .dg-trace__core { stroke: #ffe58a; stroke-dasharray: 10 8; animation: dg-flow 0.9s linear infinite; }
+.dg-trace--locked .dg-trace__glow { stroke: rgba(0, 0, 0, 0.4); stroke-width: 9; }
+.dg-trace--locked .dg-trace__core { stroke: rgba(200, 215, 235, 0.45); stroke-width: 3; stroke-dasharray: 2 9; }
+
+/* The stops: a chunky stone medallion with the floor number, a name pill under it. */
 .dg-stops { list-style: none; margin: 0; padding: 0; }
-.dg-stop { position: absolute; width: 26%; max-width: 120px; transform: translate(-50%, -34%); display: flex; justify-content: center; }
-.dg-stopbtn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 2px; border: 0; border-radius: 14px; background: none; color: #fff; font: inherit; cursor: pointer; }
+.dg-stop { --dg-med: clamp(46px, 11cqi, 80px); position: absolute; z-index: 2; width: 0; height: 0; }
+.dg-stop:has([data-next]) { z-index: 3; }
+.dg-stopbtn {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, calc(var(--dg-med) / -2 - 4px));
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: max-content; min-width: 44px; min-height: 44px; padding: 4px;
+  border: 0; border-radius: 16px; background: none; color: #fff; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
 .dg-stopbtn:disabled { cursor: default; }
 .dg-stopbtn__dot {
-  position: relative; display: grid; place-items: center; width: 54px; height: 54px; border: 4px solid #fff; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #6a8aff, #2a3ea0); box-shadow: 0 3px 0 #16206a, 0 0 14px rgba(255, 255, 255, 0.4);
+  --dg-ring: #8a96a8;
+  position: relative; display: grid; place-items: center; width: var(--dg-med); height: var(--dg-med); border-radius: 50%; flex: none;
+  border: 4px solid var(--dg-ring);
+  background: radial-gradient(circle at 34% 28%, #8d98a8, #566274 45%, #2e3646 80%);
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.35), inset 0 3px 0 rgba(255, 255, 255, 0.25), 0 4px 0 rgba(0, 0, 0, 0.55), 0 6px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s;
 }
-.dg-stopbtn__n { font-size: 1.5rem; font-weight: 900; text-shadow: 0 2px 0 rgba(0, 10, 50, 0.6); }
-.dg-stopbtn__name { padding: 1px 8px; border-radius: 8px; background: rgba(8, 18, 40, 0.86); font-weight: 800; font-size: 0.85rem; text-align: center; line-height: 1.2; }
-.dg-stopbtn__line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; font-size: 0.78rem; padding: 0 6px; border-radius: 8px; background: rgba(8, 18, 40, 0.76); }
+.dg-stopbtn__n { position: relative; z-index: 1; font-size: calc(var(--dg-med) * 0.44); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65), 0 0 6px rgba(0, 0, 0, 0.5); }
+.dg-stopbtn__face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 12%; transform: scale(1.08); }
+/* On a boss stop the boss's face fills the stone and the number rides on the red ribbon. */
+.dg-stopbtn__boss {
+  position: absolute; left: 50%; bottom: -10px; z-index: 2; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; padding: 1px 11px 2px; white-space: nowrap; font-size: clamp(0.68rem, 2.6cqi, 0.9rem); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #fff; background: linear-gradient(#ff5a6a, #b81a3a); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 0 100%, 6px 50%); text-shadow: 0 1px 0 #5a0014;
+}
+.dg-stopbtn__bossn { font-size: 1.3em; letter-spacing: 0; }
+.dg-stopbtn__badge { position: absolute; z-index: 2; right: -9px; bottom: -5px; width: 23px; height: 23px; display: grid; place-items: center; border-radius: 50%; background: #121a2c; border: 2px solid rgba(220, 230, 245, 0.7); font-size: 0.8rem; line-height: 1; }
+.dg-stopbtn[data-boss] .dg-stopbtn__badge { bottom: auto; top: -6px; }
+.dg-stopbtn[data-boss] .dg-medal { top: -6px; }
+.dg-stopbtn__label { display: flex; flex-direction: column; align-items: center; max-width: max(110px, 24cqi); padding: 2px 10px 3px; border-radius: 10px; background: rgba(6, 12, 28, 0.88); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); text-align: center; }
+.dg-stopbtn__name { font-weight: 800; font-size: clamp(0.76rem, 3.2cqi, 1rem); line-height: 1.15; }
+.dg-stopbtn__line { font-size: clamp(0.68rem, 2.8cqi, 0.86rem); font-weight: 700; color: var(--dg-soft); line-height: 1.2; }
 .dg-stopbtn__go { color: var(--dg-gold); font-weight: 900; }
-.dg-stopbtn__boss { color: #ffb0c0; font-weight: 900; }
-.dg-stopbtn[data-state='done'] .dg-stopbtn__dot { background: radial-gradient(circle at 35% 30%, #a8ffe6, #1fa88a); }
-.dg-stopbtn[data-state='locked'] .dg-stopbtn__dot, .dg-stopbtn[data-state='tomorrow'] .dg-stopbtn__dot { border-color: #b8c8d8; background: #4a5a78; box-shadow: none; filter: saturate(0.4); }
-.dg-stopbtn[data-state='tomorrow'] .dg-stopbtn__dot { border-style: dashed; }
-.dg-stopbtn[data-state='locked'] .dg-stopbtn__name { opacity: 0.75; }
-.dg-stopbtn[data-next] .dg-stopbtn__dot { animation: dg-glowpulse 1.4s ease-in-out infinite; border-color: var(--dg-gold); }
+.dg-stopbtn[data-boss] .dg-stopbtn__label { margin-top: 8px; }
+
+/* Done: lit from inside in the cave's colour, ringed in the medal's metal. */
+.dg-stopbtn[data-state='done'] .dg-stopbtn__dot { --dg-ring: color-mix(in srgb, var(--dg-cave) 70%, #fff); background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--dg-cave) 85%, #fff), color-mix(in srgb, var(--dg-cave) 55%, #0a1a2a) 55%, color-mix(in srgb, var(--dg-cave-deep) 80%, #000)); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.3), inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 4px 0 rgba(0, 0, 0, 0.55), 0 0 16px color-mix(in srgb, var(--dg-cave) 60%, transparent); }
+.dg-stopbtn[data-medal='gold'] .dg-stopbtn__dot { --dg-ring: #ffcf3a; }
+.dg-stopbtn[data-medal='silver'] .dg-stopbtn__dot { --dg-ring: #dfe6f2; }
+.dg-stopbtn[data-medal='bronze'] .dg-stopbtn__dot { --dg-ring: #d68a48; }
+/* Open (not the next one): a bright gold rim. The next one: gold, pulsing, with a bouncing Play pip — the brightest thing here. */
+.dg-stopbtn[data-state='open'] .dg-stopbtn__dot { --dg-ring: #ffd23a; background: radial-gradient(circle at 50% 40%, #fff3b8, #ffb92e 50%, #b8620a); }
+.dg-stopbtn[data-state='open'] .dg-stopbtn__n { text-shadow: 0 2px 0 #7a3a00, 0 0 8px rgba(120, 50, 0, 0.6); }
+.dg-stopbtn[data-next] { --dg-med: clamp(52px, 13cqi, 92px); }
+.dg-stopbtn[data-next] .dg-stopbtn__dot { --dg-ring: #fff6c8; animation: dg-nextpulse 1.3s ease-in-out infinite; }
+.dg-stopbtn[data-next] .dg-stopbtn__label { border-color: rgba(255, 210, 58, 0.8); }
+.dg-stopbtn__pip {
+  position: absolute; left: 50%; bottom: calc(100% - 2px); z-index: 3; display: inline-flex; flex-direction: column; align-items: center; padding: 3px 12px 2px; border-radius: 999px;
+  background: linear-gradient(#ffe27a, #ffb42a); color: #3a1e00; font-weight: 900; font-size: clamp(0.85rem, 3.4cqi, 1.15rem); line-height: 1; white-space: nowrap;
+  box-shadow: 0 2px 0 #9a5a06, 0 0 16px rgba(255, 210, 58, 0.9); animation: dg-pipbounce 0.9s ease-in-out infinite; transform: translateX(-50%);
+}
+.dg-stopbtn__arrow { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: -3px; color: #ffb42a; font-size: 0.8rem; text-shadow: 0 2px 0 #9a5a06; }
+/* Opens tomorrow: dim stone, dashed rim, a little moon. Locked: dark stone, a small padlock. */
+.dg-stopbtn[data-state='tomorrow'] .dg-stopbtn__dot { --dg-ring: rgba(200, 215, 240, 0.75); border-style: dashed; filter: saturate(0.5) brightness(0.85); }
+.dg-stopbtn[data-state='locked'] .dg-stopbtn__dot { --dg-ring: #3a4456; background: radial-gradient(circle at 34% 28%, #4a5464, #2a3140 50%, #151a24 85%); }
+.dg-stopbtn[data-state='locked'] .dg-stopbtn__n { color: rgba(255, 255, 255, 0.5); }
+.dg-stopbtn[data-state='locked'] .dg-stopbtn__face, .dg-stopbtn[data-state='tomorrow'] .dg-stopbtn__face { filter: grayscale(0.85) brightness(0.5); }
+.dg-stopbtn[data-state='locked'] .dg-stopbtn__label { opacity: 0.82; }
+.dg-stopbtn[data-state='locked'] .dg-stopbtn__boss { filter: saturate(0.5) brightness(0.8); }
 .dg-stopbtn:not(:disabled):hover .dg-stopbtn__dot { transform: scale(1.07); }
-.dg-stopbtn [class*='key'] { position: absolute; top: -4px; left: 0; }
-.dg-stopbtn__lamp { position: absolute; top: -22px; right: -14px; font-size: 1.4rem; animation: dg-float 2.2s ease-in-out infinite; }
-.dg-medal { position: absolute; right: -12px; top: -10px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.6); }
+.dg-stopbtn:focus-visible { outline-offset: 0; }
+.dg-stopbtn__dot [class*='key'] { position: absolute; z-index: 3; top: 50%; left: auto; right: calc(100% + 3px); transform: translateY(-50%); }
+.dg-medal { position: absolute; z-index: 2; right: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 0 8px rgba(255, 255, 255, 0.5); }
+.dg-medal::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.7rem; color: rgba(90, 50, 0, 0.75); }
 .dg-medal--gold { background: radial-gradient(circle at 35% 35%, #fff6b0, #ffc23a 55%, #b37a00); }
 .dg-medal--silver { background: radial-gradient(circle at 35% 35%, #ffffff, #c6d0e0 55%, #7a8699); }
+.dg-medal--silver::after { color: rgba(60, 70, 90, 0.7); }
 .dg-medal--bronze { background: radial-gradient(circle at 35% 35%, #ffd2a8, #d1833f 55%, #8a4b1a); }
-.dg-tapplay { position: absolute; bottom: 100%; left: 0; white-space: nowrap; margin-bottom: 4px; padding: 4px 10px; border-radius: 999px; background: var(--dg-gold); color: #3a2200; font-weight: 900; box-shadow: 0 0 14px var(--dg-gold); z-index: 2; }
+.dg-tapplay { position: absolute; bottom: 100%; left: 50%; transform: translateX(-30%); white-space: nowrap; margin-bottom: 2px; padding: 4px 10px; border-radius: 999px; background: var(--dg-gold); color: #3a2200; font-weight: 900; box-shadow: 0 0 14px var(--dg-gold); z-index: 3; }
+@media (max-width: 700px) {
+  .dg-stopbtn__label { max-width: 96px; padding: 1px 6px 2px; }
+  .dg-cave__ribbon { padding: 5px 18px 6px; }
+}
 .dg-hand { display: inline-block; animation: dg-bounce 0.9s ease-in-out infinite; }
 .dg-mapfoot { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding-bottom: 4px; }
 .dg-mapfoot__note { margin: 0; padding: 6px 12px; border-radius: 10px; background: rgba(8, 18, 40, 0.8); color: var(--dg-soft); }
@@ -341,7 +427,6 @@
   .dg-root { --dg-pad: 10px; }
   .dg-top__buttons { justify-content: flex-start; }
   .dg-wallet { gap: 8px; }
-  .dg-stop { width: 28%; }
   .dg-skill { width: 64px; height: 64px; }
   .dg-skill--potion { width: 56px; height: 56px; }
   .dg-skill__icon { font-size: 1.35rem; }
@@ -363,6 +448,9 @@
 @keyframes dg-drop { from { transform: translateY(-14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes dg-banner { 0% { transform: scale(2); opacity: 0; } 15% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1.05); opacity: 0; } }
 @keyframes dg-bossname { 0% { transform: translateX(60%); opacity: 0; } 18% { transform: translateX(0); opacity: 1; } 82% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-60%); opacity: 0; } }
+@keyframes dg-flow { to { stroke-dashoffset: -18; } }
+@keyframes dg-nextpulse { 0%, 100% { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.3), 0 4px 0 rgba(0, 0, 0, 0.55), 0 0 10px 2px rgba(255, 210, 58, 0.55); } 50% { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.3), 0 4px 0 rgba(0, 0, 0, 0.55), 0 0 28px 8px rgba(255, 210, 58, 0.95); } }
+@keyframes dg-pipbounce { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
 @keyframes dg-slam { 0% { transform: translateY(-160px) scale(1.8) rotate(-20deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -371,14 +459,19 @@
 .dg-root [tabindex='-1']:focus { outline: none; }
 .dg-tapplay .dg-hand { margin-right: 2px; }
 
-/* Deeper floors (stage 4): the same three caves, darker, under the first row. */
-.dg-deeper { margin-top: 16px; padding: 10px 12px 12px; border-radius: 22px; background: rgba(4, 6, 20, 0.55); border: 2px solid rgba(190, 150, 255, 0.55); }
-.dg-deeper__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
-.dg-deeper__title { margin: 0; font-size: 1.4rem; font-family: var(--h-display, 'Trebuchet MS', Verdana, sans-serif); color: #d9c4ff; }
+/* Deeper floors (stage 4): the same three caves and paintings, darker and cooler, under a "Deeper" banner. */
+.dg-deeper { margin-top: 18px; padding: 12px; border-radius: 26px; background: linear-gradient(rgba(16, 10, 40, 0.72), rgba(4, 6, 20, 0.72)); border: 2px solid rgba(190, 150, 255, 0.6); box-shadow: 0 0 26px rgba(140, 100, 255, 0.25); }
+.dg-deeper__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; }
+.dg-deeper__title { margin: 0; font-size: 1.4rem; font-family: var(--h-display, 'Trebuchet MS', Verdana, sans-serif); line-height: 1.1; }
+.dg-deeper__ribbon {
+  display: inline-block; padding: 6px 28px 7px; color: #fff; letter-spacing: 0.04em; background: linear-gradient(#a98aff, #5a3ac0);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); text-shadow: 0 2px 0 #24105a, 0 0 10px rgba(200, 170, 255, 0.8);
+}
 .dg-deeper__line { margin: 0; flex: 1 1 240px; color: var(--dg-soft); font-size: 0.9rem; }
-.dg-cave--deep { background: rgba(6, 8, 24, 0.85); border-color: rgba(190, 150, 255, 0.6); }
-.dg-cave--deep .dg-cave__rock { filter: brightness(0.6) saturate(0.85) hue-rotate(-12deg); }
-.dg-cave--deep[data-locked] .dg-cave__rock { filter: brightness(0.42) saturate(0.35); }
+.dg-cave--deep { background: linear-gradient(180deg, color-mix(in srgb, var(--dg-cave-deep) 30%, #0a0a26), #05061a 70%); }
+.dg-cave--deep .dg-cave__rock { filter: brightness(0.55) saturate(0.75) hue-rotate(-18deg); }
+.dg-cave--deep .dg-cave__shade { background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(40, 30, 120, 0.12) 40%, rgba(6, 4, 30, 0.72)); }
+.dg-cave--deep[data-locked] .dg-cave__rock { filter: brightness(0.4) saturate(0.3) hue-rotate(-18deg); }
 
 /* Combat feedback: a skill button pulses when used, shakes when it can't go yet, glows when it's ready again; a big countdown
    while it cools; the health bar shakes when the hero is hit. (Reduced motion turns the animations off, above.) */

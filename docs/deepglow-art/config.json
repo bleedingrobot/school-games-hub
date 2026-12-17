@@ -307,6 +307,19 @@
       "max": 320
     },
     {
+      "name": "prop-smith",
+      "prompt": "A friendly cartoon weta (a big New Zealand cave cricket with long feelers) as a blacksmith, standing on its back legs, wearing a small brown leather apron, holding a little hammer raised, standing beside a dark iron anvil, three-quarter view facing left, warm and cheerful. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body and anvil visible, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "props",
+      "file": "smith",
+      "max": 320,
+      "style": "c"
+    },
+    {
       "name": "prop-stairs",
       "prompt": "Video game object, a round dark hole in a flat patch of stone cave floor with grey stone steps going DOWN into it, the steps sink downwards and disappear into the darkness of the hole, soft blue-green glowing light rising up out of the hole, seen from a three-quarter view from slightly above (isometric game angle), flat ground, no mound, no hill, no steps going up. Single game sprite on a plain pure white background, clean empty white all around, centred, whole object visible, no text.",
       "size": [
@@ -484,6 +497,39 @@
       "file": "pip",
       "max": 256,
       "style": "c"
+    },
+    {
+      "name": "back-cave-mossglow",
+      "prompt": "A wide cartoon side view of a mossy green underground cave: soft green moss, ferns, glowing mushrooms, hanging roots, blue-green glow-worm lights dotted on the cave ceiling, a clear pale grey cobblestone path with mossy edges, seen from the side and a little above, winding from left to right in a soft wave across the middle of the picture, with 4 flat round stone landings spaced evenly along it. Storybook cartoon style, rich but calm colours, slightly darker at the edges, the middle band clear and uncluttered so round buttons can sit on the path, no characters, no people, no creatures, no text, no signs, no user interface.",
+      "size": [
+        1536,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "cave-mossglow"
+    },
+    {
+      "name": "back-cave-crystal",
+      "prompt": "A wide cartoon side view of a cold blue underground ice-crystal cavern: glowing blue and violet crystals, icicles hanging from the ceiling, a frozen waterfall at the back, a gentle stone path winding from left to right in a soft wave across the middle of the picture, with 4 flat round stone landings spaced evenly along it. Storybook cartoon style, rich but calm colours, slightly darker at the edges, the middle band clear and uncluttered so round buttons can sit on the path, no characters, no people, no creatures, no text, no signs, no user interface.",
+      "size": [
+        1536,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "cave-crystal"
+    },
+    {
+      "name": "back-cave-ember",
+      "prompt": "A wide cartoon side view of a warm volcanic underground cavern: black rock, glowing orange lava pools and cracks at the sides, drifting embers in the air, a gentle stone path winding from left to right in a soft wave across the middle of the picture, with 4 flat round stone landings spaced evenly along it. Storybook cartoon style, rich but calm colours, slightly darker at the edges, the middle band clear and uncluttered so round buttons can sit on the path, no characters, no people, no creatures, no text, no signs, no user interface.",
+      "size": [
+        1536,
+        1024
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "cave-ember"
     }
   ]
 }

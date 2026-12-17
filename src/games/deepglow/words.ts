@@ -100,6 +100,8 @@ export const DEEPER_WORDS = {
     3: 'Deeper Embers: the lava runs hotter.',
   } as Record<number, string>,
   howTo: 'After floor 12, a deeper version of every floor opens, one a day: the same rooms with tougher, more Gloomlings, better treasure and more gems. The bosses come back stronger.',
+  /** The map's deeper row before floor 12 is cleared. */
+  locked: 'Beat the Ember Golem on floor 12 to open the deeper floors.',
   /** Results, the first time floor 12 is cleared. */
   unlocked: 'The deeper floors are open! Tougher Gloomlings, better treasure.',
 } as const;

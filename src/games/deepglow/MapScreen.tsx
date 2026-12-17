@@ -1,24 +1,44 @@
 /**
  * The cave map (docs/DEEPGLOW-PLAN.md section 1): a path winding down through the three caves (Mossglow Caves, Crystal Deep,
  * Ember Depths) with the 12 floors as stops. Open stops glow, cleared ones show their medal, the next one waits for tomorrow
- * when one new floor has opened today, and a lantern marks where you are. The next-step line always says one thing to do.
- * Once floor 12 is cleared a "Deeper" row of the same three caves (darker) shows the 12 deeper floors, opening one a day too.
+ * when one new floor has opened today, and a bouncing "Play" pip marks where to go. The next-step line always says one thing to do.
+ * A "Deeper" row (locked until floor 12 is cleared) of the same three caves (darker) shows the 12 deeper floors, opening one a day too.
  */
 import { useEffect } from 'react';
 import { deeperGolds, deeperOpen, floorOpen, floorRecord, golds, nextStep } from '../../../shared/deepglow/collection';
 import { ALL_FLOORS, CAVES, DEEPER, FLOORS, type FloorDef } from '../../../shared/deepglow/floors';
 import { KeyBadge, PointingHand } from '../../kit';
 import type { LoadReply } from './api';
-import { screenUrl } from './art';
+import { artUrl, caveName, screenUrl } from './art';
 import { HubButtons } from './HubButtons';
 import { PipFace } from './Pip';
 import { CAVE_LINE, DEEPER_WORDS } from './words';
 
 export const MEDAL_WORD = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' } as const;
 
-/** The four stops of each cave wind down its panel (percent of the panel). */
-const SPOTS = [{ x: 16, y: 26 }, { x: 40, y: 64 }, { x: 62, y: 28 }, { x: 84, y: 66 }] as const;
-const PATH = `M ${SPOTS[0].x} ${SPOTS[0].y} C 22 60, 30 70, ${SPOTS[1].x} ${SPOTS[1].y} S 54 22, ${SPOTS[2].x} ${SPOTS[2].y} S 78 74, ${SPOTS[3].x} ${SPOTS[3].y}`;
+/**
+ * Where the four stops of each cave sit on its painting (percent of the painted board, which is 3:2 like back/cave-<cave>.webp).
+ * The paintings wind a stone path left to right in a wave with four round landings: tune these to sit on the landings.
+ * The deeper row uses the same paintings, so the same spots.
+ */
+export const CAVE_SPOTS: Record<1 | 2 | 3, readonly { x: number; y: number }[]> = {
+  // Spread evenly across the board, following each cave's painted path (back/cave-<cave>.webp).
+  1: [{ x: 14, y: 36 }, { x: 37, y: 45 }, { x: 60, y: 52 }, { x: 83, y: 58 }],
+  2: [{ x: 14, y: 46 }, { x: 37, y: 55 }, { x: 60, y: 53 }, { x: 83, y: 60 }],
+  3: [{ x: 14, y: 52 }, { x: 37, y: 56 }, { x: 60, y: 56 }, { x: 83, y: 52 }],
+};
+
+/** A smooth wave from one stop to the next (level at each landing), in the board's 0-100 box. */
+const segment = (a: { x: number; y: number }, b: { x: number; y: number }): string => {
+  const dx = (b.x - a.x) * 0.55;
+  return `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+};
+
+/** The flavour half of a cave line ("Mossglow Caves: soft green moss…" → "Soft green moss…"): the banner already names the cave. */
+const flavour = (line: string): string => {
+  const rest = line.replace(/^[^:]{1,40}:\s*/, '');
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+};
 
 export function MapScreen({ loaded, gentle, onGentle, onPlay, onCamp, onHowTo, busy, error, voice, talk }: {
   loaded: LoadReply;
@@ -41,7 +61,7 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onCamp, onHowTo, b
   const open = (n: number) => floorOpen(p, n, today, unlimited, double);
   const next = ALL_FLOORS.find((f) => floorRecord(p, f.id).clears === 0 && open(f.n));
   const tomorrow = loaded.opensTomorrow ? ALL_FLOORS.find((f) => !open(f.n)) : undefined;
-  const showDeeper = deeperOpen(p);
+  const deeperIsOpen = deeperOpen(p);
   const never = progress.runs === 0 && FLOORS.every((f) => floorRecord(p, f.id).clears === 0);
   const goldCount = golds(p);
   const canGentle = !loaded.gentle;
@@ -81,11 +101,11 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onCamp, onHowTo, b
         ))}
       </div>
 
-      {showDeeper && (
-        <section className="dg-deeper" aria-labelledby="dg-deeper-h">
+      {(
+        <section className="dg-deeper" data-locked={deeperIsOpen ? undefined : ''} aria-labelledby="dg-deeper-h">
           <header className="dg-deeper__head">
-            <h3 id="dg-deeper-h" className="dg-deeper__title">{DEEPER_WORDS.title}</h3>
-            <p className="dg-deeper__line">{DEEPER_WORDS.line}</p>
+            <h3 id="dg-deeper-h" className="dg-deeper__title"><span className="dg-deeper__ribbon">{DEEPER_WORDS.title}</span></h3>
+            <p className="dg-deeper__line">{deeperIsOpen ? DEEPER_WORDS.line : DEEPER_WORDS.locked}</p>
             <span className="dg-wallet" aria-label={`${deeperGolds(p)} of ${DEEPER.length} deeper gold medals`}>
               <span><span className="dg-ico dg-ico--medal" aria-hidden="true" />{deeperGolds(p)}/{DEEPER.length}</span>
             </span>
@@ -117,7 +137,7 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onCamp, onHowTo, b
   );
 }
 
-/** One cave's panel: its four stops on a winding path (the deeper row uses the same panels, darker). */
+/** One cave's panel: its painting with four stone stops on a glowing path (the deeper row uses the same panels, darker and cooler). */
 function CavePanel({ cave, floors, line, p, open, next, tomorrow, never, busy, onPlay, deep = false }: {
   cave: (typeof CAVES)[number];
   floors: readonly FloorDef[];
@@ -133,17 +153,50 @@ function CavePanel({ cave, floors, line, p, open, next, tomorrow, never, busy, o
 }) {
   const cleared = floors.filter((f) => floorRecord(p, f.id).clears > 0).length;
   const locked = !floors.some((f) => open(f.n));
+  const spots = CAVE_SPOTS[cave.n as 1 | 2 | 3] ?? CAVE_SPOTS[1];
+  const art = caveName(cave.n);
+  const big = artUrl(`back/cave-${art}`);
+  const small = artUrl(`back/cave-${art}-800`);
+  const title = deep ? DEEPER_WORDS.caveName[cave.n] : cave.name;
   return (
-    <section className={`dg-cave dg-cave--${cave.n}${deep ? ' dg-cave--deep' : ''}`} data-locked={locked || undefined} aria-label={`${deep ? DEEPER_WORDS.caveName[cave.n] : cave.name}, ${cleared} of ${floors.length} floors cleared`}>
+    <section className={`dg-cave dg-cave--${cave.n}${deep ? ' dg-cave--deep' : ''}`} data-locked={locked || undefined} aria-label={`${title}, ${cleared} of ${floors.length} floors cleared`}>
       <header className="dg-cave__head">
-        <h3 className="dg-cave__name">{deep ? DEEPER_WORDS.caveName[cave.n] : cave.name}</h3>
-        <span className="dg-cave__count">{cleared}/{floors.length}</span>
+        <h3 className="dg-cave__name"><span className="dg-cave__ribbon">{title}</span></h3>
+        <span className="dg-cave__count">
+          <span className="dg-cave__medals" aria-hidden="true">
+            {floors.map((f) => {
+              const m = floorRecord(p, f.id).medal;
+              return <span key={f.id} className={`dg-cave__pip${m ? ` dg-cave__pip--${m}` : ''}`} />;
+            })}
+          </span>
+          <span className="dg-cave__tally"><span className="dg-ico dg-ico--gem" aria-hidden="true" />{cleared}/{floors.length}</span>
+        </span>
       </header>
-      <p className="dg-cave__line">{line}</p>
       <div className="dg-cave__board">
-        <span className="dg-cave__rock" aria-hidden="true" />
+        <span className="dg-cave__rock" aria-hidden="true">
+          {(big || small) && (
+            <img
+              className="dg-cave__img" alt="" decoding="async" loading="lazy"
+              src={small ?? big}
+              srcSet={small && big ? `${small} 800w, ${big} 1536w` : undefined}
+              sizes="(max-width: 960px) 100vw, 34vw"
+              onError={(e) => { e.currentTarget.hidden = true; }}
+            />
+          )}
+        </span>
+        <span className="dg-cave__shade" aria-hidden="true" />
         <svg className="dg-cave__trace" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d={PATH} className="dg-trace" vectorEffect="non-scaling-stroke" />
+          {spots.slice(1).map((b, i) => {
+            const to = floors[i + 1];
+            const lit = to && floorRecord(p, to.id).clears > 0 ? 'done' : to && open(to.n) ? 'open' : 'locked';
+            const d = segment(spots[i], b);
+            return (
+              <g key={i} className={`dg-trace dg-trace--${lit}`}>
+                <path d={d} className="dg-trace__glow" vectorEffect="non-scaling-stroke" />
+                <path d={d} className="dg-trace__core" vectorEffect="non-scaling-stroke" />
+              </g>
+            );
+          })}
         </svg>
         <ol className="dg-stops">
           {floors.map((f, i) => {
@@ -156,38 +209,46 @@ function CavePanel({ cave, floors, line, p, open, next, tomorrow, never, busy, o
             const name = f.name.replace(/^Boss: /, '').replace(/^Deeper: /, '');
             const shown = f.base ?? f.n;
             const key = !deep && f.n <= 9 ? String(f.n) : '';
+            const spot = spots[i] ?? spots[spots.length - 1];
+            const face = f.boss ? artUrl(`bosses/${f.boss}`) : undefined;
             return (
-              <li key={f.id} className="dg-stop" style={{ left: `${SPOTS[i].x}%`, top: `${SPOTS[i].y}%` }}>
+              <li key={f.id} className="dg-stop" style={{ left: `${spot.x}%`, top: `${spot.y}%` }}>
                 <button
                   type="button"
                   className="dg-stopbtn"
                   data-state={state}
                   data-next={isNext || undefined}
+                  data-boss={f.boss ? true : undefined}
+                  data-medal={rec.medal ?? undefined}
                   data-key={[key, isNext ? 'enter' : ''].filter(Boolean).join(' ') || undefined}
                   disabled={!isOpen || busy}
                   onClick={() => onPlay(f.n)}
                   aria-label={`${deep ? 'Deeper floor' : 'Floor'} ${shown}, ${name}${f.boss ? ', boss' : ''}${isOpen ? '' : isTomorrow ? ', opens tomorrow' : ', locked'}${rec.medal ? `, ${MEDAL_WORD[rec.medal]} medal` : ''}`}
                 >
-                  {key && isOpen && <KeyBadge k={key} />}
-                  <span className="dg-stopbtn__dot" aria-hidden="true">
-                    <span className="dg-stopbtn__n">{isOpen ? shown : '🔒'}</span>
-                    {rec.medal && <span className={`dg-medal dg-medal--${rec.medal}`} />}
-                    {isNext && !never && <span className="dg-stopbtn__lamp">🏮</span>}
-                  </span>
-                  <span className="dg-stopbtn__name">{name}</span>
-                  <span className="dg-stopbtn__line">
-                    {state === 'done' && <span>{Math.round(rec.best * 100)}% popped</span>}
-                    {state === 'open' && !tapHere && <span className="dg-stopbtn__go">{isNext ? 'Go down!' : 'Open'}</span>}
-                    {state === 'tomorrow' && <span>Opens tomorrow</span>}
-                    {f.boss && state !== 'done' && <span className="dg-stopbtn__boss">Boss!</span>}
-                  </span>
+                  {isNext && !tapHere && <span className="dg-stopbtn__pip" aria-hidden="true">Play <span className="dg-stopbtn__arrow">▼</span></span>}
                   {tapHere && <span className="dg-tapplay"><PointingHand prefix="dg" /> Tap to go down</span>}
+                  <span className="dg-stopbtn__dot" aria-hidden="true">
+                    {key && isOpen && <KeyBadge k={key} />}
+                    {face && <img className="dg-stopbtn__face" src={face} alt="" decoding="async" loading="lazy" />}
+                    {!f.boss && <span className="dg-stopbtn__n">{shown}</span>}
+                    {rec.medal && <span className={`dg-medal dg-medal--${rec.medal}`} />}
+                    {state === 'locked' && <span className="dg-stopbtn__badge dg-stopbtn__badge--lock">🔒</span>}
+                    {state === 'tomorrow' && <span className="dg-stopbtn__badge dg-stopbtn__badge--moon">🌙</span>}
+                    {f.boss && <span className="dg-stopbtn__boss"><span className="dg-stopbtn__bossn">{shown}</span> Boss</span>}
+                  </span>
+                  <span className="dg-stopbtn__label">
+                    <span className="dg-stopbtn__name">{name}</span>
+                    {state === 'done' && <span className="dg-stopbtn__line">{Math.round(rec.best * 100)}% popped</span>}
+                    {state === 'open' && !tapHere && <span className="dg-stopbtn__line dg-stopbtn__go">{isNext ? 'Go down!' : 'Open'}</span>}
+                    {state === 'tomorrow' && <span className="dg-stopbtn__line">Opens tomorrow</span>}
+                  </span>
                 </button>
               </li>
             );
           })}
         </ol>
       </div>
+      <p className="dg-cave__line">{flavour(line)}</p>
     </section>
   );
 }

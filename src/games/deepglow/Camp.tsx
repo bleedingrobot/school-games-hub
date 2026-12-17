@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { fixCamp, levelOf, loadoutFrom, nextLevel, priceOf, statsOf, UPGRADES, type Upgrade } from '../../../shared/deepglow/camp';
+import { betterItem } from '../../../shared/deepglow/collection';
 import { BAG_SIZE } from '../../../shared/deepglow/config';
 import { HERO_IDS, HEROES, type HeroId } from '../../../shared/deepglow/heroes';
 import { salvageValue, SLOTS, type Item, type Slot } from '../../../shared/deepglow/loot';
@@ -106,7 +107,8 @@ export function Camp({ progress, backend, firstTime, onProgress, onBack, onGoDow
       setTip(text);
     };
     if (firstTime && !tipSeen('camp')) say('camp', PIP.camp);
-    else if (progress.bag.length > 0 && !tipSeen('loot')) say('loot', PIP.loot);
+    // Only when something in the bag beats what is worn (or fills an empty slot), not just because the bag has things in it.
+    else if (betterItem(progress) && !tipSeen('loot')) say('loot', PIP.loot);
     else if (progress.runs > 0 && progress.gems >= 120 && !tipSeen('shop')) say('shop', PIP.campShop);
     // Said once, as camp opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps

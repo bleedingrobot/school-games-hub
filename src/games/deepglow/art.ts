@@ -19,6 +19,7 @@
  *                                             the Mushroom King, the Crystal Wyrm, the Ember Golem
  *   back/play-<cave>.webp                    the dim far-off cave behind a floor (cave mossglow, crystal or ember)
  *   props/chest.webp, props/chest-open.webp   a treasure chest shut and open
+ *   props/smith.webp                          the Smith at camp: a weta blacksmith beside his anvil
  *   props/door.webp                           a rune door (shut; an open door is drawn as an empty arch)
  *   props/stairs.webp                         the glowing stairs down
  *   items/<slot>-<tier>.webp                  a loot icon, square: slot weapon, armour or charm; tier 1 to 4 (12 files)
@@ -38,7 +39,7 @@ export const caveName = (cave: number): CaveName => CAVE_NAMES[Math.max(0, Math.
 export type SpriteName =
   | `heroes/${string}` | `critters/${string}` | `bosses/${string}` | `items/${string}`
   | `back/play-${CaveName}`
-  | 'props/chest' | 'props/chest-open' | 'props/door' | 'props/stairs' | 'guide/pip'
+  | 'props/smith' | 'props/chest' | 'props/chest-open' | 'props/door' | 'props/stairs' | 'guide/pip'
   | `tiles/${CaveName}-floor` | `tiles/${CaveName}-wall`;
 
 const cache = new Map<string, HTMLImageElement | null>();

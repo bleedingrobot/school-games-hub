@@ -578,6 +578,11 @@ export function drawChest(ctx: CanvasRenderingContext2D, sx: number, sy: number,
 /** The Smith at camp (wyrdloom npc_sprite `smith`: anvil + figure): a cheerful weta in an apron with a hammer. */
 export function drawSmith(ctx: CanvasRenderingContext2D, sx: number, sy: number, z: number, time: number, hammer = 0): void {
   shadow(ctx, sx, sy, z, 22);
+  // The painted Smith (props/smith: the weta with the anvil), nodding with each hammer blow, sparks at the top of a blow.
+  if (pic(ctx, 'props/smith', sx + 8 * z, sy + 2 * z, 84 * z, false, { sy: 1 - hammer * 0.04, sx: 1 + hammer * 0.02, rot: -hammer * 0.03 })) {
+    if (hammer > 0.85) sparkle(ctx, sx + 28 * z, sy - 22 * z, 4 * z, '#ffd65a');
+    return;
+  }
   ctx.save();
   ctx.translate(sx, sy);
   ctx.scale(z, z);
