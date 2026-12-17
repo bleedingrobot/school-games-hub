@@ -242,6 +242,17 @@ Falcon's). `index.tsx` GameDefinition copied from Falcon's (order: 10 more than 
 - **loot.ts extras:** `itemScore(item)`, `isItem(v)`, `rarityWeights(floor, bossChest)`, `BASES`, `PREFIXES`, `SUFFIXES`, `RARITIES`.
 - **bot.ts:** `botRun(course, loadout, { right, firstRun, maths, seed, maxSteps, every }) -> { cmds, state, rights }`,
   `midLoadout(hero)`, `botDecide`, `newMemo`.
+- **Deeper floors (stage 4):** `floors.ts` `DEEPER` (12 more `FloorDef`s, `n` 13 to 24, `id` "13" to "24", `base` = the floor
+  k whose course it is, `name` "Deeper: <name>", `quiet` false) and `ALL_FLOORS` (all 24); `FLOORS` is still the 12, so golds,
+  bosses and Golden Lantern keep meaning floors 1 to 12. `floorById` / `floorByN` look in `ALL_FLOORS`. `isDeep(def)`,
+  `floorTitle(def)` ("Floor 4: Boss: Mushroom King" / "Deeper 4: Mushroom King"), `floorTier(def)` -> `{ growthN, lootN, hp, damage,
+  gems, bossHp, bossDamage }` (all 1 and the floor's own n on floors 1 to 12; `DEEP` in config.ts on deeper ones), which the engine
+  uses for critter and boss stats, boss gems and the loot floor. A deeper course is built from its base floor's seed (same rooms)
+  with `ceil(count × 1.25)` of each critter kind. `collection.ts`: `floorOpen` / `opensTomorrow` / `addRun` run over all 24 (deeper
+  1 follows floor 12, one a day); `deeperCleared(p)`, `deeperGolds(p)`, `deeperOpen(p)` (floor 12 cleared), `goDownLine(def)` ("Go
+  down to floor 3: …" / "Go deeper: Deeper 3, …"); `nextStep` points on into the deeper floors. `bot.ts` `strongLoadout(hero)`.
+  The server takes `floor` "13" to "24" (or 13 to 24) like any other floor. Database: `deepglow_counts` adds `deepglow_deeper` and
+  `deepglow_deeper_golds`; trophy `deep-delver` (steps 1 to 3 at 4, 8 and 12 deeper floors cleared).
 - **memoryServices.ts** is Falcon's (defaults `now = Date.now`, `random = Math.random` when not passed; the engine never uses either).
 
 ## Art files

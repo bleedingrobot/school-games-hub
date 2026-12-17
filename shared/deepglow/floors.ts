@@ -5,11 +5,18 @@
  * room, each one the only way through), chests in side rooms (a boss floor's last chest in the boss room), and critters
  * spread over the rooms by size. Floor 1's entrance room holds only its 3 sleepy slimes.
  *
+ * Deeper floors (stage 4, docs/DEEPGLOW-PLAN.md section 2): once floor 12 is cleared, 12 "Deeper" floors open one a day, ids
+ * "13" to "24" (n 13 to 24, so the one-new-floor-a-day rule and the saved `floors` map need nothing new). Deeper floor k is
+ * floor k's course again (built from floor k's seed: the same rooms) one tier harder: DEEP in config.ts (tougher critters, a
+ * few more of them, better chests and more gems; the bosses on deeper 4, 8 and 12 are tougher too). No sleepy first-go slimes.
+ * Floors 1 to 12 are unchanged, so old runs replay the same.
+ *
  * Exports (keep stable):
- *   FloorDef, FLOORS, CAVES, floorById(id), floorByN(n)
+ *   FloorDef, FLOORS (the 12), DEEPER (the 12 deeper floors), ALL_FLOORS (all 24), CAVES, floorById(id), floorByN(n) (both look
+ *   in ALL_FLOORS), isDeep(def), floorTitle(def) ("Floor 4: Boss: Mushroom King" / "Deeper 4: Mushroom King"), floorTier(def)
  *   Course, CourseCritter, buildCourse(def, gentle?) -> Course (cached per floor and gentle), checkCourse(course) -> string[] (problems)
  */
-import { BOSSES, GENTLE_DAMAGE, GENTLE_SPEED, QUIET_S, STEPS_PER_SECOND, type BossKind, type CritterKind } from './config';
+import { BOSSES, DEEP, GENTLE_DAMAGE, GENTLE_SPEED, QUIET_S, STEPS_PER_SECOND, type BossKind, type CritterKind } from './config';
 import { planFor, type SlotPlan } from './maths';
 import { flood, generateOnce, inRect, roomAt, roomCenter, validate, type DungeonMap, type Rect } from './procgen';
 import { hashSeed, makeRng, type Rng } from './rng';
@@ -28,6 +35,8 @@ export interface FloorDef {
   news: string;
   /** Floor 1: critters don't attack for QUIET_S. */
   quiet: boolean;
+  /** Deeper floors only: the floor (1 to 12) whose course this is, one tier harder. */
+  base?: number;
 }
 
 export const CAVES = [
@@ -55,8 +64,48 @@ export const FLOORS: readonly FloorDef[] = [
   f(12, 'Boss: Ember Golem', 9, 4, 2, [{ kind: 'bones', count: 4 }, { kind: 'imp', count: 4 }, { kind: 'archer', count: 3 }, { kind: 'crab', count: 3 }], 'The Ember Golem: ground slams, falling rocks and three phases.', 'golem'),
 ];
 
-export const floorById = (id: string): FloorDef | undefined => FLOORS.find((d) => d.id === id);
-export const floorByN = (n: number): FloorDef | undefined => FLOORS.find((d) => d.n === n);
+/** The 12 deeper floors (n 13 to 24): floor k's course, one tier harder, a few more critters of each kind. */
+export const DEEPER: readonly FloorDef[] = FLOORS.map((b): FloorDef => ({
+  n: b.n + FLOORS.length,
+  id: String(b.n + FLOORS.length),
+  name: `Deeper: ${b.name.replace(/^Boss: /, '')}`,
+  cave: b.cave,
+  rooms: b.rooms,
+  chests: b.chests,
+  doors: b.doors,
+  critters: b.critters.map((c) => ({ kind: c.kind, count: c.count + Math.ceil(c.count * DEEP.more) })),
+  news: b.boss ? `A tougher ${BOSSES[b.boss].name.replace(/^the /, '')} waits down here.` : 'Deeper down: tougher Gloomlings, better treasure.',
+  quiet: false,
+  base: b.n,
+  ...(b.boss ? { boss: b.boss } : {}),
+}));
+
+/** Floors 1 to 12, then the deeper floors 13 to 24 (each opens the day after the one before it is first cleared). */
+export const ALL_FLOORS: readonly FloorDef[] = [...FLOORS, ...DEEPER];
+
+export const floorById = (id: string): FloorDef | undefined => ALL_FLOORS.find((d) => d.id === id);
+export const floorByN = (n: number): FloorDef | undefined => ALL_FLOORS.find((d) => d.n === n);
+export const isDeep = (def: Pick<FloorDef, 'base'>): boolean => def.base !== undefined;
+/** The floor's heading: "Floor 4: Boss: Mushroom King", or "Deeper 4: Mushroom King". */
+export const floorTitle = (def: FloorDef): string => (def.base !== undefined ? `Deeper ${def.base}: ${def.name.replace(/^Deeper: /, '')}` : `Floor ${def.n}: ${def.name}`);
+
+/** How hard a floor is: the floor number critters grow by, and the deeper multipliers (all 1 on floors 1 to 12). */
+export interface FloorTier {
+  /** Critters grow with this floor number (config FLOOR_*_GROWTH). */
+  growthN: number;
+  /** Chests roll loot as if on this floor (loot.ts rarityWeights and tiers). */
+  lootN: number;
+  hp: number;
+  damage: number;
+  gems: number;
+  bossHp: number;
+  bossDamage: number;
+}
+
+export function floorTier(def: Pick<FloorDef, 'n' | 'base'>): FloorTier {
+  if (def.base === undefined) return { growthN: def.n, lootN: def.n, hp: 1, damage: 1, gems: 1, bossHp: 1, bossDamage: 1 };
+  return { growthN: def.base, lootN: def.base + DEEP.lootFloors, hp: DEEP.hp, damage: DEEP.damage, gems: DEEP.gems, bossHp: DEEP.bossHp, bossDamage: DEEP.bossDamage };
+}
 
 export interface CourseCritter {
   kind: CritterKind;
@@ -92,7 +141,7 @@ const cache = new Map<string, Course>();
 
 /** The floor's course (the same every time). Gentle only changes the scales. */
 export function buildCourse(def: FloorDef, gentle = false): Course {
-  const key = `${def.n}:${gentle ? 1 : 0}`;
+  const key = `${def.id}:${gentle ? 1 : 0}`;
   const had = cache.get(key);
   if (had && had.def === def) return had;
   const base = layout(def);
@@ -106,7 +155,8 @@ export function buildCourse(def: FloorDef, gentle = false): Course {
 type Layout = Omit<Course, 'gentle' | 'damageScale' | 'speedScale'>;
 
 function layout(def: FloorDef): Layout {
-  const rng = makeRng(hashSeed(`deepglow-floor-${def.n}`));
+  // A deeper floor uses its base floor's seed, so it is the same course (more critters can move where they stand).
+  const rng = makeRng(hashSeed(`deepglow-floor-${def.base ?? def.n}`));
   const w = Math.min(48, 22 + 3 * def.rooms);
   const h = Math.min(48, 20 + 3 * def.rooms);
   for (let attempt = 0; attempt < 80; attempt++) {

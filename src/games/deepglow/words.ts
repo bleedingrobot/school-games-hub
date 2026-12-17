@@ -75,6 +75,24 @@ export const CAVE_LINE: Record<number, string> = {
   3: 'Ember Depths: warm rock and glowing lava.',
 };
 
+/**
+ * The deeper floors (stage 4: after floor 12, floor k's course one tier harder). Shown on the map, not read aloud yet: these
+ * lines have no clips (voiceLines.ts leaves them out until they are recorded).
+ */
+export const DEEPER_WORDS = {
+  title: 'Deeper',
+  line: 'The same caves, one step harder: tougher Gloomlings, better treasure. One new deeper floor opens each day.',
+  caveName: { 1: 'Deeper Mossglow', 2: 'Deeper Crystal', 3: 'Deeper Embers' } as Record<number, string>,
+  cave: {
+    1: 'Deeper Mossglow: the slimes have grown big and grumpy.',
+    2: 'Deeper Crystal: sharper crystals and colder halls.',
+    3: 'Deeper Embers: the lava runs hotter.',
+  } as Record<number, string>,
+  howTo: 'After floor 12, a deeper version of every floor opens, one a day: the same rooms with tougher, more Gloomlings, better treasure and more gems. The bosses come back stronger.',
+  /** Results, the first time floor 12 is cleared. */
+  unlocked: 'The deeper floors are open! Tougher Gloomlings, better treasure.',
+} as const;
+
 /** Each hero's card words. */
 export const HERO_WORDS: Record<HeroId, { name: string; what: string; icon: string }> = {
   knight: { name: HEROES.knight.name, what: 'Sword, close up. Quick hits.', icon: '🗡️' },

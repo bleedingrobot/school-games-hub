@@ -5,14 +5,14 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { floorOpen } from '../../../shared/deepglow/collection';
-import { FLOORS, floorByN } from '../../../shared/deepglow/floors';
+import { ALL_FLOORS, FLOORS, floorByN, floorTitle } from '../../../shared/deepglow/floors';
 import { GOLD_HEALTH, GOLD_RATE, SILVER_RATE } from '../../../shared/deepglow/config';
 import type { FinishReply } from './api';
 import { PipFace } from './Pip';
 import { MEDAL_WORD } from './MapScreen';
 import { ItemIcon, rarityLabel } from './Portraits';
 import type { RarityName } from './items';
-import { MEDAL_LINE, RESULT_LINES } from './words';
+import { DEEPER_WORDS, MEDAL_LINE, RESULT_LINES } from './words';
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -66,7 +66,7 @@ export function ResultsScreen({ reply, floor, gentle, maths, today, unlimited, d
     return (
       <section className="dg-results" aria-labelledby="dg-res-h">
         <div className="dg-results__card">
-          <h2 id="dg-res-h" className="dg-h" tabIndex={-1} ref={heading}>Floor {def.n}: {def.name}</h2>
+          <h2 id="dg-res-h" className="dg-h" tabIndex={-1} ref={heading}>{floorTitle(def)}</h2>
           <div className="dg-pipnote"><PipFace size={56} /><p>{RESULT_LINES.notChecked}</p></div>
           <div className="dg-row dg-row--end">
             <button type="button" className="dg-btn dg-btn--play dg-btn--big" data-key="enter" onClick={onAgain}>Try again</button>
@@ -80,14 +80,14 @@ export function ResultsScreen({ reply, floor, gentle, maths, today, unlimited, d
   const { unlocks } = reply;
   const fainted = reply.outcome === 'fainted';
   const rate = reply.poppable > 0 ? reply.popped / reply.poppable : 1;
-  const nextOpen = !fainted && floor < FLOORS.length && floorOpen(reply.progress, floor + 1, today, unlimited, double);
+  const nextOpen = !fainted && floor < ALL_FLOORS.length && floorOpen(reply.progress, floor + 1, today, unlimited, double);
   const nextFloor = nextOpen ? floorByN(floor + 1) : undefined;
   return (
     <section className="dg-results" aria-labelledby="dg-res-h">
       <div className="dg-results__rays" aria-hidden="true" />
       <div className="dg-results__card">
         <h2 id="dg-res-h" className="dg-h" tabIndex={-1} ref={heading}>
-          Floor {def.n}: {def.name} <span className={fainted ? 'dg-results__faint' : 'dg-results__done'}>{fainted ? 'Pip pulled you out' : 'cleared!'}</span>
+          {floorTitle(def)} <span className={fainted ? 'dg-results__faint' : 'dg-results__done'}>{fainted ? 'Pip pulled you out' : 'cleared!'}</span>
         </h2>
         <div className="dg-results__top">
           {reply.medal ? (
@@ -150,11 +150,12 @@ export function ResultsScreen({ reply, floor, gentle, maths, today, unlimited, d
           <div className="dg-unlocks" role="status">
             {unlocks.newFloor && !unlocks.floorTomorrow && <p>🗺️ {RESULT_LINES.newFloor}</p>}
             {unlocks.floorTomorrow && <p>🌙 {RESULT_LINES.tomorrow}</p>}
+            {unlocks.firstClear && def.n === FLOORS.length && <p>🕳️ {DEEPER_WORDS.unlocked}</p>}
           </div>
         )}
 
         <div className="dg-row dg-row--end">
-          {nextFloor && <button type="button" className="dg-btn dg-btn--play dg-btn--big" data-key="enter" onClick={() => onNext(nextFloor.n)}>Next floor: {nextFloor.name}</button>}
+          {nextFloor && <button type="button" className="dg-btn dg-btn--play dg-btn--big" data-key="enter" onClick={() => onNext(nextFloor.n)}>Next floor: {nextFloor.name.replace(/^Deeper: /, nextFloor.base !== undefined ? `Deeper ${nextFloor.base}, ` : '')}</button>}
           <button type="button" className={nextFloor ? 'dg-btn' : 'dg-btn dg-btn--play dg-btn--big'} data-key={nextFloor ? 'a' : 'enter'} onClick={onAgain}>{fainted ? 'Try again' : 'Play again'}</button>
           <button type="button" className="dg-btn" data-key="c" onClick={onCamp}>Camp</button>
           <button type="button" className="dg-btn dg-btn--ghost" data-key="esc" onClick={onMap}>Map</button>

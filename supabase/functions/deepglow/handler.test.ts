@@ -1,8 +1,9 @@
 import { expect, it } from 'vitest';
 import { botRun } from '../../../shared/deepglow/bot';
+import { emptyProgress } from '../../../shared/deepglow/collection';
 import { encodeInputs } from '../../../shared/deepglow/engine';
 import { memoryServices } from '../../../shared/deepglow/memoryServices';
-import { buildCourse, FLOORS } from '../../../shared/deepglow/floors';
+import { buildCourse, DEEPER, FLOORS } from '../../../shared/deepglow/floors';
 import { makeHandler, MAX_REQUESTS_PER_MINUTE } from './handler';
 
 // Deepglow's server tests: the request checks, then one whole floor (the rules have their own tests in shared/deepglow).
@@ -22,7 +23,7 @@ function setup() {
   return { send, post, log, services, wait: (s: number) => (clock += s * 1000) };
 }
 
-it('checks each request (sign-in, POST, readable body, a long run, too many asks), then runs one whole floor: start, mark a question once, replay the inputs, save once with points', async () => {
+it('checks each request (sign-in, POST, readable body, a long run, too many asks), then runs one whole floor: start, mark a question once, replay the inputs, save once with points; and a deeper floor after floor 12', async () => {
   {
   const { send, post } = setup();
   expect((await send(null, { action: 'load' })).status).toBe(401);
@@ -65,5 +66,27 @@ it('checks each request (sign-in, POST, readable body, a long run, too many asks
   expect((await send('pupil-a', { action: 'finish', seed, inputs })).body.code).toBe('ended'); // saved once
   expect(log.points).toHaveLength(1);
   expect((await send('pupil-a', { action: 'load' })).body.progress.floors['1'].clears).toBe(1);
+  }
+  {
+  // A deeper floor: locked until floor 12 is cleared, then the server replays it like any other (an old save, floors 1 to 12).
+  const { send, services, wait } = setup();
+  expect((await send('pupil-d', { action: 'start', floor: '13' })).body.code).toBe('locked');
+  const floors = Object.fromEntries(FLOORS.map((f) => [f.id, { clears: 1, best: 1, medal: 'gold' as const, bestGems: 50 }]));
+  const firstClearDay = Object.fromEntries(FLOORS.map((f) => [f.id, '2026-11-01']));
+  const camp = { hero: 'knight', heroesPicked: true, power: 5, health: 5, lantern: 2, potions: 0, equipped: { weapon: null, armour: null, charm: null } } as const;
+  services.data.players['pupil-d'] = { version: 3, progress: { ...emptyProgress(), floors, firstClearDay, guideDone: true, runs: 12, camp } };
+  const loaded = (await send('pupil-d', { action: 'load' })).body;
+  expect(loaded.nextStep).toBe('Go deeper: Deeper 1, First Light');
+  expect((await send('pupil-d', { action: 'start', floor: '14' })).body.code).toBe('locked');
+  const start = (await send('pupil-d', { action: 'start', floor: 13 })).body;
+  expect([start.floor, start.loadout.power]).toEqual(['13', 5]);
+  const course = buildCourse(DEEPER[0], false);
+  expect(start.questions).toHaveLength(course.slots.total);
+  const bot = botRun(course, start.loadout, { seed: start.seed, right: false }); // nothing answered: every slot counts wrong
+  expect(bot.state.outcome).toBe('cleared');
+  wait(600);
+  const done = (await send('pupil-d', { action: 'finish', seed: start.seed, inputs: encodeInputs(bot.cmds) })).body;
+  expect(done).toMatchObject({ valid: true, outcome: 'cleared', gems: bot.state.gems, unlocks: { firstClear: true, floorTomorrow: true } });
+  expect([done.progress.floors['13'].clears, done.progress.floors['12'].medal]).toEqual([1, 'gold']);
   }
 });

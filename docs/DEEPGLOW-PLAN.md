@@ -89,6 +89,19 @@ and not gentle.
 After floor 12: **Deeper** versions of every floor open one a day (+1 tier of critters and loot), so there is always something
 next (stage 4, below).
 
+**Deeper floors (stage 4, built).** Once floor 12 is cleared, a "Deeper" row of the same three caves (darker) shows under the
+map with 12 more stops, **Deeper 1 to 12** ("Deeper: First Light" …). They follow the same one-new-floor-a-day rule (Unlimited
+today and Double Turns Day work the same; deeper 1 opens the day after floor 12 is first cleared). Saved in the same
+`progress.floors` map under ids `"13"` to `"24"` (deeper k = `12 + k`), so old saves read unchanged and the runs table needs no
+change. Deeper k is floor k's course (its seed, so the same rooms, chests and doors) one tier harder (`DEEP` in config.ts):
+critters ×1.6 health and ×1.4 damage, a quarter more of each kind (rounded up), ×1.5 gems; the bosses on deeper 4, 8 and 12 have
+×1.5 health and hit ×1.3 harder; chests roll loot as if 4 floors (one cave) further down. No sleepy first-go slimes. Medals, maths
+(chests, rune doors, boss weak spots, the Smith) and everything else are the same. Floors 1 to 12 play exactly as before, so old
+runs still replay. The bot clears every deeper floor with a mid camp in Gentle and a strong camp (power 5, health 5, epic weapon,
+rare armour) in normal mode; `npm run deepglow:sim -- --deeper` prints them. The next-step line goes on with "Go deeper: Deeper 1,
+First Light" and Results' "Next floor" carries on into them. New words (map, results, How to play) are shown, not read aloud,
+until their clips are recorded.
+
 ## 3. Camp: the Smith and loot
 
 | Upgrade | Levels | Price (gems) | What it does |
@@ -144,8 +157,14 @@ on boss floors (a boss's last chest is always rare or better). Salvage gives 5 /
    | All Three | Clear a floor with every hero. | heroes used to clear | 3 | 1 | many |
    | Smith's Friend | Buy 10 upgrades at the Smith. | upgrades bought | 10 | 2 | steady players |
 
+   | Deeper Down | Clear a deeper floor (they open after floor 12). | deeper floors cleared | 1 | 2 | most who beat the Golem |
+   | Deep Diver | Clear 6 deeper floors. | deeper floors cleared | 6 | 3 | many of them |
+   | Bottom of the Deep | Clear all 12 deeper floors. | deeper floors cleared | 12 | 3 | a few |
+   | Deep Gold | Win a gold medal on all 12 deeper floors. | deeper golds | 12 | 3 | very few |
+
    **Trophies:** **Deepglow Trophy** (beat the Ember Golem) and **Golden Lantern** (gold on all 12 floors), from a trigger on
-   the runs table (copy Falcon's).
+   the runs table (copy Falcon's). Stage 4 adds **Deep Delver** (`deep-delver`, in steps: bronze for 4 deeper floors cleared,
+   silver for 8, gold for all 12) and the four deeper achievements above (migration `20261218061336_deepglow_deeper.sql`).
 6. **Home card:** a young explorer with a glowing lantern at the mouth of a huge cave whose ceiling is covered in blue-green
    glow-worm lights, friendly round cave critters peeking from behind crystals, a treasure chest glowing gold, no text.
 7. **Guide for new players:** **Pip** the glow-worm talks in a speech bubble (Bella).
@@ -196,7 +215,7 @@ playing twice a week is about 2,000 a week, far under the limits.
 | 1 | Rules, server, database, screens with drawn art, 12 floors, camp, loot, guide | |
 | 2 | Switch on, voice clips, Pulse, What's new | |
 | 3 | Painted art, trophies, music | |
-| 4 | Deeper floors (after floor 12) | |
+| 4 | Deeper floors (after floor 12): 12 deeper floors one a day, one tier harder (section 2); 4 achievements and the Deep Delver trophy (`20261218061336_deepglow_deeper.sql`); voice clips for the new lines and Deep Delver's painting to follow | |
 
 ## Credits
 
