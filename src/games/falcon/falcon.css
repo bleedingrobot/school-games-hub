@@ -172,13 +172,15 @@
 .ff-bombbtn__n { position: absolute; top: -6px; right: -6px; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; background: #fff; color: #7a1a04; display: grid; place-items: center; font-size: 1rem; border: 2px solid #c4300c; }
 .ff-bombbtn__word { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
 
-/* Wide screens: the field is in the middle and the panels beside it hold the numbers. */
+/* Wide screens: the field is in the middle, the islands carry on across the whole window (renderer), and the numbers
+   float in slim columns hugging the field's edges, over the scenery. */
+.ff-play[data-layout='panels'] { --ff-col: min(calc(var(--ff-side) - 16px), 260px); }
 .ff-play[data-layout='panels'] .ff-hud--left, .ff-play[data-layout='panels'] .ff-hud--right {
-  top: 0; bottom: 0; width: var(--ff-side); flex-direction: column; align-items: stretch; padding: 18px 16px; gap: 12px;
-  background: linear-gradient(90deg, #072a47, #0b4170); z-index: 1;
+  top: 0; bottom: 0; width: var(--ff-col); flex-direction: column; align-items: stretch; padding: 18px 0; gap: 12px; z-index: 1;
 }
-.ff-play[data-layout='panels'] .ff-hud--left { left: 0; border-right: 3px solid rgba(255, 255, 255, 0.25); }
-.ff-play[data-layout='panels'] .ff-hud--right { right: 0; border-left: 3px solid rgba(255, 255, 255, 0.25); background: linear-gradient(270deg, #072a47, #0b4170); align-items: center; justify-content: flex-start; }
+.ff-play[data-layout='panels'] .ff-hud--left { left: calc(var(--ff-side) - var(--ff-col) - 12px); }
+.ff-play[data-layout='panels'] .ff-hud--right { right: calc(var(--ff-side) - var(--ff-col) - 12px); align-items: center; justify-content: flex-start; }
+.ff-play[data-layout='panels'] .ff-hud .ff-chip, .ff-play[data-layout='panels'] .ff-hud .ff-shield { box-shadow: 0 4px 14px rgba(0, 20, 40, 0.45); }
 .ff-play[data-layout='panels'] .ff-shield { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px; }
 .ff-play[data-layout='panels'] .ff-shield__bar { width: 100%; height: 20px; }
 .ff-play[data-layout='panels'] .ff-shield__n { text-align: left; font-size: 1.5rem; }
