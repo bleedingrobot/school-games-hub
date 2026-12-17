@@ -38,6 +38,8 @@ export const HUB_NEWS: NewsItem[] = [
     title: 'New game: Boost Ball',
     text: 'Drive a rocket car and score goals! Right answers fill up your boost.',
     game: 'boostball',
+  },
+  {
     id: 'hollow-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🌾',
