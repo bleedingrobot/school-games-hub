@@ -68,6 +68,10 @@ export const TEXT = {
   tileLabel: (x: number, y: number, what: string) => `Column ${x + 1}, row ${y + 1}: ${what}`,
   // The campaign map.
   mapTitle: 'Gem Keep',
+  mapTitle2: 'Gem Keep: the Underdeep',
+  mapIntro2: 'The Gem Thief took the Heart Gem down into the caves. Follow the tunnels and get it back!',
+  worldsLabel: 'Pick a world',
+  worldName: (w: 1 | 2) => (w === 1 ? '🏰 World 1' : '🕳️ World 2'),
   mapIntro: 'Defend the Keep with gems, powered by your maths. Pass a Level Key to open the next level.',
   totalStars: (n: number, of: number) => `${n} of ${of} stars`,
   levelLabel: (n: number, name: string) => `Level ${n}: ${name}`,

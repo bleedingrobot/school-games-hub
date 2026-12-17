@@ -26,6 +26,17 @@ export const TALE_GOALS: TaleGoal[] = [
   { kind: 'maxTowers', n: 11 },
   { kind: 'noColour', colour: 'yellow' },
   { kind: 'keepAtLeast', n: 50 },
+  // World 2, the Underdeep.
+  { kind: 'maxLeaks', n: 3 },
+  { kind: 'noColour', colour: 'red' },
+  { kind: 'maxTowers', n: 10 },
+  { kind: 'keepAtLeast', n: 70 },
+  { kind: 'noColour', colour: 'purple' },
+  { kind: 'maxTowers', n: 12 },
+  { kind: 'noColour', colour: 'green' },
+  { kind: 'maxLeaks', n: 3 },
+  { kind: 'keepAtLeast', n: 60 },
+  { kind: 'keepAtLeast', n: 50 },
 ];
 
 /** The goal in a few words, for the level's title bar and the map. */
