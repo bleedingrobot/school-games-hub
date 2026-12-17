@@ -15,6 +15,8 @@
   then (more lands, James 18 Dec 2026 NZ: "15 more levels") Mossvale, Amberwood, Crystal Peaks, Glowshroom Glade, Redrock
   Canyon, Icefang Glacier, Obsidian Rift, Bramble Downs, Ghostlight Moor, Golden Savanna, Blossom Vale, Stormcrag, Gloopmire,
   Starfall Plain, Embercrown.
+- One new land a day (James 18 Dec 2026 NZ): the next land opens the NZ day after the land before it is first won
+  (progress `wonOn`, checked by the server on start; old saves without it stay open). Replays of won lands are free.
 - More lands: each is a copy of one original biome (`base`) with its own colours, light, weather, monsters, trees and a
   renamed, recoloured boss (`src/games/cinderwatch/engine/src/29z-lands.js`). Difficulty is `LANDS[].level` in
   shared/cinderwatch/config.ts (rises gently to 12; the AI commander wins level 13 with half its flames). Migration

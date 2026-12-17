@@ -40,8 +40,8 @@
   "text": "Build towers near the start of the road, and upgrade the busy ones. You can do it!"
  },
  {
-  "slug": "a-new-land-is-open",
-  "text": "A new land is open!"
+  "slug": "tomorrow-a-new-land-opens",
+  "text": "Tomorrow a new land opens:"
  },
  {
   "slug": "you-have-won-every-land",
@@ -168,76 +168,152 @@
   "text": "Start in Ashen Pass: tap a glowing flag, answer the question, and your tower is built."
  },
  {
+  "slug": "frostfall-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Frostfall opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-frost-jotun-in-frostfall-to-open-the-next-land",
   "text": "Beat the Frost Jotun in Frostfall to open the next land."
+ },
+ {
+  "slug": "mirefen-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Mirefen opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-brood-queen-in-mirefen-to-open-the-next-land",
   "text": "Beat the Brood Queen in Mirefen to open the next land."
  },
  {
+  "slug": "emberscar-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Emberscar opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-magma-colossus-in-emberscar-to-open-the-next-land",
   "text": "Beat the Magma Colossus in Emberscar to open the next land."
+ },
+ {
+  "slug": "duskmesa-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Duskmesa opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-buried-king-in-duskmesa-to-open-the-next-land",
   "text": "Beat the Buried King in Duskmesa to open the next land."
  },
  {
+  "slug": "mossvale-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Mossvale opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-moss-giant-in-mossvale-to-open-the-next-land",
   "text": "Beat the Moss Giant in Mossvale to open the next land."
+ },
+ {
+  "slug": "amberwood-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Amberwood opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-pumpkin-ogre-in-amberwood-to-open-the-next-land",
   "text": "Beat the Pumpkin Ogre in Amberwood to open the next land."
  },
  {
+  "slug": "crystal-peaks-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Crystal Peaks opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-crystal-colossus-in-crystal-peaks-to-open-the-next-land",
   "text": "Beat the Crystal Colossus in Crystal Peaks to open the next land."
+ },
+ {
+  "slug": "glowshroom-glade-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Glowshroom Glade opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-glow-queen-in-glowshroom-glade-to-open-the-next-land",
   "text": "Beat the Glow Queen in Glowshroom Glade to open the next land."
  },
  {
+  "slug": "redrock-canyon-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Redrock Canyon opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-rock-jotun-in-redrock-canyon-to-open-the-next-land",
   "text": "Beat the Rock Jotun in Redrock Canyon to open the next land."
+ },
+ {
+  "slug": "icefang-glacier-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Icefang Glacier opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-ice-spider-queen-in-icefang-glacier-to-open-the-next-land",
   "text": "Beat the Ice Spider Queen in Icefang Glacier to open the next land."
  },
  {
+  "slug": "obsidian-rift-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Obsidian Rift opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-shadow-colossus-in-obsidian-rift-to-open-the-next-land",
   "text": "Beat the Shadow Colossus in Obsidian Rift to open the next land."
+ },
+ {
+  "slug": "bramble-downs-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Bramble Downs opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-bramble-ogre-in-bramble-downs-to-open-the-next-land",
   "text": "Beat the Bramble Ogre in Bramble Downs to open the next land."
  },
  {
+  "slug": "ghostlight-moor-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Ghostlight Moor opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-phantom-giant-in-ghostlight-moor-to-open-the-next-land",
   "text": "Beat the Phantom Giant in Ghostlight Moor to open the next land."
+ },
+ {
+  "slug": "golden-savanna-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Golden Savanna opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-sun-king-in-golden-savanna-to-open-the-next-land",
   "text": "Beat the Sun King in Golden Savanna to open the next land."
  },
  {
+  "slug": "blossom-vale-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Blossom Vale opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-petal-queen-in-blossom-vale-to-open-the-next-land",
   "text": "Beat the Petal Queen in Blossom Vale to open the next land."
+ },
+ {
+  "slug": "stormcrag-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Stormcrag opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-storm-jotun-in-stormcrag-to-open-the-next-land",
   "text": "Beat the Storm Jotun in Stormcrag to open the next land."
  },
  {
+  "slug": "gloopmire-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Gloopmire opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-gloop-ogre-in-gloopmire-to-open-the-next-land",
   "text": "Beat the Gloop Ogre in Gloopmire to open the next land."
  },
  {
+  "slug": "starfall-plain-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Starfall Plain opens tomorrow. Play any land you have won to beat your best."
+ },
+ {
   "slug": "beat-the-star-golem-in-starfall-plain-to-open-the-next-land",
   "text": "Beat the Star Golem in Starfall Plain to open the next land."
+ },
+ {
+  "slug": "embercrown-opens-tomorrow-play-any-land-you-have-won-to-beat-your-best",
+  "text": "Embercrown opens tomorrow. Play any land you have won to beat your best."
  },
  {
   "slug": "beat-the-ember-king-in-embercrown-to-open-the-next-land",
