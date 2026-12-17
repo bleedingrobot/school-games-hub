@@ -211,3 +211,25 @@ supabase/tests/database/potion_bonkers_quests.test.sql. Paintings in docs/quests
 
 Smash Quest gives 1 adventure a day (up to 3 saved up), so the weekly 4 leaves catch-up room. Neither game fits the Bonus
 Turns Day or Game Coins rewards yet (not in TURNS_GAMES / COINS_GAMES).
+
+## Falcon Flight, Iron Thunder, Star Web, Circuit Racer, Glyph Gates and Order Up (17 Dec 2026 NZ)
+
+A daily and a weekly quest for each of six games that had none. Migration 20261217234604_falcon_iron_more_quests.sql, test
+supabase/tests/database/new_games_quests.test.sql. Paintings in docs/quests-art/config.json (gradient until painted). All of
+them reward playing, never winning, stars or right answers: any result counts and replays count. Daily amounts are at or below
+a normal day's play; weekly totals are about two to four days' worth, so a missed day can be caught up.
+
+| Game | Quest | Kind | To finish | Counted by |
+|---|---|---|---|---|
+| Falcon Flight | **Daily Patrol** | days | Finish **2 flights** (any result), 5 of 7 days | `falcon_runs` closed with a finish time (10 flights a day) |
+| Falcon Flight | **Falcon Week** | total | Finish **8 flights** this week | same |
+| Iron Thunder | **Daily Lap** | days | Finish **2 races** (any result), 5 of 7 days | `iron_races` row getting a finish time (8 a day; live races too) |
+| Iron Thunder | **Thunder Week** | total | Finish **8 races** this week | same |
+| Star Web | **Daily Weave** | days | Finish **2 skies** (any result), 5 of 7 days | `starweb_skies` closed with a finish time |
+| Star Web | **Star Weaver** | total | Finish **8 skies** this week | same |
+| Circuit Racer | **Daily Drive** | days | Finish **2 runs** (any result), 5 of 7 days | new `circuit_runs` row (rows only exist for finished runs; 5 a day) |
+| Circuit Racer | **Road Warrior** | total | Finish **8 runs** this week | same |
+| Glyph Gates | **Daily Glyph** | days | Finish **1 temple go** (any result), 5 of 7 days | `glyph_goes` closed with a finish time |
+| Glyph Gates | **Temple Week** | total | Finish **4 temple goes** this week | same |
+| Order Up | **Daily Order** | days | Finish **1 set** of 8 bags, 5 of 7 days | `orderup_sets` closed with a finish time (8th bag) |
+| Order Up | **Order Week** | total | Finish **4 sets** this week | same |

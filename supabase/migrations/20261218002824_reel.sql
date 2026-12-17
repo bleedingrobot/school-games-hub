@@ -436,8 +436,8 @@ to service_role;
 -- loses a save. Quests reward playing, never right answers.
 --   reel-daily  finish 1 fishing trip on 5 of 7 days        reel-total  finish 8 fishing trips in the week
 insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
-  ('reel-daily', 'reel_enabled', 210, 'days', 'reel_trips', 1),
-  ('reel-total', 'reel_enabled', 211, 'total', 'reel_trips', 8);
+  ('reel-daily', 'reel_enabled', 270, 'days', 'reel_trips', 1),
+  ('reel-total', 'reel_enabled', 271, 'total', 'reel_trips', 8);
 
 create function public.reel_quest_tally()
 returns trigger language plpgsql security definer set search_path = '' as $$

@@ -52,6 +52,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   starweb: 'starweb_enabled',
   iron: 'iron_enabled',
   falcon: 'falcon_enabled',
+  cinderwatch: 'cinderwatch_enabled',
   reel: 'reel_enabled',
 };
 
