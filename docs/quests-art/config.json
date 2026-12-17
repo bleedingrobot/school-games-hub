@@ -747,6 +747,28 @@
       "file": "quest-cinderwatch-total"
     },
     {
+      "name": "quest-brawl-daily",
+      "prompt": "A wide cartoon picture of two chunky friendly toy robots, one orange and one teal, sparring with big puffy boxing gloves in a glowing neon arena, little bolts and sparks bouncing around, bright and fun, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-brawl-daily"
+    },
+    {
+      "name": "quest-brawl-total",
+      "prompt": "A wide cartoon picture of a proud little orange toy robot holding up a shiny golden belt on a neon stage, cheering robot crowd silhouettes, confetti made of bolts and springs, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-brawl-total"
+    },
+    {
       "name": "quest-cozy-daily",
       "prompt": "A wide cartoon picture of a small sunny island with a little red-roofed cottage, a wooden dock with a fishing rod, a ginger cat sitting on the dock, flowers in a garden and a calm turquoise sea, soft morning light, cozy and friendly, no words.",
       "size": [

@@ -1,0 +1,289 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json and docs/falcon-art/config.json. docs/BRAWL-ART-PLAN.md",
+  "game": "brawl",
+  "filename_prefix": "brawl/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright cartoon video game art for children, chunky toy robots, glossy plastic and painted metal, soft painterly shading, glowing neon pink, purple and cyan lights, clean bold shapes, rich saturated colours, friendly and fun, digital painting, no text. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing particles and lens sparkles, mirror-bright metal, rich saturated colour, deep midnight-blue and violet background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no face, no text, no letters, no numbers. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, blood, gore, injured people, weapons pointed at people, people, existing game characters, copyrighted characters, Street Fighter, Mortal Kombat",
+  "inbox": "~/dragon-art-inbox/brawl-art",
+  "picks": "docs/brawl-art/picks.json",
+  "art_dir": "src/games/brawl/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-brawl",
+      "prompt": "Two chunky cartoon toy robots squaring up in a glowing neon arena, one orange and one teal, big round boxing gloves, visors and little antennas, bolts and sparks flying in the air, purple and pink spotlights, a glowing floor, exciting but friendly, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "brawl"
+    },
+    {
+      "name": "arena-rookie-yard",
+      "prompt": "A scrapyard arena at sunset: piles of old toy parts and tyres, a crane silhouette, a huge orange and pink sky with a big low sun, a glowing orange floor line, empty fighting ring in the middle, wide game background, no robots, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "arena",
+      "file": "rookie-yard"
+    },
+    {
+      "name": "arena-neon-city",
+      "prompt": "A rooftop arena at night in a neon city: glowing pink, cyan and yellow signs (blank glowing shapes, no letters), tall towers with lit windows, a big moon, a glowing pink floor line, empty fighting ring in the middle, wide game background, no robots, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "arena",
+      "file": "neon-city"
+    },
+    {
+      "name": "arena-sky-tower",
+      "prompt": "A bright arena high above the clouds on top of a tall tower: fluffy white clouds all around, a blue sky with a big sun, shining metal floor with glowing white lines, distant spires with pink lights, empty fighting ring in the middle, wide game background, no robots, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "arena",
+      "file": "sky-tower"
+    },
+    {
+      "name": "back-ladder",
+      "prompt": "A tall glowing neon tower seen from below at night, three bright floors lit in orange, pink and cyan, searchlights and sparks, purple sky, wide game background with calm dark space in the middle for buttons, no robots, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "ladder"
+    },
+    {
+      "name": "back-garage",
+      "prompt": "A cosy robot garage workshop: a workbench with spanners, bolts, springs and gears, a hanging lamp, shelves of robot parts, a glowing pink neon strip, a clean floor, wide game background with calm space in the middle, no robots, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "garage"
+    },
+    {
+      "name": "back-results",
+      "prompt": "A celebration stage with colourful spotlights, drifting confetti and sparkles, purple and pink light beams, a soft glowing floor, wide game background with calm space in the middle, no robots, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "results"
+    },
+    {
+      "name": "rival-1",
+      "prompt": "Rusty: a small friendly rusty brown toy robot, boxy body, slightly dented, a few orange rust patches, sleepy round visor eyes, big oversized brown boxing gloves, a tiny bent antenna, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "1",
+      "max": 512
+    },
+    {
+      "name": "rival-2",
+      "prompt": "Clank: a steady grey metal toy robot, boxy body with riveted plates, round visor, big steel-blue boxing gloves, a short antenna, a cheerful determined look, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "2",
+      "max": 512
+    },
+    {
+      "name": "rival-3",
+      "prompt": "Sprocket: a bouncy round green toy robot with a spring for legs, round ball-shaped body, big grin visor, big lime boxing gloves, a springy antenna, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "3",
+      "max": 512
+    },
+    {
+      "name": "rival-4",
+      "prompt": "Boiler Bob: a big wide red boiler-tank toy robot like a friendly steam engine, a round pressure gauge on the chest, a chimney on top puffing a little steam, huge dark-red boxing gloves, a kind gruff face, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "4",
+      "max": 512
+    },
+    {
+      "name": "rival-5",
+      "prompt": "Zappa: a tall slim yellow electric toy robot with a lightning-bolt antenna, glowing yellow sparks around it, tall body, bright round visor, big yellow boxing gloves, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "5",
+      "max": 512
+    },
+    {
+      "name": "rival-6",
+      "prompt": "Widget: a small fast turquoise toy robot with a round body, big sporty sneakers for feet, speed stripes, tiny round visor, big teal boxing gloves, a cheeky smile, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "6",
+      "max": 512
+    },
+    {
+      "name": "rival-7",
+      "prompt": "Mag-Lev: a sturdy slate-grey toy robot with a big horseshoe magnet on its chest, blue and red magnet tips, boxy body, calm visor, big dark boxing gloves, a patient look, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "7",
+      "max": 512
+    },
+    {
+      "name": "rival-8",
+      "prompt": "Volt Queen: a proud purple toy robot queen with a spiky crown of lightning bolts, spiky shoulder plates, glowing violet visor, big purple boxing gloves with gold trim, sparkles around, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "8",
+      "max": 512
+    },
+    {
+      "name": "rival-9",
+      "prompt": "Hydra-Bot: a teal toy robot with three small round heads side by side on one body, each with a visor, spiky back plates, big green boxing gloves, a friendly fierce look, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "9",
+      "max": 512
+    },
+    {
+      "name": "rival-10",
+      "prompt": "Turbo Toaster: an orange toy robot shaped like a chunky toaster with two glowing slots on its head, a little bread slice popping up, speed flames on its feet, big orange boxing gloves, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "10",
+      "max": 512
+    },
+    {
+      "name": "rival-11",
+      "prompt": "Chrome Dome: a shiny chrome silver toy robot with a big round mirror-bright dome head, calm visor, round polished body, big silver boxing gloves, a wise patient look, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "11",
+      "max": 512
+    },
+    {
+      "name": "rival-12",
+      "prompt": "Mega Bolt: a giant dark navy toy robot champion with gold trim and a gold lightning bolt on its chest, wide powerful body, glowing gold visor, huge gold boxing gloves, a bolt-shaped antenna, heroic and friendly, chunky cartoon toy robot, full body, front three-quarter view, facing left. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "rivals",
+      "file": "12",
+      "max": 512
+    },
+    {
+      "name": "hero-robot",
+      "prompt": "The player's own chunky cartoon toy robot: an orange boxy body, round head with a dark glowing cyan visor, big red boxing gloves, a small antenna with a glowing bulb, friendly and brave, full body, front three-quarter view, facing right. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "robot",
+      "max": 512
+    },
+    {
+      "name": "guide-sue",
+      "prompt": "Sprocket Sue, a small round friendly toy robot mechanic with a rounded orange head and a dark visor with glowing blue eyes, blue overalls and a spanner in one hand, a little antenna with a pink bulb, head and shoulders, front view. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "guide",
+      "file": "sue",
+      "max": 512
+    },
+    {
+      "name": "trophy-belt",
+      "prompt": "Close-up of a trophy: a championship belt with a big shiny round gold plate in the middle with a lightning bolt on it and bolts around the edge, on a stepped trophy stand with a plain smooth base, no writing, polished metal, a soft glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "trophies",
+      "file": "bolt-brawlers-belt",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "trophy-golden-gloves",
+      "prompt": "Close-up of a trophy: a pair of big shiny golden boxing gloves hanging together on a round stepped trophy stand with a plain smooth base, no writing, polished gold metal, a soft glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "trophies",
+      "file": "golden-gloves",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
