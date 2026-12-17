@@ -79,7 +79,7 @@
     },
     {
       "name": "tree-apple",
-      "prompt": "A round leafy apple tree with a sturdy brown trunk and a big fluffy green crown dotted with shiny red apples. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
+      "prompt": "A round leafy apple tree with a sturdy brown trunk and a big fluffy green crown dotted with shiny red apples. The trunk ends in a clean flat cut with nothing under it, no grass, no soil patch, no base. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
       "size": [
         1024,
         1024
@@ -135,7 +135,7 @@
     },
     {
       "name": "tree-bush",
-      "prompt": "A round fluffy green bush with a few tiny white flowers. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
+      "prompt": "A round fluffy green bush with a few tiny white flowers. The trunk ends in a clean flat cut with nothing under it, no grass, no soil patch, no base. Single game sprite on a plain pure white background, clean empty white all around, centred, no ground, no shadow, no text.",
       "size": [
         1024,
         1024
