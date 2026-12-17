@@ -71,6 +71,11 @@ export const TROPHY_ART: Record<string, string> = {
   'diamond-find-book': 'rare-bone-book-trophy',
   'diamond-star-chart': 'star-chart-trophy',
   'diamond-boss': 'boss-trophy',
+  // Gem Keep World 2 (docs/gem-keep-world2-art/trophies.json).
+  'gk-deep-crown': 'deep-crown',
+  'gk-heart-gem': 'heart-gem',
+  'gk-prisms': 'prism-collection',
+  'gk-endless': 'endless-keeper',
   'diamond-jewel-case': 'jewel-case-trophy',
   'diamond-pet': 'pet-trophy',
   // Century Club (docs/century-art/config.json).
