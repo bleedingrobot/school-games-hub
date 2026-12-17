@@ -467,6 +467,12 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
   background: radial-gradient(circle at 18% 50%, color-mix(in srgb, var(--tier) 55%, transparent), transparent 60%), linear-gradient(135deg, #1b1033, var(--tier-deep) 60%, #1b1033);
   border: 3px solid var(--tier); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35) inset, 0 0 28px var(--tier), 0 10px 30px rgba(0, 0, 0, 0.55);
 }
+.dd-rare-banner.is-caught {
+  /* "Caught!" sits low and small, out of the claw's way, so the next drop can be aimed while it shows (James, 17 Dec 2026). */
+  top: auto; bottom: 12%; padding: 4px 16px 4px 6px; pointer-events: none;
+}
+.dd-rare-banner.is-caught .dd-rare-banner__gem img { width: 56px; height: 56px; }
+.dd-rare-banner.is-caught .dd-rare-banner__name { font-size: clamp(1.1rem, 2.4vw, 1.5rem); }
 .dd-rare-banner__rays { position: absolute; inset: -150%; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.14) 0 8deg, transparent 8deg 24deg); pointer-events: none; }
 .dd-rare-banner__gem { position: relative; flex: none; filter: drop-shadow(0 0 10px var(--tier)); }
 .dd-rare-banner__words { position: relative; display: flex; flex-direction: column; line-height: 1.15; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
@@ -582,7 +588,7 @@ img.dd-item__icon { object-fit: contain; padding: 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .dd-rare-banner { animation: dd-rare-in 0.7s cubic-bezier(0.2, 1.5, 0.4, 1), dd-rare-out 0.5s ease-in 4.3s forwards; }
-  .dd-rare-banner.is-caught { animation: dd-rare-in 0.7s cubic-bezier(0.2, 1.5, 0.4, 1), dd-rare-out 0.5s ease-in 3.7s forwards; }
+  .dd-rare-banner.is-caught { animation: dd-rare-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1), dd-rare-out 0.4s ease-in 2.4s forwards; }
   .dd-rare-banner__rays { animation: dd-spin 9s linear infinite; }
   .dd-rare-banner__name { animation: dd-shimmer 2.2s linear infinite; }
   .dd-rare-banner__glitter i { animation: dd-twinkle 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.13s); }
@@ -751,6 +757,13 @@ img.dd-mb__cover { width: 96px; height: auto; }
 .dd-jw__recipe { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; text-align: left; width: 100%; }
 .dd-jw__recipe li { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .dd-jw__recipe li.is-have { font-weight: 700; }
+/* "you have N" / "got it" on the light cards: dark text on a pale pill, green when there's enough, red when short (James, 17 Dec 2026). */
+.dd-jw__have { white-space: nowrap; font-size: 0.8rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; }
+.dd-jw__have.is-ok { background: #d5f2d9; color: #135c22; }
+.dd-jw__have.is-short { background: #ffe0e0; color: #9b1c1c; }
+.dd-jw__muted { color: #5b4636; }
+.dd-jw__pouch .dd-jw__none { color: #6e5a50; }
+.dd-jw__pouch .dd-jw__none canvas { opacity: 0.55; }
 .dd-jw__sparkles { margin: 0; font-size: 1.3rem; letter-spacing: 2px; min-height: 1.5em; }
 .dd-jw__nugget { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--card); color: var(--ink); border-radius: 16px; padding: 8px 12px; }
 .dd-jw__nugget p { flex: 1; min-width: 180px; margin: 0; }
