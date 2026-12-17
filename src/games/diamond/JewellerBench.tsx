@@ -17,7 +17,6 @@ import { drawJewel, drawWornJewel } from './art/jewels';
 import { paintFile } from './art/paint';
 import { factText } from './factText';
 import { Sprite } from './Sprite';
-import { KeyBadge } from '../../kit';
 
 export type BenchTab = 'bench' | 'case';
 
@@ -82,7 +81,6 @@ export function JewellerBench({ player, backend, onPlayer, onBack, tab, onTab, s
       <div className="dd-shoptabs" role="tablist" aria-label="Bench or Jewel Case">
         {(['bench', 'case'] as const).map((t, i) => (
           <button key={t} type="button" role="tab" data-key={String(i + 1)} id={`dd-jwtab-${t}`} aria-selected={tab === t} aria-controls="dd-jwtab-panel" className={`dd-shoptab${tab === t ? ' is-on' : ''}`} onClick={() => onTab(t)}>
-            <KeyBadge k={String(i + 1)} />
             <span className="dd-shoptab__name">{t === 'bench' ? 'Make jewellery' : `Jewel Case (${made} / ${PIECES.length})`}</span>
             <span className="dd-shoptab__about">{t === 'bench' ? 'Gems from your pouch' : 'Kept for good'}</span>
           </button>
