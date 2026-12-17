@@ -121,6 +121,9 @@ export const TROPHY_ART: Record<string, string> = {
   'falcon-queen': 'falcon-queen',
   'falcon-far-ace': 'falcon-far-ace',
   'falcon-boss-rush': 'falcon-boss-rush',
+  // Boost Ball (docs/boostball-trophies-art/config.json).
+  'boostball-champions': 'boostball-champions',
+  'boostball-golden-boot': 'golden-boot',
   // Deepglow (docs/deepglow-trophies-art/config.json).
   'deepglow-trophy': 'deepglow-trophy',
   'golden-lantern': 'golden-lantern',

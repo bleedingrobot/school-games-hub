@@ -855,6 +855,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-hollow-total"
+    },
+    {
+      "name": "quest-boostball-daily",
+      "prompt": "A wide storybook painting of a small white toy rally buggy seen from behind, driving away, a rocket booster on its back blasting an orange flame, leaping towards a giant white football on a green stadium pitch under a sunny sky, the crowd as soft colour blobs far away, vehicle only, not a character, no face, no eyes, bright and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-boostball-daily"
+    },
+    {
+      "name": "quest-boostball-total",
+      "prompt": "A wide storybook painting of three small toy rally buggies (blue, purple and gold) seen from behind, driving away across a big green stadium pitch, rocket boosters blasting long curling orange flame trails, a giant football ahead and a golden trophy shining in the distance, vehicles only, not characters, no faces, no eyes, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-boostball-total"
     }
   ]
 }
