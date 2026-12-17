@@ -39,7 +39,7 @@ $$;
 create function pg_temp.all_kinds() returns jsonb language sql as $$
   select jsonb_build_object('fish', 22, 'log', (select jsonb_object_agg(k, jsonb_build_object('n', 1, 'bestG', 100, 'medal', 'bronze'))
     from unnest(array['sprat', 'spotty', 'mullet', 'kahawai', 'snapper', 'gurnard', 'flounder', 'trevally', 'kingfish', 'bluecod', 'parore',
-      'moki', 'wrasse', 'butterfish', 'johndory', 'tarakihi', 'hapuku', 'bluenose', 'conger', 'octopus', 'albacore', 'gumboot') k))
+      'moki', 'wrasse', 'butterfish', 'johndory', 'tarakihi', 'hapuku', 'bluenose', 'conger', 'octopus', 'albacore', 'gumboot']) k))
 $$;
 
 -- ---- On to start, with maths on ----
