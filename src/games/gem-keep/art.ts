@@ -39,7 +39,9 @@ export const ART_NAMES: Record<string, string[]> = {
 };
 
 /** A level's board, the big one or the copy for small screens (either may be missing). */
-export function boardUrl(levelId: string, small: boolean): string | undefined {
+export function boardUrl(id: string, small: boolean): string | undefined {
+  // Endless Depths is played on level 12's cave.
+  const levelId = id === 'endless' ? 'level-12' : id;
   const big = file('boards', `board-${levelId}`);
   return small ? (file('boards', `board-${levelId}-800`) ?? big) : big;
 }
@@ -47,6 +49,8 @@ export const hasBoard = (levelId: string) => !!boardUrl(levelId, false) || !!boa
 export const spriteUrl = (name: SpriteName) => file('sprites', name);
 /** A gem colour's picture (purple has none yet: drawn in code until it's painted). */
 export const gemSpriteUrl = (colour: Colour) => file('sprites', `gem-${colour}`);
+/** A Keep look's picture (W.9 paints them: "keep-treehouse" …); the castle is the 'keep' sprite. */
+export const keepLookUrl = (look: string) => (look === 'castle' ? spriteUrl('keep') : file('sprites', `keep-${look}`));
 export const campaignUrl = (small: boolean) => (small ? (file('campaign', 'campaign-800') ?? file('campaign', 'campaign')) : file('campaign', 'campaign'));
 
 /**
