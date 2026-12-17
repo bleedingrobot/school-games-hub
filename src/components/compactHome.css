@@ -1,0 +1,179 @@
+/* The compact home page (James, 17 Dec 2026): a slim top line and every game as a small picture tile, so a whole class's
+   games fit on one screen. Switched in the profile or by the hero's Compact button; kept in the home layout. */
+.dashboard--compact {
+  gap: 10px;
+}
+.dashboard--compact .hero {
+  gap: 6px 12px;
+  padding: 6px 12px;
+}
+.dashboard--compact .hero h1 {
+  font-size: 1.15rem;
+}
+.dashboard--compact .hero__text {
+  flex-basis: 200px;
+  align-items: center;
+}
+.dashboard--compact .hero__meta {
+  flex-basis: auto;
+  font-size: 0.82rem;
+}
+.dashboard--compact .hero__warp,
+.hero__view {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+.hero__view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 2px solid var(--h-box-line);
+  background: none;
+  color: var(--h-box-ink);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.dashboard--compact .hero__view {
+  min-height: 36px;
+}
+.hero__view:hover {
+  background: var(--h-chip);
+}
+.dashboard--compact .game-groups {
+  gap: 4px;
+}
+.dashboard--compact .game-group {
+  gap: 4px;
+}
+.dashboard--compact .game-group__toggle {
+  min-height: 30px;
+  font-size: 0.85rem;
+}
+.dashboard--compact .quick-links {
+  gap: 6px;
+}
+.dashboard--compact .quick-link {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 0.88rem;
+}
+.dashboard--compact .quick-link__note {
+  display: none;
+}
+
+.game-grid.game-grid--compact {
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 8px;
+}
+@media (max-width: 420px) {
+  .game-grid.game-grid--compact {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+  }
+}
+.mini-tile {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--h-label);
+  text-decoration: none;
+  text-align: center;
+}
+.mini-tile__pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--card-a), var(--card-b));
+  color: #fff;
+  box-shadow: var(--h-shadow-sm);
+  transition: transform 0.15s ease;
+}
+.mini-tile__pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mini-tile:hover .mini-tile__pic,
+.mini-tile:focus-visible .mini-tile__pic {
+  transform: translateY(-2px);
+}
+.mini-tile:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.mini-tile.is-done .mini-tile__pic img {
+  filter: saturate(0.4) brightness(0.85);
+}
+.mini-tile__name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mini-tile__dev {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #713f12;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+.mini-tile__badge {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.mini-tile__badge--new {
+  background: #f59e0b;
+}
+
+/* The profile's Home page choice. */
+.home-view-picker__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dashboard--compact .in-progress--chips {
+  padding: 4px 10px;
+  gap: 6px;
+}
+.dashboard--compact .going-chip {
+  min-height: 34px;
+  padding: 2px 12px 2px 6px;
+  font-size: 0.85rem;
+}
+@media (max-width: 700px) {
+  .dashboard--compact .hero__meta .rank-badge,
+  .dashboard--compact .hero-level__link {
+    display: none;
+  }
+  .dashboard--compact .hero__avatar {
+    align-self: flex-start;
+  }
+}

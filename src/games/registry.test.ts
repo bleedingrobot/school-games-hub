@@ -27,9 +27,8 @@ describe('game registry', () => {
       .filter((n) => !/noteQuestion|QuestionModal|PracticalAsk|questionOpened/.test(source(join(__dirname, n))));
     expect(silent).toEqual([]);
 
-    // The games that are on (Kingdom Keeper is off, kept for teachers), dashboard groups (Foundational games in learning order),
-    // and the games with a teacher switch and teacher parts.
-    expect(GAMES.map((g) => g.id)).toEqual(['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash', 'monsters', 'dragon-maths', 'clan-quest', 'marble', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon']);
+    // The games that are on (Kingdom Keeper is off, kept for teachers).
+    expect(GAMES.map((g) => g.id)).toEqual(['chess', 'checkers', 'space', '101', 'gem-keep', 'power-clash', 'monsters', 'dragon-maths', 'clan-quest', 'marble', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'cinderwatch']);
     // Power Clash shows while its switch is on; games are found by id.
     expect(POWER_CLASH_ON).toBe(true);
     expect(findGame('power-clash')?.name).toBeDefined();
@@ -45,20 +44,21 @@ describe('game registry', () => {
     expect(findGame('dragon-maths')?.ranked).toBe(false);
     expect(findGame('clan-quest')?.ranked).toBe(false);
     expect(findGame('bond-match')?.ranked).toBe(false);
+    // Dashboard groups, with the Foundational games in learning order.
     const inGroup = (group: string) => ALL_GAMES.filter((g) => g.group === group).map((g) => g.id);
     expect(inGroup('no-maths')).toEqual(['chess', 'checkers', '101', 'power-clash']);
     expect(inGroup('foundational')).toEqual(['robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen']);
-    expect(inGroup('easy-maths')).toEqual(['space', 'gem-keep', 'marble', 'bond-match', 'mine', 'archery', 'diamond', 'isles', 'decree', 'toonflap', 'goblinstorm', 'bonkers', 'neonjump', 'falcon', 'deepglow', 'cinderwatch']);
+    expect(inGroup('easy-maths')).toEqual(['space', 'gem-keep', 'marble', 'bond-match', 'mine', 'archery', 'diamond', 'isles', 'decree', 'toonflap', 'goblinstorm', 'bonkers', 'neonjump', 'falcon', 'cinderwatch', 'deepglow']);
     expect(inGroup('complex-maths')).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'trader', 'circuit', 'showdown', 'classlive', 'starweb', 'potion', 'iron', 'kingdom']);
     // Activities have no group: they are listed on the Activities page, not the home page.
     expect(ALL_GAMES.filter((g) => !g.group).map((g) => g.id)).toEqual(['glyph', 'orderup']);
     expect(ALL_GAMES.filter((g) => g.activity).map((g) => g.id)).toEqual(['glyph', 'orderup']);
     // The games with a teacher switch and teacher parts say so themselves.
-    expect(ALL_GAMES.filter((g) => g.teacherSwitch).map((g) => g.id)).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'kingdom', 'deepglow', 'cinderwatch']);
+    expect(ALL_GAMES.filter((g) => g.teacherSwitch).map((g) => g.id)).toEqual(['monsters', 'dragon-maths', 'clan-quest', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'cinderwatch', 'kingdom', 'deepglow']);
     // Bot levels are Very Easy, Easy and Medium, and unknown levels are rejected.
     expect(BOT_LEVELS.map((l) => l.label)).toEqual(['Very Easy', 'Easy', 'Medium']);
     expect([isBotLevel('easy'), isBotLevel('impossible'), isBotLevel(null)]).toEqual([true, false, false]);
     // The teacher contract (docs/TEACHER-VIEW-PLAN.md, stage 3).
-    expect(ALL_GAMES.filter((g) => g.teacher).map((g) => g.id)).toEqual(['space', 'gem-keep', 'monsters', 'dragon-maths', 'clan-quest', 'marble', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'kingdom', 'deepglow', 'cinderwatch']);
+    expect(ALL_GAMES.filter((g) => g.teacher).map((g) => g.id)).toEqual(['space', 'gem-keep', 'monsters', 'dragon-maths', 'clan-quest', 'marble', 'bond-match', 'mine', 'archery', 'trader', 'diamond', 'isles', 'decree', 'robin', 'pipi', 'beanstalk', 'korora', 'tui', 'weka', 'parrot', 'hop', 'lizard', 'pigeon', 'swamphen', 'toonflap', 'glyph', 'orderup', 'goblinstorm', 'circuit', 'showdown', 'classlive', 'starweb', 'bonkers', 'potion', 'neonjump', 'iron', 'falcon', 'cinderwatch', 'kingdom', 'deepglow']);
   });
 });
