@@ -30,8 +30,11 @@ function toQuestion(course: Course, loadout: Loadout, until: (s: RunState) => bo
   return s;
 }
 
-describe('Deepglow rules', () => {
-  it('rules: all 12 floors build (doors on the only way, chests and critters on the floor) and the bot clears each one (Gentle with every hero and the starting camp, normal with a mid camp, answers right and wrong; floors 1 to 3 with the starting camp); replays match; questions pause the run (chests loot, doors open after 3 wrong, boss weak spots hit), maths off asks nothing, the first run keeps 30 health, floor 1 is quiet, inputs are checked and tampering shows; loot rolls are fixed by seed and better deeper down; the Smith, bag and hero rules; one new floor a day, replay gems a quarter and capped, a full bag salvages', () => {
+/** The rules checks: all 12 floors build (doors on the only way, chests and critters on the floor) and the bot clears each one
+ * (Gentle with every hero and the starting camp, normal with a mid camp, answers right and wrong; floors 1 to 3 with the starting
+ * camp); replays match; questions pause the run; maths off; first run; inputs; loot; Smith, bag and hero; one new floor a day. */
+function rulesChecks(): void {
+  {
     {
       expect(FLOORS.map((f) => [f.n, f.cave, f.rooms, f.chests, f.boss ?? null])).toEqual([
         [1, 1, 5, 3, null], [2, 1, 6, 3, null], [3, 1, 7, 3, null], [4, 1, 7, 4, 'king'], [5, 2, 7, 3, null], [6, 2, 8, 3, null], [7, 2, 8, 4, null],
@@ -246,10 +249,10 @@ describe('Deepglow rules', () => {
       expect(betterItem({ ...afterOne, bag: [sword], camp: { ...afterOne.camp, equipped: { ...afterOne.camp.equipped, [sword.slot]: sword.id } } })).toBeNull();
       expect(nextStep({ ...afterOne, gems: 0 }, D1)).toBe('A new floor opens tomorrow. Gold on First Light needs half your health left (not in Gentle mode).');
     }
-  }, 60_000);
-});
+  }
+}
 
-describe('Deepglow server', () => {
+describe('Deepglow', () => {
   const setup = (settings?: MemoryOptions['settings']) => {
     const clock = { now: Date.UTC(2026, 11, 1, 0, 0, 0) };
     const log: NonNullable<MemoryOptions['log']> = { answers: [], points: [] };
@@ -258,7 +261,8 @@ describe('Deepglow server', () => {
     return { clock, log, services, call };
   };
 
-  it('server: load, start, answer, finish (tampered inputs get no clear), the Smith (ask and answer), equip, salvage, hero, guide, one floor a day, and every ladder skill makes questions it can mark', async () => {
+  it('rules (all 12 floors, bot clears, replays, questions, loot, camp, days) and server: load, start, answer, finish (tampered inputs get no clear), the Smith (ask and answer), equip, salvage, hero, guide, one floor a day, and every ladder skill makes questions it can mark', async () => {
+    rulesChecks();
     const { clock, log, services, call } = setup();
     expect((await call('amy', { type: 'load' })).body).toMatchObject({ enabled: true, maths: true, opensTomorrow: false, nextStep: 'Go down to floor 1: First Light', goesLeft: 10, gemsLeftToday: GEMS_A_DAY });
     expect((await call('amy', { type: 'start', floor: '2' })).body.code).toBe('locked');
@@ -353,5 +357,5 @@ describe('Deepglow server', () => {
       for (const q of qs) expect(markQuestion(q), skill.id).not.toBeNull();
       expect(markQuestion(makeAskQuestion(context, seededRandom(`ask-${skill.id}`))), skill.id).not.toBeNull();
     }
-  }, 30_000);
+  }, 90_000);
 });
