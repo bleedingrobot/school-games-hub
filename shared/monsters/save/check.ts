@@ -34,7 +34,7 @@ import { formAt, speciesOf } from '../monsterBook';
 import { canGoCosmic, expForLevel, makeMonster, maxHpOf, TUNING, type Monster } from '../rules';
 import { TYPES, type TypeId } from '../types';
 import { BADGE_ORDER } from '../world/areas';
-import { ALL_BADGES, isPlanetArea, LANDED_FLAG, planetAreaOpen } from '../world/planet';
+import { ALL_BADGES, hasSpaceSuit, isPlanetArea, LANDED_FLAG, planetAreaOpen, SPACE_SUIT_LOOK } from '../world/planet';
 import { ENCOUNTERS, wildLevels, wildSpecies } from '../world/encounters';
 import { isBlocked } from '../world/walking';
 import { addToBag, ITEM_ORDER, LOOT } from '../world/rewards';
@@ -238,7 +238,7 @@ function worldShape(w: unknown): string | null {
   if (!world.seen.every(speciesKnown) || !world.owned.every(speciesKnown)) return 'book';
   if (!world.chests.every((c) => CHEST_IDS.has(c)) || new Set(world.chests).size !== world.chests.length) return 'chests';
   if (!world.paid.every((p) => PAYING_TRAINERS.has(p)) || new Set(world.paid).size !== world.paid.length) return 'paid';
-  if (world.look !== undefined && !LOOKS.includes(world.look)) return 'look';
+  if (world.look !== undefined && !LOOKS.includes(world.look) && !(world.look === SPACE_SUIT_LOOK && hasSpaceSuit(world.badges))) return 'look';
   const quest = questShape(world.quest, MAPS);
   if (quest) return quest;
   if (!levelsOk(world)) return 'team';

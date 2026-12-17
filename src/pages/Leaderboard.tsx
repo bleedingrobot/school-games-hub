@@ -9,7 +9,7 @@ import { HeroTitleLine } from '../quests/HeroTitles';
 import { FavouriteTrophies, useTrophyShelves } from '../trophies/FavouriteTrophies';
 import { HallOfFame } from '../trophies/HallOfFame';
 import { fetchStarsBoard, type StarsRow } from '../data/gemKeep';
-import { fetchMonstersBoard, type MonstersRow } from '../data/monsters';
+import { fetchAlienBoard, fetchMonstersBoard, type AlienBoardRow, type MonstersRow } from '../data/monsters';
 import { fetchGoblinStormBoard, type GoblinStormRow } from '../data/goblinstorm';
 import { fetchPotionBoard, fetchPotionStonesBoard, type PotionBoardRow, type PotionStonesRow } from '../data/potionBoard';
 import { fetchNeonJumpBoard, type NeonJumpBoardRow } from '../data/neonjumpBoard';
@@ -198,7 +198,7 @@ function GameBoards({ scope, scopeRow }: { scope: BoardScope; scopeRow: ReactNod
       {game === 'gem-keep' ? (
         <StarsBoard />
       ) : game === 'monsters' ? (
-        <MonstersBoard />
+        <MonstersBoard scope={scope} scopeRow={scopeRow} />
       ) : game === 'goblinstorm' ? (
         <GoblinStormBoard scope={scope} />
       ) : game === 'potion' ? (
@@ -902,8 +902,99 @@ function StarsBoard() {
   );
 }
 
+/**
+ * Maths Monsters: the monster book board, and the alien world's two (AW.10): most aliens in the book and first to land on
+ * Planet Numora, with the usual who-filter. Never how good anyone's maths is.
+ */
+function MonstersBoard({ scope, scopeRow }: { scope: BoardScope; scopeRow: ReactNode }) {
+  const [which, setWhich] = useState<'book' | 'aliens' | 'landed'>('book');
+  return (
+    <>
+      <fieldset className="choice-group">
+        <legend>Board</legend>
+        <div className="choice-group__chips">
+          {([['book', 'Monster book'], ['aliens', 'Most aliens'], ['landed', 'First to land']] as const).map(([id, label]) => (
+            <label key={id} className="chip">
+              <input type="radio" name="monsters-board" checked={which === id} onChange={() => setWhich(id)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {which === 'book' ? <MonsterBookBoard /> : <>{scopeRow}<AlienBoard scope={scope} which={which} /></>}
+    </>
+  );
+}
+
+/** "Most aliens" and "First to land" (migration 20261217124659_monsters_alien_rewards.sql). */
+function AlienBoard({ scope, which }: { scope: BoardScope; which: 'aliens' | 'landed' }) {
+  const [rows, setRows] = useState<AlienBoardRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let current = true;
+    setRows(null);
+    setFailed(false);
+    fetchAlienBoard(scope, which)
+      .then((r) => current && setRows(r))
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [scope, which]);
+  const top = rows?.slice(0, 10) ?? [];
+  const meBelow = rows?.slice(10).find((r) => r.is_me);
+  const shelves = useTrophyShelves([...top, meBelow].map((r) => r?.name));
+  const line = (row: AlienBoardRow) => (
+    <li key={row.name} className={row.is_me ? 'is-me' : undefined} value={row.place}>
+      <span className="board-list__place" aria-label={`Place ${row.place}`}>
+        {row.place <= 3 ? MEDALS[row.place - 1] : row.place}
+      </span>
+      <AvatarImage avatar={row.avatar} size={40} />
+      <span className="board-list__name">
+        {row.name}
+        {row.is_me && <span className="board-list__you"> (you)</span>}
+        <HeroTitleLine avatar={row.avatar} />
+        <FavouriteTrophies shelf={shelves[row.name]} />
+      </span>
+      <span className="board-list__points">
+        {which === 'aliens' ? (
+          <>👽 {row.aliens} {row.aliens === 1 ? 'alien' : 'aliens'}</>
+        ) : (
+          <>🚀 {row.landed_at ? new Date(row.landed_at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', timeZone: 'Pacific/Auckland' }) : ''}</>
+        )}
+      </span>
+    </li>
+  );
+  return (
+    <>
+      <p className="leaderboard__about">
+        {which === 'aliens' ? 'Most alien monsters in the monster book, caught or hatched on Planet Numora.' : 'The first trainers to finish the Earth world and land on Planet Numora.'}
+      </p>
+      {failed ? (
+        <p className="panel__empty">We couldn’t load the leaderboard just now. Please try again soon.</p>
+      ) : !rows ? (
+        <p className="panel__empty">Loading…</p>
+      ) : top.length === 0 ? (
+        <p className="panel__empty">{emptyText(scope, which === 'aliens' ? 'caught an alien' : 'landed on Planet Numora')}</p>
+      ) : (
+        <ol className="board-list" aria-label={which === 'aliens' ? 'Most aliens leaderboard' : 'First to land leaderboard'}>
+          {top.map(line)}
+          {meBelow && (
+            <>
+              <li className="board-list__gap" aria-hidden="true">
+                ⋯
+              </li>
+              {line(meBelow)}
+            </>
+          )}
+        </ol>
+      )}
+    </>
+  );
+}
+
 /** Maths Monsters: most monsters in the monster book (owned, not just seen). Never how good anyone's maths is. */
-function MonstersBoard() {
+function MonsterBookBoard() {
   const [rows, setRows] = useState<MonstersRow[] | null>(null);
   const [failed, setFailed] = useState(false);
 

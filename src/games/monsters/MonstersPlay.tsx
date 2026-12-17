@@ -17,7 +17,7 @@ import type { WorldState } from '../../../shared/monsters/world/types';
 import { newWorld } from '../../../shared/monsters/world/world';
 import { useAuth } from '../../auth/AuthContext';
 import {
-  enqueueSave, flushQueue, loadMonsters, readTail, savingStopped, writeBattleCount, writeTail, type FlushResult, type MonstersData, type Tail,
+  enqueueSave, fetchMonstersAlien, flushQueue, loadMonsters, readTail, savingStopped, writeBattleCount, writeTail, type FlushResult, type MonstersData, type Tail,
 } from '../../data/monsters';
 import { useGameKeys } from '../../kit';
 import { HubButtons } from './HubButtons';
@@ -201,6 +201,15 @@ export function MonstersPlay() {
     },
     [topicFacts],
   );
+  // The teacher's "Alien world" switch (AW.10): on unless turned off; a failed read leaves it on.
+  const [alienOn, setAlienOn] = useState(true);
+  useEffect(() => {
+    let current = true;
+    fetchMonstersAlien().then((on) => current && setAlienOn(on)).catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, []);
   // One ladder pack for the visit, so the records carry from battle to battle.
   const ladderMaths = useMemo<LadderMaths | undefined>(
     () => (ladder ? { pack: makeFocusPack(ladder.facts, currentFocus(ladder.focus), ladder.settings), ...ladder.settings } : undefined),
@@ -252,6 +261,7 @@ export function MonstersPlay() {
         onState={onState}
         onBattle={onBattle}
         resting={resting}
+        alienOff={!alienOn}
         // The nurse healed the team: that is a place to save (after this step has finished updating).
         onMoment={() => window.setTimeout(() => saveNow(), 0)}
         onBattling={(on) => {
