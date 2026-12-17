@@ -1,6 +1,6 @@
 # Boost Ball: plan
 
-**Status: being built (17 Dec 2026 NZ), thread "Build a game from Kickoff". Not live yet.**
+**Status: built 18 Dec 2026 NZ (thread "Build a game from Kickoff"); go-live PR open, off for pupils until the switch-on PR. Painted: home card, 2 trophies (3 metals), 2 class quest banners. Bella clips recorded. Garage car pictures are drawn from the real 3D models (public/boostball/garage).**
 
 James asked for a game from patch.gg's **KICKOFF** by blendi (https://patch.gg/games/blendi/kickoff) on 17 Dec 2026 and
 picked the name **Boost Ball** on a card. Game id `boostball`, CSS prefix `.bb-`, card group `'easy-maths'`, Years 3 to 6.
