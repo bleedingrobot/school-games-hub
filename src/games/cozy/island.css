@@ -617,24 +617,18 @@
 .ci-root #ci-toast .ci-pic { width: 64px; height: 64px; }
 .ci-root .ci-fish-row:has(.ci-pic) { grid-template-columns: 44px 1fr auto; }
 
-/* Floating tags above planted garden beds (activities.ts BedSet.showTags): seed, time left, thirsty, ready. */
-.ci-root .ci-bed-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* Floating labels over planted garden beds (island/activities.ts BedSet.updateLabels). */
 .ci-root .ci-bed-tag {
-      position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      max-width: 220px; padding: 4px 10px 6px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap;
-      background: var(--panel-strong); border: 1px solid var(--panel-border); box-shadow: 0 4px 14px rgba(40, 20, 10, 0.22);
-      text-shadow: var(--panel-text-shadow);
-    }
-.ci-root .ci-bed-tag::after {
-      content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; transform: translateX(-50%) rotate(45deg);
-      background: var(--panel-strong); border-right: 1px solid var(--panel-border); border-bottom: 1px solid var(--panel-border);
-    }
-.ci-root .ci-bed-tag-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(60, 40, 20, 0.35); flex: none; }
-.ci-root .ci-bed-tag-bar { flex-basis: 100%; height: 4px; border-radius: 2px; background: rgba(60, 40, 20, 0.18); overflow: hidden; }
-.ci-root .ci-bed-tag-fill { display: block; height: 100%; background: #7DB65A; border-radius: 2px; }
-.ci-root .ci-bed-tag[data-stage="thirsty"] { animation: ci-bed-bob 1.6s ease-in-out infinite; }
-.ci-root .ci-bed-tag[data-stage="thirsty"] .ci-bed-tag-fill { background: #5BA8E0; }
-.ci-root .ci-bed-tag[data-stage="bloomed"] { animation: ci-bed-bob 1.2s ease-in-out infinite; }
-.ci-root .ci-bed-tag[data-stage="bloomed"] .ci-bed-tag-fill { background: #F2B53A; }
-@keyframes ci-bed-bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -5px; } }
-@media (prefers-reduced-motion: reduce) { .ci-root .ci-bed-tag { animation: none !important; } }
+  position: absolute; left: 0; top: 0; z-index: 3; display: none; align-items: center; gap: 6px;
+  max-width: 190px; padding: 4px 10px 4px 4px; border-radius: 999px; pointer-events: none;
+  background: rgba(255, 250, 238, 0.94); color: #3b2a1e; font-size: 13px; font-weight: 700; line-height: 1.2;
+  box-shadow: 0 3px 10px rgba(40, 30, 20, 0.25); white-space: nowrap; will-change: transform;
+}
+.ci-root .ci-bed-tag.ci-on { display: flex; }
+.ci-root .ci-bed-tag .ci-pic { width: 28px; height: 28px; }
+.ci-root .ci-bed-tag--thirsty { background: #dff0ff; color: #1d4f7a; }
+.ci-root .ci-bed-tag--bloomed { background: #fff1b8; color: #6a4a00; animation: ci-bed-bob 1.4s ease-in-out infinite; }
+.ci-root .ci-bed-bar { position: absolute; left: 38px; right: 12px; bottom: 3px; height: 4px; border-radius: 3px; background: rgba(59, 42, 30, 0.15); overflow: hidden; }
+.ci-root .ci-bed-bar > span { display: block; height: 100%; background: #6aa84f; border-radius: 3px; }
+@keyframes ci-bed-bob { 50% { margin-top: -4px; } }
+@media (prefers-reduced-motion: reduce) { .ci-root .ci-bed-tag--bloomed { animation: none; } }

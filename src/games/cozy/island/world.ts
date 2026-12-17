@@ -440,6 +440,22 @@ export function installWorld(Cozy, THREE) {
       });
       this.root.add(this.drop);
 
+      // A planted bed looks planted (James, 18 Dec 2026 NZ): a dark raked mound and a little seed marker in the
+      // plant's colour, from the moment the seed goes in.
+      this.planted = new THREE.Group();
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), material('#4A2F20'));
+      mound.scale.set(0.34, 0.07, 0.26);
+      mound.receiveShadow = true;
+      this.planted.add(mound);
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 5), material(PALETTE.cork));
+      stick.position.set(0.24, 0.21, 0.12);
+      this.markerMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 });
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.015), this.markerMaterial);
+      flag.position.set(0.24, 0.38, 0.12);
+      stick.castShadow = flag.castShadow = true;
+      this.planted.add(stick, flag);
+      this.root.add(this.planted);
+
       // invisible, generous click box
       this.hit = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.6),
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
@@ -452,8 +468,10 @@ export function installWorld(Cozy, THREE) {
       this.hasPlant = hasPlant;
       this.bloomSize = bloomSize || 0;
       this.parts.visible = hasPlant;
+      this.planted.visible = hasPlant;
       if (hasPlant && bloomColor) {
         this.bloomMaterial.color.set(bloomColor);
+        this.markerMaterial.color.set(bloomColor);
       }
     }
 
@@ -469,10 +487,10 @@ export function installWorld(Cozy, THREE) {
       this.droop += ((thirsty && growth > 0.01 ? 0.3 : 0) - this.droop) * 0.05;
       this.parts.rotation.z = this.droop + Math.sin(time * 1.3 + this.swayPhase) * 0.05 * eased;
 
-      const height = 0.03 + (0.45 - 0.03) * eased;
+      const height = 0.09 + (0.45 - 0.09) * eased;  // a sprout you can see straight away
       this.stem.scale.set(0.015, height / 2, 0.015);
       this.stem.position.y = height / 2;
-      const leaf = 0.02 + 0.14 * eased;
+      const leaf = 0.05 + 0.11 * eased;
       this.leafLeft.scale.set(leaf, leaf * 0.35, leaf * 0.6);
       this.leafRight.scale.set(leaf, leaf * 0.35, leaf * 0.6);
       this.leafLeft.position.set(-leaf * 0.45, height * 0.45, 0);

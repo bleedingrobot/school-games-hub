@@ -39,6 +39,35 @@ export function installActivities(Cozy, THREE) {
     return minutes < 60 ? `${Math.max(1, Math.round(minutes))} min` : `${(minutes / 60).toFixed(1).replace('.0', '')} h`;
   }
 
+  /** A little label that floats over a spot in the 3D island (planting, chopping …). `place(null)` hides it. */
+  function floatTag(game, extraClass) {
+    const tag = document.createElement('div');
+    tag.className = `ci-bed-tag ${extraClass || ''}`;
+    tag.setAttribute('aria-hidden', 'true');
+    ui.root.appendChild(tag);
+    const v = new THREE.Vector3();
+    let shown = '';
+    return {
+      place(position, text, lift = 0.8) {
+        let show = !!position && !Cozy.paused && !Cozy.asking;
+        if (show) {
+          v.copy(position);
+          v.y += lift;
+          v.project(game.world.camera);
+          show = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+        }
+        tag.classList.toggle('ci-on', show);
+        if (!show) return;
+        const canvas = game.world.renderer.domElement;
+        tag.style.transform = `translate(${((v.x + 1) / 2) * canvas.clientWidth}px, ${((1 - v.y) / 2) * canvas.clientHeight}px) translate(-50%, -100%)`;
+        if (text !== shown) {
+          shown = text;
+          tag.textContent = text;
+        }
+      },
+    };
+  }
+
   /** Real-time plant growth (keeps growing while the tab is closed). Water at planting + once around halfway. */
   class PlotModel {
     constructor(storageKey) {
@@ -130,6 +159,65 @@ export function installActivities(Cozy, THREE) {
       this.dripTimer = 0;
       this.hovered = null;
       this.clock = () => Date.now();
+      this.labelsOn = false;
+      // A little floating label over each planted bed (James, 18 Dec 2026 NZ): what's growing and how long it has left.
+      for (const bed of this.beds) {
+        const tag = document.createElement('div');
+        tag.className = 'ci-bed-tag';
+        tag.setAttribute('aria-hidden', 'true');
+        ui.root.appendChild(tag);
+        bed.tag = tag;
+        bed.tagText = '';
+        bed.tagSeed = null;
+      }
+    }
+
+    /** Shows the floating labels while `on` (the garden is open, or the camera is near the beds). */
+    updateLabels(on) {
+      const camera = this.game.world.camera;
+      const canvas = this.game.world.renderer.domElement;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const now = this.clock();
+      const v = new THREE.Vector3();
+      for (const bed of this.beds) {
+        const seed = bed.model.seed;
+        let show = on && !!seed && !Cozy.paused && !Cozy.asking;
+        if (show) {
+          v.copy(bed.visual.root.position);
+          v.y += 0.95;
+          v.project(camera);
+          show = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+        }
+        bed.tag.classList.toggle('ci-on', show);
+        if (!show) {
+          continue;
+        }
+        bed.tag.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -100%)`;
+        const stage = bed.model.stage(now);
+        const text = stage === 'bloomed' ? `${seed.name} is ready!`
+          : stage === 'thirsty' ? (bed.model.growth(now) < 0.01 ? `${seed.name} · needs water` : `${seed.name} · thirsty, water me`)
+            : `${seed.name} · ${formatMinutes(bed.model.minutesLeft(now))} left`;
+        if (text !== bed.tagText || bed.tagSeed !== seed.id) {
+          bed.tagText = text;
+          bed.tagSeed = seed.id;
+          bed.tag.className = `ci-bed-tag ci-on ci-bed-tag--${stage}`;
+          bed.tag.textContent = '';
+          const pic = pictureEl('plants', seed.name);
+          if (pic) bed.tag.appendChild(pic);
+          const words = document.createElement('span');
+          words.textContent = text;
+          bed.tag.appendChild(words);
+          if (stage === 'growing') {
+            const bar = document.createElement('span');
+            bar.className = 'ci-bed-bar';
+            bar.appendChild(document.createElement('span'));
+            bed.tag.appendChild(bar);
+          }
+        }
+        const fill = bed.tag.querySelector('.ci-bed-bar > span');
+        if (fill) fill.style.width = `${Math.round(bed.model.growth(now) * 100)}%`;
+      }
     }
 
     currentSeed() {
@@ -250,68 +338,6 @@ export function installActivities(Cozy, THREE) {
     stopSounds() {
       sound.stopLoop('pour');
       this.wateringProgress = 0;
-    }
-
-    /** Little floating tags above every planted bed: what's growing, how long is left, thirsty or ready. */
-    showTags(visible) {
-      if (!this.tagLayer) {
-        const anchor = ui.el('tooltip');
-        if (!anchor || !anchor.parentElement) {
-          return;
-        }
-        this.tagLayer = document.createElement('div');
-        this.tagLayer.className = 'ci-bed-tags';
-        anchor.parentElement.insertBefore(this.tagLayer, anchor);
-        this.tagPoint = new THREE.Vector3();
-      }
-      this.tagLayer.style.display = visible ? '' : 'none';
-      if (!visible) {
-        return;
-      }
-      const now = this.clock();
-      const camera = this.game.world.camera;
-      const canvas = this.game.world.renderer.domElement;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      for (const bed of this.beds) {
-        if (!bed.tag) {
-          bed.tag = document.createElement('div');
-          bed.tag.className = 'ci-bed-tag';
-          bed.tag.innerHTML = '<span class="ci-bed-tag-dot"></span><span class="ci-bed-tag-text"></span>'
-            + '<span class="ci-bed-tag-bar"><span class="ci-bed-tag-fill"></span></span>';
-          this.tagLayer.appendChild(bed.tag);
-        }
-        const seed = bed.model.seed;
-        const point = this.tagPoint.copy(bed.visual.root.position);
-        point.y += 0.55 + bed.model.growth(now) * 0.35;
-        point.project(camera);
-        if (!seed || point.z > 1) {
-          bed.tag.style.display = 'none';
-          continue;
-        }
-        const stage = bed.model.stage(now);
-        const growth = bed.model.growth(now);
-        let text;
-        if (stage === 'bloomed') {
-          text = `${seed.name} is ready to pick!`;
-        } else if (stage === 'thirsty') {
-          text = growth < 0.01 ? `${seed.name} seed: needs water` : `${seed.name} is thirsty`;
-        } else {
-          text = `${seed.name} · ${formatMinutes(bed.model.minutesLeft(now))} left`;
-        }
-        if (bed.tagText !== text) {
-          bed.tagText = text;
-          bed.tag.querySelector('.ci-bed-tag-text').textContent = text;
-          bed.tag.querySelector('.ci-bed-tag-dot').style.background = seed.color;
-        }
-        if (bed.tagStage !== stage) {
-          bed.tagStage = stage;
-          bed.tag.dataset.stage = stage;
-        }
-        bed.tag.querySelector('.ci-bed-tag-fill').style.width = `${Math.round(growth * 100)}%`;
-        bed.tag.style.display = '';
-        bed.tag.style.transform = `translate(${((point.x + 1) / 2) * width}px, ${((1 - point.y) / 2) * height}px) translate(-50%, -100%)`;
-      }
     }
   }
 
@@ -835,8 +861,9 @@ export function installActivities(Cozy, THREE) {
       },
       update(dt, time, active) {
         beds.updateVisuals(time);
+        const cam = game.world.camera.position;
+        beds.updateLabels(active || cam.distanceTo(beds.beds[0].visual.root.position) < 16);
         rainWatering(dt);
-        beds.showTags(active);
         if (!active) {
           return;
         }
@@ -1431,6 +1458,7 @@ export function installActivities(Cozy, THREE) {
       zone: ui.el('cook-zone'), marker: ui.el('cook-marker'), progress: ui.el('cook-progress'),
       book: ui.el('cook-book'), list: ui.el('cook-list'),
     };
+    const cookTag = floatTag(game);
     const s = { step: 'choose', recipe: 0, chops: 0, heat: 0.3, progress: 0, inZone: 0, total: 0, steamTimer: 0, crackleTimer: 0, stars: 0 };
     let showBook = false;
     backfillPantry();
@@ -1516,7 +1544,10 @@ export function installActivities(Cozy, THREE) {
       sound.jingle();
       Cozy.world.FX.splash(places.pot.clone().add(new THREE.Vector3(0, 0.25, 0)), 14, '#FFE3A8');
       Cozy.events.emit('cooked', recipe);
-      ui.toast(`${recipe.name} is ready! ${'★'.repeat(s.stars)}`, 4, pictureEl('dishes', recipe.name));
+      const known = RECIPES.filter((r) => progress.get('dish_' + r.id) > 0).length;
+      ui.toast(recipe.id === 'cat_treat'
+        ? `${recipe.name} is ready! ${'★'.repeat(s.stars)} Mochi gobbles it up.`
+        : `${recipe.name} is ready! ${'★'.repeat(s.stars)} It's in your Cookbook (${known} of ${RECIPES.length}). Try a new recipe next!`, 6, pictureEl('dishes', recipe.name));
       s.step = 'done';
     }
 
@@ -1545,6 +1576,7 @@ export function installActivities(Cozy, THREE) {
 
       update(dt, time, active) {
         if (!active) {
+          cookTag.place(null);
           return;
         }
         const input = game.input;
@@ -1661,10 +1693,20 @@ export function installActivities(Cozy, THREE) {
           ui.bar(els.progress, s.progress);
         } else {
           title = `${recipe.name} · ${s.stars} of 3`;
-          sub = `${recipe.note} · ${progress.get('dishes')} dishes cooked · click to cook again`;
+          sub = `Saved in your Cookbook · ${progress.get('dishes')} dishes cooked · Next for a new recipe, or click to cook again`;
         }
         ui.setText(els.title, title);
         ui.setText(els.sub, sub);
+        // a floating hint over what to click (James, 18 Dec 2026 NZ: "a hovering notification saying click to chop")
+        if (s.step === 'prep') {
+          cookTag.place(places.crate, `🔪 Click to chop! (${4 - s.chops} left)`, 0.6);
+        } else if (s.step === 'cook') {
+          cookTag.place(places.pot, s.heat < recipe.heat[0] ? '🔥 Hold to fan the fire' : s.heat > 0.88 ? 'Let go! Too hot' : 'Just right!', 0.9);
+        } else if (s.step === 'choose' && !resolveRecipe(recipe).missing.length) {
+          cookTag.place(places.pot, `🍳 Click to cook ${recipe.name}`, 0.9);
+        } else {
+          cookTag.place(null);
+        }
         if (showBook && Math.random() < dt * 2) {
           renderBook();
         }
