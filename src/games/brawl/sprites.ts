@@ -526,13 +526,55 @@ export function drawRobot(ctx: CanvasRenderingContext2D, d: RobotDraw): void {
       ctx.fillStyle = g;
       ctx.fillRect(-120, -200, 240, 210);
     }
+    // Arms and legs: ribbed hoses in the robot's own colours, with a ball joint at the shoulder.
+    const hoseCol = hero ? shade(look.colour, -0.15) : shade(look.trim, 0.15);
+    const hoseEdge = shade(look.trim, -0.45);
+    const hose = (a: Pt, b: Pt, w: number, joint = true) => {
+      limb(ctx, a, b, w, hoseCol, hoseEdge);
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = w * 0.22;
+      ctx.beginPath();
+      ctx.moveTo(a[0] + nx * w * 0.2, a[1] + ny * w * 0.2);
+      ctx.lineTo(b[0] + nx * w * 0.2, b[1] + ny * w * 0.2);
+      ctx.stroke();
+      ctx.strokeStyle = shade(look.trim, -0.3);
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'butt';
+      for (let t = 0.25; t < 0.9; t += 0.2) {
+        const cx = a[0] + dx * t;
+        const cy = a[1] + dy * t;
+        ctx.beginPath();
+        ctx.moveTo(cx - nx * w * 0.5, cy - ny * w * 0.5);
+        ctx.lineTo(cx + nx * w * 0.5, cy + ny * w * 0.5);
+        ctx.stroke();
+      }
+      if (!joint) return;
+      ctx.fillStyle = shade(hoseCol, -0.2);
+      ctx.strokeStyle = hoseEdge;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(a[0], a[1], w * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    };
     const boot = (hip: Pt, at: Pt) => {
-      limb(ctx, hip, [at[0], at[1] - 8], 15, '#8f9aa8', '#3d4852');
+      hose(hip, [at[0], at[1] - 10], 17, false);
       part(ctx, bootPic, at[0] + 4, at[1] - 14, 40, 38, 0, k, dim);
     };
+    // The painted gloves stand upright with the cuff at the bottom: turn each so its cuff meets the arm and it points away
+    // from the shoulder, sized to the stand-in fist.
     const fist = (at: Pt, sh: Pt, r: number) => {
-      limb(ctx, sh, at, 11, '#8f9aa8', '#3d4852');
-      part(ctx, glovePic, at[0], at[1], r * 2.8, r * 2.8, Math.atan2(at[1] - sh[1], at[0] - sh[0]) * 0.6, k, dim);
+      const dx = at[0] - sh[0];
+      const dy = at[1] - sh[1];
+      const len = Math.hypot(dx, dy) || 1;
+      hose(sh, at, 12);
+      const reach = r * 0.55;
+      part(ctx, glovePic, at[0] + (dx / len) * reach, at[1] + (dy / len) * reach, r * 2.5, r * 2.5, Math.atan2(dx, -dy), k, dim);
     };
     boot(hipB, pose.bf);
     fist(pose.gb, sB, 14);
