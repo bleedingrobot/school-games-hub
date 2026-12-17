@@ -38,7 +38,7 @@ export const harvestHollow: GameDefinition = {
   Play: HollowPlay,
   ranked: false,
   noBots: true,
-  group: 'easy-maths',
+  group: 'complex-maths',
   inDevelopment: true,
   teacherSwitch: true,
   teacher: {
