@@ -338,10 +338,10 @@ begin
 end;
 $$;
 
--- Unlimited today: the newest list has 'falcon', 'deepglow', 'brawl' (20261218013440_deepglow.sql).
+-- Unlimited today: the newest list has 'deepglow', 'brawl' once (20261218042102_boostball.sql put boostball before them).
 select pg_temp.edit_function('public.teacher_set_unlimited_today(text, boolean, uuid)', array[array[
-  E'''falcon'', ''deepglow'', ''brawl''',
-  E'''falcon'', ''deepglow'', ''brawl'', ''tinytown'''
+  E'''deepglow'', ''brawl''',
+  E'''deepglow'', ''brawl'', ''tinytown'''
 ]]);
 
 -- The Progress tab's "Other games" column: pieces in the biggest town. The falcon block is still in the newest body (20261218035237_reel.sql adds after it too).
@@ -447,6 +447,7 @@ as $$
     'neonjump',
     'iron',
     'falcon',
+    'boostball',
     'brawl',
     'deepglow',
     'tinytown'

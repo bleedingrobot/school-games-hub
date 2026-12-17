@@ -95,6 +95,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('glyph-total', 'Temple Week', 'glyph', 'Glyph Gates', 'easy', 'total', 4, 'Finish 4 temple goes (any result)', 'go', 'goes', '🏛️'),
   k('orderup-daily', 'Daily Order', 'orderup', 'Order Up', 'easy', 'days', 1, 'Finish 1 set of orders (any result)', 'set', 'sets', '🛒'),
   k('orderup-total', 'Order Week', 'orderup', 'Order Up', 'easy', 'total', 4, 'Finish 4 sets of orders (any result)', 'set', 'sets', '📦'),
+  k('boostball-daily', 'Daily Kickoff', 'boostball', 'Boost Ball', 'easy', 'days', 2, 'Finish 2 matches (any result)', 'match', 'matches', '⚽'),
+  k('boostball-total', 'Boost Week', 'boostball', 'Boost Ball', 'easy', 'total', 8, 'Finish 8 matches (any result)', 'match', 'matches', '🚀'),
   k('cinderwatch-daily', 'Daily Watch', 'cinderwatch', 'Cinderwatch', 'easy', 'days', 1, 'Finish 1 battle (win or lose)', 'battle', 'battles', '🔥'),
   k('cinderwatch-total', 'Beacon Week', 'cinderwatch', 'Cinderwatch', 'easy', 'total', 6, 'Finish 6 battles (win or lose)', 'battle', 'battles', '🏰'),
   k('cozy-daily', 'Island Day', 'cozy', 'Cozy Island', 'easy', 'days', 1, 'Finish 1 island visit (any result)', 'visit', 'visits', '🏝️'),
