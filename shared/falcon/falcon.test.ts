@@ -159,17 +159,19 @@ describe('Falcon Flight server', () => {
     // Double Turns Day: the second wave of the day opens too; otherwise the day after the first clear.
     p = addFlight(p, flight('2'), D2).progress;
     expect([waveOpen(p, 3, D2), waveOpen(p, 3, D2, false, true), waveOpen(p, 3, '2026-12-03')]).toEqual([false, true, true]);
-    // Replays bank at most STARS_A_DAY a day; a first clear always pays in full; a limp home keeps its stars (also capped).
-    for (let i = 0; i < 4; i++) p = addFlight(p, flight('1', { stars: 200 }), D2).progress;
+    // Replays of a beaten wave keep a quarter and bank at most STARS_A_DAY a day; a first clear always pays in full; a limp
+    // home on a wave not yet beaten keeps its stars (also capped).
+    expect(addFlight(p, flight('1', { stars: 201 }), D2).unlocks).toMatchObject({ replay: true, starsEarned: 201, starsBanked: 51, capped: false });
+    for (let i = 0; i < 12; i++) p = addFlight(p, flight('1', { stars: 200 }), D2).progress;
     expect(p.starsBanked).toEqual({ day: D2, n: STARS_A_DAY });
     expect(addFlight(p, flight('1'), D2).unlocks).toMatchObject({ starsBanked: 0, capped: true });
     expect(addFlight(p, flight('3', { stars: 900 }), D2).unlocks).toMatchObject({ firstClear: true, starsBanked: 900, capped: false });
     const limped = addFlight(p, flight('5', { outcome: 'limped', medal: null, popped: 10, stars: 80 }), '2026-12-03');
     expect([limped.progress.stars - p.stars, limped.progress.waves['5'], limped.unlocks.limped, limped.progress.flights]).toEqual([80, undefined, true, p.flights + 1]);
     // The database's achievement counts read these fields.
-    expect(p.waves['1']).toMatchObject({ clears: 5, medal: 'silver', bestStars: 200 });
+    expect(p.waves['1']).toMatchObject({ clears: 13, medal: 'silver', bestStars: 200 });
     expect(p.waves['1'].best).toBeCloseTo(0.8);
-    expect([p.popped, p.crates, p.bombsUsed, p.flawless, p.starsTotal, p.guideDone, p.firstClearDay]).toEqual([240, 18, 2, 1, p.stars, true, { '1': D1, '2': D2 }]);
+    expect([p.popped, p.crates, p.bombsUsed, p.flawless, p.starsTotal, p.guideDone, p.firstClearDay]).toEqual([560, 42, 2, 1, p.stars, true, { '1': D1, '2': D2 }]);
     expect(Object.keys(p.gear)).toEqual(['guns', 'shield', 'wingmates', 'owned', 'fitted', 'bombs']);
     expect(addFlight({ ...p, gear: { ...p.gear, bombs: 2 } }, flight('1', { stockBombsUsed: 1 }), D2).progress.gear.bombs).toBe(1);
 

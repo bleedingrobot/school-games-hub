@@ -6,7 +6,6 @@
  */
 import {
   BOMB_CAP, CRATE_CONSOLATION, CRATE_SHIELD, GENTLE_DAMAGE, GENTLE_SHOT, GOLD_RATE, RUNS_A_DAY, SHIELD_BY_LEVEL, SILVER_RATE,
-  STARS_A_DAY,
 } from '../../../shared/falcon/config';
 import type { Medal } from '../../../shared/falcon/engine';
 import { GEAR } from '../../../shared/falcon/gear';
@@ -85,7 +84,7 @@ export function howToPlay(): Array<{ id: string; title: string; text: string }> 
     { id: 'medals', title: 'Medals', text: `Clear a wave for bronze. Pop ${pct(SILVER_RATE)} of the Swarm for silver. Pop ${pct(GOLD_RATE)} and keep at least half your shield for gold. Gold needs normal mode.` },
     { id: 'hangar', title: 'The Hangar', text: `Spend stars on twin guns, ${specials}, shield plating (${shield}), bombs and wingmates. Each buy asks one quick question first. You can sell gear for half its price.` },
     { id: 'gentle', title: 'Gentle mode', text: `Red shots fly at ${pct(GENTLE_SHOT)} speed and take ${pct(GENTLE_DAMAGE)} of the shield. Clearing a wave still opens the next one. Gold needs normal mode.` },
-    { id: 'waves', title: 'Twelve waves', text: `${SECTORS.join(', ')}: four waves each. One new wave opens each day and you can fly any open wave as often as you like. Replays can bank up to ${STARS_A_DAY} stars a day. You get ${RUNS_A_DAY} flights a day.` },
+    { id: 'waves', title: 'Twelve waves', text: `${SECTORS.join(', ')}: four waves each. One new wave opens each day and you can fly any open wave as often as you like. Replays of a beaten wave keep a quarter of their stars. You get ${RUNS_A_DAY} flights a day.` },
   ];
 }
 

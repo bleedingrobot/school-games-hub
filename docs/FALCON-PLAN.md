@@ -24,7 +24,7 @@ group `'easy-maths'`, Years 3 to 6, older-pupil route (copies Neon Jump and Toon
 - **Hangar shop (maths):** between waves spend stars on weapons, shield upgrades, bombs and wingmates. Each purchase asks one
   question first; right buys it, wrong shows the answer and you can try again with a new question. Selling (half price) and
   fitting gear need no question.
-- **12 waves in 3 sectors**, a boss at the end of each sector. **One new wave a day** (Toon Flap, Neon Jump); replays free.
+- **12 waves in 3 sectors**, a boss at the end of each sector. **One new wave a day** (Toon Flap, Neon Jump); replays free (a replay of a beaten wave keeps a quarter of its stars, James 17 Dec 2026).
 - **Medals per wave:** bronze for clearing it, silver for popping 60% of the Swarm, gold for 85% with at least half your shield.
 - **Server in charge:** the flight rules are pure and replayable in `shared/falcon/`; the server makes and marks every question
   and replays each flight's inputs before saving stars, medals or progress.

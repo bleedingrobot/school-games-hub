@@ -217,7 +217,7 @@ export function Hangar({ progress, backend, firstTime, shopTip, unlimited, onPro
                         type="button" className="ff-btn ff-btn--buy" disabled={busy !== null || !afford} onClick={() => void buy(item.id)}
                         aria-label={afford ? `Buy ${item.name} ${stepWord(item, next)} for ${price} stars` : `${item.name} ${stepWord(item, next)} costs ${price} stars: you need ${price - progress.stars} more`}
                       >
-                        {busy === item.id ? '…' : afford ? <>Buy {item.id === 'bomb' ? 'one' : `level ${next}`} · <span className="ff-ico ff-ico--star" aria-hidden="true" />{price}</> : <>Need {price - progress.stars} more <span className="ff-ico ff-ico--star" aria-hidden="true" /></>}
+                        {busy === item.id ? '…' : afford ? <>Buy {item.id === 'bomb' ? 'one' : `level ${next}`} · <span className="ff-ico ff-ico--star" aria-hidden="true" />{price}</> : <>Costs <span className="ff-ico ff-ico--star" aria-hidden="true" />{price} · need {price - progress.stars} more</>}
                       </button>
                     ) : (
                       <span className="ff-maxed">Best one!</span>

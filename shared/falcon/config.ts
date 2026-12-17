@@ -159,6 +159,8 @@ export const POINT_RUNS_A_DAY = 10;
 export const RUNS_A_DAY = 10;
 /** Stars banked a day from replays (first clears always pay in full). */
 export const STARS_A_DAY = 600;
+/** Replays of a wave already beaten keep this share of the stars they collect (James, 17 Dec 2026: stops farming easy waves). */
+export const REPLAY_SHARE = 0.25;
 
 /** The enemy kinds (plan section 1, contract "Enemies"). */
 export type EnemyKind = 'drone' | 'zig' | 'diver' | 'shooter' | 'tank' | 'boat' | 'turret' | 'mine' | 'carrier' | 'crate';
