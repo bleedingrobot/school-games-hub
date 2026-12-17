@@ -1012,5 +1012,16 @@
     "take_kept": 1,
     "lufs_target": -18,
     "note": "17 Dec 2026, JamesGaming. Star Trader alien invasion. One take (James's one-try rule); silencedetect -40 dB/0.08 s found no dropouts at all, only the last 0.09 s of the fade. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-gem-keep-deep",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "mysterious underground cave adventure, dripping echoes, marimba and glockenspiel, deep soft bass, twinkling crystal arpeggios, gentle steady drums, 100 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "seed": 42424,
+    "bpm": 100,
+    "seconds": 88.0,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "17 Dec 2026, JamesGaming. Gem Keep World 2 and the Endless Depths. One take (James's one-try rule); silencedetect -40 dB/0.08 s found no dropouts, only the 0.2 s lead-in and the 0.4 s tail. 128 kbps. bpm is the asked tempo, not measured."
   }
 ]
