@@ -1,0 +1,642 @@
+{
+  "game": "brawl",
+  "style": "s",
+  "styles": {
+    "s": "Bright cartoon video game art for children, chunky toy robots, glossy plastic and painted metal, soft painterly shading, glowing neon pink, purple and cyan lights, clean bold shapes, rich saturated colours, friendly and fun, digital painting, no text. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing particles and lens sparkles, mirror-bright metal, rich saturated colour, deep midnight-blue and violet background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no face, no text, no letters, no numbers. ",
+    "bg": "Bright cartoon video game background art for children, an empty place with nobody in it, glossy plastic and painted metal props, soft painterly shading, glowing neon pink, purple and cyan lights, clean bold shapes, rich saturated colours, friendly and fun, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, blood, gore, injured people, weapons pointed at people, people, existing game characters, copyrighted characters, Street Fighter, Mortal Kombat, full robot, whole body, two objects, many objects, human hand, person",
+  "art_dir": "src/games/brawl/art/paint",
+  "home_dir": "src/assets/home",
+  "_about": "Bolt Brawlers robot parts (James 18 Dec 2026: \"paint the robots\"): a head, body, glove and boot per robot, drawn on the fight skeleton in src/games/brawl/sprites.ts. The player robot is painted white and tinted to its paint colour in the game.",
+  "filename_prefix": "brawl/parts",
+  "inbox": "~/dragon-art-inbox/brawl-parts",
+  "picks": "docs/brawl-parts-art/picks.json",
+  "pictures": [
+    {
+      "name": "part-hero-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, plain white and pale silver, a round head with a wide dark visor screen with two glowing cyan eyes, a small bolt on each side, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/hero",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-hero-body",
+      "prompt": "A single toy robot torso spare part on its own, plain white and pale silver, a boxy chest with a round glowing yellow power light in the middle and a belt, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/hero",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-hero-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy white, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/hero",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-hero-boot",
+      "prompt": "A single chunky cartoon toy robot boot, white, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/hero",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-1-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, rusty brown with orange rust patches, slightly dented, a boxy head with a dark visor and sleepy round glowing eyes, a tiny bent antenna, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/1",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-1-body",
+      "prompt": "A single toy robot torso spare part on its own, rusty brown with orange rust patches, slightly dented, a boxy dented chest with rivets, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/1",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-1-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy brown, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/1",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-1-boot",
+      "prompt": "A single chunky cartoon toy robot boot, rusty brown, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/1",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-2-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, steady grey metal with riveted plates, a boxy head with a round dark visor and cheerful glowing eyes, a short antenna, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/2",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-2-body",
+      "prompt": "A single toy robot torso spare part on its own, steady grey metal with riveted plates, a boxy chest of riveted steel plates, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/2",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-2-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy steel blue, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/2",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-2-boot",
+      "prompt": "A single chunky cartoon toy robot boot, grey steel, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/2",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-3-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, bright green, a round ball head with a big grin visor, a springy antenna, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/3",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-3-body",
+      "prompt": "A single toy robot torso spare part on its own, bright green, a round ball-shaped body, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/3",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-3-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy lime green, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/3",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-3-boot",
+      "prompt": "A single chunky cartoon toy robot boot, green with a spring, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/3",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-4-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, red, like a friendly boiler tank steam engine, a wide round head with a small chimney on top and a kind gruff visor face, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/4",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-4-body",
+      "prompt": "A single toy robot torso spare part on its own, red, like a friendly boiler tank steam engine, a big wide red boiler tank chest with a round pressure gauge, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/4",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-4-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy dark red, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/4",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-4-boot",
+      "prompt": "A single chunky cartoon toy robot boot, heavy dark red, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/4",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-5-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, bright yellow electric, a tall head with a lightning-bolt antenna and a bright round visor, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/5",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-5-body",
+      "prompt": "A single toy robot torso spare part on its own, bright yellow electric, a tall slim chest with glowing sparks, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/5",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-5-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy yellow, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/5",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-5-boot",
+      "prompt": "A single chunky cartoon toy robot boot, yellow, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/5",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-6-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, turquoise with speed stripes, a small round head with a tiny round visor and a cheeky smile, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/6",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-6-body",
+      "prompt": "A single toy robot torso spare part on its own, turquoise with speed stripes, a small round body with speed stripes, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/6",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-6-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy teal, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/6",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-6-boot",
+      "prompt": "A single chunky cartoon toy robot boot, a big sporty turquoise sneaker, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/6",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-7-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, slate grey, a boxy head with a calm dark visor, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/7",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-7-body",
+      "prompt": "A single toy robot torso spare part on its own, slate grey, a boxy chest with a big horseshoe magnet with red and blue tips, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/7",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-7-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy dark grey, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/7",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-7-boot",
+      "prompt": "A single chunky cartoon toy robot boot, slate grey, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/7",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-8-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, royal purple with gold trim, a head with a spiky crown of gold lightning bolts and a glowing violet visor, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/8",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-8-body",
+      "prompt": "A single toy robot torso spare part on its own, royal purple with gold trim, a chest with spiky shoulder plates and gold trim, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/8",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-8-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy purple with gold trim, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/8",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-8-boot",
+      "prompt": "A single chunky cartoon toy robot boot, purple and gold, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/8",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-9-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, teal, three small round teal heads side by side on one neck, each with a visor, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/9",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-9-body",
+      "prompt": "A single toy robot torso spare part on its own, teal, a chest with spiky back plates, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/9",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-9-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy green, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/9",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-9-boot",
+      "prompt": "A single chunky cartoon toy robot boot, teal, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/9",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-10-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, orange, shaped like a chunky toaster, a toaster-shaped head with two glowing slots and a little bread slice popping up, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/10",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-10-body",
+      "prompt": "A single toy robot torso spare part on its own, orange, shaped like a chunky toaster, a chunky orange toaster-shaped body, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/10",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-10-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy orange, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/10",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-10-boot",
+      "prompt": "A single chunky cartoon toy robot boot, orange with little speed flames, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/10",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-11-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, shiny chrome silver, mirror bright, a big round mirror-bright dome head with a calm visor, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/11",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-11-body",
+      "prompt": "A single toy robot torso spare part on its own, shiny chrome silver, mirror bright, a round polished chrome body, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/11",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-11-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy silver, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/11",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-11-boot",
+      "prompt": "A single chunky cartoon toy robot boot, chrome silver, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/11",
+      "file": "boot",
+      "max": 192
+    },
+    {
+      "name": "part-12-head",
+      "prompt": "A single detached toy robot head, a spare part on its own, dark navy with gold trim, a big round metal dome head whose whole face is one wide glowing gold visor screen, a bolt-shaped antenna, no mouth, side profile view facing right, no body, no neck, no arms. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/12",
+      "file": "head",
+      "max": 256
+    },
+    {
+      "name": "part-12-body",
+      "prompt": "A single toy robot torso spare part on its own, dark navy with gold trim, a round chest with a gold lightning bolt, three-quarter view facing right, no head, no arms, no legs, no hands. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/12",
+      "file": "body",
+      "max": 320
+    },
+    {
+      "name": "part-12-glove",
+      "prompt": "A single big round cartoon boxing glove, glossy gold, with a short metal cuff, side view, punching to the right, no arm, no hand inside. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/12",
+      "file": "glove",
+      "max": 192
+    },
+    {
+      "name": "part-12-boot",
+      "prompt": "A single chunky cartoon toy robot boot, dark navy and gold, side view, toe pointing right, flat sole, no leg. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "parts/12",
+      "file": "boot",
+      "max": 192
+    }
+  ]
+}
