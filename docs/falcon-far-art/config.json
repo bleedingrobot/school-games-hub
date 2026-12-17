@@ -145,7 +145,7 @@
     },
     {
       "name": "ground-thunder-plains",
-      "prompt": "Thunder Plains: wide golden grassland with winding dirt tracks, small ponds and lone trees, under the shadow of purple storm clouds, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "prompt": "Thunder Plains: wide golden grassland with winding dirt tracks, small ponds and lone trees, dark patches of storm-cloud shadow on the ground, flat top-down map view with no sky and no horizon, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
       "size": [
         768,
         1536
@@ -156,7 +156,7 @@
     },
     {
       "name": "ground-frozen-south",
-      "prompt": "Frozen South: dark blue sea full of white pack ice, icebergs and snowy ice shelves with small penguin colonies, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "prompt": "Frozen South: dark blue sea with scattered white ice floes of many different sizes and shapes, a few icebergs and a long snowy ice shelf along one side with small penguin colonies, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
       "size": [
         768,
         1536
@@ -200,7 +200,7 @@
     },
     {
       "name": "ground-swarm-fortress",
-      "prompt": "the Swarm Sky Fortress: purple metal decks, landing pads, gun turrets and turbines floating among fluffy white clouds, filling the whole picture edge to edge, seen straight down from high above, natural and irregular, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "prompt": "the Swarm Sky Fortress: one huge continuous purple metal deck covering most of the picture, with plates, pipes, vents, landing pads, small gun turrets and turbines, a few gaps showing fluffy white clouds far below, filling the whole picture edge to edge, seen straight down from high above, irregular layout, no border, map-like ground for a vertical scrolling plane game, no planes, no characters.",
       "size": [
         768,
         1536
@@ -246,7 +246,7 @@
     },
     {
       "name": "enemies-skater",
-      "prompt": "a small purple robot on ice skates with a scarf, cute not scary, seen from above Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "prompt": "a small cute purple robot on ice skates wearing a striped scarf, large and filling the middle of the picture, seen from above, not scary. Single game sprite on a plain pure white background, clean empty white all around, centred, no ice, no snow, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
