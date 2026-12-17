@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LANDS, MAX_FLAMES, WAVES_PER_BATTLE, type Land } from '../../../shared/cinderwatch/config';
-import { landOpen, landsWon, type Progress } from '../../../shared/cinderwatch/progress';
+import { furthestOpen, landOpen, landsWon, type Progress } from '../../../shared/cinderwatch/progress';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { useSound } from '../../sound';
 import { speak, stopSpeaking } from '../../speech';
@@ -45,7 +45,7 @@ const factText = (parts: readonly string[], answer: number): string => {
 };
 
 const engineUrl = (battle: StartReply, land: Land) =>
-  `${import.meta.env.BASE_URL}cinderwatch/index.html#seed=${Number(battle.seed.slice(-6)) || 1}&biome=${land.key}&level=${land.n - 1}`;
+  `${import.meta.env.BASE_URL}cinderwatch/index.html#seed=${Number(battle.seed.slice(-6)) || 1}&biome=${land.key}&level=${land.level}`;
 
 export function CinderwatchGame({ server = cinderwatchServer }: { server?: Server }) {
   const [load, setLoad] = useState<LoadReply | null>(null);
@@ -107,6 +107,11 @@ function MapScreen({ load, error, starting, onPlay, onHowTo, onRetry }: {
   useEffect(() => head.current?.focus(), []);
   const back = artUrl('map');
   const p = load?.progress;
+  // With 20 lands, bring the newest open one into view.
+  const furthest = p ? furthestOpen(p) : 1;
+  useEffect(() => {
+    if (furthest > 3) document.getElementById(`cw-land-${furthest}`)?.scrollIntoView({ block: 'center' });
+  }, [furthest]);
   return (
     <div className="cw-map" style={back ? { backgroundImage: `url(${back})` } : undefined}>
       <header className="cw-map__top">
@@ -150,7 +155,7 @@ function LandCard({ land, progress, disabled, onPlay }: { land: Land; progress: 
   const pic = artUrl(`land-${land.key}`);
   const [a, b] = LAND_COLOURS[land.key];
   return (
-    <li className={`cw-land${open ? '' : ' cw-land--locked'}`}>
+    <li id={`cw-land-${land.n}`} className={`cw-land${open ? '' : ' cw-land--locked'}`}>
       <div className="cw-land__pic" style={{ backgroundImage: pic ? `url(${pic})` : `linear-gradient(160deg, ${a}, ${b})` }} aria-hidden="true" />
       <div className="cw-land__body">
         <h2>{land.n}. {land.name}</h2>

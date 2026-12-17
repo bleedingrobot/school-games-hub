@@ -121,10 +121,10 @@ export const levelXp = (level: number): number => Math.round(12 * Math.pow(level
 export const MAX_LEVEL = 20;
 
 /** Rain: seconds of full-speed growing per right answer, and the most that can be stored. */
-export const RAIN_PER_RIGHT = 20;
+export const RAIN_PER_RIGHT = 60; // was 20; James, 18 Dec 2026 NZ: "reduce the amount of maths"
 export const RAIN_MAX = 300;
 /** With no rain (and while the game is closed) everything grows at this part of full speed ... */
-export const SLOW_SPEED = 0.1;
+export const SLOW_SPEED = 0.25; // was 0.1 (18 Dec 2026)
 /** ... for at most this many seconds after the rain stopped (a weekend counts as one night). */
 export const SLOW_CAP = 8 * 3600;
 /** A right answer's coin tip: this plus the level. */

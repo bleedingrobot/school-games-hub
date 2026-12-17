@@ -28,7 +28,7 @@ function CinderwatchIcon({ size = 64 }: { size?: number }) {
 }
 
 /**
- * Cinderwatch (docs/CINDERWATCH-PLAN.md; id cinderwatch): a 3D tower defence over five lands, from the open-source game by
+ * Cinderwatch (docs/CINDERWATCH-PLAN.md; id cinderwatch): a 3D tower defence over twenty lands, from the open-source game by
  * kevintngo (MIT). Every tower built or upgraded needs a right answer; the `cinderwatch` server function makes and marks them
  * and checks every battle. On the dashboard only while `cinderwatchOn()` is true and the teacher has it on for the class.
  */

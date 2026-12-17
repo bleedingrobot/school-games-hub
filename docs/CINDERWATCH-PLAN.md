@@ -11,7 +11,15 @@
   after any engine edit). Runs in an iframe; the hub page (`CinderwatchGame.tsx`) owns the map, questions and results.
 - Hosted changes: AI commander off, 20 s calm start, speed 1x/2x, no fullscreen button, no crumble or next land, the
   commander plate leaves to the map.
-- A battle = one land, 5 waves, boss on wave 5. Lands unlock in order: Ashen Pass, Frostfall, Mirefen, Emberscar, Duskmesa.
+- A battle = one land, 5 waves, boss on wave 5. 20 lands unlock in order: Ashen Pass, Frostfall, Mirefen, Emberscar, Duskmesa,
+  then (more lands, James 18 Dec 2026 NZ: "15 more levels") Mossvale, Amberwood, Crystal Peaks, Glowshroom Glade, Redrock
+  Canyon, Icefang Glacier, Obsidian Rift, Bramble Downs, Ghostlight Moor, Golden Savanna, Blossom Vale, Stormcrag, Gloopmire,
+  Starfall Plain, Embercrown.
+- More lands: each is a copy of one original biome (`base`) with its own colours, light, weather, monsters, trees and a
+  renamed, recoloured boss (`src/games/cinderwatch/engine/src/29z-lands.js`). Difficulty is `LANDS[].level` in
+  shared/cinderwatch/config.ts (rises gently to 12; the AI commander wins level 13 with half its flames). Migration
+  `20261218093812_cinderwatch_more_lands.sql`: lands 1-20, 5 achievements (8, 10, 12, 16, 20 lands), trophy Beacon of
+  Twenty (`cinderwatch-twenty`), Progress tab counts all lands.
 
 ## Maths (way A)
 Building or upgrading a tower asks one ladder question (QuestionModal). Right = it builds; wrong = no build, gold kept.
