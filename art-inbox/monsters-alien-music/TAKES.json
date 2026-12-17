@@ -1,0 +1,132 @@
+[
+  {
+    "name": "game-monsters-numora",
+    "seed": 42424,
+    "gaps": [
+      87.329864,
+      87.476825
+    ],
+    "prompt": "dreamy playful alien planet exploration, glockenspiel, bubbly synth bass, twinkling arpeggios, soft pads, 100 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-numora",
+    "seed": 11117,
+    "gaps": [
+      86.569501
+    ],
+    "prompt": "dreamy playful alien planet exploration, glockenspiel, bubbly synth bass, twinkling arpeggios, soft pads, 100 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-numora",
+    "seed": 21001,
+    "gaps": [
+      87.41161
+    ],
+    "prompt": "dreamy playful alien planet exploration, glockenspiel, bubbly synth bass, twinkling arpeggios, soft pads, 100 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-numora",
+    "seed": 31337,
+    "gaps": [
+      86.913265
+    ],
+    "prompt": "dreamy playful alien planet exploration, glockenspiel, bubbly synth bass, twinkling arpeggios, soft pads, 100 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-dome",
+    "seed": 42424,
+    "gaps": [
+      0.0,
+      87.328503
+    ],
+    "prompt": "bright heroic space arena, pizzicato strings, brass stabs, synth pulse, 118 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-dome",
+    "seed": 11117,
+    "gaps": [
+      86.708912
+    ],
+    "prompt": "bright heroic space arena, pizzicato strings, brass stabs, synth pulse, 118 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-dome",
+    "seed": 21001,
+    "gaps": [
+      0.0,
+      87.288798
+    ],
+    "prompt": "bright heroic space arena, pizzicato strings, brass stabs, synth pulse, 118 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-dome",
+    "seed": 31337,
+    "gaps": [
+      0.0,
+      87.033401,
+      87.244399
+    ],
+    "prompt": "bright heroic space arena, pizzicato strings, brass stabs, synth pulse, 118 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-keeper",
+    "seed": 42424,
+    "gaps": [
+      0.0,
+      87.326735
+    ],
+    "prompt": "epic but friendly final boss, big drums, orchestral strings and synth, rising and not scary, 135 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-keeper",
+    "seed": 11117,
+    "gaps": [
+      0.0,
+      87.084694,
+      87.486349
+    ],
+    "prompt": "epic but friendly final boss, big drums, orchestral strings and synth, rising and not scary, 135 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-keeper",
+    "seed": 21001,
+    "gaps": [
+      0.0,
+      87.550113
+    ],
+    "prompt": "epic but friendly final boss, big drums, orchestral strings and synth, rising and not scary, 135 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  },
+  {
+    "name": "game-monsters-keeper",
+    "seed": 31337,
+    "gaps": [
+      0.0,
+      87.125329
+    ],
+    "prompt": "epic but friendly final boss, big drums, orchestral strings and synth, rising and not scary, 135 bpm, instrumental, no vocals, video game soundtrack, kids game music, bright, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, continuous driving beat, no stops, no breaks",
+    "model": "ACE-Step v1 3.5B (ace_step_v1_3.5b.safetensors), 50 steps euler, cfg 5, shift 5, lyrics \"[instrumental]\"",
+    "seconds": 88
+  }
+]

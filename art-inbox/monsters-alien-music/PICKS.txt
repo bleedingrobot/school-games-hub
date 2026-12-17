@@ -1,0 +1,4 @@
+Picks (fewest silence gaps, all gaps only at the very ends; tempo not checked: librosa not on this PC):
+game-monsters-numora: seed 11117
+game-monsters-dome: seed 11117
+game-monsters-keeper: seed 11117 (0.1 s lead-in)
