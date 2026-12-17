@@ -45,7 +45,7 @@ import {
   RAM_DAMAGE, RAM_POPS, ROT, SCROLL_SPEED, SHIELDBOT, SHOOTER, SHOT_DAMAGE, SHOT_R, SILVER_RATE, SPAWN_Y, SURFACE, TOUCH_BIT,
   WING_INTERVAL, WING_OFFSET, ZIG_HALF, ZIG_VX, type BossDef, type BossKind, type EnemyKind, type HazardKind, type ShotPattern,
 } from './config';
-import { GUN_LEVELS, SPECIALS, WING_DAMAGE, shieldMax, type Loadout } from './gear';
+import { GUN_LEVELS, MAGNET, SPECIALS, TAIL_GUN, WING_DAMAGE, shieldMax, type Loadout } from './gear';
 import type { Course, CourseSpawn, Prize } from './waves';
 
 export type Medal = 'bronze' | 'silver' | 'gold';
@@ -104,14 +104,20 @@ export interface HazardState {
   done: boolean;
 }
 
-/** Your bullet. `kind`: 'gun', 'spread', 'homing' or 'wing' (for drawing). */
+/** Your bullet. `kind`: 'gun', 'spread', 'homing', 'wing', 'rocket' (Rocket pods: splash on robots) or 'tail' (Tail gun, flies down). */
 export interface Bullet {
   x: number;
   y: number;
   vx: number;
   vy: number;
   dmg: number;
-  kind: 'gun' | 'spread' | 'homing' | 'wing';
+  kind: 'gun' | 'spread' | 'homing' | 'wing' | 'rocket' | 'tail';
+}
+
+/** A loose star dropped by a popped robot when the Star magnet is fitted (collected by flying over it, or pulled in by the magnet). */
+export interface Drop {
+  x: number;
+  y: number;
 }
 
 export interface PartState {
@@ -179,6 +185,8 @@ export interface FlightState {
   bullets: Bullet[];
   boss: BossState | null;
   hazards: HazardState[];
+  /** Loose stars (Star magnet only). */
+  drops: Drop[];
   spawnIdx: number;
   groundIdx: number;
   hazardIdx: number;
@@ -186,6 +194,7 @@ export interface FlightState {
   gunCd: number;
   specialCd: number;
   wingCd: number;
+  tailCd: number;
   prevBomb: boolean;
   popped: number;
   poppable: number;
@@ -361,10 +370,10 @@ export const bossBox = (s: FlightState): { x: number; y: number; w: number; h: n
 export function newFlight(_course: Course, loadout: Loadout, opts: FlightOptions = {}): FlightState {
   const maxShield = shieldMax(loadout.shield);
   return {
-    step: 0, outcome: 'flying', loadout: { ...loadout }, firstFlight: opts.firstFlight === true, maths: opts.maths !== false,
+    step: 0, outcome: 'flying', loadout: { ...loadout, magnet: loadout.magnet ?? 0, tail: loadout.tail ?? 0, paint: loadout.paint ?? null }, firstFlight: opts.firstFlight === true, maths: opts.maths !== false,
     scroll: 0, scrolling: true, x: PLANE_START.x, y: PLANE_START.y, shield: maxShield, maxShield, safeUntil: 0,
     bombs: loadout.bombs, crateBombs: 0, stockUsed: 0, bombsUsed: 0, bombFlash: 0, gunBoost: 0,
-    foes: [], shots: [], bullets: [], boss: null, hazards: [], spawnIdx: 0, groundIdx: 0, hazardIdx: 0, nextId: 1, gunCd: 1, specialCd: 20, wingCd: 10,
+    foes: [], shots: [], bullets: [], boss: null, hazards: [], drops: [], spawnIdx: 0, groundIdx: 0, hazardIdx: 0, nextId: 1, gunCd: 1, specialCd: 20, wingCd: 10, tailCd: 8,
     prevBomb: false, popped: 0, poppable: 0, starsGot: 0, hits: 0, crates: [], cratesOpened: 0, pendingCrate: null, flyoff: 0,
   };
 }
@@ -454,6 +463,12 @@ function popFoe(course: Course, s: FlightState, ev: FlightEvent[], f: Foe): void
   s.starsGot += def.stars;
   ev.push({ type: 'pop', x: f.x, y: f.y, kind: f.kind });
   if (def.stars > 0) ev.push({ type: 'star', x: f.x, y: f.y, amount: def.stars });
+  // Star magnet: a popped robot also drops a few loose stars (more from the big ones) that fall until picked up.
+  if ((s.loadout.magnet ?? 0) > 0 && def.stars > 0) {
+    const n = 1 + Math.floor(def.stars / MAGNET.per);
+    for (let k = 0; k < n; k++) s.drops.push({ x: f.x + (k - (n - 1) / 2) * 0.35, y: f.y });
+    if (s.drops.length > MAGNET.cap) s.drops.splice(0, s.drops.length - MAGNET.cap);
+  }
   if (f.kind === 'mine') burstMine(course, s, ev, f);
 }
 function burstMine(course: Course, s: FlightState, ev: FlightEvent[], f: Foe): void {
@@ -578,6 +593,7 @@ export function stepFlight(course: Course, s: FlightState, mask: number, ctx: Fl
   finishFoes(course, s, ev, ctx);
   if (s.boss) checkBoss(s, ev);
   if (s.flyoff === 0) planeHits(course, s, ev);
+  if (s.drops.length > 0) updateDrops(s, ev);
   tidy(s);
 
   // Clear or limp.
@@ -1061,7 +1077,15 @@ function playerFire(s: FlightState): void {
   const sp = s.loadout.special;
   const L = s.loadout.specialLevel;
   if (sp && L > 0 && sp !== 'laser' && --s.specialCd <= 0) {
-    if (sp === 'spread') {
+    if (sp === 'rockets') {
+      // A volley of strong rockets, fanned out a little, flying straight up.
+      const n = SPECIALS.rockets.count[L - 1];
+      for (let k = 0; k < n; k++) {
+        const ox = (k - (n - 1) / 2) * SPECIALS.rockets.fan;
+        s.bullets.push({ x: s.x + ox * 0.5, y: s.y - 0.5, vx: ox * 1.2, vy: -SPECIALS.rockets.speed, dmg: SPECIALS.rockets.damage, kind: 'rocket' });
+      }
+      s.specialCd = SPECIALS.rockets.interval;
+    } else if (sp === 'spread') {
       const n = SPECIALS.spread.shots[L - 1];
       const half = (n - 1) / 2;
       for (let k = -half; k <= half; k++) {
@@ -1077,6 +1101,12 @@ function playerFire(s: FlightState): void {
       }
       s.specialCd = SPECIALS.homing.interval;
     }
+  }
+  const tail = s.loadout.tail ?? 0;
+  if (tail > 0 && --s.tailCd <= 0) {
+    const g = TAIL_GUN[tail];
+    for (const ox of g.barrels) s.bullets.push({ x: s.x + ox, y: s.y + 0.5, vx: 0, vy: PLAYER_SHOT_SPEED, dmg: g.damage, kind: 'tail' });
+    s.tailCd = g.interval;
   }
   if (s.loadout.wingmates > 0 && --s.wingCd <= 0) {
     for (const w of wingPositions(s)) s.bullets.push({ x: w.x, y: w.y - 0.3, vx: 0, vy: -PLAYER_SHOT_SPEED, dmg: WING_DAMAGE, kind: 'wing' });
@@ -1152,6 +1182,14 @@ function bulletHits(s: FlightState, ev: FlightEvent[]): void {
         else {
           hitFoe(f, b.dmg);
           ev.push({ type: 'hit', x: b.x, y: b.y, kind: f.kind });
+          if (b.kind === 'rocket') {
+            // The blast hurts the robots close by for half.
+            const sr = SPECIALS.rockets.splash * SPECIALS.rockets.splash;
+            for (const o of s.foes) {
+              if (o === f || o.hp <= 0 || o.kind === 'crate' || o.shielded || !foeOpen(o) || o.y < -0.3) continue;
+              if ((o.x - f.x) * (o.x - f.x) + (o.y - f.y) * (o.y - f.y) < sr) hitFoe(o, Math.floor(b.dmg / 2));
+            }
+          }
         }
         used = true;
       }
@@ -1203,6 +1241,30 @@ function laserTick(s: FlightState, ev: FlightEvent[]): void {
       }
     });
   }
+}
+
+/** Loose stars (Star magnet): they fall; the magnet pulls those within its radius toward the plane; the plane picks up any it touches. */
+function updateDrops(s: FlightState, ev: FlightEvent[]): void {
+  const mag = s.loadout.magnet ?? 0;
+  const reach = mag > 0 ? MAGNET.radius[Math.min(mag, MAGNET.radius.length) - 1] : 0;
+  let k = 0;
+  for (let i = 0; i < s.drops.length; i++) {
+    const d = s.drops[i];
+    const dx = s.x - d.x;
+    const dy = s.y - d.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < MAGNET.pick) {
+      s.starsGot += MAGNET.value;
+      ev.push({ type: 'star', x: d.x, y: d.y, amount: MAGNET.value });
+      continue;
+    }
+    if (dist < reach) {
+      d.x += (dx / dist) * MAGNET.pull * DT;
+      d.y += (dy / dist) * MAGNET.pull * DT;
+    } else d.y += MAGNET.fall * DT;
+    if (d.y < FIELD_H + 0.6) s.drops[k++] = d;
+  }
+  s.drops.length = k;
 }
 
 // ---- what falls, crates, the boss ------------------------------------------------------------------------------------------
@@ -1389,5 +1451,5 @@ export const stateKey = (s: FlightState): string =>
   [
     s.step, s.outcome, s.x.toFixed(5), s.y.toFixed(5), s.shield, s.popped, s.poppable, s.starsGot, s.hits, s.bombs, s.bombsUsed, s.gunBoost,
     s.foes.length, s.shots.length, s.bullets.length, s.cratesOpened, s.crates.map((c) => (c ? 1 : 0)).join(''), s.scroll.toFixed(4),
-    s.boss ? `${s.boss.phase}:${s.boss.parts.map((p) => p.hp).join('/')}:${s.boss.x.toFixed(4)}:${s.boss.move}` : '', s.hazards.length,
+    s.boss ? `${s.boss.phase}:${s.boss.parts.map((p) => p.hp).join('/')}:${s.boss.x.toFixed(4)}:${s.boss.move}` : '', s.hazards.length, s.drops.length,
   ].join('|');

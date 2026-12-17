@@ -27,6 +27,8 @@ export interface FalconBackend {
   shopSell(item: string): Promise<PublicProgress>;
   /** Fits an owned special weapon (or none). Free. */
   shopFit(special: SpecialKind | null): Promise<PublicProgress>;
+  /** Picks a paint job won by beating a Far Islands boss (or null for the plain plane). Free, no question. */
+  shopPaint(paint: string | null): Promise<PublicProgress>;
   /** The guided first go is done (or skipped): it isn't offered again on any device. */
   guideDone(): Promise<PublicProgress>;
 }

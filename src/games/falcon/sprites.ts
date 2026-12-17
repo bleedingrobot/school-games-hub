@@ -15,13 +15,17 @@ export { TAU };
 // ---- the plane -------------------------------------------------------------------------------------------------------------
 
 /** The falcon plane: nose up. `bank` -1 (left) to 1 (right) leans it; `wing` shrinks it for a wingmate; `glow` pulses the engine. */
-export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, o: { bank?: number; time: number; scale?: number; alpha?: number; wing?: boolean; smoke?: boolean }): void {
+export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, o: { bank?: number; time: number; scale?: number; alpha?: number; wing?: boolean; smoke?: boolean; paint?: string | null }): void {
   const s = (o.scale ?? 1) * T;
   const bank = o.bank ?? 0;
   ctx.save();
   ctx.globalAlpha = o.alpha ?? 1;
   ctx.translate(x, y);
   ctx.rotate(bank * 0.28);
+  if (!o.wing && o.paint && pic(ctx, `hero/paint-${o.paint}` as SpriteName, 0, 0, 1.5 * (o.scale ?? 1), T)) {
+    ctx.restore();
+    return;
+  }
   if (!o.wing && pic(ctx, bank > 0.35 ? 'hero/falcon-bank' : 'hero/falcon', 0, 0, 1.5 * (o.scale ?? 1), T)) {
     ctx.restore();
     return;
@@ -31,9 +35,20 @@ export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, 
     return;
   }
   ctx.scale(1 - Math.abs(bank) * 0.12, 1);
-  const body = o.wing ? '#4fb6ff' : '#ff8f24';
-  const dark = o.wing ? '#1f6aa8' : '#b8520a';
-  const light = o.wing ? '#a9e0ff' : '#ffc46b';
+  const look = !o.wing && o.paint ? PAINT_LOOK[o.paint] : undefined;
+  const body = o.wing ? '#4fb6ff' : look?.body ?? '#ff8f24';
+  const dark = o.wing ? '#1f6aa8' : look?.dark ?? '#b8520a';
+  const light = o.wing ? '#a9e0ff' : look?.light ?? '#ffc46b';
+  if (look?.glow) {
+    // Night glow: a soft light round the plane.
+    const g = ctx.createRadialGradient(0, 0, 0.1 * s, 0, 0, 1.0 * s);
+    g.addColorStop(0, look.glow);
+    g.addColorStop(1, 'rgba(120, 255, 200, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.0 * s, 0, TAU);
+    ctx.fill();
+  }
   // Ground shadow.
   ctx.fillStyle = 'rgba(0, 40, 60, 0.18)';
   ellipse(ctx, 0.2 * s, 0.32 * s, 0.5 * s, 0.4 * s);
@@ -92,6 +107,31 @@ export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.fillStyle = '#fff1d0';
   ellipse(ctx, 0, 0.12 * s, 0.08 * s, 0.28 * s);
   ctx.fill();
+  if (look?.stripe) {
+    // A stripe down the wings and body (Storm stripe), or sparkles (Royal gold).
+    ctx.fillStyle = look.stripe;
+    for (const d of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0.26 * d * s, -0.06 * s);
+      ctx.lineTo(0.5 * d * s, 0.1 * s);
+      ctx.lineTo(0.42 * d * s, 0.17 * s);
+      ctx.lineTo(0.22 * d * s, 0.04 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillRect(-0.03 * s, -0.12 * s, 0.06 * s, 0.5 * s);
+  }
+  if (o.paint === 'gold') {
+    ctx.fillStyle = '#ffffff';
+    const tw = Math.sin(o.time * 6);
+    for (const [px, py] of [[-0.55, 0.12], [0.5, 0.2], [0, -0.05]] as const) {
+      ctx.globalAlpha = (o.alpha ?? 1) * (0.5 + 0.5 * Math.sin(o.time * 6 + px * 9));
+      ctx.beginPath();
+      ctx.arc(px * s, py * s, 0.04 * s * (1 + tw * 0.2), 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = o.alpha ?? 1;
+  }
   // Head, beak and eyes: a cheerful falcon looking ahead.
   ctx.fillStyle = body;
   ctx.beginPath();
@@ -118,6 +158,17 @@ export function drawFalcon(ctx: CanvasRenderingContext2D, x: number, y: number, 
   }
   ctx.restore();
 }
+
+/** The paint jobs' stand-in colours (gear.ts PAINTS): body, dark edge, light trim, an optional stripe and glow. */
+export const PAINT_LOOK: Record<string, { body: string; dark: string; light: string; stripe?: string; glow?: string }> = {
+  ocean: { body: '#2f8fe0', dark: '#124a8a', light: '#9fe0ff' },
+  storm: { body: '#6a5ab8', dark: '#2a1f70', light: '#c8bff0', stripe: '#ffe24a' },
+  snow: { body: '#eef6fc', dark: '#6a8aa8', light: '#ffffff' },
+  sand: { body: '#e0b070', dark: '#8a5a22', light: '#fbe6b8' },
+  rust: { body: '#b8582a', dark: '#5a2410', light: '#e8a070' },
+  night: { body: '#2a2f78', dark: '#0e1040', light: '#7a90ff', glow: 'rgba(120, 255, 200, 0.45)' },
+  gold: { body: '#ffc928', dark: '#9a6a00', light: '#fff2a0' },
+};
 
 // ---- the Swarm -------------------------------------------------------------------------------------------------------------
 
@@ -568,7 +619,48 @@ export function drawEnemyShot(ctx: CanvasRenderingContext2D, x: number, y: numbe
 /** Your shot: a long pale-yellow dash along its way (homing sparks are rounder). */
 export function drawPlayerShot(ctx: CanvasRenderingContext2D, x: number, y: number, T: number, vx: number, vy: number, kind: string): void {
   const len = Math.sqrt(vx * vx + vy * vy) || 1;
-  const L = (kind === 'homing' ? 0.3 : kind === 'wing' ? 0.34 : 0.5) * T;
+  if (kind === 'rocket') {
+    // A little rocket: a red-and-white body, a pointed nose and a flame behind it.
+    const a = Math.atan2(vy, vx) + Math.PI / 2;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    ctx.fillStyle = '#ffb030';
+    ctx.beginPath();
+    ctx.moveTo(-T * 0.07, T * 0.3);
+    ctx.lineTo(0, T * (0.62 + 0.12 * Math.sin(x * 0.7 + y)));
+    ctx.lineTo(T * 0.07, T * 0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(1.5, T * 0.04);
+    ctx.strokeStyle = '#3a1020';
+    ctx.fillStyle = '#ffffff';
+    rrect(ctx, -T * 0.09, -T * 0.22, T * 0.18, T * 0.52, T * 0.05);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e04030';
+    ctx.beginPath();
+    ctx.moveTo(-T * 0.09, -T * 0.22);
+    ctx.lineTo(0, -T * 0.42);
+    ctx.lineTo(T * 0.09, -T * 0.22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e04030';
+    for (const d of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(d * T * 0.09, T * 0.12);
+      ctx.lineTo(d * T * 0.2, T * 0.3);
+      ctx.lineTo(d * T * 0.09, T * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
+  const L = (kind === 'homing' ? 0.3 : kind === 'wing' ? 0.34 : kind === 'tail' ? 0.36 : 0.5) * T;
   const dx = (vx / len) * L;
   const dy = (vy / len) * L;
   ctx.lineCap = 'round';

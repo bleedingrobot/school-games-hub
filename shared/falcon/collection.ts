@@ -5,7 +5,7 @@
  *
  * The saved progress JSON is read by the database's achievement counts, so these field names are fixed:
  *   waves."1".."40".{ clears, best (pop rate 0..1), medal, bestStars }, stars (to spend), starsTotal, popped, crates, bombsUsed,
- *   flawless, guideDone, firstClearDay, gear { guns, shield, wingmates, owned { spread, homing, laser }, fitted, bombs },
+ *   flawless, guideDone, firstClearDay, gear { guns, shield, wingmates, owned { spread, homing, laser, rockets }, fitted, bombs, magnet, tail, paint },
  *   starsBanked { day, n }. Also kept: flights (every flight saved) and ask (the Hangar question in play: see server.ts).
  *
  * Exports (keep stable):
@@ -15,11 +15,12 @@
  *   waveOpen(p, n, today, unlimited?, double?), opensTomorrow(p, today, unlimited?, double?), starsLeftToday(p, today)
  *   addFlight(p, flight, today, unlimited?, double?) -> { progress, unlocks }
  *   buyItem(p, id), sellItem(p, id), fitItem(p, special) -> Progress | HangarRefusal   (gear.ts does the sums)
+ *   gearOpen(p, id), paintsWon(p) -> ids, fitPaint(p, id | null) -> Progress | HangarRefusal, readProgress(raw) (an old save gets the new gear fields)
  *   nextStep(p, today, unlimited?, double?) -> string
  */
 import { REPLAY_SHARE, STARS_A_DAY } from './config';
 import type { Medal } from './engine';
-import { buyGear, emptyGear, fitSpecial, gearById, nextLevel, priceOf, sellGear, type GearId, type GearState, type HangarRefusal } from './gear';
+import { buyGear, emptyGear, fitSpecial, fixGear, gearById, nextLevel, PAINTS, priceOf, sellGear, type GearId, type GearState, type HangarRefusal } from './gear';
 import { turnsToday } from '../unlimited';
 import type { Question } from '../maths/skillPack';
 import { FAR_FROM, WAVES, waveById, type WaveDef } from './waves';
@@ -70,9 +71,12 @@ export const emptyProgress = (): Progress => ({
 
 /** The progress as the browser may see it: no kept Hangar question (it holds the answer). */
 export function publicProgress(p: Progress): Omit<Progress, 'ask'> {
-  const { ask: _ask, ...rest } = p;
+  const { ask: _ask, ...rest } = readProgress(p);
   return rest;
 }
+
+/** A saved progress with every field the game now has (a save from before the Far Islands gear has no rockets, magnet, tail or paint). */
+export const readProgress = (p: Progress): Progress => ({ ...p, gear: fixGear(p.gear) });
 
 const blank = (): WaveRecord => ({ clears: 0, best: 0, medal: null, bestStars: 0 });
 export const waveRecord = (p: Progress, id: string): WaveRecord => ({ ...blank(), ...p.waves[id] });
@@ -217,7 +221,18 @@ export function addFlight(before: Progress, flight: FlightSummary, today: string
 
 // ---- the Hangar --------------------------------------------------------------------------------------------------------------
 
-export const buyItem = (p: Progress, id: string): Progress | HangarRefusal => buyGear(p, id);
+/** The Far Islands gear (Rocket pods, Star magnet, Tail gun) opens once the Far Islands are open. */
+export const gearOpen = (p: Progress, id: string): boolean => !gearById(id)?.far || farIslandsOpen(p);
+export const buyItem = (p: Progress, id: string): Progress | HangarRefusal => (gearOpen(p, id) ? buyGear(p, id) : { refused: 'locked' });
+
+/** The paint jobs won: one for each Far Islands boss beaten. */
+export const paintsWon = (p: Progress): string[] => PAINTS.filter((x) => waveRecord(p, String(x.wave)).clears > 0).map((x) => x.id);
+/** Picks a paint job (free, no question), or null for the plain plane. Only a won one can be picked. */
+export function fitPaint(p: Progress, id: string | null): Progress | HangarRefusal {
+  if (id !== null && !PAINTS.some((x) => x.id === id)) return { refused: 'unknown' };
+  if (id !== null && !paintsWon(p).includes(id)) return { refused: 'locked' };
+  return { ...p, gear: { ...fixGear(p.gear), paint: id } };
+}
 export const sellItem = (p: Progress, id: string): Progress | HangarRefusal => sellGear(p, id);
 export const fitItem = (p: Progress, special: string | null): Progress | HangarRefusal => fitSpecial(p, special);
 

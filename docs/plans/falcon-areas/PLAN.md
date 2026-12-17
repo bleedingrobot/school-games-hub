@@ -6,7 +6,10 @@ sectors 4-10, Far Islands unlock, server replays 13-40, the bot clears all 40 wa
 list of the Far Islands areas on the map (A.2 makes them proper); Bella clips for the new wave names and lines.
 **A.2 done** (17 Dec): Far Islands map page with a Home/Far switch (locked areas say which boss opens them), Kea's hints for each new
 robot and hazard (once, from what is cleared), boss cheers, an area story line on each area's first wave, clearer stand-in drawings
-(`spritesFar.ts`), expected painting names in art.ts, a What's new line, Bella clips. Next: A.3.
+(`spritesFar.ts`), expected painting names in art.ts, a What's new line, Bella clips.
+**A.3 done** (17 Dec): Rocket pods (4th special, 2/4/6 rockets, splash on robots), Star magnet (loose stars drop from pops, pulled in
+from a growing radius), Tail gun (fires down), 7 paint jobs (won by beating each boss, picked free in the Hangar), all opening with the
+Far Islands; old saves load with defaults; the server replays flights with them. Next: A.4.
 
 Vote page: https://claude.ai/artifact/WqiS87HRQABAfeJgyAmwqh (picks in its db `votes`).
 James's picks (17 Dec, 5:31pm NZ): YES to everything below. NO Daily Sky. "Two new waves a day in holidays" not voted: not built.

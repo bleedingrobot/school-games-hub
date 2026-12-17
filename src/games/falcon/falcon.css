@@ -350,3 +350,17 @@
 }
 .ff-root [tabindex='-1']:focus { outline: none; }
 .ff-tapplay .ff-hand { margin-right: 2px; }
+
+/* Hangar: Far Islands gear and paint jobs. */
+.ff-lockedgear { padding: 4px 10px; border-radius: 10px; background: rgba(255, 210, 58, 0.16); border: 2px dashed rgba(255, 210, 58, 0.7); font-size: 0.9rem; }
+.ff-paints { margin-top: 10px; }
+.ff-paints__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ff-paint {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 6px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.5);
+  background: rgba(6, 36, 66, 0.78); color: #fff; font: inherit; font-weight: 800; cursor: pointer; text-align: left;
+}
+.ff-paint small { display: block; font-weight: 600; color: var(--ff-soft); }
+.ff-paint[aria-pressed='true'] { border-color: var(--ff-gold); box-shadow: 0 0 0 2px var(--ff-gold); }
+.ff-paint:disabled { opacity: 0.6; cursor: default; }
+.ff-paint:focus-visible { outline: 3px solid var(--ff-gold); outline-offset: 3px; }
+.ff-paint__chip { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; flex: none; }

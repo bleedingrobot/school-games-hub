@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { botDecide, botFlight, MID_LOADOUT } from './bot';
-import { addFlight, emptyProgress, farIslandsOpen, nextStep, opensTomorrow, waveOpen, type FlightSummary, type Progress } from './collection';
+import { addFlight, buyItem, emptyProgress, farIslandsOpen, fitPaint, nextStep, opensTomorrow, paintsWon, waveOpen, type FlightSummary, type Progress } from './collection';
 import { BELOW_Y, BOMB_BIT, CRATE_CONSOLATION, ENEMIES, FIELD_H, FIRST_FLIGHT_FLOOR, HAZARD_WARN, STARS_A_DAY, type EnemyKind } from './config';
 import {
   bossParts, decodeInputs, encodeInputs, gunLevel, makeMask, medalFor, newFlight, replayFlight, resolveCrate, stateKey, stepFlight, type Foe,
@@ -29,7 +29,7 @@ const TABLE: Array<[string, number, number]> = [
   ['Cloud Docks', 125, 3], ['Gun Deck', 125, 3], ['Engine Room', 130, 4], ['Boss: Swarm Queen', 150, 4],
 ];
 const FAR_BOSSES = ['octopus', 'stormkite', 'walrus', 'drill', 'crane', 'owl', 'queen'];
-const SPECIAL_KINDS = ['spread', 'homing', 'laser'] as const;
+const SPECIAL_KINDS = ['spread', 'homing', 'laser', 'rockets'] as const;
 
 describe('Falcon Flight rules', () => {
   it('flights: the bot clears every wave (Gentle and normal, every crate right or wrong), replays are deterministic, crates pause the flight, bombs clear shots, the first flight can’t fall below 30 shield, and inputs are sent as changes and refused when bad or altered', () => {
@@ -58,6 +58,29 @@ describe('Falcon Flight rules', () => {
         const replay = replayFlight(course, loadout, decodeInputs(encodeInputs(run.masks)) ?? [], run.crateRight);
         expect([replay.valid, stateKey(replay.state)], label).toEqual([true, stateKey(run.state)]);
       }
+    }
+    // The Far Islands gear: rockets fly volleys of 2, 4, 6 strong rockets; the Tail gun shoots down; the Star magnet makes loose stars
+    // (the same inputs earn more stars with it, and nothing else changes); a loadout kept before the new gear (no magnet, tail or paint) still flies.
+    {
+      const boss16 = buildCourse(WAVES[15]);
+      const farGear: Loadout = { ...MID_LOADOUT, special: 'rockets', specialLevel: 3, magnet: 3, tail: 2, paint: 'ocean' };
+      const volley = (level: number) => {
+        const r = newFlight(boss16, { ...START_LOADOUT, special: 'rockets', specialLevel: level, tail: 2 });
+        for (let i = 0; i < 40; i++) stepFlight(boss16, r, makeMask(4.5, 13));
+        return r.bullets;
+      };
+      expect([1, 2, 3].map((l) => volley(l).filter((b) => b.kind === 'rocket').length)).toEqual([2, 4, 6]);
+      expect(volley(1).find((b) => b.kind === 'rocket')).toMatchObject({ dmg: 8 });
+      expect(volley(1).some((b) => b.kind === 'tail' && b.vy > 0)).toBe(true);
+      const plain = botFlight(boss16, { ...farGear, magnet: 0, tail: 0 });
+      const withGear = botFlight(boss16, farGear);
+      expect([plain.state.outcome, withGear.state.outcome]).toEqual(['cleared', 'cleared']);
+      const sameInputs = replayFlight(boss16, farGear, plain.masks, plain.crateRight);
+      const noMagnet = replayFlight(boss16, { ...farGear, magnet: 0 }, plain.masks, plain.crateRight);
+      expect(sameInputs.state.starsGot).toBeGreaterThan(noMagnet.state.starsGot);
+      expect(stateKey(replayFlight(boss16, farGear, withGear.masks, withGear.crateRight).state)).toBe(stateKey(withGear.state));
+      const { magnet: _m, tail: _t, paint: _p, ...oldLoadout } = START_LOADOUT;
+      expect(botFlight(buildCourse(WAVES[0]), { ...oldLoadout, guns: 3 }).state.outcome).toBe('cleared');
     }
     // Medals: gold needs normal mode, 85% popped and half the shield; Gentle tops out at silver.
     const one = buildCourse(WAVES[0]);
@@ -249,7 +272,7 @@ describe('Falcon Flight server', () => {
     expect(p.waves['1']).toMatchObject({ clears: 13, medal: 'silver', bestStars: 200 });
     expect(p.waves['1'].best).toBeCloseTo(0.8);
     expect([p.popped, p.crates, p.bombsUsed, p.flawless, p.starsTotal, p.guideDone, p.firstClearDay]).toEqual([560, 42, 2, 1, p.stars, true, { '1': D1, '2': D2 }]);
-    expect(Object.keys(p.gear)).toEqual(['guns', 'shield', 'wingmates', 'owned', 'fitted', 'bombs']);
+    expect(Object.keys(p.gear)).toEqual(['guns', 'shield', 'wingmates', 'owned', 'fitted', 'bombs', 'magnet', 'tail', 'paint']);
     expect(addFlight({ ...p, gear: { ...p.gear, bombs: 2 } }, flight('1', { stockBombsUsed: 1 }), D2).progress.gear.bombs).toBe(1);
 
     // Every ladder skill makes crate and Hangar questions the server can mark.
@@ -281,7 +304,7 @@ describe('Falcon Flight server', () => {
       expect(buyGear(h, 'bomb')).toEqual({ refused: 'maxed' });
       expect(buyGear(h, 'nope')).toEqual({ refused: 'unknown' });
       expect(buyGear({ ...h, stars: 100 }, 'spread')).toEqual({ refused: 'stars' });
-      expect(loadoutFrom(h.gear)).toEqual({ guns: 4, special: 'spread', specialLevel: 1, shield: 4, bombs: 3, wingmates: 2 });
+      expect(loadoutFrom(h.gear)).toEqual({ guns: 4, special: 'spread', specialLevel: 1, shield: 4, bombs: 3, wingmates: 2, magnet: 0, tail: 0, paint: null });
       // Fitting is free and only owned ones fit; selling gives floor(price / 2) for the top level.
       expect(fitSpecial({ ...h, gear: { ...h.gear, owned: { ...h.gear.owned, laser: 0 } } }, 'laser')).toEqual({ refused: 'not-owned' });
       expect(step(fitSpecial(h, 'laser')).gear.fitted).toBe('laser');
@@ -400,6 +423,34 @@ describe('Falcon Flight server', () => {
     far.clock.now += 400_000;
     const farDone = (await far.call('amy', { type: 'finish', seed: farStart.seed, inputs: encodeInputs(farBot.masks) })).body as unknown as FinishReply;
     expect([farDone.outcome, farDone.unlocks.firstClear, farDone.unlocks.waveTomorrow, farDone.progress.waves['13'].clears]).toEqual(['cleared', true, true, 1]);
+
+    // Far Islands gear and paint jobs: shut until the Far Islands open (an old save has none of the new fields and loads with
+    // defaults), then bought like the rest (here with maths off, so no question), paint won by beating its boss and picked free,
+    // and the server replays a flight flown with them.
+    const oldGear = { guns: 1, shield: 1, wingmates: 0, owned: { spread: 0, homing: 0, laser: 0 }, fitted: null, bombs: 0 };
+    const hangar = setup(() => ({ enabled: true, maths: false }));
+    hangar.services.data.players.zoe = { version: 1, progress: { ...cleared(11), stars: 5000, gear: oldGear as unknown as Progress['gear'] } };
+    expect((await hangar.call('zoe', { type: 'shop', ask: 'rockets' })).body.code).toBe('locked');
+    expect(buyItem(cleared(11), 'tail')).toEqual({ refused: 'locked' });
+    expect(((await hangar.call('zoe', { type: 'load' })).body as { progress: Progress }).progress.gear).toMatchObject({ magnet: 0, tail: 0, paint: null, owned: { rockets: 0 } });
+    hangar.services.data.players.zoe.progress = { ...cleared(16), stars: 9000, gear: oldGear as unknown as Progress['gear'] };
+    for (const id of ['rockets', 'magnet', 'tail']) expect((await hangar.call('zoe', { type: 'shop', ask: id })).body).toMatchObject({ bought: true, item: id });
+    expect(hangar.services.data.players.zoe.progress).toMatchObject({ stars: 9000 - 600 - 250 - 400, gear: { owned: { rockets: 1 }, fitted: 'rockets', magnet: 1, tail: 1 } });
+    for (const id of ['rockets', 'rockets', 'magnet', 'magnet', 'tail']) await hangar.call('zoe', { type: 'shop', ask: id });
+    expect(hangar.services.data.players.zoe.progress).toMatchObject({ stars: 9000 - (600 + 1200 + 2000) - (250 + 600 + 1000) - (400 + 900), gear: { owned: { rockets: 3 }, magnet: 3, tail: 2 } });
+    expect((await hangar.call('zoe', { type: 'shop', ask: 'tail' })).body.code).toBe('maxed');
+    expect(paintsWon(cleared(16))).toEqual(['ocean']);
+    expect(fitPaint(cleared(12), 'ocean')).toEqual({ refused: 'locked' });
+    expect((await hangar.call('zoe', { type: 'shop', paint: 'storm' })).body.code).toBe('locked');
+    expect((await hangar.call('zoe', { type: 'shop', paint: 'pink' })).body.code).toBe('unknown');
+    expect((await hangar.call('zoe', { type: 'shop', paint: 'ocean' })).body).toMatchObject({ progress: { gear: { paint: 'ocean' } } });
+    const gearStart = (await hangar.call('zoe', { type: 'start', wave: '13' })).body as unknown as StartReply;
+    expect(gearStart.loadout).toMatchObject({ special: 'rockets', specialLevel: 3, magnet: 3, tail: 2, paint: 'ocean' });
+    const gearBot = botFlight(buildCourse(WAVES[12]), gearStart.loadout, { maths: false });
+    hangar.clock.now += 400_000;
+    const gearDone = (await hangar.call('zoe', { type: 'finish', seed: gearStart.seed, inputs: encodeInputs(gearBot.masks) })).body as unknown as FinishReply;
+    expect([gearDone.outcome, gearDone.stars]).toEqual(['cleared', gearBot.state.starsGot]);
+    expect((await hangar.call('zoe', { type: 'shop', paint: null })).body).toMatchObject({ progress: { gear: { paint: null } } });
     }
     {
     const { clock, log, services, call } = setup();

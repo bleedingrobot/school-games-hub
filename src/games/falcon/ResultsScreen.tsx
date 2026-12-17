@@ -10,6 +10,7 @@ import { screenUrl } from './art';
 import type { FinishReply } from './api';
 import { KeaFace } from './Kea';
 import { MEDAL_WORD } from './MapScreen';
+import { PAINTS } from '../../../shared/falcon/gear';
 import { MEDAL_LINE, RESULT_LINES } from './words';
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -106,6 +107,7 @@ export function ResultsScreen({ reply, wave, gentle, maths, today, unlimited, do
             {unlocks.newGold && <p className="ff-party">🥇 {RESULT_LINES.newGold}</p>}
             {unlocks.newBest && !unlocks.firstClear && !unlocks.newGold && <p className="ff-party">⭐ {RESULT_LINES.newBest}</p>}
             {unlocks.bossDown && <p className="ff-party">💥 Boss beaten!</p>}
+            {unlocks.bossDown && PAINTS.find((p) => p.wave === wave) && <p className="ff-party">🎨 New paint job: {PAINTS.find((p) => p.wave === wave)?.name}! Pick it in the Hangar.</p>}
             {gentle && !limped && <p className="ff-dim">Gentle mode clear. Gold needs normal mode.</p>}
           </div>
         </div>

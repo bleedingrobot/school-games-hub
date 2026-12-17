@@ -17,7 +17,8 @@
  *                            off it buys straight away: { bought: true, item, progress }.
  *           {answer: value, ms} -> { correct, answer, bought, item, progress }   right buys the asked item (price checked
  *                            again), wrong clears the ask. Records the answer (once = `${ask.at}:${item}`).
- *           {sell: itemId} | {fit: special | null} -> { progress }   no question
+ *           {sell: itemId} | {fit: special | null} | {paint: id | null} -> { progress }   no question (a paint job is won by
+ *                            beating its Far Islands boss; the Far Islands gear opens once the Scrap King is beaten)
  *   guide   -> { progress }   the guided first go is done (progress.guideDone = true)
  *
  * Nothing that counts comes from the browser: not the stars, medal, crates or shield; only the inputs, which the server replays.
@@ -34,7 +35,7 @@ import { nzDate } from '../kit/dayArc';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { turnsToday } from '../unlimited';
 import {
-  addFlight, buyItem, emptyProgress, fitItem, nextStep, opensTomorrow, publicProgress, sellItem, starsLeftToday, waveOpen, type Progress, type Unlocks,
+  addFlight, buyItem, emptyProgress, fitItem, fitPaint, gearOpen, nextStep, opensTomorrow, publicProgress, readProgress, sellItem, starsLeftToday, waveOpen, type Progress, type Unlocks,
 } from './collection';
 import { POINT_RUNS_A_DAY, POINTS, RUNS_A_DAY, STEPS_PER_SECOND } from './config';
 import { decodeInputs, medalFor, replayFlight, type Medal, type Outcome } from './engine';
@@ -48,6 +49,12 @@ export interface Saved {
   version: number;
 }
 export const unplayed = (): Saved => ({ progress: emptyProgress(), version: 0 });
+
+/** The pupil's save with every field the game now has (an old save has no Far Islands gear fields). */
+async function loadSaved(services: FalconServices, player: string): Promise<Saved | 'busy'> {
+  const saved = await services.load(player);
+  return saved === 'busy' ? saved : { ...saved, progress: readProgress(saved.progress) };
+}
 
 export interface Settings {
   enabled: boolean;
@@ -218,6 +225,7 @@ const REFUSALS: Record<string, string> = {
   stars: 'Not enough stars yet.',
   nothing: 'There is nothing of that to sell.',
   'not-owned': 'Buy that first.',
+  locked: 'That opens when you reach the Far Islands (beat the Scrap King), or win it by beating its boss.',
 };
 
 /** A question for a crate or a Hangar purchase: from the focus pack, never one the server can't mark. */
@@ -261,7 +269,7 @@ export async function handleFalcon(services: FalconServices, player: string, bod
 
   if (action === 'load') {
     const day = today();
-    const [settings, saved, runs] = await Promise.all([services.settings(player), services.load(player), services.runsToday(player, day)]);
+    const [settings, saved, runs] = await Promise.all([services.settings(player), loadSaved(services, player), services.runsToday(player, day)]);
     if (!settings || saved === 'busy' || runs === 'busy') return busy();
     const unlimited = settings.unlimited === true;
     const double = !unlimited && settings.double === true;
@@ -281,7 +289,7 @@ export async function handleFalcon(services: FalconServices, player: string, bod
   const double = !unlimited && settings.double === true;
 
   if (action === 'guide') {
-    const saved = await services.load(player);
+    const saved = await loadSaved(services, player);
     if (saved === 'busy') return busy();
     const next: Progress = { ...saved.progress, guideDone: true };
     const done = await services.saveProgress(player, saved.version, next);
@@ -297,7 +305,7 @@ export async function handleFalcon(services: FalconServices, player: string, bod
     const def = waveFrom(body.wave);
     if (!def) return bad();
     const gentle = body.gentle === true || settings.gentle === true;
-    const saved = await services.load(player);
+    const saved = await loadSaved(services, player);
     if (saved === 'busy') return busy();
     if (!waveOpen(saved.progress, def.n, today(), unlimited, double)) {
       return { status: 409, body: { error: 'That wave isn’t open yet. One new wave opens each day.', code: 'locked' } };
@@ -355,7 +363,7 @@ export async function handleFalcon(services: FalconServices, player: string, bod
     if (!isSeed(seed) || typeof body.inputs !== 'string') return bad();
     const masks = decodeInputs(body.inputs);
     if (!masks) return bad();
-    const [run, saved] = await Promise.all([services.run(player, seed), services.load(player)]);
+    const [run, saved] = await Promise.all([services.run(player, seed), loadSaved(services, player)]);
     if (run === 'busy' || saved === 'busy') return busy();
     if (!run) return { status: 404, body: { error: 'That flight isn’t yours.', code: 'not-yours' } };
     if (!run.open) return { status: 409, body: { error: 'That flight is already saved.', code: 'ended' } };
@@ -389,7 +397,7 @@ export async function handleFalcon(services: FalconServices, player: string, bod
       });
       if (done === 'busy') return busy();
       if (done) break;
-      const [fresh, other] = await Promise.all([services.load(player), services.run(player, seed)]);
+      const [fresh, other] = await Promise.all([loadSaved(services, player), services.run(player, seed)]);
       if (fresh === 'busy' || other === 'busy') return busy();
       if (!other || !other.open || tries >= 2) return { status: 409, body: { error: 'That flight is already saved.', code: 'ended' } };
       current = fresh;
@@ -413,7 +421,7 @@ export async function handleFalcon(services: FalconServices, player: string, bod
 
 /** The Hangar: ask / answer / sell / fit. */
 async function shop(services: FalconServices, player: string, body: Record<string, unknown>, settings: Settings): Promise<Reply> {
-  const saved = await services.load(player);
+  const saved = await loadSaved(services, player);
   if (saved === 'busy') return busy();
   const p = saved.progress;
   const save = async (next: Progress, extra: Partial<ShopReply> = {}): Promise<Reply> => {
@@ -429,6 +437,7 @@ async function shop(services: FalconServices, player: string, body: Record<strin
     const item = gearById(body.ask);
     if (!item) return refuse('unknown');
     const price = priceOf(p.gear, item.id);
+    if (!gearOpen(p, item.id)) return refuse('locked');
     if (price === null) return refuse('maxed');
     if (p.stars < price) return refuse('stars');
     if (!settings.maths) {
@@ -480,6 +489,13 @@ async function shop(services: FalconServices, player: string, body: Record<strin
   if (body.fit !== undefined) {
     if (body.fit !== null && typeof body.fit !== 'string') return bad();
     const next = fitItem(p, body.fit as string | null);
+    if ('refused' in next) return refuse(next.refused);
+    return save(next);
+  }
+
+  if (body.paint !== undefined) {
+    if (body.paint !== null && typeof body.paint !== 'string') return bad();
+    const next = fitPaint(p, body.paint as string | null);
     if ('refused' in next) return refuse(next.refused);
     return save(next);
   }

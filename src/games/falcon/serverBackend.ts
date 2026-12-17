@@ -34,6 +34,7 @@ export function fromServer(send: Send): FalconBackend {
     shopAnswer: async (value, ms) => (await ask({ type: 'shop', answer: value, ms })) as unknown as ShopReply,
     shopSell: async (item) => (await ask({ type: 'shop', sell: item })).progress as PublicProgress,
     shopFit: async (special) => (await ask({ type: 'shop', fit: special })).progress as PublicProgress,
+    shopPaint: async (paint) => (await ask({ type: 'shop', paint })).progress as PublicProgress,
     guideDone: async () => (await ask({ type: 'guide' })).progress as PublicProgress,
   };
 }

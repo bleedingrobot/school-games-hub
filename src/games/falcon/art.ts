@@ -41,8 +41,6 @@ const GROUND_NAMES = [
 /** A sector's painted ground strip (1 to 10). */
 export const groundUrl = (sector: number): string | undefined => artUrl(`ground/${GROUND_NAMES[Math.max(0, Math.min(GROUND_NAMES.length - 1, sector - 1))]}`);
 
-/** The paint jobs (A.3): the plane's picture in each, optional like every painting. */
-export const paintSprite = (paint: string | null | undefined): string | undefined => (paint ? artUrl(`hero/paint-${paint}`) : undefined);
 
 export type SpriteName =
   | 'hero/falcon' | 'hero/falcon-bank' | 'hero/wingmate'
@@ -50,7 +48,7 @@ export type SpriteName =
   | 'enemies/tank' | 'enemies/boat' | 'enemies/turret' | 'enemies/crab' | 'enemies/moa' | 'enemies/king'
   | 'enemies/sub' | 'enemies/kite' | 'enemies/skater' | 'enemies/burrower' | 'enemies/fixer' | 'enemies/lantern' | 'enemies/shieldbot'
   | 'enemies/octopus' | 'enemies/stormkite' | 'enemies/walrus' | 'enemies/drill' | 'enemies/crane' | 'enemies/owl' | 'enemies/queen'
-  | 'items/crate' | 'items/star' | 'items/rocket' | 'guide/kea';
+  | 'items/crate' | 'items/star' | 'items/rocket' | 'guide/kea' | `hero/paint-${string}`;
 
 const cache = new Map<string, HTMLImageElement | null>();
 

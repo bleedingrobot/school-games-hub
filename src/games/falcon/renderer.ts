@@ -259,6 +259,11 @@ export class Scene {
     if (beam) drawLaser(ctx, v.x(beam.x), v.y(beam.y0), v.y(beam.y1), beam.w * T, f.time);
     for (const b of s.bullets) drawPlayerShot(ctx, v.x(b.x), v.y(b.y), T, b.vx, b.vy, b.kind);
 
+    // Loose stars from the Star magnet.
+    for (const d of s.drops) {
+      star(ctx, v.x(d.x), v.y(d.y), T * 0.22, f.time * 3 + d.x);
+    }
+
     // The plane and its wingmates.
     const wing = wingPositions(s);
     const alive = s.outcome !== 'limped' || f.limp !== null;
@@ -266,7 +271,7 @@ export class Scene {
       const flicker = planeSafe(s) && s.outcome === 'flying' && Math.floor(f.time * 14) % 2 === 0 ? 0.5 : 1;
       const py = s.y + (f.limp ?? 0) * 2.2;
       for (const wm of wing) drawFalcon(ctx, v.x(wm.x), v.y(wm.y + (f.limp ?? 0) * 2.2), T, { bank: f.bank, time: f.time, scale: 0.55, wing: true, alpha: flicker });
-      drawFalcon(ctx, v.x(s.x), v.y(py), T, { bank: f.limp !== null ? Math.sin(f.limp * 6) * 0.7 : f.bank, time: f.time, alpha: flicker });
+      drawFalcon(ctx, v.x(s.x), v.y(py), T, { paint: s.loadout.paint, bank: f.limp !== null ? Math.sin(f.limp * 6) * 0.7 : f.bank, time: f.time, alpha: flicker });
     }
 
     for (const sh of s.shots) drawEnemyShot(ctx, v.x(sh.x), v.y(sh.y), T, f.time, sh.kind);

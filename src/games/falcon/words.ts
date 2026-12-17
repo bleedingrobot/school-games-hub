@@ -147,6 +147,7 @@ export function howToPlay(): Array<{ id: string; title: string; text: string }> 
     { id: 'bosses', title: 'Bosses', text: 'Every fourth wave ends with a boss. Knock off its guns first. Then the glowing core can be hurt. Bosses cost you shield but they can’t win.' },
     { id: 'medals', title: 'Medals', text: `Clear a wave for bronze. Pop ${pct(SILVER_RATE)} of the Swarm for silver. Pop ${pct(GOLD_RATE)} and keep at least half your shield for gold. Gold needs normal mode.` },
     { id: 'hangar', title: 'The Hangar', text: `Spend stars on twin guns, ${specials}, shield plating (${shield}), bombs and wingmates. Each buy asks one quick question first. You can sell gear for half its price.` },
+    { id: 'far', title: 'Far Islands gear', text: 'Beat the Scrap King for a star magnet and a tail gun. Each new boss wins a paint job.' },
     { id: 'gentle', title: 'Gentle mode', text: `Red shots fly at ${pct(GENTLE_SHOT)} speed and take ${pct(GENTLE_DAMAGE)} of the shield. Clearing a wave still opens the next one. Gold needs normal mode.` },
     { id: 'waves', title: 'Forty waves', text: `${FAR_FROM - 1} waves in the Home Islands. Beat the Scrap King to open ${WAVES.length - FAR_FROM + 1} more in the Far Islands. One new wave opens each day. Replays of a beaten wave keep a quarter of their stars. You get ${RUNS_A_DAY} flights a day.` },
   ];

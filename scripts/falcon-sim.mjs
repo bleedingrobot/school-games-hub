@@ -1,7 +1,7 @@
 // Falcon Flight's sim: the bot flies every wave (starting loadout in Gentle mode, a mid loadout in normal mode, every crate
 // answered right and every crate wrong, plus the starting loadout in normal mode), checks the server's replay gets the same
 // flight, and prints the result, pop rate, shield, stars and how long it took.
-// Run from the project folder: npm run falcon:sim  [-- --json] [-- --wave 3] [-- --quick] [-- --loadout guns=3,special=spread,level=2,shield=2]
+// Run from the project folder: npm run falcon:sim  [-- --json] [-- --wave 3] [-- --quick] [-- --loadout guns=3,special=spread,level=2,shield=2,magnet=2,tail=1]
 // (package.json has no falcon:sim line yet: `node scripts/falcon-sim.mjs` works the same.)
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -36,7 +36,7 @@ let custom = null;
 const spec = arg('--loadout');
 if (spec) {
   const kv = Object.fromEntries(spec.split(',').map((p) => p.split('=')));
-  custom = { guns: +(kv.guns ?? 1), special: kv.special ?? null, specialLevel: +(kv.level ?? 0), shield: +(kv.shield ?? 1), bombs: +(kv.bombs ?? 0), wingmates: +(kv.wing ?? 0) };
+  custom = { guns: +(kv.guns ?? 1), special: kv.special ?? null, specialLevel: +(kv.level ?? 0), shield: +(kv.shield ?? 1), bombs: +(kv.bombs ?? 0), wingmates: +(kv.wing ?? 0), magnet: +(kv.magnet ?? 0), tail: +(kv.tail ?? 0), paint: null };
 }
 
 let bad = 0;
@@ -47,6 +47,8 @@ const plans = [
   ['mid normal right', custom ?? mod.MID_LOADOUT, false, true],
   ['mid normal wrong', custom ?? mod.MID_LOADOUT, false, false],
   ['start normal', mod.START_LOADOUT, false, true],
+  // The Far Islands gear: Rocket pods 2, Star magnet 2, Tail gun 2 (must clear and replay the same).
+  ['far gear normal', { ...mod.MID_LOADOUT, special: 'rockets', specialLevel: 2, magnet: 2, tail: 2 }, false, true],
 ];
 
 for (const def of mod.WAVES) {
@@ -67,7 +69,7 @@ for (const def of mod.WAVES) {
       stars: s.starsGot, crates: s.crates.filter(Boolean).length + '/' + s.crates.length, medal: mod.medalFor(s, course), ms, replay: same,
     };
     // The contract: every wave cleared in gentle (start) and normal (mid); waves 1 to 3 cleared with the starting loadout.
-    const must = label !== 'start normal' || def.n <= 3;
+    const must = (label !== 'start normal' || def.n <= 3);
     if (must && (s.outcome !== 'cleared' || !same)) {
       bad++;
       result.problem = true;
