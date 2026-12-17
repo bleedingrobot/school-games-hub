@@ -64,7 +64,7 @@ it('checks each request (sign-in, POST, body, too many asks, teacher switch) and
   expect((await play('pupil-a', { ...win, waves: 4 })).body.code).toBe('bad');
   expect((await play('pupil-a', { ...win, flames: 0 })).body.code).toBe('bad');
   const done = await play('pupil-a', win);
-  expect(done.body).toMatchObject({ won: true, right: 2, firstWin: true, opened: 2, points: 5 * POINTS.wave + POINTS.win + POINTS.firstWin });
+  expect(done.body).toMatchObject({ won: true, right: 2, firstWin: true, opened: 2, nextOpen: false, points: 5 * POINTS.wave + POINTS.win + POINTS.firstWin });
   expect(done.body.progress).toMatchObject({ battles: 1, wins: 1, builds: 2, flawless: 1, guideDone: true });
   expect((await play('pupil-a', win)).body.code).toBe('ended');
   expect(log.points).toEqual([{ player: 'pupil-a', points: 13, once: `cinderwatch:${seed}` }]);
@@ -97,6 +97,10 @@ it('checks each request (sign-in, POST, body, too many asks, teacher switch) and
   expect(p.lands['1']).toEqual({ plays: 2, wins: 1, best: 5, bestFlames: 12, wonOn: D1 });
   // The next land opens the day after the first win; a later win never moves that day.
   expect([landOpen(p, 2, D1), opensTomorrow(p, 2, D1), landOpen(p, 2, D2), furthestOpen(p, D2)]).toEqual([false, true, true, 2]);
+  // Unlimited today opens it straight away; a Double Turns Day allows two new lands today, not three.
+  expect([landOpen(p, 2, D1, true), opensTomorrow(p, 2, D1, true), landOpen(p, 2, D1, false, true)]).toEqual([true, false, true]);
+  const two = addBattle(p, { land: 2, won: true, waves: 5, flames: 9, slain: 80, builds: 9 }, D1).progress;
+  expect([landOpen(two, 3, D1, false, true), landOpen(two, 3, D1, true), nextStep(two, D1, false, true)]).toEqual([false, true, expect.stringMatching(/^Mirefen opens tomorrow/)]);
   expect(nextStep(p, D1)).toMatch(/^Frostfall opens tomorrow/);
   expect(addBattle(p, { land: 1, won: true, waves: 5, flames: 3, slain: 1, builds: 1 }, D2)).toMatchObject({ firstWin: false, progress: { lands: { 1: { wonOn: D1 } } } });
   // An old save (no day kept) leaves its next land open.

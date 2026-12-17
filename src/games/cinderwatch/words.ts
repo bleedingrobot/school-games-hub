@@ -36,6 +36,7 @@ export const RESULT_LINES = {
   lost: 'The beacon went out.',
   lostCheer: 'Build towers near the start of the road, and upgrade the busy ones. You can do it!',
   firstWin: 'Tomorrow a new land opens:',
+  openNow: 'A new land is open!',
   allLands: 'You have won every land!',
   notSaved: 'That battle couldn’t be saved. Play again to try for points.',
 } as const;

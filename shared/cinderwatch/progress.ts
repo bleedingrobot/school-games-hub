@@ -3,6 +3,7 @@
  * finished battle adds, and the next-step line. The migration's counts read these same field names.
  */
 import { LANDS, MAX_FLAMES, WAVES_PER_BATTLE, landByN } from './config';
+import { turnsToday } from '../unlimited';
 
 export interface LandRecord {
   /** Battles finished here (won or lost). */
@@ -61,21 +62,27 @@ export const landsWon = (p: Progress): number => LANDS.filter((l) => (p.lands[St
 
 /** Land 1 is always open; each next land opens the NZ day after the one before it is first won (one new land a day).
  * `today` is the NZ day (YYYY-MM-DD). */
-export const landOpen = (p: Progress, n: number, today: string): boolean => {
+/** Lands first won today. */
+const newToday = (p: Progress, today: string): number => Object.values(p.lands).filter((r) => r.wonOn === today).length;
+
+/** Land 1 is always open; each next land opens the NZ day after the one before it is first won (one new land a day).
+ * `today` is the NZ day (YYYY-MM-DD). The teacher's "Unlimited today" opens it straight away; a Century Chest Double Turns
+ * Day (`double`) lets two new lands open today. A land once won stays open. */
+export const landOpen = (p: Progress, n: number, today: string, unlimited = false, double = false): boolean => {
   if (!landByN(n)) return false;
-  if (n === 1) return true;
+  if (n === 1 || (p.lands[String(n)]?.wins ?? 0) > 0) return true;
   const before = p.lands[String(n - 1)];
-  return !!before && before.wins > 0 && (!before.wonOn || before.wonOn < today);
+  if (!before || before.wins === 0) return false;
+  return unlimited || !before.wonOn || before.wonOn < today || newToday(p, today) < turnsToday(1, double);
 };
 
-/** The land won today whose next land opens tomorrow, if any. */
-export const opensTomorrow = (p: Progress, n: number, today: string): boolean => {
-  const before = p.lands[String(n - 1)];
-  return !!landByN(n) && n > 1 && !!before && before.wins > 0 && before.wonOn === today;
-};
+/** Is land n waiting for tomorrow (the land before it is won, but today's new land is used)? */
+export const opensTomorrow = (p: Progress, n: number, today: string, unlimited = false, double = false): boolean =>
+  !!landByN(n) && n > 1 && (p.lands[String(n - 1)]?.wins ?? 0) > 0 && !landOpen(p, n, today, unlimited, double);
 
 /** The furthest open land. */
-export const furthestOpen = (p: Progress, today: string): number => LANDS.filter((l) => landOpen(p, l.n, today)).reduce((m, l) => Math.max(m, l.n), 1);
+export const furthestOpen = (p: Progress, today: string, unlimited = false, double = false): number =>
+  LANDS.filter((l) => landOpen(p, l.n, today, unlimited, double)).reduce((m, l) => Math.max(m, l.n), 1);
 
 export interface BattleSummary {
   land: number;
@@ -121,11 +128,11 @@ export function addBattle(before: Progress, b: BattleSummary, today: string): Ad
 }
 
 /** The always-there next step: one sentence, one action. */
-export function nextStep(p: Progress, today: string): string {
+export function nextStep(p: Progress, today: string, unlimited = false, double = false): string {
   if (p.battles === 0) return 'Start in Ashen Pass: tap a glowing flag, answer the question, and your tower is built.';
-  const next = LANDS.find((l) => landOpen(p, l.n, today) && (p.lands[String(l.n)]?.wins ?? 0) === 0);
+  const next = LANDS.find((l) => landOpen(p, l.n, today, unlimited, double) && (p.lands[String(l.n)]?.wins ?? 0) === 0);
   if (next) return `Beat ${next.boss} in ${next.name} to open the next land.`;
-  const waiting = LANDS.find((l) => opensTomorrow(p, l.n, today));
+  const waiting = LANDS.find((l) => opensTomorrow(p, l.n, today, unlimited, double));
   if (waiting) return `${waiting.name} opens tomorrow. Play any land you have won to beat your best.`;
   const notFlawless = LANDS.find((l) => (p.lands[String(l.n)]?.bestFlames ?? 0) < MAX_FLAMES);
   if (notFlawless) return `Every land is won! Try to win ${notFlawless.name} without losing a single flame.`;

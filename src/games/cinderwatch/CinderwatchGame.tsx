@@ -108,7 +108,7 @@ function MapScreen({ load, error, starting, onPlay, onHowTo, onRetry }: {
   const back = artUrl('map');
   const p = load?.progress;
   // With 20 lands, bring the newest open one into view.
-  const furthest = p && load ? furthestOpen(p, load.today) : 1;
+  const furthest = p && load ? furthestOpen(p, load.today, load.unlimited, load.double) : 1;
   useEffect(() => {
     if (furthest > 3) document.getElementById(`cw-land-${furthest}`)?.scrollIntoView({ block: 'center' });
   }, [furthest]);
@@ -132,7 +132,7 @@ function MapScreen({ load, error, starting, onPlay, onHowTo, onRetry }: {
           </p>
           <ol className="cw-lands" aria-label={SHORT.pick}>
             {LANDS.map((land) => (
-              <LandCard key={land.n} land={land} progress={p} today={load.today} disabled={starting || !load.enabled} onPlay={() => onPlay(land)} />
+              <LandCard key={land.n} land={land} progress={p} today={load.today} unlimited={load.unlimited} double={load.double} disabled={starting || !load.enabled} onPlay={() => onPlay(land)} />
             ))}
           </ol>
           <div className="cw-map__foot">
@@ -149,9 +149,11 @@ function MapScreen({ load, error, starting, onPlay, onHowTo, onRetry }: {
   );
 }
 
-function LandCard({ land, progress, today, disabled, onPlay }: { land: Land; progress: Progress; today: string; disabled: boolean; onPlay: () => void }) {
-  const open = landOpen(progress, land.n, today);
-  const soon = !open && opensTomorrow(progress, land.n, today);
+function LandCard({ land, progress, today, unlimited, double, disabled, onPlay }: {
+  land: Land; progress: Progress; today: string; unlimited: boolean; double: boolean; disabled: boolean; onPlay: () => void;
+}) {
+  const open = landOpen(progress, land.n, today, unlimited, double);
+  const soon = !open && opensTomorrow(progress, land.n, today, unlimited, double);
   const rec = progress.lands[String(land.n)];
   const pic = artUrl(`land-${land.key}`);
   const [a, b] = LAND_COLOURS[land.key];
@@ -334,13 +336,14 @@ function Battle({ server, start, land, onMap, onAgain }: {
             {end.reply === 'saving' && <p>Saving…</p>}
             {end.reply === null && <p>{RESULT_LINES.notSaved}</p>}
             {!end.msg.won && <p>{RESULT_LINES.lostCheer}</p>}
-            {reply?.opened && nextLand && <p className="cw-results__new">{RESULT_LINES.firstWin} {nextLand.name}</p>}
+            {reply?.opened && nextLand && <p className="cw-results__new">{reply.nextOpen ? RESULT_LINES.openNow : RESULT_LINES.firstWin} {nextLand.name}</p>}
             {reply?.firstWin && !reply.opened && <p className="cw-results__new">{RESULT_LINES.allLands}</p>}
             <TrophyWonLine games={['cinderwatch']} watch={reply} />
             <AchievementPop games={['cinderwatch']} watch={reply} />
             <span className="cw-row">
-              {/* One new land a day: a first win's next land opens tomorrow, so there is no "On to" button. */}
-              <button type="button" className="cw-btn cw-btn--play" disabled={end.reply === 'saving'} onClick={() => onAgain(land)}>
+              {/* One new land a day: "On to" only when the next land is open today (Unlimited today, Double Turns Day). */}
+              {nextLand && reply?.nextOpen && <button type="button" className="cw-btn cw-btn--play" onClick={() => onAgain(nextLand)}>On to {nextLand.name}</button>}
+              <button type="button" className={nextLand && reply?.nextOpen ? 'cw-btn cw-btn--ghost' : 'cw-btn cw-btn--play'} disabled={end.reply === 'saving'} onClick={() => onAgain(land)}>
                 Play {land.name} again
               </button>
               <button type="button" className="cw-btn cw-btn--ghost" disabled={end.reply === 'saving'} onClick={() => onMap(reply?.progress)}>Map</button>

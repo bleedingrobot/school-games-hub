@@ -4,6 +4,7 @@ import { parseFocus } from '../../../shared/maths/focus';
 import type { FactStats } from '../../../shared/maths/leitner';
 import { unplayed, type KeptBattle, type Saved } from '../../../shared/cinderwatch/server';
 import { recordMathsAnswers } from '../_shared/recordAnswers';
+import { turnDay } from '../../../shared/unlimited';
 import { settingsReader } from '../_shared/settingsOf';
 import { userIdFromToken } from '../_shared/signIn';
 import { makeHandler } from './handler';
@@ -27,7 +28,8 @@ Deno.serve(
     async settings(player) {
       const row = await settingsRow(player);
       if (!row) return null;
-      return { enabled: row.cinderwatch_enabled === true };
+      // Unlimited today and a Century Chest Double Turns Day (an unlimited day beats it).
+      return { enabled: row.cinderwatch_enabled === true, ...turnDay(row, 'cinderwatch') };
     },
     async load(player) {
       const saved = await call<Saved | null>('cinderwatch_load', { player });
