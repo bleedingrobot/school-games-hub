@@ -9,6 +9,7 @@
  *   stand, shed                                                    Aunty Moana's fish stand and Tama's tackle shed
  *   fish-<id>                                                      one portrait per fish (22), for the catch card and fish log
  *   gus, moana, tama                                               the gull guide, the fish buyer and the shopkeeper
+ *   float, rod, gull-fly                                           the float, the rod (upright, tip at the top) and the flying gulls
  */
 const FILES = import.meta.glob('./art/paint/**/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 

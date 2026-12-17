@@ -5,11 +5,16 @@
  * Pure drawing: nothing here decides a rule. `Math.sin` and friends are fine here (display only).
  */
 import type { SpotId, Time } from '../../../shared/reel/config';
-import { picture, spotArt } from './art';
+import { fishArt, picture, spotArt } from './art';
 import { drawFish, drawFloat } from './drawKit';
 import type { Fx } from './effects';
 
 const TAU = Math.PI * 2;
+/** How far up the painted rod its reel sits (share of the painting's height from the bottom). */
+const ROD_REEL_AT = 0.24;
+/** Where the painted rod's handle end and tip sit across the painting (share of its width). */
+const ROD_BUTT_X = 0.15;
+const ROD_TIP_X = 0.4;
 
 interface Look {
   skyTop: string;
@@ -97,11 +102,23 @@ export function drawGulls(ctx: CanvasRenderingContext2D, w: number, hy: number, 
   ctx.lineWidth = Math.max(2, w * 0.004);
   ctx.lineCap = 'round';
   ctx.globalAlpha = 0.9;
+  const gull = picture('gull-fly');
   for (let i = 0; i < 3; i++) {
     const x = ((seeded(i + 7) * w + t * (14 + i * 6)) % (w + 120)) - 60;
     const y = hy * (0.18 + 0.12 * i) + (still ? 0 : Math.sin(t * 0.7 + i) * 8);
     const s = Math.min(w, 800) * (0.016 + i * 0.004);
     const flap = still ? 0.35 : Math.sin(t * (4 + i) + i * 2) * 0.55;
+    if (gull) {
+      // The painted gull, its wings beating (squashed up and down); it faces left in the painting, and flies right.
+      const gw = s * 3.2;
+      const gh = gw * (gull.naturalHeight / gull.naturalWidth);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(-1, 0.72 + 0.28 * Math.cos(flap * 2.6));
+      ctx.drawImage(gull, -gw / 2, -gh / 2, gw, gh);
+      ctx.restore();
+      continue;
+    }
     ctx.beginPath();
     ctx.moveTo(x - s, y - s * flap);
     ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.5 - s * flap * 0.3, x, y);
@@ -223,6 +240,48 @@ export function drawWater(ctx: CanvasRenderingContext2D, w: number, h: number, h
   }
 }
 
+/** Where the sea meets the sky in each spot's painting, as a share of the painting's height (measured on the paintings). */
+const PAINTED_HORIZON: Partial<Record<SpotId, number>> = { wharf: 0.45, beach: 0.32, rocks: 0.31, harbour: 0.43, deep: 0.4 };
+
+/**
+ * Moving water over a painted backdrop: only faint waves and glints, between the painting's own horizon and the nearest the
+ * float comes, fading out toward the front, so the painted wharf, sand, rocks and boats stay dry and clear (James, 18 Dec 2026).
+ */
+export function drawPaintedSea(ctx: CanvasRenderingContext2D, w: number, top: number, bottom: number, time: Time, t: number, still: boolean): void {
+  const L = LOOKS[time];
+  const span = Math.max(20, bottom - top);
+  ctx.save();
+  for (let i = 0; i < 8; i++) {
+    const k = (i + 1) / 9;
+    const y = top + Math.pow(k, 1.5) * span;
+    const amp = 1 + k * 4;
+    const len = 50 + k * 110;
+    const ph = still ? i : t * (0.7 + k * 0.8) + i * 1.7;
+    ctx.beginPath();
+    for (let x = -10; x <= w + 10; x += 14) {
+      const yy = y + Math.sin(x / len + ph) * amp + Math.sin(x / (len * 0.43) - ph * 1.3) * amp * 0.35;
+      if (x === -10) ctx.moveTo(x, yy);
+      else ctx.lineTo(x, yy);
+    }
+    ctx.globalAlpha = (i % 3 === 0 ? 0.22 : 0.12) * (1 - k * 0.6);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1 + k * 1.6;
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (!still) {
+    const sx = (L.sun?.x ?? 0.5) * w;
+    ctx.fillStyle = L.glint;
+    for (let i = 0; i < 22; i++) {
+      const k = seeded(i + 200);
+      const y = top + 3 + Math.pow(k, 1.6) * span * 0.95;
+      const x = sx + (seeded(i + 300) - 0.5) * w * 0.34 * (0.3 + k) + Math.sin(t * 1.4 + i) * 6;
+      if (Math.sin(t * 3 + i * 5) > 0.3) ctx.fillRect(x, y, 2 + k * 12, 1 + k * 1.6);
+    }
+  }
+  ctx.restore();
+}
+
 /** What the fishing screen shows from one moment to the next (set by FishingScreen each frame). */
 export interface FishView {
   time: number;
@@ -309,13 +368,14 @@ export class FishScene {
         ctx.fillStyle = this.time === 'night' ? 'rgba(6,16,50,0.55)' : this.time === 'evening' ? 'rgba(255,120,60,0.18)' : 'rgba(255,190,140,0.14)';
         ctx.fillRect(0, 0, w, h);
       }
-      drawWater(ctx, w, h, hy, this.time, t, still, true);
+      const top = (h - painted.naturalHeight * k) / 2;
+      drawPaintedSea(ctx, w, top + painted.naturalHeight * k * (PAINTED_HORIZON[this.spot] ?? 0.4), this.floatAt(0).y, this.time, t, still);
     } else {
       drawSky(ctx, w, hy, this.time, t);
       drawHeadland(ctx, w, hy, this.time, this.spot);
       drawWater(ctx, w, h, hy, this.time, t, still);
     }
-    drawGulls(ctx, w, hy, t, still);
+    drawGulls(ctx, w, painted ? h * 0.4 : hy, t, still);
 
     this.drawSea(ctx, v, fx);
     if (!painted) this.drawShore(ctx);
@@ -344,7 +404,17 @@ export class FishScene {
       if (v.jump > 0 && v.jump < 1) {
         // The fish leaps: full colour, an arc up and over.
         const lift = Math.sin(v.jump * Math.PI) * this.h * 0.2;
-        drawFish(ctx, v.fish.id, p.x, p.y - lift, fishLen * 1.05, { rot: (v.jump - 0.5) * -1.6 * dir, flip: dir < 0, wag });
+        const art = picture(fishArt(v.fish.id));
+        if (art) {
+          const fw = fishLen * 1.15;
+          const fh = fw * (art.naturalHeight / art.naturalWidth);
+          ctx.save();
+          ctx.translate(p.x, p.y - lift);
+          ctx.rotate((v.jump - 0.5) * -1.6 * dir);
+          if (dir < 0) ctx.scale(-1, 1);
+          ctx.drawImage(art, -fw / 2, -fh / 2, fw, fh);
+          ctx.restore();
+        } else drawFish(ctx, v.fish.id, p.x, p.y - lift, fishLen * 1.05, { rot: (v.jump - 0.5) * -1.6 * dir, flip: dir < 0, wag });
       } else {
         ctx.save();
         ctx.globalAlpha = 0.5;
@@ -379,6 +449,39 @@ export class FishScene {
     const tip = this.rodTip(bend - swing * 1.4);
     // The rod: a tapered curve.
     const mid = { x: (base.x + tip.x) / 2 + bend * this.w * 0.03, y: (base.y + tip.y) / 2 + bend * this.h * 0.05 };
+    const rod = picture('rod');
+    if (rod) this.drawPaintedRod(ctx, rod, base, tip, v);
+    else this.drawRod(ctx, base, mid, tip, v);
+    this.drawLine(ctx, v, tip);
+  }
+
+  /** James's painted rod (upright in the painting, tip at the top), turned to run from the handle to the tip. */
+  private drawPaintedRod(ctx: CanvasRenderingContext2D, rod: HTMLImageElement, base: Pt, tip: Pt, v: FishView): void {
+    const dx = tip.x - base.x;
+    const dy = tip.y - base.y;
+    const len = Math.hypot(dx, dy) * 1.12;
+    // A touch wider than painted so the slim rod still reads on a big screen.
+    const rw = len * (rod.naturalWidth / rod.naturalHeight) * 1.3;
+    ctx.save();
+    ctx.translate(base.x, base.y);
+    // The painted rod leans a little (its handle 0.15 and its tip 0.40 of the way across), so turn that lean out too.
+    ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2 - Math.atan2((ROD_TIP_X - ROD_BUTT_X) * rw, len));
+    // The painting's bottom sits a little below the screen edge so the tip meets the line.
+    ctx.drawImage(rod, -ROD_BUTT_X * rw, -len + len * 0.11, rw, len);
+    if (v.reeling) {
+      // A turning glint on the reel (it sticks out to the right) while winding.
+      const ry = -len * (ROD_REEL_AT - 0.11);
+      const rx = (0.66 - ROD_BUTT_X) * rw;
+      const a = v.time * 14;
+      ctx.fillStyle = '#ff8a2a';
+      ctx.beginPath();
+      ctx.arc(rx + Math.cos(a) * rw * 0.14, ry + Math.sin(a) * rw * 0.14, Math.max(3, rw * 0.05), 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  private drawRod(ctx: CanvasRenderingContext2D, base: Pt, mid: Pt, tip: Pt, v: FishView): void {
     ctx.save();
     ctx.lineCap = 'round';
     for (const [lw, col] of [[this.w * 0.016 + 3, '#2d1b10'], [this.w * 0.011 + 2, '#7a4a28']] as const) {
@@ -417,7 +520,9 @@ export class FishScene {
     ctx.arc(rx - rr * 0.8 + Math.cos(spin) * rr * 0.8, ry + Math.sin(spin) * rr * 0.8, rr * 0.22, 0, TAU);
     ctx.fill();
     ctx.restore();
+  }
 
+  private drawLine(ctx: CanvasRenderingContext2D, v: FishView, tip: Pt): void {
     // The line, from the tip to the float (or flying with it during a cast).
     let end: Pt | null = null;
     let slack = 0.5;

@@ -18,8 +18,8 @@ server). The original's multiplayer server, quests and NPC talk were not used.
 
 - **Right answers make it rain.** The rain cloud button opens the shared QuestionModal ("Make it rain"), questions from the
   pupil's ladder focus (`makeRunQuestions`, batches of 20 made and marked on the server, answers never sent). Each right answer
-  = 20 s of rain (stored up to 5 min) and a tip of 2 + level coins. In rain, crops and buildings work at full speed; without
-  it, at 10% (and at most 8 hours while away). So answering is what grows the farm; tapping only spends what maths earned.
+  = 60 s of rain (stored up to 5 min; was 20 s until 18 Dec 2026, when James asked for less maths, and one question per tap) and a tip of 2 + level coins. In rain, crops and buildings work at full speed; without
+  it, at 25% (was 10%; and at most 8 hours while away). So answering is what grows the farm; tapping only spends what maths earned.
 - A right answer under 0.8 s is marked but earns nothing (too quick). 100 rewarded answers a day.
 - Every answer goes into the maths records (question log, ladder), like every other maths game.
 - Points: 1 per 5 right answers (at most 10 a day) + 2 per new farm level.
