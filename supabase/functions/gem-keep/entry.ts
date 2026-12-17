@@ -61,5 +61,6 @@ Deno.serve(
       return error === null ? { ok: true, value: saved } : failure('record_fact_answers', error);
     },
     importProgress: (player, levels) => call('import_gem_keep_progress', { player, levels }),
+    recordExtra: (player, item) => call('record_gem_keep_extra', { player, item }),
   }),
 );

@@ -135,6 +135,7 @@ export class GameEngine {
     this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     this.fx.reducedMotion = this.reducedMotion;
     this.fx.night = hasBoard(this.level.id);
+    this.fx.look = this.options.look;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
