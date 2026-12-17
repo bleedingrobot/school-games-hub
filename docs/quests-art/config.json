@@ -726,7 +726,7 @@
     },
     {
       "name": "quest-boostball-daily",
-      "prompt": "A wide cartoon picture of a sporty little racing car with four big wheels, windows and a roof, like a real toy car seen from the side, a rocket booster on its back blasting an orange flame; the car is a machine with headlights only, no face, no eyes, no mouth, no cartoon character, leaping to hit a giant white football on a green stadium pitch under a sunny sky, the crowd as soft colour blobs far away, bright and friendly, no words.",
+      "prompt": "A wide storybook painting of a small white toy rally buggy seen from behind, driving away, a rocket booster on its back blasting an orange flame, leaping towards a giant white football on a green stadium pitch under a sunny sky, the crowd as soft colour blobs far away, vehicle only, not a character, no face, no eyes, bright and friendly, no words.",
       "size": [
         1536,
         640
@@ -737,7 +737,7 @@
     },
     {
       "name": "quest-boostball-total",
-      "prompt": "A wide cartoon picture of three sporty little racing cars (blue, purple and gold) with four big wheels, windows and roofs, like real toy cars, rocket boosters blasting long curling orange trails, racing across a big green stadium pitch towards a giant football, a golden trophy shining in the distance; the cars are machines with headlights only, no faces, no eyes, no mouths, no cartoon characters, bright and cheerful, no words.",
+      "prompt": "A wide storybook painting of three small toy rally buggies (blue, purple and gold) seen from behind, driving away across a big green stadium pitch, rocket boosters blasting long curling orange flame trails, a giant football ahead and a golden trophy shining in the distance, vehicles only, not characters, no faces, no eyes, bright and cheerful, no words.",
       "size": [
         1536,
         640
