@@ -145,14 +145,37 @@ export class Scene {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.save();
+    ctx.translate(f.shakeX, f.shakeY);
+    this.drawSea(ctx, w, h, scroll, f.time, v);
     if (panels) {
+      // Wide screens: the islands carry on past both sides of the field so the whole window is the sky, a little dimmed
+      // outside the field (where nothing flies) with a soft glowing edge. Each side copy is shifted up the course so the
+      // pattern doesn't repeat side by side, and every other painted strip is mirrored so its edges meet.
+      const span = FIELD_W * T;
+      const cols = Math.ceil(ox / span);
+      for (let n = -cols; n <= cols; n++) {
+        if (n === 0) continue;
+        const dx = n * span;
+        const shift = n * 5.3;
+        const sv: ToScreen = { x: (fx) => v.x(fx) + dx, y: v.y, T };
+        this.drawGroundLayer(ctx, scroll + shift, sv, w, h, n % 2 !== 0);
+        this.drawClouds(ctx, scroll + shift, sv, 1.35, 0.6, f.time, false);
+      }
+      ctx.fillStyle = 'rgba(4, 22, 44, 0.34)';
+      ctx.fillRect(-20, -20, ox + 20, h + 40);
+      ctx.fillRect(ox + span, -20, w - ox - span + 20, h + 40);
+      for (const ex of [ox, ox + span]) {
+        const g = ctx.createLinearGradient(ex - T * 0.35, 0, ex + T * 0.35, 0);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        g.addColorStop(0.5, 'rgba(255, 255, 255, 0.28)');
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(ex - T * 0.35, -20, T * 0.7, h + 40);
+      }
       ctx.beginPath();
-      ctx.rect(ox, 0, FIELD_W * T, h);
+      ctx.rect(ox, -20, span, h + 40);
       ctx.clip();
     }
-    ctx.translate(f.shakeX, f.shakeY);
-
-    this.drawSea(ctx, w, h, scroll, f.time, v);
     this.drawGroundLayer(ctx, scroll, v, w, h);
     this.drawClouds(ctx, scroll, v, 1.35, 0.6, f.time, false);
 
@@ -261,14 +284,22 @@ export class Scene {
     }
   }
 
-  private drawGroundLayer(ctx: CanvasRenderingContext2D, scroll: number, v: ToScreen, w: number, h: number): void {
+  private drawGroundLayer(ctx: CanvasRenderingContext2D, scroll: number, v: ToScreen, w: number, h: number, mirror = false): void {
     const img = picture(`ground/${['sunny-bay', 'bush-ranges', 'fire-mountain'][this.sector - 1]}` as never);
     if (img && groundUrl(this.sector)) {
       // A painted strip, 9 units wide and tall enough to repeat.
       const tileH = (img.naturalHeight / img.naturalWidth) * FIELD_W;
       const off = ((scroll % tileH) + tileH) % tileH;
+      const x0 = v.x(0);
+      const span = FIELD_W * this.T;
       for (let y = -tileH + off; y < FIELD_H + (h - this.layout.oy) / this.T + tileH; y += tileH) {
-        ctx.drawImage(img, v.x(0), v.y(y), FIELD_W * this.T, tileH * this.T + 1);
+        if (mirror) {
+          ctx.save();
+          ctx.translate(x0 + span, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(img, 0, v.y(y), span, tileH * this.T + 1);
+          ctx.restore();
+        } else ctx.drawImage(img, x0, v.y(y), span, tileH * this.T + 1);
       }
       return;
     }
