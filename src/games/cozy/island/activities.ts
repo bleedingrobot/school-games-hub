@@ -4,6 +4,8 @@
    Adapted from Cozy Island by Juwen Lie (MIT). Changes: no village, desk mode or focus-timer rewards; landing a
    fish, harvesting, cooking a dish and logging a bird each wait for a maths question (Cozy.askMaths); words for
    ages 7 to 11. */
+import { pictureEl } from './art';
+
 export function installActivities(Cozy, THREE) {
   const ui = Cozy.ui;
   const sound = Cozy.sound;
@@ -206,7 +208,7 @@ export function installActivities(Cozy, THREE) {
             Cozy.events.emit('harvest', seed);
             sound.pop();
             Cozy.world.FX.splash(bed.visual.root.position.clone().add(new THREE.Vector3(0, 0.4, 0)), 8, seed.color);
-            ui.toast(`You picked a ${seed.name}! (${progress.get('harvest_' + seed.name)} so far)`, 4);
+            ui.toast(`You picked a ${seed.name}! (${progress.get('harvest_' + seed.name)} so far)`, 4, pictureEl('plants', seed.name));
           });
         }
       }
@@ -413,6 +415,7 @@ export function installActivities(Cozy, THREE) {
         const swatch = document.createElement('span');
         swatch.className = 'ci-fish-swatch';
         swatch.style.background = caught ? `linear-gradient(90deg, ${fish.color} 60%, ${fish.accent} 60%)` : 'rgba(255,245,225,0.15)';
+        const fishPic = pictureEl('fish', fish.name, !caught);
         const name = document.createElement('span');
         name.className = 'ci-fish-name';
         const stars = RARITY[fish.rarity].stars;
@@ -423,7 +426,7 @@ export function installActivities(Cozy, THREE) {
         info.textContent = caught
           ? `×${caught} · best ${fishBook.best(fish).toFixed(2)} kg`
           : seasonList(fish);
-        row.append(swatch, name, info);
+        row.append(fishPic ?? swatch, name, info);
         els.list.appendChild(row);
       }
       ui.setText(ui.el('fish-journal-title'), `Fish journal  ${fishBook.speciesCount()}/${FISH.length}`);
@@ -489,7 +492,7 @@ export function installActivities(Cozy, THREE) {
       jumpFish(fish);
       Cozy.events.emit('catch', fish);
       if (isNewSpecies) {
-        ui.toast(`New species: ${fish.name} (${RARITY[fish.rarity].label}). "${fish.note}"  Journal ${fishBook.speciesCount()}/${FISH.length}`, 6);
+        ui.toast(`New species: ${fish.name} (${RARITY[fish.rarity].label}). "${fish.note}"  Journal ${fishBook.speciesCount()}/${FISH.length}`, 6, pictureEl('fish', fish.name));
       } else if (isBest) {
         ui.toast(`New personal best for ${fish.name}: ${kg.toFixed(2)} kg!`, 4);
       }
@@ -1065,7 +1068,7 @@ export function installActivities(Cozy, THREE) {
       progress.add('photos');
       ui.toast(first
         ? `New species! ${bird.species.name} added to your journal (${seenCount()}/${BIRDS.length})`
-        : `Lovely shot of a ${bird.species.name}.`, first ? 5 : 3);
+        : `Lovely shot of a ${bird.species.name}.`, first ? 5 : 3, pictureEl('birds', bird.species.name));
     }
 
     function renderJournal() {
@@ -1076,9 +1079,13 @@ export function installActivities(Cozy, THREE) {
         const row = document.createElement('div');
         row.className = around.includes(b) ? 'ci-row ci-in-season' : 'ci-row';
         const when = around.includes(b) ? 'around now' : birdWhen(b);
-        row.textContent = photos > 0
+        const birdPic = pictureEl('birds', b.name, photos === 0);
+        const words = document.createElement('span');
+        words.textContent = photos > 0
           ? `${b.name}  ·  ${photos} photo${photos === 1 ? '' : 's'}  ·  ${when}`
           : `? ? ?  ·  ${when}`;
+        if (birdPic) row.classList.add('ci-row--pic');
+        row.append(...(birdPic ? [birdPic, words] : [words]));
         els.list.appendChild(row);
       }
       ui.setText(ui.el('bird-journal-title'), `Bird journal  ${seenCount()}/${BIRDS.length}`);
@@ -1375,6 +1382,7 @@ export function installActivities(Cozy, THREE) {
         const swatch = document.createElement('span');
         swatch.className = 'ci-fish-swatch';
         swatch.style.background = missing.length === 0 ? '#9ED99A' : 'rgba(255,245,225,0.15)';
+        const dishPic = pictureEl('dishes', recipe.name, !cooked);
         const name = document.createElement('span');
         name.className = 'ci-fish-name';
         name.textContent = recipe.name;
@@ -1391,7 +1399,7 @@ export function installActivities(Cozy, THREE) {
           return Array.isArray(need.fish) ? 'salmon' : 'fish';
         }).join(' + ');
         info.textContent = `${needs}${cooked ? ` · cooked ×${cooked}` : ''}`;
-        row.append(swatch, name, info);
+        row.append(dishPic ?? swatch, name, info);
         els.list.appendChild(row);
       }
       const known = RECIPES.filter((recipe) => progress.get('dish_' + recipe.id) > 0).length;
@@ -1445,6 +1453,7 @@ export function installActivities(Cozy, THREE) {
       sound.jingle();
       Cozy.world.FX.splash(places.pot.clone().add(new THREE.Vector3(0, 0.25, 0)), 14, '#FFE3A8');
       Cozy.events.emit('cooked', recipe);
+      ui.toast(`${recipe.name} is ready! ${'★'.repeat(s.stars)}`, 4, pictureEl('dishes', recipe.name));
       s.step = 'done';
     }
 
