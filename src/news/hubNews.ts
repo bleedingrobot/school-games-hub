@@ -28,7 +28,7 @@ export const HUB_NEWS: NewsItem[] = [
     date: '2026-12-18',
     emoji: '🏘️',
     title: 'New game: Tiny Town',
-    text: 'Build your own little island town! Every piece costs a brick, and right answers in a brick cart give you more.',
+    text: 'Build your own island town! Right answers in a brick cart give you more bricks.',
     game: 'tinytown',
   },
   {
