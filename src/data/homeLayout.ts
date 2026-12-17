@@ -13,6 +13,12 @@ export interface HomeLayout {
   pinned: string[];
 }
 
+/**
+ * The compact home page (James, 17 Dec 2026: "a far far more compact version", switched in the profile): kept as one more
+ * entry in `collapsed`, as if the whole page were folded, so it follows the person to any device with no new column.
+ */
+export const COMPACT_VIEW = 'view:compact';
+
 const EMPTY: HomeLayout = { collapsed: [], pinned: [] };
 const MAX = 40;
 
@@ -122,6 +128,9 @@ export function useHomeLayout(me: string | undefined) {
   return {
     layout,
     isCollapsed: (section: string) => layout.collapsed.includes(section),
+    compact: layout.collapsed.includes(COMPACT_VIEW),
+    setCompact: (on: boolean) =>
+      change((old) => ({ ...old, collapsed: on === old.collapsed.includes(COMPACT_VIEW) ? old.collapsed : flip(old.collapsed, COMPACT_VIEW) })),
     isPinned: (game: string) => layout.pinned.includes(game),
     toggleCollapsed: (section: string) => change((old) => ({ ...old, collapsed: flip(old.collapsed, section) })),
     togglePinned: (game: string) => change((old) => ({ ...old, pinned: flip(old.pinned, game) })),

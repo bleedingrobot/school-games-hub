@@ -1,6 +1,6 @@
 # Cinderwatch (id `cinderwatch`)
 
-**Status:** built 17-18 Dec 2026 NZ (thread "Build a game from cinderwatch"). Switch `src/games/cinderwatch/switch.ts`.
+**Status:** LIVE and on for pupils 18 Dec 2026 NZ (build PR #1369, switch-on PR next). Switch `src/games/cinderwatch/switch.ts`; teachers can turn it off per class.
 
 3D tower defence from [kevintngo/cinderwatch](https://github.com/kevintngo/cinderwatch) (MIT, commit 6640b81; credit kept in
 `public/cinderwatch/LICENSE.txt`, the game.js header and How to play). Years 3-6, easy-maths.

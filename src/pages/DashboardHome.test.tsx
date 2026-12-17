@@ -95,5 +95,13 @@ describe('the home page in one request', () => {
     expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
     await settle();
     expect(games()).toEqual(before);
+    // The compact page (James, 17 Dec 2026): the same games as small tiles that play in one tap, and no extras below.
+    cleanup();
+    localStorage.setItem('home-layout:me', JSON.stringify({ collapsed: ['view:compact'], pinned: [] }));
+    await show(busyPupil());
+    expect(screen.getByRole('link', { name: /^Play Maths Monsters/ })).toHaveAttribute('href', '/monsters');
+    expect(screen.queryByRole('region', { name: 'Recent games' })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('heading', { level: 3 }).map((h) => h.textContent)).not.toContain('Maths Monsters');
+    expect(screen.getByRole('button', { name: /Full page/ })).toHaveAttribute('aria-pressed', 'true');
   });
 });
