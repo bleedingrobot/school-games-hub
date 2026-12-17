@@ -28,7 +28,7 @@
     },
     {
       "name": "map",
-      "prompt": "A wide painted fantasy world map seen from above on old parchment colours: a grey ash valley, snowy frost mountains, a green misty swamp, a red volcano land and golden desert mesas joined by one winding road, a glowing beacon tower in the middle, soft and friendly, no words, no labels.",
+      "prompt": "A wide storybook game board of one invented kingdom (not planet Earth, no real continents) seen from above on old parchment colours: a grey ash valley, snowy frost mountains, a green misty swamp, a red volcano land and golden desert mesas joined by one winding road, a glowing beacon tower in the middle, soft and friendly, no words, no labels.",
       "size": [
         1536,
         864
