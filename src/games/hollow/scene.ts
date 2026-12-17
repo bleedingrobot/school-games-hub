@@ -272,7 +272,7 @@ export class FarmScene {
     const trees: [string, string, number, number][] = [
       ['apple_tree', 'tree-apple_tree-ready', -19, -14], ['cherry_tree', 'tree-cherry_tree-ready', -6, -14.5], ['apple_tree', 'tree-apple_tree-mature', 6.5, -15],
       ['cherry_tree', 'tree-cherry_tree-mature', 19.5, -13], ['pine', 'tree-pine-mature', -22, -4], ['pine', 'tree-pine-ready', 23, -6],
-      ['apple_tree', 'tree-apple_tree-ready', -21, 6], ['cherry_tree', 'tree-cherry_tree-ready', 22, 5], ['pine', 'tree-pine-young', -3, 13.5],
+      ['apple_tree', 'tree-apple_tree-ready', -21, 6], ['cherry_tree', 'tree-cherry_tree-ready', 22, 5], ['pine', 'tree-pine-young', -20, 14],
     ];
     // Painted trees where the paintings exist (James, 18 Dec 2026 NZ: "trees could be painted"); the 3D ones until then.
     const painted: Record<string, [string, number]> = { apple_tree: ['apple', 5], cherry_tree: ['cherry', 5], pine: ['pine', 6.5] };
