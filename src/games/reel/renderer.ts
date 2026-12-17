@@ -580,7 +580,17 @@ export class FishScene {
       const k = Math.min(1, v.lift);
       const len = fishPixels(v.fish.grams, this.w, this.h) * 1.4;
       const p = { x: end.x, y: end.y + len * 0.42 };
-      drawFish(ctx, v.fish.id, p.x, p.y - Math.sin(k * 1.6) * 6, len, { rot: Math.PI / 2 - 0.3 + Math.sin(v.time * 9) * 0.12 * (1 - k * 0.3), wag: Math.sin(v.time * 14) });
+      const rot = Math.PI / 2 - 0.3 + Math.sin(v.time * 9) * 0.12 * (1 - k * 0.3);
+      const art = picture(fishArt(v.fish.id));
+      if (art) {
+        // The catch's own painting, hanging head up from the line (James, 18 Dec 2026).
+        const fh = len * (art.naturalHeight / art.naturalWidth);
+        ctx.save();
+        ctx.translate(p.x, p.y - Math.sin(k * 1.6) * 6);
+        ctx.rotate(rot);
+        ctx.drawImage(art, -len / 2, -fh / 2, len, fh);
+        ctx.restore();
+      } else drawFish(ctx, v.fish.id, p.x, p.y - Math.sin(k * 1.6) * 6, len, { rot, wag: Math.sin(v.time * 14) });
     }
   }
 
