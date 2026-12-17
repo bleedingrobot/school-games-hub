@@ -833,6 +833,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-reel-total"
+    },
+    {
+      "name": "quest-hollow-daily",
+      "prompt": "A wide cartoon picture of a cheerful little farm at sunrise, a small friendly rain cloud sprinkling sparkly rain over rows of wheat, carrots and pumpkins, a red barn and a windmill behind, bright and friendly, no people, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hollow-daily"
+    },
+    {
+      "name": "quest-hollow-total",
+      "prompt": "A wide cartoon picture of a busy farm market day: a wooden crate of rosy apples, baskets of eggs, bread loaves, cheese, jam jars and pies piled on a striped market stall, a farmhouse and fields behind, bright and cheerful, no signs, no paper, no people, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-hollow-total"
     }
   ]
 }
