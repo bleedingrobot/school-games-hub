@@ -121,6 +121,9 @@ export const TROPHY_ART: Record<string, string> = {
   'falcon-queen': 'falcon-queen',
   'falcon-far-ace': 'falcon-far-ace',
   'falcon-boss-rush': 'falcon-boss-rush',
+  // Cinderwatch (docs/cinderwatch-art/config.json).
+  'cinderwatch-keeper': 'cinderwatch-keeper',
+  'golden-beacon': 'golden-beacon',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
   // Holiday quests (docs/holiday-art/config.json).
