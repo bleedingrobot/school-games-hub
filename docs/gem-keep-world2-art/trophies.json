@@ -1,0 +1,170 @@
+{
+  "game": "gem-keep-world2-trophies",
+  "filename_prefix": "gem-keep-world2/trophy",
+  "style": "epic",
+  "seed_by": "name",
+  "styles": {
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, a clean picture made only of shapes and colour. "
+  },
+  "inbox": "~/dragon-art-inbox/gem-keep-world2-trophies",
+  "picks": "docs/gem-keep-world2-art/trophy-picks.json",
+  "art_dir": "src/avatar/art",
+  "pictures": [
+    {
+      "name": "deep-crown-bronze",
+      "prompt": "A royal crown made of dark cave crystal and warm reddish-brown bronze metal, hammered marks, a soft amber glow, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "deep-crown-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "heart-gem-bronze",
+      "prompt": "A big glowing heart-shaped red gem held in a trophy stand of warm reddish-brown bronze metal, hammered marks, a soft amber glow, a tiny black mask hanging off one side. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "heart-gem-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "prism-collection-bronze",
+      "prompt": "A trophy case of warm reddish-brown bronze metal, hammered marks, a soft amber glow holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "prism-collection-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "endless-keeper-bronze",
+      "prompt": "A trophy cup of warm reddish-brown bronze metal, hammered marks, a soft amber glow with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "endless-keeper-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "deep-crown-silver",
+      "prompt": "A royal crown made of dark cave crystal and bright polished silver metal, cool blue shine, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "deep-crown-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "heart-gem-silver",
+      "prompt": "A big glowing heart-shaped red gem held in a trophy stand of bright polished silver metal, cool blue shine, a tiny black mask hanging off one side. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "heart-gem-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "prism-collection-silver",
+      "prompt": "A trophy case of bright polished silver metal, cool blue shine holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "prism-collection-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "endless-keeper-silver",
+      "prompt": "A trophy cup of bright polished silver metal, cool blue shine with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "endless-keeper-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "deep-crown-gold",
+      "prompt": "A royal crown made of dark cave crystal and shining gold metal, brilliant sparkles and a radiant glow, set with purple and blue gems, resting on a velvet cushion on a rock. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "deep-crown-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "heart-gem-gold",
+      "prompt": "A big glowing heart-shaped red gem held in a trophy stand of shining gold metal, brilliant sparkles and a radiant glow, a tiny black mask hanging off one side. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "heart-gem-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "prism-collection-gold",
+      "prompt": "A trophy case of shining gold metal, brilliant sparkles and a radiant glow holding five rainbow prism gems of growing size, each one red, blue, green and yellow at once. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "prism-collection-gold",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "endless-keeper-gold",
+      "prompt": "A trophy cup of shining gold metal, brilliant sparkles and a radiant glow with a swirling spiral of endless glowing waves rising out of it into the dark. Large and centred, filling the square.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "folder": "trophies",
+      "file": "endless-keeper-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
