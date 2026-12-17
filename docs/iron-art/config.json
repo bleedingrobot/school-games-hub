@@ -11,7 +11,7 @@
   "icon": "Bold game icon, painterly digital art, chunky clean shapes, chrome, rust and fire colours, dramatic glow, for a children's racing game, no text, no letters, no numbers, no logos. ",
   "cutout": "Friendly cartoon game character, painterly digital art with clean shapes and soft shading, bold colours, single character, centred, upper body visible with space around it, on a plain pure white background, clean empty white all around, no shadow, no text, no letters, no numbers. ",
   "card": "Wide game title picture, bright flat storybook style with bold clean shapes, bold loud industrial racing, rust, chrome and fire, glowing sunset colours, lively and exciting, no text, no letters, no numbers, no logos. ",
-  "texture": "Seamless flat material texture for a 3D racing game car, seen flat and straight on in even soft light, no perspective, no shadows, the texture fills the whole picture edge to edge, painterly digital art with crisp detail, no text, no letters, no numbers, no logos. ",
+  "texture": "Seamless flat material texture for a 3D game, a flat surface seen straight on in even soft light, no perspective, no shadows, no objects, the texture fills the whole picture edge to edge, painterly digital art with crisp detail, no text, no letters, no numbers, no logos. ",
   "emblem": "Bold round racing car door badge, painterly digital art cartoon style, chunky clean shapes, thick dark outline round the whole badge, bright bold colours, friendly and exciting, for a children's racing game, one round badge centred with space around it, on a plain pure white background, clean empty white all around, no shadow, no text, no letters, no numbers, no writing. "
  },
  "inbox": "~/dragon-art-inbox/iron-art",
@@ -530,7 +530,7 @@
   },
   {
    "name": "skin-sprint",
-   "prompt": "Very pale light grey painted car body metal, a little chipped and scuffed, sprinkles of small dried mud spots and gravel chips, faint panel seams, mostly clean pale grey.",
+   "prompt": "Very pale light grey painted metal sheet, chipped paint, lots of small splattered dried brown mud spots and specks, gravel scratches, mostly pale grey.",
    "size": [
     1024,
     1024
@@ -572,7 +572,7 @@
   },
   {
    "name": "skin-dark",
-   "prompt": "Dark gunmetal steel plating with bolts, ribbed grille slots and oily grime, mid grey and dark grey.",
+   "prompt": "Dark gunmetal steel floor plate, a flat industrial metal sheet with rows of hex bolts, scuffs and oily grime streaks, mid grey and dark grey.",
    "size": [
     1024,
     1024
@@ -600,7 +600,7 @@
   },
   {
    "name": "skin-glass",
-   "prompt": "Dark tinted car windscreen glass with soft diagonal white light reflection streaks and a thin film of dust, dark grey.",
+   "prompt": "Smoky dark grey glass sheet, soft diagonal white light reflection streaks across it and a thin film of dust specks, flat.",
    "size": [
     1024,
     1024
@@ -614,7 +614,7 @@
   },
   {
    "name": "skin-tread",
-   "prompt": "Chunky black off-road tyre tread rubber with deep blocky zigzag tread lugs in rows running left to right, dark grey rubber.",
+   "prompt": "Close-up of flat black rubber tread, rows of chunky blocky zigzag rubber lugs filling the whole picture edge to edge, no tyre outline, no wheel, dark grey rubber.",
    "size": [
     1024,
     1024
