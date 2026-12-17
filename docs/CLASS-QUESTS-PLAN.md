@@ -233,3 +233,12 @@ a normal day's play; weekly totals are about two to four days' worth, so a misse
 | Glyph Gates | **Temple Week** | total | Finish **4 temple goes** this week | same |
 | Order Up | **Daily Order** | days | Finish **1 set** of 8 bags, 5 of 7 days | `orderup_sets` closed with a finish time (8th bag) |
 | Order Up | **Order Week** | total | Finish **4 sets** this week | same |
+
+## Boost Ball (17 Dec 2026 NZ)
+
+In the game's own migration (20261217235358_boostball.sql). Any finished match counts (8 matches a day); a quit match doesn't.
+
+| Game | Quest | Kind | To finish | Counted by |
+|---|---|---|---|---|
+| Boost Ball | **Daily Kickoff** | days | Finish **2 matches** (any result), 5 of 7 days | `boostball_matches` closed with a finish time |
+| Boost Ball | **Boost Week** | total | Finish **8 matches** this week | same |

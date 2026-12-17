@@ -723,6 +723,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-orderup-total"
+    },
+    {
+      "name": "quest-boostball-daily",
+      "prompt": "A wide cartoon picture of a small shiny blue rocket car with a bright orange boost flame leaping to hit a giant white football on a green stadium pitch under a sunny sky, cheering crowd as soft colour blobs, a real toy-like car with no face and no eyes, bright and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-boostball-daily"
+    },
+    {
+      "name": "quest-boostball-total",
+      "prompt": "A wide cartoon picture of three small rocket cars in blue, purple and gold racing side by side across a big green stadium pitch, long curling boost trails behind them and a giant football bouncing ahead, a golden trophy shining in the distance, real toy-like cars with no faces and no eyes, bright and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-boostball-total"
     }
   ]
 }

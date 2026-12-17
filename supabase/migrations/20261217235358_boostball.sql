@@ -456,3 +456,44 @@ grant execute on function
   public.boostball_finish(uuid, text, integer, jsonb, integer, integer, text, integer, integer),
   public.boostball_quit(uuid, text), public.boostball_save_progress(uuid, integer, jsonb)
 to service_role;
+
+-- Site Pulse (pulse_plays): every finished match from boostball_matches, and Boost Ball's scored_games rows left out (only the
+-- day's first point matches write one). By exact edit, so other games' edits to the same body are kept.
+select pg_temp.edit_function('public.pulse_plays(integer)', array[
+  array[
+    E'    where s.game not in (',
+    E'    where s.game <> ''boostball'' and s.game not in ('
+  ],
+  array[
+    E'    union all select ''marble'', r.player, r.created_at from public.marble_runs r\n',
+    E'    union all select ''marble'', r.player, r.created_at from public.marble_runs r\n'
+    || E'    union all select ''boostball'', m.player, m.finished_at from public.boostball_matches m where m.finished_at is not null\n'
+  ]
+]);
+
+-- ---------------------------------------------------------------------------
+-- Class quests (James, 17 Dec 2026 NZ: every new maths game; the pattern of 20261217234604_falcon_iron_more_quests.sql).
+-- They reward playing, never winning or right answers: any finished match counts (8 a day).
+--   boostball-daily  "Daily Kickoff"  finish 2 matches on 5 of 7 days
+--   boostball-total  "Boost Week"     finish 8 matches in the week
+-- ---------------------------------------------------------------------------
+insert into public.quest_kinds (id, switch_column, sort, rule, measure, amount) values
+  ('boostball-daily', 'boostball_enabled', 260, 'days', 'boostball_finishes', 2),
+  ('boostball-total', 'boostball_enabled', 261, 'total', 'boostball_finishes', 8);
+
+-- boostball_finish closes a match with a result; a match left or quit has no finish time and doesn't count.
+create function public.boostball_quest_tally()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if old.open and not new.open and new.finished_at is not null then
+    perform public.quest_add(new.player, 'boostball_finishes', 1);
+  end if;
+  return null;
+exception when others then
+  raise warning 'a Boost Ball quest tally failed (%)', sqlstate;
+  return null;
+end;
+$$;
+create trigger quest_tally_when_saved after update of open on public.boostball_matches
+for each row execute function public.boostball_quest_tally();
+revoke execute on function public.boostball_quest_tally() from public, anon, authenticated;
