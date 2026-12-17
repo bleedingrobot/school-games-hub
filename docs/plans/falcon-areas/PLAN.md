@@ -9,7 +9,15 @@ robot and hazard (once, from what is cleared), boss cheers, an area story line o
 (`spritesFar.ts`), expected painting names in art.ts, a What's new line, Bella clips.
 **A.3 done** (17 Dec): Rocket pods (4th special, 2/4/6 rockets, splash on robots), Star magnet (loose stars drop from pops, pulled in
 from a growing radius), Tail gun (fires down), 7 paint jobs (won by beating each boss, picked free in the Hangar), all opening with the
-Far Islands; old saves load with defaults; the server replays flights with them. Next: A.4.
+Far Islands; old saves load with defaults; the server replays flights with them.
+**A.4 done** (17 Dec): Boss Rush and Endless Skies (`shared/falcon/modes.ts`), open once the Swarm Queen is beaten, from a Modes panel
+on the Far Islands map. Boss Rush: all 10 bosses on one shield, a supply crate (maths) between bosses; finished or limped; best time
+kept. Endless Skies: a sky made from the run's seed (nothing the server can't repeat), busier with faster shots each minute, a maths
+checkpoint every minute (right: +30 shield and bonus stars; wrong: nothing lost), up to 10 minutes. Both are a go from the day,
+replayed by the server (wave 'rush' / 'endless', outcome 'finished' or 'limped': migration `20261217184842_falcon_modes.sql`), pay
+stars like replays (a first Boss Rush finish in full), honour Gentle and the maths switch (maths off: no crates or checkpoints).
+Saved for A.5 in `falcon_saves.progress`: `modes.rush { goes, finished, best (steps), bosses }`, `modes.endless { goes, best
+(seconds), checkpoints }`, `farPopped` (Swarm popped in waves 13-40, counted from A.4 on). Kea lines with Bella clips. Next: A.5.
 
 Vote page: https://claude.ai/artifact/WqiS87HRQABAfeJgyAmwqh (picks in its db `votes`).
 James's picks (17 Dec, 5:31pm NZ): YES to everything below. NO Daily Sky. "Two new waves a day in holidays" not voted: not built.

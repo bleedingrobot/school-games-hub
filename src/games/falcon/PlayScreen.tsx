@@ -9,13 +9,14 @@
  * never recorded, so the replay sees exactly the steps played here.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FIELD_H, PLANE_SPEED, SHIELD_BY_LEVEL, STEPS_PER_SECOND } from '../../../shared/falcon/config';
+import { ENDLESS, FIELD_H, PLANE_SPEED, SHIELD_BY_LEVEL, STEPS_PER_SECOND } from '../../../shared/falcon/config';
 import {
   bombFlash, bombsLeft, encodeInputs, gunLevel, makeMask, newFlight, resolveCrate, shieldFraction, stepFlight,
   type FlightEvent, type FlightState,
 } from '../../../shared/falcon/engine';
 import { GEAR } from '../../../shared/falcon/gear';
-import { buildCourse, waveById, type Course } from '../../../shared/falcon/waves';
+import { courseFor, RUSH_BOSSES } from '../../../shared/falcon/modes';
+import { buildCourse, WAVES, type Course } from '../../../shared/falcon/waves';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
 import { FirstTimeTip } from '../../kit';
@@ -28,7 +29,7 @@ import { Fx } from './effects';
 import { KeaFace, KeaSays } from './Kea';
 import { layoutFor, Scene, type Layout } from './renderer';
 import { storyKey } from './hints';
-import { KEA, KEA_CHEER, KEA_HAZARD, KEA_ROBOT, KEA_STORY, PRIZE_LINE, PRIZE_SUB, SHORT } from './words';
+import { clock, KEA, KEA_CHEER, KEA_HAZARD, KEA_MODE, KEA_ROBOT, KEA_STORY, PRIZE_LINE, PRIZE_SUB, SHORT } from './words';
 
 const STEP_MS = 1000 / STEPS_PER_SECOND;
 const MAX_STEPS_A_FRAME = 5;
@@ -128,6 +129,19 @@ interface Hud {
   gun: number;
   ready: boolean;
   boss: boolean;
+  /** Modes: "Boss 3/10", or Endless Skies' time flown and the countdown to the next checkpoint. */
+  mode: string;
+  next: string;
+}
+
+/** The modes' HUD words for a state (empty for a wave). */
+export function modeHud(course: Course, s: FlightState, maths: boolean): { mode: string; next: string } {
+  if (course.mode === 'rush') return { mode: `Boss ${Math.min(RUSH_BOSSES.length, s.rushDown + (s.boss && !s.boss.beaten ? 1 : 0))}/${RUSH_BOSSES.length}`, next: '' };
+  if (course.mode !== 'endless') return { mode: '', next: '' };
+  const flown = Math.floor(s.step / STEPS_PER_SECOND);
+  const every = ENDLESS.checkpoint / STEPS_PER_SECOND;
+  const left = every - (flown % every);
+  return { mode: clock(flown), next: maths && course.checkpointEvery > 0 && s.step < course.lengthSteps - ENDLESS.checkpoint ? `Checkpoint in ${clock(left)}` : '' };
 }
 
 export function PlayScreen({ backend, start, guide = false, talk = () => undefined, onGuideDone, seen, markSeen, onFinished, onLeave, autopilot, speed = 1 }: {
@@ -148,8 +162,9 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
   onFinished: (reply: FinishReply | null) => void;
   onLeave: () => void;
 }) {
-  const def = waveById(start.wave) ?? waveById('1')!;
-  const course = useMemo(() => buildCourse(def, start.gentle), [def, start.gentle]);
+  const course = useMemo(() => courseFor(start.wave, start.gentle, start.maths, start.seed) ?? buildCourse(WAVES[0], start.gentle), [start.wave, start.gentle, start.maths, start.seed]);
+  const def = course.def;
+  const mode = course.mode;
   const { soundOn } = useSound();
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
@@ -164,7 +179,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       finishing: false, cratesRight: 0, introDone: false, seenCrate: false, lowShield: false, guideStep: guide ? 'hello' : 'done', flyTime: 0, lastSound: {}, lastHint: -99,
     };
   }
-  const [hud, setHud] = useState<Hud>({ shield: start.loadout.shield, maxShield: SHIELD_BY_LEVEL[start.loadout.shield - 1] ?? 100, low: false, stars: 0, bombs: start.loadout.bombs, gun: start.loadout.guns, ready: true, boss: false });
+  const [hud, setHud] = useState<Hud>({ shield: start.loadout.shield, maxShield: SHIELD_BY_LEVEL[start.loadout.shield - 1] ?? 100, low: false, stars: 0, bombs: start.loadout.bombs, gun: start.loadout.guns, ready: true, boss: false, ...modeHud(course, G.current.state, start.maths) });
   const [layout, setLayout] = useState<Layout>(() => layoutFor(390, 844));
   const [question, setQuestion] = useState<{ q: PublicQuestion; index: number } | null>(null);
   const [menu, setMenu] = useState(false);
@@ -308,6 +323,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     g.hands.y = g.state.y;
 
     if (guide) say(touchy ? KEA.hello : KEA.helloKeys, 0);
+    else if (mode) say(mode === 'rush' ? KEA_MODE.rushStart : KEA_MODE.endlessStart, 5000);
     else {
       // The first wave of a Far Islands area: one short story line from Kea (once, until the wave is cleared).
       const sk = storyKey(def.n, def.sector);
@@ -414,7 +430,9 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           shake(0.7);
           showBanner(SHORT.bossBeaten, 'boss', undefined, 2200);
           // A Far Islands boss gets Kea's cheer (the Swarm Queen's is the happy ending); the others the plain line.
-          if (ev.kind && KEA_CHEER[ev.kind] && !guidingRef.current) setTimeout(() => say(KEA_CHEER[ev.kind as string], 6500), 1400);
+          if (mode === 'rush') {
+            if (s.rushDown < RUSH_BOSSES.length) setTimeout(() => say(KEA_MODE.rushNext, 3500), 1400);
+          } else if (ev.kind && KEA_CHEER[ev.kind] && !guidingRef.current) setTimeout(() => say(KEA_CHEER[ev.kind as string], 6500), 1400);
           else talkRef.current(SHORT.bossBeaten);
           setBoss(false);
           play('ultra');
@@ -436,7 +454,11 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
         case 'crate': {
           if (ev.pending) break;
           const prize = ev.prize ?? 'guns';
-          if (ev.right) {
+          if (prize === 'gate' && !ev.right) {
+            // A checkpoint answered wrong: no bonus, nothing lost.
+            showBanner(KEA_MODE.checkpointWrong, 'plain', undefined, 1500);
+            talkRef.current(KEA_MODE.checkpointWrong);
+          } else if (ev.right) {
             g.cratesRight++;
             fx.streaks(ev.x, ev.y, '#ffd23a', 20, 8);
             fx.ring(ev.x, ev.y, '#ffd23a', 2.5);
@@ -453,8 +475,9 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
         case 'flyoff':
           if (g.clear === null) {
             g.clear = 0;
-            showBanner(SHORT.clear, 'good', undefined, 2400);
-            talkRef.current(SHORT.clear);
+            const line = mode === 'rush' ? KEA_MODE.rushDone : mode === 'endless' ? KEA_MODE.endlessDone : SHORT.clear;
+            showBanner(line, 'good', undefined, 2400);
+            talkRef.current(line);
             fx.confetti(9, ['#ffd23a', '#ff8f24', '#7be0ff', '#ff8fd0', '#9bf06a']);
             play('win');
           }
@@ -548,9 +571,10 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
               g.paused = 'question';
               g.hands.clear();
               setQuestion({ q, index: p.index });
-              if (guidingRef.current && g.guideStep !== 'done') say(KEA.paused, 0);
-              else talkRef.current(KEA.paused);
-              setAnnounce(KEA.paused);
+              const line = p.prize === 'gate' ? KEA_MODE.checkpoint : KEA.paused;
+              if (guidingRef.current && g.guideStep !== 'done') say(line, 0);
+              else talkRef.current(line);
+              setAnnounce(line);
               play('item');
             }
             break;
@@ -642,8 +666,9 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       const gun = gunLevel(s);
       const ready = !g.started;
       const onBoss = s.boss !== null && !s.boss.beaten;
+      const m = modeHud(course, s, start.maths);
       setHud((o) => (o.stars === stars && o.shield === shield && o.low === low && o.bombs === bombs && o.gun === gun && o.ready === ready && o.boss === onBoss && o.maxShield === s.maxShield
-        ? o : { shield, maxShield: s.maxShield, low, stars, bombs, gun, ready, boss: onBoss }));
+        && o.mode === m.mode && o.next === m.next ? o : { shield, maxShield: s.maxShield, low, stars, bombs, gun, ready, boss: onBoss, ...m }));
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -700,6 +725,8 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           <span aria-hidden="true">🔫</span> {hud.gun}{special ? <> <span aria-hidden="true">+</span> {special.name.split(' ')[0]} {start.loadout.specialLevel}</> : null}
         </span>
         {start.gentle && <span className="ff-chip" title="Gentle mode" aria-label="Gentle mode">🪶</span>}
+        {hud.mode && <span className="ff-chip ff-chip--mode" aria-label={mode === 'endless' ? `Flown ${hud.mode}` : hud.mode}>{mode === 'endless' ? '⏱️ ' : '👑 '}{hud.mode}</span>}
+        {hud.next && <span className="ff-chip ff-chip--next">{hud.next}</span>}
       </div>
       <div className="ff-hud ff-hud--right" data-ffplay>
         {guiding && <button type="button" className="ff-btn ff-btn--small ff-btn--ghost" onClick={skipGuide}>Skip guide</button>}
@@ -757,8 +784,8 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       {q && question && (
         <QuestionModal
           question={shown(q)}
-          title="Supply drop!"
-          note="The game is paused. A right answer opens the crate’s prize."
+          title={g.state.pendingCrate?.prize === 'gate' ? 'Checkpoint!' : 'Supply drop!'}
+          note={g.state.pendingCrate?.prize === 'gate' ? 'The game is paused. A right answer tops up your shield and gives bonus stars. A wrong one just lets you fly on.' : 'The game is paused. A right answer opens the crate’s prize.'}
           spot="falcon"
           onSubmit={async (value, ms): Promise<MarkedAnswer> => {
             let r: { correct: boolean; answer: number };

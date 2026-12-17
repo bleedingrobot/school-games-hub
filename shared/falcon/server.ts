@@ -6,11 +6,15 @@
  *
  * Actions (`body.type`; `body.action` works too):
  *   load    -> LoadReply     progress (without the kept Hangar question), the class's switches, the NZ day, what opens tomorrow
- *   start   {wave, gentle} -> StartReply   a fresh seed, the loadout from the saved gear (kept with the flight), and one
+ *   start   {wave, gentle} -> StartReply   (wave "1".."40", or a mode: 'rush' Boss Rush, 'endless' Endless Skies, open once the
+ *           Swarm Queen is beaten; a mode's questions are its supply crates or checkpoints, none with maths off)
+ *           StartReply   a fresh seed, the loadout from the saved gear (kept with the flight), and one
  *           question per crate in the wave from the pupil's own focus (way A). The questions are kept with the flight; the
  *           browser gets only what to show. `gentle` is also forced by a class "gentle for all".
  *   answer  {seed, slot, value, ms} -> AnswerReply   marks a crate slot once and records it (slot = the crate's opening order)
- *   finish  {seed, inputs} -> FinishReply   replays the inputs with the kept crate marks (an unanswered slot counts wrong; maths
+ *   finish  {seed, inputs} -> FinishReply   (a mode: outcome 'finished' or 'limped', no medal, and `mode` with the run's bosses,
+ *           time and best; stars as a replay, a first Boss Rush finish in full; points when Boss Rush is finished or Endless lasts a minute)
+ *           replays the inputs with the kept crate marks (an unanswered slot counts wrong; maths
  *           off: every crate right), no faster than real time allows, saves the flight with the new progress, gives points for
  *           the day's first point flights (cleared only; a limp home is saved as a go with no points)
  *   shop    {ask: itemId} -> { ask: PublicQuestion, item }   a question for that purchase (kept in progress.ask). With maths
@@ -35,12 +39,13 @@ import { nzDate } from '../kit/dayArc';
 import { makeSpacePack, pickSpaceQuestion, type MathsQuestionSettings } from '../space/mathsQuestion';
 import { turnsToday } from '../unlimited';
 import {
-  addFlight, buyItem, emptyProgress, fitItem, fitPaint, gearOpen, nextStep, opensTomorrow, publicProgress, readProgress, sellItem, starsLeftToday, waveOpen, type Progress, type Unlocks,
+  addFlight, addModeFlight, buyItem, modesOpen, emptyProgress, fitItem, fitPaint, gearOpen, nextStep, opensTomorrow, publicProgress, readProgress, sellItem, starsLeftToday, waveOpen, type Progress, type Unlocks,
 } from './collection';
-import { POINT_RUNS_A_DAY, POINTS, RUNS_A_DAY, STEPS_PER_SECOND } from './config';
+import { MODE_MAX_STEPS, POINT_RUNS_A_DAY, POINTS, RUNS_A_DAY, STEPS_PER_SECOND } from './config';
 import { decodeInputs, medalFor, replayFlight, type Medal, type Outcome } from './engine';
 import { gearById, loadoutFrom, priceOf, type Loadout } from './gear';
 import { crateRightFrom, slotPlan } from './maths';
+import { courseFor, isMode, modeCourse, type ModeId } from './modes';
 import { buildCourse, waveById, waveByN, type WaveDef } from './waves';
 
 export interface Saved {
@@ -76,7 +81,7 @@ export interface MathsContext {
 
 /** A flight as it's kept: everything needed to mark and replay it. */
 export interface KeptRun {
-  /** Wave id, "1" to "12". */
+  /** Wave id, "1" to "40", or a mode: 'rush' or 'endless'. */
   wave: string;
   gentle: boolean;
   maths: boolean;
@@ -95,7 +100,8 @@ export interface KeptRun {
 /** A finished flight as it's saved (the database's falcon_finish arguments). */
 export interface FinishedRun {
   inputs: string;
-  outcome: 'cleared' | 'limped';
+  /** 'finished': a mode run that got to the end (Boss Rush: all ten bosses; Endless Skies: the whole ten minutes). */
+  outcome: 'cleared' | 'limped' | 'finished';
   medal: Medal | null;
   /** Stars collected, and how many were banked (replays and limps are capped a day). */
   stars: number;
@@ -183,9 +189,24 @@ export interface AnswerReply {
   again?: boolean;
 }
 
+/** A mode run's result (FinishReply.mode). */
+export interface ModeReply {
+  id: ModeId;
+  /** Bosses beaten (Boss Rush), steps and whole seconds flown, checkpoints reached and answered right (Endless Skies). */
+  bosses: number;
+  steps: number;
+  seconds: number;
+  checkpoints: number;
+  checkpointsRight: number;
+  /** Boss Rush: the fewest steps of a finished run (0: none yet). Endless Skies: the most seconds flown. */
+  best: number;
+  newBest: boolean;
+  firstFinish: boolean;
+}
+
 export interface FinishReply {
   valid: true;
-  outcome: Exclude<Outcome, 'flying'>;
+  outcome: Exclude<Outcome, 'flying'> | 'finished';
   medal: Medal | null;
   stars: number;
   starsBanked: number;
@@ -197,6 +218,8 @@ export interface FinishReply {
   bombsUsed: number;
   unlocks: Unlocks;
   progress: Omit<Progress, 'ask'>;
+  /** A Boss Rush or Endless Skies run. */
+  mode?: ModeReply;
 }
 
 /** Every `shop` reply has the new progress; an ask has the question, an answer says whether it bought. */
@@ -301,6 +324,8 @@ export async function handleFalcon(services: FalconServices, player: string, bod
 
   if (action === 'shop') return shop(services, player, body, settings);
 
+  if (action === 'start' && isMode(body.wave)) return startMode(services, player, body.wave, body.gentle === true || settings.gentle === true, settings, today(), unlimited, double);
+
   if (action === 'start') {
     const def = waveFrom(body.wave);
     if (!def) return bad();
@@ -361,15 +386,15 @@ export async function handleFalcon(services: FalconServices, player: string, bod
   if (action === 'finish') {
     const { seed } = body;
     if (!isSeed(seed) || typeof body.inputs !== 'string') return bad();
-    const masks = decodeInputs(body.inputs);
+    const masks = decodeInputs(body.inputs, MODE_MAX_STEPS);
     if (!masks) return bad();
     const [run, saved] = await Promise.all([services.run(player, seed), loadSaved(services, player)]);
     if (run === 'busy' || saved === 'busy') return busy();
     if (!run) return { status: 404, body: { error: 'That flight isn’t yours.', code: 'not-yours' } };
     if (!run.open) return { status: 409, body: { error: 'That flight is already saved.', code: 'ended' } };
-    const def = waveById(run.wave);
-    if (!def) return bad();
-    const course = buildCourse(def, run.gentle);
+    const course = courseFor(run.wave, run.gentle, run.maths, seed);
+    if (!course) return bad();
+    const def = course.def;
     const plan = slotPlan(course);
     const replay = replayFlight(course, run.loadout, masks, crateRightFrom(run.marks, plan.crates, run.maths), { firstFlight: run.firstFlight, maths: run.maths });
     if (!replay.valid) return { status: 422, body: { error: 'That flight couldn’t be checked.', code: 'not-done' } };
@@ -378,10 +403,11 @@ export async function handleFalcon(services: FalconServices, player: string, bod
     if (services.now() - run.startedAt < (s.step / STEPS_PER_SECOND) * 1000 * 0.95) {
       return { status: 422, body: { error: 'That flight couldn’t be checked.', code: 'too-fast' } };
     }
-    const outcome = s.outcome as 'cleared' | 'limped';
-    const medal = medalFor(s, course);
     const day = today();
     const runs = await services.runsToday(player, day);
+    if (course.mode) return finishMode(services, player, seed, body.inputs, saved, s, course.mode, runs === 'busy' ? POINT_RUNS_A_DAY : runs.finished, day);
+    const outcome = s.outcome as 'cleared' | 'limped';
+    const medal = medalFor(s, course);
     const summary = {
       wave: def.id, maths: run.maths, gentle: run.gentle, outcome, medal, popped: s.popped, poppable: s.poppable, stars: s.starsGot,
       cratesOpened: s.cratesOpened, bombsUsed: s.bombsUsed, stockBombsUsed: s.stockUsed, flawless: s.hits === 0,
@@ -417,6 +443,81 @@ export async function handleFalcon(services: FalconServices, player: string, bod
   }
 
   return bad();
+}
+
+/** A Boss Rush or Endless Skies run: open once the Swarm Queen is beaten, a go from the day's allowance like a wave. */
+async function startMode(
+  services: FalconServices, player: string, id: ModeId, gentle: boolean, settings: Settings, day: string, unlimited: boolean, double: boolean,
+): Promise<Reply> {
+  const saved = await loadSaved(services, player);
+  if (saved === 'busy') return busy();
+  if (!modesOpen(saved.progress)) {
+    return { status: 409, body: { error: 'Boss Rush and Endless Skies open when you beat the Swarm Queen.', code: 'locked' } };
+  }
+  if (!unlimited) {
+    const runs = await services.runsToday(player, day);
+    if (runs === 'busy') return busy();
+    if (runs.started >= turnsToday(RUNS_A_DAY, double)) {
+      return { status: 409, body: { error: `That’s your ${turnsToday(RUNS_A_DAY, double)} goes for today. Come back tomorrow!`, code: 'turns' } };
+    }
+  }
+  const seed = seedText(services.random);
+  let questions: Question[] = [];
+  if (settings.maths) {
+    const context = await services.maths(player);
+    if (context === 'busy') return busy();
+    questions = makeRunQuestions(context, modeCourse(id, gentle, true, seed), services.random);
+  }
+  const loadout = loadoutFrom(saved.progress.gear);
+  const kept = await services.start(player, seed, { wave: id, gentle, maths: settings.maths, firstFlight: false, loadout, questions });
+  if (kept === 'busy') return busy();
+  if (!kept) return again();
+  const reply: StartReply = { seed, wave: id, gentle, maths: settings.maths, loadout, crates: questions.map((q, slot) => publicQuestion(q, slot)), firstFlight: false };
+  return ok(reply);
+}
+
+/** Saves a replayed Boss Rush or Endless Skies run (the flight is already checked: valid and not too fast). */
+async function finishMode(
+  services: FalconServices, player: string, seed: string, inputs: string, saved: Saved, s: ReturnType<typeof replayFlight>['state'], id: ModeId,
+  finishedToday: number, day: string,
+): Promise<Reply> {
+  const outcome = s.outcome === 'cleared' ? 'finished' : 'limped';
+  const checkpointsRight = id === 'endless' ? s.crates.filter(Boolean).length : 0;
+  const summary = {
+    mode: id, outcome, steps: s.step, bosses: s.rushDown, checkpointsRight, popped: s.popped, stars: s.starsGot, bonus: s.bonusStars,
+    cratesOpened: id === 'rush' ? s.cratesOpened : 0, bombsUsed: s.bombsUsed, stockBombsUsed: s.stockUsed,
+  } as const;
+  let current = saved;
+  let added = addModeFlight(current.progress, summary, day);
+  for (let tries = 0; ; tries++) {
+    const done = await services.finish(player, seed, current.version, added.progress, {
+      inputs, outcome, medal: null, stars: s.starsGot, starsBanked: added.unlocks.starsBanked, popped: s.popped, poppable: s.poppable,
+      cratesRight: s.crates.filter(Boolean).length, shieldLeft: s.shield, bombsUsed: s.bombsUsed,
+    });
+    if (done === 'busy') return busy();
+    if (done) break;
+    const [fresh, other] = await Promise.all([loadSaved(services, player), services.run(player, seed)]);
+    if (fresh === 'busy' || other === 'busy') return busy();
+    if (!other || !other.open || tries >= 2) return { status: 409, body: { error: 'That flight is already saved.', code: 'ended' } };
+    current = fresh;
+    added = addModeFlight(current.progress, summary, day);
+  }
+  // Points: a finished Boss Rush (more the first time), or an Endless flight that lasted a minute.
+  const seconds = Math.floor(s.step / STEPS_PER_SECOND);
+  const earns = id === 'rush' ? outcome === 'finished' : seconds >= 60;
+  if (earns && finishedToday < POINT_RUNS_A_DAY) {
+    await services.awardPoints(player, POINTS.finish + (added.result.firstFinish ? POINTS.firstClear : 0), `falcon:${seed}`);
+  }
+  await services.progressChanged(player);
+  const reply: FinishReply = {
+    valid: true, outcome, medal: null, stars: s.starsGot, starsBanked: added.unlocks.starsBanked, popped: s.popped, poppable: s.poppable,
+    crates: [...s.crates], shieldLeft: s.shield, bombsUsed: s.bombsUsed, unlocks: added.unlocks, progress: publicProgress(added.progress),
+    mode: {
+      id, bosses: s.rushDown, steps: s.step, seconds, checkpoints: id === 'endless' ? s.gates : 0, checkpointsRight, best: added.result.best,
+      newBest: added.result.newBest, firstFinish: added.result.firstFinish,
+    },
+  };
+  return ok(reply);
 }
 
 /** The Hangar: ask / answer / sell / fit. */

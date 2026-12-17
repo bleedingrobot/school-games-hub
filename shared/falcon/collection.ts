@@ -6,7 +6,9 @@
  * The saved progress JSON is read by the database's achievement counts, so these field names are fixed:
  *   waves."1".."40".{ clears, best (pop rate 0..1), medal, bestStars }, stars (to spend), starsTotal, popped, crates, bombsUsed,
  *   flawless, guideDone, firstClearDay, gear { guns, shield, wingmates, owned { spread, homing, laser, rockets }, fitted, bombs, magnet, tail, paint },
- *   starsBanked { day, n }. Also kept: flights (every flight saved) and ask (the Hangar question in play: see server.ts).
+ *   starsBanked { day, n }, farPopped (Swarm robots popped in waves 13 to 40), modes { rush { goes, finished, best (fewest steps
+ *   in a finished run, 0: none yet), bosses (most beaten in one run) }, endless { goes, best (most seconds flown), checkpoints (right
+ *   answers at checkpoints) } }. Also kept: flights (every flight saved) and ask (the Hangar question in play: see server.ts).
  *
  * Exports (keep stable):
  *   Progress, WaveRecord, FlightSummary, Unlocks, Ask
@@ -14,11 +16,12 @@
  *   farIslandsOpen(p), areaWaves(sector)
  *   waveOpen(p, n, today, unlimited?, double?), opensTomorrow(p, today, unlimited?, double?), starsLeftToday(p, today)
  *   addFlight(p, flight, today, unlimited?, double?) -> { progress, unlocks }
+ *   modesOpen(p), addModeFlight(p, run, today) -> { progress, unlocks, best, newBest, firstFinish }   (Boss Rush, Endless Skies: modes.ts)
  *   buyItem(p, id), sellItem(p, id), fitItem(p, special) -> Progress | HangarRefusal   (gear.ts does the sums)
  *   gearOpen(p, id), paintsWon(p) -> ids, fitPaint(p, id | null) -> Progress | HangarRefusal, readProgress(raw) (an old save gets the new gear fields)
  *   nextStep(p, today, unlimited?, double?) -> string
  */
-import { REPLAY_SHARE, STARS_A_DAY } from './config';
+import { REPLAY_SHARE, STARS_A_DAY, STEPS_PER_SECOND } from './config';
 import type { Medal } from './engine';
 import { buyGear, emptyGear, fitSpecial, fixGear, gearById, nextLevel, PAINTS, priceOf, sellGear, type GearId, type GearState, type HangarRefusal } from './gear';
 import { turnsToday } from '../unlimited';
@@ -61,12 +64,24 @@ export interface Progress {
   gear: GearState;
   /** Stars banked from replays (and limped flights) on one NZ day (capped at STARS_A_DAY). */
   starsBanked: { day: string; n: number };
+  /** Swarm robots popped in the Far Islands waves (13 to 40), for the "pop 1,000 in the Far Islands" achievement. */
+  farPopped: number;
+  /** The modes (open after the Swarm Queen). */
+  modes: ModesRecord;
   ask?: Ask;
 }
 
+export interface ModesRecord {
+  /** Boss Rush: runs saved, runs finished (all ten bosses), the fewest steps in a finished run (0: none yet), the most bosses beaten in one run. */
+  rush: { goes: number; finished: number; best: number; bosses: number };
+  /** Endless Skies: runs saved, the most seconds flown in one, checkpoint questions answered right (all runs). */
+  endless: { goes: number; best: number; checkpoints: number };
+}
+const emptyModes = (): ModesRecord => ({ rush: { goes: 0, finished: 0, best: 0, bosses: 0 }, endless: { goes: 0, best: 0, checkpoints: 0 } });
+
 export const emptyProgress = (): Progress => ({
   waves: {}, stars: 0, starsTotal: 0, popped: 0, crates: 0, bombsUsed: 0, flawless: 0, guideDone: false, flights: 0, firstClearDay: {},
-  gear: emptyGear(), starsBanked: { day: '', n: 0 },
+  gear: emptyGear(), starsBanked: { day: '', n: 0 }, farPopped: 0, modes: emptyModes(),
 });
 
 /** The progress as the browser may see it: no kept Hangar question (it holds the answer). */
@@ -76,7 +91,10 @@ export function publicProgress(p: Progress): Omit<Progress, 'ask'> {
 }
 
 /** A saved progress with every field the game now has (a save from before the Far Islands gear has no rockets, magnet, tail or paint). */
-export const readProgress = (p: Progress): Progress => ({ ...p, gear: fixGear(p.gear) });
+export const readProgress = (p: Progress): Progress => ({
+  ...p, gear: fixGear(p.gear), farPopped: p.farPopped ?? 0,
+  modes: { rush: { ...emptyModes().rush, ...p.modes?.rush }, endless: { ...emptyModes().endless, ...p.modes?.endless } },
+});
 
 const blank = (): WaveRecord => ({ clears: 0, best: 0, medal: null, bestStars: 0 });
 export const waveRecord = (p: Progress, id: string): WaveRecord => ({ ...blank(), ...p.waves[id] });
@@ -168,7 +186,7 @@ export function addFlight(before: Progress, flight: FlightSummary, today: string
   const was = waveRecord(before, flight.wave);
   const def = waveById(flight.wave);
   const cleared = flight.outcome === 'cleared';
-  const p: Progress = { ...before, waves: { ...before.waves }, firstClearDay: { ...before.firstClearDay }, gear: { ...before.gear, owned: { ...before.gear.owned } } };
+  const p: Progress = { ...readProgress(before), waves: { ...before.waves }, firstClearDay: { ...before.firstClearDay }, gear: { ...before.gear, owned: { ...before.gear.owned } } };
   delete p.ask;
   const firstClear = cleared && was.clears === 0;
   const rate = flight.poppable > 0 ? flight.popped / flight.poppable : 1;
@@ -191,6 +209,7 @@ export function addFlight(before: Progress, flight: FlightSummary, today: string
   p.stars = before.stars + banked;
   p.starsTotal = before.starsTotal + banked;
   p.popped = before.popped + flight.popped;
+  if (def && def.n >= FAR_FROM) p.farPopped = (before.farPopped ?? 0) + flight.popped;
   p.crates = before.crates + flight.cratesOpened;
   p.bombsUsed = before.bombsUsed + flight.bombsUsed;
   p.flights = before.flights + 1;
@@ -216,6 +235,89 @@ export function addFlight(before: Progress, flight: FlightSummary, today: string
       replay,
       capped: banked < kept,
     },
+  };
+}
+
+// ---- the modes ----------------------------------------------------------------------------------------------------------------
+
+/** Boss Rush and Endless Skies open once the Swarm Queen (the last wave) is beaten. */
+export const modesOpen = (p: Progress): boolean => waveRecord(p, WAVES[WAVES.length - 1].id).clears > 0;
+
+/** One finished Boss Rush or Endless Skies run, as the server sees it after replaying and marking it. */
+export interface ModeRunSummary {
+  mode: 'rush' | 'endless';
+  outcome: 'finished' | 'limped';
+  /** Steps flown, bosses beaten (Boss Rush), checkpoint questions answered right (Endless Skies). */
+  steps: number;
+  bosses: number;
+  checkpointsRight: number;
+  popped: number;
+  /** Stars collected, of them `bonus` from checkpoints (kept in full, inside the daily cap). */
+  stars: number;
+  bonus: number;
+  cratesOpened: number;
+  bombsUsed: number;
+  stockBombsUsed: number;
+}
+
+export interface ModeResult {
+  /** Boss Rush: the fewest steps of a finished run (0: none yet). Endless Skies: the most seconds flown. */
+  best: number;
+  newBest: boolean;
+  /** Boss Rush finished for the first time: its stars pay in full. */
+  firstFinish: boolean;
+}
+
+/**
+ * Adds a Boss Rush or Endless Skies run. Stars as a replay (a quarter, inside the day's STARS_A_DAY), except a first Boss Rush
+ * finish, which pays in full; Endless checkpoint bonus stars are kept whole (still inside the day's cap).
+ */
+export function addModeFlight(before: Progress, run: ModeRunSummary, today: string): { progress: Progress; unlocks: Unlocks; result: ModeResult } {
+  const was = readProgress(before);
+  const p: Progress = { ...was, gear: { ...was.gear, owned: { ...was.gear.owned } }, modes: { rush: { ...was.modes.rush }, endless: { ...was.modes.endless } } };
+  delete p.ask;
+  const finished = run.outcome === 'finished';
+  let result: ModeResult;
+  if (run.mode === 'rush') {
+    const r = p.modes.rush;
+    const firstFinish = finished && r.finished === 0;
+    const newBest = finished && (r.best === 0 || run.steps < r.best);
+    r.goes++;
+    if (finished) r.finished++;
+    if (newBest) r.best = run.steps;
+    r.bosses = Math.max(r.bosses, run.bosses);
+    result = { best: r.best, newBest, firstFinish };
+  } else {
+    const e = p.modes.endless;
+    const seconds = Math.floor(run.steps / STEPS_PER_SECOND);
+    const newBest = seconds > e.best;
+    e.goes++;
+    e.best = Math.max(e.best, seconds);
+    e.checkpoints += run.checkpointsRight;
+    result = { best: e.best, newBest, firstFinish: false };
+  }
+  const kept = result.firstFinish ? run.stars : Math.ceil((run.stars - run.bonus) * REPLAY_SHARE) + run.bonus;
+  let banked = kept;
+  if (!result.firstFinish) {
+    banked = Math.min(kept, starsLeftToday(was, today));
+    const had = was.starsBanked.day === today ? was.starsBanked.n : 0;
+    p.starsBanked = { day: today, n: had + banked };
+  }
+  p.stars = was.stars + banked;
+  p.starsTotal = was.starsTotal + banked;
+  p.popped = was.popped + run.popped;
+  p.crates = was.crates + run.cratesOpened;
+  p.bombsUsed = was.bombsUsed + run.bombsUsed;
+  p.flights = was.flights + 1;
+  p.guideDone = true;
+  p.gear.bombs = Math.max(0, was.gear.bombs - run.stockBombsUsed);
+  return {
+    progress: p,
+    unlocks: {
+      firstClear: result.firstFinish, newBest: result.newBest, newGold: false, newMedal: false, newWave: false, waveTomorrow: false, bossDown: false,
+      limped: !finished, starsEarned: run.stars, starsBanked: banked, replay: !result.firstFinish, capped: banked < kept,
+    },
+    result,
   };
 }
 
@@ -262,6 +364,7 @@ export function nextStep(p: Progress, today: string, unlimited = false, double =
   if (opensTomorrow(p, today, unlimited, double)) {
     return notGold ? `A new wave opens tomorrow. ${goldHint(p, notGold.id)}` : 'A new wave opens tomorrow. Fly again for more stars!';
   }
+  if (modesOpen(p) && readProgress(p).modes.rush.goes === 0) return 'Try Boss Rush on the Far Islands map!';
   if (notGold) return goldHint(p, notGold.id);
   return 'Every wave done with gold! You beat the Swarm Queen.';
 }

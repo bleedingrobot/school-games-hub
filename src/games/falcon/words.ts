@@ -5,11 +5,12 @@
  * clips can't drift. Maths questions and changing numbers are never read aloud.
  */
 import {
-  BOMB_CAP, CRATE_CONSOLATION, CRATE_SHIELD, GENTLE_DAMAGE, GENTLE_SHOT, GOLD_RATE, RUNS_A_DAY, SHIELD_BY_LEVEL, SILVER_RATE,
+  BOMB_CAP, CRATE_CONSOLATION, CRATE_SHIELD, ENDLESS, GENTLE_DAMAGE, GENTLE_SHOT, GOLD_RATE, RUNS_A_DAY, SHIELD_BY_LEVEL, SILVER_RATE,
 } from '../../../shared/falcon/config';
-import type { Medal } from '../../../shared/falcon/engine';
+import type { CratePrize, Medal } from '../../../shared/falcon/engine';
 import { GEAR } from '../../../shared/falcon/gear';
-import { FAR_FROM, WAVES, type Prize } from '../../../shared/falcon/waves';
+import { RUSH_BOSSES } from '../../../shared/falcon/modes';
+import { FAR_FROM, WAVES } from '../../../shared/falcon/waves';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/falcon/';
@@ -45,12 +46,40 @@ export const SHORT = {
   limped: 'Limping home…',
 } as const;
 
-export const PRIZE_LINE: Record<Prize, string> = { guns: SHORT.gunsUp, shield: SHORT.shieldFixed, bomb: SHORT.bomb };
-export const PRIZE_SUB: Record<Prize, string> = {
+/**
+ * Kea's lines for the modes, Boss Rush and Endless Skies (docs/plans/falcon-areas/PLAN.md stage A.4). Short, no numbers, no maths.
+ */
+export const KEA_MODE = {
+  locked: 'Beat the Swarm Queen to open Boss Rush and Endless Skies.',
+  rushStart: 'Boss Rush! Every boss in a row. Look after your shield!',
+  rushNext: 'Here comes the next boss!',
+  rushDone: 'You beat every boss in a row. Amazing!',
+  rushLimped: 'Great try! Next time, beat even more bosses.',
+  endlessStart: 'Endless Skies! Fly as far as you can.',
+  checkpoint: 'A checkpoint! Answer to top up your shield.',
+  checkpointRight: 'Shield topped up!',
+  checkpointWrong: 'No problem. Fly on!',
+  endlessDone: 'You flew the whole way. Incredible!',
+  endlessLimped: 'What a flight! Try to fly even further.',
+  tryRush: 'Try Boss Rush on the Far Islands map!',
+} as const;
+
+/** The modes on the Far Islands map (screen words, not read aloud: they have numbers). */
+export const MODE_INFO = {
+  rush: { name: 'Boss Rush', icon: '👑', blurb: `All ${RUSH_BOSSES.length} bosses in a row on one shield. A supply crate comes between bosses.` },
+  endless: { name: 'Endless Skies', icon: '♾️', blurb: 'Robots from every area, harder each minute. A maths checkpoint every minute tops up your shield.' },
+} as const;
+
+export const PRIZE_LINE: Record<CratePrize, string> = { guns: SHORT.gunsUp, shield: SHORT.shieldFixed, bomb: SHORT.bomb, gate: KEA_MODE.checkpointRight };
+export const PRIZE_SUB: Record<CratePrize, string> = {
   guns: 'Stronger guns for the rest of the wave.',
   shield: `+${CRATE_SHIELD} shield.`,
   bomb: 'One more bomb to use.',
+  gate: `+${ENDLESS.shield} shield and ${ENDLESS.stars} bonus stars.`,
 };
+
+/** "4:05" from whole seconds. */
+export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 export const MEDAL_LINE: Record<Medal, string> = { gold: 'Gold medal!', silver: 'Silver medal!', bronze: 'Bronze medal!' };
 
@@ -149,6 +178,7 @@ export function howToPlay(): Array<{ id: string; title: string; text: string }> 
     { id: 'hangar', title: 'The Hangar', text: `Spend stars on twin guns, ${specials}, shield plating (${shield}), bombs and wingmates. Each buy asks one quick question first. You can sell gear for half its price.` },
     { id: 'far', title: 'Far Islands gear', text: 'Beat the Scrap King for a star magnet and a tail gun. Each new boss wins a paint job.' },
     { id: 'gentle', title: 'Gentle mode', text: `Red shots fly at ${pct(GENTLE_SHOT)} speed and take ${pct(GENTLE_DAMAGE)} of the shield. Clearing a wave still opens the next one. Gold needs normal mode.` },
+    { id: 'modes', title: 'Boss Rush and Endless Skies', text: 'Beat the Swarm Queen to open Boss Rush and Endless Skies. Boss Rush is every boss in a row on one shield. In Endless Skies, a checkpoint every minute can top up your shield.' },
     { id: 'waves', title: 'Forty waves', text: `${FAR_FROM - 1} waves in the Home Islands. Beat the Scrap King to open ${WAVES.length - FAR_FROM + 1} more in the Far Islands. One new wave opens each day. Replays of a beaten wave keep a quarter of their stars. You get ${RUNS_A_DAY} flights a day.` },
   ];
 }
@@ -162,5 +192,6 @@ export function nextStepLines(): string[] {
     ...WAVES.map((w) => `Gold on ${w.name} needs 85% of the Swarm popped.`),
     ...WAVES.map((w) => `Gold on ${w.name} needs half your shield left.`),
     'Every wave done with gold! You beat the Swarm Queen.',
+    KEA_MODE.tryRush,
   ];
 }

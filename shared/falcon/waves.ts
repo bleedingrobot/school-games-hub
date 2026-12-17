@@ -11,9 +11,10 @@
  *   Course, CourseSpawn, CourseHazard, buildCourse(def, gentle?) -> Course, maxCrates(course) (also from maths.ts)
  *
  * Course: { def, gentle, spawns (sorted by step), ground (sorted by worldY), hazards (sorted by step), lengthSteps, quietSteps, bossStep, shotScale
- * (the wave's shot speed × 0.7 when gentle), damageScale (0.5 when gentle), crateCount }.
+ * (the wave's shot speed × 0.7 when gentle), damageScale (0.5 when gentle), crateCount, mode, rush, checkpointEvery, maxSteps } (the last
+ * four are for the modes in modes.ts; a wave has mode null).
  */
-import { GENTLE_DAMAGE, GENTLE_SHOT, PATH_DRIFT, STEPS_PER_SECOND, type BossKind, type EnemyKind, type GroundKind, type HazardKind } from './config';
+import { GENTLE_DAMAGE, GENTLE_SHOT, MAX_FLIGHT_STEPS, PATH_DRIFT, STEPS_PER_SECOND, type BossKind, type EnemyKind, type GroundKind, type HazardKind } from './config';
 
 export type Prize = 'guns' | 'shield' | 'bomb';
 export type Path = 'down' | 'left' | 'right';
@@ -605,6 +606,14 @@ export interface Course {
   shotScale: number;
   damageScale: number;
   crateCount: number;
+  /** A mode (shared/falcon/modes.ts: Boss Rush or Endless Skies), null for a wave. */
+  mode: 'rush' | 'endless' | null;
+  /** Boss Rush: the bosses in the order they come (empty for a wave). */
+  rush: readonly BossKind[];
+  /** Endless Skies: a maths checkpoint every this many steps (0: none). */
+  checkpointEvery: number;
+  /** The flight stops (limped) after this many steps (MAX_FLIGHT_STEPS for a wave). */
+  maxSteps: number;
 }
 
 /** Where a hazard sits on the screen when the wave doesn't say. */
@@ -646,6 +655,10 @@ export function buildCourse(def: WaveDef, gentle = false): Course {
     shotScale: def.shotSpeed * (gentle ? GENTLE_SHOT : 1),
     damageScale: gentle ? GENTLE_DAMAGE : 1,
     crateCount: def.spawns.filter((s) => s.kind === 'crate').length,
+    mode: null,
+    rush: [],
+    checkpointEvery: 0,
+    maxSteps: MAX_FLIGHT_STEPS,
   };
 }
 

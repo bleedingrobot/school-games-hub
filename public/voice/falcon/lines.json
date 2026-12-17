@@ -168,6 +168,54 @@
   "text": "This is the Swarm Queen’s fortress. She is waiting for you!"
  },
  {
+  "slug": "beat-the-swarm-queen-to-open-boss-rush-and-endless-skies",
+  "text": "Beat the Swarm Queen to open Boss Rush and Endless Skies."
+ },
+ {
+  "slug": "boss-rush-every-boss-in-a-row-look-after-your-shield",
+  "text": "Boss Rush! Every boss in a row. Look after your shield!"
+ },
+ {
+  "slug": "here-comes-the-next-boss",
+  "text": "Here comes the next boss!"
+ },
+ {
+  "slug": "you-beat-every-boss-in-a-row-amazing",
+  "text": "You beat every boss in a row. Amazing!"
+ },
+ {
+  "slug": "great-try-next-time-beat-even-more-bosses",
+  "text": "Great try! Next time, beat even more bosses."
+ },
+ {
+  "slug": "endless-skies-fly-as-far-as-you-can",
+  "text": "Endless Skies! Fly as far as you can."
+ },
+ {
+  "slug": "a-checkpoint-answer-to-top-up-your-shield",
+  "text": "A checkpoint! Answer to top up your shield."
+ },
+ {
+  "slug": "shield-topped-up",
+  "text": "Shield topped up!"
+ },
+ {
+  "slug": "no-problem-fly-on",
+  "text": "No problem. Fly on!"
+ },
+ {
+  "slug": "you-flew-the-whole-way-incredible",
+  "text": "You flew the whole way. Incredible!"
+ },
+ {
+  "slug": "what-a-flight-try-to-fly-even-further",
+  "text": "What a flight! Try to fly even further."
+ },
+ {
+  "slug": "try-boss-rush-on-the-far-islands-map",
+  "text": "Try Boss Rush on the Far Islands map!"
+ },
+ {
   "slug": "guns-up",
   "text": "Guns up!"
  },
@@ -718,6 +766,10 @@
  {
   "slug": "red-shots-fly-at-70-percent-speed-and-take-50-percent-of-the-shield-clearing-a-wave-still-opens-the-next-one-gold-needs-normal-mode",
   "text": "Red shots fly at 70 percent speed and take 50 percent of the shield. Clearing a wave still opens the next one. Gold needs normal mode."
+ },
+ {
+  "slug": "beat-the-swarm-queen-to-open-boss-rush-and-endless-skies-boss-rush-is-every-boss-in-a-row-on-one-shield-in-endless-skies-a-checkpoint-every-minute-can-top-up-your-shield",
+  "text": "Beat the Swarm Queen to open Boss Rush and Endless Skies. Boss Rush is every boss in a row on one shield. In Endless Skies, a checkpoint every minute can top up your shield."
  },
  {
   "slug": "12-waves-in-the-home-islands-beat-the-scrap-king-to-open-28-more-in-the-far-islands-one-new-wave-opens-each-day-replays-of-a-beaten-wave-keep-a-quarter-of-their-stars-you-get-10-flights-a-day",

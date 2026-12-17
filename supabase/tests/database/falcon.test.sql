@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh falcon, then scripts/scratch-test.sh falcon supabase/tests/database/falcon.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -72,6 +72,9 @@ select is(public.falcon_runs_today(pg_temp.id('0a'), (now() at time zone 'Pacifi
 select ok(public.falcon_start(pg_temp.id('0a'), '654321', '2', false, true, false, '{}', '[]'), 'another flight starts');
 select ok(not public.falcon_finish(pg_temp.id('0a'), '654321', 7, pg_temp.progress(2, 'gold'), '0:2', 'limped', null, 5, 0, 1, 22, 0, 0, 0), 'an old version is refused');
 select ok(public.falcon_save_progress(pg_temp.id('0a'), 1, pg_temp.progress(1, 'gold')) and not public.falcon_save_progress(pg_temp.id('0a'), 1, '{}'), 'a Hangar save lands once, and not from an old version');
+-- The modes (20261217184842_falcon_modes.sql): a Boss Rush run is kept as wave 'rush' and a run that got to the end saves as 'finished'.
+select ok(public.falcon_start(pg_temp.id('0a'), '777777', 'rush', false, true, false, '{}', '[]'), 'a Boss Rush run starts');
+select ok(public.falcon_finish(pg_temp.id('0a'), '777777', 2, pg_temp.progress(1, 'gold'), '0:2', 'finished', null, 40, 10, 20, 22, 9, 30, 0), '... and saves as finished');
 select pg_temp.reset();
 
 -- ---- In the hub ----
@@ -89,7 +92,7 @@ select ok(exists (select 1 from public.achievements where player = pg_temp.id('0
 -- ---- Trophies ----
 select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy in ('falcon-flight', 'golden-falcon')), 0, 'no trophy before the Scrap King');
 select pg_temp.act_as_server();
-select ok(public.falcon_save_progress(pg_temp.id('0a'), 2, '{"waves": {"12": {"clears": 1, "medal": "bronze"}}}'), 'a save with wave 12 cleared lands');
+select ok(public.falcon_save_progress(pg_temp.id('0a'), 3, '{"waves": {"12": {"clears": 1, "medal": "bronze"}}}'), 'a save with wave 12 cleared lands');
 select pg_temp.reset();
 select is((select array_agg(trophy order by trophy) from public.trophies where player = pg_temp.id('0a') and trophy in ('falcon-flight', 'golden-falcon')),
   array['falcon-flight'], 'beating the Scrap King gives the Falcon Flight Trophy (and not the Golden Falcon)');

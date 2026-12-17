@@ -7,7 +7,9 @@
  * says one thing to do.
  */
 import { useEffect, useState } from 'react';
-import { farIslandsOpen, golds, nextStep, opensTomorrow, waveOpen, waveRecord } from '../../../shared/falcon/collection';
+import { farIslandsOpen, golds, modesOpen, nextStep, opensTomorrow, readProgress, waveOpen, waveRecord, type Progress } from '../../../shared/falcon/collection';
+import { STEPS_PER_SECOND } from '../../../shared/falcon/config';
+import { MODE_IDS, RUSH_BOSSES, type ModeId } from '../../../shared/falcon/modes';
 import { BOSSES } from '../../../shared/falcon/config';
 import { FAR_FROM, SECTORS, WAVES } from '../../../shared/falcon/waves';
 import { KeyBadge, PointingHand } from '../../kit';
@@ -15,7 +17,7 @@ import type { LoadReply } from './api';
 import { islandUrl, screenUrl } from './art';
 import { HubButtons } from './HubButtons';
 import { KeaFace } from './Kea';
-import { SECTOR_LINE, SECTOR_NEW } from './words';
+import { clock, KEA_MODE, MODE_INFO, SECTOR_LINE, SECTOR_NEW } from './words';
 
 export const MEDAL_WORD = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' } as const;
 
@@ -24,11 +26,13 @@ const SPOTS = [{ x: 16, y: 66 }, { x: 38, y: 30 }, { x: 62, y: 68 }, { x: 84, y:
 
 const PATH = `M ${SPOTS[0].x} ${SPOTS[0].y} C 22 25, 28 20, ${SPOTS[1].x} ${SPOTS[1].y} S 52 78, ${SPOTS[2].x} ${SPOTS[2].y} S 80 22, ${SPOTS[3].x} ${SPOTS[3].y}`;
 
-export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo, busy, error, voice, talk }: {
+export function MapScreen({ loaded, gentle, onGentle, onPlay, onMode, onHangar, onHowTo, busy, error, voice, talk }: {
   loaded: LoadReply;
   gentle: boolean;
   onGentle: (on: boolean) => void;
   onPlay: (n: number) => void;
+  /** Starts Boss Rush or Endless Skies (open once the Swarm Queen is beaten). */
+  onMode?: (id: ModeId) => void;
   onHangar: () => void;
   onHowTo: () => void;
   busy: boolean;
@@ -172,6 +176,8 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo,
         })}
       </div>
 
+      {showing === 'far' && <ModesPanel progress={progress as Progress} onMode={onMode} busy={busy} />}
+
       <div className="ff-mapfoot">
         <label className="ff-gentle">
           <input type="checkbox" checked={gentle || loaded.gentle} disabled={!canGentle} onChange={(e) => onGentle(e.target.checked)} />
@@ -183,6 +189,38 @@ export function MapScreen({ loaded, gentle, onGentle, onPlay, onHangar, onHowTo,
         <p className="ff-mapfoot__note">
           {loaded.unlimited ? '♾️ Unlimited today: the next wave opens as soon as you clear one.' : double ? '2️⃣ Double Turns Day: two new waves and twice the flights today.' : 'One new wave opens each day. Replays are always free.'}
         </p>
+      </div>
+    </section>
+  );
+}
+
+/** The Far Islands map's Modes panel: Boss Rush and Endless Skies with their bests, locked (and saying so) until the Swarm Queen is beaten. */
+function ModesPanel({ progress, onMode, busy }: { progress: Progress; onMode?: (id: ModeId) => void; busy: boolean }) {
+  const open = modesOpen(progress);
+  const { rush, endless } = readProgress(progress).modes;
+  const best: Record<ModeId, string> = {
+    rush: rush.finished > 0 ? `Best time ${clock(rush.best / STEPS_PER_SECOND)}` : rush.goes > 0 ? `Most bosses: ${rush.bosses} of ${RUSH_BOSSES.length}` : 'Not flown yet',
+    endless: endless.goes > 0 ? `Best: ${clock(endless.best)} in the air` : 'Not flown yet',
+  };
+  return (
+    <section className="ff-modes" aria-labelledby="ff-modes-h" data-locked={open ? undefined : true}>
+      <header className="ff-sector__head">
+        <h3 id="ff-modes-h" className="ff-sector__name">Modes</h3>
+        {!open && <span className="ff-sector__count" aria-hidden="true">🔒</span>}
+      </header>
+      {!open && <p className="ff-sector__lock" role="note"><span aria-hidden="true">🔒</span> {KEA_MODE.locked}</p>}
+      <div className="ff-modes__list">
+        {MODE_IDS.map((id) => (
+          <div key={id} className={`ff-mode ff-mode--${id}`}>
+            <p className="ff-mode__name"><span aria-hidden="true">{MODE_INFO[id].icon}</span> {MODE_INFO[id].name}</p>
+            <p className="ff-mode__blurb">{MODE_INFO[id].blurb}</p>
+            {open && <p className="ff-mode__best">{best[id]}</p>}
+            <button type="button" className="ff-btn ff-btn--play" disabled={!open || busy || !onMode} onClick={() => onMode?.(id)}
+              aria-label={open ? `Fly ${MODE_INFO[id].name}` : `${MODE_INFO[id].name}, locked`}>
+              {open ? 'Fly!' : 'Locked'}
+            </button>
+          </div>
+        ))}
       </div>
     </section>
   );

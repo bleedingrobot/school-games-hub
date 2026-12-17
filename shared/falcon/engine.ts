@@ -30,6 +30,11 @@
  * **stepFlight does nothing and returns [] until `resolveCrate` is called** (the browser pauses, asks the question, then
  * resolves). `replayFlight` resolves every crate right away from the server's marks (`crateRight[index] ?? true`).
  *
+ * Modes (modes.ts): a Boss Rush course (`course.mode === 'rush'`) brings `course.rush`'s bosses one after another (`rushDown`
+ * beaten so far, a supply crate dropped after each but the last); an Endless Skies course has a maths checkpoint every
+ * `course.checkpointEvery` steps, which waits for its answer exactly like a crate (`pendingCrate.prize === 'gate'`, the same
+ * slots in the same opening order) and is resolved the same way.
+ *
  * Events (type, x, y, and): 'shot' (an enemy volley; kind = pattern, amount = shots), 'hit' (your bullet hit; kind = what),
  * 'pop' (kind), 'star' (amount), 'crate' (index, prize, right, pending), 'bomb', 'plane-hit' (amount = shield lost, kind =
  * 'shot' | 'ram'), 'boss-in' (kind, name), 'boss-part' (kind, name = part id), 'boss-phase' (amount = new phase), 'boss-down',
@@ -40,15 +45,17 @@ import {
   BELOW_WARN, BELOW_Y, BOMB_BIT, BOMB_CAP, BOMB_DAMAGE, BOMB_FLASH_STEPS, BOSSES, BOSS_ENTRY_SPEED, BOSS_GLIDE, BOSS_START_Y, BURROW,
   CARRIER, CRANE, CRATE_CONSOLATION, CRATE_SHIELD, DIRS, DT, ENEMIES, FIELD_H, FIELD_W, FIRST_FLIGHT_FLOOR, FIXER, FLYOFF_SPEED,
   FLYOFF_STEPS, GOLD_RATE, GOLD_SHIELD, GROUND_ENTRY_Y, GROUND_FIRE_Y, GUN_LEVEL_MAX, HAZARD_WARN, HAZARDS, HIT_SAFE_STEPS,
-  HOMING_SPEED, HOMING_TURN, INPUT_SCALE, KITE, LEAVE_MARGIN, MAX_FLIGHT_STEPS, MAX_INPUT_TEXT, MAX_QX, MAX_QY, MINE_FUSE, OWL,
+  HOMING_SPEED, HOMING_TURN, INPUT_SCALE, KITE, LEAVE_MARGIN, MAX_FLIGHT_STEPS, MAX_INPUT_TEXT, ENDLESS, RUSH, MAX_QX, MAX_QY, MINE_FUSE, OWL,
   PLANE_MARGIN_BOTTOM, PLANE_MARGIN_TOP, PLANE_MARGIN_X, PLANE_R, PLANE_SPEED, PLANE_START, PLAYER_SHOT_R, PLAYER_SHOT_SPEED,
-  RAM_DAMAGE, RAM_POPS, ROT, SCROLL_SPEED, SHIELDBOT, SHOOTER, SHOT_DAMAGE, SHOT_R, SILVER_RATE, SPAWN_Y, SURFACE, TOUCH_BIT,
+  RAM_DAMAGE, RAM_POPS, ROT, SCROLL_SPEED, SHIELDBOT, SHOOTER, SHOT_DAMAGE, SHOT_R, SILVER_RATE, SPAWN_Y, STEPS_PER_SECOND, SURFACE, TOUCH_BIT,
   WING_INTERVAL, WING_OFFSET, ZIG_HALF, ZIG_VX, type BossDef, type BossKind, type EnemyKind, type HazardKind, type ShotPattern,
 } from './config';
 import { GUN_LEVELS, MAGNET, SPECIALS, TAIL_GUN, WING_DAMAGE, shieldMax, type Loadout } from './gear';
 import type { Course, CourseSpawn, Prize } from './waves';
 
 export type Medal = 'bronze' | 'silver' | 'gold';
+/** What a crate holds, or 'gate': an Endless Skies maths checkpoint (it waits for its answer the same way). */
+export type CratePrize = Prize | 'gate';
 export type Outcome = 'flying' | 'cleared' | 'limped';
 
 /** An enemy, a ground thing or a crate. */
@@ -204,9 +211,16 @@ export interface FlightState {
   /** Crates opened so far, how each was answered (index order), and the crate waiting for its answer. */
   crates: boolean[];
   cratesOpened: number;
-  pendingCrate: { index: number; prize: Prize } | null;
+  pendingCrate: { index: number; prize: CratePrize } | null;
   /** Fly-off steps so far (0: not clearing). */
   flyoff: number;
+  /** Boss Rush: bosses beaten, the step the next one arrives, and the step a beaten one leaves (0: none waiting to leave). */
+  rushDown: number;
+  rushNext: number;
+  rushLeave: number;
+  /** Endless Skies: checkpoints reached, and the bonus stars their right answers gave. */
+  gates: number;
+  bonusStars: number;
 }
 
 export interface FlightEvent {
@@ -219,7 +233,7 @@ export interface FlightEvent {
   name?: string;
   amount?: number;
   index?: number;
-  prize?: Prize;
+  prize?: CratePrize;
   right?: boolean;
   pending?: boolean;
 }
@@ -264,11 +278,12 @@ export function encodeInputs(masks: readonly number[]): string {
 
 const MASK_LIMIT = 1 << 18;
 
-export function decodeInputs(text: string): number[] | null {
+/** `maxSteps`: the longest flight allowed (a wave's 6 minutes; the server passes MODE_MAX_STEPS and the replay checks the rest). */
+export function decodeInputs(text: string, maxSteps = MAX_FLIGHT_STEPS): number[] | null {
   if (typeof text !== 'string' || text.length > MAX_INPUT_TEXT || !/^([0-9a-z]{1,4}:[0-9a-z]{1,4},)*[0-9a-z]{1,4}:-$/.test(text)) return null;
   const pairs = text.split(',');
   const length = parseInt(pairs[pairs.length - 1].split(':')[0], 36);
-  if (!(length <= MAX_FLIGHT_STEPS)) return null;
+  if (!(length <= maxSteps)) return null;
   const masks: number[] = new Array(length);
   let at = 0;
   let mask = 0;
@@ -375,6 +390,7 @@ export function newFlight(_course: Course, loadout: Loadout, opts: FlightOptions
     bombs: loadout.bombs, crateBombs: 0, stockUsed: 0, bombsUsed: 0, bombFlash: 0, gunBoost: 0,
     foes: [], shots: [], bullets: [], boss: null, hazards: [], drops: [], spawnIdx: 0, groundIdx: 0, hazardIdx: 0, nextId: 1, gunCd: 1, specialCd: 20, wingCd: 10, tailCd: 8,
     prevBomb: false, popped: 0, poppable: 0, starsGot: 0, hits: 0, crates: [], cratesOpened: 0, pendingCrate: null, flyoff: 0,
+    rushDown: 0, rushNext: _course.mode === 'rush' ? RUSH.first : 0, rushLeave: 0, gates: 0, bonusStars: 0,
   };
 }
 
@@ -390,7 +406,7 @@ function aimAt(s: FlightState, x: number, y: number): [number, number] {
 const rot = (v: [number, number], c: number, sn: number): [number, number] => [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c];
 
 function fireShots(course: Course, s: FlightState, ev: FlightEvent[], x: number, y: number, pattern: ShotPattern, speed: number, spin: number): void {
-  const sp = speed * course.shotScale;
+  const sp = speed * course.shotScale * (course.mode === 'endless' ? 1 + ENDLESS.faster * Math.min(9, Math.floor(s.step / (60 * STEPS_PER_SECOND))) : 1);
   const add = (dx: number, dy: number, ox = 0) => s.shots.push({ x: x + ox, y, vx: dx * sp, vy: dy * sp });
   const a = aimAt(s, x, y);
   let n = 1;
@@ -553,17 +569,9 @@ export function stepFlight(course: Course, s: FlightState, mask: number, ctx: Fl
     s.poppable++;
     s.foes.push(f);
   }
-  if (course.bossStep !== null && !s.boss && t >= course.bossStep && course.def.boss) {
-    const kind = course.def.boss.kind;
-    const def = BOSSES[kind];
-    s.boss = {
-      kind, x: FIELD_W / 2, y: BOSS_START_Y, age: 0, arrived: false, phase: 1, beaten: false,
-      parts: def.parts.map((p) => ({ id: p.id, hp: p.hp, maxHp: p.hp, alive: true, fire: p.offset, fired: 0, hurt: 99 })),
-      move: 0, moveT: 0, hidden: false, tx: FIELD_W / 2, k: 0, sw: 0.25, ex: FIELD_W / 2, ey: BOSS_START_Y + CRANE.drop + CRANE.length, evx: 0, evy: 0,
-    };
-    s.scrolling = false;
-    ev.push({ type: 'boss-in', x: FIELD_W / 2, y: 0, kind, name: def.name });
-  }
+  if (course.mode === 'rush') {
+    if (!s.boss && s.rushDown < course.rush.length && t >= s.rushNext) bringBoss(s, ev, course.rush[s.rushDown]);
+  } else if (course.bossStep !== null && !s.boss && t >= course.bossStep && course.def.boss) bringBoss(s, ev, course.def.boss.kind);
 
   while (s.hazardIdx < course.hazards.length && course.hazards[s.hazardIdx].step <= t) {
     const h = course.hazards[s.hazardIdx++];
@@ -595,6 +603,8 @@ export function stepFlight(course: Course, s: FlightState, mask: number, ctx: Fl
   if (s.flyoff === 0) planeHits(course, s, ev);
   if (s.drops.length > 0) updateDrops(s, ev);
   tidy(s);
+  if (course.mode === 'rush') rushTick(course, s, t);
+  if (course.checkpointEvery > 0) checkpoint(course, s, ev, ctx, t);
 
   // Clear or limp.
   if (s.outcome === 'flying') {
@@ -604,16 +614,67 @@ export function stepFlight(course: Course, s: FlightState, mask: number, ctx: Fl
         s.outcome = 'cleared';
         ev.push({ type: 'clear', x: s.x, y: s.y });
       }
-    } else if (course.bossStep === null ? t >= course.lengthSteps : s.boss !== null && s.boss.beaten) {
+    } else if (course.mode === 'rush' ? s.rushDown >= course.rush.length : course.bossStep === null ? t >= course.lengthSteps : s.boss !== null && s.boss.beaten) {
       s.flyoff = 1;
       s.shots.length = 0;
       ev.push({ type: 'flyoff', x: s.x, y: s.y });
-    } else if (t >= MAX_FLIGHT_STEPS) {
+    } else if (t >= course.maxSteps) {
       s.outcome = 'limped';
       ev.push({ type: 'limp', x: s.x, y: s.y });
     }
   }
   return ev;
+}
+
+function bringBoss(s: FlightState, ev: FlightEvent[], kind: BossKind): void {
+  const def = BOSSES[kind];
+  s.boss = {
+    kind, x: FIELD_W / 2, y: BOSS_START_Y, age: 0, arrived: false, phase: 1, beaten: false,
+    parts: def.parts.map((p) => ({ id: p.id, hp: p.hp, maxHp: p.hp, alive: true, fire: p.offset, fired: 0, hurt: 99 })),
+    move: 0, moveT: 0, hidden: false, tx: FIELD_W / 2, k: 0, sw: 0.25, ex: FIELD_W / 2, ey: BOSS_START_Y + CRANE.drop + CRANE.length, evx: 0, evy: 0,
+  };
+  s.scrolling = false;
+  ev.push({ type: 'boss-in', x: FIELD_W / 2, y: 0, kind, name: def.name });
+}
+
+/**
+ * Boss Rush: a beaten boss counts at once, stays RUSH.leave steps (its fall), then goes; the supply crate drops (when the run has
+ * crate questions) and the next boss comes RUSH.gap steps later. The last one beaten starts the fly-off (stepFlight).
+ */
+function rushTick(course: Course, s: FlightState, t: number): void {
+  const b = s.boss;
+  if (!b || !b.beaten) return;
+  if (s.rushLeave === 0) {
+    s.rushDown++;
+    s.rushLeave = t + RUSH.leave;
+    return;
+  }
+  if (t < s.rushLeave || s.rushDown >= course.rush.length) return;
+  s.boss = null;
+  s.rushLeave = 0;
+  s.scrolling = true;
+  s.rushNext = t + RUSH.gap;
+  if (course.crateCount > 0 && s.rushDown <= course.crateCount) {
+    const f = makeFoe(s, 'crate', RUSH.crateX, SPAWN_Y);
+    f.prize = RUSH.prizes[(s.rushDown - 1) % RUSH.prizes.length];
+    s.foes.push(f);
+  }
+}
+
+/**
+ * Endless Skies: every `checkpointEvery` steps a maths checkpoint waits for its answer exactly like a crate (the same slots, in
+ * the same opening order). The enemy shots are cleared and the plane is safe for a moment, so the pause never costs shield.
+ */
+function checkpoint(course: Course, s: FlightState, ev: FlightEvent[], ctx: FlightContext, t: number): void {
+  if (s.outcome !== 'flying' || s.flyoff > 0 || s.pendingCrate || t >= course.lengthSteps || s.gates >= Math.floor(t / course.checkpointEvery)) return;
+  s.gates++;
+  s.shots.length = 0;
+  s.safeUntil = Math.max(s.safeUntil, t + ENDLESS.safe);
+  const index = s.cratesOpened++;
+  s.pendingCrate = { index, prize: 'gate' };
+  const known = (ctx.maths ?? s.maths) ? ctx.crateRight?.[index] : true;
+  if (known === undefined) ev.push({ type: 'crate', x: s.x, y: s.y - 2, index, prize: 'gate', pending: true });
+  else ev.push(...resolveCrate(course, s, known));
 }
 
 function useBomb(s: FlightState, ev: FlightEvent[]): void {
@@ -1297,7 +1358,15 @@ export function resolveCrate(_course: Course, s: FlightState, right: boolean, x 
   s.pendingCrate = null;
   s.crates[pending.index] = right;
   const ev: FlightEvent[] = [];
-  if (right) {
+  if (pending.prize === 'gate') {
+    // A checkpoint: right tops up the shield and gives bonus stars; wrong just flies on.
+    if (right) {
+      s.shield = Math.min(s.maxShield, s.shield + ENDLESS.shield);
+      s.starsGot += ENDLESS.stars;
+      s.bonusStars += ENDLESS.stars;
+      ev.push({ type: 'star', x, y, amount: ENDLESS.stars });
+    }
+  } else if (right) {
     if (pending.prize === 'guns') s.gunBoost++;
     else if (pending.prize === 'shield') s.shield = Math.min(s.maxShield, s.shield + CRATE_SHIELD);
     else if (s.bombs < BOMB_CAP) {
@@ -1452,4 +1521,5 @@ export const stateKey = (s: FlightState): string =>
     s.step, s.outcome, s.x.toFixed(5), s.y.toFixed(5), s.shield, s.popped, s.poppable, s.starsGot, s.hits, s.bombs, s.bombsUsed, s.gunBoost,
     s.foes.length, s.shots.length, s.bullets.length, s.cratesOpened, s.crates.map((c) => (c ? 1 : 0)).join(''), s.scroll.toFixed(4),
     s.boss ? `${s.boss.phase}:${s.boss.parts.map((p) => p.hp).join('/')}:${s.boss.x.toFixed(4)}:${s.boss.move}` : '', s.hazards.length, s.drops.length,
+    s.rushDown, s.gates, s.bonusStars,
   ].join('|');

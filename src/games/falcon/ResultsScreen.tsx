@@ -1,7 +1,8 @@
 /**
  * The results (docs/FALCON-PLAN.md section 1): the medal drops in, the stars count up, how much of the Swarm was popped, the
  * crates, and what opened. Everything here is the server's: it replayed the flight. A flight that limped home has no medal,
- * keeps its stars and says so kindly.
+ * keeps its stars and says so kindly. `ModeResults` is the same for Boss Rush and Endless Skies: bosses beaten or time flown, the best,
+ * and a new best.
  */
 import { useEffect, useRef, useState } from 'react';
 import { waveOpen } from '../../../shared/falcon/collection';
@@ -11,7 +12,9 @@ import type { FinishReply } from './api';
 import { KeaFace } from './Kea';
 import { MEDAL_WORD } from './MapScreen';
 import { PAINTS } from '../../../shared/falcon/gear';
-import { MEDAL_LINE, RESULT_LINES } from './words';
+import { STEPS_PER_SECOND } from '../../../shared/falcon/config';
+import { modeDef, RUSH_BOSSES, type ModeId } from '../../../shared/falcon/modes';
+import { clock, KEA_MODE, MEDAL_LINE, RESULT_LINES } from './words';
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -151,6 +154,99 @@ export function ResultsScreen({ reply, wave, gentle, maths, today, unlimited, do
           <button type="button" className="ff-btn" data-key="h" onClick={onHangar}>Hangar</button>
           <button type="button" className="ff-btn ff-btn--ghost" data-key="esc" onClick={onMap}>Map</button>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** The results of a Boss Rush or Endless Skies run (the server's replay): how far it got, the best kept, and the stars. */
+export function ModeResults({ reply, mode, gentle, maths, onAgain, onHangar, onMap, talk }: {
+  reply: FinishReply | null;
+  mode: ModeId;
+  gentle: boolean;
+  maths: boolean;
+  onAgain: () => void;
+  onHangar: () => void;
+  onMap: () => void;
+  talk?: (text: string) => void;
+}) {
+  const def = modeDef(mode);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const finished = reply?.outcome === 'finished';
+  const line = !reply ? RESULT_LINES.notChecked
+    : mode === 'rush' ? (finished ? KEA_MODE.rushDone : KEA_MODE.rushLimped) : finished ? KEA_MODE.endlessDone : KEA_MODE.endlessLimped;
+  useEffect(() => {
+    heading.current?.focus();
+    talk?.(reply?.mode?.newBest ? RESULT_LINES.newBest : line);
+    // Said once, as the results open.
+  }, []);
+  const stars = useCountUp(reply?.stars ?? 0, 600);
+  const back = screenUrl('results', true);
+  const style = back ? { ['--ff-back' as string]: `url(${back})` } : undefined;
+  const m = reply?.mode;
+  const buttons = (
+    <div className="ff-row ff-row--end">
+      <button type="button" className="ff-btn ff-btn--play ff-btn--big" data-key="enter" onClick={onAgain}>Fly again</button>
+      <button type="button" className="ff-btn" data-key="h" onClick={onHangar}>Hangar</button>
+      <button type="button" className="ff-btn ff-btn--ghost" data-key="esc" onClick={onMap}>Map</button>
+    </div>
+  );
+  if (!reply || !m) {
+    return (
+      <section className="ff-results" aria-labelledby="ff-res-h" style={style}>
+        <div className="ff-results__card">
+          <h2 id="ff-res-h" className="ff-h" tabIndex={-1} ref={heading}>{def.name}</h2>
+          <p>{RESULT_LINES.notChecked}</p>
+          {buttons}
+        </div>
+      </section>
+    );
+  }
+  const { unlocks } = reply;
+  const best = mode === 'rush' ? (m.best > 0 ? clock(m.best / STEPS_PER_SECOND) : '–') : clock(m.best);
+  return (
+    <section className="ff-results" aria-labelledby="ff-res-h" style={style}>
+      <div className="ff-results__rays" aria-hidden="true" />
+      <div className="ff-results__card">
+        <h2 id="ff-res-h" className="ff-h" tabIndex={-1} ref={heading}>
+          {def.name} <span className={finished ? 'ff-results__done' : 'ff-results__limp'}>{finished ? 'finished!' : 'Limped home'}</span>
+        </h2>
+        <div className="ff-results__top">
+          <div className="ff-kea-note">
+            <KeaFace size={72} />
+            <p>{line}</p>
+          </div>
+          <div>
+            <p className="ff-results__stars" aria-label={`${reply.stars} stars collected`}>
+              <span className="ff-ico ff-ico--star" aria-hidden="true" />{stars}<small> stars</small>{gentle && <span title="Gentle mode" aria-label="Gentle mode"> 🪶</span>}
+            </p>
+            {m.newBest && <p className="ff-party">⭐ {RESULT_LINES.newBest}</p>}
+            {m.firstFinish && <p className="ff-party">👑 Boss Rush finished for the first time! These stars pay in full.</p>}
+          </div>
+        </div>
+
+        <div className="ff-results__cols">
+          <table className="ff-table">
+            <caption className="ff-sr">How the run went</caption>
+            <tbody>
+              {mode === 'rush' && <tr><th scope="row">Bosses beaten</th><td>{m.bosses} of {RUSH_BOSSES.length}</td></tr>}
+              <tr><th scope="row">{mode === 'rush' ? 'Time' : 'Time in the air'}</th><td>{clock(m.seconds)}</td></tr>
+              <tr><th scope="row">{mode === 'rush' ? (finished ? 'Best time' : 'Best finished time') : 'Best time in the air'}</th><td>{best}</td></tr>
+              {maths && mode === 'endless' && <tr><th scope="row">Checkpoints right</th><td>{m.checkpointsRight} of {m.checkpoints}</td></tr>}
+              {maths && mode === 'rush' && <tr><th scope="row">Crates right</th><td>{reply.crates.filter(Boolean).length} of {reply.crates.length}</td></tr>}
+              <tr><th scope="row">Swarm popped</th><td>{reply.popped}</td></tr>
+              <tr className="ff-table__total"><th scope="row">Stars banked</th><td>+{unlocks.starsBanked}</td></tr>
+            </tbody>
+          </table>
+          <div className="ff-found">
+            <p className="ff-found__row">
+              <span className="ff-ico ff-ico--star" aria-hidden="true" /> You have <strong>{reply.progress.stars}</strong> stars to spend
+            </p>
+            {unlocks.replay && !unlocks.capped && <p className="ff-found__row">Modes keep a quarter of their stars ({unlocks.starsBanked} of {unlocks.starsEarned}){mode === 'endless' ? ', and every checkpoint bonus' : ''}.</p>}
+            {unlocks.capped && <p className="ff-found__row"><strong>Today’s replay stars are used up</strong>, so this run banked {unlocks.starsBanked}. They come back tomorrow.</p>}
+          </div>
+        </div>
+        {buttons}
       </div>
     </section>
   );

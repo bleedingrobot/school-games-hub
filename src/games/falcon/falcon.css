@@ -365,3 +365,15 @@
 .ff-paint:disabled { opacity: 0.6; cursor: default; }
 .ff-paint:focus-visible { outline: 3px solid var(--ff-gold); outline-offset: 3px; }
 .ff-paint__chip { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; flex: none; }
+
+/* The Modes panel on the Far Islands map (Boss Rush, Endless Skies), and their in-flight chips. */
+.ff-modes { padding: 10px 12px 12px; border-radius: 20px; background: var(--ff-panel); border: 2px solid rgba(255, 210, 58, 0.7); box-shadow: 0 6px 18px rgba(0, 20, 50, 0.3); }
+.ff-modes__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.ff-mode { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 16px; background: rgba(6, 36, 66, 0.6); border: 1px solid rgba(255, 255, 255, 0.35); }
+.ff-mode p { margin: 0; }
+.ff-mode__name { font-weight: 900; font-size: 1.2rem; }
+.ff-mode__blurb { color: var(--ff-soft); font-size: 0.92rem; }
+.ff-mode__best { font-weight: 800; color: var(--ff-gold); font-variant-numeric: tabular-nums; }
+.ff-mode .ff-btn { align-self: flex-start; }
+.ff-modes[data-locked] .ff-mode { opacity: 0.7; }
+.ff-chip--next { font-size: 0.85rem; }

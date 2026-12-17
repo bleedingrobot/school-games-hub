@@ -5,14 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { LADDER } from '../maths/ladder';
 import { markQuestion, seededRandom } from '../maths/serverQuestions';
 import { botDecide, botFlight, MID_LOADOUT } from './bot';
-import { addFlight, buyItem, emptyProgress, farIslandsOpen, fitPaint, nextStep, opensTomorrow, paintsWon, waveOpen, type FlightSummary, type Progress } from './collection';
-import { BELOW_Y, BOMB_BIT, CRATE_CONSOLATION, ENEMIES, FIELD_H, FIRST_FLIGHT_FLOOR, HAZARD_WARN, STARS_A_DAY, type EnemyKind } from './config';
+import { addFlight, addModeFlight, buyItem, emptyProgress, farIslandsOpen, modesOpen, readProgress, fitPaint, nextStep, opensTomorrow, paintsWon, waveOpen, type FlightSummary, type Progress } from './collection';
+import { BELOW_Y, BOMB_BIT, CRATE_CONSOLATION, ENDLESS, ENEMIES, FIELD_H, FIRST_FLIGHT_FLOOR, HAZARD_WARN, MAX_INPUT_TEXT, MODE_MAX_STEPS, STARS_A_DAY, type EnemyKind } from './config';
 import {
   bossParts, decodeInputs, encodeInputs, gunLevel, makeMask, medalFor, newFlight, replayFlight, resolveCrate, stateKey, stepFlight, type Foe,
 } from './engine';
 import { buyGear, fitSpecial, loadoutFrom, sellGear, START_LOADOUT, type Loadout } from './gear';
 import { memoryServices, type MemoryOptions } from './memoryServices';
 import { handleFalcon, makeAskQuestion, makeRunQuestions, type FinishReply, type StartReply } from './server';
+import { buildEndlessCourse, buildRushCourse, RUSH_BOSSES } from './modes';
 import { buildCourse, maxCrates, WAVES, type WaveDef } from './waves';
 
 /** The plan's table (docs/FALCON-PLAN.md section 2): name, length (s), crates. */
@@ -228,6 +229,54 @@ describe('Falcon Flight rules', () => {
         }
         expect([s.outcome, n === 16 ? most : hid], `wave ${n}`).toEqual(['cleared', n === 16 ? 1 : true]);
       }
+    }
+    // The modes (docs/plans/falcon-areas/PLAN.md stage A.4). Boss Rush: all ten bosses on one shield, a crate between each (none
+    // with maths off); the bot finishes it and the replay of its encoded inputs is the same; a plane that never moves limps home.
+    {
+      const rush = buildRushCourse(false, true);
+      const run = botFlight(rush, MID_LOADOUT, { crateRight: false });
+      expect([run.state.outcome, run.state.rushDown, run.state.crates, RUSH_BOSSES.length]).toEqual(['cleared', 10, Array(9).fill(false), 10]);
+      const text = encodeInputs(run.masks);
+      expect(stateKey(replayFlight(rush, MID_LOADOUT, decodeInputs(text, MODE_MAX_STEPS) ?? [], run.crateRight).state)).toBe(stateKey(run.state));
+      expect(botFlight(buildRushCourse(false, false), MID_LOADOUT).state.crates).toEqual([]);
+      // The longest mode run, its input changing every step, still fits the function's body limit (MAX_INPUT_TEXT) and decodes.
+      const longest = encodeInputs(Array.from({ length: MODE_MAX_STEPS }, (_, i) => makeMask(i % 2 ? 8.9 : 0.1, 15.9, i % 3 === 0)));
+      expect([longest.length < MAX_INPUT_TEXT, decodeInputs(longest, MODE_MAX_STEPS)?.length, decodeInputs(longest)]).toEqual([true, MODE_MAX_STEPS, null]);
+      const idle = newFlight(rush, START_LOADOUT);
+      while (idle.outcome === 'flying') {
+        stepFlight(rush, idle, 0);
+        if (idle.pendingCrate) resolveCrate(rush, idle, true);
+      }
+      expect([idle.outcome, idle.shield, idle.rushDown < 10]).toEqual(['limped', 0, true]);
+      // Endless Skies: made from the run's seed only (the same seed, the same sky; busier each minute), a checkpoint every minute
+      // waits like a crate: right tops the shield up (never past the most) with bonus stars, wrong changes nothing. Maths off: none.
+      const sky = buildEndlessCourse('123456789012', false, true);
+      expect(JSON.stringify(buildEndlessCourse('123456789012', false, true).spawns)).toBe(JSON.stringify(sky.spawns));
+      expect(JSON.stringify(buildEndlessCourse('123456789013', false, true).spawns)).not.toBe(JSON.stringify(sky.spawns));
+      const inMinute = (m: number) => sky.spawns.filter((sp) => sp.step >= m * 3600 && sp.step < (m + 1) * 3600).length;
+      expect(inMinute(8)).toBeGreaterThan(inMinute(0) * 1.5);
+      expect([sky.crateCount, buildEndlessCourse('1', false, false).checkpointEvery, buildEndlessCourse('1', false, false).crateCount]).toEqual([9, 0, 0]);
+      const e = newFlight(sky, MID_LOADOUT);
+      const toGate = () => {
+        let mask = 0;
+        while (!e.pendingCrate && e.outcome === 'flying') {
+          if (e.step % 4 === 0) mask = makeMask(botDecide(sky, e).x, botDecide(sky, e).y);
+          stepFlight(sky, e, mask);
+        }
+      };
+      toGate();
+      expect([e.step, e.pendingCrate, e.shots.length]).toEqual([ENDLESS.checkpoint, { index: 0, prize: 'gate' }, 0]);
+      e.shield = 50;
+      const before = e.starsGot;
+      resolveCrate(sky, e, true);
+      expect([e.shield, e.starsGot - before, e.bonusStars]).toEqual([50 + ENDLESS.shield, ENDLESS.stars, ENDLESS.stars]);
+      toGate();
+      const had = [e.shield, e.starsGot];
+      resolveCrate(sky, e, false);
+      expect([e.step, e.shield, e.starsGot, e.crates]).toEqual([2 * ENDLESS.checkpoint, ...had, [true, false]]);
+      const far = botFlight(sky, { ...MID_LOADOUT, special: 'rockets', specialLevel: 2, magnet: 2, tail: 2 });
+      expect(far.state.step).toBeGreaterThan(180 * 60);
+      expect(stateKey(replayFlight(sky, far.state.loadout, far.masks, far.crateRight).state)).toBe(stateKey(far.state));
     }
   }, 60_000);
 });
@@ -451,6 +500,57 @@ describe('Falcon Flight server', () => {
     const gearDone = (await hangar.call('zoe', { type: 'finish', seed: gearStart.seed, inputs: encodeInputs(gearBot.masks) })).body as unknown as FinishReply;
     expect([gearDone.outcome, gearDone.stars]).toEqual(['cleared', gearBot.state.starsGot]);
     expect((await hangar.call('zoe', { type: 'shop', paint: null })).body).toMatchObject({ progress: { gear: { paint: null } } });
+    // Far Islands pops are counted on their own (for the Far Islands achievement).
+    expect(hangar.services.data.players.zoe.progress.farPopped).toBe(gearDone.popped);
+
+    // The modes open with the Swarm Queen beaten; an old save gets their records. Boss Rush: crates' questions, one go of the
+    // day, a first finish pays in full with points and keeps the best time; a limp home pays like a replay with no points.
+    const { modes: _modes, farPopped: _far, ...oldSave } = cleared(40);
+    expect([modesOpen(cleared(39)), modesOpen(cleared(40)), readProgress(oldSave as Progress).modes.rush, readProgress(oldSave as Progress).farPopped])
+      .toEqual([false, true, { goes: 0, finished: 0, best: 0, bosses: 0 }, 0]);
+    const md = setup();
+    md.services.data.players.amy = { version: 1, progress: cleared(39) };
+    expect((await md.call('amy', { type: 'start', wave: 'rush' })).body.code).toBe('locked');
+    md.services.data.players.amy = { version: 1, progress: oldSave as Progress };
+    expect(nextStep(md.services.data.players.amy.progress, D)).toBe('Try Boss Rush on the Far Islands map!');
+    const rushStart = (await md.call('amy', { type: 'start', wave: 'rush' })).body as unknown as StartReply;
+    expect([rushStart.wave, rushStart.crates.length, rushStart.firstFlight]).toEqual(['rush', 9, false]);
+    const answerAll = async (seed: string) => {
+      const kept = md.services.data.runs.find((r) => r.seed === seed)!.run.questions;
+      for (const [slot, q] of kept.entries()) await md.call('amy', { type: 'answer', seed, slot, value: markQuestion(q)!.answer, ms: 2000 });
+    };
+    await answerAll(rushStart.seed);
+    const rushBot = botFlight(buildRushCourse(false, true), rushStart.loadout, { crateRight: true });
+    expect((await md.call('amy', { type: 'finish', seed: rushStart.seed, inputs: encodeInputs(rushBot.masks) })).body.code).toBe('too-fast');
+    md.clock.now += 700_000;
+    const rushDone = (await md.call('amy', { type: 'finish', seed: rushStart.seed, inputs: encodeInputs(rushBot.masks) })).body as unknown as FinishReply;
+    expect([rushDone.outcome, rushDone.medal, rushDone.starsBanked, rushDone.mode]).toEqual(['finished', null, rushBot.state.starsGot, {
+      id: 'rush', bosses: 10, steps: rushBot.state.step, seconds: Math.floor(rushBot.state.step / 60), checkpoints: 0, checkpointsRight: 0, best: rushBot.state.step, newBest: true, firstFinish: true,
+    }]);
+    expect(rushDone.progress.modes.rush).toEqual({ goes: 1, finished: 1, best: rushBot.state.step, bosses: 10 });
+    expect(md.log.points).toEqual([{ player: 'amy', points: 2 + 5, once: `falcon:${rushStart.seed}` }]);
+    const limpStart = (await md.call('amy', { type: 'start', wave: 'rush', gentle: true })).body as unknown as StartReply;
+    const limpRun = replayFlight(buildRushCourse(true, true), limpStart.loadout, Array(MODE_MAX_STEPS).fill(0), []);
+    md.clock.now += 700_000;
+    const limpDone = (await md.call('amy', { type: 'finish', seed: limpStart.seed, inputs: encodeInputs(Array(limpRun.steps).fill(0)) })).body as unknown as FinishReply;
+    expect([limpDone.outcome, limpDone.starsBanked, limpDone.mode?.newBest, limpDone.progress.modes.rush.goes, md.log.points.length])
+      .toEqual(['limped', Math.ceil(limpRun.state.starsGot / 4), false, 2, 1]);
+    // Endless Skies: the sky comes from the run's seed; right checkpoints give bonus stars (kept whole), the best time is kept.
+    const skyStart = (await md.call('amy', { type: 'start', wave: 'endless' })).body as unknown as StartReply;
+    expect(skyStart.crates.length).toBe(9);
+    await answerAll(skyStart.seed);
+    const skyBot = botFlight(buildEndlessCourse(skyStart.seed, false, true), skyStart.loadout, { crateRight: true });
+    md.clock.now += 700_000;
+    const skyDone = (await md.call('amy', { type: 'finish', seed: skyStart.seed, inputs: encodeInputs(skyBot.masks) })).body as unknown as FinishReply;
+    expect([skyDone.outcome, skyDone.mode?.checkpointsRight, skyDone.mode?.best, skyDone.progress.modes.endless]).toEqual([
+      'finished', 9, Math.floor(skyBot.state.step / 60), { goes: 1, best: Math.floor(skyBot.state.step / 60), checkpoints: 9 },
+    ]);
+    expect(addModeFlight(cleared(40), { mode: 'endless', outcome: 'limped', steps: 6000, bosses: 0, checkpointsRight: 1, popped: 9, stars: 100, bonus: 20, cratesOpened: 0, bombsUsed: 0, stockBombsUsed: 0 }, D).unlocks)
+      .toMatchObject({ starsBanked: 20 + 20, replay: true, limped: true });
+    // Maths off: no crates or checkpoints.
+    const mOff = setup(() => ({ enabled: true, maths: false }));
+    mOff.services.data.players.ben = { version: 1, progress: cleared(40) };
+    expect(((await mOff.call('ben', { type: 'start', wave: 'endless' })).body as unknown as StartReply).crates).toEqual([]);
     }
     {
     const { clock, log, services, call } = setup();

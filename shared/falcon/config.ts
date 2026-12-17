@@ -109,6 +109,24 @@ export const MAX_QX = FIELD_W * INPUT_SCALE;
 export const MAX_QY = FIELD_H * INPUT_SCALE;
 /** A flight longer than this (every step, crate questions don't add steps) is stopped: 6 minutes. */
 export const MAX_FLIGHT_STEPS = 6 * 60 * STEPS_PER_SECOND;
+/**
+ * The modes (shared/falcon/modes.ts, docs/plans/falcon-areas/PLAN.md stage A.4) may fly longer: 10 minutes and the fly-off. Ten
+ * minutes of inputs that change every step is about 330,000 characters, still under MAX_INPUT_TEXT.
+ */
+export const MODE_MAX_STEPS = 10 * 60 * STEPS_PER_SECOND + 4 * STEPS_PER_SECOND;
+/**
+ * Boss Rush: the first boss arrives after `first` steps. A beaten boss stays `leave` steps (its fall), then the supply crate
+ * drops (prizes in turn from `prizes`; none with maths off) and the next boss arrives `gap` steps later. Enemy shots fly at
+ * `shotSpeed` (× GENTLE_SHOT in Gentle mode).
+ */
+export const RUSH = { first: 90, leave: 90, gap: 330, shotSpeed: 1.1, crateX: 4.5, prizes: ['shield', 'guns', 'shield', 'bomb'] } as const;
+/**
+ * Endless Skies: it lasts at most `seconds` (then it is finished). A maths checkpoint every `checkpoint` steps pauses the flight
+ * for one question: right gives `shield` shield back (up to the most) and `stars` bonus stars, wrong gives nothing and takes
+ * nothing. After a checkpoint the enemy shots are cleared and the plane is safe for `safe` steps, so the pause never costs shield.
+ * Robots' shots fly `faster` quicker for every minute flown (up to nine minutes).
+ */
+export const ENDLESS = { seconds: 600, checkpoint: 60 * STEPS_PER_SECOND, shield: 30, stars: 20, safe: 90, faster: 0.05 } as const;
 /** The text of a flight's inputs may not be longer than this many characters. */
 export const MAX_INPUT_TEXT = 400_000;
 
