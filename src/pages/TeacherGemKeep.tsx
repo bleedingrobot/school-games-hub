@@ -121,7 +121,7 @@ function GemKeepSettingsPanel({ classId }: { classId: string }) {
       <SettingChoice label="Questions" options={MODES} value={s?.mode ?? null} loadFailed={failed} save={saver('mode')} />
       <SettingChips
         label="Times tables on"
-        about="The levels decide which times tables come up; here you can switch tables off."
+        about="Gem Keep asks from each pupil's maths ladder. Times tables switched off here are left out."
         options={TABLE_CHIPS}
         value={s?.enabledTables ?? null}
         loadFailed={failed}

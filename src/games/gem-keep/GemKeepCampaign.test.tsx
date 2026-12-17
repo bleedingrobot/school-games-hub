@@ -38,12 +38,6 @@ vi.mock('../../../shared/maths/focus', async (importOriginal) => {
   };
 });
 
-function solve(spoken: string): number {
-  const [a, op, b, , c] = spoken.replace('?', '').replace('times', '×').replace('equals', '=').split(' ');
-  if (c === 'what') return op === '×' ? Number(a) * Number(b) : Number(a) / Number(b);
-  return a === 'what' ? Number(c) / Number(b) : Number(c) / Number(a);
-}
-
 describe('campaign map', () => {
   it('win, pass the Level Key, go on to level 2, and the map remembers', async () => {
     const user = userEvent.setup();
@@ -56,8 +50,11 @@ describe('campaign map', () => {
     engine.setPaused(false);
     await user.click(await screen.findByRole('button', { name: 'Try the Level Key' }));
     for (let i = 0; i < 5; i++) {
-      const fact = await screen.findByLabelText(/equals/);
-      await user.keyboard(`${solve(fact.getAttribute('aria-label')!)}{Enter}`);
+      await waitFor(() => expect(document.querySelector('.question')).not.toBeNull());
+      const q = latest.question!;
+      // Gem Keep asks from the ladder (17 Dec 2026): a pick-one question is answered with its number key.
+      if (q.choices && q.choiceLabels) await user.keyboard(String(q.choices.indexOf(q.answer) + 1));
+      else await user.keyboard(`${q.answer}{Enter}`);
       await waitFor(() => expect(document.querySelector('.question[data-result]')).toBeNull(), { timeout: 3000 });
     }
     await user.click(await screen.findByRole('button', { name: 'Next level' }, { timeout: 4000 }));
