@@ -1,5 +1,5 @@
 {
-  "_from": "docs/isles-trophies-art/config.json (style epic). Far-point profile pictures for the new games (20261218112603_new_games_far_rewards.sql): one gold picture per game. One try each, repaint only weak ones (James 14 Dec 2026). Painted in two runs: the figures (flame-warden, bolt-champion, sky-ace) in style epic, the rest with --style epic-object, then the epic-object picks copied into <inbox>/epic/ so tidy finds them.",
+  "_from": "docs/isles-trophies-art/config.json (style epic). Far-point profile pictures for the new games (20261218112603_new_games_far_rewards.sql): one gold picture per game. One try each, repaint only weak ones (James 14 Dec 2026). Painted in two runs: the figures (flame-warden, bolt-champion, sky-ace) in style epic, the rest with --style epic-object, then the epic-object picks copied into <inbox>/epic/ so tidy finds them. Round 2: style bright (no collectible-card / for-children / silhouette words: they painted card frames and a child silhouette) for bolt-champion, harvest-legend, island-keeper, legend-of-the-bay, rocket-superstar; bright try 1 copied into epic/ as try 3.",
   "game": "far-rewards",
   "filename_prefix": "far-rewards/img",
   "comfy": "http://127.0.0.1:8188",
@@ -7,7 +7,8 @@
   "seed_by": "name+style",
   "styles": {
     "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, friendly and heroic, made for children aged 5 to 11, no text, no letters, no numbers. ",
-    "epic-object": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one shining object, large and centred, filling the square, bold clear silhouette, bright and magical, made for children aged 5 to 11, no text, no letters, no numbers. "
+    "epic-object": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one shining object, large and centred, filling the square, bold clear silhouette, bright and magical, made for children aged 5 to 11, no text, no letters, no numbers. ",
+    "bright": "Luminous painterly fantasy game art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, rich saturated colour, deep dark midnight-blue and violet jewel-toned background reaching every edge of the square, one subject, large and centred, close-up, bright and cheerful, no people, no text, no letters, no numbers. "
   },
   "inbox": "~/dragon-art-inbox/far-rewards",
   "picks": "docs/far-rewards-art/picks.json",
@@ -93,7 +94,7 @@
     },
     {
       "name": "bolt-champion",
-      "prompt": "A friendly chunky boxing robot with big red boxing gloves raised in victory, a shining golden champion belt around its waist, lightning bolts crackling around it. Nothing else in the picture.",
+      "prompt": "A friendly chunky red metal robot boxer with a square metal head, round glowing blue eyes, a little antenna and riveted metal arms, big red boxing gloves raised in victory, a plain shiny golden champion belt with a lightning-bolt shaped buckle around its waist, lightning bolts crackling around it. Nothing else in the picture.",
       "size": [
         1024,
         1024
@@ -106,7 +107,7 @@
     },
     {
       "name": "rocket-superstar",
-      "prompt": "A sporty rocket car with blue flames blasting from its boosters, flying up to hit a giant glowing football, a golden star trail behind it. Nothing else in the picture.",
+      "prompt": "A sporty racing car with four big wheels and blue flames blasting from rocket boosters on its back, jumping up to hit a giant glowing football, a golden star trail behind it. Nothing else in the picture.",
       "size": [
         1024,
         1024
