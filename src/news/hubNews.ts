@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'gem-keep-world2-2026-12-17',
+    date: '2026-12-17',
+    emoji: '🕳️',
+    title: 'Gem Keep World 2: the Underdeep',
+    text: "Pass level 10's Level Key and chase the Gem Thief through 10 new cave levels!",
+    game: 'gem-keep',
+  },
+  {
     id: 'gem-keep-lucky-chest-2026-12-17',
     date: '2026-12-17',
     emoji: '💎',

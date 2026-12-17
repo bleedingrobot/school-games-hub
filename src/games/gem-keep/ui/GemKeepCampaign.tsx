@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CAMPAIGN } from '../../../../shared/gem-keep/levels';
+import { WORLD_SIZE } from '../../../../shared/gem-keep/config';
 import { NO_LADDER } from '../../../../shared/maths/place';
 import { AUTO_FOCUS, currentFocus as anyFocus, focusKey, focusNote, hasFocus, makeFocusPack, type MathsFocus } from '../../../../shared/maths/focus';
 import { showingPack, type ShowingPack, type ShownAnswer } from '../../../../shared/maths/claim';
@@ -15,7 +16,7 @@ import type { SkillPack } from '../../../../shared/maths/skillPack';
 import { StoryBook, StoryShelf, useGameKeys, useStories, useStoryOnce } from '../../../kit';
 import type { Story } from '../../../../shared/kit/stories';
 import { TALE_GOALS, taleMet, taleWords } from '../../../../shared/gem-keep/tale';
-import { ENDING, OPENING, chapterStory, taleId, taleShelf, taleStory } from '../stories';
+import { ENDING, ENDING_2, OPENING, THIEF, chapterStory, taleId, taleShelf, taleStory, worldWon } from '../stories';
 import { boardUrl, campaignUrl } from '../art';
 import type { GameEngine } from '../engine/GameEngine';
 import { isUnlocked, keyPassedToday, loadProgress, saveProgress, withKey, withWin, type CampaignProgress } from '../progress';
@@ -153,10 +154,15 @@ export function GemKeepCampaign({
   const stories = useStories();
   const taleWon = CAMPAIGN.map((_, i) => stories.hasSeen(taleId(i)));
   const opening = useStoryOnce(OPENING.id, playing === null);
-  const ending = useStoryOnce(ENDING.id, playing === null && !opening.open && taleWon.every(Boolean));
+  const won = (i: number) => !!taleWon[i];
+  const ending = useStoryOnce(ENDING.id, playing === null && !opening.open && worldWon(won, 1));
+  // World 2 (docs/plans/gem-keep-world2/PLAN.md): the Gem Thief strikes once level 10's Level Key opens level 11.
+  const world2 = isUnlocked(progress, CAMPAIGN.map((l) => l.id), WORLD_SIZE);
+  const thief = useStoryOnce(THIEF.id, playing === null && !opening.open && !ending.open && world2);
+  const ending2 = useStoryOnce(ENDING_2.id, playing === null && !opening.open && !ending.open && !thief.open && worldWon(won, 2));
   const [book, setBook] = useState<{ story: Story; then?: () => void } | null>(null);
   const [shelf, setShelf] = useState(false);
-  const storyOpen = opening.open || ending.open || book !== null || shelf;
+  const storyOpen = opening.open || ending.open || thief.open || ending2.open || book !== null || shelf;
   useEffect(() => {
     if (!shelf || book) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.kit-story')) setShelf(false); };
@@ -211,7 +217,7 @@ export function GemKeepCampaign({
           key={level.id}
           level={level}
           levelNumber={playing + 1}
-          extras={(progress['level-11']?.stars ?? 0) > 0}
+          extras={world2}
           settings={settings}
           pack={pack}
           onEngine={onEngine}
@@ -246,6 +252,8 @@ export function GemKeepCampaign({
       )}
       {opening.open && <StoryBook story={OPENING} onClose={opening.close} endLabel="Let's go!" className="gk-storybook" />}
       {ending.open && <StoryBook story={ENDING} onClose={ending.close} className="gk-storybook" />}
+      {thief.open && <StoryBook story={THIEF} onClose={thief.close} endLabel="Down we go!" className="gk-storybook" />}
+      {ending2.open && <StoryBook story={ENDING_2} onClose={ending2.close} className="gk-storybook" />}
       {book && (
         <StoryBook
           story={book.story}
@@ -258,7 +266,7 @@ export function GemKeepCampaign({
         <div className="gk-tale-shelf" role="dialog" aria-modal="true" aria-label="The Keeper's Tale">
           <div className="gk-tale-shelf__box">
             <h2>📜 The Keeper's Tale</h2>
-            <p>Win a level's Tale challenge to read what happens next. Win all ten to finish the story.</p>
+            <p>Win a level's Tale challenge to read what happens next. Win all ten in a world to finish its story.</p>
             <StoryShelf
               stories={taleShelf((i) => isUnlocked(progress, CAMPAIGN.map((l) => l.id), i), (i) => taleWon[i])}
               book={{ className: 'gk-storybook' }}

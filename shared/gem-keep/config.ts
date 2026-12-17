@@ -159,4 +159,8 @@ export const SPEEDS = [1, 2] as const;
 export const keyRightNeeded = (passMarkOutOf10: number): number => Math.ceil((passMarkOutOf10 * MATHS.key.questions) / 10);
 
 /** Levels in the campaign (shared/gem-keep/levels has the same number; a test checks). The home card reads this without loading the levels. */
-export const LEVEL_COUNT = 10;
+export const LEVEL_COUNT = 20;
+/** Levels in each world (World 1 is 1-10, World 2 the Underdeep 11-20). */
+export const WORLD_SIZE = 10;
+/** Which world a level (index from 0) is in: 1 or 2. */
+export const worldOf = (index: number) => (index < WORLD_SIZE ? 1 : 2);

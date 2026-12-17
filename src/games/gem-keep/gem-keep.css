@@ -1261,3 +1261,24 @@
   .gk-window > .gk .gk-hud { padding: 4px 8px; gap: 4px; }
   .gk-window > .gk .gk-controls { gap: 4px; }
 }
+
+/* World 1 / World 2 switch (docs/plans/gem-keep-world2/PLAN.md, W.5). */
+.gk-worlds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.gk-worlds__button[aria-pressed="true"] {
+  background: var(--gk-gold);
+  color: #2b1d00;
+}
+/* The Underdeep: cave colours until its painted map comes (W.9). */
+.gk-campaign[data-deep] .gk-trail {
+  background: linear-gradient(160deg, #2a2138, #14101f);
+  border-radius: 18px;
+}
+.gk-campaign[data-deep] .gk-campaign__head {
+  background: #241c33;
+  color: #f2e9ff;
+}
