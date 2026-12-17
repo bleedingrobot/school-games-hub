@@ -4,7 +4,8 @@
   "filename_prefix": "deepglow/img",
   "style": "s",
   "styles": {
-    "s": "Bright storybook video game art for children, soft painterly shading, glowing magical light in a cave, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. "
+    "s": "Bright storybook video game art for children, soft painterly shading, glowing magical light in a cave, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. ",
+    "c": "Bright storybook video game art for children, soft painterly shading, clean shapes, rich saturated colours, friendly and inviting, digital painting, a single object alone on plain white, no scenery, no cave walls, no text. "
   },
   "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, gore, blood, existing game characters, copyrighted characters",
   "inbox": "~/dragon-art-inbox/deepglow-art",
@@ -57,7 +58,7 @@
     },
     {
       "name": "hero-knight",
-      "prompt": "Video game hero character, a brave young knight child in shiny silver armour with a blue tunic, a small round helmet, holding a short sword and a little lantern on the belt, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, standing ready, facing down and to the right. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game hero character, a brave young knight child in shiny silver armour with a blue tunic, a small round helmet, holding a short sword and a little lantern on the belt, seen from a three-quarter view from slightly above (isometric game angle), cute chunky proportions, big friendly eyes, standing ready, facing down and to the right. No plants, no bushes, no ground. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
       "size": [
         1024,
         1024
@@ -65,7 +66,8 @@
       "kind": "cut",
       "folder": "heroes",
       "file": "knight",
-      "max": 384
+      "max": 384,
+      "style": "c"
     },
     {
       "name": "hero-mage",
@@ -77,7 +79,8 @@
       "kind": "cut",
       "folder": "heroes",
       "file": "mage",
-      "max": 384
+      "max": 384,
+      "style": "c"
     },
     {
       "name": "hero-guardian",
@@ -89,7 +92,8 @@
       "kind": "cut",
       "folder": "heroes",
       "file": "guardian",
-      "max": 384
+      "max": 384,
+      "style": "c"
     },
     {
       "name": "critter-slime",
@@ -113,7 +117,8 @@
       "kind": "cut",
       "folder": "critters",
       "file": "bat",
-      "max": 320
+      "max": 320,
+      "style": "c"
     },
     {
       "name": "critter-hopper",
@@ -125,7 +130,8 @@
       "kind": "cut",
       "folder": "critters",
       "file": "hopper",
-      "max": 320
+      "max": 320,
+      "style": "c"
     },
     {
       "name": "critter-crab",
@@ -137,7 +143,8 @@
       "kind": "cut",
       "folder": "critters",
       "file": "crab",
-      "max": 320
+      "max": 320,
+      "style": "c"
     },
     {
       "name": "critter-wisp",
@@ -149,7 +156,8 @@
       "kind": "cut",
       "folder": "critters",
       "file": "wisp",
-      "max": 320
+      "max": 320,
+      "style": "c"
     },
     {
       "name": "critter-imp",
@@ -173,7 +181,8 @@
       "kind": "cut",
       "folder": "critters",
       "file": "bones",
-      "max": 320
+      "max": 320,
+      "style": "c"
     },
     {
       "name": "critter-archer",
@@ -197,7 +206,8 @@
       "kind": "cut",
       "folder": "bosses",
       "file": "king",
-      "max": 512
+      "max": 512,
+      "style": "c"
     },
     {
       "name": "boss-wyrm",
@@ -269,11 +279,12 @@
       "kind": "cut",
       "folder": "props",
       "file": "stairs",
-      "max": 320
+      "max": 320,
+      "style": "c"
     },
     {
       "name": "item-weapon-1",
-      "prompt": "Video game loot icon, a rusty little dagger, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, one single small rusty dagger, just one blade, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -281,11 +292,12 @@
       "kind": "cut",
       "folder": "items",
       "file": "weapon-1",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-weapon-2",
-      "prompt": "Video game loot icon, a plain iron sword, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, a plain iron sword, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -293,7 +305,8 @@
       "kind": "cut",
       "folder": "items",
       "file": "weapon-2",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-weapon-3",
@@ -309,7 +322,7 @@
     },
     {
       "name": "item-weapon-4",
-      "prompt": "Video game loot icon, a sword with a glowing blue crystal blade, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, a sword with a glowing blue crystal blade, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -317,11 +330,12 @@
       "kind": "cut",
       "folder": "items",
       "file": "weapon-4",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-armour-1",
-      "prompt": "Video game loot icon, a padded cloth tunic, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, a padded cloth tunic, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -329,11 +343,12 @@
       "kind": "cut",
       "folder": "items",
       "file": "armour-1",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-armour-2",
-      "prompt": "Video game loot icon, a chain-mail vest, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, a sleeveless vest made of grey chain-mail rings, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -341,11 +356,12 @@
       "kind": "cut",
       "folder": "items",
       "file": "armour-2",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-armour-3",
-      "prompt": "Video game loot icon, a shiny plate armour chest piece, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, a shiny plate armour chest piece, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -353,11 +369,12 @@
       "kind": "cut",
       "folder": "items",
       "file": "armour-3",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-armour-4",
-      "prompt": "Video game loot icon, crystal armour chest piece glowing blue, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, a knight's breastplate shaped like a person's chest and shoulders, with shoulder plates and an open neck hole, made of shining pale blue ice crystal, glowing softly, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -365,11 +382,12 @@
       "kind": "cut",
       "folder": "items",
       "file": "armour-4",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-charm-1",
-      "prompt": "Video game loot icon, a small tin charm on a string, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, a small round dull grey tin medallion charm hanging on a string loop, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -377,7 +395,8 @@
       "kind": "cut",
       "folder": "items",
       "file": "charm-1",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-charm-2",
@@ -393,7 +412,7 @@
     },
     {
       "name": "item-charm-3",
-      "prompt": "Video game loot icon, a gold charm with a sun, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no text.",
+      "prompt": "Video game loot icon, a round gold medallion pendant with a sun engraved on its face, hanging from a small ring loop, one object, centred, slightly tilted. Single game sprite on a plain pure white background, clean empty white all around, centred, whole body visible, no shadow on the ground, no frame, no border, no rounded square tile behind it, no text.",
       "size": [
         1024,
         1024
@@ -401,7 +420,8 @@
       "kind": "cut",
       "folder": "items",
       "file": "charm-3",
-      "max": 192
+      "max": 192,
+      "style": "c"
     },
     {
       "name": "item-charm-4",
@@ -425,7 +445,8 @@
       "kind": "cut",
       "folder": "guide",
       "file": "pip",
-      "max": 256
+      "max": 256,
+      "style": "c"
     }
   ]
 }
