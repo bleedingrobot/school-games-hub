@@ -185,6 +185,7 @@ function GameGroup({
   id,
   title,
   count,
+  noun = 'game',
   collapsed,
   onToggle,
   children,
@@ -192,6 +193,8 @@ function GameGroup({
   id: string;
   title: string;
   count?: number;
+  /** What the folded heading counts ("3 games", "2 quests"). */
+  noun?: string;
   collapsed: boolean;
   onToggle: () => void;
   children: ReactNode;
@@ -206,7 +209,7 @@ function GameGroup({
           </span>
           {collapsed && count !== undefined && count > 0 && (
             <span className="game-group__count">
-              {count} game{count === 1 ? '' : 's'}
+              {count} {noun}{count === 1 ? '' : 's'}
             </span>
           )}
           <span className="game-group__line" aria-hidden="true" />
@@ -305,6 +308,9 @@ function DashboardPage() {
   // Each person's own layout: folded-away sections and games pinned to the top (James, 4 Nov 2026).
   const { isCollapsed, toggleCollapsed, isPinned, togglePinned, layout, compact, setCompact } = useHomeLayout(meId);
   // The compact page (James, 17 Dec 2026): every game as a small tile, a slim top line, and the extras left to their own pages.
+  const [xmasFound, setXmasFound] = useState(false);
+  const [holidayFound, setHolidayFound] = useState(false);
+  const questCount = (answer?.classQuests.length ?? 0) + Number(xmasFound) + Number(holidayFound);
   const show = (tile: Tile) => (compact ? tile.mini : tile.card);
   const grid = (extra = '') => (compact ? 'game-grid game-grid--compact' : `game-grid${extra}`);
   // Every card on the page, with the group it belongs in. A pinned card moves to Pinned, at the top.
@@ -474,14 +480,19 @@ function DashboardPage() {
         {/* New games, pictures and achievements, for pupils (src/news/hubNews.ts). */}
         {meId && !compact && <WhatsNew me={meId} today={nzDay(Date.now())} canSee={(game) => tiles.some((t) => t.id === game)} />}
 
-        {/* Christmas Spirit, December 2026: Years 4 to 6 and teachers (the server answers nothing for anyone else). */}
-        {meId && <XmasSpirit me={meId} />}
-
-        {/* Holiday quests (one per NZ public holiday): asks the server only on a day inside a quest's window. */}
-        {meId && <HolidayQuest me={meId} />}
-
-        {/* Teachers see their class's quest too, so they can play along. */}
-        {answer?.classQuests.map((quest) => <QuestBar key={quest.quest.id} quest={quest} moves={answer.moves} />)}
+        {/* Every quest in one Quests panel that folds like the game sections, each pupil's choice kept (James, 17 Dec 2026).
+            The seasonal cards ask the server themselves, so they sit in it always and say whether they found anything; the
+            panel shows once there is a quest. */}
+        <div className="quests-panel" hidden={questCount === 0}>
+          <GameGroup id="quests" title="⚔️ Quests" count={questCount} noun="quest" collapsed={isCollapsed('quests')} onToggle={() => toggleCollapsed('quests')}>
+            {/* Christmas Spirit, December 2026: Years 4 to 6 and teachers (the server answers nothing for anyone else). */}
+            {meId && <XmasSpirit me={meId} onFound={setXmasFound} />}
+            {/* Holiday quests (one per NZ public holiday): asks the server only on a day inside a quest's window. */}
+            {meId && <HolidayQuest me={meId} onFound={setHolidayFound} />}
+            {/* The daily and weekly class quests. Teachers see their class's quest too, so they can play along. */}
+            {answer?.classQuests.map((quest) => <QuestBar key={quest.quest.id} quest={quest} moves={answer.moves} />)}
+          </GameGroup>
+        </div>
 
         {!compact && answer?.recentTrophies && <RecentTrophies trophies={answer.recentTrophies} />}
 
