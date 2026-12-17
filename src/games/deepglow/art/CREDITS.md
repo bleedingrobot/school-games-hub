@@ -4,3 +4,5 @@ All pictures in `paint/` were painted by James for this game on 18 Dec 2026 on t
 Turbo), from the prompts in `docs/deepglow-art/config.json`, picks in `docs/deepglow-art/picks.json`, and tidied with
 `scripts/game_art.py` (rembg for cut-outs). The trophies come from `docs/deepglow-trophies-art/config.json` and the class
 quest pictures from `docs/quests-art/config.json`. Made for School Games Hub; no outside artwork.
+
+The stairs (going down into a hole) and the Deep Delver trophy (bronze, silver, gold) were painted the same way on 18 Dec 2026.
