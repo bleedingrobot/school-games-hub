@@ -132,8 +132,8 @@ select is(jsonb_array_length(public.toonflap_cup_board(pg_temp.id('0a'), '2026-1
 select public.toonflap_cup_awards('2026-11-30', array['garden', 'mesa', 'reef']);
 select public.toonflap_cup_awards('2026-11-30', array['garden', 'mesa', 'reef']);
 select is((select array_agg(place order by place) from public.toonflap_cup_medals where week = '2026-11-30'), array[1, 2], 'a closed week gives each class''s top 3 a Cup medal, once');
-select is((select count(*)::integer from public.trophies where player = pg_temp.id('0a') and trophy = 'toonflap-toon-cup'), 3, '... first place: all 3 Toon Cup steps');
-select is((select count(*)::integer from public.trophies where player = pg_temp.id('0b') and trophy = 'toonflap-toon-cup'), 2, '... second place: bronze and silver');
+select is((select count(*)::integer from public.trophies where player = pg_temp.id('0a') and trophy = 'toonflap-cup-champion'), 3, '... first place: all 3 Toon Cup steps');
+select is((select count(*)::integer from public.trophies where player = pg_temp.id('0b') and trophy = 'toonflap-cup-champion'), 2, '... second place: bronze and silver');
 select pg_temp.reset();
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz');
 select throws_ok($$ select public.toonflap_cup_save(auth.uid(), '2026-11-30', 'garden', 1) $$, '42501', null, 'a pupil cannot save a Cup time themselves');

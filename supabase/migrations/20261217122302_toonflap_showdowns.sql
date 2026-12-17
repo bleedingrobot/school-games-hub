@@ -139,7 +139,7 @@ begin
     on conflict do nothing;
     begin
       for s in 1 .. 4 - w.place loop
-        perform public.award_trophy(w.player, 'toonflap-toon-cup', jsonb_build_object('step', s));
+        perform public.award_trophy(w.player, 'toonflap-cup-champion', jsonb_build_object('step', s));
       end loop;
       perform public.game_progress_changed(w.player, 'toonflap');
     exception when others then
@@ -242,7 +242,7 @@ insert into public.achievement_types (id, game, name, emoji, measure, goal, sort
 -- ---------------------------------------------------------------------------
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
   ('toonflap-boss-belt', 'toonflap', 'Boss Belt', 'Beat a Toon Flap boss, then all 4, then all 4 without a bump.', 'trophy', 'steps', null, 313),
-  ('toonflap-toon-cup', 'toonflap', 'Toon Cup', 'Finish 3rd, 2nd or 1st in your class in a Toon Flap Weekly Cup.', 'trophy', 'steps', null, 314);
+  ('toonflap-cup-champion', 'toonflap', 'Toon Cup', 'Finish 3rd, 2nd or 1st in your class in a Toon Flap Weekly Cup.', 'trophy', 'steps', null, 314);
 
 -- What a pupil's boss flights have earned. Safe to call again: award_trophy adds nothing twice. Server only.
 create function public.toonflap_boss_rewards(who uuid, progress jsonb)
