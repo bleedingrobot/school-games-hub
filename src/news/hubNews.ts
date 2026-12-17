@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'cinderwatch-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🔥',
+    title: 'New game: Cinderwatch',
+    text: 'Build towers with maths and keep the beacon burning through five lands!',
+    game: 'cinderwatch',
+  },
+  {
     id: 'falcon-far-islands-2026-12-18',
     date: '2026-12-18',
     emoji: '🏝️',
