@@ -5,16 +5,23 @@ import { encodeInputs, newFight, resolveSuper, stepFight } from '../../../shared
 import { memoryServices } from '../../../shared/brawl/memoryServices';
 import { handleBrawl, type FinishReply, type StartReply } from '../../../shared/brawl/server';
 import { fromServer } from './serverBackend';
-import { Hands, keyBit, TAP_STEPS } from './hands';
+import { backBlock, Hands, keyBit, TAP_STEPS } from './hands';
 import { dpadBits } from './Pad';
 
 describe('Bolt Brawlers fight loop', () => {
   it('turns keys, touch and quick taps into the rules’ input, and a fight played step by step with Super questions is the one the server replays', async () => {
     // Keys and fingers make the masks; a tap lasts a few steps even if it is let go at once; a held button stays on.
     expect(keyBit({ key: 'ArrowLeft' })).toBe(BTN.LEFT);
-    expect(keyBit({ key: 'J' })).toBe(BTN.PUNCH);
-    expect(keyBit({ key: ' ' })).toBe(BTN.SPECIAL);
-    expect(keyBit({ key: 'x' })).toBe(0);
+    expect(keyBit({ key: 'Z' })).toBe(BTN.PUNCH);
+    expect(keyBit({ key: 'x' })).toBe(BTN.KICK);
+    expect(keyBit({ key: 'c' })).toBe(BTN.SPECIAL);
+    expect(keyBit({ key: ' ' })).toBe(BTN.SUPER);
+    expect(keyBit({ key: 'q' })).toBe(0);
+    // Holding back blocks only while the rival attacks.
+    expect(backBlock(BTN.LEFT, 1, true)).toBe(BTN.LEFT | BTN.BLOCK);
+    expect(backBlock(BTN.LEFT, 1, false)).toBe(BTN.LEFT);
+    expect(backBlock(BTN.RIGHT, 1, true)).toBe(BTN.RIGHT);
+    expect(backBlock(BTN.RIGHT, -1, true)).toBe(BTN.RIGHT | BTN.BLOCK);
     const hands = new Hands();
     hands.keyDown('j', BTN.PUNCH);
     hands.keyUp('j');

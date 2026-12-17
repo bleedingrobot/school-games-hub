@@ -12,7 +12,10 @@ export function Pad({ hands, on, superReady, turnTip, onCloseTurn }: { hands: Ha
         </p>
       )}
       {on && <TouchPad hands={hands} superReady={superReady} />}
-      {!on && <p className="bb-keyhint">Keys: A D walk · W jump · S crouch · J punch · K kick · L block · I special · U super · P pause</p>}
+      {!on && <p className="bb-keyhint">
+          <kbd>←</kbd> <kbd>→</kbd> walk · <kbd>↑</kbd> jump · <kbd>↓</kbd> duck · <kbd>Z</kbd> punch · <kbd>X</kbd> kick · <kbd>C</kbd> special ·{' '}
+          <kbd>Space</kbd> SUPER · hold <kbd>←</kbd> away to block · <kbd>P</kbd> pause
+        </p>}
     </div>
   );
 }
