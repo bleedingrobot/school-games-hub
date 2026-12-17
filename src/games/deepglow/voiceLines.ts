@@ -2,9 +2,9 @@
  * Every line Bella says in Deepglow (a clip each: public/voice/deepglow/<slug>.mp3, recorded by
  * `python3 -I scripts/voice-clips.py deepglow` once the clips are made). Built from words.ts, the same words the screens show.
  */
-import { CAVES, FLOORS } from '../../../shared/deepglow/floors';
+import { CAVES, DEEPER, FLOORS } from '../../../shared/deepglow/floors';
 import { BOSSES } from '../../../shared/deepglow/config';
-import { CAVE_LINE, howToPlay, MEDAL_LINE, nextStepLines, PIP, RESULT_LINES, SHORT } from './words';
+import { CAVE_LINE, DEEPER_WORDS, howToPlay, MEDAL_LINE, nextStepLines, PIP, RESULT_LINES, SHORT } from './words';
 
 export function allVoiceLines(): string[] {
   const lines = [
@@ -19,6 +19,10 @@ export function allVoiceLines(): string[] {
     ...Object.values(RESULT_LINES),
     ...howToPlay().map((h) => h.text),
     ...nextStepLines(),
+    ...DEEPER.map((f) => f.name),
+    ...DEEPER.map((f) => f.news),
+    DEEPER_WORDS.line, DEEPER_WORDS.howTo, DEEPER_WORDS.unlocked,
+    ...Object.values(DEEPER_WORDS.cave),
   ];
   return [...new Set(lines)];
 }

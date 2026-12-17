@@ -10,7 +10,8 @@ import {
 } from '../../../shared/deepglow/config';
 import { UPGRADES } from '../../../shared/deepglow/camp';
 import { HEROES, type HeroId, type SkillKind } from '../../../shared/deepglow/heroes';
-import { FLOORS } from '../../../shared/deepglow/floors';
+import { DEEPER, FLOORS } from '../../../shared/deepglow/floors';
+import { goDownLine } from '../../../shared/deepglow/collection';
 
 /** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
 export const VOICE_FOLDER = 'voice/deepglow/';
@@ -139,11 +140,19 @@ export function nextStepLines(): string[] {
     `Gold on ${f.name} needs 85% of the Gloomlings popped (not in Gentle mode).`,
     `Gold on ${f.name} needs half your health left (not in Gentle mode).`,
   ]);
+  const deeperGold = DEEPER.flatMap((f) => [
+    `Gold on Deeper ${f.base} needs 85% of the Gloomlings popped (not in Gentle mode).`,
+    `Gold on Deeper ${f.base} needs half your health left (not in Gentle mode).`,
+  ]);
   return [
     ...FLOORS.map((f) => `Go down to floor ${f.n}: ${f.name}`),
     'A new floor opens tomorrow. Play again for more gems!',
     ...gold,
     ...gold.map((g) => `A new floor opens tomorrow. ${g}`),
     'Gold on every floor! You beat the Ember Golem.',
+    ...DEEPER.map((f) => goDownLine(f)),
+    ...deeperGold,
+    ...deeperGold.map((g) => `A new floor opens tomorrow. ${g}`),
+    'Gold on every deeper floor too! You are a true Deep Delver.',
   ];
 }
