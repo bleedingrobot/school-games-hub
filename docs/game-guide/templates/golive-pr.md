@@ -24,6 +24,7 @@
 - [ ] Turns limited? In `UNLIMITED_GAMES` and `teacher_set_unlimited_today()`; the server reads the day with `turnDay` and counts with `turnsLeft`.
 - [ ] Shared plumbing, not copies: `admin`/`rpcCaller` (`_shared/admin.ts`), `settingsReader`, `askGameFunction`, `sharedAudio()`, `pollEvery`; every picture under 400 KB.
 - [ ] Counted on the site Pulse tab and the "Games Hub Pulse" dashboard, and reset by the teachers' "Reset my turns in every game" button (README step 22a).
+- [ ] Maths game: a daily and a weekly class quest (`<id>-daily`, `<id>-total`) with their watcher, counts and two quest paintings (README step 22a).
 - [ ] Bella's clips for every line; voice-lines test passes.
 - [ ] Tests within `docs/TESTING.md` "How many".
 - [ ] `docs/PRIVACY-SUMMARY.md`, `shared/README.md`, the plan's Status line updated; id in `registry.test.ts` if the code switch turns on.
