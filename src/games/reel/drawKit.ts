@@ -249,6 +249,14 @@ function eye(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): vo
 
 /** The red-and-white float, sitting on the water at (x, y) (its waterline), `s` pixels tall. */
 export function drawFloat(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, dip = 0): void {
+  const art = picture('float');
+  if (art) {
+    // James's painted float: ball and antenna about 1.15 s tall, its red-white middle near the water line.
+    const fh = s * 1.15;
+    const fw = fh * (art.naturalWidth / art.naturalHeight);
+    ctx.drawImage(art, x - fw / 2, y + dip * s - s * 0.98, fw, fh);
+    return;
+  }
   ctx.save();
   ctx.translate(x, y + dip * s);
   const w = s * 0.34;
