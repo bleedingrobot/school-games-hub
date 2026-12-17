@@ -1,0 +1,450 @@
+[
+ {
+  "slug": "hi-i-m-kea-drag-anywhere-to-fly-the-plane-sits-above-your-finger",
+  "text": "Hi, I’m Kea! Drag anywhere to fly. The plane sits above your finger."
+ },
+ {
+  "slug": "hi-i-m-kea-use-the-arrow-keys-or-w-a-s-d-to-fly",
+  "text": "Hi, I’m Kea! Use the arrow keys or W, A, S, D to fly."
+ },
+ {
+  "slug": "your-guns-fire-by-themselves-just-steer",
+  "text": "Your guns fire by themselves. Just steer!"
+ },
+ {
+  "slug": "shoot-the-yellow-crate-for-a-prize",
+  "text": "Shoot the yellow crate for a prize!"
+ },
+ {
+  "slug": "the-game-is-paused-take-your-time",
+  "text": "The game is paused. Take your time."
+ },
+ {
+  "slug": "shield-low-dodge-the-red-shots",
+  "text": "Shield low! Dodge the red shots."
+ },
+ {
+  "slug": "tap-bomb-to-clear-every-shot-on-the-screen",
+  "text": "Tap Bomb to clear every shot on the screen!"
+ },
+ {
+  "slug": "a-boss-shoot-its-guns-first-then-the-glowing-core",
+  "text": "A boss! Shoot its guns first, then the glowing core."
+ },
+ {
+  "slug": "your-special-weapon-fires-by-itself-too-swap-it-any-time-in-the-hangar",
+  "text": "Your special weapon fires by itself too. Swap it any time in the Hangar."
+ },
+ {
+  "slug": "you-re-all-set-tap-take-off",
+  "text": "You’re all set. Tap Take off!"
+ },
+ {
+  "slug": "spend-stars-on-better-guns-and-a-stronger-shield-each-buy-has-one-quick-question",
+  "text": "Spend stars on better guns and a stronger shield. Each buy has one quick question."
+ },
+ {
+  "slug": "gentle-mode-makes-the-red-shots-slower-and-softer-gold-needs-normal-mode",
+  "text": "Gentle mode makes the red shots slower and softer. Gold needs normal mode."
+ },
+ {
+  "slug": "guide-skipped-you-can-replay-it-from-how-to-play",
+  "text": "Guide skipped. You can replay it from How to play."
+ },
+ {
+  "slug": "guns-up",
+  "text": "Guns up!"
+ },
+ {
+  "slug": "shield-repaired",
+  "text": "Shield repaired!"
+ },
+ {
+  "slug": "bomb",
+  "text": "Bomb!"
+ },
+ {
+  "slug": "not-quite-here-are-some-stars",
+  "text": "Not quite. Here are some stars."
+ },
+ {
+  "slug": "you-beat-the-boss",
+  "text": "You beat the boss!"
+ },
+ {
+  "slug": "boom",
+  "text": "Boom!"
+ },
+ {
+  "slug": "wave-cleared",
+  "text": "Wave cleared!"
+ },
+ {
+  "slug": "limping-home",
+  "text": "Limping home…"
+ },
+ {
+  "slug": "crab-tank",
+  "text": "Crab-Tank"
+ },
+ {
+  "slug": "junk-moa",
+  "text": "Junk Moa"
+ },
+ {
+  "slug": "scrap-king",
+  "text": "Scrap King"
+ },
+ {
+  "slug": "sunny-bay",
+  "text": "Sunny Bay"
+ },
+ {
+  "slug": "bush-ranges",
+  "text": "Bush Ranges"
+ },
+ {
+  "slug": "fire-mountain",
+  "text": "Fire Mountain"
+ },
+ {
+  "slug": "sunny-bay-sea-sand-and-little-islands",
+  "text": "Sunny Bay: sea, sand and little islands."
+ },
+ {
+  "slug": "bush-ranges-rivers-bush-and-green-hills",
+  "text": "Bush Ranges: rivers, bush and green hills."
+ },
+ {
+  "slug": "fire-mountain-snow-peaks-and-volcanoes",
+  "text": "Fire Mountain: snow peaks and volcanoes."
+ },
+ {
+  "slug": "first-flight",
+  "text": "First Flight"
+ },
+ {
+  "slug": "beach-patrol",
+  "text": "Beach Patrol"
+ },
+ {
+  "slug": "harbour-run",
+  "text": "Harbour Run"
+ },
+ {
+  "slug": "boss-crab-tank",
+  "text": "Boss: Crab-Tank"
+ },
+ {
+  "slug": "river-valley",
+  "text": "River Valley"
+ },
+ {
+  "slug": "waterfall-gorge",
+  "text": "Waterfall Gorge"
+ },
+ {
+  "slug": "cloud-forest",
+  "text": "Cloud Forest"
+ },
+ {
+  "slug": "boss-junk-moa",
+  "text": "Boss: Junk Moa"
+ },
+ {
+  "slug": "ash-plains",
+  "text": "Ash Plains"
+ },
+ {
+  "slug": "snow-peak",
+  "text": "Snow Peak"
+ },
+ {
+  "slug": "lava-lake",
+  "text": "Lava Lake"
+ },
+ {
+  "slug": "boss-scrap-king",
+  "text": "Boss: Scrap King"
+ },
+ {
+  "slug": "guided-first-go-drones-that-fly-straight-down-no-shots-for-20-seconds",
+  "text": "Guided first go: drones that fly straight down, no shots for 20 seconds"
+ },
+ {
+  "slug": "zigzag-drones-and-the-first-slow-shots",
+  "text": "Zigzag drones and the first slow shots"
+ },
+ {
+  "slug": "ground-tanks-on-the-beach-and-boats-on-the-water",
+  "text": "Ground tanks on the beach and boats on the water"
+ },
+ {
+  "slug": "a-big-crab-robot-with-two-claw-guns-and-a-core",
+  "text": "A big crab robot with two claw guns and a core"
+ },
+ {
+  "slug": "turrets-in-the-bush-that-aim-at-you",
+  "text": "Turrets in the bush that aim at you"
+ },
+ {
+  "slug": "diving-drones-and-fans-of-3-shots",
+  "text": "Diving drones and fans of 3 shots"
+ },
+ {
+  "slug": "mines-that-burst-into-rings-of-shots",
+  "text": "Mines that burst into rings of shots"
+ },
+ {
+  "slug": "a-walking-giant-bird-robot-legs-wings-and-a-core",
+  "text": "A walking giant bird robot: legs, wings and a core"
+ },
+ {
+  "slug": "heavy-carriers-that-launch-small-drones",
+  "text": "Heavy carriers that launch small drones"
+ },
+ {
+  "slug": "faster-mixed-squads-and-crossfire",
+  "text": "Faster mixed squads and crossfire"
+ },
+ {
+  "slug": "everything-at-once-with-short-breathers",
+  "text": "Everything at once, with short breathers"
+ },
+ {
+  "slug": "the-swarm-s-flying-fortress-in-3-phases",
+  "text": "The Swarm’s flying fortress, in 3 phases"
+ },
+ {
+  "slug": "gold-medal",
+  "text": "Gold medal!"
+ },
+ {
+  "slug": "silver-medal",
+  "text": "Silver medal!"
+ },
+ {
+  "slug": "bronze-medal",
+  "text": "Bronze medal!"
+ },
+ {
+  "slug": "a-new-gold-medal",
+  "text": "A new gold medal!"
+ },
+ {
+  "slug": "a-new-best",
+  "text": "A new best!"
+ },
+ {
+  "slug": "a-new-wave-is-open",
+  "text": "A new wave is open!"
+ },
+ {
+  "slug": "well-done-the-next-wave-opens-tomorrow-one-new-wave-opens-each-day",
+  "text": "Well done! The next wave opens tomorrow. One new wave opens each day."
+ },
+ {
+  "slug": "you-limped-home-but-you-kept-every-star-try-again",
+  "text": "You limped home, but you kept every star. Try again!"
+ },
+ {
+  "slug": "that-flight-couldn-t-be-checked-so-it-wasn-t-saved",
+  "text": "That flight couldn’t be checked, so it wasn’t saved."
+ },
+ {
+  "slug": "spend-your-stars-in-the-hangar",
+  "text": "Spend your stars in the Hangar."
+ },
+ {
+  "slug": "drag-anywhere-on-the-screen-the-plane-flies-to-just-above-your-finger-with-a-mouse-hold-the-button-and-move-on-a-keyboard-use-the-arrow-keys-or-w-a-s-d",
+  "text": "Drag anywhere on the screen. The plane flies to just above your finger. With a mouse, hold the button and move. On a keyboard, use the arrow keys or W, A, S, D."
+ },
+ {
+  "slug": "your-guns-fire-by-themselves-so-you-only-steer-pop-the-purple-swarm-robots-to-make-stars-stars-fly-to-your-plane-and-you-keep-them",
+  "text": "Your guns fire by themselves, so you only steer. Pop the purple Swarm robots to make stars. Stars fly to your plane and you keep them."
+ },
+ {
+  "slug": "red-shots-and-bumping-a-robot-wear-your-shield-down-it-starts-at-100-if-it-hits-zero-you-limp-home-you-still-keep-every-star",
+  "text": "Red shots and bumping a robot wear your shield down. It starts at 100. If it hits zero you limp home. You still keep every star."
+ },
+ {
+  "slug": "tap-bomb-or-press-b-or-shift-a-bomb-wipes-out-every-enemy-shot-and-hurts-everything-on-the-screen-you-can-hold-5-at-most",
+  "text": "Tap Bomb, or press B or Shift. A bomb wipes out every enemy shot and hurts everything on the screen. You can hold 5 at most."
+ },
+ {
+  "slug": "shoot-a-yellow-crate-to-open-it-the-game-stops-and-asks-one-maths-question-a-right-answer-gives-a-prize-for-this-wave-stronger-guns-40-shield-back-or-a-bomb-a-wrong-answer-shows-the-right-one-and-gives-5-stars",
+  "text": "Shoot a yellow crate to open it. The game stops and asks one maths question. A right answer gives a prize for this wave: stronger guns, 40 shield back, or a bomb. A wrong answer shows the right one and gives 5 stars."
+ },
+ {
+  "slug": "waves-4-8-and-12-end-with-a-boss-knock-off-its-guns-first-then-the-glowing-core-can-be-hurt-bosses-cost-you-shield-but-they-can-t-win",
+  "text": "Waves 4, 8 and 12 end with a boss. Knock off its guns first. Then the glowing core can be hurt. Bosses cost you shield but they can’t win."
+ },
+ {
+  "slug": "clear-a-wave-for-bronze-pop-60-percent-of-the-swarm-for-silver-pop-85-percent-and-keep-at-least-half-your-shield-for-gold-gold-needs-normal-mode",
+  "text": "Clear a wave for bronze. Pop 60 percent of the Swarm for silver. Pop 85 percent and keep at least half your shield for gold. Gold needs normal mode."
+ },
+ {
+  "slug": "spend-stars-on-twin-guns-spread-shot-homing-sparks-sun-laser-shield-plating-100-130-160-200-bombs-and-wingmates-each-buy-asks-one-quick-question-first-you-can-sell-gear-for-half-its-price",
+  "text": "Spend stars on twin guns, Spread shot, Homing sparks, Sun laser, shield plating (100, 130, 160, 200), bombs and wingmates. Each buy asks one quick question first. You can sell gear for half its price."
+ },
+ {
+  "slug": "red-shots-fly-at-70-percent-speed-and-take-50-percent-of-the-shield-clearing-a-wave-still-opens-the-next-one-gold-needs-normal-mode",
+  "text": "Red shots fly at 70 percent speed and take 50 percent of the shield. Clearing a wave still opens the next one. Gold needs normal mode."
+ },
+ {
+  "slug": "sunny-bay-bush-ranges-fire-mountain-four-waves-each-one-new-wave-opens-each-day-and-you-can-fly-any-open-wave-as-often-as-you-like-replays-of-a-beaten-wave-keep-a-quarter-of-their-stars-you-get-10-flights-a-day",
+  "text": "Sunny Bay, Bush Ranges, Fire Mountain: four waves each. One new wave opens each day and you can fly any open wave as often as you like. Replays of a beaten wave keep a quarter of their stars. You get 10 flights a day."
+ },
+ {
+  "slug": "fly-wave-1-first-flight",
+  "text": "Fly wave 1: First Flight"
+ },
+ {
+  "slug": "fly-wave-2-beach-patrol",
+  "text": "Fly wave 2: Beach Patrol"
+ },
+ {
+  "slug": "fly-wave-3-harbour-run",
+  "text": "Fly wave 3: Harbour Run"
+ },
+ {
+  "slug": "fly-wave-4-boss-crab-tank",
+  "text": "Fly wave 4: Boss: Crab-Tank"
+ },
+ {
+  "slug": "fly-wave-5-river-valley",
+  "text": "Fly wave 5: River Valley"
+ },
+ {
+  "slug": "fly-wave-6-waterfall-gorge",
+  "text": "Fly wave 6: Waterfall Gorge"
+ },
+ {
+  "slug": "fly-wave-7-cloud-forest",
+  "text": "Fly wave 7: Cloud Forest"
+ },
+ {
+  "slug": "fly-wave-8-boss-junk-moa",
+  "text": "Fly wave 8: Boss: Junk Moa"
+ },
+ {
+  "slug": "fly-wave-9-ash-plains",
+  "text": "Fly wave 9: Ash Plains"
+ },
+ {
+  "slug": "fly-wave-10-snow-peak",
+  "text": "Fly wave 10: Snow Peak"
+ },
+ {
+  "slug": "fly-wave-11-lava-lake",
+  "text": "Fly wave 11: Lava Lake"
+ },
+ {
+  "slug": "fly-wave-12-boss-scrap-king",
+  "text": "Fly wave 12: Boss: Scrap King"
+ },
+ {
+  "slug": "a-new-wave-opens-tomorrow-fly-again-for-more-stars",
+  "text": "A new wave opens tomorrow. Fly again for more stars!"
+ },
+ {
+  "slug": "gold-on-first-flight-needs-85-of-the-swarm-popped",
+  "text": "Gold on First Flight needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-beach-patrol-needs-85-of-the-swarm-popped",
+  "text": "Gold on Beach Patrol needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-harbour-run-needs-85-of-the-swarm-popped",
+  "text": "Gold on Harbour Run needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-boss-crab-tank-needs-85-of-the-swarm-popped",
+  "text": "Gold on Boss: Crab-Tank needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-river-valley-needs-85-of-the-swarm-popped",
+  "text": "Gold on River Valley needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-waterfall-gorge-needs-85-of-the-swarm-popped",
+  "text": "Gold on Waterfall Gorge needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-cloud-forest-needs-85-of-the-swarm-popped",
+  "text": "Gold on Cloud Forest needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-boss-junk-moa-needs-85-of-the-swarm-popped",
+  "text": "Gold on Boss: Junk Moa needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-ash-plains-needs-85-of-the-swarm-popped",
+  "text": "Gold on Ash Plains needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-snow-peak-needs-85-of-the-swarm-popped",
+  "text": "Gold on Snow Peak needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-lava-lake-needs-85-of-the-swarm-popped",
+  "text": "Gold on Lava Lake needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-boss-scrap-king-needs-85-of-the-swarm-popped",
+  "text": "Gold on Boss: Scrap King needs 85% of the Swarm popped."
+ },
+ {
+  "slug": "gold-on-first-flight-needs-half-your-shield-left",
+  "text": "Gold on First Flight needs half your shield left."
+ },
+ {
+  "slug": "gold-on-beach-patrol-needs-half-your-shield-left",
+  "text": "Gold on Beach Patrol needs half your shield left."
+ },
+ {
+  "slug": "gold-on-harbour-run-needs-half-your-shield-left",
+  "text": "Gold on Harbour Run needs half your shield left."
+ },
+ {
+  "slug": "gold-on-boss-crab-tank-needs-half-your-shield-left",
+  "text": "Gold on Boss: Crab-Tank needs half your shield left."
+ },
+ {
+  "slug": "gold-on-river-valley-needs-half-your-shield-left",
+  "text": "Gold on River Valley needs half your shield left."
+ },
+ {
+  "slug": "gold-on-waterfall-gorge-needs-half-your-shield-left",
+  "text": "Gold on Waterfall Gorge needs half your shield left."
+ },
+ {
+  "slug": "gold-on-cloud-forest-needs-half-your-shield-left",
+  "text": "Gold on Cloud Forest needs half your shield left."
+ },
+ {
+  "slug": "gold-on-boss-junk-moa-needs-half-your-shield-left",
+  "text": "Gold on Boss: Junk Moa needs half your shield left."
+ },
+ {
+  "slug": "gold-on-ash-plains-needs-half-your-shield-left",
+  "text": "Gold on Ash Plains needs half your shield left."
+ },
+ {
+  "slug": "gold-on-snow-peak-needs-half-your-shield-left",
+  "text": "Gold on Snow Peak needs half your shield left."
+ },
+ {
+  "slug": "gold-on-lava-lake-needs-half-your-shield-left",
+  "text": "Gold on Lava Lake needs half your shield left."
+ },
+ {
+  "slug": "gold-on-boss-scrap-king-needs-half-your-shield-left",
+  "text": "Gold on Boss: Scrap King needs half your shield left."
+ },
+ {
+  "slug": "every-wave-done-with-gold-you-beat-the-scrap-king",
+  "text": "Every wave done with gold! You beat the Scrap King."
+ }
+]

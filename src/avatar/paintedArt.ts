@@ -91,6 +91,9 @@ export const TROPHY_ART: Record<string, string> = {
   'bonkers-golden-book': 'golden-book',
   'bonkers-explorer': 'zone-explorer',
   'bonkers-legend-rank': 'smash-legend',
+  // Falcon Flight (docs/falcon-trophies-art/config.json).
+  'falcon-flight': 'falcon-flight',
+  'golden-falcon': 'golden-falcon',
   // Christmas Spirit (docs/xmas-art/config.json).
   'xmas-spirit': 'christmas-spirit',
   // Holiday quests (docs/holiday-art/config.json).

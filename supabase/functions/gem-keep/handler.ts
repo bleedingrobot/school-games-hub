@@ -6,7 +6,7 @@
  * Items are handled in order and the reply says how many from the front are dealt with, so
  * the website can drop those from its queue and keep the rest for next time.
  */
-import { checkItem, levelBefore, MAX_ITEMS, type ItemResult, type SaveItem } from '../../../shared/gem-keep/save';
+import { checkItem, levelBefore, MAX_ITEMS, type ExtraItem, type ItemResult, type SaveItem } from '../../../shared/gem-keep/save';
 import { findLevel } from '../../../shared/gem-keep/levels';
 import type { FactAnswer, FactStats } from '../../../shared/maths/leitner';
 import { bearerToken, corsHeaders, readJsonBody } from '../_shared/http';
@@ -28,6 +28,8 @@ export interface Services {
   /** Adds answers to the records. 0 if this batch was counted before. */
   recordAnswers(player: string, pack: string, batchId: string, answers: FactAnswer[]): Promise<Outcome<number>>;
   importProgress(player: string, levels: { levelId: string; stars: number; keyPassed: boolean }[]): Promise<Outcome<'imported' | 'skipped'>>;
+  /** Saves a World 2 extra (Gem Book pages, Keep look, Endless Depths, Heroic win): the database's answer, e.g. 'saved'. */
+  recordExtra?(player: string, item: ExtraItem): Promise<Outcome<string>>;
   /** Keeps the student's furthest place on the maths ladder up to date after their answers are saved. Never throws. */
   syncPlace?(player: string): Promise<void>;
   /** Checks a placement check (or a skip) and stores where to start. */
@@ -144,6 +146,14 @@ async function save(player: string, item: SaveItem, services: Services): Promise
     case 'import': {
       const saved = await services.importProgress(player, item.levels);
       return settle(saved, (status) => ({ type: 'import', status }));
+    }
+    case 'book':
+    case 'look':
+    case 'endless':
+    case 'heroic': {
+      if (!services.recordExtra) return { type: 'invalid', problem: 'not-here' };
+      const saved = await services.recordExtra(player, item);
+      return settle(saved, (status) => ({ type: item.type, status }));
     }
   }
 }

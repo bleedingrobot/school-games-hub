@@ -37,6 +37,17 @@ const CHAPTERS: Words[] = [
   { title: 'Wood for the gates', emoji: '🚪', sky: ['#18120c', '#6a4a2a'], text: 'The gate-keepers need wood to fix the Twin Gates. Build no more than 11 towers, so there is plenty left over.' },
   { title: 'Lightning', emoji: '⚡', sky: ['#10101a', '#4a4a7a'], text: 'Lightning crackles over the peaks. Yellow gems would pull it down onto your own towers. Leave the yellow gems out.' },
   { title: 'Mudtooth himself', emoji: '🏰', sky: ['#140c0c', '#6a2a2a'], text: "Mudtooth himself has come, with every soldier he has left. The Keep's old wall is cracked. Finish with the Keep at 50 or more." },
+  // World 2, the Underdeep: chasing the Gem Thief.
+  { title: 'Bat messengers', emoji: '🦇', sky: ['#0e0a1c', '#4a3a7a'], text: "The Gem Thief's bats carry messages down to his hideout. Let no more than 3 get past, so he can't hear you coming." },
+  { title: 'Puffball spores', emoji: '🍄', sky: ['#120a18', '#6a3a6a'], text: 'The giant puffballs are full of fizzy spores. One spark and they go BANG. Keep the red fire gems out of your towers.' },
+  { title: 'The old bridge', emoji: '🌉', sky: ['#0c0c18', '#3a3a6a'], text: 'Bat Bridge is made of old crumbly stone. Build no more than 10 towers or it might fall into the dark.' },
+  { title: 'Echoes', emoji: '⛏️', sky: ['#120e0a', '#5a4a3a'], text: 'Every bump in the mine echoes all the way to the Thief. Keep the Keep strong: finish at 70 or more.' },
+  { title: 'The glow fish', emoji: '🐟', sky: ['#081420', '#2a6a8a'], text: 'Tiny glow fish live in Crystal Lake. Lightning in the water would scare them. Win without purple gems.' },
+  { title: 'Tangled roots', emoji: '🌳', sky: ['#0c1208', '#3a5a2a'], text: 'The tree roots are holding up the cave roof. Build no more than 12 towers, so you don\'t cut too many.' },
+  { title: 'Boiling bog', emoji: '🌋', sky: ['#1a0a06', '#8a3a1a'], text: 'Near the lava, green poison bubbles boil over and make a terrible smell. Win without green gems.' },
+  { title: 'The forge fires', emoji: '🔥', sky: ['#140806', '#6a2a14'], text: "The Thief's forge is dark and full of tricks. Let no more than 3 enemies reach the Keep." },
+  { title: 'Ice everywhere', emoji: '🧊', sky: ['#0a1420', '#4a7aa4'], text: 'The Frozen Deep is slippery and cold. Keep the Keep warm and strong: finish at 60 or more.' },
+  { title: 'The Heart Chamber', emoji: '❤️', sky: ['#1a0610', '#7a1a3a'], text: "The Heart Gem glows on a stone table, and the Gem Thief is waiting. Finish with the Keep at 50 or more to win it back." },
 ];
 
 /** For winning each Tale challenge: the story's next beat. */
@@ -51,7 +62,32 @@ const TALES: Words[] = [
   { title: 'One road left', emoji: '🛡️', sky: ['#18120c', '#8a6a3a'], text: 'Spare wood mends both gates. Now only one road leads to the Keep, and Mudtooth is running out of soldiers.' },
   { title: 'Bonk! Bonk!', emoji: '🌩️', sky: ['#10101a', '#6a6aaa'], text: "The lightning finds the two bosses' tall metal helmets instead. Bonk! Bonk! They slide all the way down the mountain on their shields." },
   { title: 'The wall holds', emoji: '🏰', sky: ['#140c0c', '#8a5a2a'], text: 'The cracked old wall holds. Mudtooth stares up at the Keep, still standing, its gems still glowing. He has nothing left to send.' },
+  { title: 'Not a squeak', emoji: '🤫', sky: ['#0e0a1c', '#5a4a9a'], text: 'Only a few bats got through, and they forgot their messages. The Gem Thief still has no idea you are coming.' },
+  { title: 'No bang', emoji: '🎈', sky: ['#120a18', '#8a5a8a'], text: 'Not one puffball popped. The mushroom folk wave their caps and show you a secret path deeper down.' },
+  { title: 'Still standing', emoji: '🪨', sky: ['#0c0c18', '#5a5a8a'], text: 'The bridge creaks, but it holds. On the far side you find a dropped mitten with a gem stuck to it. The Thief was here!' },
+  { title: 'Quiet as a mouse', emoji: '🐭', sky: ['#120e0a', '#7a6a58'], text: 'The old miners give you a lantern and a map. "His hideout is past the lake," they whisper.' },
+  { title: 'Rockjaw grumbles', emoji: '🦫', sky: ['#081420', '#4a8aaa'], text: 'Rockjaw the Mole King dusts off his crown. "Fine! The Thief promised me shiny gems, but he never paid me anyway."' },
+  { title: 'The roots help', emoji: '🌱', sky: ['#0c1208', '#5a7a3a'], text: 'The happy roots wriggle aside and open a tunnel straight down. You can feel warm air coming up from below.' },
+  { title: 'Fresh air', emoji: '🌬️', sky: ['#1a0a06', '#aa5a2a'], text: 'The bog stays calm. The lava snakes bow politely, and one of them points the way to the forge.' },
+  { title: 'The forge goes cold', emoji: '🔨', sky: ['#140806', '#8a4a2a'], text: "You find the Thief's workshop full of stolen gems. You send them all home to their owners, one by one." },
+  { title: 'Warm and cosy', emoji: '☕', sky: ['#0a1420', '#6a9ac4'], text: 'The ice melts a little. Behind it is a glowing red door, warm to touch. The Heart Chamber is just beyond.' },
+  { title: 'The Heart Gem', emoji: '💖', sky: ['#1a0610', '#aa3a5a'], text: 'The Gem Thief drops the Heart Gem. "All right, all right, you win!" It glows so brightly the whole cave lights up.' },
 ];
+
+/** World 2 opens: level 10's Level Key is passed, and the Gem Thief strikes. */
+export const THIEF = story('gemkeep-thief', 'The Gem Thief', [
+  { title: 'A party at the Keep', emoji: '🎉', sky: ['#14100c', '#7a5a2a'], text: 'The valley is safe and everyone is having a party. On top of the Keep, the Heart Gem glows brighter than ever.' },
+  { title: 'A crack in the floor', emoji: '🕳️', sky: ['#0e0a1c', '#3a2a5a'], text: 'Then the floor cracks open. Out pops someone in a black mask, holding a sack. "Ooh, shiny!" he giggles.' },
+  { title: 'Gone!', emoji: '🦹', sky: ['#120614', '#5a1a3a'], text: 'He grabs the Heart Gem and dives back down the hole. "Catch me if you can!" It is the Gem Thief!' },
+  { title: 'Into the Underdeep', emoji: '🔦', sky: ['#0a0a14', '#2a3a5a'], text: 'Without the Heart Gem, the Keep will slowly go dark. Grab a lantern, Keeper. Into the caves below!' },
+]);
+
+/** All of World 2's Tale challenges won. */
+export const ENDING_2 = story('gemkeep-ending-2', 'Home Again', [
+  { title: 'Back on top', emoji: '💎', sky: ['#14100c', '#9a7a2a'], text: 'You carry the Heart Gem up out of the caves and set it back on top of the Keep. The whole valley glows again.' },
+  { title: 'Sorry', emoji: '🦹', sky: ['#120614', '#7a3a5a'], text: 'The Gem Thief says sorry and gives back everything he took. He even promises to only collect shiny pebbles from now on.' },
+  { title: 'A new page', emoji: '📖', sky: ['#1a1408', '#9a7a2a'], text: 'Your name gets a second page in the big book of Keepers: "Keeper of the Underdeep."' },
+]);
 
 export const ENDING = story('gemkeep-ending', 'The End of the Tale', [
   { title: 'Mudtooth gives up', emoji: '🪨', sky: ['#14100c', '#5a4a3a'], text: 'Mudtooth sits down on a rock. "I\'m tired," he says. "My feet hurt. And I don\'t even like gems that much."' },
@@ -65,15 +101,24 @@ export const chapterStory = (i: number): Story => story(chapterId(i), CAMPAIGN[i
 export const taleStory = (i: number): Story => story(taleId(i), TALES[i].title, [TALES[i]]);
 
 /** Every Gem Keep story, for the checks in src/games/stories.test.ts. */
-export const ALL_STORIES: Story[] = [OPENING, ...CHAPTERS.map((_, i) => chapterStory(i)), ...TALES.map((_, i) => taleStory(i)), ENDING];
+export const ALL_STORIES: Story[] = [OPENING, ...CHAPTERS.map((_, i) => chapterStory(i)), ...TALES.map((_, i) => taleStory(i)), ENDING, THIEF, ENDING_2];
 
-/** The Tale shelf: chapters reached, Tales won, and the ending once all ten are won. */
+const WORLD = 10;
+const worldWon = (won: (i: number) => boolean, world: 1 | 2) => Array.from({ length: WORLD }, (_, k) => won(k + (world - 1) * WORLD)).every(Boolean);
+
+/** The Tale shelf: chapters reached, Tales won, each world's ending once its ten are won; the Gem Thief once World 2 opens. */
 export function taleShelf(reached: (i: number) => boolean, won: (i: number) => boolean): ShelfStory[] {
   const out: ShelfStory[] = [{ story: OPENING, open: true }];
   CHAPTERS.forEach((_, i) => {
+    if (i === WORLD) {
+      out.push({ story: ENDING, open: worldWon(won, 1), hint: "Win World 1's ten Tale challenges" });
+      out.push({ story: THIEF, open: reached(WORLD), hint: "Pass level 10's Level Key" });
+    }
     out.push({ story: chapterStory(i), open: reached(i), hint: `Reach level ${i + 1}` });
     out.push({ story: taleStory(i), open: won(i), hint: `Win level ${i + 1}'s Tale challenge` });
   });
-  out.push({ story: ENDING, open: CHAPTERS.every((_, i) => won(i)), hint: 'Win all ten Tale challenges' });
+  out.push({ story: ENDING_2, open: worldWon(won, 2), hint: "Win World 2's ten Tale challenges" });
   return out;
 }
+
+export { worldWon };

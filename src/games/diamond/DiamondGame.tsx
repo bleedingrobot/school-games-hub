@@ -13,6 +13,8 @@ import { levelName as nameOf, playWords } from './levelNames';
 import { BossHall } from './BossHall';
 import type { DiamondBackend, Ended, Started } from './backend';
 import { LevelMap, type MapButton } from './LevelMap';
+import { paintFile } from './art/paint';
+import { artLevel } from './art/monsters';
 import { GemBook, Hall, HowToPlay, LevelEnd, Shop, type BookTab, type ShopTab } from './Pages';
 import { PlayLevel } from './PlayLevel';
 import { JewellerBench, type BenchTab } from './JewellerBench';
@@ -170,7 +172,14 @@ export function DiamondGame({ backend, extra, onServer = false }: { backend: Dia
   const againLabel = ended && isBoss(ended.result.level) ? `Fight ${nameOf(ended.result.level)} again` : ended && ended.result.passed && selected !== ended.result.level ? playWords(selected) : `Play ${nameOf(ended?.result.level ?? selected).toLowerCase()} again`;
 
   return (
-    <div ref={rootRef} className={`dd-root${screen === 'play' ? ' dd-root--play' : screen === 'map' ? ' dd-root--map' : ''}${still ? ' dd-still' : ''}`}>
+    <div ref={rootRef} className={`dd-root${screen === 'play' ? ' dd-root--play' : screen === 'map' ? ' dd-root--map' : ' dd-root--page'}${still ? ' dd-still' : ''}`}>
+      {/* The other screens (Shop, books, Hall, level end…) sit on the chosen level's painting, soft and dim, like the menu. */}
+      {screen !== 'play' && screen !== 'map' && (
+        <div className="dd-map__art" aria-hidden="true">
+          {paintFile('levels', `${artLevel(selected)}-800`) && <img className="dd-map__paint dd-map__paint--page" src={paintFile('levels', `${artLevel(selected)}-800`)} alt="" />}
+          <div className="dd-map__shade" />
+        </div>
+      )}
       {trouble && <p className="dd-trouble" role="alert">{trouble}</p>}
       {screen === 'map' && (
         <LevelMap
