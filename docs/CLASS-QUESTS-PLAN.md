@@ -233,3 +233,12 @@ a normal day's play; weekly totals are about two to four days' worth, so a misse
 | Glyph Gates | **Temple Week** | total | Finish **4 temple goes** this week | same |
 | Order Up | **Daily Order** | days | Finish **1 set** of 8 bags, 5 of 7 days | `orderup_sets` closed with a finish time (8th bag) |
 | Order Up | **Order Week** | total | Finish **4 sets** this week | same |
+
+## Cozy Island (17 Dec 2026 NZ)
+
+In the game's own migration, 20261217235830_cozy.sql (tested in supabase/tests/database/cozy.test.sql). A visit is six maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Kind | To finish | Counted by |
+|---|---|---|---|---|
+| Cozy Island | **Island Day** | days | Finish **1 visit** (any result), 5 of 7 days | `cozy_visits` closed with a finish time |
+| Cozy Island | **Island Week** | total | Finish **5 visits** this week | same |

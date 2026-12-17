@@ -723,6 +723,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-orderup-total"
+    },
+    {
+      "name": "quest-cozy-daily",
+      "prompt": "A wide cartoon picture of a small sunny island with a little red-roofed cottage, a wooden dock with a fishing rod, a ginger cat sitting on the dock, flowers in a garden and a calm turquoise sea, soft morning light, cozy and friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cozy-daily"
+    },
+    {
+      "name": "quest-cozy-total",
+      "prompt": "A wide cartoon picture of a cozy island at golden sunset: a campfire with a cooking pot, a basket of fish and vegetables, birds flying over pine trees, a ginger cat curled up by the fire, a small rowing boat at the dock, warm and peaceful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-cozy-total"
     }
   ]
 }
