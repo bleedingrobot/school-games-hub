@@ -57,6 +57,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   deepglow: 'deepglow_enabled',
   cozy: 'cozy_enabled',
   reel: 'reel_enabled',
+  hollow: 'hollow_enabled',
 };
 
 /**

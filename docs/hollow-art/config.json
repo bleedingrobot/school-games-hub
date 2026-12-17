@@ -1,0 +1,26 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. docs/HOLLOW-ART-PLAN.md",
+  "game": "hollow",
+  "filename_prefix": "hollow/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/hollow-art",
+  "picks": "docs/hollow-art/picks.json",
+  "art_dir": "src/games/hollow/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-hollow",
+      "prompt": "A cosy little farm in a green hollow seen from a little above: a red farmhouse and a barn, neat rows of golden wheat, carrots and pumpkins, a small grey rain cloud sprinkling sparkly rain on the crops, a chicken coop and a striped market stall, apple trees, warm morning light, storybook landscape, no people, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "hollow"
+    }
+  ]
+}

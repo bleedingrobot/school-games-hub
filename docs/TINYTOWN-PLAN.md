@@ -20,7 +20,7 @@ README). Credit is on the How to play sheet (`CREDIT` in src/games/tinytown/word
 ## Parts
 1. Vendor Little City (no analytics, shared AudioContext, no share/forum/tip links, no auto-grown towns, no nuke).
 2. Server: shared/tinytown/{config,bricks,progress,server,memoryServices}.ts, supabase/functions/tinytown, migration
-   `20261218041334_tinytown.sql` (saves, carts, settings + teacher switch, counts, 8 achievements, Tiny Town Trophy at 500
+   `20261218042235_tinytown.sql` (saves, carts, settings + teacher switch, counts, 8 achievements, Tiny Town Trophy at 500
    pieces, class quests `tinytown-daily` 1 cart on 5 of 7 days and `tinytown-total` 8 carts a week, century list, Unlimited).
 3. Screens: TinyTownGame.tsx (full window, HUD under Little City's corners, Pip the pūkeko's tips, carts, welcome, How to play).
 4. Teacher: Games table switch, maths switch drawer, Progress column (pieces in biggest town), summary line.

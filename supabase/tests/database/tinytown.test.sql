@@ -1,4 +1,4 @@
--- Tiny Town (migration 20261218041334, id tinytown): saves, carts, the switches, the hub hooks, the trophy and the quests.
+-- Tiny Town (migration 20261218042235, id tinytown): saves, carts, the switches, the hub hooks, the trophy and the quests.
 -- Run on a throw-away copy: scripts/scratch-db.sh tinytown, then scripts/scratch-test.sh tinytown supabase/tests/database/tinytown.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;

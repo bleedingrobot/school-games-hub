@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { CROPS, RAIN_MAX, RAIN_PER_RIGHT, SLOW_CAP, SLOW_SPEED } from './config';
+import { act, advance, applyActions, growthBetween, makeOrder, newFarm, parseActions, parseFarm, rightAnswer, type Farm } from './engine';
+import { handleHollow } from './handle';
+import { memoryServices } from './memoryServices';
+
+const T0 = Date.UTC(2026, 11, 17, 0, 0, 0);
+
+describe('Harvest Hollow rules', () => {
+  it('grows faster in the rain (stored up to RAIN_MAX), refuses what can’t be done, and makes fair repeatable orders', () => {
+    {
+    expect(growthBetween(T0, T0 + 10_000, T0 + 20_000)).toBeCloseTo(10);
+    expect(growthBetween(T0, T0 + 100_000, T0)).toBeCloseTo(100 * SLOW_SPEED);
+    expect(growthBetween(T0, T0 + (SLOW_CAP + 5000) * 1000, T0)).toBeCloseTo(SLOW_CAP * SLOW_SPEED);
+    let f = newFarm(T0, 'seed');
+    f = rightAnswer(f, T0);
+    expect(f.rainUntil).toBe(T0 + RAIN_PER_RIGHT * 1000);
+    for (let i = 0; i < 40; i++) f = rightAnswer(f, T0);
+    expect(f.rainUntil).toBe(T0 + RAIN_MAX * 1000);
+    // A carrot planted now is ripe after its grow time of rain.
+    const carrot = CROPS.find((c) => c.id === 'carrot')!;
+    const planted = act({ ...f, coins: 100 }, { t: 'plant', plot: 2, crop: 'carrot' }) as Farm;
+    expect(advance(planted, T0 + carrot.grow * 1000).plots[2].grown).toBe(carrot.grow);
+    }
+    {
+    const f = newFarm(T0, 'seed');
+    expect(act(f, { t: 'harvest', plot: 3 })).toBeNull();
+    expect(act(f, { t: 'plant', plot: 3, crop: 'rose' })).toBeNull();
+    expect(act({ ...f, coins: 0 }, { t: 'plant', plot: 3, crop: 'wheat' })).toBeNull();
+    expect(act(f, { t: 'fill', slot: 0 })).toBeNull();
+    expect(act(f, { t: 'build', id: 'bakery' })).toBeNull();
+    expect(parseActions([{ t: 'sell', item: 'gold', n: 1 }])).toBeNull();
+    // Harvest the two ripe wheat plots, then the barn has 4 wheat and XP.
+    const r = applyActions(f, [{ t: 'harvest', plot: 0 }, { t: 'harvest', plot: 1 }, { t: 'harvest', plot: 0 }]);
+    expect(r.done).toBe(2);
+    expect(r.farm.barn.wheat).toBe(4);
+    expect(r.farm.harvested).toBe(4);
+    }
+    {
+    const f = newFarm(T0, 'abc');
+    expect(makeOrder(f, 5)).toEqual(makeOrder(f, 5));
+    const o = f.orders[0]!;
+    const rich: Farm = { ...f, barn: Object.fromEntries(Object.entries(o.items).map(([k, n]) => [k, n + 1])) };
+    const filled = act(rich, { t: 'fill', slot: 0 }) as Farm;
+    expect(filled.coins).toBe(f.coins + o.coins);
+    expect(filled.ordersDone).toBe(1);
+    expect(filled.orders[0]).not.toBeNull();
+    expect(filled.orders[0]!.n).not.toBe(o.n);
+    // A broken save reads as a fresh farm; a good one survives a round trip.
+    expect(parseFarm(null, T0, 's').plots).toHaveLength(6);
+    expect(parseFarm(JSON.parse(JSON.stringify(filled)), T0, 's')).toEqual(filled);
+    }
+  });
+});
+
+describe('Harvest Hollow server', () => {
+  const facts = () => [];
+  it('refuses a class with the game off, marks answers (right brings rain + tip, wrong or too quick nothing), and works out the farm itself', async () => {
+    {
+    const off = memoryServices({ enabled: () => false, now: () => T0 });
+    expect((await handleHollow(off, 'p1', { type: 'load' })).status).toBe(403);
+
+    let now = T0;
+    const s = memoryServices({ now: () => now, facts });
+    const loaded = await handleHollow(s, 'p1', { type: 'load' });
+    expect(loaded.status).toBe(200);
+    const q = loaded.body.question as { slot: number };
+    expect(JSON.stringify(loaded.body)).not.toContain('"answer"');
+    now += 5000;
+    const wrong = await handleHollow(s, 'p1', { type: 'act', version: loaded.body.version, answer: { slot: q.slot, value: -12345 } });
+    expect(wrong.status).toBe(200);
+    expect((wrong.body.marked as { correct: boolean }).correct).toBe(false);
+    expect((wrong.body.farm as Farm).rainUntil).toBeLessThanOrEqual(now);
+    // The same slot again is refused (only the first answer counts).
+    const again = await handleHollow(s, 'p1', { type: 'act', version: wrong.body.version, answer: { slot: q.slot, value: 1 } });
+    expect(again.status).toBe(409);
+    }
+    {
+    let now = T0;
+    const s = memoryServices({ now: () => now, facts });
+    const loaded = await handleHollow(s, 'p2', { type: 'load' });
+    const answerOf = () => {
+      const row = s.data.players.p2.row;
+      const list = (row.batch as { list: { answer?: number; parts: string[] }[] }).list;
+      return list[row.slot as number];
+    };
+    const { markQuestion } = await import('../maths/serverQuestions');
+    const quick = await handleHollow(s, 'p2', { type: 'act', version: loaded.body.version, answer: { slot: 0, value: markQuestion(answerOf() as never)!.answer } });
+    expect((quick.body.marked as { quick: boolean; correct: boolean }).quick).toBe(true);
+    expect((quick.body.farm as Farm).rainUntil).toBeLessThanOrEqual(now);
+    now += 4000;
+    const right = await handleHollow(s, 'p2', { type: 'act', version: quick.body.version, answer: { slot: 1, value: markQuestion(answerOf() as never)!.answer } });
+    const m = right.body.marked as { correct: boolean; tip: number };
+    expect(m.correct).toBe(true);
+    expect(m.tip).toBeGreaterThan(0);
+    expect((right.body.farm as Farm).rainUntil).toBe(now + RAIN_PER_RIGHT * 1000);
+    }
+    {
+    let now = T0;
+    const s = memoryServices({ now: () => now, facts });
+    const loaded = await handleHollow(s, 'p3', { type: 'load' });
+    now += 1000;
+    const r = await handleHollow(s, 'p3', { type: 'act', version: loaded.body.version, actions: [{ t: 'harvest', plot: 0 }, { t: 'harvest', plot: 4 }, { t: 'sell', item: 'wheat', n: 2 }] });
+    expect(r.body.done).toBe(2);
+    expect((r.body.farm as Farm).coins).toBe(20 + 2 * 2);
+    expect((await handleHollow(s, 'p3', { type: 'act', version: loaded.body.version, actions: [] })).status).toBe(409);
+    }
+  });
+});
