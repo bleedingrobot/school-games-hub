@@ -147,7 +147,8 @@ describe('Toon Flap rules', () => {
 });
 
 describe('Christmas Coast (seasonal)', () => {
-  it('opens only in December and January after Toon Garden, grabs presents, and keeps its record apart', async () => {
+  it('opens only in December and January after Toon Garden, grabs presents, keeps its record apart, and applies the pupils’ rules: 3 presents make a potion (one a flight), the Elf Snow Globe flies 1 to 26 December, Santa pushes', async () => {
+    {
     const { SEASONAL_LEVELS, inSeason } = await import('./levels');
     const { levelRecord, nextStep, trailsUnlocked, golds } = await import('./collection');
     const xmas = SEASONAL_LEVELS[0];
@@ -184,9 +185,8 @@ describe('Christmas Coast (seasonal)', () => {
     for (let i = 0; i < 4; i++) q = addRun(q, run('xmas'), '2026-12-07').progress;
     expect(flyersUnlocked(q)).toContain('surf-sleigh');
     expect(finishesToUnlock(q, 'xmas')).toBe(0);
-  });
-
-  it('pupils\' rules: 3 presents make a potion (one a flight), the Elf Snow Globe flies 1 to 26 December, Santa pushes', async () => {
+    }
+    {
     const { SEASONAL_LEVELS } = await import('./levels');
     const { trailsUnlocked } = await import('./collection');
     const run = (extra: Partial<RunSummary> = {}): RunSummary => ({ level: 'xmas', maths: true, seconds: 50, medal: 'bronze', bumps: 1, checks: [], rightGaps: 0, potionUsed: false, presentsOf: 8, ...extra });
@@ -208,5 +208,6 @@ describe('Christmas Coast (seasonal)', () => {
     expect(flyersUnlocked(p)).toContain('grumpy-santa');
     expect(trailsUnlocked(p)).toContain('baubles'); // 30 presents
     expect(buildCourse(SEASONAL_LEVELS[0]).zones.some((z) => z.kind === 'ghost')).toBe(true);
+    }
   });
 });

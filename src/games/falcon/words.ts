@@ -1,0 +1,102 @@
+/**
+ * Every fixed line Falcon Flight shows and Bella can say (docs/FALCON-PLAN.md section 5.7): Kea the hangar mechanic's guide
+ * and tips, How to play (its numbers read from shared/falcon/config.ts and gear.ts), prize banners, wave names and new things,
+ * and the results. The screens use these words, and voiceLines.ts builds the clip list from the same functions, so text and
+ * clips can't drift. Maths questions and changing numbers are never read aloud.
+ */
+import {
+  BOMB_CAP, CRATE_CONSOLATION, CRATE_SHIELD, GENTLE_DAMAGE, GENTLE_SHOT, GOLD_RATE, RUNS_A_DAY, SHIELD_BY_LEVEL, SILVER_RATE,
+  STARS_A_DAY,
+} from '../../../shared/falcon/config';
+import type { Medal } from '../../../shared/falcon/engine';
+import { GEAR } from '../../../shared/falcon/gear';
+import { SECTORS, WAVES, type Prize } from '../../../shared/falcon/waves';
+
+/** Relative to the page, so it works at bleedingrobot.github.io/school-games-hub/ too. */
+export const VOICE_FOLDER = 'voice/falcon/';
+
+const pct = (x: number) => `${Math.round(x * 100)} percent`;
+
+/** Kea's lines in the guided first go (wave 1) and the first-time tips. */
+export const KEA = {
+  hello: 'Hi, I’m Kea! Drag anywhere to fly. The plane sits above your finger.',
+  helloKeys: 'Hi, I’m Kea! Use the arrow keys or W, A, S, D to fly.',
+  guns: 'Your guns fire by themselves. Just steer!',
+  crate: 'Shoot the yellow crate for a prize!',
+  paused: 'The game is paused. Take your time.',
+  shield: 'Shield low! Dodge the red shots.',
+  bomb: 'Tap Bomb to clear every shot on the screen!',
+  boss: 'A boss! Shoot its guns first, then the glowing core.',
+  special: 'Your special weapon fires by itself too. Swap it any time in the Hangar.',
+  hangar: 'You’re all set. Tap Take off!',
+  hangarShop: 'Spend stars on better guns and a stronger shield. Each buy has one quick question.',
+  gentle: 'Gentle mode makes the red shots slower and softer. Gold needs normal mode.',
+  skipped: 'Guide skipped. You can replay it from How to play.',
+} as const;
+
+/** Short lines said in flight. */
+export const SHORT = {
+  gunsUp: 'Guns up!',
+  shieldFixed: 'Shield repaired!',
+  bomb: 'Bomb!',
+  crateStars: 'Not quite. Here are some stars.',
+  bossBeaten: 'You beat the boss!',
+  bombed: 'Boom!',
+  clear: 'Wave cleared!',
+  limped: 'Limping home…',
+} as const;
+
+export const PRIZE_LINE: Record<Prize, string> = { guns: SHORT.gunsUp, shield: SHORT.shieldFixed, bomb: SHORT.bomb };
+export const PRIZE_SUB: Record<Prize, string> = {
+  guns: 'Stronger guns for the rest of the wave.',
+  shield: `+${CRATE_SHIELD} shield.`,
+  bomb: 'One more bomb to use.',
+};
+
+export const MEDAL_LINE: Record<Medal, string> = { gold: 'Gold medal!', silver: 'Silver medal!', bronze: 'Bronze medal!' };
+
+export const RESULT_LINES = {
+  newGold: 'A new gold medal!',
+  newBest: 'A new best!',
+  newWave: 'A new wave is open!',
+  tomorrow: 'Well done! The next wave opens tomorrow. One new wave opens each day.',
+  limped: 'You limped home, but you kept every star. Try again!',
+  notChecked: 'That flight couldn’t be checked, so it wasn’t saved.',
+  shop: 'Spend your stars in the Hangar.',
+} as const;
+
+export const SECTOR_LINE: Record<number, string> = {
+  1: 'Sunny Bay: sea, sand and little islands.',
+  2: 'Bush Ranges: rivers, bush and green hills.',
+  3: 'Fire Mountain: snow peaks and volcanoes.',
+};
+
+/** How to play, one block per heading. Every number comes from the game's settings. */
+export function howToPlay(): Array<{ id: string; title: string; text: string }> {
+  const shield = SHIELD_BY_LEVEL.join(', ');
+  const specials = GEAR.filter((g) => g.slot === 'special').map((g) => g.name).join(', ');
+  return [
+    { id: 'fly', title: 'Fly', text: 'Drag anywhere on the screen. The plane flies to just above your finger. With a mouse, hold the button and move. On a keyboard, use the arrow keys or W, A, S, D.' },
+    { id: 'guns', title: 'Guns', text: 'Your guns fire by themselves, so you only steer. Pop the purple Swarm robots to make stars. Stars fly to your plane and you keep them.' },
+    { id: 'shield', title: 'Shield', text: `Red shots and bumping a robot wear your shield down. It starts at ${SHIELD_BY_LEVEL[0]}. If it hits zero you limp home. You still keep every star.` },
+    { id: 'bombs', title: 'Bombs', text: `Tap Bomb, or press B or Shift. A bomb wipes out every enemy shot and hurts everything on the screen. You can hold ${BOMB_CAP} at most.` },
+    { id: 'crates', title: 'Supply crates', text: `Shoot a yellow crate to open it. The game stops and asks one maths question. A right answer gives a prize for this wave: stronger guns, ${CRATE_SHIELD} shield back, or a bomb. A wrong answer shows the right one and gives ${CRATE_CONSOLATION} stars.` },
+    { id: 'bosses', title: 'Bosses', text: 'Waves 4, 8 and 12 end with a boss. Knock off its guns first. Then the glowing core can be hurt. Bosses cost you shield but they can’t win.' },
+    { id: 'medals', title: 'Medals', text: `Clear a wave for bronze. Pop ${pct(SILVER_RATE)} of the Swarm for silver. Pop ${pct(GOLD_RATE)} and keep at least half your shield for gold. Gold needs normal mode.` },
+    { id: 'hangar', title: 'The Hangar', text: `Spend stars on twin guns, ${specials}, shield plating (${shield}), bombs and wingmates. Each buy asks one quick question first. You can sell gear for half its price.` },
+    { id: 'gentle', title: 'Gentle mode', text: `Red shots fly at ${pct(GENTLE_SHOT)} speed and take ${pct(GENTLE_DAMAGE)} of the shield. Clearing a wave still opens the next one. Gold needs normal mode.` },
+    { id: 'waves', title: 'Twelve waves', text: `${SECTORS.join(', ')}: four waves each. One new wave opens each day and you can fly any open wave as often as you like. Replays can bank up to ${STARS_A_DAY} stars a day. You get ${RUNS_A_DAY} flights a day.` },
+  ];
+}
+
+/** Every next-step line the map can say (collection.ts nextStep), except ones with a changing star count. */
+export function nextStepLines(): string[] {
+  return [
+    `Fly wave 1: ${WAVES[0].name}`,
+    ...WAVES.slice(1).map((w) => `Fly wave ${w.n}: ${w.name}`),
+    'A new wave opens tomorrow. Fly again for more stars!',
+    ...WAVES.map((w) => `Gold on ${w.name} needs 85% of the Swarm popped.`),
+    ...WAVES.map((w) => `Gold on ${w.name} needs half your shield left.`),
+    'Every wave done with gold! You beat the Scrap King.',
+  ];
+}
