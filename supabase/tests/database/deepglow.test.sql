@@ -1,4 +1,4 @@
--- Deepglow (migration 20261217233047, id deepglow): progress, runs, the switches, the hub hooks and the trophies.
+-- Deepglow (migration 20261218013440, id deepglow): progress, runs, the switches, the hub hooks and the trophies.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh deepglow, then scripts/scratch-test.sh deepglow supabase/tests/database/deepglow.test.sql
 begin;

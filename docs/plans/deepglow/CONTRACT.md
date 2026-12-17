@@ -12,7 +12,7 @@ with a header line `// Ported from WYRDLOOM <path> (MIT, (c) 2026 WYRDLOOM contr
 Wyrdloom uses `seedrandom` and PixiJS: **don't add either** (no new dependencies). Use our own integer RNG and Canvas 2D.
 
 Id `deepglow`, name **Deepglow**, guide character **Pip** (a glow-worm), critters **Gloomlings**, CSS prefix `.dg-`, card
-group `'easy-maths'`. Migration `supabase/migrations/20261217233047_deepglow.sql`.
+group `'easy-maths'`. Migration `supabase/migrations/20261218013440_deepglow.sql`.
 
 ## Files and owners
 
@@ -174,7 +174,7 @@ lowest-value new items are salvaged straight away and counted), counts epics fou
 `DeepglowServices` = Falcon's `FalconServices` with the names changed. Settings from `settings_of`: `deepglow_enabled`,
 `deepglow_maths` (parseMathsSwitch), `deepglow_gentle`, `turnDay(row, 'deepglow')`.
 
-## Database (one migration, `20261217233047_deepglow.sql`, helper B)
+## Database (one migration, `20261218013440_deepglow.sql`, helper B)
 
 Copy `20261217151112_falcon.sql` (and the trophy part of `20261217185514_falcon_rewards.sql`) and change names:
 `deepglow_saves`, `deepglow_runs` (`floor text, gentle, loadout jsonb, questions jsonb, marks jsonb, open, inputs, outcome,

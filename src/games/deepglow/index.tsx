@@ -50,7 +50,7 @@ function DeepglowIcon({ size = 64 }: { size?: number }) {
  * the pupil's class.
  */
 export const deepglow: GameDefinition = {
-  order: 430,
+  order: 480,
   on: deepglowOn,
   id: 'deepglow',
   name: 'Deepglow',

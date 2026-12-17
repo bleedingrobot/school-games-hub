@@ -83,6 +83,8 @@ export const QUEST_KINDS: QuestKindInfo[] = [
   k('neonjump-total', 'Neon Week', 'neonjump', 'Neon Jump', 'easy', 'total', 10, 'Finish 10 levels (replays count)', 'level', 'levels', '🤖'),
   k('falcon-daily', 'Daily Patrol', 'falcon', 'Falcon Flight', 'easy', 'days', 2, 'Finish 2 flights (any result)', 'flight', 'flights', '🦅'),
   k('falcon-total', 'Falcon Week', 'falcon', 'Falcon Flight', 'easy', 'total', 8, 'Finish 8 flights (any result)', 'flight', 'flights', '🛩️'),
+  k('brawl-daily', 'Daily Sparring', 'brawl', 'Bolt Brawlers', 'easy', 'days', 2, 'Finish 2 fights (any result)', 'fight', 'fights', '🥊'),
+  k('brawl-total', 'Brawl Week', 'brawl', 'Bolt Brawlers', 'easy', 'total', 8, 'Finish 8 fights (any result)', 'fight', 'fights', '🤖'),
   k('iron-daily', 'Daily Lap', 'iron', 'Iron Thunder', 'easy', 'days', 2, 'Finish 2 races (any result)', 'race', 'races', '🏁'),
   k('iron-total', 'Thunder Week', 'iron', 'Iron Thunder', 'easy', 'total', 8, 'Finish 8 races (any result)', 'race', 'races', '🏎️'),
   k('starweb-daily', 'Daily Weave', 'starweb', 'Star Web', 'easy', 'days', 2, 'Finish 2 skies (any result)', 'sky', 'skies', '🕸️'),

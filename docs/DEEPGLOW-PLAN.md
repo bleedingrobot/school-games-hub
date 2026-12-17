@@ -7,7 +7,7 @@ the code as long as the copyright notice comes too: `shared/deepglow/WYRDLOOM-LI
 wyrdloom file it came from. Wyrdloom ships no third-party art (all its pictures are drawn in code), so nothing else needs
 credit. Name: James picked **Deepglow** (17 Dec, after "Glowdeep" on the card). Id `deepglow`, CSS prefix `.dg-`, card group
 `'easy-maths'`, Years 3 to 6, older-pupil route (copies Falcon Flight, which copies Neon Jump). Build contract:
-[plans/deepglow/CONTRACT.md](plans/deepglow/CONTRACT.md). Migration number: `20261217233047`.*
+[plans/deepglow/CONTRACT.md](plans/deepglow/CONTRACT.md). Migration number: `20261218013440`.*
 
 **Status:** being built (17 Dec 2026 NZ).
 

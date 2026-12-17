@@ -20,7 +20,7 @@
 --    text is not found exactly once, nothing changes): teacher_set_unlimited_today (one more game) and
 --    teacher_progress_other_games (one more block). century_turns_games() is remade with 'deepglow' added to the newest list
 --    (20261217151112_falcon.sql; shared/century/choices.test.ts checks it against UNLIMITED_GAMES). Site Pulse is in
---    20261217233048_deepglow_pulse.sql. settings_of returns whole app_settings rows, so the new columns come with it.
+--    20261218013441_deepglow_pulse.sql. settings_of returns whole app_settings rows, so the new columns come with it.
 --
 -- Pupils can't read or change any of it directly; the server function does everything. Maths records come from
 -- space_maths_context and answers are saved with record_fact_answers (recordMathsAnswers).
@@ -489,6 +489,7 @@ as $$
     'neonjump',
     'iron',
     'falcon',
+    'brawl',
     'deepglow'
   ]::text[]
 $$;

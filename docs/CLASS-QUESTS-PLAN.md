@@ -233,3 +233,12 @@ a normal day's play; weekly totals are about two to four days' worth, so a misse
 | Glyph Gates | **Temple Week** | total | Finish **4 temple goes** this week | same |
 | Order Up | **Daily Order** | days | Finish **1 set** of 8 bags, 5 of 7 days | `orderup_sets` closed with a finish time (8th bag) |
 | Order Up | **Order Week** | total | Finish **4 sets** this week | same |
+
+## Bolt Brawlers (18 Dec 2026 NZ)
+
+Migration 20261218001930_brawl.sql (with the game).
+
+| Game | Quest | Rule | Target | Counted from |
+|---|---|---|---|---|
+| Bolt Brawlers | **Daily Sparring** | days | Finish **2 fights** (any result), 5 of 7 days | `brawl_runs` closed with a finish time (10 fights a day) |
+| Bolt Brawlers | **Brawl Week** | total | Finish **8 fights** this week | same |
