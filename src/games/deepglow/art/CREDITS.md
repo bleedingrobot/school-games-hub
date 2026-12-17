@@ -10,3 +10,5 @@ The stairs (going down into a hole) and the Deep Delver trophy (bronze, silver, 
 The far-off cave backdrops behind each floor (back/play-mossglow, play-crystal, play-ember) were painted the same way on 18 Dec 2026.
 
 The cave map paintings for the map screen (back/cave-mossglow, cave-crystal, cave-ember) were painted the same way on 18 Dec 2026.
+
+The camp Smith (props/smith, a weta blacksmith) was painted the same way on 18 Dec 2026.

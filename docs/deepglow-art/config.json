@@ -316,7 +316,8 @@
       "kind": "cut",
       "folder": "props",
       "file": "smith",
-      "max": 320
+      "max": 320,
+      "style": "c"
     },
     {
       "name": "prop-stairs",
