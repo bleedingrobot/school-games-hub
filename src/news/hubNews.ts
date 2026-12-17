@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'hollow-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🌾',
+    title: 'New game: Harvest Hollow',
+    text: 'Grow a 3D farm! Right answers make it rain, and rain makes your crops grow fast.',
+    game: 'hollow',
+  },
+  {
     id: 'reel-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🎣',
