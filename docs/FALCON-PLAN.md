@@ -7,7 +7,7 @@ through to live with stand-in art; painting waits for the evening (gaming PC bus
 group `'easy-maths'`, Years 3 to 6, older-pupil route (copies Neon Jump and Toon Flap). Build contract:
 [plans/falcon/CONTRACT.md](plans/falcon/CONTRACT.md). Migration number: `20261217151112`.*
 
-**Status:** being built 17 Dec 2026 NZ.
+**Status:** built and LIVE 17 Dec 2026 NZ (PR #1347), switched on for pupils (code switch on, class switch on for every class). Drawn stand-in art until tonight's paintings ([FALCON-ART-PLAN.md](FALCON-ART-PLAN.md)).
 
 ## The short version
 
