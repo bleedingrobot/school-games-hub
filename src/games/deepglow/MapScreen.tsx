@@ -22,9 +22,10 @@ export const MEDAL_WORD = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' } a
  * The deeper row uses the same paintings, so the same spots.
  */
 export const CAVE_SPOTS: Record<1 | 2 | 3, readonly { x: number; y: number }[]> = {
-  1: [{ x: 15, y: 25 }, { x: 39, y: 61 }, { x: 61, y: 25 }, { x: 85, y: 61 }],
-  2: [{ x: 15, y: 25 }, { x: 39, y: 61 }, { x: 61, y: 25 }, { x: 85, y: 61 }],
-  3: [{ x: 15, y: 25 }, { x: 39, y: 61 }, { x: 61, y: 25 }, { x: 85, y: 61 }],
+  // Spread evenly across the board, following each cave's painted path (back/cave-<cave>.webp).
+  1: [{ x: 14, y: 36 }, { x: 37, y: 45 }, { x: 60, y: 52 }, { x: 83, y: 58 }],
+  2: [{ x: 14, y: 46 }, { x: 37, y: 55 }, { x: 60, y: 53 }, { x: 83, y: 60 }],
+  3: [{ x: 14, y: 52 }, { x: 37, y: 56 }, { x: 60, y: 56 }, { x: 83, y: 52 }],
 };
 
 /** A smooth wave from one stop to the next (level at each landing), in the board's 0-100 box. */

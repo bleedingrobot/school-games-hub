@@ -161,7 +161,7 @@
 
 /* The stops: a chunky stone medallion with the floor number, a name pill under it. */
 .dg-stops { list-style: none; margin: 0; padding: 0; }
-.dg-stop { --dg-med: clamp(50px, 14cqi, 86px); position: absolute; z-index: 2; width: 0; height: 0; }
+.dg-stop { --dg-med: clamp(46px, 11cqi, 80px); position: absolute; z-index: 2; width: 0; height: 0; }
 .dg-stop:has([data-next]) { z-index: 3; }
 .dg-stopbtn {
   position: absolute; left: 0; top: 0; transform: translate(-50%, calc(var(--dg-med) / -2 - 4px));
@@ -188,7 +188,7 @@
 .dg-stopbtn__badge { position: absolute; z-index: 2; right: -9px; bottom: -5px; width: 23px; height: 23px; display: grid; place-items: center; border-radius: 50%; background: #121a2c; border: 2px solid rgba(220, 230, 245, 0.7); font-size: 0.8rem; line-height: 1; }
 .dg-stopbtn[data-boss] .dg-stopbtn__badge { bottom: auto; top: -6px; }
 .dg-stopbtn[data-boss] .dg-medal { top: -6px; }
-.dg-stopbtn__label { display: flex; flex-direction: column; align-items: center; max-width: max(130px, 30cqi); padding: 2px 10px 3px; border-radius: 10px; background: rgba(6, 12, 28, 0.88); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); text-align: center; }
+.dg-stopbtn__label { display: flex; flex-direction: column; align-items: center; max-width: max(110px, 24cqi); padding: 2px 10px 3px; border-radius: 10px; background: rgba(6, 12, 28, 0.88); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); text-align: center; }
 .dg-stopbtn__name { font-weight: 800; font-size: clamp(0.76rem, 3.2cqi, 1rem); line-height: 1.15; }
 .dg-stopbtn__line { font-size: clamp(0.68rem, 2.8cqi, 0.86rem); font-weight: 700; color: var(--dg-soft); line-height: 1.2; }
 .dg-stopbtn__go { color: var(--dg-gold); font-weight: 900; }
@@ -202,7 +202,7 @@
 /* Open (not the next one): a bright gold rim. The next one: gold, pulsing, with a bouncing Play pip — the brightest thing here. */
 .dg-stopbtn[data-state='open'] .dg-stopbtn__dot { --dg-ring: #ffd23a; background: radial-gradient(circle at 50% 40%, #fff3b8, #ffb92e 50%, #b8620a); }
 .dg-stopbtn[data-state='open'] .dg-stopbtn__n { text-shadow: 0 2px 0 #7a3a00, 0 0 8px rgba(120, 50, 0, 0.6); }
-.dg-stopbtn[data-next] { --dg-med: clamp(58px, 16.5cqi, 100px); }
+.dg-stopbtn[data-next] { --dg-med: clamp(52px, 13cqi, 92px); }
 .dg-stopbtn[data-next] .dg-stopbtn__dot { --dg-ring: #fff6c8; animation: dg-nextpulse 1.3s ease-in-out infinite; }
 .dg-stopbtn[data-next] .dg-stopbtn__label { border-color: rgba(255, 210, 58, 0.8); }
 .dg-stopbtn__pip {
