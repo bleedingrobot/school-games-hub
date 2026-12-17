@@ -115,8 +115,12 @@ interface Fx {
 }
 const NO_FX: Fx = { arriving: new Set(), fresh: {}, pulsing: new Set(), drawing: new Set(), swim: false, nova: 0, serpent: NO_SERPENT_FX, mural: NO_MURAL_FX };
 
-export function Projector({ link, classId, className, sound, onShowdown }: {
+export function Projector({ link, classId, className, sound, onShowdown, classes, onClass }: {
   link: ClassLiveLink; classId: string; className?: string; sound: ClassLiveSound;
+  /** The teacher's classes, to pick which one a game is for (James, 18 Dec 2026 NZ); none or one = no choice shown. */
+  classes?: ClassChoice[];
+  /** Switch the page to another class (keeps the picked game). */
+  onClass?: (id: string) => void;
   /** Class Showdown is on the same picker (James, 24 Nov 2026: one Class Live page); null when it is switched off. */
   onShowdown?: ((s: ShowdownStart) => void) | null;
 }) {
@@ -452,7 +456,7 @@ export function Projector({ link, classId, className, sound, onShowdown }: {
         )}
       </div>
 
-      {!screen && (resuming ? <div className="cl-center"><p className="cl-center__word">Finding your room…</p></div> : <Setup busy={busy} problem={problem} onOpen={open} onShowdown={onShowdown ?? null} classId={classId} />)}
+      {!screen && (resuming ? <div className="cl-center"><p className="cl-center__word">Finding your room…</p></div> : <Setup busy={busy} problem={problem} onOpen={open} onShowdown={onShowdown ?? null} classId={classId} classes={classes ?? []} onClass={onClass} />)}
 
       {screen && game && state === 'lobby' && room && (
         showHow
@@ -722,7 +726,24 @@ const HOST_KEY = 'classlive.host';
 const readKept = (key: string): string | null => { try { return window.localStorage.getItem(key); } catch { return null; } };
 const keep = (key: string, v: string) => { try { window.localStorage.setItem(key, v); } catch { /* private window: not kept */ } };
 
-function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boolean; problem: string; onOpen: (activity: Activity, body: Record<string, unknown>) => void; onShowdown: ((s: ShowdownStart) => void) | null; classId: string }) {
+export interface ClassChoice { id: string; name: string; teaching: boolean }
+
+/** "Which class?" chips: the game opens for the class picked here (James, 18 Dec 2026 NZ: pick the class on this page). */
+function ClassChips({ classes, classId, onClass }: { classes: ClassChoice[]; classId: string; onClass?: (id: string) => void }) {
+  if (!onClass || classes.length < 2) return null;
+  return (
+    <div className="cl-where cl-class" role="group" aria-label="Which class?">
+      <span className="cl-opt__label">Which class?</span>
+      {classes.map((c) => (
+        <button key={c.id} type="button" className={`cl-choice ${c.id === classId ? 'cl-choice--on' : ''}`} aria-pressed={c.id === classId} onClick={() => c.id !== classId && onClass(c.id)}>
+          {c.name}{c.teaching ? '' : <span className="cl-class__not"> (not mine)</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Setup({ busy, problem, onOpen: open, onShowdown, classId, classes, onClass }: { busy: boolean; problem: string; onOpen: (activity: Activity, body: Record<string, unknown>) => void; onShowdown: ((s: ShowdownStart) => void) | null; classId: string; classes: ClassChoice[]; onClass?: (id: string) => void }) {
   const sharkRun = useEdgeChoice('shark');
   const cornersRun = useEdgeChoice('corners');
   const starsRun = useEdgeChoice('stars');
@@ -778,6 +799,7 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boo
         <>
           <h1 className="cl-setup__title">Class Live</h1>
           <p className="cl-setup__sub">Pick a game for the big screen</p>
+          <ClassChips classes={classes} classId={classId} onClass={onClass} />
           {running.length > 0 && <p className="cl-running" role="status">On now in another class: {running.map((g) => `${g.who} (${g.name})`).join(', ')}. Only one live game can run at a time.</p>}
           <GamePicker games={games} onPick={choose} lockOf={lockOf} />
         </>
@@ -799,6 +821,7 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId }: { busy: boo
         )}
         {where === 'lobby' && <p className="cl-where__note">Any pupil in the school can join, but only by going to the Lobby and typing the code on the big screen. No pop-up goes out and nobody is put in automatically, your own class too.</p>}
       </div>}
+      {(where === 'class' || chosen.arena) && <ClassChips classes={classes} classId={classId} onClass={onClass} />}
       {chosenLock && <p className="cl-locked" role="alert">🔒 {chosenLock}</p>}
       <div className="cl-cards cl-cards--one">
         {pick === 'stars' && (
