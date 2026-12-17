@@ -1,0 +1,308 @@
+{
+  "_from": "docs/game-guide/templates/art-config.json. docs/FALCON-ART-PLAN.md",
+  "game": "falcon",
+  "filename_prefix": "falcon/img",
+  "style": "s",
+  "styles": {
+    "s": "Bright storybook video game art for children, soft painterly shading, warm sunny light, clean shapes, rich saturated colours, friendly and inviting, top-down view from high above, digital painting, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, photo, realistic, frightening horror, guns pointed at people, people, existing game characters, copyrighted characters, military aircraft insignia",
+  "inbox": "~/dragon-art-inbox/falcon-art",
+  "picks": "docs/falcon-art/picks.json",
+  "art_dir": "src/games/falcon/art/paint",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "ground-sunny-bay",
+      "prompt": "Sunny Bay: turquoise sea with gentle waves, small green islands with golden sandy beaches and palm-like trees, a little harbour with wooden jetties, seen straight down from high above. A tall seamless vertical strip that tiles top to bottom (top edge matches bottom edge), map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "sunny-bay"
+    },
+    {
+      "name": "ground-bush-ranges",
+      "prompt": "Bush Ranges: deep green native bush and ferns covering rolling hills, a winding blue river with waterfalls and rocky gorges, misty clouds in patches, seen straight down from high above. A tall seamless vertical strip that tiles top to bottom (top edge matches bottom edge), map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "bush-ranges"
+    },
+    {
+      "name": "ground-fire-mountain",
+      "prompt": "Fire Mountain: grey ash plains, snowy mountain peaks and a glowing orange lava lake with dark volcanic rock, small steam vents, seen straight down from high above. A tall seamless vertical strip that tiles top to bottom (top edge matches bottom edge), map-like ground for a vertical scrolling plane game, no planes, no characters.",
+      "size": [
+        768,
+        1536
+      ],
+      "kind": "scene",
+      "folder": "ground",
+      "file": "fire-mountain"
+    },
+    {
+      "name": "back-map",
+      "prompt": "An old sea chart of three islands from Sunny Bay to Fire Mountain, parchment edges, a dotted flight path, little clouds. Wide game background, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "map"
+    },
+    {
+      "name": "back-hangar",
+      "prompt": "A cosy island aircraft hangar with tools, a workbench and an open door to the sunny sea, empty space in the middle for a plane. Wide game background, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "hangar"
+    },
+    {
+      "name": "back-results",
+      "prompt": "A bright sky above the clouds at sunset, soft golden light, empty space for text. Wide game background, no characters, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "folder": "back",
+      "file": "results"
+    },
+    {
+      "name": "hero-falcon",
+      "prompt": "a small friendly orange falcon-shaped propeller-free jet plane with a rounded nose, cream belly stripe, wings spread, seen straight down from above, nose pointing up. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "falcon",
+      "max": 512
+    },
+    {
+      "name": "hero-falcon-bank",
+      "prompt": "the same small orange falcon-shaped jet plane banking slightly, seen from above, nose pointing up. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "falcon-bank",
+      "max": 512
+    },
+    {
+      "name": "hero-wingmate",
+      "prompt": "a tiny round blue helper drone with little wings and a friendly light, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "hero",
+      "file": "wingmate",
+      "max": 512
+    },
+    {
+      "name": "enemies-drone",
+      "prompt": "a small round purple robot drone with a light-blue visor and stubby wings, cute not scary, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "drone",
+      "max": 512
+    },
+    {
+      "name": "enemies-zig",
+      "prompt": "a small purple robot drone with zig-zag fins and a light-blue visor, cute, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "zig",
+      "max": 512
+    },
+    {
+      "name": "enemies-diver",
+      "prompt": "a pointed purple robot drone shaped like a dart with a light-blue visor, cute, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "diver",
+      "max": 512
+    },
+    {
+      "name": "enemies-shooter",
+      "prompt": "a chunky purple robot drone with a small cannon and a light-blue visor, cute, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "shooter",
+      "max": 512
+    },
+    {
+      "name": "enemies-mine",
+      "prompt": "a spiky round purple floating mine robot with a light-blue eye, cute, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "mine",
+      "max": 512
+    },
+    {
+      "name": "enemies-carrier",
+      "prompt": "a big slow purple robot carrier ship with a hatch for small drones, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "carrier",
+      "max": 512
+    },
+    {
+      "name": "enemies-tank",
+      "prompt": "a small purple robot tank made of scrap with one cannon, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "tank",
+      "max": 512
+    },
+    {
+      "name": "enemies-boat",
+      "prompt": "a small purple robot junk boat with a cannon, seen from above on water-free transparent background. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "boat",
+      "max": 512
+    },
+    {
+      "name": "enemies-turret",
+      "prompt": "a round purple robot bunker turret with a cannon, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "turret",
+      "max": 512
+    },
+    {
+      "name": "enemies-crab",
+      "prompt": "Crab-Tank boss: a huge purple robot crab made of scrap metal with two claw cannons and a glowing core, cute-scary for children, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "crab",
+      "max": 900
+    },
+    {
+      "name": "enemies-moa",
+      "prompt": "Junk Moa boss: a giant walking robot bird made of scrap metal, long legs and wings with cannons, glowing core, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "moa",
+      "max": 900
+    },
+    {
+      "name": "enemies-king",
+      "prompt": "Scrap King boss: a big flying purple robot fortress with a crown-shaped top, many small cannons and a glowing core, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "enemies",
+      "file": "king",
+      "max": 900
+    },
+    {
+      "name": "items-crate",
+      "prompt": "a yellow wooden supply crate with a white cross and a little parachute, seen from above. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "crate",
+      "max": 512
+    },
+    {
+      "name": "items-star",
+      "prompt": "a shiny golden star pickup with a soft glow. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "items",
+      "file": "star",
+      "max": 512
+    },
+    {
+      "name": "guide-kea",
+      "prompt": "Kea, a cheeky green kea parrot mechanic wearing orange overalls and goggles holding a spanner, friendly, front view, head and shoulders. Single game sprite on a plain pure white background, clean empty white all around, centred, no shadow on the ground, no text.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "folder": "guide",
+      "file": "kea",
+      "max": 512
+    },
+    {
+      "name": "home-falcon",
+      "prompt": "A small orange falcon-shaped plane swooping low over a turquoise bay with green islands and golden beaches, little purple round robot drones scattered ahead, warm afternoon light, storybook landscape, no text.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "file": "falcon"
+    }
+  ]
+}
