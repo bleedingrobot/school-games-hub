@@ -56,6 +56,10 @@ export type SpriteName =
 const cache = new Map<string, HTMLImageElement | null>();
 
 /** A loaded picture ready to draw, or null (not loaded yet, missing, or no DOM). Starts the download the first time. */
+/** A sector's painted ground strip as a loaded picture (1 to 10), or null. */
+export const groundPicture = (sector: number): HTMLImageElement | null =>
+  picture(`ground/${GROUND_NAMES[Math.max(0, Math.min(GROUND_NAMES.length - 1, sector - 1))]}`);
+
 export function picture(path: string): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;
   let img = cache.get(path);

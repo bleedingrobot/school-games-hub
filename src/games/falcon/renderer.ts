@@ -11,7 +11,7 @@
 import { BOSSES, BURROW, CRANE, ENEMIES, FIELD_H, FIELD_W, FIXER, HAZARDS, type EnemyKind } from '../../../shared/falcon/config';
 import { beamX, bossBox, bossParts, craneBall, laserBeam, planeSafe, surfaceMode, wingPositions, type FlightState } from '../../../shared/falcon/engine';
 import type { Course, Sector } from '../../../shared/falcon/waves';
-import { groundUrl, picture } from './art';
+import { groundPicture, groundUrl, picture } from './art';
 import type { Fx, ToScreen } from './effects';
 import { star } from './effects';
 import {
@@ -341,7 +341,7 @@ export class Scene {
    * The river or coast never repeats side by side (James, 17 Dec 2026: River Valley looked tiled). False: nothing painted.
    */
   private drawSideStrips(ctx: CanvasRenderingContext2D, scroll: number, v: ToScreen, h: number): boolean {
-    const img = this.sector <= 3 ? picture(`ground/${['sunny-bay', 'bush-ranges', 'fire-mountain'][this.sector - 1]}` as never) : null;
+    const img = groundPicture(this.sector);
     if (!img || !groundUrl(this.sector)) return false;
     const Z = 2.4;
     const T = this.T;
@@ -371,7 +371,7 @@ export class Scene {
   }
 
   private drawGroundLayer(ctx: CanvasRenderingContext2D, scroll: number, v: ToScreen, w: number, h: number): void {
-    const img = this.sector <= 3 ? picture(`ground/${['sunny-bay', 'bush-ranges', 'fire-mountain'][this.sector - 1]}` as never) : null;
+    const img = groundPicture(this.sector);
     if (img && groundUrl(this.sector)) {
       // A painted strip, 9 units wide and tall enough to repeat.
       const tileH = (img.naturalHeight / img.naturalWidth) * FIELD_W;
