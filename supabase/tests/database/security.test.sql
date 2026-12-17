@@ -100,7 +100,7 @@ $$, array[
   'teacher_set_starweb', 'teacher_starweb_class',
   'teacher_set_bonkers',
   'teacher_set_potion', 'teacher_potion_class', 'potion_board', 'potion_stones_board',
-  'teacher_set_neonjump', 'neonjump_board', 'teacher_neonjump_student', 'teacher_set_falcon', 'teacher_falcon_student', 'teacher_set_brawl', 'teacher_brawl_student', 'teacher_set_deepglow', 'teacher_deepglow_student', 'teacher_set_cinderwatch', 'iron_board',
+  'teacher_set_neonjump', 'neonjump_board', 'teacher_neonjump_student', 'teacher_set_falcon', 'teacher_falcon_student', 'teacher_set_brawl', 'teacher_brawl_student', 'teacher_set_deepglow', 'teacher_deepglow_student', 'teacher_set_cinderwatch', 'teacher_set_cozy', 'teacher_cozy_student', 'iron_board',
   'teacher_set_iron', 'my_iron',
   'teacher_set_century', 'teacher_century_week', 'my_century', 'my_century_days',
   'teacher_monster_aliens', 'monster_alien_board', 'teacher_set_monsters_alien',
