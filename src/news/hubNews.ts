@@ -32,6 +32,14 @@ export const HUB_NEWS: NewsItem[] = [
     game: 'brawl',
   },
   {
+    id: 'cozy-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏝️',
+    title: 'New game: Cozy Island',
+    text: 'Fish, grow a garden, cook and spot birds on your own island, all with maths!',
+    game: 'cozy',
+  },
+  {
     id: 'cinderwatch-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🔥',
