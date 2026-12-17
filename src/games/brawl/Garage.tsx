@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { ARMOUR_HP, CHARGER_GAIN, CORE_DAMAGE } from '../../../shared/brawl/config';
-import { levelOf, loadoutFrom, nextLevel, PARTS, PAINTS, ORANGE, TOPS, partById, priceOf, sellValue, specialsOwned, type Part } from '../../../shared/brawl/garage';
+import { levelOf, loadoutFrom, nextLevel, PARTS, PAINTS, ORANGE, RIVAL_PAINTS, TOPS, partById, priceOf, sellValue, specialsOwned, type Part } from '../../../shared/brawl/garage';
 import type { Progress } from '../../../shared/brawl/collection';
 import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
@@ -20,7 +20,7 @@ import { sfx } from './sfx';
 import { pupilLook } from './sprites';
 import { useSound } from '../../sound';
 import { SueFace } from './Sue';
-import { SUE } from './words';
+import { CHAMPION_WORDS, SUE } from './words';
 
 type Pub = Omit<Progress, 'ask'>;
 
@@ -163,6 +163,7 @@ export function Garage({ progress, backend, firstTime, shopTip, unlimited, onPro
   };
 
   const paintsAll = [{ ...ORANGE }, ...PAINTS];
+  const paintNames = [...paintsAll, ...RIVAL_PAINTS];
   return (
     <section className="bb-garage" aria-labelledby="bb-gar-h" style={back ? { ['--bb-back' as string]: `url(${back})` } : undefined}>
       <header className="bb-top">
@@ -188,7 +189,7 @@ export function Garage({ progress, backend, firstTime, shopTip, unlimited, onPro
         <div className="bb-gar__stage">
           <RobotCanvas
             look={pupilLook(load.paint, load.top)} width={230} height={260} glow="rgba(255,140,60,0.4)" className="bb-preview"
-            label={`Your robot: armour level ${load.armour}, power core level ${load.core}, Super charger level ${load.charger}, ${specialsOwned(gear)} specials, ${paintsAll.find((p) => p.id === load.paint)?.name ?? 'Orange'} paint${load.top ? `, ${TOPS.find((t) => t.id === load.top)?.name} on top` : ''}`}
+            label={`Your robot: armour level ${load.armour}, power core level ${load.core}, Super charger level ${load.charger}, ${specialsOwned(gear)} specials, ${paintNames.find((p) => p.id === load.paint)?.name ?? 'Orange'} paint${load.top ? `, ${TOPS.find((t) => t.id === load.top)?.name} on top` : ''}`}
           />
           <ul className="bb-loadout" aria-label="Your robot">
             <li>Power: {ARMOUR_HP[gear.armour - 1]}</li>
@@ -256,6 +257,26 @@ export function Garage({ progress, backend, firstTime, shopTip, unlimited, onPro
               })}
             </div>
           </section>
+
+          {(progress.paintsRival ?? []).length > 0 && (
+            <section className="bb-looks bb-looks--rival" aria-labelledby="bb-rpaints-h">
+              <h3 id="bb-rpaints-h" className="bb-h3">Rival paints 👑</h3>
+              <p className="bb-dim">{CHAMPION_WORDS.paints} {(progress.paintsRival ?? []).length} of {RIVAL_PAINTS.length} unlocked.</p>
+              <div className="bb-looks__row">
+                {RIVAL_PAINTS.filter((p) => gear.paints.includes(p.id)).map((p) => (
+                  <span key={p.id} className="bb-look">
+                    <button
+                      type="button" className="bb-swatch" aria-pressed={gear.paint === p.id} disabled={busy !== null}
+                      onClick={() => void fit({ paint: p.id }, `${p.name} paint is on.`)} aria-label={`${p.name} paint${gear.paint === p.id ? ', on' : ''}`}
+                    >
+                      <span className="bb-swatch__chip" style={{ background: p.colour }} aria-hidden="true" />
+                      <span className="bb-swatch__name">{p.name}</span>
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="bb-looks" aria-labelledby="bb-tops-h">
             <h3 id="bb-tops-h" className="bb-h3">Head tops</h3>

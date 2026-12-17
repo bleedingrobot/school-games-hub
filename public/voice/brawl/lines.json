@@ -264,6 +264,42 @@
   "text": "Spend your bolts in the Garage."
  },
  {
+  "slug": "champion",
+  "text": "Champion"
+ },
+ {
+  "slug": "ladder",
+  "text": "Ladder"
+ },
+ {
+  "slug": "champion-mode-every-rival-is-back-with-a-gold-trim-they-hit-harder-think-faster-and-all-use-a-super",
+  "text": "Champion mode: every rival is back with a gold trim. They hit harder, think faster and all use a Super."
+ },
+ {
+  "slug": "one-new-champion-rematch-opens-each-day-champion-wins-pay-one-and-a-half-times-the-bolts",
+  "text": "One new Champion rematch opens each day. Champion wins pay one and a half times the bolts."
+ },
+ {
+  "slug": "champion-win",
+  "text": "Champion win!"
+ },
+ {
+  "slug": "you-unlocked-a-rival-paint-for-your-robot",
+  "text": "You unlocked a rival paint for your robot!"
+ },
+ {
+  "slug": "a-new-champion-rematch-is-open",
+  "text": "A new Champion rematch is open!"
+ },
+ {
+  "slug": "well-done-the-next-champion-rematch-opens-tomorrow",
+  "text": "Well done! The next Champion rematch opens tomorrow."
+ },
+ {
+  "slug": "beat-a-rival-s-champion-rematch-to-unlock-its-colour-free-to-fit",
+  "text": "Beat a rival’s Champion rematch to unlock its colour. Free to fit."
+ },
+ {
   "slug": "use-the-arrow-keys-or-a-and-d-to-walk-w-or-the-up-arrow-to-jump-and-s-or-the-down-arrow-to-crouch-on-a-touch-screen-use-the-d-pad-on-the-left",
   "text": "Use the arrow keys or A and D to walk, W or the up arrow to jump and S or the down arrow to crouch. On a touch screen, use the D-pad on the left."
  },
@@ -302,6 +338,10 @@
  {
   "slug": "the-rival-thinks-slower-blocks-less-and-deals-60-percent-damage-winning-still-opens-the-next-rival-gold-needs-normal-mode",
   "text": "The rival thinks slower, blocks less and deals 60 percent damage. Winning still opens the next rival. Gold needs normal mode."
+ },
+ {
+  "slug": "beat-mega-bolt-to-open-champion-mode-every-rival-comes-back-tougher-with-a-gold-trim-one-opens-each-day-champion-wins-pay-more-bolts-and-unlock-rival-paints",
+  "text": "Beat Mega Bolt to open Champion mode. Every rival comes back tougher, with a gold trim. One opens each day. Champion wins pay more bolts and unlock rival paints."
  },
  {
   "slug": "12-rivals-in-3-leagues-with-a-champion-at-the-end-of-each-one-new-rival-opens-each-day-rematches-are-always-free-and-give-bolts-up-to-500-a-day-you-get-10-fights-a-day",
@@ -494,5 +534,109 @@
  {
   "slug": "gold-on-every-rival-you-are-the-tower-legend",
   "text": "Gold on every rival! You are the Tower Legend."
+ },
+ {
+  "slug": "champion-rematch-1-rusty",
+  "text": "Champion rematch 1: Rusty"
+ },
+ {
+  "slug": "champion-rematch-2-clank",
+  "text": "Champion rematch 2: Clank"
+ },
+ {
+  "slug": "champion-rematch-3-sprocket",
+  "text": "Champion rematch 3: Sprocket"
+ },
+ {
+  "slug": "champion-rematch-4-boiler-bob",
+  "text": "Champion rematch 4: Boiler Bob"
+ },
+ {
+  "slug": "champion-rematch-5-zappa",
+  "text": "Champion rematch 5: Zappa"
+ },
+ {
+  "slug": "champion-rematch-6-widget",
+  "text": "Champion rematch 6: Widget"
+ },
+ {
+  "slug": "champion-rematch-7-mag-lev",
+  "text": "Champion rematch 7: Mag-Lev"
+ },
+ {
+  "slug": "champion-rematch-8-volt-queen",
+  "text": "Champion rematch 8: Volt Queen"
+ },
+ {
+  "slug": "champion-rematch-9-hydra-bot",
+  "text": "Champion rematch 9: Hydra-Bot"
+ },
+ {
+  "slug": "champion-rematch-10-turbo-toaster",
+  "text": "Champion rematch 10: Turbo Toaster"
+ },
+ {
+  "slug": "champion-rematch-11-chrome-dome",
+  "text": "Champion rematch 11: Chrome Dome"
+ },
+ {
+  "slug": "champion-rematch-12-mega-bolt",
+  "text": "Champion rematch 12: Mega Bolt"
+ },
+ {
+  "slug": "a-new-champion-rematch-opens-tomorrow-fight-again-for-more-bolts",
+  "text": "A new Champion rematch opens tomorrow. Fight again for more bolts!"
+ },
+ {
+  "slug": "champion-gold-on-rusty-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Rusty needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-clank-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Clank needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-sprocket-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Sprocket needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-boiler-bob-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Boiler Bob needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-zappa-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Zappa needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-widget-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Widget needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-mag-lev-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Mag-Lev needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-volt-queen-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Volt Queen needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-hydra-bot-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Hydra-Bot needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-turbo-toaster-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Turbo Toaster needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-chrome-dome-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Chrome Dome needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-mega-bolt-needs-a-2-0-win-with-half-your-power-left",
+  "text": "Champion gold on Mega Bolt needs a 2-0 win with half your power left."
+ },
+ {
+  "slug": "champion-gold-on-every-rival-you-wear-the-champion-crown",
+  "text": "Champion gold on every rival! You wear the Champion Crown."
  }
 ]

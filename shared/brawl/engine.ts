@@ -20,7 +20,7 @@
  * `replayFight` resolves each ask from `superRight[index]` (missing: right).
  *
  * Exports (keep stable):
- *   newFight(rivalNo, loadout, opts) -> FightState         opts { gentle, maths, firstFight, seed (integer, or the server's seed text) }
+ *   newFight(rivalNo, loadout, opts) -> FightState         opts { gentle, champion, maths, firstFight, seed (integer, or the server's seed text) }
  *   stepFight(s, mask) -> FightEvent[]                     one step (1/60 s); mask bits are BTN in config.ts (pupil only)
  *   resolveSuper(s, right) -> FightEvent[]
  *   replayFight(rivalNo, loadout, masks, superRight, opts) -> { valid, state, steps }   valid: the inputs end exactly when the match does
@@ -36,7 +36,7 @@
 import {
   BOLTS, BTN, BUFFER_STEPS, CHARGER_GAIN, CORE_DAMAGE, ARMOUR_HP, FIRST_FIGHT_FLOOR, FLOOR_Y, GENTLE_DAMAGE, GOLD_HP_PCT, HITSTOP, INTRO_FIGHT,
   JUMP_DELAY, KO_HOLD, MASK_LIMIT, MAX_FIGHT_STEPS, MAX_INPUT_TEXT, MAX_ROUNDS, METER_MAX, PHYS, ROUND_END, ROUND_SECONDS, START_X,
-  STEPS_PER_SECOND, SUPER_DAMAGE, SUPER_MISS_METER, SUPER_SLOTS, TIER_BOLTS, WALL_L, WALL_R, WINS_NEEDED,
+  CHAMPION_BOLTS, STEPS_PER_SECOND, SUPER_DAMAGE, SUPER_MISS_METER, SUPER_SLOTS, TIER_BOLTS, WALL_L, WALL_R, WINS_NEEDED,
 } from './config';
 import { cpuMask } from './cpu';
 import type { Loadout } from './garage';
@@ -44,7 +44,7 @@ import {
   ANIM, FRAME_MAPS, HURT, MOVES, PUSHBOX, SCALING, SPARK_BALL, SPARK_BALL_FLIGHT, STATES, scaleAt, type AnimName, type Box,
   type FighterStateName, type Move, type MoveKey,
 } from './moves';
-import { rivalByN, RIVALS } from './rivals';
+import { fightRival, rivalByN, RIVALS } from './rivals';
 
 export type Phase = 'intro' | 'fight' | 'ko' | 'roundEnd' | 'matchEnd';
 export type Outcome = 'fighting' | 'won' | 'lost';
@@ -122,6 +122,8 @@ export interface Projectile {
 
 export interface FightState {
   rivalNo: number;
+  /** A Champion rematch (rivals.ts championOf): the rival's champion stats, 1.5× bolts. */
+  champion: boolean;
   gentle: boolean;
   maths: boolean;
   firstFight: boolean;
@@ -177,6 +179,8 @@ export interface FightEvent {
 
 export interface FightOptions {
   gentle?: boolean;
+  /** A Champion rematch. */
+  champion?: boolean;
   maths?: boolean;
   firstFight?: boolean;
   /** An integer, or the server's seed text (hashed with fightSeed). */
@@ -258,7 +262,8 @@ function resetFighter(f: Fighter): void {
 }
 
 export function newFight(rivalNo: number, loadout: Loadout, opts: FightOptions = {}): FightState {
-  const rival = rivalByN(rivalNo) ?? RIVALS[0];
+  const champion = opts.champion === true;
+  const rival = fightRival(rivalNo, champion) ?? fightRival(1, champion) ?? RIVALS[0];
   const gentle = opts.gentle === true;
   const seed = typeof opts.seed === 'string' ? fightSeed(opts.seed) : (Math.floor(opts.seed ?? 1) >>> 0) || 1;
   const pupil = makeFighter(0, level(ARMOUR_HP, loadout.armour), level(CORE_DAMAGE, loadout.core), 1, level(CHARGER_GAIN, loadout.charger), {
@@ -266,7 +271,7 @@ export function newFight(rivalNo: number, loadout: Loadout, opts: FightOptions =
   });
   const foe = makeFighter(1, rival.hp, rival.damage * (gentle ? GENTLE_DAMAGE : 1), rival.speed, 1, rival.specials);
   return {
-    rivalNo: rival.n, gentle, maths: opts.maths !== false, firstFight: opts.firstFight === true, seed, rng: seed,
+    rivalNo: rival.n, champion, gentle, maths: opts.maths !== false, firstFight: opts.firstFight === true, seed, rng: seed,
     step: 0, phase: 'intro', phaseT: 0, round: 1, timer: ROUND_SECONDS, timerSub: 0, hitstop: 0, roundWinner: null, roundBy: null,
     fighters: [pupil, foe], projectiles: [], pendingSuper: null, superAsks: 0, supers: [], superWanted: false, outcome: 'fighting', finished: false,
     roundsWon: 0, roundsLost: 0, hitsLanded: 0, bestCombo: 0, supersLanded: 0, flawlessRounds: 0, hpLeftPct: 100, boltsGot: 0,
@@ -570,7 +575,7 @@ function updateFighter(s: FightState, f: Fighter, mask: number, opp: Fighter, ou
       setState(f, 'idle');
       return done();
     }
-    const rival = rivalByN(s.rivalNo);
+    const rival = fightRival(s.rivalNo, s.champion);
     if (rival?.usesSuper && f.supers < rival.superPerFight) {
       f.supers++;
       f.meter = 0;
@@ -783,7 +788,7 @@ function updateFlow(s: FightState, out: FightEvent[]): void {
 export function boltsFor(s: FightState): number {
   const won = s.outcome === 'won';
   const base = s.hitsLanded * BOLTS.hit + s.roundsWon * BOLTS.round + s.supersLanded * BOLTS.super + (won ? BOLTS.win : 0);
-  return Math.round(base * TIER_BOLTS[tierOf(s.rivalNo) - 1]);
+  return Math.round(base * TIER_BOLTS[tierOf(s.rivalNo) - 1] * (s.champion ? CHAMPION_BOLTS : 1));
 }
 
 function applySuper(s: FightState, right: boolean, out: FightEvent[]): void {

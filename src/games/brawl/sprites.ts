@@ -9,9 +9,9 @@
  * 150 units tall (the engine's hurtboxes).
  */
 import type { AnimName, MoveKey } from '../../../shared/brawl/moves';
-import { ORANGE, PAINTS } from '../../../shared/brawl/garage';
+import { paintColour } from '../../../shared/brawl/garage';
 import type { RivalLook } from '../../../shared/brawl/rivals';
-import { rivalByN } from '../../../shared/brawl/rivals';
+import { fightRival, rivalByN } from '../../../shared/brawl/rivals';
 
 export interface RobotLook extends RivalLook {
   /** The pupil's head top id (antenna, mohawk, cap, crown, horns, propeller) or null. */
@@ -522,12 +522,12 @@ export function drawSpark(ctx: CanvasRenderingContext2D, x: number, y: number, v
 
 /** The pupil's robot in its paint colour and head top. */
 export function pupilLook(paint: string, topId: string | null): RobotLook {
-  const colour = (paint === ORANGE.id ? ORANGE : PAINTS.find((p) => p.id === paint) ?? ORANGE).colour;
+  const colour = paintColour(paint);
   return { colour, trim: shade(colour, -0.45), shape: 'box', size: 1, top: topId, eyes: '#7be0ff' };
 }
 
-/** A rival's robot (rival 1 to 12). */
-export function rivalLook(n: number): RobotLook {
-  const r = rivalByN(n);
-  return { ...(r?.look ?? { colour: '#7a8b99', trim: '#3d4852', shape: 'box', size: 1 }), eyes: '#ff7ad0' };
+/** A rival's robot (rival 1 to 12); a Champion rematch has its gold trim. */
+export function rivalLook(n: number, champion = false): RobotLook {
+  const r = fightRival(n, champion) ?? rivalByN(n);
+  return { ...(r?.look ?? { colour: '#7a8b99', trim: '#3d4852', shape: 'box', size: 1 }), eyes: champion ? '#ffd54a' : '#ff7ad0' };
 }

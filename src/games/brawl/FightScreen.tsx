@@ -100,7 +100,7 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
   speed?: number;
 }) {
   const rival = rivalByN(Number(start.rival)) ?? rivalByN(1)!;
-  const looks = useMemo(() => [pupilLook(start.loadout.paint, start.loadout.top), rivalLook(rival.n)] as const, [start.loadout.paint, start.loadout.top, rival.n]);
+  const looks = useMemo(() => [pupilLook(start.loadout.paint, start.loadout.top), rivalLook(rival.n, start.champion === true)] as const, [start.loadout.paint, start.loadout.top, rival.n, start.champion]);
   const { soundOn } = useSound();
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
@@ -109,7 +109,7 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
   const G = useRef<Game | null>(null);
   if (G.current === null) {
     G.current = {
-      state: newFight(rival.n, start.loadout, { gentle: start.gentle, maths: start.maths, firstFight: start.firstFight, seed: start.seed }),
+      state: newFight(rival.n, start.loadout, { gentle: start.gentle, champion: start.champion === true, maths: start.maths, firstFight: start.firstFight, seed: start.seed }),
       hands: new Hands(), masks: [], paused: 'versus', time: 0, prevMask: 0, shake: 0, flash: 0, zoomKick: 0, reply: undefined, replied: false,
       finishing: false, endWait: 0, bannerRound: 0, guideStep: guide ? 'hello' : 'done', seenBlockHint: false, lastSound: {}, superRight: [],
     };
@@ -563,7 +563,7 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
             <span className="bb-clock__round">Round {hud.round}</span>
           </div>
           <div className="bb-side bb-side--foe" aria-label={`${rival.name}, power ${hud.hp[1]} of ${hud.max[1]}`}>
-            <span className="bb-name">{rival.name}</span>
+            <span className="bb-name">{start.champion ? `👑 ${rival.name}` : rival.name}</span>
             <span className="bb-power bb-power--foe" role="meter" aria-label={`${rival.name}’s power`} aria-valuemin={0} aria-valuemax={hud.max[1]} aria-valuenow={hud.hp[1]}>
               <span className="bb-power__fill" style={{ width: `${pct(hud.hp[1], hud.max[1])}%` }} />
             </span>
@@ -603,7 +603,7 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
             </div>
             <div className="bb-versus__side bb-versus__side--foe">
               <RobotCanvas look={looks[1]} width={170} height={220} face={-1} label={rival.name} glow="rgba(255,63,164,0.45)" />
-              <span className="bb-versus__name">{rival.name}</span>
+              <span className="bb-versus__name">{start.champion ? `👑 Champion ${rival.name}` : rival.name}</span>
             </div>
           </div>
         )}

@@ -88,6 +88,8 @@ export const FIRST_FIGHT_FLOOR = 20;
 /** Bolts: per hit landed, a win, a round won, a Super landed; × the rival's league (TIER_BOLTS[league - 1]). */
 export const BOLTS = { hit: 2, win: 60, round: 20, super: 10 } as const;
 export const TIER_BOLTS: readonly number[] = [1, 1.5, 2];
+/** Champion rematches pay this many times the bolts (docs/plans/brawl-champion/PLAN.md). */
+export const CHAMPION_BOLTS = 1.5;
 /** Bolts from rematches (anything but a first win) bank at most this many a day. */
 export const BOLTS_A_DAY = 500;
 

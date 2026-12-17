@@ -94,14 +94,14 @@ export function BrawlGame({ backend, extra, onServer = false, autopilot, speed =
     }
   };
 
-  const begin = async (n: number, replayGuide = false) => {
+  const begin = async (n: number, replayGuide = false, champion = false) => {
     setBusy(true);
     setError(null);
     try {
       const def = RIVALS.find((r) => r.n === n) ?? RIVALS[0];
-      const r = await backend.start(def.id, gentle || loaded?.gentle === true);
+      const r = await backend.start(def.id, gentle || loaded?.gentle === true, champion);
       const p = loaded?.progress as Progress | undefined;
-      setGuide(n === 1 && (replayGuide || (!!p && !p.guideDone && p.fights === 0 && rivalRecord(p, def.id).wins === 0)));
+      setGuide(n === 1 && !champion && (replayGuide || (!!p && !p.guideDone && p.fights === 0 && rivalRecord(p, def.id).wins === 0)));
       setRun(r);
       setReply(null);
       setLoaded((l) => (l && l.goesLeft !== null ? { ...l, goesLeft: Math.max(0, l.goesLeft - 1) } : l));
@@ -158,7 +158,7 @@ export function BrawlGame({ backend, extra, onServer = false, autopilot, speed =
         {screen === 'ladder' && (
           <>
             <Ladder
-              loaded={loaded} gentle={gentle} onGentle={chooseGentle} onPlay={(n) => void begin(n)} busy={busy} error={error}
+              loaded={loaded} gentle={gentle} onGentle={chooseGentle} onPlay={(n, champion) => void begin(n, false, champion === true)} busy={busy} error={error}
               onGarage={() => setScreen('garage')} onHowTo={() => setScreen('howto')} voice={voice} talk={talk}
             />
             {extra?.({ reload })}
@@ -200,7 +200,8 @@ export function BrawlGame({ backend, extra, onServer = false, autopilot, speed =
         {screen === 'results' && reply && run && (
           <ResultsScreen
             reply={reply.reply} rival={rival} gentle={run.gentle} maths={run.maths} today={loaded.today} unlimited={loaded.unlimited} double={double} talk={talk}
-            onNext={(n) => void begin(n)} onAgain={() => void begin(rival)} onGarage={() => setScreen('garage')} onLadder={toLadder}
+            champion={run.champion === true}
+            onNext={(n) => void begin(n, false, run.champion === true)} onAgain={() => void begin(rival, false, run.champion === true)} onGarage={() => setScreen('garage')} onLadder={toLadder}
           />
         )}
         <TrophyWonLine games={['brawl']} watch={reply?.reply ?? null} off={!onServer} />

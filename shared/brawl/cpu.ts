@@ -13,13 +13,13 @@
 import { BTN, GENTLE_CPU, METER_MAX } from './config';
 import { rand, type FightState } from './engine';
 import { MOVES } from './moves';
-import { rivalByN, RIVALS, type CpuStyle } from './rivals';
+import { fightRival, RIVALS, type CpuStyle } from './rivals';
 
 const PRESSES = BTN.PUNCH | BTN.KICK | BTN.SPECIAL | BTN.SUPER | BTN.UP;
 
 /** The rival's style for this fight (Gentle: slower and softer). */
 export function styleFor(s: FightState): CpuStyle {
-  const st = (rivalByN(s.rivalNo) ?? RIVALS[0]).cpu;
+  const st = (fightRival(s.rivalNo, s.champion) ?? RIVALS[0]).cpu;
   if (!s.gentle) return st;
   return {
     ...st, react: st.react + GENTLE_CPU.react, block: st.block * GENTLE_CPU.block, punish: st.punish * GENTLE_CPU.punish, antiAir: st.antiAir * GENTLE_CPU.antiAir,
@@ -42,7 +42,7 @@ export function cpuMask(s: FightState): number {
 }
 
 function decide(s: FightState, st: CpuStyle): number {
-  const rival = rivalByN(s.rivalNo) ?? RIVALS[0];
+  const rival = fightRival(s.rivalNo, s.champion) ?? RIVALS[0];
   const [foe, me] = s.fighters;
   const dx = foe.x - me.x;
   const adx = Math.abs(dx);

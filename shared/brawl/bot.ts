@@ -20,6 +20,7 @@ import { MOVES } from './moves';
 export interface BotOptions {
   superRight?: boolean;
   gentle?: boolean;
+  champion?: boolean;
   maths?: boolean;
   firstFight?: boolean;
   seed?: number | string;
@@ -83,7 +84,7 @@ export function botMask(s: FightState, prev: number, react = 0): number {
 
 /** Plays a whole match live (pausing for each Super and answering it), as the browser would. */
 export function botFight(rivalNo: number, loadout: Loadout, opts: BotOptions = {}): BotResult {
-  const s = newFight(rivalNo, loadout, { gentle: opts.gentle, maths: opts.maths, firstFight: opts.firstFight, seed: opts.seed ?? 12345 });
+  const s = newFight(rivalNo, loadout, { gentle: opts.gentle, champion: opts.champion, maths: opts.maths, firstFight: opts.firstFight, seed: opts.seed ?? 12345 });
   const masks: number[] = [];
   const superRight: boolean[] = [];
   const right = opts.superRight !== false;

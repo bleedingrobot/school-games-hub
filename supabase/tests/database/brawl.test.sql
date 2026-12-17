@@ -1,9 +1,10 @@
--- Bolt Brawlers (migration 20261218001930, id brawl): progress, fights, the switches, the hub hooks and the trophies.
+-- Bolt Brawlers (migrations 20261218001930 and 20261218062108 Champion mode, id brawl): progress, fights, the switches, the hub
+-- hooks and the trophies.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh brawl, then scripts/scratch-test.sh brawl supabase/tests/database/brawl.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -79,7 +80,8 @@ select ok(exists (select 1 from public.hub_games where id = 'brawl' and switch_c
   and rules_fn is not null and players_fn is not null and season_fn is null and last_played_fn is not null and keep_achievements),
   'Bolt Brawlers is registered with its hooks and keeps its achievements through New Season');
 select is(public.brawl_counts(pg_temp.id('0a')),
-  '{"brawl_wins": 2, "brawl_bolts_total": 2100, "brawl_champions": 1, "brawl_supers": 6, "brawl_flawless": 1, "brawl_specials": 2, "brawl_golds": 1, "brawl_best_combo": 5}'::jsonb,
+  '{"brawl_wins": 2, "brawl_bolts_total": 2100, "brawl_champions": 1, "brawl_supers": 6, "brawl_flawless": 1, "brawl_specials": 2, "brawl_golds": 1, "brawl_best_combo": 5,
+    "brawl_champ_wins": 0, "brawl_champ_yard": 0, "brawl_champ_city": 0, "brawl_champ_tower": 0, "brawl_rival_paints": 0}'::jsonb,
   'fights won, bolts, a champion, Supers, flawless rounds, two specials (Spark Ball and the uppercut), a gold and the best combo');
 select public.game_progress_changed(pg_temp.id('0a'), 'brawl');
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'brawl-first-bout')
@@ -99,6 +101,25 @@ select ok(public.brawl_save_progress(pg_temp.id('0a'), 3, (select jsonb_build_ob
 select pg_temp.reset();
 select is((select array_agg(trophy order by trophy) from public.trophies where player = pg_temp.id('0a') and trophy in ('bolt-brawlers-belt', 'golden-gloves')),
   array['bolt-brawlers-belt', 'golden-gloves'], '... which gives the Golden Gloves');
+
+-- ---- Champion mode (20261218062108): counts, achievements and the Champion Crown ----
+select pg_temp.act_as_server();
+select ok(public.brawl_save_progress(pg_temp.id('0a'), 4, (select jsonb_build_object('rivals', jsonb_object_agg(n::text, jsonb_build_object('wins', 1, 'medal', 'gold')),
+    'champ', jsonb_object_agg(n::text, jsonb_build_object('wins', case when n <= 6 then 1 else 0 end, 'medal', 'bronze')) filter (where n <= 7),
+    'champWins', 7, 'paintsRival', jsonb_build_array('rival-1', 'rival-2', 'rival-3', 'rival-4', 'rival-5', 'rival-6')) from generate_series(1, 12) n)),
+  'a save with six Champion rematches won lands');
+select pg_temp.reset();
+select is(public.brawl_counts(pg_temp.id('0a')) - array['brawl_wins', 'brawl_bolts_total', 'brawl_champions', 'brawl_supers', 'brawl_flawless', 'brawl_specials', 'brawl_golds', 'brawl_best_combo'],
+  '{"brawl_champ_wins": 7, "brawl_champ_yard": 4, "brawl_champ_city": 2, "brawl_champ_tower": 0, "brawl_rival_paints": 6}'::jsonb,
+  'Champion wins, each league''s Champion rematches won (a 0-win record doesn''t count) and rival paints are counted');
+select public.game_progress_changed(pg_temp.id('0a'), 'brawl');
+select is((select array_agg(achievement order by achievement) from public.achievements where player = pg_temp.id('0a') and achievement in
+    ('brawl-champ-challenger', 'brawl-champ-yard', 'brawl-champ-city', 'brawl-champ-tower', 'brawl-paint-collector')),
+  array['brawl-champ-challenger', 'brawl-champ-yard', 'brawl-paint-collector'], '... giving Champion Challenger, Champion of the Yard and Paint Collector');
+select pg_temp.act_as_server();
+select public.brawl_save_progress(pg_temp.id('0a'), 5, (select jsonb_build_object('champ', jsonb_object_agg(n::text, jsonb_build_object('wins', 1, 'medal', 'silver'))) from generate_series(1, 12) n));
+select pg_temp.reset();
+select ok(exists (select 1 from public.trophies where player = pg_temp.id('0a') and trophy = 'champion-crown'), 'all 12 Champion rematches won gives the Champion Crown');
 
 -- ---- The teacher's read of one pupil, and the shared functions ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');

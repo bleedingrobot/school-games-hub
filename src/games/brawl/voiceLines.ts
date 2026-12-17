@@ -3,7 +3,7 @@
  * `python3 -I scripts/voice-clips.py brawl` once the clips are made). Built from words.ts, the same words the screens show.
  */
 import { RIVALS, LEAGUES } from '../../../shared/brawl/rivals';
-import { howToPlay, LEAGUE_LINE, MEDAL_LINE, nextStepLines, RESULT_LINES, SHORT, SUE } from './words';
+import { CHAMPION_WORDS, howToPlay, LEAGUE_LINE, MEDAL_LINE, nextStepLines, RESULT_LINES, SHORT, SUE } from './words';
 
 export function allVoiceLines(): string[] {
   const lines = [
@@ -15,6 +15,7 @@ export function allVoiceLines(): string[] {
     ...Object.values(LEAGUE_LINE),
     ...Object.values(MEDAL_LINE),
     ...Object.values(RESULT_LINES),
+    ...Object.values(CHAMPION_WORDS),
     ...howToPlay().map((h) => h.text),
     ...nextStepLines(),
   ];
