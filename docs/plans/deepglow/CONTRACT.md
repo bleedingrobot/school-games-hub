@@ -203,3 +203,59 @@ buttons with cooldown rings, pause, tap to walk, chest/door/boss -> QuestionModa
 hidden. Reduced motion respected. `GameMusic` with `game-deepglow.mp3` if present. `words.ts` + `voiceLines.ts` (copy
 Falcon's). `index.tsx` GameDefinition copied from Falcon's (order: 10 more than the highest now; `on: deepglowOn` from
 `switch.ts`, `DEEPGLOW_ON = false` until the switch-on PR).
+
+## API notes (helper A, rules: additions to the shapes above; nothing above was renamed)
+
+- **Commands:** `QUIT = 5004` (config) ends the run as `'fainted'` at that step (the screens' Leave button; gems and loot kept,
+  `s.quit = true`). Send it rather than stopping the inputs, so the replay ends where the pupil left. `tapTile(cmd)` reads a tap.
+- **`newRun` opts** also take `maths?: boolean` (default true). Off: every question is answered right at once (no `pending`, no
+  `question` event). The server passes `run.maths`; the screens should pass the class's maths switch.
+- **RunState extras:** `target` is a critter id (index in `s.critters`) or `BOSS_TARGET` (-1); `intent` (`chest | door | stairs |
+  walk`); `facing`; `bolts` (mage ice bolts); `trails` (imp fires: draw a small flame, they sting); `chestRight` (null: not opened);
+  `stairsShown`; `quit`; `nextId`. Critter: `windupAt > step` = winding up a hit (show it); hopper `act` 1 = crouching with its
+  landing spot at `ax, ay` (draw a ring there), 2 = in the air; bones `downUntil > 0` = lying down (gets up once); `sleepy` =
+  floor 1's entrance slimes; `summoned` = called by the Mushroom King. Boss: `tele[]` rings `{ kind, x, y, r, from, at }` to draw
+  from `from` until `at` (they land at `at`); `hidden` = the Wyrm burrowed; `stunUntil > step` = dazed; `move`.
+- **`bossBar(s)`** -> `{ kind, name, hp, maxHp, phase, phases, lines (phase lines as shares, e.g. [0.5]), alive } | null` (null
+  until the boss wakes when the hero walks into its room: event `boss-in` with `text` = its name). `bossName(kind)`.
+- **Course extras:** `doors[k].room` (the room it opens into), `critters[i].sleepy`. On a boss floor the **last chest** is in the
+  boss room and stays shut until the boss falls (a tap gives a `chest` event with `text: 'locked'`, nothing pending).
+  `checkCourse(course)` lists problems (tests). `floorByN(n)`.
+- **Event texts:** `chest` 'open' | 'locked'; `door` 'open' | 'crack' (opened after 3 wrong); `potion` 'drink' | 'heal' (Glow
+  Heal) | 'found' (every 5th critter popped); `skill` the skill kind ('spin' …) or 'summon' (boss); `hurt` the source (critter
+  kind, 'pebble', 'shard', 'fire', a boss move); `faint` 'quit' | 'time' | none; `hit` with `text: 'weak spot'` for the boss
+  question's big hit, `'up'` when rattle-bones get up; `step` = the hero stepped onto a new tile (footsteps); `question` has
+  `id` = slot, `text` = kind.
+- **camp.ts:** `Loadout = { hero, power, health, lantern, potions, items: Item[] }`; `startLoadout(hero)`, `loadoutFrom(camp,
+  bag)`, `fixCamp(raw)`, `emptyCamp()`, `UPGRADES` (`{ id, name, prices, max, what }`), `upgradeById`, `levelOf`, `nextLevel`,
+  `priceOf(camp, id)` (null: maxed). `statsOf` adds hero bonus (Mage −10 hearts, Guardian +30) and items.
+- **collection.ts:** `buy(p, upgrade)` (counts `upgrades`), `equip`, `unequip(p, slot)`, `salvage`, `pickHero` (contract
+  names; camp.ts has the plain `buyUpgrade/equipItem/unequip/salvage/pickHero` on any `{ gems, camp, bag }`). `betterItem(p)`.
+  `RunSummary { floor, hero, maths, gentle, outcome, medal, popped, poppable, gems, chestsOpened, loot, potionsLeft, flawless }`.
+  `Unlocks { firstClear, newBest, newGold, newMedal, newFloor, floorTomorrow, bossDown, fainted, gemsEarned, gemsBanked, replay,
+  capped, salvaged, salvageGems }`. Potions left at the end of a run go back to `camp.potions`; loot is kept even when fainted.
+  `Ask = { upgrade, question, at }`.
+- **server.ts:** shop answers are `{ answer: value, ms }` (as Falcon); every shop reply is `{ progress, item?, ask?, correct?,
+  answer?, bought? }` (`item` = the upgrade id). `FinishedRun = { inputs, outcome, medal, gems, gemsBanked, popped, poppable,
+  loot, hpLeft }` (the `deepglow_runs` columns). Refusal codes: `unknown`, `maxed`, `gems`, `not-owned`, `equipped`, plus
+  Falcon's `locked`, `turns`, `off`, `busy`, `again`, `not-yours`, `ended`, `not-done`, `too-fast`, `no-ask`, `bad`.
+- **loot.ts extras:** `itemScore(item)`, `isItem(v)`, `rarityWeights(floor, bossChest)`, `BASES`, `PREFIXES`, `SUFFIXES`, `RARITIES`.
+- **bot.ts:** `botRun(course, loadout, { right, firstRun, maths, seed, maxSteps, every }) -> { cmds, state, rights }`,
+  `midLoadout(hero)`, `botDecide`, `newMemo`.
+- **memoryServices.ts** is Falcon's (defaults `now = Date.now`, `random = Math.random` when not passed; the engine never uses either).
+
+## Art files
+
+Painted pictures are optional: until a file exists the canvas draws its code stand-in (src/games/deepglow tiles.ts, sprites.ts,
+items.ts), so nothing waits for art. Put them in `src/games/deepglow/art/paint/`, all `.webp` (`art.ts` finds them):
+
+- `back/map.webp`, `back/camp.webp`, `back/title.webp` (plus optional `-800` phone sizes): the cave map, the camp, and behind How
+  to play, the hero pick and the results.
+- `tiles/<cave>-floor.webp` (one 2:1 floor diamond, 128 x 64) and `tiles/<cave>-wall.webp` (one wall block, 128 wide), for
+  `<cave>` = `mossglow`, `crystal`, `ember`.
+- `heroes/knight.webp`, `heroes/mage.webp`, `heroes/guardian.webp` (standing, facing down-right).
+- `critters/<kind>.webp` for `slime`, `bat`, `hopper`, `crab`, `wisp`, `imp`, `bones`, `archer`.
+- `bosses/king.webp`, `bosses/wyrm.webp`, `bosses/golem.webp`.
+- `props/chest.webp`, `props/chest-open.webp`, `props/door.webp`, `props/stairs.webp`.
+- `items/<slot>-<tier>.webp`: square loot icons, slot `weapon`, `armour` or `charm`, tier 1 to 4 (12 files).
+- `guide/pip.webp`: Pip the glow-worm's face.
