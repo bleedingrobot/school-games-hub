@@ -22,7 +22,8 @@ function setup() {
   return { send, post, log, services, wait: (s: number) => (clock += s * 1000) };
 }
 
-it('needs a sign-in, a POST and a readable body, takes a flight longer than 64 KB, and slows a pupil who asks too often', async () => {
+it('checks each request (sign-in, POST, readable body, a long flight, too many asks), then runs one whole flight: start, mark a crate once, replay the inputs, save once with points', async () => {
+  {
   const { send, post } = setup();
   expect((await send(null, { action: 'load' })).status).toBe(401);
   expect((await send('nobody', { action: 'load' })).status).toBe(401);
@@ -37,9 +38,8 @@ it('needs a sign-in, a POST and a readable body, takes a flight longer than 64 K
   expect((await post('pupil-a', JSON.stringify({ action: 'load', pad: 'x'.repeat(430 * 1024) }))).status).toBe(400);
   for (let i = 0; i < MAX_REQUESTS_PER_MINUTE; i++) await send('pupil-b', { action: 'load' });
   expect((await send('pupil-b', { action: 'load' })).status).toBe(429);
-});
-
-it('starts a flight, marks a crate once, replays the inputs, and saves the flight once with points', async () => {
+  }
+  {
   const { send, log, services, wait } = setup();
   expect((await send('pupil-a', { action: 'start', wave: '2' })).body.code).toBe('locked'); // wave 2 opens after wave 1
 
@@ -64,4 +64,5 @@ it('starts a flight, marks a crate once, replays the inputs, and saves the fligh
   expect((await send('pupil-a', { action: 'finish', seed, inputs })).body.code).toBe('ended'); // saved once
   expect(log.points).toHaveLength(1);
   expect((await send('pupil-a', { action: 'load' })).body.progress.waves['1'].clears).toBe(1);
+  }
 });

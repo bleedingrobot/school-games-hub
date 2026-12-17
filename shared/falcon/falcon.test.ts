@@ -21,7 +21,8 @@ const TABLE: Array<[string, number, number]> = [
 const SPECIAL_KINDS = ['spread', 'homing', 'laser'] as const;
 
 describe('Falcon Flight rules', () => {
-  it('the bot clears every wave: starting loadout Gentle and a mid loadout in normal mode, every crate right or wrong; waves 1 to 3 in normal on the starting loadout', () => {
+  it('flights: the bot clears every wave (Gentle and normal, every crate right or wrong), replays are deterministic, crates pause the flight, bombs clear shots, the first flight can’t fall below 30 shield, and inputs are sent as changes and refused when bad or altered', () => {
+    {
     expect(WAVES.map((w) => [w.name, w.length, w.crates])).toEqual(TABLE);
     expect(WAVES.map((w) => [w.sector, w.boss?.kind ?? null])).toEqual([[1, null], [1, null], [1, null], [1, 'crab'], [2, null], [2, null], [2, null], [2, 'moa'], [3, null], [3, null], [3, null], [3, 'king']]);
     const flights: Array<[Loadout, boolean, boolean, number]> = [
@@ -54,9 +55,8 @@ describe('Falcon Flight rules', () => {
       const loadout: Loadout = { ...START_LOADOUT, guns: 4, special, specialLevel: 3, shield: 3, wingmates: 2 };
       expect(botFlight(wave5, loadout).state.outcome, special).toBe('cleared');
     }
-  });
-
-  it('crates pause the flight until answered, bombs clear shots, the first flight can’t fall below 30 shield, a limp home earns no medal, and inputs are sent as changes and bad or altered text is refused', () => {
+    }
+    {
     const course = buildCourse(WAVES[0]);
     const flyToCrate = () => {
       const s = newFlight(course, START_LOADOUT, { firstFlight: true });
@@ -128,16 +128,25 @@ describe('Falcon Flight rules', () => {
       // The same wave and inputs always give the same flight, and the flight doesn't depend on the loadout object being shared.
       expect(stateKey(replayFlight(course, { ...START_LOADOUT }, run.masks, run.crateRight).state)).toBe(stateKey(run.state));
     }
+    }
   });
-
 });
 
-describe('Falcon Flight Hangar and progress', () => {
-  const flight = (wave: string, extra: Partial<FlightSummary> = {}): FlightSummary => ({
+const flight = (wave: string, extra: Partial<FlightSummary> = {}): FlightSummary => ({
     wave, maths: true, gentle: false, outcome: 'cleared', medal: 'bronze', popped: 40, poppable: 50, stars: 200, cratesOpened: 3, bombsUsed: 0, stockBombsUsed: 0, flawless: false, ...extra,
-  });
+});
 
-  it('opens one new wave a day, banks replay stars up to the daily cap, saves the fields the achievements read, the Hangar buys, sells and fits, and every ladder skill makes crate and Hangar questions the server can mark', () => {
+describe('Falcon Flight server', () => {
+  const setup = (settings?: MemoryOptions['settings']) => {
+    const clock = { now: Date.UTC(2026, 11, 1, 0, 0, 0) };
+    const log: NonNullable<MemoryOptions['log']> = { answers: [], points: [] };
+    const services = memoryServices({ now: () => clock.now, random: seededRandom('falcon-server'), log, settings });
+    const call = (player: string, body: Record<string, unknown>) => handleFalcon(services, player, body);
+    return { clock, log, services, call };
+  };
+
+  it('server: progress and the Hangar (one wave a day, daily star cap, buy, sell, fit, ladder questions), then load, start, answer, finish, limp home and shop over the server', async () => {
+    {
     const D1 = '2026-12-01';
     const D2 = '2026-12-02';
     let p = emptyProgress();
@@ -211,19 +220,8 @@ describe('Falcon Flight Hangar and progress', () => {
       expect(nextStep({ ...cleared, stars: 0 }, '2026-12-01')).toBe('A new wave opens tomorrow. Gold on First Flight needs 85% of the Swarm popped.');
       expect(nextStep({ ...cleared, stars: 0 }, '2026-12-02')).toBe('Fly wave 2: Beach Patrol');
     }
-  });
-});
-
-describe('Falcon Flight server', () => {
-  const setup = (settings?: MemoryOptions['settings']) => {
-    const clock = { now: Date.UTC(2026, 11, 1, 0, 0, 0) };
-    const log: NonNullable<MemoryOptions['log']> = { answers: [], points: [] };
-    const services = memoryServices({ now: () => clock.now, random: seededRandom('falcon-server'), log, settings });
-    const call = (player: string, body: Record<string, unknown>) => handleFalcon(services, player, body);
-    return { clock, log, services, call };
-  };
-
-  it('starts, marks each crate answer once, refuses other pupils, replays a finished flight once, and opens one wave a day', async () => {
+    }
+    {
     const { clock, log, services, call } = setup();
     expect((await call('amy', { type: 'start', wave: '2' })).body.code).toBe('locked');
     const start = await call('amy', { type: 'start', wave: '1', gentle: false });
@@ -301,9 +299,8 @@ describe('Falcon Flight server', () => {
     const limp = (await late.call('amy', { type: 'finish', seed: lateStart.seed, inputs: encodeInputs(Array(idle.steps).fill(0)) })).body as unknown as FinishReply;
     expect([limp.outcome, limp.medal, limp.shieldLeft, limp.stars, limp.unlocks.limped]).toEqual(['limped', null, 0, idle.state.starsGot, true]);
     expect([late.log.points, late.services.data.players.amy.progress.waves['10'], late.services.data.players.amy.progress.flights]).toEqual([[], undefined, 4]);
-  });
-
-  it('the Hangar asks a question before a purchase (right buys, wrong doesn’t), buys straight away with maths off, sells for half, fits for free, and never shows the answer', async () => {
+    }
+    {
     const { clock, log, services, call } = setup();
     services.data.players.amy = { version: 1, progress: { ...emptyProgress(), guideDone: true, stars: 590 } };
     expect((await call('amy', { type: 'shop', ask: 'nope' })).body.code).toBe('unknown');
@@ -349,5 +346,6 @@ describe('Falcon Flight server', () => {
     off.services.data.players.ben = { version: 1, progress: { ...emptyProgress(), guideDone: true, stars: 200 } };
     expect((await off.call('ben', { type: 'shop', ask: 'shield' })).body).toMatchObject({ bought: true, item: 'shield', progress: { stars: 0, gear: { shield: 2 } } });
     expect(((await off.call('ben', { type: 'start', wave: '1' })).body as unknown as StartReply).crates).toEqual([]);
+    }
   });
 });

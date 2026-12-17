@@ -270,7 +270,8 @@ describe('the server', () => {
 });
 
 describe('turning a garden and sharing it out', () => {
-  it('a turn go asks for the turned garden, can be answered wrongly with a named slip, and records no plain times key', () => {
+  it('a turn go asks for the turned garden and records no plain times key, and the sister go is the same kind with other numbers, is not saved, and the original still ends on its right pick', () => {
+    {
     const turnKeys = STEP_KEYS[5].filter((k) => k.startsWith('turn:'));
     expect(turnKeys.length).toBeGreaterThan(0);
     for (const key of turnKeys) {
@@ -290,11 +291,8 @@ describe('turning a garden and sharing it out', () => {
     expect(played.firstRight).toBe(0);
     expect(played.slips).toContain(goes[0].wrongs[0].kind);
     expect(played.answers.some((x) => x.key.startsWith('mul:'))).toBe(false);
-  });
-});
-
-describe('the sister go', () => {
-  it('is the same kind from the same step with other numbers and cards, is not saved, and the original still ends on its right pick', () => {
+    }
+    {
     const none: string[] = [];
     for (const step of steps) {
       for (const seed of seeds.slice(0, 10)) {
@@ -318,6 +316,7 @@ describe('the sister go', () => {
       }
     }
     console.log('NOSISTER', [...new Set(none)].join(' ') || 'none');
+    }
   });
 });
 
