@@ -109,7 +109,7 @@ select ok(public.falcon_save_progress(pg_temp.id('0a'), 5, (select jsonb_build_o
   'waves', (select jsonb_object_agg(n::text, jsonb_build_object('clears', 1, 'medal', 'gold')) from generate_series(1, 40) n))) ), 'a save with all 40 waves gold and Boss Rush finished lands');
 select pg_temp.reset();
 select is((select array_agg(trophy order by trophy) from public.trophies where player = pg_temp.id('0a') and trophy like 'falcon-%' or trophy = 'golden-falcon' and player = pg_temp.id('0a')),
-  array['falcon-boss-rush', 'falcon-far-ace', 'falcon-flight', 'falcon-queen', 'golden-falcon'], '... which gives the Queen, Far Islands Ace, Boss Rush and Golden Falcon trophies');
+  array['falcon-ace-pic', 'falcon-boss-rush', 'falcon-far-ace', 'falcon-flight', 'falcon-queen', 'golden-falcon'], '... which gives the Queen, Far Islands Ace, Boss Rush and Golden Falcon trophies (and the Sky Ace picture, 20261218112603)');
 
 -- ---- The teacher's read of one pupil, and the shared functions ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');
