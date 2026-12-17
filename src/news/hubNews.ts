@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'tinytown-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏘️',
+    title: 'New game: Tiny Town',
+    text: 'Build your own little island town! Every piece costs a brick, and right answers in a brick cart give you more.',
+    game: 'tinytown',
+  },
+  {
     id: 'boostball-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🚀',

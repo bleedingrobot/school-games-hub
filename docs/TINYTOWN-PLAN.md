@@ -1,6 +1,6 @@
 # Tiny Town plan (id `tinytown`)
 
-**Status (17 Dec 2026 NZ):** built in one PR (stages 1-5 below), switched on in a second. Art painted on JamesGaming after.
+**Status (18 Dec 2026 NZ):** LIVE and on for pupils (PR #1370 build + paintings, then the switch-on PR). Teachers switch it on per class.
 
 James asked for a game from [littlecity.io](https://github.com/yaoderek/littlecity.io) (MIT, Derek Yao and contributors) and
 picked the name Tiny Town. The town builder itself is Little City, copied into `vendor/littlecity/` (changes listed in its
