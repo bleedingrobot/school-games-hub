@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 export interface HomeLayout {
-  /** Section ids folded away ('pinned', 'foundational', 'no-maths', 'training', 'easy-maths', 'complex-maths'). */
+  /** Section ids folded away ('pinned', 'quests', 'foundational', 'no-maths', 'training', 'easy-maths', 'complex-maths'). */
   collapsed: string[];
   /** Game ids pinned to the top, in the order they were pinned. */
   pinned: string[];

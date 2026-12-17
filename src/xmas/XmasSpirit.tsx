@@ -43,7 +43,8 @@ function saveSeen(me: string, n: number) {
   }
 }
 
-export function XmasSpirit({ me }: { me: string }) {
+/** `onFound` hears whether there is a card to show (the home page's Quests panel counts it). */
+export function XmasSpirit({ me, onFound }: { me: string; onFound?: (found: boolean) => void }) {
   const [data, setData] = useState<MyXmas | null>(null);
   useEffect(() => {
     let live = true;
@@ -54,6 +55,7 @@ export function XmasSpirit({ me }: { me: string }) {
       live = false;
     };
   }, [me]);
+  useEffect(() => onFound?.(!!data), [data, onFound]);
   return data ? <XmasCard me={me} data={data} /> : null;
 }
 
