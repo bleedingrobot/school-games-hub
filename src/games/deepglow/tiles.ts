@@ -159,15 +159,19 @@ export function drawWall(ctx: CanvasRenderingContext2D, sx: number, sy: number, 
 }
 
 /** The dark beyond the map edge, under walls (keeps the void from looking like a hole). */
-/**
- * The deep dark around the dungeon: the cave's own painted backdrop (back/play-<cave>.webp), dimmed and drifting a little
- * with the camera so it reads as far away, with a dark edge so the lit rooms stay the brightest thing on screen.
- * `camX`/`camY` are the camera in world pixels (only a small share moves the picture).
- */
-export function drawVoid(ctx: CanvasRenderingContext2D, w: number, h: number, cave: number, camX = 0, camY = 0): void {
+export function drawVoid(ctx: CanvasRenderingContext2D, w: number, h: number, cave: number): void {
   const c = look(cave);
   ctx.fillStyle = c.void;
   ctx.fillRect(0, 0, w, h);
+}
+
+/**
+ * The far-off cave painted into the darkness (the renderer's dark layer, before the lantern and rooms are cut out of it):
+ * the cave's own backdrop (back/play-<cave>.webp), faint and drifting a little with the camera so it reads as far away,
+ * with a dark edge so the lit rooms stay the brightest thing on screen. `camX`/`camY` are the camera in world pixels.
+ */
+export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, cave: number, camX: number, camY: number, alpha: number): void {
+  const c = look(cave);
   const img = picture(`back/play-${caveName(cave)}`);
   if (!img) return;
   // Cover the screen with room to drift: 12% bigger than cover, moved by 4% of the camera, held inside the margin.
@@ -179,7 +183,7 @@ export function drawVoid(ctx: CanvasRenderingContext2D, w: number, h: number, ca
   const dx = Math.max(-mx, Math.min(mx, -camX * 0.04));
   const dy = Math.max(-my, Math.min(my, -camY * 0.04));
   ctx.save();
-  ctx.globalAlpha = 0.5;
+  ctx.globalAlpha = alpha;
   ctx.drawImage(img, (w - iw) / 2 + dx, (h - ih) / 2 + dy, iw, ih);
   ctx.restore();
   const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.75);
