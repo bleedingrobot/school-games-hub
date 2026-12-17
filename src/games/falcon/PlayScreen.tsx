@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ENDLESS, FIELD_H, PLANE_SPEED, SHIELD_BY_LEVEL, STEPS_PER_SECOND } from '../../../shared/falcon/config';
 import {
-  bombFlash, bombsLeft, encodeInputs, gunLevel, makeMask, newFlight, resolveCrate, shieldFraction, stepFlight,
+  bombFlash, bombsLeft, encodeInputs, gunLevel, laserBeam, makeMask, newFlight, resolveCrate, shieldFraction, stepFlight,
   type FlightEvent, type FlightState,
 } from '../../../shared/falcon/engine';
 import { GEAR } from '../../../shared/falcon/gear';
@@ -22,6 +22,7 @@ import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../math
 import { FirstTimeTip } from '../../kit';
 import { useSound } from '../../sound';
 import { playSound, type GameSound } from '../sounds';
+import { laserHum, sfx, type FalconSfx } from './sfx';
 import { useMusic } from '../classlive/music';
 import { preload } from './art';
 import type { FalconBackend, FinishReply, StartReply } from './api';
@@ -367,6 +368,12 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       g.lastSound[s] = g.time;
       playSound(s);
     };
+    // Falcon Flight's own made-in-code sounds (sfx.ts): the sound switch is checked here, the limiter is there.
+    const snd = (name: FalconSfx, vol = 1, pitch = 1) => {
+      if (soundRef.current) sfx(name, { vol, pitch });
+    };
+    const warned = new Set<number>();
+    let prevCd = { gun: g.state.gunCd, special: g.state.specialCd, wing: g.state.wingCd, tail: g.state.tailCd };
     const shake = (amount: number) => {
       if (!reduced) g.shake = Math.max(g.shake, amount);
     };
@@ -379,31 +386,32 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           break;
         case 'hit':
           fx.hit(ev.x, ev.y);
+          if (ev.kind === 'shielded') snd('shieldPing');
           break;
         case 'pop': {
           const big = ev.kind === 'carrier' || ev.kind === 'shooter' || ev.kind === 'tank' || ev.kind === 'boat' || ev.kind === 'turret';
           fx.pop(ev.x, ev.y, big);
-          play('blip', 0.05);
+          snd(ev.kind === 'carrier' ? 'blastHuge' : big ? 'popBig' : 'popSmall');
           if (ev.kind === 'carrier') shake(0.2);
           break;
         }
         case 'star':
           fx.stars(ev.x, ev.y, ev.amount ?? 1);
           if ((ev.amount ?? 0) >= 10) fx.text(ev.x, ev.y - 0.3, `+${ev.amount}`, '#ffe680', true);
-          play('item', 0.12);
+          snd('star', (ev.amount ?? 1) >= 10 ? 1.3 : 1);
           break;
         case 'bomb':
           fx.ring(ev.x, ev.y, '#ffffff', 9);
           fx.streaks(ev.x, ev.y, '#fff3a0', 24, 12);
           shake(0.5);
-          play('boom', 0.2);
+          snd('bomb');
           showBanner(SHORT.bombed, 'plain', undefined, 900);
           break;
         case 'plane-hit':
           fx.shieldCrackle();
           g.hurt = 1;
           shake(ev.kind === 'ram' ? 0.35 : 0.2);
-          play('knock', 0.15);
+          snd('hurt');
           break;
         case 'boss-in':
           g.introDone = true;
@@ -411,17 +419,17 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           showBanner(ev.name ?? 'Boss', 'boss', 'Boss!', 2600);
           talkRef.current(ev.name ?? '');
           if (!guidingRef.current) setTimeout(() => showTip('boss', KEA.boss), 2700);
-          play('alert');
+          snd('bossSiren');
           break;
         case 'boss-part':
           fx.pop(ev.x, ev.y, true);
           shake(0.3);
-          play('boom', 0.1);
+          snd('blastHuge', 0.9);
           break;
         case 'boss-phase':
           fx.ring(ev.x, ev.y, '#ffd23a', 4);
           shake(0.3);
-          play('zap');
+          snd('bossPhase');
           break;
         case 'boss-down':
           fx.firework(ev.x, ev.y, '#ffd23a');
@@ -435,29 +443,39 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           } else if (ev.kind && KEA_CHEER[ev.kind] && !guidingRef.current) setTimeout(() => say(KEA_CHEER[ev.kind as string], 6500), 1400);
           else talkRef.current(SHORT.bossBeaten);
           setBoss(false);
-          play('ultra');
+          snd('bossDown');
           break;
         case 'burst':
           fx.burst(ev.x, ev.y, '#ff8a3a', 12, 4);
-          play('zap', 0.1);
+          snd('popBig');
           break;
         case 'zap':
           // A lightning column strikes (it flashed for a second first).
           shake(0.25);
-          play('zap', 0.12);
+          snd('bossPhase', 0.8, 1.4);
           break;
         case 'alarm':
           // Seen by a searchlight: more drones are coming.
           fx.ring(ev.x, ev.y, '#ff5a46', 2);
-          play('alert', 0.1);
+          snd('warn');
+          break;
+        case 'heal':
+          snd('heal');
+          break;
+        case 'surface':
+          snd('warn', 0.7, 0.75);
           break;
         case 'crate': {
-          if (ev.pending) break;
+          if (ev.pending) {
+            snd(ev.prize === 'gate' ? 'checkpoint' : 'crateOpen');
+            break;
+          }
           const prize = ev.prize ?? 'guns';
           if (prize === 'gate' && !ev.right) {
             // A checkpoint answered wrong: no bonus, nothing lost.
             showBanner(KEA_MODE.checkpointWrong, 'plain', undefined, 1500);
             talkRef.current(KEA_MODE.checkpointWrong);
+            snd('crateWrong');
           } else if (ev.right) {
             g.cratesRight++;
             fx.streaks(ev.x, ev.y, '#ffd23a', 20, 8);
@@ -465,10 +483,12 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
             showBanner(PRIZE_LINE[prize], 'good', PRIZE_SUB[prize]);
             talkRef.current(PRIZE_LINE[prize]);
             setAnnounce(PRIZE_LINE[prize]);
-            play('chest');
+            snd('crateOpen');
+            setTimeout(() => snd('crateRight'), 140);
+            if (prize === 'shield') setTimeout(() => snd('shieldUp'), 500);
           } else {
             showBanner(SHORT.crateStars, 'plain', undefined, 1500);
-            play('tap');
+            snd('crateWrong');
           }
           break;
         }
@@ -560,6 +580,24 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
           }
           g.masks.push(mask);
           const events = stepFlight(course, s, mask, { maths: start.maths, crateRight: g.crateRight });
+          // Your guns: each time a gun's cooldown starts over, it just fired.
+          if (s.gunCd > prevCd.gun) snd('gun', 1);
+          if (s.specialCd > prevCd.special) {
+            const sp = s.loadout.special;
+            if (sp === 'rockets') snd('rocket');
+            else if (sp === 'spread') snd('spread');
+            else if (sp === 'homing') snd('homing');
+          }
+          if (s.tailCd > prevCd.tail) snd('tail', 0.9);
+          if (s.wingCd > prevCd.wing) snd('wing', 0.5);
+          prevCd = { gun: s.gunCd, special: s.specialCd, wing: s.wingCd, tail: s.tailCd };
+          // A hazard's warning starts: one blip each.
+          for (const h of s.hazards) {
+            if (h.warn > 0 && !warned.has(h.id)) {
+              warned.add(h.id);
+              if (h.kind !== 'searchlight') snd('warn');
+            }
+          }
           for (const ev of events) onEvent(ev);
           if (s.pendingCrate) {
             const p = s.pendingCrate;
@@ -575,7 +613,6 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
               if (guidingRef.current && g.guideStep !== 'done') say(line, 0);
               else talkRef.current(line);
               setAnnounce(line);
-              play('item');
             }
             break;
           }
@@ -584,6 +621,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       } else acc = 0;
 
       if (s.outcome !== 'flying') finish();
+      laserHum(soundRef.current && laserBeam(s) !== null && g.started && !g.paused);
 
       // Guide steps and first-time tips.
       if (guidingRef.current && g.guideStep === 'hello' && g.started) {
@@ -603,6 +641,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
       }
       if (!g.lowShield && s.outcome === 'flying' && shieldFraction(s) < 0.4) {
         g.lowShield = true;
+        snd('lowShield');
         if (guidingRef.current) say(KEA.shield, 5000);
         else showTip('shield', KEA.shield);
       }
@@ -673,6 +712,7 @@ export function PlayScreen({ backend, start, guide = false, talk = () => undefin
     };
     raf = requestAnimationFrame(frame);
     return () => {
+      laserHum(false);
       cancelAnimationFrame(raf);
       ro?.disconnect();
       stage.removeEventListener('pointerdown', onDown);
