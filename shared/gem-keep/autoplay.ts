@@ -5,7 +5,7 @@
  */
 import { GEM, MATHS, TOWER } from './config';
 import { act, canBuildOn, newGame, step, type GameState } from './engine';
-import { combineCost, COLOURS, type Colour } from './gems';
+import { BASIC_COLOURS, combineCost, COLOURS, type Colour } from './gems';
 import { pathTiles, type LevelData, type Tile } from './level';
 
 export type Strategy = 'idle' | 'towers-only' | 'sensible';
@@ -33,7 +33,7 @@ export function bestTiles(state: GameState, reach = GEM.range): Tile[] {
 }
 
 /** Spends mana the way a sensible player might. Returns how many moves it made. */
-export function spendMana(state: GameState, strategy: Strategy, colours: readonly Colour[] = COLOURS): number {
+export function spendMana(state: GameState, strategy: Strategy, colours: readonly Colour[] = state.extras ? COLOURS : BASIC_COLOURS): number {
   if (strategy === 'idle') return 0;
   let moves = 0;
   for (let guard = 0; guard < 50; guard++) {

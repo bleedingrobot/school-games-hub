@@ -1,0 +1,36 @@
+{
+  "id": "level-13",
+  "name": "Bat Bridge",
+  "intro": "Two paths cross on an old stone bridge. Guard both!",
+  "world": 2,
+  "toughness": 1.4,
+  "startMana": 180,
+  "map": [
+    "...............^",
+    "..........#...~~",
+    "..............~~",
+    "................",
+    "................",
+    "................",
+    ".#..............",
+    "......#.........",
+    "................",
+    "^..............."
+  ],
+  "paths": [
+    [[-1, 2], [8, 2], [8, 8], [14, 8]],
+    [[4, -1], [4, 5], [12, 5], [12, 8], [14, 8]]
+  ],
+  "waves": [
+    {"groups": [{"kind": "walker", "count": 10, "gap": 0.7}]},
+    {"groups": [{"kind": "bat", "count": 8, "gap": 0.7}, {"kind": "walker", "count": 6, "gap": 0.7, "delay": 3}]},
+    {"groups": [{"kind": "walker", "count": 12, "gap": 0.5}, {"kind": "runner", "count": 6, "gap": 0.5, "delay": 4}]},
+    {"groups": [{"kind": "slime", "count": 6, "gap": 1.0}, {"kind": "bat", "count": 8, "gap": 0.6, "delay": 3}]},
+    {"groups": [{"kind": "boss", "count": 2, "gap": 6}, {"kind": "walker", "count": 8, "gap": 0.6, "delay": 3}]},
+    {"groups": [{"kind": "bat", "count": 14, "gap": 0.4}, {"kind": "swarm", "count": 18, "gap": 0.3, "delay": 5}]},
+    {"groups": [{"kind": "walker", "count": 14, "gap": 0.5}, {"kind": "brute", "count": 3, "gap": 3, "delay": 4}]},
+    {"groups": [{"kind": "slime", "count": 8, "gap": 0.8}, {"kind": "bat", "count": 10, "gap": 0.5, "delay": 4}]},
+    {"groups": [{"kind": "walker", "count": 16, "gap": 0.4}, {"kind": "runner", "count": 10, "gap": 0.4, "delay": 4}, {"kind": "brute", "count": 3, "gap": 3, "delay": 6}]},
+    {"groups": [{"kind": "boss", "count": 2, "gap": 6}, {"kind": "bat", "count": 12, "gap": 0.4, "delay": 3}]}
+  ]
+}
