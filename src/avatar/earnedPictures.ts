@@ -96,6 +96,16 @@ export const EARNED_PICTURES: Record<string, PictureArt> = {
   'holiday-kings-pic': painted('🐕', 'quest-kings'),
   'holiday-matariki-pic': painted('✨', 'quest-matariki'),
   'holiday-labour-pic': painted('🦜', 'quest-labour'),
+  // Far-point rewards for the new games (20261218112603_new_games_far_rewards.sql; art docs/far-rewards-art/config.json).
+  'cw-flame-warden': painted('🔥', 'flame-warden'),
+  'reel-legend-pic': painted('🎣', 'legend-of-the-bay'),
+  'tinytown-mayor-pic': painted('🏙️', 'mayor-five-towns'),
+  'hollow-legend-pic': painted('🌾', 'harvest-legend'),
+  'cozy-keeper-pic': painted('🏝️', 'island-keeper'),
+  'deepglow-diver-pic': painted('🏮', 'lantern-of-the-deep'),
+  'brawl-champ-pic': painted('🤖', 'bolt-champion'),
+  'boostball-star-pic': painted('🚀', 'rocket-superstar'),
+  'falcon-ace-pic': painted('🦅', 'sky-ace'),
 };
 
 export const UNKNOWN_PICTURE: PictureArt = { emoji: '🏆' };
