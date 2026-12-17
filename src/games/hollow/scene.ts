@@ -9,7 +9,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { BUILDINGS, CROPS, MAX_PLOTS, SLOW_SPEED } from '../../../shared/hollow/config';
 import { cropOf, isRipe, recipeOf, type Farm } from '../../../shared/hollow/engine';
-import { buildGround } from './ground';
+import { buildGround, paintedTree } from './ground';
 
 const MODEL_URLS = import.meta.glob('./models/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const url = (name: string) => MODEL_URLS[`./models/${name}.glb`];
@@ -47,6 +47,13 @@ const SPOTS: Record<string, [number, number, number]> = {
 };
 
 const STAGES = [0, 0.1, 0.4, 1];
+
+/** Lifts a model whose lowest point is below the ground so it stands on the grass, not sunk into it. */
+function sitOnGround(obj: THREE.Object3D) {
+  obj.updateWorldMatrix(true, true);
+  const box = new THREE.Box3().setFromObject(obj);
+  if (Number.isFinite(box.min.y) && box.min.y < 0) obj.position.y -= box.min.y - 0.01;
+}
 
 interface Label {
   el: HTMLDivElement;
@@ -234,6 +241,7 @@ export class FarmScene {
     obj.rotation.y = turn;
     obj.scale.multiplyScalar(scale);
     this.scene.add(obj);
+    sitOnGround(obj);
     return obj;
   }
 
@@ -248,7 +256,7 @@ export class FarmScene {
     ];
     for (const [model, name, spot, pick] of fixed) {
       const [x, z, turn] = SPOTS[spot];
-      const o = this.place(this.part(model, name), x, z, turn, model === 'well' ? 1.5 : 1);
+      const o = this.place(this.part(model, name), x, z, turn, model === 'well' ? 1.1 : 1);
       if (o && pick) o.userData.pick = pick;
     }
     this.place(this.part('mailbox', 'building-mailbox'), -7, -7.5, 0.3);
@@ -264,18 +272,34 @@ export class FarmScene {
     const trees: [string, string, number, number][] = [
       ['apple_tree', 'tree-apple_tree-ready', -19, -14], ['cherry_tree', 'tree-cherry_tree-ready', -6, -14.5], ['apple_tree', 'tree-apple_tree-mature', 6.5, -15],
       ['cherry_tree', 'tree-cherry_tree-mature', 19.5, -13], ['pine', 'tree-pine-mature', -22, -4], ['pine', 'tree-pine-ready', 23, -6],
-      ['apple_tree', 'tree-apple_tree-ready', -21, 6], ['cherry_tree', 'tree-cherry_tree-ready', 22, 5], ['pine', 'tree-pine-young', -3, 13.5],
+      ['apple_tree', 'tree-apple_tree-ready', -21, 6], ['cherry_tree', 'tree-cherry_tree-ready', 22, 5], ['pine', 'tree-pine-young', -20, 14],
     ];
-    for (const [m, n, x, z] of trees) this.place(this.part(m, n), x, z, x * 0.3);
+    // Painted trees where the paintings exist (James, 18 Dec 2026 NZ: "trees could be painted"); the 3D ones until then.
+    const painted: Record<string, [string, number]> = { apple_tree: ['apple', 5], cherry_tree: ['cherry', 5], pine: ['pine', 6.5] };
+    for (const [m, n, x, z] of trees) {
+      const [pn, h] = painted[m];
+      const p = paintedTree(pn, h);
+      if (p) this.place(p, x, z);
+      else this.place(this.part(m, n), x, z, x * 0.3);
+    }
     const clumps = ['prop-forest_round_1', 'prop-forest_round_2', 'prop-forest_round_3', 'prop-forest_pine_1', 'prop-forest_pine_2'];
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * Math.PI * 2;
       const r = 33 + (i % 3) * 4;
-      this.place(this.part('props', clumps[i % clumps.length]), Math.cos(a) * r, Math.sin(a) * r * 0.8 - 2, a, 1.2 + (i % 2) * 0.3);
+      const size = 1.2 + (i % 2) * 0.3;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r * 0.8 - 2;
+      const p = paintedTree(i % 5 >= 3 ? 'pine' : 'oak', (i % 5 >= 3 ? 8 : 7) * size);
+      if (p) this.place(p, x, z);
+      else this.place(this.part('props', clumps[i % clumps.length]), x, z, a, size);
     }
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2 + 0.2;
-      this.place(this.part('props', i % 2 ? 'prop-bush_1' : 'prop-rock_1'), Math.cos(a) * 25, Math.sin(a) * 18, a);
+      const x = Math.cos(a) * 25;
+      const z = Math.sin(a) * 18;
+      const bush = i % 2 ? paintedTree('bush', 1.8) : null;
+      if (bush) this.place(bush, x, z);
+      else this.place(this.part('props', i % 2 ? 'prop-bush_1' : 'prop-rock_1'), x, z, a);
     }
   }
 
@@ -354,6 +378,7 @@ export class FarmScene {
           }
         });
       }
+      sitOnGround(obj);
       group.userData.pick = { kind: 'building', id: b.id } satisfies Pick;
       this.scene.add(group);
       this.buildings.set(b.id, { group, owned });

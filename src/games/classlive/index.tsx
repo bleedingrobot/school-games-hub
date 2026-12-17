@@ -41,7 +41,7 @@ export const classLive: GameDefinition = {
   Play: ClassLivePage,
   ranked: false,
   noBots: true,
-  group: 'complex-maths',
+  group: 'easy-maths',
   teacherSwitch: true,
   teacher: {
     switch: { useValue: useClassLiveClassSwitch, save: saveClassLiveEnabled, about: CLASSLIVE_ABOUT },

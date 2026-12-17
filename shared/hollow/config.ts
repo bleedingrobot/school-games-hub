@@ -133,6 +133,8 @@ export const TIP_BASE = 2;
 /** Orders board: how many orders show at once, and how long a skipped order's slot waits. */
 export const ORDER_SLOTS = 3;
 export const SKIP_WAIT = 60;
+/** Orders a pupil can fill each NZ day before the board says come back tomorrow (James, 18 Dec 2026 NZ). */
+export const ORDERS_PER_DAY = 8;
 /** An order pays this many times the market price of what it asks for, plus a little. */
 export const ORDER_BONUS = 1.6;
 

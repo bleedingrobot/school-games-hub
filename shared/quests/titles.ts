@@ -74,8 +74,8 @@ export const HERO_TITLES: readonly HeroTitle[] = [
 
 /**
  * Special titles: won by a feat (the server adds the owned_titles row) or given by hand, never picked from a quest reward.
- * Mirrored in special_title_ids() in supabase/migrations/20261217124659_monsters_alien_rewards.sql (latest version; a test checks they match).
- * Before that: 20261122000200_gem_lord.sql, 20261122000100_clan_famous.sql, 20261121000300_tess_title.sql, 20261120001600_special_titles.sql.
+ * Mirrored in special_title_ids() in supabase/migrations/20261218112603_new_games_far_rewards.sql (latest version; a test checks they match).
+ * Before that: 20261217124659_monsters_alien_rewards.sql, 20261122000200_gem_lord.sql, 20261122000100_clan_famous.sql, 20261121000300_tess_title.sql, 20261120001600_special_titles.sql.
  */
 export const SPECIAL_TITLES: readonly HeroTitle[] = [
   // Won with the Dragon Slayer's Crown (20261120001700_ultimate_dragon_slayer.sql).
@@ -121,6 +121,16 @@ export const SPECIAL_TITLES: readonly HeroTitle[] = [
   { id: 'labour-legend', name: 'Eight Hour Hero', emoji: '🏡', special: true, how: 'Finish all 8 Labour Day challenges.' },
   // Maths Monsters alien world (20261217124659_monsters_alien_rewards.sql, monster_alien_rewards()).
   { id: 'space-ranger', name: 'Space Ranger', emoji: '👩‍🚀', special: true, how: 'Beat or catch the Star Keeper on Planet Numora in Maths Monsters.' },
+  // Far-point rewards for the new games (20261218112603_new_games_far_rewards.sql, far_rewards()): each comes with a gold picture.
+  { id: 'cinder-warden', name: 'Flame Warden', emoji: '🔥', special: true, how: 'Win all twenty lands of Cinderwatch.' },
+  { id: 'reel-legend', name: 'Legend of the Bay', emoji: '🎣', special: true, how: 'Catch all 22 kinds of fish in Reel Bay.' },
+  { id: 'tinytown-mayor', name: 'Mayor of Five Towns', emoji: '🏙️', special: true, how: 'Open all five maps in Tiny Town.' },
+  { id: 'hollow-legend', name: 'Harvest Legend', emoji: '🌾', special: true, how: 'Grow your farm to level 20 in Harvest Hollow.' },
+  { id: 'cozy-keeper', name: 'Island Keeper', emoji: '🏝️', special: true, how: 'Finish a Cozy Island visit on 20 different days.' },
+  { id: 'deepglow-diver', name: 'Lantern of the Deep', emoji: '🏮', special: true, how: 'Clear all 12 deeper floors of Deepglow.' },
+  { id: 'brawl-champion', name: 'Bolt Champion', emoji: '🤖', special: true, how: 'Win all 12 Champion rematches in Bolt Brawlers.' },
+  { id: 'boostball-star', name: 'Rocket Superstar', emoji: '🚀', special: true, how: 'Win all four cups in Boost Ball.' },
+  { id: 'falcon-sky-ace', name: 'Sky Ace', emoji: '🦅', special: true, how: 'Beat the Swarm Queen on wave 40 of Falcon Flight.' },
 ];
 
 const BY_ID = new Map([...HERO_TITLES, ...SPECIAL_TITLES].map((t) => [t.id, t]));

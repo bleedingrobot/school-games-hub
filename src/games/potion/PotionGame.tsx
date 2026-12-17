@@ -68,7 +68,7 @@ import { speak } from '../../speech';
 import { playSound } from '../sounds';
 import { useCenturyDays } from '../../century/unlocks';
 import { frontBack, gameArt, petArt, GOLD_CAULDRON, TOWER_BACK, TOWER_BACK_SMALL, MakerArt, MoonstoneArt, PipArt } from './art';
-import { canDecorate, DecoratePanel, RoomDecor } from './Decorate';
+import { DecoratePanel, decorToBuy, newToBuy, RoomDecor } from './Decorate';
 import { BubbleBook, BubbleFound, RareBubbleButton } from './Bubbles';
 import { PotionError, type ActReply, type BubblePop, type PotionBackend, type ShopView } from './backend';
 import { FloaterLayer, useFloaters } from './Floaters';
@@ -121,6 +121,8 @@ const SPOTS = [
 // Tall enough too: a big phone on its side (932×430) used to count as wide, so the makers list stayed open over the
 // game and never paused it (James, 6 Dec 2026 NZ). Now it gets the makers button, and the list pauses the game.
 const WIDE = '(min-aspect-ratio: 3/2) and (min-width: 900px) and (min-height: 560px)';
+/** localStorage: decorations and shop fronts already looked at on Decorate (see newToBuy). */
+const DECOR_SEEN_KEY = 'potion-decor-seen';
 function useWide(): boolean {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(WIDE).matches);
   useEffect(() => {
@@ -172,6 +174,17 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
   /** The Workshop tab to open on (Decorate now lives in the Workshop, James 14 Dec 2026 NZ). */
   const [extrasTab, setExtrasTab] = useState<WorkshopTab>('orders');
   const openWorkshop = (tab: WorkshopTab) => { setExtrasTab(tab); setExtrasOpen(true); };
+  // Decorations and fronts already looked at on Decorate: they no longer light the gold dot (newToBuy). Kept on this device.
+  const [decorSeen, setDecorSeen] = useState<string[]>(() => { try { const v = JSON.parse(localStorage.getItem(DECOR_SEEN_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } });
+  const [decorLooked, setDecorLooked] = useState(false);
+  const closeWorkshop = () => {
+    setExtrasOpen(false);
+    if (!decorLooked || !view) return;
+    setDecorLooked(false);
+    const next = [...new Set([...decorSeen, ...decorToBuy(view.shop)])];
+    setDecorSeen(next);
+    try { localStorage.setItem(DECOR_SEEN_KEY, JSON.stringify(next)); } catch { /* private mode: it just won't be kept */ }
+  };
   /** A game bubble's game open over the room (docs/plans/potion-games/PLAN.md). */
   const [gameKind, setGameKind] = useState<GameBubble['id'] | null>(null);
   const [freshDecor, setFreshDecor] = useState<string | null>(null);
@@ -919,7 +932,7 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
           <span aria-hidden="true">📖</span> <span className="ps-btn__word">Bubble Book</span> <small>{bookCount(shop)}/{RARE_BUBBLES.length}</small>
         </button>
         <button type="button" className="ps-btn ps-btn--glass ps-btn--extras" data-ready={ordersReady(shop) > 0 || undefined} onClick={() => openWorkshop(ordersReady(shop) > 0 ? 'orders' : extrasTab)} aria-label={ordersReady(shop) > 0 ? `Workshop: ${ordersReady(shop)} order${ordersReady(shop) === 1 ? '' : 's'} ready to collect` : 'Workshop'}>
-          <span aria-hidden="true">🧾</span> <span className="ps-btn__word">Workshop</span>{(ordersReady(shop) > 0 || canDecorate(shop) || (cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal)) && <span className="ps-dot" aria-hidden="true" />}
+          <span aria-hidden="true">🧾</span> <span className="ps-btn__word">Workshop</span>{(ordersReady(shop) > 0 || newToBuy(shop, decorSeen).length > 0 || (cauldron && !cauldron.claimed && cauldron.filled >= cauldron.goal)) && <span className="ps-dot" aria-hidden="true" />}
           {ordersReady(shop) > 0 && <span className="ps-btn__ready">Order ready!</span>}
         </button>
         <button type="button" className="ps-btn ps-btn--glass" onClick={() => setHowTo(true)}>How to play</button>
@@ -1064,8 +1077,8 @@ export function PotionGame({ backend, extra, trial = false }: PotionGameProps) {
       )}
 
       {bookOpen && <BubbleBook shop={shop} onClose={() => setBookOpen(false)} />}
-      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={() => setExtrasOpen(false)} initialTab={extrasTab} decorateDot={canDecorate(shop)}
-        decorate={<DecoratePanel embedded shop={shop} onBuy={buyDecor} onHide={(id, on) => buy({ hide: id, on })} onBuyFront={(id) => moveIn({ front: id }, id)} onShowFront={(id) => moveIn({ show: id }, id)} onSpell={buySpell} onClose={() => setExtrasOpen(false)} days={days} worn={looks.worn} onLook={looks.toggle} />} />}
+      {extrasOpen && <ExtrasPanel shop={shop} cauldron={cauldron} onMix={mixLab} onSun={buySunUp} onClaim={claimCauldron} onCollect={collectTip} onClose={closeWorkshop} initialTab={extrasTab} decorateDot={newToBuy(shop, decorSeen).length > 0} onTab={(t) => { setExtrasTab(t); if (t === 'decorate') setDecorLooked(true); }}
+        decorate={<DecoratePanel embedded shop={shop} onBuy={buyDecor} onHide={(id, on) => buy({ hide: id, on })} onBuyFront={(id) => moveIn({ front: id }, id)} onShowFront={(id) => moveIn({ show: id }, id)} onSpell={buySpell} onClose={closeWorkshop} days={days} worn={looks.worn} onLook={looks.toggle} seen={decorSeen} />} />}
       {gameKind && <GameBox kind={gameKind} shop={shop} onDone={(score) => endGame(gameKind, score)} />}
 
 

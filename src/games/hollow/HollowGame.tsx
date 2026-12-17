@@ -5,8 +5,8 @@
  * server's clock. Taps on the farm go with the next answer, or on their own a moment later.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BUILDINGS, CROPS, MAX_LEVEL, MAX_PLOTS, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT, RIGHT_PER_DAY, TOWNSFOLK, itemName, itemSell, levelXp, plotCost } from '../../../shared/hollow/config';
-import { advance, applyActions, cropOf, isRipe, rainLeft, recipeOf, tipOf, type Action, type Farm, type Order } from '../../../shared/hollow/engine';
+import { BUILDINGS, CROPS, MAX_LEVEL, MAX_PLOTS, ORDERS_PER_DAY, PRODUCTS, RAIN_MAX, RAIN_PER_RIGHT, RIGHT_PER_DAY, TOWNSFOLK, itemName, itemSell, levelXp, plotCost } from '../../../shared/hollow/config';
+import { advance, applyActions, cropOf, isRipe, ordersLeftToday, rainLeft, recipeOf, tipOf, type Action, type Farm, type Order } from '../../../shared/hollow/engine';
 import { QuestionModal, type MarkedAnswer } from '../../maths/QuestionModal';
 import { AchievementPop } from '../../achievements/AchievementPop';
 import { TrophyWonLine } from '../../trophies/TrophyWonLine';
@@ -329,7 +329,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
   const need = levelXp(farm.level);
   const ripe = farm.plots.filter(isRipe).length;
   const empty = farm.plots.filter((p) => !p.crop).length;
-  const ordersReady = farm.orders.filter((o) => o && canFill(farm, o)).length;
+  const ordersReady = ordersLeftToday(farm, now()) > 0 ? farm.orders.filter((o) => o && canFill(farm, o)).length : 0;
   const readyJobs = Object.entries(farm.buildings).reduce((s, [b, jobs]) => s + jobs.filter((j) => j.grown >= (recipeOf(b, j.recipe)?.time ?? Infinity)).length, 0);
   const guideLine = guide && guide !== 'done' ? GUIDE.find((g) => g.id === guide)?.say : guide === 'done' ? GUIDE_DONE : null;
 
@@ -458,10 +458,13 @@ export function unlockWords(level: number): string {
 }
 
 function OrdersPanel({ farm, now, glow, onFill, onSkip }: { farm: Farm; now: number; glow: boolean; onFill: (slot: number) => void; onSkip: (slot: number) => void }) {
+  const left = ordersLeftToday(farm, now);
   return (
     <div>
       <h2 className="hh-h">📋 Orders</h2>
-      <p className="hh-note">Fill an order with things from your barn. It pays more than the market.</p>
+      {left > 0
+        ? <p className="hh-note">Fill an order with things from your barn. It pays more than the market. {left === 1 ? '1 order' : `${left} orders`} left today.</p>
+        : <p className="hh-note hh-note--done">🌙 You filled {ORDERS_PER_DAY} orders today. Great farming! Come back tomorrow for more orders. You can still grow, sell and make things.</p>}
       <div className="hh-orders">
         {farm.orders.map((o, slot) => {
           if (!o) {
@@ -469,7 +472,7 @@ function OrdersPanel({ farm, now, glow, onFill, onSkip }: { farm: Farm; now: num
             return <div key={slot} className="hh-order hh-order--wait">A new order comes in {secondsWords(wait)}.</div>;
           }
           const person = TOWNSFOLK.find((t) => t.id === o.who) ?? TOWNSFOLK[0];
-          const ok = canFill(farm, o);
+          const ok = left > 0 && canFill(farm, o);
           return (
             <div key={slot} className={`hh-order${ok ? ' hh-order--ok' : ''}`}>
               <div className="hh-order__who">

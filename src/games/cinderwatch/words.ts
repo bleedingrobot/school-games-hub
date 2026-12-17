@@ -28,13 +28,15 @@ export const SHORT = {
   wrongLine: 'No tower this time. Your gold is safe.',
   pick: 'Pick a land',
   locked: 'Win the land before this one to open it.',
+  tomorrow: 'Opens tomorrow. One new land each day.',
 } as const;
 
 export const RESULT_LINES = {
   won: 'You saved the beacon!',
   lost: 'The beacon went out.',
   lostCheer: 'Build towers near the start of the road, and upgrade the busy ones. You can do it!',
-  firstWin: 'A new land is open!',
+  firstWin: 'Tomorrow a new land opens:',
+  openNow: 'A new land is open!',
   allLands: 'You have won every land!',
   notSaved: 'That battle couldn’t be saved. Play again to try for points.',
 } as const;

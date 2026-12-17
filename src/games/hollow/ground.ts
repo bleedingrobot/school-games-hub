@@ -127,3 +127,42 @@ export function buildGround(anisotropy: number, field: [number, number, number, 
 
 /** True once the ground is painted (the scene then keeps its fog light so the painting shows). */
 export const groundPainted = (): boolean => !!paintUrl('ground/grass');
+
+const spriteMats = new Map<string, THREE.SpriteMaterial>();
+let shadowTex: THREE.CanvasTexture | null | undefined;
+
+/**
+ * A painted tree (docs/hollow-art/config.json, folder trees) standing at its foot, `height` units tall, with a soft shadow
+ * under it; null until that painting exists (the 3D model stands in).
+ */
+export function paintedTree(name: string, height: number): THREE.Object3D | null {
+  const u = paintUrl(`trees/${name}`);
+  if (!u) return null;
+  let mat = spriteMats.get(name);
+  if (!mat) {
+    const t = loader.load(u, (tex) => {
+      const img = tex.image as { width: number; height: number };
+      for (const s of sprites.get(name) ?? []) s.scale.set((s.userData.h * img.width) / img.height, s.userData.h, 1);
+    });
+    t.colorSpace = THREE.SRGBColorSpace;
+    mat = new THREE.SpriteMaterial({ map: t, alphaTest: 0.4, fog: true });
+    spriteMats.set(name, mat);
+  }
+  const g = new THREE.Group();
+  const s = new THREE.Sprite(mat);
+  s.center.set(0.5, 0.02);
+  s.userData.h = height;
+  const img = mat.map?.image as { width: number; height: number } | undefined;
+  s.scale.set(img?.width ? (height * img.width) / img.height : height, height, 1);
+  s.raycast = () => {};
+  sprites.set(name, [...(sprites.get(name) ?? []), s]);
+  g.add(s);
+  if (shadowTex === undefined) shadowTex = softMask(true, 0.9);
+  if (shadowTex) {
+    const sh = flat(height * 0.7, height * 0.45, new THREE.MeshBasicMaterial({ color: '#203a10', alphaMap: shadowTex, transparent: true, opacity: 0.35, depthWrite: false }), 0.4, 0.02, 0.2);
+    sh.raycast = () => {};
+    g.add(sh);
+  }
+  return g;
+}
+const sprites = new Map<string, THREE.Sprite[]>();
