@@ -12,12 +12,86 @@ import type { AnimName, MoveKey } from '../../../shared/brawl/moves';
 import { paintColour } from '../../../shared/brawl/garage';
 import type { RivalLook } from '../../../shared/brawl/rivals';
 import { fightRival, rivalByN } from '../../../shared/brawl/rivals';
+import { artUrl, picture } from './art';
 
 export interface RobotLook extends RivalLook {
   /** The pupil's head top id (antenna, mohawk, cap, crown, horns, propeller) or null. */
   top?: string | null;
   /** Visor eye colour. */
   eyes?: string;
+  /** Painted parts folder (art/paint/parts/<parts>/): 'hero' (painted white, tinted to the paint colour) or a rival's number. */
+  parts?: string;
+  /** A Champion rematch: painted robots get a gold glow (the drawn ones a gold trim). */
+  champion?: boolean;
+}
+
+type PartName = 'head' | 'body' | 'glove' | 'boot';
+const PART_NAMES: readonly PartName[] = ['head', 'body', 'glove', 'boot'];
+type Paintable = HTMLImageElement | HTMLCanvasElement;
+
+/** The robot's four painted parts once all have loaded (starting the downloads), else null: the drawn stand-in shows meanwhile. */
+function partsOf(look: RobotLook): Record<PartName, HTMLImageElement> | null {
+  if (!look.parts) return null;
+  const out = {} as Record<PartName, HTMLImageElement>;
+  let ok = true;
+  for (const n of PART_NAMES) {
+    const img = picture(`parts/${look.parts}/${n}`);
+    if (img) out[n] = img;
+    else ok = false;
+  }
+  return ok ? out : null;
+}
+
+/** True once a look's painted parts are ready to draw (or it has none), so a still picture knows it can stop redrawing. */
+export const robotReady = (look: RobotLook): boolean =>
+  !look.parts || PART_NAMES.some((n) => !artUrl(`parts/${look.parts}/${n}`)) || partsOf(look) !== null;
+
+const tints = new Map<string, HTMLCanvasElement>();
+/** A white painted part tinted to a colour (multiply keeps the painted shading), cached. */
+function tinted(img: HTMLImageElement, key: string, colour: string): Paintable {
+  const id = `${key}|${colour}`;
+  let c = tints.get(id);
+  if (!c && typeof document !== 'undefined') {
+    c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const x = c.getContext('2d');
+    if (!x) return img;
+    x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = 'multiply';
+    x.fillStyle = colour;
+    x.fillRect(0, 0, c.width, c.height);
+    x.globalCompositeOperation = 'destination-in';
+    x.drawImage(img, 0, 0);
+    tints.set(id, c);
+  }
+  return c ?? img;
+}
+
+const sizeOf = (img: Paintable): [number, number] =>
+  img instanceof HTMLCanvasElement ? [img.width, img.height] : [img.naturalWidth, img.naturalHeight];
+
+/**
+ * Draws a painted part fitted inside a w x h box centred on (cx, cy), turned by `angle`. `flash` (0..1) brightens it for a hit;
+ * `dim` darkens a powered-down robot.
+ */
+function part(ctx: CanvasRenderingContext2D, img: Paintable, cx: number, cy: number, w: number, h: number, angle = 0, flash = 0, dim = false): void {
+  const [iw, ih] = sizeOf(img);
+  if (!iw || !ih) return;
+  const k = Math.min(w / iw, h / ih);
+  const dw = iw * k;
+  const dh = ih * k;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (angle) ctx.rotate(angle);
+  if (dim) ctx.globalAlpha = 0.75;
+  ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+  if (flash > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = flash * 0.7;
+    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+  }
+  ctx.restore();
 }
 
 export interface RobotDraw {
@@ -435,6 +509,50 @@ export function drawRobot(ctx: CanvasRenderingContext2D, d: RobotDraw): void {
   const sB: Pt = [lean + 4, shoulderY];
 
   const trim = col(look.trim);
+  const painted = partsOf(look);
+  if (painted) {
+    const hero = look.parts === 'hero';
+    const gloveCol = look.colour === '#ff8a1f' ? '#e0372d' : shade(look.trim, 0.35);
+    const pic = (n: PartName, colour: string): Paintable => (hero ? tinted(painted[n], `hero-${n}`, colour) : painted[n]);
+    const body = pic('body', shade(look.colour, 0.1));
+    const headPic = pic('head', shade(look.colour, 0.15));
+    const glovePic = pic('glove', shade(gloveCol, 0.1));
+    const bootPic = pic('boot', shade(look.trim, 0.2));
+    const dim = !powered;
+    if (look.champion && powered) {
+      const g = ctx.createRadialGradient(lean, -80, 20, lean, -80, 110);
+      g.addColorStop(0, 'rgba(255, 213, 74, 0.45)');
+      g.addColorStop(1, 'rgba(255, 213, 74, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(-120, -200, 240, 210);
+    }
+    const boot = (hip: Pt, at: Pt) => {
+      limb(ctx, hip, [at[0], at[1] - 8], 15, '#8f9aa8', '#3d4852');
+      part(ctx, bootPic, at[0] + 4, at[1] - 14, 40, 38, 0, k, dim);
+    };
+    const fist = (at: Pt, sh: Pt, r: number) => {
+      limb(ctx, sh, at, 11, '#8f9aa8', '#3d4852');
+      part(ctx, glovePic, at[0], at[1], r * 2.8, r * 2.8, Math.atan2(at[1] - sh[1], at[0] - sh[0]) * 0.6, k, dim);
+    };
+    boot(hipB, pose.bf);
+    fist(pose.gb, sB, 14);
+    const torsoTop = shoulderY - 10;
+    const torsoBottom = hipY + 10;
+    part(ctx, body, lean, (torsoTop + torsoBottom) / 2, bodyW * 2 + 22, torsoBottom - torsoTop + 8, 0, k, dim);
+    const hy = shoulderY - 6 - 22 - rise * 0.15;
+    part(ctx, headPic, lean + 4, hy, 64, 60, powered ? 0 : 0.35, k, dim);
+    if (hero && look.top) {
+      ctx.save();
+      ctx.translate(lean + 4, hy + 2);
+      if (!powered) ctx.rotate(-0.5);
+      top(ctx, look.top, d.time, edge);
+      ctx.restore();
+    }
+    boot(hipF, pose.ff);
+    fist(pose.gf, sF, 16);
+    ctx.restore();
+    return;
+  }
   // Back limbs first.
   foot(ctx, hipB, pose.bf, col(look.trim, 0.1), edge, col(look.colour, -0.2));
   glove(ctx, pose.gb, sB, col(shade(look.trim, 0.25)), edge, trim, 14);
@@ -523,11 +641,11 @@ export function drawSpark(ctx: CanvasRenderingContext2D, x: number, y: number, v
 /** The pupil's robot in its paint colour and head top. */
 export function pupilLook(paint: string, topId: string | null): RobotLook {
   const colour = paintColour(paint);
-  return { colour, trim: shade(colour, -0.45), shape: 'box', size: 1, top: topId, eyes: '#7be0ff' };
+  return { colour, trim: shade(colour, -0.45), shape: 'box', size: 1, top: topId, eyes: '#7be0ff', parts: 'hero' };
 }
 
 /** A rival's robot (rival 1 to 12); a Champion rematch has its gold trim. */
 export function rivalLook(n: number, champion = false): RobotLook {
   const r = fightRival(n, champion) ?? rivalByN(n);
-  return { ...(r?.look ?? { colour: '#7a8b99', trim: '#3d4852', shape: 'box', size: 1 }), eyes: champion ? '#ffd54a' : '#ff7ad0' };
+  return { ...(r?.look ?? { colour: '#7a8b99', trim: '#3d4852', shape: 'box', size: 1 }), eyes: champion ? '#ffd54a' : '#ff7ad0', parts: String(n), champion };
 }
