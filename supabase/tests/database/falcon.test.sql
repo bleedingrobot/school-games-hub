@@ -3,7 +3,7 @@
 -- Run on a throw-away copy: scripts/scratch-db.sh falcon, then scripts/scratch-test.sh falcon supabase/tests/database/falcon.test.sql
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(42);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'ana@douglaspark.school.nz'),
@@ -83,7 +83,8 @@ select ok(exists (select 1 from public.hub_games where id = 'falcon' and switch_
   'Falcon Flight is registered with its hooks and keeps its achievements through New Season');
 select is(public.falcon_counts(pg_temp.id('0a')),
   '{"falcon_waves": 2, "falcon_popped": 120, "falcon_bosses": 1, "falcon_crates": 7, "falcon_stars_total": 900, "falcon_weapons": 2,
-    "falcon_flawless": 1, "falcon_golds": 1, "falcon_wingmates": 2, "falcon_bombs": 5}'::jsonb,
+    "falcon_flawless": 1, "falcon_golds": 1, "falcon_wingmates": 2, "falcon_bombs": 5, "falcon_far_golds": 0, "falcon_far_popped": 0,
+    "falcon_boss_16": 0, "falcon_boss_20": 0, "falcon_boss_24": 0, "falcon_boss_28": 0, "falcon_boss_32": 0, "falcon_boss_36": 0, "falcon_boss_40": 0}'::jsonb,
   'two waves cleared, the Crab-Tank beaten, robots, crates, stars, weapons (a special and level 4 guns), flawless, a gold, wingmates and bombs');
 select public.game_progress_changed(pg_temp.id('0a'), 'falcon');
 select ok(exists (select 1 from public.achievements where player = pg_temp.id('0a') and achievement = 'falcon-wheels-up')
@@ -96,6 +97,19 @@ select ok(public.falcon_save_progress(pg_temp.id('0a'), 3, '{"waves": {"12": {"c
 select pg_temp.reset();
 select is((select array_agg(trophy order by trophy) from public.trophies where player = pg_temp.id('0a') and trophy in ('falcon-flight', 'golden-falcon')),
   array['falcon-flight'], 'beating the Scrap King gives the Falcon Flight Trophy (and not the Golden Falcon)');
+
+-- The Far Islands (20261217185514_falcon_rewards.sql): golds on waves 13-40 don't count towards Gold Wings or Golden Falcon.
+select pg_temp.act_as_server();
+select ok(public.falcon_save_progress(pg_temp.id('0a'), 4, '{"farPopped": 1200, "waves": {"16": {"clears": 1, "medal": "gold"}, "20": {"clears": 2, "medal": "gold"}, "5": {"clears": 1, "medal": "gold"}}}'), 'a save with Far Islands waves lands');
+select pg_temp.reset();
+select is((select jsonb_build_object('golds', c -> 'falcon_golds', 'far', c -> 'falcon_far_golds', 'popped', c -> 'falcon_far_popped', 'b16', c -> 'falcon_boss_16', 'b24', c -> 'falcon_boss_24')
+  from (select public.falcon_counts(pg_temp.id('0a')) c) x), '{"golds": 1, "far": 2, "popped": 1200, "b16": 1, "b24": 0}'::jsonb, 'Far Islands golds, robots and bosses are counted apart from the home golds');
+select pg_temp.act_as_server();
+select ok(public.falcon_save_progress(pg_temp.id('0a'), 5, (select jsonb_build_object('modes', jsonb_build_object('rush', jsonb_build_object('finished', 1)),
+  'waves', (select jsonb_object_agg(n::text, jsonb_build_object('clears', 1, 'medal', 'gold')) from generate_series(1, 40) n))) ), 'a save with all 40 waves gold and Boss Rush finished lands');
+select pg_temp.reset();
+select is((select array_agg(trophy order by trophy) from public.trophies where player = pg_temp.id('0a') and trophy like 'falcon-%' or trophy = 'golden-falcon' and player = pg_temp.id('0a')),
+  array['falcon-boss-rush', 'falcon-far-ace', 'falcon-flight', 'falcon-queen', 'golden-falcon'], '... which gives the Queen, Far Islands Ace, Boss Rush and Golden Falcon trophies');
 
 -- ---- The teacher's read of one pupil, and the shared functions ----
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b', 'ben@douglaspark.school.nz');

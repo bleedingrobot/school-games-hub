@@ -1,6 +1,6 @@
 # Falcon Flight: the Far Islands (7 new areas)
 
-Status: planned 17 Dec 2026 NZ from James's votes; building stage by stage (branch `claude/project-thread-myaymv`).
+Status: planned 17 Dec 2026 NZ from James's votes; building stage by stage (branch `claude/project-thread-myaymv`). A.1-A.5 done; next A.6 (art and music).
 **A.1 done** (17 Dec): engine, 7 robots, robots from below, 7 hazards (each warns 1 s first), 7 boss moves, waves 13-40 in
 sectors 4-10, Far Islands unlock, server replays 13-40, the bot clears all 40 waves in the sim; stand-in drawings and a plain
 list of the Far Islands areas on the map (A.2 makes them proper); Bella clips for the new wave names and lines.
@@ -17,7 +17,15 @@ checkpoint every minute (right: +30 shield and bonus stars; wrong: nothing lost)
 replayed by the server (wave 'rush' / 'endless', outcome 'finished' or 'limped': migration `20261217184842_falcon_modes.sql`), pay
 stars like replays (a first Boss Rush finish in full), honour Gentle and the maths switch (maths off: no crates or checkpoints).
 Saved for A.5 in `falcon_saves.progress`: `modes.rush { goes, finished, best (steps), bosses }`, `modes.endless { goes, best
-(seconds), checkpoints }`, `farPopped` (Swarm popped in waves 13-40, counted from A.4 on). Kea lines with Bella clips. Next: A.5.
+(seconds), checkpoints }`, `farPopped` (Swarm popped in waves 13-40, counted from A.4 on). Kea lines with Bella clips.
+**A.5 done** (17 Dec): migration `20261217185514_falcon_rewards.sql`. 10 achievements (sorts 13-22): falcon-octopus, -kite, -walrus,
+-drill, -crane, -owl, -swarm-queen (each = that boss's wave cleared, measures `falcon_boss_16`..`_40`), falcon-all-waves (`falcon_waves`
+goal 40), falcon-far-gold (`falcon_far_golds` goal 10, waves 13-40), falcon-far-popper (`falcon_far_popped` 1000). 3 trophies from the
+`falcon_save_trophies` trigger (once, only when the feat comes true in that save): falcon-queen (wave 40 cleared), falcon-far-ace (gold
+on all 28 waves 13-40), falcon-boss-rush (`modes.rush.finished` > 0). **Home meaning kept:** `falcon_golds` (Gold Wings, goal 12) and
+the Golden Falcon trophy now count golds on waves 1-12 only; wheels-up, the three boss achievements and Falcon Flight Trophy already
+named their waves. Nothing dropped or revoked. The three trophy ids are in `TROPHY_ART` (src/avatar/paintedArt.ts); the code shows
+the drawn stand-in until `src/avatar/art/trophies/<id>-<bronze|silver|gold>[-small].webp` exist (A.6 paints them).
 
 Vote page: https://claude.ai/artifact/WqiS87HRQABAfeJgyAmwqh (picks in its db `votes`).
 James's picks (17 Dec, 5:31pm NZ): YES to everything below. NO Daily Sky. "Two new waves a day in holidays" not voted: not built.
