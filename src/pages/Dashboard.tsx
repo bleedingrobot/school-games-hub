@@ -5,6 +5,7 @@ import { bonkersOn, bonkersQuest } from '../games/bonkers';
 import { AvatarImage } from '../avatar/AvatarImage';
 import { ClassWarpCard } from '../components/ClassWarpCard';
 import { ActivityCard, GameCard } from '../components/GameCard';
+import { CompactTile } from '../components/CompactTile';
 import { nzDay } from '../../shared/monsters/world/battleCap';
 import { spottedNote } from '../../shared/monsters/world/weather';
 import { recentGamesFrom, RecentList, type RecentGame } from '../components/MyGames';
@@ -172,6 +173,8 @@ interface Tile {
   id: string;
   group: DashboardGroup | undefined;
   card: ReactNode;
+  /** The same game as a small tile, for the compact page. */
+  mini: ReactNode;
 }
 
 /**
@@ -300,7 +303,10 @@ function DashboardPage() {
   const gamesLocked = trainingOn() && gate.ready && gate.locked;
 
   // Each person's own layout: folded-away sections and games pinned to the top (James, 4 Nov 2026).
-  const { isCollapsed, toggleCollapsed, isPinned, togglePinned, layout } = useHomeLayout(meId);
+  const { isCollapsed, toggleCollapsed, isPinned, togglePinned, layout, compact, setCompact } = useHomeLayout(meId);
+  // The compact page (James, 17 Dec 2026): every game as a small tile, a slim top line, and the extras left to their own pages.
+  const show = (tile: Tile) => (compact ? tile.mini : tile.card);
+  const grid = (extra = '') => (compact ? 'game-grid game-grid--compact' : `game-grid${extra}`);
   // Every card on the page, with the group it belongs in. A pinned card moves to Pinned, at the top.
   const tiles: Tile[] = shownGames
     .filter((game) => GAME_GROUPS.some((g) => g.group === game.group))
@@ -323,6 +329,19 @@ function DashboardPage() {
           onPinChange={() => togglePinned(game.id)}
         />
       ),
+      mini: (
+        <CompactTile
+          key={game.id}
+          id={game.id}
+          name={game.name}
+          to={game.noBots ? `/${game.id}` : `/${game.id}?bot=${levelFor(game.id)}`}
+          colours={game.colours}
+          Icon={game.Icon}
+          dev={game.inDevelopment}
+          done={moves[game.id]?.allDone}
+          ready={!!game.nextPart && nextParts[game.id] === false}
+        />
+      ),
     }));
   // Quick looks is a training activity, but it sits with the foundational games (James, 4 Nov 2026), straight after Robin's
   // counting: seeing small numbers at a glance comes next (James, 10 Nov 2026).
@@ -343,6 +362,7 @@ function DashboardPage() {
           onPinChange={() => togglePinned('quick-looks')}
         />
       ),
+      mini: <CompactTile key="quick-looks" id="quick-looks" name="Quick looks" to="/training?quick=1" colours={['#4f9e45', '#8fcdf0']} />,
     });
   // Training's card, in the same look as the games (dashboard plan D1). It has its own section, but can be pinned like a game.
   const trainingTile: Tile | null = trainingOn()
@@ -361,6 +381,7 @@ function DashboardPage() {
             onPinChange={() => togglePinned('training')}
           />
         ),
+        mini: <CompactTile key="training" id="training" name="Training" to="/training" colours={['#2f6fb5', '#7fc4e8']} />,
       }
     : null;
   if (trainingTile) tiles.push(trainingTile);
@@ -382,6 +403,7 @@ function DashboardPage() {
               onPinChange={() => togglePinned('century')}
             />
           ),
+          mini: <CompactTile key="century" id="century" name="Century Club" to="/century" colours={['#f2a516', '#3b6fd8']} />,
         }
       : null;
   if (centuryTile) tiles.push(centuryTile);
@@ -397,15 +419,15 @@ function DashboardPage() {
   const myTiles = [...pinnedTiles, ...(popular ? fill(top?.classGames ?? []) : played)].slice(0, Math.max(MY_GAMES_SHOWN, pinnedTiles.length));
   const topTiles = MY_GAMES_ON ? myTiles : pinnedTiles;
   return (
-    <div className="dashboard">
+    <div className={compact ? 'dashboard dashboard--compact' : 'dashboard'}>
       <section className="hero" aria-labelledby="hero-title">
         <Link to="/profile" className="hero__avatar" aria-label="Change my avatar">
-          <AvatarImage avatar={profile?.avatar} size={64} />
+          <AvatarImage avatar={profile?.avatar} size={compact ? 36 : 64} />
         </Link>
         <div className="hero__text">
-          <p className="hero__hello">Kia ora,</p>
+          {!compact && <p className="hero__hello">Kia ora,</p>}
           <h1 id="hero-title">{profile?.display_name}</h1>
-          <OnlineNowChip enabled={profile?.role === 'student'} />
+          {!compact && <OnlineNowChip enabled={profile?.role === 'student'} />}
           {progress && (
             <div className="hero__meta">
               <HeroPoints progress={progress} shelf={answer?.trophyShelf ?? undefined} />
@@ -421,6 +443,9 @@ function DashboardPage() {
               <span aria-hidden="true">▶</span> Play
             </Link>
           )}
+          <button type="button" className="hero__view" onClick={() => setCompact(!compact)} aria-pressed={compact} title="You can change this in your profile too">
+            <span aria-hidden="true">{compact ? '⊞' : '⊟'}</span> {compact ? 'Full page' : 'Compact'}
+          </button>
           {pupil && (
             <Link className="hero__warp" to="/warp">
               <span aria-hidden="true">🌀</span> Class Warp
@@ -447,7 +472,7 @@ function DashboardPage() {
         {!pupil && <ClassLiveCard classId={rememberedClass() ?? 'mine'} />}
 
         {/* New games, pictures and achievements, for pupils (src/news/hubNews.ts). */}
-        {meId && <WhatsNew me={meId} today={nzDay(Date.now())} canSee={(game) => tiles.some((t) => t.id === game)} />}
+        {meId && !compact && <WhatsNew me={meId} today={nzDay(Date.now())} canSee={(game) => tiles.some((t) => t.id === game)} />}
 
         {/* Christmas Spirit, December 2026: Years 4 to 6 and teachers (the server answers nothing for anyone else). */}
         {meId && <XmasSpirit me={meId} />}
@@ -458,13 +483,13 @@ function DashboardPage() {
         {/* Teachers see their class's quest too, so they can play along. */}
         {answer?.classQuests.map((quest) => <QuestBar key={quest.quest.id} quest={quest} moves={answer.moves} />)}
 
-        {answer?.recentTrophies && <RecentTrophies trophies={answer.recentTrophies} />}
+        {!compact && answer?.recentTrophies && <RecentTrophies trophies={answer.recentTrophies} />}
 
         <TrainingGateBanner />
 
-        {pupil && <SeasonNote note={answer?.seasonNote} />}
+        {pupil && !compact && <SeasonNote note={answer?.seasonNote} />}
 
-        {pupil && <ClassWarpCard homePage={cardsFrom} answer={answer} />}
+        {pupil && !compact && <ClassWarpCard homePage={cardsFrom} answer={answer} />}
 
         {goingChips.length > 0 && (
           <section className="in-progress in-progress--chips" aria-label="Games still going">
@@ -499,7 +524,7 @@ function DashboardPage() {
               collapsed={isCollapsed('pinned')}
               onToggle={() => toggleCollapsed('pinned')}
             >
-              <div className={MY_GAMES_ON ? 'game-grid game-grid--mine' : 'game-grid'}>{topTiles.map((tile) => tile.card)}</div>
+              <div className={grid(MY_GAMES_ON ? ' game-grid--mine' : '')}>{topTiles.map(show)}</div>
             </GameGroup>
           )}
           {GAME_GROUPS.map((group) => {
@@ -520,7 +545,7 @@ function DashboardPage() {
                     onToggle={() => toggleCollapsed(group.group)}
                   >
                     {groupTiles.length > 0 ? (
-                      <div className="game-grid">{groupTiles.map((tile) => tile.card)}</div>
+                      <div className={grid()}>{groupTiles.map(show)}</div>
                     ) : (
                       <p className="game-group__empty">All pinned to the top.</p>
                     )}
@@ -532,7 +557,7 @@ function DashboardPage() {
                     {[trainingTile, centuryTile].every((t) => !t || isPinned(t.id)) ? (
                       <p className="game-group__empty">Pinned to the top.</p>
                     ) : (
-                      <div className="game-grid">{[trainingTile, centuryTile].map((t) => (t && !isPinned(t.id) ? t.card : null))}</div>
+                      <div className={grid()}>{[trainingTile, centuryTile].map((t) => (t && !isPinned(t.id) ? show(t) : null))}</div>
                     )}
                   </GameGroup>
                 )}
@@ -551,8 +576,14 @@ function DashboardPage() {
           <Link to="/profile#stats" className="quick-link">
             <span aria-hidden="true">📊</span> <strong>See my stats</strong>
           </Link>
+          {compact && (
+            <Link to="/achievements" className="quick-link">
+              <span aria-hidden="true">🏆</span> <strong>Achievements</strong>
+            </Link>
+          )}
         </nav>
 
+        {compact ? null : (
         <div className="panel-grid">
           <section className="panel" aria-labelledby="recent-title">
             <div className="panel__head">
@@ -603,6 +634,7 @@ function DashboardPage() {
             )}
           </section>
         </div>
+        )}
         </>
       )}
     </div>
