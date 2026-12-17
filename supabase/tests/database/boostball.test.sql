@@ -77,7 +77,7 @@ select pg_temp.act_as_server();
 select public.boostball_save_progress(pg_temp.id('0a'), 1, pg_temp.progress(4, 100));
 select pg_temp.reset();
 select is((select array_agg(trophy order by trophy) from public.trophies where player = pg_temp.id('0a') and trophy like 'boostball-%'),
-  array['boostball-champions', 'boostball-golden-boot'], 'four cups and 100 goals give the Champions Cup and the Golden Boot');
+  array['boostball-champions', 'boostball-golden-boot', 'boostball-star-pic'], 'four cups and 100 goals give the Champions Cup and the Golden Boot (and the Rocket Superstar picture, 20261218112603)');
 
 select * from finish();
 rollback;
