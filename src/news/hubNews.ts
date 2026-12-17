@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'cozy-cup-music-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏆',
+    title: 'Cozy Island: a trophy and music',
+    text: 'Visit on 20 different days to win the Cozy Island Cup. Plus calm island music!',
+    game: 'cozy',
+  },
+  {
     id: 'tinytown-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🏘️',
