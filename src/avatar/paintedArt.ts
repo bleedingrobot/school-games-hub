@@ -143,6 +143,8 @@ export const TROPHY_ART: Record<string, string> = {
   'snack-hole-cup': 'snack-hole-cup',
   // KleptoKitty (docs/klepto-trophies-art/config.json).
   'klepto-paw-trophy': 'klepto-paw-trophy',
+  // Hearthlight solo (docs/hearthlight-art/config.json; none shows until the file exists).
+  'hearthlight-trophy': 'hearthlight-hearth-trophy',
   // Citty (not painted yet; the drawn stand-in shows until the files exist).
   'citty-lantern-trophy': 'citty-lantern-trophy',
   // Harvest Hollow (docs/hollow-trophies-art/config.json).
