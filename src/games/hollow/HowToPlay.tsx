@@ -12,7 +12,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
         <button type="button" className="hh-btn" onClick={onClose}>Back to the farm</button>
       </header>
       <h2 className="hh-h3">Maths makes the rain</h2>
-      <p>Tap the rain cloud (or the well) for a question. Every right answer brings <b>{RAIN_PER_RIGHT} seconds of rain</b> and a few coins. Crops, animals and workshops all work at full speed while it rains. You can store up to {RAIN_MAX / 60} minutes of rain.</p>
+      <p>Tap the rain cloud (or the well) for a question. Every right answer brings <b>{RAIN_PER_RIGHT} seconds of rain</b> and a few coins. Crops, animals and workshops all work at full speed while it rains. Keep answering in a row to store up to {RAIN_MAX / 60} minutes of rain, or go back to the farm whenever you like.</p>
       <p>With no rain your farm still grows slowly ({Math.round(SLOW_SPEED * 100)}% speed), even when the game is closed, for up to {SLOW_CAP / 3600} hours. There is no clock on the questions: take your time. You can get up to {RIGHT_PER_DAY} right answers a day.</p>
       <h2 className="hh-h3">Grow, harvest, sell</h2>
       <p>Pick a seed at the bottom, then tap an empty plot to plant it (or 🌱 Plant to fill every empty plot). Ripe crops bounce: tap them (or ✂️ Harvest) to put them in your barn. You start with {START_PLOTS} plots and can buy more, up to {MAX_PLOTS}.</p>
