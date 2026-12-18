@@ -132,6 +132,8 @@ export const TROPHY_ART: Record<string, string> = {
   'cinderwatch-keeper': 'cinderwatch-keeper',
   'golden-beacon': 'golden-beacon',
   'cinderwatch-twenty': 'cinderwatch-twenty',
+  // Marble Rush machine courses (docs/marble-machines-art/config.json; none shows until the file exists).
+  'marble-machines': 'marble-machines',
   // Bolt Brawlers (docs/brawl-trophies-art/config.json).
   'bolt-brawlers-belt': 'bolt-brawlers-belt',
   'golden-gloves': 'golden-gloves',

@@ -42,6 +42,11 @@ export function HowToPlayBody({ mathsAllowed }: { mathsAllowed: boolean }) {
           <strong>geysers</strong> throw you into the air. <strong>Conveyor belts</strong> push you along. Watch for <strong>crumbling floors</strong>, <strong>sweeping arms</strong>
           {' '}and <strong>gusts of wind</strong>: they move in a pattern you can learn.
         </p>
+        <p>
+          On the machine courses: <strong>blue arrow strips</strong> launch you fast, <strong>red brake pads</strong> slow you down, and{' '}
+          <strong>wooden boards</strong> shake and drop away if you stay on them. Hop on a <strong>moving platform</strong> when it stops at your end and keep still while it carries you.
+          A <strong>turning bridge</strong> swings round: wait in the middle while it turns. <strong>Spinning bars</strong> shove you sideways.
+        </p>
       </section>
       <section aria-labelledby="mh-hard">
         <h3 id="mh-hard">Hard mode</h3>

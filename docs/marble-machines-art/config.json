@@ -1,0 +1,86 @@
+{
+  "_from": "docs/falcon-trophies-art/config.json. Marble Rush machine courses (docs/plans/marble-loco/PLAN.md): two course backdrops (also the course cards) and the Machine Master trophy in bronze, silver and gold.",
+  "game": "marble-machines",
+  "filename_prefix": "marble-machines/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "scene",
+  "seed_by": "name+style",
+  "styles": {
+    "scene": "Soft painted children's picture-book landscape, gentle flat shading, bright cheerful colours, warm sunny light, simple clean shapes, a calm open sky across the top half, wide cinematic view, no text, no letters, no numbers, no people, no logos. ",
+    "epic": "Epic collectible-card illustration, luminous painterly fantasy art, a radiant sunburst of light rays behind the subject, glowing magic particles and lens sparkles, mirror-bright metal, rich saturated colour, deep dark midnight-blue and violet jewel-toned background, one subject, large and centred, filling the square, bold clear silhouette, bright, cheerful and heroic, a lone object like a trophy icon, no people, no person, no figure, no character, no silhouette, no head, no face, no text, no letters, no numbers. "
+  },
+  "inbox": "~/dragon-art-inbox/marble-machines",
+  "picks": "docs/marble-machines-art/picks.json",
+  "art_dir": "src",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "harbour-cranes",
+      "prompt": "A busy New Zealand container port on a sunny day, seen across calm blue harbour water: tall orange container cranes, colourful stacked shipping containers in red, blue and green, a big cargo ship at the wharf, tugboats, seagulls, and a round green volcanic mountain rising beside the harbour entrance, low green hills behind, the lower third of the picture is open calm sea water.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "scene",
+      "folder": "games/marble/art",
+      "file": "harbour-cranes",
+      "max": 2016
+    },
+    {
+      "name": "steampunk-works",
+      "prompt": "A whimsical Victorian steampunk town square in New Zealand made of creamy white limestone buildings with tall columns, giant brass cogwheels and copper pipes on the walls, puffing steam chimneys, a fanciful old steam train engine decorated with gears and spikes, hot-air balloons in the sky, warm golden afternoon light, the lower third of the picture is open paved stone ground.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "scene",
+      "style": "scene",
+      "folder": "games/marble/art",
+      "file": "steampunk-works",
+      "max": 2016
+    },
+    {
+      "name": "marble-machines-bronze",
+      "prompt": "Close-up of a trophy: a glass marble with a bright blue swirl inside, held in the teeth of three interlocking cogwheels, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of warm polished bronze metal, ornate engraving, a soft warm glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "marble-machines-bronze",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "marble-machines-silver",
+      "prompt": "Close-up of a trophy: a glass marble with a bright blue swirl inside, held in the teeth of three interlocking cogwheels, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of gleaming bright silver metal, ornate engraving, a cool silvery shimmer. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "marble-machines-silver",
+      "max": 512,
+      "small": 160
+    },
+    {
+      "name": "marble-machines-gold",
+      "prompt": "Close-up of a trophy: a glass marble with a bright blue swirl inside, held in the teeth of three interlocking cogwheels, mounted on top of a round stepped trophy stand with a plain smooth base, no writing, made of shining polished gold metal, ornate engraving, a rich golden glow. The trophy stands on its own. Nothing else in the picture.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "icon",
+      "style": "epic",
+      "folder": "avatar/art/trophies",
+      "file": "marble-machines-gold",
+      "max": 512,
+      "small": 160
+    }
+  ]
+}
