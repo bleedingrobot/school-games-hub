@@ -28,6 +28,8 @@ export class Hub {
   private playMap: HTMLDivElement;
   private playMapName: HTMLSpanElement;
   private playMapStars: HTMLSpanElement;
+  /** Hub addition: an obvious way to the Maps tab (the tab icons have no names on phones). */
+  private changeMap: HTMLButtonElement;
   private playInfo: HTMLDivElement;
   private playBtn: HTMLButtonElement;
   private cards: Card[] = [];
@@ -62,6 +64,7 @@ export class Hub {
     this.playMapName = h('span');
     this.playMapStars = h('span', { class: 'sn-play-stars' });
     this.playMap = h('div', { class: 'sn-play-map' }, this.playMapName, this.playMapStars);
+    this.changeMap = h('button', { class: 'sn-change-map', onclick: () => this.openMaps() }, '🗺️ Change map');
     this.playInfo = h('div', { class: 'sn-play-info' });
     this.playBtn = h('button', { class: 'sn-play-btn', onclick: () => this.onPlay?.() }, h('span', { class: 'sn-play-icon' }, '▶'), 'PLAY');
     this.root = h(
@@ -74,7 +77,7 @@ export class Hub {
         h('div', { class: 'sn-top-stats' }, this.cashWrap, this.dm, this.stars),
         settings,
       ),
-      h('div', { class: 'sn-play-area' }, this.modeSwitch, h('div', { class: 'sn-play-map-row' }, this.prevMap, this.playMap, this.nextMap), this.playBtn, this.playInfo),
+      h('div', { class: 'sn-play-area' }, this.modeSwitch, h('div', { class: 'sn-play-map-row' }, this.prevMap, this.playMap, this.nextMap), this.changeMap, this.playBtn, this.playInfo),
       h('div', { class: 'sn-panel' }, this.tabBar, this.content),
     );
     parent.appendChild(this.root);
@@ -98,6 +101,14 @@ export class Hub {
     this.pressed = null;
     this.api.save.flags[`tab_${id}`] = true;
     this.dirty = true;
+  }
+
+  /** Opens the Maps tab and brings the panel into view. */
+  private openMaps(): void {
+    this.selectTab('maps');
+    this.rebuild();
+    this.content.scrollTop = 0;
+    this.content.closest('.sn-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /** Selects the open Tour map `dir` steps before or after the selected one. */
@@ -212,6 +223,7 @@ export class Hub {
     toggleClass(this.stars, 'sn-hidden', !tour);
     toggleClass(this.prevMap, 'sn-hidden', !tour);
     toggleClass(this.nextMap, 'sn-hidden', !tour);
+    toggleClass(this.changeMap, 'sn-hidden', tour || !TABS.find((t) => t.id === 'maps')!.visible(s));
     if (tour) {
       this.updateTour(s);
       for (const c of this.cards) c.update();
