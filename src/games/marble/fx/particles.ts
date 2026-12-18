@@ -1,5 +1,7 @@
 /**
- * Little bursts of dots: sand puffs, splashes, sparkles and confetti.
+ * Little bursts of dots: sand puffs, splashes, sparkles, confetti and sparks.
+ * (The sparks idea is from Marble Loco's Sparks.ts, https://github.com/johnwlockwood/marble-loco, by John Lockwood, MIT licence;
+ * see ../CREDITS.md. This version is a fresh, much smaller one that uses this file's own point pool.)
  * One THREE.Points holds every dot (a fixed pool, as many as the quality allows), so it costs one draw.
  * Positions are three.js space like renderer.ts: (gridX, height, gridY).
  */
@@ -54,6 +56,8 @@ export interface Particles {
   splash(x: number, y: number, z: number): void;
   sparkle(x: number, y: number, z: number): void;
   confetti(x: number, y: number, z: number): void;
+  /** A short spray of bright sparks from a knock: they fly along (nx, nz) (a unit vector on the ground, away from what was hit) and up. `power` is 0 to 1 or so. */
+  sparks(x: number, y: number, z: number, nx: number, nz: number, power?: number, spread?: number): void;
   /** A round burst of stars and dots in the given colours (a rainbow by default): checkpoints, gems, big jumps. */
   burst(x: number, y: number, z: number, colours?: number[], power?: number): void;
   update(dt: number): void;
@@ -197,6 +201,16 @@ export function createParticles(settings: QualitySettings, reducedMotion: boolea
         const a = rnd(0, Math.PI * 2);
         const v = rnd(0.8, 2.4) * power;
         spawn(x, y + 0.3, z, Math.cos(a) * v, rnd(1.5, 3.5), Math.sin(a) * v, rnd(0.16, 0.3), rnd(0.6, 1), colours[k % colours.length], k % 2 ? SHAPE.star : SHAPE.dot, 4, 1.4, 0.6);
+      }
+    },
+    sparks(x, y, z, nx, nz, power = 1, spread = 0.9) {
+      const n = amount(Math.round(8 + 10 * Math.min(power, 1.5)));
+      const base = Math.atan2(nz, nx);
+      for (let k = 0; k < n; k++) {
+        // A fan about the push direction; a few go the other way, like bits flying off both faces.
+        const a = base + rnd(-spread, spread) + (k % 5 === 0 ? Math.PI : 0);
+        const v = rnd(1.2, 3.2) * (0.6 + 0.6 * Math.min(power, 1.5));
+        spawn(x, y + 0.15, z, Math.cos(a) * v, rnd(0.8, 2.6), Math.sin(a) * v, rnd(0.07, 0.15), rnd(0.25, 0.5), k % 3 === 0 ? 0xffffff : k % 3 === 1 ? 0xfde047 : 0xfdba74, k % 2 ? SHAPE.star : SHAPE.dot, 9, 1.6, -0.3);
       }
     },
     update(dt) {

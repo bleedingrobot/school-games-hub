@@ -4,13 +4,18 @@
  * every frame `fx.update(dt)`.
  */
 import type * as THREE from 'three';
+import { BALL_RADIUS } from '../../../../shared/marble/config';
 import type { QualitySettings } from '../quality';
 import type { RunEvent } from './events';
 import { createParticles } from './particles';
 
 export { runEvents, type RunEvent } from './events';
-export { makeMarble, makeTrail, type MarbleKind, type MarbleObject, type Trail } from './marbleLook';
+export { makeMarble, makeTrail, type MarbleKind, type MarbleObject, type MarbleOptions, type Trail } from './marbleLook';
+export { makeSkyDome, makeSkyUniforms, type SkyDome, type SkyUniforms } from './sky';
 export { createParticles, type Particles } from './particles';
+
+/** A landing at least this fast (tiles per second, downwards) also throws sparks. */
+const HARD_LAND_SPEED = 3.5;
 
 export interface Fx {
   /** Events come from `runEvents`, in grid units (x, y, z = height in tiles). A `gem` event shows where `gemPos(id)` says (three.js space), if given. */
@@ -32,6 +37,12 @@ export function createFx(scene: THREE.Object3D, settings: QualitySettings, reduc
       for (const e of events) {
         if (e.kind === 'land') {
           particles.dust(e.x, up(e.z), e.y, 0xe8d4a2, Math.min(2, e.speed / 5));
+          // A hard landing throws a few sparks too.
+          if (e.speed >= HARD_LAND_SPEED) particles.sparks(e.x, up(e.z), e.y, 0, 0.001, Math.min(1.2, e.speed / 8), Math.PI);
+        } else if (e.kind === 'bump') {
+          // Sparks leave from the marble's surface on the side it was hit, spraying the way it was pushed.
+          const r = BALL_RADIUS * 0.9;
+          particles.sparks(e.x - e.nx * r, up(e.z) + BALL_RADIUS, e.y - e.ny * r, e.nx, e.ny, Math.min(1.5, e.strength / 5));
         } else if (e.kind === 'fall') particles.splash(e.x, up(e.z), e.y);
         else if (e.kind === 'finish') {
           particles.confetti(e.x, up(e.z), e.y);

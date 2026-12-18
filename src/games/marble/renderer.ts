@@ -8,7 +8,7 @@ import { BALL_RADIUS, LEVEL } from '../../../shared/marble/config';
 import type { Course, Tile } from '../../../shared/marble/course';
 import { TIMED } from '../../../shared/marble/config';
 import { floorHeightAt, gateOpen, geyserPhase, trapdoorSolid, windBlowing, type RunState, type World } from '../../../shared/marble/engine';
-import { createFx, makeMarble, makeTrail, runEvents, type Fx, type MarbleObject, type Trail } from './fx';
+import { createFx, makeMarble, makeSkyDome, makeSkyUniforms, makeTrail, runEvents, type Fx, type MarbleObject, type Trail } from './fx';
 import { lookFor } from './look';
 import { createScenery, type SceneryView } from './sceneryView';
 import type { Palette } from './palette';
@@ -157,6 +157,8 @@ export interface MarbleView {
   resize(width: number, height: number): void;
   /** Pixel ratio 1 and no antialiasing cost; for slow devices. */
   setLowQuality(low: boolean): void;
+  /** True once the adaptive render scale has gone as low as it goes and frames are still slow (the caller may then draw lighter). */
+  atMinRenderScale(): boolean;
   /** Simple, Normal or Best: pixel ratio and (on the diorama look) shadows. */
   setQuality(q: Quality): void;
   /**
@@ -190,6 +192,10 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
   const look = lookFor(course.def.id);
   const dio = look.diorama; // the new "toy diorama" look; every other course draws as before
   let quality: Quality = startQuality;
+  // The sky: the same colours draw the sky behind the course and the reflection on the marbles.
+  /** Marbles that change their material with the quality level. */
+  const qualityAware: Array<{ setQuality(q: Quality): void }> = [];
+  const skyUniforms = makeSkyUniforms({ skyTop: look.skyTop, skyBottom: look.skyBottom, sunColour: dio ? look.sunColour : 0xfff4e0, ground: look.ground });
   const follow = new THREE.Vector3(course.start.x, 0, course.start.y);
   const hemi = new THREE.HemisphereLight(dio ? 0xfff6e8 : 0xffffff, dio ? 0x9c8868 : 0x8a7a66, dio ? 1.25 : 1.55);
   scene.add(hemi);
@@ -218,6 +224,13 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
   }
   // A painted backdrop (if the course has one), shown "cover" style and nudged a little as the camera moves. The gradient sky stays until it loads, or if it fails.
   let backdrop: THREE.Texture | null = null;
+  // A procedural sky dome (gradient, sun, soft clouds) for the diorama courses. It only shows where no painted backdrop does:
+  // before the picture loads, if it fails, and on a course without one. Simple quality keeps the plain gradient.
+  const skyDome = dio ? makeSkyDome(skyUniforms) : null;
+  if (skyDome) {
+    skyDome.setVisible(quality !== 'simple');
+    scene.add(skyDome.object);
+  }
   let viewAspect = 16 / 9;
   const BACKDROP_ZOOM = 1.08; // a little spare picture all round, for the parallax
   const PARALLAX = 0.035; // at most this much of the picture
@@ -261,6 +274,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
         fitBackdrop();
         if (scene.background instanceof THREE.Texture) scene.background.dispose();
         scene.background = tex;
+        skyDome?.setVisible(false); // the painting is the sky now
       },
       undefined,
       () => {}, // no picture: the gradient stays
@@ -270,7 +284,8 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
 
   // ---- the marble (its shadow and the rest of its set-up come below) ----
   // The diorama look has the glassy marble; every other course keeps the striped ball.
-  const marbleObj: MarbleObject | null = dio || hundred ? makeMarble('player', hundred) : null; // the Century Club look is on every course
+  const marbleObj: MarbleObject | null = dio || hundred ? makeMarble('player', hundred, { sky: skyUniforms, quality }) : null; // the Century Club look is on every course
+  if (marbleObj) qualityAware.push(marbleObj);
   let marble: THREE.Object3D;
   let roller: THREE.Object3D; // the part that rolls (the highlight of the glassy marble stays put)
   if (marbleObj) {
@@ -832,16 +847,67 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     viewAspect = aspect;
+    skyDome?.setAspect(aspect);
     fitBackdrop();
   }
 
   const dpr = window.devicePixelRatio || 1;
   let shadowsOn = false;
+  // Adaptive render scale (idea from Marble Loco's performance notes): when frames run long, draw fewer pixels, and win them
+  // back when they are quick again. The two limits straddle the 16.7 ms of a 60 Hz screen so it never gets stuck low.
+  const MIN_SCALE = 0.6;
+  const SLOW_MS = 22;
+  const FAST_MS = 18;
+  let renderScale = 1;
+  let smoothMs = 16.7;
+  let lastDrawAt = 0;
+  let framesSinceStep = 0;
+  let stepUpBlocked = 0;
+  let lastStepWasUp = false;
+  const baseRatio = () => (dio ? settingsFor(quality, dpr).pixelRatio : quality === 'simple' ? 1 : Math.min(1.5, dpr));
+  function applyRatio() {
+    renderer.setPixelRatio(baseRatio() * renderScale);
+  }
+  /** Looks at how long frames take and moves the scale by 0.1 if needed. */
+  function adaptScale() {
+    const t = performance.now();
+    const ms = t - lastDrawAt;
+    lastDrawAt = t;
+    if (ms <= 0 || ms > 250) return; // the first frame, or the tab was hidden
+    smoothMs += (ms - smoothMs) * 0.1;
+    framesSinceStep++;
+    if (stepUpBlocked > 0) stepUpBlocked--;
+    if (framesSinceStep < 24) return;
+    let next = renderScale;
+    if (smoothMs > SLOW_MS && renderScale > MIN_SCALE + 0.01) {
+      next = renderScale - 0.1;
+      // Dropping straight after a step up means it is on the edge: stay down for a good while.
+      if (lastStepWasUp && framesSinceStep < 150) stepUpBlocked = 900;
+      lastStepWasUp = false;
+    } else if (smoothMs < FAST_MS && renderScale < 0.99 && stepUpBlocked === 0) {
+      next = renderScale + 0.1;
+      lastStepWasUp = true;
+    }
+    next = Math.max(MIN_SCALE, Math.min(1, Math.round(next * 10) / 10));
+    if (next === renderScale) return;
+    renderScale = next;
+    framesSinceStep = 0;
+    applyRatio();
+    resize(canvas.clientWidth, canvas.clientHeight);
+  }
   /** Applies a quality level. Other courses only ever change the pixel ratio, as before. */
   function setQuality(q: Quality) {
     quality = q;
     const st = settingsFor(q, dpr);
-    renderer.setPixelRatio(dio ? st.pixelRatio : q === 'simple' ? 1 : Math.min(1.5, dpr));
+    // A new level starts again from the full scale of that level.
+    renderScale = 1;
+    framesSinceStep = 0;
+    stepUpBlocked = 0;
+    lastStepWasUp = false;
+    smoothMs = 16.7;
+    applyRatio();
+    skyDome?.setVisible(q !== 'simple' && !backdrop);
+    for (const m of qualityAware) m.setQuality(q);
     if (dio) {
       const resized = sun.shadow.mapSize.x !== st.shadowMapSize && st.shadows;
       if (resized) {
@@ -869,7 +935,8 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
     let mesh: THREE.Object3D;
     let made: MarbleObject | null = null;
     if (dio) {
-      made = makeMarble(kind);
+      made = makeMarble(kind, false, { sky: skyUniforms, quality });
+      qualityAware.push(made);
       mesh = made.root;
     } else {
       mesh = new THREE.Mesh(
@@ -946,7 +1013,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
       if (!(o instanceof THREE.Mesh) || o === shadow) return;
       const type = (o.material as THREE.Material).type;
       const lit = type === 'MeshLambertMaterial' || type === 'MeshStandardMaterial' || type === 'MeshPhysicalMaterial';
-      o.castShadow = lit;
+      o.castShadow = lit || !!o.userData.castsShadow;
       // The blocks are open sheets, not closed solids, so shadows are drawn from both sides of every face.
       (o.material as THREE.Material).shadowSide = THREE.DoubleSide;
       o.receiveShadow = lit;
@@ -985,6 +1052,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
       trail?.setQuality(fxSettings());
       resize(canvas.clientWidth, canvas.clientHeight);
     },
+    atMinRenderScale: () => renderScale <= MIN_SCALE + 0.01 && smoothMs > SLOW_MS,
     setLowQuality(l) {
       setQuality(l ? 'simple' : startQuality);
       scenery?.setQuality(l ? 'simple' : startQuality);
@@ -1030,6 +1098,8 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
         sceneryTime += Math.min(dt, 0.1);
         scenery.update(sceneryTime, dt);
       }
+      if (skyDome && !reducedMotion) skyDome.update(sceneryTime);
+      adaptScale();
       let seenRival: { x: number; y: number; z: number } | null = null;
       others.forEach((o, i) => {
         const p = drawOthers[i];
@@ -1138,6 +1208,7 @@ export function createView(canvas: HTMLCanvasElement, course: Course, world: Wor
         }
       });
       fx?.dispose();
+      skyDome?.dispose();
       scenery?.dispose();
       trail?.dispose();
       marbleObj?.dispose();

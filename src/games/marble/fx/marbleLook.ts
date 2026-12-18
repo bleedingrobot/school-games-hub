@@ -1,10 +1,16 @@
 /**
- * How the marbles look: a glassy ball with a swirl inside and a highlight that stays put, and a short speed trail.
- * Drawing only. Positions are three.js space like renderer.ts: (gridX, height, gridY).
+ * How the marbles look: a glassy ball with a swirl inside that turns with it, a reflection of the sky and a little sparkle,
+ * and a short speed trail. Drawing only. Positions are three.js space like renderer.ts: (gridX, height, gridY).
+ *
+ * The marble shader is adapted from Marble Loco's MarbleMaterial (https://github.com/johnwlockwood/marble-loco,
+ * src/render/MarbleMaterial.ts and glsl.ts) by John Lockwood, MIT licence; see ../CREDITS.md for the licence text.
+ * Changes: two-colour swirl per marble kind, an optional painted texture mixed in, no shadow-map lookup, no game-state
+ * effects, and a daytime sky (./sky.ts). On Simple quality the marble is a plain MeshStandardMaterial instead.
  */
 import * as THREE from 'three';
 import { BALL_RADIUS } from '../../../../shared/marble/config';
-import type { QualitySettings } from '../quality';
+import type { Quality, QualitySettings } from '../quality';
+import { makeSkyUniforms, SKY_GLSL, type SkyUniforms } from './sky';
 
 export type MarbleKind = 'player' | 'rival' | 'ghost';
 
@@ -13,7 +19,15 @@ export interface MarbleObject {
   root: THREE.Group;
   /** Roll this one: `ball.quaternion.premultiply(spin)`. The highlight is on `root`, so it does not roll. */
   ball: THREE.Mesh;
+  /** Simple quality uses a plain standard material; the other levels use the swirl-and-reflection shader. */
+  setQuality(q: Quality): void;
   dispose(): void;
+}
+
+export interface MarbleOptions {
+  /** The course's sky colours, so the ball reflects the sky it is in front of (one set can be shared by every marble). */
+  sky?: SkyUniforms;
+  quality?: Quality;
 }
 
 const SWIRL: Record<'player' | 'rival', { base: string; mid: string; light: string; spark: string }> = {
@@ -123,11 +137,128 @@ const HIGHLIGHT_DIR = new THREE.Vector3(1, 1, 1).normalize().multiplyScalar(0.7)
   .add(new THREE.Vector3(1, 0, -1).normalize().multiplyScalar(-0.4))
   .normalize();
 
+const NOISE_GLSL = /* glsl */ `
+float hash13(vec3 p3){
+  p3 = fract(p3 * 0.1031);
+  p3 += dot(p3, p3.zyx + 31.32);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float vnoise(vec3 p){
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash13(i + vec3(0,0,0)), hash13(i + vec3(1,0,0)), f.x),
+        mix(hash13(i + vec3(0,1,0)), hash13(i + vec3(1,1,0)), f.x), f.y),
+    mix(mix(hash13(i + vec3(0,0,1)), hash13(i + vec3(1,0,1)), f.x),
+        mix(hash13(i + vec3(0,1,1)), hash13(i + vec3(1,1,1)), f.x), f.y),
+    f.z);
+}
+float fbm(vec3 p, int octaves){
+  float a = 0.5, s = 0.0;
+  for (int i = 0; i < 4; i++){
+    if (i >= octaves) break;
+    s += a * vnoise(p);
+    p *= 2.02;
+    a *= 0.5;
+  }
+  return s;
+}
+`;
+
+/** The glass marble: a swirl in object space (so it turns with the ball), a fresnel reflection of the sky, and a few sparkles. */
+function marbleShader(kind: 'player' | 'rival', sky: SkyUniforms, map: THREE.Texture | null): THREE.ShaderMaterial {
+  const c = SWIRL[kind];
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      ...sky,
+      uBase: { value: new THREE.Color(c.base) },
+      uMid: { value: new THREE.Color(c.mid) },
+      uLight: { value: new THREE.Color(c.light) },
+      uSpark: { value: new THREE.Color(c.spark) },
+      uMap: { value: map },
+      uMapMix: { value: map ? 0.85 : 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorld;
+      varying vec3 vNormalW;
+      varying vec3 vObject;
+      varying vec2 vUv;
+      varying vec3 vView;
+      void main(){
+        vObject = normalize(position);
+        vUv = uv;
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorld = world.xyz;
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        // The game's camera is orthographic: every view ray is parallel, so take the direction from the camera's own axis.
+        vView = projectionMatrix[3][3] == 1.0
+          ? normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]))
+          : normalize(cameraPosition - world.xyz);
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      ${NOISE_GLSL}
+      ${SKY_GLSL}
+      uniform vec3 uSunDir;
+      uniform vec3 uBase;
+      uniform vec3 uMid;
+      uniform vec3 uLight;
+      uniform vec3 uSpark;
+      uniform sampler2D uMap;
+      uniform float uMapMix;
+      varying vec3 vWorld;
+      varying vec3 vNormalW;
+      varying vec3 vObject;
+      varying vec2 vUv;
+      varying vec3 vView;
+      void main(){
+        vec3 N = normalize(vNormalW);
+        vec3 V = normalize(vView);
+        vec3 L = normalize(uSunDir);
+        vec3 R = reflect(-V, N);
+
+        // Swirl and veining: warped noise in object space, so it turns with the ball and you can see the spin.
+        vec3 p = vObject * 2.2;
+        vec3 warp = vec3(fbm(p + vec3(0.0, 1.7, 3.1), 2), fbm(p + vec3(4.2, 0.3, 1.1), 2), fbm(p + vec3(2.6, 5.5, 0.7), 2));
+        float veins = fbm(p * 1.5 + warp * 2.4, 3);
+        float bands = smoothstep(0.36, 0.64, veins);
+        vec3 albedo = mix(uBase, uMid, bands);
+        albedo = mix(albedo, uLight, smoothstep(0.55, 0.9, veins) * 0.7);
+        float filament = smoothstep(0.035, 0.0, abs(veins - 0.5));
+        albedo = mix(albedo, uSpark, filament * 0.7);
+        // A painted picture (the Hundred Marble), when there is one, is the base colour.
+        if (uMapMix > 0.0) albedo = mix(albedo, texture2D(uMap, vUv).rgb, uMapMix);
+
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+        vec3 env = skyColor(R, L);
+        float ndl = max(dot(N, L), 0.0);
+        vec3 ambient = skyAmbient(N);
+        vec3 color = albedo * (ambient * 0.75 + uSunColor * ndl * 0.75 + 0.18);
+        color = mix(color, env, mix(0.08, 0.7, fres));
+
+        vec3 H = normalize(L + V);
+        float ndh = max(dot(N, H), 0.0);
+        color += uSunColor * pow(ndh, 140.0) * 1.1;
+        // A little sparkle: flecks that flash as the ball turns past the light.
+        float fleck = step(0.955, hash13(floor(vObject * 45.0)));
+        color += uSunColor * fleck * pow(ndh, 60.0) * 1.6;
+
+        gl_FragColor = vec4(color, 1.0);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
 /** `hundred` is the Century Club look for the pupil's own marble: colours only, the ball is the same. */
-export function makeMarble(kind: MarbleKind, hundred = false): MarbleObject {
+export function makeMarble(kind: MarbleKind, hundred = false, opts: MarbleOptions = {}): MarbleObject {
   const root = new THREE.Group();
   const toDispose: Array<{ dispose(): void }> = [];
   let ball: THREE.Mesh;
+  let setQuality: (q: Quality) => void = () => {};
   if (kind === 'ghost') {
     // A pale glow you can see the track through.
     const mat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -139,31 +270,50 @@ export function makeMarble(kind: MarbleKind, hundred = false): MarbleObject {
     toDispose.push(mat, ball.geometry);
   } else {
     const wear = hundred && kind === 'player';
-    const map = wear ? hundredTexture() : swirlTexture(kind);
-    // Glassy: very smooth, a little clear coat. MeshPhysicalMaterial is a bit dearer than Standard but one small ball is cheap.
-    const mat = new THREE.MeshPhysicalMaterial({ map, roughness: 0.08, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
-    ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_RADIUS, 32, 20), mat);
+    const sky = opts.sky ?? makeSkyUniforms({ skyTop: 0x7fc4ec, skyBottom: 0xeaf2f6, sunColour: 0xfff4e0 });
+    // The Hundred Marble is a picture; the others get their swirl from the shader (and from a canvas only on Simple quality).
+    let picture: THREE.Texture | null = wear ? hundredTexture() : null;
+    let simpleMap: THREE.Texture | null = null;
+    const glass = marbleShader(kind, sky, picture);
+    const plain = new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.1 });
+    const simpleTexture = () => picture ?? (simpleMap ??= swirlTexture(kind));
+    ball = new THREE.Mesh(new THREE.SphereGeometry(BALL_RADIUS, 32, 20), glass);
     ball.castShadow = true;
+    ball.userData.castsShadow = true; // the renderer's shadow set-up keeps this one on (a shader is not a "lit" material type)
+    const hi = new THREE.Sprite(new THREE.SpriteMaterial({ map: highlightTexture(), transparent: true, depthWrite: false }));
+    hi.scale.setScalar(BALL_RADIUS * 0.8);
+    hi.position.copy(HIGHLIGHT_DIR).multiplyScalar(BALL_RADIUS * 0.93);
+    root.add(hi);
+    setQuality = (q) => {
+      const simple = q === 'simple';
+      if (simple) {
+        plain.map = simpleTexture();
+        plain.needsUpdate = true;
+      }
+      ball.material = simple ? plain : glass;
+      hi.visible = simple; // the shader has its own highlight
+    };
+    setQuality(opts.quality ?? 'normal');
     const painted = wear ? Object.values(PAINTED)[0] : undefined;
     if (painted) {
       new THREE.TextureLoader().load(painted, (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         t.wrapS = THREE.RepeatWrapping;
-        mat.map = t;
-        mat.needsUpdate = true;
+        picture?.dispose();
+        picture = t;
+        glass.uniforms.uMap.value = t;
+        plain.map = t;
+        plain.needsUpdate = true;
         toDispose.push(t);
       });
     }
-    const hi = new THREE.Sprite(new THREE.SpriteMaterial({ map: highlightTexture(), transparent: true, depthWrite: false }));
-    hi.scale.setScalar(BALL_RADIUS * 0.8);
-    hi.position.copy(HIGHLIGHT_DIR).multiplyScalar(BALL_RADIUS * 0.93);
-    root.add(hi);
-    toDispose.push(map, mat, ball.geometry, hi.material.map as THREE.Texture, hi.material);
+    toDispose.push({ dispose: () => { picture?.dispose(); simpleMap?.dispose(); } }, glass, plain, ball.geometry, hi.material.map as THREE.Texture, hi.material);
   }
   root.add(ball);
   return {
     root,
     ball,
+    setQuality,
     dispose() {
       for (const d of toDispose) d.dispose();
       root.removeFromParent();
