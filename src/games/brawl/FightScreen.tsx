@@ -20,7 +20,7 @@ import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../math
 import { FirstTimeTip } from '../../kit';
 import { useSound } from '../../sound';
 import type { BrawlBackend, FinishReply, StartReply } from './api';
-import { preload } from './art';
+import { POSE_NAMES, preload } from './art';
 import { Fx } from './effects';
 import { Hands, backBlock, keyBit } from './hands';
 import { Pad } from './PadSwitch';
@@ -241,7 +241,7 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
     const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const scene = new Scene(rival.league);
     const fx = new Fx(reduced);
-    preload([`arena/${['rookie-yard', 'neon-city', 'sky-tower'][rival.league - 1]}`, 'guide/sue', 'hero/robot', `rivals/${rival.n}`]);
+    preload([`arena/${['rookie-yard', 'neon-city', 'sky-tower'][rival.league - 1]}`, 'guide/sue', 'hero/robot', `rivals/${rival.n}`, ...['hero', String(rival.n)].flatMap((r) => POSE_NAMES.map((p) => `poses/${r}/${p}`))]);
     const resize = () => {
       const r = stage.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);

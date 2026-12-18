@@ -56,3 +56,12 @@ export const arenaPicture = (league: number): HTMLImageElement | null => picture
 export function preload(paths: readonly string[]): void {
   for (const p of paths) picture(p);
 }
+
+/** Each robot's painted pose frames (art/paint/poses/<robot>/<pose>.webp, scripts/brawl-poses.py) and their head points. */
+export const POSE_NAMES = ['guard', 'punch', 'kick', 'hit', 'crouch', 'sweep', 'jump', 'flykick', 'block', 'throw', 'down', 'win'] as const;
+export type PoseName = (typeof POSE_NAMES)[number];
+/** Every frame sits on a 640 x 512 canvas with the feet's middle at (320, 492) and a standing robot 360 px tall. */
+export const POSE_CANVAS = { w: 640, h: 512, ax: 320, ay: 492, stand: 360 } as const;
+const POSE_INFO = import.meta.glob('./art/paint/poses/*/frames.json', { eager: true, import: 'default' }) as Record<string, Record<string, { head: [number, number] }>>;
+/** A robot's pose info (head points), or undefined when its poses aren't painted. */
+export const poseInfo = (robot: string): Record<string, { head: [number, number] }> | undefined => POSE_INFO[`./art/paint/poses/${robot}/frames.json`];
