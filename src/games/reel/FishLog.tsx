@@ -1,11 +1,17 @@
-/** The fish log: every fish as a card. Fish not caught yet are dark shapes with a "?"; caught ones show how many, the best size and the size medal. */
-import { useEffect, useRef } from 'react';
-import { FISH, FISH_IDS, type FishId } from '../../../shared/reel/fish';
+/** The Catch Book: tabs for the cards, sets, notes, trophy wall and aquarium. */
+import { useEffect, useRef, useState } from 'react';
+import { FISH, FISH_IDS, kindOf, type FishId } from '../../../shared/reel/fish';
 import { speciesCount } from '../../../shared/reel/collection';
 import { chances } from '../../../shared/reel/bites';
 import { SPOT_IDS, TIMES, spotById, type Time } from '../../../shared/reel/config';
 import type { PublicProgress } from './api';
-import { FishPic } from './FishPic';
+import type { ReelBackend } from './backend';
+import { CatchBook } from './CatchBook';
+import { SetsTab } from './SetsTab';
+import { NotesBook } from './NotesBook';
+import { TrophyWall } from './TrophyWall';
+import { Aquarium } from './Aquarium';
+import './book.css';
 import { HubButtons } from './HubButtons';
 
 const WHEN: Record<Time, string> = { morning: 'in the morning', day: 'during the day', evening: 'in the evening', night: 'at night' };
@@ -15,7 +21,15 @@ const WHEN: Record<Time, string> = { morning: 'in the morning', day: 'during the
  * plus a second time at that spot when it is nearly as good. Display only, from the same numbers the bites use.
  */
 export function whereToFish(id: FishId): string {
+  const kind = kindOf(id);
   if (id === 'gumboot') return 'Turns up anywhere now and then, more often at night';
+  if (kind === 'legend') return 'Read the clue board on the wharf';
+  if (id === 'chest') return 'Find all 4 map pieces';
+  if (id === 'mermaid') return 'She appears in the Harbour, the Deep and at the Shipwreck';
+  if (kind === 'junk') return 'Turns up now and then, anywhere you fish';
+  if (kind === 'trash') return 'Turns up now and then, more often on windy days';
+  if (kind === 'crab' || kind === 'critter') return FISH[id].season === 'spooky' ? 'Scoop it up in the Rock Pools, near Halloween' : 'Scoop it up in the Rock Pools';
+  if (id === 'bottle') return 'Floats in now and then, anywhere you fish';
   let best: { spot: string; time: Time; share: number } | null = null;
   for (const spot of SPOT_IDS) for (const time of TIMES) {
     const share = chances(spot, time).find((c) => c.fish === id)?.share ?? 0;
@@ -34,15 +48,24 @@ export function whereToFish(id: FishId): string {
   return `Try ${name} ${when}`;
 }
 
-export function FishLog({ progress, onBack }: { progress: PublicProgress; onBack: () => void }) {
+type Tab = 'book' | 'sets' | 'notes' | 'trophies' | 'tank';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'book', label: 'Catch Book' }, { id: 'sets', label: 'Sets' }, { id: 'notes', label: 'Notes' },
+  { id: 'trophies', label: 'Trophy wall' }, { id: 'tank', label: 'Aquarium' },
+];
+
+export function FishLog({ progress, onBack, backend, onProgress }: {
+  progress: PublicProgress; onBack: () => void; backend?: ReelBackend; onProgress?: (p: PublicProgress) => void;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const [tab, setTab] = useState<Tab>('book');
   useEffect(() => heading.current?.focus(), []);
   const n = speciesCount(progress as never);
   return (
     <section className="rb-log" aria-labelledby="rb-log-h">
       <header className="rb-top">
         <div className="rb-top__title">
-          <h2 id="rb-log-h" className="rb-logo" tabIndex={-1} ref={heading}>Fish <span>log</span></h2>
+          <h2 id="rb-log-h" className="rb-logo" tabIndex={-1} ref={heading}>Catch <span>book</span></h2>
           <p className="rb-next">{n} of {FISH_IDS.length} kinds. Bronze, silver and gold show how big your best one was.</p>
         </div>
         <div className="rb-top__buttons">
@@ -50,23 +73,19 @@ export function FishLog({ progress, onBack }: { progress: PublicProgress; onBack
           <HubButtons />
         </div>
       </header>
-      <ul className="rb-logcards">
-        {FISH_IDS.map((id) => {
-          const e = progress.log[id];
-          const f = FISH[id];
-          return (
-            <li key={id} className="rb-logcard" data-seen={e ? true : undefined}>
-              <FishPic id={id} width={120} height={72} dark={!e} label={e ? f.name : undefined} />
-              <p className="rb-logcard__name">{e ? f.name : '?'}</p>
-              {e && f.reo && <p className="rb-logcard__reo">{f.reo}</p>}
-              <p className="rb-logcard__line">
-                {e ? <>{e.n} caught · best {(e.bestG / 1000).toFixed(e.bestG < 1000 ? 2 : 1)} kg <span className={`rb-medal rb-medal--${e.medal}`}>{e.medal}</span></> : <span className="rb-dim">Not caught yet</span>}
-              </p>
-              {!e && <p className="rb-logcard__hint">{whereToFish(id)}</p>}
-            </li>
-          );
-        })}
-      </ul>
+      <div className="rb-tabs" role="tablist" aria-label="Catch book pages">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" id={`rb-tab-${t.id}`} aria-selected={tab === t.id} aria-controls="rb-tabpanel"
+            className="rb-tab" onClick={() => setTab(t.id)}>{t.label}</button>
+        ))}
+      </div>
+      <div id="rb-tabpanel" role="tabpanel" aria-labelledby={`rb-tab-${tab}`} className="rb-tabpanel">
+        {tab === 'book' && <CatchBook progress={progress} />}
+        {tab === 'sets' && <SetsTab progress={progress} />}
+        {tab === 'notes' && <NotesBook progress={progress} />}
+        {tab === 'trophies' && <TrophyWall progress={progress} />}
+        {tab === 'tank' && <Aquarium progress={progress} backend={backend} onProgress={onProgress} />}
+      </div>
     </section>
   );
 }

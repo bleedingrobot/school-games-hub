@@ -5,6 +5,8 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { FISH } from '../../../shared/reel/fish';
+import { NOTES, VARIANTS, type Variant } from '../../../shared/reel/extras';
+import { MOANA_REWARD, CHEST_REWARD } from '../../../shared/reel/extras';
 import { fishLengthCm, type FishId } from '../../../shared/reel/fish';
 import type { TripResult } from '../../../shared/reel/server';
 import { useSound } from '../../sound';
@@ -13,9 +15,51 @@ import { FishPic } from './FishPic';
 import { MoanaFace } from './Folk';
 import { HubButtons } from './HubButtons';
 import { playSlice } from './sounds';
+import './pools.css';
 import { STAND } from './words';
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** The badge for a catch's special look: "✨ Shiny!", "Monster size!", or its name. */
+export const variantBadge = (v: Variant): string => (v === 'shiny' ? '✨ Shiny!' : v === 'monster' ? 'Monster size!' : v === 'golden' ? '🌟 Golden!' : VARIANTS[v].name);
+
+/** The extras a trip found, as cheerful lines (notes are shown separately so a riddle's answer can be tapped). */
+function FoundList({ reply }: { reply: FinishReply }) {
+  const f = reply.found;
+  const [open, setOpen] = useState<Record<number, boolean>>({});
+  const lines: string[] = [];
+  if (f.pools) lines.push('🌊 The Rock Pools are open! Find them on the dock.');
+  if (f.chest) lines.push(`🧰 You found the treasure chest! +${CHEST_REWARD.coins} coins and +${CHEST_REWARD.pearls} ${CHEST_REWARD.pearls === 1 ? 'pearl' : 'pearls'}`);
+  if (f.pearls > 0 && !f.chest) lines.push(`🦪 ${f.pearls} ${f.pearls === 1 ? 'pearl' : 'pearls'} gained`);
+  else if (f.pearls > 0) lines.push(`🦪 ${f.pearls} ${f.pearls === 1 ? 'pearl' : 'pearls'} gained in all`);
+  for (const s of f.sets) lines.push(`🏅 Set finished: ${s}`);
+  if (f.moana) lines.push(`🐚 Aunty Moana’s request is done! +${MOANA_REWARD.coins} coins and +${MOANA_REWARD.pearls} pearl`);
+  if (f.trash > 0) lines.push(`♻️ ${f.trash} bits of rubbish recycled, +${f.recycleCoins} coins. That helps the Clean Bay meter!`);
+  if (f.serpent) lines.push('🐉 You saw the friendly sea serpent!');
+  if (f.potSet) lines.push('🦀 Your crab pot is in the water. Check it another day!');
+  if (f.notes.length === 0 && lines.length === 0) return null;
+  return (
+    <div className="rb-extras" aria-label="Found on this trip">
+      <h3 className="rb-extras__h">Found on this trip</h3>
+      <ul className="rb-extras__list">
+        {lines.map((l) => <li key={l}>{l}</li>)}
+        {f.notes.map((id, i) => {
+          const n = NOTES.find((x) => x.id === id);
+          if (!n) return null;
+          const map = n.kind === 'map' || n.kind === 'tidemap';
+          return (
+            <li key={`${id}-${i}`}>
+              <span aria-hidden="true">{map ? '🗺️' : '📜'}</span> {map ? '' : 'A note in a bottle: '}{n.text}
+              {n.answer && (
+                <> <button type="button" className="rb-btn rb-btn--small rb-btn--ghost" aria-expanded={!!open[i]} onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}>{open[i] ? n.answer : 'Tap for the answer'}</button></>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 const WHY: Record<Exclude<TripResult['outcome'], 'caught'>, string> = { missed: 'stole the bait', snapped: 'snapped the line', escaped: 'got away' };
 
@@ -103,6 +147,7 @@ export function ResultsScreen({ reply, onAgain, onDock, onShed, talk }: {
               <p className="rb-sold__name">{FISH[r.fish].name}</p>
               <p className="rb-sold__line">{r.fish === 'gumboot' ? 'Old boot!' : `${fishLengthCm(r.fish, r.grams)} cm · ${(r.grams / 1000).toFixed(r.grams < 1000 ? 2 : 1)} kg`}</p>
               <p className="rb-sold__coins"><span className="rb-ico rb-ico--coin" aria-hidden="true" />{r.coins}</p>
+              {r.v && <span className="rb-pill rb-pill--new">{variantBadge(r.v)}</span>}
               {heaviest(r) && reply.newSpecies.includes(r.fish as FishId) && <span className="rb-pill rb-pill--new">New fish!</span>}
               {heaviest(r) && reply.records.includes(r.fish as FishId) && <span className="rb-pill rb-pill--record">New record!</span>}
             </li>
@@ -114,6 +159,7 @@ export function ResultsScreen({ reply, onAgain, onDock, onShed, talk }: {
       </div>
 
       <div className="rb-stand__foot">
+        {count >= caught.length && <FoundList reply={reply} />}
         {lost.length > 0 && (
           <p className="rb-lost">
             {lost.length === 1 ? '1 cast' : `${lost.length} casts`} didn’t make it into the bin: {whyLost(lost.map((r) => r.outcome as keyof typeof WHY))}.

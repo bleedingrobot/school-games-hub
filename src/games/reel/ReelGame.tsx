@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 import { useGameKeys, useSeenKinds } from '../../kit';
 import { speak, stopSpeaking, useReadAloud } from '../../speech';
 import type { SpotId, Time } from '../../../shared/reel/config';
+import type { BaitId } from '../../../shared/reel/fish';
 import { type FinishReply, type LoadReply, type PublicProgress, type ReelBackend, type StartReply } from './api';
 import { Dock } from './Dock';
 import { FishingScreen } from './FishingScreen';
@@ -69,11 +70,11 @@ export function ReelGame({ backend, extra, onServer = false, autopilot = false }
 
   const setProgress = (progress: PublicProgress) => setLoaded((l) => (l ? { ...l, progress } : l));
 
-  const begin = async (spot: SpotId, time: Time, replayGuide = false) => {
+  const begin = async (spot: SpotId, time: Time, replayGuide = false, bait?: BaitId) => {
     setBusy(true);
     setError(null);
     try {
-      const r = await backend.start(spot, time);
+      const r = await backend.start(spot, time, bait);
       const p = loaded?.progress;
       setGuide(replayGuide || (r.firstTrip && !!p && !p.guideDone));
       setRun(r);
@@ -130,7 +131,7 @@ export function ReelGame({ backend, extra, onServer = false, autopilot = false }
         {screen === 'dock' && (
           <>
             <Dock
-              loaded={loaded} onGo={(s, t) => void begin(s, t)} busy={busy} error={error} voice={voice} talk={talk}
+              loaded={loaded} onGo={(s, t, b) => void begin(s, t, false, b)} backend={backend} onProgress={setProgress} busy={busy} error={error} voice={voice} talk={talk}
               onShed={() => setScreen('shed')} onLog={() => setScreen('log')} onHowTo={() => setScreen('howto')}
               guideLine={progress.trips === 0 && !tips.has('dock') ? GUS.dock : null}
             />
@@ -143,7 +144,7 @@ export function ReelGame({ backend, extra, onServer = false, autopilot = false }
             mathsOn={loaded.maths} talk={talk} tipSeen={tips.has} markTip={tips.mark}
           />
         )}
-        {screen === 'log' && <FishLog progress={progress} onBack={() => setScreen('dock')} />}
+        {screen === 'log' && <FishLog progress={progress} backend={backend} onProgress={setProgress} onBack={() => setScreen('dock')} />}
         {screen === 'howto' && <HowToPlay onBack={() => setScreen('dock')} onReplayGuide={() => void begin('wharf', 'morning', true)} busy={busy} talk={talk} />}
         {screen === 'fish' && run && (
           <FishingScreen
@@ -169,7 +170,7 @@ export function ReelGame({ backend, extra, onServer = false, autopilot = false }
           />
         )}
         {screen === 'stand' && reply && run && (
-          <ResultsScreen reply={reply.reply} talk={talk} onAgain={() => void begin(run.spot, run.time)} onDock={toDock} onShed={() => setScreen('shed')} />
+          <ResultsScreen reply={reply.reply} talk={talk} onAgain={() => void begin(run.spot, run.time, false, run.bait)} onDock={toDock} onShed={() => setScreen('shed')} />
         )}
         <TrophyWonLine games={['reel']} watch={reply?.reply ?? null} off={!onServer} />
         <AchievementPop games={['reel']} watch={reply?.reply ?? null} off={!onServer} />

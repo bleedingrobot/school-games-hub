@@ -1,6 +1,6 @@
 # Reel Bay expansion ("way more to catch")
 
-Status: E1 under way (18 Dec 2026 NZ).
+Status: rules, database, screens, voice built (18 Dec 2026 NZ); paintings + rock pool music being made on JamesGaming; then PR and live.
 
 James, 18 Dec 2026 NZ: Reel Bay "lacks replayability". Vote page https://claude.ai/artifact/TF7UC7vytkaWXYR6U4TcJg :
 YES to 42 ideas, NO to "Class fishing contest". All three Rock Pools unlocks Yes (any ONE opens the Rock Pools). Build all to live.
