@@ -182,7 +182,7 @@
 }
 /* "?" shows only on phones; the words only on wider screens. */
 .snk-hbtn__icon {
-  display: none;
+  display: inline;
   font-weight: 800;
 }
 .snk-cover--painted {
@@ -210,6 +210,7 @@
 .snk-hbtn { padding: 0 10px; }
 @media (min-width: 1200px) {
   .snk-hbtn__word { display: inline; }
+  .snk-hbtn__icon { display: none; }
 }
 @media (max-width: 760px) {
   .snk-top { top: calc(max(8px, env(safe-area-inset-top)) + 64px); left: 8px; }
@@ -219,3 +220,5 @@
 @media (prefers-reduced-motion: reduce) {
   .snk-hbtn { transition: none; }
 }
+/* While the game shows one of its own cards (results, settings, pause), our buttons step aside so they never cover it. */
+.snk-window:has(.sn-modal-layer .sn-modal-backdrop) .snk-top { display: none; }

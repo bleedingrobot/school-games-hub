@@ -409,3 +409,7 @@
 }
 @keyframes sn-bannerFade { 0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes sn-floatFade { 0% { opacity: 0; } 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Painted shop icons and map postcards (../art.ts); the emoji shows until each is painted. */
+.sn-root .sn-card-img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+.sn-root .sn-card-img--map { object-fit: cover; }

@@ -261,6 +261,7 @@ export function Camp({ progress, backend, firstTime, onProgress, onBack, onGoDow
                     aria-label={`${SLOT_WORD[slot]}: ${w.name}, ${rarityLabel(w.rarity as RarityName)}. ${itemStats(w)}`}>
                     <span className="dg-slot__on" aria-hidden="true">On</span>
                     <ItemIcon slot={w.slot} tier={w.tier} rarity={w.rarity as RarityName} size={44} />
+                    <span className="dg-slot__word" aria-hidden="true">{rarityLabel(w.rarity as RarityName)}</span>
                     <span>{w.name}</span>
                   </button>
                 ) : (
@@ -295,13 +296,15 @@ export function Camp({ progress, backend, firstTime, onProgress, onBack, onGoDow
             )}
             {progress.bag.length === 0 ? (
               <p className="dg-dim">No treasure yet. Open chests in the caves to find some!</p>
+            ) : spare.length === 0 ? (
+              <p className="dg-dim">You’re wearing everything you have. Open chests to find more!</p>
             ) : (
+              /* Worn things sit in the "Worn" row above, so the grid shows only what is spare (never the same item twice). */
               <ul className="dg-bag" aria-label="Your bag">
-                {progress.bag.map((i) => (
+                {spare.map((i) => (
                   <li key={i.id}>
                     <button type="button" className="dg-slot" data-rarity={i.rarity} aria-pressed={picked === i.id} onClick={() => { setPicked(picked === i.id ? null : i.id); setSalvaging(null); }}
-                      aria-label={`${i.name}, ${rarityLabel(i.rarity as RarityName)}${isWorn(i) ? ', worn' : ''}. ${itemStats(i)}`}>
-                      {isWorn(i) && <span className="dg-slot__on" aria-hidden="true">On</span>}
+                      aria-label={`${i.name}, ${rarityLabel(i.rarity as RarityName)}. ${itemStats(i)}`}>
                       <ItemIcon slot={i.slot} tier={i.tier} rarity={i.rarity as RarityName} size={40} />
                       <span className="dg-slot__word" aria-hidden="true">{rarityLabel(i.rarity as RarityName)}</span>
                       <span aria-hidden="true">{i.name}</span>
