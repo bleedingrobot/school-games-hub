@@ -1,6 +1,6 @@
 # Snack Hole (id `snack`)
 
-**Status (18 Dec 2026 NZ):** built on branch `claude/project-thread-ef43a3`, code switch off until checked live.
+**Status (18 Dec 2026 NZ):** LIVE. Game PR #1426 (code switch off, publish green); switch-on PR with all paintings (home card, 7 map postcards, 19 shop icons, Snack Hole Cup, 2 quest pictures) follows.
 
 James, 18 Dec 2026 NZ: "Let's do citty and snack hole. Read game guide. Stick as close to original games as possible, improve it where possible by painting. Plan where to add maths." Picked from the Reusable games shortlist (https://claude.ai/artifact/LbQrX2XkxsJPHr11jh3SvU). Name kept: **Snack Hole**.
 
@@ -42,7 +42,7 @@ Migration `20261218181002_snack.sql`: `snack_saves` (`hole` = `{ text }`, the or
 1. Port (helper agent) ✓
 2. Server, migration, tests ✓ (database tests run on a local copy)
 3. Page: full window, hub buttons, guide, How to play, question pop-up, Bella clips ✓
-4. Paintings: home card, 7 map postcards, 19 shop icons, trophy, 2 quest banners (JamesGaming)
+4. Paintings: home card, 7 map postcards, 19 shop icons, trophy, 2 quest banners (JamesGaming, one try each; 10 icons + 1 quest repainted) ✓
 5. Go live with the code switch off, check, switch on
 
 Preview: `PREVIEW=snack npx vite --config vite.game-preview.config.ts`.
