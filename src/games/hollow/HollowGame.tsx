@@ -213,6 +213,10 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       say(SAY_FULL_DAY);
       return;
     }
+    if (farm && rainLeft(farm, now()) > RAIN_MAX - RAIN_PER_RIGHT) {
+      setToast(`The rain store is full (${RAIN_MAX / 60} minutes). Come back when it runs low.`);
+      return;
+    }
     sfx('click');
     setPanel(null);
     setAsking(true);
@@ -297,8 +301,16 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
       return { correct: m.correct, fact: factText(q, m.answer), boxBefore: 0, boxAfter: 0, answer: m.answer, ...(reward ? { reward } : {}) };
     });
   };
-  // One question per tap of the cloud (James, 18 Dec 2026 NZ: less maths): the pop-up closes after each answer.
-  const onDone = () => closeQuestion();
+  // Questions keep coming in a row until RAIN_MAX is stored (James, 18 Dec 2026 NZ: "queue 20 min of rain");
+  // "Back to the farm" stops any time, so one tap can still be one question.
+  const onDone = () => {
+    const q = nextQuestion.current;
+    const full = !farm || rainLeft(farm, now()) > RAIN_MAX - RAIN_PER_RIGHT;
+    if (!q || full || (view?.rightToday ?? 0) >= RIGHT_PER_DAY) return closeQuestion();
+    nextQuestion.current = null;
+    setView((v) => (v ? { ...v, question: q } : v));
+    setQuestionKey((k) => k + 1);
+  };
   const closeQuestion = () => {
     setAsking(false);
     const q = nextQuestion.current;
@@ -433,7 +445,7 @@ export function HollowGame({ backend, trial = false, tools }: { backend: HollowB
           key={questionKey}
           question={{ ...view.question, id: view.question.slot }}
           title="Make it rain"
-          note={`A right answer: ${RAIN_PER_RIGHT} seconds of rain and +${tipOf(farm)} coins. Rain now: ${secondsWords(rain)}.`}
+          note={`A right answer: ${RAIN_PER_RIGHT} seconds of rain and +${tipOf(farm)} coins. Rain stored: ${secondsWords(rain)} of ${RAIN_MAX / 60} minutes. Keep answering to store more.`}
           onSubmit={onSubmit}
           onDone={onDone}
           onClose={closeQuestion}
