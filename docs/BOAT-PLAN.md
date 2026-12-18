@@ -1,6 +1,6 @@
 # Paper Boat (id `boat`)
 
-**Status (19 Dec 2026 NZ):** built; game PR with the code switch off, then a switch-on PR with the paintings and music.
+**Status (19 Dec 2026 NZ):** built, painted, music added and switched on for pupils in one PR (#1441).
 
 James, 19 Dec 2026 NZ: "Let build 18 Paper Boat", game 18 on the "More reusable games" shortlist (https://claude.ai/artifact/1XwYtWLXDh5Je4gEY4QMG2), the same treatment as Citty, Snack Hole and KleptoKitty: build, paint, music, switch on, all the way to live. Name kept: **Paper Boat**.
 
