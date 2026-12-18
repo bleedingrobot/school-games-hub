@@ -53,6 +53,7 @@ const UNITS: Record<string, string> = {
   cinderwatch: 'battles',
   cozy: 'visits',
   citty: 'adventures',
+  snack: 'snack stacks',
   reel: 'trips',
   hollow: 'days played',
   tinytown: 'carts',

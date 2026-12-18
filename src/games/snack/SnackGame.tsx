@@ -1,0 +1,290 @@
+/**
+ * Snack Hole (docs/SNACK-PLAN.md): the whole game screen. The 3D game (./hole, ported from SamadiPour's MIT Snack Hole)
+ * runs in a full-window layer; at each maths moment (extra time, bonus bite, a shop buy) it asks here, and the shared
+ * question pop-up shows the next question of the snack stack, which the server made from the pupil's own focus and marks
+ * (way A). A right answer lets the game give its reward; a wrong one shows the right answer and the game holds it back.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MOMENT_LINE, MOMENT_TITLE, VISIT_QUESTIONS, type Activity } from '../../../shared/snack/config';
+import type { PublicQuestion } from '../../../shared/maths/serverQuestions';
+import { AchievementPop } from '../../achievements/AchievementPop';
+import { QuestionModal, type MarkedAnswer, type ShownQuestion } from '../../maths/QuestionModal';
+import { useSound } from '../../sound';
+import { speak, stopSpeaking } from '../../speech';
+import { TrophyWonLine } from '../../trophies/TrophyWonLine';
+import { SnackError, type SnackBackend, type LoadReply, type VisitReply } from './backend';
+import { Goals } from './Goals';
+import { HubButtons } from './HubButtons';
+import { startSnackHole, type SnackHandle } from './hole';
+import { GUIDE, GUIDE_DONE, HOW_TO_PLAY, SAY_VISIT_DONE, VOICE_FOLDER, visitDone, visitLine } from './words';
+import './snack.css';
+
+/** The painted home card behind "Opening Snack Hole…" (docs/snack-art/config.json), if it's painted yet. */
+const COVER = Object.values(import.meta.glob<string>('../../assets/home/snack-small.webp', { eager: true, query: '?url', import: 'default' }))[0] ?? null;
+
+const shown = (q: PublicQuestion): ShownQuestion => ({
+  id: q.slot, parts: q.parts, spoken: q.spoken, prompt: q.prompt, choices: q.choices, choiceLabels: q.choiceLabels,
+  maxLength: q.maxLength, input: q.input, figure: q.figure,
+});
+
+/** "6 × 7 = 42" from the question's parts, putting the answer where the question mark was. */
+export function factText(parts: readonly string[], answer: number): string {
+  if (!Number.isFinite(answer)) return '';
+  return parts.some((p) => p.includes('?')) ? parts.map((p) => p.replace('?', String(answer))).join(' ') : `${parts.join(' ')} = ${answer}`;
+}
+
+interface Asking {
+  activity: Activity;
+  seed: string;
+  question: PublicQuestion;
+}
+
+type Status = { kind: 'loading' } | { kind: 'off' } | { kind: 'failed'; why: string } | { kind: 'ready'; data: LoadReply };
+
+/** `trial`: the preview's own pretend backend, so nothing is asked of the server for new achievements or trophies. */
+export function SnackGame({ backend, trial = false }: { backend: SnackBackend; trial?: boolean }) {
+  const [status, setStatus] = useState<Status>({ kind: 'loading' });
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const [answered, setAnswered] = useState(0);
+  const [toast, setToast] = useState<string | null>(null);
+  const [guide, setGuide] = useState<number | null>(null);
+  const [help, setHelp] = useState(false);
+  const [goals, setGoals] = useState(false);
+  /** Goes up when a question closes after the server marked it, so the achievement pop-up and Trophy won line look again. */
+  const [earnKey, setEarnKey] = useState<number | null>(null);
+  const marked = useRef(false);
+  const { soundOn } = useSound();
+
+  const stage = useRef<HTMLDivElement>(null);
+  const hole = useRef<SnackHandle | null>(null);
+  const visit = useRef<VisitReply | null>(null);
+  const resolver = useRef<((right: boolean) => void) | null>(null);
+  const version = useRef(0);
+  const saving = useRef<Promise<void>>(Promise.resolve());
+
+  /** Fresh tallies for the Goals list (the same numbers the achievements count). */
+  const loadTallies = useCallback(async () => (await backend.load()).tallies ?? null, [backend]);
+
+  const load = useCallback(async () => {
+    setStatus({ kind: 'loading' });
+    try {
+      const data = await backend.load();
+      if (!data.enabled) return setStatus({ kind: 'off' });
+      version.current = data.version;
+      visit.current = data.visit;
+      setAnswered(data.visit?.answered ?? 0);
+      setStatus({ kind: 'ready', data });
+      if (!data.hole && data.tallies.visits === 0) setGuide(0);
+    } catch (e) {
+      setStatus({ kind: 'failed', why: e instanceof SnackError ? e.message : 'Snack Hole couldn’t be reached. Check the internet and try again.' });
+    }
+  }, [backend]);
+  useEffect(() => void load(), [load]);
+
+  const flash = useCallback((text: string) => {
+    setToast(text);
+    window.setTimeout(() => setToast((t) => (t === text ? null : t)), 3500);
+  }, []);
+
+  // The hole's own save: one at a time, in order; a clash takes the version kept and saves again.
+  const save = useCallback(
+    (state: Record<string, unknown>) => {
+      saving.current = saving.current.then(async () => {
+        for (let tries = 0; tries < 2; tries++) {
+          try {
+            const r = await backend.save(version.current, state);
+            version.current = r.version;
+            if (r.ok) return;
+          } catch {
+            return; // Not saved this time: the next change saves everything again.
+          }
+        }
+      });
+    },
+    [backend],
+  );
+
+  const ask = useCallback(
+    async (activity: Activity): Promise<boolean> => {
+      let v = visit.current;
+      try {
+        if (!v || v.answered >= v.questions.length) {
+          v = await backend.start();
+          visit.current = v;
+          setAnswered(v.answered);
+        }
+      } catch (e) {
+        flash(e instanceof SnackError ? e.message : 'Snack Hole couldn’t get a question. Try again in a moment.');
+        return false;
+      }
+      const question = v.questions[v.answered];
+      if (!question) return false;
+      hole.current?.setPaused(true);
+      return new Promise<boolean>((resolve) => {
+        resolver.current = resolve;
+        setAsking({ activity, seed: v.seed, question });
+      });
+    },
+    [backend, flash],
+  );
+
+  // The hole itself, once loaded (and again after a StrictMode remount).
+  const ready = status.kind === 'ready' ? status.data : null;
+  useEffect(() => {
+    if (!ready || !stage.current) return;
+    const savedText = typeof ready.hole?.text === 'string' ? ready.hole.text : null;
+    const handle = startSnackHole(stage.current, savedText, { ask, save: (text) => save({ text }) });
+    hole.current = handle;
+    return () => {
+      handle.destroy();
+      hole.current = null;
+    };
+  }, [ready, ask, save]);
+
+  useEffect(() => hole.current?.setSound(soundOn), [soundOn, ready]);
+  useEffect(() => hole.current?.setPaused(asking !== null || guide !== null || help || goals), [asking, guide, help, goals]);
+  useEffect(() => () => stopSpeaking(), []);
+
+  function finishAsk(right: boolean) {
+    const resolve = resolver.current;
+    resolver.current = null;
+    setAsking(null);
+    if (marked.current) {
+      marked.current = false;
+      setEarnKey((k) => (k ?? 0) + 1);
+    }
+    hole.current?.setPaused(false);
+    resolve?.(right);
+  }
+
+  async function mark(a: Asking, value: number, ms: number): Promise<MarkedAnswer> {
+    try {
+      const r = await backend.answer(a.seed, a.question.slot, value, ms, a.activity);
+      const v = visit.current;
+      if (!r.again) marked.current = true;
+      if (v && v.seed === a.seed && !r.again) {
+        v.answered = a.question.slot + 1;
+        setAnswered(v.answered);
+      }
+      if (r.finished) {
+        visit.current = null;
+        setAnswered(0);
+        flash(visitDone(r.points));
+        if (soundOn) speak(SAY_VISIT_DONE, VOICE_FOLDER);
+      }
+      return {
+        correct: r.correct, fact: factText(a.question.parts, r.answer), boxBefore: 0, boxAfter: 0, answer: r.answer,
+        ...(r.correct ? { reward: rewardLine(a.activity) } : {}),
+      };
+    } catch (e) {
+      // Not marked (the visit moved on, or no internet): it counts as not right, and a fresh visit is fetched next time.
+      if (e instanceof SnackError && e.code === 'ended') visit.current = null;
+      return { correct: false, fact: '', boxBefore: 0, boxAfter: 0 };
+    }
+  }
+
+  const guideNext = () => {
+    if (guide === null) return;
+    if (guide >= GUIDE.length - 1) {
+      setGuide(null);
+      if (soundOn) speak(GUIDE_DONE, VOICE_FOLDER);
+    } else setGuide(guide + 1);
+  };
+  useEffect(() => {
+    if (guide !== null && soundOn) speak(GUIDE[guide].say, VOICE_FOLDER);
+  }, [guide, soundOn]);
+
+  return (
+    <div className="snk-window">
+      <div className="snk-stage" ref={stage} />
+      {status.kind !== 'ready' && (
+        <div className="snk-cover snk-cover--painted" style={COVER ? { backgroundImage: `url(${COVER})` } : undefined}>
+          <div className="snk-card" role="status">
+            {status.kind === 'loading' && <p>Opening Snack Hole…</p>}
+            {status.kind === 'off' && <p>Your teacher has turned Snack Hole off for now.</p>}
+            {status.kind === 'failed' && (
+              <>
+                <p>{status.why}</p>
+                <button type="button" className="snk-hbtn snk-hbtn--main" onClick={() => void load()}>Try again</button>
+              </>
+            )}
+            <a className="snk-hbtn" href="#/"><span aria-hidden="true">⌂</span> Back to the hub</a>
+          </div>
+        </div>
+      )}
+      {ready && (
+        <>
+          <div className="snk-top">
+            <span className="snk-visit" aria-label={visitLine(answered)}>
+              {Array.from({ length: VISIT_QUESTIONS }, (_, i) => (
+                <span key={i} className={`snk-dot ${i < answered ? 'snk-dot--done' : ''}`} aria-hidden="true" />
+              ))}
+              <span className="snk-visit__words">{visitLine(answered)}</span>
+            </span>
+            <HubButtons onHelp={() => setHelp(true)} onGoals={() => setGoals(true)} />
+          </div>
+          {toast && <p className="snk-toast" role="status">{toast}</p>}
+          <AchievementPop games={['snack']} watch={earnKey} off={trial} />
+          <TrophyWonLine games={['snack']} watch={earnKey} off={trial} />
+        </>
+      )}
+      {asking && (
+        <QuestionModal
+          question={shown(asking.question)}
+          title={MOMENT_TITLE[asking.activity]}
+          note={MOMENT_LINE[asking.activity]}
+          spot="snack"
+          onSubmit={(value, ms) => mark(asking, value, ms)}
+          onDone={(res) => finishAsk(res.correct)}
+        />
+      )}
+      {guide !== null && (
+        <div className="snk-cover snk-cover--soft">
+          <div className="snk-card snk-guide" role="dialog" aria-modal="true" aria-labelledby="snk-guide-title">
+            <p className="snk-guide__count">{guide + 1} of {GUIDE.length}</p>
+            <h2 id="snk-guide-title">{GUIDE[guide].title}</h2>
+            <p>{GUIDE[guide].say}</p>
+            <div className="snk-card__btns">
+              <button type="button" className="snk-hbtn" onClick={() => speak(GUIDE[guide].say, VOICE_FOLDER)}>Hear it</button>
+              <button type="button" className="snk-hbtn" onClick={() => setGuide(null)}>Skip</button>
+              <button type="button" className="snk-hbtn snk-hbtn--main" onClick={guideNext} autoFocus>
+                {guide >= GUIDE.length - 1 ? 'Let’s go!' : 'Next'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {goals && (
+        <Goals load={loadTallies} onClose={() => setGoals(false)} />
+      )}
+      {help && (
+        <div className="snk-cover snk-cover--soft" onClick={() => setHelp(false)}>
+          <div className="snk-card snk-help" role="dialog" aria-modal="true" aria-labelledby="snk-help-title" onClick={(e) => e.stopPropagation()}>
+            <h2 id="snk-help-title">How to play</h2>
+            <ul>
+              {HOW_TO_PLAY.map((line) => (
+                <li key={line}>
+                  <button type="button" className="snk-say" onClick={() => speak(line, VOICE_FOLDER)} aria-label="Hear it">🔈</button>
+                  {line}
+                </li>
+              ))}
+            </ul>
+            <div className="snk-card__btns">
+              <button type="button" className="snk-hbtn" onClick={() => { setHelp(false); setGuide(0); }}>Replay the guide</button>
+              <button type="button" className="snk-hbtn snk-hbtn--main" onClick={() => setHelp(false)} autoFocus>Close</button>
+            </div>
+            <p className="snk-credit">The game comes from Snack Hole by SamadiPour (MIT licence), github.com/SamadiPour/snack-hole-game. Its music is free (CC0) from OpenGameArt: OwlishMedia, Memoraphile, Joth, Ruskerdax, Of Far Different Nature, MintoDog and Synth-thetic.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function rewardLine(activity: Activity): string {
+  switch (activity) {
+    case 'overtime': return 'Extra time! Keep snacking.';
+    case 'bonus': return 'Bonus cash added!';
+    case 'shop': return 'Bought!';
+  }
+}

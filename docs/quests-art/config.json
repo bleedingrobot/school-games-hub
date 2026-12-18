@@ -921,6 +921,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-tinytown-total"
+    },
+    {
+      "name": "quest-snack-daily",
+      "prompt": "A wide cartoon picture of a bright low-poly toy town street from above on a sunny day: a big round purple-rimmed black hole in the road swallowing an orange traffic cone and a little bench, colourful houses, round green trees, a yellow taxi, sparkles and tiny gold coins flying up from the hole, cheerful and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-snack-daily"
+    },
+    {
+      "name": "quest-snack-total",
+      "prompt": "A wide cartoon picture of a giant round purple-rimmed black hole in a toy harbour town seen from above, swallowing a red fire truck, a little house and a cargo ship tipping in, an airport with a jumbo jet in the distance, gold coins and sparkles swirling, bright sunny colours, playful and exciting, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-snack-total"
     }
   ]
 }

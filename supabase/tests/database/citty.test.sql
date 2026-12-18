@@ -1,4 +1,4 @@
--- Citty (migration 20261218174920, id citty): saves, adventures (visits in the tables), the switch, its trophy and the hub hooks.
+-- Citty (migration 20261218183154, id citty): saves, adventures (visits in the tables), the switch, its trophy and the hub hooks.
 -- Pupils can't read or change any of it directly; the server function does everything.
 -- Run on a throw-away copy: scripts/scratch-db.sh citty, then scripts/scratch-test.sh citty supabase/tests/database/citty.test.sql
 begin;
