@@ -60,7 +60,7 @@ type Screen =
   | { kind: 'map' }
   | { kind: 'wardrobe' }
   | { kind: 'play'; which: Which; mansion: Mansion; dead: Death | null; usedLife: number }
-  | { kind: 'done'; which: Which; results: Results; stars: number; safe: 'ready' | 'cracked' | 'tried'; diamonds: number };
+  | { kind: 'done'; which: Which; mansion: Mansion; results: Results; stars: number; safe: 'ready' | 'cracked' | 'tried'; diamonds: number };
 
 const whichName = (w: Which) => (w.kind === 'mansion' ? `Mansion ${w.n}: ${MANSION_NAMES[w.n - 1]}` : `Night heist ${w.n}`);
 const rowsOf = (w: Which) => (w.kind === 'mansion' ? MANSIONS[w.n - 1] : nightMansion(w.n));
@@ -78,6 +78,8 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
   const [screen, setScreen] = useState<Screen>({ kind: 'title' });
   const [stash, setStash] = useState<Stash>(() => readStash(null));
   const [hud, setHud] = useState({ seconds: 30, loot: 0, hasKey: false });
+  /** The words shown big for a moment as a mansion starts (the original's "Level n" and first-go tips). */
+  const [banner, setBanner] = useState<string | null>(null);
   /** Goes up when a question closes after the server marked it, so the achievement pop-up and Trophy won line look again. */
   const [earnKey, setEarnKey] = useState<number | null>(null);
   const marked = useRef(false);
@@ -200,6 +202,12 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
   const startPlay = useCallback((which: Which) => {
     setHud({ seconds: 30, loot: 0, hasKey: false });
     setScreen({ kind: 'play', which, mansion: new Mansion(rowsOf(which)), dead: null, usedLife: 0 });
+    const first = which.kind === 'mansion' && which.n === 1;
+    const lines = first
+      ? [window.matchMedia('(pointer: coarse)').matches ? 'Swipe to move' : 'Arrows to move', 'Find the key', 'Grab loot', 'Escape']
+      : [which.kind === 'mansion' ? `Mansion ${which.n}` : `Night ${which.n}`];
+    lines.forEach((line, i) => window.setTimeout(() => setBanner(line), i * 1600));
+    window.setTimeout(() => setBanner(null), lines.length * 1600);
   }, []);
 
   const onEnd = useCallback(
@@ -215,7 +223,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
           next.best[String(s.which.n)] = better(stash.best[String(s.which.n)], { stars, loot: end.results.loot, seconds: end.results.seconds, moves: end.results.moves });
         } else next.nights = Math.max(stash.nights, s.which.n);
         save(next);
-        return { kind: 'done', which: s.which, results: end.results, stars, safe: end.results.loot > 0 ? 'ready' : 'tried', diamonds };
+        return { kind: 'done', which: s.which, mansion: s.mansion, results: end.results, stars, safe: end.results.loot > 0 ? 'ready' : 'tried', diamonds };
       });
     },
     [save, stash],
@@ -272,17 +280,18 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
   const ready = status.kind === 'ready';
   const paused = asking !== null || guide !== null || help || goals;
   const playing = screen.kind === 'play' ? screen : null;
+  const shownMansion = screen.kind === 'play' || screen.kind === 'done' ? screen : null;
   const open = mansionsOpen(stash);
   const totalStars = useMemo(() => Object.values(stash.best).reduce((n, b) => n + b.stars, 0), [stash]);
 
   return (
     <div className="kk-window">
-      {playing && (
+      {shownMansion && (
         <HeistCanvas
-          mansion={playing.mansion}
-          palette={paletteFor(playing.which)}
-          hat={stash.wear}
-          paused={paused || playing.dead !== null}
+          mansion={shownMansion.mansion}
+          palette={paletteFor(shownMansion.which)}
+          hat={LOOKS.find((l) => l.id === stash.wear) ?? null}
+          paused={paused || !playing || playing.dead !== null}
           sound={soundOn}
           onTick={setHud}
           onEnd={onEnd}
@@ -409,6 +418,8 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
         </div>
       )}
 
+      {ready && playing && banner && !playing.dead && <p className="kk-banner" aria-live="polite">{banner}</p>}
+
       {ready && playing?.dead && !asking && (
         <div className="kk-cover kk-cover--soft">
           <div className="kk-card kk-dead" role="dialog" aria-modal="true" aria-labelledby="kk-dead-title">
@@ -464,7 +475,7 @@ export function KleptoGame({ backend, trial = false }: { backend: KleptoBackend;
           <div className="kk-top">
             <HubButtons
               onHelp={() => setHelp(true)} onGoals={() => setGoals(true)}
-              onBack={screen.kind === 'play' || screen.kind === 'wardrobe' ? () => setScreen({ kind: 'map' }) : null}
+              onBack={screen.kind === 'play' || screen.kind === 'done' || screen.kind === 'wardrobe' ? () => setScreen({ kind: 'map' }) : null}
             />
             <span className="kk-visit" aria-label={visitLine(answered)}>
               {Array.from({ length: VISIT_QUESTIONS }, (_, i) => (
