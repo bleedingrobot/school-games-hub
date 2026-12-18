@@ -24,6 +24,22 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'snack-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🕳️',
+    title: 'New game: Snack Hole',
+    text: 'Be a hungry hole! Swallow cones, cars, houses and jumbo jets. Maths wins extra time.',
+    game: 'snack',
+  },
+  {
+    id: 'citty-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🐈',
+    title: 'New game: Citty',
+    text: 'Be a kitty in a spooky town at night. Every spell you cast is a maths question!',
+    game: 'citty',
+  },
+  {
     id: 'brawl-champion-2026-12-18',
     date: '2026-12-18',
     emoji: '👑',
