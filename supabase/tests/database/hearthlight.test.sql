@@ -74,9 +74,9 @@ select is((select count(*)::int from public.achievement_types where game = 'hear
 
 -- ---- The Hearth Trophy: 20 different days ----
 update public.hearthlight_tallies set days = 19 where player = pg_temp.id('0a');
-select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'hearthlight-hearth-trophy'), 0, 'no Hearth Trophy at 19 days');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'hearthlight-trophy'), 0, 'no Hearth Trophy at 19 days');
 update public.hearthlight_tallies set days = 20 where player = pg_temp.id('0a');
-select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'hearthlight-hearth-trophy'), 1, '... and the trophy on the 20th day');
+select is((select count(*)::int from public.trophies where player = pg_temp.id('0a') and trophy = 'hearthlight-trophy'), 1, '... and the trophy on the 20th day');
 
 -- ---- Class quests: a lit lantern counts, a replaced one doesn't ----
 select is((select count(*)::int from public.quest_kinds where id like 'hearthlight-%'), 2, 'Hearthlight has its two class quests');

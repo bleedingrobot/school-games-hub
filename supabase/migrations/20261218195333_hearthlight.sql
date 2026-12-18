@@ -376,7 +376,7 @@ to service_role;
 -- ---------------------------------------------------------------------------
 
 insert into public.trophy_types (id, game, name, how, kind, repeat, art, sort) values
-  ('hearthlight-hearth-trophy', 'hearthlight', 'Hearth Trophy', 'Light a Hearthlight lantern on 20 different days.', 'trophy', 'once', null, 498);
+  ('hearthlight-trophy', 'hearthlight', 'Hearth Trophy', 'Light a Hearthlight lantern on 20 different days.', 'trophy', 'once', null, 498);
 
 create function public.hearthlight_save_trophies()
 returns trigger
@@ -386,7 +386,7 @@ set search_path = ''
 as $$
 begin
   if new.days >= 20 and (tg_op = 'INSERT' or old.days < 20) then
-    perform public.award_trophy(new.player, 'hearthlight-hearth-trophy', '{}'::jsonb);
+    perform public.award_trophy(new.player, 'hearthlight-trophy', '{}'::jsonb);
   end if;
   return null;
 exception when others then
@@ -407,7 +407,7 @@ do $$
 declare r record;
 begin
   for r in select player from public.hearthlight_tallies where days >= 20 loop
-    perform public.award_trophy(r.player, 'hearthlight-hearth-trophy', '{}'::jsonb);
+    perform public.award_trophy(r.player, 'hearthlight-trophy', '{}'::jsonb);
   end loop;
 end;
 $$;
