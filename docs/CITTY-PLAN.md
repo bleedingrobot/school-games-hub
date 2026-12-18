@@ -25,7 +25,7 @@ Older-pupil route, **way A** (copy of Cozy Island): the `citty` function makes e
 | Lumia's study session (fountain) | Help Lumia! | Lumia gets it, +2 Sparks | Lumia: "let's try another" |
 | Walking, pouncing, meowing, chatting, Boutique | none | | |
 
-- **Spell Power dial** (from the original's −/+ dial). Changed 19 Dec 2026 NZ (James: "too burdensome to be fun"): **Normal** = free, ×1; **Charged** = 1 question, ×2; **Overcharged** = 2 in a row, ×3. A wrong answer casts at Normal power (no fizzle, no boss mistakes). Learning a spell, lock tumblers and Lumia still ask one question each.
+- **Spell Power dial** (from the original's −/+ dial). Changed 19 Dec 2026 NZ (James: "too burdensome to be fun"): **Normal** = free, ×1; **Charged** = 1 question, ×3 and +2 sparks; **Overcharged** = 2 in a row, ×5 and +5 sparks (always an overkill on monsters). James: "make it really worth charging up". A wrong answer casts at Normal power (no fizzle, no boss mistakes). Learning a spell, lock tumblers and Lumia still ask one question each.
 - **Spell schools** replace maths topics: Spark, Frost, Moon, Twin, Lantern, Storm (taught by Ollie, Barnaby, Grimelda, Morgana, Hollow Jack and Capt. Barnacle). Monsters are weak (×2) or immune (no effect) to schools, like the original's weak/immune tracks. Picking a school is strategy, not maths.
 - Questions come in order in **adventures** of `ADVENTURE_QUESTIONS` (8). The last answer closes the adventure: 2 points + 1 per right answer, inside the hub's 40-a-day cap. No daily limit.
 - Answers recorded with `recordMathsAnswers(…, 'citty')` (ladder, Skill map, focus results).

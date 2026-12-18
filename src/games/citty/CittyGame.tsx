@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { VISIT_QUESTIONS, type Activity } from '../../../shared/citty/config';
 import {
-  BOSSES, CH2_MONSTERS, DIAL, LUMIA_QUESTIONS, SPARKS, SPELLS, SPELLS_FOR_BOSS, TUMBLERS, advance, castAtBoss, chapterOf,
+  BOSSES, dialOf, CH2_MONSTERS, DIAL, LUMIA_QUESTIONS, SPARKS, SPELLS, SPELLS_FOR_BOSS, TUMBLERS, advance, castAtBoss, chapterOf,
   isOverkill, monsterLife, newStory, objective, readStory, spellOf, spellOfTeacher, spellPower, startBoss,
   type Affinity, type BossFight, type BossId, type DialId, type LockId, type SchoolId, type ShardId, type Story, type TeacherId,
 } from '../../../shared/citty/rules';
@@ -428,17 +428,22 @@ export function CittyGame({ backend, trial = false }: { backend: CittyBackend; t
     if (f.kind === 'monster') {
       const power = spellPower(school, got, s.collar, f.affinity);
       if (power < f.life) return setPanel({ ...panel, line: slipped + (power === 0 ? `${f.name} isn’t hurt by ${spellOf(school).name} at all! Pick another spell.` : `Power ${power} isn’t enough for Life ${f.life}. Charge it up or pick a stronger spell!`) });
-      const over = isOverkill(power, f.life);
+      const over = isOverkill(power, f.life) || got === 'over';
       g()?.defeatMonster(f.id, over);
       g()?.playSpellSuccess();
-      const gain = SPARKS.monster + (over ? SPARKS.overkill : 0);
+      const gain = SPARKS.monster + (over ? SPARKS.overkill : 0) + dialOf(got).sparks;
       change((x) => ({ ...x, sparks: x.sparks + gain, beaten: [...x.beaten, f.id], beatenEver: x.beatenEver + 1, ch2Monsters: x.phase === 'ch2_break_codes' ? Math.min(CH2_MONSTERS, x.ch2Monsters + 1) : x.ch2Monsters }));
-      return setPanel({ ...panel, over: 'won', line: `${over ? 'OVERKILL! ' : ''}${f.name} is beaten! +${gain} Starlight Sparks` });
+      return setPanel({ ...panel, over: 'won', line: `${got === 'over' ? 'SUPERCHARGED! ' : got === 'charged' ? 'CHARGED! ' : ''}${over ? 'OVERKILL! ' : ''}${f.name} is beaten! +${gain} Starlight Sparks` });
     }
     const r = castAtBoss(f.fight, school, got, s.collar, true, s.known, f.affinity);
     const visual = () => (f.boss === 'guardian' && f.shard ? g()?.triggerMiniBossHitVisual(f.shard) : f.boss === 'bramble' ? g()?.triggerBossHitVisual() : g()?.triggerChapter2BossHitVisual());
     let line = slipped + (r.damage === 0 ? `The shield blocked ${spellOf(school).name}! Try another spell.` : `−${r.damage} HP!`);
     if (r.damage > 0) visual();
+    const bonus = r.damage > 0 ? dialOf(got).sparks : 0;
+    if (bonus) {
+      change((x) => ({ ...x, sparks: x.sparks + bonus }));
+      line = `${got === 'over' ? 'SUPERCHARGED! ' : 'CHARGED! '}${line} +${bonus} Sparks`;
+    }
     if (BOSSES[f.boss].adapts && r.fight.weak && r.damage > 0) line += ` The shield now blocks ${spellOf(school).name}. New weakness: ${spellOf(r.fight.weak).icon} ${spellOf(r.fight.weak).name}!`;
     const nf: Fight = { ...f, fight: r.fight };
     if (r.outcome === 'lost') return setPanel({ kind: 'fight', f: nf, over: 'lost', line: `${line} The shadow re-forms! Rest, then try again.` });
@@ -519,7 +524,7 @@ export function CittyGame({ backend, trial = false }: { backend: CittyBackend; t
     <div className="ct-dial" role="radiogroup" aria-label="Spell strength">
       {DIAL.map((d) => (
         <button key={d.id} type="button" role="radio" aria-checked={dial === d.id} className={`ct-chip ${dial === d.id ? 'ct-chip--on' : ''}`} onClick={() => setDial(d.id)}>
-          {d.name}<small>{d.questions === 0 ? 'free' : d.questions === 1 ? '1 question' : `${d.questions} questions`} · ×{d.times}</small>
+          {d.name}<small>{d.questions === 0 ? 'free' : d.questions === 1 ? '1 question' : `${d.questions} questions`} · ×{d.times}{d.sparks ? ` · +${d.sparks}✦` : ''}</small>
         </button>
       ))}
     </div>

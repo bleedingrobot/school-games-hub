@@ -37,13 +37,14 @@ export const spellOfTeacher = (teacher: TeacherId): Spell | null => SPELLS.find(
 
 /**
  * The original's −/+ dial. James, 19 Dec 2026 NZ: one question per cast was too much maths to be fun, so a Normal spell is
- * free and maths charges it up: Charged = 1 question (×2), Overcharged = 2 in a row (×3). A wrong answer drops the spell
- * back to Normal power instead of fizzling.
+ * free and maths charges it up, and charging must be really worth it ("make it really worth charging up"):
+ * Charged = 1 question, ×3 power and +2 Starlight Sparks; Overcharged = 2 in a row, ×5 power and +5 Sparks. A wrong answer
+ * drops the spell back to Normal power (no bonus) instead of fizzling.
  */
 export const DIAL = [
-  { id: 'normal', name: 'Normal', questions: 0, times: 1 },
-  { id: 'charged', name: 'Charged', questions: 1, times: 2 },
-  { id: 'over', name: 'Overcharged', questions: 2, times: 3 },
+  { id: 'normal', name: 'Normal', questions: 0, times: 1, sparks: 0 },
+  { id: 'charged', name: 'Charged', questions: 1, times: 3, sparks: 2 },
+  { id: 'over', name: 'Overcharged', questions: 2, times: 5, sparks: 5 },
 ] as const;
 export type DialId = (typeof DIAL)[number]['id'];
 export const dialOf = (id: DialId) => DIAL.find((d) => d.id === id) ?? DIAL[0];

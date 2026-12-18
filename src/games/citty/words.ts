@@ -58,7 +58,7 @@ export const HOW_TO_PLAY: readonly string[] = [
   'Walk with W A S D or the arrow keys, or the joystick on a tablet. Space to pounce, Shift to sprint, M to meow.',
   'Walk up to someone or something and press E, or tap the big button, to talk, learn or fight.',
   'Learning a spell, turning a lock tumbler and helping Lumia each ask one maths question. A wrong answer shows the right one.',
-  'A Normal spell is free. Charged asks one question and hits twice as hard. Overcharged asks two and hits three times as hard. A wrong answer casts it at Normal power.',
+  'A Normal spell is free. Charged asks one question, hits three times as hard and wins 2 extra sparks. Overcharged asks two, hits five times as hard and wins 5 extra sparks. A wrong answer casts it at Normal power.',
   'A monster’s heart number is its Life. Your Spell Power must reach it. Some monsters are weak to a spell and take double. Some are not hurt at all.',
   'Bosses need a few spells before the turns run out. Their shield blocks the last spell you used, so switch spells!',
   'Beat monsters and crack locks for Starlight Sparks. Spend them on hats and looks at Pip’s Boutique.',
