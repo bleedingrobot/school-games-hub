@@ -16,16 +16,20 @@
   "text": "Catch the glowing lanterns. Dodge leaves, bottle caps, drains and whirlpools. Three bumps and your boat sinks."
  },
  {
-  "slug": "sinking-answer-a-maths-question-to-bail-out-at-a-lock-gate-answer-for-free-lanterns-spend-lanterns-on-new-boats-in-the-boat-shed",
-  "text": "Sinking? Answer a maths question to bail out. At a lock gate, answer for free lanterns. Spend lanterns on new boats in the Boat Shed."
+  "slug": "sail-a-voyage-to-the-harbour-for-lanterns-and-stars-a-new-voyage-opens-each-day-the-storm-run-never-ends-and-it-gives-pearls",
+  "text": "Sail a voyage to the harbour for lanterns and stars. A new voyage opens each day. The Storm run never ends, and it gives pearls."
+ },
+ {
+  "slug": "sinking-answer-a-maths-question-to-bail-out-at-a-lock-gate-answer-for-a-reward-spend-lanterns-on-boats-and-pearls-on-flags-and-wakes-in-the-boat-shed",
+  "text": "Sinking? Answer a maths question to bail out. At a lock gate, answer for a reward. Spend lanterns on boats, and pearls on flags and wakes, in the Boat Shed."
  },
  {
   "slug": "set-sail",
   "text": "Set sail!"
  },
  {
-  "slug": "voyage-finished-well-done",
-  "text": "Voyage finished! Well done."
+  "slug": "maths-set-done-well-done",
+  "text": "Maths set done! Well done."
  },
  {
   "slug": "drag-on-a-screen-move-the-mouse-or-use-the-arrow-keys-or-a-and-d-to-steer-the-boat-left-and-right",
@@ -40,27 +44,39 @@
   "text": "Leaves, bottle caps, drain grates and whirlpools soak the boat. Three bumps and it sinks."
  },
  {
-  "slug": "the-water-gets-faster-the-longer-you-sail",
-  "text": "The water gets faster the longer you sail."
+  "slug": "voyages-sail-to-the-harbour-win-a-star-for-getting-there-one-for-catching-half-the-lanterns-and-one-for-1-bump-or-none",
+  "text": "Voyages: sail to the harbour. Win a star for getting there, one for catching half the lanterns, and one for 1 bump or none."
+ },
+ {
+  "slug": "a-new-voyage-opens-each-day-once-you-reach-the-harbour-of-the-newest-one-the-water-is-the-same-every-try",
+  "text": "A new voyage opens each day once you reach the harbour of the newest one. The water is the same every try."
+ },
+ {
+  "slug": "a-voyage-pays-its-lanterns-the-first-time-after-that-only-lanterns-past-your-best-and-new-stars-earn-more",
+  "text": "A voyage pays its lanterns the first time. After that, only lanterns past your best, and new stars, earn more."
+ },
+ {
+  "slug": "the-storm-run-never-ends-and-the-water-gets-faster-the-longer-you-sail-it-gives-pearls-instead-of-lanterns",
+  "text": "The Storm run never ends, and the water gets faster the longer you sail. It gives pearls instead of lanterns."
  },
  {
   "slug": "sinking-answer-a-maths-question-to-bail-out-and-keep-sailing",
   "text": "Sinking? Answer a maths question to bail out and keep sailing."
  },
  {
-  "slug": "at-a-lock-gate-answer-a-maths-question-for-5-lanterns-and-calmer-water-the-gate-opens-either-way",
-  "text": "At a lock gate, answer a maths question for 5 lanterns and calmer water. The gate opens either way."
+  "slug": "at-a-lock-gate-answer-a-maths-question-for-5-lanterns-or-5-pearls-in-a-storm-and-calmer-water-the-gate-opens-either-way",
+  "text": "At a lock gate, answer a maths question for 5 lanterns, or 5 pearls in a storm, and calmer water. The gate opens either way."
  },
  {
-  "slug": "after-a-sail-try-the-lantern-bonus-a-right-answer-gives-double-the-lanterns-from-that-sail",
-  "text": "After a sail, try the lantern bonus: a right answer gives double the lanterns from that sail."
+  "slug": "after-a-sail-try-the-bonus-a-right-answer-gives-double-the-lanterns-or-pearls-from-that-sail",
+  "text": "After a sail, try the bonus: a right answer gives double the lanterns or pearls from that sail."
  },
  {
-  "slug": "spend-lanterns-on-new-boats-in-the-boat-shed-every-buy-needs-a-right-answer-a-wrong-answer-keeps-your-lanterns",
-  "text": "Spend lanterns on new boats in the Boat Shed. Every buy needs a right answer. A wrong answer keeps your lanterns."
+  "slug": "in-the-boat-shed-lanterns-buy-boats-and-pearls-buy-flags-and-wakes-every-buy-needs-a-right-answer-a-wrong-answer-keeps-what-you-have",
+  "text": "In the Boat Shed, lanterns buy boats, and pearls buy flags and wakes. Every buy needs a right answer. A wrong answer keeps what you have."
  },
  {
-  "slug": "a-voyage-is-5-maths-moments-finish-one-for-2-points-plus-1-for-each-right-answer",
-  "text": "A voyage is 5 maths moments. Finish one for 2 points, plus 1 for each right answer."
+  "slug": "a-maths-set-is-5-maths-moments-finish-one-for-2-points-plus-1-for-each-right-answer",
+  "text": "A maths set is 5 maths moments. Finish one for 2 points, plus 1 for each right answer."
  }
 ]

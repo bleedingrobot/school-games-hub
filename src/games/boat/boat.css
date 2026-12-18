@@ -276,6 +276,51 @@
 .pb-look__pic img { max-width: 100%; max-height: 100%; border-radius: 12px; }
 .pb-look__price { font-size: 14px; color: #ffd9a0; }
 
+.pb-big--storm { background: #7fb7ff; color: #071a33; box-shadow: 0 0 18px rgba(110, 170, 255, 0.55), 0 4px 0 #3d6fb0; }
+.pb-big--storm:hover { background: #9cc8ff; }
+.pb-pearl { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #cfdcff 50%, #8fa6dc); box-shadow: 0 0 8px 2px rgba(140, 190, 255, 0.8); vertical-align: -1px; }
+.pb-best { flex-wrap: wrap; justify-content: center; }
+.pb-menu__h { font: 700 22px/1.2 ui-rounded, system-ui, sans-serif; margin: 6px 0 10px; color: #f7eddb; }
+.pb-menu__note { font: 600 14px/1.4 ui-rounded, system-ui, sans-serif; color: #ffd9a0; margin: 0 0 16px; text-align: center; }
+.pb-looks--small .pb-look__pic { width: 72px; height: 72px; }
+.pb-flagpic, .pb-wakepic { width: 100%; height: 100%; }
+.pb-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.pb-tab {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid rgba(247, 237, 219, 0.3); cursor: pointer;
+  background: rgba(255, 255, 255, 0.07); color: #f7eddb; font: 700 16px/1 ui-rounded, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px;
+}
+.pb-tab--on { background: #ffb347; color: #2a1400; border-color: #ffb347; }
+.pb-tab:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pb-levels { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.pb-level {
+  width: 100%; min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; border-radius: 16px; cursor: pointer;
+  background: linear-gradient(160deg, rgba(40, 70, 120, 0.55), rgba(12, 18, 34, 0.75)); border: 3px solid rgba(255, 255, 255, 0.1); color: #f7eddb;
+  font: 700 15px/1.2 ui-rounded, system-ui, sans-serif;
+}
+.pb-level:hover:not(:disabled) { border-color: #ffb347; }
+.pb-level:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pb-level--shut { opacity: 0.5; cursor: not-allowed; background: rgba(255, 255, 255, 0.05); }
+.pb-level--new { border-color: #ffb347; box-shadow: 0 0 18px rgba(255, 160, 60, 0.45); }
+.pb-level__n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #ffb347; color: #2a1400; font-size: 20px; }
+.pb-level--shut .pb-level__n { background: rgba(255, 255, 255, 0.15); font-size: 18px; }
+.pb-level__name { text-align: center; }
+.pb-level__stars small { font-size: 12px; opacity: 0.85; }
+.pb-level__locks { font-size: 12px; opacity: 0.7; font-weight: 600; }
+.pb-star { color: rgba(255, 255, 255, 0.22); font-size: 20px; margin: 0 1px; }
+.pb-star--on { color: #ffd54a; text-shadow: 0 0 10px rgba(255, 200, 60, 0.8); }
+.pb-done__stars { text-align: center; margin: 0; }
+.pb-done__stars .pb-star { font-size: 44px; }
+.pb-done__level { text-align: center; font-weight: 700; opacity: 0.85; margin: 0; }
+.pb-done__why { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-weight: 600; font-size: 15px; }
+.pb-done__why li::before { content: '○ '; opacity: 0.6; }
+.pb-done__why li.pb-ok::before { content: '★ '; color: #ffd54a; opacity: 1; }
+.pb-done__stats:has(> div:nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); }
+.pb-done__note--quiet { font-weight: 600; color: rgba(247, 237, 219, 0.75); font-size: 14px; }
+.pb-dead__note { font-size: 14px; opacity: 0.75; text-align: center; }
+.pb-far { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font: 700 15px/1.2 ui-rounded, system-ui, sans-serif; }
+.pb-far__bar { width: 150px; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.pb-far__bar span { display: block; height: 100%; background: linear-gradient(90deg, #ffb347, #ffe066); border-radius: inherit; transition: width 0.3s; }
+
 /* ---------------------------------------------------------------- while sailing */
 .pb-hud {
   position: absolute; top: max(12px, env(safe-area-inset-top)); right: 14px; z-index: 4;
@@ -299,4 +344,11 @@
 .pb-dead .pb-hbtn:not(.pb-hbtn--main), .pb-done .pb-hbtn:not(.pb-hbtn--main) { background: rgba(247, 237, 219, 0.14); color: #f7eddb; border-color: rgba(247, 237, 219, 0.3); }
 @media (max-width: 760px) {
   .pb-score { font-size: 26px; }
+}
+
+/* Phones: the voyage name and bar sit under the top buttons, not beside them. */
+@media (max-width: 560px) {
+  .pb-hud { top: calc(max(12px, env(safe-area-inset-top)) + 54px); }
+  .pb-far b { font-size: 13px; }
+  .pb-far__bar { width: 120px; }
 }
