@@ -119,7 +119,7 @@
     },
     {
       "name": "camera",
-      "prompt": "A small grey security camera on a round swivel base, seen from directly above, its lens pointing to the right, a glowing red light on top.",
+      "prompt": "A small grey security camera on a short swivel arm, seen from the side, its long body and round lens pointing to the right, a glowing red light on top. Just the camera, no face, no eyes.",
       "size": [
         1024,
         1024
@@ -132,7 +132,7 @@
     },
     {
       "name": "spike",
-      "prompt": "A row of three sharp shiny silver metal floor spikes standing up from a small metal plate, seen from the side.",
+      "prompt": "Three sharp shiny silver metal cone spikes in a row, fixed to a thin flat grey metal strip, seen from the side. Only metal, on plain white.",
       "size": [
         1024,
         1024
@@ -171,7 +171,7 @@
     },
     {
       "name": "look-beanie",
-      "prompt": "A little red knitted beanie hat with a white pom-pom, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A little red knitted beanie hat with a white pom-pom. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
       "size": [
         1024,
         1024
@@ -184,7 +184,7 @@
     },
     {
       "name": "look-party",
-      "prompt": "A pointy striped party hat with stars and a pom-pom on top, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A pointy striped party hat with stars and a pom-pom on top. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
       "size": [
         1024,
         1024
@@ -197,7 +197,7 @@
     },
     {
       "name": "look-beret",
-      "prompt": "A soft purple painter's beret with a little stalk on top, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A purple French beret: a thin floppy round cloth cap shaped like a soft flat pancake, drooping to one side, with a tiny stalk on top. Side view, the whole beret is a thin flat purple shape.",
       "size": [
         1024,
         1024
@@ -210,7 +210,7 @@
     },
     {
       "name": "look-flowers",
-      "prompt": "A flower crown of daisies, pink roses and green leaves, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A flower crown wreath of daisies, pink roses and green leaves, a round ring lying flat on a table, seen from above at an angle, the middle of the ring empty white. Only the flower ring, on plain white.",
       "size": [
         1024,
         1024
@@ -223,7 +223,7 @@
     },
     {
       "name": "look-pirate",
-      "prompt": "A black pirate tricorn hat with gold trim, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A black pirate tricorn hat with gold trim and three folded-up corners, floating and tilted up, so underneath its brim the hollow inside is dark black shadow.",
       "size": [
         1024,
         1024
@@ -236,7 +236,7 @@
     },
     {
       "name": "look-tophat",
-      "prompt": "A tall shiny black top hat with a red band, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A tall shiny black top hat with a red band. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
       "size": [
         1024,
         1024
@@ -249,7 +249,7 @@
     },
     {
       "name": "look-wizard",
-      "prompt": "A tall blue wizard hat with yellow stars and moons, a floppy tip, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A tall blue wizard hat with yellow stars and moons, a floppy tip. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
       "size": [
         1024,
         1024
@@ -262,7 +262,7 @@
     },
     {
       "name": "look-viking",
-      "prompt": "A round silver viking helmet with two white horns, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A round silver viking helmet with two white horns. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
       "size": [
         1024,
         1024
@@ -275,7 +275,7 @@
     },
     {
       "name": "look-crown",
-      "prompt": "A sparkling gold crown with red and blue jewels, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A sparkling gold crown with red and blue jewels. Just the crown by itself, floating, seen from the front and slightly above so the back of the gold ring shows behind the front points.",
       "size": [
         1024,
         1024
@@ -288,7 +288,7 @@
     },
     {
       "name": "look-santa",
-      "prompt": "A red Santa hat with white fluffy trim and a white pom-pom, on its own, nobody wearing it, seen from the front, slightly from the side.",
+      "prompt": "A red Santa hat with white fluffy trim and a white pom-pom. Just the empty hat by itself as a costume prop, floating, seen from the front and slightly from the side. No head, no face, no eyes, no character, no creature, no body under it.",
       "size": [
         1024,
         1024

@@ -99,12 +99,14 @@ export function tileSize(width: number, height: number): number {
   return Math.max(Math.min(width / 13.5, height / 24), Math.min(width, height) / 16);
 }
 
-export function viewFor(m: Mansion, width: number, height: number, focus: Vec): View {
+/** `topPad` is canvas pixels covered by buttons at the top: the camera may go that far past the top wall. */
+export function viewFor(m: Mansion, width: number, height: number, focus: Vec, topPad = 0): View {
   const tile = tileSize(width, height);
+  const pad = topPad / tile;
   const halfW = width / tile / 2;
   const halfH = height / tile / 2;
   const clampAxis = (v: number, half: number, size: number) => (size <= half * 2 ? size / 2 : Math.min(Math.max(v, half), size - half));
-  return { tile, width, height, centre: { x: clampAxis(focus.x, halfW, m.width), y: clampAxis(focus.y, halfH, m.height) } };
+  return { tile, width, height, centre: { x: clampAxis(focus.x, halfW, m.width), y: clampAxis(focus.y, halfH, m.height + pad) } };
 }
 
 const toScreen = (v: View, p: Vec) => ({ x: (p.x - v.centre.x) * v.tile + v.width / 2, y: v.height / 2 - (p.y - v.centre.y) * v.tile });
@@ -188,7 +190,7 @@ export interface DrawOptions {
 /** One frame of the mansion. */
 export function drawMansion(ctx: CanvasRenderingContext2D, m: Mansion, backdrop: Backdrop, v: View, o: DrawOptions): void {
   const T = v.tile;
-  ctx.fillStyle = '#333';
+  ctx.fillStyle = '#141634';
   ctx.fillRect(0, 0, v.width, v.height);
   const bg = backdrop.get(T);
   const origin = toScreen(v, { x: 0, y: m.height });
