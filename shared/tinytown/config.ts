@@ -14,7 +14,7 @@ export const PERFECT_BONUS = 5;
 /** Bricks a cart gives when the class has maths switched off (no questions). */
 export const NO_MATHS_CART = CART_QUESTIONS * BRICKS_PER_RIGHT;
 /** Brick carts a day (twice on a Double Turns Day; no limit on an Unlimited day). */
-export const CARTS_A_DAY = 6;
+export const CARTS_A_DAY = 8;
 /** Hub points come from the first this-many finished carts a day. */
 export const POINT_CARTS_A_DAY = 5;
 export const POINTS = { cart: 3, perfect: 2 } as const;

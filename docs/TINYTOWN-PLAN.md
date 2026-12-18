@@ -10,7 +10,7 @@ README). Credit is on the How to play sheet (`CREDIT` in src/games/tinytown/word
 - **Bricks.** Every building piece (block, floor, wall/edge) costs one brick. Trees and shaping the land are free; taking a piece
   away gives its brick back. Everyone starts with 40 (`START_BRICKS`).
 - **Brick carts.** "Get bricks" opens a cart of 5 questions from the pupil's own focus (way A, shared QuestionModal; never read
-  aloud). 5 bricks per right answer, +5 for a perfect cart. Maths switched off: a cart simply gives 25. 6 carts a day
+  aloud). 5 bricks per right answer, +5 for a perfect cart. Maths switched off: a cart simply gives 25. 8 carts a day (James, 18 Dec 2026 NZ; was 6)
   (Unlimited today lifts it; Double turns doubles it).
 - **Server checks.** The `tinytown` function makes and marks every question, and on each save decodes the town code and counts
   its bricks (`shared/tinytown/bricks.ts`); a town using more than earned is refused. In the browser the same count guards every
