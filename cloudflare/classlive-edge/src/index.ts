@@ -6,6 +6,8 @@
  *   GET  /iron/<id>/ws?ticket=…   an Iron Thunder live race (docs/IRON-PLAN.md, section 8): object `IronRace`, rules in
  *                                 shared/iron/room.ts; tickets from the `iron` server function.
  *   GET  /room/<id>/ws?ticket=…   a device's WebSocket (ticket from the classlive server function)
+ *        …&role=host|pad          Hearthlight (docs/HEARTH-PLAN.md): the game on the big screen, or a crew's steering
+ *                                 pad, relayed by `HearthRelay` (shared/classlive/hearthRelay.ts) in the same room
  *   POST /room/<id>/sync          the server function: who is a ghost, who it moved          (Bearer EDGE_SECRET)
  *   GET  /room/<id>/positions     the server function: every spot, to check for catches      (Bearer EDGE_SECRET)
  *   GET  /room/<id>/board?round=n Colour Clash: the paint board, to count a round              (Bearer EDGE_SECRET)
@@ -17,6 +19,7 @@
  */
 import { EDGE_IDLE_MS, EDGE_TICK_MS, EdgeRoom, makeTicket, readTicket, type EdgeSync } from '../../../shared/classlive/edge';
 import { IronRoom, type RoomSaved } from '../../../shared/iron/room';
+import { HearthRelay, type HlSaved, type HlSock, type HlSync } from '../../../shared/classlive/hearthRelay';
 
 /** Colour Clash: the board is saved this often while it changes, so a restarted room keeps the paint. */
 const BOARD_SAVE_MS = 2000;
@@ -77,7 +80,10 @@ export default {
   },
 };
 
-type Tag = { who: string; kind: 'p' | 't'; x?: number; y?: number };
+type Tag = { who: string; kind: 'p' | 't'; x?: number; y?: number; /** Hearthlight's own sockets (the game's frame), not Class Live's. */ hl?: 'host' | 'pad' };
+
+const HL_HOST = 'hl-host';
+const hlTag = (who: string) => `hl:${who}`;
 
 export class GhostRoom {
   private room = new EdgeRoom();
@@ -88,13 +94,25 @@ export class GhostRoom {
   private hasBoard = new WeakSet<CfSocket>();
   private boardSavedAt = 0;
   private boardVersion = -1;
+  /** Hearthlight: the crews' steering pads to the big screen. */
+  private hl: HearthRelay;
 
   constructor(private ctx: DurableObjectState, _env: Env) {
+    const one = (tag: string): HlSock | null => ctx.getWebSockets(tag)[0] ?? null;
+    this.hl = new HearthRelay({
+      host: () => one(HL_HOST),
+      pad: (who) => one(hlTag(who)),
+      watch: (who) => ctx.getWebSockets(who).find((ws) => !(ws.deserializeAttachment() as Tag | null)?.hl) ?? null,
+      save: (v) => { void ctx.storage.put('hlDrivers', v); },
+    });
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     // Woken from sleep: the last sync from storage, the spots from the sockets.
     void ctx.blockConcurrencyWhile(async () => {
       const s = await ctx.storage.get<EdgeSync>('sync');
       if (s) this.room.applySync({ ...s, places: [] }, Date.now());
+      const hl = await ctx.storage.get<HlSync>('hl');
+      this.hl.restore(await ctx.storage.get<HlSaved>('hlDrivers'));
+      if (hl) this.hl.applySync(hl, Date.now());
       const b = await ctx.storage.get<SavedBoard>('board');
       if (b && b.round === this.room.board.round) this.room.board = { round: b.round, tiles: new Map(b.tiles), painted: new Map(b.painted) };
       for (const ws of ctx.getWebSockets()) {
@@ -131,6 +149,10 @@ export class GhostRoom {
       const had = this.room.roomView?.n ?? -1;
       // An older save's sync arriving late isn't kept (only its moves are).
       if (this.room.applySync(s, Date.now())) await this.ctx.storage.put('sync', { ...s, places: [] });
+      if (s.hl) {
+        this.hl.applySync(s.hl, Date.now());
+        await this.ctx.storage.put('hl', s.hl);
+      }
       // A new room view goes to every pupil's device straight away (C4), not on the next frame.
       const rv = this.room.roomView;
       if (rv && rv.n > had) {
@@ -147,6 +169,8 @@ export class GhostRoom {
     const who = req.headers.get('x-who') ?? '';
     const kind = req.headers.get('x-kind') === 't' ? 't' : 'p';
     if (!who) return new Response('No', { status: 403 });
+    const role = url.searchParams.get('role');
+    if (role === 'host' || role === 'pad') return this.hlSocket(who, kind, role);
     // One socket each: a reconnecting iPad replaces its old one.
     for (const old of this.ctx.getWebSockets(who)) try { old.close(4000, 'replaced'); } catch { /* already gone */ }
     const pair = new WebSocketPair();
@@ -155,14 +179,36 @@ export class GhostRoom {
     server.serializeAttachment({ who, kind } satisfies Tag);
     // A pupil who just (re)connected gets the room view at once.
     if (kind === 'p' && this.room.roomView) try { server.send(JSON.stringify(this.room.roomView)); } catch { /* closing */ }
+    if (kind === 'p') this.hl.tellOne(who);
     this.sent = -1;
     this.wake();
     return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
   }
 
+  /** Hearthlight's own sockets: the game on the teacher's big screen (`host`), or a crew's steering pad. */
+  private hlSocket(who: string, kind: 'p' | 't', role: 'host' | 'pad'): Response {
+    if ((role === 'host') !== (kind === 't')) return new Response('No', { status: 403 });
+    const tag = role === 'host' ? HL_HOST : hlTag(who);
+    for (const old of this.ctx.getWebSockets(tag)) try { old.close(4000, 'replaced'); } catch { /* already gone */ }
+    const pair = new WebSocketPair();
+    const server = pair[1];
+    this.ctx.acceptWebSocket(server, [tag, 'hl']);
+    server.serializeAttachment({ who, kind, hl: role } satisfies Tag);
+    if (role === 'host') this.hl.hostOpen();
+    else {
+      this.hl.tick(Date.now());
+      if (!this.hl.padOpen(who)) try { server.close(4003, 'not steering'); } catch { /* gone */ }
+    }
+    this.wake();
+    return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
+  }
+
   webSocketMessage(ws: CfSocket, msg: string | ArrayBuffer) {
-    if (typeof msg !== 'string' || msg.length > 200) return;
+    if (typeof msg !== 'string') return;
     const tag = ws.deserializeAttachment() as Tag | null;
+    if (tag?.hl === 'host') return this.hl.hostMessage(msg);
+    if (tag?.hl === 'pad') return this.hl.padMessage(tag.who, msg, Date.now());
+    if (msg.length > 200) return;
     if (!tag || tag.kind !== 'p') return;
     let m: unknown;
     try {
@@ -179,7 +225,10 @@ export class GhostRoom {
   }
 
   webSocketClose(ws: CfSocket, code: number) {
+    const tag = ws.deserializeAttachment() as Tag | null;
     try { ws.close(code === 1005 ? 1000 : code, 'bye'); } catch { /* already closed */ }
+    if (tag?.hl === 'host') this.hl.hostClosed();
+    else if (tag?.hl === 'pad') this.hl.padClosed(tag.who);
   }
 
   webSocketError(ws: CfSocket) {
@@ -200,6 +249,8 @@ export class GhostRoom {
         this.timer = null;
         return;
       }
+      // Hearthlight: the steering passes on when a turn is up or a steerer has gone.
+      if (this.hl.crews.length) this.hl.tick(now);
       if (this.room.version === this.sent && now - this.sentAt < EDGE_IDLE_MS) return;
       this.sent = this.room.version;
       this.sentAt = now;
@@ -207,7 +258,7 @@ export class GhostRoom {
       const paint = this.room.paintFrame(false);
       for (const ws of sockets) {
         const tag = ws.deserializeAttachment() as Tag | null;
-        if (!tag) continue;
+        if (!tag || tag.hl) continue;
         // Colour Clash: a device's first frame has the whole board, later ones what changed.
         const c = paint && !this.hasBoard.has(ws) ? this.room.paintFrame(true) : paint;
         if (paint) this.hasBoard.add(ws);

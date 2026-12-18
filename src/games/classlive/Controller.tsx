@@ -16,6 +16,7 @@ import { RelayPad } from './RelayPad';
 import { ThronesPad } from './ThronesPad';
 import { JailPad } from './JailPad';
 import { RocketPad } from './RocketPad';
+import { HearthPad } from './HearthPad';
 import { HeadsUpPad } from './HeadsUpPad';
 import { HuntPad } from './HuntPad';
 import { StandPad } from './StandPad';
@@ -202,7 +203,7 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
   const muralGame = view?.game.kind === 'mural' ? view.game : null;
   const padThrones = view?.game.kind === 'thrones' ? view.game : null;
   const padThronesMusic = useMusicOn(padThrones?.round, view?.startedAt ?? null, clock);
-  useMusic(phase === 'playing' && view?.padMusic && !(padThrones && view.state === 'live' && !padThronesMusic) ? classLiveTrack(view.state, view.game.kind, { guessing: muralGame?.phase === 'guess', hot: view.game.kind === 'serpent' ? view.game.awake : view.game.kind === 'stars' ? view.game.creature && !view.game.supernova : false, map: view.game.kind === 'clash' || view.game.kind === 'jail' ? view.game.map : view.game.kind === 'thrones' ? view.game.hall : view.game.kind === 'ghost' ? view.game.map : view.game.kind === 'corners' ? (view.game.variant === 'shark' ? view.game.bay : view.game.map) : view.game.kind === 'lava' ? view.game.map : undefined, shark: view.game.kind === 'corners' && view.game.variant === 'shark' }) : null, true);
+  useMusic(phase === 'playing' && view?.padMusic && !(view.game.kind === 'hearth' && view.state === 'live') && !(padThrones && view.state === 'live' && !padThronesMusic) ? classLiveTrack(view.state, view.game.kind, { guessing: muralGame?.phase === 'guess', hot: view.game.kind === 'serpent' ? view.game.awake : view.game.kind === 'stars' ? view.game.creature && !view.game.supernova : false, map: view.game.kind === 'clash' || view.game.kind === 'jail' ? view.game.map : view.game.kind === 'thrones' ? view.game.hall : view.game.kind === 'ghost' ? view.game.map : view.game.kind === 'corners' ? (view.game.variant === 'shark' ? view.game.bay : view.game.map) : view.game.kind === 'lava' ? view.game.map : undefined, shark: view.game.kind === 'corners' && view.game.variant === 'shark' }) : null, true);
 
   if (phase === 'joining') return <Sky><div className="cl-c-center"><p className="cl-c-say">Joining…</p></div></Sky>;
   if (phase === 'none') {
@@ -334,6 +335,14 @@ export function Controller({ link, me, room: roomProp, code: codeProp, lookElsew
     return (
       <Sky tint="corners" back={painted('lava', `back-${view.game.map}`)}>
         <PadGuard><LavaPad link={link} room={room} view={view} me={mine} setMe={setMine} setView={setView} clock={clock} avatar={avatar} /></PadGuard>
+      </Sky>
+    );
+  }
+  if (view.game.kind === 'hearth') {
+    // Hearthlight: steer the crew's hero, or answer for sparks and send it boons (docs/HEARTH-PLAN.md).
+    return (
+      <Sky tint="corners" back={painted('hearth', 'back')}>
+        <PadGuard><HearthPad link={link} room={room} view={view} me={mine} setMe={setMine} setView={setView} clock={clock} /></PadGuard>
       </Sky>
     );
   }

@@ -52,6 +52,8 @@ import { StandScene } from './StandScene';
 import { rocketPublic } from '../../../shared/classlive/rocketServer';
 import { useMusicOn } from './thronesMusic';
 import { RelayScene } from './RelayScene';
+import { HearthScene } from './HearthScene';
+import { HearthLobbyHead, HearthPickCard } from './HearthCard';
 import { RelayLobbyHead, RelayPickCard } from './RelayCard';
 import { GhostScene } from './GhostScene';
 import { GhostLobbyHead, GhostPickCard } from './GhostCard';
@@ -397,6 +399,7 @@ export function Projector({ link, classId, className, sound, onShowdown, classes
   const crew = game?.kind === 'crew' ? game : null;
   const thrones = game?.kind === 'thrones' ? game : null;
   const relayG = game?.kind === 'relay' ? game : null;
+  const hearthG = game?.kind === 'hearth' ? game : null;
   // Real-life Four Corners: its big screen is the classroom page (JailScene), with its own music and backdrop.
   const jail = game?.kind === 'jail' ? game : null;
   // Rocket Relay: its own big screen (RocketScene).
@@ -415,14 +418,14 @@ export function Projector({ link, classId, className, sound, onShowdown, classes
     // Glitches: the tense track with 3 machines sparking.
     || (crew?.round ? crew.round.machines.filter((m) => m.sparked).length >= 3 : false);
     // Musical Thrones: the music cuts out the moment it stops (and stays off until the next round).
-  useMusic((thrones && state === 'live' && !thronesMusic) || ((jail || rocket) && state === 'live' && !rocket) ? null : classLiveTrack(state, game?.kind ?? null, { guessing: mural?.phase === 'guess', hot: hotNow, map: shark ? shark.bay : corners?.map ?? ghostG?.map ?? clash?.map ?? thrones?.hall ?? lava?.map, shark: !!shark }), !muted);
+  useMusic((thrones && state === 'live' && !thronesMusic) || ((jail || rocket) && state === 'live' && !rocket) || (game?.kind === 'hearth' && state === 'live') ? null : classLiveTrack(state, game?.kind ?? null, { guessing: mural?.phase === 'guess', hot: hotNow, map: shark ? shark.bay : corners?.map ?? ghostG?.map ?? clash?.map ?? thrones?.hall ?? lava?.map, shark: !!shark }), !muted);
   const backPic = hall ?? (clash ? painted('clash', `back-${clash.map}`) ?? painted('corners', 'back-snow') : shark ? painted('shark', `back-${shark.bay}`) : ghostG ? painted('ghost', `back-${ghostG.map}`) : crew ? painted('crew', 'back-factory') : corners ? painted('corners', `back-${corners.map}`) : thrones ? painted('thrones', `back-${thrones.hall}`) : lava ? painted('lava', `back-${lava.map}`) : relayG ? painted('relay', 'race-wide') ?? painted('relay', 'back') : painted('back', serpent ? 'jungle-temple' : mural ? 'gallery' : 'star-sky'));
   const lobbyOpen = state === 'lobby' && room !== null;
   useEffect(() => {
     if (lobbyOpen) say(next('joinNow'), 400);
   }, [lobbyOpen, room, say]);
   // The classroom page has its own top bar: fold the teacher bar away (its tab stays).
-  const jailLive = (!!jail || !!rocket || !!stand || !!headsup || !!hunt) && state === 'live';
+  const jailLive = (!!jail || !!rocket || !!stand || !!headsup || !!hunt || !!hearthG) && state === 'live';
   useEffect(() => { if (jailLive) setBarOpen(false); }, [jailLive]);
   useEffect(() => {
     if (state !== 'over') { setRevealed(false); setHideResults(false); }
@@ -575,6 +578,11 @@ export function Projector({ link, classId, className, sound, onShowdown, classes
           onRelease={(pupil) => { if (room) void act({ action: 'jailfree', room, pupil }); }}
           onAgain={forget}
         />
+      )}
+
+      {screen && hearthG && (state === 'live' || state === 'over') && (
+        <HearthScene screen={screen} game={hearthG} link={link} room={room} over={state === 'over'} leftMs={leftMs}
+          onEnd={() => { if (room) void act({ action: 'end', room }); }} onAgain={forget} />
       )}
 
       {screen && relayG && (state === 'live' || state === 'over') && (
@@ -953,6 +961,7 @@ function Setup({ busy, problem, onOpen: open, onShowdown, classId, classes, onCl
         {pick === 'mingle' && <MingleCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('mingle', body)} Timer={TimerChips} Art={CardArt} />}
         {pick === 'jail' && <JailCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('jail', body)} Timer={TimerChips} Art={CardArt} />}
         {pick === 'thrones' && <ThronesCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('thrones', body)} Timer={TimerChips} Art={CardArt} />}
+        {pick === 'hearth' && <HearthPickCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('hearth', body)} timer={(l, set) => <TimerChips length={l} setLength={set} />} art={(pic) => <CardArt pic={pic} />} />}
         {pick === 'relay' && <RelayPickCard busy={busy} hostOk={hostOk && !chosenLock} onOpen={(body) => onOpen('relay', body)} timer={(l, set) => <TimerChips length={l} setLength={set} />} art={(pic) => <CardArt pic={pic} />} />}
         {chosen.arena && onShowdown && <ShowdownCard key={chosen.arena} arena={chosen.arena} busy={busy} locked={!!chosenLock} onOpen={onShowdown} />}
       </div>
@@ -1045,7 +1054,7 @@ function Lobby({ screen, game, room, className, onStart, onTeams, onAway }: { sc
     : ((byCode && game.kind === 'rocket') || game.kind === 'headsup' || game.kind === 'hunt') && n < 2;
   // Heads Up Numbers: Make teams first (from whoever joined), then Start.
   const needTeams = (game.kind === 'headsup' || game.kind === 'hunt') && !game.made;
-  const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'hunt' ? <HuntLobbyHead game={huntPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} stations={!!game.stations} />) : <MuralLobbyHead />;
+  const head = game.kind === 'serpent' ? <SerpentLobbyHead game={game} /> : game.kind === 'stars' ? <StarsLobbyHead game={game} /> : game.kind === 'corners' ? (isShark(game) ? <SharkLobbyHead bay={game.bay} /> : <CornersLobbyHead map={game.map} />) : game.kind === 'clash' ? <ClashLobbyHead map={game.map} teams={game.teams} /> : game.kind === 'ghost' ? <GhostLobbyHead map={game.map} /> : game.kind === 'crew' ? <CrewLobbyHead /> : game.kind === 'thrones' ? <ThronesLobbyHead hall={game.hall} /> : game.kind === 'lava' ? <LavaLobbyHead map={game.map} /> : game.kind === 'relay' ? <RelayLobbyHead game={game} /> : game.kind === 'hearth' ? <HearthLobbyHead /> : game.kind === 'stand' ? <StandLobbyHead level={game.level} think={game.think} /> : game.kind === 'hunt' ? <HuntLobbyHead game={huntPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'headsup' ? <HeadsUpLobbyHead game={headsUpPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'rocket' ? <RocketLobbyHead game={rocketPublic(game)} showNames={screen.showNames} byCode={byCode} /> : game.kind === 'jail' ? (game.mode === 'mingle' ? <MingleLobbyHead need={game.need} level={game.level ?? 'senior'} byCode={byCode} /> : <JailLobbyHead need={game.need} byCode={byCode} stations={!!game.stations} />) : <MuralLobbyHead />;
   return (
     <div className={`cl-lobby ${game.kind === 'serpent' ? 'cl-lobby--serpent' : ''}`}>
       {head}
