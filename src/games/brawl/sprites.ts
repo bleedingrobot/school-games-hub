@@ -113,6 +113,10 @@ export function poseFor(d: Pick<RobotDraw, 'anim' | 'animFrame' | 'move' | 'move
       return { ...base, lean: -9, rot: f === 0 ? -0.1 : -0.18, gf: [18, -88], gb: [8, -78], eyes: 'squint', ff: [18, 0], bf: [-22, 0] };
     case 'ko':
       return { ...base, rot: [-0.55, -1.15, -1.5][f] ?? -1.5, lean: -4, eyes: 'x', gf: [26, -86], gb: [10, -76], ff: [20, -6], bf: [-14, 0] };
+    case 'down':
+      return { ...base, rot: -1.5, lean: -4, eyes: 'x', gf: [26, -86], gb: [10, -76], ff: [20, -6], bf: [-14, 0] };
+    case 'getup':
+      return { ...base, crouch: 0.7, lean: -6, gf: [34, -70], gb: [18, -64], ff: [22, 0], bf: [-22, 0] };
     case 'win':
       return { ...base, eyes: 'happy', gf: [30, -158 - (f === 0 ? 0 : 10)], gb: [-4, -160 + (f === 0 ? 0 : 10)], ff: [16, f === 0 ? 0 : -6], bf: [-16, f === 0 ? 0 : -6] };
     case 'punch':

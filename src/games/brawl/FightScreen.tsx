@@ -275,7 +275,13 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
           const heavy = ev.damage >= 11;
           fx.hit(ev.x, ev.y, heavy, false, s.fighters[ev.who === 0 ? 0 : 1].face);
           snd(ev.move === 'kick' || ev.move === 'lowKick' || ev.move === 'jumpKick' ? 'kick' : heavy ? 'heavy' : 'punch');
-          shake(heavy ? 5 : 2.5);
+          shake(ev.knock ? 9 : heavy ? 6 : 3);
+          if (ev.counter) {
+            fx.ring(ev.x, ev.y, '#ffffff', 10);
+            fx.text('COUNTER!', ev.x, ev.y - 90, '#7be0ff', 34);
+            snd('heavy');
+          }
+          if (ev.knock) kick(0.06);
           if (ev.who === 0 && ev.combo >= 3) fx.text(`${ev.combo} HITS!`, ev.x, ev.y - 50, '#ffe680', 30 + Math.min(14, ev.combo * 2));
           break;
         }
@@ -350,6 +356,12 @@ export function FightScreen({ backend, start, guide = false, talk = () => undefi
           break;
         case 'jump':
           snd('jump', 0.7);
+          break;
+        case 'down':
+          fx.dust(ev.x, FLOOR_Y, 8);
+          snd('land', 1);
+          snd('heavy', 0.6);
+          shake(8);
           break;
         case 'land':
           fx.dust(ev.x, FLOOR_Y, 3);

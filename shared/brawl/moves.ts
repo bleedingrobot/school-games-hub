@@ -127,7 +127,7 @@ export const PUSHBOX: Box = { x: -26, y: -150, w: 52, h: 150 };
 
 export type FighterStateName =
   | 'idle' | 'walk' | 'back' | 'crouch' | 'jump' | 'attack' | 'crouchAtk' | 'airAtk' | 'special' | 'block' | 'crouchBlock'
-  | 'hitstun' | 'airstun' | 'blockstun' | 'ko' | 'win' | 'frozen';
+  | 'hitstun' | 'airstun' | 'blockstun' | 'down' | 'getup' | 'ko' | 'win' | 'frozen';
 
 /** neon-fist's state machine table: busy (can't act), the animation it shows, and which hurtboxes it has. */
 export const STATES: Readonly<Record<FighterStateName, { busy: boolean; anim: AnimName | null; hurt: HurtKey }>> = {
@@ -145,6 +145,8 @@ export const STATES: Readonly<Record<FighterStateName, { busy: boolean; anim: An
   hitstun: { busy: true, anim: 'hit', hurt: 'hit' },
   airstun: { busy: true, anim: 'hit', hurt: 'air' },
   blockstun: { busy: true, anim: 'block', hurt: 'stand' },
+  down: { busy: true, anim: 'down', hurt: 'ko' },
+  getup: { busy: true, anim: 'getup', hurt: 'crouch' },
   ko: { busy: true, anim: 'ko', hurt: 'ko' },
   win: { busy: true, anim: 'win', hurt: 'stand' },
   frozen: { busy: true, anim: 'idle', hurt: 'stand' },
@@ -152,7 +154,7 @@ export const STATES: Readonly<Record<FighterStateName, { busy: boolean; anim: An
 
 export type AnimName =
   | 'idle' | 'walk' | 'back' | 'crouch' | 'jump' | 'fall' | 'punch' | 'kick' | 'crouchKick' | 'jumpKick' | 'block' | 'crouchBlock' | 'hit'
-  | 'ko' | 'win' | 'fireball' | 'uppercut' | 'spinKick' | 'super';
+  | 'ko' | 'win' | 'fireball' | 'uppercut' | 'spinKick' | 'super' | 'down' | 'getup';
 
 /**
  * neon-fist's animation table: `frames` poses (the screens draw pose `animFrame`, 0 up to frames − 1), each held `hold` steps,
@@ -173,6 +175,8 @@ export const ANIM: Readonly<Record<AnimName, { frames: number; hold: number; loo
   crouchBlock: { frames: 1, hold: 99, loop: true },
   hit: { frames: 2, hold: 5, loop: false },
   ko: { frames: 3, hold: 7, loop: false },
+  down: { frames: 1, hold: 1, loop: false },
+  getup: { frames: 1, hold: 1, loop: false },
   win: { frames: 2, hold: 12, loop: true },
   fireball: { frames: 3, hold: 0, loop: false },
   uppercut: { frames: 3, hold: 0, loop: false },

@@ -61,6 +61,13 @@ export const JUMP_DELAY = 4;
 /** Hit stop (freeze steps) by what landed (neon-fist's rules.json). */
 export const HITSTOP = { block: 2, light: 3, heavy: 6, special: 8, multiHit: 2, ko: 18, super: 14 } as const;
 
+/**
+ * Knockdowns and counter hits (docs/plans/brawl-combat/PLAN.md C3): a knocked-down robot lies `down` steps, then takes `getup`
+ * steps to stand; it can't be hit through both. A hit during the other robot's wind-up is a counter: × `counterStun` hit stun.
+ * Rivals wind up `rivalWindup[league - 1]` extra steps before each attack (Champion rematches half, Gentle + `gentleWindup`).
+ */
+export const KNOCKDOWN = { down: 40, getup: 14, comboHits: 3, counterStun: 1.5, rivalWindup: [6, 3, 0], gentleWindup: 3 } as const;
+
 /** The longest fight the server replays (6 minutes), and the biggest inputs text it reads. */
 export const MAX_FIGHT_STEPS = 6 * 60 * STEPS_PER_SECOND;
 export const MAX_INPUT_TEXT = 200_000;
