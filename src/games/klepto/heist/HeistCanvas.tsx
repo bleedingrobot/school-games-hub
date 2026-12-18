@@ -58,6 +58,8 @@ export function HeistCanvas(p: HeistCanvasProps) {
       }
     };
 
+    let frames = 0;
+    let topPad = 0;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       size();
@@ -92,7 +94,14 @@ export function HeistCanvas(p: HeistCanvasProps) {
           else if (m.dead) props.current.onEnd({ out: false, why: m.dead });
         }, m.out ? 350 : 700);
       }
-      const view = viewFor(m, el.width, el.height, m.catPos());
+      // Keep the top row out from under the buttons and chips: measure them now and then.
+      if (frames++ % 30 === 0) {
+        const box = el.getBoundingClientRect();
+        let bottom = 0;
+        for (const n of document.querySelectorAll('.kk-top, .kk-hud')) bottom = Math.max(bottom, n.getBoundingClientRect().bottom - box.top);
+        topPad = Math.max(0, bottom + 6) * (el.height / Math.max(1, box.height));
+      }
+      const view = viewFor(m, el.width, el.height, m.catPos(), topPad);
       drawMansion(ctx, m, backdrop, view, { hat: cur.hat, now: (now - started) / 1000 });
     };
     raf = requestAnimationFrame(frame);

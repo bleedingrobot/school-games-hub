@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'klepto-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '💎',
+    title: 'New game: KleptoKitty',
+    text: 'Be a cat burglar! Slide past guard dogs and grab the loot. Maths gives you nine lives.',
+    game: 'klepto',
+  },
+  {
     id: 'snack-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '🕳️',
