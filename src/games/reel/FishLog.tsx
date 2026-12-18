@@ -1,10 +1,38 @@
 /** The fish log: every fish as a card. Fish not caught yet are dark shapes with a "?"; caught ones show how many, the best size and the size medal. */
 import { useEffect, useRef } from 'react';
-import { FISH, FISH_IDS } from '../../../shared/reel/fish';
+import { FISH, FISH_IDS, type FishId } from '../../../shared/reel/fish';
 import { speciesCount } from '../../../shared/reel/collection';
+import { chances } from '../../../shared/reel/bites';
+import { SPOT_IDS, TIMES, spotById, type Time } from '../../../shared/reel/config';
 import type { PublicProgress } from './api';
 import { FishPic } from './FishPic';
 import { HubButtons } from './HubButtons';
+
+const WHEN: Record<Time, string> = { morning: 'in the morning', day: 'during the day', evening: 'in the evening', night: 'at night' };
+
+/**
+ * Where and when a fish bites best, for the "?" cards (James, 18 Dec 2026): the spot and time with the biggest share of bites,
+ * plus a second time at that spot when it is nearly as good. Display only, from the same numbers the bites use.
+ */
+export function whereToFish(id: FishId): string {
+  if (id === 'gumboot') return 'Turns up anywhere now and then, more often at night';
+  let best: { spot: string; time: Time; share: number } | null = null;
+  for (const spot of SPOT_IDS) for (const time of TIMES) {
+    const share = chances(spot, time).find((c) => c.fish === id)?.share ?? 0;
+    if (!best || share > best.share) best = { spot, time, share };
+  }
+  if (!best || best.share <= 0) return 'Keep fishing!';
+  const b = best;
+  const next = TIMES.filter((t) => t !== b.time)
+    .map((time) => ({ time, share: chances(b.spot as never, time).find((c) => c.fish === id)?.share ?? 0 }))
+    .sort((x, y) => y.share - x.share)[0];
+  const name = (spotById(b.spot)?.name ?? '').replace(/^The /, 'the ');
+  const both = next && next.share >= b.share * 0.9 ? [b.time, next.time].sort((x, y) => TIMES.indexOf(x) - TIMES.indexOf(y)) : null;
+  const when = !both ? WHEN[b.time]
+    : both[0] === 'morning' && both[1] === 'evening' ? 'in the morning or evening'
+      : `${WHEN[both[0]]} or ${WHEN[both[1]]}`;
+  return `Try ${name} ${when}`;
+}
 
 export function FishLog({ progress, onBack }: { progress: PublicProgress; onBack: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -34,6 +62,7 @@ export function FishLog({ progress, onBack }: { progress: PublicProgress; onBack
               <p className="rb-logcard__line">
                 {e ? <>{e.n} caught · best {(e.bestG / 1000).toFixed(e.bestG < 1000 ? 2 : 1)} kg <span className={`rb-medal rb-medal--${e.medal}`}>{e.medal}</span></> : <span className="rb-dim">Not caught yet</span>}
               </p>
+              {!e && <p className="rb-logcard__hint">{whereToFish(id)}</p>}
             </li>
           );
         })}
