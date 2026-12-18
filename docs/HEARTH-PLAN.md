@@ -1,6 +1,6 @@
 # Hearthlight (Class Live activity `hearth`)
 
-**Status: built 18 Dec 2026 NZ (branch claude/project-thread-q8w9ix).** Migration `20261218185635_classlive_hearth` (check again before merging: `node scripts/migration-numbers.mjs`). Art: docs/HEARTH-ART-PLAN.md. Single-player Hearthlight on the home page comes next (James "Yeah", 18 Dec 2026).
+**Status: LIVE 18 Dec 2026 NZ for every teacher on Class Live (PR #1430), in What's new.** Migration `20261218185635_classlive_hearth` (check again before merging: `node scripts/migration-numbers.mjs`). Art: docs/HEARTH-ART-PLAN.md. Single-player Hearthlight on the home page comes next (James "Yeah", 18 Dec 2026).
 
 James asked (18 Dec 2026 NZ, from the reusable games shortlist): bring in Hearthlight as a Class Live game, because it already uses phones as controllers. Keep it as close to the original as possible, put the maths where it fits the play, and take it right through to live.
 
