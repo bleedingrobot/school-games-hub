@@ -42,7 +42,14 @@ def cut(img: Image.Image) -> np.ndarray:
     dist = (255 - a).max(axis=2)
     solid = dist > 26
     solid = ndimage.binary_closing(solid, iterations=2)
-    solid = ndimage.binary_fill_holes(solid)
+    # Fill only small holes (white paint inside the robot); a big walled-in gap (between the legs) is background.
+    holes = ndimage.binary_fill_holes(solid) & ~solid
+    lab, n = ndimage.label(holes)
+    if n:
+        sizes = ndimage.sum(holes, lab, range(1, n + 1))
+        small = np.zeros(n + 1, dtype=bool)
+        small[1:] = sizes < 1500
+        solid = solid | small[lab]
     alpha = np.clip((dist - 8) / 24, 0, 1)
     alpha = np.where(ndimage.binary_erosion(solid, iterations=2), 1.0, alpha * solid)
     return np.dstack([a, alpha * 255]).astype(np.uint8)

@@ -34,3 +34,7 @@ The engine (shared/brawl/engine.ts, moves.ts) already has frame data, hitboxes a
 - **C5 Check and ship.** The brawl sim (npm run brawl:sim) for balance, the brawl tests, fights checked at laptop and iPad sizes, then merge and check the publish run.
 
 Fights that started before the deploy and finish after it may fail to replay. That is a few fights at most, and the next fight is fine.
+
+## Status (18 Dec 2026)
+
+All of C1 to C5 are built. 144 of 156 poses are painted. Sheets of 4 kept coming out with 3 robots, so the missing poses were painted one per picture. The painter can't do kicks, sweeps, jumps, lying down or crossed-arm blocks for a few robots. For those, `STAND_IN` in sprites.ts uses the nearest pose and tilts it (for example a tipped-over hit pose for "down"). The raw sheets stay in the gaming PC inbox (~/dragon-art-inbox/brawl-poses) and are not in the repo. To re-slice, put them back in docs/brawl-poses-art/raw/ and run scripts/brawl-poses.py.

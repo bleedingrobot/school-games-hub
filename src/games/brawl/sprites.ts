@@ -883,7 +883,7 @@ function pickPose(d: RobotDraw): PosePick {
       case 'fireball': strike('throw', 'guard', 0.6); break;
       case 'uppercut':
         if (phase === 's') { p.name = 'crouch'; p.sy = 0.95; }
-        else if (phase === 'a') { p.name = 'punch'; p.tilt = -0.75; p.strike = 1; p.sy = 1.06; }
+        else if (phase === 'a') { p.name = 'punch'; p.tilt = -0.3; p.strike = 1; p.sy = 1.06; }
         else p.name = 'jump';
         break;
       case 'spinKick':
@@ -921,21 +921,41 @@ function pickPose(d: RobotDraw): PosePick {
   return p;
 }
 
-function poseImage(look: RobotLook, name: PoseName): Picture | null {
+/** A pose the painter couldn't paint for a robot: the nearest pose it has (the game tilts it to fit). */
+const STAND_IN: Partial<Record<PoseName, PoseName[]>> = {
+  kick: ['flykick', 'punch'], flykick: ['kick', 'jump', 'punch'], sweep: ['crouch'], jump: ['crouch', 'guard'], down: ['hit', 'guard'],
+  block: ['guard'], hit: ['guard'], punch: ['throw', 'guard'], throw: ['punch', 'guard'], crouch: ['guard'], win: ['guard'],
+};
+
+function poseImage(look: RobotLook, name: PoseName): { img: Picture; name: PoseName } | null {
   const robot = look.parts;
-  if (!robot || !poseInfo(robot)) return null;
-  const img = picture(`poses/${robot}/${name}`) ?? picture(`poses/${robot}/guard`);
+  const info = robot ? poseInfo(robot) : undefined;
+  if (!robot || !info) return null;
+  const chain = [name, ...(STAND_IN[name] ?? []), 'guard' as PoseName];
+  const got = chain.find((n) => info[n]) ?? 'guard';
+  const img = picture(`poses/${robot}/${got}`);
   if (!img) return null;
-  return robot === 'hero' ? repaint(img, look.colour) : img;
+  return { img: robot === 'hero' ? repaint(img, look.colour) : img, name: got };
 }
 
 /** Draws the robot from its painted pose frames; false while they aren't ready (the caller falls back). */
 function drawPosed(ctx: CanvasRenderingContext2D, d: RobotDraw): boolean {
   const { look } = d;
   const pick = pickPose(d);
-  const img = poseImage(look, pick.name);
-  if (!img) return false;
-  const info = poseInfo(look.parts ?? '')?.[pick.name] ?? poseInfo(look.parts ?? '')?.guard;
+  const got = poseImage(look, pick.name);
+  if (!got) return false;
+  const img = got.img;
+  // Stand-ins: a robot without a lying-down painting tips over flat; a sweep from a crouch leans in; a jump stretches.
+  if (got.name !== pick.name) {
+    if (pick.name === 'down') {
+      pick.tilt = -1.45;
+      pick.dx -= 20;
+    } else if (pick.name === 'sweep') {
+      pick.tilt = 0.12;
+      pick.dx += 8;
+    } else if (pick.name === 'jump') pick.sy *= 1.06;
+  }
+  const info = poseInfo(look.parts ?? '')?.[got.name] ?? poseInfo(look.parts ?? '')?.guard;
   const size = (look.size ?? 1) * (d.scale ?? 1);
   // A standing robot ~140 units tall (the engine's robot is 150 with a slim push box), so two robots never hide each other.
   const k = 140 / POSE_CANVAS.stand;

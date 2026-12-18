@@ -1,1 +1,1 @@
-{"crouch": {"head": [310, 189]}, "flykick": {"head": [304, 176]}, "guard": {"head": [249, 121]}, "kick": {"head": [180, 132]}}
+{"block": {"head": [292, 132]}, "crouch": {"head": [310, 189]}, "down": {"head": [332, 341]}, "flykick": {"head": [304, 176]}, "guard": {"head": [249, 121]}, "hit": {"head": [322, 132]}, "jump": {"head": [237, 150]}, "kick": {"head": [180, 132]}, "punch": {"head": [250, 132]}, "sweep": {"head": [308, 233]}, "throw": {"head": [214, 132]}, "win": {"head": [203, 96]}}
