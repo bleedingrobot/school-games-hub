@@ -937,7 +937,8 @@ function drawPosed(ctx: CanvasRenderingContext2D, d: RobotDraw): boolean {
   if (!img) return false;
   const info = poseInfo(look.parts ?? '')?.[pick.name] ?? poseInfo(look.parts ?? '')?.guard;
   const size = (look.size ?? 1) * (d.scale ?? 1);
-  const k = 158 / POSE_CANVAS.stand;
+  // A standing robot ~140 units tall (the engine's robot is 150 with a slim push box), so two robots never hide each other.
+  const k = 140 / POSE_CANVAS.stand;
   const powered = d.anim !== 'ko' && d.anim !== 'down' && !d.down;
   const pose = poseFor(d);
   ctx.save();
