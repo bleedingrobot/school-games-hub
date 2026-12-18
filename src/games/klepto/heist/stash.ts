@@ -24,9 +24,16 @@ export interface Stash {
   wear: string | null;
   /** Every escape, mansions and nights. */
   escapes: number;
+  /**
+   * How far the cat may go: levels 1 to 20 are the mansions, 21 on are the night heists (21 is night 1). One new level
+   * opens a day (James, 18 Dec 2026): escaping the newest open level opens the next, unless one already opened today.
+   */
+  open: number;
+  /** The New Zealand date ('YYYY-MM-DD') the last level opened, '' for never. */
+  openedOn: string;
 }
 
-export const freshStash = (): Stash => ({ v: 1, diamonds: 0, best: {}, nights: 0, looks: [], wear: null, escapes: 0 });
+export const freshStash = (): Stash => ({ v: 1, diamonds: 0, best: {}, nights: 0, looks: [], wear: null, escapes: 0, open: 1, openedOn: '' });
 
 /** The Wardrobe: a painted hat each (src/games/klepto/art/looks/<id>.webp), price in diamonds. */
 export const LOOKS: readonly { id: string; name: string; price: number; emoji: string }[] = [
@@ -64,6 +71,9 @@ export function readStash(text: string | null | undefined): Stash {
       looks,
       wear: typeof raw.wear === 'string' && looks.includes(raw.wear) ? raw.wear : null,
       escapes: int(raw.escapes, 10_000_000),
+      // Saves from before the daily rule keep what they had opened: every mansion escaped, and any night heists.
+      open: typeof raw.open === 'number' ? Math.max(1, int(raw.open, 100_000)) : Math.max(1, Math.min(MANSIONS.length, 1 + Object.values(best).filter((b) => b.stars > 0).length), int(raw.nights, 100_000) > 0 ? MANSIONS.length + int(raw.nights, 100_000) + 1 : 0),
+      openedOn: typeof raw.openedOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.openedOn) ? raw.openedOn : '',
     };
   } catch {
     return freshStash();
@@ -72,11 +82,31 @@ export function readStash(text: string | null | undefined): Stash {
 
 export const writeStash = (s: Stash): string => JSON.stringify(s);
 
-/** Mansions open to play: the first, and each after one escaped from. */
-export const mansionsOpen = (s: Stash): number => Math.min(MANSIONS.length, 1 + Object.keys(s.best).filter((k) => s.best[k].stars > 0).length);
+/** Today's New Zealand date ('YYYY-MM-DD'): a new level may open once each NZ day. */
+export function nzToday(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-NZ', { timeZone: 'Pacific/Auckland', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+  const part = (type: string) => parts.find((x) => x.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
 
-/** Night heists open once the seventh mansion is escaped. */
-export const nightsOpen = (s: Stash): boolean => (s.best[String(MANSIONS.length)]?.stars ?? 0) > 0;
+/** Mansions open to play (1 to 20). */
+export const mansionsOpen = (s: Stash): number => Math.min(MANSIONS.length, s.open);
+
+/** Night heists open once mansion 20 is escaped (and a day has turned). */
+export const nightsOpen = (s: Stash): boolean => s.open > MANSIONS.length;
+
+/** The newest night heist open (1 on); replayable until the next one opens. */
+export const nightOpen = (s: Stash): number => Math.max(1, s.open - MANSIONS.length);
+
+/** The level number of a mansion or a night heist. */
+export const levelOf = (w: { kind: 'mansion' | 'night'; n: number }): number => (w.kind === 'mansion' ? w.n : MANSIONS.length + w.n);
+
+/** After escaping a level: opens the next if this was the newest and none opened today; `tomorrow` when it must wait. */
+export function afterEscape(s: Stash, level: number, today: string): { stash: Stash; tomorrow: boolean } {
+  if (level !== s.open) return { stash: s, tomorrow: false };
+  if (s.openedOn === today) return { stash: s, tomorrow: true };
+  return { stash: { ...s, open: s.open + 1, openedOn: today }, tomorrow: false };
+}
 
 /** Stars for a run: 1 for escaping, 1 for every piece of loot, 1 for escaping within 20 seconds. */
 export function starsFor(r: { loot: number; levelLoot: number; seconds: number }): number {

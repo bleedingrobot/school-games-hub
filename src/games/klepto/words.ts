@@ -40,6 +40,6 @@ export const HOW_TO_PLAY: readonly string[] = [
   'After each mansion, crack the safe: a right answer doubles the diamonds from that mansion.',
   'Spend diamonds on hats in the Wardrobe. Every buy needs a right answer. A wrong answer keeps your diamonds.',
   'Earn stars: one for escaping, one for all the loot, one for escaping in 20 seconds or less.',
-  'Escape all seven mansions to open the night heists: a new mansion every night.',
+  'One new mansion opens each day. Escape all twenty to open the night heists.',
   `A heist is ${VISIT_QUESTIONS} maths moments. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
 ];

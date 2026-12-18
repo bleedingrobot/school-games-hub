@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { canEscape, Mansion } from './engine';
+import { canEscape, Mansion, passable } from './engine';
 import { MANSIONS } from './levels';
 import { nightMansion } from './nights';
-import { freshStash, mansionsOpen, readStash, starsFor, writeStash } from './stash';
+import { afterEscape, freshStash, mansionsOpen, nightOpen, nightsOpen, readStash, starsFor, writeStash } from './stash';
 
 const run = (m: Mansion, frames: number) => {
   for (let i = 0; i < frames && m.playing; i++) m.step();
 };
 
 describe('KleptoKitty mansions', () => {
-  it('every original mansion and the first 40 night heists can be escaped, and a night is the same every time', () => {
-    for (const rows of MANSIONS) expect(canEscape(rows)).toBe(true);
+  it('all 20 mansions (loot only where the cat slides) and the first 40 night heists can be escaped, and a night is the same every time', () => {
+    expect(MANSIONS).toHaveLength(20);
+    for (const rows of MANSIONS) {
+      expect(canEscape(rows)).toBe(true);
+      const over = passable(rows);
+      expect(new Mansion(rows).loot.every((l) => over.has(`${l.x},${l.y}`))).toBe(true);
+    }
     for (let n = 1; n <= 40; n++) {
       const rows = nightMansion(n);
       expect(canEscape(rows)).toBe(true);
@@ -52,13 +57,26 @@ describe('KleptoKitty mansions', () => {
     expect(t.secondsLeft).toBe(10);
   });
 
-  it('reads its own save with care', () => {
+  it('reads its own save with care, and opens one new mansion a day', () => {
     expect(readStash('not json')).toEqual(freshStash());
     const s = readStash(writeStash({ ...freshStash(), diamonds: 120, best: { 1: { stars: 2, loot: 13, seconds: 18, moves: 9 } }, looks: ['beanie', 'nope'] as string[], wear: 'beanie' }));
     expect(s.diamonds).toBe(120);
     expect(s.looks).toEqual(['beanie']);
     expect(s.wear).toBe('beanie');
-    expect(mansionsOpen(s)).toBe(2);
     expect(starsFor({ loot: 13, levelLoot: 13, seconds: 20 })).toBe(3);
+    // A save from before the daily rule keeps what it had opened (every mansion escaped, any night heists).
+    const old = (extra: object) => JSON.stringify({ v: 1, diamonds: 0, best: { 1: { stars: 1 }, 2: { stars: 3 } }, nights: 0, looks: [], wear: null, escapes: 2, ...extra });
+    expect(mansionsOpen(readStash(old({})))).toBe(3);
+    expect(nightOpen(readStash(old({ nights: 4 })))).toBe(5);
+    // One new level a day: escaping the newest opens the next, a second the same day waits for tomorrow.
+    let day = afterEscape(freshStash(), 1, '2026-12-18');
+    expect([day.stash.open, day.tomorrow]).toEqual([2, false]);
+    day = afterEscape(day.stash, 2, '2026-12-18');
+    expect([day.stash.open, day.tomorrow]).toEqual([2, true]);
+    expect(afterEscape(day.stash, 1, '2026-12-18').tomorrow).toBe(false);
+    day = afterEscape(day.stash, 2, '2026-12-19');
+    expect(mansionsOpen(day.stash)).toBe(3);
+    expect(readStash(writeStash(day.stash))).toEqual(day.stash);
+    expect(nightsOpen({ ...freshStash(), open: MANSIONS.length + 1 })).toBe(true);
   });
 });
