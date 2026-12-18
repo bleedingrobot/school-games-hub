@@ -59,6 +59,7 @@ export const GAME_SWITCH_COLUMNS: Readonly<Record<string, string>> = {
   cozy: 'cozy_enabled',
   citty: 'citty_enabled',
   snack: 'snack_enabled',
+  klepto: 'klepto_enabled',
   reel: 'reel_enabled',
   hollow: 'hollow_enabled',
   tinytown: 'tinytown_enabled',

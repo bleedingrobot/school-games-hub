@@ -276,3 +276,12 @@ In the game's own migration, 20261218181002_snack.sql (tested in supabase/tests/
 |---|---|---|---|---|
 | Snack Hole | **Snack Day** | days | Finish **1 snack stack** (any result), 5 of 7 days | `snack_visits` closed with a finish time |
 | Snack Hole | **Snack Week** | total | Finish **5 snack stacks** this week | same |
+
+## KleptoKitty (18 Dec 2026 NZ)
+
+In the game's own migration, 20261218184704_klepto.sql (tested in supabase/tests/database/klepto.test.sql). A heist is five maths moments; it counts when its last answer closes it, right or wrong.
+
+| Game | Quest | Rule | Amount | Counted from |
+|---|---|---|---|---|
+| KleptoKitty | **Heist Day** | days | Finish **1 heist** (any result), 5 of 7 days | `klepto_visits` closed with a finish time |
+| KleptoKitty | **Heist Week** | total | Finish **5 heists** this week | same |
