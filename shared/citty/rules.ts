@@ -35,11 +35,15 @@ export const SPELLS: readonly Spell[] = [
 export const spellOf = (school: SchoolId): Spell => SPELLS.find((s) => s.school === school) ?? SPELLS[0];
 export const spellOfTeacher = (teacher: TeacherId): Spell | null => SPELLS.find((s) => s.teacher === teacher) ?? null;
 
-/** The original's −/+ dial: more questions in a row, a stronger spell. (Its "Calm" level made the maths easier, which the hub can't.) */
+/**
+ * The original's −/+ dial. James, 19 Dec 2026 NZ: one question per cast was too much maths to be fun, so a Normal spell is
+ * free and maths charges it up: Charged = 1 question (×2), Overcharged = 2 in a row (×3). A wrong answer drops the spell
+ * back to Normal power instead of fizzling.
+ */
 export const DIAL = [
-  { id: 'normal', name: 'Normal', questions: 1, times: 1 },
-  { id: 'charged', name: 'Charged', questions: 2, times: 1.5 },
-  { id: 'over', name: 'Overcharged', questions: 3, times: 2 },
+  { id: 'normal', name: 'Normal', questions: 0, times: 1 },
+  { id: 'charged', name: 'Charged', questions: 1, times: 2 },
+  { id: 'over', name: 'Overcharged', questions: 2, times: 3 },
 ] as const;
 export type DialId = (typeof DIAL)[number]['id'];
 export const dialOf = (id: DialId) => DIAL.find((d) => d.id === id) ?? DIAL[0];

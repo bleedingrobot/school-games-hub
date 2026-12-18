@@ -19,7 +19,7 @@ export interface Card {
 export const PROLOGUE: readonly Card[] = [
   { who: 'lumia', speaker: 'Lumia (Woodland Fairy)', say: 'Oh! A little lost kitten out here in the dark Shadow Woods! Don’t be scared. I’m Lumia.' },
   { who: 'lumia', speaker: 'Lumia (Woodland Fairy)', say: 'I have my big Fairy Mathmagic Test soon and I need a clever study partner! I’ll turn your bell into a Magic Collar. Let’s learn together!' },
-  { who: 'lumia', speaker: 'Lumia (Woodland Fairy)', say: 'Every spell is a maths question. Answer right and the spell works! Ollie the Lantern Owl is over there by a Training Dummy. Let’s go!' },
+  { who: 'lumia', speaker: 'Lumia (Woodland Fairy)', say: 'Maths makes your spells stronger! Answer right to charge them up. Ollie the Lantern Owl is over there by a Training Dummy. Let’s go!' },
 ];
 
 export const OLLIE_SHARDS: readonly Card[] = [
@@ -57,12 +57,12 @@ export const visitDone = (points: number) => `Adventure finished! +${points} poi
 export const HOW_TO_PLAY: readonly string[] = [
   'Walk with W A S D or the arrow keys, or the joystick on a tablet. Space to pounce, Shift to sprint, M to meow.',
   'Walk up to someone or something and press E, or tap the big button, to talk, learn or fight.',
-  'Every spell is a maths question. Answer right and the spell works. A wrong answer shows the right one.',
-  'Charged spells ask two questions in a row and hit one and a half times as hard. Overcharged asks three and hits twice as hard.',
+  'Learning a spell, turning a lock tumbler and helping Lumia each ask one maths question. A wrong answer shows the right one.',
+  'A Normal spell is free. Charged asks one question and hits twice as hard. Overcharged asks two and hits three times as hard. A wrong answer casts it at Normal power.',
   'A monster’s heart number is its Life. Your Spell Power must reach it. Some monsters are weak to a spell and take double. Some are not hurt at all.',
-  'Bosses need a few spells. Watch the turns and the mistakes. Their shield blocks the last spell you used, so switch spells!',
+  'Bosses need a few spells before the turns run out. Their shield blocks the last spell you used, so switch spells!',
   'Beat monsters and crack locks for Starlight Sparks. Spend them on hats and looks at Pip’s Boutique.',
-  `An adventure is ${VISIT_QUESTIONS} spells. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
+  `An adventure is ${VISIT_QUESTIONS} maths questions. Finish one for ${VISIT_POINTS} points, plus 1 for each right answer.`,
 ];
 
 export const CREDIT = 'Citty is by Manuel Klimek (MIT licence). 3D models by Kenney (CC0).';
