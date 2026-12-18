@@ -58,8 +58,11 @@ export function trialBackend({ storageKey }: { storageKey: string }) {
     openAll: () => {
       const p = progress();
       const log = { ...p.log };
-      for (const id of FISH_IDS.slice(0, 6)) log[id] ??= { n: 2, bestG: 900, medal: 'bronze' };
-      setProgress({ ...p, trips: Math.max(p.trips, 3), guideDone: true, log, gear: { ...p.gear, boat: 2, lantern: 1, finder: 1 } });
+      for (const id of [...FISH_IDS.slice(0, 6), 'hermit', 'paddlecrab', 'starfish', 'duck', 'bottle'] as const) log[id] ??= { n: 2, bestG: 900, medal: 'bronze' };
+      setProgress({
+        ...p, trips: Math.max(p.trips, 5), guideDone: true, log, pearls: Math.max(p.pearls, 5), pools: p.pools || 'boots', notes: p.notes.length ? p.notes : ['tidemap', 'map1', 'j1', 'r1'], mapPieces: Math.max(p.mapPieces, 1),
+        gear: { ...p.gear, boat: 2, lantern: 1, finder: 1, boots: 1, pot: 1, squid: 1, spinner: 1, glow: 1, decoWeed: 1, lookRed: 1 },
+      });
     },
     richer: () => {
       const p = progress();

@@ -6,6 +6,7 @@
  */
 import type { SpotId, Time } from '../../../shared/reel/config';
 import { fishArt, picture, spotArt } from './art';
+import type { Variant, Weather } from '../../../shared/reel/extras';
 import { drawFish, drawFloat } from './drawKit';
 import type { Fx } from './effects';
 
@@ -297,7 +298,7 @@ export interface FishView {
   stamina: number;
   /** 0..1: the float's nibble now (a dip). */
   nibble: number;
-  fish: { id: string; grams: number } | null;
+  fish: { id: string; grams: number; v?: Variant } | null;
   /** 0..1: the fish leaping out of the water. */
   jump: number;
   /** 0..1: the landed fish rising up to show (phase 'landed'). */
@@ -323,7 +324,84 @@ const NEAR_POINT: Record<SpotId, Pt> = {
   rocks: { x: 0.52, y: 0.64 },
   harbour: { x: 0.6, y: 0.7 },
   deep: { x: 0.45, y: 0.6 },
+  river: { x: 0.5, y: 0.66 },
+  wreck: { x: 0.5, y: 0.66 },
+  pools: { x: 0.5, y: 0.66 },
 };
+
+/** A painting made for a special look (hermit crab shells, the colour morphs), if there is one. */
+export const variantArt = (id: string, v: Variant | undefined): string => {
+  if (!v) return fishArt(id);
+  if (v.startsWith('shell-')) return v === 'shell-plain' ? fishArt(id) : `${fishArt(id)}-${v.slice(6)}`;
+  if (v === 'blue' || v === 'black' || v === 'golden') return `${fishArt(id)}-${v}`;
+  return fishArt(id);
+};
+
+/** Canvas filters for looks with no painting of their own. */
+export const lookFilter = (v: Variant | undefined): string =>
+  v === 'albino' ? 'grayscale(1) brightness(1.45) sepia(0.15)' : v === 'shiny' ? 'saturate(1.6) hue-rotate(40deg) brightness(1.1)' : 'none';
+
+function drawSparkles(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, t: number): void {
+  ctx.save();
+  ctx.fillStyle = '#fff6b0';
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9 + t * 0.8;
+    const d = r * (0.4 + 0.6 * ((i * 37) % 10) / 10);
+    const s = 3 + 3 * Math.abs(Math.sin(t * 4 + i));
+    const px = x + Math.cos(a) * d;
+    const py = y + Math.sin(a) * d;
+    ctx.beginPath();
+    ctx.moveTo(px, py - s);
+    ctx.lineTo(px + s * 0.3, py - s * 0.3);
+    ctx.lineTo(px + s, py);
+    ctx.lineTo(px + s * 0.3, py + s * 0.3);
+    ctx.lineTo(px, py + s);
+    ctx.lineTo(px - s * 0.3, py + s * 0.3);
+    ctx.lineTo(px - s, py);
+    ctx.lineTo(px - s * 0.3, py - s * 0.3);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** Rain streaks, blowing spray and fog over the scene (the day's weather from the server). */
+function drawWeather(ctx: CanvasRenderingContext2D, w: number, h: number, weather: Weather, t: number, still: boolean): void {
+  if (weather === 'sun') return;
+  ctx.save();
+  if (weather === 'cloud') {
+    ctx.fillStyle = 'rgba(120,130,145,0.16)';
+    ctx.fillRect(0, 0, w, h);
+  } else if (weather === 'fog') {
+    const g = ctx.createLinearGradient(0, h * 0.25, 0, h * 0.75);
+    g.addColorStop(0, 'rgba(225,232,238,0.62)');
+    g.addColorStop(1, 'rgba(225,232,238,0.18)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  } else if (weather === 'rain' || weather === 'wind') {
+    if (weather === 'rain') {
+      ctx.fillStyle = 'rgba(70,85,105,0.2)';
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.strokeStyle = weather === 'rain' ? 'rgba(220,235,255,0.5)' : 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = weather === 'rain' ? 1.4 : 1.8;
+    const n = weather === 'rain' ? 90 : 18;
+    const speed = still ? 0 : t;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const sx = ((i * 97.3 + speed * (weather === 'rain' ? 60 : 420)) % (w + 80)) - 40;
+      const sy = ((i * 53.7 + speed * (weather === 'rain' ? 700 : 30)) % (h + 40)) - 20;
+      if (weather === 'rain') {
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 4, sy + 14);
+      } else {
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + 38, sy + 2);
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
 export class FishScene {
   w = 390;
@@ -331,6 +409,10 @@ export class FishScene {
   dpr = 1;
   hy = 338;
   fx: Fx | null = null;
+  /** The friendly sea serpent swims past in the distance (once it is set, until the trip ends). */
+  showSerpent = false;
+  private serpentAt = -1;
+  weather: Weather = 'sun';
   constructor(readonly spot: SpotId, readonly time: Time) {}
 
   resize(w: number, h: number, dpr: number): void {
@@ -388,7 +470,8 @@ export class FishScene {
       drawHeadland(ctx, w, hy, this.time, this.spot);
       drawWater(ctx, w, h, hy, this.time, t, still);
     }
-    drawGulls(ctx, w, painted ? h * 0.4 : hy, t, still);
+    if (this.weather !== 'rain' && this.weather !== 'fog') drawGulls(ctx, w, painted ? h * 0.4 : hy, t, still);
+    this.drawSerpent(ctx, t);
 
     this.drawSea(ctx, v, fx);
     if (!painted) this.drawShore(ctx);
@@ -401,6 +484,37 @@ export class FishScene {
       ctx.fillStyle = 'rgba(4,10,40,0.18)';
       ctx.fillRect(0, 0, w, h);
     }
+    drawWeather(ctx, w, h, this.weather, t, still);
+  }
+
+  /** The sea serpent: three loops gliding across near the horizon for about 14 seconds. */
+  private drawSerpent(ctx: CanvasRenderingContext2D, t: number): void {
+    if (!this.showSerpent) return;
+    if (this.serpentAt < 0) this.serpentAt = t;
+    const k = (t - this.serpentAt) / 14;
+    if (k > 1) return;
+    const art = picture('serpent');
+    const sw = Math.min(this.w * 0.34, 360);
+    const x = this.w * (1.1 - k * 1.4);
+    const y = this.h * 0.47 + Math.sin(t * 1.4) * 4;
+    const rise = Math.min(1, Math.min(k, 1 - k) * 8);
+    ctx.save();
+    ctx.globalAlpha = 0.9 * rise;
+    if (art) {
+      const sh = sw * (art.naturalHeight / art.naturalWidth);
+      ctx.beginPath();
+      ctx.rect(0, 0, this.w, y);
+      ctx.clip();
+      ctx.drawImage(art, x - sw / 2, y - sh * rise * 0.85, sw, sh);
+    } else {
+      ctx.strokeStyle = '#2f8f83';
+      ctx.lineWidth = sw * 0.07;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) ctx.arc(x - sw * 0.33 + i * sw * 0.33, y, sw * 0.13 * rise, Math.PI, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   /** Things in the water: the fish's shadow, ripples, the float. */
@@ -594,15 +708,30 @@ export class FishScene {
       const len = fishPixels(v.fish.grams, this.w, this.h) * 1.4;
       const p = { x: end.x, y: end.y + len * 0.42 };
       const rot = Math.PI / 2 - 0.3 + Math.sin(v.time * 9) * 0.12 * (1 - k * 0.3);
-      const art = picture(fishArt(v.fish.id));
+      const look = v.fish.v;
+      const art = picture(variantArt(v.fish.id, look)) ?? picture(fishArt(v.fish.id));
       if (art) {
-        // The catch's own painting, hanging head up from the line (James, 18 Dec 2026).
-        const fh = len * (art.naturalHeight / art.naturalWidth);
+        // The catch's own painting, hanging head up from the line (James, 18 Dec 2026), in its special look if it has one.
+        const big = look === 'monster' ? 1.35 : 1;
+        const fh = len * big * (art.naturalHeight / art.naturalWidth);
         ctx.save();
         ctx.translate(p.x, p.y - Math.sin(k * 1.6) * 6);
         ctx.rotate(rot);
-        ctx.drawImage(art, -len / 2, -fh / 2, len, fh);
+        ctx.filter = lookFilter(look);
+        if (look === 'glow') {
+          ctx.shadowColor = 'rgba(140,220,255,0.95)';
+          ctx.shadowBlur = 24;
+        }
+        ctx.drawImage(art, (-len * big) / 2, -fh / 2, len * big, fh);
+        ctx.filter = 'none';
+        ctx.shadowBlur = 0;
+        const hat = look === 'monster' ? picture('crown') : look === 'santa' ? picture('santa-hat') : null;
+        if (hat) {
+          const hw = len * 0.32;
+          ctx.drawImage(hat, len * big * 0.5 - hw * 0.9, -fh / 2 - hw * 0.4, hw, hw * (hat.naturalHeight / hat.naturalWidth));
+        }
         ctx.restore();
+        if (look === 'shiny' && !still()) drawSparkles(ctx, p.x, p.y, len * 0.7, v.time);
       } else drawFish(ctx, v.fish.id, p.x, p.y - Math.sin(k * 1.6) * 6, len, { rot, wag: Math.sin(v.time * 14) });
     }
   }
@@ -764,6 +893,9 @@ export const BAY_POS: Record<SpotId, { l: [number, number]; p: [number, number] 
   wharf: { l: [82, 52], p: [74, 50] },
   beach: { l: [30, 74], p: [28, 66] },
   rocks: { l: [68, 74], p: [72, 66] },
+  river: { l: [8, 72], p: [14, 74] },
+  wreck: { l: [80, 34], p: [78, 30] },
+  pools: { l: [90, 80], p: [86, 80] },
 };
 
 /** The whole bay on the Dock screen: sky, far island, the sea, and a little picture for each spot under its sign. */

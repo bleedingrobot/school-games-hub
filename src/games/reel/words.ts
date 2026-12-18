@@ -67,6 +67,9 @@ export const SPOT_LOCK: Record<SpotId, string> = {
   rocks: 'Finish one trip to open',
   harbour: `Buy the ${GEAR.boat.levels[1].label} to open`,
   deep: `Buy the ${GEAR.boat.levels[2].label} to open`,
+  river: `Buy the ${GEAR.boat.levels[1].label} to open`,
+  wreck: `Buy the ${GEAR.boat.levels[2].label} to open`,
+  pools: 'Get 10 kinds in your catch book, find the tide map, or buy reef boots',
 };
 
 export const SPOT_BLURB: Record<SpotId, string> = {
@@ -75,6 +78,9 @@ export const SPOT_BLURB: Record<SpotId, string> = {
   rocks: 'Reef fish hide in the rocks.',
   harbour: 'Row out into the harbour.',
   deep: 'Deep water, giant fish.',
+  river: 'Where the river meets the sea: eels and flounder.',
+  wreck: 'An old shipwreck full of secrets.',
+  pools: 'Lift rocks and scoop up crabs and critters.',
 };
 
 /** How to play, one block per heading. Every number comes from the game's settings. */
@@ -105,11 +111,24 @@ export function nextStepLines(): string[] {
     'Try the Rocks: different fish live there',
     'Fish at night with the lantern to find the conger eel',
     'Your fish log is full! Go for gold size medals',
+    'You have all 4 map pieces! Go fishing to find the treasure chest',
+    'Your crab pot is in the water. Pull it up at the Rock Pools',
+    'Keep fishing: something is floating in the bay…',
+    'The Rock Pools are open! Go and scoop up a crab',
+    'Read the clue board on the wharf and go after a legend',
     `Buy the lantern for ${GEAR.lantern.levels[1].cost} coins to fish at night`,
-    ...FISH_IDS.filter((id) => id !== 'gumboot').map((id) => `Find the ${FISH[id].name.toLowerCase()} to fill your fish log`),
+    ...FISH_IDS.filter((id) => (FISH[id].kind ?? 'fish') === 'fish').map((id) => `Find the ${FISH[id].name.toLowerCase()} to fill your catch book`),
     'Fish the Deep for a giant hāpuku',
   ];
 }
 
 /** Spot names for signs. */
 export const spotName = (id: SpotId): string => SPOTS.find((s) => s.id === id)?.name ?? id;
+
+export const TIDE_NAME: Record<'low' | 'rising' | 'high' | 'falling', string> = { low: 'Low tide', rising: 'The tide is rising', high: 'High tide', falling: 'The tide is going out' };
+export const WEATHER_ICON: Record<'sun' | 'cloud' | 'rain' | 'wind' | 'fog', string> = { sun: '☀️', cloud: '☁️', rain: '🌧️', wind: '💨', fog: '🌫️' };
+
+/** A time of day in New Zealand, like "3:05 pm". */
+export function nzClock(ms: number): string {
+  return new Intl.DateTimeFormat('en-NZ', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Pacific/Auckland' }).format(new Date(ms)).replace(/\s?([ap])\.?m\.?/i, (_, x: string) => ` ${x.toLowerCase()}m`);
+}
