@@ -70,6 +70,7 @@ const LADDER_GAMES = [
   'Cinderwatch',
   'Deepglow',
   'Cozy Island',
+  'Citty',
   'Reel Bay',
   'Gem Keep',
   'Clan Quest',

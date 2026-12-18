@@ -1071,5 +1071,16 @@
     "take_kept": 1,
     "lufs_target": -18,
     "note": "18 Dec 2026, JamesGaming. Cozy Island. Take 1 (seed 42424) had no gaps inside the music; only 0.24 s of lead-in silence and a quiet fade into a 2 s silent tail, so it was trimmed to 0.25-84.85 s (cutting a short dip at 84.9 s before the fade-out) (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all. 128 kbps. bpm is the asked tempo, not measured."
+  },
+  {
+    "name": "game-citty",
+    "model": "ACE-Step v1 3.5B (ComfyUI, ace_step_v1_3.5b.safetensors, 50 steps euler, cfg 5, shift 5, lyrics [instrumental])",
+    "prompt": "spooky but cute night-time town tune for kids, pizzicato strings, celesta, soft bassoon, glockenspiel, gentle music-box melody, light playful mystery, 96 bpm, instrumental, no vocals, video game soundtrack, kids game music, friendly, cinematic, high quality, loopable, steady tempo, steady unbroken groove, no stops, no breaks",
+    "seed": 42424,
+    "bpm": 96,
+    "seconds": 84.8,
+    "take_kept": 1,
+    "lufs_target": -18,
+    "note": "18 Dec 2026, JamesGaming. Citty. Take 1 (seed 42424) had no gaps inside the music; only 0.37 s of lead-in silence and a fade into a 2.8 s silent tail, so it was trimmed to 0.38-85.15 s (30 ms fade in, 50 ms fade out). After the trim silencedetect -40 dB/0.08 s finds no gaps at all. 128 kbps. bpm is the asked tempo, not measured."
   }
 ]
