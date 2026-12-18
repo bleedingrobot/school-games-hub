@@ -32,7 +32,7 @@ import { SoloPhone } from './solo/phone.js';
 import { ControlsPanel } from './ui/controls.js';
 import { CLASSES } from './combat/classes.js';
 import { Chat } from './ui/chat.js';
-import { HUB } from './hub/hub.js';
+import { HUB, HUB_SOLO } from './hub/hub.js';
 
 const MUTE = typeof location !== 'undefined' && /[?&]mute=1\b/.test(location.search);
 
@@ -44,6 +44,8 @@ export class Game {
     if (this.display.phone) { this.input.touchMode = true; this.input.lastDevice = 'touch'; }
     bindInput(this.input);
     this.settings = loadSettings();
+    // (the hub: English, and the chat's quick lines only — no typed chat)
+    if (HUB_SOLO) { this.settings.lang = 'en'; this.settings.chat = 'quick'; }
     setLang(this.settings.lang);
     this.mode = 'boot';
     this.recovery = new SessionRecovery({ save: () => this.saveBeforeLeaving(), snapshot: () => this.sessionSnapshot() });
@@ -99,7 +101,9 @@ export class Game {
     console.log('world built in', Math.round(performance.now() - t0), 'ms');
     this.applySettings();
     this.toTitle();
-    if (HUB && reload?.mode !== 'party') { this.openPlay(); this.play.exp = this.experiences[0]; if (!this.playStories()) { this.play = null; this.toParty({}); } }
+    // (the pupils' single-player page: straight into the solo story — back to it, or a new hero)
+    if (HUB_SOLO) { if (hasSave()) this.continueGame(); else this.toCreator(); }
+    else if (HUB && reload?.mode !== 'party') { this.openPlay(); this.play.exp = this.experiences[0]; if (!this.playStories()) { this.play = null; this.toParty({}); } }
     else if (reload?.mode === 'game' && hasSave()) this.continueGame();
     else if (reload?.mode === 'party') this.toParty({ online: reload.online, resume: !!reload.activity, reload });
     let last = performance.now();
@@ -300,6 +304,13 @@ export class Game {
   // back to it or a new one; together, one of the saved stories or a new one (`P.S`: slots.mjs).
   // The last choices come back preselected: Play, then A, A, A is where you were.
   openPlay(step = null) {
+    // (the single-player page: only the solo story — Continue or New Game, or a new hero)
+    if (HUB_SOLO) {
+      this.hasSave = hasSave();
+      if (!this.hasSave) { this.toCreator(); return; }
+      this.play = { step: 'save', exp: this.experiences.find((e) => e.id === 'story') || this.experiences[0], sel: 0, t: 0, S: stories(), save: loadGame() };
+      return;
+    }
     const last = this.settings.lastPlay || {}, many = this.experiences.length > 1;
     const exp = this.experiences.find((e) => e.id === last.exp) || this.experiences[0];
     this.play = { step: many ? 'what' : 'who', exp, sel: many ? this.experiences.indexOf(exp) : last.who === 'multi' ? 1 : 0, t: 0, S: stories() };
@@ -361,7 +372,7 @@ export class Game {
     const P = this.play, many = this.experiences.length > 1;
     audio.sfx('cancel');
     P.error = null;
-    if (P.step === 'save') { P.step = 'who'; P.sel = 0; return; }
+    if (P.step === 'save') { if (HUB_SOLO) { this.play = null; return; } P.step = 'who'; P.sel = 0; return; }
     if (P.step === 'story') { P.step = 'who'; P.sel = 1; return; }
     if (P.step === 'who' && many) { P.step = 'what'; P.sel = Math.max(0, this.experiences.indexOf(P.exp)); return; }
     this.play = null;

@@ -24,6 +24,14 @@ export interface NewsItem {
 
 export const HUB_NEWS: NewsItem[] = [
   {
+    id: 'hearthlight-new-game-2026-12-18',
+    date: '2026-12-18',
+    emoji: '🏮',
+    title: 'New game: Hearthlight',
+    text: 'Farm, fish and explore a cozy cove. Pay at the shop and open chests with maths!',
+    game: 'hearthlight',
+  },
+  {
     id: 'klepto-new-game-2026-12-18',
     date: '2026-12-18',
     emoji: '💎',

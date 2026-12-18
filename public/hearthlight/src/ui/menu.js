@@ -17,6 +17,7 @@ import { FOG_CELL, fogSeen } from '../state.js';
 import { SPECIES, SPECIES_ORDER } from '../systems/critters.js';
 import { audio } from '../engine/audio.js';
 import { dayLabel, timeLabel, HUD_MODES, HUD_NAMES } from './hud.js';
+import { HUB_SOLO } from '../hub/hub.js';
 import { questRows, rowsHeight, drawRows, fitRich, wrapFit, tailed, OPEN } from './questcard.js';
 import { drawWorldPanel, MapView } from '../party/worldmap.js';
 import { MapPick } from '../party/guide.js';
@@ -37,6 +38,8 @@ const COLLECT = ['fish_sardine', 'fish_mackerel', 'fish_crab', 'fish_puffer', 'f
   'fish_perch', 'fish_bass', 'fish_pike', 'fish_eel', 'fish_char', 'fish_icefin', 'fish_catfish', 'fish_seaweed', 'fish_boot',
   'turnip', 'carrot', 'strawberry', 'sunflower', 'pumpkin', 'moonbloom', 'berry', 'apple', 'mushroom', 'glowcap', 'shell', 'seaglass', 'starfish', 'feather',
   'daisy', 'poppy', 'bluebell', 'lavender', 'pinecone', 'firefly'];
+
+const HUB_HIDDEN = ['phone', 'chat', 'split', 'lang', 'saves'];
 
 export class Menu {
   constructor(world) {
@@ -279,7 +282,7 @@ export class Menu {
       ['Language', LANGS[st.lang] || 'English', 'lang'],
       ['Saves & backups', '', 'saves'],
       ...(this.world.player ? [['Get unstuck', '', 'unstuck']] : []),
-    ];
+    ].filter((r) => !HUB_SOLO || !HUB_HIDDEN.includes(r[2]));   // (the hub keeps the save, the language and the chat)
   }
 
   updateSettings(input) {

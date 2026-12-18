@@ -23,6 +23,7 @@ const SPECIAL: Record<string, { outDir?: string; voice?: boolean; inlineAlways?:
   boostball: { voice: true }, // the stadium, cars and sounds (public/boostball) and the voice clips
   cinderwatch: { voice: true }, // the 3D battle (public/cinderwatch) and the voice clips
   citty: { voice: true }, // the Kenney models (public/citty/kenney)
+  hearthlight: { voice: true }, // the game itself (public/hearthlight) and the voice clips
 };
 
 const name = process.env.PREVIEW ?? '';

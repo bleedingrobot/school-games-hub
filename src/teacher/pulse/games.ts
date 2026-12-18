@@ -55,6 +55,7 @@ const UNITS: Record<string, string> = {
   citty: 'adventures',
   snack: 'snack stacks',
   klepto: 'heists',
+  hearthlight: 'lanterns',
   reel: 'trips',
   hollow: 'days played',
   tinytown: 'carts',
