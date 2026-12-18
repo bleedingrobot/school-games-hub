@@ -21,7 +21,7 @@ export const PAD_BURST = 240;
 
 /** What a steering pad may tell the big screen (everything else is dropped). */
 export const PAD_KINDS: ReadonlySet<string> = new Set([
-  'hi', 'in', 'b', 'hb', 'look', 'cls', 'ready', 'pick', 'tame', 'talent', 'talentReset', 'gear', 'mount', 'pet', 'quick', 'emote', 'unstuck', 'goto', 'camp', 'mapReq',
+  'hi', 'start', 'in', 'b', 'hb', 'look', 'cls', 'ready', 'pick', 'tame', 'talent', 'talentReset', 'gear', 'mount', 'pet', 'quick', 'emote', 'unstuck', 'goto', 'camp', 'mapReq', 'rejoin',
 ]);
 
 export interface HlCrew { n: number; name: string; members: string[] }

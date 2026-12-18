@@ -48,6 +48,8 @@ if (!padId) {
   store.set('id', padId);
 }
 
+// Games Hub: no chat and no host menu on a crew's pad (the room drops those messages anyway).
+const HUBPAD = !!(window.HEARTHLIGHT && window.HEARTHLIGHT.hub);
 const urlCode = (window.HEARTHLIGHT && window.HEARTHLIGHT.hub) ? (window.HEARTHLIGHT.code || 'HUBS') : (location.hash.slice(1).split('.')[0] || new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 // (the party's invitation carries the video key: whoever opens it on this page picks where they play)
 const keyOf = (hash) => (hash.slice(1).split('.')[1] || '').replace(/[^a-f0-9]/gi, '').slice(0, 32);
@@ -57,9 +59,9 @@ const S = {
   status: 'idle',        // idle | connecting | open | closed
   code: urlCode || store.get('code', ''),
   key: keyOf(location.hash),     // the invitation's video key (the choice: here, or at home)
-  name: cleanName(store.get('name', '')),
+  name: (window.HEARTHLIGHT && window.HEARTHLIGHT.hub) ? 'Crew' : cleanName(store.get('name', '')),  // Games Hub: the room names the crew, straight in
   // (a name you typed is yours; one the dice gave is rolled again by « Surprise me »)
-  typed: store.get('typed', !!store.get('name', '')),
+  typed: (window.HEARTHLIGHT && window.HEARTHLIGHT.hub) ? true : store.get('typed', !!store.get('name', '')),
   gift: store.get('gift', null),   // the nickname given at the door to a guest without a name (said on the next screen)
   askCode: !urlCode,               // the join screen asks for the party’s code (a QR code or a link brings it)
   badCode: false,                  // …and shows it in red: no party has it
@@ -163,6 +165,7 @@ function onMessage(m) {
     case 'phase':
       S.phase = m.p;
       if (m.p === 'lobby') { S.ready = !!m.ready; S.view = S.ready ? 'pad' : 'look'; S.quest = null; S.questStep = ''; S.questNew = false; }
+      if (HUBPAD && m.p !== 'lobby' && m.p !== 'solo' && S.view === 'look' && !S.joinedPhase) { S.view = 'pad'; S.joinedPhase = true; }  // Games Hub: a crewmate taking over mid-game goes straight to the controls
       if (m.p === 'solo') { S.host = false; S.hmenu = null; S.lobby = null; }
       S.menu = false;
       break;
@@ -932,7 +935,7 @@ function drawSolo() {
   header(null, pausable ? W - 72 : W - 50);
   iconBtn(W - 24, 1, 20, 18, 'menu', 'menu', () => { S.menu = S.menu ? false : 'main'; }, { color: '#6a5a7a', badge: S.prog && S.prog.points > 0 ? '•' : '' });
   if (pausable) iconBtn(W - 46, 1, 20, 18, 'pause', 'pause', () => soloAct('pause'), { color: '#4a6a8a' });
-  iconBtn(pausable ? W - 68 : W - 46, 1, 20, 18, 'chat', 'chats', openChat, { color: '#3f8a9a' });
+  if (!HUBPAD) iconBtn(pausable ? W - 68 : W - 46, 1, 20, 18, 'chat', 'chats', openChat, { color: '#3f8a9a' });
   const top = 24;
   let y = top;
   // what's going on: your portrait, health and the game's hint
@@ -1018,7 +1021,7 @@ function drawPad() {
   if (!lobby) iconBtn(mapX, by, bw, bh, 'map', 'mapp', openMap, { color: '#4a7ab8' });
   if (lobby) iconBtn(invX, by, bw, bh, 'invite', 'invp', openInvite, { color: '#4f955a' });
   if (camp) iconBtn(campX, by, bw, bh, 'campfire', 'campp', () => { send({ t: 'camp' }); buzz(15); }, { color: '#b8502a' });
-  iconBtn(chatX, by, bw, bh, 'chat', 'chatp', openChat, { color: '#3f8a9a', badge: S.chatNew ? '•' : '' });
+  if (!HUBPAD) iconBtn(chatX, by, bw, bh, 'chat', 'chatp', openChat, { color: '#3f8a9a', badge: S.chatNew ? '•' : '' });
   // hint / score strip (in the lobby, the host starts the party)
   const L = S.lobby, allReady = !!(L && L.total && L.ready >= L.total);
   const hint = !lobby ? S.ctx.hint || ''
@@ -1318,7 +1321,7 @@ function drawQuest() {
 // characters), the quick phrases (twelve a page, three pages: each screen reads them in its own
 // language), the emotes, and the log with what you said lately. While it's open a « … » floats
 // over your hero; sending closes it. (src/ui/chat.js on the big screen: the same rules.)
-function openChat() { S.menu = 'chat'; S.chatNew = false; if (!S.chatOpen) { S.chatOpen = true; send({ t: 'typing', on: 1 }); } buzz(8); }
+function openChat() { if (HUBPAD) return; S.menu = 'chat'; S.chatNew = false; if (!S.chatOpen) { S.chatOpen = true; send({ t: 'typing', on: 1 }); } buzz(8); }
 function closeChat() {
   if (S.chatOpen) { S.chatOpen = false; send({ t: 'typing', on: 0 }); try { chatIn.blur(); } catch (e) { /* gone */ } }
   placeField(chatIn, null);
@@ -1438,7 +1441,7 @@ function drawMapScreen() {
 }
 
 // ------------------------------------------------------------------ the host's crown & menu
-function hostPill(x, w = 20, h = 18, y = 1) { iconBtn(x, y, w, h, 'crown', 'hostpill', () => { S.menu = S.menu === 'host' ? false : 'host'; S.hconfirm = null; }, { color: '#d8962a' }); }
+function hostPill(x, w = 20, h = 18, y = 1) { if (HUBPAD) return; iconBtn(x, y, w, h, 'crown', 'hostpill', () => { S.menu = S.menu === 'host' ? false : 'host'; S.hconfirm = null; }, { color: '#d8962a' }); }
 
 // the camera zoom as the host menu last described it
 function zoomItem() {
@@ -1735,7 +1738,7 @@ function drawMenu() {
     S.quest && { id: 'questm', glyph: 'book', label: t('Quest'), color: '#d9b877', badge: S.questNew ? '•' : '', fn: () => openQuest() },
     // (separated from the others by chance: one tap, and the hero is back beside them)
     !solo && S.phase !== 'lobby' && { id: 'rejm', glyph: 'people', label: t('Rejoin'), color: '#4f955a', fn: () => { S.menu = false; send({ t: 'rejoin' }); buzz(15); } },
-    !solo && S.host && { id: 'hostm', glyph: 'crown', label: t('Host'), color: '#d8962a', fn: () => { S.menu = 'host'; S.hconfirm = null; } },
+    !solo && S.host && !HUBPAD && { id: 'hostm', glyph: 'crown', label: t('Host'), color: '#d8962a', fn: () => { S.menu = 'host'; S.hconfirm = null; } },
     S.prog && { id: 'talm', glyph: 'star', label: t('Talents'), color: '#5a9a48', badge: pts ? '+' + pts : '', fn: () => { S.menu = 'talents'; S.talSel = null; } },
     S.prog && { id: 'gearm', glyph: 'armory', label: t('Gear'), color: '#8a6a9a', fn: () => { S.menu = 'gear'; S.gearSel = null; } },
     { id: 'mountm', glyph: 'horseshoe', label: t('Mounts'), color: '#9a7048', fn: () => { S.menu = 'mounts'; } },

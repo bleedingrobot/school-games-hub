@@ -9,7 +9,7 @@ import { audio } from '../engine/audio.js';
 export const HUB = !!(typeof window !== 'undefined' && window.HEARTHLIGHT && window.HEARTHLIGHT.hub);
 
 const WORDS = {
-  heal: '♥ healed', revive: '♥ back up!', shield: '🛡 shield', power: '★ power up', light: '✦ lantern blast', dust: '+5 stardust', point: '+1 point',
+  heal: '♥ healed', revive: '♥ back up!', shield: 'shield up!', power: '★ power up', light: '★ lantern blast', dust: '+5 stardust', point: '+1 point',
 };
 
 function wrap(text, w) {

@@ -24,7 +24,7 @@ export function HearthPickCard({ busy, hostOk, onOpen, timer, art }: {
   timer: (length: number, setLength: (m: number) => void) => ReactNode;
   art: (pic: string | null) => ReactNode;
 }) {
-  const [length, setLength] = useState(20);
+  const [length, setLength] = useState(15);
   const [help, setHelp] = useState(false);
   return (
     <section className="cl-card cl-card--active cl-card--hearth" aria-label="Hearthlight">
