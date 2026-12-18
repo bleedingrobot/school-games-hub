@@ -76,6 +76,12 @@ def place(robot: str, nm: str, rgba: np.ndarray, ys: slice, xs: slice, m: np.nda
     """Writes one pose frame on the shared canvas; returns its info (the head's top point)."""
     piece = rgba[ys, xs].copy()
     piece[..., 3] = np.where(m[ys, xs], piece[..., 3], 0)
+    # A pale ground shadow under the feet: light, grey pixels in the bottom eighth go see-through.
+    hgt = piece.shape[0]
+    low = piece[int(hgt * 0.87):]
+    rgbf = low[..., :3].astype(np.float32)
+    pale = (rgbf.min(axis=2) > 170) & ((rgbf.max(axis=2) - rgbf.min(axis=2)) < 40)
+    low[..., 3] = np.where(pale, 0, low[..., 3])
     im = Image.fromarray(piece, 'RGBA')
     w, h = im.size
     im = im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
