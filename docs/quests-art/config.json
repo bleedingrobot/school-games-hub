@@ -967,6 +967,28 @@
       "file": "quest-klepto-total"
     },
     {
+      "name": "quest-boat-daily",
+      "prompt": "A wide cartoon picture of a little folded white paper boat sailing down a rainy flooded city street at night, catching a glowing orange paper lantern floating on the water, colourful neon shop signs reflected in the ripples, raindrops making rings, cosy and cheerful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-boat-daily"
+    },
+    {
+      "name": "quest-boat-total",
+      "prompt": "A wide cartoon picture of a little folded paper boat gliding through an open wooden canal lock gate at night on a rainy city street river, a long trail of dozens of glowing orange paper lanterns floating behind it, bright neon signs and fireflies, exciting and magical, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-boat-total"
+    },
+    {
       "name": "quest-hearthlight-daily",
       "prompt": "A wide cartoon picture of a cozy pixel-art seaside cove at sunrise, a small farmer hero in a straw hat carrying a glowing lantern past a little cottage, vegetable rows and a lighthouse on the cliff, warm golden light, calm and cheerful, no words.",
       "size": [

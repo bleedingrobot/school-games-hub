@@ -1,0 +1,173 @@
+{
+  "_from": "docs/klepto-art/config.json. Paper Boat (docs/BOAT-ART-PLAN.md): home card and the Boat Shed's 11 paper boats. One try each.",
+  "game": "boat",
+  "filename_prefix": "boat/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "b",
+  "seed_by": "name+style",
+  "styles": {
+    "b": "Bright storybook digital painting for a children's game, a rainy city street at night flooded into a little river, glowing neon shop signs reflected in rippling water, warm orange paper lanterns floating, soft painterly shading, cosy and magical, deep blue night with warm golden glow, no text. ",
+    "sprite": "Cute cartoon game sprite for a children's game, storybook digital painting, bold clean dark outline, bright rich colours with soft painterly shading, chunky rounded friendly shapes, a single object large and centred, on a plain pure white background, no ground, no floor, no cast shadow, no text, no letters. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/boat-art",
+  "picks": "docs/boat-art/picks.json",
+  "art_dir": "src/games/boat/art",
+  "home_dir": "src/assets/home",
+  "pictures": [
+    {
+      "name": "home-boat",
+      "prompt": "A small folded white paper boat sailing down a rain-flooded city street at night, warm glowing paper lanterns floating on the water around it, fireflies, a few autumn leaves and bottle caps drifting, bright pink, blue and orange neon signs on the brick buildings on both sides reflected as long streaks on the wet rippling water, rain falling, raindrop rings on the water, cosy and magical, seen from slightly above and behind the boat, wide landscape picture for a game title card, no text, no letters on the signs.",
+      "size": [
+        1536,
+        864
+      ],
+      "kind": "card",
+      "style": "b",
+      "file": "boat"
+    },
+    {
+      "name": "look-plain",
+      "prompt": "One small folded origami paper boat made of plain cream white paper, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "plain",
+      "max": 192
+    },
+    {
+      "name": "look-newspaper",
+      "prompt": "One small folded origami paper boat made of grey newspaper with tiny columns of printed lines and a little black-and-white photo square, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "newspaper",
+      "max": 192
+    },
+    {
+      "name": "look-sky",
+      "prompt": "One small folded origami paper boat made of sky blue paper, with a tiny white flag on a stick, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "sky",
+      "max": 192
+    },
+    {
+      "name": "look-leaf",
+      "prompt": "One small folded origami paper boat made of leaf green paper, with a tiny yellow flag on a stick, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "leaf",
+      "max": 192
+    },
+    {
+      "name": "look-sunset",
+      "prompt": "One small folded origami paper boat made of paper with bold stripes of coral orange, golden yellow and pink like a sunset, with a tiny yellow flag, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "sunset",
+      "max": 192
+    },
+    {
+      "name": "look-dots",
+      "prompt": "One small folded origami paper boat made of bubblegum pink paper with white polka dots, with a tiny white flag, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "dots",
+      "max": 192
+    },
+    {
+      "name": "look-rainbow",
+      "prompt": "One small folded origami paper boat made of white paper with bright rainbow stripes red orange yellow green blue purple, with a tiny red flag, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "rainbow",
+      "max": 192
+    },
+    {
+      "name": "look-map",
+      "prompt": "One small folded origami paper boat made of old parchment treasure map paper with a red dashed trail and a red X, with a tiny brown flag, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "map",
+      "max": 192
+    },
+    {
+      "name": "look-dragon",
+      "prompt": "One small folded origami paper boat made of green paper printed with dragon scales, with a tiny orange flag, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "dragon",
+      "max": 192
+    },
+    {
+      "name": "look-stars",
+      "prompt": "One small folded origami paper boat made of deep navy blue paper covered in little golden stars, with a tiny yellow flag, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "stars",
+      "max": 192
+    },
+    {
+      "name": "look-gold",
+      "prompt": "One small folded origami paper boat made of shiny gold foil paper gleaming, with a tiny red flag, seen from the side and a little above, crisp folds, floating on a small splash of dark blue water.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "cut",
+      "style": "sprite",
+      "folder": "looks",
+      "file": "gold",
+      "max": 192
+    }
+  ]
+}
