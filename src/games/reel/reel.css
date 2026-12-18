@@ -165,6 +165,7 @@
 .rb-logcard__name { margin: 4px 0 0; font-weight: 900; }
 .rb-logcard__reo { margin: 0; font-style: italic; font-size: 0.9rem; color: #2a6a8a; }
 .rb-logcard__line { margin: 0; font-size: 0.85rem; font-weight: 700; }
+.rb-logcard__hint { margin: 0.2rem 0 0; font-size: 0.8rem; font-weight: 700; color: #1d6f8f; }
 .rb-medal { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 900; text-transform: capitalize; border: 1.5px solid rgba(0, 0, 0, 0.3); }
 .rb-medal--bronze { background: #e8a068; color: #4a2410; }
 .rb-medal--silver { background: #dfe6ee; color: #2a3744; }
