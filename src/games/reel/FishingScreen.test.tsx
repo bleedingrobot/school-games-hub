@@ -1,3 +1,4 @@
+import { tideAt } from '../../../shared/reel/extras';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { botReel } from '../../../shared/reel/bot';
@@ -51,6 +52,8 @@ describe('Reel Bay trip', () => {
       vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
       const loaded: LoadReply = {
         enabled: true, maths: true, gentle: false, progress: { ...emptyProgress(), trips: 1, coins: 120 }, today: '2026-12-20', nextStep: 'Try the Rocks: different fish live there', pointTripsLeft: 8,
+        tide: tideAt(0), weather: { morning: 'sun', day: 'sun', evening: 'sun', night: 'sun' }, cleanBay: null, boost: false,
+        moana: { id: 'fish5', text: 'Catch 5 fish.', n: 5 }, potReady: false, now: 0,
       };
       render(<Dock loaded={loaded} onGo={() => undefined} onShed={() => undefined} onLog={() => undefined} onHowTo={() => undefined} busy={false} error={null} />);
       expect(screen.getByRole('button', { name: /^The Wharf/ })).toBeEnabled();
