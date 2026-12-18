@@ -1,0 +1,101 @@
+{
+  "_from": "docs/cozy-paint-art/config.json. Citty: Kenney's 64 px tiling textures repainted (src/games/citty/world/assets.ts swaps them in by name).",
+  "game": "citty-paint",
+  "filename_prefix": "citty-paint/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "tile",
+  "seed_by": "name+style",
+  "styles": {
+    "tile": "Flat seamless tiling texture seen straight on, completely flat surface filling the whole picture, even all over, no perspective, no border, hand-painted storybook game texture, cool moonlit night tones with soft warm highlights, rich colour, no text, no letters, no numbers. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, gore, too scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/citty-paint",
+  "picks": "docs/citty-paint-art/picks.json",
+  "art_dir": "src/games/citty/art/paint",
+  "pictures": [
+    {
+      "name": "tile-cobblestone",
+      "prompt": "Seamless tile: neat rows of pale grey stone bricks with thin dark mortar lines, painted like a storybook castle wall. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "cobblestone",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-cobblestoneAlternative",
+      "prompt": "Seamless tile: rows of long flat grey slate stones laid like planks, worn and smooth. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "cobblestoneAlternative",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-cobblestonePainted",
+      "prompt": "Seamless tile: rows of pale grey stone bricks with a band of warm orange-red clay bricks, painted storybook wall. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "cobblestonePainted",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-planks",
+      "prompt": "Seamless tile: straight vertical brown wooden planks with grain and a few knots, painted storybook wood. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "planks",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-roof",
+      "prompt": "Seamless tile: overlapping rounded dark teal-green roof tiles in neat rows, painted storybook roof. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "roof",
+      "max": 512,
+      "blend": true
+    },
+    {
+      "name": "tile-water",
+      "prompt": "Seamless tile: dark blue-green night water with soft gentle ripples and a few moonlight glints. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "water",
+      "max": 512,
+      "blend": true
+    }
+  ]
+}

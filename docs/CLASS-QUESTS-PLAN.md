@@ -259,3 +259,12 @@ In the game's own migration, 20261218012309_cozy.sql (tested in supabase/tests/d
 |---|---|---|---|---|
 | Cozy Island | **Island Day** | days | Finish **1 visit** (any result), 5 of 7 days | `cozy_visits` closed with a finish time |
 | Cozy Island | **Island Week** | total | Finish **5 visits** this week | same |
+
+## Citty (18 Dec 2026 NZ)
+
+In the game's own migration, 20261218174920_citty.sql (tested in supabase/tests/database/citty.test.sql). An adventure is eight spells (maths questions); it counts when its last answer closes it, right or wrong. The tables call an adventure a visit.
+
+| Game | Quest | Kind | To finish | Counted by |
+|---|---|---|---|---|
+| Citty | **Night Walk** | days | Finish **1 adventure** (any result), 5 of 7 days | `citty_visits` closed with a finish time |
+| Citty | **Lantern Week** | total | Finish **5 adventures** this week | same |

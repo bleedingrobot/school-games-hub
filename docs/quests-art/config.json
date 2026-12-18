@@ -791,6 +791,28 @@
       "file": "quest-cozy-total"
     },
     {
+      "name": "quest-citty-daily",
+      "prompt": "A wide cartoon picture of a ginger kitty with a glowing magic collar padding along a cobbled street of a spooky medieval town at night, lit by hanging lanterns, a little fairy flying beside her, crooked timber houses and a pale moon, mysterious but friendly, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-citty-daily"
+    },
+    {
+      "name": "quest-citty-total",
+      "prompt": "A wide cartoon picture of a ginger kitty with a glowing magic collar sitting on a stone fountain in a lantern-lit medieval town square at night, a little fairy hovering beside her, rows of warm glowing lanterns and bats in the starry sky, magical and cosy-spooky, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-citty-total"
+    },
+    {
       "name": "quest-deepglow-daily",
       "prompt": "A wide cartoon picture of a young explorer with a glowing lantern stepping down mossy stone steps into a cave whose ceiling sparkles with blue-green glow-worm lights, a little treasure chest glowing gold ahead, round friendly cave critters peeking from behind crystals, bright and friendly, no words.",
       "size": [

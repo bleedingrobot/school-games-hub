@@ -52,6 +52,7 @@ const UNITS: Record<string, string> = {
   boostball: 'matches',
   cinderwatch: 'battles',
   cozy: 'visits',
+  citty: 'adventures',
   reel: 'trips',
   hollow: 'days played',
   tinytown: 'carts',
