@@ -1,0 +1,186 @@
+{
+  "_from": "docs/citty-paint-art/config.json. KleptoKitty mansion floors, wall tops and brick wall fronts, one set for each of the original's four palettes (G B S R), drawn by src/games/klepto/heist/render.ts.",
+  "game": "klepto-paint",
+  "filename_prefix": "klepto-paint/img",
+  "comfy": "http://127.0.0.1:8188",
+  "style": "tile",
+  "seed_by": "name+style",
+  "styles": {
+    "tile": "Flat seamless tiling texture seen straight on from directly above, completely flat surface filling the whole picture, even all over, no perspective, no border, hand-painted storybook game texture, rich colour, no text, no letters, no numbers. ",
+    "face": "Flat painted game texture seen straight on, completely flat wall surface filling the whole picture, even all over, no perspective, no border, hand-painted storybook style, rich colour, no text. "
+  },
+  "negative": "text, letters, words, numbers, watermark, logo, signature, blurry, low quality, deformed, extra limbs, photo, realistic, scary, existing game characters, copyrighted characters",
+  "inbox": "~/dragon-art-inbox/klepto-paint",
+  "picks": "docs/klepto-paint-art/picks.json",
+  "art_dir": "src/games/klepto/art",
+  "pictures": [
+    {
+      "name": "floor-G",
+      "prompt": "Seamless tile: dark mossy green and grey-green square floor tiles of a garden room, soft and slightly worn. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "floor-G",
+      "max": 256,
+      "blend": true
+    },
+    {
+      "name": "floor-B",
+      "prompt": "Seamless tile: deep navy blue polished stone floor tiles with faint lighter veins. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "floor-B",
+      "max": 256,
+      "blend": true
+    },
+    {
+      "name": "floor-S",
+      "prompt": "Seamless tile: dark olive-brown old stone flagstones with thin dark gaps. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "floor-S",
+      "max": 256,
+      "blend": true
+    },
+    {
+      "name": "floor-R",
+      "prompt": "Seamless tile: dark reddish-brown wooden parquet floor boards, polished. Even all over, the same pattern repeating.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "floor-R",
+      "max": 256,
+      "blend": true
+    },
+    {
+      "name": "wall-G",
+      "prompt": "Seamless tile: the top of a wall made of bright leaf-green painted stone blocks, light and fresh, seen from above. Even all over.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "wall-G",
+      "max": 256,
+      "blend": true
+    },
+    {
+      "name": "wall-B",
+      "prompt": "Seamless tile: the top of a wall made of pale icy blue painted stone blocks, light, seen from above. Even all over.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "wall-B",
+      "max": 256,
+      "blend": true
+    },
+    {
+      "name": "wall-S",
+      "prompt": "Seamless tile: the top of a wall made of pale cream sandstone blocks, seen from above. Even all over.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "wall-S",
+      "max": 256,
+      "blend": true
+    },
+    {
+      "name": "wall-R",
+      "prompt": "Seamless tile: the top of a wall made of warm orange terracotta stone blocks, light, seen from above. Even all over.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "tile",
+      "folder": ".",
+      "file": "wall-R",
+      "max": 256,
+      "blend": true
+    },
+    {
+      "name": "face-G",
+      "prompt": "The front of a mansion wall: rows of green bricks with light mortar lines, a darker shaded strip along the bottom edge. Even all over.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "face",
+      "folder": ".",
+      "file": "face-G",
+      "max": 128,
+      "blend": false
+    },
+    {
+      "name": "face-B",
+      "prompt": "The front of a mansion wall: rows of bright blue glazed bricks with light mortar lines, a darker shaded strip along the bottom edge. Even all over.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "face",
+      "folder": ".",
+      "file": "face-B",
+      "max": 128,
+      "blend": false
+    },
+    {
+      "name": "face-S",
+      "prompt": "The front of a mansion wall: rows of grey-beige stone bricks with light mortar lines, a darker shaded strip along the bottom edge. Even all over.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "face",
+      "folder": ".",
+      "file": "face-S",
+      "max": 128,
+      "blend": false
+    },
+    {
+      "name": "face-R",
+      "prompt": "The front of a mansion wall: rows of orange-red bricks with light mortar lines, a darker shaded strip along the bottom edge. Even all over.",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "texture",
+      "style": "face",
+      "folder": ".",
+      "file": "face-R",
+      "max": 128,
+      "blend": false
+    }
+  ]
+}

@@ -943,6 +943,28 @@
       "kind": "scene",
       "folder": "quests/art",
       "file": "quest-snack-total"
+    },
+    {
+      "name": "quest-klepto-daily",
+      "prompt": "A wide cartoon picture of a small cheeky black cat burglar with a grey bandit eye-mask sliding across the shiny floor of a grand mansion hall at night, a golden key in its mouth, glittering jewels scattered along the floor, a sleepy white bulldog guard with a torch at the far end, moonlight through tall windows, playful and sneaky, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-klepto-daily"
+    },
+    {
+      "name": "quest-klepto-total",
+      "prompt": "A wide cartoon picture of a small black cat burglar with a grey bandit eye-mask escaping over moonlit mansion rooftops at night with a bulging sack of sparkling diamonds, rubies and gold bars, red laser beams and a white bulldog guard with a torch below, a huge full moon, exciting and playful, no words.",
+      "size": [
+        1536,
+        640
+      ],
+      "kind": "scene",
+      "folder": "quests/art",
+      "file": "quest-klepto-total"
     }
   ]
 }
